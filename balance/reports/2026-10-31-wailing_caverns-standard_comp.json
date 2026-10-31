@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-31T21:10:02Z",
+  "generated": "2026-10-31T23:00:55Z",
   "content": {
     "pack": "base",
     "version": 1,
-    "hash": "blake3:afd55073f3176ac871bb7dc8f3647f851b5534aef7981995e82067d8c77ddcfb"
+    "hash": "blake3:f774396d03acdf645230d33a2c04f74385af7b387d8c4026b5700c6a97a77dd2"
   },
   "dungeon": "dungeon:wailing_caverns",
   "party_spec": "party_spec:standard_comp",
@@ -17,23 +17,23 @@
   },
   "wipe_by_node": {},
   "run_ticks": {
-    "p10": 3049,
-    "p50": 3180,
-    "p90": 3322,
-    "mean": 3183.188
+    "p10": 2868,
+    "p50": 2990,
+    "p90": 3120,
+    "mean": 2992.862
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 6047,
-      "healer": 359,
-      "tank": 3593
+      "dps": 6615,
+      "healer": 463,
+      "tank": 2920
     },
     "by_spec": {
-      "spec:hunter.marksmanship": 893,
-      "spec:mage.fire": 754,
-      "spec:priest.holy": 359,
-      "spec:rogue.combat": 4399,
-      "spec:warrior.protection": 3593
+      "spec:hunter.marksmanship": 2124,
+      "spec:mage.fire": 973,
+      "spec:priest.holy": 463,
+      "spec:rogue.combat": 3517,
+      "spec:warrior.protection": 2920
     }
   },
   "healing_share_bp": {
@@ -77,5 +77,5 @@
     }
   },
   "xp_per_run_mean": 17856.22,
-  "elapsed_wall_ms": 1877
+  "elapsed_wall_ms": 1826
 }

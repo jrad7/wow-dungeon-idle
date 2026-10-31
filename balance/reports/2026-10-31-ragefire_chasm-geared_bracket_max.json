@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-31T21:09:49Z",
+  "generated": "2026-10-31T23:00:36Z",
   "content": {
     "pack": "base",
     "version": 1,
-    "hash": "blake3:afd55073f3176ac871bb7dc8f3647f851b5534aef7981995e82067d8c77ddcfb"
+    "hash": "blake3:f774396d03acdf645230d33a2c04f74385af7b387d8c4026b5700c6a97a77dd2"
   },
   "dungeon": "dungeon:ragefire_chasm",
   "party_spec": "party_spec:geared_bracket_max",
@@ -17,38 +17,38 @@
   },
   "wipe_by_node": {},
   "run_ticks": {
-    "p10": 2439,
-    "p50": 2748,
-    "p90": 3286,
-    "mean": 2813.675
+    "p10": 2249,
+    "p50": 2522,
+    "p90": 2904,
+    "mean": 2557.655
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 2547,
-      "healer": 3026,
-      "tank": 4426
+      "dps": 2479,
+      "healer": 3626,
+      "tank": 3893
     },
     "by_spec": {
-      "spec:druid.balance": 95,
-      "spec:druid.feral": 603,
-      "spec:druid.restoration": 1328,
-      "spec:hunter.marksmanship": 234,
-      "spec:mage.fire": 308,
-      "spec:priest.holy": 317,
-      "spec:priest.shadow": 109,
-      "spec:rogue.combat": 863,
-      "spec:shaman.enhancement": 665,
-      "spec:shaman.restoration": 1381,
-      "spec:warlock.affliction": 107,
+      "spec:druid.balance": 98,
+      "spec:druid.feral": 1103,
+      "spec:druid.restoration": 1598,
+      "spec:hunter.marksmanship": 347,
+      "spec:mage.fire": 359,
+      "spec:priest.holy": 384,
+      "spec:priest.shadow": 104,
+      "spec:rogue.combat": 611,
+      "spec:shaman.enhancement": 736,
+      "spec:shaman.restoration": 1642,
+      "spec:warlock.affliction": 57,
       "spec:warrior.fury": 163,
-      "spec:warrior.protection": 3822
+      "spec:warrior.protection": 2789
     }
   },
   "healing_share_bp": {
     "by_spec": {
-      "spec:druid.restoration": 2684,
-      "spec:priest.holy": 3117,
-      "spec:shaman.restoration": 4198
+      "spec:druid.restoration": 2215,
+      "spec:priest.holy": 2715,
+      "spec:shaman.restoration": 5068
     }
   },
   "deaths_per_run": {
@@ -87,5 +87,5 @@
     }
   },
   "xp_per_run_mean": 55548.965,
-  "elapsed_wall_ms": 1547
+  "elapsed_wall_ms": 1472
 }

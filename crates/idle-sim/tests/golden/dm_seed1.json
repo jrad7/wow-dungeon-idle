@@ -43,11 +43,11 @@
       }
     ],
     [
-      2892,
+      2795,
       "AcknowledgeSummary"
     ],
     [
-      2892,
+      2795,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      7614,
+      7293,
       "AcknowledgeSummary"
     ],
     [
-      7614,
+      7293,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,10 +75,10 @@
       }
     ]
   ],
-  "ticks": 13324,
+  "ticks": 13015,
   "expect": {
-    "event_hash": "blake3:7fe417d0d356ad8d371b6f8817594b413ce8d128ed36f4af45b0614a2e12d55a",
-    "state_hash": "blake3:86867c344f197f73b87599f939202fb58879a98aaa587c9e2176d0b2af246819",
+    "event_hash": "blake3:a73364b8f6724ac7de4707eed5924c7369226d8b79c0c95cebfb02687dccd4a9",
+    "state_hash": "blake3:f05ef674891f06cb880789c67df633deeb07560c5d79e3fd4db880da5143b26d",
     "outcome": "wiped"
   }
 }

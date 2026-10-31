@@ -13,7 +13,7 @@
 //! [`add_run`]/[`add_member`] apply a re-taken aura's stack rule to it.
 
 use idle_content::ContentDb;
-use idle_content::abilities::Modifier;
+use idle_content::abilities::{AuraScope, Modifier};
 use idle_content::key::AuraKey;
 use idle_content::run::ModifierEnemies;
 
@@ -89,17 +89,27 @@ fn all(content: &ContentDb, run: &Run, m: &PartyMember) -> Vec<(AuraKey, u8)> {
 
 /// One member's run auras as the next fight mirrors them: the party's,
 /// then its own, less those a fight took off this member
-/// (`CarriedAura.instance` is `None`).
+/// (`CarriedAura.instance` is `None`), put through the stack rules and
+/// `unique_group` in that order (`[ABIL-021]`, `[ABIL-022]`, newer wins).
+/// So an aura on both lists is one instance (an `add_stack` aura sums
+/// both), and a party buff a hero cast in a fight, on its own list since
+/// (`store`), keeps a run aura of its group (the Mark boon) off it.
 pub(crate) fn member(content: &ContentDb, run: &Run, m: &PartyMember) -> Vec<(AuraKey, u8)> {
-    all(content, run, m)
+    let mut list = Vec::new();
+    for (k, stacks) in party(content, run)
         .into_iter()
-        .filter(|&(k, _)| {
-            let id = &content.get(k).id;
-            !m.carried
-                .iter()
-                .any(|c| &c.aura == id && c.instance.is_none())
-        })
-        .collect()
+        .chain(keys(content, &m.run_auras))
+    {
+        let id = &content.get(k).id;
+        let gone = m
+            .carried
+            .iter()
+            .any(|c| &c.aura == id && c.instance.is_none());
+        if !gone {
+            auras::apply_outside(content, &mut list, k, stacks.max(1), Tick(0));
+        }
+    }
+    list.iter().map(|i| (i.def, i.stacks)).collect()
 }
 
 /// The carried state of a member's run auras as instances, for the next
@@ -146,13 +156,35 @@ fn saved(i: &AuraInstance) -> CarriedInstance {
 /// run auras in, or `None` for one the fight took off (spec 04 §3.11
 /// step 2). One another aura of its `unique_group` replaced (a druid's
 /// Mark over the Mark boon, `[ABIL-022]`) was not taken off the run: it
-/// gets no entry, so the next fight applies it fresh. The party's units
-/// are the fight's first, in slot order.
+/// gets no entry; the next fight applies it fresh unless the aura that
+/// replaced it is carried too ([`member`]). The party's units are the
+/// fight's first, in slot order.
+///
+/// A `Run`-scoped aura cast in the fight that is on none of the member's
+/// lists (a party buff, a stance, `[ABIL-023]`, spec 05 §6 "one cast covers
+/// the run") joins the member's own list with its state, so the next fight
+/// mirrors it and the AI does not recast it. It is the holder's from then
+/// on: its source is dropped, and it stays whatever becomes of its caster.
 pub(crate) fn store(content: &ContentDb, run: &mut Run, combat: &Combat) {
     for i in 0..run.party.len() {
         let Some(unit) = combat.units.get(i) else {
             continue;
         };
+        let on: Vec<AuraKey> = all(content, run, &run.party[i])
+            .into_iter()
+            .map(|(k, _)| k)
+            .collect();
+        for a in &unit.auras {
+            if content.get(a.def).scope == AuraScope::Run && !on.contains(&a.def) {
+                add(
+                    content,
+                    &mut run.party[i].run_auras,
+                    a.def,
+                    a.stacks,
+                    a.applied_at,
+                );
+            }
+        }
         let list = all(content, run, &run.party[i])
             .into_iter()
             .filter_map(|(k, _)| {
@@ -174,9 +206,22 @@ pub(crate) fn store(content: &ContentDb, run: &mut Run, combat: &Combat) {
 }
 
 /// [`add`] for the run's own list (every member), then the stack rule on
-/// each member's carried state.
+/// each member's carried state. The new aura is newer than what a member's
+/// own list holds of its `unique_group` (a Mark a druid cast, then the Mark
+/// boon): that entry leaves the member's list (`[ABIL-022]`).
 pub(crate) fn add_run(content: &ContentDb, run: &mut Run, aura: AuraKey, stacks: u8, now: Tick) {
     add(content, &mut run.run_auras, aura, stacks, now);
+    if let Some(group) = &content.get(aura).unique_group {
+        let id = &content.get(aura).id;
+        for m in &mut run.party {
+            m.run_auras.retain(|a| {
+                &a.aura == id
+                    || content
+                        .by_id(&a.aura)
+                        .is_none_or(|d| d.unique_group.as_ref() != Some(group))
+            });
+        }
+    }
     for i in 0..run.party.len() {
         reapply(content, run, i, aura, stacks, now);
     }

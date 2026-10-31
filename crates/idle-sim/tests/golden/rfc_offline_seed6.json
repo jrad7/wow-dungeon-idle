@@ -43,20 +43,20 @@
       }
     ],
     [
-      3212,
+      3104,
       "AcknowledgeSummary"
     ]
   ],
   "offline": [
     [
-      3212,
+      3104,
       36000
     ]
   ],
-  "ticks": 3213,
+  "ticks": 3105,
   "expect": {
-    "event_hash": "blake3:b964243e806a8ef65ffc5caefb35d63743de5cf97f4a114cd9064feefe11fe73",
-    "state_hash": "blake3:405004ad57af9430e42ecade967db63e2823109a456c57158165b40efff70056",
+    "event_hash": "blake3:da69f57749b5327d241bb1ade6a7cade80374d96c6b15fbe69235092a76fce89",
+    "state_hash": "blake3:0ac0d529fd36525161e73ac19b2bf062a6b5591d900e89808dd134e00205682c",
     "outcome": "cleared"
   }
 }

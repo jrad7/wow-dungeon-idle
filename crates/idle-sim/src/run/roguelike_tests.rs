@@ -919,12 +919,14 @@ fn carried_periodic_skips_the_periods_between_fights() {
     assert!(first(&game) >= before, "one tick fires at most one period");
 }
 
-// Spec 04 §3.11 step 2, `[ABIL-022]`, `[ABIL-023]` (review of task 1.4.5):
-// a run aura that another of its `unique_group` replaced in a fight (a
-// druid's Mark over the Mark boon) was not taken off the run: the member
-// gets it fresh next fight instead of losing it for the run.
+// Spec 04 §3.11 step 2, `[ABIL-022]`, `[ABIL-023]` (review of task 1.4.5,
+// task 1.4.7): a run aura that another of its `unique_group` replaced in a
+// fight (a druid's Mark over the Mark boon) was not taken off the run, but
+// the Mark that replaced it is carried, so it does not come back over it;
+// the other members still get it. The cast Mark stays though its caster
+// died. Taking the boon again is newer, so it replaces the cast Mark.
 #[test]
-fn a_run_aura_replaced_by_its_group_comes_back_next_fight() {
+fn a_run_aura_replaced_by_its_group_stays_off_while_the_cast_one_is_carried() {
     let db = db();
     let key = |id: &str| db.key(&AuraId::new(id).unwrap()).unwrap();
     let (ward, cast) = (
@@ -950,8 +952,20 @@ fn a_run_aura_replaced_by_its_group_comes_back_next_fight() {
             events: ctx.events,
             now: state.tick,
         };
-        crate::abilities::auras::apply(&mut ectx, crate::state::UnitId(0), cast, 1, None, None, 1)
-            .unwrap();
+        let caster = Some(crate::state::UnitId(1));
+        crate::abilities::auras::apply(
+            &mut ectx,
+            crate::state::UnitId(0),
+            cast,
+            1,
+            None,
+            caster,
+            1,
+        )
+        .unwrap();
+        let priest = &mut ectx.combat.units[1];
+        priest.hp = 0;
+        priest.state = UnitState::Dead;
     }
     let held = |game: &Game, slot: usize, k| {
         let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
@@ -965,8 +979,115 @@ fn a_run_aura_replaced_by_its_group_comes_back_next_fight() {
     game.tick();
     answer_all(&mut game);
     super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
-    assert!(held(&game, 0, ward), "the run aura is back");
-    assert!(held(&game, 1, ward));
+    assert!(
+        held(&game, 0, cast),
+        "the cast Mark is carried, its caster dead"
+    );
+    assert!(!held(&game, 0, ward), "the boon does not come back over it");
+    assert!(held(&game, 2, ward) && !held(&game, 2, cast));
+
+    win(&mut game);
+    game.tick();
+    answer_all(&mut game);
+    let now = game.state.tick;
+    modifiers::add_run(&db, game.state.run.as_mut().unwrap(), ward, 1, now);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    assert!(
+        held(&game, 0, ward) && !held(&game, 0, cast),
+        "the newer boon wins"
+    );
+}
+
+// Task 1.4.7, `[ABIL-021]`: an aura on both the run's list and a member's
+// own is one instance at combat start, its stack rule applied to both
+// (an `add_stack` aura sums them, as two applications did before 1.4.5).
+#[test]
+fn an_aura_on_both_lists_follows_its_stack_rule() {
+    let db = db();
+    let k = db
+        .key(&AuraId::new("aura:test.stacking_boon").unwrap())
+        .unwrap();
+    let dummy = db
+        .key(&idle_content::id::PackId::new("pack:test.dummy").unwrap())
+        .unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_run(&db, run, k, 1, now);
+    modifiers::add_member(&db, run, 0, k, 1, now);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+    let stacks = |slot: usize| -> Vec<u8> {
+        combat.units[slot]
+            .auras
+            .iter()
+            .filter(|a| a.def == k)
+            .map(|a| a.stacks)
+            .collect()
+    };
+    assert_eq!(stacks(0), vec![2]);
+    assert_eq!(stacks(1), vec![1]);
+}
+
+// Task 1.4.7, spec 05 §6 ("one cast covers the run"), `[ABIL-023]`: a
+// druid's Mark of the Wild cast in the first real fight is on every hero
+// when the second starts, mirrored, and no one casts it again there.
+#[test]
+fn a_party_buff_cast_in_a_fight_covers_the_next() {
+    let party = vec![
+        member("spec:warrior.protection"),
+        member("spec:priest.holy"),
+        member("spec:druid.balance"),
+        member("spec:mage.fire"),
+        member("spec:mage.fire"),
+    ];
+    let mut game = started_with(3, party);
+    game.state.settings.auto_pick = true;
+    let mark = game
+        .content
+        .key(&AuraId::new("aura:druid.mark_of_the_wild").unwrap())
+        .unwrap();
+    let cast = |events: &[crate::events::Event]| {
+        events
+            .iter()
+            .filter(|e| {
+                matches!(&e.kind, EventKind::AbilityUsed { ability, .. }
+                    if ability == "ability:druid.mark_of_the_wild")
+            })
+            .count()
+    };
+    // Plays until `n` fights have started and the n-th is over.
+    let mut fights = 0;
+    let mut per_fight: Vec<Vec<crate::events::Event>> = Vec::new();
+    while fights < 2 || phase(&game) == RunPhase::InCombat {
+        let before = phase(&game) == RunPhase::InCombat;
+        game.tick();
+        answer_all(&mut game);
+        let events = game.drain_events();
+        if !before && phase(&game) == RunPhase::InCombat {
+            fights += 1;
+            per_fight.push(Vec::new());
+            if fights == 2 {
+                let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+                for u in combat.units.iter().filter(|u| u.team == Team::Party) {
+                    assert!(
+                        u.auras.iter().any(|a| a.def == mark && a.source.is_none()),
+                        "unit {:?} has the carried Mark at fight 2's start",
+                        u.id
+                    );
+                }
+            }
+        }
+        if let Some(f) = per_fight.last_mut() {
+            f.extend(events);
+        }
+        assert!(
+            !matches!(phase(&game), RunPhase::Finished(_)),
+            "the run ended before fight 2 was over"
+        );
+    }
+    assert!(cast(&per_fight[0]) >= 1, "the druid casts Mark in fight 1");
+    assert_eq!(cast(&per_fight[1]), 0, "no recast in fight 2");
 }
 
 // Spec 06 §3.7 member scope, spec 04 §3.11 step 2 (review of task 1.4.5):

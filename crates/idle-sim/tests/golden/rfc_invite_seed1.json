@@ -52,7 +52,7 @@
       }
     ],
     [
-      481,
+      462,
       {
         "ResolveChoice": {
           "choice": 2,
@@ -61,7 +61,7 @@
       }
     ],
     [
-      583,
+      569,
       {
         "ResolveChoice": {
           "choice": 3,
@@ -70,7 +70,7 @@
       }
     ],
     [
-      721,
+      712,
       {
         "ResolveChoice": {
           "choice": 4,
@@ -79,7 +79,7 @@
       }
     ],
     [
-      873,
+      864,
       {
         "ResolveChoice": {
           "choice": 5,
@@ -88,7 +88,7 @@
       }
     ],
     [
-      1028,
+      1018,
       {
         "ResolveChoice": {
           "choice": 6,
@@ -97,7 +97,7 @@
       }
     ],
     [
-      1168,
+      1132,
       {
         "ResolveChoice": {
           "choice": 7,
@@ -106,7 +106,7 @@
       }
     ],
     [
-      1646,
+      1595,
       {
         "ResolveChoice": {
           "choice": 8,
@@ -115,7 +115,7 @@
       }
     ],
     [
-      1946,
+      1897,
       {
         "ResolveChoice": {
           "choice": 9,
@@ -124,7 +124,7 @@
       }
     ],
     [
-      1986,
+      1937,
       {
         "ResolveChoice": {
           "choice": 10,
@@ -133,7 +133,7 @@
       }
     ],
     [
-      2453,
+      2371,
       {
         "ResolveChoice": {
           "choice": 11,
@@ -142,7 +142,7 @@
       }
     ],
     [
-      2565,
+      2515,
       {
         "ResolveChoice": {
           "choice": 12,
@@ -151,7 +151,7 @@
       }
     ],
     [
-      2914,
+      2846,
       {
         "ResolveChoice": {
           "choice": 13,
@@ -160,7 +160,7 @@
       }
     ],
     [
-      2944,
+      2876,
       {
         "ResolveChoice": {
           "choice": 14,
@@ -169,10 +169,10 @@
       }
     ]
   ],
-  "ticks": 2945,
+  "ticks": 2877,
   "expect": {
-    "event_hash": "blake3:bef1b6ea521c106c7d43a8036b3547fabf947546081138da72943f3cd0b68e9d",
-    "state_hash": "blake3:03a60183a17508bfb0d99f8520b845e775e10eff8c2fcd49c75d193dca83ccc0",
+    "event_hash": "blake3:9679f90355461f1d5c0cf7e685ead6a413e700034ef7633ace92541072bb3028",
+    "state_hash": "blake3:3b0c165ea664d106c65bb6800c0e90ca774c2736251b4eb5dd41e2730eab05fc",
     "outcome": "cleared"
   }
 }

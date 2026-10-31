@@ -314,7 +314,7 @@ run, guild, progression, loot, policy, offline, save).
   `add_run`/`add_member` also apply the stack rule to what members carry;
   `party`/`member`/`enemies` auras for combat; `store` writes each
   member's run aura state after a won fight into `PartyMember.carried`
-  (one another of its `unique_group` replaced gets no entry, so it comes back fresh) and `carried` hands it to the next, spec 04 §3.11 step 2, task 1.4.5; `rewards` = modifier
+  (one another of its `unique_group` replaced gets no entry, so it comes back fresh unless the replacing aura is carried too; a `Run`-scoped aura cast in the fight joins the member's own list, so party buffs are cast once per run, task 1.4.7) and `carried` hands it to the next, spec 04 §3.11 step 2, task 1.4.5; `member` puts the run's then the member's list through the stack rules and `unique_group`; `rewards` = modifier
   `reward_mult_bp` with the party's `RewardMod`s, `encounter_rate_bp`
   from `EncounterRateMod`, `[RUN-014]`). `setup::preview` builds a
   member's hero unit for between-fight HP (`PartyHpChanged`). `rewards::drop_table` + `gold`
@@ -489,7 +489,7 @@ run, guild, progression, loot, policy, offline, save).
   `check(content, golden)` → `Status::{Match, Mismatch, Stale}`
   (`[SIM-070]`, `[TEST-030]`, `[TEST-031]`). Goldens:
   `tests/golden/*.json`, the `[TEST-032]` set (1.9.4): RFC seeds 1 and 6
-  clear, seed 512 wipes; WC seed 1 clears, 44 wipes; DM seed 2 clears, 1
+  clear, seed 159 wipes; WC seed 1 clears, 197 wipes; DM seed 2 clears, 1
   wipes; `rfc_offline_seed6` (one hour offline), `rfc_invite_seed1`
   (auto-pick off, the invite accepted by `ResolveChoice`),
   `rfc_pause_seed1` (auto-pick off, paused at a boon pick), `hub_seed1`

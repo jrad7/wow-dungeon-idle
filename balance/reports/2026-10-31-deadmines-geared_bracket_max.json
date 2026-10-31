@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-31T21:10:12Z",
+  "generated": "2026-10-31T23:00:59Z",
   "content": {
     "pack": "base",
     "version": 1,
-    "hash": "blake3:afd55073f3176ac871bb7dc8f3647f851b5534aef7981995e82067d8c77ddcfb"
+    "hash": "blake3:f774396d03acdf645230d33a2c04f74385af7b387d8c4026b5700c6a97a77dd2"
   },
   "dungeon": "dungeon:deadmines",
   "party_spec": "party_spec:geared_bracket_max",
@@ -17,39 +17,39 @@
   },
   "wipe_by_node": {},
   "run_ticks": {
-    "p10": 2621,
-    "p50": 2994,
-    "p90": 3704,
-    "mean": 3096.014
+    "p10": 2404,
+    "p50": 2751,
+    "p90": 3277,
+    "mean": 2810.422
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 3252,
-      "healer": 2796,
-      "tank": 3950
+      "dps": 3405,
+      "healer": 3167,
+      "tank": 3427
     },
     "by_spec": {
-      "spec:druid.balance": 126,
-      "spec:druid.feral": 418,
-      "spec:druid.restoration": 1197,
-      "spec:hunter.marksmanship": 594,
-      "spec:mage.fire": 341,
-      "spec:priest.holy": 291,
-      "spec:priest.shadow": 103,
-      "spec:rogue.combat": 895,
-      "spec:shaman.enhancement": 562,
-      "spec:shaman.restoration": 1307,
-      "spec:warlock.affliction": 175,
-      "spec:warrior.fury": 454,
-      "spec:warrior.protection": 3532
+      "spec:druid.balance": 124,
+      "spec:druid.feral": 655,
+      "spec:druid.restoration": 1370,
+      "spec:hunter.marksmanship": 695,
+      "spec:mage.fire": 372,
+      "spec:priest.holy": 319,
+      "spec:priest.shadow": 128,
+      "spec:rogue.combat": 712,
+      "spec:shaman.enhancement": 757,
+      "spec:shaman.restoration": 1477,
+      "spec:warlock.affliction": 124,
+      "spec:warrior.fury": 490,
+      "spec:warrior.protection": 2771
     }
   },
   "healing_share_bp": {
     "by_spec": {
-      "spec:druid.restoration": 2653,
-      "spec:priest.holy": 3111,
-      "spec:priest.shadow": 2680,
-      "spec:shaman.restoration": 1553
+      "spec:druid.restoration": 2212,
+      "spec:priest.holy": 2567,
+      "spec:priest.shadow": 4169,
+      "spec:shaman.restoration": 1050
     }
   },
   "deaths_per_run": {
@@ -81,12 +81,12 @@
   },
   "loot_per_run": {
     "items_mean": 8.446,
-    "gold_copper_mean": 27597.696,
+    "gold_copper_mean": 27601.748,
     "by_quality": {
       "common": 0.097,
-      "uncommon": 8.349
+      "uncommon": 8.35
     }
   },
-  "xp_per_run_mean": 73264.448,
-  "elapsed_wall_ms": 2863
+  "xp_per_run_mean": 73272.043,
+  "elapsed_wall_ms": 1884
 }
