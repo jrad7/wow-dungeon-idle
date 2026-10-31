@@ -1,6 +1,6 @@
 //! Validator branch coverage (task 1.1.8, from the review of 1.1.2): every
-//! `self.err`/`self.warn`/`self.err_file` call site in `validate.rs` must be
-//! reached by at least one case below. Sites are listed by scanning the
+//! diagnostic call site in `validate.rs` (`err`/`warn`/`err_file`/`push` with
+//! any receiver, `d.push`) must be reached by at least one case below. Sites are listed by scanning the
 //! source; reached sites are read from the `site` each diagnostic records
 //! (`#[track_caller]`, test builds only).
 
@@ -74,16 +74,38 @@ fn edit(files: &mut Files, path: &str, f: impl FnOnce(&mut Value)) {
 
 /// The lines of `validate.rs` that raise a diagnostic.
 fn sites() -> BTreeSet<u32> {
-    VALIDATE_RS
-        .lines()
-        .zip(1..)
-        .filter(|(l, _)| {
-            ["self.err(", "self.warn(", "self.err_file("]
-                .iter()
-                .any(|c| l.contains(c))
-        })
-        .map(|(_, n)| n)
-        .collect()
+    sites_in(VALIDATE_RS)
+}
+
+/// Lines of `src` that call a diagnostic helper with any receiver
+/// (`self.err(`, `v.warn(`, `self.push(Severity::…`, `d.push(…`), outside
+/// comments and outside the bodies of the helpers themselves, whose
+/// `#[track_caller]` hands the location on to their caller.
+fn sites_in(src: &str) -> BTreeSet<u32> {
+    const HELPERS: [&str; 4] = ["fn push(", "fn err(", "fn warn(", "fn err_file("];
+    const CALLS: [&str; 5] = [
+        ".err(",
+        ".warn(",
+        ".err_file(",
+        ".push(Severity",
+        ".d.push(",
+    ];
+    let mut out = BTreeSet::new();
+    let mut in_helper = false;
+    for (l, n) in src.lines().zip(1..) {
+        let t = l.trim_start();
+        if HELPERS.iter().any(|h| t.starts_with(h)) {
+            in_helper = true;
+        } else if in_helper && l == "    }" {
+            in_helper = false;
+        } else if !in_helper
+            && !t.starts_with("//")
+            && (t.starts_with("d.push(") || CALLS.iter().any(|c| l.contains(c)))
+        {
+            out.insert(n);
+        }
+    }
+    out
 }
 
 fn reached(list: &[ContentError]) -> impl Iterator<Item = u32> + '_ {
@@ -134,6 +156,35 @@ fn every_validator_site_is_reached() {
         "{} unreached site(s):\n{}",
         missing.len(),
         missing.join("\n")
+    );
+}
+
+// [ARCH-011] the site scan finds every spelling of a diagnostic call, not
+// only `self.err(`, so a rule written another way still needs a case.
+#[test]
+fn site_scan_finds_every_spelling() {
+    let src = "impl V<'_> {
+    #[track_caller]
+    fn push(&mut self, sev: Severity, id: &str) {
+        self.d.push(sev, id);
+    }
+
+    fn err(&mut self, id: &str) {
+        self.push(Severity::Error, id);
+    }
+}
+fn rules(v: &mut V, d: &mut Diagnostics) {
+    // self.err(\"a comment is not a site\");
+    self.err(id, None, \"a\");
+    v.warn(id, None, \"b\");
+    self.push(Severity::Warning, id, None, \"c\");
+    d.push(sev, file, None, None, \"d\");
+    self.err_file(file, \"e\");
+}
+";
+    assert_eq!(
+        sites_in(src).into_iter().collect::<Vec<_>>(),
+        vec![13, 14, 15, 16, 17]
     );
 }
 
@@ -650,6 +701,60 @@ const CASES: &[Case] = &[
             "tuning:gear_presets: sets: must define `starter`",
             "tuning:gear_presets: sets.geared.items[1]: `item:elixir` is a consumable, not equipment",
             "tuning:gear_presets: sets.geared.items[2]: `item:rusty_sword` is listed twice",
+        ],
+    },
+    // --- other conditions of sites shared by several checks -------------
+    Case {
+        name: "on_hp_below_bp at 0",
+        edit: |f| {
+            set(
+                f,
+                "auras/classes.json",
+                0,
+                &["triggers"],
+                json!([
+                    { "on": { "on_hp_below_bp": { "bp": 0 } }, "effects": ["taunt"] }
+                ]),
+            )
+        },
+        want: &["aura:warrior.shield_block: triggers[0].on.on_hp_below_bp.bp: must be in 1..10000"],
+    },
+    Case {
+        name: "melee crit multiplier below 1x",
+        edit: |f| set(f, COMBAT, 0, &["crit_mult_bp", "melee"], json!(9_999)),
+        want: &["tuning:combat: crit_mult_bp: every crit multiplier must be >= 10000"],
+    },
+    Case {
+        name: "guild_xp_curve too short",
+        edit: |f| set(f, GUILD, 0, &["guild_xp_curve"], json!([0])),
+        want: &["tuning:guild: guild_xp_curve: must start at 0, have >= 2 entries"],
+    },
+    Case {
+        name: "guild_xp_curve not increasing",
+        edit: |f| set(f, GUILD, 0, &["guild_xp_curve"], json!([0, 100, 100])),
+        want: &["tuning:guild: guild_xp_curve: must start at 0, have >= 2 entries"],
+    },
+    Case {
+        name: "name rules min above max",
+        edit: |f| {
+            set(
+                f,
+                GUILD,
+                0,
+                &["name_rules"],
+                json!({ "min": 13, "max": 12 }),
+            );
+            set(
+                f,
+                GUILD,
+                0,
+                &["guild_name_rules"],
+                json!({ "min": 0, "max": 24 }),
+            );
+        },
+        want: &[
+            "tuning:guild: name_rules: must have 1 <= min <= max",
+            "tuning:guild: guild_name_rules: must have 1 <= min <= max",
         ],
     },
 ];

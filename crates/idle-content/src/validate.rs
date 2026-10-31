@@ -114,24 +114,24 @@ fn f(s: impl Into<String>) -> Option<String> {
 }
 
 impl V<'_> {
-    #[track_caller]
+    #[cfg_attr(test, track_caller)]
     fn push(&mut self, sev: Severity, id: &str, field: Option<String>, msg: impl Into<String>) {
         let file = self.staging.file_of(id).to_owned();
         self.d.push(sev, &file, Some(id), field, msg);
     }
 
-    #[track_caller]
+    #[cfg_attr(test, track_caller)]
     fn err(&mut self, id: &str, field: Option<String>, msg: impl Into<String>) {
         self.push(Severity::Error, id, field, msg);
     }
 
-    #[track_caller]
+    #[cfg_attr(test, track_caller)]
     fn warn(&mut self, id: &str, field: Option<String>, msg: impl Into<String>) {
         self.push(Severity::Warning, id, field, msg);
     }
 
     /// A problem that belongs to no single item (`file` is a pack path).
-    #[track_caller]
+    #[cfg_attr(test, track_caller)]
     fn err_file(&mut self, file: &str, msg: impl Into<String>) {
         self.d.push(Severity::Error, file, None, None, msg);
     }

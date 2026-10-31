@@ -73,8 +73,8 @@ not as a tag or field name) and checks id, kind, unknown-field, and float reject
 loads `tests/packs/valid/` (the smallest strict-clean pack), layers
 `tests/packs/broken/` over it and requires exactly the listed errors, and
 covers overrides, layering, keys, and hash stability. `src/validate_coverage.rs` (unit test, task 1.1.8)
-lists every `self.err`/`self.warn`/`self.err_file` call site in
-`validate.rs` and requires each to be reached by `broken/`, `warn/`, or one
+lists every diagnostic call site in `validate.rs` (`err`/`warn`/`err_file`/
+`push` with any receiver) and requires each to be reached by `broken/`, `warn/`, or one
 of its single-edit cases over `valid/`; `ContentError` records its raising
 line (`#[track_caller]`) in test builds only. A new validator rule needs a
 case there.

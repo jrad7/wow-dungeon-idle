@@ -60,7 +60,7 @@ pub(crate) struct Diagnostics {
 }
 
 impl Diagnostics {
-    #[track_caller]
+    #[cfg_attr(test, track_caller)]
     pub(crate) fn push(
         &mut self,
         severity: Severity,
