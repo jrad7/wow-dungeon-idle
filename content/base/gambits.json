@@ -1030,7 +1030,7 @@
       "gambits": [
         {
           "priority": 10,
-          "condition": "target_is_casting",
+          "condition": "always",
           "ability": "ability:rogue.kick",
           "target": "casting_enemy"
         },

@@ -24,6 +24,21 @@
       ]
     },
     {
+      "id": "pack:test.dummy_and_caster",
+      "units": [
+        {
+          "creature": "creature:test.dummy"
+        },
+        {
+          "creature": "creature:test.caster",
+          "row": "back"
+        }
+      ],
+      "opening_auras": [
+        "aura:test.steady"
+      ]
+    },
+    {
       "id": "pack:test.rabble",
       "units": [
         {

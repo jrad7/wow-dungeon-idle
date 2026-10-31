@@ -2906,3 +2906,91 @@ fn no_restore_fight_keeps_hp_and_the_dead() {
             .any(|e| matches!(e.kind, EventKind::UnitResurrected { .. }))
     );
 }
+
+// Review of 1.10.1: a self buff for "the next cast" (Nature's Swiftness,
+// Divine Favor, Nature's Grace) must still be up when the unit's bar
+// fills again after casting it ([ABIL-020]: auras expire before ATB fill).
+fn first_heal_after(events: &[Event], unit: u32, buff: &str) -> (bool, Option<bool>) {
+    let mut seen_buff = false;
+    let mut cast = false;
+    for e in events {
+        match &e.kind {
+            EventKind::AbilityUsed {
+                unit: u, ability, ..
+            } if *u == UnitId(unit) && ability == buff => {
+                seen_buff = true;
+            }
+            EventKind::CastStarted { unit: u, .. } if seen_buff && *u == UnitId(unit) => {
+                cast = true;
+            }
+            EventKind::Heal { source, crit, .. } if seen_buff && *source == UnitId(unit) => {
+                return (cast, Some(*crit));
+            }
+            _ => {}
+        }
+    }
+    (cast, None)
+}
+
+// [ABIL-020] [ABIL-040] Nature's Swiftness makes the Shaman's next heal
+// instant at base speed.
+#[test]
+fn natures_swiftness_reaches_the_next_heal() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let mut shaman = member(&db, "spec:shaman.restoration", 20, &[]);
+    shaman.gambit_overrides = Some(vec![
+        rule(
+            10,
+            r#"{ "aura_missing_on": { "aura": "aura:shaman.natures_swiftness", "who": "self" } }"#,
+            "ability:shaman.natures_swiftness",
+            "self",
+        ),
+        rule(20, "always", "ability:shaman.lesser_healing_wave", "self"),
+    ]);
+    w.start(&[shaman], "pack:test.dummy");
+    w.run_to(START.0 + 120);
+    let (cast, heal) = first_heal_after(&w.drain(), 0, "ability:shaman.natures_swiftness");
+    assert!(heal.is_some(), "no heal after Nature's Swiftness");
+    assert!(!cast, "the heal after Nature's Swiftness had a cast time");
+}
+
+// [ABIL-020] Divine Favor makes the Paladin's next heal a critical one.
+#[test]
+fn divine_favor_reaches_the_next_heal() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let mut paladin = member(&db, "spec:paladin.holy", 20, &[]);
+    paladin.gambit_overrides = Some(vec![
+        rule(
+            10,
+            r#"{ "aura_missing_on": { "aura": "aura:paladin.divine_favor", "who": "self" } }"#,
+            "ability:paladin.divine_favor",
+            "self",
+        ),
+        rule(20, "always", "ability:paladin.flash_of_light", "self"),
+    ]);
+    w.start(&[paladin], "pack:test.dummy");
+    w.run_to(START.0 + 120);
+    let (_, heal) = first_heal_after(&w.drain(), 0, "ability:paladin.divine_favor");
+    assert_eq!(heal, Some(true), "the heal after Divine Favor did not crit");
+}
+
+// [COMBAT-070] Kick interrupts whichever enemy is casting, not only the
+// party's default target (the lowest-id enemy).
+#[test]
+fn kick_interrupts_a_caster_behind_the_default_target() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let rogue = member(&db, "spec:rogue.combat", 13, &[]);
+    w.start(&[rogue], "pack:test.dummy_and_caster");
+    assert!(w.unit(2).team == Team::Enemy);
+    // The caster starts a cast at 129 and the rogue's bar fills at 137,
+    // long before the dummy (unit 1, the default target) dies.
+    w.run_to(START.0 + 50);
+    let kicked = w.drain().iter().any(|e| {
+        matches!(&e.kind, EventKind::AbilityUsed { unit, ability, targets }
+            if *unit == UnitId(0) && ability == "ability:rogue.kick" && targets == &[UnitId(2)])
+    });
+    assert!(kicked, "the rogue never kicked the casting enemy");
+}

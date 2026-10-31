@@ -10,7 +10,7 @@ use idle_content::abilities::{Side, Targeting, Who};
 use idle_content::combat::{AbilityRef, EnemyWho};
 use idle_content::common::Role;
 use idle_content::id::{DungeonId, GambitListId, kind};
-use idle_content::{Condition, ContentDb, Effect, load_dir};
+use idle_content::{Condition, ContentDb, Effect, Modifier, load_dir};
 
 fn base() -> ContentDb {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
@@ -136,6 +136,32 @@ fn every_spec_has_talents_and_defaults_per_tier() {
         }
     }
     assert_eq!(bad, Vec::<String>::new());
+}
+
+// [ABIL-020] Review of 1.10.1: a combat buff that speeds or crits "the
+// next cast" (a `CastTimeMod` or `CritAdd` with a duration) outlasts one
+// ATB refill at base speed. Auras expire before the bar fills, so a buff
+// lasting exactly one refill is gone before the cast it is meant for.
+#[test]
+fn next_cast_buffs_outlast_one_atb_refill() {
+    let db = base();
+    let fill = db.tuning().combat.atb_base_fill;
+    let refill = 10_000u32.div_ceil(fill);
+    let mut short = Vec::new();
+    for (_, a) in db.table::<kind::Aura>().iter() {
+        let next_cast = a.modifiers.iter().any(|m| {
+            matches!(
+                m,
+                Modifier::CastTimeMod { bp, .. } | Modifier::CritAdd { bp, .. } if *bp != 0
+            )
+        });
+        if let (true, Some(d)) = (next_cast, a.duration_ticks)
+            && d <= refill
+        {
+            short.push(format!("{} {d} <= {refill}", a.id));
+        }
+    }
+    assert_eq!(short, Vec::<String>::new());
 }
 
 // [GUILD-011] Spec 07 §3.4: each faction can generate every role, Paladins

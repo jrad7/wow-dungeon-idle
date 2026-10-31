@@ -28,7 +28,7 @@
       "kind": "buff",
       "school": "nature",
       "scope": "combat",
-      "duration_ticks": 30,
+      "duration_ticks": 60,
       "modifiers": [
         {
           "cast_time_mod": {
@@ -36,7 +36,8 @@
             "bp": -10000
           }
         }
-      ]
+      ],
+      "notes": "Spec 05 lists 30 ticks; 60 here because a unit's bar takes 30 ticks to refill at base speed (atb_base_fill 334) and auras expire before ATB fill [ABIL-020], so a 30-tick buff ran out before the next cast it is meant for (review of 1.10.1)."
     },
     {
       "id": "aura:shaman.strength_of_earth_totem",
