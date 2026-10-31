@@ -1,0 +1,543 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:deviate_adder",
+      "name": "Deviate Adder",
+      "level": [
+        16,
+        17
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 800,
+        "attack_power": 73,
+        "armor": 320
+      },
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_adder.default",
+      "loot": "loot:wc.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:deviate_crocolisk",
+      "name": "Deviate Crocolisk",
+      "level": [
+        16,
+        17
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 950,
+        "attack_power": 78,
+        "armor": 420
+      },
+      "abilities": [
+        "ability:creature.tendon_rip"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_crocolisk.default",
+      "loot": "loot:wc.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:deviate_stinglash",
+      "name": "Deviate Stinglash",
+      "level": [
+        16,
+        17
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 750,
+        "attack_power": 70,
+        "armor": 300
+      },
+      "abilities": [
+        "ability:creature.sting"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_stinglash.default",
+      "loot": "loot:wc.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:deviate_guardian",
+      "name": "Deviate Guardian",
+      "level": [
+        16,
+        17
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 1100,
+        "attack_power": 86,
+        "armor": 480
+      },
+      "abilities": [
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_guardian.default",
+      "loot": "loot:wc.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:deviate_ravager",
+      "name": "Deviate Ravager",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 1000,
+        "attack_power": 84,
+        "armor": 420
+      },
+      "abilities": [
+        "ability:creature.rend"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_ravager.default",
+      "loot": "loot:wc.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:deviate_slayer",
+      "name": "Deviate Slayer",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 950,
+        "attack_power": 81,
+        "armor": 400
+      },
+      "abilities": [
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_slayer.default",
+      "loot": "loot:wc.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:evolving_ectoplasm",
+      "name": "Evolving Ectoplasm",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 750,
+        "attack_power": 59,
+        "spell_power": 61,
+        "armor": 260
+      },
+      "abilities": [
+        "ability:creature.acid_splash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.evolving_ectoplasm.default",
+      "loot": "loot:wc.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:druid_of_the_fang",
+      "name": "Druid of the Fang",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 880,
+        "attack_power": 59,
+        "spell_power": 78,
+        "armor": 300
+      },
+      "abilities": [
+        "ability:creature.healing_touch",
+        "ability:creature.druids_slumber",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.druid_of_the_fang.default",
+      "loot": "loot:wc.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:deviate_viper",
+      "name": "Deviate Viper",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 800,
+        "attack_power": 73,
+        "armor": 320
+      },
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_viper.default",
+      "loot": "loot:wc.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:deviate_dreadfang",
+      "name": "Deviate Dreadfang",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 1050,
+        "attack_power": 84,
+        "armor": 420
+      },
+      "abilities": [
+        "ability:creature.venom_bite"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_dreadfang.default",
+      "loot": "loot:wc.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:deviate_shambler",
+      "name": "Deviate Shambler",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 1220,
+        "attack_power": 78,
+        "spell_power": 40,
+        "armor": 500
+      },
+      "abilities": [
+        "ability:creature.thorns"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_shambler.default",
+      "loot": "loot:wc.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:lady_anacondra",
+      "name": "Lady Anacondra",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 4500,
+        "attack_power": 81,
+        "spell_power": 101,
+        "armor": 400
+      },
+      "abilities": [
+        "ability:creature.healing_touch",
+        "ability:creature.sleep",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lady_anacondra.default",
+      "loot": "loot:wc.anacondra",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:kresh",
+      "name": "Kresh",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "beast",
+      "stats": {
+        "health": 5500,
+        "attack_power": 97,
+        "armor": 700
+      },
+      "abilities": [
+        "ability:creature.kresh_tendon_rip",
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.kresh.default",
+      "loot": "loot:wc.kresh",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:lord_cobrahn",
+      "name": "Lord Cobrahn",
+      "level": [
+        21,
+        21
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 4880,
+        "attack_power": 86,
+        "spell_power": 103,
+        "armor": 420
+      },
+      "abilities": [
+        "ability:creature.poison",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lord_cobrahn.default",
+      "loot": "loot:wc.cobrahn",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:lord_pythas",
+      "name": "Lord Pythas",
+      "level": [
+        21,
+        21
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 5000,
+        "attack_power": 84,
+        "spell_power": 103,
+        "armor": 420
+      },
+      "abilities": [
+        "ability:creature.healing_touch",
+        "ability:creature.thunderclap",
+        "ability:creature.sleep",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lord_pythas.default",
+      "loot": "loot:wc.pythas",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:skum",
+      "name": "Skum",
+      "level": [
+        21,
+        21
+      ],
+      "classification": "boss",
+      "kind": "beast",
+      "stats": {
+        "health": 5620,
+        "attack_power": 100,
+        "spell_power": 81,
+        "armor": 600
+      },
+      "abilities": [
+        "ability:creature.chained_bolt",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.skum.default",
+      "loot": "loot:wc.skum",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:lord_serpentis",
+      "name": "Lord Serpentis",
+      "level": [
+        21,
+        21
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 4880,
+        "attack_power": 84,
+        "spell_power": 105,
+        "armor": 420
+      },
+      "abilities": [
+        "ability:creature.healing_touch",
+        "ability:creature.sleep",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lord_serpentis.default",
+      "loot": "loot:wc.serpentis",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:verdan",
+      "name": "Verdan the Everliving",
+      "level": [
+        21,
+        21
+      ],
+      "classification": "boss",
+      "kind": "elemental",
+      "stats": {
+        "health": 7500,
+        "attack_power": 92,
+        "spell_power": 54,
+        "armor": 900
+      },
+      "abilities": [
+        "ability:creature.grasping_vines",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.verdan.default",
+      "loot": "loot:wc.verdan",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:mutanus",
+      "name": "Mutanus the Devourer",
+      "level": [
+        22,
+        22
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 6500,
+        "attack_power": 103,
+        "spell_power": 97,
+        "armor": 600
+      },
+      "abilities": [
+        "ability:creature.naralexs_nightmare",
+        "ability:creature.thundercrack",
+        "ability:creature.terrify"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.mutanus.default",
+      "loot": "loot:wc.mutanus",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    }
+  ]
+}

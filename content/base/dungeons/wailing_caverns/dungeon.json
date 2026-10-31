@@ -1,0 +1,283 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:wailing_caverns",
+      "name": "Wailing Caverns",
+      "tier": 2,
+      "level_range": [
+        15,
+        25
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "World/wmo/Dungeon/KL_WailingCaverns/WailingCaverns.wmo",
+        "map_id": 43
+      },
+      "zones": [
+        "entry",
+        "caverns",
+        "pools",
+        "druids",
+        "nightmare"
+      ],
+      "pack_table": [
+        {
+          "pack": "pack:wc.adders",
+          "weight": 25,
+          "zones": [
+            "caverns"
+          ]
+        },
+        {
+          "pack": "pack:wc.croc_pair",
+          "weight": 25,
+          "zones": [
+            "caverns"
+          ]
+        },
+        {
+          "pack": "pack:wc.stinglash_guard",
+          "weight": 30,
+          "zones": [
+            "caverns"
+          ]
+        },
+        {
+          "pack": "pack:wc.guardian_solo_elite",
+          "weight": 20,
+          "zones": [
+            "caverns"
+          ]
+        },
+        {
+          "pack": "pack:wc.ravagers",
+          "weight": 30,
+          "zones": [
+            "pools"
+          ]
+        },
+        {
+          "pack": "pack:wc.slayer_pack",
+          "weight": 30,
+          "zones": [
+            "pools"
+          ]
+        },
+        {
+          "pack": "pack:wc.ectoplasm",
+          "weight": 20,
+          "zones": [
+            "pools"
+          ]
+        },
+        {
+          "pack": "pack:wc.ravager_slayer",
+          "weight": 20,
+          "zones": [
+            "pools"
+          ]
+        },
+        {
+          "pack": "pack:wc.fang_duo",
+          "weight": 30,
+          "zones": [
+            "druids"
+          ]
+        },
+        {
+          "pack": "pack:wc.fang_vipers",
+          "weight": 30,
+          "zones": [
+            "druids"
+          ]
+        },
+        {
+          "pack": "pack:wc.dreadfangs",
+          "weight": 20,
+          "zones": [
+            "druids"
+          ]
+        },
+        {
+          "pack": "pack:wc.shambler_fang",
+          "weight": 20,
+          "zones": [
+            "druids"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "segments": [
+        {
+          "id": "entrance",
+          "zone": "entry",
+          "length_ticks": 150,
+          "encounters": false
+        },
+        {
+          "id": "winding_tunnels",
+          "zone": "caverns",
+          "length_ticks": 150
+        },
+        {
+          "id": "anacondra_approach",
+          "zone": "caverns",
+          "length_ticks": 80,
+          "encounters": false,
+          "node": {
+            "boss": "pack:wc.anacondra"
+          }
+        },
+        {
+          "id": "deviate_pools",
+          "zone": "pools",
+          "length_ticks": 150
+        },
+        {
+          "id": "kresh_approach",
+          "zone": "pools",
+          "length_ticks": 70,
+          "encounters": false,
+          "node": {
+            "boss": "pack:wc.kresh"
+          }
+        },
+        {
+          "id": "cobrahn_den",
+          "zone": "caverns",
+          "length_ticks": 150
+        },
+        {
+          "id": "cobrahn_approach",
+          "zone": "caverns",
+          "length_ticks": 60,
+          "encounters": false,
+          "node": {
+            "boss": "pack:wc.cobrahn"
+          }
+        },
+        {
+          "id": "druid_grove",
+          "zone": "druids",
+          "length_ticks": 150,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "pythas_approach",
+          "zone": "druids",
+          "length_ticks": 80,
+          "encounters": false,
+          "node": {
+            "boss": "pack:wc.pythas"
+          }
+        },
+        {
+          "id": "skum_tunnel",
+          "zone": "pools",
+          "length_ticks": 150
+        },
+        {
+          "id": "skum_approach",
+          "zone": "pools",
+          "length_ticks": 60,
+          "encounters": false,
+          "node": {
+            "boss": "pack:wc.skum"
+          }
+        },
+        {
+          "id": "serpentis_platform",
+          "zone": "druids",
+          "length_ticks": 150
+        },
+        {
+          "id": "serpentis_approach",
+          "zone": "druids",
+          "length_ticks": 60,
+          "encounters": false,
+          "node": {
+            "boss": "pack:wc.serpentis"
+          }
+        },
+        {
+          "id": "verdan_approach",
+          "zone": "druids",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:wc.verdan"
+          }
+        },
+        {
+          "id": "dreamers_rock_approach",
+          "zone": "nightmare",
+          "length_ticks": 150,
+          "encounters": false
+        },
+        {
+          "id": "dreamers_rock",
+          "zone": "nightmare",
+          "length_ticks": 60,
+          "encounters": false,
+          "node": {
+            "boss": "pack:wc.mutanus"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "nightmare",
+          "length_ticks": 30,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.wailing_caverns",
+      "clear_xp": 600,
+      "clear_guild_xp": 150,
+      "wipe_guild_xp": 35,
+      "clear_at_node": 15,
+      "recommended_item_level": 20,
+      "unlock_requires": [
+        "dungeon:ragefire_chasm"
+      ],
+      "unlocks_modifiers": [
+        "modifier:venomous"
+      ],
+      "path": "path.json",
+      "source": {
+        "notes": "WMO path, creature levels and loot: verify in Phase 2/3 (spec 13 §5). The vanilla loop is linearized in spec 13 §5.1's boss order; Mutanus follows Verdan with no escort."
+      }
+    }
+  ]
+}

@@ -1,0 +1,375 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.strike",
+      "name": "Strike",
+      "icon": "Ability_GhoulFrenzy",
+      "school": "physical",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 13000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:creature.heavy_strike",
+      "name": "Heavy Strike",
+      "icon": "Ability_Warrior_DecisiveStrike",
+      "school": "physical",
+      "cooldown_ticks": 70,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 16000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_2h"
+      }
+    },
+    {
+      "id": "ability:creature.thrash",
+      "name": "Thrash",
+      "icon": "Ability_Warrior_Riposte",
+      "school": "physical",
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 9000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 9000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      },
+      "notes": "Spec 13 §5.2/§5.3/§6.3: two basic-attack-sized hits in one action."
+    },
+    {
+      "id": "ability:creature.cleave",
+      "name": "Cleave",
+      "icon": "Ability_Warrior_Cleave",
+      "school": "physical",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "side": {
+          "side": "enemies",
+          "max": 2
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_2h"
+      },
+      "notes": "The target plus the next enemy (`side { max: 2 }`, as Oggleflint's Cleave)."
+    },
+    {
+      "id": "ability:creature.poison",
+      "name": "Poison",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "school": "nature",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "melee",
+            "flat": 8
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.poison"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "ability:creature.rend",
+      "name": "Rend",
+      "icon": "Ability_Gouge",
+      "school": "physical",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 6000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.rend"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "dot"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:creature.tendon_rip",
+      "name": "Tendon Rip",
+      "icon": "Ability_BackStab",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 8000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.tendon_rip"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:creature.healing_touch",
+      "name": "Healing Touch",
+      "icon": "Spell_Nature_HealingTouch",
+      "school": "nature",
+      "cast_ticks": 30,
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 80,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:creature.sleep",
+      "name": "Sleep",
+      "icon": "Spell_Nature_Sleep",
+      "school": "nature",
+      "cast_ticks": 15,
+      "cooldown_ticks": 180,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.sleep"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:creature.terrify",
+      "name": "Terrify",
+      "icon": "Spell_Shadow_Possession",
+      "school": "shadow",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.terrify"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:creature.disarm",
+      "name": "Disarm",
+      "icon": "Ability_Warrior_Disarm",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.disarm"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_unarmed"
+      }
+    },
+    {
+      "id": "ability:creature.frostbolt",
+      "name": "Frostbolt",
+      "icon": "Spell_Frost_FrostBolt02",
+      "school": "frost",
+      "cast_ticks": 25,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 12,
+            "coef_bp": 9000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.frostbolt_chill"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    }
+  ]
+}

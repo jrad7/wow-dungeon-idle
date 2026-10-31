@@ -42,7 +42,7 @@ use crate::USAGE;
 const HELP: &str = "commands (ids are the numbers in [brackets]):
   new game   races | classes | create NAME RACE CLASS SPEC
   hub        status | heroes | hero H | bank | dungeons
-             start [DUNGEON] [H...] [mod=MODIFIER]   (default: first dungeon, whole roster)
+             start [DUNGEON] [H...] [mod=MODIFIER]   (default: the first in `dungeons`, whole roster)
              equip ITEM H | unequip H SLOT | sell ITEM | destroy ITEM
              talents H | talent H N | spec H SPEC | dismiss H | rename NAME
   choices    N  or  pick N [dismiss H]   (choice reprints the pending one)
@@ -786,7 +786,7 @@ impl<W: Write> Session<W> {
 
     fn dungeons(&mut self) -> Result<()> {
         let mut lines = Vec::new();
-        for (i, (_, d)) in self.db.table::<kind::Dungeon>().iter().enumerate() {
+        for (i, d) in self.dungeon_list().into_iter().enumerate() {
             lines.push(format!(
                 "  {}. {} ({}), levels {}–{}",
                 i + 1,
@@ -975,12 +975,9 @@ impl<W: Write> Session<W> {
         let dungeon = match dungeon {
             Some(d) => d,
             None => self
-                .db
-                .table::<kind::Dungeon>()
-                .iter()
-                .next()
+                .dungeon_list()
+                .first()
                 .context("the content has no dungeon")?
-                .1
                 .id
                 .clone(),
         };
@@ -1003,18 +1000,29 @@ impl<W: Write> Session<W> {
         Ok(())
     }
 
-    fn find_dungeon(&self, text: &str) -> Result<DungeonId> {
-        let table = self.db.table::<kind::Dungeon>();
-        if let Ok(n) = text.parse::<usize>() {
-            return table
-                .iter()
-                .nth(n.wrapping_sub(1))
-                .map(|(_, d)| d.id.clone())
-                .with_context(|| format!("dungeon 1..{}", table.len()));
-        }
-        table
+    /// The dungeons in ladder order (tier, then content order): what
+    /// `dungeons` numbers and `start` defaults to (the first, the root of
+    /// the unlock chain).
+    fn dungeon_list(&self) -> Vec<&idle_content::run::DungeonDef> {
+        let mut list: Vec<_> = self
+            .db
+            .table::<kind::Dungeon>()
             .iter()
             .map(|(_, d)| d)
+            .collect();
+        list.sort_by_key(|d| d.tier);
+        list
+    }
+
+    fn find_dungeon(&self, text: &str) -> Result<DungeonId> {
+        let list = self.dungeon_list();
+        if let Ok(n) = text.parse::<usize>() {
+            return list
+                .get(n.wrapping_sub(1))
+                .map(|d| d.id.clone())
+                .with_context(|| format!("dungeon 1..{}", list.len()));
+        }
+        list.into_iter()
             .find(|d| matches_text(d.id.as_str(), &d.name, text) || abbreviates(text, &d.name))
             .map(|d| d.id.clone())
             .with_context(|| format!("no dungeon `{text}` (see `dungeons`)"))

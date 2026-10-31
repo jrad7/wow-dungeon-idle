@@ -189,7 +189,14 @@ fn base_pack_covers_policies_dungeon_and_races() {
     let db = base();
     assert_eq!(db.table::<kind::Policy>().len(), 7);
     let dungeons: Vec<&str> = db.table::<kind::Dungeon>().ids().collect();
-    assert_eq!(dungeons, ["dungeon:ragefire_chasm"]);
+    assert_eq!(
+        dungeons,
+        [
+            "dungeon:deadmines",
+            "dungeon:ragefire_chasm",
+            "dungeon:wailing_caverns"
+        ]
+    );
     let rfc = db
         .by_id(&DungeonId::new("dungeon:ragefire_chasm").unwrap())
         .unwrap();
@@ -272,10 +279,17 @@ fn guild_xp_curve_matches_spec_prefix() {
     );
 }
 
-// [COMBAT-074] Every gambit list is used by a spec or a creature.
+// [COMBAT-074] Every gambit list is used by a spec, a creature, or an
+// aura's `gambit_override` (Lord Cobrahn's serpent form, spec 13 §8.4).
 #[test]
 fn every_gambit_list_is_referenced() {
     let db = base();
+    let overrides = db.table::<kind::Aura>().iter().flat_map(|(_, a)| {
+        a.modifiers.iter().filter_map(|m| match m {
+            Modifier::GambitOverride { gambit_list } => Some(gambit_list.as_str()),
+            _ => None,
+        })
+    });
     let used: BTreeSet<&str> = db
         .table::<kind::Spec>()
         .iter()
@@ -285,6 +299,7 @@ fn every_gambit_list_is_referenced() {
                 .iter()
                 .map(|(_, c)| c.gambits.as_str()),
         )
+        .chain(overrides)
         .collect();
     let unused: Vec<&str> = db
         .table::<kind::GambitList>()
@@ -419,4 +434,107 @@ fn base_pack_has_the_v1_traits() {
             "{gated} is gated on 1.1.9"
         );
     }
+}
+
+// [V1-001] [V1-002] [V1-004] [V1-005] [V1-006] [V1-007] Spec 13 §3, §7.3
+// and §9 (task 1.10.3): the three v1 dungeons, map ids 389/43/36, both
+// factions, the unlock chain RFC → WC → DM; every boss segment is an
+// encounter-free approach; every trash zone has 3–6 packs whose weights
+// sum to 100; every boss has two non-basic abilities or a scripted
+// opening aura; Wailing Caverns' chest holds the quest-reward stand-ins.
+#[test]
+fn v1_dungeons_follow_spec_13() {
+    use idle_content::progression::LootTableDef;
+    use idle_content::run::{BossNode, Classification, Node};
+    let db = base();
+    let chain = [
+        ("dungeon:ragefire_chasm", 389, None),
+        (
+            "dungeon:wailing_caverns",
+            43,
+            Some("dungeon:ragefire_chasm"),
+        ),
+        ("dungeon:deadmines", 36, Some("dungeon:wailing_caverns")),
+    ];
+    for (id, map_id, requires) in chain {
+        let d = db.by_id(&DungeonId::new(id).unwrap()).unwrap();
+        assert_eq!(d.interior.map_id, map_id, "{id}");
+        assert_eq!(d.factions.len(), 2, "{id}: faction both");
+        let req: Vec<&str> = d.unlock_requires.iter().map(|r| r.as_str()).collect();
+        assert_eq!(req, requires.into_iter().collect::<Vec<_>>(), "{id}");
+        let mut weights: BTreeMap<&str, (u32, usize)> = BTreeMap::new();
+        for e in &d.pack_table {
+            for z in &e.zones {
+                let w = weights.entry(z.as_str()).or_default();
+                w.0 += e.weight;
+                w.1 += 1;
+            }
+        }
+        for (zone, (sum, packs)) in &weights {
+            assert_eq!(*sum, 100, "{id} zone {zone}");
+            assert!((3..=6).contains(packs), "{id} zone {zone}: {packs} packs");
+        }
+        for s in &d.segments {
+            let Some(Node::Boss(boss)) = &s.node else {
+                continue;
+            };
+            assert!(!s.encounters, "{id} {}: boss approach rolls", s.id);
+            let packs = match boss {
+                BossNode::Single(p) => vec![p],
+                BossNode::Sequence(ps) => ps.iter().collect(),
+            };
+            for p in packs {
+                let pack = db.by_id(p).unwrap();
+                for u in &pack.units {
+                    let c = db.by_id(&u.creature).unwrap();
+                    if c.classification == Classification::Boss {
+                        assert!(
+                            c.abilities.len() >= 2 || !pack.opening_auras.is_empty(),
+                            "{}: fewer than two mechanics",
+                            c.id
+                        );
+                    }
+                }
+            }
+        }
+    }
+    let chest: &LootTableDef = db
+        .by_id(&idle_content::id::LootId::new("loot:chest.wailing_caverns").unwrap())
+        .unwrap();
+    let pool = chest.entries[0].reference.as_ref().unwrap();
+    let items: BTreeSet<&str> = db
+        .by_id(pool)
+        .unwrap()
+        .entries
+        .iter()
+        .filter_map(|e| e.item.as_ref().map(|i| i.as_str()))
+        .collect();
+    for q in [
+        "item:deviate_scale_belt",
+        "item:crescent_staff",
+        "item:leggings_of_the_fang",
+    ] {
+        assert!(items.contains(q), "chest lacks {q}");
+    }
+}
+
+// [PROG-061] Spec 13 §3.1, spec 08 §3.9 (backlog 1.10.7): every
+// `unlock: dungeon_clear` modifier is unlocked by some dungeon's first
+// clear, and every `unlocks_modifiers` entry is such a modifier.
+#[test]
+fn every_dungeon_clear_modifier_has_an_unlocking_dungeon() {
+    use idle_content::run::ModifierUnlock;
+    let db = base();
+    let unlocked: BTreeSet<&str> = db
+        .table::<kind::Dungeon>()
+        .iter()
+        .flat_map(|(_, d)| d.unlocks_modifiers.iter().map(|m| m.as_str()))
+        .collect();
+    let gated: BTreeSet<&str> = db
+        .table::<kind::Modifier>()
+        .iter()
+        .filter(|(_, m)| m.unlock == ModifierUnlock::DungeonClear)
+        .map(|(_, m)| m.id.as_str())
+        .collect();
+    assert_eq!(unlocked, gated);
 }

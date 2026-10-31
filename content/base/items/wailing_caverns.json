@@ -1,0 +1,391 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:serpents_shoulders",
+      "name": "Serpent's Shoulders",
+      "icon": "INV_Shoulder_07",
+      "quality": "uncommon",
+      "slot_kind": "shoulder",
+      "armor_type": "leather",
+      "required_level": 19,
+      "item_level": 24,
+      "raw": {
+        "armor": 70,
+        "agi": 5,
+        "sta": 3
+      },
+      "sell_price_copper": 900,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:belt_of_the_fang",
+      "name": "Belt of the Fang",
+      "icon": "INV_Belt_03",
+      "quality": "uncommon",
+      "slot_kind": "waist",
+      "armor_type": "leather",
+      "required_level": 18,
+      "item_level": 23,
+      "raw": {
+        "armor": 50,
+        "agi": 4,
+        "sta": 3
+      },
+      "sell_price_copper": 700,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:robe_of_the_moccasin",
+      "name": "Robe of the Moccasin",
+      "icon": "INV_Chest_Cloth_19",
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 19,
+      "item_level": 24,
+      "raw": {
+        "armor": 38,
+        "intellect": 6,
+        "spirit": 5
+      },
+      "sell_price_copper": 1000,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:leggings_of_the_fang",
+      "name": "Leggings of the Fang",
+      "icon": "INV_Pants_02",
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "leather",
+      "required_level": 19,
+      "item_level": 24,
+      "raw": {
+        "armor": 85,
+        "agi": 6,
+        "sta": 4
+      },
+      "sell_price_copper": 1100,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      },
+      "notes": "Also a quest-reward stand-in in the clear chest (spec 13 §5.4)."
+    },
+    {
+      "id": "item:armor_of_the_fang",
+      "name": "Armor of the Fang",
+      "icon": "INV_Chest_Leather_04",
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "leather",
+      "required_level": 20,
+      "item_level": 25,
+      "raw": {
+        "armor": 100,
+        "agi": 6,
+        "sta": 5
+      },
+      "sell_price_copper": 1200,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:deep_fathom_ring",
+      "name": "Deep Fathom Ring",
+      "icon": "INV_Jewelry_Ring_15",
+      "quality": "uncommon",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 19,
+      "item_level": 24,
+      "raw": {
+        "sta": 3,
+        "intellect": 3,
+        "spirit": 2
+      },
+      "sell_price_copper": 900,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:venomstrike",
+      "name": "Venomstrike",
+      "icon": "INV_Weapon_Bow_07",
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 20,
+      "item_level": 25,
+      "raw": {
+        "dps_x100": 1100,
+        "agi": 2
+      },
+      "sell_price_copper": 1300,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:savage_trodders",
+      "name": "Savage Trodders",
+      "icon": "INV_Boots_05",
+      "quality": "uncommon",
+      "slot_kind": "feet",
+      "armor_type": "mail",
+      "required_level": 20,
+      "item_level": 25,
+      "raw": {
+        "armor": 140,
+        "str": 5,
+        "sta": 4
+      },
+      "sell_price_copper": 1100,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:footpads_of_the_fang",
+      "name": "Footpads of the Fang",
+      "icon": "INV_Boots_08",
+      "quality": "uncommon",
+      "slot_kind": "feet",
+      "armor_type": "leather",
+      "required_level": 19,
+      "item_level": 24,
+      "raw": {
+        "armor": 65,
+        "agi": 4,
+        "sta": 4
+      },
+      "sell_price_copper": 900,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:glowing_lizardscale_cloak",
+      "name": "Glowing Lizardscale Cloak",
+      "icon": "INV_Misc_Cape_18",
+      "quality": "uncommon",
+      "slot_kind": "back",
+      "armor_type": "cloth",
+      "required_level": 19,
+      "item_level": 24,
+      "raw": {
+        "armor": 24,
+        "agi": 4,
+        "sta": 3
+      },
+      "sell_price_copper": 900,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:tail_spike",
+      "name": "Tail Spike",
+      "icon": "INV_Weapon_ShortBlade_10",
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 19,
+      "item_level": 24,
+      "raw": {
+        "dps_x100": 1150,
+        "agi": 3
+      },
+      "sell_price_copper": 1200,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:living_root",
+      "name": "Living Root",
+      "icon": "INV_Staff_06",
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 20,
+      "item_level": 25,
+      "raw": {
+        "dps_x100": 1500,
+        "intellect": 6,
+        "spirit": 5,
+        "spell_power": 4
+      },
+      "sell_price_copper": 1500,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:seedcloud_buckler",
+      "name": "Seedcloud Buckler",
+      "icon": "INV_Shield_02",
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 20,
+      "item_level": 25,
+      "raw": {
+        "armor": 380,
+        "sta": 4,
+        "intellect": 3
+      },
+      "sell_price_copper": 1200,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:sporid_cape",
+      "name": "Sporid Cape",
+      "icon": "INV_Misc_Cape_10",
+      "quality": "uncommon",
+      "slot_kind": "back",
+      "armor_type": "cloth",
+      "required_level": 19,
+      "item_level": 24,
+      "raw": {
+        "armor": 24,
+        "sta": 4,
+        "spirit": 3
+      },
+      "sell_price_copper": 900,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:mutant_scale_breastplate",
+      "name": "Mutant Scale Breastplate",
+      "icon": "INV_Chest_Chain_10",
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "mail",
+      "required_level": 21,
+      "item_level": 26,
+      "raw": {
+        "armor": 230,
+        "str": 6,
+        "sta": 6
+      },
+      "sell_price_copper": 1500,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:slime_encrusted_pads",
+      "name": "Slime-encrusted Pads",
+      "icon": "INV_Shoulder_09",
+      "quality": "uncommon",
+      "slot_kind": "shoulder",
+      "armor_type": "cloth",
+      "required_level": 21,
+      "item_level": 26,
+      "raw": {
+        "armor": 34,
+        "intellect": 5,
+        "spirit": 4
+      },
+      "sell_price_copper": 1100,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:worn_turtle_shell_shield",
+      "name": "Worn Turtle Shell Shield",
+      "icon": "INV_Shield_11",
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 18,
+      "item_level": 23,
+      "raw": {
+        "armor": 360,
+        "sta": 5
+      },
+      "sell_price_copper": 1000,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:kreshs_back",
+      "name": "Kresh's Back",
+      "icon": "INV_Shield_12",
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 18,
+      "item_level": 23,
+      "raw": {
+        "armor": 360,
+        "str": 3,
+        "sta": 3
+      },
+      "sell_price_copper": 1000,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      }
+    },
+    {
+      "id": "item:deviate_scale_belt",
+      "name": "Deviate Scale Belt",
+      "icon": "INV_Belt_10",
+      "quality": "uncommon",
+      "slot_kind": "waist",
+      "armor_type": "leather",
+      "required_level": 18,
+      "item_level": 23,
+      "raw": {
+        "armor": 50,
+        "agi": 3,
+        "sta": 4
+      },
+      "sell_price_copper": 700,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      },
+      "notes": "Quest reward in vanilla; a clear-chest stand-in here (spec 13 §5.4)."
+    },
+    {
+      "id": "item:crescent_staff",
+      "name": "Crescent Staff",
+      "icon": "INV_Staff_10",
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 19,
+      "item_level": 24,
+      "raw": {
+        "dps_x100": 1450,
+        "intellect": 6,
+        "spirit": 6,
+        "sta": 3
+      },
+      "sell_price_copper": 1400,
+      "source": {
+        "notes": "Placeholder stats (task 1.10.3); the Phase 2 vmangos export replaces this item (spec 13 §5.4)."
+      },
+      "notes": "Quest reward in vanilla; a clear-chest stand-in here (spec 13 §5.4)."
+    }
+  ]
+}

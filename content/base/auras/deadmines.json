@@ -1,0 +1,298 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.frost_nova",
+      "name": "Frost Nova",
+      "icon": "Spell_Frost_FrostNova",
+      "kind": "debuff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -10000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.pierce_armor",
+      "name": "Pierce Armor",
+      "icon": "Spell_Shadow_Vampirism",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 200,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": -3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.smash_stun",
+      "name": "Stunned",
+      "icon": "Ability_Warrior_DecisiveStrike",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 10,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.smite_slam_stun",
+      "name": "Smite Slam",
+      "icon": "Ability_Warrior_DecisiveStrike",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.smite_stomp",
+      "name": "Smite Stomp",
+      "icon": "Ability_WarStomp",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.melt_ore",
+      "name": "Melt Ore",
+      "icon": "Spell_Fire_Incinerate",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "fire",
+              "kind": "spell",
+              "coef_bp": 2500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.poison_cloud",
+      "name": "Poison Cloud",
+      "icon": "Spell_Nature_AbolishMagic",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "max_stacks": 2,
+      "stack_rule": "add_stack_refresh",
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "scales_with_stacks": true,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 1200,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.cookies_cooking",
+      "name": "Cookie's Cooking",
+      "icon": "INV_Misc_Food_15",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:boss.smite.phase_trigger_2",
+      "name": "Smite's Fury",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 6600
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:boss.smite.phase_2",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 13 §6.3/§7.2: phase 2 at 66 % HP."
+    },
+    {
+      "id": "aura:boss.smite.phase_trigger_3",
+      "name": "Smite's Fury",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 3300
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "remove_aura": {
+                "aura": "aura:boss.smite.phase_2",
+                "on": "caster"
+              }
+            },
+            {
+              "apply_aura": {
+                "aura": "aura:boss.smite.phase_3",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 13 §6.3: phase 3 at 33 % HP replaces phase 2."
+    },
+    {
+      "id": "aura:boss.smite.phase_2",
+      "name": "Smite's Fury",
+      "icon": "Ability_Warrior_InnerRage",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boss.smite.phase_3",
+      "name": "Smite's Fury",
+      "icon": "Ability_Warrior_InnerRage",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 5000
+          }
+        },
+        {
+          "atb_rate": {
+            "bp": 2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boss.vancleef.reinforcements",
+      "name": "Call the Brotherhood",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        },
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 2500
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:generic.enraged_30",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 13 §6.3/§8.1: the Blackguards wake at 50 % HP. `Activate` wakes every inactive ally at once (spec 05 §3: no per-unit pick), so both join at 50 % and VanCleef enrages at 25 % instead of calling a second add."
+    }
+  ]
+}

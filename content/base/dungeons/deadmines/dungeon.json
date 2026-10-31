@@ -1,0 +1,260 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:deadmines",
+      "name": "Deadmines",
+      "tier": 3,
+      "level_range": [
+        17,
+        24
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "World/wmo/Dungeon/AZ_Deadmines/AZ_Deadmines.wmo",
+        "map_id": 36
+      },
+      "zones": [
+        "entry",
+        "mine",
+        "foundry",
+        "cove"
+      ],
+      "pack_table": [
+        {
+          "pack": "pack:dm.miners",
+          "weight": 25,
+          "zones": [
+            "mine"
+          ]
+        },
+        {
+          "pack": "pack:dm.watchman_evoker",
+          "weight": 30,
+          "zones": [
+            "mine"
+          ]
+        },
+        {
+          "pack": "pack:dm.taskmaster_crew",
+          "weight": 25,
+          "zones": [
+            "mine"
+          ]
+        },
+        {
+          "pack": "pack:dm.spiders",
+          "weight": 20,
+          "zones": [
+            "mine"
+          ]
+        },
+        {
+          "pack": "pack:dm.engineers",
+          "weight": 30,
+          "zones": [
+            "foundry"
+          ]
+        },
+        {
+          "pack": "pack:dm.woodcarvers",
+          "weight": 20,
+          "zones": [
+            "foundry"
+          ]
+        },
+        {
+          "pack": "pack:dm.overseer_strip",
+          "weight": 30,
+          "zones": [
+            "foundry"
+          ]
+        },
+        {
+          "pack": "pack:dm.mixed_foundry",
+          "weight": 20,
+          "zones": [
+            "foundry"
+          ]
+        },
+        {
+          "pack": "pack:dm.pirates",
+          "weight": 25,
+          "zones": [
+            "cove"
+          ]
+        },
+        {
+          "pack": "pack:dm.squallshapers",
+          "weight": 25,
+          "zones": [
+            "cove"
+          ]
+        },
+        {
+          "pack": "pack:dm.wizard_guard",
+          "weight": 30,
+          "zones": [
+            "cove"
+          ]
+        },
+        {
+          "pack": "pack:dm.oaf_pair",
+          "weight": 20,
+          "zones": [
+            "cove"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "segments": [
+        {
+          "id": "mine_entrance",
+          "zone": "entry",
+          "length_ticks": 150,
+          "encounters": false
+        },
+        {
+          "id": "rhahkzor_hall",
+          "zone": "mine",
+          "length_ticks": 80,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dm.rhahkzor"
+          }
+        },
+        {
+          "id": "mast_room",
+          "zone": "mine",
+          "length_ticks": 200
+        },
+        {
+          "id": "sneeds_workshop",
+          "zone": "mine",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": [
+              "pack:dm.sneeds_shredder",
+              "pack:dm.sneed"
+            ]
+          }
+        },
+        {
+          "id": "goblin_foundry",
+          "zone": "foundry",
+          "length_ticks": 200,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "gilnid_approach",
+          "zone": "foundry",
+          "length_ticks": 70,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dm.gilnid"
+          }
+        },
+        {
+          "id": "cove_path",
+          "zone": "cove",
+          "length_ticks": 200
+        },
+        {
+          "id": "smite_approach",
+          "zone": "cove",
+          "length_ticks": 70,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dm.mr_smite"
+          }
+        },
+        {
+          "id": "ship_deck",
+          "zone": "cove",
+          "length_ticks": 200
+        },
+        {
+          "id": "greenskin_approach",
+          "zone": "cove",
+          "length_ticks": 60,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dm.greenskin"
+          }
+        },
+        {
+          "id": "vancleef_approach",
+          "zone": "cove",
+          "length_ticks": 60,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dm.vancleef"
+          }
+        },
+        {
+          "id": "cookies_galley",
+          "zone": "cove",
+          "length_ticks": 60,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dm.cookie"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "cove",
+          "length_ticks": 30,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.deadmines",
+      "clear_xp": 800,
+      "clear_guild_xp": 200,
+      "wipe_guild_xp": 50,
+      "clear_at_node": 10,
+      "recommended_item_level": 23,
+      "unlock_requires": [
+        "dungeon:wailing_caverns"
+      ],
+      "unlocks_modifiers": [
+        "modifier:enraged_final_boss"
+      ],
+      "path": "path.json",
+      "source": {
+        "notes": "WMO path, creature levels and loot: verify in Phase 2/3 (spec 13 §6). Cookie is the optional epilogue after the clear node (VanCleef)."
+      }
+    }
+  ]
+}

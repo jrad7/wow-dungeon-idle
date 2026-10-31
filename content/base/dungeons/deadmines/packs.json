@@ -1,0 +1,295 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:dm.miners",
+      "name": "Defias Miners",
+      "units": [
+        {
+          "creature": "creature:defias_miner"
+        },
+        {
+          "creature": "creature:defias_miner"
+        },
+        {
+          "creature": "creature:defias_miner"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.watchman_evoker",
+      "name": "Watchmen and an Evoker",
+      "units": [
+        {
+          "creature": "creature:defias_watchman"
+        },
+        {
+          "creature": "creature:defias_watchman"
+        },
+        {
+          "creature": "creature:defias_evoker",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.taskmaster_crew",
+      "name": "Taskmaster's crew",
+      "units": [
+        {
+          "creature": "creature:defias_taskmaster"
+        },
+        {
+          "creature": "creature:defias_miner"
+        },
+        {
+          "creature": "creature:defias_miner"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.spiders",
+      "name": "Mine Spiders",
+      "units": [
+        {
+          "creature": "creature:mine_spider"
+        },
+        {
+          "creature": "creature:mine_spider"
+        },
+        {
+          "creature": "creature:mine_spider"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.engineers",
+      "name": "Goblin engineers",
+      "units": [
+        {
+          "creature": "creature:goblin_engineer"
+        },
+        {
+          "creature": "creature:goblin_engineer"
+        },
+        {
+          "creature": "creature:goblin_craftsman",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.woodcarvers",
+      "name": "Goblin Woodcarvers",
+      "units": [
+        {
+          "creature": "creature:goblin_woodcarver"
+        },
+        {
+          "creature": "creature:goblin_woodcarver"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.overseer_strip",
+      "name": "Overseer and Strip Miners",
+      "units": [
+        {
+          "creature": "creature:defias_overseer"
+        },
+        {
+          "creature": "creature:defias_strip_miner"
+        },
+        {
+          "creature": "creature:defias_strip_miner"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.mixed_foundry",
+      "name": "Foundry crew",
+      "units": [
+        {
+          "creature": "creature:defias_overseer"
+        },
+        {
+          "creature": "creature:goblin_engineer"
+        },
+        {
+          "creature": "creature:defias_evoker",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.pirates",
+      "name": "Defias Pirates",
+      "units": [
+        {
+          "creature": "creature:defias_pirate"
+        },
+        {
+          "creature": "creature:defias_pirate"
+        },
+        {
+          "creature": "creature:defias_pirate"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.squallshapers",
+      "name": "Squallshapers",
+      "units": [
+        {
+          "creature": "creature:defias_pirate"
+        },
+        {
+          "creature": "creature:defias_squallshaper",
+          "row": "back"
+        },
+        {
+          "creature": "creature:defias_squallshaper",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.wizard_guard",
+      "name": "Wizard and Blackguards",
+      "units": [
+        {
+          "creature": "creature:defias_blackguard"
+        },
+        {
+          "creature": "creature:defias_blackguard"
+        },
+        {
+          "creature": "creature:defias_wizard",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.oaf_pair",
+      "name": "Oafs",
+      "units": [
+        {
+          "creature": "creature:oaf"
+        },
+        {
+          "creature": "creature:oaf"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.rhahkzor",
+      "name": "Rhahk'Zor",
+      "units": [
+        {
+          "creature": "creature:rhahkzor"
+        },
+        {
+          "creature": "creature:defias_watchman"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.sneeds_shredder",
+      "name": "Sneed's Shredder",
+      "units": [
+        {
+          "creature": "creature:sneeds_shredder"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.sneed",
+      "name": "Sneed",
+      "units": [
+        {
+          "creature": "creature:sneed"
+        }
+      ],
+      "notes": "Second pack of the Sneed sequence: Sneed ejected from his Shredder (spec 13 §6.3)."
+    },
+    {
+      "id": "pack:dm.gilnid",
+      "name": "Gilnid",
+      "units": [
+        {
+          "creature": "creature:gilnid",
+          "row": "back"
+        },
+        {
+          "creature": "creature:remote_controlled_golem"
+        },
+        {
+          "creature": "creature:remote_controlled_golem"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.mr_smite",
+      "name": "Mr. Smite",
+      "units": [
+        {
+          "creature": "creature:mr_smite"
+        },
+        {
+          "creature": "creature:defias_blackguard"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.smite.phase_trigger_2",
+        "aura:boss.smite.phase_trigger_3"
+      ]
+    },
+    {
+      "id": "pack:dm.greenskin",
+      "name": "Captain Greenskin",
+      "units": [
+        {
+          "creature": "creature:captain_greenskin"
+        },
+        {
+          "creature": "creature:defias_pirate"
+        },
+        {
+          "creature": "creature:defias_pirate"
+        }
+      ]
+    },
+    {
+      "id": "pack:dm.vancleef",
+      "name": "Edwin VanCleef",
+      "units": [
+        {
+          "creature": "creature:edwin_vancleef"
+        },
+        {
+          "creature": "creature:defias_blackguard",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:defias_blackguard",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.vancleef.reinforcements"
+      ],
+      "notes": "The Blackguards wait inactive until VanCleef drops below 50 % (spec 13 §8.1); `optional` so a VanCleef killed from above 50 % ends the fight (ADR-0017)."
+    },
+    {
+      "id": "pack:dm.cookie",
+      "name": "Cookie",
+      "units": [
+        {
+          "creature": "creature:cookie"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:wc.adders",
+      "name": "Deviate Adders",
+      "units": [
+        {
+          "creature": "creature:deviate_adder"
+        },
+        {
+          "creature": "creature:deviate_adder"
+        },
+        {
+          "creature": "creature:deviate_adder"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.croc_pair",
+      "name": "Deviate Crocolisks",
+      "units": [
+        {
+          "creature": "creature:deviate_crocolisk"
+        },
+        {
+          "creature": "creature:deviate_crocolisk"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.stinglash_guard",
+      "name": "Stinglashes and a Guardian",
+      "units": [
+        {
+          "creature": "creature:deviate_guardian"
+        },
+        {
+          "creature": "creature:deviate_stinglash"
+        },
+        {
+          "creature": "creature:deviate_stinglash"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.guardian_solo_elite",
+      "name": "Deviate Guardian",
+      "units": [
+        {
+          "creature": "creature:deviate_guardian"
+        },
+        {
+          "creature": "creature:deviate_adder"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.ravagers",
+      "name": "Deviate Ravagers",
+      "units": [
+        {
+          "creature": "creature:deviate_ravager"
+        },
+        {
+          "creature": "creature:deviate_ravager"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.slayer_pack",
+      "name": "Slayer and Crocolisks",
+      "units": [
+        {
+          "creature": "creature:deviate_slayer"
+        },
+        {
+          "creature": "creature:deviate_crocolisk"
+        },
+        {
+          "creature": "creature:deviate_crocolisk"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.ectoplasm",
+      "name": "Evolving Ectoplasm",
+      "units": [
+        {
+          "creature": "creature:evolving_ectoplasm"
+        },
+        {
+          "creature": "creature:evolving_ectoplasm"
+        },
+        {
+          "creature": "creature:evolving_ectoplasm"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.ravager_slayer",
+      "name": "Ravager and Slayer",
+      "units": [
+        {
+          "creature": "creature:deviate_ravager"
+        },
+        {
+          "creature": "creature:deviate_slayer"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.fang_duo",
+      "name": "Druids of the Fang",
+      "units": [
+        {
+          "creature": "creature:druid_of_the_fang",
+          "row": "back"
+        },
+        {
+          "creature": "creature:druid_of_the_fang",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.fang_vipers",
+      "name": "Druid and Vipers",
+      "units": [
+        {
+          "creature": "creature:deviate_viper"
+        },
+        {
+          "creature": "creature:deviate_viper"
+        },
+        {
+          "creature": "creature:druid_of_the_fang",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.dreadfangs",
+      "name": "Deviate Dreadfangs",
+      "units": [
+        {
+          "creature": "creature:deviate_dreadfang"
+        },
+        {
+          "creature": "creature:deviate_dreadfang"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.shambler_fang",
+      "name": "Shambler and Druid",
+      "units": [
+        {
+          "creature": "creature:deviate_shambler"
+        },
+        {
+          "creature": "creature:druid_of_the_fang",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.anacondra",
+      "name": "Lady Anacondra",
+      "units": [
+        {
+          "creature": "creature:lady_anacondra",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.kresh",
+      "name": "Kresh",
+      "units": [
+        {
+          "creature": "creature:kresh"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.cobrahn",
+      "name": "Lord Cobrahn",
+      "units": [
+        {
+          "creature": "creature:lord_cobrahn"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.cobrahn.serpent_form_trigger"
+      ]
+    },
+    {
+      "id": "pack:wc.pythas",
+      "name": "Lord Pythas",
+      "units": [
+        {
+          "creature": "creature:lord_pythas"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.skum",
+      "name": "Skum",
+      "units": [
+        {
+          "creature": "creature:skum"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.serpentis",
+      "name": "Lord Serpentis",
+      "units": [
+        {
+          "creature": "creature:lord_serpentis"
+        },
+        {
+          "creature": "creature:druid_of_the_fang",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.verdan",
+      "name": "Verdan the Everliving",
+      "units": [
+        {
+          "creature": "creature:verdan"
+        }
+      ]
+    },
+    {
+      "id": "pack:wc.mutanus",
+      "name": "Mutanus the Devourer",
+      "units": [
+        {
+          "creature": "creature:mutanus"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.mutanus.enrage_trigger"
+      ]
+    }
+  ]
+}

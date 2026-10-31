@@ -1,0 +1,367 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.sting",
+      "name": "Sting",
+      "icon": "Spell_Nature_NullifyPoison",
+      "school": "nature",
+      "cooldown_ticks": 70,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "melee",
+            "flat": 8
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.sting"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "ability:creature.acid_splash",
+      "name": "Acid Splash",
+      "icon": "Spell_Nature_Acid_01",
+      "school": "nature",
+      "cast_ticks": 15,
+      "cooldown_ticks": 100,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 12,
+            "coef_bp": 3000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:creature.druids_slumber",
+      "name": "Druid's Slumber",
+      "icon": "Spell_Nature_Sleep",
+      "school": "nature",
+      "cast_ticks": 15,
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.druids_slumber"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:creature.venom_bite",
+      "name": "Venom Bite",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "school": "nature",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "melee",
+            "flat": 10
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.venom_bite"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "ability:creature.thorns",
+      "name": "Thorns",
+      "icon": "Spell_Nature_Thorns",
+      "school": "nature",
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.thorns",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ]
+    },
+    {
+      "id": "ability:creature.thorns_prick",
+      "name": "Thorns",
+      "icon": "Spell_Nature_Thorns",
+      "school": "nature",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 7,
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ]
+    },
+    {
+      "id": "ability:creature.kresh_tendon_rip",
+      "name": "Tendon Rip",
+      "icon": "Ability_BackStab",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 9000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.tendon_rip",
+            "duration_override_ticks": 200
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      },
+      "notes": "Spec 13 §5.3: Kresh's Tendon Rip lasts 200 ticks."
+    },
+    {
+      "id": "ability:creature.chained_bolt",
+      "name": "Chained Bolt",
+      "icon": "Spell_Nature_ChainLightning",
+      "school": "nature",
+      "cast_ticks": 20,
+      "cooldown_ticks": 100,
+      "targeting": {
+        "side": {
+          "side": "enemies",
+          "max": 3
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 8000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      },
+      "notes": "Spec 13 §5.3: the primary target plus two more (`side { max: 3 }`)."
+    },
+    {
+      "id": "ability:creature.thunderclap",
+      "name": "Thunderclap",
+      "icon": "Spell_Nature_ThunderClap",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 6000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.thunderclap"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:creature.grasping_vines",
+      "name": "Grasping Vines",
+      "icon": "Spell_Nature_StrangleVines",
+      "school": "nature",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies",
+          "max": 2
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 15
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.grasping_vines"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Spec 13 §5.3: two targets, the picked one and the next (`side { max: 2 }`)."
+    },
+    {
+      "id": "ability:creature.naralexs_nightmare",
+      "name": "Naralex's Nightmare",
+      "icon": "Spell_Shadow_Nightmare",
+      "school": "shadow",
+      "cast_ticks": 20,
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.naralexs_nightmare"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:creature.thundercrack",
+      "name": "Thundercrack",
+      "icon": "Spell_Nature_Thunderclap",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 7000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    }
+  ]
+}

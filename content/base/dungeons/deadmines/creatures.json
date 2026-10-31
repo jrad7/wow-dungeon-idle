@@ -1,0 +1,665 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:defias_miner",
+      "name": "Defias Miner",
+      "level": [
+        17,
+        18
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 600,
+        "attack_power": 46,
+        "armor": 380
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_miner.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:defias_watchman",
+      "name": "Defias Watchman",
+      "level": [
+        17,
+        18
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 650,
+        "attack_power": 46,
+        "armor": 440
+      },
+      "abilities": [
+        "ability:creature.disarm"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_watchman.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:defias_taskmaster",
+      "name": "Defias Taskmaster",
+      "level": [
+        17,
+        18
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 660,
+        "attack_power": 48,
+        "armor": 400
+      },
+      "abilities": [
+        "ability:creature.rend"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_taskmaster.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:defias_evoker",
+      "name": "Defias Evoker",
+      "level": [
+        17,
+        18
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 510,
+        "attack_power": 32,
+        "spell_power": 48,
+        "armor": 280
+      },
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.fireball"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_evoker.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:mine_spider",
+      "name": "Mine Spider",
+      "level": [
+        17,
+        18
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 530,
+        "attack_power": 43,
+        "armor": 320
+      },
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.mine_spider.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:goblin_engineer",
+      "name": "Goblin Engineer",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 580,
+        "attack_power": 38,
+        "spell_power": 37,
+        "armor": 340
+      },
+      "abilities": [
+        "ability:creature.throw_grenade"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.goblin_engineer.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:goblin_woodcarver",
+      "name": "Goblin Woodcarver",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 660,
+        "attack_power": 50,
+        "armor": 400
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.goblin_woodcarver.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:goblin_craftsman",
+      "name": "Goblin Craftsman",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 580,
+        "attack_power": 37,
+        "spell_power": 37,
+        "armor": 340
+      },
+      "abilities": [
+        "ability:creature.repair"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.goblin_craftsman.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:defias_overseer",
+      "name": "Defias Overseer",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 700,
+        "attack_power": 50,
+        "armor": 440
+      },
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_overseer.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:defias_strip_miner",
+      "name": "Defias Strip Miner",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 610,
+        "attack_power": 46,
+        "armor": 380
+      },
+      "abilities": [
+        "ability:creature.pierce_armor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_strip_miner.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:remote_controlled_golem",
+      "name": "Remote-Controlled Golem",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "mechanical",
+      "stats": {
+        "health": 360,
+        "attack_power": 35,
+        "armor": 500
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.remote_controlled_golem.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      },
+      "notes": "Gilnid's adds (spec 13 §6.3, name to verify): low health, melee only."
+    },
+    {
+      "id": "creature:defias_pirate",
+      "name": "Defias Pirate",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 650,
+        "attack_power": 51,
+        "armor": 400
+      },
+      "abilities": [
+        "ability:creature.backstab"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_pirate.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:defias_squallshaper",
+      "name": "Defias Squallshaper",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 580,
+        "attack_power": 35,
+        "spell_power": 50,
+        "armor": 320
+      },
+      "abilities": [
+        "ability:creature.healing_wave",
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_squallshaper.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:defias_wizard",
+      "name": "Defias Wizard",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 540,
+        "attack_power": 32,
+        "spell_power": 53,
+        "armor": 300
+      },
+      "abilities": [
+        "ability:creature.arcane_missiles",
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_wizard.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:defias_blackguard",
+      "name": "Defias Blackguard",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 820,
+        "attack_power": 56,
+        "armor": 520
+      },
+      "abilities": [
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_blackguard.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:oaf",
+      "name": "Oaf",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 830,
+        "attack_power": 54,
+        "armor": 460
+      },
+      "abilities": [
+        "ability:creature.smash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.oaf.default",
+      "loot": "loot:dm.trash",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:rhahkzor",
+      "name": "Rhahk'Zor",
+      "level": [
+        19,
+        19
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3570,
+        "attack_power": 64,
+        "armor": 620
+      },
+      "abilities": [
+        "ability:creature.rhahkzor_slam",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rhahkzor.default",
+      "loot": "loot:dm.rhahkzor",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:sneeds_shredder",
+      "name": "Sneed's Shredder",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "mechanical",
+      "stats": {
+        "health": 3400,
+        "attack_power": 59,
+        "armor": 800
+      },
+      "abilities": [
+        "ability:creature.distracting_pain",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sneeds_shredder.default",
+      "loot": "loot:dm.shredder",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:sneed",
+      "name": "Sneed",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2210,
+        "attack_power": 51,
+        "armor": 420
+      },
+      "abilities": [
+        "ability:creature.terrify",
+        "ability:creature.disarm"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sneed.default",
+      "loot": "loot:dm.sneed",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:gilnid",
+      "name": "Gilnid",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3230,
+        "attack_power": 46,
+        "spell_power": 59,
+        "armor": 420
+      },
+      "abilities": [
+        "ability:creature.melt_ore",
+        "ability:creature.molten_metal"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gilnid.default",
+      "loot": "loot:dm.gilnid",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:mr_smite",
+      "name": "Mr. Smite",
+      "level": [
+        21,
+        21
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3740,
+        "attack_power": 58,
+        "armor": 620
+      },
+      "abilities": [
+        "ability:creature.smite_stomp",
+        "ability:creature.smite_slam"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.mr_smite.default",
+      "loot": "loot:dm.smite",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:captain_greenskin",
+      "name": "Captain Greenskin",
+      "level": [
+        21,
+        21
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3660,
+        "attack_power": 58,
+        "armor": 520
+      },
+      "abilities": [
+        "ability:creature.poison_cloud",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.captain_greenskin.default",
+      "loot": "loot:dm.greenskin",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:edwin_vancleef",
+      "name": "Edwin VanCleef",
+      "level": [
+        22,
+        22
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 4760,
+        "attack_power": 66,
+        "armor": 650
+      },
+      "abilities": [
+        "ability:creature.thrash",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.edwin_vancleef.default",
+      "loot": "loot:dm.vancleef",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    },
+    {
+      "id": "creature:cookie",
+      "name": "Cookie",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2720,
+        "attack_power": 51,
+        "armor": 420
+      },
+      "abilities": [
+        "ability:creature.cookies_cooking",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.cookie.default",
+      "loot": "loot:dm.cookie",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
+      }
+    }
+  ]
+}

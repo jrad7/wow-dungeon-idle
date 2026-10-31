@@ -21,6 +21,7 @@ use crate::state::{FightSite, PartyMember, RunOutcome, RunPhase, Tick, Vitals};
 const RFC: &str = "dungeon:ragefire_chasm";
 
 mod finish;
+mod v1;
 
 fn db() -> Arc<ContentDb> {
     static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
@@ -56,6 +57,12 @@ fn started(seed: u64, level: u8) -> Game {
 }
 
 fn start_in(game: &mut Game, level: u8) {
+    start_dungeon(game, level, RFC);
+}
+
+/// Starts a run of `dungeon` with [`party`] at `level`, auto-pick on and
+/// a Horde guild to settle into.
+fn start_dungeon(game: &mut Game, level: u8, dungeon: &str) {
     // Boon slates and events pause the run; the default policy answers.
     game.state.settings.auto_pick = true;
     // Run end settles into the guild.
@@ -68,8 +75,8 @@ fn start_in(game: &mut Game, level: u8) {
     });
     let dungeon = game
         .content
-        .key(&DungeonId::new(RFC).unwrap())
-        .expect("RFC");
+        .key(&DungeonId::new(dungeon).unwrap())
+        .expect("dungeon");
     super::start(&mut game.ctx(), dungeon, party(level), None);
 }
 

@@ -1,0 +1,285 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.sting",
+      "name": "Sting",
+      "icon": "Spell_Nature_NullifyPoison",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 120,
+      "max_stacks": 2,
+      "stack_rule": "add_stack_refresh",
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "scales_with_stacks": true,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 1200,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.druids_slumber",
+      "name": "Druid's Slumber",
+      "icon": "Spell_Nature_Sleep",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 40,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "asleep"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.venom_bite",
+      "name": "Venom Bite",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "max_stacks": 3,
+      "stack_rule": "add_stack_refresh",
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "scales_with_stacks": true,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 1200,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.thorns",
+      "name": "Thorns",
+      "icon": "Spell_Nature_Thorns",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 600,
+      "dispellable": true,
+      "triggers": [
+        {
+          "on": {
+            "on_damaged": {
+              "school": "physical"
+            }
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.thorns_prick",
+                "on": "attacker"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 13 §5.2/§8.2: pricks melee attackers (physical hits) via Who::Attacker."
+    },
+    {
+      "id": "aura:creature.thunderclap",
+      "name": "Thunderclap",
+      "icon": "Spell_Nature_ThunderClap",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.grasping_vines",
+      "name": "Grasping Vines",
+      "icon": "Spell_Nature_StrangleVines",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 50,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "periodic": {
+        "every_ticks": 25,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "flat": 12,
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.naralexs_nightmare",
+      "name": "Naralex's Nightmare",
+      "icon": "Spell_Shadow_Nightmare",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": 2500
+          }
+        }
+      ],
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "shadow",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:boss.cobrahn.serpent_form_trigger",
+      "name": "Serpent Form",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 2500
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:boss.cobrahn.serpent_form",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 13 §5.3: Cobrahn takes serpent form below 25 % HP."
+    },
+    {
+      "id": "aura:boss.cobrahn.serpent_form",
+      "name": "Serpent Form",
+      "icon": "Spell_Nature_GuardianWard",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 4000
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 3000
+          }
+        },
+        {
+          "gambit_override": {
+            "gambit_list": "gambit:creature.lord_cobrahn.serpent"
+          }
+        }
+      ],
+      "notes": "Spec 13 §5.3/§8.4: +40 % attack power, +30 % armor, and a melee-only gambit list."
+    },
+    {
+      "id": "aura:boss.mutanus.enrage_trigger",
+      "name": "Enrage",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 2000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:boss.mutanus.enrage",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 13 §5.3: Mutanus enrages below 20 % HP."
+    },
+    {
+      "id": "aura:boss.mutanus.enrage",
+      "name": "Enrage",
+      "icon": "Ability_Druid_ChallangingRoar",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": 3000
+          }
+        }
+      ]
+    }
+  ]
+}

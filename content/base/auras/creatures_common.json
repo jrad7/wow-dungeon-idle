@@ -1,0 +1,140 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.poison",
+      "name": "Poison",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.rend",
+      "name": "Rend",
+      "icon": "Ability_Gouge",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "physical",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.tendon_rip",
+      "name": "Tendon Rip",
+      "icon": "Ability_BackStab",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.sleep",
+      "name": "Sleep",
+      "icon": "Spell_Nature_Sleep",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 60,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "asleep"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.terrify",
+      "name": "Terrify",
+      "icon": "Spell_Shadow_Possession",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 40,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "feared"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.disarm",
+      "name": "Disarm",
+      "icon": "Ability_Warrior_Disarm",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 40,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": -2500
+          }
+        }
+      ],
+      "notes": "Spec 13 §6.2 `Disarm`-lite: attack power −25 %."
+    },
+    {
+      "id": "aura:creature.frostbolt_chill",
+      "name": "Chilled",
+      "icon": "Spell_Frost_FrostBolt02",
+      "kind": "debuff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 60,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -2000
+          }
+        }
+      ]
+    }
+  ]
+}

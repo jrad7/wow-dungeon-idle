@@ -1,0 +1,529 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.fireball",
+      "name": "Fireball",
+      "icon": "Spell_Fire_FlameBolt",
+      "school": "fire",
+      "cast_ticks": 25,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:creature.frost_nova",
+      "name": "Frost Nova",
+      "icon": "Spell_Frost_FrostNova",
+      "school": "frost",
+      "cooldown_ticks": 300,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 8
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.frost_nova"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Spec 13 §6.2 `Frost Nova`-lite: freezes every party ATB bar for 20 ticks."
+    },
+    {
+      "id": "ability:creature.throw_grenade",
+      "name": "Throw Grenade",
+      "icon": "INV_Misc_Bomb_08",
+      "school": "fire",
+      "cooldown_ticks": 90,
+      "targeting": {
+        "side": {
+          "side": "enemies",
+          "max": 2
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_thrown"
+      },
+      "notes": "Spec 13 §6.2: the target plus the next enemy (`side { max: 2 }`)."
+    },
+    {
+      "id": "ability:creature.repair",
+      "name": "Repair",
+      "icon": "Trade_Engineering",
+      "school": "physical",
+      "cast_ticks": 25,
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 50,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:creature.pierce_armor",
+      "name": "Pierce Armor",
+      "icon": "Spell_Shadow_Vampirism",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 6000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.pierce_armor"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:creature.backstab",
+      "name": "Backstab",
+      "icon": "Ability_BackStab",
+      "school": "physical",
+      "cooldown_ticks": 90,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 20000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:creature.arcane_missiles",
+      "name": "Arcane Missiles",
+      "icon": "Spell_Nature_StarFall",
+      "school": "arcane",
+      "cast_ticks": 30,
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 15000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      },
+      "notes": "Spec 13 §6.2 asks for a 30-tick channel; there is no channel primitive, so it is a 30-tick cast of the whole damage."
+    },
+    {
+      "id": "ability:creature.smash",
+      "name": "Smash",
+      "icon": "Ability_Warrior_DecisiveStrike",
+      "school": "physical",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 14000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.smash_stun"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_2h"
+      }
+    },
+    {
+      "id": "ability:creature.rhahkzor_slam",
+      "name": "Rhahk'Zor Slam",
+      "icon": "Ability_Warrior_DecisiveStrike",
+      "school": "physical",
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 18000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.smash_stun"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_2h"
+      }
+    },
+    {
+      "id": "ability:creature.distracting_pain",
+      "name": "Distracting Pain",
+      "icon": "Ability_Warrior_PunishingBlow",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 12000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "modify_threat": {
+            "op": {
+              "set": 0
+            }
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_2h"
+      },
+      "notes": "Spec 13 §6.3/§8.3: wipes the target's threat on the Shredder."
+    },
+    {
+      "id": "ability:creature.molten_metal",
+      "name": "Molten Metal",
+      "icon": "Spell_Fire_SelfDestruct",
+      "school": "fire",
+      "cast_ticks": 20,
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 30,
+            "coef_bp": 15000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:creature.melt_ore",
+      "name": "Melt Ore",
+      "icon": "Spell_Fire_Incinerate",
+      "school": "fire",
+      "cooldown_ticks": 90,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 10
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.melt_ore"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:creature.smite_slam",
+      "name": "Smite Slam",
+      "icon": "Ability_Warrior_DecisiveStrike",
+      "school": "physical",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 15000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.smite_slam_stun"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_2h"
+      }
+    },
+    {
+      "id": "ability:creature.smite_stomp",
+      "name": "Smite Stomp",
+      "icon": "Ability_WarStomp",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 4000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.smite_stomp"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:creature.poison_cloud",
+      "name": "Poison Cloud",
+      "icon": "Spell_Nature_AbolishMagic",
+      "school": "nature",
+      "cast_ticks": 15,
+      "cooldown_ticks": 120,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.poison_cloud"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:creature.cookies_cooking",
+      "name": "Cookie's Cooking",
+      "icon": "INV_Misc_Food_15",
+      "school": "nature",
+      "cooldown_ticks": 90,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 15
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.cookies_cooking"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    }
+  ]
+}

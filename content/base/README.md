@@ -40,12 +40,25 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 - **Ragefire Chasm:** `dungeons/ragefire_chasm/` (13 segments, 4 bosses, 8
   trash packs), creature kits in `abilities/creatures/`, boss and chest loot in
   `loot/`, the eight notable boss drops in `items/`.
+- **Wailing Caverns and Deadmines** (task 1.10.3): `dungeons/wailing_caverns/`
+  (17 segments, 8 bosses, 12 trash packs in three zones, Mutanus as the final
+  boss) and `dungeons/deadmines/` (13 segments, 7 boss nodes including the
+  Sneed's Shredder → Sneed sequence and Cookie as the epilogue after the
+  clear node, 12 trash packs). Creature kits in
+  `abilities/creatures/{common,wailing_caverns,deadmines}.json`, their auras
+  in `auras/{creatures_common,wailing_caverns,deadmines}.json`, creature
+  gambit lists in `gambits/`. Boss mechanics use pack `opening_auras`:
+  Cobrahn's serpent form (`gambit_override`), Mutanus's enrage, Mr. Smite's
+  two phases, VanCleef's inactive Blackguards (`activate` at 50 %, enrage at
+  25 %). Notable loot of spec 13 §5.4/§6.4 in `items/`, chest tables in
+  `loot/` (WC's includes the quest-reward stand-ins). Clearing WC unlocks
+  Venomous, DM Enraged.
 
 ## Placeholders replaced in Phase 2
 
-`dungeons/ragefire_chasm/creatures.json`, `items/ragefire_chasm.json` and
-`loot/ragefire_chasm.json` are hand-written stand-ins for the vmangos export
+`dungeons/*/creatures.json`, `items/{ragefire_chasm,wailing_caverns,deadmines}.json`
+and `loot/{ragefire_chasm,wailing_caverns,deadmines}.json` are hand-written stand-ins for the vmangos export
 (`display_id: 0`, guessed stats). When `tools/vmangos-export` writes
-`generated/creatures|items|loot/ragefire_chasm.json`, delete these files (same
+`generated/creatures|items|loot/<dungeon>.json`, delete these files (same
 ids in both would be a collision error, `[CONTENT-002]`) and move any kits or
 loot that must survive into `overrides/`.

@@ -1,0 +1,274 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:dm.trash",
+      "entries": [],
+      "coin_copper": [
+        80,
+        280
+      ]
+    },
+    {
+      "id": "loot:dm.shredder",
+      "entries": [],
+      "coin_copper": [
+        300,
+        600
+      ],
+      "notes": "Sneed carries the Sneed encounter's item drops (spec 13 §6.4)."
+    },
+    {
+      "id": "loot:dm.rhahkzor",
+      "entries": [
+        {
+          "item": "item:rhahkzors_hammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:buzzer_blade",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        700,
+        1200
+      ]
+    },
+    {
+      "id": "loot:dm.sneed",
+      "entries": [
+        {
+          "item": "item:buzz_saw",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:taskmaster_axe",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        700,
+        1200
+      ]
+    },
+    {
+      "id": "loot:dm.gilnid",
+      "entries": [
+        {
+          "item": "item:lavishly_jeweled_ring",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:smelting_pants",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        700,
+        1200
+      ]
+    },
+    {
+      "id": "loot:dm.smite",
+      "entries": [
+        {
+          "item": "item:smites_mighty_hammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thiefs_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:smites_reaver",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        700,
+        1200
+      ]
+    },
+    {
+      "id": "loot:dm.greenskin",
+      "entries": [
+        {
+          "item": "item:emberstone_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blackened_defias_belt",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        700,
+        1200
+      ]
+    },
+    {
+      "id": "loot:dm.vancleef",
+      "entries": [
+        {
+          "item": "item:cruel_barb",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blackened_defias_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cape_of_the_brotherhood",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:corsairs_overshirt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lavishly_jeweled_ring",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        700,
+        1200
+      ]
+    },
+    {
+      "id": "loot:dm.cookie",
+      "entries": [
+        {
+          "item": "item:cookies_tenderizer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cookies_stirring_rod",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        700,
+        1200
+      ]
+    },
+    {
+      "id": "loot:dm.boss_drops",
+      "entries": [
+        {
+          "item": "item:rhahkzors_hammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:buzzer_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:buzz_saw",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:taskmaster_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lavishly_jeweled_ring",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:smelting_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:smites_mighty_hammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thiefs_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:smites_reaver",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:emberstone_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blackened_defias_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cruel_barb",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blackened_defias_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cape_of_the_brotherhood",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:corsairs_overshirt",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "The clear-chest pool: every boss drop up to VanCleef (Cookie is past the clear node)."
+    },
+    {
+      "id": "loot:chest.deadmines",
+      "entries": [
+        {
+          "reference": "loot:dm.boss_drops",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:dm.boss_drops",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        10000,
+        20000
+      ],
+      "notes": "Spec 13 §6.4: one guaranteed Uncommon, a 35 % second, 1–2 gold."
+    }
+  ]
+}
