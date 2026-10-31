@@ -264,9 +264,13 @@ fn an_unknown_gear_set_is_refused() {
 // [TEST-043] Task 1.9.6: `content/base`'s `bracket_blue` set dresses a
 // `dungeon_max` party of every spec in every v1 dungeon in its bracket's
 // Rare tier (required level 17 for RFC, 23 for WC and DM) in the armour,
-// jewellery and main-hand slots, the starter kit filling the rest.
+// jewellery and main-hand slots, the starter kit filling the rest; and
+// every item of the tier (shields, bows and wands included) is worn by
+// some spec, so none is dead weight.
 #[test]
 fn bracket_blue_dresses_every_spec_at_each_dungeons_max() {
+    use std::collections::BTreeSet;
+
     use idle_content::progression::{Quality, Slot};
     const SPECS: [&str; 16] = [
         "spec:druid.feral",
@@ -306,6 +310,7 @@ fn bracket_blue_dresses_every_spec_at_each_dungeons_max() {
     ] {
         let dungeon = DungeonId::new(dungeon).unwrap();
         let max = db.by_id(&dungeon).unwrap().level_range[1];
+        let mut worn_ids = BTreeSet::new();
         for s in SPECS {
             let mut game = Game::new(db.clone(), 11);
             game.apply(Command::SetAutoPick { enabled: true }).unwrap();
@@ -328,7 +333,16 @@ fn bracket_blue_dresses_every_spec_at_each_dungeons_max() {
                         m.hero.level
                     );
                 }
+                worn_ids.extend(m.hero.equipment.values().map(|i| i.def.as_str().to_owned()));
             }
         }
+        let set = &db.tuning().gear_presets.sets["bracket_blue"];
+        let unworn: Vec<&str> = set
+            .items
+            .iter()
+            .map(|i| i.as_str())
+            .filter(|i| i.starts_with(tier) && !worn_ids.contains(*i))
+            .collect();
+        assert!(unworn.is_empty(), "{dungeon}: no spec wears {unworn:?}");
     }
 }
