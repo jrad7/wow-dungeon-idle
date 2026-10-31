@@ -249,10 +249,10 @@ fn migration_chain_matches_the_version() {
 #[test]
 fn v1_gains_the_default_offline_plan() {
     let mut v = json!({ "format_version": 1, "game": { "settings": { "auto_pick": true } } });
-    assert_eq!(migrate(&mut v), Ok(4));
+    assert_eq!(migrate(&mut v), Ok(5));
     assert_eq!(
         v,
-        json!({ "format_version": 5, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
+        json!({ "format_version": 6, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
     );
     let mut v = json!({ "format_version": 1, "game": {} });
     assert!(matches!(
@@ -266,10 +266,10 @@ fn v1_gains_the_default_offline_plan() {
 #[test]
 fn v2_gains_event_seq_zero() {
     let mut v = json!({ "format_version": 2, "game": {} });
-    assert_eq!(migrate(&mut v), Ok(3));
+    assert_eq!(migrate(&mut v), Ok(4));
     assert_eq!(
         v,
-        json!({ "format_version": 5, "event_seq": 0, "game": { "progress": no_progress() } })
+        json!({ "format_version": 6, "event_seq": 0, "game": { "progress": no_progress() } })
     );
 }
 
@@ -280,12 +280,12 @@ fn v2_gains_event_seq_zero() {
 fn v3_needs_no_carried_rewrite() {
     let game = json!({ "run": { "party": [ { "run_auras": [] } ] } });
     let mut v = json!({ "format_version": 3, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(2));
+    assert_eq!(migrate(&mut v), Ok(3));
     let mut want = game;
     want["progress"] = no_progress();
     assert_eq!(
         v,
-        json!({ "format_version": 5, "event_seq": 0, "game": want })
+        json!({ "format_version": 6, "event_seq": 0, "game": want })
     );
 }
 
@@ -319,7 +319,7 @@ fn v4_rebuilds_progress_from_the_history() {
     let run = json!({ "dungeon": wc, "cleared": true, "started_tick": 13_000, "phase": "walking" });
     let mut v = json!({ "format_version": 4, "event_seq": 0,
         "game": { "tick": 15_000, "guild": { "history": history }, "run": run } });
-    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(migrate(&mut v), Ok(2));
     assert_eq!(
         v["game"]["progress"],
         json!({ "cleared": {
@@ -362,6 +362,81 @@ fn a_migrated_save_keeps_its_modifier_unlocks() {
         progress.unlocked_modifiers,
         unlocks.iter().cloned().collect()
     );
+}
+
+/// A settled run asking Grom's tier-`tier` talent pick (and its game).
+fn pending_talent_pick() -> (Game, crate::state::Choice) {
+    let mut game = populated(22, 3);
+    let content = content();
+    let spec = SpecId::new("spec:warrior.protection").unwrap();
+    let tier = content
+        .table::<idle_content::id::kind::Talent>()
+        .iter()
+        .find(|(_, t)| t.spec == spec)
+        .map(|(_, t)| t.tier)
+        .expect("a protection talent");
+    {
+        let run = game.state.run.as_mut().unwrap();
+        run.combat = None;
+        run.party[0].hero.talents.clear();
+        run.party[0].hero.pending_talent_tiers = vec![tier];
+    }
+    crate::run::finish::settle(&mut game.ctx(), RunOutcome::Abandoned);
+    game.drain_events();
+    let choice = game.state.pending_choice.clone().expect("a talent pick");
+    assert_eq!(choice.kind, idle_content::common::ChoiceKind::TalentPick);
+    (game, choice)
+}
+
+// Done (1.7.5) [SAVE-002] [SAVE-040] [SIM-050] 5 → 6 adds `Choice.context`:
+// a format-5 save's pending talent pick gets its hero and tier from the
+// run's talent offer, so it loads as the format-6 one does.
+#[test]
+fn v5_talent_pick_gains_its_context() {
+    let (game, choice) = pending_talent_pick();
+    let tier = match &choice.context {
+        Some(crate::state::ChoiceContext::TalentPick { hero, tier }) => {
+            assert_eq!(*hero, HeroId(1));
+            *tier
+        }
+        other => panic!("{other:?}"),
+    };
+    let mut v = value(&game);
+    assert_eq!(
+        v["game"]["pending_choice"]["context"],
+        json!({ "talent_pick": { "hero": 1, "tier": tier } })
+    );
+    v["game"]["pending_choice"]
+        .as_object_mut()
+        .unwrap()
+        .remove("context");
+    v["format_version"] = json!(5);
+    let out = load(&v).expect("loads");
+    assert_eq!(out.migrated_from, Some(5));
+    assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+    assert_eq!(out.game.state.pending_choice, Some(choice));
+}
+
+// [SAVE-040] 5 → 6 leaves a choice of another kind, and a talent pick
+// with no offer to read, without a context.
+#[test]
+fn v5_other_choices_gain_no_context() {
+    for (kind, offer) in [
+        ("boon_pick", json!({ "boons": [] })),
+        ("talent_pick", Value::Null),
+    ] {
+        let mut v = json!({ "format_version": 5, "game": {
+            "pending_choice": { "id": 3, "kind": kind, "options": [] },
+            "run": { "offer": offer },
+        } });
+        assert_eq!(migrate(&mut v), Ok(1));
+        assert_eq!(v["game"]["pending_choice"].get("context"), None, "{kind}");
+    }
+    let mut v = json!({ "format_version": 5 });
+    assert!(matches!(
+        migrate(&mut v),
+        Err(LoadError::Migration { step: 5, .. })
+    ));
 }
 
 fn add_field(v: &mut Value) -> Result<(), MigrationError> {
@@ -713,25 +788,11 @@ fn a_recruit_joins_without_its_quarantined_gear() {
 // grants an unknown talent (review 1.8.1).
 #[test]
 fn a_pending_talent_pick_naming_a_lost_talent_is_asked_again() {
-    let mut game = populated(22, 3);
+    let (game, choice) = pending_talent_pick();
     let content = content();
-    let spec = SpecId::new("spec:warrior.protection").unwrap();
-    let tier = content
-        .table::<idle_content::id::kind::Talent>()
-        .iter()
-        .find(|(_, t)| t.spec == spec)
-        .map(|(_, t)| t.tier)
-        .expect("a protection talent");
-    {
-        let run = game.state.run.as_mut().unwrap();
-        run.combat = None;
-        run.party[0].hero.talents.clear();
-        run.party[0].hero.pending_talent_tiers = vec![tier];
-    }
-    crate::run::finish::settle(&mut game.ctx(), RunOutcome::Abandoned);
-    game.drain_events();
-    let choice = game.state.pending_choice.clone().expect("a talent pick");
-    assert_eq!(choice.kind, idle_content::common::ChoiceKind::TalentPick);
+    let Some(crate::state::ChoiceContext::TalentPick { tier, .. }) = choice.context else {
+        panic!("{choice:?}");
+    };
     let mut v = value(&game);
     let talents = v["game"]["run"]["offer"]["talent"]["talents"]
         .as_array_mut()
@@ -746,6 +807,7 @@ fn a_pending_talent_pick_naming_a_lost_talent_is_asked_again() {
     }));
     let again = out.game.state.pending_choice.clone().expect("asked again");
     assert_ne!(again.id, choice.id);
+    assert_eq!(again.context, choice.context);
     out.game
         .apply(Command::ResolveChoice {
             choice: again.id,

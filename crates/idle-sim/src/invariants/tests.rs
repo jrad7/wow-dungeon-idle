@@ -480,6 +480,7 @@ fn ids_step_rows_choice_and_run() {
                 id: old,
                 kind: idle_content::common::ChoiceKind::BoonPick,
                 options: Vec::new(),
+                context: None,
             });
             g.state.run.as_mut().unwrap().phase = RunPhase::AwaitingChoice(old);
             vec![]

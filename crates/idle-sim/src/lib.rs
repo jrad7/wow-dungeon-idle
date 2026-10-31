@@ -46,7 +46,7 @@ pub use commands::{Command, CommandError, CommandKind, EquipRefusal};
 pub use events::{Event, EventBuffer, EventKind};
 pub use hash::Digest;
 pub use snapshot::Snapshot;
-pub use state::{Choice, GameState, Phase, Settings, Tick};
+pub use state::{Choice, ChoiceContext, GameState, Phase, Settings, Tick};
 
 /// One game: immutable content, the saved state, and the events not yet
 /// drained (spec 03 §2).

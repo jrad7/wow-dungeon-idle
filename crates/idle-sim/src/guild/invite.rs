@@ -142,7 +142,7 @@ pub(crate) fn offer(ctx: &mut Ctx<'_>) {
     if let Some(run) = ctx.state.run.as_mut() {
         run.offer = Some(RunOffer::Invite(kinds));
     }
-    policy::request(ctx, ChoiceKind::Invite, options);
+    policy::request(ctx, ChoiceKind::Invite, options, None);
 }
 
 /// The pending invite's option `option`, if the run holds the offer.
@@ -374,7 +374,7 @@ pub(crate) fn hub(ctx: &mut Ctx<'_>) {
         },
     ];
     guild.offer = Some(crate::state::HubOffer::OfflineRecruit { hero: c.hero.id });
-    policy::request(ctx, ChoiceKind::OfflineRecruit, options);
+    policy::request(ctx, ChoiceKind::OfflineRecruit, options, None);
 }
 
 /// `OfflineRecruit` validation: Accept per [`check_accept`]; Reject takes

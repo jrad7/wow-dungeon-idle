@@ -281,6 +281,7 @@ fn taking_a_boon_applies_its_auras() {
                         facts: Default::default(),
                     },
                 ],
+                None,
             );
             answer(&mut game, 0);
         }

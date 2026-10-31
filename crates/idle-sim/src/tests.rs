@@ -96,6 +96,7 @@ fn choice(id: u64) -> Choice {
     Choice {
         id: ChoiceId(id),
         kind: ChoiceKind::BoonPick,
+        context: None,
         options: vec![
             ChoiceOption {
                 label: "a".into(),

@@ -18,6 +18,7 @@ const FIXTURES: &[(u32, &str)] = &[
     (3, include_str!("saves/v3.json")),
     (4, include_str!("saves/v4.json")),
     (5, include_str!("saves/v5.json")),
+    (6, include_str!("saves/v6.json")),
 ];
 
 fn content() -> Arc<ContentDb> {

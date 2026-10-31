@@ -10,7 +10,7 @@ use idle_content::common::ChoiceKind;
 use idle_content::id::{AuraId, ClassId, DungeonId, RaceId, SpecId, TalentId};
 
 use crate::combat::setup::{self, Member};
-use crate::state::{Appearance, HeroId, Phase, RunOutcome, TalentPick, Tick};
+use crate::state::{Appearance, ChoiceContext, HeroId, Phase, RunOutcome, TalentPick, Tick};
 use crate::tests::content;
 use crate::{Command, CommandError, EventKind, Game};
 
@@ -455,12 +455,13 @@ fn random_reaching_a_tier_mid_run_gets_its_default_talent() {
     assert_eq!(grom.pending_talent_tiers, vec![10]);
 }
 
-// Done (1.7.3) [PROG-012] [SIM-054] spec 08 §3.3 `TalentPick { hero,
-// tier }`: a pending run-end `TalentPick` shows its hero and tier in the
-// snapshot, so two same-spec heroes' picks are told apart; the view goes
-// away once the picks are answered.
+// Done (1.7.3, 1.7.5) [PROG-012] [SIM-050] [SIM-054] spec 02 §4.12,
+// spec 08 §3.3 `TalentPick { hero, tier }`: a run-end `TalentPick` carries
+// its hero and tier as the choice's context, on `ChoiceRequested` and in
+// the snapshot's `pending_choice`, so two same-spec heroes' picks are told
+// apart from events alone; the invite after them has no context.
 #[test]
-fn snapshot_shows_whose_talent_pick_is_pending() {
+fn a_talent_pick_choice_carries_its_hero_and_tier() {
     let mut game = founded();
     game.apply(Command::SetAutoPick { enabled: true }).unwrap();
     let (me, bench) = {
@@ -474,31 +475,33 @@ fn snapshot_shows_whose_talent_pick_is_pending() {
         g.heroes.insert(h.id, h);
         (me, HeroId(me.0 + 100))
     };
-    assert!(game.snapshot().run.is_none());
+    game.drain_events();
     finish(&mut game, RunOutcome::Cleared);
 
-    let pick = |game: &Game| {
-        assert_eq!(
-            game.pending_choice().map(|c| c.kind),
-            Some(ChoiceKind::TalentPick)
-        );
-        game.snapshot().run.unwrap().talent_pick.unwrap()
+    // The context of the one `ChoiceRequested` since the last call, which
+    // the snapshot's pending choice repeats.
+    let requested = |game: &mut Game| {
+        let asked: Vec<_> = game
+            .drain_events()
+            .into_iter()
+            .filter_map(|e| match e.kind {
+                EventKind::ChoiceRequested { choice } => Some(choice),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(asked.len(), 1, "{asked:?}");
+        assert_eq!(game.snapshot().pending_choice.as_ref(), Some(&asked[0]));
+        (asked[0].kind, asked[0].context.clone())
     };
-    let first = pick(&game);
-    assert_eq!(
-        (first.hero, first.hero_name.as_str(), first.tier),
-        (me, "Grom", 10)
-    );
+    let talent = |hero, tier| {
+        (
+            ChoiceKind::TalentPick,
+            Some(ChoiceContext::TalentPick { hero, tier }),
+        )
+    };
+    assert_eq!(requested(&mut game), talent(me, 10));
     game.tick();
-    let second = pick(&game);
-    assert_eq!(
-        (second.hero, second.hero_name.as_str(), second.tier),
-        (bench, "Thrall", 15)
-    );
+    assert_eq!(requested(&mut game), talent(bench, 15));
     game.tick();
-    assert_eq!(
-        game.pending_choice().map(|c| c.kind),
-        Some(ChoiceKind::Invite)
-    );
-    assert_eq!(game.snapshot().run.unwrap().talent_pick, None);
+    assert_eq!(requested(&mut game), (ChoiceKind::Invite, None));
 }

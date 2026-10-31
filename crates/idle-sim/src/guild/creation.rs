@@ -212,7 +212,7 @@ pub(crate) fn create_hero(
                 traits: slate,
             });
         }
-        policy::request(ctx, ChoiceKind::StarterTrait, options);
+        policy::request(ctx, ChoiceKind::StarterTrait, options, None);
     }
     Ok(())
 }

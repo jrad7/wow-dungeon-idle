@@ -23,7 +23,7 @@ pub(crate) use decide::{DecisionFacts, decide};
 use crate::Ctx;
 use crate::commands::{ChoicePayload, CommandError};
 use crate::events::{EventKind, ResolvedBy};
-use crate::state::{Choice, ChoiceId, ChoiceOption, GameState, RunPhase};
+use crate::state::{Choice, ChoiceContext, ChoiceId, ChoiceOption, GameState, RunPhase};
 
 /// Tick step 2: with auto-pick on, the policy resolves the pending choice
 /// inside this tick (`[SIM-002]`); offline, auto-pick is always on
@@ -139,11 +139,16 @@ fn party_avg_hp_bp(party: &[crate::state::PartyMember]) -> u32 {
     u32::try_from(living.iter().sum::<u64>() / n).unwrap_or(10_000)
 }
 
-/// Asks for input: stores the choice, pauses the run if one is under way
+/// Asks for input: stores the choice (with its `context`, if any), pauses the run if one is under way
 /// (a summary choice leaves it `Finished`), and emits `ChoiceRequested`.
 /// The caller guarantees at least one enabled option and that no other
 /// choice is pending (spec 03 §6: one at a time).
-pub(crate) fn request(ctx: &mut Ctx<'_>, kind: ChoiceKind, options: Vec<ChoiceOption>) -> ChoiceId {
+pub(crate) fn request(
+    ctx: &mut Ctx<'_>,
+    kind: ChoiceKind,
+    options: Vec<ChoiceOption>,
+    context: Option<ChoiceContext>,
+) -> ChoiceId {
     debug_assert!(ctx.state.pending_choice.is_none(), "one choice at a time");
     debug_assert!(
         options.iter().any(|o| o.enabled),
@@ -155,7 +160,12 @@ pub(crate) fn request(ctx: &mut Ctx<'_>, kind: ChoiceKind, options: Vec<ChoiceOp
     {
         run.phase = RunPhase::AwaitingChoice(id);
     }
-    let choice = Choice { id, kind, options };
+    let choice = Choice {
+        id,
+        kind,
+        options,
+        context,
+    };
     ctx.state.pending_choice = Some(choice.clone());
     ctx.events
         .emit(ctx.state.tick, EventKind::ChoiceRequested { choice });

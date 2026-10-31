@@ -42,7 +42,9 @@ run, guild, progression, loot, policy, offline, save).
   choice, settings), `Tick` (`TICK_MS`, `TICKS_PER_SEC`), instance ids
   (`HeroId`, `ItemInstanceId`, `RunId`, `ChoiceId`, `UnitId`) and
   `IdCounters` (`[DOM-003]`), `Phase` (the 9 phases the command matrix and
-  the snapshot use), `RunPhase`, `RunOutcome`, `Choice`, `Settings`,
+  the snapshot use), `RunPhase`, `RunOutcome`, `Choice` (with
+  `context: Option<ChoiceContext>`, `TalentPick { hero, tier }` for a
+  run-end talent pick, task 1.7.5), `Settings`,
   `Policy`, `Speed`, `Appearance`. All serde; content ids are strings
   (`[DOM-031]`).
 - `save` (task 1.8.1) — spec 11 §3.1, §3.5, §3.6. `SaveFile` (envelope +
@@ -60,7 +62,9 @@ run, guild, progression, loot, policy, offline, save).
   1.5.7) adds `GameState.progress` (migration `v4_progress` rebuilds its
   clears from `Guild.history` and a cleared run in progress; `decode`
   then fills `unlocked_modifiers` from the cleared dungeons'
-  `unlocks_modifiers`, `reconcile::unlocks`).
+  `unlocks_modifiers`, `reconcile::unlocks`). Format 6 (task 1.7.5) adds
+  `Choice.context` (migration `v5_choice_context` gives a pending
+  `TalentPick` its hero and tier from `Run.offer`).
   Reconciliation (`save::reconcile`): unknown items are kept with
   `ItemInstance.quarantined` (off a roster hero into the bank), unknown
   talents dropped with their tier pending again, an unfinished run naming
@@ -127,9 +131,9 @@ run, guild, progression, loot, policy, offline, save).
   (source, target, school) and `ResourceChanged` per unit (`[SIM-053]`).
 - `snapshot` — `Snapshot` and its views (`[SIM-054]`); `progress:
   ProgressView { cleared: [ClearView], modifiers }` lists the clears and
-  every modifier `StartRun` accepts (task 1.5.7); `RunView.talent_pick:
-  Option<TalentPickPendingView { hero, hero_name, tier }>` names whose
-  run-end `TalentPick` is pending (spec 08 §3.3, task 1.7.3).
+  every modifier `StartRun` accepts (task 1.5.7); whose run-end
+  `TalentPick` is pending is `pending_choice.context` (task 1.7.5; the
+  1.7.3 `RunView.talent_pick` is gone).
 - `rng` (task 1.2.2) — `Rng` (`GameState.rng`): the seven named `Pcg32`
   streams of spec 03 §4 (`Stream`), seeded by blake3 from
   `(root, name, counter)`; `begin_run(run_seed)` reseeds the five per-run
@@ -143,7 +147,7 @@ run, guild, progression, loot, policy, offline, save).
   `sim-trace` records every draw (`drain_trace`, `[SIM-022]`); the trace is
   not saved or hashed. `known_answers` pins the sequences.
 - `policy` (task 1.2.3, crate-private) — choices and auto-pick (spec 03 §6).
-  Systems call `policy::request(ctx, kind, options)`, which allocates the
+  Systems call `policy::request(ctx, kind, options, context)`, which allocates the
   `ChoiceId`, pauses a run in progress (`RunPhase::AwaitingChoice`), and
   emits `ChoiceRequested`. `ResolveChoice` (player) and tick step 2
   (auto-pick) both end in `policy::resolve`: `ChoiceResolved { by }`, then
@@ -371,8 +375,8 @@ run, guild, progression, loot, policy, offline, save).
   the first roster hero with a pending tier (the run's guild members in
   slot order, then benched heroes in roster order), one option per
   talent of the tier with the spec's default talent first, the run
-  holding `RunOffer::Talent { hero, tier, talents }` (`[PROG-012]`),
-  which the snapshot shows as `RunView.talent_pick`.
+  holding `RunOffer::Talent { hero, tier, talents }` (`[PROG-012]`) and
+  the choice carrying `ChoiceContext::TalentPick { hero, tier }`.
   `assign_random_defaults` gives a random that reaches a tier mid-run its
   spec's default talent at once (spec 07 §3.4).
   Combat realizes picks (`[PROG-011]`): aura talents are permanent auras

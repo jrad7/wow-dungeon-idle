@@ -203,7 +203,7 @@ pub(crate) fn offer(ctx: &mut Ctx<'_>) -> bool {
     if let Some(run) = ctx.state.run.as_mut() {
         run.offer = Some(RunOffer::Boons(offers));
     }
-    let id = policy::request(ctx, ChoiceKind::BoonPick, options);
+    let id = policy::request(ctx, ChoiceKind::BoonPick, options, None);
     ctx.events.emit(
         ctx.state.tick,
         EventKind::BoonOffered {

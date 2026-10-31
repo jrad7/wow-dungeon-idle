@@ -703,15 +703,30 @@ pub struct Inventory {
 
 /// A request for player input (spec 02 §4.12, spec 03 §6). Created only by
 /// `policy::request`, which also pauses the run. Each option carries the
-/// facts the auto-pick policy reads (`OptionFacts`); the owning system keeps
-/// whatever else it needs to resolve the option (spec 02 `context`) in its
-/// own state.
+/// facts the auto-pick policy reads (`OptionFacts`) and `context` says what
+/// the choice is about (spec 02 `context`) where its options alone do not;
+/// the owning system keeps whatever else it needs to resolve the option in
+/// its own state.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct Choice {
     pub id: ChoiceId,
     pub kind: ChoiceKind,
     /// At least one is `enabled`, so every choice can resolve (`[SIM-041]`).
     pub options: Vec<ChoiceOption>,
+    /// Who or what the choice is for, so `ChoiceRequested` and the
+    /// snapshot tell two like choices apart (`[SIM-050]`); `None` for the
+    /// kinds whose options say it all.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<ChoiceContext>,
+}
+
+/// What a choice is about (spec 02 §4.12 `context`), by kind.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ChoiceContext {
+    /// A run-end `TalentPick` (spec 08 §3.3): the roster hero who picks
+    /// and the pending tier the pick spends.
+    TalentPick { hero: HeroId, tier: u8 },
 }
 
 /// One option of a choice. `enabled: false` options are listed for display

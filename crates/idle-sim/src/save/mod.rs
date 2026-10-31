@@ -40,7 +40,7 @@ pub use export::{
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).
-pub const CURRENT_FORMAT_VERSION: u32 = 5;
+pub const CURRENT_FORMAT_VERSION: u32 = 6;
 
 /// One step of the migration chain: `MIGRATIONS[i]` turns a version
 /// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
@@ -49,7 +49,13 @@ pub type Migration = fn(&mut Value) -> Result<(), MigrationError>;
 
 /// Every migration, oldest first. `MIGRATIONS.len() + 1 ==
 /// CURRENT_FORMAT_VERSION`.
-pub static MIGRATIONS: &[Migration] = &[v1_offline_plan, v2_event_seq, v3_carried, v4_progress];
+pub static MIGRATIONS: &[Migration] = &[
+    v1_offline_plan,
+    v2_event_seq,
+    v3_carried,
+    v4_progress,
+    v5_choice_context,
+];
 
 /// 1 → 2 (task 1.8.2): `Settings.offline_plan` is new; a save from before
 /// it repeats its last run offline, the default.
@@ -149,6 +155,37 @@ fn v4_progress(value: &mut Value) -> Result<(), MigrationError> {
         "progress".to_owned(),
         serde_json::json!({ "cleared": cleared, "unlocked_modifiers": [] }),
     );
+    Ok(())
+}
+
+/// 5 → 6 (task 1.7.5): `Choice.context` is new. A pending run-end
+/// `TalentPick` gets `{ "talent_pick": { hero, tier } }` from the run's
+/// talent offer, which a format-5 build kept them in; every other choice
+/// has none.
+fn v5_choice_context(value: &mut Value) -> Result<(), MigrationError> {
+    let game = value
+        .get_mut("game")
+        .and_then(Value::as_object_mut)
+        .ok_or_else(|| MigrationError("no game".to_owned()))?;
+    let talent = game
+        .get("run")
+        .and_then(|r| r.get("offer"))
+        .and_then(|o| o.get("talent"))
+        .map(|t| (t.get("hero").cloned(), t.get("tier").cloned()));
+    let Some(choice) = game
+        .get_mut("pending_choice")
+        .and_then(Value::as_object_mut)
+        .filter(|c| c.get("kind").and_then(Value::as_str) == Some("talent_pick"))
+    else {
+        return Ok(());
+    };
+    // No offer to read leaves it without one, as format 5 had it.
+    if let Some((Some(hero), Some(tier))) = talent {
+        choice.insert(
+            "context".to_owned(),
+            serde_json::json!({ "talent_pick": { "hero": hero, "tier": tier } }),
+        );
+    }
     Ok(())
 }
 

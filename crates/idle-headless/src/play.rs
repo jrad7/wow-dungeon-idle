@@ -32,8 +32,8 @@ use idle_sim::events::{LootSource, ResolvedBy};
 use idle_sim::offline::{self, OfflineReport};
 use idle_sim::snapshot::{HeroView, ItemView};
 use idle_sim::state::{
-    Appearance, Choice, HeroId, ItemInstanceId, OfflinePlan, RunOutcome, Speed, TICKS_PER_SEC,
-    Team, UnitId, WipeSite,
+    Appearance, Choice, ChoiceContext, HeroId, ItemInstanceId, OfflinePlan, RunOutcome, Speed,
+    TICKS_PER_SEC, Team, UnitId, WipeSite,
 };
 use idle_sim::{Command, Event, EventKind, Game, Phase};
 
@@ -338,17 +338,26 @@ impl<W: Write> Session<W> {
         Ok(())
     }
 
-    fn print_choice(&mut self, choice: &Choice) -> Result<()> {
+    /// The choice's title, naming what it is for from its context (a
+    /// talent pick's hero and tier, spec 02 §4.12).
+    fn choice_heading(&self, choice: &Choice) -> String {
         let mut title = choice_title(choice).to_owned();
-        if let Some(t) = self
-            .game
-            .snapshot()
-            .run
-            .and_then(|r| r.talent_pick)
-            .filter(|_| choice.kind == idle_content::common::ChoiceKind::TalentPick)
-        {
-            title += &format!(" for {} [{}] (tier {})", t.hero_name, t.hero.0, t.tier);
+        if let Some(ChoiceContext::TalentPick { hero, tier }) = &choice.context {
+            let name = self
+                .game
+                .snapshot()
+                .roster
+                .into_iter()
+                .find(|h| h.id == *hero)
+                .map(|h| h.name)
+                .unwrap_or_default();
+            title += &format!(" for {name} [{}] (tier {tier})", hero.0);
         }
+        title
+    }
+
+    fn print_choice(&mut self, choice: &Choice) -> Result<()> {
+        let title = self.choice_heading(choice);
         writeln!(self.out, "choice: {title}")?;
         for (i, option) in choice.options.iter().enumerate() {
             let mut line = format!("  {}. {}", i + 1, option.label);
@@ -1123,6 +1132,12 @@ impl<W: Write> Session<W> {
                 hero.0,
                 self.name(r#trait)
             )),
+            // With auto-pick on the policy answers before any prompt, so
+            // the request is shown from its event; with it off the prompt
+            // lists the choice and its options.
+            EventKind::ChoiceRequested { choice } if self.game.snapshot().settings.auto_pick => {
+                Some(format!("asked: {}", self.choice_heading(choice)))
+            }
             EventKind::ChoiceResolved { option, by, .. } => match by {
                 ResolvedBy::Policy => Some(format!("  (auto-pick chose option {})", option + 1)),
                 ResolvedBy::Player => None,

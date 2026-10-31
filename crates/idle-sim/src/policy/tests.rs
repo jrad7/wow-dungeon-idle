@@ -65,6 +65,7 @@ fn choice(kind: ChoiceKind, options: Vec<ChoiceOption>) -> Choice {
         id: ChoiceId(1),
         kind,
         options,
+        context: None,
     }
 }
 
@@ -391,7 +392,7 @@ fn player_resolves_a_requested_choice() {
     let mut g = game();
     put_in(&mut g, Phase::Walking);
     g.state.pending_choice = None;
-    let id = request(&mut g.ctx(), ChoiceKind::BoonPick, boon_slate());
+    let id = request(&mut g.ctx(), ChoiceKind::BoonPick, boon_slate(), None);
     assert_eq!(g.state.phase(), Phase::AwaitingChoice);
     assert_eq!(g.pending_choice().map(|c| c.id), Some(id));
     let before = g.state_hash();
@@ -428,7 +429,7 @@ fn auto_pick_resolves_inside_the_tick() {
     put_in(&mut g, Phase::Walking);
     g.state.pending_choice = None;
     g.apply(Command::SetAutoPick { enabled: true }).unwrap();
-    let id = request(&mut g.ctx(), ChoiceKind::BoonPick, boon_slate());
+    let id = request(&mut g.ctx(), ChoiceKind::BoonPick, boon_slate(), None);
     g.drain_events();
     g.tick();
     assert_eq!(g.now(), Tick(1));

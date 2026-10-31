@@ -112,7 +112,7 @@ pub(crate) fn trigger(ctx: &mut Ctx<'_>, event: EventKey, pack_override: Option<
         }
         return;
     }
-    policy::request(ctx, ChoiceKind::EventDecision, options);
+    policy::request(ctx, ChoiceKind::EventDecision, options, None);
 }
 
 /// Applies an `EventDecision` answer: the cost (gold, or `hp_bp` of every
@@ -485,7 +485,7 @@ fn vendor(ctx: &mut Ctx<'_>, stock: Vec<idle_content::id::ItemId>, price_mult_bp
         stock,
         price_mult_bp,
     });
-    policy::request(ctx, ChoiceKind::Vendor, options);
+    policy::request(ctx, ChoiceKind::Vendor, options, None);
     true
 }
 

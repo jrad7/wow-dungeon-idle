@@ -145,6 +145,22 @@ fn auto_pick_run_wipes_and_pause_stops_after_fights() {
     has(&text, "== run over: Ragefire Chasm abandoned");
 }
 
+// Done (1.7.5) [SIM-050] [PROG-012] spec 02 §4.12: with auto-pick on a
+// choice is shown from its `ChoiceRequested` event, and a run-end talent
+// pick names whose pick it is and the tier from the choice's context.
+#[test]
+fn auto_pick_shows_whose_talent_pick_it_is() {
+    let text = play(
+        &["--seed", "7", "--instant"],
+        "auto on\ncreate Hero orc warrior protection\nlog quiet\nstart\n\nquit\n",
+    );
+    has(
+        &text,
+        "asked: pick a talent for Hero [1] (tier 10)\n  (auto-pick chose option",
+    );
+    has(&text, "asked: invite one of the party to the guild\n");
+}
+
 // [SIM-003] a rejected command says why and changes nothing; bad input
 // is reported, not fatal.
 #[test]

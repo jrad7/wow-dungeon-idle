@@ -20,8 +20,8 @@ use crate::commands::CommandError;
 use crate::events::EventKind;
 use crate::policy;
 use crate::state::{
-    ChoiceOption, GameState, Hero, HeroId, OptionAction, OptionFacts, PartyMember, RunOffer,
-    RunPhase, TalentPick,
+    ChoiceContext, ChoiceOption, GameState, Hero, HeroId, OptionAction, OptionFacts, PartyMember,
+    RunOffer, RunPhase, TalentPick,
 };
 
 /// The talents a `spec` hero may pick at `tier`, in option order: the
@@ -150,8 +150,9 @@ fn next_pick(content: &ContentDb, state: &GameState) -> Option<(HeroId, u8, Vec<
 }
 
 /// Asks the next run-end `TalentPick` (spec 06 §3.4, `[PROG-012]`) if
-/// there is one: one option per talent of the tier ([`options`]); the run
-/// holds which hero and tier it is for. Returns whether it asked.
+/// there is one: one option per talent of the tier ([`options`]); the
+/// choice's context names the hero and tier, and the run holds them to
+/// resolve it. Returns whether it asked.
 pub(crate) fn offer_next(ctx: &mut Ctx<'_>) -> bool {
     let content = ctx.content;
     let Some((hero, tier, talents)) = next_pick(content, ctx.state) else {
@@ -177,7 +178,12 @@ pub(crate) fn offer_next(ctx: &mut Ctx<'_>) -> bool {
             talents,
         });
     }
-    policy::request(ctx, ChoiceKind::TalentPick, options);
+    policy::request(
+        ctx,
+        ChoiceKind::TalentPick,
+        options,
+        Some(ChoiceContext::TalentPick { hero, tier }),
+    );
     true
 }
 
