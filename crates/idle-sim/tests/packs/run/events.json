@@ -83,6 +83,23 @@
           ]
         }
       ]
+    },
+    {
+      "id": "event:test.restore_shield",
+      "name": "Restore Shield",
+      "text": "Gives the run shield back to the first member without it.",
+      "options": [
+        {
+          "label": "Restore",
+          "outcomes": [ { "weight": 100, "do": [
+            { "apply_aura": { "aura": "aura:test.run_shield", "scope": { "member": { "aura_missing_ally": { "aura": "aura:test.run_shield" } } } } }
+          ] } ]
+        },
+        {
+          "label": "Leave",
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        }
+      ]
     }
   ]
 }

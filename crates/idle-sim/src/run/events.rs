@@ -344,7 +344,9 @@ fn hp_of(ctx: &Ctx<'_>) -> Vec<(u32, u32, bool)> {
 /// `self` and `tank` pick the first tank (else slot 0); the lowest-HP
 /// selectors the lowest HP share (lowest slot on a tie); `random_ally` one
 /// `event` draw; `aura_missing_ally` the first member without that aura
-/// in its run auras; `all_allies` everyone; enemy selectors nobody.
+/// among the run auras its next fight mirrors (the run's, the modifier's
+/// `on_party`, its own; not one a fight took off it, task 1.4.5);
+/// `all_allies` everyone; enemy selectors nobody.
 fn select(ctx: &mut Ctx<'_>, sel: &TargetSelector) -> Vec<usize> {
     let content = ctx.content;
     let hp = hp_of(ctx);
@@ -372,8 +374,10 @@ fn select(ctx: &mut Ctx<'_>, sel: &TargetSelector) -> Vec<usize> {
             .iter()
             .copied()
             .find(|&i| {
-                !run.run_auras.iter().any(|a| &a.aura == aura)
-                    && !run.party[i].run_auras.iter().any(|a| &a.aura == aura)
+                let key = content.key(aura);
+                !modifiers::member(content, run, &run.party[i])
+                    .iter()
+                    .any(|&(k, _)| Some(k) == key)
             })
             .into_iter()
             .collect(),

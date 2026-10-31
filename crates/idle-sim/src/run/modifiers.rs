@@ -144,7 +144,10 @@ fn saved(i: &AuraInstance) -> CarriedInstance {
 
 /// After a won fight: each member keeps the state its hero unit left its
 /// run auras in, or `None` for one the fight took off (spec 04 §3.11
-/// step 2). The party's units are the fight's first, in slot order.
+/// step 2). One another aura of its `unique_group` replaced (a druid's
+/// Mark over the Mark boon, `[ABIL-022]`) was not taken off the run: it
+/// gets no entry, so the next fight applies it fresh. The party's units
+/// are the fight's first, in slot order.
 pub(crate) fn store(content: &ContentDb, run: &mut Run, combat: &Combat) {
     for i in 0..run.party.len() {
         let Some(unit) = combat.units.get(i) else {
@@ -152,9 +155,18 @@ pub(crate) fn store(content: &ContentDb, run: &mut Run, combat: &Combat) {
         };
         let list = all(content, run, &run.party[i])
             .into_iter()
-            .map(|(k, _)| CarriedAura {
-                aura: content.get(k).id.clone(),
-                instance: unit.auras.iter().find(|a| a.def == k).map(saved),
+            .filter_map(|(k, _)| {
+                let instance = unit.auras.iter().find(|a| a.def == k).map(saved);
+                let replaced = instance.is_none()
+                    && content.get(k).unique_group.as_ref().is_some_and(|g| {
+                        unit.auras
+                            .iter()
+                            .any(|a| content.get(a.def).unique_group.as_ref() == Some(g))
+                    });
+                (!replaced).then(|| CarriedAura {
+                    aura: content.get(k).id.clone(),
+                    instance,
+                })
             })
             .collect();
         run.party[i].carried = list;

@@ -287,7 +287,8 @@ pub(crate) fn apply(
 /// Puts a run aura's carried instance on a living unit at combat start
 /// (spec 04 §3.11 step 2): its stacks, duration, shield, periodic timer,
 /// and trigger state as the last fight left them, with no stack rule and no
-/// `OnStackMax` (nothing changed). Recomposes stats; emits `AuraApplied`.
+/// `OnStackMax` (nothing changed); a periodic skips the periods that fell
+/// between fights. Recomposes stats; emits `AuraApplied`.
 pub(crate) fn mirror(ctx: &mut EffectCtx<'_>, target: UnitId, inst: AuraInstance) {
     let content = ctx.content;
     let Some(unit) = ctx.combat.unit_mut(target) else {
@@ -295,6 +296,15 @@ pub(crate) fn mirror(ctx: &mut EffectCtx<'_>, target: UnitId, inst: AuraInstance
     };
     if !unit.alive() {
         return;
+    }
+    let mut inst = inst;
+    // No unit held it between fights: the periods that fell there are not
+    // owed. The timer keeps its phase and next comes due at or after now.
+    if let (Some(p), Some(due)) = (&content.get(inst.def).periodic, inst.next_tick_at) {
+        let every = u64::from(p.every_ticks.max(1));
+        let late = ctx.now.0.saturating_sub(due.0);
+        let skip = late.div_ceil(every).saturating_mul(every);
+        inst.next_tick_at = Some(Tick(due.0.saturating_add(skip)));
     }
     let (def, stacks, until) = (inst.def, inst.stacks, inst.expires_at);
     unit.auras.retain(|i| i.def != def);

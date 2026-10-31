@@ -155,7 +155,7 @@ run, guild, progression, loot, policy, offline, save).
   party: &[Member], pack, enemy_auras)` (§3.11: party ids then pack ids,
   creature level from `encounter`, permanent auras talents → traits → items,
   run auras (each hero's: a `Member.carried` instance mirrored as the last
-  fight left it by `auras::mirror`, the rest applied fresh; and `enemy_auras` on every creature their
+  fight left it by `auras::mirror`, a periodic skipping the periods that fell between fights, the rest applied fresh; and `enemy_auras` on every creature their
   `ModifierEnemies` filter takes: all, bosses, non-bosses), pack
   `opening_auras` on the first pack unit, ATB start + `combat` jitter,
   `CombatStarted`, `OnCombatStart`; `[COMBAT-020]`, `[COMBAT-074]`);
@@ -277,7 +277,7 @@ run, guild, progression, loot, policy, offline, save).
   `add_run`/`add_member` also apply the stack rule to what members carry;
   `party`/`member`/`enemies` auras for combat; `store` writes each
   member's run aura state after a won fight into `PartyMember.carried`
-  and `carried` hands it to the next, spec 04 §3.11 step 2, task 1.4.5; `rewards` = modifier
+  (one another of its `unique_group` replaced gets no entry, so it comes back fresh) and `carried` hands it to the next, spec 04 §3.11 step 2, task 1.4.5; `rewards` = modifier
   `reward_mult_bp` with the party's `RewardMod`s, `encounter_rate_bp`
   from `EncounterRateMod`, `[RUN-014]`). `setup::preview` builds a
   member's hero unit for between-fight HP (`PartyHpChanged`). `rewards::drop_table` + `gold`

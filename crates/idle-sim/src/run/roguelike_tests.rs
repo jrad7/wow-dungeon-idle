@@ -876,3 +876,133 @@ fn run_auras_keep_their_state_across_fights() {
     assert_eq!(shield_of(&game, 0), Some(1000));
     assert_eq!(shield_of(&game, 1), Some(1000));
 }
+
+// Spec 04 §3.11 step 2, spec 05 §4 periodic (review of task 1.4.5): a
+// carried periodic keeps its phase, but the periods that fell between
+// fights (no unit held it) are not owed: the next fight does not tick it
+// once per tick until the timer catches up with the clock.
+#[test]
+fn carried_periodic_skips_the_periods_between_fights() {
+    let db = db();
+    let mend = db.key(&AuraId::new("aura:test.run_mend").unwrap()).unwrap();
+    let dummy = db
+        .key(&idle_content::id::PackId::new("pack:test.dummy").unwrap())
+        .unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_run(&db, run, mend, 1, now);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    let first = |game: &Game| {
+        let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+        combat.units[0]
+            .auras
+            .iter()
+            .find(|a| a.def == mend)
+            .and_then(|a| a.next_tick_at)
+            .expect("periodic")
+    };
+    let due = first(&game);
+    win(&mut game);
+    game.tick();
+    answer_all(&mut game);
+    // The walk to the next fight takes 1000 ticks (33⅓ periods).
+    game.state.tick = crate::state::Tick(game.state.tick.0 + 1000);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    let now = game.state.tick;
+    let next = first(&game);
+    assert!(next >= now, "due {next:?} before the fight's start {now:?}");
+    assert!(next.0 < now.0 + 30, "no more than one period away");
+    assert_eq!((next.0 - due.0) % 30, 0, "the phase is kept");
+    let before = game.state.tick;
+    game.tick();
+    assert!(first(&game) >= before, "one tick fires at most one period");
+}
+
+// Spec 04 §3.11 step 2, `[ABIL-022]`, `[ABIL-023]` (review of task 1.4.5):
+// a run aura that another of its `unique_group` replaced in a fight (a
+// druid's Mark over the Mark boon) was not taken off the run: the member
+// gets it fresh next fight instead of losing it for the run.
+#[test]
+fn a_run_aura_replaced_by_its_group_comes_back_next_fight() {
+    let db = db();
+    let key = |id: &str| db.key(&AuraId::new(id).unwrap()).unwrap();
+    let (ward, cast) = (
+        key("aura:boon.mark_of_the_wild"),
+        key("aura:druid.mark_of_the_wild"),
+    );
+    let dummy = db
+        .key(&idle_content::id::PackId::new("pack:test.dummy").unwrap())
+        .unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_run(&db, run, ward, 1, now);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    {
+        let ctx = game.ctx();
+        let state = &mut *ctx.state;
+        let combat = state.run.as_mut().unwrap().combat.as_mut().unwrap();
+        let mut ectx = crate::abilities::EffectCtx {
+            content: ctx.content,
+            combat,
+            rng: &mut state.rng,
+            events: ctx.events,
+            now: state.tick,
+        };
+        crate::abilities::auras::apply(&mut ectx, crate::state::UnitId(0), cast, 1, None, None, 1)
+            .unwrap();
+    }
+    let held = |game: &Game, slot: usize, k| {
+        let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+        combat.units[slot].auras.iter().any(|a| a.def == k)
+    };
+    assert!(
+        !held(&game, 0, ward) && held(&game, 0, cast),
+        "the group replaced it"
+    );
+    win(&mut game);
+    game.tick();
+    answer_all(&mut game);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    assert!(held(&game, 0, ward), "the run aura is back");
+    assert!(held(&game, 1, ward));
+}
+
+// Spec 06 §3.7 member scope, spec 04 §3.11 step 2 (review of task 1.4.5):
+// `aura_missing_ally` sees a run aura a fight took off a member (carried
+// as gone) as missing, so an event can give it back.
+#[test]
+fn aura_missing_ally_sees_a_run_aura_a_fight_took_off() {
+    let db = db();
+    let shield = db
+        .key(&AuraId::new("aura:test.run_shield").unwrap())
+        .unwrap();
+    let dummy = db
+        .key(&idle_content::id::PackId::new("pack:test.dummy").unwrap())
+        .unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_run(&db, run, shield, 1, now);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    assert_eq!(absorb_hit(&mut game, 2, 5000), 1000, "slot 2 drained");
+    win(&mut game);
+    game.tick();
+    answer_all(&mut game);
+    trigger(&mut game, "event:test.restore_shield");
+    answer(&mut game, 0);
+    answer_all(&mut game);
+    let run = game.state.run.as_ref().unwrap();
+    let gone = |slot: usize| {
+        run.party[slot]
+            .carried
+            .iter()
+            .any(|c| c.aura.as_str() == "aura:test.run_shield" && c.instance.is_none())
+    };
+    assert!(!gone(2), "the event picked slot 2 and gave the shield back");
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+    let s = combat.units[2].auras.iter().find(|a| a.def == shield);
+    assert_eq!(s.map(|a| a.absorb_left), Some(1000));
+}
