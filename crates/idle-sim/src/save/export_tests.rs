@@ -223,3 +223,59 @@ fn peek_reads_the_envelope_only() {
         Err(LoadError::BadJson(_))
     ));
 }
+
+// [SAVE-030] Import accepts exactly one gzip stream: bytes after it (a
+// second gzip member, garbage) are `Gzip`, not silently dropped.
+#[test]
+fn bytes_after_the_gzip_stream_are_refused() {
+    let text = export(&populated(28, 0), 0, 0);
+    let zipped = STANDARD.decode(&text[EXPORT_MAGIC.len()..]).unwrap();
+    let second = STANDARD
+        .decode(&wrapped(b"{\"a\":1}")[EXPORT_MAGIC.len()..])
+        .unwrap();
+    for tail in [&b"garbage"[..], &second[..]] {
+        let mut bytes = zipped.clone();
+        bytes.extend_from_slice(tail);
+        let bad = format!("{EXPORT_MAGIC}{}", STANDARD.encode(&bytes));
+        assert!(
+            matches!(import(content(), &bad), Err(ImportError::Gzip(_))),
+            "{:?}",
+            import(content(), &bad).err()
+        );
+    }
+}
+
+// [SAVE-031] The preview describes the game the import loads (after
+// migration and reconciliation), not the summary written in the file: a
+// hand-edited summary does not show.
+#[test]
+fn the_preview_reads_the_loaded_game_not_the_stored_summary() {
+    let game = populated(29, 3);
+    let mut v: Value = serde_json::from_slice(&encode(&game, 1, 2, Style::Compact)).unwrap();
+    v["summary"]["hero_count"] = json!(42);
+    v["summary"]["guild_name"] = json!("Liar");
+    v["summary"]["in_run"] = json!(true);
+    let preview = import(content(), &wrapped(&serde_json::to_vec(&v).unwrap()))
+        .unwrap()
+        .preview();
+    assert_eq!(preview.summary, SaveFile::of(&game, 1, 2).summary);
+}
+
+// [SAVE-070] Exporting a slot only drops JSON whitespace: bytes that parse
+// as JSON but would not survive a `Value` round trip (an integer past u64,
+// a repeated key) export unchanged, so they can be repaired by hand.
+#[test]
+fn exporting_a_slot_never_rewrites_its_values() {
+    for raw in [
+        &b"{\"format_version\":5,\"x\":18446744073709551616}"[..],
+        &b"{\"b\":1,\"a\":2,\"a\":3}"[..],
+        &b"[\"a  b\\\" \\\\\",1.50]"[..],
+    ] {
+        assert_eq!(unwrap(&export_bytes(raw), 1 << 20).unwrap(), raw);
+    }
+    let spaced = b" { \"a\" :\n [ 1 , \"x y\" ] }\n";
+    assert_eq!(
+        unwrap(&export_bytes(spaced), 1 << 20).unwrap(),
+        b"{\"a\":[1,\"x y\"]}"
+    );
+}

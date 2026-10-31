@@ -195,6 +195,20 @@ pub struct SaveSummary {
     pub in_run: bool,
 }
 
+impl SaveSummary {
+    /// The summary of `state`, as a save of it would carry.
+    pub fn of(state: &GameState) -> Self {
+        let guild = state.guild.as_ref();
+        Self {
+            guild_name: guild.map(|g| g.name.clone()).unwrap_or_default(),
+            guild_level: guild.map_or(0, |g| g.level),
+            hero_count: guild.map_or(0, |g| u16::try_from(g.roster.len()).unwrap_or(u16::MAX)),
+            playtime_ticks: state.tick.0,
+            in_run: state.run.is_some(),
+        }
+    }
+}
+
 /// How [`encode`] lays out the JSON (spec 11 §7 Q1): pretty (2 spaces) for
 /// manual slots, compact for the autosave. Both parse the same.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -240,7 +254,6 @@ impl SaveFile {
             .packs()
             .first()
             .map_or((String::new(), 0), |p| (p.id.clone(), p.version));
-        let guild = state.guild.as_ref();
         Self {
             format_version: CURRENT_FORMAT_VERSION,
             content_pack_id: pack_id,
@@ -249,13 +262,7 @@ impl SaveFile {
             master_seed: state.master_seed,
             created_unix,
             last_seen_unix,
-            summary: SaveSummary {
-                guild_name: guild.map(|g| g.name.clone()).unwrap_or_default(),
-                guild_level: guild.map_or(0, |g| g.level),
-                hero_count: guild.map_or(0, |g| u16::try_from(g.roster.len()).unwrap_or(u16::MAX)),
-                playtime_ticks: state.tick.0,
-                in_run: state.run.is_some(),
-            },
+            summary: SaveSummary::of(state),
             event_seq: game.next_event_seq(),
             game: state.clone(),
         }

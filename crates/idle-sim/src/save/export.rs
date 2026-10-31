@@ -18,11 +18,10 @@ use std::sync::Arc;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use flate2::Compression;
-use flate2::read::GzDecoder;
+use flate2::bufread::GzDecoder;
 use flate2::write::GzEncoder;
 use idle_content::ContentDb;
 use serde::Deserialize;
-use serde_json::Value;
 
 use super::{LoadError, LoadOutcome, LoadWarning, SaveSummary, Style, decode, encode};
 use crate::Game;
@@ -42,7 +41,7 @@ pub enum ImportError {
     /// The text after the magic is not standard base64.
     #[error("the export text is damaged (bad base64): {0}")]
     Base64(String),
-    /// The decoded bytes are not one complete gzip stream.
+    /// The decoded bytes are not exactly one complete gzip stream.
     #[error("the export text is damaged (bad gzip): {0}")]
     Gzip(String),
     /// The save inside is larger than `tuning:save.export_max_bytes`.
@@ -74,10 +73,12 @@ pub struct ImportPreview {
 }
 
 impl Imported {
-    /// The preview of this import.
+    /// The preview of this import. Its summary is the loaded game's (after
+    /// migration and reconciliation), not the one stored in the file,
+    /// which a hand edit or a reconciled run can leave stale.
     pub fn preview(&self) -> ImportPreview {
         ImportPreview {
-            summary: self.outcome.summary.clone(),
+            summary: SaveSummary::of(self.outcome.game.state()),
             last_seen_unix: self.outcome.last_seen_unix,
             migrated_from: self.outcome.migrated_from,
             warnings: self.outcome.warnings.clone(),
@@ -91,16 +92,43 @@ pub fn export(game: &Game, created_unix: i64, last_seen_unix: i64) -> String {
     wrap(&encode(game, created_unix, last_seen_unix, Style::Compact))
 }
 
-/// The export text of a slot's bytes (spec 11 §3.4 "of any slot"). Save
-/// JSON is compacted first; bytes that are not JSON (a corrupt slot) are
-/// exported as they are, so the player can always get them out
-/// (`[SAVE-070]`, §3.8). Such an export fails on import with
-/// [`LoadError::BadJson`].
+/// The export text of a slot's bytes (spec 11 §3.4 "of any slot"). JSON
+/// has its insignificant whitespace dropped (a pretty manual save exports
+/// like the game) and nothing else changed, so a slot that parses but does
+/// not load keeps every value for a hand repair; bytes that are not JSON
+/// (a corrupt slot) are exported as they are. Either way the player can
+/// always get them out (`[SAVE-070]`, §3.8); a broken one fails on import
+/// with [`LoadError::BadJson`].
 pub fn export_bytes(bytes: &[u8]) -> String {
-    match serde_json::from_slice::<Value>(bytes) {
-        Ok(value) => wrap(&serde_json::to_vec(&value).expect("a JSON value serializes")),
-        Err(_) => wrap(bytes),
+    if serde_json::from_slice::<serde::de::IgnoredAny>(bytes).is_ok() {
+        wrap(&compact(bytes))
+    } else {
+        wrap(bytes)
     }
+}
+
+/// Valid JSON `bytes` without the whitespace outside strings: serde_json's
+/// compact form of the same text, every token kept byte for byte.
+fn compact(bytes: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(bytes.len());
+    let (mut in_string, mut escaped) = (false, false);
+    for &b in bytes {
+        if in_string {
+            if escaped {
+                escaped = false;
+            } else if b == b'\\' {
+                escaped = true;
+            } else if b == b'"' {
+                in_string = false;
+            }
+        } else if matches!(b, b' ' | b'\t' | b'\n' | b'\r') {
+            continue;
+        } else if b == b'"' {
+            in_string = true;
+        }
+        out.push(b);
+    }
+    out
 }
 
 /// `WDI1:` + base64(gzip(`json`)), the bytes as they are.
@@ -124,14 +152,20 @@ pub fn unwrap(text: &str, max_bytes: u32) -> Result<Vec<u8>, ImportError> {
         .decode(body)
         .map_err(|e| ImportError::Base64(e.to_string()))?;
     let mut json = Vec::new();
+    let mut gz = GzDecoder::new(zipped.as_slice());
     // One byte past the limit tells "exactly at the limit" from "over it"
     // without inflating the rest of a gzip bomb.
-    GzDecoder::new(zipped.as_slice())
+    (&mut gz)
         .take(u64::from(max_bytes).saturating_add(1))
         .read_to_end(&mut json)
         .map_err(|e| ImportError::Gzip(e.to_string()))?;
     if u64::try_from(json.len()).unwrap_or(u64::MAX) > u64::from(max_bytes) {
         return Err(ImportError::TooLarge { limit: max_bytes });
+    }
+    // Exactly one gzip stream: bytes after it (garbage, a second member)
+    // are not part of the export and are refused, not dropped.
+    if !gz.into_inner().is_empty() {
+        return Err(ImportError::Gzip("bytes after the gzip stream".to_owned()));
     }
     Ok(json)
 }
