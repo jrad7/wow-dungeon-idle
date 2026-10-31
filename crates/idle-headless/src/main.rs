@@ -41,7 +41,11 @@ const USAGE: &str = "usage: idle-headless <subcommand>
   validate [--strict] PACK_DIR...  load and validate content packs, later packs layered over earlier
   offline --save FILE --elapsed DUR [--content DIR] [--out FILE]
                                    simulate DUR (e.g. 8h, 30m, 90s) away from a save, print the
-                                   offline report as JSON, optionally write the resulting save";
+                                   offline report as JSON, optionally write the resulting save
+  export --save FILE [--out FILE]  print (or write) a save file as one `WDI1:` export line
+  import TEXT_FILE [--content DIR] [--out FILE]
+                                   load a `WDI1:` export, print its preview (guild, level,
+                                   heroes, last seen, warnings); --out writes the save JSON";
 
 /// `validate` exit codes ([CONTENT-020], [CONTENT-023]): success, content
 /// errors (or warnings under `--strict`), bad usage.
@@ -58,6 +62,8 @@ fn main() -> ExitCode {
         Some("schema") => schema(&args[1..]),
         Some("validate") => return validate(&args[1..]),
         Some("offline") => offline(&args[1..]),
+        Some("export") => export(&args[1..]),
+        Some("import") => import(&args[1..]),
         Some("play") => play::play(&args[1..]),
         Some("run") => run::run(&args[1..]),
         Some("replay") => return run::replay(&args[1..]),
@@ -232,6 +238,93 @@ fn offline(args: &[String]) -> Result<()> {
             idle_sim::save::Style::Pretty,
         );
         std::fs::write(&out, bytes).with_context(|| format!("writing {}", out.display()))?;
+    }
+    Ok(())
+}
+
+/// `export --save FILE [--out FILE]` (spec 11 §3.4, [SAVE-030]): the save
+/// file's bytes as one `WDI1:` line, compacted; a file that is not JSON
+/// exports as it is ([SAVE-070]).
+fn export(args: &[String]) -> Result<()> {
+    let mut save = None;
+    let mut out = None;
+    let mut it = args.iter();
+    while let Some(flag) = it.next() {
+        let value = it
+            .next()
+            .with_context(|| format!("export: `{flag}` needs a value\n{USAGE}"))?;
+        match flag.as_str() {
+            "--save" => save = Some(PathBuf::from(value)),
+            "--out" => out = Some(PathBuf::from(value)),
+            _ => bail!("export: unknown flag `{flag}`\n{USAGE}"),
+        }
+    }
+    let Some(save) = save else {
+        bail!("export: expected `--save FILE`\n{USAGE}");
+    };
+    let bytes = std::fs::read(&save).with_context(|| format!("reading {}", save.display()))?;
+    let text = idle_sim::save::export_bytes(&bytes);
+    match out {
+        Some(out) => std::fs::write(&out, format!("{text}\n"))
+            .with_context(|| format!("writing {}", out.display())),
+        None => {
+            println!("{text}");
+            Ok(())
+        }
+    }
+}
+
+/// `import TEXT_FILE [--content DIR] [--out FILE]` (spec 11 §3.4,
+/// [SAVE-030], [SAVE-031]): reads a `WDI1:` export, loads it against the
+/// content (migrate, reconcile), and prints the preview as JSON. Nothing
+/// is written unless `--out` names where the save JSON goes.
+fn import(args: &[String]) -> Result<()> {
+    let mut file = None;
+    let mut content = PathBuf::from("content/base");
+    let mut out = None;
+    let mut it = args.iter();
+    while let Some(arg) = it.next() {
+        match arg.as_str() {
+            "--content" | "--out" => {
+                let value = it
+                    .next()
+                    .with_context(|| format!("import: `{arg}` needs a value\n{USAGE}"))?;
+                if arg == "--content" {
+                    content = PathBuf::from(value);
+                } else {
+                    out = Some(PathBuf::from(value));
+                }
+            }
+            flag if flag.starts_with("--") => bail!("import: unknown flag `{flag}`\n{USAGE}"),
+            _ if file.is_none() => file = Some(PathBuf::from(arg)),
+            _ => bail!("import: one TEXT_FILE only\n{USAGE}"),
+        }
+    }
+    let Some(file) = file else {
+        bail!("import: expected `TEXT_FILE`\n{USAGE}");
+    };
+    let db = idle_content::load_dir(&content).map_err(|errors| {
+        anyhow::anyhow!("{} content error(s) in {}", errors.len(), content.display())
+    })?;
+    let text =
+        std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?;
+    let imported = idle_sim::save::import(std::sync::Arc::new(db), &text)
+        .with_context(|| format!("importing {}", file.display()))?;
+    let p = imported.preview();
+    let preview = serde_json::json!({
+        "guild_name": p.summary.guild_name,
+        "guild_level": p.summary.guild_level,
+        "hero_count": p.summary.hero_count,
+        "playtime_ticks": p.summary.playtime_ticks,
+        "in_run": p.summary.in_run,
+        "last_seen_unix": p.last_seen_unix,
+        "migrated_from": p.migrated_from,
+        "warnings": p.warnings,
+    });
+    println!("{}", serde_json::to_string_pretty(&preview)?);
+    if let Some(out) = out {
+        std::fs::write(&out, &imported.bytes)
+            .with_context(|| format!("writing {}", out.display()))?;
     }
     Ok(())
 }

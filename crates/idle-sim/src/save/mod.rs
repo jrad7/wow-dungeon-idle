@@ -2,8 +2,10 @@
 //! reconciliation), §4. Tags: SAVE-001, SAVE-002, SAVE-003, SAVE-040,
 //! SAVE-041, SAVE-050, SAVE-051, SAVE-061, DOM-004, DOM-031.
 //!
-//! Pure: bytes in, bytes out. Where the bytes live (`SaveStore`), the
-//! clock, and export/import are the app's (spec 11 §3.2–§3.4).
+//! Pure: bytes in, bytes out. Where the bytes live (`SaveStore`) and the
+//! clock are the app's (spec 11 §3.2, §3.7); the `WDI1:` export text and
+//! the import preview are here ([`export`], [`import`], [`peek`], §3.4),
+//! the clipboard, file dialogs and slot writes are the app's.
 //!
 //! [`encode`] writes a [`SaveFile`]: the envelope and `GameState` with
 //! content ids as strings, plus the fight in progress at
@@ -14,6 +16,9 @@
 //! the active content ([`reconcile`]), returning the warnings to show once.
 
 pub(crate) mod combat;
+mod export;
+#[cfg(test)]
+mod export_tests;
 mod reconcile;
 
 #[cfg(test)]
@@ -28,6 +33,10 @@ use serde_json::Value;
 use crate::state::{GameState, RunId};
 use crate::{Game, run};
 
+pub use export::{
+    EXPORT_MAGIC, ImportError, ImportPreview, Imported, SlotInfo, export, export_bytes, import,
+    peek, unwrap,
+};
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).

@@ -1,7 +1,8 @@
 # idle-headless
 
 Command-line front end over the sim: `play`, `run`, `replay`, `simulate`,
-`validate`, `schema`, `ability`, `aura`, `content stats`, `offline`. It is
+`validate`, `schema`, `ability`, `aura`, `content stats`, `offline`,
+`export`, `import`. It is
 the Phase 1 "game" and the way agents verify sim work without a GPU.
 
 - **Specs:** 01 §4.6 (`[ARCH-050]`), 03 §9, 12.
@@ -15,6 +16,8 @@ the Phase 1 "game" and the way agents verify sim work without a GPU.
 | `play [--seed N] [--load FILE] [--save FILE] [--instant] [--content DIR]` | interactive text game (`help` inside): create a hero, hub views (`status`, `heroes`, `hero H`, `bank`, `dungeons`: clear counts and locked modifiers), `start`, runs that scroll their events at the speed setting (`speed 1/2/4/max`, `log full/fights/quiet`, `pause on` stops after each fight, typing during a real-time run pauses it), choices by number (`pick N dismiss H` for a full roster), `abandon`, `equip`/`unequip`/`sell`/`destroy`, `talents`/`talent`, `spec`, `dismiss`, `rename`, `auto on/off`, `plan`, `away DUR` (offline simulation), `save [FILE]`/`load FILE` (a load catches up the time since the save). With a file named it saves on the spec 11 §3.3 triggers: every accepted command, run end, the in-run interval, after offline time, and on quit or end of input (temp file + rename). Reads stdin line by line, so it can be scripted with `--instant` (non-terminal input is echoed; in real time a line arriving mid-run pauses it) | 1.9.2 |
 | `validate [--strict] PACK_DIR...` | loads and validates packs (later dirs layered over earlier), prints every error/warning and the content hash; exit 0 ok, 1 errors (or warnings with `--strict`), 2 bad usage | 1.1.2 |
 | `offline --save FILE --elapsed DUR [--content DIR] [--out FILE]` | loads a save, simulates `DUR` (`8h`, `30m`, `90s`) offline with its plan and cap, prints the `OfflineReport` JSON, writes the resulting save to `--out` | 1.8.2 |
+| `export --save FILE [--out FILE]` | prints (or writes) a save file as one `WDI1:` export line, compacted (spec 11 §3.4) | 1.8.3 |
+| `import TEXT_FILE [--content DIR] [--out FILE]` | loads a `WDI1:` export (migrate, reconcile), prints the preview JSON (guild, level, heroes, playtime, in run, last seen, `migrated_from`, warnings); writes the save JSON only with `--out`; a bad text exits 1 with its `ImportError` | 1.8.3 |
 | `run --seed N [--dungeon ID] [--race ID --class ID --spec ID] [--max-ticks N] [--explain] [--quiet] [--content DIR] [--script FILE [--name NAME]]` | founds a guild with one created hero (default orc protection warrior, RFC), auto-pick on, starts the run as soon as the hub is idle (randoms fill), ticks until the summary; prints events as JSON lines and a final `{ticks, events, outcome, event_hash, state_hash}` line. `--explain` prints each tick's gambit traces (`# `-prefixed) before its events; `--script` writes the replay script, a golden with `--name` | 1.9.1 |
 | `replay [--events] [--explain] [--update] [--content DIR] SCRIPT...` | re-runs scripts; one JSON line each with hashes, outcome and golden status (`match`/`mismatch`/`stale`; stale is reported, not run); exit 1 on a mismatch; `--update` re-records `content_hash` + `expect` (`just golden-update`) | 1.9.1 |
 | `simulate --dungeon ID --party-spec FILE\|ID [--runs N] [--seed-base N] [--modifiers none\|ID] [--jobs N] [--out FILE] [--table] [--dump-runs FILE] [--presets DIR] [--content DIR]` | mass simulation (spec 12 §3.5): `--runs` fresh games, run `i` seeded `splitmix(seed_base, i)`, auto-pick on, the party from a `kind: party_spec` preset (`balance/presets/`; a file with one preset or an id) started through `idle_sim::harness`, its `gear` resolved from `tuning:gear_presets` (an unknown set is an error; 1.1.7); prints or writes the aggregate report (`--table` as text, `--dump-runs` per-run JSON lines). Sharded over `--jobs` threads (default: all cores) with identical output | 1.9.3 |
@@ -23,7 +26,7 @@ the Phase 1 "game" and the way agents verify sim work without a GPU.
 | `balance-verify REPORT [--presets DIR] [--content DIR] [--jobs N]` | re-runs a report's simulation; exit 1 if any number differs or the content hash changed | 1.9.3 |
 | `schema [--out DIR]` | writes `<kind>.schema.json` per content kind and `pack.json.schema.json` (default `schemas/`, committed) and deletes any other `*.schema.json` there, so a removed kind's schema does not linger; `just schema` fails if it is stale | 1.1.1 |
 
-Tests: `tests/validate.rs`, `tests/play.rs` (scripted stdin: an RFC run played by hand, save, 8 h away, load, equip; an auto-pick wipe; pause; rejected commands; saves on quit/end of input; auto-pick answers hub recruits; real-time pacing), `tests/run_replay.rs` (run → script → replay
+Tests: `tests/validate.rs`, `tests/export_import.rs` (export → import → export of the v1 fixture; a bad magic writes nothing), `tests/play.rs` (scripted stdin: an RFC run played by hand, save, 8 h away, load, equip; an auto-pick wipe; pause; rejected commands; saves on quit/end of input; auto-pick answers hub recruits; real-time pacing), `tests/run_replay.rs` (run → script → replay
 hashes; cross-process replay stdout equal; golden statuses; the
 `run --explain` trace of RFC seed 1's first fight against
 `tests/golden/rfc_seed1_fight1.explain.txt`, `just golden-update --all`

@@ -72,6 +72,17 @@ run, guild, progression, loot, policy, offline, save).
   `autosave_interval_ticks` after the loaded tick. Fixtures:
   `tests/saves/v<N>.json`, loaded by `tests/saves.rs` (`[SAVE-041]`); the
   ignored `save::tests::print_fixture` prints the current one.
+  Export/import (task 1.8.3, spec 11 §3.2, §3.4, `save::export`):
+  `export(game, created_unix, last_seen_unix)` and `export_bytes(slot
+  bytes)` give one `WDI1:` + base64(gzip(compact JSON)) line
+  (`[SAVE-030]`; non-JSON bytes export as they are, `[SAVE-070]`);
+  `import(content, text) -> Imported { bytes, outcome }` or `ImportError`
+  (`BadMagic`, `Base64`, `Gzip`, `TooLarge { limit }` at
+  `tuning:save.export_max_bytes`, `Load`), with `Imported::preview()`
+  (summary, last seen, `migrated_from`, warnings) before any slot is
+  written (`[SAVE-031]`); `unwrap(text, max_bytes)` is the decode alone;
+  `peek(bytes) -> SlotInfo` reads only the envelope and `summary`. Deps
+  `flate2` (`rust_backend`, miniz_oxide) and `base64`, both pure Rust.
 - `offline` (task 1.8.2) — spec 03 §8, spec 11 §3.7. `simulate(game,
   elapsed_ticks, OfflineConfig { rest_ticks }) -> OfflineReport`, or
   chunked: `OfflineSession::start`, `simulate_chunk(game, max_ticks)`
