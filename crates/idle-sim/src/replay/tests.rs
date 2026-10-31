@@ -38,6 +38,7 @@ fn script(content: &ContentDb, ticks: u64) -> Script {
                 },
             ),
         ],
+        offline: Vec::new(),
         ticks,
         expect: None,
     }
@@ -197,4 +198,40 @@ fn a_command_past_the_last_tick_is_not_applied() {
     assert_eq!(out.results.len(), 4);
     assert!(out.results[..3].iter().all(|r| matches!(r, Some(Ok(())))));
     assert_eq!(out.results[3], None);
+}
+
+// [SIM-030] [SIM-060] [TEST-032] an offline catch-up in a script plays
+// after its tick's commands: the session's runs are folded into the one
+// `OfflineSimulated` event, the outcome is the last offline run's, and the
+// script survives JSON with it.
+#[test]
+fn a_script_plays_an_offline_catch_up() {
+    let content = content();
+    let mut s = script(&content, 4);
+    s.offline
+        .push((Tick(3), 3 * 3600 * crate::state::TICKS_PER_SEC));
+    let mut events = Vec::new();
+    let out = run(&content, &s, |_, e| events.extend_from_slice(e));
+    let reports: Vec<_> = events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::OfflineSimulated { report } => Some(report),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(reports.len(), 1, "one catch-up, one event");
+    assert!(reports[0].runs > 0, "three hours finish the run and more");
+    assert!(
+        !events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::RunFinished { .. })),
+        "offline runs leave no events of their own"
+    );
+    assert_ne!(out.outcome, "none");
+    let parsed: Script = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
+    assert_eq!(parsed, s);
+    assert_eq!(run(&content, &parsed, |_, _| {}), out);
+    // Without the catch-up no run finishes in four ticks.
+    s.offline.clear();
+    assert_eq!(run(&content, &s, |_, _| {}).outcome, "none");
 }

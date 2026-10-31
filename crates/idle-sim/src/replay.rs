@@ -1,11 +1,15 @@
 //! Replay scripts and golden replays: spec 03 §9, spec 12 §3.4. Tags:
 //! SIM-030, SIM-070, TEST-030, TEST-031.
 //!
-//! A [`Script`] is a seed, `(tick, command)` pairs, and a tick count. [`run`]
+//! A [`Script`] is a seed, `(tick, command)` pairs, optional offline
+//! catch-ups, and a tick count. [`run`]
 //! plays it on a fresh [`Game`]: before each of the `ticks` calls to
 //! `tick()`, every not-yet-applied command whose tick is at or before
 //! `now()` is applied, in script order (a rejected command is part of the
-//! script too; one listed out of tick order still applies at its tick). A golden is a
+//! script too; one listed out of tick order still applies at its tick),
+//! then every not-yet-played offline catch-up whose tick is at or before
+//! `now()` is played through [`offline::simulate`] (default
+//! [`OfflineConfig`]), as an app does when a save loads. A golden is a
 //! script with a `name` and the [`Expect`]ed hashes; [`check`] compares and
 //! reports a golden recorded against other content as *stale*, not failed
 //! (`[TEST-031]`).
@@ -21,6 +25,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::events::{Event, EventKind};
 use crate::hash::{self, Digest};
+use crate::offline::{self, OfflineConfig};
 use crate::state::{RunOutcome, Tick};
 use crate::{Command, CommandError, Game};
 
@@ -34,6 +39,10 @@ pub struct Script {
     pub content_hash: String,
     pub seed: u64,
     pub commands: Vec<(Tick, Command)>,
+    /// Offline catch-ups (spec 03 §8): `(tick, elapsed_ticks)`, played
+    /// after that tick's commands. Absent in scripts without one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub offline: Vec<(Tick, u64)>,
     /// How many times `tick()` is called.
     pub ticks: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -46,7 +55,8 @@ pub struct Expect {
     pub event_hash: String,
     pub state_hash: String,
     /// How the last run in the script ended: `cleared`, `wiped`,
-    /// `abandoned`, or `none` if no run finished.
+    /// `abandoned`, or `none` if no run finished. A run an offline
+    /// catch-up played counts too.
     pub outcome: String,
 }
 
@@ -88,6 +98,14 @@ pub fn outcome_name(outcome: &RunOutcome) -> &'static str {
     }
 }
 
+/// How the guild's most recent finished run ended (its `Guild.history`
+/// entry), if it has one: what an offline catch-up's runs end with, since
+/// their events are folded into the report.
+pub fn last_run_outcome(game: &Game) -> Option<&'static str> {
+    let guild = game.state.guild.as_ref()?;
+    guild.history.last().map(|r| outcome_name(&r.outcome))
+}
+
 /// Plays `script` on a new game. `observe` sees the game and the events
 /// of each tick (the commands applied before it included), e.g. to print
 /// them or drain the `--explain` trace; the game must not be changed
@@ -108,9 +126,21 @@ pub fn run(
     let mut order: Vec<usize> = (0..script.commands.len()).collect();
     order.sort_by_key(|&i| script.commands[i].0);
     let mut next = order.into_iter().peekable();
+    let mut away: Vec<usize> = (0..script.offline.len()).collect();
+    away.sort_by_key(|&i| script.offline[i].0);
+    let mut away = away.into_iter().peekable();
     for _ in 0..script.ticks {
         while let Some(i) = next.next_if(|&i| script.commands[i].0 <= game.now()) {
             results[i] = Some(game.apply(script.commands[i].1.clone()));
+        }
+        while let Some(i) = away.next_if(|&i| script.offline[i].0 <= game.now()) {
+            let report =
+                offline::simulate(&mut game, script.offline[i].1, OfflineConfig::default());
+            // Its runs' events are folded into the report, so the outcome
+            // is read from the guild's history.
+            if report.runs > 0 {
+                outcome = last_run_outcome(&game).unwrap_or(outcome);
+            }
         }
         game.tick();
         let tick_events = game.drain_events();

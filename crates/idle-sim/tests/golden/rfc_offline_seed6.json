@@ -1,0 +1,62 @@
+{
+  "name": "rfc_offline_seed6",
+  "content_hash": "blake3:3f7016cd1798029b4f9675f886d08370ef1d18b9238fdd832d6f06379370c9ff",
+  "seed": 6,
+  "commands": [
+    [
+      0,
+      {
+        "CreateHero": {
+          "name": "Hero",
+          "race": "race:orc",
+          "class": "class:warrior",
+          "spec": "spec:warrior.protection",
+          "appearance": {
+            "gender": 0,
+            "skin": 0,
+            "face": 0,
+            "hair_style": 0,
+            "hair_color": 0,
+            "facial_feature": 0
+          }
+        }
+      }
+    ],
+    [
+      0,
+      {
+        "SetAutoPick": {
+          "enabled": true
+        }
+      }
+    ],
+    [
+      1,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      3197,
+      "AcknowledgeSummary"
+    ]
+  ],
+  "offline": [
+    [
+      3197,
+      36000
+    ]
+  ],
+  "ticks": 3198,
+  "expect": {
+    "event_hash": "blake3:f37aacb1ac8a083ca0bebd687dba807e06699071cde388c4f5f1a6f2b7f24718",
+    "state_hash": "blake3:5006db1d16ffb20cc8c815a219f2e83a52118bce6b01c6ce6d0c618ec0c07530",
+    "outcome": "cleared"
+  }
+}

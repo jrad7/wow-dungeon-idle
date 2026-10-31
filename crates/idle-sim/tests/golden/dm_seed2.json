@@ -1,0 +1,84 @@
+{
+  "name": "dm_seed2",
+  "content_hash": "blake3:3f7016cd1798029b4f9675f886d08370ef1d18b9238fdd832d6f06379370c9ff",
+  "seed": 2,
+  "commands": [
+    [
+      0,
+      {
+        "CreateHero": {
+          "name": "Hero",
+          "race": "race:orc",
+          "class": "class:warrior",
+          "spec": "spec:warrior.protection",
+          "appearance": {
+            "gender": 0,
+            "skin": 0,
+            "face": 0,
+            "hair_style": 0,
+            "hair_color": 0,
+            "facial_feature": 0
+          }
+        }
+      }
+    ],
+    [
+      0,
+      {
+        "SetAutoPick": {
+          "enabled": true
+        }
+      }
+    ],
+    [
+      1,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      3768,
+      "AcknowledgeSummary"
+    ],
+    [
+      3768,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:wailing_caverns",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      9530,
+      "AcknowledgeSummary"
+    ],
+    [
+      9530,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ]
+  ],
+  "ticks": 13575,
+  "expect": {
+    "event_hash": "blake3:fa8a2de1b1ff139266b43831e9155d53c66cd5c320121d65b558cfd62b9205ba",
+    "state_hash": "blake3:4c2e9fadd647a5c33b6a8fbaa08dab5b8c22ecbf2d0348fac015c8424bed2c2c",
+    "outcome": "cleared"
+  }
+}

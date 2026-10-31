@@ -18,11 +18,13 @@ const USAGE: &str = "usage: idle-headless <subcommand>
   play [--seed N] [--load FILE] [--save FILE] [--instant] [--content DIR]
                                    interactive text game: hub, runs, choices, gear, invites,
                                    save/load, offline time (`help` inside lists commands)
-  run --seed N [--dungeon ID] [--race ID --class ID --spec ID] [--max-ticks N]
+  run --seed N [--dungeon ID]... [--race ID --class ID --spec ID] [--max-ticks N]
+      [--choices auto|first|wait] [--offline DUR]
       [--explain] [--quiet] [--content DIR] [--script FILE [--name NAME]]
-                                   found a guild, run one dungeon with auto-pick on, print the
-                                   events as JSON lines and a hash line; --script writes the
-                                   replay script (a golden with --name)
+                                   found a guild, run the dungeons in order (auto-pick on, or
+                                   choices answered by first option / left waiting), optionally
+                                   then DUR offline; print the events as JSON lines and a hash
+                                   line; --script writes the replay script (a golden with --name)
   replay [--events] [--explain] [--update] [--content DIR] SCRIPT...
                                    re-run recorded scripts, print each one's hashes and golden
                                    status (exit 1 on a mismatch); --update rewrites expect

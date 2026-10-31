@@ -68,6 +68,57 @@ fn run_script_replays_to_the_same_hashes() {
     );
 }
 
+// [SIM-030] [SIM-041] [SIM-060] [TEST-032] the `run` options the golden
+// set is recorded with (`--choices first|wait`, `--offline`, a repeated
+// `--dungeon`) write scripts that replay to `run`'s own hashes.
+#[test]
+fn run_options_write_scripts_that_replay_identically() {
+    let cases: [(&str, &[&str]); 4] = [
+        ("first", &["--choices", "first"]),
+        ("wait", &["--choices", "wait", "--max-ticks", "700"]),
+        ("offline", &["--offline", "20m"]),
+        (
+            "two",
+            &[
+                "--dungeon",
+                "dungeon:ragefire_chasm",
+                "--dungeon",
+                "dungeon:wailing_caverns",
+            ],
+        ),
+    ];
+    for (name, flags) in cases {
+        let script = tmp(&format!("run_opts_{name}.json"));
+        let mut args = vec!["run", "--seed", "4", "--quiet", "--script"];
+        args.push(script.to_str().unwrap());
+        args.extend_from_slice(flags);
+        let out = cli(&args);
+        assert!(
+            out.status.success(),
+            "{name}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let ran = last_json(&out);
+        let replayed = last_json(&cli(&["replay", script.to_str().unwrap()]));
+        for key in ["event_hash", "state_hash", "outcome", "events"] {
+            assert_eq!(ran[key], replayed[key], "{name}: {key}");
+        }
+        assert!(replayed.get("rejected").is_none(), "{name}: {replayed}");
+        let text = std::fs::read_to_string(&script).unwrap();
+        let written: serde_json::Value = serde_json::from_str(&text).unwrap();
+        match name {
+            // Auto-pick off; the game waits at the first boon pick.
+            "wait" => {
+                assert_eq!(ran["outcome"], "none");
+                assert!(text.contains("\"enabled\": false"));
+            }
+            "first" => assert!(text.contains("ResolveChoice")),
+            "offline" => assert_eq!(written["offline"][0][1], 12_000),
+            _ => assert_eq!(text.matches("StartRun").count(), 2),
+        }
+    }
+}
+
 // [SIM-070] [TEST-031] a golden's status: match exits 0, a changed
 // expectation exits 1, other content is reported stale (exit 0, not run).
 #[test]

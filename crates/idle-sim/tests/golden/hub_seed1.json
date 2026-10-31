@@ -1,0 +1,93 @@
+{
+  "name": "hub_seed1",
+  "content_hash": "blake3:3f7016cd1798029b4f9675f886d08370ef1d18b9238fdd832d6f06379370c9ff",
+  "seed": 1,
+  "commands": [
+    [
+      0,
+      {
+        "CreateHero": {
+          "name": "Hero",
+          "race": "race:orc",
+          "class": "class:warrior",
+          "spec": "spec:warrior.protection",
+          "appearance": {
+            "gender": 0,
+            "skin": 0,
+            "face": 0,
+            "hair_style": 0,
+            "hair_color": 0,
+            "facial_feature": 0
+          }
+        }
+      }
+    ],
+    [
+      0,
+      {
+        "SetAutoPick": {
+          "enabled": false
+        }
+      }
+    ],
+    [
+      0,
+      {
+        "ResolveChoice": {
+          "choice": 1,
+          "option": 0
+        }
+      }
+    ],
+    [
+      1,
+      {
+        "PickTalent": {
+          "hero": 1,
+          "talent": "talent:warrior.protection.toughness"
+        }
+      }
+    ],
+    [
+      2,
+      {
+        "Unequip": {
+          "hero": 1,
+          "slot": "off_hand"
+        }
+      }
+    ],
+    [
+      3,
+      {
+        "Equip": {
+          "hero": 1,
+          "item": 2
+        }
+      }
+    ],
+    [
+      4,
+      {
+        "Unequip": {
+          "hero": 1,
+          "slot": "chest"
+        }
+      }
+    ],
+    [
+      5,
+      {
+        "SellItem": {
+          "item": 3
+        }
+      }
+    ]
+  ],
+  "ticks": 10,
+  "expect": {
+    "event_hash": "blake3:f8e5898da2c90f01996c9b77ea016b694ea910dd4cfb6eec48bf42b305e6323c",
+    "state_hash": "blake3:4feb465986596381fb90c4b10dd3461f26377a4956f28bad34b9a3552c3e6994",
+    "outcome": "none"
+  }
+}

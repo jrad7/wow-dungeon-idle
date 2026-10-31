@@ -1,0 +1,61 @@
+{
+  "name": "rfc_pause_seed1",
+  "content_hash": "blake3:3f7016cd1798029b4f9675f886d08370ef1d18b9238fdd832d6f06379370c9ff",
+  "seed": 1,
+  "commands": [
+    [
+      0,
+      {
+        "CreateHero": {
+          "name": "Hero",
+          "race": "race:orc",
+          "class": "class:warrior",
+          "spec": "spec:warrior.protection",
+          "appearance": {
+            "gender": 0,
+            "skin": 0,
+            "face": 0,
+            "hair_style": 0,
+            "hair_color": 0,
+            "facial_feature": 0
+          }
+        }
+      }
+    ],
+    [
+      0,
+      {
+        "SetAutoPick": {
+          "enabled": false
+        }
+      }
+    ],
+    [
+      0,
+      {
+        "ResolveChoice": {
+          "choice": 1,
+          "option": 0
+        }
+      }
+    ],
+    [
+      1,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ]
+  ],
+  "ticks": 1000,
+  "expect": {
+    "event_hash": "blake3:ef697cf6e5d63495bf75bf51392d6227cc9804d7cbaa9ee2a9ca497cc025b3bf",
+    "state_hash": "blake3:1cc82a4ff1a664c7d22825b4110f1a62e176957ae8700ac49da3da8339ab80da",
+    "outcome": "none"
+  }
+}

@@ -469,17 +469,24 @@ run, guild, progression, loot, policy, offline, save).
   hash), `digest`, `event_hash`, and `EventHasher` (the same digest one
   event at a time) (`[TEST-020]`).
 - `replay` (task 1.9.1) — spec 03 §9, spec 12 §3.4. `Script { name,
-  content_hash, seed, commands: Vec<(Tick, Command)>, ticks, expect }`;
+  content_hash, seed, commands: Vec<(Tick, Command)>, offline: Vec<(Tick,
+  u64)>, ticks, expect }`;
   `run(content, script, observe)` applies each command once `now()`
   reaches its tick, before the tick, for `ticks` ticks (a tick's commands
   in script order; one listed out of tick order does not block the rest),
-  and returns `Outcome { event_hash, state_hash, outcome, results,
+  then plays each offline catch-up (`(tick, elapsed_ticks)`, 1.9.4)
+  through `offline::simulate` once `now()` reaches its tick (its runs set
+  the outcome via `last_run_outcome`), and returns `Outcome { event_hash, state_hash, outcome, results,
   events }` (`results[i]` is `None` if command `i`'s tick was never
   reached);
   `check(content, golden)` → `Status::{Match, Mismatch, Stale}`
   (`[SIM-070]`, `[TEST-030]`, `[TEST-031]`). Goldens:
-  `tests/golden/*.json` (RFC seeds 1 and 6 clear, seed 512 wipes), each
-  listed in `tests/golden.rs`; `just golden` runs them, `just test-wasm`
+  `tests/golden/*.json`, the `[TEST-032]` set (1.9.4): RFC seeds 1 and 6
+  clear, seed 512 wipes; WC seed 1 clears, 44 wipes; DM seed 2 clears, 1
+  wipes; `rfc_offline_seed6` (one hour offline), `rfc_invite_seed1`
+  (auto-pick off, the invite accepted by `ResolveChoice`),
+  `rfc_pause_seed1` (auto-pick off, paused at a boon pick), `hub_seed1`
+  (trait, talent, equip, sell; no run), each listed in `tests/golden.rs`; `just golden` runs them, `just test-wasm`
   also as wasm, `just golden-update <name>|--all` re-records them.
 
 Property tests (spec 12 §3.1, `[TEST-011]`, task 1.2.4):

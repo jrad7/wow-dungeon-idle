@@ -1,0 +1,178 @@
+{
+  "name": "rfc_invite_seed1",
+  "content_hash": "blake3:3f7016cd1798029b4f9675f886d08370ef1d18b9238fdd832d6f06379370c9ff",
+  "seed": 1,
+  "commands": [
+    [
+      0,
+      {
+        "CreateHero": {
+          "name": "Hero",
+          "race": "race:orc",
+          "class": "class:warrior",
+          "spec": "spec:warrior.protection",
+          "appearance": {
+            "gender": 0,
+            "skin": 0,
+            "face": 0,
+            "hair_style": 0,
+            "hair_color": 0,
+            "facial_feature": 0
+          }
+        }
+      }
+    ],
+    [
+      0,
+      {
+        "SetAutoPick": {
+          "enabled": false
+        }
+      }
+    ],
+    [
+      0,
+      {
+        "ResolveChoice": {
+          "choice": 1,
+          "option": 0
+        }
+      }
+    ],
+    [
+      1,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      481,
+      {
+        "ResolveChoice": {
+          "choice": 2,
+          "option": 0
+        }
+      }
+    ],
+    [
+      583,
+      {
+        "ResolveChoice": {
+          "choice": 3,
+          "option": 0
+        }
+      }
+    ],
+    [
+      721,
+      {
+        "ResolveChoice": {
+          "choice": 4,
+          "option": 0
+        }
+      }
+    ],
+    [
+      873,
+      {
+        "ResolveChoice": {
+          "choice": 5,
+          "option": 0
+        }
+      }
+    ],
+    [
+      1028,
+      {
+        "ResolveChoice": {
+          "choice": 6,
+          "option": 0
+        }
+      }
+    ],
+    [
+      1168,
+      {
+        "ResolveChoice": {
+          "choice": 7,
+          "option": 0
+        }
+      }
+    ],
+    [
+      1646,
+      {
+        "ResolveChoice": {
+          "choice": 8,
+          "option": 0
+        }
+      }
+    ],
+    [
+      1946,
+      {
+        "ResolveChoice": {
+          "choice": 9,
+          "option": 0
+        }
+      }
+    ],
+    [
+      1986,
+      {
+        "ResolveChoice": {
+          "choice": 10,
+          "option": 0
+        }
+      }
+    ],
+    [
+      2453,
+      {
+        "ResolveChoice": {
+          "choice": 11,
+          "option": 0
+        }
+      }
+    ],
+    [
+      2565,
+      {
+        "ResolveChoice": {
+          "choice": 12,
+          "option": 0
+        }
+      }
+    ],
+    [
+      2914,
+      {
+        "ResolveChoice": {
+          "choice": 13,
+          "option": 0
+        }
+      }
+    ],
+    [
+      2944,
+      {
+        "ResolveChoice": {
+          "choice": 14,
+          "option": 0
+        }
+      }
+    ]
+  ],
+  "ticks": 2945,
+  "expect": {
+    "event_hash": "blake3:31b5100c6e8945f1732ed5af599ff497111a57dc450f3ea2deb7bbcf376f5b4e",
+    "state_hash": "blake3:03a60183a17508bfb0d99f8520b845e775e10eff8c2fcd49c75d193dca83ccc0",
+    "outcome": "cleared"
+  }
+}
