@@ -19,7 +19,9 @@ use std::cmp::Reverse;
 
 use idle_content::ContentDb;
 use idle_content::abilities::Modifier;
-use idle_content::combat::{AbilityRef, Condition, ConditionWho, EnemyWho, Gambit, TargetSelector};
+use idle_content::combat::{
+    AbilityRef, AllyWho, Condition, ConditionWho, EnemyWho, Gambit, TargetSelector,
+};
 use idle_content::common::Role;
 use idle_content::id::AuraId;
 use idle_content::key::{AbilityKey, AuraKey};
@@ -260,9 +262,14 @@ pub(crate) fn holds(
     let content = view.content;
     match condition {
         Condition::Always => true,
-        Condition::AllyHpBelowBp { bp, count } => {
-            let below = view
-                .allies(me)
+        Condition::AllyHpBelowBp { bp, count, who } => {
+            let units: Vec<&Unit> = match who {
+                AllyWho::AnyAlly => view.allies(me).collect(),
+                AllyWho::Tank => tank(view, me).into_iter().collect(),
+                AllyWho::SelfUnit => vec![me],
+            };
+            let below = units
+                .into_iter()
                 .filter(|u| u.hp_bp() < i64::from(*bp))
                 .count();
             below >= usize::from(*count)

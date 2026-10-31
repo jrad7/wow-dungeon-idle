@@ -98,7 +98,7 @@
             }
           },
           "ability": "ability:priest.flash_heal",
-          "target": "lowest_hp_ally"
+          "target": "lowest_hp_ally_bp"
         },
         {
           "priority": 15,
@@ -108,7 +108,7 @@
             }
           },
           "ability": "ability:priest.lesser_heal",
-          "target": "lowest_hp_ally"
+          "target": "lowest_hp_ally_bp"
         },
         {
           "priority": 20,
@@ -173,7 +173,7 @@
             }
           },
           "ability": "ability:priest.heal",
-          "target": "lowest_hp_ally"
+          "target": "lowest_hp_ally_bp"
         },
         {
           "priority": 55,
@@ -183,7 +183,7 @@
             }
           },
           "ability": "ability:priest.lesser_heal",
-          "target": "lowest_hp_ally"
+          "target": "lowest_hp_ally_bp"
         },
         {
           "priority": 90,
@@ -495,17 +495,7 @@
             }
           },
           "ability": "ability:paladin.flash_of_light",
-          "target": "lowest_hp_ally"
-        },
-        {
-          "priority": 20,
-          "condition": {
-            "ally_hp_below_bp": {
-              "bp": 4000
-            }
-          },
-          "ability": "ability:paladin.divine_favor",
-          "target": "self"
+          "target": "lowest_hp_ally_bp"
         },
         {
           "priority": 30,
@@ -538,6 +528,16 @@
           }
         },
         {
+          "priority": 38,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:paladin.divine_favor",
+          "target": "self"
+        },
+        {
           "priority": 40,
           "condition": {
             "ally_hp_below_bp": {
@@ -545,7 +545,7 @@
             }
           },
           "ability": "ability:paladin.holy_light",
-          "target": "lowest_hp_ally"
+          "target": "lowest_hp_ally_bp"
         },
         {
           "priority": 50,
@@ -555,7 +555,7 @@
             }
           },
           "ability": "ability:paladin.flash_of_light",
-          "target": "lowest_hp_ally"
+          "target": "lowest_hp_ally_bp"
         },
         {
           "priority": 90,
@@ -647,16 +647,6 @@
       "id": "gambit:shaman.restoration.default",
       "gambits": [
         {
-          "priority": 10,
-          "condition": {
-            "ally_hp_below_bp": {
-              "bp": 3000
-            }
-          },
-          "ability": "ability:shaman.natures_swiftness",
-          "target": "self"
-        },
-        {
           "priority": 20,
           "condition": {
             "ally_hp_below_bp": {
@@ -664,7 +654,7 @@
             }
           },
           "ability": "ability:shaman.lesser_healing_wave",
-          "target": "lowest_hp_ally"
+          "target": "lowest_hp_ally_bp"
         },
         {
           "priority": 30,
@@ -690,7 +680,17 @@
             }
           },
           "ability": "ability:shaman.chain_heal",
-          "target": "lowest_hp_ally"
+          "target": "lowest_hp_ally_bp"
+        },
+        {
+          "priority": 45,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:shaman.natures_swiftness",
+          "target": "self"
         },
         {
           "priority": 50,
@@ -700,7 +700,7 @@
             }
           },
           "ability": "ability:shaman.healing_wave",
-          "target": "lowest_hp_ally"
+          "target": "lowest_hp_ally_bp"
         },
         {
           "priority": 60,
@@ -710,7 +710,7 @@
             }
           },
           "ability": "ability:shaman.lesser_healing_wave",
-          "target": "lowest_hp_ally"
+          "target": "lowest_hp_ally_bp"
         },
         {
           "priority": 90,
@@ -878,7 +878,8 @@
             "all_of": [
               {
                 "ally_hp_below_bp": {
-                  "bp": 4000
+                  "bp": 4000,
+                  "who": "tank"
                 }
               },
               {
@@ -900,7 +901,7 @@
             }
           },
           "ability": "ability:druid.regrowth",
-          "target": "lowest_hp_ally"
+          "target": "lowest_hp_ally_bp"
         },
         {
           "priority": 30,
@@ -945,7 +946,7 @@
             }
           },
           "ability": "ability:druid.healing_touch",
-          "target": "lowest_hp_ally"
+          "target": "lowest_hp_ally_bp"
         },
         {
           "priority": 60,
@@ -955,7 +956,7 @@
             }
           },
           "ability": "ability:druid.regrowth",
-          "target": "lowest_hp_ally"
+          "target": "lowest_hp_ally_bp"
         },
         {
           "priority": 90,

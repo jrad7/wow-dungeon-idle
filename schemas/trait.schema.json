@@ -34,6 +34,15 @@
         }
       ]
     },
+    "AllyWho": {
+      "description": "Which allies an `ally_hp_below_bp` condition counts (ADR-0026,\nprovisional): every living ally (the default), the §3.8 tank, or self.",
+      "type": "string",
+      "enum": [
+        "any_ally",
+        "tank",
+        "self"
+      ]
+    },
     "AuraId": {
       "type": "string",
       "pattern": "^aura:[a-z0-9_.]+$"
@@ -69,6 +78,10 @@
                   "default": 1,
                   "maximum": 255,
                   "minimum": 0
+                },
+                "who": {
+                  "description": "Whose HP is tested; omitted means `any_ally` (ADR-0026).",
+                  "$ref": "#/$defs/AllyWho"
                 }
               },
               "additionalProperties": false,

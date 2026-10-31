@@ -75,6 +75,24 @@ pub enum EnemyWho {
     HighestThreat,
 }
 
+/// Which allies an `ally_hp_below_bp` condition counts (ADR-0026,
+/// provisional): every living ally (the default), the §3.8 tank, or self.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum AllyWho {
+    #[default]
+    AnyAlly,
+    Tank,
+    #[serde(rename = "self")]
+    SelfUnit,
+}
+
+impl AllyWho {
+    fn is_any_ally(&self) -> bool {
+        *self == AllyWho::AnyAlly
+    }
+}
+
 fn count_one() -> u8 {
     1
 }
@@ -88,6 +106,9 @@ pub enum Condition {
         bp: i32,
         #[serde(default = "count_one")]
         count: u8,
+        /// Whose HP is tested; omitted means `any_ally` (ADR-0026).
+        #[serde(default, skip_serializing_if = "AllyWho::is_any_ally")]
+        who: AllyWho,
     },
     SelfHpBelowBp {
         bp: i32,

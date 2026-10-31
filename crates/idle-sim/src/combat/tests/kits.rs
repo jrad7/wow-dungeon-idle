@@ -510,3 +510,143 @@ fn natures_grace_follows_a_crit_and_speeds_the_next_cast() {
     assert!(casts[0].0 < crit, "the first cast already had the buff");
     assert_eq!(base - next, 9, "{base} -> {next}");
 }
+
+// ---- Task 1.10.6: healer gambit targeting ----
+
+const HEALERS: [&str; 4] = [
+    "spec:priest.holy",
+    "spec:paladin.holy",
+    "spec:shaman.restoration",
+    "spec:druid.restoration",
+];
+/// Training-party slots (`training_party` with a healer spec).
+const TANK: UnitId = UnitId(0);
+const HEALER: UnitId = UnitId(1);
+const MAGE: UnitId = UnitId(2);
+
+/// `healer`'s training party at the start of a `pack:test.training` fight,
+/// with the tank under the druid's Rejuvenation (so Swiftmend's
+/// `aura_present_on` holds; it has no source, so its ticks are no one's heal).
+fn healer_world(healer: &str) -> World {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let party = training_party(&db, healer);
+    assert_eq!(
+        party[HEALER.0 as usize].spec,
+        key::<kind::Spec>(&db, healer)
+    );
+    w.start(&party, "pack:test.training");
+    let rejuv = aura(&db, "aura:druid.rejuvenation");
+    crate::abilities::auras::apply(&mut w.ctx(), TANK, rejuv, 1, None, None, 1).unwrap();
+    w.drain();
+    w
+}
+
+fn set_hp(w: &mut World, unit: UnitId, hp: u32) {
+    w.combat.unit_mut(unit).unwrap().hp = hp;
+}
+
+/// The healer's next pick: `(ability id, targets)`.
+fn healer_pick(w: &mut World) -> (String, Vec<UnitId>) {
+    let action = super::super::select::select(&mut w.ctx(), HEALER).expect("an action");
+    (
+        w.db.table().id_of(action.ability).to_owned(),
+        action.targets,
+    )
+}
+
+// [COMBAT-070] [COMBAT-071] Task 1.10.6: with a DPS low and the tank full
+// (under Rejuvenation), every healer's default list heals the DPS, and
+// Restoration's Swiftmend (`who: tank`, ADR-0026) does not fire on the
+// full tank.
+#[test]
+fn healers_heal_the_low_dps_not_the_full_tank() {
+    for healer in HEALERS {
+        let mut w = healer_world(healer);
+        let low = w.unit(MAGE.0).hp_max() * 3000 / 10_000;
+        set_hp(&mut w, MAGE, low);
+        let (ability, targets) = healer_pick(&mut w);
+        assert_ne!(ability, "ability:druid.swiftmend", "{healer}");
+        let def = w.db.get(key::<kind::Ability>(&w.db, &ability));
+        assert!(def.tags.iter().any(|t| t == "heal"), "{healer}: {ability}");
+        assert_eq!(targets, vec![MAGE], "{healer}: {ability}");
+        // The heal lands on the mage once the healer's bar fills.
+        let stop = w.now.0 + 200;
+        let mut healed = None;
+        while healed.is_none() && w.now.0 < stop {
+            w.now = w.now.next();
+            tick(&mut w.ctx()).unwrap();
+            healed = w.drain().into_iter().find_map(|e| match e.kind {
+                EventKind::Heal { source, target, .. } if source == HEALER => Some(target),
+                _ => None,
+            });
+        }
+        assert_eq!(healed, Some(MAGE), "{healer}");
+    }
+}
+
+// [COMBAT-071] Task 1.10.6 (a): the emergency heal goes to the ally lowest
+// by HP ratio (`lowest_hp_ally_bp`), the tank at 30 %, not to a cloth
+// ally with less HP left who is above the threshold. Swiftmend fires
+// here, since the tank itself is low.
+#[test]
+fn emergency_heals_go_to_the_lowest_ratio_ally() {
+    for healer in HEALERS {
+        let mut w = healer_world(healer);
+        let tank_hp = w.unit(TANK.0).hp_max() * 3000 / 10_000;
+        set_hp(&mut w, TANK, tank_hp);
+        let mage_max = w.unit(MAGE.0).hp_max();
+        let mage_hp = tank_hp - 1;
+        assert!(
+            mage_hp * 10_000 / mage_max >= 6_000,
+            "{healer}: mage {mage_hp}/{mage_max} is not above every heal threshold"
+        );
+        set_hp(&mut w, MAGE, mage_hp);
+        let (ability, targets) = healer_pick(&mut w);
+        assert_eq!(targets, vec![TANK], "{healer}: {ability}");
+        if healer == "spec:druid.restoration" {
+            assert_eq!(ability, "ability:druid.swiftmend");
+        }
+    }
+}
+
+// Task 1.10.6 (b): Nature's Swiftness and Divine Favor are banked when an
+// ally is hurt (below 60 %), not spent in an emergency: below 35 % the
+// emergency heal comes first.
+#[test]
+fn next_heal_buffs_wait_for_a_hurt_not_dying_ally() {
+    for (healer, buff, emergency) in [
+        (
+            "spec:shaman.restoration",
+            "ability:shaman.natures_swiftness",
+            "ability:shaman.lesser_healing_wave",
+        ),
+        (
+            "spec:paladin.holy",
+            "ability:paladin.divine_favor",
+            "ability:paladin.flash_of_light",
+        ),
+    ] {
+        let mut w = healer_world(healer);
+        // The party buffs are up, so only the HP rules are in play.
+        for a in [
+            "aura:paladin.blessing_of_kings",
+            "aura:paladin.blessing_of_wisdom",
+            "aura:shaman.mana_spring_totem",
+        ] {
+            let a = aura(&w.db, a);
+            for u in PARTY {
+                crate::abilities::auras::apply(&mut w.ctx(), u, a, 1, None, Some(HEALER), 1)
+                    .unwrap();
+            }
+        }
+        w.drain();
+        let max = w.unit(MAGE.0).hp_max();
+        set_hp(&mut w, MAGE, max * 2500 / 10_000);
+        assert_eq!(healer_pick(&mut w), (emergency.to_owned(), vec![MAGE]));
+        set_hp(&mut w, MAGE, max * 5000 / 10_000);
+        assert_eq!(healer_pick(&mut w), (buff.to_owned(), vec![HEALER]));
+        set_hp(&mut w, MAGE, max * 7000 / 10_000);
+        assert_ne!(healer_pick(&mut w).0, buff, "{healer} at 70%");
+    }
+}

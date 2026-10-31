@@ -1136,6 +1136,42 @@ mod gambit_tests {
                 r#"{"ally_hp_below_bp":{"bp":5000,"count":2}}"#,
                 true,
             ),
+            // ADR-0026 (provisional): `who` narrows the allies tested.
+            (
+                "ally below: who tank, only the mage low",
+                |w| set_hp_bp(w, 2, 1000),
+                1,
+                r#"{"ally_hp_below_bp":{"bp":5000,"who":"tank"}}"#,
+                false,
+            ),
+            (
+                "ally below: who tank, the tank low",
+                |w| set_hp_bp(w, 0, 4000),
+                1,
+                r#"{"ally_hp_below_bp":{"bp":5000,"who":"tank"}}"#,
+                true,
+            ),
+            (
+                "ally below: who self, another ally low",
+                |w| set_hp_bp(w, 2, 1000),
+                1,
+                r#"{"ally_hp_below_bp":{"bp":5000,"who":"self"}}"#,
+                false,
+            ),
+            (
+                "ally below: who self, self low",
+                |w| set_hp_bp(w, 2, 1000),
+                2,
+                r#"{"ally_hp_below_bp":{"bp":5000,"who":"self"}}"#,
+                true,
+            ),
+            (
+                "ally below: who any_ally is the default",
+                |w| set_hp_bp(w, 2, 1000),
+                1,
+                r#"{"ally_hp_below_bp":{"bp":5000,"who":"any_ally"}}"#,
+                true,
+            ),
             (
                 "ally below: the dead do not count",
                 |w| kill(w, 1),

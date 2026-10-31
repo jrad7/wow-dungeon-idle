@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-31T20:45:57Z",
+  "generated": "2026-10-31T21:10:12Z",
   "content": {
     "pack": "base",
     "version": 1,
-    "hash": "blake3:bb816de8a6120f5fd8fb5fb1d648b8c7d118f751ddf03e0f61cc9fe2fb536fb2"
+    "hash": "blake3:afd55073f3176ac871bb7dc8f3647f851b5534aef7981995e82067d8c77ddcfb"
   },
   "dungeon": "dungeon:deadmines",
   "party_spec": "party_spec:geared_bracket_max",
@@ -18,40 +18,38 @@
   "wipe_by_node": {},
   "run_ticks": {
     "p10": 2621,
-    "p50": 2995,
-    "p90": 3720,
-    "mean": 3100.23
+    "p50": 2994,
+    "p90": 3704,
+    "mean": 3096.014
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 3258,
-      "healer": 2780,
-      "tank": 3960
+      "dps": 3252,
+      "healer": 2796,
+      "tank": 3950
     },
     "by_spec": {
       "spec:druid.balance": 126,
-      "spec:druid.feral": 426,
-      "spec:druid.restoration": 1195,
-      "spec:hunter.marksmanship": 595,
-      "spec:mage.fire": 342,
+      "spec:druid.feral": 418,
+      "spec:druid.restoration": 1197,
+      "spec:hunter.marksmanship": 594,
+      "spec:mage.fire": 341,
       "spec:priest.holy": 291,
-      "spec:priest.shadow": 104,
+      "spec:priest.shadow": 103,
       "spec:rogue.combat": 895,
       "spec:shaman.enhancement": 562,
-      "spec:shaman.restoration": 1294,
-      "spec:warlock.affliction": 176,
+      "spec:shaman.restoration": 1307,
+      "spec:warlock.affliction": 175,
       "spec:warrior.fury": 454,
-      "spec:warrior.protection": 3534
+      "spec:warrior.protection": 3532
     }
   },
   "healing_share_bp": {
     "by_spec": {
-      "spec:druid.feral": 0,
-      "spec:druid.restoration": 2809,
-      "spec:priest.holy": 3350,
-      "spec:priest.shadow": 2875,
-      "spec:shaman.restoration": 964,
-      "spec:warlock.affliction": 0
+      "spec:druid.restoration": 2653,
+      "spec:priest.holy": 3111,
+      "spec:priest.shadow": 2680,
+      "spec:shaman.restoration": 1553
     }
   },
   "deaths_per_run": {
@@ -83,12 +81,12 @@
   },
   "loot_per_run": {
     "items_mean": 8.446,
-    "gold_copper_mean": 27597.878,
+    "gold_copper_mean": 27597.696,
     "by_quality": {
       "common": 0.097,
       "uncommon": 8.349
     }
   },
-  "xp_per_run_mean": 73265.023,
-  "elapsed_wall_ms": 2094
+  "xp_per_run_mean": 73264.448,
+  "elapsed_wall_ms": 2863
 }
