@@ -272,15 +272,17 @@ pub struct Run {
     #[serde(default)]
     pub(crate) offer: Option<RunOffer>,
     /// The rest of an event outcome, run in order once the fight or choice
-    /// one of its primitives started is over (spec 06 §3.7).
+    /// one of its primitives started is over (spec 06 §3.7). Each primitive
+    /// keeps its event: a `Fight` wipes at that event (§4.1) even when
+    /// another event's outcome ran in between.
     #[serde(default)]
-    pub(crate) outcome_left: Vec<Outcome>,
+    pub(crate) outcome_left: Vec<QueuedOutcome>,
     /// An event fight's `bonus_loot`, rolled only if it is won (spec 06 §4.1).
     #[serde(default)]
     pub(crate) pending_bonus_loot: Option<LootId>,
     /// Where the current (or last) fight is, for `Wiped { at }`: set when a
-    /// fight starts, kept across a boss sequence's packs, and set to the
-    /// event when an event option is taken (its fight is that event's).
+    /// fight starts, kept across a boss sequence's packs; an event's
+    /// `Fight` sets it to that event.
     #[serde(default)]
     pub(crate) site: Option<WipeSite>,
     /// The run passed its clear node: the clear chest and `clear_xp` are
@@ -440,6 +442,13 @@ pub enum RunPhase {
     Rewarding,
     AwaitingChoice(ChoiceId),
     Finished(RunOutcome),
+}
+
+/// One queued event outcome primitive and the event it came from.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct QueuedOutcome {
+    pub(crate) event: EventId,
+    pub(crate) action: Outcome,
 }
 
 /// How a run ended (spec 06 §3.9).

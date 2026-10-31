@@ -46,6 +46,26 @@
       ]
     },
     {
+      "id": "event:test.ambush",
+      "name": "Ambush",
+      "text": "Two fights back to back.",
+      "options": [
+        {
+          "label": "Hold",
+          "outcomes": [
+            { "weight": 100, "do": [
+              { "fight": { "pack": "pack:test.dummy" } },
+              { "fight": { "pack": "pack:test.dummy" } }
+            ] }
+          ]
+        },
+        {
+          "label": "Slip away",
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        }
+      ]
+    },
+    {
       "id": "event:test.greyed",
       "name": "Greyed",
       "text": "One option the party cannot take.",

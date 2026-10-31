@@ -173,7 +173,7 @@ run, guild, progression, loot, policy, offline, save).
   carried `Vitals` and run auras (`modifiers::member`), the modifier's
   `on_enemies` aura on creatures; `Kind` → `Combat.site` (`FightSite`)
   and `Run.site` (the payload `WipeSite`: random pack, boss node's first
-  pack kept by `Kind::BossNext`, event set by `events::resolve`),
+  pack kept by `Kind::BossNext`, an event `Fight` its own event),
   `threat::flush` at the start tick, `Combat.site`/`no_restore`);
   `nodes` (`arrive`: `NodeReached`, `Boss` single or sequence always
   fights, `[RUN-007]`; `Exit` → `finish::settle(Cleared)`; `Chest` rolls its
@@ -196,7 +196,7 @@ run, guild, progression, loot, policy, offline, save).
   `skip_gold_copper`, `[RUN-011]`); `events` (`draw`, `trigger` →
   `EventTriggered` + `EventDecision` with greyed options, `[RUN-012]`;
   `resolve`: cost, one `event` draw among the outcomes, `EventResolved`,
-  primitives queued on `Run.outcome_left` and run by
+  primitives queued on `Run.outcome_left` with their event and run by
   `continue_outcome`, `[RUN-013]`; the `Vendor` choice and
   `resolve_vendor`, `ItemBought`); `modifiers` (`add` to a run aura list,
   `party`/`member`/`enemies` auras for combat, `rewards` = modifier

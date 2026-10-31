@@ -657,6 +657,35 @@ fn fight_option_rolls_bonus_loot_then_opens_the_vendor() {
     assert!(game.pending_choice().is_none());
 }
 
+// Review (1.5.4): spec 06 §4.1 `WipeSite::Event(event)` names the event
+// whose fight it is. An event drawn after one of an outer event's fights
+// (the reward step's event roll) runs its own outcome first; the outer
+// event's next fight still belongs to the outer event.
+#[test]
+fn a_queued_event_fight_keeps_its_own_event_as_the_wipe_site() {
+    use crate::state::WipeSite;
+    let mut game = started(8);
+    trigger(&mut game, "event:test.ambush");
+    answer(&mut game, 0);
+    let ambush = WipeSite::Event {
+        event: EventId::new("event:test.ambush").unwrap(),
+    };
+    assert_eq!(phase(&game), RunPhase::InCombat);
+    assert_eq!(game.state.run.as_ref().unwrap().site, Some(ambush.clone()));
+    win(&mut game);
+    // What the reward step's `event_after_fight` draw does, made certain:
+    // the fight is over, another event asks and is answered.
+    let run = game.state.run.as_mut().unwrap();
+    run.combat = None;
+    run.phase = RunPhase::Walking;
+    trigger(&mut game, "event:test.greyed");
+    answer(&mut game, 1);
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!(run.phase, RunPhase::InCombat, "the ambush's second fight");
+    assert_eq!(run.combat.as_ref().unwrap().site, FightSite::Event);
+    assert_eq!(run.site, Some(ambush));
+}
+
 // [RUN-012] [RUN-013] [RUN-022] Every enabled option of every event in the
 // content (base and the test layer) resolves under the default policy:
 // the run ends up walking with nothing queued, the fights won.

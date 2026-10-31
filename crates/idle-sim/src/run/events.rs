@@ -12,7 +12,7 @@
 use idle_content::ContentDb;
 use idle_content::combat::TargetSelector;
 use idle_content::common::{ChoiceKind, Role};
-use idle_content::id::PackId;
+use idle_content::id::{EventId, PackId};
 use idle_content::key::EventKey;
 use idle_content::run::{EventCost, Outcome, OutcomeScope, Requirement};
 
@@ -22,7 +22,8 @@ use crate::events::{EventKind, LootSource};
 use crate::policy;
 use crate::rng::Stream;
 use crate::state::{
-    ChoiceOption, ItemInstance, OptionAction, OptionFacts, Run, RunOffer, Vitals, WipeSite,
+    ChoiceOption, ItemInstance, OptionAction, OptionFacts, QueuedOutcome, Run, RunOffer, Vitals,
+    WipeSite,
 };
 
 use super::rewards::{self, BP};
@@ -160,17 +161,18 @@ pub(crate) fn resolve(ctx: &mut Ctx<'_>, option: u8) {
             outcome: u8::try_from(i).unwrap_or(u8::MAX),
         },
     );
-    if let Some(run) = ctx.state.run.as_mut() {
-        // A fight this outcome starts wipes at this event (spec 06 §4.1).
-        run.site = Some(WipeSite::Event {
+    let mut actions: Vec<QueuedOutcome> = opt.outcomes[i]
+        .actions
+        .iter()
+        .map(|a| QueuedOutcome {
             event: event.clone(),
-        });
-    }
-    let mut actions = opt.outcomes[i].actions.clone();
+            action: a.clone(),
+        })
+        .collect();
     // The dungeon's `pack_override` replaces the event's fights' packs.
     if let Some(p) = pack_override {
         for a in &mut actions {
-            if let Outcome::Fight { pack, .. } = a {
+            if let Outcome::Fight { pack, .. } = &mut a.action {
                 *pack = p.clone();
             }
         }
@@ -193,8 +195,8 @@ pub(crate) fn continue_outcome(ctx: &mut Ctx<'_>) -> bool {
         if run.outcome_left.is_empty() {
             return false;
         }
-        let next = run.outcome_left.remove(0);
-        if act(ctx, next) {
+        let QueuedOutcome { event, action } = run.outcome_left.remove(0);
+        if act(ctx, &event, action) {
             return true;
         }
     }
@@ -205,8 +207,9 @@ fn pct(max: u32, bp: u32) -> i64 {
     i64::try_from(u64::from(max) * u64::from(bp) / u64::from(BP)).unwrap_or(i64::MAX)
 }
 
-/// One outcome primitive (`[RUN-013]`); `true` if it paused the run.
-fn act(ctx: &mut Ctx<'_>, outcome: Outcome) -> bool {
+/// One outcome primitive of `event` (`[RUN-013]`); `true` if it paused
+/// the run.
+fn act(ctx: &mut Ctx<'_>, event: &EventId, outcome: Outcome) -> bool {
     let content = ctx.content;
     let now = ctx.state.tick;
     match outcome {
@@ -275,6 +278,10 @@ fn act(ctx: &mut Ctx<'_>, outcome: Outcome) -> bool {
             };
             if let Some(run) = ctx.state.run.as_mut() {
                 run.pending_bonus_loot = bonus_loot;
+                // The fight wipes at its own event (spec 06 §4.1).
+                run.site = Some(WipeSite::Event {
+                    event: event.clone(),
+                });
             }
             encounter::fight(ctx, key, encounter::Kind::Event);
             true

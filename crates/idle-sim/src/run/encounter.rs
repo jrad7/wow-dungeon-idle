@@ -61,7 +61,7 @@ pub(crate) fn fight(ctx: &mut Ctx<'_>, pack: PackKey, kind: Kind) {
     };
     let pack_id = content.get(pack).id.clone();
     // The wipe site (spec 06 §4.1): a sequence keeps its first pack's, an
-    // event fight its event's (`events::resolve` sets it).
+    // event fight its event's (`events::act` sets it).
     match kind {
         Kind::Random => run.site = Some(WipeSite::Random { pack: pack_id }),
         Kind::Boss => run.site = Some(WipeSite::Boss { pack: pack_id }),
