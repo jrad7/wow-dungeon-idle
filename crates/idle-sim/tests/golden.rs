@@ -61,7 +61,8 @@ const GOLDENS: &[(&str, &str)] = &[
 ];
 
 /// The expected outcome of each `[TEST-032]` golden, so a re-record that
-/// turns a clear into a wipe (or loses the offline runs) is caught.
+/// turns a clear into a wipe is caught (lost offline runs, rejected
+/// commands: `every_golden_exercises_its_promise`).
 const OUTCOMES: &[(&str, &str)] = &[
     ("rfc_seed1", "cleared"),
     ("rfc_seed6", "cleared"),
@@ -96,6 +97,135 @@ fn goldens_replay_to_their_hashes() {
         }
     }
     assert!(failed.is_empty(), "golden mismatch: {failed:?}");
+}
+
+/// Why `script` does not exercise what its golden promises, if it does not:
+/// a rejected or never-applied command, an offline catch-up past the last
+/// tick (never played), an offline catch-up that plays no run, or a
+/// hub-only script whose talent, equip or sell had no effect. The hashes
+/// alone cannot tell: `just golden-update` re-records whatever a script
+/// does, so a retune that locks a dungeon or invalidates an item id would
+/// otherwise leave a matching golden that covers nothing.
+fn exercised(content: &Arc<ContentDb>, script: &Script) -> Result<(), String> {
+    if let Some((tick, _)) = script.offline.iter().find(|(t, _)| t.0 >= script.ticks) {
+        return Err(format!(
+            "offline catch-up at tick {} is never played",
+            tick.0
+        ));
+    }
+    let (mut offline_runs, mut talent, mut equip, mut sell) = (0, false, false, false);
+    let out = replay::run(content, script, |_, events| {
+        for e in events {
+            match &e.kind {
+                EventKind::OfflineSimulated { report } => offline_runs += report.runs,
+                EventKind::TalentPicked { .. } => talent = true,
+                EventKind::ItemEquipped { .. } => equip = true,
+                EventKind::ItemSold { .. } => sell = true,
+                _ => {}
+            }
+        }
+    });
+    for (i, result) in out.results.iter().enumerate() {
+        match result {
+            Some(Ok(())) => {}
+            Some(Err(e)) => return Err(format!("command {i} rejected: {e:?}")),
+            None => return Err(format!("command {i} never applied")),
+        }
+    }
+    if !script.offline.is_empty() && offline_runs == 0 {
+        return Err("the offline catch-up played no run".to_owned());
+    }
+    if script.name.starts_with("hub_") && !(talent && equip && sell) {
+        return Err(format!(
+            "hub script: talent {talent}, equip {equip}, sell {sell}"
+        ));
+    }
+    Ok(())
+}
+
+// [TEST-032] [TEST-031] every fresh golden exercises what it promises:
+// all its commands apply, its offline catch-up plays runs, the hub-only
+// script picks a talent, equips and sells. Stale goldens are skipped.
+#[test]
+fn every_golden_exercises_its_promise() {
+    let content = content();
+    let hash = replay::content_hash(&content);
+    let mut failed = Vec::new();
+    for (name, text) in GOLDENS {
+        let script: Script = serde_json::from_str(text).unwrap();
+        if script.content_hash != hash {
+            println!("golden: {name} stale, not checked");
+            continue;
+        }
+        if let Err(why) = exercised(&content, &script) {
+            failed.push(format!("{name}: {why}"));
+        }
+    }
+    assert!(failed.is_empty(), "{failed:#?}");
+}
+
+// [TEST-032] the check above catches the ways a re-recorded golden can
+// stop covering anything: a locked WC `StartRun` rejected after an RFC
+// wipe (the "wipe" is then RFC's), an `Equip` of a missing item in the
+// hub script, an offline catch-up of zero ticks.
+#[test]
+fn a_golden_that_exercises_nothing_is_caught() {
+    let content = content();
+    let script = |name: &str| -> Script {
+        let text = GOLDENS.iter().find(|(n, _)| *n == name).unwrap().1;
+        serde_json::from_str(text).unwrap()
+    };
+    let hash = replay::content_hash(&content);
+    if script("rfc_seed512").content_hash != hash
+        || script("hub_seed1").content_hash != hash
+        || script("rfc_offline_seed6").content_hash != hash
+    {
+        println!("golden set: stale, not run");
+        return;
+    }
+    // RFC wipe, then a StartRun into the still-locked WC.
+    let mut wc = script("rfc_seed512");
+    let end = wc.ticks;
+    wc.commands
+        .push((idle_sim::Tick(end), idle_sim::Command::AcknowledgeSummary));
+    let start = wc
+        .commands
+        .iter()
+        .find_map(|(_, c)| match c {
+            idle_sim::Command::StartRun { guild_members, .. } => Some(guild_members.clone()),
+            _ => None,
+        })
+        .unwrap();
+    wc.commands.push((
+        idle_sim::Tick(end),
+        idle_sim::Command::StartRun {
+            dungeon: idle_content::id::DungeonId::new("dungeon:wailing_caverns").unwrap(),
+            guild_members: start,
+            modifiers: vec![],
+        },
+    ));
+    wc.ticks = end + 10;
+    let why = exercised(&content, &wc).unwrap_err();
+    assert!(why.contains("rejected"), "{why}");
+    // An Equip of an item the guild does not own.
+    let mut hub = script("hub_seed1");
+    for (_, c) in &mut hub.commands {
+        if let idle_sim::Command::Equip { item, .. } = c {
+            *item = idle_sim::state::ItemInstanceId(999);
+        }
+    }
+    assert!(exercised(&content, &hub).is_err());
+    // A zero-length offline catch-up plays no run; one past the end never plays.
+    let mut off = script("rfc_offline_seed6");
+    off.offline[0].1 = 0;
+    assert!(exercised(&content, &off).unwrap_err().contains("no run"));
+    let mut off = script("rfc_offline_seed6");
+    off.offline[0].0 = idle_sim::Tick(off.ticks);
+    assert!(
+        exercised(&content, &off)
+            .unwrap_err()
+            .contains("never played")
+    );
 }
 
 // [TEST-032] the v1 golden set covers what spec 12 §3.4 lists: each

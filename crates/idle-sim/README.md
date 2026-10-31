@@ -486,7 +486,7 @@ run, guild, progression, loot, policy, offline, save).
   wipes; `rfc_offline_seed6` (one hour offline), `rfc_invite_seed1`
   (auto-pick off, the invite accepted by `ResolveChoice`),
   `rfc_pause_seed1` (auto-pick off, paused at a boon pick), `hub_seed1`
-  (trait, talent, equip, sell; no run), each listed in `tests/golden.rs`; `just golden` runs them, `just test-wasm`
+  (trait, talent, equip, sell; no run), each listed in `tests/golden.rs`, which also checks that every fresh golden's commands all apply, its offline catch-up plays runs and the hub script talents, equips and sells (review 1.9.4); `just golden` runs them, `just test-wasm`
   also as wasm, `just golden-update <name>|--all` re-records them.
 
 Property tests (spec 12 §3.1, `[TEST-011]`, task 1.2.4):
