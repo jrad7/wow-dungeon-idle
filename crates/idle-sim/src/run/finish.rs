@@ -77,6 +77,7 @@ pub(crate) fn clear(ctx: &mut Ctx<'_>) {
             m.xp_bp,
         );
         progression::award(ctx.events, now, t, slot, member, xp);
+        progression::talents::assign_random_defaults(content, member);
     }
     if let Some(key) = content.key(&def.clear_loot) {
         let from = LootSource::Chest {
@@ -154,8 +155,9 @@ pub(crate) fn acknowledge(ctx: &mut Ctx<'_>) {
 /// `[GUILD-006]`), the streak (+1 on a clear, else 0), the `RunRecord`
 /// (`[RUN-020]`, `[GUILD-030]`), each guild member's level, XP and
 /// talents written back to its roster hero with the run added to its
-/// lifetime stats, and `RunFinished`; a `Cleared` run then offers the
-/// `Invite` (spec 07 §3.6, `[GUILD-021]`). No guild (a test harness)
+/// lifetime stats, and `RunFinished`; then [`summary_next`] asks the
+/// run-end `TalentPick`s and, on a `Cleared` run, the `Invite` (spec 07
+/// §3.6, `[GUILD-021]`). No guild (a test harness)
 /// skips the guild's part.
 pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
     let content = ctx.content;

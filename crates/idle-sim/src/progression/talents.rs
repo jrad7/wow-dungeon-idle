@@ -7,7 +7,9 @@
 //! [`grant`] is the one place a pick lands: the tier leaves
 //! `pending_talent_tiers` and a `TalentPick` joins `Hero.talents`. Combat
 //! setup realizes it, as a `Permanent` aura or a kit ability
-//! (`combat::setup`, `[PROG-011]`).
+//! (`combat::setup`, `[PROG-011]`). A random's tiers take its spec's
+//! default talent as soon as they are reached
+//! ([`assign_random_defaults`]).
 
 use idle_content::ContentDb;
 use idle_content::common::ChoiceKind;
@@ -18,8 +20,8 @@ use crate::commands::CommandError;
 use crate::events::EventKind;
 use crate::policy;
 use crate::state::{
-    ChoiceOption, GameState, Hero, HeroId, OptionAction, OptionFacts, RunOffer, RunPhase,
-    TalentPick,
+    ChoiceOption, GameState, Hero, HeroId, OptionAction, OptionFacts, PartyMember, RunOffer,
+    RunPhase, TalentPick,
 };
 
 /// The talents a `spec` hero may pick at `tier`, in option order: the
@@ -112,9 +114,11 @@ fn roster_hero(state: &GameState, hero: HeroId) -> Option<&Hero> {
         .flatten()
 }
 
-/// The next run-end talent pick (`[PROG-012]`): the first guild member of
-/// the finished run's party, in slot order, with a pending tier that has
-/// talents to offer, and its first such tier. `None` unless auto-pick is
+/// The next run-end talent pick (`[PROG-012]`): the first roster hero with
+/// a pending tier that has talents to offer, and its first such tier. The
+/// finished run's guild members come first, in slot order, then the rest of
+/// the roster in roster order (spec 08 §3.3 "each hero with a pending
+/// tier": a benched hero's tier must not wait indefinitely either). `None` unless auto-pick is
 /// on (or the game is simulating offline, `[SIM-042]`): with it off the
 /// tiers wait for `PickTalent` in the hub.
 fn next_pick(content: &ContentDb, state: &GameState) -> Option<(HeroId, u8, Vec<TalentId>)> {
@@ -125,9 +129,17 @@ fn next_pick(content: &ContentDb, state: &GameState) -> Option<(HeroId, u8, Vec<
     if !matches!(run.phase, RunPhase::Finished(_)) {
         return None;
     }
-    run.party
+    let guild = state.guild.as_ref()?;
+    let party: Vec<HeroId> = run.party.iter().filter_map(|m| m.guild_hero()).collect();
+    let benched = guild
+        .roster
         .iter()
-        .filter_map(|m| m.guild_hero())
+        .copied()
+        .filter(|id| !party.contains(id));
+    party
+        .iter()
+        .copied()
+        .chain(benched)
         .filter_map(|id| roster_hero(state, id))
         .find_map(|h| {
             h.pending_talent_tiers.iter().find_map(|&tier| {
@@ -187,4 +199,36 @@ pub(crate) fn resolve(ctx: &mut Ctx<'_>, option: u8) {
         grant(ctx, hero, tier, talent);
     }
     crate::run::finish::summary_next(ctx);
+}
+
+/// A random (non-guild) party member's pending tiers become its spec's
+/// `default_talents` entry for each tier as soon as they are reached (spec
+/// 07 §3.4: randoms are not weaker than guild heroes of their level, the
+/// same rule generation applies). A tier with no default stays pending.
+/// Guild members are untouched: theirs wait for `PickTalent` or the
+/// run-end `TalentPick`.
+pub(crate) fn assign_random_defaults(content: &ContentDb, m: &mut PartyMember) {
+    if m.guild_hero().is_some() || m.hero.pending_talent_tiers.is_empty() {
+        return;
+    }
+    let Some(spec) = content.by_id(&m.hero.spec) else {
+        return;
+    };
+    let h = &mut m.hero;
+    h.pending_talent_tiers.retain(|&tier| {
+        let default = spec
+            .default_talents
+            .iter()
+            .find(|t| content.by_id(*t).is_some_and(|d| d.tier == tier));
+        match default {
+            Some(t) => {
+                h.talents.push(TalentPick {
+                    tier,
+                    talent: t.clone(),
+                });
+                false
+            }
+            None => true,
+        }
+    });
 }

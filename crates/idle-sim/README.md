@@ -256,9 +256,12 @@ run, guild, progression, loot, policy, offline, save).
   `TalentNotOfSpec` / `TalentTierNotPending`, `[PROG-010]`); `grant`
   spends the tier and emits `TalentPicked { hero, talent, tier }`;
   `offer_next` asks a run-end `TalentPick` (auto-pick on, or offline) for
-  the first guild member in slot order with a pending tier, one option
-  per talent of the tier with the spec's default talent first, the run
+  the first roster hero with a pending tier (the run's guild members in
+  slot order, then benched heroes in roster order), one option per
+  talent of the tier with the spec's default talent first, the run
   holding `RunOffer::Talent { hero, tier, talents }` (`[PROG-012]`).
+  `assign_random_defaults` gives a random that reaches a tier mid-run its
+  spec's default talent at once (spec 07 §3.4).
   Combat realizes picks (`[PROG-011]`): aura talents are permanent auras
   (`setup`), and `setup` drops rules using an ability a spec talent grants
   (not in the kit) unless that talent is picked. The snapshot's `HeroView`

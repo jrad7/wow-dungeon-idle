@@ -361,3 +361,87 @@ fn pending_talents_never_stall_offline() {
     game.apply(Command::AcknowledgeSummary).unwrap();
     assert_eq!(game.state.phase(), Phase::Hub);
 }
+
+// Review of 1.7.1 [PROG-012] A roster hero left out of the run (benched)
+// with a pending tier is asked at run end too, after the party's guild
+// members, so its tier is not left unspent indefinitely.
+#[test]
+fn benched_hero_pending_tier_is_asked_at_run_end() {
+    let mut game = founded();
+    game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    let bench = {
+        let g = game.state.guild.as_mut().unwrap();
+        let me = g.roster[0];
+        let mut h = g.heroes[&me].clone();
+        h.id = HeroId(me.0 + 100);
+        g.roster.push(h.id);
+        g.heroes.insert(h.id, h);
+        HeroId(me.0 + 100)
+    };
+    finish(&mut game, RunOutcome::Cleared);
+    let mut asked = 0;
+    while game
+        .pending_choice()
+        .is_some_and(|c| c.kind == ChoiceKind::TalentPick)
+    {
+        asked += 1;
+        game.tick();
+    }
+    assert_eq!(asked, 2, "the party member, then the benched hero");
+    let g = game.state.guild.as_ref().unwrap();
+    assert!(g.heroes[&bench].pending_talent_tiers.is_empty());
+    assert_eq!(g.heroes[&bench].talents.len(), 1);
+    assert_eq!(
+        game.pending_choice().map(|c| c.kind),
+        Some(ChoiceKind::Invite)
+    );
+}
+
+// Review of 1.7.1 [PROG-012] spec 07 §3.4: a random that reaches a talent
+// tier during the run gets its spec's default talent for that tier at
+// once (randoms are not weaker than guild heroes of their level), so it
+// carries no pending tier into the fight or into the roster if recruited.
+#[test]
+fn random_reaching_a_tier_mid_run_gets_its_default_talent() {
+    let mut game = founded();
+    let me = game.state.guild.as_ref().unwrap().roster[0];
+    game.apply(Command::StartRun {
+        dungeon: DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+        guild_members: vec![me],
+        modifiers: vec![],
+    })
+    .unwrap();
+    let db = content();
+    let t = &db.tuning().progression;
+    let run = game.state.run.as_mut().unwrap();
+    let random = &mut run.party[1];
+    assert!(random.guild_hero().is_none());
+    random.hero.level = 9;
+    random.hero.xp = u64::from(t.xp_to_next[8]) - 1;
+    random.hero.talents.retain(|p| p.tier < 10);
+    random.hero.pending_talent_tiers.clear();
+    let spec = random.hero.spec.clone();
+    crate::run::finish::clear(&mut game.ctx());
+    let random = &game.state.run.as_ref().unwrap().party[1].hero;
+    assert!(random.level >= 10);
+    assert!(random.pending_talent_tiers.is_empty());
+    let want = db
+        .by_id(&spec)
+        .unwrap()
+        .default_talents
+        .iter()
+        .find(|t| db.by_id(*t).is_some_and(|d| d.tier == 10))
+        .cloned()
+        .unwrap();
+    assert!(
+        random.talents.contains(&TalentPick {
+            tier: 10,
+            talent: want
+        }),
+        "{:?}",
+        random.talents
+    );
+    // The guild member keeps its tier pending for the run-end pick.
+    let grom = &game.state.run.as_ref().unwrap().party[0].hero;
+    assert_eq!(grom.pending_talent_tiers, vec![10]);
+}

@@ -134,6 +134,7 @@ fn award(ctx: &mut Ctx<'_>, combat: &Combat) {
             &xp_kills,
             [xp_mult, reward],
         );
+        progression::talents::assign_random_defaults(content, member);
     }
     let mut coin = 0u64;
     for &(unit, creature, _) in &kills {
