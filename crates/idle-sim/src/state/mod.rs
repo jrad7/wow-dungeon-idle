@@ -14,9 +14,12 @@
 mod ids;
 
 use idle_content::common::{ChoiceKind, Faction, Rarity};
-use idle_content::id::{DungeonId, ItemId, ModifierId, PackId, SpecId, TalentId, TraitId};
+use idle_content::id::{
+    AuraId, BoonId, DungeonId, EventId, ItemId, LootId, ModifierId, PackId, SpecId, TalentId,
+    TraitId,
+};
 use idle_content::policy::PolicyRule;
-use idle_content::run::{BoonCategory, Risk};
+use idle_content::run::{BoonCategory, Outcome, Risk};
 use serde::{Deserialize, Serialize};
 
 use crate::rng::Rng;
@@ -219,6 +222,25 @@ pub struct Run {
     pub(crate) gold_copper: u64,
     /// Creatures killed in won fights (spec 06 §4.1 `kills`).
     pub(crate) kills: u32,
+    /// Boons taken this run, in order; a stackable boon taken again counts
+    /// up its entry (spec 06 §3.6, §4.1).
+    #[serde(default)]
+    pub(crate) boons_taken: Vec<BoonTaken>,
+    /// Run-scoped auras every party unit gets at combat start: boons, their
+    /// downsides, event auras with `party`/`run` scope (spec 06 §4.1).
+    /// Stack rules and `unique_group` hold (`[ABIL-050]`).
+    #[serde(default)]
+    pub(crate) run_auras: Vec<RunAura>,
+    /// What the pending run choice is about (spec 02 §4.12 `context`).
+    #[serde(default)]
+    pub(crate) offer: Option<RunOffer>,
+    /// The rest of an event outcome, run in order once the fight or choice
+    /// one of its primitives started is over (spec 06 §3.7).
+    #[serde(default)]
+    pub(crate) outcome_left: Vec<Outcome>,
+    /// An event fight's `bonus_loot`, rolled only if it is won (spec 06 §4.1).
+    #[serde(default)]
+    pub(crate) pending_bonus_loot: Option<LootId>,
     /// The fight in progress (spec 02 §4.6), `Some` while `phase` is
     /// `InCombat` and until the reward step drops it. Not serialized yet:
     /// `Unit` holds content keys, which have no serde (`[DOM-031]`); task
@@ -253,6 +275,11 @@ impl Run {
             loot_bag: Vec::new(),
             gold_copper: 0,
             kills: 0,
+            boons_taken: Vec::new(),
+            run_auras: Vec::new(),
+            offer: None,
+            outcome_left: Vec::new(),
+            pending_bonus_loot: None,
             combat: None,
         }
     }
@@ -281,6 +308,52 @@ pub struct PartyMember {
     /// HP and resource left by the last fight; `None` before the first
     /// (full, spec 04 §3.11).
     pub(crate) vitals: Option<Vitals>,
+    /// Run auras on this member only (an event aura with `member` scope),
+    /// after the run's own at combat start.
+    #[serde(default)]
+    pub(crate) run_auras: Vec<RunAura>,
+}
+
+/// A run-scoped aura and its stacks (spec 05 `AuraScope::Run`).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct RunAura {
+    pub aura: AuraId,
+    pub stacks: u8,
+}
+
+/// A boon taken this run (spec 06 §4.1 `BoonTaken`).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct BoonTaken {
+    pub boon: BoonId,
+    pub stacks: u8,
+    /// When it was first taken.
+    pub tick: Tick,
+}
+
+/// One boon on a slate: the boon and the downside that comes with it.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct BoonOffer {
+    pub boon: BoonId,
+    pub downside: Option<AuraId>,
+}
+
+/// What a pending run choice offers, by option index (spec 06 §4.7).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum RunOffer {
+    /// `BoonPick`: one option per boon, then Skip.
+    Boons(Vec<BoonOffer>),
+    /// `EventDecision`: the event's options in order; `pack_override`
+    /// from the dungeon's event table replaces its fights' packs.
+    Event {
+        event: EventId,
+        pack_override: Option<PackId>,
+    },
+    /// `Vendor`: one option per stock item, then Leave.
+    Vendor {
+        stock: Vec<ItemId>,
+        price_mult_bp: u32,
+    },
 }
 
 /// An item someone owns (spec 08 §4.4): in the run's loot bag, the guild

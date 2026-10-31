@@ -80,11 +80,16 @@ pub(crate) fn rules_for<'a>(
 
 /// The game-side policy facts. Each system fills its part as it lands: the
 /// party (task 1.5.1), the roster cap (1.6.2), the offline flag (1.8.2).
-/// Until the run tracks its own gold (1.5.2), the balance is the guild's.
+/// The balance an option's gold cost is paid from is the run's coin during
+/// a run (event costs and the vendor spend it, spec 06 §3.7), else the
+/// guild's.
 pub(crate) fn facts(content: &ContentDb, state: &GameState) -> DecisionFacts {
     let run = state.run.as_ref();
     DecisionFacts {
-        gold_copper: state.guild.as_ref().map_or(0, |g| g.gold_copper),
+        gold_copper: run.map_or_else(
+            || state.guild.as_ref().map_or(0, |g| g.gold_copper),
+            |r| r.gold_copper,
+        ),
         party_roles: run.map(|r| {
             r.party
                 .iter()
@@ -116,10 +121,6 @@ fn party_avg_hp_bp(party: &[crate::state::PartyMember]) -> u32 {
 /// (a summary choice leaves it `Finished`), and emits `ChoiceRequested`.
 /// The caller guarantees at least one enabled option and that no other
 /// choice is pending (spec 03 §6: one at a time).
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "first callers: tasks 1.5.3, 1.6.2, 1.6.3, 1.7.1")
-)]
 pub(crate) fn request(ctx: &mut Ctx<'_>, kind: ChoiceKind, options: Vec<ChoiceOption>) -> ChoiceId {
     debug_assert!(ctx.state.pending_choice.is_none(), "one choice at a time");
     debug_assert!(

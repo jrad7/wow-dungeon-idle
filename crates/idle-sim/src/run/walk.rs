@@ -6,7 +6,7 @@ use idle_content::tuning::RunTuning;
 use crate::Ctx;
 use crate::events::EventKind;
 use crate::rng::{Rng, Stream};
-use crate::run::{encounter, nodes};
+use crate::run::{encounter, modifiers, nodes};
 
 /// 3a, one walk tick (`[RUN-003]`): one tick of progress, the
 /// `steps_since_fight` count (reset on an `encounters: false` segment,
@@ -38,7 +38,13 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
         );
         if segment.encounters {
             run.steps_since_fight = run.steps_since_fight.saturating_add(1);
-            if roll(&content.tuning().run, &mut state.rng, run.steps_since_fight) {
+            let rate = modifiers::encounter_rate_bp(content, run);
+            if roll(
+                &content.tuning().run,
+                &mut state.rng,
+                run.steps_since_fight,
+                rate,
+            ) {
                 let zone = segment.zone.clone();
                 // `[RUN-006]`: content validation guarantees a pack.
                 if let Some(pack) = encounter::pick_pack(ctx, &zone) {
@@ -60,9 +66,10 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
 /// `steps_since_fight` already counted (spec 06 §3.3): nothing before
 /// `min_steps_between_fights` (`[RUN-004]`), certain from
 /// `max_steps_between_fights` (`[RUN-005]`), else one `encounter` draw
-/// against `base + (steps − min) × ramp`, capped. All values from
-/// `tuning/run.json` (`[RUN-021]`).
-pub(crate) fn roll(t: &RunTuning, rng: &mut Rng, steps_since_fight: u32) -> bool {
+/// against `base + (steps − min) × ramp`, capped, then scaled by the run
+/// auras' `EncounterRateMod` (`rate_bp`, 10 000 = unchanged; at most
+/// 10 000 bp). All values from `tuning/run.json` (`[RUN-021]`).
+pub(crate) fn roll(t: &RunTuning, rng: &mut Rng, steps_since_fight: u32, rate_bp: u32) -> bool {
     if steps_since_fight < t.min_steps_between_fights {
         return false;
     }
@@ -72,5 +79,6 @@ pub(crate) fn roll(t: &RunTuning, rng: &mut Rng, steps_since_fight: u32) -> bool
     let over = u64::from(steps_since_fight - t.min_steps_between_fights);
     let chance =
         (u64::from(t.base_chance_bp) + over * u64::from(t.ramp_bp)).min(u64::from(t.cap_chance_bp));
+    let chance = (chance * u64::from(rate_bp) / 10_000).min(10_000);
     u64::from(rng.roll_bp(Stream::Encounter, "encounter_roll")) < chance
 }

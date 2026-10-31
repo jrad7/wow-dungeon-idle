@@ -1,0 +1,519 @@
+//! Events, their outcomes, and the vendor: spec 06 §3.7. Tags: RUN-012,
+//! RUN-013, RUN-021, RUN-022.
+//!
+//! [`trigger`] asks an event's `EventDecision` (options whose requirement
+//! fails, or whose gold cost the run cannot pay, are listed greyed,
+//! `[RUN-012]`). [`resolve`] pays the option's cost, draws its outcome from
+//! the `event` stream (`[RUN-013]`) and queues its primitives on
+//! `Run.outcome_left`; [`continue_outcome`] runs them in order until one
+//! starts a fight or a choice (`Fight`, `OfferBoon`, `Vendor`), and the
+//! rest wait for that to end (`run::proceed`).
+
+use idle_content::ContentDb;
+use idle_content::combat::TargetSelector;
+use idle_content::common::{ChoiceKind, Role};
+use idle_content::id::PackId;
+use idle_content::key::EventKey;
+use idle_content::run::{EventCost, Outcome, OutcomeScope, Requirement};
+
+use crate::Ctx;
+use crate::combat::setup;
+use crate::events::{EventKind, LootSource};
+use crate::policy;
+use crate::rng::Stream;
+use crate::state::{ChoiceOption, ItemInstance, OptionAction, OptionFacts, Run, RunOffer, Vitals};
+
+use super::rewards::{self, BP};
+use super::{boons, encounter, modifiers};
+
+/// One `event` draw by weight from the dungeon's event table, with the
+/// entry's `pack_override`. `None` for an empty table.
+pub(crate) fn draw(ctx: &mut Ctx<'_>) -> Option<(EventKey, Option<PackId>)> {
+    let content = ctx.content;
+    let run = ctx.state.run.as_ref()?;
+    let def = content.by_id(&run.dungeon)?;
+    let weights: Vec<u32> = def.event_table.iter().map(|e| e.weight).collect();
+    let i = ctx
+        .state
+        .rng
+        .weighted(Stream::Event, "event_draw", &weights)?;
+    let entry = &def.event_table[i];
+    Some((content.key(&entry.event)?, entry.pack_override.clone()))
+}
+
+/// Whether the run meets an option's requirement.
+fn meets(content: &ContentDb, run: &Run, r: &Requirement) -> bool {
+    match r {
+        Requirement::PartyHasClass(class) => run.party.iter().any(|m| {
+            content
+                .key(&m.spec)
+                .is_some_and(|s| &content.get(content.spec_class(s)).id == class)
+        }),
+        Requirement::PartyHasRole(role) => run
+            .party
+            .iter()
+            .any(|m| content.by_id(&m.spec).is_some_and(|s| s.role == *role)),
+        Requirement::GoldAtLeastCopper(n) => run.gold_copper >= *n,
+    }
+}
+
+/// Emits `EventTriggered` and asks for the event's `EventDecision`: every
+/// option listed, enabled when its requirement holds and the run can pay
+/// its gold cost (`[RUN-012]`). The run's next steps wait for the answer.
+pub(crate) fn trigger(ctx: &mut Ctx<'_>, event: EventKey, pack_override: Option<PackId>) {
+    let content = ctx.content;
+    let Some(run) = ctx.state.run.as_mut() else {
+        return;
+    };
+    let def = content.get(event);
+    let options: Vec<ChoiceOption> = def
+        .options
+        .iter()
+        .map(|o| {
+            let gold = match o.cost {
+                Some(EventCost::GoldCopper(n)) => Some(n),
+                _ => None,
+            };
+            ChoiceOption {
+                label: o.label.clone(),
+                enabled: o
+                    .requirement
+                    .as_ref()
+                    .is_none_or(|r| meets(content, run, r))
+                    && gold.is_none_or(|g| g <= run.gold_copper),
+                facts: OptionFacts {
+                    action: OptionAction::Take,
+                    tags: o.tags.clone(),
+                    risk: Some(o.risk),
+                    gold_cost_copper: gold,
+                    ..OptionFacts::default()
+                },
+            }
+        })
+        .collect();
+    run.offer = Some(RunOffer::Event {
+        event: def.id.clone(),
+        pack_override,
+    });
+    ctx.events.emit(
+        ctx.state.tick,
+        EventKind::EventTriggered {
+            event: def.id.as_str().to_owned(),
+        },
+    );
+    if !options.iter().any(|o| o.enabled) {
+        // Content guarantees an option without a requirement; a gold cost
+        // the run cannot pay is the only way here. Nothing happens.
+        if let Some(run) = ctx.state.run.as_mut() {
+            run.offer = None;
+        }
+        return;
+    }
+    policy::request(ctx, ChoiceKind::EventDecision, options);
+}
+
+/// Applies an `EventDecision` answer: the cost (gold, or `hp_bp` of every
+/// living member's max HP, never below 1 HP), one `event` draw among the
+/// option's weighted outcomes (`[RUN-013]`), `EventResolved`, and the
+/// outcome's primitives queued for [`continue_outcome`].
+pub(crate) fn resolve(ctx: &mut Ctx<'_>, option: u8) {
+    let content = ctx.content;
+    let Some(run) = ctx.state.run.as_mut() else {
+        return;
+    };
+    let Some(RunOffer::Event {
+        event,
+        pack_override,
+    }) = run.offer.take()
+    else {
+        return;
+    };
+    let Some(def) = content.by_id(&event) else {
+        return;
+    };
+    let Some(opt) = def.options.get(usize::from(option)) else {
+        return;
+    };
+    match opt.cost {
+        Some(EventCost::GoldCopper(n)) => spend(ctx, n),
+        Some(EventCost::HpBp(bp)) => {
+            let all: Vec<usize> = (0..5).collect();
+            change_hp(ctx, &all, |_, max| -pct(max, bp));
+        }
+        None => {}
+    }
+    let weights: Vec<u32> = opt.outcomes.iter().map(|o| o.weight).collect();
+    let Some(i) = ctx
+        .state
+        .rng
+        .weighted(Stream::Event, "event_outcome", &weights)
+    else {
+        return;
+    };
+    ctx.events.emit(
+        ctx.state.tick,
+        EventKind::EventResolved {
+            event: event.as_str().to_owned(),
+            option,
+            outcome: u8::try_from(i).unwrap_or(u8::MAX),
+        },
+    );
+    let mut actions = opt.outcomes[i].actions.clone();
+    // The dungeon's `pack_override` replaces the event's fights' packs.
+    if let Some(p) = pack_override {
+        for a in &mut actions {
+            if let Outcome::Fight { pack, .. } = a {
+                *pack = p.clone();
+            }
+        }
+    }
+    if let Some(run) = ctx.state.run.as_mut() {
+        // Ahead of anything still queued (an `OfferBoon` chained from an
+        // outer outcome finishes first).
+        actions.append(&mut run.outcome_left);
+        run.outcome_left = actions;
+    }
+}
+
+/// Runs the queued outcome primitives in order. Returns `true` when one
+/// started a fight or asked a choice: the rest wait until it is over.
+pub(crate) fn continue_outcome(ctx: &mut Ctx<'_>) -> bool {
+    loop {
+        let Some(run) = ctx.state.run.as_mut() else {
+            return false;
+        };
+        if run.outcome_left.is_empty() {
+            return false;
+        }
+        let next = run.outcome_left.remove(0);
+        if act(ctx, next) {
+            return true;
+        }
+    }
+}
+
+/// `max × bp / 10 000` as a signed amount.
+fn pct(max: u32, bp: u32) -> i64 {
+    i64::try_from(u64::from(max) * u64::from(bp) / u64::from(BP)).unwrap_or(i64::MAX)
+}
+
+/// One outcome primitive (`[RUN-013]`); `true` if it paused the run.
+fn act(ctx: &mut Ctx<'_>, outcome: Outcome) -> bool {
+    let content = ctx.content;
+    let now = ctx.state.tick;
+    match outcome {
+        Outcome::ApplyAura { aura, scope } => {
+            let Some(key) = content.key(&aura) else {
+                return false;
+            };
+            let picked = match &scope {
+                OutcomeScope::Member(sel) => Some(select(ctx, sel)),
+                OutcomeScope::Party | OutcomeScope::Run => None,
+            };
+            let Some(run) = ctx.state.run.as_mut() else {
+                return false;
+            };
+            let slots: Vec<u8> = match picked {
+                None => {
+                    modifiers::add(content, &mut run.run_auras, key, 1, now);
+                    (0..u8::try_from(run.party.len()).unwrap_or(5)).collect()
+                }
+                Some(picked) => {
+                    for &i in &picked {
+                        modifiers::add(content, &mut run.party[i].run_auras, key, 1, now);
+                    }
+                    picked
+                        .iter()
+                        .map(|&i| u8::try_from(i).unwrap_or(u8::MAX))
+                        .collect()
+                }
+            };
+            ctx.events.emit(
+                now,
+                EventKind::RunAuraApplied {
+                    aura: aura.as_str().to_owned(),
+                    slots,
+                },
+            );
+            false
+        }
+        Outcome::Loot { table } => {
+            if let (Some(key), Some(run)) = (content.key(&table), ctx.state.run.as_ref()) {
+                let m = modifiers::rewards(content, run);
+                let from = LootSource::Event {
+                    table: table.as_str().to_owned(),
+                };
+                let coin = rewards::drop_table(ctx, key, m.loot_bp, m.coin_bp, &from);
+                rewards::gold(ctx, coin);
+            }
+            false
+        }
+        Outcome::Gold { delta_copper } => {
+            if delta_copper >= 0 {
+                rewards::gold(ctx, delta_copper.unsigned_abs());
+            } else {
+                spend(ctx, delta_copper.unsigned_abs());
+            }
+            false
+        }
+        Outcome::Heal { pct_bp, scope } => {
+            let who = members(ctx, &scope);
+            change_hp(ctx, &who, |_, max| pct(max, pct_bp));
+            false
+        }
+        Outcome::Fight { pack, bonus_loot } => {
+            let Some(key) = content.key(&pack) else {
+                return false;
+            };
+            if let Some(run) = ctx.state.run.as_mut() {
+                run.pending_bonus_loot = bonus_loot;
+            }
+            encounter::fight(ctx, key, encounter::Kind::Event);
+            true
+        }
+        Outcome::OfferBoon => boons::offer(ctx),
+        Outcome::Vendor {
+            stock,
+            price_mult_bp,
+        } => vendor(ctx, stock, price_mult_bp),
+        Outcome::Nothing => false,
+    }
+}
+
+/// Pays up to `amount` of the run's coin (`GoldSpent`, none for 0).
+fn spend(ctx: &mut Ctx<'_>, amount: u64) {
+    let Some(run) = ctx.state.run.as_mut() else {
+        return;
+    };
+    let paid = amount.min(run.gold_copper);
+    if paid == 0 {
+        return;
+    }
+    run.gold_copper -= paid;
+    ctx.events
+        .emit(ctx.state.tick, EventKind::GoldSpent { amount: paid });
+}
+
+/// The party slots an outcome scope names: `party`/`run` every member,
+/// `member` the selector's pick (see [`select`]).
+fn members(ctx: &mut Ctx<'_>, scope: &OutcomeScope) -> Vec<usize> {
+    match scope {
+        OutcomeScope::Party | OutcomeScope::Run => {
+            (0..ctx.state.run.as_ref().map_or(0, |r| r.party.len())).collect()
+        }
+        OutcomeScope::Member(sel) => select(ctx, sel),
+    }
+}
+
+/// HP / max HP of each member between fights, from its last vitals
+/// (`None` = full) and a preview of its hero unit.
+fn hp_of(ctx: &Ctx<'_>) -> Vec<(u32, u32, bool)> {
+    let content = ctx.content;
+    let Some(run) = ctx.state.run.as_ref() else {
+        return Vec::new();
+    };
+    encounter::members(content, run)
+        .iter()
+        .map(|m| {
+            let max = setup::preview(content, m, ctx.state.tick).hp_max();
+            match m.vitals {
+                None => (max, max, false),
+                Some(v) => (v.hp.min(max), max, v.dead),
+            }
+        })
+        .collect()
+}
+
+/// Spec 04 target selectors read against the party between fights (a
+/// `member` outcome scope): living members only, except `dead_ally`.
+/// `self` and `tank` pick the first tank (else slot 0); the lowest-HP
+/// selectors the lowest HP share (lowest slot on a tie); `random_ally` one
+/// `event` draw; `aura_missing_ally` the first member without that aura
+/// in its run auras; `all_allies` everyone; enemy selectors nobody.
+fn select(ctx: &mut Ctx<'_>, sel: &TargetSelector) -> Vec<usize> {
+    let content = ctx.content;
+    let hp = hp_of(ctx);
+    let Some(run) = ctx.state.run.as_ref() else {
+        return Vec::new();
+    };
+    let living: Vec<usize> = (0..hp.len()).filter(|&i| !hp[i].2).collect();
+    let share = |i: usize| u64::from(hp[i].0) * 10_000 / u64::from(hp[i].1.max(1));
+    match sel {
+        TargetSelector::SelfUnit | TargetSelector::Tank => {
+            let tank = living.iter().copied().find(|&i| {
+                content
+                    .by_id(&run.party[i].spec)
+                    .is_some_and(|s| s.role == Role::Tank)
+            });
+            tank.or(living.first().copied()).into_iter().collect()
+        }
+        TargetSelector::LowestHpAlly | TargetSelector::LowestHpAllyBp => living
+            .iter()
+            .copied()
+            .min_by_key(|&i| (share(i), i))
+            .into_iter()
+            .collect(),
+        TargetSelector::AuraMissingAlly { aura } => living
+            .iter()
+            .copied()
+            .find(|&i| {
+                !run.run_auras.iter().any(|a| &a.aura == aura)
+                    && !run.party[i].run_auras.iter().any(|a| &a.aura == aura)
+            })
+            .into_iter()
+            .collect(),
+        TargetSelector::AllAllies => living,
+        TargetSelector::DeadAlly => (0..hp.len()).find(|&i| hp[i].2).into_iter().collect(),
+        TargetSelector::RandomAlly => {
+            if living.is_empty() {
+                return Vec::new();
+            }
+            let n = u32::try_from(living.len()).unwrap_or(1) - 1;
+            let i = ctx.state.rng.range(Stream::Event, "event_member", 0..=n);
+            vec![living[i as usize]]
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// Changes the HP of the living members in `who` by `delta(hp, max)`,
+/// kept within 1..=max, and emits `PartyHpChanged` for each that changed.
+fn change_hp(ctx: &mut Ctx<'_>, who: &[usize], delta: impl Fn(u32, u32) -> i64) {
+    let content = ctx.content;
+    let hp = hp_of(ctx);
+    let now = ctx.state.tick;
+    let Some(run) = ctx.state.run.as_ref() else {
+        return;
+    };
+    let units: Vec<_> = encounter::members(content, run)
+        .iter()
+        .map(|m| setup::preview(content, m, now))
+        .collect();
+    let Some(run) = ctx.state.run.as_mut() else {
+        return;
+    };
+    for &i in who {
+        let (Some(&(cur, max, dead)), Some(m)) = (hp.get(i), run.party.get_mut(i)) else {
+            continue;
+        };
+        if dead {
+            continue;
+        }
+        let new = (i64::from(cur) + delta(cur, max)).clamp(1, i64::from(max.max(1)));
+        let new = u32::try_from(new).unwrap_or(max);
+        if new == cur {
+            continue;
+        }
+        let resource = m.vitals.map_or(units[i].resource, |v| v.resource);
+        m.vitals = Some(Vitals {
+            hp: new,
+            hp_max: max,
+            resource,
+            dead: false,
+        });
+        ctx.events.emit(
+            now,
+            EventKind::PartyHpChanged {
+                slot: u8::try_from(i).unwrap_or(u8::MAX),
+                hero: m.hero,
+                delta: i64::from(new) - i64::from(cur),
+                hp: new,
+                hp_max: max,
+            },
+        );
+    }
+}
+
+/// The price of `item` at a vendor: `buy_price_copper × price_mult_bp`.
+fn price(content: &ContentDb, item: &idle_content::id::ItemId, mult_bp: u32) -> Option<u64> {
+    let def = content.by_id(item)?;
+    Some(u64::from(def.buy_price_copper) * u64::from(mult_bp) / u64::from(BP))
+}
+
+/// Asks a `Vendor` choice: one "buy" option per stock item, enabled while
+/// the run can pay, then Leave (spec 06 §4.7). Always pauses.
+fn vendor(ctx: &mut Ctx<'_>, stock: Vec<idle_content::id::ItemId>, price_mult_bp: u32) -> bool {
+    let content = ctx.content;
+    let Some(run) = ctx.state.run.as_mut() else {
+        return false;
+    };
+    let mut options: Vec<ChoiceOption> = stock
+        .iter()
+        .map(|item| {
+            let cost = price(content, item, price_mult_bp).unwrap_or(u64::MAX);
+            ChoiceOption {
+                label: content
+                    .by_id(item)
+                    .map_or_else(|| item.as_str().to_owned(), |d| d.name.clone()),
+                enabled: cost <= run.gold_copper,
+                facts: OptionFacts {
+                    action: OptionAction::Take,
+                    gold_cost_copper: Some(cost),
+                    ..OptionFacts::default()
+                },
+            }
+        })
+        .collect();
+    options.push(ChoiceOption {
+        label: "Leave".to_owned(),
+        enabled: true,
+        facts: OptionFacts {
+            action: OptionAction::Decline,
+            ..OptionFacts::default()
+        },
+    });
+    run.offer = Some(RunOffer::Vendor {
+        stock,
+        price_mult_bp,
+    });
+    policy::request(ctx, ChoiceKind::Vendor, options);
+    true
+}
+
+/// Applies a `Vendor` answer: a purchase pays, puts the item in the loot
+/// bag (`GoldSpent`, `ItemBought`) and asks again; Leave ends the visit.
+/// Returns whether the vendor is still open.
+pub(crate) fn resolve_vendor(ctx: &mut Ctx<'_>, option: u8) -> bool {
+    let content = ctx.content;
+    let Some(run) = ctx.state.run.as_mut() else {
+        return false;
+    };
+    let Some(RunOffer::Vendor {
+        stock,
+        price_mult_bp,
+    }) = run.offer.take()
+    else {
+        return false;
+    };
+    let Some(item) = stock.get(usize::from(option)).cloned() else {
+        return false;
+    };
+    let Some(cost) = price(content, &item, price_mult_bp) else {
+        return false;
+    };
+    if cost > run.gold_copper {
+        // Validation rejects this; nothing is bought.
+        return vendor(ctx, stock, price_mult_bp);
+    }
+    spend(ctx, cost);
+    let now = ctx.state.tick;
+    let id = ctx.state.ids.item();
+    if let Some(run) = ctx.state.run.as_mut() {
+        run.loot_bag.push(ItemInstance {
+            id,
+            def: item.clone(),
+            count: 1,
+            obtained: (run.id, now),
+            bound_to: None,
+        });
+    }
+    ctx.events.emit(
+        now,
+        EventKind::ItemBought {
+            item_instance: id,
+            item: item.as_str().to_owned(),
+            price: cost,
+        },
+    );
+    vendor(ctx, stock, price_mult_bp)
+}

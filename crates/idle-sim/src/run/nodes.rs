@@ -5,7 +5,7 @@ use idle_content::run::{BossNode, Node};
 
 use crate::Ctx;
 use crate::events::{EventKind, LootSource};
-use crate::run::{encounter, rewards};
+use crate::run::{boons, encounter, events, modifiers, rewards};
 use crate::state::{RunOutcome, RunPhase};
 
 /// The party reached the end of the current segment: `NodeReached`, then
@@ -13,8 +13,10 @@ use crate::state::{RunOutcome, RunPhase};
 /// its first pack with the rest queued; the segment is left once the fight
 /// is won (`run::rewards`). `Exit` clears the run (spec 06 §3.9; task
 /// 1.5.4 settles it and emits `RunFinished`). `Chest` rolls its table into
-/// the loot bag and moves on. `Event` and `Shrine` arrive with task 1.5.3
-/// and pass for now, like a segment without a node.
+/// the loot bag and moves on. `Event` asks its event's `EventDecision`
+/// (a `null` event draws from the dungeon's table) and `Shrine` a boon
+/// slate (spec 06 §3.4); the segment is left once that, and any fight or
+/// choice it leads to, is over (`run::proceed`).
 pub(crate) fn arrive(ctx: &mut Ctx<'_>) {
     let content = ctx.content;
     let Some(run) = ctx.state.run.as_mut() else {
@@ -56,17 +58,35 @@ pub(crate) fn arrive(ctx: &mut Ctx<'_>) {
         Node::Chest(table) => {
             // [PROG-050] Spec 06 §3.4: the table rolls into the bag, no
             // choice; no pack, so no pack loot multiplier.
-            let reward = rewards::reward_mult_bp(content, run);
+            let m = modifiers::rewards(content, run);
             if let Some(key) = content.key(&table) {
                 let from = LootSource::Chest {
                     table: table.as_str().to_owned(),
                 };
-                let coin = rewards::drop_table(ctx, key, rewards::BP, reward, &from);
+                let coin = rewards::drop_table(ctx, key, m.loot_bp, m.coin_bp, &from);
                 rewards::gold(ctx, coin);
             }
             leave(ctx);
         }
-        Node::Event(_) | Node::Shrine(_) => leave(ctx),
+        Node::Event(fixed) => {
+            run.at_node = true;
+            let picked = match fixed {
+                Some(id) => content.key(&id).map(|k| (k, None)),
+                None => events::draw(ctx),
+            };
+            if let Some((event, pack_override)) = picked {
+                events::trigger(ctx, event, pack_override);
+            }
+            if ctx.state.pending_choice.is_none() {
+                super::proceed(ctx);
+            }
+        }
+        Node::Shrine(_) => {
+            run.at_node = true;
+            if !boons::offer(ctx) {
+                super::proceed(ctx);
+            }
+        }
     }
 }
 

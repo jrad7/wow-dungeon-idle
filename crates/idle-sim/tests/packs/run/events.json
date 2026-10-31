@@ -1,0 +1,68 @@
+{
+  "kind": "event",
+  "items": [
+    {
+      "id": "event:test.everything",
+      "name": "Everything",
+      "text": "Every outcome primitive, cost and requirement.",
+      "options": [
+        {
+          "label": "Pay",
+          "risk": "low",
+          "cost": { "gold_copper": 100 },
+          "outcomes": [
+            { "weight": 100, "do": [
+              { "gold": { "delta_copper": 50 } },
+              { "loot": { "table": "loot:rfc.trash" } },
+              { "apply_aura": { "aura": "aura:test.quiet_map", "scope": "run" } },
+              { "heal": { "pct_bp": 5000, "scope": "party" } }
+            ] }
+          ]
+        },
+        {
+          "label": "Bleed",
+          "risk": "medium",
+          "cost": { "hp_bp": 2000 },
+          "requirement": { "party_has_role": "tank" },
+          "outcomes": [
+            { "weight": 100, "do": [
+              { "apply_aura": { "aura": "aura:curse.tainted_water", "scope": { "member": "lowest_hp_ally" } } },
+              "offer_boon",
+              { "gold": { "delta_copper": -30 } }
+            ] }
+          ]
+        },
+        {
+          "label": "Fight",
+          "risk": "high",
+          "requirement": { "party_has_class": "class:warrior" },
+          "outcomes": [
+            { "weight": 100, "do": [
+              { "fight": { "pack": "pack:test.dummy", "bonus_loot": "loot:rfc.trash" } },
+              { "vendor": { "stock": ["item:test.flask"], "price_mult_bp": 5000 } }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event:test.greyed",
+      "name": "Greyed",
+      "text": "One option the party cannot take.",
+      "options": [
+        {
+          "label": "Rich only",
+          "requirement": { "gold_at_least_copper": 1000000000 },
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        },
+        {
+          "label": "Odds",
+          "outcomes": [
+            { "weight": 1, "do": [ "nothing" ] },
+            { "weight": 3, "do": [ { "gold": { "delta_copper": 7 } } ] }
+          ]
+        }
+      ]
+    }
+  ]
+}

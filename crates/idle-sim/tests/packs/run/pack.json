@@ -1,0 +1,7 @@
+{
+  "id": "run",
+  "version": 1,
+  "name": "Run test layer",
+  "min_sim_version": 1,
+  "description": "Layered over content/base and the combat layer by idle-sim's run tests (task 1.5.3): boons of every category (a stackable one, a tier-2 one, one needing a role the test party lacks), events that use every outcome primitive, cost and requirement, and a vendor item."
+}

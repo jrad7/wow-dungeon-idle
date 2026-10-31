@@ -206,6 +206,63 @@ pub enum EventKind {
     GoldGained {
         amount: u64,
     },
+    /// Run coin paid out: an event option's cost, a `Gold` outcome below
+    /// zero, a vendor purchase (spec 06 §3.7).
+    GoldSpent {
+        amount: u64,
+    },
+    // roguelike layer (spec 06 §3.6–§3.7, task 1.5.3)
+    /// A boon slate is up (`ChoiceRequested` carries the options): the
+    /// boons in option order, Skip after them.
+    BoonOffered {
+        choice: ChoiceId,
+        boons: Vec<BoonOfferView>,
+    },
+    /// A boon was taken: its aura (and downside) is on the run, at
+    /// `stacks` (spec 06 `[RUN-011]`).
+    BoonTaken {
+        boon: String,
+        stacks: u8,
+    },
+    /// A run aura from an event outcome (a boon or a curse): on every
+    /// member for `party`/`run` scope, else on the listed slots.
+    RunAuraApplied {
+        aura: String,
+        slots: Vec<u8>,
+    },
+    /// An event comes up (its `EventDecision` choice follows).
+    EventTriggered {
+        event: String,
+    },
+    /// The event option taken and the outcome its roll picked (index into
+    /// the option's `outcomes`); the outcome's primitives follow.
+    EventResolved {
+        event: String,
+        option: u8,
+        outcome: u8,
+    },
+    /// A member's HP changed between fights (an event `Heal` or HP cost).
+    PartyHpChanged {
+        slot: u8,
+        hero: Option<HeroId>,
+        delta: i64,
+        hp: u32,
+        hp_max: u32,
+    },
+    /// A vendor sale: the item is in the loot bag, `price` paid from the
+    /// run's coin.
+    ItemBought {
+        item_instance: ItemInstanceId,
+        item: String,
+        price: u64,
+    },
+}
+
+/// One boon on a slate (`BoonOffered`).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct BoonOfferView {
+    pub boon: String,
+    pub downside: Option<String>,
 }
 
 /// Where a `LootDropped` came from.
@@ -216,6 +273,8 @@ pub enum LootSource {
     Kill { unit: UnitId, creature: String },
     /// A `Chest` node or the clear chest: the table rolled.
     Chest { table: String },
+    /// An event's `Loot` outcome or a won event fight's `bonus_loot`.
+    Event { table: String },
 }
 
 /// One unit's sums over a fight (`CombatEnded`): damage dealt and taken

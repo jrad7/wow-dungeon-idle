@@ -17,7 +17,9 @@ use idle_content::run::Row;
 use crate::abilities::triggers::{self, Fired};
 use crate::abilities::{EffectCtx, EffectError, auras};
 use crate::combat::threat::ThreatTable;
-use crate::combat::unit::{Combat, GambitSource, Team, Unit, UnitGambit, UnitSource, UnitState};
+use crate::combat::unit::{
+    Combat, GambitSource, Power, Team, Unit, UnitGambit, UnitSource, UnitState,
+};
 use crate::events::{EventKind, UnitSpawn, UnitTotals};
 use crate::rng::Stream;
 use crate::state::{Tick, UnitId, Vitals, WipeSite};
@@ -188,6 +190,32 @@ fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Uni
         .filter_map(|i| i.on_equip_aura.as_ref().and_then(|a| content.key(a)));
     let permanent = talent_auras.chain(trait_auras).chain(item_auras).collect();
     finish(content, &mut unit, permanent, now);
+    unit
+}
+
+/// A member's hero unit as the next fight would build it, before its
+/// vitals: stats from gear, talents, traits, and its run auras, full HP and
+/// resource. No events, no RNG. The run reads HP between fights from it
+/// (spec 06 §3.7 `Heal`, an HP cost).
+pub(crate) fn preview(content: &ContentDb, m: &Member, now: Tick) -> Unit {
+    let mut unit = hero(content, UnitId(0), 0, m, now);
+    for &(aura, stacks) in &m.run_auras {
+        auras::apply_to(
+            content,
+            &mut unit.auras,
+            aura,
+            stacks.max(1),
+            None,
+            None,
+            Power::default(),
+            now,
+        );
+    }
+    auras::recompose(content, &mut unit);
+    unit.hp = unit.hp_max();
+    if !matches!(unit.resource_kind, Some(Resource::Rage)) {
+        unit.resource = unit.stats.resource_max;
+    }
     unit
 }
 

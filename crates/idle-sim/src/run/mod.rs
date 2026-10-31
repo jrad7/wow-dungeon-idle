@@ -4,12 +4,15 @@
 //! [`start`] puts a run on the first segment; [`system`] runs the system
 //! that owns the run's phase each tick: the walk and its encounter roll
 //! ([`walk`]), node arrival ([`nodes`]), combat (spec 04), and the step
-//! after a won fight ([`rewards`]: XP, loot, coin). Task 1.5.1 has the
-//! walk, encounters, boss nodes, and Exit; 1.5.2 rewards and `Chest`
-//! nodes; boons, events, and shrines (1.5.3) and run end (1.5.4) slot into
-//! [`rewards`], [`nodes`] and `Finished`.
+//! after a won fight ([`rewards`]: XP, loot, coin, then a boon slate or an
+//! event). The roguelike layer: boon slates ([`boons`]), events, their
+//! outcomes and the vendor ([`events`]), run auras and the run modifier
+//! ([`modifiers`]). Run end (1.5.4) slots into `Finished`.
 
+pub(crate) mod boons;
 mod encounter;
+pub(crate) mod events;
+pub(crate) mod modifiers;
 mod nodes;
 mod rewards;
 mod walk;
@@ -35,6 +38,22 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
         RunPhase::Rewarding => rewards::system(ctx),
         // Waiting for input or for `AcknowledgeSummary`.
         RunPhase::AwaitingChoice(_) | RunPhase::Finished(_) => {}
+    }
+}
+
+/// The run goes on after a won fight's reward step or an answered run
+/// choice: first the rest of an event outcome (which may start a fight or
+/// ask again), then the walk, leaving the segment if its node is done.
+pub(crate) fn proceed(ctx: &mut Ctx<'_>) {
+    if events::continue_outcome(ctx) {
+        return;
+    }
+    let Some(run) = ctx.state.run.as_mut() else {
+        return;
+    };
+    run.phase = RunPhase::Walking;
+    if std::mem::take(&mut run.at_node) {
+        nodes::leave(ctx);
     }
 }
 

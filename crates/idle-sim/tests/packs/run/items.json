@@ -1,0 +1,16 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:test.flask",
+      "name": "Test Flask",
+      "icon": "INV_Potion_97",
+      "quality": "common",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "max_stack": 20,
+      "buy_price_copper": 200,
+      "notes": "Vendor stock for the event tests."
+    }
+  ]
+}

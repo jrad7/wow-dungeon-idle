@@ -2,7 +2,7 @@
 //! nodes). Tags: RUN-006, RUN-007.
 
 use idle_content::ContentDb;
-use idle_content::key::{AuraKey, PackKey};
+use idle_content::key::PackKey;
 
 use crate::Ctx;
 use crate::abilities::EffectCtx;
@@ -10,7 +10,8 @@ use crate::combat::setup::{self, Member};
 use crate::combat::threat;
 use crate::combat::unit::Combat;
 use crate::rng::Stream;
-use crate::state::{PartyMember, Run, RunPhase, WipeSite};
+use crate::run::modifiers;
+use crate::state::{Run, RunPhase, WipeSite};
 
 /// What kind of fight the run starts; sets `Combat.site` (over
 /// `setup::start`'s guess from the pack's creatures).
@@ -18,6 +19,8 @@ use crate::state::{PartyMember, Run, RunPhase, WipeSite};
 pub(crate) enum Kind {
     Random,
     Boss,
+    /// An event's `Fight` outcome (spec 06 §3.7).
+    Event,
 }
 
 /// `[RUN-006]`: one `encounter` draw by weight among the dungeon's pack
@@ -42,8 +45,9 @@ pub(crate) fn pick_pack(ctx: &mut Ctx<'_>, zone: &str) -> Option<PackKey> {
 }
 
 /// Starts a fight with `pack` (spec 04 §3.11): the party as combat
-/// `Member`s with their carried vitals and the modifier's `on_party` aura,
-/// the modifier's `on_enemies` aura on every creature. Threat changed by
+/// `Member`s with their carried vitals and run auras (the modifier's
+/// `on_party`, boons, event auras), the modifier's `on_enemies` aura on
+/// every creature. Threat changed by
 /// `OnCombatStart` triggers is announced now, at the start tick (review of
 /// 1.4.2). The run enters `InCombat`.
 pub(crate) fn fight(ctx: &mut Ctx<'_>, pack: PackKey, kind: Kind) {
@@ -52,12 +56,8 @@ pub(crate) fn fight(ctx: &mut Ctx<'_>, pack: PackKey, kind: Kind) {
     let Some(run) = state.run.as_mut() else {
         return;
     };
-    let (party_auras, enemy_auras) = modifier_auras(content, run);
-    let members: Vec<Member> = run
-        .party
-        .iter()
-        .map(|m| member(content, m, &party_auras))
-        .collect();
+    let members = members(content, run);
+    let enemy_auras = modifiers::enemies(content, run);
     let combat = run.combat.insert(Combat::default());
     let mut ectx = EffectCtx {
         content,
@@ -75,6 +75,7 @@ pub(crate) fn fight(ctx: &mut Ctx<'_>, pack: PackKey, kind: Kind) {
     ectx.combat.site = match kind {
         Kind::Random => WipeSite::Random,
         Kind::Boss => WipeSite::Boss,
+        Kind::Event => WipeSite::Event,
     };
     // A boss sequence goes on with no restore between its packs (§3.4).
     ectx.combat.no_restore = !run.sequence_left.is_empty();
@@ -83,35 +84,21 @@ pub(crate) fn fight(ctx: &mut Ctx<'_>, pack: PackKey, kind: Kind) {
     run.phase = RunPhase::InCombat;
 }
 
-/// Auras with their stacks, as `setup::start` takes them.
-type RunAuras = Vec<(AuraKey, u8)>;
-
-/// The run modifier's party and enemy auras, one stack each (`[RUN-014]`).
-fn modifier_auras(content: &ContentDb, run: &Run) -> (RunAuras, RunAuras) {
-    let def = run.modifier.as_ref().and_then(|m| content.by_id(m));
-    let aura = |a: Option<&idle_content::id::AuraId>| {
-        a.and_then(|a| content.key(a))
-            .map(|k| (k, 1))
-            .into_iter()
-            .collect::<Vec<_>>()
-    };
-    (
-        aura(def.and_then(|d| d.on_party.as_ref())),
-        aura(def.and_then(|d| d.on_enemies.as_ref())),
-    )
-}
-
-/// A party member as combat sees it. Ids that left the content pack are
+/// The party as combat sees it: each member with its carried vitals and
+/// its run auras (`modifiers::member`). Ids that left the content pack are
 /// dropped (save loading quarantines them first, task 1.8.1).
-fn member(content: &ContentDb, m: &PartyMember, run_auras: &[(AuraKey, u8)]) -> Member {
-    Member {
-        spec: content.key(&m.spec).expect("party spec in content"),
-        level: m.level,
-        items: m.items.iter().filter_map(|i| content.key(i)).collect(),
-        talents: m.talents.iter().filter_map(|t| content.key(t)).collect(),
-        traits: m.traits.iter().filter_map(|t| content.key(t)).collect(),
-        run_auras: run_auras.to_vec(),
-        gambit_overrides: None,
-        vitals: m.vitals,
-    }
+pub(crate) fn members(content: &ContentDb, run: &Run) -> Vec<Member> {
+    run.party
+        .iter()
+        .map(|m| Member {
+            spec: content.key(&m.spec).expect("party spec in content"),
+            level: m.level,
+            items: m.items.iter().filter_map(|i| content.key(i)).collect(),
+            talents: m.talents.iter().filter_map(|t| content.key(t)).collect(),
+            traits: m.traits.iter().filter_map(|t| content.key(t)).collect(),
+            run_auras: modifiers::member(content, run, m),
+            gambit_overrides: None,
+            vitals: m.vitals,
+        })
+        .collect()
 }

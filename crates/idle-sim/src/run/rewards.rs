@@ -10,53 +10,80 @@ use crate::combat::unit::{Combat, Team, UnitSource, UnitState};
 use crate::events::{EventKind, LootSource};
 use crate::loot;
 use crate::progression;
-use crate::run::encounter;
-use crate::state::{ItemInstance, PartyMember, Run, RunPhase, Vitals};
+use crate::rng::Stream;
+use crate::run::{boons, encounter, events, modifiers};
+use crate::state::{ItemInstance, PartyMember, Vitals, WipeSite};
 
 /// Basis points for 100%.
 pub(crate) const BP: u32 = 10_000;
 
 /// 3c, after a won fight (`[RUN-008]`): XP, then loot, then coin for the
-/// creatures killed; each hero's HP and resource are carried to the next
-/// fight (spec 04 §3.9); then the next pack of a boss sequence starts (each
-/// pack is rewarded as it falls, spec 06 §3.4), or the node the fight
-/// belonged to is done, or the walk goes on. The boon offer or event
-/// (1.5.3) goes before the walk resumes.
+/// creatures killed, then an event fight's `bonus_loot`; each hero's HP and
+/// resource are carried to the next fight (spec 04 §3.9). A boss sequence
+/// then starts its next pack (each pack is rewarded as it falls, spec 06
+/// §3.4). Otherwise the offer step (spec 06 §3.5 step 3): a boon slate
+/// after a boss (`[RUN-010]`) or on a `boon` roll below
+/// `offer_chance_bp`, else an event from the dungeon's table on an `event`
+/// roll below `event_after_fight_chance_bp`. Then the run goes on
+/// (`run::proceed`), at once or when the choice is answered.
 pub(crate) fn system(ctx: &mut Ctx<'_>) {
     let Some(combat) = ctx.state.run.as_mut().and_then(|r| r.combat.take()) else {
-        resume(ctx);
+        super::proceed(ctx);
         return;
     };
     award(ctx, &combat);
-    if let Some(run) = ctx.state.run.as_mut() {
-        carry(&mut run.party, &combat);
-    }
-    resume(ctx);
-}
-
-fn resume(ctx: &mut Ctx<'_>) {
+    bonus(ctx);
     let Some(run) = ctx.state.run.as_mut() else {
         return;
     };
+    carry(&mut run.party, &combat);
     if !run.sequence_left.is_empty() {
         let pack = run.sequence_left.remove(0);
         let pack = ctx.content.key(&pack).expect("validated: boss pack");
         encounter::fight(ctx, pack, encounter::Kind::Boss);
         return;
     }
-    run.phase = RunPhase::Walking;
-    if std::mem::take(&mut run.at_node) {
-        super::nodes::leave(ctx);
+    if offer_step(ctx, combat.site == WipeSite::Boss) {
+        return;
     }
+    super::proceed(ctx);
 }
 
-/// The run's reward multiplier: its modifier's `reward_mult_bp`, applied to
-/// XP and coin (`[RUN-014]`).
-pub(crate) fn reward_mult_bp(content: &idle_content::ContentDb, run: &Run) -> u32 {
-    run.modifier
-        .as_ref()
-        .and_then(|m| content.by_id(m))
-        .map_or(BP, |m| m.reward_mult_bp)
+/// Spec 06 §3.5 step 3; `true` if a choice is now pending. The boon roll
+/// is skipped after a boss (the offer is certain), the event roll when a
+/// slate was drawn; a slate with no candidate boon offers nothing.
+fn offer_step(ctx: &mut Ctx<'_>, after_boss: bool) -> bool {
+    let t = &ctx.content.tuning().run;
+    let boon = after_boss || ctx.state.rng.roll_bp(Stream::Boon, "boon_offer") < t.offer_chance_bp;
+    if boon {
+        return boons::offer(ctx);
+    }
+    if ctx.state.rng.roll_bp(Stream::Event, "event_after_fight") < t.event_after_fight_chance_bp
+        && let Some((event, pack_override)) = events::draw(ctx)
+    {
+        events::trigger(ctx, event, pack_override);
+        return ctx.state.pending_choice.is_some();
+    }
+    false
+}
+
+/// A won event fight's `bonus_loot` (spec 06 §3.7), rolled once.
+fn bonus(ctx: &mut Ctx<'_>) {
+    let content = ctx.content;
+    let Some(run) = ctx.state.run.as_mut() else {
+        return;
+    };
+    let Some(table) = run.pending_bonus_loot.take() else {
+        return;
+    };
+    let m = modifiers::rewards(content, run);
+    if let Some(key) = content.key(&table) {
+        let from = LootSource::Event {
+            table: table.as_str().to_owned(),
+        };
+        let coin = drop_table(ctx, key, m.loot_bp, m.coin_bp, &from);
+        gold(ctx, coin);
+    }
 }
 
 /// XP, loot and coin for the creatures `combat` killed (`Dead`; a fled or
@@ -85,7 +112,8 @@ fn award(ctx: &mut Ctx<'_>, combat: &Combat) {
     let Some(run) = ctx.state.run.as_mut() else {
         return;
     };
-    let reward = reward_mult_bp(content, run);
+    let m = modifiers::rewards(content, run);
+    let (reward, loot_mult) = (m.xp_bp, scale(loot_mult, m.loot_bp));
     run.kills = run
         .kills
         .saturating_add(u32::try_from(kills.len()).unwrap_or(u32::MAX));
@@ -94,9 +122,17 @@ fn award(ctx: &mut Ctx<'_>, combat: &Combat) {
         .iter()
         .map(|&(_, creature, level)| (level, content.get(creature).classification))
         .collect();
-    for (slot, m) in run.party.iter_mut().enumerate() {
+    for (slot, member) in run.party.iter_mut().enumerate() {
         let slot = u8::try_from(slot).expect("party of 5");
-        progression::award_kills(ctx.events, now, t, slot, m, &xp_kills, [xp_mult, reward]);
+        progression::award_kills(
+            ctx.events,
+            now,
+            t,
+            slot,
+            member,
+            &xp_kills,
+            [xp_mult, reward],
+        );
     }
     let mut coin = 0u64;
     for &(unit, creature, _) in &kills {
@@ -108,9 +144,14 @@ fn award(ctx: &mut Ctx<'_>, combat: &Combat) {
             unit,
             creature: def.id.as_str().to_owned(),
         };
-        coin += drop_table(ctx, table, loot_mult, reward, &from);
+        coin += drop_table(ctx, table, loot_mult, m.coin_bp, &from);
     }
     gold(ctx, coin);
+}
+
+/// `a × b / 10 000`.
+pub(crate) fn scale(a: u32, b: u32) -> u32 {
+    u32::try_from(u64::from(a) * u64::from(b) / u64::from(BP)).unwrap_or(u32::MAX)
 }
 
 /// Rolls `table` into the run's loot bag (one `ItemInstance` and one

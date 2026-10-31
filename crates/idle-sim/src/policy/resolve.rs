@@ -4,13 +4,15 @@
 //!
 //! Until an owning system lands, its kind uses the placeholder below. No
 //! system creates those choices yet, so the placeholder is reachable only
-//! from tests; each owning task replaces its row.
+//! from tests; each owning task replaces its row. The run kinds
+//! (`BoonPick`, `EventDecision`, `Vendor`) are spec 06's (task 1.5.3).
 
 use idle_content::ContentDb;
 use idle_content::common::ChoiceKind;
 
 use crate::Ctx;
 use crate::commands::{ChoicePayload, CommandError};
+use crate::run;
 use crate::state::{Choice, GameState, RunPhase};
 
 /// Re-enters the system that asked. `validate` runs before anything is
@@ -29,8 +31,19 @@ type Validate =
 /// The registry: kind → owning module (spec 02 §4.12) → resolver.
 pub(crate) fn resolver(kind: ChoiceKind) -> Resolver {
     match kind {
-        // run/ (spec 06): task 1.5.3.
-        ChoiceKind::BoonPick | ChoiceKind::EventDecision | ChoiceKind::Vendor => PLACEHOLDER,
+        // run/ (spec 06).
+        ChoiceKind::BoonPick => Resolver {
+            validate: no_payload,
+            apply: boon_pick,
+        },
+        ChoiceKind::EventDecision => Resolver {
+            validate: no_payload,
+            apply: event_decision,
+        },
+        ChoiceKind::Vendor => Resolver {
+            validate: vendor_validate,
+            apply: vendor,
+        },
         // guild/ (spec 07): tasks 1.6.2 (starter trait) and 1.6.3 (invites).
         ChoiceKind::StarterTrait | ChoiceKind::Invite | ChoiceKind::OfflineRecruit => PLACEHOLDER,
         // progression/ (spec 08): task 1.7.1.
@@ -64,5 +77,67 @@ fn resume_run(ctx: &mut Ctx<'_>, choice: &Choice, _: u8, _: Option<ChoicePayload
         && run.phase == RunPhase::AwaitingChoice(choice.id)
     {
         run.phase = RunPhase::Walking;
+    }
+}
+
+/// Whether `choice` is the one pausing the run (a test may ask a run kind
+/// with no run behind it).
+fn paused_by(ctx: &Ctx<'_>, choice: &Choice) -> bool {
+    ctx.state
+        .run
+        .as_ref()
+        .is_some_and(|r| r.phase == RunPhase::AwaitingChoice(choice.id))
+}
+
+/// `BoonPick` (spec 06 §3.6): take the boon or Skip, then the run goes on.
+fn boon_pick(ctx: &mut Ctx<'_>, choice: &Choice, option: u8, _: Option<ChoicePayload>) {
+    if !paused_by(ctx, choice) {
+        return;
+    }
+    run::boons::resolve(ctx, option);
+    run::proceed(ctx);
+}
+
+/// `EventDecision` (spec 06 §3.7): cost, outcome, then its primitives.
+fn event_decision(ctx: &mut Ctx<'_>, choice: &Choice, option: u8, _: Option<ChoicePayload>) {
+    if !paused_by(ctx, choice) {
+        return;
+    }
+    run::events::resolve(ctx, option);
+    run::proceed(ctx);
+}
+
+/// A purchase must still be affordable (it was when the choice was asked;
+/// the run's coin does not move while it waits, so this only guards).
+fn vendor_validate(
+    content: &ContentDb,
+    state: &GameState,
+    choice: &Choice,
+    option: u8,
+    payload: Option<&ChoicePayload>,
+) -> Result<(), CommandError> {
+    no_payload(content, state, choice, option, payload)?;
+    let cost = choice
+        .options
+        .get(usize::from(option))
+        .and_then(|o| o.facts.gold_cost_copper)
+        .unwrap_or(0);
+    let gold = state.run.as_ref().map_or(0, |r| r.gold_copper);
+    if cost > gold {
+        return Err(CommandError::OptionDisabled {
+            choice: choice.id,
+            option,
+        });
+    }
+    Ok(())
+}
+
+/// `Vendor` (spec 06 §4.7): buy and ask again, or Leave and go on.
+fn vendor(ctx: &mut Ctx<'_>, choice: &Choice, option: u8, _: Option<ChoicePayload>) {
+    if !paused_by(ctx, choice) {
+        return;
+    }
+    if !run::events::resolve_vendor(ctx, option) {
+        run::proceed(ctx);
     }
 }

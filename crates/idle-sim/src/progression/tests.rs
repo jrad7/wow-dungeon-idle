@@ -24,6 +24,7 @@ fn member(level: u8, xp: u64) -> PartyMember {
         talents: Vec::new(),
         traits: Vec::new(),
         vitals: None,
+        run_auras: Vec::new(),
     }
 }
 

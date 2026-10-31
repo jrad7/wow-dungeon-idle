@@ -1,0 +1,11 @@
+{
+  "kind": "boon",
+  "items": [
+    { "id": "boon:test.offense_a", "name": "Offense A", "icon": "x", "category": "offense", "aura": "aura:boon.songflower_serenade", "weight": 1000 },
+    { "id": "boon:test.offense_b", "name": "Offense B", "icon": "x", "category": "offense", "aura": "aura:boon.rallying_cry_of_the_dragonslayer", "weight": 1000 },
+    { "id": "boon:test.offense_c", "name": "Offense C", "icon": "x", "category": "offense", "aura": "aura:boon.blood_pact_of_the_blade", "weight": 1000 },
+    { "id": "boon:test.stacking", "name": "Stacking", "icon": "x", "category": "utility", "aura": "aura:test.stacking_boon", "weight": 50, "stackable": true, "max_stacks": 3 },
+    { "id": "boon:test.tier_two", "name": "Tier Two", "icon": "x", "category": "defense", "aura": "aura:boon.spirit_of_zandalar", "weight": 5000, "min_dungeon_tier": 2 },
+    { "id": "boon:test.needs_healer", "name": "Needs Healer", "icon": "x", "category": "healing", "aura": "aura:boon.light_of_elune", "weight": 5000, "requires_role": "healer" }
+  ]
+}

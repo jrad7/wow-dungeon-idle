@@ -1,0 +1,25 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:test.stacking_boon",
+      "name": "Stacking Boon",
+      "kind": "buff",
+      "scope": "run",
+      "max_stacks": 3,
+      "stack_rule": "add_stack",
+      "modifiers": [
+        { "reward_mod": { "xp_bp": 1000, "gold_bp": 2000 } }
+      ]
+    },
+    {
+      "id": "aura:test.quiet_map",
+      "name": "Quiet Map",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        { "encounter_rate_mod": { "bp": -10000 } }
+      ]
+    }
+  ]
+}

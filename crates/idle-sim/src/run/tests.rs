@@ -14,7 +14,7 @@ use idle_content::run::{BossNode, Node};
 use super::walk;
 use crate::Game;
 use crate::combat::unit::{FightResult, UnitState};
-use crate::events::{Event, EventKind};
+use crate::events::{Event, EventKind, ResolvedBy};
 use crate::rng::{Rng, Stream};
 use crate::state::{PartyMember, RunOutcome, RunPhase, Tick, Vitals, WipeSite};
 
@@ -42,6 +42,7 @@ fn member(spec: &str, level: u8) -> PartyMember {
         talents: Vec::new(),
         traits: Vec::new(),
         vitals: None,
+        run_auras: Vec::new(),
     }
 }
 
@@ -64,6 +65,8 @@ fn started(seed: u64, level: u8) -> Game {
 }
 
 fn start_in(game: &mut Game, level: u8) {
+    // Boon slates and events pause the run; the default policy answers.
+    game.state.settings.auto_pick = true;
     let dungeon = game
         .content
         .key(&DungeonId::new(RFC).unwrap())
@@ -131,7 +134,7 @@ fn encounter_roll_obeys_min_max_and_cap() {
         let mut steps = 0;
         loop {
             steps += 1;
-            if walk::roll(t, &mut rng, steps) {
+            if walk::roll(t, &mut rng, steps, 10_000) {
                 break;
             }
             assert!(steps < t.max_steps_between_fights);
@@ -149,10 +152,15 @@ fn encounter_roll_obeys_min_max_and_cap() {
     quiet.begin_run(3);
     let before = quiet.clone();
     for steps in 0..t.min_steps_between_fights {
-        assert!(!walk::roll(t, &mut quiet, steps));
+        assert!(!walk::roll(t, &mut quiet, steps, 10_000));
     }
     assert_eq!(quiet, before, "no draw below min_steps");
-    assert!(walk::roll(t, &mut quiet, t.max_steps_between_fights));
+    assert!(walk::roll(
+        t,
+        &mut quiet,
+        t.max_steps_between_fights,
+        10_000
+    ));
     assert_eq!(quiet, before, "no draw at max_steps: the fight is certain");
 }
 
@@ -176,14 +184,18 @@ fn rfc_trash_fight_rate_within_band() {
     for seed in 0..u64::from(runs) {
         let mut game = started(seed, 15);
         let (random, ticks, events) = walk_only(&mut game);
-        // One reward tick per fight, and one more tick for a node reached
-        // after a fight on its segment's last tick (rare).
-        let fights = events
-            .iter()
-            .filter(|e| matches!(e.kind, EventKind::CombatStarted { .. }))
-            .count();
-        let extra = ticks - walk_ticks - u32::try_from(fights).unwrap();
-        assert!(extra <= 3, "{ticks} ticks, {fights} fights");
+        // One reward tick per fight, at most one tick per answered choice
+        // (a chained choice waits a tick), and one more tick for a node
+        // reached after a fight on its segment's last tick (rare).
+        let count = |f: fn(&EventKind) -> bool| {
+            u32::try_from(events.iter().filter(|e| f(&e.kind)).count()).unwrap()
+        };
+        let fights = count(|k| matches!(k, EventKind::CombatStarted { .. }));
+        let choices = count(|k| matches!(k, EventKind::ChoiceResolved { .. }));
+        assert!(
+            ticks <= walk_ticks + fights + choices + 3,
+            "{ticks} ticks, {fights} fights, {choices} choices"
+        );
         total += random;
         lo = lo.min(random);
         hi = hi.max(random);
@@ -347,6 +359,15 @@ fn boss_node_always_fights_its_pack() {
     assert_eq!(run.segment_index, 3);
     win_instantly(&mut game);
     game.tick();
+    // [RUN-010] A boss victory always offers boons; the node is done once
+    // the slate is answered.
+    assert!(matches!(phase(&game), RunPhase::AwaitingChoice(_)));
+    assert!(
+        game.drain_events()
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::BoonOffered { .. }))
+    );
+    answer_all(&mut game);
     let run = game.state.run.as_ref().unwrap();
     assert_eq!(
         (run.segment_index, run.progress_ticks, &run.phase),
@@ -358,6 +379,16 @@ fn boss_node_always_fights_its_pack() {
             index: 4,
             zone: "troggs".into()
         }));
+}
+
+/// Answers every pending choice as the policy would, through the
+/// resolver `ResolveChoice` uses (no tick passes; the test game has no
+/// guild, so the command itself is out of phase).
+fn answer_all(game: &mut Game) {
+    while game.pending_choice().is_some() {
+        let option = crate::policy::decision(&game.content, &game.state).expect("resolvable");
+        crate::policy::resolve(&mut game.ctx(), option, None, ResolvedBy::Player);
+    }
 }
 
 // Spec 06 §3.3: an encounter on a segment's last tick fights first; the
@@ -386,11 +417,11 @@ fn encounter_on_the_last_tick_reaches_the_node_after_the_fight() {
             .any(|e| matches!(e.kind, EventKind::NodeReached { .. }))
     );
     win_instantly(&mut game);
-    game.tick(); // rewards: back to walking
+    game.tick(); // rewards (and maybe a slate or an event)
+    answer_all(&mut game);
     assert_eq!(phase(&game), RunPhase::Walking);
-    game.tick(); // the node
-    let run = game.state.run.as_ref().unwrap();
-    assert_eq!((run.segment_index, run.progress_ticks), (8, 0));
+    game.drain_events();
+    game.tick(); // the node: its event, answered before the segment is left
     let events = game.drain_events();
     assert!(matches!(
         events[0].kind,
@@ -399,6 +430,15 @@ fn encounter_on_the_last_tick_reaches_the_node_after_the_fight() {
             node: Node::Event(None)
         }
     ));
+    assert!(
+        events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::EventTriggered { .. }))
+    );
+    assert_eq!(game.state.run.as_ref().unwrap().segment_index, 7);
+    answer_all(&mut game);
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!((run.segment_index, run.progress_ticks), (8, 0));
 }
 
 // Spec 04 §3.9 / review of 1.4.4: a won fight leaves each hero's HP and
@@ -496,6 +536,8 @@ fn boss_sequence_fights_back_to_back_without_restore() {
     }
     win_instantly(&mut game);
     game.tick();
+    // The boon offer comes once, after the last pack (`[RUN-010]`).
+    answer_all(&mut game);
     let run = game.state.run.as_ref().unwrap();
     assert_eq!((run.segment_index, &run.phase), (4, &RunPhase::Walking));
     assert_eq!(fights(&game), 3);
@@ -755,7 +797,8 @@ fn won_fight_awards_xp_then_loot_then_gold() {
         assert_eq!(run.gold_copper, gold);
         assert_eq!(run.kills as usize, enemies.len());
         assert!(run.combat.is_none());
-        assert_eq!(run.phase, RunPhase::Walking);
+        // A boss victory then offers boons (`[RUN-010]`).
+        assert!(matches!(run.phase, RunPhase::AwaitingChoice(_)));
     }
 }
 
@@ -805,21 +848,23 @@ fn rewards_match_the_run_over_real_runs() {
         let dropped: Vec<_> = events
             .iter()
             .filter_map(|e| match e.kind {
-                EventKind::LootDropped { item_instance, .. } => Some(item_instance),
+                EventKind::LootDropped { item_instance, .. }
+                | EventKind::ItemBought { item_instance, .. } => Some(item_instance),
                 _ => None,
             })
             .collect();
         let bag: Vec<_> = run.loot_bag.iter().map(|i| i.id).collect();
         assert_eq!(dropped, bag, "seed {seed}");
         any_loot |= !bag.is_empty();
-        let gold: u64 = events
+        let gold: i64 = events
             .iter()
             .filter_map(|e| match e.kind {
-                EventKind::GoldGained { amount } => Some(amount),
+                EventKind::GoldGained { amount } => i64::try_from(amount).ok(),
+                EventKind::GoldSpent { amount } => i64::try_from(amount).ok().map(|a| -a),
                 _ => None,
             })
             .sum();
-        assert_eq!(run.gold_copper, gold, "seed {seed}");
+        assert_eq!(i64::try_from(run.gold_copper).unwrap(), gold, "seed {seed}");
         assert!(run.kills > 0);
         let mut by_tick: std::collections::BTreeMap<Tick, Vec<Event>> = Default::default();
         for e in events {
