@@ -131,8 +131,11 @@ pub(crate) fn active<'a>(content: &'a ContentDb, unit: &'a Unit) -> Vec<Rule<'a>
     };
     for inst in &unit.auras {
         for m in &content.get(inst.def).modifiers {
+            // A rule this aura left behind on an earlier expiry is already
+            // stored: the rule is in the list once (`[ABIL-026]`).
             if let Modifier::Gambit { gambit, .. } = m
                 && let Some(r) = aura_rule(content, gambit, inst.def)
+                && !out.iter().any(|o| o.source == r.source && o.rule == r.rule)
             {
                 out.push(r);
             }
@@ -144,7 +147,8 @@ pub(crate) fn active<'a>(content: &'a ContentDb, unit: &'a Unit) -> Vec<Rule<'a>
 
 /// The rules an expiring aura leaves behind: its `Gambit` modifiers with
 /// `remove_on_expire: false` (`[ABIL-026]`), stored on the unit for the
-/// rest of the fight.
+/// rest of the fight. A rule already kept by an earlier expiry is not
+/// stored again, so re-applying the aura never grows the list.
 pub(crate) fn keep_on_expire(content: &ContentDb, unit: &mut Unit, aura: AuraKey) {
     let mut kept = false;
     for m in &content.get(aura).modifiers {
@@ -153,6 +157,10 @@ pub(crate) fn keep_on_expire(content: &ContentDb, unit: &mut Unit, aura: AuraKey
             remove_on_expire: false,
         } = m
             && let Some(r) = aura_rule(content, gambit, aura)
+            && !unit
+                .gambits
+                .iter()
+                .any(|g| g.source == r.source && g.rule == *gambit)
         {
             unit.gambits.push(UnitGambit {
                 rule: gambit.clone(),

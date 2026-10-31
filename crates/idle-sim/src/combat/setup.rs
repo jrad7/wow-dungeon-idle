@@ -43,19 +43,20 @@ pub(crate) struct Member {
     pub gambit_overrides: Option<Vec<Gambit>>,
 }
 
-fn ability_key(content: &ContentDb, r: &AbilityRef) -> Option<AbilityKey> {
-    match r {
+/// The rule as a unit rule; `None` when it names an ability content does
+/// not have. Content lists are validated, but a player list
+/// (`Hero.gambit_overrides`) is save data and may name a removed ability:
+/// that rule is dropped rather than panicking (`[COMBAT-075]`).
+fn gambit(content: &ContentDb, rule: &Gambit, source: GambitSource) -> Option<UnitGambit> {
+    let ability = match &rule.ability {
         AbilityRef::BasicAttack => None,
-        AbilityRef::Ability(id) => Some(content.key(id).expect("validated: gambit ability exists")),
-    }
-}
-
-fn gambit(content: &ContentDb, rule: &Gambit, source: GambitSource) -> UnitGambit {
-    UnitGambit {
+        AbilityRef::Ability(id) => Some(content.key(id)?),
+    };
+    Some(UnitGambit {
         rule: rule.clone(),
-        ability: ability_key(content, &rule.ability),
+        ability,
         source,
-    }
+    })
 }
 
 /// `[COMBAT-074]`: the default list (or the player's, `[COMBAT-075]`), then
@@ -70,18 +71,20 @@ fn gambits(
     let mut out: Vec<UnitGambit> = match player {
         Some(rules) => rules
             .iter()
-            .map(|g| gambit(content, g, GambitSource::Player))
+            .filter_map(|g| gambit(content, g, GambitSource::Player))
             .collect(),
         None => content
             .get(list)
             .gambits
             .iter()
-            .map(|g| gambit(content, g, GambitSource::Default(list)))
+            .filter_map(|g| gambit(content, g, GambitSource::Default(list)))
             .collect(),
     };
     for &t in traits {
-        if let Some(g) = &content.get(t).gambit_inject {
-            out.push(gambit(content, g, GambitSource::Trait(t)));
+        if let Some(g) = &content.get(t).gambit_inject
+            && let Some(g) = gambit(content, g, GambitSource::Trait(t))
+        {
+            out.push(g);
         }
     }
     out.sort_by_key(|g| g.rule.priority);

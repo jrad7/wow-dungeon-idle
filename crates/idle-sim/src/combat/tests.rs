@@ -1463,10 +1463,11 @@ mod gambit_tests {
                 false,
             ),
             (
+                // Depth 3 is the validator's limit (`[ABIL-013]`, a leaf is 1).
                 "nested depth 3",
                 none,
                 0,
-                r#"{"not":{"all_of":[{"not":"always"}]}}"#,
+                r#"{"not":{"all_of":["always",{"self_hp_below_bp":{"bp":0}}]}}"#,
                 true,
             ),
         ];
@@ -1717,6 +1718,53 @@ mod gambit_tests {
         assert_eq!(w.rng, rng, "no one to pick, no draw");
     }
 
+    // [COMBAT-072] A `random_*` rule passed over before its selector runs
+    // (condition, unlock level, not ready) draws nothing through `select`.
+    #[test]
+    fn skipped_random_rules_draw_nothing() {
+        let mut w = table_world();
+        let db = w.db.clone();
+        let taunt = key::<kind::Ability>(&db, "ability:warrior.taunt");
+        let now = w.now;
+        um(&mut w, 0).cooldowns.insert(taunt, Tick(now.0 + 50));
+        set_list(
+            &mut w,
+            0,
+            vec![
+                rule(
+                    10,
+                    r#"{"self_hp_below_bp":{"bp":0}}"#,
+                    "ability:warrior.strike",
+                    "random_enemy",
+                ),
+                // Unlocks at 14; the unit is 13.
+                rule(20, "always", "ability:warrior.revenge", "random_enemy"),
+                rule(30, "always", "ability:warrior.taunt", "random_enemy"),
+                rule(90, "always", "basic_attack", "highest_threat_enemy"),
+            ],
+        );
+        let rng = w.rng.clone();
+        let a = select::select(&mut w.ctx(), UnitId(0)).unwrap();
+        assert_eq!(a.ability, w.unit(0).basic_attack);
+        assert_eq!(w.rng, rng, "no rule reached its random selector");
+    }
+
+    // [COMBAT-075] A player list is save data, not validated content: a
+    // rule naming an ability content no longer has is dropped at combat
+    // start instead of panicking (or turning into the basic attack).
+    #[test]
+    fn player_rule_with_unknown_ability_is_dropped() {
+        let mut w = World::new(7);
+        let db = w.db.clone();
+        let mut m = member(&db, "spec:warrior.protection", 13, &[]);
+        m.gambit_overrides = Some(vec![
+            rule(10, "always", "ability:removed.spell", "self"),
+            rule(90, "always", "basic_attack", "highest_threat_enemy"),
+        ]);
+        w.start(&[m], "pack:test.dummy");
+        assert_eq!(active(&w, 0), [(90, GambitSource::Player)]);
+    }
+
     fn set_list(w: &mut World, id: u32, rules: Vec<Gambit>) {
         let content = w.db.clone();
         um(w, id).gambits = rules
@@ -1940,6 +1988,25 @@ mod gambit_tests {
             active(&w, 0),
             [(0, GambitSource::Aura(kept)), (90, GambitSource::Player)]
         );
+    }
+
+    // [ABIL-026] A kept rule is in the list once: re-applying the aura
+    // while its kept rule is stored, and letting it expire again, adds no
+    // copy (the list must not grow with every expiry in a long fight).
+    #[test]
+    fn kept_aura_gambit_is_not_duplicated_on_reapply() {
+        let mut w = table_world();
+        let db = w.db.clone();
+        let kept = aura(&db, "aura:test.goad_kept");
+        let once = [(0, GambitSource::Aura(kept)), (90, GambitSource::Player)];
+        for round in 0..3u64 {
+            auras::apply(&mut w.ctx(), UnitId(0), kept, 1, None, None, 1).unwrap();
+            assert_eq!(active(&w, 0), once, "on, round {round}");
+            w.run_to(START.0 + 10 * (round + 1) + round);
+            assert!(w.unit(0).auras.iter().all(|a| a.def != kept));
+            assert_eq!(active(&w, 0), once, "expired, round {round}");
+        }
+        assert_eq!(w.unit(0).gambits.len(), 2);
     }
 
     // [ABIL-026] spec 05 §4: `GambitOverride` replaces the whole stored
