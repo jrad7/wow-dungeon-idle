@@ -157,8 +157,10 @@ fn saved(i: &AuraInstance) -> CarriedInstance {
 /// step 2). One another aura of its `unique_group` replaced (a druid's
 /// Mark over the Mark boon, `[ABIL-022]`) was not taken off the run: it
 /// gets no entry; the next fight applies it fresh unless the aura that
-/// replaced it is carried too ([`member`]). The party's units are the
-/// fight's first, in slot order.
+/// replaced it is carried too ([`member`]). One the fight's start did not
+/// mirror (gone, or kept off by a newer one of its group) keeps the entry
+/// it had, so it comes back when the newer one is taken off. The party's
+/// units are the fight's first, in slot order.
 ///
 /// A `Run`-scoped aura cast in the fight that is on none of the member's
 /// lists (a party buff, a stance, `[ABIL-023]`, spec 05 §6 "one cast covers
@@ -174,6 +176,14 @@ pub(crate) fn store(content: &ContentDb, run: &mut Run, combat: &Combat) {
             .into_iter()
             .map(|(k, _)| k)
             .collect();
+        // What this fight's start mirrored onto the unit ([`member`]); an
+        // aura left off it (gone, or kept off by another of its group) was
+        // not taken off by this fight, so it keeps the entry it had.
+        let mirrored: Vec<AuraKey> = member(content, run, &run.party[i])
+            .into_iter()
+            .map(|(k, _)| k)
+            .collect();
+        let before = std::mem::take(&mut run.party[i].carried);
         for a in &unit.auras {
             if content.get(a.def).scope == AuraScope::Run && !on.contains(&a.def) {
                 add(
@@ -189,6 +199,10 @@ pub(crate) fn store(content: &ContentDb, run: &mut Run, combat: &Combat) {
             .into_iter()
             .filter_map(|(k, _)| {
                 let instance = unit.auras.iter().find(|a| a.def == k).map(saved);
+                if instance.is_none() && !mirrored.contains(&k) {
+                    let id = &content.get(k).id;
+                    return before.iter().find(|c| &c.aura == id).cloned();
+                }
                 let replaced = instance.is_none()
                     && content.get(k).unique_group.as_ref().is_some_and(|g| {
                         unit.auras

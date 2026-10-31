@@ -998,6 +998,79 @@ fn a_run_aura_replaced_by_its_group_stays_off_while_the_cast_one_is_carried() {
     );
 }
 
+// Review of task 1.4.7, spec 04 §3.11 step 2 (change log 1.4.7 (2)): a
+// run aura its `unique_group` kept off a member at combat start (the Mark
+// boon under a carried cast Mark) was not taken off by that fight, so when
+// the cast Mark is taken off the boon comes back; the cast Mark stays off.
+#[test]
+fn a_run_aura_kept_off_by_a_cast_one_comes_back_when_that_is_taken_off() {
+    let db = db();
+    let key = |id: &str| db.key(&AuraId::new(id).unwrap()).unwrap();
+    let (ward, cast) = (
+        key("aura:boon.mark_of_the_wild"),
+        key("aura:druid.mark_of_the_wild"),
+    );
+    let dummy = db
+        .key(&idle_content::id::PackId::new("pack:test.dummy").unwrap())
+        .unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_run(&db, run, ward, 1, now);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    {
+        let ctx = game.ctx();
+        let state = &mut *ctx.state;
+        let combat = state.run.as_mut().unwrap().combat.as_mut().unwrap();
+        let mut ectx = crate::abilities::EffectCtx {
+            content: ctx.content,
+            combat,
+            rng: &mut state.rng,
+            events: ctx.events,
+            now: state.tick,
+        };
+        crate::abilities::auras::apply(
+            &mut ectx,
+            crate::state::UnitId(0),
+            cast,
+            1,
+            None,
+            Some(crate::state::UnitId(1)),
+            1,
+        )
+        .unwrap();
+    }
+    let held = |game: &Game, slot: usize, k| {
+        let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+        combat.units[slot].auras.iter().any(|a| a.def == k)
+    };
+    win(&mut game);
+    game.tick();
+    answer_all(&mut game);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    assert!(held(&game, 0, cast) && !held(&game, 0, ward));
+    // The cast Mark is taken off in fight 2 (a dispel).
+    game.state
+        .run
+        .as_mut()
+        .unwrap()
+        .combat
+        .as_mut()
+        .unwrap()
+        .units[0]
+        .auras
+        .retain(|a| a.def != cast);
+    win(&mut game);
+    game.tick();
+    answer_all(&mut game);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    assert!(held(&game, 0, ward), "the boon comes back");
+    assert!(
+        !held(&game, 0, cast),
+        "the cast Mark the fight took off stays off"
+    );
+}
+
 // Task 1.4.7, `[ABIL-021]`: an aura on both the run's list and a member's
 // own is one instance at combat start, its stack rule applied to both
 // (an `add_stack` aura sums them, as two applications did before 1.4.5).
