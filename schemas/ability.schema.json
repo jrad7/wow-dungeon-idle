@@ -432,6 +432,11 @@
           ]
         },
         {
+          "description": "Some living enemy's current target (spec 04 §3.7\n`pick_enemy_target`) is an ally other than self: a loose enemy.",
+          "type": "string",
+          "const": "enemy_not_targeting_self"
+        },
+        {
           "type": "object",
           "properties": {
             "combat_tick_gte": {

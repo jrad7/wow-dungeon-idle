@@ -301,6 +301,11 @@
           ]
         },
         {
+          "description": "Some living enemy's current target (spec 04 §3.7\n`pick_enemy_target`) is an ally other than self: a loose enemy.",
+          "type": "string",
+          "const": "enemy_not_targeting_self"
+        },
+        {
           "type": "object",
           "properties": {
             "combat_tick_gte": {
@@ -553,6 +558,11 @@
           "required": [
             "aura_missing_ally"
           ]
+        },
+        {
+          "description": "Enemies whose current target is an ally other than self, in\n`UnitId` order (the tank's pick-up target).",
+          "type": "string",
+          "const": "enemy_targeting_other"
         },
         {
           "type": "object",

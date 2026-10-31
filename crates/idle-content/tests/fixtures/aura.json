@@ -44,6 +44,7 @@
         { "flag": { "flag": { "immune": "fire" } } },
         { "flag": { "flag": "cannot_flee" } },
         { "flag": { "flag": "no_resurrect" } },
+        { "flag": { "flag": "no_variance" } },
         { "flag": { "flag": "inactive" } },
         { "flag": { "flag": "stunned" } },
         { "flag": { "flag": "asleep" } },

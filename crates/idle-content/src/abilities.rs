@@ -311,6 +311,9 @@ pub enum UnitFlag {
     Stunned,
     Asleep,
     Feared,
+    /// Damage and healing use the mid-point of variance; the variance roll
+    /// is still drawn so the `combat` stream order is unchanged.
+    NoVariance,
 }
 
 /// The closed modifier set read through `modifiers::sum` (spec 05 §4).

@@ -122,6 +122,9 @@ pub enum Condition {
     },
     TargetIsCasting,
     IsBossFight,
+    /// Some living enemy's current target (spec 04 §3.7
+    /// `pick_enemy_target`) is an ally other than self: a loose enemy.
+    EnemyNotTargetingSelf,
     CombatTickGte {
         ticks: u32,
     },
@@ -159,6 +162,9 @@ pub enum TargetSelector {
     RandomEnemy,
     CastingEnemy,
     BossEnemy,
+    /// Enemies whose current target is an ally other than self, in
+    /// `UnitId` order (the tank's pick-up target).
+    EnemyTargetingOther,
     AuraMissingEnemy {
         aura: AuraId,
     },

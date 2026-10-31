@@ -511,6 +511,11 @@
           ]
         },
         {
+          "description": "Enemies whose current target is an ally other than self, in\n`UnitId` order (the tank's pick-up target).",
+          "type": "string",
+          "const": "enemy_targeting_other"
+        },
+        {
           "type": "object",
           "properties": {
             "aura_missing_enemy": {

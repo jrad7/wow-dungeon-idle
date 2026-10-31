@@ -27,6 +27,7 @@
         { "priority": 11, "condition": { "combat_tick_gte": { "ticks": 100 } }, "ability": "basic_attack", "target": "all_enemies" },
         { "priority": 12, "condition": { "enemy_hp_below_bp": { "bp": 2000, "who": "highest_threat" } }, "ability": "basic_attack", "target": { "enemies_up_to": { "n": 2 } } },
         { "priority": 13, "condition": { "enemy_hp_below_bp": { "bp": 2000 } }, "ability": "basic_attack", "target": "self" },
+        { "priority": 17, "condition": "enemy_not_targeting_self", "ability": "basic_attack", "target": "enemy_targeting_other" },
         { "priority": 16, "condition": { "self_hp_below_bp": { "bp": 2500 } }, "ability": "ability:warrior.last_stand", "target": "self" },
         { "priority": 14, "condition": { "cooldown_ready": { "ability": "ability:warrior.taunt" } }, "ability": "basic_attack", "target": "self" },
         { "priority": 15, "condition": { "not": { "any_of": [ "always", { "aura_missing_on": { "aura": "aura:x.y", "who": "all_allies" } }, { "aura_present_on": { "aura": "aura:x.y", "who": "any_enemy" } } ] } }, "ability": "basic_attack", "target": "self" }
