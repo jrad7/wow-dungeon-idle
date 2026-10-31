@@ -1,0 +1,15 @@
+{
+  "kind": "aura",
+  "items": [
+    { "id": "aura:test.steady", "name": "Steady", "kind": "hidden", "scope": "combat", "duration_ticks": 100000,
+      "modifiers": [{ "flag": { "flag": "no_variance" } }, { "crit_add": { "bp": -100000 } }] },
+    { "id": "aura:test.stun", "name": "Stun", "kind": "debuff", "scope": "combat", "duration_ticks": 20,
+      "modifiers": [{ "flag": { "flag": "stunned" } }] },
+    { "id": "aura:test.haste", "name": "Haste", "kind": "buff", "scope": "combat", "duration_ticks": 100000,
+      "modifiers": [{ "stat_add": { "stat": "haste_bp", "amount": 5000 } }] },
+    { "id": "aura:test.quick_cast", "name": "Quick Cast", "kind": "buff", "scope": "combat", "duration_ticks": 100000,
+      "modifiers": [{ "cast_time_mod": { "ability_tag": "spell", "bp": -10000 } }] },
+    { "id": "aura:test.spring", "name": "Spring", "kind": "buff", "scope": "combat", "duration_ticks": 100000,
+      "modifiers": [{ "resource_regen": { "resource": "mana", "per_tick": 3 } }] }
+  ]
+}

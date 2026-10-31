@@ -113,6 +113,7 @@ fn blank(
         gambits,
         forced_target: None,
         cast_targets: Vec::new(),
+        regen_carry: 0,
     }
 }
 

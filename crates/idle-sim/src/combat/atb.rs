@@ -72,18 +72,22 @@ pub(crate) fn act(ctx: &mut EffectCtx<'_>, id: UnitId) -> Result<(), EffectError
 
 /// Fill; on a full bar `AtbFilled`, select, pay (`[ABIL-030]`), then resolve
 /// an instant or start the cast (`atb = 0`, `CastStarted`). With no legal
-/// action the bar stays full.
+/// action the bar stays full and selection runs again next tick.
 fn fill(ctx: &mut EffectCtx<'_>, id: UnitId) -> Result<(), EffectError> {
     let tuning = &ctx.content.tuning().combat;
     let Some(unit) = ctx.combat.unit_mut(id) else {
         return Ok(());
     };
+    let was_full = unit.atb >= tuning.atb_full;
     let step = fill_per_tick(tuning.atb_base_fill, unit.stats.speed_bp);
     unit.atb = unit.atb.saturating_add(step).min(tuning.atb_full);
     if unit.atb < tuning.atb_full {
         return Ok(());
     }
-    ctx.events.emit(ctx.now, EventKind::AtbFilled { unit: id });
+    // A bar left full (no legal action last tick) is announced once.
+    if !was_full {
+        ctx.events.emit(ctx.now, EventKind::AtbFilled { unit: id });
+    }
     let Some(action) = select::select(ctx, id) else {
         return Ok(());
     };

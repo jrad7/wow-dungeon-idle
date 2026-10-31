@@ -15,11 +15,12 @@ use idle_content::{AbilityDef, ContentDb};
 use super::effects::{self, EffectError, Scope};
 use super::*;
 use crate::combat::formulas::{self, Inputs};
-use crate::combat::unit::{AuraInstance, Combat, Team, Unit, UnitState};
+use crate::combat::unit::{AuraInstance, Combat, Team, Unit, UnitSource, UnitState};
 use crate::events::{Event, EventBuffer, EventKind};
 use crate::rng::{Rng, Stream};
 use crate::state::{Tick, UnitId};
 use crate::stats::StatBlock;
+use idle_content::run::Row;
 
 fn db() -> Arc<ContentDb> {
     static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
@@ -48,9 +49,15 @@ fn ability_def<'a>(db: &'a ContentDb, id: &str) -> &'a AbilityDef {
 
 /// A level-10 unit: 1000 HP, 100 AP/SP, no armor or crit, 1000 mana.
 fn unit(id: u32, team: Team) -> Unit {
+    let db = db();
+    let creature = db
+        .key(&Id::<idle_content::id::kind::Creature>::new("creature:ragefire_trogg").unwrap())
+        .unwrap();
     Unit {
         id: UnitId(id),
         team,
+        source: UnitSource::Creature { creature, index: 0 },
+        row: Row::Front,
         role: None,
         level: 10,
         base: BaseStats {
@@ -79,6 +86,11 @@ fn unit(id: u32, team: Team) -> Unit {
         auras: Vec::new(),
         cooldowns: Default::default(),
         inactive: false,
+        basic_attack: ability(&db, "ability:warrior.strike"),
+        gambits: Vec::new(),
+        forced_target: None,
+        cast_targets: Vec::new(),
+        regen_carry: 0,
     }
 }
 
@@ -100,6 +112,7 @@ fn world() -> World {
         db: db(),
         combat: Combat {
             units: vec![tank, healer, unit(2, Team::Enemy), unit(3, Team::Enemy)],
+            started: Tick(0),
         },
         rng: Rng::new(7),
         events: EventBuffer::default(),

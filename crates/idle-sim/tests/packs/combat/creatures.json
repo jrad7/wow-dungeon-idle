@@ -1,0 +1,15 @@
+{
+  "kind": "creature",
+  "items": [
+    { "id": "creature:test.dummy", "name": "Training Dummy", "level": [2, 2], "classification": "normal", "kind": "mechanical",
+      "stats": { "health": 300, "attack_power": 20 },
+      "basic_attack": "ability:test.claw", "gambits": "gambit:creature.test_dummy.default", "display": { "display_id": 0 } },
+    { "id": "creature:test.caster", "name": "Slow Caster", "level": [2, 2], "classification": "normal", "kind": "humanoid",
+      "resource": "mana", "stats": { "health": 300, "resource_max": 1000, "attack_power": 20 },
+      "abilities": ["ability:test.slow_bolt"],
+      "basic_attack": "ability:test.claw", "gambits": "gambit:creature.test_caster.default", "display": { "display_id": 0 } },
+    { "id": "creature:test.rabble", "name": "Rabble", "level": [3, 5], "classification": "normal", "kind": "humanoid",
+      "stats": { "health": 100, "attack_power": 10, "armor": 50 },
+      "basic_attack": "ability:test.claw", "gambits": "gambit:creature.test_dummy.default", "display": { "display_id": 0 } }
+  ]
+}

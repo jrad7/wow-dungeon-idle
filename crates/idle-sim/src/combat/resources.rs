@@ -6,6 +6,7 @@
 //! `hp_per_5s` payout. [`rage_from_damage`] is called by the effect engine
 //! for every hit. Costs are paid by `abilities::pay`.
 
+use idle_content::ContentDb;
 use idle_content::common::Resource;
 
 use crate::abilities::{EffectCtx, EffectError, modifiers, triggers};
@@ -45,18 +46,23 @@ fn set_resource(ctx: &mut EffectCtx<'_>, id: UnitId, value: i64) {
 
 /// This tick's passive change of the unit's resource: Mana
 /// `resource_max × (mana_regen_base_bp + gear regen_bp) / 10000`, Energy
-/// `energy_per_tick`, Rage nothing; plus Σ `ResourceRegen` for it.
-fn per_tick(ctx: &EffectCtx<'_>, unit: &Unit, kind: Resource) -> i64 {
-    let tuning = &ctx.content.tuning().combat;
+/// `energy_per_tick`, Rage nothing; plus Σ `ResourceRegen` for it. The Mana
+/// division keeps its remainder in `unit.regen_carry`, so a pool below
+/// 10000 / bp still refills at the stated rate (130 mana at 10 bp: 13 per
+/// 100 ticks, not 0).
+fn per_tick(content: &ContentDb, unit: &mut Unit, kind: Resource) -> i64 {
+    let tuning = &content.tuning().combat;
     let base = match kind {
         Resource::Mana => {
-            let bp = i64::from(tuning.mana_regen_base_bp) + i64::from(unit.gear.regen_bp);
-            i64::from(unit.stats.resource_max) * bp / BP
+            let bp = (i64::from(tuning.mana_regen_base_bp) + i64::from(unit.gear.regen_bp)).max(0);
+            let total = i64::from(unit.stats.resource_max) * bp + i64::from(unit.regen_carry);
+            unit.regen_carry = u32::try_from(total % BP).unwrap_or(0);
+            total / BP
         }
         Resource::Energy => i64::from(tuning.energy_per_tick),
         Resource::Rage => 0,
     };
-    base + modifiers::resource_regen(ctx.content, unit, kind)
+    base + modifiers::resource_regen(content, unit, kind)
 }
 
 /// Step 3b `resources.regen`, for every living, active unit in `UnitId`
@@ -65,7 +71,7 @@ fn per_tick(ctx: &EffectCtx<'_>, unit: &Unit, kind: Resource) -> i64 {
 /// (`HpRegen`, then the HP-threshold check; it is not a heal).
 pub(crate) fn regen(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
     let elapsed = ctx.now.since(ctx.combat.started);
-    let payout = elapsed > 0 && elapsed % FIVE_SECONDS == 0;
+    let payout = elapsed > 0 && elapsed.is_multiple_of(FIVE_SECONDS);
     for i in 0..ctx.combat.units.len() {
         let unit = &ctx.combat.units[i];
         if !unit.alive() || unit.inactive {
@@ -73,7 +79,8 @@ pub(crate) fn regen(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
         }
         let id = unit.id;
         if let Some(kind) = unit.resource_kind {
-            let mut gain = per_tick(ctx, unit, kind);
+            let unit = &mut ctx.combat.units[i];
+            let mut gain = per_tick(ctx.content, unit, kind);
             if payout && kind == Resource::Mana {
                 gain += i64::from(unit.gear.mana_per_5s);
             }

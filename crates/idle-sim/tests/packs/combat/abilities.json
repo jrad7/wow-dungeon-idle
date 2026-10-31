@@ -1,0 +1,14 @@
+{
+  "kind": "ability",
+  "items": [
+    { "id": "ability:test.claw", "name": "Claw", "icon": "Ability_Druid_Rake", "school": "physical",
+      "targeting": { "single": { "side": "enemies" } },
+      "effects": [ { "damage": { "school": "physical", "kind": "melee", "coef_bp": 10000, "scaling": "attack_power" } } ],
+      "unlock_level": 1, "tags": ["basic_attack", "melee"] },
+    { "id": "ability:test.slow_bolt", "name": "Slow Bolt", "icon": "Spell_Fire_FireBolt", "school": "fire",
+      "cost": { "resource": "mana", "amount": 40 }, "cast_ticks": 15, "cooldown_ticks": 60,
+      "targeting": { "single": { "side": "enemies" } },
+      "effects": [ { "damage": { "school": "fire", "kind": "spell", "flat": 30 } } ],
+      "unlock_level": 1, "tags": ["spell"] }
+  ]
+}

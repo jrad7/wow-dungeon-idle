@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.3.3)
+## Surface (tasks 1.2.1–1.4.1)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -79,12 +79,30 @@ run, guild, progression, loot, policy, offline, save).
   `abilities::auras::stat_modifiers` builds that talent → trait → item →
   aura list (stacks multiply amounts) and `auras::recompose` caches the
   block on the unit (`[COMBAT-003]`).
-- `combat` (crate-private; task 1.3.2 part) — `formulas` (spec 04 §3.5:
-  `damage`/`heal` as pure functions of `Inputs`, rolls passed in;
-  `variance_factor`, `crit_chance`, `mitigate`; `[COMBAT-030]`–`[COMBAT-032]`)
-  and `unit` (`Unit` with `base`/`gear` for recomposition, `Team`,
-  `UnitState`, `AuraInstance` with periodic timer, `Power` snapshot and
-  `TriggerState`s, `Combat`; setup and saving are task 1.4.1).
+- `combat` (crate-private; tasks 1.3.2, 1.4.1) — spec 04. `formulas`
+  (§3.5: `damage`/`heal` as pure functions of `Inputs`, rolls passed in;
+  `variance_factor`, `crit_chance`, `mitigate`; `[COMBAT-030]`–`[COMBAT-032]`);
+  `unit` (`Unit` with `source`, `row`, `base`/`gear` for recomposition,
+  merged `gambits`, `basic_attack`, `forced_target`, `cast_targets`;
+  `UnitState`, `AuraInstance`, `Combat { units, started }`); `setup::start(ctx,
+  party: &[Member], pack)` (§3.11: party ids then pack ids, creature level
+  from `encounter`, permanent auras talents → traits → items, run auras,
+  pack `opening_auras` on the first pack unit, ATB start + `combat` jitter,
+  `CombatStarted`, `OnCombatStart`; `[COMBAT-020]`, `[COMBAT-074]`);
+  `atb::act` (§3.4 one turn: fill, `AtbFilled` once, select, `pay`, instant
+  `AbilityUsed` + resolve or `CastStarted`, cast end on still-valid targets
+  or `CastInterrupted`; `CastTimeMod`; stun/sleep/fear freeze;
+  `[COMBAT-021]`–`[COMBAT-023]`); `resources` (§3.6: Mana/Energy regen,
+  `ResourceRegen`, gear mp5/hp5 every 50 ticks with `HpRegen`, rage from
+  damage via `effects::damage`); `select::select` (the gambit walk with
+  `always` and the `self`/`highest_threat_enemy`/`all_*` selectors, basic
+  attack fallback; the full libraries are 1.4.3); `targeting::default_enemy`
+  (forced target, else highest armor; threat is 1.4.2); `tick` (step 3b:
+  `auras::tick` → `resources::regen` → `atb::act` per unit in id order; debug
+  builds assert cached stats equal a fresh compose, `[COMBAT-003]`) and
+  `system` (runs `tick` on `Run.combat`). `Run.combat` is `#[serde(skip)]`
+  until task 1.8.1 saves it as id strings, so `state_hash` does not cover a
+  fight in progress yet.
 - `abilities` (crate-private, task 1.3.2) — spec 05. `effects::execute`
   interprets the closed `Effect` set against a `Scope` (caster, targets,
   attacker, school, trigger depth; `[ABIL-010]`, `[ABIL-011]`); damage and
@@ -115,7 +133,11 @@ conversion and composition examples, adds-before-multipliers property),
 (each effect on a synthetic combat, against content/base plus the
 `tests/packs/effects` layer; HP-bounds property over 3000 random hits),
 `src/abilities/tests/engine.rs` (aura engine: periodic, expiry, triggers,
-boss phase by aura, coalescing, recomposition, scopes), `src/tests.rs` (matrix in every phase, pause, system order,
+boss phase by aura, coalescing, recomposition, scopes),
+`src/combat/tests.rs` (task 1.4.1 over content/base plus the
+`tests/packs/combat` layer: the hand-computed 1v1 timeline, setup order and
+values, ATB periods and haste, casts, cast-time mod, fizzles, stuns, regen
+and payouts, every base pack fighting 600 ticks, the tick-table hookup), `src/tests.rs` (matrix in every phase, pause, system order,
 snapshot purity, autosave), `tests/determinism.rs` (same script → same
 hashes, invalid command → unchanged hash). `just test-wasm` runs
 `tests/determinism.rs` natively and as `wasm32-wasip1` under Node

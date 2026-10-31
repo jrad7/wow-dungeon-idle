@@ -1,0 +1,11 @@
+{
+  "kind": "pack",
+  "items": [
+    { "id": "pack:test.dummy", "units": [ { "creature": "creature:test.dummy" } ], "opening_auras": ["aura:test.steady"] },
+    { "id": "pack:test.caster", "units": [ { "creature": "creature:test.caster" } ], "opening_auras": ["aura:test.steady"] },
+    { "id": "pack:test.rabble", "units": [
+        { "creature": "creature:test.rabble" },
+        { "creature": "creature:test.rabble", "row": "back" }
+      ], "opening_auras": ["aura:test.steady"] }
+  ]
+}

@@ -132,6 +132,8 @@ pub struct Unit {
     pub forced_target: Option<(UnitId, Tick)>,
     /// The targets chosen when the current cast started; resolved at its end.
     pub cast_targets: Vec<UnitId>,
+    /// Mana regen's division remainder, in `1/10000` of a point (spec 04 §3.6).
+    pub regen_carry: u32,
 }
 
 impl Unit {

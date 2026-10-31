@@ -1,0 +1,12 @@
+{
+  "kind": "gambit",
+  "items": [
+    { "id": "gambit:creature.test_dummy.default",
+      "gambits": [ { "priority": 90, "condition": "always", "ability": "basic_attack", "target": "highest_threat_enemy" } ] },
+    { "id": "gambit:creature.test_caster.default",
+      "gambits": [
+        { "priority": 10, "condition": "always", "ability": "ability:test.slow_bolt", "target": "highest_threat_enemy" },
+        { "priority": 90, "condition": "always", "ability": "basic_attack", "target": "highest_threat_enemy" }
+      ] }
+  ]
+}
