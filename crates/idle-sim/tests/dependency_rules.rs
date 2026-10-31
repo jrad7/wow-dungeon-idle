@@ -3,7 +3,8 @@
 //! Spec 01 §12 asks for this test so a stray dependency fails CI, not just
 //! review. Reads `Cargo.lock`, which lists every package with its normal,
 //! build, and dev dependencies; workspace crates are the ones with no
-//! `source`. Tags: ARCH-001, ARCH-010, ARCH-020, ARCH-082.
+//! `source`. The sim crates must not reach an OS entropy source either.
+//! Tags: ARCH-001, ARCH-010, ARCH-020, ARCH-022, ARCH-062, ARCH-082.
 
 // Test-only file I/O: this reads the lock file, it is not sim code.
 #![allow(clippy::disallowed_methods)]
@@ -26,6 +27,17 @@ const ALLOWED_EDGES: &[(&str, &[&str])] = &[
 /// idle-headless is "pure Rust, bin").
 const PURE_CRATES: &[&str] = &["idle-content", "idle-sim", "idle-render", "idle-headless"];
 const BANNED_PREFIXES: &[&str] = &["bevy", "wenilla", "benilla"];
+
+/// Entropy sources the sim crates must not reach through any path. The only
+/// nondeterminism allowed into `idle-sim` is the seed, commands, and the
+/// wall-clock argument to offline simulation ([ARCH-022]); RNG is
+/// `rand_pcg` seeded from the save ([ARCH-062]). rand_core 0.10 moved OS
+/// entropy (`SysRng`, the old `OsRng`/`from_os_rng`) into `getrandom`, so
+/// keeping that crate out of the graph keeps OS entropy out of the sim.
+/// Scoped to the sim crates (CLAUDE.md "Sim purity"): the front ends may
+/// need entropy to pick a seed for a new save.
+const ENTROPY_FREE_CRATES: &[&str] = &["idle-content", "idle-sim"];
+const ENTROPY_PREFIXES: &[&str] = &["getrandom"];
 
 struct Package {
     in_workspace: bool,
@@ -137,8 +149,23 @@ fn edge_violations(packages: &BTreeMap<String, Package>) -> Vec<String> {
 
 /// Paths from a pure crate to a banned package, one per banned package.
 fn purity_violations(packages: &BTreeMap<String, Package>) -> Vec<String> {
+    reach_violations(packages, PURE_CRATES, BANNED_PREFIXES)
+}
+
+/// Paths from a sim crate to an OS entropy source, one per package.
+fn entropy_violations(packages: &BTreeMap<String, Package>) -> Vec<String> {
+    reach_violations(packages, ENTROPY_FREE_CRATES, ENTROPY_PREFIXES)
+}
+
+/// Paths from each of `roots` to every package whose name starts with one
+/// of `banned`, one path per (root, package).
+fn reach_violations(
+    packages: &BTreeMap<String, Package>,
+    roots: &[&str],
+    banned: &[&str],
+) -> Vec<String> {
     let mut violations = Vec::new();
-    for root in PURE_CRATES {
+    for root in roots {
         // Transitive closure from `root`, remembering one parent per node so
         // a violation names the path that pulled the banned crate in.
         let mut parent: BTreeMap<&str, &str> = BTreeMap::new();
@@ -156,7 +183,7 @@ fn purity_violations(packages: &BTreeMap<String, Package>) -> Vec<String> {
             }
         }
         for name in &seen {
-            if BANNED_PREFIXES.iter().any(|p| name.starts_with(p)) {
+            if banned.iter().any(|p| name.starts_with(p)) {
                 let mut path = vec![*name];
                 while let Some(up) = parent.get(path[path.len() - 1]) {
                     path.push(up);
@@ -187,6 +214,17 @@ fn pure_crates_never_reach_bevy_or_wenilla() {
     assert!(
         violations.is_empty(),
         "pure crate reaches a banned crate:\n{}",
+        violations.join("\n")
+    );
+}
+
+// [ARCH-022] [ARCH-062]
+#[test]
+fn sim_crates_never_reach_os_entropy() {
+    let violations = entropy_violations(&lock());
+    assert!(
+        violations.is_empty(),
+        "sim crate reaches an OS entropy source:\n{}",
         violations.join("\n")
     );
 }
@@ -353,4 +391,57 @@ source = "registry+x"
         purity.contains(&"idle-headless -> bevy".to_owned()),
         "{purity:?}"
     );
+}
+
+// [ARCH-022] [ARCH-062] A planted getrandom path from the sim crates is
+// reported, whether direct or through the RNG crates (as rand_core's
+// `os_rng` feature would add); the front ends may reach it.
+#[test]
+fn planted_getrandom_path_is_detected() {
+    let text = r#"
+[[package]]
+name = "idle-content"
+dependencies = ["getrandom 0.3.3"]
+
+[[package]]
+name = "idle-sim"
+dependencies = ["idle-content", "rand_pcg 0.10.2"]
+
+[[package]]
+name = "idle-headless"
+dependencies = ["idle-sim", "getrandom 0.3.3"]
+
+[[package]]
+name = "rand_pcg"
+version = "0.10.2"
+source = "registry+x"
+dependencies = ["rand_core"]
+
+[[package]]
+name = "rand_core"
+version = "0.10.1"
+source = "registry+x"
+dependencies = ["getrandom"]
+
+[[package]]
+name = "getrandom"
+version = "0.3.3"
+source = "registry+x"
+"#;
+    let entropy = entropy_violations(&parse_lock(text));
+    assert!(
+        entropy.contains(&"idle-content -> getrandom".to_owned()),
+        "{entropy:?}"
+    );
+    assert!(
+        entropy
+            .iter()
+            .any(|v| v.starts_with("idle-sim -> ") && v.ends_with(" -> getrandom")),
+        "{entropy:?}"
+    );
+    assert!(
+        !entropy.iter().any(|v| v.starts_with("idle-headless")),
+        "{entropy:?}"
+    );
+    assert_eq!(entropy.len(), 2, "{entropy:?}");
 }
