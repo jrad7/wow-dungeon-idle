@@ -21,7 +21,7 @@ the Phase 1 "game" and the way agents verify sim work without a GPU.
 | `balance-check [--reports DIR] [--targets FILE] [--content DIR] [--strict]` | latest unmodified report (no `modifiers`) per (dungeon, preset) vs `balance/targets.json`: `pass`/`warn`/`missing`/`skip` per line; derived metrics `<map>.max_share_bp`, `<by_spec>.dps_spread_bp`; exit 0 unless `--strict` and a warn or missing | 1.9.3 |
 | `balance-diff A B [--targets FILE] [--content DIR]` | per-metric A, B, delta and B's target band | 1.9.3 |
 | `balance-verify REPORT [--presets DIR] [--content DIR] [--jobs N]` | re-runs a report's simulation; exit 1 if any number differs or the content hash changed | 1.9.3 |
-| `schema [--out DIR]` | writes `<kind>.schema.json` per content kind and `pack.json.schema.json` (default `schemas/`, committed; `just schema` fails if it is stale) | 1.1.1 |
+| `schema [--out DIR]` | writes `<kind>.schema.json` per content kind and `pack.json.schema.json` (default `schemas/`, committed) and deletes any other `*.schema.json` there, so a removed kind's schema does not linger; `just schema` fails if it is stale | 1.1.1 |
 
 Tests: `tests/validate.rs`, `tests/play.rs` (scripted stdin: an RFC run played by hand, save, 8 h away, load, equip; an auto-pick wipe; pause; rejected commands; saves on quit/end of input; auto-pick answers hub recruits; real-time pacing), `tests/run_replay.rs` (run → script → replay
 hashes; cross-process replay stdout equal; golden statuses; the

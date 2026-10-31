@@ -92,12 +92,13 @@ fn schema(args: &[String]) -> Result<()> {
         _ => bail!("schema: expected `[--out DIR]`\n{USAGE}"),
     };
     std::fs::create_dir_all(&out).with_context(|| format!("creating {}", out.display()))?;
-    let mut written = 0;
+    let mut names = vec!["pack.json.schema.json".to_owned()];
     let mut result = Ok(());
     idle_content::for_each_file_schema(|kind, schema| {
         if result.is_ok() {
-            result = write_json(&out.join(format!("{kind}.schema.json")), &schema);
-            written += 1;
+            let name = format!("{kind}.schema.json");
+            result = write_json(&out.join(&name), &schema);
+            names.push(name);
         }
     });
     result?;
@@ -105,11 +106,29 @@ fn schema(args: &[String]) -> Result<()> {
         &out.join("pack.json.schema.json"),
         &idle_content::manifest_schema(),
     )?;
+    // A schema left behind by a removed kind is stale: delete it, so
+    // `just schema` sees the change ([CONTENT-022]).
+    let mut removed = Vec::new();
+    for entry in std::fs::read_dir(&out).with_context(|| format!("reading {}", out.display()))? {
+        let path = entry?.path();
+        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        if name.ends_with(".schema.json") && !names.iter().any(|n| n == name) {
+            std::fs::remove_file(&path).with_context(|| format!("removing {}", path.display()))?;
+            removed.push(name.to_owned());
+        }
+    }
+    removed.sort();
     println!(
-        "wrote {} schemas ({written} kinds + pack.json) to {}",
-        written + 1,
+        "wrote {} schemas ({} kinds + pack.json) to {}",
+        names.len(),
+        names.len() - 1,
         out.display()
     );
+    for name in removed {
+        println!("removed stale {name}");
+    }
     Ok(())
 }
 

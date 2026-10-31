@@ -66,8 +66,10 @@ errors; partial loads are never returned.
   `[GUILD-014]`), `RarityTable::get`, `RoleTable::get`.
 
 Tests: `tests/round_trip.rs` round-trips one fixture per kind
-(`tests/fixtures/<kind>.json`, which together use every closed-set variant)
-and checks id, kind, unknown-field, and float rejection. `tests/loader.rs`
+(`tests/fixtures/<kind>.json`, which together use every closed-set variant;
+the coverage tests read each set's variants from the emitted schema and walk
+the fixture alongside it, so a variant counts only where its type appears,
+not as a tag or field name) and checks id, kind, unknown-field, and float rejection. `tests/loader.rs`
 loads `tests/packs/valid/` (the smallest strict-clean pack), layers
 `tests/packs/broken/` over it and requires exactly the listed errors, and
 covers overrides, layering, keys, and hash stability.

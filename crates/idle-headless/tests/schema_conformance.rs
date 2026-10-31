@@ -194,3 +194,30 @@ fn hand_edited_schema_rejects_fixture() {
         serde_json::from_str(&kind.replace("\"ability\"", "\"abilities\"")).unwrap();
     assert!(!errors(&renamed, &fixture).is_empty());
 }
+
+// [CONTENT-022] `schema --out` deletes a `*.schema.json` no kind emits (a
+// removed kind's leftover), so `just schema`'s staleness check sees it; other
+// files in the directory are left alone.
+#[test]
+fn schema_command_removes_stale_schemas() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("schema_stale");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("removed_kind.schema.json"), "{}").unwrap();
+    std::fs::write(dir.join("notes.txt"), "keep").unwrap();
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_idle-headless"))
+        .args(["schema", "--out"])
+        .arg(&dir)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(out.status.success(), "{stdout}");
+    assert!(
+        stdout.contains("removed stale removed_kind.schema.json"),
+        "{stdout}"
+    );
+    assert!(!dir.join("removed_kind.schema.json").exists());
+    assert!(dir.join("notes.txt").exists());
+    assert!(dir.join("ability.schema.json").exists());
+    assert!(dir.join("pack.json.schema.json").exists());
+}

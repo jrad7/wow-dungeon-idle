@@ -117,7 +117,8 @@ smoke:
     @just _pending "Phase 4 (idle-app stub-renderer smoke, [PRES-110])"
 
 # [CONTENT-022] regenerate the committed per-kind JSON Schemas; fails when
-# that changes the tree (commit the regenerated schemas/ with the type change).
+# that changes the tree (commit the regenerated schemas/ with the type change;
+# a removed kind's schema is deleted, which also counts as a change).
 schema:
     cargo run -q -p idle-headless -- schema --out schemas
     @test -z "$(git status --porcelain -- schemas)" || { echo "schema: schemas/ changed; commit the regenerated files [CONTENT-022]"; git status --short -- schemas; exit 1; }

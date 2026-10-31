@@ -75,158 +75,219 @@ fn every_kind_has_a_fixture_and_a_round_trip() {
     assert_eq!(fixtures, kinds);
 }
 
-/// Every externally tagged variant name and unit string in `value`.
-fn tags_in(value: &Value, out: &mut BTreeSet<String>) {
-    match value {
-        Value::String(s) => {
-            out.insert(s.clone());
+/// `kind`'s emitted JSON Schema (spec 09 §13), as a JSON value.
+fn schema_of(kind: &str) -> Value {
+    let mut found = None;
+    for_each_file_schema(|k, schema| {
+        if k == kind {
+            found = Some(serde_json::to_value(&schema).unwrap());
         }
-        Value::Array(items) => items.iter().for_each(|v| tags_in(v, out)),
+    });
+    found.unwrap_or_else(|| panic!("no schema for kind {kind}"))
+}
+
+/// `#/$defs/<name>` of a `$ref` node, if it is one.
+fn ref_name(node: &Value) -> Option<&str> {
+    node.get("$ref")?.as_str()?.strip_prefix("#/$defs/")
+}
+
+/// The `oneOf`/`anyOf` branches of a schema node (empty if it has none).
+fn branches(node: &Value) -> &[Value] {
+    node.get("oneOf")
+        .or_else(|| node.get("anyOf"))
+        .and_then(Value::as_array)
+        .map_or(&[], Vec::as_slice)
+}
+
+/// The externally tagged key of a branch: an object with exactly one
+/// property, which is required.
+fn tag_key(branch: &Value) -> Option<&str> {
+    let props = branch.get("properties")?.as_object()?;
+    let required = branch.get("required")?.as_array()?;
+    match (props.len(), required.as_slice()) {
+        (1, [Value::String(key)]) if props.contains_key(key) => Some(key),
+        _ => None,
+    }
+}
+
+/// The variant names of a branch: its unit strings, its tag key, or (for an
+/// untagged branch) its position `#i`.
+fn branch_names(branch: &Value, i: usize) -> Vec<String> {
+    if let Some(values) = branch.get("enum").and_then(Value::as_array) {
+        return values.iter().map(variant_name).collect();
+    }
+    if let Some(value) = branch.get("const") {
+        return vec![variant_name(value)];
+    }
+    if let Some(key) = tag_key(branch) {
+        return vec![key.to_owned()];
+    }
+    vec![format!("#{i}")]
+}
+
+fn variant_name(value: &Value) -> String {
+    value
+        .as_str()
+        .map_or_else(|| value.to_string(), str::to_owned)
+}
+
+/// Every variant of the closed set `$defs/<def>`, read from the schema.
+fn variants_of(schema: &Value, def: &str) -> BTreeSet<String> {
+    let node = &schema["$defs"][def];
+    let mut out = BTreeSet::new();
+    if let Some(values) = node.get("enum").and_then(Value::as_array) {
+        out.extend(values.iter().map(variant_name));
+    }
+    for (i, branch) in branches(node).iter().enumerate() {
+        out.extend(branch_names(branch, i));
+    }
+    out
+}
+
+/// Whether `value` has the shape of schema `node` (shallow: enum, const,
+/// tag key, and JSON type). Enough to pick the branch serde would take.
+fn admits(root: &Value, node: &Value, value: &Value) -> bool {
+    if let Some(def) = ref_name(node) {
+        return admits(root, &root["$defs"][def], value);
+    }
+    if let Some(values) = node.get("enum").and_then(Value::as_array) {
+        return values.contains(value);
+    }
+    if let Some(c) = node.get("const") {
+        return c == value;
+    }
+    let alts = branches(node);
+    if !alts.is_empty() {
+        return alts.iter().any(|b| admits(root, b, value));
+    }
+    if let Some(key) = tag_key(node) {
+        return value
+            .as_object()
+            .is_some_and(|m| m.len() == 1 && m.contains_key(key));
+    }
+    let types: Vec<&str> = match node.get("type") {
+        Some(Value::String(t)) => vec![t.as_str()],
+        Some(Value::Array(ts)) => ts.iter().filter_map(Value::as_str).collect(),
+        _ => return true,
+    };
+    types.iter().any(|t| match *t {
+        "string" => value.is_string(),
+        "object" => value.is_object(),
+        "array" => value.is_array(),
+        "integer" => value.is_i64() || value.is_u64(),
+        "number" => value.is_number(),
+        "boolean" => value.is_boolean(),
+        "null" => value.is_null(),
+        _ => true,
+    })
+}
+
+/// Walks `value` alongside schema `node` and records `(def, variant)` for
+/// every closed-set variant the value takes, at the position the schema
+/// gives it. `def` is set only while at the top of a `$defs` entry, so a
+/// string or key elsewhere (a tag, a field name) never counts.
+fn walk(
+    root: &Value,
+    node: &Value,
+    def: Option<&str>,
+    value: &Value,
+    out: &mut BTreeSet<(String, String)>,
+) {
+    if let Some(name) = ref_name(node) {
+        return walk(root, &root["$defs"][name], Some(name), value, out);
+    }
+    for part in node
+        .get("allOf")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        walk(root, part, def, value, out);
+    }
+    if let Some(values) = node.get("enum").and_then(Value::as_array)
+        && values.contains(value)
+        && let Some(def) = def
+    {
+        out.insert((def.to_owned(), variant_name(value)));
+    }
+    // An untagged or externally tagged enum: serde takes the first branch
+    // that fits, so record and descend into that one only.
+    if let Some((i, branch)) = branches(node)
+        .iter()
+        .enumerate()
+        .find(|(_, b)| admits(root, b, value))
+    {
+        if let Some(def) = def {
+            for name in branch_names(branch, i) {
+                let unit = branch.get("enum").or_else(|| branch.get("const")).is_some();
+                if !unit || variant_name(value) == name {
+                    out.insert((def.to_owned(), name));
+                }
+            }
+        }
+        walk(root, branch, None, value, out);
+    }
+    match value {
         Value::Object(map) => {
+            let props = node.get("properties").and_then(Value::as_object);
+            let extra = node.get("additionalProperties").filter(|a| a.is_object());
             for (k, v) in map {
-                out.insert(k.clone());
-                tags_in(v, out);
+                if let Some(sub) = props.and_then(|p| p.get(k)).or(extra) {
+                    walk(root, sub, None, v, out);
+                }
+            }
+        }
+        Value::Array(items) => {
+            if let Some(sub) = node.get("items").filter(|i| i.is_object()) {
+                items.iter().for_each(|v| walk(root, sub, None, v, out));
             }
         }
         _ => {}
     }
 }
 
-fn assert_covered(kind: &str, names: &[&str]) {
+/// The variants of each closed set `defs` that `file` never takes, by def.
+fn uncovered(kind: &str, file: &Value, defs: &[&str]) -> Vec<(String, String)> {
+    let schema = schema_of(kind);
     let mut seen = BTreeSet::new();
-    tags_in(&serde_json::from_str(&fixture(kind)).unwrap(), &mut seen);
-    let missing: Vec<_> = names.iter().filter(|n| !seen.contains(**n)).collect();
+    walk(&schema, &schema, None, file, &mut seen);
+    let mut missing = Vec::new();
+    for def in defs {
+        let all = variants_of(&schema, def);
+        assert!(!all.is_empty(), "{kind} schema has no closed set `{def}`");
+        for name in all {
+            if !seen.contains(&((*def).to_owned(), name.clone())) {
+                missing.push(((*def).to_owned(), name));
+            }
+        }
+    }
+    missing
+}
+
+/// Every variant of each closed set `defs` (variant lists derived from the
+/// emitted schema) appears in `kind`'s fixture at a site of that type.
+fn assert_covered(kind: &str, defs: &[&str]) {
+    let file = serde_json::from_str(&fixture(kind)).unwrap();
+    let missing = uncovered(kind, &file, defs);
     assert!(missing.is_empty(), "{kind} fixture lacks {missing:?}");
 }
 
-// [ABIL-010] the closed effect set, all in the ability fixture.
+// [ABIL-010] the closed effect and targeting sets, all in the ability fixture.
 #[test]
 fn fixtures_cover_every_effect() {
-    assert_covered(
-        "ability",
-        &[
-            "damage",
-            "heal",
-            "apply_aura",
-            "remove_aura",
-            "taunt",
-            "modify_resource",
-            "interrupt",
-            "flee",
-            "resurrect",
-            "summon",
-            "trigger_ability",
-            "activate",
-            "modify_threat",
-            "chance",
-            "conditional",
-            "single",
-            "side",
-            "self_only",
-            "dead_ally",
-        ],
-    );
+    assert_covered("ability", &["Effect", "Targeting"]);
 }
 
 // [ABIL-027] [ABIL-060] spec 05 §4: every modifier, flag, and trigger event.
 #[test]
 fn fixtures_cover_every_modifier_and_trigger() {
-    assert_covered(
-        "aura",
-        &[
-            "stat_add",
-            "stat_mult",
-            "damage_done",
-            "damage_taken",
-            "healing_done",
-            "healing_taken",
-            "threat_mod",
-            "atb_rate",
-            "crit_add",
-            "resource_regen",
-            "cost_mod",
-            "cooldown_mod",
-            "cast_time_mod",
-            "absorb",
-            "restore_mod",
-            "reward_mod",
-            "encounter_rate_mod",
-            "flag",
-            "gambit",
-            "gambit_override",
-            "untargetable",
-            "immune",
-            "cannot_flee",
-            "no_resurrect",
-            "inactive",
-            "stunned",
-            "asleep",
-            "feared",
-            "no_variance",
-            "on_hit",
-            "on_crit",
-            "on_damaged",
-            "on_healed",
-            "on_hp_below_bp",
-            "on_ally_died",
-            "on_enemy_died",
-            "on_kill",
-            "on_combat_start",
-            "on_combat_end",
-            "on_expire",
-            "on_stack_max",
-            "on_tick",
-        ],
-    );
+    assert_covered("aura", &["Modifier", "UnitFlag", "TriggerEvent"]);
 }
 
 // [COMBAT-070] [COMBAT-071] every condition and target selector.
 #[test]
 fn fixtures_cover_every_condition_and_selector() {
-    assert_covered(
-        "gambit",
-        &[
-            "always",
-            "ally_hp_below_bp",
-            "self_hp_below_bp",
-            "self_hp_above_bp",
-            "self_resource_below_bp",
-            "self_resource_above_bp",
-            "enemy_count_gte",
-            "ally_count_gte",
-            "aura_missing_on",
-            "aura_present_on",
-            "aura_stacks_below",
-            "target_is_casting",
-            "is_boss_fight",
-            "enemy_not_targeting_self",
-            "combat_tick_gte",
-            "enemy_hp_below_bp",
-            "cooldown_ready",
-            "not",
-            "all_of",
-            "any_of",
-            "self",
-            "tank",
-            "lowest_hp_ally",
-            "lowest_hp_ally_bp",
-            "random_ally",
-            "aura_missing_ally",
-            "all_allies",
-            "dead_ally",
-            "highest_threat_enemy",
-            "lowest_hp_enemy",
-            "highest_hp_enemy",
-            "random_enemy",
-            "casting_enemy",
-            "boss_enemy",
-            "enemy_targeting_other",
-            "aura_missing_enemy",
-            "all_enemies",
-            "enemies_up_to",
-            "basic_attack",
-        ],
-    );
+    assert_covered("gambit", &["Condition", "TargetSelector", "AbilityRef"]);
 }
 
 // [RUN-013] every event outcome primitive; spec 06 §3.4 every node.
@@ -234,26 +295,9 @@ fn fixtures_cover_every_condition_and_selector() {
 fn fixtures_cover_every_outcome_and_node() {
     assert_covered(
         "event",
-        &[
-            "apply_aura",
-            "loot",
-            "gold",
-            "heal",
-            "fight",
-            "offer_boon",
-            "vendor",
-            "nothing",
-            "party",
-            "member",
-            "run",
-            "party_has_class",
-            "party_has_role",
-            "gold_at_least_copper",
-            "gold_copper",
-            "hp_bp",
-        ],
+        &["Outcome", "OutcomeScope", "Requirement", "EventCost"],
     );
-    assert_covered("dungeon", &["boss", "event", "shrine", "chest", "exit"]);
+    assert_covered("dungeon", &["Node", "BossNode"]);
     let dm = round_trip::<DungeonDef>().items.remove(0);
     let nodes: Vec<_> = dm.segments.iter().filter_map(|s| s.node.clone()).collect();
     use idle_content::run::{BossNode, Node};
@@ -268,17 +312,61 @@ fn fixtures_cover_every_outcome_and_node() {
 // [SIM-041] the policy fixture names a rule list for every ChoiceKind.
 #[test]
 fn policy_fixture_covers_every_choice_kind() {
-    assert_covered(
-        "policy",
-        &[
-            "boon_pick",
-            "event_decision",
-            "vendor",
-            "starter_trait",
-            "invite",
-            "offline_recruit",
-            "talent_pick",
-        ],
+    assert_covered("policy", &["ChoiceKind"]);
+}
+
+/// Removes the first array element (at any depth) that is an object keyed
+/// by `key`.
+fn remove_tagged(value: &mut Value, key: &str) -> bool {
+    match value {
+        Value::Array(items) => {
+            if let Some(i) = items.iter().position(|v| {
+                v.as_object()
+                    .is_some_and(|m| m.len() == 1 && m.contains_key(key))
+            }) {
+                items.remove(i);
+                return true;
+            }
+            items.iter_mut().any(|v| remove_tagged(v, key))
+        }
+        Value::Object(map) => map.values_mut().any(|v| remove_tagged(v, key)),
+        _ => false,
+    }
+}
+
+// [ABIL-010] [COMBAT-070] a variant counts only at its own site: a tag, field
+// name, or other enum with the same spelling does not cover it.
+#[test]
+fn coverage_ignores_names_outside_their_site() {
+    let mut ability: Value = serde_json::from_str(&fixture("ability")).unwrap();
+    while remove_tagged(&mut ability, "heal") {}
+    ability["items"][0]["tags"] = serde_json::json!(["heal", "side", "single"]);
+    assert_eq!(
+        uncovered("ability", &ability, &["Effect"]),
+        vec![("Effect".to_owned(), "heal".to_owned())]
+    );
+    // `side` is a Targeting variant and also an Effect/`Side` field name.
+    for item in ability["items"].as_array_mut().unwrap() {
+        if item["targeting"].get("side").is_some() {
+            item["targeting"] = serde_json::json!("self_only");
+        }
+    }
+    assert_eq!(
+        uncovered("ability", &ability, &["Targeting"]),
+        vec![("Targeting".to_owned(), "side".to_owned())]
+    );
+    // `self` is both a ConditionWho and a TargetSelector unit string.
+    let gambit: Value = serde_json::from_str(&fixture("gambit")).unwrap();
+    let mut text = gambit.to_string();
+    text = text.replace(r#""target":"self""#, r#""target":"tank""#);
+    let gambit: Value = serde_json::from_str(&text).unwrap();
+    assert!(
+        text.contains(r#""self""#),
+        "fixture still names `self` elsewhere"
+    );
+    assert_eq!(
+        uncovered("gambit", &gambit, &["TargetSelector"]),
+        vec![("TargetSelector".to_owned(), "self".to_owned())]
     );
 }
 
