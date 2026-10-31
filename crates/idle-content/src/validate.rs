@@ -690,7 +690,9 @@ impl V<'_> {
                 }
             }
             for class in race.allowed_classes.iter().filter_map(|c| t.by_id(c)) {
-                for spec in &class.specs {
+                // Generation draws specs by `gen_weight` (spec 07 §3.4
+                // step 2), so a weight-0 spec cannot fill its role.
+                for spec in class.specs.iter().filter(|s| s.gen_weight > 0) {
                     coverage.insert((race.faction, spec.role));
                 }
             }
@@ -819,6 +821,11 @@ impl V<'_> {
             let id = t.dungeons.id_of(k);
             if dg.segments.is_empty() {
                 self.err(id, f("segments"), "needs at least one segment");
+            }
+            // Hero generation clamps levels into this range (spec 07 §3.4
+            // step 4); an inverted range has no level in it.
+            if dg.level_range[0] > dg.level_range[1] {
+                self.err(id, f("level_range"), "the low end exceeds the high end");
             }
             let exits: Vec<usize> = dg
                 .segments
@@ -1514,7 +1521,6 @@ impl V<'_> {
         }
     }
 
-    /// Auras nothing refers to ([CONTENT-023]).
     /// Spec 07 §3.4 step 7 (`[GUILD-014]`, `[GUILD-031]`): a rarity's stat
     /// multiplier reaches the hero through the permanent aura
     /// `aura:rarity.<rarity>`, whose every `stat_mult` must equal
@@ -1562,6 +1568,7 @@ impl V<'_> {
         }
     }
 
+    /// Auras nothing refers to ([CONTENT-023]).
     fn unused(&mut self) {
         let t = self.t;
         let unused: Vec<&str> = t

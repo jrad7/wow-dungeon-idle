@@ -52,16 +52,23 @@ pub(crate) fn generate_heroes(
         .iter()
         .filter_map(|h| content.by_id(&h.spec).map(|s| s.role))
         .collect();
-    let base = if gx.chosen.is_empty() {
-        gx.fallback_level
+    // `base` is the floor of the chosen heroes' mean; `floor_level` is the
+    // lowest level within `level_jitter` of the mean itself
+    // (`ceil(mean) - jitter`), so a fractional mean never lets `base -
+    // jitter` fall further than that (`[GUILD-012]`).
+    let jitter = i16::from(content.tuning().guild.level_jitter);
+    let (base, floor_level) = if gx.chosen.is_empty() {
+        let b = gx.fallback_level;
+        (b, i16::from(b) - jitter)
     } else {
         let sum: u32 = gx.chosen.iter().map(|h| u32::from(h.level)).sum();
         let n = u32::try_from(gx.chosen.len()).unwrap_or(u32::MAX);
-        u8::try_from(sum / n).unwrap_or(u8::MAX)
+        let ceil = i16::try_from(sum.div_ceil(n)).unwrap_or(i16::MAX);
+        (u8::try_from(sum / n).unwrap_or(u8::MAX), ceil - jitter)
     };
     let mut out = Vec::with_capacity(usize::from(count));
     for _ in 0..count {
-        let hero = one(content, rng, ids, &mut gx, &roles, base);
+        let hero = one(content, rng, ids, &mut gx, &roles, base, floor_level);
         if let Some(spec) = content.by_id(&hero.spec) {
             roles.push(spec.role);
         }
@@ -79,6 +86,7 @@ fn one(
     gx: &mut GenContext<'_>,
     roles: &[Role],
     base: u8,
+    floor_level: i16,
 ) -> Hero {
     let gt = &content.tuning().guild;
     // 1. Role fill (`[GUILD-011]`).
@@ -134,13 +142,17 @@ fn one(
         .filter(|r| r.allowed_classes.contains(&class.id))
         .collect();
     let race = fits[rng.range(Stream::HeroGen, "race", 0..=fits.len() - 1)];
-    // 4. Level: the base ± `level_jitter`, inside the dungeon's range
-    //    (`[GUILD-012]`).
+    // 4. Level: the base ± `level_jitter`, no lower than `floor_level`,
+    //    then inside the dungeon's range (`[GUILD-012]`).
     let [lo, hi] = content.get(gx.dungeon).level_range;
     let j = i16::from(gt.level_jitter);
     let jitter = rng.range(Stream::HeroGen, "level", -j..=j);
-    let level = u8::try_from((i16::from(base) + jitter).clamp(i16::from(lo), i16::from(hi)))
-        .expect("clamped to u8 bounds");
+    let level = u8::try_from(
+        (i16::from(base) + jitter)
+            .max(floor_level)
+            .clamp(i16::from(lo), i16::from(hi)),
+    )
+    .expect("clamped to u8 bounds");
     // 5. Rarity.
     let rw = &gt.rarity_weights_bp;
     let rarity = rng

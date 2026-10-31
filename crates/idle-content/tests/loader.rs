@@ -346,6 +346,40 @@ fn faction_role_coverage() {
     );
 }
 
+// Spec 07 §5.1, [GUILD-011] (review of 1.6.1): generation draws specs by
+// `gen_weight`, so a role whose only specs weigh 0 cannot be filled; the
+// pack is rejected instead of the role fill failing at run time.
+#[test]
+fn faction_role_coverage_needs_a_generatable_spec() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "classes/priest.json", |v| {
+        v["items"][0]["specs"][0]["gen_weight"] = serde_json::json!(0);
+    });
+    let errs = errors_of(load_files(&files));
+    assert!(!errs.is_empty(), "a pack with no generatable healer loads");
+    assert!(
+        errs.iter()
+            .all(|e| e.contains("race can play a Healer spec")),
+        "{errs:?}"
+    );
+}
+
+// Spec 07 §3.4 step 4, [GUILD-012] (review of 1.6.1): generation clamps a
+// random's level into `level_range`, so an inverted range is rejected.
+#[test]
+fn dungeon_level_range_is_ordered() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "dungeons/rfc/dungeon.json", |v| {
+        v["items"][0]["level_range"] = serde_json::json!([3, 1]);
+    });
+    let errs = errors_of(load_files(&files));
+    assert_eq!(errs.len(), 1, "{errs:?}");
+    assert!(
+        errs[0].contains("level_range: the low end exceeds the high end"),
+        "{errs:?}"
+    );
+}
+
 // Spec 07 §5.1: trait pool sizes.
 #[test]
 fn trait_pools_need_enough_traits() {

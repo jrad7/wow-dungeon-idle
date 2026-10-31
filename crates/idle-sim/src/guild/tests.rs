@@ -199,6 +199,31 @@ fn ten_thousand_parties() {
     }
 }
 
+// [GUILD-012] (review of 1.6.1) With a fractional party average (15 and
+// 16: 15.5, inside RFC's range), no random lands more than `level_jitter`
+// from it: the floor base 15 with a jitter of -1 would give 14, 1.5 away.
+#[test]
+fn level_stays_within_jitter_of_a_fractional_average() {
+    let db = content();
+    let j = i32::from(db.tuning().guild.level_jitter);
+    let tank = chosen("spec:warrior.protection", 15, 1);
+    let healer = chosen("spec:priest.holy", 16, 2);
+    let party = [&tank, &healer];
+    let (sum, n) = (15 + 16, 2);
+    let mut rng = Rng::new(7);
+    let mut ids = IdCounters::default();
+    let mut seen = BTreeSet::new();
+    for _ in 0..500 {
+        for h in generate(&db, &mut rng, &mut ids, Faction::Horde, &party) {
+            // |level - sum/n| <= j, in integers.
+            let d = (i32::from(h.level) * n - sum).abs();
+            assert!(d <= j * n, "[GUILD-012] level {} vs average 15.5", h.level);
+            seen.insert(h.level);
+        }
+    }
+    assert_eq!(seen, BTreeSet::from([15, 16]));
+}
+
 // [GUILD-010] Generation is a function of the seed: the same seed gives
 // the same heroes, another seed different ones, and the output for seed 1
 // is pinned (spec 07 §8 golden). If this fails, the draw order of §3.4

@@ -68,13 +68,25 @@ fn equip_rules() {
 fn score_follows_weights() {
     let db = db();
     let fire = db.key(&SpecId::new("spec:mage.fire").unwrap()).unwrap();
-    let plain = score(&db, item(&db, "cloth_robe"), fire);
-    let green = score(&db, item(&db, "cloth_robe_green"), fire);
-    let blue = score(&db, item(&db, "cloth_robe_blue"), fire);
+    let plain = score(&db, item(&db, "cloth_robe"), fire, 13);
+    let green = score(&db, item(&db, "cloth_robe_green"), fire, 13);
+    let blue = score(&db, item(&db, "cloth_robe_blue"), fire, 13);
     assert!(
         plain > 0 && plain < green && green < blue,
         "{plain} {green} {blue}"
     );
+}
+
+// [PROG-040] (review of 1.6.1) `score()` is 0 for an item the hero cannot
+// equip: mail on a mage, an axe a mage cannot wield, a robe above its level.
+#[test]
+fn score_is_zero_when_the_hero_cannot_equip() {
+    let db = db();
+    let fire = db.key(&SpecId::new("spec:mage.fire").unwrap()).unwrap();
+    assert_eq!(score(&db, item(&db, "mail_hauberk"), fire, 13), 0);
+    assert_eq!(score(&db, item(&db, "axe"), fire, 13), 0);
+    assert_eq!(score(&db, item(&db, "cloth_robe_blue"), fire, 12), 0);
+    assert!(score(&db, item(&db, "cloth_robe_blue"), fire, 13) > 0);
 }
 
 fn kit(db: &ContentDb, seed: u64, rarity: Rarity) -> std::collections::BTreeMap<Slot, String> {
@@ -148,5 +160,43 @@ fn starter_kits() {
             got.abs_diff(want) <= 800,
             "{rarity:?} chest fill {got} vs {want}"
         );
+    }
+}
+
+// [PROG-042] Review of 1.6.1: a starter kit obeys the spec 08 §3.4 equip
+// rules, so a two-hander in the main hand leaves the off hand empty. A
+// level-13 Protection Warrior's best main hand in the gear layer is the
+// staff (two-hand, first of the tied scores).
+#[test]
+fn two_hander_leaves_the_off_hand_empty() {
+    use idle_content::progression::SlotKind;
+    let db = db();
+    let prot = db
+        .key(&SpecId::new("spec:warrior.protection").unwrap())
+        .unwrap();
+    for seed in 0..50 {
+        let mut rng = Rng::new(seed);
+        let mut ids = IdCounters::default();
+        let gear = roll_random_gear(
+            &db,
+            &mut rng,
+            &mut ids,
+            &GearFor {
+                spec: prot,
+                level: 13,
+                rarity: Rarity::Common,
+                obtained: (RunId(1), Tick(0)),
+            },
+        );
+        let main = gear.get(&Slot::MainHand).expect("weapons always filled");
+        let main = db.by_id(&main.def).unwrap();
+        if main.slot_kind == SlotKind::TwoHand {
+            assert!(
+                !gear.contains_key(&Slot::OffHand),
+                "seed {seed}: two-hander {} with off hand {:?}",
+                main.id.as_str(),
+                gear.get(&Slot::OffHand).map(|i| i.def.as_str())
+            );
+        }
     }
 }

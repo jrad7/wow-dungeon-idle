@@ -60,10 +60,37 @@ pub(crate) fn can_equip(item: &ItemDef, class: &ClassDef, level: u8, slot: Slot)
             .is_none_or(|m| m.contains(&class.id))
 }
 
+/// The first `Slot` an item of `kind` goes into (spec 08 §3.4 table).
+fn home_slot(kind: SlotKind) -> Slot {
+    use SlotKind as K;
+    match kind {
+        K::Head => Slot::Head,
+        K::Shoulder => Slot::Shoulder,
+        K::Chest => Slot::Chest,
+        K::Wrist => Slot::Wrist,
+        K::Hands => Slot::Hands,
+        K::Waist => Slot::Waist,
+        K::Legs => Slot::Legs,
+        K::Feet => Slot::Feet,
+        K::Neck => Slot::Neck,
+        K::Back => Slot::Back,
+        K::Finger => Slot::Finger1,
+        K::Trinket => Slot::Trinket1,
+        K::OneHand | K::MainHandOnly | K::TwoHand => Slot::MainHand,
+        K::OffHand => Slot::OffHand,
+        K::Ranged => Slot::Ranged,
+    }
+}
+
 /// `[PROG-040]` (spec 08 §3.6): the item's converted stats weighted by the
-/// spec's `stat_weights`, plus `item_level × ilvl_weight`. The caller
-/// checks [`can_equip`] (a score is 0 for an item the hero cannot wear).
-pub(crate) fn score(content: &ContentDb, item: &ItemDef, spec: SpecKey) -> i64 {
+/// spec's `stat_weights`, plus `item_level × ilvl_weight`; 0 for an item a
+/// hero of `spec` at `level` cannot equip ([`can_equip`] in the item's
+/// first slot).
+pub(crate) fn score(content: &ContentDb, item: &ItemDef, spec: SpecKey, level: u8) -> i64 {
+    let class = content.get(content.spec_class(spec));
+    if !can_equip(item, class, level, home_slot(item.slot_kind)) {
+        return 0;
+    }
     let Some(group) = stats::conversion_group(content, spec) else {
         return 0;
     };
@@ -112,7 +139,9 @@ pub(crate) struct GearFor {
 /// 3. the pick is the highest score among the candidates of the lowest
 ///    quality present; the first `rarity_gear_upgrade_slots[rarity]` filled
 ///    slots take the next quality tier up instead, when the band has one
-///    (ties: the earlier item in content order).
+///    (ties: the earlier item in content order);
+/// 4. a two-hander in the main hand leaves the off hand empty, and a filled
+///    off hand keeps two-handers out of the main hand (§3.4).
 ///
 /// No item enters the bank: the hero owns the instances.
 pub(crate) fn roll_random_gear(
@@ -143,6 +172,17 @@ pub(crate) fn roll_random_gear(
         let Some([lo, hi]) = band else {
             continue;
         };
+        // §3.4: a two-hander needs an empty off hand, whichever of the two
+        // slots the spec lists first.
+        let two_hand_main = |out: &BTreeMap<Slot, ItemInstance>| {
+            out.get(&Slot::MainHand)
+                .and_then(|i| content.by_id(&i.def))
+                .is_some_and(|d| d.slot_kind == SlotKind::TwoHand)
+        };
+        if slot == Slot::OffHand && two_hand_main(&out) {
+            continue;
+        }
+        let off_hand_held = slot == Slot::MainHand && out.contains_key(&Slot::OffHand);
         let candidates: Vec<(ItemKey, &ItemDef)> = content
             .table::<idle_content::id::kind::Item>()
             .iter()
@@ -150,6 +190,7 @@ pub(crate) fn roll_random_gear(
                 i.tags.iter().any(|t| t == RANDOM_GEAR_TAG)
                     && (lo..=hi).contains(&i.required_level)
                     && can_equip(i, class, hero.level, slot)
+                    && !(off_hand_held && i.slot_kind == SlotKind::TwoHand)
             })
             .collect();
         let Some(lowest) = candidates.iter().map(|(_, i)| i.quality).min() else {
@@ -170,7 +211,7 @@ pub(crate) fn roll_random_gear(
         let best = candidates.iter().filter(|(_, i)| i.quality == tier).fold(
             None::<(ItemKey, &ItemDef, i64)>,
             |best, &(k, i)| {
-                let s = score(content, i, hero.spec);
+                let s = score(content, i, hero.spec, hero.level);
                 match best {
                     Some((_, _, b)) if b >= s => best,
                     _ => Some((k, i, s)),
