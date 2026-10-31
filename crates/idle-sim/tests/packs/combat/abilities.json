@@ -17,6 +17,11 @@
     { "id": "ability:test.raise", "name": "Raise", "icon": "Spell_Holy_Resurrection", "school": "holy",
       "targeting": "dead_ally",
       "effects": [ { "resurrect": { "hp_bp": 3000, "resource_bp": 0 } } ],
-      "unlock_level": 1, "tags": ["spell"] }
+      "unlock_level": 1, "tags": ["spell"] },
+    { "id": "ability:test.pulse", "name": "Pulse", "icon": "Spell_Fire_SealOfFire", "school": "fire",
+      "cooldown_ticks": 60,
+      "targeting": { "side": { "side": "enemies" } },
+      "effects": [ { "damage": { "school": "fire", "kind": "spell", "flat": 30 } } ],
+      "unlock_level": 1, "tags": ["spell", "aoe"] }
   ]
 }

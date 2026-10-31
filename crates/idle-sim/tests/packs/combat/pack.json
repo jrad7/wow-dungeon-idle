@@ -3,5 +3,5 @@
   "version": 1,
   "name": "Combat test layer",
   "min_sim_version": 1,
-  "description": "Layered over content/base by idle-sim's combat tests (task 1.4.1): creatures with fixed levels and simple kits, and an aura that removes variance and crits, so fight timelines can be computed by hand."
+  "description": "Layered over content/base by idle-sim's combat tests (task 1.4.1): creatures with fixed levels and simple kits, and an aura that removes variance and crits, so fight timelines can be computed by hand; and the level-25 training packs (`pack:test.training`, `pack:test.sparring`) of the task 1.10.5 kit tests."
 }

@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-31T20:21:37Z",
+  "generated": "2026-10-31T20:45:33Z",
   "content": {
     "pack": "base",
     "version": 1,
-    "hash": "blake3:d3ff756222fcb7ab28cb80e8a736176dec260f98fd501c84c1f331bdb35e66f1"
+    "hash": "blake3:bb816de8a6120f5fd8fb5fb1d648b8c7d118f751ddf03e0f61cc9fe2fb536fb2"
   },
   "dungeon": "dungeon:ragefire_chasm",
   "party_spec": "party_spec:fresh_min_level",
@@ -23,44 +23,44 @@
   },
   "run_ticks": {
     "p10": 3017,
-    "p50": 3614,
-    "p90": 4647,
-    "mean": 3742.494
+    "p50": 3606,
+    "p90": 4637,
+    "mean": 3735.79
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 3543,
-      "healer": 2258,
-      "tank": 4198
+      "dps": 3545,
+      "healer": 2259,
+      "tank": 4195
     },
     "by_spec": {
-      "spec:druid.balance": 164,
-      "spec:druid.feral": 1037,
-      "spec:druid.restoration": 1031,
-      "spec:hunter.marksmanship": 328,
-      "spec:mage.fire": 334,
+      "spec:druid.balance": 163,
+      "spec:druid.feral": 1036,
+      "spec:druid.restoration": 1032,
+      "spec:hunter.marksmanship": 335,
+      "spec:mage.fire": 333,
       "spec:priest.holy": 139,
       "spec:priest.shadow": 150,
-      "spec:rogue.combat": 1069,
-      "spec:shaman.enhancement": 761,
+      "spec:rogue.combat": 1070,
+      "spec:shaman.enhancement": 760,
       "spec:shaman.restoration": 1087,
       "spec:warlock.affliction": 171,
-      "spec:warrior.fury": 561,
-      "spec:warrior.protection": 3160
+      "spec:warrior.fury": 559,
+      "spec:warrior.protection": 3159
     }
   },
   "healing_share_bp": {
     "by_spec": {
-      "spec:druid.restoration": 3807,
+      "spec:druid.restoration": 3804,
       "spec:priest.holy": 3490,
-      "spec:shaman.restoration": 2701
+      "spec:shaman.restoration": 2705
     }
   },
   "deaths_per_run": {
     "by_role": {
       "dps": 0.092,
       "healer": 0.082,
-      "tank": 0.05
+      "tank": 0.049
     }
   },
   "boon_pick_bp": {
@@ -92,5 +92,5 @@
     }
   },
   "xp_per_run_mean": 55239.833,
-  "elapsed_wall_ms": 1970
+  "elapsed_wall_ms": 2037
 }

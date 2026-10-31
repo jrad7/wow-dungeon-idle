@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-31T20:21:41Z",
+  "generated": "2026-10-31T20:45:38Z",
   "content": {
     "pack": "base",
     "version": 1,
-    "hash": "blake3:d3ff756222fcb7ab28cb80e8a736176dec260f98fd501c84c1f331bdb35e66f1"
+    "hash": "blake3:bb816de8a6120f5fd8fb5fb1d648b8c7d118f751ddf03e0f61cc9fe2fb536fb2"
   },
   "dungeon": "dungeon:ragefire_chasm",
   "party_spec": "party_spec:no_healer",
@@ -20,19 +20,19 @@
     "p10": 2475,
     "p50": 2623,
     "p90": 2753,
-    "mean": 2617.901
+    "mean": 2617.859
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 4733,
-      "tank": 5266
+      "dps": 4732,
+      "tank": 5267
     },
     "by_spec": {
       "spec:hunter.marksmanship": 82,
       "spec:mage.fire": 725,
       "spec:priest.shadow": 38,
       "spec:rogue.combat": 3886,
-      "spec:warrior.protection": 5266
+      "spec:warrior.protection": 5267
     }
   },
   "healing_share_bp": {
@@ -74,5 +74,5 @@
     }
   },
   "xp_per_run_mean": 55333.952,
-  "elapsed_wall_ms": 1398
+  "elapsed_wall_ms": 1423
 }

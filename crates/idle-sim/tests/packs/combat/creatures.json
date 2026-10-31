@@ -105,6 +105,53 @@
       "display": {
         "display_id": 0
       }
+    },
+    {
+      "id": "creature:test.trainer",
+      "name": "Training Master",
+      "level": [25, 25],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": { "health": 400000, "attack_power": 80, "armor": 300 },
+      "abilities": ["ability:test.pulse"],
+      "basic_attack": "ability:test.claw",
+      "gambits": "gambit:creature.test_trainer.default",
+      "display": { "display_id": 0 }
+    },
+    {
+      "id": "creature:test.training_add",
+      "name": "Training Add",
+      "level": [25, 25],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": { "health": 1500, "attack_power": 40, "armor": 300 },
+      "basic_attack": "ability:test.claw",
+      "gambits": "gambit:creature.test_sparring.default",
+      "display": { "display_id": 0 }
+    },
+    {
+      "id": "creature:test.sparring_partner",
+      "name": "Sparring Partner",
+      "level": [25, 25],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": { "health": 25000, "attack_power": 40, "armor": 300 },
+      "basic_attack": "ability:test.claw",
+      "gambits": "gambit:creature.test_sparring.default",
+      "display": { "display_id": 0 }
+    },
+    {
+      "id": "creature:test.sparring_caster",
+      "name": "Sparring Caster",
+      "level": [25, 25],
+      "classification": "normal",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": { "health": 25000, "resource_max": 1000, "attack_power": 20 },
+      "abilities": ["ability:test.slow_bolt"],
+      "basic_attack": "ability:test.claw",
+      "gambits": "gambit:creature.test_caster.default",
+      "display": { "display_id": 0 }
     }
   ]
 }

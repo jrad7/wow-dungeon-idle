@@ -67,7 +67,7 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
         // offline runs can fill the roster, so the invite needs a Dismiss
         // payload: `1 dismiss 2` takes it (other choices reject the payload
         // and the next `1` answers them). The blank line closes the summary.
-        "1\n1 dismiss 2\n".repeat(10)
+        "1\n1 dismiss 2\n".repeat(12)
     );
     let text = play(&["--seed", "7", "--instant"], &input);
     has(&text, "Thrall [1] founds Thrall's Company");

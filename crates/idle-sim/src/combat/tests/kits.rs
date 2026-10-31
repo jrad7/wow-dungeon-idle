@@ -1,0 +1,428 @@
+//! Task 1.10.5: every v1 kit ability is used in play, and the triggered
+//! pieces (heals, procs) do what their notes say (spec 05 §11,
+//! `[ABIL-040]`). RFC runs end before most abilities above level 15
+//! unlock, so these fights put each of the sixteen specs at level 25, in
+//! `bracket_blue` gear with its default talents, into a party against the
+//! `tests/packs/combat` training packs. Both packs open with
+//! `aura:test.rising_fury` (the leader deals 25% more damage every 100
+//! ticks), so every fight ends and the low-HP and low-mana rules come up.
+
+use std::collections::BTreeSet;
+
+use idle_content::common::{Role, School};
+use idle_content::id::kind;
+
+use super::*;
+
+const LEVEL: u8 = 25;
+/// Ticks a training fight may last before it is stopped.
+const FIGHT_LIMIT: u64 = 4_000;
+/// The training packs: a boss fight (a boss with a party-wide pulse that
+/// the party cannot kill, and two weak adds; Flamestrike, Swipe, then a
+/// long single-target phase and a wipe) and a trash fight (two sturdy
+/// enemies, one a caster, that the party kills; Curse of Agony, Kick,
+/// Execute).
+const PACKS: [&str; 2] = ["pack:test.training", "pack:test.sparring"];
+/// Seeds tried per spec and pack; abilities seen in any of them count.
+const SEEDS: u64 = 5;
+
+/// A level-25 hero of `spec` with its default talents, in the
+/// `bracket_blue` gear set (spec 12 `[TEST-043]`; its level-23 tier).
+fn trainee(db: &ContentDb, spec: &str) -> Member {
+    let mut m = member(db, spec, LEVEL, &[]);
+    let mut hero = crate::state::Hero::stand_in(spec, LEVEL);
+    let set = &db.tuning().gear_presets.sets["bracket_blue"];
+    let at = (crate::state::RunId(1), Tick::ZERO);
+    crate::loot::gear::wear_gear_set(db, &mut Default::default(), &mut hero, set, at);
+    m.items = hero
+        .equipment
+        .values()
+        .map(|i| db.key(&i.def).unwrap())
+        .collect();
+    let def = db.get(m.spec);
+    m.talents = def
+        .default_talents
+        .iter()
+        .map(|t| db.key(t).unwrap())
+        .collect();
+    m
+}
+
+/// The training party: `spec` in the tank, healer or first DPS slot by its
+/// role, a Protection Warrior and a Holy Priest in the other two of those,
+/// and two or three of a Fire Mage, a Combat Rogue and a Marksmanship
+/// Hunter (never `spec` again, so no second copy casts its buffs and
+/// debuffs for it) in the rest.
+fn training_party(db: &ContentDb, spec: &str) -> Vec<Member> {
+    let role = db.get(key::<kind::Spec>(db, spec)).role;
+    let mut specs = vec![
+        if role == Role::Tank {
+            spec
+        } else {
+            "spec:warrior.protection"
+        },
+        if role == Role::Healer {
+            spec
+        } else {
+            "spec:priest.holy"
+        },
+    ];
+    if role == Role::Dps {
+        specs.push(spec);
+    }
+    specs.extend(
+        [
+            "spec:mage.fire",
+            "spec:rogue.combat",
+            "spec:hunter.marksmanship",
+        ]
+        .into_iter()
+        .filter(|s| *s != spec)
+        .take(5 - specs.len()),
+    );
+    specs.iter().map(|s| trainee(db, s)).collect()
+}
+
+/// One training fight to its end; returns its events and `spec`'s hero.
+fn training_fight(spec: &str, pack: &str, seed: u64) -> (Vec<Event>, UnitId) {
+    training_fight_with(spec, pack, seed, None)
+}
+
+/// [`training_fight`] with `spec`'s hero on the player list `gambits`
+/// (`[COMBAT-075]`) when given.
+fn training_fight_with(
+    spec: &str,
+    pack: &str,
+    seed: u64,
+    gambits: Option<Vec<Gambit>>,
+) -> (Vec<Event>, UnitId) {
+    let mut w = World::new(seed);
+    let db = w.db.clone();
+    let mut party = training_party(&db, spec);
+    let spec_key = key::<kind::Spec>(&db, spec);
+    let ours = party.iter().position(|m| m.spec == spec_key).unwrap();
+    party[ours].gambit_overrides = gambits;
+    w.start(&party, pack);
+    let stop = w.now.0 + FIGHT_LIMIT;
+    while w.combat.result.is_none() && w.now.0 < stop {
+        w.now = w.now.next();
+        tick(&mut w.ctx()).unwrap();
+    }
+    assert!(
+        w.combat.result.is_some(),
+        "{spec} vs {pack} (seed {seed}) still going after {FIGHT_LIMIT} ticks"
+    );
+    (w.drain(), UnitId(ours as u32))
+}
+
+/// Ability ids `hero` used in `events`.
+fn used_by(events: &[Event], hero: UnitId) -> BTreeSet<String> {
+    events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::AbilityUsed { unit, ability, .. } if *unit == hero => Some(ability.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+// [ABIL-040] Spec 05 §11 (task 1.10.5): at level 25 every spec uses every
+// ability of its kit in training fights.
+#[test]
+fn every_kit_ability_is_used_at_level_25() {
+    let db = db();
+    let mut missing = Vec::new();
+    assert_eq!(db.table::<kind::Spec>().len(), 16);
+    for (_, spec) in db.table::<kind::Spec>().iter() {
+        let id = spec.id.as_str();
+        let kit: BTreeSet<String> = spec.kit.iter().map(|a| a.as_str().to_owned()).collect();
+        let mut seen = BTreeSet::new();
+        let mut log = Vec::new();
+        for (pack, seed) in PACKS.iter().flat_map(|p| (0..SEEDS).map(move |s| (*p, s))) {
+            let (events, ours) = training_fight(id, pack, 1000 + seed);
+            let end = events.iter().rev().find_map(|e| match &e.kind {
+                EventKind::CombatEnded { victory, .. } => Some((e.tick.0, *victory)),
+                _ => None,
+            });
+            log.push(format!("{pack} seed {seed}: end {end:?}"));
+            seen.extend(used_by(&events, ours));
+        }
+        let gone: Vec<&String> = kit.difference(&seen).collect();
+        if !gone.is_empty() {
+            missing.push(format!("{id}: never used {gone:?} ({})", log.join(", ")));
+        }
+    }
+    assert!(missing.is_empty(), "{}", missing.join("\n"));
+}
+
+/// `(tick, target, amount)` of every `school` heal `source` gave.
+fn heals(events: &[Event], source: UnitId, school: School) -> Vec<(u64, UnitId, u32)> {
+    events
+        .iter()
+        .filter_map(|e| match e.kind {
+            EventKind::Heal {
+                source: s,
+                target,
+                amount,
+                school: sc,
+                ..
+            } if s == source && sc == school => Some((e.tick.0, target, amount)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// `(tick, target, crit)` of every `school` hit `source` landed.
+fn hits(events: &[Event], source: UnitId, school: School) -> Vec<(u64, UnitId, bool)> {
+    events
+        .iter()
+        .filter_map(|e| match e.kind {
+            EventKind::Damage {
+                source: s,
+                target,
+                school: sc,
+                crit,
+                ..
+            } if s == source && sc == school => Some((e.tick.0, target, crit)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Ticks at which `hero` used `ability`.
+fn uses(events: &[Event], hero: UnitId, ability: &str) -> Vec<u64> {
+    events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::AbilityUsed {
+                unit, ability: a, ..
+            } if *unit == hero && a == ability => Some(e.tick.0),
+            _ => None,
+        })
+        .collect()
+}
+
+const PARTY: [UnitId; 5] = [UnitId(0), UnitId(1), UnitId(2), UnitId(3), UnitId(4)];
+
+// [ABIL-024] Vampiric Embrace (05 §6, "heal all allies 20% of shadow damage
+// dealt", approximated as a 10% SP heal): once it is up, each of the
+// Shadow Priest's shadow hits heals every party member, and there is no
+// such heal before it.
+#[test]
+fn vampiric_embrace_heals_the_party_on_shadow_hits() {
+    let list = vec![
+        rule(
+            10,
+            r#"{ "aura_missing_on": { "aura": "aura:priest.vampiric_embrace", "who": "self" } }"#,
+            "ability:priest.vampiric_embrace",
+            "self",
+        ),
+        rule(
+            20,
+            "always",
+            "ability:priest.mind_blast",
+            "highest_threat_enemy",
+        ),
+        rule(90, "always", "basic_attack", "highest_threat_enemy"),
+    ];
+    let (events, priest) =
+        training_fight_with("spec:priest.shadow", "pack:test.sparring", 1, Some(list));
+    let cast = uses(&events, priest, "ability:priest.vampiric_embrace")[0];
+    let shadow = hits(&events, priest, School::Shadow);
+    let healed = heals(&events, priest, School::Shadow);
+    assert!(!shadow.is_empty(), "no Mind Blast landed");
+    assert!(healed.iter().all(|&(t, _, _)| t >= cast), "{healed:?}");
+    // Every party member alive at the hit gets a heal at its tick.
+    let first = shadow[0].0;
+    let at_first: BTreeSet<UnitId> = healed
+        .iter()
+        .filter(|&&(t, _, _)| t == first)
+        .map(|&(_, u, _)| u)
+        .collect();
+    assert_eq!(at_first, PARTY.into_iter().collect(), "{healed:?}");
+    // One round of party heals per shadow hit (a Mind Blast that kills
+    // still triggers).
+    let ticks: BTreeSet<u64> = healed.iter().map(|&(t, _, _)| t).collect();
+    let hit_ticks: BTreeSet<u64> = shadow.iter().map(|&(t, _, _)| t).collect();
+    assert_eq!(ticks, hit_ticks);
+}
+
+// [ABIL-024] Devouring Plague (05 §6, "heal caster 100% of the damage",
+// approximated as the same SP coefficient): every periodic tick of the
+// plague heals the Shadow Priest, and only it.
+#[test]
+fn devouring_plague_heals_its_caster_each_tick() {
+    let list = vec![
+        rule(
+            10,
+            "always",
+            "ability:priest.devouring_plague",
+            "highest_threat_enemy",
+        ),
+        rule(90, "always", "basic_attack", "highest_threat_enemy"),
+    ];
+    let (events, priest) =
+        training_fight_with("spec:priest.shadow", "pack:test.sparring", 1, Some(list));
+    assert!(!uses(&events, priest, "ability:priest.devouring_plague").is_empty());
+    let ticks = hits(&events, priest, School::Shadow);
+    let healed = heals(&events, priest, School::Shadow);
+    assert!(ticks.len() >= 8, "{ticks:?}");
+    assert_eq!(
+        healed.iter().map(|&(t, u, _)| (t, u)).collect::<Vec<_>>(),
+        ticks
+            .iter()
+            .map(|&(t, _, _)| (t, priest))
+            .collect::<Vec<_>>()
+    );
+}
+
+// [ABIL-024] Drain Life (05 §6, "heal caster 100% of it"): each Drain Life
+// that lands heals the Warlock, and only it, at the same tick.
+#[test]
+fn drain_life_heals_its_caster() {
+    let list = vec![
+        rule(
+            10,
+            "always",
+            "ability:warlock.drain_life",
+            "highest_threat_enemy",
+        ),
+        rule(90, "always", "basic_attack", "highest_threat_enemy"),
+    ];
+    let (events, warlock) = training_fight_with(
+        "spec:warlock.affliction",
+        "pack:test.sparring",
+        1,
+        Some(list),
+    );
+    let drains = uses(&events, warlock, "ability:warlock.drain_life");
+    let healed = heals(&events, warlock, School::Shadow);
+    assert!(drains.len() >= 3, "{drains:?}");
+    assert_eq!(
+        healed.iter().map(|&(t, u, _)| (t, u)).collect::<Vec<_>>(),
+        drains.iter().map(|&t| (t, warlock)).collect::<Vec<_>>()
+    );
+}
+
+// [ABIL-022] Seal of Command (05 §6, "OnHit chance 3500 → holy Damage 70%
+// AP"): with the seal up, some but not all of the Paladin's melee hits
+// add a holy hit on the same target, and there is none without it.
+#[test]
+fn seal_of_command_procs_holy_damage_on_some_hits() {
+    let list = vec![
+        rule(
+            10,
+            r#"{ "aura_missing_on": { "aura": "aura:paladin.seal_of_command", "who": "self" } }"#,
+            "ability:paladin.seal_of_command",
+            "self",
+        ),
+        rule(90, "always", "basic_attack", "highest_threat_enemy"),
+    ];
+    let (events, paladin) = training_fight_with(
+        "spec:paladin.retribution",
+        "pack:test.sparring",
+        1,
+        Some(list),
+    );
+    let sealed = uses(&events, paladin, "ability:paladin.seal_of_command")[0];
+    let melee = hits(&events, paladin, School::Physical);
+    let procs = hits(&events, paladin, School::Holy);
+    assert!(melee.len() >= 10, "{melee:?}");
+    assert!(!procs.is_empty() && procs.len() < melee.len(), "{procs:?}");
+    for &(t, target, _) in &procs {
+        assert!(t >= sealed);
+        assert!(melee.iter().any(|&(m, u, _)| m == t && u == target), "{t}");
+    }
+}
+
+// [ABIL-022] Holy Shield (05 §6, "Absorb 40 …, OnDamaged trigger: holy
+// Damage 20% SP to attacker"): while it is up the Protection Paladin's
+// damage taken is partly absorbed and every attacker that hits it takes a
+// holy hit back at once.
+#[test]
+fn holy_shield_absorbs_and_burns_the_attacker() {
+    let list = vec![
+        rule(
+            10,
+            r#"{ "aura_missing_on": { "aura": "aura:paladin.holy_shield", "who": "self" } }"#,
+            "ability:paladin.holy_shield",
+            "self",
+        ),
+        rule(90, "always", "basic_attack", "highest_threat_enemy"),
+    ];
+    let (events, paladin) = training_fight_with(
+        "spec:paladin.protection",
+        "pack:test.sparring",
+        1,
+        Some(list),
+    );
+    assert!(!uses(&events, paladin, "ability:paladin.holy_shield").is_empty());
+    let absorbed = events.iter().any(|e| {
+        matches!(e.kind, EventKind::Damage { target, absorbed, .. }
+            if target == paladin && absorbed > 0)
+    });
+    assert!(absorbed, "Holy Shield absorbed nothing");
+    let burns = hits(&events, paladin, School::Holy);
+    assert!(!burns.is_empty(), "no attacker was burned");
+    for &(t, attacker, _) in &burns {
+        let struck = events.iter().any(|e| {
+            e.tick.0 == t
+                && matches!(e.kind, EventKind::Damage { source, target, .. }
+                    if source == attacker && target == paladin)
+        });
+        assert!(
+            struck,
+            "burned {attacker:?} at {t}, which did not hit the paladin"
+        );
+    }
+}
+
+// [ABIL-024] Nature's Grace (05 §6, a Balance talent: "OnCrit → self
+// CastTimeMod -3000"): a Balance Druid's crit puts the buff on it at once,
+// and its next cast is 30% shorter.
+#[test]
+fn natures_grace_follows_a_crit_and_speeds_the_next_cast() {
+    let list = vec![
+        rule(
+            10,
+            "always",
+            "ability:druid.starfire",
+            "highest_threat_enemy",
+        ),
+        rule(90, "always", "basic_attack", "highest_threat_enemy"),
+    ];
+    let (events, druid) =
+        training_fight_with("spec:druid.balance", "pack:test.sparring", 1, Some(list));
+    let crit = events
+        .iter()
+        .find(|e| matches!(e.kind, EventKind::Damage { source, crit: true, .. } if source == druid))
+        .expect("the druid never crit")
+        .tick;
+    let graced = events.iter().any(|e| {
+        e.tick == crit
+            && matches!(&e.kind, EventKind::AuraApplied { target, aura, .. }
+                | EventKind::AuraRefreshed { target, aura, .. }
+                if *target == druid && aura == "aura:druid.natures_grace")
+    });
+    assert!(graced, "no Nature's Grace at the crit ({crit:?})");
+    let casts: Vec<(Tick, u64)> = events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::CastStarted { unit, ends_at, .. } if *unit == druid => {
+                Some((e.tick, ends_at.0 - e.tick.0))
+            }
+            _ => None,
+        })
+        .collect();
+    let base = casts[0].1;
+    let next = casts
+        .iter()
+        .find(|&&(t, _)| t > crit)
+        .expect("no cast after the crit")
+        .1;
+    // Nature's Grace takes 30% of Starfire's 30 cast ticks off whatever
+    // the talents already took (CastTimeMods add up; the floors round each
+    // product down, so 9 or 10 ticks).
+    assert!(casts[0].0 < crit, "the first cast already had the buff");
+    assert!((9..=10).contains(&(base - next)), "{base} -> {next}");
+}

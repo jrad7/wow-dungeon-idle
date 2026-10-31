@@ -12,6 +12,13 @@
       "gambits": [
         { "priority": 10, "condition": "always", "ability": "ability:test.cleave", "target": "highest_threat_enemy" },
         { "priority": 90, "condition": "always", "ability": "basic_attack", "target": "highest_threat_enemy" }
-      ] }
+      ] },
+    { "id": "gambit:creature.test_trainer.default",
+      "gambits": [
+        { "priority": 10, "condition": "always", "ability": "ability:test.pulse", "target": "all_enemies" },
+        { "priority": 90, "condition": "always", "ability": "basic_attack", "target": "highest_threat_enemy" }
+      ] },
+    { "id": "gambit:creature.test_sparring.default",
+      "gambits": [ { "priority": 90, "condition": "always", "ability": "basic_attack", "target": "random_enemy" } ] }
   ]
 }

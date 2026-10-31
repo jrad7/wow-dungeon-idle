@@ -3001,3 +3001,6 @@ fn kick_interrupts_a_caster_behind_the_default_target() {
     });
     assert!(kicked, "the rogue never kicked the casting enemy");
 }
+
+// Task 1.10.5: every kit ability in play at level 25 (`tests/kits.rs`).
+mod kits;

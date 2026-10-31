@@ -308,6 +308,28 @@
           "effects": [ { "activate": {} } ]
         }
       ]
+    },
+    {
+      "id": "aura:test.rising_fury",
+      "name": "Rising Fury",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "periodic": {
+        "every_ticks": 100,
+        "effects": [ { "apply_aura": { "aura": "aura:test.fury", "on": "caster" } } ]
+      },
+      "notes": "Task 1.10.5: the training packs' leader hits harder every 100 ticks, so every fight ends and the party's emergency rules (low HP, low mana) come up."
+    },
+    {
+      "id": "aura:test.fury",
+      "name": "Fury",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "max_stacks": 30,
+      "stack_rule": "add_stack",
+      "modifiers": [ { "damage_done": { "bp": 2500 } } ]
     }
   ]
 }

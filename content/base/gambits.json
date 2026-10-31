@@ -1129,6 +1129,33 @@
           "target": "highest_threat_enemy"
         },
         {
+          "priority": 38,
+          "condition": {
+            "all_of": [
+              "is_boss_fight",
+              {
+                "aura_missing_on": {
+                  "aura": "aura:hunter.serpent_sting",
+                  "who": "target"
+                }
+              }
+            ]
+          },
+          "ability": "ability:hunter.serpent_sting",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 39,
+          "condition": {
+            "enemy_hp_below_bp": {
+              "bp": 2000,
+              "who": "highest_threat"
+            }
+          },
+          "ability": "ability:hunter.arcane_shot",
+          "target": "highest_threat_enemy"
+        },
+        {
           "priority": 40,
           "condition": "always",
           "ability": "ability:hunter.aimed_shot",

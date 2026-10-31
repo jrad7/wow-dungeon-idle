@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-31T20:21:49Z",
+  "generated": "2026-10-31T20:45:45Z",
   "content": {
     "pack": "base",
     "version": 1,
-    "hash": "blake3:d3ff756222fcb7ab28cb80e8a736176dec260f98fd501c84c1f331bdb35e66f1"
+    "hash": "blake3:bb816de8a6120f5fd8fb5fb1d648b8c7d118f751ddf03e0f61cc9fe2fb536fb2"
   },
   "dungeon": "dungeon:wailing_caverns",
   "party_spec": "party_spec:geared_bracket_max",
@@ -17,39 +17,40 @@
   },
   "wipe_by_node": {},
   "run_ticks": {
-    "p10": 3025,
-    "p50": 3454,
+    "p10": 3031,
+    "p50": 3472,
     "p90": 4312,
-    "mean": 3579.489
+    "mean": 3588.129
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 3660,
-      "healer": 2652,
-      "tank": 3686
+      "dps": 3618,
+      "healer": 2669,
+      "tank": 3712
     },
     "by_spec": {
-      "spec:druid.balance": 164,
-      "spec:druid.feral": 421,
-      "spec:druid.restoration": 1147,
-      "spec:hunter.marksmanship": 635,
-      "spec:mage.fire": 293,
+      "spec:druid.balance": 166,
+      "spec:druid.feral": 423,
+      "spec:druid.restoration": 1154,
+      "spec:hunter.marksmanship": 564,
+      "spec:mage.fire": 295,
       "spec:priest.holy": 267,
-      "spec:priest.shadow": 139,
-      "spec:rogue.combat": 999,
-      "spec:shaman.enhancement": 572,
-      "spec:shaman.restoration": 1238,
-      "spec:warlock.affliction": 232,
-      "spec:warrior.fury": 623,
-      "spec:warrior.protection": 3264
+      "spec:priest.shadow": 140,
+      "spec:rogue.combat": 1010,
+      "spec:shaman.enhancement": 574,
+      "spec:shaman.restoration": 1246,
+      "spec:warlock.affliction": 233,
+      "spec:warrior.fury": 633,
+      "spec:warrior.protection": 3289
     }
   },
   "healing_share_bp": {
     "by_spec": {
-      "spec:druid.restoration": 2098,
-      "spec:priest.holy": 2492,
-      "spec:priest.shadow": 4631,
-      "spec:shaman.restoration": 777
+      "spec:druid.restoration": 2121,
+      "spec:priest.holy": 2474,
+      "spec:priest.shadow": 4603,
+      "spec:shaman.restoration": 800,
+      "spec:warlock.affliction": 0
     }
   },
   "deaths_per_run": {
@@ -88,5 +89,5 @@
     }
   },
   "xp_per_run_mean": 17887.599,
-  "elapsed_wall_ms": 2160
+  "elapsed_wall_ms": 2118
 }
