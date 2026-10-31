@@ -16,8 +16,11 @@ use crate::combat::{AbilityRef, Condition, Gambit};
 use crate::common::{ChoiceKind, Faction, Rarity, RarityTable, Role, School};
 use crate::db::{PartialTuning, Tables};
 use crate::error::{Diagnostics, Severity};
+use crate::gambit_rules::{
+    CONDITION_DEPTH_MAX, condition_depth, depth_message, missing_message, not_in_kit_message,
+};
 use crate::guild::{TraitPool, is_valid_name};
-use crate::id::{AbilityId, Kind, kind};
+use crate::id::AbilityId;
 use crate::load::Staging;
 use crate::policy::Preference;
 use crate::progression::{ArmorType, SlotKind, TalentGrant};
@@ -25,8 +28,6 @@ use crate::refs::{HasRefs, at, idx};
 use crate::run::{BoonCategory, BossNode, Classification, ModifierEnemies, Node};
 use crate::tuning::TuningDef;
 
-/// `[COMBAT-...]` spec 04 §4.1: condition nesting depth.
-const CONDITION_DEPTH_MAX: usize = 3;
 /// `[ABIL-013]` default when `tuning:combat` is missing.
 const EFFECT_NESTING_DEFAULT: u8 = 3;
 /// Spec 05 §7.1.
@@ -145,28 +146,7 @@ impl V<'_> {
     }
 
     fn exists(&self, kind: &str, id: &str) -> bool {
-        let t = self.t;
-        match kind {
-            kind::Class::PREFIX => t.classes.contains(id),
-            kind::Spec::PREFIX => t.specs.contains(id),
-            kind::Race::PREFIX => t.races.contains(id),
-            kind::Ability::PREFIX => t.abilities.contains(id),
-            kind::Aura::PREFIX => t.auras.contains(id),
-            kind::GambitList::PREFIX => t.gambits.contains(id),
-            kind::Trait::PREFIX => t.traits.contains(id),
-            kind::Boon::PREFIX => t.boons.contains(id),
-            kind::Modifier::PREFIX => t.modifiers.contains(id),
-            kind::Talent::PREFIX => t.talents.contains(id),
-            kind::Policy::PREFIX => t.policies.contains(id),
-            kind::Names::PREFIX => t.names.contains(id),
-            kind::Dungeon::PREFIX => t.dungeons.contains(id),
-            kind::Pack::PREFIX => t.packs.contains(id),
-            kind::Event::PREFIX => t.events.contains(id),
-            kind::Creature::PREFIX => t.creatures.contains(id),
-            kind::Loot::PREFIX => t.loot.contains(id),
-            kind::Item::PREFIX => t.items.contains(id),
-            _ => false,
-        }
+        self.t.exists(kind, id)
     }
 
     // --- stage 3: references -------------------------------------------
@@ -196,7 +176,7 @@ impl V<'_> {
             for r in refs.list {
                 self.referenced.insert(r.id.clone());
                 if !self.exists(r.kind, &r.id) && !self.staging.broken.contains(&r.id) {
-                    self.err(&owner, f(r.field), format!("`{}` does not exist", r.id));
+                    self.err(&owner, f(r.field), missing_message(&r.id));
                 }
             }
         }
@@ -292,15 +272,7 @@ impl V<'_> {
                 }
             }
             // Kit: the abilities a hero of this spec can ever use.
-            let mut kit: BTreeSet<&str> = spec.kit.iter().map(AbilityId::as_str).collect();
-            for (_, talent) in t.talents.iter() {
-                if talent.spec.as_str() == sid
-                    && let TalentGrant::Ability(a) = &talent.grant
-                {
-                    kit.insert(a.as_str());
-                }
-            }
-            kit.insert(basic.as_str());
+            let kit = t.usable_abilities(sid, &spec.kit, basic);
             self.gambits_in_kit(sid, "gambits", spec.gambits.as_str(), &kit);
             self.kit_invariants(sid, spec.role, &spec.kit);
         }
@@ -336,9 +308,11 @@ impl V<'_> {
             if let AbilityRef::Ability(a) = &g.ability
                 && !kit.contains(a.as_str())
             {
-                self.err(owner, f(field), format!(
-                    "{list} gambits[{i}] uses `{a}`, which this unit cannot use (not in its kit, talents, or basic attack)"
-                ));
+                self.err(
+                    owner,
+                    f(field),
+                    format!("{list} gambits[{i}] {}", not_in_kit_message(a.as_str())),
+                );
             }
         }
     }
@@ -496,11 +470,7 @@ impl V<'_> {
 
     fn condition(&mut self, owner: &str, path: &str, c: &Condition) {
         if condition_depth(c) > CONDITION_DEPTH_MAX {
-            self.err(
-                owner,
-                f(path),
-                format!("condition nested deeper than {CONDITION_DEPTH_MAX} (spec 04 §4.1)"),
-            );
+            self.err(owner, f(path), depth_message());
         }
     }
 
@@ -1700,17 +1670,6 @@ fn effect_depth(e: &Effect) -> usize {
                 .unwrap_or(0)
         }
         _ => 0,
-    }
-}
-
-/// Nesting depth of a condition; a leaf is 1.
-fn condition_depth(c: &Condition) -> usize {
-    match c {
-        Condition::Not(inner) => 1 + condition_depth(inner),
-        Condition::AllOf(list) | Condition::AnyOf(list) => {
-            1 + list.iter().map(condition_depth).max().unwrap_or(0)
-        }
-        _ => 1,
     }
 }
 

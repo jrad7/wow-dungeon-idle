@@ -19,6 +19,10 @@
 //!   gone cannot be accepted or queued (those options are disabled), and
 //!   a pending talent pick offering a talent that is gone is asked again.
 //!
+//! - a hero's own gambit list (`Hero.gambit_overrides`, `[COMBAT-075]`):
+//!   a rule that breaks a content gambit rule is dropped; an empty list
+//!   goes back to the spec default.
+//!
 //! `Progress` keys (task 1.5.7) and policy rules hold no content ids yet.
 
 use idle_content::ContentDb;
@@ -64,6 +68,16 @@ pub enum LoadWarning {
         tier: u8,
         talent: String,
     },
+    /// Rule `index` (in the saved order) of the hero's own gambit list
+    /// broke a content gambit rule: dropped. `problems` are `field: why`.
+    GambitRuleDropped {
+        hero: HeroId,
+        index: u32,
+        problems: Vec<String>,
+    },
+    /// The hero's own gambit list was empty, or nothing in it survived:
+    /// the hero uses its spec's default list again.
+    GambitsReset { hero: HeroId },
 }
 
 fn has<K: DefOf>(content: &ContentDb, id: &Id<K>) -> bool {
@@ -162,20 +176,7 @@ pub(crate) fn reconcile(
     }
 
     // Talents.
-    let mut heroes: Vec<(&mut Hero, bool)> = Vec::new();
-    if let Some(guild) = state.guild.as_mut() {
-        heroes.extend(guild.heroes.values_mut().map(|h| (h, true)));
-        heroes.extend(
-            guild
-                .pending_invites
-                .iter_mut()
-                .map(|c| (&mut c.hero, true)),
-        );
-    }
-    if let Some(run) = state.run.as_mut() {
-        heroes.extend(run.party.iter_mut().map(|m| (&mut m.hero, false)));
-    }
-    for (h, warn) in heroes {
+    for (h, warn) in heroes_mut(state) {
         let (keep, gone): (Vec<_>, Vec<_>) =
             h.talents.drain(..).partition(|t| has(content, &t.talent));
         h.talents = keep;
@@ -193,7 +194,71 @@ pub(crate) fn reconcile(
         }
         h.pending_talent_tiers.sort_unstable();
     }
+
+    // The player's gambit list (`[COMBAT-075]`).
+    for (h, warn) in heroes_mut(state) {
+        let found = gambits(content, h);
+        if warn {
+            warnings.extend(found);
+        }
+    }
     Ok(warnings)
+}
+
+/// Every hero the state holds, roster and queued recruits first (`true`:
+/// warn about them), then the run's copies (`false`: a guild member's copy
+/// repeats its roster hero; a random has no list of its own).
+fn heroes_mut(state: &mut GameState) -> Vec<(&mut Hero, bool)> {
+    let mut heroes: Vec<(&mut Hero, bool)> = Vec::new();
+    if let Some(guild) = state.guild.as_mut() {
+        heroes.extend(guild.heroes.values_mut().map(|h| (h, true)));
+        heroes.extend(
+            guild
+                .pending_invites
+                .iter_mut()
+                .map(|c| (&mut c.hero, true)),
+        );
+    }
+    if let Some(run) = state.run.as_mut() {
+        heroes.extend(run.party.iter_mut().map(|m| (&mut m.hero, false)));
+    }
+    heroes
+}
+
+/// `Hero.gambit_overrides` is save data the content validator never saw:
+/// each rule is held to the validator's gambit rules (spec 04 §6, via
+/// `idle_content::player_gambit_problems`: ids resolve, condition depth,
+/// the ability is the spec's) and dropped when it breaks one. A list left
+/// empty would only ever basic-attack, so the hero goes back to its spec's
+/// default list (as a policy kind left with no rule gets its defaults,
+/// `[SIM-041]`).
+fn gambits(content: &ContentDb, h: &mut Hero) -> Vec<LoadWarning> {
+    let mut warnings = Vec::new();
+    let Some(list) = h.gambit_overrides.take() else {
+        return warnings;
+    };
+    let mut keep = Vec::with_capacity(list.len());
+    for (i, g) in list.into_iter().enumerate() {
+        let problems = idle_content::player_gambit_problems(content, &h.spec, &g);
+        if problems.is_empty() {
+            keep.push(g);
+        } else {
+            warnings.push(LoadWarning::GambitRuleDropped {
+                hero: h.id,
+                index: u32::try_from(i).unwrap_or(u32::MAX),
+                problems: problems
+                    .into_iter()
+                    .map(|p| format!("{}: {}", p.field, p.message))
+                    .collect(),
+            });
+        }
+    }
+    if keep.is_empty() {
+        warnings.push(LoadWarning::GambitsReset { hero: h.id });
+    } else {
+        h.gambit_overrides = Some(keep);
+    }
+    warnings
 }
 
 /// Sets `quarantined` from content; true when the item is unknown.

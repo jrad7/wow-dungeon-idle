@@ -684,6 +684,117 @@ fn a_pending_talent_pick_naming_a_lost_talent_is_asked_again() {
     assert!(!hero.pending_talent_tiers.contains(&tier));
 }
 
+/// A player gambit list: an unknown ability, an unknown aura, a depth-4
+/// condition, a usable rule, and an ability another class's kit holds.
+fn player_gambits() -> Value {
+    json!([
+        { "priority": 0, "condition": "always",
+          "ability": "ability:warrior.gone", "target": "highest_threat_enemy" },
+        { "priority": 1,
+          "condition": { "aura_missing_on": { "aura": "aura:gone", "who": "self" } },
+          "ability": "ability:warrior.sunder_armor", "target": "highest_threat_enemy" },
+        { "priority": 2,
+          "condition": { "not": { "not": { "not": "always" } } },
+          "ability": "ability:warrior.sunder_armor", "target": "highest_threat_enemy" },
+        { "priority": 3, "condition": "always",
+          "ability": "ability:warrior.sunder_armor", "target": "highest_threat_enemy" },
+        { "priority": 4, "condition": "always",
+          "ability": "ability:mage.wand", "target": "highest_threat_enemy" }
+    ])
+}
+
+// Done (1.4.6): [COMBAT-075] spec 04 §6, spec 11 §3.6: a player's gambit
+// list is held to the content validator's gambit rules on load. The rules
+// naming an unknown ability, an unknown aura, a depth-4 condition, or
+// another class's ability are reported and removed (from the roster hero
+// and its run copy); the next fight builds the hero from the rule left,
+// and the hero still acts.
+#[test]
+fn a_players_bad_gambit_rules_are_dropped_on_load() {
+    let mut v = value(&populated(21, 3));
+    v["game"]["guild"]["heroes"]["1"]["gambit_overrides"] = player_gambits();
+    v["game"]["run"]["party"][0]["hero"]["gambit_overrides"] = player_gambits();
+    let mut out = load(&v).unwrap();
+    let dropped = |index: u32, problems: &[&str]| LoadWarning::GambitRuleDropped {
+        hero: HeroId(1),
+        index,
+        problems: problems.iter().map(|p| (*p).to_owned()).collect(),
+    };
+    assert_eq!(
+        out.warnings,
+        vec![
+            dropped(0, &["ability: `ability:warrior.gone` does not exist"]),
+            dropped(
+                1,
+                &["condition.aura_missing_on.aura: `aura:gone` does not exist"]
+            ),
+            dropped(
+                2,
+                &["condition: condition nested deeper than 3 (spec 04 §4.1)"]
+            ),
+            dropped(
+                4,
+                &[
+                    "ability: uses `ability:mage.wand`, which this unit cannot use (not in its kit, talents, or basic attack)"
+                ]
+            ),
+        ]
+    );
+    let left: Vec<idle_content::combat::Gambit> =
+        serde_json::from_value(json!([player_gambits()[3].clone()])).unwrap();
+    let roster = &out.game.state.guild.as_ref().unwrap().heroes[&HeroId(1)];
+    assert_eq!(roster.gambit_overrides.as_ref(), Some(&left));
+    let run = out.game.state.run.as_ref().unwrap();
+    assert_eq!(run.party[0].hero.gambit_overrides.as_ref(), Some(&left));
+    // The next fight's unit holds the one rule left (plus trait rules).
+    let db = content();
+    let m = &crate::run::encounter::members(&db, run)[0];
+    let unit = crate::combat::setup::preview(&db, m, Tick::ZERO);
+    let player: Vec<_> = unit
+        .gambits
+        .iter()
+        .filter(|g| matches!(g.source, crate::combat::unit::GambitSource::Player))
+        .map(|g| &g.rule)
+        .collect();
+    assert_eq!(player, vec![&left[0]]);
+    // [COMBAT-073] The hero still picks a legal action in the next fight.
+    let game = &mut out.game;
+    tick_until(game, |g| g.state.phase() != Phase::InCombat);
+    tick_until(game, |g| {
+        matches!(g.state.phase(), Phase::InCombat | Phase::Finished)
+    });
+    assert_eq!(game.state.phase(), Phase::InCombat, "a next fight");
+    let acted = tick_until(game, |g| g.state.phase() != Phase::InCombat)
+        .into_iter()
+        .filter_map(|e| match e.kind {
+            EventKind::AbilityUsed { unit, ability, .. } if unit.0 == 0 => Some(ability),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert!(!acted.is_empty(), "the hero acted");
+    let usable = ["ability:warrior.sunder_armor", "ability:warrior.strike"];
+    assert!(
+        acted.iter().any(|a| usable.contains(&a.as_str())),
+        "{acted:?}"
+    );
+}
+
+// [COMBAT-075] spec 11 §3.6: an empty player list (or one nothing in
+// survives) would only ever basic-attack: the hero goes back to its spec's
+// default list.
+#[test]
+fn an_empty_player_gambit_list_goes_back_to_the_default() {
+    let mut v = value(&populated(22, 3));
+    v["game"]["guild"]["heroes"]["1"]["gambit_overrides"] = json!([]);
+    let out = load(&v).unwrap();
+    let roster = &out.game.state.guild.as_ref().unwrap().heroes[&HeroId(1)];
+    assert_eq!(roster.gambit_overrides, None);
+    assert_eq!(
+        out.warnings,
+        vec![LoadWarning::GambitsReset { hero: HeroId(1) }]
+    );
+}
+
 fn party_name(v: &Value, slot: usize) -> String {
     v["game"]["run"]["party"][slot]["hero"]["name"]
         .as_str()

@@ -20,6 +20,7 @@ pub mod common;
 pub mod db;
 pub mod error;
 pub mod file;
+pub mod gambit_rules;
 pub mod guild;
 pub mod id;
 pub mod key;
@@ -41,6 +42,7 @@ pub use error::{ContentError, Severity};
 pub use file::{
     ContentFile, DefKind, KINDS, PackManifest, file_schema, for_each_file_schema, manifest_schema,
 };
+pub use gambit_rules::{GambitProblem, player_gambit_problems};
 pub use guild::{NamesDef, RaceDef, TraitDef};
 pub use id::{Id, IdError, Kind};
 pub use key::*;

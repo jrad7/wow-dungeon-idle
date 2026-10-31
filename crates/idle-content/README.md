@@ -57,6 +57,10 @@ errors; partial loads are never returned.
 - `refs` (private) lists every `Id<K>` field of every `*Def`; a new
   reference field must be added there. `validate` (private) holds the
   content invariants of specs 04–09, 11, 13.
+- `gambit_rules` — the per-rule gambit checks (ids resolve, condition
+  depth `CONDITION_DEPTH_MAX`, ability usable by the spec) shared by the
+  validator and `player_gambit_problems`, which save load runs on a hero's
+  own list (spec 04 §6, `[COMBAT-075]`; task 1.4.6).
 - `guild::is_valid_name` — spec 07 §3.2 hero name rule;
   `guild::is_valid_guild_name` — §3.8 guild name rule (single-spaced words,
   each a hero-style name, total length `guild_name_rules`). Both shared
