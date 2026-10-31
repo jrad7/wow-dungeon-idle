@@ -87,7 +87,7 @@ pub(crate) fn tick(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
     }
     keep(death::resolve(ctx));
     threat::flush(&mut ctx.combat.threat, ctx.events, ctx.now);
-    if let Some(result) = death::check(ctx.combat) {
+    if let Some(result) = death::check(ctx.content, ctx.combat) {
         keep(death::finish(ctx, result));
     }
     #[cfg(debug_assertions)]

@@ -63,6 +63,15 @@
           "row": "back"
         }
       ]
+    },
+    {
+      "id": "pack:test.ambush",
+      "units": [
+        { "creature": "creature:test.rabble" },
+        { "creature": "creature:test.chief", "inactive_at_start": true },
+        { "creature": "creature:test.rabble", "inactive_at_start": true, "optional": true }
+      ],
+      "opening_auras": ["aura:test.call_help"]
     }
   ]
 }

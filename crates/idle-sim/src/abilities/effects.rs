@@ -463,11 +463,15 @@ fn damage(
     // `death.resolve` names the source of the hit that took HP to 0
     // (ADR-0017 reading 5); totals count what reached HP.
     let reached = to_u64(dealt.min(before));
+    // A hit with no other source (a sourceless aura ticks as its holder)
+    // names no killer.
     if before > 0 && hp == 0 {
-        tgt.killer = Some(source);
+        tgt.killer = (source != target).then_some(source);
     }
     tgt.totals.taken = tgt.totals.taken.saturating_add(reached);
-    if let Some(src) = ctx.combat.unit_mut(source) {
+    if source != target
+        && let Some(src) = ctx.combat.unit_mut(source)
+    {
         src.totals.damage = src.totals.damage.saturating_add(reached);
     }
     ctx.events.emit(

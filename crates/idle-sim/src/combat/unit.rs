@@ -132,6 +132,9 @@ pub struct Unit {
     /// `UnitFlag::Inactive` from the pack entry; cleared by
     /// `Effect::Activate` (spec 05 §4).
     pub inactive: bool,
+    /// The pack entry's `optional`: victory does not wait for this unit
+    /// while it is inactive (`[ABIL-060]`).
+    pub optional: bool,
     /// What `AbilityRef::BasicAttack` resolves to (`[COMBAT-073]`).
     pub basic_attack: AbilityKey,
     /// The stored list, sorted by `(priority, insertion order)` (spec 04
@@ -164,8 +167,8 @@ impl Unit {
     }
 
     /// HP as basis points of max (0 for a 0-max unit).
-    /// In the fight: alive, not inactive (ADR-0017 reading 1). A side with
-    /// no standing unit is done.
+    /// In the fight: alive, not inactive (ADR-0017 reading 1). A party with
+    /// no standing unit is done; the enemy side uses `death::holds_field`.
     pub fn standing(&self) -> bool {
         self.alive() && !self.inactive
     }

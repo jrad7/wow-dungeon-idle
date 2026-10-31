@@ -2587,8 +2587,9 @@ fn death_resolves_in_order_and_fires_triggers() {
         target: UnitId(0),
         aura: a.to_owned(),
     };
-    assert_eq!(got[0], died(0, Some(3)));
-    let mut gone: Vec<EventKind> = got[1..4].to_vec();
+    // Spec 04 §3.9: auras cleared, then `UnitDied`.
+    assert_eq!(got[3], died(0, Some(3)));
+    let mut gone: Vec<EventKind> = got[..3].to_vec();
     gone.sort_by_key(|e| format!("{e:?}"));
     let mut want = vec![
         removed("aura:test.steady"),
@@ -2640,15 +2641,16 @@ fn fled_heroes_keep_their_hp() {
     assert_eq!(w.unit(0).hp, w.unit(0).hp_max());
 }
 
-// ADR-0017 reading 1: an enemy side with nobody standing (dead, fled, or
-// an add never woken) is beaten.
+// [ABIL-060] ADR-0017 reading 1: an enemy side with nobody holding the
+// field (dead, fled, or an `optional` add never woken) is beaten.
 #[test]
 fn fled_and_unwoken_enemies_do_not_hold_the_field() {
     let db = db();
     let mut w = World::new(7);
     w.start(&[warrior(&db, &[])], "pack:test.war_party");
     w.combat.unit_mut(UnitId(2)).unwrap().state = UnitState::Fled;
-    w.combat.unit_mut(UnitId(3)).unwrap().inactive = true;
+    let add = w.combat.unit_mut(UnitId(3)).unwrap();
+    (add.inactive, add.optional) = (true, true);
     kill(&mut w, 1, Some(0));
     assert_eq!(run_to_end(&mut w, 1), super::unit::FightResult::Victory);
 }
@@ -2783,4 +2785,86 @@ fn combat_end_fires_on_combat_end_then_clears_combat_auras() {
         ]
     );
     assert!(w.unit(0).auras.is_empty());
+}
+
+// ---- Review of task 1.4.4 ----
+
+// [ABIL-060] A combat MUST NOT end in victory while inactive enemies remain
+// unless the pack marks them `optional`: the never-woken chief holds the
+// field; the optional rabble does not.
+#[test]
+fn inactive_enemies_hold_the_field_unless_optional() {
+    let db = db();
+    let mut w = World::new(7);
+    w.start(&[warrior(&db, &[])], "pack:test.ambush");
+    assert!(w.unit(2).inactive && !w.unit(2).optional);
+    assert!(w.unit(3).inactive && w.unit(3).optional);
+    kill(&mut w, 1, Some(0));
+    w.run_to(START.0 + 1);
+    assert_eq!(w.unit(1).state, UnitState::Dead);
+    assert_eq!(
+        w.combat.result, None,
+        "an inactive, non-optional chief remains"
+    );
+    kill(&mut w, 2, Some(0));
+    assert_eq!(run_to_end(&mut w, 1), super::unit::FightResult::Victory);
+    assert_eq!(
+        w.unit(3).state,
+        UnitState::Ready,
+        "the optional add is left"
+    );
+}
+
+// [COMBAT-060] Spec 06 §3.8 No Resurrection: a hero with `NoResurrect`
+// stays dead after a victory; the others are restored as usual.
+#[test]
+fn no_resurrect_heroes_stay_dead_after_a_victory() {
+    let db = db();
+    let mut w = World::new(7);
+    let priest = attacks_only(member(&db, "spec:priest.holy", 13, &["aura:test.steady"]));
+    w.start(
+        &[warrior(&db, &["aura:test.no_rez"]), priest],
+        "pack:test.dummy",
+    );
+    kill(&mut w, 0, Some(2));
+    w.combat.unit_mut(UnitId(2)).unwrap().hp = 1;
+    w.drain();
+    assert_eq!(run_to_end(&mut w, 100), super::unit::FightResult::Victory);
+    assert_eq!((w.unit(0).state, w.unit(0).hp), (UnitState::Dead, 0));
+    assert!(
+        !w.drain()
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::UnitResurrected { .. })),
+        "nobody was raised"
+    );
+}
+
+// Spec 04 §3.9 / ADR-0017 reading 5: a hit with no source (an aura applied
+// without one ticks as its holder) names no killer, and `UnitDied` follows
+// the dying unit's `AuraRemoved` events.
+#[test]
+fn a_sourceless_burn_names_no_killer() {
+    let db = db();
+    let mut w = World::new(7);
+    w.start(
+        &[warrior(&db, &[]), warrior(&db, &[])],
+        "pack:test.war_party",
+    );
+    w.drain();
+    let burn = aura(&db, "aura:test.burn");
+    auras::apply(&mut w.ctx(), UnitId(4), burn, 1, None, None, 1).unwrap();
+    w.run_to(START.0 + 12);
+    let got: Vec<EventKind> = w
+        .drain()
+        .into_iter()
+        .filter(|e| match &e.kind {
+            EventKind::UnitDied { unit, .. } => *unit == UnitId(4),
+            EventKind::AuraRemoved { target, .. } => *target == UnitId(4),
+            _ => false,
+        })
+        .map(|e| e.kind)
+        .collect();
+    assert_eq!(got.last(), Some(&died(4, None)), "{got:?}");
+    assert!(got.len() > 1, "auras removed before UnitDied: {got:?}");
+    assert_eq!(w.unit(4).totals.damage, 0, "no damage credited to itself");
 }

@@ -283,6 +283,31 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:test.burn",
+      "name": "Burn",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "periodic": {
+        "every_ticks": 10,
+        "effects": [ { "damage": { "school": "fire", "kind": "spell", "flat": 100000 } } ]
+      }
+    },
+    {
+      "id": "aura:test.call_help",
+      "name": "Call for Help",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": { "on_hp_below_bp": { "bp": 5000 } },
+          "once": true,
+          "effects": [ { "activate": {} } ]
+        }
+      ]
     }
   ]
 }

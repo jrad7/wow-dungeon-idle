@@ -124,6 +124,7 @@ fn blank(
         auras: Vec::new(),
         cooldowns: Default::default(),
         inactive: false,
+        optional: false,
         basic_attack,
         gambits,
         forced_target: None,
@@ -254,6 +255,7 @@ pub(crate) fn start(
             gambits(content, list, None, &[]),
         );
         unit.inactive = entry.inactive_at_start;
+        unit.optional = entry.optional;
         finish(content, &mut unit, Vec::new(), now);
         units.push(unit);
     }

@@ -5,12 +5,14 @@
 //! Step 3b ends with [`resolve`] (units at 0 HP become `Dead`), then
 //! [`check`] once, then [`finish`] when a side is done.
 
+use idle_content::ContentDb;
+use idle_content::abilities::UnitFlag;
 use idle_content::common::Resource;
 
 use crate::abilities::triggers::{self, Fired};
-use crate::abilities::{EffectCtx, EffectError, auras, modifiers};
+use crate::abilities::{self, EffectCtx, EffectError, auras, modifiers};
 use crate::combat::formulas::BP;
-use crate::combat::unit::{Combat, FightResult, Team, UnitState};
+use crate::combat::unit::{Combat, FightResult, Team, Unit, UnitState};
 use crate::events::EventKind;
 use crate::state::UnitId;
 
@@ -42,9 +44,10 @@ pub(crate) fn resolve(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
 }
 
 /// Spec 04 §3.9 for one unit: `Dead`, cast cancelled (`[COMBAT-023]`), bar
-/// emptied, `UnitDied`, threat rows dropped (`[COMBAT-050]`), combat-scoped
-/// auras removed (Run/Permanent stay, inert); then `OnKill` on the killer
-/// and `OnAllyDied`/`OnEnemyDied` on every living unit in id order.
+/// emptied, threat rows dropped (`[COMBAT-050]`), combat-scoped auras
+/// removed (Run/Permanent stay, inert), then `UnitDied`; then `OnKill` on
+/// the killer and `OnAllyDied`/`OnEnemyDied` on every living unit in id
+/// order.
 fn die(ctx: &mut EffectCtx<'_>, id: UnitId) -> Result<(), EffectError> {
     let Some(u) = ctx.combat.unit_mut(id) else {
         return Ok(());
@@ -56,10 +59,10 @@ fn die(ctx: &mut EffectCtx<'_>, id: UnitId) -> Result<(), EffectError> {
     u.totals.deaths = u.totals.deaths.saturating_add(1);
     let killer = u.killer.take();
     let team = u.team;
-    ctx.events
-        .emit(ctx.now, EventKind::UnitDied { unit: id, killer });
     ctx.combat.threat.drop_unit(id);
     auras::clear_combat(ctx, id);
+    ctx.events
+        .emit(ctx.now, EventKind::UnitDied { unit: id, killer });
 
     let mut first = Ok(());
     let mut keep = |r: Result<(), EffectError>| {
@@ -86,19 +89,34 @@ fn die(ctx: &mut EffectCtx<'_>, id: UnitId) -> Result<(), EffectError> {
     first
 }
 
-/// The victory/wipe check (`[COMBAT-081]`), after `resolve`: a side with
-/// no standing unit is done (ADR-0017 reading 1). No enemy standing →
-/// victory, which also wins a tie (`[COMBAT-080]`); else no party unit
-/// standing → wipe, fled heroes included (reading 2).
-pub(crate) fn check(combat: &Combat) -> Option<FightResult> {
-    let standing = |team: Team| combat.units.iter().any(|u| u.team == team && u.standing());
-    if !standing(Team::Enemy) {
+/// The victory/wipe check (`[COMBAT-081]`), after `resolve`. No enemy
+/// [`holds_field`] → victory, which also wins a tie (`[COMBAT-080]`); else
+/// no party unit standing → wipe, fled heroes included (ADR-0017 reading 2).
+pub(crate) fn check(content: &ContentDb, combat: &Combat) -> Option<FightResult> {
+    let enemies = combat
+        .units
+        .iter()
+        .any(|u| u.team == Team::Enemy && holds_field(content, u));
+    let party = combat
+        .units
+        .iter()
+        .any(|u| u.team == Team::Party && u.standing());
+    if !enemies {
         Some(FightResult::Victory)
-    } else if !standing(Team::Party) {
+    } else if !party {
         Some(FightResult::Wipe)
     } else {
         None
     }
+}
+
+/// An enemy the party must still beat: alive and not fled; an inactive one
+/// (pack bit or `Inactive` flag) too unless its pack entry is `optional`
+/// (`[ABIL-060]`: no victory while inactive enemies remain unless the pack
+/// marks them `optional`).
+fn holds_field(content: &ContentDb, u: &Unit) -> bool {
+    let benched = u.inactive || modifiers::has_flag(content, u, |f| f == UnitFlag::Inactive);
+    u.alive() && !(benched && u.optional)
 }
 
 /// Ends the fight: `CombatEnded` with every unit's totals, `OnCombatEnd`
@@ -147,15 +165,18 @@ fn part(max: u32, bp: i64) -> u32 {
     u32::try_from(v).unwrap_or(max)
 }
 
-/// Spec 04 §3.9 after a victory, for party units (ADR-0017 readings 3–4):
+/// Spec 04 §3.9 after a victory, for party units (ADR-0017 reading 3):
 /// survivors are raised to `post_combat_restore_*` (a floor), the dead come
-/// back `Ready` at `resurrect_*` with `UnitResurrected`, fled units keep
-/// what they have. Each key plus the unit's `RestoreMod` sum; Rage → 0.
+/// back `Ready` at `resurrect_*` with `UnitResurrected` unless they carry
+/// `NoResurrect` (spec 06 §3.8 No Resurrection: dead stay dead until run
+/// end), fled units keep what they have. Each key plus the unit's
+/// `RestoreMod` sum; Rage → 0.
 fn restore_party(ctx: &mut EffectCtx<'_>) {
     let tuning = &ctx.content.tuning().combat;
     for i in 0..ctx.combat.units.len() {
         let u = &ctx.combat.units[i];
-        if u.team != Team::Party || u.state == UnitState::Fled {
+        let stays_dead = u.state == UnitState::Dead && !abilities::raisable(ctx.content, u);
+        if u.team != Team::Party || u.state == UnitState::Fled || stays_dead {
             continue;
         }
         let (hp_mod, res_mod, rez_mod) = modifiers::restore_mod(ctx.content, u);
@@ -164,7 +185,7 @@ fn restore_party(ctx: &mut EffectCtx<'_>) {
         let max_res = u.stats.resource_max;
         let rage = u.resource_kind == Some(Resource::Rage);
         if u.state == UnitState::Dead {
-            let hp_bp = i64::from(tuning.resurrect_hp_bp) + rez_mod;
+            let hp_bp = i64::from(tuning.resurrect_hp_bp).saturating_add(rez_mod);
             u.hp = part(max_hp, hp_bp).clamp(1, max_hp.max(1));
             u.resource = if rage {
                 0
@@ -177,12 +198,13 @@ fn restore_party(ctx: &mut EffectCtx<'_>) {
             ctx.events
                 .emit(ctx.now, EventKind::UnitResurrected { unit, hp });
         } else {
-            let hp_bp = i64::from(tuning.post_combat_restore_hp_bp) + hp_mod;
+            let hp_bp = i64::from(tuning.post_combat_restore_hp_bp).saturating_add(hp_mod);
             u.hp = u.hp.max(part(max_hp, hp_bp));
             u.resource = if rage {
                 0
             } else {
-                let res_bp = i64::from(tuning.post_combat_restore_resource_bp) + res_mod;
+                let res_bp =
+                    i64::from(tuning.post_combat_restore_resource_bp).saturating_add(res_mod);
                 u.resource.max(part(max_res, res_bp))
             };
         }
