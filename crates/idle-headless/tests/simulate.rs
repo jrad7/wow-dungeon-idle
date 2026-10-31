@@ -313,7 +313,8 @@ fn balance_verify_and_diff() {
 // [TEST-051] spec 12 §3.6 "composition matters": a `baseline` target pairs
 // two reports of one dungeon and reads `clear(baseline) - clear(preset)`;
 // a dungeon with no baseline report is missing, and a delta metric
-// without a baseline (or the reverse) is refused.
+// without a baseline (or the reverse), a `*` baseline, and a `*`, absent or
+// self-same preset beside a baseline are refused.
 #[test]
 fn balance_check_compares_a_preset_with_its_baseline() {
     let dir = tmp("delta");
@@ -386,6 +387,9 @@ fn balance_check_compares_a_preset_with_its_baseline() {
         r#"{ "id": "target:x", "preset": "party_spec:no_tank", "metric": "clear_rate_delta_bp", "min": 1 }"#,
         r#"{ "id": "target:x", "preset": "party_spec:no_tank", "baseline": "party_spec:standard_comp", "metric": "clear_rate_bp", "min": 1 }"#,
         r#"{ "id": "target:x", "preset": "party_spec:no_tank", "baseline": "*", "metric": "clear_rate_delta_bp", "min": 1 }"#,
+        r#"{ "id": "target:x", "preset": "*", "baseline": "party_spec:standard_comp", "metric": "clear_rate_delta_bp", "min": 1 }"#,
+        r#"{ "id": "target:x", "baseline": "party_spec:standard_comp", "metric": "clear_rate_delta_bp", "min": 1 }"#,
+        r#"{ "id": "target:x", "preset": "party_spec:standard_comp", "baseline": "party_spec:standard_comp", "metric": "clear_rate_delta_bp", "min": 1 }"#,
     ] {
         let file = dir.join("bad.json");
         write(

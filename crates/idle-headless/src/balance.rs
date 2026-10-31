@@ -76,12 +76,29 @@ fn read_targets(file: &Path) -> Result<Vec<Target>> {
                 t.id
             );
         }
-        if t.baseline.as_deref() == Some("*") {
-            bail!(
-                "{}: {}: `baseline` names one preset, not `*`",
-                file.display(),
-                t.id
-            );
+        if let Some(b) = t.baseline.as_deref() {
+            if b == "*" {
+                bail!(
+                    "{}: {}: `baseline` names one preset, not `*`",
+                    file.display(),
+                    t.id
+                );
+            }
+            // A missing or `*` preset would also match the baseline's own
+            // reports and compare it with itself (a delta of 0).
+            match t.preset.as_deref() {
+                None | Some("*") => bail!(
+                    "{}: {}: a `baseline` target names one `preset`, not `*`",
+                    file.display(),
+                    t.id
+                ),
+                Some(p) if p == b => bail!(
+                    "{}: {}: `preset` and `baseline` are the same preset",
+                    file.display(),
+                    t.id
+                ),
+                Some(_) => {}
+            }
         }
     }
     Ok(parsed.items)
