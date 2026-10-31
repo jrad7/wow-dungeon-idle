@@ -43,10 +43,13 @@ clippy:
 lint-fence:
     @for crate in idle-sim idle-content; do \
       dir=target/lint-fence/$crate; rm -rf $dir; mkdir -p $dir/src; \
-      { printf '[package]\nname = "lint-fence-probe"\nversion = "0.0.0"\nedition = "2024"\n\n[workspace]\n\n'; sed -n '/^\[lints/,$p' crates/$crate/Cargo.toml; } > $dir/Cargo.toml; \
       for probe in tests/lint-fence/*.rs; do \
         only=$(sed -n 's|^// crates: ||p' $probe); \
         if [ -n "$only" ] && ! echo " $only " | grep -q " $crate "; then continue; fi; \
+        deps=$(sed -n 's|^// deps: ||p' $probe); \
+        { printf '[package]\nname = "lint-fence-probe"\nversion = "0.0.0"\nedition = "2024"\n\n[workspace]\n\n[dependencies]\n'; \
+          for d in $deps; do grep "^$d = " crates/idle-sim/Cargo.toml || { echo "lint-fence: $(basename $probe) needs $d, not in crates/idle-sim/Cargo.toml" >&2; exit 1; }; done; \
+          echo; awk '/^\[/ { on = /^\[lints/ } on' crates/$crate/Cargo.toml; } > $dir/Cargo.toml || exit 1; \
         expect=$(sed -n 's|^// expect: ||p' $probe); cp $probe $dir/src/lib.rs; \
         if out=$(CLIPPY_CONF_DIR="$PWD/crates/$crate" cargo clippy -q --manifest-path $dir/Cargo.toml --target-dir target/lint-fence/target -- -D warnings 2>&1); then status=pass; else status=fail; fi; \
         if echo "$out" | grep -q 'does not refer to'; then echo "lint-fence: crates/$crate/clippy.toml names a path that does not resolve (typo?); the ban is off:"; echo "$out"; exit 1; fi; \

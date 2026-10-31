@@ -43,8 +43,11 @@ run, guild, progression, loot, policy, offline, save).
   `(root, name, counter)`; `begin_run(run_seed)` reseeds the five per-run
   streams, and `run_seed(master_seed, run_id)` is stored as `Run.seed`
   (`[SIM-020]`). Draws only through `roll_bp`, `range`, `weighted`,
-  `shuffle`, each with a `purpose` (`[SIM-021]`); raw `rand_core` calls and
-  `Pcg32::new` are banned by `clippy.toml` outside `rng/`. Feature
+  `shuffle`, each with a `purpose` (`[SIM-021]`); raw `rand_core` draws and
+  every way to seed, rebuild, or jump a generator are banned by
+  `clippy.toml` outside `rng/` (probes: `tests/lint-fence/rand_*.rs`).
+  Saved as stream name → `SavedStream { state, increment }`; loading
+  rejects a missing stream or an even increment (`RngLoadError`). Feature
   `sim-trace` records every draw (`drain_trace`, `[SIM-022]`); the trace is
   not saved or hashed. `known_answers` pins the sequences.
 - `hash` — `Digest` (`blake3:<hex>`), `canonical_json`, `digest`,

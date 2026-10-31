@@ -9,10 +9,15 @@ recipe runs clippy and checks the outcome against the probe's header:
   `// expect: clean` means clippy must pass (the control).
 - `// crates: <names>` (optional): run only against those crates. Default is
   every fenced crate (`idle-sim`, `idle-content`).
+- `// deps: <names>` (optional): add these dependencies to the probe crate,
+  with the version lines from `crates/idle-sim/Cargo.toml` (the `rand_*.rs`
+  probes use `rand_core rand_pcg`).
 
 The recipe also fails if clippy warns that a `clippy.toml` path "does not
 refer to" anything: a mistyped ban is otherwise silently off. Paths into
-crates that are not dependencies yet (rand, getrandom, hashbrown) do not warn.
+crates the probe does not depend on (getrandom, hashbrown; rand without a
+`deps:` header) do not warn, so the `rand_*.rs` probes are what check the
+rand ban paths.
 
 This is the acceptance test for backlog task 1.0.2: adding `f32` to idle-sim
 fails clippy ([ARCH-020]–[ARCH-022], [ARCH-060], [ARCH-061]). Add a probe
