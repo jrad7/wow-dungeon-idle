@@ -95,7 +95,7 @@
       "icon": "Spell_Nature_MagicImmunity",
       "school": "nature",
       "cast_ticks": 25,
-      "cooldown_ticks": 80,
+      "cooldown_ticks": 120,
       "targeting": {
         "single": {
           "side": "allies"
@@ -262,6 +262,7 @@
       "icon": "Spell_Fire_Immolation",
       "school": "fire",
       "cast_ticks": 20,
+      "cooldown_ticks": 150,
       "targeting": {
         "single": {
           "side": "enemies"
@@ -375,8 +376,8 @@
           "damage": {
             "school": "fire",
             "kind": "spell",
-            "flat": 20,
-            "coef_bp": 6000,
+            "flat": 25,
+            "coef_bp": 7000,
             "scaling": "spell_power"
           }
         }

@@ -11,8 +11,8 @@
       "classification": "elite",
       "kind": "humanoid",
       "stats": {
-        "health": 520,
-        "attack_power": 40,
+        "health": 420,
+        "attack_power": 48,
         "armor": 300
       },
       "abilities": [
@@ -38,9 +38,9 @@
       "classification": "elite",
       "kind": "humanoid",
       "stats": {
-        "health": 420,
-        "attack_power": 30,
-        "spell_power": 35,
+        "health": 340,
+        "attack_power": 36,
+        "spell_power": 42,
         "armor": 200
       },
       "abilities": [
@@ -67,8 +67,8 @@
       "classification": "elite",
       "kind": "beast",
       "stats": {
-        "health": 480,
-        "attack_power": 42,
+        "health": 380,
+        "attack_power": 50,
         "armor": 250
       },
       "abilities": [
@@ -94,9 +94,9 @@
       "classification": "elite",
       "kind": "elemental",
       "stats": {
-        "health": 500,
-        "attack_power": 38,
-        "spell_power": 20,
+        "health": 400,
+        "attack_power": 45,
+        "spell_power": 24,
         "armor": 200
       },
       "abilities": [
@@ -122,9 +122,9 @@
       "classification": "elite",
       "kind": "humanoid",
       "stats": {
-        "health": 440,
-        "attack_power": 30,
-        "spell_power": 40,
+        "health": 350,
+        "attack_power": 36,
+        "spell_power": 48,
         "armor": 200
       },
       "abilities": [
@@ -150,8 +150,8 @@
       "classification": "elite",
       "kind": "humanoid",
       "stats": {
-        "health": 600,
-        "attack_power": 48,
+        "health": 480,
+        "attack_power": 57,
         "armor": 350
       },
       "abilities": [
@@ -177,9 +177,9 @@
       "classification": "elite",
       "kind": "humanoid",
       "stats": {
-        "health": 450,
-        "attack_power": 30,
-        "spell_power": 45,
+        "health": 360,
+        "attack_power": 36,
+        "spell_power": 54,
         "armor": 200
       },
       "abilities": [
@@ -206,8 +206,8 @@
       "classification": "boss",
       "kind": "humanoid",
       "stats": {
-        "health": 2200,
-        "attack_power": 60,
+        "health": 1760,
+        "attack_power": 72,
         "armor": 450
       },
       "abilities": [
@@ -234,9 +234,9 @@
       "classification": "boss",
       "kind": "demon",
       "stats": {
-        "health": 2800,
-        "attack_power": 65,
-        "spell_power": 60,
+        "health": 2240,
+        "attack_power": 78,
+        "spell_power": 72,
         "armor": 450
       },
       "abilities": [
@@ -263,9 +263,9 @@
       "classification": "boss",
       "kind": "humanoid",
       "stats": {
-        "health": 2300,
-        "attack_power": 45,
-        "spell_power": 65,
+        "health": 1840,
+        "attack_power": 54,
+        "spell_power": 78,
         "armor": 300
       },
       "abilities": [
@@ -293,8 +293,8 @@
       "classification": "boss",
       "kind": "demon",
       "stats": {
-        "health": 2500,
-        "attack_power": 62,
+        "health": 2000,
+        "attack_power": 74,
         "armor": 400
       },
       "abilities": [

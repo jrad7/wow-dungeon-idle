@@ -62,9 +62,12 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
     // are answered "no choice is pending".
     input += &"1\n".repeat(40);
     input += &format!(
-        "\nstatus\nheroes\nbank\nsave {save}\naway 8h\n{}\nhero 1\nunequip 1 main_hand\nsave\nquit\n",
-        // The 8 h away ends inside a run: finish it by hand too.
-        "1\n".repeat(20)
+        "\nstatus\nheroes\nbank\nsave {save}\naway 8h\n{}\n\nhero 1\nunequip 1 main_hand\nsave\nquit\n",
+        // The 8 h away ends inside a run: finish it by hand too. The
+        // offline runs can fill the roster, so the invite needs a Dismiss
+        // payload: `1 dismiss 2` takes it (other choices reject the payload
+        // and the next `1` answers them). The blank line closes the summary.
+        "1\n1 dismiss 2\n".repeat(10)
     );
     let text = play(&["--seed", "7", "--instant"], &input);
     has(&text, "Thrall [1] founds Thrall's Company");
