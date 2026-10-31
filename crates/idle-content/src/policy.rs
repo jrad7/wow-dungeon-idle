@@ -135,18 +135,16 @@ impl std::fmt::Display for RuleProblem {
 impl Preference {
     /// Whether some option of a `kind` choice can carry the fact this
     /// preference picks by (spec 03 §6, spec 06 §3.10, spec 07 §3.7):
-    /// categories are boons'; a Decline option (Skip, Leave, Reject,
-    /// Decline) exists on boon picks, vendors, and both recruit kinds;
-    /// candidates are recruits', and only an `Invite` can queue one.
-    /// `avoid`, `first_option`, `highest_weight`, and `option_tag` fit
-    /// every kind.
+    /// categories are boons'; tags are boons' and event options'; a Decline
+    /// option (Skip, Leave, Reject, Decline) exists on boon picks, vendors,
+    /// and both recruit kinds; candidates are recruits', and only an
+    /// `Invite` can queue one. `avoid`, `first_option`, and
+    /// `highest_weight` fit every kind.
     pub fn fits(&self, kind: ChoiceKind) -> bool {
         use ChoiceKind as K;
         match self {
-            Preference::Avoid
-            | Preference::FirstOption
-            | Preference::HighestWeight
-            | Preference::OptionTag(_) => true,
+            Preference::Avoid | Preference::FirstOption | Preference::HighestWeight => true,
+            Preference::OptionTag(_) => matches!(kind, K::BoonPick | K::EventDecision),
             Preference::Decline => matches!(
                 kind,
                 K::BoonPick | K::Vendor | K::Invite | K::OfflineRecruit

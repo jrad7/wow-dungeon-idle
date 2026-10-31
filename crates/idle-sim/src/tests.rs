@@ -361,6 +361,15 @@ fn set_policy_rejects_what_content_validation_rejects() {
                 prefer: Preference::AcceptBest,
             },
         ),
+        // Only boon and event options carry tags (`OptionFacts::tags`).
+        (
+            ChoiceKind::Vendor,
+            vec![prefer(Preference::OptionTag("safe".into()))],
+            RuleProblem::PreferDoesNotFit {
+                rule: 0,
+                prefer: Preference::OptionTag("safe".into()),
+            },
+        ),
         (
             ChoiceKind::BoonPick,
             vec![hp(10_001)],
@@ -417,6 +426,7 @@ fn set_policy_rejects_what_content_validation_rejects() {
                     gold(10_000),
                     prefer(Preference::Decline),
                     prefer(Preference::Category(BoonCategory::Healing)),
+                    prefer(Preference::OptionTag("holy".into())),
                 ],
             },
             KindPolicy {

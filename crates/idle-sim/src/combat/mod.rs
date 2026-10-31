@@ -104,18 +104,17 @@ pub(crate) fn tick(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
     if let Some(result) = death::check(ctx.content, ctx.combat) {
         keep(death::finish(ctx, result));
     }
-    #[cfg(debug_assertions)]
+    #[cfg(any(test, feature = "sim-debug"))]
     debug_check_stats(ctx);
     first
 }
 
-/// `[COMBAT-003]`: the cached stats equal a fresh composition. Spec 04 puts
-/// this behind `sim-debug`; that feature arrives with the first debug
-/// command (spec 03 change log), so debug builds run it meanwhile.
-#[cfg(debug_assertions)]
+/// `[COMBAT-003]`: the cached stats equal a fresh composition, checked
+/// every combat tick in tests and `sim-debug` builds (spec 04 §3.1).
+#[cfg(any(test, feature = "sim-debug"))]
 fn debug_check_stats(ctx: &EffectCtx<'_>) {
     for u in &ctx.combat.units {
-        debug_assert_eq!(
+        assert_eq!(
             u.stats,
             auras::composed(ctx.content, u),
             "unit {:?}: cached stats are stale",

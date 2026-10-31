@@ -33,7 +33,7 @@ use std::sync::{Arc, OnceLock};
 use idle_content::ContentDb;
 use idle_content::common::ChoiceKind;
 use idle_content::id::{ClassId, DungeonId, ModifierId, RaceId, SpecId, TalentId, kind};
-use idle_content::policy::{PolicyRule, Predicate, Preference};
+use idle_content::policy::{PolicyRule, Predicate, Preference, check_rules};
 use idle_content::progression::Slot;
 use idle_content::run::BoonCategory;
 use idle_sim::commands::{ChoicePayload, valid_phases};
@@ -140,6 +140,7 @@ fn policy_rules() -> Vec<Vec<PolicyRule>> {
         vec![rule(Preference::FirstOption)],
         vec![rule(Preference::Decline)],
         vec![rule(Preference::Category(BoonCategory::Offense))],
+        vec![rule(Preference::OptionTag("safe".into()))],
         vec![rule(Preference::AcceptBest), rule(Preference::QueueBest)],
         vec![PolicyRule {
             when: Some(Predicate {
@@ -707,6 +708,8 @@ struct Coverage {
     rejected: BTreeSet<CommandKind>,
     /// Error variants `CreateHero` was refused with, outside `WrongPhase`.
     create_refusals: BTreeSet<String>,
+    /// `SetPolicy` answers seen: accepted, duplicate kind, invalid rules.
+    policy_answers: BTreeSet<&'static str>,
     /// Phases a command was accepted in.
     accepted_in: BTreeSet<Phase>,
     /// (kind, phase) pairs the matrix rejected.
@@ -723,6 +726,25 @@ fn invariants(game: &Game, after: &dyn std::fmt::Debug) -> Result<(), TestCaseEr
     }
     #[cfg(not(feature = "sim-debug"))]
     let _ = (game, after);
+    Ok(())
+}
+
+/// [SIM-003] [SIM-041] What `SetPolicy` must answer: a repeated kind
+/// first, then the first content-rule problem of the first bad kind.
+fn policy_verdict(policy: &Policy) -> Result<(), CommandError> {
+    for (i, entry) in policy.kinds.iter().enumerate() {
+        if policy.kinds[..i].iter().any(|e| e.choice == entry.choice) {
+            return Err(CommandError::DuplicatePolicyKind(entry.choice));
+        }
+    }
+    for entry in &policy.kinds {
+        if let Some(problem) = check_rules(entry.choice, &entry.rules).into_iter().next() {
+            return Err(CommandError::InvalidPolicy {
+                kind: entry.choice,
+                problem,
+            });
+        }
+    }
     Ok(())
 }
 
@@ -753,6 +775,15 @@ fn send(
             phase
         );
         cov.wrong_phase.insert((kind, phase));
+    }
+    if let (Command::SetPolicy { policy }, true) = (&command, valid_here) {
+        let expected = policy_verdict(policy);
+        prop_assert_eq!(&result, &expected, "{:?}", command);
+        cov.policy_answers.insert(match expected {
+            Ok(()) => "accepted",
+            Err(CommandError::DuplicatePolicyKind(_)) => "duplicate",
+            Err(_) => "invalid",
+        });
     }
     match &result {
         Err(e) => {
@@ -1025,6 +1056,12 @@ fn prop_command_matrix() {
     );
     // Invalid creations by content, not only by name or look: the pool's
     // forbidden race/class pairs are reached.
+    // SetPolicy is accepted and refused for each reason.
+    assert_eq!(
+        cov.policy_answers,
+        BTreeSet::from(["accepted", "duplicate", "invalid"]),
+        "SetPolicy answers"
+    );
     for variant in ["ClassNotAllowed", "InvalidName", "InvalidAppearance"] {
         assert!(
             cov.create_refusals.contains(variant),
