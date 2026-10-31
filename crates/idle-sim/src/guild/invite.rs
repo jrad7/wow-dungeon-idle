@@ -258,7 +258,9 @@ pub(crate) fn resolve_invite(ctx: &mut Ctx<'_>, option: u8, payload: Option<Choi
 }
 
 /// `hero` joins the roster from `run` (`Origin::Recruited`, its
-/// `recruited_tick`), the run's record names it, `HeroRecruited`.
+/// `recruited_tick`), the run's record names it, `HeroRecruited`. Gear
+/// content no longer has (quarantined at load, spec 11 §3.6) goes to the
+/// bank, `ItemUnequipped`: a roster hero never wears it.
 fn recruit(ctx: &mut Ctx<'_>, mut hero: Hero, run: RunId) {
     let now = ctx.state.tick;
     let Some(guild) = ctx.state.guild.as_mut() else {
@@ -268,6 +270,19 @@ fn recruit(ctx: &mut Ctx<'_>, mut hero: Hero, run: RunId) {
     hero.origin = Origin::Recruited { run, tick: now };
     hero.lifetime.recruited_tick = Some(now);
     let name = hero.name.clone();
+    let quarantined: Vec<_> = hero
+        .equipment
+        .iter()
+        .filter(|(_, i)| i.quarantined)
+        .map(|(&slot, _)| slot)
+        .collect();
+    let mut unequipped = Vec::new();
+    for slot in quarantined {
+        if let Some(item) = hero.equipment.remove(&slot) {
+            unequipped.push((slot, item.id));
+            guild.bank.items.push(item);
+        }
+    }
     guild.roster.push(id);
     guild.heroes.insert(id, hero);
     if let Some(r) = guild.history.iter_mut().find(|r| r.run == run) {
@@ -281,6 +296,16 @@ fn recruit(ctx: &mut Ctx<'_>, mut hero: Hero, run: RunId) {
             from_run: run,
         },
     );
+    for (slot, item) in unequipped {
+        ctx.events.emit(
+            now,
+            EventKind::ItemUnequipped {
+                hero: id,
+                slot,
+                item,
+            },
+        );
+    }
 }
 
 /// Pushes a candidate onto the queue (`CandidateQueued`); past

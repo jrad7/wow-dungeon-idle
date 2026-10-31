@@ -171,13 +171,14 @@ pub fn encode(game: &Game, created_unix: i64, last_seen_unix: i64, style: Style)
     .expect("a JSON value serializes")
 }
 
-/// The save's `format_version`.
+/// The save's `format_version`. One past `u32` is still from the future
+/// (`[SAVE-003]`), reported as `u32::MAX`.
 fn format_version(value: &Value) -> Result<u32, LoadError> {
     value
         .get("format_version")
         .and_then(Value::as_u64)
-        .and_then(|v| u32::try_from(v).ok())
         .filter(|&v| v >= 1)
+        .map(|v| u32::try_from(v).unwrap_or(u32::MAX))
         .ok_or_else(|| LoadError::BadJson("no format_version".to_owned()))
 }
 
@@ -241,15 +242,22 @@ pub fn decode(content: Arc<ContentDb>, bytes: &[u8]) -> Result<LoadOutcome, Load
     };
     let mut state = file.game;
     let mut warnings = reconcile::reconcile(&content, &mut state)?;
+    warnings.extend(reconcile::settled_run(&content, &mut state));
+    let talent_gone = reconcile::settled_talent_offer(&content, &mut state);
     let gone = reconcile::run_fight(&content, &mut state, fight.as_ref());
     let mut game = Game::restore(content, state);
     if let Some(missing) = gone {
         let id = game.state.run.as_ref().map_or(RunId(0), |r| r.id);
-        if let Some(r) = game.state.run.as_mut() {
-            r.combat = None;
-        }
-        run::finish::settle(&mut game.ctx(), crate::state::RunOutcome::Abandoned);
+        // Like `AbandonRun`: a fight that still resolves ends as a wipe and
+        // its totals count (`[RUN-019]`); one naming missing content was
+        // never put back.
+        run::finish::abandon(&mut game.ctx());
         warnings.push(LoadWarning::RunAbandoned { run: id, missing });
+    }
+    if let Some(w) = talent_gone {
+        // The pick is asked again from the content as it is now.
+        run::finish::summary_next(&mut game.ctx());
+        warnings.push(w);
     }
     Ok(LoadOutcome {
         game,

@@ -154,6 +154,12 @@ fn a_save_from_the_future_is_refused() {
             found: CURRENT_FORMAT_VERSION + 1
         })
     );
+    // Past u32 is still a newer build's (review 1.8.1).
+    v["format_version"] = json!(u64::from(u32::MAX) + 1);
+    assert_eq!(
+        load(&v).err(),
+        Some(LoadError::FromTheFuture { found: u32::MAX })
+    );
     v["format_version"] = json!("one");
     assert!(matches!(load(&v).err(), Some(LoadError::BadJson(_))));
     assert!(matches!(
@@ -372,6 +378,17 @@ fn a_run_on_a_missing_dungeon_is_abandoned_and_banked() {
             ..
         }
     )));
+    // Like `AbandonRun` (`[RUN-019]`): the fight still resolved, so it
+    // ends as a wipe first and its totals count (review 1.8.1).
+    let ended = events
+        .iter()
+        .position(|e| matches!(e.kind, EventKind::CombatEnded { .. }))
+        .expect("CombatEnded");
+    let finished = events
+        .iter()
+        .position(|e| matches!(e.kind, EventKind::RunFinished { .. }))
+        .unwrap();
+    assert!(ended < finished);
 }
 
 // [SAVE-051] The fight itself naming a creature content lacks abandons the
@@ -390,6 +407,178 @@ fn a_fight_with_a_missing_creature_abandons_the_run() {
         out.warnings.as_slice(),
         [LoadWarning::RunAbandoned { missing, .. }] if missing == "creature:gone"
     ));
+}
+
+// [SAVE-050] spec 11 §3.6: a settled run is not abandoned, but its
+// pending invite must not let a random whose race, class or spec content
+// lacks join the roster (the next save would fail with
+// `CoreContentMissing`, and `run::encounter::members` would panic on it).
+#[test]
+fn a_pending_invite_cannot_recruit_a_random_content_lacks() {
+    let game = cleared_with_invite(20);
+    let choice = game.state.pending_choice.clone().expect("the invite");
+    assert_eq!(choice.kind, idle_content::common::ChoiceKind::Invite);
+    let mut v = value(&game);
+    let party = v["game"]["run"]["party"].as_array_mut().unwrap();
+    let slot = party
+        .iter()
+        .position(|m| m["is_guild"] == json!(false))
+        .expect("a random");
+    party[slot]["hero"]["spec"] = json!("spec:warrior.gone");
+
+    let mut out = load(&v).expect("a settled run's random never fails the load");
+    let options = out.game.state.pending_choice.clone().unwrap().options;
+    assert!(options.iter().any(|o| o.enabled), "still resolvable");
+    for (i, o) in options.iter().enumerate() {
+        if o.label.contains(&*party_name(&v, slot)) {
+            assert!(!o.enabled, "option {i} recruits the unknown spec");
+            let r = out.game.apply(Command::ResolveChoice {
+                choice: choice.id,
+                option: u8::try_from(i).unwrap(),
+                payload: None,
+            });
+            assert!(r.is_err());
+        }
+    }
+    assert!(out.warnings.contains(&LoadWarning::RecruitUnavailable {
+        run: out.game.state.run.as_ref().unwrap().id,
+        missing: "spec:warrior.gone".into(),
+    }));
+}
+
+/// `populated`, its fight dropped and the run settled `Cleared` with
+/// auto-pick off, so the invite waits.
+fn cleared_with_invite(seed: u64) -> Game {
+    let mut game = populated(seed, 3);
+    game.apply(Command::SetAutoPick { enabled: false })
+        .expect("SetAutoPick");
+    game.state.run.as_mut().unwrap().combat = None;
+    crate::run::finish::settle(&mut game.ctx(), RunOutcome::Cleared);
+    game.drain_events();
+    game
+}
+
+// [SAVE-050] spec 11 §3.6: a roster hero never wears a quarantined item.
+// A random wearing one keeps it until it joins; then it goes to the bank
+// (review 1.8.1).
+#[test]
+fn a_recruit_joins_without_its_quarantined_gear() {
+    let game = cleared_with_invite(21);
+    let choice = game.state.pending_choice.clone().expect("the invite");
+    let mut v = value(&game);
+    // The guild hero's first piece, copied onto the random as an item
+    // content lacks.
+    let (key, mut piece) = v["game"]["guild"]["heroes"]["1"]["equipment"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .next()
+        .map(|(k, i)| (k.clone(), i.clone()))
+        .expect("the created hero has starter gear");
+    piece["id"] = json!(8888);
+    piece["def"] = json!("item:gone");
+    let item = piece["id"].clone();
+    let party = v["game"]["run"]["party"].as_array_mut().unwrap();
+    let slot = party
+        .iter()
+        .position(|m| m["is_guild"] == json!(false))
+        .expect("a random");
+    party[slot]["hero"]["equipment"]
+        .as_object_mut()
+        .unwrap()
+        .insert(key, piece);
+    let hero = party[slot]["hero"]["id"].clone();
+    let name = party_name(&v, slot);
+
+    let mut out = load(&v).expect("loads");
+    let option = choice
+        .options
+        .iter()
+        .position(|o| o.label == name)
+        .expect("accept option");
+    out.game
+        .apply(Command::ResolveChoice {
+            choice: choice.id,
+            option: u8::try_from(option).unwrap(),
+            payload: None,
+        })
+        .expect("accept");
+    let guild = out.game.state.guild.as_ref().unwrap();
+    let id = HeroId(serde_json::from_value(hero).unwrap());
+    let joined = &guild.heroes[&id];
+    assert!(joined.equipment.values().all(|i| !i.quarantined));
+    let banked = guild
+        .bank
+        .items
+        .iter()
+        .find(|i| json!(i.id.0) == item)
+        .expect("in the bank");
+    assert!(banked.quarantined);
+    assert!(out.game.drain_events().iter().any(|e| matches!(
+        e.kind,
+        EventKind::ItemUnequipped { hero, .. } if hero == id
+    )));
+}
+
+// [SAVE-050] spec 11 §3.6: a settled run's pending talent pick offering a
+// talent content lacks is asked again from content, so the pick never
+// grants an unknown talent (review 1.8.1).
+#[test]
+fn a_pending_talent_pick_naming_a_lost_talent_is_asked_again() {
+    let mut game = populated(22, 3);
+    let content = content();
+    let spec = SpecId::new("spec:warrior.protection").unwrap();
+    let tier = content
+        .table::<idle_content::id::kind::Talent>()
+        .iter()
+        .find(|(_, t)| t.spec == spec)
+        .map(|(_, t)| t.tier)
+        .expect("a protection talent");
+    {
+        let run = game.state.run.as_mut().unwrap();
+        run.combat = None;
+        run.party[0].hero.talents.clear();
+        run.party[0].hero.pending_talent_tiers = vec![tier];
+    }
+    crate::run::finish::settle(&mut game.ctx(), RunOutcome::Abandoned);
+    game.drain_events();
+    let choice = game.state.pending_choice.clone().expect("a talent pick");
+    assert_eq!(choice.kind, idle_content::common::ChoiceKind::TalentPick);
+    let mut v = value(&game);
+    let talents = v["game"]["run"]["offer"]["talent"]["talents"]
+        .as_array_mut()
+        .expect("the offer's talents");
+    talents[0] = json!("talent:gone");
+
+    let mut out = load(&v).expect("loads");
+    assert!(out.warnings.contains(&LoadWarning::TalentOfferRenewed {
+        hero: HeroId(1),
+        tier,
+        talent: "talent:gone".into(),
+    }));
+    let again = out.game.state.pending_choice.clone().expect("asked again");
+    assert_ne!(again.id, choice.id);
+    out.game
+        .apply(Command::ResolveChoice {
+            choice: again.id,
+            option: 0,
+            payload: None,
+        })
+        .expect("pick");
+    let hero = &out.game.state.guild.as_ref().unwrap().heroes[&HeroId(1)];
+    assert!(
+        hero.talents
+            .iter()
+            .all(|t| content.by_id(&t.talent).is_some())
+    );
+    assert!(!hero.pending_talent_tiers.contains(&tier));
+}
+
+fn party_name(v: &Value, slot: usize) -> String {
+    v["game"]["run"]["party"][slot]["hero"]["name"]
+        .as_str()
+        .unwrap()
+        .to_owned()
 }
 
 /// Prints the populated mid-fight save that `tests/saves/v<N>.json` holds

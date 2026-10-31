@@ -42,8 +42,9 @@ run, guild, progression, loot, policy, offline, save).
   Reconciliation (`save::reconcile`): unknown items are kept with
   `ItemInstance.quarantined` (off a roster hero into the bank), unknown
   talents dropped with their tier pending again, an unfinished run naming
-  missing content abandoned and banked (`[SAVE-050]`, `[SAVE-051]`);
-  `LoadWarning`s for each. A loaded game is not autosave-due until
+  missing content abandoned and banked (`[SAVE-050]`, `[SAVE-051]`), a
+  settled run's invite unable to take a random whose race/class/spec is
+  gone (`RecruitUnavailable`); `LoadWarning`s for each. A loaded game is not autosave-due until
   `autosave_interval_ticks` after the loaded tick. Fixtures:
   `tests/saves/v<N>.json`, loaded by `tests/saves.rs` (`[SAVE-041]`); the
   ignored `save::tests::print_fixture` prints the current one.

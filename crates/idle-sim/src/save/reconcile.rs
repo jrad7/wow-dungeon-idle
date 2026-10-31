@@ -14,7 +14,10 @@
 //! - anything the unfinished run names (dungeon, modifier, packs, boons,
 //!   run auras, offer, queued outcomes, bonus loot, wipe site, a random's
 //!   race/class/spec, the fight in progress): the run is abandoned, which
-//!   banks its loot bag and gold (`[SAVE-051]`, done by `save::decode`).
+//!   banks its loot bag and gold (`[SAVE-051]`, done by `save::decode`);
+//! - a settled run's pending invite: a random whose race, class or spec is
+//!   gone cannot be accepted or queued (those options are disabled), and
+//!   a pending talent pick offering a talent that is gone is asked again.
 //!
 //! `Progress` keys (task 1.5.7) and policy rules hold no content ids yet.
 
@@ -27,7 +30,8 @@ use serde::{Deserialize, Serialize};
 use super::LoadError;
 use super::combat::SavedCombat;
 use crate::state::{
-    GameState, Hero, HeroId, ItemInstance, ItemInstanceId, RunId, RunOffer, RunPhase, WipeSite,
+    GameState, Hero, HeroId, InviteOption, ItemInstance, ItemInstanceId, RunId, RunOffer, RunPhase,
+    WipeSite,
 };
 
 /// Something reconciliation changed, to show the player once (§3.6).
@@ -50,6 +54,16 @@ pub enum LoadWarning {
     /// The run in progress names `missing`, which content lacks: it was
     /// abandoned, its loot and gold banked.
     RunAbandoned { run: RunId, missing: String },
+    /// The settled run's pending invite names a random whose race, class
+    /// or spec content lacks: its accept and queue options are disabled.
+    RecruitUnavailable { run: RunId, missing: String },
+    /// The settled run's pending talent pick offered `talent`, which
+    /// content lacks: the pick is asked again.
+    TalentOfferRenewed {
+        hero: HeroId,
+        tier: u8,
+        talent: String,
+    },
 }
 
 fn has<K: DefOf>(content: &ContentDb, id: &Id<K>) -> bool {
@@ -196,6 +210,76 @@ fn quarantined(i: &ItemInstance, from: Option<HeroId>) -> LoadWarning {
     }
 }
 
+/// A settled run is left as it is, but its pending invite must not recruit
+/// a random whose race, class or spec content lacks (that hero would fail
+/// the next load with `CoreContentMissing`): the options that would take
+/// it in are disabled. `Decline` always stays enabled.
+pub(crate) fn settled_run(content: &ContentDb, state: &mut GameState) -> Vec<LoadWarning> {
+    let mut warnings = Vec::new();
+    let Some(run) = state.run.as_ref() else {
+        return warnings;
+    };
+    let (RunPhase::Finished(_), Some(RunOffer::Invite(kinds)), Some(choice)) =
+        (&run.phase, &run.offer, state.pending_choice.as_mut())
+    else {
+        return warnings;
+    };
+    for (option, kind) in choice.options.iter_mut().zip(kinds) {
+        let (InviteOption::Accept { slot } | InviteOption::Queue { slot }) = kind else {
+            continue;
+        };
+        let Some(member) = run.party.get(usize::from(*slot)) else {
+            continue;
+        };
+        let mut m = Missing {
+            content,
+            first: None,
+        };
+        m.hero(&member.hero);
+        if let Some(missing) = m.first {
+            option.enabled = false;
+            let w = LoadWarning::RecruitUnavailable {
+                run: run.id,
+                missing,
+            };
+            if !warnings.contains(&w) {
+                warnings.push(w);
+            }
+        }
+    }
+    warnings
+}
+
+/// A settled run's pending `TalentPick` that offers a talent content
+/// lacks would grant it: the offer and its choice are dropped, and the
+/// caller asks the pick again (`run::finish::summary_next`).
+pub(crate) fn settled_talent_offer(
+    content: &ContentDb,
+    state: &mut GameState,
+) -> Option<LoadWarning> {
+    let run = state.run.as_mut()?;
+    if !matches!(run.phase, RunPhase::Finished(_)) {
+        return None;
+    }
+    let Some(RunOffer::Talent {
+        hero,
+        tier,
+        talents,
+    }) = &run.offer
+    else {
+        return None;
+    };
+    let gone = talents.iter().find(|t| !has(content, *t))?;
+    let w = LoadWarning::TalentOfferRenewed {
+        hero: *hero,
+        tier: *tier,
+        talent: gone.as_str().to_owned(),
+    };
+    run.offer = None;
+    state.pending_choice = None;
+    Some(w)
+}
+
 /// Resolves the unfinished run and puts its fight back (`fight` from
 /// `game.run.combat`). Returns the first id content lacks, if any: the
 /// caller abandons the run. A finished run is left as it is: it has
@@ -290,10 +374,9 @@ pub(crate) fn run_fight(
         Some(WipeSite::Event { event }) => m.check(event),
         None => {}
     }
-    if let Some(id) = m.first {
-        return Some(id);
-    }
-    match fight {
+    // The fight goes back whenever it resolves, so an abandoned run still
+    // ends it as a wipe and counts its totals, like `AbandonRun`.
+    let fight_gone = match fight {
         Some(f) => match f.intern(content) {
             Ok(c) => {
                 run.combat = Some(c);
@@ -304,5 +387,6 @@ pub(crate) fn run_fight(
         // A fight in progress that the save does not have (hand-edited).
         None if run.phase == RunPhase::InCombat => Some("game.run.combat".to_owned()),
         None => None,
-    }
+    };
+    m.first.or(fight_gone)
 }
