@@ -294,7 +294,7 @@ fn every_gambit_list_is_referenced() {
     assert_eq!(unused, Vec::<&str>::new());
 }
 
-// [RUN-009] [RUN-011] Spec 06 §3.6 (task 1.10.2): the v1 boon set, about 24
+// [RUN-009] Spec 06 §3.6, §5.1 (task 1.10.2): the v1 boon set, about 24
 // vanilla-themed boons spread over every category, so a three-boon slate
 // can always balance categories; every cursed boon carries its downside.
 #[test]
@@ -317,9 +317,10 @@ fn base_pack_has_the_v1_boon_set() {
     assert!(per_category.values().all(|&n| n >= 4), "{per_category:?}");
 }
 
-// [RUN-013] [RUN-012] Spec 06 §3.7 (task 1.10.2): the six v1 events, each
+// Spec 06 §3.7, §4.4, §5.1, ADR-0020 (task 1.10.2): the six v1 events, each
 // in Ragefire Chasm's event table, each with an option that needs nothing
-// and costs nothing (policy totality, `[RUN-022]`).
+// and costs nothing (so the choice always resolves); Suspicious Chest's
+// "Open it" carries §4.4's `greedy` tag.
 #[test]
 fn base_pack_has_the_v1_events() {
     let db = base();
@@ -348,6 +349,11 @@ fn base_pack_has_the_v1_events() {
         .unwrap();
     let table: BTreeSet<&str> = rfc.event_table.iter().map(|e| e.event.as_str()).collect();
     assert_eq!(table, want, "every v1 event can come up in RFC");
+    let chest = db
+        .by_id(&idle_content::id::EventId::new("event:suspicious_chest").unwrap())
+        .unwrap();
+    let open = chest.options.iter().find(|o| o.label == "Open it").unwrap();
+    assert!(open.tags.iter().any(|t| t == "greedy"), "{:?}", open.tags);
 }
 
 // [RUN-014] Spec 06 §3.8, spec 13 §3.1 (task 1.10.2): the v1 run modifiers,
@@ -395,7 +401,7 @@ fn base_pack_has_the_v1_run_modifiers() {
     )));
 }
 
-// [GUILD-013] Spec 07 §3.5 (task 1.10.2): the trait catalog minus the three
+// Spec 07 §3.5 (task 1.10.2): the trait catalog minus the three
 // that wait on backlog 1.1.9 (no resource-gain, percent-regen, or "while
 // any ally below" modifier yet): 11 common, 4 rare, one racial per race.
 #[test]

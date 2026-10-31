@@ -121,6 +121,9 @@
         {
           "label": "Open it",
           "risk": "high",
+          "tags": [
+            "greedy"
+          ],
           "outcomes": [
             {
               "weight": 65,
