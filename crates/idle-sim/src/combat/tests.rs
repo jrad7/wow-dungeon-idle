@@ -1718,6 +1718,33 @@ mod gambit_tests {
         assert_eq!(w.rng, rng, "no one to pick, no draw");
     }
 
+    // Spec 04 §3.8, ADR-0016 (5a): a `Side` ability always fills the rest
+    // of its side after the picked units, whatever their count, so a party
+    // buff given `aura_missing_ally` hits the whole party, missing first.
+    #[test]
+    fn side_ability_fills_the_side_after_a_list_selector() {
+        let shout = r#"{"aura_missing_ally":{"aura":"aura:warrior.battle_shout"}}"#;
+        for (have, expect) in [(vec![0, 1], vec![2, 0, 1]), (vec![1], vec![0, 2, 1])] {
+            let mut w = table_world();
+            let db = w.db.clone();
+            let buff = aura(&db, "aura:warrior.battle_shout");
+            for &id in &have {
+                auras::apply(&mut w.ctx(), UnitId(id), buff, 1, None, None, 1).unwrap();
+            }
+            let max = w.unit(0).stats.resource_max;
+            um(&mut w, 0).resource = max;
+            set_list(
+                &mut w,
+                0,
+                vec![rule(10, "always", "ability:warrior.battle_shout", shout)],
+            );
+            let a = select::select(&mut w.ctx(), UnitId(0)).unwrap();
+            assert_eq!(ability(&w, a.ability), "ability:warrior.battle_shout");
+            let got: Vec<u32> = a.targets.iter().map(|t| t.0).collect();
+            assert_eq!(got, expect, "allies with the buff: {have:?}");
+        }
+    }
+
     // [COMBAT-072] A `random_*` rule passed over before its selector runs
     // (condition, unlock level, not ready) draws nothing through `select`.
     #[test]

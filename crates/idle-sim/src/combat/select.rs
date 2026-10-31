@@ -128,29 +128,25 @@ fn targets(ids: &[UnitId]) -> Vec<u32> {
 }
 
 /// Shapes picked units to the ability's targeting (spec 04 §3.8): a
-/// single-target ability takes the first; a side ability given one unit
-/// expands to the whole side. A `max` cap keeps the picked unit first and
-/// fills from the rest of the side in id order.
+/// single-target ability takes the first; a side ability keeps the picked
+/// units first and fills from the rest of the side in id order, whatever
+/// the selector found, then applies its `max` cap (ADR-0016). A selector
+/// only orders an uncapped side ability's targets.
 fn fit(view: View<'_>, me: &Unit, targeting: Targeting, picked: Vec<UnitId>) -> Vec<UnitId> {
     match targeting {
         Targeting::SelfOnly => vec![me.id],
         Targeting::Single { .. } | Targeting::DeadAlly => picked.into_iter().take(1).collect(),
         Targeting::Side { side, max } => {
-            let mut units = if picked.len() > 1 {
-                picked
-            } else {
-                let team = match side {
-                    Side::Allies => me.team,
-                    Side::Enemies => me.team.other(),
-                };
-                let rest: Vec<UnitId> = targeting::side(view.content, view.combat, me, team)
-                    .map(|u| u.id)
-                    .filter(|id| !picked.contains(id))
-                    .collect();
-                let mut units = picked;
-                units.extend(rest);
-                units
+            let team = match side {
+                Side::Allies => me.team,
+                Side::Enemies => me.team.other(),
             };
+            let rest: Vec<UnitId> = targeting::side(view.content, view.combat, me, team)
+                .map(|u| u.id)
+                .filter(|id| !picked.contains(id))
+                .collect();
+            let mut units = picked;
+            units.extend(rest);
             if max > 0 {
                 units.truncate(usize::from(max));
             }
