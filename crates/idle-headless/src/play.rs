@@ -9,7 +9,11 @@
 //! or at once with `speed max` / `--instant`) until the player is needed:
 //! a choice the auto-pick policy will not answer, the run summary, or, with
 //! `pause on`, the end of each fight. Lines are read from stdin one at a
-//! time, so a session can be scripted by piping commands in.
+//! time, so a session can be scripted by piping commands in (with
+//! `--instant`: in real time a line that arrives during a run pauses it).
+//! With a save file named, the session saves on every spec 11 §3.3 trigger
+//! it has: accepted commands, run end, the in-run interval, after offline
+//! time, and on quit or end of input (`[SAVE-020]`).
 
 use std::io::{BufRead, IsTerminal, Write};
 use std::path::PathBuf;
@@ -125,8 +129,9 @@ pub(crate) fn play(args: &[String]) -> Result<()> {
         "WoW Dungeon Idle (text front end). Type `help`."
     )?;
     if let Some(path) = load {
-        session.load(&path)?;
+        let ticks = session.load(&path)?;
         session.save_path.get_or_insert(path);
+        session.catch_up(ticks)?;
     } else {
         writeln!(session.out, "new game, seed {seed}")?;
     }
@@ -199,6 +204,7 @@ impl<W: Write> Session<W> {
                 None => match self.input.recv() {
                     Ok(line) => line,
                     Err(_) => {
+                        self.persist()?;
                         writeln!(self.out, "\nbye")?;
                         return Ok(());
                     }
@@ -210,6 +216,7 @@ impl<W: Write> Session<W> {
             match self.handle(line.trim()) {
                 Ok(Flow::Go) => {}
                 Ok(Flow::Quit) => {
+                    self.persist()?;
                     writeln!(self.out, "bye")?;
                     return Ok(());
                 }
@@ -263,21 +270,29 @@ impl<W: Write> Session<W> {
             let before = self.game.now();
             self.game.tick();
             let events = self.game.drain_events();
+            let mut finished = false;
             for event in &events {
+                finished |= matches!(event.kind, EventKind::RunFinished { .. });
                 self.show(event)?;
             }
-            self.autosave()?;
-            if self.game.now() == before || phase == Phase::Hub {
+            // [SAVE-020] the interval during a run, and the run's end.
+            if self.game.autosave_due() || finished {
+                self.persist()?;
+            }
+            // A hub tick that raised a queued recruit goes on when the
+            // policy answers it (`[SIM-040]`); otherwise the hub waits.
+            if self.game.now() == before || self.game.phase() == Phase::Hub {
                 return Ok(());
             }
-            if self.pace == Pace::RealTime && !events.is_empty() {
+            let in_run = matches!(
+                self.game.phase(),
+                Phase::Walking | Phase::InCombat | Phase::Rewarding
+            );
+            // Every tick takes its share of real time, events or not.
+            if self.pace == Pace::RealTime && in_run {
                 // A line typed while the run plays pauses it and is
                 // handled at the prompt.
-                let in_run = matches!(
-                    self.game.phase(),
-                    Phase::Walking | Phase::InCombat | Phase::Rewarding
-                );
-                if in_run && let Ok(line) = self.input.try_recv() {
+                if let Ok(line) = self.input.try_recv() {
                     self.typed = Some(line);
                     self.hold = true;
                     return Ok(());
@@ -354,10 +369,9 @@ impl<W: Write> Session<W> {
         Ok(())
     }
 
-    fn autosave(&mut self) -> Result<()> {
-        if self.game.autosave_due()
-            && let Some(path) = self.save_path.clone()
-        {
+    /// Saves to the named file, if any (spec 11 §3.3 triggers).
+    fn persist(&mut self) -> Result<()> {
+        if let Some(path) = self.save_path.clone() {
             self.write_save(&path)?;
         }
         Ok(())
@@ -370,14 +384,20 @@ impl<W: Write> Session<W> {
             unix_now(),
             idle_sim::save::Style::Pretty,
         );
-        std::fs::write(path, bytes).with_context(|| format!("writing {}", path.display()))?;
+        // [SAVE-012] temp file + rename, so a crash never leaves half a save.
+        let mut tmp = path.as_os_str().to_owned();
+        tmp.push(".tmp");
+        let tmp = PathBuf::from(tmp);
+        std::fs::write(&tmp, bytes).with_context(|| format!("writing {}", tmp.display()))?;
+        std::fs::rename(&tmp, path).with_context(|| format!("writing {}", path.display()))?;
         self.game.mark_saved();
         Ok(())
     }
 
-    /// Loads a save and catches up the time since it was last seen
-    /// (`[SAVE-060]`, spec 03 §8).
-    fn load(&mut self, path: &std::path::Path) -> Result<()> {
+    /// Loads a save; returns the ticks to catch up for the time since it
+    /// was last seen (`[SAVE-060]`), which the caller plays with
+    /// [`catch_up`](Self::catch_up) once the save path is settled.
+    fn load(&mut self, path: &std::path::Path) -> Result<u64> {
         let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
         let loaded = idle_sim::save::decode(self.db.clone(), &bytes)
             .with_context(|| format!("loading {}", path.display()))?;
@@ -397,7 +417,16 @@ impl<W: Write> Session<W> {
         for event in self.game.drain_events() {
             self.show(&event)?;
         }
-        let ticks = offline::catch_up_ticks(&self.game, loaded.last_seen_unix, unix_now());
+        Ok(offline::catch_up_ticks(
+            &self.game,
+            loaded.last_seen_unix,
+            unix_now(),
+        ))
+    }
+
+    /// The offline catch-up after a load (spec 03 §8); none below
+    /// `offline_min_seconds`.
+    fn catch_up(&mut self, ticks: u64) -> Result<()> {
         if ticks > 0 {
             self.away(ticks)?;
         }
@@ -411,7 +440,8 @@ impl<W: Write> Session<W> {
         for event in self.game.drain_events() {
             self.show(&event)?;
         }
-        Ok(())
+        // [SAVE-020] after the offline catch-up.
+        self.persist()
     }
 
     fn apply(&mut self, command: Command) -> Result<bool> {
@@ -420,7 +450,11 @@ impl<W: Write> Session<W> {
             self.show(&event)?;
         }
         match result {
-            Ok(()) => Ok(true),
+            Ok(()) => {
+                // [SAVE-020] hub changes and run starts are save triggers.
+                self.persist()?;
+                Ok(true)
+            }
             // [SIM-003] a rejected command changed nothing; say why.
             Err(e) => {
                 writeln!(self.out, "rejected: {e}")?;
@@ -548,8 +582,9 @@ impl<W: Write> Session<W> {
             }
             ("load", [file]) => {
                 let path = PathBuf::from(file);
-                self.load(&path)?;
+                let ticks = self.load(&path)?;
                 self.save_path = Some(path);
+                self.catch_up(ticks)?;
             }
             _ => writeln!(self.out, "unknown command `{line}` (try `help`)")?,
         }
@@ -560,6 +595,8 @@ impl<W: Write> Session<W> {
     fn go_on(&mut self) -> Result<()> {
         if self.hold {
             self.hold = false;
+            // The next pause prints its hint again.
+            self.shown = None;
         } else if self.game.phase() == Phase::Finished {
             self.apply(Command::AcknowledgeSummary)?;
         }
@@ -1026,12 +1063,18 @@ impl<W: Write> Session<W> {
             .unwrap_or_else(|| format!("slot {slot}"))
     }
 
+    /// An item's text, from the bank or a roster hero's equipment (an
+    /// equipped item has just left the bank).
     fn item_name(&self, id: ItemInstanceId) -> String {
-        self.game
-            .snapshot()
-            .inventory
+        let snap = self.game.snapshot();
+        let worn = snap
+            .roster
+            .iter()
+            .flat_map(|h| h.equipment.iter().map(|e| &e.item));
+        snap.inventory
             .items
             .iter()
+            .chain(worn)
             .find(|i| i.id == id)
             .map_or_else(|| format!("item [{}]", id.0), item_text)
     }

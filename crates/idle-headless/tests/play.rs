@@ -104,7 +104,13 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
     has(&text, &format!("loaded {save}"));
     assert!(!text.contains("while you were away"), "{text}");
     has(&text, &format!("  [{id}] "));
-    has(&text, "[1] equips ");
+    // The equip line names the item it put on, as the unequip line did.
+    let name = taken
+        .strip_prefix("[1] takes off ")
+        .and_then(|rest| rest.rsplit_once(" ["))
+        .map(|(name, _)| name)
+        .unwrap();
+    has(&text, &format!("[1] equips {name} [{id}] (main_hand)"));
     has(&text, &format!("[{id}] (main_hand)"));
 }
 
@@ -129,6 +135,9 @@ fn auto_pick_run_wipes_and_pause_stops_after_fights() {
     );
     let paused = text.matches("paused> ").count();
     assert_eq!(paused, 2, "{text}");
+    // Every pause says how to go on, not only the first.
+    let hints = text.matches("(paused: enter to go on").count();
+    assert_eq!(hints, paused, "{text}");
     has(&text, "== run over: Ragefire Chasm abandoned");
 }
 
@@ -161,4 +170,111 @@ fn rejected_and_unknown_commands_are_reported() {
         "rejected: item ItemInstanceId(99) is not in the guild bank",
     );
     has(&text, "bye");
+}
+
+fn prompt_after<'a>(text: &'a str, marker: &str) -> &'a str {
+    let rest = &text[text
+        .find(marker)
+        .unwrap_or_else(|| panic!("no `{marker}` in:\n{text}"))..];
+    let end = rest.find("> ").unwrap_or(rest.len());
+    let start = rest[..end].rfind('\n').map_or(0, |i| i + 1);
+    &rest[start..end]
+}
+
+// [SAVE-020] spec 11 §3.3: with a save file named, `play` saves on quit
+// and at the end of input, after every accepted command (hub changes, run
+// start), at run end and after offline time, not only on the in-run
+// interval; nothing typed since the last `save` is lost.
+#[test]
+fn quit_and_end_of_input_keep_hub_progress() {
+    let save = tmp("play_autosave.json");
+    let _ = std::fs::remove_file(&save);
+    let save = save.to_str().unwrap();
+    let text = play(
+        &["--seed", "7", "--instant", "--save", save],
+        "auto on\ncreate Hero orc warrior protection\nstart\n\nrename Iron Wake\nquit\n",
+    );
+    has(&text, "the guild is now Iron Wake");
+    let text = play(
+        &["--load", save, "--instant"],
+        "status\nrename Second Wind\n",
+    );
+    assert_eq!(
+        prompt_after(&text, &format!("loaded {save}")),
+        "hub",
+        "{text}"
+    );
+    has(&text, "Iron Wake (Horde)");
+    // The session above ended at end of input, without `quit`.
+    let text = play(&["--load", save, "--instant"], "status\nquit\n");
+    has(&text, "Second Wind (Horde)");
+}
+
+// [SIM-040] with auto-pick on, a queued recruit raised in the hub is
+// answered by the policy at once; the player is not shown a choice that
+// any next line would let the policy answer anyway.
+#[test]
+fn auto_pick_answers_queued_recruits_in_the_hub() {
+    let text = play(
+        &["--seed", "7", "--instant"],
+        "auto on\ncreate Hero orc warrior protection\nstart\n\naway 1h\n\nheroes\nquit\n",
+    );
+    has(&text, "recruit(s) waiting");
+    has(&text, "left the queue");
+    assert!(!text.contains("choice: a recruit waits"), "{text}");
+    assert!(!text.contains("choice> "), "{text}");
+}
+
+// Real-time pacing is `TICKS_PER_SEC` x the speed setting for every tick,
+// including ticks that produce no event (spec 01 change log, 1.9.2).
+#[test]
+fn real_time_pacing_counts_every_tick() {
+    use std::io::Read;
+    use std::time::{Duration, Instant};
+    let mut child = Command::new(env!("CARGO_BIN_EXE_idle-headless"))
+        .current_dir(root())
+        .args(["play", "--seed", "7"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    stdin
+        .write_all(
+            b"auto on\nspeed 4\nlog quiet\ncreate Hero orc warrior protection\nstatus\nstart\n",
+        )
+        .unwrap();
+    stdin.flush().unwrap();
+    let t0 = Instant::now();
+    // Long enough to cross the walks and quiet ticks of the first fights.
+    std::thread::sleep(Duration::from_secs(10));
+    stdin.write_all(b"status\n").unwrap();
+    stdin.flush().unwrap();
+    let elapsed = t0.elapsed();
+    stdin.write_all(b"abandon\n\nquit\n").unwrap();
+    drop(stdin);
+    let mut text = String::new();
+    child
+        .stdout
+        .take()
+        .unwrap()
+        .read_to_string(&mut text)
+        .unwrap();
+    assert!(child.wait().unwrap().success());
+    let ticks: Vec<u64> = text
+        .lines()
+        .filter_map(|l| {
+            l.rsplit_once(", tick ")
+                .map(|(_, t)| t.trim().parse().unwrap())
+        })
+        .collect();
+    assert_eq!(ticks.len(), 2, "{text}");
+    // 4x speed: 40 ticks a second at most (sleeping can only make it slower).
+    let allowed = u64::try_from(elapsed.as_millis()).unwrap() / 25 + 3;
+    let played = ticks[1] - ticks[0];
+    assert!(
+        played <= allowed,
+        "{played} ticks in {elapsed:?}, at most {allowed}"
+    );
 }
