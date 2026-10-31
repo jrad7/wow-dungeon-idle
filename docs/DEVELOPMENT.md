@@ -160,6 +160,8 @@ document the extension point in the spec.
   Co-Authored-By: ...
   ```
 
+  Review fixes (`/review-last-task`) add `Review-Of: <task-id>` and keep
+  `Last-Completed-Task` unchanged.
   `partial`/`blocked` commits also put a `Next:` line in the body. Sessions
   resume from these trailers (`.claude/skills/continue-dev/SKILL.md`); read
   them with `git log --format='%(trailers:key=Last-Completed-Task,valueonly)'`.

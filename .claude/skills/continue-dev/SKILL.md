@@ -75,6 +75,9 @@ git -C "$REPO" branch --no-merged main
 git -C "$REPO" log main --format='%h %(trailers:key=Task,valueonly,separator=) %(trailers:key=Task-Status,valueonly,separator=) %s' -15
 ```
 
+Commits with a `Review-Of` trailer are review fixes from
+`/review-last-task`. They never mean a new task was completed.
+
 Decide in this order. The first match wins:
 
 1. **Unmerged task branch or leftover worktree.** A previous session died or
