@@ -118,7 +118,9 @@ pub(crate) fn home_slot(kind: SlotKind) -> Slot {
 /// `[PROG-040]` (spec 08 §3.6): the item's converted stats weighted by the
 /// spec's `stat_weights`, plus `item_level × ilvl_weight`; 0 for an item a
 /// hero of `spec` at `level` cannot equip ([`can_equip`] in the item's
-/// first slot).
+/// first slot). The sum saturates, as do the callers that add and subtract
+/// scores, so no `stat_weights` content can overflow it
+/// (`docs/DEVELOPMENT.md` §3.1).
 pub(crate) fn score(content: &ContentDb, item: &ItemDef, spec: SpecKey, level: u8) -> i64 {
     let class = content.get(content.spec_class(spec));
     if !can_equip(item, class, level, home_slot(item.slot_kind)) {
@@ -141,8 +143,8 @@ pub(crate) fn score(content: &ContentDb, item: &ItemDef, spec: SpecKey, level: u
     terms
         .iter()
         .map(|&(v, wt)| i64::from(v) * i64::from(wt))
-        .sum::<i64>()
-        + i64::from(item.item_level) * i64::from(content.tuning().loot.ilvl_weight)
+        .fold(0, i64::saturating_add)
+        .saturating_add(i64::from(item.item_level) * i64::from(content.tuning().loot.ilvl_weight))
 }
 
 /// Weapon slots are always filled (spec 08 §3.6); others roll
@@ -280,7 +282,9 @@ pub(crate) fn roll_random_gear(
             let mh = pick(Slot::MainHand, &|d| !two_handed(d), upgrades > 0);
             let mh_up = mh.is_some_and(|(_, _, u)| u);
             let oh = pick(Slot::OffHand, &|_| true, upgrades > u8::from(mh_up));
-            let pair = mh.map_or(0, |(_, s, _)| s) + oh.map_or(0, |(_, s, _)| s);
+            let pair = mh
+                .map_or(0, |(_, s, _)| s)
+                .saturating_add(oh.map_or(0, |(_, s, _)| s));
             let pair_ok = (mh.is_some() || two.is_none()) && (mh.is_some() || oh.is_some());
             if pair_ok && two.is_none_or(|(_, s, _)| pair >= s) {
                 for (hand, p) in [(Slot::MainHand, mh), (Slot::OffHand, oh)] {
@@ -403,7 +407,7 @@ pub(crate) fn wear_gear_set<'c>(
                         .and_then(|i| content.by_id(&i.def))
                         .is_some_and(|d| d.slot_kind == SlotKind::TwoHand);
                     let (s_mh, s_oh) = (held(hero, Slot::MainHand), held(hero, Slot::OffHand));
-                    let now = s_mh + s_oh;
+                    let now = s_mh.saturating_add(s_oh);
                     let one_hand = |d: &ItemDef| d.slot_kind != SlotKind::TwoHand;
                     let two = best(
                         &pool,
@@ -423,7 +427,7 @@ pub(crate) fn wear_gear_set<'c>(
                         Some((i, sc)) => (Some(i), sc),
                         None => (None, keep_oh),
                     };
-                    let pair = mh_score + oh_score;
+                    let pair = mh_score.saturating_add(oh_score);
                     let pair_ok = !two_held || mh.is_some();
                     if pair_ok && pair > now && two.is_none_or(|(_, sc)| pair >= sc) {
                         // Take the off hand first so the main hand's index

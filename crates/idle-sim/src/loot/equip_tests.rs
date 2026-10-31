@@ -3,6 +3,9 @@
 //! score monotonicity, auto-equip at run end, and the snapshot's upgrade
 //! markers. Content is `content/base` plus the `tests/packs/gear` layer.
 
+use std::path::Path;
+use std::sync::Arc;
+
 use idle_content::ContentDb;
 use idle_content::id::{ClassId, DungeonId, ItemId, RaceId, SpecId};
 use idle_content::progression::{ItemDef, Slot};
@@ -26,7 +29,12 @@ fn def<'a>(db: &'a ContentDb, id: &str) -> &'a ItemDef {
 /// Grom (orc protection warrior, 13) with his starter kit taken off and
 /// his trait picked, plus a level-13 fire mage on the bench; an empty bank.
 fn founded() -> (Game, HeroId) {
-    let mut game = Game::new(db(), 5);
+    founded_in(db())
+}
+
+/// [`founded`] over `content`.
+fn founded_in(content: Arc<ContentDb>) -> (Game, HeroId) {
+    let mut game = Game::new(content, 5);
     game.apply(Command::CreateHero {
         name: "grom".into(),
         race: RaceId::new("race:orc").unwrap(),
@@ -684,5 +692,160 @@ fn auto_equip_serves_the_run_first() {
         run_and_settle(&mut game, on_run);
         assert_eq!(hero(&game, on_run).equipment[&Slot::Chest].id, robe);
         assert!(!hero(&game, benched).equipment.contains_key(&Slot::Chest));
+    }
+}
+
+/// A pack in memory: `(path relative to its root with '/', bytes)`.
+type PackFiles = Vec<(String, Vec<u8>)>;
+
+/// Every file under `dir`, sorted. Test-only: `ContentDb` is immutable, so
+/// the extreme pack below is the on-disk pack edited in memory before
+/// `load_layers`; sim code never touches the filesystem ([ARCH-020]).
+#[allow(clippy::disallowed_methods)]
+fn read_pack(root: &Path, dir: &Path, out: &mut PackFiles) {
+    let mut paths: Vec<_> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .collect();
+    paths.sort();
+    for path in paths {
+        if path.is_dir() {
+            read_pack(root, &path, out);
+        } else {
+            let rel = path.strip_prefix(root).unwrap();
+            let rel: Vec<_> = rel.iter().map(|c| c.to_string_lossy()).collect();
+            out.push((rel.join("/"), std::fs::read(&path).unwrap()));
+        }
+    }
+}
+
+/// Sets every key of every `key` object under `v` to `to`.
+fn set_all(v: &mut serde_json::Value, key: &str, fields: &[&str], to: i32) {
+    match v {
+        serde_json::Value::Object(map) => {
+            if let Some(serde_json::Value::Object(inner)) = map.get_mut(key) {
+                for f in fields {
+                    inner.insert((*f).into(), to.into());
+                }
+            }
+            for (_, child) in map.iter_mut() {
+                set_all(child, key, fields, to);
+            }
+        }
+        serde_json::Value::Array(items) => {
+            for child in items {
+                set_all(child, key, fields, to);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// `content/base` + the gear layer with every spec's `stat_weights` set
+/// to `weight` and every item's raw stats to `i32::MAX`.
+fn extreme_db(weight: i32) -> Arc<ContentDb> {
+    const WEIGHTS: &[&str] = &[
+        "health",
+        "resource_max",
+        "attack_power",
+        "spell_power",
+        "armor",
+        "haste_bp",
+        "crit_bp",
+    ];
+    const RAW: &[&str] = &[
+        "str",
+        "agi",
+        "sta",
+        "intellect",
+        "spirit",
+        "armor",
+        "dps_x100",
+        "spell_power",
+        "healing",
+        "crit_bp",
+        "haste_bp",
+        "mp5",
+        "hp5",
+    ];
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let packs = [
+        ("base", root.join("../../content/base")),
+        ("gear", root.join("tests/packs/gear")),
+    ];
+    let files: Vec<(&str, PackFiles)> = packs
+        .iter()
+        .map(|(name, dir)| {
+            let mut files = Vec::new();
+            read_pack(dir, dir, &mut files);
+            for (path, bytes) in &mut files {
+                if !path.ends_with(".json") {
+                    continue;
+                }
+                let mut v: serde_json::Value = serde_json::from_slice(bytes).unwrap();
+                set_all(&mut v, "stat_weights", WEIGHTS, weight);
+                if v.get("kind").and_then(|k| k.as_str()) == Some("item") {
+                    set_all(&mut v, "raw", RAW, i32::MAX);
+                }
+                *bytes = serde_json::to_vec(&v).unwrap();
+            }
+            (*name, files)
+        })
+        .collect();
+    let borrowed: Vec<Vec<(&str, &[u8])>> = files
+        .iter()
+        .map(|(_, f)| f.iter().map(|(p, b)| (p.as_str(), b.as_slice())).collect())
+        .collect();
+    let layers: Vec<idle_content::PackSource<'_>> = files
+        .iter()
+        .zip(&borrowed)
+        .map(|((name, _), files)| idle_content::PackSource { name, files })
+        .collect();
+    Arc::new(idle_content::load_layers(&layers).expect("extreme content loads"))
+}
+
+// Done (1.7.4) Review of 1.7.2: item score never panics on content
+// (docs/DEVELOPMENT.md §3.1). With every `stat_weights` entry at
+// `i32::MAX` (then `i32::MIN`) and every raw item stat at `i32::MAX`,
+// `score` saturates, and the paths that add and subtract scores (starter
+// kits, `Equip`, the snapshot's upgrade markers, auto-equip with the
+// hands comparison) run without overflowing. [PROG-040] [PROG-041]
+#[test]
+fn extreme_weights_and_stats_never_panic() {
+    for weight in [i32::MAX, i32::MIN] {
+        let db = extreme_db(weight);
+        let fire = db.key(&SpecId::new("spec:mage.fire").unwrap()).unwrap();
+        let robe = score(&db, def(&db, "cloth_robe"), fire, 13);
+        // The weighted stats saturate; the item-level term still counts.
+        if weight > 0 {
+            assert_eq!(robe, i64::MAX);
+        } else {
+            assert!(robe < i64::MIN / 2, "{robe}");
+        }
+        for (spec, _) in db.table::<idle_content::id::kind::Spec>().iter() {
+            for (_, item) in db.table::<idle_content::id::kind::Item>().iter() {
+                score(&db, item, spec, 60);
+            }
+        }
+        // Founding rolls Grom's starter kit (the hands comparison).
+        let (mut game, grom) = founded_in(db.clone());
+        let axe = bank(&mut game, "axe");
+        bank(&mut game, "axe");
+        bank(&mut game, "shield");
+        bank(&mut game, "great_axe");
+        bank(&mut game, "staff");
+        bank(&mut game, "dagger");
+        bank(&mut game, "cloth_robe_blue");
+        equip(&mut game, grom, axe).unwrap();
+        let snap = game.snapshot();
+        assert!(!snap.inventory.items.is_empty());
+        let mut events = crate::EventBuffer::default();
+        let guild = game.state.guild.as_mut().unwrap();
+        super::auto_equip(&db, guild, &[grom, MAGE], &mut events, Tick(0));
+        game.snapshot();
+        let g = game.state.guild.as_ref().unwrap();
+        for h in g.heroes.values() {
+            super::hero_score(&db, h);
+        }
     }
 }

@@ -415,7 +415,7 @@ fn hands(
     let two_held = holds_two_hander(content, h);
     let s_mh = slot_score(content, h, spec, Slot::MainHand);
     let s_oh = slot_score(content, h, spec, Slot::OffHand);
-    let now = s_mh + s_oh;
+    let now = s_mh.saturating_add(s_oh);
     let one_hand = |d: &ItemDef| d.slot_kind != SlotKind::TwoHand;
     let best = |slot, beat, keep: &dyn Fn(&ItemDef) -> bool, exclude| {
         best_in_bank(
@@ -438,7 +438,7 @@ fn hands(
         Some((i, s)) => (Some(i), s),
         None => (None, keep_oh),
     };
-    let pair = mh_score + oh_score;
+    let pair = mh_score.saturating_add(oh_score);
     let pair_ok = !two_held || mh.is_some();
     if pair_ok && pair > now && two.is_none_or(|(_, s)| pair >= s) {
         if let Some(i) = mh {
@@ -476,9 +476,9 @@ pub(crate) fn upgrade_delta(content: &ContentDb, hero: &Hero, item: &ItemDef) ->
         .map(|slot| {
             let mut replaced = slot_score(content, hero, spec, slot);
             if item.slot_kind == SlotKind::TwoHand {
-                replaced += slot_score(content, hero, spec, Slot::OffHand);
+                replaced = replaced.saturating_add(slot_score(content, hero, spec, Slot::OffHand));
             }
-            s - replaced
+            s.saturating_sub(replaced)
         })
         .max()
         .filter(|&d| d > 0)
