@@ -2,7 +2,7 @@
 //!
 //! Implements spec 01 §4.2 and spec 03 (simulation core); module layout in
 //! spec 03 §11. Tags: ARCH-020..022, ARCH-060..064, SIM-001..003, SIM-010,
-//! SIM-011, SIM-020..022, SIM-054.
+//! SIM-011, SIM-020..022, SIM-040..041, SIM-054.
 //!
 //! The whole interface is [`Game`]: `apply` a [`Command`], `tick` 100 ms of
 //! game time, `drain_events`, read `pending_choice` and `snapshot`. Nothing
@@ -55,7 +55,6 @@ struct Autosave {
 pub(crate) struct Ctx<'a> {
     pub(crate) content: &'a ContentDb,
     pub(crate) state: &'a mut GameState,
-    #[expect(dead_code, reason = "systems that emit arrive with task 1.2.3 onward")]
     pub(crate) events: &'a mut EventBuffer,
     autosave: &'a mut Autosave,
 }
@@ -131,9 +130,15 @@ impl Game {
     }
 
     /// Advances 100 ms of game time through the system table. While a
-    /// choice waits for the player this is a no-op (`[SIM-002]`).
+    /// choice waits for the player this is a no-op, clock included
+    /// (`[SIM-002]`). With auto-pick on, the tick runs only if the policy
+    /// will resolve the choice at step 2, so time never passes while a
+    /// choice stays pending.
     pub fn tick(&mut self) {
-        if self.state.pending_choice.is_some() && !self.state.settings.auto_pick {
+        if self.state.pending_choice.is_some()
+            && !(self.state.settings.auto_pick
+                && policy::decision(&self.content, &self.state).is_some())
+        {
             return;
         }
         let mut ctx = self.ctx();

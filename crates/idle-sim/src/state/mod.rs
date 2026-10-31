@@ -13,9 +13,10 @@
 
 mod ids;
 
-use idle_content::common::{ChoiceKind, Faction};
+use idle_content::common::{ChoiceKind, Faction, Rarity};
 use idle_content::id::DungeonId;
 use idle_content::policy::PolicyRule;
+use idle_content::run::{BoonCategory, Risk};
 use serde::{Deserialize, Serialize};
 
 use crate::rng::Rng;
@@ -203,21 +204,79 @@ pub enum WipeSite {
     Event,
 }
 
-/// A request for player input (spec 02 §4.12, spec 03 §6). Task 1.2.3 adds
-/// the per-kind context and option payloads.
+/// A request for player input (spec 02 §4.12, spec 03 §6). Created only by
+/// `policy::request`, which also pauses the run. Each option carries the
+/// facts the auto-pick policy reads (`OptionFacts`); the owning system keeps
+/// whatever else it needs to resolve the option (spec 02 `context`) in its
+/// own state.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct Choice {
     pub id: ChoiceId,
     pub kind: ChoiceKind,
+    /// At least one is `enabled`, so every choice can resolve (`[SIM-041]`).
     pub options: Vec<ChoiceOption>,
 }
 
 /// One option of a choice. `enabled: false` options are listed for display
-/// but rejected by `ResolveChoice` (`[RUN-012]`).
+/// but rejected by `ResolveChoice` and skipped by policy (`[RUN-012]`).
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct ChoiceOption {
     pub label: String,
     pub enabled: bool,
+    #[serde(default)]
+    pub facts: OptionFacts,
+}
+
+/// What the policy predicates and preferences can see of an option
+/// (spec 03 §6, spec 06 §3.10, spec 07 §3.7). The system that creates the
+/// choice fills the fields that apply to its kind; the rest stay empty.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq)]
+pub struct OptionFacts {
+    /// What picking it does, for `decline` / `accept_best` / `queue_best`.
+    #[serde(default)]
+    pub action: OptionAction,
+    /// Boon or event-option tags (`option_has_tag`, `option_tag`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    /// A boon's category (`prefer: { category }`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub category: Option<BoonCategory>,
+    /// An event option's risk (`option_risk_at_least`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub risk: Option<Risk>,
+    /// Offer weight (`highest_weight`); 0 when it has none.
+    #[serde(default)]
+    pub weight: u32,
+    /// Gold the option costs (`option_requires_gold_above_bp_of_balance`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gold_cost_copper: Option<u64>,
+    /// The recruit an accept/queue option is about (spec 07 §3.7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate: Option<CandidateFacts>,
+}
+
+/// What an option does, as far as the policy cares.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum OptionAction {
+    /// Take the thing offered (a boon, an event option, a talent, a recruit).
+    #[default]
+    Take,
+    /// Skip, Leave, Reject: nothing is taken.
+    Decline,
+    /// Defer a recruit into `PendingInvites` (offline, spec 07 §3.7).
+    Queue,
+}
+
+/// A recruit as `accept_best` / `queue_best` rank it: rarity desc, role
+/// needed, level desc, trait count desc, then option index (spec 07 §3.7).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CandidateFacts {
+    pub rarity: Rarity,
+    /// The roster has fewer heroes of this candidate's role than desired.
+    pub role_needed: bool,
+    pub level: u8,
+    pub trait_count: u8,
 }
 
 /// Player settings that are saved and that the sim reads (spec 02 §4.13,
@@ -245,8 +304,9 @@ pub enum Speed {
 }
 
 /// The auto-pick rule set (spec 03 §6, `[SIM-040]`): ordered rules per
-/// choice kind, the same shape as `policy_defaults.json`. Task 1.2.3 adds
-/// `decide()` and fills the defaults from content.
+/// choice kind, the same shape as `policy_defaults.json`. A kind listed
+/// here replaces that kind's content default as a whole; a kind not listed
+/// uses the default from content (`policy::rules_for`).
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq)]
 pub struct Policy {
     pub kinds: Vec<KindPolicy>,

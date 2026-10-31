@@ -16,7 +16,7 @@ use crate::state::{
     RunId, RunOutcome, RunPhase, Speed,
 };
 
-fn content() -> Arc<ContentDb> {
+pub(crate) fn content() -> Arc<ContentDb> {
     static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
     DB.get_or_init(|| {
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/base");
@@ -25,7 +25,7 @@ fn content() -> Arc<ContentDb> {
     .clone()
 }
 
-fn game() -> Game {
+pub(crate) fn game() -> Game {
     Game::new(content(), 7)
 }
 
@@ -37,10 +37,12 @@ fn choice(id: u64) -> Choice {
             ChoiceOption {
                 label: "a".into(),
                 enabled: true,
+                facts: Default::default(),
             },
             ChoiceOption {
                 label: "b".into(),
                 enabled: false,
+                facts: Default::default(),
             },
         ],
     }
@@ -48,7 +50,7 @@ fn choice(id: u64) -> Choice {
 
 /// Puts `game` into `phase` by setting the state directly; the commands
 /// that reach these phases arrive with later tasks.
-fn put_in(game: &mut Game, phase: Phase) {
+pub(crate) fn put_in(game: &mut Game, phase: Phase) {
     let s = &mut game.state;
     s.guild = (phase != Phase::NoGuild).then(|| Guild {
         name: "Test Company".into(),
@@ -248,11 +250,18 @@ fn resolve_choice_validates_id_and_option() {
             option: 1
         })
     );
-    assert!(matches!(
-        g.apply(resolve(1, 0)),
-        Err(CommandError::NotYetImplemented { task: "1.2.3", .. })
-    ));
+    assert_eq!(
+        g.apply(Command::ResolveChoice {
+            choice: ChoiceId(1),
+            option: 0,
+            payload: Some(ChoicePayload::Dismiss(HeroId(1))),
+        }),
+        Err(CommandError::UnexpectedPayload(ChoiceId(1)))
+    );
     assert_eq!(g.state_hash(), before);
+    assert!(g.drain_events().is_empty());
+    g.apply(resolve(1, 0)).unwrap();
+    assert_eq!(g.state().pending_choice, None);
 }
 
 // [SIM-003] a policy naming a choice kind twice is rejected whole.

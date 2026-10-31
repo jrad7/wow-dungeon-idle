@@ -11,6 +11,8 @@ use idle_content::progression::Slot;
 use serde::{Deserialize, Serialize};
 
 use crate::Ctx;
+use crate::events::ResolvedBy;
+use crate::policy;
 use crate::state::{Appearance, ChoiceId, HeroId, ItemInstanceId, Phase, Policy, Speed};
 
 /// Everything a player (or a replay script) can ask of the sim. Plain serde
@@ -199,6 +201,8 @@ pub enum CommandError {
     NoSuchOption { choice: ChoiceId, option: u8 },
     #[error("option {option} of choice {choice:?} is not available")]
     OptionDisabled { choice: ChoiceId, option: u8 },
+    #[error("choice {0:?} takes no payload for this option")]
+    UnexpectedPayload(ChoiceId),
     #[error("the policy lists {0:?} more than once")]
     DuplicatePolicyKind(ChoiceKind),
     #[error("{command:?} is not implemented yet (backlog task {task})")]
@@ -236,9 +240,15 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
         Command::PickTalent { .. } => later("1.7.1"),
         Command::ChangeSpec { .. } => later("post-v1 (spec 03 §5)"),
         Command::AbandonRun | Command::AcknowledgeSummary => later("1.5.4"),
-        Command::ResolveChoice { choice, option, .. } => {
+        Command::ResolveChoice {
+            choice,
+            option,
+            payload,
+        } => {
             check_option(ctx, choice, option)?;
-            later("1.2.3")
+            policy::validate(ctx.content, ctx.state, option, payload.as_ref())?;
+            policy::resolve(ctx, option, payload, ResolvedBy::Player);
+            Ok(())
         }
         Command::SetAutoPick { enabled } => {
             ctx.state.settings.auto_pick = enabled;

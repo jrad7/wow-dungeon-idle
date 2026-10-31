@@ -1,9 +1,155 @@
-//! Auto-pick policy: spec 03 §6 (tick step 2). Tags: SIM-040–SIM-042.
+//! Choices and auto-pick policy: spec 03 §6 (tick step 2). Tags: SIM-002,
+//! SIM-040, SIM-041.
 //!
-//! Task 1.2.1 places the system in the tick order; task 1.2.3 adds
-//! `decide()`, the resolver registry, and the content defaults.
+//! A system that needs input calls [`request`]; the run pauses until the
+//! choice is resolved, by the player (`Command::ResolveChoice`) or, with
+//! auto-pick on, by [`decide`] at step 2 of the next tick. Both go through
+//! [`resolve`] and the kind's resolver (`resolve.rs`). The rules come from
+//! `Settings.policy` for the kinds the player set, and from content
+//! (`policy_defaults.json`) for the rest ([`rules_for`]).
+
+mod decide;
+mod resolve;
+#[cfg(test)]
+mod tests;
+
+use idle_content::ContentDb;
+use idle_content::common::ChoiceKind;
+use idle_content::id::kind;
+use idle_content::policy::PolicyRule;
+
+pub(crate) use decide::{DecisionFacts, decide};
 
 use crate::Ctx;
+use crate::commands::{ChoicePayload, CommandError};
+use crate::events::{EventKind, ResolvedBy};
+use crate::state::{Choice, ChoiceId, ChoiceOption, GameState, RunPhase};
 
-/// Resolves the pending choice by policy when auto-pick is on (task 1.2.3).
-pub(crate) fn system(_ctx: &mut Ctx<'_>) {}
+/// Tick step 2: with auto-pick on, the policy resolves the pending choice
+/// inside this tick (`[SIM-002]`).
+pub(crate) fn system(ctx: &mut Ctx<'_>) {
+    if !ctx.state.settings.auto_pick {
+        return;
+    }
+    if let Some(option) = decision(ctx.content, ctx.state) {
+        resolve(ctx, option, None, ResolvedBy::Policy);
+    }
+}
+
+/// The option auto-pick would resolve the pending choice with, if there is
+/// a choice and the resolver accepts that option. `Game::tick` stays a
+/// no-op when this is `None`, so time never runs while a choice waits.
+pub(crate) fn decision(content: &ContentDb, state: &GameState) -> Option<u8> {
+    let choice = state.pending_choice.as_ref()?;
+    let option = decide(
+        rules_for(content, state, choice.kind),
+        choice,
+        &facts(state),
+    );
+    choice
+        .options
+        .get(usize::from(option))
+        .filter(|o| o.enabled)?;
+    let r = resolve::resolver(choice.kind);
+    (r.validate)(content, state, choice, option, None).ok()?;
+    Some(option)
+}
+
+/// The rules for `kind`: the player's, if `Settings.policy` lists the kind,
+/// otherwise the content default (`[SIM-041]`, exactly one per kind).
+pub(crate) fn rules_for<'a>(
+    content: &'a ContentDb,
+    state: &'a GameState,
+    kind: ChoiceKind,
+) -> &'a [PolicyRule] {
+    if let Some(k) = state
+        .settings
+        .policy
+        .kinds
+        .iter()
+        .find(|k| k.choice == kind)
+    {
+        return &k.rules;
+    }
+    content
+        .table::<kind::Policy>()
+        .iter()
+        .find(|(_, def)| def.choice == kind)
+        .map_or(&[], |(_, def)| def.rules.as_slice())
+}
+
+/// The game-side policy facts. Each system fills its part as it lands: the
+/// party (task 1.5.1), the roster cap (1.6.2), the offline flag (1.8.2).
+/// Until the run tracks its own gold (1.5.2), the balance is the guild's.
+pub(crate) fn facts(state: &GameState) -> DecisionFacts {
+    DecisionFacts {
+        gold_copper: state.guild.as_ref().map_or(0, |g| g.gold_copper),
+        ..DecisionFacts::default()
+    }
+}
+
+/// Asks for input: stores the choice, pauses the run if one is under way
+/// (a summary choice leaves it `Finished`), and emits `ChoiceRequested`.
+/// The caller guarantees at least one enabled option and that no other
+/// choice is pending (spec 03 §6: one at a time).
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "first callers: tasks 1.5.3, 1.6.2, 1.6.3, 1.7.1")
+)]
+pub(crate) fn request(ctx: &mut Ctx<'_>, kind: ChoiceKind, options: Vec<ChoiceOption>) -> ChoiceId {
+    debug_assert!(ctx.state.pending_choice.is_none(), "one choice at a time");
+    debug_assert!(
+        options.iter().any(|o| o.enabled),
+        "a choice must be resolvable"
+    );
+    let id = ctx.state.ids.choice();
+    if let Some(run) = ctx.state.run.as_mut()
+        && !matches!(run.phase, RunPhase::Finished(_))
+    {
+        run.phase = RunPhase::AwaitingChoice(id);
+    }
+    let choice = Choice { id, kind, options };
+    ctx.state.pending_choice = Some(choice.clone());
+    ctx.events
+        .emit(ctx.state.tick, EventKind::ChoiceRequested { choice });
+    id
+}
+
+/// Checks a player's answer to the pending choice against its kind's
+/// resolver, before anything changes (`[SIM-003]`). The caller has already
+/// checked the id and that the option is enabled.
+pub(crate) fn validate(
+    content: &ContentDb,
+    state: &GameState,
+    option: u8,
+    payload: Option<&ChoicePayload>,
+) -> Result<(), CommandError> {
+    match state.pending_choice.as_ref() {
+        Some(choice) => {
+            (resolve::resolver(choice.kind).validate)(content, state, choice, option, payload)
+        }
+        None => Ok(()),
+    }
+}
+
+/// Resolves the pending choice with a validated `option`: clears it, emits
+/// `ChoiceResolved`, and re-enters the owning system.
+pub(crate) fn resolve(
+    ctx: &mut Ctx<'_>,
+    option: u8,
+    payload: Option<ChoicePayload>,
+    by: ResolvedBy,
+) {
+    let Some(choice) = ctx.state.pending_choice.take() else {
+        return;
+    };
+    ctx.events.emit(
+        ctx.state.tick,
+        EventKind::ChoiceResolved {
+            choice: choice.id,
+            option,
+            by,
+        },
+    );
+    (resolve::resolver(choice.kind).apply)(ctx, &choice, option, payload);
+}

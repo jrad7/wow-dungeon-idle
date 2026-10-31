@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1, 1.2.2)
+## Surface (tasks 1.2.1–1.2.3)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -50,11 +50,26 @@ run, guild, progression, loot, policy, offline, save).
   rejects a missing stream or an even increment (`RngLoadError`). Feature
   `sim-trace` records every draw (`drain_trace`, `[SIM-022]`); the trace is
   not saved or hashed. `known_answers` pins the sequences.
+- `policy` (task 1.2.3, crate-private) — choices and auto-pick (spec 03 §6).
+  Systems call `policy::request(ctx, kind, options)`, which allocates the
+  `ChoiceId`, pauses a run in progress (`RunPhase::AwaitingChoice`), and
+  emits `ChoiceRequested`. `ResolveChoice` (player) and tick step 2
+  (auto-pick) both end in `policy::resolve`: `ChoiceResolved { by }`, then
+  the kind's resolver from `policy/resolve.rs` (placeholders until 1.5.3,
+  1.6.2, 1.6.3, 1.7.1; they reject payloads and resume a paused run to
+  `Walking`). `decide(rules, choice, facts)` interprets `PolicyRule`s
+  (`[SIM-040]`): rules come from `Settings.policy` for the kinds the player
+  set, otherwise from content `policy_defaults.json` (`rules_for`).
+  Options carry `OptionFacts` (action, tags, category, risk, weight, gold
+  cost, candidate); the game side is `DecisionFacts`. With auto-pick on,
+  `tick()` runs only if the policy can resolve the pending choice, so the
+  clock never runs past a waiting choice (`[SIM-002]`).
 - `hash` — `Digest` (`blake3:<hex>`), `canonical_json`, `digest`,
   `event_hash` (`[TEST-020]`).
 
 Tests: `src/rng/tests.rs` (isolation, per-run reseed, known answers, helper
-bounds and spread; `just test` also runs them with `sim-trace`), `src/tests.rs` (matrix in every phase, pause, system order,
+bounds and spread; `just test` also runs them with `sim-trace`), `src/policy/tests.rs` (default rule semantics per spec 06/07, totality on
+fuzzed choices, player and auto-pick resolution), `src/tests.rs` (matrix in every phase, pause, system order,
 snapshot purity, autosave), `tests/determinism.rs` (same script → same
 hashes, invalid command → unchanged hash). `just test-wasm` runs
 `tests/determinism.rs` natively and as `wasm32-wasip1` under Node
