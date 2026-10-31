@@ -1,0 +1,81 @@
+{
+  "generated": "2026-10-31T19:49:22Z",
+  "content": {
+    "pack": "base",
+    "version": 1,
+    "hash": "blake3:3f7016cd1798029b4f9675f886d08370ef1d18b9238fdd832d6f06379370c9ff"
+  },
+  "dungeon": "dungeon:ragefire_chasm",
+  "party_spec": "party_spec:standard_comp",
+  "runs": 10000,
+  "seed_base": 1,
+  "clear_rate_bp": 10000,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 10000,
+    "wiped": 0
+  },
+  "wipe_by_node": {},
+  "run_ticks": {
+    "p10": 2844,
+    "p50": 3002,
+    "p90": 3154,
+    "mean": 3001.111
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 6181,
+      "healer": 263,
+      "tank": 3555
+    },
+    "by_spec": {
+      "spec:hunter.marksmanship": 684,
+      "spec:mage.fire": 770,
+      "spec:priest.holy": 263,
+      "spec:rogue.combat": 4726,
+      "spec:warrior.protection": 3555
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {
+      "spec:priest.holy": 10000
+    }
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 0.0,
+      "healer": 0.0,
+      "tank": 0.0
+    }
+  },
+  "boon_pick_bp": {
+    "boon:blessing_of_kings": 3900,
+    "boon:blessing_of_might": 8662,
+    "boon:elixir_of_healing_power": 1975,
+    "boon:elixir_of_the_mongoose": 7908,
+    "boon:flask_of_distilled_wisdom": 6207,
+    "boon:fortune_of_sayge": 220,
+    "boon:greater_arcane_elixir": 8804,
+    "boon:greater_stoneshield": 3854,
+    "boon:light_of_elune": 6189,
+    "boon:mana_spring": 4237,
+    "boon:mark_of_the_wild": 5919,
+    "boon:rallying_cry_of_the_dragonslayer": 7884,
+    "boon:shadow_protection": 473,
+    "boon:songflower_serenade": 8715,
+    "boon:spirit_of_zandalar": 1825,
+    "boon:treasure_map": 185,
+    "boon:warchiefs_blessing": 7900,
+    "boon:well_rested": 1125
+  },
+  "loot_per_run": {
+    "items_mean": 5.525,
+    "gold_copper_mean": 9895.341,
+    "by_quality": {
+      "common": 0.525,
+      "uncommon": 5.0
+    }
+  },
+  "xp_per_run_mean": 55547.205,
+  "elapsed_wall_ms": 1669
+}

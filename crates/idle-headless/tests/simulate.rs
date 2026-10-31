@@ -309,3 +309,142 @@ fn balance_verify_and_diff() {
         .to_owned();
     assert!(row.contains("+1") && row.contains("[6000, 7000]"), "{row}");
 }
+
+// [TEST-051] spec 12 §3.6 "composition matters": a `baseline` target pairs
+// two reports of one dungeon and reads `clear(baseline) - clear(preset)`;
+// a dungeon with no baseline report is missing, and a delta metric
+// without a baseline (or the reverse) is refused.
+#[test]
+fn balance_check_compares_a_preset_with_its_baseline() {
+    let dir = tmp("delta");
+    let _ = std::fs::remove_dir_all(&dir);
+    const WC: &str = "dungeon:wailing_caverns";
+    let report = |dungeon: &str, preset: &str, clear: u64| {
+        format!(
+            r#"{{ "generated": "2026-01-01T00:00:00Z", "dungeon": "{dungeon}", "party_spec": "party_spec:{preset}",
+                 "runs": 10, "clear_rate_bp": {clear} }}"#
+        )
+    };
+    let reports = dir.join("reports");
+    write(
+        &reports.join("rfc-std.json"),
+        &report(RFC, "standard_comp", 9500),
+    );
+    write(
+        &reports.join("rfc-nh.json"),
+        &report(RFC, "no_healer", 6000),
+    );
+    write(&reports.join("rfc-nt.json"), &report(RFC, "no_tank", 8000));
+    // WC has a no-healer report but no baseline to compare it with.
+    write(&reports.join("wc-nh.json"), &report(WC, "no_healer", 1000));
+    let targets = dir.join("targets.json");
+    write(
+        &targets,
+        r#"{ "kind": "balance_targets", "items": [
+          { "id": "target:healer_matters", "dungeon": "*", "preset": "party_spec:no_healer", "baseline": "party_spec:standard_comp", "metric": "clear_rate_delta_bp", "min": 2000 },
+          { "id": "target:tank_matters", "dungeon": "*", "preset": "party_spec:no_tank", "baseline": "party_spec:standard_comp", "metric": "clear_rate_delta_bp", "min": 2000 }
+        ] }"#,
+    );
+    let check = |targets: &Path| {
+        cli(&[
+            "balance-check",
+            "--reports",
+            reports.to_str().unwrap(),
+            "--targets",
+            targets.to_str().unwrap(),
+        ])
+    };
+    let out = check(&targets);
+    let text = stdout(&out);
+    assert!(out.status.success(), "{text}");
+    let line = |id: &str, dungeon: &str| {
+        text.lines()
+            .find(|l| l.contains(id) && l.contains(dungeon))
+            .unwrap_or_else(|| panic!("no {id} {dungeon} line in\n{text}"))
+            .to_owned()
+    };
+    let healer = line("target:healer_matters", RFC);
+    assert!(
+        healer.starts_with("pass ")
+            && healer.contains("party_spec:standard_comp - party_spec:no_healer")
+            && healer.contains("= 3500"),
+        "{healer}"
+    );
+    let tank = line("target:tank_matters", RFC);
+    assert!(
+        tank.starts_with("warn ") && tank.contains("= 1500"),
+        "{tank}"
+    );
+    let wc = line("target:healer_matters", WC);
+    assert!(
+        wc.starts_with("missing ") && wc.contains("no party_spec:standard_comp report"),
+        "{wc}"
+    );
+    assert!(text.contains("1 pass, 1 warn, 1 missing, 0 skip"), "{text}");
+
+    for bad in [
+        r#"{ "id": "target:x", "preset": "party_spec:no_tank", "metric": "clear_rate_delta_bp", "min": 1 }"#,
+        r#"{ "id": "target:x", "preset": "party_spec:no_tank", "baseline": "party_spec:standard_comp", "metric": "clear_rate_bp", "min": 1 }"#,
+        r#"{ "id": "target:x", "preset": "party_spec:no_tank", "baseline": "*", "metric": "clear_rate_delta_bp", "min": 1 }"#,
+    ] {
+        let file = dir.join("bad.json");
+        write(
+            &file,
+            &format!(r#"{{ "kind": "balance_targets", "items": [{bad}] }}"#),
+        );
+        let out = check(&file);
+        assert_eq!(out.status.code(), Some(2), "{bad}");
+        assert!(
+            String::from_utf8_lossy(&out.stderr).contains("target:x"),
+            "{bad}"
+        );
+    }
+}
+
+// [TEST-043] the composition presets resolve and fix all five specs.
+#[test]
+fn composition_presets_run() {
+    let fixed = [
+        "spec:mage.fire",
+        "spec:rogue.combat",
+        "spec:hunter.marksmanship",
+    ];
+    for (preset, tank, healer) in [
+        (
+            "standard_comp",
+            "spec:warrior.protection",
+            "spec:priest.holy",
+        ),
+        ("no_healer", "spec:warrior.protection", "spec:priest.shadow"),
+        ("no_tank", "spec:warrior.fury", "spec:priest.holy"),
+    ] {
+        let out = tmp(&format!("{preset}.json"));
+        let o = cli(&[
+            "simulate",
+            "--dungeon",
+            RFC,
+            "--party-spec",
+            preset,
+            "--runs",
+            "2",
+            "--out",
+            out.to_str().unwrap(),
+        ]);
+        assert!(
+            o.status.success(),
+            "{preset}: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        let report: Value = serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+        let mut specs: Vec<&str> = report["damage_share_bp"]["by_spec"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        let mut want: Vec<&str> = fixed.iter().copied().chain([tank, healer]).collect();
+        specs.sort_unstable();
+        want.sort_unstable();
+        assert_eq!(specs, want, "{preset}");
+    }
+}

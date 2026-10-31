@@ -9,8 +9,8 @@
     { "id": "target:wc_run_duration", "dungeon": "dungeon:wailing_caverns", "preset": "*", "metric": "run_ticks.p50", "min": 3000, "max": 4200 },
     { "id": "target:dm_run_duration", "dungeon": "dungeon:deadmines", "preset": "*", "metric": "run_ticks.p50", "min": 3000, "max": 3600 },
     { "id": "target:dps_parity", "dungeon": "*", "preset": "party_spec:standard_comp", "metric": "damage_share_bp.by_spec.dps_spread_bp", "max": 1500 },
-    { "id": "target:healer_matters", "dungeon": "*", "preset": "party_spec:no_healer_vs_standard", "metric": "clear_rate_delta_bp", "min": 2000 },
-    { "id": "target:tank_matters", "dungeon": "*", "preset": "party_spec:no_tank_vs_standard", "metric": "clear_rate_delta_bp", "min": 2000 },
+    { "id": "target:healer_matters", "dungeon": "*", "preset": "party_spec:no_healer", "baseline": "party_spec:standard_comp", "metric": "clear_rate_delta_bp", "min": 2000 },
+    { "id": "target:tank_matters", "dungeon": "*", "preset": "party_spec:no_tank", "baseline": "party_spec:standard_comp", "metric": "clear_rate_delta_bp", "min": 2000 },
     { "id": "target:wipe_spread", "dungeon": "*", "preset": "party_spec:geared_bracket_max", "metric": "wipe_by_node.max_share_bp", "max": 6000 },
     { "id": "target:offline_equals_online", "metric": "offline_equivalence", "exact": true }
   ]

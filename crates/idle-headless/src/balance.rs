@@ -6,6 +6,12 @@
 //! `<map>.max_share_bp` (the largest entry's share of the map's sum, e.g.
 //! `wipe_by_node.max_share_bp`) and `<by_spec>.dps_spread_bp` (max − min
 //! share among the damage-role specs, roles from content).
+//!
+//! A target with a `baseline` preset compares two reports of one dungeon
+//! (composition targets, e.g. `target:healer_matters`): its metric is
+//! `<stem>_delta_bp`, read as `<stem>_bp` of the baseline's report minus
+//! `<stem>_bp` of the `preset`'s, e.g. `clear_rate_delta_bp` =
+//! `clear(standard_comp) - clear(no_healer)`.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -30,6 +36,9 @@ pub(crate) struct Target {
     pub dungeon: Option<String>,
     #[serde(default)]
     pub preset: Option<String>,
+    /// The preset `preset` is compared against (a `*_delta_bp` metric).
+    #[serde(default)]
+    pub baseline: Option<String>,
     pub metric: String,
     #[serde(default)]
     pub min: Option<f64>,
@@ -58,7 +67,35 @@ fn read_targets(file: &Path) -> Result<Vec<Target>> {
             parsed.kind
         );
     }
+    for t in &parsed.items {
+        let delta = t.metric.ends_with(DELTA);
+        if delta != t.baseline.is_some() {
+            bail!(
+                "{}: {}: a `baseline` goes with a `*{DELTA}` metric and only with one",
+                file.display(),
+                t.id
+            );
+        }
+        if t.baseline.as_deref() == Some("*") {
+            bail!(
+                "{}: {}: `baseline` names one preset, not `*`",
+                file.display(),
+                t.id
+            );
+        }
+    }
     Ok(parsed.items)
+}
+
+/// The ending of a metric that compares a preset with its `baseline`.
+const DELTA: &str = "_delta_bp";
+
+/// A `baseline` target's value for one dungeon: the baseline report's
+/// `<stem>_bp` minus the compared preset's.
+fn delta_metric(baseline: &Value, report: &Value, path: &str, db: &ContentDb) -> Option<f64> {
+    let stem = path.strip_suffix(DELTA)?;
+    let single = format!("{stem}_bp");
+    Some(metric(baseline, &single, db)? - metric(report, &single, db)?)
 }
 
 fn read_report(file: &Path) -> Result<Value> {
@@ -171,7 +208,8 @@ fn in_band(t: &Target, v: f64) -> bool {
 /// `balance-check [--reports DIR] [--targets FILE] [--content DIR]
 /// [--strict]`: one line per (target, matching report): `pass`, `warn`
 /// (outside the band), `missing` (no report, or the report lacks the
-/// metric), `skip` (`exact` targets, proven by tests). Exit 0 unless
+/// metric, or a `baseline` target has no baseline report for the
+/// dungeon), `skip` (`exact` targets, proven by tests). Exit 0 unless
 /// `--strict` and anything warned or was missing (`[TEST-051]`).
 pub(crate) fn check(args: &[String]) -> ExitCode {
     match check_inner(args) {
@@ -236,7 +274,25 @@ fn check_inner(args: &[String]) -> Result<bool> {
             continue;
         }
         for ((d, p), (_, report)) in hits {
-            match metric(report, &t.metric, &db) {
+            let value = match t.baseline.as_deref() {
+                None => metric(report, &t.metric, &db),
+                Some(b) => {
+                    let Some((_, base)) = latest.get(&(d.clone(), b.to_owned())) else {
+                        println!(
+                            "missing {:<28} {d} {p} {}: no {b} report to compare with",
+                            t.id, t.metric
+                        );
+                        missing += 1;
+                        continue;
+                    };
+                    delta_metric(base, report, &t.metric, &db)
+                }
+            };
+            let p = match t.baseline.as_deref() {
+                Some(b) => format!("{b} - {p}"),
+                None => p.clone(),
+            };
+            match value {
                 Some(v) if in_band(t, v) => {
                     println!(
                         "pass    {:<28} {d} {p} {} = {v} {}",
@@ -328,6 +384,7 @@ pub(crate) fn diff(args: &[String]) -> Result<()> {
         .iter()
         .filter(|t| {
             t.exact.is_none()
+                && t.baseline.is_none()
                 && matches(t.dungeon.as_deref(), rb["dungeon"].as_str().unwrap_or(""))
                 && matches(t.preset.as_deref(), rb["party_spec"].as_str().unwrap_or(""))
         })
