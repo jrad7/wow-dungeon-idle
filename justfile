@@ -37,7 +37,9 @@ clippy:
 # Prove the sim/content lint fences fire ([ARCH-020]-[ARCH-022], [ARCH-060],
 # [ARCH-061]): every probe in tests/lint-fence/ is linted inside a throwaway
 # crate with the real crate's [lints] table and clippy.toml, and must fail
-# (or pass, for `expect: clean`) as its header says. See tests/lint-fence/README.md.
+# (or pass, for `expect: clean`) as its header says, and clippy must not warn
+# that a ban path does not resolve (a typo silently disables that ban).
+# See tests/lint-fence/README.md.
 lint-fence:
     @for crate in idle-sim idle-content; do \
       dir=target/lint-fence/$crate; rm -rf $dir; mkdir -p $dir/src; \
@@ -47,6 +49,7 @@ lint-fence:
         if [ -n "$only" ] && ! echo " $only " | grep -q " $crate "; then continue; fi; \
         expect=$(sed -n 's|^// expect: ||p' $probe); cp $probe $dir/src/lib.rs; \
         if out=$(CLIPPY_CONF_DIR="$PWD/crates/$crate" cargo clippy -q --manifest-path $dir/Cargo.toml --target-dir target/lint-fence/target -- -D warnings 2>&1); then status=pass; else status=fail; fi; \
+        if echo "$out" | grep -q 'does not refer to'; then echo "lint-fence: crates/$crate/clippy.toml names a path that does not resolve (typo?); the ban is off:"; echo "$out"; exit 1; fi; \
         if [ "$expect" = clean ]; then \
           [ $status = pass ] || { echo "lint-fence: $crate/$(basename $probe) should be clean:"; echo "$out"; exit 1; }; \
         else \
@@ -99,7 +102,8 @@ lint-repo:
     @# [ARCH-002] data/ must be git-ignored
     @git check-ignore -q data/ || { echo "lint-repo: data/ is not git-ignored [ARCH-002]"; exit 1; }
     @# [ARCH-060] belt-and-braces: no floats in the pure crates
-    @! grep -rnwE 'f32|f64' crates/idle-sim/src crates/idle-content/src || { echo "lint-repo: float type in a pure crate [ARCH-060]"; exit 1; }
+    @# (also suffixed literals like 1.5_f64 / 2f32, which no clippy lint sees)
+    @! grep -rnE '(^|[^A-Za-z])f(32|64)([^A-Za-z0-9_]|$)' crates/idle-sim/src crates/idle-content/src || { echo "lint-repo: float type in a pure crate [ARCH-060]"; exit 1; }
     @# [ARCH-021] the pure crates keep their unsafe ban in source
     @for c in idle-sim idle-content; do grep -q '^#!\[forbid(unsafe_code)\]' crates/$c/src/lib.rs || { echo "lint-repo: crates/$c/src/lib.rs lacks #![forbid(unsafe_code)] [ARCH-021]"; exit 1; }; done
     @echo "lint-repo ok"

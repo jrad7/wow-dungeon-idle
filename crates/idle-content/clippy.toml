@@ -1,6 +1,7 @@
 # Lint fence for idle-content ([ARCH-010], [ARCH-060], [ARCH-061]).
-# Same list as crates/idle-sim/clippy.toml minus the filesystem bans:
-# `load_dir` reads a content pack from disk (spec 09). Keep the two in step.
+# Same list as crates/idle-sim/clippy.toml except the filesystem: `load_dir`
+# reads a content pack from disk (spec 01 §4.1, spec 09), so reads are allowed
+# and only writes are banned. Keep the two in step.
 # `just lint-fence` proves the bans fire.
 
 disallowed-types = [
@@ -23,6 +24,8 @@ disallowed-types = [
     # [ARCH-062] RNG only through idle_sim::rng named streams.
     { path = "rand::rngs::ThreadRng", reason = "thread RNG is nondeterministic; content has no RNG [ARCH-062]" },
     { path = "rand::rngs::OsRng", reason = "OS RNG is nondeterministic; content has no RNG [ARCH-062]" },
+    { path = "hashbrown::HashTable", reason = "hash order is nondeterministic [ARCH-061]" },
+    { path = "hashbrown::DefaultHashBuilder", reason = "randomly seeded hasher [ARCH-061]" },
 ]
 
 disallowed-methods = [
@@ -38,4 +41,34 @@ disallowed-methods = [
     { path = "rand::random", reason = "content has no RNG [ARCH-062]" },
     { path = "getrandom::getrandom", reason = "entropy is a nondeterminism source [ARCH-022]" },
     { path = "getrandom::fill", reason = "entropy is a nondeterminism source [ARCH-022]" },
+    { path = "std::time::SystemTime::elapsed", reason = "reads the wall clock (e.g. UNIX_EPOCH.elapsed()) [ARCH-022]" },
+    { path = "std::time::SystemTime::duration_since", reason = "wall-clock arithmetic [ARCH-022]" },
+    { path = "std::time::Instant::elapsed", reason = "reads the clock [ARCH-022]" },
+    { path = "std::thread::available_parallelism", reason = "host property; a nondeterminism source [ARCH-022]" },
+    { path = "std::env::var_os", reason = "environment is a nondeterminism source [ARCH-022]" },
+    { path = "std::env::vars_os", reason = "environment is a nondeterminism source [ARCH-022]" },
+    { path = "std::env::args", reason = "process arguments are a nondeterminism source [ARCH-022]" },
+    { path = "std::env::args_os", reason = "process arguments are a nondeterminism source [ARCH-022]" },
+    { path = "std::env::current_dir", reason = "host state is a nondeterminism source [ARCH-022]" },
+    { path = "std::env::temp_dir", reason = "host state is a nondeterminism source [ARCH-022]" },
+    { path = "std::io::stdin", reason = "input enters only as Commands [ARCH-022]" },
+    { path = "std::process::Command::new", reason = "no processes; a nondeterminism source [ARCH-022]" },
+    { path = "rand::random_range", reason = "RNG only through idle_sim::rng [ARCH-062]" },
+    { path = "rand::random_bool", reason = "RNG only through idle_sim::rng [ARCH-062]" },
+    { path = "rand::random_ratio", reason = "RNG only through idle_sim::rng [ARCH-062]" },
+    { path = "rand::fill", reason = "RNG only through idle_sim::rng [ARCH-062]" },
+    { path = "getrandom::u32", reason = "entropy is a nondeterminism source [ARCH-022]" },
+    { path = "getrandom::u64", reason = "entropy is a nondeterminism source [ARCH-022]" },
+    { path = "std::fs::File::create", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-010]" },
+    { path = "std::fs::File::create_new", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-010]" },
+    { path = "std::fs::write", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-010]" },
+    { path = "std::fs::create_dir_all", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-010]" },
+    { path = "std::fs::remove_file", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-010]" },
+    { path = "std::fs::copy", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-020]" },
+    { path = "std::fs::rename", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-020]" },
+    { path = "std::fs::create_dir", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-020]" },
+    { path = "std::fs::remove_dir", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-020]" },
+    { path = "std::fs::remove_dir_all", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-020]" },
+    { path = "std::fs::hard_link", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-020]" },
+    { path = "std::fs::set_permissions", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-020]" },
 ]

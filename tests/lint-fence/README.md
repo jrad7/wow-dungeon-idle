@@ -10,6 +10,10 @@ recipe runs clippy and checks the outcome against the probe's header:
 - `// crates: <names>` (optional): run only against those crates. Default is
   every fenced crate (`idle-sim`, `idle-content`).
 
+The recipe also fails if clippy warns that a `clippy.toml` path "does not
+refer to" anything: a mistyped ban is otherwise silently off. Paths into
+crates that are not dependencies yet (rand, getrandom, hashbrown) do not warn.
+
 This is the acceptance test for backlog task 1.0.2: adding `f32` to idle-sim
 fails clippy ([ARCH-020]–[ARCH-022], [ARCH-060], [ARCH-061]). Add a probe
 whenever a ban is added to a crate's `clippy.toml`.

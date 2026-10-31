@@ -15,7 +15,8 @@ If `../planning/` is missing, stop and ask; do not guess the design.
 ## Non-negotiables
 
 - **Sim purity.** `crates/idle-sim` and `crates/idle-content` have no Bevy,
-  no wenilla, no `std::time`, no threads, no filesystem, no floats, no
+  no wenilla, no `std::time`, no threads, no filesystem (idle-content may
+  only *read* a content pack when asked, spec 01 §4.1), no floats, no
   `HashMap`, no unsafe. RNG only through `idle_sim::rng`. They must build for
   `wasm32-unknown-unknown`. (`[ARCH-020]`–`[ARCH-022]`, `[ARCH-060]`–`[ARCH-063]`)
 - **Presentation never decides outcomes.** `idle-app` plays events and reads

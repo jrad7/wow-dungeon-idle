@@ -61,7 +61,9 @@ enforces the rest.
   `crates/idle-sim/clippy.toml` and `crates/idle-content/clippy.toml`
   (per crate, so Bevy crates keep floats); `float_arithmetic` is denied in
   each crate's `[lints]`. `just lint-fence` lints the probes in
-  `tests/lint-fence/` against both crates; add a probe with every new ban.
+  `tests/lint-fence/` against both crates and fails on a ban path that does
+  not resolve; add a probe with every new ban. idle-content may read files
+  (`load_dir`, spec 01 §4.1) but its writes are banned.
 - Dependency edges: `idle-sim/tests/dependency_rules.rs` holds the allowed
   workspace edges from spec 01 §4 and fails on any other edge, any new
   crate, or any path from a pure crate to Bevy/wenilla. Changing its table
