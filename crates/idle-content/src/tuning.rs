@@ -10,7 +10,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::common::{RarityTable, RoleTable, Source};
-use crate::id::{ClassId, SpecId};
+use crate::id::{ClassId, ItemId, SpecId};
 
 /// Crit multipliers by damage kind.
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
@@ -245,6 +245,36 @@ pub struct SaveTuning {
     pub notes: Option<String>,
 }
 
+/// One named gear set of `tuning:gear_presets` (spec 12 `[TEST-043]`):
+/// what the mass-simulation harness dresses a preset party in, so it
+/// never invents items.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct GearSet {
+    /// Keep the starter kit generation rolled (spec 08 §3.6); `false`
+    /// starts every member bare.
+    pub starter_kit: bool,
+    /// The pool the set dresses from: per slot (spec 08 §3.4 order), the
+    /// best-scoring item the member can equip there replaces a worse one
+    /// (ties: the earlier item). Each item is worn at most once.
+    #[serde(default)]
+    pub items: Vec<ItemId>,
+}
+
+/// `tuning:gear_presets` (`tuning/gear_presets.json`, spec 12 §3.5,
+/// `[TEST-043]`): the gear sets a `party_spec` preset's `gear` names.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct GearPresetsTuning {
+    pub sets: BTreeMap<String, GearSet>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
 /// A tuning table, selected by its `id`. Kind `tuning`.
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
 #[serde(tag = "id")]
@@ -265,11 +295,13 @@ pub enum TuningDef {
     Tags(TagsTuning),
     #[serde(rename = "tuning:save")]
     Save(SaveTuning),
+    #[serde(rename = "tuning:gear_presets")]
+    GearPresets(GearPresetsTuning),
 }
 
 impl TuningDef {
     /// Every tuning table id; a pack must define each exactly once.
-    pub const IDS: [&'static str; 8] = [
+    pub const IDS: [&'static str; 9] = [
         "tuning:combat",
         "tuning:progression",
         "tuning:guild",
@@ -278,6 +310,7 @@ impl TuningDef {
         "tuning:loot",
         "tuning:tags",
         "tuning:save",
+        "tuning:gear_presets",
     ];
 
     /// This table's id.
@@ -291,6 +324,7 @@ impl TuningDef {
             TuningDef::Loot(_) => Self::IDS[5],
             TuningDef::Tags(_) => Self::IDS[6],
             TuningDef::Save(_) => Self::IDS[7],
+            TuningDef::GearPresets(_) => Self::IDS[8],
         }
     }
 }

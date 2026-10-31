@@ -39,8 +39,7 @@ pub(crate) struct PartySpec {
     pub id: String,
     /// `"dungeon_min"`, `"dungeon_max"`, or a level: the generation base.
     pub level: Value,
-    /// A gear set; only `"starter"` (generation's own starter kit) until
-    /// `tuning:gear_presets` lands (backlog 1.1.7).
+    /// A `tuning:gear_presets` set (`"starter"`: generation's own kit).
     pub gear: String,
     /// `"random_faction_default"`: generated like run randoms.
     #[serde(default)]
@@ -146,11 +145,16 @@ impl Setup {
                 preset.id
             ),
         };
-        if preset.gear != "starter" {
+        let sets = &db.tuning().gear_presets.sets;
+        if !sets.contains_key(&preset.gear) {
             bail!(
-                "{}: gear set `{}` needs tuning:gear_presets (backlog 1.1.7); only `starter` exists",
+                "{}: no gear set `{}` in tuning:gear_presets (sets: {})",
                 preset.id,
-                preset.gear
+                preset.gear,
+                sets.keys()
+                    .map(String::as_str)
+                    .collect::<Vec<_>>()
+                    .join(", ")
             );
         }
         if let Some(m) = preset.members.as_deref()
@@ -176,6 +180,7 @@ impl Setup {
             faction: preset.faction,
             level,
             specs,
+            gear: preset.gear.clone(),
         };
         Ok(Setup {
             db,

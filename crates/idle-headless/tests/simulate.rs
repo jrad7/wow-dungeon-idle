@@ -165,15 +165,15 @@ fn table_prints_a_summary() {
     assert!(!text.trim_start().starts_with('{'), "a table, not JSON");
 }
 
-// [TEST-043] gear sets come from content; one that does not exist is an
-// error, not an invented kit.
+// [TEST-043] gear sets come from content (`tuning:gear_presets`); one that
+// does not exist is an error, not an invented kit.
 #[test]
 fn an_unknown_gear_set_is_refused() {
     let preset = tmp("blue.json");
     std::fs::write(
         &preset,
         r#"{ "kind": "party_spec", "items": [{ "id": "party_spec:blue", "level": "dungeon_max",
-             "gear": "bracket_blue", "faction": "horde", "composition": ["spec:warrior.protection"] }] }"#,
+             "gear": "bracket_purple", "faction": "horde", "composition": ["spec:warrior.protection"] }] }"#,
     )
     .unwrap();
     let o = cli(&[
@@ -186,7 +186,11 @@ fn an_unknown_gear_set_is_refused() {
         "1",
     ]);
     assert!(!o.status.success());
-    assert!(String::from_utf8_lossy(&o.stderr).contains("gear_presets"));
+    let err = String::from_utf8_lossy(&o.stderr);
+    assert!(
+        err.contains("no gear set `bracket_purple` in tuning:gear_presets (sets: starter"),
+        "{err}"
+    );
 }
 
 fn write(path: &Path, text: &str) {

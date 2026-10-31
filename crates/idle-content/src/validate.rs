@@ -54,6 +54,8 @@ const SEQUENCE_PACKS: std::ops::RangeInclusive<usize> = 2..=3;
 /// Spec 11 §4.1.
 const OFFLINE_CAP_HOURS: std::ops::RangeInclusive<u16> = 1..=168;
 const AUTOSAVE_TICKS_MIN: u32 = 100;
+/// The gear set every pack defines (spec 12 `[TEST-043]`).
+const GEAR_SET_STARTER: &str = "starter";
 /// The tag that marks random-starter-gear items (spec 08 §3.6).
 const RANDOM_GEAR_TAG: &str = "random_gear";
 
@@ -181,6 +183,10 @@ impl V<'_> {
         if let Some(sc) = &self.tuning.stat_conversion {
             let def = TuningDef::StatConversion(sc.clone());
             all.push(("tuning:stat_conversion".to_owned(), def.collect_refs()));
+        }
+        if let Some(gp) = &self.tuning.gear_presets {
+            let def = TuningDef::GearPresets(gp.clone());
+            all.push(("tuning:gear_presets".to_owned(), def.collect_refs()));
         }
         for (owner, refs) in all {
             for r in refs.list {
@@ -1447,6 +1453,27 @@ impl V<'_> {
             }
             if r.offer_count < 2 {
                 self.err(id, f("offer_count"), "must be >= 2");
+            }
+        }
+        if let Some(gp) = &tu.gear_presets {
+            // Spec 12 `[TEST-043]`: `starter` is the set fresh presets use.
+            let id = "tuning:gear_presets";
+            if !gp.sets.contains_key(GEAR_SET_STARTER) {
+                self.err(id, f("sets"), format!("must define `{GEAR_SET_STARTER}`"));
+            }
+            for (name, set) in &gp.sets {
+                for (i, item) in set.items.iter().enumerate() {
+                    let field = || f(format!("sets.{name}.items[{i}]"));
+                    if set.items[..i].contains(item) {
+                        self.err(id, field(), format!("`{item}` is listed twice"));
+                    } else if self.t.by_id(item).is_some_and(|d| d.on_use_aura.is_some()) {
+                        self.err(
+                            id,
+                            field(),
+                            format!("`{item}` is a consumable, not equipment"),
+                        );
+                    }
+                }
             }
         }
         if let Some(s) = &tu.save {

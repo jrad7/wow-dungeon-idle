@@ -410,12 +410,20 @@ impl HasRefs for ItemDef {
 
 impl HasRefs for TuningDef {
     fn refs(&self, r: &mut Refs, base: &str) {
-        if let TuningDef::StatConversion(t) = self {
-            for (name, g) in &t.groups {
-                let b = at(base, &format!("groups.{name}"));
-                r.ids(&b, "classes", &g.classes);
-                r.ids(&b, "specs", &g.specs);
+        match self {
+            TuningDef::StatConversion(t) => {
+                for (name, g) in &t.groups {
+                    let b = at(base, &format!("groups.{name}"));
+                    r.ids(&b, "classes", &g.classes);
+                    r.ids(&b, "specs", &g.specs);
+                }
             }
+            TuningDef::GearPresets(t) => {
+                for (name, set) in &t.sets {
+                    r.ids(&at(base, &format!("sets.{name}")), "items", &set.items);
+                }
+            }
+            _ => {}
         }
     }
 }

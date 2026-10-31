@@ -2,6 +2,7 @@
 //! starter gear. Content is `content/base` plus the `tests/packs/gear`
 //! layer (random_gear items in the 10–14 band).
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
@@ -199,4 +200,151 @@ fn two_hander_leaves_the_off_hand_empty() {
             );
         }
     }
+}
+
+/// A gear set over the gear layer's `item:test.<name>` items.
+fn set(starter_kit: bool, items: &[&str]) -> idle_content::tuning::GearSet {
+    idle_content::tuning::GearSet {
+        starter_kit,
+        items: items
+            .iter()
+            .map(|i| ItemId::new(&format!("item:test.{i}")).unwrap())
+            .collect(),
+    }
+}
+
+/// Wears `set` on `hero`; its equipment as slot → `item:test.` suffix.
+fn wear(
+    db: &ContentDb,
+    hero: &mut crate::state::Hero,
+    set: &idle_content::tuning::GearSet,
+) -> BTreeMap<Slot, String> {
+    let mut ids = IdCounters::default();
+    super::wear_gear_set(db, &mut ids, hero, set, (RunId(1), Tick(0)));
+    hero.equipment
+        .iter()
+        .map(|(s, i)| (*s, i.def.as_str()["item:test.".len()..].to_owned()))
+        .collect()
+}
+
+/// Puts `item:test.<name>` in `slot`.
+fn put(hero: &mut crate::state::Hero, slot: Slot, name: &str) {
+    hero.equipment.insert(
+        slot,
+        crate::state::ItemInstance {
+            id: crate::state::ItemInstanceId(900),
+            def: ItemId::new(&format!("item:test.{name}")).unwrap(),
+            count: 1,
+            obtained: (RunId(0), Tick(0)),
+            bound_to: None,
+            quarantined: false,
+        },
+    );
+}
+
+// [TEST-043] Task 1.1.7: a `tuning:gear_presets` set dresses a hero slot by
+// slot with the best-scoring item it can equip there; the mail, the axe,
+// the untagged-but-wearable epic all follow the same equip rules as any
+// item, and a level gate keeps the late pants off a level-13 mage.
+#[test]
+fn a_gear_set_dresses_by_slot_and_equip_rules() {
+    let db = db();
+    let mut mage = crate::state::Hero::stand_in("spec:mage.fire", 13);
+    let all = [
+        "mail_hauberk",
+        "cloth_robe",
+        "cloth_robe_blue",
+        "cloth_pants_late",
+        "axe",
+        "dagger",
+        "staff",
+        "wand",
+        "tonic",
+    ];
+    let got = wear(&db, &mut mage, &set(false, &all));
+    let want: BTreeMap<Slot, String> = [
+        (Slot::Chest, "cloth_robe_blue"),
+        (Slot::MainHand, "staff"),
+        (Slot::Ranged, "wand"),
+    ]
+    .into_iter()
+    .map(|(s, i)| (s, i.to_owned()))
+    .collect();
+    assert_eq!(got, want);
+    // Every instance gets a fresh id and the given stamp.
+    let ids: BTreeSet<_> = mage.equipment.values().map(|i| i.id).collect();
+    assert_eq!(ids.len(), 3);
+    assert!(
+        mage.equipment
+            .values()
+            .all(|i| i.obtained == (RunId(1), Tick(0)))
+    );
+    // At 15 the late pants fit too.
+    let mut mage = crate::state::Hero::stand_in("spec:mage.fire", 15);
+    assert_eq!(
+        wear(&db, &mut mage, &set(false, &all))
+            .get(&Slot::Legs)
+            .map(String::as_str),
+        Some("cloth_pants_late")
+    );
+}
+
+// [TEST-043] `starter_kit: true` keeps the kit and only upgrades it: a
+// worse set item leaves the slot alone, a better one replaces it, and
+// `false` strips the kit first. An item is worn once, so a dual-wielding
+// warrior's one dagger fills only the main hand.
+#[test]
+fn a_gear_set_keeps_or_strips_the_starter_kit() {
+    let db = db();
+    let kit = |hero: &mut crate::state::Hero| {
+        put(hero, Slot::Chest, "cloth_robe_green");
+        put(hero, Slot::Legs, "cloth_pants");
+    };
+    let mut mage = crate::state::Hero::stand_in("spec:mage.fire", 13);
+    kit(&mut mage);
+    let got = wear(&db, &mut mage, &set(true, &["cloth_robe", "staff"]));
+    assert_eq!(
+        got.get(&Slot::Chest).map(String::as_str),
+        Some("cloth_robe_green")
+    );
+    assert_eq!(
+        got.get(&Slot::Legs).map(String::as_str),
+        Some("cloth_pants")
+    );
+    assert_eq!(got.get(&Slot::MainHand).map(String::as_str), Some("staff"));
+    let mut mage = crate::state::Hero::stand_in("spec:mage.fire", 13);
+    kit(&mut mage);
+    let got = wear(&db, &mut mage, &set(true, &["cloth_robe_blue"]));
+    assert_eq!(
+        got.get(&Slot::Chest).map(String::as_str),
+        Some("cloth_robe_blue")
+    );
+    let mut mage = crate::state::Hero::stand_in("spec:mage.fire", 13);
+    kit(&mut mage);
+    let got = wear(&db, &mut mage, &set(false, &["cloth_robe"]));
+    assert_eq!(got.len(), 1);
+    assert_eq!(
+        got.get(&Slot::Chest).map(String::as_str),
+        Some("cloth_robe")
+    );
+    let mut warrior = crate::state::Hero::stand_in("spec:warrior.fury", 13);
+    let got = wear(&db, &mut warrior, &set(false, &["dagger"]));
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert_eq!(got.get(&Slot::MainHand).map(String::as_str), Some("dagger"));
+}
+
+// [TEST-043] Spec 08 §3.4 in a gear set: a two-hander that wins the main
+// hand empties the off hand, and no off hand goes in behind one.
+#[test]
+fn a_gear_set_two_hander_empties_the_off_hand() {
+    let db = db();
+    let mut warrior = crate::state::Hero::stand_in("spec:warrior.protection", 13);
+    put(&mut warrior, Slot::MainHand, "axe");
+    put(&mut warrior, Slot::OffHand, "shield");
+    let got = wear(&db, &mut warrior, &set(true, &["great_axe", "shield"]));
+    assert_eq!(
+        got.get(&Slot::MainHand).map(String::as_str),
+        Some("great_axe")
+    );
+    assert!(!got.contains_key(&Slot::OffHand), "{got:?}");
 }

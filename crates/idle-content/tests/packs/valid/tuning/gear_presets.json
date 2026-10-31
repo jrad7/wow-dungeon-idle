@@ -1,0 +1,14 @@
+{
+  "kind": "tuning",
+  "items": [
+    {
+      "id": "tuning:gear_presets",
+      "sets": {
+        "starter": {
+          "starter_kit": true,
+          "items": []
+        }
+      }
+    }
+  ]
+}

@@ -116,6 +116,32 @@
         "heal"
       ]
     },
+    "GearSet": {
+      "description": "One named gear set of `tuning:gear_presets` (spec 12 `[TEST-043]`):\nwhat the mass-simulation harness dresses a preset party in, so it\nnever invents items.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The pool the set dresses from: per slot (spec 08 §3.4 order), the\nbest-scoring item the member can equip there replaces a worse one\n(ties: the earlier item). Each item is worn at most once.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ItemId"
+          }
+        },
+        "starter_kit": {
+          "description": "Keep the starter kit generation rolled (spec 08 §3.6); `false`\nstarts every member bare.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "starter_kit"
+      ]
+    },
+    "ItemId": {
+      "type": "string",
+      "pattern": "^item:[a-z0-9_.]+$"
+    },
     "Kind_tuning": {
       "type": "string",
       "const": "tuning"
@@ -1160,6 +1186,49 @@
             "offline_min_seconds",
             "offline_cap_hours_default",
             "export_max_bytes"
+          ]
+        },
+        {
+          "description": "`tuning:gear_presets` (`tuning/gear_presets.json`, spec 12 §3.5,\n`[TEST-043]`): the gear sets a `party_spec` preset's `gear` names.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "const": "tuning:gear_presets"
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sets": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/GearSet"
+              }
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "sets"
           ]
         }
       ]

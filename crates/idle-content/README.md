@@ -49,7 +49,7 @@ errors; partial loads are never returned.
   sorted id order, no serde (`[DOM-002]`, `[DOM-031]`).
 - `db` — `ContentDb` (immutable; share via `Arc`, `[CONTENT-021]`):
   `table::<K>()`, `get(key)`, `key(&id)`, `by_id(&id)`, `spec_class`,
-  `tuning()` (all eight `tuning:*` tables), `packs()`, `content_hash()`
+  `tuning()` (all nine `tuning:*` tables), `packs()`, `content_hash()`
   (blake3 over canonical JSON, ignoring each item's `source`/`notes`),
   `warnings()`.
 - `refs` (private) lists every `Id<K>` field of every `*Def`; a new

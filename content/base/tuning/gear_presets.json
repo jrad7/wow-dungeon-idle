@@ -1,0 +1,15 @@
+{
+  "kind": "tuning",
+  "items": [
+    {
+      "id": "tuning:gear_presets",
+      "sets": {
+        "starter": {
+          "starter_kit": true,
+          "items": []
+        }
+      },
+      "notes": "Spec 12 [TEST-043]: the gear sets balance presets name. `starter` is generation's own starter kit. `bracket_blue` (per-bracket blue sets for geared_bracket_max) lands with backlog 1.9.6."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "kind": "tuning",
+  "items": [
+    {
+      "id": "tuning:gear_presets",
+      "sets": {
+        "starter": {
+          "starter_kit": true,
+          "items": []
+        },
+        "rfc_cloth": {
+          "starter_kit": false,
+          "items": [
+            "item:cavedweller_bracers",
+            "item:crystalline_cuffs",
+            "item:robe_of_evocation",
+            "item:tunnel_pick"
+          ]
+        }
+      }
+    }
+  ]
+}

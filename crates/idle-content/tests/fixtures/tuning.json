@@ -50,6 +50,12 @@
       "notes": "fixture" },
     { "id": "tuning:save",
       "autosave_interval_ticks": 600, "history_cap": 500, "offline_min_seconds": 60,
-      "offline_cap_hours_default": 12, "export_max_bytes": 33554432 }
+      "offline_cap_hours_default": 12, "export_max_bytes": 33554432 },
+    { "id": "tuning:gear_presets",
+      "sets": {
+        "bracket_blue": { "starter_kit": true, "items": ["item:cavedweller_bracers", "item:tunnel_pick"] },
+        "starter": { "starter_kit": true, "items": [] }
+      },
+      "tags": ["fixture"], "notes": "fixture" }
   ]
 }

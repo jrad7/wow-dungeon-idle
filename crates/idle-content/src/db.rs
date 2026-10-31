@@ -21,8 +21,8 @@ use crate::policy::PolicyDef;
 use crate::progression::{ItemDef, LootTableDef, TalentDef};
 use crate::run::{BoonDef, CreatureDef, DungeonDef, EventDef, ModifierDef, PackDef};
 use crate::tuning::{
-    CombatTuning, GuildTuning, LootTuning, ProgressionTuning, RunTuning, SaveTuning,
-    StatConversionTuning, TagsTuning,
+    CombatTuning, GearPresetsTuning, GuildTuning, LootTuning, ProgressionTuning, RunTuning,
+    SaveTuning, StatConversionTuning, TagsTuning,
 };
 
 /// Invokes `$m!` with every item kind that has its own file `kind` and
@@ -195,6 +195,7 @@ pub struct Tuning {
     pub loot: LootTuning,
     pub tags: TagsTuning,
     pub save: SaveTuning,
+    pub gear_presets: GearPresetsTuning,
 }
 
 /// The tuning tables found while loading; any may be missing.
@@ -208,6 +209,7 @@ pub(crate) struct PartialTuning {
     pub(crate) loot: Option<LootTuning>,
     pub(crate) tags: Option<TagsTuning>,
     pub(crate) save: Option<SaveTuning>,
+    pub(crate) gear_presets: Option<GearPresetsTuning>,
 }
 
 impl PartialTuning {
@@ -221,6 +223,7 @@ impl PartialTuning {
             loot: self.loot?,
             tags: self.tags?,
             save: self.save?,
+            gear_presets: self.gear_presets?,
         })
     }
 }

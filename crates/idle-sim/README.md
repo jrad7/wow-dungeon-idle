@@ -69,13 +69,15 @@ run, guild, progression, loot, policy, offline, save).
   format 2 adds `Settings.offline_plan` (migration `v1_offline_plan`,
   fixture `tests/saves/v2.json`); `Command::SetOfflinePlan` sets it.
 - `harness` (task 1.9.3) — spec 12 §3.5. `start_run(game, dungeon,
-  &HarnessParty { faction, level, specs }, modifier)`: the mass-simulation
+  &HarnessParty { faction, level, specs, gear }, modifier)`: the mass-simulation
   harness's way into a run, from `NoGuild` (founding a bare "Harness"
   guild of the party's faction) or `Hub`. All five members are generated
   as run randoms (spec 07 §3.4) at the level base, the first `specs.len()`
   with their given specs (`GenContext.forced_specs`, which skips steps
   1–2 only); `StartRun`'s unlock and queued-recruit checks are skipped.
-  `HarnessError` refusals change nothing.
+  Each member then wears the `tuning:gear_presets` set named by `gear`
+  (`loot::gear::wear_gear_set`, task 1.1.7, `[TEST-043]`; `starter` keeps
+  the generated kit). `HarnessError` refusals change nothing.
 - `commands` — `Command` (spec 03 §5, serde, externally tagged like the
   golden files), `CommandKind`, `valid_phases` (the `[SIM-031]` matrix),
   `CommandError` (with `EquipRefusal` for `Equip`). `ChangeSpec` (post-v1)
@@ -333,7 +335,10 @@ run, guild, progression, loot, policy, offline, save).
   instances owned by the hero, `[PROG-042]`). Tests: `src/loot/gear_tests.rs`
   over the `tests/packs/gear` layer. `check_equip` returns the first
   failing §3.4 rule (`EquipRefusal`); a consumable (`on_use_aura`) is never
-  equipment.
+  equipment. `wear_gear_set` (task 1.1.7, spec 12 `[TEST-043]`, harness
+  only): optionally strips the kit, then per slot in §3.4 order wears the
+  set's best-scoring equippable item when it beats the slot's item (each
+  item once; a two-hander empties the off hand); no RNG.
 - `loot::equip` (task 1.7.2) — spec 08 §3.4, §3.6, §3.8. `Equip` (roster
   hero, bank item, §3.4 rules; target slot = first empty slot the kind
   fits, else the lowest-scoring one, earlier on a tie, which is the slot

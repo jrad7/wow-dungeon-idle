@@ -7,7 +7,8 @@
 //! composition, with its specs. It skips `StartRun`'s unlock and recruit
 //! checks, which are about the player's progress, not the dungeon, and
 //! founds a bare guild when there is none, so the run settles normally.
-//! Everything after the start is the ordinary run.
+//! Every member then wears the preset's `tuning:gear_presets` set
+//! (`[TEST-043]`). Everything after the start is the ordinary run.
 
 use std::collections::BTreeSet;
 
@@ -16,6 +17,7 @@ use idle_content::id::{DungeonId, ModifierId, SpecId, kind};
 use idle_content::key::SpecKey;
 
 use crate::guild::generate::{GenContext, generate_heroes};
+use crate::loot::gear;
 use crate::state::{Guild, PartyMember, Phase};
 use crate::{Game, run};
 
@@ -29,6 +31,9 @@ pub struct HarnessParty {
     /// Specs for the first slots in order (at most 5); the rest are drawn
     /// by the role fill like any random.
     pub specs: Vec<SpecId>,
+    /// The `tuning:gear_presets` set every member wears (`[TEST-043]`);
+    /// `"starter"` keeps generation's own kit.
+    pub gear: String,
 }
 
 /// Why [`start_run`] refused; nothing changed.
@@ -44,6 +49,8 @@ pub enum HarnessError {
     GuildFaction { guild: Faction, party: Faction },
     #[error("{0} specs given; a party has 5 slots")]
     TooManySpecs(usize),
+    #[error("no gear set `{0}` in tuning:gear_presets")]
+    UnknownGearSet(String),
     #[error("no {faction:?} race can play {spec}")]
     SpecNotPlayable { spec: String, faction: Faction },
 }
@@ -100,6 +107,12 @@ pub fn start_run(
         }
         specs.push(k);
     }
+    let gear = content
+        .tuning()
+        .gear_presets
+        .sets
+        .get(&party.gear)
+        .ok_or_else(|| HarnessError::UnknownGearSet(party.gear.clone()))?;
     let modifier = match modifier {
         Some(m) => Some(content.key(m).ok_or_else(|| unknown(m.as_str()))?),
         None => None,
@@ -128,9 +141,13 @@ pub fn start_run(
         forced_specs: &specs,
     };
     let members = generate_heroes(&content, &mut ctx.state.rng, &mut ctx.state.ids, gx, 5);
+    let obtained = (ctx.state.ids.peek_run(), now);
     let members = members
         .into_iter()
-        .map(|h| PartyMember::new(h, false))
+        .map(|mut h| {
+            gear::wear_gear_set(&content, &mut ctx.state.ids, &mut h, gear, obtained);
+            PartyMember::new(h, false)
+        })
         .collect();
     run::start(&mut ctx, key, members, modifier);
     Ok(())

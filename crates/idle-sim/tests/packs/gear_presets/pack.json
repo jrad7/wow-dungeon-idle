@@ -1,0 +1,7 @@
+{
+  "id": "gear_presets",
+  "version": 1,
+  "name": "Gear presets test layer",
+  "min_sim_version": 1,
+  "description": "Layered over content/base by idle-sim's harness tests (task 1.1.7): replaces tuning:gear_presets with `starter` plus `rfc_cloth`, a set of Ragefire Chasm drops."
+}

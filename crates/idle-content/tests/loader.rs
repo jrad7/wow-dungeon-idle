@@ -332,6 +332,37 @@ fn missing_tuning_table_is_an_error() {
     );
 }
 
+// Spec 12 [TEST-043] (task 1.1.7): `tuning:gear_presets` defines `starter`,
+// and a set lists existing equipment, each item once.
+#[test]
+fn gear_presets_need_starter_and_equipment() {
+    let mut files = read_pack("valid");
+    let items = serde_json::json!({ "kind": "item", "items": [
+        { "id": "item:ring", "name": "Ring", "icon": "INV_Jewelry_Ring_04",
+          "quality": "uncommon", "slot_kind": "finger", "armor_type": "none",
+          "required_level": 1, "item_level": 5, "sell_price_copper": 10 },
+        { "id": "item:elixir", "name": "Elixir", "icon": "INV_Potion_43",
+          "quality": "common", "slot_kind": "trinket", "armor_type": "none",
+          "required_level": 1, "item_level": 5, "sell_price_copper": 10,
+          "buy_price_copper": 50, "max_stack": 5,
+          "on_use_aura": "aura:warrior.battle_shout" }
+    ]});
+    files.insert("items.json".into(), serde_json::to_vec(&items).unwrap());
+    with_edit(&mut files, "tuning/gear_presets.json", |v| {
+        v["items"][0]["sets"] = serde_json::json!({ "geared": { "starter_kit": false,
+            "items": ["item:ring", "item:elixir", "item:ring", "item:nope"] } });
+    });
+    assert_eq!(
+        errors_of(load_files(&files)),
+        [
+            "error: tuning/gear_presets.json: tuning:gear_presets: sets.geared.items[3]: `item:nope` does not exist",
+            "error: tuning/gear_presets.json: tuning:gear_presets: sets: must define `starter`",
+            "error: tuning/gear_presets.json: tuning:gear_presets: sets.geared.items[1]: `item:elixir` is a consumable, not equipment",
+            "error: tuning/gear_presets.json: tuning:gear_presets: sets.geared.items[2]: `item:ring` is listed twice",
+        ]
+    );
+}
+
 // Spec 07 §5.1: each faction needs a race that can tank and one that can heal.
 #[test]
 fn faction_role_coverage() {

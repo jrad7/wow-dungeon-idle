@@ -12,10 +12,11 @@ use idle_content::classes::ClassDef;
 use idle_content::common::Rarity;
 use idle_content::key::{ItemKey, SpecKey};
 use idle_content::progression::{ArmorType, ItemDef, Quality, Slot, SlotKind};
+use idle_content::tuning::GearSet;
 
 use crate::commands::EquipRefusal;
 use crate::rng::{Rng, Stream};
-use crate::state::{IdCounters, ItemInstance, RunId, Tick};
+use crate::state::{Hero, IdCounters, ItemInstance, RunId, Tick};
 use crate::stats;
 
 /// The tag that marks random starter gear (spec 08 §3.6).
@@ -264,6 +265,107 @@ pub(crate) fn roll_random_gear(
         }
     }
     out
+}
+
+/// Every slot in spec 08 §3.4 order.
+const SLOTS: [Slot; 17] = [
+    Slot::Head,
+    Slot::Shoulder,
+    Slot::Chest,
+    Slot::Wrist,
+    Slot::Hands,
+    Slot::Waist,
+    Slot::Legs,
+    Slot::Feet,
+    Slot::Neck,
+    Slot::Back,
+    Slot::Finger1,
+    Slot::Finger2,
+    Slot::Trinket1,
+    Slot::Trinket2,
+    Slot::MainHand,
+    Slot::OffHand,
+    Slot::Ranged,
+];
+
+/// Dresses a generated hero in a `tuning:gear_presets` set (spec 12
+/// `[TEST-043]`; the mass-simulation harness only). Without `starter_kit`
+/// the hero's kit is taken off first. Then, slot by slot in [`SLOTS`]
+/// order, the set item with the highest [`score`] the hero can equip there
+/// (ties: the earlier item) replaces the slot's item when it scores higher.
+/// Each set item is worn at most once; a two-hander put in the main hand
+/// empties the off hand, and an off hand is skipped behind a two-hander
+/// (§3.4). No RNG: the set is a fixed rule.
+pub(crate) fn wear_gear_set(
+    content: &ContentDb,
+    ids: &mut IdCounters,
+    hero: &mut Hero,
+    set: &GearSet,
+    obtained: (RunId, Tick),
+) {
+    if !set.starter_kit {
+        hero.equipment.clear();
+    }
+    let Some(spec) = content.key(&hero.spec) else {
+        return;
+    };
+    let class = content.get(content.spec_class(spec));
+    let level = hero.level;
+    let slot_score = |def: &ItemDef| score(content, def, spec, level);
+    let mut worn: Vec<&ItemDef> = Vec::new();
+    for slot in SLOTS {
+        let two_hand = |id: &idle_content::id::ItemId| {
+            content
+                .by_id(id)
+                .is_some_and(|d| d.slot_kind == SlotKind::TwoHand)
+        };
+        if slot == Slot::OffHand
+            && hero
+                .equipment
+                .get(&Slot::MainHand)
+                .is_some_and(|i| two_hand(&i.def))
+        {
+            continue;
+        }
+        let best = set
+            .items
+            .iter()
+            .filter_map(|id| content.by_id(id))
+            .filter(|d| !worn.iter().any(|w| w.id == d.id) && can_equip(d, class, level, slot))
+            .fold(None::<(&ItemDef, i64)>, |best, d| {
+                let s = slot_score(d);
+                match best {
+                    Some((_, b)) if b >= s => best,
+                    _ => Some((d, s)),
+                }
+            });
+        let Some((def, s)) = best else {
+            continue;
+        };
+        let current = hero
+            .equipment
+            .get(&slot)
+            .and_then(|i| content.by_id(&i.def))
+            .map_or(i64::MIN, slot_score);
+        if s <= current {
+            continue;
+        }
+        worn.push(def);
+        if def.slot_kind == SlotKind::TwoHand {
+            hero.equipment.remove(&Slot::OffHand);
+        }
+        hero.equipment.insert(
+            slot,
+            ItemInstance {
+                id: ids.item(),
+                def: def.id.clone(),
+                count: 1,
+                obtained,
+                bound_to: None,
+                quarantined: false,
+            },
+        );
+    }
 }
 
 #[cfg(test)]
