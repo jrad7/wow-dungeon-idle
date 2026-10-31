@@ -1,5 +1,5 @@
 //! Determinism through the public API (spec 03 §15, spec 12 §3.3 items 1
-//! and 3). Tags: SIM-001, SIM-003, SIM-030, ARCH-064, TEST-011, TEST-020.
+//! and 3). Tags: SIM-001, SIM-003, SIM-030, ARCH-064, TEST-020.
 //!
 //! `just test-wasm` runs this file natively and as wasm under Node and
 //! compares the `determinism:` lines it prints, so keep them stable.
@@ -121,8 +121,9 @@ fn different_inputs_give_different_hashes() {
     assert_ne!(run(&content, &changed).state_hash, base.state_hash);
 }
 
-// [SIM-003] [TEST-011] an invalid command returns Err and leaves the state
-// hash and the event buffer unchanged.
+// [SIM-003] an invalid command returns Err and leaves the state
+// hash and the event buffer unchanged. One hand-written case; the
+// generated-script property tests of spec 12 §3 are task 1.2.4.
 #[test]
 fn invalid_command_leaves_hash_unchanged() {
     let mut game = Game::new(content(), 1);
