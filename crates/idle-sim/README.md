@@ -535,7 +535,12 @@ and restore values, `RestoreMod`, tie → victory, death order and
 triggers, fled and unwoken units, the boss wipe site, `NoResurrect`
 `dead_ally` targets, and every base pack fight ends; review of 1.4.4:
 non-optional inactive enemies hold the field, `NoResurrect` heroes stay
-dead, a sourceless burn names no killer; task 1.5.1: `no_restore`),
+dead, a sourceless burn names no killer; task 1.5.1: `no_restore`;
+task 1.10.5's `tests/kits.rs`: every spec at level 25 in `bracket_blue`
+uses every kit ability against the `pack:test.training` /
+`pack:test.sparring` training packs, and the triggered heals and procs
+(Vampiric Embrace, Devouring Plague, Drain Life, Seal of Command, Holy
+Shield, Nature's Grace) do what their notes say),
 `src/run/tests.rs` (task 1.5.1: roll bounds over 10 000 walks, RFC trash
 fight rate ≈12.5 over 2000 runs, ADR-0009 reset, same run seed → same
 encounters, zone packs and segment/node events, boss nodes, a fight on a

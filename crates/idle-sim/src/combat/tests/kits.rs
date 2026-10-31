@@ -51,8 +51,11 @@ fn trainee(db: &ContentDb, spec: &str) -> Member {
 /// The training party: `spec` in the tank, healer or first DPS slot by its
 /// role, a Protection Warrior and a Holy Priest in the other two of those,
 /// and two or three of a Fire Mage, a Combat Rogue and a Marksmanship
-/// Hunter (never `spec` again, so no second copy casts its buffs and
-/// debuffs for it) in the rest.
+/// Hunter (never `spec` again) in the rest. A classmate can still cast a
+/// shared buff first (the Protection Warrior's Battle Shout for Fury, the
+/// Holy Priest's Power Word: Fortitude for Shadow, Battle Shout against
+/// Blessing of Might in `party_ap`), so those depend on turn order and the
+/// seeds.
 fn training_party(db: &ContentDb, spec: &str) -> Vec<Member> {
     let role = db.get(key::<kind::Spec>(db, spec)).role;
     let mut specs = vec![
@@ -207,13 +210,14 @@ const PARTY: [UnitId; 5] = [UnitId(0), UnitId(1), UnitId(2), UnitId(3), UnitId(4
 // [ABIL-024] Vampiric Embrace (05 §6, "heal all allies 20% of shadow damage
 // dealt", approximated as a 10% SP heal): once it is up, each of the
 // Shadow Priest's shadow hits heals every party member, and there is no
-// such heal before it.
+// such heal before it (the priest Mind Blasts for 100 ticks first).
 #[test]
 fn vampiric_embrace_heals_the_party_on_shadow_hits() {
     let list = vec![
         rule(
             10,
-            r#"{ "aura_missing_on": { "aura": "aura:priest.vampiric_embrace", "who": "self" } }"#,
+            r#"{ "all_of": [ { "combat_tick_gte": { "ticks": 100 } },
+                { "aura_missing_on": { "aura": "aura:priest.vampiric_embrace", "who": "self" } } ] }"#,
             "ability:priest.vampiric_embrace",
             "self",
         ),
@@ -230,9 +234,18 @@ fn vampiric_embrace_heals_the_party_on_shadow_hits() {
     let cast = uses(&events, priest, "ability:priest.vampiric_embrace")[0];
     let shadow = hits(&events, priest, School::Shadow);
     let healed = heals(&events, priest, School::Shadow);
-    assert!(!shadow.is_empty(), "no Mind Blast landed");
+    assert!(
+        shadow.iter().any(|&(t, _, _)| t < cast),
+        "no Mind Blast landed before Vampiric Embrace"
+    );
     assert!(healed.iter().all(|&(t, _, _)| t >= cast), "{healed:?}");
-    // Every party member alive at the hit gets a heal at its tick.
+    // From the cast on, one round of party heals per shadow hit, and
+    // every party member alive at the first such hit gets a heal at its tick.
+    let shadow: Vec<_> = shadow.into_iter().filter(|&(t, _, _)| t >= cast).collect();
+    assert!(
+        !shadow.is_empty(),
+        "no Mind Blast landed after Vampiric Embrace"
+    );
     let first = shadow[0].0;
     let at_first: BTreeSet<UnitId> = healed
         .iter()
@@ -306,13 +319,15 @@ fn drain_life_heals_its_caster() {
 
 // [ABIL-022] Seal of Command (05 §6, "OnHit chance 3500 → holy Damage 70%
 // AP"): with the seal up, some but not all of the Paladin's melee hits
-// add a holy hit on the same target, and there is none without it.
+// add a holy hit on the same target, and there is none without it (the
+// paladin swings for 100 ticks first).
 #[test]
 fn seal_of_command_procs_holy_damage_on_some_hits() {
     let list = vec![
         rule(
             10,
-            r#"{ "aura_missing_on": { "aura": "aura:paladin.seal_of_command", "who": "self" } }"#,
+            r#"{ "all_of": [ { "combat_tick_gte": { "ticks": 100 } },
+                { "aura_missing_on": { "aura": "aura:paladin.seal_of_command", "who": "self" } } ] }"#,
             "ability:paladin.seal_of_command",
             "self",
         ),
@@ -327,6 +342,11 @@ fn seal_of_command_procs_holy_damage_on_some_hits() {
     let sealed = uses(&events, paladin, "ability:paladin.seal_of_command")[0];
     let melee = hits(&events, paladin, School::Physical);
     let procs = hits(&events, paladin, School::Holy);
+    assert!(
+        melee.iter().filter(|&&(t, _, _)| t < sealed).count() >= 3,
+        "too few unsealed swings: {melee:?}"
+    );
+    let melee: Vec<_> = melee.into_iter().filter(|&(t, _, _)| t >= sealed).collect();
     assert!(melee.len() >= 10, "{melee:?}");
     assert!(!procs.is_empty() && procs.len() < melee.len(), "{procs:?}");
     for &(t, target, _) in &procs {
@@ -335,12 +355,65 @@ fn seal_of_command_procs_holy_damage_on_some_hits() {
     }
 }
 
+/// Absorb auras (`Modifier::Absorb`) on `unit` at each of its `Damage`
+/// events, in event order: an aura counts from its `AuraApplied` to its
+/// `AuraRemoved`/`AuraExpired`, and one removed at the hit's own tick
+/// still counts (a shield used up by a hit is removed before the hit's
+/// `Damage` event). Returns `(tick, attacker, absorbed, auras)`.
+fn absorbs_at_hits(
+    db: &ContentDb,
+    events: &[Event],
+    unit: UnitId,
+) -> Vec<(u64, UnitId, u32, BTreeSet<String>)> {
+    let is_absorb = |aura: &str| {
+        let def = db.get(key::<kind::Aura>(db, aura));
+        crate::abilities::modifiers::absorb_total(def, None) > 0
+    };
+    let mut up = BTreeSet::new();
+    let mut gone: Vec<(u64, String)> = Vec::new();
+    let mut out = Vec::new();
+    for e in events {
+        match &e.kind {
+            EventKind::AuraApplied { target, aura, .. }
+            | EventKind::AuraRefreshed { target, aura, .. }
+                if *target == unit && is_absorb(aura) =>
+            {
+                up.insert(aura.clone());
+            }
+            EventKind::AuraRemoved { target, aura } | EventKind::AuraExpired { target, aura }
+                if *target == unit && is_absorb(aura) =>
+            {
+                up.remove(aura);
+                gone.push((e.tick.0, aura.clone()));
+            }
+            EventKind::Damage {
+                source,
+                target,
+                absorbed,
+                ..
+            } if *target == unit => {
+                let mut on = up.clone();
+                on.extend(
+                    gone.iter()
+                        .filter(|(t, _)| *t == e.tick.0)
+                        .map(|(_, a)| a.clone()),
+                );
+                out.push((e.tick.0, *source, *absorbed, on));
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
 // [ABIL-022] Holy Shield (05 §6, "Absorb 40 …, OnDamaged trigger: holy
 // Damage 20% SP to attacker"): while it is up the Protection Paladin's
-// damage taken is partly absorbed and every attacker that hits it takes a
-// holy hit back at once.
+// damage taken is partly absorbed (with no other shield on it, so the
+// Holy Priest's Power Word: Shield does not stand in for it), every hit
+// on it burns the attacker at once, and every burn answers such a hit.
 #[test]
 fn holy_shield_absorbs_and_burns_the_attacker() {
+    const SHIELD: &str = "aura:paladin.holy_shield";
     let list = vec![
         rule(
             10,
@@ -357,22 +430,32 @@ fn holy_shield_absorbs_and_burns_the_attacker() {
         Some(list),
     );
     assert!(!uses(&events, paladin, "ability:paladin.holy_shield").is_empty());
-    let absorbed = events.iter().any(|e| {
-        matches!(e.kind, EventKind::Damage { target, absorbed, .. }
-            if target == paladin && absorbed > 0)
-    });
-    assert!(absorbed, "Holy Shield absorbed nothing");
+    let struck = absorbs_at_hits(&db(), &events, paladin);
+    let only_holy_shield = struck
+        .iter()
+        .filter(|(_, _, absorbed, on)| *absorbed > 0 && on.len() == 1 && on.contains(SHIELD))
+        .count();
+    assert!(
+        only_holy_shield > 0,
+        "Holy Shield alone absorbed nothing: {struck:?}"
+    );
     let burns = hits(&events, paladin, School::Holy);
-    assert!(!burns.is_empty(), "no attacker was burned");
-    for &(t, attacker, _) in &burns {
-        let struck = events.iter().any(|e| {
-            e.tick.0 == t
-                && matches!(e.kind, EventKind::Damage { source, target, .. }
-                    if source == attacker && target == paladin)
-        });
+    let shielded: Vec<(u64, UnitId)> = struck
+        .iter()
+        .filter(|(_, _, _, on)| on.contains(SHIELD))
+        .map(|&(t, a, _, _)| (t, a))
+        .collect();
+    assert!(!shielded.is_empty(), "nothing hit the shielded paladin");
+    for &(t, attacker) in &shielded {
         assert!(
-            struck,
-            "burned {attacker:?} at {t}, which did not hit the paladin"
+            burns.iter().any(|&(b, u, _)| b == t && u == attacker),
+            "{attacker:?} hit the shielded paladin at {t} and was not burned"
+        );
+    }
+    for &(t, attacker, _) in &burns {
+        assert!(
+            shielded.contains(&(t, attacker)),
+            "burned {attacker:?} at {t}, which did not hit the shielded paladin"
         );
     }
 }
@@ -420,9 +503,10 @@ fn natures_grace_follows_a_crit_and_speeds_the_next_cast() {
         .find(|&&(t, _)| t > crit)
         .expect("no cast after the crit")
         .1;
-    // Nature's Grace takes 30% of Starfire's 30 cast ticks off whatever
-    // the talents already took (CastTimeMods add up; the floors round each
-    // product down, so 9 or 10 ticks).
+    // Nature's Grace's -3000 bp adds to the talents' CastTimeMod and the
+    // sum scales Starfire's 30 cast ticks once, rounded down (`atb`
+    // `cast_ticks`): 30 -> 21 bare, 28 -> 19 with Improved Wrath's -500,
+    // so 9 ticks either way (-3300 bp would make it 10).
     assert!(casts[0].0 < crit, "the first cast already had the buff");
-    assert!((9..=10).contains(&(base - next)), "{base} -> {next}");
+    assert_eq!(base - next, 9, "{base} -> {next}");
 }
