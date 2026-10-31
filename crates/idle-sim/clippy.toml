@@ -31,6 +31,10 @@ disallowed-types = [
     { path = "rand::rngs::OsRng", reason = "OS RNG is nondeterministic; use idle_sim::rng [ARCH-062]" },
     { path = "hashbrown::HashTable", reason = "hash order is nondeterministic [ARCH-061]" },
     { path = "hashbrown::DefaultHashBuilder", reason = "randomly seeded hasher [ARCH-061]" },
+    # [ARCH-060] serde's `Unexpected::Float(f64)` hands a float to a pattern
+    # binding with no written type or literal (review of 1.0.5); the pure
+    # crates never need serde's error-reporting enum.
+    { path = "serde::de::Unexpected", reason = "carries a float (Unexpected::Float); no floats in the sim [ARCH-060]" },
 ]
 
 disallowed-methods = [

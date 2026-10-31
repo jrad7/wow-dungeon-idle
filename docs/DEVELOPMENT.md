@@ -62,7 +62,13 @@ enforces the rest.
   (per crate, so Bevy crates keep floats); `float_arithmetic` is denied in
   each crate's `[lints]`. Untyped floats (`let r = 0.75; if r > 0.5 {}`)
   slip past both, so `idle-sim/tests/float_fence.rs` lexes both crates'
-  `src/` and rejects any float literal outside comments and strings. `just lint-fence` lints the probes in
+  `src/` and rejects any float literal outside comments and strings. A
+  float can also come from a dependency's API without a written type or
+  literal (`a.as_f64() > b.as_f64()` on `serde_json::Value`s), so both
+  `clippy.toml` files ban those APIs in `disallowed-methods` (serde_json's
+  `as_f64`/`is_f64`/`from_f64`) and `disallowed-types` (serde's
+  `de::Unexpected`, whose `Float` variant binds a float); a new pure-crate
+  dependency that returns a float needs the same ban. `just lint-fence` lints the probes in
   `tests/lint-fence/` against both crates and fails on a ban path that does
   not resolve; add a probe with every new ban. idle-content may read files
   (`load_dir`, spec 01 §4.1) but its writes are banned.

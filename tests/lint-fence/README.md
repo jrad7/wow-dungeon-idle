@@ -18,9 +18,13 @@ Every probe is also run through the float-literal scan
 `<probe>:<line>: float literal `x`` lines count as a failure and are added
 to the output the `expect:` text is matched against. The `float_inferred_*`
 probes are the untyped floats clippy alone lets through (backlog 1.0.3);
-the `serde_json_*.rs` probes are floats that come from a dependency's API
-with no written type or literal, which only the `clippy.toml` method bans
-catch (backlog 1.0.5).
+the `serde_json_*.rs` and `serde_unexpected_float.rs` probes are floats
+that come from a dependency's API with no written type or literal, which
+only the `clippy.toml` method and type bans catch (backlog 1.0.5 and its
+review). When a probe trips more than one ban, its `expect:` names the
+full clippy message (``use of a disallowed method `...` ``), not the bare
+path, because clippy's snippet of the other error can show the path's
+source text.
 
 The recipe also fails if clippy warns that a `clippy.toml` path "does not
 refer to" anything: a mistyped ban is otherwise silently off. Paths into

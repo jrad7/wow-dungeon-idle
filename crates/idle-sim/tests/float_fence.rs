@@ -8,9 +8,10 @@
 //! outside comments, strings, and chars: `1.5`, `1.`, `1e3`, `2f32`,
 //! `1.5_f64`. Together with the `f32`/`f64` type bans this leaves no way to
 //! make a float in sim code except through a foreign API whose result type
-//! is never named (`Value::as_f64`); the crates' `clippy.toml` bans those
-//! APIs by name (serde_json's float accessors, backlog 1.0.5), and
-//! `lint-repo` already rejects the text `f32`/`f64`.
+//! is never named (`Value::as_f64`, a `serde::de::Unexpected::Float(x)`
+//! binding); the crates' `clippy.toml` bans those APIs by name (serde_json's
+//! float accessors, backlog 1.0.5, and the `Unexpected` type, its review),
+//! and `lint-repo` already rejects the text `f32`/`f64`.
 //!
 //! `just lint-fence` runs this binary with `FLOAT_FENCE_FILES` set to the
 //! probe files; it then prints one `<file>:<line>: float literal` line per
