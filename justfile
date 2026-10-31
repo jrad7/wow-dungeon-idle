@@ -44,12 +44,12 @@ clippy:
 # See tests/lint-fence/README.md.
 lint-fence:
     @scan=$(FLOAT_FENCE_FILES="$(echo tests/lint-fence/*.rs)" cargo test -q -p idle-sim --test float_fence -- --nocapture scan_named_files 2>&1); \
-    echo "$scan" | grep -q 'test result: ok. 1 passed' || { echo "lint-fence: the float-literal scan did not run:"; echo "$scan"; exit 1; }; \
+    grep -q 'test result: ok. 1 passed' <<<"$scan" || { echo "lint-fence: the float-literal scan did not run:"; echo "$scan"; exit 1; }; \
     for crate in idle-sim idle-content; do \
       dir=target/lint-fence/$crate; rm -rf $dir; mkdir -p $dir/src; \
       for probe in tests/lint-fence/*.rs; do \
         only=$(sed -n 's|^// crates: ||p' $probe); \
-        if [ -n "$only" ] && ! echo " $only " | grep -q " $crate "; then continue; fi; \
+        if [ -n "$only" ] && ! grep -q " $crate " <<<" $only "; then continue; fi; \
         deps=$(sed -n 's|^// deps: ||p' $probe); \
         { printf '[package]\nname = "lint-fence-probe"\nversion = "0.0.0"\nedition = "2024"\n\n[workspace]\n\n[dependencies]\n'; \
           for d in $deps; do grep "^$d = " crates/idle-sim/Cargo.toml || { echo "lint-fence: $(basename $probe) needs $d, not in crates/idle-sim/Cargo.toml" >&2; exit 1; }; done; \
@@ -57,11 +57,11 @@ lint-fence:
         expect=$(sed -n 's|^// expect: ||p' $probe); cp $probe $dir/src/lib.rs; \
         if out=$(CLIPPY_CONF_DIR="$PWD/crates/$crate" cargo clippy -q --manifest-path $dir/Cargo.toml --target-dir target/lint-fence/target -- -D warnings 2>&1); then status=pass; else status=fail; fi; \
         floats=$(echo "$scan" | grep -F "$probe:" || true); if [ -n "$floats" ]; then status=fail; out="$out$(printf '\n%s' "$floats")"; fi; \
-        if echo "$out" | grep -q 'does not refer to'; then echo "lint-fence: crates/$crate/clippy.toml names a path that does not resolve (typo?); the ban is off:"; echo "$out"; exit 1; fi; \
+        if grep -q 'does not refer to' <<<"$out"; then echo "lint-fence: crates/$crate/clippy.toml names a path that does not resolve (typo?); the ban is off:"; echo "$out"; exit 1; fi; \
         if [ "$expect" = clean ]; then \
           [ $status = pass ] || { echo "lint-fence: $crate/$(basename $probe) should be clean:"; echo "$out"; exit 1; }; \
         else \
-          [ $status = fail ] && echo "$out" | grep -qF -- "$expect" || { echo "lint-fence: $crate/$(basename $probe) expected \"$expect\", got $status:"; echo "$out"; exit 1; }; \
+          [ $status = fail ] && grep -qF -- "$expect" <<<"$out" || { echo "lint-fence: $crate/$(basename $probe) expected \"$expect\", got $status:"; echo "$out"; exit 1; }; \
         fi; \
       done; \
     done; echo "lint-fence ok"
