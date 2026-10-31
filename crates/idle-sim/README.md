@@ -16,4 +16,33 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-Status: empty skeleton with lint fences (tasks 1.0.1, 1.0.2).
+## Surface (task 1.2.1)
+
+- `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
+  `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
+  `state_hash()`, `autosave_due()` / `mark_saved()`. `tick()` runs the
+  `SYSTEMS` table in spec 03 §3 order (clock, policy, run, hub, autosave;
+  `[SIM-010]`) and is a no-op while a choice waits for the player
+  (`[SIM-002]`). The systems are stubs until their tasks land.
+- `state` — `GameState` (crate-private fields; ids, guild, run, pending
+  choice, settings), `Tick` (`TICK_MS`, `TICKS_PER_SEC`), instance ids
+  (`HeroId`, `ItemInstanceId`, `RunId`, `ChoiceId`, `UnitId`) and
+  `IdCounters` (`[DOM-003]`), `Phase` (the 9 phases the command matrix and
+  the snapshot use), `RunPhase`, `RunOutcome`, `Choice`, `Settings`,
+  `Policy`, `Speed`, `Appearance`. All serde; content ids are strings
+  (`[DOM-031]`).
+- `commands` — `Command` (spec 03 §5, serde, externally tagged like the
+  golden files), `CommandKind`, `valid_phases` (the `[SIM-031]` matrix),
+  `CommandError`. Settings commands work; the rest pass the matrix and
+  return `NotYetImplemented { task }` until their backlog task.
+- `events` — `Event { tick, seq, kind }`, `EventKind` (grows per system,
+  `[SIM-052]`), `EventBuffer::emit` (stamps tick + seq).
+- `snapshot` — `Snapshot` and its views (`[SIM-054]`).
+- `hash` — `Digest` (`blake3:<hex>`), `canonical_json`, `digest`,
+  `event_hash` (`[TEST-020]`).
+
+Tests: `src/tests.rs` (matrix in every phase, pause, system order,
+snapshot purity, autosave), `tests/determinism.rs` (same script → same
+hashes, invalid command → unchanged hash). `just test-wasm` runs
+`tests/determinism.rs` natively and as `wasm32-wasip1` under Node
+(`tests/wasm/run-wasi.mjs`) and diffs the printed hashes (`[ARCH-064]`).

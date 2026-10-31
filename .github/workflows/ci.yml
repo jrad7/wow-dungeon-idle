@@ -19,6 +19,10 @@ jobs:
       - name: Install pinned toolchain
         run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
+      # `just test-wasm` runs the determinism test as wasm under Node's WASI.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
       - uses: taiki-e/install-action@v2
         with:
           tool: just,cargo-deny

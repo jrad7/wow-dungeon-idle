@@ -1,7 +1,191 @@
 //! The deterministic simulation: all game state and all rules.
 //!
 //! Implements spec 01 §4.2 and spec 03 (simulation core); module layout in
-//! spec 03 §11. Tags: ARCH-020..022, ARCH-060..064.
+//! spec 03 §11. Tags: ARCH-020..022, ARCH-060..064, SIM-001..003, SIM-010,
+//! SIM-011, SIM-054.
+//!
+//! The whole interface is [`Game`]: `apply` a [`Command`], `tick` 100 ms of
+//! game time, `drain_events`, read `pending_choice` and `snapshot`. Nothing
+//! else enters the sim (`[ARCH-022]`); given the same content, seed, and
+//! command script it produces the same state and events (`[SIM-001]`).
 
 #![forbid(unsafe_code)]
 #![deny(clippy::all)]
+
+pub mod commands;
+pub mod events;
+pub mod hash;
+pub mod snapshot;
+pub mod state;
+
+mod combat;
+mod policy;
+mod run;
+
+use std::sync::Arc;
+
+use idle_content::ContentDb;
+
+pub use commands::{Command, CommandError, CommandKind};
+pub use events::{Event, EventBuffer, EventKind};
+pub use hash::Digest;
+pub use snapshot::Snapshot;
+pub use state::{Choice, GameState, Phase, Settings, Tick};
+
+/// One game: immutable content, the saved state, and the events not yet
+/// drained (spec 03 §2).
+pub struct Game {
+    content: Arc<ContentDb>,
+    state: GameState,
+    events: EventBuffer,
+    autosave: Autosave,
+}
+
+/// When the presenter should save next (tick step 5). Not part of
+/// `GameState`: when the player saves must not change the state hash.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Autosave {
+    last_saved: Tick,
+    due: bool,
+}
+
+/// What a system sees: content, state, and the event buffer. Systems talk
+/// to each other only through these (`[SIM-011]`).
+pub(crate) struct Ctx<'a> {
+    pub(crate) content: &'a ContentDb,
+    pub(crate) state: &'a mut GameState,
+    #[expect(dead_code, reason = "systems that emit arrive with task 1.2.3 onward")]
+    pub(crate) events: &'a mut EventBuffer,
+    autosave: &'a mut Autosave,
+}
+
+/// One per-tick system.
+type System = fn(&mut Ctx<'_>);
+
+/// The tick's system order (`[SIM-010]`, spec 03 §3), in one table so it
+/// reads in one place. A new periodic system gets a row here with a
+/// one-line reason for its position (spec 03 §13).
+const SYSTEMS: &[(&str, System)] = &[
+    // 1. Advance game time first, so everything below is stamped with it.
+    ("clock", clock),
+    // 2. A pending choice resolved by auto-pick lets this tick's run step go on.
+    ("policy", policy::system),
+    // 3. Walk / combat / rewards, by run phase.
+    ("run", run::system),
+    // 4. Nothing per tick in v1 (reserved: guild timers).
+    ("hub", hub),
+    // 5. Last, so a save captures the finished tick.
+    ("autosave", autosave),
+];
+
+fn clock(ctx: &mut Ctx<'_>) {
+    ctx.state.tick = ctx.state.tick.next();
+}
+
+fn hub(_ctx: &mut Ctx<'_>) {}
+
+fn autosave(ctx: &mut Ctx<'_>) {
+    let interval = u64::from(ctx.content.tuning().save.autosave_interval_ticks);
+    if ctx.state.tick.since(ctx.autosave.last_saved) >= interval {
+        ctx.autosave.due = true;
+    }
+}
+
+impl Game {
+    /// A new save: no guild, tick 0, default settings
+    /// (`offline_cap_hours` from `tuning:save`).
+    pub fn new(content: Arc<ContentDb>, seed: u64) -> Self {
+        let settings = Settings {
+            auto_pick: false,
+            policy: state::Policy::default(),
+            speed: state::Speed::default(),
+            skip_combat: false,
+            offline_cap_hours: content.tuning().save.offline_cap_hours_default,
+            auto_equip: true,
+        };
+        Self {
+            content,
+            state: GameState::new(seed, settings),
+            events: EventBuffer::default(),
+            autosave: Autosave {
+                last_saved: Tick::ZERO,
+                due: false,
+            },
+        }
+    }
+
+    fn ctx(&mut self) -> Ctx<'_> {
+        Ctx {
+            content: &self.content,
+            state: &mut self.state,
+            events: &mut self.events,
+            autosave: &mut self.autosave,
+        }
+    }
+
+    /// Validates and applies one player command between ticks. A rejected
+    /// command changes nothing and emits nothing (`[SIM-003]`).
+    pub fn apply(&mut self, command: Command) -> Result<(), CommandError> {
+        commands::apply(&mut self.ctx(), command)
+    }
+
+    /// Advances 100 ms of game time through the system table. While a
+    /// choice waits for the player this is a no-op (`[SIM-002]`).
+    pub fn tick(&mut self) {
+        if self.state.pending_choice.is_some() && !self.state.settings.auto_pick {
+            return;
+        }
+        let mut ctx = self.ctx();
+        for (_, system) in SYSTEMS {
+            system(&mut ctx);
+        }
+    }
+
+    /// Every event since the last drain, in order.
+    pub fn drain_events(&mut self) -> Vec<Event> {
+        self.events.drain()
+    }
+
+    pub fn pending_choice(&self) -> Option<&Choice> {
+        self.state.pending_choice.as_ref()
+    }
+
+    /// Read-only views for UI; changes nothing (`[SIM-054]`).
+    pub fn snapshot(&self) -> Snapshot {
+        snapshot::build(&self.content, &self.state)
+    }
+
+    pub fn now(&self) -> Tick {
+        self.state.tick
+    }
+
+    pub fn content(&self) -> &Arc<ContentDb> {
+        &self.content
+    }
+
+    /// The saved state, for serialization (spec 11) and tests.
+    pub fn state(&self) -> &GameState {
+        &self.state
+    }
+
+    /// blake3 of the canonical state (`[TEST-020]`).
+    pub fn state_hash(&self) -> Digest {
+        hash::digest(&self.state)
+    }
+
+    /// `autosave_interval_ticks` have passed since the last save.
+    pub fn autosave_due(&self) -> bool {
+        self.autosave.due
+    }
+
+    /// The presenter saved at the current tick.
+    pub fn mark_saved(&mut self) {
+        self.autosave = Autosave {
+            last_saved: self.state.tick,
+            due: false,
+        };
+    }
+}
+
+#[cfg(test)]
+mod tests;

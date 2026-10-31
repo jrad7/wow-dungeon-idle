@@ -6,7 +6,14 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+# state_hash / event_hash (spec 03 §9, [TEST-020]); `pure` = portable Rust.
+blake3 = { version = "1.8.7", default-features = false, features = ["pure"] }
 idle-content.workspace = true
+serde = { version = "1", features = ["derive"] }
+# Canonical JSON for hashing: without `preserve_order`, `Value` maps sort
+# their keys ([TEST-020]).
+serde_json = "1"
+thiserror = "2"
 
 # Lint fence ([ARCH-021], [ARCH-060]); banned types/methods live in clippy.toml.
 # Applies to every target of this crate, tests included.

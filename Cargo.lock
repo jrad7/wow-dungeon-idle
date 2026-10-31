@@ -101,7 +101,11 @@ version = "0.1.0"
 name = "idle-sim"
 version = "0.1.0"
 dependencies = [
+ "blake3",
  "idle-content",
+ "serde",
+ "serde_json",
+ "thiserror",
 ]
 
 [[package]]

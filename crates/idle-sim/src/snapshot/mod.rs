@@ -1,0 +1,101 @@
+//! Read-only views for front ends: spec 03 §7.1. Tags: SIM-054.
+//!
+//! Views are flat, cheap, and carry display strings resolved from content,
+//! so UI never reads `GameState` (spec 01 §8). Task 1.2.1 builds the frame;
+//! each system fills its view as it lands (roster 1.6, run 1.5, combat 1.4,
+//! inventory 1.7).
+
+use idle_content::ContentDb;
+use idle_content::common::Faction;
+use serde::Serialize;
+
+use crate::state::{
+    Choice, GameState, HeroId, ItemInstanceId, Phase, RunId, RunPhase, Settings, Tick,
+};
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct Snapshot {
+    pub tick: Tick,
+    pub phase: Phase,
+    /// `None` before the first hero is created.
+    pub guild: Option<GuildView>,
+    pub roster: Vec<HeroView>,
+    pub run: Option<RunView>,
+    pub combat: Option<CombatView>,
+    pub inventory: InventoryView,
+    pub pending_choice: Option<Choice>,
+    pub settings: Settings,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct GuildView {
+    pub name: String,
+    pub faction: Faction,
+    pub level: u8,
+    pub xp: u64,
+    pub gold_copper: u64,
+}
+
+/// A roster hero (task 1.6.2 adds name, class, level, traits, …).
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct HeroView {
+    pub id: HeroId,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct RunView {
+    pub id: RunId,
+    pub dungeon: String,
+    pub dungeon_name: String,
+    pub phase: RunPhase,
+    pub started_tick: Tick,
+}
+
+/// The fight in progress (task 1.4.1 adds units, bars, and auras).
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct CombatView {}
+
+/// The guild bank (task 1.7.2 adds item details).
+#[derive(Serialize, Clone, Debug, Default, PartialEq)]
+pub struct InventoryView {
+    pub items: Vec<ItemInstanceId>,
+}
+
+/// Builds the views. Reads only; never touches RNG (`[SIM-054]`).
+pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
+    let guild = state.guild.as_ref().map(|g| GuildView {
+        name: g.name.clone(),
+        faction: g.faction,
+        level: g.level,
+        xp: g.xp,
+        gold_copper: g.gold_copper,
+    });
+    let roster = state
+        .guild
+        .iter()
+        .flat_map(|g| &g.roster)
+        .map(|&id| HeroView { id })
+        .collect();
+    let run = state.run.as_ref().map(|r| RunView {
+        id: r.id,
+        dungeon: r.dungeon.as_str().to_owned(),
+        // The id is the fallback name if the dungeon left the pack; save
+        // loading (task 1.8.1) quarantines unresolved ids before this runs.
+        dungeon_name: content
+            .by_id(&r.dungeon)
+            .map_or_else(|| r.dungeon.as_str().to_owned(), |d| d.name.clone()),
+        phase: r.phase.clone(),
+        started_tick: r.started_tick,
+    });
+    Snapshot {
+        tick: state.tick,
+        phase: state.phase(),
+        guild,
+        roster,
+        run,
+        combat: None,
+        inventory: InventoryView::default(),
+        pending_choice: state.pending_choice.clone(),
+        settings: state.settings.clone(),
+    }
+}

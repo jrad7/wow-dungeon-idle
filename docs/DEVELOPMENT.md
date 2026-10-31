@@ -200,8 +200,9 @@ Put this in the PR/commit notes when relevant:
 
 - Development on WSL2 Linux; play in Windows Chrome/Edge with WebGPU.
 - Toolchain: rustup with the channel pinned in `rust-toolchain.toml`
-  (1.98.1, `rustfmt`, `clippy`, `wasm32-unknown-unknown`); rustup installs it
-  on first `cargo` call. Also needed: `cargo install --locked just
+  (1.98.1, `rustfmt`, `clippy`, `wasm32-unknown-unknown`, `wasm32-wasip1`);
+  rustup installs it on first `cargo` call. `just test-wasm` also needs
+  Node ≥ 20 (its WASI runs the determinism test as wasm). Also needed: `cargo install --locked just
   cargo-deny`. `wasm-bindgen-cli` joins when the browser build starts
   (Phase 4).
 - Client data: `/mnt/h/WOW-IDLE` (1.12.1 build 5875, stock MPQs). The

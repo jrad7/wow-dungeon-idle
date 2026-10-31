@@ -70,9 +70,16 @@ test:
 wasm-sim:
     cargo build {{sim_crates}} --target {{wasm_target}}
 
-# wasm build plus the native-vs-wasm determinism hash comparison ([ARCH-064]).
+# wasm build plus the native-vs-wasm determinism hash comparison ([ARCH-064],
+# spec 12 §3.3 item 3): idle-sim's determinism test runs natively and as
+# wasm32-wasip1 under Node's WASI (tests/wasm/run-wasi.mjs); the hash lines
+# it prints must be identical.
 test-wasm: wasm-sim
-    @just _pending "1.2.1 (wasm determinism test under Node)"
+    @mkdir -p target/test-wasm
+    cargo test -q -p idle-sim --test determinism -- --nocapture --test-threads=1 | grep -o 'determinism:.*' > target/test-wasm/native.txt
+    CARGO_TARGET_WASM32_WASIP1_RUNNER="node --no-warnings {{justfile_directory()}}/tests/wasm/run-wasi.mjs" cargo test -q -p idle-sim --test determinism --target wasm32-wasip1 -- --nocapture --test-threads=1 | grep -o 'determinism:.*' > target/test-wasm/wasm.txt
+    diff target/test-wasm/native.txt target/test-wasm/wasm.txt
+    @echo "test-wasm ok: native and wasm hashes match ($(wc -l < target/test-wasm/native.txt) lines)"
 
 # [CONTENT-020] [CONTENT-023] CI validates the shipped pack and the loader's
 # own test pack with --strict.

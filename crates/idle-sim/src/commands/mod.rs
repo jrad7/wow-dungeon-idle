@@ -1,0 +1,280 @@
+//! Player intent: spec 03 §5. Tags: SIM-003, SIM-030, SIM-031.
+//!
+//! `apply` checks the command against the phase matrix (`valid_phases`),
+//! then validates its arguments, and only then mutates (`[SIM-003]`).
+//! Commands whose system has not landed yet pass the matrix and return
+//! `CommandError::NotYetImplemented` naming the backlog task that adds them.
+
+use idle_content::common::ChoiceKind;
+use idle_content::id::{ClassId, DungeonId, ModifierId, RaceId, SpecId, TalentId};
+use idle_content::progression::Slot;
+use serde::{Deserialize, Serialize};
+
+use crate::Ctx;
+use crate::state::{Appearance, ChoiceId, HeroId, ItemInstanceId, Phase, Policy, Speed};
+
+/// Everything a player (or a replay script) can ask of the sim. Plain serde
+/// data: a save plus `Vec<(Tick, Command)>` is a replay (`[SIM-030]`).
+/// Content references are id strings, like the save (`[DOM-004]`).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub enum Command {
+    // hub
+    CreateHero {
+        name: String,
+        race: RaceId,
+        class: ClassId,
+        spec: SpecId,
+        appearance: Appearance,
+    },
+    StartRun {
+        dungeon: DungeonId,
+        /// At most 5; randoms fill the rest (spec 07 §5).
+        guild_members: Vec<HeroId>,
+        modifiers: Vec<ModifierId>,
+    },
+    Equip {
+        hero: HeroId,
+        item: ItemInstanceId,
+    },
+    Unequip {
+        hero: HeroId,
+        slot: Slot,
+    },
+    SellItem {
+        item: ItemInstanceId,
+    },
+    DestroyItem {
+        item: ItemInstanceId,
+    },
+    PickTalent {
+        hero: HeroId,
+        talent: TalentId,
+    },
+    /// Reserved for a later version (spec 03 §5).
+    ChangeSpec {
+        hero: HeroId,
+        spec: SpecId,
+    },
+    DismissHero {
+        hero: HeroId,
+    },
+    RenameGuild {
+        name: String,
+    },
+    // choices
+    ResolveChoice {
+        choice: ChoiceId,
+        option: u8,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        payload: Option<ChoicePayload>,
+    },
+    // run control
+    AbandonRun,
+    /// `Finished` → hub.
+    AcknowledgeSummary,
+    // settings (saved; read by the sim)
+    SetAutoPick {
+        enabled: bool,
+    },
+    SetPolicy {
+        policy: Policy,
+    },
+    /// Presentation hint only (spec 03 §14).
+    SetSpeed {
+        speed: Speed,
+    },
+}
+
+/// Extra data some options need, e.g. which hero to dismiss when accepting
+/// an invite into a full roster (spec 07 §3.6).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub enum ChoicePayload {
+    Dismiss(HeroId),
+}
+
+/// A command's variant without its data: the rows of the matrix.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum CommandKind {
+    CreateHero,
+    StartRun,
+    Equip,
+    Unequip,
+    SellItem,
+    DestroyItem,
+    PickTalent,
+    ChangeSpec,
+    DismissHero,
+    RenameGuild,
+    ResolveChoice,
+    AbandonRun,
+    AcknowledgeSummary,
+    SetAutoPick,
+    SetPolicy,
+    SetSpeed,
+}
+
+impl CommandKind {
+    pub const ALL: [CommandKind; 16] = [
+        CommandKind::CreateHero,
+        CommandKind::StartRun,
+        CommandKind::Equip,
+        CommandKind::Unequip,
+        CommandKind::SellItem,
+        CommandKind::DestroyItem,
+        CommandKind::PickTalent,
+        CommandKind::ChangeSpec,
+        CommandKind::DismissHero,
+        CommandKind::RenameGuild,
+        CommandKind::ResolveChoice,
+        CommandKind::AbandonRun,
+        CommandKind::AcknowledgeSummary,
+        CommandKind::SetAutoPick,
+        CommandKind::SetPolicy,
+        CommandKind::SetSpeed,
+    ];
+}
+
+impl Command {
+    pub fn kind(&self) -> CommandKind {
+        match self {
+            Command::CreateHero { .. } => CommandKind::CreateHero,
+            Command::StartRun { .. } => CommandKind::StartRun,
+            Command::Equip { .. } => CommandKind::Equip,
+            Command::Unequip { .. } => CommandKind::Unequip,
+            Command::SellItem { .. } => CommandKind::SellItem,
+            Command::DestroyItem { .. } => CommandKind::DestroyItem,
+            Command::PickTalent { .. } => CommandKind::PickTalent,
+            Command::ChangeSpec { .. } => CommandKind::ChangeSpec,
+            Command::DismissHero { .. } => CommandKind::DismissHero,
+            Command::RenameGuild { .. } => CommandKind::RenameGuild,
+            Command::ResolveChoice { .. } => CommandKind::ResolveChoice,
+            Command::AbandonRun => CommandKind::AbandonRun,
+            Command::AcknowledgeSummary => CommandKind::AcknowledgeSummary,
+            Command::SetAutoPick { .. } => CommandKind::SetAutoPick,
+            Command::SetPolicy { .. } => CommandKind::SetPolicy,
+            Command::SetSpeed { .. } => CommandKind::SetSpeed,
+        }
+    }
+}
+
+use Phase::{
+    AwaitingChoice, Finished, FinishedChoice, Hub, HubChoice, InCombat, NoGuild, Rewarding, Walking,
+};
+
+/// The valid-command matrix (`[SIM-031]`): the phases in which each command
+/// is accepted. Hub management (equip, talents, dismiss, rename) is rejected
+/// during a run, summary included (spec 03 §5, spec 07 §3.8); a pending hub
+/// choice does not block it. `StartRun` needs an idle hub. `AbandonRun`
+/// works in every run phase except `Finished` (`[RUN-019]`);
+/// `AcknowledgeSummary` only in `Finished` with nothing pending
+/// (`[RUN-017]`). Settings are always accepted.
+pub const fn valid_phases(kind: CommandKind) -> &'static [Phase] {
+    match kind {
+        CommandKind::CreateHero => &[NoGuild],
+        CommandKind::StartRun => &[Hub],
+        CommandKind::Equip
+        | CommandKind::Unequip
+        | CommandKind::SellItem
+        | CommandKind::DestroyItem
+        | CommandKind::PickTalent
+        | CommandKind::ChangeSpec
+        | CommandKind::DismissHero
+        | CommandKind::RenameGuild => &[Hub, HubChoice],
+        CommandKind::ResolveChoice => &[HubChoice, AwaitingChoice, FinishedChoice],
+        CommandKind::AbandonRun => &[Walking, InCombat, Rewarding, AwaitingChoice],
+        CommandKind::AcknowledgeSummary => &[Finished],
+        CommandKind::SetAutoPick | CommandKind::SetPolicy | CommandKind::SetSpeed => &Phase::ALL,
+    }
+}
+
+/// Why a command was rejected. A rejected command changed nothing
+/// (`[SIM-003]`).
+#[derive(thiserror::Error, Clone, Debug, PartialEq, Eq)]
+pub enum CommandError {
+    #[error("{command:?} is not valid in phase {phase:?}")]
+    WrongPhase { command: CommandKind, phase: Phase },
+    #[error("no pending choice {0:?}")]
+    NoSuchChoice(ChoiceId),
+    #[error("choice {choice:?} has no option {option}")]
+    NoSuchOption { choice: ChoiceId, option: u8 },
+    #[error("option {option} of choice {choice:?} is not available")]
+    OptionDisabled { choice: ChoiceId, option: u8 },
+    #[error("the policy lists {0:?} more than once")]
+    DuplicatePolicyKind(ChoiceKind),
+    #[error("{command:?} is not implemented yet (backlog task {task})")]
+    NotYetImplemented {
+        command: CommandKind,
+        task: &'static str,
+    },
+}
+
+/// Validates and executes one command.
+pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandError> {
+    let kind = command.kind();
+    let phase = ctx.state.phase();
+    if !valid_phases(kind).contains(&phase) {
+        return Err(CommandError::WrongPhase {
+            command: kind,
+            phase,
+        });
+    }
+    let later = |task| {
+        Err(CommandError::NotYetImplemented {
+            command: kind,
+            task,
+        })
+    };
+    match command {
+        Command::CreateHero { .. } | Command::DismissHero { .. } | Command::RenameGuild { .. } => {
+            later("1.6.2")
+        }
+        Command::StartRun { .. } => later("1.5.1"),
+        Command::Equip { .. }
+        | Command::Unequip { .. }
+        | Command::SellItem { .. }
+        | Command::DestroyItem { .. } => later("1.7.2"),
+        Command::PickTalent { .. } => later("1.7.1"),
+        Command::ChangeSpec { .. } => later("post-v1 (spec 03 §5)"),
+        Command::AbandonRun | Command::AcknowledgeSummary => later("1.5.4"),
+        Command::ResolveChoice { choice, option, .. } => {
+            check_option(ctx, choice, option)?;
+            later("1.2.3")
+        }
+        Command::SetAutoPick { enabled } => {
+            ctx.state.settings.auto_pick = enabled;
+            Ok(())
+        }
+        Command::SetPolicy { policy } => {
+            for (i, entry) in policy.kinds.iter().enumerate() {
+                if policy.kinds[..i].iter().any(|e| e.choice == entry.choice) {
+                    return Err(CommandError::DuplicatePolicyKind(entry.choice));
+                }
+            }
+            ctx.state.settings.policy = policy;
+            Ok(())
+        }
+        Command::SetSpeed { speed } => {
+            ctx.state.settings.speed = speed;
+            Ok(())
+        }
+    }
+}
+
+/// `choice` is the pending choice and `option` is one of its enabled
+/// options (`[RUN-012]`).
+fn check_option(ctx: &Ctx<'_>, choice: ChoiceId, option: u8) -> Result<(), CommandError> {
+    let pending = ctx
+        .state
+        .pending_choice
+        .as_ref()
+        .filter(|c| c.id == choice)
+        .ok_or(CommandError::NoSuchChoice(choice))?;
+    let opt = pending
+        .options
+        .get(usize::from(option))
+        .ok_or(CommandError::NoSuchOption { choice, option })?;
+    if !opt.enabled {
+        return Err(CommandError::OptionDisabled { choice, option });
+    }
+    Ok(())
+}
