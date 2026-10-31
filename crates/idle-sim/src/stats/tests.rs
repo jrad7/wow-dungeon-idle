@@ -240,7 +240,7 @@ fn compose_adds_before_multipliers_property() {
     }
 }
 
-// Clamps: u32 stats floor at 0, health at 1, a factor floors at 0.
+// [COMBAT-001] Clamps: u32 stats floor at 0, health at 1, a factor floors at 0.
 #[test]
 fn compose_clamps() {
     let db = content();
@@ -264,7 +264,7 @@ fn compose_clamps() {
     );
 }
 
-// Spec 04 §3.1/§3.4, spec 05 AtbRate: speed_bp = 10000 + haste + AtbRate,
+// [COMBAT-001] Spec 04 §3.1/§3.4, spec 05 AtbRate: speed_bp = 10000 + haste + AtbRate,
 // clamped to [atb_speed_min_bp, atb_speed_max_bp]. +50% haste → 15000.
 #[test]
 fn speed_bp_is_derived_and_clamped() {
@@ -300,7 +300,7 @@ fn speed_bp_is_derived_and_clamped() {
     );
 }
 
-// Modifiers outside composition (CritAdd, DamageDone, ...) are ignored.
+// [COMBAT-001] Modifiers outside composition (CritAdd, DamageDone, ...) are ignored.
 #[test]
 fn compose_ignores_formula_modifiers() {
     let db = content();
@@ -340,4 +340,74 @@ fn resize_pool_keeps_missing_amount() {
         "fall below current: clamp"
     );
     assert_eq!(resize_pool(0, 1000, 1200), 200);
+}
+
+// [COMBAT-001] Content StatMult values are unbounded i32s; stacking large
+// ones must saturate, never overflow (DEVELOPMENT.md §3.1: no formula
+// panics on content input).
+#[test]
+fn compose_saturates_huge_multipliers() {
+    let db = content();
+    let mods = [
+        mult(Stat::AttackPower, i32::MAX),
+        mult(Stat::AttackPower, i32::MAX),
+        mult(Stat::AttackPower, i32::MAX),
+        mult(Stat::AttackPower, i32::MAX),
+        add(Stat::HasteBp, i32::MAX),
+        mult(Stat::HasteBp, i32::MAX),
+        mult(Stat::HasteBp, i32::MAX),
+        mult(Stat::HasteBp, i32::MAX),
+    ];
+    let s = compose(&base(1, 1000), &StatAdds::default(), &mods, tuning(&db));
+    assert_eq!(s.attack_power, u32::MAX);
+    assert_eq!(s.haste_bp, i32::MAX);
+    assert_eq!(s.speed_bp, tuning(&db).atb_speed_max_bp);
+}
+
+// [COMBAT-001] Unvalidated speed bounds (min above max) must not panic `compose`; the
+// max bound wins.
+#[test]
+fn speed_bp_inverted_bounds_do_not_panic() {
+    let db = content();
+    let mut t = tuning(&db).clone();
+    t.atb_speed_min_bp = 20000;
+    t.atb_speed_max_bp = 5000;
+    let s = compose(&base(1, 0), &StatAdds::default(), &[], &t);
+    assert_eq!(s.speed_bp, 5000);
+}
+
+// [PROG-004] The validator does not require sorted rows; the lookup must
+// pick the highest level at or below the requested one regardless of order.
+#[test]
+fn class_base_ignores_row_order() {
+    let db = content();
+    let t = db.table::<kind::Class>();
+    let mut warrior: ClassDef = t.get(t.key_str("class:warrior").unwrap()).clone();
+    let first = warrior.base_stats.remove(0);
+    warrior.base_stats.push(first);
+    let row10 = warrior.base_stats.iter().find(|r| r.level == 10).unwrap();
+    assert_eq!(class_base(&warrior, 10), row10.stats);
+    let row1 = warrior.base_stats.iter().find(|r| r.level == 1).unwrap();
+    assert_eq!(class_base(&warrior, 1), row1.stats);
+}
+
+// [COMBAT-010] Spec 04 §3.3's own conflict: `spec:paladin.holy` is in
+// `healer` by spec while `class:paladin` is in `melee_str`; the spec wins.
+#[test]
+fn group_for_spec_match_beats_class_match() {
+    let groups: std::collections::BTreeMap<String, ConversionGroup> =
+        serde_json::from_value(serde_json::json!({
+            "healer": { "specs": ["spec:paladin.holy"], "str_to_ap": 0, "agi_to_ap": 0,
+                "agi_to_crit_bp": 0, "agi_to_armor": 2, "sta_to_health": 1000,
+                "int_to_sp": 100, "int_to_mana": 1500, "spi_to_regen_bp": 6 },
+            "melee_str": { "classes": ["class:paladin"], "str_to_ap": 200, "agi_to_ap": 0,
+                "agi_to_crit_bp": 25, "agi_to_armor": 2, "sta_to_health": 1000,
+                "int_to_sp": 0, "int_to_mana": 0, "spi_to_regen_bp": 0 }
+        }))
+        .unwrap();
+    let holy = group_for(&groups, "spec:paladin.holy", "class:paladin");
+    assert_eq!(holy, Some(&groups["healer"]));
+    let ret = group_for(&groups, "spec:paladin.retribution", "class:paladin");
+    assert_eq!(ret, Some(&groups["melee_str"]));
+    assert_eq!(group_for(&groups, "spec:mage.fire", "class:mage"), None);
 }

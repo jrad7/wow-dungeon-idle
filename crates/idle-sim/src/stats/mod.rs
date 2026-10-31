@@ -21,6 +21,7 @@ use idle_content::progression::ItemDef;
 use idle_content::run::CreatureDef;
 use idle_content::tuning::{CombatTuning, ConversionGroup, StatConversionTuning};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// The composed stats of a unit (spec 04 §3.1, ADR-0003). `speed_bp` is
 /// derived: `10000 + haste_bp + Σ AtbRate`, clamped to the tuning bounds.
@@ -117,14 +118,14 @@ fn base_value(base: &BaseStats, stat: Stat) -> i64 {
 
 /// Step 1 for heroes: the class's base-stat row for `level` (spec 08
 /// `[PROG-004]`). The validator guarantees a row for every level up to the
-/// cap; past the table the last row at or below `level` is used.
+/// cap but not their order, so this takes the highest row level at or below
+/// `level` (past the table, the top row; below it, the lowest).
 pub fn class_base(class: &ClassDef, level: u8) -> BaseStats {
-    class
-        .base_stats
-        .iter()
-        .rev()
-        .find(|row| row.level <= level)
-        .or(class.base_stats.first())
+    let rows = &class.base_stats;
+    rows.iter()
+        .filter(|row| row.level <= level)
+        .max_by_key(|row| row.level)
+        .or_else(|| rows.iter().min_by_key(|row| row.level))
         .map(|row| row.stats.clone())
         .unwrap_or_default()
 }
@@ -140,9 +141,18 @@ pub fn creature_base(creature: &CreatureDef, _level: u8) -> BaseStats {
 /// class-id match (`[COMBAT-010]`). The validator rejects content where
 /// this is not exactly one group, so `None` means unvalidated content.
 pub fn conversion_group(content: &ContentDb, spec: SpecKey) -> Option<&ConversionGroup> {
-    let groups = &content.tuning().stat_conversion.groups;
-    let spec_id = content.table().id_of(spec);
-    let class_id = content.table().id_of(content.spec_class(spec));
+    group_for(
+        &content.tuning().stat_conversion.groups,
+        content.table().id_of(spec),
+        content.table().id_of(content.spec_class(spec)),
+    )
+}
+
+fn group_for<'a>(
+    groups: &'a BTreeMap<String, ConversionGroup>,
+    spec_id: &str,
+    class_id: &str,
+) -> Option<&'a ConversionGroup> {
     let mut by_spec = groups
         .values()
         .filter(|g| g.specs.iter().any(|s| s.as_str() == spec_id));
@@ -228,14 +238,17 @@ pub fn compose<'a>(
             if let Modifier::StatAdd { stat: s, amount } = m
                 && *s == stat
             {
-                v += i64::from(*amount);
+                v = v.saturating_add(i64::from(*amount));
             }
         }
         for m in modifiers.clone() {
             if let Modifier::StatMult { stat: s, bp } = m
                 && *s == stat
             {
-                v = v * (10000 + i64::from(*bp)).max(0) / 10000;
+                // Widen: stacked content multipliers can exceed i64.
+                let f = (10000 + i128::from(*bp)).max(0);
+                let w = i128::from(v) * f / 10000;
+                v = i64::try_from(w).unwrap_or(if w < 0 { i64::MIN } else { i64::MAX });
             }
         }
         v
@@ -258,10 +271,10 @@ pub fn compose<'a>(
             _ => None,
         })
         .sum();
-    let speed = (10000 + i64::from(haste_bp) + atb_rate).clamp(
-        i64::from(tuning.atb_speed_min_bp),
-        i64::from(tuning.atb_speed_max_bp),
-    );
+    // Not `clamp`: it panics if unvalidated bounds are inverted; max wins.
+    let speed = (10000 + i64::from(haste_bp) + atb_rate)
+        .max(i64::from(tuning.atb_speed_min_bp))
+        .min(i64::from(tuning.atb_speed_max_bp));
     StatBlock {
         health: u(health).max(1),
         resource_max: u(resource_max),
