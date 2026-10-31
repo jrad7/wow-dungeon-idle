@@ -368,10 +368,17 @@ pub(crate) fn wake(ctx: &mut EffectCtx<'_>, target: UnitId) {
 pub(crate) fn end_combat(ctx: &mut EffectCtx<'_>) {
     for i in 0..ctx.combat.units.len() {
         let id = ctx.combat.units[i].id;
-        remove_where(ctx, id, |content, inst| {
-            content.get(inst.def).scope == AuraScope::Combat
-        });
+        clear_combat(ctx, id);
     }
+}
+
+/// Removes `target`'s `Combat`-scoped auras silently (one `AuraRemoved`
+/// each, no `OnExpire`): at combat end and when it dies (spec 04 §3.9).
+/// Run and permanent auras stay; on a dead unit they are inert.
+pub(crate) fn clear_combat(ctx: &mut EffectCtx<'_>, target: UnitId) {
+    remove_where(ctx, target, |content, inst| {
+        content.get(inst.def).scope == AuraScope::Combat
+    });
 }
 
 /// Drains shields on `target` that cover `school`, oldest first (spec 05

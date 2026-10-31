@@ -16,7 +16,7 @@ use super::setup::{self, Member};
 use super::unit::{Combat, GambitSource, Team, UnitState};
 use super::{atb, resources, tick};
 use crate::abilities::{EffectCtx, EffectError, auras};
-use crate::events::{Event, EventBuffer, EventKind};
+use crate::events::{Event, EventBuffer, EventKind, UnitTotals};
 use crate::rng::{Rng, Stream};
 use crate::state::{Tick, UnitId};
 use idle_content::common::{Resource, School};
@@ -163,10 +163,36 @@ fn actions(events: &[Event]) -> Vec<(u64, EventKind)> {
                     | EventKind::CastStarted { .. }
                     | EventKind::CastInterrupted { .. }
                     | EventKind::Damage { .. }
+                    | EventKind::UnitDied { .. }
+                    | EventKind::CombatEnded { .. }
             ) || matches!(e.kind, EventKind::ResourceChanged { delta, .. } if delta != 1)
         })
         .map(|e| (e.tick.0, e.kind.clone()))
         .collect()
+}
+
+fn died(unit: u32, killer: Option<u32>) -> EventKind {
+    EventKind::UnitDied {
+        unit: UnitId(unit),
+        killer: killer.map(UnitId),
+    }
+}
+
+/// `CombatEnded` with `(unit, [damage, healing, taken], deaths)` rows.
+fn ended(victory: bool, rows: &[(u32, [u64; 3], u32)]) -> EventKind {
+    EventKind::CombatEnded {
+        victory,
+        totals: rows
+            .iter()
+            .map(|&(unit, [damage, healing, taken], deaths)| UnitTotals {
+                unit: UnitId(unit),
+                damage,
+                healing,
+                taken,
+                deaths,
+            })
+            .collect(),
+    }
 }
 
 fn filled(unit: u32) -> EventKind {
@@ -222,9 +248,9 @@ fn seed_7_jitter_rolls() {
 // Strike: 24 AP × 100% = 24, armor 0 → 24. Claw: 20 AP; K = 400 + 85×2 =
 // 570; 20×570/(570+80) = 17. Rage (ADR-0014, multiply first): dealt
 // 24×750×20/(10000×1) = 36; taken 17×1250×20/(10000×2) = 21 (dummy level).
-// Tick 218 kills the warrior (11 HP, overkill 6): no rage at 0 HP, and it
-// no longer acts at 233. The dummy's bar fills at 248 with no target left
-// and stays full without a second `AtbFilled`. Death handling is 1.4.4.
+// Tick 218 kills the warrior (11 HP, overkill 6): no rage at 0 HP; it dies
+// at the end of the tick and the fight ends in a wipe (task 1.4.4), so
+// nothing acts after it.
 #[test]
 fn one_v_one_timeline_matches_hand_computed() {
     let mut w = World::new(7);
@@ -268,10 +294,14 @@ fn one_v_one_timeline_matches_hand_computed() {
         (218, filled(1)),
         (218, used(1, c, 0)),
         (218, hit(1, 0, 17, p, 6, 0)),
-        (248, filled(1)),
+        (218, died(0, Some(1))),
+        (
+            218,
+            ended(false, &[(0, [96, 0, 62], 1), (1, [62, 0, 96], 0)]),
+        ),
     ];
     assert_eq!(actions(&w.drain()), expected);
-    assert_eq!(w.unit(1).atb, 10000);
+    assert_eq!(w.unit(1).atb, 0);
     assert_eq!(w.unit(0).resource, 207);
 }
 
@@ -692,11 +722,23 @@ fn cast_on_a_gone_target_fizzles() {
     w.start(&[warrior(&db, &[])], "pack:test.caster");
     w.run_to(128);
     assert!(matches!(w.unit(1).state, UnitState::Casting { .. }));
+    // A second hero (id 2, empty bar) keeps the fight going once the
+    // caster's target dies.
+    let mut spare = w.unit(0).clone();
+    spare.id = UnitId(2);
+    spare.atb = 0;
+    w.combat.units.push(spare);
     w.combat.unit_mut(UnitId(0)).unwrap().hp = 0;
     w.drain();
     w.run_to(143);
     let got = actions(&w.drain());
-    assert_eq!(got, [(143, EventKind::CastInterrupted { unit: UnitId(1) })]);
+    assert_eq!(
+        got,
+        [
+            (129, died(0, None)),
+            (143, EventKind::CastInterrupted { unit: UnitId(1) })
+        ]
+    );
     assert_eq!(w.unit(1).state, UnitState::Ready);
     assert_eq!((w.unit(1).atb, w.unit(1).resource), (0, 975));
 }

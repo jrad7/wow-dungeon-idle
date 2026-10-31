@@ -6,10 +6,12 @@
 //! Task 1.4.1 builds the fight ([`setup::start`]) and runs everything up to
 //! the actions; task 1.4.2 the threat table ([`threat`]), flushed as
 //! `ThreatChanged` at the end of the tick; task 1.4.3 the gambit libraries
-//! ([`gambits`]) and the `--explain` trace ([`select`]); death and the end
-//! of the fight are 1.4.4.
+//! ([`gambits`]) and the `--explain` trace ([`select`]); task 1.4.4 death,
+//! the victory/wipe check, and the end of the fight ([`death`]), after
+//! which [`system`] moves the run to `Rewarding` or `Finished(Wiped)`.
 
 pub(crate) mod atb;
+pub(crate) mod death;
 pub(crate) mod formulas;
 pub(crate) mod gambits;
 pub(crate) mod resources;
@@ -26,11 +28,19 @@ mod tests;
 
 use crate::Ctx;
 use crate::abilities::{EffectCtx, EffectError, auras};
+use crate::state::{RunOutcome, RunPhase};
+use unit::FightResult;
 
-/// Step 3b: one combat tick, if a fight is in progress.
+/// Step 3b: one combat tick, if a fight is in progress. When the fight
+/// ends the run moves on (spec 06 §3.1): victory → `Rewarding`, wipe →
+/// `Finished(Wiped { at: combat.site })` (ADR-0004; task 1.5.4 settles
+/// it). `run.combat` stays for the rewards step to read (task 1.5.2).
 pub(crate) fn system(ctx: &mut Ctx<'_>) {
     let state = &mut *ctx.state;
-    let Some(combat) = state.run.as_mut().and_then(|r| r.combat.as_mut()) else {
+    let Some(run) = state.run.as_mut() else {
+        return;
+    };
+    let Some(combat) = run.combat.as_mut() else {
         return;
     };
     let mut ectx = EffectCtx {
@@ -40,14 +50,30 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
         events: ctx.events,
         now: state.tick,
     };
-    // An effect the engine does not support yet (`Unsupported`, tasks
-    // 1.4.2–1.4.3) ends that action only; the fight goes on.
+    // An effect the engine does not support (`Unsupported`, only `Summon`)
+    // ends that action only; the fight goes on.
     let _ = tick(&mut ectx);
+    match combat_result(run.combat.as_ref()) {
+        Some((FightResult::Victory, _)) => run.phase = RunPhase::Rewarding,
+        Some((FightResult::Wipe, at)) => {
+            run.phase = RunPhase::Finished(RunOutcome::Wiped { at });
+        }
+        None => {}
+    }
 }
 
-/// One tick of the fight on `ctx.combat`. Every unit gets its turn even if
-/// an earlier step failed; the first error is returned.
+fn combat_result(combat: Option<&unit::Combat>) -> Option<(FightResult, crate::state::WipeSite)> {
+    combat.and_then(|c| c.result.map(|r| (r, c.site)))
+}
+
+/// One tick of the fight on `ctx.combat`, nothing once it has ended. Every
+/// unit gets its turn even if an earlier step failed; then `death.resolve`,
+/// the threat flush, and the victory/wipe check, once (`[COMBAT-081]`). The
+/// first error is returned.
 pub(crate) fn tick(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
+    if ctx.combat.result.is_some() {
+        return Ok(());
+    }
     let mut first = auras::tick(ctx);
     let mut keep = |r: Result<(), EffectError>| {
         if first.is_ok() {
@@ -59,7 +85,11 @@ pub(crate) fn tick(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
         let id = ctx.combat.units[i].id;
         keep(atb::act(ctx, id));
     }
+    keep(death::resolve(ctx));
     threat::flush(&mut ctx.combat.threat, ctx.events, ctx.now);
+    if let Some(result) = death::check(ctx.combat) {
+        keep(death::finish(ctx, result));
+    }
     #[cfg(debug_assertions)]
     debug_check_stats(ctx);
     first

@@ -18,8 +18,9 @@ use idle_content::run::Row;
 
 use crate::combat::select::Trace;
 use crate::combat::threat::ThreatTable;
+use crate::events::UnitTotals;
 pub use crate::state::Team;
-use crate::state::{Tick, UnitId};
+use crate::state::{Tick, UnitId, WipeSite};
 use crate::stats::{StatAdds, StatBlock};
 
 /// `UnitState` (spec 04 §4).
@@ -144,6 +145,10 @@ pub struct Unit {
     pub cast_targets: Vec<UnitId>,
     /// Mana regen's division remainder, in `1/10000` of a point (spec 04 §3.6).
     pub regen_carry: u32,
+    /// The source of the hit that took HP to 0; `UnitDied.killer`.
+    pub killer: Option<UnitId>,
+    /// This fight's sums for `CombatEnded` (`unit` is filled in there).
+    pub totals: UnitTotals,
 }
 
 impl Unit {
@@ -159,6 +164,12 @@ impl Unit {
     }
 
     /// HP as basis points of max (0 for a 0-max unit).
+    /// In the fight: alive, not inactive (ADR-0017 reading 1). A side with
+    /// no standing unit is done.
+    pub fn standing(&self) -> bool {
+        self.alive() && !self.inactive
+    }
+
     pub fn hp_bp(&self) -> i64 {
         match self.hp_max() {
             0 => 0,
@@ -179,6 +190,20 @@ pub struct Combat {
     /// `Some` to record every gambit selection (`--explain`,
     /// `[COMBAT-092]`); not part of the fight's outcome.
     pub explain: Option<Vec<Trace>>,
+    /// Where a wipe in this fight is recorded (spec 06 §3.8). `setup::start`
+    /// sets `Boss` when a creature is a boss, else `Random`; the run system
+    /// sets `Event` for an event fight.
+    pub site: WipeSite,
+    /// Set once by the victory/wipe check (spec 04 §3.10); the fight does
+    /// not tick after it.
+    pub result: Option<FightResult>,
+}
+
+/// How a fight ended (spec 04 §3.10).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FightResult {
+    Victory,
+    Wipe,
 }
 
 impl Combat {

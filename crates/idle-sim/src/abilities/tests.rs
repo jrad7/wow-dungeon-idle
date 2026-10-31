@@ -91,6 +91,8 @@ fn unit(id: u32, team: Team) -> Unit {
         forced_target: None,
         cast_targets: Vec::new(),
         regen_carry: 0,
+        killer: None,
+        totals: crate::events::UnitTotals::new(UnitId(id)),
     }
 }
 

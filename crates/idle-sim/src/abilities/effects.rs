@@ -383,6 +383,10 @@ fn scaling_stat(u: &Unit, s: Scaling, power: Option<Power>) -> u32 {
     }
 }
 
+fn to_u64(v: i64) -> u64 {
+    u64::try_from(v.max(0)).unwrap_or(0)
+}
+
 fn to_u32(v: i64) -> u32 {
     u32::try_from(v.max(0)).unwrap_or(u32::MAX)
 }
@@ -456,6 +460,16 @@ fn damage(
     let overkill = (dealt - before).max(0);
     tgt.hp = to_u32(before - dealt);
     let hp = tgt.hp;
+    // `death.resolve` names the source of the hit that took HP to 0
+    // (ADR-0017 reading 5); totals count what reached HP.
+    let reached = to_u64(dealt.min(before));
+    if before > 0 && hp == 0 {
+        tgt.killer = Some(source);
+    }
+    tgt.totals.taken = tgt.totals.taken.saturating_add(reached);
+    if let Some(src) = ctx.combat.unit_mut(source) {
+        src.totals.damage = src.totals.damage.saturating_add(reached);
+    }
     ctx.events.emit(
         ctx.now,
         EventKind::Damage {
@@ -546,6 +560,9 @@ fn heal(
             hp,
         },
     );
+    if let Some(src) = ctx.combat.unit_mut(source) {
+        src.totals.healing = src.totals.healing.saturating_add(to_u64(after - before));
+    }
     // Spec 04 §3.7: healing threat counts the HP restored, not the overheal.
     threat::on_heal(ctx, source, after - before);
     let depth = scope.trigger_depth();

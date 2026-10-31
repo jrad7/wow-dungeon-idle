@@ -79,6 +79,11 @@ fn usable_state(state: UnitState) -> UsableState {
     }
 }
 
+/// Dead, and no `NoResurrect` aura (`Effect::Resurrect` would do nothing).
+pub(crate) fn raisable(content: &ContentDb, u: &Unit) -> bool {
+    u.state == UnitState::Dead && !modifiers::has_flag(content, u, |f| f == UnitFlag::NoResurrect)
+}
+
 fn targets_fit(
     content: &ContentDb,
     combat: &Combat,
@@ -112,8 +117,10 @@ fn targets_fit(
                     .iter()
                     .all(|&t| unit(t).is_some_and(|u| targetable(u) && on_side(u, allies(side))))
         }
+        // A `NoResurrect` ally is no target: a healer would loop a no-op
+        // (ADR-0017 reading 4).
         Targeting::DeadAlly => match targets {
-            [t] => unit(*t).is_some_and(|u| u.team == caster.team && u.state == UnitState::Dead),
+            [t] => unit(*t).is_some_and(|u| raisable(content, u) && u.team == caster.team),
             _ => false,
         },
     }

@@ -123,6 +123,22 @@ pub(crate) fn resource_regen(content: &ContentDb, unit: &Unit, resource: Resourc
     })
 }
 
+/// Σ `RestoreMod` over the unit's auras, per stack: `(hp_bp, resource_bp,
+/// resurrect_hp_bp)` added to the between-fight tuning keys (`[COMBAT-060]`).
+pub(crate) fn restore_mod(content: &ContentDb, unit: &Unit) -> (i64, i64, i64) {
+    let part = |pick: fn(i32, i32, i32) -> i32| {
+        sum(content, unit, |m| match *m {
+            Modifier::RestoreMod {
+                hp_bp,
+                resource_bp,
+                resurrect_hp_bp,
+            } => Some(i64::from(pick(hp_bp, resource_bp, resurrect_hp_bp))),
+            _ => None,
+        })
+    };
+    (part(|h, _, _| h), part(|_, r, _| r), part(|_, _, z| z))
+}
+
 /// `Immune(None)` or `Immune(Some(school))`.
 pub(crate) fn immune(content: &ContentDb, unit: &Unit, school: School) -> bool {
     has_flag(

@@ -18,9 +18,9 @@ use crate::abilities::triggers::{self, Fired};
 use crate::abilities::{EffectCtx, EffectError, auras};
 use crate::combat::threat::ThreatTable;
 use crate::combat::unit::{Combat, GambitSource, Team, Unit, UnitGambit, UnitSource, UnitState};
-use crate::events::{EventKind, UnitSpawn};
+use crate::events::{EventKind, UnitSpawn, UnitTotals};
 use crate::rng::Stream;
-use crate::state::{Tick, UnitId};
+use crate::state::{Tick, UnitId, WipeSite};
 use crate::stats::{self, StatAdds, StatBlock};
 use idle_content::common::BaseStats;
 
@@ -129,6 +129,8 @@ fn blank(
         forced_target: None,
         cast_targets: Vec::new(),
         regen_carry: 0,
+        killer: None,
+        totals: UnitTotals::new(id),
     }
 }
 
@@ -255,12 +257,21 @@ pub(crate) fn start(
         finish(content, &mut unit, Vec::new(), now);
         units.push(unit);
     }
+    let boss = units
+        .iter()
+        .any(|u| crate::combat::gambits::is_boss(content, u));
     *ctx.combat = Combat {
         units,
         started: now,
         threat: ThreatTable::default(),
         // A trace someone asked for stays on across fights.
         explain: ctx.combat.explain.take(),
+        site: if boss {
+            WipeSite::Boss
+        } else {
+            WipeSite::Random
+        },
+        result: None,
     };
 
     // An effect error ends only that step; the rest of the start still runs

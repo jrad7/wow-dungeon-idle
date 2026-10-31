@@ -126,6 +126,12 @@ pub enum EventKind {
     CastInterrupted {
         unit: UnitId,
     },
+    /// `unit` reached 0 HP and is now `Dead` (spec 04 §3.9, task 1.4.4);
+    /// `killer` is the source of the hit that took it there.
+    UnitDied {
+        unit: UnitId,
+        killer: Option<UnitId>,
+    },
     UnitFled {
         unit: UnitId,
     },
@@ -137,6 +143,35 @@ pub enum EventKind {
     UnitActivated {
         unit: UnitId,
     },
+    /// The fight is over (spec 04 §3.10): `victory` for the party, with
+    /// every unit's totals in id order (spec 03 §7, spec 06 needs them).
+    CombatEnded {
+        victory: bool,
+        totals: Vec<UnitTotals>,
+    },
+}
+
+/// One unit's sums over a fight (`CombatEnded`): damage dealt and taken
+/// (what reached HP), healing done (HP restored, no overheal), deaths.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct UnitTotals {
+    pub unit: UnitId,
+    pub damage: u64,
+    pub healing: u64,
+    pub taken: u64,
+    pub deaths: u32,
+}
+
+impl UnitTotals {
+    pub fn new(unit: UnitId) -> UnitTotals {
+        UnitTotals {
+            unit,
+            damage: 0,
+            healing: 0,
+            taken: 0,
+            deaths: 0,
+        }
+    }
 }
 
 /// One unit as a fight starts (spec 03 §7 `UnitSpawn`). The visual

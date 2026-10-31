@@ -25,7 +25,7 @@ use idle_content::id::AuraId;
 use idle_content::key::{AbilityKey, AuraKey};
 use idle_content::run::Classification;
 
-use crate::abilities::EffectCtx;
+use crate::abilities::{self, EffectCtx};
 use crate::combat::targeting;
 use crate::combat::unit::{Combat, GambitSource, Team, Unit, UnitGambit, UnitSource, UnitState};
 use crate::rng::{Rng, Stream};
@@ -201,7 +201,7 @@ fn tank<'a>(view: View<'a>, me: &'a Unit) -> Option<&'a Unit> {
         .max_by_key(|u| (u.stats.armor, Reverse(u.id)))
 }
 
-fn is_boss(content: &ContentDb, u: &Unit) -> bool {
+pub(crate) fn is_boss(content: &ContentDb, u: &Unit) -> bool {
     match u.source {
         UnitSource::Creature { creature, .. } => {
             content.get(creature).classification == Classification::Boss
@@ -366,7 +366,7 @@ pub(crate) fn resolve(
             .combat
             .units
             .iter()
-            .filter(|u| u.team == me.team && u.state == UnitState::Dead)),
+            .filter(|u| u.team == me.team && abilities::raisable(content, u))),
         TargetSelector::HighestThreatEnemy => view.default_enemy(me.id).into_iter().collect(),
         TargetSelector::LowestHpEnemy => lowest(view.enemies(me).collect(), hp),
         TargetSelector::HighestHpEnemy => view
