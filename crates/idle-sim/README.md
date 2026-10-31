@@ -70,7 +70,11 @@ run, guild, progression, loot, policy, offline, save).
   (`gambit_overrides`, `[COMBAT-075]`) held to the content gambit rules
   (`idle_content::player_gambit_problems`): a breaking rule dropped
   (`GambitRuleDropped`), an empty list back to the spec default
-  (`GambitsReset`); `LoadWarning`s for each. A fight in progress rebuilds
+  (`GambitsReset`), and `Settings.policy` held to the `SetPolicy` rules
+  (task 1.2.8: a repeated kind's later entry dropped,
+  `PolicyKindRepeated`; a rule `check_rules` rejects dropped,
+  `PolicyRuleDropped`; a kind left with no rule back to its content
+  default, `PolicyReset`); `LoadWarning`s for each. A fight in progress rebuilds
   a hero unit's rules from its reconciled list when load dropped one. A loaded game is not autosave-due until
   `autosave_interval_ticks` after the loaded tick. Fixtures:
   `tests/saves/v<N>.json`, loaded by `tests/saves.rs` (`[SAVE-041]`); the

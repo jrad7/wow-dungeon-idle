@@ -104,6 +104,15 @@ pub enum RuleProblem {
 }
 
 impl RuleProblem {
+    /// The index of the rule at fault; `None` for the whole list.
+    pub fn rule(&self) -> Option<usize> {
+        match self {
+            RuleProblem::NoRules => None,
+            RuleProblem::PreferDoesNotFit { rule, .. }
+            | RuleProblem::ThresholdOutOfRange { rule, .. } => Some(*rule),
+        }
+    }
+
     /// The field path of the problem inside a `PolicyDef` (`rules`,
     /// `rules[2].prefer`, `rules[0].when.party_avg_hp_below_bp`).
     pub fn path(&self) -> String {

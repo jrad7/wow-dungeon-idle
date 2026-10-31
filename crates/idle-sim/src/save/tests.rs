@@ -1003,3 +1003,113 @@ fn print_fixture() {
         String::from_utf8(bytes).unwrap()
     );
 }
+
+// Done (1.2.8): [SIM-003] [SIM-041] spec 11 §3.6 (change log 1.2.8): a
+// loaded `Settings.policy` is held to the rules `SetPolicy` holds a policy
+// to, but load never fails on it. A repeated kind keeps its first entry, a
+// rule `check_rules` rejects (a `prefer` that never fits the kind, a bp
+// threshold above 10000) is dropped, and a kind with no rule left (or none
+// saved) goes back to its content default. A clean kind is kept as saved.
+#[test]
+fn a_saved_policy_is_held_to_the_set_policy_rules_on_load() {
+    use idle_content::common::ChoiceKind as K;
+    use idle_content::policy::PolicyRule;
+
+    let mut v = value(&populated(23, 3));
+    v["game"]["settings"]["policy"]["kinds"] = json!([
+        { "choice": "boon_pick", "rules": [] },
+        { "choice": "invite", "rules": [
+            { "prefer": { "option_tag": "x" } },
+            { "when": { "party_avg_hp_below_bp": 20000 }, "prefer": "first_option" },
+            { "prefer": "decline" }
+        ] },
+        { "choice": "invite", "rules": [ { "prefer": "accept_best" } ] },
+        { "choice": "vendor", "rules": [
+            { "when": { "party_avg_hp_below_bp": 10001 }, "prefer": "accept_best" }
+        ] },
+        { "choice": "event_decision", "rules": [ { "prefer": { "option_tag": "x" } } ] }
+    ]);
+    let out = load(&v).unwrap();
+    let dropped = |kind, index, problems: &[&str]| LoadWarning::PolicyRuleDropped {
+        kind,
+        index,
+        problems: problems.iter().map(|p| (*p).to_owned()).collect(),
+    };
+    assert_eq!(
+        out.warnings,
+        vec![
+            LoadWarning::PolicyReset { kind: K::BoonPick },
+            dropped(
+                K::Invite,
+                0,
+                &[
+                    "rules[0].prefer: prefer OptionTag(\"x\") never picks an option of this choice kind [SIM-040]"
+                ]
+            ),
+            dropped(
+                K::Invite,
+                1,
+                &["rules[1].when.party_avg_hp_below_bp: 20000 bp is above 10000 [SIM-040]"]
+            ),
+            LoadWarning::PolicyKindRepeated {
+                kind: K::Invite,
+                index: 2
+            },
+            dropped(
+                K::Vendor,
+                0,
+                &[
+                    "rules[0].when.party_avg_hp_below_bp: 10001 bp is above 10000 [SIM-040]",
+                    "rules[0].prefer: prefer AcceptBest never picks an option of this choice kind [SIM-040]"
+                ]
+            ),
+            LoadWarning::PolicyReset { kind: K::Vendor },
+        ]
+    );
+    let rule = |r: Value| serde_json::from_value::<PolicyRule>(r).unwrap();
+    let state = &out.game.state;
+    assert_eq!(
+        state.settings.policy.kinds,
+        vec![
+            crate::state::KindPolicy {
+                choice: K::Invite,
+                rules: vec![rule(json!({ "prefer": "decline" }))],
+            },
+            crate::state::KindPolicy {
+                choice: K::EventDecision,
+                rules: vec![rule(json!({ "prefer": { "option_tag": "x" } }))],
+            },
+        ]
+    );
+    // The reset kinds answer by their content defaults again.
+    let db = content();
+    for kind in [K::BoonPick, K::Vendor] {
+        let default = &db
+            .table::<idle_content::id::kind::Policy>()
+            .iter()
+            .find(|(_, p)| p.choice == kind)
+            .unwrap()
+            .1
+            .rules;
+        assert_eq!(crate::policy::rules_for(&db, state, kind), &default[..]);
+    }
+    // What is left passes `SetPolicy`.
+    let mut game = out.game;
+    let policy = game.state.settings.policy.clone();
+    assert_eq!(game.apply(Command::SetPolicy { policy }), Ok(()));
+}
+
+// [SIM-041] a save whose policy is already clean loads with no policy
+// warning and the policy as saved.
+#[test]
+fn a_clean_saved_policy_loads_unchanged() {
+    let mut v = value(&populated(24, 3));
+    let kinds = json!([{ "choice": "invite", "rules": [ { "prefer": "decline" } ] }]);
+    v["game"]["settings"]["policy"]["kinds"] = kinds.clone();
+    let out = load(&v).unwrap();
+    assert_eq!(out.warnings, vec![]);
+    assert_eq!(
+        serde_json::to_value(&out.game.state.settings.policy.kinds).unwrap(),
+        kinds
+    );
+}

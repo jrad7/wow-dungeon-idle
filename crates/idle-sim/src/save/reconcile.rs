@@ -29,9 +29,14 @@
 //!   lacks it. A save migrated from before format 5 gets the
 //!   `unlocks_modifiers` of every dungeon it has cleared ([`unlocks`]).
 //!
-//! Policy rules hold no content ids yet.
+//! - `Settings.policy` (task 1.2.8): held to the rules `SetPolicy` holds
+//!   a policy to (`[SIM-003]`, `[SIM-041]`). A repeated kind's later
+//!   entries are dropped; a rule `idle_content::policy::check_rules`
+//!   rejects is dropped; a kind left with no rule (or saved with none)
+//!   goes back to its content default. Policy rules hold no content ids.
 
 use idle_content::ContentDb;
+use idle_content::common::ChoiceKind;
 use idle_content::db::DefOf;
 use idle_content::id::Id;
 use idle_content::run::Outcome;
@@ -85,6 +90,19 @@ pub enum LoadWarning {
     /// The hero's own gambit list was empty, or nothing in it survived:
     /// the hero uses its spec's default list again.
     GambitsReset { hero: HeroId },
+    /// `Settings.policy.kinds[index]` repeated an earlier entry's choice
+    /// kind: dropped (the first entry for a kind is the one kept).
+    PolicyKindRepeated { kind: ChoiceKind, index: u32 },
+    /// Rule `index` (in the saved order) of the player's policy for `kind`
+    /// broke a content policy rule: dropped. `problems` are `field: why`.
+    PolicyRuleDropped {
+        kind: ChoiceKind,
+        index: u32,
+        problems: Vec<String>,
+    },
+    /// The player's policy for `kind` had no rule, or nothing in it
+    /// survived: the kind uses its content default again (`[SIM-041]`).
+    PolicyReset { kind: ChoiceKind },
 }
 
 fn has<K: DefOf>(content: &ContentDb, id: &Id<K>) -> bool {
@@ -224,7 +242,57 @@ pub(crate) fn reconcile(
             warnings.extend(found);
         }
     }
+
+    warnings.extend(policy(state));
     Ok(warnings)
+}
+
+/// `Settings.policy` is save data `SetPolicy` may never have checked (an
+/// older build, a hand edit), so it is held to the same rules on load
+/// (`[SIM-003]`, `[SIM-041]`; spec 11 §3.6, change log 1.2.8). Load never
+/// fails on it: a repeated kind keeps its first entry, a rule
+/// `check_rules` rejects is dropped, and a kind left with no rule is
+/// removed from the list, so its content default answers it again (as a
+/// gambit list left empty goes back to the spec default).
+fn policy(state: &mut GameState) -> Vec<LoadWarning> {
+    let mut warnings = Vec::new();
+    let saved = std::mem::take(&mut state.settings.policy.kinds);
+    let mut keep: Vec<crate::state::KindPolicy> = Vec::with_capacity(saved.len());
+    for (i, mut entry) in saved.into_iter().enumerate() {
+        let kind = entry.choice;
+        if keep.iter().any(|e| e.choice == kind) {
+            warnings.push(LoadWarning::PolicyKindRepeated {
+                kind,
+                index: u32::try_from(i).unwrap_or(u32::MAX),
+            });
+            continue;
+        }
+        let problems = idle_content::policy::check_rules(kind, &entry.rules);
+        let rules = std::mem::take(&mut entry.rules);
+        for (r, rule) in rules.into_iter().enumerate() {
+            let found: Vec<String> = problems
+                .iter()
+                .filter(|p| p.rule() == Some(r))
+                .map(|p| format!("{}: {p}", p.path()))
+                .collect();
+            if found.is_empty() {
+                entry.rules.push(rule);
+            } else {
+                warnings.push(LoadWarning::PolicyRuleDropped {
+                    kind,
+                    index: u32::try_from(r).unwrap_or(u32::MAX),
+                    problems: found,
+                });
+            }
+        }
+        if entry.rules.is_empty() {
+            warnings.push(LoadWarning::PolicyReset { kind });
+        } else {
+            keep.push(entry);
+        }
+    }
+    state.settings.policy.kinds = keep;
+    warnings
 }
 
 /// Every hero the state holds, roster and queued recruits first (`true`:
