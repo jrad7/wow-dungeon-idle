@@ -556,6 +556,87 @@ fn clears_are_recorded_and_the_first_unlocks_modifiers() {
     assert!(wants.iter().all(|w| view.modifiers.contains(w)));
 }
 
+fn dungeons_unlocked(events: &[Event]) -> Vec<String> {
+    events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::DungeonUnlocked { dungeon } => Some(dungeon.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+// Done (1.5.8): [PROG-060] spec 08 §3.9, §4.5: RFC's first clear opens
+// WC (its only `unlock_requires`) with one `DungeonUnlocked`, on the clear
+// tick right after the clear's `ModifierUnlocked`; the second clear emits
+// none. Founding opens RFC with no event.
+#[test]
+fn the_first_clear_emits_dungeon_unlocked_once() {
+    let mut game = started(5, 13);
+    let n_mods = rfc_def(&game).unlocks_modifiers.len();
+    for round in 0..2 {
+        let events = walk_until(&mut game, |_| false);
+        assert_eq!(phase(&game), RunPhase::Finished(RunOutcome::Cleared));
+        if round == 0 {
+            assert_eq!(dungeons_unlocked(&events), ["dungeon:wailing_caverns"]);
+            let at = events
+                .iter()
+                .position(|e| matches!(e.kind, EventKind::DungeonCleared { .. }))
+                .unwrap();
+            let e = &events[at + 1 + n_mods];
+            assert_eq!(
+                e.kind,
+                EventKind::DungeonUnlocked {
+                    dungeon: "dungeon:wailing_caverns".into()
+                }
+            );
+            assert_eq!(e.tick, events[at].tick);
+        } else {
+            assert!(dungeons_unlocked(&events).is_empty(), "only once");
+        }
+        close_summary(&mut game);
+        if round == 0 {
+            start_in(&mut game, 13);
+        }
+    }
+}
+
+// Done (1.5.8): [PROG-060] spec 08 §3.9, §4.5: a dungeon gated only by
+// `unlock_min_guild_level` (WC edited to level 1, no `unlock_requires`)
+// opens with one `DungeonUnlocked` right after the `GuildLevelUp` that
+// reaches it, and never again.
+#[test]
+fn a_guild_level_up_emits_dungeon_unlocked() {
+    let content =
+        crate::tests::edited_packs(&["../../content/base", "tests/packs/combat"], |_, v| {
+            let items = v.get_mut("items").and_then(|i| i.as_array_mut());
+            for d in items.into_iter().flatten() {
+                if d["id"] == "dungeon:wailing_caverns" {
+                    d["unlock_requires"] = serde_json::json!([]);
+                    d["unlock_min_guild_level"] = 1.into();
+                }
+            }
+        });
+    let mut game = Game::new(content, 1);
+    let mut events = Vec::new();
+    while game.state.guild.as_ref().is_none_or(|g| g.level < 2) {
+        start_in(&mut game, 13);
+        game.apply(Command::AbandonRun).unwrap();
+        events.extend(game.drain_events());
+        game.apply(Command::AcknowledgeSummary).unwrap();
+        events.extend(game.drain_events());
+    }
+    assert_eq!(dungeons_unlocked(&events), ["dungeon:wailing_caverns"]);
+    let at = events
+        .iter()
+        .position(|e| matches!(e.kind, EventKind::DungeonUnlocked { .. }))
+        .unwrap();
+    assert!(matches!(
+        events[at - 1].kind,
+        EventKind::GuildLevelUp { level: 1, .. }
+    ));
+}
+
 // Done (1.5.7): [PROG-061] A run that wipes before its clear node records
 // nothing and unlocks nothing; one that passes it and then ends early
 // (ADR-0021 epilogue) has its clear recorded.

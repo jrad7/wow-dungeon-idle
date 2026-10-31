@@ -3,7 +3,6 @@
 //! score monotonicity, auto-equip at run end, and the snapshot's upgrade
 //! markers. Content is `content/base` plus the `tests/packs/gear` layer.
 
-use std::path::Path;
 use std::sync::Arc;
 
 use idle_content::ContentDb;
@@ -695,30 +694,6 @@ fn auto_equip_serves_the_run_first() {
     }
 }
 
-/// A pack in memory: `(path relative to its root with '/', bytes)`.
-type PackFiles = Vec<(String, Vec<u8>)>;
-
-/// Every file under `dir`, sorted. Test-only: `ContentDb` is immutable, so
-/// the extreme pack below is the on-disk pack edited in memory before
-/// `load_layers`; sim code never touches the filesystem ([ARCH-020]).
-#[allow(clippy::disallowed_methods)]
-fn read_pack(root: &Path, dir: &Path, out: &mut PackFiles) {
-    let mut paths: Vec<_> = std::fs::read_dir(dir)
-        .unwrap()
-        .map(|e| e.unwrap().path())
-        .collect();
-    paths.sort();
-    for path in paths {
-        if path.is_dir() {
-            read_pack(root, &path, out);
-        } else {
-            let rel = path.strip_prefix(root).unwrap();
-            let rel: Vec<_> = rel.iter().map(|c| c.to_string_lossy()).collect();
-            out.push((rel.join("/"), std::fs::read(&path).unwrap()));
-        }
-    }
-}
-
 /// Sets every key of every `key` object under `v` to `to`.
 fn set_all(v: &mut serde_json::Value, key: &str, fields: &[&str], to: i32) {
     match v {
@@ -768,40 +743,12 @@ fn extreme_db(weight: i32) -> Arc<ContentDb> {
         "mp5",
         "hp5",
     ];
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let packs = [
-        ("base", root.join("../../content/base")),
-        ("gear", root.join("tests/packs/gear")),
-    ];
-    let files: Vec<(&str, PackFiles)> = packs
-        .iter()
-        .map(|(name, dir)| {
-            let mut files = Vec::new();
-            read_pack(dir, dir, &mut files);
-            for (path, bytes) in &mut files {
-                if !path.ends_with(".json") {
-                    continue;
-                }
-                let mut v: serde_json::Value = serde_json::from_slice(bytes).unwrap();
-                set_all(&mut v, "stat_weights", WEIGHTS, weight);
-                if v.get("kind").and_then(|k| k.as_str()) == Some("item") {
-                    set_all(&mut v, "raw", RAW, i32::MAX);
-                }
-                *bytes = serde_json::to_vec(&v).unwrap();
-            }
-            (*name, files)
-        })
-        .collect();
-    let borrowed: Vec<Vec<(&str, &[u8])>> = files
-        .iter()
-        .map(|(_, f)| f.iter().map(|(p, b)| (p.as_str(), b.as_slice())).collect())
-        .collect();
-    let layers: Vec<idle_content::PackSource<'_>> = files
-        .iter()
-        .zip(&borrowed)
-        .map(|((name, _), files)| idle_content::PackSource { name, files })
-        .collect();
-    Arc::new(idle_content::load_layers(&layers).expect("extreme content loads"))
+    crate::tests::edited_packs(&["../../content/base", "tests/packs/gear"], |_, v| {
+        set_all(v, "stat_weights", WEIGHTS, weight);
+        if v.get("kind").and_then(|k| k.as_str()) == Some("item") {
+            set_all(v, "raw", RAW, i32::MAX);
+        }
+    })
 }
 
 // Done (1.7.4) Review of 1.7.2: item score never panics on content

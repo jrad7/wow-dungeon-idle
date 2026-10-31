@@ -20,7 +20,7 @@ use crate::combat::unit::{Combat, FightResult, Team};
 use crate::events::{EventBuffer, EventKind, LootSource};
 use crate::guild::roster;
 use crate::progression;
-use crate::run::{modifiers, rewards};
+use crate::run::{self, modifiers, rewards};
 use crate::state::{
     ClearRecord, FightSite, Guild, HeroId, HeroStats, PartyMember, PartyMemberRecord, Progress,
     Run, RunOutcome, RunPhase, RunRecord, Tick, WipeSite,
@@ -43,7 +43,7 @@ pub(crate) fn clear_index(def: &DungeonDef) -> Option<u16> {
 
 /// The run passes its clear node (once): `DungeonCleared`, the clear in
 /// `GameState.progress` ([`record_clear`], `ModifierUnlocked` on a first
-/// clear), then each
+/// clear, then `DungeonUnlocked` for each dungeon it opened), then each
 /// member's `clear_xp` (gray rule against the dungeon's max level, the
 /// run's XP multiplier), then the clear chest into the loot bag and its
 /// coin (`[RUN-016]`, `[PROG-051]`), in the reward phase's order
@@ -67,6 +67,11 @@ pub(crate) fn clear(ctx: &mut Ctx<'_>) {
             dungeon: def.id.as_str().to_owned(),
         },
     );
+    let was_locked = ctx
+        .state
+        .guild
+        .as_ref()
+        .map(|g| run::locked(content, g, &ctx.state.progress));
     record_clear(
         &mut ctx.state.progress,
         ctx.events,
@@ -74,6 +79,16 @@ pub(crate) fn clear(ctx: &mut Ctx<'_>) {
         now,
         now.since(run.started_tick),
     );
+    if let (Some(guild), Some(was_locked)) = (ctx.state.guild.as_ref(), was_locked) {
+        run::emit_unlocked(
+            content,
+            guild,
+            &ctx.state.progress,
+            &was_locked,
+            ctx.events,
+            now,
+        );
+    }
     let m = modifiers::rewards(content, run);
     let t = &content.tuning().progression;
     for (slot, member) in run.party.iter_mut().enumerate() {
@@ -290,7 +305,14 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
         }
         guild.bank.items.extend(items);
         guild.gold_copper = guild.gold_copper.saturating_add(coin);
-        award_guild_xp(content, ctx.events, now, guild, guild_xp);
+        award_guild_xp(
+            content,
+            ctx.events,
+            now,
+            guild,
+            &ctx.state.progress,
+            guild_xp,
+        );
         let streak = guild.streaks.entry(record.dungeon.clone()).or_insert(0);
         *streak = if record.cleared {
             streak.saturating_add(1)
@@ -356,12 +378,14 @@ pub(crate) fn summary_next(ctx: &mut Ctx<'_>) {
 
 /// Adds guild XP (`GuildXpGained`) and raises the level to the largest
 /// index of `guild_xp_curve` at or below the total (`[GUILD-005]`), one
-/// `GuildLevelUp` per level.
+/// `GuildLevelUp` per level, each followed by `DungeonUnlocked` for the
+/// dungeons whose `unlock_min_guild_level` it reached (`[PROG-060]`).
 fn award_guild_xp(
     content: &ContentDb,
     events: &mut crate::events::EventBuffer,
     now: crate::state::Tick,
     guild: &mut Guild,
+    progress: &Progress,
     amount: u64,
 ) {
     if amount == 0 {
@@ -378,6 +402,7 @@ fn award_guild_xp(
     let t = &content.tuning().guild;
     let level = roster::level_for(t, guild.xp);
     while guild.level < level {
+        let was_locked = run::locked(content, guild, progress);
         guild.level += 1;
         let roster_cap = guild.roster_cap(t);
         events.emit(
@@ -387,6 +412,7 @@ fn award_guild_xp(
                 roster_cap,
             },
         );
+        run::emit_unlocked(content, guild, progress, &was_locked, events, now);
     }
 }
 

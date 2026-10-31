@@ -1358,6 +1358,9 @@ impl<W: Write> Session<W> {
             EventKind::ModifierUnlocked { modifier } => {
                 Some(format!("   modifier unlocked: {}", self.name(modifier)))
             }
+            EventKind::DungeonUnlocked { dungeon } => {
+                Some(format!("   dungeon unlocked: {}", self.name(dungeon)))
+            }
             EventKind::RunFinished { outcome, summary } => {
                 let how = match outcome {
                     RunOutcome::Cleared => "cleared".to_owned(),

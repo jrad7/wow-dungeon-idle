@@ -27,6 +27,67 @@ pub(crate) fn content() -> Arc<ContentDb> {
     .clone()
 }
 
+/// A pack in memory: `(path relative to its root with '/', bytes)`.
+type PackFiles = Vec<(String, Vec<u8>)>;
+
+/// Every file under `dir`, sorted. Test-only: `ContentDb` is immutable, so
+/// edited content is the on-disk pack changed in memory before
+/// `load_layers`; sim code never touches the filesystem ([ARCH-020]).
+#[allow(clippy::disallowed_methods)]
+fn read_pack(root: &std::path::Path, dir: &std::path::Path, out: &mut PackFiles) {
+    let mut paths: Vec<_> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .collect();
+    paths.sort();
+    for path in paths {
+        if path.is_dir() {
+            read_pack(root, &path, out);
+        } else {
+            let rel = path.strip_prefix(root).unwrap();
+            let rel: Vec<_> = rel.iter().map(|c| c.to_string_lossy()).collect();
+            out.push((rel.join("/"), std::fs::read(&path).unwrap()));
+        }
+    }
+}
+
+/// The packs at `dirs` (relative to the crate root), layered in order,
+/// with `edit(path, json)` applied to every `.json` file first.
+pub(crate) fn edited_packs(
+    dirs: &[&str],
+    edit: impl Fn(&str, &mut serde_json::Value),
+) -> Arc<ContentDb> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let files: Vec<(String, PackFiles)> = dirs
+        .iter()
+        .map(|rel| {
+            let dir = root.join(rel);
+            let mut files = Vec::new();
+            read_pack(&dir, &dir, &mut files);
+            for (path, bytes) in &mut files {
+                if !path.ends_with(".json") {
+                    continue;
+                }
+                let mut v: serde_json::Value = serde_json::from_slice(bytes).unwrap();
+                edit(path, &mut v);
+                *bytes = serde_json::to_vec(&v).unwrap();
+            }
+            let name = dir.file_name().unwrap().to_string_lossy().into_owned();
+            (name, files)
+        })
+        .collect();
+    let borrowed: Vec<Vec<(&str, &[u8])>> = files
+        .iter()
+        .map(|(_, f)| f.iter().map(|(p, b)| (p.as_str(), b.as_slice())).collect())
+        .collect();
+    let layers: Vec<idle_content::PackSource<'_>> = files
+        .iter()
+        .zip(&borrowed)
+        .map(|((name, _), files)| idle_content::PackSource { name, files })
+        .collect();
+    Arc::new(idle_content::load_layers(&layers).expect("edited content loads"))
+}
+
 pub(crate) fn game() -> Game {
     Game::new(content(), 7)
 }

@@ -325,14 +325,17 @@ run, guild, progression, loot, policy, offline, save).
   `clear` once (`Run.cleared`, `DungeonCleared`, `record_clear` into
   `GameState.progress` (`ClearRecord { count, best_ticks` to the clear
   node`, first_tick }`; on a first clear each new `unlocks_modifiers`
-  entry with `ModifierUnlocked`, `[PROG-061]`, task 1.5.7), `clear_xp` per member by
+  entry with `ModifierUnlocked`, `[PROG-061]`, task 1.5.7; then
+  `DungeonUnlocked` for each dungeon the clear opened, `run::locked` /
+  `run::emit_unlocked`, `[PROG-060]`, task 1.5.8), `clear_xp` per member by
   `progression::clear_xp`, the clear chest and coin); `tally` adds each
   fight's party totals to `PartyMember.totals`; `settle(outcome)` drops
   what is in flight (offer, queued outcome, bonus loot, sequence, pending
   run choice), moves the bag to `Guild.bank` and coin to the guild
   (`[PROG-051]`), guild XP (`clear_guild_xp` if `Run.cleared` else
   `wipe_guild_xp`, × the modifier's `reward_mult_bp`, `GuildXpGained`,
-  `GuildLevelUp` along `guild_xp_curve`), the streak (+1 / 0), a
+  `GuildLevelUp` along `guild_xp_curve`, each followed by `DungeonUnlocked`
+  for the dungeons its level opened), the streak (+1 / 0), a
   `RunRecord` into `Guild.history` (capped at `history_max`) and
   `Guild.totals`, then `RunFinished { outcome, summary }`
   (`[RUN-015]`, `[RUN-016]`, `[RUN-020]`); `abandon` ends a fight in

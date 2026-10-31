@@ -86,6 +86,14 @@ pub enum EventKind {
     ModifierUnlocked {
         modifier: String,
     },
+    /// `dungeon` opened for the guild (spec 08 §3.9, §4.5, `[PROG-060]`):
+    /// once, when `StartRun` would first accept it, right after the
+    /// clear's `ModifierUnlocked` events (its last `unlock_requires` clear)
+    /// or right after the `GuildLevelUp` that reached its
+    /// `unlock_min_guild_level`. Dungeons open at founding emit none.
+    DungeonUnlocked {
+        dungeon: String,
+    },
     /// The run is over and settled (spec 06 §3.9): loot and coin are in the
     /// bank, guild XP and the streak applied, the record in the history.
     /// The summary screen waits for `AcknowledgeSummary`.

@@ -571,6 +571,7 @@ fn refs(kind: &EventKind) -> Refs {
         | EventKind::NodeReached { .. }
         | EventKind::DungeonCleared { .. }
         | EventKind::ModifierUnlocked { .. }
+        | EventKind::DungeonUnlocked { .. }
         | EventKind::GuildXpGained { .. }
         | EventKind::GuildLevelUp { .. }
         | EventKind::GuildRenamed { .. }

@@ -26,6 +26,8 @@ mod tests;
 
 use std::collections::BTreeSet;
 
+use idle_content::ContentDb;
+use idle_content::id::kind;
 use idle_content::id::{DungeonId, ModifierId};
 use idle_content::key::{DungeonKey, ModifierKey};
 use idle_content::run::ModifierUnlock;
@@ -137,6 +139,45 @@ pub(crate) fn unlocked(
             .unlock_requires
             .iter()
             .all(|d| progress.cleared.contains_key(d))
+}
+
+/// The dungeons `guild` may not enter yet ([`unlocked`]), in content
+/// order: taken before a clear or a guild level-up, then handed to
+/// [`emit_unlocked`].
+pub(crate) fn locked(
+    content: &ContentDb,
+    guild: &crate::state::Guild,
+    progress: &crate::state::Progress,
+) -> Vec<DungeonKey> {
+    content
+        .table::<kind::Dungeon>()
+        .iter()
+        .filter(|(_, d)| !unlocked(d, guild, progress))
+        .map(|(k, _)| k)
+        .collect()
+}
+
+/// One `DungeonUnlocked` per dungeon of `was_locked` (from [`locked`])
+/// that `guild` may now enter (spec 08 §3.9, §4.5, `[PROG-060]`).
+pub(crate) fn emit_unlocked(
+    content: &ContentDb,
+    guild: &crate::state::Guild,
+    progress: &crate::state::Progress,
+    was_locked: &[DungeonKey],
+    events: &mut crate::events::EventBuffer,
+    now: crate::state::Tick,
+) {
+    for &key in was_locked {
+        let def = content.get(key);
+        if unlocked(def, guild, progress) {
+            events.emit(
+                now,
+                EventKind::DungeonUnlocked {
+                    dungeon: def.id.as_str().to_owned(),
+                },
+            );
+        }
+    }
 }
 
 /// Whether a run may take `def` (spec 08 §3.9): an `unlock: none`
