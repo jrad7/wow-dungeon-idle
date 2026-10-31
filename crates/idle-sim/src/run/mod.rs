@@ -139,7 +139,8 @@ pub(crate) fn unlocked(def: &idle_content::run::DungeonDef, guild: &crate::state
 /// an `unlock_requires` dungeon never cleared, or the guild level below
 /// `unlock_min_guild_level`), more than 5 guild members or more than one
 /// modifier are named, or a named hero is not in the roster or is named
-/// twice. Then (`[RUN-002]`) the named heroes take the first slots in the
+/// twice, or (online) while `Guild.pending_invites` holds a candidate
+/// (ADR-0024). Then (`[RUN-002]`) the named heroes take the first slots in the
 /// order given and `generate_heroes` fills the rest (spec 07 §3.4), and
 /// [`start`] begins the run.
 ///
@@ -158,6 +159,11 @@ pub(crate) fn start_command(
         .guild
         .as_ref()
         .expect("StartRun is valid in Hub only");
+    // Online, queued recruits are triaged first (ADR-0024 (1)); the hub
+    // asks about them on the next tick.
+    if !ctx.state.offline && !guild.pending_invites.is_empty() {
+        return Err(CommandError::CandidatesWaiting);
+    }
     let key = content
         .key(dungeon)
         .ok_or_else(|| CommandError::UnknownContent(dungeon.as_str().to_owned()))?;

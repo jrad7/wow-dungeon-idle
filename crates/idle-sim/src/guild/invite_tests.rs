@@ -535,3 +535,90 @@ fn queued_names_are_taken() {
             .all(|m| !m.hero.name.eq_ignore_ascii_case(&name))
     );
 }
+
+/// One queued Common candidate from run 9.
+fn queue_one(game: &mut Game) -> HeroId {
+    let mut c = Hero::stand_in("spec:priest.holy", 14);
+    c.id = HeroId(600);
+    c.name = "Queued".into();
+    game.state.guild.as_mut().unwrap().pending_invites = vec![Candidate {
+        hero: c,
+        source_run: RunId(9),
+        queued_tick: crate::state::Tick(1),
+    }];
+    HeroId(600)
+}
+
+// Review of 1.6.3, ADR-0024 (1): online, queued candidates hold `StartRun`
+// until triaged, even when the command lands before the tick that asks
+// `OfflineRecruit` (after `AcknowledgeSummary`, or on load). Offline runs
+// still start.
+#[test]
+fn queued_candidates_hold_start_run_online() {
+    let start = |game: &mut Game| {
+        let me = created(game);
+        game.apply(Command::StartRun {
+            dungeon: DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+            guild_members: vec![me],
+            modifiers: vec![],
+        })
+    };
+    let mut game = founded();
+    queue_one(&mut game);
+    assert_eq!(start(&mut game), Err(CommandError::CandidatesWaiting));
+    assert!(game.state.run.is_none());
+    assert!(game.drain_events().is_empty());
+    // Triaged (rejected) on the next tick: the run starts.
+    game.tick();
+    let choice = game.pending_choice().unwrap().clone();
+    resolve(&mut game, choice.id, 1, None).unwrap();
+    assert_eq!(start(&mut game), Ok(()));
+
+    let mut game = founded();
+    game.state.offline = true;
+    queue_one(&mut game);
+    assert_eq!(start(&mut game), Ok(()));
+}
+
+// Review of 1.6.3 [SIM-041] [GUILD-023]: `OfflineRecruit` on a full roster
+// under a player policy that prefers Accept never stalls: `decision`
+// skips the accept (it needs a `Dismiss`) and rejects.
+#[test]
+fn offline_recruit_full_roster_never_stalls() {
+    let mut game = founded();
+    game.apply(Command::SetPolicy {
+        policy: Policy {
+            kinds: vec![KindPolicy {
+                choice: ChoiceKind::OfflineRecruit,
+                rules: vec![PolicyRule {
+                    when: None,
+                    unless: None,
+                    prefer: Preference::FirstOption,
+                }],
+            }],
+        },
+    })
+    .unwrap();
+    fill_roster(&mut game);
+    let roster = game.state.guild.as_ref().unwrap().roster.clone();
+    let hero = queue_one(&mut game);
+    game.tick();
+    assert_eq!(
+        game.pending_choice().unwrap().kind,
+        ChoiceKind::OfflineRecruit
+    );
+    assert_eq!(
+        crate::policy::decision(&game.content, &game.state),
+        Some(1),
+        "the accept is out of play"
+    );
+    game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    game.tick();
+    assert!(game.pending_choice().is_none(), "resolved, not stalled");
+    assert_eq!(game.state.guild.as_ref().unwrap().roster, roster);
+    assert!(game.drain_events().iter().any(|e| e.kind
+        == EventKind::CandidateDropped {
+            hero,
+            reason: DropReason::Rejected
+        }));
+}

@@ -231,6 +231,8 @@ pub enum CommandError {
     },
     #[error("the roster is full: accepting a recruit needs a Dismiss payload")]
     RosterFull,
+    #[error("queued recruits wait for a decision before the next run")]
+    CandidatesWaiting,
     #[error("hero {0:?} is the guild's created hero and cannot be dismissed")]
     CannotDismissCreated(HeroId),
     #[error("{command:?} is not implemented yet (backlog task {task})")]

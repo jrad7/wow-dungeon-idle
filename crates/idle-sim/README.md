@@ -310,7 +310,9 @@ run, guild, progression, loot, policy, offline, save).
   pushes a frozen `Candidate` into `Guild.pending_invites`
   (`CandidateQueued`; over `pending_invites_max` the oldest goes,
   `CandidateDropped { Overflow }`, `[GUILD-024]`). `hub` (tick step 4): an
-  idle online hub asks `OfflineRecruit` (Accept, Reject) for the oldest;
+  idle online hub asks `OfflineRecruit` (Accept, Reject) for the oldest,
+  and online `StartRun` is rejected (`CandidatesWaiting`) while any
+  candidate is queued, so the queue is triaged first (ADR-0024);
   accepting drops its run's other candidates (`SameRunAccepted`,
   `[GUILD-025]`), rejecting drops it (`Rejected`). Queued names count as
   taken for new randoms. `GuildView.pending_invites` lists the queue.
