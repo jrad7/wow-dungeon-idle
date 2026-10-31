@@ -120,7 +120,7 @@ pub(crate) fn members(content: &ContentDb, run: &Run) -> Vec<Member> {
                 .hero
                 .talents
                 .iter()
-                .filter_map(|t| content.key(t))
+                .filter_map(|t| content.key(&t.talent))
                 .collect(),
             traits: m
                 .hero

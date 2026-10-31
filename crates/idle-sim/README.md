@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.6.3)
+## Surface (tasks 1.2.1–1.7.1)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -34,7 +34,7 @@ run, guild, progression, loot, policy, offline, save).
 - `commands` — `Command` (spec 03 §5, serde, externally tagged like the
   golden files), `CommandKind`, `valid_phases` (the `[SIM-031]` matrix),
   `CommandError`. Commands whose system has not landed (equip, sell,
-  talents, `ChangeSpec`) pass the matrix and return `NotYetImplemented
+  `ChangeSpec`) pass the matrix and return `NotYetImplemented
   { task }` until their backlog task.
 - `events` — `Event { tick, seq, kind }`, `EventKind` (grows per system,
   `[SIM-052]`), `EventBuffer::emit` (stamps tick + seq); crate-private
@@ -61,8 +61,8 @@ run, guild, progression, loot, policy, offline, save).
   the kind's resolver from `policy/resolve.rs` (`BoonPick`,
   `EventDecision`, `Vendor` are `run`'s, task 1.5.3; `StarterTrait` is
   `guild::creation`'s, task 1.6.2; `Invite`/`OfflineRecruit` are
-  `guild::invite`'s, task 1.6.3; `TalentPick` is a placeholder until 1.7.1
-  that rejects payloads and resumes a paused run to `Walking`). Policy
+  `guild::invite`'s, task 1.6.3; `TalentPick` is
+  `progression::talents`', task 1.7.1). Policy
   answers without a payload, so `decision` treats an option its resolver
   rejects without one as greyed out (a full-roster accept, `[GUILD-023]`).
   `facts.offline` is `GameState.offline` (session-only, set by 1.8.2).
@@ -229,8 +229,9 @@ run, guild, progression, loot, policy, offline, save).
   `Guild.totals`, then `RunFinished { outcome, summary }`
   (`[RUN-015]`, `[RUN-016]`, `[RUN-020]`); `abandon` ends a fight in
   progress as a wipe then settles `Abandoned` (`[RUN-019]`);
-  `acknowledge` drops the run (`[RUN-017]`). A `Cleared` run then asks
-  `guild::invite::offer` (run-end `TalentPick`, 1.7.1, goes before it); `settle`
+  `acknowledge` drops the run (`[RUN-017]`). `summary_next` then asks the
+  summary's questions: each run-end `TalentPick` in turn, then for a
+  `Cleared` run `guild::invite::offer`; `settle`
   writes each guild member's level, XP and talents back to its roster hero
   and adds the run to its `Hero.lifetime` (runs, clears on `Cleared`, the
   party's kills, its own damage/healing/taken/deaths; spec 07 §3.9). `Run.party` is `Vec<PartyMember>` (`hero: Hero`,
@@ -248,6 +249,21 @@ run, guild, progression, loot, policy, offline, save).
   (each at the level reached so far) and emits one such set. The counted
   `amount` leaves out what was discarded past the cap; the formula
   saturates on absurd tuning. XP sits on the member's `Hero.xp`.
+  `progression::talents` (task 1.7.1, §3.3): `Hero.talents` is
+  `Vec<TalentPick { tier, talent }>` in pick order; `pick_command`
+  (`Command::PickTalent`, hub only: roster hero, talent exists, same spec,
+  tier pending, else `NotInRoster` / `UnknownContent` /
+  `TalentNotOfSpec` / `TalentTierNotPending`, `[PROG-010]`); `grant`
+  spends the tier and emits `TalentPicked { hero, talent, tier }`;
+  `offer_next` asks a run-end `TalentPick` (auto-pick on, or offline) for
+  the first guild member in slot order with a pending tier, one option
+  per talent of the tier with the spec's default talent first, the run
+  holding `RunOffer::Talent { hero, tier, talents }` (`[PROG-012]`).
+  Combat realizes picks (`[PROG-011]`): aura talents are permanent auras
+  (`setup`), and `setup` drops rules using an ability a spec talent grants
+  (not in the kit) unless that talent is picked. The snapshot's `HeroView`
+  lists `talents` and `pending_talent_tiers`. Tests:
+  `src/progression/talent_tests.rs` (with the `tests/packs/talents` layer).
 - `loot` (crate-private, task 1.5.2) — spec 08 §3.7. `roll(content, rng,
   table, loot_mult_bp) -> Vec<Drop>`: group 0 independent, each group N
   one `roll_bp` against the running sum of its explicit chances then a

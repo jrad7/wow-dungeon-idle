@@ -1,0 +1,14 @@
+{
+  "kind": "talent",
+  "items": [
+    {
+      "id": "talent:mage.fire.slow_bolt",
+      "spec": "spec:mage.fire",
+      "tier": 10,
+      "name": "Slow Bolt",
+      "icon": "Spell_Fire_FireBolt",
+      "description": "Learn Slow Bolt.",
+      "grant": { "ability": "ability:test.slow_bolt" }
+    }
+  ]
+}

@@ -11,7 +11,7 @@
 //! summary ([`finish`]).
 
 pub(crate) mod boons;
-mod encounter;
+pub(crate) mod encounter;
 pub(crate) mod events;
 pub(crate) mod finish;
 pub(crate) mod modifiers;

@@ -68,6 +68,18 @@ fn finish_run(game: &mut Game, members: Vec<HeroId>, outcome: RunOutcome) -> Run
     id
 }
 
+/// With auto-pick on, the run-end `TalentPick`s come before the invite
+/// (spec 06 §3.4; the created hero starts with tier 10 pending): lets the
+/// policy answer them.
+fn skip_talents(game: &mut Game) {
+    while game
+        .pending_choice()
+        .is_some_and(|c| c.kind == ChoiceKind::TalentPick)
+    {
+        game.tick();
+    }
+}
+
 /// [`finish_run`] with the created hero and four randoms.
 fn finish_solo(game: &mut Game, outcome: RunOutcome) -> RunId {
     let me = created(game);
@@ -313,6 +325,8 @@ fn policy_never_swaps_and_never_stalls_on_a_full_roster() {
         fill_roster(&mut game);
         let roster = game.state.guild.as_ref().unwrap().roster.clone();
         finish_solo(&mut game, RunOutcome::Cleared);
+        skip_talents(&mut game);
+        game.drain_events();
         assert_eq!(game.state.phase(), Phase::FinishedChoice);
         game.tick();
         assert!(game.pending_choice().is_none(), "resolved, not stalled");
@@ -341,6 +355,7 @@ fn offline_queues_candidates_up_to_the_cap() {
     let mut dropped = Vec::new();
     for i in 0..20 {
         let run = finish_solo(&mut game, RunOutcome::Cleared);
+        skip_talents(&mut game);
         let choice = game.pending_choice().unwrap().clone();
         assert_eq!(choice.options.len(), 9, "4 accept, 4 queue, decline");
         let frozen = game.state.run.as_ref().unwrap().party.clone();

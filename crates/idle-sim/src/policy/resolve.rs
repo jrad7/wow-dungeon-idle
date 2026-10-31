@@ -2,10 +2,8 @@
 //! the module that owns the kind. A player's `ResolveChoice` and an
 //! auto-pick both end in the same resolver.
 //!
-//! Until an owning system lands, its kind uses the placeholder below. No
-//! system creates those choices yet, so the placeholder is reachable only
-//! from tests; each owning task replaces its row. The run kinds
-//! (`BoonPick`, `EventDecision`, `Vendor`) are spec 06's (task 1.5.3).
+//! The run kinds (`BoonPick`, `EventDecision`, `Vendor`) are spec 06's
+//! (task 1.5.3); `TalentPick` is spec 08's (task 1.7.1).
 
 use idle_content::ContentDb;
 use idle_content::common::ChoiceKind;
@@ -57,15 +55,13 @@ pub(crate) fn resolver(kind: ChoiceKind) -> Resolver {
             validate: guild::invite::validate_offline,
             apply: offline_recruit,
         },
-        // progression/ (spec 08): task 1.7.1.
-        ChoiceKind::TalentPick => PLACEHOLDER,
+        // progression/ (spec 08): the run-end talent pick (task 1.7.1).
+        ChoiceKind::TalentPick => Resolver {
+            validate: no_payload,
+            apply: talent_pick,
+        },
     }
 }
-
-const PLACEHOLDER: Resolver = Resolver {
-    validate: no_payload,
-    apply: resume_run,
-};
 
 /// The answer takes no payload.
 fn no_payload(
@@ -81,14 +77,10 @@ fn no_payload(
     }
 }
 
-/// Placeholder: a run paused by this choice walks on (spec 06 §3 step 3c,
-/// "resume Walking"); a hub or summary choice just clears.
-fn resume_run(ctx: &mut Ctx<'_>, choice: &Choice, _: u8, _: Option<ChoicePayload>) {
-    if let Some(run) = ctx.state.run.as_mut()
-        && run.phase == RunPhase::AwaitingChoice(choice.id)
-    {
-        run.phase = RunPhase::Walking;
-    }
+/// `TalentPick` (spec 08 §3.3): a summary choice; the hero spends the
+/// tier, then the next pick or the invite.
+fn talent_pick(ctx: &mut Ctx<'_>, _: &Choice, option: u8, _: Option<ChoicePayload>) {
+    crate::progression::talents::resolve(ctx, option);
 }
 
 /// Whether `choice` is the one pausing the run (a test may ask a run kind

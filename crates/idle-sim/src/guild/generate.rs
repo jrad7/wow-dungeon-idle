@@ -15,7 +15,7 @@ use idle_content::key::{DungeonKey, SpecKey, TraitKey};
 
 use crate::loot::gear::{self, GearFor};
 use crate::rng::{Rng, Stream};
-use crate::state::{Appearance, Hero, HeroStats, IdCounters, Origin, RunId, Tick};
+use crate::state::{Appearance, Hero, HeroStats, IdCounters, Origin, RunId, TalentPick, Tick};
 
 /// Draws for a name before the suffix rule takes over (spec 07 §3.4 step 10).
 const NAME_TRIES: usize = 8;
@@ -232,8 +232,12 @@ fn one(
     let talents = spec
         .default_talents
         .iter()
-        .filter(|t| content.by_id(*t).is_some_and(|d| d.tier <= level))
-        .cloned()
+        .filter_map(|t| content.by_id(t).map(|d| (t, d.tier)))
+        .filter(|&(_, tier)| tier <= level)
+        .map(|(t, tier)| TalentPick {
+            tier,
+            talent: t.clone(),
+        })
         .collect();
     Hero {
         id,

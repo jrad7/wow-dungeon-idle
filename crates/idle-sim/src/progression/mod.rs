@@ -7,9 +7,12 @@
 //! follow the level by construction: combat setup reads
 //! `ClassDef.base_stats` at the member's level (`[PROG-004]`), and abilities
 //! above the level stay locked by `unlock_level` at selection time. The
-//! talent pick itself (`PickTalent`, the run-end `TalentPick` choice) is
-//! task 1.7.1.
+//! talent pick (`PickTalent`, the run-end `TalentPick` choice) is
+//! [`talents`].
 
+#[cfg(test)]
+mod talent_tests;
+pub(crate) mod talents;
 #[cfg(test)]
 mod tests;
 

@@ -1,0 +1,363 @@
+//! Spec 08 §3.2–§3.3 tests (task 1.7.1): `PickTalent`, talents realized
+//! in combat (aura or kit ability), the run-end `TalentPick` choices, and
+//! stats following a level-up.
+
+use std::path::Path;
+use std::sync::{Arc, OnceLock};
+
+use idle_content::ContentDb;
+use idle_content::common::ChoiceKind;
+use idle_content::id::{AuraId, ClassId, DungeonId, RaceId, SpecId, TalentId};
+
+use crate::combat::setup::{self, Member};
+use crate::state::{Appearance, HeroId, Phase, RunOutcome, TalentPick, Tick};
+use crate::tests::content;
+use crate::{Command, CommandError, EventKind, Game};
+
+fn talent(id: &str) -> TalentId {
+    TalentId::new(id).unwrap()
+}
+
+/// Grom, an orc protection warrior created at level 13 with tier 10
+/// pending, his starter trait picked.
+fn founded() -> Game {
+    let mut game = Game::new(content(), 11);
+    game.apply(Command::CreateHero {
+        name: "grom".into(),
+        race: RaceId::new("race:orc").unwrap(),
+        class: ClassId::new("class:warrior").unwrap(),
+        spec: SpecId::new("spec:warrior.protection").unwrap(),
+        appearance: Appearance::default(),
+    })
+    .unwrap();
+    let choice = game.pending_choice().unwrap().id;
+    game.apply(Command::ResolveChoice {
+        choice,
+        option: 0,
+        payload: None,
+    })
+    .unwrap();
+    game.drain_events();
+    game
+}
+
+fn grom(game: &Game) -> &crate::state::Hero {
+    let g = game.state.guild.as_ref().unwrap();
+    &g.heroes[&g.roster[0]]
+}
+
+/// Starts RFC with Grom and four randoms and settles it with `outcome`.
+fn finish(game: &mut Game, outcome: RunOutcome) {
+    let me = game.state.guild.as_ref().unwrap().roster[0];
+    game.apply(Command::StartRun {
+        dungeon: DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+        guild_members: vec![me],
+        modifiers: vec![],
+    })
+    .unwrap();
+    let run = game.state.run.as_mut().unwrap();
+    run.cleared = outcome == RunOutcome::Cleared;
+    crate::run::finish::settle(&mut game.ctx(), outcome);
+}
+
+// Done (1.7.1) [PROG-010] [SIM-003] `PickTalent` is rejected, with nothing
+// changed, for a hero not in the roster, an unknown talent, another spec's
+// talent, and a tier that is not pending; a valid pick spends the tier,
+// records `TalentPick { tier, talent }` and emits `TalentPicked`.
+#[test]
+fn pick_talent_checks_roster_spec_and_pending_tier() {
+    let mut game = founded();
+    let me = game.state.guild.as_ref().unwrap().roster[0];
+    assert_eq!(grom(&game).pending_talent_tiers, vec![10]);
+    let rejected = [
+        (
+            HeroId(99),
+            "talent:warrior.protection.toughness",
+            CommandError::NotInRoster(HeroId(99)),
+        ),
+        (
+            me,
+            "talent:warrior.protection.nothing",
+            CommandError::UnknownContent("talent:warrior.protection.nothing".into()),
+        ),
+        (
+            me,
+            "talent:mage.fire.ignite",
+            CommandError::TalentNotOfSpec {
+                talent: "talent:mage.fire.ignite".into(),
+                spec: "spec:warrior.protection".into(),
+            },
+        ),
+        (
+            me,
+            "talent:warrior.protection.defiance",
+            CommandError::TalentTierNotPending { hero: me, tier: 15 },
+        ),
+    ];
+    for (hero, id, want) in rejected {
+        let before = game.state_hash();
+        let got = game.apply(Command::PickTalent {
+            hero,
+            talent: talent(id),
+        });
+        assert_eq!(got, Err(want), "{id}");
+        assert_eq!(game.state_hash(), before);
+        assert!(game.drain_events().is_empty());
+    }
+
+    game.apply(Command::PickTalent {
+        hero: me,
+        talent: talent("talent:warrior.protection.anticipation"),
+    })
+    .unwrap();
+    assert!(grom(&game).pending_talent_tiers.is_empty());
+    assert_eq!(
+        grom(&game).talents,
+        vec![TalentPick {
+            tier: 10,
+            talent: talent("talent:warrior.protection.anticipation"),
+        }]
+    );
+    let events = game.drain_events();
+    assert!(matches!(
+        &events[..],
+        [e] if e.kind == EventKind::TalentPicked {
+            hero: me,
+            talent: "talent:warrior.protection.anticipation".into(),
+            tier: 10,
+        }
+    ));
+    // The tier is spent: its other talent is now refused.
+    assert_eq!(
+        game.apply(Command::PickTalent {
+            hero: me,
+            talent: talent("talent:warrior.protection.toughness"),
+        }),
+        Err(CommandError::TalentTierNotPending { hero: me, tier: 10 })
+    );
+    let snap = game.snapshot();
+    let view = &snap.roster[0];
+    assert_eq!(view.talents.len(), 1);
+    assert!(view.pending_talent_tiers.is_empty());
+}
+
+fn member(db: &ContentDb, spec: &str, level: u8, talents: &[&str]) -> Member {
+    Member {
+        spec: db.key(&SpecId::new(spec).unwrap()).unwrap(),
+        level,
+        rarity: idle_content::common::Rarity::Common,
+        items: Vec::new(),
+        talents: talents
+            .iter()
+            .map(|t| db.key(&talent(t)).unwrap())
+            .collect(),
+        traits: Vec::new(),
+        run_auras: Vec::new(),
+        gambit_overrides: None,
+        vitals: None,
+    }
+}
+
+// Done (1.7.1) [PROG-011] An aura talent is a `Permanent` aura on the
+// hero's unit, and its modifier reaches the composed stats (Toughness:
+// armor +10%).
+#[test]
+fn aura_talent_is_a_permanent_aura_in_combat() {
+    let db = content();
+    let aura = db
+        .key(&AuraId::new("aura:talent.warrior.toughness").unwrap())
+        .unwrap();
+    let plain = setup::preview(
+        &db,
+        &member(&db, "spec:warrior.protection", 13, &[]),
+        Tick::ZERO,
+    );
+    let tough = setup::preview(
+        &db,
+        &member(
+            &db,
+            "spec:warrior.protection",
+            13,
+            &["talent:warrior.protection.toughness"],
+        ),
+        Tick::ZERO,
+    );
+    assert!(!plain.auras.iter().any(|a| a.def == aura));
+    assert!(tough.auras.iter().any(|a| a.def == aura));
+    assert_eq!(
+        tough.stats.armor,
+        plain.stats.armor + plain.stats.armor / 10,
+        "armor +10%"
+    );
+}
+
+fn layered() -> Arc<ContentDb> {
+    static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
+    DB.get_or_init(|| {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let dirs = [
+            root.join("../../content/base"),
+            root.join("tests/packs/combat"),
+            root.join("tests/packs/talents"),
+        ];
+        let dirs: Vec<&Path> = dirs.iter().map(|d| d.as_path()).collect();
+        Arc::new(idle_content::load_dirs(&dirs).expect("base + combat + talents loads"))
+    })
+    .clone()
+}
+
+// Done (1.7.1) [PROG-011] An ability talent is a kit addition: a rule that
+// uses the ability stays on the unit only once the talent is picked.
+#[test]
+fn ability_talent_is_usable_only_once_picked() {
+    let db = layered();
+    let bolt = db
+        .key(&idle_content::id::AbilityId::new("ability:test.slow_bolt").unwrap())
+        .unwrap();
+    let rule: idle_content::combat::Gambit = serde_json::from_value(serde_json::json!({
+        "priority": 0,
+        "condition": "always",
+        "ability": "ability:test.slow_bolt",
+        "target": "highest_threat_enemy"
+    }))
+    .expect("gambit");
+    let with = |talents: &[&str]| {
+        let mut m = member(&db, "spec:mage.fire", 13, talents);
+        m.gambit_overrides = Some(vec![rule.clone()]);
+        setup::preview(&db, &m, Tick::ZERO)
+    };
+    let has_bolt =
+        |u: &crate::combat::unit::Unit| u.gambits.iter().any(|g| g.ability == Some(bolt));
+    assert!(!has_bolt(&with(&[])));
+    assert!(!has_bolt(&with(&["talent:mage.fire.ignite"])));
+    assert!(has_bolt(&with(&["talent:mage.fire.slow_bolt"])));
+}
+
+// Done (1.7.1) [PROG-004] A level-up recomputes stats: the next fight
+// builds the member from `ClassDef.base_stats` at the new level.
+#[test]
+fn level_up_recomputes_stats() {
+    let mut game = founded();
+    let me = game.state.guild.as_ref().unwrap().roster[0];
+    game.apply(Command::StartRun {
+        dungeon: DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+        guild_members: vec![me],
+        modifiers: vec![],
+    })
+    .unwrap();
+    let db = content();
+    let unit = |game: &Game| {
+        let run = game.state.run.as_ref().unwrap();
+        let m = &crate::run::encounter::members(&db, run)[0];
+        setup::preview(&db, m, Tick::ZERO)
+    };
+    let before = unit(&game);
+    assert_eq!(before.level, 13);
+    let t = &db.tuning().progression;
+    let need = u64::from(t.xp_to_next[12]);
+    let mut events = crate::events::EventBuffer::default();
+    let run = game.state.run.as_mut().unwrap();
+    super::award(&mut events, Tick::ZERO, t, 0, &mut run.party[0], need);
+    let after = unit(&game);
+    assert_eq!(after.level, 14);
+    let class = db.by_id(&ClassId::new("class:warrior").unwrap()).unwrap();
+    assert_eq!(after.base, crate::stats::class_base(class, 14));
+    assert_ne!(after.base, before.base);
+    assert!(after.stats.health > before.stats.health);
+}
+
+// Done (1.7.1) [PROG-012] With auto-pick on, a run's summary asks one
+// `TalentPick` per pending tier of each guild member (the spec's default
+// talent first), before the invite; the policy takes the first option, the
+// tier is spent, and the invite follows. With auto-pick off nothing is
+// asked and the tier waits for the hub.
+#[test]
+fn run_end_talent_picks_come_before_the_invite() {
+    let mut game = founded();
+    game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    finish(&mut game, RunOutcome::Cleared);
+    let choice = game.pending_choice().unwrap().clone();
+    assert_eq!(choice.kind, ChoiceKind::TalentPick);
+    assert_eq!(game.state.phase(), Phase::FinishedChoice);
+    // Toughness is the protection default for tier 10.
+    assert_eq!(choice.options.len(), 2);
+    assert_eq!(choice.options[0].label, "Toughness");
+    game.drain_events();
+    game.tick();
+    let events = game.drain_events();
+    assert!(events.iter().any(|e| matches!(
+        &e.kind,
+        EventKind::TalentPicked { tier: 10, talent, .. }
+            if talent == "talent:warrior.protection.toughness"
+    )));
+    assert!(grom(&game).pending_talent_tiers.is_empty());
+    assert_eq!(
+        game.pending_choice().map(|c| c.kind),
+        Some(ChoiceKind::Invite)
+    );
+
+    // Auto-pick off: straight to the invite, the tier still pending.
+    let mut game = founded();
+    finish(&mut game, RunOutcome::Cleared);
+    assert_eq!(
+        game.pending_choice().map(|c| c.kind),
+        Some(ChoiceKind::Invite)
+    );
+    assert_eq!(grom(&game).pending_talent_tiers, vec![10]);
+
+    // A wipe asks the talents too, and then nothing (no invite).
+    let mut game = founded();
+    game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    finish(
+        &mut game,
+        RunOutcome::Wiped {
+            at: crate::state::WipeSite::Random {
+                pack: idle_content::id::PackId::new("pack:rfc.trogg_duo").unwrap(),
+            },
+        },
+    );
+    assert_eq!(
+        game.pending_choice().map(|c| c.kind),
+        Some(ChoiceKind::TalentPick)
+    );
+    game.tick();
+    assert!(game.pending_choice().is_none());
+    assert_eq!(game.state.phase(), Phase::Finished);
+}
+
+// Done (1.7.1) [PROG-012] [SIM-042] Offline with auto-pick on, a hero
+// with several pending tiers never stalls the summary: each tier is asked
+// and answered in turn, every tier is spent, and the run can be
+// acknowledged.
+#[test]
+fn pending_talents_never_stall_offline() {
+    let mut game = founded();
+    game.state.offline = true;
+    game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    {
+        let g = game.state.guild.as_mut().unwrap();
+        let me = g.roster[0];
+        let h = g.heroes.get_mut(&me).unwrap();
+        h.level = 25;
+        h.pending_talent_tiers = vec![10, 15, 20, 25];
+    }
+    finish(&mut game, RunOutcome::Cleared);
+    let mut asked = 0;
+    for _ in 0..20 {
+        let Some(c) = game.pending_choice() else {
+            break;
+        };
+        if c.kind == ChoiceKind::TalentPick {
+            asked += 1;
+        }
+        game.tick();
+    }
+    assert_eq!(asked, 4);
+    assert!(game.pending_choice().is_none(), "never stalls");
+    let h = grom(&game);
+    assert!(h.pending_talent_tiers.is_empty());
+    let tiers: Vec<u8> = h.talents.iter().map(|t| t.tier).collect();
+    assert_eq!(tiers, vec![10, 15, 20, 25]);
+    game.apply(Command::AcknowledgeSummary).unwrap();
+    assert_eq!(game.state.phase(), Phase::Hub);
+}

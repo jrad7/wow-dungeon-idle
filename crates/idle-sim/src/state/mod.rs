@@ -18,7 +18,8 @@ use std::collections::BTreeMap;
 
 use idle_content::common::{ChoiceKind, Faction, Rarity};
 use idle_content::id::{
-    AuraId, BoonId, DungeonId, EventId, ItemId, LootId, ModifierId, PackId, SpecId, TraitId,
+    AuraId, BoonId, DungeonId, EventId, ItemId, LootId, ModifierId, PackId, SpecId, TalentId,
+    TraitId,
 };
 use idle_content::policy::PolicyRule;
 use idle_content::run::{BoonCategory, Outcome, Risk};
@@ -27,7 +28,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::rng::Rng;
 
-pub use hero::{Hero, HeroStats, Origin};
+pub use hero::{Hero, HeroStats, Origin, TalentPick};
 pub use ids::{ChoiceId, HeroId, IdCounters, ItemInstanceId, RunId, UnitId};
 
 /// Milliseconds of game time per tick (spec 03 §2.1).
@@ -461,6 +462,13 @@ pub enum RunOffer {
     /// `Invite` on the summary of a cleared run (spec 07 §3.6): what each
     /// option does.
     Invite(Vec<InviteOption>),
+    /// `TalentPick` on a run's summary (spec 08 §3.3, `[PROG-012]`): the
+    /// roster hero and pending tier it spends, one option per talent.
+    Talent {
+        hero: HeroId,
+        tier: u8,
+        talents: Vec<TalentId>,
+    },
 }
 
 /// One option of an `Invite` choice: accept or queue the random in a party

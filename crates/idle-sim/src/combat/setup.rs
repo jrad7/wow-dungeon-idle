@@ -7,6 +7,8 @@
 //! stat sources (`[COMBAT-091]`). The run system (`run::encounter`) supplies the
 //! party as [`Member`]s once heroes exist (task 1.6).
 
+use std::collections::BTreeSet;
+
 use idle_content::ContentDb;
 use idle_content::combat::{AbilityRef, Gambit};
 use idle_content::common::{Rarity, Resource};
@@ -98,6 +100,24 @@ fn gambits(
     out
 }
 
+/// `[PROG-011]`: the abilities a talent of the member's spec grants
+/// (`TalentGrant::Ability`, a kit addition) that it has not picked and its
+/// spec's kit does not already hold. Rules that use them are dropped from
+/// the unit's list, so an ability talent is usable exactly when picked.
+fn talent_locked(content: &ContentDb, m: &Member) -> BTreeSet<AbilityKey> {
+    let spec = content.get(m.spec);
+    let picked = |k: TalentKey| m.talents.contains(&k);
+    content
+        .table::<idle_content::id::kind::Talent>()
+        .iter()
+        .filter(|&(k, t)| content.key(&t.spec) == Some(m.spec) && !picked(k))
+        .filter_map(|(_, t)| match &t.grant {
+            TalentGrant::Ability(a) if !spec.kit.contains(a) => content.key(a),
+            _ => None,
+        })
+        .collect()
+}
+
 /// A unit with nothing composed yet: full HP and resource follow once the
 /// permanent auras are attached.
 #[allow(clippy::too_many_arguments, reason = "one unit's sources")]
@@ -175,6 +195,9 @@ fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Uni
         content.key(basic).expect("validated: basic attack"),
         gambits(content, list, m.gambit_overrides.as_deref(), &m.traits),
     );
+    let locked = talent_locked(content, m);
+    unit.gambits
+        .retain(|g| g.ability.is_none_or(|a| !locked.contains(&a)));
     unit.role = Some(spec.role);
     // The rarity multiplier first (it scales base stats, spec 07 §3.4
     // step 7), then spec 04 §3.2 steps 3–5: talents, traits, item auras.

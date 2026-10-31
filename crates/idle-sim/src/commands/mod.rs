@@ -235,6 +235,10 @@ pub enum CommandError {
     CandidatesWaiting,
     #[error("hero {0:?} is the guild's created hero and cannot be dismissed")]
     CannotDismissCreated(HeroId),
+    #[error("{talent} is not a {spec} talent")]
+    TalentNotOfSpec { talent: String, spec: String },
+    #[error("hero {hero:?} has no pending talent tier {tier}")]
+    TalentTierNotPending { hero: HeroId, tier: u8 },
     #[error("{command:?} is not implemented yet (backlog task {task})")]
     NotYetImplemented {
         command: CommandKind,
@@ -277,7 +281,9 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
         | Command::Unequip { .. }
         | Command::SellItem { .. }
         | Command::DestroyItem { .. } => later("1.7.2"),
-        Command::PickTalent { .. } => later("1.7.1"),
+        Command::PickTalent { hero, talent } => {
+            crate::progression::talents::pick_command(ctx, hero, &talent)
+        }
         Command::ChangeSpec { .. } => later("post-v1 (spec 03 §5)"),
         Command::AbandonRun => {
             crate::run::finish::abandon(ctx);

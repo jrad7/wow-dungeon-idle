@@ -1,0 +1,7 @@
+{
+  "id": "talents",
+  "version": 1,
+  "name": "Talent test layer",
+  "min_sim_version": 1,
+  "description": "Layered over content/base and the combat layer by idle-sim's talent tests (task 1.7.1): a third Fire Mage tier-10 talent that unlocks an ability outside the spec's kit (a kit addition, spec 08 §3.3)."
+}

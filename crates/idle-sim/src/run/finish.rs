@@ -6,8 +6,9 @@
 //! [`clear`] pays the clear chest and `clear_xp` when the run passes its
 //! clear node. [`settle`] runs once as the run enters `Finished`: the loot
 //! bag and coin to the guild, guild XP, the streak, the `RunRecord`, then
-//! `RunFinished`, then the invite on a clear (spec 07 §3.6); run-end
-//! `TalentPick` choices (task 1.7.1) hook in before it.
+//! `RunFinished`, then the summary's questions ([`summary_next`]): run-end
+//! `TalentPick` choices (spec 08 §3.3), then the invite on a clear (spec
+//! 07 §3.6).
 
 use idle_content::ContentDb;
 use idle_content::run::{DungeonDef, Node};
@@ -262,7 +263,6 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
             guild.history.drain(..excess);
         }
     }
-    let outcome_cleared = outcome == RunOutcome::Cleared && ctx.state.guild.is_some();
     ctx.events.emit(
         now,
         EventKind::RunFinished {
@@ -270,8 +270,24 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
             summary: record,
         },
     );
-    // Run-end `TalentPick` choices go here, before the invite (task 1.7.1).
-    if outcome_cleared {
+    summary_next(ctx);
+}
+
+/// The summary's next question (spec 06 §3.4, spec 07 §3.6): each run-end
+/// `TalentPick` in turn (`[PROG-012]`), then, for a `Cleared` run of a
+/// guild, the `Invite`. Called once by [`settle`] and again by each
+/// `TalentPick` resolution.
+pub(crate) fn summary_next(ctx: &mut Ctx<'_>) {
+    if progression::talents::offer_next(ctx) {
+        return;
+    }
+    let cleared = ctx.state.guild.is_some()
+        && ctx
+            .state
+            .run
+            .as_ref()
+            .is_some_and(|r| r.phase == RunPhase::Finished(RunOutcome::Cleared));
+    if cleared {
         crate::guild::invite::offer(ctx);
     }
 }

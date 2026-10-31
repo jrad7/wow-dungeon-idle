@@ -31,9 +31,11 @@ pub struct Hero {
     /// The player's AI list; replaces the spec default (`[COMBAT-075]`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) gambit_overrides: Option<Vec<Gambit>>,
-    /// In pick order.
+    /// Picked talents in pick order (spec 08 §4.4). Gameplay reads them
+    /// only through combat setup, which turns each into a `Permanent` aura
+    /// or a kit ability (`[PROG-011]`).
     #[serde(default)]
-    pub(crate) talents: Vec<TalentId>,
+    pub(crate) talents: Vec<TalentPick>,
     /// Talent tiers reached and not yet picked (spec 08 §3.3).
     #[serde(default)]
     pub(crate) pending_talent_tiers: Vec<u8>,
@@ -77,6 +79,13 @@ impl Hero {
             lifetime: HeroStats::default(),
         }
     }
+}
+
+/// One picked talent and the tier it spent (spec 08 §4.4).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct TalentPick {
+    pub tier: u8,
+    pub talent: TalentId,
 }
 
 /// Where a hero came from (spec 07 §4.1).

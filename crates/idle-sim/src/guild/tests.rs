@@ -105,8 +105,9 @@ fn check_hero(db: &ContentDb, h: &Hero, faction: Faction, base: u8) {
     assert_eq!(h.xp, 0);
     assert!(h.pending_talent_tiers.is_empty());
     for t in &h.talents {
-        let def = db.by_id(t).unwrap();
-        assert!(spec.default_talents.contains(t) && def.tier <= h.level);
+        let def = db.by_id(&t.talent).unwrap();
+        assert!(spec.default_talents.contains(&t.talent) && def.tier <= h.level);
+        assert_eq!(t.tier, def.tier);
     }
     let r = &race.appearance_ranges;
     let a = h.appearance;

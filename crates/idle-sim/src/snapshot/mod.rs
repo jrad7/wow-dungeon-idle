@@ -50,7 +50,7 @@ pub struct CandidateView {
 }
 
 /// A roster hero, in roster order (spec 07 §3.8). Content ids as strings;
-/// gear and talents arrive with tasks 1.7.1–1.7.2.
+/// gear arrives with task 1.7.2.
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct HeroView {
     pub id: HeroId,
@@ -63,10 +63,21 @@ pub struct HeroView {
     pub rarity: Rarity,
     /// The racial first.
     pub traits: Vec<String>,
+    /// Picked talents in pick order (spec 08 §3.3).
+    pub talents: Vec<TalentPickView>,
+    /// Tiers reached and not yet picked: the hub's badge (spec 08 §3.3).
+    pub pending_talent_tiers: Vec<u8>,
     pub origin: Origin,
     /// `false` for the created hero (`[GUILD-004]`).
     pub dismissable: bool,
     pub lifetime: HeroStats,
+}
+
+/// One picked talent: its tier and content id.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct TalentPickView {
+    pub tier: u8,
+    pub talent: String,
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -167,6 +178,15 @@ fn hero_view(h: &Hero) -> HeroView {
         xp: h.xp,
         rarity: h.rarity,
         traits: h.traits.iter().map(|t| t.as_str().to_owned()).collect(),
+        talents: h
+            .talents
+            .iter()
+            .map(|t| TalentPickView {
+                tier: t.tier,
+                talent: t.talent.as_str().to_owned(),
+            })
+            .collect(),
+        pending_talent_tiers: h.pending_talent_tiers.clone(),
         origin: h.origin,
         dismissable: h.origin != Origin::Created,
         lifetime: h.lifetime,

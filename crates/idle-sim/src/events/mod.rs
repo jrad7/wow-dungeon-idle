@@ -276,6 +276,14 @@ pub enum EventKind {
         hero: Option<HeroId>,
         tier: u8,
     },
+    /// A roster hero spent a pending talent tier (spec 08 §3.3), by
+    /// `PickTalent` or a run-end `TalentPick` choice.
+    TalentPicked {
+        hero: HeroId,
+        /// The talent's content id.
+        talent: String,
+        tier: u8,
+    },
     /// An item went into the run's loot bag (spec 08 §3.7).
     LootDropped {
         item_instance: ItemInstanceId,
