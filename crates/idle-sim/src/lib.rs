@@ -20,6 +20,8 @@ pub mod snapshot;
 pub mod state;
 pub mod stats;
 
+#[allow(dead_code, reason = "called by the combat tick from task 1.4.1")]
+mod abilities;
 mod combat;
 mod policy;
 mod run;

@@ -1,0 +1,16 @@
+{
+  "kind": "ability",
+  "items": [
+    { "id": "ability:test.echo", "name": "Echo", "icon": "Spell_Holy_Renew", "school": "arcane",
+      "targeting": { "single": { "side": "enemies" } },
+      "effects": [
+        { "damage": { "school": "arcane", "kind": "spell", "flat": 1, "crit_bonus_bp": -100000 } },
+        { "trigger_ability": { "ability": "ability:test.echo", "on": "target" } }
+      ],
+      "unlock_level": 1, "tags": ["spell"] },
+    { "id": "ability:test.coin_flip", "name": "Coin Flip", "icon": "Spell_Holy_Renew", "school": "physical",
+      "targeting": { "single": { "side": "enemies" } },
+      "effects": [ { "chance": { "bp": 5000, "then": [ { "damage": { "school": "physical", "kind": "melee", "flat": 10 } } ] } } ],
+      "unlock_level": 1, "tags": ["melee"] }
+  ]
+}

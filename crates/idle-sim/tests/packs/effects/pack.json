@@ -1,0 +1,7 @@
+{
+  "id": "effects",
+  "version": 1,
+  "name": "Effect engine test layer",
+  "min_sim_version": 1,
+  "description": "Layered over content/base by idle-sim's abilities tests (task 1.3.2): auras and abilities content/base does not need yet."
+}

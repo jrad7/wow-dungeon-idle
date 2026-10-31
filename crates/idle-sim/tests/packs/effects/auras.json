@@ -1,0 +1,16 @@
+{
+  "kind": "aura",
+  "items": [
+    { "id": "aura:test.rival_shout", "name": "Rival Shout", "kind": "buff", "scope": "combat", "duration_ticks": 300, "unique_group": "party_ap",
+      "modifiers": [{ "stat_mult": { "stat": "attack_power", "bp": 500 } }], "tags": ["buff"] },
+    { "id": "aura:test.fire_ward", "name": "Fire Ward", "kind": "buff", "school": "fire", "scope": "combat", "duration_ticks": 300,
+      "modifiers": [{ "flag": { "flag": { "immune": "fire" } } }] },
+    { "id": "aura:test.frost_shield", "name": "Frost Shield", "kind": "buff", "school": "frost", "scope": "combat", "duration_ticks": 300,
+      "modifiers": [{ "absorb": { "school": "frost", "amount": 30 } }] },
+    { "id": "aura:test.soulbound", "name": "Soulbound", "kind": "debuff", "scope": "combat", "duration_ticks": 300,
+      "modifiers": [{ "flag": { "flag": "no_resurrect" } }, { "flag": { "flag": "cannot_flee" } }] },
+    { "id": "aura:test.once", "name": "Once", "kind": "hidden", "scope": "combat", "duration_ticks": 300, "stack_rule": "ignore" },
+    { "id": "aura:test.cheap", "name": "Cheap", "kind": "buff", "scope": "combat", "duration_ticks": 300,
+      "modifiers": [{ "cost_mod": { "bp": -5000 } }, { "cooldown_mod": { "bp": -5000 } }] }
+  ]
+}

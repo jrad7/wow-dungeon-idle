@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.3.1)
+## Surface (tasks 1.2.1–1.3.2)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -76,13 +76,32 @@ run, guild, progression, loot, policy, offline, save).
   `speed_bp`, clamped; `[COMBAT-001]`), and `resize_pool` (`[COMBAT-002]`).
   Callers pass the talent → trait → aura modifiers in order (task 1.3.3)
   and cache the block on the unit (task 1.4.1, `[COMBAT-003]`).
+- `combat` (crate-private; task 1.3.2 part) — `formulas` (spec 04 §3.5:
+  `damage`/`heal` as pure functions of `Inputs`, rolls passed in;
+  `variance_factor`, `crit_chance`, `mitigate`; `[COMBAT-030]`–`[COMBAT-032]`)
+  and `unit` (`Unit`, `Team`, `UnitState`, `AuraInstance`, `Combat`: the
+  fields the effect engine needs; setup and saving are task 1.4.1).
+- `abilities` (crate-private, task 1.3.2) — spec 05. `effects::execute`
+  interprets the closed `Effect` set against a `Scope` (caster, targets,
+  attacker, school, trigger depth; `[ABIL-010]`, `[ABIL-011]`); damage and
+  heal draw variance then crit from `combat` every time (`[COMBAT-032]`),
+  apply immunity and absorbs (oldest shield first), report overkill and
+  overheal. `Taunt`/`ModifyThreat` (1.4.2), `Conditional` (1.4.3), and
+  `Summon` return `EffectError::Unsupported { task }`. `auras::{apply,
+  remove, absorb}` (stack rules, `unique_group`, instance cap, dispel);
+  `modifiers::sum` and its typed queries (`[ABIL-027]`, once per stack);
+  `check`/`pay`/`resolve`/`execute` for an ability (`[ABIL-030]`: cost with
+  `CostMod`, cooldown with `CooldownMod`, targeting).
 - `hash` — `Digest` (`blake3:<hex>`), `canonical_json`, `digest`,
   `event_hash` (`[TEST-020]`).
 
 Tests: `src/rng/tests.rs` (isolation, per-run reseed, known answers, helper
 bounds and spread; `just test` also runs them with `sim-trace`), `src/policy/tests.rs` (default rule semantics per spec 06/07, totality on
 fuzzed choices, player and auto-pick resolution), `src/stats/tests.rs` (spec 04
-conversion and composition examples, adds-before-multipliers property), `src/tests.rs` (matrix in every phase, pause, system order,
+conversion and composition examples, adds-before-multipliers property),
+`src/combat/formulas.rs` (one table row per §3.5 step), `src/abilities/tests.rs`
+(each effect on a synthetic combat, against content/base plus the
+`tests/packs/effects` layer; HP-bounds property over 3000 random hits), `src/tests.rs` (matrix in every phase, pause, system order,
 snapshot purity, autosave), `tests/determinism.rs` (same script → same
 hashes, invalid command → unchanged hash). `just test-wasm` runs
 `tests/determinism.rs` natively and as `wasm32-wasip1` under Node

@@ -4,6 +4,11 @@
 //! auras.tick → atb.fill → cast.resolve → ai.select → action.resolve →
 //! death.resolve → victory/wipe check.
 
+#[allow(dead_code, reason = "called by the combat tick from task 1.4.1")]
+pub(crate) mod formulas;
+#[allow(dead_code, reason = "built by combat setup in task 1.4.1")]
+pub(crate) mod unit;
+
 use crate::Ctx;
 
 /// Step 3b: one combat tick.

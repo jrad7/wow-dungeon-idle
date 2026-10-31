@@ -7,7 +7,9 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::state::{Choice, ChoiceId, Tick};
+use idle_content::common::School;
+
+use crate::state::{Choice, ChoiceId, Tick, UnitId};
 
 /// One thing that happened, stamped with its tick and its order within the
 /// tick (`seq`, spec 03 §14 Q1).
@@ -21,11 +23,76 @@ pub struct Event {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub enum EventKind {
     /// A system needs input; the game pauses (spec 03 §6).
-    ChoiceRequested { choice: Choice },
+    ChoiceRequested {
+        choice: Choice,
+    },
     ChoiceResolved {
         choice: ChoiceId,
         option: u8,
         by: ResolvedBy,
+    },
+    // combat: what effects did (spec 05 `[ABIL-014]`, task 1.3.2)
+    /// `amount` is the damage that reached HP after absorbs, overkill
+    /// included; `overkill` is the part beyond 0 HP (`[COMBAT-033]`).
+    Damage {
+        source: UnitId,
+        target: UnitId,
+        amount: u32,
+        school: School,
+        crit: bool,
+        absorbed: u32,
+        overkill: u32,
+        /// Target HP after the hit.
+        hp: u32,
+    },
+    /// `amount` includes `overheal`.
+    Heal {
+        source: UnitId,
+        target: UnitId,
+        amount: u32,
+        school: School,
+        crit: bool,
+        overheal: u32,
+        /// Target HP after the heal.
+        hp: u32,
+    },
+    /// Aura ids are content id strings (`[DOM-031]`).
+    AuraApplied {
+        target: UnitId,
+        aura: String,
+        source: Option<UnitId>,
+        stacks: u8,
+        until: Option<Tick>,
+    },
+    AuraRefreshed {
+        target: UnitId,
+        aura: String,
+        source: Option<UnitId>,
+        stacks: u8,
+        until: Option<Tick>,
+    },
+    AuraRemoved {
+        target: UnitId,
+        aura: String,
+    },
+    ResourceChanged {
+        unit: UnitId,
+        delta: i32,
+        now: u32,
+    },
+    CastInterrupted {
+        unit: UnitId,
+    },
+    UnitFled {
+        unit: UnitId,
+    },
+    UnitResurrected {
+        unit: UnitId,
+        hp: u32,
+    },
+    /// An inactive unit (reinforcement) joins the fight (`Effect::Activate`).
+    UnitActivated {
+        unit: UnitId,
     },
 }
 

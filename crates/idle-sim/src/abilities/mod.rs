@@ -1,0 +1,212 @@
+//! Abilities, effects, auras, modifiers: spec 05. Tags: ABIL-010..014,
+//! ABIL-021, ABIL-022, ABIL-027, ABIL-030, ABIL-052.
+//!
+//! Combat calls in here and never applies damage or buffs itself (spec 04
+//! §2). An ability is used in two steps, because spec 04 §3.4 pays the
+//! cost when a cast *starts* and resolves it when the cast *ends*:
+//! [`check`] + [`pay`] at selection, [`resolve`] at resolution;
+//! [`execute`] does all three for an instant (`[ABIL-030]`).
+//!
+//! Task 1.3.2: the effect interpreter ([`effects`]), the formula inputs
+//! from modifiers ([`modifiers`]), and aura application ([`auras`]). The
+//! aura engine proper is task 1.3.3. `EffectCtx` works on a [`Combat`];
+//! holders outside combat (`[ABIL-050]`, boons on a `Hero`) arrive with
+//! 1.3.3/1.5.3.
+
+pub(crate) mod auras;
+pub(crate) mod effects;
+pub(crate) mod modifiers;
+
+#[cfg(test)]
+mod tests;
+
+use idle_content::ContentDb;
+use idle_content::abilities::{Targeting, UnitFlag, UsableState};
+use idle_content::key::AbilityKey;
+
+use crate::combat::formulas::BP;
+use crate::combat::unit::{Combat, Unit, UnitState};
+use crate::events::{EventBuffer, EventKind};
+use crate::rng::Rng;
+use crate::state::{Tick, UnitId};
+
+pub(crate) use effects::{EffectError, Scope};
+
+/// What the effect engine reads and writes.
+pub(crate) struct EffectCtx<'a> {
+    pub content: &'a ContentDb,
+    pub combat: &'a mut Combat,
+    /// Effect rolls use the `combat` stream (spec 05 §2).
+    pub rng: &'a mut Rng,
+    pub events: &'a mut EventBuffer,
+    pub now: Tick,
+}
+
+/// Why an ability cannot be used now (`[ABIL-030]`). Gambit selection
+/// (task 1.4.3) only offers usable abilities, so combat never sees these.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum ExecuteError {
+    #[error("caster state does not allow this ability")]
+    NotUsable,
+    #[error("ability on cooldown")]
+    OnCooldown,
+    #[error("cost exceeds the current resource")]
+    NotAffordable,
+    #[error("targets do not fit the ability's targeting")]
+    BadTargets,
+    #[error(transparent)]
+    Effect(#[from] EffectError),
+}
+
+/// The resource cost of `ability` for `unit` now: `amount + resource_max ×
+/// percent_bp / 10000`, scaled by Σ `CostMod` for its tags, at least 0.
+pub(crate) fn cost(content: &ContentDb, unit: &Unit, ability: AbilityKey) -> u32 {
+    let def = content.get(ability);
+    let raw = i64::from(def.cost.amount)
+        + i64::from(unit.stats.resource_max) * i64::from(def.cost.percent_bp) / BP;
+    let m = modifiers::cost_mod(content, unit, &def.tags);
+    let v = raw.saturating_mul((BP + m).max(0)) / BP;
+    u32::try_from(v.max(0)).unwrap_or(u32::MAX)
+}
+
+fn usable_state(state: UnitState) -> UsableState {
+    match state {
+        UnitState::Ready => UsableState::Ready,
+        UnitState::Casting { .. } => UsableState::Casting,
+        UnitState::Dead => UsableState::Dead,
+        UnitState::Fled => UsableState::Fled,
+    }
+}
+
+fn targets_fit(
+    ctx: &EffectCtx<'_>,
+    caster: &Unit,
+    targeting: Targeting,
+    targets: &[UnitId],
+) -> bool {
+    let unit = |id: UnitId| ctx.combat.unit(id);
+    let on_side = |u: &Unit, allies: bool| (u.team == caster.team) == allies;
+    let targetable = |u: &Unit| {
+        u.alive()
+            && !u.inactive
+            && (u.id == caster.id
+                || !modifiers::has_flag(ctx.content, u, |f| f == UnitFlag::Untargetable))
+    };
+    let allies = |side| side == idle_content::abilities::Side::Allies;
+    match targeting {
+        Targeting::SelfOnly => targets == [caster.id],
+        Targeting::Single { side } => match targets {
+            [t] => unit(*t).is_some_and(|u| targetable(u) && on_side(u, allies(side))),
+            _ => false,
+        },
+        Targeting::Side { side, max } => {
+            !targets.is_empty()
+                && (max == 0 || targets.len() <= usize::from(max))
+                && targets
+                    .iter()
+                    .all(|&t| unit(t).is_some_and(|u| targetable(u) && on_side(u, allies(side))))
+        }
+        Targeting::DeadAlly => match targets {
+            [t] => unit(*t).is_some_and(|u| u.team == caster.team && u.state == UnitState::Dead),
+            _ => false,
+        },
+    }
+}
+
+/// Whether `caster` may use `ability` on `targets` now: state in
+/// `usable_while`, off cooldown, affordable (`[COMBAT-040]`), targets fit.
+pub(crate) fn check(
+    ctx: &EffectCtx<'_>,
+    caster: UnitId,
+    ability: AbilityKey,
+    targets: &[UnitId],
+) -> Result<(), ExecuteError> {
+    let def = ctx.content.get(ability);
+    let unit = ctx.combat.unit(caster).ok_or(ExecuteError::NotUsable)?;
+    if !def.usable_while.contains(&usable_state(unit.state)) {
+        return Err(ExecuteError::NotUsable);
+    }
+    if unit
+        .cooldowns
+        .get(&ability)
+        .is_some_and(|&ready| ctx.now < ready)
+    {
+        return Err(ExecuteError::OnCooldown);
+    }
+    let price = cost(ctx.content, unit, ability);
+    if price > 0 {
+        let pays = def
+            .cost
+            .resource
+            .is_some_and(|r| unit.resource_kind == Some(r));
+        if !pays || unit.resource < price {
+            return Err(ExecuteError::NotAffordable);
+        }
+    }
+    if !targets_fit(ctx, unit, def.targeting, targets) {
+        return Err(ExecuteError::BadTargets);
+    }
+    Ok(())
+}
+
+/// Pays the cost (emitting `ResourceChanged` if it is above 0) and starts
+/// the cooldown, scaled by Σ `CooldownMod`. Call after [`check`].
+pub(crate) fn pay(ctx: &mut EffectCtx<'_>, caster: UnitId, ability: AbilityKey) {
+    let content = ctx.content;
+    let def = content.get(ability);
+    let Some(unit) = ctx.combat.unit_mut(caster) else {
+        return;
+    };
+    let price = cost(content, unit, ability);
+    let cd = i64::from(def.cooldown_ticks)
+        .saturating_mul((BP + modifiers::cooldown_mod(content, unit, &def.tags)).max(0))
+        / BP;
+    if cd > 0 {
+        let ready = Tick(ctx.now.0.saturating_add(u64::try_from(cd).unwrap_or(0)));
+        unit.cooldowns.insert(ability, ready);
+    }
+    if price > 0 {
+        unit.resource = unit.resource.saturating_sub(price);
+        let now = unit.resource;
+        ctx.events.emit(
+            ctx.now,
+            EventKind::ResourceChanged {
+                unit: caster,
+                delta: -i32::try_from(price).unwrap_or(i32::MAX),
+                now,
+            },
+        );
+    }
+}
+
+/// Runs the ability's effects from `caster` on `targets` (`[ABIL-011]`).
+pub(crate) fn resolve(
+    ctx: &mut EffectCtx<'_>,
+    caster: UnitId,
+    ability: AbilityKey,
+    targets: Vec<UnitId>,
+) -> Result<(), EffectError> {
+    let def = ctx.content.get(ability);
+    let scope = Scope {
+        caster,
+        targets,
+        attacker: None,
+        school: def.school,
+        depth: 0,
+    };
+    effects::execute_all(ctx, &def.effects, &scope)
+}
+
+/// `[ABIL-030]`: validate, pay, start the cooldown, resolve. On `Err` from
+/// [`check`] nothing happens.
+pub(crate) fn execute(
+    ctx: &mut EffectCtx<'_>,
+    caster: UnitId,
+    ability: AbilityKey,
+    targets: Vec<UnitId>,
+) -> Result<(), ExecuteError> {
+    check(ctx, caster, ability, &targets)?;
+    pay(ctx, caster, ability);
+    resolve(ctx, caster, ability, targets)?;
+    Ok(())
+}
