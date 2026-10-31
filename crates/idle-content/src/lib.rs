@@ -30,6 +30,8 @@ mod refs;
 pub mod run;
 pub mod tuning;
 mod validate;
+#[cfg(test)]
+mod validate_coverage;
 
 pub use abilities::{AbilityDef, AuraDef, Effect, Modifier};
 pub use classes::{ClassDef, SpecDef};

@@ -24,6 +24,10 @@ pub struct ContentError {
     /// A path inside the item (`effects[0].damage.school`), when known.
     pub field: Option<String>,
     pub message: String,
+    /// The `validate.rs`/`load.rs` line that raised it, for the
+    /// validator-coverage test (task 1.1.8). Test builds only.
+    #[cfg(test)]
+    pub(crate) site: (&'static str, u32),
 }
 
 impl ContentError {
@@ -56,6 +60,7 @@ pub(crate) struct Diagnostics {
 }
 
 impl Diagnostics {
+    #[track_caller]
     pub(crate) fn push(
         &mut self,
         severity: Severity,
@@ -70,6 +75,11 @@ impl Diagnostics {
             id: id.map(str::to_owned),
             field,
             message: message.into(),
+            #[cfg(test)]
+            site: {
+                let at = std::panic::Location::caller();
+                (at.file(), at.line())
+            },
         });
     }
 }
