@@ -1,0 +1,279 @@
+//! Stat composition and item stat conversion: spec 04 §3.1–§3.3. Tags:
+//! COMBAT-001, COMBAT-002, COMBAT-010, COMBAT-011.
+//!
+//! A unit's [`StatBlock`] is [`compose`]d from its sources in a fixed order:
+//! base by level ([`class_base`], [`creature_base`]), gear ([`gear`], the sum
+//! of [`convert_item`] over equipped items), then the `Modifier`s of its
+//! talent, trait, and aura effects in that order. The aura engine (task
+//! 1.3.3) gathers those modifiers; combat (task 1.4.1) caches the result on
+//! the unit and recomposes on aura, equipment, and level changes
+//! (`[COMBAT-003]`), resizing pools with [`resize_pool`].
+
+#[cfg(test)]
+mod tests;
+
+use idle_content::ContentDb;
+use idle_content::abilities::Modifier;
+use idle_content::classes::ClassDef;
+use idle_content::common::{BaseStats, Stat};
+use idle_content::key::SpecKey;
+use idle_content::progression::ItemDef;
+use idle_content::run::CreatureDef;
+use idle_content::tuning::{CombatTuning, ConversionGroup, StatConversionTuning};
+use serde::{Deserialize, Serialize};
+
+/// The composed stats of a unit (spec 04 §3.1, ADR-0003). `speed_bp` is
+/// derived: `10000 + haste_bp + Σ AtbRate`, clamped to the tuning bounds.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub struct StatBlock {
+    pub health: u32,
+    pub resource_max: u32,
+    pub attack_power: u32,
+    pub spell_power: u32,
+    pub armor: u32,
+    pub haste_bp: i32,
+    pub crit_bp: i32,
+    pub speed_bp: i32,
+}
+
+/// Flat stat additions from gear (spec 04 §3.3). `regen_bp` is the
+/// `spirit_regen_bp` term of mana regen (§3.6), not a `StatBlock` field.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub struct StatAdds {
+    pub health: i32,
+    pub resource_max: i32,
+    pub attack_power: i32,
+    pub spell_power: i32,
+    pub armor: i32,
+    pub haste_bp: i32,
+    pub crit_bp: i32,
+    pub regen_bp: i32,
+}
+
+impl StatAdds {
+    fn get(&self, stat: Stat) -> i32 {
+        match stat {
+            Stat::Health => self.health,
+            Stat::ResourceMax => self.resource_max,
+            Stat::AttackPower => self.attack_power,
+            Stat::SpellPower => self.spell_power,
+            Stat::Armor => self.armor,
+            Stat::HasteBp => self.haste_bp,
+            Stat::CritBp => self.crit_bp,
+        }
+    }
+}
+
+impl std::ops::Add for StatAdds {
+    type Output = StatAdds;
+
+    fn add(self, o: StatAdds) -> StatAdds {
+        StatAdds {
+            health: self.health.saturating_add(o.health),
+            resource_max: self.resource_max.saturating_add(o.resource_max),
+            attack_power: self.attack_power.saturating_add(o.attack_power),
+            spell_power: self.spell_power.saturating_add(o.spell_power),
+            armor: self.armor.saturating_add(o.armor),
+            haste_bp: self.haste_bp.saturating_add(o.haste_bp),
+            crit_bp: self.crit_bp.saturating_add(o.crit_bp),
+            regen_bp: self.regen_bp.saturating_add(o.regen_bp),
+        }
+    }
+}
+
+impl std::iter::Sum for StatAdds {
+    fn sum<I: Iterator<Item = StatAdds>>(iter: I) -> StatAdds {
+        iter.fold(StatAdds::default(), |a, b| a + b)
+    }
+}
+
+const STATS: [Stat; 7] = [
+    Stat::Health,
+    Stat::ResourceMax,
+    Stat::AttackPower,
+    Stat::SpellPower,
+    Stat::Armor,
+    Stat::HasteBp,
+    Stat::CritBp,
+];
+
+fn base_value(base: &BaseStats, stat: Stat) -> i64 {
+    match stat {
+        Stat::Health => base.health.into(),
+        Stat::ResourceMax => base.resource_max.into(),
+        Stat::AttackPower => base.attack_power.into(),
+        Stat::SpellPower => base.spell_power.into(),
+        Stat::Armor => base.armor.into(),
+        Stat::HasteBp => base.haste_bp.into(),
+        Stat::CritBp => base.crit_bp.into(),
+    }
+}
+
+/// Step 1 for heroes: the class's base-stat row for `level` (spec 08
+/// `[PROG-004]`). The validator guarantees a row for every level up to the
+/// cap; past the table the last row at or below `level` is used.
+pub fn class_base(class: &ClassDef, level: u8) -> BaseStats {
+    class
+        .base_stats
+        .iter()
+        .rev()
+        .find(|row| row.level <= level)
+        .or(class.base_stats.first())
+        .map(|row| row.stats.clone())
+        .unwrap_or_default()
+}
+
+/// Step 1 for creatures: `CreatureDef.stats` as authored. Spec 04 §3.2 says
+/// "scaled to level" without a rule; until ADR-0011 is decided the authored
+/// stats apply at every level in the creature's range.
+pub fn creature_base(creature: &CreatureDef, _level: u8) -> BaseStats {
+    creature.stats.clone()
+}
+
+/// The `stat_conversion` group of a spec: a spec-id match wins over a
+/// class-id match (`[COMBAT-010]`). The validator rejects content where
+/// this is not exactly one group, so `None` means unvalidated content.
+pub fn conversion_group(content: &ContentDb, spec: SpecKey) -> Option<&ConversionGroup> {
+    let groups = &content.tuning().stat_conversion.groups;
+    let spec_id = content.table().id_of(spec);
+    let class_id = content.table().id_of(content.spec_class(spec));
+    let mut by_spec = groups
+        .values()
+        .filter(|g| g.specs.iter().any(|s| s.as_str() == spec_id));
+    let mut by_class = groups
+        .values()
+        .filter(|g| g.classes.iter().any(|c| c.as_str() == class_id));
+    by_spec.next().or_else(|| by_class.next())
+}
+
+/// `source * rate / 100`, truncated toward zero: every `*_to_*` rate is
+/// per 100 of its source stat (spec 04 §3.3).
+fn per100(source: i32, rate: i32) -> i64 {
+    i64::from(source) * i64::from(rate) / 100
+}
+
+fn sat(v: i64) -> i32 {
+    i32::try_from(v).unwrap_or(if v < 0 { i32::MIN } else { i32::MAX })
+}
+
+/// Converts an item's raw WoW stats into the stat model for one
+/// conversion group (`[COMBAT-011]`: the only place this happens; item
+/// scoring in spec 08 reuses it). Each term truncates on its own.
+/// `dps_x100` is weapon DPS × 100, so its rate applies per 100 DPS × 100.
+/// `haste_bp` is already in the model's unit; `mp5`/`hp5` have no rate in
+/// spec 04 §3.3 and convert to nothing (ADR-0011).
+pub fn convert_item(
+    item: &ItemDef,
+    group: &ConversionGroup,
+    table: &StatConversionTuning,
+) -> StatAdds {
+    let r = &item.raw;
+    StatAdds {
+        health: sat(per100(r.sta, group.sta_to_health)),
+        resource_max: sat(per100(r.intellect, group.int_to_mana)),
+        attack_power: sat(per100(r.str, group.str_to_ap)
+            + per100(r.agi, group.agi_to_ap)
+            + i64::from(r.dps_x100) * i64::from(table.weapon_dps_to_ap) / 10000),
+        spell_power: sat(per100(r.intellect, group.int_to_sp)
+            + per100(r.spell_power, table.item_spell_damage_to_sp)
+            + per100(r.healing, table.item_healing_to_sp)),
+        armor: sat(per100(r.agi, group.agi_to_armor) + per100(r.armor, table.item_armor_to_armor)),
+        haste_bp: r.haste_bp,
+        crit_bp: sat(per100(r.agi, group.agi_to_crit_bp)
+            + per100(r.crit_bp, table.item_crit_rating_to_crit_bp)),
+        regen_bp: sat(per100(r.spirit, group.spi_to_regen_bp)),
+    }
+}
+
+/// Step 2: the summed conversion of a hero's equipped items. Panics only on
+/// content the validator rejects (a spec without a group, `[COMBAT-010]`).
+pub fn gear<'a>(
+    content: &ContentDb,
+    spec: SpecKey,
+    items: impl IntoIterator<Item = &'a ItemDef>,
+) -> StatAdds {
+    let group = conversion_group(content, spec).expect("validated: every spec has a group");
+    let table = &content.tuning().stat_conversion;
+    items
+        .into_iter()
+        .map(|item| convert_item(item, group, table))
+        .sum()
+}
+
+/// Composes a `StatBlock` (`[COMBAT-001]`): `base + gear`, plus every
+/// `StatAdd`, then each `StatMult` as a `(10000 + bp) / 10000` factor in
+/// list order, truncating toward zero at each factor. `modifiers` holds the
+/// talent, trait, then aura modifiers in application order; kinds other
+/// than `StatAdd`, `StatMult`, and `AtbRate` belong to other systems and are
+/// skipped. A factor below zero counts as zero; `u32` stats clamp at 0,
+/// `health` at 1. `speed_bp = 10000 + haste_bp + Σ AtbRate`, clamped to
+/// `[atb_speed_min_bp, atb_speed_max_bp]` (spec 04 §3.4, spec 05 §4).
+pub fn compose<'a>(
+    base: &BaseStats,
+    gear: &StatAdds,
+    modifiers: impl IntoIterator<Item = &'a Modifier> + Clone,
+    tuning: &CombatTuning,
+) -> StatBlock {
+    let value = |stat: Stat| -> i64 {
+        let mut v = base_value(base, stat) + i64::from(gear.get(stat));
+        for m in modifiers.clone() {
+            if let Modifier::StatAdd { stat: s, amount } = m
+                && *s == stat
+            {
+                v += i64::from(*amount);
+            }
+        }
+        for m in modifiers.clone() {
+            if let Modifier::StatMult { stat: s, bp } = m
+                && *s == stat
+            {
+                v = v * (10000 + i64::from(*bp)).max(0) / 10000;
+            }
+        }
+        v
+    };
+    let [
+        health,
+        resource_max,
+        attack_power,
+        spell_power,
+        armor,
+        haste_bp,
+        crit_bp,
+    ] = STATS.map(value);
+    let u = |v: i64| u32::try_from(v.max(0)).unwrap_or(u32::MAX);
+    let haste_bp = sat(haste_bp);
+    let atb_rate: i64 = modifiers
+        .into_iter()
+        .filter_map(|m| match m {
+            Modifier::AtbRate { bp } => Some(i64::from(*bp)),
+            _ => None,
+        })
+        .sum();
+    let speed = (10000 + i64::from(haste_bp) + atb_rate).clamp(
+        i64::from(tuning.atb_speed_min_bp),
+        i64::from(tuning.atb_speed_max_bp),
+    );
+    StatBlock {
+        health: u(health).max(1),
+        resource_max: u(resource_max),
+        attack_power: u(attack_power),
+        spell_power: u(spell_power),
+        armor: u(armor),
+        haste_bp,
+        crit_bp: sat(crit_bp),
+        speed_bp: sat(speed),
+    }
+}
+
+/// The current value of a pool (HP or resource) after its max changes from
+/// `old_max` to `new_max` (`[COMBAT-002]`): a rise adds the same amount to
+/// the current value, so the missing amount is kept; a fall leaves the
+/// current value alone unless it is above the new max, where it clamps.
+pub fn resize_pool(current: u32, old_max: u32, new_max: u32) -> u32 {
+    if new_max > old_max {
+        current.saturating_add(new_max - old_max).min(new_max)
+    } else {
+        current.min(new_max)
+    }
+}

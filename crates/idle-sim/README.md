@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.2.3)
+## Surface (tasks 1.2.1–1.3.1)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -64,12 +64,25 @@ run, guild, progression, loot, policy, offline, save).
   cost, candidate); the game side is `DecisionFacts`. With auto-pick on,
   `tick()` runs only if the policy can resolve the pending choice, so the
   clock never runs past a waiting choice (`[SIM-002]`).
+- `stats` (task 1.3.1) — spec 04 §3.1–§3.3. `StatBlock` (seven stats plus
+  derived `speed_bp`), `StatAdds` (flat adds plus spirit `regen_bp`).
+  `conversion_group(content, spec)` (spec id beats class, `[COMBAT-010]`),
+  `convert_item(item, group, table)` (the only raw-stat conversion; every
+  rate per 100 of its source, each term truncated, `[COMBAT-011]`),
+  `gear(content, spec, items)`, `class_base(class, level)`,
+  `creature_base(creature, level)` (authored stats until ADR-0011),
+  `compose(base, gear, modifiers, tuning)` (adds before multipliers, one
+  truncating factor per `StatMult` in list order; `AtbRate` feeds
+  `speed_bp`, clamped; `[COMBAT-001]`), and `resize_pool` (`[COMBAT-002]`).
+  Callers pass the talent → trait → aura modifiers in order (task 1.3.3)
+  and cache the block on the unit (task 1.4.1, `[COMBAT-003]`).
 - `hash` — `Digest` (`blake3:<hex>`), `canonical_json`, `digest`,
   `event_hash` (`[TEST-020]`).
 
 Tests: `src/rng/tests.rs` (isolation, per-run reseed, known answers, helper
 bounds and spread; `just test` also runs them with `sim-trace`), `src/policy/tests.rs` (default rule semantics per spec 06/07, totality on
-fuzzed choices, player and auto-pick resolution), `src/tests.rs` (matrix in every phase, pause, system order,
+fuzzed choices, player and auto-pick resolution), `src/stats/tests.rs` (spec 04
+conversion and composition examples, adds-before-multipliers property), `src/tests.rs` (matrix in every phase, pause, system order,
 snapshot purity, autosave), `tests/determinism.rs` (same script → same
 hashes, invalid command → unchanged hash). `just test-wasm` runs
 `tests/determinism.rs` natively and as `wasm32-wasip1` under Node

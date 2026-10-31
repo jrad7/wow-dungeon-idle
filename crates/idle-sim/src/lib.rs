@@ -18,6 +18,7 @@ pub mod hash;
 pub mod rng;
 pub mod snapshot;
 pub mod state;
+pub mod stats;
 
 mod combat;
 mod policy;
