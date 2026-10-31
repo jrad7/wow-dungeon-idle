@@ -1,0 +1,13 @@
+{
+  "kind": "party_spec",
+  "items": [
+    {
+      "id": "party_spec:fresh_min_level",
+      "level": "dungeon_min",
+      "gear": "starter",
+      "members": "random_faction_default",
+      "faction": "horde",
+      "composition": null
+    }
+  ]
+}

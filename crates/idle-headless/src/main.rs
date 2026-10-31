@@ -1,15 +1,18 @@
 //! Headless CLI over the simulation: play, run, replay, simulate, validate,
 //! schema. Implements spec 01 §4.6; subcommands arrive with Phase 1 tasks
 //! 1.1–1.9 (`../planning/backlog/phase-1.md`). Tag: ARCH-050.
-//! `run` and `replay` live in [`run`].
+//! `run` and `replay` live in [`run`]; `simulate` in [`simulate`]; the
+//! balance tools in [`balance`].
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
 
+mod balance;
 mod play;
 mod run;
+mod simulate;
 
 const USAGE: &str = "usage: idle-headless <subcommand>
   play [--seed N] [--load FILE] [--save FILE] [--instant] [--content DIR]
@@ -23,6 +26,17 @@ const USAGE: &str = "usage: idle-headless <subcommand>
   replay [--events] [--explain] [--update] [--content DIR] SCRIPT...
                                    re-run recorded scripts, print each one's hashes and golden
                                    status (exit 1 on a mismatch); --update rewrites expect
+  simulate --dungeon ID --party-spec FILE|ID [--runs N] [--seed-base N] [--modifiers none|ID]
+      [--jobs N] [--out FILE] [--table] [--dump-runs FILE] [--presets DIR] [--content DIR]
+                                   mass-simulate runs of a party preset, print (or write) the
+                                   aggregate balance report; --table prints it as text
+  balance-check [--reports DIR] [--targets FILE] [--content DIR] [--strict]
+                                   compare the latest report per dungeon and preset to the
+                                   targets; exit 1 only with --strict and a miss
+  balance-diff A B [--targets FILE] [--content DIR]
+                                   per-metric delta of two reports with target bands
+  balance-verify REPORT [--presets DIR] [--content DIR] [--jobs N]
+                                   re-run a report's simulation and require the same numbers
   schema [--out DIR]               write one JSON Schema per content kind (default: schemas/)
   validate [--strict] PACK_DIR...  load and validate content packs, later packs layered over earlier
   offline --save FILE --elapsed DUR [--content DIR] [--out FILE]
@@ -47,6 +61,10 @@ fn main() -> ExitCode {
         Some("play") => play::play(&args[1..]),
         Some("run") => run::run(&args[1..]),
         Some("replay") => return run::replay(&args[1..]),
+        Some("simulate") => simulate::simulate(&args[1..]),
+        Some("balance-check") => return balance::check(&args[1..]),
+        Some("balance-diff") => balance::diff(&args[1..]),
+        Some("balance-verify") => return balance::verify(&args[1..]),
         Some(cmd) => {
             eprintln!("idle-headless: unknown subcommand `{cmd}`\n{USAGE}");
             return ExitCode::from(EXIT_USAGE);

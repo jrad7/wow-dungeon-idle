@@ -1,0 +1,471 @@
+//! `balance-check`, `balance-diff`, `balance-verify`: spec 12 §3.6. Tags:
+//! TEST-051, TEST-052, TEST-053.
+//!
+//! Targets (`balance/targets.json`, `kind: balance_targets`) name a
+//! report metric by JSON path. Two path endings are derived, not stored:
+//! `<map>.max_share_bp` (the largest entry's share of the map's sum, e.g.
+//! `wipe_by_node.max_share_bp`) and `<by_spec>.dps_spread_bp` (max − min
+//! share among the damage-role specs, roles from content).
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use anyhow::{Context, Result, bail};
+use idle_content::ContentDb;
+use idle_content::common::Role;
+use idle_content::id::SpecId;
+use serde::Deserialize;
+use serde_json::Value;
+
+use crate::run::load_content;
+use crate::simulate::{Report, Setup, find_preset, simulate_report};
+use crate::{EXIT_USAGE, USAGE};
+
+#[derive(Deserialize, Clone, Debug)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Target {
+    pub id: String,
+    #[serde(default)]
+    pub dungeon: Option<String>,
+    #[serde(default)]
+    pub preset: Option<String>,
+    pub metric: String,
+    #[serde(default)]
+    pub min: Option<f64>,
+    #[serde(default)]
+    pub max: Option<f64>,
+    /// Checked by the determinism tests, not by a report (spec 12 §3.3).
+    #[serde(default)]
+    pub exact: Option<bool>,
+}
+
+#[derive(Deserialize)]
+struct TargetsFile {
+    kind: String,
+    items: Vec<Target>,
+}
+
+fn read_targets(file: &Path) -> Result<Vec<Target>> {
+    let text =
+        std::fs::read_to_string(file).with_context(|| format!("reading {}", file.display()))?;
+    let parsed: TargetsFile =
+        serde_json::from_str(&text).with_context(|| format!("parsing {}", file.display()))?;
+    if parsed.kind != "balance_targets" {
+        bail!(
+            "{}: kind is `{}`, not `balance_targets`",
+            file.display(),
+            parsed.kind
+        );
+    }
+    Ok(parsed.items)
+}
+
+fn read_report(file: &Path) -> Result<Value> {
+    let text =
+        std::fs::read_to_string(file).with_context(|| format!("reading {}", file.display()))?;
+    serde_json::from_str(&text).with_context(|| format!("parsing {}", file.display()))
+}
+
+/// The latest report (by `generated`, then file name) per (dungeon,
+/// party spec) in `dir`; files that are not reports are skipped.
+fn latest_reports(dir: &Path) -> Result<BTreeMap<(String, String), (PathBuf, Value)>> {
+    let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
+        .with_context(|| format!("reading {}", dir.display()))?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "json"))
+        .collect();
+    files.sort();
+    let mut latest: BTreeMap<(String, String), (PathBuf, Value)> = BTreeMap::new();
+    for file in files {
+        let report = read_report(&file)?;
+        let (Some(d), Some(p), Some(g)) = (
+            report["dungeon"].as_str(),
+            report["party_spec"].as_str(),
+            report["generated"].as_str(),
+        ) else {
+            continue;
+        };
+        let key = (d.to_owned(), p.to_owned());
+        let newer = latest
+            .get(&key)
+            .is_none_or(|(_, old)| old["generated"].as_str().unwrap_or("") <= g);
+        if newer {
+            latest.insert(key, (file, report));
+        }
+    }
+    Ok(latest)
+}
+
+fn matches(pattern: Option<&str>, value: &str) -> bool {
+    pattern.is_none_or(|p| p == "*" || p == value)
+}
+
+/// Resolves `metric` in `report`, including the derived endings.
+pub(crate) fn metric(report: &Value, path: &str, db: &ContentDb) -> Option<f64> {
+    let parts: Vec<&str> = path.split('.').collect();
+    let mut node = report;
+    for (i, part) in parts.iter().enumerate() {
+        match node.get(part) {
+            Some(next) => node = next,
+            None if i + 1 == parts.len() => {
+                let map = node.as_object()?;
+                let values = |only_dps: bool| -> Vec<f64> {
+                    map.iter()
+                        .filter(|(k, _)| {
+                            !only_dps
+                                || SpecId::new(k)
+                                    .ok()
+                                    .and_then(|s| db.by_id(&s))
+                                    .is_some_and(|s| s.role == Role::Dps)
+                        })
+                        .filter_map(|(_, v)| v.as_f64())
+                        .collect()
+                };
+                return match *part {
+                    "max_share_bp" => {
+                        let v = values(false);
+                        let sum: f64 = v.iter().sum();
+                        let max = v.iter().copied().fold(0.0, f64::max);
+                        Some(if sum > 0.0 {
+                            (max * 10_000.0 / sum).floor()
+                        } else {
+                            0.0
+                        })
+                    }
+                    "dps_spread_bp" => {
+                        let v = values(true);
+                        if v.is_empty() {
+                            return None;
+                        }
+                        let max = v.iter().copied().fold(f64::MIN, f64::max);
+                        let min = v.iter().copied().fold(f64::MAX, f64::min);
+                        Some(max - min)
+                    }
+                    _ => None,
+                };
+            }
+            None => return None,
+        }
+    }
+    node.as_f64()
+}
+
+fn band(t: &Target) -> String {
+    let n = |v: Option<f64>| v.map_or("-".to_owned(), |v| format!("{v}"));
+    format!("[{}, {}]", n(t.min), n(t.max))
+}
+
+fn in_band(t: &Target, v: f64) -> bool {
+    t.min.is_none_or(|m| v >= m) && t.max.is_none_or(|m| v <= m)
+}
+
+/// `balance-check [--reports DIR] [--targets FILE] [--content DIR]
+/// [--strict]`: one line per (target, matching report): `pass`, `warn`
+/// (outside the band), `missing` (no report, or the report lacks the
+/// metric), `skip` (`exact` targets, proven by tests). Exit 0 unless
+/// `--strict` and anything warned or was missing (`[TEST-051]`).
+pub(crate) fn check(args: &[String]) -> ExitCode {
+    match check_inner(args) {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::FAILURE,
+        Err(err) => {
+            eprintln!("idle-headless: {err:#}");
+            ExitCode::from(EXIT_USAGE)
+        }
+    }
+}
+
+fn check_inner(args: &[String]) -> Result<bool> {
+    let mut reports = PathBuf::from("balance/reports");
+    let mut targets = PathBuf::from("balance/targets.json");
+    let mut content = PathBuf::from("content/base");
+    let mut strict = false;
+    let mut it = args.iter();
+    while let Some(flag) = it.next() {
+        if flag == "--strict" {
+            strict = true;
+            continue;
+        }
+        let value = it
+            .next()
+            .with_context(|| format!("balance-check: `{flag}` needs a value\n{USAGE}"))?;
+        match flag.as_str() {
+            "--reports" => reports = PathBuf::from(value),
+            "--targets" => targets = PathBuf::from(value),
+            "--content" => content = PathBuf::from(value),
+            _ => bail!("balance-check: unknown flag `{flag}`\n{USAGE}"),
+        }
+    }
+    let db = load_content(&content)?;
+    let targets = read_targets(&targets)?;
+    let latest = latest_reports(&reports)?;
+    let (mut pass, mut warn, mut missing, mut skip) = (0, 0, 0, 0);
+    for t in &targets {
+        if t.exact.is_some() {
+            println!(
+                "skip    {:<28} {} (exact: checked by the determinism tests)",
+                t.id, t.metric
+            );
+            skip += 1;
+            continue;
+        }
+        let hits: Vec<_> = latest
+            .iter()
+            .filter(|((d, p), _)| {
+                matches(t.dungeon.as_deref(), d) && matches(t.preset.as_deref(), p)
+            })
+            .collect();
+        if hits.is_empty() {
+            println!(
+                "missing {:<28} {} {} {}: no report",
+                t.id,
+                t.dungeon.as_deref().unwrap_or("*"),
+                t.preset.as_deref().unwrap_or("*"),
+                t.metric
+            );
+            missing += 1;
+            continue;
+        }
+        for ((d, p), (_, report)) in hits {
+            match metric(report, &t.metric, &db) {
+                Some(v) if in_band(t, v) => {
+                    println!(
+                        "pass    {:<28} {d} {p} {} = {v} {}",
+                        t.id,
+                        t.metric,
+                        band(t)
+                    );
+                    pass += 1;
+                }
+                Some(v) => {
+                    println!(
+                        "warn    {:<28} {d} {p} {} = {v} {}",
+                        t.id,
+                        t.metric,
+                        band(t)
+                    );
+                    warn += 1;
+                }
+                None => {
+                    println!(
+                        "missing {:<28} {d} {p} {}: not in the report",
+                        t.id, t.metric
+                    );
+                    missing += 1;
+                }
+            }
+        }
+    }
+    println!("balance-check: {pass} pass, {warn} warn, {missing} missing, {skip} skip");
+    Ok(!strict || (warn == 0 && missing == 0))
+}
+
+/// Every numeric leaf of a report by path, except the wall-clock fields.
+fn leaves(v: &Value, prefix: &str, out: &mut BTreeMap<String, f64>) {
+    match v {
+        Value::Object(map) => {
+            for (k, v) in map {
+                if prefix.is_empty() && (k == "elapsed_wall_ms" || k == "seed_base" || k == "runs")
+                {
+                    continue;
+                }
+                let path = if prefix.is_empty() {
+                    k.clone()
+                } else {
+                    format!("{prefix}.{k}")
+                };
+                leaves(v, &path, out);
+            }
+        }
+        Value::Number(n) => {
+            if let Some(f) = n.as_f64() {
+                out.insert(prefix.to_owned(), f);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// `balance-diff A B [--targets FILE] [--content DIR]` (`[TEST-053]`):
+/// per metric, A, B, the delta, and B's target band if one names it.
+pub(crate) fn diff(args: &[String]) -> Result<()> {
+    let mut targets = PathBuf::from("balance/targets.json");
+    let mut content = PathBuf::from("content/base");
+    let mut files = Vec::new();
+    let mut it = args.iter();
+    while let Some(arg) = it.next() {
+        match arg.as_str() {
+            "--targets" => targets = PathBuf::from(it.next().context("`--targets` needs a value")?),
+            "--content" => content = PathBuf::from(it.next().context("`--content` needs a value")?),
+            flag if flag.starts_with('-') => bail!("balance-diff: unknown flag `{flag}`\n{USAGE}"),
+            file => files.push(PathBuf::from(file)),
+        }
+    }
+    let [a, b] = files.as_slice() else {
+        bail!("balance-diff: expected two reports\n{USAGE}");
+    };
+    let (ra, rb) = (read_report(a)?, read_report(b)?);
+    let targets = if targets.is_file() {
+        read_targets(&targets)?
+    } else {
+        Vec::new()
+    };
+    let db = load_content(&content)?;
+    let mut la = BTreeMap::new();
+    let mut lb = BTreeMap::new();
+    leaves(&ra, "", &mut la);
+    leaves(&rb, "", &mut lb);
+    let bands: Vec<&Target> = targets
+        .iter()
+        .filter(|t| {
+            t.exact.is_none()
+                && matches(t.dungeon.as_deref(), rb["dungeon"].as_str().unwrap_or(""))
+                && matches(t.preset.as_deref(), rb["party_spec"].as_str().unwrap_or(""))
+        })
+        .collect();
+    println!(
+        "a: {} ({} {}, {} runs)",
+        a.display(),
+        ra["dungeon"],
+        ra["party_spec"],
+        ra["runs"]
+    );
+    println!(
+        "b: {} ({} {}, {} runs)",
+        b.display(),
+        rb["dungeon"],
+        rb["party_spec"],
+        rb["runs"]
+    );
+    println!(
+        "{:<56} {:>12} {:>12} {:>12}  target",
+        "metric", "a", "b", "delta"
+    );
+    let mut paths: Vec<&String> = la.keys().chain(lb.keys()).collect();
+    paths.sort();
+    paths.dedup();
+    let show = |v: Option<&f64>| v.map_or("-".to_owned(), |v| format!("{v}"));
+    for path in paths {
+        let (va, vb) = (la.get(path), lb.get(path));
+        let delta = match (va, vb) {
+            (Some(x), Some(y)) => format!("{:+}", ((y - x) * 1000.0).round() / 1000.0),
+            _ => "-".to_owned(),
+        };
+        let target = bands
+            .iter()
+            .find(|t| &t.metric == path)
+            .map(|t| {
+                let status = vb.map_or("", |v| if in_band(t, *v) { " pass" } else { " warn" });
+                format!("{}{status}", band(t))
+            })
+            .unwrap_or_default();
+        println!(
+            "{path:<56} {:>12} {:>12} {delta:>12}  {target}",
+            show(va),
+            show(vb)
+        );
+    }
+    // Derived target metrics are not leaves; show them too.
+    for t in bands
+        .iter()
+        .filter(|t| !la.contains_key(&t.metric) && !lb.contains_key(&t.metric))
+    {
+        let (va, vb) = (metric(&ra, &t.metric, &db), metric(&rb, &t.metric, &db));
+        if va.is_none() && vb.is_none() {
+            continue;
+        }
+        let delta = match (va, vb) {
+            (Some(x), Some(y)) => format!("{:+}", y - x),
+            _ => "-".to_owned(),
+        };
+        println!(
+            "{:<56} {:>12} {:>12} {delta:>12}  {}",
+            t.metric,
+            show(va.as_ref()),
+            show(vb.as_ref()),
+            band(t)
+        );
+    }
+    Ok(())
+}
+
+/// `balance-verify REPORT [--presets DIR] [--content DIR] [--jobs N]`
+/// (`[TEST-052]`): re-runs the report's simulation from its recorded
+/// `(content hash, dungeon, party_spec, modifiers, runs, seed_base)` and
+/// compares everything but `generated` and `elapsed_wall_ms`. Exit 1 on
+/// a difference or when the content has changed since.
+pub(crate) fn verify(args: &[String]) -> ExitCode {
+    match verify_inner(args) {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::FAILURE,
+        Err(err) => {
+            eprintln!("idle-headless: {err:#}");
+            ExitCode::from(EXIT_USAGE)
+        }
+    }
+}
+
+fn verify_inner(args: &[String]) -> Result<bool> {
+    let mut presets = PathBuf::from("balance/presets");
+    let mut content = PathBuf::from("content/base");
+    let mut jobs = std::thread::available_parallelism().map_or(1, usize::from);
+    let mut file = None;
+    let mut it = args.iter();
+    while let Some(arg) = it.next() {
+        match arg.as_str() {
+            "--presets" => presets = PathBuf::from(it.next().context("`--presets` needs a value")?),
+            "--content" => content = PathBuf::from(it.next().context("`--content` needs a value")?),
+            "--jobs" => jobs = it.next().context("`--jobs` needs a value")?.parse()?,
+            flag if flag.starts_with('-') => {
+                bail!("balance-verify: unknown flag `{flag}`\n{USAGE}")
+            }
+            f if file.is_none() => file = Some(PathBuf::from(f)),
+            _ => bail!("balance-verify: expected one REPORT\n{USAGE}"),
+        }
+    }
+    let file = file.with_context(|| format!("balance-verify: expected one REPORT\n{USAGE}"))?;
+    let text =
+        std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?;
+    let recorded: Report =
+        serde_json::from_str(&text).with_context(|| format!("parsing {}", file.display()))?;
+    let db = load_content(&content)?;
+    let hash = idle_sim::replay::content_hash(&db);
+    if recorded.content.hash != hash {
+        println!(
+            "stale: {} was made with content {}, the pack is now {hash}",
+            file.display(),
+            recorded.content.hash
+        );
+        return Ok(false);
+    }
+    let preset = find_preset(&recorded.party_spec, &presets)?;
+    let setup = Setup::new(
+        db,
+        &recorded.dungeon,
+        preset,
+        recorded.modifiers.first().map(String::as_str),
+        recorded.runs,
+        recorded.seed_base,
+    )?;
+    let (mut again, _) = simulate_report(&setup, jobs)?;
+    again.generated.clone_from(&recorded.generated);
+    again.elapsed_wall_ms = recorded.elapsed_wall_ms;
+    if again == recorded {
+        println!("verified: {} reproduces exactly", file.display());
+        return Ok(true);
+    }
+    let (mut a, mut b) = (BTreeMap::new(), BTreeMap::new());
+    leaves(&serde_json::to_value(&recorded)?, "", &mut a);
+    leaves(&serde_json::to_value(&again)?, "", &mut b);
+    println!("mismatch: {} does not reproduce:", file.display());
+    let mut paths: Vec<&String> = a.keys().chain(b.keys()).collect();
+    paths.sort();
+    paths.dedup();
+    for p in paths {
+        if a.get(p) != b.get(p) {
+            println!("  {p}: recorded {:?}, now {:?}", a.get(p), b.get(p));
+        }
+    }
+    Ok(false)
+}

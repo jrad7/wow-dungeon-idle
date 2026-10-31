@@ -1,0 +1,15 @@
+{
+  "kind": "balance_targets",
+  "items": [
+    { "id": "target:rfc_fresh_clear", "dungeon": "dungeon:ragefire_chasm", "preset": "party_spec:fresh_min_level", "metric": "clear_rate_bp", "min": 6000, "max": 7000 },
+    { "id": "target:wc_fresh_clear", "dungeon": "dungeon:wailing_caverns", "preset": "party_spec:fresh_min_level", "metric": "clear_rate_bp", "min": 4000, "max": 5500 },
+    { "id": "target:dm_fresh_clear", "dungeon": "dungeon:deadmines", "preset": "party_spec:fresh_min_level", "metric": "clear_rate_bp", "min": 3500, "max": 5000 },
+    { "id": "target:any_geared_clear", "dungeon": "*", "preset": "party_spec:geared_bracket_max", "metric": "clear_rate_bp", "min": 9000, "max": 10000 },
+    { "id": "target:run_duration", "dungeon": "*", "preset": "*", "metric": "run_ticks.p50", "min": 1800, "max": 3600 },
+    { "id": "target:dps_parity", "dungeon": "*", "preset": "party_spec:standard_comp", "metric": "damage_share_bp.by_spec.dps_spread_bp", "max": 1500 },
+    { "id": "target:healer_matters", "dungeon": "*", "preset": "party_spec:no_healer_vs_standard", "metric": "clear_rate_delta_bp", "min": 2000 },
+    { "id": "target:tank_matters", "dungeon": "*", "preset": "party_spec:no_tank_vs_standard", "metric": "clear_rate_delta_bp", "min": 2000 },
+    { "id": "target:wipe_spread", "dungeon": "*", "preset": "party_spec:geared_bracket_max", "metric": "wipe_by_node.max_share_bp", "max": 6000 },
+    { "id": "target:offline_equals_online", "metric": "offline_equivalence", "exact": true }
+  ]
+}

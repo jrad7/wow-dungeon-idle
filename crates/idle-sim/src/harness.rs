@@ -1,0 +1,140 @@
+//! The mass-simulation harness's way into a run: spec 12 §3.5 (party
+//! specs, `idle-headless simulate`). Tags: TEST-040, TEST-043.
+//!
+//! [`start_run`] begins one run with a party described by a preset
+//! instead of the guild's roster: every member is generated like a run
+//! random (spec 07 §3.4), at the preset's level base and, for a fixed
+//! composition, with its specs. It skips `StartRun`'s unlock and recruit
+//! checks, which are about the player's progress, not the dungeon, and
+//! founds a bare guild when there is none, so the run settles normally.
+//! Everything after the start is the ordinary run.
+
+use std::collections::BTreeSet;
+
+use idle_content::common::Faction;
+use idle_content::id::{DungeonId, ModifierId, SpecId, kind};
+use idle_content::key::SpecKey;
+
+use crate::guild::generate::{GenContext, generate_heroes};
+use crate::state::{Guild, PartyMember, Phase};
+use crate::{Game, run};
+
+/// Who goes in (a `party_spec` preset, resolved by the caller).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HarnessParty {
+    pub faction: Faction,
+    /// The level base: generated levels are this ± `level_jitter`,
+    /// clamped to the dungeon's range (spec 07 §3.4 step 4).
+    pub level: u8,
+    /// Specs for the first slots in order (at most 5); the rest are drawn
+    /// by the role fill like any random.
+    pub specs: Vec<SpecId>,
+}
+
+/// Why [`start_run`] refused; nothing changed.
+#[derive(thiserror::Error, Clone, Debug, PartialEq, Eq)]
+pub enum HarnessError {
+    #[error("a harness run starts from the hub or a new game, not {0:?}")]
+    WrongPhase(Phase),
+    #[error("no {0} in the content pack")]
+    UnknownContent(String),
+    #[error("{dungeon} is not open to the {faction:?}")]
+    WrongFaction { dungeon: String, faction: Faction },
+    #[error("the guild is {guild:?}, the party {party:?}")]
+    GuildFaction { guild: Faction, party: Faction },
+    #[error("{0} specs given; a party has 5 slots")]
+    TooManySpecs(usize),
+    #[error("no {faction:?} race can play {spec}")]
+    SpecNotPlayable { spec: String, faction: Faction },
+}
+
+/// Starts a run of `dungeon` with `party` (and `modifier`), from
+/// `Phase::NoGuild` (founding a guild named "Harness" of the party's
+/// faction) or `Phase::Hub`. Ticking the game then plays it out.
+pub fn start_run(
+    game: &mut Game,
+    dungeon: &DungeonId,
+    party: &HarnessParty,
+    modifier: Option<&ModifierId>,
+) -> Result<(), HarnessError> {
+    let phase = game.phase();
+    if !matches!(phase, Phase::NoGuild | Phase::Hub) {
+        return Err(HarnessError::WrongPhase(phase));
+    }
+    let content = game.content.clone();
+    let unknown = |id: &str| HarnessError::UnknownContent(id.to_owned());
+    let key = content
+        .key(dungeon)
+        .ok_or_else(|| unknown(dungeon.as_str()))?;
+    let def = content.get(key);
+    if !def.factions.contains(&party.faction) {
+        return Err(HarnessError::WrongFaction {
+            dungeon: dungeon.as_str().to_owned(),
+            faction: party.faction,
+        });
+    }
+    if let Some(guild) = &game.state.guild
+        && guild.faction != party.faction
+    {
+        return Err(HarnessError::GuildFaction {
+            guild: guild.faction,
+            party: party.faction,
+        });
+    }
+    if party.specs.len() > 5 {
+        return Err(HarnessError::TooManySpecs(party.specs.len()));
+    }
+    let mut specs: Vec<SpecKey> = Vec::with_capacity(party.specs.len());
+    for spec in &party.specs {
+        let k = content.key(spec).ok_or_else(|| unknown(spec.as_str()))?;
+        let class = &content.get(content.spec_class(k)).id;
+        let playable = content
+            .table::<kind::Race>()
+            .iter()
+            .any(|(_, r)| r.faction == party.faction && r.allowed_classes.contains(class));
+        if !playable {
+            return Err(HarnessError::SpecNotPlayable {
+                spec: spec.as_str().to_owned(),
+                faction: party.faction,
+            });
+        }
+        specs.push(k);
+    }
+    let modifier = match modifier {
+        Some(m) => Some(content.key(m).ok_or_else(|| unknown(m.as_str()))?),
+        None => None,
+    };
+    // Validated; from here on nothing fails.
+    let mut ctx = game.ctx();
+    let now = ctx.state.tick;
+    let guild = ctx
+        .state
+        .guild
+        .get_or_insert_with(|| Guild::new("Harness".into(), party.faction, now));
+    let taken_names: BTreeSet<String> = guild
+        .roster
+        .iter()
+        .filter_map(|id| guild.heroes.get(id))
+        .map(|h| h.name.to_lowercase())
+        .collect();
+    let gx = GenContext {
+        faction: party.faction,
+        chosen: &[],
+        fallback_level: party.level,
+        dungeon: key,
+        taken_names,
+        run: ctx.state.ids.peek_run(),
+        tick: now,
+        forced_specs: &specs,
+    };
+    let members = generate_heroes(&content, &mut ctx.state.rng, &mut ctx.state.ids, gx, 5);
+    let members = members
+        .into_iter()
+        .map(|h| PartyMember::new(h, false))
+        .collect();
+    run::start(&mut ctx, key, members, modifier);
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests;

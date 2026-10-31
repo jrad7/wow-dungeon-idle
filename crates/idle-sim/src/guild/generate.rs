@@ -35,6 +35,10 @@ pub(crate) struct GenContext<'a> {
     /// The run the heroes are made for (`Origin::Random`).
     pub run: RunId,
     pub tick: Tick,
+    /// Specs for the first heroes, in order (the mass-simulation harness's
+    /// fixed compositions, spec 12 §3.5): each skips the role and spec
+    /// draws of steps 1–2. Empty for every hero the game itself makes.
+    pub forced_specs: &'a [SpecKey],
 }
 
 /// `count` heroes, one after another, each by §3.4 steps 1–10. A hero
@@ -67,8 +71,18 @@ pub(crate) fn generate_heroes(
         (u8::try_from(sum / n).unwrap_or(u8::MAX), ceil - jitter)
     };
     let mut out = Vec::with_capacity(usize::from(count));
-    for _ in 0..count {
-        let hero = one(content, rng, ids, &mut gx, &roles, base, floor_level);
+    for i in 0..usize::from(count) {
+        let forced = gx.forced_specs.get(i).copied();
+        let hero = one(
+            content,
+            rng,
+            ids,
+            &mut gx,
+            &roles,
+            base,
+            floor_level,
+            forced,
+        );
         if let Some(spec) = content.by_id(&hero.spec) {
             roles.push(spec.role);
         }
@@ -78,7 +92,9 @@ pub(crate) fn generate_heroes(
     out
 }
 
-/// One hero, §3.4 steps 1–10 in order.
+/// One hero, §3.4 steps 1–10 in order; with `forced`, steps 1–2 take
+/// that spec instead of drawing.
+#[allow(clippy::too_many_arguments, reason = "the §3.4 inputs, one each")]
 fn one(
     content: &ContentDb,
     rng: &mut Rng,
@@ -87,53 +103,21 @@ fn one(
     roles: &[Role],
     base: u8,
     floor_level: i16,
+    forced: Option<SpecKey>,
 ) -> Hero {
     let gt = &content.tuning().guild;
-    // 1. Role fill (`[GUILD-011]`).
-    let role = if !roles.contains(&Role::Tank) {
-        Role::Tank
-    } else if !roles.contains(&Role::Healer) {
-        Role::Healer
-    } else {
-        let w = &gt.role_fill_weights_bp;
-        let all = [Role::Tank, Role::Healer, Role::Dps];
-        let weights = all.map(|r| *w.get(r));
-        rng.weighted(Stream::HeroGen, "role", &weights)
-            .map_or(Role::Dps, |i| all[i])
-    };
-    // 2. Class and spec: the faction's specs of that role by `gen_weight`.
     let races: Vec<&RaceDef> = content
         .table::<kind::Race>()
         .iter()
         .map(|(_, r)| r)
         .filter(|r| r.faction == gx.faction)
         .collect();
-    let playable = |s: SpecKey| {
-        let class = &content.get(content.spec_class(s)).id;
-        races.iter().any(|r| r.allowed_classes.contains(class))
+    let spec_key = match forced {
+        Some(k) => k,
+        None => draw_spec(content, rng, &races, roles),
     };
-    let mut specs: Vec<SpecKey> = content
-        .table::<kind::Spec>()
-        .iter()
-        .filter(|&(k, s)| s.role == role && s.gen_weight > 0 && playable(k))
-        .map(|(k, _)| k)
-        .collect();
-    if specs.is_empty() {
-        // Content guarantees a tank and a healer per faction (spec 07
-        // §5.1); a role with no spec falls back to any playable one.
-        specs = content
-            .table::<kind::Spec>()
-            .iter()
-            .filter(|&(k, s)| s.gen_weight > 0 && playable(k))
-            .map(|(k, _)| k)
-            .collect();
-    }
-    let weights: Vec<u32> = specs.iter().map(|&k| content.get(k).gen_weight).collect();
-    let spec_key = rng
-        .weighted(Stream::HeroGen, "spec", &weights)
-        .map(|i| specs[i])
-        .expect("validated: every faction has a playable spec");
     let spec = content.get(spec_key);
+    let role = spec.role;
     let class = content.get(content.spec_class(spec_key));
     // 3. Race: uniform among the faction's races that allow the class.
     let fits: Vec<&RaceDef> = races
@@ -258,6 +242,49 @@ fn one(
         origin: Origin::Random { run: gx.run },
         lifetime: HeroStats::default(),
     }
+}
+
+/// Steps 1–2: the role fill (`[GUILD-011]`), then a spec of that role by
+/// `gen_weight` among the specs the faction's `races` can play.
+fn draw_spec(content: &ContentDb, rng: &mut Rng, races: &[&RaceDef], roles: &[Role]) -> SpecKey {
+    let gt = &content.tuning().guild;
+    // 1. Role fill (`[GUILD-011]`).
+    let role = if !roles.contains(&Role::Tank) {
+        Role::Tank
+    } else if !roles.contains(&Role::Healer) {
+        Role::Healer
+    } else {
+        let w = &gt.role_fill_weights_bp;
+        let all = [Role::Tank, Role::Healer, Role::Dps];
+        let weights = all.map(|r| *w.get(r));
+        rng.weighted(Stream::HeroGen, "role", &weights)
+            .map_or(Role::Dps, |i| all[i])
+    };
+    // 2. Class and spec: the faction's specs of that role by `gen_weight`.
+    let playable = |s: SpecKey| {
+        let class = &content.get(content.spec_class(s)).id;
+        races.iter().any(|r| r.allowed_classes.contains(class))
+    };
+    let mut specs: Vec<SpecKey> = content
+        .table::<kind::Spec>()
+        .iter()
+        .filter(|&(k, s)| s.role == role && s.gen_weight > 0 && playable(k))
+        .map(|(k, _)| k)
+        .collect();
+    if specs.is_empty() {
+        // Content guarantees a tank and a healer per faction (spec 07
+        // §5.1); a role with no spec falls back to any playable one.
+        specs = content
+            .table::<kind::Spec>()
+            .iter()
+            .filter(|&(k, s)| s.gen_weight > 0 && playable(k))
+            .map(|(k, _)| k)
+            .collect();
+    }
+    let weights: Vec<u32> = specs.iter().map(|&k| content.get(k).gen_weight).collect();
+    rng.weighted(Stream::HeroGen, "spec", &weights)
+        .map(|i| specs[i])
+        .expect("validated: every faction has a playable spec")
 }
 
 /// Whether `t`'s filter admits a hero of this role, class and resource

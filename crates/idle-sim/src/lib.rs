@@ -14,6 +14,7 @@
 
 pub mod commands;
 pub mod events;
+pub mod harness;
 pub mod hash;
 pub mod replay;
 pub mod rng;

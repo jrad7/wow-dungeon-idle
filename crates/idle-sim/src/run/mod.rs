@@ -222,6 +222,7 @@ pub(crate) fn start_command(
         taken_names,
         run: run_id,
         tick: ctx.state.tick,
+        forced_specs: &[],
     };
     let count = u8::try_from(5 - chosen.len()).expect("at most 5");
     let mut party: Vec<PartyMember> = chosen

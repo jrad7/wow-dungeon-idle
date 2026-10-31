@@ -138,8 +138,10 @@ lint-repo:
 bench:
     @just _pending "Phase 1 perf work (criterion vs [SIM-080])"
 
-balance-check:
-    @just _pending "1.9.3 (balance-check)"
+# [TEST-051] the latest report per (dungeon, preset) vs balance/targets.json;
+# soft (exit 0 on misses) unless ARGS has --strict.
+balance-check *args:
+    cargo run -q --release -p idle-headless -- balance-check {{args}}
 
 # --- manual -----------------------------------------------------------------
 
@@ -148,14 +150,19 @@ sim-smoke:
     cargo run -q -p idle-headless -- run --seed 1 --quiet
     cargo run -q -p idle-headless -- replay crates/idle-sim/tests/golden/*.json
 
+# [TEST-040] mass-simulate one dungeon with a balance/presets party spec and
+# write a dated report, e.g. `just simulate dungeon:ragefire_chasm fresh_min_level`.
 simulate dungeon preset runs="10000":
-    @just _pending "1.9.3 (simulate {{dungeon}} {{preset}} {{runs}})"
+    cargo run -q --release -p idle-headless -- simulate --dungeon {{dungeon}} --party-spec {{preset}} --runs {{runs}} --table \
+      --out balance/reports/$(date -u +%Y-%m-%d)-$(echo {{dungeon}} | sed 's/^dungeon://')-$(echo {{preset}} | sed 's/^party_spec://; s|.*/||; s/\.json$//').json
 
+# [TEST-053] per-metric delta of two reports with target bands.
 balance-diff a b:
-    @just _pending "1.9.3 (balance-diff {{a}} {{b}})"
+    cargo run -q --release -p idle-headless -- balance-diff {{a}} {{b}}
 
+# [TEST-052] re-run a committed report and require identical numbers.
 balance-verify report:
-    @just _pending "1.9.3 (balance-verify {{report}})"
+    cargo run -q --release -p idle-headless -- balance-verify {{report}}
 
 owner-checks:
     cargo test --workspace -- --ignored --list 2>/dev/null | grep -i owner || echo "no owner-only tests"

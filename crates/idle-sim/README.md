@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.9.1)
+## Surface (tasks 1.2.1–1.9.3)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `phase()`,
@@ -65,6 +65,14 @@ run, guild, progression, loot, policy, offline, save).
   last_seen_unix, now_unix)` is the app's clamp (`[SAVE-060]`). Save
   format 2 adds `Settings.offline_plan` (migration `v1_offline_plan`,
   fixture `tests/saves/v2.json`); `Command::SetOfflinePlan` sets it.
+- `harness` (task 1.9.3) — spec 12 §3.5. `start_run(game, dungeon,
+  &HarnessParty { faction, level, specs }, modifier)`: the mass-simulation
+  harness's way into a run, from `NoGuild` (founding a bare "Harness"
+  guild of the party's faction) or `Hub`. All five members are generated
+  as run randoms (spec 07 §3.4) at the level base, the first `specs.len()`
+  with their given specs (`GenContext.forced_specs`, which skips steps
+  1–2 only); `StartRun`'s unlock and queued-recruit checks are skipped.
+  `HarnessError` refusals change nothing.
 - `commands` — `Command` (spec 03 §5, serde, externally tagged like the
   golden files), `CommandKind`, `valid_phases` (the `[SIM-031]` matrix),
   `CommandError` (with `EquipRefusal` for `Equip`). `ChangeSpec` (post-v1)

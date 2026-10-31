@@ -50,6 +50,7 @@ fn generate(
         taken_names: chosen.iter().map(|h| h.name.to_lowercase()).collect(),
         run: RunId(9),
         tick: Tick(5),
+        forced_specs: &[],
     };
     let count = u8::try_from(5 - chosen.len()).unwrap();
     generate_heroes(db, rng, ids, gx, count)
@@ -290,6 +291,7 @@ fn names_never_run_out() {
         taken_names: taken.clone(),
         run: RunId(1),
         tick: Tick::ZERO,
+        forced_specs: &[],
     };
     let made = generate_heroes(&db, &mut rng, &mut ids, gx, 5);
     let mut seen = BTreeSet::new();

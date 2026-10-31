@@ -1,0 +1,79 @@
+{
+  "generated": "2026-10-31T11:34:55Z",
+  "content": {
+    "pack": "base",
+    "version": 1,
+    "hash": "blake3:1d6f5901390b0209271493bff83ba6df3eb01e0346a180de7f703b3f9327ae1b"
+  },
+  "dungeon": "dungeon:ragefire_chasm",
+  "party_spec": "party_spec:fresh_min_level",
+  "runs": 10000,
+  "seed_base": 1,
+  "clear_rate_bp": 6303,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 6303,
+    "wiped": 3697
+  },
+  "wipe_by_node": {
+    "pack:rfc.bazzalan": 5,
+    "pack:rfc.cultist_trio": 16,
+    "pack:rfc.earthborers": 157,
+    "pack:rfc.enforcers": 6,
+    "pack:rfc.jergosh": 13,
+    "pack:rfc.molten_trio": 45,
+    "pack:rfc.oggleflint": 831,
+    "pack:rfc.taragaman": 2304,
+    "pack:rfc.trogg_duo": 6,
+    "pack:rfc.trogg_shaman": 222,
+    "pack:rfc.warlock_imp": 92
+  },
+  "run_ticks": {
+    "p10": 2427,
+    "p50": 6554,
+    "p90": 8666,
+    "mean": 5974.942
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 4728,
+      "healer": 568,
+      "tank": 4702
+    },
+    "by_spec": {
+      "spec:mage.fire": 4728,
+      "spec:priest.holy": 568,
+      "spec:warrior.protection": 4702
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {
+      "spec:priest.holy": 10000
+    }
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 1.324,
+      "healer": 0.787,
+      "tank": 1.083
+    }
+  },
+  "boon_pick_bp": {
+    "boon:flask_of_distilled_wisdom": 8054,
+    "boon:fortune_of_sayge": 6329,
+    "boon:light_of_elune": 8043,
+    "boon:mark_of_the_wild": 7726,
+    "boon:rallying_cry_of_the_dragonslayer": 8845,
+    "boon:songflower_serenade": 9235,
+    "boon:spirit_of_zandalar": 6518
+  },
+  "loot_per_run": {
+    "items_mean": 3.454,
+    "gold_copper_mean": 8375.006,
+    "by_quality": {
+      "uncommon": 3.454
+    }
+  },
+  "xp_per_run_mean": 42482.13,
+  "elapsed_wall_ms": 2673
+}

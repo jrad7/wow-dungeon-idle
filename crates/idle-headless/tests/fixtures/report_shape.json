@@ -1,0 +1,19 @@
+{
+  "generated": "2026-10-30T18:00:00Z",
+  "content": { "pack": "base", "version": 3, "hash": "blake3:…" },
+  "dungeon": "dungeon:wailing_caverns",
+  "party_spec": "party_spec:fresh_min_level",
+  "runs": 10000, "seed_base": 1,
+  "clear_rate_bp": 4620,
+  "outcomes": { "cleared": 4620, "wiped": 5380, "abandoned": 0 },
+  "wipe_by_node": { "boss:lady_anacondra": 910, "boss:lord_cobrahn": 1480, "pack:deviate_pack_3": 400 },
+  "run_ticks": { "p10": 1910, "p50": 2630, "p90": 3450, "mean": 2680 },
+  "damage_share_bp": { "by_role": { "tank": 1800, "healer": 500, "dps": 7700 },
+                       "by_spec": { "spec:mage.fire": 2700, "spec:rogue.combat": 2550, "spec:hunter.marksmanship": 2450 } },
+  "healing_share_bp": { "by_spec": { "spec:priest.holy": 8800, "spec:druid.restoration": 1200 } },
+  "deaths_per_run": { "by_role": { "tank": 0.41, "healer": 0.33, "dps": 0.72 } },
+  "boon_pick_bp": { "boon:songflower_serenade": 1810, "boon:mark_of_the_wild": 1640 },
+  "loot_per_run": { "items_mean": 3.1, "gold_copper_mean": 2410, "by_quality": { "uncommon": 0.9, "rare": 0.08 } },
+  "xp_per_run_mean": 4120,
+  "elapsed_wall_ms": 8420
+}
