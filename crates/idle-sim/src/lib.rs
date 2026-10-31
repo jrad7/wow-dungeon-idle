@@ -2,7 +2,7 @@
 //!
 //! Implements spec 01 §4.2 and spec 03 (simulation core); module layout in
 //! spec 03 §11. Tags: ARCH-020..022, ARCH-060..064, SIM-001..003, SIM-010,
-//! SIM-011, SIM-054.
+//! SIM-011, SIM-020..022, SIM-054.
 //!
 //! The whole interface is [`Game`]: `apply` a [`Command`], `tick` 100 ms of
 //! game time, `drain_events`, read `pending_choice` and `snapshot`. Nothing
@@ -15,6 +15,7 @@
 pub mod commands;
 pub mod events;
 pub mod hash;
+pub mod rng;
 pub mod snapshot;
 pub mod state;
 

@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (task 1.2.1)
+## Surface (tasks 1.2.1, 1.2.2)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -38,10 +38,20 @@ run, guild, progression, loot, policy, offline, save).
 - `events` — `Event { tick, seq, kind }`, `EventKind` (grows per system,
   `[SIM-052]`), `EventBuffer::emit` (stamps tick + seq).
 - `snapshot` — `Snapshot` and its views (`[SIM-054]`).
+- `rng` (task 1.2.2) — `Rng` (`GameState.rng`): the seven named `Pcg32`
+  streams of spec 03 §4 (`Stream`), seeded by blake3 from
+  `(root, name, counter)`; `begin_run(run_seed)` reseeds the five per-run
+  streams, and `run_seed(master_seed, run_id)` is stored as `Run.seed`
+  (`[SIM-020]`). Draws only through `roll_bp`, `range`, `weighted`,
+  `shuffle`, each with a `purpose` (`[SIM-021]`); raw `rand_core` calls and
+  `Pcg32::new` are banned by `clippy.toml` outside `rng/`. Feature
+  `sim-trace` records every draw (`drain_trace`, `[SIM-022]`); the trace is
+  not saved or hashed. `known_answers` pins the sequences.
 - `hash` — `Digest` (`blake3:<hex>`), `canonical_json`, `digest`,
   `event_hash` (`[TEST-020]`).
 
-Tests: `src/tests.rs` (matrix in every phase, pause, system order,
+Tests: `src/rng/tests.rs` (isolation, per-run reseed, known answers, helper
+bounds and spread; `just test` also runs them with `sim-trace`), `src/tests.rs` (matrix in every phase, pause, system order,
 snapshot purity, autosave), `tests/determinism.rs` (same script → same
 hashes, invalid command → unchanged hash). `just test-wasm` runs
 `tests/determinism.rs` natively and as `wasm32-wasip1` under Node

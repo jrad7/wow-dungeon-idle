@@ -65,6 +65,7 @@ deny:
 
 test:
     cargo test --workspace
+    cargo test -q -p idle-sim --features sim-trace --lib rng
 
 # Purity fence: the pure crates must build for wasm ([ARCH-020]).
 wasm-sim:

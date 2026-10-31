@@ -8,8 +8,8 @@
 //! `snapshot()` (spec 01 §8 "Views").
 //!
 //! Task 1.2.1 fixes the skeleton. Systems add their own fields as they land
-//! (heroes and bank in 1.6, the run's party and segment in 1.5, RNG streams
-//! in 1.2.2); the save format is not frozen before task 1.8.1.
+//! (heroes and bank in 1.6, the run's party and segment in 1.5); the save
+//! format is not frozen before task 1.8.1.
 
 mod ids;
 
@@ -17,6 +17,8 @@ use idle_content::common::{ChoiceKind, Faction};
 use idle_content::id::DungeonId;
 use idle_content::policy::PolicyRule;
 use serde::{Deserialize, Serialize};
+
+use crate::rng::Rng;
 
 pub use ids::{ChoiceId, HeroId, IdCounters, ItemInstanceId, RunId, UnitId};
 
@@ -51,8 +53,10 @@ impl Tick {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct GameState {
     pub(crate) tick: Tick,
-    /// Seeds every RNG stream (spec 03 §4; streams arrive in task 1.2.2).
+    /// Seeds every RNG stream (spec 03 §4).
     pub(crate) master_seed: u64,
+    /// The named streams (`[SIM-020]`); draws only through its helpers.
+    pub(crate) rng: Rng,
     pub(crate) ids: IdCounters,
     /// `None` until `CreateHero` founds the guild (spec 07 §3.1).
     pub(crate) guild: Option<Guild>,
@@ -67,6 +71,7 @@ impl GameState {
         Self {
             tick: Tick::ZERO,
             master_seed,
+            rng: Rng::new(master_seed),
             ids: IdCounters::default(),
             guild: None,
             run: None,
@@ -162,6 +167,9 @@ pub struct Appearance {
 pub struct Run {
     pub(crate) id: RunId,
     pub(crate) dungeon: DungeonId,
+    /// `rng::run_seed(master_seed, id)`; the per-run streams are reseeded
+    /// from it when the run starts (spec 03 §4).
+    pub(crate) seed: u64,
     pub(crate) phase: RunPhase,
     pub(crate) started_tick: Tick,
 }

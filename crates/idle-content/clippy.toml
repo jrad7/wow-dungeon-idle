@@ -71,4 +71,12 @@ disallowed-methods = [
     { path = "std::fs::remove_dir_all", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-020]" },
     { path = "std::fs::hard_link", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-020]" },
     { path = "std::fs::set_permissions", reason = "content reads a pack, never writes (spec 01 §4.1) [ARCH-020]" },
+    # [SIM-021] draws go through idle_sim::rng's typed helpers only; rng/mod.rs allows these.
+    { path = "rand_core::Rng::next_u32", reason = "draw through idle_sim::rng helpers (roll_bp, range, weighted, shuffle) [SIM-021]" },
+    { path = "rand_core::Rng::next_u64", reason = "draw through idle_sim::rng helpers [SIM-021]" },
+    { path = "rand_core::Rng::fill_bytes", reason = "draw through idle_sim::rng helpers [SIM-021]" },
+    { path = "rand_core::TryRng::try_next_u32", reason = "draw through idle_sim::rng helpers [SIM-021]" },
+    { path = "rand_core::TryRng::try_next_u64", reason = "draw through idle_sim::rng helpers [SIM-021]" },
+    { path = "rand_core::TryRng::try_fill_bytes", reason = "draw through idle_sim::rng helpers [SIM-021]" },
+    { path = "rand_pcg::Lcg64Xsh32::new", reason = "streams are seeded only in idle_sim::rng [SIM-020]" },
 ]

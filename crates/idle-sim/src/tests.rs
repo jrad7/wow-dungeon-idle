@@ -70,6 +70,7 @@ fn put_in(game: &mut Game, phase: Phase) {
     s.run = run_phase.map(|phase| Run {
         id: RunId(1),
         dungeon: DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+        seed: crate::rng::run_seed(s.master_seed, RunId(1)),
         phase,
         started_tick: Tick::ZERO,
     });
