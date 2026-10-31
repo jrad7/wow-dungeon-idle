@@ -7,6 +7,7 @@
 
 use idle_content::ContentDb;
 use idle_content::common::{Faction, Rarity};
+use idle_content::id::kind;
 use idle_content::progression::{Quality, Slot, SlotKind};
 use serde::Serialize;
 
@@ -27,6 +28,28 @@ pub struct Snapshot {
     pub inventory: InventoryView,
     pub pending_choice: Option<Choice>,
     pub settings: Settings,
+    /// Clears and unlocks (spec 08 §3.9): what `StartRun` accepts.
+    pub progress: ProgressView,
+}
+
+/// `GameState.progress` for the dungeon picker (spec 08 §3.9, spec 10).
+#[derive(Serialize, Clone, Debug, Default, PartialEq)]
+pub struct ProgressView {
+    /// Every dungeon in content cleared at least once, in id order.
+    pub cleared: Vec<ClearView>,
+    /// Every modifier `StartRun` accepts now, in content order: the
+    /// `unlock: none` ones and those a first clear unlocked.
+    pub modifiers: Vec<String>,
+}
+
+/// One dungeon's clears ([`crate::state::ClearRecord`]).
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct ClearView {
+    pub dungeon: String,
+    pub count: u32,
+    /// Fewest ticks from the run's start to the clear node.
+    pub best_ticks: u64,
+    pub first_tick: Tick,
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -220,6 +243,29 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
         },
         pending_choice: state.pending_choice.clone(),
         settings: state.settings.clone(),
+        progress: ProgressView {
+            cleared: state
+                .progress
+                .cleared
+                .iter()
+                // A dungeon content no longer has stays saved, hidden
+                // (spec 11 §3.6).
+                .filter(|(d, _)| content.by_id(*d).is_some())
+                .map(|(d, r)| ClearView {
+                    dungeon: d.as_str().to_owned(),
+                    count: r.count,
+                    best_ticks: r.best_ticks,
+                    first_tick: r.first_tick,
+                })
+                .collect(),
+            modifiers: content
+                .table::<kind::Modifier>()
+                .iter()
+                .map(|(_, m)| m)
+                .filter(|m| crate::run::modifier_unlocked(m, &state.progress))
+                .map(|m| m.id.as_str().to_owned())
+                .collect(),
+        },
     }
 }
 

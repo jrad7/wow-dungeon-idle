@@ -31,7 +31,7 @@ use crate::{Game, run};
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).
-pub const CURRENT_FORMAT_VERSION: u32 = 4;
+pub const CURRENT_FORMAT_VERSION: u32 = 5;
 
 /// One step of the migration chain: `MIGRATIONS[i]` turns a version
 /// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
@@ -40,7 +40,7 @@ pub type Migration = fn(&mut Value) -> Result<(), MigrationError>;
 
 /// Every migration, oldest first. `MIGRATIONS.len() + 1 ==
 /// CURRENT_FORMAT_VERSION`.
-pub static MIGRATIONS: &[Migration] = &[v1_offline_plan, v2_event_seq, v3_carried];
+pub static MIGRATIONS: &[Migration] = &[v1_offline_plan, v2_event_seq, v3_carried, v4_progress];
 
 /// 1 → 2 (task 1.8.2): `Settings.offline_plan` is new; a save from before
 /// it repeats its last run offline, the default.
@@ -74,6 +74,72 @@ fn v2_event_seq(value: &mut Value) -> Result<(), MigrationError> {
     reason = "every migration has the `Migration` signature"
 )]
 fn v3_carried(_value: &mut Value) -> Result<(), MigrationError> {
+    Ok(())
+}
+
+/// 4 → 5 (task 1.5.7): `GameState.progress` is new. Its clears are
+/// rebuilt from what the save has: every `Guild.history` record that
+/// passed its clear node, plus the run in progress if it did. A record
+/// knows only its run end, so a migrated `first_tick` is the first clear
+/// run's `finished_tick` and `best_ticks` the shortest such run's
+/// `duration_ticks` (both at or after the clear node); a run in progress
+/// counts at the save's tick. History older than `history_max` is lost.
+/// `unlocked_modifiers` needs content, so it starts empty here and
+/// [`decode`] fills it for a migrated save ([`reconcile::unlocks`]).
+fn v4_progress(value: &mut Value) -> Result<(), MigrationError> {
+    let game = value
+        .get_mut("game")
+        .and_then(Value::as_object_mut)
+        .ok_or_else(|| MigrationError("no game".to_owned()))?;
+    // (dungeon, ticks to the clear or past it, tick of the clear or after)
+    let mut clears: Vec<(String, u64, u64)> = Vec::new();
+    let records = game
+        .get("guild")
+        .and_then(|g| g.get("history"))
+        .and_then(Value::as_array)
+        .map_or(&[][..], Vec::as_slice);
+    for r in records {
+        if r.get("cleared").and_then(Value::as_bool) != Some(true) {
+            continue;
+        }
+        let dungeon = r.get("dungeon").and_then(Value::as_str);
+        let ticks = r.get("duration_ticks").and_then(Value::as_u64);
+        let at = r.get("finished_tick").and_then(Value::as_u64);
+        match (dungeon, ticks, at) {
+            (Some(d), Some(t), Some(a)) => clears.push((d.to_owned(), t, a)),
+            _ => return Err(MigrationError("a malformed history record".to_owned())),
+        }
+    }
+    let now = game.get("tick").and_then(Value::as_u64).unwrap_or(0);
+    if let Some(run) = game.get("run").filter(|r| !r.is_null())
+        && run.get("cleared").and_then(Value::as_bool) == Some(true)
+    {
+        let dungeon = run.get("dungeon").and_then(Value::as_str);
+        let started = run.get("started_tick").and_then(Value::as_u64);
+        let finished =
+            matches!(run.get("phase"), Some(Value::Object(o)) if o.contains_key("finished"));
+        // A finished run is already in the history.
+        if !finished {
+            match (dungeon, started) {
+                (Some(d), Some(s)) => clears.push((d.to_owned(), now.saturating_sub(s), now)),
+                _ => return Err(MigrationError("a malformed run".to_owned())),
+            }
+        }
+    }
+    let mut cleared = serde_json::Map::new();
+    for (dungeon, ticks, at) in clears {
+        let entry = cleared.entry(dungeon).or_insert_with(
+            || serde_json::json!({ "count": 0, "best_ticks": ticks, "first_tick": at }),
+        );
+        let count = entry["count"].as_u64().unwrap_or(0).saturating_add(1);
+        let best = entry["best_ticks"].as_u64().unwrap_or(ticks).min(ticks);
+        let first = entry["first_tick"].as_u64().unwrap_or(at).min(at);
+        *entry = serde_json::json!({ "count": count, "best_ticks": best, "first_tick": first });
+    }
+    game.insert(
+        "progress".to_owned(),
+        serde_json::json!({ "cleared": cleared, "unlocked_modifiers": [] }),
+    );
     Ok(())
 }
 
@@ -283,6 +349,9 @@ pub fn decode(content: Arc<ContentDb>, bytes: &[u8]) -> Result<LoadOutcome, Load
     };
     let event_seq = file.event_seq;
     let mut state = file.game;
+    if from < 5 {
+        reconcile::unlocks(&content, &mut state);
+    }
     let mut warnings = reconcile::reconcile(&content, &mut state)?;
     warnings.extend(reconcile::settled_run(&content, &mut state));
     let talent_gone = reconcile::settled_talent_offer(&content, &mut state);

@@ -298,15 +298,14 @@ pub fn plan_command(game: &Game) -> Option<Command> {
             })
         }
         OfflinePlan::HighestCleared => {
-            let cleared = |d: &idle_content::run::DungeonDef| {
-                guild.history.iter().any(|r| r.cleared && r.dungeon == d.id)
-            };
+            let progress = &game.state.progress;
+            let cleared = |d: &idle_content::run::DungeonDef| progress.cleared.contains_key(&d.id);
             // The first in content order wins a tier tie.
             let (_, (_, dungeon)) = content
                 .table::<kind::Dungeon>()
                 .iter()
                 .enumerate()
-                .filter(|(_, (_, d))| cleared(d) && run::unlocked(d, guild))
+                .filter(|(_, (_, d))| cleared(d) && run::unlocked(d, guild, progress))
                 .max_by_key(|&(i, (_, d))| (d.tier, std::cmp::Reverse(i)))?;
             let mut heroes: Vec<(i64, HeroId)> = guild
                 .roster

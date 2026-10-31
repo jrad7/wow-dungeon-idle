@@ -12,7 +12,7 @@ use idle_content::key::DungeonKey;
 
 use super::generate::{GenContext, generate_heroes};
 use crate::rng::Rng;
-use crate::state::{Guild, Hero, HeroId, IdCounters, Origin, RunId, RunRecord, Tick};
+use crate::state::{Guild, Hero, HeroId, IdCounters, Origin, RunId, Tick};
 use crate::tests::content;
 use crate::{Command, CommandError, EventKind, Game};
 
@@ -443,44 +443,67 @@ fn start_run_rejections() {
 }
 
 // [PROG-060] A dungeon is locked for another faction, below its guild
-// level, or until every `unlock_requires` dungeon has a cleared run.
+// level, or until every `unlock_requires` dungeon is in `Progress.cleared`
+// (task 1.5.7; the capped `Guild.history` is not read).
 #[test]
 fn dungeon_unlock_rules() {
     let db = content();
     let mut def = db.get(rfc(&db)).clone();
     let mut guild = Guild::new("T".into(), Faction::Horde, Tick::ZERO);
-    assert!(crate::run::unlocked(&def, &guild));
+    let mut progress = crate::state::Progress::default();
+    assert!(crate::run::unlocked(&def, &guild, &progress));
     def.factions = vec![Faction::Alliance];
-    assert!(!crate::run::unlocked(&def, &guild));
+    assert!(!crate::run::unlocked(&def, &guild, &progress));
     def.factions = vec![Faction::Horde];
     def.unlock_min_guild_level = 2;
-    assert!(!crate::run::unlocked(&def, &guild));
+    assert!(!crate::run::unlocked(&def, &guild, &progress));
     guild.level = 2;
-    assert!(crate::run::unlocked(&def, &guild));
+    assert!(crate::run::unlocked(&def, &guild, &progress));
     let wc = DungeonId::new("dungeon:wailing_caverns").unwrap();
     def.unlock_requires = vec![wc.clone()];
-    assert!(!crate::run::unlocked(&def, &guild));
-    let record = |cleared| RunRecord {
-        run: RunId(1),
-        dungeon: wc.clone(),
-        outcome: crate::state::RunOutcome::Abandoned,
-        cleared,
-        duration_ticks: 0,
-        party: Vec::new(),
-        kills: 0,
-        fights: 0,
-        loot_count: 0,
-        gold_copper: 0,
-        guild_xp: 0,
-        boons: Vec::new(),
-        modifier: None,
-        recruited: None,
-        finished_tick: Tick::ZERO,
-    };
-    guild.history.push(record(false));
-    assert!(!crate::run::unlocked(&def, &guild));
-    guild.history.push(record(true));
-    assert!(crate::run::unlocked(&def, &guild));
+    assert!(!crate::run::unlocked(&def, &guild, &progress));
+    progress.cleared.insert(
+        wc,
+        crate::state::ClearRecord {
+            count: 1,
+            best_ticks: 100,
+            first_tick: Tick(100),
+        },
+    );
+    assert!(crate::run::unlocked(&def, &guild, &progress));
+}
+
+// [PROG-061] spec 08 §3.9: StartRun refuses a `dungeon_clear` modifier
+// until a first clear unlocked it, with nothing changed (`[SIM-003]`);
+// an `unlock: none` one is always open. The snapshot lists what it
+// accepts.
+#[test]
+fn start_run_needs_the_modifier_unlocked() {
+    let mut game = hub();
+    let open = |g: &Game| g.snapshot().progress.modifiers;
+    assert!(open(&game).contains(&"modifier:fortified".to_owned()));
+    assert!(!open(&game).contains(&"modifier:bolstering".to_owned()));
+    let before = game.state.clone();
+    assert_eq!(
+        start(&mut game, vec![HeroId(1)], vec!["modifier:bolstering"]),
+        Err(CommandError::ModifierLocked("modifier:bolstering".into()))
+    );
+    assert_eq!(game.state, before);
+    assert!(game.drain_events().is_empty());
+    game.state
+        .progress
+        .unlocked_modifiers
+        .insert(ModifierId::new("modifier:bolstering").unwrap());
+    assert!(open(&game).contains(&"modifier:bolstering".to_owned()));
+    assert_eq!(
+        start(&mut game, vec![HeroId(1)], vec!["modifier:bolstering"]),
+        Ok(())
+    );
+    let mut game = hub();
+    assert_eq!(
+        start(&mut game, vec![HeroId(1)], vec!["modifier:fortified"]),
+        Ok(())
+    );
 }
 
 // [GUILD-016] A guild member's progression on the run goes back to its

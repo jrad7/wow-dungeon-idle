@@ -53,7 +53,11 @@ run, guild, progression, loot, policy, offline, save).
   Format 3 (task 1.2.6) adds `SaveFile.event_seq`
   (`Game::next_event_seq`), so a loaded game numbers its events on from
   the saved one. Format 4 (task 1.4.5) adds `PartyMember.carried`
-  (migration 3 → 4 is a no-op: absent means empty).
+  (migration 3 → 4 is a no-op: absent means empty). Format 5 (task
+  1.5.7) adds `GameState.progress` (migration `v4_progress` rebuilds its
+  clears from `Guild.history` and a cleared run in progress; `decode`
+  then fills `unlocked_modifiers` from the cleared dungeons'
+  `unlocks_modifiers`, `reconcile::unlocks`).
   Reconciliation (`save::reconcile`): unknown items are kept with
   `ItemInstance.quarantined` (off a roster hero into the bank), unknown
   talents dropped with their tier pending again, an unfinished run naming
@@ -100,7 +104,9 @@ run, guild, progression, loot, policy, offline, save).
   `[SIM-052]`), `EventBuffer::emit` (stamps tick + seq); crate-private
   `mark`/`coalesce` merge one tick's repeated `Damage`/`Heal` per
   (source, target, school) and `ResourceChanged` per unit (`[SIM-053]`).
-- `snapshot` — `Snapshot` and its views (`[SIM-054]`).
+- `snapshot` — `Snapshot` and its views (`[SIM-054]`); `progress:
+  ProgressView { cleared: [ClearView], modifiers }` lists the clears and
+  every modifier `StartRun` accepts (task 1.5.7).
 - `rng` (task 1.2.2) — `Rng` (`GameState.rng`): the seven named `Pcg32`
   streams of spec 03 §4 (`Stream`), seeded by blake3 from
   `(root, name, counter)`; `begin_run(run_seed)` reseeds the five per-run
@@ -240,7 +246,10 @@ run, guild, progression, loot, policy, offline, save).
   id)` + `Rng::begin_run`, `RunStarted`, `SegmentEntered`; `StartRun`
   and `start_command` is `Command::StartRun`: the `[RUN-001]` /
   `[PROG-060]` checks (`unlocked`: faction, `unlock_min_guild_level`,
-  `unlock_requires` cleared in `Guild.history` until 1.5.7), the named
+  `unlock_requires` in `Progress.cleared`; `modifier_unlocked`: an
+  `unlock: dungeon_clear` modifier must be in
+  `Progress.unlocked_modifiers`, else `CommandError::ModifierLocked`,
+  `[PROG-061]`, task 1.5.7), the named
   roster heroes first, `guild::generate::generate_heroes` for the rest
   (`[RUN-002]`), task 1.6.1); `walk::system`
   (one progress tick and its `WalkProgress { index, progress_bp }`,
@@ -290,7 +299,10 @@ run, guild, progression, loot, policy, offline, save).
   and its coin in `Run.gold_copper` (`GoldGained`); the clear chest uses
   them too. Task 1.5.4, `finish` (spec 06 §3.4, §3.9, ADR-0004,
   ADR-0021): `clear_index` (`clear_at_node`, else the last boss node);
-  `clear` once (`Run.cleared`, `DungeonCleared`, `clear_xp` per member by
+  `clear` once (`Run.cleared`, `DungeonCleared`, `record_clear` into
+  `GameState.progress` (`ClearRecord { count, best_ticks` to the clear
+  node`, first_tick }`; on a first clear each new `unlocks_modifiers`
+  entry with `ModifierUnlocked`, `[PROG-061]`, task 1.5.7), `clear_xp` per member by
   `progression::clear_xp`, the clear chest and coin); `tally` adds each
   fight's party totals to `PartyMember.totals`; `settle(outcome)` drops
   what is in flight (offer, queued outcome, bonus loot, sequence, pending

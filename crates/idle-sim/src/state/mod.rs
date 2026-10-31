@@ -16,7 +16,7 @@
 mod hero;
 mod ids;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use idle_content::common::{ChoiceKind, Faction, Rarity};
 use idle_content::id::{
@@ -75,6 +75,8 @@ pub struct GameState {
     /// At most one choice waits for input at a time (spec 03 §6).
     pub(crate) pending_choice: Option<Choice>,
     pub(crate) settings: Settings,
+    /// Dungeon clears and modifier unlocks (spec 08 §3.9, §4; format 5).
+    pub(crate) progress: Progress,
     /// The game is being simulated offline (spec 03 §8, `[SIM-042]`):
     /// invites list queue options and the policy's `offline` fact holds;
     /// queued candidates wait for the player. Set by offline simulation
@@ -94,6 +96,7 @@ impl GameState {
             run: None,
             pending_choice: None,
             settings,
+            progress: Progress::default(),
             offline: false,
         }
     }
@@ -177,8 +180,8 @@ impl Phase {
     ];
 }
 
-/// The guild (spec 07 §4.1), founded by `CreateHero`. Unlocks arrive with
-/// task 1.5.7.
+/// The guild (spec 07 §4.1), founded by `CreateHero`. Its clears and
+/// unlocks are `GameState.progress` (spec 08 §3.9).
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Guild {
     pub(crate) name: String,
@@ -600,6 +603,32 @@ pub enum FightSite {
     #[default]
     Random,
     Event,
+}
+
+/// What the guild has cleared and unlocked (spec 08 §3.9, §4): read by
+/// `StartRun` (`[PROG-060]`) and written when a run passes its clear node
+/// (spec 06 §3.4, `[PROG-061]`). Uncapped, unlike `Guild.history`.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq)]
+pub struct Progress {
+    /// One record per dungeon cleared at least once.
+    pub(crate) cleared: BTreeMap<DungeonId, ClearRecord>,
+    /// Modifiers a first clear unlocked (`unlocks_modifiers`); an
+    /// `unlock: none` modifier is open without being listed here.
+    pub(crate) unlocked_modifiers: BTreeSet<ModifierId>,
+}
+
+/// A dungeon's clears (spec 08 §3.9 `ClearRecord`). A clear is counted
+/// when the run passes its clear node, whatever the run's outcome after
+/// it (ADR-0021 epilogue).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ClearRecord {
+    /// Runs that passed the clear node.
+    pub count: u32,
+    /// Fewest ticks from a run's start to its clear node (not to run end:
+    /// the epilogue is not part of the clear).
+    pub best_ticks: u64,
+    /// The tick the first clear passed the clear node.
+    pub first_tick: Tick,
 }
 
 /// One finished run in `Guild.history` (spec 06 §4.1), also the summary

@@ -249,10 +249,10 @@ fn migration_chain_matches_the_version() {
 #[test]
 fn v1_gains_the_default_offline_plan() {
     let mut v = json!({ "format_version": 1, "game": { "settings": { "auto_pick": true } } });
-    assert_eq!(migrate(&mut v), Ok(3));
+    assert_eq!(migrate(&mut v), Ok(4));
     assert_eq!(
         v,
-        json!({ "format_version": 4, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" } } })
+        json!({ "format_version": 5, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
     );
     let mut v = json!({ "format_version": 1, "game": {} });
     assert!(matches!(
@@ -266,10 +266,10 @@ fn v1_gains_the_default_offline_plan() {
 #[test]
 fn v2_gains_event_seq_zero() {
     let mut v = json!({ "format_version": 2, "game": {} });
-    assert_eq!(migrate(&mut v), Ok(2));
+    assert_eq!(migrate(&mut v), Ok(3));
     assert_eq!(
         v,
-        json!({ "format_version": 4, "event_seq": 0, "game": {} })
+        json!({ "format_version": 5, "event_seq": 0, "game": { "progress": no_progress() } })
     );
 }
 
@@ -280,10 +280,87 @@ fn v2_gains_event_seq_zero() {
 fn v3_needs_no_carried_rewrite() {
     let game = json!({ "run": { "party": [ { "run_auras": [] } ] } });
     let mut v = json!({ "format_version": 3, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(migrate(&mut v), Ok(2));
+    let mut want = game;
+    want["progress"] = no_progress();
     assert_eq!(
         v,
-        json!({ "format_version": 4, "event_seq": 0, "game": game })
+        json!({ "format_version": 5, "event_seq": 0, "game": want })
+    );
+}
+
+/// `GameState.progress` with nothing cleared, as JSON.
+fn no_progress() -> Value {
+    json!({ "cleared": {}, "unlocked_modifiers": [] })
+}
+
+/// A `Guild.history` record for the migration tests: only the fields
+/// `v4_progress` reads.
+fn record(dungeon: &str, cleared: bool, duration: u64, finished: u64) -> Value {
+    json!({ "dungeon": dungeon, "cleared": cleared, "duration_ticks": duration, "finished_tick": finished })
+}
+
+// [SAVE-040] [PROG-060] 4 → 5 (task 1.5.7) builds `GameState.progress`
+// from the history: one entry per dungeon with a record that passed its
+// clear node (wiped-after-the-clear ones too), counted, with the first
+// clear run's end tick and the shortest such run; a run in progress that
+// passed its clear node counts at the save's tick; a finished one is
+// already in the history. A wipe before the clear counts for nothing.
+#[test]
+fn v4_rebuilds_progress_from_the_history() {
+    let rfc = "dungeon:ragefire_chasm";
+    let wc = "dungeon:wailing_caverns";
+    let history = json!([
+        record(rfc, false, 500, 1_000),
+        record(rfc, true, 4_000, 6_000),
+        record(rfc, true, 3_000, 10_000),
+        record(wc, false, 900, 12_000),
+    ]);
+    let run = json!({ "dungeon": wc, "cleared": true, "started_tick": 13_000, "phase": "walking" });
+    let mut v = json!({ "format_version": 4, "event_seq": 0,
+        "game": { "tick": 15_000, "guild": { "history": history }, "run": run } });
+    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(
+        v["game"]["progress"],
+        json!({ "cleared": {
+            rfc: { "count": 2, "best_ticks": 3_000, "first_tick": 6_000 },
+            wc: { "count": 1, "best_ticks": 2_000, "first_tick": 15_000 },
+        }, "unlocked_modifiers": [] })
+    );
+    // The same run finished: its record is the history's, not counted twice.
+    let mut v = json!({ "format_version": 4, "event_seq": 0,
+        "game": { "tick": 15_000, "guild": { "history": [record(wc, true, 2_000, 15_000)] },
+                  "run": { "dungeon": wc, "cleared": true, "started_tick": 13_000,
+                           "phase": { "finished": "cleared" } } } });
+    migrate(&mut v).unwrap();
+    assert_eq!(
+        v["game"]["progress"]["cleared"],
+        json!({ wc: { "count": 1, "best_ticks": 2_000, "first_tick": 15_000 } })
+    );
+    let mut v =
+        json!({ "format_version": 4, "game": { "guild": { "history": [{ "cleared": true }] } } });
+    assert!(matches!(
+        migrate(&mut v),
+        Err(LoadError::Migration { step: 4, .. })
+    ));
+}
+
+// [PROG-061] [SAVE-041] A save migrated from format 4 gets the
+// `unlocks_modifiers` of the dungeons it cleared (the v4 fixture cleared
+// RFC once), so a modifier it could pick before still starts a run.
+#[test]
+fn a_migrated_save_keeps_its_modifier_unlocks() {
+    let v4 = include_str!("../../tests/saves/v4.json");
+    let out = decode(content(), v4.as_bytes()).unwrap();
+    assert_eq!(out.migrated_from, Some(4));
+    let progress = &out.game.state.progress;
+    let rfc = DungeonId::new("dungeon:ragefire_chasm").unwrap();
+    assert_eq!(progress.cleared[&rfc].count, 1);
+    let unlocks = &out.game.content.by_id(&rfc).unwrap().unlocks_modifiers;
+    assert!(!unlocks.is_empty());
+    assert_eq!(
+        progress.unlocked_modifiers,
+        unlocks.iter().cloned().collect()
     );
 }
 

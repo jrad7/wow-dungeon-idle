@@ -227,6 +227,10 @@ pub enum CommandError {
     UnknownContent(String),
     #[error("dungeon {0} is not unlocked for this guild")]
     DungeonLocked(String),
+    /// A `dungeon_clear` modifier no first clear has unlocked yet
+    /// (`[PROG-061]`).
+    #[error("modifier {0} is not unlocked for this guild")]
+    ModifierLocked(String),
     #[error("{0} guild members named; a party has 5 slots")]
     TooManyMembers(usize),
     #[error("hero {0:?} is not in the roster")]

@@ -459,3 +459,126 @@ fn guild_xp_scales_with_the_run_modifier() {
     assert!(events.iter().any(|e| matches!(e.kind,
         EventKind::GuildXpGained { amount, .. } if amount == want)));
 }
+
+/// Answers every summary question with its last option (declines the
+/// invite), then `AcknowledgeSummary`: the game is back in the hub.
+fn close_summary(game: &mut Game) {
+    while let Some(c) = game.pending_choice().cloned() {
+        game.apply(Command::ResolveChoice {
+            choice: c.id,
+            option: u8::try_from(c.options.len() - 1).unwrap(),
+            payload: None,
+        })
+        .unwrap();
+    }
+    game.apply(Command::AcknowledgeSummary).unwrap();
+    game.drain_events();
+}
+
+fn unlocked(events: &[Event]) -> Vec<String> {
+    events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::ModifierUnlocked { modifier } => Some(modifier.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+// Done (1.5.7): [PROG-061] spec 06 §3.4, spec 08 §3.9: each clear of RFC
+// counts in `Progress.cleared` as it passes the clear node; the record
+// keeps the first clear's tick and the fastest start-to-clear-node time.
+// The first clear unlocks each `unlocks_modifiers` entry with one
+// `ModifierUnlocked` right after `DungeonCleared`; the second emits none.
+// The snapshot shows the record.
+#[test]
+fn clears_are_recorded_and_the_first_unlocks_modifiers() {
+    let mut game = started(5, 13);
+    let rfc = DungeonId::new(RFC).unwrap();
+    let wants: Vec<String> = rfc_def(&game)
+        .unlocks_modifiers
+        .iter()
+        .map(|m| m.as_str().to_owned())
+        .collect();
+    assert!(!wants.is_empty(), "RFC unlocks a modifier");
+    let mut times = Vec::new();
+    let mut firsts = Vec::new();
+    for round in 0..2 {
+        let started = game.state.run.as_ref().unwrap().started_tick;
+        let events = walk_until(&mut game, |_| false);
+        assert_eq!(phase(&game), RunPhase::Finished(RunOutcome::Cleared));
+        let at = events
+            .iter()
+            .position(|e| matches!(e.kind, EventKind::DungeonCleared { .. }))
+            .unwrap();
+        let clear_tick = events[at].tick;
+        times.push(clear_tick.since(started));
+        firsts.push(clear_tick);
+        if round == 0 {
+            assert_eq!(unlocked(&events), wants);
+            // Right after `DungeonCleared`, on its tick.
+            for (k, e) in events[at + 1..=at + wants.len()].iter().enumerate() {
+                assert_eq!(
+                    e.kind,
+                    EventKind::ModifierUnlocked {
+                        modifier: wants[k].clone()
+                    }
+                );
+                assert_eq!(e.tick, clear_tick);
+            }
+        } else {
+            assert!(unlocked(&events).is_empty(), "only the first clear");
+        }
+        let r = game.state.progress.cleared[&rfc];
+        assert_eq!(r.count, round + 1);
+        assert_eq!(r.first_tick, firsts[0]);
+        assert_eq!(r.best_ticks, *times.iter().min().unwrap());
+        close_summary(&mut game);
+        if round == 0 {
+            start_in(&mut game, 13);
+        }
+    }
+    assert_eq!(game.state.progress.cleared.len(), 1);
+    assert_eq!(
+        game.state
+            .progress
+            .unlocked_modifiers
+            .iter()
+            .map(|m| m.as_str().to_owned())
+            .collect::<Vec<_>>(),
+        wants
+    );
+    let view = game.snapshot().progress;
+    assert_eq!(view.cleared.len(), 1);
+    assert_eq!(view.cleared[0].dungeon, RFC);
+    assert_eq!(view.cleared[0].count, 2);
+    assert_eq!(view.cleared[0].first_tick, firsts[0]);
+    assert!(wants.iter().all(|w| view.modifiers.contains(w)));
+}
+
+// Done (1.5.7): [PROG-061] A run that wipes before its clear node records
+// nothing and unlocks nothing; one that passes it and then ends early
+// (ADR-0021 epilogue) has its clear recorded.
+#[test]
+fn only_passing_the_clear_node_records_a_clear() {
+    let mut game = started(3, 13);
+    let mut events = walk_until(&mut game, |g| {
+        let run = g.state.run.as_ref().unwrap();
+        run.phase == RunPhase::InCombat && run.combat.as_ref().unwrap().site == FightSite::Boss
+    });
+    wipe(&mut game);
+    events.extend(game.drain_events());
+    assert!(matches!(
+        phase(&game),
+        RunPhase::Finished(RunOutcome::Wiped { .. })
+    ));
+    assert_eq!(game.state.progress, crate::state::Progress::default());
+    assert!(unlocked(&events).is_empty());
+    assert!(game.snapshot().progress.cleared.is_empty());
+
+    let mut game = started(11, 13);
+    walk_until(&mut game, |g| g.state.run.as_ref().unwrap().cleared);
+    game.apply(Command::AbandonRun).unwrap();
+    let rfc = DungeonId::new(RFC).unwrap();
+    assert_eq!(game.state.progress.cleared[&rfc].count, 1);
+}

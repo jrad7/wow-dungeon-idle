@@ -28,6 +28,7 @@ use std::collections::BTreeSet;
 
 use idle_content::id::{DungeonId, ModifierId};
 use idle_content::key::{DungeonKey, ModifierKey};
+use idle_content::run::ModifierUnlock;
 
 use crate::Ctx;
 use crate::commands::CommandError;
@@ -124,13 +125,31 @@ pub(crate) fn start(
 
 /// Whether `guild` may enter `def` (`[PROG-060]`): its faction is listed,
 /// the guild level reaches `unlock_min_guild_level`, and every
-/// `unlock_requires` dungeon has a cleared run in `Guild.history` (task
-/// 1.5.7 moves this to `Progress.cleared`).
-pub(crate) fn unlocked(def: &idle_content::run::DungeonDef, guild: &crate::state::Guild) -> bool {
-    let cleared = |d: &DungeonId| guild.history.iter().any(|r| r.cleared && &r.dungeon == d);
+/// `unlock_requires` dungeon is in `Progress.cleared`.
+pub(crate) fn unlocked(
+    def: &idle_content::run::DungeonDef,
+    guild: &crate::state::Guild,
+    progress: &crate::state::Progress,
+) -> bool {
     def.factions.contains(&guild.faction)
         && guild.level >= def.unlock_min_guild_level
-        && def.unlock_requires.iter().all(cleared)
+        && def
+            .unlock_requires
+            .iter()
+            .all(|d| progress.cleared.contains_key(d))
+}
+
+/// Whether a run may take `def` (spec 08 §3.9): an `unlock: none`
+/// modifier always, a `dungeon_clear` one once a first clear put it in
+/// `Progress.unlocked_modifiers` (`[PROG-061]`).
+pub(crate) fn modifier_unlocked(
+    def: &idle_content::run::ModifierDef,
+    progress: &crate::state::Progress,
+) -> bool {
+    match def.unlock {
+        ModifierUnlock::None => true,
+        ModifierUnlock::DungeonClear => progress.unlocked_modifiers.contains(&def.id),
+    }
 }
 
 /// `Command::StartRun` (spec 06 §3.1). `[RUN-001]`: rejected, with nothing
@@ -138,15 +157,12 @@ pub(crate) fn unlocked(def: &idle_content::run::DungeonDef, guild: &crate::state
 /// the dungeon is not for the guild's faction or is locked (`[PROG-060]`:
 /// an `unlock_requires` dungeon never cleared, or the guild level below
 /// `unlock_min_guild_level`), more than 5 guild members or more than one
-/// modifier are named, or a named hero is not in the roster or is named
-/// twice, or (online) while `Guild.pending_invites` holds a candidate
+/// modifier are named, the modifier is `unlock: dungeon_clear` and not in
+/// `Progress.unlocked_modifiers` (`[PROG-061]`), or a named hero is not in
+/// the roster or is named twice, or (online) while `Guild.pending_invites` holds a candidate
 /// (ADR-0024). Then (`[RUN-002]`) the named heroes take the first slots in the
 /// order given and `generate_heroes` fills the rest (spec 07 §3.4), and
 /// [`start`] begins the run.
-///
-/// "Cleared" reads `Guild.history` until task 1.5.7 adds `Progress.cleared`.
-/// Modifier unlocks (`[PROG-061]`) are 1.5.7's too: any content modifier is
-/// accepted until then.
 pub(crate) fn start_command(
     ctx: &mut Ctx<'_>,
     dungeon: &DungeonId,
@@ -168,7 +184,7 @@ pub(crate) fn start_command(
         .key(dungeon)
         .ok_or_else(|| CommandError::UnknownContent(dungeon.as_str().to_owned()))?;
     let def = content.get(key);
-    if !unlocked(def, guild) {
+    if !unlocked(def, guild, &ctx.state.progress) {
         return Err(CommandError::DungeonLocked(dungeon.as_str().to_owned()));
     }
     if members.len() > 5 {
@@ -191,11 +207,15 @@ pub(crate) fn start_command(
         return Err(CommandError::TooManyModifiers(modifiers.len()));
     }
     let modifier = match modifiers.first() {
-        Some(m) => Some(
-            content
+        Some(m) => {
+            let key = content
                 .key(m)
-                .ok_or_else(|| CommandError::UnknownContent(m.as_str().to_owned()))?,
-        ),
+                .ok_or_else(|| CommandError::UnknownContent(m.as_str().to_owned()))?;
+            if !modifier_unlocked(content.get(key), &ctx.state.progress) {
+                return Err(CommandError::ModifierLocked(m.as_str().to_owned()));
+            }
+            Some(key)
+        }
         None => None,
     };
     // Validated; from here on nothing fails.

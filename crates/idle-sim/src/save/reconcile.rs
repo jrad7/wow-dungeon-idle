@@ -24,7 +24,12 @@
 //!   goes back to the spec default. A fight in progress rebuilds a hero
 //!   unit's rules from the reconciled list when it held a dropped rule.
 //!
-//! `Progress` keys (task 1.5.7) and policy rules hold no content ids yet.
+//! - `Progress` keys (task 1.5.7): an unknown dungeon or modifier is kept
+//!   as a string (spec 11 §3.6 table); nothing reads it while content
+//!   lacks it. A save migrated from before format 5 gets the
+//!   `unlocks_modifiers` of every dungeon it has cleared ([`unlocks`]).
+//!
+//! Policy rules hold no content ids yet.
 
 use idle_content::ContentDb;
 use idle_content::db::DefOf;
@@ -103,6 +108,21 @@ impl Missing<'_> {
         self.check(&h.race);
         self.check(&h.class);
         self.check(&h.spec);
+    }
+}
+
+/// A migrated save's modifier unlocks (format 4 → 5): the
+/// `unlocks_modifiers` of each dungeon in `Progress.cleared` that content
+/// has, as its first clear would have added them (`[PROG-061]`), with no
+/// `ModifierUnlocked` (the clear was before the load).
+pub(crate) fn unlocks(content: &ContentDb, state: &mut GameState) {
+    let progress = &mut state.progress;
+    for dungeon in progress.cleared.keys() {
+        if let Some(def) = content.by_id(dungeon) {
+            progress
+                .unlocked_modifiers
+                .extend(def.unlocks_modifiers.iter().cloned());
+        }
     }
 }
 

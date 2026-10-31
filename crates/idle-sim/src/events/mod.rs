@@ -80,6 +80,12 @@ pub enum EventKind {
     DungeonCleared {
         dungeon: String,
     },
+    /// A dungeon's first clear unlocked `modifier` for `StartRun` (spec 08
+    /// §3.9, `[PROG-061]`): once per modifier, right after
+    /// `DungeonCleared`.
+    ModifierUnlocked {
+        modifier: String,
+    },
     /// The run is over and settled (spec 06 §3.9): loot and coin are in the
     /// bank, guild XP and the streak applied, the record in the history.
     /// The summary screen waits for `AcknowledgeSummary`.

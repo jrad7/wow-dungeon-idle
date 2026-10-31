@@ -1,7 +1,7 @@
 //! Run end: the clear (spec 06 §3.4 `clear_at_node`), the outcomes and
 //! their settlement (§3.9, ADR-0004, ADR-0021), `AbandonRun` and
 //! `AcknowledgeSummary`. Tags: RUN-015, RUN-016, RUN-017, RUN-019,
-//! RUN-020, PROG-051, GUILD-005, GUILD-006, GUILD-030.
+//! RUN-020, PROG-051, PROG-061, GUILD-005, GUILD-006, GUILD-030.
 //!
 //! [`clear`] pays the clear chest and `clear_xp` when the run passes its
 //! clear node. [`settle`] runs once as the run enters `Finished`: the loot
@@ -17,13 +17,13 @@ use crate::Ctx;
 use crate::abilities::EffectCtx;
 use crate::combat::death;
 use crate::combat::unit::{Combat, FightResult, Team};
-use crate::events::{EventKind, LootSource};
+use crate::events::{EventBuffer, EventKind, LootSource};
 use crate::guild::roster;
 use crate::progression;
 use crate::run::{modifiers, rewards};
 use crate::state::{
-    FightSite, Guild, HeroId, HeroStats, PartyMember, PartyMemberRecord, Run, RunOutcome, RunPhase,
-    RunRecord, WipeSite,
+    ClearRecord, FightSite, Guild, HeroId, HeroStats, PartyMember, PartyMemberRecord, Progress,
+    Run, RunOutcome, RunPhase, RunRecord, Tick, WipeSite,
 };
 
 /// Basis points for 100%.
@@ -41,7 +41,9 @@ pub(crate) fn clear_index(def: &DungeonDef) -> Option<u16> {
     })
 }
 
-/// The run passes its clear node (once): `DungeonCleared`, then each
+/// The run passes its clear node (once): `DungeonCleared`, the clear in
+/// `GameState.progress` ([`record_clear`], `ModifierUnlocked` on a first
+/// clear), then each
 /// member's `clear_xp` (gray rule against the dungeon's max level, the
 /// run's XP multiplier), then the clear chest into the loot bag and its
 /// coin (`[RUN-016]`, `[PROG-051]`), in the reward phase's order
@@ -65,6 +67,13 @@ pub(crate) fn clear(ctx: &mut Ctx<'_>) {
             dungeon: def.id.as_str().to_owned(),
         },
     );
+    record_clear(
+        &mut ctx.state.progress,
+        ctx.events,
+        def,
+        now,
+        now.since(run.started_tick),
+    );
     let m = modifiers::rewards(content, run);
     let t = &content.tuning().progression;
     for (slot, member) in run.party.iter_mut().enumerate() {
@@ -85,6 +94,43 @@ pub(crate) fn clear(ctx: &mut Ctx<'_>) {
         };
         let coin = rewards::drop_table(ctx, key, m.loot_bp, m.coin_bp, &from);
         rewards::gold(ctx, coin);
+    }
+}
+
+/// Records a clear of `def` in `progress` (spec 06 §3.4 "recorded on
+/// passing that node", spec 08 §3.9): the count, the fastest clear (start
+/// to clear node), the first clear's tick; on the first clear, each
+/// `unlocks_modifiers` entry not yet unlocked is added with one
+/// `ModifierUnlocked` (`[PROG-061]`), in content order.
+pub(crate) fn record_clear(
+    progress: &mut Progress,
+    events: &mut EventBuffer,
+    def: &DungeonDef,
+    now: Tick,
+    ticks: u64,
+) {
+    if let Some(r) = progress.cleared.get_mut(&def.id) {
+        r.count = r.count.saturating_add(1);
+        r.best_ticks = r.best_ticks.min(ticks);
+        return;
+    }
+    progress.cleared.insert(
+        def.id.clone(),
+        ClearRecord {
+            count: 1,
+            best_ticks: ticks,
+            first_tick: now,
+        },
+    );
+    for m in &def.unlocks_modifiers {
+        if progress.unlocked_modifiers.insert(m.clone()) {
+            events.emit(
+                now,
+                EventKind::ModifierUnlocked {
+                    modifier: m.as_str().to_owned(),
+                },
+            );
+        }
     }
 }
 
