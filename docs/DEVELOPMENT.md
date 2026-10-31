@@ -150,7 +150,19 @@ document the extension point in the spec.
 - Branch per task: `feat/<area>-<short>`, `fix/…`, `content/…`, `spec-sync/…`.
 - Never commit `data/`, saves, `target/`, local configs (`.gitignore` covers
   them; check `git status` anyway).
-- Commit message: `area: imperative summary` + body with tags.
+- Commit message: `area: imperative summary [task-id]` + body with tags.
+  The last paragraph is a trailer block naming the backlog task:
+
+  ```
+  Task: 1.1.1                 (or `none` for non-backlog work)
+  Task-Status: done           (done | partial | blocked)
+  Last-Completed-Task: 1.1.1  (latest fully done task as of this commit)
+  Co-Authored-By: ...
+  ```
+
+  `partial`/`blocked` commits also put a `Next:` line in the body. Sessions
+  resume from these trailers (`.claude/skills/continue-dev/SKILL.md`); read
+  them with `git log --format='%(trailers:key=Last-Completed-Task,valueonly)'`.
 - Main is protected by convention: merge only after `just check` is green.
 
 ## 8. Phases and what is in scope

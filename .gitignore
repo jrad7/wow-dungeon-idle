@@ -40,3 +40,6 @@ Thumbs.db
 # Local tool outputs
 /balance/reports/*.tmp.json
 /tools/**/fixtures/*.sql.gz
+
+# Claude Code agent worktrees
+/.claude/worktrees/

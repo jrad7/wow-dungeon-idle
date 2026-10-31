@@ -46,7 +46,10 @@ If `../planning/` is missing, stop and ask; do not guess the design.
    (fmt, clippy, deny, test, wasm build, content validate, goldens).
 5. Update the crate `README.md` if its surface changed, and the spec's
    change log if you clarified something.
-6. Commit small, one logical change, message body names the tags.
+6. Commit small, one logical change, message body names the tags. Every
+   commit ends with the task trailers `Task:`, `Task-Status:`
+   (done/partial/blocked), `Last-Completed-Task:` (`docs/DEVELOPMENT.md` §7).
+   `/continue-dev` uses them to resume where the last session stopped.
 
 ## Verifying without a GPU or client data
 
