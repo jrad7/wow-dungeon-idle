@@ -434,12 +434,13 @@ fn auto_pick_resolves_inside_the_tick() {
     let events = g.drain_events();
     assert_eq!(events.len(), 1);
     assert_eq!(events[0].tick, Tick(1));
-    // No party facts yet (task 1.5.1): the offense preference picks option 1.
+    // The test run's party is empty: it lacks a healer (no healing boon on
+    // the slate) and a tank, so the defense preference picks option 0.
     assert_eq!(
         events[0].kind,
         EventKind::ChoiceResolved {
             choice: id,
-            option: 1,
+            option: 0,
             by: ResolvedBy::Policy
         }
     );

@@ -153,7 +153,7 @@ pub(crate) fn finish(ctx: &mut EffectCtx<'_>, result: FightResult) -> Result<(),
         }
     }
     auras::end_combat(ctx);
-    if result == FightResult::Victory {
+    if result == FightResult::Victory && !ctx.combat.no_restore {
         restore_party(ctx);
     }
     first

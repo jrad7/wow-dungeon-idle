@@ -10,7 +10,9 @@ use serde::{Deserialize, Serialize};
 use idle_content::common::{Resource, School};
 use idle_content::run::Row;
 
-use crate::state::{Choice, ChoiceId, Team, Tick, UnitId};
+use idle_content::run::Node;
+
+use crate::state::{Choice, ChoiceId, HeroId, RunId, Team, Tick, UnitId};
 
 /// One thing that happened, stamped with its tick and its order within the
 /// tick (`seq`, spec 03 §14 Q1).
@@ -31,6 +33,24 @@ pub enum EventKind {
         choice: ChoiceId,
         option: u8,
         by: ResolvedBy,
+    },
+    // run lifecycle (spec 06 §3.1, `[RUN-018]`, task 1.5.1)
+    /// The run is under way in segment 0 (`SegmentEntered` follows).
+    RunStarted {
+        run: RunId,
+        dungeon: String,
+        party: Vec<PartyMemberView>,
+        modifiers: Vec<String>,
+    },
+    /// The party starts walking segment `index` (of `DungeonDef.segments`).
+    SegmentEntered {
+        index: u16,
+        zone: String,
+    },
+    /// The party reached the end of segment `index` and its node.
+    NodeReached {
+        index: u16,
+        node: Node,
     },
     // combat: the fight's frame (spec 04 §3.4, §3.11, task 1.4.1)
     /// Ids are content id strings (`[DOM-031]`).
@@ -191,6 +211,16 @@ pub struct UnitSpawn {
     pub resource: Option<Resource>,
     pub resource_now: u32,
     pub resource_max: u32,
+}
+
+/// A party slot as the run starts (spec 03 §7 `PartyMemberView`).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct PartyMemberView {
+    pub slot: u8,
+    /// The guild hero; `None` for a random.
+    pub hero: Option<HeroId>,
+    pub spec: String,
+    pub level: u8,
 }
 
 /// Who resolved a choice (spec 03 §6).

@@ -44,7 +44,7 @@ pub(crate) fn decision(content: &ContentDb, state: &GameState) -> Option<u8> {
     let option = decide(
         rules_for(content, state, choice.kind),
         choice,
-        &facts(state),
+        &facts(content, state),
     );
     choice
         .options
@@ -81,11 +81,35 @@ pub(crate) fn rules_for<'a>(
 /// The game-side policy facts. Each system fills its part as it lands: the
 /// party (task 1.5.1), the roster cap (1.6.2), the offline flag (1.8.2).
 /// Until the run tracks its own gold (1.5.2), the balance is the guild's.
-pub(crate) fn facts(state: &GameState) -> DecisionFacts {
+pub(crate) fn facts(content: &ContentDb, state: &GameState) -> DecisionFacts {
+    let run = state.run.as_ref();
     DecisionFacts {
         gold_copper: state.guild.as_ref().map_or(0, |g| g.gold_copper),
+        party_roles: run.map(|r| {
+            r.party
+                .iter()
+                .filter_map(|m| content.by_id(&m.spec).map(|s| s.role))
+                .collect()
+        }),
+        party_avg_hp_bp: run.map(|r| party_avg_hp_bp(&r.party)),
         ..DecisionFacts::default()
     }
+}
+
+/// Mean HP / max HP of the living members in bp (spec 06 §3.10
+/// `party.avg_hp_bp`); a member before its first fight is full, a dead
+/// one does not count; 0 with nobody alive.
+fn party_avg_hp_bp(party: &[crate::state::PartyMember]) -> u32 {
+    let living: Vec<u64> = party
+        .iter()
+        .filter_map(|m| match m.vitals {
+            None => Some(10_000),
+            Some(v) if v.dead => None,
+            Some(v) => Some(u64::from(v.hp) * 10_000 / u64::from(v.hp_max.max(1))),
+        })
+        .collect();
+    let n = u64::try_from(living.len()).unwrap_or(1).max(1);
+    u32::try_from(living.iter().sum::<u64>() / n).unwrap_or(10_000)
 }
 
 /// Asks for input: stores the choice, pauses the run if one is under way

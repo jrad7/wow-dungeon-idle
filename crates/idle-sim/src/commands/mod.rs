@@ -232,7 +232,9 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
         Command::CreateHero { .. } | Command::DismissHero { .. } | Command::RenameGuild { .. } => {
             later("1.6.2")
         }
-        Command::StartRun { .. } => later("1.5.1"),
+        // The run itself is `run::start` (1.5.1); the command needs the
+        // roster's heroes and generated randoms for the party (1.6.1–1.6.2).
+        Command::StartRun { .. } => later("1.6.1"),
         Command::Equip { .. }
         | Command::Unequip { .. }
         | Command::SellItem { .. }

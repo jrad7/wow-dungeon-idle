@@ -16,11 +16,9 @@ pub(crate) mod formulas;
 pub(crate) mod gambits;
 pub(crate) mod resources;
 pub(crate) mod select;
-#[allow(dead_code, reason = "the run system starts fights from task 1.5.1")]
 pub(crate) mod setup;
 pub(crate) mod targeting;
 pub(crate) mod threat;
-#[allow(dead_code, reason = "built by `setup`, which runs from task 1.5.1")]
 pub(crate) mod unit;
 
 #[cfg(test)]

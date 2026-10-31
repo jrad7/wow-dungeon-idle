@@ -4,7 +4,7 @@
 //! [`start`] builds the units of a fight from the party and a pack, mirrors
 //! auras onto them, sets the opening ATB, and announces the fight. Heroes
 //! and creatures share one `Unit` type and one build path after their
-//! stat sources (`[COMBAT-091]`). The run system (task 1.5.1) supplies the
+//! stat sources (`[COMBAT-091]`). The run system (`run::encounter`) supplies the
 //! party as [`Member`]s once heroes exist (task 1.6).
 
 use idle_content::ContentDb;
@@ -20,7 +20,7 @@ use crate::combat::threat::ThreatTable;
 use crate::combat::unit::{Combat, GambitSource, Team, Unit, UnitGambit, UnitSource, UnitState};
 use crate::events::{EventKind, UnitSpawn, UnitTotals};
 use crate::rng::Stream;
-use crate::state::{Tick, UnitId, WipeSite};
+use crate::state::{Tick, UnitId, Vitals, WipeSite};
 use crate::stats::{self, StatAdds, StatBlock};
 use idle_content::common::BaseStats;
 
@@ -41,6 +41,8 @@ pub(crate) struct Member {
     /// `Hero.gambit_overrides`: replaces the spec's default list before the
     /// trait rules merge in (`[COMBAT-075]`).
     pub gambit_overrides: Option<Vec<Gambit>>,
+    /// What the last fight left (spec 04 §3.9); `None` starts full.
+    pub vitals: Option<Vitals>,
 }
 
 /// The rule as a unit rule; `None` when it names an ability content does
@@ -202,7 +204,11 @@ fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Uni
 /// 4. `atb = party_atb_start_bp | enemy_atb_start_bp`, plus
 ///    `roll_bp(combat) × atb_jitter_bp / 10000`, one draw per unit in id
 ///    order, capped at `atb_full`;
-/// 5. `CombatStarted`, then every unit's `OnCombatStart` triggers.
+/// 5. a member with `vitals` takes them over the full start: HP (at least
+///    1, at most max), Mana/Energy (at most max; Rage keeps `rage_start`),
+///    or `Dead` (after its run auras, so a `NoResurrect` hero keeps the
+///    flag that leaves it dead after the fight);
+/// 6. `CombatStarted`, then every unit's `OnCombatStart` triggers.
 pub(crate) fn start(
     ctx: &mut EffectCtx<'_>,
     party: &[Member],
@@ -274,6 +280,7 @@ pub(crate) fn start(
             WipeSite::Random
         },
         result: None,
+        no_restore: false,
     };
 
     // An effect error ends only that step; the rest of the start still runs
@@ -316,6 +323,11 @@ pub(crate) fn start(
         let atb = u64::from(start).saturating_add(jitter);
         unit.atb = u32::try_from(atb).unwrap_or(u32::MAX).min(tuning.atb_full);
     }
+    for (slot, m) in party.iter().enumerate() {
+        if let (Some(v), Some(unit)) = (m.vitals, ctx.combat.units.get_mut(slot)) {
+            carry(unit, v);
+        }
+    }
 
     let spawns = ctx.combat.units.iter().map(|u| spawn(content, u)).collect();
     ctx.events.emit(
@@ -330,6 +342,20 @@ pub(crate) fn start(
         keep(triggers::fire(ctx, id, Fired::CombatStart, None, 1));
     }
     first
+}
+
+/// Step 5: a member's state from the last fight, between fights in a run.
+fn carry(unit: &mut crate::combat::unit::Unit, v: Vitals) {
+    if v.dead {
+        unit.hp = 0;
+        unit.atb = 0;
+        unit.state = UnitState::Dead;
+        return;
+    }
+    unit.hp = v.hp.clamp(1, unit.hp_max().max(1));
+    if matches!(unit.resource_kind, Some(Resource::Mana | Resource::Energy)) {
+        unit.resource = v.resource.min(unit.stats.resource_max);
+    }
 }
 
 fn spawn(content: &ContentDb, u: &Unit) -> UnitSpawn {

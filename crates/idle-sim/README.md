@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.4.4)
+## Surface (tasks 1.2.1–1.5.1)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -157,6 +157,25 @@ run, guild, progression, loot, policy, offline, save).
   `check`/`ready` (and `check_in`/`ready_in` on a shared borrow of the
   fight)/`pay`/`resolve`/`execute` for an ability (`[ABIL-030]`: cost with
   `CostMod`, cooldown with `CooldownMod`, targeting).
+- `run` (crate-private, task 1.5.1) — spec 06 §3.1–§3.4. `run::start(ctx,
+  dungeon, party, modifier)` (new `RunId`, `Run.seed = run_seed(master,
+  id)` + `Rng::begin_run`, `RunStarted`, `SegmentEntered`; `StartRun`
+  calls it once heroes and randoms exist, task 1.6.1); `walk::system`
+  (one progress tick, `steps_since_fight` +1 or reset to 0 in an
+  `encounters: false` segment, at most one `walk::roll`: min/max/ramp/cap
+  from `tuning:run`; `[RUN-003]`–`[RUN-005]`, ADR-0009); `encounter`
+  (`pick_pack`: one weighted `encounter` draw among the zone's pack-table
+  entries, `[RUN-006]`; `fight`: party as `setup::Member`s with their
+  carried `Vitals` and the modifier's `on_party`/`on_enemies` auras,
+  `threat::flush` at the start tick, `Combat.site`/`no_restore`);
+  `nodes` (`arrive`: `NodeReached`, `Boss` single or sequence always
+  fights, `[RUN-007]`; `Exit` → `Finished(Cleared)`; `Event`/`Shrine`/
+  `Chest` pass until 1.5.2–1.5.3; `leave` → next segment). After a won
+  fight `rewards` copies each hero's HP/resource/dead into
+  `PartyMember.vitals`, drops `Run.combat`, starts the next sequence pack
+  or leaves the node or walks on. `Run.party` is `Vec<PartyMember>` (a
+  combat loadout by id until `Hero`, task 1.6). `policy::facts` fills
+  `party_roles` and `party_avg_hp_bp` from it.
 - `hash` — `Digest` (`blake3:<hex>`), `canonical_json`, `digest`,
   `event_hash` (`[TEST-020]`).
 
@@ -182,7 +201,12 @@ and restore values, `RestoreMod`, tie → victory, death order and
 triggers, fled and unwoken units, the boss wipe site, `NoResurrect`
 `dead_ally` targets, and every base pack fight ends; review of 1.4.4:
 non-optional inactive enemies hold the field, `NoResurrect` heroes stay
-dead, a sourceless burn names no killer), `src/tests.rs` (matrix in every phase, pause, system order,
+dead, a sourceless burn names no killer; task 1.5.1: `no_restore`),
+`src/run/tests.rs` (task 1.5.1: roll bounds over 10 000 walks, RFC trash
+fight rate ≈12.5 over 2000 runs, ADR-0009 reset, same run seed → same
+encounters, zone packs and segment/node events, boss nodes, a fight on a
+segment's last tick, vitals carry-over, boss sequences, policy party
+facts, every seeded real-combat RFC run terminates), `src/tests.rs` (matrix in every phase, pause, system order,
 snapshot purity, autosave), `tests/determinism.rs` (same script → same
 hashes, invalid command → unchanged hash). `just test-wasm` runs
 `tests/determinism.rs` natively and as `wasm32-wasip1` under Node

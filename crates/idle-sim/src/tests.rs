@@ -69,13 +69,17 @@ pub(crate) fn put_in(game: &mut Game, phase: Phase) {
         Phase::AwaitingChoice => Some(RunPhase::AwaitingChoice(ChoiceId(1))),
         Phase::Finished | Phase::FinishedChoice => Some(RunPhase::Finished(RunOutcome::Cleared)),
     };
-    s.run = run_phase.map(|phase| Run {
-        id: RunId(1),
-        dungeon: DungeonId::new("dungeon:ragefire_chasm").unwrap(),
-        seed: crate::rng::run_seed(s.master_seed, RunId(1)),
-        phase,
-        started_tick: Tick::ZERO,
-        combat: None,
+    s.run = run_phase.map(|phase| {
+        let mut run = Run::new(
+            RunId(1),
+            DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+            crate::rng::run_seed(s.master_seed, RunId(1)),
+            Vec::new(),
+            Tick::ZERO,
+        );
+        run.phase = phase;
+        run.combat = None;
+        run
     });
     let pending = matches!(
         phase,

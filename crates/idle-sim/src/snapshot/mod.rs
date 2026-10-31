@@ -49,6 +49,9 @@ pub struct RunView {
     pub dungeon_name: String,
     pub phase: RunPhase,
     pub started_tick: Tick,
+    /// The segment being walked and the ticks done in it (spec 06 §3.3).
+    pub segment_index: u16,
+    pub progress_ticks: u32,
 }
 
 /// The fight in progress (task 1.4.1 adds units, bars, and auras).
@@ -86,6 +89,8 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
             .map_or_else(|| r.dungeon.as_str().to_owned(), |d| d.name.clone()),
         phase: r.phase.clone(),
         started_tick: r.started_tick,
+        segment_index: r.segment_index,
+        progress_ticks: r.progress_ticks,
     });
     Snapshot {
         tick: state.tick,

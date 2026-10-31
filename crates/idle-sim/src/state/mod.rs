@@ -14,7 +14,7 @@
 mod ids;
 
 use idle_content::common::{ChoiceKind, Faction, Rarity};
-use idle_content::id::DungeonId;
+use idle_content::id::{DungeonId, ItemId, ModifierId, PackId, SpecId, TalentId, TraitId};
 use idle_content::policy::PolicyRule;
 use idle_content::run::{BoonCategory, Risk};
 use serde::{Deserialize, Serialize};
@@ -180,22 +180,102 @@ pub struct Appearance {
     pub facial_feature: u8,
 }
 
-/// The run in progress (spec 02 §4.6). The party, segment, and loot bag
-/// arrive with task 1.5.1.
+/// The run in progress (spec 02 §4.6, spec 06 §4.1). The loot bag, gold,
+/// and boons arrive with tasks 1.5.2–1.5.4.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Run {
     pub(crate) id: RunId,
     pub(crate) dungeon: DungeonId,
+    /// Exactly 5 members, slot order (`[DOM-010]`).
+    pub(crate) party: Vec<PartyMember>,
     /// `rng::run_seed(master_seed, id)`; the per-run streams are reseeded
     /// from it when the run starts (spec 03 §4).
     pub(crate) seed: u64,
+    /// The run modifier (at most one, `[RUN-014]`).
+    pub(crate) modifier: Option<ModifierId>,
+    /// Index into `DungeonDef.segments` of the segment being walked.
+    pub(crate) segment_index: u16,
+    /// Walk ticks done in the current segment (`[RUN-003]`).
+    pub(crate) progress_ticks: u32,
+    /// Encounter-enabled walk ticks since the last fight; 0 on every tick
+    /// of an `encounters: false` segment (ADR-0009).
+    pub(crate) steps_since_fight: u32,
     pub(crate) phase: RunPhase,
+    /// Fights started this run (random, boss packs, events).
+    pub(crate) fights: u16,
+    /// The current fight belongs to the current segment's node, which is
+    /// done once the fight (and any sequence) is won. `false` for a random
+    /// encounter, after which the walk goes on (and reaches the node next
+    /// tick if the encounter came on the segment's last tick, spec 06 §3.3).
+    pub(crate) at_node: bool,
+    /// `Boss(Sequence)` packs still to fight after the current one, back to
+    /// back (spec 06 §3.4).
+    pub(crate) sequence_left: Vec<PackId>,
     pub(crate) started_tick: Tick,
     /// The fight in progress (spec 02 §4.6), `Some` while `phase` is
-    /// `InCombat`. Not serialized yet: `Unit` holds content keys, which
-    /// have no serde (`[DOM-031]`); task 1.8.1 saves it as id strings.
+    /// `InCombat` and until the reward step drops it. Not serialized yet:
+    /// `Unit` holds content keys, which have no serde (`[DOM-031]`); task
+    /// 1.8.1 saves it as id strings.
     #[serde(skip)]
     pub(crate) combat: Option<crate::combat::unit::Combat>,
+}
+
+impl Run {
+    /// A run at the start of segment 0, walking.
+    pub(crate) fn new(
+        id: RunId,
+        dungeon: DungeonId,
+        seed: u64,
+        party: Vec<PartyMember>,
+        started_tick: Tick,
+    ) -> Self {
+        Self {
+            id,
+            dungeon,
+            party,
+            seed,
+            modifier: None,
+            segment_index: 0,
+            progress_ticks: 0,
+            steps_since_fight: 0,
+            phase: RunPhase::Walking,
+            fights: 0,
+            at_node: false,
+            sequence_left: Vec::new(),
+            started_tick,
+            combat: None,
+        }
+    }
+}
+
+/// One of the run's 5 party slots (spec 02 §4.4). Until heroes exist (task
+/// 1.6.2) a member carries the loadout combat needs directly; 1.6 replaces
+/// it with the `Hero` (by id for guild members, owned for randoms).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct PartyMember {
+    /// The guild hero in this slot; `None` for a random.
+    pub(crate) hero: Option<HeroId>,
+    pub(crate) spec: SpecId,
+    pub(crate) level: u8,
+    pub(crate) items: Vec<ItemId>,
+    /// In pick order.
+    pub(crate) talents: Vec<TalentId>,
+    /// The race's racial trait first, then the hero's traits.
+    pub(crate) traits: Vec<TraitId>,
+    /// HP and resource left by the last fight; `None` before the first
+    /// (full, spec 04 §3.11).
+    pub(crate) vitals: Option<Vitals>,
+}
+
+/// A party member's state between fights (spec 04 §3.9 after the restore).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Vitals {
+    pub hp: u32,
+    /// Max HP in the fight that left this, for `party_avg_hp_bp`.
+    pub hp_max: u32,
+    pub resource: u32,
+    /// Stays dead into the next fight (a `NoResurrect` hero, spec 06 §3.8).
+    pub dead: bool,
 }
 
 /// The run's phase (spec 02 §4.6, spec 06 §3.1).

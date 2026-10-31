@@ -55,6 +55,7 @@ fn member(db: &ContentDb, spec: &str, level: u8, run_auras: &[&str]) -> Member {
         traits: Vec::new(),
         run_auras: run_auras.iter().map(|a| (aura(db, a), 1)).collect(),
         gambit_overrides: None,
+        vitals: None,
     }
 }
 
@@ -869,13 +870,17 @@ fn game_tick_runs_the_fight() {
     let mut game = crate::Game::new(db.clone(), 7);
     let mut w = World::new(7);
     w.start(&[warrior(&db, &[])], "pack:test.dummy");
-    game.state.run = Some(Run {
-        id: RunId(1),
-        dungeon: idle_content::id::DungeonId::new("dungeon:ragefire_chasm").unwrap(),
-        seed: 0,
-        phase: RunPhase::InCombat,
-        started_tick: Tick::ZERO,
-        combat: None,
+    game.state.run = Some({
+        let mut run = Run::new(
+            RunId(1),
+            idle_content::id::DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+            0,
+            Vec::new(),
+            Tick::ZERO,
+        );
+        run.phase = RunPhase::InCombat;
+        run.combat = None;
+        run
     });
     game.tick();
     assert!(game.drain_events().is_empty());
@@ -2311,13 +2316,17 @@ fn in_game(db: &Arc<ContentDb>, mut combat: Combat) -> crate::Game {
     use crate::state::{Run, RunId, RunPhase};
     let mut game = crate::Game::new(db.clone(), 7);
     combat.started = Tick(1);
-    game.state.run = Some(Run {
-        id: RunId(1),
-        dungeon: idle_content::id::DungeonId::new("dungeon:ragefire_chasm").unwrap(),
-        seed: 0,
-        phase: RunPhase::InCombat,
-        started_tick: Tick::ZERO,
-        combat: Some(combat),
+    game.state.run = Some({
+        let mut run = Run::new(
+            RunId(1),
+            idle_content::id::DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+            0,
+            Vec::new(),
+            Tick::ZERO,
+        );
+        run.phase = RunPhase::InCombat;
+        run.combat = Some(combat);
+        run
     });
     game
 }
@@ -2867,4 +2876,27 @@ fn a_sourceless_burn_names_no_killer() {
     assert_eq!(got.last(), Some(&died(4, None)), "{got:?}");
     assert!(got.len() > 1, "auras removed before UnitDied: {got:?}");
     assert_eq!(w.unit(4).totals.damage, 0, "no damage credited to itself");
+}
+
+// Spec 06 §3.4 (task 1.5.1): a fight marked `no_restore` (a boss sequence
+// pack with more to come) ends with no restore and no resurrection.
+#[test]
+fn no_restore_fight_keeps_hp_and_the_dead() {
+    let db = db();
+    let mut w = World::new(7);
+    let priest = attacks_only(member(&db, "spec:priest.holy", 13, &["aura:test.steady"]));
+    w.start(&[warrior(&db, &[]), priest], "pack:test.dummy");
+    w.combat.no_restore = true;
+    kill(&mut w, 1, Some(2));
+    set_hp_bp(&mut w, 0, 2000);
+    let hp = w.unit(0).hp;
+    w.combat.unit_mut(UnitId(2)).unwrap().hp = 1;
+    assert_eq!(run_to_end(&mut w, 100), super::unit::FightResult::Victory);
+    assert_eq!(w.unit(1).state, UnitState::Dead);
+    assert!(w.unit(0).hp <= hp, "not restored");
+    assert!(
+        !w.drain()
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::UnitResurrected { .. }))
+    );
 }

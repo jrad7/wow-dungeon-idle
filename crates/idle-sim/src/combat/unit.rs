@@ -200,6 +200,10 @@ pub struct Combat {
     /// Set once by the victory/wipe check (spec 04 §3.10); the fight does
     /// not tick after it.
     pub result: Option<FightResult>,
+    /// Skip the post-victory restore and resurrection (spec 04 §3.9): the
+    /// run sets it on a `Boss(Sequence)` pack with packs still to come,
+    /// which are fought "with no restore" between them (spec 06 §3.4).
+    pub no_restore: bool,
 }
 
 /// How a fight ended (spec 04 §3.10).
