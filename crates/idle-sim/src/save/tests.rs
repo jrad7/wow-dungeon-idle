@@ -1113,3 +1113,35 @@ fn a_clean_saved_policy_loads_unchanged() {
         kinds
     );
 }
+
+// [SIM-041] spec 11 change log 1.2.8 (review): the first entry for a kind
+// is the one held to the rules even when nothing in it survives, so a later
+// entry for that kind is still a repeat (dropped) and the kind goes back to
+// its content default, as `SetPolicy` would refuse the repeat outright.
+#[test]
+fn a_repeat_of_a_reset_policy_kind_is_still_dropped() {
+    use idle_content::common::ChoiceKind as K;
+
+    let mut v = value(&populated(25, 3));
+    v["game"]["settings"]["policy"]["kinds"] = json!([
+        { "choice": "invite", "rules": [] },
+        { "choice": "invite", "rules": [ { "prefer": "accept_best" } ] },
+        { "choice": "invite", "rules": [] }
+    ]);
+    let out = load(&v).unwrap();
+    assert_eq!(
+        out.warnings,
+        vec![
+            LoadWarning::PolicyReset { kind: K::Invite },
+            LoadWarning::PolicyKindRepeated {
+                kind: K::Invite,
+                index: 1
+            },
+            LoadWarning::PolicyKindRepeated {
+                kind: K::Invite,
+                index: 2
+            },
+        ]
+    );
+    assert_eq!(out.game.state.settings.policy.kinds, vec![]);
+}

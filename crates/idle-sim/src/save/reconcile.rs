@@ -258,15 +258,19 @@ fn policy(state: &mut GameState) -> Vec<LoadWarning> {
     let mut warnings = Vec::new();
     let saved = std::mem::take(&mut state.settings.policy.kinds);
     let mut keep: Vec<crate::state::KindPolicy> = Vec::with_capacity(saved.len());
+    // Every kind already met, kept or reset: the first entry for a kind is
+    // the one held to the rules, so a later one is a repeat either way.
+    let mut seen: Vec<ChoiceKind> = Vec::with_capacity(saved.len());
     for (i, mut entry) in saved.into_iter().enumerate() {
         let kind = entry.choice;
-        if keep.iter().any(|e| e.choice == kind) {
+        if seen.contains(&kind) {
             warnings.push(LoadWarning::PolicyKindRepeated {
                 kind,
                 index: u32::try_from(i).unwrap_or(u32::MAX),
             });
             continue;
         }
+        seen.push(kind);
         let problems = idle_content::policy::check_rules(kind, &entry.rules);
         let rules = std::mem::take(&mut entry.rules);
         for (r, rule) in rules.into_iter().enumerate() {
