@@ -68,7 +68,9 @@ fn read_report(file: &Path) -> Result<Value> {
 }
 
 /// The latest report (by `generated`, then file name) per (dungeon,
-/// party spec) in `dir`; files that are not reports are skipped.
+/// party spec) in `dir`; files that are not reports are skipped, and so
+/// are reports with run modifiers: targets describe unmodified runs, so a
+/// modified report never stands in for the preset's baseline.
 fn latest_reports(dir: &Path) -> Result<BTreeMap<(String, String), (PathBuf, Value)>> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
         .with_context(|| format!("reading {}", dir.display()))?
@@ -86,6 +88,12 @@ fn latest_reports(dir: &Path) -> Result<BTreeMap<(String, String), (PathBuf, Val
         ) else {
             continue;
         };
+        if report["modifiers"]
+            .as_array()
+            .is_some_and(|m| !m.is_empty())
+        {
+            continue;
+        }
         let key = (d.to_owned(), p.to_owned());
         let newer = latest
             .get(&key)

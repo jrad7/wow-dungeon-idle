@@ -195,8 +195,8 @@ fn write(path: &Path, text: &str) {
 }
 
 // [TEST-051] spec 12 §8: one pass, one warn, one missing metric; soft by
-// default, exit 1 with --strict. The latest report per (dungeon, preset)
-// counts; derived `max_share_bp` and `dps_spread_bp` resolve.
+// default, exit 1 with --strict. The latest unmodified report per
+// (dungeon, preset) counts; derived `max_share_bp` and `dps_spread_bp` resolve.
 #[test]
 fn balance_check_passes_warns_and_misses() {
     let dir = tmp("check");
@@ -217,6 +217,14 @@ fn balance_check_passes_warns_and_misses() {
         &dir.join("reports/new.json"),
         &report("2026-02-01T00:00:00Z", 6500),
     );
+    // A later report with a run modifier is not the preset's baseline: the
+    // targets describe unmodified runs, so it must not stand in for it.
+    let modified = report("2026-03-01T00:00:00Z", 1000).replacen(
+        "\"runs\"",
+        "\"modifiers\": [\"modifier:bolstering\"], \"runs\"",
+        1,
+    );
+    write(&dir.join("reports/modified.json"), &modified);
     write(
         &dir.join("targets.json"),
         &format!(
