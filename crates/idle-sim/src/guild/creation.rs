@@ -21,9 +21,6 @@ use crate::state::{
     Appearance, ChoiceOption, Guild, Hero, HeroStats, HubOffer, OptionFacts, Origin, RunId,
 };
 
-/// Traits on the starter slate (spec 07 §3.2: "a slate of 3").
-const SLATE_SIZE: usize = 3;
-
 /// `CreateHero` (spec 07 §3.2). The command matrix allows it only before
 /// the guild exists, so it is accepted once per save (`[GUILD-001]`).
 ///
@@ -40,7 +37,7 @@ const SLATE_SIZE: usize = 3;
 /// or below that level pending, and a starter kit rolled like a Rare
 /// random's (`hero_gen`, `[PROG-042]`; the instances are stamped run 0,
 /// no run). `HeroCreated` follows, then a `StarterTrait` choice over up
-/// to 3 `common`-pool traits the hero's filter admits, drawn by
+/// to `starter_trait_slate` (3) `common`-pool traits the hero's filter admits, drawn by
 /// `gen_weight` without replacement from `hero_gen` (none if the pool is
 /// empty).
 pub(crate) fn create_hero(
@@ -71,7 +68,11 @@ pub(crate) fn create_hero(
         });
     }
     let gt = &content.tuning().guild;
-    if !is_valid_name(name, &gt.name_rules) {
+    // The stored (capitalized) form must pass too: case mapping can change
+    // the length (`ß` upper-cases to `SS`), and the stored name is what
+    // `[GUILD-002]` constrains.
+    let stored = capitalize(name);
+    if !is_valid_name(name, &gt.name_rules) || !is_valid_name(&stored, &gt.name_rules) {
         return Err(CommandError::InvalidName(name.to_owned()));
     }
     let r = &race_def.appearance_ranges;
@@ -98,7 +99,7 @@ pub(crate) fn create_hero(
 
     // Validated; from here on nothing fails.
     let now = ctx.state.tick;
-    let name = capitalize(name);
+    let name = stored;
     let level = gt.starting_level;
     let rarity = Rarity::Rare;
     let id = ctx.state.ids.hero();
@@ -161,8 +162,9 @@ pub(crate) fn create_hero(
         })
         .map(|(k, t)| (k, t.gen_weight))
         .collect();
-    let mut slate: Vec<TraitId> = Vec::with_capacity(SLATE_SIZE);
-    while slate.len() < SLATE_SIZE {
+    let slate_size = usize::from(gt.starter_trait_slate);
+    let mut slate: Vec<TraitId> = Vec::with_capacity(slate_size);
+    while slate.len() < slate_size {
         let weights: Vec<u32> = pool.iter().map(|p| p.1).collect();
         let Some(i) = ctx
             .state

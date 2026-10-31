@@ -72,6 +72,12 @@ fn roster_cap_follows_the_guild_level() {
         assert!(cap >= last, "never shrinks");
         last = cap;
     }
+    // A curve longer than 256 entries caps the level at 255; it never
+    // wraps back to 0.
+    let mut long = t.clone();
+    long.guild_xp_curve = (0..300).collect();
+    assert_eq!(level_for(&long, 255), 255);
+    assert_eq!(level_for(&long, 299), u8::MAX, "capped, not 0");
     assert_eq!(roster_cap(t, 0), t.roster_cap_base);
     assert_eq!(roster_cap(t, u8::MAX), t.roster_cap_max);
 
@@ -250,6 +256,17 @@ fn create_hero_validation() {
         (
             create("Gr0m", "race:orc", warrior.0, warrior.1, ok),
             CommandError::InvalidName("Gr0m".into()),
+        ),
+        // 12 characters as typed, 13 once stored capitalized (`ß` -> `SS`):
+        // the stored name must obey the rules too.
+        (
+            create("ßabcdefghijk", "race:orc", warrior.0, warrior.1, ok),
+            CommandError::InvalidName("ßabcdefghijk".into()),
+        ),
+        // `İ` lower-cases to `i` + U+0307 (a combining mark, not a letter).
+        (
+            create("Aİb", "race:orc", warrior.0, warrior.1, ok),
+            CommandError::InvalidName("Aİb".into()),
         ),
         (
             create(

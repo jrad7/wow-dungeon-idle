@@ -57,7 +57,8 @@ errors; partial loads are never returned.
 - `guild::is_valid_name` — spec 07 §3.2 hero name rule;
   `guild::is_valid_guild_name` — §3.8 guild name rule (single-spaced words,
   each a hero-style name, total length `guild_name_rules`). Both shared
-  with the sim; the validator requires `1 <= min <= max` for both rules.
+  with the sim; the validator requires `1 <= min <= max` for both rules
+  and `starter_trait_slate >= 1`.
 - `common::Rarity::{ALL, name, aura_id}` (`aura:rarity.<rarity>`, the
   permanent aura carrying `rarity_stat_mult_bp`; the validator requires it
   for every rarity above 10000 and checks its `stat_mult` bp,

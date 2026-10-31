@@ -685,3 +685,16 @@ fn name_rules_must_be_ordered() {
         ]
     );
 }
+
+// Spec 07 §3.2: the created hero's starter slate offers at least one trait.
+#[test]
+fn starter_trait_slate_must_offer_a_trait() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "tuning/guild.json", |v| {
+        v["items"][0]["starter_trait_slate"] = serde_json::json!(0);
+    });
+    assert_eq!(
+        errors_of(load_files(&files)),
+        ["error: tuning/guild.json: tuning:guild: starter_trait_slate: must be >= 1"]
+    );
+}

@@ -28,7 +28,7 @@
       "level_jitter": 1, "pending_invites_max": 10,
       "desired_roles": { "tank": 2, "healer": 2, "dps": 6 },
       "history_max": 200, "name_rules": { "min": 2, "max": 12 },
-      "guild_name_rules": { "min": 3, "max": 24 } },
+      "guild_name_rules": { "min": 3, "max": 24 }, "starter_trait_slate": 3 },
     { "id": "tuning:run",
       "base_chance_bp": 50, "ramp_bp": 25, "cap_chance_bp": 1500, "min_steps_between_fights": 60, "max_steps_between_fights": 180,
       "offer_chance_bp": 3500, "event_after_fight_chance_bp": 1000, "offer_count": 3, "same_category_divisor": 4,

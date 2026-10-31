@@ -1425,6 +1425,9 @@ impl V<'_> {
                     self.err(id, f(field), "must have 1 <= min <= max");
                 }
             }
+            if g.starter_trait_slate == 0 {
+                self.err(id, f("starter_trait_slate"), "must be >= 1");
+            }
             self.rarity_auras(&g.rarity_stat_mult_bp);
         }
         if let Some(r) = &tu.run {

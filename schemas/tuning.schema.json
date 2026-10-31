@@ -733,6 +733,13 @@
                 }
               ]
             },
+            "starter_trait_slate": {
+              "description": "Traits on the created hero's `StarterTrait` slate (spec 07 §3.2).",
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
             "starting_level": {
               "type": "integer",
               "format": "uint8",
@@ -766,7 +773,8 @@
             "desired_roles",
             "history_max",
             "name_rules",
-            "guild_name_rules"
+            "guild_name_rules",
+            "starter_trait_slate"
           ]
         },
         {

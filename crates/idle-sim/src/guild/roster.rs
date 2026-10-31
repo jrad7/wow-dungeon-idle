@@ -11,13 +11,13 @@ use crate::events::EventKind;
 use crate::state::{HeroId, Origin};
 
 /// The guild level for `xp`: the largest index `i` of `guild_xp_curve`
-/// with `curve[i] <= xp` (`[GUILD-005]`); 0 below the first entry.
+/// with `curve[i] <= xp` (`[GUILD-005]`); 0 below the first entry, and at
+/// most `u8::MAX` (a longer curve caps there instead of wrapping to 0).
 pub(crate) fn level_for(t: &GuildTuning, xp: u64) -> u8 {
     t.guild_xp_curve
         .iter()
         .rposition(|&need| need <= xp)
-        .and_then(|i| u8::try_from(i).ok())
-        .unwrap_or(0)
+        .map_or(0, |i| u8::try_from(i).unwrap_or(u8::MAX))
 }
 
 /// `min(roster_cap_base + level, roster_cap_max)` (`[GUILD-005]`).

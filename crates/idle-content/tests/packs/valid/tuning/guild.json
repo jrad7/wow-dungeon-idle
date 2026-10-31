@@ -55,7 +55,8 @@
       "guild_name_rules": {
         "min": 3,
         "max": 24
-      }
+      },
+      "starter_trait_slate": 3
     }
   ]
 }
