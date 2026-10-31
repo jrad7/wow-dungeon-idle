@@ -730,3 +730,21 @@ fn random_gear_items_of_one_tier_and_slot_kind_share_a_stat_budget() {
         .collect();
     assert!(uneven.is_empty(), "{uneven:#?}");
 }
+
+// [PROG-021] Spec 08 §3.4 checks `armor_type` against the class's
+// proficiency, and spec 09 §6 maps item class/subclass to it: a 1.12 cloak
+// is Armor/Cloth (class 4, subclass 1). The placeholder items the vmangos
+// export replaces must say `cloth` too, as every other cloak does.
+// Review of 1.9.6 (the `bracket_blue` cloaks said `none`).
+#[test]
+fn every_cloak_is_cloth() {
+    let db = base();
+    let wrong: Vec<&str> = db
+        .table::<kind::Item>()
+        .iter()
+        .map(|(_, i)| i)
+        .filter(|i| i.slot_kind == SlotKind::Back && i.armor_type != ArmorType::Cloth)
+        .map(|i| i.id.as_str())
+        .collect();
+    assert_eq!(wrong, Vec::<&str>::new());
+}
