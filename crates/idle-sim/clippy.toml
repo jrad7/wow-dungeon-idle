@@ -116,4 +116,12 @@ disallowed-methods = [
     { path = "rand_pcg::Lcg128CmDxsm64::advance", reason = "a jump is an unattributed draw; use idle_sim::rng [SIM-021]" },
     { path = "rand_core::utils::next_u64_via_u32", reason = "draw through idle_sim::rng helpers [SIM-021]" },
     { path = "rand_core::utils::next_word_via_fill", reason = "draw through idle_sim::rng helpers [SIM-021]" },
+    # [ARCH-060] a float can come from a dependency's API without ever being
+    # named or written as a literal (backlog 1.0.5): serde_json's float
+    # accessors and constructors. Read JSON numbers with as_i64/as_u64.
+    { path = "serde_json::Value::as_f64", reason = "no floats in the sim; read JSON numbers with as_i64/as_u64 [ARCH-060]" },
+    { path = "serde_json::Value::is_f64", reason = "no floats in the sim; a float JSON number is invalid input [ARCH-060]" },
+    { path = "serde_json::Number::as_f64", reason = "no floats in the sim; read JSON numbers with as_i64/as_u64 [ARCH-060]" },
+    { path = "serde_json::Number::is_f64", reason = "no floats in the sim; a float JSON number is invalid input [ARCH-060]" },
+    { path = "serde_json::Number::from_f64", reason = "no floats in the sim; build JSON numbers from integers [ARCH-060]" },
 ]

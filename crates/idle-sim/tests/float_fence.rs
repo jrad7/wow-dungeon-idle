@@ -8,7 +8,9 @@
 //! outside comments, strings, and chars: `1.5`, `1.`, `1e3`, `2f32`,
 //! `1.5_f64`. Together with the `f32`/`f64` type bans this leaves no way to
 //! make a float in sim code except through a foreign API whose result type
-//! is never named, and `lint-repo` already rejects the text `f32`/`f64`.
+//! is never named (`Value::as_f64`); the crates' `clippy.toml` bans those
+//! APIs by name (serde_json's float accessors, backlog 1.0.5), and
+//! `lint-repo` already rejects the text `f32`/`f64`.
 //!
 //! `just lint-fence` runs this binary with `FLOAT_FENCE_FILES` set to the
 //! probe files; it then prints one `<file>:<line>: float literal` line per
@@ -225,9 +227,9 @@ fn report(path: &Path) -> Vec<String> {
 // [ARCH-060]
 #[test]
 fn pure_crates_have_no_float_literals() {
-    if std::env::var_os("FLOAT_FENCE_FILES").is_some() {
-        return;
-    }
+    // No skip on `FLOAT_FENCE_FILES`: `just lint-fence` selects only
+    // `scan_named_files`, and a variable leaked into a normal `cargo test`
+    // must not switch this scan off (backlog 1.0.5).
     let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let mut files = Vec::new();
     for krate in ["idle-sim", "idle-content"] {
