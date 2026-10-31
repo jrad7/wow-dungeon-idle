@@ -8,7 +8,7 @@
 //! below their counters, no item or hero held twice), INV-AURA and
 //! INV-CHOICE. [`check_step`] covers the rows that need the step: INV-IDS
 //! across it (counters never go back, an id that leaves the state never
-//! comes back) and INV-EVENT-REF (every id in the step's events). INV-PAUSE
+//! comes back, a new run or pending choice has a new id) and INV-EVENT-REF (every id in the step's events). INV-PAUSE
 //! is asserted by `tests/prop_commands.rs`; INV-NOFLOAT is the static lint
 //! fence (`just lint-fence`).
 
@@ -22,7 +22,8 @@ use crate::combat::threat::ThreatTable;
 use crate::combat::unit::{Combat, Team, UnitState};
 use crate::events::{Event, EventKind, LootSource};
 use crate::state::{
-    ChoiceId, GameState, Hero, HeroId, HubOffer, IdCounters, ItemInstanceId, RunOffer, RunPhase,
+    ChoiceId, GameState, Hero, HeroId, HubOffer, IdCounters, ItemInstanceId, RunId, RunOffer,
+    RunPhase,
 };
 
 /// One broken invariant: its spec 12 §3.2 row id and what was seen.
@@ -148,18 +149,26 @@ fn threat(combat: &Combat, out: &mut Out) {
     }
 }
 
-/// INV-TERMINATE: a run not yet finished is at most `max_run_ticks` old.
+/// INV-TERMINATE: a run not yet finished is at most `max_run_ticks` old,
+/// and a finished one took at most that long (its `RunRecord`).
 fn terminate(content: &ContentDb, state: &GameState, out: &mut Out) {
     let Some(run) = &state.run else {
         return;
     };
     let max = u64::from(content.tuning().run.max_run_ticks);
-    let age = state.tick.since(run.started_tick);
-    if !matches!(run.phase, RunPhase::Finished(_)) && age > max {
+    let age = match run.phase {
+        RunPhase::Finished(_) => state
+            .guild
+            .as_ref()
+            .and_then(|g| g.history.iter().rev().find(|r| r.run == run.id))
+            .map_or(0, |r| r.duration_ticks),
+        _ => state.tick.since(run.started_tick),
+    };
+    if age > max {
         push(
             out,
             "INV-TERMINATE",
-            format!("run {:?} still {:?} after {age} ticks", run.id, run.phase),
+            format!("run {:?} {:?} after {age} ticks", run.id, run.phase),
         );
     }
 }
@@ -255,6 +264,13 @@ fn ids(state: &GameState, out: &mut Out) {
     }
     dupes(out, "hero", &heroes);
     dupes(out, "item", &items);
+    // `held` counts a guild member's run copy once, from the roster, so a
+    // hero in two slots shows only here.
+    if let Some(run) = &state.run {
+        let mut party: Vec<HeroId> = run.party.iter().map(|m| m.hero.id).collect();
+        party.sort_unstable();
+        dupes(out, "party hero", &party);
+    }
     if let Some(g) = &state.guild {
         let roster: BTreeSet<_> = g.roster.iter().collect();
         if roster.len() != g.roster.len() || g.roster.iter().any(|h| !g.heroes.contains_key(h)) {
@@ -275,8 +291,9 @@ fn dupes<T: Ord + std::fmt::Debug>(out: &mut Out, what: &str, list: &[T]) {
 }
 
 /// INV-AURA: no aura instance outlives its scope. Combat-scoped auras live
-/// only on a fight's units: a unit that dies loses them (spec 04 §3.9), and
-/// none is kept between fights (`Run.run_auras`, a member's `run_auras` or
+/// only on a fight's units while it lasts: a unit that dies loses them, and
+/// so does every unit at `CombatEnded` (spec 04 §3.9); none is kept between
+/// fights (`Run.run_auras`, a member's `run_auras` or
 /// `carried`). A fight that ended (`CombatEnded`) stays only while the run
 /// is `Rewarding` (the reward step reads it and drops it); in any other
 /// phase but `InCombat` there is no fight, so after `RunFinished` no unit
@@ -328,7 +345,13 @@ fn aura(content: &ContentDb, state: &GameState, out: &mut Out) {
             ),
         );
     }
-    for u in combat.units.iter().filter(|u| u.state == UnitState::Dead) {
+    // Death and combat end strip combat-scoped auras (spec 04 §3.9).
+    let ended = combat.result.is_some();
+    for u in combat
+        .units
+        .iter()
+        .filter(|u| ended || u.state == UnitState::Dead)
+    {
         for a in u
             .auras
             .iter()
@@ -338,7 +361,8 @@ fn aura(content: &ContentDb, state: &GameState, out: &mut Out) {
                 out,
                 "INV-AURA",
                 format!(
-                    "dead unit {:?} keeps combat-scoped {}",
+                    "{} unit {:?} keeps combat-scoped {}",
+                    if ended { "ended fight's" } else { "dead" },
                     u.id,
                     content.get(a.def).id
                 ),
@@ -378,6 +402,7 @@ pub struct StepStart {
     ids: IdCounters,
     held: Held,
     choice: Option<ChoiceId>,
+    run: Option<RunId>,
     /// The fight's unit count, if one is in progress.
     units: Option<usize>,
 }
@@ -387,6 +412,7 @@ pub(crate) fn step_start(state: &GameState) -> StepStart {
         ids: state.ids.clone(),
         held: held(state),
         choice: state.pending_choice.as_ref().map(|c| c.id),
+        run: state.run.as_ref().map(|r| r.id),
         units: state
             .run
             .as_ref()
@@ -435,6 +461,19 @@ fn ids_step(start: &StepStart, state: &GameState, now: &Held, out: &mut Out) {
         .filter(|i| i.0 < a.next_item && was.items.binary_search(i).is_err())
     {
         push(out, "INV-IDS", format!("item {i:?} came back"));
+    }
+    // A run or pending choice new in this step has an id the step handed out.
+    if let Some(r) = state.run.as_ref().map(|r| r.id)
+        && start.run != Some(r)
+        && !(a.next_run..b.next_run).contains(&r.0)
+    {
+        push(out, "INV-IDS", format!("run {r:?} reused"));
+    }
+    if let Some(c) = state.pending_choice.as_ref().map(|c| c.id)
+        && start.choice != Some(c)
+        && !(a.next_choice..b.next_choice).contains(&c.0)
+    {
+        push(out, "INV-IDS", format!("choice {c:?} reused"));
     }
 }
 
@@ -554,8 +593,9 @@ fn refs(kind: &EventKind) -> Refs {
 /// `0..n`, `[COMBAT-020]`); a fight's ids stay valid after its
 /// `CombatEnded` for the reward step's `LootDropped`. Combat setup puts
 /// the run auras on the new units (`AuraApplied`) before `CombatStarted`
-/// (spec 04 §3.11 steps 2 and 6), so an id also fits the fight the step's
-/// next `CombatStarted` announces.
+/// (spec 04 §3.11 steps 2 and 6), so the unit id in an `AuraApplied` or
+/// `AuraRefreshed` (only those) also fits the fight the step's next
+/// `CombatStarted` announces.
 fn event_refs(start: &StepStart, state: &GameState, now: &Held, events: &[Event], out: &mut Out) {
     let (a, b) = (&start.ids, &state.ids);
     let offered = offered_heroes(state);
@@ -594,6 +634,12 @@ fn event_refs(start: &StepStart, state: &GameState, now: &Held, events: &[Event]
             }
             units = Some(spawns.len());
         }
+        // Only those run-aura events may name the fight still to come.
+        let early = matches!(
+            e.kind,
+            EventKind::AuraApplied { .. } | EventKind::AuraRefreshed { .. }
+        );
+        let next = next.filter(|_| early);
         let r = refs(&e.kind);
         let bad = r.heroes.iter().any(|&h| !hero_ok(h))
             || r.items.iter().any(|&i| !item_ok(i))

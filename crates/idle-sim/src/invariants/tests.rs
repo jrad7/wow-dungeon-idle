@@ -281,7 +281,12 @@ fn aura_rows() {
     );
     assert_eq!(
         broken(|g| {
-            combat(g).result = Some(crate::combat::unit::FightResult::Victory);
+            let c = combat(g);
+            c.result = Some(crate::combat::unit::FightResult::Victory);
+            // As combat end does: no combat-scoped aura stays.
+            for u in &mut c.units {
+                u.auras.retain(|a| db.get(a.def).scope != AuraScope::Combat);
+            }
         }),
         ["INV-AURA"]
     );
@@ -380,4 +385,164 @@ fn event_ref_rows() {
         })]),
         ["INV-EVENT-REF"]
     );
+}
+
+/// Plays an auto-picked RFC run from `hub(seed)` to its summary.
+fn finished_run(seed: u64) -> Game {
+    let mut g = hub(seed);
+    start(&mut g, RFC);
+    while !matches!(g.phase(), Phase::Finished | Phase::FinishedChoice) {
+        g.tick();
+    }
+    g.drain_events();
+    assert_eq!(g.check_invariants(), vec![]);
+    g
+}
+
+// [TEST-010] INV-TERMINATE also bounds a run that has already finished:
+// its recorded duration is at most `max_run_ticks`.
+#[test]
+fn terminate_row_reads_a_finished_run() {
+    let max = u64::from(content().tuning().run.max_run_ticks);
+    let mut g = finished_run(1);
+    g.state
+        .guild
+        .as_mut()
+        .unwrap()
+        .history
+        .last_mut()
+        .unwrap()
+        .duration_ticks = max + 1;
+    assert_eq!(rows(g.check_invariants()), ["INV-TERMINATE"]);
+}
+
+// [TEST-010] INV-AURA: "combat-scoped auras are gone after `CombatEnded`"
+// holds for living units too, while the ended fight waits for its reward.
+#[test]
+fn aura_row_reads_an_ended_fight() {
+    let key = content()
+        .table::<idle_content::id::kind::Aura>()
+        .iter()
+        .find(|(_, d)| d.scope == AuraScope::Combat)
+        .map(|(k, _)| k)
+        .expect("a combat-scoped aura");
+    let ended = |keep: bool| {
+        broken(|g| {
+            g.state.run.as_mut().unwrap().phase = RunPhase::Rewarding;
+            let c = combat(g);
+            c.result = Some(crate::combat::unit::FightResult::Victory);
+            for u in &mut c.units {
+                u.auras
+                    .retain(|a| content().get(a.def).scope != AuraScope::Combat);
+            }
+            if keep {
+                c.units[0].auras.push(AuraInstance {
+                    def: key,
+                    source: None,
+                    stacks: 1,
+                    applied_at: Tick::ZERO,
+                    expires_at: None,
+                    next_tick_at: None,
+                    power: Power::default(),
+                    absorb_left: 0,
+                    triggers: Vec::new(),
+                });
+            }
+        })
+    };
+    assert_eq!(ended(false), Vec::<&str>::new());
+    assert_eq!(ended(true), ["INV-AURA"]);
+}
+
+// [TEST-010] INV-IDS: the same guild hero in two party slots.
+#[test]
+fn ids_row_party_hero_twice() {
+    assert_eq!(
+        broken(|g| {
+            let run = g.state.run.as_mut().unwrap();
+            let guild_member = run.party[0].clone();
+            run.party[1] = guild_member;
+        }),
+        ["INV-IDS"]
+    );
+}
+
+// [TEST-010] INV-IDS across a step: a pending choice or a run whose id was
+// handed out before the step (an old id reused).
+#[test]
+fn ids_step_rows_choice_and_run() {
+    let mut g = in_fight();
+    let old = ChoiceId(1);
+    assert!(g.state.ids.next_choice > old.0);
+    assert_eq!(
+        step(&mut g, |g| {
+            g.state.pending_choice = Some(crate::state::Choice {
+                id: old,
+                kind: idle_content::common::ChoiceKind::BoonPick,
+                options: Vec::new(),
+            });
+            g.state.run.as_mut().unwrap().phase = RunPhase::AwaitingChoice(old);
+            vec![]
+        }),
+        ["INV-IDS"]
+    );
+    let mut g = finished_run(2);
+    let old = g.state.run.as_ref().unwrap().id;
+    // Auto-pick answers the summary's choices.
+    while g.phase() == Phase::FinishedChoice {
+        g.tick();
+    }
+    g.apply(Command::AcknowledgeSummary)
+        .expect("AcknowledgeSummary");
+    while g.phase() != Phase::Hub {
+        g.tick();
+    }
+    g.drain_events();
+    assert_eq!(
+        step(&mut g, |g| {
+            start(g, RFC);
+            g.state.run.as_mut().unwrap().id = old;
+            g.drain_events()
+        }),
+        ["INV-IDS"]
+    );
+}
+
+// [TEST-010] INV-EVENT-REF: only the run auras' `AuraApplied` may name a
+// unit of the fight the step's next `CombatStarted` announces.
+#[test]
+fn event_ref_before_combat_started() {
+    let mut g = hub(1);
+    start(&mut g, RFC);
+    g.drain_events();
+    // A real `CombatStarted`: the same run, played to its first fight.
+    let mut f = hub(1);
+    start(&mut f, RFC);
+    let announced = loop {
+        f.tick();
+        if let Some(e) = f
+            .drain_events()
+            .into_iter()
+            .find(|e| matches!(e.kind, EventKind::CombatStarted { .. }))
+        {
+            break e;
+        }
+    };
+    assert_eq!(g.phase(), Phase::Walking);
+    let ev = |kind| Event {
+        tick: g.now(),
+        seq: 0,
+        kind,
+    };
+    let aura = ev(EventKind::AuraApplied {
+        target: UnitId(3),
+        aura: "aura:x".into(),
+        source: None,
+        stacks: 1,
+        until: None,
+    });
+    let stray = ev(EventKind::AtbFilled { unit: UnitId(3) });
+    let a = announced.clone();
+    assert_eq!(step(&mut g, |_| vec![aura, a]), Vec::<&str>::new());
+    assert_eq!(step(&mut g, |_| vec![stray, announced]), ["INV-EVENT-REF"]);
 }
