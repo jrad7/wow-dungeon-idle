@@ -123,9 +123,9 @@ pub fn class_base(class: &ClassDef, level: u8) -> BaseStats {
         .unwrap_or_default()
 }
 
-/// Step 1 for creatures: `CreatureDef.stats` as authored. Spec 04 §3.2 says
-/// "scaled to level" without a rule; until ADR-0011 is decided the authored
-/// stats apply at every level in the creature's range.
+/// Step 1 for creatures: `CreatureDef.stats` as authored, at every level in
+/// the creature's range. Creatures never scale to their level or the party
+/// (ADR-0011), so the world has a fixed difficulty to outgrow.
 pub fn creature_base(creature: &CreatureDef, _level: u8) -> BaseStats {
     creature.stats.clone()
 }
@@ -161,7 +161,7 @@ fn sat(v: i64) -> i32 {
 /// scoring in spec 08 reuses it). Each term truncates on its own.
 /// `dps_x100` is weapon DPS × 100, so its rate applies per 100 DPS × 100.
 /// `haste_bp` is already in the model's unit; `mp5`/`hp5` have no rate in
-/// spec 04 §3.3 and convert to nothing (ADR-0011).
+/// spec 04 §3.3 and convert to nothing (ADR-0012).
 pub fn convert_item(
     item: &ItemDef,
     group: &ConversionGroup,

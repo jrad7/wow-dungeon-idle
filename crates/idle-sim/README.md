@@ -70,7 +70,7 @@ run, guild, progression, loot, policy, offline, save).
   `convert_item(item, group, table)` (the only raw-stat conversion; every
   rate per 100 of its source, each term truncated, `[COMBAT-011]`),
   `gear(content, spec, items)`, `class_base(class, level)`,
-  `creature_base(creature, level)` (authored stats until ADR-0011),
+  `creature_base(creature, level)` (authored stats, never scaled; ADR-0011),
   `compose(base, gear, modifiers, tuning)` (adds before multipliers, one
   truncating factor per `StatMult` in list order; `AtbRate` feeds
   `speed_bp`, clamped; `[COMBAT-001]`), and `resize_pool` (`[COMBAT-002]`).
