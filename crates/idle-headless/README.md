@@ -27,4 +27,10 @@ Tests: `tests/validate.rs`, `tests/play.rs` (scripted stdin: an RFC run played b
 hashes; cross-process replay stdout equal; golden statuses; the
 `run --explain` trace of RFC seed 1's first fight against
 `tests/golden/rfc_seed1_fight1.explain.txt`, `just golden-update --all`
-regenerates it; `replay` reports `rejected`/`unapplied` command counts), `tests/simulate.rs` (report independent of `--jobs`, the spec §3.5 report shape against `tests/fixtures/report_shape.json`, `--dump-runs`, `--table`, an unknown gear set refused, `balance-check` pass/warn/missing/skip and `--strict`, `balance-verify` on a real and a doctored report, `balance-diff`).
+regenerates it; `replay` reports `rejected`/`unapplied` command counts), `tests/simulate.rs` (report independent of `--jobs`, the spec §3.5 report shape against `tests/fixtures/report_shape.json`, `--dump-runs`, `--table`, an unknown gear set refused, `balance-check` pass/warn/missing/skip and `--strict`, `balance-verify` on a real and a doctored report, `balance-diff`),
+`tests/schema_conformance.rs` (spec 09 §13: every idle-content fixture,
+`content/base` file and the valid test pack validates against the committed
+`schemas/`; a hand-edited schema fails it. Dev-dependency `jsonschema`, no
+default features, so no network/file `$ref` resolution; it lives here, not
+in idle-content, because it reaches `getrandom`, which the entropy fence
+keeps out of the sim crates).

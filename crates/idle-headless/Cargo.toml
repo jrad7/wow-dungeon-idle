@@ -11,3 +11,9 @@ idle-content.workspace = true
 idle-sim.workspace = true
 serde = "1"
 serde_json = "1"
+
+[dev-dependencies]
+# Schema conformance test (spec 09 §13): content files must validate against
+# the committed schemas/. No default features: no HTTP/file $ref resolution,
+# no TLS (the schemas are self-contained; no network, DEVELOPMENT.md).
+jsonschema = { version = "0.60.2", default-features = false }
