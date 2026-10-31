@@ -239,11 +239,41 @@ pub enum CommandError {
     TalentNotOfSpec { talent: String, spec: String },
     #[error("hero {hero:?} has no pending talent tier {tier}")]
     TalentTierNotPending { hero: HeroId, tier: u8 },
+    #[error("item {0:?} is not in the guild bank")]
+    ItemNotInBank(ItemInstanceId),
+    #[error("{item} cannot be equipped by hero {hero:?}: {reason:?}")]
+    CannotEquip {
+        hero: HeroId,
+        item: String,
+        reason: EquipRefusal,
+    },
+    #[error("hero {hero:?} has nothing in {slot:?}")]
+    SlotEmpty { hero: HeroId, slot: Slot },
     #[error("{command:?} is not implemented yet (backlog task {task})")]
     NotYetImplemented {
         command: CommandKind,
         task: &'static str,
     },
+}
+
+/// Why `Equip` refused an item (spec 08 §3.4, `[PROG-021]`), in the order
+/// the rules are checked.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EquipRefusal {
+    /// A consumable (it has an `on_use_aura`).
+    NotEquipment,
+    /// The item's `slot_kind` fits none of the hero's slots (a one-hander
+    /// fits the off hand of a dual-wielder only).
+    WrongSlot,
+    Level {
+        required: u8,
+    },
+    ArmorProficiency,
+    WeaponProficiency,
+    ClassMask,
+    /// An off-hand item while a two-hander is in the main hand.
+    TwoHandHeld,
 }
 
 /// Validates and executes one command.
@@ -277,10 +307,10 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
             guild_members,
             modifiers,
         } => crate::run::start_command(ctx, &dungeon, &guild_members, &modifiers),
-        Command::Equip { .. }
-        | Command::Unequip { .. }
-        | Command::SellItem { .. }
-        | Command::DestroyItem { .. } => later("1.7.2"),
+        Command::Equip { hero, item } => crate::loot::equip::equip_command(ctx, hero, item),
+        Command::Unequip { hero, slot } => crate::loot::equip::unequip_command(ctx, hero, slot),
+        Command::SellItem { item } => crate::loot::equip::sell(ctx, item),
+        Command::DestroyItem { item } => crate::loot::equip::destroy(ctx, item),
         Command::PickTalent { hero, talent } => {
             crate::progression::talents::pick_command(ctx, hero, &talent)
         }

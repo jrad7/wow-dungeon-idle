@@ -36,7 +36,7 @@ use std::sync::Arc;
 
 use idle_content::ContentDb;
 
-pub use commands::{Command, CommandError, CommandKind};
+pub use commands::{Command, CommandError, CommandKind, EquipRefusal};
 pub use events::{Event, EventBuffer, EventKind};
 pub use hash::Digest;
 pub use snapshot::Snapshot;

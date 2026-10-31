@@ -22,7 +22,7 @@ use crate::guild::roster;
 use crate::progression;
 use crate::run::{modifiers, rewards};
 use crate::state::{
-    FightSite, Guild, HeroStats, PartyMember, PartyMemberRecord, Run, RunOutcome, RunPhase,
+    FightSite, Guild, HeroId, HeroStats, PartyMember, PartyMemberRecord, Run, RunOutcome, RunPhase,
     RunRecord, WipeSite,
 };
 
@@ -155,13 +155,15 @@ pub(crate) fn acknowledge(ctx: &mut Ctx<'_>) {
 /// `[GUILD-006]`), the streak (+1 on a clear, else 0), the `RunRecord`
 /// (`[RUN-020]`, `[GUILD-030]`), each guild member's level, XP and
 /// talents written back to its roster hero with the run added to its
-/// lifetime stats, and `RunFinished`; then [`summary_next`] asks the
+/// lifetime stats, auto-equip from the bank when `Settings.auto_equip` is
+/// on (spec 08 §3.6, `[PROG-041]`), and `RunFinished`; then [`summary_next`] asks the
 /// run-end `TalentPick`s and, on a `Cleared` run, the `Invite` (spec 07
 /// §3.6, `[GUILD-021]`). No guild (a test harness)
 /// skips the guild's part.
 pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
     let content = ctx.content;
     let now = ctx.state.tick;
+    let auto_equip = ctx.state.settings.auto_equip;
     let Some(run) = ctx.state.run.as_mut() else {
         return;
     };
@@ -263,6 +265,18 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
         if guild.history.len() > cap {
             let excess = guild.history.len() - cap;
             guild.history.drain(..excess);
+        }
+        if auto_equip {
+            // Spec 08 §3.6: the run's guild members in slot order, then
+            // the rest of the roster in roster order (`[PROG-041]`).
+            let mut order: Vec<HeroId> = run.party.iter().filter_map(|m| m.guild_hero()).collect();
+            for &id in &guild.roster {
+                if !order.contains(&id) {
+                    order.push(id);
+                }
+            }
+            order.retain(|id| guild.roster.contains(id));
+            crate::loot::equip::auto_equip(content, guild, &order, ctx.events, now);
         }
     }
     ctx.events.emit(

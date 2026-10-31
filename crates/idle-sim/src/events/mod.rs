@@ -8,6 +8,7 @@
 use serde::{Deserialize, Serialize};
 
 use idle_content::common::{Resource, School};
+use idle_content::progression::Slot;
 use idle_content::run::Row;
 
 use idle_content::run::Node;
@@ -293,7 +294,8 @@ pub enum EventKind {
         from: LootSource,
     },
     /// Coin added to the run's tally: once per won fight with any coin,
-    /// once per chest (spec 08 §3.7).
+    /// once per chest (spec 08 §3.7); in the hub, a `SellItem`'s coin
+    /// added to the guild's gold (after `ItemSold`, spec 08 §3.8).
     GoldGained {
         amount: u64,
     },
@@ -301,6 +303,34 @@ pub enum EventKind {
     /// zero, a vendor purchase (spec 06 §3.7).
     GoldSpent {
         amount: u64,
+    },
+    // equipment and the bank (spec 08 §3.4, §3.6, §3.8, task 1.7.2)
+    /// A bank item went onto a roster hero (`Equip` or auto-equip); it is
+    /// now bound to the hero.
+    ItemEquipped {
+        hero: HeroId,
+        slot: Slot,
+        item: ItemInstanceId,
+        /// The item's content id.
+        def: String,
+    },
+    /// An item left a hero's slot for the bank: `Unequip`, an item
+    /// replaced by `Equip` or auto-equip, or the off hand a two-hander
+    /// clears (`[PROG-022]`). Comes before the `ItemEquipped` that caused it.
+    ItemUnequipped {
+        hero: HeroId,
+        slot: Slot,
+        item: ItemInstanceId,
+    },
+    /// `SellItem`: the item left the bank for `copper` (`GoldGained`
+    /// follows when it is above 0).
+    ItemSold {
+        item: ItemInstanceId,
+        copper: u64,
+    },
+    /// `DestroyItem`: the item left the bank for nothing.
+    ItemDestroyed {
+        item: ItemInstanceId,
     },
     // roguelike layer (spec 06 §3.6–§3.7, task 1.5.3)
     /// A boon slate is up (`ChoiceRequested` carries the options): the

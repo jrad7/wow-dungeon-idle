@@ -7,11 +7,12 @@
 
 use idle_content::ContentDb;
 use idle_content::common::{Faction, Rarity};
+use idle_content::progression::{Quality, Slot, SlotKind};
 use serde::Serialize;
 
 use crate::state::{
-    Choice, GameState, Hero, HeroId, HeroStats, ItemInstanceId, Origin, Phase, RunId, RunPhase,
-    Settings, Tick,
+    Choice, GameState, Hero, HeroId, HeroStats, ItemInstance, ItemInstanceId, Origin, Phase, RunId,
+    RunPhase, Settings, Tick,
 };
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -49,8 +50,7 @@ pub struct CandidateView {
     pub queued_tick: Tick,
 }
 
-/// A roster hero, in roster order (spec 07 §3.8). Content ids as strings;
-/// gear arrives with task 1.7.2.
+/// A roster hero, in roster order (spec 07 §3.8). Content ids as strings.
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct HeroView {
     pub id: HeroId,
@@ -67,6 +67,8 @@ pub struct HeroView {
     pub talents: Vec<TalentPickView>,
     /// Tiers reached and not yet picked: the hub's badge (spec 08 §3.3).
     pub pending_talent_tiers: Vec<u8>,
+    /// Equipped items in slot order (spec 08 §3.4; spec 10 hero sheet).
+    pub equipment: Vec<EquippedView>,
     pub origin: Origin,
     /// `false` for the created hero (`[GUILD-004]`).
     pub dismissable: bool,
@@ -100,10 +102,45 @@ pub struct RunView {
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct CombatView {}
 
-/// The guild bank (task 1.7.2 adds item details).
+/// The guild bank in bank order (spec 08 §3.8; spec 10 guild bank).
 #[derive(Serialize, Clone, Debug, Default, PartialEq)]
 pub struct InventoryView {
-    pub items: Vec<ItemInstanceId>,
+    pub items: Vec<ItemView>,
+}
+
+/// One item instance with its display data from content. The content
+/// fields are `None` for an id the pack no longer has.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct ItemView {
+    pub id: ItemInstanceId,
+    /// The content id.
+    pub item: String,
+    pub name: Option<String>,
+    pub quality: Option<Quality>,
+    pub slot_kind: Option<SlotKind>,
+    pub required_level: u8,
+    pub item_level: u16,
+    pub count: u16,
+    pub sell_price_copper: u32,
+    pub bound_to: Option<HeroId>,
+    /// Bank items only: the roster heroes it is an upgrade for, in roster
+    /// order, with the score gain (spec 08 §3.6 upgrade markers).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub upgrades: Vec<UpgradeView>,
+}
+
+/// An item's score gain for one hero (`score(item) − score(replaced)`).
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct UpgradeView {
+    pub hero: HeroId,
+    pub delta: i64,
+}
+
+/// One equipped slot.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct EquippedView {
+    pub slot: Slot,
+    pub item: ItemView,
 }
 
 /// Builds the views. Reads only; never touches RNG (`[SIM-054]`).
@@ -119,7 +156,7 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
             .pending_invites
             .iter()
             .map(|c| CandidateView {
-                hero: hero_view(&c.hero),
+                hero: hero_view(content, &c.hero),
                 source_run: c.source_run,
                 queued_tick: c.queued_tick,
             })
@@ -129,7 +166,7 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
         .guild
         .iter()
         .flat_map(|g| g.roster.iter().filter_map(|id| g.heroes.get(id)))
-        .map(hero_view)
+        .map(|h| hero_view(content, h))
         .collect();
     let run = state.run.as_ref().map(|r| RunView {
         id: r.id,
@@ -158,8 +195,23 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
             items: state
                 .guild
                 .iter()
-                .flat_map(|g| &g.bank.items)
-                .map(|i| i.id)
+                .flat_map(|g| {
+                    g.bank.items.iter().map(move |i| {
+                        let mut view = item_view(content, i);
+                        if let Some(def) = content.by_id(&i.def) {
+                            view.upgrades = g
+                                .roster
+                                .iter()
+                                .filter_map(|id| g.heroes.get(id))
+                                .filter_map(|h| {
+                                    crate::loot::equip::upgrade_delta(content, h, def)
+                                        .map(|delta| UpgradeView { hero: h.id, delta })
+                                })
+                                .collect();
+                        }
+                        view
+                    })
+                })
                 .collect(),
         },
         pending_choice: state.pending_choice.clone(),
@@ -167,7 +219,24 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
     }
 }
 
-fn hero_view(h: &Hero) -> HeroView {
+fn item_view(content: &ContentDb, i: &ItemInstance) -> ItemView {
+    let def = content.by_id(&i.def);
+    ItemView {
+        id: i.id,
+        item: i.def.as_str().to_owned(),
+        name: def.map(|d| d.name.clone()),
+        quality: def.map(|d| d.quality),
+        slot_kind: def.map(|d| d.slot_kind),
+        required_level: def.map_or(0, |d| d.required_level),
+        item_level: def.map_or(0, |d| d.item_level),
+        count: i.count,
+        sell_price_copper: def.map_or(0, |d| d.sell_price_copper),
+        bound_to: i.bound_to,
+        upgrades: Vec::new(),
+    }
+}
+
+fn hero_view(content: &ContentDb, h: &Hero) -> HeroView {
     HeroView {
         id: h.id,
         name: h.name.clone(),
@@ -187,6 +256,14 @@ fn hero_view(h: &Hero) -> HeroView {
             })
             .collect(),
         pending_talent_tiers: h.pending_talent_tiers.clone(),
+        equipment: h
+            .equipment
+            .iter()
+            .map(|(&slot, i)| EquippedView {
+                slot,
+                item: item_view(content, i),
+            })
+            .collect(),
         origin: h.origin,
         dismissable: h.origin != Origin::Created,
         lifetime: h.lifetime,

@@ -2,7 +2,8 @@
 //! Tags: PROG-040, PROG-042.
 //!
 //! Task 1.6.1 needs these to gear generated heroes (spec 07 §3.4 step 8);
-//! `Command::Equip` and auto-equip (task 1.7.2) build on the same rules.
+//! `Command::Equip` and auto-equip (`loot::equip`, task 1.7.2) build on
+//! the same rules.
 
 use std::collections::BTreeMap;
 
@@ -12,6 +13,7 @@ use idle_content::common::Rarity;
 use idle_content::key::{ItemKey, SpecKey};
 use idle_content::progression::{ArmorType, ItemDef, Quality, Slot, SlotKind};
 
+use crate::commands::EquipRefusal;
 use crate::rng::{Rng, Stream};
 use crate::state::{IdCounters, ItemInstance, RunId, Tick};
 use crate::stats;
@@ -45,23 +47,52 @@ pub(crate) fn fits(kind: SlotKind, slot: Slot, class: &ClassDef) -> bool {
 
 /// Spec 08 §3.4 equip validity, without the bank checks: the slot fits,
 /// the level is reached, the armor and weapon types are known to the
-/// class, and the class mask (if any) names it.
+/// class, and the class mask (if any) names it. A consumable (an item with
+/// an `on_use_aura`) is never equipment.
 pub(crate) fn can_equip(item: &ItemDef, class: &ClassDef, level: u8, slot: Slot) -> bool {
-    fits(item.slot_kind, slot, class)
-        && level >= item.required_level
-        && (item.armor_type == ArmorType::None
-            || class.armor_proficiency.contains(&item.armor_type))
-        && item
-            .weapon_type
-            .is_none_or(|w| class.weapon_proficiency.contains(&w))
-        && item
-            .class_mask
-            .as_ref()
-            .is_none_or(|m| m.contains(&class.id))
+    check_equip(item, class, level, slot).is_ok()
+}
+
+/// [`can_equip`] with the first rule that fails, checked in the order of
+/// spec 08 §3.4 (`[PROG-021]`).
+pub(crate) fn check_equip(
+    item: &ItemDef,
+    class: &ClassDef,
+    level: u8,
+    slot: Slot,
+) -> Result<(), EquipRefusal> {
+    if item.on_use_aura.is_some() {
+        return Err(EquipRefusal::NotEquipment);
+    }
+    if !fits(item.slot_kind, slot, class) {
+        return Err(EquipRefusal::WrongSlot);
+    }
+    if level < item.required_level {
+        return Err(EquipRefusal::Level {
+            required: item.required_level,
+        });
+    }
+    if item.armor_type != ArmorType::None && !class.armor_proficiency.contains(&item.armor_type) {
+        return Err(EquipRefusal::ArmorProficiency);
+    }
+    if item
+        .weapon_type
+        .is_some_and(|w| !class.weapon_proficiency.contains(&w))
+    {
+        return Err(EquipRefusal::WeaponProficiency);
+    }
+    if item
+        .class_mask
+        .as_ref()
+        .is_some_and(|m| !m.contains(&class.id))
+    {
+        return Err(EquipRefusal::ClassMask);
+    }
+    Ok(())
 }
 
 /// The first `Slot` an item of `kind` goes into (spec 08 §3.4 table).
-fn home_slot(kind: SlotKind) -> Slot {
+pub(crate) fn home_slot(kind: SlotKind) -> Slot {
     use SlotKind as K;
     match kind {
         K::Head => Slot::Head,

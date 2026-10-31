@@ -5,6 +5,7 @@
 //! the RNG: the run system (`run::rewards`) turns drops into
 //! `ItemInstance`s in the loot bag and emits the events.
 
+pub(crate) mod equip;
 pub(crate) mod gear;
 #[cfg(test)]
 mod tests;

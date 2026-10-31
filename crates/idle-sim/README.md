@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.7.1)
+## Surface (tasks 1.2.1–1.7.2)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -33,9 +33,8 @@ run, guild, progression, loot, policy, offline, save).
   (`[DOM-031]`).
 - `commands` — `Command` (spec 03 §5, serde, externally tagged like the
   golden files), `CommandKind`, `valid_phases` (the `[SIM-031]` matrix),
-  `CommandError`. Commands whose system has not landed (equip, sell,
-  `ChangeSpec`) pass the matrix and return `NotYetImplemented
-  { task }` until their backlog task.
+  `CommandError` (with `EquipRefusal` for `Equip`). `ChangeSpec` (post-v1)
+  passes the matrix and returns `NotYetImplemented { task }`.
 - `events` — `Event { tick, seq, kind }`, `EventKind` (grows per system,
   `[SIM-052]`), `EventBuffer::emit` (stamps tick + seq); crate-private
   `mark`/`coalesce` merge one tick's repeated `Damage`/`Heal` per
@@ -285,7 +284,23 @@ run, guild, progression, loot, policy, offline, save).
   band's lowest quality tier, Rare/Epic upgrade their first
   `rarity_gear_upgrade_slots` slots that have a higher tier one tier up;
   instances owned by the hero, `[PROG-042]`). Tests: `src/loot/gear_tests.rs`
-  over the `tests/packs/gear` layer.
+  over the `tests/packs/gear` layer. `check_equip` returns the first
+  failing §3.4 rule (`EquipRefusal`); a consumable (`on_use_aura`) is never
+  equipment.
+- `loot::equip` (task 1.7.2) — spec 08 §3.4, §3.6, §3.8. `Equip` (roster
+  hero, bank item, §3.4 rules; target slot = first empty slot the kind
+  fits, else the first; the off hand is closed under a two-hander; a
+  two-hander sends both hands to the bank, `[PROG-021]`, `[PROG-022]`;
+  `ItemUnequipped` per displaced item then `ItemEquipped`; binds on first
+  equip), `Unequip`, `SellItem` (`sell_price × count` to guild gold,
+  `ItemSold` + `GoldGained`), `DestroyItem` (`ItemDestroyed`).
+  `auto_equip` (run end in `run::finish::settle` when
+  `Settings.auto_equip`: run guild members then the bench, slots in enum
+  order, hands as one step comparing `score(2h)` with `score(mh) +
+  score(oh)`, passes repeated until nothing changes so it is idempotent,
+  `[PROG-041]`). `upgrade_delta` feeds the snapshot's `ItemView.upgrades`;
+  `HeroView.equipment` and `InventoryView.items` carry `ItemView`s.
+  Tests: `src/loot/equip_tests.rs`.
 - `guild` (crate-private, task 1.6.1) — spec 07. `generate::generate_heroes(
   content, rng, ids, GenContext, count)`: spec 07 §3.4 steps 1–10 from the
   `hero_gen` stream only (role fill tank → healer → `role_fill_weights_bp`,

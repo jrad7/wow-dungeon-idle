@@ -1,0 +1,464 @@
+//! The bank and hero equipment: `Equip`, `Unequip`, `SellItem`,
+//! `DestroyItem`, auto-equip at run end, and upgrade markers: spec 08
+//! §3.4, §3.6, §3.8. Tags: PROG-021, PROG-022, PROG-040, PROG-041.
+//!
+//! Every move goes through [`put_on`], so `Equip` and auto-equip share the
+//! §3.4 rules ([`super::gear::check_equip`]) and the two-hand rule.
+
+use idle_content::ContentDb;
+use idle_content::classes::ClassDef;
+use idle_content::key::SpecKey;
+use idle_content::progression::{ItemDef, Slot, SlotKind};
+
+use super::gear::{check_equip, fits, home_slot, score};
+use crate::Ctx;
+use crate::commands::{CommandError, EquipRefusal};
+use crate::events::{EventBuffer, EventKind};
+use crate::state::{Guild, Hero, HeroId, ItemInstance, ItemInstanceId, Tick};
+
+/// Every `Slot` in enum order: the order auto-equip walks (`[PROG-041]`).
+pub(crate) const SLOTS: [Slot; 17] = [
+    Slot::Head,
+    Slot::Shoulder,
+    Slot::Chest,
+    Slot::Wrist,
+    Slot::Hands,
+    Slot::Waist,
+    Slot::Legs,
+    Slot::Feet,
+    Slot::Neck,
+    Slot::Back,
+    Slot::Finger1,
+    Slot::Finger2,
+    Slot::Trinket1,
+    Slot::Trinket2,
+    Slot::MainHand,
+    Slot::OffHand,
+    Slot::Ranged,
+];
+
+/// The slots an item of `kind` fits for `class`, in enum order.
+fn slots_for(kind: SlotKind, class: &ClassDef) -> impl Iterator<Item = Slot> + '_ {
+    SLOTS.into_iter().filter(move |&s| fits(kind, s, class))
+}
+
+fn def_of<'a>(content: &'a ContentDb, item: &ItemInstance) -> Option<&'a ItemDef> {
+    content.by_id(&item.def)
+}
+
+/// The hero holds a two-hander in the main hand.
+fn holds_two_hander(content: &ContentDb, hero: &Hero) -> bool {
+    hero.equipment
+        .get(&Slot::MainHand)
+        .and_then(|i| def_of(content, i))
+        .is_some_and(|d| d.slot_kind == SlotKind::TwoHand)
+}
+
+/// The score of what the hero has in `slot`: 0 when empty (or when the
+/// item left the content pack).
+fn slot_score(content: &ContentDb, hero: &Hero, spec: SpecKey, slot: Slot) -> i64 {
+    hero.equipment
+        .get(&slot)
+        .and_then(|i| def_of(content, i))
+        .map_or(0, |d| score(content, d, spec, hero.level))
+}
+
+/// The slot `Equip` puts `item` into (spec 08 §3.4): the §3.4 rules in the
+/// item's first slot, then, of the slots its kind fits for the class
+/// (enum order; the off hand is closed while a two-hander is held), the
+/// first empty one, else the first one (its item is replaced).
+fn target_slot(
+    content: &ContentDb,
+    hero: &Hero,
+    class: &ClassDef,
+    item: &ItemDef,
+) -> Result<Slot, EquipRefusal> {
+    check_equip(item, class, hero.level, home_slot(item.slot_kind))?;
+    let two = holds_two_hander(content, hero);
+    let allowed: Vec<Slot> = slots_for(item.slot_kind, class)
+        .filter(|&s| !(s == Slot::OffHand && two))
+        .collect();
+    let first = *allowed.first().ok_or(EquipRefusal::TwoHandHeld)?;
+    Ok(allowed
+        .iter()
+        .copied()
+        .find(|s| !hero.equipment.contains_key(s))
+        .unwrap_or(first))
+}
+
+/// Moves bank item `item` into `hero`'s `slot`. What the slot held goes
+/// to the bank, and a two-hander also sends the off hand there
+/// (`[PROG-022]`): `ItemUnequipped` for each, then `ItemEquipped`. The
+/// item is bound to the hero on its first equip (spec 08 §3.4, cosmetic).
+/// The caller has checked the rules.
+fn put_on(
+    content: &ContentDb,
+    guild: &mut Guild,
+    hero: HeroId,
+    slot: Slot,
+    item: ItemInstanceId,
+    events: &mut EventBuffer,
+    tick: Tick,
+) {
+    let Some(at) = guild.bank.items.iter().position(|i| i.id == item) else {
+        return;
+    };
+    let Some(h) = guild.heroes.get_mut(&hero) else {
+        return;
+    };
+    let mut inst = guild.bank.items.remove(at);
+    let mut off = vec![];
+    if let Some(old) = h.equipment.remove(&slot) {
+        off.push((slot, old));
+    }
+    let two_hander = def_of(content, &inst).is_some_and(|d| d.slot_kind == SlotKind::TwoHand);
+    if slot == Slot::MainHand
+        && two_hander
+        && let Some(old) = h.equipment.remove(&Slot::OffHand)
+    {
+        off.push((Slot::OffHand, old));
+    }
+    for (s, old) in off {
+        events.emit(
+            tick,
+            EventKind::ItemUnequipped {
+                hero,
+                slot: s,
+                item: old.id,
+            },
+        );
+        guild.bank.items.push(old);
+    }
+    inst.bound_to.get_or_insert(hero);
+    events.emit(
+        tick,
+        EventKind::ItemEquipped {
+            hero,
+            slot,
+            item: inst.id,
+            def: inst.def.as_str().to_owned(),
+        },
+    );
+    h.equipment.insert(slot, inst);
+}
+
+/// The roster hero `hero`, or `NotInRoster`.
+fn roster_hero(guild: &Guild, hero: HeroId) -> Result<&Hero, CommandError> {
+    guild
+        .heroes
+        .get(&hero)
+        .filter(|_| guild.roster.contains(&hero))
+        .ok_or(CommandError::NotInRoster(hero))
+}
+
+fn bank_item(guild: &Guild, item: ItemInstanceId) -> Result<&ItemInstance, CommandError> {
+    guild
+        .bank
+        .items
+        .iter()
+        .find(|i| i.id == item)
+        .ok_or(CommandError::ItemNotInBank(item))
+}
+
+/// `Command::Equip` (`[PROG-021]`): rejected, with nothing changed, for a
+/// hero not in the roster, an item not in the bank (one on a hero is not),
+/// an item whose content id is unknown, and any §3.4 rule
+/// ([`EquipRefusal`]). The command matrix keeps it to the hub.
+pub(crate) fn equip_command(
+    ctx: &mut Ctx<'_>,
+    hero: HeroId,
+    item: ItemInstanceId,
+) -> Result<(), CommandError> {
+    let content = ctx.content;
+    let tick = ctx.state.tick;
+    let guild = ctx
+        .state
+        .guild
+        .as_mut()
+        .expect("Equip is valid in the hub only");
+    let h = roster_hero(guild, hero)?;
+    let inst = bank_item(guild, item)?;
+    let def = def_of(content, inst)
+        .ok_or_else(|| CommandError::UnknownContent(inst.def.as_str().to_owned()))?;
+    let class = content
+        .by_id(&h.class)
+        .ok_or_else(|| CommandError::UnknownContent(h.class.as_str().to_owned()))?;
+    let slot = target_slot(content, h, class, def).map_err(|reason| CommandError::CannotEquip {
+        hero,
+        item: def.id.as_str().to_owned(),
+        reason,
+    })?;
+    put_on(content, guild, hero, slot, item, ctx.events, tick);
+    Ok(())
+}
+
+/// `Command::Unequip`: the slot's item goes to the bank with
+/// `ItemUnequipped`. Rejected for a hero not in the roster or an empty
+/// slot.
+pub(crate) fn unequip_command(
+    ctx: &mut Ctx<'_>,
+    hero: HeroId,
+    slot: Slot,
+) -> Result<(), CommandError> {
+    let tick = ctx.state.tick;
+    let guild = ctx
+        .state
+        .guild
+        .as_mut()
+        .expect("Unequip is valid in the hub only");
+    roster_hero(guild, hero)?;
+    let h = guild
+        .heroes
+        .get_mut(&hero)
+        .ok_or(CommandError::NotInRoster(hero))?;
+    let old = h
+        .equipment
+        .remove(&slot)
+        .ok_or(CommandError::SlotEmpty { hero, slot })?;
+    ctx.events.emit(
+        tick,
+        EventKind::ItemUnequipped {
+            hero,
+            slot,
+            item: old.id,
+        },
+    );
+    guild.bank.items.push(old);
+    Ok(())
+}
+
+/// `Command::SellItem` (spec 08 §3.8): a bank item (never an equipped one)
+/// leaves for `sell_price_copper × count`, added to the guild's gold:
+/// `ItemSold`, then `GoldGained` when above 0. An item whose content id is
+/// unknown sells for 0 (spec 11 §5 quarantine).
+pub(crate) fn sell(ctx: &mut Ctx<'_>, item: ItemInstanceId) -> Result<(), CommandError> {
+    let content = ctx.content;
+    let tick = ctx.state.tick;
+    let guild = ctx
+        .state
+        .guild
+        .as_mut()
+        .expect("SellItem is valid in the hub only");
+    let inst = bank_item(guild, item)?;
+    let copper = def_of(content, inst).map_or(0, |d| {
+        u64::from(d.sell_price_copper).saturating_mul(u64::from(inst.count))
+    });
+    guild.bank.items.retain(|i| i.id != item);
+    guild.gold_copper = guild.gold_copper.saturating_add(copper);
+    ctx.events.emit(tick, EventKind::ItemSold { item, copper });
+    if copper > 0 {
+        ctx.events
+            .emit(tick, EventKind::GoldGained { amount: copper });
+    }
+    Ok(())
+}
+
+/// `Command::DestroyItem` (spec 08 §3.8): a bank item is removed with no
+/// refund; `ItemDestroyed`.
+pub(crate) fn destroy(ctx: &mut Ctx<'_>, item: ItemInstanceId) -> Result<(), CommandError> {
+    let tick = ctx.state.tick;
+    let guild = ctx
+        .state
+        .guild
+        .as_mut()
+        .expect("DestroyItem is valid in the hub only");
+    bank_item(guild, item)?;
+    guild.bank.items.retain(|i| i.id != item);
+    ctx.events.emit(tick, EventKind::ItemDestroyed { item });
+    Ok(())
+}
+
+/// The bank item that a hero of `spec`/`class` at `level` may wear in
+/// `slot`, passes `keep`, is not `exclude`, and scores above `beat`: the
+/// highest score, the earliest in bank order on a tie.
+#[allow(clippy::too_many_arguments)]
+fn best_in_bank(
+    content: &ContentDb,
+    guild: &Guild,
+    class: &ClassDef,
+    spec: SpecKey,
+    level: u8,
+    slot: Slot,
+    beat: i64,
+    keep: impl Fn(&ItemDef) -> bool,
+    exclude: Option<ItemInstanceId>,
+) -> Option<(ItemInstanceId, i64)> {
+    let mut best: Option<(ItemInstanceId, i64)> = None;
+    for inst in &guild.bank.items {
+        if Some(inst.id) == exclude {
+            continue;
+        }
+        let Some(def) = def_of(content, inst) else {
+            continue;
+        };
+        if !keep(def) || check_equip(def, class, level, slot).is_err() {
+            continue;
+        }
+        let s = score(content, def, spec, level);
+        if s > best.map_or(beat, |(_, b)| b) {
+            best = Some((inst.id, s));
+        }
+    }
+    best
+}
+
+/// Auto-equip (spec 08 §3.6, `[PROG-041]`), run by `run::finish::settle`
+/// after the loot is banked when `Settings.auto_equip` is on. `order` is
+/// the run's guild members in slot order, then the other roster heroes in
+/// roster order; for each hero, each slot in enum order takes the
+/// highest-scoring bank item that beats what it holds. The two hands are
+/// one step at `MainHand` ([`hands`]). Items it replaces go back to the
+/// bank and may suit a later hero, so the passes repeat until one changes
+/// nothing: every change raises one hero's score, so this ends, and
+/// running auto-equip again changes nothing. Randoms are never in `order`.
+pub(crate) fn auto_equip(
+    content: &ContentDb,
+    guild: &mut Guild,
+    order: &[HeroId],
+    events: &mut EventBuffer,
+    tick: Tick,
+) {
+    loop {
+        let mut changed = false;
+        for &hero in order {
+            changed |= auto_equip_hero(content, guild, hero, events, tick);
+        }
+        if !changed {
+            break;
+        }
+    }
+}
+
+fn auto_equip_hero(
+    content: &ContentDb,
+    guild: &mut Guild,
+    hero: HeroId,
+    events: &mut EventBuffer,
+    tick: Tick,
+) -> bool {
+    let Some(h) = guild.heroes.get(&hero) else {
+        return false;
+    };
+    let (Some(spec), Some(class)) = (content.key(&h.spec), content.by_id(&h.class)) else {
+        return false;
+    };
+    let level = h.level;
+    let mut changed = false;
+    for slot in SLOTS {
+        match slot {
+            Slot::OffHand => {}
+            Slot::MainHand => changed |= hands(content, guild, hero, spec, class, events, tick),
+            _ => {
+                let cur = slot_score(content, &guild.heroes[&hero], spec, slot);
+                if let Some((item, _)) = best_in_bank(
+                    content,
+                    guild,
+                    class,
+                    spec,
+                    level,
+                    slot,
+                    cur,
+                    |_| true,
+                    None,
+                ) {
+                    put_on(content, guild, hero, slot, item, events, tick);
+                    changed = true;
+                }
+            }
+        }
+    }
+    changed
+}
+
+/// The main and off hand as one step (spec 08 §3.6): the best two-hander
+/// in the bank is compared with the best one-hand + off-hand pair (each
+/// hand the best bank item beating what it holds, else what it holds),
+/// against `score(mh) + score(oh)` now. The higher of the two changes the
+/// hands if it beats now; a tie goes to the pair. Over a held two-hander
+/// the pair needs a main-hand item from the bank.
+fn hands(
+    content: &ContentDb,
+    guild: &mut Guild,
+    hero: HeroId,
+    spec: SpecKey,
+    class: &ClassDef,
+    events: &mut EventBuffer,
+    tick: Tick,
+) -> bool {
+    let h = &guild.heroes[&hero];
+    let level = h.level;
+    let two_held = holds_two_hander(content, h);
+    let s_mh = slot_score(content, h, spec, Slot::MainHand);
+    let s_oh = slot_score(content, h, spec, Slot::OffHand);
+    let now = s_mh + s_oh;
+    let one_hand = |d: &ItemDef| d.slot_kind != SlotKind::TwoHand;
+    let best = |slot, beat, keep: &dyn Fn(&ItemDef) -> bool, exclude| {
+        best_in_bank(
+            content, guild, class, spec, level, slot, beat, keep, exclude,
+        )
+    };
+    let two = best(
+        Slot::MainHand,
+        0,
+        &|d| d.slot_kind == SlotKind::TwoHand,
+        None,
+    );
+    let keep_mh = if two_held { 0 } else { s_mh };
+    let (mh, mh_score) = match best(Slot::MainHand, keep_mh, &one_hand, None) {
+        Some((i, s)) => (Some(i), s),
+        None => (None, keep_mh),
+    };
+    let keep_oh = if two_held { 0 } else { s_oh };
+    let (oh, oh_score) = match best(Slot::OffHand, keep_oh, &|_| true, mh) {
+        Some((i, s)) => (Some(i), s),
+        None => (None, keep_oh),
+    };
+    let pair = mh_score + oh_score;
+    let pair_ok = !two_held || mh.is_some();
+    if pair_ok && pair > now && two.is_none_or(|(_, s)| pair >= s) {
+        if let Some(i) = mh {
+            put_on(content, guild, hero, Slot::MainHand, i, events, tick);
+        }
+        if let Some(i) = oh {
+            put_on(content, guild, hero, Slot::OffHand, i, events, tick);
+        }
+        return mh.is_some() || oh.is_some();
+    }
+    match two {
+        Some((i, s)) if s > now => {
+            put_on(content, guild, hero, Slot::MainHand, i, events, tick);
+            true
+        }
+        _ => false,
+    }
+}
+
+/// How much `item` would raise `hero`'s score (spec 08 §3.6 upgrade
+/// marker): over the slots its kind fits, the best of its score minus what
+/// it would replace (both hands for a two-hander; the off hand is closed
+/// while a two-hander is held). `None` unless that is above 0; never for
+/// an item the hero cannot equip (`score` 0, `[PROG-040]`).
+pub(crate) fn upgrade_delta(content: &ContentDb, hero: &Hero, item: &ItemDef) -> Option<i64> {
+    let spec = content.key(&hero.spec)?;
+    let class = content.by_id(&hero.class)?;
+    let s = score(content, item, spec, hero.level);
+    if s <= 0 {
+        return None;
+    }
+    let two = holds_two_hander(content, hero);
+    slots_for(item.slot_kind, class)
+        .filter(|&slot| !(slot == Slot::OffHand && two))
+        .map(|slot| {
+            let mut replaced = slot_score(content, hero, spec, slot);
+            if item.slot_kind == SlotKind::TwoHand {
+                replaced += slot_score(content, hero, spec, Slot::OffHand);
+            }
+            s - replaced
+        })
+        .max()
+        .filter(|&d| d > 0)
+}
+
+#[cfg(test)]
+#[path = "equip_tests.rs"]
+mod tests;
