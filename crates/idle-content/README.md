@@ -84,4 +84,8 @@ lists every diagnostic call site in `validate.rs` (`err`/`warn`/`err_file`/
 `push` with any receiver) and requires each to be reached by `broken/`, `warn/`, or one
 of its single-edit cases over `valid/`; `ContentError` records its raising
 line (`#[track_caller]`) in test builds only. A new validator rule needs a
-case there.
+case there. Since task 1.1.11 it does the same for `load.rs` (`diags.push`
+and the `file_err` envelope helper): `LOAD_CASES` are single edits over
+`valid/`, and the two file-system errors load a missing directory and
+`tests/packs/unreadable/` (a dangling symlink, so that test is Unix only). A
+new loader diagnostic needs a case there too.

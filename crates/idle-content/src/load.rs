@@ -395,53 +395,68 @@ fn parse_file(
     staging: &mut Staging,
     diags: &mut Diagnostics,
 ) {
-    let err = |diags: &mut Diagnostics, field: Option<&str>, msg: String| {
-        diags.push(
-            Severity::Error,
-            ctx.shown,
-            None,
-            field.map(str::to_owned),
-            msg,
-        );
-    };
     let value: Value = match serde_json::from_slice(bytes) {
         Ok(v) => v,
-        Err(e) => return err(diags, None, format!("invalid JSON: {e}")),
+        Err(e) => return file_err(diags, ctx.shown, None, format!("invalid JSON: {e}")),
     };
     let Value::Object(mut obj) = value else {
-        return err(
+        return file_err(
             diags,
+            ctx.shown,
             None,
             "a content file is an object `{ kind, items }`".into(),
         );
     };
     let kind = match obj.remove("kind") {
         Some(Value::String(kind)) => kind,
-        Some(_) => return err(diags, Some("kind"), "`kind` must be a string".into()),
-        None => return err(diags, None, "missing `kind`".into()),
+        Some(_) => {
+            return file_err(
+                diags,
+                ctx.shown,
+                Some("kind"),
+                "`kind` must be a string".into(),
+            );
+        }
+        None => return file_err(diags, ctx.shown, None, "missing `kind`".into()),
     };
     if kind == PATH_KIND {
         return;
     }
     let items = match obj.remove("items") {
         Some(Value::Array(items)) => items,
-        Some(_) => return err(diags, Some("items"), "`items` must be an array".into()),
-        None => return err(diags, None, "missing `items`".into()),
+        Some(_) => {
+            return file_err(
+                diags,
+                ctx.shown,
+                Some("items"),
+                "`items` must be an array".into(),
+            );
+        }
+        None => return file_err(diags, ctx.shown, None, "missing `items`".into()),
     };
     for extra in obj.keys() {
-        err(
+        file_err(
             diags,
+            ctx.shown,
             Some(extra),
             format!("unknown top-level field `{extra}`; expected `kind` and `items`"),
         );
     }
     if !staged.stage(&kind, items, ctx, staging, diags) {
-        err(
+        file_err(
             diags,
+            ctx.shown,
             Some("kind"),
             format!("unknown content kind `{kind}`"),
         );
     }
+}
+
+/// An error about a whole content file (its envelope). Each call site is
+/// its own diagnostic site for the coverage test (task 1.1.11).
+#[cfg_attr(test, track_caller)]
+fn file_err(diags: &mut Diagnostics, shown: &str, field: Option<&str>, msg: String) {
+    diags.push(Severity::Error, shown, None, field.map(str::to_owned), msg);
 }
 
 /// Picks one definition per id. Within a pack, an `overrides/` definition

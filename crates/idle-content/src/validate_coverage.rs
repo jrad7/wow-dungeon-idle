@@ -1,8 +1,10 @@
-//! Validator branch coverage (task 1.1.8, from the review of 1.1.2): every
-//! diagnostic call site in `validate.rs` (`err`/`warn`/`err_file`/`push` with
-//! any receiver, `d.push`) must be reached by at least one case below. Sites are listed by scanning the
-//! source; reached sites are read from the `site` each diagnostic records
-//! (`#[track_caller]`, test builds only).
+//! Validator and loader branch coverage (task 1.1.8, from the review of
+//! 1.1.2; `load.rs` since task 1.1.11): every diagnostic call site in
+//! `validate.rs` (`err`/`warn`/`err_file`/`push` with any receiver,
+//! `d.push`) and in `load.rs` (`diags.push`, `file_err`) must be reached by
+//! at least one case below. Sites are listed by scanning the source; reached
+//! sites are read from the `site` each diagnostic records (`#[track_caller]`,
+//! test builds only).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -15,6 +17,7 @@ use crate::load::{PackSource, load_layers};
 type Files = BTreeMap<String, Vec<u8>>;
 
 const VALIDATE_RS: &str = include_str!("validate.rs");
+const LOAD_RS: &str = include_str!("load.rs");
 
 fn read_pack(name: &str) -> Files {
     fn walk(root: &Path, dir: &Path, out: &mut Files) {
@@ -82,25 +85,42 @@ fn sites() -> BTreeSet<u32> {
 /// comments and outside the bodies of the helpers themselves, whose
 /// `#[track_caller]` hands the location on to their caller.
 fn sites_in(src: &str) -> BTreeSet<u32> {
-    const HELPERS: [&str; 4] = ["fn push(", "fn err(", "fn warn(", "fn err_file("];
-    const CALLS: [&str; 5] = [
-        ".err(",
-        ".warn(",
-        ".err_file(",
-        ".push(Severity",
-        ".d.push(",
-    ];
+    scan(
+        src,
+        &["fn push(", "fn err(", "fn warn(", "fn err_file("],
+        &[
+            ".err(",
+            ".warn(",
+            ".err_file(",
+            ".push(Severity",
+            ".d.push(",
+        ],
+        &["d.push("],
+    )
+}
+
+/// Lines of `load.rs` that raise a diagnostic: `diags.push(` and the
+/// `file_err(` helper, outside the helper's own body.
+fn load_sites_in(src: &str) -> BTreeSet<u32> {
+    scan(src, &["fn file_err("], &["diags.push(", "file_err("], &[])
+}
+
+/// Lines containing one of `calls` (or starting with one of `starts`),
+/// outside comments and outside the body of a function whose line starts
+/// with one of `helpers` (the body ends at the `}` at the helper's indent).
+fn scan(src: &str, helpers: &[&str], calls: &[&str], starts: &[&str]) -> BTreeSet<u32> {
     let mut out = BTreeSet::new();
-    let mut in_helper = false;
+    let mut helper_end: Option<String> = None;
     for (l, n) in src.lines().zip(1..) {
         let t = l.trim_start();
-        if HELPERS.iter().any(|h| t.starts_with(h)) {
-            in_helper = true;
-        } else if in_helper && l == "    }" {
-            in_helper = false;
-        } else if !in_helper
-            && !t.starts_with("//")
-            && (t.starts_with("d.push(") || CALLS.iter().any(|c| l.contains(c)))
+        if let Some(end) = &helper_end {
+            if l == end {
+                helper_end = None;
+            }
+        } else if helpers.iter().any(|h| t.starts_with(h)) {
+            helper_end = Some(format!("{}}}", &l[..l.len() - t.len()]));
+        } else if !t.starts_with("//")
+            && (starts.iter().any(|s| t.starts_with(s)) || calls.iter().any(|c| l.contains(c)))
         {
             out.insert(n);
         }
@@ -109,9 +129,40 @@ fn sites_in(src: &str) -> BTreeSet<u32> {
 }
 
 fn reached(list: &[ContentError]) -> impl Iterator<Item = u32> + '_ {
+    reached_in(list, "validate.rs")
+}
+
+fn reached_in<'a>(list: &'a [ContentError], file: &'a str) -> impl Iterator<Item = u32> + 'a {
     list.iter()
-        .filter(|e| e.site.0.ends_with("validate.rs"))
+        .filter(move |e| e.site.0.ends_with(file))
         .map(|e| e.site.1)
+}
+
+/// Fails with every site in `sites` not in `hit`, and every hit not listed.
+fn assert_covered(file: &str, src: &str, sites: &BTreeSet<u32>, hit: &BTreeSet<u32>) {
+    // A diagnostic raised from a line the scan does not list (a helper
+    // without `#[track_caller]`, or a new way of reporting) would make the
+    // listing incomplete.
+    let unlisted: Vec<&u32> = hit.difference(sites).collect();
+    assert!(
+        unlisted.is_empty(),
+        "{file} lines raised diagnostics but are not listed as sites: {unlisted:?}"
+    );
+    let missing: Vec<String> = sites
+        .difference(hit)
+        .map(|n| {
+            format!(
+                "{file}:{n}: {}",
+                src.lines().nth(*n as usize - 1).unwrap().trim()
+            )
+        })
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "{} unreached site(s):\n{}",
+        missing.len(),
+        missing.join("\n")
+    );
 }
 
 // [ARCH-011] [CONTENT-020] every validator rule has a failing case.
@@ -133,30 +184,7 @@ fn every_validator_site_is_reached() {
         let list = diagnostics(&[("valid", &files)]);
         hit.extend(reached(&list));
     }
-    let sites = sites();
-    // A diagnostic raised from a line the scan does not list (a helper
-    // without `#[track_caller]`, or a new way of reporting) would make the
-    // listing incomplete.
-    let unlisted: Vec<&u32> = hit.difference(&sites).collect();
-    assert!(
-        unlisted.is_empty(),
-        "validate.rs lines raised diagnostics but are not listed as sites: {unlisted:?}"
-    );
-    let missing: Vec<String> = sites
-        .difference(&hit)
-        .map(|n| {
-            format!(
-                "validate.rs:{n}: {}",
-                VALIDATE_RS.lines().nth(*n as usize - 1).unwrap().trim()
-            )
-        })
-        .collect();
-    assert!(
-        missing.is_empty(),
-        "{} unreached site(s):\n{}",
-        missing.len(),
-        missing.join("\n")
-    );
+    assert_covered("validate.rs", VALIDATE_RS, &sites(), &hit);
 }
 
 // [ARCH-011] the site scan finds every spelling of a diagnostic call, not
@@ -802,3 +830,224 @@ const CASES: &[Case] = &[
         ],
     },
 ];
+
+// --- loader (load.rs) coverage, task 1.1.11 ------------------------------
+
+/// Every diagnostic of loading `dirs` from disk (`load_dirs`).
+fn dir_diagnostics(dirs: &[&Path]) -> Vec<ContentError> {
+    match crate::load::load_dirs(dirs) {
+        Ok(db) => db.warnings().to_vec(),
+        Err(list) => list,
+    }
+}
+
+fn put(files: &mut Files, path: &str, bytes: &str) {
+    files.insert(path.to_owned(), bytes.as_bytes().to_vec());
+}
+
+/// One failing edit per `load.rs` diagnostic (spec 09 §5, §9,
+/// `[CONTENT-001]`–`[CONTENT-003]`, `[CONTENT-020]`). The file-system
+/// diagnostics (`read_tree`) are reached by `every_loader_site_is_reached`.
+const LOAD_CASES: &[Case] = &[
+    // --- the `{ kind, items }` envelope ---------------------------------
+    Case {
+        name: "invalid JSON",
+        edit: |f| put(f, "bad.json", "{ \"kind\": "),
+        want: &["error: valid/bad.json: invalid JSON:"],
+    },
+    Case {
+        name: "file not an object",
+        edit: |f| put(f, "bad.json", "[]"),
+        want: &["error: valid/bad.json: a content file is an object `{ kind, items }`"],
+    },
+    Case {
+        name: "kind not a string",
+        edit: |f| put(f, "bad.json", r#"{ "kind": 1, "items": [] }"#),
+        want: &["error: valid/bad.json: kind: `kind` must be a string"],
+    },
+    Case {
+        name: "missing kind",
+        edit: |f| put(f, "bad.json", r#"{ "items": [] }"#),
+        want: &["error: valid/bad.json: missing `kind`"],
+    },
+    Case {
+        name: "items not an array",
+        edit: |f| put(f, "bad.json", r#"{ "kind": "boon", "items": {} }"#),
+        want: &["error: valid/bad.json: items: `items` must be an array"],
+    },
+    Case {
+        name: "missing items",
+        edit: |f| put(f, "bad.json", r#"{ "kind": "boon" }"#),
+        want: &["error: valid/bad.json: missing `items`"],
+    },
+    Case {
+        name: "unknown top-level field",
+        edit: |f| put(f, "bad.json", r#"{ "kind": "boon", "items": [], "x": 1 }"#),
+        want: &[
+            "error: valid/bad.json: x: unknown top-level field `x`; expected `kind` and `items`",
+        ],
+    },
+    Case {
+        name: "unknown kind",
+        edit: |f| put(f, "bad.json", r#"{ "kind": "widget", "items": [] }"#),
+        want: &["error: valid/bad.json: kind: unknown content kind `widget`"],
+    },
+    Case {
+        name: "item does not parse",
+        edit: |f| set(f, "boons.json", 0, &["name"], json!(7)),
+        want: &["error: valid/boons.json: boon:"],
+    },
+    // --- the manifest ---------------------------------------------------
+    Case {
+        name: "no pack.json",
+        edit: |f| {
+            f.remove("pack.json");
+        },
+        want: &["error: valid/pack.json: pack has no pack.json"],
+    },
+    Case {
+        name: "pack.json does not parse",
+        edit: |f| put(f, "pack.json", r#"{ "id": "valid" }"#),
+        want: &["error: valid/pack.json: .: missing field `version`"],
+    },
+    Case {
+        name: "pack.json is not JSON",
+        edit: |f| put(f, "pack.json", "{"),
+        want: &["error: valid/pack.json: EOF while parsing an object"],
+    },
+    Case {
+        name: "pack needs a newer sim",
+        edit: |f| {
+            edit(f, "pack.json", |v| v["min_sim_version"] = json!(99));
+        },
+        want: &[
+            "error: valid/pack.json: min_sim_version: pack needs sim version 99, this build is 1",
+        ],
+    },
+    // --- one definition per id ([CONTENT-002]) ----------------------------
+    Case {
+        name: "defined twice",
+        edit: |f| {
+            let boons = f["boons.json"].clone();
+            f.insert("boons_again.json".to_owned(), boons);
+        },
+        want: &["defined more than once: valid/boons.json, valid/boons_again.json"],
+    },
+    Case {
+        name: "two overrides",
+        edit: |f| {
+            let over = f["overrides/creatures.json"].clone();
+            f.insert("overrides/creatures_again.json".to_owned(), over);
+        },
+        want: &["defined in more than one overrides/ file:"],
+    },
+    Case {
+        name: "override of an authored definition",
+        edit: |f| {
+            let boons = f["boons.json"].clone();
+            f.insert("overrides/boons.json".to_owned(), boons);
+        },
+        want: &[
+            "overrides/ may only replace a generated/ definition; also defined in valid/boons.json",
+        ],
+    },
+    Case {
+        name: "spec in two classes",
+        edit: |f| {
+            let warrior = f[WARRIOR].clone();
+            f.insert("classes/warrior_again.json".to_owned(), warrior);
+            edit(f, "classes/warrior_again.json", |v| {
+                v["items"][0]["id"] = json!("class:warrior_again");
+            });
+        },
+        want: &["is also defined by class:"],
+    },
+    // --- tuning ([CONTENT-001], spec 09 §9) -------------------------------
+    Case {
+        name: "missing tuning table",
+        edit: |f| {
+            f.remove("tuning/save.json");
+        },
+        want: &["error: valid/tuning/save.json: tuning:save: missing tuning table"],
+    },
+];
+
+// [CONTENT-020] [ARCH-011] every loader diagnostic has a failing case.
+// Unix only: the "cannot read file" case is a committed dangling symlink.
+#[cfg(unix)]
+#[test]
+fn every_loader_site_is_reached() {
+    let valid = read_pack("valid");
+    let mut hit = BTreeSet::new();
+    for case in LOAD_CASES {
+        let mut files = valid.clone();
+        (case.edit)(&mut files);
+        hit.extend(reached_in(&diagnostics(&[("valid", &files)]), "load.rs"));
+    }
+    let packs = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/packs");
+    let fs_cases: [(&Path, &str); 2] = [
+        (&packs.join("no_such_pack"), "cannot read directory:"),
+        (
+            &packs.join("unreadable"),
+            "unreadable/dangling.json: cannot read file:",
+        ),
+    ];
+    for (dir, want) in fs_cases {
+        let list = dir_diagnostics(&[dir]);
+        assert!(
+            list.iter()
+                .any(|e| e.site.0.ends_with("load.rs") && e.to_string().contains(want)),
+            "{}: no `{want}` in {list:#?}",
+            dir.display()
+        );
+        hit.extend(reached_in(&list, "load.rs"));
+    }
+    assert_covered("load.rs", LOAD_RS, &load_sites_in(LOAD_RS), &hit);
+}
+
+// [CONTENT-020] each loader case reports its error(s), raised by the loader.
+#[test]
+fn each_loader_case_reports_its_errors() {
+    let valid = read_pack("valid");
+    let mut failed = Vec::new();
+    for case in LOAD_CASES {
+        let mut files = valid.clone();
+        (case.edit)(&mut files);
+        let list = diagnostics(&[("valid", &files)]);
+        let lines: Vec<String> = list.iter().map(ToString::to_string).collect();
+        for want in case.want {
+            let hit = list
+                .iter()
+                .zip(&lines)
+                .any(|(e, l)| e.site.0.ends_with("load.rs") && l.contains(want));
+            if !hit {
+                failed.push(format!("{}: no `{want}` in {lines:#?}", case.name));
+            }
+        }
+    }
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+// [ARCH-011] the load.rs scan lists `diags.push(` and `file_err(` calls, but
+// not the helper's own body or comments.
+#[test]
+fn load_site_scan_skips_the_helper() {
+    let src = "fn parse() {
+    // diags.push(a comment is not a site);
+    diags.push(Severity::Error, f, None, None, \"a\");
+    return file_err(diags, f, None, \"b\".into());
+}
+
+#[cfg_attr(test, track_caller)]
+fn file_err(diags: &mut Diagnostics, f: &str, field: Option<&str>, msg: String) {
+    diags.push(Severity::Error, f, None, None, msg);
+}
+fn after() {
+    file_err(diags, f, None, \"c\".into());
+}
+";
+    assert_eq!(
+        load_sites_in(src).into_iter().collect::<Vec<_>>(),
+        vec![3, 4, 12]
+    );
+}
