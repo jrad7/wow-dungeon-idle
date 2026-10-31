@@ -1,0 +1,221 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:priest.smite_wand",
+      "name": "Shoot",
+      "icon": "INV_Wand_01",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "ranged",
+            "coef_bp": 4000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "ranged"
+      ],
+      "visual": {
+        "anim": "attack_ranged"
+      }
+    },
+    {
+      "id": "ability:priest.power_word_fortitude",
+      "name": "Power Word: Fortitude",
+      "icon": "Spell_Holy_WordFortitude",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:priest.power_word_fortitude"
+          }
+        }
+      ],
+      "unlock_level": 2,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]."
+    },
+    {
+      "id": "ability:priest.lesser_heal",
+      "name": "Lesser Heal",
+      "icon": "Spell_Holy_LesserHeal",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "cast_ticks": 20,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 40,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:priest.power_word_shield",
+      "name": "Power Word: Shield",
+      "icon": "Spell_Holy_PowerWordShield",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "cooldown_ticks": 40,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:priest.power_word_shield"
+          }
+        }
+      ],
+      "unlock_level": 6,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:priest.renew",
+      "name": "Renew",
+      "icon": "Spell_Holy_Renew",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 900
+      },
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:priest.renew"
+          }
+        }
+      ],
+      "unlock_level": 8,
+      "tags": [
+        "heal",
+        "hot"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 3238
+      }
+    },
+    {
+      "id": "ability:priest.heal",
+      "name": "Heal",
+      "icon": "Spell_Holy_Heal",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1400
+      },
+      "cast_ticks": 30,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 90,
+            "coef_bp": 13000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 10,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:priest.flash_heal",
+      "name": "Flash Heal",
+      "icon": "Spell_Holy_FlashHeal",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "cast_ticks": 15,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 50,
+            "coef_bp": 7000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 20,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    }
+  ]
+}

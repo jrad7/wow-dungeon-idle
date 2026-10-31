@@ -1,0 +1,335 @@
+{
+  "kind": "class",
+  "items": [
+    {
+      "id": "class:mage",
+      "name": "Mage",
+      "resource": "mana",
+      "armor_proficiency": [
+        "cloth"
+      ],
+      "weapon_proficiency": [
+        "sword",
+        "staff",
+        "dagger",
+        "wand"
+      ],
+      "basic_attack": "ability:mage.wand",
+      "color": "69CCF0",
+      "base_stats": [
+        {
+          "level": 1,
+          "stats": {
+            "health": 41,
+            "resource_max": 152,
+            "attack_power": 11,
+            "spell_power": 9,
+            "armor": 25,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 2,
+          "stats": {
+            "health": 54,
+            "resource_max": 184,
+            "attack_power": 12,
+            "spell_power": 12,
+            "armor": 35,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 3,
+          "stats": {
+            "health": 67,
+            "resource_max": 216,
+            "attack_power": 13,
+            "spell_power": 15,
+            "armor": 45,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 4,
+          "stats": {
+            "health": 80,
+            "resource_max": 248,
+            "attack_power": 14,
+            "spell_power": 18,
+            "armor": 55,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 5,
+          "stats": {
+            "health": 93,
+            "resource_max": 280,
+            "attack_power": 15,
+            "spell_power": 21,
+            "armor": 65,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 6,
+          "stats": {
+            "health": 106,
+            "resource_max": 312,
+            "attack_power": 16,
+            "spell_power": 24,
+            "armor": 75,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 7,
+          "stats": {
+            "health": 119,
+            "resource_max": 344,
+            "attack_power": 17,
+            "spell_power": 27,
+            "armor": 85,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 8,
+          "stats": {
+            "health": 132,
+            "resource_max": 376,
+            "attack_power": 18,
+            "spell_power": 30,
+            "armor": 95,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 9,
+          "stats": {
+            "health": 145,
+            "resource_max": 408,
+            "attack_power": 19,
+            "spell_power": 33,
+            "armor": 105,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 10,
+          "stats": {
+            "health": 158,
+            "resource_max": 440,
+            "attack_power": 20,
+            "spell_power": 36,
+            "armor": 115,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 11,
+          "stats": {
+            "health": 171,
+            "resource_max": 472,
+            "attack_power": 21,
+            "spell_power": 39,
+            "armor": 125,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 12,
+          "stats": {
+            "health": 184,
+            "resource_max": 504,
+            "attack_power": 22,
+            "spell_power": 42,
+            "armor": 135,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 13,
+          "stats": {
+            "health": 197,
+            "resource_max": 536,
+            "attack_power": 23,
+            "spell_power": 45,
+            "armor": 145,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 14,
+          "stats": {
+            "health": 210,
+            "resource_max": 568,
+            "attack_power": 24,
+            "spell_power": 48,
+            "armor": 155,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 15,
+          "stats": {
+            "health": 223,
+            "resource_max": 600,
+            "attack_power": 25,
+            "spell_power": 51,
+            "armor": 165,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 16,
+          "stats": {
+            "health": 236,
+            "resource_max": 632,
+            "attack_power": 26,
+            "spell_power": 54,
+            "armor": 175,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 17,
+          "stats": {
+            "health": 249,
+            "resource_max": 664,
+            "attack_power": 27,
+            "spell_power": 57,
+            "armor": 185,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 18,
+          "stats": {
+            "health": 262,
+            "resource_max": 696,
+            "attack_power": 28,
+            "spell_power": 60,
+            "armor": 195,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 19,
+          "stats": {
+            "health": 275,
+            "resource_max": 728,
+            "attack_power": 29,
+            "spell_power": 63,
+            "armor": 205,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 20,
+          "stats": {
+            "health": 288,
+            "resource_max": 760,
+            "attack_power": 30,
+            "spell_power": 66,
+            "armor": 215,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 21,
+          "stats": {
+            "health": 301,
+            "resource_max": 792,
+            "attack_power": 31,
+            "spell_power": 69,
+            "armor": 225,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 22,
+          "stats": {
+            "health": 314,
+            "resource_max": 824,
+            "attack_power": 32,
+            "spell_power": 72,
+            "armor": 235,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 23,
+          "stats": {
+            "health": 327,
+            "resource_max": 856,
+            "attack_power": 33,
+            "spell_power": 75,
+            "armor": 245,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 24,
+          "stats": {
+            "health": 340,
+            "resource_max": 888,
+            "attack_power": 34,
+            "spell_power": 78,
+            "armor": 255,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 25,
+          "stats": {
+            "health": 353,
+            "resource_max": 920,
+            "attack_power": 35,
+            "spell_power": 81,
+            "armor": 265,
+            "crit_bp": 400
+          }
+        }
+      ],
+      "specs": [
+        {
+          "id": "spec:mage.fire",
+          "name": "Fire",
+          "role": "dps",
+          "icon": "Spell_Fire_FireBolt02",
+          "kit": [
+            "ability:mage.arcane_intellect",
+            "ability:mage.fireball",
+            "ability:mage.fire_blast",
+            "ability:mage.flamestrike",
+            "ability:mage.scorch",
+            "ability:mage.evocation"
+          ],
+          "gambits": "gambit:mage.fire.default",
+          "stat_weights": {
+            "spell_power": 100,
+            "crit_bp": 50,
+            "resource_max": 30,
+            "health": 20
+          },
+          "gen_weight": 100,
+          "starter_slots": [
+            "main_hand",
+            "ranged",
+            "chest",
+            "legs"
+          ],
+          "default_talents": [
+            "talent:mage.fire.improved_fireball",
+            "talent:mage.fire.fire_power",
+            "talent:mage.fire.master_of_elements",
+            "talent:mage.fire.fire_mastery"
+          ]
+        }
+      ],
+      "notes": "Base stats are placeholder linear curves (task 1.1.3); first balance pass is task 1.10.4."
+    }
+  ]
+}

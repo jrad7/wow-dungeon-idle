@@ -1,0 +1,193 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:ragefire_chasm",
+      "name": "Ragefire Chasm",
+      "tier": 1,
+      "level_range": [
+        13,
+        18
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "World/wmo/Dungeon/LavaDungeon/LavaDungeon.wmo",
+        "map_id": 389
+      },
+      "zones": [
+        "entry",
+        "troggs",
+        "cultists"
+      ],
+      "pack_table": [
+        {
+          "pack": "pack:rfc.trogg_duo",
+          "weight": 30,
+          "zones": [
+            "troggs"
+          ]
+        },
+        {
+          "pack": "pack:rfc.trogg_shaman",
+          "weight": 30,
+          "zones": [
+            "troggs"
+          ]
+        },
+        {
+          "pack": "pack:rfc.earthborers",
+          "weight": 20,
+          "zones": [
+            "troggs"
+          ]
+        },
+        {
+          "pack": "pack:rfc.molten_pair",
+          "weight": 20,
+          "zones": [
+            "troggs"
+          ]
+        },
+        {
+          "pack": "pack:rfc.cultist_trio",
+          "weight": 30,
+          "zones": [
+            "cultists"
+          ]
+        },
+        {
+          "pack": "pack:rfc.enforcers",
+          "weight": 25,
+          "zones": [
+            "cultists"
+          ]
+        },
+        {
+          "pack": "pack:rfc.warlock_imp",
+          "weight": 25,
+          "zones": [
+            "cultists"
+          ]
+        },
+        {
+          "pack": "pack:rfc.molten_trio",
+          "weight": 20,
+          "zones": [
+            "cultists"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        }
+      ],
+      "segments": [
+        {
+          "id": "entrance",
+          "zone": "entry",
+          "length_ticks": 150,
+          "encounters": false
+        },
+        {
+          "id": "trogg_caves",
+          "zone": "troggs",
+          "length_ticks": 200
+        },
+        {
+          "id": "lava_bridge",
+          "zone": "troggs",
+          "length_ticks": 140
+        },
+        {
+          "id": "oggleflint_approach",
+          "zone": "troggs",
+          "length_ticks": 60,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfc.oggleflint"
+          }
+        },
+        {
+          "id": "earthborer_tunnels",
+          "zone": "troggs",
+          "length_ticks": 200
+        },
+        {
+          "id": "lava_platform",
+          "zone": "cultists",
+          "length_ticks": 120
+        },
+        {
+          "id": "taragaman_approach",
+          "zone": "cultists",
+          "length_ticks": 60,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfc.taragaman"
+          }
+        },
+        {
+          "id": "searing_blade_camp",
+          "zone": "cultists",
+          "length_ticks": 220,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "lower_cave",
+          "zone": "cultists",
+          "length_ticks": 160
+        },
+        {
+          "id": "jergosh_approach",
+          "zone": "cultists",
+          "length_ticks": 60,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfc.jergosh"
+          }
+        },
+        {
+          "id": "lava_flow",
+          "zone": "cultists",
+          "length_ticks": 160
+        },
+        {
+          "id": "bazzalan_approach",
+          "zone": "cultists",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfc.bazzalan"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "cultists",
+          "length_ticks": 30,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.ragefire_chasm",
+      "clear_xp": 400,
+      "clear_guild_xp": 100,
+      "wipe_guild_xp": 25,
+      "clear_at_node": 11,
+      "recommended_item_level": 15,
+      "unlocks_modifiers": [
+        "modifier:bolstering"
+      ],
+      "path": "path.json",
+      "source": {
+        "notes": "WMO path, creature levels and loot: verify in Phase 2/3 (spec 13 §4)."
+      }
+    }
+  ]
+}

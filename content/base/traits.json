@@ -1,0 +1,275 @@
+{
+  "kind": "trait",
+  "items": [
+    {
+      "id": "trait:greedy",
+      "name": "Greedy",
+      "flavor": "Never walks past a coin.",
+      "icon": "INV_Misc_Coin_02",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "wealth",
+      "aura": "aura:trait.greedy"
+    },
+    {
+      "id": "trait:loot_magnet",
+      "name": "Loot Magnet",
+      "flavor": "Things just seem to fall into their bags.",
+      "icon": "INV_Misc_Bag_10",
+      "pool": "rare",
+      "gen_weight": 50,
+      "exclusive_group": "wealth",
+      "aura": "aura:trait.loot_magnet"
+    },
+    {
+      "id": "trait:quick_learner",
+      "name": "Quick Learner",
+      "flavor": "Picks things up fast.",
+      "icon": "INV_Misc_Book_09",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "learning",
+      "aura": "aura:trait.quick_learner"
+    },
+    {
+      "id": "trait:slow_learner",
+      "name": "Slow Learner",
+      "flavor": "Slow, but hard to knock down.",
+      "icon": "INV_Misc_Book_06",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "learning",
+      "aura": "aura:trait.slow_learner"
+    },
+    {
+      "id": "trait:stalwart",
+      "name": "Stalwart",
+      "flavor": "Will not let an enemy reach the back line.",
+      "icon": "Ability_Warrior_DefensiveStance",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "grit",
+      "aura": "aura:trait.stalwart",
+      "gambit_inject": {
+        "priority": 0,
+        "condition": "enemy_not_targeting_self",
+        "ability": "ability:role.taunt",
+        "target": "enemy_targeting_other"
+      },
+      "filter": {
+        "roles": [
+          "tank"
+        ]
+      }
+    },
+    {
+      "id": "trait:frail",
+      "name": "Frail",
+      "flavor": "Quick on their feet, light in the bones.",
+      "icon": "Spell_Shadow_Twilight",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "grit",
+      "aura": "aura:trait.frail"
+    },
+    {
+      "id": "trait:brave",
+      "name": "Brave",
+      "flavor": "Fights hardest with their back to the wall.",
+      "icon": "Ability_Warrior_BattleShout",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "nerve",
+      "aura": "aura:trait.brave"
+    },
+    {
+      "id": "trait:coward",
+      "name": "Coward",
+      "flavor": "Has a keen sense of when a fight is going badly.",
+      "icon": "Ability_Rogue_Sprint",
+      "pool": "common",
+      "gen_weight": 80,
+      "exclusive_group": "nerve",
+      "gambit_inject": {
+        "priority": 0,
+        "condition": {
+          "self_hp_below_bp": {
+            "bp": 2000
+          }
+        },
+        "ability": "ability:common.flee",
+        "target": "self"
+      }
+    },
+    {
+      "id": "trait:pyromaniac",
+      "name": "Pyromaniac",
+      "flavor": "Everything looks better on fire.",
+      "icon": "Spell_Fire_Immolation",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "school",
+      "aura": "aura:trait.pyromaniac",
+      "filter": {
+        "classes": [
+          "class:mage"
+        ]
+      },
+      "notes": "Spec 07 filter is mage/warlock/shaman; warlock and shaman join with task 1.10.1."
+    },
+    {
+      "id": "trait:frostbound",
+      "name": "Frostbound",
+      "flavor": "Never warms up to fire magic.",
+      "icon": "Spell_Frost_FrostBolt02",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "school",
+      "aura": "aura:trait.frostbound",
+      "filter": {
+        "classes": [
+          "class:mage"
+        ]
+      },
+      "notes": "Spec 07 filter is mage/shaman; shaman joins with task 1.10.1."
+    },
+    {
+      "id": "trait:steady",
+      "name": "Steady",
+      "flavor": "Every blow lands the same.",
+      "icon": "Spell_Nature_Stoneskin",
+      "pool": "rare",
+      "gen_weight": 50,
+      "exclusive_group": "swing",
+      "aura": "aura:trait.steady"
+    },
+    {
+      "id": "trait:reckless",
+      "name": "Reckless",
+      "flavor": "Swings for the fences, guard down.",
+      "icon": "Ability_CriticalStrike",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "swing",
+      "aura": "aura:trait.reckless"
+    },
+    {
+      "id": "trait:eager",
+      "name": "Eager",
+      "flavor": "First to draw a weapon.",
+      "icon": "Ability_Rogue_Sprint",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "tempo",
+      "aura": "aura:trait.eager",
+      "notes": "Spec 07: ATB starts at 50%; v1 has no ATB-set effect, so a 15-tick AtbRate +10000 burst at combat start stands in (≈ +50% bar)."
+    },
+    {
+      "id": "trait:medic",
+      "name": "Medic",
+      "flavor": "Knows where to press.",
+      "icon": "Spell_Holy_Heal02",
+      "pool": "rare",
+      "gen_weight": 50,
+      "exclusive_group": "mend",
+      "aura": "aura:trait.medic",
+      "filter": {
+        "roles": [
+          "healer"
+        ]
+      }
+    },
+    {
+      "id": "trait:thick_skin",
+      "name": "Thick Skin",
+      "flavor": "Shrugs off what would floor others.",
+      "icon": "INV_Misc_LeatherScrap_08",
+      "pool": "rare",
+      "gen_weight": 50,
+      "exclusive_group": "grit",
+      "aura": "aura:trait.thick_skin"
+    },
+    {
+      "id": "trait:racial.diplomacy",
+      "name": "Diplomacy",
+      "flavor": "Earns 5% more experience.",
+      "icon": "INV_Misc_Note_02",
+      "pool": "racial",
+      "gen_weight": 1,
+      "exclusive_group": "racial",
+      "aura": "aura:racial.diplomacy"
+    },
+    {
+      "id": "trait:racial.stoneform",
+      "name": "Stoneform",
+      "flavor": "Armor increased by 5%.",
+      "icon": "Spell_Shadow_UnholyStrength",
+      "pool": "racial",
+      "gen_weight": 1,
+      "exclusive_group": "racial",
+      "aura": "aura:racial.stoneform"
+    },
+    {
+      "id": "trait:racial.shadowmeld",
+      "name": "Shadowmeld",
+      "flavor": "Evades the first enemy attack of each fight.",
+      "icon": "Ability_Ambush",
+      "pool": "racial",
+      "gen_weight": 1,
+      "exclusive_group": "racial",
+      "aura": "aura:racial.shadowmeld"
+    },
+    {
+      "id": "trait:racial.expansive_mind",
+      "name": "Expansive Mind",
+      "flavor": "Maximum mana increased by 5%.",
+      "icon": "INV_Enchant_EssenceEternalLarge",
+      "pool": "racial",
+      "gen_weight": 1,
+      "exclusive_group": "racial",
+      "aura": "aura:racial.expansive_mind"
+    },
+    {
+      "id": "trait:racial.blood_fury",
+      "name": "Blood Fury",
+      "flavor": "Attack power increased by 5%.",
+      "icon": "Racial_Orc_BerserkerStrength",
+      "pool": "racial",
+      "gen_weight": 1,
+      "exclusive_group": "racial",
+      "aura": "aura:racial.blood_fury"
+    },
+    {
+      "id": "trait:racial.will_of_the_forsaken",
+      "name": "Will of the Forsaken",
+      "flavor": "Takes 10% less shadow damage.",
+      "icon": "Spell_Shadow_RaiseDead",
+      "pool": "racial",
+      "gen_weight": 1,
+      "exclusive_group": "racial",
+      "aura": "aura:racial.will_of_the_forsaken",
+      "notes": "Spec 07: fear/curse auras expire 50% faster. v1 has no aura-duration modifier, so a shadow damage reduction stands in until one exists."
+    },
+    {
+      "id": "trait:racial.endurance",
+      "name": "Endurance",
+      "flavor": "Health increased by 5%.",
+      "icon": "Spell_Nature_UnyeildingStamina",
+      "pool": "racial",
+      "gen_weight": 1,
+      "exclusive_group": "racial",
+      "aura": "aura:racial.endurance"
+    },
+    {
+      "id": "trait:racial.berserking",
+      "name": "Berserking",
+      "flavor": "Haste increased by 10% for 10 seconds when health drops below 30%.",
+      "icon": "Racial_Troll_Berserk",
+      "pool": "racial",
+      "gen_weight": 1,
+      "exclusive_group": "racial",
+      "aura": "aura:racial.berserking",
+      "notes": "Spec 07: haste +10% while hp < 30%; v1 triggers are edge-based, so a 100-tick buff on crossing stands in."
+    }
+  ]
+}

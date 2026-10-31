@@ -1,0 +1,201 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:warrior.strike",
+      "name": "Strike",
+      "icon": "INV_Sword_04",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:warrior.battle_shout",
+      "name": "Battle Shout",
+      "icon": "Ability_Warrior_BattleShout",
+      "school": "physical",
+      "cost": {
+        "resource": "rage",
+        "amount": 100
+      },
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:warrior.battle_shout"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar"
+      }
+    },
+    {
+      "id": "ability:warrior.sunder_armor",
+      "name": "Sunder Armor",
+      "icon": "Ability_Warrior_Sunder",
+      "school": "physical",
+      "cost": {
+        "resource": "rage",
+        "amount": 150
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 6000,
+            "scaling": "attack_power",
+            "threat_bp": 20000
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:warrior.sunder_armor"
+          }
+        }
+      ],
+      "unlock_level": 4,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:warrior.taunt",
+      "name": "Taunt",
+      "icon": "Spell_Nature_Reincarnation",
+      "school": "physical",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        "taunt"
+      ],
+      "unlock_level": 6,
+      "tags": [
+        "taunt"
+      ],
+      "visual": {
+        "anim": "battle_roar"
+      }
+    },
+    {
+      "id": "ability:warrior.shield_block",
+      "name": "Shield Block",
+      "icon": "Ability_Defend",
+      "school": "physical",
+      "cost": {
+        "resource": "rage",
+        "amount": 100
+      },
+      "cooldown_ticks": 150,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:warrior.shield_block",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 10,
+      "tags": [
+        "defensive"
+      ]
+    },
+    {
+      "id": "ability:warrior.revenge",
+      "name": "Revenge",
+      "icon": "Ability_Warrior_Revenge",
+      "school": "physical",
+      "cost": {
+        "resource": "rage",
+        "amount": 50
+      },
+      "cooldown_ticks": 50,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 12000,
+            "scaling": "attack_power",
+            "threat_bp": 25000
+          }
+        }
+      ],
+      "unlock_level": 14,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:warrior.last_stand",
+      "name": "Last Stand",
+      "icon": "Spell_Holy_AshesToAshes",
+      "school": "physical",
+      "cooldown_ticks": 1800,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:warrior.last_stand",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 20,
+      "tags": [
+        "defensive"
+      ]
+    }
+  ]
+}

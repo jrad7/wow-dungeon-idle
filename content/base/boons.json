@@ -1,0 +1,94 @@
+{
+  "kind": "boon",
+  "items": [
+    {
+      "id": "boon:songflower_serenade",
+      "name": "Songflower Serenade",
+      "icon": "Spell_Holy_MindVision",
+      "category": "offense",
+      "aura": "aura:boon.songflower_serenade",
+      "weight": 100,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:rallying_cry_of_the_dragonslayer",
+      "name": "Rallying Cry of the Dragonslayer",
+      "icon": "INV_Misc_Head_Dragon_01",
+      "category": "offense",
+      "aura": "aura:boon.rallying_cry_of_the_dragonslayer",
+      "weight": 80,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:mark_of_the_wild",
+      "name": "Mark of the Wild",
+      "icon": "Spell_Nature_Regeneration",
+      "category": "defense",
+      "aura": "aura:boon.mark_of_the_wild",
+      "weight": 100,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:spirit_of_zandalar",
+      "name": "Spirit of Zandalar",
+      "icon": "Ability_Creature_Poison_05",
+      "category": "defense",
+      "aura": "aura:boon.spirit_of_zandalar",
+      "weight": 80,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:flask_of_distilled_wisdom",
+      "name": "Flask of Distilled Wisdom",
+      "icon": "INV_Potion_97",
+      "category": "healing",
+      "aura": "aura:boon.flask_of_distilled_wisdom",
+      "weight": 100,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:light_of_elune",
+      "name": "Light of Elune",
+      "icon": "Spell_Holy_Renew",
+      "category": "healing",
+      "aura": "aura:boon.light_of_elune",
+      "weight": 100,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:fortune_of_sayge",
+      "name": "Sayge's Dark Fortune",
+      "icon": "INV_Misc_Orb_02",
+      "category": "utility",
+      "aura": "aura:boon.fortune_of_sayge",
+      "weight": 70,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:blood_pact_of_the_blade",
+      "name": "Blood Pact of the Blade",
+      "icon": "Ability_Warrior_BloodFrenzy",
+      "category": "cursed",
+      "aura": "aura:boon.blood_pact_of_the_blade",
+      "weight": 60,
+      "downside": "aura:curse.blood_pact",
+      "tags": [
+        "cursed"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,532 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:warrior.protection.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "enemy_not_targeting_self",
+          "ability": "ability:warrior.taunt",
+          "target": "enemy_targeting_other"
+        },
+        {
+          "priority": 20,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:warrior.last_stand",
+          "target": "self"
+        },
+        {
+          "priority": 30,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:warrior.shield_block",
+          "target": "self"
+        },
+        {
+          "priority": 40,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:warrior.battle_shout",
+              "who": "any_ally"
+            }
+          },
+          "ability": "ability:warrior.battle_shout",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:warrior.battle_shout"
+            }
+          }
+        },
+        {
+          "priority": 50,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 9000
+            }
+          },
+          "ability": "ability:warrior.revenge",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 60,
+          "condition": {
+            "aura_stacks_below": {
+              "aura": "aura:warrior.sunder_armor",
+              "who": "target",
+              "stacks": 5
+            }
+          },
+          "ability": "ability:warrior.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:priest.holy.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 3500
+            }
+          },
+          "ability": "ability:priest.flash_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 15,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 3500
+            }
+          },
+          "ability": "ability:priest.lesser_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:priest.power_word_fortitude",
+              "who": "any_ally"
+            }
+          },
+          "ability": "ability:priest.power_word_fortitude",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:priest.power_word_fortitude"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": {
+            "all_of": [
+              {
+                "aura_missing_on": {
+                  "aura": "aura:priest.power_word_shield",
+                  "who": "tank"
+                }
+              },
+              {
+                "ally_hp_below_bp": {
+                  "bp": 8000
+                }
+              }
+            ]
+          },
+          "ability": "ability:priest.power_word_shield",
+          "target": "tank"
+        },
+        {
+          "priority": 40,
+          "condition": {
+            "all_of": [
+              {
+                "aura_missing_on": {
+                  "aura": "aura:priest.renew",
+                  "who": "tank"
+                }
+              },
+              {
+                "ally_hp_below_bp": {
+                  "bp": 9000
+                }
+              }
+            ]
+          },
+          "ability": "ability:priest.renew",
+          "target": "tank"
+        },
+        {
+          "priority": 50,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:priest.heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 55,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:priest.lesser_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:mage.fire.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "self_resource_below_bp": {
+              "bp": 2000
+            }
+          },
+          "ability": "ability:mage.evocation",
+          "target": "self"
+        },
+        {
+          "priority": 20,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:mage.arcane_intellect",
+              "who": "any_ally"
+            }
+          },
+          "ability": "ability:mage.arcane_intellect",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:mage.arcane_intellect"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": {
+            "enemy_count_gte": {
+              "n": 3
+            }
+          },
+          "ability": "ability:mage.flamestrike",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:mage.fire_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 50,
+          "condition": {
+            "aura_stacks_below": {
+              "aura": "aura:mage.fire_vulnerability",
+              "who": "target",
+              "stacks": 5
+            }
+          },
+          "ability": "ability:mage.scorch",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 60,
+          "condition": "always",
+          "ability": "ability:mage.fireball",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.melee_default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.ragefire_trogg.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.trogg_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.ragefire_shaman.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.healing_wave",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.lightning_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.earthborer.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.earthborer_acid",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.earthborer_acid"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.molten_elemental.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.fire_shield",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.fire_shield",
+          "target": "self"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.searing_blade_cultist.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.searing_blade_enforcer.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.uppercut",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.searing_blade_warlock.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.immolate",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.immolate"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.oggleflint.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.oggleflint_slash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.oggleflint_cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.taragaman.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.taragaman_fire_nova",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.taragaman_uppercut",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.jergosh.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_weakness",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_weakness"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.immolate",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.immolate"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.bazzalan.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.bazzalan_gouge",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": {
+            "aura_stacks_below": {
+              "aura": "aura:creature.bazzalan_poison",
+              "who": "target",
+              "stacks": 3
+            }
+          },
+          "ability": "ability:creature.bazzalan_poison",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.bazzalan_sinister_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    }
+  ]
+}

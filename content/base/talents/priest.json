@@ -1,0 +1,93 @@
+{
+  "kind": "talent",
+  "items": [
+    {
+      "id": "talent:priest.holy.spiritual_healing",
+      "spec": "spec:priest.holy",
+      "tier": 10,
+      "name": "Spiritual Healing",
+      "icon": "Spell_Nature_MoonGlow",
+      "description": "Healing done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.priest.spiritual_healing"
+      }
+    },
+    {
+      "id": "talent:priest.holy.meditation",
+      "spec": "spec:priest.holy",
+      "tier": 10,
+      "name": "Meditation",
+      "icon": "Spell_Nature_Sleep",
+      "description": "Restores 1 mana every tick.",
+      "grant": {
+        "aura": "aura:talent.priest.meditation"
+      }
+    },
+    {
+      "id": "talent:priest.holy.holy_specialization",
+      "spec": "spec:priest.holy",
+      "tier": 15,
+      "name": "Holy Specialization",
+      "icon": "Spell_Holy_SealOfSalvation",
+      "description": "Healing critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.priest.holy_specialization"
+      }
+    },
+    {
+      "id": "talent:priest.holy.divine_fury",
+      "spec": "spec:priest.holy",
+      "tier": 15,
+      "name": "Divine Fury",
+      "icon": "Spell_Holy_SealOfWrath",
+      "description": "Heal cast times reduced by 10%.",
+      "grant": {
+        "aura": "aura:talent.priest.divine_fury"
+      }
+    },
+    {
+      "id": "talent:priest.holy.mental_agility",
+      "spec": "spec:priest.holy",
+      "tier": 20,
+      "name": "Mental Agility",
+      "icon": "Ability_Hibernation",
+      "description": "Heals cost 10% less mana.",
+      "grant": {
+        "aura": "aura:talent.priest.mental_agility"
+      }
+    },
+    {
+      "id": "talent:priest.holy.spiritual_guidance",
+      "spec": "spec:priest.holy",
+      "tier": 20,
+      "name": "Spiritual Guidance",
+      "icon": "Spell_Holy_SpiritualGuidence",
+      "description": "Spell power increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.priest.spiritual_guidance"
+      }
+    },
+    {
+      "id": "talent:priest.holy.empowered_healing",
+      "spec": "spec:priest.holy",
+      "tier": 25,
+      "name": "Empowered Healing",
+      "icon": "Spell_Holy_GreaterHeal",
+      "description": "Healing done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.priest.empowered_healing"
+      }
+    },
+    {
+      "id": "talent:priest.holy.inner_fortitude",
+      "spec": "spec:priest.holy",
+      "tier": 25,
+      "name": "Inner Fortitude",
+      "icon": "Spell_Holy_InnerFire",
+      "description": "Health increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.priest.inner_fortitude"
+      }
+    }
+  ]
+}

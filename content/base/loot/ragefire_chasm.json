@@ -1,0 +1,152 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:rfc.trash",
+      "entries": [],
+      "coin_copper": [
+        40,
+        160
+      ]
+    },
+    {
+      "id": "loot:rfc.oggleflint",
+      "entries": [
+        {
+          "item": "item:chanting_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cavedweller_bracers",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        300,
+        600
+      ]
+    },
+    {
+      "id": "loot:rfc.taragaman",
+      "entries": [
+        {
+          "item": "item:subterranean_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cursed_felblade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crystalline_cuffs",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        300,
+        600
+      ]
+    },
+    {
+      "id": "loot:rfc.jergosh",
+      "entries": [
+        {
+          "item": "item:robe_of_evocation",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cavedweller_bracers",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        300,
+        600
+      ]
+    },
+    {
+      "id": "loot:rfc.bazzalan",
+      "entries": [
+        {
+          "item": "item:satyrs_lash",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tunnel_pick",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        300,
+        600
+      ]
+    },
+    {
+      "id": "loot:rfc.boss_drops",
+      "entries": [
+        {
+          "item": "item:chanting_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cavedweller_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:subterranean_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cursed_felblade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crystalline_cuffs",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:robe_of_evocation",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:satyrs_lash",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tunnel_pick",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ]
+    },
+    {
+      "id": "loot:chest.ragefire_chasm",
+      "entries": [
+        {
+          "reference": "loot:rfc.boss_drops",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        2000,
+        6000
+      ]
+    }
+  ]
+}

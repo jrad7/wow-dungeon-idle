@@ -1,0 +1,93 @@
+{
+  "kind": "talent",
+  "items": [
+    {
+      "id": "talent:warrior.protection.toughness",
+      "spec": "spec:warrior.protection",
+      "tier": 10,
+      "name": "Toughness",
+      "icon": "Spell_Holy_Devotion",
+      "description": "Armor increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.warrior.toughness"
+      }
+    },
+    {
+      "id": "talent:warrior.protection.anticipation",
+      "spec": "spec:warrior.protection",
+      "tier": 10,
+      "name": "Anticipation",
+      "icon": "Spell_Nature_MirrorImage",
+      "description": "Health increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.warrior.anticipation"
+      }
+    },
+    {
+      "id": "talent:warrior.protection.defiance",
+      "spec": "spec:warrior.protection",
+      "tier": 15,
+      "name": "Defiance",
+      "icon": "Ability_Warrior_InnerRage",
+      "description": "Threat generated increased by 15%.",
+      "grant": {
+        "aura": "aura:talent.warrior.defiance"
+      }
+    },
+    {
+      "id": "talent:warrior.protection.shield_specialization",
+      "spec": "spec:warrior.protection",
+      "tier": 15,
+      "name": "Shield Specialization",
+      "icon": "INV_Shield_06",
+      "description": "Physical damage taken reduced by 3%.",
+      "grant": {
+        "aura": "aura:talent.warrior.shield_specialization"
+      }
+    },
+    {
+      "id": "talent:warrior.protection.improved_taunt",
+      "spec": "spec:warrior.protection",
+      "tier": 20,
+      "name": "Improved Taunt",
+      "icon": "Spell_Nature_Reincarnation",
+      "description": "Taunt cooldown reduced by 20%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_taunt"
+      }
+    },
+    {
+      "id": "talent:warrior.protection.one_handed_specialization",
+      "spec": "spec:warrior.protection",
+      "tier": 20,
+      "name": "One-Handed Weapon Specialization",
+      "icon": "INV_Sword_20",
+      "description": "Physical damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.warrior.one_handed_specialization"
+      }
+    },
+    {
+      "id": "talent:warrior.protection.vitality",
+      "spec": "spec:warrior.protection",
+      "tier": 25,
+      "name": "Vitality",
+      "icon": "Spell_Holy_BlessingOfStamina",
+      "description": "Health and armor increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.warrior.vitality"
+      }
+    },
+    {
+      "id": "talent:warrior.protection.cruelty",
+      "spec": "spec:warrior.protection",
+      "tier": 25,
+      "name": "Cruelty",
+      "icon": "Ability_Rogue_Eviscerate",
+      "description": "Melee critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.warrior.cruelty"
+      }
+    }
+  ]
+}

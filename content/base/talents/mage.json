@@ -1,0 +1,93 @@
+{
+  "kind": "talent",
+  "items": [
+    {
+      "id": "talent:mage.fire.improved_fireball",
+      "spec": "spec:mage.fire",
+      "tier": 10,
+      "name": "Improved Fireball",
+      "icon": "Spell_Fire_FlameBolt",
+      "description": "Spell cast times reduced by 5%.",
+      "grant": {
+        "aura": "aura:talent.mage.improved_fireball"
+      }
+    },
+    {
+      "id": "talent:mage.fire.ignite",
+      "spec": "spec:mage.fire",
+      "tier": 10,
+      "name": "Ignite",
+      "icon": "Spell_Fire_Incinerate",
+      "description": "Spell critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.mage.ignite"
+      }
+    },
+    {
+      "id": "talent:mage.fire.fire_power",
+      "spec": "spec:mage.fire",
+      "tier": 15,
+      "name": "Fire Power",
+      "icon": "Spell_Fire_Immolation",
+      "description": "Fire damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.mage.fire_power"
+      }
+    },
+    {
+      "id": "talent:mage.fire.arcane_mind",
+      "spec": "spec:mage.fire",
+      "tier": 15,
+      "name": "Arcane Mind",
+      "icon": "Spell_Shadow_Charm",
+      "description": "Maximum mana increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.mage.arcane_mind"
+      }
+    },
+    {
+      "id": "talent:mage.fire.master_of_elements",
+      "spec": "spec:mage.fire",
+      "tier": 20,
+      "name": "Master of Elements",
+      "icon": "Spell_Fire_MasterOfElements",
+      "description": "Spells cost 10% less mana.",
+      "grant": {
+        "aura": "aura:talent.mage.master_of_elements"
+      }
+    },
+    {
+      "id": "talent:mage.fire.critical_mass",
+      "spec": "spec:mage.fire",
+      "tier": 20,
+      "name": "Critical Mass",
+      "icon": "Spell_Nature_WispHeal",
+      "description": "Spell critical strike chance increased by 4%.",
+      "grant": {
+        "aura": "aura:talent.mage.critical_mass"
+      }
+    },
+    {
+      "id": "talent:mage.fire.fire_mastery",
+      "spec": "spec:mage.fire",
+      "tier": 25,
+      "name": "Fire Mastery",
+      "icon": "Spell_Fire_SealOfFire",
+      "description": "Fire damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.mage.fire_mastery"
+      }
+    },
+    {
+      "id": "talent:mage.fire.arcane_instability",
+      "spec": "spec:mage.fire",
+      "tier": 25,
+      "name": "Arcane Instability",
+      "icon": "Spell_Shadow_Teleport",
+      "description": "Damage done increased by 3% and spell critical strike chance by 2%.",
+      "grant": {
+        "aura": "aura:talent.mage.arcane_instability"
+      }
+    }
+  ]
+}

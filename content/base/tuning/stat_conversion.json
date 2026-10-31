@@ -1,0 +1,54 @@
+{
+  "kind": "tuning",
+  "items": [
+    {
+      "id": "tuning:stat_conversion",
+      "groups": {
+        "melee_str": {
+          "classes": [
+            "class:warrior"
+          ],
+          "str_to_ap": 200,
+          "agi_to_ap": 0,
+          "agi_to_crit_bp": 25,
+          "agi_to_armor": 2,
+          "sta_to_health": 1000,
+          "int_to_sp": 0,
+          "int_to_mana": 0,
+          "spi_to_regen_bp": 0
+        },
+        "caster": {
+          "classes": [
+            "class:mage"
+          ],
+          "str_to_ap": 0,
+          "agi_to_ap": 0,
+          "agi_to_crit_bp": 0,
+          "agi_to_armor": 2,
+          "sta_to_health": 1000,
+          "int_to_sp": 100,
+          "int_to_mana": 1500,
+          "spi_to_regen_bp": 4
+        },
+        "healer": {
+          "specs": [
+            "spec:priest.holy"
+          ],
+          "str_to_ap": 0,
+          "agi_to_ap": 0,
+          "agi_to_crit_bp": 0,
+          "agi_to_armor": 2,
+          "sta_to_health": 1000,
+          "int_to_sp": 100,
+          "int_to_mana": 1500,
+          "spi_to_regen_bp": 6
+        }
+      },
+      "weapon_dps_to_ap": 1400,
+      "item_armor_to_armor": 100,
+      "item_spell_damage_to_sp": 100,
+      "item_healing_to_sp": 55,
+      "item_crit_rating_to_crit_bp": 100
+    }
+  ]
+}

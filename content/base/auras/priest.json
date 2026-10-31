@@ -1,0 +1,69 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:priest.power_word_fortitude",
+      "name": "Power Word: Fortitude",
+      "icon": "Spell_Holy_WordFortitude",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "unique_group": "party_stamina",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 1000
+          }
+        }
+      ],
+      "tags": [
+        "buff"
+      ]
+    },
+    {
+      "id": "aura:priest.power_word_shield",
+      "name": "Power Word: Shield",
+      "icon": "Spell_Holy_PowerWordShield",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "absorb": {
+            "amount": 40
+          }
+        }
+      ],
+      "notes": "Spec 05: Absorb 40 + 30% SP; Absorb.amount is flat in v1, the SP part is not expressed yet."
+    },
+    {
+      "id": "aura:priest.renew",
+      "name": "Renew",
+      "icon": "Spell_Holy_Renew",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "heal": {
+              "flat": 15,
+              "coef_bp": 1500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "hot"
+      ]
+    }
+  ]
+}

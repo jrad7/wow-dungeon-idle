@@ -1,0 +1,13 @@
+{
+  "kind": "modifier",
+  "items": [
+    {
+      "id": "modifier:bolstering",
+      "name": "Bolstering",
+      "icon": "Ability_Warrior_BattleShout",
+      "on_enemies": "aura:modifier.bolstering",
+      "reward_mult_bp": 11000,
+      "unlock": "dungeon_clear"
+    }
+  ]
+}

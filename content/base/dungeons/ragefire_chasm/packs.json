@@ -1,0 +1,165 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:rfc.trogg_duo",
+      "name": "Troggs",
+      "units": [
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_trogg"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfc.trogg_shaman",
+      "name": "Trogg war band",
+      "units": [
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_shaman",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfc.earthborers",
+      "name": "Earthborers",
+      "units": [
+        {
+          "creature": "creature:earthborer"
+        },
+        {
+          "creature": "creature:earthborer"
+        },
+        {
+          "creature": "creature:earthborer"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfc.molten_pair",
+      "name": "Molten Elementals",
+      "units": [
+        {
+          "creature": "creature:molten_elemental"
+        },
+        {
+          "creature": "creature:molten_elemental"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfc.cultist_trio",
+      "name": "Searing Blade cultists",
+      "units": [
+        {
+          "creature": "creature:searing_blade_cultist"
+        },
+        {
+          "creature": "creature:searing_blade_cultist"
+        },
+        {
+          "creature": "creature:searing_blade_warlock",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfc.enforcers",
+      "name": "Searing Blade enforcers",
+      "units": [
+        {
+          "creature": "creature:searing_blade_enforcer"
+        },
+        {
+          "creature": "creature:searing_blade_enforcer"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfc.warlock_imp",
+      "name": "Searing Blade coven",
+      "units": [
+        {
+          "creature": "creature:searing_blade_enforcer"
+        },
+        {
+          "creature": "creature:searing_blade_cultist"
+        },
+        {
+          "creature": "creature:searing_blade_warlock",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfc.molten_trio",
+      "name": "Molten Elementals",
+      "units": [
+        {
+          "creature": "creature:molten_elemental"
+        },
+        {
+          "creature": "creature:molten_elemental"
+        },
+        {
+          "creature": "creature:molten_elemental"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfc.oggleflint",
+      "name": "Oggleflint",
+      "units": [
+        {
+          "creature": "creature:oggleflint"
+        },
+        {
+          "creature": "creature:ragefire_trogg"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfc.taragaman",
+      "name": "Taragaman the Hungerer",
+      "units": [
+        {
+          "creature": "creature:taragaman"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.taragaman.enrage"
+      ]
+    },
+    {
+      "id": "pack:rfc.jergosh",
+      "name": "Jergosh the Invoker",
+      "units": [
+        {
+          "creature": "creature:jergosh",
+          "row": "back"
+        },
+        {
+          "creature": "creature:searing_blade_cultist"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfc.bazzalan",
+      "name": "Bazzalan",
+      "units": [
+        {
+          "creature": "creature:bazzalan"
+        }
+      ]
+    }
+  ]
+}

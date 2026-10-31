@@ -1,0 +1,452 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:trait.greedy",
+      "name": "Greedy",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "reward_mod": {
+            "xp_bp": -1000,
+            "gold_bp": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.loot_magnet",
+      "name": "Loot Magnet",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "reward_mod": {
+            "loot_bp": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.quick_learner",
+      "name": "Quick Learner",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "reward_mod": {
+            "xp_bp": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.slow_learner",
+      "name": "Slow Learner",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "reward_mod": {
+            "xp_bp": -1000
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.stalwart",
+      "name": "Stalwart",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.frail",
+      "name": "Frail",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": -800
+          }
+        },
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.brave",
+      "name": "Brave",
+      "kind": "hidden",
+      "scope": "permanent",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 3500
+            }
+          },
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:trait.brave_surge",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.brave_surge",
+      "name": "Brave",
+      "icon": "Ability_Warrior_BattleShout",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.pyromaniac",
+      "name": "Pyromaniac",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "fire",
+            "bp": 1500
+          }
+        },
+        {
+          "damage_done": {
+            "school": "frost",
+            "bp": -1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.frostbound",
+      "name": "Frostbound",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "frost",
+            "bp": 1500
+          }
+        },
+        {
+          "damage_done": {
+            "school": "fire",
+            "bp": -1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.steady",
+      "name": "Steady",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "bp": -300
+          }
+        },
+        {
+          "flag": {
+            "flag": "no_variance"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.reckless",
+      "name": "Reckless",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "bp": 500
+          }
+        },
+        {
+          "damage_taken": {
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.eager",
+      "name": "Eager",
+      "kind": "hidden",
+      "scope": "permanent",
+      "triggers": [
+        {
+          "on": "on_combat_start",
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:trait.eager_burst",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.eager_burst",
+      "name": "Eager",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 15,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": 10000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.medic",
+      "name": "Medic",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.thick_skin",
+      "name": "Thick Skin",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:racial.diplomacy",
+      "name": "Diplomacy",
+      "icon": "INV_Misc_Note_02",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "reward_mod": {
+            "xp_bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:racial.stoneform",
+      "name": "Stoneform",
+      "icon": "Spell_Shadow_UnholyStrength",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:racial.shadowmeld",
+      "name": "Shadowmeld",
+      "icon": "Ability_Ambush",
+      "kind": "hidden",
+      "scope": "permanent",
+      "triggers": [
+        {
+          "on": "on_combat_start",
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:racial.shadowmeld_evade",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aura:racial.expansive_mind",
+      "name": "Expansive Mind",
+      "icon": "INV_Enchant_EssenceEternalLarge",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "resource_max",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:racial.blood_fury",
+      "name": "Blood Fury",
+      "icon": "Racial_Orc_BerserkerStrength",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:racial.will_of_the_forsaken",
+      "name": "Will of the Forsaken",
+      "icon": "Spell_Shadow_RaiseDead",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "shadow",
+            "bp": -1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:racial.endurance",
+      "name": "Endurance",
+      "icon": "Spell_Nature_UnyeildingStamina",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:racial.berserking",
+      "name": "Berserking",
+      "icon": "Racial_Troll_Berserk",
+      "kind": "hidden",
+      "scope": "permanent",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:racial.berserking_haste",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aura:racial.shadowmeld_evade",
+      "name": "Shadowmeld",
+      "icon": "Ability_Ambush",
+      "kind": "buff",
+      "scope": "combat",
+      "modifiers": [
+        {
+          "absorb": {
+            "amount": 100000
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "on": {
+            "on_damaged": {}
+          },
+          "once": true,
+          "effects": [
+            {
+              "remove_aura": {
+                "aura": "aura:racial.shadowmeld_evade",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Absorbs the whole first hit, then removes itself."
+    },
+    {
+      "id": "aura:racial.berserking_haste",
+      "name": "Berserking",
+      "icon": "Racial_Troll_Berserk",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": 1000
+          }
+        }
+      ]
+    }
+  ]
+}

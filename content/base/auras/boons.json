@@ -1,0 +1,160 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:boon.songflower_serenade",
+      "name": "Songflower Serenade",
+      "icon": "Spell_Holy_MindVision",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "crit_add": {
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.rallying_cry_of_the_dragonslayer",
+      "name": "Rallying Cry of the Dragonslayer",
+      "icon": "INV_Misc_Head_Dragon_01",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 1000
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.mark_of_the_wild",
+      "name": "Mark of the Wild",
+      "icon": "Spell_Nature_Regeneration",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "run",
+      "unique_group": "party_mark",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 1200
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.spirit_of_zandalar",
+      "name": "Spirit of Zandalar",
+      "icon": "Ability_Creature_Poison_05",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.flask_of_distilled_wisdom",
+      "name": "Flask of Distilled Wisdom",
+      "icon": "INV_Potion_97",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "resource_max",
+            "bp": 1000
+          }
+        },
+        {
+          "healing_done": {
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.light_of_elune",
+      "name": "Light of Elune",
+      "icon": "Spell_Holy_Renew",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "modifiers": [
+        {
+          "healing_taken": {
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.fortune_of_sayge",
+      "name": "Sayge's Dark Fortune",
+      "icon": "INV_Misc_Orb_02",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "reward_mod": {
+            "loot_bp": 1000,
+            "gold_bp": 2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.blood_pact_of_the_blade",
+      "name": "Blood Pact of the Blade",
+      "icon": "Ability_Warrior_BloodFrenzy",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:curse.blood_pact",
+      "name": "Blood Pact",
+      "icon": "Spell_Shadow_LifeDrain",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": 1000
+          }
+        }
+      ],
+      "tags": [
+        "cursed"
+      ]
+    }
+  ]
+}

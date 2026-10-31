@@ -1,0 +1,70 @@
+{
+  "kind": "event",
+  "items": [
+    {
+      "id": "event:forgotten_shrine",
+      "name": "A Forgotten Shrine",
+      "text": "Candles still burn before a cracked idol. The basin at its feet is full of dark water.",
+      "options": [
+        {
+          "label": "Kneel and pray",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                "offer_boon"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Drink from the basin",
+          "risk": "low",
+          "outcomes": [
+            {
+              "weight": 70,
+              "do": [
+                {
+                  "heal": {
+                    "pct_bp": 5000,
+                    "scope": "party"
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 30,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:curse.tainted_water",
+                    "scope": "party"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Move on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                "nothing"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:common.flee",
+      "name": "Flee",
+      "icon": "Ability_Rogue_Sprint",
+      "school": "physical",
+      "targeting": "self_only",
+      "effects": [
+        {
+          "flee": {}
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "utility"
+      ],
+      "notes": "Used by trait:coward's gambit injection (spec 07 §4.3)."
+    },
+    {
+      "id": "ability:role.taunt",
+      "name": "Challenge",
+      "icon": "Spell_Nature_Reincarnation",
+      "school": "physical",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        "taunt"
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "taunt"
+      ],
+      "notes": "Role-generic taunt used by trait:stalwart's gambit injection (spec 07 §4.3)."
+    }
+  ]
+}

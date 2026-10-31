@@ -1,0 +1,373 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:talent.warrior.toughness",
+      "name": "Toughness",
+      "icon": "Spell_Holy_Devotion",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.anticipation",
+      "name": "Anticipation",
+      "icon": "Spell_Nature_MirrorImage",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.defiance",
+      "name": "Defiance",
+      "icon": "Ability_Warrior_InnerRage",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "threat_mod": {
+            "bp": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.shield_specialization",
+      "name": "Shield Specialization",
+      "icon": "INV_Shield_06",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -300
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.improved_taunt",
+      "name": "Improved Taunt",
+      "icon": "Spell_Nature_Reincarnation",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "cooldown_mod": {
+            "ability_tag": "taunt",
+            "bp": -2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.one_handed_specialization",
+      "name": "One-Handed Weapon Specialization",
+      "icon": "INV_Sword_20",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.vitality",
+      "name": "Vitality",
+      "icon": "Spell_Holy_BlessingOfStamina",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 500
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.cruelty",
+      "name": "Cruelty",
+      "icon": "Ability_Rogue_Eviscerate",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "melee",
+            "bp": 300
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.spiritual_healing",
+      "name": "Spiritual Healing",
+      "icon": "Spell_Nature_MoonGlow",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.meditation",
+      "name": "Meditation",
+      "icon": "Spell_Nature_Sleep",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "resource_regen": {
+            "resource": "mana",
+            "per_tick": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.holy_specialization",
+      "name": "Holy Specialization",
+      "icon": "Spell_Holy_SealOfSalvation",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "heal",
+            "bp": 300
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.divine_fury",
+      "name": "Divine Fury",
+      "icon": "Spell_Holy_SealOfWrath",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "cast_time_mod": {
+            "ability_tag": "heal",
+            "bp": -1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.mental_agility",
+      "name": "Mental Agility",
+      "icon": "Ability_Hibernation",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "cost_mod": {
+            "ability_tag": "heal",
+            "bp": -1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.spiritual_guidance",
+      "name": "Spiritual Guidance",
+      "icon": "Spell_Holy_SpiritualGuidence",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.empowered_healing",
+      "name": "Empowered Healing",
+      "icon": "Spell_Holy_GreaterHeal",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.inner_fortitude",
+      "name": "Inner Fortitude",
+      "icon": "Spell_Holy_InnerFire",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.mage.improved_fireball",
+      "name": "Improved Fireball",
+      "icon": "Spell_Fire_FlameBolt",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "cast_time_mod": {
+            "ability_tag": "spell",
+            "bp": -500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.mage.ignite",
+      "name": "Ignite",
+      "icon": "Spell_Fire_Incinerate",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "spell",
+            "bp": 300
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.mage.fire_power",
+      "name": "Fire Power",
+      "icon": "Spell_Fire_Immolation",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "fire",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.mage.arcane_mind",
+      "name": "Arcane Mind",
+      "icon": "Spell_Shadow_Charm",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "resource_max",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.mage.master_of_elements",
+      "name": "Master of Elements",
+      "icon": "Spell_Fire_MasterOfElements",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "cost_mod": {
+            "ability_tag": "spell",
+            "bp": -1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.mage.critical_mass",
+      "name": "Critical Mass",
+      "icon": "Spell_Nature_WispHeal",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "spell",
+            "bp": 400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.mage.fire_mastery",
+      "name": "Fire Mastery",
+      "icon": "Spell_Fire_SealOfFire",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "fire",
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.mage.arcane_instability",
+      "name": "Arcane Instability",
+      "icon": "Spell_Shadow_Teleport",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 300
+          }
+        },
+        {
+          "crit_add": {
+            "kind": "spell",
+            "bp": 200
+          }
+        }
+      ]
+    }
+  ]
+}

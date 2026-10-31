@@ -1,0 +1,232 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:mage.wand",
+      "name": "Shoot",
+      "icon": "INV_Wand_07",
+      "school": "arcane",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "ranged",
+            "coef_bp": 4000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "ranged"
+      ],
+      "visual": {
+        "anim": "attack_ranged"
+      }
+    },
+    {
+      "id": "ability:mage.arcane_intellect",
+      "name": "Arcane Intellect",
+      "icon": "Spell_Holy_MagicalSentry",
+      "school": "arcane",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:mage.arcane_intellect"
+          }
+        }
+      ],
+      "unlock_level": 2,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]."
+    },
+    {
+      "id": "ability:mage.fireball",
+      "name": "Fireball",
+      "icon": "Spell_Fire_FlameBolt",
+      "school": "fire",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "cast_ticks": 30,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 13000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:mage.fireball"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:mage.fire_blast",
+      "name": "Fire Blast",
+      "icon": "Spell_Fire_Fireball",
+      "school": "fire",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "coef_bp": 8000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 6,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:mage.flamestrike",
+      "name": "Flamestrike",
+      "icon": "Spell_Fire_SelfDestruct",
+      "school": "fire",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1500
+      },
+      "cast_ticks": 30,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 12,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:mage.scorch",
+      "name": "Scorch",
+      "icon": "Spell_Fire_SoulBurn",
+      "school": "fire",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 700
+      },
+      "cast_ticks": 15,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:mage.fire_vulnerability"
+          }
+        }
+      ],
+      "unlock_level": 18,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:mage.evocation",
+      "name": "Evocation",
+      "icon": "Spell_Nature_Purge",
+      "school": "arcane",
+      "cooldown_ticks": 3000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "modify_resource": {
+            "resource": "mana",
+            "max_bp": 6000,
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 20,
+      "tags": [
+        "utility"
+      ],
+      "visual": {
+        "anim": "spell_channel_omni"
+      }
+    }
+  ]
+}

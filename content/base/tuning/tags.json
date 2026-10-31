@@ -1,0 +1,38 @@
+{
+  "kind": "tuning",
+  "items": [
+    {
+      "id": "tuning:tags",
+      "known_tags": [
+        "aoe",
+        "basic_attack",
+        "buff",
+        "consumable",
+        "cursed",
+        "defensive",
+        "dot",
+        "heal",
+        "hot",
+        "melee",
+        "random_gear",
+        "ranged",
+        "safe",
+        "spell",
+        "taunt",
+        "utility"
+      ],
+      "party_groups": [
+        "party_ap",
+        "party_aura",
+        "party_blessing",
+        "party_blessing_2",
+        "party_mark",
+        "party_stamina",
+        "party_intellect",
+        "totem_earth",
+        "totem_water",
+        "totem_air"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "kind": "policy",
+  "items": [
+    {
+      "id": "policy:boon_pick",
+      "choice": "boon_pick",
+      "rules": [
+        {
+          "when": {
+            "option_has_tag": "cursed"
+          },
+          "unless": {
+            "option_has_tag": "safe"
+          },
+          "prefer": "avoid"
+        },
+        {
+          "when": {
+            "party_lacks_role": "healer"
+          },
+          "prefer": {
+            "category": "healing"
+          }
+        },
+        {
+          "when": {
+            "party_lacks_role": "tank"
+          },
+          "prefer": {
+            "category": "defense"
+          }
+        },
+        {
+          "when": {
+            "party_avg_hp_below_bp": 6000
+          },
+          "prefer": {
+            "category": "defense"
+          }
+        },
+        {
+          "prefer": {
+            "category": "offense"
+          }
+        },
+        {
+          "prefer": "highest_weight"
+        }
+      ]
+    },
+    {
+      "id": "policy:event_decision",
+      "choice": "event_decision",
+      "rules": [
+        {
+          "when": {
+            "option_risk_at_least": "high"
+          },
+          "prefer": "avoid"
+        },
+        {
+          "when": {
+            "option_requires_gold_above_bp_of_balance": 5000
+          },
+          "prefer": "avoid"
+        },
+        {
+          "prefer": {
+            "option_tag": "safe"
+          }
+        },
+        {
+          "prefer": "first_option"
+        }
+      ]
+    },
+    {
+      "id": "policy:vendor",
+      "choice": "vendor",
+      "rules": [
+        {
+          "prefer": "decline"
+        }
+      ],
+      "notes": "Leave the vendor without buying; a buy-first default would loop until gold runs out."
+    },
+    {
+      "id": "policy:starter_trait",
+      "choice": "starter_trait",
+      "rules": [
+        {
+          "prefer": "first_option"
+        }
+      ]
+    },
+    {
+      "id": "policy:invite",
+      "choice": "invite",
+      "rules": [
+        {
+          "when": {
+            "roster_full": true
+          },
+          "prefer": "decline"
+        },
+        {
+          "when": {
+            "candidate_rarity_at_least": "rare",
+            "candidate_role_needed": true
+          },
+          "prefer": "accept_best"
+        },
+        {
+          "when": {
+            "candidate_rarity_at_least": "epic"
+          },
+          "prefer": "accept_best"
+        },
+        {
+          "when": {
+            "offline": true
+          },
+          "prefer": "queue_best"
+        },
+        {
+          "prefer": "decline"
+        }
+      ]
+    },
+    {
+      "id": "policy:offline_recruit",
+      "choice": "offline_recruit",
+      "rules": [
+        {
+          "when": {
+            "roster_full": true
+          },
+          "prefer": "decline"
+        },
+        {
+          "when": {
+            "candidate_rarity_at_least": "rare",
+            "candidate_role_needed": true
+          },
+          "prefer": "accept_best"
+        },
+        {
+          "when": {
+            "candidate_rarity_at_least": "epic"
+          },
+          "prefer": "accept_best"
+        },
+        {
+          "prefer": "decline"
+        }
+      ],
+      "notes": "Mirrors the online invite rules; never swaps a hero out (GUILD-023)."
+    },
+    {
+      "id": "policy:talent_pick",
+      "choice": "talent_pick",
+      "rules": [
+        {
+          "prefer": "first_option"
+        }
+      ]
+    }
+  ]
+}

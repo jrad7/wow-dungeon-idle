@@ -1,0 +1,190 @@
+{
+  "kind": "race",
+  "items": [
+    {
+      "id": "race:human",
+      "name": "Human",
+      "faction": "alliance",
+      "allowed_classes": [
+        "class:warrior",
+        "class:priest",
+        "class:mage"
+      ],
+      "racial_trait": "trait:racial.diplomacy",
+      "names": "names:human",
+      "appearance_ranges": {
+        "gender": 2,
+        "skin": 10,
+        "face": 12,
+        "hair_style": 12,
+        "hair_color": 10,
+        "facial_feature": 9
+      },
+      "display": {
+        "race_id": 1
+      },
+      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+    },
+    {
+      "id": "race:dwarf",
+      "name": "Dwarf",
+      "faction": "alliance",
+      "allowed_classes": [
+        "class:warrior",
+        "class:priest"
+      ],
+      "racial_trait": "trait:racial.stoneform",
+      "names": "names:dwarf",
+      "appearance_ranges": {
+        "gender": 2,
+        "skin": 9,
+        "face": 10,
+        "hair_style": 11,
+        "hair_color": 10,
+        "facial_feature": 11
+      },
+      "display": {
+        "race_id": 3
+      },
+      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+    },
+    {
+      "id": "race:night_elf",
+      "name": "Night Elf",
+      "faction": "alliance",
+      "allowed_classes": [
+        "class:warrior",
+        "class:priest"
+      ],
+      "racial_trait": "trait:racial.shadowmeld",
+      "names": "names:night_elf",
+      "appearance_ranges": {
+        "gender": 2,
+        "skin": 9,
+        "face": 9,
+        "hair_style": 7,
+        "hair_color": 8,
+        "facial_feature": 6
+      },
+      "display": {
+        "race_id": 4
+      },
+      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+    },
+    {
+      "id": "race:gnome",
+      "name": "Gnome",
+      "faction": "alliance",
+      "allowed_classes": [
+        "class:warrior",
+        "class:mage"
+      ],
+      "racial_trait": "trait:racial.expansive_mind",
+      "names": "names:gnome",
+      "appearance_ranges": {
+        "gender": 2,
+        "skin": 5,
+        "face": 7,
+        "hair_style": 7,
+        "hair_color": 9,
+        "facial_feature": 8
+      },
+      "display": {
+        "race_id": 7
+      },
+      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+    },
+    {
+      "id": "race:orc",
+      "name": "Orc",
+      "faction": "horde",
+      "allowed_classes": [
+        "class:warrior"
+      ],
+      "racial_trait": "trait:racial.blood_fury",
+      "names": "names:orc",
+      "appearance_ranges": {
+        "gender": 2,
+        "skin": 9,
+        "face": 9,
+        "hair_style": 7,
+        "hair_color": 8,
+        "facial_feature": 7
+      },
+      "display": {
+        "race_id": 2
+      },
+      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+    },
+    {
+      "id": "race:undead",
+      "name": "Undead",
+      "faction": "horde",
+      "allowed_classes": [
+        "class:warrior",
+        "class:priest",
+        "class:mage"
+      ],
+      "racial_trait": "trait:racial.will_of_the_forsaken",
+      "names": "names:undead",
+      "appearance_ranges": {
+        "gender": 2,
+        "skin": 6,
+        "face": 10,
+        "hair_style": 10,
+        "hair_color": 10,
+        "facial_feature": 17
+      },
+      "display": {
+        "race_id": 5
+      },
+      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+    },
+    {
+      "id": "race:tauren",
+      "name": "Tauren",
+      "faction": "horde",
+      "allowed_classes": [
+        "class:warrior"
+      ],
+      "racial_trait": "trait:racial.endurance",
+      "names": "names:tauren",
+      "appearance_ranges": {
+        "gender": 2,
+        "skin": 19,
+        "face": 5,
+        "hair_style": 8,
+        "hair_color": 3,
+        "facial_feature": 7
+      },
+      "display": {
+        "race_id": 6
+      },
+      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+    },
+    {
+      "id": "race:troll",
+      "name": "Troll",
+      "faction": "horde",
+      "allowed_classes": [
+        "class:warrior",
+        "class:priest",
+        "class:mage"
+      ],
+      "racial_trait": "trait:racial.berserking",
+      "names": "names:troll",
+      "appearance_ranges": {
+        "gender": 2,
+        "skin": 6,
+        "face": 5,
+        "hair_style": 6,
+        "hair_color": 10,
+        "facial_feature": 6
+      },
+      "display": {
+        "race_id": 8
+      },
+      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+    }
+  ]
+}

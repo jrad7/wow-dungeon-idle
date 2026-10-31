@@ -1,0 +1,75 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:warrior.battle_shout",
+      "name": "Battle Shout",
+      "icon": "Ability_Warrior_BattleShout",
+      "kind": "buff",
+      "scope": "run",
+      "unique_group": "party_ap",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 1000
+          }
+        }
+      ],
+      "tags": [
+        "buff"
+      ]
+    },
+    {
+      "id": "aura:warrior.sunder_armor",
+      "name": "Sunder Armor",
+      "icon": "Ability_Warrior_Sunder",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "max_stacks": 5,
+      "stack_rule": "add_stack_refresh",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": -1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:warrior.shield_block",
+      "name": "Shield Block",
+      "icon": "Ability_Defend",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 50,
+      "modifiers": [
+        {
+          "absorb": {
+            "school": "physical",
+            "amount": 60
+          }
+        }
+      ],
+      "notes": "Spec 05: Absorb 60 + 20% AP; Absorb.amount is flat in v1, the AP part is not expressed yet."
+    },
+    {
+      "id": "aura:warrior.last_stand",
+      "name": "Last Stand",
+      "icon": "Spell_Holy_AshesToAshes",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 200,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 3000
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.earthborer_acid",
+      "name": "Earthborer Acid",
+      "icon": "Spell_Nature_Acid_01",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 120,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "flat": 10,
+              "coef_bp": 2000,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.fire_shield",
+      "name": "Fire Shield",
+      "icon": "Spell_Fire_FireArmor",
+      "kind": "buff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 600,
+      "dispellable": true,
+      "triggers": [
+        {
+          "on": {
+            "on_damaged": {
+              "school": "physical"
+            }
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.fire_shield_burn",
+                "on": "attacker"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 13 §8.2: burns melee attackers (physical hits) via Who::Attacker."
+    },
+    {
+      "id": "aura:creature.uppercut_stun",
+      "name": "Uppercut",
+      "icon": "INV_Gauntlets_04",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 15,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.immolate",
+      "name": "Immolate",
+      "icon": "Spell_Fire_Immolation",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "fire",
+              "kind": "spell",
+              "coef_bp": 2000,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.oggleflint_slash",
+      "name": "Oggleflint Slash",
+      "icon": "Ability_Gouge",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 120,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "physical",
+              "kind": "melee",
+              "coef_bp": 1500,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.taragaman_uppercut_stun",
+      "name": "Uppercut",
+      "icon": "INV_Gauntlets_04",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boss.taragaman.enrage",
+      "name": "Enrage",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:generic.enraged_30",
+                "on": "caster"
+              }
+            },
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.taragaman_fire_nova"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aura:generic.enraged_30",
+      "name": "Enraged",
+      "icon": "Ability_Druid_ChallangingRoar",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.curse_of_weakness",
+      "name": "Curse of Weakness",
+      "icon": "Spell_Shadow_CurseOfMannoroth",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": -2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.bazzalan_poison",
+      "name": "Poison",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 200,
+      "max_stacks": 3,
+      "stack_rule": "add_stack_refresh",
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "scales_with_stacks": true,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.gouged",
+      "name": "Gouge",
+      "icon": "Ability_Gouge",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 15,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ]
+    }
+  ]
+}

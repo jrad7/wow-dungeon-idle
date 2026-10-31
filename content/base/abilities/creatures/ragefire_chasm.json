@@ -1,0 +1,546 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.melee",
+      "name": "Attack",
+      "icon": "INV_Sword_04",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:creature.trogg_strike",
+      "name": "Strike",
+      "icon": "Ability_GhoulFrenzy",
+      "school": "physical",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 13000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:creature.lightning_bolt",
+      "name": "Lightning Bolt",
+      "icon": "Spell_Nature_Lightning",
+      "school": "nature",
+      "cast_ticks": 20,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 10,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:creature.healing_wave",
+      "name": "Healing Wave",
+      "icon": "Spell_Nature_MagicImmunity",
+      "school": "nature",
+      "cast_ticks": 25,
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 60,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:creature.earthborer_acid",
+      "name": "Earthborer Acid",
+      "icon": "Spell_Nature_Acid_01",
+      "school": "nature",
+      "cooldown_ticks": 90,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 20
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.earthborer_acid"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "ability:creature.fire_shield",
+      "name": "Fire Shield",
+      "icon": "Spell_Fire_FireArmor",
+      "school": "fire",
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.fire_shield",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ]
+    },
+    {
+      "id": "ability:creature.fire_shield_burn",
+      "name": "Fire Shield",
+      "icon": "Spell_Fire_FireArmor",
+      "school": "fire",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 8,
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ]
+    },
+    {
+      "id": "ability:creature.shadow_bolt",
+      "name": "Shadow Bolt",
+      "icon": "Spell_Shadow_ShadowBolt",
+      "school": "shadow",
+      "cast_ticks": 25,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:creature.uppercut",
+      "name": "Uppercut",
+      "icon": "INV_Gauntlets_04",
+      "school": "physical",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 12000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.uppercut_stun"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_unarmed"
+      }
+    },
+    {
+      "id": "ability:creature.immolate",
+      "name": "Immolate",
+      "icon": "Spell_Fire_Immolation",
+      "school": "fire",
+      "cast_ticks": 20,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 10,
+            "coef_bp": 3000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.immolate"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:creature.oggleflint_cleave",
+      "name": "Cleave",
+      "icon": "Ability_Warrior_Cleave",
+      "school": "physical",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "side": {
+          "side": "enemies",
+          "max": 2
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_2h"
+      }
+    },
+    {
+      "id": "ability:creature.oggleflint_slash",
+      "name": "Oggleflint Slash",
+      "icon": "Ability_Gouge",
+      "school": "physical",
+      "cooldown_ticks": 90,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 8000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.oggleflint_slash"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "dot"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:creature.taragaman_fire_nova",
+      "name": "Fire Nova",
+      "icon": "Spell_Fire_SealOfFire",
+      "school": "fire",
+      "cast_ticks": 20,
+      "cooldown_ticks": 120,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:creature.taragaman_uppercut",
+      "name": "Uppercut",
+      "icon": "INV_Gauntlets_04",
+      "school": "physical",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 15000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.taragaman_uppercut_stun"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_unarmed"
+      }
+    },
+    {
+      "id": "ability:creature.curse_of_weakness",
+      "name": "Curse of Weakness",
+      "icon": "Spell_Shadow_CurseOfMannoroth",
+      "school": "shadow",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.curse_of_weakness"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:creature.bazzalan_poison",
+      "name": "Poison",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "school": "nature",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "melee",
+            "flat": 10
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.bazzalan_poison"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "ability:creature.bazzalan_sinister_strike",
+      "name": "Sinister Strike",
+      "icon": "Spell_Shadow_RitualOfSacrifice",
+      "school": "physical",
+      "cooldown_ticks": 50,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 15000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:creature.bazzalan_gouge",
+      "name": "Gouge",
+      "icon": "Ability_Gouge",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.gouged"
+          }
+        },
+        {
+          "modify_threat": {
+            "op": {
+              "set": 0
+            }
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    }
+  ]
+}

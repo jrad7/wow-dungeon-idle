@@ -1,0 +1,49 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:modifier.bolstering",
+      "name": "Bolstering",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": "on_ally_died",
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:modifier.bolstered",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Lasts the whole fight (18000 ticks is longer than any combat)."
+    },
+    {
+      "id": "aura:modifier.bolstered",
+      "name": "Bolstered",
+      "icon": "Ability_Warrior_BattleShout",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "max_stacks": 10,
+      "stack_rule": "add_stack",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 1000
+          }
+        },
+        {
+          "damage_done": {
+            "bp": 1000
+          }
+        }
+      ]
+    }
+  ]
+}
