@@ -105,7 +105,8 @@ golden:
 golden-update name="--all":
     @if [ "{{name}}" = "--all" ]; then files=$(ls crates/idle-sim/tests/golden/*.json); else files=crates/idle-sim/tests/golden/{{name}}.json; fi; \
       cargo run -q -p idle-headless -- replay --update $files
-    @if [ "{{name}}" = "--all" ]; then GOLDEN_UPDATE=1 cargo test -q -p idle-headless --test run_replay explain; fi
+    @if [ "{{name}}" = "--all" ]; then cargo run -q -p idle-headless -- run --seed 1 --explain \
+      | awk '/"CombatEnded"/ { done = 1 } !done && /^# / { print substr($0, 3) }' > crates/idle-headless/tests/golden/rfc_seed1_fight1.explain.txt; fi
 
 smoke:
     @just _pending "Phase 4 (idle-app stub-renderer smoke, [PRES-110])"
