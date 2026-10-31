@@ -1,264 +1,232 @@
+t=232 unit 4 selects
+  p10 ability:shaman.strength_of_earth_totem -> [0, 1, 2, 3, 4]
 t=238 unit 0 selects
-  p10 ability:warrior.taunt -> [5]
-t=238 unit 1 selects
-  p10 ability:priest.flash_heal skip: condition
-  p15 ability:priest.lesser_heal skip: condition
-  p20 ability:priest.power_word_fortitude -> [0, 1, 2, 3, 4]
-t=238 unit 2 selects
-  p10 ability:warrior.taunt -> [5]
-t=239 unit 4 selects
-  p10 ability:mage.evocation skip: condition
-  p20 ability:mage.arcane_intellect -> [0, 1, 2, 3, 4]
-t=240 unit 3 selects
-  p10 ability:mage.evocation skip: condition
-  p20 ability:mage.arcane_intellect skip: condition
-  p30 ability:mage.flamestrike -> [5, 6, 7]
-t=255 unit 5 selects
-  p10 ability:creature.trogg_strike -> [2]
-t=255 unit 6 selects
-  p10 ability:creature.trogg_strike -> [2]
-t=255 unit 7 selects
-  p10 ability:creature.healing_wave skip: condition
-  p20 ability:creature.lightning_bolt -> [2]
-t=267 unit 2 selects
   p10 ability:warrior.taunt skip: condition
   p20 ability:warrior.last_stand skip: condition
   p30 ability:warrior.shield_block skip: condition
   p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge skip: cost exceeds the current resource
+  p50 ability:warrior.revenge skip: condition
   p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
   p90 ability:warrior.strike -> [5]
+t=238 unit 1 selects
+  p10 ability:druid.swiftmend skip: condition
+  p20 ability:druid.regrowth skip: condition
+  p30 ability:druid.mark_of_the_wild -> [0, 1, 2, 3, 4]
+t=238 unit 2 selects
+  p10 ability:rogue.kick skip: condition
+  p20 ability:rogue.evasion skip: condition
+  p30 ability:rogue.blade_flurry skip: locked
+  p40 ability:rogue.slice_and_dice -> [2]
+t=240 unit 3 selects
+  p10 ability:druid.mark_of_the_wild skip: condition
+  p20 ability:druid.insect_swarm skip: locked
+  p30 ability:druid.moonfire -> [5]
+t=255 unit 4 selects
+  p10 ability:shaman.strength_of_earth_totem skip: condition
+  p20 ability:shaman.grace_of_air_totem skip: locked
+  p30 ability:shaman.stormstrike -> [5]
+t=255 unit 5 selects
+  p10 ability:creature.trogg_strike -> [0]
+t=255 unit 6 selects
+  p10 ability:creature.trogg_strike -> [0]
+t=255 unit 7 selects
+  p10 ability:creature.healing_wave skip: condition
+  p20 ability:creature.lightning_bolt -> [0]
+t=262 unit 2 selects
+  p10 ability:rogue.kick skip: condition
+  p20 ability:rogue.evasion skip: condition
+  p30 ability:rogue.blade_flurry skip: locked
+  p40 ability:rogue.slice_and_dice skip: condition
+  p50 ability:rogue.eviscerate skip: condition
+  p60 ability:rogue.sinister_strike -> [5]
 t=268 unit 0 selects
-  p10 ability:warrior.taunt skip: ability on cooldown
+  p10 ability:warrior.taunt skip: condition
   p20 ability:warrior.last_stand skip: condition
   p30 ability:warrior.shield_block skip: condition
   p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge skip: condition
+  p50 ability:warrior.revenge skip: locked
   p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
   p90 ability:warrior.strike -> [5]
 t=268 unit 1 selects
-  p10 ability:priest.flash_heal skip: condition
-  p15 ability:priest.lesser_heal skip: condition
-  p20 ability:priest.power_word_fortitude skip: condition
-  p30 ability:priest.power_word_shield -> [0]
-t=269 unit 4 selects
-  p10 ability:mage.evocation skip: condition
-  p20 ability:mage.arcane_intellect skip: condition
-  p30 ability:mage.flamestrike -> [5, 6, 7]
+  p10 ability:druid.swiftmend skip: condition
+  p20 ability:druid.regrowth skip: condition
+  p30 ability:druid.mark_of_the_wild skip: condition
+  p40 ability:druid.rejuvenation -> [0]
+t=270 unit 3 selects
+  p10 ability:druid.mark_of_the_wild skip: condition
+  p20 ability:druid.insect_swarm skip: locked
+  p30 ability:druid.moonfire skip: condition
+  p40 ability:druid.starfire skip: locked
+  p50 ability:druid.wrath -> [5]
+t=285 unit 4 selects
+  p10 ability:shaman.strength_of_earth_totem skip: condition
+  p20 ability:shaman.grace_of_air_totem skip: locked
+  p30 ability:shaman.stormstrike skip: ability on cooldown
+  p40 ability:shaman.flame_shock -> [5]
 t=285 unit 5 selects
   p10 ability:creature.trogg_strike skip: ability on cooldown
-  p90 ability:creature.melee -> [2]
+  p90 ability:creature.melee -> [0]
 t=285 unit 6 selects
   p10 ability:creature.trogg_strike skip: ability on cooldown
-  p90 ability:creature.melee -> [3]
-t=296 unit 2 selects
-  p10 ability:warrior.taunt skip: ability on cooldown
-  p20 ability:warrior.last_stand skip: condition
-  p30 ability:warrior.shield_block skip: cost exceeds the current resource
-  p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge skip: cost exceeds the current resource
-  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
-  p90 ability:warrior.strike -> [5]
+  p90 ability:creature.melee -> [0]
+t=286 unit 2 selects
+  p10 ability:rogue.kick skip: condition
+  p20 ability:rogue.evasion skip: condition
+  p30 ability:rogue.blade_flurry skip: locked
+  p40 ability:rogue.slice_and_dice skip: condition
+  p50 ability:rogue.eviscerate skip: condition
+  p60 ability:rogue.sinister_strike -> [5]
 t=298 unit 0 selects
-  p10 ability:warrior.taunt skip: ability on cooldown
-  p20 ability:warrior.last_stand skip: condition
-  p30 ability:warrior.shield_block skip: condition
-  p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge skip: condition
-  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
-  p90 ability:warrior.strike -> [5]
+  p10 ability:warrior.taunt -> [6]
 t=298 unit 1 selects
-  p10 ability:priest.flash_heal skip: condition
-  p15 ability:priest.lesser_heal skip: condition
-  p20 ability:priest.power_word_fortitude skip: condition
-  p30 ability:priest.power_word_shield skip: condition
-  p40 ability:priest.renew -> [0]
-t=298 unit 3 selects
-  p10 ability:mage.evocation skip: condition
-  p20 ability:mage.arcane_intellect skip: condition
-  p30 ability:mage.flamestrike -> [5, 6, 7]
+  p10 ability:druid.swiftmend skip: condition
+  p20 ability:druid.regrowth skip: condition
+  p30 ability:druid.mark_of_the_wild skip: condition
+  p40 ability:druid.rejuvenation skip: condition
+  p50 ability:druid.healing_touch -> [0]
 t=305 unit 7 selects
   p10 ability:creature.healing_wave -> [5]
-t=315 unit 5 selects
-  p10 ability:creature.trogg_strike -> [2]
+t=310 unit 2 selects
+  p10 ability:rogue.kick skip: condition
+  p20 ability:rogue.evasion skip: condition
+  p30 ability:rogue.blade_flurry skip: locked
+  p40 ability:rogue.slice_and_dice skip: condition
+  p50 ability:rogue.eviscerate skip: condition
+  p60 ability:rogue.sinister_strike -> [5]
+t=314 unit 3 selects
+  p10 ability:druid.mark_of_the_wild skip: condition
+  p20 ability:druid.insect_swarm skip: locked
+  p30 ability:druid.moonfire skip: condition
+  p40 ability:druid.starfire skip: locked
+  p50 ability:druid.wrath -> [5]
+t=315 unit 4 selects
+  p10 ability:shaman.strength_of_earth_totem skip: condition
+  p20 ability:shaman.grace_of_air_totem skip: locked
+  p30 ability:shaman.stormstrike -> [5]
 t=315 unit 6 selects
-  p10 ability:creature.trogg_strike -> [3]
-t=325 unit 2 selects
-  p10 ability:warrior.taunt skip: ability on cooldown
-  p20 ability:warrior.last_stand skip: condition
-  p30 ability:warrior.shield_block skip: cost exceeds the current resource
-  p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge skip: cost exceeds the current resource
-  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
-  p90 ability:warrior.strike -> [5]
-t=327 unit 4 selects
-  p10 ability:mage.evocation skip: condition
-  p20 ability:mage.arcane_intellect skip: condition
-  p30 ability:mage.flamestrike -> [5, 6, 7]
+  p10 ability:creature.trogg_strike -> [0]
 t=328 unit 0 selects
   p10 ability:warrior.taunt skip: ability on cooldown
   p20 ability:warrior.last_stand skip: condition
-  p30 ability:warrior.shield_block skip: condition
-  p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge skip: condition
-  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
-  p90 ability:warrior.strike -> [5]
-t=328 unit 1 selects
-  p10 ability:priest.flash_heal skip: condition
-  p15 ability:priest.lesser_heal skip: condition
-  p20 ability:priest.power_word_fortitude skip: condition
-  p30 ability:priest.power_word_shield skip: condition
-  p40 ability:priest.renew skip: condition
-  p50 ability:priest.heal -> [3]
-t=345 unit 5 selects
-  p10 ability:creature.trogg_strike skip: ability on cooldown
-  p90 ability:creature.melee -> [2]
-t=345 unit 6 selects
-  p10 ability:creature.trogg_strike skip: ability on cooldown
-  p90 ability:creature.melee -> [3]
-t=354 unit 2 selects
-  p10 ability:warrior.taunt -> [6]
-t=356 unit 3 selects
-  p10 ability:mage.evocation skip: condition
-  p20 ability:mage.arcane_intellect skip: condition
-  p30 ability:mage.flamestrike -> [5, 6, 7]
-t=358 unit 0 selects
-  p10 ability:warrior.taunt -> [5]
-t=360 unit 7 selects
-  p10 ability:creature.healing_wave skip: ability on cooldown
-  p20 ability:creature.lightning_bolt -> [4]
-t=375 unit 5 selects
-  p10 ability:creature.trogg_strike -> [0]
-t=375 unit 6 selects
-  p10 ability:creature.trogg_strike -> [2]
-t=383 unit 2 selects
-  p10 ability:warrior.taunt skip: ability on cooldown
-  p20 ability:warrior.last_stand skip: condition
   p30 ability:warrior.shield_block skip: cost exceeds the current resource
   p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge -> [5]
-t=385 unit 4 selects
-  p10 ability:mage.evocation skip: condition
-  p20 ability:mage.arcane_intellect skip: condition
-  p30 ability:mage.flamestrike -> [5, 6, 7]
+  p50 ability:warrior.revenge skip: locked
+  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
+  p90 ability:warrior.strike -> [6]
+t=334 unit 2 selects
+  p10 ability:rogue.kick skip: condition
+  p20 ability:rogue.evasion skip: condition
+  p30 ability:rogue.blade_flurry skip: locked
+  p40 ability:rogue.slice_and_dice skip: condition
+  p50 ability:rogue.eviscerate skip: condition
+  p60 ability:rogue.sinister_strike -> [6]
+t=345 unit 4 selects
+  p10 ability:shaman.strength_of_earth_totem skip: condition
+  p20 ability:shaman.grace_of_air_totem skip: locked
+  p30 ability:shaman.stormstrike skip: ability on cooldown
+  p40 ability:shaman.flame_shock -> [6]
+t=345 unit 6 selects
+  p10 ability:creature.trogg_strike skip: ability on cooldown
+  p90 ability:creature.melee -> [0]
+t=358 unit 0 selects
+  p10 ability:warrior.taunt skip: ability on cooldown
+  p20 ability:warrior.last_stand skip: condition
+  p30 ability:warrior.shield_block skip: condition
+  p40 ability:warrior.battle_shout skip: cost exceeds the current resource
+  p50 ability:warrior.revenge skip: locked
+  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
+  p90 ability:warrior.strike -> [6]
+t=358 unit 1 selects
+  p10 ability:druid.swiftmend skip: condition
+  p20 ability:druid.regrowth skip: condition
+  p30 ability:druid.mark_of_the_wild skip: condition
+  p40 ability:druid.rejuvenation skip: condition
+  p50 ability:druid.healing_touch skip: condition
+  p60 ability:druid.regrowth skip: condition
+  p90 ability:druid.strike -> [6]
+t=358 unit 2 selects
+  p10 ability:rogue.kick skip: condition
+  p20 ability:rogue.evasion skip: condition
+  p30 ability:rogue.blade_flurry skip: locked
+  p40 ability:rogue.slice_and_dice skip: condition
+  p50 ability:rogue.eviscerate skip: condition
+  p60 ability:rogue.sinister_strike -> [6]
+t=358 unit 3 selects
+  p10 ability:druid.mark_of_the_wild skip: condition
+  p20 ability:druid.insect_swarm skip: locked
+  p30 ability:druid.moonfire -> [6]
+t=360 unit 7 selects
+  p10 ability:creature.healing_wave skip: ability on cooldown
+  p20 ability:creature.lightning_bolt -> [1]
+t=375 unit 4 selects
+  p10 ability:shaman.strength_of_earth_totem skip: condition
+  p20 ability:shaman.grace_of_air_totem skip: locked
+  p30 ability:shaman.stormstrike -> [6]
+t=375 unit 6 selects
+  p10 ability:creature.trogg_strike -> [0]
+t=382 unit 2 selects
+  p10 ability:rogue.kick skip: condition
+  p20 ability:rogue.evasion skip: condition
+  p30 ability:rogue.blade_flurry skip: locked
+  p40 ability:rogue.slice_and_dice skip: condition
+  p50 ability:rogue.eviscerate -> [6]
 t=388 unit 0 selects
   p10 ability:warrior.taunt skip: ability on cooldown
   p20 ability:warrior.last_stand skip: condition
   p30 ability:warrior.shield_block skip: condition
   p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge skip: condition
+  p50 ability:warrior.revenge skip: locked
   p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
-  p90 ability:warrior.strike -> [5]
+  p90 ability:warrior.strike -> [7]
 t=388 unit 1 selects
-  p10 ability:priest.flash_heal skip: locked
-  p15 ability:priest.lesser_heal -> [2]
-t=405 unit 6 selects
-  p10 ability:creature.trogg_strike skip: ability on cooldown
-  p90 ability:creature.melee -> [3]
+  p10 ability:druid.swiftmend skip: condition
+  p20 ability:druid.regrowth skip: condition
+  p30 ability:druid.mark_of_the_wild skip: condition
+  p40 ability:druid.rejuvenation -> [0]
+t=388 unit 3 selects
+  p10 ability:druid.mark_of_the_wild skip: condition
+  p20 ability:druid.insect_swarm skip: locked
+  p30 ability:druid.moonfire -> [7]
+t=405 unit 4 selects
+  p10 ability:shaman.strength_of_earth_totem skip: condition
+  p20 ability:shaman.grace_of_air_totem skip: locked
+  p30 ability:shaman.stormstrike skip: ability on cooldown
+  p40 ability:shaman.flame_shock -> [7]
+t=406 unit 2 selects
+  p10 ability:rogue.kick skip: condition
+  p20 ability:rogue.evasion skip: condition
+  p30 ability:rogue.blade_flurry skip: condition
+  p40 ability:rogue.slice_and_dice skip: condition
+  p50 ability:rogue.eviscerate skip: condition
+  p60 ability:rogue.sinister_strike -> [7]
 t=410 unit 7 selects
   p10 ability:creature.healing_wave skip: condition
-  p20 ability:creature.lightning_bolt -> [3]
-t=412 unit 2 selects
-  p10 ability:warrior.taunt skip: ability on cooldown
-  p20 ability:warrior.last_stand skip: condition
-  p30 ability:warrior.shield_block skip: cost exceeds the current resource
-  p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge skip: ability on cooldown
-  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
-  p90 ability:warrior.strike -> [6]
-t=414 unit 3 selects
-  p10 ability:mage.evocation skip: condition
-  p20 ability:mage.arcane_intellect skip: condition
-  p30 ability:mage.flamestrike skip: condition
-  p40 ability:mage.fire_blast -> [6]
+  p20 ability:creature.lightning_bolt -> [0]
 t=418 unit 0 selects
-  p10 ability:warrior.taunt skip: ability on cooldown
+  p10 ability:warrior.taunt skip: condition
   p20 ability:warrior.last_stand skip: condition
   p30 ability:warrior.shield_block skip: condition
   p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge skip: condition
-  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
-  p90 ability:warrior.strike -> [6]
-t=435 unit 6 selects
-  p10 ability:creature.trogg_strike -> [2]
-t=438 unit 1 selects
-  p10 ability:priest.flash_heal skip: condition
-  p15 ability:priest.lesser_heal skip: condition
-  p20 ability:priest.power_word_fortitude skip: condition
-  p30 ability:priest.power_word_shield -> [0]
-t=441 unit 2 selects
-  p10 ability:warrior.taunt skip: ability on cooldown
-  p20 ability:warrior.last_stand skip: condition
-  p30 ability:warrior.shield_block skip: cost exceeds the current resource
-  p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge skip: cost exceeds the current resource
-  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
-  p90 ability:warrior.strike -> [6]
-t=443 unit 4 selects
-  p10 ability:mage.evocation skip: condition
-  p20 ability:mage.arcane_intellect skip: condition
-  p30 ability:mage.flamestrike skip: condition
-  p40 ability:mage.fire_blast -> [6]
-t=444 unit 3 selects
-  p10 ability:mage.evocation skip: condition
-  p20 ability:mage.arcane_intellect skip: condition
-  p30 ability:mage.flamestrike skip: condition
-  p40 ability:mage.fire_blast skip: ability on cooldown
-  p50 ability:mage.scorch skip: locked
-  p60 ability:mage.fireball -> [6]
-t=448 unit 0 selects
-  p10 ability:warrior.taunt skip: ability on cooldown
-  p20 ability:warrior.last_stand skip: condition
-  p30 ability:warrior.shield_block skip: condition
-  p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge skip: condition
-  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
-  p90 ability:warrior.strike -> [6]
-t=460 unit 7 selects
-  p10 ability:creature.healing_wave skip: condition
-  p20 ability:creature.lightning_bolt -> [4]
-t=468 unit 1 selects
-  p10 ability:priest.flash_heal skip: condition
-  p15 ability:priest.lesser_heal skip: condition
-  p20 ability:priest.power_word_fortitude skip: condition
-  p30 ability:priest.power_word_shield skip: condition
-  p40 ability:priest.renew -> [0]
-t=470 unit 2 selects
-  p10 ability:warrior.taunt -> [7]
-t=473 unit 4 selects
-  p10 ability:mage.evocation skip: condition
-  p20 ability:mage.arcane_intellect skip: condition
-  p30 ability:mage.flamestrike skip: condition
-  p40 ability:mage.fire_blast skip: ability on cooldown
-  p50 ability:mage.scorch skip: locked
-  p60 ability:mage.fireball -> [7]
-t=478 unit 0 selects
-  p10 ability:warrior.taunt -> [7]
-t=498 unit 1 selects
-  p10 ability:priest.flash_heal skip: condition
-  p15 ability:priest.lesser_heal skip: condition
-  p20 ability:priest.power_word_fortitude skip: condition
-  p30 ability:priest.power_word_shield skip: condition
-  p40 ability:priest.renew skip: condition
-  p50 ability:priest.heal -> [2]
-t=499 unit 2 selects
-  p10 ability:warrior.taunt skip: ability on cooldown
-  p20 ability:warrior.last_stand skip: condition
-  p30 ability:warrior.shield_block skip: cost exceeds the current resource
-  p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge skip: cost exceeds the current resource
+  p50 ability:warrior.revenge skip: locked
   p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
   p90 ability:warrior.strike -> [7]
-t=502 unit 3 selects
-  p10 ability:mage.evocation skip: condition
-  p20 ability:mage.arcane_intellect skip: condition
-  p30 ability:mage.flamestrike skip: condition
-  p40 ability:mage.fire_blast -> [7]
-t=508 unit 0 selects
-  p10 ability:warrior.taunt skip: ability on cooldown
-  p20 ability:warrior.last_stand skip: condition
-  p30 ability:warrior.shield_block skip: condition
-  p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge skip: condition
-  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
-  p90 ability:warrior.strike -> [7]
+t=418 unit 1 selects
+  p10 ability:druid.swiftmend skip: condition
+  p20 ability:druid.regrowth skip: condition
+  p30 ability:druid.mark_of_the_wild skip: condition
+  p40 ability:druid.rejuvenation skip: condition
+  p50 ability:druid.healing_touch skip: condition
+  p60 ability:druid.regrowth skip: condition
+  p90 ability:druid.strike -> [7]
+t=418 unit 3 selects
+  p10 ability:druid.mark_of_the_wild skip: condition
+  p20 ability:druid.insect_swarm skip: locked
+  p30 ability:druid.moonfire skip: condition
+  p40 ability:druid.starfire skip: locked
+  p50 ability:druid.wrath -> [7]
+t=430 unit 2 selects
+  p10 ability:rogue.kick -> [7]
+t=435 unit 4 selects
+  p10 ability:shaman.strength_of_earth_totem skip: condition
+  p20 ability:shaman.grace_of_air_totem skip: locked
+  p30 ability:shaman.stormstrike -> [7]

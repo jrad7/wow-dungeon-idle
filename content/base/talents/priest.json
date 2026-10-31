@@ -88,6 +88,94 @@
       "grant": {
         "aura": "aura:talent.priest.inner_fortitude"
       }
+    },
+    {
+      "id": "talent:priest.shadow.spirit_tap",
+      "spec": "spec:priest.shadow",
+      "tier": 10,
+      "name": "Spirit Tap",
+      "icon": "Spell_Shadow_Requiem",
+      "description": "Maximum resource increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.priest.spirit_tap"
+      }
+    },
+    {
+      "id": "talent:priest.shadow.improved_shadow_word_pain",
+      "spec": "spec:priest.shadow",
+      "tier": 10,
+      "name": "Improved Shadow Word: Pain",
+      "icon": "Spell_Shadow_ShadowWordPain",
+      "description": "Shadow damage done increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.priest.improved_shadow_word_pain"
+      }
+    },
+    {
+      "id": "talent:priest.shadow.darkness",
+      "spec": "spec:priest.shadow",
+      "tier": 15,
+      "name": "Darkness",
+      "icon": "Spell_Shadow_Twilight",
+      "description": "Shadow damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.priest.darkness"
+      }
+    },
+    {
+      "id": "talent:priest.shadow.shadow_focus",
+      "spec": "spec:priest.shadow",
+      "tier": 15,
+      "name": "Shadow Focus",
+      "icon": "Spell_Shadow_BurningSpirit",
+      "description": "Spells cost 10% less.",
+      "grant": {
+        "aura": "aura:talent.priest.shadow_focus"
+      }
+    },
+    {
+      "id": "talent:priest.shadow.blackout",
+      "spec": "spec:priest.shadow",
+      "tier": 20,
+      "name": "Blackout",
+      "icon": "Spell_Shadow_GatherShadows",
+      "description": "Spell critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.priest.blackout"
+      }
+    },
+    {
+      "id": "talent:priest.shadow.improved_mind_blast",
+      "spec": "spec:priest.shadow",
+      "tier": 20,
+      "name": "Improved Mind Blast",
+      "icon": "Spell_Shadow_UnholyFrenzy",
+      "description": "Abilities cooldowns reduced by 15%.",
+      "grant": {
+        "aura": "aura:talent.priest.improved_mind_blast"
+      }
+    },
+    {
+      "id": "talent:priest.shadow.shadowform",
+      "spec": "spec:priest.shadow",
+      "tier": 25,
+      "name": "Shadowform",
+      "icon": "Spell_Shadow_Shadowform",
+      "description": "Shadow damage done increased by 8%; Physical damage taken reduced by 5%.",
+      "grant": {
+        "aura": "aura:talent.priest.shadowform"
+      }
+    },
+    {
+      "id": "talent:priest.shadow.shadow_weaving",
+      "spec": "spec:priest.shadow",
+      "tier": 25,
+      "name": "Shadow Weaving",
+      "icon": "Spell_Shadow_BlackPlague",
+      "description": "Shadow damage done increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.priest.shadow_weaving"
+      }
     }
   ]
 }

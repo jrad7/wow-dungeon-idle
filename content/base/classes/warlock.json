@@ -1,0 +1,335 @@
+{
+  "kind": "class",
+  "items": [
+    {
+      "id": "class:warlock",
+      "name": "Warlock",
+      "resource": "mana",
+      "armor_proficiency": [
+        "cloth"
+      ],
+      "weapon_proficiency": [
+        "sword",
+        "staff",
+        "dagger",
+        "wand"
+      ],
+      "basic_attack": "ability:warlock.wand",
+      "color": "9482C9",
+      "base_stats": [
+        {
+          "level": 1,
+          "stats": {
+            "health": 46,
+            "resource_max": 140,
+            "attack_power": 11,
+            "spell_power": 9,
+            "armor": 25,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 2,
+          "stats": {
+            "health": 61,
+            "resource_max": 170,
+            "attack_power": 12,
+            "spell_power": 12,
+            "armor": 35,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 3,
+          "stats": {
+            "health": 76,
+            "resource_max": 200,
+            "attack_power": 13,
+            "spell_power": 15,
+            "armor": 45,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 4,
+          "stats": {
+            "health": 91,
+            "resource_max": 230,
+            "attack_power": 14,
+            "spell_power": 18,
+            "armor": 55,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 5,
+          "stats": {
+            "health": 106,
+            "resource_max": 260,
+            "attack_power": 15,
+            "spell_power": 21,
+            "armor": 65,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 6,
+          "stats": {
+            "health": 121,
+            "resource_max": 290,
+            "attack_power": 16,
+            "spell_power": 24,
+            "armor": 75,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 7,
+          "stats": {
+            "health": 136,
+            "resource_max": 320,
+            "attack_power": 17,
+            "spell_power": 27,
+            "armor": 85,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 8,
+          "stats": {
+            "health": 151,
+            "resource_max": 350,
+            "attack_power": 18,
+            "spell_power": 30,
+            "armor": 95,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 9,
+          "stats": {
+            "health": 166,
+            "resource_max": 380,
+            "attack_power": 19,
+            "spell_power": 33,
+            "armor": 105,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 10,
+          "stats": {
+            "health": 181,
+            "resource_max": 410,
+            "attack_power": 20,
+            "spell_power": 36,
+            "armor": 115,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 11,
+          "stats": {
+            "health": 196,
+            "resource_max": 440,
+            "attack_power": 21,
+            "spell_power": 39,
+            "armor": 125,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 12,
+          "stats": {
+            "health": 211,
+            "resource_max": 470,
+            "attack_power": 22,
+            "spell_power": 42,
+            "armor": 135,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 13,
+          "stats": {
+            "health": 226,
+            "resource_max": 500,
+            "attack_power": 23,
+            "spell_power": 45,
+            "armor": 145,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 14,
+          "stats": {
+            "health": 241,
+            "resource_max": 530,
+            "attack_power": 24,
+            "spell_power": 48,
+            "armor": 155,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 15,
+          "stats": {
+            "health": 256,
+            "resource_max": 560,
+            "attack_power": 25,
+            "spell_power": 51,
+            "armor": 165,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 16,
+          "stats": {
+            "health": 271,
+            "resource_max": 590,
+            "attack_power": 26,
+            "spell_power": 54,
+            "armor": 175,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 17,
+          "stats": {
+            "health": 286,
+            "resource_max": 620,
+            "attack_power": 27,
+            "spell_power": 57,
+            "armor": 185,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 18,
+          "stats": {
+            "health": 301,
+            "resource_max": 650,
+            "attack_power": 28,
+            "spell_power": 60,
+            "armor": 195,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 19,
+          "stats": {
+            "health": 316,
+            "resource_max": 680,
+            "attack_power": 29,
+            "spell_power": 63,
+            "armor": 205,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 20,
+          "stats": {
+            "health": 331,
+            "resource_max": 710,
+            "attack_power": 30,
+            "spell_power": 66,
+            "armor": 215,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 21,
+          "stats": {
+            "health": 346,
+            "resource_max": 740,
+            "attack_power": 31,
+            "spell_power": 69,
+            "armor": 225,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 22,
+          "stats": {
+            "health": 361,
+            "resource_max": 770,
+            "attack_power": 32,
+            "spell_power": 72,
+            "armor": 235,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 23,
+          "stats": {
+            "health": 376,
+            "resource_max": 800,
+            "attack_power": 33,
+            "spell_power": 75,
+            "armor": 245,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 24,
+          "stats": {
+            "health": 391,
+            "resource_max": 830,
+            "attack_power": 34,
+            "spell_power": 78,
+            "armor": 255,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 25,
+          "stats": {
+            "health": 406,
+            "resource_max": 860,
+            "attack_power": 35,
+            "spell_power": 81,
+            "armor": 265,
+            "crit_bp": 300
+          }
+        }
+      ],
+      "specs": [
+        {
+          "id": "spec:warlock.affliction",
+          "name": "Affliction",
+          "role": "dps",
+          "icon": "Spell_Shadow_DeathCoil",
+          "kit": [
+            "ability:warlock.shadow_bolt",
+            "ability:warlock.corruption",
+            "ability:warlock.curse_of_agony",
+            "ability:warlock.curse_of_weakness",
+            "ability:warlock.life_tap",
+            "ability:warlock.drain_life"
+          ],
+          "gambits": "gambit:warlock.affliction.default",
+          "stat_weights": {
+            "spell_power": 100,
+            "crit_bp": 50,
+            "resource_max": 30,
+            "health": 20
+          },
+          "gen_weight": 100,
+          "starter_slots": [
+            "main_hand",
+            "ranged",
+            "chest",
+            "legs"
+          ],
+          "default_talents": [
+            "talent:warlock.affliction.improved_corruption",
+            "talent:warlock.affliction.shadow_mastery",
+            "talent:warlock.affliction.nightfall",
+            "talent:warlock.affliction.malediction"
+          ]
+        }
+      ],
+      "notes": "Base stats are placeholder linear curves (task 1.10.1); first balance pass is task 1.10.4."
+    }
+  ]
+}

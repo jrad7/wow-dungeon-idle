@@ -115,7 +115,7 @@ fn refusals_change_nothing() {
         start_run(&mut game, &nowhere, &party(&[]), None),
         Err(HarnessError::UnknownContent(_))
     ));
-    let unknown = party(&["spec:rogue.combat"]);
+    let unknown = party(&["spec:rogue.assassination"]);
     assert!(matches!(
         start_run(&mut game, &rfc(), &unknown, None),
         Err(HarnessError::UnknownContent(_))

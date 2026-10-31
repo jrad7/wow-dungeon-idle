@@ -1,0 +1,404 @@
+{
+  "kind": "class",
+  "items": [
+    {
+      "id": "class:druid",
+      "name": "Druid",
+      "resource": "mana",
+      "armor_proficiency": [
+        "cloth",
+        "leather"
+      ],
+      "weapon_proficiency": [
+        "mace",
+        "mace_2h",
+        "staff",
+        "dagger",
+        "fist"
+      ],
+      "basic_attack": "ability:druid.strike",
+      "color": "FF7D0A",
+      "base_stats": [
+        {
+          "level": 1,
+          "stats": {
+            "health": 50,
+            "resource_max": 130,
+            "attack_power": 16,
+            "spell_power": 7,
+            "armor": 40,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 2,
+          "stats": {
+            "health": 68,
+            "resource_max": 160,
+            "attack_power": 19,
+            "spell_power": 9,
+            "armor": 55,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 3,
+          "stats": {
+            "health": 86,
+            "resource_max": 190,
+            "attack_power": 22,
+            "spell_power": 11,
+            "armor": 70,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 4,
+          "stats": {
+            "health": 104,
+            "resource_max": 220,
+            "attack_power": 25,
+            "spell_power": 13,
+            "armor": 85,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 5,
+          "stats": {
+            "health": 122,
+            "resource_max": 250,
+            "attack_power": 28,
+            "spell_power": 15,
+            "armor": 100,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 6,
+          "stats": {
+            "health": 140,
+            "resource_max": 280,
+            "attack_power": 31,
+            "spell_power": 17,
+            "armor": 115,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 7,
+          "stats": {
+            "health": 158,
+            "resource_max": 310,
+            "attack_power": 34,
+            "spell_power": 19,
+            "armor": 130,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 8,
+          "stats": {
+            "health": 176,
+            "resource_max": 340,
+            "attack_power": 37,
+            "spell_power": 21,
+            "armor": 145,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 9,
+          "stats": {
+            "health": 194,
+            "resource_max": 370,
+            "attack_power": 40,
+            "spell_power": 23,
+            "armor": 160,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 10,
+          "stats": {
+            "health": 212,
+            "resource_max": 400,
+            "attack_power": 43,
+            "spell_power": 25,
+            "armor": 175,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 11,
+          "stats": {
+            "health": 230,
+            "resource_max": 430,
+            "attack_power": 46,
+            "spell_power": 27,
+            "armor": 190,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 12,
+          "stats": {
+            "health": 248,
+            "resource_max": 460,
+            "attack_power": 49,
+            "spell_power": 29,
+            "armor": 205,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 13,
+          "stats": {
+            "health": 266,
+            "resource_max": 490,
+            "attack_power": 52,
+            "spell_power": 31,
+            "armor": 220,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 14,
+          "stats": {
+            "health": 284,
+            "resource_max": 520,
+            "attack_power": 55,
+            "spell_power": 33,
+            "armor": 235,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 15,
+          "stats": {
+            "health": 302,
+            "resource_max": 550,
+            "attack_power": 58,
+            "spell_power": 35,
+            "armor": 250,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 16,
+          "stats": {
+            "health": 320,
+            "resource_max": 580,
+            "attack_power": 61,
+            "spell_power": 37,
+            "armor": 265,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 17,
+          "stats": {
+            "health": 338,
+            "resource_max": 610,
+            "attack_power": 64,
+            "spell_power": 39,
+            "armor": 280,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 18,
+          "stats": {
+            "health": 356,
+            "resource_max": 640,
+            "attack_power": 67,
+            "spell_power": 41,
+            "armor": 295,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 19,
+          "stats": {
+            "health": 374,
+            "resource_max": 670,
+            "attack_power": 70,
+            "spell_power": 43,
+            "armor": 310,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 20,
+          "stats": {
+            "health": 392,
+            "resource_max": 700,
+            "attack_power": 73,
+            "spell_power": 45,
+            "armor": 325,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 21,
+          "stats": {
+            "health": 410,
+            "resource_max": 730,
+            "attack_power": 76,
+            "spell_power": 47,
+            "armor": 340,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 22,
+          "stats": {
+            "health": 428,
+            "resource_max": 760,
+            "attack_power": 79,
+            "spell_power": 49,
+            "armor": 355,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 23,
+          "stats": {
+            "health": 446,
+            "resource_max": 790,
+            "attack_power": 82,
+            "spell_power": 51,
+            "armor": 370,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 24,
+          "stats": {
+            "health": 464,
+            "resource_max": 820,
+            "attack_power": 85,
+            "spell_power": 53,
+            "armor": 385,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 25,
+          "stats": {
+            "health": 482,
+            "resource_max": 850,
+            "attack_power": 88,
+            "spell_power": 55,
+            "armor": 400,
+            "crit_bp": 500
+          }
+        }
+      ],
+      "specs": [
+        {
+          "id": "spec:druid.feral",
+          "name": "Feral",
+          "role": "tank",
+          "icon": "Ability_Racial_BearForm",
+          "resource": "rage",
+          "basic_attack": "ability:druid.claw",
+          "kit": [
+            "ability:druid.bear_form",
+            "ability:druid.mark_of_the_wild",
+            "ability:druid.maul",
+            "ability:druid.growl",
+            "ability:druid.swipe",
+            "ability:druid.frenzied_regeneration",
+            "ability:druid.enrage"
+          ],
+          "gambits": "gambit:druid.feral.default",
+          "stat_weights": {
+            "health": 100,
+            "armor": 60,
+            "attack_power": 40
+          },
+          "gen_weight": 60,
+          "starter_slots": [
+            "main_hand",
+            "chest",
+            "legs",
+            "hands"
+          ],
+          "default_talents": [
+            "talent:druid.feral.thick_hide",
+            "talent:druid.feral.feral_instinct",
+            "talent:druid.feral.heart_of_the_wild",
+            "talent:druid.feral.survival_of_the_fittest"
+          ]
+        },
+        {
+          "id": "spec:druid.restoration",
+          "name": "Restoration",
+          "role": "healer",
+          "icon": "Spell_Nature_HealingTouch",
+          "kit": [
+            "ability:druid.mark_of_the_wild",
+            "ability:druid.rejuvenation",
+            "ability:druid.healing_touch",
+            "ability:druid.regrowth",
+            "ability:druid.swiftmend"
+          ],
+          "gambits": "gambit:druid.restoration.default",
+          "stat_weights": {
+            "spell_power": 100,
+            "resource_max": 40,
+            "health": 30
+          },
+          "gen_weight": 100,
+          "starter_slots": [
+            "main_hand",
+            "chest",
+            "legs",
+            "hands"
+          ],
+          "default_talents": [
+            "talent:druid.restoration.gift_of_nature",
+            "talent:druid.restoration.improved_healing_touch",
+            "talent:druid.restoration.tranquil_spirit",
+            "talent:druid.restoration.improved_regrowth"
+          ]
+        },
+        {
+          "id": "spec:druid.balance",
+          "name": "Balance",
+          "role": "dps",
+          "icon": "Spell_Nature_StarFall",
+          "kit": [
+            "ability:druid.mark_of_the_wild",
+            "ability:druid.wrath",
+            "ability:druid.moonfire",
+            "ability:druid.starfire",
+            "ability:druid.insect_swarm"
+          ],
+          "gambits": "gambit:druid.balance.default",
+          "stat_weights": {
+            "spell_power": 100,
+            "crit_bp": 50,
+            "resource_max": 30,
+            "health": 20
+          },
+          "gen_weight": 100,
+          "starter_slots": [
+            "main_hand",
+            "chest",
+            "legs",
+            "hands"
+          ],
+          "default_talents": [
+            "talent:druid.balance.improved_wrath",
+            "talent:druid.balance.vengeance",
+            "talent:druid.balance.natures_grace",
+            "talent:druid.balance.balance_of_power"
+          ]
+        }
+      ],
+      "notes": "Base stats are placeholder linear curves (task 1.10.1); first balance pass is task 1.10.4."
+    }
+  ]
+}

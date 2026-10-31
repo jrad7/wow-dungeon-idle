@@ -1,0 +1,372 @@
+{
+  "kind": "class",
+  "items": [
+    {
+      "id": "class:shaman",
+      "name": "Shaman",
+      "resource": "mana",
+      "armor_proficiency": [
+        "cloth",
+        "leather",
+        "shield"
+      ],
+      "weapon_proficiency": [
+        "axe",
+        "axe_2h",
+        "mace",
+        "mace_2h",
+        "staff",
+        "fist",
+        "dagger"
+      ],
+      "basic_attack": "ability:shaman.strike",
+      "color": "0070DE",
+      "base_stats": [
+        {
+          "level": 1,
+          "stats": {
+            "health": 52,
+            "resource_max": 125,
+            "attack_power": 18,
+            "spell_power": 7,
+            "armor": 60,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 2,
+          "stats": {
+            "health": 71,
+            "resource_max": 155,
+            "attack_power": 21,
+            "spell_power": 9,
+            "armor": 80,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 3,
+          "stats": {
+            "health": 90,
+            "resource_max": 185,
+            "attack_power": 24,
+            "spell_power": 11,
+            "armor": 100,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 4,
+          "stats": {
+            "health": 109,
+            "resource_max": 215,
+            "attack_power": 27,
+            "spell_power": 13,
+            "armor": 120,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 5,
+          "stats": {
+            "health": 128,
+            "resource_max": 245,
+            "attack_power": 30,
+            "spell_power": 15,
+            "armor": 140,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 6,
+          "stats": {
+            "health": 147,
+            "resource_max": 275,
+            "attack_power": 33,
+            "spell_power": 17,
+            "armor": 160,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 7,
+          "stats": {
+            "health": 166,
+            "resource_max": 305,
+            "attack_power": 36,
+            "spell_power": 19,
+            "armor": 180,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 8,
+          "stats": {
+            "health": 185,
+            "resource_max": 335,
+            "attack_power": 39,
+            "spell_power": 21,
+            "armor": 200,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 9,
+          "stats": {
+            "health": 204,
+            "resource_max": 365,
+            "attack_power": 42,
+            "spell_power": 23,
+            "armor": 220,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 10,
+          "stats": {
+            "health": 223,
+            "resource_max": 395,
+            "attack_power": 45,
+            "spell_power": 25,
+            "armor": 240,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 11,
+          "stats": {
+            "health": 242,
+            "resource_max": 425,
+            "attack_power": 48,
+            "spell_power": 27,
+            "armor": 260,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 12,
+          "stats": {
+            "health": 261,
+            "resource_max": 455,
+            "attack_power": 51,
+            "spell_power": 29,
+            "armor": 280,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 13,
+          "stats": {
+            "health": 280,
+            "resource_max": 485,
+            "attack_power": 54,
+            "spell_power": 31,
+            "armor": 300,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 14,
+          "stats": {
+            "health": 299,
+            "resource_max": 515,
+            "attack_power": 57,
+            "spell_power": 33,
+            "armor": 320,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 15,
+          "stats": {
+            "health": 318,
+            "resource_max": 545,
+            "attack_power": 60,
+            "spell_power": 35,
+            "armor": 340,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 16,
+          "stats": {
+            "health": 337,
+            "resource_max": 575,
+            "attack_power": 63,
+            "spell_power": 37,
+            "armor": 360,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 17,
+          "stats": {
+            "health": 356,
+            "resource_max": 605,
+            "attack_power": 66,
+            "spell_power": 39,
+            "armor": 380,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 18,
+          "stats": {
+            "health": 375,
+            "resource_max": 635,
+            "attack_power": 69,
+            "spell_power": 41,
+            "armor": 400,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 19,
+          "stats": {
+            "health": 394,
+            "resource_max": 665,
+            "attack_power": 72,
+            "spell_power": 43,
+            "armor": 420,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 20,
+          "stats": {
+            "health": 413,
+            "resource_max": 695,
+            "attack_power": 75,
+            "spell_power": 45,
+            "armor": 440,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 21,
+          "stats": {
+            "health": 432,
+            "resource_max": 725,
+            "attack_power": 78,
+            "spell_power": 47,
+            "armor": 460,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 22,
+          "stats": {
+            "health": 451,
+            "resource_max": 755,
+            "attack_power": 81,
+            "spell_power": 49,
+            "armor": 480,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 23,
+          "stats": {
+            "health": 470,
+            "resource_max": 785,
+            "attack_power": 84,
+            "spell_power": 51,
+            "armor": 500,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 24,
+          "stats": {
+            "health": 489,
+            "resource_max": 815,
+            "attack_power": 87,
+            "spell_power": 53,
+            "armor": 520,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 25,
+          "stats": {
+            "health": 508,
+            "resource_max": 845,
+            "attack_power": 90,
+            "spell_power": 55,
+            "armor": 540,
+            "crit_bp": 500
+          }
+        }
+      ],
+      "specs": [
+        {
+          "id": "spec:shaman.restoration",
+          "name": "Restoration",
+          "role": "healer",
+          "icon": "Spell_Nature_MagicImmunity",
+          "kit": [
+            "ability:shaman.healing_wave",
+            "ability:shaman.mana_spring_totem",
+            "ability:shaman.lesser_healing_wave",
+            "ability:shaman.chain_heal",
+            "ability:shaman.natures_swiftness"
+          ],
+          "gambits": "gambit:shaman.restoration.default",
+          "stat_weights": {
+            "spell_power": 100,
+            "resource_max": 40,
+            "health": 30
+          },
+          "gen_weight": 100,
+          "starter_slots": [
+            "main_hand",
+            "off_hand",
+            "chest",
+            "legs"
+          ],
+          "default_talents": [
+            "talent:shaman.restoration.tidal_focus",
+            "talent:shaman.restoration.tidal_mastery",
+            "talent:shaman.restoration.purification",
+            "talent:shaman.restoration.natures_guidance"
+          ]
+        },
+        {
+          "id": "spec:shaman.enhancement",
+          "name": "Enhancement",
+          "role": "dps",
+          "icon": "Spell_Nature_LightningShield",
+          "kit": [
+            "ability:shaman.strength_of_earth_totem",
+            "ability:shaman.lightning_bolt",
+            "ability:shaman.earth_shock",
+            "ability:shaman.stormstrike",
+            "ability:shaman.flame_shock",
+            "ability:shaman.grace_of_air_totem"
+          ],
+          "gambits": "gambit:shaman.enhancement.default",
+          "stat_weights": {
+            "attack_power": 100,
+            "crit_bp": 50,
+            "spell_power": 20,
+            "health": 20
+          },
+          "gen_weight": 100,
+          "starter_slots": [
+            "main_hand",
+            "chest",
+            "legs",
+            "hands"
+          ],
+          "default_talents": [
+            "talent:shaman.enhancement.thundering_strikes",
+            "talent:shaman.enhancement.enhancing_totems",
+            "talent:shaman.enhancement.flurry",
+            "talent:shaman.enhancement.weapon_mastery"
+          ]
+        }
+      ],
+      "notes": "Base stats are placeholder linear curves (task 1.10.1); first balance pass is task 1.10.4."
+    }
+  ]
+}

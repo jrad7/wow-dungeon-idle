@@ -1,0 +1,66 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:hunter.aspect_of_the_hawk",
+      "name": "Aspect of the Hawk",
+      "icon": "Spell_Nature_RavenForm",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:hunter.hunters_mark",
+      "name": "Hunter's Mark",
+      "icon": "Ability_Hunter_SniperShot",
+      "kind": "debuff",
+      "school": "arcane",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:hunter.serpent_sting",
+      "name": "Serpent Sting",
+      "icon": "Ability_Hunter_Quickshot",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "ranged",
+              "coef_bp": 2000,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    }
+  ]
+}

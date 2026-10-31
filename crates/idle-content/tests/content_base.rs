@@ -1,13 +1,14 @@
 //! The shipped pack, `content/base` (spec 09 §3): it must pass
 //! `validate --strict` (zero errors, zero warnings) and hold the Phase 1
-//! minimal set (task 1.1.3).
+//! minimal set (task 1.1.3) plus the nine v1 class kits (task 1.10.1).
 
 use std::path::Path;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use idle_content::abilities::{Side, Targeting, Who};
 use idle_content::combat::{AbilityRef, EnemyWho};
+use idle_content::common::Role;
 use idle_content::id::{DungeonId, GambitListId, kind};
 use idle_content::{Condition, ContentDb, Effect, load_dir};
 
@@ -32,20 +33,127 @@ fn base_pack_is_strict_clean() {
     assert_eq!(db.packs()[0].id, "base");
 }
 
-// [V1-001] One spec per role to start (task 1.1.3); task 1.10.1 adds the
-// rest.
+// [ABIL-040] [ABIL-041] Spec 05 §6: the nine v1 classes and their sixteen
+// specs (task 1.10.1).
 #[test]
-fn base_pack_has_one_spec_per_role() {
+fn base_pack_has_every_v1_class_and_spec() {
     let db = base();
-    let specs: Vec<&str> = db.table::<kind::Spec>().ids().collect();
+    let classes: Vec<&str> = db.table::<kind::Class>().ids().collect();
+    assert_eq!(
+        classes,
+        [
+            "class:druid",
+            "class:hunter",
+            "class:mage",
+            "class:paladin",
+            "class:priest",
+            "class:rogue",
+            "class:shaman",
+            "class:warlock",
+            "class:warrior"
+        ]
+    );
+    let specs: Vec<(&str, Role)> = db
+        .table::<kind::Spec>()
+        .iter()
+        .map(|(_, s)| (s.id.as_str(), s.role))
+        .collect();
     assert_eq!(
         specs,
         [
-            "spec:mage.fire",
-            "spec:priest.holy",
-            "spec:warrior.protection"
+            ("spec:druid.balance", Role::Dps),
+            ("spec:druid.feral", Role::Tank),
+            ("spec:druid.restoration", Role::Healer),
+            ("spec:hunter.marksmanship", Role::Dps),
+            ("spec:mage.fire", Role::Dps),
+            ("spec:paladin.holy", Role::Healer),
+            ("spec:paladin.protection", Role::Tank),
+            ("spec:paladin.retribution", Role::Dps),
+            ("spec:priest.holy", Role::Healer),
+            ("spec:priest.shadow", Role::Dps),
+            ("spec:rogue.combat", Role::Dps),
+            ("spec:shaman.enhancement", Role::Dps),
+            ("spec:shaman.restoration", Role::Healer),
+            ("spec:warlock.affliction", Role::Dps),
+            ("spec:warrior.fury", Role::Dps),
+            ("spec:warrior.protection", Role::Tank)
         ]
     );
+}
+
+// Spec 05 §11: every ability in a spec's kit appears in its default gambit
+// list, so the AI can use the whole kit.
+#[test]
+fn every_kit_ability_is_in_its_gambit_list() {
+    let db = base();
+    let mut unused = Vec::new();
+    for (_, spec) in db.table::<kind::Spec>().iter() {
+        let list = db.by_id(&spec.gambits).unwrap();
+        for ability in &spec.kit {
+            let used = list
+                .gambits
+                .iter()
+                .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a == ability));
+            if !used {
+                unused.push(format!("{} {}", spec.id, ability));
+            }
+        }
+    }
+    assert_eq!(unused, Vec::<String>::new());
+}
+
+// [PROG-011] Spec 08 §3.3: every spec offers 2–3 talents at each
+// `talent_tiers` tier, and its `default_talents` name one of them per tier,
+// in tier order.
+#[test]
+fn every_spec_has_talents_and_defaults_per_tier() {
+    let db = base();
+    let tiers = &db.tuning().progression.talent_tiers;
+    let mut bad = Vec::new();
+    for (_, spec) in db.table::<kind::Spec>().iter() {
+        let mut defaults = Vec::new();
+        for &tier in tiers {
+            let offered: Vec<&str> = db
+                .table::<kind::Talent>()
+                .iter()
+                .filter(|(_, t)| t.spec == spec.id && t.tier == tier)
+                .map(|(_, t)| t.id.as_str())
+                .collect();
+            if !(2..=3).contains(&offered.len()) {
+                bad.push(format!("{} tier {tier}: {offered:?}", spec.id));
+            }
+            if let Some(d) = spec
+                .default_talents
+                .iter()
+                .find(|d| offered.contains(&d.as_str()))
+            {
+                defaults.push(d.as_str());
+            }
+        }
+        let listed: Vec<&str> = spec.default_talents.iter().map(|d| d.as_str()).collect();
+        if defaults != listed || listed.len() != tiers.len() {
+            bad.push(format!("{} default_talents {listed:?}", spec.id));
+        }
+    }
+    assert_eq!(bad, Vec::<String>::new());
+}
+
+// [GUILD-011] Spec 07 §3.4: each faction can generate every role, Paladins
+// only for the Alliance and Shamans only for the Horde.
+#[test]
+fn faction_class_split() {
+    let db = base();
+    let mut by_faction: BTreeMap<String, BTreeSet<&str>> = BTreeMap::new();
+    for (_, race) in db.table::<kind::Race>().iter() {
+        let set = by_faction.entry(format!("{:?}", race.faction)).or_default();
+        set.extend(race.allowed_classes.iter().map(|c| c.as_str()));
+    }
+    let alliance = &by_faction["Alliance"];
+    let horde = &by_faction["Horde"];
+    assert!(alliance.contains("class:paladin") && !horde.contains("class:paladin"));
+    assert!(horde.contains("class:shaman") && !alliance.contains("class:shaman"));
+    assert_eq!(alliance.len(), 8);
+    assert_eq!(horde.len(), 8);
 }
 
 // [SIM-041] every ChoiceKind ships a default policy; spec 13: RFC is the root

@@ -408,7 +408,7 @@ run, guild, progression, loot, policy, offline, save).
   reached);
   `check(content, golden)` → `Status::{Match, Mismatch, Stale}`
   (`[SIM-070]`, `[TEST-030]`, `[TEST-031]`). Goldens:
-  `tests/golden/*.json` (RFC seeds 1–3: two clears, one wipe), each
+  `tests/golden/*.json` (RFC seeds 1 and 3 clear, seed 19 wipes), each
   listed in `tests/golden.rs`; `just golden` runs them, `just test-wasm`
   also as wasm, `just golden-update <name>|--all` re-records them.
 

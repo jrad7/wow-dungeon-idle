@@ -6,7 +6,8 @@
       "groups": {
         "melee_str": {
           "classes": [
-            "class:warrior"
+            "class:warrior",
+            "class:paladin"
           ],
           "str_to_ap": 200,
           "agi_to_ap": 0,
@@ -17,9 +18,32 @@
           "int_to_mana": 0,
           "spi_to_regen_bp": 0
         },
+        "melee_agi": {
+          "classes": [
+            "class:rogue",
+            "class:hunter"
+          ],
+          "specs": [
+            "spec:druid.feral",
+            "spec:shaman.enhancement"
+          ],
+          "str_to_ap": 100,
+          "agi_to_ap": 100,
+          "agi_to_crit_bp": 50,
+          "agi_to_armor": 2,
+          "sta_to_health": 1000,
+          "int_to_sp": 0,
+          "int_to_mana": 0,
+          "spi_to_regen_bp": 0
+        },
         "caster": {
           "classes": [
-            "class:mage"
+            "class:mage",
+            "class:warlock"
+          ],
+          "specs": [
+            "spec:priest.shadow",
+            "spec:druid.balance"
           ],
           "str_to_ap": 0,
           "agi_to_ap": 0,
@@ -32,7 +56,10 @@
         },
         "healer": {
           "specs": [
-            "spec:priest.holy"
+            "spec:priest.holy",
+            "spec:paladin.holy",
+            "spec:shaman.restoration",
+            "spec:druid.restoration"
           ],
           "str_to_ap": 0,
           "agi_to_ap": 0,

@@ -70,6 +70,31 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:warrior.rend",
+      "name": "Rend",
+      "icon": "Ability_Gouge",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 90,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "physical",
+              "kind": "melee",
+              "coef_bp": 2000,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
     }
   ]
 }

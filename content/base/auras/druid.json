@@ -1,0 +1,223 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:druid.mark_of_the_wild",
+      "name": "Mark of the Wild",
+      "icon": "Spell_Nature_Regeneration",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "run",
+      "unique_group": "party_mark",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 1200
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 500
+          }
+        }
+      ],
+      "tags": [
+        "buff"
+      ]
+    },
+    {
+      "id": "aura:druid.bear_form",
+      "name": "Bear Form",
+      "icon": "Ability_Racial_BearForm",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 10000
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:druid.frenzied_regeneration",
+      "name": "Frenzied Regeneration",
+      "icon": "Ability_BullRush",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "periodic": {
+        "every_ticks": 10,
+        "effects": [
+          {
+            "heal": {
+              "flat": 20,
+              "coef_bp": 1000,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "hot"
+      ],
+      "notes": "Spec 05 starting values: Heal 20 + 10% AP every 10 ticks (stands in for 3% of max HP)."
+    },
+    {
+      "id": "aura:druid.enrage",
+      "name": "Enrage",
+      "icon": "Ability_Druid_Enrage",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:druid.rejuvenation",
+      "name": "Rejuvenation",
+      "icon": "Spell_Nature_Rejuvenation",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 120,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "heal": {
+              "flat": 12,
+              "coef_bp": 2000,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "hot"
+      ]
+    },
+    {
+      "id": "aura:druid.regrowth",
+      "name": "Regrowth",
+      "icon": "Spell_Nature_ResistNature",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 210,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "heal": {
+              "flat": 8,
+              "coef_bp": 1000,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "hot"
+      ]
+    },
+    {
+      "id": "aura:druid.moonfire",
+      "name": "Moonfire",
+      "icon": "Spell_Nature_StarFall",
+      "kind": "debuff",
+      "school": "arcane",
+      "scope": "combat",
+      "duration_ticks": 120,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "arcane",
+              "kind": "spell",
+              "coef_bp": 1200,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:druid.insect_swarm",
+      "name": "Insect Swarm",
+      "icon": "Spell_Nature_InsectSwarm",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 120,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -500
+          }
+        }
+      ],
+      "periodic": {
+        "every_ticks": 20,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 1000,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:druid.natures_grace",
+      "name": "Nature's Grace",
+      "icon": "Spell_Nature_NaturesBlessing",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "modifiers": [
+        {
+          "cast_time_mod": {
+            "bp": -3000
+          }
+        }
+      ]
+    }
+  ]
+}

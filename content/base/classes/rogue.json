@@ -1,0 +1,315 @@
+{
+  "kind": "class",
+  "items": [
+    {
+      "id": "class:rogue",
+      "name": "Rogue",
+      "resource": "energy",
+      "armor_proficiency": [
+        "cloth",
+        "leather"
+      ],
+      "weapon_proficiency": [
+        "sword",
+        "mace",
+        "fist",
+        "dagger",
+        "bow",
+        "gun",
+        "crossbow",
+        "thrown"
+      ],
+      "dual_wield": true,
+      "basic_attack": "ability:rogue.hit",
+      "color": "FFF569",
+      "base_stats": [
+        {
+          "level": 1,
+          "stats": {
+            "health": 55,
+            "resource_max": 1000,
+            "attack_power": 22,
+            "armor": 50,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 2,
+          "stats": {
+            "health": 75,
+            "resource_max": 1000,
+            "attack_power": 26,
+            "armor": 70,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 3,
+          "stats": {
+            "health": 95,
+            "resource_max": 1000,
+            "attack_power": 30,
+            "armor": 90,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 4,
+          "stats": {
+            "health": 115,
+            "resource_max": 1000,
+            "attack_power": 34,
+            "armor": 110,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 5,
+          "stats": {
+            "health": 135,
+            "resource_max": 1000,
+            "attack_power": 38,
+            "armor": 130,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 6,
+          "stats": {
+            "health": 155,
+            "resource_max": 1000,
+            "attack_power": 42,
+            "armor": 150,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 7,
+          "stats": {
+            "health": 175,
+            "resource_max": 1000,
+            "attack_power": 46,
+            "armor": 170,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 8,
+          "stats": {
+            "health": 195,
+            "resource_max": 1000,
+            "attack_power": 50,
+            "armor": 190,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 9,
+          "stats": {
+            "health": 215,
+            "resource_max": 1000,
+            "attack_power": 54,
+            "armor": 210,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 10,
+          "stats": {
+            "health": 235,
+            "resource_max": 1000,
+            "attack_power": 58,
+            "armor": 230,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 11,
+          "stats": {
+            "health": 255,
+            "resource_max": 1000,
+            "attack_power": 62,
+            "armor": 250,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 12,
+          "stats": {
+            "health": 275,
+            "resource_max": 1000,
+            "attack_power": 66,
+            "armor": 270,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 13,
+          "stats": {
+            "health": 295,
+            "resource_max": 1000,
+            "attack_power": 70,
+            "armor": 290,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 14,
+          "stats": {
+            "health": 315,
+            "resource_max": 1000,
+            "attack_power": 74,
+            "armor": 310,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 15,
+          "stats": {
+            "health": 335,
+            "resource_max": 1000,
+            "attack_power": 78,
+            "armor": 330,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 16,
+          "stats": {
+            "health": 355,
+            "resource_max": 1000,
+            "attack_power": 82,
+            "armor": 350,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 17,
+          "stats": {
+            "health": 375,
+            "resource_max": 1000,
+            "attack_power": 86,
+            "armor": 370,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 18,
+          "stats": {
+            "health": 395,
+            "resource_max": 1000,
+            "attack_power": 90,
+            "armor": 390,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 19,
+          "stats": {
+            "health": 415,
+            "resource_max": 1000,
+            "attack_power": 94,
+            "armor": 410,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 20,
+          "stats": {
+            "health": 435,
+            "resource_max": 1000,
+            "attack_power": 98,
+            "armor": 430,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 21,
+          "stats": {
+            "health": 455,
+            "resource_max": 1000,
+            "attack_power": 102,
+            "armor": 450,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 22,
+          "stats": {
+            "health": 475,
+            "resource_max": 1000,
+            "attack_power": 106,
+            "armor": 470,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 23,
+          "stats": {
+            "health": 495,
+            "resource_max": 1000,
+            "attack_power": 110,
+            "armor": 490,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 24,
+          "stats": {
+            "health": 515,
+            "resource_max": 1000,
+            "attack_power": 114,
+            "armor": 510,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 25,
+          "stats": {
+            "health": 535,
+            "resource_max": 1000,
+            "attack_power": 118,
+            "armor": 530,
+            "crit_bp": 500
+          }
+        }
+      ],
+      "specs": [
+        {
+          "id": "spec:rogue.combat",
+          "name": "Combat",
+          "role": "dps",
+          "icon": "Ability_BackStab",
+          "kit": [
+            "ability:rogue.sinister_strike",
+            "ability:rogue.eviscerate",
+            "ability:rogue.evasion",
+            "ability:rogue.slice_and_dice",
+            "ability:rogue.kick",
+            "ability:rogue.blade_flurry"
+          ],
+          "gambits": "gambit:rogue.combat.default",
+          "stat_weights": {
+            "attack_power": 100,
+            "crit_bp": 50,
+            "health": 20
+          },
+          "gen_weight": 100,
+          "starter_slots": [
+            "main_hand",
+            "off_hand",
+            "chest",
+            "legs"
+          ],
+          "default_talents": [
+            "talent:rogue.combat.precision",
+            "talent:rogue.combat.dual_wield_specialization",
+            "talent:rogue.combat.weapon_expertise",
+            "talent:rogue.combat.surprise_attacks"
+          ]
+        }
+      ],
+      "notes": "Base stats are placeholder linear curves (task 1.10.1); first balance pass is task 1.10.4."
+    }
+  ]
+}

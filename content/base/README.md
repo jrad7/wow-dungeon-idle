@@ -9,12 +9,17 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 - **Tuning:** all eight `tuning:*` tables. Combat, run, loot, guild, save values
   are the spec starting values; `level_cap` 25, talent tiers 10/15/20/25, XP
   curve to level 60 (spec 08 §3.2).
-- **Classes:** Warrior (Protection, tank), Priest (Holy, healer), Mage (Fire,
-  DPS) with base stats for levels 1–25 (placeholder linear curves; first
-  balance pass is task 1.10.4), kits, gambits, and 2 talents per tier.
-  Other classes and specs arrive with task 1.10.1.
-- **Races:** all eight, each with its racial trait and 48 names per gender
-  (`names/`). `allowed_classes` lists only the classes authored so far.
+- **Classes:** all nine v1 classes and sixteen specs of spec 05 §6 (task
+  1.10.1): Warrior (Protection, Fury), Paladin (Protection, Holy,
+  Retribution; Alliance only), Shaman (Restoration, Enhancement; Horde only),
+  Druid (Feral, Restoration, Balance), Priest (Holy, Shadow), Mage (Fire),
+  Rogue (Combat), Hunter (Marksmanship), Warlock (Affliction). Each spec has
+  its kit, a default gambit list that uses every kit ability, and 2 talents
+  per tier (talent auras in `auras/talents.json`). Base stats for levels
+  1–25 are placeholder linear curves (first balance pass is task 1.10.4).
+  Where a kit differs from the spec 05 tables (an unlock level moved for
+  `[ABIL-040]`, a part not expressible yet), the ability or aura says so in
+  its `notes`.
 - **Rarity auras:** `auras/rarity.json` (task 1.6.1): `aura:rarity.uncommon`
   / `rare` / `epic`, `rarity_stat_mult_bp − 10000` on health, attack power,
   spell power and armor (spec 07 §3.4 step 7).

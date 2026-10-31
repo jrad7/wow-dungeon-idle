@@ -88,6 +88,94 @@
       "grant": {
         "aura": "aura:talent.warrior.cruelty"
       }
+    },
+    {
+      "id": "talent:warrior.fury.cruelty",
+      "spec": "spec:warrior.fury",
+      "tier": 10,
+      "name": "Cruelty",
+      "icon": "Ability_Rogue_Eviscerate",
+      "description": "Melee critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.warrior.cruelty"
+      }
+    },
+    {
+      "id": "talent:warrior.fury.improved_heroic_strike",
+      "spec": "spec:warrior.fury",
+      "tier": 10,
+      "name": "Improved Heroic Strike",
+      "icon": "Ability_Rogue_Ambush",
+      "description": "Melee abilities cost 10% less.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_heroic_strike"
+      }
+    },
+    {
+      "id": "talent:warrior.fury.enrage",
+      "spec": "spec:warrior.fury",
+      "tier": 15,
+      "name": "Enrage",
+      "icon": "Spell_Shadow_UnholyFrenzy",
+      "description": "Physical damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.warrior.enrage"
+      }
+    },
+    {
+      "id": "talent:warrior.fury.unbridled_wrath",
+      "spec": "spec:warrior.fury",
+      "tier": 15,
+      "name": "Unbridled Wrath",
+      "icon": "Spell_Nature_StoneClawTotem",
+      "description": "Action speed increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.warrior.unbridled_wrath"
+      }
+    },
+    {
+      "id": "talent:warrior.fury.flurry",
+      "spec": "spec:warrior.fury",
+      "tier": 20,
+      "name": "Flurry",
+      "icon": "Ability_GhoulFrenzy",
+      "description": "Action speed increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.warrior.flurry"
+      }
+    },
+    {
+      "id": "talent:warrior.fury.weapon_mastery",
+      "spec": "spec:warrior.fury",
+      "tier": 20,
+      "name": "Weapon Mastery",
+      "icon": "Ability_Warrior_WeaponMastery",
+      "description": "Melee critical strike chance increased by 2%; Physical damage done increased by 2%.",
+      "grant": {
+        "aura": "aura:talent.warrior.weapon_mastery"
+      }
+    },
+    {
+      "id": "talent:warrior.fury.bloodthirst",
+      "spec": "spec:warrior.fury",
+      "tier": 25,
+      "name": "Bloodthirst",
+      "icon": "Spell_Nature_BloodLust",
+      "description": "Physical damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.warrior.bloodthirst"
+      }
+    },
+    {
+      "id": "talent:warrior.fury.deep_wounds",
+      "spec": "spec:warrior.fury",
+      "tier": 25,
+      "name": "Deep Wounds",
+      "icon": "Ability_BackStab",
+      "description": "Melee critical strike chance increased by 4%.",
+      "grant": {
+        "aura": "aura:talent.warrior.deep_wounds"
+      }
     }
   ]
 }

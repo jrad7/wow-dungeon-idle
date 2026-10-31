@@ -1,0 +1,93 @@
+{
+  "kind": "talent",
+  "items": [
+    {
+      "id": "talent:warlock.affliction.improved_corruption",
+      "spec": "spec:warlock.affliction",
+      "tier": 10,
+      "name": "Improved Corruption",
+      "icon": "Spell_Shadow_AbominationExplosion",
+      "description": "Spells cast time reduced by 5%.",
+      "grant": {
+        "aura": "aura:talent.warlock.improved_corruption"
+      }
+    },
+    {
+      "id": "talent:warlock.affliction.suppression",
+      "spec": "spec:warlock.affliction",
+      "tier": 10,
+      "name": "Suppression",
+      "icon": "Spell_Shadow_UnsummonBuilding",
+      "description": "Spells cost 10% less.",
+      "grant": {
+        "aura": "aura:talent.warlock.suppression"
+      }
+    },
+    {
+      "id": "talent:warlock.affliction.shadow_mastery",
+      "spec": "spec:warlock.affliction",
+      "tier": 15,
+      "name": "Shadow Mastery",
+      "icon": "Spell_Shadow_ShadeTrueSight",
+      "description": "Shadow damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.warlock.shadow_mastery"
+      }
+    },
+    {
+      "id": "talent:warlock.affliction.demonic_embrace",
+      "spec": "spec:warlock.affliction",
+      "tier": 15,
+      "name": "Demonic Embrace",
+      "icon": "Spell_Shadow_Metamorphosis",
+      "description": "Health increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.warlock.demonic_embrace"
+      }
+    },
+    {
+      "id": "talent:warlock.affliction.nightfall",
+      "spec": "spec:warlock.affliction",
+      "tier": 20,
+      "name": "Nightfall",
+      "icon": "Spell_Shadow_Twilight",
+      "description": "Spell critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.warlock.nightfall"
+      }
+    },
+    {
+      "id": "talent:warlock.affliction.fel_intellect",
+      "spec": "spec:warlock.affliction",
+      "tier": 20,
+      "name": "Fel Intellect",
+      "icon": "Spell_Holy_MagicalSentry",
+      "description": "Maximum resource increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.warlock.fel_intellect"
+      }
+    },
+    {
+      "id": "talent:warlock.affliction.malediction",
+      "spec": "spec:warlock.affliction",
+      "tier": 25,
+      "name": "Malediction",
+      "icon": "Spell_Shadow_CurseOfAchimonde",
+      "description": "Shadow damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.warlock.malediction"
+      }
+    },
+    {
+      "id": "talent:warlock.affliction.amplify_curse",
+      "spec": "spec:warlock.affliction",
+      "tier": 25,
+      "name": "Amplify Curse",
+      "icon": "Spell_Shadow_Contagion",
+      "description": "Damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.warlock.amplify_curse"
+      }
+    }
+  ]
+}

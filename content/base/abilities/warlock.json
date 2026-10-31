@@ -1,0 +1,247 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:warlock.wand",
+      "name": "Shoot",
+      "icon": "INV_Wand_04",
+      "school": "shadow",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "ranged",
+            "coef_bp": 4000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "ranged"
+      ],
+      "visual": {
+        "anim": "attack_ranged"
+      }
+    },
+    {
+      "id": "ability:warlock.shadow_bolt",
+      "name": "Shadow Bolt",
+      "icon": "Spell_Shadow_ShadowBolt",
+      "school": "shadow",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "cast_ticks": 25,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 10,
+            "coef_bp": 12000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:warlock.corruption",
+      "name": "Corruption",
+      "icon": "Spell_Shadow_AbominationExplosion",
+      "school": "shadow",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 900
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:warlock.corruption"
+          }
+        }
+      ],
+      "unlock_level": 4,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:warlock.curse_of_agony",
+      "name": "Curse of Agony",
+      "icon": "Spell_Shadow_CurseOfSargeras",
+      "school": "shadow",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:warlock.curse_of_agony"
+          }
+        }
+      ],
+      "unlock_level": 8,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:warlock.curse_of_weakness",
+      "name": "Curse of Weakness",
+      "icon": "Spell_Shadow_CurseOfMannoroth",
+      "school": "shadow",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 600
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:warlock.curse_of_weakness"
+          }
+        }
+      ],
+      "unlock_level": 12,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:warlock.life_tap",
+      "name": "Life Tap",
+      "icon": "Spell_Shadow_BurningSpirit",
+      "school": "shadow",
+      "cooldown_ticks": 30,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "modify_resource": {
+            "resource": "mana",
+            "max_bp": 1500,
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 16,
+      "tags": [
+        "utility"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Spec 05: also self shadow damage 10% of max HP; no effect scales with max HP, so the gambit taps only above 50% HP instead."
+    },
+    {
+      "id": "ability:warlock.drain_life",
+      "name": "Drain Life",
+      "icon": "Spell_Shadow_LifeDrain02",
+      "school": "shadow",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "cast_ticks": 30,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "trigger_ability": {
+            "ability": "ability:warlock.drain_life_heal",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 20,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_channel_directed"
+      },
+      "notes": "Channel approximated as a cast (spec 05 §9)."
+    },
+    {
+      "id": "ability:warlock.drain_life_heal",
+      "name": "Drain Life",
+      "icon": "Spell_Shadow_LifeDrain02",
+      "school": "shadow",
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "coef_bp": 6000,
+            "scaling": "spell_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "notes": "Triggered by Drain Life on its caster; 'heal 100% of the damage' approximated as the same SP coefficient."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:rogue.combo_point",
+      "name": "Combo Point",
+      "icon": "Ability_Rogue_Eviscerate",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 600,
+      "max_stacks": 5,
+      "stack_rule": "add_stack_refresh",
+      "notes": "Combo points as a hidden stacking aura (spec 05 §10 Q3); the 600-tick duration only keeps a stale count from lasting the whole fight."
+    },
+    {
+      "id": "aura:rogue.evasion",
+      "name": "Evasion",
+      "icon": "Spell_Shadow_ShadowWard",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -5000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:rogue.slice_and_dice",
+      "name": "Slice and Dice",
+      "icon": "Ability_Rogue_SliceDice",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 200,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": 3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:rogue.blade_flurry",
+      "name": "Blade Flurry",
+      "icon": "Ability_Warrior_PunishingBlow",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": 2000
+          }
+        }
+      ],
+      "notes": "Spec 05: each hit also strikes a second enemy for 50%; no Who names 'another enemy', so it ships as vanilla's +20% attack speed only."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "kind": "talent",
+  "items": [
+    {
+      "id": "talent:hunter.marksmanship.lethal_shots",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 10,
+      "name": "Lethal Shots",
+      "icon": "Ability_SearingArrow",
+      "description": "Ranged critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.hunter.lethal_shots"
+      }
+    },
+    {
+      "id": "talent:hunter.marksmanship.efficiency",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 10,
+      "name": "Efficiency",
+      "icon": "Spell_Frost_WizardMark",
+      "description": "Abilities cost 10% less.",
+      "grant": {
+        "aura": "aura:talent.hunter.efficiency"
+      }
+    },
+    {
+      "id": "talent:hunter.marksmanship.mortal_shots",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 15,
+      "name": "Mortal Shots",
+      "icon": "Ability_PierceDamage",
+      "description": "Physical damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.hunter.mortal_shots"
+      }
+    },
+    {
+      "id": "talent:hunter.marksmanship.endurance_training",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 15,
+      "name": "Endurance Training",
+      "icon": "Spell_Nature_Reincarnation",
+      "description": "Health increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.hunter.endurance_training"
+      }
+    },
+    {
+      "id": "talent:hunter.marksmanship.ranged_weapon_specialization",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 20,
+      "name": "Ranged Weapon Specialization",
+      "icon": "INV_Weapon_Rifle_06",
+      "description": "Ranged critical strike chance increased by 2%; Physical damage done increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.hunter.ranged_weapon_specialization"
+      }
+    },
+    {
+      "id": "talent:hunter.marksmanship.improved_aspect_of_the_hawk",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 20,
+      "name": "Improved Aspect of the Hawk",
+      "icon": "Spell_Nature_RavenForm",
+      "description": "Action speed increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.hunter.improved_aspect_of_the_hawk"
+      }
+    },
+    {
+      "id": "talent:hunter.marksmanship.trueshot_aura",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 25,
+      "name": "Trueshot Aura",
+      "icon": "Ability_TrueShot",
+      "description": "Attack power increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.hunter.trueshot_aura"
+      }
+    },
+    {
+      "id": "talent:hunter.marksmanship.barrage",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 25,
+      "name": "Barrage",
+      "icon": "Ability_UpgradeMoonGlaive",
+      "description": "Damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.hunter.barrage"
+      }
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "kind": "talent",
+  "items": [
+    {
+      "id": "talent:paladin.protection.redoubt",
+      "spec": "spec:paladin.protection",
+      "tier": 10,
+      "name": "Redoubt",
+      "icon": "Ability_Defend",
+      "description": "Armor increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.paladin.redoubt"
+      }
+    },
+    {
+      "id": "talent:paladin.protection.toughness",
+      "spec": "spec:paladin.protection",
+      "tier": 10,
+      "name": "Toughness",
+      "icon": "Spell_Holy_Devotion",
+      "description": "Health increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.paladin.toughness"
+      }
+    },
+    {
+      "id": "talent:paladin.protection.improved_righteous_fury",
+      "spec": "spec:paladin.protection",
+      "tier": 15,
+      "name": "Improved Righteous Fury",
+      "icon": "Spell_Holy_SealOfFury",
+      "description": "Threat generated increased by 15%.",
+      "grant": {
+        "aura": "aura:talent.paladin.improved_righteous_fury"
+      }
+    },
+    {
+      "id": "talent:paladin.protection.shield_specialization",
+      "spec": "spec:paladin.protection",
+      "tier": 15,
+      "name": "Shield Specialization",
+      "icon": "INV_Shield_06",
+      "description": "Physical damage taken reduced by 3%.",
+      "grant": {
+        "aura": "aura:talent.paladin.shield_specialization"
+      }
+    },
+    {
+      "id": "talent:paladin.protection.improved_hand_of_reckoning",
+      "spec": "spec:paladin.protection",
+      "tier": 20,
+      "name": "Improved Hand of Reckoning",
+      "icon": "Spell_Holy_UnyieldingFaith",
+      "description": "Taunt cooldowns reduced by 20%.",
+      "grant": {
+        "aura": "aura:talent.paladin.improved_hand_of_reckoning"
+      }
+    },
+    {
+      "id": "talent:paladin.protection.precision",
+      "spec": "spec:paladin.protection",
+      "tier": 20,
+      "name": "Precision",
+      "icon": "Ability_Rogue_Ambush",
+      "description": "Melee critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.paladin.precision"
+      }
+    },
+    {
+      "id": "talent:paladin.protection.blessed_life",
+      "spec": "spec:paladin.protection",
+      "tier": 25,
+      "name": "Blessed Life",
+      "icon": "Spell_Holy_BlessedLife",
+      "description": "Damage taken reduced by 5%.",
+      "grant": {
+        "aura": "aura:talent.paladin.blessed_life"
+      }
+    },
+    {
+      "id": "talent:paladin.protection.reckoning",
+      "spec": "spec:paladin.protection",
+      "tier": 25,
+      "name": "Reckoning",
+      "icon": "Spell_Holy_BlessingOfStrength",
+      "description": "Holy damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.paladin.reckoning"
+      }
+    },
+    {
+      "id": "talent:paladin.holy.divine_intellect",
+      "spec": "spec:paladin.holy",
+      "tier": 10,
+      "name": "Divine Intellect",
+      "icon": "Spell_Nature_Sleep",
+      "description": "Maximum resource increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.paladin.divine_intellect"
+      }
+    },
+    {
+      "id": "talent:paladin.holy.healing_light",
+      "spec": "spec:paladin.holy",
+      "tier": 10,
+      "name": "Healing Light",
+      "icon": "Spell_Holy_HolyBolt",
+      "description": "Healing done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.paladin.healing_light"
+      }
+    },
+    {
+      "id": "talent:paladin.holy.illumination",
+      "spec": "spec:paladin.holy",
+      "tier": 15,
+      "name": "Illumination",
+      "icon": "Spell_Holy_GreaterHeal",
+      "description": "Healing spells cost 10% less.",
+      "grant": {
+        "aura": "aura:talent.paladin.illumination"
+      }
+    },
+    {
+      "id": "talent:paladin.holy.holy_power",
+      "spec": "spec:paladin.holy",
+      "tier": 15,
+      "name": "Holy Power",
+      "icon": "Spell_Holy_Power",
+      "description": "Critical heal chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.paladin.holy_power"
+      }
+    },
+    {
+      "id": "talent:paladin.holy.spiritual_focus",
+      "spec": "spec:paladin.holy",
+      "tier": 20,
+      "name": "Spiritual Focus",
+      "icon": "Spell_Arcane_Blink",
+      "description": "Healing spells cast time reduced by 10%.",
+      "grant": {
+        "aura": "aura:talent.paladin.spiritual_focus"
+      }
+    },
+    {
+      "id": "talent:paladin.holy.unyielding_faith",
+      "spec": "spec:paladin.holy",
+      "tier": 20,
+      "name": "Unyielding Faith",
+      "icon": "Spell_Holy_UnyieldingFaith",
+      "description": "Health increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.paladin.unyielding_faith"
+      }
+    },
+    {
+      "id": "talent:paladin.holy.holy_guidance",
+      "spec": "spec:paladin.holy",
+      "tier": 25,
+      "name": "Holy Guidance",
+      "icon": "Spell_Holy_SpiritualGuidence",
+      "description": "Spell power increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.paladin.holy_guidance"
+      }
+    },
+    {
+      "id": "talent:paladin.holy.divine_light",
+      "spec": "spec:paladin.holy",
+      "tier": 25,
+      "name": "Divine Light",
+      "icon": "Spell_Holy_SearingLight",
+      "description": "Healing done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.paladin.divine_light"
+      }
+    },
+    {
+      "id": "talent:paladin.retribution.benediction",
+      "spec": "spec:paladin.retribution",
+      "tier": 10,
+      "name": "Benediction",
+      "icon": "Spell_Frost_WindWalkOn",
+      "description": "Abilities cost 10% less.",
+      "grant": {
+        "aura": "aura:talent.paladin.benediction"
+      }
+    },
+    {
+      "id": "talent:paladin.retribution.conviction",
+      "spec": "spec:paladin.retribution",
+      "tier": 10,
+      "name": "Conviction",
+      "icon": "Spell_Holy_RetributionAura",
+      "description": "Melee critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.paladin.conviction"
+      }
+    },
+    {
+      "id": "talent:paladin.retribution.two_handed_weapon_specialization",
+      "spec": "spec:paladin.retribution",
+      "tier": 15,
+      "name": "Two-Handed Weapon Specialization",
+      "icon": "INV_Hammer_04",
+      "description": "Physical damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.paladin.two_handed_weapon_specialization"
+      }
+    },
+    {
+      "id": "talent:paladin.retribution.vengeance",
+      "spec": "spec:paladin.retribution",
+      "tier": 15,
+      "name": "Vengeance",
+      "icon": "Ability_Racial_Avatar",
+      "description": "Holy damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.paladin.vengeance"
+      }
+    },
+    {
+      "id": "talent:paladin.retribution.sanctity",
+      "spec": "spec:paladin.retribution",
+      "tier": 20,
+      "name": "Sanctity",
+      "icon": "Spell_Holy_MindVision",
+      "description": "Holy damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.paladin.sanctity"
+      }
+    },
+    {
+      "id": "talent:paladin.retribution.pursuit_of_justice",
+      "spec": "spec:paladin.retribution",
+      "tier": 20,
+      "name": "Pursuit of Justice",
+      "icon": "Spell_Holy_PersuitofJustice",
+      "description": "Action speed increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.paladin.pursuit_of_justice"
+      }
+    },
+    {
+      "id": "talent:paladin.retribution.crusaders_zeal",
+      "spec": "spec:paladin.retribution",
+      "tier": 25,
+      "name": "Crusader's Zeal",
+      "icon": "Spell_Holy_CrusaderStrike",
+      "description": "Damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.paladin.crusaders_zeal"
+      }
+    },
+    {
+      "id": "talent:paladin.retribution.divine_strength",
+      "spec": "spec:paladin.retribution",
+      "tier": 25,
+      "name": "Divine Strength",
+      "icon": "Ability_GolemThunderClap",
+      "description": "Attack power increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.paladin.divine_strength"
+      }
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "kind": "talent",
+  "items": [
+    {
+      "id": "talent:rogue.combat.precision",
+      "spec": "spec:rogue.combat",
+      "tier": 10,
+      "name": "Precision",
+      "icon": "Ability_Marksmanship",
+      "description": "Melee critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.rogue.precision"
+      }
+    },
+    {
+      "id": "talent:rogue.combat.improved_sinister_strike",
+      "spec": "spec:rogue.combat",
+      "tier": 10,
+      "name": "Improved Sinister Strike",
+      "icon": "Spell_Shadow_RitualOfSacrifice",
+      "description": "Melee abilities cost 10% less.",
+      "grant": {
+        "aura": "aura:talent.rogue.improved_sinister_strike"
+      }
+    },
+    {
+      "id": "talent:rogue.combat.dual_wield_specialization",
+      "spec": "spec:rogue.combat",
+      "tier": 15,
+      "name": "Dual Wield Specialization",
+      "icon": "Ability_DualWield",
+      "description": "Physical damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.rogue.dual_wield_specialization"
+      }
+    },
+    {
+      "id": "talent:rogue.combat.lightning_reflexes",
+      "spec": "spec:rogue.combat",
+      "tier": 15,
+      "name": "Lightning Reflexes",
+      "icon": "Spell_Nature_Invisibilty",
+      "description": "Physical damage taken reduced by 3%.",
+      "grant": {
+        "aura": "aura:talent.rogue.lightning_reflexes"
+      }
+    },
+    {
+      "id": "talent:rogue.combat.weapon_expertise",
+      "spec": "spec:rogue.combat",
+      "tier": 20,
+      "name": "Weapon Expertise",
+      "icon": "Ability_Rogue_SinisterCalling",
+      "description": "Melee critical strike chance increased by 4%.",
+      "grant": {
+        "aura": "aura:talent.rogue.weapon_expertise"
+      }
+    },
+    {
+      "id": "talent:rogue.combat.endurance",
+      "spec": "spec:rogue.combat",
+      "tier": 20,
+      "name": "Endurance",
+      "icon": "Spell_Shadow_ShadowWard",
+      "description": "Defensive abilities cooldowns reduced by 20%.",
+      "grant": {
+        "aura": "aura:talent.rogue.endurance"
+      }
+    },
+    {
+      "id": "talent:rogue.combat.surprise_attacks",
+      "spec": "spec:rogue.combat",
+      "tier": 25,
+      "name": "Surprise Attacks",
+      "icon": "Ability_Rogue_SurpriseAttack",
+      "description": "Physical damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.rogue.surprise_attacks"
+      }
+    },
+    {
+      "id": "talent:rogue.combat.relentless_strikes",
+      "spec": "spec:rogue.combat",
+      "tier": 25,
+      "name": "Relentless Strikes",
+      "icon": "Ability_Warrior_DecisiveStrike",
+      "description": "Action speed increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.rogue.relentless_strikes"
+      }
+    }
+  ]
+}

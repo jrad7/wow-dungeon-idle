@@ -3,5 +3,5 @@
   "version": 1,
   "name": "WoW Dungeon Idle base content",
   "min_sim_version": 1,
-  "description": "Shipped content pack (spec 09). Phase 1 minimal set: Protection Warrior, Holy Priest, Fire Mage, Ragefire Chasm with placeholder creatures."
+  "description": "Shipped content pack (spec 09). Phase 1 set: the nine v1 classes and their sixteen specs, Ragefire Chasm with placeholder creatures."
 }

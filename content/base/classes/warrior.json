@@ -316,6 +316,39 @@
             "talent:warrior.protection.improved_taunt",
             "talent:warrior.protection.vitality"
           ]
+        },
+        {
+          "id": "spec:warrior.fury",
+          "name": "Fury",
+          "role": "dps",
+          "icon": "Ability_Warrior_InnerRage",
+          "kit": [
+            "ability:warrior.battle_shout",
+            "ability:warrior.heroic_strike",
+            "ability:warrior.rend",
+            "ability:warrior.bloodrage",
+            "ability:warrior.cleave",
+            "ability:warrior.execute"
+          ],
+          "gambits": "gambit:warrior.fury.default",
+          "stat_weights": {
+            "attack_power": 100,
+            "crit_bp": 50,
+            "health": 20
+          },
+          "gen_weight": 100,
+          "starter_slots": [
+            "main_hand",
+            "off_hand",
+            "chest",
+            "legs"
+          ],
+          "default_talents": [
+            "talent:warrior.fury.cruelty",
+            "talent:warrior.fury.enrage",
+            "talent:warrior.fury.flurry",
+            "talent:warrior.fury.bloodthirst"
+          ]
         }
       ],
       "notes": "Base stats are placeholder linear curves (task 1.1.3); first balance pass is task 1.10.4."

@@ -265,11 +265,21 @@ fn plan_selection() {
         .history
         .iter()
         .any(|r| r.cleared);
+    // The roster's best five by item score, ties in roster order.
+    let guild = g.state.guild.as_ref().unwrap();
+    let mut best: Vec<(i64, HeroId)> = guild
+        .roster
+        .iter()
+        .map(|id| (loot::equip::hero_score(&g.content, &guild.heroes[id]), *id))
+        .collect();
+    best.sort_by_key(|&(score, _)| std::cmp::Reverse(score));
+    let best: Vec<HeroId> = best.into_iter().take(5).map(|(_, id)| id).collect();
+    assert!(best.contains(&HeroId(1)));
     assert_eq!(
         plan_command(&g),
         cleared.then(|| Command::StartRun {
             dungeon: rfc.clone(),
-            guild_members: vec![HeroId(1)],
+            guild_members: best,
             modifiers: vec![],
         })
     );

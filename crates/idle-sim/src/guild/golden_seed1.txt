@@ -1,10 +1,9 @@
-1 Burzna race:orc spec:warrior.protection L13 Uncommon ["trait:racial.blood_fury", "trait:quick_learner"] Appearance { gender: 1, skin: 6, face: 0, hair_style: 4, hair_color: 1, facial_feature: 0 }
-2 Lenaria race:undead spec:priest.holy L13 Uncommon ["trait:racial.will_of_the_forsaken", "trait:coward"] Appearance { gender: 1, skin: 2, face: 8, hair_style: 9, hair_color: 0, facial_feature: 6 }
-3 Vorric race:undead spec:priest.holy L13 Uncommon ["trait:racial.will_of_the_forsaken", "trait:reckless"] Appearance { gender: 0, skin: 4, face: 6, hair_style: 9, hair_color: 9, facial_feature: 11 }
-4 Vormund race:undead spec:mage.fire L13 Uncommon ["trait:racial.will_of_the_forsaken", "trait:quick_learner"] Appearance { gender: 0, skin: 2, face: 9, hair_style: 8, hair_color: 8, facial_feature: 15 }
-5 Zalta race:troll spec:mage.fire L13 Common ["trait:racial.berserking", "trait:frail"] Appearance { gender: 1, skin: 5, face: 4, hair_style: 1, hair_color: 2, facial_feature: 0 }
-6 Bella race:dwarf spec:priest.holy L13 Rare ["trait:racial.stoneform", "trait:reckless", "trait:coward"] Appearance { gender: 1, skin: 1, face: 5, hair_style: 5, hair_color: 1, facial_feature: 10 }
-7 Rondin race:dwarf spec:priest.holy L13 Common ["trait:racial.stoneform", "trait:frail"] Appearance { gender: 0, skin: 6, face: 0, hair_style: 4, hair_color: 3, facial_feature: 4 }
-8 Wizny race:gnome spec:mage.fire L13 Uncommon ["trait:racial.expansive_mind", "trait:greedy"] Appearance { gender: 1, skin: 3, face: 5, hair_style: 3, hair_color: 5, facial_feature: 0 }
-9 Nibka race:gnome spec:mage.fire L15 Uncommon ["trait:racial.expansive_mind", "trait:frail"] Appearance { gender: 1, skin: 1, face: 1, hair_style: 1, hair_color: 8, facial_feature: 6 }
-
+1 Otokan race:tauren spec:druid.feral L13 Uncommon ["trait:racial.endurance", "trait:quick_learner"] Appearance { gender: 0, skin: 4, face: 4, hair_style: 1, hair_color: 0, facial_feature: 3 }
+2 Brakdush race:orc spec:shaman.restoration L13 Common ["trait:racial.blood_fury", "trait:frail"] Appearance { gender: 0, skin: 3, face: 2, hair_style: 0, hair_color: 1, facial_feature: 4 }
+3 Ralias race:undead spec:warlock.affliction L14 Rare ["trait:racial.will_of_the_forsaken", "trait:slow_learner", "trait:loot_magnet"] Appearance { gender: 0, skin: 3, face: 9, hair_style: 7, hair_color: 5, facial_feature: 9 }
+4 Wilra race:undead spec:priest.holy L13 Uncommon ["trait:racial.will_of_the_forsaken", "trait:brave"] Appearance { gender: 1, skin: 4, face: 8, hair_style: 7, hair_color: 9, facial_feature: 7 }
+5 Maiwa race:tauren spec:druid.feral L13 Uncommon ["trait:racial.endurance", "trait:coward"] Appearance { gender: 1, skin: 17, face: 3, hair_style: 1, hair_color: 1, facial_feature: 2 }
+6 Alanis race:night_elf spec:priest.holy L14 Common ["trait:racial.shadowmeld", "trait:eager"] Appearance { gender: 1, skin: 1, face: 2, hair_style: 4, hair_color: 7, facial_feature: 1 }
+7 Shalrion race:night_elf spec:druid.balance L13 Common ["trait:racial.shadowmeld", "trait:slow_learner"] Appearance { gender: 0, skin: 4, face: 8, hair_style: 0, hair_color: 6, facial_feature: 1 }
+8 Alan race:human spec:priest.holy L15 Common ["trait:racial.diplomacy", "trait:reckless"] Appearance { gender: 0, skin: 7, face: 0, hair_style: 4, hair_color: 6, facial_feature: 7 }
+9 Tinkzle race:gnome spec:warlock.affliction L14 Common ["trait:racial.expansive_mind", "trait:frail"] Appearance { gender: 1, skin: 0, face: 3, hair_style: 1, hair_color: 2, facial_feature: 6 }

@@ -1,0 +1,126 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:shaman.mana_spring_totem",
+      "name": "Mana Spring Totem",
+      "icon": "Spell_Nature_ManaRegenTotem",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "run",
+      "unique_group": "totem_water",
+      "modifiers": [
+        {
+          "resource_regen": {
+            "resource": "mana",
+            "per_tick": 3
+          }
+        }
+      ],
+      "tags": [
+        "buff"
+      ]
+    },
+    {
+      "id": "aura:shaman.natures_swiftness",
+      "name": "Nature's Swiftness",
+      "icon": "Spell_Nature_RavenForm",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "modifiers": [
+        {
+          "cast_time_mod": {
+            "ability_tag": "heal",
+            "bp": -10000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:shaman.strength_of_earth_totem",
+      "name": "Strength of Earth Totem",
+      "icon": "Spell_Nature_EarthBindTotem",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "run",
+      "unique_group": "totem_earth",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 1000
+          }
+        }
+      ],
+      "tags": [
+        "buff"
+      ]
+    },
+    {
+      "id": "aura:shaman.stormstrike",
+      "name": "Stormstrike",
+      "icon": "Spell_Holy_SealOfMight",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 120,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "nature",
+            "bp": 2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:shaman.flame_shock",
+      "name": "Flame Shock",
+      "icon": "Spell_Fire_FlameShock",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 120,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "fire",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:shaman.grace_of_air_totem",
+      "name": "Grace of Air Totem",
+      "icon": "Spell_Nature_InvisibilityTotem",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "run",
+      "unique_group": "totem_air",
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "crit_bp",
+            "amount": 300
+          }
+        }
+      ],
+      "tags": [
+        "buff"
+      ]
+    }
+  ]
+}

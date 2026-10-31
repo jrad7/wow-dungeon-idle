@@ -1,0 +1,526 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:druid.strike",
+      "name": "Strike",
+      "icon": "INV_Staff_01",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_2h"
+      }
+    },
+    {
+      "id": "ability:druid.claw",
+      "name": "Claw",
+      "icon": "Ability_Druid_Rake",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_unarmed"
+      }
+    },
+    {
+      "id": "ability:druid.mark_of_the_wild",
+      "name": "Mark of the Wild",
+      "icon": "Spell_Nature_Regeneration",
+      "school": "nature",
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:druid.mark_of_the_wild"
+          }
+        }
+      ],
+      "unlock_level": 2,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]. No cost (spec 05 lists none): all three Druid specs share it, and a Feral (rage) caster cannot pay a mana cost."
+    },
+    {
+      "id": "ability:druid.bear_form",
+      "name": "Bear Form",
+      "icon": "Ability_Racial_BearForm",
+      "school": "nature",
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:druid.bear_form",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Not in spec 05's Feral table: Feral shares the Druid base-stat table (no own armor curve), so the form supplies the tank armor and health."
+    },
+    {
+      "id": "ability:druid.maul",
+      "name": "Maul",
+      "icon": "Ability_Druid_Maul",
+      "school": "physical",
+      "cost": {
+        "resource": "rage",
+        "amount": 150
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power",
+            "threat_bp": 15000
+          }
+        }
+      ],
+      "unlock_level": 4,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_unarmed"
+      }
+    },
+    {
+      "id": "ability:druid.growl",
+      "name": "Growl",
+      "icon": "Ability_Physical_Taunt",
+      "school": "physical",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        "taunt"
+      ],
+      "unlock_level": 6,
+      "tags": [
+        "taunt"
+      ],
+      "visual": {
+        "anim": "battle_roar"
+      }
+    },
+    {
+      "id": "ability:druid.swipe",
+      "name": "Swipe",
+      "icon": "INV_Misc_MonsterClaw_03",
+      "school": "physical",
+      "cost": {
+        "resource": "rage",
+        "amount": 150
+      },
+      "targeting": {
+        "side": {
+          "side": "enemies",
+          "max": 3
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 5000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 12,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_unarmed"
+      }
+    },
+    {
+      "id": "ability:druid.frenzied_regeneration",
+      "name": "Frenzied Regeneration",
+      "icon": "Ability_BullRush",
+      "school": "nature",
+      "cooldown_ticks": 1800,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:druid.frenzied_regeneration",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 16,
+      "tags": [
+        "defensive"
+      ],
+      "visual": {
+        "anim": "battle_roar"
+      }
+    },
+    {
+      "id": "ability:druid.enrage",
+      "name": "Enrage",
+      "icon": "Ability_Druid_Enrage",
+      "school": "physical",
+      "cooldown_ticks": 600,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "modify_resource": {
+            "resource": "rage",
+            "flat": 200,
+            "on": "caster"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:druid.enrage",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 20,
+      "tags": [
+        "utility"
+      ],
+      "visual": {
+        "anim": "battle_roar"
+      }
+    },
+    {
+      "id": "ability:druid.rejuvenation",
+      "name": "Rejuvenation",
+      "icon": "Spell_Nature_Rejuvenation",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:druid.rejuvenation"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal",
+        "hot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:druid.healing_touch",
+      "name": "Healing Touch",
+      "icon": "Spell_Nature_HealingTouch",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1600
+      },
+      "cast_ticks": 30,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 90,
+            "coef_bp": 13000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 4,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:druid.regrowth",
+      "name": "Regrowth",
+      "icon": "Spell_Nature_ResistNature",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1200
+      },
+      "cast_ticks": 20,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 40,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:druid.regrowth"
+          }
+        }
+      ],
+      "unlock_level": 12,
+      "tags": [
+        "heal",
+        "hot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:druid.swiftmend",
+      "name": "Swiftmend",
+      "icon": "INV_Relics_IdolofRejuvenation",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "remove_aura": {
+            "aura": "aura:druid.rejuvenation"
+          }
+        }
+      ],
+      "unlock_level": 22,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      },
+      "notes": "Consumes the target's Rejuvenation; the gambit casts it only on a target that has one."
+    },
+    {
+      "id": "ability:druid.wrath",
+      "name": "Wrath",
+      "icon": "Spell_Nature_AbolishMagic",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 700
+      },
+      "cast_ticks": 15,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 10,
+            "coef_bp": 8000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:druid.moonfire",
+      "name": "Moonfire",
+      "icon": "Spell_Nature_StarFall",
+      "school": "arcane",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 900
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "spell",
+            "coef_bp": 3000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:druid.moonfire"
+          }
+        }
+      ],
+      "unlock_level": 4,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:druid.starfire",
+      "name": "Starfire",
+      "icon": "Spell_Arcane_StarFire",
+      "school": "arcane",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1200
+      },
+      "cast_ticks": 30,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "spell",
+            "coef_bp": 14000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 14,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:druid.insect_swarm",
+      "name": "Insect Swarm",
+      "icon": "Spell_Nature_InsectSwarm",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:druid.insect_swarm"
+          }
+        }
+      ],
+      "unlock_level": 18,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    }
+  ]
+}

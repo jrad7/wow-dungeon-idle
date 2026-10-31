@@ -112,10 +112,11 @@
       "aura": "aura:trait.pyromaniac",
       "filter": {
         "classes": [
-          "class:mage"
+          "class:mage",
+          "class:warlock",
+          "class:shaman"
         ]
-      },
-      "notes": "Spec 07 filter is mage/warlock/shaman; warlock and shaman join with task 1.10.1."
+      }
     },
     {
       "id": "trait:frostbound",
@@ -128,10 +129,10 @@
       "aura": "aura:trait.frostbound",
       "filter": {
         "classes": [
-          "class:mage"
+          "class:mage",
+          "class:shaman"
         ]
-      },
-      "notes": "Spec 07 filter is mage/shaman; shaman joins with task 1.10.1."
+      }
     },
     {
       "id": "trait:steady",

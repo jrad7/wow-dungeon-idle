@@ -1,0 +1,181 @@
+{
+  "kind": "talent",
+  "items": [
+    {
+      "id": "talent:shaman.restoration.tidal_focus",
+      "spec": "spec:shaman.restoration",
+      "tier": 10,
+      "name": "Tidal Focus",
+      "icon": "Spell_Frost_ManaRecharge",
+      "description": "Healing spells cost 10% less.",
+      "grant": {
+        "aura": "aura:talent.shaman.tidal_focus"
+      }
+    },
+    {
+      "id": "talent:shaman.restoration.improved_healing_wave",
+      "spec": "spec:shaman.restoration",
+      "tier": 10,
+      "name": "Improved Healing Wave",
+      "icon": "Spell_Nature_MagicImmunity",
+      "description": "Healing spells cast time reduced by 10%.",
+      "grant": {
+        "aura": "aura:talent.shaman.improved_healing_wave"
+      }
+    },
+    {
+      "id": "talent:shaman.restoration.tidal_mastery",
+      "spec": "spec:shaman.restoration",
+      "tier": 15,
+      "name": "Tidal Mastery",
+      "icon": "Spell_Nature_Tranquility",
+      "description": "Critical heal chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.shaman.tidal_mastery"
+      }
+    },
+    {
+      "id": "talent:shaman.restoration.healing_focus",
+      "spec": "spec:shaman.restoration",
+      "tier": 15,
+      "name": "Healing Focus",
+      "icon": "Spell_Nature_HealingWaveLesser",
+      "description": "Health increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.shaman.healing_focus"
+      }
+    },
+    {
+      "id": "talent:shaman.restoration.purification",
+      "spec": "spec:shaman.restoration",
+      "tier": 20,
+      "name": "Purification",
+      "icon": "Spell_Frost_WizardMark",
+      "description": "Healing done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.shaman.purification"
+      }
+    },
+    {
+      "id": "talent:shaman.restoration.restorative_totems",
+      "spec": "spec:shaman.restoration",
+      "tier": 20,
+      "name": "Restorative Totems",
+      "icon": "Spell_Nature_ManaRegenTotem",
+      "description": "Regenerates 1 mana per tick in combat.",
+      "grant": {
+        "aura": "aura:talent.shaman.restorative_totems"
+      }
+    },
+    {
+      "id": "talent:shaman.restoration.natures_guidance",
+      "spec": "spec:shaman.restoration",
+      "tier": 25,
+      "name": "Nature's Guidance",
+      "icon": "Spell_Frost_Stun",
+      "description": "Spell power increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.shaman.natures_guidance"
+      }
+    },
+    {
+      "id": "talent:shaman.restoration.ancestral_knowledge",
+      "spec": "spec:shaman.restoration",
+      "tier": 25,
+      "name": "Ancestral Knowledge",
+      "icon": "Spell_Shadow_GrimWard",
+      "description": "Maximum resource increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.shaman.ancestral_knowledge"
+      }
+    },
+    {
+      "id": "talent:shaman.enhancement.thundering_strikes",
+      "spec": "spec:shaman.enhancement",
+      "tier": 10,
+      "name": "Thundering Strikes",
+      "icon": "Ability_ThunderBolt",
+      "description": "Melee critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.shaman.thundering_strikes"
+      }
+    },
+    {
+      "id": "talent:shaman.enhancement.ancestral_knowledge",
+      "spec": "spec:shaman.enhancement",
+      "tier": 10,
+      "name": "Ancestral Knowledge",
+      "icon": "Spell_Shadow_GrimWard",
+      "description": "Maximum resource increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.shaman.ancestral_knowledge"
+      }
+    },
+    {
+      "id": "talent:shaman.enhancement.enhancing_totems",
+      "spec": "spec:shaman.enhancement",
+      "tier": 15,
+      "name": "Enhancing Totems",
+      "icon": "Spell_Nature_EarthBindTotem",
+      "description": "Attack power increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.shaman.enhancing_totems"
+      }
+    },
+    {
+      "id": "talent:shaman.enhancement.elemental_weapons",
+      "spec": "spec:shaman.enhancement",
+      "tier": 15,
+      "name": "Elemental Weapons",
+      "icon": "Spell_Fire_FlameTounge",
+      "description": "Nature damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.shaman.elemental_weapons"
+      }
+    },
+    {
+      "id": "talent:shaman.enhancement.flurry",
+      "spec": "spec:shaman.enhancement",
+      "tier": 20,
+      "name": "Flurry",
+      "icon": "Ability_GhoulFrenzy",
+      "description": "Action speed increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.shaman.flurry"
+      }
+    },
+    {
+      "id": "talent:shaman.enhancement.toughness",
+      "spec": "spec:shaman.enhancement",
+      "tier": 20,
+      "name": "Toughness",
+      "icon": "Spell_Holy_Devotion",
+      "description": "Armor increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.shaman.toughness"
+      }
+    },
+    {
+      "id": "talent:shaman.enhancement.weapon_mastery",
+      "spec": "spec:shaman.enhancement",
+      "tier": 25,
+      "name": "Weapon Mastery",
+      "icon": "Ability_Hunter_SwiftStrike",
+      "description": "Physical damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.shaman.weapon_mastery"
+      }
+    },
+    {
+      "id": "talent:shaman.enhancement.elemental_devastation",
+      "spec": "spec:shaman.enhancement",
+      "tier": 25,
+      "name": "Elemental Devastation",
+      "icon": "Spell_Fire_ElementalDevastation",
+      "description": "Critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.shaman.elemental_devastation"
+      }
+    }
+  ]
+}

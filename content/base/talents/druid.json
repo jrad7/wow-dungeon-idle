@@ -1,0 +1,269 @@
+{
+  "kind": "talent",
+  "items": [
+    {
+      "id": "talent:druid.feral.thick_hide",
+      "spec": "spec:druid.feral",
+      "tier": 10,
+      "name": "Thick Hide",
+      "icon": "INV_Misc_Pelt_Bear_03",
+      "description": "Armor increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.druid.thick_hide"
+      }
+    },
+    {
+      "id": "talent:druid.feral.ferocity",
+      "spec": "spec:druid.feral",
+      "tier": 10,
+      "name": "Ferocity",
+      "icon": "Ability_Hunter_Pet_Hyena",
+      "description": "Melee abilities cost 10% less.",
+      "grant": {
+        "aura": "aura:talent.druid.ferocity"
+      }
+    },
+    {
+      "id": "talent:druid.feral.feral_instinct",
+      "spec": "spec:druid.feral",
+      "tier": 15,
+      "name": "Feral Instinct",
+      "icon": "Ability_Ambush",
+      "description": "Threat generated increased by 15%.",
+      "grant": {
+        "aura": "aura:talent.druid.feral_instinct"
+      }
+    },
+    {
+      "id": "talent:druid.feral.sharpened_claws",
+      "spec": "spec:druid.feral",
+      "tier": 15,
+      "name": "Sharpened Claws",
+      "icon": "INV_Misc_MonsterClaw_04",
+      "description": "Melee critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.druid.sharpened_claws"
+      }
+    },
+    {
+      "id": "talent:druid.feral.heart_of_the_wild",
+      "spec": "spec:druid.feral",
+      "tier": 20,
+      "name": "Heart of the Wild",
+      "icon": "Spell_Holy_BlessingOfAgility",
+      "description": "Health increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.druid.heart_of_the_wild"
+      }
+    },
+    {
+      "id": "talent:druid.feral.predatory_strikes",
+      "spec": "spec:druid.feral",
+      "tier": 20,
+      "name": "Predatory Strikes",
+      "icon": "Ability_Hunter_Pet_Cat",
+      "description": "Attack power increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.druid.predatory_strikes"
+      }
+    },
+    {
+      "id": "talent:druid.feral.survival_of_the_fittest",
+      "spec": "spec:druid.feral",
+      "tier": 25,
+      "name": "Survival of the Fittest",
+      "icon": "Ability_Druid_Enrage",
+      "description": "Physical damage taken reduced by 4%.",
+      "grant": {
+        "aura": "aura:talent.druid.survival_of_the_fittest"
+      }
+    },
+    {
+      "id": "talent:druid.feral.primal_fury",
+      "spec": "spec:druid.feral",
+      "tier": 25,
+      "name": "Primal Fury",
+      "icon": "Ability_Racial_Cannibalize",
+      "description": "Physical damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.druid.primal_fury"
+      }
+    },
+    {
+      "id": "talent:druid.restoration.gift_of_nature",
+      "spec": "spec:druid.restoration",
+      "tier": 10,
+      "name": "Gift of Nature",
+      "icon": "Spell_Nature_ProtectionformNature",
+      "description": "Healing done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.druid.gift_of_nature"
+      }
+    },
+    {
+      "id": "talent:druid.restoration.furor",
+      "spec": "spec:druid.restoration",
+      "tier": 10,
+      "name": "Furor",
+      "icon": "Spell_Holy_BlessingOfStamina",
+      "description": "Maximum resource increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.druid.furor"
+      }
+    },
+    {
+      "id": "talent:druid.restoration.improved_healing_touch",
+      "spec": "spec:druid.restoration",
+      "tier": 15,
+      "name": "Improved Healing Touch",
+      "icon": "Spell_Nature_HealingTouch",
+      "description": "Healing spells cast time reduced by 10%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_healing_touch"
+      }
+    },
+    {
+      "id": "talent:druid.restoration.intensity",
+      "spec": "spec:druid.restoration",
+      "tier": 15,
+      "name": "Intensity",
+      "icon": "Spell_Frost_WindWalkOn",
+      "description": "Regenerates 1 mana per tick in combat.",
+      "grant": {
+        "aura": "aura:talent.druid.intensity"
+      }
+    },
+    {
+      "id": "talent:druid.restoration.tranquil_spirit",
+      "spec": "spec:druid.restoration",
+      "tier": 20,
+      "name": "Tranquil Spirit",
+      "icon": "Spell_Holy_ElunesGrace",
+      "description": "Healing spells cost 10% less.",
+      "grant": {
+        "aura": "aura:talent.druid.tranquil_spirit"
+      }
+    },
+    {
+      "id": "talent:druid.restoration.natures_focus",
+      "spec": "spec:druid.restoration",
+      "tier": 20,
+      "name": "Nature's Focus",
+      "icon": "Spell_Nature_HealingWaveGreater",
+      "description": "Health increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.druid.natures_focus"
+      }
+    },
+    {
+      "id": "talent:druid.restoration.improved_regrowth",
+      "spec": "spec:druid.restoration",
+      "tier": 25,
+      "name": "Improved Regrowth",
+      "icon": "Spell_Nature_ResistNature",
+      "description": "Critical heal chance increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_regrowth"
+      }
+    },
+    {
+      "id": "talent:druid.restoration.natural_perfection",
+      "spec": "spec:druid.restoration",
+      "tier": 25,
+      "name": "Natural Perfection",
+      "icon": "Ability_Druid_NaturalPerfection",
+      "description": "Damage taken reduced by 3%.",
+      "grant": {
+        "aura": "aura:talent.druid.natural_perfection"
+      }
+    },
+    {
+      "id": "talent:druid.balance.improved_wrath",
+      "spec": "spec:druid.balance",
+      "tier": 10,
+      "name": "Improved Wrath",
+      "icon": "Spell_Nature_AbolishMagic",
+      "description": "Spells cast time reduced by 5%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_wrath"
+      }
+    },
+    {
+      "id": "talent:druid.balance.moonglow",
+      "spec": "spec:druid.balance",
+      "tier": 10,
+      "name": "Moonglow",
+      "icon": "Spell_Nature_Sentinal",
+      "description": "Spells cost 10% less.",
+      "grant": {
+        "aura": "aura:talent.druid.moonglow"
+      }
+    },
+    {
+      "id": "talent:druid.balance.vengeance",
+      "spec": "spec:druid.balance",
+      "tier": 15,
+      "name": "Vengeance",
+      "icon": "Spell_Nature_Purge",
+      "description": "Spell critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.druid.vengeance"
+      }
+    },
+    {
+      "id": "talent:druid.balance.moonfury",
+      "spec": "spec:druid.balance",
+      "tier": 15,
+      "name": "Moonfury",
+      "icon": "Spell_Nature_MoonGlow",
+      "description": "Arcane damage done increased by 5%; Nature damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.druid.moonfury"
+      }
+    },
+    {
+      "id": "talent:druid.balance.natures_grace",
+      "spec": "spec:druid.balance",
+      "tier": 20,
+      "name": "Nature's Grace",
+      "icon": "Spell_Nature_NaturesBlessing",
+      "description": "A critical strike makes the next spells cast 30% faster for 3 seconds.",
+      "grant": {
+        "aura": "aura:talent.druid.natures_grace"
+      }
+    },
+    {
+      "id": "talent:druid.balance.natural_weapons",
+      "spec": "spec:druid.balance",
+      "tier": 20,
+      "name": "Natural Weapons",
+      "icon": "INV_Staff_01",
+      "description": "Damage done increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.druid.natural_weapons"
+      }
+    },
+    {
+      "id": "talent:druid.balance.balance_of_power",
+      "spec": "spec:druid.balance",
+      "tier": 25,
+      "name": "Balance of Power",
+      "icon": "Ability_Druid_BalanceofPower",
+      "description": "Spell critical strike chance increased by 4%.",
+      "grant": {
+        "aura": "aura:talent.druid.balance_of_power"
+      }
+    },
+    {
+      "id": "talent:druid.balance.wrath_of_cenarius",
+      "spec": "spec:druid.balance",
+      "tier": 25,
+      "name": "Wrath of Cenarius",
+      "icon": "Ability_Druid_TwilightsWrath",
+      "description": "Spell power increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.druid.wrath_of_cenarius"
+      }
+    }
+  ]
+}

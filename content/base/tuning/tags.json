@@ -8,6 +8,7 @@
         "basic_attack",
         "buff",
         "consumable",
+        "curse",
         "cursed",
         "defensive",
         "dot",

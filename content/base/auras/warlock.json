@@ -1,0 +1,79 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:warlock.corruption",
+      "name": "Corruption",
+      "icon": "Spell_Shadow_AbominationExplosion",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 180,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "shadow",
+              "kind": "spell",
+              "coef_bp": 1800,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:warlock.curse_of_agony",
+      "name": "Curse of Agony",
+      "icon": "Spell_Shadow_CurseOfSargeras",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 240,
+      "dispellable": true,
+      "unique_group": "curse",
+      "periodic": {
+        "every_ticks": 20,
+        "effects": [
+          {
+            "damage": {
+              "school": "shadow",
+              "kind": "spell",
+              "coef_bp": 1200,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 05 simplification: a flat 12% SP every 20 ticks instead of a ramp."
+    },
+    {
+      "id": "aura:warlock.curse_of_weakness",
+      "name": "Curse of Weakness",
+      "icon": "Spell_Shadow_CurseOfMannoroth",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "unique_group": "curse",
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -1000
+          }
+        }
+      ]
+    }
+  ]
+}

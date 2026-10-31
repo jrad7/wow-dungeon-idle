@@ -216,8 +216,8 @@ fn create_hero_validation() {
             CommandError::UnknownContent("class:bard".into()),
         ),
         (
-            create("Grom", "race:orc", warrior.0, "spec:warrior.fury", ok),
-            CommandError::UnknownContent("spec:warrior.fury".into()),
+            create("Grom", "race:orc", warrior.0, "spec:warrior.arms", ok),
+            CommandError::UnknownContent("spec:warrior.arms".into()),
         ),
         (
             create("Grom", "race:orc", "class:mage", "spec:mage.fire", ok),

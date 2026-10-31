@@ -1,0 +1,227 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:hunter.auto_shot",
+      "name": "Auto Shot",
+      "icon": "Ability_Whirlwind",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "ranged",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "ranged"
+      ],
+      "visual": {
+        "anim": "attack_ranged"
+      }
+    },
+    {
+      "id": "ability:hunter.aspect_of_the_hawk",
+      "name": "Aspect of the Hawk",
+      "icon": "Spell_Nature_RavenForm",
+      "school": "nature",
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:hunter.aspect_of_the_hawk",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:hunter.hunters_mark",
+      "name": "Hunter's Mark",
+      "icon": "Ability_Hunter_SniperShot",
+      "school": "arcane",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 400
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:hunter.hunters_mark"
+          }
+        }
+      ],
+      "unlock_level": 2,
+      "tags": [
+        "utility"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      },
+      "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]."
+    },
+    {
+      "id": "ability:hunter.arcane_shot",
+      "name": "Arcane Shot",
+      "icon": "Ability_ImpalingBolt",
+      "school": "arcane",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 600
+      },
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "ranged",
+            "coef_bp": 6000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "spell",
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 4,
+      "tags": [
+        "ranged"
+      ],
+      "visual": {
+        "anim": "attack_ranged"
+      },
+      "notes": "Spec 05: arcane 50% SP + 60% AP, as two damage effects (one per scaling)."
+    },
+    {
+      "id": "ability:hunter.serpent_sting",
+      "name": "Serpent Sting",
+      "icon": "Ability_Hunter_Quickshot",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:hunter.serpent_sting"
+          }
+        }
+      ],
+      "unlock_level": 6,
+      "tags": [
+        "ranged",
+        "dot"
+      ],
+      "visual": {
+        "anim": "attack_ranged"
+      }
+    },
+    {
+      "id": "ability:hunter.multi_shot",
+      "name": "Multi-Shot",
+      "icon": "Ability_UpgradeMoonGlaive",
+      "school": "physical",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1200
+      },
+      "cooldown_ticks": 100,
+      "targeting": {
+        "side": {
+          "side": "enemies",
+          "max": 3
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "ranged",
+            "coef_bp": 8000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 18,
+      "tags": [
+        "ranged",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_ranged"
+      }
+    },
+    {
+      "id": "ability:hunter.aimed_shot",
+      "name": "Aimed Shot",
+      "icon": "INV_Spear_07",
+      "school": "physical",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "cast_ticks": 30,
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "ranged",
+            "coef_bp": 18000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 20,
+      "tags": [
+        "ranged"
+      ],
+      "visual": {
+        "anim": "attack_ranged"
+      }
+    }
+  ]
+}

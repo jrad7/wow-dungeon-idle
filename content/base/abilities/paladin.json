@@ -1,0 +1,596 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:paladin.strike",
+      "name": "Strike",
+      "icon": "INV_Mace_01",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:paladin.devotion_aura",
+      "name": "Devotion Aura",
+      "icon": "Spell_Holy_DevotionAura",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 500
+      },
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:paladin.devotion_aura"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:paladin.holy_strike",
+      "name": "Holy Strike",
+      "icon": "Spell_Holy_HolySmite",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 600
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "melee",
+            "coef_bp": 8000,
+            "scaling": "attack_power",
+            "threat_bp": 15000
+          }
+        }
+      ],
+      "unlock_level": 4,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:paladin.hand_of_reckoning",
+      "name": "Hand of Reckoning",
+      "icon": "Spell_Holy_UnyieldingFaith",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 500
+      },
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        "taunt"
+      ],
+      "unlock_level": 6,
+      "tags": [
+        "taunt"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      },
+      "notes": "Spec 05 lists level 8; moved to 6 because a tank's taunt unlocks by level 6 [ABIL-040]."
+    },
+    {
+      "id": "ability:paladin.holy_shield",
+      "name": "Holy Shield",
+      "icon": "Spell_Holy_BlessingOfProtection",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "cooldown_ticks": 100,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:paladin.holy_shield",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 12,
+      "tags": [
+        "defensive"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:paladin.holy_shield_burn",
+      "name": "Holy Shield",
+      "icon": "Spell_Holy_BlessingOfProtection",
+      "school": "holy",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "spell",
+            "coef_bp": 2000,
+            "scaling": "spell_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "notes": "Triggered by aura:paladin.holy_shield on the attacker."
+    },
+    {
+      "id": "ability:paladin.consecration",
+      "name": "Consecration",
+      "icon": "Spell_Holy_InnerFire",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1500
+      },
+      "cooldown_ticks": 80,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:paladin.consecration"
+          }
+        }
+      ],
+      "unlock_level": 18,
+      "tags": [
+        "spell",
+        "aoe",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:paladin.lay_on_hands",
+      "name": "Lay on Hands",
+      "icon": "Spell_Holy_LayOnHands",
+      "school": "holy",
+      "cooldown_ticks": 3000,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "coef_bp": 50000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 22,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      },
+      "notes": "Spec 05 starting approximation: Heal 100% SP x5."
+    },
+    {
+      "id": "ability:paladin.blessing_of_kings",
+      "name": "Blessing of Kings",
+      "icon": "Spell_Magic_MageArmor",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:paladin.blessing_of_kings"
+          }
+        }
+      ],
+      "unlock_level": 2,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]."
+    },
+    {
+      "id": "ability:paladin.flash_of_light",
+      "name": "Flash of Light",
+      "icon": "Spell_Holy_FlashHeal",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 700
+      },
+      "cast_ticks": 15,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 30,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:paladin.holy_light",
+      "name": "Holy Light",
+      "icon": "Spell_Holy_HolyBolt",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1400
+      },
+      "cast_ticks": 25,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 80,
+            "coef_bp": 12000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 6,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:paladin.blessing_of_wisdom",
+      "name": "Blessing of Wisdom",
+      "icon": "Spell_Holy_SealOfWisdom",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:paladin.blessing_of_wisdom"
+          }
+        }
+      ],
+      "unlock_level": 10,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:paladin.divine_favor",
+      "name": "Divine Favor",
+      "icon": "Spell_Holy_Heal",
+      "school": "holy",
+      "cooldown_ticks": 1200,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:paladin.divine_favor",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 20,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:paladin.blessing_of_might",
+      "name": "Blessing of Might",
+      "icon": "Spell_Holy_FistOfJustice",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:paladin.blessing_of_might"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:paladin.judgement",
+      "name": "Judgement",
+      "icon": "Spell_Holy_RighteousFury",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 600
+      },
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "spell",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 4,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:paladin.seal_of_command",
+      "name": "Seal of Command",
+      "icon": "Ability_Warrior_InnerRage",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 400
+      },
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:paladin.seal_of_command",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 8,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:paladin.seal_of_command_strike",
+      "name": "Seal of Command",
+      "icon": "Ability_Warrior_InnerRage",
+      "school": "holy",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "melee",
+            "coef_bp": 7000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "notes": "Triggered by aura:paladin.seal_of_command on the unit hit."
+    },
+    {
+      "id": "ability:paladin.crusader_strike",
+      "name": "Crusader Strike",
+      "icon": "Spell_Holy_CrusaderStrike",
+      "school": "physical",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 500
+      },
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 11000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 12,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:paladin.exorcism",
+      "name": "Exorcism",
+      "icon": "Spell_Holy_Excorcism_02",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "spell",
+            "coef_bp": 15000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 18,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:paladin.hammer_of_wrath",
+      "name": "Hammer of Wrath",
+      "icon": "Ability_ThunderClap",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "spell",
+            "coef_bp": 20000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 24,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    }
+  ]
+}

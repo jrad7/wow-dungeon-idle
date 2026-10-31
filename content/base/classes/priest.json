@@ -326,6 +326,40 @@
             "talent:priest.holy.mental_agility",
             "talent:priest.holy.empowered_healing"
           ]
+        },
+        {
+          "id": "spec:priest.shadow",
+          "name": "Shadow",
+          "role": "dps",
+          "icon": "Spell_Shadow_ShadowWordPain",
+          "kit": [
+            "ability:priest.power_word_fortitude",
+            "ability:priest.smite",
+            "ability:priest.shadow_word_pain",
+            "ability:priest.mind_blast",
+            "ability:priest.devouring_plague",
+            "ability:priest.vampiric_embrace"
+          ],
+          "gambits": "gambit:priest.shadow.default",
+          "stat_weights": {
+            "spell_power": 100,
+            "crit_bp": 50,
+            "resource_max": 30,
+            "health": 20
+          },
+          "gen_weight": 100,
+          "starter_slots": [
+            "main_hand",
+            "ranged",
+            "chest",
+            "legs"
+          ],
+          "default_talents": [
+            "talent:priest.shadow.spirit_tap",
+            "talent:priest.shadow.darkness",
+            "talent:priest.shadow.blackout",
+            "talent:priest.shadow.shadowform"
+          ]
         }
       ],
       "notes": "Base stats are placeholder linear curves (task 1.1.3); first balance pass is task 1.10.4."

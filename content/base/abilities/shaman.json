@@ -1,0 +1,395 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:shaman.strike",
+      "name": "Strike",
+      "icon": "INV_Mace_01",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:shaman.healing_wave",
+      "name": "Healing Wave",
+      "icon": "Spell_Nature_MagicImmunity",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1200
+      },
+      "cast_ticks": 25,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 60,
+            "coef_bp": 11000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:shaman.mana_spring_totem",
+      "name": "Mana Spring Totem",
+      "icon": "Spell_Nature_ManaRegenTotem",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 400
+      },
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:shaman.mana_spring_totem"
+          }
+        }
+      ],
+      "unlock_level": 4,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:shaman.lesser_healing_wave",
+      "name": "Lesser Healing Wave",
+      "icon": "Spell_Nature_HealingWaveLesser",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "cast_ticks": 15,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 35,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 10,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:shaman.chain_heal",
+      "name": "Chain Heal",
+      "icon": "Spell_Nature_HealingWaveGreater",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1400
+      },
+      "cast_ticks": 25,
+      "targeting": {
+        "side": {
+          "side": "allies",
+          "max": 3
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 40,
+            "coef_bp": 7000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 16,
+      "tags": [
+        "heal",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:shaman.natures_swiftness",
+      "name": "Nature's Swiftness",
+      "icon": "Spell_Nature_RavenForm",
+      "school": "nature",
+      "cooldown_ticks": 1800,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:shaman.natures_swiftness",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 20,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    },
+    {
+      "id": "ability:shaman.strength_of_earth_totem",
+      "name": "Strength of Earth Totem",
+      "icon": "Spell_Nature_EarthBindTotem",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 400
+      },
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:shaman.strength_of_earth_totem"
+          }
+        }
+      ],
+      "unlock_level": 2,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]."
+    },
+    {
+      "id": "ability:shaman.lightning_bolt",
+      "name": "Lightning Bolt",
+      "icon": "Spell_Nature_Lightning",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "cast_ticks": 20,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "coef_bp": 9000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:shaman.earth_shock",
+      "name": "Earth Shock",
+      "icon": "Spell_Nature_EarthShock",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 900
+      },
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 4,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      },
+      "notes": "Spec 05 lists no cooldown; 60 ticks (vanilla's 6 s shock cooldown) so Lightning Bolt, below it in the gambit list, gets cast."
+    },
+    {
+      "id": "ability:shaman.stormstrike",
+      "name": "Stormstrike",
+      "icon": "Spell_Holy_SealOfMight",
+      "school": "physical",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 8000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 8000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:shaman.stormstrike"
+          }
+        }
+      ],
+      "unlock_level": 8,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:shaman.flame_shock",
+      "name": "Flame Shock",
+      "icon": "Spell_Fire_FlameShock",
+      "school": "fire",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "coef_bp": 3000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:shaman.flame_shock"
+          }
+        }
+      ],
+      "unlock_level": 10,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed"
+      }
+    },
+    {
+      "id": "ability:shaman.grace_of_air_totem",
+      "name": "Grace of Air Totem",
+      "icon": "Spell_Nature_InvisibilityTotem",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 400
+      },
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:shaman.grace_of_air_totem"
+          }
+        }
+      ],
+      "unlock_level": 20,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      }
+    }
+  ]
+}

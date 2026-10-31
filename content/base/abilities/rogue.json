@@ -1,0 +1,214 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:rogue.hit",
+      "name": "Hit",
+      "icon": "INV_Weapon_ShortBlade_01",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:rogue.sinister_strike",
+      "name": "Sinister Strike",
+      "icon": "Spell_Shadow_RitualOfSacrifice",
+      "school": "physical",
+      "cost": {
+        "resource": "energy",
+        "amount": 450
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 10,
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:rogue.combo_point",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:rogue.eviscerate",
+      "name": "Eviscerate",
+      "icon": "Ability_Rogue_Eviscerate",
+      "school": "physical",
+      "cost": {
+        "resource": "energy",
+        "amount": 350
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 15000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "remove_aura": {
+            "aura": "aura:rogue.combo_point",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 2,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      },
+      "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]. Simplified per spec 05: 150% AP at 5 combo points, which it consumes."
+    },
+    {
+      "id": "ability:rogue.evasion",
+      "name": "Evasion",
+      "icon": "Spell_Shadow_ShadowWard",
+      "school": "physical",
+      "cooldown_ticks": 1800,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:rogue.evasion",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 8,
+      "tags": [
+        "defensive"
+      ],
+      "visual": {
+        "anim": "battle_roar"
+      }
+    },
+    {
+      "id": "ability:rogue.slice_and_dice",
+      "name": "Slice and Dice",
+      "icon": "Ability_Rogue_SliceDice",
+      "school": "physical",
+      "cost": {
+        "resource": "energy",
+        "amount": 250
+      },
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:rogue.slice_and_dice",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 10,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar"
+      }
+    },
+    {
+      "id": "ability:rogue.kick",
+      "name": "Kick",
+      "icon": "Ability_Kick",
+      "school": "physical",
+      "cost": {
+        "resource": "energy",
+        "amount": 250
+      },
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        "interrupt"
+      ],
+      "unlock_level": 12,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:rogue.blade_flurry",
+      "name": "Blade Flurry",
+      "icon": "Ability_Warrior_PunishingBlow",
+      "school": "physical",
+      "cost": {
+        "resource": "energy",
+        "amount": 250
+      },
+      "cooldown_ticks": 1200,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:rogue.blade_flurry",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 20,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar"
+      }
+    }
+  ]
+}

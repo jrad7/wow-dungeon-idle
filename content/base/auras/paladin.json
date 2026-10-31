@@ -1,0 +1,211 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:paladin.devotion_aura",
+      "name": "Devotion Aura",
+      "icon": "Spell_Holy_DevotionAura",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "unique_group": "party_aura",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 1500
+          }
+        }
+      ],
+      "tags": [
+        "buff"
+      ]
+    },
+    {
+      "id": "aura:paladin.holy_shield",
+      "name": "Holy Shield",
+      "icon": "Spell_Holy_BlessingOfProtection",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 80,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "absorb": {
+            "amount": 40
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "on": {
+            "on_damaged": {}
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:paladin.holy_shield_burn",
+                "on": "attacker"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 05: Absorb 40 + 15% SP; Absorb.amount is flat in v1 (task 1.1.9), the SP part is not expressed yet."
+    },
+    {
+      "id": "aura:paladin.consecration",
+      "name": "Consecration",
+      "icon": "Spell_Holy_InnerFire",
+      "kind": "debuff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 50,
+      "periodic": {
+        "every_ticks": 10,
+        "effects": [
+          {
+            "damage": {
+              "school": "holy",
+              "kind": "spell",
+              "coef_bp": 1000,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:paladin.blessing_of_kings",
+      "name": "Blessing of Kings",
+      "icon": "Spell_Magic_MageArmor",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "unique_group": "party_blessing",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 800
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "resource_max",
+            "bp": 800
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 800
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": 800
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 800
+          }
+        }
+      ],
+      "tags": [
+        "buff"
+      ]
+    },
+    {
+      "id": "aura:paladin.blessing_of_wisdom",
+      "name": "Blessing of Wisdom",
+      "icon": "Spell_Holy_SealOfWisdom",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "unique_group": "party_blessing_2",
+      "modifiers": [
+        {
+          "resource_regen": {
+            "resource": "mana",
+            "per_tick": 3
+          }
+        }
+      ],
+      "tags": [
+        "buff"
+      ]
+    },
+    {
+      "id": "aura:paladin.divine_favor",
+      "name": "Divine Favor",
+      "icon": "Spell_Holy_Heal",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "heal",
+            "bp": 10000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:paladin.blessing_of_might",
+      "name": "Blessing of Might",
+      "icon": "Spell_Holy_FistOfJustice",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "unique_group": "party_ap",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 1000
+          }
+        }
+      ],
+      "tags": [
+        "buff"
+      ]
+    },
+    {
+      "id": "aura:paladin.seal_of_command",
+      "name": "Seal of Command",
+      "icon": "Ability_Warrior_InnerRage",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "triggers": [
+        {
+          "on": {
+            "on_hit": {
+              "school": "physical"
+            }
+          },
+          "chance_bp": 3500,
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:paladin.seal_of_command_strike",
+                "on": "target"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -7,8 +7,11 @@
       "faction": "alliance",
       "allowed_classes": [
         "class:warrior",
+        "class:paladin",
+        "class:rogue",
         "class:priest",
-        "class:mage"
+        "class:mage",
+        "class:warlock"
       ],
       "racial_trait": "trait:racial.diplomacy",
       "names": "names:human",
@@ -31,6 +34,9 @@
       "faction": "alliance",
       "allowed_classes": [
         "class:warrior",
+        "class:paladin",
+        "class:hunter",
+        "class:rogue",
         "class:priest"
       ],
       "racial_trait": "trait:racial.stoneform",
@@ -54,7 +60,10 @@
       "faction": "alliance",
       "allowed_classes": [
         "class:warrior",
-        "class:priest"
+        "class:hunter",
+        "class:rogue",
+        "class:priest",
+        "class:druid"
       ],
       "racial_trait": "trait:racial.shadowmeld",
       "names": "names:night_elf",
@@ -77,7 +86,9 @@
       "faction": "alliance",
       "allowed_classes": [
         "class:warrior",
-        "class:mage"
+        "class:rogue",
+        "class:mage",
+        "class:warlock"
       ],
       "racial_trait": "trait:racial.expansive_mind",
       "names": "names:gnome",
@@ -99,7 +110,11 @@
       "name": "Orc",
       "faction": "horde",
       "allowed_classes": [
-        "class:warrior"
+        "class:warrior",
+        "class:hunter",
+        "class:rogue",
+        "class:shaman",
+        "class:warlock"
       ],
       "racial_trait": "trait:racial.blood_fury",
       "names": "names:orc",
@@ -122,8 +137,10 @@
       "faction": "horde",
       "allowed_classes": [
         "class:warrior",
+        "class:rogue",
         "class:priest",
-        "class:mage"
+        "class:mage",
+        "class:warlock"
       ],
       "racial_trait": "trait:racial.will_of_the_forsaken",
       "names": "names:undead",
@@ -145,7 +162,10 @@
       "name": "Tauren",
       "faction": "horde",
       "allowed_classes": [
-        "class:warrior"
+        "class:warrior",
+        "class:hunter",
+        "class:shaman",
+        "class:druid"
       ],
       "racial_trait": "trait:racial.endurance",
       "names": "names:tauren",
@@ -168,7 +188,10 @@
       "faction": "horde",
       "allowed_classes": [
         "class:warrior",
+        "class:hunter",
+        "class:rogue",
         "class:priest",
+        "class:shaman",
         "class:mage"
       ],
       "racial_trait": "trait:racial.berserking",
