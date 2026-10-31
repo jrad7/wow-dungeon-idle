@@ -406,3 +406,35 @@ fn clear_xp_follows_the_gray_rule() {
     assert_eq!(xp(24, 15_000), 480, "320 × 1.5");
     assert_eq!(xp(13, 3_333), 133, "400 × 0.3333 truncates");
 }
+
+// Review (1.5.4): [GUILD-006] [RUN-014] Guild XP is the dungeon's
+// clear/wipe value × the run modifier's `reward_mult_bp`, truncating; the
+// record and `GuildXpGained` carry the scaled amount.
+#[test]
+fn guild_xp_scales_with_the_run_modifier() {
+    use idle_content::id::ModifierId;
+    let mut game = Game::new(db(), 11);
+    game.state.settings.auto_pick = true;
+    game.state.guild = Some(crate::state::Guild::new(
+        "Test".into(),
+        idle_content::common::Faction::Horde,
+        Tick::ZERO,
+    ));
+    let dungeon = game.content.key(&DungeonId::new(RFC).unwrap()).unwrap();
+    let modifier = game
+        .content
+        .key(&ModifierId::new("modifier:bolstering").unwrap())
+        .unwrap();
+    let mult = u64::from(game.content.get(modifier).reward_mult_bp);
+    assert_ne!(mult, 10_000, "the modifier scales rewards");
+    crate::run::start(&mut game.ctx(), dungeon, party(13), Some(modifier));
+    game.drain_events();
+    assert_eq!(game.apply(Command::AbandonRun), Ok(()));
+    let events = game.drain_events();
+    let want = u64::from(rfc_def(&game).wipe_guild_xp) * mult / 10_000;
+    let guild = game.state.guild.as_ref().unwrap();
+    assert_eq!(guild.xp, want);
+    assert_eq!(guild.history[0].guild_xp, want);
+    assert!(events.iter().any(|e| matches!(e.kind,
+        EventKind::GuildXpGained { amount, .. } if amount == want)));
+}
