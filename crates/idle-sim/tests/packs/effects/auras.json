@@ -41,6 +41,10 @@
     { "id": "aura:test.devotion", "name": "Devotion", "kind": "buff", "scope": "permanent", "unique_group": "party_ap", "dispellable": true,
       "modifiers": [{ "stat_add": { "stat": "attack_power", "amount": 5 } }], "tags": ["buff"] },
     { "id": "aura:test.calm", "name": "Calm", "kind": "buff", "scope": "combat", "duration_ticks": 300,
-      "modifiers": [{ "threat_mod": { "bp": -3000 } }] }
+      "modifiers": [{ "threat_mod": { "bp": -3000 } }] },
+    { "id": "aura:test.relay", "name": "Relay", "kind": "buff", "school": "holy", "scope": "combat", "duration_ticks": 300, "max_stacks": 3, "stack_rule": "add_stack",
+      "periodic": { "every_ticks": 30, "scales_with_stacks": true, "effects": [{ "trigger_ability": { "ability": "ability:test.mend", "on": "target" } }] } },
+    { "id": "aura:test.self_relay", "name": "Self Relay", "kind": "buff", "school": "holy", "scope": "combat", "duration_ticks": 300, "max_stacks": 3, "stack_rule": "add_stack",
+      "periodic": { "every_ticks": 30, "scales_with_stacks": true, "effects": [{ "trigger_ability": { "ability": "ability:test.mend", "on": "target", "as_caster": "target" } }] } }
   ]
 }

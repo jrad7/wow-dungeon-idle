@@ -11,6 +11,10 @@
     { "id": "ability:test.coin_flip", "name": "Coin Flip", "icon": "Spell_Holy_Renew", "school": "physical",
       "targeting": { "single": { "side": "enemies" } },
       "effects": [ { "chance": { "bp": 5000, "then": [ { "damage": { "school": "physical", "kind": "melee", "flat": 10 } } ] } } ],
-      "unlock_level": 1, "tags": ["melee"] }
+      "unlock_level": 1, "tags": ["melee"] },
+    { "id": "ability:test.mend", "name": "Mend", "icon": "Spell_Holy_Renew", "school": "holy",
+      "targeting": { "single": { "side": "allies" } },
+      "effects": [ { "heal": { "flat": 0, "coef_bp": 10000, "scaling": "spell_power", "crit_bonus_bp": -100000 } } ],
+      "unlock_level": 1, "tags": ["spell"] }
   ]
 }

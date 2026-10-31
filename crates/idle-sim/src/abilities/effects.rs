@@ -660,6 +660,12 @@ fn activate_targets(ctx: &EffectCtx<'_>, who: Who, scope: &Scope) -> Vec<UnitId>
 /// `TriggerAbility`: resolves the ability's effects at once from `caster`
 /// on `targets`, with no cost, cooldown, or cast time (a triggered ability
 /// is not a cast), one `nesting` deeper than `scope` at its trigger level.
+///
+/// Cast by the scope's own caster, it inherits the scope's power snapshot
+/// and stack multiplier, so a periodic tick that triggers an ability scales
+/// like one that deals the damage itself (spec 05 §10 Q1). Cast by another
+/// unit, it uses that unit's live stats and one stack: the snapshot is the
+/// periodic caster's, not theirs.
 fn trigger_ability(
     ctx: &mut EffectCtx<'_>,
     ability: AbilityKey,
@@ -668,10 +674,17 @@ fn trigger_ability(
     scope: &Scope,
 ) -> Result<(), EffectError> {
     let def = ctx.content.get(ability);
+    let (power, stacks) = if caster == scope.caster {
+        (scope.power, scope.stacks)
+    } else {
+        (None, 1)
+    };
     let inner = Scope {
         attacker: scope.attacker,
         depth: scope.depth,
         nesting: scope.nesting.saturating_add(1),
+        power,
+        stacks,
         ..Scope::new(caster, targets, def.school)
     };
     execute_all(ctx, &def.effects, &inner)

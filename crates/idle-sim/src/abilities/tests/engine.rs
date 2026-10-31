@@ -112,6 +112,73 @@ fn periodic_uses_the_power_snapshot() {
     assert!(amount(900, 100) > amount(100, 100));
 }
 
+// [ABIL-020] spec 05 §10 Q1 (task 1.3.6): a periodic `TriggerAbility` cast by
+// the aura's caster inherits the power snapshot and the stack multiplier,
+// so the source's SP changing after application does not change the heal.
+#[test]
+fn periodic_trigger_ability_inherits_the_snapshot() {
+    let amount = |sp_at_apply: u32, sp_later: u32, stacks: u8| {
+        let mut w = world();
+        w.um(0).hp = 100;
+        w.um(1).stats.spell_power = sp_at_apply;
+        let key = aura(&w.db, "aura:test.relay");
+        auras::apply(
+            &mut w.ctx(),
+            UnitId(0),
+            key,
+            stacks,
+            None,
+            Some(UnitId(1)),
+            0,
+        )
+        .unwrap();
+        w.drain();
+        w.um(1).stats.spell_power = sp_later;
+        let h = heals(&w.tick_through(101, 130));
+        assert_eq!(h.len(), 1, "{h:?}");
+        assert_eq!((h[0].0, h[0].1), (1, 0), "the source heals the holder");
+        h[0].2
+    };
+    let base = amount(100, 100, 1);
+    assert!(base > 0);
+    assert_eq!(base, amount(100, 300, 1), "live SP is ignored");
+    assert!(amount(300, 100, 1) > base, "the snapshot is used");
+    let two = amount(100, 100, 2);
+    assert!(two.abs_diff(2 * base) <= 1, "{base} {two}");
+}
+
+// [ABIL-020] spec 05 §10 Q1 (task 1.3.6): a periodic `TriggerAbility` cast by
+// another unit (`as_caster: target`, the holder) uses that unit's live
+// stats and one stack; the snapshot belongs to the aura's caster.
+#[test]
+fn periodic_trigger_ability_by_another_caster_uses_live_stats() {
+    let amount = |holder_sp: u32, stacks: u8| {
+        let mut w = world();
+        w.um(0).hp = 100;
+        w.um(1).stats.spell_power = 300;
+        let key = aura(&w.db, "aura:test.self_relay");
+        auras::apply(
+            &mut w.ctx(),
+            UnitId(0),
+            key,
+            stacks,
+            None,
+            Some(UnitId(1)),
+            0,
+        )
+        .unwrap();
+        w.drain();
+        w.um(0).stats.spell_power = holder_sp;
+        let h = heals(&w.tick_through(101, 130));
+        assert_eq!(h.len(), 1, "{h:?}");
+        assert_eq!((h[0].0, h[0].1), (0, 0), "the holder heals itself");
+        h[0].2
+    };
+    let base = amount(100, 1);
+    assert!(amount(200, 1) > base, "the holder's live SP is used");
+    assert_eq!(base, amount(100, 2), "stacks do not carry over");
+}
+
 // [ABIL-020] `scales_with_stacks`: two stacks of Bazzalan's poison tick
 // for twice one stack (flat 0, so only rounding differs).
 #[test]
