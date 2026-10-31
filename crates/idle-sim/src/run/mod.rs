@@ -199,10 +199,12 @@ pub(crate) fn start_command(
         .filter_map(|id| guild.heroes.get(id))
         .find(|h| h.origin == Origin::Created)
         .map_or(content.tuning().guild.starting_level, |h| h.level);
+    // Queued candidates may join later, so their names are taken too.
     let taken_names: BTreeSet<String> = guild
         .roster
         .iter()
         .filter_map(|id| guild.heroes.get(id))
+        .chain(guild.pending_invites.iter().map(|c| &c.hero))
         .map(|h| h.name.to_lowercase())
         .collect();
     let run_id = ctx.state.ids.peek_run();

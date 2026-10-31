@@ -72,6 +72,12 @@ pub struct GameState {
     /// At most one choice waits for input at a time (spec 03 §6).
     pub(crate) pending_choice: Option<Choice>,
     pub(crate) settings: Settings,
+    /// The game is being simulated offline (spec 03 §8, `[SIM-042]`):
+    /// invites list queue options and the policy's `offline` fact holds;
+    /// queued candidates wait for the player. Set by offline simulation
+    /// (task 1.8.2) for the session, never saved.
+    #[serde(skip)]
+    pub(crate) offline: bool,
 }
 
 impl GameState {
@@ -85,6 +91,7 @@ impl GameState {
             run: None,
             pending_choice: None,
             settings,
+            offline: false,
         }
     }
 
@@ -161,8 +168,8 @@ impl Phase {
     ];
 }
 
-/// The guild (spec 07 §4.1), founded by `CreateHero`. Unlocks and pending
-/// invites arrive with tasks 1.5.7 and 1.6.3.
+/// The guild (spec 07 §4.1), founded by `CreateHero`. Unlocks arrive with
+/// task 1.5.7.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Guild {
     pub(crate) name: String,
@@ -188,6 +195,10 @@ pub struct Guild {
     pub(crate) history: Vec<RunRecord>,
     #[serde(default)]
     pub(crate) totals: GuildTotals,
+    /// Recruits queued from cleared runs, oldest first, at most
+    /// `pending_invites_max` (spec 07 §3.7, `[GUILD-024]`).
+    #[serde(default)]
+    pub(crate) pending_invites: Vec<Candidate>,
     /// What the pending hub choice is about (spec 02 §4.12 `context`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) offer: Option<HubOffer>,
@@ -199,6 +210,19 @@ pub struct Guild {
 pub enum HubOffer {
     /// `StarterTrait`: one option per trait, for the created hero.
     StarterTrait { hero: HeroId, traits: Vec<TraitId> },
+    /// `OfflineRecruit`: the queued candidate with this hero; options
+    /// Accept, Reject (spec 07 §3.7).
+    OfflineRecruit { hero: HeroId },
+}
+
+/// A recruit waiting in `Guild.pending_invites` (spec 07 §4.1): a frozen
+/// copy of the random as the run left it (`[GUILD-016]`). It never levels,
+/// gears up or expires while queued.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct Candidate {
+    pub(crate) hero: Hero,
+    pub(crate) source_run: RunId,
+    pub(crate) queued_tick: Tick,
 }
 
 impl Guild {
@@ -222,6 +246,7 @@ impl Guild {
             streaks: BTreeMap::new(),
             history: Vec::new(),
             totals: GuildTotals::default(),
+            pending_invites: Vec::new(),
             offer: None,
         }
     }
@@ -433,6 +458,24 @@ pub enum RunOffer {
         stock: Vec<ItemId>,
         price_mult_bp: u32,
     },
+    /// `Invite` on the summary of a cleared run (spec 07 §3.6): what each
+    /// option does.
+    Invite(Vec<InviteOption>),
+}
+
+/// One option of an `Invite` choice: accept or queue the random in a party
+/// slot, or decline.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum InviteOption {
+    Accept {
+        slot: u8,
+    },
+    /// Offline only: into `Guild.pending_invites` (spec 07 §3.7).
+    Queue {
+        slot: u8,
+    },
+    Decline,
 }
 
 /// An item someone owns (spec 08 §4.4): in the run's loot bag, the guild
@@ -625,6 +668,11 @@ pub struct OptionFacts {
     /// The recruit an accept/queue option is about (spec 07 §3.7).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub candidate: Option<CandidateFacts>,
+    /// Accepting needs a `Dismiss(HeroId)` payload: the roster was full
+    /// when the choice was asked (spec 07 §3.6, `[GUILD-022]`). The
+    /// resolver checks the roster as it is at resolution.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub requires_dismiss: bool,
 }
 
 /// What an option does, as far as the policy cares.

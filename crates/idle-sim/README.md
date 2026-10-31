@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.6.1)
+## Surface (tasks 1.2.1–1.6.3)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -60,8 +60,12 @@ run, guild, progression, loot, policy, offline, save).
   (auto-pick) both end in `policy::resolve`: `ChoiceResolved { by }`, then
   the kind's resolver from `policy/resolve.rs` (`BoonPick`,
   `EventDecision`, `Vendor` are `run`'s, task 1.5.3; `StarterTrait` is
-  `guild::creation`'s, task 1.6.2; the rest are placeholders until 1.6.3,
-  1.7.1 that reject payloads and resume a paused run to `Walking`).
+  `guild::creation`'s, task 1.6.2; `Invite`/`OfflineRecruit` are
+  `guild::invite`'s, task 1.6.3; `TalentPick` is a placeholder until 1.7.1
+  that rejects payloads and resumes a paused run to `Walking`). Policy
+  answers without a payload, so `decision` treats an option its resolver
+  rejects without one as greyed out (a full-roster accept, `[GUILD-023]`).
+  `facts.offline` is `GameState.offline` (session-only, set by 1.8.2).
   `policy::facts.gold_copper` is the run's coin during a run;
   `roster_full` is roster size ≥ `Guild::roster_cap`. `decide(rules, choice, facts)` interprets `PolicyRule`s
   (`[SIM-040]`): rules come from `Settings.policy` for the kinds the player
@@ -225,8 +229,8 @@ run, guild, progression, loot, policy, offline, save).
   `Guild.totals`, then `RunFinished { outcome, summary }`
   (`[RUN-015]`, `[RUN-016]`, `[RUN-020]`); `abandon` ends a fight in
   progress as a wipe then settles `Abandoned` (`[RUN-019]`);
-  `acknowledge` drops the run (`[RUN-017]`). The invite (1.6.3) and
-  run-end `TalentPick` (1.7.1) hook in after `RunFinished`; `settle`
+  `acknowledge` drops the run (`[RUN-017]`). A `Cleared` run then asks
+  `guild::invite::offer` (run-end `TalentPick`, 1.7.1, goes before it); `settle`
   writes each guild member's level, XP and talents back to its roster hero
   and adds the run to its `Hero.lifetime` (runs, clears on `Cleared`, the
   party's kills, its own damage/healing/taken/deaths; spec 07 §3.9). `Run.party` is `Vec<PartyMember>` (`hero: Hero`,
@@ -292,6 +296,25 @@ run, guild, progression, loot, policy, offline, save).
   to the bank, `HeroDismissed`); `RenameGuild` (`guild_name_rules`,
   `GuildRenamed`). The snapshot's `HeroView` lists the roster heroes.
   Tests: `src/guild/roster_tests.rs`.
+- `guild::invite` (task 1.6.3) — spec 07 §3.6, §3.7. `offer` (end of
+  `settle` on `Cleared`, `[GUILD-021]`): `InviteOffered { run, candidates }`
+  then an `Invite` choice, one accept option per random in slot order
+  (`OptionFacts.candidate`, `requires_dismiss` when the roster is full),
+  offline also one queue option each, then Decline; the summary waits
+  (`FinishedChoice`). `RunOffer::Invite(Vec<InviteOption>)` maps options.
+  Accept with a full roster needs `ChoicePayload::Dismiss` of a
+  non-created roster hero (`RosterFull`, `NotInRoster`,
+  `CannotDismissCreated`, `[GUILD-022]`); the recruit keeps its hero id,
+  becomes `Origin::Recruited`, gets the run in its lifetime and
+  `recruited_tick`, the `RunRecord.recruited`, `HeroRecruited`. Queue
+  pushes a frozen `Candidate` into `Guild.pending_invites`
+  (`CandidateQueued`; over `pending_invites_max` the oldest goes,
+  `CandidateDropped { Overflow }`, `[GUILD-024]`). `hub` (tick step 4): an
+  idle online hub asks `OfflineRecruit` (Accept, Reject) for the oldest;
+  accepting drops its run's other candidates (`SameRunAccepted`,
+  `[GUILD-025]`), rejecting drops it (`Rejected`). Queued names count as
+  taken for new randoms. `GuildView.pending_invites` lists the queue.
+  Tests: `src/guild/invite_tests.rs`.
 - `hash` — `Digest` (`blake3:<hex>`), `canonical_json`, `digest`,
   `event_hash` (`[TEST-020]`).
 

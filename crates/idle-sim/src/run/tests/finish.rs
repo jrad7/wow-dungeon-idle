@@ -232,13 +232,26 @@ fn clear_rolls_chest_and_pays_clear_bonuses() {
     assert!(r.cleared && r.outcome == RunOutcome::Cleared);
     assert_eq!(finished(&events), vec![r]);
     assert_eq!(guild.totals.clears, 1);
-    // The invite (task 1.6.3) is not there yet; nothing else is pending.
-    assert!(game.pending_choice().is_none());
-    assert_eq!(game.state.phase(), Phase::Finished);
+    // The invite waits on the summary (spec 07 §3.6); declining it (the
+    // last option) lets `AcknowledgeSummary` through.
+    let invite = game.pending_choice().expect("invite").clone();
+    assert_eq!(invite.kind, idle_content::common::ChoiceKind::Invite);
+    assert_eq!(game.state.phase(), Phase::FinishedChoice);
     assert!(matches!(
         game.apply(Command::AbandonRun),
         Err(CommandError::WrongPhase { .. })
     ));
+    assert!(matches!(
+        game.apply(Command::AcknowledgeSummary),
+        Err(CommandError::WrongPhase { .. })
+    ));
+    game.apply(Command::ResolveChoice {
+        choice: invite.id,
+        option: u8::try_from(invite.options.len() - 1).unwrap(),
+        payload: None,
+    })
+    .unwrap();
+    assert_eq!(game.state.phase(), Phase::Finished);
     assert_eq!(game.apply(Command::AcknowledgeSummary), Ok(()));
     assert!(game.state.run.is_none());
     assert_eq!(game.state.phase(), Phase::Hub);

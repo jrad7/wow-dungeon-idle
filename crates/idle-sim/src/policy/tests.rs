@@ -335,6 +335,7 @@ fn fuzzed(rng: &mut Rng, kind: ChoiceKind) -> (Choice, DecisionFacts) {
                     level: u8::try_from(pick(60)).unwrap(),
                     trait_count: u8::try_from(pick(3)).unwrap(),
                 }),
+                requires_dismiss: false,
             },
         })
         .collect();

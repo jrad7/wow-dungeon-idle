@@ -10,8 +10,8 @@ use idle_content::common::{Faction, Rarity};
 use serde::Serialize;
 
 use crate::state::{
-    Choice, GameState, HeroId, HeroStats, ItemInstanceId, Origin, Phase, RunId, RunPhase, Settings,
-    Tick,
+    Choice, GameState, Hero, HeroId, HeroStats, ItemInstanceId, Origin, Phase, RunId, RunPhase,
+    Settings, Tick,
 };
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -37,6 +37,16 @@ pub struct GuildView {
     pub gold_copper: u64,
     /// `min(roster_cap_base + level, roster_cap_max)` (`[GUILD-005]`).
     pub roster_cap: u8,
+    /// Queued recruits, oldest first (spec 07 §3.7; spec 10 Candidates).
+    pub pending_invites: Vec<CandidateView>,
+}
+
+/// A queued recruit: the frozen hero and the run it came from.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct CandidateView {
+    pub hero: HeroView,
+    pub source_run: RunId,
+    pub queued_tick: Tick,
 }
 
 /// A roster hero, in roster order (spec 07 §3.8). Content ids as strings;
@@ -94,25 +104,21 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
         xp: g.xp,
         gold_copper: g.gold_copper,
         roster_cap: g.roster_cap(&content.tuning().guild),
+        pending_invites: g
+            .pending_invites
+            .iter()
+            .map(|c| CandidateView {
+                hero: hero_view(&c.hero),
+                source_run: c.source_run,
+                queued_tick: c.queued_tick,
+            })
+            .collect(),
     });
     let roster = state
         .guild
         .iter()
         .flat_map(|g| g.roster.iter().filter_map(|id| g.heroes.get(id)))
-        .map(|h| HeroView {
-            id: h.id,
-            name: h.name.clone(),
-            race: h.race.as_str().to_owned(),
-            class: h.class.as_str().to_owned(),
-            spec: h.spec.as_str().to_owned(),
-            level: h.level,
-            xp: h.xp,
-            rarity: h.rarity,
-            traits: h.traits.iter().map(|t| t.as_str().to_owned()).collect(),
-            origin: h.origin,
-            dismissable: h.origin != Origin::Created,
-            lifetime: h.lifetime,
-        })
+        .map(hero_view)
         .collect();
     let run = state.run.as_ref().map(|r| RunView {
         id: r.id,
@@ -147,5 +153,22 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
         },
         pending_choice: state.pending_choice.clone(),
         settings: state.settings.clone(),
+    }
+}
+
+fn hero_view(h: &Hero) -> HeroView {
+    HeroView {
+        id: h.id,
+        name: h.name.clone(),
+        race: h.race.as_str().to_owned(),
+        class: h.class.as_str().to_owned(),
+        spec: h.spec.as_str().to_owned(),
+        level: h.level,
+        xp: h.xp,
+        rarity: h.rarity,
+        traits: h.traits.iter().map(|t| t.as_str().to_owned()).collect(),
+        origin: h.origin,
+        dismissable: h.origin != Origin::Created,
+        lifetime: h.lifetime,
     }
 }

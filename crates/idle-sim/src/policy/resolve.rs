@@ -12,8 +12,8 @@ use idle_content::common::ChoiceKind;
 
 use crate::Ctx;
 use crate::commands::{ChoicePayload, CommandError};
-use crate::run;
 use crate::state::{Choice, GameState, RunPhase};
+use crate::{guild, run};
 
 /// Re-enters the system that asked. `validate` runs before anything is
 /// mutated (`[SIM-003]`); `apply` then cannot fail. `apply` sees the
@@ -44,12 +44,19 @@ pub(crate) fn resolver(kind: ChoiceKind) -> Resolver {
             validate: vendor_validate,
             apply: vendor,
         },
-        // guild/ (spec 07): the starter trait (task 1.6.2); invites 1.6.3.
+        // guild/ (spec 07): the starter trait (task 1.6.2), invites (1.6.3).
         ChoiceKind::StarterTrait => Resolver {
             validate: no_payload,
             apply: starter_trait,
         },
-        ChoiceKind::Invite | ChoiceKind::OfflineRecruit => PLACEHOLDER,
+        ChoiceKind::Invite => Resolver {
+            validate: guild::invite::validate_invite,
+            apply: invite,
+        },
+        ChoiceKind::OfflineRecruit => Resolver {
+            validate: guild::invite::validate_offline,
+            apply: offline_recruit,
+        },
         // progression/ (spec 08): task 1.7.1.
         ChoiceKind::TalentPick => PLACEHOLDER,
     }
@@ -60,7 +67,7 @@ const PLACEHOLDER: Resolver = Resolver {
     apply: resume_run,
 };
 
-/// No placeholder kind takes a payload (`Dismiss` arrives with 1.6.3).
+/// The answer takes no payload.
 fn no_payload(
     _: &ContentDb,
     _: &GameState,
@@ -149,4 +156,14 @@ fn vendor(ctx: &mut Ctx<'_>, choice: &Choice, option: u8, _: Option<ChoicePayloa
 /// `StarterTrait` (spec 07 §3.2): a hub choice; the created hero gains it.
 fn starter_trait(ctx: &mut Ctx<'_>, _: &Choice, option: u8, _: Option<ChoicePayload>) {
     crate::guild::creation::resolve_starter_trait(ctx, option);
+}
+
+/// `Invite` (spec 07 §3.6): accept, queue or decline; the summary stays.
+fn invite(ctx: &mut Ctx<'_>, _: &Choice, option: u8, payload: Option<ChoicePayload>) {
+    guild::invite::resolve_invite(ctx, option, payload);
+}
+
+/// `OfflineRecruit` (spec 07 §3.7): a hub choice on a queued candidate.
+fn offline_recruit(ctx: &mut Ctx<'_>, _: &Choice, option: u8, payload: Option<ChoicePayload>) {
+    guild::invite::resolve_offline(ctx, option, payload);
 }

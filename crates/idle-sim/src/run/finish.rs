@@ -6,8 +6,8 @@
 //! [`clear`] pays the clear chest and `clear_xp` when the run passes its
 //! clear node. [`settle`] runs once as the run enters `Finished`: the loot
 //! bag and coin to the guild, guild XP, the streak, the `RunRecord`, then
-//! `RunFinished`. The invite (spec 07 §3.6, task 1.6.3) and run-end
-//! `TalentPick` choices (task 1.7.1) hook in after it.
+//! `RunFinished`, then the invite on a clear (spec 07 §3.6); run-end
+//! `TalentPick` choices (task 1.7.1) hook in before it.
 
 use idle_content::ContentDb;
 use idle_content::run::{DungeonDef, Node};
@@ -153,8 +153,9 @@ pub(crate) fn acknowledge(ctx: &mut Ctx<'_>) {
 /// `[GUILD-006]`), the streak (+1 on a clear, else 0), the `RunRecord`
 /// (`[RUN-020]`, `[GUILD-030]`), each guild member's level, XP and
 /// talents written back to its roster hero with the run added to its
-/// lifetime stats, and `RunFinished`. No guild (a test
-/// harness) skips the guild's part.
+/// lifetime stats, and `RunFinished`; a `Cleared` run then offers the
+/// `Invite` (spec 07 §3.6, `[GUILD-021]`). No guild (a test harness)
+/// skips the guild's part.
 pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
     let content = ctx.content;
     let now = ctx.state.tick;
@@ -261,6 +262,7 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
             guild.history.drain(..excess);
         }
     }
+    let outcome_cleared = outcome == RunOutcome::Cleared && ctx.state.guild.is_some();
     ctx.events.emit(
         now,
         EventKind::RunFinished {
@@ -268,8 +270,10 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
             summary: record,
         },
     );
-    // Cleared: the Invite choice comes here, after `RunFinished` (spec 07
-    // §3.6, task 1.6.3); run-end `TalentPick` choices before it (task 1.7.1).
+    // Run-end `TalentPick` choices go here, before the invite (task 1.7.1).
+    if outcome_cleared {
+        crate::guild::invite::offer(ctx);
+    }
 }
 
 /// Adds guild XP (`GuildXpGained`) and raises the level to the largest
@@ -312,7 +316,7 @@ fn award_guild_xp(
 /// a clear when the outcome is `Cleared` (as `GuildTotals.clears`), the
 /// run's kills (the party's, each member's share is the whole), and the
 /// member's sums over the run's fights.
-fn add_lifetime(l: &mut HeroStats, m: &PartyMember, outcome: &RunOutcome, kills: u32) {
+pub(crate) fn add_lifetime(l: &mut HeroStats, m: &PartyMember, outcome: &RunOutcome, kills: u32) {
     l.runs = l.runs.saturating_add(1);
     if *outcome == RunOutcome::Cleared {
         l.clears = l.clears.saturating_add(1);

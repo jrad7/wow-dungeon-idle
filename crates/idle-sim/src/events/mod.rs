@@ -16,6 +16,19 @@ use crate::state::{
     Choice, ChoiceId, HeroId, ItemInstanceId, RunId, RunOutcome, RunRecord, Team, Tick, UnitId,
 };
 
+/// Why a queued candidate left `Guild.pending_invites` (spec 07 §4.8).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum DropReason {
+    /// The queue was over `pending_invites_max`; the oldest goes
+    /// (`[GUILD-024]`).
+    Overflow,
+    /// Another candidate from the same run was accepted (`[GUILD-025]`).
+    SameRunAccepted,
+    /// The player (or policy) rejected it.
+    Rejected,
+}
+
 /// One thing that happened, stamped with its tick and its order within the
 /// tick (`seq`, spec 03 §14 Q1).
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -105,6 +118,29 @@ pub enum EventKind {
     TraitGained {
         hero: HeroId,
         r#trait: String,
+    },
+    // recruitment (spec 07 §3.6, §3.7, task 1.6.3)
+    /// A cleared run's randoms are up for invite (`ChoiceRequested`
+    /// follows with the options); party slot order.
+    InviteOffered {
+        run: RunId,
+        candidates: Vec<HeroId>,
+    },
+    /// A random from `from_run` joined the roster (`[GUILD-020]`).
+    HeroRecruited {
+        hero: HeroId,
+        name: String,
+        from_run: RunId,
+    },
+    /// A random went into `Guild.pending_invites` as a frozen candidate.
+    CandidateQueued {
+        hero: HeroId,
+        run: RunId,
+    },
+    /// A queued candidate left the queue without joining.
+    CandidateDropped {
+        hero: HeroId,
+        reason: DropReason,
     },
     // combat: the fight's frame (spec 04 §3.4, §3.11, task 1.4.1)
     /// Ids are content id strings (`[DOM-031]`).

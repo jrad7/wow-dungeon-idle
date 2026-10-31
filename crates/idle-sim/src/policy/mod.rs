@@ -37,21 +37,37 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
 }
 
 /// The option auto-pick would resolve the pending choice with, if there is
-/// a choice and the resolver accepts that option. `Game::tick` stays a
+/// a choice and the resolver accepts that option without a payload. `Game::tick` stays a
 /// no-op when this is `None`, so time never runs while a choice waits.
 pub(crate) fn decision(content: &ContentDb, state: &GameState) -> Option<u8> {
     let choice = state.pending_choice.as_ref()?;
+    // Policy answers without a payload, so an option the resolver rejects
+    // without one (accepting a recruit into a full roster, `[GUILD-023]`)
+    // is out of play, as if greyed out.
+    let r = resolve::resolver(choice.kind);
+    let playable = Choice {
+        options: choice
+            .options
+            .iter()
+            .enumerate()
+            .map(|(i, o)| ChoiceOption {
+                enabled: o.enabled
+                    && u8::try_from(i)
+                        .is_ok_and(|i| (r.validate)(content, state, choice, i, None).is_ok()),
+                ..o.clone()
+            })
+            .collect(),
+        ..choice.clone()
+    };
     let option = decide(
         rules_for(content, state, choice.kind),
-        choice,
+        &playable,
         &facts(content, state),
     );
-    choice
+    playable
         .options
         .get(usize::from(option))
         .filter(|o| o.enabled)?;
-    let r = resolve::resolver(choice.kind);
-    (r.validate)(content, state, choice, option, None).ok()?;
     Some(option)
 }
 
@@ -80,7 +96,7 @@ pub(crate) fn rules_for<'a>(
 
 /// The game-side policy facts. Each system fills its part as it lands: the
 /// party (task 1.5.1), `roster_full` (roster size at or above the cap,
-/// 1.6.2), the offline flag (1.8.2).
+/// 1.6.2), the offline flag (`GameState.offline`, set by task 1.8.2).
 /// The balance an option's gold cost is paid from is the run's coin during
 /// a run (event costs and the vendor spend it, spec 06 §3.7), else the
 /// guild's.
@@ -102,7 +118,7 @@ pub(crate) fn facts(content: &ContentDb, state: &GameState) -> DecisionFacts {
             .guild
             .as_ref()
             .is_some_and(|g| g.roster.len() >= usize::from(g.roster_cap(&content.tuning().guild))),
-        ..DecisionFacts::default()
+        offline: state.offline,
     }
 }
 

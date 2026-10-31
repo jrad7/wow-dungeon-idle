@@ -81,8 +81,8 @@ const SYSTEMS: &[(&str, System)] = &[
     ("policy", policy::system),
     // 3. Walk / combat / rewards, by run phase.
     ("run", run::system),
-    // 4. Nothing per tick in v1 (reserved: guild timers).
-    ("hub", hub),
+    // 4. An idle hub puts the next queued recruit up (spec 07 §3.7).
+    ("hub", guild::invite::hub),
     // 5. Last, so a save captures the finished tick.
     ("autosave", autosave),
 ];
@@ -90,8 +90,6 @@ const SYSTEMS: &[(&str, System)] = &[
 fn clock(ctx: &mut Ctx<'_>) {
     ctx.state.tick = ctx.state.tick.next();
 }
-
-fn hub(_ctx: &mut Ctx<'_>) {}
 
 fn autosave(ctx: &mut Ctx<'_>) {
     let interval = u64::from(ctx.content.tuning().save.autosave_interval_ticks);
