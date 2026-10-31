@@ -15,7 +15,8 @@
 //! Events are not kept: each step's events are folded into an
 //! [`OfflineReport`] and dropped, leaving only the `OfflineSimulated`
 //! event that [`OfflineSession::finish`] emits. Events already in the
-//! buffer before the session started are left alone.
+//! buffer before the session started are left alone, and the caller may
+//! drain the buffer between chunks (one chunk per frame).
 //!
 //! Readings (spec 03 change log, task 1.8.2): the budget is clamped to
 //! `Settings.offline_cap_hours` (`[SIM-061]`) and the report says so
@@ -123,7 +124,8 @@ pub fn simulate(game: &mut Game, elapsed_ticks: u64, cfg: OfflineConfig) -> Offl
 
 /// An offline catch-up in progress (`[SIM-060]`). While it lasts the game
 /// is in offline mode; call [`finish`](Self::finish) to leave it. The
-/// caller sends no commands of its own in between.
+/// caller sends no commands of its own in between (draining events is
+/// fine).
 #[derive(Clone, Debug)]
 pub struct OfflineSession {
     cfg: OfflineConfig,
@@ -134,7 +136,8 @@ pub struct OfflineSession {
     /// The plan found nothing to start; the hub just passes time.
     plan_spent: bool,
     stalled: bool,
-    /// Events in the buffer before the session; kept.
+    /// Events in the buffer that are not the session's; kept. Re-read at
+    /// every chunk, since the caller may drain the buffer between chunks.
     mark: usize,
     report: OfflineReport,
     heroes: BTreeMap<HeroId, HeroProgress>,
@@ -166,6 +169,7 @@ impl OfflineSession {
     /// Plays at most `max_ticks` more ticks. Returns `true` once the
     /// budget is spent (or a choice stalled), so the session is done.
     pub fn simulate_chunk(&mut self, game: &mut Game, max_ticks: u64) -> bool {
+        self.mark = game.events.mark();
         let mut played = 0;
         while played < max_ticks && !self.is_done() {
             let phase = game.state.phase();
@@ -217,9 +221,9 @@ impl OfflineSession {
     /// Leaves offline mode, emits `OfflineSimulated`, and returns the
     /// report. Called early, it reports what was played.
     pub fn finish(mut self, game: &mut Game) -> OfflineReport {
+        self.mark = game.events.mark();
         self.absorb(game);
         game.state.offline = false;
-        self.report.heroes = self.heroes.into_values().collect();
         game.events.emit(
             game.state.tick,
             EventKind::OfflineSimulated {
@@ -246,12 +250,13 @@ impl OfflineSession {
                         RunOutcome::Abandoned => {}
                     }
                 }
+                // A hero at the cap gains nothing ([PROG-002]); not listed.
                 EventKind::XpGained {
                     hero: Some(hero),
                     amount,
                     level_up,
                     ..
-                } => {
+                } if *amount > 0 || level_up.is_some() => {
                     let p = self.heroes.entry(*hero).or_insert(HeroProgress {
                         hero: *hero,
                         xp: 0,
@@ -268,6 +273,7 @@ impl OfflineSession {
             }
         }
         game.events.truncate(self.mark);
+        report.heroes = self.heroes.values().copied().collect();
     }
 }
 

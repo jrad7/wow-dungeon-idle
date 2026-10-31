@@ -289,3 +289,64 @@ fn plan_selection() {
     assert_eq!(fresh.now().since(start), 2_000);
     assert!(fresh.state.run.is_none());
 }
+
+// [SIM-060] Review 1.8.2: the app may drain the buffer between chunks
+// (one frame each); the session neither panics nor loses events from
+// the report, and ends where one call does.
+#[test]
+fn draining_between_chunks_changes_nothing() {
+    let cfg = OfflineConfig::default();
+    let mut whole = populated(59, 25);
+    whole.tick();
+    let one = simulate(&mut whole, SPAN, cfg);
+
+    let mut chunked = populated(59, 25);
+    chunked.tick();
+    assert!(!chunked.events.pending().is_empty());
+    let mut session = OfflineSession::start(&mut chunked, SPAN, cfg);
+    while !session.simulate_chunk(&mut chunked, 100) {
+        chunked.drain_events();
+    }
+    let report = session.finish(&mut chunked);
+    assert_eq!(report, one);
+    assert_eq!(chunked.state_hash(), whole.state_hash());
+    let events = chunked.drain_events();
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].kind, EventKind::OfflineSimulated { report });
+}
+
+// Review 1.8.2: `report()` is the report so far, hero XP included, and
+// lists only heroes that gained XP or a level.
+#[test]
+fn report_so_far_has_hero_xp() {
+    let mut game = populated(43, 25);
+    let mut session = OfflineSession::start(&mut game, SPAN, OfflineConfig::default());
+    session.simulate_chunk(&mut game, SPAN / 2);
+    let so_far = session.report().clone();
+    assert!(so_far.runs > 0, "{so_far:?}");
+    assert!(
+        so_far
+            .heroes
+            .iter()
+            .any(|h| h.hero == HeroId(1) && h.xp > 0)
+    );
+    let report = session.finish(&mut game);
+    assert!(report.heroes.iter().all(|h| h.xp > 0 || h.level_ups > 0));
+}
+
+// Review 1.8.2: a hero at `level_cap` gains no XP ([PROG-002]), so the
+// report does not list it.
+#[test]
+fn a_capped_hero_is_not_in_the_report() {
+    let mut game = populated(43, 25);
+    let cap = game.content.tuning().progression.level_cap;
+    for m in &mut game.state.run.as_mut().unwrap().party {
+        m.hero.level = cap;
+    }
+    for h in game.state.guild.as_mut().unwrap().heroes.values_mut() {
+        h.level = cap;
+    }
+    let report = simulate(&mut game, SPAN, OfflineConfig::default());
+    assert!(report.runs > 0, "{report:?}");
+    assert_eq!(report.heroes, vec![]);
+}
