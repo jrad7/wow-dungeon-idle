@@ -2281,3 +2281,465 @@ mod gambit_tests {
         assert!(fights > 500, "{fights}");
     }
 }
+
+// ---- Task 1.4.4: death, the victory/wipe check, the end of the fight ----
+
+/// `id`'s HP set to 0 as if `killer` (if any) hit it last.
+fn kill(w: &mut World, id: u32, killer: Option<u32>) {
+    let u = w.combat.unit_mut(UnitId(id)).unwrap();
+    u.hp = 0;
+    u.killer = killer.map(UnitId);
+}
+
+fn set_hp_bp(w: &mut World, id: u32, bp: u32) {
+    let u = w.combat.unit_mut(UnitId(id)).unwrap();
+    u.hp = u.hp_max() * bp / 10_000;
+}
+
+/// Ticks until the fight has a result (at most `limit` ticks).
+fn run_to_end(w: &mut World, limit: u64) -> super::unit::FightResult {
+    let stop = w.now.0 + limit;
+    while w.combat.result.is_none() && w.now.0 < stop {
+        w.now = w.now.next();
+        let _: Result<(), EffectError> = tick(&mut w.ctx());
+    }
+    w.combat.result.expect("the fight ended")
+}
+
+/// A game whose run is `InCombat` in `combat`.
+fn in_game(db: &Arc<ContentDb>, mut combat: Combat) -> crate::Game {
+    use crate::state::{Run, RunId, RunPhase};
+    let mut game = crate::Game::new(db.clone(), 7);
+    combat.started = Tick(1);
+    game.state.run = Some(Run {
+        id: RunId(1),
+        dungeon: idle_content::id::DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+        seed: 0,
+        phase: RunPhase::InCombat,
+        started_tick: Tick::ZERO,
+        combat: Some(combat),
+    });
+    game
+}
+
+fn run_phase(game: &crate::Game) -> crate::state::RunPhase {
+    game.state.run.as_ref().unwrap().phase.clone()
+}
+
+// Done (1.4.4): [COMBAT-081] [RUN-015] the whole party dead ends the fight
+// once, as a wipe, and the run as `Finished(Wiped)` at a random pack; the
+// fight does not tick again.
+#[test]
+fn full_party_death_wipes_the_run() {
+    use crate::state::{RunOutcome, RunPhase, WipeSite};
+    let db = db();
+    let mut w = World::new(7);
+    w.start(&[warrior(&db, &[])], "pack:test.dummy");
+    assert_eq!(w.combat.site, WipeSite::Random);
+    let mut game = in_game(&db, w.combat.clone());
+    let mut ticks = 0;
+    while run_phase(&game) == RunPhase::InCombat {
+        game.tick();
+        ticks += 1;
+        assert!(ticks < 1000, "no wipe");
+    }
+    assert_eq!(
+        run_phase(&game),
+        RunPhase::Finished(RunOutcome::Wiped {
+            at: WipeSite::Random
+        })
+    );
+    let events = game.drain_events();
+    let deaths: Vec<_> = events
+        .iter()
+        .filter(|e| matches!(e.kind, EventKind::UnitDied { .. }))
+        .collect();
+    assert_eq!(deaths.len(), 1);
+    assert_eq!(deaths[0].kind, died(0, Some(1)));
+    let ended: Vec<_> = events
+        .iter()
+        .filter(|e| matches!(e.kind, EventKind::CombatEnded { victory: false, .. }))
+        .collect();
+    assert_eq!(ended.len(), 1);
+    assert_eq!(ended[0].tick, deaths[0].tick);
+    // No restore or resurrection after a wipe.
+    let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+    assert_eq!(combat.unit(UnitId(0)).unwrap().state, UnitState::Dead);
+    for _ in 0..50 {
+        game.tick();
+    }
+    assert!(game.drain_events().is_empty());
+}
+
+// Done (1.4.4): [COMBAT-060] after a victory a dead hero comes back at
+// `resurrect_hp_bp` / `resurrect_resource_bp` (5000 / 5000) with
+// `UnitResurrected`; survivors are restored to full, Rage to 0; the run
+// moves to `Rewarding`.
+#[test]
+fn partial_death_resurrects_at_tuning_percent() {
+    use crate::state::RunPhase;
+    let db = db();
+    let mut w = World::new(7);
+    let priest = attacks_only(member(&db, "spec:priest.holy", 13, &["aura:test.steady"]));
+    w.start(&[warrior(&db, &[]), priest], "pack:test.dummy");
+    kill(&mut w, 1, Some(2));
+    w.combat.unit_mut(UnitId(1)).unwrap().resource = 7;
+    set_hp_bp(&mut w, 0, 2000);
+    w.combat.unit_mut(UnitId(0)).unwrap().resource = 300;
+    w.combat.unit_mut(UnitId(2)).unwrap().hp = 1;
+    w.drain();
+    let mut game = in_game(&db, w.combat.clone());
+    let mut ticks = 0;
+    while run_phase(&game) == RunPhase::InCombat {
+        game.tick();
+        ticks += 1;
+        assert!(ticks < 100, "no victory");
+    }
+    assert_eq!(run_phase(&game), RunPhase::Rewarding);
+    let combat = game.state.run.as_ref().unwrap().combat.clone().unwrap();
+    let tuning = &db.tuning().combat;
+    let (warrior, priest) = (
+        combat.unit(UnitId(0)).unwrap(),
+        combat.unit(UnitId(1)).unwrap(),
+    );
+    assert_eq!(
+        (tuning.resurrect_hp_bp, tuning.resurrect_resource_bp),
+        (5000, 5000)
+    );
+    assert_eq!(priest.state, UnitState::Ready);
+    assert_eq!(priest.hp, priest.hp_max() * 5000 / 10_000);
+    assert_eq!(priest.resource, priest.stats.resource_max * 5000 / 10_000);
+    assert_eq!((warrior.hp, warrior.resource), (warrior.hp_max(), 0));
+    let events = game.drain_events();
+    let rez: Vec<_> = events
+        .iter()
+        .filter(|e| matches!(e.kind, EventKind::UnitResurrected { .. }))
+        .map(|e| e.kind.clone())
+        .collect();
+    assert_eq!(
+        rez,
+        [EventKind::UnitResurrected {
+            unit: UnitId(1),
+            hp: priest.hp
+        }]
+    );
+    let order: Vec<&str> = events
+        .iter()
+        .filter_map(|e| match e.kind {
+            EventKind::CombatEnded { victory: true, .. } => Some("ended"),
+            EventKind::UnitResurrected { .. } => Some("rez"),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(order, ["ended", "rez"]);
+}
+
+// [COMBAT-060] ADR-0017 reading 3: the restore is a floor and `RestoreMod`
+// (here -5000 / -5000 / -2500 bp) moves the tuning keys: 80% HP stays, 20%
+// HP and mana rise to 50%, the dead return at 25% HP and 50% mana.
+#[test]
+fn restore_is_a_floor_moved_by_restore_mod() {
+    let db = db();
+    let mut w = World::new(7);
+    let priest = || {
+        attacks_only(member(
+            &db,
+            "spec:priest.holy",
+            13,
+            &["aura:test.steady", "aura:test.frail"],
+        ))
+    };
+    w.start(&[priest(), priest(), priest()], "pack:test.dummy");
+    set_hp_bp(&mut w, 0, 8000);
+    set_hp_bp(&mut w, 1, 2000);
+    let p1 = w.combat.unit_mut(UnitId(1)).unwrap();
+    p1.resource = p1.stats.resource_max / 5;
+    kill(&mut w, 2, None);
+    w.combat.unit_mut(UnitId(3)).unwrap().hp = 1;
+    let p0_hp = w.unit(0).hp;
+    assert_eq!(run_to_end(&mut w, 100), super::unit::FightResult::Victory);
+    let (p0, p1, p2) = (w.unit(0), w.unit(1), w.unit(2));
+    assert_eq!(p0.hp, p0_hp);
+    assert_eq!(p0.resource, p0.stats.resource_max);
+    assert_eq!(p1.hp, p1.hp_max() * 5000 / 10_000);
+    assert_eq!(p1.resource, p1.stats.resource_max * 5000 / 10_000);
+    assert_eq!(p2.hp, p2.hp_max() * 2500 / 10_000);
+    assert_eq!(p2.resource, p2.stats.resource_max * 5000 / 10_000);
+    // Run auras survive the end of the fight; combat ones do not.
+    let ids: Vec<String> = p0
+        .auras
+        .iter()
+        .map(|a| db.table().id_of(a.def).to_owned())
+        .collect();
+    assert_eq!(ids, ["aura:test.frail"]);
+}
+
+// [COMBAT-080] The last enemy and the last hero die in the same tick:
+// victory, and the hero is resurrected.
+#[test]
+fn simultaneous_last_deaths_are_a_victory() {
+    let db = db();
+    let mut w = World::new(7);
+    w.start(&[warrior(&db, &[])], "pack:test.dummy");
+    kill(&mut w, 0, Some(1));
+    kill(&mut w, 1, Some(0));
+    w.drain();
+    assert_eq!(run_to_end(&mut w, 1), super::unit::FightResult::Victory);
+    let got: Vec<EventKind> = w
+        .drain()
+        .into_iter()
+        .filter(|e| {
+            matches!(
+                e.kind,
+                EventKind::UnitDied { .. }
+                    | EventKind::CombatEnded { .. }
+                    | EventKind::UnitResurrected { .. }
+            )
+        })
+        .map(|e| e.kind)
+        .collect();
+    assert_eq!(got.len(), 4, "{got:#?}");
+    assert_eq!(got[0], died(0, Some(1)));
+    assert_eq!(got[1], died(1, Some(0)));
+    assert!(matches!(
+        got[2],
+        EventKind::CombatEnded { victory: true, .. }
+    ));
+    assert!(matches!(
+        got[3],
+        EventKind::UnitResurrected {
+            unit: UnitId(0),
+            ..
+        }
+    ));
+}
+
+// [COMBAT-023] [COMBAT-050] [COMBAT-061] Spec 04 §3.9, ADR-0017 reading 5:
+// a death sets `Dead`, cancels the cast, empties the bar, emits `UnitDied
+// { killer }`, drops the threat rows and the combat auras (Run auras stay),
+// then fires `OnKill` on the killer and `OnAllyDied` / `OnEnemyDied` on
+// the living. The dead unit's triggers do not fire.
+#[test]
+fn death_resolves_in_order_and_fires_triggers() {
+    let db = db();
+    let mut w = World::new(7);
+    w.start(
+        &[
+            warrior(&db, &["aura:test.on_kill", "aura:test.frail"]),
+            warrior(&db, &["aura:test.on_ally_died", "aura:test.on_enemy_died"]),
+        ],
+        "pack:test.war_party",
+    );
+    let (rabble, chief) = (UnitId(2), UnitId(3));
+    w.combat.threat.set(chief, UnitId(0), 50);
+    w.combat.threat.set(chief, UnitId(1), 40);
+    w.combat.threat.set(rabble, UnitId(0), 30);
+    w.drain();
+
+    // Tick 1: the rabble dies to hero 0.
+    kill(&mut w, 2, Some(0));
+    w.run_to(START.0 + 1);
+    let mark = "aura:test.mark".to_owned();
+    let got: Vec<EventKind> = w
+        .drain()
+        .into_iter()
+        .filter(|e| {
+            matches!(
+                e.kind,
+                EventKind::UnitDied { .. }
+                    | EventKind::AuraApplied { .. }
+                    | EventKind::AuraRemoved { .. }
+            )
+        })
+        .map(|e| e.kind)
+        .collect();
+    let applied = |t: u32| EventKind::AuraApplied {
+        target: UnitId(t),
+        aura: mark.clone(),
+        source: Some(UnitId(t)),
+        stacks: 1,
+        until: Some(Tick(START.0 + 1 + 100_000)),
+    };
+    assert_eq!(got, [died(2, Some(0)), applied(0), applied(1)]);
+    assert_eq!(w.combat.threat.row(rabble).count(), 0);
+
+    // Tick 2: hero 0 dies to the chief, mid-cast.
+    w.combat.unit_mut(UnitId(0)).unwrap().state = UnitState::Casting {
+        ability: key(&db, "ability:warrior.strike"),
+        ends_at: Tick(START.0 + 50),
+    };
+    kill(&mut w, 0, Some(3));
+    w.run_to(START.0 + 2);
+    let got: Vec<EventKind> = w
+        .drain()
+        .into_iter()
+        .filter(|e| {
+            matches!(
+                e.kind,
+                EventKind::UnitDied { .. }
+                    | EventKind::AuraApplied { .. }
+                    | EventKind::AuraRemoved { .. }
+            )
+        })
+        .map(|e| e.kind)
+        .collect();
+    let removed = |a: &str| EventKind::AuraRemoved {
+        target: UnitId(0),
+        aura: a.to_owned(),
+    };
+    assert_eq!(got[0], died(0, Some(3)));
+    let mut gone: Vec<EventKind> = got[1..4].to_vec();
+    gone.sort_by_key(|e| format!("{e:?}"));
+    let mut want = vec![
+        removed("aura:test.steady"),
+        removed("aura:test.on_kill"),
+        removed("aura:test.mark"),
+    ];
+    want.sort_by_key(|e| format!("{e:?}"));
+    assert_eq!(gone, want);
+    // Hero 1 already has the mark: a refresh, not a second `AuraApplied`.
+    assert_eq!(got.len(), 4, "{got:#?}");
+    let dead = w.unit(0);
+    assert_eq!(dead.state, UnitState::Dead);
+    assert_eq!((dead.atb, dead.cast_targets.len()), (0, 0));
+    let kept: Vec<String> = dead
+        .auras
+        .iter()
+        .map(|a| db.table().id_of(a.def).to_owned())
+        .collect();
+    assert_eq!(kept, ["aura:test.frail"]);
+    assert_eq!(
+        w.combat.threat.row(chief).collect::<Vec<_>>(),
+        [(UnitId(1), 40)]
+    );
+    assert_eq!(w.unit(0).totals.deaths, 1);
+    assert!(w.combat.result.is_none());
+}
+
+// [COMBAT-062] ADR-0017 reading 2: fled heroes are no target and do not
+// fight; with the rest dead the fight is a wipe. After a victory a fled
+// hero keeps its HP.
+#[test]
+fn fled_heroes_keep_their_hp() {
+    let db = db();
+    let mut w = World::new(7);
+    w.start(&[warrior(&db, &[]), warrior(&db, &[])], "pack:test.dummy");
+    w.combat.unit_mut(UnitId(1)).unwrap().state = UnitState::Fled;
+    w.combat.unit_mut(UnitId(1)).unwrap().hp = 30;
+    kill(&mut w, 0, None);
+    assert_eq!(run_to_end(&mut w, 1), super::unit::FightResult::Wipe);
+
+    let mut w = World::new(7);
+    w.start(&[warrior(&db, &[]), warrior(&db, &[])], "pack:test.dummy");
+    w.combat.unit_mut(UnitId(1)).unwrap().state = UnitState::Fled;
+    w.combat.unit_mut(UnitId(1)).unwrap().hp = 30;
+    set_hp_bp(&mut w, 0, 5000);
+    kill(&mut w, 2, Some(0));
+    assert_eq!(run_to_end(&mut w, 1), super::unit::FightResult::Victory);
+    assert_eq!((w.unit(1).state, w.unit(1).hp), (UnitState::Fled, 30));
+    assert_eq!(w.unit(0).hp, w.unit(0).hp_max());
+}
+
+// ADR-0017 reading 1: an enemy side with nobody standing (dead, fled, or
+// an add never woken) is beaten.
+#[test]
+fn fled_and_unwoken_enemies_do_not_hold_the_field() {
+    let db = db();
+    let mut w = World::new(7);
+    w.start(&[warrior(&db, &[])], "pack:test.war_party");
+    w.combat.unit_mut(UnitId(2)).unwrap().state = UnitState::Fled;
+    w.combat.unit_mut(UnitId(3)).unwrap().inactive = true;
+    kill(&mut w, 1, Some(0));
+    assert_eq!(run_to_end(&mut w, 1), super::unit::FightResult::Victory);
+}
+
+// Spec 04 §3.11 / spec 06 §3.8: a fight with a boss records a wipe there.
+#[test]
+fn a_boss_fight_wipes_at_the_boss() {
+    let db = db();
+    let boss = db
+        .table::<idle_content::id::kind::Pack>()
+        .ids()
+        .find(|p| {
+            let pack = db.get(pack(&db, p));
+            pack.units.iter().any(|u| {
+                let c = db.get(db.key(&u.creature).unwrap());
+                c.classification == idle_content::run::Classification::Boss
+            })
+        })
+        .expect("base content has a boss pack")
+        .to_owned();
+    let mut w = World::new(7);
+    w.start(&[warrior(&db, &[])], &boss);
+    assert_eq!(w.combat.site, crate::state::WipeSite::Boss);
+}
+
+// [COMBAT-061] ADR-0017 reading 4: a dead ally with `NoResurrect` is not a
+// `dead_ally` target; the healer raises another, or moves on.
+#[test]
+fn no_resurrect_allies_are_skipped_by_dead_ally() {
+    let db = db();
+    let mut w = World::new(7);
+    let mut healer = member(&db, "spec:priest.holy", 13, &["aura:test.steady"]);
+    healer.gambit_overrides = Some(vec![
+        rule(10, "always", "ability:test.raise", "dead_ally"),
+        rule(90, "always", "basic_attack", "highest_threat_enemy"),
+    ]);
+    w.start(
+        &[
+            healer,
+            warrior(&db, &["aura:test.no_rez"]),
+            warrior(&db, &[]),
+        ],
+        "pack:test.dummy",
+    );
+    for id in [1, 2] {
+        let u = w.combat.unit_mut(UnitId(id)).unwrap();
+        u.hp = 0;
+        u.state = UnitState::Dead;
+    }
+    let raise = key(&db, "ability:test.raise");
+    let pick = super::select::select(&mut w.ctx(), UnitId(0)).unwrap();
+    assert_eq!((pick.ability, pick.targets), (raise, vec![UnitId(2)]));
+    assert!(crate::abilities::check(&w.ctx(), UnitId(0), raise, &[UnitId(1)]).is_err());
+
+    let u = w.combat.unit_mut(UnitId(2)).unwrap();
+    u.hp = 10;
+    u.state = UnitState::Ready;
+    let pick = super::select::select(&mut w.ctx(), UnitId(0)).unwrap();
+    assert_ne!(pick.ability, raise);
+}
+
+// Every base pack against a level-13 party of three ends within an hour of
+// game time (36000 ticks): victory or wipe, never a stall.
+#[test]
+fn every_base_fight_ends() {
+    let db = db();
+    let packs: Vec<String> = db
+        .table::<idle_content::id::kind::Pack>()
+        .ids()
+        .filter(|id| !id.starts_with("pack:test."))
+        .map(str::to_owned)
+        .collect();
+    for (i, p) in packs.iter().enumerate() {
+        let mut w = World::new(300 + i as u64);
+        let party = [
+            member(&db, "spec:warrior.protection", 13, &[]),
+            member(&db, "spec:priest.holy", 13, &[]),
+            member(&db, "spec:mage.fire", 13, &[]),
+        ];
+        w.start(&party, p);
+        let stop = w.now.0 + 36_000;
+        while w.combat.result.is_none() && w.now.0 < stop {
+            w.now = w.now.next();
+            let _: Result<(), EffectError> = tick(&mut w.ctx());
+        }
+        assert!(w.combat.result.is_some(), "{p}: still fighting");
+        let ended = w
+            .drain()
+            .iter()
+            .filter(|e| matches!(e.kind, EventKind::CombatEnded { .. }))
+            .count();
+        assert_eq!(ended, 1, "{p}");
+    }
+}

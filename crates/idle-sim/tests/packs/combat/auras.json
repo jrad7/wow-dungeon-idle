@@ -179,6 +179,110 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:test.on_kill",
+      "name": "On Kill",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": "on_kill",
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:test.mark",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aura:test.on_ally_died",
+      "name": "On Ally Died",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": "on_ally_died",
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:test.mark",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aura:test.on_enemy_died",
+      "name": "On Enemy Died",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": "on_enemy_died",
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:test.mark",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aura:test.on_combat_end",
+      "name": "On Combat End",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": "on_combat_end",
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:test.mark",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aura:test.no_rez",
+      "name": "No Resurrection",
+      "kind": "hidden",
+      "scope": "run",
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "no_resurrect"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:test.frail",
+      "name": "Frail",
+      "kind": "hidden",
+      "scope": "run",
+      "modifiers": [
+        {
+          "restore_mod": {
+            "hp_bp": -5000,
+            "resource_bp": -5000,
+            "resurrect_hp_bp": -2500
+          }
+        }
+      ]
     }
   ]
 }

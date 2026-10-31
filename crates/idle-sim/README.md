@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.4.3)
+## Surface (tasks 1.2.1–1.4.4)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -113,10 +113,22 @@ run, guild, progression, loot, policy, offline, save).
   active enemies (an inactive party unit adds none), `taunt`, `modify`;
   `flush` emits one `ThreatChanged` per pair whose value differs from the
   last flush's, at the end of the tick, `[COMBAT-050]`, `[COMBAT-051]`);
+  `death` (task 1.4.4, §3.9–§3.10, ADR-0017: `resolve` turns 0-HP units
+  `Dead` in id order (cast cancelled, bar emptied, `UnitDied { killer }`,
+  threat rows and combat auras dropped, then `OnKill` / `OnAllyDied` /
+  `OnEnemyDied`); `check` = no enemy standing → victory (wins a tie),
+  else no hero standing → wipe (`Unit::standing`: alive, not fled, not
+  inactive); `finish` emits `CombatEnded { victory, totals }`, fires
+  `OnCombatEnd`, clears combat auras, and after a victory restores
+  survivors (a floor) and resurrects the dead from tuning + `RestoreMod`,
+  `[COMBAT-060]`–`[COMBAT-062]`, `[COMBAT-080]`, `[COMBAT-081]`);
   `tick` (step 3b: `auras::tick` → `resources::regen` → `atb::act` per unit
-  in id order → `threat::flush`; debug
+  in id order → `death::resolve` → `threat::flush` → victory/wipe check
+  and `finish`; nothing once `Combat.result` is set; debug
   builds assert cached stats equal a fresh compose, `[COMBAT-003]`) and
-  `system` (runs `tick` on `Run.combat`). `Run.combat` is `#[serde(skip)]`
+  `system` (runs `tick` on `Run.combat`; on a result the run goes to
+  `Rewarding` or `Finished(Wiped { at: Combat.site })`, and `Run.combat`
+  stays for the rewards step). `Run.combat` is `#[serde(skip)]`
   until task 1.8.1 saves it as id strings, so `state_hash` does not cover a
   fight in progress yet.
 - `abilities` (crate-private, task 1.3.2) — spec 05. `effects::execute`
@@ -162,7 +174,10 @@ task 1.4.3's `gambit_tests`: one table row per condition and selector, the
 random selectors' single draw, skip reasons and the rendered trace, the
 fallback, targeting shapes, player lists, aura `Gambit`/`GambitOverride`,
 `Conditional`, and a fuzz that every spec list and every content creature
-always picks a legal action), `src/tests.rs` (matrix in every phase, pause, system order,
+always picks a legal action; task 1.4.4: wipe ends the run, resurrection
+and restore values, `RestoreMod`, tie → victory, death order and
+triggers, fled and unwoken units, the boss wipe site, `NoResurrect`
+`dead_ally` targets, and every base pack fight ends), `src/tests.rs` (matrix in every phase, pause, system order,
 snapshot purity, autosave), `tests/determinism.rs` (same script → same
 hashes, invalid command → unchanged hash). `just test-wasm` runs
 `tests/determinism.rs` natively and as `wasm32-wasip1` under Node

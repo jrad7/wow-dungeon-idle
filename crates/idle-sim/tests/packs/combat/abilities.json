@@ -13,6 +13,10 @@
     { "id": "ability:test.cleave", "name": "Cleave", "icon": "Ability_Warrior_Cleave", "school": "physical",
       "targeting": { "side": { "side": "enemies", "max": 2 } },
       "effects": [ { "damage": { "school": "physical", "kind": "melee", "coef_bp": 10000, "scaling": "attack_power" } } ],
-      "unlock_level": 1, "tags": ["melee"] }
+      "unlock_level": 1, "tags": ["melee"] },
+    { "id": "ability:test.raise", "name": "Raise", "icon": "Spell_Holy_Resurrection", "school": "holy",
+      "targeting": "dead_ally",
+      "effects": [ { "resurrect": { "hp_bp": 3000, "resource_bp": 0 } } ],
+      "unlock_level": 1, "tags": ["spell"] }
   ]
 }
