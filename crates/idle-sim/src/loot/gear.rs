@@ -14,6 +14,7 @@ use idle_content::key::{ItemKey, SpecKey};
 use idle_content::progression::{ArmorType, ItemDef, Quality, Slot, SlotKind};
 use idle_content::tuning::GearSet;
 
+use super::equip::SLOTS;
 use crate::commands::EquipRefusal;
 use crate::rng::{Rng, Stream};
 use crate::state::{Hero, IdCounters, ItemInstance, RunId, Tick};
@@ -267,37 +268,27 @@ pub(crate) fn roll_random_gear(
     out
 }
 
-/// Every slot in spec 08 §3.4 order.
-const SLOTS: [Slot; 17] = [
-    Slot::Head,
-    Slot::Shoulder,
-    Slot::Chest,
-    Slot::Wrist,
-    Slot::Hands,
-    Slot::Waist,
-    Slot::Legs,
-    Slot::Feet,
-    Slot::Neck,
-    Slot::Back,
-    Slot::Finger1,
-    Slot::Finger2,
-    Slot::Trinket1,
-    Slot::Trinket2,
-    Slot::MainHand,
-    Slot::OffHand,
-    Slot::Ranged,
-];
+/// One item a gear set may still put on: a set item not yet worn
+/// (`inst: None`, instanced when worn) or a kit item a set item displaced.
+struct Spare<'a> {
+    def: &'a ItemDef,
+    inst: Option<ItemInstance>,
+}
 
 /// Dresses a generated hero in a `tuning:gear_presets` set (spec 12
 /// `[TEST-043]`; the mass-simulation harness only). Without `starter_kit`
-/// the hero's kit is taken off first. Then, slot by slot in [`SLOTS`]
-/// order, the set item with the highest [`score`] the hero can equip there
-/// (ties: the earlier item) replaces the slot's item when it scores higher.
-/// Each set item is worn at most once; a two-hander put in the main hand
-/// empties the off hand, and an off hand is skipped behind a two-hander
-/// (§3.4). No RNG: the set is a fixed rule.
-pub(crate) fn wear_gear_set(
-    content: &ContentDb,
+/// the hero's kit is taken off first. Then the set is worn by the
+/// auto-equip rule of spec 08 §3.6 with the set as the bank: slot by slot
+/// in [`SLOTS`] order, the highest-[`score`] item the hero can equip there
+/// (ties: the earlier item) replaces the slot's item when it scores
+/// higher, and the two hands are one step where a two-hander is compared
+/// with the best one-hand + off-hand pair against `score(mh) + score(oh)`
+/// (a tie goes to the pair). A displaced kit item may go into a later or
+/// paired slot (a ring, a trinket, a dual-wield one-hander); the passes
+/// repeat until one changes nothing. Each set item is worn at most once and
+/// gets a fresh instance id only when worn. No RNG: the set is a fixed rule.
+pub(crate) fn wear_gear_set<'c>(
+    content: &'c ContentDb,
     ids: &mut IdCounters,
     hero: &mut Hero,
     set: &GearSet,
@@ -311,60 +302,125 @@ pub(crate) fn wear_gear_set(
     };
     let class = content.get(content.spec_class(spec));
     let level = hero.level;
-    let slot_score = |def: &ItemDef| score(content, def, spec, level);
-    let mut worn: Vec<&ItemDef> = Vec::new();
-    for slot in SLOTS {
-        let two_hand = |id: &idle_content::id::ItemId| {
-            content
-                .by_id(id)
-                .is_some_and(|d| d.slot_kind == SlotKind::TwoHand)
-        };
-        if slot == Slot::OffHand
-            && hero
-                .equipment
-                .get(&Slot::MainHand)
-                .is_some_and(|i| two_hand(&i.def))
-        {
-            continue;
-        }
-        let best = set
-            .items
-            .iter()
-            .filter_map(|id| content.by_id(id))
-            .filter(|d| !worn.iter().any(|w| w.id == d.id) && can_equip(d, class, level, slot))
-            .fold(None::<(&ItemDef, i64)>, |best, d| {
-                let s = slot_score(d);
-                match best {
-                    Some((_, b)) if b >= s => best,
-                    _ => Some((d, s)),
-                }
-            });
-        let Some((def, s)) = best else {
-            continue;
-        };
-        let current = hero
-            .equipment
+    let mut pool: Vec<Spare<'c>> = set
+        .items
+        .iter()
+        .filter_map(|id| content.by_id(id))
+        .map(|def| Spare { def, inst: None })
+        .collect();
+    let s = |def: &ItemDef| score(content, def, spec, level);
+    let held = |hero: &Hero, slot: Slot| {
+        hero.equipment
             .get(&slot)
             .and_then(|i| content.by_id(&i.def))
-            .map_or(i64::MIN, slot_score);
-        if s <= current {
-            continue;
+            .map_or(0, s)
+    };
+    // The pool item `keep` admits, not `exclude`, that fits `slot` and
+    // scores above `beat`: the highest, the earliest on a tie.
+    let best = |pool: &[Spare<'c>], slot, beat, keep: &dyn Fn(&ItemDef) -> bool, exclude| {
+        let mut best: Option<(usize, i64)> = None;
+        for (i, p) in pool.iter().enumerate() {
+            if Some(i) == exclude || !keep(p.def) || !can_equip(p.def, class, level, slot) {
+                continue;
+            }
+            let sc = s(p.def);
+            if sc > best.map_or(beat, |(_, b)| b) {
+                best = Some((i, sc));
+            }
         }
-        worn.push(def);
-        if def.slot_kind == SlotKind::TwoHand {
-            hero.equipment.remove(&Slot::OffHand);
+        best
+    };
+    let mut put_on = |pool: &mut Vec<Spare<'c>>, hero: &mut Hero, slot: Slot, at: usize| {
+        let p = pool.remove(at);
+        let inst = p.inst.unwrap_or_else(|| ItemInstance {
+            id: ids.item(),
+            def: p.def.id.clone(),
+            count: 1,
+            obtained,
+            bound_to: None,
+            quarantined: false,
+        });
+        let mut off: Vec<ItemInstance> = hero.equipment.remove(&slot).into_iter().collect();
+        if slot == Slot::MainHand && p.def.slot_kind == SlotKind::TwoHand {
+            off.extend(hero.equipment.remove(&Slot::OffHand));
         }
-        hero.equipment.insert(
-            slot,
-            ItemInstance {
-                id: ids.item(),
-                def: def.id.clone(),
-                count: 1,
-                obtained,
-                bound_to: None,
-                quarantined: false,
-            },
-        );
+        hero.equipment.insert(slot, inst);
+        for old in off {
+            if let Some(def) = content.by_id(&old.def) {
+                pool.push(Spare {
+                    def,
+                    inst: Some(old),
+                });
+            }
+        }
+    };
+    loop {
+        let mut changed = false;
+        for slot in SLOTS {
+            match slot {
+                Slot::OffHand => {}
+                Slot::MainHand => {
+                    // The hands as one step (spec 08 §3.6, as auto-equip's
+                    // `loot::equip::hands`).
+                    let two_held = hero
+                        .equipment
+                        .get(&Slot::MainHand)
+                        .and_then(|i| content.by_id(&i.def))
+                        .is_some_and(|d| d.slot_kind == SlotKind::TwoHand);
+                    let (s_mh, s_oh) = (held(hero, Slot::MainHand), held(hero, Slot::OffHand));
+                    let now = s_mh + s_oh;
+                    let one_hand = |d: &ItemDef| d.slot_kind != SlotKind::TwoHand;
+                    let two = best(
+                        &pool,
+                        Slot::MainHand,
+                        0,
+                        &|d| d.slot_kind == SlotKind::TwoHand,
+                        None,
+                    );
+                    let keep_mh = if two_held { 0 } else { s_mh };
+                    let (mh, mh_score) = match best(&pool, Slot::MainHand, keep_mh, &one_hand, None)
+                    {
+                        Some((i, sc)) => (Some(i), sc),
+                        None => (None, keep_mh),
+                    };
+                    let keep_oh = if two_held { 0 } else { s_oh };
+                    let (oh, oh_score) = match best(&pool, Slot::OffHand, keep_oh, &|_| true, mh) {
+                        Some((i, sc)) => (Some(i), sc),
+                        None => (None, keep_oh),
+                    };
+                    let pair = mh_score + oh_score;
+                    let pair_ok = !two_held || mh.is_some();
+                    if pair_ok && pair > now && two.is_none_or(|(_, sc)| pair >= sc) {
+                        // Take the off hand first so the main hand's index
+                        // still points at its item.
+                        let oh_def = oh.map(|i| pool[i].def.id.clone());
+                        if let Some(i) = mh {
+                            put_on(&mut pool, hero, Slot::MainHand, i);
+                        }
+                        if let Some(id) = oh_def
+                            && let Some(i) = pool.iter().position(|p| p.def.id == id)
+                        {
+                            put_on(&mut pool, hero, Slot::OffHand, i);
+                        }
+                        changed |= mh.is_some() || oh.is_some();
+                    } else if let Some((i, sc)) = two
+                        && sc > now
+                    {
+                        put_on(&mut pool, hero, Slot::MainHand, i);
+                        changed = true;
+                    }
+                }
+                _ => {
+                    if let Some((i, _)) = best(&pool, slot, held(hero, slot), &|_| true, None) {
+                        put_on(&mut pool, hero, slot, i);
+                        changed = true;
+                    }
+                }
+            }
+        }
+        if !changed {
+            break;
+        }
     }
 }
 

@@ -333,18 +333,51 @@ fn a_gear_set_keeps_or_strips_the_starter_kit() {
     assert_eq!(got.get(&Slot::MainHand).map(String::as_str), Some("dagger"));
 }
 
-// [TEST-043] Spec 08 §3.4 in a gear set: a two-hander that wins the main
-// hand empties the off hand, and no off hand goes in behind one.
+// [TEST-043] Spec 08 §3.4/§3.6 in a gear set: the hands are one step, a
+// two-hander against `score(mh) + score(oh)`. A Fury Warrior's great axe
+// (22413) beats axe + dagger (8813 + 7013) and empties the off hand; a
+// Protection Warrior keeps axe + shield (3533 + 20013) over it (11733).
+// Review of 1.1.7: the set compared the two-hander with the main hand
+// only, so the Protection Warrior lost his shield.
 #[test]
-fn a_gear_set_two_hander_empties_the_off_hand() {
+fn a_gear_set_weighs_a_two_hander_against_both_hands() {
     let db = db();
-    let mut warrior = crate::state::Hero::stand_in("spec:warrior.protection", 13);
-    put(&mut warrior, Slot::MainHand, "axe");
-    put(&mut warrior, Slot::OffHand, "shield");
-    let got = wear(&db, &mut warrior, &set(true, &["great_axe", "shield"]));
+    let mut fury = crate::state::Hero::stand_in("spec:warrior.fury", 13);
+    put(&mut fury, Slot::MainHand, "axe");
+    put(&mut fury, Slot::OffHand, "dagger");
+    let got = wear(&db, &mut fury, &set(true, &["great_axe"]));
     assert_eq!(
         got.get(&Slot::MainHand).map(String::as_str),
         Some("great_axe")
     );
     assert!(!got.contains_key(&Slot::OffHand), "{got:?}");
+    let mut prot = crate::state::Hero::stand_in("spec:warrior.protection", 13);
+    put(&mut prot, Slot::MainHand, "axe");
+    put(&mut prot, Slot::OffHand, "shield");
+    let got = wear(&db, &mut prot, &set(true, &["great_axe", "shield"]));
+    assert_eq!(got.get(&Slot::MainHand).map(String::as_str), Some("axe"));
+    assert_eq!(got.get(&Slot::OffHand).map(String::as_str), Some("shield"));
+}
+
+// [TEST-043] The reverse, and a displaced kit item: a Fury Warrior holding
+// a staff (11213) takes the set's axe + dagger pair (8813 + 7013), which
+// neither hand alone beats; one holding a dagger takes the set's axe in the
+// main hand and moves the dagger to the off hand rather than dropping it.
+// Review of 1.1.7: the off hand was skipped behind the kit's two-hander,
+// and a replaced kit item was thrown away.
+#[test]
+fn a_gear_set_fills_the_pair_and_keeps_displaced_kit_items() {
+    let db = db();
+    let mut fury = crate::state::Hero::stand_in("spec:warrior.fury", 13);
+    put(&mut fury, Slot::MainHand, "staff");
+    let got = wear(&db, &mut fury, &set(true, &["axe", "dagger"]));
+    assert_eq!(got.get(&Slot::MainHand).map(String::as_str), Some("axe"));
+    assert_eq!(got.get(&Slot::OffHand).map(String::as_str), Some("dagger"));
+    let mut fury = crate::state::Hero::stand_in("spec:warrior.fury", 13);
+    put(&mut fury, Slot::MainHand, "dagger");
+    let kit_dagger = fury.equipment[&Slot::MainHand].id;
+    let got = wear(&db, &mut fury, &set(true, &["axe"]));
+    assert_eq!(got.get(&Slot::MainHand).map(String::as_str), Some("axe"));
+    assert_eq!(got.get(&Slot::OffHand).map(String::as_str), Some("dagger"));
+    assert_eq!(fury.equipment[&Slot::OffHand].id, kit_dagger);
 }

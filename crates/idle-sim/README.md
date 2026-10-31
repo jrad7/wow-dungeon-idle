@@ -336,9 +336,11 @@ run, guild, progression, loot, policy, offline, save).
   over the `tests/packs/gear` layer. `check_equip` returns the first
   failing §3.4 rule (`EquipRefusal`); a consumable (`on_use_aura`) is never
   equipment. `wear_gear_set` (task 1.1.7, spec 12 `[TEST-043]`, harness
-  only): optionally strips the kit, then per slot in §3.4 order wears the
-  set's best-scoring equippable item when it beats the slot's item (each
-  item once; a two-hander empties the off hand); no RNG.
+  only): optionally strips the kit, then wears the set by the §3.6
+  auto-equip rule with the set as the bank (per slot in §3.4 order the
+  best-scoring equippable item that beats the slot's; the hands as one
+  step, two-hander vs `score(mh) + score(oh)`; a displaced kit item may
+  fill a later or paired slot; each item once); no RNG.
 - `loot::equip` (task 1.7.2) — spec 08 §3.4, §3.6, §3.8. `Equip` (roster
   hero, bank item, §3.4 rules; target slot = first empty slot the kind
   fits, else the lowest-scoring one, earlier on a tie, which is the slot
