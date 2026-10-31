@@ -989,7 +989,11 @@ fn modifier_enemy_filters_pick_their_creatures() {
 #[test]
 fn event_packs_are_winnable_fights() {
     let db = db();
-    for id in ["pack:event.mimic", "pack:event.wandering_rare", "pack:event.ambush"] {
+    for id in [
+        "pack:event.mimic",
+        "pack:event.wandering_rare",
+        "pack:event.ambush",
+    ] {
         let pack = db.key(&PackId::new(id).unwrap()).unwrap();
         let mut won = 0;
         for seed in 0..10 {
