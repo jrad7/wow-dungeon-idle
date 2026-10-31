@@ -9,6 +9,7 @@ use std::sync::Arc;
 use idle_content::ContentDb;
 use idle_content::common::ChoiceKind;
 use idle_content::id::DungeonId;
+use idle_content::policy::{PolicyRule, Preference};
 use idle_sim::hash::event_hash;
 use idle_sim::state::{KindPolicy, Policy, Speed};
 use idle_sim::{Command, CommandError, Digest, Game, Phase, Tick};
@@ -59,7 +60,11 @@ fn script() -> Script {
     let policy = Policy {
         kinds: vec![KindPolicy {
             choice: ChoiceKind::BoonPick,
-            rules: vec![],
+            rules: vec![PolicyRule {
+                when: None,
+                unless: None,
+                prefer: Preference::HighestWeight,
+            }],
         }],
     };
     Script {

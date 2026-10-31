@@ -601,6 +601,45 @@ const CASES: &[Case] = &[
         edit: |f| remove_item(f, "policy_defaults.json", "policy:talent_pick"),
         want: &["no default policy for choice kind TalentPick [SIM-041]"],
     },
+    Case {
+        name: "policy prefer that never fits its kind",
+        // Item 1 is policy:event_decision: no event option is a Decline.
+        edit: |f| {
+            set(
+                f,
+                "policy_defaults.json",
+                1,
+                &["rules", "0", "prefer"],
+                json!("decline"),
+            )
+        },
+        want: &[
+            "policy:event_decision: rules[0].prefer: prefer Decline never picks an option of this choice kind [SIM-040]",
+        ],
+    },
+    Case {
+        name: "policy bp threshold above 10000",
+        edit: |f| {
+            set(
+                f,
+                "policy_defaults.json",
+                0,
+                &["rules", "0", "when"],
+                json!({ "party_avg_hp_below_bp": 10_001 }),
+            );
+            set(
+                f,
+                "policy_defaults.json",
+                1,
+                &["rules", "0", "unless"],
+                json!({ "option_requires_gold_above_bp_of_balance": 20_000 }),
+            );
+        },
+        want: &[
+            "policy:boon_pick: rules[0].when.party_avg_hp_below_bp: 10001 bp is above 10000 [SIM-040]",
+            "policy:event_decision: rules[0].unless.option_requires_gold_above_bp_of_balance: 20000 bp is above 10000 [SIM-040]",
+        ],
+    },
     // --- tuning tables (specs 04 §4.1, 07 §5.1, 08 §4.6, 12 [TEST-043]) --
     Case {
         name: "combat tuning bounds",

@@ -1323,8 +1323,9 @@ impl V<'_> {
                     format!("{other} already covers this choice kind"),
                 );
             }
-            if p.rules.is_empty() {
-                self.err(id, f("rules"), "needs at least one rule [SIM-041]");
+            // Shared with the sim's `SetPolicy` ([SIM-003]).
+            for problem in crate::policy::check_rules(p.choice, &p.rules) {
+                self.err(id, f(problem.path()), problem.to_string());
             }
         }
         let file = self.kind_file(t.policies.ids(), "policy_defaults.json");

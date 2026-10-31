@@ -30,6 +30,11 @@ run, guild, progression, loot, policy, offline, save).
   `SYSTEMS` table in spec 03 §3 order (clock, policy, run, hub, autosave;
   `[SIM-010]`) and is a no-op while a choice waits for the player
   (`[SIM-002]`). The systems are stubs until their tasks land.
+  `check_invariants()` (tests and feature `sim-debug`, task 1.2.5) lists
+  the spec 12 §3.2 invariants the state breaks (`invariants::Violation`);
+  so far INV-CHOICE (`RunPhase::AwaitingChoice` and `pending_choice` name
+  the same choice). `just test` enables `sim-debug`, and the property test
+  checks it after every command and tick (`[TEST-010]`).
 - `state` — `GameState` (crate-private fields; ids, guild, run, pending
   choice, settings), `Tick` (`TICK_MS`, `TICKS_PER_SEC`), instance ids
   (`HeroId`, `ItemInstanceId`, `RunId`, `ChoiceId`, `UnitId`) and
@@ -116,6 +121,10 @@ run, guild, progression, loot, policy, offline, save).
   `roster_full` is roster size ≥ `Guild::roster_cap`. `decide(rules, choice, facts)` interprets `PolicyRule`s
   (`[SIM-040]`): rules come from `Settings.policy` for the kinds the player
   set, otherwise from content `policy_defaults.json` (`rules_for`).
+  `SetPolicy` holds each kind's rules to the content check
+  (`idle_content::policy::check_rules`: at least one rule, every `prefer`
+  fits the kind, bp thresholds ≤ 10000) and refuses the whole policy with
+  `CommandError::InvalidPolicy` (`[SIM-003]`, `[SIM-041]`).
   Options carry `OptionFacts` (action, tags, category, risk, weight, gold
   cost, candidate); the game side is `DecisionFacts`. With auto-pick on,
   `tick()` runs only if the policy can resolve the pending choice, so the

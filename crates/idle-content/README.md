@@ -25,7 +25,9 @@ errors; partial loads are never returned.
   `Modifier`, `Trigger`), `run` (`DungeonDef`, `PackDef`, `CreatureDef`,
   `BoonDef`, `EventDef`, `ModifierDef` with its `ModifierEnemies` filter), `guild` (`RaceDef`, `TraitDef`,
   `NamesDef`), `progression` (`ItemDef`, `LootTableDef`, `TalentDef`,
-  `Slot`…), `policy` (`PolicyDef`), `tuning` (`TuningDef`, one variant per
+  `Slot`…), `policy` (`PolicyDef`;
+  `check_rules(kind, rules)` → `RuleProblem`s and `Preference::fits(kind)`,
+  shared by the validator and the sim's `SetPolicy`), `tuning` (`TuningDef`, one variant per
   `tuning:*` table), `common` (shared enums, `BaseStats`, `Source`).
   All derive `Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq`
   and reject unknown fields and floats (`[DOM-030]`, `[CONTENT-011]`).

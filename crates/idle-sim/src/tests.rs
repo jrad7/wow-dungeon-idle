@@ -7,7 +7,9 @@ use std::sync::{Arc, OnceLock};
 use idle_content::ContentDb;
 use idle_content::common::{ChoiceKind, Faction};
 use idle_content::id::{ClassId, DungeonId, RaceId, SpecId, TalentId};
+use idle_content::policy::{PolicyRule, Predicate, Preference, RuleProblem};
 use idle_content::progression::Slot;
+use idle_content::run::BoonCategory;
 
 use super::*;
 use crate::commands::{ChoicePayload, valid_phases};
@@ -144,7 +146,7 @@ fn sample(kind: CommandKind) -> Command {
             policy: Policy {
                 kinds: vec![KindPolicy {
                     choice: ChoiceKind::Vendor,
-                    rules: vec![],
+                    rules: vec![first_option()],
                 }],
             },
         },
@@ -292,6 +294,174 @@ fn set_policy_rejects_duplicate_kinds() {
         Err(CommandError::DuplicatePolicyKind(ChoiceKind::Invite))
     );
     assert_eq!(g.state_hash(), before);
+}
+
+fn first_option() -> PolicyRule {
+    PolicyRule {
+        when: None,
+        unless: None,
+        prefer: Preference::FirstOption,
+    }
+}
+
+// [SIM-003] [SIM-041] SetPolicy is held to the content rules: no empty
+// rule list, no preference that never fits the kind, no bp threshold above
+// 10000. Each is rejected whole, before anything changes.
+#[test]
+fn set_policy_rejects_what_content_validation_rejects() {
+    let hp = |bp| PolicyRule {
+        when: Some(Predicate {
+            party_avg_hp_below_bp: Some(bp),
+            ..Predicate::default()
+        }),
+        ..first_option()
+    };
+    let gold = |bp| PolicyRule {
+        unless: Some(Predicate {
+            option_requires_gold_above_bp_of_balance: Some(bp),
+            ..Predicate::default()
+        }),
+        ..first_option()
+    };
+    let prefer = |prefer| PolicyRule {
+        prefer,
+        ..first_option()
+    };
+    let cases: Vec<(ChoiceKind, Vec<PolicyRule>, RuleProblem)> = vec![
+        (ChoiceKind::Vendor, vec![], RuleProblem::NoRules),
+        (
+            ChoiceKind::EventDecision,
+            vec![first_option(), prefer(Preference::Decline)],
+            RuleProblem::PreferDoesNotFit {
+                rule: 1,
+                prefer: Preference::Decline,
+            },
+        ),
+        (
+            ChoiceKind::OfflineRecruit,
+            vec![prefer(Preference::QueueBest)],
+            RuleProblem::PreferDoesNotFit {
+                rule: 0,
+                prefer: Preference::QueueBest,
+            },
+        ),
+        (
+            ChoiceKind::Invite,
+            vec![prefer(Preference::Category(BoonCategory::Offense))],
+            RuleProblem::PreferDoesNotFit {
+                rule: 0,
+                prefer: Preference::Category(BoonCategory::Offense),
+            },
+        ),
+        (
+            ChoiceKind::TalentPick,
+            vec![prefer(Preference::AcceptBest)],
+            RuleProblem::PreferDoesNotFit {
+                rule: 0,
+                prefer: Preference::AcceptBest,
+            },
+        ),
+        (
+            ChoiceKind::BoonPick,
+            vec![hp(10_001)],
+            RuleProblem::ThresholdOutOfRange {
+                rule: 0,
+                side: "when",
+                field: "party_avg_hp_below_bp",
+                bp: 10_001,
+            },
+        ),
+        (
+            ChoiceKind::EventDecision,
+            vec![gold(u32::MAX)],
+            RuleProblem::ThresholdOutOfRange {
+                rule: 0,
+                side: "unless",
+                field: "option_requires_gold_above_bp_of_balance",
+                bp: u32::MAX,
+            },
+        ),
+    ];
+    for (kind, rules, problem) in cases {
+        let mut g = game();
+        let before = g.state_hash();
+        // A valid kind ahead of the bad one: the whole policy is refused.
+        let policy = Policy {
+            kinds: vec![
+                KindPolicy {
+                    choice: ChoiceKind::StarterTrait,
+                    rules: vec![first_option()],
+                },
+                KindPolicy {
+                    choice: kind,
+                    rules: rules.clone(),
+                },
+            ],
+        };
+        assert_eq!(
+            g.apply(Command::SetPolicy { policy }),
+            Err(CommandError::InvalidPolicy { kind, problem }),
+            "{kind:?} {rules:?}"
+        );
+        assert_eq!(g.state_hash(), before);
+        assert!(g.drain_events().is_empty());
+    }
+    // The edges are in range, and every preference fits some kind.
+    let mut g = game();
+    let policy = Policy {
+        kinds: vec![
+            KindPolicy {
+                choice: ChoiceKind::BoonPick,
+                rules: vec![
+                    hp(10_000),
+                    gold(10_000),
+                    prefer(Preference::Decline),
+                    prefer(Preference::Category(BoonCategory::Healing)),
+                ],
+            },
+            KindPolicy {
+                choice: ChoiceKind::Invite,
+                rules: vec![
+                    prefer(Preference::QueueBest),
+                    prefer(Preference::AcceptBest),
+                ],
+            },
+            KindPolicy {
+                choice: ChoiceKind::EventDecision,
+                rules: vec![
+                    prefer(Preference::Avoid),
+                    prefer(Preference::OptionTag("safe".into())),
+                    prefer(Preference::HighestWeight),
+                ],
+            },
+        ],
+    };
+    g.apply(Command::SetPolicy {
+        policy: policy.clone(),
+    })
+    .unwrap();
+    assert_eq!(g.snapshot().settings.policy, policy);
+}
+
+// [SIM-041] every shipped default policy passes the same check SetPolicy
+// applies, so a player can set the defaults back.
+#[test]
+fn content_default_policies_pass_the_set_policy_check() {
+    let content = content();
+    let kinds: Vec<KindPolicy> = content
+        .table::<idle_content::id::kind::Policy>()
+        .iter()
+        .map(|(_, def)| KindPolicy {
+            choice: def.choice,
+            rules: def.rules.clone(),
+        })
+        .collect();
+    assert_eq!(kinds.len(), 7);
+    game()
+        .apply(Command::SetPolicy {
+            policy: Policy { kinds },
+        })
+        .unwrap();
 }
 
 // Settings commands are accepted and change the state.

@@ -33,7 +33,9 @@ use std::sync::{Arc, OnceLock};
 use idle_content::ContentDb;
 use idle_content::common::ChoiceKind;
 use idle_content::id::{ClassId, DungeonId, ModifierId, RaceId, SpecId, TalentId, kind};
+use idle_content::policy::{PolicyRule, Predicate, Preference};
 use idle_content::progression::Slot;
+use idle_content::run::BoonCategory;
 use idle_sim::commands::{ChoicePayload, valid_phases};
 use idle_sim::hash::event_hash;
 use idle_sim::state::{
@@ -112,6 +114,41 @@ fn pool() -> &'static Pool {
             specs: ids::<kind::Spec>(&content),
         }
     })
+}
+
+const CHOICE_KINDS: [ChoiceKind; 7] = [
+    ChoiceKind::BoonPick,
+    ChoiceKind::EventDecision,
+    ChoiceKind::Vendor,
+    ChoiceKind::StarterTrait,
+    ChoiceKind::Invite,
+    ChoiceKind::OfflineRecruit,
+    ChoiceKind::TalentPick,
+];
+
+/// Rule lists for `SetPolicy`: some fit every kind, some only a few, some
+/// none (empty, a bp threshold out of range), so the command is both
+/// accepted and refused.
+fn policy_rules() -> Vec<Vec<PolicyRule>> {
+    let rule = |prefer| PolicyRule {
+        when: None,
+        unless: None,
+        prefer,
+    };
+    vec![
+        vec![],
+        vec![rule(Preference::FirstOption)],
+        vec![rule(Preference::Decline)],
+        vec![rule(Preference::Category(BoonCategory::Offense))],
+        vec![rule(Preference::AcceptBest), rule(Preference::QueueBest)],
+        vec![PolicyRule {
+            when: Some(Predicate {
+                party_avg_hp_below_bp: Some(10_001),
+                ..Predicate::default()
+            }),
+            ..rule(Preference::HighestWeight)
+        }],
+    ]
 }
 
 fn ids<K: idle_content::db::DefOf>(content: &ContentDb) -> Vec<idle_content::id::Id<K>> {
@@ -208,8 +245,12 @@ enum Gen {
     Abandon,
     Acknowledge,
     AutoPick(bool),
+    /// No kinds, or one kind (twice with `duplicate`) with the `rules`-th
+    /// of `policy_rules()`, valid or not for that kind ([SIM-003]).
     SetPolicy {
         duplicate: bool,
+        kind: usize,
+        rules: usize,
     },
     SetSpeed(usize),
     SetOfflinePlan(bool),
@@ -333,8 +374,12 @@ fn kind_strategies() -> Vec<(u32, BoxedStrategy<Gen>)> {
         (2, any::<bool>().prop_map(Gen::AutoPick).boxed()),
         (
             1,
-            any::<bool>()
-                .prop_map(|duplicate| Gen::SetPolicy { duplicate })
+            (any::<bool>(), i(), i())
+                .prop_map(|(duplicate, kind, rules)| Gen::SetPolicy {
+                    duplicate,
+                    kind,
+                    rules,
+                })
                 .boxed(),
         ),
         (1, i().prop_map(Gen::SetSpeed).boxed()),
@@ -606,15 +651,20 @@ fn resolve(game: &Game, g: &Gen) -> Command {
         Gen::Abandon => Command::AbandonRun,
         Gen::Acknowledge => Command::AcknowledgeSummary,
         Gen::AutoPick(enabled) => Command::SetAutoPick { enabled: *enabled },
-        Gen::SetPolicy { duplicate } => {
+        Gen::SetPolicy {
+            duplicate,
+            kind,
+            rules,
+        } => {
+            let sets = policy_rules();
             let entry = KindPolicy {
-                choice: ChoiceKind::BoonPick,
-                rules: vec![],
+                choice: CHOICE_KINDS[kind % CHOICE_KINDS.len()],
+                rules: sets[rules % sets.len()].clone(),
             };
-            let kinds = if *duplicate {
-                vec![entry.clone(), entry]
-            } else {
-                vec![]
+            let kinds = match (*duplicate, rules % (sets.len() + 1)) {
+                (true, _) => vec![entry.clone(), entry],
+                (false, 0) => vec![],
+                (false, _) => vec![entry],
             };
             Command::SetPolicy {
                 policy: Policy { kinds },
@@ -663,6 +713,19 @@ struct Coverage {
     wrong_phase: BTreeSet<(CommandKind, Phase)>,
 }
 
+/// [TEST-010] the spec 12 §3.2 invariants hold after `after` (a command or
+/// a tick). Needs the `sim-debug` feature, which `just test` turns on.
+fn invariants(game: &Game, after: &dyn std::fmt::Debug) -> Result<(), TestCaseError> {
+    #[cfg(feature = "sim-debug")]
+    {
+        let broken = game.check_invariants();
+        prop_assert!(broken.is_empty(), "after {:?}: {:?}", after, broken);
+    }
+    #[cfg(not(feature = "sim-debug"))]
+    let _ = (game, after);
+    Ok(())
+}
+
 /// Sends one command and checks the `[SIM-003]`/`[SIM-031]` properties.
 fn send(
     game: &mut Game,
@@ -675,6 +738,7 @@ fn send(
     let before = game.state_hash();
     let result = game.apply(command.clone());
     let emitted = game.drain_events();
+    invariants(game, &command)?;
     cov.phases.insert(phase);
     let valid_here = valid_phases(kind).contains(&phase);
     if !valid_here {
@@ -742,6 +806,7 @@ fn ticks(
         let before = pending.map(|_| (game.state_hash(), game.now()));
         game.tick();
         let emitted = game.drain_events();
+        invariants(game, &"tick")?;
         let still_pending = before.filter(|_| game.pending_choice().map(|c| c.id) == pending);
         if must_pause {
             prop_assert!(still_pending.is_some(), "a paused tick resolved the choice");

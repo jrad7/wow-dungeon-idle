@@ -28,6 +28,9 @@ proptest = { version = "1.12.0", default-features = false, features = ["alloc", 
 [features]
 # Record every RNG draw as (stream, purpose, result) ([SIM-022]).
 sim-trace = []
+# `Game::check_invariants` for property tests outside the crate
+# (spec 12 §3.2, [TEST-010]); `just test` turns it on.
+sim-debug = []
 
 # Lint fence ([ARCH-021], [ARCH-060]); banned types/methods live in clippy.toml.
 # Applies to every target of this crate, tests included.

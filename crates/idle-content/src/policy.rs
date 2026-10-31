@@ -77,3 +77,119 @@ pub struct PolicyDef {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notes: Option<String>,
 }
+
+/// The largest bp a policy threshold can meaningfully name: a fraction of
+/// full HP, or of the gold balance (an option costing more than the balance
+/// is disabled, so a higher share can never hold).
+pub const POLICY_BP_MAX: u32 = 10_000;
+
+/// Why a rule list cannot be a choice kind's policy. Content validation
+/// (`policy_defaults.json`) and the sim's `SetPolicy` share these rules, so
+/// a player policy is held to what content is (`[SIM-041]`, `[SIM-003]`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum RuleProblem {
+    /// No rules: the kind would answer only by the fallback (`[SIM-041]`).
+    NoRules,
+    /// `rules[rule].prefer` reads an option fact this kind's options never
+    /// carry, so it can never pick (`Preference::fits`).
+    PreferDoesNotFit { rule: usize, prefer: Preference },
+    /// A bp threshold above [`POLICY_BP_MAX`].
+    ThresholdOutOfRange {
+        rule: usize,
+        /// `when` or `unless`.
+        side: &'static str,
+        field: &'static str,
+        bp: u32,
+    },
+}
+
+impl RuleProblem {
+    /// The field path of the problem inside a `PolicyDef` (`rules`,
+    /// `rules[2].prefer`, `rules[0].when.party_avg_hp_below_bp`).
+    pub fn path(&self) -> String {
+        match self {
+            RuleProblem::NoRules => "rules".to_owned(),
+            RuleProblem::PreferDoesNotFit { rule, .. } => format!("rules[{rule}].prefer"),
+            RuleProblem::ThresholdOutOfRange {
+                rule, side, field, ..
+            } => format!("rules[{rule}].{side}.{field}"),
+        }
+    }
+}
+
+impl std::fmt::Display for RuleProblem {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            RuleProblem::NoRules => write!(f, "needs at least one rule [SIM-041]"),
+            RuleProblem::PreferDoesNotFit { prefer, .. } => write!(
+                f,
+                "prefer {prefer:?} never picks an option of this choice kind [SIM-040]"
+            ),
+            RuleProblem::ThresholdOutOfRange { bp, .. } => {
+                write!(f, "{bp} bp is above {POLICY_BP_MAX} [SIM-040]")
+            }
+        }
+    }
+}
+
+impl Preference {
+    /// Whether some option of a `kind` choice can carry the fact this
+    /// preference picks by (spec 03 §6, spec 06 §3.10, spec 07 §3.7):
+    /// categories are boons'; a Decline option (Skip, Leave, Reject,
+    /// Decline) exists on boon picks, vendors, and both recruit kinds;
+    /// candidates are recruits', and only an `Invite` can queue one.
+    /// `avoid`, `first_option`, `highest_weight`, and `option_tag` fit
+    /// every kind.
+    pub fn fits(&self, kind: ChoiceKind) -> bool {
+        use ChoiceKind as K;
+        match self {
+            Preference::Avoid
+            | Preference::FirstOption
+            | Preference::HighestWeight
+            | Preference::OptionTag(_) => true,
+            Preference::Decline => matches!(
+                kind,
+                K::BoonPick | K::Vendor | K::Invite | K::OfflineRecruit
+            ),
+            Preference::AcceptBest => matches!(kind, K::Invite | K::OfflineRecruit),
+            Preference::QueueBest => kind == K::Invite,
+            Preference::Category(_) => kind == K::BoonPick,
+        }
+    }
+}
+
+/// Every problem with `rules` as the policy for `kind`, in rule order.
+pub fn check_rules(kind: ChoiceKind, rules: &[PolicyRule]) -> Vec<RuleProblem> {
+    let mut out = Vec::new();
+    if rules.is_empty() {
+        out.push(RuleProblem::NoRules);
+    }
+    for (rule, r) in rules.iter().enumerate() {
+        for (side, pred) in [("when", &r.when), ("unless", &r.unless)] {
+            let Some(p) = pred else { continue };
+            for (field, bp) in [
+                ("party_avg_hp_below_bp", p.party_avg_hp_below_bp),
+                (
+                    "option_requires_gold_above_bp_of_balance",
+                    p.option_requires_gold_above_bp_of_balance,
+                ),
+            ] {
+                if let Some(bp) = bp.filter(|&bp| bp > POLICY_BP_MAX) {
+                    out.push(RuleProblem::ThresholdOutOfRange {
+                        rule,
+                        side,
+                        field,
+                        bp,
+                    });
+                }
+            }
+        }
+        if !r.prefer.fits(kind) {
+            out.push(RuleProblem::PreferDoesNotFit {
+                rule,
+                prefer: r.prefer.clone(),
+            });
+        }
+    }
+    out
+}

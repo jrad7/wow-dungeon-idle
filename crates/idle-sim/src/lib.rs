@@ -16,6 +16,8 @@ pub mod commands;
 pub mod events;
 pub mod harness;
 pub mod hash;
+#[cfg(any(test, feature = "sim-debug"))]
+pub mod invariants;
 pub mod replay;
 pub mod rng;
 pub mod snapshot;
@@ -233,6 +235,14 @@ impl Game {
     /// The saved state, for serialization (spec 11) and tests.
     pub fn state(&self) -> &GameState {
         &self.state
+    }
+
+    /// Every spec 12 §3.2 invariant the state breaks (`[TEST-010]`);
+    /// empty when all hold. Property tests call it after every command
+    /// and tick. Tests and `sim-debug` only.
+    #[cfg(any(test, feature = "sim-debug"))]
+    pub fn check_invariants(&self) -> Vec<invariants::Violation> {
+        invariants::check(&self.state)
     }
 
     /// blake3 of the canonical state (`[TEST-020]`).

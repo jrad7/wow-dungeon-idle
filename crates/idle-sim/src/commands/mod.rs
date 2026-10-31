@@ -217,6 +217,12 @@ pub enum CommandError {
     UnexpectedPayload(ChoiceId),
     #[error("the policy lists {0:?} more than once")]
     DuplicatePolicyKind(ChoiceKind),
+    /// A rule list content validation would reject too (`[SIM-041]`).
+    #[error("the {kind:?} policy: {}: {problem}", problem.path())]
+    InvalidPolicy {
+        kind: ChoiceKind,
+        problem: idle_content::policy::RuleProblem,
+    },
     #[error("no {0} in the content pack")]
     UnknownContent(String),
     #[error("dungeon {0} is not unlocked for this guild")]
@@ -353,6 +359,19 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
             for (i, entry) in policy.kinds.iter().enumerate() {
                 if policy.kinds[..i].iter().any(|e| e.choice == entry.choice) {
                     return Err(CommandError::DuplicatePolicyKind(entry.choice));
+                }
+            }
+            // Held to the content rules, so a player policy answers every
+            // choice its kind's default could ([SIM-003], [SIM-041]).
+            for entry in &policy.kinds {
+                if let Some(problem) = idle_content::policy::check_rules(entry.choice, &entry.rules)
+                    .into_iter()
+                    .next()
+                {
+                    return Err(CommandError::InvalidPolicy {
+                        kind: entry.choice,
+                        problem,
+                    });
                 }
             }
             ctx.state.settings.policy = policy;

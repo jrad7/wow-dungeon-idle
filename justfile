@@ -71,8 +71,9 @@ lint-fence:
 deny:
     cargo deny check -A unused-wrapper -A license-not-encountered
 
+# sim-debug: the property tests check the spec 12 §3.2 invariants.
 test:
-    cargo test --workspace
+    cargo test --workspace --features idle-sim/sim-debug
     cargo test -q -p idle-sim --features sim-trace --lib rng
 
 # Purity fence: the pure crates must build for wasm ([ARCH-020]).
