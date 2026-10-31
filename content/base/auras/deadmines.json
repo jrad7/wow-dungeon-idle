@@ -12,11 +12,12 @@
       "dispellable": true,
       "modifiers": [
         {
-          "atb_rate": {
-            "bp": -10000
+          "flag": {
+            "flag": "stunned"
           }
         }
-      ]
+      ],
+      "notes": "Spec 13 §6.2 `Frost Nova`-lite: the `stunned` flag freezes the bar; an `atb_rate` of −100 % would only slow it to `atb_speed_min_bp`."
     },
     {
       "id": "aura:creature.pierce_armor",

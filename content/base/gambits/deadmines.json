@@ -349,7 +349,7 @@
         {
           "priority": 10,
           "condition": "always",
-          "ability": "ability:creature.terrify",
+          "ability": "ability:creature.sneed_terrify",
           "target": "random_enemy"
         },
         {

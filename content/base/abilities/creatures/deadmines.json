@@ -64,7 +64,7 @@
       "visual": {
         "anim": "spell_cast_omni"
       },
-      "notes": "Spec 13 §6.2 `Frost Nova`-lite: freezes every party ATB bar for 20 ticks."
+      "notes": "Spec 13 §6.2 `Frost Nova`-lite: freezes every party ATB bar for 20 ticks (`stunned` flag)."
     },
     {
       "id": "ability:creature.throw_grenade",
@@ -524,6 +524,34 @@
       "visual": {
         "anim": "spell_cast_directed"
       }
+    },
+    {
+      "id": "ability:creature.sneed_terrify",
+      "name": "Terrify",
+      "icon": "Spell_Shadow_Possession",
+      "school": "shadow",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.terrify",
+            "duration_override_ticks": 30
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Spec 13 §6.3: Sneed's Terrify fears for 30 ticks (Mutanus's, the shared ability, for 40)."
     }
   ]
 }

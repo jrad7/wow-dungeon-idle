@@ -507,7 +507,7 @@
         "armor": 420
       },
       "abilities": [
-        "ability:creature.terrify",
+        "ability:creature.sneed_terrify",
         "ability:creature.disarm"
       ],
       "basic_attack": "ability:creature.melee",

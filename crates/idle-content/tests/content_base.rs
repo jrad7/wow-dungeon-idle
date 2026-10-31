@@ -538,3 +538,67 @@ fn every_dungeon_clear_modifier_has_an_unlocking_dungeon() {
         .collect();
     assert_eq!(unlocked, gated);
 }
+
+// [V1-004] Spec 13 §5.3/§6.3: boss control effects last as long as the
+// boss table says, whether from the shared aura or an ability's
+// `duration_override_ticks` (Sneed's Terrify is 30 ticks, Mutanus's 40).
+#[test]
+fn v1_boss_control_durations_match_spec_13() {
+    use idle_content::id::{AuraId, CreatureId};
+    let db = base();
+    for (creature, aura, ticks) in [
+        ("creature:sneed", "aura:creature.terrify", 30),
+        ("creature:mutanus", "aura:creature.terrify", 40),
+        ("creature:kresh", "aura:creature.tendon_rip", 200),
+        ("creature:lady_anacondra", "aura:creature.sleep", 60),
+        ("creature:mr_smite", "aura:creature.smite_slam_stun", 20),
+        ("creature:rhahkzor", "aura:creature.smash_stun", 10),
+    ] {
+        let c = db.by_id(&CreatureId::new(creature).unwrap()).unwrap();
+        let base_ticks = db
+            .by_id(&AuraId::new(aura).unwrap())
+            .unwrap()
+            .duration_ticks;
+        let found: Vec<Option<u32>> = c
+            .abilities
+            .iter()
+            .flat_map(|a| db.by_id(a).unwrap().effects.iter())
+            .filter_map(|e| match e {
+                Effect::ApplyAura {
+                    aura: a,
+                    duration_override_ticks,
+                    ..
+                } if a.as_str() == aura => Some(duration_override_ticks.or(base_ticks)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(found, [Some(ticks)], "{creature} {aura}");
+    }
+}
+
+// [V1-004] [ABIL-060] Spec 13 §6.2: Frost Nova-lite freezes the party's
+// ATB for 20 ticks. An `atb_rate` modifier cannot do that (speed is
+// floored at `atb_speed_min_bp`, spec 04), so the aura carries the
+// `stunned` flag, which stops the bar and every action.
+#[test]
+fn frost_nova_freezes_the_atb() {
+    use idle_content::abilities::UnitFlag;
+    use idle_content::id::AuraId;
+    let db = base();
+    let nova = db
+        .by_id(&AuraId::new("aura:creature.frost_nova").unwrap())
+        .unwrap();
+    assert_eq!(nova.duration_ticks, Some(20));
+    assert!(nova.modifiers.iter().any(|m| matches!(
+        m,
+        Modifier::Flag {
+            flag: UnitFlag::Stunned
+        }
+    )));
+    assert!(
+        !nova
+            .modifiers
+            .iter()
+            .any(|m| matches!(m, Modifier::AtbRate { .. }))
+    );
+}
