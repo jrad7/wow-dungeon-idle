@@ -165,6 +165,28 @@ fn admits(root: &Value, node: &Value, value: &Value) -> bool {
             .as_object()
             .is_some_and(|m| m.len() == 1 && m.contains_key(key));
     }
+    // An object branch of an untagged enum: its required keys must be
+    // present and, under `deny_unknown_fields`, no other keys, so the branch
+    // serde takes is found even when every branch is an object.
+    if let (Some(map), Some(props)) = (
+        value.as_object(),
+        node.get("properties").and_then(Value::as_object),
+    ) {
+        let required = node.get("required").and_then(Value::as_array);
+        if !required
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .all(|k| map.contains_key(k))
+        {
+            return false;
+        }
+        if node.get("additionalProperties") == Some(&Value::Bool(false))
+            && !map.keys().all(|k| props.contains_key(k))
+        {
+            return false;
+        }
+    }
     let types: Vec<&str> = match node.get("type") {
         Some(Value::String(t)) => vec![t.as_str()],
         Some(Value::Array(ts)) => ts.iter().filter_map(Value::as_str).collect(),
@@ -379,6 +401,15 @@ fn every_tuning_table_parses_once() {
         .map(TuningDef::id)
         .collect();
     assert_eq!(ids, TuningDef::IDS);
+}
+
+// [CONTENT-010] the coverage walker picks the untagged branch serde takes even
+// when every branch is an object: each tuning table walks its own branch, not
+// the first one (which would hide closed sets inside later tables).
+#[test]
+fn coverage_walks_untagged_object_branches() {
+    let file = serde_json::from_str(&fixture("tuning")).unwrap();
+    assert_eq!(uncovered("tuning", &file, &["TuningDef"]), vec![]);
 }
 
 // [ABIL-010] spec 05 §3–5: omitted fields take the defaults the spec comments give.
