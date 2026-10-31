@@ -161,7 +161,8 @@
             },
             {
               "trigger_ability": {
-                "ability": "ability:creature.taragaman_fire_nova"
+                "ability": "ability:creature.taragaman_fire_nova",
+                "on": "all_enemies"
               }
             }
           ]

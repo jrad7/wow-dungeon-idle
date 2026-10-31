@@ -252,17 +252,6 @@
       ]
     },
     {
-      "id": "gambit:creature.melee_default",
-      "gambits": [
-        {
-          "priority": 90,
-          "condition": "always",
-          "ability": "basic_attack",
-          "target": "highest_threat_enemy"
-        }
-      ]
-    },
-    {
       "id": "gambit:creature.ragefire_trogg.default",
       "gambits": [
         {
@@ -444,7 +433,14 @@
         },
         {
           "priority": 20,
-          "condition": "always",
+          "condition": {
+            "not": {
+              "enemy_hp_below_bp": {
+                "bp": 5000,
+                "who": "highest_threat"
+              }
+            }
+          },
           "ability": "ability:creature.taragaman_uppercut",
           "target": "highest_threat_enemy"
         },
