@@ -267,7 +267,11 @@ pub(crate) fn execute(
             if scope.depth >= ctx.content.tuning().combat.trigger_recursion_max {
                 return Ok(());
             }
-            let Some(caster) = resolve_who(ctx, *as_caster, scope).first().copied() else {
+            // A dead unit takes no actions (`[COMBAT-061]`).
+            let Some(caster) = resolve_who(ctx, *as_caster, scope)
+                .into_iter()
+                .find(|&id| alive(ctx, id))
+            else {
                 return Ok(());
             };
             let targets = resolve_who(ctx, *on, scope);
@@ -496,7 +500,11 @@ fn activate_targets(ctx: &EffectCtx<'_>, who: Who, scope: &Scope) -> Vec<UnitId>
     match who {
         Who::AllAllies => side(true),
         Who::AllEnemies => side(false),
-        other => resolve_who(ctx, other, scope),
+        // Dead units receive nothing but `Resurrect` (`[COMBAT-061]`).
+        other => resolve_who(ctx, other, scope)
+            .into_iter()
+            .filter(|&id| alive(ctx, id))
+            .collect(),
     }
 }
 

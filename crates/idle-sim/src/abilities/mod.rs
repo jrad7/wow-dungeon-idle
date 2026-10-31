@@ -104,6 +104,10 @@ fn targets_fit(
                 && (max == 0 || targets.len() <= usize::from(max))
                 && targets
                     .iter()
+                    .enumerate()
+                    .all(|(i, t)| !targets[..i].contains(t))
+                && targets
+                    .iter()
                     .all(|&t| unit(t).is_some_and(|u| targetable(u) && on_side(u, allies(side))))
         }
         Targeting::DeadAlly => match targets {

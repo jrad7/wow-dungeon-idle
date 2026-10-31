@@ -937,3 +937,60 @@ fn every_content_ability_resolves() {
         "{unsupported:?}"
     );
 }
+
+// [ABIL-021] `Ignore` does nothing: re-applying from another source keeps
+// the first source (trigger effects fire as `aura.source`, [ABIL-024]).
+#[test]
+fn ignore_keeps_the_first_source() {
+    let mut w = world();
+    let once = aura(&w.db, "aura:test.once");
+    auras::apply(&mut w.ctx(), UnitId(0), once, 1, None, Some(UnitId(2)));
+    auras::apply(&mut w.ctx(), UnitId(0), once, 1, None, Some(UnitId(3)));
+    assert_eq!(w.has(0, "aura:test.once").unwrap().source, Some(UnitId(2)));
+}
+
+// [ABIL-030] A target set naming one unit twice does not fit `Side`
+// targeting (it would hit that unit twice).
+#[test]
+fn side_targets_must_be_distinct() {
+    let mut w = world();
+    let nova = ability(&w.db, "ability:creature.taragaman_fire_nova");
+    assert_eq!(
+        check(&w.ctx(), UnitId(2), nova, &[UnitId(0), UnitId(1)]),
+        Ok(())
+    );
+    assert_eq!(
+        check(&w.ctx(), UnitId(2), nova, &[UnitId(0), UnitId(0)]),
+        Err(ExecuteError::BadTargets)
+    );
+}
+
+// [COMBAT-061] A dead unit receives no effect but Resurrect: Activate
+// passes it over.
+#[test]
+fn activate_skips_dead_targets() {
+    let mut w = world();
+    w.um(3).inactive = true;
+    w.um(3).hp = 0;
+    w.um(3).state = UnitState::Dead;
+    w.run(&Effect::Activate { on: Who::Target }, 2, &[3])
+        .unwrap();
+    assert!(w.u(3).inactive);
+    assert!(w.drain().is_empty());
+}
+
+// [COMBAT-061] A dead unit takes no actions: it cannot be the caster of a
+// triggered ability.
+#[test]
+fn trigger_ability_needs_a_living_caster() {
+    let mut w = world();
+    w.um(2).hp = 0;
+    w.um(2).state = UnitState::Dead;
+    let nova = Effect::TriggerAbility {
+        ability: Id::new("ability:creature.taragaman_fire_nova").unwrap(),
+        on: Who::AllEnemies,
+        as_caster: Who::Target,
+    };
+    w.run(&nova, 3, &[2]).unwrap();
+    assert!(damage_events(&w.drain()).is_empty());
+}

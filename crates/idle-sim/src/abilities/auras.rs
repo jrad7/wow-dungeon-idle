@@ -78,7 +78,10 @@ pub(crate) fn apply(
             inst.expires_at = until;
             inst.absorb_left = shield;
         }
-        inst.source = source;
+        // `Ignore` does nothing, not even take the new source.
+        if add || refresh {
+            inst.source = source;
+        }
         (add || refresh).then_some((true, inst.stacks, inst.expires_at))
     } else {
         let cap = usize::from(content.tuning().combat.aura_instance_cap_per_unit);
