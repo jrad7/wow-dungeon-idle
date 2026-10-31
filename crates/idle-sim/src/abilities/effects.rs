@@ -14,9 +14,9 @@
 //! Party damage and healing add threat, and `Taunt`/`ModifyThreat` change
 //! it, through `combat::threat` (task 1.4.2); a fleeing unit drops its rows.
 //!
-//! Not here yet: `Conditional`, whose condition library is spec 04's
-//! gambit library (task 1.4.3). It returns [`EffectError::Unsupported`]
-//! rather than doing nothing silently.
+//! `Conditional` asks spec 04's condition library (`combat::gambits`, task
+//! 1.4.3) with the caster as "self" and the scope's first target as "the
+//! target". Only `Summon` still returns [`EffectError::Unsupported`].
 
 use idle_content::abilities::{Effect, Scaling, UnitFlag, Who};
 use idle_content::common::{DamageKind, Resource, Role, School};
@@ -26,7 +26,7 @@ use super::triggers::{self, Fired};
 use super::{EffectCtx, auras, modifiers};
 use crate::combat::formulas::{self, Inputs};
 use crate::combat::unit::{Power, Team, Unit, UnitState};
-use crate::combat::{resources, threat};
+use crate::combat::{gambits, resources, threat};
 use crate::events::EventKind;
 use crate::rng::Stream;
 use crate::state::UnitId;
@@ -318,7 +318,19 @@ pub(crate) fn execute(
             }
             Ok(())
         }
-        Effect::Conditional { .. } => unsupported("conditional", "1.4.3"),
+        Effect::Conditional {
+            condition,
+            then,
+            otherwise,
+        } => {
+            // Spec 04's condition library, from the caster; "the target" is
+            // the scope's first. No draw (`[ABIL-012]`).
+            let view = gambits::View::of(ctx);
+            let holds = ctx.combat.unit(scope.caster).is_some_and(|me| {
+                gambits::holds(view, me, scope.targets.first().copied(), condition)
+            });
+            execute_all(ctx, if holds { then } else { otherwise }, scope)
+        }
         Effect::Taunt => {
             for &t in &scope.targets {
                 threat::taunt(ctx, scope.caster, t);

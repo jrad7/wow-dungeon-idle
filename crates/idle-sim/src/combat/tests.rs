@@ -6,6 +6,7 @@
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
+use idle_content::combat::Gambit;
 use idle_content::id::{Id, Kind};
 use idle_content::key::{AuraKey, Key, PackKey};
 use idle_content::run::Row;
@@ -53,15 +54,42 @@ fn member(db: &ContentDb, spec: &str, level: u8, run_auras: &[&str]) -> Member {
         talents: Vec::new(),
         traits: Vec::new(),
         run_auras: run_auras.iter().map(|a| (aura(db, a), 1)).collect(),
+        gambit_overrides: None,
     }
 }
 
 /// A level-1 Protection Warrior without variance or crits: 62 HP, 24 AP,
-/// 80 armor, Rage.
+/// 80 armor, Rage. Its AI only basic-attacks (a player list,
+/// `[COMBAT-075]`) so the timelines stay hand-computable.
 fn warrior(db: &ContentDb, extra: &[&str]) -> Member {
     let mut auras = vec!["aura:test.steady"];
     auras.extend_from_slice(extra);
-    member(db, "spec:warrior.protection", 1, &auras)
+    attacks_only(member(db, "spec:warrior.protection", 1, &auras))
+}
+
+/// `m` with a player list that only basic-attacks (`[COMBAT-075]`).
+fn attacks_only(mut m: Member) -> Member {
+    m.gambit_overrides = Some(vec![rule(90, "always", "basic_attack", "highest_threat_enemy")]);
+    m
+}
+
+/// A gambit from its JSON parts.
+fn rule(priority: u16, condition: &str, ability: &str, target: &str) -> Gambit {
+    let json = format!(
+        r#"{{ "priority": {priority}, "condition": {}, "ability": "{ability}", "target": {} }}"#,
+        quoted(condition),
+        quoted(target)
+    );
+    serde_json::from_str(&json).unwrap_or_else(|e| panic!("{json}: {e}"))
+}
+
+/// A bare word as a JSON string; an object as it is.
+fn quoted(s: &str) -> String {
+    if s.starts_with('{') {
+        s.to_owned()
+    } else {
+        format!("\"{s}\"")
+    }
 }
 
 const START: Tick = Tick(100);
@@ -333,7 +361,7 @@ fn setup_builds_party_then_pack() {
 fn trait_gambits_merge_by_priority_then_insertion() {
     let mut w = World::new(7);
     let db = w.db.clone();
-    let mut m = warrior(&db, &[]);
+    let mut m = member(&db, "spec:warrior.protection", 1, &["aura:test.steady"]);
     let (coward, stalwart) = (key(&db, "trait:coward"), key(&db, "trait:stalwart"));
     m.traits = vec![coward, stalwart];
     w.start(&[m], "pack:test.dummy");
@@ -436,7 +464,7 @@ fn combat_start_triggers_all_run_despite_an_error() {
     assert!(matches!(
         r,
         Err(EffectError::Unsupported {
-            effect: "conditional",
+            effect: "summon",
             ..
         })
     ));
@@ -699,7 +727,7 @@ fn regen_energy_spring_and_five_second_payouts() {
     w.start(
         &[
             warrior(&db, &[]),
-            member(&db, "spec:priest.holy", 13, &["aura:test.spring"]),
+            attacks_only(member(&db, "spec:priest.holy", 13, &["aura:test.spring"])),
         ],
         "pack:test.dummy",
     );

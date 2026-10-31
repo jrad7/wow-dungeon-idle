@@ -38,6 +38,9 @@ pub(crate) struct Member {
     /// Run-scoped auras the hero carries (boons, run modifiers) with their
     /// stacks, in application order (§3.11 step 2).
     pub run_auras: Vec<(AuraKey, u8)>,
+    /// `Hero.gambit_overrides`: replaces the spec's default list before the
+    /// trait rules merge in (`[COMBAT-075]`).
+    pub gambit_overrides: Option<Vec<Gambit>>,
 }
 
 fn ability_key(content: &ContentDb, r: &AbilityRef) -> Option<AbilityKey> {
@@ -55,19 +58,27 @@ fn gambit(content: &ContentDb, rule: &Gambit, source: GambitSource) -> UnitGambi
     }
 }
 
-/// `[COMBAT-074]`: the default list, then trait injections, sorted by
-/// priority (stable, so insertion order breaks ties).
+/// `[COMBAT-074]`: the default list (or the player's, `[COMBAT-075]`), then
+/// trait injections, sorted by priority (stable, so insertion order breaks
+/// ties).
 fn gambits(
     content: &ContentDb,
     list: idle_content::key::GambitListKey,
+    player: Option<&[Gambit]>,
     traits: &[TraitKey],
 ) -> Vec<UnitGambit> {
-    let mut out: Vec<UnitGambit> = content
-        .get(list)
-        .gambits
-        .iter()
-        .map(|g| gambit(content, g, GambitSource::Default(list)))
-        .collect();
+    let mut out: Vec<UnitGambit> = match player {
+        Some(rules) => rules
+            .iter()
+            .map(|g| gambit(content, g, GambitSource::Player))
+            .collect(),
+        None => content
+            .get(list)
+            .gambits
+            .iter()
+            .map(|g| gambit(content, g, GambitSource::Default(list)))
+            .collect(),
+    };
     for &t in traits {
         if let Some(g) = &content.get(t).gambit_inject {
             out.push(gambit(content, g, GambitSource::Trait(t)));
@@ -149,7 +160,7 @@ fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Uni
         stats::gear(content, m.spec, items.iter().copied()),
         Some(spec.resource.unwrap_or(class.resource)),
         content.key(basic).expect("validated: basic attack"),
-        gambits(content, list, &m.traits),
+        gambits(content, list, m.gambit_overrides.as_deref(), &m.traits),
     );
     unit.role = Some(spec.role);
     // Spec 04 §3.2 steps 3–5 order: talents, traits, then item auras.
@@ -235,7 +246,7 @@ pub(crate) fn start(
             StatAdds::default(),
             def.resource,
             basic,
-            gambits(content, list, &[]),
+            gambits(content, list, None, &[]),
         );
         unit.inactive = entry.inactive_at_start;
         finish(content, &mut unit, Vec::new(), now);
@@ -245,6 +256,8 @@ pub(crate) fn start(
         units,
         started: now,
         threat: ThreatTable::default(),
+        // A trace someone asked for stays on across fights.
+        explain: ctx.combat.explain.take(),
     };
 
     // An effect error ends only that step; the rest of the start still runs

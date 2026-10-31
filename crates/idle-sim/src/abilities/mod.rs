@@ -80,18 +80,19 @@ fn usable_state(state: UnitState) -> UsableState {
 }
 
 fn targets_fit(
-    ctx: &EffectCtx<'_>,
+    content: &ContentDb,
+    combat: &Combat,
     caster: &Unit,
     targeting: Targeting,
     targets: &[UnitId],
 ) -> bool {
-    let unit = |id: UnitId| ctx.combat.unit(id);
+    let unit = |id: UnitId| combat.unit(id);
     let on_side = |u: &Unit, allies: bool| (u.team == caster.team) == allies;
     let targetable = |u: &Unit| {
         u.alive()
             && !u.inactive
             && (u.id == caster.id
-                || !modifiers::has_flag(ctx.content, u, |f| f == UnitFlag::Untargetable))
+                || !modifiers::has_flag(content, u, |f| f == UnitFlag::Untargetable))
     };
     let allies = |side| side == idle_content::abilities::Side::Allies;
     match targeting {
@@ -118,27 +119,57 @@ fn targets_fit(
     }
 }
 
-/// Whether `caster` may use `ability` on `targets` now: state in
-/// `usable_while`, off cooldown, affordable (`[COMBAT-040]`), targets fit.
+/// Whether `caster` may use `ability` on `targets` now: [`ready`], and the
+/// targets fit the ability's targeting.
 pub(crate) fn check(
     ctx: &EffectCtx<'_>,
     caster: UnitId,
     ability: AbilityKey,
     targets: &[UnitId],
 ) -> Result<(), ExecuteError> {
-    let def = ctx.content.get(ability);
-    let unit = ctx.combat.unit(caster).ok_or(ExecuteError::NotUsable)?;
+    check_in(ctx.content, ctx.combat, ctx.now, caster, ability, targets)
+}
+
+/// [`check`] on a shared borrow of the fight (gambit selection holds the
+/// RNG apart from the units).
+pub(crate) fn check_in(
+    content: &ContentDb,
+    combat: &Combat,
+    now: Tick,
+    caster: UnitId,
+    ability: AbilityKey,
+    targets: &[UnitId],
+) -> Result<(), ExecuteError> {
+    ready_in(content, combat, now, caster, ability)?;
+    let unit = combat.unit(caster).ok_or(ExecuteError::NotUsable)?;
+    if !targets_fit(content, combat, unit, content.get(ability).targeting, targets) {
+        return Err(ExecuteError::BadTargets);
+    }
+    Ok(())
+}
+
+/// Whether `caster` may use `ability` now, targets aside: state in
+/// `usable_while`, off cooldown, affordable (`[COMBAT-040]`).
+pub(crate) fn ready_in(
+    content: &ContentDb,
+    combat: &Combat,
+    now: Tick,
+    caster: UnitId,
+    ability: AbilityKey,
+) -> Result<(), ExecuteError> {
+    let def = content.get(ability);
+    let unit = combat.unit(caster).ok_or(ExecuteError::NotUsable)?;
     if !def.usable_while.contains(&usable_state(unit.state)) {
         return Err(ExecuteError::NotUsable);
     }
     if unit
         .cooldowns
         .get(&ability)
-        .is_some_and(|&ready| ctx.now < ready)
+        .is_some_and(|&ready| now < ready)
     {
         return Err(ExecuteError::OnCooldown);
     }
-    let price = cost(ctx.content, unit, ability);
+    let price = cost(content, unit, ability);
     if price > 0 {
         let pays = def
             .cost
@@ -147,9 +178,6 @@ pub(crate) fn check(
         if !pays || unit.resource < price {
             return Err(ExecuteError::NotAffordable);
         }
-    }
-    if !targets_fit(ctx, unit, def.targeting, targets) {
-        return Err(ExecuteError::BadTargets);
     }
     Ok(())
 }
@@ -200,7 +228,7 @@ pub(crate) fn live_targets(
     targets
         .iter()
         .copied()
-        .filter(|&t| targets_fit(ctx, unit, targeting, &[t]))
+        .filter(|&t| targets_fit(ctx.content, ctx.combat, unit, targeting, &[t]))
         .collect()
 }
 

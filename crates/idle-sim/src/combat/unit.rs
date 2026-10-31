@@ -16,6 +16,7 @@ use idle_content::common::{BaseStats, Resource, Role};
 use idle_content::key::{AbilityKey, AuraKey, CreatureKey, GambitListKey, SpecKey, TraitKey};
 use idle_content::run::Row;
 
+use crate::combat::select::Trace;
 use crate::combat::threat::ThreatTable;
 pub use crate::state::Team;
 use crate::state::{Tick, UnitId};
@@ -83,7 +84,12 @@ pub enum UnitSource {
 pub enum GambitSource {
     /// The spec's or creature's default list.
     Default(GambitListKey),
+    /// `Hero.gambit_overrides`, in place of the spec default (`[COMBAT-075]`).
+    Player,
     Trait(TraitKey),
+    /// A `Gambit` modifier, or the list of a `GambitOverride`, of this aura
+    /// (`[ABIL-026]`).
+    Aura(AuraKey),
 }
 
 /// One rule of a unit's merged gambit list (`[COMBAT-074]`): the content
@@ -127,7 +133,10 @@ pub struct Unit {
     pub inactive: bool,
     /// What `AbilityRef::BasicAttack` resolves to (`[COMBAT-073]`).
     pub basic_attack: AbilityKey,
-    /// Sorted by `(priority, insertion order)` (spec 04 §3.8).
+    /// The stored list, sorted by `(priority, insertion order)` (spec 04
+    /// §3.8): the default (or player) list, trait injections, and rules
+    /// kept from expired auras. Aura rules join it at selection
+    /// (`combat::gambits::active`).
     pub gambits: Vec<UnitGambit>,
     /// Set by `Taunt`: this enemy attacks the unit while `now <` the tick.
     pub forced_target: Option<(UnitId, Tick)>,
@@ -167,6 +176,9 @@ pub struct Combat {
     pub started: Tick,
     /// Spec 04 §3.7 (`[COMBAT-050]`).
     pub threat: ThreatTable,
+    /// `Some` to record every gambit selection (`--explain`,
+    /// `[COMBAT-092]`); not part of the fight's outcome.
+    pub explain: Option<Vec<Trace>>,
 }
 
 impl Combat {

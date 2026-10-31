@@ -10,8 +10,11 @@
 //! whenever an aura with stat modifiers comes, goes, or changes stacks
 //! (`[COMBAT-003]`).
 //!
-//! Not here, by task: `Modifier::Gambit`/`GambitOverride` (1.4.3, gambits);
-//! mirroring run auras at combat start (1.4.1 calls [`apply`] per run
+//! `Modifier::Gambit`/`GambitOverride` act while the instance is on the
+//! unit (`combat::gambits::active` reads them); [`expire`] stores the rules
+//! with `remove_on_expire: false` on the unit (`[ABIL-026]`).
+//!
+//! Not here, by task: mirroring run auras at combat start (1.4.1 calls [`apply`] per run
 //! aura); clearing auras on death (1.4.4).
 
 use idle_content::ContentDb;
@@ -23,6 +26,7 @@ use idle_content::key::AuraKey;
 use super::effects::{EffectError, Scope};
 use super::modifiers::absorb_total;
 use super::{EffectCtx, effects, triggers};
+use crate::combat::gambits;
 use crate::combat::unit::{AuraInstance, Power, TriggerState, Unit};
 use crate::events::EventKind;
 use crate::state::{Tick, UnitId};
@@ -575,6 +579,7 @@ fn expire(ctx: &mut EffectCtx<'_>, holder: UnitId, def: AuraKey) -> Result<(), E
     if affects_stats(content.get(def)) {
         recompose(content, unit);
     }
+    gambits::keep_on_expire(content, unit, def);
     let aura = aura_id(content, def);
     ctx.events.emit(
         now,

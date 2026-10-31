@@ -113,7 +113,7 @@ fn world() -> World {
         combat: Combat {
             units: vec![tank, healer, unit(2, Team::Enemy), unit(3, Team::Enemy)],
             started: Tick(0),
-            threat: Default::default(),
+            ..Default::default()
         },
         rng: Rng::new(7),
         events: EventBuffer::default(),
@@ -1129,8 +1129,8 @@ fn hp_stays_in_bounds() {
     }
 }
 
-// Every ability in content/base resolves on the synthetic combat, except
-// `Conditional` effects, deferred to task 1.4.3.
+// Every ability in content/base resolves on the synthetic combat (since
+// task 1.4.3 nothing in content is unsupported).
 #[test]
 fn every_content_ability_resolves() {
     use idle_content::abilities::{Side, Targeting};
@@ -1165,10 +1165,7 @@ fn every_content_ability_resolves() {
             unsupported.push((def.id.as_str().to_owned(), effect, task));
         }
     }
-    assert!(
-        unsupported.iter().all(|(_, _, task)| *task == "1.4.3"),
-        "{unsupported:?}"
-    );
+    assert!(unsupported.is_empty(), "{unsupported:?}");
 }
 
 // [ABIL-021] `Ignore` does nothing: re-applying from another source keeps

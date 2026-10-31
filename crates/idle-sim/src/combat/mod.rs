@@ -5,11 +5,13 @@
 //! `action.resolve` ([`atb::act`]) → `death.resolve` → victory/wipe check.
 //! Task 1.4.1 builds the fight ([`setup::start`]) and runs everything up to
 //! the actions; task 1.4.2 the threat table ([`threat`]), flushed as
-//! `ThreatChanged` at the end of the tick; the full gambit libraries are
-//! 1.4.3, death and the end of the fight 1.4.4.
+//! `ThreatChanged` at the end of the tick; task 1.4.3 the gambit libraries
+//! ([`gambits`]) and the `--explain` trace ([`select`]); death and the end
+//! of the fight are 1.4.4.
 
 pub(crate) mod atb;
 pub(crate) mod formulas;
+pub(crate) mod gambits;
 pub(crate) mod resources;
 pub(crate) mod select;
 #[allow(dead_code, reason = "the run system starts fights from task 1.5.1")]
