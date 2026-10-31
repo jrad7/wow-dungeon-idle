@@ -109,11 +109,24 @@ pub(crate) fn regen(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
     Ok(())
 }
 
+/// Rage for `amount` damage at `bp` per 10000 (spec 04 §3.6, ADR-0014):
+/// `amount × bp × norm / (10000 × level)`, multiplied before dividing so small
+/// hits are not truncated away, and at least 1 for any hit when `bp > 0`.
+pub(crate) fn rage_gain(amount: i64, bp: i32, norm: u32, level: i64) -> i64 {
+    if amount <= 0 || bp <= 0 {
+        return 0;
+    }
+    let num = amount
+        .saturating_mul(i64::from(bp))
+        .saturating_mul(i64::from(norm));
+    (num / BP.saturating_mul(level.max(1))).max(1)
+}
+
 /// Rage from one hit of `amount` (after absorbs) by `source` on `target`
-/// (spec 04 §3.6): a Rage source gains `amount × rage_per_damage_dealt_bp /
-/// 10000 × rage_level_norm / level`, a Rage target the same with
-/// `rage_per_damage_taken_bp`; `level` is the attacker's (the source's),
-/// at least 1. Hitting yourself gives no rage for dealing it.
+/// (spec 04 §3.6): a Rage source gains [`rage_gain`] at
+/// `rage_per_damage_dealt_bp`, a Rage target at `rage_per_damage_taken_bp`;
+/// `level` is the attacker's (the source's), at least 1. Hitting yourself
+/// gives no rage for dealing it.
 pub(crate) fn rage_from_damage(
     ctx: &mut EffectCtx<'_>,
     source: UnitId,
@@ -127,7 +140,7 @@ pub(crate) fn rage_from_damage(
     let Some(level) = ctx.combat.unit(source).map(|u| i64::from(u.level.max(1))) else {
         return;
     };
-    let gain = |bp: i32| amount * i64::from(bp) / BP * i64::from(tuning.rage_level_norm) / level;
+    let gain = |bp: i32| rage_gain(amount, bp, tuning.rage_level_norm, level);
     let dealt = gain(tuning.rage_per_damage_dealt_bp);
     let taken = gain(tuning.rage_per_damage_taken_bp);
     let give = |ctx: &mut EffectCtx<'_>, id: UnitId, g: i64| {

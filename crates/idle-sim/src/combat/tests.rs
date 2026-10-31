@@ -187,8 +187,8 @@ fn seed_7_jitter_rolls() {
 // after 30 fills, 9686 after 29) → 143, 173, 203, 233. Dummy 0 + 714, full
 // after ceil(9286/334) = 28 → 128, 158, 188, 218.
 // Strike: 24 AP × 100% = 24, armor 0 → 24. Claw: 20 AP; K = 400 + 85×2 =
-// 570; 20×570/(570+80) = 17. Rage: dealt 24×750/10000 = 1, ×20/1 = 20;
-// taken 17×1250/10000 = 2, ×20/2 (dummy level) = 20.
+// 570; 20×570/(570+80) = 17. Rage (ADR-0014, multiply first): dealt
+// 24×750×20/(10000×1) = 36; taken 17×1250×20/(10000×2) = 21 (dummy level).
 // Tick 218 kills the warrior (11 HP, overkill 6): no rage at 0 HP, and it
 // no longer acts at 233. The dummy's bar fills at 248 with no target left
 // and stays full without a second `AtbFilled`. Death handling is 1.4.4.
@@ -207,31 +207,31 @@ fn one_v_one_timeline_matches_hand_computed() {
         (113, filled(0)),
         (113, used(0, s, 1)),
         (113, hit(0, 1, 24, p, 0, 276)),
-        (113, rage(0, 20, 20)),
+        (113, rage(0, 36, 36)),
         (128, filled(1)),
         (128, used(1, c, 0)),
         (128, hit(1, 0, 17, p, 0, 45)),
-        (128, rage(0, 20, 40)),
+        (128, rage(0, 21, 57)),
         (143, filled(0)),
         (143, used(0, s, 1)),
         (143, hit(0, 1, 24, p, 0, 252)),
-        (143, rage(0, 20, 60)),
+        (143, rage(0, 36, 93)),
         (158, filled(1)),
         (158, used(1, c, 0)),
         (158, hit(1, 0, 17, p, 0, 28)),
-        (158, rage(0, 20, 80)),
+        (158, rage(0, 21, 114)),
         (173, filled(0)),
         (173, used(0, s, 1)),
         (173, hit(0, 1, 24, p, 0, 228)),
-        (173, rage(0, 20, 100)),
+        (173, rage(0, 36, 150)),
         (188, filled(1)),
         (188, used(1, c, 0)),
         (188, hit(1, 0, 17, p, 0, 11)),
-        (188, rage(0, 20, 120)),
+        (188, rage(0, 21, 171)),
         (203, filled(0)),
         (203, used(0, s, 1)),
         (203, hit(0, 1, 24, p, 0, 204)),
-        (203, rage(0, 20, 140)),
+        (203, rage(0, 36, 207)),
         (218, filled(1)),
         (218, used(1, c, 0)),
         (218, hit(1, 0, 17, p, 6, 0)),
@@ -239,7 +239,7 @@ fn one_v_one_timeline_matches_hand_computed() {
     ];
     assert_eq!(actions(&w.drain()), expected);
     assert_eq!(w.unit(1).atb, 10000);
-    assert_eq!(w.unit(0).resource, 140);
+    assert_eq!(w.unit(0).resource, 207);
 }
 
 // [COMBAT-020] [COMBAT-091] §3.11: party slots first, then the pack in
@@ -465,6 +465,28 @@ fn mana_regen_saturates_on_huge_pools() {
     assert_eq!(w.unit(0).resource, u32::MAX);
 }
 
+// Spec 04 §3.6, ADR-0014: rage multiplies before dividing,
+// `amount × bp × rage_level_norm / (10000 × level)`, and a hit that reaches
+// HP always gives at least 1 (unless its rate is 0).
+#[test]
+fn rage_gain_multiplies_first_and_floors_at_one() {
+    for (amount, bp, norm, level, rage) in [
+        (24, 750, 20, 1, 36),
+        (17, 1250, 20, 2, 21),
+        (13, 750, 20, 1, 19),
+        (1, 750, 20, 60, 1),
+        (0, 750, 20, 1, 0),
+        (5, 0, 20, 1, 0),
+        (i64::MAX, i32::MAX, u32::MAX, 1, i64::MAX / 10000),
+    ] {
+        assert_eq!(
+            resources::rage_gain(amount, bp, norm, level),
+            rage,
+            "{amount} dmg at {bp} bp, level {level}"
+        );
+    }
+}
+
 // Spec 04 §8: at 0 haste a unit acts every 30 ticks, at +50% every 20;
 // speed clamps to the tuning bounds (compose) and the fill truncates.
 #[test]
@@ -623,7 +645,7 @@ fn cast_time_mod_can_make_a_cast_instant() {
             &used(1, "ability:test.slow_bolt", 0),
             &hit(1, 0, 30, School::Fire, 0, 32),
             // Taken: 30×1250/10000 = 3, ×20/2 (the caster's level) = 30.
-            &rage(0, 30, 50),
+            &rage(0, 37, 73),
         ]
     );
 }
