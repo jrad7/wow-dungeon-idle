@@ -13,7 +13,7 @@ use crate::abilities::{
     AbilityDef, AuraDef, AuraKind, AuraScope, Effect, Modifier, Side, Targeting, TriggerEvent, Who,
 };
 use crate::combat::{AbilityRef, Condition, Gambit};
-use crate::common::{ChoiceKind, Faction, Rarity, RarityTable, Role};
+use crate::common::{ChoiceKind, Faction, Rarity, RarityTable, Role, School};
 use crate::db::{PartialTuning, Tables};
 use crate::error::{Diagnostics, Severity};
 use crate::guild::{TraitPool, is_valid_name};
@@ -565,8 +565,27 @@ impl V<'_> {
                     format!("`{group}` is not listed in tuning:tags known_tags or party_groups"),
                 );
             }
+            // An aura's shield is one pool (`AuraInstance.absorb_left`), drained
+            // by any hit its school covers, so its `Absorb` modifiers must
+            // share one school (spec 05 §4, §10 Q2).
+            let mut absorb_school: Option<(usize, Option<School>)> = None;
             for (i, m) in a.modifiers.iter().enumerate() {
                 let path = idx("", "modifiers", i);
+                if let Modifier::Absorb { school, .. } = m {
+                    match absorb_school {
+                        None => absorb_school = Some((i, *school)),
+                        Some((first, s)) if s != *school => self.err(
+                            id,
+                            f(at(&path, "absorb.school")),
+                            format!(
+                                "absorbs {} but modifiers[{first}] absorbs {}; an aura's shield is one pool, so its absorbs share one school",
+                                school_name(*school),
+                                school_name(s)
+                            ),
+                        ),
+                        Some(_) => {}
+                    }
+                }
                 match m {
                     Modifier::Absorb { amount, .. } if *amount <= 0 => {
                         self.err(id, f(at(&path, "absorb.amount")), "must be > 0");
@@ -1818,4 +1837,12 @@ fn effects_reach<'t>(
         || next_auras
             .into_iter()
             .any(|a| aura_reaches(t, a, hit, seen))
+}
+
+/// How an `Absorb` school reads in a diagnostic: its JSON name, or `any`.
+fn school_name(school: Option<School>) -> String {
+    match school {
+        Some(s) => format!("`{}`", format!("{s:?}").to_lowercase()),
+        None => "`any` school".to_owned(),
+    }
 }

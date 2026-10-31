@@ -24,6 +24,12 @@
           "absorb": {
             "amount": 0
           }
+        },
+        {
+          "absorb": {
+            "school": "fire",
+            "amount": 10
+          }
         }
       ],
       "triggers": [

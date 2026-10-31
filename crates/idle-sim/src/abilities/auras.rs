@@ -383,7 +383,8 @@ pub(crate) fn clear_combat(ctx: &mut EffectCtx<'_>, target: UnitId) {
 
 /// Drains shields on `target` that cover `school`, oldest first (spec 05
 /// §10 Q2), up to `amount`; a shield at 0 is removed with `AuraRemoved`.
-/// Returns the amount absorbed.
+/// Returns the amount absorbed. An instance's pool covers one school: the
+/// validator rejects an aura whose `Absorb` modifiers name different ones.
 pub(crate) fn absorb(ctx: &mut EffectCtx<'_>, target: UnitId, school: School, amount: i64) -> i64 {
     let content = ctx.content;
     let Some(unit) = ctx.combat.unit_mut(target) else {

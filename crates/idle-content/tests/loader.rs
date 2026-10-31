@@ -213,6 +213,7 @@ const BROKEN: &[&str] = &[
     "error: broken/abilities.json: ability:broken.empty: cast_ticks: 200 > 100",
     "error: broken/auras.json: aura:broken.fast_tick: periodic.every_ticks: 5 < tuning:combat periodic_min_every_ticks (10)",
     "error: broken/auras.json: aura:broken.fast_tick: modifiers[0].absorb.amount: must be > 0",
+    "error: broken/auras.json: aura:broken.fast_tick: modifiers[1].absorb.school: absorbs `fire` but modifiers[0] absorbs `any` school; an aura's shield is one pool, so its absorbs share one school",
     "error: broken/auras.json: aura:broken.fast_tick: triggers[0].chance_bp: must be in 0..=10000",
     "warning: broken/auras.json: aura:broken.lingering: duration_ticks: combat-scoped aura with no duration and no on_hp_below_bp/absorb to end it",
     "error: broken/gambits.json: gambit:broken.list: gambits[0].condition: condition nested deeper than 3 (spec 04 §4.1)",
