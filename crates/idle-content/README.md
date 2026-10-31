@@ -55,6 +55,10 @@ errors; partial loads are never returned.
   reference field must be added there. `validate` (private) holds the
   content invariants of specs 04–09, 11, 13.
 - `guild::is_valid_name` — spec 07 §3.2 name rule (shared with the sim).
+- `common::Rarity::{ALL, name, aura_id}` (`aura:rarity.<rarity>`, the
+  permanent aura carrying `rarity_stat_mult_bp`; the validator requires it
+  for every rarity above 10000 and checks its `stat_mult` bp,
+  `[GUILD-014]`), `RarityTable::get`, `RoleTable::get`.
 
 Tests: `tests/round_trip.rs` round-trips one fixture per kind
 (`tests/fixtures/<kind>.json`, which together use every closed-set variant)

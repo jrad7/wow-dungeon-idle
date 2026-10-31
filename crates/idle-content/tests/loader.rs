@@ -360,6 +360,28 @@ fn trait_pools_need_enough_traits() {
     );
 }
 
+// [GUILD-014] [GUILD-031] each rarity above 10000 needs its permanent
+// `aura:rarity.<r>`, whose `stat_mult`s match `rarity_stat_mult_bp`.
+#[test]
+fn rarity_auras_match_tuning() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "auras/rarity.json", |v| {
+        let items = v["items"].as_array_mut().unwrap();
+        items.retain(|a| a["id"] != "aura:rarity.epic");
+        items[0]["modifiers"][0]["stat_mult"]["bp"] = serde_json::json!(500);
+    });
+    let errs = errors_of(load_files(&files));
+    assert_eq!(errs.len(), 2, "{errs:#?}");
+    assert!(
+        errs[0].contains("aura:rarity.uncommon: modifiers: a rarity aura"),
+        "{errs:#?}"
+    );
+    assert!(
+        errs[1].contains("rarity_stat_mult_bp.epic: needs the permanent aura `aura:rarity.epic`"),
+        "{errs:#?}"
+    );
+}
+
 // [ABIL-040] tank kits need exactly one early taunt; [ABIL-041] party buffs
 // need a party group.
 #[test]

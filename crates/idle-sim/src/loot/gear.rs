@@ -1,0 +1,198 @@
+//! Equip rules, item score, and random starter gear: spec 08 §3.4, §3.6.
+//! Tags: PROG-040, PROG-042.
+//!
+//! Task 1.6.1 needs these to gear generated heroes (spec 07 §3.4 step 8);
+//! `Command::Equip` and auto-equip (task 1.7.2) build on the same rules.
+
+use std::collections::BTreeMap;
+
+use idle_content::ContentDb;
+use idle_content::classes::ClassDef;
+use idle_content::common::Rarity;
+use idle_content::key::{ItemKey, SpecKey};
+use idle_content::progression::{ArmorType, ItemDef, Quality, Slot, SlotKind};
+
+use crate::rng::{Rng, Stream};
+use crate::state::{IdCounters, ItemInstance, RunId, Tick};
+use crate::stats;
+
+/// The tag that marks random starter gear (spec 08 §3.6).
+const RANDOM_GEAR_TAG: &str = "random_gear";
+
+/// Whether an item of `kind` goes into `slot` for `class` (spec 08 §3.4
+/// table): a one-hander also fits the off hand of a dual-wielding class.
+pub(crate) fn fits(kind: SlotKind, slot: Slot, class: &ClassDef) -> bool {
+    use SlotKind as K;
+    match kind {
+        K::Head => slot == Slot::Head,
+        K::Shoulder => slot == Slot::Shoulder,
+        K::Chest => slot == Slot::Chest,
+        K::Wrist => slot == Slot::Wrist,
+        K::Hands => slot == Slot::Hands,
+        K::Waist => slot == Slot::Waist,
+        K::Legs => slot == Slot::Legs,
+        K::Feet => slot == Slot::Feet,
+        K::Neck => slot == Slot::Neck,
+        K::Back => slot == Slot::Back,
+        K::Finger => matches!(slot, Slot::Finger1 | Slot::Finger2),
+        K::Trinket => matches!(slot, Slot::Trinket1 | Slot::Trinket2),
+        K::OneHand => slot == Slot::MainHand || (slot == Slot::OffHand && class.dual_wield),
+        K::MainHandOnly | K::TwoHand => slot == Slot::MainHand,
+        K::OffHand => slot == Slot::OffHand,
+        K::Ranged => slot == Slot::Ranged,
+    }
+}
+
+/// Spec 08 §3.4 equip validity, without the bank checks: the slot fits,
+/// the level is reached, the armor and weapon types are known to the
+/// class, and the class mask (if any) names it.
+pub(crate) fn can_equip(item: &ItemDef, class: &ClassDef, level: u8, slot: Slot) -> bool {
+    fits(item.slot_kind, slot, class)
+        && level >= item.required_level
+        && (item.armor_type == ArmorType::None
+            || class.armor_proficiency.contains(&item.armor_type))
+        && item
+            .weapon_type
+            .is_none_or(|w| class.weapon_proficiency.contains(&w))
+        && item
+            .class_mask
+            .as_ref()
+            .is_none_or(|m| m.contains(&class.id))
+}
+
+/// `[PROG-040]` (spec 08 §3.6): the item's converted stats weighted by the
+/// spec's `stat_weights`, plus `item_level × ilvl_weight`. The caller
+/// checks [`can_equip`] (a score is 0 for an item the hero cannot wear).
+pub(crate) fn score(content: &ContentDb, item: &ItemDef, spec: SpecKey) -> i64 {
+    let Some(group) = stats::conversion_group(content, spec) else {
+        return 0;
+    };
+    let a = stats::convert_item(item, group, &content.tuning().stat_conversion);
+    let w = &content.get(spec).stat_weights;
+    let terms = [
+        (a.health, w.health),
+        (a.resource_max, w.resource_max),
+        (a.attack_power, w.attack_power),
+        (a.spell_power, w.spell_power),
+        (a.armor, w.armor),
+        (a.haste_bp, w.haste_bp),
+        (a.crit_bp, w.crit_bp),
+    ];
+    terms
+        .iter()
+        .map(|&(v, wt)| i64::from(v) * i64::from(wt))
+        .sum::<i64>()
+        + i64::from(item.item_level) * i64::from(content.tuning().loot.ilvl_weight)
+}
+
+/// Weapon slots are always filled (spec 08 §3.6); others roll
+/// `random_gear_fill_bp`.
+fn weapon_slot(slot: Slot) -> bool {
+    matches!(slot, Slot::MainHand | Slot::OffHand | Slot::Ranged)
+}
+
+/// The hero a starter kit is rolled for.
+pub(crate) struct GearFor {
+    pub spec: SpecKey,
+    pub level: u8,
+    pub rarity: Rarity,
+    /// The run and tick the instances are stamped with.
+    pub obtained: (RunId, Tick),
+}
+
+/// `[PROG-042]` starter gear (spec 08 §3.6, spec 07 §3.4 step 8). For each
+/// slot of `spec.starter_slots` in order:
+///
+/// 1. a non-weapon slot draws `roll_bp(hero_gen)` and stays empty unless
+///    it is below `random_gear_fill_bp[rarity]` (one draw per non-weapon
+///    slot, whatever the candidates);
+/// 2. candidates are the `random_gear` items whose `required_level` lies
+///    in the hero's `random_gear_bands` band and that the hero can equip
+///    in that slot;
+/// 3. the pick is the highest score among the candidates of the lowest
+///    quality present; the first `rarity_gear_upgrade_slots[rarity]` filled
+///    slots take the next quality tier up instead, when the band has one
+///    (ties: the earlier item in content order).
+///
+/// No item enters the bank: the hero owns the instances.
+pub(crate) fn roll_random_gear(
+    content: &ContentDb,
+    rng: &mut Rng,
+    ids: &mut IdCounters,
+    hero: &GearFor,
+) -> BTreeMap<Slot, ItemInstance> {
+    let mut out = BTreeMap::new();
+    let tuning = &content.tuning().loot;
+    let class = content.get(content.spec_class(hero.spec));
+    let spec = content.get(hero.spec);
+    let band = tuning
+        .random_gear_bands
+        .iter()
+        .find(|[lo, hi]| (*lo..=*hi).contains(&hero.level))
+        .copied();
+    let fill_bp = *tuning.random_gear_fill_bp.get(hero.rarity);
+    let mut upgrades = *content
+        .tuning()
+        .guild
+        .rarity_gear_upgrade_slots
+        .get(hero.rarity);
+    for &slot in &spec.starter_slots {
+        if !weapon_slot(slot) && rng.roll_bp(Stream::HeroGen, "gear_fill") >= fill_bp {
+            continue;
+        }
+        let Some([lo, hi]) = band else {
+            continue;
+        };
+        let candidates: Vec<(ItemKey, &ItemDef)> = content
+            .table::<idle_content::id::kind::Item>()
+            .iter()
+            .filter(|(_, i)| {
+                i.tags.iter().any(|t| t == RANDOM_GEAR_TAG)
+                    && (lo..=hi).contains(&i.required_level)
+                    && can_equip(i, class, hero.level, slot)
+            })
+            .collect();
+        let Some(lowest) = candidates.iter().map(|(_, i)| i.quality).min() else {
+            continue;
+        };
+        let next: Option<Quality> = candidates
+            .iter()
+            .map(|(_, i)| i.quality)
+            .filter(|&q| q > lowest)
+            .min();
+        let tier = match next {
+            Some(q) if upgrades > 0 => {
+                upgrades -= 1;
+                q
+            }
+            _ => lowest,
+        };
+        let best = candidates.iter().filter(|(_, i)| i.quality == tier).fold(
+            None::<(ItemKey, &ItemDef, i64)>,
+            |best, &(k, i)| {
+                let s = score(content, i, hero.spec);
+                match best {
+                    Some((_, _, b)) if b >= s => best,
+                    _ => Some((k, i, s)),
+                }
+            },
+        );
+        if let Some((_, def, _)) = best {
+            out.insert(
+                slot,
+                ItemInstance {
+                    id: ids.item(),
+                    def: def.id.clone(),
+                    count: 1,
+                    obtained: hero.obtained,
+                    bound_to: None,
+                },
+            );
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+#[path = "gear_tests.rs"]
+mod tests;

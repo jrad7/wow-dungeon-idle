@@ -1,0 +1,479 @@
+//! Spec 07 §3.4 tests (task 1.6.1): hero generation over 10 000 parties
+//! (role fill, rarity distribution, traits, levels, names, faction), the
+//! pinned output for fixed seeds, and `StartRun` building the party.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use idle_content::ContentDb;
+use idle_content::common::{Faction, Rarity, Role};
+use idle_content::guild::TraitPool;
+use idle_content::id::{DungeonId, ModifierId, kind};
+use idle_content::key::DungeonKey;
+
+use super::generate::{GenContext, generate_heroes};
+use crate::rng::Rng;
+use crate::state::{Guild, Hero, HeroId, IdCounters, Origin, RunId, RunRecord, Tick};
+use crate::tests::content;
+use crate::{Command, CommandError, EventKind, Game};
+
+const RFC: &str = "dungeon:ragefire_chasm";
+
+fn rfc(db: &ContentDb) -> DungeonKey {
+    db.key(&DungeonId::new(RFC).unwrap()).unwrap()
+}
+
+fn role(db: &ContentDb, h: &Hero) -> Role {
+    db.by_id(&h.spec).unwrap().role
+}
+
+/// A guild hero of `spec` at `level` (the stand-in, with a fresh id).
+fn chosen(spec: &str, level: u8, id: u64) -> Hero {
+    let mut h = Hero::stand_in(spec, level);
+    h.id = HeroId(id);
+    h.name = format!("Chosen{}", char::from(b'a' + u8::try_from(id).unwrap()));
+    h.faction = Faction::Horde;
+    h
+}
+
+fn generate(
+    db: &ContentDb,
+    rng: &mut Rng,
+    ids: &mut IdCounters,
+    faction: Faction,
+    chosen: &[&Hero],
+) -> Vec<Hero> {
+    let gx = GenContext {
+        faction,
+        chosen,
+        fallback_level: 13,
+        dungeon: rfc(db),
+        taken_names: chosen.iter().map(|h| h.name.to_lowercase()).collect(),
+        run: RunId(9),
+        tick: Tick(5),
+    };
+    let count = u8::try_from(5 - chosen.len()).unwrap();
+    generate_heroes(db, rng, ids, gx, count)
+}
+
+/// `[GUILD-012]` / `[GUILD-013]` / `[GUILD-003]` for one hero.
+fn check_hero(db: &ContentDb, h: &Hero, faction: Faction, base: u8) {
+    let gt = &db.tuning().guild;
+    let race = db.by_id(&h.race).unwrap();
+    let class = db.by_id(&h.class).unwrap();
+    let spec = db.by_id(&h.spec).unwrap();
+    assert_eq!(h.faction, faction);
+    assert_eq!(race.faction, faction, "[GUILD-003]");
+    assert!(race.allowed_classes.contains(&h.class));
+    assert!(class.specs.iter().any(|s| s.id == h.spec));
+    let [lo, hi] = db.by_id(&DungeonId::new(RFC).unwrap()).unwrap().level_range;
+    assert!((lo..=hi).contains(&h.level), "[GUILD-012] {}", h.level);
+    assert!(
+        h.level.abs_diff(base.clamp(lo, hi)) <= gt.level_jitter,
+        "[GUILD-012] {} vs base {base}",
+        h.level
+    );
+    // Racial first, then exactly traits_by_rarity, exclusive groups apart.
+    assert_eq!(Some(&h.traits[0]), race.racial_trait.as_ref());
+    let rest: Vec<_> = h.traits[1..].iter().map(|t| db.by_id(t).unwrap()).collect();
+    assert_eq!(rest.len(), usize::from(*gt.traits_by_rarity.get(h.rarity)));
+    let groups: BTreeSet<_> = h
+        .traits
+        .iter()
+        .map(|t| db.by_id(t).unwrap().exclusive_group.clone())
+        .collect();
+    assert_eq!(
+        groups.len(),
+        h.traits.len(),
+        "exclusive groups {:?}",
+        h.traits
+    );
+    let resource = spec.resource.unwrap_or(class.resource);
+    for (i, t) in rest.iter().enumerate() {
+        assert_ne!(t.pool, TraitPool::Racial);
+        if h.rarity < Rarity::Rare {
+            assert_eq!(t.pool, TraitPool::Common, "{}", t.id);
+        }
+        if h.rarity == Rarity::Epic && i == 0 {
+            assert_eq!(t.pool, TraitPool::Rare, "an Epic's first trait is rare");
+        }
+        let f = &t.filter;
+        assert!(f.roles.as_ref().is_none_or(|r| r.contains(&spec.role)));
+        assert!(f.classes.as_ref().is_none_or(|c| c.contains(&h.class)));
+        assert!(f.resources.as_ref().is_none_or(|r| r.contains(&resource)));
+    }
+    assert_eq!(h.origin, Origin::Random { run: RunId(9) });
+    assert_eq!(h.xp, 0);
+    assert!(h.pending_talent_tiers.is_empty());
+    for t in &h.talents {
+        let def = db.by_id(t).unwrap();
+        assert!(spec.default_talents.contains(t) && def.tier <= h.level);
+    }
+    let r = &race.appearance_ranges;
+    let a = h.appearance;
+    assert!(a.gender < r.gender && a.skin < r.skin && a.face < r.face);
+    assert!(a.hair_style < r.hair_style && a.hair_color < r.hair_color);
+    assert!(a.facial_feature < r.facial_feature);
+    assert!(idle_content::guild::is_valid_name(&h.name, &gt.name_rules));
+}
+
+// [GUILD-011] [GUILD-012] [GUILD-013] [GUILD-003] [GUILD-015] [GUILD-010]
+// 10 000 generated parties over the chosen shapes of spec 07 §8 (none,
+// tank only, tank + healer, 4 dps) and both factions: the first randoms
+// fill the missing tank, then healer, so every party with the room has
+// both (4 dps leave one slot: it gets the tank), every hero passes the per-hero rules, names are
+// unique in the party, and rarities land within ±1% of their weights.
+#[test]
+fn ten_thousand_parties() {
+    let db = content();
+    let tank = chosen("spec:warrior.protection", 14, 1);
+    let healer = chosen("spec:priest.holy", 12, 2);
+    let dps: Vec<Hero> = (3..7).map(|i| chosen("spec:mage.fire", 15, i)).collect();
+    let shapes: Vec<Vec<&Hero>> = vec![
+        vec![],
+        vec![&tank],
+        vec![&tank, &healer],
+        dps.iter().collect(),
+    ];
+    let mut rng = Rng::new(42);
+    let mut ids = IdCounters::default();
+    let mut rarities: BTreeMap<Rarity, u32> = BTreeMap::new();
+    let mut total = 0u32;
+    for n in 0..10_000 {
+        let shape = &shapes[n % shapes.len()];
+        let faction = if n % 2 == 0 {
+            Faction::Horde
+        } else {
+            Faction::Alliance
+        };
+        let made = generate(&db, &mut rng, &mut ids, faction, shape);
+        assert_eq!(made.len() + shape.len(), 5);
+        let roles: Vec<Role> = shape
+            .iter()
+            .copied()
+            .chain(&made)
+            .map(|h| role(&db, h))
+            .collect();
+        // A party with room for both always has a tank and a healer.
+        assert!(roles.contains(&Role::Tank), "[GUILD-011] {roles:?}");
+        if made.len() >= 2 || shape.iter().any(|h| role(&db, h) == Role::Tank) {
+            assert!(roles.contains(&Role::Healer), "[GUILD-011] {roles:?}");
+        }
+        // The first generated heroes fill the missing roles, in order.
+        let mut need = Vec::new();
+        if !shape.iter().any(|h| role(&db, h) == Role::Tank) {
+            need.push(Role::Tank);
+        }
+        if !shape.iter().any(|h| role(&db, h) == Role::Healer) {
+            need.push(Role::Healer);
+        }
+        for (h, r) in made.iter().zip(&need) {
+            assert_eq!(role(&db, h), *r, "[GUILD-011]");
+        }
+        let base = if shape.is_empty() {
+            13
+        } else {
+            let sum: u32 = shape.iter().map(|h| u32::from(h.level)).sum();
+            u8::try_from(sum / u32::try_from(shape.len()).unwrap()).unwrap()
+        };
+        let names: BTreeSet<String> = shape
+            .iter()
+            .copied()
+            .chain(&made)
+            .map(|h| h.name.to_lowercase())
+            .collect();
+        assert_eq!(names.len(), 5, "[GUILD-015]");
+        for h in &made {
+            check_hero(&db, h, faction, base);
+            *rarities.entry(h.rarity).or_default() += 1;
+            total += 1;
+        }
+    }
+    let w = &db.tuning().guild.rarity_weights_bp;
+    for r in Rarity::ALL {
+        let got_bp = u64::from(rarities[&r]) * 10_000 / u64::from(total);
+        let want = u64::from(*w.get(r));
+        assert!(
+            got_bp.abs_diff(want) <= 100,
+            "{r:?}: {got_bp} bp vs {want} bp over {total} heroes"
+        );
+    }
+}
+
+// [GUILD-010] Generation is a function of the seed: the same seed gives
+// the same heroes, another seed different ones, and the output for seed 1
+// is pinned (spec 07 §8 golden). If this fails, the draw order of §3.4
+// changed: update the pin only on purpose.
+#[test]
+fn same_seed_same_heroes_and_pinned_output() {
+    let db = content();
+    let tank = chosen("spec:warrior.protection", 14, 1);
+    let run = |seed| {
+        let mut rng = Rng::new(seed);
+        let mut ids = IdCounters::default();
+        let mut out = generate(&db, &mut rng, &mut ids, Faction::Horde, &[]);
+        out.extend(generate(
+            &db,
+            &mut rng,
+            &mut ids,
+            Faction::Alliance,
+            &[&tank],
+        ));
+        out
+    };
+    assert_eq!(run(1), run(1));
+    assert_ne!(run(1), run(2));
+    let summary: Vec<String> = run(1)
+        .iter()
+        .map(|h| {
+            format!(
+                "{} {} {} {} L{} {:?} {:?} {:?}",
+                h.id.0,
+                h.name,
+                h.race.as_str(),
+                h.spec.as_str(),
+                h.level,
+                h.rarity,
+                h.traits.iter().map(|t| t.as_str()).collect::<Vec<_>>(),
+                h.appearance,
+            )
+        })
+        .collect();
+    let got = summary.join("\n");
+    let pinned = include_str!("golden_seed1.txt");
+    assert_eq!(got.trim(), pinned.trim(), "\n--- got ---\n{got}\n");
+}
+
+// [GUILD-015] With every name of the race's lists taken, generation still
+// succeeds by appending a suffix letter to a name from the list.
+#[test]
+fn names_never_run_out() {
+    let db = content();
+    let mut taken = BTreeSet::new();
+    for (_, n) in db.table::<kind::Names>().iter() {
+        for list in &n.by_gender {
+            taken.extend(list.iter().map(|s| s.to_lowercase()));
+        }
+    }
+    let mut rng = Rng::new(3);
+    let mut ids = IdCounters::default();
+    let gx = GenContext {
+        faction: Faction::Alliance,
+        chosen: &[],
+        fallback_level: 13,
+        dungeon: rfc(&db),
+        taken_names: taken.clone(),
+        run: RunId(1),
+        tick: Tick::ZERO,
+    };
+    let made = generate_heroes(&db, &mut rng, &mut ids, gx, 5);
+    let mut seen = BTreeSet::new();
+    for h in &made {
+        let lower = h.name.to_lowercase();
+        assert!(!taken.contains(&lower), "{}", h.name);
+        assert!(seen.insert(lower), "duplicate {}", h.name);
+        let stem = &h.name[..h.name.len() - 1];
+        assert!(
+            taken.contains(&stem.to_lowercase()),
+            "suffix on a list name"
+        );
+    }
+}
+
+// [GUILD-014] The rarity multiplier is a permanent aura on the unit: an
+// Epic hero's unit has more health than a Common one, through the aura
+// `aura:rarity.epic`, not a stat edit.
+#[test]
+fn rarity_applies_through_its_aura() {
+    use crate::combat::setup::{Member, preview};
+    let db = content();
+    let spec = db
+        .key(&idle_content::id::SpecId::new("spec:warrior.protection").unwrap())
+        .unwrap();
+    let member = |rarity| Member {
+        spec,
+        level: 13,
+        rarity,
+        items: Vec::new(),
+        talents: Vec::new(),
+        traits: Vec::new(),
+        run_auras: Vec::new(),
+        gambit_overrides: None,
+        vitals: None,
+    };
+    let common = preview(&db, &member(Rarity::Common), Tick::ZERO);
+    let epic = preview(&db, &member(Rarity::Epic), Tick::ZERO);
+    let mult = i64::from(db.tuning().guild.rarity_stat_mult_bp.epic);
+    assert_eq!(
+        i64::from(epic.stats.health),
+        i64::from(common.stats.health) * mult / 10_000
+    );
+    let epic_aura = db
+        .table::<kind::Aura>()
+        .key_str(&Rarity::Epic.aura_id())
+        .unwrap();
+    assert!(epic.auras.iter().any(|a| a.def == epic_aura));
+    assert!(common.auras.is_empty());
+}
+
+/// A Horde guild with a Created level-14 Protection Warrior (id 1).
+fn hub() -> Game {
+    let mut game = Game::new(content(), 11);
+    let mut guild = Guild::new("Test".into(), Faction::Horde, Tick::ZERO);
+    let mut hero = chosen("spec:warrior.protection", 14, 1);
+    hero.race = idle_content::id::RaceId::new("race:orc").unwrap();
+    hero.origin = Origin::Created;
+    guild.roster.push(hero.id);
+    guild.heroes.insert(hero.id, hero);
+    game.state.guild = Some(guild);
+    game.state.ids.hero(); // id 1 is taken
+    game
+}
+
+fn start(game: &mut Game, members: Vec<HeroId>, modifiers: Vec<&str>) -> Result<(), CommandError> {
+    game.apply(Command::StartRun {
+        dungeon: DungeonId::new(RFC).unwrap(),
+        guild_members: members,
+        modifiers: modifiers
+            .into_iter()
+            .map(|m| ModifierId::new(m).unwrap())
+            .collect(),
+    })
+}
+
+// [RUN-001] [RUN-002] [DOM-010] StartRun puts the named hero in slot 0,
+// fills four randoms of the guild's faction with a healer among them, and
+// announces the party; the randoms are `Random` for the run that started.
+#[test]
+fn start_run_fills_the_party() {
+    let mut game = hub();
+    start(&mut game, vec![HeroId(1)], vec![]).unwrap();
+    let db = content();
+    let run = game.state.run.clone().unwrap();
+    assert_eq!(run.party.len(), 5);
+    assert!(run.party[0].is_guild && run.party[0].hero.id == HeroId(1));
+    for m in &run.party[1..] {
+        assert!(!m.is_guild);
+        assert_eq!(m.hero.origin, Origin::Random { run: run.id });
+        assert_eq!(m.hero.faction, Faction::Horde);
+        assert!(m.hero.level.abs_diff(14) <= 1);
+    }
+    assert_eq!(role(&db, &run.party[1].hero), Role::Healer);
+    let events = game.drain_events();
+    let party = events
+        .iter()
+        .find_map(|e| match &e.kind {
+            EventKind::RunStarted { party, .. } => Some(party.clone()),
+            _ => None,
+        })
+        .unwrap();
+    assert_eq!(party[0].hero, Some(HeroId(1)));
+    assert!(party[1..].iter().all(|p| p.hero.is_none()));
+    assert_eq!(party[2].name, run.party[2].hero.name);
+}
+
+// [RUN-001] [SIM-003] Each rejection leaves the state unchanged.
+#[test]
+fn start_run_rejections() {
+    let mut game = hub();
+    let before = game.state.clone();
+    let cases: Vec<(Vec<HeroId>, Vec<&str>, CommandError)> = vec![
+        (
+            vec![HeroId(7)],
+            vec![],
+            CommandError::NotInRoster(HeroId(7)),
+        ),
+        (
+            vec![HeroId(1), HeroId(1)],
+            vec![],
+            CommandError::DuplicateMember(HeroId(1)),
+        ),
+        (vec![HeroId(1); 6], vec![], CommandError::TooManyMembers(6)),
+        (
+            vec![HeroId(1)],
+            vec!["modifier:bolstering", "modifier:bolstering"],
+            CommandError::TooManyModifiers(2),
+        ),
+        (
+            vec![HeroId(1)],
+            vec!["modifier:nope"],
+            CommandError::UnknownContent("modifier:nope".into()),
+        ),
+    ];
+    for (members, mods, err) in cases {
+        assert_eq!(start(&mut game, members, mods), Err(err));
+        assert_eq!(game.state, before);
+    }
+    let r = game.apply(Command::StartRun {
+        dungeon: DungeonId::new("dungeon:nope").unwrap(),
+        guild_members: vec![],
+        modifiers: vec![],
+    });
+    assert_eq!(r, Err(CommandError::UnknownContent("dungeon:nope".into())));
+    assert_eq!(game.state, before);
+    assert!(game.drain_events().is_empty());
+}
+
+// [PROG-060] A dungeon is locked for another faction, below its guild
+// level, or until every `unlock_requires` dungeon has a cleared run.
+#[test]
+fn dungeon_unlock_rules() {
+    let db = content();
+    let mut def = db.get(rfc(&db)).clone();
+    let mut guild = Guild::new("T".into(), Faction::Horde, Tick::ZERO);
+    assert!(crate::run::unlocked(&def, &guild));
+    def.factions = vec![Faction::Alliance];
+    assert!(!crate::run::unlocked(&def, &guild));
+    def.factions = vec![Faction::Horde];
+    def.unlock_min_guild_level = 2;
+    assert!(!crate::run::unlocked(&def, &guild));
+    guild.level = 2;
+    assert!(crate::run::unlocked(&def, &guild));
+    let wc = DungeonId::new("dungeon:wailing_caverns").unwrap();
+    def.unlock_requires = vec![wc.clone()];
+    assert!(!crate::run::unlocked(&def, &guild));
+    let record = |cleared| RunRecord {
+        run: RunId(1),
+        dungeon: wc.clone(),
+        outcome: crate::state::RunOutcome::Abandoned,
+        cleared,
+        duration_ticks: 0,
+        party: Vec::new(),
+        kills: 0,
+        fights: 0,
+        loot_count: 0,
+        gold_copper: 0,
+        guild_xp: 0,
+        boons: Vec::new(),
+        modifier: None,
+        recruited: None,
+        finished_tick: Tick::ZERO,
+    };
+    guild.history.push(record(false));
+    assert!(!crate::run::unlocked(&def, &guild));
+    guild.history.push(record(true));
+    assert!(crate::run::unlocked(&def, &guild));
+}
+
+// [GUILD-016] A guild member's progression on the run goes back to its
+// roster hero at run end; the randoms are not added to the guild.
+#[test]
+fn run_end_writes_back_guild_members() {
+    let mut game = hub();
+    start(&mut game, vec![HeroId(1)], vec![]).unwrap();
+    {
+        let run = game.state.run.as_mut().unwrap();
+        run.party[0].hero.level = 15;
+        run.party[0].hero.xp = 123;
+        run.party[0].hero.pending_talent_tiers = vec![15];
+    }
+    game.apply(Command::AbandonRun).unwrap();
+    game.apply(Command::AcknowledgeSummary).unwrap();
+    let guild = game.state.guild.as_ref().unwrap();
+    let h = &guild.heroes[&HeroId(1)];
+    assert_eq!(
+        (h.level, h.xp, h.pending_talent_tiers.clone()),
+        (15, 123, vec![15])
+    );
+    assert_eq!(guild.roster, vec![HeroId(1)]);
+    assert_eq!(guild.heroes.len(), 1);
+}

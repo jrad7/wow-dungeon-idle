@@ -49,13 +49,13 @@ fn meets(content: &ContentDb, run: &Run, r: &Requirement) -> bool {
     match r {
         Requirement::PartyHasClass(class) => run.party.iter().any(|m| {
             content
-                .key(&m.spec)
+                .key(&m.hero.spec)
                 .is_some_and(|s| &content.get(content.spec_class(s)).id == class)
         }),
         Requirement::PartyHasRole(role) => run
             .party
             .iter()
-            .any(|m| content.by_id(&m.spec).is_some_and(|s| s.role == *role)),
+            .any(|m| content.by_id(&m.hero.spec).is_some_and(|s| s.role == *role)),
         Requirement::GoldAtLeastCopper(n) => run.gold_copper >= *n,
     }
 }
@@ -357,7 +357,7 @@ fn select(ctx: &mut Ctx<'_>, sel: &TargetSelector) -> Vec<usize> {
         TargetSelector::SelfUnit | TargetSelector::Tank => {
             let tank = living.iter().copied().find(|&i| {
                 content
-                    .by_id(&run.party[i].spec)
+                    .by_id(&run.party[i].hero.spec)
                     .is_some_and(|s| s.role == Role::Tank)
             });
             tank.or(living.first().copied()).into_iter().collect()
@@ -430,7 +430,7 @@ fn change_hp(ctx: &mut Ctx<'_>, who: &[usize], delta: impl Fn(u32, u32) -> i64) 
             now,
             EventKind::PartyHpChanged {
                 slot: u8::try_from(i).unwrap_or(u8::MAX),
-                hero: m.hero,
+                hero: m.guild_hero(),
                 delta: i64::from(new) - i64::from(cur),
                 hp: new,
                 hp_max: max,

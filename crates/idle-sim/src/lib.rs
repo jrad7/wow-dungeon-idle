@@ -26,6 +26,7 @@ pub mod stats;
 )]
 mod abilities;
 mod combat;
+mod guild;
 mod loot;
 mod policy;
 mod progression;

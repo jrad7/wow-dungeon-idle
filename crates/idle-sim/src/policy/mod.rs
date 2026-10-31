@@ -93,7 +93,7 @@ pub(crate) fn facts(content: &ContentDb, state: &GameState) -> DecisionFacts {
         party_roles: run.map(|r| {
             r.party
                 .iter()
-                .filter_map(|m| content.by_id(&m.spec).map(|s| s.role))
+                .filter_map(|m| content.by_id(&m.hero.spec).map(|s| s.role))
                 .collect()
         }),
         party_avg_hp_bp: run.map(|r| party_avg_hp_bp(&r.party)),

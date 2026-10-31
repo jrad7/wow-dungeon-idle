@@ -1,0 +1,110 @@
+//! `Hero`: spec 02 §4.2, spec 07 §4.1, spec 08 §4.4. Tags: DOM-031.
+
+use std::collections::BTreeMap;
+
+use idle_content::combat::Gambit;
+use idle_content::common::{Faction, Rarity};
+use idle_content::id::{ClassId, RaceId, SpecId, TalentId, TraitId};
+use idle_content::progression::Slot;
+use serde::{Deserialize, Serialize};
+
+use super::{Appearance, HeroId, ItemInstance, RunId, Tick};
+
+/// A persistent character: the created hero, a guild member, or a random
+/// teammate; all but the first come from `guild::generate` (spec 07 §3.4).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct Hero {
+    pub(crate) id: HeroId,
+    pub(crate) name: String,
+    pub(crate) race: RaceId,
+    pub(crate) class: ClassId,
+    pub(crate) spec: SpecId,
+    pub(crate) faction: Faction,
+    pub(crate) level: u8,
+    /// XP toward the next level (spec 08 §3.2); 0 at `level_cap`.
+    pub(crate) xp: u64,
+    /// Its stat multiplier is the permanent aura `aura:rarity.<rarity>`
+    /// (`[GUILD-014]`).
+    pub(crate) rarity: Rarity,
+    /// The race's racial trait first, then the rolled traits (`[GUILD-013]`).
+    pub(crate) traits: Vec<TraitId>,
+    /// The player's AI list; replaces the spec default (`[COMBAT-075]`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) gambit_overrides: Option<Vec<Gambit>>,
+    /// In pick order.
+    #[serde(default)]
+    pub(crate) talents: Vec<TalentId>,
+    /// Talent tiers reached and not yet picked (spec 08 §3.3).
+    #[serde(default)]
+    pub(crate) pending_talent_tiers: Vec<u8>,
+    /// Equipped items. The hero owns the instances, so a random's starter
+    /// gear goes wherever the hero goes and never enters the bank unless
+    /// recruited (`[PROG-042]`).
+    #[serde(default)]
+    pub(crate) equipment: BTreeMap<Slot, ItemInstance>,
+    pub(crate) appearance: Appearance,
+    pub(crate) origin: Origin,
+    #[serde(default)]
+    pub(crate) lifetime: HeroStats,
+}
+
+impl Hero {
+    /// A Common hero with nothing rolled: the stand-in tests use. Class
+    /// and race are derived from the spec id (`spec:<class>.<name>`).
+    #[cfg(test)]
+    pub(crate) fn stand_in(spec: &str, level: u8) -> Hero {
+        let class = spec
+            .strip_prefix("spec:")
+            .and_then(|s| s.split('.').next())
+            .expect("spec:<class>.<name>");
+        Hero {
+            id: HeroId(0),
+            name: "Stand".to_owned(),
+            race: RaceId::new("race:human").expect("id"),
+            class: ClassId::new(&format!("class:{class}")).expect("id"),
+            spec: SpecId::new(spec).expect("id"),
+            faction: Faction::Alliance,
+            level,
+            xp: 0,
+            rarity: Rarity::Common,
+            traits: Vec::new(),
+            gambit_overrides: None,
+            talents: Vec::new(),
+            pending_talent_tiers: Vec::new(),
+            equipment: BTreeMap::new(),
+            appearance: Appearance::default(),
+            origin: Origin::Random { run: RunId(0) },
+            lifetime: HeroStats::default(),
+        }
+    }
+}
+
+/// Where a hero came from (spec 07 §4.1).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Origin {
+    /// The player's first hero; never dismissable (`[GUILD-004]`).
+    Created,
+    Recruited {
+        run: RunId,
+        tick: Tick,
+    },
+    /// A generated teammate for one run (spec 07 §3.4).
+    Random {
+        run: RunId,
+    },
+}
+
+/// Lifetime sums for the UI (spec 07 §3.9); `finish.rs` adds each run's
+/// (task 1.6.2).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct HeroStats {
+    pub runs: u32,
+    pub clears: u32,
+    pub kills: u64,
+    pub deaths: u32,
+    pub damage_done: u64,
+    pub healing_done: u64,
+    pub damage_taken: u64,
+    pub recruited_tick: Option<Tick>,
+}

@@ -93,6 +93,26 @@ pub enum Rarity {
     Epic,
 }
 
+impl Rarity {
+    pub const ALL: [Rarity; 4] = [Rarity::Common, Rarity::Uncommon, Rarity::Rare, Rarity::Epic];
+
+    /// The snake-case name, as in JSON.
+    pub fn name(self) -> &'static str {
+        match self {
+            Rarity::Common => "common",
+            Rarity::Uncommon => "uncommon",
+            Rarity::Rare => "rare",
+            Rarity::Epic => "epic",
+        }
+    }
+
+    /// The permanent aura that carries this rarity's stat multiplier
+    /// (spec 07 §3.4 step 7, `[GUILD-014]`): `aura:rarity.<name>`.
+    pub fn aura_id(self) -> String {
+        format!("aura:rarity.{}", self.name())
+    }
+}
+
 /// Choice kinds as content names them (spec 02 §4.12); the sim's runtime
 /// choice carries the per-kind payload.
 #[derive(
@@ -138,6 +158,16 @@ pub struct RoleTable<T> {
     pub dps: T,
 }
 
+impl<T> RoleTable<T> {
+    pub fn get(&self, role: Role) -> &T {
+        match role {
+            Role::Tank => &self.tank,
+            Role::Healer => &self.healer,
+            Role::Dps => &self.dps,
+        }
+    }
+}
+
 /// One value per hero rarity (tuning tables keyed by `Rarity`).
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq, Default)]
 #[serde(deny_unknown_fields)]
@@ -146,6 +176,17 @@ pub struct RarityTable<T> {
     pub uncommon: T,
     pub rare: T,
     pub epic: T,
+}
+
+impl<T> RarityTable<T> {
+    pub fn get(&self, rarity: Rarity) -> &T {
+        match rarity {
+            Rarity::Common => &self.common,
+            Rarity::Uncommon => &self.uncommon,
+            Rarity::Rare => &self.rare,
+            Rarity::Epic => &self.epic,
+        }
+    }
 }
 
 /// Provenance of a definition (`[CONTENT-012]`); the sim ignores it.

@@ -50,6 +50,7 @@ fn member(db: &ContentDb, spec: &str, level: u8, run_auras: &[&str]) -> Member {
     Member {
         spec: key(db, spec),
         level,
+        rarity: idle_content::common::Rarity::Common,
         items: Vec::new(),
         talents: Vec::new(),
         traits: Vec::new(),

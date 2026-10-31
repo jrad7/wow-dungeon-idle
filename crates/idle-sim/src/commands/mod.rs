@@ -205,6 +205,18 @@ pub enum CommandError {
     UnexpectedPayload(ChoiceId),
     #[error("the policy lists {0:?} more than once")]
     DuplicatePolicyKind(ChoiceKind),
+    #[error("no {0} in the content pack")]
+    UnknownContent(String),
+    #[error("dungeon {0} is not unlocked for this guild")]
+    DungeonLocked(String),
+    #[error("{0} guild members named; a party has 5 slots")]
+    TooManyMembers(usize),
+    #[error("hero {0:?} is not in the roster")]
+    NotInRoster(HeroId),
+    #[error("hero {0:?} is named twice")]
+    DuplicateMember(HeroId),
+    #[error("{0} run modifiers given; at most one")]
+    TooManyModifiers(usize),
     #[error("{command:?} is not implemented yet (backlog task {task})")]
     NotYetImplemented {
         command: CommandKind,
@@ -232,9 +244,11 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
         Command::CreateHero { .. } | Command::DismissHero { .. } | Command::RenameGuild { .. } => {
             later("1.6.2")
         }
-        // The run itself is `run::start` (1.5.1); the command needs the
-        // roster's heroes and generated randoms for the party (1.6.1–1.6.2).
-        Command::StartRun { .. } => later("1.6.1"),
+        Command::StartRun {
+            dungeon,
+            guild_members,
+            modifiers,
+        } => crate::run::start_command(ctx, &dungeon, &guild_members, &modifiers),
         Command::Equip { .. }
         | Command::Unequip { .. }
         | Command::SellItem { .. }

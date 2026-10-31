@@ -1,7 +1,6 @@
 //! Spec 08 §3.1–§3.2 tests (task 1.5.2): the XP formula over a grid,
 //! level-ups with carry, talent tiers, and the cap.
 
-use idle_content::id::SpecId;
 use idle_content::run::Classification::{self, Boss, Elite, Normal};
 use idle_content::tuning::ProgressionTuning;
 
@@ -14,18 +13,10 @@ fn tuning() -> ProgressionTuning {
 }
 
 fn member(level: u8, xp: u64) -> PartyMember {
-    PartyMember {
-        hero: None,
-        spec: SpecId::new("spec:mage.fire").unwrap(),
-        level,
-        xp,
-        pending_talent_tiers: Vec::new(),
-        items: Vec::new(),
-        talents: Vec::new(),
-        traits: Vec::new(),
-        vitals: None,
-        run_auras: Vec::new(),
-        totals: Default::default(),
+    {
+        let mut hero = crate::state::Hero::stand_in("spec:mage.fire", level);
+        hero.xp = xp;
+        PartyMember::new(hero, false)
     }
 }
 
@@ -70,20 +61,20 @@ fn multi_level_gain_carries_and_queues_tiers() {
     let t = tuning();
     let mut m = member(9, 6000);
     // 6000 + 9100 = 15100: −6500 (9 → 10), −7600 (10 → 11), 1000 left.
-    let g = gain(&t, &mut m, 9100);
-    assert_eq!((m.level, m.xp), (11, 1000));
+    let g = gain(&t, &mut m.hero, 9100);
+    assert_eq!((m.hero.level, m.hero.xp), (11, 1000));
     assert_eq!(g.levels, vec![10, 11]);
     assert_eq!(g.tiers, vec![10]);
-    assert_eq!(m.pending_talent_tiers, vec![10]);
+    assert_eq!(m.hero.pending_talent_tiers, vec![10]);
     assert_eq!(g.amount, 9100);
 
     // Exactly the threshold levels up with nothing left.
     let mut m = member(1, 0);
-    let g = gain(&t, &mut m, 400);
-    assert_eq!((m.level, m.xp, g.levels), (2, 0, vec![2]));
+    let g = gain(&t, &mut m.hero, 400);
+    assert_eq!((m.hero.level, m.hero.xp, g.levels), (2, 0, vec![2]));
     // Short of it: no level.
-    let g = gain(&t, &mut m, 899);
-    assert_eq!((m.level, m.xp), (2, 899));
+    let g = gain(&t, &mut m.hero, 899);
+    assert_eq!((m.hero.level, m.hero.xp), (2, 899));
     assert!(g.levels.is_empty());
 }
 
@@ -94,14 +85,14 @@ fn cap_discards_xp_and_still_reports() {
     let t = tuning();
     assert_eq!(t.level_cap, 25);
     let mut m = member(24, 31_000);
-    let g = gain(&t, &mut m, 5_000);
-    assert_eq!((m.level, m.xp), (25, 0));
+    let g = gain(&t, &mut m.hero, 5_000);
+    assert_eq!((m.hero.level, m.hero.xp), (25, 0));
     assert_eq!(g.levels, vec![25]);
-    assert_eq!(m.pending_talent_tiers, vec![25]);
+    assert_eq!(m.hero.pending_talent_tiers, vec![25]);
 
     let mut events = EventBuffer::default();
     award(&mut events, Tick(3), &t, 2, &mut m, 700);
-    assert_eq!((m.level, m.xp), (25, 0));
+    assert_eq!((m.hero.level, m.hero.xp), (25, 0));
     let kinds: Vec<_> = events.drain().into_iter().map(|e| e.kind).collect();
     assert_eq!(
         kinds,
@@ -159,7 +150,7 @@ fn award_emits_one_event_per_level() {
             level_up: None
         }]
     );
-    assert_eq!(m.xp, 100);
+    assert_eq!(m.hero.xp, 100);
 }
 
 // [PROG-002] Reaching the cap part-way through a gain reports only the XP
@@ -169,8 +160,8 @@ fn award_emits_one_event_per_level() {
 fn reaching_the_cap_reports_only_counted_xp() {
     let t = tuning();
     let mut m = member(24, 31_000);
-    let g = gain(&t, &mut m, 1_000);
-    assert_eq!((m.level, m.xp), (25, 0));
+    let g = gain(&t, &mut m.hero, 1_000);
+    assert_eq!((m.hero.level, m.hero.xp), (25, 0));
     assert_eq!(g.amount, 700);
 }
 
@@ -195,9 +186,9 @@ fn xp_applies_kill_by_kill() {
         &kills,
         [10_000, 10_000],
     );
-    assert_eq!(m.level, 16);
+    assert_eq!(m.hero.level, 16);
     // 11 × 95 = 1045 crosses with 45 over; kill 12 adds 76.
-    assert_eq!(m.xp, 45 + 76);
+    assert_eq!(m.hero.xp, 45 + 76);
     let kinds: Vec<_> = events.drain().into_iter().map(|e| e.kind).collect();
     assert_eq!(
         kinds,

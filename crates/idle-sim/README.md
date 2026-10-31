@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.5.4)
+## Surface (tasks 1.2.1–1.6.1)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -163,7 +163,11 @@ run, guild, progression, loot, policy, offline, save).
 - `run` (crate-private, task 1.5.1) — spec 06 §3.1–§3.4. `run::start(ctx,
   dungeon, party, modifier)` (new `RunId`, `Run.seed = run_seed(master,
   id)` + `Rng::begin_run`, `RunStarted`, `SegmentEntered`; `StartRun`
-  calls it once heroes and randoms exist, task 1.6.1); `walk::system`
+  and `start_command` is `Command::StartRun`: the `[RUN-001]` /
+  `[PROG-060]` checks (`unlocked`: faction, `unlock_min_guild_level`,
+  `unlock_requires` cleared in `Guild.history` until 1.5.7), the named
+  roster heroes first, `guild::generate::generate_heroes` for the rest
+  (`[RUN-002]`), task 1.6.1); `walk::system`
   (one progress tick and its `WalkProgress { index, progress_bp }`,
   `[SIM-053]`, `steps_since_fight` +1 or reset to 0 in an
   `encounters: false` segment, at most one `walk::roll`: min/max/ramp/cap
@@ -221,20 +225,22 @@ run, guild, progression, loot, policy, offline, save).
   progress as a wipe then settles `Abandoned` (`[RUN-019]`);
   `acknowledge` drops the run (`[RUN-017]`). The invite (1.6.3), hero
   lifetime stats (1.6.2), and run-end `TalentPick` (1.7.1) hook in after
-  `RunFinished`. `Run.party` is `Vec<PartyMember>` (a
-  combat loadout by id until `Hero`, task 1.6). `policy::facts` fills
+  `RunFinished`; `settle` writes each guild member's level, XP and talents
+  back to its roster hero. `Run.party` is `Vec<PartyMember>` (`hero: Hero`,
+  an owned copy, `is_guild`, `guild_hero()`, vitals, run auras, totals;
+  task 1.6.1). `policy::facts` fills
   `party_roles` and `party_avg_hp_bp` from it.
 - `progression` (crate-private, task 1.5.2) — spec 08 §3.1–§3.2.
   `kill_xp(tuning, hero_level, creature_level, class, pack_mult, run_mult)`
   (integer division per step, gray scale soft..hard, `[PROG-001]`);
   `gain` (overflow carries over several levels, talent-tier levels push
-  `PartyMember.pending_talent_tiers`, XP at/reaching `level_cap` is
+  `Hero.pending_talent_tiers`, XP at/reaching `level_cap` is
   discarded); `award` emits `XpGained` per level crossed (first carries
   the amount; `amount: 0` at the cap, `[PROG-002]`/`[PROG-003]`) and
   `TalentTierUnlocked`; `award_kills` gains a fight's kills one by one
   (each at the level reached so far) and emits one such set. The counted
   `amount` leaves out what was discarded past the cap; the formula
-  saturates on absurd tuning. XP sits on `PartyMember.xp` until `Hero` (1.6).
+  saturates on absurd tuning. XP sits on the member's `Hero.xp`.
 - `loot` (crate-private, task 1.5.2) — spec 08 §3.7. `roll(content, rng,
   table, loot_mult_bp) -> Vec<Drop>`: group 0 independent, each group N
   one `roll_bp` against the running sum of its explicit chances then a
@@ -245,6 +251,30 @@ run, guild, progression, loot, policy, offline, save).
   `tests/packs/loot` layer (weights within tolerance, counts, coin,
   multiplier cap, stream isolation), `src/progression/tests.rs` (formula
   grid, carry, cap).
+- `loot::gear` (task 1.6.1) — spec 08 §3.4, §3.6. `fits`/`can_equip`
+  (slot, level, armor/weapon proficiency, class mask; no bank checks),
+  `score` (converted stats · `stat_weights` + ilvl × `ilvl_weight`,
+  `[PROG-040]`), `roll_random_gear` (starter kit per `starter_slots`:
+  weapons always, else one `hero_gen` fill roll; best score among the
+  band's lowest quality tier, Rare/Epic upgrade their first
+  `rarity_gear_upgrade_slots` slots that have a higher tier one tier up;
+  instances owned by the hero, `[PROG-042]`). Tests: `src/loot/gear_tests.rs`
+  over the `tests/packs/gear` layer.
+- `guild` (crate-private, task 1.6.1) — spec 07. `generate::generate_heroes(
+  content, rng, ids, GenContext, count)`: spec 07 §3.4 steps 1–10 from the
+  `hero_gen` stream only (role fill tank → healer → `role_fill_weights_bp`,
+  spec by `gen_weight`, race uniform, level base ± `level_jitter` clamped
+  to the dungeon, rarity, racial + rarity traits by pool/filter/exclusive
+  group, starter gear, appearance, name with the 8-try + suffix rule;
+  default talents up to the level; `Origin::Random { run }`;
+  `[GUILD-003]`, `[GUILD-010]`–`[GUILD-015]`). The rarity multiplier is the
+  permanent aura `aura:rarity.<rarity>` that `combat::setup` attaches
+  first (`[GUILD-014]`). `state::Hero` (spec 02 §4.2: id, name, race,
+  class, spec, faction, level, xp, rarity, traits, gambit overrides,
+  talents, pending tiers, `equipment: BTreeMap<Slot, ItemInstance>`,
+  appearance, `Origin`, `HeroStats`); `Guild.heroes`. Tests:
+  `src/guild/tests.rs` (10 000 parties, seed-1 pin in `golden_seed1.txt`,
+  name exhaustion, rarity aura, `StartRun`).
 - `hash` — `Digest` (`blake3:<hex>`), `canonical_json`, `digest`,
   `event_hash` (`[TEST-020]`).
 

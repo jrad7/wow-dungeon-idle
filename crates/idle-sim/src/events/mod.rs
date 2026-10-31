@@ -349,8 +349,11 @@ pub struct PartyMemberView {
     pub slot: u8,
     /// The guild hero; `None` for a random.
     pub hero: Option<HeroId>,
+    pub name: String,
+    pub race: String,
     pub spec: String,
     pub level: u8,
+    pub rarity: idle_content::common::Rarity,
 }
 
 /// Who resolved a choice (spec 03 §6).

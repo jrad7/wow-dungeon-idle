@@ -11,14 +11,14 @@
 //! (heroes and bank in 1.6, the run's party and segment in 1.5); the save
 //! format is not frozen before task 1.8.1.
 
+mod hero;
 mod ids;
 
 use std::collections::BTreeMap;
 
 use idle_content::common::{ChoiceKind, Faction, Rarity};
 use idle_content::id::{
-    AuraId, BoonId, DungeonId, EventId, ItemId, LootId, ModifierId, PackId, SpecId, TalentId,
-    TraitId,
+    AuraId, BoonId, DungeonId, EventId, ItemId, LootId, ModifierId, PackId, SpecId,
 };
 use idle_content::policy::PolicyRule;
 use idle_content::run::{BoonCategory, Outcome, Risk};
@@ -26,6 +26,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::rng::Rng;
 
+pub use hero::{Hero, HeroStats, Origin};
 pub use ids::{ChoiceId, HeroId, IdCounters, ItemInstanceId, RunId, UnitId};
 
 /// Milliseconds of game time per tick (spec 03 §2.1).
@@ -170,6 +171,9 @@ pub struct Guild {
     pub(crate) xp: u64,
     /// Insertion order (spec 07 §3.8).
     pub(crate) roster: Vec<HeroId>,
+    /// Every guild-owned hero, by id (spec 07 §4.1).
+    #[serde(default)]
+    pub(crate) heroes: BTreeMap<HeroId, Hero>,
     /// Every run's loot bag lands here (`[PROG-051]`).
     #[serde(default)]
     pub(crate) bank: Inventory,
@@ -198,6 +202,7 @@ impl Guild {
             level: 0,
             xp: 0,
             roster: Vec::new(),
+            heroes: BTreeMap::new(),
             bank: Inventory::default(),
             gold_copper: 0,
             founded_tick,
@@ -335,26 +340,14 @@ impl Run {
     }
 }
 
-/// One of the run's 5 party slots (spec 02 §4.4). Until heroes exist (task
-/// 1.6.2) a member carries the loadout combat needs directly; 1.6 replaces
-/// it with the `Hero` (by id for guild members, owned for randoms).
+/// One of the run's 5 party slots (spec 02 §4.4). The member carries its
+/// own copy of the hero: a random's only copy, or a guild hero's, whose
+/// progression `run::finish::settle` writes back to the roster.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct PartyMember {
-    /// The guild hero in this slot; `None` for a random.
-    pub(crate) hero: Option<HeroId>,
-    pub(crate) spec: SpecId,
-    pub(crate) level: u8,
-    /// XP toward the next level (spec 08 §3.2); 0 at `level_cap`.
-    #[serde(default)]
-    pub(crate) xp: u64,
-    /// Talent tiers reached and not yet picked (spec 08 §3.3).
-    #[serde(default)]
-    pub(crate) pending_talent_tiers: Vec<u8>,
-    pub(crate) items: Vec<ItemId>,
-    /// In pick order.
-    pub(crate) talents: Vec<TalentId>,
-    /// The race's racial trait first, then the hero's traits.
-    pub(crate) traits: Vec<TraitId>,
+    pub(crate) hero: Hero,
+    /// A roster hero (`false` for a generated random, spec 07 §3.4).
+    pub(crate) is_guild: bool,
     /// HP and resource left by the last fight; `None` before the first
     /// (full, spec 04 §3.11).
     pub(crate) vitals: Option<Vitals>,
@@ -366,6 +359,24 @@ pub struct PartyMember {
     /// 1.6.2, the hero's lifetime stats).
     #[serde(default)]
     pub(crate) totals: MemberTotals,
+}
+
+impl PartyMember {
+    /// A member at the start of a run.
+    pub(crate) fn new(hero: Hero, is_guild: bool) -> Self {
+        Self {
+            hero,
+            is_guild,
+            vitals: None,
+            run_auras: Vec::new(),
+            totals: MemberTotals::default(),
+        }
+    }
+
+    /// The roster hero in this slot; `None` for a random.
+    pub(crate) fn guild_hero(&self) -> Option<HeroId> {
+        self.is_guild.then_some(self.hero.id)
+    }
 }
 
 /// A run-scoped aura and its stacks (spec 05 `AuraScope::Run`).

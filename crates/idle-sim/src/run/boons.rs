@@ -26,7 +26,7 @@ fn candidates(content: &ContentDb, run: &Run) -> Vec<BoonKey> {
     let roles: Vec<_> = run
         .party
         .iter()
-        .filter_map(|m| content.by_id(&m.spec).map(|s| s.role))
+        .filter_map(|m| content.by_id(&m.hero.spec).map(|s| s.role))
         .collect();
     content
         .table::<idle_content::id::kind::Boon>()

@@ -56,6 +56,13 @@ impl IdCounters {
         ItemInstanceId(take(&mut self.next_item))
     }
 
+    /// The id the next `run()` returns, without taking it: the randoms
+    /// of a run are generated (with `Origin::Random { run }`) just before
+    /// the run takes its id.
+    pub fn peek_run(&self) -> RunId {
+        RunId(self.next_run)
+    }
+
     pub fn run(&mut self) -> RunId {
         RunId(take(&mut self.next_run))
     }

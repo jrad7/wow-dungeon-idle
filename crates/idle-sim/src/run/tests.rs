@@ -8,7 +8,7 @@ use std::sync::{Arc, OnceLock};
 
 use idle_content::ContentDb;
 use idle_content::common::Role;
-use idle_content::id::{DungeonId, PackId, SpecId};
+use idle_content::id::{DungeonId, PackId};
 use idle_content::run::{BossNode, Node};
 
 use super::walk;
@@ -34,19 +34,7 @@ fn db() -> Arc<ContentDb> {
 }
 
 fn member(spec: &str, level: u8) -> PartyMember {
-    PartyMember {
-        hero: None,
-        spec: SpecId::new(spec).unwrap(),
-        level,
-        xp: 0,
-        pending_talent_tiers: Vec::new(),
-        items: Vec::new(),
-        talents: Vec::new(),
-        traits: Vec::new(),
-        vitals: None,
-        run_auras: Vec::new(),
-        totals: Default::default(),
-    }
+    PartyMember::new(crate::state::Hero::stand_in(spec, level), false)
 }
 
 /// Tank, healer, three damage dealers (the specs `content/base` has).
@@ -717,8 +705,8 @@ fn won_fight_awards_xp_then_loot_then_gold() {
         let dungeon = db.key(&DungeonId::new(RFC).unwrap()).unwrap();
         // Mixed levels so the gray scale differs per slot.
         let mut p = party(13);
-        p[1].level = 19;
-        p[2].level = 24;
+        p[1].hero.level = 19;
+        p[2].hero.level = 24;
         super::start(&mut game.ctx(), dungeon, p, modifier);
         super::encounter::fight(&mut game.ctx(), boss_pack, super::encounter::Kind::Boss);
         game.drain_events();
@@ -744,7 +732,7 @@ fn won_fight_awards_xp_then_loot_then_gold() {
                     .map(|&(c, lvl)| {
                         crate::progression::kill_xp(
                             t,
-                            m.level,
+                            m.hero.level,
                             lvl,
                             db.get(c).classification,
                             pack_mult,
@@ -854,7 +842,11 @@ fn rewards_match_the_run_over_real_runs() {
                         if usize::from(s) == slot)
                 })
                 .count();
-            assert_eq!(usize::from(m.level), 13 + ups, "seed {seed} slot {slot}");
+            assert_eq!(
+                usize::from(m.hero.level),
+                13 + ups,
+                "seed {seed} slot {slot}"
+            );
         }
         let dropped: Vec<_> = events
             .iter()

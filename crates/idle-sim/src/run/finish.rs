@@ -68,7 +68,13 @@ pub(crate) fn clear(ctx: &mut Ctx<'_>) {
     let t = &content.tuning().progression;
     for (slot, member) in run.party.iter_mut().enumerate() {
         let slot = u8::try_from(slot).expect("party of 5");
-        let xp = progression::clear_xp(t, member.level, def.level_range[1], def.clear_xp, m.xp_bp);
+        let xp = progression::clear_xp(
+            t,
+            member.hero.level,
+            def.level_range[1],
+            def.clear_xp,
+            m.xp_bp,
+        );
         progression::award(ctx.events, now, t, slot, member, xp);
     }
     if let Some(key) = content.key(&def.clear_loot) {
@@ -145,7 +151,8 @@ pub(crate) fn acknowledge(ctx: &mut Ctx<'_>) {
 /// `[PROG-051]`), guild XP (`clear_guild_xp` if the run passed its clear,
 /// else `wipe_guild_xp`, × the modifier's `reward_mult_bp`,
 /// `[GUILD-006]`), the streak (+1 on a clear, else 0), the `RunRecord`
-/// (`[RUN-020]`, `[GUILD-030]`), and `RunFinished`. No guild (a test
+/// (`[RUN-020]`, `[GUILD-030]`), each guild member's level, XP and
+/// talents written back to its roster hero, and `RunFinished`. No guild (a test
 /// harness) skips the guild's part.
 pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
     let content = ctx.content;
@@ -194,9 +201,9 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
             .enumerate()
             .map(|(slot, m)| PartyMemberRecord {
                 slot: u8::try_from(slot).unwrap_or(u8::MAX),
-                hero: m.hero,
-                spec: m.spec.clone(),
-                level: m.level,
+                hero: m.guild_hero(),
+                spec: m.hero.spec.clone(),
+                level: m.hero.level,
                 totals: m.totals,
             })
             .collect(),
@@ -216,6 +223,17 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
     };
 
     if let Some(guild) = ctx.state.guild.as_mut() {
+        // A guild member's progression goes back to its roster hero (spec
+        // 02 §4.4); lifetime stats arrive with task 1.6.2.
+        for m in &run.party {
+            if let Some(h) = m.guild_hero().and_then(|id| guild.heroes.get_mut(&id)) {
+                h.level = m.hero.level;
+                h.xp = m.hero.xp;
+                h.talents.clone_from(&m.hero.talents);
+                h.pending_talent_tiers
+                    .clone_from(&m.hero.pending_talent_tiers);
+            }
+        }
         guild.bank.items.extend(items);
         guild.gold_copper = guild.gold_copper.saturating_add(coin);
         award_guild_xp(content, ctx.events, now, guild, guild_xp);

@@ -17,7 +17,7 @@ use idle_content::run::Classification;
 use idle_content::tuning::ProgressionTuning;
 
 use crate::events::{EventBuffer, EventKind};
-use crate::state::{HeroId, PartyMember, Tick};
+use crate::state::{Hero, HeroId, PartyMember, Tick};
 
 /// Basis points for 100%.
 const BP: u64 = 10_000;
@@ -104,7 +104,7 @@ pub(crate) struct Gained {
 /// reached raises the level and carries the rest; a level in
 /// `talent_tiers` queues that tier. XP at or reaching `level_cap` is
 /// discarded (`[PROG-002]`).
-pub(crate) fn gain(t: &ProgressionTuning, m: &mut PartyMember, amount: u64) -> Gained {
+pub(crate) fn gain(t: &ProgressionTuning, m: &mut Hero, amount: u64) -> Gained {
     let mut out = Gained::default();
     if m.level >= t.level_cap {
         m.xp = 0;
@@ -152,13 +152,13 @@ pub(crate) fn award_kills(
 ) {
     let mut all = Gained::default();
     for &(level, class) in kills {
-        let xp = kill_xp(t, m.level, level, class, mult_bp[0], mult_bp[1]);
-        let g = gain(t, m, xp);
+        let xp = kill_xp(t, m.hero.level, level, class, mult_bp[0], mult_bp[1]);
+        let g = gain(t, &mut m.hero, xp);
         all.amount = all.amount.saturating_add(g.amount);
         all.levels.extend(g.levels);
         all.tiers.extend(g.tiers);
     }
-    emit(events, now, slot, m.hero, &all);
+    emit(events, now, slot, m.guild_hero(), &all);
 }
 
 /// [`gain`] plus its events (`[PROG-002]`, `[PROG-003]`): `XpGained` for
@@ -173,8 +173,8 @@ pub(crate) fn award(
     m: &mut PartyMember,
     amount: u64,
 ) {
-    let g = gain(t, m, amount);
-    emit(events, now, slot, m.hero, &g);
+    let g = gain(t, &mut m.hero, amount);
+    emit(events, now, slot, m.guild_hero(), &g);
 }
 
 fn emit(events: &mut EventBuffer, now: Tick, slot: u8, hero: Option<HeroId>, g: &Gained) {

@@ -36,19 +36,7 @@ fn db() -> Arc<ContentDb> {
 }
 
 fn member(spec: &str) -> PartyMember {
-    PartyMember {
-        hero: None,
-        spec: SpecId::new(spec).unwrap(),
-        level: 15,
-        xp: 0,
-        pending_talent_tiers: Vec::new(),
-        items: Vec::new(),
-        talents: Vec::new(),
-        traits: Vec::new(),
-        vitals: None,
-        run_auras: Vec::new(),
-        totals: Default::default(),
-    }
+    PartyMember::new(crate::state::Hero::stand_in(spec, 15), false)
 }
 
 fn party() -> Vec<PartyMember> {
@@ -178,8 +166,8 @@ fn taken_boons_and_missing_roles_leave_the_slate() {
     let no_healer: Vec<PartyMember> = party()
         .into_iter()
         .map(|mut m| {
-            if m.spec.as_str() == "spec:priest.holy" {
-                m.spec = SpecId::new("spec:mage.fire").unwrap();
+            if m.hero.spec.as_str() == "spec:priest.holy" {
+                m.hero.spec = SpecId::new("spec:mage.fire").unwrap();
             }
             m
         })

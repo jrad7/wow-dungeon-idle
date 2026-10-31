@@ -89,7 +89,11 @@ fn wipe_keeps_xp_and_loot_loses_chest_and_invite() {
         Some(Node::Boss(BossNode::Single(ref p))) => p.clone(),
         ref n => panic!("not a single boss: {n:?}"),
     };
-    let levels: Vec<(u8, u64)> = run.party.iter().map(|m| (m.level, m.xp)).collect();
+    let levels: Vec<(u8, u64)> = run
+        .party
+        .iter()
+        .map(|m| (m.hero.level, m.hero.xp))
+        .collect();
     let bag: Vec<_> = run.loot_bag.iter().map(|i| i.id).collect();
     let coin = run.gold_copper;
     let kills = run.kills;
@@ -105,7 +109,11 @@ fn wipe_keeps_xp_and_loot_loses_chest_and_invite() {
     );
     let run = game.state.run.as_ref().unwrap();
     // XP kept: no level or XP lost.
-    let after: Vec<(u8, u64)> = run.party.iter().map(|m| (m.level, m.xp)).collect();
+    let after: Vec<(u8, u64)> = run
+        .party
+        .iter()
+        .map(|m| (m.hero.level, m.hero.xp))
+        .collect();
     assert_eq!(after, levels);
     // Loot and coin in the guild; the run's bag is empty.
     let guild = game.state.guild.as_ref().unwrap();

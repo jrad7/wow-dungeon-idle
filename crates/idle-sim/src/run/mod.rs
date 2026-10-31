@@ -24,12 +24,17 @@ mod roguelike_tests;
 #[cfg(test)]
 mod tests;
 
+use std::collections::BTreeSet;
+
+use idle_content::id::{DungeonId, ModifierId};
 use idle_content::key::{DungeonKey, ModifierKey};
 
 use crate::Ctx;
+use crate::commands::CommandError;
 use crate::events::{EventKind, PartyMemberView};
+use crate::guild::generate::{GenContext, generate_heroes};
 use crate::rng;
-use crate::state::{PartyMember, Run, RunPhase};
+use crate::state::{Hero, HeroId, Origin, PartyMember, Run, RunPhase};
 
 /// Step 3: runs the system that owns the current run phase.
 pub(crate) fn system(ctx: &mut Ctx<'_>) {
@@ -73,12 +78,8 @@ pub(crate) fn proceed(ctx: &mut Ctx<'_>) {
 /// caller fills randoms): a new `RunId`, `Run.seed = run_seed(master_seed,
 /// id)` and the per-run streams reseeded from it (`[SIM-020]`), so a run's
 /// draws do not depend on anything before it. Emits `RunStarted` and
-/// `SegmentEntered` for segment 0. `StartRun`'s checks (`[RUN-001]`) are
-/// the command's; it calls this once heroes and randoms exist (task 1.6).
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "StartRun calls it once heroes exist (task 1.6.1)")
-)]
+/// `SegmentEntered` for segment 0. `StartRun`'s checks (`[RUN-001]`) and
+/// the randoms are [`start_command`]'s.
 pub(crate) fn start(
     ctx: &mut Ctx<'_>,
     dungeon: DungeonKey,
@@ -100,9 +101,12 @@ pub(crate) fn start(
         .enumerate()
         .map(|(slot, m)| PartyMemberView {
             slot: u8::try_from(slot).expect("party of 5"),
-            hero: m.hero,
-            spec: m.spec.as_str().to_owned(),
-            level: m.level,
+            hero: m.guild_hero(),
+            name: m.hero.name.clone(),
+            race: m.hero.race.as_str().to_owned(),
+            spec: m.hero.spec.as_str().to_owned(),
+            level: m.hero.level,
+            rarity: m.hero.rarity,
         })
         .collect();
     ctx.events.emit(
@@ -116,4 +120,109 @@ pub(crate) fn start(
     );
     ctx.state.run = Some(run);
     nodes::enter_segment(ctx, 0);
+}
+
+/// Whether `guild` may enter `def` (`[PROG-060]`): its faction is listed,
+/// the guild level reaches `unlock_min_guild_level`, and every
+/// `unlock_requires` dungeon has a cleared run in `Guild.history` (task
+/// 1.5.7 moves this to `Progress.cleared`).
+pub(crate) fn unlocked(def: &idle_content::run::DungeonDef, guild: &crate::state::Guild) -> bool {
+    let cleared = |d: &DungeonId| guild.history.iter().any(|r| r.cleared && &r.dungeon == d);
+    def.factions.contains(&guild.faction)
+        && guild.level >= def.unlock_min_guild_level
+        && def.unlock_requires.iter().all(cleared)
+}
+
+/// `Command::StartRun` (spec 06 §3.1). `[RUN-001]`: rejected, with nothing
+/// changed (`[SIM-003]`), when the dungeon or a modifier is not in content,
+/// the dungeon is not for the guild's faction or is locked (`[PROG-060]`:
+/// an `unlock_requires` dungeon never cleared, or the guild level below
+/// `unlock_min_guild_level`), more than 5 guild members or more than one
+/// modifier are named, or a named hero is not in the roster or is named
+/// twice. Then (`[RUN-002]`) the named heroes take the first slots in the
+/// order given and `generate_heroes` fills the rest (spec 07 §3.4), and
+/// [`start`] begins the run.
+///
+/// "Cleared" reads `Guild.history` until task 1.5.7 adds `Progress.cleared`.
+/// Modifier unlocks (`[PROG-061]`) are 1.5.7's too: any content modifier is
+/// accepted until then.
+pub(crate) fn start_command(
+    ctx: &mut Ctx<'_>,
+    dungeon: &DungeonId,
+    members: &[HeroId],
+    modifiers: &[ModifierId],
+) -> Result<(), CommandError> {
+    let content = ctx.content;
+    let guild = ctx
+        .state
+        .guild
+        .as_ref()
+        .expect("StartRun is valid in Hub only");
+    let key = content
+        .key(dungeon)
+        .ok_or_else(|| CommandError::UnknownContent(dungeon.as_str().to_owned()))?;
+    let def = content.get(key);
+    if !unlocked(def, guild) {
+        return Err(CommandError::DungeonLocked(dungeon.as_str().to_owned()));
+    }
+    if members.len() > 5 {
+        return Err(CommandError::TooManyMembers(members.len()));
+    }
+    let mut chosen: Vec<&Hero> = Vec::with_capacity(members.len());
+    for (i, id) in members.iter().enumerate() {
+        if members[..i].contains(id) {
+            return Err(CommandError::DuplicateMember(*id));
+        }
+        let hero = guild
+            .roster
+            .contains(id)
+            .then(|| guild.heroes.get(id))
+            .flatten()
+            .ok_or(CommandError::NotInRoster(*id))?;
+        chosen.push(hero);
+    }
+    if modifiers.len() > 1 {
+        return Err(CommandError::TooManyModifiers(modifiers.len()));
+    }
+    let modifier = match modifiers.first() {
+        Some(m) => Some(
+            content
+                .key(m)
+                .ok_or_else(|| CommandError::UnknownContent(m.as_str().to_owned()))?,
+        ),
+        None => None,
+    };
+    // Validated; from here on nothing fails.
+    let fallback_level = guild
+        .roster
+        .iter()
+        .filter_map(|id| guild.heroes.get(id))
+        .find(|h| h.origin == Origin::Created)
+        .map_or(content.tuning().guild.starting_level, |h| h.level);
+    let taken_names: BTreeSet<String> = guild
+        .roster
+        .iter()
+        .filter_map(|id| guild.heroes.get(id))
+        .map(|h| h.name.to_lowercase())
+        .collect();
+    let run_id = ctx.state.ids.peek_run();
+    let gx = GenContext {
+        faction: guild.faction,
+        chosen: &chosen,
+        fallback_level,
+        dungeon: key,
+        taken_names,
+        run: run_id,
+        tick: ctx.state.tick,
+    };
+    let count = u8::try_from(5 - chosen.len()).expect("at most 5");
+    let mut party: Vec<PartyMember> = chosen
+        .iter()
+        .map(|&h| PartyMember::new(h.clone(), true))
+        .collect();
+    let randoms = generate_heroes(content, &mut ctx.state.rng, &mut ctx.state.ids, gx, count);
+    party.extend(randoms.into_iter().map(|h| PartyMember::new(h, false)));
+    start(ctx, key, party, modifier);
+    debug_assert_eq!(ctx.state.run.as_ref().map(|r| r.id), Some(run_id));
+    Ok(())
 }

@@ -15,6 +15,9 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Other classes and specs arrive with task 1.10.1.
 - **Races:** all eight, each with its racial trait and 48 names per gender
   (`names/`). `allowed_classes` lists only the classes authored so far.
+- **Rarity auras:** `auras/rarity.json` (task 1.6.1): `aura:rarity.uncommon`
+  / `rare` / `epic`, `rarity_stat_mult_bp − 10000` on health, attack power,
+  spell power and armor (spec 07 §3.4 step 7).
 - **Traits:** 11 `common`, 4 `rare`, 8 racial. `bloodthirsty`, `meditative`
   and `patient` wait for task 1.10.2.
 - **Boons:** 8 (2 offense, 2 defense, 2 healing, 1 utility, 1 cursed).

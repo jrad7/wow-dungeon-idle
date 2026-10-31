@@ -13,7 +13,7 @@ use crate::abilities::{
     AbilityDef, AuraDef, AuraKind, AuraScope, Effect, Modifier, Side, Targeting, TriggerEvent, Who,
 };
 use crate::combat::{AbilityRef, Condition, Gambit};
-use crate::common::{ChoiceKind, Faction, Role};
+use crate::common::{ChoiceKind, Faction, Rarity, RarityTable, Role};
 use crate::db::{PartialTuning, Tables};
 use crate::error::{Diagnostics, Severity};
 use crate::guild::{TraitPool, is_valid_name};
@@ -1410,6 +1410,7 @@ impl V<'_> {
                     format!("must be >= {ROSTER_CAP_BASE_MIN}"),
                 );
             }
+            self.rarity_auras(&g.rarity_stat_mult_bp);
         }
         if let Some(r) = &tu.run {
             let id = "tuning:run";
@@ -1514,6 +1515,53 @@ impl V<'_> {
     }
 
     /// Auras nothing refers to ([CONTENT-023]).
+    /// Spec 07 §3.4 step 7 (`[GUILD-014]`, `[GUILD-031]`): a rarity's stat
+    /// multiplier reaches the hero through the permanent aura
+    /// `aura:rarity.<rarity>`, whose every `stat_mult` must equal
+    /// `rarity_stat_mult_bp - 10000`; a rarity at 10000 may have none.
+    fn rarity_auras(&mut self, mult: &RarityTable<u32>) {
+        let t = self.t;
+        for rarity in Rarity::ALL {
+            let want = i64::from(*mult.get(rarity)) - i64::from(BP_ONE);
+            let aura_id = rarity.aura_id();
+            let field = f(format!("rarity_stat_mult_bp.{}", rarity.name()));
+            let Some(key) = t.auras.key_str(&aura_id) else {
+                if want != 0 {
+                    self.err(
+                        "tuning:guild",
+                        field,
+                        format!("needs the permanent aura `{aura_id}` (spec 07 §3.4 step 7)"),
+                    );
+                }
+                continue;
+            };
+            self.referenced.insert(aura_id.clone());
+            let def = t.auras.get(key);
+            let mults: Vec<i64> = def
+                .modifiers
+                .iter()
+                .filter_map(|m| match m {
+                    Modifier::StatMult { bp, .. } => Some(i64::from(*bp)),
+                    _ => None,
+                })
+                .collect();
+            let only_mults = mults.len() == def.modifiers.len();
+            if def.scope != AuraScope::Permanent
+                || !only_mults
+                || mults.iter().any(|&bp| bp != want)
+                || (want != 0 && mults.is_empty())
+            {
+                self.err(
+                    &aura_id,
+                    f("modifiers"),
+                    format!(
+                        "a rarity aura is permanent and holds only `stat_mult` modifiers of {want} bp (tuning:guild rarity_stat_mult_bp)"
+                    ),
+                );
+            }
+        }
+    }
+
     fn unused(&mut self) {
         let t = self.t;
         let unused: Vec<&str> = t

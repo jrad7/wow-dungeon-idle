@@ -1,0 +1,102 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:rarity.uncommon",
+      "name": "Uncommon",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 400
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 400
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": 400
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 400
+          }
+        }
+      ],
+      "notes": "Hero rarity stat multiplier (spec 07 \u00a73.4 step 7, [GUILD-014]): rarity_stat_mult_bp - 10000 on health, attack power, spell power and armor. Common (10000) has no aura. The validator checks the bp against tuning:guild."
+    },
+    {
+      "id": "aura:rarity.rare",
+      "name": "Rare",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 800
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 800
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": 800
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:rarity.epic",
+      "name": "Epic",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 1200
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 1200
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": 1200
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 1200
+          }
+        }
+      ]
+    }
+  ]
+}

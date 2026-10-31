@@ -107,13 +107,29 @@ pub(crate) fn members(content: &ContentDb, run: &Run) -> Vec<Member> {
     run.party
         .iter()
         .map(|m| Member {
-            spec: content.key(&m.spec).expect("party spec in content"),
-            level: m.level,
-            items: m.items.iter().filter_map(|i| content.key(i)).collect(),
-            talents: m.talents.iter().filter_map(|t| content.key(t)).collect(),
-            traits: m.traits.iter().filter_map(|t| content.key(t)).collect(),
+            spec: content.key(&m.hero.spec).expect("party spec in content"),
+            level: m.hero.level,
+            rarity: m.hero.rarity,
+            items: m
+                .hero
+                .equipment
+                .values()
+                .filter_map(|i| content.key(&i.def))
+                .collect(),
+            talents: m
+                .hero
+                .talents
+                .iter()
+                .filter_map(|t| content.key(t))
+                .collect(),
+            traits: m
+                .hero
+                .traits
+                .iter()
+                .filter_map(|t| content.key(t))
+                .collect(),
             run_auras: modifiers::member(content, run, m),
-            gambit_overrides: None,
+            gambit_overrides: m.hero.gambit_overrides.clone(),
             vitals: m.vitals,
         })
         .collect()

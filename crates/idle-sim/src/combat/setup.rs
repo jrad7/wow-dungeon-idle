@@ -9,7 +9,7 @@
 
 use idle_content::ContentDb;
 use idle_content::combat::{AbilityRef, Gambit};
-use idle_content::common::Resource;
+use idle_content::common::{Rarity, Resource};
 use idle_content::key::{AbilityKey, AuraKey, ItemKey, PackKey, SpecKey, TalentKey, TraitKey};
 use idle_content::progression::TalentGrant;
 use idle_content::run::Row;
@@ -31,6 +31,9 @@ use idle_content::common::BaseStats;
 pub(crate) struct Member {
     pub spec: SpecKey,
     pub level: u8,
+    /// Its stat multiplier is the permanent aura `aura:rarity.<rarity>`
+    /// (spec 07 §3.4 step 7, `[GUILD-014]`); none when content has none.
+    pub rarity: Rarity,
     /// Equipped items (spec 04 §3.2 step 2, their `on_equip_aura`s).
     pub items: Vec<ItemKey>,
     /// Picked talents, in pick order.
@@ -173,7 +176,11 @@ fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Uni
         gambits(content, list, m.gambit_overrides.as_deref(), &m.traits),
     );
     unit.role = Some(spec.role);
-    // Spec 04 §3.2 steps 3–5 order: talents, traits, then item auras.
+    // The rarity multiplier first (it scales base stats, spec 07 §3.4
+    // step 7), then spec 04 §3.2 steps 3–5: talents, traits, item auras.
+    let rarity_aura = content
+        .table::<idle_content::id::kind::Aura>()
+        .key_str(&m.rarity.aura_id());
     let talent_auras = m
         .talents
         .iter()
@@ -188,7 +195,12 @@ fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Uni
     let item_auras = items
         .iter()
         .filter_map(|i| i.on_equip_aura.as_ref().and_then(|a| content.key(a)));
-    let permanent = talent_auras.chain(trait_auras).chain(item_auras).collect();
+    let permanent = rarity_aura
+        .into_iter()
+        .chain(talent_auras)
+        .chain(trait_auras)
+        .chain(item_auras)
+        .collect();
     finish(content, &mut unit, permanent, now);
     unit
 }
