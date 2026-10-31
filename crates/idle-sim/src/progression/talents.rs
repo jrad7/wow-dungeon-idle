@@ -122,7 +122,7 @@ fn roster_hero(state: &GameState, hero: HeroId) -> Option<&Hero> {
 /// on (or the game is simulating offline, `[SIM-042]`): with it off the
 /// tiers wait for `PickTalent` in the hub.
 fn next_pick(content: &ContentDb, state: &GameState) -> Option<(HeroId, u8, Vec<TalentId>)> {
-    if !(state.settings.auto_pick || state.offline) {
+    if !state.auto_pick() {
         return None;
     }
     let run = state.run.as_ref()?;

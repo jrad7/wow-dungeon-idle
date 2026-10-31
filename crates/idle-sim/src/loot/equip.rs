@@ -63,6 +63,18 @@ fn slot_score(content: &ContentDb, hero: &Hero, spec: SpecKey, slot: Slot) -> i6
         .map_or(0, |d| score(content, d, spec, hero.level))
 }
 
+/// The summed item score of everything `hero` wears (spec 08 §3.6), for
+/// the offline plan's roster pick; 0 for a hero whose spec is gone.
+pub(crate) fn hero_score(content: &ContentDb, hero: &Hero) -> i64 {
+    let Some(spec) = content.key(&hero.spec) else {
+        return 0;
+    };
+    hero.equipment
+        .keys()
+        .map(|&slot| slot_score(content, hero, spec, slot))
+        .fold(0, i64::saturating_add)
+}
+
 /// The slot `Equip` puts `item` into (spec 08 §3.4): the §3.4 rules in the
 /// item's first slot, then, of the slots its kind fits for the class
 /// (enum order; the off hand is closed while a two-hander is held), the

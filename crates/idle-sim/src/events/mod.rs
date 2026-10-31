@@ -114,6 +114,11 @@ pub enum EventKind {
     GuildRenamed {
         name: String,
     },
+    /// Offline catch-up finished (spec 03 §8); its other events were not
+    /// kept. The only event an offline session leaves in the buffer.
+    OfflineSimulated {
+        report: crate::offline::OfflineReport,
+    },
     /// A hero gained a trait outside generation (the created hero's
     /// `StarterTrait` pick, spec 07 §3.2).
     TraitGained {
@@ -490,6 +495,12 @@ impl EventBuffer {
     /// Takes every event emitted since the last drain.
     pub fn drain(&mut self) -> Vec<Event> {
         std::mem::take(&mut self.events)
+    }
+
+    /// Drops the events emitted since `mark` (offline simulation keeps
+    /// none, spec 03 §8).
+    pub(crate) fn truncate(&mut self, mark: usize) {
+        self.events.truncate(mark);
     }
 
     /// The events not yet drained.

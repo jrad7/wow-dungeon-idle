@@ -13,7 +13,9 @@ use serde::{Deserialize, Serialize};
 use crate::Ctx;
 use crate::events::ResolvedBy;
 use crate::policy;
-use crate::state::{Appearance, ChoiceId, HeroId, ItemInstanceId, Phase, Policy, Speed};
+use crate::state::{
+    Appearance, ChoiceId, HeroId, ItemInstanceId, OfflinePlan, Phase, Policy, Speed,
+};
 
 /// Everything a player (or a replay script) can ask of the sim. Plain serde
 /// data: a save plus `Vec<(Tick, Command)>` is a replay (`[SIM-030]`).
@@ -85,6 +87,10 @@ pub enum Command {
     SetSpeed {
         speed: Speed,
     },
+    /// What offline simulation runs (spec 03 §8).
+    SetOfflinePlan {
+        plan: OfflinePlan,
+    },
 }
 
 /// Extra data some options need, e.g. which hero to dismiss when accepting
@@ -113,10 +119,11 @@ pub enum CommandKind {
     SetAutoPick,
     SetPolicy,
     SetSpeed,
+    SetOfflinePlan,
 }
 
 impl CommandKind {
-    pub const ALL: [CommandKind; 16] = [
+    pub const ALL: [CommandKind; 17] = [
         CommandKind::CreateHero,
         CommandKind::StartRun,
         CommandKind::Equip,
@@ -133,6 +140,7 @@ impl CommandKind {
         CommandKind::SetAutoPick,
         CommandKind::SetPolicy,
         CommandKind::SetSpeed,
+        CommandKind::SetOfflinePlan,
     ];
 }
 
@@ -155,6 +163,7 @@ impl Command {
             Command::SetAutoPick { .. } => CommandKind::SetAutoPick,
             Command::SetPolicy { .. } => CommandKind::SetPolicy,
             Command::SetSpeed { .. } => CommandKind::SetSpeed,
+            Command::SetOfflinePlan { .. } => CommandKind::SetOfflinePlan,
         }
     }
 }
@@ -185,7 +194,10 @@ pub const fn valid_phases(kind: CommandKind) -> &'static [Phase] {
         CommandKind::ResolveChoice => &[HubChoice, AwaitingChoice, FinishedChoice],
         CommandKind::AbandonRun => &[Walking, InCombat, Rewarding, AwaitingChoice],
         CommandKind::AcknowledgeSummary => &[Finished],
-        CommandKind::SetAutoPick | CommandKind::SetPolicy | CommandKind::SetSpeed => &Phase::ALL,
+        CommandKind::SetAutoPick
+        | CommandKind::SetPolicy
+        | CommandKind::SetSpeed
+        | CommandKind::SetOfflinePlan => &Phase::ALL,
     }
 }
 
@@ -348,6 +360,10 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
         }
         Command::SetSpeed { speed } => {
             ctx.state.settings.speed = speed;
+            Ok(())
+        }
+        Command::SetOfflinePlan { plan } => {
+            ctx.state.settings.offline_plan = plan;
             Ok(())
         }
     }

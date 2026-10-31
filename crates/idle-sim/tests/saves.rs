@@ -12,7 +12,10 @@ use idle_sim::save::{CURRENT_FORMAT_VERSION, Style, decode, encode};
 use serde_json::Value;
 
 /// `(version, bytes)` of every committed fixture, oldest first.
-const FIXTURES: &[(u32, &str)] = &[(1, include_str!("saves/v1.json"))];
+const FIXTURES: &[(u32, &str)] = &[
+    (1, include_str!("saves/v1.json")),
+    (2, include_str!("saves/v2.json")),
+];
 
 fn content() -> Arc<ContentDb> {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/base");

@@ -28,6 +28,7 @@ mod abilities;
 mod combat;
 mod guild;
 mod loot;
+pub mod offline;
 mod policy;
 mod progression;
 mod run;
@@ -109,6 +110,7 @@ impl Game {
             speed: state::Speed::default(),
             skip_combat: false,
             offline_cap_hours: content.tuning().save.offline_cap_hours_default,
+            offline_plan: state::OfflinePlan::default(),
             auto_equip: true,
         };
         Self {
@@ -157,11 +159,11 @@ impl Game {
     /// choice waits for the player this is a no-op, clock included
     /// (`[SIM-002]`). With auto-pick on, the tick runs only if the policy
     /// will resolve the choice at step 2, so time never passes while a
-    /// choice stays pending.
+    /// choice stays pending. Offline simulation forces auto-pick on
+    /// (`[SIM-042]`).
     pub fn tick(&mut self) {
         if self.state.pending_choice.is_some()
-            && !(self.state.settings.auto_pick
-                && policy::decision(&self.content, &self.state).is_some())
+            && !(self.state.auto_pick() && policy::decision(&self.content, &self.state).is_some())
         {
             return;
         }

@@ -17,7 +17,7 @@ pub(crate) mod combat;
 mod reconcile;
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 use std::sync::Arc;
 
@@ -31,7 +31,7 @@ use crate::{Game, run};
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).
-pub const CURRENT_FORMAT_VERSION: u32 = 1;
+pub const CURRENT_FORMAT_VERSION: u32 = 2;
 
 /// One step of the migration chain: `MIGRATIONS[i]` turns a version
 /// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
@@ -40,7 +40,20 @@ pub type Migration = fn(&mut Value) -> Result<(), MigrationError>;
 
 /// Every migration, oldest first. `MIGRATIONS.len() + 1 ==
 /// CURRENT_FORMAT_VERSION`.
-pub static MIGRATIONS: &[Migration] = &[];
+pub static MIGRATIONS: &[Migration] = &[v1_offline_plan];
+
+/// 1 → 2 (task 1.8.2): `Settings.offline_plan` is new; a save from before
+/// it repeats its last run offline, the default.
+fn v1_offline_plan(value: &mut Value) -> Result<(), MigrationError> {
+    let settings = value
+        .pointer_mut("/game/settings")
+        .and_then(Value::as_object_mut)
+        .ok_or_else(|| MigrationError("no game.settings".to_owned()))?;
+    settings
+        .entry("offline_plan")
+        .or_insert_with(|| Value::from("repeat_last"));
+    Ok(())
+}
 
 /// Why a migration step failed.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]

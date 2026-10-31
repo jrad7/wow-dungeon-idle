@@ -26,9 +26,10 @@ use crate::events::{EventKind, ResolvedBy};
 use crate::state::{Choice, ChoiceId, ChoiceOption, GameState, RunPhase};
 
 /// Tick step 2: with auto-pick on, the policy resolves the pending choice
-/// inside this tick (`[SIM-002]`).
+/// inside this tick (`[SIM-002]`); offline, auto-pick is always on
+/// (`[SIM-042]`).
 pub(crate) fn system(ctx: &mut Ctx<'_>) {
-    if !ctx.state.settings.auto_pick {
+    if !ctx.state.auto_pick() {
         return;
     }
     if let Some(option) = decision(ctx.content, ctx.state) {

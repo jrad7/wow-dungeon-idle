@@ -176,6 +176,23 @@ fn migration_chain_matches_the_version() {
     assert_eq!(migrate(&mut v), Ok(0));
 }
 
+// [SAVE-040] 1 → 2 adds `Settings.offline_plan` (task 1.8.2), the
+// default, and keeps a value already there.
+#[test]
+fn v1_gains_the_default_offline_plan() {
+    let mut v = json!({ "format_version": 1, "game": { "settings": { "auto_pick": true } } });
+    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(
+        v,
+        json!({ "format_version": 2, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" } } })
+    );
+    let mut v = json!({ "format_version": 1, "game": {} });
+    assert!(matches!(
+        migrate(&mut v),
+        Err(LoadError::Migration { step: 1, .. })
+    ));
+}
+
 fn add_field(v: &mut Value) -> Result<(), MigrationError> {
     v["added"] = json!(true);
     Ok(())

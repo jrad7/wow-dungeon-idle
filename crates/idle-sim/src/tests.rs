@@ -149,6 +149,9 @@ fn sample(kind: CommandKind) -> Command {
             },
         },
         CommandKind::SetSpeed => Command::SetSpeed { speed: Speed::X4 },
+        CommandKind::SetOfflinePlan => Command::SetOfflinePlan {
+            plan: crate::state::OfflinePlan::HighestCleared,
+        },
     }
 }
 
@@ -174,6 +177,7 @@ fn command_matrix_matches_spec() {
         (CommandKind::SetAutoPick, "XXXXXXXXX"),
         (CommandKind::SetPolicy, "XXXXXXXXX"),
         (CommandKind::SetSpeed, "XXXXXXXXX"),
+        (CommandKind::SetOfflinePlan, "XXXXXXXXX"),
     ];
     assert_eq!(
         expected.iter().map(|(k, _)| *k).collect::<Vec<_>>(),
@@ -297,8 +301,13 @@ fn settings_commands_apply() {
     let before = g.state_hash();
     g.apply(Command::SetSpeed { speed: Speed::X2 }).unwrap();
     g.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    g.apply(Command::SetOfflinePlan {
+        plan: crate::state::OfflinePlan::HighestCleared,
+    })
+    .unwrap();
     let s = g.snapshot().settings;
     assert_eq!((s.speed, s.auto_pick), (Speed::X2, true));
+    assert_eq!(s.offline_plan, crate::state::OfflinePlan::HighestCleared);
     assert_ne!(g.state_hash(), before);
 }
 

@@ -9,7 +9,10 @@ use anyhow::{Context, Result, bail};
 
 const USAGE: &str = "usage: idle-headless <subcommand>
   schema [--out DIR]               write one JSON Schema per content kind (default: schemas/)
-  validate [--strict] PACK_DIR...  load and validate content packs, later packs layered over earlier";
+  validate [--strict] PACK_DIR...  load and validate content packs, later packs layered over earlier
+  offline --save FILE --elapsed DUR [--content DIR] [--out FILE]
+                                   simulate DUR (e.g. 8h, 30m, 90s) away from a save, print the
+                                   offline report as JSON, optionally write the resulting save";
 
 /// `validate` exit codes ([CONTENT-020], [CONTENT-023]): success, content
 /// errors (or warnings under `--strict`), bad usage.
@@ -25,6 +28,7 @@ fn main() -> ExitCode {
         }
         Some("schema") => schema(&args[1..]),
         Some("validate") => return validate(&args[1..]),
+        Some("offline") => offline(&args[1..]),
         Some(cmd) => {
             eprintln!("idle-headless: unknown subcommand `{cmd}`\n{USAGE}");
             return ExitCode::from(EXIT_USAGE);
@@ -121,6 +125,74 @@ fn validate(args: &[String]) -> ExitCode {
             ExitCode::from(EXIT_INVALID)
         }
     }
+}
+
+/// `offline --save FILE --elapsed DUR [--content DIR] [--out FILE]`
+/// (spec 01 §4.6, spec 03 §8): loads the save against the content
+/// (default `content/base`), simulates `DUR` offline with the save's
+/// plan and cap, prints the `OfflineReport`, and writes the save (pretty,
+/// `last_seen_unix` moved on by `DUR`) to `--out` if given.
+fn offline(args: &[String]) -> Result<()> {
+    let mut save = None;
+    let mut elapsed = None;
+    let mut content = PathBuf::from("content/base");
+    let mut out = None;
+    let mut it = args.iter();
+    while let Some(flag) = it.next() {
+        let value = it
+            .next()
+            .with_context(|| format!("offline: `{flag}` needs a value\n{USAGE}"))?;
+        match flag.as_str() {
+            "--save" => save = Some(PathBuf::from(value)),
+            "--elapsed" => elapsed = Some(parse_duration(value)?),
+            "--content" => content = PathBuf::from(value),
+            "--out" => out = Some(PathBuf::from(value)),
+            _ => bail!("offline: unknown flag `{flag}`\n{USAGE}"),
+        }
+    }
+    let (Some(save), Some(secs)) = (save, elapsed) else {
+        bail!("offline: expected `--save FILE --elapsed DUR`\n{USAGE}");
+    };
+    let db = idle_content::load_dir(&content).map_err(|errors| {
+        anyhow::anyhow!("{} content error(s) in {}", errors.len(), content.display())
+    })?;
+    let bytes = std::fs::read(&save).with_context(|| format!("reading {}", save.display()))?;
+    let loaded = idle_sim::save::decode(std::sync::Arc::new(db), &bytes)
+        .with_context(|| format!("loading {}", save.display()))?;
+    for w in &loaded.warnings {
+        eprintln!("warning: {w:?}");
+    }
+    let mut game = loaded.game;
+    let ticks = secs.saturating_mul(idle_sim::state::TICKS_PER_SEC);
+    let report = idle_sim::offline::simulate(&mut game, ticks, Default::default());
+    println!("{}", serde_json::to_string_pretty(&report)?);
+    if let Some(out) = out {
+        let seen = loaded
+            .last_seen_unix
+            .saturating_add(i64::try_from(secs).unwrap_or(i64::MAX));
+        let bytes = idle_sim::save::encode(
+            &game,
+            loaded.created_unix,
+            seen,
+            idle_sim::save::Style::Pretty,
+        );
+        std::fs::write(&out, bytes).with_context(|| format!("writing {}", out.display()))?;
+    }
+    Ok(())
+}
+
+/// `8h`, `30m`, `90s`, or plain seconds, to seconds.
+fn parse_duration(text: &str) -> Result<u64> {
+    let (num, unit) = match text.char_indices().last() {
+        Some((i, 'h')) => (&text[..i], 3600),
+        Some((i, 'm')) => (&text[..i], 60),
+        Some((i, 's')) => (&text[..i], 1),
+        _ => (text, 1),
+    };
+    let n: u64 = num
+        .parse()
+        .with_context(|| format!("offline: bad duration `{text}` (e.g. 8h, 30m, 90s)"))?;
+    Ok(n.saturating_mul(unit))
 }
 
 fn write_json(path: &Path, value: &impl serde::Serialize) -> Result<()> {

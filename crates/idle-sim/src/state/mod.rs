@@ -98,6 +98,12 @@ impl GameState {
         }
     }
 
+    /// Auto-pick is on: the player's setting, or forced by offline
+    /// simulation (`[SIM-042]`).
+    pub(crate) fn auto_pick(&self) -> bool {
+        self.settings.auto_pick || self.offline
+    }
+
     /// Where the game is, for the command matrix and the snapshot.
     pub(crate) fn phase(&self) -> Phase {
         let choice = self.pending_choice.is_some();
@@ -716,7 +722,7 @@ pub struct CandidateFacts {
 }
 
 /// Player settings that are saved and that the sim reads (spec 02 §4.13,
-/// spec 11 §4). `offline_plan` arrives with task 1.8.2.
+/// spec 11 §4).
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Settings {
     pub auto_pick: bool,
@@ -724,9 +730,30 @@ pub struct Settings {
     /// Presentation hint only; no effect on the sim (spec 03 §14).
     pub speed: Speed,
     pub skip_combat: bool,
+    /// Offline catch-up is clamped to this many hours (`[SIM-061]`).
     pub offline_cap_hours: u16,
+    /// What offline simulation runs (spec 03 §8, save format 2).
+    pub offline_plan: OfflinePlan,
     /// Spec 08 §3.6, owner decision 1.1.5.
     pub auto_equip: bool,
+}
+
+/// Which run offline simulation starts next (spec 03 §8 "offline plan":
+/// a dungeon and a party selection rule). Either rule takes no run
+/// modifier unless it repeats one; when it finds no dungeon the guild may
+/// enter, no run starts and the time passes in the hub.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum OfflinePlan {
+    /// Repeat the most recent run in `Guild.history`: its dungeon, its
+    /// modifier, and its guild members that are still in the roster, in
+    /// slot order (randoms are rolled anew).
+    #[default]
+    RepeatLast,
+    /// The highest-tier dungeon the guild has cleared and may enter (ties:
+    /// content order), with the best five roster heroes by the summed
+    /// item score of their equipped gear (ties: roster order).
+    HighestCleared,
 }
 
 /// Playback speed (spec 10 `[PRES-022]`).

@@ -328,12 +328,20 @@ fn run_end_talent_picks_come_before_the_invite() {
 // Done (1.7.1) [PROG-012] [SIM-042] Offline with auto-pick on, a hero
 // with several pending tiers never stalls the summary: each tier is asked
 // and answered in turn, every tier is spent, and the run can be
-// acknowledged.
+// acknowledged. 1.8.2: offline forces auto-pick on, so the same holds
+// with the player's auto-pick off.
 #[test]
 fn pending_talents_never_stall_offline() {
+    for auto_pick in [true, false] {
+        pending_talents_never_stall_offline_with(auto_pick);
+    }
+}
+
+fn pending_talents_never_stall_offline_with(auto_pick: bool) {
     let mut game = founded();
     game.state.offline = true;
-    game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    game.apply(Command::SetAutoPick { enabled: auto_pick })
+        .unwrap();
     {
         let g = game.state.guild.as_mut().unwrap();
         let me = g.roster[0];

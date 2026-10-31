@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.8.1)
+## Surface (tasks 1.2.1–1.8.2)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -48,6 +48,20 @@ run, guild, progression, loot, policy, offline, save).
   `autosave_interval_ticks` after the loaded tick. Fixtures:
   `tests/saves/v<N>.json`, loaded by `tests/saves.rs` (`[SAVE-041]`); the
   ignored `save::tests::print_fixture` prints the current one.
+- `offline` (task 1.8.2) — spec 03 §8, spec 11 §3.7. `simulate(game,
+  elapsed_ticks, OfflineConfig { rest_ticks }) -> OfflineReport`, or
+  chunked: `OfflineSession::start`, `simulate_chunk(game, max_ticks)`
+  (`[SIM-060]`), `report()`, `finish(game)`. The budget is clamped to
+  `Settings.offline_cap_hours` (`truncated`, `[SIM-061]`); the session
+  sets `GameState.offline` (auto-pick forced on, invites queue,
+  `[SIM-042]`), finishes a run in progress (`[SIM-062]`), then
+  acknowledges, rests and starts `plan_command(game)`
+  (`Settings.offline_plan`: `RepeatLast` | `HighestCleared`) through the
+  normal `apply`/`tick`. Events are folded into the report and dropped;
+  only `OfflineSimulated { report }` is left. `catch_up_ticks(game,
+  last_seen_unix, now_unix)` is the app's clamp (`[SAVE-060]`). Save
+  format 2 adds `Settings.offline_plan` (migration `v1_offline_plan`,
+  fixture `tests/saves/v2.json`); `Command::SetOfflinePlan` sets it.
 - `commands` — `Command` (spec 03 §5, serde, externally tagged like the
   golden files), `CommandKind`, `valid_phases` (the `[SIM-031]` matrix),
   `CommandError` (with `EquipRefusal` for `Equip`). `ChangeSpec` (post-v1)
