@@ -73,6 +73,7 @@ fn bank_n(game: &mut Game, id: &str, count: u16) -> ItemInstanceId {
             count,
             obtained: (RunId(0), Tick(0)),
             bound_to: None,
+            quarantined: false,
         });
     iid
 }

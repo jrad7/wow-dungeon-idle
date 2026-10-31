@@ -42,6 +42,28 @@ impl ThreatTable {
             .map(|(&(_, p), &v)| (p, v))
     }
 
+    /// Every `(enemy, party, threat)` in pair order (the save, spec 11).
+    pub(crate) fn entries(&self) -> impl Iterator<Item = (UnitId, UnitId, i64)> + '_ {
+        self.values.iter().map(|(&(e, p), &v)| (e, p, v))
+    }
+
+    /// The pairs marked since the last flush, with their value then.
+    pub(crate) fn dirty_entries(&self) -> impl Iterator<Item = (UnitId, UnitId, i64)> + '_ {
+        self.dirty.iter().map(|(&(e, p), &v)| (e, p, v))
+    }
+
+    /// The table [`entries`](Self::entries) and
+    /// [`dirty_entries`](Self::dirty_entries) were read from.
+    pub(crate) fn from_entries(
+        values: &[(UnitId, UnitId, i64)],
+        dirty: &[(UnitId, UnitId, i64)],
+    ) -> Self {
+        Self {
+            values: values.iter().map(|&(e, p, v)| ((e, p), v)).collect(),
+            dirty: dirty.iter().map(|&(e, p, v)| ((e, p), v)).collect(),
+        }
+    }
+
     /// Sets the pair, clamped at 0, and marks it with the value it had at
     /// the last flush.
     pub fn set(&mut self, enemy: UnitId, party: UnitId, value: i64) {

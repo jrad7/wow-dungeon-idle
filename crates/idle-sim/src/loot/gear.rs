@@ -258,6 +258,7 @@ pub(crate) fn roll_random_gear(
                     count: 1,
                     obtained: hero.obtained,
                     bound_to: None,
+                    quarantined: false,
                 },
             );
         }

@@ -1,0 +1,413 @@
+//! Spec 11 §8 tests (task 1.8.1): round trip, mid-fight continuity,
+//! migrations, and content reconciliation.
+
+use idle_content::id::{ClassId, DungeonId, RaceId, SpecId};
+use serde_json::{Value, json};
+
+use super::*;
+use crate::commands::Command;
+use crate::events::{Event, EventKind};
+use crate::state::{Appearance, HeroId, Phase, RunOutcome, RunPhase};
+use crate::tests::content;
+
+const RFC: &str = "dungeon:ragefire_chasm";
+
+/// Ticks (auto-pick on) until `stop` holds; returns the events.
+fn tick_until(game: &mut Game, stop: impl Fn(&Game) -> bool) -> Vec<Event> {
+    let mut events = Vec::new();
+    for _ in 0..50_000 {
+        if stop(game) {
+            return events;
+        }
+        game.tick();
+        events.extend(game.drain_events());
+    }
+    panic!("never reached the stop condition");
+}
+
+fn start_rfc(game: &mut Game) {
+    game.apply(Command::StartRun {
+        dungeon: DungeonId::new(RFC).unwrap(),
+        guild_members: vec![HeroId(1)],
+        modifiers: vec![],
+    })
+    .expect("StartRun");
+}
+
+/// A guild whose hero ran RFC once (history, bank, gold), then a second
+/// run stopped `fight_ticks` into a fight.
+pub(crate) fn populated(seed: u64, fight_ticks: u32) -> Game {
+    let mut game = Game::new(content(), seed);
+    game.apply(Command::CreateHero {
+        name: "Grom".into(),
+        race: RaceId::new("race:orc").unwrap(),
+        class: ClassId::new("class:warrior").unwrap(),
+        spec: SpecId::new("spec:warrior.protection").unwrap(),
+        appearance: Appearance::default(),
+    })
+    .expect("CreateHero");
+    game.apply(Command::SetAutoPick { enabled: true })
+        .expect("SetAutoPick");
+    tick_until(&mut game, |g| g.state.phase() == Phase::Hub);
+    // At RFC's level, so the first run gets somewhere.
+    let hero = game
+        .state
+        .guild
+        .as_mut()
+        .unwrap()
+        .heroes
+        .get_mut(&HeroId(1))
+        .unwrap();
+    hero.level = 15;
+    start_rfc(&mut game);
+    tick_until(&mut game, |g| g.state.phase() == Phase::Finished);
+    game.apply(Command::AcknowledgeSummary).expect("ack");
+    start_rfc(&mut game);
+    tick_until(&mut game, |g| g.state.phase() == Phase::InCombat);
+    for _ in 0..fight_ticks {
+        game.tick();
+    }
+    game.drain_events();
+    assert_eq!(game.state.phase(), Phase::InCombat, "still fighting");
+    game
+}
+
+fn value(game: &Game) -> Value {
+    serde_json::from_slice(&encode(game, 100, 200, Style::Compact)).unwrap()
+}
+
+fn load(v: &Value) -> Result<LoadOutcome, LoadError> {
+    decode(content(), &serde_json::to_vec(v).unwrap())
+}
+
+// [SAVE-001] [DOM-031] A populated game, mid-fight, survives
+// encode → decode: the whole state (the fight included) is equal, pretty
+// and compact parse the same, and the JSON holds the fight at
+// `game.run.combat` with id strings.
+#[test]
+fn round_trip_keeps_the_whole_state() {
+    let game = populated(11, 25);
+    for style in [Style::Pretty, Style::Compact] {
+        let bytes = encode(&game, 100, 200, style);
+        let out = decode(content(), &bytes).expect("loads");
+        assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+        assert_eq!(out.game.state(), game.state());
+        assert_eq!(out.game.state_hash(), game.state_hash());
+        assert_eq!(out.migrated_from, None);
+        assert_eq!((out.created_unix, out.last_seen_unix), (100, 200));
+        assert!(!out.summary.guild_name.is_empty());
+        assert!(out.summary.in_run);
+        assert_eq!(out.summary.hero_count, 1);
+        assert_eq!(encode(&out.game, 100, 200, style), bytes);
+    }
+    let v = value(&game);
+    assert_eq!(v["format_version"], json!(CURRENT_FORMAT_VERSION));
+    let units = v["game"]["run"]["combat"]["units"].as_array().unwrap();
+    assert!(units.len() > 5);
+    assert_eq!(
+        units[0]["source"]["hero"]["spec"],
+        json!("spec:warrior.protection")
+    );
+    assert!(
+        units[0]["basic_attack"]
+            .as_str()
+            .unwrap()
+            .starts_with("ability:")
+    );
+}
+
+// [SAVE-001] [SIM-001] A game saved between ticks of a fight and loaded
+// plays on exactly like the original: same events, same state.
+#[test]
+fn a_mid_fight_load_plays_on_identically() {
+    let mut a = populated(12, 40);
+    let mut b = decode(content(), &encode(&a, 0, 0, Style::Compact))
+        .expect("loads")
+        .game;
+    assert!(b.drain_events().is_empty());
+    for _ in 0..600 {
+        a.tick();
+        b.tick();
+        assert_eq!(a.drain_events(), b.drain_events());
+    }
+    assert_eq!(a.state(), b.state());
+}
+
+// [SIM-051] spec 11 §3.3: a loaded game is not autosave-due at once.
+#[test]
+fn a_loaded_game_is_not_autosave_due() {
+    let mut game = decode(content(), &encode(&populated(13, 5), 0, 0, Style::Compact))
+        .expect("loads")
+        .game;
+    game.tick();
+    assert!(!game.autosave_due());
+}
+
+// [SAVE-003] A save from a newer build is refused.
+#[test]
+fn a_save_from_the_future_is_refused() {
+    let mut v = value(&populated(14, 1));
+    v["format_version"] = json!(CURRENT_FORMAT_VERSION + 1);
+    assert_eq!(
+        load(&v).err(),
+        Some(LoadError::FromTheFuture {
+            found: CURRENT_FORMAT_VERSION + 1
+        })
+    );
+    v["format_version"] = json!("one");
+    assert!(matches!(load(&v).err(), Some(LoadError::BadJson(_))));
+    assert!(matches!(
+        decode(content(), b"{not json").err(),
+        Some(LoadError::BadJson(_))
+    ));
+}
+
+// [SAVE-002] [SAVE-040] spec 11 §8 `migration_chain`.
+#[test]
+fn migration_chain_matches_the_version() {
+    assert_eq!(MIGRATIONS.len() + 1, CURRENT_FORMAT_VERSION as usize);
+    let mut v = json!({ "format_version": CURRENT_FORMAT_VERSION });
+    assert_eq!(migrate(&mut v), Ok(0));
+}
+
+fn add_field(v: &mut Value) -> Result<(), MigrationError> {
+    v["added"] = json!(true);
+    Ok(())
+}
+
+fn rename_field(v: &mut Value) -> Result<(), MigrationError> {
+    let added = v
+        .as_object_mut()
+        .and_then(|o| o.remove("added"))
+        .ok_or_else(|| MigrationError("no `added`".into()))?;
+    v["renamed"] = added;
+    Ok(())
+}
+
+// [SAVE-040] Migrations run in ascending order from the save's version,
+// each bumping `format_version`; a failing step names its version.
+#[test]
+fn migrations_run_in_order_from_the_saves_version() {
+    let chain: &[Migration] = &[add_field, rename_field];
+    let mut v = json!({ "format_version": 1 });
+    assert_eq!(migrate_with(&mut v, chain), Ok(2));
+    assert_eq!(v, json!({ "format_version": 3, "renamed": true }));
+
+    let mut v = json!({ "format_version": 2 });
+    assert_eq!(
+        migrate_with(&mut v, chain),
+        Err(LoadError::Migration {
+            step: 2,
+            msg: "no `added`".into()
+        })
+    );
+    let mut v = json!({ "format_version": 3, "x": 1 });
+    assert_eq!(migrate_with(&mut v, chain), Ok(0));
+    let mut v = json!({ "format_version": 4 });
+    assert_eq!(
+        migrate_with(&mut v, chain),
+        Err(LoadError::FromTheFuture { found: 4 })
+    );
+}
+
+// Done (1.8.1): [SAVE-050] An unknown item id never fails the load: the
+// instance is kept, quarantined; equipped on a roster hero it goes to the
+// bank (and off the hero's run copy). The flag clears when the id
+// resolves again.
+#[test]
+fn unknown_item_is_quarantined() {
+    let game = populated(15, 3);
+    let mut v = value(&game);
+    let equipped = v["game"]["guild"]["heroes"]["1"]["equipment"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .next()
+        .expect("the created hero has starter gear")
+        .clone();
+    let item_id = v["game"]["guild"]["heroes"]["1"]["equipment"][&equipped]["id"].clone();
+    v["game"]["guild"]["heroes"]["1"]["equipment"][&equipped]["def"] = json!("item:does_not_exist");
+    let bank_len = v["game"]["guild"]["bank"]["items"]
+        .as_array()
+        .unwrap()
+        .len();
+    v["game"]["guild"]["bank"]["items"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({
+            "id": 9999, "def": "item:also_gone", "count": 3,
+            "obtained": [1, 5], "bound_to": null
+        }));
+
+    let mut out = load(&v).expect("an unknown item never fails the load");
+    let guild = out.game.state.guild.as_ref().unwrap();
+    assert_eq!(guild.bank.items.len(), bank_len + 2);
+    let gone = guild.bank.items.iter().find(|i| i.id.0 == 9999).unwrap();
+    assert!(gone.quarantined);
+    let unequipped = guild
+        .bank
+        .items
+        .iter()
+        .find(|i| json!(i.id.0) == item_id)
+        .unwrap();
+    assert!(unequipped.quarantined);
+    assert_eq!(unequipped.def.as_str(), "item:does_not_exist");
+    assert!(
+        !guild.heroes[&HeroId(1)]
+            .equipment
+            .values()
+            .any(|i| i.id == unequipped.id)
+    );
+    let run = out.game.state.run.as_ref().unwrap();
+    assert!(
+        !run.party[0]
+            .hero
+            .equipment
+            .values()
+            .any(|i| i.id == unequipped.id)
+    );
+    assert_eq!(out.warnings.len(), 2);
+    assert!(out.warnings.contains(&LoadWarning::ItemQuarantined {
+        item: unequipped.id,
+        def: "item:does_not_exist".into(),
+        unequipped_from: Some(HeroId(1)),
+    }));
+    // The view says so, and it sells for 0; the run goes on.
+    let snap = out.game.snapshot();
+    assert!(snap.inventory.items.iter().any(|i| i.quarantined));
+    assert_eq!(out.game.state.phase(), Phase::InCombat);
+    for _ in 0..50 {
+        out.game.tick();
+    }
+
+    // Saved again with the id back in content: the flag clears.
+    let known = content()
+        .table::<idle_content::id::kind::Item>()
+        .ids()
+        .next()
+        .unwrap()
+        .to_owned();
+    let mut v2 = value(&out.game);
+    for item in v2["game"]["guild"]["bank"]["items"].as_array_mut().unwrap() {
+        if item["def"] == json!("item:also_gone") {
+            item["def"] = json!(known);
+        }
+    }
+    let back = load(&v2).unwrap();
+    let guild = back.game.state.guild.as_ref().unwrap();
+    let item = guild.bank.items.iter().find(|i| i.id.0 == 9999).unwrap();
+    assert!(!item.quarantined);
+}
+
+// [SAVE-050] spec 11 §3.6: an unknown talent is dropped and its tier is
+// pending again.
+#[test]
+fn unknown_talent_returns_its_tier() {
+    let mut v = value(&populated(16, 3));
+    v["game"]["guild"]["heroes"]["1"]["talents"] = json!([{ "tier": 1, "talent": "talent:gone" }]);
+    v["game"]["guild"]["heroes"]["1"]["pending_talent_tiers"] = json!([]);
+    let out = load(&v).unwrap();
+    let hero = &out.game.state.guild.as_ref().unwrap().heroes[&HeroId(1)];
+    assert!(hero.talents.is_empty());
+    assert_eq!(hero.pending_talent_tiers, vec![1]);
+    assert_eq!(
+        out.warnings,
+        vec![LoadWarning::TalentDropped {
+            hero: HeroId(1),
+            talent: "talent:gone".into(),
+            tier: 1
+        }]
+    );
+}
+
+// spec 11 §3.6: a hero's race, class or spec is fundamental.
+#[test]
+fn missing_core_content_fails_the_load() {
+    let mut v = value(&populated(17, 3));
+    v["game"]["guild"]["heroes"]["1"]["spec"] = json!("spec:warrior.gone");
+    assert_eq!(
+        load(&v).err(),
+        Some(LoadError::CoreContentMissing("spec:warrior.gone".into()))
+    );
+}
+
+// Done (1.8.1): [SAVE-051] An in-progress run on a dungeon content no
+// longer has is abandoned at load: `RunFinished { Abandoned }`, its loot
+// bag and gold banked, the fight gone.
+#[test]
+fn a_run_on_a_missing_dungeon_is_abandoned_and_banked() {
+    let game = populated(18, 3);
+    let run = game.state.run.as_ref().unwrap();
+    let bag: Vec<_> = run.loot_bag.iter().map(|i| i.id).collect();
+    let gold = game.state.guild.as_ref().unwrap().gold_copper + run.gold_copper;
+    let mut v = value(&game);
+    v["game"]["run"]["dungeon"] = json!("dungeon:gone");
+    // And a loot bag item to bank.
+    v["game"]["run"]["loot_bag"].as_array_mut().unwrap().push(
+        json!({ "id": 7777, "def": "item:gone", "count": 1, "obtained": [2, 9], "bound_to": null }),
+    );
+    v["game"]["run"]["gold_copper"] = json!(v["game"]["run"]["gold_copper"].as_u64().unwrap() + 50);
+
+    let mut out = load(&v).expect("loads");
+    assert!(out.warnings.contains(&LoadWarning::RunAbandoned {
+        run: run.id,
+        missing: "dungeon:gone".into()
+    }));
+    let state = &out.game.state;
+    let r = state.run.as_ref().unwrap();
+    assert_eq!(r.phase, RunPhase::Finished(RunOutcome::Abandoned));
+    assert!(r.combat.is_none());
+    let guild = state.guild.as_ref().unwrap();
+    for id in &bag {
+        assert!(guild.bank.items.iter().any(|i| i.id == *id));
+    }
+    let banked = guild.bank.items.iter().find(|i| i.id.0 == 7777).unwrap();
+    assert!(banked.quarantined);
+    assert_eq!(guild.gold_copper, gold + 50);
+    let events = out.game.drain_events();
+    assert!(events.iter().any(|e| matches!(
+        e.kind,
+        EventKind::RunFinished {
+            outcome: RunOutcome::Abandoned,
+            ..
+        }
+    )));
+}
+
+// [SAVE-051] The fight itself naming a creature content lacks abandons the
+// run the same way.
+#[test]
+fn a_fight_with_a_missing_creature_abandons_the_run() {
+    let mut v = value(&populated(19, 3));
+    let units = v["game"]["run"]["combat"]["units"].as_array_mut().unwrap();
+    let enemy = units
+        .iter_mut()
+        .find(|u| u["source"].get("creature").is_some())
+        .unwrap();
+    enemy["source"]["creature"]["creature"] = json!("creature:gone");
+    let out = load(&v).expect("loads");
+    assert!(matches!(
+        out.warnings.as_slice(),
+        [LoadWarning::RunAbandoned { missing, .. }] if missing == "creature:gone"
+    ));
+}
+
+/// Prints the populated mid-fight save that `tests/saves/v<N>.json` holds
+/// (spec 11 §3.5 fixture rule). A format bump commits the fixture of the
+/// *previous* version, so run this before changing the shape:
+/// `cargo test -p idle-sim --lib save::tests::print_fixture -- --ignored --nocapture --exact`
+/// and keep the JSON between the markers.
+#[test]
+#[ignore = "generates tests/saves/v<N>.json"]
+fn print_fixture() {
+    let bytes = encode(
+        &populated(20261031, 30),
+        1_761_868_800,
+        1_761_872_400,
+        Style::Pretty,
+    );
+    println!(
+        "--- fixture ---\n{}\n--- end ---",
+        String::from_utf8(bytes).unwrap()
+    );
+}

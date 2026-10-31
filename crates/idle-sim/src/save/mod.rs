@@ -1,0 +1,262 @@
+//! The save file: spec 11 §3.1 (format), §3.5 (migrations), §3.6 (content
+//! reconciliation), §4. Tags: SAVE-001, SAVE-002, SAVE-003, SAVE-040,
+//! SAVE-041, SAVE-050, SAVE-051, SAVE-061, DOM-004, DOM-031.
+//!
+//! Pure: bytes in, bytes out. Where the bytes live (`SaveStore`), the
+//! clock, and export/import are the app's (spec 11 §3.2–§3.4).
+//!
+//! [`encode`] writes a [`SaveFile`]: the envelope and `GameState` with
+//! content ids as strings, plus the fight in progress at
+//! `game.run.combat` ([`combat::SavedCombat`], since `Combat` holds
+//! content keys). [`decode`] reads `format_version`, refuses a save from
+//! a newer build ([`LoadError::FromTheFuture`]), runs [`MIGRATIONS`] on
+//! the raw JSON, deserializes, and reconciles every content id against
+//! the active content ([`reconcile`]), returning the warnings to show once.
+
+pub(crate) mod combat;
+mod reconcile;
+
+#[cfg(test)]
+mod tests;
+
+use std::sync::Arc;
+
+use idle_content::ContentDb;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use crate::state::{GameState, RunId};
+use crate::{Game, run};
+
+pub use reconcile::LoadWarning;
+
+/// The save format this build writes (`[SAVE-002]`).
+pub const CURRENT_FORMAT_VERSION: u32 = 1;
+
+/// One step of the migration chain: `MIGRATIONS[i]` turns a version
+/// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
+/// and no content (`[SAVE-040]`).
+pub type Migration = fn(&mut Value) -> Result<(), MigrationError>;
+
+/// Every migration, oldest first. `MIGRATIONS.len() + 1 ==
+/// CURRENT_FORMAT_VERSION`.
+pub static MIGRATIONS: &[Migration] = &[];
+
+/// Why a migration step failed.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[error("{0}")]
+pub struct MigrationError(pub String);
+
+/// The save file (spec 11 §3.1, §4). `game` is the whole `GameState`; a
+/// fight in progress is written beside it into the JSON by [`encode`].
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct SaveFile {
+    pub format_version: u32,
+    /// The base pack's id and version: informational (spec 11 §3.1).
+    pub content_pack_id: String,
+    pub content_version: u32,
+    /// `blake3:<hex>`; a mismatch alone is not a warning (§3.6).
+    pub content_hash: String,
+    pub master_seed: u64,
+    pub created_unix: i64,
+    /// Written at every save (`[SAVE-061]`); the only clock value offline
+    /// catch-up uses (§3.7).
+    pub last_seen_unix: i64,
+    /// What a slot list shows without reading `game` (§3.2).
+    pub summary: SaveSummary,
+    pub game: GameState,
+}
+
+/// A save's one-line description (spec 11 §3.2, §4).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Default)]
+pub struct SaveSummary {
+    /// Empty before the guild is founded.
+    pub guild_name: String,
+    pub guild_level: u8,
+    /// Roster size.
+    pub hero_count: u16,
+    /// Game ticks since the save was created (`GameState.tick`).
+    pub playtime_ticks: u64,
+    pub in_run: bool,
+}
+
+/// How [`encode`] lays out the JSON (spec 11 §7 Q1): pretty (2 spaces) for
+/// manual slots, compact for the autosave. Both parse the same.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Style {
+    Pretty,
+    Compact,
+}
+
+/// Why a save did not load. The stored bytes are never touched
+/// (`[SAVE-003]`); the app keeps them exportable.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum LoadError {
+    #[error("the save is not valid save JSON: {0}")]
+    BadJson(String),
+    #[error("the save has format version {found}, newer than this build's")]
+    FromTheFuture { found: u32 },
+    #[error("migration step {step} failed: {msg}")]
+    Migration { step: u32, msg: String },
+    /// A hero's race, class or spec is gone from content (§3.6).
+    #[error("the save needs `{0}`, which the content no longer has")]
+    CoreContentMissing(String),
+}
+
+/// A loaded save (spec 11 §4).
+pub struct LoadOutcome {
+    pub game: Game,
+    /// To show once after load (§3.6). Reconciliation may also leave events
+    /// in the game's buffer (an abandoned run's `RunFinished`).
+    pub warnings: Vec<LoadWarning>,
+    /// The save's version when it was older than this build's.
+    pub migrated_from: Option<u32>,
+    pub created_unix: i64,
+    pub last_seen_unix: i64,
+    pub summary: SaveSummary,
+}
+
+impl SaveFile {
+    /// `game` as a save written at `last_seen_unix`.
+    pub fn of(game: &Game, created_unix: i64, last_seen_unix: i64) -> Self {
+        let content = game.content();
+        let state = game.state();
+        let (pack_id, pack_version) = content
+            .packs()
+            .first()
+            .map_or((String::new(), 0), |p| (p.id.clone(), p.version));
+        let guild = state.guild.as_ref();
+        Self {
+            format_version: CURRENT_FORMAT_VERSION,
+            content_pack_id: pack_id,
+            content_version: pack_version,
+            content_hash: format!("blake3:{}", content.content_hash()),
+            master_seed: state.master_seed,
+            created_unix,
+            last_seen_unix,
+            summary: SaveSummary {
+                guild_name: guild.map(|g| g.name.clone()).unwrap_or_default(),
+                guild_level: guild.map_or(0, |g| g.level),
+                hero_count: guild.map_or(0, |g| u16::try_from(g.roster.len()).unwrap_or(u16::MAX)),
+                playtime_ticks: state.tick.0,
+                in_run: state.run.is_some(),
+            },
+            game: state.clone(),
+        }
+    }
+}
+
+/// The save of `game` as JSON bytes (`[SAVE-001]`), the fight in progress
+/// at `game.run.combat`. The app calls it between ticks only (§3.3).
+pub fn encode(game: &Game, created_unix: i64, last_seen_unix: i64, style: Style) -> Vec<u8> {
+    let file = SaveFile::of(game, created_unix, last_seen_unix);
+    let mut value = serde_json::to_value(&file).expect("save types serialize to JSON");
+    let fight = game.state().run.as_ref().and_then(|r| r.combat.as_ref());
+    if let (Some(fight), Some(run)) = (
+        fight,
+        value
+            .pointer_mut("/game/run")
+            .and_then(Value::as_object_mut),
+    ) {
+        let saved = combat::SavedCombat::of(game.content(), fight);
+        run.insert(
+            "combat".to_owned(),
+            serde_json::to_value(saved).expect("save types serialize to JSON"),
+        );
+    }
+    match style {
+        Style::Pretty => serde_json::to_vec_pretty(&value),
+        Style::Compact => serde_json::to_vec(&value),
+    }
+    .expect("a JSON value serializes")
+}
+
+/// The save's `format_version`.
+fn format_version(value: &Value) -> Result<u32, LoadError> {
+    value
+        .get("format_version")
+        .and_then(Value::as_u64)
+        .and_then(|v| u32::try_from(v).ok())
+        .filter(|&v| v >= 1)
+        .ok_or_else(|| LoadError::BadJson("no format_version".to_owned()))
+}
+
+/// Brings a raw save to [`CURRENT_FORMAT_VERSION`] (§3.5): the steps from
+/// its version on, in ascending order, bumping `format_version` after each
+/// (`[SAVE-040]`). Returns the steps applied.
+pub fn migrate(value: &mut Value) -> Result<u32, LoadError> {
+    migrate_with(value, MIGRATIONS)
+}
+
+/// [`migrate`] over a given chain, whose length + 1 is the current version.
+fn migrate_with(value: &mut Value, chain: &[Migration]) -> Result<u32, LoadError> {
+    let current = u32::try_from(chain.len())
+        .unwrap_or(u32::MAX)
+        .saturating_add(1);
+    let found = format_version(value)?;
+    if found > current {
+        return Err(LoadError::FromTheFuture { found });
+    }
+    let mut steps = 0;
+    for (version, step) in (found..current).zip(
+        chain
+            .iter()
+            .skip(usize::try_from(found - 1).unwrap_or(usize::MAX)),
+    ) {
+        step(value).map_err(|e| LoadError::Migration {
+            step: version,
+            msg: e.0,
+        })?;
+        let obj = value
+            .as_object_mut()
+            .ok_or_else(|| LoadError::BadJson("the save is not an object".to_owned()))?;
+        obj.insert("format_version".to_owned(), Value::from(version + 1));
+        steps += 1;
+    }
+    Ok(steps)
+}
+
+/// Loads a save against `content` (spec 11 §3.5, §3.6): migrate,
+/// deserialize, reconcile. A newer save, a failed migration, or a hero
+/// whose race/class/spec is gone fails; an unknown item never does
+/// (`[SAVE-050]`), and a run whose content is gone is abandoned with its
+/// loot and gold banked (`[SAVE-051]`).
+pub fn decode(content: Arc<ContentDb>, bytes: &[u8]) -> Result<LoadOutcome, LoadError> {
+    let mut value: Value =
+        serde_json::from_slice(bytes).map_err(|e| LoadError::BadJson(e.to_string()))?;
+    let from = format_version(&value)?;
+    let steps = migrate(&mut value)?;
+    let fight = value
+        .pointer_mut("/game/run")
+        .and_then(Value::as_object_mut)
+        .and_then(|run| run.remove("combat"));
+    let file: SaveFile =
+        serde_json::from_value(value).map_err(|e| LoadError::BadJson(e.to_string()))?;
+    let fight = match fight {
+        Some(v) => Some(
+            serde_json::from_value::<combat::SavedCombat>(v)
+                .map_err(|e| LoadError::BadJson(format!("game.run.combat: {e}")))?,
+        ),
+        None => None,
+    };
+    let mut state = file.game;
+    let mut warnings = reconcile::reconcile(&content, &mut state)?;
+    let gone = reconcile::run_fight(&content, &mut state, fight.as_ref());
+    let mut game = Game::restore(content, state);
+    if let Some(missing) = gone {
+        let id = game.state.run.as_ref().map_or(RunId(0), |r| r.id);
+        if let Some(r) = game.state.run.as_mut() {
+            r.combat = None;
+        }
+        run::finish::settle(&mut game.ctx(), crate::state::RunOutcome::Abandoned);
+        warnings.push(LoadWarning::RunAbandoned { run: id, missing });
+    }
+    Ok(LoadOutcome {
+        game,
+        warnings,
+        migrated_from: (steps > 0).then_some(from),
+        created_unix: file.created_unix,
+        last_seen_unix: file.last_seen_unix,
+        summary: file.summary,
+    })
+}

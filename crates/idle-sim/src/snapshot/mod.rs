@@ -123,6 +123,10 @@ pub struct ItemView {
     pub count: u16,
     pub sell_price_copper: u32,
     pub bound_to: Option<HeroId>,
+    /// Unknown to the active content (spec 11 §3.6): shown as "Unknown
+    /// item", not equippable, sells for 0.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub quarantined: bool,
     /// Bank items only: the roster heroes it is an upgrade for, in roster
     /// order, with the score gain (spec 08 §3.6 upgrade markers).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -171,8 +175,8 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
     let run = state.run.as_ref().map(|r| RunView {
         id: r.id,
         dungeon: r.dungeon.as_str().to_owned(),
-        // The id is the fallback name if the dungeon left the pack; save
-        // loading (task 1.8.1) quarantines unresolved ids before this runs.
+        // The id is the fallback name if the dungeon left the pack (a run
+        // that save loading abandoned for it, spec 11 §3.6).
         dungeon_name: content
             .by_id(&r.dungeon)
             .map_or_else(|| r.dungeon.as_str().to_owned(), |d| d.name.clone()),
@@ -232,6 +236,7 @@ fn item_view(content: &ContentDb, i: &ItemInstance) -> ItemView {
         count: i.count,
         sell_price_copper: def.map_or(0, |d| d.sell_price_copper),
         bound_to: i.bound_to,
+        quarantined: i.quarantined,
         upgrades: Vec::new(),
     }
 }

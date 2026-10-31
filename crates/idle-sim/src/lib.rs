@@ -31,6 +31,7 @@ mod loot;
 mod policy;
 mod progression;
 mod run;
+pub mod save;
 
 use std::sync::Arc;
 
@@ -116,6 +117,22 @@ impl Game {
             events: EventBuffer::default(),
             autosave: Autosave {
                 last_saved: Tick::ZERO,
+                due: false,
+            },
+        }
+    }
+
+    /// A game rebuilt from a save (spec 11): the presenter has just saved
+    /// it, so no autosave is due until `autosave_interval_ticks` from the
+    /// loaded tick.
+    pub(crate) fn restore(content: Arc<ContentDb>, state: GameState) -> Self {
+        let last_saved = state.tick;
+        Self {
+            content,
+            state,
+            events: EventBuffer::default(),
+            autosave: Autosave {
+                last_saved,
                 due: false,
             },
         }

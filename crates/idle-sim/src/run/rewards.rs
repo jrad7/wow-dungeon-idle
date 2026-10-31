@@ -192,6 +192,7 @@ pub(crate) fn drop_table(
             count: d.count,
             obtained: (run.id, now),
             bound_to: None,
+            quarantined: false,
         });
     }
     coin

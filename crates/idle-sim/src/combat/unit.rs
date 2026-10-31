@@ -5,9 +5,8 @@
 //! the aura engine's (`base`/`gear` for recomposition, periodic and trigger
 //! state on `AuraInstance`); task 1.4.1 the ones `combat::setup` and
 //! `combat::atb` need (source, row, gambits, basic attack, cast targets).
-//! These types hold content keys, which have no serde (`[DOM-031]`), so a
-//! combat in progress is not part of the serialized state yet (task 1.8.1
-//! saves it as id strings).
+//! These types hold content keys, which have no serde (`[DOM-031]`); the
+//! save writes a fight in progress as id strings (`save::combat`).
 
 use std::collections::BTreeMap;
 

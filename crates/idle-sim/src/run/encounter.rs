@@ -102,7 +102,8 @@ pub(crate) fn fight(ctx: &mut Ctx<'_>, pack: PackKey, kind: Kind) {
 
 /// The party as combat sees it: each member with its carried vitals and
 /// its run auras (`modifiers::member`). Ids that left the content pack are
-/// dropped (save loading quarantines them first, task 1.8.1).
+/// dropped (save loading abandons a run whose party spec is gone,
+/// `save::reconcile`).
 pub(crate) fn members(content: &ContentDb, run: &Run) -> Vec<Member> {
     run.party
         .iter()

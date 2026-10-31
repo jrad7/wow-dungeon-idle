@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.7.2)
+## Surface (tasks 1.2.1–1.8.1)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -31,6 +31,22 @@ run, guild, progression, loot, policy, offline, save).
   the snapshot use), `RunPhase`, `RunOutcome`, `Choice`, `Settings`,
   `Policy`, `Speed`, `Appearance`. All serde; content ids are strings
   (`[DOM-031]`).
+- `save` (task 1.8.1) — spec 11 §3.1, §3.5, §3.6. `SaveFile` (envelope +
+  `GameState`, `SaveSummary`), `encode(game, created_unix, last_seen_unix,
+  Style::{Pretty, Compact})` (the fight in progress at `game.run.combat`
+  as id strings, `save::combat::SavedCombat`), `decode(content, bytes) ->
+  LoadOutcome { game, warnings, migrated_from, created_unix,
+  last_seen_unix, summary }` or `LoadError` (`BadJson`, `FromTheFuture`,
+  `Migration { step }`, `CoreContentMissing`). `CURRENT_FORMAT_VERSION`,
+  `MIGRATIONS` (on `serde_json::Value`, `[SAVE-040]`), `migrate`.
+  Reconciliation (`save::reconcile`): unknown items are kept with
+  `ItemInstance.quarantined` (off a roster hero into the bank), unknown
+  talents dropped with their tier pending again, an unfinished run naming
+  missing content abandoned and banked (`[SAVE-050]`, `[SAVE-051]`);
+  `LoadWarning`s for each. A loaded game is not autosave-due until
+  `autosave_interval_ticks` after the loaded tick. Fixtures:
+  `tests/saves/v<N>.json`, loaded by `tests/saves.rs` (`[SAVE-041]`); the
+  ignored `save::tests::print_fixture` prints the current one.
 - `commands` — `Command` (spec 03 §5, serde, externally tagged like the
   golden files), `CommandKind`, `valid_phases` (the `[SIM-031]` matrix),
   `CommandError` (with `EquipRefusal` for `Equip`). `ChangeSpec` (post-v1)
@@ -140,8 +156,8 @@ run, guild, progression, loot, policy, offline, save).
   `Rewarding` or `Finished(Wiped { at })` at `run::finish::wipe_site`,
   which `run::system` then settles; `Run.combat` stays for the rewards
   step). `Combat.site` is a `FightSite` (Boss/Random/Event). `Run.combat` is `#[serde(skip)]`
-  until task 1.8.1 saves it as id strings, so `state_hash` does not cover a
-  fight in progress yet.
+  (it holds content keys): the save writes it as id strings
+  (`save::combat`), and `state_hash` does not cover a fight in progress.
 - `abilities` (crate-private, task 1.3.2) — spec 05. `effects::execute`
   interprets the closed `Effect` set against a `Scope` (caster, targets,
   attacker, school, trigger depth; `[ABIL-010]`, `[ABIL-011]`); damage and
@@ -390,7 +406,12 @@ filtering; boon auras reach every hero, stacks and `RewardMod`; Skip coin;
 boss wins always offer, random wins at ≈`offer_chance_bp`; greyed options
 refused; every outcome primitive, cost and the vendor; every event option
 in content resolves; auto-picked RFC runs finish), `src/tests.rs` (matrix in every phase, pause, system order,
-snapshot purity, autosave), `tests/determinism.rs` (same script → same
+snapshot purity, autosave), `src/save/tests.rs` (task 1.8.1: round trip
+of a populated mid-fight game, a mid-fight load plays on identically,
+no autosave due after load, a newer save refused, the migration chain,
+quarantined items, dropped talents, core content missing, a run abandoned
+for a missing dungeon or creature), `tests/saves.rs` (every fixture
+loads; the current one round-trips), `tests/determinism.rs` (same script → same
 hashes, invalid command → unchanged hash). `just test-wasm` runs
 `tests/determinism.rs` natively and as `wasm32-wasip1` under Node
 (`tests/wasm/run-wasi.mjs`) and diffs the printed hashes (`[ARCH-064]`).

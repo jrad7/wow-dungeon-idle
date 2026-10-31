@@ -8,8 +8,10 @@
 //! `snapshot()` (spec 01 §8 "Views").
 //!
 //! Task 1.2.1 fixes the skeleton. Systems add their own fields as they land
-//! (heroes and bank in 1.6, the run's party and segment in 1.5); the save
-//! format is not frozen before task 1.8.1.
+//! (heroes and bank in 1.6, the run's party and segment in 1.5). From task
+//! 1.8.1 this is save format 1 (spec 11): any change to its serialized
+//! shape bumps `save::CURRENT_FORMAT_VERSION` with a migration and a
+//! fixture (`[SAVE-002]`).
 
 mod hero;
 mod ids;
@@ -335,9 +337,10 @@ pub struct Run {
     #[serde(default)]
     pub(crate) cleared: bool,
     /// The fight in progress (spec 02 §4.6), `Some` while `phase` is
-    /// `InCombat` and until the reward step drops it. Not serialized yet:
-    /// `Unit` holds content keys, which have no serde (`[DOM-031]`); task
-    /// 1.8.1 saves it as id strings.
+    /// `InCombat` and until the reward step drops it. `Unit` holds content
+    /// keys, which have no serde (`[DOM-031]`), so serde skips it and the
+    /// save writes it as id strings at `game.run.combat`
+    /// (`save::combat::SavedCombat`). `state_hash` does not cover it.
     #[serde(skip)]
     pub(crate) combat: Option<crate::combat::unit::Combat>,
 }
@@ -496,6 +499,11 @@ pub struct ItemInstance {
     /// The run and tick it dropped in.
     pub obtained: (RunId, Tick),
     pub bound_to: Option<HeroId>,
+    /// `def` is not in the active content: the save outlived it (spec 11
+    /// §3.6, `[SAVE-050]`). Set and cleared on every load; such an item
+    /// stays in the bank, cannot be equipped, and sells for 0.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub quarantined: bool,
 }
 
 /// A party member's state between fights (spec 04 §3.9 after the restore).

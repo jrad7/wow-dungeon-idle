@@ -520,6 +520,7 @@ pub(crate) fn resolve_vendor(ctx: &mut Ctx<'_>, option: u8) -> bool {
             count: 1,
             obtained: (run.id, now),
             bound_to: None,
+            quarantined: false,
         });
     }
     ctx.events.emit(
