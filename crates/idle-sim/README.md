@@ -103,8 +103,9 @@ run, guild, progression, loot, policy, offline, save).
   `threat` (task 1.4.2, §3.7: `ThreatTable` per (enemy, party) pair, ≥ 0,
   `drop_unit`; `on_damage` = amount × `threat_bp` × role/`ThreatMod`
   multiplier, `on_heal` = HP restored × `heal_threat_bp` split over living
-  active enemies, `taunt`, `modify`; `flush` emits one `ThreatChanged` per
-  changed pair at the end of the tick, `[COMBAT-050]`, `[COMBAT-051]`);
+  active enemies (an inactive party unit adds none), `taunt`, `modify`;
+  `flush` emits one `ThreatChanged` per pair whose value differs from the
+  last flush's, at the end of the tick, `[COMBAT-050]`, `[COMBAT-051]`);
   `tick` (step 3b: `auras::tick` → `resources::regen` → `atb::act` per unit
   in id order → `threat::flush`; debug
   builds assert cached stats equal a fresh compose, `[COMBAT-003]`) and

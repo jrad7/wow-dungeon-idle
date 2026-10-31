@@ -8,7 +8,7 @@
 //! A change marks its pair; [`flush`] emits one `ThreatChanged` per marked
 //! pair with the value at the end of the tick (`[COMBAT-051]`).
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use idle_content::ContentDb;
 use idle_content::abilities::{Modifier, ThreatOp};
@@ -25,8 +25,9 @@ use crate::state::{Tick, UnitId};
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct ThreatTable {
     values: BTreeMap<(UnitId, UnitId), i64>,
-    /// Pairs changed since the last [`flush`].
-    dirty: BTreeSet<(UnitId, UnitId)>,
+    /// Pairs changed since the last [`flush`], with the value they had then
+    /// (an absent row reads 0).
+    dirty: BTreeMap<(UnitId, UnitId), i64>,
 }
 
 impl ThreatTable {
@@ -41,13 +42,14 @@ impl ThreatTable {
             .map(|(&(_, p), &v)| (p, v))
     }
 
-    /// Sets the pair, clamped at 0, and marks it if it changed.
+    /// Sets the pair, clamped at 0, and marks it with the value it had at
+    /// the last flush.
     pub fn set(&mut self, enemy: UnitId, party: UnitId, value: i64) {
-        let value = value.max(0);
-        let old = self.values.insert((enemy, party), value);
-        if old != Some(value) {
-            self.dirty.insert((enemy, party));
-        }
+        let old = self
+            .values
+            .insert((enemy, party), value.max(0))
+            .unwrap_or(0);
+        self.dirty.entry((enemy, party)).or_insert(old);
     }
 
     pub fn add(&mut self, enemy: UnitId, party: UnitId, delta: i64) {
@@ -59,22 +61,25 @@ impl ThreatTable {
     /// A dropped pair announces nothing: the death or flee event says why.
     pub fn drop_unit(&mut self, unit: UnitId) {
         self.values.retain(|&(e, p), _| e != unit && p != unit);
-        self.dirty.retain(|&(e, p)| e != unit && p != unit);
+        self.dirty.retain(|&(e, p), _| e != unit && p != unit);
     }
 }
 
-/// `[COMBAT-051]`: one `ThreatChanged` per pair changed since the last
-/// flush, in (enemy, party) order, carrying the current value.
+/// `[COMBAT-051]`: one `ThreatChanged` per pair whose value differs from
+/// the last flush's, in (enemy, party) order, carrying the current value.
 pub(crate) fn flush(table: &mut ThreatTable, events: &mut EventBuffer, now: Tick) {
-    for (enemy, party) in std::mem::take(&mut table.dirty) {
-        events.emit(
-            now,
-            EventKind::ThreatChanged {
-                unit: enemy,
-                target: party,
-                now: table.get(enemy, party),
-            },
-        );
+    for ((enemy, party), was) in std::mem::take(&mut table.dirty) {
+        let value = table.get(enemy, party);
+        if value != was {
+            events.emit(
+                now,
+                EventKind::ThreatChanged {
+                    unit: enemy,
+                    target: party,
+                    now: value,
+                },
+            );
+        }
     }
 }
 
@@ -109,10 +114,11 @@ fn targetable_active(ctx: &EffectCtx<'_>, u: &Unit) -> bool {
     targeting::targetable(ctx.content, u, u)
 }
 
-fn party_alive<'c>(ctx: &'c EffectCtx<'_>, unit: UnitId) -> Option<&'c Unit> {
+/// A party unit that can have threat: alive and active (spec 13 §8.1).
+fn party_active<'c>(ctx: &'c EffectCtx<'_>, unit: UnitId) -> Option<&'c Unit> {
     ctx.combat
         .unit(unit)
-        .filter(|u| u.team == Team::Party && u.alive())
+        .filter(|u| u.team == Team::Party && targetable_active(ctx, u))
 }
 
 /// Party unit `source` dealt `amount` to `target` with an effect of
@@ -128,7 +134,7 @@ pub(crate) fn on_damage(
     if amount <= 0 || !holds_threat(ctx, target) {
         return;
     }
-    let Some(src) = party_alive(ctx, source) else {
+    let Some(src) = party_active(ctx, source) else {
         return;
     };
     let mult = mult_bp(ctx, src);
@@ -141,7 +147,7 @@ pub(crate) fn on_damage(
 /// Party unit `source` healed `effective` HP (overheal excluded): every
 /// living, active enemy gets `effective × heal_threat_bp / 10000 / count`.
 pub(crate) fn on_heal(ctx: &mut EffectCtx<'_>, source: UnitId, effective: i64) {
-    if effective <= 0 || party_alive(ctx, source).is_none() {
+    if effective <= 0 || party_active(ctx, source).is_none() {
         return;
     }
     let enemies: Vec<UnitId> = ctx
@@ -168,7 +174,7 @@ pub(crate) fn on_heal(ctx: &mut EffectCtx<'_>, source: UnitId, effective: i64) {
 /// becomes the table's top × `taunt_threat_bp` / 10000, and the enemy is
 /// forced onto the caster for `taunt_ticks`.
 pub(crate) fn taunt(ctx: &mut EffectCtx<'_>, caster: UnitId, target: UnitId) {
-    if party_alive(ctx, caster).is_none() || !holds_threat(ctx, target) {
+    if party_active(ctx, caster).is_none() || !holds_threat(ctx, target) {
         return;
     }
     let tuning = &ctx.content.tuning().combat;
@@ -199,7 +205,7 @@ pub(crate) fn modify(ctx: &mut EffectCtx<'_>, caster: UnitId, other: UnitId, op:
         (Team::Party, Team::Enemy) => (other, caster),
         _ => return,
     };
-    if !holds_threat(ctx, enemy) || party_alive(ctx, party).is_none() {
+    if !holds_threat(ctx, enemy) || party_active(ctx, party).is_none() {
         return;
     }
     let value = match op {

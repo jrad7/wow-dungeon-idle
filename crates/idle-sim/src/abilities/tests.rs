@@ -949,6 +949,68 @@ fn flee_drops_threat_rows() {
     assert_eq!(w.combat.threat.row(UnitId(3)).count(), 0);
 }
 
+fn threat_events(w: &mut World) -> Vec<(u32, u32, i64)> {
+    crate::combat::threat::flush(&mut w.combat.threat, &mut w.events, w.now);
+    w.drain()
+        .into_iter()
+        .filter_map(|e| match e {
+            EventKind::ThreatChanged { unit, target, now } => Some((unit.0, target.0, now)),
+            _ => None,
+        })
+        .collect()
+}
+
+// [COMBAT-051] `ThreatChanged` only announces a value that differs from
+// the one the last flush left: setting an absent row to 0 (Gouge on a unit
+// with no threat) or going A → B → A within a tick emits nothing.
+#[test]
+fn threat_changed_skips_values_that_did_not_change() {
+    use idle_content::abilities::ThreatOp;
+    let mut w = world();
+    let gouge = Effect::ModifyThreat {
+        on: Who::Target,
+        op: ThreatOp::Set(0),
+    };
+    w.run(&gouge, 2, &[0]).unwrap();
+    assert_eq!(threat_events(&mut w), []);
+
+    w.combat.threat.set(UnitId(2), UnitId(0), 100);
+    assert_eq!(threat_events(&mut w), [(2, 0, 100)]);
+    w.combat.threat.set(UnitId(2), UnitId(0), 200);
+    w.combat.threat.set(UnitId(2), UnitId(0), 100);
+    assert_eq!(threat_events(&mut w), []);
+    w.combat.threat.set(UnitId(2), UnitId(0), 300);
+    assert_eq!(threat_events(&mut w), [(2, 0, 300)]);
+}
+
+// [COMBAT-050] Spec 13 §8.1: an inactive unit has no threat, so a benched
+// party unit's damage and healing add none.
+#[test]
+fn inactive_party_unit_generates_no_threat() {
+    let mut w = world();
+    w.um(1).inactive = true;
+    w.um(0).hp = 500;
+    w.run(&dmg(School::Holy, DamageKind::Spell, 50, 0), 1, &[2])
+        .unwrap();
+    w.run(&heal(301, 0), 1, &[0]).unwrap();
+    assert_eq!(w.combat.threat.row(UnitId(2)).count(), 0);
+    assert_eq!(w.combat.threat.row(UnitId(3)).count(), 0);
+}
+
+// [COMBAT-050] Taunt on a dead or inactive enemy: no row and no force.
+#[test]
+fn taunt_ignores_dead_and_inactive_enemies() {
+    let mut w = world();
+    w.um(2).state = UnitState::Dead;
+    w.um(2).hp = 0;
+    w.um(3).inactive = true;
+    w.run(&Effect::Taunt, 0, &[2, 3]).unwrap();
+    for e in [2, 3] {
+        assert_eq!(w.u(e).forced_target, None);
+        assert_eq!(w.combat.threat.row(UnitId(e)).count(), 0);
+    }
+}
+
 // [ABIL-030] [COMBAT-040] execute: checks, pays the % mana cost, starts
 // the cooldown; CostMod/CooldownMod scale both; a failed check changes
 // nothing.

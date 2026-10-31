@@ -137,6 +137,29 @@ fn periodic_scales_with_stacks() {
     assert!(two.abs_diff(2 * one) <= 1, "{one} {two}");
 }
 
+// [COMBAT-050] Spec 04 §3.7: a DoT's periodic damage is its source's, so the
+// threat lands on the source's row (the tank's role multiplier included).
+#[test]
+fn periodic_damage_threat_goes_to_the_source() {
+    let mut w = world();
+    w.um(0).stats.spell_power = 500;
+    w.give_from(2, "aura:creature.immolate", 0);
+    let dealt: i64 = w
+        .tick_through(101, 130)
+        .iter()
+        .filter_map(|e| match e {
+            EventKind::Damage { source, amount, .. } if source.0 == 0 => Some(i64::from(*amount)),
+            _ => None,
+        })
+        .sum();
+    assert!(dealt > 0);
+    assert_eq!(
+        w.combat.threat.get(UnitId(2), UnitId(0)),
+        dealt * 13000 / 10000
+    );
+    assert_eq!(w.combat.threat.row(UnitId(2)).count(), 1);
+}
+
 // [ABIL-020] A DoT stays its caster's after the caster dies: the source is
 // still the Damage source.
 #[test]
