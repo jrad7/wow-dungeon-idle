@@ -106,7 +106,9 @@ run, guild, progression, loot, policy, offline, save).
   (source, target, school) and `ResourceChanged` per unit (`[SIM-053]`).
 - `snapshot` — `Snapshot` and its views (`[SIM-054]`); `progress:
   ProgressView { cleared: [ClearView], modifiers }` lists the clears and
-  every modifier `StartRun` accepts (task 1.5.7).
+  every modifier `StartRun` accepts (task 1.5.7); `RunView.talent_pick:
+  Option<TalentPickPendingView { hero, hero_name, tier }>` names whose
+  run-end `TalentPick` is pending (spec 08 §3.3, task 1.7.3).
 - `rng` (task 1.2.2) — `Rng` (`GameState.rng`): the seven named `Pcg32`
   streams of spec 03 §4 (`Stream`), seeded by blake3 from
   `(root, name, counter)`; `begin_run(run_seed)` reseeds the five per-run
@@ -345,7 +347,8 @@ run, guild, progression, loot, policy, offline, save).
   the first roster hero with a pending tier (the run's guild members in
   slot order, then benched heroes in roster order), one option per
   talent of the tier with the spec's default talent first, the run
-  holding `RunOffer::Talent { hero, tier, talents }` (`[PROG-012]`).
+  holding `RunOffer::Talent { hero, tier, talents }` (`[PROG-012]`),
+  which the snapshot shows as `RunView.talent_pick`.
   `assign_random_defaults` gives a random that reaches a tier mid-run its
   spec's default talent at once (spec 07 §3.4).
   Combat realizes picks (`[PROG-011]`): aura talents are permanent auras

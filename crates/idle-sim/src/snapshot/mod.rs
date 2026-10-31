@@ -13,7 +13,7 @@ use serde::Serialize;
 
 use crate::state::{
     Choice, GameState, Hero, HeroId, HeroStats, ItemInstance, ItemInstanceId, Origin, Phase, RunId,
-    RunPhase, Settings, Tick,
+    RunOffer, RunPhase, Settings, Tick,
 };
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -119,6 +119,19 @@ pub struct RunView {
     pub loot_bag: Vec<ItemInstanceId>,
     pub gold_copper: u64,
     pub kills: u32,
+    /// Whose run-end `TalentPick` is pending, and for which tier (spec 08
+    /// §3.3 `TalentPick { hero, tier }`); `None` when no talent pick is
+    /// asked. The choice's options are this hero's talents of that tier.
+    pub talent_pick: Option<TalentPickPendingView>,
+}
+
+/// The hero and tier a pending run-end `TalentPick` is for (spec 08 §3.3).
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct TalentPickPendingView {
+    pub hero: HeroId,
+    /// The roster hero's name; empty if the hero has left the roster.
+    pub hero_name: String,
+    pub tier: u8,
 }
 
 /// The fight in progress (task 1.4.1 adds units, bars, and auras).
@@ -210,6 +223,19 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
         loot_bag: r.loot_bag.iter().map(|i| i.id).collect(),
         gold_copper: r.gold_copper,
         kills: r.kills,
+        talent_pick: match &r.offer {
+            Some(RunOffer::Talent { hero, tier, .. }) => Some(TalentPickPendingView {
+                hero: *hero,
+                hero_name: state
+                    .guild
+                    .as_ref()
+                    .and_then(|g| g.heroes.get(hero))
+                    .map(|h| h.name.clone())
+                    .unwrap_or_default(),
+                tier: *tier,
+            }),
+            _ => None,
+        },
     });
     Snapshot {
         tick: state.tick,

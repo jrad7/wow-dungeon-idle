@@ -454,3 +454,51 @@ fn random_reaching_a_tier_mid_run_gets_its_default_talent() {
     let grom = &game.state.run.as_ref().unwrap().party[0].hero;
     assert_eq!(grom.pending_talent_tiers, vec![10]);
 }
+
+// Done (1.7.3) [PROG-012] [SIM-054] spec 08 §3.3 `TalentPick { hero,
+// tier }`: a pending run-end `TalentPick` shows its hero and tier in the
+// snapshot, so two same-spec heroes' picks are told apart; the view goes
+// away once the picks are answered.
+#[test]
+fn snapshot_shows_whose_talent_pick_is_pending() {
+    let mut game = founded();
+    game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    let (me, bench) = {
+        let g = game.state.guild.as_mut().unwrap();
+        let me = g.roster[0];
+        let mut h = g.heroes[&me].clone();
+        h.id = HeroId(me.0 + 100);
+        h.name = "Thrall".into();
+        h.pending_talent_tiers = vec![15];
+        g.roster.push(h.id);
+        g.heroes.insert(h.id, h);
+        (me, HeroId(me.0 + 100))
+    };
+    assert!(game.snapshot().run.is_none());
+    finish(&mut game, RunOutcome::Cleared);
+
+    let pick = |game: &Game| {
+        assert_eq!(
+            game.pending_choice().map(|c| c.kind),
+            Some(ChoiceKind::TalentPick)
+        );
+        game.snapshot().run.unwrap().talent_pick.unwrap()
+    };
+    let first = pick(&game);
+    assert_eq!(
+        (first.hero, first.hero_name.as_str(), first.tier),
+        (me, "Grom", 10)
+    );
+    game.tick();
+    let second = pick(&game);
+    assert_eq!(
+        (second.hero, second.hero_name.as_str(), second.tier),
+        (bench, "Thrall", 15)
+    );
+    game.tick();
+    assert_eq!(
+        game.pending_choice().map(|c| c.kind),
+        Some(ChoiceKind::Invite)
+    );
+    assert_eq!(game.snapshot().run.unwrap().talent_pick, None);
+}

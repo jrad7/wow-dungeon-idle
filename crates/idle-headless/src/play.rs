@@ -339,7 +339,17 @@ impl<W: Write> Session<W> {
     }
 
     fn print_choice(&mut self, choice: &Choice) -> Result<()> {
-        writeln!(self.out, "choice: {}", choice_title(choice))?;
+        let mut title = choice_title(choice).to_owned();
+        if let Some(t) = self
+            .game
+            .snapshot()
+            .run
+            .and_then(|r| r.talent_pick)
+            .filter(|_| choice.kind == idle_content::common::ChoiceKind::TalentPick)
+        {
+            title += &format!(" for {} [{}] (tier {})", t.hero_name, t.hero.0, t.tier);
+        }
+        writeln!(self.out, "choice: {title}")?;
         for (i, option) in choice.options.iter().enumerate() {
             let mut line = format!("  {}. {}", i + 1, option.label);
             if let Some(c) = &option.facts.candidate {
