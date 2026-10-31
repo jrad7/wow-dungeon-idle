@@ -125,7 +125,8 @@
       "item_level": 15,
       "raw": {
         "dps_x100": 690,
-        "agi": 4
+        "agi": 4,
+        "sta": 2
       },
       "sell_price_copper": 630,
       "tags": [
@@ -147,7 +148,8 @@
       "item_level": 15,
       "raw": {
         "dps_x100": 655,
-        "intellect": 4
+        "intellect": 4,
+        "spirit": 2
       },
       "sell_price_copper": 630,
       "tags": [
@@ -369,7 +371,8 @@
       "item_level": 20,
       "raw": {
         "dps_x100": 891,
-        "agi": 6
+        "agi": 6,
+        "sta": 3
       },
       "sell_price_copper": 930,
       "tags": [
@@ -391,7 +394,8 @@
       "item_level": 20,
       "raw": {
         "dps_x100": 846,
-        "intellect": 6
+        "intellect": 6,
+        "spirit": 3
       },
       "sell_price_copper": 930,
       "tags": [

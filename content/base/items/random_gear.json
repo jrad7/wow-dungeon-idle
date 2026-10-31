@@ -620,7 +620,8 @@
       "item_level": 13,
       "raw": {
         "dps_x100": 600,
-        "agi": 3
+        "agi": 3,
+        "sta": 1
       },
       "sell_price_copper": 210,
       "tags": [
@@ -642,7 +643,8 @@
       "item_level": 13,
       "raw": {
         "dps_x100": 570,
-        "intellect": 3
+        "intellect": 3,
+        "spirit": 1
       },
       "sell_price_copper": 210,
       "tags": [
@@ -996,7 +998,8 @@
       "item_level": 18,
       "raw": {
         "dps_x100": 775,
-        "agi": 4
+        "agi": 4,
+        "sta": 2
       },
       "sell_price_copper": 310,
       "tags": [
@@ -1018,7 +1021,8 @@
       "item_level": 18,
       "raw": {
         "dps_x100": 736,
-        "intellect": 4
+        "intellect": 4,
+        "spirit": 2
       },
       "sell_price_copper": 310,
       "tags": [
@@ -1372,7 +1376,8 @@
       "item_level": 23,
       "raw": {
         "dps_x100": 950,
-        "agi": 5
+        "agi": 5,
+        "sta": 2
       },
       "sell_price_copper": 410,
       "tags": [
@@ -1394,7 +1399,8 @@
       "item_level": 23,
       "raw": {
         "dps_x100": 902,
-        "intellect": 5
+        "intellect": 5,
+        "spirit": 2
       },
       "sell_price_copper": 410,
       "tags": [
@@ -1748,7 +1754,8 @@
       "item_level": 28,
       "raw": {
         "dps_x100": 1125,
-        "agi": 6
+        "agi": 6,
+        "sta": 3
       },
       "sell_price_copper": 510,
       "tags": [
@@ -1770,7 +1777,8 @@
       "item_level": 28,
       "raw": {
         "dps_x100": 1068,
-        "intellect": 6
+        "intellect": 6,
+        "spirit": 3
       },
       "sell_price_copper": 510,
       "tags": [

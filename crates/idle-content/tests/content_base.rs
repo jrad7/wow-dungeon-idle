@@ -633,6 +633,7 @@ fn every_band_and_starter_slot_has_random_gear() {
         .map(|(_, i)| i)
         .filter(|i| i.tags.iter().any(|t| t == "random_gear"))
         .collect();
+    assert!(!db.tuning().loot.random_gear_bands.is_empty());
     let mut missing = Vec::new();
     for &[lo, hi] in &db.tuning().loot.random_gear_bands {
         for (key, spec) in db.table::<kind::Spec>().iter() {
@@ -657,7 +658,7 @@ fn every_band_and_starter_slot_has_random_gear() {
     assert_eq!(missing, Vec::<String>::new());
 }
 
-// Spec 13 §4.4: RFC's clear chest draws from a reference table of the boss
+// [V1-007] Spec 13 §4.4: RFC's clear chest draws from a reference table of the boss
 // drops plus green world drops of ilvl 15–20; every such `random_gear`
 // green is in it. Task 1.1.10.
 #[test]
@@ -698,4 +699,34 @@ fn rfc_chest_references_the_world_drop_greens() {
         .filter(|g| !reachable.contains(*g))
         .collect();
     assert_eq!(unreferenced, Vec::<&str>::new());
+}
+
+// [PROG-042] Spec 08 §3.6 picks starter gear by score, so the placeholder
+// pool must not let one weapon kind win on a bigger stat budget: within a
+// band, quality and slot kind, every `random_gear` item carries the same
+// primary-stat total (str + agi + sta + int + spi). Otherwise every combat
+// Rogue starts with Strength maces over Agility swords. Review of 1.1.10.
+#[test]
+fn random_gear_items_of_one_tier_and_slot_kind_share_a_stat_budget() {
+    let db = base();
+    let mut budgets: BTreeMap<String, BTreeSet<(i32, String)>> = BTreeMap::new();
+    for (_, i) in db.table::<kind::Item>().iter() {
+        if !i.tags.iter().any(|t| t == "random_gear") {
+            continue;
+        }
+        let r = &i.raw;
+        let points = r.str + r.agi + r.sta + r.intellect + r.spirit;
+        budgets
+            .entry(format!(
+                "{} {:?} {:?}",
+                i.required_level, i.quality, i.slot_kind
+            ))
+            .or_default()
+            .insert((points, i.id.as_str().to_owned()));
+    }
+    let uneven: Vec<_> = budgets
+        .iter()
+        .filter(|(_, items)| items.iter().map(|(p, _)| p).collect::<BTreeSet<_>>().len() > 1)
+        .collect();
+    assert!(uneven.is_empty(), "{uneven:#?}");
 }
