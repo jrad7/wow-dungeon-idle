@@ -1,0 +1,27 @@
+{
+  "kind": "talent",
+  "items": [
+    {
+      "id": "talent:priest.holy.t2_resilience",
+      "spec": "spec:priest.holy",
+      "tier": 2,
+      "name": "Resilience",
+      "icon": "Spell_Holy_Devotion",
+      "description": "+20 armor.",
+      "grant": {
+        "aura": "aura:talent.toughness"
+      }
+    },
+    {
+      "id": "talent:priest.holy.t2_vigor",
+      "spec": "spec:priest.holy",
+      "tier": 2,
+      "name": "Vigor",
+      "icon": "Spell_Nature_MirrorImage",
+      "description": "+20 health.",
+      "grant": {
+        "aura": "aura:talent.anticipation"
+      }
+    }
+  ]
+}

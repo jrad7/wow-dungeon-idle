@@ -1008,19 +1008,32 @@ impl V<'_> {
                     ));
                 }
                 if u.inactive_at_start {
-                    let others = pack.units.iter().enumerate().filter(|(j, _)| *j != i);
-                    let mut reach = others.filter_map(|(_, o)| t.by_id(&o.creature)).any(|o| {
+                    // An inactive unit gets no ATB fill (spec 05 §3), so
+                    // only a unit that starts active can cast the wake-up.
+                    let active = pack.units.iter().filter(|o| !o.inactive_at_start);
+                    let mut reach = active.filter_map(|o| t.by_id(&o.creature)).any(|o| {
                         o.abilities
                             .iter()
                             .chain(std::iter::once(&o.basic_attack))
-                            .any(|a| ability_activates(t, a.as_str(), &mut BTreeSet::new()))
+                            .any(|a| {
+                                ability_reaches(t, a.as_str(), is_activate, &mut BTreeSet::new())
+                            })
                     });
                     reach |= pack
                         .opening_auras
                         .iter()
-                        .any(|a| aura_activates(t, a.as_str(), &mut BTreeSet::new()));
+                        .any(|a| aura_reaches(t, a.as_str(), is_activate, &mut BTreeSet::new()));
                     if !reach {
-                        self.err(id, f(at(&path, "inactive_at_start")), "no other unit or opening aura has an `activate` effect to wake this unit (spec 13 §7.3)");
+                        self.err(id, f(at(&path, "inactive_at_start")), "no unit that starts active, and no opening aura, has an `activate` effect to wake this unit (spec 13 §7.3)");
+                    }
+                }
+            }
+            if !allows_summons {
+                for (i, a) in pack.opening_auras.iter().enumerate() {
+                    if aura_reaches(t, a.as_str(), is_summon, &mut BTreeSet::new()) {
+                        self.err(id, f(idx("", "opening_auras", i)), format!(
+                            "`{a}` summons; the pack must declare `features: [\"summons\"]` (spec 05 §7.1)"
+                        ));
                     }
                 }
             }
@@ -1126,6 +1139,21 @@ impl V<'_> {
             per.entry((tal.spec.as_str(), tal.tier))
                 .or_default()
                 .push(id);
+        }
+        // A tier a spec has no talents at would offer an empty pick.
+        if let Some(tiers) = &tiers {
+            for (sk, _) in t.specs.iter() {
+                let spec = t.specs.id_of(sk);
+                for &tier in tiers {
+                    if !per.contains_key(&(spec, tier)) {
+                        self.err(
+                            spec,
+                            f("talents"),
+                            format!("{spec} has 0 talent(s) at tier {tier}; each tier offers 2-3"),
+                        );
+                    }
+                }
+            }
         }
         for ((spec, tier), ids) in per {
             if !TALENTS_PER_TIER.contains(&ids.len()) {
@@ -1353,12 +1381,23 @@ impl V<'_> {
                     "must start at 0, have >= 2 entries, and strictly increase",
                 );
             }
+            // Widened: content weights are u32 and must not overflow.
             let r = &g.rarity_weights_bp;
-            if r.common + r.uncommon + r.rare + r.epic != 10_000 {
+            if [r.common, r.uncommon, r.rare, r.epic]
+                .iter()
+                .map(|&x| u64::from(x))
+                .sum::<u64>()
+                != 10_000
+            {
                 self.err(id, f("rarity_weights_bp"), "must sum to 10000");
             }
             let w = &g.role_fill_weights_bp;
-            if w.tank + w.healer + w.dps != 10_000 {
+            if [w.tank, w.healer, w.dps]
+                .iter()
+                .map(|&x| u64::from(x))
+                .sum::<u64>()
+                != 10_000
+            {
                 self.err(id, f("role_fill_weights_bp"), "must sum to 10000");
             }
             if g.roster_cap_base < ROSTER_CAP_BASE_MIN {
@@ -1595,33 +1634,47 @@ fn ref_depth<'s>(
     d
 }
 
-/// Abilities with a `Summon` effect anywhere in them.
+fn is_summon(e: &Effect) -> bool {
+    matches!(e, Effect::Summon { .. })
+}
+
+fn is_activate(e: &Effect) -> bool {
+    matches!(e, Effect::Activate { .. })
+}
+
+/// Abilities that summon, directly or through an aura they apply or an
+/// ability they trigger.
 fn summon_abilities(t: &Tables) -> BTreeSet<&str> {
     t.abilities
         .iter()
-        .filter(|(_, a)| {
-            let mut found = false;
-            visit_effects(&a.effects, &mut |e| {
-                found |= matches!(e, Effect::Summon { .. })
-            });
-            found
-        })
         .map(|(k, _)| t.abilities.id_of(k))
+        .filter(|id| ability_reaches(t, id, is_summon, &mut BTreeSet::new()))
         .collect()
 }
 
-/// Does this ability (or an aura or ability it leads to) `activate`?
-fn ability_activates<'t>(t: &'t Tables, id: &'t str, seen: &mut BTreeSet<&'t str>) -> bool {
+/// Does this ability (or an aura or ability it leads to) have an effect
+/// matching `hit`?
+fn ability_reaches<'t>(
+    t: &'t Tables,
+    id: &'t str,
+    hit: fn(&Effect) -> bool,
+    seen: &mut BTreeSet<&'t str>,
+) -> bool {
     if !seen.insert(id) {
         return false;
     }
     let Some(k) = t.abilities.key_str(id) else {
         return false;
     };
-    effects_activate(t, &t.get(k).effects, seen)
+    effects_reach(t, &t.get(k).effects, hit, seen)
 }
 
-fn aura_activates<'t>(t: &'t Tables, id: &'t str, seen: &mut BTreeSet<&'t str>) -> bool {
+fn aura_reaches<'t>(
+    t: &'t Tables,
+    id: &'t str,
+    hit: fn(&Effect) -> bool,
+    seen: &mut BTreeSet<&'t str>,
+) -> bool {
     if !seen.insert(id) {
         return false;
     }
@@ -1631,29 +1684,34 @@ fn aura_activates<'t>(t: &'t Tables, id: &'t str, seen: &mut BTreeSet<&'t str>) 
     let a = t.get(k);
     a.periodic
         .as_ref()
-        .is_some_and(|p| effects_activate(t, &p.effects, seen))
+        .is_some_and(|p| effects_reach(t, &p.effects, hit, seen))
         || a.triggers
             .iter()
-            .any(|tr| effects_activate(t, &tr.effects, seen))
+            .any(|tr| effects_reach(t, &tr.effects, hit, seen))
 }
 
-fn effects_activate<'t>(
+fn effects_reach<'t>(
     t: &'t Tables,
     effects: &'t [Effect],
+    hit: fn(&Effect) -> bool,
     seen: &mut BTreeSet<&'t str>,
 ) -> bool {
     let mut found = false;
     let mut next_abilities = Vec::new();
     let mut next_auras = Vec::new();
-    visit_effects(effects, &mut |e| match e {
-        Effect::Activate { .. } => found = true,
-        Effect::TriggerAbility { ability, .. } => next_abilities.push(ability.as_str()),
-        Effect::ApplyAura { aura, .. } => next_auras.push(aura.as_str()),
-        _ => {}
+    visit_effects(effects, &mut |e| {
+        found |= hit(e);
+        match e {
+            Effect::TriggerAbility { ability, .. } => next_abilities.push(ability.as_str()),
+            Effect::ApplyAura { aura, .. } => next_auras.push(aura.as_str()),
+            _ => {}
+        }
     });
     found
         || next_abilities
             .into_iter()
-            .any(|a| ability_activates(t, a, seen))
-        || next_auras.into_iter().any(|a| aura_activates(t, a, seen))
+            .any(|a| ability_reaches(t, a, hit, seen))
+        || next_auras
+            .into_iter()
+            .any(|a| aura_reaches(t, a, hit, seen))
 }

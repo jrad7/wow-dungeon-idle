@@ -273,14 +273,19 @@ macro_rules! make_staged {
             }
 
             /// Index stage: one winner per id ([CONTENT-002], [CONTENT-003]).
-            fn index(self, staging: &mut Staging, diags: &mut Diagnostics) -> (Tables, PartialTuning) {
+            fn index(
+                self,
+                base: &str,
+                staging: &mut Staging,
+                diags: &mut Diagnostics,
+            ) -> (Tables, PartialTuning) {
                 let mut tables = Tables {
                     $($field: Table::from_sorted(pick_winners(self.$field, staging, diags)),)*
                     specs: Table::from_sorted(BTreeMap::new()),
                     spec_class: Vec::new(),
                 };
                 (tables.specs, tables.spec_class) = spec_table(&tables.classes, staging, diags);
-                let tuning = tuning_set(pick_winners(self.tuning, staging, diags), diags);
+                let tuning = tuning_set(pick_winners(self.tuning, staging, diags), base, staging, diags);
                 (tables, tuning)
             }
         }
@@ -330,7 +335,8 @@ fn load_with(
         }
     }
 
-    let (tables, tuning) = staged.index(&mut staging, &mut diags);
+    let base = layers.first().map_or("", |p| p.name);
+    let (tables, tuning) = staged.index(base, &mut staging, &mut diags);
     crate::validate::check(&tables, &tuning, &staging, &mut diags);
 
     let mut list = diags.list;
@@ -558,8 +564,15 @@ fn spec_table(
     (Table::from_sorted(specs), spec_class)
 }
 
-/// `[CONTENT-001]`/spec 09 §9: every tuning table exactly once.
-fn tuning_set(tables: BTreeMap<String, TuningDef>, diags: &mut Diagnostics) -> PartialTuning {
+/// `[CONTENT-001]`/spec 09 §9: every tuning table exactly once. A missing
+/// table is reported against the first (base) pack, unless it failed to
+/// parse, which was already reported.
+fn tuning_set(
+    tables: BTreeMap<String, TuningDef>,
+    base: &str,
+    staging: &Staging,
+    diags: &mut Diagnostics,
+) -> PartialTuning {
     let mut set = PartialTuning::default();
     for (_, def) in tables {
         match def {
@@ -584,8 +597,8 @@ fn tuning_set(tables: BTreeMap<String, TuningDef>, diags: &mut Diagnostics) -> P
         set.save.is_some(),
     ];
     for (id, present) in TuningDef::IDS.iter().zip(present) {
-        if !present {
-            let file = format!("tuning/{}.json", &id["tuning:".len()..]);
+        if !present && !staging.broken.contains(*id) {
+            let file = display_path(base, &format!("tuning/{}.json", &id["tuning:".len()..]));
             diags.push(
                 Severity::Error,
                 &file,

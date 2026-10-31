@@ -42,7 +42,7 @@ fn broken_pack_exits_one_and_lists_errors() {
     ));
     assert!(
         text.trim_end()
-            .ends_with("failed: 78 error(s), 6 warning(s)"),
+            .ends_with("failed: 79 error(s), 6 warning(s)"),
         "{text}"
     );
 }

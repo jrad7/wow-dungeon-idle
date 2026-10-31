@@ -204,6 +204,7 @@ const BROKEN: &[&str] = &[
     "error: broken/classes.json: spec:broken.dps: gambits: gambit:priest.holy.default gambits[2] uses `ability:priest.renew`, which this unit cannot use (not in its kit, talents, or basic attack)",
     "error: broken/classes.json: spec:broken.dps: gambits: gambit:priest.holy.default gambits[3] uses `ability:priest.smite`, which this unit cannot use (not in its kit, talents, or basic attack)",
     "error: broken/classes.json: spec:broken.dps: kit: kit has 1 abilities; needs 4..=7 [ABIL-040]",
+    "error: broken/classes.json: spec:broken.dps: talents: spec:broken.dps has 0 talent(s) at tier 2; each tier offers 2-3",
     "error: broken/classes.json: spec:priest.holy: kit: kit has 0 abilities; needs 4..=7 [ABIL-040]",
     "error: broken/classes.json: spec:priest.holy: kit: 0 kit abilities unlock at level 1; exactly one must [ABIL-040]",
     "error: broken/classes.json: spec:priest.holy: kit: a healer kit needs at least 2 direct heals (single-ally target, heal effect); has 0 [ABIL-040]",
@@ -269,7 +270,7 @@ const BROKEN: &[&str] = &[
     "warning: broken/auras.json: aura:broken.lingering: aura is not used by anything",
 ];
 
-// [ARCH-011] [CONTENT-020] a pack with deliberate errors is rejected whole,
+// [ARCH-011] [CONTENT-020] [CONTENT-010] a pack with deliberate errors is rejected whole,
 // and every error is reported with file, id, field, and message; nothing
 // else is reported.
 #[test]
@@ -436,4 +437,164 @@ fn content_db_is_shareable() {
     let db = Arc::new(valid());
     let other = Arc::clone(&db);
     assert_eq!(db.content_hash(), other.content_hash());
+}
+
+// Spec 07 §5.1: weight tables sum to 10000. Huge weights must be reported,
+// not overflow (a panic in debug, a wrapped "valid" sum in release).
+#[test]
+fn weight_sums_do_not_overflow() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "tuning/guild.json", |v| {
+        let g = &mut v["items"][0];
+        g["rarity_weights_bp"] =
+            serde_json::json!({ "common": u32::MAX, "uncommon": 10_001, "rare": 0, "epic": 0 });
+        g["role_fill_weights_bp"] =
+            serde_json::json!({ "tank": u32::MAX, "healer": 10_001, "dps": 0 });
+    });
+    assert_eq!(
+        errors_of(load_files(&files)),
+        [
+            "error: tuning/guild.json: tuning:guild: rarity_weights_bp: must sum to 10000",
+            "error: tuning/guild.json: tuning:guild: role_fill_weights_bp: must sum to 10000",
+        ]
+    );
+}
+
+// Spec 08 §4.6: every (spec, tier) offers 2-3 talents, including a tier a
+// spec has no talents at.
+#[test]
+fn every_spec_tier_needs_talents() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "tuning/progression.json", |v| {
+        v["items"][0]["talent_tiers"] = serde_json::json!([2, 3]);
+    });
+    assert_eq!(
+        errors_of(load_files(&files)),
+        [
+            "error: classes/priest.json: spec:priest.holy: talents: spec:priest.holy has 0 talent(s) at tier 3; each tier offers 2-3",
+            "error: classes/warrior.json: spec:warrior.protection: talents: spec:warrior.protection has 0 talent(s) at tier 3; each tier offers 2-3",
+        ]
+    );
+}
+
+/// Adds `ability:creature.call` (applies `aura:creature.caller`, whose
+/// periodic effects are `periodic`) to `creature:trogg`.
+fn with_caller(files: &mut BTreeMap<String, Vec<u8>>, periodic: serde_json::Value) {
+    with_edit(files, "abilities/creatures/rfc.json", |v| {
+        v["items"].as_array_mut().unwrap().push(serde_json::json!({
+            "id": "ability:creature.call",
+            "name": "Call",
+            "icon": "INV_Misc_Horn_01",
+            "school": "physical",
+            "targeting": "self_only",
+            "effects": [{ "apply_aura": { "aura": "aura:creature.caller", "on": "caster" } }]
+        }));
+    });
+    with_edit(files, "auras/run.json", |v| {
+        v["items"].as_array_mut().unwrap().push(serde_json::json!({
+            "id": "aura:creature.caller",
+            "name": "Caller",
+            "kind": "hidden",
+            "scope": "combat",
+            "duration_ticks": 100,
+            "periodic": { "every_ticks": 30, "effects": [periodic] }
+        }));
+    });
+    with_edit(files, "overrides/creatures.json", |v| {
+        v["items"][0]["abilities"] = serde_json::json!(["ability:creature.call"]);
+    });
+}
+
+// Spec 05 §7.1: a summon reached through an applied aura (or a pack's
+// opening aura) still needs `features: ["summons"]`.
+#[test]
+fn summons_through_auras_need_the_feature() {
+    let mut files = read_pack("valid");
+    with_caller(
+        &mut files,
+        serde_json::json!({ "summon": { "creature": "creature:trogg" } }),
+    );
+    with_edit(&mut files, "dungeons/rfc/packs.json", |v| {
+        v["items"][1]["opening_auras"] = serde_json::json!(["aura:creature.caller"]);
+    });
+    let errs = errors_of(load_files(&files));
+    assert_eq!(errs.len(), 3, "{errs:#?}");
+    assert!(errs[0].starts_with(
+        "error: dungeons/rfc/packs.json: pack:rfc.boss: opening_auras[0]: `aura:creature.caller` summons"
+    ));
+    assert!(errs[1].starts_with(
+        "error: dungeons/rfc/packs.json: pack:rfc.troggs: units[0].creature: `creature:trogg` can use `ability:creature.call`, which summons"
+    ));
+    assert!(
+        errs[2].starts_with("error: dungeons/rfc/packs.json: pack:rfc.troggs: units[1].creature:")
+    );
+}
+
+// Spec 13 §7.3 with spec 05 §3 (`Inactive`: no ATB fill): only a unit that
+// starts active, or an opening aura, can wake an inactive one.
+#[test]
+fn inactive_units_need_an_active_waker() {
+    let mut files = read_pack("valid");
+    with_caller(&mut files, serde_json::json!({ "activate": {} }));
+    with_edit(&mut files, "dungeons/rfc/packs.json", |v| {
+        v["items"][0]["units"][1]["inactive_at_start"] = true.into();
+    });
+    // units[0] starts active and can wake units[1].
+    assert!(load_files(&files).is_ok());
+
+    with_edit(&mut files, "dungeons/rfc/packs.json", |v| {
+        v["items"][0]["units"][0]["inactive_at_start"] = true.into();
+    });
+    let errs = errors_of(load_files(&files));
+    assert_eq!(errs.len(), 2, "{errs:#?}");
+    for (i, e) in errs.iter().enumerate() {
+        assert!(
+            e.starts_with(&format!(
+                "error: dungeons/rfc/packs.json: pack:rfc.troggs: units[{i}].inactive_at_start: no unit that starts active"
+            )),
+            "{e}"
+        );
+    }
+}
+
+// Spec 05 §7.1: an aura duration is > 0, or omitted for until-scope-end.
+#[test]
+fn aura_duration_must_be_positive() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "auras/run.json", |v| {
+        v["items"][0]["duration_ticks"] = 0.into();
+    });
+    assert_eq!(
+        errors_of(load_files(&files)),
+        [
+            "error: auras/run.json: aura:boon.might: duration_ticks: must be > 0, or omitted for until-scope-end"
+        ]
+    );
+}
+
+// [CONTENT-020] spec 09 change log (6): a tuning table that fails to parse
+// is not reported again as missing, and a missing table names its pack.
+#[test]
+fn tuning_errors_name_the_pack_once() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "tuning/combat.json", |v| {
+        v["items"][0]["bogus"] = 1.into();
+    });
+    files.remove("tuning/save.json");
+    let list: Vec<(&str, &[u8])> = files
+        .iter()
+        .map(|(p, b)| (p.as_str(), b.as_slice()))
+        .collect();
+    let errs = errors_of(load_layers(&[PackSource {
+        name: "base",
+        files: &list,
+    }]));
+    assert_eq!(errs.len(), 2, "{errs:#?}");
+    assert!(
+        errs[0].starts_with("error: base/tuning/combat.json: tuning:combat: unknown field `bogus`")
+    );
+    assert_eq!(
+        errs[1],
+        "error: base/tuning/save.json: tuning:save: missing tuning table"
+    );
 }
