@@ -281,6 +281,7 @@ pub(crate) fn start(
         },
         result: None,
         no_restore: false,
+        pack: Some(pack),
     };
 
     // An effect error ends only that step; the rest of the start still runs

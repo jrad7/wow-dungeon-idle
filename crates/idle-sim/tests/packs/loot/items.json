@@ -1,0 +1,16 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:test.potion",
+      "name": "Test Potion",
+      "icon": "INV_Potion_51",
+      "quality": "common",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "max_stack": 20,
+      "on_use_aura": "aura:mage.arcane_intellect",
+      "notes": "Stackable item for the loot count tests."
+    }
+  ]
+}

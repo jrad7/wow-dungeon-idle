@@ -12,7 +12,7 @@ use idle_content::run::Row;
 
 use idle_content::run::Node;
 
-use crate::state::{Choice, ChoiceId, HeroId, RunId, Team, Tick, UnitId};
+use crate::state::{Choice, ChoiceId, HeroId, ItemInstanceId, RunId, Team, Tick, UnitId};
 
 /// One thing that happened, stamped with its tick and its order within the
 /// tick (`seq`, spec 03 §14 Q1).
@@ -176,6 +176,46 @@ pub enum EventKind {
         victory: bool,
         totals: Vec<UnitTotals>,
     },
+    /// XP for one party slot after a won fight (spec 08 §3.1–§3.2). One
+    /// event per level crossed (`[PROG-003]`): the first carries the whole
+    /// `amount`, later ones `amount: 0`. With no level crossed, one event
+    /// with `level_up: None`; at `level_cap`, `amount: 0` (`[PROG-002]`).
+    XpGained {
+        slot: u8,
+        /// The guild hero; `None` for a random.
+        hero: Option<HeroId>,
+        amount: u64,
+        level_up: Option<u8>,
+    },
+    /// A level-up reached a talent tier (spec 08 §3.3); the tier is pending.
+    TalentTierUnlocked {
+        slot: u8,
+        hero: Option<HeroId>,
+        tier: u8,
+    },
+    /// An item went into the run's loot bag (spec 08 §3.7).
+    LootDropped {
+        item_instance: ItemInstanceId,
+        /// The item's content id.
+        item: String,
+        count: u16,
+        from: LootSource,
+    },
+    /// Coin added to the run's tally: once per won fight with any coin,
+    /// once per chest (spec 08 §3.7).
+    GoldGained {
+        amount: u64,
+    },
+}
+
+/// Where a `LootDropped` came from.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum LootSource {
+    /// A creature killed in the fight just won.
+    Kill { unit: UnitId, creature: String },
+    /// A `Chest` node or the clear chest: the table rolled.
+    Chest { table: String },
 }
 
 /// One unit's sums over a fight (`CombatEnded`): damage dealt and taken

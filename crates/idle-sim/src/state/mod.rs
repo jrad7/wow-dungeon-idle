@@ -212,6 +212,13 @@ pub struct Run {
     /// back (spec 06 §3.4).
     pub(crate) sequence_left: Vec<PackId>,
     pub(crate) started_tick: Tick,
+    /// Items dropped this run (spec 06 §4.1); they move to the guild bank
+    /// at run end, cleared or wiped (`[PROG-051]`, task 1.5.4).
+    pub(crate) loot_bag: Vec<ItemInstance>,
+    /// Coin dropped this run, after the reward multiplier (spec 08 §3.7).
+    pub(crate) gold_copper: u64,
+    /// Creatures killed in won fights (spec 06 §4.1 `kills`).
+    pub(crate) kills: u32,
     /// The fight in progress (spec 02 §4.6), `Some` while `phase` is
     /// `InCombat` and until the reward step drops it. Not serialized yet:
     /// `Unit` holds content keys, which have no serde (`[DOM-031]`); task
@@ -243,6 +250,9 @@ impl Run {
             at_node: false,
             sequence_left: Vec::new(),
             started_tick,
+            loot_bag: Vec::new(),
+            gold_copper: 0,
+            kills: 0,
             combat: None,
         }
     }
@@ -257,6 +267,12 @@ pub struct PartyMember {
     pub(crate) hero: Option<HeroId>,
     pub(crate) spec: SpecId,
     pub(crate) level: u8,
+    /// XP toward the next level (spec 08 §3.2); 0 at `level_cap`.
+    #[serde(default)]
+    pub(crate) xp: u64,
+    /// Talent tiers reached and not yet picked (spec 08 §3.3).
+    #[serde(default)]
+    pub(crate) pending_talent_tiers: Vec<u8>,
     pub(crate) items: Vec<ItemId>,
     /// In pick order.
     pub(crate) talents: Vec<TalentId>,
@@ -265,6 +281,18 @@ pub struct PartyMember {
     /// HP and resource left by the last fight; `None` before the first
     /// (full, spec 04 §3.11).
     pub(crate) vitals: Option<Vitals>,
+}
+
+/// An item someone owns (spec 08 §4.4): in the run's loot bag, the guild
+/// bank, or on a hero. Equipment always has `count` 1.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct ItemInstance {
+    pub id: ItemInstanceId,
+    pub def: ItemId,
+    pub count: u16,
+    /// The run and tick it dropped in.
+    pub obtained: (RunId, Tick),
+    pub bound_to: Option<HeroId>,
 }
 
 /// A party member's state between fights (spec 04 §3.9 after the restore).

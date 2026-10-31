@@ -13,7 +13,9 @@ use std::collections::BTreeMap;
 
 use idle_content::combat::Gambit;
 use idle_content::common::{BaseStats, Resource, Role};
-use idle_content::key::{AbilityKey, AuraKey, CreatureKey, GambitListKey, SpecKey, TraitKey};
+use idle_content::key::{
+    AbilityKey, AuraKey, CreatureKey, GambitListKey, PackKey, SpecKey, TraitKey,
+};
 use idle_content::run::Row;
 
 use crate::combat::select::Trace;
@@ -204,6 +206,9 @@ pub struct Combat {
     /// run sets it on a `Boss(Sequence)` pack with packs still to come,
     /// which are fought "with no restore" between them (spec 06 §3.4).
     pub no_restore: bool,
+    /// The pack fought (`setup::start`); the reward step reads its
+    /// `xp_mult_bp` and `loot_mult_bp` (spec 08 §3.1, §3.7).
+    pub pack: Option<PackKey>,
 }
 
 /// How a fight ended (spec 04 §3.10).

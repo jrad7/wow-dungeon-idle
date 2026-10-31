@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.5.1)
+## Surface (tasks 1.2.1–1.5.2)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -170,13 +170,38 @@ run, guild, progression, loot, policy, offline, save).
   carried `Vitals` and the modifier's `on_party`/`on_enemies` auras,
   `threat::flush` at the start tick, `Combat.site`/`no_restore`);
   `nodes` (`arrive`: `NodeReached`, `Boss` single or sequence always
-  fights, `[RUN-007]`; `Exit` → `Finished(Cleared)`; `Event`/`Shrine`/
-  `Chest` pass until 1.5.2–1.5.3; `leave` → next segment). After a won
-  fight `rewards` copies each hero's HP/resource/dead into
-  `PartyMember.vitals`, drops `Run.combat`, starts the next sequence pack
-  or leaves the node or walks on. `Run.party` is `Vec<PartyMember>` (a
+  fights, `[RUN-007]`; `Exit` → `Finished(Cleared)`; `Chest` rolls its
+  table into the bag; `Event`/`Shrine` pass until 1.5.3; `leave` → next
+  segment). After a won fight `rewards::system` (task 1.5.2,
+  `[RUN-008]`) pays XP → loot → gold for the `Dead` creatures of
+  `Run.combat` (pack `xp_mult_bp`/`loot_mult_bp` from `Combat.pack`, the
+  modifier's `reward_mult_bp` on XP and coin), counts `Run.kills`, copies
+  each hero's HP/resource/dead into `PartyMember.vitals`, drops
+  `Run.combat`, starts the next sequence pack (each pack is rewarded as it
+  falls) or leaves the node or walks on. `rewards::drop_table` + `gold`
+  put a table's drops in `Run.loot_bag` (`ItemInstance`s, `LootDropped`)
+  and its coin in `Run.gold_copper` (`GoldGained`); the clear chest (1.5.4)
+  uses them too. `Run.party` is `Vec<PartyMember>` (a
   combat loadout by id until `Hero`, task 1.6). `policy::facts` fills
   `party_roles` and `party_avg_hp_bp` from it.
+- `progression` (crate-private, task 1.5.2) — spec 08 §3.1–§3.2.
+  `kill_xp(tuning, hero_level, creature_level, class, pack_mult, run_mult)`
+  (integer division per step, gray scale soft..hard, `[PROG-001]`);
+  `gain` (overflow carries over several levels, talent-tier levels push
+  `PartyMember.pending_talent_tiers`, XP at/reaching `level_cap` is
+  discarded); `award` emits `XpGained` per level crossed (first carries
+  the amount; `amount: 0` at the cap, `[PROG-002]`/`[PROG-003]`) and
+  `TalentTierUnlocked`. XP sits on `PartyMember.xp` until `Hero` (1.6).
+- `loot` (crate-private, task 1.5.2) — spec 08 §3.7. `roll(content, rng,
+  table, loot_mult_bp) -> Vec<Drop>`: group 0 independent, each group N
+  one `roll_bp` against the running sum of its explicit chances then a
+  uniform equal-chance pick, references to `max_ref_depth`, counts
+  uniform and capped at `max_stack`, chances × multiplier capped at
+  10000; `coin` (uniform, × multiplier, top table only). `loot` stream
+  only (`[PROG-050]`). Tests: `src/loot/tests.rs` over the
+  `tests/packs/loot` layer (weights within tolerance, counts, coin,
+  multiplier cap, stream isolation), `src/progression/tests.rs` (formula
+  grid, carry, cap).
 - `hash` — `Digest` (`blake3:<hex>`), `canonical_json`, `digest`,
   `event_hash` (`[TEST-020]`).
 

@@ -26,7 +26,9 @@ pub mod stats;
 )]
 mod abilities;
 mod combat;
+mod loot;
 mod policy;
+mod progression;
 mod run;
 
 use std::sync::Arc;

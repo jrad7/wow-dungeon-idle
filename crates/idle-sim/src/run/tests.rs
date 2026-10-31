@@ -36,6 +36,8 @@ fn member(spec: &str, level: u8) -> PartyMember {
         hero: None,
         spec: SpecId::new(spec).unwrap(),
         level,
+        xp: 0,
+        pending_talent_tiers: Vec::new(),
         items: Vec::new(),
         talents: Vec::new(),
         traits: Vec::new(),
@@ -612,4 +614,258 @@ fn the_fight_kind_sets_the_wipe_site() {
         let run = game.state.run.as_ref().unwrap();
         assert_eq!(run.combat.as_ref().unwrap().site, site, "{kind:?}");
     }
+}
+
+/// Ends the fight in progress as a victory with every creature dead.
+fn win_killing_all(game: &mut Game) {
+    use crate::combat::unit::Team;
+    let run = game.state.run.as_mut().unwrap();
+    let combat = run.combat.as_mut().unwrap();
+    for u in combat.units.iter_mut().filter(|u| u.team == Team::Enemy) {
+        u.hp = 0;
+        u.state = UnitState::Dead;
+    }
+    combat.result = Some(FightResult::Victory);
+    run.phase = RunPhase::Rewarding;
+}
+
+/// The reward events of `events`, by kind name, in order.
+fn reward_kinds(events: &[Event]) -> Vec<&'static str> {
+    events
+        .iter()
+        .filter_map(|e| match e.kind {
+            EventKind::XpGained { .. } => Some("xp"),
+            EventKind::TalentTierUnlocked { .. } => Some("tier"),
+            EventKind::LootDropped { .. } => Some("loot"),
+            EventKind::GoldGained { .. } => Some("gold"),
+            _ => None,
+        })
+        .collect()
+}
+
+// [RUN-008] [PROG-001] [RUN-014] [PROG-050] A won fight pays out in one
+// tick, XP → loot → gold: every slot gets the §3.1 XP of every kill at its
+// own level (pack and modifier multipliers in), each drop lands in the bag
+// with a `LootDropped` from its kill, and the fight's coin comes as one
+// `GoldGained`.
+#[test]
+fn won_fight_awards_xp_then_loot_then_gold() {
+    use crate::combat::unit::{Team, UnitSource};
+    use idle_content::id::ModifierId;
+    let db = db();
+    let t = &db.tuning().progression;
+    let boss_pack = db
+        .key(&PackId::new("pack:rfc.oggleflint").unwrap())
+        .unwrap();
+    for modifier in [None, Some("modifier:bolstering")] {
+        let modifier = modifier.map(|m| db.key(&ModifierId::new(m).unwrap()).unwrap());
+        let run_mult = modifier.map_or(10_000, |m| db.get(m).reward_mult_bp);
+        let mut game = Game::new(db.clone(), 21);
+        let dungeon = db.key(&DungeonId::new(RFC).unwrap()).unwrap();
+        // Mixed levels so the gray scale differs per slot.
+        let mut p = party(13);
+        p[1].level = 19;
+        p[2].level = 24;
+        super::start(&mut game.ctx(), dungeon, p, modifier);
+        super::encounter::fight(&mut game.ctx(), boss_pack, super::encounter::Kind::Boss);
+        game.drain_events();
+
+        let run = game.state.run.as_ref().unwrap();
+        let combat = run.combat.as_ref().unwrap();
+        let pack_mult = db.get(boss_pack).xp_mult_bp;
+        let enemies: Vec<_> = combat
+            .units
+            .iter()
+            .filter(|u| u.team == Team::Enemy)
+            .map(|u| match u.source {
+                UnitSource::Creature { creature, .. } => (creature, u.level),
+                UnitSource::Hero { .. } => unreachable!(),
+            })
+            .collect();
+        let expected: Vec<u64> = run
+            .party
+            .iter()
+            .map(|m| {
+                enemies
+                    .iter()
+                    .map(|&(c, lvl)| {
+                        crate::progression::kill_xp(
+                            t,
+                            m.level,
+                            lvl,
+                            db.get(c).classification,
+                            pack_mult,
+                            run_mult,
+                        )
+                    })
+                    .sum()
+            })
+            .collect();
+        assert!(expected[0] > expected[2], "the gray scale bites at 24");
+
+        win_killing_all(&mut game);
+        game.tick();
+        let events = game.drain_events();
+        let kinds = reward_kinds(&events);
+        let xp_end = kinds
+            .iter()
+            .rposition(|&k| k == "xp" || k == "tier")
+            .unwrap();
+        let loot_start = kinds.iter().position(|&k| k == "loot").unwrap();
+        assert!(xp_end < loot_start, "XP before loot: {kinds:?}");
+        assert_eq!(kinds.last(), Some(&"gold"), "gold last: {kinds:?}");
+        assert_eq!(kinds.iter().filter(|&&k| k == "gold").count(), 1);
+
+        let firsts: Vec<(u8, u64)> = events
+            .iter()
+            .filter_map(|e| match e.kind {
+                EventKind::XpGained { slot, amount, .. } if amount > 0 => Some((slot, amount)),
+                _ => None,
+            })
+            .collect();
+        let want: Vec<(u8, u64)> = (0..5).zip(expected).filter(|e| e.1 > 0).collect();
+        assert_eq!(firsts, want);
+
+        let run = game.state.run.as_ref().unwrap();
+        let dropped: Vec<_> = events
+            .iter()
+            .filter_map(|e| match &e.kind {
+                EventKind::LootDropped {
+                    item_instance,
+                    from: crate::events::LootSource::Kill { .. },
+                    ..
+                } => Some(*item_instance),
+                _ => None,
+            })
+            .collect();
+        let bag: Vec<_> = run.loot_bag.iter().map(|i| i.id).collect();
+        assert_eq!(dropped, bag);
+        assert!(
+            run.loot_bag
+                .iter()
+                .all(|i| i.obtained == (run.id, game.now()))
+        );
+        let gold: u64 = events
+            .iter()
+            .filter_map(|e| match e.kind {
+                EventKind::GoldGained { amount } => Some(amount),
+                _ => None,
+            })
+            .sum();
+        assert_eq!(run.gold_copper, gold);
+        assert_eq!(run.kills as usize, enemies.len());
+        assert!(run.combat.is_none());
+        assert_eq!(run.phase, RunPhase::Walking);
+    }
+}
+
+// [RUN-008] A won fight with no kill (every creature fled or never came)
+// pays nothing.
+#[test]
+fn a_fight_without_kills_pays_nothing() {
+    let mut game = started(5, 15);
+    while phase(&game) != RunPhase::InCombat {
+        game.tick();
+    }
+    game.drain_events();
+    win_instantly(&mut game);
+    game.tick();
+    assert!(reward_kinds(&game.drain_events()).is_empty());
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!((run.kills, run.gold_copper), (0, 0));
+    assert!(run.loot_bag.is_empty());
+}
+
+// [PROG-001] [PROG-003] [PROG-050] [RUN-008] Over real seeded RFC runs the
+// reward events and the run agree: levels rise by the level-ups announced,
+// the bag holds exactly the drops announced, the coin is the sum of
+// `GoldGained`, and within a tick no loot comes before XP or after gold.
+#[test]
+fn rewards_match_the_run_over_real_runs() {
+    let mut any_loot = false;
+    for seed in 0..4 {
+        let mut game = started(seed, 13);
+        game.drain_events();
+        let mut events = Vec::new();
+        while !matches!(phase(&game), RunPhase::Finished(_)) {
+            game.tick();
+            events.extend(game.drain_events());
+        }
+        let run = game.state.run.as_ref().unwrap();
+        for (slot, m) in run.party.iter().enumerate() {
+            let ups = events
+                .iter()
+                .filter(|e| {
+                    matches!(e.kind, EventKind::XpGained { slot: s, level_up: Some(_), .. }
+                        if usize::from(s) == slot)
+                })
+                .count();
+            assert_eq!(usize::from(m.level), 13 + ups, "seed {seed} slot {slot}");
+        }
+        let dropped: Vec<_> = events
+            .iter()
+            .filter_map(|e| match e.kind {
+                EventKind::LootDropped { item_instance, .. } => Some(item_instance),
+                _ => None,
+            })
+            .collect();
+        let bag: Vec<_> = run.loot_bag.iter().map(|i| i.id).collect();
+        assert_eq!(dropped, bag, "seed {seed}");
+        any_loot |= !bag.is_empty();
+        let gold: u64 = events
+            .iter()
+            .filter_map(|e| match e.kind {
+                EventKind::GoldGained { amount } => Some(amount),
+                _ => None,
+            })
+            .sum();
+        assert_eq!(run.gold_copper, gold, "seed {seed}");
+        assert!(run.kills > 0);
+        let mut by_tick: std::collections::BTreeMap<Tick, Vec<Event>> = Default::default();
+        for e in events {
+            by_tick.entry(e.tick).or_default().push(e);
+        }
+        for (tick, es) in by_tick {
+            let k = reward_kinds(&es);
+            let rank = |k: &str| match k {
+                "xp" | "tier" => 0,
+                "loot" => 1,
+                _ => 2,
+            };
+            assert!(
+                k.windows(2).all(|w| rank(w[0]) <= rank(w[1])),
+                "seed {seed} tick {tick:?}: {k:?}"
+            );
+        }
+    }
+    assert!(any_loot, "some loot dropped over 4 runs");
+}
+
+// [PROG-050] The chest path (`Node::Chest`, and the clear chest of task
+// 1.5.4): the table rolls into the bag with `LootSource::Chest`, its coin
+// times the run's reward multiplier comes as one `GoldGained`.
+#[test]
+fn a_chest_rolls_into_the_bag() {
+    use crate::events::LootSource;
+    use idle_content::id::LootId;
+    let db = db();
+    let table = db
+        .key(&LootId::new("loot:chest.ragefire_chasm").unwrap())
+        .unwrap();
+    let mut game = started(5, 15);
+    game.drain_events();
+    let from = LootSource::Chest {
+        table: "loot:chest.ragefire_chasm".into(),
+    };
+    let coin = super::rewards::drop_table(&mut game.ctx(), table, 10_000, 10_000, &from);
+    super::rewards::gold(&mut game.ctx(), coin);
+    assert!((2000..=6000).contains(&coin));
+    let events = game.drain_events();
+    assert_eq!(reward_kinds(&events), vec!["loot", "gold"]);
+    assert!(
+        matches!(&events[0].kind, EventKind::LootDropped { from: f, count: 1, .. } if *f == from)
+    );
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!(run.loot_bag.len(), 1);
+    assert_eq!(run.gold_copper, coin);
 }

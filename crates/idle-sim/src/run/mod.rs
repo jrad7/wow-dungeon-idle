@@ -4,13 +4,14 @@
 //! [`start`] puts a run on the first segment; [`system`] runs the system
 //! that owns the run's phase each tick: the walk and its encounter roll
 //! ([`walk`]), node arrival ([`nodes`]), combat (spec 04), and the step
-//! after a won fight ([`rewards`]). Task 1.5.1 has the walk, encounters,
-//! boss nodes, and Exit; XP and loot (1.5.2), boons, events, shrines,
-//! chests and modifiers' rewards (1.5.3), and run end (1.5.4) slot into
+//! after a won fight ([`rewards`]: XP, loot, coin). Task 1.5.1 has the
+//! walk, encounters, boss nodes, and Exit; 1.5.2 rewards and `Chest`
+//! nodes; boons, events, and shrines (1.5.3) and run end (1.5.4) slot into
 //! [`rewards`], [`nodes`] and `Finished`.
 
 mod encounter;
 mod nodes;
+mod rewards;
 mod walk;
 
 #[cfg(test)]
@@ -21,7 +22,7 @@ use idle_content::key::{DungeonKey, ModifierKey};
 use crate::Ctx;
 use crate::events::{EventKind, PartyMemberView};
 use crate::rng;
-use crate::state::{PartyMember, Run, RunPhase, Vitals};
+use crate::state::{PartyMember, Run, RunPhase};
 
 /// Step 3: runs the system that owns the current run phase.
 pub(crate) fn system(ctx: &mut Ctx<'_>) {
@@ -31,7 +32,7 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
     match run.phase {
         RunPhase::Walking => walk::system(ctx),
         RunPhase::InCombat => crate::combat::system(ctx),
-        RunPhase::Rewarding => rewards(ctx),
+        RunPhase::Rewarding => rewards::system(ctx),
         // Waiting for input or for `AcknowledgeSummary`.
         RunPhase::AwaitingChoice(_) | RunPhase::Finished(_) => {}
     }
@@ -84,43 +85,4 @@ pub(crate) fn start(
     );
     ctx.state.run = Some(run);
     nodes::enter_segment(ctx, 0);
-}
-
-/// 3c, after a won fight: each hero's HP and resource are carried to the
-/// next fight (spec 04 §3.9), then the next pack of a boss sequence starts,
-/// or the node the fight belonged to is done, or the walk goes on.
-/// XP and loot (1.5.2) and the boon offer or event (1.5.3) go before the
-/// walk resumes.
-fn rewards(ctx: &mut Ctx<'_>) {
-    let Some(run) = ctx.state.run.as_mut() else {
-        return;
-    };
-    if let Some(combat) = run.combat.take() {
-        carry(&mut run.party, &combat);
-    }
-    if !run.sequence_left.is_empty() {
-        let pack = run.sequence_left.remove(0);
-        let pack = ctx.content.key(&pack).expect("validated: boss pack");
-        encounter::fight(ctx, pack, encounter::Kind::Boss);
-        return;
-    }
-    run.phase = RunPhase::Walking;
-    if std::mem::take(&mut run.at_node) {
-        nodes::leave(ctx);
-    }
-}
-
-/// What a won fight leaves each hero with. A fled hero comes back as a
-/// survivor at its current HP; a dead one stays dead (only a `NoResurrect`
-/// hero, or between the packs of a boss sequence).
-fn carry(party: &mut [PartyMember], combat: &crate::combat::unit::Combat) {
-    use crate::combat::unit::UnitState;
-    for (member, unit) in party.iter_mut().zip(&combat.units) {
-        member.vitals = Some(Vitals {
-            hp: unit.hp,
-            hp_max: unit.hp_max(),
-            resource: unit.resource,
-            dead: unit.state == UnitState::Dead,
-        });
-    }
 }

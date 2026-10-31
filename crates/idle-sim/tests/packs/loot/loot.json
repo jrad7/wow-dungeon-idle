@@ -1,0 +1,38 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:test.independent",
+      "entries": [
+        { "item": "item:chanting_blade", "chance_bp": 2500 },
+        { "item": "item:cavedweller_bracers", "chance_bp": 500 },
+        { "reference": "loot:test.nested", "chance_bp": 5000 }
+      ],
+      "coin_copper": [10, 20]
+    },
+    {
+      "id": "loot:test.nested",
+      "entries": [
+        { "item": "item:test.potion", "chance_bp": 10000, "count": [2, 5] },
+        { "item": "item:subterranean_cape", "chance_bp": 0, "group": 1 },
+        { "item": "item:cursed_felblade", "chance_bp": 0, "group": 1 }
+      ]
+    },
+    {
+      "id": "loot:test.group",
+      "entries": [
+        { "item": "item:chanting_blade", "chance_bp": 3000, "group": 1 },
+        { "item": "item:cavedweller_bracers", "chance_bp": 2000, "group": 1 },
+        { "item": "item:subterranean_cape", "chance_bp": 0, "group": 1 },
+        { "item": "item:cursed_felblade", "chance_bp": 0, "group": 1 }
+      ]
+    },
+    {
+      "id": "loot:test.explicit_only",
+      "entries": [
+        { "item": "item:chanting_blade", "chance_bp": 3000, "group": 2 },
+        { "item": "item:cavedweller_bracers", "chance_bp": 6000, "group": 2 }
+      ]
+    }
+  ]
+}

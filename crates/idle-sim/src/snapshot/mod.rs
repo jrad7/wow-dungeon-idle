@@ -52,6 +52,10 @@ pub struct RunView {
     /// The segment being walked and the ticks done in it (spec 06 §3.3).
     pub segment_index: u16,
     pub progress_ticks: u32,
+    /// The loot bag and coin so far (spec 08 §3.7), and the kills.
+    pub loot_bag: Vec<ItemInstanceId>,
+    pub gold_copper: u64,
+    pub kills: u32,
 }
 
 /// The fight in progress (task 1.4.1 adds units, bars, and auras).
@@ -91,6 +95,9 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
         started_tick: r.started_tick,
         segment_index: r.segment_index,
         progress_ticks: r.progress_ticks,
+        loot_bag: r.loot_bag.iter().map(|i| i.id).collect(),
+        gold_copper: r.gold_copper,
+        kills: r.kills,
     });
     Snapshot {
         tick: state.tick,
