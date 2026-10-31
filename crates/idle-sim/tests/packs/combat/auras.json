@@ -14,6 +14,6 @@
     { "id": "aura:test.dormant", "name": "Dormant", "kind": "hidden", "scope": "combat", "duration_ticks": 100000,
       "modifiers": [{ "flag": { "flag": "inactive" } }] },
     { "id": "aura:test.rally", "name": "Rally", "kind": "hidden", "scope": "combat", "duration_ticks": 100000,
-      "triggers": [{ "on": "on_combat_start", "effects": [{ "apply_aura": { "aura": "aura:test.haste", "on": "caster" } }, "taunt"] }] }
+      "triggers": [{ "on": "on_combat_start", "effects": [{ "apply_aura": { "aura": "aura:test.haste", "on": "caster" } }, { "conditional": { "condition": "always", "then": [] } }] }] }
   ]
 }

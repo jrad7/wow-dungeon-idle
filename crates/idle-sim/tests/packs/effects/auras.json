@@ -37,6 +37,8 @@
     { "id": "aura:test.grateful", "name": "Grateful", "kind": "hidden", "scope": "combat", "duration_ticks": 300,
       "triggers": [{ "on": "on_healed", "effects": [{ "apply_aura": { "aura": "aura:test.once", "on": "caster" } }] }] },
     { "id": "aura:test.keen", "name": "Keen", "kind": "hidden", "scope": "combat", "duration_ticks": 300,
-      "triggers": [{ "on": "on_crit", "effects": [{ "apply_aura": { "aura": "aura:test.once" } }] }] }
+      "triggers": [{ "on": "on_crit", "effects": [{ "apply_aura": { "aura": "aura:test.once" } }] }] },
+    { "id": "aura:test.calm", "name": "Calm", "kind": "buff", "scope": "combat", "duration_ticks": 300,
+      "modifiers": [{ "threat_mod": { "bp": -3000 } }] }
   ]
 }

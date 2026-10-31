@@ -84,7 +84,7 @@ run, guild, progression, loot, policy, offline, save).
   `variance_factor`, `crit_chance`, `mitigate`; `[COMBAT-030]`–`[COMBAT-032]`);
   `unit` (`Unit` with `source`, `row`, `base`/`gear` for recomposition,
   merged `gambits`, `basic_attack`, `forced_target`, `cast_targets`;
-  `UnitState`, `AuraInstance`, `Combat { units, started }`); `setup::start(ctx,
+  `UnitState`, `AuraInstance`, `Combat { units, started, threat }`); `setup::start(ctx,
   party: &[Member], pack, enemy_auras)` (§3.11: party ids then pack ids,
   creature level from `encounter`, permanent auras talents → traits → items,
   run auras (each hero's, and `enemy_auras` on every creature), pack
@@ -98,8 +98,15 @@ run, guild, progression, loot, policy, offline, save).
   damage via `effects::damage`); `select::select` (the gambit walk with
   `always` and the `self`/`highest_threat_enemy`/`all_*` selectors, basic
   attack fallback; the full libraries are 1.4.3); `targeting::default_enemy`
-  (forced target, else highest armor; threat is 1.4.2); `tick` (step 3b:
-  `auras::tick` → `resources::regen` → `atb::act` per unit in id order; debug
+  (§3.7 for enemies: forced target, else highest threat above 0, else
+  highest armor; party units take the lowest-id enemy, `[COMBAT-052]`);
+  `threat` (task 1.4.2, §3.7: `ThreatTable` per (enemy, party) pair, ≥ 0,
+  `drop_unit`; `on_damage` = amount × `threat_bp` × role/`ThreatMod`
+  multiplier, `on_heal` = HP restored × `heal_threat_bp` split over living
+  active enemies, `taunt`, `modify`; `flush` emits one `ThreatChanged` per
+  changed pair at the end of the tick, `[COMBAT-050]`, `[COMBAT-051]`);
+  `tick` (step 3b: `auras::tick` → `resources::regen` → `atb::act` per unit
+  in id order → `threat::flush`; debug
   builds assert cached stats equal a fresh compose, `[COMBAT-003]`) and
   `system` (runs `tick` on `Run.combat`). `Run.combat` is `#[serde(skip)]`
   until task 1.8.1 saves it as id strings, so `state_hash` does not cover a
@@ -109,8 +116,9 @@ run, guild, progression, loot, policy, offline, save).
   attacker, school, trigger depth; `[ABIL-010]`, `[ABIL-011]`); damage and
   heal draw variance then crit from `combat` every time (`[COMBAT-032]`),
   apply immunity and absorbs (oldest shield first), report overkill and
-  overheal. `Taunt`/`ModifyThreat` (1.4.2), `Conditional` (1.4.3), and
-  `Summon` return `EffectError::Unsupported { task }`. `auras::{apply,
+  overheal; party damage/heal add threat and `Taunt`/`ModifyThreat` change
+  it through `combat::threat`; `Flee` drops the unit's threat rows.
+  `Conditional` (1.4.3) and `Summon` return `EffectError::Unsupported { task }`. `auras::{apply,
   remove, absorb}` (stack rules, `unique_group`, instance cap, dispel);
   `modifiers::sum` and its typed queries (`[ABIL-027]`, once per stack);
   task 1.3.3's aura engine: `auras::apply_to` (holder-agnostic core;

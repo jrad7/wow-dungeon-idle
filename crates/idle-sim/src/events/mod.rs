@@ -116,6 +116,13 @@ pub enum EventKind {
         delta: i32,
         now: u32,
     },
+    /// Enemy `unit`'s threat on party unit `target` is now `now`; at most
+    /// one per pair per tick (`[COMBAT-051]`).
+    ThreatChanged {
+        unit: UnitId,
+        target: UnitId,
+        now: i64,
+    },
     CastInterrupted {
         unit: UnitId,
     },

@@ -11,10 +11,12 @@
 //! on it, then `OnHit` (and `OnCrit`) on a source that hit another unit;
 //! a heal fires `OnHealed`; both then check `OnHpBelowBp` (task 1.3.3, [`triggers`]).
 //!
-//! Not here yet, by task: threat from damage/heal, `Taunt`, `ModifyThreat`
-//! (1.4.2); Rage from damage (1.4.1); `Conditional`, whose condition
-//! library is spec 04's gambit library (1.4.3). Those variants return
-//! [`EffectError::Unsupported`] rather than doing nothing silently.
+//! Party damage and healing add threat, and `Taunt`/`ModifyThreat` change
+//! it, through `combat::threat` (task 1.4.2); a fleeing unit drops its rows.
+//!
+//! Not here yet: `Conditional`, whose condition library is spec 04's
+//! gambit library (task 1.4.3). It returns [`EffectError::Unsupported`]
+//! rather than doing nothing silently.
 
 use idle_content::abilities::{Effect, Scaling, UnitFlag, Who};
 use idle_content::common::{DamageKind, Resource, Role, School};
@@ -23,8 +25,8 @@ use idle_content::key::AbilityKey;
 use super::triggers::{self, Fired};
 use super::{EffectCtx, auras, modifiers};
 use crate::combat::formulas::{self, Inputs};
-use crate::combat::resources;
 use crate::combat::unit::{Power, Team, Unit, UnitState};
+use crate::combat::{resources, threat};
 use crate::events::EventKind;
 use crate::rng::Stream;
 use crate::state::UnitId;
@@ -161,12 +163,12 @@ pub(crate) fn execute(
             coef_bp,
             scaling,
             crit_bonus_bp,
-            threat_bp: _,
+            threat_bp,
         } => {
             for &t in &scope.targets {
                 if alive(ctx, t) {
                     let base = Hit::new(*flat, *coef_bp, *scaling, *crit_bonus_bp, scope);
-                    damage(ctx, scope, t, *school, *kind, base)?;
+                    damage(ctx, scope, t, *school, *kind, base, *threat_bp)?;
                 }
             }
             Ok(())
@@ -262,6 +264,7 @@ pub(crate) fn execute(
                 if !cannot && let Some(u) = ctx.combat.unit_mut(t) {
                     u.state = UnitState::Fled;
                     ctx.events.emit(ctx.now, EventKind::UnitFled { unit: t });
+                    ctx.combat.threat.drop_unit(t);
                 }
             }
             Ok(())
@@ -316,8 +319,18 @@ pub(crate) fn execute(
             Ok(())
         }
         Effect::Conditional { .. } => unsupported("conditional", "1.4.3"),
-        Effect::Taunt => unsupported("taunt", "1.4.2"),
-        Effect::ModifyThreat { .. } => unsupported("modify_threat", "1.4.2"),
+        Effect::Taunt => {
+            for &t in &scope.targets {
+                threat::taunt(ctx, scope.caster, t);
+            }
+            Ok(())
+        }
+        Effect::ModifyThreat { on, op } => {
+            for t in resolve_who(ctx, *on, scope) {
+                threat::modify(ctx, scope.caster, t, *op);
+            }
+            Ok(())
+        }
         Effect::Summon { .. } => unsupported("summon", "the `summons` feature (spec 05 §9)"),
     }
 }
@@ -393,8 +406,8 @@ fn inputs(
     i
 }
 
-/// Spec 04 §3.5 for one target: formula, immunity, absorbs, HP; then
-/// waking, triggers, and the HP-threshold check.
+/// Spec 04 §3.5 for one target: formula, immunity, absorbs, HP, rage,
+/// threat (§3.6, §3.7); then waking, triggers, and the HP-threshold check.
 fn damage(
     ctx: &mut EffectCtx<'_>,
     scope: &Scope,
@@ -402,6 +415,7 @@ fn damage(
     school: School,
     kind: DamageKind,
     hit: Hit,
+    threat_bp: i32,
 ) -> Result<(), EffectError> {
     let source = scope.caster;
     let mut i = inputs(ctx, source, kind, hit, |c, src| {
@@ -445,6 +459,8 @@ fn damage(
     );
     // Spec 04 §3.6: rage from the damage that reached HP.
     resources::rage_from_damage(ctx, source, target, dealt);
+    // Spec 04 §3.7: threat from the damage the event reports.
+    threat::on_damage(ctx, source, target, dealt, threat_bp);
     if amount <= 0 {
         return Ok(());
     }
@@ -518,6 +534,8 @@ fn heal(
             hp,
         },
     );
+    // Spec 04 §3.7: healing threat counts the HP restored, not the overheal.
+    threat::on_heal(ctx, source, after - before);
     let depth = scope.trigger_depth();
     triggers::hp_changed(ctx, target, depth)?;
     triggers::fire(ctx, target, Fired::Healed, None, depth)

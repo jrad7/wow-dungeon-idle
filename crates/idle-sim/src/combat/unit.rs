@@ -16,6 +16,7 @@ use idle_content::common::{BaseStats, Resource, Role};
 use idle_content::key::{AbilityKey, AuraKey, CreatureKey, GambitListKey, SpecKey, TraitKey};
 use idle_content::run::Row;
 
+use crate::combat::threat::ThreatTable;
 pub use crate::state::Team;
 use crate::state::{Tick, UnitId};
 use crate::stats::{StatAdds, StatBlock};
@@ -128,7 +129,7 @@ pub struct Unit {
     pub basic_attack: AbilityKey,
     /// Sorted by `(priority, insertion order)` (spec 04 §3.8).
     pub gambits: Vec<UnitGambit>,
-    /// Set by `Taunt` (task 1.4.2): this enemy attacks the unit until the tick.
+    /// Set by `Taunt`: this enemy attacks the unit while `now <` the tick.
     pub forced_target: Option<(UnitId, Tick)>,
     /// The targets chosen when the current cast started; resolved at its end.
     pub cast_targets: Vec<UnitId>,
@@ -164,6 +165,8 @@ pub struct Combat {
     pub units: Vec<Unit>,
     /// The tick `combat::setup::start` ran (`combat_tick_gte`, regen timers).
     pub started: Tick,
+    /// Spec 04 §3.7 (`[COMBAT-050]`).
+    pub threat: ThreatTable,
 }
 
 impl Combat {

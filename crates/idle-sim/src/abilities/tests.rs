@@ -113,6 +113,7 @@ fn world() -> World {
         combat: Combat {
             units: vec![tank, healer, unit(2, Team::Enemy), unit(3, Team::Enemy)],
             started: Tick(0),
+            threat: Default::default(),
         },
         rng: Rng::new(7),
         events: EventBuffer::default(),
@@ -787,17 +788,165 @@ fn trigger_ability_targets_and_recursion_guard() {
     assert_eq!(damage_events(&w.drain()).len(), max + 1);
 }
 
-// Taunt and threat effects wait for the threat table (task 1.4.2).
-#[test]
-fn threat_effects_are_explicitly_unsupported() {
-    let mut w = world();
-    assert_eq!(
-        w.run(&Effect::Taunt, 0, &[2]),
-        Err(EffectError::Unsupported {
-            effect: "taunt",
-            task: "1.4.2"
+/// The `(source, target, amount)` of every `Damage` or `Heal` event.
+fn amounts(events: &[EventKind]) -> Vec<(u32, u32, i64)> {
+    events
+        .iter()
+        .filter_map(|e| match e {
+            EventKind::Damage {
+                source,
+                target,
+                amount,
+                ..
+            } => Some((source.0, target.0, i64::from(*amount))),
+            EventKind::Heal {
+                source,
+                target,
+                amount,
+                overheal,
+                ..
+            } => Some((source.0, target.0, i64::from(*amount - *overheal))),
+            _ => None,
         })
-    );
+        .collect()
+}
+
+fn threat(w: &World, enemy: u32, party: u32) -> i64 {
+    w.combat.threat.get(UnitId(enemy), UnitId(party))
+}
+
+// [COMBAT-050] Spec 04 §3.7: party damage adds `amount × threat_bp ×
+// threat_mult_bp / 10000²`; the tank's role multiplier is 13000, a
+// `ThreatMod` aura scales it; enemy damage and friendly fire add nothing.
+#[test]
+fn damage_threat_uses_role_effect_and_aura_multipliers() {
+    let mut w = world();
+    let sunder = Effect::Damage {
+        school: School::Physical,
+        kind: DamageKind::Melee,
+        flat: 50,
+        coef_bp: 0,
+        scaling: Scaling::AttackPower,
+        crit_bonus_bp: 0,
+        threat_bp: 20000,
+    };
+    w.run(&sunder, 0, &[2]).unwrap();
+    let (_, _, a) = amounts(&w.drain())[0];
+    assert_eq!(threat(&w, 2, 0), a * 20000 * 13000 / 100_000_000);
+
+    // Healer role (10000) with no aura: threat = amount.
+    w.run(&dmg(School::Holy, DamageKind::Spell, 50, 0), 1, &[3])
+        .unwrap();
+    let (_, _, b) = amounts(&w.drain())[0];
+    assert_eq!(threat(&w, 3, 1), b);
+
+    // ThreatMod −30% on the tank: 13000 × 7000 / 10000 = 9100.
+    w.give(0, "aura:test.calm");
+    let before = threat(&w, 3, 0);
+    w.run(&dmg(School::Physical, DamageKind::Melee, 50, 0), 0, &[3])
+        .unwrap();
+    let (_, _, c) = amounts(&w.drain())[0];
+    assert_eq!(threat(&w, 3, 0) - before, c * 9100 / 10000);
+
+    // Enemy hitting the party and the party hitting itself: no rows.
+    let rows = w.combat.threat.clone();
+    w.run(&dmg(School::Physical, DamageKind::Melee, 50, 0), 2, &[0])
+        .unwrap();
+    w.run(&dmg(School::Physical, DamageKind::Melee, 50, 0), 0, &[1])
+        .unwrap();
+    assert_eq!(w.combat.threat, rows);
+}
+
+// [COMBAT-050] Spec 04 §3.7 + Done criterion of task 1.4.2: healing threat
+// is split across every living enemy, `effective × 5000 / 10000 / count`,
+// counting HP restored and not the overheal; an inactive enemy gets none.
+#[test]
+fn healer_threat_splits_across_living_enemies() {
+    let mut w = world();
+    w.um(0).hp = 500;
+    w.run(&heal(301, 0), 1, &[0]).unwrap();
+    let (_, _, h) = amounts(&w.drain())[0];
+    assert!(h > 0 && h < 500);
+    assert_eq!(threat(&w, 2, 1), h * 5000 / 10000 / 2);
+    assert_eq!(threat(&w, 3, 1), h * 5000 / 10000 / 2);
+
+    // An overheal: the tank is 10 HP short, so 10 HP of threat budget.
+    w.um(0).hp = 990;
+    let (t2, t3) = (threat(&w, 2, 1), threat(&w, 3, 1));
+    w.run(&heal(301, 0), 1, &[0]).unwrap();
+    assert_eq!(amounts(&w.drain())[0].2, 10);
+    assert_eq!((threat(&w, 2, 1) - t2, threat(&w, 3, 1) - t3), (2, 2));
+
+    // Enemy 3 benched: all of it goes to enemy 2.
+    w.um(3).inactive = true;
+    w.um(0).hp = 500;
+    let t2 = threat(&w, 2, 1);
+    w.run(&heal(301, 0), 1, &[0]).unwrap();
+    let (_, _, h) = amounts(&w.drain())[0];
+    assert_eq!(threat(&w, 2, 1) - t2, h * 5000 / 10000);
+    assert_eq!(threat(&w, 3, 1), t3 + 2);
+}
+
+// [COMBAT-050] Spec 04 §3.7 + Done criterion of task 1.4.2: Taunt sets the
+// taunter to the top threat × 11000 / 10000 and forces the enemy onto it
+// for `taunt_ticks` (30).
+#[test]
+fn taunt_takes_top_threat_plus_ten_percent_and_forces_the_target() {
+    let mut w = world();
+    w.combat.threat.set(UnitId(2), UnitId(1), 1000);
+    w.combat.threat.set(UnitId(2), UnitId(0), 200);
+    w.run(&Effect::Taunt, 0, &[2]).unwrap();
+    assert_eq!(threat(&w, 2, 0), 1100);
+    assert_eq!(threat(&w, 2, 1), 1000);
+    assert_eq!(w.u(2).forced_target, Some((UnitId(0), Tick(130))));
+    // On an empty table the taunter gets 0 threat but still the force.
+    w.run(&Effect::Taunt, 0, &[3]).unwrap();
+    assert_eq!(threat(&w, 3, 0), 0);
+    assert_eq!(w.u(3).forced_target, Some((UnitId(0), Tick(130))));
+    // An enemy cannot taunt the party.
+    w.run(&Effect::Taunt, 2, &[0]).unwrap();
+    assert_eq!(w.u(0).forced_target, None);
+}
+
+// [COMBAT-050] spec 05 §3 `ModifyThreat` (Gouge, Distracting Pain): an
+// enemy caster sets or scales its own row for the target; the value never
+// goes below 0; a same-side pair is ignored.
+#[test]
+fn modify_threat_sets_and_scales_the_casters_row() {
+    use idle_content::abilities::ThreatOp;
+    let mut w = world();
+    w.combat.threat.set(UnitId(2), UnitId(0), 1000);
+    w.combat.threat.set(UnitId(3), UnitId(0), 1000);
+    let op = |op| Effect::ModifyThreat {
+        on: Who::Target,
+        op,
+    };
+    w.run(&op(ThreatOp::ScaleBp(5000)), 2, &[0]).unwrap();
+    assert_eq!((threat(&w, 2, 0), threat(&w, 3, 0)), (500, 1000));
+    w.run(&op(ThreatOp::ScaleBp(-5000)), 2, &[0]).unwrap();
+    assert_eq!(threat(&w, 2, 0), 0);
+    w.run(&op(ThreatOp::Set(0)), 3, &[0]).unwrap();
+    assert_eq!(threat(&w, 3, 0), 0);
+    // A party caster names the enemy: its own row on that enemy.
+    w.run(&op(ThreatOp::Set(70)), 1, &[3]).unwrap();
+    assert_eq!(threat(&w, 3, 1), 70);
+    let rows = w.combat.threat.clone();
+    w.run(&op(ThreatOp::Set(999)), 0, &[1]).unwrap();
+    assert_eq!(w.combat.threat, rows);
+}
+
+// [COMBAT-050] A fleeing unit drops its rows on both sides.
+#[test]
+fn flee_drops_threat_rows() {
+    let mut w = world();
+    for (e, p) in [(2, 0), (2, 1), (3, 0), (3, 1)] {
+        w.combat.threat.set(UnitId(e), UnitId(p), 10);
+    }
+    w.run(&Effect::Flee { on: Who::Caster }, 1, &[]).unwrap();
+    w.run(&Effect::Flee { on: Who::Caster }, 3, &[]).unwrap();
+    let rows: Vec<(UnitId, i64)> = w.combat.threat.row(UnitId(2)).collect();
+    assert_eq!(rows, [(UnitId(0), 10)]);
+    assert_eq!(w.combat.threat.row(UnitId(3)).count(), 0);
 }
 
 // [ABIL-030] [COMBAT-040] execute: checks, pays the % mana cost, starts
@@ -919,7 +1068,7 @@ fn hp_stays_in_bounds() {
 }
 
 // Every ability in content/base resolves on the synthetic combat, except
-// the threat effects deferred to task 1.4.2 (taunts).
+// `Conditional` effects, deferred to task 1.4.3.
 #[test]
 fn every_content_ability_resolves() {
     use idle_content::abilities::{Side, Targeting};
@@ -955,7 +1104,7 @@ fn every_content_ability_resolves() {
         }
     }
     assert!(
-        unsupported.iter().all(|(_, _, task)| *task == "1.4.2"),
+        unsupported.iter().all(|(_, _, task)| *task == "1.4.3"),
         "{unsupported:?}"
     );
 }

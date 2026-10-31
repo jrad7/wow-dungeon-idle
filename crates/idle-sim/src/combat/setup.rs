@@ -16,6 +16,7 @@ use idle_content::run::Row;
 
 use crate::abilities::triggers::{self, Fired};
 use crate::abilities::{EffectCtx, EffectError, auras};
+use crate::combat::threat::ThreatTable;
 use crate::combat::unit::{Combat, GambitSource, Team, Unit, UnitGambit, UnitSource, UnitState};
 use crate::events::{EventKind, UnitSpawn};
 use crate::rng::Stream;
@@ -243,6 +244,7 @@ pub(crate) fn start(
     *ctx.combat = Combat {
         units,
         started: now,
+        threat: ThreatTable::default(),
     };
 
     // An effect error ends only that step; the rest of the start still runs

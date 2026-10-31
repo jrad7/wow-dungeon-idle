@@ -4,8 +4,9 @@
 //! `UnitId` order, `atb.fill` → `cast.resolve` | `ai.select` →
 //! `action.resolve` ([`atb::act`]) → `death.resolve` → victory/wipe check.
 //! Task 1.4.1 builds the fight ([`setup::start`]) and runs everything up to
-//! the actions; threat is task 1.4.2, the full gambit libraries 1.4.3,
-//! death and the end of the fight 1.4.4.
+//! the actions; task 1.4.2 the threat table ([`threat`]), flushed as
+//! `ThreatChanged` at the end of the tick; the full gambit libraries are
+//! 1.4.3, death and the end of the fight 1.4.4.
 
 pub(crate) mod atb;
 pub(crate) mod formulas;
@@ -14,6 +15,7 @@ pub(crate) mod select;
 #[allow(dead_code, reason = "the run system starts fights from task 1.5.1")]
 pub(crate) mod setup;
 pub(crate) mod targeting;
+pub(crate) mod threat;
 #[allow(dead_code, reason = "built by `setup`, which runs from task 1.5.1")]
 pub(crate) mod unit;
 
@@ -55,6 +57,7 @@ pub(crate) fn tick(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
         let id = ctx.combat.units[i].id;
         keep(atb::act(ctx, id));
     }
+    threat::flush(&mut ctx.combat.threat, ctx.events, ctx.now);
     #[cfg(debug_assertions)]
     debug_check_stats(ctx);
     first

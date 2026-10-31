@@ -436,7 +436,7 @@ fn combat_start_triggers_all_run_despite_an_error() {
     assert!(matches!(
         r,
         Err(EffectError::Unsupported {
-            effect: "taunt",
+            effect: "conditional",
             ..
         })
     ));
@@ -817,4 +817,85 @@ fn game_tick_runs_the_fight() {
             .any(|e| e.kind == filled(0) && e.tick == Tick(14)),
         "{events:#?}"
     );
+}
+
+// [COMBAT-050] [COMBAT-052] Spec 04 §3.7 `pick_enemy_target`: armor on an
+// empty table; then the highest threat (ties to the lowest id); a taunt
+// forces the enemy for `taunt_ticks`, after which the taunter still leads
+// with top × 110%. The party side never reads threat.
+#[test]
+fn enemy_targets_follow_threat_and_taunt() {
+    use super::targeting::default_enemy;
+    use crate::abilities::effects::{self, Scope};
+    use idle_content::abilities::Effect;
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let party = [
+        member(&db, "spec:mage.fire", 1, &[]),
+        member(&db, "spec:priest.holy", 1, &[]),
+        warrior(&db, &[]),
+    ];
+    w.start(&party, "pack:test.rabble");
+    let pick = |w: &mut World, e: u32| default_enemy(&w.db, &w.combat, UnitId(e), w.now);
+    assert_eq!(pick(&mut w, 3), Some(UnitId(2)), "armor opener");
+
+    w.combat.threat.set(UnitId(3), UnitId(0), 400);
+    w.combat.threat.set(UnitId(3), UnitId(1), 400);
+    w.combat.threat.set(UnitId(3), UnitId(2), 100);
+    assert_eq!(pick(&mut w, 3), Some(UnitId(0)), "tie to the lowest id");
+    assert_eq!(pick(&mut w, 4), Some(UnitId(2)), "enemy 4 has no table yet");
+    // The party's default stays the lowest-id enemy whatever the table says.
+    w.combat.threat.set(UnitId(4), UnitId(0), 9999);
+    assert_eq!(pick(&mut w, 0), Some(UnitId(3)));
+
+    let scope = Scope::new(UnitId(2), vec![UnitId(3)], School::Physical);
+    effects::execute(&mut w.ctx(), &Effect::Taunt, &scope).unwrap();
+    assert_eq!(w.combat.threat.get(UnitId(3), UnitId(2)), 440);
+    // Mage pulls ahead during the taunt: the force holds until tick 130.
+    w.combat.threat.set(UnitId(3), UnitId(0), 1000);
+    w.now = Tick(START.0 + 29);
+    assert_eq!(pick(&mut w, 3), Some(UnitId(2)));
+    w.now = Tick(START.0 + 30);
+    assert_eq!(pick(&mut w, 3), Some(UnitId(0)));
+    // A dead or fled taunter breaks the force at once.
+    w.combat.threat.set(UnitId(3), UnitId(0), 0);
+    w.now = Tick(START.0 + 1);
+    w.combat.unit_mut(UnitId(2)).unwrap().state = UnitState::Fled;
+    assert_eq!(pick(&mut w, 3), Some(UnitId(1)));
+}
+
+// [COMBAT-051] Over a real fight, `ThreatChanged` comes at most once per
+// (enemy, party) pair per tick, at the end of the tick, with the value the
+// table holds then; every value is ≥ 0 ([COMBAT-050]).
+#[test]
+fn threat_changes_coalesce_per_pair_per_tick() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let party = [
+        member(&db, "spec:mage.fire", 13, &[]),
+        member(&db, "spec:priest.holy", 13, &[]),
+        member(&db, "spec:warrior.protection", 13, &[]),
+    ];
+    w.start(&party, "pack:test.rabble");
+    w.drain();
+    let mut seen = std::collections::BTreeSet::new();
+    let mut count = 0;
+    for _ in 0..300 {
+        w.run_to(w.now.0 + 1);
+        let events = w.drain();
+        let mut after_threat = false;
+        for e in &events {
+            match e.kind {
+                EventKind::ThreatChanged { unit, target, now } => {
+                    assert!(seen.insert((e.tick, unit, target)), "{e:?} twice");
+                    assert!(now >= 0);
+                    assert_eq!(w.combat.threat.get(unit, target), now);
+                    after_threat = true;
+                    count += 1;
+                }
+                _ => assert!(!after_threat, "{e:?} after the flush"),
+            }
+        }
+    }
+    assert!(count > 0, "the party generated threat");
 }
