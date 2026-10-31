@@ -242,3 +242,40 @@ fn trace_attributes_every_draw() {
     assert_eq!(a, b);
     assert_eq!(crate::hash::digest(&a), crate::hash::digest(&b));
 }
+
+// [SIM-020] Saved form (spec 03 change log, 2026-10-30 item 4): a map from
+// stream name to `{state, increment}`, nothing else.
+#[test]
+fn saved_form_is_name_to_state_map() {
+    let v = serde_json::to_value(Rng::new(5)).unwrap();
+    let map = v.as_object().expect("a map");
+    let keys: Vec<_> = map.keys().map(String::as_str).collect();
+    let mut names = Stream::ALL.map(Stream::name);
+    names.sort_unstable();
+    assert_eq!(keys, names);
+    for g in map.values() {
+        let g = g.as_object().unwrap();
+        assert_eq!(g.len(), 2, "{g:?}");
+        assert!(g["state"].is_u64() && g["increment"].as_u64().unwrap() % 2 == 1);
+    }
+}
+
+// [SIM-020] A save without every stream is rejected at load instead of
+// panicking at the first draw from the missing one.
+#[test]
+fn load_rejects_missing_stream() {
+    let mut v = serde_json::to_value(Rng::new(5)).unwrap();
+    v.as_object_mut().unwrap().remove("loot");
+    let err = serde_json::from_value::<Rng>(v).unwrap_err();
+    assert!(err.to_string().contains("loot"), "{err}");
+}
+
+// [SIM-020] An even increment is not a PCG generator (`state = increment = 0`
+// yields 0 forever, so `roll_bp` would redraw forever); reject it at load.
+#[test]
+fn load_rejects_even_increment() {
+    let mut v = serde_json::to_value(Rng::new(5)).unwrap();
+    v["loot"] = serde_json::json!({"state": 0, "increment": 0});
+    let err = serde_json::from_value::<Rng>(v).unwrap_err();
+    assert!(err.to_string().contains("loot"), "{err}");
+}

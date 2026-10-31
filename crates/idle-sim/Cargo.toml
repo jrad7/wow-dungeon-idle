@@ -11,7 +11,7 @@ blake3 = { version = "1.8.7", default-features = false, features = ["pure"] }
 idle-content.workspace = true
 # Named RNG streams (spec 03 §4 [SIM-020], [ARCH-062]); no OS entropy.
 rand_core = { version = "0.10.1", default-features = false }
-rand_pcg = { version = "0.10.2", default-features = false, features = ["serde"] }
+rand_pcg = { version = "0.10.2", default-features = false }
 serde = { version = "1", features = ["derive"] }
 # Canonical JSON for hashing: without `preserve_order`, `Value` maps sort
 # their keys ([TEST-020]).

@@ -14,8 +14,9 @@
 //! through the helpers below, each of which takes a `purpose` so a draw can
 //! be attributed (`[SIM-021]`, `[SIM-022]`); with the `sim-trace` feature
 //! the helpers record `(stream, purpose, result)` in [`Rng::drain_trace`].
-//! Raw `rand_core::Rng` calls and `Pcg32::new` are banned in `clippy.toml`;
-//! only the three functions here that need them carry an `allow`.
+//! Raw `rand_core` draws and every way to seed, rebuild, or jump a generator
+//! are banned in `clippy.toml` (probes in `tests/lint-fence/rand_*.rs`);
+//! only the four functions here that need them carry an `allow`.
 //!
 //! Draws are unbiased (rejection sampling) and use integers only, so they
 //! are identical on every target.
@@ -111,14 +112,76 @@ fn le_u64(bytes: &[u8]) -> u64 {
     u64::from_le_bytes(a)
 }
 
-/// All streams of one game (`GameState.rng`). Saved and hashed; the trace
-/// is not.
+/// All streams of one game (`GameState.rng`). Saved and hashed as a map from
+/// stream name to [`SavedStream`]; the trace is not saved. Loading checks
+/// that every stream is present and valid, so a draw never finds one
+/// missing or degenerate.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(into = "BTreeMap<Stream, SavedStream>")]
+#[serde(try_from = "BTreeMap<Stream, SavedStream>")]
 pub struct Rng {
     streams: BTreeMap<Stream, Pcg32>,
     #[cfg(feature = "sim-trace")]
-    #[serde(skip)]
     trace: Trace,
+}
+
+/// One saved stream: the PCG state and its increment (always odd).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SavedStream {
+    pub state: u64,
+    pub increment: u64,
+}
+
+/// Why a saved `GameState.rng` was rejected.
+#[derive(thiserror::Error, Debug, PartialEq, Eq)]
+pub enum RngLoadError {
+    #[error("rng: stream `{0}` is missing")]
+    MissingStream(&'static str),
+    #[error("rng: stream `{0}` has an even increment, which is not a PCG generator")]
+    EvenIncrement(&'static str),
+}
+
+impl From<Rng> for BTreeMap<Stream, SavedStream> {
+    fn from(rng: Rng) -> Self {
+        rng.streams
+            .into_iter()
+            .map(|(s, g)| {
+                let saved = SavedStream {
+                    state: g.state(),
+                    // `from_state` stores `stream << 1 | 1`; every Pcg32 has
+                    // an odd increment, so this is the stored one.
+                    increment: (g.stream() << 1) | 1,
+                };
+                (s, saved)
+            })
+            .collect()
+    }
+}
+
+impl TryFrom<BTreeMap<Stream, SavedStream>> for Rng {
+    type Error = RngLoadError;
+
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "the one place that rebuilds a saved generator [SIM-020]"
+    )]
+    fn try_from(saved: BTreeMap<Stream, SavedStream>) -> Result<Self, Self::Error> {
+        let mut streams = BTreeMap::new();
+        for s in Stream::ALL {
+            let g = saved.get(&s).ok_or(RngLoadError::MissingStream(s.name()))?;
+            if g.increment % 2 == 0 {
+                return Err(RngLoadError::EvenIncrement(s.name()));
+            }
+            // Exact rebuild: `from_state` does not step, and stores
+            // `(increment >> 1) << 1 | 1 == increment`.
+            streams.insert(s, Pcg32::from_state(g.state, g.increment >> 1));
+        }
+        Ok(Self {
+            streams,
+            #[cfg(feature = "sim-trace")]
+            trace: Trace::default(),
+        })
+    }
 }
 
 impl Rng {
