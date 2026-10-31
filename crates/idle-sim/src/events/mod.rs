@@ -241,7 +241,9 @@ fn merge_into(later: &mut EventKind, earlier: &EventKind) -> bool {
         }
         (
             EventKind::ResourceChanged {
-                unit, delta, now: _
+                unit,
+                delta,
+                now: _,
             },
             EventKind::ResourceChanged {
                 unit: u2,
@@ -259,7 +261,8 @@ fn merge_into(later: &mut EventKind, earlier: &EventKind) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::state::ChoiceId;
+    use crate::state::{ChoiceId, UnitId};
+    use idle_content::common::School;
 
     fn resolved(n: u64) -> EventKind {
         EventKind::ChoiceResolved {
@@ -288,6 +291,55 @@ mod tests {
             [(Tick(1), 2), (Tick(2), 0)]
         );
         assert!(buf.pending().is_empty());
+    }
+
+    fn hit(source: u32, amount: u32, hp: u32) -> EventKind {
+        EventKind::Damage {
+            source: UnitId(source),
+            target: UnitId(9),
+            amount,
+            school: School::Fire,
+            crit: source == 2,
+            absorbed: 1,
+            overkill: 0,
+            hp,
+        }
+    }
+
+    // [SIM-053] coalescing merges same-key events into the last one's
+    // place, keeps other keys and the events before the mark, and renumbers seq.
+    #[test]
+    fn coalesce_merges_into_the_last_occurrence() {
+        let mut buf = EventBuffer::default();
+        buf.emit(Tick(3), resolved(1));
+        let mark = buf.mark();
+        buf.emit(Tick(3), hit(1, 10, 90));
+        buf.emit(Tick(3), hit(2, 5, 85));
+        buf.emit(Tick(3), hit(1, 10, 75));
+        buf.coalesce(mark);
+        buf.emit(Tick(3), resolved(2));
+        let got: Vec<_> = buf.drain().into_iter().map(|e| (e.seq, e.kind)).collect();
+        assert_eq!(
+            got,
+            [
+                (0, resolved(1)),
+                (1, hit(2, 5, 85)),
+                (
+                    2,
+                    EventKind::Damage {
+                        source: UnitId(1),
+                        target: UnitId(9),
+                        amount: 20,
+                        school: School::Fire,
+                        crit: false,
+                        absorbed: 2,
+                        overkill: 0,
+                        hp: 75,
+                    }
+                ),
+                (3, resolved(2)),
+            ]
+        );
     }
 
     // [SIM-051] events are serde data (JSON lines in the headless CLI).

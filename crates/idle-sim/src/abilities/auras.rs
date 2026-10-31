@@ -166,7 +166,16 @@ pub(crate) fn apply_outside(
     stacks: u8,
     now: Tick,
 ) -> Applied {
-    apply_to(content, list, aura, stacks, None, None, Power::default(), now)
+    apply_to(
+        content,
+        list,
+        aura,
+        stacks,
+        None,
+        None,
+        Power::default(),
+        now,
+    )
 }
 
 fn power_of(unit: &Unit) -> Power {

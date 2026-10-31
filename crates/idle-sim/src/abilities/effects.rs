@@ -475,7 +475,12 @@ fn damage(
 /// Spec 04 §3.5 healing for one target; full-HP targets still get the
 /// event, all of it as `overheal` (`[ABIL-014]`). Then `OnHealed` and the
 /// HP-threshold check (a rise can reset an `OnHpBelowBp` latch).
-fn heal(ctx: &mut EffectCtx<'_>, scope: &Scope, target: UnitId, hit: Hit) -> Result<(), EffectError> {
+fn heal(
+    ctx: &mut EffectCtx<'_>,
+    scope: &Scope,
+    target: UnitId,
+    hit: Hit,
+) -> Result<(), EffectError> {
     let (source, school) = (scope.caster, scope.school);
     let mut i = inputs(ctx, source, DamageKind::Heal, hit, |c, src| {
         modifiers::healing_done(c.content, src)

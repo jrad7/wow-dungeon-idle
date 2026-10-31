@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.3.2)
+## Surface (tasks 1.2.1–1.3.3)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -36,7 +36,9 @@ run, guild, progression, loot, policy, offline, save).
   `CommandError`. Settings commands work; the rest pass the matrix and
   return `NotYetImplemented { task }` until their backlog task.
 - `events` — `Event { tick, seq, kind }`, `EventKind` (grows per system,
-  `[SIM-052]`), `EventBuffer::emit` (stamps tick + seq).
+  `[SIM-052]`), `EventBuffer::emit` (stamps tick + seq); crate-private
+  `mark`/`coalesce` merge one tick's repeated `Damage`/`Heal` per
+  (source, target, school) and `ResourceChanged` per unit (`[SIM-053]`).
 - `snapshot` — `Snapshot` and its views (`[SIM-054]`).
 - `rng` (task 1.2.2) — `Rng` (`GameState.rng`): the seven named `Pcg32`
   streams of spec 03 §4 (`Stream`), seeded by blake3 from
@@ -74,13 +76,15 @@ run, guild, progression, loot, policy, offline, save).
   `compose(base, gear, modifiers, tuning)` (adds before multipliers, one
   truncating factor per `StatMult` in list order; `AtbRate` feeds
   `speed_bp`, clamped; `[COMBAT-001]`), and `resize_pool` (`[COMBAT-002]`).
-  Callers pass the talent → trait → aura modifiers in order (task 1.3.3)
-  and cache the block on the unit (task 1.4.1, `[COMBAT-003]`).
+  `abilities::auras::stat_modifiers` builds that talent → trait → item →
+  aura list (stacks multiply amounts) and `auras::recompose` caches the
+  block on the unit (`[COMBAT-003]`).
 - `combat` (crate-private; task 1.3.2 part) — `formulas` (spec 04 §3.5:
   `damage`/`heal` as pure functions of `Inputs`, rolls passed in;
   `variance_factor`, `crit_chance`, `mitigate`; `[COMBAT-030]`–`[COMBAT-032]`)
-  and `unit` (`Unit`, `Team`, `UnitState`, `AuraInstance`, `Combat`: the
-  fields the effect engine needs; setup and saving are task 1.4.1).
+  and `unit` (`Unit` with `base`/`gear` for recomposition, `Team`,
+  `UnitState`, `AuraInstance` with periodic timer, `Power` snapshot and
+  `TriggerState`s, `Combat`; setup and saving are task 1.4.1).
 - `abilities` (crate-private, task 1.3.2) — spec 05. `effects::execute`
   interprets the closed `Effect` set against a `Scope` (caster, targets,
   attacker, school, trigger depth; `[ABIL-010]`, `[ABIL-011]`); damage and
@@ -90,6 +94,14 @@ run, guild, progression, loot, policy, offline, save).
   `Summon` return `EffectError::Unsupported { task }`. `auras::{apply,
   remove, absorb}` (stack rules, `unique_group`, instance cap, dispel);
   `modifiers::sum` and its typed queries (`[ABIL-027]`, once per stack);
+  task 1.3.3's aura engine: `auras::apply_to` (holder-agnostic core;
+  `apply_outside` for run holders, `[ABIL-050]`), `auras::tick` (periodic
+  with power snapshot and `scales_with_stacks`, `OnTick`, expiry with
+  `AuraExpired` + `OnExpire`, coalesced per unit; `[ABIL-020]`),
+  `attach_permanent`, `end_combat` (`[ABIL-023]`), `wake` (`Asleep`,
+  `[ABIL-060]`), and `triggers::{fire, hp_changed}` (chance, `once`,
+  cooldown, `OnHpBelowBp` latch, recursion guard; `[ABIL-024]`,
+  `[ABIL-025]`, `[ABIL-061]`). `Modifier::Gambit` waits for 1.4.3;
   `check`/`pay`/`resolve`/`execute` for an ability (`[ABIL-030]`: cost with
   `CostMod`, cooldown with `CooldownMod`, targeting).
 - `hash` — `Digest` (`blake3:<hex>`), `canonical_json`, `digest`,
@@ -101,7 +113,9 @@ fuzzed choices, player and auto-pick resolution), `src/stats/tests.rs` (spec 04
 conversion and composition examples, adds-before-multipliers property),
 `src/combat/formulas.rs` (one table row per §3.5 step), `src/abilities/tests.rs`
 (each effect on a synthetic combat, against content/base plus the
-`tests/packs/effects` layer; HP-bounds property over 3000 random hits), `src/tests.rs` (matrix in every phase, pause, system order,
+`tests/packs/effects` layer; HP-bounds property over 3000 random hits),
+`src/abilities/tests/engine.rs` (aura engine: periodic, expiry, triggers,
+boss phase by aura, coalescing, recomposition, scopes), `src/tests.rs` (matrix in every phase, pause, system order,
 snapshot purity, autosave), `tests/determinism.rs` (same script → same
 hashes, invalid command → unchanged hash). `just test-wasm` runs
 `tests/determinism.rs` natively and as `wasm32-wasip1` under Node

@@ -1003,3 +1003,5 @@ fn trigger_ability_needs_a_living_caster() {
     w.run(&nova, 3, &[2]).unwrap();
     assert!(damage_events(&w.drain()).is_empty());
 }
+
+mod engine;

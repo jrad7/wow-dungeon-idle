@@ -27,10 +27,18 @@ use crate::state::{Tick, UnitId};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Fired {
     /// The holder hit `victim` for more than 0.
-    Hit { victim: UnitId, school: School },
-    Crit { victim: UnitId },
+    Hit {
+        victim: UnitId,
+        school: School,
+    },
+    Crit {
+        victim: UnitId,
+    },
     /// `attacker` hit the holder for more than 0.
-    Damaged { attacker: UnitId, school: School },
+    Damaged {
+        attacker: UnitId,
+        school: School,
+    },
     Healed,
     /// HP crossed below an `OnHpBelowBp` threshold ([`hp_changed`] only).
     HpBelow,
