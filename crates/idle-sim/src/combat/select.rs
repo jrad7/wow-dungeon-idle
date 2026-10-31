@@ -51,7 +51,8 @@ fn resolve(ctx: &EffectCtx<'_>, me: &Unit, selector: &TargetSelector) -> Vec<Uni
 
 /// Shapes picked units to the ability's targeting (spec 04 §3.8): a
 /// single-target ability takes the first; a side ability given one unit
-/// expands to the whole side (both capped at `max`, lowest ids first).
+/// expands to the whole side. A `max` cap keeps the picked unit first and
+/// fills from the rest of the side in id order.
 fn fit(ctx: &EffectCtx<'_>, me: &Unit, targeting: Targeting, picked: Vec<UnitId>) -> Vec<UnitId> {
     match targeting {
         Targeting::SelfOnly => vec![me.id],
@@ -64,9 +65,13 @@ fn fit(ctx: &EffectCtx<'_>, me: &Unit, targeting: Targeting, picked: Vec<UnitId>
                     Side::Allies => me.team,
                     Side::Enemies => me.team.other(),
                 };
-                targeting::side(ctx.content, ctx.combat, me, team)
+                let rest: Vec<UnitId> = targeting::side(ctx.content, ctx.combat, me, team)
                     .map(|u| u.id)
-                    .collect()
+                    .filter(|id| !picked.contains(id))
+                    .collect();
+                let mut units = picked;
+                units.extend(rest);
+                units
             };
             if max > 0 {
                 units.truncate(usize::from(max));

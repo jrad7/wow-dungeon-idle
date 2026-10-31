@@ -85,9 +85,10 @@ run, guild, progression, loot, policy, offline, save).
   `unit` (`Unit` with `source`, `row`, `base`/`gear` for recomposition,
   merged `gambits`, `basic_attack`, `forced_target`, `cast_targets`;
   `UnitState`, `AuraInstance`, `Combat { units, started }`); `setup::start(ctx,
-  party: &[Member], pack)` (§3.11: party ids then pack ids, creature level
-  from `encounter`, permanent auras talents → traits → items, run auras,
-  pack `opening_auras` on the first pack unit, ATB start + `combat` jitter,
+  party: &[Member], pack, enemy_auras)` (§3.11: party ids then pack ids,
+  creature level from `encounter`, permanent auras talents → traits → items,
+  run auras (each hero's, and `enemy_auras` on every creature), pack
+  `opening_auras` on the first pack unit, ATB start + `combat` jitter,
   `CombatStarted`, `OnCombatStart`; `[COMBAT-020]`, `[COMBAT-074]`);
   `atb::act` (§3.4 one turn: fill, `AtbFilled` once, select, `pay`, instant
   `AbilityUsed` + resolve or `CastStarted`, cast end on still-valid targets

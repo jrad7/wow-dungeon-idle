@@ -55,7 +55,9 @@ fn per_tick(content: &ContentDb, unit: &mut Unit, kind: Resource) -> i64 {
     let base = match kind {
         Resource::Mana => {
             let bp = (i64::from(tuning.mana_regen_base_bp) + i64::from(unit.gear.regen_bp)).max(0);
-            let total = i64::from(unit.stats.resource_max) * bp + i64::from(unit.regen_carry);
+            let total = i64::from(unit.stats.resource_max)
+                .saturating_mul(bp)
+                .saturating_add(i64::from(unit.regen_carry));
             unit.regen_carry = u32::try_from(total % BP).unwrap_or(0);
             total / BP
         }

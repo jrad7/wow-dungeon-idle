@@ -24,11 +24,15 @@ pub fn fill_per_tick(atb_base_fill: u32, speed_bp: i32) -> u32 {
     u32::try_from(v).unwrap_or(u32::MAX)
 }
 
-/// `[ABIL-060]`: `Stunned`, `Asleep`, and `Feared` units take no actions,
-/// their bar does not fill, and a cast waits until the flag is gone.
+/// `[ABIL-060]`: `Stunned`, `Asleep`, `Feared`, and `Inactive` units take
+/// no actions, their bar does not fill, and a cast waits until the flag is
+/// gone.
 fn disabled(content: &ContentDb, unit: &Unit) -> bool {
     modifiers::has_flag(content, unit, |f| {
-        matches!(f, UnitFlag::Stunned | UnitFlag::Asleep | UnitFlag::Feared)
+        matches!(
+            f,
+            UnitFlag::Stunned | UnitFlag::Asleep | UnitFlag::Feared | UnitFlag::Inactive
+        )
     })
 }
 

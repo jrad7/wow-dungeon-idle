@@ -9,6 +9,10 @@
       "cost": { "resource": "mana", "amount": 40 }, "cast_ticks": 15, "cooldown_ticks": 60,
       "targeting": { "single": { "side": "enemies" } },
       "effects": [ { "damage": { "school": "fire", "kind": "spell", "flat": 30 } } ],
-      "unlock_level": 1, "tags": ["spell"] }
+      "unlock_level": 1, "tags": ["spell"] },
+    { "id": "ability:test.cleave", "name": "Cleave", "icon": "Ability_Warrior_Cleave", "school": "physical",
+      "targeting": { "side": { "side": "enemies", "max": 2 } },
+      "effects": [ { "damage": { "school": "physical", "kind": "melee", "coef_bp": 10000, "scaling": "attack_power" } } ],
+      "unlock_level": 1, "tags": ["melee"] }
   ]
 }

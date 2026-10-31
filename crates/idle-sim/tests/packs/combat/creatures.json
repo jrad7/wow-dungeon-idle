@@ -10,6 +10,10 @@
       "basic_attack": "ability:test.claw", "gambits": "gambit:creature.test_caster.default", "display": { "display_id": 0 } },
     { "id": "creature:test.rabble", "name": "Rabble", "level": [3, 5], "classification": "normal", "kind": "humanoid",
       "stats": { "health": 100, "attack_power": 10, "armor": 50 },
-      "basic_attack": "ability:test.claw", "gambits": "gambit:creature.test_dummy.default", "display": { "display_id": 0 } }
+      "basic_attack": "ability:test.claw", "gambits": "gambit:creature.test_dummy.default", "display": { "display_id": 0 } },
+    { "id": "creature:test.cleaver", "name": "Cleaver", "level": [2, 2], "classification": "normal", "kind": "humanoid",
+      "stats": { "health": 300, "attack_power": 20 },
+      "abilities": ["ability:test.cleave"],
+      "basic_attack": "ability:test.claw", "gambits": "gambit:creature.test_cleaver.default", "display": { "display_id": 0 } }
   ]
 }

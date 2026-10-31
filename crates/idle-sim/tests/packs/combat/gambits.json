@@ -7,6 +7,11 @@
       "gambits": [
         { "priority": 10, "condition": "always", "ability": "ability:test.slow_bolt", "target": "highest_threat_enemy" },
         { "priority": 90, "condition": "always", "ability": "basic_attack", "target": "highest_threat_enemy" }
+      ] },
+    { "id": "gambit:creature.test_cleaver.default",
+      "gambits": [
+        { "priority": 10, "condition": "always", "ability": "ability:test.cleave", "target": "highest_threat_enemy" },
+        { "priority": 90, "condition": "always", "ability": "basic_attack", "target": "highest_threat_enemy" }
       ] }
   ]
 }

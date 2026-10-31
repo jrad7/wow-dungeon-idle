@@ -10,6 +10,10 @@
     { "id": "aura:test.quick_cast", "name": "Quick Cast", "kind": "buff", "scope": "combat", "duration_ticks": 100000,
       "modifiers": [{ "cast_time_mod": { "ability_tag": "spell", "bp": -10000 } }] },
     { "id": "aura:test.spring", "name": "Spring", "kind": "buff", "scope": "combat", "duration_ticks": 100000,
-      "modifiers": [{ "resource_regen": { "resource": "mana", "per_tick": 3 } }] }
+      "modifiers": [{ "resource_regen": { "resource": "mana", "per_tick": 3 } }] },
+    { "id": "aura:test.dormant", "name": "Dormant", "kind": "hidden", "scope": "combat", "duration_ticks": 100000,
+      "modifiers": [{ "flag": { "flag": "inactive" } }] },
+    { "id": "aura:test.rally", "name": "Rally", "kind": "hidden", "scope": "combat", "duration_ticks": 100000,
+      "triggers": [{ "on": "on_combat_start", "effects": [{ "apply_aura": { "aura": "aura:test.haste", "on": "caster" } }, "taunt"] }] }
   ]
 }

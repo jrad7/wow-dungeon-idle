@@ -12,8 +12,8 @@ use idle_content::run::Row;
 use idle_content::{ContentDb, DefOf};
 
 use super::setup::{self, Member};
-use super::unit::{Combat, Team, UnitState};
-use super::{atb, tick};
+use super::unit::{Combat, GambitSource, Team, UnitState};
+use super::{atb, resources, tick};
 use crate::abilities::{EffectCtx, EffectError, auras};
 use crate::events::{Event, EventBuffer, EventKind};
 use crate::rng::{Rng, Stream};
@@ -97,7 +97,7 @@ impl World {
 
     fn start(&mut self, party: &[Member], pack_id: &str) {
         let pack = pack(&self.db, pack_id);
-        setup::start(&mut self.ctx(), party, pack).unwrap();
+        setup::start(&mut self.ctx(), party, pack, &[]).unwrap();
     }
 
     /// Runs combat ticks up to and including `until`.
@@ -323,6 +323,146 @@ fn setup_builds_party_then_pack() {
         .position(|e| matches!(e.kind, EventKind::CombatStarted { .. }))
         .unwrap();
     assert!(applied < started);
+}
+
+// [COMBAT-074] Trait gambits merge into the spec's default list at unit
+// creation, tagged `GambitSource::Trait`, sorted by priority with ties in
+// insertion order (spec 04 §3.8): Coward and Stalwart both inject at
+// priority 0, ahead of the Protection list (10..90).
+#[test]
+fn trait_gambits_merge_by_priority_then_insertion() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let mut m = warrior(&db, &[]);
+    let (coward, stalwart) = (key(&db, "trait:coward"), key(&db, "trait:stalwart"));
+    m.traits = vec![coward, stalwart];
+    w.start(&[m], "pack:test.dummy");
+    let list = key(&db, "gambit:warrior.protection.default");
+    let got: Vec<(u16, GambitSource)> = w
+        .unit(0)
+        .gambits
+        .iter()
+        .map(|g| (g.rule.priority, g.source))
+        .collect();
+    let mut expected = vec![
+        (0, GambitSource::Trait(coward)),
+        (0, GambitSource::Trait(stalwart)),
+    ];
+    expected.extend([10, 20, 30, 40, 50, 60, 90].map(|p| (p, GambitSource::Default(list))));
+    assert_eq!(got, expected);
+    let ids: Vec<Option<&str>> = w.unit(0).gambits[..2]
+        .iter()
+        .map(|g| g.ability.map(|a| db.table().id_of(a)))
+        .collect();
+    assert_eq!(
+        ids,
+        [Some("ability:common.flee"), Some("ability:role.taunt")]
+    );
+}
+
+// Spec 04 §3.8 (review of 1.4.1): a capped side ability given one target
+// keeps it, then fills up to `max` from the rest of the side in id order.
+// The cleaver picks the warrior (highest armor, slot 2) and Cleave (max 2)
+// must hit it, not just the two lowest ids.
+#[test]
+fn capped_side_ability_keeps_its_picked_target() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let party = [
+        member(&db, "spec:mage.fire", 1, &[]),
+        member(&db, "spec:priest.holy", 1, &[]),
+        warrior(&db, &[]),
+    ];
+    w.start(&party, "pack:test.cleaver");
+    assert!(w.unit(2).stats.armor > w.unit(0).stats.armor.max(w.unit(1).stats.armor));
+    w.drain();
+    w.run_to(160);
+    let cleave = w
+        .drain()
+        .into_iter()
+        .find_map(|e| match e.kind {
+            EventKind::AbilityUsed {
+                unit,
+                ability,
+                targets,
+            } if unit == UnitId(3) && ability == "ability:test.cleave" => Some(targets),
+            _ => None,
+        })
+        .expect("the cleaver cleaves");
+    assert_eq!(cleave, [UnitId(2), UnitId(0)]);
+}
+
+// Spec 04 §3.11 step 2, spec 06 `on_enemies` (review of 1.4.1): run-scoped
+// auras for the enemy side go on every creature of the pack.
+#[test]
+fn enemy_run_auras_go_on_every_creature() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let pack = pack(&db, "pack:test.rabble");
+    let haste = aura(&db, "aura:test.haste");
+    setup::start(&mut w.ctx(), &[warrior(&db, &[])], pack, &[(haste, 1)]).unwrap();
+    let speeds: Vec<i32> = w.combat.units.iter().map(|u| u.stats.speed_bp).collect();
+    assert_eq!(speeds, [10000, 15000, 15000]);
+}
+
+// [ABIL-060] An aura with the `Inactive` flag: the holder's bar does not
+// fill and no selector can pick it (review of 1.4.1).
+#[test]
+fn inactive_flag_from_an_aura_benches_the_unit() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    w.start(&[warrior(&db, &["aura:test.dormant"])], "pack:test.dummy");
+    let atb = w.unit(0).atb;
+    w.drain();
+    w.run_to(200);
+    let got = actions(&w.drain());
+    assert_eq!(got, [(128, filled(1))]);
+    assert_eq!(w.unit(0).atb, atb);
+}
+
+// Spec 04 §3.11 (review of 1.4.1): an effect error in one unit's
+// `OnCombatStart` trigger does not skip the other units' triggers; `start`
+// still returns the first error.
+#[test]
+fn combat_start_triggers_all_run_despite_an_error() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let party = [
+        warrior(&db, &["aura:test.rally"]),
+        member(&db, "spec:priest.holy", 1, &["aura:test.rally"]),
+    ];
+    let pack = pack(&db, "pack:test.dummy");
+    let r = setup::start(&mut w.ctx(), &party, pack, &[]);
+    assert!(matches!(
+        r,
+        Err(EffectError::Unsupported {
+            effect: "taunt",
+            ..
+        })
+    ));
+    let haste = aura(&db, "aura:test.haste");
+    for id in [0, 1] {
+        assert!(w.unit(id).auras.iter().any(|a| a.def == haste), "unit {id}");
+    }
+}
+
+// DEVELOPMENT.md §3.1 (review of 1.4.1): mana regen never overflows on
+// content input (`resource_max × bp` widened and saturated).
+#[test]
+fn mana_regen_saturates_on_huge_pools() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    w.start(
+        &[member(&db, "spec:priest.holy", 1, &[])],
+        "pack:test.dummy",
+    );
+    let u = w.combat.unit_mut(UnitId(0)).unwrap();
+    u.stats.resource_max = u32::MAX;
+    u.gear.regen_bp = i32::MAX;
+    u.resource = 0;
+    w.now = w.now.next();
+    resources::regen(&mut w.ctx()).unwrap();
+    assert_eq!(w.unit(0).resource, u32::MAX);
 }
 
 // Spec 04 §8: at 0 haste a unit acts every 30 ticks, at +50% every 20;

@@ -177,7 +177,8 @@ fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Uni
 /// 1. party units get ids `0..` in slot order, then the pack's creatures in
 ///    pack order (`[COMBAT-020]`); each creature's level is one `encounter`
 ///    draw in its `level` range;
-/// 2. each member's run auras are applied to its unit;
+/// 2. each member's run auras are applied to its unit, and `enemy_auras`
+///    (run modifiers' `on_enemies`, spec 06) to every creature;
 /// 3. the pack's `opening_auras` are applied to its first unit (the boss or
 ///    pack leader the script belongs to);
 /// 4. `atb = party_atb_start_bp | enemy_atb_start_bp`, plus
@@ -188,6 +189,7 @@ pub(crate) fn start(
     ctx: &mut EffectCtx<'_>,
     party: &[Member],
     pack: PackKey,
+    enemy_auras: &[(AuraKey, u8)],
 ) -> Result<(), EffectError> {
     let content = ctx.content;
     let now = ctx.now;
@@ -243,17 +245,31 @@ pub(crate) fn start(
         started: now,
     };
 
+    // An effect error ends only that step; the rest of the start still runs
+    // and the first error is returned (as in `combat::tick`).
+    let mut first = Ok(());
+    let mut keep = |r: Result<(), EffectError>| {
+        if first.is_ok() {
+            first = r;
+        }
+    };
     for (slot, m) in party.iter().enumerate() {
         let id = UnitId(u32::try_from(slot).expect("small"));
         for &(aura, stacks) in &m.run_auras {
-            auras::apply(ctx, id, aura, stacks.max(1), None, None, 1)?;
+            keep(auras::apply(ctx, id, aura, stacks.max(1), None, None, 1));
         }
     }
     let first_enemy = UnitId(u32::try_from(party.len()).expect("small"));
+    for i in party.len()..ctx.combat.units.len() {
+        let id = ctx.combat.units[i].id;
+        for &(aura, stacks) in enemy_auras {
+            keep(auras::apply(ctx, id, aura, stacks.max(1), None, None, 1));
+        }
+    }
     if ctx.combat.unit(first_enemy).is_some() {
         for a in &pack_def.opening_auras {
             let aura = content.key(a).expect("validated: opening aura");
-            auras::apply(ctx, first_enemy, aura, 1, None, None, 1)?;
+            keep(auras::apply(ctx, first_enemy, aura, 1, None, None, 1));
         }
     }
 
@@ -280,9 +296,9 @@ pub(crate) fn start(
     );
     for i in 0..ctx.combat.units.len() {
         let id = ctx.combat.units[i].id;
-        triggers::fire(ctx, id, Fired::CombatStart, None, 1)?;
+        keep(triggers::fire(ctx, id, Fired::CombatStart, None, 1));
     }
-    Ok(())
+    first
 }
 
 fn spawn(content: &ContentDb, u: &Unit) -> UnitSpawn {

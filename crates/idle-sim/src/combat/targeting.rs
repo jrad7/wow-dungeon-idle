@@ -13,11 +13,13 @@ use crate::abilities::modifiers;
 use crate::combat::unit::{Combat, Team, Unit};
 use crate::state::{Tick, UnitId};
 
-/// Whether `by` may pick `u` as a target: alive, active, and not
-/// `Untargetable` (a unit can always pick itself).
+/// Whether `by` may pick `u` as a target: alive, active (no `inactive`
+/// bit and no `Inactive` aura flag, `[ABIL-060]`), and not `Untargetable`
+/// (a unit can always pick itself).
 pub(crate) fn targetable(content: &ContentDb, by: &Unit, u: &Unit) -> bool {
     u.alive()
         && !u.inactive
+        && !modifiers::has_flag(content, u, |f| f == UnitFlag::Inactive)
         && (u.id == by.id || !modifiers::has_flag(content, u, |f| f == UnitFlag::Untargetable))
 }
 
