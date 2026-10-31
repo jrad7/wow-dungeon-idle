@@ -2743,3 +2743,44 @@ fn every_base_fight_ends() {
         assert_eq!(ended, 1, "{p}");
     }
 }
+
+// [ABIL-023] Spec 04 §3.9 (review of 1.4.1): the end of a fight fires
+// `OnCombatEnd` on the living after `CombatEnded`, then removes every
+// combat-scoped aura, the trigger's own result included.
+#[test]
+fn combat_end_fires_on_combat_end_then_clears_combat_auras() {
+    let db = db();
+    let mut w = World::new(7);
+    w.start(
+        &[warrior(&db, &["aura:test.on_combat_end"])],
+        "pack:test.dummy",
+    );
+    kill(&mut w, 1, Some(0));
+    w.drain();
+    assert_eq!(run_to_end(&mut w, 1), super::unit::FightResult::Victory);
+    let got: Vec<String> = w
+        .drain()
+        .into_iter()
+        .filter_map(|e| match e.kind {
+            EventKind::CombatEnded { .. } => Some("ended".to_owned()),
+            EventKind::AuraApplied { aura, .. } => Some(format!("+{aura}")),
+            EventKind::AuraRemoved {
+                target: UnitId(0),
+                aura,
+            } => Some(format!("-{aura}")),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(got[..2], ["ended", "+aura:test.mark"]);
+    let mut removed = got[2..].to_vec();
+    removed.sort();
+    assert_eq!(
+        removed,
+        [
+            "-aura:test.mark",
+            "-aura:test.on_combat_end",
+            "-aura:test.steady"
+        ]
+    );
+    assert!(w.unit(0).auras.is_empty());
+}
