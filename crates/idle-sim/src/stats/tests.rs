@@ -85,6 +85,7 @@ fn conversion_item_rates() {
         crit_bp: 100,
         haste_bp: 300,
         mp5: 4,
+        hp5: 3,
         ..Default::default()
     };
     let adds = convert_item(&item(&db, raw), group(&db, "healer"), table);
@@ -93,6 +94,8 @@ fn conversion_item_rates() {
     assert_eq!(adds.armor, 120);
     assert_eq!(adds.crit_bp, 100);
     assert_eq!(adds.haste_bp, 300);
+    assert_eq!(adds.mana_per_5s, 4, "ADR-0012: mp5 1:1");
+    assert_eq!(adds.hp_per_5s, 3, "ADR-0012: hp5 1:1");
     assert_eq!(
         adds,
         StatAdds {
@@ -101,6 +104,8 @@ fn conversion_item_rates() {
             armor: 120,
             crit_bp: 100,
             haste_bp: 300,
+            mana_per_5s: 4,
+            hp_per_5s: 3,
             ..Default::default()
         }
     );

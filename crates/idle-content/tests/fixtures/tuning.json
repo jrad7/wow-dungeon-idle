@@ -37,7 +37,8 @@
         "melee_str": { "classes": ["class:warrior", "class:paladin"], "str_to_ap": 200, "agi_to_ap": 0, "agi_to_crit_bp": 25, "agi_to_armor": 2, "sta_to_health": 1000, "int_to_sp": 0, "int_to_mana": 0, "spi_to_regen_bp": 0 },
         "healer": { "specs": ["spec:priest.holy"], "str_to_ap": 0, "agi_to_ap": 0, "agi_to_crit_bp": 0, "agi_to_armor": 2, "sta_to_health": 1000, "int_to_sp": 100, "int_to_mana": 1500, "spi_to_regen_bp": 6 }
       },
-      "weapon_dps_to_ap": 1400, "item_armor_to_armor": 100, "item_spell_damage_to_sp": 100, "item_healing_to_sp": 55, "item_crit_rating_to_crit_bp": 100 },
+      "weapon_dps_to_ap": 1400, "item_armor_to_armor": 100, "item_spell_damage_to_sp": 100, "item_healing_to_sp": 55, "item_crit_rating_to_crit_bp": 100,
+      "item_mp5_to_mana_per_5s": 100, "item_hp5_to_hp_per_5s": 100 },
     { "id": "tuning:loot",
       "max_ref_depth": 4, "ilvl_weight": 1, "bank_warn_count": 200,
       "random_gear_bands": [[1,9],[10,14],[15,19],[20,24],[25,29]],

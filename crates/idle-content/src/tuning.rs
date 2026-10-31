@@ -177,6 +177,10 @@ pub struct StatConversionTuning {
     pub item_spell_damage_to_sp: i32,
     pub item_healing_to_sp: i32,
     pub item_crit_rating_to_crit_bp: i32,
+    /// Item `mp5` → mana per 5 s, per 100 (ADR-0012).
+    pub item_mp5_to_mana_per_5s: i32,
+    /// Item `hp5` → HP per 5 s, per 100 (ADR-0012).
+    pub item_hp5_to_hp_per_5s: i32,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

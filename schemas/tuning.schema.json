@@ -905,6 +905,16 @@
               "type": "integer",
               "format": "int32"
             },
+            "item_hp5_to_hp_per_5s": {
+              "description": "Item `hp5` → HP per 5 s, per 100 (ADR-0012).",
+              "type": "integer",
+              "format": "int32"
+            },
+            "item_mp5_to_mana_per_5s": {
+              "description": "Item `mp5` → mana per 5 s, per 100 (ADR-0012).",
+              "type": "integer",
+              "format": "int32"
+            },
             "item_spell_damage_to_sp": {
               "type": "integer",
               "format": "int32"
@@ -944,7 +954,9 @@
             "item_armor_to_armor",
             "item_spell_damage_to_sp",
             "item_healing_to_sp",
-            "item_crit_rating_to_crit_bp"
+            "item_crit_rating_to_crit_bp",
+            "item_mp5_to_mana_per_5s",
+            "item_hp5_to_hp_per_5s"
           ]
         },
         {

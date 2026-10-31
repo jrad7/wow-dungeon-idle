@@ -36,8 +36,10 @@ pub struct StatBlock {
     pub speed_bp: i32,
 }
 
-/// Flat stat additions from gear (spec 04 §3.3). `regen_bp` is the
-/// `spirit_regen_bp` term of mana regen (§3.6), not a `StatBlock` field.
+/// Flat stat additions from gear (spec 04 §3.3). The regen fields are not
+/// `StatBlock` stats: `regen_bp` is the `spirit_regen_bp` term of mana regen
+/// (§3.6); `mana_per_5s` and `hp_per_5s` are flat amounts combat pays out
+/// every 50 ticks (ADR-0012).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub struct StatAdds {
     pub health: i32,
@@ -48,6 +50,8 @@ pub struct StatAdds {
     pub haste_bp: i32,
     pub crit_bp: i32,
     pub regen_bp: i32,
+    pub mana_per_5s: i32,
+    pub hp_per_5s: i32,
 }
 
 impl StatAdds {
@@ -77,6 +81,8 @@ impl std::ops::Add for StatAdds {
             haste_bp: self.haste_bp.saturating_add(o.haste_bp),
             crit_bp: self.crit_bp.saturating_add(o.crit_bp),
             regen_bp: self.regen_bp.saturating_add(o.regen_bp),
+            mana_per_5s: self.mana_per_5s.saturating_add(o.mana_per_5s),
+            hp_per_5s: self.hp_per_5s.saturating_add(o.hp_per_5s),
         }
     }
 }
@@ -160,8 +166,8 @@ fn sat(v: i64) -> i32 {
 /// conversion group (`[COMBAT-011]`: the only place this happens; item
 /// scoring in spec 08 reuses it). Each term truncates on its own.
 /// `dps_x100` is weapon DPS × 100, so its rate applies per 100 DPS × 100.
-/// `haste_bp` is already in the model's unit; `mp5`/`hp5` have no rate in
-/// spec 04 §3.3 and convert to nothing (ADR-0012).
+/// `haste_bp` is already in the model's unit; `mp5`/`hp5` convert to flat
+/// amounts per 5 s (ADR-0012).
 pub fn convert_item(
     item: &ItemDef,
     group: &ConversionGroup,
@@ -182,6 +188,8 @@ pub fn convert_item(
         crit_bp: sat(per100(r.agi, group.agi_to_crit_bp)
             + per100(r.crit_bp, table.item_crit_rating_to_crit_bp)),
         regen_bp: sat(per100(r.spirit, group.spi_to_regen_bp)),
+        mana_per_5s: sat(per100(r.mp5, table.item_mp5_to_mana_per_5s)),
+        hp_per_5s: sat(per100(r.hp5, table.item_hp5_to_hp_per_5s)),
     }
 }
 
