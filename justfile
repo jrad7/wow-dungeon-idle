@@ -39,9 +39,13 @@ clippy:
 # crate with the real crate's [lints] table and clippy.toml, and must fail
 # (or pass, for `expect: clean`) as its header says, and clippy must not warn
 # that a ban path does not resolve (a typo silently disables that ban).
+# Each probe is also run through the float-literal scan
+# (crates/idle-sim/tests/float_fence.rs, [ARCH-060]); a hit fails the probe.
 # See tests/lint-fence/README.md.
 lint-fence:
-    @for crate in idle-sim idle-content; do \
+    @scan=$(FLOAT_FENCE_FILES="$(echo tests/lint-fence/*.rs)" cargo test -q -p idle-sim --test float_fence -- --nocapture scan_named_files 2>&1); \
+    echo "$scan" | grep -q 'test result: ok. 1 passed' || { echo "lint-fence: the float-literal scan did not run:"; echo "$scan"; exit 1; }; \
+    for crate in idle-sim idle-content; do \
       dir=target/lint-fence/$crate; rm -rf $dir; mkdir -p $dir/src; \
       for probe in tests/lint-fence/*.rs; do \
         only=$(sed -n 's|^// crates: ||p' $probe); \
@@ -52,6 +56,7 @@ lint-fence:
           echo; awk '/^\[/ { on = /^\[lints/ } on' crates/$crate/Cargo.toml; } > $dir/Cargo.toml || exit 1; \
         expect=$(sed -n 's|^// expect: ||p' $probe); cp $probe $dir/src/lib.rs; \
         if out=$(CLIPPY_CONF_DIR="$PWD/crates/$crate" cargo clippy -q --manifest-path $dir/Cargo.toml --target-dir target/lint-fence/target -- -D warnings 2>&1); then status=pass; else status=fail; fi; \
+        floats=$(echo "$scan" | grep -F "$probe:" || true); if [ -n "$floats" ]; then status=fail; out="$out$(printf '\n%s' "$floats")"; fi; \
         if echo "$out" | grep -q 'does not refer to'; then echo "lint-fence: crates/$crate/clippy.toml names a path that does not resolve (typo?); the ban is off:"; echo "$out"; exit 1; fi; \
         if [ "$expect" = clean ]; then \
           [ $status = pass ] || { echo "lint-fence: $crate/$(basename $probe) should be clean:"; echo "$out"; exit 1; }; \

@@ -14,7 +14,9 @@ run, guild, progression, loot, policy, offline, save).
 - **Fences:** `clippy.toml` (banned types/methods), `[lints]` in `Cargo.toml`
   (`unsafe_code` forbid, `clippy::all` + `float_arithmetic` deny),
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
-  reachable). `just lint-fence` proves the bans fire.
+  reachable), `tests/float_fence.rs` (no float literal in idle-sim or
+  idle-content source, which catches untyped floats clippy cannot see).
+  `just lint-fence` proves the bans fire.
 
 ## Surface (tasks 1.2.1–1.9.3)
 

@@ -11,7 +11,8 @@ errors; partial loads are never returned.
   for `wasm32-unknown-unknown`.
 
 - **Fences:** `clippy.toml` (same bans as idle-sim minus the filesystem),
-  `[lints]` in `Cargo.toml`. `just lint-fence` proves the bans fire.
+  `[lints]` in `Cargo.toml`, and idle-sim's `tests/float_fence.rs` (no float
+  literals in this crate's source either). `just lint-fence` proves the bans fire.
 
 ## Surface (task 1.1.1)
 

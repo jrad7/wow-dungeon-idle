@@ -13,6 +13,12 @@ recipe runs clippy and checks the outcome against the probe's header:
   with the version lines from `crates/idle-sim/Cargo.toml` (the `rand_*.rs`
   probes use `rand_core rand_pcg`).
 
+Every probe is also run through the float-literal scan
+(`crates/idle-sim/tests/float_fence.rs`, run with `FLOAT_FENCE_FILES`); its
+`<probe>:<line>: float literal `x`` lines count as a failure and are added
+to the output the `expect:` text is matched against. The `float_inferred_*`
+probes are the untyped floats clippy alone lets through (backlog 1.0.3).
+
 The recipe also fails if clippy warns that a `clippy.toml` path "does not
 refer to" anything: a mistyped ban is otherwise silently off. Paths into
 crates the probe does not depend on (getrandom, hashbrown; rand without a

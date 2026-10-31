@@ -60,7 +60,9 @@ enforces the rest.
   basis points (`_bp`), `BTreeMap`, `IndexMap`, `Tick`. The lists live in
   `crates/idle-sim/clippy.toml` and `crates/idle-content/clippy.toml`
   (per crate, so Bevy crates keep floats); `float_arithmetic` is denied in
-  each crate's `[lints]`. `just lint-fence` lints the probes in
+  each crate's `[lints]`. Untyped floats (`let r = 0.75; if r > 0.5 {}`)
+  slip past both, so `idle-sim/tests/float_fence.rs` lexes both crates'
+  `src/` and rejects any float literal outside comments and strings. `just lint-fence` lints the probes in
   `tests/lint-fence/` against both crates and fails on a ban path that does
   not resolve; add a probe with every new ban. idle-content may read files
   (`load_dir`, spec 01 §4.1) but its writes are banned.
