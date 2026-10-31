@@ -1344,6 +1344,9 @@ impl V<'_> {
             if c.atb_speed_min_bp < 1 {
                 self.err(id, f("atb_speed_min_bp"), "must be >= 1");
             }
+            if c.atb_speed_min_bp > c.atb_speed_max_bp {
+                self.err(id, f("atb_speed_max_bp"), "must be >= atb_speed_min_bp");
+            }
         }
         if let Some(p) = &tu.progression {
             let id = "tuning:progression";

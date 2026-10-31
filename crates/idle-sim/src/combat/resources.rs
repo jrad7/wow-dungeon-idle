@@ -1,0 +1,137 @@
+//! Resources in combat: spec 04 §3.6, ADR-0012. Tags: COMBAT-040,
+//! COMBAT-041.
+//!
+//! [`regen`] is the per-tick step after `auras.tick`: Mana and Energy refill,
+//! `ResourceRegen` modifiers, and every 50 ticks the gear `mana_per_5s` and
+//! `hp_per_5s` payout. [`rage_from_damage`] is called by the effect engine
+//! for every hit. Costs are paid by `abilities::pay`.
+
+use idle_content::common::Resource;
+
+use crate::abilities::{EffectCtx, EffectError, modifiers, triggers};
+use crate::combat::formulas::BP;
+use crate::combat::unit::Unit;
+use crate::events::EventKind;
+use crate::state::UnitId;
+
+/// Ticks between gear `mana_per_5s` / `hp_per_5s` payouts (5 s, ADR-0012).
+pub const FIVE_SECONDS: u64 = 50;
+
+fn to_u32(v: i64) -> u32 {
+    u32::try_from(v.max(0)).unwrap_or(u32::MAX)
+}
+
+/// Sets `unit.resource` to `value` clamped to `0..=resource_max` and emits
+/// `ResourceChanged` if it moved.
+fn set_resource(ctx: &mut EffectCtx<'_>, id: UnitId, value: i64) {
+    let Some(unit) = ctx.combat.unit_mut(id) else {
+        return;
+    };
+    let new = to_u32(value).min(unit.stats.resource_max);
+    if new == unit.resource {
+        return;
+    }
+    let delta = i64::from(new) - i64::from(unit.resource);
+    unit.resource = new;
+    ctx.events.emit(
+        ctx.now,
+        EventKind::ResourceChanged {
+            unit: id,
+            delta: i32::try_from(delta).unwrap_or(if delta < 0 { i32::MIN } else { i32::MAX }),
+            now: new,
+        },
+    );
+}
+
+/// This tick's passive change of the unit's resource: Mana
+/// `resource_max × (mana_regen_base_bp + gear regen_bp) / 10000`, Energy
+/// `energy_per_tick`, Rage nothing; plus Σ `ResourceRegen` for it.
+fn per_tick(ctx: &EffectCtx<'_>, unit: &Unit, kind: Resource) -> i64 {
+    let tuning = &ctx.content.tuning().combat;
+    let base = match kind {
+        Resource::Mana => {
+            let bp = i64::from(tuning.mana_regen_base_bp) + i64::from(unit.gear.regen_bp);
+            i64::from(unit.stats.resource_max) * bp / BP
+        }
+        Resource::Energy => i64::from(tuning.energy_per_tick),
+        Resource::Rage => 0,
+    };
+    base + modifiers::resource_regen(ctx.content, unit, kind)
+}
+
+/// Step 3b `resources.regen`, for every living, active unit in `UnitId`
+/// order (casting ones too). Every [`FIVE_SECONDS`] since the fight started,
+/// gear `mana_per_5s` joins a Mana unit's refill and `hp_per_5s` heals
+/// (`HpRegen`, then the HP-threshold check; it is not a heal).
+pub(crate) fn regen(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
+    let elapsed = ctx.now.since(ctx.combat.started);
+    let payout = elapsed > 0 && elapsed % FIVE_SECONDS == 0;
+    for i in 0..ctx.combat.units.len() {
+        let unit = &ctx.combat.units[i];
+        if !unit.alive() || unit.inactive {
+            continue;
+        }
+        let id = unit.id;
+        if let Some(kind) = unit.resource_kind {
+            let mut gain = per_tick(ctx, unit, kind);
+            if payout && kind == Resource::Mana {
+                gain += i64::from(unit.gear.mana_per_5s);
+            }
+            let now = i64::from(unit.resource);
+            set_resource(ctx, id, now + gain);
+        }
+        let unit = &mut ctx.combat.units[i];
+        let hp5 = i64::from(unit.gear.hp_per_5s);
+        if payout && hp5 > 0 && unit.hp < unit.hp_max() {
+            let before = unit.hp;
+            unit.hp = to_u32(i64::from(before) + hp5).min(unit.hp_max());
+            let (amount, hp) = (unit.hp - before, unit.hp);
+            ctx.events.emit(
+                ctx.now,
+                EventKind::HpRegen {
+                    unit: id,
+                    amount,
+                    hp,
+                },
+            );
+            triggers::hp_changed(ctx, id, 1)?;
+        }
+    }
+    Ok(())
+}
+
+/// Rage from one hit of `amount` (after absorbs) by `source` on `target`
+/// (spec 04 §3.6): a Rage source gains `amount × rage_per_damage_dealt_bp /
+/// 10000 × rage_level_norm / level`, a Rage target the same with
+/// `rage_per_damage_taken_bp`; `level` is the attacker's (the source's),
+/// at least 1. Hitting yourself gives no rage for dealing it.
+pub(crate) fn rage_from_damage(
+    ctx: &mut EffectCtx<'_>,
+    source: UnitId,
+    target: UnitId,
+    amount: i64,
+) {
+    if amount <= 0 {
+        return;
+    }
+    let tuning = &ctx.content.tuning().combat;
+    let Some(level) = ctx.combat.unit(source).map(|u| i64::from(u.level.max(1))) else {
+        return;
+    };
+    let gain = |bp: i32| amount * i64::from(bp) / BP * i64::from(tuning.rage_level_norm) / level;
+    let dealt = gain(tuning.rage_per_damage_dealt_bp);
+    let taken = gain(tuning.rage_per_damage_taken_bp);
+    let give = |ctx: &mut EffectCtx<'_>, id: UnitId, g: i64| {
+        if let Some(u) = ctx.combat.unit(id)
+            && u.resource_kind == Some(Resource::Rage)
+            && u.alive()
+        {
+            let now = i64::from(u.resource);
+            set_resource(ctx, id, now + g);
+        }
+    };
+    if source != target {
+        give(ctx, source, dealt);
+    }
+    give(ctx, target, taken);
+}

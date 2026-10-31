@@ -184,6 +184,26 @@ pub(crate) fn pay(ctx: &mut EffectCtx<'_>, caster: UnitId, ability: AbilityKey) 
     }
 }
 
+/// The cast targets still valid for `ability` when its cast ends: each one
+/// alone must fit the targeting (alive, targetable, right side; a dead ally
+/// for `DeadAlly`). Empty when the caster is gone.
+pub(crate) fn live_targets(
+    ctx: &EffectCtx<'_>,
+    caster: UnitId,
+    ability: AbilityKey,
+    targets: &[UnitId],
+) -> Vec<UnitId> {
+    let Some(unit) = ctx.combat.unit(caster).filter(|u| u.alive()) else {
+        return Vec::new();
+    };
+    let targeting = ctx.content.get(ability).targeting;
+    targets
+        .iter()
+        .copied()
+        .filter(|&t| targets_fit(ctx, unit, targeting, &[t]))
+        .collect()
+}
+
 /// Runs the ability's effects from `caster` on `targets` (`[ABIL-011]`).
 pub(crate) fn resolve(
     ctx: &mut EffectCtx<'_>,

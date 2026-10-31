@@ -4,7 +4,7 @@
     {
       "id": "tuning:combat",
       "atb_full": 10000,
-      "atb_base_fill": 333,
+      "atb_base_fill": 334,
       "atb_speed_min_bp": 2500,
       "atb_speed_max_bp": 30000,
       "party_atb_start_bp": 5000,

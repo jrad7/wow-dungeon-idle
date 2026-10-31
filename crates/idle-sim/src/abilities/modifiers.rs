@@ -8,7 +8,7 @@
 
 use idle_content::ContentDb;
 use idle_content::abilities::{AuraDef, Modifier, UnitFlag};
-use idle_content::common::{DamageKind, School};
+use idle_content::common::{DamageKind, Resource, School};
 
 use crate::combat::unit::Unit;
 
@@ -98,6 +98,27 @@ pub(crate) fn cooldown_mod(content: &ContentDb, unit: &Unit, tags: &[String]) ->
         Modifier::CooldownMod { ability_tag, bp } if tag_matches(ability_tag, tags) => {
             Some((*bp).into())
         }
+        _ => None,
+    })
+}
+
+/// Σ `CastTimeMod` for abilities with the tag (or every ability).
+pub(crate) fn cast_time_mod(content: &ContentDb, unit: &Unit, tags: &[String]) -> i64 {
+    sum(content, unit, |m| match m {
+        Modifier::CastTimeMod { ability_tag, bp } if tag_matches(ability_tag, tags) => {
+            Some((*bp).into())
+        }
+        _ => None,
+    })
+}
+
+/// Σ `ResourceRegen.per_tick` for `resource`.
+pub(crate) fn resource_regen(content: &ContentDb, unit: &Unit, resource: Resource) -> i64 {
+    sum(content, unit, |m| match m {
+        Modifier::ResourceRegen {
+            resource: r,
+            per_tick,
+        } if *r == resource => Some((*per_tick).into()),
         _ => None,
     })
 }

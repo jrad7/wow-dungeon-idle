@@ -572,6 +572,19 @@ fn aura_duration_must_be_positive() {
     );
 }
 
+// Spec 04 §4.1 (review of task 1.3.1): the ATB speed bounds are ordered.
+#[test]
+fn atb_speed_bounds_must_be_ordered() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "tuning/combat.json", |v| {
+        v["items"][0]["atb_speed_max_bp"] = 2000.into();
+    });
+    assert_eq!(
+        errors_of(load_files(&files)),
+        ["error: tuning/combat.json: tuning:combat: atb_speed_max_bp: must be >= atb_speed_min_bp"]
+    );
+}
+
 // [CONTENT-020] spec 09 change log (6): a tuning table that fails to parse
 // is not reported again as missing, and a missing table names its pack.
 #[test]

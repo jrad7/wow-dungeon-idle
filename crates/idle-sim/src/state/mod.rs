@@ -100,6 +100,24 @@ impl GameState {
     }
 }
 
+/// Which side of a fight a unit is on (spec 02 §4.7 `Side`).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum Team {
+    Party,
+    Enemy,
+}
+
+impl Team {
+    /// The opposing side.
+    pub fn other(self) -> Team {
+        match self {
+            Team::Party => Team::Enemy,
+            Team::Enemy => Team::Party,
+        }
+    }
+}
+
 /// The coarse game phase: which commands are valid (`[SIM-031]`) and which
 /// screen the presenter shows (spec 10 §3).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -173,6 +191,11 @@ pub struct Run {
     pub(crate) seed: u64,
     pub(crate) phase: RunPhase,
     pub(crate) started_tick: Tick,
+    /// The fight in progress (spec 02 §4.6), `Some` while `phase` is
+    /// `InCombat`. Not serialized yet: `Unit` holds content keys, which
+    /// have no serde (`[DOM-031]`); task 1.8.1 saves it as id strings.
+    #[serde(skip)]
+    pub(crate) combat: Option<crate::combat::unit::Combat>,
 }
 
 /// The run's phase (spec 02 §4.6, spec 06 §3.1).

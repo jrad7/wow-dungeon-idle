@@ -1,0 +1,307 @@
+//! Combat start: spec 04 §3.11. Tags: COMBAT-001, COMBAT-003, COMBAT-020,
+//! COMBAT-074, COMBAT-091.
+//!
+//! [`start`] builds the units of a fight from the party and a pack, mirrors
+//! auras onto them, sets the opening ATB, and announces the fight. Heroes
+//! and creatures share one `Unit` type and one build path after their
+//! stat sources (`[COMBAT-091]`). The run system (task 1.5.1) supplies the
+//! party as [`Member`]s once heroes exist (task 1.6).
+
+use idle_content::ContentDb;
+use idle_content::combat::{AbilityRef, Gambit};
+use idle_content::common::Resource;
+use idle_content::key::{AbilityKey, AuraKey, ItemKey, PackKey, SpecKey, TalentKey, TraitKey};
+use idle_content::progression::TalentGrant;
+use idle_content::run::Row;
+
+use crate::abilities::triggers::{self, Fired};
+use crate::abilities::{EffectCtx, EffectError, auras};
+use crate::combat::unit::{Combat, GambitSource, Team, Unit, UnitGambit, UnitSource, UnitState};
+use crate::events::{EventKind, UnitSpawn};
+use crate::rng::Stream;
+use crate::state::{Tick, UnitId};
+use crate::stats::{self, StatAdds, StatBlock};
+use idle_content::common::BaseStats;
+
+/// What combat needs of one party member (spec 07 `Hero`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Member {
+    pub spec: SpecKey,
+    pub level: u8,
+    /// Equipped items (spec 04 §3.2 step 2, their `on_equip_aura`s).
+    pub items: Vec<ItemKey>,
+    /// Picked talents, in pick order.
+    pub talents: Vec<TalentKey>,
+    /// The race's `racial_trait` first, then the hero's traits.
+    pub traits: Vec<TraitKey>,
+    /// Run-scoped auras the hero carries (boons, run modifiers) with their
+    /// stacks, in application order (§3.11 step 2).
+    pub run_auras: Vec<(AuraKey, u8)>,
+}
+
+fn ability_key(content: &ContentDb, r: &AbilityRef) -> Option<AbilityKey> {
+    match r {
+        AbilityRef::BasicAttack => None,
+        AbilityRef::Ability(id) => Some(content.key(id).expect("validated: gambit ability exists")),
+    }
+}
+
+fn gambit(content: &ContentDb, rule: &Gambit, source: GambitSource) -> UnitGambit {
+    UnitGambit {
+        rule: rule.clone(),
+        ability: ability_key(content, &rule.ability),
+        source,
+    }
+}
+
+/// `[COMBAT-074]`: the default list, then trait injections, sorted by
+/// priority (stable, so insertion order breaks ties).
+fn gambits(
+    content: &ContentDb,
+    list: idle_content::key::GambitListKey,
+    traits: &[TraitKey],
+) -> Vec<UnitGambit> {
+    let mut out: Vec<UnitGambit> = content
+        .get(list)
+        .gambits
+        .iter()
+        .map(|g| gambit(content, g, GambitSource::Default(list)))
+        .collect();
+    for &t in traits {
+        if let Some(g) = &content.get(t).gambit_inject {
+            out.push(gambit(content, g, GambitSource::Trait(t)));
+        }
+    }
+    out.sort_by_key(|g| g.rule.priority);
+    out
+}
+
+/// A unit with nothing composed yet: full HP and resource follow once the
+/// permanent auras are attached.
+#[allow(clippy::too_many_arguments, reason = "one unit's sources")]
+fn blank(
+    id: UnitId,
+    team: Team,
+    source: UnitSource,
+    row: Row,
+    level: u8,
+    base: BaseStats,
+    gear: StatAdds,
+    resource_kind: Option<Resource>,
+    basic_attack: AbilityKey,
+    gambits: Vec<UnitGambit>,
+) -> Unit {
+    Unit {
+        id,
+        team,
+        source,
+        row,
+        role: None,
+        level,
+        base,
+        gear,
+        stats: StatBlock::default(),
+        hp: 0,
+        resource_kind,
+        resource: 0,
+        atb: 0,
+        state: UnitState::Ready,
+        auras: Vec::new(),
+        cooldowns: Default::default(),
+        inactive: false,
+        basic_attack,
+        gambits,
+        forced_target: None,
+        cast_targets: Vec::new(),
+    }
+}
+
+/// Composes stats from `base`, `gear`, and the permanent auras, then fills
+/// HP; Mana and Energy start full, Rage at `rage_start`.
+fn finish(content: &ContentDb, unit: &mut Unit, permanent: Vec<AuraKey>, now: Tick) {
+    auras::attach_permanent(content, unit, permanent, now);
+    unit.hp = unit.hp_max();
+    let tuning = &content.tuning().combat;
+    unit.resource = match unit.resource_kind {
+        Some(Resource::Rage) => tuning.rage_start.min(unit.stats.resource_max),
+        Some(_) => unit.stats.resource_max,
+        None => 0,
+    };
+}
+
+fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Unit {
+    let spec = content.get(m.spec);
+    let class = content.get(content.spec_class(m.spec));
+    let items: Vec<_> = m.items.iter().map(|&i| content.get(i)).collect();
+    let basic = spec.basic_attack.as_ref().unwrap_or(&class.basic_attack);
+    let list = content
+        .key(&spec.gambits)
+        .expect("validated: spec gambit list");
+    let mut unit = blank(
+        id,
+        Team::Party,
+        UnitSource::Hero { slot, spec: m.spec },
+        Row::Front,
+        m.level,
+        stats::class_base(class, m.level),
+        stats::gear(content, m.spec, items.iter().copied()),
+        Some(spec.resource.unwrap_or(class.resource)),
+        content.key(basic).expect("validated: basic attack"),
+        gambits(content, list, &m.traits),
+    );
+    unit.role = Some(spec.role);
+    // Spec 04 §3.2 steps 3–5 order: talents, traits, then item auras.
+    let talent_auras = m
+        .talents
+        .iter()
+        .filter_map(|&t| match &content.get(t).grant {
+            TalentGrant::Aura(a) => content.key(a),
+            TalentGrant::Ability(_) => None,
+        });
+    let trait_auras = m
+        .traits
+        .iter()
+        .filter_map(|&t| content.get(t).aura.as_ref().and_then(|a| content.key(a)));
+    let item_auras = items
+        .iter()
+        .filter_map(|i| i.on_equip_aura.as_ref().and_then(|a| content.key(a)));
+    let permanent = talent_auras.chain(trait_auras).chain(item_auras).collect();
+    finish(content, &mut unit, permanent, now);
+    unit
+}
+
+/// Builds the fight's units, mirrors auras, sets the ATB, and announces it
+/// (spec 04 §3.11), replacing `ctx.combat`:
+///
+/// 1. party units get ids `0..` in slot order, then the pack's creatures in
+///    pack order (`[COMBAT-020]`); each creature's level is one `encounter`
+///    draw in its `level` range;
+/// 2. each member's run auras are applied to its unit;
+/// 3. the pack's `opening_auras` are applied to its first unit (the boss or
+///    pack leader the script belongs to);
+/// 4. `atb = party_atb_start_bp | enemy_atb_start_bp`, plus
+///    `roll_bp(combat) × atb_jitter_bp / 10000`, one draw per unit in id
+///    order, capped at `atb_full`;
+/// 5. `CombatStarted`, then every unit's `OnCombatStart` triggers.
+pub(crate) fn start(
+    ctx: &mut EffectCtx<'_>,
+    party: &[Member],
+    pack: PackKey,
+) -> Result<(), EffectError> {
+    let content = ctx.content;
+    let now = ctx.now;
+    let mut units = Vec::new();
+    for (slot, m) in party.iter().enumerate() {
+        let id = UnitId(u32::try_from(units.len()).expect("small"));
+        units.push(hero(
+            content,
+            id,
+            u8::try_from(slot).expect("party of 5"),
+            m,
+            now,
+        ));
+    }
+    let pack_def = content.get(pack);
+    for (index, entry) in pack_def.units.iter().enumerate() {
+        let key = content
+            .key(&entry.creature)
+            .expect("validated: pack creature");
+        let def = content.get(key);
+        let [lo, hi] = def.level;
+        let level = ctx
+            .rng
+            .range(Stream::Encounter, "creature_level", lo..=hi.max(lo));
+        let list = content
+            .key(&def.gambits)
+            .expect("validated: creature gambit list");
+        let basic = content
+            .key(&def.basic_attack)
+            .expect("validated: basic attack");
+        let index = u8::try_from(index).expect("packs hold at most 6");
+        let mut unit = blank(
+            UnitId(u32::try_from(units.len()).expect("small")),
+            Team::Enemy,
+            UnitSource::Creature {
+                creature: key,
+                index,
+            },
+            entry.row,
+            level,
+            stats::creature_base(def, level),
+            StatAdds::default(),
+            def.resource,
+            basic,
+            gambits(content, list, &[]),
+        );
+        unit.inactive = entry.inactive_at_start;
+        finish(content, &mut unit, Vec::new(), now);
+        units.push(unit);
+    }
+    *ctx.combat = Combat {
+        units,
+        started: now,
+    };
+
+    for (slot, m) in party.iter().enumerate() {
+        let id = UnitId(u32::try_from(slot).expect("small"));
+        for &(aura, stacks) in &m.run_auras {
+            auras::apply(ctx, id, aura, stacks.max(1), None, None, 1)?;
+        }
+    }
+    let first_enemy = UnitId(u32::try_from(party.len()).expect("small"));
+    if ctx.combat.unit(first_enemy).is_some() {
+        for a in &pack_def.opening_auras {
+            let aura = content.key(a).expect("validated: opening aura");
+            auras::apply(ctx, first_enemy, aura, 1, None, None, 1)?;
+        }
+    }
+
+    let tuning = &content.tuning().combat;
+    for i in 0..ctx.combat.units.len() {
+        let roll = ctx.rng.roll_bp(Stream::Combat, "atb_jitter");
+        let unit = &mut ctx.combat.units[i];
+        let start = match unit.team {
+            Team::Party => tuning.party_atb_start_bp,
+            Team::Enemy => tuning.enemy_atb_start_bp,
+        };
+        let jitter = u64::from(roll) * u64::from(tuning.atb_jitter_bp) / 10_000;
+        let atb = u64::from(start).saturating_add(jitter);
+        unit.atb = u32::try_from(atb).unwrap_or(u32::MAX).min(tuning.atb_full);
+    }
+
+    let spawns = ctx.combat.units.iter().map(|u| spawn(content, u)).collect();
+    ctx.events.emit(
+        now,
+        EventKind::CombatStarted {
+            pack: content.table().id_of(pack).to_owned(),
+            units: spawns,
+        },
+    );
+    for i in 0..ctx.combat.units.len() {
+        let id = ctx.combat.units[i].id;
+        triggers::fire(ctx, id, Fired::CombatStart, None, 1)?;
+    }
+    Ok(())
+}
+
+fn spawn(content: &ContentDb, u: &Unit) -> UnitSpawn {
+    let (index, source) = match u.source {
+        UnitSource::Hero { slot, spec } => (slot, content.table().id_of(spec).to_owned()),
+        UnitSource::Creature { creature, index } => {
+            (index, content.table().id_of(creature).to_owned())
+        }
+    };
+    UnitSpawn {
+        unit: u.id,
+        team: u.team,
+        row: u.row,
+        index,
+        source,
+        level: u.level,
+        hp: u.hp,
+        hp_max: u.hp_max(),
+        resource: u.resource_kind,
+        resource_now: u.resource,
+        resource_max: u.stats.resource_max,
+    }
+}

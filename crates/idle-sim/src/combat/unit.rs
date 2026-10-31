@@ -3,34 +3,22 @@
 //!
 //! Task 1.3.2 adds the fields the effect engine reads and writes; task 1.3.3
 //! the aura engine's (`base`/`gear` for recomposition, periodic and trigger
-//! state on `AuraInstance`). Task 1.4.1 builds units from the party and pack (ids, ATB start, gambits, basic
-//! attack, stat caching) and decides how a combat in progress is saved:
-//! these types hold content keys, which have no serde (`[DOM-031]`).
+//! state on `AuraInstance`); task 1.4.1 the ones `combat::setup` and
+//! `combat::atb` need (source, row, gambits, basic attack, cast targets).
+//! These types hold content keys, which have no serde (`[DOM-031]`), so a
+//! combat in progress is not part of the serialized state yet (task 1.8.1
+//! saves it as id strings).
 
 use std::collections::BTreeMap;
 
+use idle_content::combat::Gambit;
 use idle_content::common::{BaseStats, Resource, Role};
-use idle_content::key::{AbilityKey, AuraKey};
+use idle_content::key::{AbilityKey, AuraKey, CreatureKey, GambitListKey, SpecKey, TraitKey};
+use idle_content::run::Row;
 
+pub use crate::state::Team;
 use crate::state::{Tick, UnitId};
 use crate::stats::{StatAdds, StatBlock};
-
-/// Which side of the fight a unit is on.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum Team {
-    Party,
-    Enemy,
-}
-
-impl Team {
-    /// The opposing side.
-    pub fn other(self) -> Team {
-        match self {
-            Team::Party => Team::Enemy,
-            Team::Enemy => Team::Party,
-        }
-    }
-}
 
 /// `UnitState` (spec 04 §4).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -80,10 +68,39 @@ pub struct AuraInstance {
     pub triggers: Vec<TriggerState>,
 }
 
+/// Where a unit came from (spec 02 §4.7 `UnitSource`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UnitSource {
+    /// A party member, by slot `0..5`.
+    Hero { slot: u8, spec: SpecKey },
+    /// A pack creature, by its index in `PackDef.units`.
+    Creature { creature: CreatureKey, index: u8 },
+}
+
+/// Where a unit's gambit came from (spec 04 §3.8 `GambitSource`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GambitSource {
+    /// The spec's or creature's default list.
+    Default(GambitListKey),
+    Trait(TraitKey),
+}
+
+/// One rule of a unit's merged gambit list (`[COMBAT-074]`): the content
+/// rule plus its resolved ability (`None` = the unit's basic attack).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UnitGambit {
+    pub rule: Gambit,
+    pub ability: Option<AbilityKey>,
+    pub source: GambitSource,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Unit {
     pub id: UnitId,
     pub team: Team,
+    pub source: UnitSource,
+    /// From the pack entry; party units stand in the front row.
+    pub row: Row,
     /// Heroes only; `Tank` resolves `Who::Tank` and the threat multiplier.
     pub role: Option<Role>,
     pub level: u8,
@@ -107,6 +124,14 @@ pub struct Unit {
     /// `UnitFlag::Inactive` from the pack entry; cleared by
     /// `Effect::Activate` (spec 05 §4).
     pub inactive: bool,
+    /// What `AbilityRef::BasicAttack` resolves to (`[COMBAT-073]`).
+    pub basic_attack: AbilityKey,
+    /// Sorted by `(priority, insertion order)` (spec 04 §3.8).
+    pub gambits: Vec<UnitGambit>,
+    /// Set by `Taunt` (task 1.4.2): this enemy attacks the unit until the tick.
+    pub forced_target: Option<(UnitId, Tick)>,
+    /// The targets chosen when the current cast started; resolved at its end.
+    pub cast_targets: Vec<UnitId>,
 }
 
 impl Unit {
@@ -135,6 +160,8 @@ impl Unit {
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Combat {
     pub units: Vec<Unit>,
+    /// The tick `combat::setup::start` ran (`combat_tick_gte`, regen timers).
+    pub started: Tick,
 }
 
 impl Combat {

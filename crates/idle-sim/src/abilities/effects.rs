@@ -23,6 +23,7 @@ use idle_content::key::AbilityKey;
 use super::triggers::{self, Fired};
 use super::{EffectCtx, auras, modifiers};
 use crate::combat::formulas::{self, Inputs};
+use crate::combat::resources;
 use crate::combat::unit::{Power, Team, Unit, UnitState};
 use crate::events::EventKind;
 use crate::rng::Stream;
@@ -442,6 +443,8 @@ fn damage(
             hp,
         },
     );
+    // Spec 04 §3.6: rage from the damage that reached HP.
+    resources::rage_from_damage(ctx, source, target, dealt);
     if amount <= 0 {
         return Ok(());
     }

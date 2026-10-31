@@ -20,7 +20,10 @@ pub mod snapshot;
 pub mod state;
 pub mod stats;
 
-#[allow(dead_code, reason = "called by the combat tick from task 1.4.1")]
+#[allow(
+    dead_code,
+    reason = "parts are used from tasks 1.4.2–1.5.1 (threat, gambits, run)"
+)]
 mod abilities;
 mod combat;
 mod policy;

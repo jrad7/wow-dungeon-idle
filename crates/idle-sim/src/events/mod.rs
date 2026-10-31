@@ -7,9 +7,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use idle_content::common::School;
+use idle_content::common::{Resource, School};
+use idle_content::run::Row;
 
-use crate::state::{Choice, ChoiceId, Tick, UnitId};
+use crate::state::{Choice, ChoiceId, Team, Tick, UnitId};
 
 /// One thing that happened, stamped with its tick and its order within the
 /// tick (`seq`, spec 03 §14 Q1).
@@ -30,6 +31,35 @@ pub enum EventKind {
         choice: ChoiceId,
         option: u8,
         by: ResolvedBy,
+    },
+    // combat: the fight's frame (spec 04 §3.4, §3.11, task 1.4.1)
+    /// Ids are content id strings (`[DOM-031]`).
+    CombatStarted {
+        pack: String,
+        units: Vec<UnitSpawn>,
+    },
+    AtbFilled {
+        unit: UnitId,
+    },
+    /// The cost is paid; `AbilityUsed` follows at `ends_at`.
+    CastStarted {
+        unit: UnitId,
+        ability: String,
+        targets: Vec<UnitId>,
+        ends_at: Tick,
+    },
+    /// The ability resolves now: an instant at selection, a cast at its end.
+    /// `targets` are the ones still valid.
+    AbilityUsed {
+        unit: UnitId,
+        ability: String,
+        targets: Vec<UnitId>,
+    },
+    /// Gear `hp_per_5s` paid out (ADR-0012); not a heal.
+    HpRegen {
+        unit: UnitId,
+        amount: u32,
+        hp: u32,
     },
     // combat: what effects did (spec 05 `[ABIL-014]`, task 1.3.2)
     /// `amount` is the damage that reached HP after absorbs, overkill
@@ -100,6 +130,25 @@ pub enum EventKind {
     UnitActivated {
         unit: UnitId,
     },
+}
+
+/// One unit as a fight starts (spec 03 §7 `UnitSpawn`). The visual
+/// arrives with spec 10's `CharacterVisual`.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct UnitSpawn {
+    pub unit: UnitId,
+    pub team: Team,
+    pub row: Row,
+    /// Party slot, or index in the pack.
+    pub index: u8,
+    /// The spec id of a hero, the creature id of a creature.
+    pub source: String,
+    pub level: u8,
+    pub hp: u32,
+    pub hp_max: u32,
+    pub resource: Option<Resource>,
+    pub resource_now: u32,
+    pub resource_max: u32,
 }
 
 /// Who resolved a choice (spec 03 §6).

@@ -75,6 +75,7 @@ pub(crate) fn put_in(game: &mut Game, phase: Phase) {
         seed: crate::rng::run_seed(s.master_seed, RunId(1)),
         phase,
         started_tick: Tick::ZERO,
+        combat: None,
     });
     let pending = matches!(
         phase,
