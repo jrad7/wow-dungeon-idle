@@ -7,7 +7,7 @@ use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
 use idle_content::abilities::{DispelFilter, Effect, Scaling, Who};
-use idle_content::common::{DamageKind, Resource, Role, School};
+use idle_content::common::{BaseStats, DamageKind, Resource, Role, School};
 use idle_content::id::Id;
 use idle_content::key::{AbilityKey, AuraKey};
 use idle_content::{AbilityDef, ContentDb};
@@ -53,6 +53,14 @@ fn unit(id: u32, team: Team) -> Unit {
         team,
         role: None,
         level: 10,
+        base: BaseStats {
+            health: 1000,
+            resource_max: 1000,
+            attack_power: 100,
+            spell_power: 100,
+            ..BaseStats::default()
+        },
+        gear: Default::default(),
         stats: StatBlock {
             health: 1000,
             resource_max: 1000,
@@ -133,7 +141,7 @@ impl World {
 
     fn give(&mut self, target: u32, id: &str) {
         let key = aura(&self.db, id);
-        auras::apply(&mut self.ctx(), UnitId(target), key, 1, None, None);
+        auras::apply(&mut self.ctx(), UnitId(target), key, 1, None, None, 0).unwrap();
         self.drain();
     }
 
@@ -153,13 +161,11 @@ impl World {
 }
 
 fn scope(caster: u32, targets: &[u32]) -> Scope {
-    Scope {
-        caster: UnitId(caster),
-        targets: targets.iter().map(|&t| UnitId(t)).collect(),
-        attacker: None,
-        school: School::Holy,
-        depth: 0,
-    }
+    Scope::new(
+        UnitId(caster),
+        targets.iter().map(|&t| UnitId(t)).collect(),
+        School::Holy,
+    )
 }
 
 fn dmg(school: School, kind: DamageKind, flat: i32, coef_bp: i32) -> Effect {
@@ -458,7 +464,7 @@ fn modifiers_feed_the_formula_per_stack() {
 fn stack_rules() {
     let mut w = world();
     let renew = aura(&w.db, "aura:priest.renew");
-    auras::apply(&mut w.ctx(), UnitId(0), renew, 1, None, Some(UnitId(1)));
+    auras::apply(&mut w.ctx(), UnitId(0), renew, 1, None, Some(UnitId(1)), 0).unwrap();
     assert!(matches!(
         &w.drain()[..],
         [EventKind::AuraApplied {
@@ -467,7 +473,7 @@ fn stack_rules() {
         }]
     ));
     w.now = Tick(200);
-    auras::apply(&mut w.ctx(), UnitId(0), renew, 1, None, Some(UnitId(1)));
+    auras::apply(&mut w.ctx(), UnitId(0), renew, 1, None, Some(UnitId(1)), 0).unwrap();
     assert!(matches!(
         &w.drain()[..],
         [EventKind::AuraRefreshed {
@@ -480,7 +486,7 @@ fn stack_rules() {
 
     let bolstered = aura(&w.db, "aura:modifier.bolstered"); // add_stack, max 10
     for _ in 0..12 {
-        auras::apply(&mut w.ctx(), UnitId(2), bolstered, 1, None, None);
+        auras::apply(&mut w.ctx(), UnitId(2), bolstered, 1, None, None, 0).unwrap();
         w.now = Tick(w.now.0 + 1);
     }
     let inst = w.has(2, "aura:modifier.bolstered").unwrap();
@@ -492,16 +498,16 @@ fn stack_rules() {
     );
 
     let vuln = aura(&w.db, "aura:mage.fire_vulnerability"); // add_stack_refresh, max 5
-    auras::apply(&mut w.ctx(), UnitId(3), vuln, 4, None, None);
+    auras::apply(&mut w.ctx(), UnitId(3), vuln, 4, None, None, 0).unwrap();
     w.now = Tick(300);
-    auras::apply(&mut w.ctx(), UnitId(3), vuln, 4, None, None);
+    auras::apply(&mut w.ctx(), UnitId(3), vuln, 4, None, None, 0).unwrap();
     let inst = w.has(3, "aura:mage.fire_vulnerability").unwrap();
     assert_eq!((inst.stacks, inst.expires_at), (5, Some(Tick(600))));
 
     let enrage = aura(&w.db, "aura:test.once"); // ignore
-    auras::apply(&mut w.ctx(), UnitId(3), enrage, 1, None, None);
+    auras::apply(&mut w.ctx(), UnitId(3), enrage, 1, None, None, 0).unwrap();
     w.drain();
-    auras::apply(&mut w.ctx(), UnitId(3), enrage, 1, None, None);
+    auras::apply(&mut w.ctx(), UnitId(3), enrage, 1, None, None, 0).unwrap();
     assert!(w.drain().is_empty(), "ignore emits nothing");
 }
 
@@ -511,7 +517,7 @@ fn unique_group_newer_wins() {
     let mut w = world();
     w.give(0, "aura:warrior.battle_shout");
     let rival = aura(&w.db, "aura:test.rival_shout");
-    auras::apply(&mut w.ctx(), UnitId(0), rival, 1, None, None);
+    auras::apply(&mut w.ctx(), UnitId(0), rival, 1, None, None, 0).unwrap();
     let events = w.drain();
     assert_eq!(
         events[0],
@@ -691,7 +697,10 @@ fn state_effects() {
         stacks: 1,
         applied_at: Tick(0),
         expires_at: None,
+        next_tick_at: None,
+        power: Default::default(),
         absorb_left: 0,
+        triggers: Vec::new(),
     });
     w.drain();
     w.run(
@@ -944,8 +953,8 @@ fn every_content_ability_resolves() {
 fn ignore_keeps_the_first_source() {
     let mut w = world();
     let once = aura(&w.db, "aura:test.once");
-    auras::apply(&mut w.ctx(), UnitId(0), once, 1, None, Some(UnitId(2)));
-    auras::apply(&mut w.ctx(), UnitId(0), once, 1, None, Some(UnitId(3)));
+    auras::apply(&mut w.ctx(), UnitId(0), once, 1, None, Some(UnitId(2)), 0).unwrap();
+    auras::apply(&mut w.ctx(), UnitId(0), once, 1, None, Some(UnitId(3)), 0).unwrap();
     assert_eq!(w.has(0, "aura:test.once").unwrap().source, Some(UnitId(2)));
 }
 

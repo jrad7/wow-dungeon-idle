@@ -75,6 +75,12 @@ pub enum EventKind {
         target: UnitId,
         aura: String,
     },
+    /// The aura ran out (`[ABIL-020]`); removal by any other cause is
+    /// `AuraRemoved`.
+    AuraExpired {
+        target: UnitId,
+        aura: String,
+    },
     ResourceChanged {
         unit: UnitId,
         delta: i32,
@@ -138,6 +144,115 @@ impl EventBuffer {
     /// The events not yet drained.
     pub fn pending(&self) -> &[Event] {
         &self.events
+    }
+
+    /// A position to [`coalesce`](Self::coalesce) from.
+    pub(crate) fn mark(&self) -> usize {
+        self.events.len()
+    }
+
+    /// `[SIM-053]`: merges the events emitted since `mark` (one tick) that
+    /// repeat a key: `Damage` and `Heal` per (source, target, school),
+    /// `ResourceChanged` per unit. Amounts add up, `crit` is any, and the
+    /// merged event takes the place and the resulting `hp`/`now` of the
+    /// last one, so the final state reads right. `seq` is renumbered.
+    pub(crate) fn coalesce(&mut self, mark: usize) {
+        let Some(first) = self.events.get(mark) else {
+            return;
+        };
+        let (tick, seq) = (first.tick, first.seq);
+        if self.events[mark..].iter().any(|e| e.tick != tick) {
+            return;
+        }
+        let tail = self.events.split_off(mark);
+        // Walk backwards so each key keeps its last occurrence.
+        let mut kept: Vec<Event> = Vec::with_capacity(tail.len());
+        for e in tail.into_iter().rev() {
+            if !kept.iter_mut().any(|k| merge_into(&mut k.kind, &e.kind)) {
+                kept.push(e);
+            }
+        }
+        kept.reverse();
+        let mut next = seq;
+        for e in &mut kept {
+            e.seq = next;
+            next = next.saturating_add(1);
+        }
+        self.next_seq = next;
+        self.events.extend(kept);
+    }
+}
+
+/// Folds `earlier` into `later` if they share a [`EventBuffer::coalesce`] key.
+fn merge_into(later: &mut EventKind, earlier: &EventKind) -> bool {
+    match (later, earlier) {
+        (
+            EventKind::Damage {
+                source,
+                target,
+                amount,
+                school,
+                crit,
+                absorbed,
+                overkill,
+                hp: _,
+            },
+            EventKind::Damage {
+                source: s2,
+                target: t2,
+                amount: a2,
+                school: sc2,
+                crit: c2,
+                absorbed: ab2,
+                overkill: o2,
+                hp: _,
+            },
+        ) if (*source, *target, *school) == (*s2, *t2, *sc2) => {
+            *amount = amount.saturating_add(*a2);
+            *absorbed = absorbed.saturating_add(*ab2);
+            *overkill = overkill.saturating_add(*o2);
+            *crit |= *c2;
+            true
+        }
+        (
+            EventKind::Heal {
+                source,
+                target,
+                amount,
+                school,
+                crit,
+                overheal,
+                hp: _,
+            },
+            EventKind::Heal {
+                source: s2,
+                target: t2,
+                amount: a2,
+                school: sc2,
+                crit: c2,
+                overheal: o2,
+                hp: _,
+            },
+        ) if (*source, *target, *school) == (*s2, *t2, *sc2) => {
+            *amount = amount.saturating_add(*a2);
+            *overheal = overheal.saturating_add(*o2);
+            *crit |= *c2;
+            true
+        }
+        (
+            EventKind::ResourceChanged {
+                unit, delta, now: _
+            },
+            EventKind::ResourceChanged {
+                unit: u2,
+                delta: d2,
+                now: _,
+            },
+        ) if unit == u2 => {
+            *delta = delta.saturating_add(*d2);
+            true
+        }
+        _ => false,
     }
 }
 

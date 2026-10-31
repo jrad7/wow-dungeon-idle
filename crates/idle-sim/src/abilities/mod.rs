@@ -1,5 +1,5 @@
 //! Abilities, effects, auras, modifiers: spec 05. Tags: ABIL-010..014,
-//! ABIL-021, ABIL-022, ABIL-027, ABIL-030, ABIL-052.
+//! ABIL-020..027, ABIL-030, ABIL-050, ABIL-052, ABIL-060, ABIL-061.
 //!
 //! Combat calls in here and never applies damage or buffs itself (spec 04
 //! §2). An ability is used in two steps, because spec 04 §3.4 pays the
@@ -7,15 +7,16 @@
 //! [`check`] + [`pay`] at selection, [`resolve`] at resolution;
 //! [`execute`] does all three for an instant (`[ABIL-030]`).
 //!
-//! Task 1.3.2: the effect interpreter ([`effects`]), the formula inputs
-//! from modifiers ([`modifiers`]), and aura application ([`auras`]). The
-//! aura engine proper is task 1.3.3. `EffectCtx` works on a [`Combat`];
-//! holders outside combat (`[ABIL-050]`, boons on a `Hero`) arrive with
-//! 1.3.3/1.5.3.
+//! Task 1.3.2: the effect interpreter ([`effects`]) and the formula inputs
+//! from modifiers ([`modifiers`]). Task 1.3.3: the aura engine ([`auras`]:
+//! apply, tick, expiry, scopes, stat recomposition) and [`triggers`].
+//! `EffectCtx` works on a [`Combat`]; a holder outside combat (`[ABIL-050]`,
+//! a boon on the run's party) uses the list-level [`auras::apply_outside`].
 
 pub(crate) mod auras;
 pub(crate) mod effects;
 pub(crate) mod modifiers;
+pub(crate) mod triggers;
 
 #[cfg(test)]
 mod tests;
@@ -191,13 +192,7 @@ pub(crate) fn resolve(
     targets: Vec<UnitId>,
 ) -> Result<(), EffectError> {
     let def = ctx.content.get(ability);
-    let scope = Scope {
-        caster,
-        targets,
-        attacker: None,
-        school: def.school,
-        depth: 0,
-    };
+    let scope = Scope::new(caster, targets, def.school);
     effects::execute_all(ctx, &def.effects, &scope)
 }
 

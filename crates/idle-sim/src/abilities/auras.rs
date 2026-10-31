@@ -1,60 +1,91 @@
-//! Applying, removing, and draining auras: spec 05 §4.1 `[ABIL-021]`,
-//! `[ABIL-022]`, and the absorb step of spec 04 §3.5.
+//! The aura engine: spec 05 §4.1. Tags: ABIL-020..025, ABIL-050, ABIL-060,
+//! COMBAT-001..003, SIM-053, and the absorb step of spec 04 §3.5.
 //!
-//! Task 1.3.2 covers what `ApplyAura`, `RemoveAura`, and `Damage` need.
-//! The rest of the aura engine (expiry, periodic ticks, triggers, scopes,
-//! `Modifier::Gambit`, stat recomposition) is task 1.3.3.
+//! [`apply_to`] is the holder-agnostic core (stack rules, `unique_group`,
+//! the instance cap) that works on any aura list, so run auras on a hero
+//! with no `Unit` use it too (`[ABIL-050]`); [`apply`] wraps it for a unit
+//! in combat with events, stat recomposition, and `OnStackMax`. [`tick`]
+//! is step 3b's `auras.tick`. [`stat_modifiers`] is the ordered modifier
+//! list `stats::compose` takes; [`recompose`] refreshes the cached stats
+//! whenever an aura with stat modifiers comes, goes, or changes stacks
+//! (`[COMBAT-003]`).
+//!
+//! Not here, by task: `Modifier::Gambit`/`GambitOverride` (1.4.3, gambits);
+//! mirroring run auras at combat start (1.4.1 calls [`apply`] per run
+//! aura); clearing auras on death (1.4.4).
 
-use idle_content::abilities::{AuraKind, AuraScope, DispelFilter, StackRule};
-use idle_content::common::School;
+use idle_content::ContentDb;
+use idle_content::abilities::{AuraDef, AuraKind, AuraScope, DispelFilter, Modifier, StackRule};
+use idle_content::abilities::{TriggerEvent, UnitFlag};
+use idle_content::common::{Resource, School};
 use idle_content::key::AuraKey;
 
-use super::EffectCtx;
+use super::effects::{EffectError, Scope};
 use super::modifiers::absorb_total;
-use crate::combat::unit::AuraInstance;
+use super::{EffectCtx, effects, triggers};
+use crate::combat::unit::{AuraInstance, Power, TriggerState, Unit};
 use crate::events::EventKind;
 use crate::state::{Tick, UnitId};
+use crate::stats::{self, StatBlock};
 
-fn aura_id(ctx: &EffectCtx<'_>, key: AuraKey) -> String {
-    ctx.content.table().id_of(key).to_owned()
+fn aura_id(content: &ContentDb, key: AuraKey) -> String {
+    content.table().id_of(key).to_owned()
 }
 
-fn removed(ctx: &mut EffectCtx<'_>, target: UnitId, def: AuraKey) {
-    let aura = aura_id(ctx, def);
-    ctx.events
-        .emit(ctx.now, EventKind::AuraRemoved { target, aura });
+/// Whether an aura's modifiers feed `stats::compose`.
+fn affects_stats(def: &AuraDef) -> bool {
+    def.modifiers.iter().any(|m| {
+        matches!(
+            m,
+            Modifier::StatAdd { .. } | Modifier::StatMult { .. } | Modifier::AtbRate { .. }
+        )
+    })
 }
 
-/// Applies `stacks` of `aura` from `source` to a living `target`.
-/// `[ABIL-022]`: other auras of the same `unique_group` go first (newer
-/// wins). `[ABIL-021]`: an aura already present follows its `stack_rule`
-/// and emits `AuraRefreshed` (`Ignore` emits nothing); a refresh also
-/// refills a shield. A new instance beyond `aura_instance_cap_per_unit`
-/// drops the oldest `Combat`-scoped debuff first (spec 05 §7).
-pub(crate) fn apply(
-    ctx: &mut EffectCtx<'_>,
-    target: UnitId,
+/// What [`apply_to`] did to the list.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Applied {
+    /// `None` when `StackRule::Ignore` left an existing instance alone.
+    pub change: Option<Change>,
+    /// Auras taken off first: the same `unique_group`, or the cap.
+    pub removed: Vec<AuraKey>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Change {
+    pub refreshed: bool,
+    pub stacks: u8,
+    pub until: Option<Tick>,
+    /// Stacks went from below `max_stacks` (> 1) to it (`OnStackMax`).
+    pub reached_max: bool,
+}
+
+/// The holder-agnostic apply (`[ABIL-050]`). `[ABIL-022]`: other auras of
+/// the same `unique_group` go first (newer wins). `[ABIL-021]`: an aura
+/// already present follows its `stack_rule`; a refresh refills a shield and
+/// takes the new source and power snapshot; `Ignore` changes nothing. A new
+/// instance beyond `aura_instance_cap_per_unit` drops the oldest
+/// `Combat`-scoped debuff first (spec 05 §7). The periodic timer starts at
+/// application and is kept by a refresh.
+#[allow(clippy::too_many_arguments, reason = "one application's inputs")]
+pub(crate) fn apply_to(
+    content: &ContentDb,
+    list: &mut Vec<AuraInstance>,
     aura: AuraKey,
     stacks: u8,
     duration_override: Option<u32>,
     source: Option<UnitId>,
-) {
-    let content = ctx.content;
+    power: Power,
+    now: Tick,
+) -> Applied {
     let def = content.get(aura);
-    let now = ctx.now;
-    let Some(unit) = ctx.combat.unit_mut(target) else {
-        return;
-    };
-    if !unit.alive() {
-        return;
-    }
-    let mut gone = Vec::new();
+    let mut removed = Vec::new();
     if let Some(group) = &def.unique_group {
-        unit.auras.retain(|inst| {
+        list.retain(|inst| {
             let same_group =
                 inst.def != aura && content.get(inst.def).unique_group.as_ref() == Some(group);
             if same_group {
-                gone.push(inst.def);
+                removed.push(inst.def);
             }
             !same_group
         });
@@ -64,13 +95,14 @@ pub(crate) fn apply(
         .map(|d| Tick(now.0.saturating_add(u64::from(d))));
     let shield = absorb_total(def, None);
     let max = def.max_stacks.max(1);
-    let event = if let Some(inst) = unit.auras.iter_mut().find(|i| i.def == aura) {
+    let change = if let Some(inst) = list.iter_mut().find(|i| i.def == aura) {
         let (add, refresh) = match def.stack_rule {
             StackRule::Refresh => (false, true),
             StackRule::AddStack => (true, false),
             StackRule::AddStackRefresh => (true, true),
             StackRule::Ignore => (false, false),
         };
+        let before = inst.stacks;
         if add {
             inst.stacks = inst.stacks.saturating_add(stacks).min(max);
         }
@@ -81,53 +113,195 @@ pub(crate) fn apply(
         // `Ignore` does nothing, not even take the new source.
         if add || refresh {
             inst.source = source;
+            inst.power = power;
         }
-        (add || refresh).then_some((true, inst.stacks, inst.expires_at))
+        (add || refresh).then_some(Change {
+            refreshed: true,
+            stacks: inst.stacks,
+            until: inst.expires_at,
+            reached_max: max > 1 && before < max && inst.stacks == max,
+        })
     } else {
         let cap = usize::from(content.tuning().combat.aura_instance_cap_per_unit);
-        if unit.auras.len() >= cap.max(1)
-            && let Some(i) = unit.auras.iter().position(|inst| {
+        if list.len() >= cap.max(1)
+            && let Some(i) = list.iter().position(|inst| {
                 let d = content.get(inst.def);
                 d.scope == AuraScope::Combat && d.kind == AuraKind::Debuff
             })
         {
-            gone.push(unit.auras.remove(i).def);
+            removed.push(list.remove(i).def);
         }
         let stacks = stacks.clamp(1, max);
-        unit.auras.push(AuraInstance {
+        list.push(AuraInstance {
             def: aura,
             source,
             stacks,
             applied_at: now,
             expires_at: until,
+            next_tick_at: def
+                .periodic
+                .as_ref()
+                .map(|p| Tick(now.0.saturating_add(u64::from(p.every_ticks.max(1))))),
+            power,
             absorb_left: shield,
+            triggers: vec![TriggerState::default(); def.triggers.len()],
         });
-        Some((false, stacks, until))
+        Some(Change {
+            refreshed: false,
+            stacks,
+            until,
+            reached_max: max > 1 && stacks == max,
+        })
     };
-    for def in gone {
-        removed(ctx, target, def);
+    Applied { change, removed }
+}
+
+/// `[ABIL-050]`: applies a run- or permanent-scoped aura to a holder that
+/// is not in combat (a boon on the run's party list, spec 06). No events:
+/// the run system reports the pickup (`BoonTaken`).
+pub(crate) fn apply_outside(
+    content: &ContentDb,
+    list: &mut Vec<AuraInstance>,
+    aura: AuraKey,
+    stacks: u8,
+    now: Tick,
+) -> Applied {
+    apply_to(content, list, aura, stacks, None, None, Power::default(), now)
+}
+
+fn power_of(unit: &Unit) -> Power {
+    Power {
+        attack_power: unit.stats.attack_power,
+        spell_power: unit.stats.spell_power,
     }
-    if let Some((refreshed, stacks, until)) = event {
-        let aura = aura_id(ctx, aura);
-        let kind = if refreshed {
-            EventKind::AuraRefreshed {
-                target,
-                aura,
-                source,
-                stacks,
-                until,
-            }
+}
+
+/// Applies `stacks` of `aura` from `source` to a living `target` in
+/// combat, through [`apply_to`]. Emits `AuraRemoved` for what it displaced,
+/// then `AuraApplied` or `AuraRefreshed` (`[ABIL-021]`); recomposes stats;
+/// fires the aura's `OnStackMax` triggers at `depth`. The periodic power
+/// snapshot is the source's (or, with no source, the target's) now.
+#[allow(clippy::too_many_arguments, reason = "one application's inputs")]
+pub(crate) fn apply(
+    ctx: &mut EffectCtx<'_>,
+    target: UnitId,
+    aura: AuraKey,
+    stacks: u8,
+    duration_override: Option<u32>,
+    source: Option<UnitId>,
+    depth: u8,
+) -> Result<(), EffectError> {
+    let content = ctx.content;
+    let now = ctx.now;
+    let power = source
+        .and_then(|s| ctx.combat.unit(s))
+        .or_else(|| ctx.combat.unit(target))
+        .map(power_of)
+        .unwrap_or_default();
+    let Some(unit) = ctx.combat.unit_mut(target) else {
+        return Ok(());
+    };
+    if !unit.alive() {
+        return Ok(());
+    }
+    let out = apply_to(
+        content,
+        &mut unit.auras,
+        aura,
+        stacks,
+        duration_override,
+        source,
+        power,
+        now,
+    );
+    let restat = (out.change.is_some() && affects_stats(content.get(aura)))
+        || out.removed.iter().any(|&d| affects_stats(content.get(d)));
+    if restat {
+        recompose(content, unit);
+    }
+    for def in &out.removed {
+        removed(ctx, target, *def);
+    }
+    let Some(change) = out.change else {
+        return Ok(());
+    };
+    let id = aura_id(content, aura);
+    let (stacks, until) = (change.stacks, change.until);
+    let kind = if change.refreshed {
+        EventKind::AuraRefreshed {
+            target,
+            aura: id,
+            source,
+            stacks,
+            until,
+        }
+    } else {
+        EventKind::AuraApplied {
+            target,
+            aura: id,
+            source,
+            stacks,
+            until,
+        }
+    };
+    ctx.events.emit(now, kind);
+    if change.reached_max {
+        triggers::fire(ctx, target, triggers::Fired::StackMax, Some(aura), depth)?;
+    }
+    Ok(())
+}
+
+/// `[ABIL-023]`: attaches a unit's permanent auras (talents, traits,
+/// racials, item `on_equip_aura`, in that order, spec 04 §3.2) when the
+/// unit is built. They are recomposed from their sources, never saved or
+/// announced, so no events; stats are recomposed once at the end.
+pub(crate) fn attach_permanent(
+    content: &ContentDb,
+    unit: &mut Unit,
+    auras: impl IntoIterator<Item = AuraKey>,
+    now: Tick,
+) {
+    let power = power_of(unit);
+    for aura in auras {
+        apply_to(content, &mut unit.auras, aura, 1, None, None, power, now);
+    }
+    recompose(content, unit);
+}
+
+fn removed(ctx: &mut EffectCtx<'_>, target: UnitId, def: AuraKey) {
+    let aura = aura_id(ctx.content, def);
+    ctx.events
+        .emit(ctx.now, EventKind::AuraRemoved { target, aura });
+}
+
+/// Takes the instances `take` picks off `target` (in application order),
+/// recomposes if any fed stats, and emits `AuraRemoved` for each.
+fn remove_where(
+    ctx: &mut EffectCtx<'_>,
+    target: UnitId,
+    mut take: impl FnMut(&ContentDb, &AuraInstance) -> bool,
+) -> Vec<AuraInstance> {
+    let content = ctx.content;
+    let Some(unit) = ctx.combat.unit_mut(target) else {
+        return Vec::new();
+    };
+    let mut gone = Vec::new();
+    let mut kept = Vec::with_capacity(unit.auras.len());
+    for inst in std::mem::take(&mut unit.auras) {
+        if take(content, &inst) {
+            gone.push(inst);
         } else {
-            EventKind::AuraApplied {
-                target,
-                aura,
-                source,
-                stacks,
-                until,
-            }
-        };
-        ctx.events.emit(now, kind);
+            kept.push(inst);
+        }
     }
+    unit.auras = kept;
+    if gone.iter().any(|i| affects_stats(content.get(i.def))) {
+        recompose(content, unit);
+    }
+    for inst in &gone {
+        removed(ctx, target, inst.def);
+    }
+    gone
 }
 
 /// Removes up to `max` auras from `target`, oldest first: instances of
@@ -140,15 +314,10 @@ pub(crate) fn remove(
     dispel: Option<&DispelFilter>,
     max: u8,
 ) {
-    let content = ctx.content;
-    let Some(unit) = ctx.combat.unit_mut(target) else {
-        return;
-    };
     let mut left = usize::from(max);
-    let mut gone = Vec::new();
-    unit.auras.retain(|inst| {
+    remove_where(ctx, target, |content, inst| {
         if left == 0 {
-            return true;
+            return false;
         }
         let d = content.get(inst.def);
         let by_id = aura.is_none_or(|a| a == inst.def);
@@ -160,12 +329,35 @@ pub(crate) fn remove(
         let take = by_id && by_filter;
         if take {
             left -= 1;
-            gone.push(inst.def);
         }
-        !take
+        take
     });
-    for def in gone {
-        removed(ctx, target, def);
+}
+
+/// `[ABIL-060]`: an `Asleep` holder that takes damage wakes up; its
+/// `Asleep` auras are removed with `AuraRemoved`.
+pub(crate) fn wake(ctx: &mut EffectCtx<'_>, target: UnitId) {
+    remove_where(ctx, target, |content, inst| {
+        content.get(inst.def).modifiers.iter().any(|m| {
+            matches!(
+                m,
+                Modifier::Flag {
+                    flag: UnitFlag::Asleep
+                }
+            )
+        })
+    });
+}
+
+/// `[ABIL-023]` at combat end: every `Combat`-scoped aura is removed from
+/// every unit, silently (one `AuraRemoved` each, no `OnExpire`, spec 04
+/// §3.9). Run and permanent auras stay.
+pub(crate) fn end_combat(ctx: &mut EffectCtx<'_>) {
+    for i in 0..ctx.combat.units.len() {
+        let id = ctx.combat.units[i].id;
+        remove_where(ctx, id, |content, inst| {
+            content.get(inst.def).scope == AuraScope::Combat
+        });
     }
 }
 
@@ -188,16 +380,198 @@ pub(crate) fn absorb(ctx: &mut EffectCtx<'_>, target: UnitId, school: School, am
             left -= take;
         }
     }
-    let mut gone = Vec::new();
-    unit.auras.retain(|inst| {
-        let spent = inst.absorb_left <= 0 && absorb_total(content.get(inst.def), None) > 0;
-        if spent {
-            gone.push(inst.def);
-        }
-        !spent
+    remove_where(ctx, target, |content, inst| {
+        inst.absorb_left <= 0 && absorb_total(content.get(inst.def), None) > 0
     });
-    for def in gone {
-        removed(ctx, target, def);
-    }
     amount - left
+}
+
+/// The `StatAdd`/`StatMult`/`AtbRate` modifiers of a unit's auras for
+/// `stats::compose`, in composition order (`[COMBAT-001]`): the unit's
+/// list is in application order and [`attach_permanent`] puts talents,
+/// traits, then item auras first, so combat and run auras follow. A stack
+/// counts like the other modifier sums (`modifiers::sum`): `amount` and
+/// `bp` are multiplied by `stacks`, so 3 stacks of `StatMult +500` are one
+/// `+1500` factor, not three compounding ones.
+pub(crate) fn stat_modifiers(content: &ContentDb, unit: &Unit) -> Vec<Modifier> {
+    let mut out = Vec::new();
+    for inst in &unit.auras {
+        let n = i32::from(inst.stacks);
+        for m in &content.get(inst.def).modifiers {
+            out.push(match *m {
+                Modifier::StatAdd { stat, amount } => Modifier::StatAdd {
+                    stat,
+                    amount: amount.saturating_mul(n),
+                },
+                Modifier::StatMult { stat, bp } => Modifier::StatMult {
+                    stat,
+                    bp: bp.saturating_mul(n),
+                },
+                Modifier::AtbRate { bp } => Modifier::AtbRate {
+                    bp: bp.saturating_mul(n),
+                },
+                _ => continue,
+            });
+        }
+    }
+    out
+}
+
+/// The unit's stats from `base`, `gear`, and its auras. The pool of a
+/// Rage or Energy unit is the tuning's `rage_max`/`energy_max` (spec 04
+/// §3.6), not a composed stat.
+pub(crate) fn composed(content: &ContentDb, unit: &Unit) -> StatBlock {
+    let tuning = &content.tuning().combat;
+    let mods = stat_modifiers(content, unit);
+    let mut s = stats::compose(&unit.base, &unit.gear, mods.iter(), tuning);
+    match unit.resource_kind {
+        Some(Resource::Rage) => s.resource_max = tuning.rage_max,
+        Some(Resource::Energy) => s.resource_max = tuning.energy_max,
+        Some(Resource::Mana) | None => {}
+    }
+    s
+}
+
+/// `[COMBAT-003]`: recomposes the cached stats, keeping the missing HP and
+/// resource (`[COMBAT-002]`). A unit at 0 HP stays at 0.
+pub(crate) fn recompose(content: &ContentDb, unit: &mut Unit) {
+    let new = composed(content, unit);
+    let old = unit.stats;
+    if unit.hp > 0 {
+        unit.hp = stats::resize_pool(unit.hp, old.health, new.health);
+    }
+    unit.resource = stats::resize_pool(unit.resource, old.resource_max, new.resource_max);
+    unit.stats = new;
+}
+
+/// `[ABIL-020]` step 3b `auras.tick`: for every living unit in `UnitId`
+/// order, for every aura in application order, fire `periodic` when due
+/// (then advance by `every_ticks`) and the `OnTick` triggers; then expire
+/// auras with `expires_at <= now` (`AuraExpired`, then `OnExpire`). A unit
+/// that dies part way stops. `[SIM-053]`: each unit's events coalesce.
+pub(crate) fn tick(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
+    for i in 0..ctx.combat.units.len() {
+        let holder = ctx.combat.units[i].id;
+        if !ctx.combat.units[i].alive() {
+            continue;
+        }
+        let mark = ctx.events.mark();
+        let result = tick_unit(ctx, holder);
+        ctx.events.coalesce(mark);
+        result?;
+    }
+    Ok(())
+}
+
+fn holder_alive(ctx: &EffectCtx<'_>, holder: UnitId) -> bool {
+    ctx.combat.unit(holder).is_some_and(Unit::alive)
+}
+
+fn tick_unit(ctx: &mut EffectCtx<'_>, holder: UnitId) -> Result<(), EffectError> {
+    let content = ctx.content;
+    let now = ctx.now;
+    let defs: Vec<AuraKey> = ctx
+        .combat
+        .unit(holder)
+        .map(|u| u.auras.iter().map(|a| a.def).collect())
+        .unwrap_or_default();
+    for def in defs {
+        if !holder_alive(ctx, holder) {
+            return Ok(());
+        }
+        periodic(ctx, holder, def)?;
+        if content
+            .get(def)
+            .triggers
+            .iter()
+            .any(|t| matches!(t.on, TriggerEvent::OnTick { .. }))
+        {
+            triggers::fire(ctx, holder, triggers::Fired::Tick, Some(def), 1)?;
+        }
+    }
+    if !holder_alive(ctx, holder) {
+        return Ok(());
+    }
+    let expired: Vec<AuraKey> = ctx
+        .combat
+        .unit(holder)
+        .map(|u| {
+            u.auras
+                .iter()
+                .filter(|a| a.expires_at.is_some_and(|t| t <= now))
+                .map(|a| a.def)
+                .collect()
+        })
+        .unwrap_or_default();
+    for def in expired {
+        expire(ctx, holder, def)?;
+    }
+    Ok(())
+}
+
+/// Fires the instance's periodic effects if due: caster is the source
+/// while it is in the fight (alive or not, so a DoT stays its caster's),
+/// else the holder; targets are the holder; `Damage`/`Heal` scale with the
+/// power snapshot and, with `scales_with_stacks`, with stacks.
+fn periodic(ctx: &mut EffectCtx<'_>, holder: UnitId, def: AuraKey) -> Result<(), EffectError> {
+    let content = ctx.content;
+    let now = ctx.now;
+    let aura = content.get(def);
+    let Some(p) = &aura.periodic else {
+        return Ok(());
+    };
+    let Some(unit) = ctx.combat.unit_mut(holder) else {
+        return Ok(());
+    };
+    let Some(inst) = unit.auras.iter_mut().find(|a| a.def == def) else {
+        return Ok(());
+    };
+    let Some(due) = inst.next_tick_at.filter(|&t| now >= t) else {
+        return Ok(());
+    };
+    inst.next_tick_at = Some(Tick(due.0.saturating_add(u64::from(p.every_ticks.max(1)))));
+    let (source, power, stacks) = (inst.source, inst.power, inst.stacks);
+    let caster = source
+        .filter(|&s| ctx.combat.unit(s).is_some())
+        .unwrap_or(holder);
+    let scope = Scope {
+        caster,
+        targets: vec![holder],
+        attacker: None,
+        school: aura.school,
+        depth: 0,
+        power: Some(power),
+        stacks: if p.scales_with_stacks { stacks } else { 1 },
+    };
+    effects::execute_all(ctx, &p.effects, &scope)
+}
+
+/// Expires one instance: removed with `AuraExpired`, stats recomposed,
+/// then its `OnExpire` triggers fire.
+fn expire(ctx: &mut EffectCtx<'_>, holder: UnitId, def: AuraKey) -> Result<(), EffectError> {
+    let content = ctx.content;
+    let now = ctx.now;
+    let Some(unit) = ctx.combat.unit_mut(holder) else {
+        return Ok(());
+    };
+    let Some(i) = unit
+        .auras
+        .iter()
+        .position(|a| a.def == def && a.expires_at.is_some_and(|t| t <= now))
+    else {
+        return Ok(());
+    };
+    let inst = unit.auras.remove(i);
+    if affects_stats(content.get(def)) {
+        recompose(content, unit);
+    }
+    let aura = aura_id(content, def);
+    ctx.events.emit(
+        now,
+        EventKind::AuraExpired {
+            target: holder,
+            aura,
+        },
+    );
+    triggers::on_expire(ctx, holder, inst, 1)
 }

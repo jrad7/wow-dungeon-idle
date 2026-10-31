@@ -1,18 +1,19 @@
 //! The combat actor: spec 02 §4.7, spec 04 §4. One `Unit` type for heroes
 //! and creatures (`[COMBAT-091]`).
 //!
-//! Task 1.3.2 adds the fields the effect engine reads and writes. Task 1.4.1
-//! builds units from the party and pack (ids, ATB start, gambits, basic
+//! Task 1.3.2 adds the fields the effect engine reads and writes; task 1.3.3
+//! the aura engine's (`base`/`gear` for recomposition, periodic and trigger
+//! state on `AuraInstance`). Task 1.4.1 builds units from the party and pack (ids, ATB start, gambits, basic
 //! attack, stat caching) and decides how a combat in progress is saved:
 //! these types hold content keys, which have no serde (`[DOM-031]`).
 
 use std::collections::BTreeMap;
 
-use idle_content::common::{Resource, Role};
+use idle_content::common::{BaseStats, Resource, Role};
 use idle_content::key::{AbilityKey, AuraKey};
 
 use crate::state::{Tick, UnitId};
-use crate::stats::StatBlock;
+use crate::stats::{StatAdds, StatBlock};
 
 /// Which side of the fight a unit is on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -40,8 +41,26 @@ pub enum UnitState {
     Fled,
 }
 
-/// A live aura on a unit (spec 05 §4 `AuraInstance`). Periodic and trigger
-/// state arrive with the aura engine (task 1.3.3).
+/// The source's attack and spell power when an aura was applied: periodic
+/// effects scale with this snapshot, not live stats (spec 05 §10 Q1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub struct Power {
+    pub attack_power: u32,
+    pub spell_power: u32,
+}
+
+/// Per-trigger state of one aura instance (`[ABIL-024]`, `[ABIL-025]`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub struct TriggerState {
+    /// Fired at least once (`once` triggers stop here).
+    pub fired: bool,
+    pub last_fired: Option<Tick>,
+    /// `OnHpBelowBp` latch: HP is below the threshold and it has fired.
+    pub below: bool,
+}
+
+/// A live aura on a unit (spec 05 §4 `AuraInstance`). A unit holds at most
+/// one instance per `AuraDef`, so `def` identifies it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AuraInstance {
     pub def: AuraKey,
@@ -49,8 +68,13 @@ pub struct AuraInstance {
     pub stacks: u8,
     pub applied_at: Tick,
     pub expires_at: Option<Tick>,
+    /// The next periodic tick; `None` for an aura without `periodic`.
+    pub next_tick_at: Option<Tick>,
+    pub power: Power,
     /// Shield points left; 0 for an aura without `Absorb`.
     pub absorb_left: i64,
+    /// One entry per `AuraDef.triggers`, same order.
+    pub triggers: Vec<TriggerState>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -60,6 +84,10 @@ pub struct Unit {
     /// Heroes only; `Tank` resolves `Who::Tank` and the threat multiplier.
     pub role: Option<Role>,
     pub level: u8,
+    /// Step 1 and 2 of stat composition (spec 04 §3.2): what the aura
+    /// engine recomposes `stats` from when a stat modifier comes or goes.
+    pub base: BaseStats,
+    pub gear: StatAdds,
     /// The cached composed stats (`[COMBAT-003]`); `stats.health` is
     /// `hp_max`, `stats.resource_max` the resource pool's max.
     pub stats: StatBlock,

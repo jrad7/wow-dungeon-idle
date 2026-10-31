@@ -7,19 +7,23 @@
 //! state the previous one left (`[ABIL-011]`): units at 0 HP are skipped by
 //! everything but `Resurrect`.
 //!
+//! A hit for more than 0 wakes an `Asleep` target and fires `OnDamaged`
+//! on it, then `OnHit` (and `OnCrit`) on the source; a heal fires
+//! `OnHealed`; both then check `OnHpBelowBp` (task 1.3.3, [`triggers`]).
+//!
 //! Not here yet, by task: threat from damage/heal, `Taunt`, `ModifyThreat`
 //! (1.4.2); Rage from damage (1.4.1); `Conditional`, whose condition
-//! library is spec 04's gambit library (1.4.3); `OnHit`/`OnDamaged`
-//! triggers and `Asleep` breaking (1.3.3). Those variants return
+//! library is spec 04's gambit library (1.4.3). Those variants return
 //! [`EffectError::Unsupported`] rather than doing nothing silently.
 
 use idle_content::abilities::{Effect, Scaling, UnitFlag, Who};
 use idle_content::common::{DamageKind, Resource, Role, School};
 use idle_content::key::AbilityKey;
 
+use super::triggers::{self, Fired};
 use super::{EffectCtx, auras, modifiers};
 use crate::combat::formulas::{self, Inputs};
-use crate::combat::unit::{Team, Unit, UnitState};
+use crate::combat::unit::{Power, Team, Unit, UnitState};
 use crate::events::EventKind;
 use crate::rng::Stream;
 use crate::state::UnitId;
@@ -35,8 +39,35 @@ pub(crate) struct Scope {
     /// The school of the ability or aura; `Heal` events carry it
     /// (`[COMBAT-090]`).
     pub school: School,
-    /// `TriggerAbility` nesting so far (`[ABIL-024]` runtime guard).
+    /// Trigger level so far (`[ABIL-024]` runtime guard): 0 for an ability
+    /// or a periodic tick; the events of its effects fire triggers at
+    /// `depth + 1`.
     pub depth: u8,
+    /// Periodic effects scale with the aura's power snapshot instead of the
+    /// caster's live AP/SP (spec 05 §10 Q1).
+    pub power: Option<Power>,
+    /// `Damage`/`Heal` `flat` and `coef_bp` are multiplied by this
+    /// (`Periodic.scales_with_stacks`); 1 otherwise.
+    pub stacks: u8,
+}
+
+impl Scope {
+    /// The scope of an ability (or trigger) cast by `caster` at level 0.
+    pub fn new(caster: UnitId, targets: Vec<UnitId>, school: School) -> Scope {
+        Scope {
+            caster,
+            targets,
+            attacker: None,
+            school,
+            depth: 0,
+            power: None,
+            stacks: 1,
+        }
+    }
+
+    fn trigger_depth(&self) -> u8 {
+        self.depth.saturating_add(1)
+    }
 }
 
 /// An effect the engine cannot run yet; names the backlog task that adds it.
@@ -128,13 +159,8 @@ pub(crate) fn execute(
         } => {
             for &t in &scope.targets {
                 if alive(ctx, t) {
-                    let base = Hit {
-                        flat: *flat,
-                        coef_bp: *coef_bp,
-                        scaling: *scaling,
-                        crit_bonus_bp: *crit_bonus_bp,
-                    };
-                    damage(ctx, scope.caster, t, *school, *kind, base);
+                    let base = Hit::new(*flat, *coef_bp, *scaling, *crit_bonus_bp, scope);
+                    damage(ctx, scope, t, *school, *kind, base)?;
                 }
             }
             Ok(())
@@ -147,13 +173,8 @@ pub(crate) fn execute(
         } => {
             for &t in &scope.targets {
                 if alive(ctx, t) {
-                    let base = Hit {
-                        flat: *flat,
-                        coef_bp: *coef_bp,
-                        scaling: *scaling,
-                        crit_bonus_bp: *crit_bonus_bp,
-                    };
-                    heal(ctx, scope.caster, t, scope.school, base);
+                    let base = Hit::new(*flat, *coef_bp, *scaling, *crit_bonus_bp, scope);
+                    heal(ctx, scope, t, base)?;
                 }
             }
             Ok(())
@@ -177,7 +198,8 @@ pub(crate) fn execute(
                     *stacks,
                     *duration_override_ticks,
                     Some(scope.caster),
-                );
+                    scope.trigger_depth(),
+                )?;
             }
             Ok(())
         }
@@ -240,7 +262,9 @@ pub(crate) fn execute(
         }
         Effect::Resurrect { hp_bp, resource_bp } => {
             for &t in &scope.targets {
-                resurrect(ctx, t, *hp_bp, *resource_bp);
+                if resurrect(ctx, t, *hp_bp, *resource_bp) {
+                    triggers::hp_changed(ctx, t, scope.trigger_depth())?;
+                }
             }
             Ok(())
         }
@@ -299,13 +323,32 @@ struct Hit {
     coef_bp: i32,
     scaling: Scaling,
     crit_bonus_bp: i32,
+    power: Option<Power>,
 }
 
-fn scaling_stat(u: &Unit, s: Scaling) -> u32 {
+impl Hit {
+    /// Scaled by the scope's stacks (`scales_with_stacks`).
+    fn new(flat: i32, coef_bp: i32, scaling: Scaling, crit_bonus_bp: i32, scope: &Scope) -> Hit {
+        let n = i32::from(scope.stacks.max(1));
+        Hit {
+            flat: flat.saturating_mul(n),
+            coef_bp: coef_bp.saturating_mul(n),
+            scaling,
+            crit_bonus_bp,
+            power: scope.power,
+        }
+    }
+}
+
+fn scaling_stat(u: &Unit, s: Scaling, power: Option<Power>) -> u32 {
+    let p = power.unwrap_or(Power {
+        attack_power: u.stats.attack_power,
+        spell_power: u.stats.spell_power,
+    });
     match s {
         Scaling::None => 0,
-        Scaling::AttackPower => u.stats.attack_power,
-        Scaling::SpellPower => u.stats.spell_power,
+        Scaling::AttackPower => p.attack_power,
+        Scaling::SpellPower => p.spell_power,
     }
 }
 
@@ -334,7 +377,7 @@ fn inputs(
         ..Inputs::default()
     };
     if let Some(src) = ctx.combat.unit(source) {
-        i.scaling_stat = scaling_stat(src, hit.scaling);
+        i.scaling_stat = scaling_stat(src, hit.scaling, hit.power);
         i.done_mod_bp = done_mod(ctx, src);
         i.crit_chance_bp +=
             i64::from(src.stats.crit_bp) + modifiers::crit_add(ctx.content, src, kind);
@@ -344,20 +387,22 @@ fn inputs(
     i
 }
 
-/// Spec 04 §3.5 for one target: formula, immunity, absorbs, HP.
+/// Spec 04 §3.5 for one target: formula, immunity, absorbs, HP; then
+/// waking, triggers, and the HP-threshold check.
 fn damage(
     ctx: &mut EffectCtx<'_>,
-    source: UnitId,
+    scope: &Scope,
     target: UnitId,
     school: School,
     kind: DamageKind,
     hit: Hit,
-) {
+) -> Result<(), EffectError> {
+    let source = scope.caster;
     let mut i = inputs(ctx, source, kind, hit, |c, src| {
         modifiers::damage_done(c.content, src, school)
     });
     let Some(tgt) = ctx.combat.unit(target) else {
-        return;
+        return Ok(());
     };
     i.taken_mod_bp = modifiers::damage_taken(ctx.content, tgt, school);
     if school == School::Physical {
@@ -373,7 +418,7 @@ fn damage(
     let absorbed = auras::absorb(ctx, target, school, amount);
     let dealt = amount - absorbed;
     let Some(tgt) = ctx.combat.unit_mut(target) else {
-        return;
+        return Ok(());
     };
     let before = i64::from(tgt.hp);
     let overkill = (dealt - before).max(0);
@@ -392,21 +437,56 @@ fn damage(
             hp,
         },
     );
+    if amount <= 0 {
+        return Ok(());
+    }
+    // `[ABIL-060]`: damage taken, absorbed or not, wakes the target.
+    auras::wake(ctx, target);
+    let depth = scope.trigger_depth();
+    triggers::hp_changed(ctx, target, depth)?;
+    triggers::fire(
+        ctx,
+        target,
+        Fired::Damaged {
+            attacker: source,
+            school,
+        },
+        None,
+        depth,
+    )?;
+    if source != target {
+        triggers::fire(
+            ctx,
+            source,
+            Fired::Hit {
+                victim: target,
+                school,
+            },
+            None,
+            depth,
+        )?;
+    }
+    if crit {
+        triggers::fire(ctx, source, Fired::Crit { victim: target }, None, depth)?;
+    }
+    Ok(())
 }
 
 /// Spec 04 §3.5 healing for one target; full-HP targets still get the
-/// event, all of it as `overheal` (`[ABIL-014]`).
-fn heal(ctx: &mut EffectCtx<'_>, source: UnitId, target: UnitId, school: School, hit: Hit) {
+/// event, all of it as `overheal` (`[ABIL-014]`). Then `OnHealed` and the
+/// HP-threshold check (a rise can reset an `OnHpBelowBp` latch).
+fn heal(ctx: &mut EffectCtx<'_>, scope: &Scope, target: UnitId, hit: Hit) -> Result<(), EffectError> {
+    let (source, school) = (scope.caster, scope.school);
     let mut i = inputs(ctx, source, DamageKind::Heal, hit, |c, src| {
         modifiers::healing_done(c.content, src)
     });
     let Some(tgt) = ctx.combat.unit(target) else {
-        return;
+        return Ok(());
     };
     i.taken_mod_bp = modifiers::healing_taken(ctx.content, tgt);
     let out = formulas::heal(&i, &ctx.content.tuning().combat);
     let Some(tgt) = ctx.combat.unit_mut(target) else {
-        return;
+        return Ok(());
     };
     let max = i64::from(tgt.hp_max());
     let before = i64::from(tgt.hp);
@@ -425,6 +505,9 @@ fn heal(ctx: &mut EffectCtx<'_>, source: UnitId, target: UnitId, school: School,
             hp,
         },
     );
+    let depth = scope.trigger_depth();
+    triggers::hp_changed(ctx, target, depth)?;
+    triggers::fire(ctx, target, Fired::Healed, None, depth)
 }
 
 /// `ModifyResource` (`[COMBAT-041]`): `flat + resource_max * max_bp /
@@ -463,16 +546,17 @@ fn modify_resource(
 
 /// `Resurrect`: a dead target without `NoResurrect` comes back `Ready` with
 /// `hp_bp` of max HP (at least 1) and `resource_bp` of its resource.
-fn resurrect(ctx: &mut EffectCtx<'_>, t: UnitId, hp_bp: i32, resource_bp: i32) {
+/// Returns whether it did.
+fn resurrect(ctx: &mut EffectCtx<'_>, t: UnitId, hp_bp: i32, resource_bp: i32) -> bool {
     let blocked = ctx.combat.unit(t).is_none_or(|u| {
         u.state != UnitState::Dead
             || modifiers::has_flag(ctx.content, u, |f| f == UnitFlag::NoResurrect)
     });
     if blocked {
-        return;
+        return false;
     }
     let Some(u) = ctx.combat.unit_mut(t) else {
-        return;
+        return false;
     };
     let part = |max: u32, bp: i32| to_u32(i64::from(max) * i64::from(bp) / formulas::BP);
     u.hp = part(u.hp_max(), hp_bp).clamp(1, u.hp_max().max(1));
@@ -482,6 +566,7 @@ fn resurrect(ctx: &mut EffectCtx<'_>, t: UnitId, hp_bp: i32, resource_bp: i32) {
     let hp = u.hp;
     ctx.events
         .emit(ctx.now, EventKind::UnitResurrected { unit: t, hp });
+    true
 }
 
 /// `Activate` targets include inactive units, which every other pick skips.
@@ -520,11 +605,9 @@ fn trigger_ability(
 ) -> Result<(), EffectError> {
     let def = ctx.content.get(ability);
     let inner = Scope {
-        caster,
-        targets,
         attacker: scope.attacker,
-        school: def.school,
         depth: scope.depth.saturating_add(1),
+        ..Scope::new(caster, targets, def.school)
     };
     execute_all(ctx, &def.effects, &inner)
 }
