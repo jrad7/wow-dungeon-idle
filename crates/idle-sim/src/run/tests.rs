@@ -983,7 +983,7 @@ fn modifier_enemy_filters_pick_their_creatures() {
     }
 }
 
-// [RUN-013] Task 1.10.2: the event packs (Suspicious Chest's mimic, the
+// Spec 06 §3.7, task 1.10.2: the event packs (Suspicious Chest's mimic, the
 // wandering elite, the pressure-trap ambush) are real fights a level-16
 // RFC party can win: each ends, and most seeds win it.
 #[test]
@@ -1012,4 +1012,64 @@ fn event_packs_are_winnable_fights() {
         println!("{id}: won {won}/10");
         assert!(won >= 6, "{id}: won {won}/10");
     }
+}
+
+// [RUN-014] Spec 06 §3.8 (review of 1.10.2): Enraged's final boss gains
+// the Enrage aura once its HP first drops below 30 %, never before, and
+// keeps one stack for the rest of the fight.
+#[test]
+fn enraged_final_boss_enrages_below_thirty_percent() {
+    use crate::combat::unit::Team;
+    use idle_content::id::{AuraId, ModifierId};
+    let db = db();
+    let dungeon = db.key(&DungeonId::new(RFC).unwrap()).unwrap();
+    let clear = super::finish::clear_index(db.get(dungeon)).unwrap();
+    let m = db
+        .key(&ModifierId::new("modifier:enraged_final_boss").unwrap())
+        .unwrap();
+    let enrage = db
+        .key(&AuraId::new("aura:modifier.enrage").unwrap())
+        .unwrap();
+    let pack = db.key(&PackId::new("pack:rfc.bazzalan").unwrap()).unwrap();
+    let mut enraged_seen = 0;
+    for seed in 0..5 {
+        let mut game = Game::new(db.clone(), seed);
+        super::start(&mut game.ctx(), dungeon, party(18), Some(m));
+        game.state.run.as_mut().unwrap().segment_index = clear;
+        super::encounter::fight(&mut game.ctx(), pack, super::encounter::Kind::Boss);
+        let mut was_below = false;
+        let mut ticks = 0;
+        while phase(&game) == RunPhase::InCombat {
+            game.tick();
+            ticks += 1;
+            assert!(ticks < 6000, "seed {seed}: fight never ends");
+            let Some(combat) = game.state.run.as_ref().unwrap().combat.as_ref() else {
+                break;
+            };
+            let Some(boss) = combat
+                .units
+                .iter()
+                .find(|u| u.team == Team::Enemy && crate::combat::gambits::is_boss(&db, u))
+            else {
+                break;
+            };
+            if boss.hp == 0 {
+                break;
+            }
+            was_below |= u64::from(boss.hp) * 10_000 < u64::from(boss.hp_max()) * 3_000;
+            let stacks: u32 = boss
+                .auras
+                .iter()
+                .filter(|a| a.def == enrage)
+                .map(|a| u32::from(a.stacks))
+                .sum();
+            if was_below {
+                assert_eq!(stacks, 1, "seed {seed}: below 30 % without one Enrage");
+                enraged_seen += 1;
+            } else {
+                assert_eq!(stacks, 0, "seed {seed}: enraged above 30 %");
+            }
+        }
+    }
+    assert!(enraged_seen > 0, "no seed brought the boss below 30 %");
 }
