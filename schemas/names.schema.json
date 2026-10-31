@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "names content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/NamesDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_names"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "Kind_names": {
+      "type": "string",
+      "const": "names"
+    },
+    "NamesDef": {
+      "description": "Given names for a race, one list per gender index (spec 07 §4.5).\nKind `names`.",
+      "type": "object",
+      "properties": {
+        "by_gender": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "id": {
+          "$ref": "#/$defs/NamesId"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "by_gender"
+      ]
+    },
+    "NamesId": {
+      "type": "string",
+      "pattern": "^names:[a-z0-9_.]+$"
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

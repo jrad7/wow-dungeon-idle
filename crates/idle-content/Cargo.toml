@@ -17,3 +17,9 @@ disallowed_methods = "deny"
 # Catches float math on inferred literals (`let x = 1.5;`), which
 # disallowed_types cannot see because no type is written.
 float_arithmetic = "deny"
+
+[dependencies]
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"

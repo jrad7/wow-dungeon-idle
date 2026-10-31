@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "loot content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LootTableDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_loot"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "ItemId": {
+      "type": "string",
+      "pattern": "^item:[a-z0-9_.]+$"
+    },
+    "Kind_loot": {
+      "type": "string",
+      "const": "loot"
+    },
+    "LootEntry": {
+      "description": "One loot table row: exactly one of `item`/`reference` (validator).",
+      "type": "object",
+      "properties": {
+        "chance_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "count": {
+          "type": "array",
+          "default": [
+            1,
+            1
+          ],
+          "items": {
+            "type": "integer",
+            "format": "uint16",
+            "maximum": 65535,
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "group": {
+          "type": "integer",
+          "format": "uint8",
+          "default": 0,
+          "maximum": 255,
+          "minimum": 0
+        },
+        "item": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ItemId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LootId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "chance_bp"
+      ]
+    },
+    "LootId": {
+      "type": "string",
+      "pattern": "^loot:[a-z0-9_.]+$"
+    },
+    "LootTableDef": {
+      "description": "A vmangos-shaped loot table (spec 08 §3.7). Kind `loot`.",
+      "type": "object",
+      "properties": {
+        "coin_copper": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LootEntry"
+          }
+        },
+        "id": {
+          "$ref": "#/$defs/LootId"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "entries"
+      ]
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

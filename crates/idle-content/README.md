@@ -13,5 +13,28 @@ errors; partial loads are never returned.
 - **Fences:** `clippy.toml` (same bans as idle-sim minus the filesystem),
   `[lints]` in `Cargo.toml`. `just lint-fence` proves the bans fire.
 
-Status: empty skeleton with lint fences (tasks 1.0.1, 1.0.2). Types arrive in
-1.1.1, loader in 1.1.2.
+## Surface (task 1.1.1)
+
+- `id` — `Id<K>` (`AbilityId`, `AuraId`, …): a validated `kind:slug` string
+  whose kind is checked at parse time (`[DOM-001]`, `[CONTENT-010]`);
+  `split_id`, `is_valid_slug`, `IdError`.
+- `*Def` types, by owning spec: `classes` (`ClassDef` with inline `SpecDef`s
+  and base-stat rows), `combat` (`GambitListDef`, `Gambit`, `Condition`,
+  `TargetSelector`), `abilities` (`AbilityDef`, `Effect`, `AuraDef`,
+  `Modifier`, `Trigger`), `run` (`DungeonDef`, `PackDef`, `CreatureDef`,
+  `BoonDef`, `EventDef`, `ModifierDef`), `guild` (`RaceDef`, `TraitDef`,
+  `NamesDef`), `progression` (`ItemDef`, `LootTableDef`, `TalentDef`,
+  `Slot`…), `policy` (`PolicyDef`), `tuning` (`TuningDef`, one variant per
+  `tuning:*` table), `common` (shared enums, `BaseStats`, `Source`).
+  All derive `Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq`
+  and reject unknown fields and floats (`[DOM-030]`, `[CONTENT-011]`).
+- `file` — `ContentFile<T>` (`{ kind, items }`), `DefKind`, `KINDS`,
+  `for_each_file_schema` / `manifest_schema` (`[CONTENT-022]`),
+  `PackManifest` (`pack.json`).
+
+Tests: `tests/round_trip.rs` round-trips one fixture per kind
+(`tests/fixtures/<kind>.json`, which together use every closed-set variant)
+and checks id, kind, unknown-field, and float rejection.
+
+Status: types and schemas (1.1.1). The loader/validator (`load_dir`,
+`load_bytes`, keys, `ContentDb`) arrives in 1.1.2.

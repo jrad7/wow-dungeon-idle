@@ -1,0 +1,451 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dungeon content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DungeonDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_dungeon"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "BossNode": {
+      "description": "One boss pack, or packs fought back to back (spec 06 §3.4).\nIn JSON: a `pack:` id or an array of them.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PackId"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PackId"
+          }
+        }
+      ]
+    },
+    "DungeonDef": {
+      "description": "A dungeon (spec 06 §4.2 plus the unlock fields of spec 08 §3.9).\nKind `dungeon`.",
+      "type": "object",
+      "properties": {
+        "clear_at_node": {
+          "description": "Segment index whose node counts as the clear; default: last boss.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "default": null,
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "clear_guild_xp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "clear_loot": {
+          "description": "The clear chest, rolled only on a Cleared run (ADR-0004).",
+          "$ref": "#/$defs/LootId"
+        },
+        "clear_xp": {
+          "description": "Flat per-hero XP from the clear chest (spec 08 §3.1).",
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        },
+        "event_table": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EventTableEntry"
+          }
+        },
+        "factions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Faction"
+          }
+        },
+        "id": {
+          "$ref": "#/$defs/DungeonId"
+        },
+        "interior": {
+          "$ref": "#/$defs/Interior"
+        },
+        "level_range": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pack_table": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PackTableEntry"
+          }
+        },
+        "path": {
+          "description": "Waypoint file relative to the dungeon folder (presentation).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "recommended_item_level": {
+          "type": "integer",
+          "format": "uint16",
+          "default": 0,
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          }
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tier": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "unlock_min_guild_level": {
+          "type": "integer",
+          "format": "uint8",
+          "default": 0,
+          "maximum": 255,
+          "minimum": 0
+        },
+        "unlock_requires": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DungeonId"
+          }
+        },
+        "unlocks_modifiers": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ModifierId"
+          }
+        },
+        "wipe_guild_xp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "zones": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "tier",
+        "level_range",
+        "factions",
+        "interior",
+        "zones",
+        "pack_table",
+        "segments",
+        "clear_loot",
+        "clear_guild_xp",
+        "wipe_guild_xp"
+      ]
+    },
+    "DungeonId": {
+      "type": "string",
+      "pattern": "^dungeon:[a-z0-9_.]+$"
+    },
+    "EventId": {
+      "type": "string",
+      "pattern": "^event:[a-z0-9_.]+$"
+    },
+    "EventTableEntry": {
+      "description": "A weighted event for `Event` nodes without a fixed event.",
+      "type": "object",
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/EventId"
+        },
+        "pack_override": {
+          "description": "Replaces the pack of the event's `fight` outcomes in this dungeon.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PackId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "weight": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "weight"
+      ]
+    },
+    "Faction": {
+      "description": "Spec 02 §4.1.",
+      "type": "string",
+      "enum": [
+        "alliance",
+        "horde"
+      ]
+    },
+    "Interior": {
+      "description": "The WMO interior a dungeon is played in (presentation; spec 10).",
+      "type": "object",
+      "properties": {
+        "map_id": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "wmo": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "wmo",
+        "map_id"
+      ]
+    },
+    "Kind_dungeon": {
+      "type": "string",
+      "const": "dungeon"
+    },
+    "LootId": {
+      "type": "string",
+      "pattern": "^loot:[a-z0-9_.]+$"
+    },
+    "ModifierId": {
+      "type": "string",
+      "pattern": "^modifier:[a-z0-9_.]+$"
+    },
+    "Node": {
+      "description": "What happens at the end of a segment (spec 06 §3.4).",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "exit"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "boss": {
+              "$ref": "#/$defs/BossNode"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "boss"
+          ]
+        },
+        {
+          "description": "`null` draws from the dungeon's event table.",
+          "type": "object",
+          "properties": {
+            "event": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/EventId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "event"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "shrine": {
+              "$ref": "#/$defs/True"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "shrine"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "chest": {
+              "$ref": "#/$defs/LootId"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "chest"
+          ]
+        }
+      ]
+    },
+    "PackId": {
+      "type": "string",
+      "pattern": "^pack:[a-z0-9_.]+$"
+    },
+    "PackTableEntry": {
+      "description": "A weighted pack for random encounters in the listed zones.",
+      "type": "object",
+      "properties": {
+        "pack": {
+          "$ref": "#/$defs/PackId"
+        },
+        "weight": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "zones": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "pack",
+        "weight",
+        "zones"
+      ]
+    },
+    "Segment": {
+      "description": "A stretch of the walk (spec 06 §3.2).",
+      "type": "object",
+      "properties": {
+        "encounters": {
+          "description": "`false` on boss approaches: no random encounter rolls.",
+          "type": "boolean",
+          "default": true
+        },
+        "id": {
+          "description": "Local name, unique within the dungeon.",
+          "type": "string"
+        },
+        "length_ticks": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "node": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Node"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "zone": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "zone",
+        "length_ticks"
+      ]
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "True": {
+      "const": true
+    }
+  }
+}

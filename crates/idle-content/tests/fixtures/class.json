@@ -1,0 +1,30 @@
+{
+  "kind": "class",
+  "items": [
+    {
+      "id": "class:warrior", "name": "Warrior", "resource": "rage",
+      "armor_proficiency": ["cloth", "leather", "mail", "plate", "shield"],
+      "weapon_proficiency": ["axe", "axe_2h", "mace", "mace_2h", "sword", "sword_2h", "polearm", "staff", "fist", "dagger", "bow", "gun", "crossbow", "thrown"],
+      "dual_wield": true, "basic_attack": "ability:warrior.strike", "color": "C79C6E",
+      "base_stats": [
+        { "level": 1, "stats": { "health": 60, "resource_max": 1000, "attack_power": 20, "armor": 40 } },
+        { "level": 2, "stats": { "health": 75, "resource_max": 1000, "attack_power": 24, "spell_power": 0, "armor": 48, "haste_bp": 0, "crit_bp": 500 } }
+      ],
+      "specs": [
+        {
+          "id": "spec:warrior.protection", "name": "Protection", "role": "tank", "icon": "Ability_Warrior_DefensiveStance",
+          "kit": ["ability:warrior.battle_shout", "ability:warrior.sunder_armor", "ability:warrior.taunt"],
+          "gambits": "gambit:warrior.protection.default",
+          "stat_weights": { "health": 3, "armor": 2, "attack_power": 1 },
+          "gen_weight": 100, "starter_slots": ["main_hand", "off_hand", "chest", "legs"],
+          "default_talents": ["talent:warrior.protection.t10_toughness"]
+        },
+        {
+          "id": "spec:warrior.fury", "name": "Fury", "role": "dps", "resource": "rage", "basic_attack": "ability:warrior.strike",
+          "kit": ["ability:warrior.heroic_strike"], "gambits": "gambit:warrior.fury.default", "gen_weight": 100
+        }
+      ],
+      "notes": "fixture"
+    }
+  ]
+}

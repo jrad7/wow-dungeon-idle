@@ -1,0 +1,18 @@
+{
+  "kind": "boon",
+  "items": [
+    { "id": "boon:songflower_serenade", "name": "Songflower Serenade",
+      "icon": "Spell_Holy_MindVision", "category": "offense",
+      "aura": "aura:boon.songflower_serenade", "downside": null,
+      "weight": 100, "stackable": false, "max_stacks": 1, "min_dungeon_tier": 1,
+      "requires_role": null, "tags": ["crit", "safe"] },
+    { "id": "boon:blood_pact_of_the_blade", "name": "Blood Pact of the Blade",
+      "icon": "Ability_Warrior_BloodFrenzy", "category": "cursed",
+      "aura": "aura:boon.blood_pact_dmg", "downside": "aura:curse.blood_pact_healers_take_more",
+      "weight": 60, "stackable": false, "max_stacks": 1, "min_dungeon_tier": 1,
+      "requires_role": null, "tags": ["cursed", "damage"] },
+    { "id": "boon:a", "name": "A", "icon": "x", "category": "defense", "aura": "aura:a", "weight": 1, "stackable": true, "max_stacks": 3, "requires_role": "tank" },
+    { "id": "boon:b", "name": "B", "icon": "x", "category": "healing", "aura": "aura:b", "weight": 1, "requires_role": "healer" },
+    { "id": "boon:c", "name": "C", "icon": "x", "category": "utility", "aura": "aura:c", "weight": 1, "min_dungeon_tier": 2, "requires_role": "dps" }
+  ]
+}

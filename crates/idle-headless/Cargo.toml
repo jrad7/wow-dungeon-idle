@@ -6,5 +6,8 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+anyhow = "1"
 idle-content.workspace = true
 idle-sim.workspace = true
+serde = "1"
+serde_json = "1"

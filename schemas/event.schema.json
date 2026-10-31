@@ -1,0 +1,583 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "event content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EventDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_event"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "AuraId": {
+      "type": "string",
+      "pattern": "^aura:[a-z0-9_.]+$"
+    },
+    "ClassId": {
+      "type": "string",
+      "pattern": "^class:[a-z0-9_.]+$"
+    },
+    "EventCost": {
+      "description": "What choosing an event option costs up front.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "gold_copper": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "gold_copper"
+          ]
+        },
+        {
+          "description": "Percent of each member's max HP.",
+          "type": "object",
+          "properties": {
+            "hp_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "hp_bp"
+          ]
+        }
+      ]
+    },
+    "EventDef": {
+      "description": "A small branching in-run choice (spec 06 §4.4). Kind `event`.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EventId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EventOption"
+          }
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "text",
+        "options"
+      ]
+    },
+    "EventId": {
+      "type": "string",
+      "pattern": "^event:[a-z0-9_.]+$"
+    },
+    "EventOption": {
+      "description": "One button of an event.",
+      "type": "object",
+      "properties": {
+        "cost": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EventCost"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "label": {
+          "type": "string"
+        },
+        "outcomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WeightedOutcome"
+          }
+        },
+        "requirement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Requirement"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "risk": {
+          "$ref": "#/$defs/Risk",
+          "default": "none"
+        },
+        "tags": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "outcomes"
+      ]
+    },
+    "ItemId": {
+      "type": "string",
+      "pattern": "^item:[a-z0-9_.]+$"
+    },
+    "Kind_event": {
+      "type": "string",
+      "const": "event"
+    },
+    "LootId": {
+      "type": "string",
+      "pattern": "^loot:[a-z0-9_.]+$"
+    },
+    "Outcome": {
+      "description": "The closed event outcome primitives (spec 06 §3.7, `[RUN-013]`).",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "offer_boon",
+            "nothing"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "apply_aura": {
+              "type": "object",
+              "properties": {
+                "aura": {
+                  "$ref": "#/$defs/AuraId"
+                },
+                "scope": {
+                  "$ref": "#/$defs/OutcomeScope"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "aura",
+                "scope"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "apply_aura"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "loot": {
+              "type": "object",
+              "properties": {
+                "table": {
+                  "$ref": "#/$defs/LootId"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "table"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "loot"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "gold": {
+              "type": "object",
+              "properties": {
+                "delta_copper": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "delta_copper"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "gold"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "heal": {
+              "type": "object",
+              "properties": {
+                "pct_bp": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0
+                },
+                "scope": {
+                  "$ref": "#/$defs/OutcomeScope"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "pct_bp",
+                "scope"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heal"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "fight": {
+              "type": "object",
+              "properties": {
+                "bonus_loot": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/LootId"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "pack": {
+                  "$ref": "#/$defs/PackId"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "pack"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "fight"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "vendor": {
+              "type": "object",
+              "properties": {
+                "price_mult_bp": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "default": 10000,
+                  "minimum": 0
+                },
+                "stock": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ItemId"
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "stock"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "vendor"
+          ]
+        }
+      ]
+    },
+    "OutcomeScope": {
+      "description": "Who an event outcome applies to.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "party",
+            "run"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "member": {
+              "$ref": "#/$defs/TargetSelector"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "member"
+          ]
+        }
+      ]
+    },
+    "PackId": {
+      "type": "string",
+      "pattern": "^pack:[a-z0-9_.]+$"
+    },
+    "Requirement": {
+      "description": "What an event option needs to be selectable (greyed otherwise).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "party_has_class": {
+              "$ref": "#/$defs/ClassId"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "party_has_class"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "party_has_role": {
+              "$ref": "#/$defs/Role"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "party_has_role"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "gold_at_least_copper": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "gold_at_least_copper"
+          ]
+        }
+      ]
+    },
+    "Risk": {
+      "description": "How risky an event option looks to the policy (spec 06 §3.10).",
+      "type": "string",
+      "enum": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "Role": {
+      "description": "Spec 02 §4.1.",
+      "type": "string",
+      "enum": [
+        "tank",
+        "healer",
+        "dps"
+      ]
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TargetSelector": {
+      "description": "The closed target selector library (spec 04 §3.8, `[COMBAT-071]`).",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "self",
+            "tank",
+            "lowest_hp_ally",
+            "lowest_hp_ally_bp",
+            "random_ally",
+            "all_allies",
+            "dead_ally",
+            "highest_threat_enemy",
+            "lowest_hp_enemy",
+            "highest_hp_enemy",
+            "random_enemy",
+            "casting_enemy",
+            "boss_enemy",
+            "all_enemies"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "aura_missing_ally": {
+              "type": "object",
+              "properties": {
+                "aura": {
+                  "$ref": "#/$defs/AuraId"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "aura"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "aura_missing_ally"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "aura_missing_enemy": {
+              "type": "object",
+              "properties": {
+                "aura": {
+                  "$ref": "#/$defs/AuraId"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "aura"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "aura_missing_enemy"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "enemies_up_to": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "n"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "enemies_up_to"
+          ]
+        }
+      ]
+    },
+    "WeightedOutcome": {
+      "description": "One weighted outcome: its primitives run in order.",
+      "type": "object",
+      "properties": {
+        "do": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Outcome"
+          }
+        },
+        "weight": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "weight",
+        "do"
+      ]
+    }
+  }
+}

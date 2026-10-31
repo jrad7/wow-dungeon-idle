@@ -89,8 +89,11 @@ golden-update name="--all":
 smoke:
     @just _pending "Phase 4 (idle-app stub-renderer smoke, [PRES-110])"
 
+# [CONTENT-022] regenerate the committed per-kind JSON Schemas; fails when
+# that changes the tree (commit the regenerated schemas/ with the type change).
 schema:
-    @just _pending "1.1.1 (regenerate schemas/ and fail on diff)"
+    cargo run -q -p idle-headless -- schema --out schemas
+    @test -z "$(git status --porcelain -- schemas)" || { echo "schema: schemas/ changed; commit the regenerated files [CONTENT-022]"; git status --short -- schemas; exit 1; }
 
 coverage-tags:
     @just _pending "1.9.x (idle-headless coverage-tags)"

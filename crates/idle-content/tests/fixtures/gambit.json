@@ -1,0 +1,37 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:priest.holy.default",
+      "gambits": [
+        { "priority": 10, "condition": { "ally_hp_below_bp": { "bp": 3500 } }, "ability": "ability:priest.flash_heal", "target": "lowest_hp_ally" },
+        { "priority": 20, "condition": { "aura_missing_on": { "aura": "aura:priest.power_word_fortitude", "who": "any_ally" } }, "ability": "ability:priest.power_word_fortitude", "target": { "aura_missing_ally": { "aura": "aura:priest.power_word_fortitude" } } },
+        { "priority": 30, "condition": { "all_of": [ { "aura_missing_on": { "aura": "aura:priest.renew", "who": "tank" } }, { "ally_hp_below_bp": { "bp": 9000 } } ] }, "ability": "ability:priest.renew", "target": "tank" },
+        { "priority": 40, "condition": { "ally_hp_below_bp": { "bp": 7000 } }, "ability": "ability:priest.heal", "target": "lowest_hp_ally" },
+        { "priority": 90, "condition": "always", "ability": "ability:priest.smite", "target": "highest_threat_enemy" }
+      ]
+    },
+    {
+      "id": "gambit:test.every_condition",
+      "gambits": [
+        { "priority": 1, "condition": { "ally_hp_below_bp": { "bp": 5000, "count": 2 } }, "ability": "basic_attack", "target": "lowest_hp_ally_bp" },
+        { "priority": 2, "condition": { "self_hp_above_bp": { "bp": 9000 } }, "ability": "basic_attack", "target": "random_ally" },
+        { "priority": 3, "condition": { "self_resource_below_bp": { "bp": 2000 } }, "ability": "basic_attack", "target": "all_allies" },
+        { "priority": 4, "condition": { "self_resource_above_bp": { "bp": 8000 } }, "ability": "basic_attack", "target": "dead_ally" },
+        { "priority": 5, "condition": { "enemy_count_gte": { "n": 3 } }, "ability": "basic_attack", "target": "lowest_hp_enemy" },
+        { "priority": 6, "condition": { "ally_count_gte": { "n": 2 } }, "ability": "basic_attack", "target": "highest_hp_enemy" },
+        { "priority": 7, "condition": { "aura_present_on": { "aura": "aura:x.y", "who": "self" } }, "ability": "basic_attack", "target": "random_enemy" },
+        { "priority": 8, "condition": { "aura_stacks_below": { "aura": "aura:x.y", "who": "target", "stacks": 5 } }, "ability": "basic_attack", "target": "casting_enemy" },
+        { "priority": 9, "condition": "target_is_casting", "ability": "basic_attack", "target": "boss_enemy" },
+        { "priority": 10, "condition": "is_boss_fight", "ability": "basic_attack", "target": { "aura_missing_enemy": { "aura": "aura:x.y" } } },
+        { "priority": 11, "condition": { "combat_tick_gte": { "ticks": 100 } }, "ability": "basic_attack", "target": "all_enemies" },
+        { "priority": 12, "condition": { "enemy_hp_below_bp": { "bp": 2000, "who": "highest_threat" } }, "ability": "basic_attack", "target": { "enemies_up_to": { "n": 2 } } },
+        { "priority": 13, "condition": { "enemy_hp_below_bp": { "bp": 2000 } }, "ability": "basic_attack", "target": "self" },
+        { "priority": 16, "condition": { "self_hp_below_bp": { "bp": 2500 } }, "ability": "ability:warrior.last_stand", "target": "self" },
+        { "priority": 14, "condition": { "cooldown_ready": { "ability": "ability:warrior.taunt" } }, "ability": "basic_attack", "target": "self" },
+        { "priority": 15, "condition": { "not": { "any_of": [ "always", { "aura_missing_on": { "aura": "aura:x.y", "who": "all_allies" } }, { "aura_present_on": { "aura": "aura:x.y", "who": "any_enemy" } } ] } }, "ability": "basic_attack", "target": "self" }
+      ],
+      "tags": ["fixture"]
+    }
+  ]
+}

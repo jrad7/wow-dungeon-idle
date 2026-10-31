@@ -1,0 +1,115 @@
+//! Races, traits, and name lists: spec 07 §3.4–3.5 and §4.2–4.5.
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use crate::combat::Gambit;
+use crate::common::{Faction, Resource, Role, Source};
+use crate::id::{AuraId, ClassId, NamesId, RaceId, TraitId};
+
+/// Exclusive upper bounds of each appearance field (presentation-only ids).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq, Default)]
+#[serde(deny_unknown_fields)]
+pub struct AppearanceRanges {
+    pub gender: u8,
+    pub skin: u8,
+    pub face: u8,
+    pub hair_style: u8,
+    pub hair_color: u8,
+    pub facial_feature: u8,
+}
+
+/// Renderer data for a race (opaque to the sim).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq, Default)]
+#[serde(deny_unknown_fields)]
+pub struct RaceDisplay {
+    pub race_id: u32,
+}
+
+/// A playable race (spec 07 §4.2). Kind `race`.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct RaceDef {
+    pub id: RaceId,
+    pub name: String,
+    pub faction: Faction,
+    pub allowed_classes: Vec<ClassId>,
+    #[serde(default)]
+    pub racial_trait: Option<TraitId>,
+    pub names: NamesId,
+    pub appearance_ranges: AppearanceRanges,
+    pub display: RaceDisplay,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+/// Which generation pool a trait belongs to (spec 07 §3.4 step 6).
+#[derive(
+    Serialize, Deserialize, JsonSchema, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum TraitPool {
+    Common,
+    Rare,
+    Racial,
+}
+
+/// Who a trait may be rolled for; `None` = no restriction.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq, Default)]
+#[serde(deny_unknown_fields)]
+pub struct TraitFilter {
+    #[serde(default)]
+    pub roles: Option<Vec<Role>>,
+    #[serde(default)]
+    pub classes: Option<Vec<ClassId>>,
+    #[serde(default)]
+    pub resources: Option<Vec<Resource>>,
+}
+
+/// A hero trait or racial (spec 07 §4.3). Kind `trait`.
+///
+/// `gambit_inject` uses spec 04's `Gambit` shape (`[COMBAT-074]`).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct TraitDef {
+    pub id: TraitId,
+    pub name: String,
+    #[serde(default)]
+    pub flavor: String,
+    #[serde(default)]
+    pub icon: Option<String>,
+    pub pool: TraitPool,
+    pub gen_weight: u32,
+    pub exclusive_group: String,
+    #[serde(default)]
+    pub aura: Option<AuraId>,
+    #[serde(default)]
+    pub gambit_inject: Option<Gambit>,
+    #[serde(default)]
+    pub filter: TraitFilter,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+/// Given names for a race, one list per gender index (spec 07 §4.5).
+/// Kind `names`.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct NamesDef {
+    pub id: NamesId,
+    pub by_gender: Vec<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}

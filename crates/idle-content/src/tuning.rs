@@ -1,0 +1,265 @@
+//! Tuning tables (`tuning/*.json`, kind `tuning`): spec 04 §3.3 and §4,
+//! spec 05 §6–7, spec 06 §4.6, spec 07 §4.6, spec 08 §4.1–4.2, spec 09 §4.
+//!
+//! Each tuning item's `id` selects its table, so one `kind: tuning` covers
+//! them all and the keys must match the struct exactly (spec 09 §9).
+
+use std::collections::BTreeMap;
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use crate::common::{RarityTable, RoleTable, Source};
+use crate::id::{ClassId, SpecId};
+
+/// Crit multipliers by damage kind.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct CritMultBp {
+    pub melee: i32,
+    pub ranged: i32,
+    pub spell: i32,
+    pub heal: i32,
+}
+
+/// `tuning:combat` (spec 04 §4 plus spec 05 §7).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct CombatTuning {
+    pub atb_full: u32,
+    pub atb_base_fill: u32,
+    pub atb_speed_min_bp: i32,
+    pub atb_speed_max_bp: i32,
+    pub party_atb_start_bp: u32,
+    pub enemy_atb_start_bp: u32,
+    pub atb_jitter_bp: u32,
+    pub variance_bp: u32,
+    pub crit_cap_bp: i32,
+    pub crit_mult_bp: CritMultBp,
+    pub armor_k_base: u32,
+    pub armor_k_per_level: u32,
+    pub role_threat_bp: RoleTable<i32>,
+    pub heal_threat_bp: i32,
+    pub taunt_threat_bp: i32,
+    pub taunt_ticks: u32,
+    pub mana_regen_base_bp: i32,
+    pub rage_max: u32,
+    pub rage_start: u32,
+    pub rage_per_damage_dealt_bp: i32,
+    pub rage_per_damage_taken_bp: i32,
+    pub rage_level_norm: u32,
+    pub energy_max: u32,
+    pub energy_per_tick: u32,
+    pub post_combat_restore_hp_bp: u32,
+    pub post_combat_restore_resource_bp: u32,
+    pub resurrect_hp_bp: u32,
+    pub resurrect_resource_bp: u32,
+    pub trigger_recursion_max: u8,
+    pub effect_nesting_max: u8,
+    pub aura_instance_cap_per_unit: u16,
+    pub periodic_min_every_ticks: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+/// `tuning:progression` (spec 08 §4.1).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct ProgressionTuning {
+    pub level_cap: u8,
+    pub xp_base_flat: u32,
+    pub xp_base_per_level: u32,
+    pub gray_soft_threshold: u8,
+    pub gray_hard_threshold: u8,
+    pub elite_mult_bp: u32,
+    pub boss_mult_bp: u32,
+    /// XP to go from `level` to `level + 1`, indexed by `level - 1`.
+    pub xp_to_next: Vec<u32>,
+    pub talent_tiers: Vec<u8>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+/// Name length bounds.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct NameRules {
+    pub min: u8,
+    pub max: u8,
+}
+
+/// `tuning:guild` (spec 07 §4.6).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct GuildTuning {
+    pub starting_level: u8,
+    pub roster_cap_base: u8,
+    pub roster_cap_max: u8,
+    /// Cumulative guild XP per level, starting at 0.
+    pub guild_xp_curve: Vec<u64>,
+    pub role_fill_weights_bp: RoleTable<u32>,
+    pub rarity_weights_bp: RarityTable<u32>,
+    pub traits_by_rarity: RarityTable<u8>,
+    pub rarity_stat_mult_bp: RarityTable<u32>,
+    pub rarity_gear_upgrade_slots: RarityTable<u8>,
+    pub level_jitter: u8,
+    pub pending_invites_max: u8,
+    pub desired_roles: RoleTable<u8>,
+    pub history_max: u16,
+    pub name_rules: NameRules,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+/// `tuning:run` (spec 06 §4.6).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct RunTuning {
+    pub base_chance_bp: u32,
+    pub ramp_bp: u32,
+    pub cap_chance_bp: u32,
+    pub min_steps_between_fights: u32,
+    pub max_steps_between_fights: u32,
+    pub offer_chance_bp: u32,
+    pub event_after_fight_chance_bp: u32,
+    pub offer_count: u8,
+    pub same_category_divisor: u32,
+    pub cursed_offer_chance_bp: u32,
+    pub skip_gold_copper: u64,
+    /// Balance target (spec 12), not enforced by the sim.
+    pub target_run_ticks: [u32; 2],
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+/// One class-role conversion group; all `*_to_*` are per 100 of the source
+/// stat (spec 04 §3.3).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct ConversionGroup {
+    #[serde(default)]
+    pub classes: Vec<ClassId>,
+    #[serde(default)]
+    pub specs: Vec<SpecId>,
+    pub str_to_ap: i32,
+    pub agi_to_ap: i32,
+    pub agi_to_crit_bp: i32,
+    pub agi_to_armor: i32,
+    pub sta_to_health: i32,
+    pub int_to_sp: i32,
+    pub int_to_mana: i32,
+    pub spi_to_regen_bp: i32,
+}
+
+/// `tuning:stat_conversion` (spec 04 §3.3, `[COMBAT-010]`).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct StatConversionTuning {
+    pub groups: BTreeMap<String, ConversionGroup>,
+    pub weapon_dps_to_ap: i32,
+    pub item_armor_to_armor: i32,
+    pub item_spell_damage_to_sp: i32,
+    pub item_healing_to_sp: i32,
+    pub item_crit_rating_to_crit_bp: i32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+/// `tuning:loot` (spec 08 §4.2).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct LootTuning {
+    pub max_ref_depth: u8,
+    pub ilvl_weight: i32,
+    pub bank_warn_count: u32,
+    pub random_gear_bands: Vec<[u8; 2]>,
+    pub random_gear_fill_bp: RarityTable<u32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+/// `tuning:tags` (`tuning/tags.json`): the tag vocabulary the validator
+/// warns against (`[CONTENT-013]`) and the closed party-buff groups
+/// (`[ABIL-041]`).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct TagsTuning {
+    pub known_tags: Vec<String>,
+    pub party_groups: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+/// A tuning table, selected by its `id`. Kind `tuning`.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(tag = "id")]
+pub enum TuningDef {
+    #[serde(rename = "tuning:combat")]
+    Combat(CombatTuning),
+    #[serde(rename = "tuning:progression")]
+    Progression(ProgressionTuning),
+    #[serde(rename = "tuning:guild")]
+    Guild(GuildTuning),
+    #[serde(rename = "tuning:run")]
+    Run(RunTuning),
+    #[serde(rename = "tuning:stat_conversion")]
+    StatConversion(StatConversionTuning),
+    #[serde(rename = "tuning:loot")]
+    Loot(LootTuning),
+    #[serde(rename = "tuning:tags")]
+    Tags(TagsTuning),
+}
+
+impl TuningDef {
+    /// Every tuning table id; a pack must define each exactly once.
+    pub const IDS: [&'static str; 7] = [
+        "tuning:combat",
+        "tuning:progression",
+        "tuning:guild",
+        "tuning:run",
+        "tuning:stat_conversion",
+        "tuning:loot",
+        "tuning:tags",
+    ];
+
+    /// This table's id.
+    pub fn id(&self) -> &'static str {
+        match self {
+            TuningDef::Combat(_) => Self::IDS[0],
+            TuningDef::Progression(_) => Self::IDS[1],
+            TuningDef::Guild(_) => Self::IDS[2],
+            TuningDef::Run(_) => Self::IDS[3],
+            TuningDef::StatConversion(_) => Self::IDS[4],
+            TuningDef::Loot(_) => Self::IDS[5],
+            TuningDef::Tags(_) => Self::IDS[6],
+        }
+    }
+}

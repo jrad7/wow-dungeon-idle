@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pack content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PackDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_pack"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "AuraId": {
+      "type": "string",
+      "pattern": "^aura:[a-z0-9_.]+$"
+    },
+    "CreatureId": {
+      "type": "string",
+      "pattern": "^creature:[a-z0-9_.]+$"
+    },
+    "Kind_pack": {
+      "type": "string",
+      "const": "pack"
+    },
+    "PackDef": {
+      "description": "A group of 1–6 creatures fought together (spec 02 §4.5). Kind `pack`.",
+      "type": "object",
+      "properties": {
+        "features": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PackFeature"
+          }
+        },
+        "id": {
+          "$ref": "#/$defs/PackId"
+        },
+        "loot_mult_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 10000,
+          "minimum": 0
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "opening_auras": {
+          "description": "Hidden auras applied at combat start (boss phases, scripts).",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AuraId"
+          }
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PackUnit"
+          }
+        },
+        "xp_mult_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 10000,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "units"
+      ]
+    },
+    "PackFeature": {
+      "description": "Opt-in framework features a pack needs (spec 05 §7.1).",
+      "type": "string",
+      "enum": [
+        "summons"
+      ]
+    },
+    "PackId": {
+      "type": "string",
+      "pattern": "^pack:[a-z0-9_.]+$"
+    },
+    "PackUnit": {
+      "description": "One creature slot in a pack.",
+      "type": "object",
+      "properties": {
+        "creature": {
+          "$ref": "#/$defs/CreatureId"
+        },
+        "inactive_at_start": {
+          "description": "Starts with `UnitFlag::Inactive` until an `Activate` effect.",
+          "type": "boolean",
+          "default": false
+        },
+        "optional": {
+          "description": "Victory does not wait for this unit if it is still inactive.",
+          "type": "boolean",
+          "default": false
+        },
+        "row": {
+          "$ref": "#/$defs/Row",
+          "default": "front"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "creature"
+      ]
+    },
+    "Row": {
+      "type": "string",
+      "enum": [
+        "front",
+        "back"
+      ]
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

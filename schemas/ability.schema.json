@@ -1,0 +1,1254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ability content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AbilityDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_ability"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "AbilityDef": {
+      "description": "Something a unit can do (spec 05 §5). Kind `ability`.",
+      "type": "object",
+      "properties": {
+        "atb_reset_bp": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "cast_ticks": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        },
+        "cooldown_ticks": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        },
+        "cost": {
+          "$ref": "#/$defs/Cost",
+          "default": {
+            "amount": 0,
+            "percent_bp": 0,
+            "resource": null
+          }
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "icon": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/AbilityId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "school": {
+          "$ref": "#/$defs/School"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "targeting": {
+          "$ref": "#/$defs/Targeting"
+        },
+        "unlock_level": {
+          "type": "integer",
+          "format": "uint8",
+          "default": 1,
+          "maximum": 255,
+          "minimum": 0
+        },
+        "usable_while": {
+          "type": "array",
+          "default": [
+            "ready"
+          ],
+          "items": {
+            "$ref": "#/$defs/UsableState"
+          }
+        },
+        "visual": {
+          "$ref": "#/$defs/AbilityVisual",
+          "default": {
+            "anim": null,
+            "projectile": null,
+            "spell_visual": 0
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "icon",
+        "school",
+        "targeting",
+        "effects"
+      ]
+    },
+    "AbilityId": {
+      "type": "string",
+      "pattern": "^ability:[a-z0-9_.]+$"
+    },
+    "AbilityVisual": {
+      "description": "Presentation hints passed through to events unchanged (`[ABIL-033]`).",
+      "type": "object",
+      "properties": {
+        "anim": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "projectile": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "spell_visual": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "AuraId": {
+      "type": "string",
+      "pattern": "^aura:[a-z0-9_.]+$"
+    },
+    "Condition": {
+      "description": "The closed condition library (spec 04 §3.8, `[COMBAT-070]`).",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "always",
+            "target_is_casting",
+            "is_boss_fight"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ally_hp_below_bp": {
+              "type": "object",
+              "properties": {
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "count": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "default": 1,
+                  "maximum": 255,
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bp"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "ally_hp_below_bp"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "self_hp_below_bp": {
+              "type": "object",
+              "properties": {
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bp"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "self_hp_below_bp"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "self_hp_above_bp": {
+              "type": "object",
+              "properties": {
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bp"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "self_hp_above_bp"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "self_resource_below_bp": {
+              "type": "object",
+              "properties": {
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bp"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "self_resource_below_bp"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "self_resource_above_bp": {
+              "type": "object",
+              "properties": {
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bp"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "self_resource_above_bp"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "enemy_count_gte": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "n"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "enemy_count_gte"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ally_count_gte": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "n"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "ally_count_gte"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "aura_missing_on": {
+              "type": "object",
+              "properties": {
+                "aura": {
+                  "$ref": "#/$defs/AuraId"
+                },
+                "who": {
+                  "$ref": "#/$defs/ConditionWho"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "aura",
+                "who"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "aura_missing_on"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "aura_present_on": {
+              "type": "object",
+              "properties": {
+                "aura": {
+                  "$ref": "#/$defs/AuraId"
+                },
+                "who": {
+                  "$ref": "#/$defs/ConditionWho"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "aura",
+                "who"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "aura_present_on"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "aura_stacks_below": {
+              "type": "object",
+              "properties": {
+                "aura": {
+                  "$ref": "#/$defs/AuraId"
+                },
+                "stacks": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0
+                },
+                "who": {
+                  "$ref": "#/$defs/ConditionWho"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "aura",
+                "who",
+                "stacks"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "aura_stacks_below"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "combat_tick_gte": {
+              "type": "object",
+              "properties": {
+                "ticks": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "ticks"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "combat_tick_gte"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "enemy_hp_below_bp": {
+              "type": "object",
+              "properties": {
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "who": {
+                  "$ref": "#/$defs/EnemyWho",
+                  "default": "any"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bp"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "enemy_hp_below_bp"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cooldown_ready": {
+              "type": "object",
+              "properties": {
+                "ability": {
+                  "$ref": "#/$defs/AbilityId"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "ability"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "cooldown_ready"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/Condition"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "not"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "all_of": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Condition"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "all_of"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any_of": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Condition"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "any_of"
+          ]
+        }
+      ]
+    },
+    "ConditionWho": {
+      "description": "Whose auras an aura condition inspects.",
+      "type": "string",
+      "enum": [
+        "self",
+        "tank",
+        "any_ally",
+        "all_allies",
+        "target",
+        "any_enemy"
+      ]
+    },
+    "Cost": {
+      "description": "Ability cost: flat `amount` or `percent_bp` of `resource_max`.",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "percent_bp": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "resource": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Resource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "CreatureId": {
+      "type": "string",
+      "pattern": "^creature:[a-z0-9_.]+$"
+    },
+    "DamageKind": {
+      "description": "Spec 04 §4: selects the crit multiplier.",
+      "type": "string",
+      "enum": [
+        "melee",
+        "ranged",
+        "spell",
+        "heal"
+      ]
+    },
+    "DispelFilter": {
+      "description": "Which auras a `RemoveAura` may take off.",
+      "type": "object",
+      "properties": {
+        "dispellable_only": {
+          "type": "boolean",
+          "default": true
+        },
+        "harmful": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "school": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/School"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "Effect": {
+      "description": "The closed effect primitive set (spec 05 §3, `[ABIL-010]`).",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "taunt",
+            "interrupt"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "damage": {
+              "type": "object",
+              "properties": {
+                "coef_bp": {
+                  "type": "integer",
+                  "format": "int32",
+                  "default": 0
+                },
+                "crit_bonus_bp": {
+                  "type": "integer",
+                  "format": "int32",
+                  "default": 0
+                },
+                "flat": {
+                  "type": "integer",
+                  "format": "int32",
+                  "default": 0
+                },
+                "kind": {
+                  "$ref": "#/$defs/DamageKind"
+                },
+                "scaling": {
+                  "$ref": "#/$defs/Scaling",
+                  "default": "none"
+                },
+                "school": {
+                  "$ref": "#/$defs/School"
+                },
+                "threat_bp": {
+                  "type": "integer",
+                  "format": "int32",
+                  "default": 10000
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "school",
+                "kind"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "damage"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "heal": {
+              "type": "object",
+              "properties": {
+                "coef_bp": {
+                  "type": "integer",
+                  "format": "int32",
+                  "default": 0
+                },
+                "crit_bonus_bp": {
+                  "type": "integer",
+                  "format": "int32",
+                  "default": 0
+                },
+                "flat": {
+                  "type": "integer",
+                  "format": "int32",
+                  "default": 0
+                },
+                "scaling": {
+                  "$ref": "#/$defs/Scaling",
+                  "default": "none"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heal"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "apply_aura": {
+              "type": "object",
+              "properties": {
+                "aura": {
+                  "$ref": "#/$defs/AuraId"
+                },
+                "duration_override_ticks": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint32",
+                  "default": null,
+                  "minimum": 0
+                },
+                "on": {
+                  "$ref": "#/$defs/Who",
+                  "default": "target"
+                },
+                "stacks": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "default": 1,
+                  "maximum": 255,
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "aura"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "apply_aura"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "remove_aura": {
+              "type": "object",
+              "properties": {
+                "aura": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/AuraId"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "dispel": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/DispelFilter"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "max": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "default": 1,
+                  "maximum": 255,
+                  "minimum": 0
+                },
+                "on": {
+                  "$ref": "#/$defs/Who",
+                  "default": "target"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "remove_aura"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "modify_resource": {
+              "type": "object",
+              "properties": {
+                "flat": {
+                  "type": "integer",
+                  "format": "int32",
+                  "default": 0
+                },
+                "max_bp": {
+                  "type": "integer",
+                  "format": "int32",
+                  "default": 0
+                },
+                "on": {
+                  "$ref": "#/$defs/Who",
+                  "default": "target"
+                },
+                "resource": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Resource"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "modify_resource"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "flee": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "$ref": "#/$defs/Who",
+                  "default": "caster"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "flee"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "resurrect": {
+              "type": "object",
+              "properties": {
+                "hp_bp": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "resource_bp": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "hp_bp",
+                "resource_bp"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "resurrect"
+          ]
+        },
+        {
+          "description": "Reserved: rejected in v1 packs unless the pack declares `summons`.",
+          "type": "object",
+          "properties": {
+            "summon": {
+              "type": "object",
+              "properties": {
+                "creature": {
+                  "$ref": "#/$defs/CreatureId"
+                },
+                "duration_ticks": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint32",
+                  "default": null,
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "creature"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "summon"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "trigger_ability": {
+              "type": "object",
+              "properties": {
+                "ability": {
+                  "$ref": "#/$defs/AbilityId"
+                },
+                "as_caster": {
+                  "$ref": "#/$defs/Who",
+                  "default": "caster"
+                },
+                "on": {
+                  "$ref": "#/$defs/Who",
+                  "default": "caster"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "ability"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "trigger_ability"
+          ]
+        },
+        {
+          "description": "Clears `UnitFlag::Inactive` (reinforcements).",
+          "type": "object",
+          "properties": {
+            "activate": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "$ref": "#/$defs/Who",
+                  "default": "all_allies"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "activate"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "modify_threat": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "$ref": "#/$defs/Who",
+                  "default": "target"
+                },
+                "op": {
+                  "$ref": "#/$defs/ThreatOp"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "op"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "modify_threat"
+          ]
+        },
+        {
+          "description": "Proc chance; one `combat` draw when evaluated (`[ABIL-012]`).",
+          "type": "object",
+          "properties": {
+            "chance": {
+              "type": "object",
+              "properties": {
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "then": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Effect"
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bp",
+                "then"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "chance"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "conditional": {
+              "type": "object",
+              "properties": {
+                "condition": {
+                  "$ref": "#/$defs/Condition"
+                },
+                "otherwise": {
+                  "type": "array",
+                  "default": [],
+                  "items": {
+                    "$ref": "#/$defs/Effect"
+                  }
+                },
+                "then": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Effect"
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "condition",
+                "then"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "conditional"
+          ]
+        }
+      ]
+    },
+    "EnemyWho": {
+      "description": "Which enemy an `enemy_hp_below_bp` condition inspects.",
+      "type": "string",
+      "enum": [
+        "any",
+        "highest_threat"
+      ]
+    },
+    "Kind_ability": {
+      "type": "string",
+      "const": "ability"
+    },
+    "Resource": {
+      "description": "Spec 04 §4.",
+      "type": "string",
+      "enum": [
+        "mana",
+        "rage",
+        "energy"
+      ]
+    },
+    "Scaling": {
+      "description": "What scales an effect's coefficient.",
+      "type": "string",
+      "enum": [
+        "none",
+        "attack_power",
+        "spell_power"
+      ]
+    },
+    "School": {
+      "description": "Spec 04 §4. On every damage/heal so resistances can come later.",
+      "type": "string",
+      "enum": [
+        "physical",
+        "holy",
+        "fire",
+        "nature",
+        "frost",
+        "shadow",
+        "arcane"
+      ]
+    },
+    "Side": {
+      "type": "string",
+      "enum": [
+        "allies",
+        "enemies"
+      ]
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Targeting": {
+      "description": "What an ability may target (spec 05 §5).",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "self_only",
+            "dead_ally"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "single": {
+              "type": "object",
+              "properties": {
+                "side": {
+                  "$ref": "#/$defs/Side"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "side"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "single"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "side": {
+              "type": "object",
+              "properties": {
+                "max": {
+                  "description": "0 = the whole side.",
+                  "type": "integer",
+                  "format": "uint8",
+                  "default": 0,
+                  "maximum": 255,
+                  "minimum": 0
+                },
+                "side": {
+                  "$ref": "#/$defs/Side"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "side"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "side"
+          ]
+        }
+      ]
+    },
+    "ThreatOp": {
+      "description": "`ModifyThreat` operation (spec 05 §3).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "set": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "set"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "scale_bp": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "scale_bp"
+          ]
+        }
+      ]
+    },
+    "UsableState": {
+      "description": "Unit states an ability may be used in (`usable_while`).",
+      "type": "string",
+      "enum": [
+        "ready",
+        "casting",
+        "dead",
+        "fled"
+      ]
+    },
+    "Who": {
+      "description": "Who an effect lands on, relative to the executing context. `Attacker` is\nvalid only inside `on_damaged`/`on_hit` triggers (`[ABIL-061]`).",
+      "type": "string",
+      "enum": [
+        "caster",
+        "target",
+        "tank",
+        "lowest_hp_ally",
+        "all_allies",
+        "all_enemies",
+        "attacker"
+      ]
+    }
+  }
+}

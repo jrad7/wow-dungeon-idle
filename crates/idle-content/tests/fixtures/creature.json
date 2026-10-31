@@ -1,0 +1,27 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:defias_pillager",
+      "name": "Defias Pillager",
+      "level": [18, 19],
+      "classification": "normal",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": { "health": 540, "attack_power": 90, "spell_power": 60, "armor": 400, "haste_bp": 0, "crit_bp": 500 },
+      "abilities": ["ability:creature.fireball_rank2"],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.caster_default",
+      "loot": "loot:defias_pillager",
+      "display": { "display_id": 2365, "scale_bp": 10000 },
+      "xp_mult_bp": 10000,
+      "source": { "vmangos_entry": 1729 }
+    },
+    { "id": "creature:mr_smite", "name": "Mr. Smite", "level": [20, 20], "classification": "boss", "kind": "humanoid",
+      "stats": { "health": 2400 }, "basic_attack": "ability:creature.melee", "gambits": "gambit:creature.mr_smite",
+      "display": { "display_id": 2026 } },
+    { "id": "creature:x.every_kind", "name": "X", "level": [1, 2], "classification": "elite", "kind": "beast",
+      "stats": { "health": 1 }, "basic_attack": "ability:creature.melee", "gambits": "gambit:creature.melee_default",
+      "display": { "display_id": 1 } }
+  ]
+}

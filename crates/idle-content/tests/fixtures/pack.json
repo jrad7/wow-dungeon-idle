@@ -1,0 +1,11 @@
+{ "kind": "pack", "items": [
+  { "id": "pack:dm.mr_smite",
+    "units": [
+      { "creature": "creature:mr_smite", "row": "front" },
+      { "creature": "creature:defias_blackguard", "row": "back", "inactive_at_start": true, "optional": true },
+      { "creature": "creature:defias_blackguard" }
+    ],
+    "opening_auras": ["aura:dm.smite_phase_trigger_2"],
+    "xp_mult_bp": 10000, "loot_mult_bp": 12000, "features": ["summons"] },
+  { "id": "pack:rfc.trogg_pair", "name": "Trogg pair", "units": [ { "creature": "creature:ragefire_trogg" } ] }
+] }

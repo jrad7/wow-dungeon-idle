@@ -1,0 +1,354 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "item content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ItemDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_item"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "ArmorType": {
+      "type": "string",
+      "enum": [
+        "none",
+        "cloth",
+        "leather",
+        "mail",
+        "plate",
+        "shield"
+      ]
+    },
+    "AuraId": {
+      "type": "string",
+      "pattern": "^aura:[a-z0-9_.]+$"
+    },
+    "ClassId": {
+      "type": "string",
+      "pattern": "^class:[a-z0-9_.]+$"
+    },
+    "ItemDef": {
+      "description": "An item definition (spec 08 §4.3). Kind `item`.",
+      "type": "object",
+      "properties": {
+        "armor_type": {
+          "$ref": "#/$defs/ArmorType"
+        },
+        "buy_price_copper": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        },
+        "class_mask": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "$ref": "#/$defs/ClassId"
+          }
+        },
+        "icon": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/ItemId"
+        },
+        "item_level": {
+          "type": "integer",
+          "format": "uint16",
+          "default": 0,
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "max_stack": {
+          "type": "integer",
+          "format": "uint16",
+          "default": 1,
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "on_equip_aura": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuraId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "on_use_aura": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuraId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "quality": {
+          "$ref": "#/$defs/Quality"
+        },
+        "raw": {
+          "$ref": "#/$defs/RawWowStats",
+          "default": {
+            "agi": 0,
+            "armor": 0,
+            "crit_bp": 0,
+            "dps_x100": 0,
+            "haste_bp": 0,
+            "healing": 0,
+            "hp5": 0,
+            "intellect": 0,
+            "mp5": 0,
+            "spell_power": 0,
+            "spirit": 0,
+            "sta": 0,
+            "str": 0
+          }
+        },
+        "required_level": {
+          "type": "integer",
+          "format": "uint8",
+          "default": 0,
+          "maximum": 255,
+          "minimum": 0
+        },
+        "sell_price_copper": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        },
+        "slot_kind": {
+          "$ref": "#/$defs/SlotKind"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "weapon_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WeaponType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "icon",
+        "quality",
+        "slot_kind",
+        "armor_type"
+      ]
+    },
+    "ItemId": {
+      "type": "string",
+      "pattern": "^item:[a-z0-9_.]+$"
+    },
+    "Kind_item": {
+      "type": "string",
+      "const": "item"
+    },
+    "Quality": {
+      "description": "Item quality (spec 08 §3.5).",
+      "type": "string",
+      "enum": [
+        "poor",
+        "common",
+        "uncommon",
+        "rare",
+        "epic"
+      ]
+    },
+    "RawWowStats": {
+      "description": "Raw WoW item stats, converted by spec 04 §3.3 (`[COMBAT-011]`).",
+      "type": "object",
+      "properties": {
+        "agi": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "armor": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "crit_bp": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "dps_x100": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "haste_bp": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "healing": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "hp5": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "intellect": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "mp5": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "spell_power": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "spirit": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "sta": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "str": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "SlotKind": {
+      "description": "Where an item can go (mapped from vmangos `InventoryType`).",
+      "type": "string",
+      "enum": [
+        "head",
+        "shoulder",
+        "chest",
+        "wrist",
+        "hands",
+        "waist",
+        "legs",
+        "feet",
+        "neck",
+        "back",
+        "finger",
+        "trinket",
+        "one_hand",
+        "main_hand_only",
+        "two_hand",
+        "off_hand",
+        "ranged"
+      ]
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "WeaponType": {
+      "type": "string",
+      "enum": [
+        "axe",
+        "axe_2h",
+        "bow",
+        "gun",
+        "mace",
+        "mace_2h",
+        "polearm",
+        "sword",
+        "sword_2h",
+        "staff",
+        "fist",
+        "dagger",
+        "thrown",
+        "crossbow",
+        "wand",
+        "misc"
+      ]
+    }
+  }
+}

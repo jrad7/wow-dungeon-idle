@@ -1,0 +1,462 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "class content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ClassDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_class"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "AbilityId": {
+      "type": "string",
+      "pattern": "^ability:[a-z0-9_.]+$"
+    },
+    "ArmorType": {
+      "type": "string",
+      "enum": [
+        "none",
+        "cloth",
+        "leather",
+        "mail",
+        "plate",
+        "shield"
+      ]
+    },
+    "BaseStatRow": {
+      "description": "One level of a class's base-stat table (spec 04 §3.2 step 1).",
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "stats": {
+          "$ref": "#/$defs/BaseStats"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "stats"
+      ]
+    },
+    "BaseStats": {
+      "description": "The base stats of a class row or a creature (spec 04 §3.1, without the\nderived `speed_bp`). Only `health` is required.",
+      "type": "object",
+      "properties": {
+        "armor": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        },
+        "attack_power": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        },
+        "crit_bp": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "haste_bp": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "health": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "resource_max": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        },
+        "spell_power": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "health"
+      ]
+    },
+    "ClassDef": {
+      "description": "A playable class (spec 02 §4.1). Kind `class`.",
+      "type": "object",
+      "properties": {
+        "armor_proficiency": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArmorType"
+          }
+        },
+        "base_stats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BaseStatRow"
+          }
+        },
+        "basic_attack": {
+          "description": "The class's single `basic_attack` ability (`[ABIL-031]`).",
+          "$ref": "#/$defs/AbilityId"
+        },
+        "color": {
+          "description": "Class color as `RRGGBB` hex (presentation only).",
+          "type": "string"
+        },
+        "dual_wield": {
+          "type": "boolean",
+          "default": false
+        },
+        "id": {
+          "$ref": "#/$defs/ClassId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resource": {
+          "$ref": "#/$defs/Resource"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "specs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpecDef"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "weapon_proficiency": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WeaponType"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "resource",
+        "armor_proficiency",
+        "weapon_proficiency",
+        "basic_attack",
+        "color",
+        "base_stats",
+        "specs"
+      ]
+    },
+    "ClassId": {
+      "type": "string",
+      "pattern": "^class:[a-z0-9_.]+$"
+    },
+    "GambitListId": {
+      "type": "string",
+      "pattern": "^gambit:[a-z0-9_.]+$"
+    },
+    "Kind_class": {
+      "type": "string",
+      "const": "class"
+    },
+    "Resource": {
+      "description": "Spec 04 §4.",
+      "type": "string",
+      "enum": [
+        "mana",
+        "rage",
+        "energy"
+      ]
+    },
+    "Role": {
+      "description": "Spec 02 §4.1.",
+      "type": "string",
+      "enum": [
+        "tank",
+        "healer",
+        "dps"
+      ]
+    },
+    "Slot": {
+      "description": "Equipment slot on a hero (spec 08 §3.4).",
+      "type": "string",
+      "enum": [
+        "head",
+        "shoulder",
+        "chest",
+        "wrist",
+        "hands",
+        "waist",
+        "legs",
+        "feet",
+        "neck",
+        "back",
+        "finger1",
+        "finger2",
+        "trinket1",
+        "trinket2",
+        "main_hand",
+        "off_hand",
+        "ranged"
+      ]
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "SpecDef": {
+      "description": "A class's role variant (spec 02 §4.1). Lives inside its `ClassDef`.",
+      "type": "object",
+      "properties": {
+        "basic_attack": {
+          "description": "Overrides the class basic attack (Feral Druid claws).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AbilityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "default_talents": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TalentId"
+          }
+        },
+        "gambits": {
+          "$ref": "#/$defs/GambitListId"
+        },
+        "gen_weight": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "id": {
+          "$ref": "#/$defs/SpecId"
+        },
+        "kit": {
+          "description": "Ability kit in unlock order; each ability's `unlock_level` gates it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AbilityId"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resource": {
+          "description": "Overrides the class resource (Feral Druid uses Rage).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Resource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "starter_slots": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Slot"
+          }
+        },
+        "stat_weights": {
+          "$ref": "#/$defs/StatWeights",
+          "default": {
+            "armor": 0,
+            "attack_power": 0,
+            "crit_bp": 0,
+            "haste_bp": 0,
+            "health": 0,
+            "resource_max": 0,
+            "spell_power": 0
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "role",
+        "kit",
+        "gambits",
+        "gen_weight"
+      ]
+    },
+    "SpecId": {
+      "type": "string",
+      "pattern": "^spec:[a-z0-9_.]+$"
+    },
+    "StatWeights": {
+      "description": "Item-scoring weights over our own stats (spec 08 §3.6).",
+      "type": "object",
+      "properties": {
+        "armor": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "attack_power": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "crit_bp": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "haste_bp": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "health": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "resource_max": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "spell_power": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "TalentId": {
+      "type": "string",
+      "pattern": "^talent:[a-z0-9_.]+$"
+    },
+    "WeaponType": {
+      "type": "string",
+      "enum": [
+        "axe",
+        "axe_2h",
+        "bow",
+        "gun",
+        "mace",
+        "mace_2h",
+        "polearm",
+        "sword",
+        "sword_2h",
+        "staff",
+        "fist",
+        "dagger",
+        "thrown",
+        "crossbow",
+        "wand",
+        "misc"
+      ]
+    }
+  }
+}

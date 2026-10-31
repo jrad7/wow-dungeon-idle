@@ -1,0 +1,14 @@
+{
+  "kind": "race",
+  "items": [
+    { "id": "race:night_elf", "name": "Night Elf", "faction": "alliance",
+      "allowed_classes": ["class:warrior", "class:hunter", "class:rogue", "class:priest", "class:druid"],
+      "racial_trait": "trait:racial.shadowmeld",
+      "names": "names:night_elf",
+      "appearance_ranges": { "gender": 2, "skin": 9, "face": 9, "hair_style": 7, "hair_color": 8, "facial_feature": 6 },
+      "display": { "race_id": 4 } },
+    { "id": "race:orc", "name": "Orc", "faction": "horde", "allowed_classes": ["class:warrior"], "names": "names:orc",
+      "appearance_ranges": { "gender": 2, "skin": 9, "face": 9, "hair_style": 7, "hair_color": 8, "facial_feature": 6 },
+      "display": { "race_id": 2 }, "tags": ["horde"] }
+  ]
+}

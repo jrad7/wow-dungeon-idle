@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PackManifest",
+  "description": "`pack.json` at the root of a pack (spec 09 §3).",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": "string",
+      "default": ""
+    },
+    "id": {
+      "description": "Pack name, e.g. `\"base\"` (not a `kind:slug` id).",
+      "type": "string"
+    },
+    "min_sim_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "name": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "version",
+    "name",
+    "min_sim_version"
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "talent content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TalentDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_talent"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "AbilityId": {
+      "type": "string",
+      "pattern": "^ability:[a-z0-9_.]+$"
+    },
+    "AuraId": {
+      "type": "string",
+      "pattern": "^aura:[a-z0-9_.]+$"
+    },
+    "Kind_talent": {
+      "type": "string",
+      "const": "talent"
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "SpecId": {
+      "type": "string",
+      "pattern": "^spec:[a-z0-9_.]+$"
+    },
+    "TalentDef": {
+      "description": "A talent choice at a tier (spec 08 §3.3). Kind `talent`.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "default": ""
+        },
+        "grant": {
+          "$ref": "#/$defs/TalentGrant"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/TalentId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spec": {
+          "$ref": "#/$defs/SpecId"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tier": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "spec",
+        "tier",
+        "name",
+        "icon",
+        "grant"
+      ]
+    },
+    "TalentGrant": {
+      "description": "What a talent grants: a permanent aura or an extra kit ability.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "aura": {
+              "$ref": "#/$defs/AuraId"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "aura"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ability": {
+              "$ref": "#/$defs/AbilityId"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "ability"
+          ]
+        }
+      ]
+    },
+    "TalentId": {
+      "type": "string",
+      "pattern": "^talent:[a-z0-9_.]+$"
+    }
+  }
+}

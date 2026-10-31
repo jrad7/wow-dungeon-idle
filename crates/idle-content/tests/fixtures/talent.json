@@ -1,0 +1,9 @@
+{
+  "kind": "talent",
+  "items": [
+    { "id": "talent:warrior.protection.t10_toughness", "spec": "spec:warrior.protection", "tier": 10, "name": "Toughness",
+      "icon": "Spell_Holy_Devotion", "description": "Armor +10%.", "grant": { "aura": "aura:talent.toughness" } },
+    { "id": "talent:warrior.protection.t10_shield_slam", "spec": "spec:warrior.protection", "tier": 10, "name": "Shield Slam",
+      "icon": "INV_Shield_05", "grant": { "ability": "ability:warrior.shield_slam" } }
+  ]
+}

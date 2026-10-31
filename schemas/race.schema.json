@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "race content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RaceDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_race"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "AppearanceRanges": {
+      "description": "Exclusive upper bounds of each appearance field (presentation-only ids).",
+      "type": "object",
+      "properties": {
+        "face": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "facial_feature": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "gender": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "hair_color": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "hair_style": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "skin": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "gender",
+        "skin",
+        "face",
+        "hair_style",
+        "hair_color",
+        "facial_feature"
+      ]
+    },
+    "ClassId": {
+      "type": "string",
+      "pattern": "^class:[a-z0-9_.]+$"
+    },
+    "Faction": {
+      "description": "Spec 02 §4.1.",
+      "type": "string",
+      "enum": [
+        "alliance",
+        "horde"
+      ]
+    },
+    "Kind_race": {
+      "type": "string",
+      "const": "race"
+    },
+    "NamesId": {
+      "type": "string",
+      "pattern": "^names:[a-z0-9_.]+$"
+    },
+    "RaceDef": {
+      "description": "A playable race (spec 07 §4.2). Kind `race`.",
+      "type": "object",
+      "properties": {
+        "allowed_classes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ClassId"
+          }
+        },
+        "appearance_ranges": {
+          "$ref": "#/$defs/AppearanceRanges"
+        },
+        "display": {
+          "$ref": "#/$defs/RaceDisplay"
+        },
+        "faction": {
+          "$ref": "#/$defs/Faction"
+        },
+        "id": {
+          "$ref": "#/$defs/RaceId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "names": {
+          "$ref": "#/$defs/NamesId"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "racial_trait": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TraitId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "faction",
+        "allowed_classes",
+        "names",
+        "appearance_ranges",
+        "display"
+      ]
+    },
+    "RaceDisplay": {
+      "description": "Renderer data for a race (opaque to the sim).",
+      "type": "object",
+      "properties": {
+        "race_id": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "race_id"
+      ]
+    },
+    "RaceId": {
+      "type": "string",
+      "pattern": "^race:[a-z0-9_.]+$"
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TraitId": {
+      "type": "string",
+      "pattern": "^trait:[a-z0-9_.]+$"
+    }
+  }
+}

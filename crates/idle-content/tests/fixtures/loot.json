@@ -1,0 +1,11 @@
+{ "kind": "loot", "items": [
+  { "id": "loot:defias_pillager",
+    "entries": [
+      { "item": "item:defias_rapier",  "chance_bp": 350,  "group": 0, "count": [1,1] },
+      { "reference": "loot:ref.defias_common_cloth", "chance_bp": 1500, "group": 0, "count": [1,1] },
+      { "item": "item:linen_cloth",    "chance_bp": 0,    "group": 1, "count": [1,3] },
+      { "item": "item:wool_cloth",     "chance_bp": 0,    "group": 1, "count": [1,2] }
+    ],
+    "coin_copper": [120, 480] },
+  { "id": "loot:ref.defias_common_cloth", "entries": [ { "item": "item:linen_cloth", "chance_bp": 10000 } ] }
+] }

@@ -1,0 +1,75 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:priest.renew", "name": "Renew", "kind": "buff", "school": "holy", "scope": "combat", "duration_ticks": 150, "max_stacks": 1,
+      "stack_rule": "refresh", "dispellable": true, "modifiers": [],
+      "periodic": { "every_ticks": 30, "effects": [ { "heal": { "flat": 15, "coef_bp": 1500, "scaling": "spell_power", "crit_bonus_bp": -100000 } } ] },
+      "triggers": [], "tags": ["hot"]
+    },
+    {
+      "id": "aura:boss.taragaman.enrage", "name": "Enrage", "kind": "hidden", "school": "physical", "scope": "combat", "duration_ticks": null,
+      "max_stacks": 1, "stack_rule": "ignore", "dispellable": false, "modifiers": [],
+      "triggers": [ { "on": { "on_hp_below_bp": { "bp": 3000 } }, "chance_bp": 10000, "once": true, "cooldown_ticks": 0,
+                      "effects": [ { "apply_aura": { "aura": "aura:generic.enraged_30", "on": "caster" } }, { "trigger_ability": { "ability": "ability:creature.taragaman_fire_nova" } } ] } ]
+    },
+    {
+      "id": "aura:test.every_modifier", "name": "Every Modifier", "icon": "Spell_Nature_ResistNature", "kind": "debuff", "scope": "run",
+      "max_stacks": 5, "stack_rule": "add_stack_refresh", "unique_group": "party_ap",
+      "modifiers": [
+        { "stat_add": { "stat": "attack_power", "amount": 10 } },
+        { "stat_mult": { "stat": "health", "bp": 3000 } },
+        { "stat_mult": { "stat": "resource_max", "bp": 500 } },
+        { "stat_add": { "stat": "spell_power", "amount": 5 } },
+        { "stat_add": { "stat": "armor", "amount": 50 } },
+        { "stat_add": { "stat": "haste_bp", "amount": 1000 } },
+        { "stat_add": { "stat": "crit_bp", "amount": 300 } },
+        { "damage_done": { "school": "fire", "bp": 1500 } },
+        { "damage_taken": { "bp": 500 } },
+        { "healing_done": { "bp": 800 } },
+        { "healing_taken": { "bp": -1000 } },
+        { "threat_mod": { "bp": 3000 } },
+        { "atb_rate": { "bp": 1500 } },
+        { "crit_add": { "kind": "melee", "bp": 500 } },
+        { "resource_regen": { "resource": "mana", "per_tick": 2 } },
+        { "cost_mod": { "ability_tag": "heal", "bp": -2000 } },
+        { "cooldown_mod": { "bp": -1000 } },
+        { "cast_time_mod": { "ability_tag": null, "bp": -500 } },
+        { "absorb": { "school": "physical", "amount": 60 } },
+        { "restore_mod": { "hp_bp": -5000, "resource_bp": 0, "resurrect_hp_bp": -5000 } },
+        { "reward_mod": { "xp_bp": 1000, "loot_bp": 0, "gold_bp": 2500 } },
+        { "encounter_rate_mod": { "bp": -2000 } },
+        { "flag": { "flag": "untargetable" } },
+        { "flag": { "flag": { "immune": null } } },
+        { "flag": { "flag": { "immune": "fire" } } },
+        { "flag": { "flag": "cannot_flee" } },
+        { "flag": { "flag": "no_resurrect" } },
+        { "flag": { "flag": "inactive" } },
+        { "flag": { "flag": "stunned" } },
+        { "flag": { "flag": "asleep" } },
+        { "flag": { "flag": "feared" } },
+        { "gambit": { "gambit": { "priority": 0, "condition": { "self_hp_below_bp": { "bp": 2000 } }, "ability": "ability:common.flee", "target": "self" }, "remove_on_expire": true } },
+        { "gambit_override": { "gambit_list": "gambit:creature.cobrahn_serpent" } }
+      ]
+    },
+    {
+      "id": "aura:test.every_trigger", "name": "Every Trigger", "kind": "buff", "school": "nature", "scope": "permanent",
+      "stack_rule": "add_stack",
+      "triggers": [
+        { "on": { "on_hit": { "school": "physical" } }, "effects": [ "taunt" ] },
+        { "on": "on_crit", "chance_bp": 5000, "effects": [ "taunt" ] },
+        { "on": { "on_damaged": {} }, "cooldown_ticks": 30, "effects": [ { "damage": { "school": "nature", "kind": "spell", "flat": 5 } } ] },
+        { "on": "on_healed", "effects": [ "taunt" ] },
+        { "on": "on_ally_died", "effects": [ "taunt" ] },
+        { "on": "on_enemy_died", "effects": [ "taunt" ] },
+        { "on": "on_kill", "effects": [ "taunt" ] },
+        { "on": "on_combat_start", "effects": [ "taunt" ] },
+        { "on": "on_combat_end", "effects": [ "taunt" ] },
+        { "on": "on_expire", "effects": [ "taunt" ] },
+        { "on": "on_stack_max", "effects": [ "taunt" ] },
+        { "on": { "on_tick": { "every_ticks": 50 } }, "effects": [ "taunt" ] }
+      ],
+      "periodic": { "every_ticks": 10, "effects": [ "taunt" ], "scales_with_stacks": true }
+    }
+  ]
+}

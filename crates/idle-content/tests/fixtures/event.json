@@ -1,0 +1,32 @@
+{ "kind": "event", "items": [
+  { "id": "event:suspicious_chest", "name": "A Suspicious Chest",
+    "text": "An ornate chest sits in a side passage. The lock looks… hungry.",
+    "options": [
+      { "label": "Open it", "risk": "high", "tags": ["greedy"],
+        "outcomes": [
+          { "weight": 65, "do": [ { "loot": { "table": "loot:event.suspicious_chest" } } ] },
+          { "weight": 35, "do": [ { "fight": { "pack": "pack:event.mimic", "bonus_loot": "loot:event.mimic_bonus" } } ] } ] },
+      { "label": "Have the rogue check it", "risk": "low", "tags": ["safe"],
+        "requirement": { "party_has_class": "class:rogue" },
+        "outcomes": [ { "weight": 100, "do": [ { "loot": { "table": "loot:event.suspicious_chest" } } ] } ] },
+      { "label": "Leave it", "risk": "none", "tags": ["safe"],
+        "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ] }
+    ] },
+  { "id": "event:test.every_outcome", "name": "Every Outcome", "text": "…",
+    "options": [
+      { "label": "Pay", "risk": "medium", "cost": { "gold_copper": 500 }, "requirement": { "gold_at_least_copper": 500 },
+        "outcomes": [ { "weight": 1, "do": [
+          { "apply_aura": { "aura": "aura:curse.trap", "scope": "party" } },
+          { "apply_aura": { "aura": "aura:curse.trap", "scope": { "member": "lowest_hp_ally" } } },
+          { "apply_aura": { "aura": "aura:boon.map", "scope": "run" } },
+          { "gold": { "delta_copper": -250 } },
+          { "heal": { "pct_bp": 5000, "scope": "party" } },
+          { "fight": { "pack": "pack:event.ambush" } },
+          "offer_boon",
+          { "vendor": { "stock": ["item:minor_healing_potion"], "price_mult_bp": 15000 } },
+          { "vendor": { "stock": [] } }
+        ] } ] },
+      { "label": "Bleed", "cost": { "hp_bp": 1000 }, "requirement": { "party_has_role": "healer" },
+        "outcomes": [ { "weight": 1, "do": [ "nothing" ] } ] }
+    ] }
+] }

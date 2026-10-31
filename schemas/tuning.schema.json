@@ -1,0 +1,1076 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tuning content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TuningDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_tuning"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "ClassId": {
+      "type": "string",
+      "pattern": "^class:[a-z0-9_.]+$"
+    },
+    "ConversionGroup": {
+      "description": "One class-role conversion group; all `*_to_*` are per 100 of the source\nstat (spec 04 §3.3).",
+      "type": "object",
+      "properties": {
+        "agi_to_ap": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "agi_to_armor": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "agi_to_crit_bp": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "classes": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ClassId"
+          }
+        },
+        "int_to_mana": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "int_to_sp": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "specs": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SpecId"
+          }
+        },
+        "spi_to_regen_bp": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "sta_to_health": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "str_to_ap": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "str_to_ap",
+        "agi_to_ap",
+        "agi_to_crit_bp",
+        "agi_to_armor",
+        "sta_to_health",
+        "int_to_sp",
+        "int_to_mana",
+        "spi_to_regen_bp"
+      ]
+    },
+    "CritMultBp": {
+      "description": "Crit multipliers by damage kind.",
+      "type": "object",
+      "properties": {
+        "heal": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "melee": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "ranged": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "spell": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "melee",
+        "ranged",
+        "spell",
+        "heal"
+      ]
+    },
+    "Kind_tuning": {
+      "type": "string",
+      "const": "tuning"
+    },
+    "NameRules": {
+      "description": "Name length bounds.",
+      "type": "object",
+      "properties": {
+        "max": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "min": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ]
+    },
+    "RarityTable": {
+      "description": "One value per hero rarity (tuning tables keyed by `Rarity`).",
+      "type": "object",
+      "properties": {
+        "common": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "epic": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "rare": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "uncommon": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "common",
+        "uncommon",
+        "rare",
+        "epic"
+      ]
+    },
+    "RarityTable2": {
+      "description": "One value per hero rarity (tuning tables keyed by `Rarity`).",
+      "type": "object",
+      "properties": {
+        "common": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "epic": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "rare": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "uncommon": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "common",
+        "uncommon",
+        "rare",
+        "epic"
+      ]
+    },
+    "RoleTable": {
+      "description": "One value per role (tuning tables keyed by `Role`).",
+      "type": "object",
+      "properties": {
+        "dps": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "healer": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "tank": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tank",
+        "healer",
+        "dps"
+      ]
+    },
+    "RoleTable2": {
+      "description": "One value per role (tuning tables keyed by `Role`).",
+      "type": "object",
+      "properties": {
+        "dps": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "healer": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "tank": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tank",
+        "healer",
+        "dps"
+      ]
+    },
+    "RoleTable3": {
+      "description": "One value per role (tuning tables keyed by `Role`).",
+      "type": "object",
+      "properties": {
+        "dps": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "healer": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "tank": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tank",
+        "healer",
+        "dps"
+      ]
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "SpecId": {
+      "type": "string",
+      "pattern": "^spec:[a-z0-9_.]+$"
+    },
+    "TuningDef": {
+      "description": "A tuning table, selected by its `id`. Kind `tuning`.",
+      "oneOf": [
+        {
+          "description": "`tuning:combat` (spec 04 §4 plus spec 05 §7).",
+          "type": "object",
+          "properties": {
+            "armor_k_base": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "armor_k_per_level": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "atb_base_fill": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "atb_full": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "atb_jitter_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "atb_speed_max_bp": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "atb_speed_min_bp": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "aura_instance_cap_per_unit": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "crit_cap_bp": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "crit_mult_bp": {
+              "$ref": "#/$defs/CritMultBp"
+            },
+            "effect_nesting_max": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "enemy_atb_start_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "energy_max": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "energy_per_tick": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "heal_threat_bp": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "id": {
+              "type": "string",
+              "const": "tuning:combat"
+            },
+            "mana_regen_base_bp": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "party_atb_start_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "periodic_min_every_ticks": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "post_combat_restore_hp_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "post_combat_restore_resource_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "rage_level_norm": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "rage_max": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "rage_per_damage_dealt_bp": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "rage_per_damage_taken_bp": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "rage_start": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "resurrect_hp_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "resurrect_resource_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "role_threat_bp": {
+              "$ref": "#/$defs/RoleTable"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "taunt_threat_bp": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "taunt_ticks": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "trigger_recursion_max": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "variance_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "atb_full",
+            "atb_base_fill",
+            "atb_speed_min_bp",
+            "atb_speed_max_bp",
+            "party_atb_start_bp",
+            "enemy_atb_start_bp",
+            "atb_jitter_bp",
+            "variance_bp",
+            "crit_cap_bp",
+            "crit_mult_bp",
+            "armor_k_base",
+            "armor_k_per_level",
+            "role_threat_bp",
+            "heal_threat_bp",
+            "taunt_threat_bp",
+            "taunt_ticks",
+            "mana_regen_base_bp",
+            "rage_max",
+            "rage_start",
+            "rage_per_damage_dealt_bp",
+            "rage_per_damage_taken_bp",
+            "rage_level_norm",
+            "energy_max",
+            "energy_per_tick",
+            "post_combat_restore_hp_bp",
+            "post_combat_restore_resource_bp",
+            "resurrect_hp_bp",
+            "resurrect_resource_bp",
+            "trigger_recursion_max",
+            "effect_nesting_max",
+            "aura_instance_cap_per_unit",
+            "periodic_min_every_ticks"
+          ]
+        },
+        {
+          "description": "`tuning:progression` (spec 08 §4.1).",
+          "type": "object",
+          "properties": {
+            "boss_mult_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "elite_mult_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "gray_hard_threshold": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "gray_soft_threshold": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "id": {
+              "type": "string",
+              "const": "tuning:progression"
+            },
+            "level_cap": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "talent_tiers": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "uint8",
+                "maximum": 255,
+                "minimum": 0
+              }
+            },
+            "xp_base_flat": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "xp_base_per_level": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "xp_to_next": {
+              "description": "XP to go from `level` to `level + 1`, indexed by `level - 1`.",
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "uint32",
+                "minimum": 0
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "level_cap",
+            "xp_base_flat",
+            "xp_base_per_level",
+            "gray_soft_threshold",
+            "gray_hard_threshold",
+            "elite_mult_bp",
+            "boss_mult_bp",
+            "xp_to_next",
+            "talent_tiers"
+          ]
+        },
+        {
+          "description": "`tuning:guild` (spec 07 §4.6).",
+          "type": "object",
+          "properties": {
+            "desired_roles": {
+              "$ref": "#/$defs/RoleTable3"
+            },
+            "guild_xp_curve": {
+              "description": "Cumulative guild XP per level, starting at 0.",
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0
+              }
+            },
+            "history_max": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "id": {
+              "type": "string",
+              "const": "tuning:guild"
+            },
+            "level_jitter": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "name_rules": {
+              "$ref": "#/$defs/NameRules"
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pending_invites_max": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "rarity_gear_upgrade_slots": {
+              "$ref": "#/$defs/RarityTable2"
+            },
+            "rarity_stat_mult_bp": {
+              "$ref": "#/$defs/RarityTable"
+            },
+            "rarity_weights_bp": {
+              "$ref": "#/$defs/RarityTable"
+            },
+            "role_fill_weights_bp": {
+              "$ref": "#/$defs/RoleTable2"
+            },
+            "roster_cap_base": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "roster_cap_max": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "starting_level": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "traits_by_rarity": {
+              "$ref": "#/$defs/RarityTable2"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "starting_level",
+            "roster_cap_base",
+            "roster_cap_max",
+            "guild_xp_curve",
+            "role_fill_weights_bp",
+            "rarity_weights_bp",
+            "traits_by_rarity",
+            "rarity_stat_mult_bp",
+            "rarity_gear_upgrade_slots",
+            "level_jitter",
+            "pending_invites_max",
+            "desired_roles",
+            "history_max",
+            "name_rules"
+          ]
+        },
+        {
+          "description": "`tuning:run` (spec 06 §4.6).",
+          "type": "object",
+          "properties": {
+            "base_chance_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "cap_chance_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "cursed_offer_chance_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "event_after_fight_chance_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "id": {
+              "type": "string",
+              "const": "tuning:run"
+            },
+            "max_steps_between_fights": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "min_steps_between_fights": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "offer_chance_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "offer_count": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "ramp_bp": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "same_category_divisor": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "skip_gold_copper": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "target_run_ticks": {
+              "description": "Balance target (spec 12), not enforced by the sim.",
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "uint32",
+                "minimum": 0
+              },
+              "maxItems": 2,
+              "minItems": 2
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "base_chance_bp",
+            "ramp_bp",
+            "cap_chance_bp",
+            "min_steps_between_fights",
+            "max_steps_between_fights",
+            "offer_chance_bp",
+            "event_after_fight_chance_bp",
+            "offer_count",
+            "same_category_divisor",
+            "cursed_offer_chance_bp",
+            "skip_gold_copper",
+            "target_run_ticks"
+          ]
+        },
+        {
+          "description": "`tuning:stat_conversion` (spec 04 §3.3, `[COMBAT-010]`).",
+          "type": "object",
+          "properties": {
+            "groups": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/ConversionGroup"
+              }
+            },
+            "id": {
+              "type": "string",
+              "const": "tuning:stat_conversion"
+            },
+            "item_armor_to_armor": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "item_crit_rating_to_crit_bp": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "item_healing_to_sp": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "item_spell_damage_to_sp": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "weapon_dps_to_ap": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "groups",
+            "weapon_dps_to_ap",
+            "item_armor_to_armor",
+            "item_spell_damage_to_sp",
+            "item_healing_to_sp",
+            "item_crit_rating_to_crit_bp"
+          ]
+        },
+        {
+          "description": "`tuning:loot` (spec 08 §4.2).",
+          "type": "object",
+          "properties": {
+            "bank_warn_count": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "id": {
+              "type": "string",
+              "const": "tuning:loot"
+            },
+            "ilvl_weight": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "max_ref_depth": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "random_gear_bands": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0
+                },
+                "maxItems": 2,
+                "minItems": 2
+              }
+            },
+            "random_gear_fill_bp": {
+              "$ref": "#/$defs/RarityTable"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "max_ref_depth",
+            "ilvl_weight",
+            "bank_warn_count",
+            "random_gear_bands",
+            "random_gear_fill_bp"
+          ]
+        },
+        {
+          "description": "`tuning:tags` (`tuning/tags.json`): the tag vocabulary the validator\nwarns against (`[CONTENT-013]`) and the closed party-buff groups\n(`[ABIL-041]`).",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "const": "tuning:tags"
+            },
+            "known_tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "party_groups": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "known_tags",
+            "party_groups"
+          ]
+        }
+      ]
+    }
+  }
+}

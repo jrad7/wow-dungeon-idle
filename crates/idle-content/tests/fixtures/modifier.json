@@ -1,0 +1,10 @@
+{
+  "kind": "modifier",
+  "items": [
+    { "id": "modifier:fortified", "name": "Fortified", "icon": "Spell_Nature_ResistNature",
+      "on_party": null, "on_enemies": "aura:modifier.fortified",
+      "reward_mult_bp": 11500, "unlock": "none" },
+    { "id": "modifier:hasty", "name": "Hasty", "icon": "x", "on_party": "aura:modifier.hasty_party", "on_enemies": "aura:modifier.hasty_enemies",
+      "reward_mult_bp": 10500, "unlock": "dungeon_clear" }
+  ]
+}

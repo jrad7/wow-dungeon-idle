@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "creature content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CreatureDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_creature"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "AbilityId": {
+      "type": "string",
+      "pattern": "^ability:[a-z0-9_.]+$"
+    },
+    "BaseStats": {
+      "description": "The base stats of a class row or a creature (spec 04 §3.1, without the\nderived `speed_bp`). Only `health` is required.",
+      "type": "object",
+      "properties": {
+        "armor": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        },
+        "attack_power": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        },
+        "crit_bp": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "haste_bp": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "health": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "resource_max": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        },
+        "spell_power": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "health"
+      ]
+    },
+    "Classification": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "elite",
+        "boss"
+      ]
+    },
+    "CreatureDef": {
+      "description": "A creature template (spec 02 §4.5, spec 09 §4). Kind `creature`.",
+      "type": "object",
+      "properties": {
+        "abilities": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AbilityId"
+          }
+        },
+        "basic_attack": {
+          "description": "What `AbilityRef::BasicAttack` resolves to for this creature.",
+          "$ref": "#/$defs/AbilityId"
+        },
+        "classification": {
+          "$ref": "#/$defs/Classification"
+        },
+        "display": {
+          "$ref": "#/$defs/CreatureDisplay"
+        },
+        "gambits": {
+          "$ref": "#/$defs/GambitListId"
+        },
+        "id": {
+          "$ref": "#/$defs/CreatureId"
+        },
+        "kind": {
+          "$ref": "#/$defs/CreatureKind"
+        },
+        "level": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "loot": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LootId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resource": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Resource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stats": {
+          "$ref": "#/$defs/BaseStats"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "xp_mult_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 10000,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "level",
+        "classification",
+        "kind",
+        "stats",
+        "basic_attack",
+        "gambits",
+        "display"
+      ]
+    },
+    "CreatureDisplay": {
+      "description": "Renderer data for a creature (opaque to the sim).",
+      "type": "object",
+      "properties": {
+        "display_id": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "scale_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 10000,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "display_id"
+      ]
+    },
+    "CreatureId": {
+      "type": "string",
+      "pattern": "^creature:[a-z0-9_.]+$"
+    },
+    "CreatureKind": {
+      "description": "Vanilla creature types.",
+      "type": "string",
+      "enum": [
+        "beast",
+        "dragonkin",
+        "demon",
+        "elemental",
+        "giant",
+        "undead",
+        "humanoid",
+        "critter",
+        "mechanical",
+        "totem",
+        "not_specified"
+      ]
+    },
+    "GambitListId": {
+      "type": "string",
+      "pattern": "^gambit:[a-z0-9_.]+$"
+    },
+    "Kind_creature": {
+      "type": "string",
+      "const": "creature"
+    },
+    "LootId": {
+      "type": "string",
+      "pattern": "^loot:[a-z0-9_.]+$"
+    },
+    "Resource": {
+      "description": "Spec 04 §4.",
+      "type": "string",
+      "enum": [
+        "mana",
+        "rage",
+        "energy"
+      ]
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

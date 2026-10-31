@@ -1,0 +1,749 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "trait content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TraitDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_trait"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "AbilityId": {
+      "type": "string",
+      "pattern": "^ability:[a-z0-9_.]+$"
+    },
+    "AbilityRef": {
+      "anyOf": [
+        {
+          "const": "basic_attack"
+        },
+        {
+          "$ref": "#/$defs/AbilityId"
+        }
+      ]
+    },
+    "AuraId": {
+      "type": "string",
+      "pattern": "^aura:[a-z0-9_.]+$"
+    },
+    "ClassId": {
+      "type": "string",
+      "pattern": "^class:[a-z0-9_.]+$"
+    },
+    "Condition": {
+      "description": "The closed condition library (spec 04 §3.8, `[COMBAT-070]`).",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "always",
+            "target_is_casting",
+            "is_boss_fight"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ally_hp_below_bp": {
+              "type": "object",
+              "properties": {
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "count": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "default": 1,
+                  "maximum": 255,
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bp"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "ally_hp_below_bp"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "self_hp_below_bp": {
+              "type": "object",
+              "properties": {
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bp"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "self_hp_below_bp"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "self_hp_above_bp": {
+              "type": "object",
+              "properties": {
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bp"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "self_hp_above_bp"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "self_resource_below_bp": {
+              "type": "object",
+              "properties": {
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bp"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "self_resource_below_bp"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "self_resource_above_bp": {
+              "type": "object",
+              "properties": {
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bp"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "self_resource_above_bp"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "enemy_count_gte": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "n"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "enemy_count_gte"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ally_count_gte": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "n"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "ally_count_gte"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "aura_missing_on": {
+              "type": "object",
+              "properties": {
+                "aura": {
+                  "$ref": "#/$defs/AuraId"
+                },
+                "who": {
+                  "$ref": "#/$defs/ConditionWho"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "aura",
+                "who"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "aura_missing_on"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "aura_present_on": {
+              "type": "object",
+              "properties": {
+                "aura": {
+                  "$ref": "#/$defs/AuraId"
+                },
+                "who": {
+                  "$ref": "#/$defs/ConditionWho"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "aura",
+                "who"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "aura_present_on"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "aura_stacks_below": {
+              "type": "object",
+              "properties": {
+                "aura": {
+                  "$ref": "#/$defs/AuraId"
+                },
+                "stacks": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0
+                },
+                "who": {
+                  "$ref": "#/$defs/ConditionWho"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "aura",
+                "who",
+                "stacks"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "aura_stacks_below"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "combat_tick_gte": {
+              "type": "object",
+              "properties": {
+                "ticks": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "ticks"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "combat_tick_gte"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "enemy_hp_below_bp": {
+              "type": "object",
+              "properties": {
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "who": {
+                  "$ref": "#/$defs/EnemyWho",
+                  "default": "any"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bp"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "enemy_hp_below_bp"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cooldown_ready": {
+              "type": "object",
+              "properties": {
+                "ability": {
+                  "$ref": "#/$defs/AbilityId"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "ability"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "cooldown_ready"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/Condition"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "not"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "all_of": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Condition"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "all_of"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any_of": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Condition"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "any_of"
+          ]
+        }
+      ]
+    },
+    "ConditionWho": {
+      "description": "Whose auras an aura condition inspects.",
+      "type": "string",
+      "enum": [
+        "self",
+        "tank",
+        "any_ally",
+        "all_allies",
+        "target",
+        "any_enemy"
+      ]
+    },
+    "EnemyWho": {
+      "description": "Which enemy an `enemy_hp_below_bp` condition inspects.",
+      "type": "string",
+      "enum": [
+        "any",
+        "highest_threat"
+      ]
+    },
+    "Gambit": {
+      "description": "One AI rule. The runtime `GambitSource` is added by the sim; content\nrules are always `Default` (lists) or `Trait`/`Aura` (injections).",
+      "type": "object",
+      "properties": {
+        "ability": {
+          "$ref": "#/$defs/AbilityRef"
+        },
+        "condition": {
+          "$ref": "#/$defs/Condition"
+        },
+        "priority": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "target": {
+          "$ref": "#/$defs/TargetSelector"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "priority",
+        "condition",
+        "ability",
+        "target"
+      ]
+    },
+    "Kind_trait": {
+      "type": "string",
+      "const": "trait"
+    },
+    "Resource": {
+      "description": "Spec 04 §4.",
+      "type": "string",
+      "enum": [
+        "mana",
+        "rage",
+        "energy"
+      ]
+    },
+    "Role": {
+      "description": "Spec 02 §4.1.",
+      "type": "string",
+      "enum": [
+        "tank",
+        "healer",
+        "dps"
+      ]
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TargetSelector": {
+      "description": "The closed target selector library (spec 04 §3.8, `[COMBAT-071]`).",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "self",
+            "tank",
+            "lowest_hp_ally",
+            "lowest_hp_ally_bp",
+            "random_ally",
+            "all_allies",
+            "dead_ally",
+            "highest_threat_enemy",
+            "lowest_hp_enemy",
+            "highest_hp_enemy",
+            "random_enemy",
+            "casting_enemy",
+            "boss_enemy",
+            "all_enemies"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "aura_missing_ally": {
+              "type": "object",
+              "properties": {
+                "aura": {
+                  "$ref": "#/$defs/AuraId"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "aura"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "aura_missing_ally"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "aura_missing_enemy": {
+              "type": "object",
+              "properties": {
+                "aura": {
+                  "$ref": "#/$defs/AuraId"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "aura"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "aura_missing_enemy"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "enemies_up_to": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "n"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "enemies_up_to"
+          ]
+        }
+      ]
+    },
+    "TraitDef": {
+      "description": "A hero trait or racial (spec 07 §4.3). Kind `trait`.\n\n`gambit_inject` uses spec 04's `Gambit` shape (`[COMBAT-074]`).",
+      "type": "object",
+      "properties": {
+        "aura": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuraId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "exclusive_group": {
+          "type": "string"
+        },
+        "filter": {
+          "$ref": "#/$defs/TraitFilter",
+          "default": {
+            "classes": null,
+            "resources": null,
+            "roles": null
+          }
+        },
+        "flavor": {
+          "type": "string",
+          "default": ""
+        },
+        "gambit_inject": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Gambit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "gen_weight": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "id": {
+          "$ref": "#/$defs/TraitId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pool": {
+          "$ref": "#/$defs/TraitPool"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "pool",
+        "gen_weight",
+        "exclusive_group"
+      ]
+    },
+    "TraitFilter": {
+      "description": "Who a trait may be rolled for; `None` = no restriction.",
+      "type": "object",
+      "properties": {
+        "classes": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "$ref": "#/$defs/ClassId"
+          }
+        },
+        "resources": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "$ref": "#/$defs/Resource"
+          }
+        },
+        "roles": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "$ref": "#/$defs/Role"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "TraitId": {
+      "type": "string",
+      "pattern": "^trait:[a-z0-9_.]+$"
+    },
+    "TraitPool": {
+      "description": "Which generation pool a trait belongs to (spec 07 §3.4 step 6).",
+      "type": "string",
+      "enum": [
+        "common",
+        "rare",
+        "racial"
+      ]
+    }
+  }
+}

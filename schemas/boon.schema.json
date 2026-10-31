@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "boon content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/BoonDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_boon"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "AuraId": {
+      "type": "string",
+      "pattern": "^aura:[a-z0-9_.]+$"
+    },
+    "BoonCategory": {
+      "description": "Boon categories (spec 06 §3.6).",
+      "type": "string",
+      "enum": [
+        "offense",
+        "defense",
+        "healing",
+        "utility",
+        "cursed"
+      ]
+    },
+    "BoonDef": {
+      "description": "A run-scoped aura with offer metadata (spec 06 §4.3). Kind `boon`.",
+      "type": "object",
+      "properties": {
+        "aura": {
+          "$ref": "#/$defs/AuraId"
+        },
+        "category": {
+          "$ref": "#/$defs/BoonCategory"
+        },
+        "downside": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuraId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "icon": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/BoonId"
+        },
+        "max_stacks": {
+          "type": "integer",
+          "format": "uint8",
+          "default": 1,
+          "maximum": 255,
+          "minimum": 0
+        },
+        "min_dungeon_tier": {
+          "type": "integer",
+          "format": "uint8",
+          "default": 1,
+          "maximum": 255,
+          "minimum": 0
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requires_role": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Role"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stackable": {
+          "type": "boolean",
+          "default": false
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "weight": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "icon",
+        "category",
+        "aura",
+        "weight"
+      ]
+    },
+    "BoonId": {
+      "type": "string",
+      "pattern": "^boon:[a-z0-9_.]+$"
+    },
+    "Kind_boon": {
+      "type": "string",
+      "const": "boon"
+    },
+    "Role": {
+      "description": "Spec 02 §4.1.",
+      "type": "string",
+      "enum": [
+        "tank",
+        "healer",
+        "dps"
+      ]
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

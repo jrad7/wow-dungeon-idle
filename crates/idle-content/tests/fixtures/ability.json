@@ -1,0 +1,51 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:warrior.heroic_strike", "name": "Heroic Strike", "icon": "Ability_Rogue_Ambush", "school": "physical",
+      "cost": { "resource": "rage", "amount": 150 }, "cast_ticks": 0, "cooldown_ticks": 0, "atb_reset_bp": 0,
+      "targeting": { "single": { "side": "enemies" } }, "unlock_level": 1, "tags": ["melee"],
+      "effects": [ { "damage": { "school": "physical", "kind": "melee", "flat": 11, "coef_bp": 9000, "scaling": "attack_power", "crit_bonus_bp": 0, "threat_bp": 12000 } } ],
+      "visual": { "anim": "attack_1h", "spell_visual": 0 }
+    },
+    {
+      "id": "ability:priest.renew", "name": "Renew", "icon": "Spell_Holy_Renew", "school": "holy",
+      "cost": { "resource": "mana", "percent_bp": 900 },
+      "targeting": { "single": { "side": "allies" } }, "unlock_level": 8, "tags": ["heal", "hot"],
+      "effects": [ { "apply_aura": { "aura": "aura:priest.renew" } } ],
+      "visual": { "anim": "spell_cast_omni", "spell_visual": 3238, "projectile": "holy_bolt" }
+    },
+    {
+      "id": "ability:test.every_effect", "name": "Every Effect", "icon": "INV_Misc_QuestionMark", "school": "arcane",
+      "cast_ticks": 20, "cooldown_ticks": 100, "atb_reset_bp": 2500,
+      "targeting": { "side": { "side": "enemies", "max": 2 } },
+      "usable_while": ["ready", "casting"],
+      "effects": [
+        { "heal": { "flat": 15, "coef_bp": 1500, "scaling": "spell_power", "crit_bonus_bp": -100000 } },
+        { "remove_aura": { "aura": null, "dispel": { "school": "shadow", "harmful": true }, "max": 2, "on": "all_allies" } },
+        "taunt",
+        { "modify_resource": { "resource": "rage", "flat": 200, "on": "caster" } },
+        "interrupt",
+        { "flee": {} },
+        { "resurrect": { "hp_bp": 5000, "resource_bp": 2000 } },
+        { "summon": { "creature": "creature:test.imp", "duration_ticks": 300 } },
+        { "trigger_ability": { "ability": "ability:creature.fire_nova", "on": "all_enemies", "as_caster": "tank" } },
+        { "activate": {} },
+        { "modify_threat": { "on": "attacker", "op": { "set": 0 } } },
+        { "modify_threat": { "op": { "scale_bp": 5000 } } },
+        { "chance": { "bp": 2500, "then": [ { "apply_aura": { "aura": "aura:generic.stun", "stacks": 1, "duration_override_ticks": 20, "on": "lowest_hp_ally" } } ] } },
+        { "conditional": { "condition": { "self_hp_below_bp": { "bp": 3000 } }, "then": [ "taunt" ], "otherwise": [ { "damage": { "school": "fire", "kind": "spell" } } ] } }
+      ],
+      "source": { "notes": "fixture" },
+      "notes": "exercises every Effect variant"
+    },
+    {
+      "id": "ability:test.self_and_dead", "name": "Self", "icon": "x", "school": "nature",
+      "targeting": "self_only", "effects": [ "interrupt" ]
+    },
+    {
+      "id": "ability:test.dead", "name": "Raise", "icon": "x", "school": "holy",
+      "targeting": "dead_ally", "effects": [ { "resurrect": { "hp_bp": 3000, "resource_bp": 0 } } ], "usable_while": ["dead", "fled"]
+    }
+  ]
+}

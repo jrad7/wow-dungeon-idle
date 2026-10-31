@@ -1,0 +1,18 @@
+{
+  "kind": "trait",
+  "items": [
+    { "id": "trait:coward", "name": "Coward",
+      "flavor": "Has a keen sense of when a fight is going badly.",
+      "icon": "Ability_Rogue_Sprint", "pool": "common", "gen_weight": 80,
+      "exclusive_group": "nerve",
+      "aura": null,
+      "gambit_inject": { "priority": 0, "condition": { "self_hp_below_bp": { "bp": 2000 } }, "ability": "ability:common.flee", "target": "self" },
+      "filter": { "roles": null, "classes": null, "resources": null } },
+    { "id": "trait:stalwart", "name": "Stalwart", "icon": "Ability_Warrior_DefensiveStance",
+      "pool": "rare", "gen_weight": 100, "exclusive_group": "grit",
+      "aura": "aura:trait.stalwart",
+      "filter": { "roles": ["tank"], "classes": ["class:warrior"], "resources": ["rage", "energy"] } },
+    { "id": "trait:racial.shadowmeld", "name": "Shadowmeld", "pool": "racial", "gen_weight": 1, "exclusive_group": "racial",
+      "aura": "aura:racial.shadowmeld" }
+  ]
+}

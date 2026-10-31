@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "policy content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PolicyDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_policy"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "BoonCategory": {
+      "description": "Boon categories (spec 06 §3.6).",
+      "type": "string",
+      "enum": [
+        "offense",
+        "defense",
+        "healing",
+        "utility",
+        "cursed"
+      ]
+    },
+    "ChoiceKind": {
+      "description": "Choice kinds as content names them (spec 02 §4.12); the sim's runtime\nchoice carries the per-kind payload.",
+      "type": "string",
+      "enum": [
+        "boon_pick",
+        "event_decision",
+        "vendor",
+        "starter_trait",
+        "invite",
+        "offline_recruit",
+        "talent_pick"
+      ]
+    },
+    "Kind_policy": {
+      "type": "string",
+      "const": "policy"
+    },
+    "PolicyDef": {
+      "description": "The ordered default rules for one choice kind. Kind `policy`.",
+      "type": "object",
+      "properties": {
+        "choice": {
+          "$ref": "#/$defs/ChoiceKind"
+        },
+        "id": {
+          "$ref": "#/$defs/PolicyId"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PolicyRule"
+          }
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "choice",
+        "rules"
+      ]
+    },
+    "PolicyId": {
+      "type": "string",
+      "pattern": "^policy:[a-z0-9_.]+$"
+    },
+    "PolicyRule": {
+      "description": "`when` and not `unless` → `prefer`.",
+      "type": "object",
+      "properties": {
+        "prefer": {
+          "$ref": "#/$defs/Preference"
+        },
+        "unless": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Predicate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Predicate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "prefer"
+      ]
+    },
+    "Predicate": {
+      "description": "A predicate over a choice option and the game snapshot. Every present\nfield must hold; an empty predicate always holds.",
+      "type": "object",
+      "properties": {
+        "candidate_rarity_at_least": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rarity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidate_role_needed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "offline": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "option_has_tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "option_requires_gold_above_bp_of_balance": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "option_risk_at_least": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Risk"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "party_avg_hp_below_bp": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "party_lacks_role": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Role"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "roster_full": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Preference": {
+      "description": "What a matching rule prefers.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "highest_weight",
+            "first_option",
+            "decline",
+            "accept_best",
+            "queue_best"
+          ]
+        },
+        {
+          "description": "Remove matching options (ignored if it would remove all).",
+          "type": "string",
+          "const": "avoid"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "category": {
+              "$ref": "#/$defs/BoonCategory"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "category"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "option_tag": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "option_tag"
+          ]
+        }
+      ]
+    },
+    "Rarity": {
+      "description": "Hero rarity (spec 07).",
+      "type": "string",
+      "enum": [
+        "common",
+        "uncommon",
+        "rare",
+        "epic"
+      ]
+    },
+    "Risk": {
+      "description": "How risky an event option looks to the policy (spec 06 §3.10).",
+      "type": "string",
+      "enum": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "Role": {
+      "description": "Spec 02 §4.1.",
+      "type": "string",
+      "enum": [
+        "tank",
+        "healer",
+        "dps"
+      ]
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

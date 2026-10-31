@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "modifier content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ModifierDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_modifier"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "AuraId": {
+      "type": "string",
+      "pattern": "^aura:[a-z0-9_.]+$"
+    },
+    "Kind_modifier": {
+      "type": "string",
+      "const": "modifier"
+    },
+    "ModifierDef": {
+      "description": "A run affix (spec 06 §4.5). Kind `modifier`.",
+      "type": "object",
+      "properties": {
+        "icon": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/ModifierId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "on_enemies": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuraId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "on_party": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuraId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reward_mult_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unlock": {
+          "$ref": "#/$defs/ModifierUnlock",
+          "default": "none"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "icon",
+        "reward_mult_bp"
+      ]
+    },
+    "ModifierId": {
+      "type": "string",
+      "pattern": "^modifier:[a-z0-9_.]+$"
+    },
+    "ModifierUnlock": {
+      "description": "How a run modifier becomes available (spec 06 §3.8, spec 08 §3.9).",
+      "oneOf": [
+        {
+          "description": "Available from the start.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "Unlocked by a dungeon's `unlocks_modifiers` on its first clear.",
+          "type": "string",
+          "const": "dungeon_clear"
+        }
+      ]
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

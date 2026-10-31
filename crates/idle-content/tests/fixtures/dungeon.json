@@ -1,0 +1,47 @@
+{
+  "kind": "dungeon",
+  "items": [{
+    "id": "dungeon:deadmines",
+    "name": "The Deadmines",
+    "tier": 1,
+    "level_range": [17, 24],
+    "factions": ["alliance", "horde"],
+    "interior": { "wmo": "World/wmo/Dungeon/KL_Deadmines/Deadmines.wmo", "map_id": 36 },
+    "zones": ["entry_tunnels", "mine_shafts", "foundry", "ironclad_dock"],
+    "pack_table": [
+      { "pack": "pack:deadmines.pillager_pair", "weight": 30, "zones": ["entry_tunnels", "mine_shafts"] },
+      { "pack": "pack:deadmines.miner_crew",    "weight": 40, "zones": ["mine_shafts"] },
+      { "pack": "pack:deadmines.goblin_engineers", "weight": 30, "zones": ["foundry"] }
+    ],
+    "event_table": [
+      { "event": "event:goblin_vendor", "weight": 20 },
+      { "event": "event:suspicious_chest", "weight": 30 },
+      { "event": "event:wandering_rare", "weight": 10, "pack_override": "pack:deadmines.brainwashed_noble" }
+    ],
+    "segments": [
+      { "id": "entry",          "zone": "entry_tunnels", "length_ticks": 180 },
+      { "id": "rhahkzor_approach", "zone": "entry_tunnels", "length_ticks": 40, "encounters": false,
+        "node": { "boss": "pack:deadmines.rhahkzor" } },
+      { "id": "shafts_1",       "zone": "mine_shafts", "length_ticks": 200, "node": { "event": null } },
+      { "id": "shafts_1b",      "zone": "mine_shafts", "length_ticks": 200, "node": { "event": "event:goblin_vendor" } },
+      { "id": "shafts_2",       "zone": "mine_shafts", "length_ticks": 160, "node": { "chest": "loot:deadmines.side_chest" } },
+      { "id": "sneed_approach", "zone": "mine_shafts", "length_ticks": 40, "encounters": false,
+        "node": { "boss": ["pack:deadmines.sneeds_shredder", "pack:deadmines.sneed"] } },
+      { "id": "foundry",        "zone": "foundry", "length_ticks": 220, "node": { "shrine": true } },
+      { "id": "vancleef_approach", "zone": "ironclad_dock", "length_ticks": 60, "encounters": false,
+        "node": { "boss": "pack:deadmines.vancleef" } },
+      { "id": "exit",           "zone": "ironclad_dock", "length_ticks": 30, "encounters": false, "node": "exit" }
+    ],
+    "clear_loot": "loot:deadmines.clear_chest",
+    "clear_xp": 600,
+    "clear_guild_xp": 120,
+    "wipe_guild_xp": 30,
+    "clear_at_node": 7,
+    "recommended_item_level": 20,
+    "unlock_requires": ["dungeon:wailing_caverns"],
+    "unlock_min_guild_level": 2,
+    "unlocks_modifiers": ["modifier:bolstering"],
+    "path": "path.json",
+    "source": { "vmangos_entry": 36, "vmangos_table": "map" }
+  }]
+}

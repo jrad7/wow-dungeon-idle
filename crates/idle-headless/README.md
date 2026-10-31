@@ -8,4 +8,10 @@ the Phase 1 "game" and the way agents verify sim work without a GPU.
 - **Depends on:** `idle-content`, `idle-sim`.
 - **Must not depend on:** Bevy, wenilla/benilla, `idle-render*`, `idle-app`.
 
-Status: empty skeleton (task 1.0.1); subcommands arrive in tasks 1.1–1.9.
+## Subcommands
+
+| Command | Does | Task |
+|---|---|---|
+| `schema [--out DIR]` | writes `<kind>.schema.json` per content kind and `pack.json.schema.json` (default `schemas/`, committed; `just schema` fails if it is stale) | 1.1.1 |
+
+The rest arrive in tasks 1.1.2–1.9.
