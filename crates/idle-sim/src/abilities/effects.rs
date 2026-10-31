@@ -51,10 +51,12 @@ pub(crate) struct Scope {
     /// so an ability that triggers itself stops.
     pub nesting: u8,
     /// Periodic effects scale with the aura's power snapshot instead of the
-    /// caster's live AP/SP (spec 05 §10 Q1).
+    /// caster's live AP/SP (spec 05 §10 Q1); a `TriggerAbility` cast by the
+    /// scope's own caster inherits it (task 1.3.6).
     pub power: Option<Power>,
     /// `Damage`/`Heal` `flat` and `coef_bp` are multiplied by this
-    /// (`Periodic.scales_with_stacks`); 1 otherwise.
+    /// (`Periodic.scales_with_stacks`, inherited like `power` by a
+    /// same-caster `TriggerAbility`); 1 otherwise.
     pub stacks: u8,
 }
 

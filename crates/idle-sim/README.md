@@ -216,7 +216,8 @@ run, guild, progression, loot, policy, offline, save).
   `modifiers::sum` and its typed queries (`[ABIL-027]`, once per stack);
   task 1.3.3's aura engine: `auras::apply_to` (holder-agnostic core;
   `apply_outside` for run holders, `[ABIL-050]`), `auras::tick` (periodic
-  with power snapshot and `scales_with_stacks`, `OnTick`, expiry with
+  with power snapshot and `scales_with_stacks`, both inherited by a
+  `TriggerAbility` its caster casts (task 1.3.6), `OnTick`, expiry with
   `AuraExpired` + `OnExpire`, coalesced per unit; `[ABIL-020]`),
   `attach_permanent`, `end_combat` (`[ABIL-023]`: `Permanent` instances are
   never removed, replaced by a non-permanent `unique_group` aura, or
