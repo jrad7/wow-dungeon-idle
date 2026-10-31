@@ -24,11 +24,19 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   / `rare` / `epic`, `rarity_stat_mult_bp − 10000` on health, attack power,
   spell power and armor (spec 07 §3.4 step 7).
 - **Traits:** 11 `common`, 4 `rare`, 8 racial. `bloodthirsty`, `meditative`
-  and `patient` wait for task 1.10.2.
-- **Boons:** 8 (2 offense, 2 defense, 2 healing, 1 utility, 1 cursed).
-- **Run:** one event (`event:forgotten_shrine`), one modifier
-  (`modifier:bolstering`, unlocked by clearing RFC), `policy_defaults.json`
-  for all seven `ChoiceKind`s.
+  and `patient` wait for the framework decisions of backlog 1.1.9.
+- **Boons** (task 1.10.2): 24 vanilla-themed boons, 6 offense, 5 defense,
+  5 healing, 4 utility, 4 cursed (each with its curse downside), auras in
+  `auras/boons.json`.
+- **Events** (task 1.10.2): the six of spec 06 §3.7 (`events.json`), all in
+  RFC's event table. Their fights and loot live in `events/` (Mimic,
+  Wandering Brute, Lurking Ambushers, placeholder stats near RFC elites);
+  the Goblin Merchant sells the four elixirs of `items/consumables.json`.
+- **Run modifiers** (task 1.10.2): Bolstering, Fortified (`enemies:
+  non_bosses`), Tyrannical (`bosses`), Hasty, No Resurrection (`unlock:
+  none`), Venomous and Enraged (`final_boss`), unlocked by WC and DM.
+  Venomous's nature damage +30% stands in for "poisons tick faster".
+- `policy_defaults.json` covers all seven `ChoiceKind`s.
 - **Ragefire Chasm:** `dungeons/ragefire_chasm/` (13 segments, 4 bosses, 8
   trash packs), creature kits in `abilities/creatures/`, boss and chest loot in
   `loot/`, the eight notable boss drops in `items/`.

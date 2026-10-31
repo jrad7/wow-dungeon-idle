@@ -32,6 +32,10 @@
       "description": "A run affix (spec 06 §4.5). Kind `modifier`.",
       "type": "object",
       "properties": {
+        "enemies": {
+          "description": "Which creatures get `on_enemies`.",
+          "$ref": "#/$defs/ModifierEnemies"
+        },
         "icon": {
           "type": "string"
         },
@@ -101,6 +105,31 @@
         "name",
         "icon",
         "reward_mult_bp"
+      ]
+    },
+    "ModifierEnemies": {
+      "description": "Which creatures a run modifier's `on_enemies` aura goes on (spec 06\n§3.8: Fortified is non-boss, Tyrannical boss, Enraged the final boss).",
+      "oneOf": [
+        {
+          "description": "Every creature of every fight.",
+          "type": "string",
+          "const": "all"
+        },
+        {
+          "description": "Creatures classified `boss`, in any fight.",
+          "type": "string",
+          "const": "bosses"
+        },
+        {
+          "description": "Creatures not classified `boss`.",
+          "type": "string",
+          "const": "non_bosses"
+        },
+        {
+          "description": "Creatures classified `boss` in the fight at the dungeon's clear node\n(`clear_at_node`, else its last `Boss` node).",
+          "type": "string",
+          "const": "final_boss"
+        }
       ]
     },
     "ModifierId": {

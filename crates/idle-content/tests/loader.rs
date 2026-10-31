@@ -227,6 +227,7 @@ const BROKEN: &[&str] = &[
     "error: broken/run.json: boon:broken.cursed: downside: a cursed boon needs a downside",
     "error: broken/run.json: boon:broken.cursed: max_stacks: must be 1 when `stackable` is false",
     "error: broken/modifiers.json: modifier:broken: needs `on_party` or `on_enemies`",
+    "error: broken/modifiers.json: modifier:broken: enemies: filters `on_enemies`, which is not set",
     "error: broken/modifiers.json: modifier:broken: reward_mult_bp: must be >= 10000",
     "error: broken/talents.json: talent:broken: tier: tier 7 is not in tuning:progression talent_tiers",
     "error: broken/talents.json: talent:broken: tier: spec:warrior.protection has 1 talent(s) at tier 7; each tier offers 2-3",

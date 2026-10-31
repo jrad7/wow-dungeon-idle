@@ -1,0 +1,117 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:event.suspicious_chest",
+      "entries": [
+        {
+          "item": "item:elixir_of_minor_fortitude",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elixir_of_lions_strength",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elixir_of_wisdom",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:swiftness_potion",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        800,
+        2000
+      ]
+    },
+    {
+      "id": "loot:event.mimic",
+      "entries": [],
+      "coin_copper": [
+        200,
+        500
+      ]
+    },
+    {
+      "id": "loot:event.mimic_bonus",
+      "entries": [
+        {
+          "item": "item:elixir_of_minor_fortitude",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elixir_of_lions_strength",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elixir_of_wisdom",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:swiftness_potion",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        1500,
+        3000
+      ]
+    },
+    {
+      "id": "loot:event.wandering_brute",
+      "entries": [],
+      "coin_copper": [
+        300,
+        800
+      ]
+    },
+    {
+      "id": "loot:event.wandering_rare_bonus",
+      "entries": [
+        {
+          "item": "item:elixir_of_minor_fortitude",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elixir_of_lions_strength",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elixir_of_wisdom",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:swiftness_potion",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        2000,
+        4000
+      ],
+      "notes": "Consumables and coin; the green world drops of backlog 1.1.10 join this table when they exist."
+    },
+    {
+      "id": "loot:event.ambusher",
+      "entries": [],
+      "coin_copper": [
+        40,
+        160
+      ]
+    }
+  ]
+}

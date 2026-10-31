@@ -73,7 +73,13 @@ pub(crate) fn fight(ctx: &mut Ctx<'_>, pack: PackKey, kind: Kind) {
         }
     }
     let members = members(content, run);
-    let enemy_auras = modifiers::enemies(content, run);
+    // The final boss (spec 06 §3.8 Enraged) is the boss fight at the clear node.
+    let at_clear_node = matches!(kind, Kind::Boss | Kind::BossNext)
+        && content
+            .by_id(&run.dungeon)
+            .and_then(super::finish::clear_index)
+            .is_some_and(|i| i == run.segment_index);
+    let enemy_auras = modifiers::enemies(content, run, at_clear_node);
     let combat = run.combat.insert(Combat::default());
     let mut ectx = EffectCtx {
         content,

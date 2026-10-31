@@ -10,6 +10,7 @@
 use idle_content::ContentDb;
 use idle_content::abilities::Modifier;
 use idle_content::key::AuraKey;
+use idle_content::run::ModifierEnemies;
 
 use crate::abilities::auras;
 use crate::state::{PartyMember, Run, RunAura, Tick};
@@ -72,14 +73,24 @@ pub(crate) fn member(content: &ContentDb, run: &Run, m: &PartyMember) -> Vec<(Au
     all
 }
 
-/// The run modifier's `on_enemies` aura, one stack (`[RUN-014]`).
-pub(crate) fn enemies(content: &ContentDb, run: &Run) -> Vec<(AuraKey, u8)> {
+/// The run modifier's `on_enemies` aura, one stack, with the creatures it
+/// goes on (`[RUN-014]`). A `final_boss` modifier gives it only to the
+/// fight at the dungeon's clear node (`at_clear_node`).
+pub(crate) fn enemies(
+    content: &ContentDb,
+    run: &Run,
+    at_clear_node: bool,
+) -> Vec<(AuraKey, u8, ModifierEnemies)> {
     run.modifier
         .as_ref()
         .and_then(|m| content.by_id(m))
-        .and_then(|m| m.on_enemies.as_ref())
-        .and_then(|a| content.key(a))
-        .map(|k| (k, 1))
+        .filter(|m| m.enemies != ModifierEnemies::FinalBoss || at_clear_node)
+        .and_then(|m| {
+            m.on_enemies
+                .as_ref()
+                .and_then(|a| content.key(a))
+                .map(|k| (k, 1, m.enemies))
+        })
         .into_iter()
         .collect()
 }

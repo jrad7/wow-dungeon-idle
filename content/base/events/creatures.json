@@ -1,0 +1,87 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:mimic",
+      "name": "Mimic",
+      "level": [
+        15,
+        17
+      ],
+      "classification": "elite",
+      "kind": "mechanical",
+      "stats": {
+        "health": 900,
+        "attack_power": 50,
+        "armor": 400
+      },
+      "abilities": [
+        "ability:creature.mimic_gnash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.mimic.default",
+      "loot": "loot:event.mimic",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.2): event creature, stats hand-set near Ragefire Chasm elites; a dungeon may give the event its own pack (`pack_override`)."
+      }
+    },
+    {
+      "id": "creature:wandering_brute",
+      "name": "Wandering Brute",
+      "level": [
+        16,
+        18
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1400,
+        "attack_power": 60,
+        "armor": 450
+      },
+      "abilities": [
+        "ability:creature.brute_smash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.wandering_brute.default",
+      "loot": "loot:event.wandering_brute",
+      "display": {
+        "display_id": 0
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "notes": "Placeholder (task 1.10.2): event creature, stats hand-set near Ragefire Chasm elites; a dungeon may give the event its own pack (`pack_override`)."
+      }
+    },
+    {
+      "id": "creature:lurking_ambusher",
+      "name": "Lurking Ambusher",
+      "level": [
+        14,
+        16
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 450,
+        "attack_power": 42,
+        "armor": 250
+      },
+      "abilities": [
+        "ability:creature.ambusher_backstab"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lurking_ambusher.default",
+      "loot": "loot:event.ambusher",
+      "display": {
+        "display_id": 0
+      },
+      "source": {
+        "notes": "Placeholder (task 1.10.2): event creature, stats hand-set near Ragefire Chasm elites; a dungeon may give the event its own pack (`pack_override`)."
+      }
+    }
+  ]
+}

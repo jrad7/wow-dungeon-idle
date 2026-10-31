@@ -213,8 +213,8 @@ fn taken_boons_and_missing_roles_leave_the_slate() {
     }
 }
 
-// [RUN-009] Late in a run only offense boons and the cursed one are left:
-// the slate never takes a third offense boon while the cursed boon (another
+// [RUN-009] Late in a run only offense boons and the cursed ones are left:
+// the slate never takes a third offense boon while a cursed boon (another
 // category) is a candidate; it fills the slate instead (review of 1.5.3).
 #[test]
 fn a_cursed_boon_fills_before_a_third_of_one_category() {
@@ -222,18 +222,14 @@ fn a_cursed_boon_fills_before_a_third_of_one_category() {
     let mut game = started(4);
     {
         let run = game.state.run.as_mut().unwrap();
-        for (id, stacks) in [
-            ("boon:mark_of_the_wild", 1),
-            ("boon:spirit_of_zandalar", 1),
-            ("boon:flask_of_distilled_wisdom", 1),
-            ("boon:light_of_elune", 1),
-            ("boon:fortune_of_sayge", 1),
-            ("boon:test.stacking", 3),
-            ("boon:test.needs_healer", 1),
-        ] {
+        // Every boon but the offense and cursed ones is used up.
+        for (_, b) in db.table::<idle_content::id::kind::Boon>().iter() {
+            if matches!(b.category, BoonCategory::Offense | BoonCategory::Cursed) {
+                continue;
+            }
             run.boons_taken.push(BoonTaken {
-                boon: BoonId::new(id).unwrap(),
-                stacks,
+                boon: b.id.clone(),
+                stacks: b.max_stacks,
                 tick: Tick::ZERO,
             });
         }

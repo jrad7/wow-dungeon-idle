@@ -1,0 +1,65 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:consumable.elixir_of_minor_fortitude",
+      "name": "Elixir of Minor Fortitude",
+      "icon": "INV_Potion_43",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:consumable.elixir_of_lions_strength",
+      "name": "Elixir of Lion's Strength",
+      "icon": "INV_Potion_15",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:consumable.elixir_of_wisdom",
+      "name": "Elixir of Wisdom",
+      "icon": "INV_Potion_10",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:consumable.swiftness_potion",
+      "name": "Swiftness Potion",
+      "icon": "INV_Potion_95",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": 500
+          }
+        }
+      ]
+    }
+  ]
+}

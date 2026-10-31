@@ -65,6 +65,270 @@
           ]
         }
       ]
+    },
+    {
+      "id": "event:goblin_vendor",
+      "name": "A Goblin Merchant",
+      "text": "A goblin has set up shop on an overturned crate. \"Time is money, friend! Elixirs, potions, the good stuff!\"",
+      "options": [
+        {
+          "label": "See what's for sale",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "vendor": {
+                    "stock": [
+                      "item:elixir_of_minor_fortitude",
+                      "item:elixir_of_lions_strength",
+                      "item:elixir_of_wisdom",
+                      "item:swiftness_potion"
+                    ],
+                    "price_mult_bp": 10000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Move on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                "nothing"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event:suspicious_chest",
+      "name": "A Suspicious Chest",
+      "text": "An ornate chest sits in a side passage. The lock looks… hungry.",
+      "options": [
+        {
+          "label": "Open it",
+          "risk": "high",
+          "outcomes": [
+            {
+              "weight": 65,
+              "do": [
+                {
+                  "loot": {
+                    "table": "loot:event.suspicious_chest"
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 35,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:event.mimic",
+                    "bonus_loot": "loot:event.mimic_bonus"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Have the rogue check it",
+          "risk": "low",
+          "tags": [
+            "safe"
+          ],
+          "requirement": {
+            "party_has_class": "class:rogue"
+          },
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "loot": {
+                    "table": "loot:event.suspicious_chest"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Leave it",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                "nothing"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event:wandering_rare",
+      "name": "A Wandering Elite",
+      "text": "Heavy footsteps echo ahead. Something big walks these halls alone, and it carries a fat purse.",
+      "options": [
+        {
+          "label": "Challenge it",
+          "risk": "medium",
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:event.wandering_rare",
+                    "bonus_loot": "loot:event.wandering_rare_bonus"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Let it pass",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                "nothing"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event:pressure_trap",
+      "name": "A Pressure Plate",
+      "text": "A loose flagstone clicks underfoot. Somewhere in the walls, a mechanism groans awake.",
+      "options": [
+        {
+          "label": "Brace and take the hit",
+          "risk": "low",
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:curse.crippling_poison",
+                    "scope": "party"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Rush ahead",
+          "risk": "medium",
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:event.ambush"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Have the rogue disarm it",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "requirement": {
+            "party_has_class": "class:rogue"
+          },
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                "nothing"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event:lost_adventurer",
+      "name": "A Lost Adventurer",
+      "text": "A ragged explorer clutches a hand-drawn map. \"I've been down here for days. Take it, for a few coins. I only want out.\"",
+      "options": [
+        {
+          "label": "Buy the map",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "cost": {
+            "gold_copper": 1000
+          },
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:event.adventurers_map",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Point them to the exit",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "gold": {
+                    "delta_copper": 300
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

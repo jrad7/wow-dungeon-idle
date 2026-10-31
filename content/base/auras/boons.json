@@ -155,6 +155,338 @@
       "tags": [
         "cursed"
       ]
+    },
+    {
+      "id": "aura:boon.warchiefs_blessing",
+      "name": "Warchief's Blessing",
+      "icon": "Spell_Arcane_TeleportOrgrimmar",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.blessing_of_might",
+      "name": "Blessing of Might",
+      "icon": "Spell_Holy_FistOfJustice",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.greater_arcane_elixir",
+      "name": "Greater Arcane Elixir",
+      "icon": "INV_Potion_25",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.elixir_of_the_mongoose",
+      "name": "Elixir of the Mongoose",
+      "icon": "INV_Potion_32",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "crit_add": {
+            "bp": 300
+          }
+        },
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": 300
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.blessing_of_kings",
+      "name": "Blessing of Kings",
+      "icon": "Spell_Magic_MageArmor",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 500
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 500
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 500
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": 500
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "resource_max",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.greater_stoneshield",
+      "name": "Greater Stoneshield",
+      "icon": "INV_Potion_69",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.shadow_protection",
+      "name": "Shadow Protection",
+      "icon": "Spell_Shadow_AntiShadow",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "shadow",
+            "bp": -2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.mana_spring",
+      "name": "Mana Spring",
+      "icon": "Spell_Nature_ManaRegenTotem",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "run",
+      "modifiers": [
+        {
+          "resource_regen": {
+            "resource": "mana",
+            "per_tick": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.elixir_of_healing_power",
+      "name": "Elixir of Healing Power",
+      "icon": "INV_Potion_28",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.soulstone",
+      "name": "Soulstone",
+      "icon": "Spell_Shadow_SoulGem",
+      "kind": "buff",
+      "school": "shadow",
+      "scope": "run",
+      "modifiers": [
+        {
+          "restore_mod": {
+            "resurrect_hp_bp": 5000
+          }
+        }
+      ],
+      "notes": "The fallen rise after a fight at full health (resurrect_hp_bp 5000 + 5000)."
+    },
+    {
+      "id": "aura:boon.well_rested",
+      "name": "Well Rested",
+      "icon": "Spell_Nature_Sleep",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "reward_mod": {
+            "xp_bp": 2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.treasure_map",
+      "name": "Goblin Treasure Map",
+      "icon": "INV_Misc_Map_01",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "reward_mod": {
+            "loot_bp": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.lesser_invisibility",
+      "name": "Lesser Invisibility",
+      "icon": "INV_Potion_18",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "encounter_rate_mod": {
+            "bp": -3000
+          }
+        }
+      ],
+      "notes": "Fewer random fights: a faster, safer walk with less XP and loot."
+    },
+    {
+      "id": "aura:boon.unbridled_fury",
+      "name": "Unbridled Fury",
+      "icon": "Ability_Racial_BloodRage",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.fel_infusion",
+      "name": "Fel Infusion",
+      "icon": "Spell_Shadow_ShadowWordDominate",
+      "kind": "buff",
+      "school": "shadow",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.warlords_bloodlust",
+      "name": "Warlord's Bloodlust",
+      "icon": "Spell_Nature_BloodLust",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": 2000
+          }
+        },
+        {
+          "damage_done": {
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:curse.recklessness",
+      "name": "Curse of Recklessness",
+      "icon": "Spell_Shadow_UnholyStrength",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": -2000
+          }
+        }
+      ],
+      "tags": [
+        "cursed"
+      ]
+    },
+    {
+      "id": "aura:curse.tongues",
+      "name": "Curse of Tongues",
+      "icon": "Spell_Shadow_CurseOfTounges",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "run",
+      "modifiers": [
+        {
+          "cast_time_mod": {
+            "bp": 2500
+          }
+        }
+      ],
+      "tags": [
+        "cursed"
+      ]
+    },
+    {
+      "id": "aura:curse.mortal_wound",
+      "name": "Mortal Wound",
+      "icon": "Ability_Warrior_SavageBlow",
+      "kind": "debuff",
+      "school": "physical",
+      "scope": "run",
+      "modifiers": [
+        {
+          "healing_taken": {
+            "bp": -2000
+          }
+        }
+      ],
+      "tags": [
+        "cursed"
+      ]
     }
   ]
 }

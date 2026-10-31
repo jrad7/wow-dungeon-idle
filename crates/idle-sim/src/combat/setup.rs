@@ -14,7 +14,7 @@ use idle_content::combat::{AbilityRef, Gambit};
 use idle_content::common::{Rarity, Resource};
 use idle_content::key::{AbilityKey, AuraKey, ItemKey, PackKey, SpecKey, TalentKey, TraitKey};
 use idle_content::progression::TalentGrant;
-use idle_content::run::Row;
+use idle_content::run::{ModifierEnemies, Row};
 
 use crate::abilities::triggers::{self, Fired};
 use crate::abilities::{EffectCtx, EffectError, auras};
@@ -261,7 +261,9 @@ pub(crate) fn preview(content: &ContentDb, m: &Member, now: Tick) -> Unit {
 ///    pack order (`[COMBAT-020]`); each creature's level is one `encounter`
 ///    draw in its `level` range;
 /// 2. each member's run auras are applied to its unit, and `enemy_auras`
-///    (run modifiers' `on_enemies`, spec 06) to every creature;
+///    (run modifiers' `on_enemies`, spec 06) to every creature its
+///    [`ModifierEnemies`] filter takes (`final_boss` reads as `bosses`: the
+///    run passes it only for the fight at the clear node);
 /// 3. the pack's `opening_auras` are applied to its first unit (the boss or
 ///    pack leader the script belongs to);
 /// 4. `atb = party_atb_start_bp | enemy_atb_start_bp`, plus
@@ -276,7 +278,7 @@ pub(crate) fn start(
     ctx: &mut EffectCtx<'_>,
     party: &[Member],
     pack: PackKey,
-    enemy_auras: &[(AuraKey, u8)],
+    enemy_auras: &[(AuraKey, u8, ModifierEnemies)],
 ) -> Result<(), EffectError> {
     let content = ctx.content;
     let now = ctx.now;
@@ -364,8 +366,16 @@ pub(crate) fn start(
     let first_enemy = UnitId(u32::try_from(party.len()).expect("small"));
     for i in party.len()..ctx.combat.units.len() {
         let id = ctx.combat.units[i].id;
-        for &(aura, stacks) in enemy_auras {
-            keep(auras::apply(ctx, id, aura, stacks.max(1), None, None, 1));
+        let boss = crate::combat::gambits::is_boss(content, &ctx.combat.units[i]);
+        for &(aura, stacks, on) in enemy_auras {
+            let takes = match on {
+                ModifierEnemies::All => true,
+                ModifierEnemies::Bosses | ModifierEnemies::FinalBoss => boss,
+                ModifierEnemies::NonBosses => !boss,
+            };
+            if takes {
+                keep(auras::apply(ctx, id, aura, stacks.max(1), None, None, 1));
+            }
         }
     }
     if ctx.combat.unit(first_enemy).is_some() {

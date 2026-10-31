@@ -8,6 +8,61 @@
       "on_enemies": "aura:modifier.bolstering",
       "reward_mult_bp": 11000,
       "unlock": "dungeon_clear"
+    },
+    {
+      "id": "modifier:fortified",
+      "name": "Fortified",
+      "icon": "Spell_Nature_ResistNature",
+      "on_enemies": "aura:modifier.fortified",
+      "enemies": "non_bosses",
+      "reward_mult_bp": 11500,
+      "unlock": "none"
+    },
+    {
+      "id": "modifier:tyrannical",
+      "name": "Tyrannical",
+      "icon": "Achievement_Boss_Archaedas",
+      "on_enemies": "aura:modifier.tyrannical",
+      "enemies": "bosses",
+      "reward_mult_bp": 11500,
+      "unlock": "none"
+    },
+    {
+      "id": "modifier:hasty",
+      "name": "Hasty",
+      "icon": "Ability_Rogue_Sprint",
+      "on_party": "aura:modifier.hasty_party",
+      "on_enemies": "aura:modifier.hasty",
+      "reward_mult_bp": 10500,
+      "unlock": "none",
+      "notes": "Enemies +15% haste; the party earns +10% XP (on_party RewardMod) on top of the 5% reward multiplier."
+    },
+    {
+      "id": "modifier:no_resurrection",
+      "name": "No Resurrection",
+      "icon": "Spell_Holy_Resurrection",
+      "on_party": "aura:modifier.no_resurrection",
+      "reward_mult_bp": 13000,
+      "unlock": "none"
+    },
+    {
+      "id": "modifier:venomous",
+      "name": "Venomous",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "on_enemies": "aura:modifier.venomous",
+      "reward_mult_bp": 11000,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 13 §3.1: enemy poisons tick faster. No periodic-rate modifier exists, so enemy nature damage +30% stands in. Unlocked by Wailing Caverns (task 1.10.3)."
+    },
+    {
+      "id": "modifier:enraged_final_boss",
+      "name": "Enraged",
+      "icon": "Ability_Druid_ChallangingRoar",
+      "on_enemies": "aura:modifier.enraged",
+      "enemies": "final_boss",
+      "reward_mult_bp": 11000,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 06 §3.8: the final boss enrages at 30% health. Unlocked by Deadmines (spec 13 §3.1, task 1.10.3)."
     }
   ]
 }

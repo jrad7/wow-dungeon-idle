@@ -924,3 +924,88 @@ fn a_chest_rolls_into_the_bag() {
     assert_eq!(run.loot_bag.len(), 1);
     assert_eq!(run.gold_copper, coin);
 }
+
+// [RUN-014] Spec 06 §3.8 (task 1.10.2): a modifier's `enemies` filter picks
+// the creatures that get its `on_enemies` aura. Fortified goes on trash,
+// Tyrannical on bosses, Enraged only on the boss of the clear-node fight
+// (Bazzalan in RFC), not on an earlier boss.
+#[test]
+fn modifier_enemy_filters_pick_their_creatures() {
+    use crate::combat::unit::{Team, UnitSource};
+    use idle_content::id::{AuraId, ModifierId};
+    let db = db();
+    let dungeon = db.key(&DungeonId::new(RFC).unwrap()).unwrap();
+    let clear = super::finish::clear_index(db.get(dungeon)).unwrap();
+    let pack = |id: &str| db.key(&PackId::new(id).unwrap()).unwrap();
+    // (modifier, its aura, pack, kind, segment, (bosses, non-bosses) holding it)
+    let trash = (pack("pack:rfc.trogg_duo"), super::encounter::Kind::Random);
+    let first_boss = (pack("pack:rfc.oggleflint"), super::encounter::Kind::Boss);
+    let last_boss = (pack("pack:rfc.bazzalan"), super::encounter::Kind::Boss);
+    let cases = [
+        ("fortified", "fortified", trash, 0, (0, 2)),
+        ("fortified", "fortified", last_boss, clear, (0, 0)),
+        ("tyrannical", "tyrannical", trash, 0, (0, 0)),
+        ("tyrannical", "tyrannical", first_boss, 3, (1, 0)),
+        ("enraged_final_boss", "enraged", first_boss, 3, (0, 0)),
+        ("enraged_final_boss", "enraged", last_boss, clear, (1, 0)),
+    ];
+    for (modifier, aura, (pack, kind), segment, want) in cases {
+        let m = db
+            .key(&ModifierId::new(&format!("modifier:{modifier}")).unwrap())
+            .unwrap();
+        let aura = db
+            .key(&AuraId::new(&format!("aura:modifier.{aura}")).unwrap())
+            .unwrap();
+        let mut game = Game::new(db.clone(), 3);
+        super::start(&mut game.ctx(), dungeon, party(16), Some(m));
+        game.state.run.as_mut().unwrap().segment_index = segment;
+        super::encounter::fight(&mut game.ctx(), pack, kind);
+        let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+        let mut got = (0, 0);
+        for u in combat.units.iter().filter(|u| u.team == Team::Enemy) {
+            let UnitSource::Creature { creature, .. } = u.source else {
+                unreachable!()
+            };
+            if u.auras.iter().any(|a| a.def == aura) {
+                if db.get(creature).classification == idle_content::run::Classification::Boss {
+                    got.0 += 1;
+                } else {
+                    got.1 += 1;
+                }
+            }
+        }
+        assert_eq!(
+            got,
+            want,
+            "{modifier} on {:?} at {segment}",
+            db.get(pack).id
+        );
+    }
+}
+
+// [RUN-013] Task 1.10.2: the event packs (Suspicious Chest's mimic, the
+// wandering elite, the pressure-trap ambush) are real fights a level-16
+// RFC party can win: each ends, and most seeds win it.
+#[test]
+fn event_packs_are_winnable_fights() {
+    let db = db();
+    for id in ["pack:event.mimic", "pack:event.wandering_rare", "pack:event.ambush"] {
+        let pack = db.key(&PackId::new(id).unwrap()).unwrap();
+        let mut won = 0;
+        for seed in 0..10 {
+            let mut game = started(seed, 16);
+            super::encounter::fight(&mut game.ctx(), pack, super::encounter::Kind::Event);
+            let mut ticks = 0;
+            while phase(&game) == RunPhase::InCombat {
+                game.tick();
+                ticks += 1;
+                assert!(ticks < 6000, "{id} seed {seed} never ends");
+            }
+            if !matches!(phase(&game), RunPhase::Finished(_)) {
+                won += 1;
+            }
+        }
+        println!("{id}: won {won}/10");
+        assert!(won >= 6, "{id}: won {won}/10");
+    }
+}

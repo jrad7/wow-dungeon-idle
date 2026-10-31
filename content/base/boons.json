@@ -89,6 +89,186 @@
       "tags": [
         "cursed"
       ]
+    },
+    {
+      "id": "boon:warchiefs_blessing",
+      "name": "Warchief's Blessing",
+      "icon": "Spell_Arcane_TeleportOrgrimmar",
+      "category": "offense",
+      "aura": "aura:boon.warchiefs_blessing",
+      "weight": 80,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:blessing_of_might",
+      "name": "Blessing of Might",
+      "icon": "Spell_Holy_FistOfJustice",
+      "category": "offense",
+      "aura": "aura:boon.blessing_of_might",
+      "weight": 100,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:greater_arcane_elixir",
+      "name": "Greater Arcane Elixir",
+      "icon": "INV_Potion_25",
+      "category": "offense",
+      "aura": "aura:boon.greater_arcane_elixir",
+      "weight": 100,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:elixir_of_the_mongoose",
+      "name": "Elixir of the Mongoose",
+      "icon": "INV_Potion_32",
+      "category": "offense",
+      "aura": "aura:boon.elixir_of_the_mongoose",
+      "weight": 80,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:blessing_of_kings",
+      "name": "Blessing of Kings",
+      "icon": "Spell_Magic_MageArmor",
+      "category": "defense",
+      "aura": "aura:boon.blessing_of_kings",
+      "weight": 90,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:greater_stoneshield",
+      "name": "Greater Stoneshield Potion",
+      "icon": "INV_Potion_69",
+      "category": "defense",
+      "aura": "aura:boon.greater_stoneshield",
+      "weight": 90,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:shadow_protection",
+      "name": "Shadow Protection",
+      "icon": "Spell_Shadow_AntiShadow",
+      "category": "defense",
+      "aura": "aura:boon.shadow_protection",
+      "weight": 70,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:mana_spring",
+      "name": "Mana Spring",
+      "icon": "Spell_Nature_ManaRegenTotem",
+      "category": "healing",
+      "aura": "aura:boon.mana_spring",
+      "weight": 90,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:elixir_of_healing_power",
+      "name": "Elixir of Healing Power",
+      "icon": "INV_Potion_28",
+      "category": "healing",
+      "aura": "aura:boon.elixir_of_healing_power",
+      "weight": 80,
+      "requires_role": "healer",
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:soulstone",
+      "name": "Soulstone",
+      "icon": "Spell_Shadow_SoulGem",
+      "category": "healing",
+      "aura": "aura:boon.soulstone",
+      "weight": 60,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:well_rested",
+      "name": "Well Rested",
+      "icon": "Spell_Nature_Sleep",
+      "category": "utility",
+      "aura": "aura:boon.well_rested",
+      "weight": 80,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:treasure_map",
+      "name": "Goblin Treasure Map",
+      "icon": "INV_Misc_Map_01",
+      "category": "utility",
+      "aura": "aura:boon.treasure_map",
+      "weight": 70,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:lesser_invisibility",
+      "name": "Lesser Invisibility Potion",
+      "icon": "INV_Potion_18",
+      "category": "utility",
+      "aura": "aura:boon.lesser_invisibility",
+      "weight": 60,
+      "tags": [
+        "safe"
+      ]
+    },
+    {
+      "id": "boon:unbridled_fury",
+      "name": "Unbridled Fury",
+      "icon": "Ability_Racial_BloodRage",
+      "category": "cursed",
+      "aura": "aura:boon.unbridled_fury",
+      "weight": 60,
+      "downside": "aura:curse.recklessness",
+      "tags": [
+        "cursed"
+      ]
+    },
+    {
+      "id": "boon:fel_infusion",
+      "name": "Fel Infusion",
+      "icon": "Spell_Shadow_ShadowWordDominate",
+      "category": "cursed",
+      "aura": "aura:boon.fel_infusion",
+      "weight": 60,
+      "downside": "aura:curse.tongues",
+      "tags": [
+        "cursed"
+      ]
+    },
+    {
+      "id": "boon:warlords_bloodlust",
+      "name": "Warlord's Bloodlust",
+      "icon": "Spell_Nature_BloodLust",
+      "category": "cursed",
+      "aura": "aura:boon.warlords_bloodlust",
+      "weight": 50,
+      "downside": "aura:curse.mortal_wound",
+      "tags": [
+        "cursed"
+      ]
     }
   ]
 }

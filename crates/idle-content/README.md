@@ -22,7 +22,7 @@ errors; partial loads are never returned.
   and base-stat rows), `combat` (`GambitListDef`, `Gambit`, `Condition`,
   `TargetSelector`), `abilities` (`AbilityDef`, `Effect`, `AuraDef`,
   `Modifier`, `Trigger`), `run` (`DungeonDef`, `PackDef`, `CreatureDef`,
-  `BoonDef`, `EventDef`, `ModifierDef`), `guild` (`RaceDef`, `TraitDef`,
+  `BoonDef`, `EventDef`, `ModifierDef` with its `ModifierEnemies` filter), `guild` (`RaceDef`, `TraitDef`,
   `NamesDef`), `progression` (`ItemDef`, `LootTableDef`, `TalentDef`,
   `Slot`…), `policy` (`PolicyDef`), `tuning` (`TuningDef`, one variant per
   `tuning:*` table), `common` (shared enums, `BaseStats`, `Source`).

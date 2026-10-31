@@ -44,6 +44,155 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:modifier.fortified",
+      "name": "Fortified",
+      "icon": "Spell_Nature_ResistNature",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 2000
+          }
+        },
+        {
+          "damage_done": {
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:modifier.tyrannical",
+      "name": "Tyrannical",
+      "icon": "Achievement_Boss_Archaedas",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 3000
+          }
+        },
+        {
+          "damage_done": {
+            "bp": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:modifier.hasty",
+      "name": "Hasty",
+      "icon": "Ability_Rogue_Sprint",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:modifier.hasty_party",
+      "name": "Hasty",
+      "icon": "Ability_Rogue_Sprint",
+      "kind": "hidden",
+      "scope": "run",
+      "modifiers": [
+        {
+          "reward_mod": {
+            "xp_bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:modifier.no_resurrection",
+      "name": "No Resurrection",
+      "icon": "Spell_Holy_Resurrection",
+      "kind": "debuff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "no_resurrect"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:modifier.venomous",
+      "name": "Venomous",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "nature",
+            "bp": 3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:modifier.enraged",
+      "name": "Enraged",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:modifier.enrage",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Lasts the whole fight (18000 ticks is longer than any combat)."
+    },
+    {
+      "id": "aura:modifier.enrage",
+      "name": "Enrage",
+      "icon": "Ability_Druid_ChallangingRoar",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": 2500
+          }
+        },
+        {
+          "damage_done": {
+            "bp": 2500
+          }
+        }
+      ]
     }
   ]
 }

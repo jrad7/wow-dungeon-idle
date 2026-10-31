@@ -136,7 +136,8 @@ run, guild, progression, loot, policy, offline, save).
   `UnitState`, `AuraInstance`, `Combat { units, started, threat }`); `setup::start(ctx,
   party: &[Member], pack, enemy_auras)` (§3.11: party ids then pack ids,
   creature level from `encounter`, permanent auras talents → traits → items,
-  run auras (each hero's, and `enemy_auras` on every creature), pack
+  run auras (each hero's, and `enemy_auras` on every creature their
+  `ModifierEnemies` filter takes: all, bosses, non-bosses), pack
   `opening_auras` on the first pack unit, ATB start + `combat` jitter,
   `CombatStarted`, `OnCombatStart`; `[COMBAT-020]`, `[COMBAT-074]`);
   `atb::act` (§3.4 one turn: fill, `AtbFilled` once, select, `pay`, instant
@@ -222,7 +223,8 @@ run, guild, progression, loot, policy, offline, save).
   (`pick_pack`: one weighted `encounter` draw among the zone's pack-table
   entries, `[RUN-006]`; `fight`: party as `setup::Member`s with their
   carried `Vitals` and run auras (`modifiers::member`), the modifier's
-  `on_enemies` aura on creatures; `Kind` → `Combat.site` (`FightSite`)
+  `on_enemies` aura on the creatures its `ModifierEnemies` filter takes
+  (`final_boss` only in the boss fight at the clear node); `Kind` → `Combat.site` (`FightSite`)
   and `Run.site` (the payload `WipeSite`: random pack, boss node's first
   pack kept by `Kind::BossNext`, an event `Fight` its own event),
   `threat::flush` at the start tick, `Combat.site`/`no_restore`);

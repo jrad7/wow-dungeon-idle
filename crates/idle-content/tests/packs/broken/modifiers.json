@@ -5,6 +5,7 @@
       "id": "modifier:broken",
       "name": "X",
       "icon": "X",
+      "enemies": "bosses",
       "reward_mult_bp": 9000
     }
   ]

@@ -22,7 +22,7 @@ use crate::load::Staging;
 use crate::policy::Preference;
 use crate::progression::{ArmorType, SlotKind, TalentGrant};
 use crate::refs::{HasRefs, at, idx};
-use crate::run::{BoonCategory, BossNode, Classification, Node};
+use crate::run::{BoonCategory, BossNode, Classification, ModifierEnemies, Node};
 use crate::tuning::TuningDef;
 
 /// `[COMBAT-...]` spec 04 §4.1: condition nesting depth.
@@ -808,6 +808,9 @@ impl V<'_> {
             let id = t.modifiers.id_of(k);
             if m.on_party.is_none() && m.on_enemies.is_none() {
                 self.err(id, None, "needs `on_party` or `on_enemies`");
+            }
+            if m.enemies != ModifierEnemies::All && m.on_enemies.is_none() {
+                self.err(id, f("enemies"), "filters `on_enemies`, which is not set");
             }
             if m.reward_mult_bp < 10_000 {
                 self.err(id, f("reward_mult_bp"), "must be >= 10000");

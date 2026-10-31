@@ -1,0 +1,38 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:event.mimic",
+      "name": "Mimic",
+      "units": [
+        {
+          "creature": "creature:mimic"
+        }
+      ]
+    },
+    {
+      "id": "pack:event.wandering_rare",
+      "name": "Wandering Brute",
+      "units": [
+        {
+          "creature": "creature:wandering_brute"
+        }
+      ]
+    },
+    {
+      "id": "pack:event.ambush",
+      "name": "Ambushers",
+      "units": [
+        {
+          "creature": "creature:lurking_ambusher"
+        },
+        {
+          "creature": "creature:lurking_ambusher"
+        },
+        {
+          "creature": "creature:lurking_ambusher"
+        }
+      ]
+    }
+  ]
+}

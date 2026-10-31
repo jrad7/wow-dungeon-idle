@@ -9,7 +9,7 @@ use std::sync::{Arc, OnceLock};
 use idle_content::combat::Gambit;
 use idle_content::id::{Id, Kind};
 use idle_content::key::{AuraKey, Key, PackKey};
-use idle_content::run::Row;
+use idle_content::run::{ModifierEnemies, Row};
 use idle_content::{ContentDb, DefOf};
 
 use super::setup::{self, Member};
@@ -465,7 +465,13 @@ fn enemy_run_auras_go_on_every_creature() {
     let db = w.db.clone();
     let pack = pack(&db, "pack:test.rabble");
     let haste = aura(&db, "aura:test.haste");
-    setup::start(&mut w.ctx(), &[warrior(&db, &[])], pack, &[(haste, 1)]).unwrap();
+    setup::start(
+        &mut w.ctx(),
+        &[warrior(&db, &[])],
+        pack,
+        &[(haste, 1, ModifierEnemies::All)],
+    )
+    .unwrap();
     let speeds: Vec<i32> = w.combat.units.iter().map(|u| u.stats.speed_bp).collect();
     assert_eq!(speeds, [10000, 15000, 15000]);
 }

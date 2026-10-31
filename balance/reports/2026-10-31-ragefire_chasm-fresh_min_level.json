@@ -1,90 +1,101 @@
 {
-  "generated": "2026-10-31T12:16:06Z",
+  "generated": "2026-10-31T12:28:49Z",
   "content": {
     "pack": "base",
     "version": 1,
-    "hash": "blake3:6cd036f97309f18ecb3748619ecdc567f16cfbdb86ea22025e4a126211fc2890"
+    "hash": "blake3:0aefdc822d1affcd988a3960aeb5691f32f09f114b99eede1798b7a7c75c16c6"
   },
   "dungeon": "dungeon:ragefire_chasm",
   "party_spec": "party_spec:fresh_min_level",
   "runs": 10000,
   "seed_base": 1,
-  "clear_rate_bp": 9102,
+  "clear_rate_bp": 9019,
   "outcomes": {
     "abandoned": 0,
-    "cleared": 9102,
-    "wiped": 898
+    "cleared": 9019,
+    "wiped": 981
   },
   "wipe_by_node": {
-    "pack:rfc.cultist_trio": 2,
-    "pack:rfc.earthborers": 54,
-    "pack:rfc.enforcers": 3,
-    "pack:rfc.jergosh": 6,
-    "pack:rfc.molten_trio": 5,
-    "pack:rfc.oggleflint": 416,
-    "pack:rfc.taragaman": 385,
-    "pack:rfc.trogg_duo": 2,
-    "pack:rfc.trogg_shaman": 14,
-    "pack:rfc.warlock_imp": 11
+    "pack:rfc.earthborers": 59,
+    "pack:rfc.enforcers": 2,
+    "pack:rfc.jergosh": 7,
+    "pack:rfc.molten_trio": 8,
+    "pack:rfc.oggleflint": 472,
+    "pack:rfc.taragaman": 406,
+    "pack:rfc.trogg_duo": 3,
+    "pack:rfc.trogg_shaman": 15,
+    "pack:rfc.warlock_imp": 9
   },
   "run_ticks": {
-    "p10": 4955,
-    "p50": 6595,
-    "p90": 8630,
-    "mean": 6636.8
+    "p10": 4630,
+    "p50": 6344,
+    "p90": 8349,
+    "mean": 6378.625
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 4795,
-      "healer": 1252,
-      "tank": 3952
+      "dps": 4747,
+      "healer": 1267,
+      "tank": 3984
     },
     "by_spec": {
-      "spec:druid.balance": 327,
-      "spec:druid.feral": 1106,
-      "spec:druid.restoration": 612,
-      "spec:hunter.marksmanship": 565,
-      "spec:mage.fire": 555,
-      "spec:priest.holy": 167,
-      "spec:priest.shadow": 316,
-      "spec:rogue.combat": 1042,
-      "spec:shaman.enhancement": 790,
-      "spec:shaman.restoration": 471,
-      "spec:warlock.affliction": 421,
-      "spec:warrior.fury": 776,
-      "spec:warrior.protection": 2845
+      "spec:druid.balance": 315,
+      "spec:druid.feral": 1108,
+      "spec:druid.restoration": 616,
+      "spec:hunter.marksmanship": 559,
+      "spec:mage.fire": 551,
+      "spec:priest.holy": 171,
+      "spec:priest.shadow": 308,
+      "spec:rogue.combat": 1063,
+      "spec:shaman.enhancement": 762,
+      "spec:shaman.restoration": 479,
+      "spec:warlock.affliction": 415,
+      "spec:warrior.fury": 770,
+      "spec:warrior.protection": 2876
     }
   },
   "healing_share_bp": {
     "by_spec": {
-      "spec:druid.restoration": 4198,
-      "spec:priest.holy": 2647,
-      "spec:shaman.restoration": 3154
+      "spec:druid.restoration": 4200,
+      "spec:priest.holy": 2640,
+      "spec:shaman.restoration": 3158
     }
   },
   "deaths_per_run": {
     "by_role": {
-      "dps": 0.294,
-      "healer": 0.217,
-      "tank": 0.42
+      "dps": 0.318,
+      "healer": 0.23,
+      "tank": 0.439
     }
   },
   "boon_pick_bp": {
-    "boon:flask_of_distilled_wisdom": 9425,
-    "boon:fortune_of_sayge": 9025,
-    "boon:light_of_elune": 9442,
-    "boon:mark_of_the_wild": 9423,
-    "boon:rallying_cry_of_the_dragonslayer": 9597,
-    "boon:songflower_serenade": 9722,
-    "boon:spirit_of_zandalar": 9146
+    "boon:blessing_of_kings": 3603,
+    "boon:blessing_of_might": 8083,
+    "boon:elixir_of_healing_power": 1804,
+    "boon:elixir_of_the_mongoose": 7373,
+    "boon:flask_of_distilled_wisdom": 5745,
+    "boon:fortune_of_sayge": 192,
+    "boon:greater_arcane_elixir": 8229,
+    "boon:greater_stoneshield": 3562,
+    "boon:light_of_elune": 5721,
+    "boon:mana_spring": 3914,
+    "boon:mark_of_the_wild": 5491,
+    "boon:rallying_cry_of_the_dragonslayer": 7305,
+    "boon:shadow_protection": 443,
+    "boon:songflower_serenade": 8153,
+    "boon:spirit_of_zandalar": 1684,
+    "boon:treasure_map": 174,
+    "boon:warchiefs_blessing": 7327,
+    "boon:well_rested": 1043
   },
   "loot_per_run": {
-    "items_mean": 4.601,
-    "gold_copper_mean": 11080.68,
+    "items_mean": 4.68,
+    "gold_copper_mean": 8576.973,
     "by_quality": {
-      "uncommon": 4.601
+      "common": 0.118,
+      "uncommon": 4.561
     }
   },
-  "xp_per_run_mean": 51887.998,
-  "elapsed_wall_ms": 3286
+  "xp_per_run_mean": 51785.194,
+  "elapsed_wall_ms": 3178
 }

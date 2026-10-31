@@ -1,0 +1,77 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:elixir_of_minor_fortitude",
+      "name": "Elixir of Minor Fortitude",
+      "icon": "INV_Potion_43",
+      "quality": "common",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "required_level": 10,
+      "item_level": 20,
+      "sell_price_copper": 300,
+      "buy_price_copper": 1500,
+      "max_stack": 5,
+      "on_use_aura": "aura:consumable.elixir_of_minor_fortitude",
+      "tags": [
+        "consumable"
+      ],
+      "notes": "Consumable: `on_use_aura` makes it never equipment, so `slot_kind` is unused. Health +5% for the run."
+    },
+    {
+      "id": "item:elixir_of_lions_strength",
+      "name": "Elixir of Lion's Strength",
+      "icon": "INV_Potion_15",
+      "quality": "common",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "required_level": 10,
+      "item_level": 20,
+      "sell_price_copper": 300,
+      "buy_price_copper": 1500,
+      "max_stack": 5,
+      "on_use_aura": "aura:consumable.elixir_of_lions_strength",
+      "tags": [
+        "consumable"
+      ],
+      "notes": "Consumable: `on_use_aura` makes it never equipment, so `slot_kind` is unused. Attack power +5% for the run."
+    },
+    {
+      "id": "item:elixir_of_wisdom",
+      "name": "Elixir of Wisdom",
+      "icon": "INV_Potion_10",
+      "quality": "common",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "required_level": 10,
+      "item_level": 20,
+      "sell_price_copper": 300,
+      "buy_price_copper": 1500,
+      "max_stack": 5,
+      "on_use_aura": "aura:consumable.elixir_of_wisdom",
+      "tags": [
+        "consumable"
+      ],
+      "notes": "Consumable: `on_use_aura` makes it never equipment, so `slot_kind` is unused. Spell power +5% for the run."
+    },
+    {
+      "id": "item:swiftness_potion",
+      "name": "Swiftness Potion",
+      "icon": "INV_Potion_95",
+      "quality": "common",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "required_level": 10,
+      "item_level": 20,
+      "sell_price_copper": 500,
+      "buy_price_copper": 2500,
+      "max_stack": 5,
+      "on_use_aura": "aura:consumable.swiftness_potion",
+      "tags": [
+        "consumable"
+      ],
+      "notes": "Consumable: `on_use_aura` makes it never equipment, so `slot_kind` is unused. Haste +5% for the run."
+    }
+  ]
+}

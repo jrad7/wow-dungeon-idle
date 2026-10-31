@@ -421,6 +421,27 @@ pub enum ModifierUnlock {
     DungeonClear,
 }
 
+/// Which creatures a run modifier's `on_enemies` aura goes on (spec 06
+/// §3.8: Fortified is non-boss, Tyrannical boss, Enraged the final boss).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum ModifierEnemies {
+    /// Every creature of every fight.
+    #[default]
+    All,
+    /// Creatures classified `boss`, in any fight.
+    Bosses,
+    /// Creatures not classified `boss`.
+    NonBosses,
+    /// Creatures classified `boss` in the fight at the dungeon's clear node
+    /// (`clear_at_node`, else its last `Boss` node).
+    FinalBoss,
+}
+
+fn is_all_enemies(e: &ModifierEnemies) -> bool {
+    *e == ModifierEnemies::All
+}
+
 /// A run affix (spec 06 §4.5). Kind `modifier`.
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -432,6 +453,9 @@ pub struct ModifierDef {
     pub on_party: Option<AuraId>,
     #[serde(default)]
     pub on_enemies: Option<AuraId>,
+    /// Which creatures get `on_enemies`.
+    #[serde(default, skip_serializing_if = "is_all_enemies")]
+    pub enemies: ModifierEnemies,
     pub reward_mult_bp: u32,
     #[serde(default)]
     pub unlock: ModifierUnlock,

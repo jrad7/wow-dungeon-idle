@@ -1,0 +1,92 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.mimic_gnash",
+      "name": "Gnash",
+      "icon": "Ability_Druid_Maul",
+      "school": "physical",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 14000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:creature.brute_smash",
+      "name": "Smash",
+      "icon": "Ability_Warrior_Decisivestrike",
+      "school": "physical",
+      "cooldown_ticks": 90,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 18000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    },
+    {
+      "id": "ability:creature.ambusher_backstab",
+      "name": "Backstab",
+      "icon": "Ability_BackStab",
+      "school": "physical",
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 15000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      }
+    }
+  ]
+}

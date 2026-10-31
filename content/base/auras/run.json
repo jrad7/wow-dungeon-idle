@@ -18,6 +18,39 @@
       "tags": [
         "cursed"
       ]
+    },
+    {
+      "id": "aura:curse.crippling_poison",
+      "name": "Crippling Poison",
+      "icon": "Ability_PoisonSting",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": -1000
+          }
+        }
+      ],
+      "tags": [
+        "cursed"
+      ]
+    },
+    {
+      "id": "aura:event.adventurers_map",
+      "name": "Adventurer's Map",
+      "icon": "INV_Misc_Map_01",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "encounter_rate_mod": {
+            "bp": -2500
+          }
+        }
+      ]
     }
   ]
 }

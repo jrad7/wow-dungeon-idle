@@ -293,3 +293,124 @@ fn every_gambit_list_is_referenced() {
         .collect();
     assert_eq!(unused, Vec::<&str>::new());
 }
+
+// [RUN-009] [RUN-011] Spec 06 §3.6 (task 1.10.2): the v1 boon set, about 24
+// vanilla-themed boons spread over every category, so a three-boon slate
+// can always balance categories; every cursed boon carries its downside.
+#[test]
+fn base_pack_has_the_v1_boon_set() {
+    use idle_content::run::BoonCategory;
+    let db = base();
+    let boons = db.table::<kind::Boon>();
+    assert_eq!(boons.len(), 24);
+    let mut per_category: BTreeMap<String, usize> = BTreeMap::new();
+    for (_, b) in boons.iter() {
+        *per_category.entry(format!("{:?}", b.category)).or_default() += 1;
+        if b.category == BoonCategory::Cursed {
+            assert!(b.downside.is_some(), "{} has no downside", b.id);
+            assert!(b.tags.iter().any(|t| t == "cursed"), "{} untagged", b.id);
+        } else {
+            assert!(b.tags.iter().any(|t| t == "safe"), "{} untagged", b.id);
+        }
+    }
+    assert_eq!(per_category.len(), 5, "{per_category:?}");
+    assert!(per_category.values().all(|&n| n >= 4), "{per_category:?}");
+}
+
+// [RUN-013] [RUN-012] Spec 06 §3.7 (task 1.10.2): the six v1 events, each
+// in Ragefire Chasm's event table, each with an option that needs nothing
+// and costs nothing (policy totality, `[RUN-022]`).
+#[test]
+fn base_pack_has_the_v1_events() {
+    let db = base();
+    let events: BTreeSet<&str> = db.table::<kind::Event>().ids().collect();
+    let want: BTreeSet<&str> = [
+        "event:goblin_vendor",
+        "event:suspicious_chest",
+        "event:wandering_rare",
+        "event:forgotten_shrine",
+        "event:pressure_trap",
+        "event:lost_adventurer",
+    ]
+    .into();
+    assert_eq!(events, want);
+    for (_, e) in db.table::<kind::Event>().iter() {
+        assert!(
+            e.options
+                .iter()
+                .any(|o| o.requirement.is_none() && o.cost.is_none()),
+            "{} has no free option",
+            e.id
+        );
+    }
+    let rfc = db
+        .by_id(&DungeonId::new("dungeon:ragefire_chasm").unwrap())
+        .unwrap();
+    let table: BTreeSet<&str> = rfc.event_table.iter().map(|e| e.event.as_str()).collect();
+    assert_eq!(table, want, "every v1 event can come up in RFC");
+}
+
+// [RUN-014] Spec 06 §3.8, spec 13 §3.1 (task 1.10.2): the v1 run modifiers,
+// each with a reward multiplier in 10 500–13 000 bp; the boss/non-boss
+// affixes say which creatures they go on.
+#[test]
+fn base_pack_has_the_v1_run_modifiers() {
+    use idle_content::id::ModifierId;
+    use idle_content::run::ModifierEnemies;
+    let db = base();
+    let mods = db.table::<kind::Modifier>();
+    assert!(mods.len() >= 5);
+    for (_, m) in mods.iter() {
+        assert!(
+            (10_500..=13_000).contains(&m.reward_mult_bp),
+            "{} pays {}",
+            m.id,
+            m.reward_mult_bp
+        );
+    }
+    let enemies = |id: &str| db.by_id(&ModifierId::new(id).unwrap()).unwrap().enemies;
+    assert_eq!(enemies("modifier:fortified"), ModifierEnemies::NonBosses);
+    assert_eq!(enemies("modifier:tyrannical"), ModifierEnemies::Bosses);
+    assert_eq!(
+        enemies("modifier:enraged_final_boss"),
+        ModifierEnemies::FinalBoss
+    );
+    for id in [
+        "modifier:bolstering",
+        "modifier:hasty",
+        "modifier:no_resurrection",
+        "modifier:venomous",
+    ] {
+        assert!(db.by_id(&ModifierId::new(id).unwrap()).is_some(), "{id}");
+    }
+    let nores = db
+        .by_id(&ModifierId::new("modifier:no_resurrection").unwrap())
+        .unwrap();
+    let aura = db.by_id(nores.on_party.as_ref().unwrap()).unwrap();
+    assert!(aura.modifiers.iter().any(|m| matches!(
+        m,
+        Modifier::Flag {
+            flag: idle_content::abilities::UnitFlag::NoResurrect
+        }
+    )));
+}
+
+// [GUILD-013] Spec 07 §3.5 (task 1.10.2): the trait catalog minus the three
+// that wait on backlog 1.1.9 (no resource-gain, percent-regen, or "while
+// any ally below" modifier yet): 11 common, 4 rare, one racial per race.
+#[test]
+fn base_pack_has_the_v1_traits() {
+    use idle_content::guild::TraitPool;
+    let db = base();
+    let traits = db.table::<kind::Trait>();
+    let count = |p: TraitPool| traits.iter().filter(|(_, t)| t.pool == p).count();
+    assert_eq!(count(TraitPool::Common), 11);
+    assert_eq!(count(TraitPool::Rare), 4);
+    assert_eq!(count(TraitPool::Racial), 8);
+    for gated in ["trait:bloodthirsty", "trait:meditative", "trait:patient"] {
+        assert!(
+            !traits.ids().any(|id| id == gated),
+            "{gated} is gated on 1.1.9"
+        );
+    }
+}
