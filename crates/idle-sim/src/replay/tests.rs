@@ -133,3 +133,35 @@ fn explain_records_selections_without_changing_hashes() {
     assert!(traces.windows(2).all(|w| w[0].0 <= w[1].0));
     assert!(traces[0].1.contains(" selects\n"));
 }
+
+// [COMBAT-092] turning the trace off stops it: no selection made while it
+// was off comes back when it is turned on again.
+#[test]
+fn explain_off_records_nothing() {
+    let content = content();
+    let s = script(&content, 600);
+    let mut seen = Vec::new();
+    let mut off_from = None;
+    run(&content, &s, |game, _| {
+        let traces = game.drain_explain();
+        match off_from {
+            None if game.now() == Tick(1) => game.set_explain(true),
+            None if !traces.is_empty() => {
+                // The first fight is on: switch off for 30 ticks.
+                game.set_explain(false);
+                off_from = Some(game.now());
+            }
+            Some(at) if game.now() == Tick(at.0 + 30) => game.set_explain(true),
+            _ => {}
+        }
+        if let Some(at) = off_from {
+            seen.extend(traces.into_iter().map(|(t, _)| t).filter(|t| t.0 > at.0));
+        }
+    });
+    let at = off_from.expect("600 ticks of RFC include a fight");
+    assert!(
+        seen.iter().all(|t| t.0 > at.0 + 30),
+        "traces from while the trace was off: {:?}",
+        seen.iter().filter(|t| t.0 <= at.0 + 30).collect::<Vec<_>>()
+    );
+}

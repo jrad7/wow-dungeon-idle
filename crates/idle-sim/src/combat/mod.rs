@@ -42,9 +42,13 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
         return;
     };
     // `Game::set_explain`: record this tick's selections, then hand them
-    // to the game before a wipe settles the run and drops the fight.
-    if ctx.explain.is_some() && combat.explain.is_none() {
-        combat.explain = Some(Vec::new());
+    // to the game before a wipe settles the run and drops the fight. The
+    // fight records exactly while the game's trace is on: switched off, it
+    // stops (a fight's trace carries over to the next fight otherwise).
+    match (ctx.explain.is_some(), combat.explain.is_some()) {
+        (true, false) => combat.explain = Some(Vec::new()),
+        (false, true) => combat.explain = None,
+        _ => {}
     }
     let mut ectx = EffectCtx {
         content: ctx.content,
