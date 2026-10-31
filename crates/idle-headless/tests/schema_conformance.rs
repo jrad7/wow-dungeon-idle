@@ -12,6 +12,7 @@
 //! (`idle-sim/tests/dependency_rules.rs`). idle-headless already writes
 //! `schemas/` (`idle-headless schema`).
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -79,12 +80,13 @@ fn errors(schema: &Value, doc: &Value) -> Vec<String> {
 }
 
 /// Validates every JSON file under `dir` against its committed schema;
-/// returns the number of files checked, panics listing every failure.
+/// returns the schema file name used for each file checked (one entry per
+/// file), panics listing every failure.
 /// Skips `generated/spawns/`, which the loader does not read either.
-fn check_dir(dir: &Path, pack_root: &Path) -> usize {
+fn check_dir(dir: &Path, pack_root: &Path) -> Vec<String> {
     let schemas = repo().join("schemas");
     let spawns = pack_root.join("generated/spawns");
-    let mut checked = 0;
+    let mut checked = Vec::new();
     let mut failures = Vec::new();
     for file in json_files(dir) {
         if file.starts_with(&spawns) {
@@ -94,8 +96,8 @@ fn check_dir(dir: &Path, pack_root: &Path) -> usize {
         let Some(name) = schema_name(pack_root, &file, &doc) else {
             continue;
         };
-        checked += 1;
-        let schema_path = schemas.join(name);
+        let schema_path = schemas.join(&name);
+        checked.push(name);
         assert!(
             schema_path.is_file(),
             "{}: no committed schema {} (run `just schema`)",
@@ -113,7 +115,11 @@ fn check_dir(dir: &Path, pack_root: &Path) -> usize {
         failures.len(),
         failures.join("\n")
     );
-    assert!(checked > 0, "no content files under {}", dir.display());
+    assert!(
+        !checked.is_empty(),
+        "no content files under {}",
+        dir.display()
+    );
     checked
 }
 
@@ -122,10 +128,22 @@ fn check_dir(dir: &Path, pack_root: &Path) -> usize {
 #[test]
 fn fixtures_conform_to_committed_schemas() {
     let dir = repo().join("crates/idle-content/tests/fixtures");
-    let n = check_dir(&dir, &dir);
-    // One fixture per content kind; every kind has a committed schema.
-    let kinds = json_files(&repo().join("schemas")).len() - 1;
-    assert_eq!(n, kinds, "a content kind has no fixture or no schema");
+    let used = check_dir(&dir, &dir);
+    // Exactly one fixture per content kind, and every kind's committed
+    // schema has one: compare the kinds, not just the counts (a second
+    // ability fixture must not stand in for a missing talent one).
+    let kinds: BTreeSet<String> = json_files(&repo().join("schemas"))
+        .iter()
+        .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+        .filter(|n| n != "pack.json.schema.json")
+        .collect();
+    let covered: BTreeSet<String> = used.iter().cloned().collect();
+    assert_eq!(
+        used.len(),
+        covered.len(),
+        "two fixtures share a kind: {used:?}"
+    );
+    assert_eq!(covered, kinds, "a content kind has no fixture or no schema");
 }
 
 // [CONTENT-022] spec 09 §13: every file of the shipped pack, manifest
@@ -133,7 +151,7 @@ fn fixtures_conform_to_committed_schemas() {
 #[test]
 fn base_pack_conforms_to_committed_schemas() {
     let dir = repo().join("content/base");
-    assert!(check_dir(&dir, &dir) > 50);
+    assert!(check_dir(&dir, &dir).len() > 50);
 }
 
 // [CONTENT-022] the loader's own valid test pack conforms too.
