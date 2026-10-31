@@ -457,6 +457,11 @@ const CASES: &[Case] = &[
         want: &["7 `common` traits; needs at least 8"],
     },
     Case {
+        name: "trait aura not permanent",
+        edit: |f| set(f, "auras/traits.json", 0, &["scope"], json!("run")),
+        want: &["trait:common_0: aura: `aura:trait.sturdy` must have scope `permanent`"],
+    },
+    Case {
         name: "too few rare traits",
         edit: |f| remove_item(f, "traits.json", "trait:rare_0"),
         want: &["3 `rare` traits; needs at least 4"],

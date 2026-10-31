@@ -32,6 +32,17 @@ use crate::events::EventKind;
 use crate::state::{Tick, UnitId};
 use crate::stats::{self, StatBlock};
 
+/// `[ABIL-023]`: a `Permanent` instance (talent, trait, racial, item
+/// equip, attached by [`attach_permanent`]) is recomposed from its source,
+/// so nothing in combat takes it off: no `RemoveAura`, dispel, wake,
+/// combat-end or shield-drained removal, no `unique_group` replacement by a
+/// non-permanent aura, and it does not count toward (or fall to) the
+/// instance cap. The validator holds talent, trait, and item auras to
+/// `scope: permanent`.
+fn permanent(content: &ContentDb, inst: &AuraInstance) -> bool {
+    content.get(inst.def).scope == AuraScope::Permanent
+}
+
 fn aura_id(content: &ContentDb, key: AuraKey) -> String {
     content.table().id_of(key).to_owned()
 }
@@ -65,11 +76,13 @@ pub(crate) struct Change {
 }
 
 /// The holder-agnostic apply (`[ABIL-050]`). `[ABIL-022]`: other auras of
-/// the same `unique_group` go first (newer wins). `[ABIL-021]`: an aura
+/// the same `unique_group` go first (newer wins), except that only a
+/// permanent aura replaces a permanent one (`[ABIL-023]`). `[ABIL-021]`: an aura
 /// already present follows its `stack_rule`; a refresh refills a shield and
 /// takes the new source and power snapshot; `Ignore` changes nothing. A new
 /// instance beyond `aura_instance_cap_per_unit` drops the oldest
-/// `Combat`-scoped debuff first (spec 05 §7). The periodic timer starts at
+/// `Combat`-scoped debuff first (spec 05 §7); permanent instances do not
+/// count toward the cap. The periodic timer starts at
 /// application and is kept by a refresh.
 #[allow(clippy::too_many_arguments, reason = "one application's inputs")]
 pub(crate) fn apply_to(
@@ -84,10 +97,12 @@ pub(crate) fn apply_to(
 ) -> Applied {
     let def = content.get(aura);
     let mut removed = Vec::new();
+    let incoming_permanent = def.scope == AuraScope::Permanent;
     if let Some(group) = &def.unique_group {
         list.retain(|inst| {
-            let same_group =
-                inst.def != aura && content.get(inst.def).unique_group.as_ref() == Some(group);
+            let same_group = inst.def != aura
+                && content.get(inst.def).unique_group.as_ref() == Some(group)
+                && (incoming_permanent || !permanent(content, inst));
             if same_group {
                 removed.push(inst.def);
             }
@@ -127,7 +142,8 @@ pub(crate) fn apply_to(
         })
     } else {
         let cap = usize::from(content.tuning().combat.aura_instance_cap_per_unit);
-        if list.len() >= cap.max(1)
+        let counted = list.iter().filter(|i| !permanent(content, i)).count();
+        if counted >= cap.max(1)
             && let Some(i) = list.iter().position(|inst| {
                 let d = content.get(inst.def);
                 d.scope == AuraScope::Combat && d.kind == AuraKind::Debuff
@@ -288,7 +304,8 @@ fn removed(ctx: &mut EffectCtx<'_>, target: UnitId, def: AuraKey) {
 }
 
 /// Takes the instances `take` picks off `target` (in application order),
-/// recomposes if any fed stats, and emits `AuraRemoved` for each.
+/// recomposes if any fed stats, and emits `AuraRemoved` for each. Permanent
+/// instances are never offered to `take` (`[ABIL-023]`).
 fn remove_where(
     ctx: &mut EffectCtx<'_>,
     target: UnitId,
@@ -301,7 +318,7 @@ fn remove_where(
     let mut gone = Vec::new();
     let mut kept = Vec::with_capacity(unit.auras.len());
     for inst in std::mem::take(&mut unit.auras) {
-        if take(content, &inst) {
+        if !permanent(content, &inst) && take(content, &inst) {
             gone.push(inst);
         } else {
             kept.push(inst);
@@ -319,7 +336,8 @@ fn remove_where(
 
 /// Removes up to `max` auras from `target`, oldest first: instances of
 /// `aura` if given, matching `dispel` if given (both filters apply when
-/// both are set). `harmful` means `AuraKind::Debuff`.
+/// both are set). `harmful` means `AuraKind::Debuff`. Permanent auras
+/// are skipped and do not use up `max` (`[ABIL-023]`).
 pub(crate) fn remove(
     ctx: &mut EffectCtx<'_>,
     target: UnitId,

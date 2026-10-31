@@ -232,6 +232,7 @@ const BROKEN: &[&str] = &[
     "error: broken/modifiers.json: modifier:broken: reward_mult_bp: must be >= 10000",
     "error: broken/talents.json: talent:broken: tier: tier 7 is not in tuning:progression talent_tiers",
     "error: broken/talents.json: talent:broken: tier: spec:warrior.protection has 1 talent(s) at tier 7; each tier offers 2-3",
+    "error: broken/talents.json: talent:broken: grant.aura: `aura:boon.might` must have scope `permanent` (talent, trait, and item auras are recomposed from their source, [ABIL-023])",
     "error: broken/policy.json: policy:broken: rules: needs at least one rule [SIM-041]",
     "error: valid/policy_defaults.json: policy:vendor: choice: policy:broken already covers this choice kind",
     "error: broken/dungeon.json: dungeon:rfc: segments: exactly one segment ends in `exit`, and it is the last",

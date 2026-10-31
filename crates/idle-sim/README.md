@@ -218,7 +218,9 @@ run, guild, progression, loot, policy, offline, save).
   `apply_outside` for run holders, `[ABIL-050]`), `auras::tick` (periodic
   with power snapshot and `scales_with_stacks`, `OnTick`, expiry with
   `AuraExpired` + `OnExpire`, coalesced per unit; `[ABIL-020]`),
-  `attach_permanent`, `end_combat` (`[ABIL-023]`), `wake` (`Asleep`,
+  `attach_permanent`, `end_combat` (`[ABIL-023]`: `Permanent` instances are
+  never removed, replaced by a non-permanent `unique_group` aura, or
+  counted by the instance cap), `wake` (`Asleep`,
   `[ABIL-060]`), and `triggers::{fire, hp_changed}` (chance, `once`,
   cooldown, `OnHpBelowBp` latch, recursion guard; `[ABIL-024]`,
   `[ABIL-025]`, `[ABIL-061]`);

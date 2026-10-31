@@ -614,6 +614,44 @@ impl V<'_> {
             }
         }
         self.party_buff_groups();
+        self.permanent_sources();
+    }
+
+    /// `[ABIL-023]`: talents, traits, and item equips grant `Permanent`
+    /// auras. The sim attaches them at unit build and keeps every
+    /// `Permanent` instance out of removal, `unique_group` replacement by a
+    /// non-permanent aura, and the instance cap, so a granted aura of
+    /// another scope would be removable (or a removable aura permanent).
+    fn permanent_sources(&mut self) {
+        let t = self.t;
+        let mut granted: Vec<(&str, &str, &str)> = Vec::new();
+        for (k, tal) in t.talents.iter() {
+            if let TalentGrant::Aura(a) = &tal.grant {
+                granted.push((t.talents.id_of(k), "grant.aura", a.as_str()));
+            }
+        }
+        for (k, tr) in t.traits.iter() {
+            if let Some(a) = &tr.aura {
+                granted.push((t.traits.id_of(k), "aura", a.as_str()));
+            }
+        }
+        for (k, item) in t.items.iter() {
+            if let Some(a) = &item.on_equip_aura {
+                granted.push((t.items.id_of(k), "on_equip_aura", a.as_str()));
+            }
+        }
+        for (owner, field, aura) in granted {
+            let Some(key) = t.auras.key_str(aura) else {
+                continue;
+            };
+            if t.auras.get(key).scope != AuraScope::Permanent {
+                self.err(
+                    owner,
+                    f(field),
+                    format!("`{aura}` must have scope `permanent` (talent, trait, and item auras are recomposed from their source, [ABIL-023])"),
+                );
+            }
+        }
     }
 
     /// `[ABIL-041]`: a buff a hero kit applies to the whole party declares

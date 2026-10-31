@@ -601,3 +601,108 @@ fn on_healed_fires_on_the_holder() {
     w.drain();
     assert!(w.has(0, "aura:test.once").is_some());
 }
+
+// [ABIL-023] A permanent aura (talent, trait, item) is recomposed from its
+// source, so an unfiltered RemoveAura (oldest first), a dispel, a
+// same-`unique_group` apply, and combat end all leave it in place.
+#[test]
+fn permanent_auras_survive_removal_and_unique_group() {
+    let mut w = world();
+    let devotion = aura(&w.db, "aura:test.devotion");
+    let db = w.db.clone();
+    auras::attach_permanent(&db, w.um(0), [devotion], Tick(0));
+    let ap = w.u(0).stats.attack_power;
+    w.give(0, "aura:priest.renew");
+    let remove_any = Effect::RemoveAura {
+        aura: None,
+        dispel: None,
+        max: 1,
+        on: Who::Target,
+    };
+    w.run(&remove_any, 1, &[0]).unwrap();
+    assert_eq!(
+        w.drain(),
+        [EventKind::AuraRemoved {
+            target: UnitId(0),
+            aura: "aura:priest.renew".into()
+        }],
+        "the oldest removable aura goes, not the older permanent one"
+    );
+    w.run(&remove_any, 1, &[0]).unwrap();
+    let dispel = Effect::RemoveAura {
+        aura: Some(Id::new("aura:test.devotion").unwrap()),
+        dispel: Some(DispelFilter {
+            school: None,
+            harmful: Some(false),
+            dispellable_only: true,
+        }),
+        max: 1,
+        on: Who::Target,
+    };
+    w.run(&dispel, 1, &[0]).unwrap();
+    assert!(w.drain().is_empty(), "nothing removable is left");
+    w.give(0, "aura:test.rival_shout"); // same unique_group, combat scope
+    assert!(w.has(0, "aura:test.rival_shout").is_some());
+    assert!(w.has(0, "aura:test.devotion").is_some(), "group apply");
+    auras::end_combat(&mut w.ctx());
+    assert!(w.has(0, "aura:test.devotion").is_some(), "combat end");
+    assert_eq!(w.u(0).stats.attack_power, ap, "its stats stay");
+}
+
+/// A filler instance of `def`, as the save loader builds one.
+fn instance(def: AuraKey) -> AuraInstance {
+    AuraInstance {
+        def,
+        source: None,
+        stacks: 1,
+        applied_at: Tick(0),
+        expires_at: None,
+        next_tick_at: None,
+        power: Default::default(),
+        absorb_left: 0,
+        triggers: Vec::new(),
+    }
+}
+
+// spec 05 §7 `aura_instance_cap_per_unit`: a new instance beyond the cap
+// drops the oldest Combat-scoped debuff; with none, it is still added.
+// [ABIL-023] permanent instances neither count toward the cap nor fall to it.
+#[test]
+fn instance_cap_drops_the_oldest_combat_debuff() {
+    let w = world();
+    let cap = usize::from(w.db.tuning().combat.aura_instance_cap_per_unit);
+    let devotion = aura(&w.db, "aura:test.devotion");
+    let renew = aura(&w.db, "aura:priest.renew");
+    let sunder = aura(&w.db, "aura:warrior.sunder_armor");
+    let immolate = aura(&w.db, "aura:creature.immolate");
+    let new = aura(&w.db, "aura:test.calm");
+    let apply = |list: &mut Vec<AuraInstance>| {
+        auras::apply_to(&w.db, list, new, 1, None, None, Default::default(), Tick(5))
+    };
+
+    // At the cap: the oldest Combat debuff (sunder, before immolate) goes.
+    let mut list = vec![instance(devotion), instance(renew), instance(sunder)];
+    list.extend((3..cap).map(|_| instance(renew)));
+    list.push(instance(immolate));
+    assert_eq!(list.len(), cap + 1);
+    let out = apply(&mut list);
+    assert_eq!(out.removed, [sunder]);
+    assert_eq!(list.len(), cap + 1);
+    assert!(list.iter().any(|i| i.def == devotion));
+    assert!(list.iter().any(|i| i.def == immolate));
+    assert_eq!(list.last().unwrap().def, new);
+
+    // One short of the cap once permanents are left out: nothing is dropped.
+    let mut list = vec![instance(devotion), instance(sunder)];
+    list.extend((2..cap).map(|_| instance(renew)));
+    assert_eq!(list.len(), cap, "cap - 1 counted instances + 1 permanent");
+    let out = apply(&mut list);
+    assert!(out.removed.is_empty());
+    assert_eq!(list.len(), cap + 1);
+
+    // At the cap with no Combat debuff: the new aura is still added.
+    let mut list: Vec<_> = (0..cap).map(|_| instance(renew)).collect();
+    let out = apply(&mut list);
+    assert!(out.removed.is_empty());
+    assert_eq!(list.len(), cap + 1);
+}
