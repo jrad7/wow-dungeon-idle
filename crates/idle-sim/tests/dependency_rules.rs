@@ -22,8 +22,9 @@ const ALLOWED_EDGES: &[(&str, &[&str])] = &[
 ];
 
 /// Crates that must stay pure Rust, and package-name prefixes they must not
-/// reach through any path ([ARCH-010], [ARCH-020], spec 01 §4.3).
-const PURE_CRATES: &[&str] = &["idle-content", "idle-sim", "idle-render"];
+/// reach through any path ([ARCH-010], [ARCH-020], spec 01 §3 and §4.3;
+/// idle-headless is "pure Rust, bin").
+const PURE_CRATES: &[&str] = &["idle-content", "idle-sim", "idle-render", "idle-headless"];
 const BANNED_PREFIXES: &[&str] = &["bevy", "wenilla", "benilla"];
 
 struct Package {
@@ -33,15 +34,33 @@ struct Package {
 
 /// Minimal `Cargo.lock` reader: `[[package]]` blocks with `name`, optional
 /// `source`, and a `dependencies` list whose entries are `"name"` or
-/// `"name version (source)"`.
+/// `"name version (source)"`. A block ends at the next table header, so
+/// trailing tables such as `[[patch.unused]]` are skipped. Versions of one
+/// crate are merged by name (union of their dependencies), which can only
+/// over-report a path, never hide one.
 fn parse_lock(text: &str) -> BTreeMap<String, Package> {
-    let mut packages = BTreeMap::new();
-    for block in text.split("[[package]]").skip(1) {
+    let mut packages: BTreeMap<String, Package> = BTreeMap::new();
+    let mut blocks = Vec::new();
+    let mut current: Option<Vec<&str>> = None;
+    for line in text.lines() {
+        // Table headers start in column 0; a dependency list's closing `]`
+        // does not start with `[`.
+        if line.starts_with('[') {
+            blocks.extend(current.take());
+            if line.trim() == "[[package]]" {
+                current = Some(Vec::new());
+            }
+        } else if let Some(block) = current.as_mut() {
+            block.push(line.trim());
+        }
+    }
+    blocks.extend(current);
+    for block in blocks {
         let mut name = None;
         let mut in_workspace = true;
         let mut deps = BTreeSet::new();
         let mut in_deps = false;
-        for line in block.lines().map(str::trim) {
+        for line in block {
             if in_deps {
                 if line.starts_with(']') {
                     in_deps = false;
@@ -70,7 +89,12 @@ fn parse_lock(text: &str) -> BTreeMap<String, Package> {
             }
         }
         let name = name.expect("Cargo.lock package block without a name");
-        packages.insert(name, Package { in_workspace, deps });
+        let pkg = packages.entry(name).or_insert(Package {
+            in_workspace,
+            deps: BTreeSet::new(),
+        });
+        pkg.in_workspace |= in_workspace;
+        pkg.deps.extend(deps);
     }
     packages
 }
@@ -246,6 +270,87 @@ source = "registry+x"
     );
     assert!(
         purity.contains(&"idle-content -> idle-sim -> helper -> bevy_ecs".to_owned()),
+        "{purity:?}"
+    );
+}
+
+// [ARCH-010] [ARCH-020] Two versions of one crate: the second block must not
+// hide the first one's path to Bevy.
+#[test]
+fn duplicate_versions_keep_every_dependency() {
+    let text = r#"
+[[package]]
+name = "idle-sim"
+dependencies = ["helper 0.1.0"]
+
+[[package]]
+name = "helper"
+version = "0.1.0"
+source = "registry+x"
+dependencies = ["bevy_ecs"]
+
+[[package]]
+name = "helper"
+version = "0.2.0"
+source = "registry+x"
+
+[[package]]
+name = "bevy_ecs"
+source = "registry+x"
+"#;
+    let purity = purity_violations(&parse_lock(text));
+    assert!(
+        purity.contains(&"idle-sim -> helper -> bevy_ecs".to_owned()),
+        "{purity:?}"
+    );
+}
+
+// [ARCH-082] Tables after the packages (cargo writes `[[patch.unused]]` for an
+// unused `[patch]`) must not leak into the last package.
+#[test]
+fn trailing_tables_do_not_leak_into_last_package() {
+    let text = r#"
+[[package]]
+name = "idle-sim"
+
+[[package]]
+name = "idle-content"
+dependencies = ["idle-sim"]
+
+[[patch.unused]]
+name = "foo"
+version = "1.0.0"
+source = "git+https://example.invalid/foo"
+"#;
+    let p = parse_lock(text);
+    assert_eq!(
+        p.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["idle-content", "idle-sim"]
+    );
+    let edges = edge_violations(&p);
+    assert!(
+        edges
+            .iter()
+            .any(|v| v.starts_with("idle-content -> idle-sim")),
+        "{edges:?}"
+    );
+}
+
+// [ARCH-020] idle-headless is "pure Rust, bin" (spec 01 §3): no Bevy either.
+#[test]
+fn headless_is_checked_for_purity() {
+    let text = r#"
+[[package]]
+name = "idle-headless"
+dependencies = ["bevy"]
+
+[[package]]
+name = "bevy"
+source = "registry+x"
+"#;
+    let purity = purity_violations(&parse_lock(text));
+    assert!(
+        purity.contains(&"idle-headless -> bevy".to_owned()),
         "{purity:?}"
     );
 }
