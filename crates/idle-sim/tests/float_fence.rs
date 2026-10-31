@@ -91,7 +91,7 @@ fn float_literals(src: &str) -> Vec<Hit> {
             i = skip_quoted(i + 1, '"', true, &mut line);
         } else if c == '\'' {
             if at(i + 1) == '\\' {
-                i = skip_quoted(i + 2, '\'', true, &mut line);
+                i = skip_quoted(i + 1, '\'', true, &mut line);
             } else if at(i + 2) == '\'' {
                 i += 3;
             } else {
@@ -270,6 +270,11 @@ fn finds_untyped_and_suffixed_floats() {
         [
             "1e3", "2E-3", "1_000.5", "1.5_f64", "2f32", "7f64", "3.0e+2"
         ]
+    );
+    // An escaped-backslash char must not swallow the code after it.
+    assert_eq!(
+        texts(r"let c = '\\'; let r = 0.5; if r > 0.25 {}"),
+        ["0.5", "0.25"]
     );
     let hits = float_literals("// 1.5\nlet a = 1;\nlet b = 2.5;");
     assert_eq!(
