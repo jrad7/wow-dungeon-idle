@@ -50,6 +50,9 @@ run, guild, progression, loot, policy, offline, save).
   last_seen_unix, summary }` or `LoadError` (`BadJson`, `FromTheFuture`,
   `Migration { step }`, `CoreContentMissing`). `CURRENT_FORMAT_VERSION`,
   `MIGRATIONS` (on `serde_json::Value`, `[SAVE-040]`), `migrate`.
+  Format 3 (task 1.2.6) adds `SaveFile.event_seq`
+  (`Game::next_event_seq`), so a loaded game numbers its events on from
+  the saved one.
   Reconciliation (`save::reconcile`): unknown items are kept with
   `ItemInstance.quarantined` (off a roster hero into the bank), unknown
   talents dropped with their tier pending again, an unfinished run naming

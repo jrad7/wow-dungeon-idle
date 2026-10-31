@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use super::*;
 use crate::commands::Command;
 use crate::events::{Event, EventKind};
-use crate::state::{Appearance, HeroId, Phase, RunOutcome, RunPhase};
+use crate::state::{Appearance, HeroId, Phase, RunOutcome, RunPhase, Tick};
 use crate::tests::content;
 
 const RFC: &str = "dungeon:ragefire_chasm";
@@ -133,6 +133,52 @@ fn a_mid_fight_load_plays_on_identically() {
     assert_eq!(a.state(), b.state());
 }
 
+// Done (1.2.6): [SIM-051] a game reloaded at tick N is not autosave-due,
+// and events it emits at N continue the saved game's `seq`: the reloaded
+// log is the original's, and `(tick, seq)` rises strictly across the load.
+#[test]
+fn a_reload_keeps_seq_monotonic_and_is_not_autosave_due() {
+    let mut a = populated(15, 40);
+    let mut log: Vec<(Tick, u32)> = Vec::new();
+    let keep = |events: &[Event], log: &mut Vec<(Tick, u32)>| {
+        log.extend(events.iter().map(|e| (e.tick, e.seq)));
+    };
+    keep(&a.drain_events(), &mut log);
+    // Save at a tick that has already stamped events.
+    while a.next_event_seq() == 0 {
+        a.tick();
+        keep(&a.drain_events(), &mut log);
+    }
+    let seq = a.next_event_seq();
+    let mut b = decode(content(), &encode(&a, 0, 0, Style::Compact))
+        .expect("loads")
+        .game;
+    assert!(!b.autosave_due());
+    assert_eq!(b.next_event_seq(), seq);
+    // A command between ticks emits more events at the saved tick.
+    a.apply(Command::AbandonRun).expect("AbandonRun");
+    b.apply(Command::AbandonRun).expect("AbandonRun");
+    let (ea, eb) = (a.drain_events(), b.drain_events());
+    assert!(
+        eb.first()
+            .is_some_and(|e| e.tick == b.now() && e.seq == seq)
+    );
+    assert_eq!(ea, eb);
+    keep(&eb, &mut log);
+    for _ in 0..50 {
+        a.tick();
+        b.tick();
+        assert!(!b.autosave_due());
+        let (ea, eb) = (a.drain_events(), b.drain_events());
+        assert_eq!(ea, eb);
+        keep(&eb, &mut log);
+    }
+    assert!(
+        log.windows(2).all(|w| w[0] < w[1]),
+        "(tick, seq) repeats or goes back: {log:?}"
+    );
+}
+
 // [SIM-051] spec 11 §3.3: a loaded game is not autosave-due at once.
 #[test]
 fn a_loaded_game_is_not_autosave_due() {
@@ -181,16 +227,28 @@ fn migration_chain_matches_the_version() {
 #[test]
 fn v1_gains_the_default_offline_plan() {
     let mut v = json!({ "format_version": 1, "game": { "settings": { "auto_pick": true } } });
-    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(migrate(&mut v), Ok(2));
     assert_eq!(
         v,
-        json!({ "format_version": 2, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" } } })
+        json!({ "format_version": 3, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" } } })
     );
     let mut v = json!({ "format_version": 1, "game": {} });
     assert!(matches!(
         migrate(&mut v),
         Err(LoadError::Migration { step: 1, .. })
     ));
+}
+
+// [SAVE-040] 2 → 3 adds `SaveFile.event_seq` (task 1.2.6): 0, the
+// numbering a v2 build gave the loaded tick's events.
+#[test]
+fn v2_gains_event_seq_zero() {
+    let mut v = json!({ "format_version": 2, "game": {} });
+    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(
+        v,
+        json!({ "format_version": 3, "event_seq": 0, "game": {} })
+    );
 }
 
 fn add_field(v: &mut Value) -> Result<(), MigrationError> {

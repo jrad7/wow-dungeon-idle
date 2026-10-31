@@ -15,6 +15,7 @@ use serde_json::Value;
 const FIXTURES: &[(u32, &str)] = &[
     (1, include_str!("saves/v1.json")),
     (2, include_str!("saves/v2.json")),
+    (3, include_str!("saves/v3.json")),
 ];
 
 fn content() -> Arc<ContentDb> {

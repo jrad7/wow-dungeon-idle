@@ -136,13 +136,15 @@ impl Game {
 
     /// A game rebuilt from a save (spec 11): the presenter has just saved
     /// it, so no autosave is due until `autosave_interval_ticks` from the
-    /// loaded tick.
-    pub(crate) fn restore(content: Arc<ContentDb>, state: GameState) -> Self {
+    /// loaded tick, and events at the loaded tick number on from
+    /// `event_seq` (the save's `SaveFile.event_seq`), so `(tick, seq)`
+    /// stays monotonic across the load.
+    pub(crate) fn restore(content: Arc<ContentDb>, state: GameState, event_seq: u32) -> Self {
         let last_saved = state.tick;
         Self {
             content,
+            events: EventBuffer::resume(state.tick, event_seq),
             state,
-            events: EventBuffer::default(),
             autosave: Autosave {
                 last_saved,
                 due: false,
@@ -208,6 +210,12 @@ impl Game {
     /// Every event since the last drain, in order.
     pub fn drain_events(&mut self) -> Vec<Event> {
         self.events.drain()
+    }
+
+    /// The `seq` the next event at the current tick takes (a save records
+    /// it, spec 11 `SaveFile.event_seq`).
+    pub fn next_event_seq(&self) -> u32 {
+        self.events.next_seq_at(self.state.tick)
     }
 
     pub fn pending_choice(&self) -> Option<&Choice> {

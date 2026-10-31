@@ -31,7 +31,7 @@ use crate::{Game, run};
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).
-pub const CURRENT_FORMAT_VERSION: u32 = 2;
+pub const CURRENT_FORMAT_VERSION: u32 = 3;
 
 /// One step of the migration chain: `MIGRATIONS[i]` turns a version
 /// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
@@ -40,7 +40,7 @@ pub type Migration = fn(&mut Value) -> Result<(), MigrationError>;
 
 /// Every migration, oldest first. `MIGRATIONS.len() + 1 ==
 /// CURRENT_FORMAT_VERSION`.
-pub static MIGRATIONS: &[Migration] = &[v1_offline_plan];
+pub static MIGRATIONS: &[Migration] = &[v1_offline_plan, v2_event_seq];
 
 /// 1 → 2 (task 1.8.2): `Settings.offline_plan` is new; a save from before
 /// it repeats its last run offline, the default.
@@ -52,6 +52,16 @@ fn v1_offline_plan(value: &mut Value) -> Result<(), MigrationError> {
     settings
         .entry("offline_plan")
         .or_insert_with(|| Value::from("repeat_last"));
+    Ok(())
+}
+
+/// 2 → 3 (task 1.2.6): `SaveFile.event_seq` is new; a save from before it
+/// numbers the loaded tick's events from 0, as those builds did.
+fn v2_event_seq(value: &mut Value) -> Result<(), MigrationError> {
+    let file = value
+        .as_object_mut()
+        .ok_or_else(|| MigrationError("the save is not an object".to_owned()))?;
+    file.entry("event_seq").or_insert_with(|| Value::from(0));
     Ok(())
 }
 
@@ -77,6 +87,11 @@ pub struct SaveFile {
     pub last_seen_unix: i64,
     /// What a slot list shows without reading `game` (§3.2).
     pub summary: SaveSummary,
+    /// The `seq` the next event at `game.tick` takes, so a loaded game
+    /// numbers on from the saved one and `(tick, seq)` never repeats
+    /// across the load (task 1.2.6). Outside `GameState`: event numbering
+    /// is not game state and does not change `state_hash`.
+    pub event_seq: u32,
     pub game: GameState,
 }
 
@@ -154,6 +169,7 @@ impl SaveFile {
                 playtime_ticks: state.tick.0,
                 in_run: state.run.is_some(),
             },
+            event_seq: game.next_event_seq(),
             game: state.clone(),
         }
     }
@@ -253,12 +269,13 @@ pub fn decode(content: Arc<ContentDb>, bytes: &[u8]) -> Result<LoadOutcome, Load
         ),
         None => None,
     };
+    let event_seq = file.event_seq;
     let mut state = file.game;
     let mut warnings = reconcile::reconcile(&content, &mut state)?;
     warnings.extend(reconcile::settled_run(&content, &mut state));
     let talent_gone = reconcile::settled_talent_offer(&content, &mut state);
     let gone = reconcile::run_fight(&content, &mut state, fight.as_ref());
-    let mut game = Game::restore(content, state);
+    let mut game = Game::restore(content, state, event_seq);
     if let Some(missing) = gone {
         let id = game.state.run.as_ref().map_or(RunId(0), |r| r.id);
         // Like `AbandonRun`: a fight that still resolves ends as a wipe and

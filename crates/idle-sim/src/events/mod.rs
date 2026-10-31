@@ -492,6 +492,23 @@ impl EventBuffer {
         self.next_seq = self.next_seq.saturating_add(1);
     }
 
+    /// A buffer that continues a saved game's numbering: the next event at
+    /// `tick` takes `seq` `next_seq` (spec 11 `SaveFile.event_seq`), so
+    /// `(tick, seq)` never repeats across a save and load.
+    pub(crate) fn resume(tick: Tick, next_seq: u32) -> Self {
+        Self {
+            events: Vec::new(),
+            tick,
+            next_seq,
+        }
+    }
+
+    /// The `seq` the next event emitted at `tick` takes. A save records it
+    /// for the current tick so a reloaded game numbers on from there.
+    pub fn next_seq_at(&self, tick: Tick) -> u32 {
+        if tick == self.tick { self.next_seq } else { 0 }
+    }
+
     /// Takes every event emitted since the last drain.
     pub fn drain(&mut self) -> Vec<Event> {
         std::mem::take(&mut self.events)
