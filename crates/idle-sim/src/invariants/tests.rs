@@ -377,6 +377,26 @@ fn event_ref_rows() {
     ] {
         assert_eq!(step(&mut g, |_| vec![ev(kind)]), ["INV-EVENT-REF"]);
     }
+    // A choice the step asks is known, but the hero its context names
+    // (review 1.7.5: `ChoiceRequested` carries a `HeroId` there) is not.
+    let asked = |hero| {
+        let mut g = in_fight();
+        step(&mut g, |g| {
+            let id = ChoiceId(g.state.ids.next_choice);
+            g.state.ids.next_choice += 1;
+            vec![ev(EventKind::ChoiceRequested {
+                choice: crate::state::Choice {
+                    id,
+                    kind: idle_content::common::ChoiceKind::TalentPick,
+                    options: Vec::new(),
+                    context: Some(crate::state::ChoiceContext::TalentPick { hero, tier: 10 }),
+                },
+            })]
+        })
+    };
+    let member = in_fight().state.run.as_ref().unwrap().party[0].hero.id;
+    assert_eq!(asked(member), Vec::<&str>::new());
+    assert_eq!(asked(HeroId(999)), ["INV-EVENT-REF"]);
     // A unit of no fight: the hub has none.
     let mut g = hub(1);
     assert_eq!(

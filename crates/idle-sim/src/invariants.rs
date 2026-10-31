@@ -22,8 +22,8 @@ use crate::combat::threat::ThreatTable;
 use crate::combat::unit::{Combat, Team, UnitState};
 use crate::events::{Event, EventKind, LootSource};
 use crate::state::{
-    ChoiceId, GameState, Hero, HeroId, HubOffer, IdCounters, ItemInstanceId, RunId, RunOffer,
-    RunPhase,
+    ChoiceContext, ChoiceId, GameState, Hero, HeroId, HubOffer, IdCounters, ItemInstanceId, RunId,
+    RunOffer, RunPhase,
 };
 
 /// One broken invariant: its spec 12 §3.2 row id and what was seen.
@@ -489,7 +489,13 @@ struct Refs {
 fn refs(kind: &EventKind) -> Refs {
     let mut r = Refs::default();
     match kind {
-        EventKind::ChoiceRequested { choice } => r.choices.push(choice.id),
+        EventKind::ChoiceRequested { choice } => {
+            r.choices.push(choice.id);
+            match &choice.context {
+                Some(ChoiceContext::TalentPick { hero, .. }) => r.heroes.push(*hero),
+                None => {}
+            }
+        }
         EventKind::ChoiceResolved { choice, .. } | EventKind::BoonOffered { choice, .. } => {
             r.choices.push(*choice);
         }
