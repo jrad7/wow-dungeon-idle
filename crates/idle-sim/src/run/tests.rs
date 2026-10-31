@@ -328,9 +328,16 @@ fn boss_node_always_fights_its_pack() {
     game.tick();
     let events = game.drain_events();
     let kinds: Vec<_> = events.iter().map(|e| &e.kind).collect();
-    assert!(matches!(kinds[0], EventKind::NodeReached { index: 3, .. }));
+    assert_eq!(
+        kinds[0],
+        &EventKind::WalkProgress {
+            index: 3,
+            progress_bp: 10_000
+        }
+    );
+    assert!(matches!(kinds[1], EventKind::NodeReached { index: 3, .. }));
     assert!(
-        matches!(kinds[1], EventKind::CombatStarted { pack, .. } if pack == "pack:rfc.oggleflint")
+        matches!(kinds[2], EventKind::CombatStarted { pack, .. } if pack == "pack:rfc.oggleflint")
     );
     let run = game.state.run.as_ref().unwrap();
     assert_eq!(run.phase, RunPhase::InCombat);
@@ -551,4 +558,58 @@ fn run_terminates_within_max_ticks() {
     }
     println!("RFC level 15: {cleared}/12 cleared, longest {longest} ticks");
     assert!(cleared > 0, "no seeded run cleared RFC");
+}
+
+// [SIM-053] Review of 1.5.1: spec 03 §7 lists `WalkProgress { index,
+// progress_bp }` and spec 10 `[PRES-024]` paces the walk by it. Every walk
+// tick that adds progress emits exactly one, in the tick's segment, and the
+// segment's last walk tick reads 10 000 bp.
+#[test]
+fn every_walk_tick_emits_one_walk_progress() {
+    let db = db();
+    let def = db.by_id(&DungeonId::new(RFC).unwrap()).unwrap();
+    let mut game = started(5, 15);
+    game.drain_events();
+    let (_, _, events) = walk_only(&mut game);
+    let mut per_tick = std::collections::BTreeMap::new();
+    let mut last: Option<(u16, u16)> = None;
+    let mut done = Vec::new();
+    for e in &events {
+        if let EventKind::WalkProgress { index, progress_bp } = e.kind {
+            *per_tick.entry(e.tick).or_insert(0u32) += 1;
+            if let Some((i, bp)) = last
+                && i == index
+            {
+                assert!(progress_bp > bp, "progress moves forward");
+            }
+            if progress_bp == 10_000 {
+                done.push(index);
+            }
+            last = Some((index, progress_bp));
+        }
+    }
+    assert!(per_tick.values().all(|&n| n == 1), "at most one per tick");
+    let walk_ticks: u32 = def.segments.iter().map(|s| s.length_ticks).sum();
+    assert_eq!(per_tick.len(), usize::try_from(walk_ticks).unwrap());
+    let all: Vec<u16> = (0..u16::try_from(def.segments.len()).unwrap()).collect();
+    assert_eq!(done, all, "every segment ends at 10 000 bp");
+}
+
+// Review of 1.5.1: the run, not the pack's creatures, decides the wipe
+// site (spec 06 §4.1). A random encounter is a `Random` site even when its
+// pack holds a boss-classified creature; a boss node is a `Boss` site.
+#[test]
+fn the_fight_kind_sets_the_wipe_site() {
+    let boss_pack = db()
+        .key(&PackId::new("pack:rfc.oggleflint").unwrap())
+        .unwrap();
+    for (kind, site) in [
+        (super::encounter::Kind::Random, WipeSite::Random),
+        (super::encounter::Kind::Boss, WipeSite::Boss),
+    ] {
+        let mut game = started(5, 15);
+        super::encounter::fight(&mut game.ctx(), boss_pack, kind);
+        let run = game.state.run.as_ref().unwrap();
+        assert_eq!(run.combat.as_ref().unwrap().site, site, "{kind:?}");
+    }
 }

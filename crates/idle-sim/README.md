@@ -161,7 +161,8 @@ run, guild, progression, loot, policy, offline, save).
   dungeon, party, modifier)` (new `RunId`, `Run.seed = run_seed(master,
   id)` + `Rng::begin_run`, `RunStarted`, `SegmentEntered`; `StartRun`
   calls it once heroes and randoms exist, task 1.6.1); `walk::system`
-  (one progress tick, `steps_since_fight` +1 or reset to 0 in an
+  (one progress tick and its `WalkProgress { index, progress_bp }`,
+  `[SIM-053]`, `steps_since_fight` +1 or reset to 0 in an
   `encounters: false` segment, at most one `walk::roll`: min/max/ramp/cap
   from `tuning:run`; `[RUN-003]`–`[RUN-005]`, ADR-0009); `encounter`
   (`pick_pack`: one weighted `encounter` draw among the zone's pack-table

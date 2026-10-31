@@ -431,7 +431,12 @@ fn auto_pick_resolves_inside_the_tick() {
     g.drain_events();
     g.tick();
     assert_eq!(g.now(), Tick(1));
-    let events = g.drain_events();
+    // The walk then goes on in the same tick (`WalkProgress`).
+    let events: Vec<_> = g
+        .drain_events()
+        .into_iter()
+        .filter(|e| !matches!(e.kind, EventKind::WalkProgress { .. }))
+        .collect();
     assert_eq!(events.len(), 1);
     assert_eq!(events[0].tick, Tick(1));
     // The test run's party is empty: it lacks a healer (no healing boon on

@@ -4,12 +4,13 @@
 use idle_content::tuning::RunTuning;
 
 use crate::Ctx;
+use crate::events::EventKind;
 use crate::rng::{Rng, Stream};
 use crate::run::{encounter, nodes};
 
 /// 3a, one walk tick (`[RUN-003]`): one tick of progress, the
 /// `steps_since_fight` count (reset on an `encounters: false` segment,
-/// ADR-0009), at most one encounter roll; a triggered encounter starts its
+/// ADR-0009), one `WalkProgress` (`[SIM-053]`), at most one encounter roll; a triggered encounter starts its
 /// fight and the node waits for the next walk tick (the fight resolves
 /// first, spec 06 §3.3). A segment whose progress is complete (now, or
 /// before a fight that came on its last tick) reaches its node.
@@ -27,6 +28,14 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
     };
     if run.progress_ticks < segment.length_ticks {
         run.progress_ticks += 1;
+        let progress_bp = u64::from(run.progress_ticks) * 10_000 / u64::from(segment.length_ticks);
+        ctx.events.emit(
+            state.tick,
+            EventKind::WalkProgress {
+                index: run.segment_index,
+                progress_bp: u16::try_from(progress_bp).unwrap_or(10_000),
+            },
+        );
         if segment.encounters {
             run.steps_since_fight = run.steps_since_fight.saturating_add(1);
             if roll(&content.tuning().run, &mut state.rng, run.steps_since_fight) {

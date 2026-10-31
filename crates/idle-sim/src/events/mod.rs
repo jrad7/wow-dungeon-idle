@@ -47,6 +47,13 @@ pub enum EventKind {
         index: u16,
         zone: String,
     },
+    /// One walk tick in segment `index`: the share of its length walked,
+    /// in bp (10 000 at its end). At most one per tick (`[SIM-053]`);
+    /// presentation paces the walk by it (spec 10 `[PRES-024]`).
+    WalkProgress {
+        index: u16,
+        progress_bp: u16,
+    },
     /// The party reached the end of segment `index` and its node.
     NodeReached {
         index: u16,

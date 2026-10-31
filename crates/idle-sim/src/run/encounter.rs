@@ -12,7 +12,8 @@ use crate::combat::unit::Combat;
 use crate::rng::Stream;
 use crate::state::{PartyMember, Run, RunPhase, WipeSite};
 
-/// What kind of fight the run starts; sets `Combat.site`.
+/// What kind of fight the run starts; sets `Combat.site` (over
+/// `setup::start`'s guess from the pack's creatures).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Kind {
     Random,
@@ -69,9 +70,12 @@ pub(crate) fn fight(ctx: &mut Ctx<'_>, pack: PackKey, kind: Kind) {
     // (spec 04 change log, review of 1.4.1); the fight goes on.
     let _ = setup::start(&mut ectx, &members, pack, &enemy_auras);
     threat::flush(&mut ectx.combat.threat, ectx.events, ectx.now);
-    if kind == Kind::Boss {
-        ectx.combat.site = WipeSite::Boss;
-    }
+    // The run knows what the fight is: a random pack holding a
+    // boss-classified creature is still a random encounter (spec 06 §4.1).
+    ectx.combat.site = match kind {
+        Kind::Random => WipeSite::Random,
+        Kind::Boss => WipeSite::Boss,
+    };
     // A boss sequence goes on with no restore between its packs (§3.4).
     ectx.combat.no_restore = !run.sequence_left.is_empty();
     run.fights = run.fights.saturating_add(1);
