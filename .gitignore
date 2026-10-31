@@ -1,0 +1,42 @@
+# Rust
+/target/
+**/target/
+Cargo.lock.bak
+
+# Blizzard client data — never commit (ARCH-002)
+/data/
+*.MPQ
+*.mpq
+*.blp
+*.BLP
+*.m2
+*.M2
+*.wmo
+*.WMO
+*.adt
+*.ADT
+*.dbc
+*.DBC
+*.wdt
+*.skin
+
+# Saves and local state
+/saves/
+*.wdisave
+*.local.json
+
+# Web build output
+/web/pkg/
+/web/dist/
+/web/data/
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local tool outputs
+/balance/reports/*.tmp.json
+/tools/**/fixtures/*.sql.gz

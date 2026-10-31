@@ -1,0 +1,184 @@
+# Development guide
+
+The long form of `CLAUDE.md`. Design authority is `../../planning/`.
+
+## 1. Repository layout
+
+See `../../planning/specs/01-architecture.md` §3. Short form:
+
+```
+crates/idle-content      content types, loader, validator      pure Rust
+crates/idle-sim          the game rules                        pure Rust, deterministic
+crates/idle-render       renderer port (traits + types)        pure Rust
+crates/idle-render-stub  placeholder renderer                  Bevy
+crates/idle-render-wenilla  wenilla renderer                   Bevy + wenilla
+crates/idle-app          the Bevy game (states, scenes, UI)    Bevy
+crates/idle-headless     CLI: play / run / replay / simulate / validate / schema
+tools/vmangos-export     vmangos DB → content JSON
+tools/asset-manifest     content → list of client files to export
+content/base             the shipped content pack
+schemas/                 generated JSON Schemas (committed)
+web/                     static boot page for the wasm build
+data/                    LOCAL client export; git-ignored
+balance/                 targets.json + reports/ (small JSON, committed)
+```
+
+Dependency direction is strictly: content → sim → (render) → app/headless.
+`cargo deny` and a metadata test enforce what can be enforced; review
+enforces the rest.
+
+## 2. Workflow for a task
+
+1. **Locate.** Which spec owns this? Which `[TAG-NNN]`s does it touch? Which
+   crate/module (spec 03 §11 module map)? Write that down first.
+2. **Check decisions.** `planning/README.md` decision summary and the ADR
+   index. If your task contradicts them, stop and ask.
+3. **Design in the framework.** Ask: can this be an aura/modifier? A gambit
+   rule? An event in the event table? A content file? A new `EventKind`? If
+   you need a new primitive (effect type, choice kind, node type), that is a
+   framework extension: propose it, add it to the spec's extension point,
+   then implement it generally.
+4. **Implement** with tests. Property tests for invariants, unit tests for
+   formulas (with the spec's worked numbers), a golden if behavior is
+   observable in the event log.
+5. **Verify**: `just check`. For sim work also `just sim-smoke` (a few
+   headless runs) and, if tuning changed, `just balance` and read the diff
+   of the report.
+6. **Document**: crate README, module doc comment naming the spec section,
+   spec change log for clarifications. Requirement tags in test names or
+   comments.
+7. **Commit**: small, one logical change. Message: imperative summary, body
+   lists tags and any golden regenerated with the reason.
+
+## 3. Coding rules
+
+### 3.1 Simulation (`idle-sim`, `idle-content`)
+
+- `#![forbid(unsafe_code)]`, `#![deny(clippy::all)]`.
+- Clippy `disallowed_types`: `f32`, `f64`, `std::collections::HashMap`,
+  `HashSet`, `std::time::*`, `rand::thread_rng`. Use `i32/i64/u32/u64`,
+  basis points (`_bp`), `BTreeMap`, `IndexMap`, `Tick`.
+- Arithmetic: use `saturating_*`/`checked_*` or widen to `i64` before
+  multiplying bp values. Never let a formula panic on content input.
+- Order: iterate `Vec`s and `BTreeMap`s; never depend on hash order. When
+  "random" order is wanted, `rng::shuffle` on a sorted slice.
+- RNG: only `idle_sim::rng::{roll_bp, range, weighted, shuffle}` with a
+  named stream. Each call site states its purpose string (traced in
+  `sim-trace` builds).
+- Events: push through `EventBuffer::emit`, which stamps tick and seq.
+- Errors: `thiserror` enums; `apply()` validates before mutating.
+- No `pub` fields on `GameState` outside the crate; UI uses `snapshot()`.
+- Performance: no allocation in the per-tick combat path beyond pre-sized
+  buffers. `SmallVec` for target lists. Benchmarks in `benches/`.
+
+### 3.2 Presentation (`idle-app`, renderers)
+
+- All 3D through `idle-render` traits. All UI through the widget layer in
+  `idle_app::ui::widgets`; screens compose widgets, they do not style raw
+  nodes.
+- Systems are organized by app state (`states/hub`, `states/run/walk`,
+  `states/run/combat`, …). Each screen is a plugin.
+- The event player (`idle_app::player`) is the only consumer of `drain_events`.
+- Floats are fine here. Never copy a number from the sim and compute a
+  gameplay result; display what the event says.
+- Every new screen has a headless smoke test that constructs it from a
+  fixture `Snapshot` and runs one frame.
+
+### 3.3 Content (`content/base`)
+
+- JSON, 2-space indent, keys in the order the schema lists, ids per
+  `[DOM-001]`. Integers only. `_bp`, `_ticks`, `_copper` suffixes.
+- `generated/` is written by tools only. Hand edits go in `overrides/` or
+  the dungeon folder.
+- `just content-validate` must pass with zero warnings.
+- Add `notes` when a value is a deliberate balance choice.
+
+### 3.4 General
+
+- Naming: `snake_case` modules, `PascalCase` types, `*Def` for content
+  definitions, `*Key` for interned content handles, `*Id` for instance ids,
+  `*View` for snapshot structs, `*Event` is not used (it's `EventKind::X`).
+- Comments explain *why*; the spec explains *what*. Link spec sections in
+  module docs: `//! Implements spec 04 §5 (threat). Tags: COMBAT-040..049.`
+- Dependencies: permissive licenses only (MIT/Apache-2.0/BSD/Zlib/MPL-2.0);
+  `cargo deny` checks. Adding a dependency to `idle-sim` needs a reason in
+  the PR and must be wasm-clean.
+- No network access anywhere in the game. The web build fetches static
+  files from its own origin only.
+
+## 4. Testing
+
+Tiers and tools are in spec 12. Minimum per change:
+
+| Change | Required tests |
+|---|---|
+| Formula / rule | unit test with the spec's worked example; property test if there is an invariant |
+| New event / observable behavior | golden replay added or regenerated |
+| Content | validate `--strict`; if tuning: `just balance` report diff attached |
+| Save shape | migration + fixture in `crates/idle-sim/tests/saves/vN.json` |
+| UI screen | headless one-frame smoke test from a fixture snapshot |
+| Renderer port | stub implementation updated; stub smoke passes |
+
+Test names or an adjacent comment carry the tag: `// [RUN-021]`.
+`just coverage-tags` lists spec tags with no test reference.
+
+## 5. Determinism checklist (run mentally before committing sim code)
+
+- Did I add a float? A HashMap? A `SystemTime`? A thread?
+- Did I call RNG outside `rng::`? Did I add a draw in a hot path that
+  changes draw order for unrelated systems (use the right stream)?
+- Did I iterate something whose order isn't defined?
+- Did the golden hashes change? If so, is it the intended behavior change?
+- Does `just wasm-sim` still build?
+
+## 6. Framework-first checklist
+
+Before writing a `match` on a specific boss, class, item, or dungeon id:
+
+- Boss mechanic → `AuraDef` with triggers + `TriggerAbility` (spec 05).
+- Class behavior → `SpecDef` gambits + abilities (content).
+- "Special" item → `ItemDef.aura` (content).
+- Encounter variety → pack tables, events table (content).
+- Player decision → `ChoiceKind` + resolver + default policy (spec 03 §6).
+- New number → tuning table key, read through `Tuning` struct.
+
+If none fits, the framework is missing something: extend it generally and
+document the extension point in the spec.
+
+## 7. Git
+
+- Branch per task: `feat/<area>-<short>`, `fix/…`, `content/…`, `spec-sync/…`.
+- Never commit `data/`, saves, `target/`, local configs (`.gitignore` covers
+  them; check `git status` anyway).
+- Commit message: `area: imperative summary` + body with tags.
+- Main is protected by convention: merge only after `just check` is green.
+
+## 8. Phases and what is in scope
+
+Build order is `planning/PROJECT_PLAN.md §9`. Phase 1 scope is only
+`idle-content`, `idle-sim`, `idle-headless`, and `content/base`. Do not
+start `idle-app` work before Phase 4 unless the task says so; the stub
+renderer and the port are Phase 3/4.
+
+## 9. Hand-off checklist for things an agent cannot verify
+
+Put this in the PR/commit notes when relevant:
+
+- [ ] Needs the owner to run with real client data (`data/` export) — what
+      to look at, expected result.
+- [ ] Needs a WebGPU browser check — URL/flags, what to look at.
+- [ ] Needs a balance judgment — attach `balance/reports/` diff and a one-line
+      recommendation.
+- [ ] Needs a design decision — the question, the options, your recommendation,
+      and which spec/ADR would change.
+
+## 10. Environment notes
+
+- Development on WSL2 Linux; play in Windows Chrome/Edge with WebGPU.
+- Rust is not installed yet in the WSL environment at the time of writing:
+  install via rustup, add `wasm32-unknown-unknown`, `wasm-bindgen-cli`,
+  `just`, `cargo-deny`. The exact versions are pinned in
+  `rust-toolchain.toml` and `justfile` once Phase 1 starts.
+- Client data: `/mnt/h/WOW-IDLE` (1.12.1 build 5875, stock MPQs). The
+  `data/` export is produced by `tools/asset-manifest` + an extraction step
+  documented in spec 09/10 when Phase 3 begins.
