@@ -10,6 +10,7 @@
       "armor_type": "none",
       "max_stack": 20,
       "buy_price_copper": 200,
+      "on_use_aura": "aura:mage.arcane_intellect",
       "notes": "Vendor stock for the event tests."
     }
   ]

@@ -1,0 +1,708 @@
+//! Spec 06 §3.5–§3.8 tests (task 1.5.3): boon slates, taking a boon,
+//! events and their outcome primitives, the vendor, run auras. Content is
+//! `content/base` plus the `tests/packs/combat` and `tests/packs/run`
+//! layers.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+use std::sync::{Arc, OnceLock};
+
+use idle_content::ContentDb;
+use idle_content::id::{AuraId, BoonId, DungeonId, EventId, SpecId};
+use idle_content::key::BoonKey;
+use idle_content::run::BoonCategory;
+
+use super::{boons, events, modifiers};
+use crate::Game;
+use crate::combat::unit::{FightResult, Team, UnitState};
+use crate::events::{EventKind, LootSource, ResolvedBy};
+use crate::rng::Rng;
+use crate::state::{
+    BoonTaken, OptionAction, PartyMember, RunOffer, RunPhase, Tick, Vitals, WipeSite,
+};
+
+const RFC: &str = "dungeon:ragefire_chasm";
+
+fn db() -> Arc<ContentDb> {
+    static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
+    DB.get_or_init(|| {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let base = root.join("../../content/base");
+        let combat = root.join("tests/packs/combat");
+        let run = root.join("tests/packs/run");
+        Arc::new(idle_content::load_dirs(&[&base, &combat, &run]).expect("base + test layers load"))
+    })
+    .clone()
+}
+
+fn member(spec: &str) -> PartyMember {
+    PartyMember {
+        hero: None,
+        spec: SpecId::new(spec).unwrap(),
+        level: 15,
+        xp: 0,
+        pending_talent_tiers: Vec::new(),
+        items: Vec::new(),
+        talents: Vec::new(),
+        traits: Vec::new(),
+        vitals: None,
+        run_auras: Vec::new(),
+    }
+}
+
+fn party() -> Vec<PartyMember> {
+    vec![
+        member("spec:warrior.protection"),
+        member("spec:priest.holy"),
+        member("spec:mage.fire"),
+        member("spec:mage.fire"),
+        member("spec:warrior.protection"),
+    ]
+}
+
+fn started_with(seed: u64, party: Vec<PartyMember>) -> Game {
+    let mut game = Game::new(db(), seed);
+    let dungeon = game.content.key(&DungeonId::new(RFC).unwrap()).unwrap();
+    super::start(&mut game.ctx(), dungeon, party, None);
+    game.drain_events();
+    game
+}
+
+fn started(seed: u64) -> Game {
+    started_with(seed, party())
+}
+
+fn boon(id: &str) -> BoonKey {
+    db().key(&BoonId::new(id).unwrap()).unwrap()
+}
+
+/// Answers the pending choice with `option` through the resolver
+/// `ResolveChoice` uses (the test game has no guild).
+fn answer(game: &mut Game, option: u8) {
+    let choice = game.pending_choice().expect("a choice is pending").clone();
+    assert!(choice.options[usize::from(option)].enabled, "{choice:?}");
+    crate::policy::resolve(&mut game.ctx(), option, None, ResolvedBy::Player);
+}
+
+/// Answers every pending choice as the default policy would.
+fn answer_all(game: &mut Game) {
+    while game.pending_choice().is_some() {
+        let option = crate::policy::decision(&game.content, &game.state).expect("resolvable");
+        crate::policy::resolve(&mut game.ctx(), option, None, ResolvedBy::Player);
+    }
+}
+
+/// Ends the fight in progress as a victory with every creature dead.
+fn win(game: &mut Game) {
+    let run = game.state.run.as_mut().unwrap();
+    let combat = run.combat.as_mut().unwrap();
+    for u in combat.units.iter_mut().filter(|u| u.team == Team::Enemy) {
+        u.hp = 0;
+        u.state = UnitState::Dead;
+    }
+    combat.result = Some(FightResult::Victory);
+    run.phase = RunPhase::Rewarding;
+}
+
+fn phase(game: &Game) -> RunPhase {
+    game.state.run.as_ref().unwrap().phase.clone()
+}
+
+fn trigger(game: &mut Game, event: &str) {
+    let key = game.content.key(&EventId::new(event).unwrap()).unwrap();
+    events::trigger(&mut game.ctx(), key, None);
+}
+
+// [RUN-009] Over 5000 slates: `offer_count` distinct boons, never a third
+// of one category nor all one category (other categories always have
+// candidates here), never a boon above the dungeon's tier, and the cursed
+// boon on about `cursed_offer_chance_bp` of slates.
+#[test]
+fn slates_never_hold_duplicates_or_three_of_a_kind() {
+    let db = db();
+    let t = &db.tuning().run;
+    let game = started(1);
+    let run = game.state.run.as_ref().unwrap();
+    let mut rng = Rng::new(7);
+    rng.begin_run(7);
+    let tier_two = boon("boon:test.tier_two");
+    let mut cursed = 0u32;
+    let mut picked: BTreeMap<BoonKey, u32> = BTreeMap::new();
+    let n = 5000u32;
+    for _ in 0..n {
+        let slate = boons::slate(&db, &mut rng, run);
+        assert_eq!(slate.len(), usize::from(t.offer_count), "{slate:?}");
+        let mut seen = slate.clone();
+        seen.sort();
+        seen.dedup();
+        assert_eq!(seen.len(), slate.len(), "duplicate in {slate:?}");
+        let cats: Vec<BoonCategory> = slate.iter().map(|&k| db.get(k).category).collect();
+        for c in &cats {
+            assert!(cats.iter().filter(|x| *x == c).count() < 3, "{cats:?}");
+        }
+        assert!(cats.iter().any(|c| *c != cats[0]), "all one category");
+        assert!(
+            !slate.contains(&tier_two),
+            "tier-2 boon in a tier-1 dungeon"
+        );
+        cursed += u32::from(cats.contains(&BoonCategory::Cursed));
+        for k in slate {
+            *picked.entry(k).or_default() += 1;
+        }
+    }
+    let rate = cursed * 10_000 / n;
+    let want = t.cursed_offer_chance_bp;
+    assert!(
+        rate.abs_diff(want) <= 300,
+        "cursed on {rate} bp of slates, want ~{want}"
+    );
+    // Category balancing: the three weight-1000 offense boons are not on
+    // two-thirds of the slates each, as their raw weights would suggest.
+    for id in [
+        "boon:test.offense_a",
+        "boon:test.offense_b",
+        "boon:test.offense_c",
+    ] {
+        let share = picked[&boon(id)] * 10_000 / n;
+        assert!(share < 6000, "{id} on {share} bp of slates");
+    }
+}
+
+// [RUN-009] A boon taken at `max_stacks` (non-stackable: once) is never
+// offered again; a stackable one is offered until its max; a boon whose
+// `requires_role` is missing from the party never shows.
+#[test]
+fn taken_boons_and_missing_roles_leave_the_slate() {
+    let db = db();
+    let no_healer: Vec<PartyMember> = party()
+        .into_iter()
+        .map(|mut m| {
+            if m.spec.as_str() == "spec:priest.holy" {
+                m.spec = SpecId::new("spec:mage.fire").unwrap();
+            }
+            m
+        })
+        .collect();
+    let mut game = started_with(3, no_healer);
+    {
+        let run = game.state.run.as_mut().unwrap();
+        for (id, stacks) in [
+            ("boon:test.offense_a", 1),
+            ("boon:songflower_serenade", 1),
+            ("boon:test.stacking", 2),
+        ] {
+            run.boons_taken.push(BoonTaken {
+                boon: BoonId::new(id).unwrap(),
+                stacks,
+                tick: Tick::ZERO,
+            });
+        }
+    }
+    let run = game.state.run.as_ref().unwrap();
+    let mut rng = Rng::new(9);
+    rng.begin_run(9);
+    let mut stacking = false;
+    for _ in 0..3000 {
+        let slate = boons::slate(&db, &mut rng, run);
+        for gone in [
+            "boon:test.offense_a",
+            "boon:songflower_serenade",
+            "boon:test.needs_healer",
+        ] {
+            assert!(!slate.contains(&boon(gone)), "{gone} offered");
+        }
+        stacking |= slate.contains(&boon("boon:test.stacking"));
+    }
+    assert!(
+        stacking,
+        "a stackable boon below max_stacks is still offered"
+    );
+    game.state.run.as_mut().unwrap().boons_taken[2].stacks = 3;
+    let run = game.state.run.as_ref().unwrap();
+    for _ in 0..3000 {
+        assert!(!boons::slate(&db, &mut rng, run).contains(&boon("boon:test.stacking")));
+    }
+}
+
+// [RUN-011] [RUN-014] Taking a boon puts its aura (and downside) on the
+// run through the aura engine and every hero carries it into the next
+// fight; a stackable boon taken twice has 2 stacks and its `RewardMod`
+// counts twice; Skip pays `skip_gold_copper`.
+#[test]
+fn taking_a_boon_applies_its_auras() {
+    let db = db();
+    let mut game = started(4);
+    let stacking = BoonId::new("boon:test.stacking").unwrap();
+    let pact = BoonId::new("boon:blood_pact_of_the_blade").unwrap();
+    for (boon_id, times) in [(&stacking, 2u8), (&pact, 1)] {
+        for _ in 0..times {
+            game.state.run.as_mut().unwrap().offer =
+                Some(RunOffer::Boons(vec![crate::state::BoonOffer {
+                    boon: boon_id.clone(),
+                    downside: db.by_id(boon_id).unwrap().downside.clone(),
+                }]));
+            crate::policy::request(
+                &mut game.ctx(),
+                idle_content::common::ChoiceKind::BoonPick,
+                vec![
+                    crate::state::ChoiceOption {
+                        label: "boon".into(),
+                        enabled: true,
+                        facts: Default::default(),
+                    },
+                    crate::state::ChoiceOption {
+                        label: "Skip".into(),
+                        enabled: true,
+                        facts: Default::default(),
+                    },
+                ],
+            );
+            answer(&mut game, 0);
+        }
+    }
+    let events = game.drain_events();
+    let taken: Vec<_> = events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::BoonTaken { boon, stacks } => Some((boon.as_str(), *stacks)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        taken,
+        vec![
+            ("boon:test.stacking", 1),
+            ("boon:test.stacking", 2),
+            ("boon:blood_pact_of_the_blade", 1)
+        ]
+    );
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!(phase(&game), RunPhase::Walking);
+    let auras: Vec<(&str, u8)> = run
+        .run_auras
+        .iter()
+        .map(|a| (a.aura.as_str(), a.stacks))
+        .collect();
+    assert_eq!(
+        auras,
+        vec![
+            ("aura:test.stacking_boon", 2),
+            ("aura:boon.blood_pact_of_the_blade", 1),
+            ("aura:curse.blood_pact", 1)
+        ]
+    );
+    // RewardMod xp_bp 1000 and gold_bp 2000, two stacks.
+    let m = modifiers::rewards(&db, run);
+    assert_eq!((m.xp_bp, m.coin_bp, m.loot_bp), (12_000, 14_000, 10_000));
+    // Every hero gets the run auras at combat start.
+    let dummy = db
+        .key(&idle_content::id::PackId::new("pack:test.dummy").unwrap())
+        .unwrap();
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    let curse = db
+        .key(&AuraId::new("aura:curse.blood_pact").unwrap())
+        .unwrap();
+    let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+    for u in combat.units.iter().filter(|u| u.team == Team::Party) {
+        assert!(u.auras.iter().any(|a| a.def == curse), "{:?}", u.id);
+    }
+    // Skip: the consolation coin.
+    let mut game = started(4);
+    assert!(boons::offer(&mut game.ctx()));
+    let skip = u8::try_from(game.pending_choice().unwrap().options.len() - 1).unwrap();
+    assert_eq!(
+        game.pending_choice().unwrap().options[usize::from(skip)]
+            .facts
+            .action,
+        OptionAction::Decline
+    );
+    answer(&mut game, skip);
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!(run.gold_copper, db.tuning().run.skip_gold_copper);
+    assert!(run.run_auras.is_empty() && run.boons_taken.is_empty());
+}
+
+// [RUN-010] [RUN-008] After a boss victory the slate always comes, after
+// the reward events; after random fights it comes on about
+// `offer_chance_bp` of wins.
+#[test]
+fn boss_wins_always_offer_and_random_wins_sometimes() {
+    let db = db();
+    let dummy = db
+        .key(&idle_content::id::PackId::new("pack:test.dummy").unwrap())
+        .unwrap();
+    for seed in 0..20 {
+        let mut game = started(seed);
+        super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Boss);
+        win(&mut game);
+        game.drain_events();
+        game.tick();
+        let kinds: Vec<EventKind> = game.drain_events().into_iter().map(|e| e.kind).collect();
+        let offered = kinds
+            .iter()
+            .position(|k| matches!(k, EventKind::BoonOffered { .. }))
+            .expect("a boss win offers boons");
+        let last_reward = kinds
+            .iter()
+            .rposition(|k| {
+                matches!(
+                    k,
+                    EventKind::XpGained { .. }
+                        | EventKind::LootDropped { .. }
+                        | EventKind::GoldGained { .. }
+                )
+            })
+            .unwrap();
+        assert!(last_reward < offered);
+    }
+    let n = 2000u32;
+    let mut offers = 0;
+    for seed in 0..u64::from(n) {
+        let mut game = started(seed);
+        super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+        win(&mut game);
+        game.tick();
+        offers += u32::from(
+            game.drain_events()
+                .iter()
+                .any(|e| matches!(e.kind, EventKind::BoonOffered { .. })),
+        );
+    }
+    let rate = offers * 10_000 / n;
+    let want = db.tuning().run.offer_chance_bp;
+    assert!(
+        rate.abs_diff(want) <= 400,
+        "offered after {rate} bp of wins"
+    );
+}
+
+// [RUN-012] A greyed option is listed but `ResolveChoice` rejects it and
+// the policy never picks it; the enabled option's outcome is drawn from
+// the event stream by weight ([RUN-013]).
+#[test]
+fn greyed_event_options_are_listed_but_refused() {
+    let mut game = started(5);
+    trigger(&mut game, "event:test.greyed");
+    let choice = game.pending_choice().unwrap().clone();
+    assert_eq!(choice.options.len(), 2);
+    assert!(!choice.options[0].enabled && choice.options[1].enabled);
+    // A guild, so `ResolveChoice` is in phase.
+    game.state.guild = Some(crate::state::Guild {
+        name: "Test".into(),
+        faction: idle_content::common::Faction::Alliance,
+        level: 1,
+        xp: 0,
+        roster: Vec::new(),
+        gold_copper: 0,
+        founded_tick: Tick::ZERO,
+    });
+    let refused = game.apply(crate::commands::Command::ResolveChoice {
+        choice: choice.id,
+        option: 0,
+        payload: None,
+    });
+    assert_eq!(
+        refused,
+        Err(crate::commands::CommandError::OptionDisabled {
+            choice: choice.id,
+            option: 0
+        })
+    );
+    assert_eq!(crate::policy::decision(&game.content, &game.state), Some(1));
+    // Outcome weights 1:3 over many resolutions.
+    let mut paid = 0u32;
+    let n = 2000u32;
+    for seed in 0..u64::from(n) {
+        let mut game = started(seed);
+        trigger(&mut game, "event:test.greyed");
+        answer(&mut game, 1);
+        paid += u32::from(game.state.run.as_ref().unwrap().gold_copper == 7);
+        assert_eq!(phase(&game), RunPhase::Walking);
+    }
+    let rate = paid * 10_000 / n;
+    assert!(rate.abs_diff(7500) <= 400, "gold outcome on {rate} bp");
+}
+
+// [RUN-013] Option "Pay": the gold cost (`GoldSpent`), then `Gold`,
+// `Loot` (into the bag, `LootSource::Event`), `ApplyAura` with run scope
+// (the quiet map's `EncounterRateMod` stops encounters), `Heal` of the
+// hurt members only; unaffordable, the option is greyed.
+#[test]
+fn pay_option_runs_gold_loot_aura_and_heal() {
+    let db = db();
+    let mut game = started(6);
+    trigger(&mut game, "event:test.everything");
+    assert!(
+        !game.pending_choice().unwrap().options[0].enabled,
+        "cannot pay 100"
+    );
+    let mut game = started(6);
+    {
+        let run = game.state.run.as_mut().unwrap();
+        run.gold_copper = 1000;
+        run.party[2].vitals = Some(Vitals {
+            hp: 10,
+            hp_max: 999,
+            resource: 5,
+            dead: false,
+        });
+        run.party[3].vitals = Some(Vitals {
+            hp: 0,
+            hp_max: 999,
+            resource: 0,
+            dead: true,
+        });
+    }
+    trigger(&mut game, "event:test.everything");
+    answer(&mut game, 0);
+    let events = game.drain_events();
+    let kinds: Vec<&EventKind> = events.iter().map(|e| &e.kind).collect();
+    assert!(
+        matches!(kinds[0], EventKind::EventTriggered { event } if event == "event:test.everything")
+    );
+    let after = &kinds[kinds
+        .iter()
+        .position(|k| matches!(k, EventKind::ChoiceResolved { .. }))
+        .unwrap()..];
+    assert_eq!(after[1], &EventKind::GoldSpent { amount: 100 });
+    assert!(matches!(
+        after[2],
+        EventKind::EventResolved {
+            option: 0,
+            outcome: 0,
+            ..
+        }
+    ));
+    assert_eq!(after[3], &EventKind::GoldGained { amount: 50 });
+    assert!(after.iter().all(|k| match k {
+        EventKind::LootDropped { from, .. } =>
+            *from
+                == LootSource::Event {
+                    table: "loot:rfc.trash".into()
+                },
+        _ => true,
+    }));
+    assert!(after.iter().any(|k| matches!(k,
+        EventKind::RunAuraApplied { aura, slots } if aura == "aura:test.quiet_map" && slots.len() == 5)));
+    let healed: Vec<_> = after
+        .iter()
+        .filter_map(|k| match k {
+            EventKind::PartyHpChanged {
+                slot,
+                delta,
+                hp,
+                hp_max,
+                ..
+            } => Some((*slot, *delta, *hp, *hp_max)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(healed.len(), 1, "only the hurt, living member: {healed:?}");
+    let (slot, delta, hp, max) = healed[0];
+    assert_eq!(slot, 2);
+    assert_eq!(hp, (10 + max / 2).min(max));
+    assert_eq!(delta, i64::from(hp) - 10);
+    let run = game.state.run.as_ref().unwrap();
+    assert!(run.party[3].vitals.unwrap().dead, "the dead stay dead");
+    assert_eq!(modifiers::encounter_rate_bp(&db, run), 0);
+    assert_eq!(phase(&game), RunPhase::Walking);
+    // No encounter for a long walk with the map.
+    let steps = u64::from(db.tuning().run.max_steps_between_fights);
+    for _ in 0..steps / 2 {
+        game.tick();
+        assert_ne!(phase(&game), RunPhase::InCombat);
+    }
+}
+
+// [RUN-013] Option "Bleed": the HP cost (never below 1 HP), a curse on the
+// lowest-HP member only, then a chained `OfferBoon`; the rest of the
+// outcome (`Gold` −30) waits for the slate and runs after it.
+#[test]
+fn bleed_option_costs_hp_curses_one_member_and_chains_a_slate() {
+    let mut game = started(7);
+    {
+        let run = game.state.run.as_mut().unwrap();
+        run.gold_copper = 20;
+        run.party[1].vitals = Some(Vitals {
+            hp: 1,
+            hp_max: 500,
+            resource: 0,
+            dead: false,
+        });
+    }
+    trigger(&mut game, "event:test.everything");
+    answer(&mut game, 1);
+    let events = game.drain_events();
+    let hp: Vec<(u8, i64)> = events
+        .iter()
+        .filter_map(|e| match e.kind {
+            EventKind::PartyHpChanged { slot, delta, .. } => Some((slot, delta)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(hp.len(), 4, "slot 1 is at 1 HP already: {hp:?}");
+    assert!(hp.iter().all(|&(s, d)| s != 1 && d < 0));
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!(run.party[1].run_auras.len(), 1, "the lowest-HP member");
+    assert!(
+        run.party
+            .iter()
+            .enumerate()
+            .all(|(i, m)| i == 1 || m.run_auras.is_empty())
+    );
+    assert!(matches!(run.phase, RunPhase::AwaitingChoice(_)));
+    assert_eq!(run.outcome_left.len(), 1, "gold waits for the slate");
+    answer_all(&mut game);
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!(phase(&game), RunPhase::Walking);
+    assert!(run.outcome_left.is_empty());
+    // −30 with 20 (+ any Skip coin) on hand: pays what there is.
+    let spent: u64 = game
+        .drain_events()
+        .iter()
+        .filter_map(|e| match e.kind {
+            EventKind::GoldSpent { amount } => Some(amount),
+            _ => None,
+        })
+        .sum();
+    assert!(spent > 0 && spent <= 30);
+}
+
+// [RUN-013] Option "Fight": the fight is an `Event` wipe site; its
+// `bonus_loot` rolls only after a win; then the vendor sells at the
+// price multiplier while coin lasts, and Leave ends the event.
+#[test]
+fn fight_option_rolls_bonus_loot_then_opens_the_vendor() {
+    let mut game = started(8);
+    trigger(&mut game, "event:test.everything");
+    answer(&mut game, 2);
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!(run.phase, RunPhase::InCombat);
+    assert_eq!(run.combat.as_ref().unwrap().site, WipeSite::Event);
+    assert!(run.pending_bonus_loot.is_some());
+    win(&mut game);
+    game.state.run.as_mut().unwrap().gold_copper = 250;
+    game.tick();
+    // The reward step may offer boons or an event first; answer those
+    // until the vendor is up.
+    while game
+        .pending_choice()
+        .is_some_and(|c| c.kind != idle_content::common::ChoiceKind::Vendor)
+    {
+        let option = crate::policy::decision(&game.content, &game.state).unwrap();
+        crate::policy::resolve(&mut game.ctx(), option, None, ResolvedBy::Player);
+    }
+    let run = game.state.run.as_ref().unwrap();
+    assert!(run.pending_bonus_loot.is_none(), "rolled once, on the win");
+    let gold = run.gold_copper;
+    let vendor = game.pending_choice().expect("the vendor").clone();
+    assert_eq!(vendor.options.len(), 2);
+    assert_eq!(vendor.options[0].facts.gold_cost_copper, Some(100));
+    assert_eq!(gold >= 100, vendor.options[0].enabled);
+    let bag = run.loot_bag.len();
+    if gold >= 100 {
+        answer(&mut game, 0);
+        let events = game.drain_events();
+        assert!(events.iter().any(|e| matches!(&e.kind,
+            EventKind::ItemBought { item, price: 100, .. } if item == "item:test.flask")));
+        let run = game.state.run.as_ref().unwrap();
+        assert_eq!(run.gold_copper, gold - 100);
+        assert_eq!(run.loot_bag.len(), bag + 1);
+        // Asked again.
+        assert_eq!(
+            game.pending_choice().unwrap().kind,
+            idle_content::common::ChoiceKind::Vendor
+        );
+    }
+    let leave = u8::try_from(game.pending_choice().unwrap().options.len() - 1).unwrap();
+    answer(&mut game, leave);
+    assert_eq!(phase(&game), RunPhase::Walking);
+    assert!(game.pending_choice().is_none());
+}
+
+// [RUN-012] [RUN-013] [RUN-022] Every enabled option of every event in the
+// content (base and the test layer) resolves under the default policy:
+// the run ends up walking with nothing queued, the fights won.
+#[test]
+fn every_event_option_resolves() {
+    let db = db();
+    let ids: Vec<String> = db
+        .table::<idle_content::id::kind::Event>()
+        .iter()
+        .map(|(_, e)| e.id.as_str().to_owned())
+        .collect();
+    assert!(ids.len() >= 3);
+    for id in &ids {
+        let def = db.by_id(&EventId::new(id).unwrap()).unwrap();
+        for option in 0..def.options.len() {
+            for seed in 0..10 {
+                let mut game = started(seed);
+                game.state.settings.auto_pick = true;
+                game.state.run.as_mut().unwrap().gold_copper = 10_000;
+                trigger(&mut game, id);
+                let choice = game.pending_choice().unwrap().clone();
+                if !choice.options[option].enabled {
+                    continue;
+                }
+                answer(&mut game, u8::try_from(option).unwrap());
+                let mut guard = 0;
+                loop {
+                    answer_all(&mut game);
+                    match phase(&game) {
+                        RunPhase::InCombat => win(&mut game),
+                        RunPhase::Rewarding => {}
+                        _ => break,
+                    }
+                    game.tick();
+                    guard += 1;
+                    assert!(guard < 50, "{id} option {option} never settles");
+                }
+                let run = game.state.run.as_ref().unwrap();
+                assert_eq!(run.phase, RunPhase::Walking, "{id} option {option}");
+                assert!(run.outcome_left.is_empty() && run.offer.is_none());
+            }
+        }
+    }
+}
+
+// Spec 06 §3.4: at a node (a `Shrine` asks `boons::offer` with
+// `at_node` set) the segment is left once the slate is answered; with
+// auto-pick on, whole RFC runs (event node, boss offers, post-fight
+// events) finish and take boons.
+#[test]
+fn shrine_node_offers_and_runs_finish_with_auto_pick() {
+    let mut game = started(9);
+    {
+        // RFC has no shrine: stand at segment 2's end as `nodes::arrive`
+        // would for one.
+        let run = game.state.run.as_mut().unwrap();
+        run.segment_index = 2;
+        run.at_node = true;
+    }
+    assert!(boons::offer(&mut game.ctx()));
+    answer(&mut game, 0);
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!((run.segment_index, &run.phase), (3, &RunPhase::Walking));
+    assert_eq!(run.boons_taken.len(), 1);
+
+    let mut triggered = false;
+    for seed in 0..6 {
+        let mut game = started(seed);
+        game.state.settings.auto_pick = true;
+        let mut ticks = 0;
+        while !matches!(phase(&game), RunPhase::Finished(_)) {
+            game.tick();
+            ticks += 1;
+            if phase(&game) == RunPhase::InCombat {
+                win(&mut game);
+            }
+            triggered |= game
+                .drain_events()
+                .iter()
+                .any(|e| matches!(e.kind, EventKind::EventTriggered { .. }));
+            assert!(ticks < 20_000);
+        }
+        assert!(!game.state.run.as_ref().unwrap().boons_taken.is_empty());
+    }
+    assert!(triggered, "RFC's event node draws its event");
+}

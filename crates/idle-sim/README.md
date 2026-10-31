@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.5.2)
+## Surface (tasks 1.2.1–1.5.3)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -57,9 +57,11 @@ run, guild, progression, loot, policy, offline, save).
   `ChoiceId`, pauses a run in progress (`RunPhase::AwaitingChoice`), and
   emits `ChoiceRequested`. `ResolveChoice` (player) and tick step 2
   (auto-pick) both end in `policy::resolve`: `ChoiceResolved { by }`, then
-  the kind's resolver from `policy/resolve.rs` (placeholders until 1.5.3,
-  1.6.2, 1.6.3, 1.7.1; they reject payloads and resume a paused run to
-  `Walking`). `decide(rules, choice, facts)` interprets `PolicyRule`s
+  the kind's resolver from `policy/resolve.rs` (`BoonPick`,
+  `EventDecision`, `Vendor` are `run`'s, task 1.5.3; the rest are
+  placeholders until 1.6.2, 1.6.3, 1.7.1 that reject payloads and resume a
+  paused run to `Walking`). `policy::facts.gold_copper` is the run's coin
+  during a run. `decide(rules, choice, facts)` interprets `PolicyRule`s
   (`[SIM-040]`): rules come from `Settings.policy` for the kinds the player
   set, otherwise from content `policy_defaults.json` (`rules_for`).
   Options carry `OptionFacts` (action, tags, category, risk, weight, gold
@@ -167,18 +169,37 @@ run, guild, progression, loot, policy, offline, save).
   from `tuning:run`; `[RUN-003]`–`[RUN-005]`, ADR-0009); `encounter`
   (`pick_pack`: one weighted `encounter` draw among the zone's pack-table
   entries, `[RUN-006]`; `fight`: party as `setup::Member`s with their
-  carried `Vitals` and the modifier's `on_party`/`on_enemies` auras,
+  carried `Vitals` and run auras (`modifiers::member`), the modifier's
+  `on_enemies` aura on creatures; `Kind::Event` → `WipeSite::Event`,
   `threat::flush` at the start tick, `Combat.site`/`no_restore`);
   `nodes` (`arrive`: `NodeReached`, `Boss` single or sequence always
   fights, `[RUN-007]`; `Exit` → `Finished(Cleared)`; `Chest` rolls its
-  table into the bag; `Event`/`Shrine` pass until 1.5.3; `leave` → next
+  table into the bag; `Event` triggers its (or a drawn) event, `Shrine`
+  offers a slate, the segment left once answered; `leave` → next
   segment). After a won fight `rewards::system` (task 1.5.2,
   `[RUN-008]`) pays XP → loot → gold for the `Dead` creatures of
   `Run.combat` (pack `xp_mult_bp`/`loot_mult_bp` from `Combat.pack`, the
   modifier's `reward_mult_bp` on XP and coin), counts `Run.kills`, copies
   each hero's HP/resource/dead into `PartyMember.vitals`, drops
   `Run.combat`, starts the next sequence pack (each pack is rewarded as it
-  falls) or leaves the node or walks on. `rewards::drop_table` + `gold`
+  falls), else the offer step (task 1.5.3, spec 06 §3.5: a boon slate
+  after a boss, `[RUN-010]`, or on a `boon` roll, else an event on an
+  `event` roll) and `run::proceed` (the rest of an event outcome, then the
+  walk, leaving the node's segment when done). Task 1.5.3: `boons`
+  (`slate`: weighted `boon` draws with category balancing, no third of a
+  category, cursed fill/replace, `[RUN-009]`; `offer` → `BoonPick` +
+  `BoonOffered`; `resolve` puts the boon's aura and downside on
+  `Run.run_auras` through `auras::apply_outside`, `BoonTaken`, Skip pays
+  `skip_gold_copper`, `[RUN-011]`); `events` (`draw`, `trigger` →
+  `EventTriggered` + `EventDecision` with greyed options, `[RUN-012]`;
+  `resolve`: cost, one `event` draw among the outcomes, `EventResolved`,
+  primitives queued on `Run.outcome_left` and run by
+  `continue_outcome`, `[RUN-013]`; the `Vendor` choice and
+  `resolve_vendor`, `ItemBought`); `modifiers` (`add` to a run aura list,
+  `party`/`member`/`enemies` auras for combat, `rewards` = modifier
+  `reward_mult_bp` with the party's `RewardMod`s, `encounter_rate_bp`
+  from `EncounterRateMod`, `[RUN-014]`). `setup::preview` builds a
+  member's hero unit for between-fight HP (`PartyHpChanged`). `rewards::drop_table` + `gold`
   put a table's drops in `Run.loot_bag` (`ItemInstance`s, `LootDropped`)
   and its coin in `Run.gold_copper` (`GoldGained`); the clear chest (1.5.4)
   uses them too. `Run.party` is `Vec<PartyMember>` (a
@@ -235,7 +256,14 @@ dead, a sourceless burn names no killer; task 1.5.1: `no_restore`),
 fight rate ≈12.5 over 2000 runs, ADR-0009 reset, same run seed → same
 encounters, zone packs and segment/node events, boss nodes, a fight on a
 segment's last tick, vitals carry-over, boss sequences, policy party
-facts, every seeded real-combat RFC run terminates), `src/tests.rs` (matrix in every phase, pause, system order,
+facts, every seeded real-combat RFC run terminates),
+`src/run/roguelike_tests.rs` (task 1.5.3, `tests/packs/run` layer:
+slates over 5000 draws never duplicate, hold three of a kind, or go
+above the tier, cursed on ≈`cursed_offer_chance_bp`; taken/stackable/role
+filtering; boon auras reach every hero, stacks and `RewardMod`; Skip coin;
+boss wins always offer, random wins at ≈`offer_chance_bp`; greyed options
+refused; every outcome primitive, cost and the vendor; every event option
+in content resolves; auto-picked RFC runs finish), `src/tests.rs` (matrix in every phase, pause, system order,
 snapshot purity, autosave), `tests/determinism.rs` (same script → same
 hashes, invalid command → unchanged hash). `just test-wasm` runs
 `tests/determinism.rs` natively and as `wasm32-wasip1` under Node

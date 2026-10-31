@@ -18,6 +18,8 @@ mod rewards;
 mod walk;
 
 #[cfg(test)]
+mod roguelike_tests;
+#[cfg(test)]
 mod tests;
 
 use idle_content::key::{DungeonKey, ModifierKey};
