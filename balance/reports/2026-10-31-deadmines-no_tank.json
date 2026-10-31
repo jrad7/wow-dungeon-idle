@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-31T19:49:40Z",
+  "generated": "2026-10-31T20:05:51Z",
   "content": {
     "pack": "base",
     "version": 1,
-    "hash": "blake3:3f7016cd1798029b4f9675f886d08370ef1d18b9238fdd832d6f06379370c9ff"
+    "hash": "blake3:9d185e06dde2ccc5e957a7282e20d32c89336ab06bd1a755bd93f21e20ce07aa"
   },
   "dungeon": "dungeon:deadmines",
   "party_spec": "party_spec:no_tank",
@@ -17,22 +17,22 @@
   },
   "wipe_by_node": {},
   "run_ticks": {
-    "p10": 3125,
-    "p50": 3239,
-    "p90": 3335,
-    "mean": 3233.529
+    "p10": 2821,
+    "p50": 2927,
+    "p90": 3007,
+    "mean": 2919.113
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 9836,
-      "healer": 163
+      "dps": 9603,
+      "healer": 396
     },
     "by_spec": {
-      "spec:hunter.marksmanship": 3151,
-      "spec:mage.fire": 765,
-      "spec:priest.holy": 163,
-      "spec:rogue.combat": 4210,
-      "spec:warrior.fury": 1708
+      "spec:hunter.marksmanship": 2540,
+      "spec:mage.fire": 1006,
+      "spec:priest.holy": 396,
+      "spec:rogue.combat": 4789,
+      "spec:warrior.fury": 1267
     }
   },
   "healing_share_bp": {
@@ -68,13 +68,13 @@
     "boon:well_rested": 464
   },
   "loot_per_run": {
-    "items_mean": 8.799,
-    "gold_copper_mean": 28042.565,
+    "items_mean": 8.8,
+    "gold_copper_mean": 28042.298,
     "by_quality": {
       "common": 0.444,
       "uncommon": 8.355
     }
   },
-  "xp_per_run_mean": 72849.552,
-  "elapsed_wall_ms": 2239
+  "xp_per_run_mean": 72851.257,
+  "elapsed_wall_ms": 2001
 }

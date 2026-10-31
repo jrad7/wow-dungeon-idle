@@ -7,8 +7,8 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 ## Phase 1 minimal set (task 1.1.3)
 
 - **Tuning:** all nine `tuning:*` tables. Combat, run, loot, guild, save values
-  are the spec starting values; `tuning:gear_presets` (task 1.1.7) has only
-  the `starter` set (generation's own kit) until 1.9.6 adds `bracket_blue`; `level_cap` 25, talent tiers 10/15/20/25, XP
+  are the spec starting values; `tuning:gear_presets` (task 1.1.7) has
+  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 25, talent tiers 10/15/20/25, XP
   curve to level 60 (spec 08 §3.2).
 - **Classes:** all nine v1 classes and sixteen specs of spec 05 §6 (task
   1.10.1): Warrior (Protection, Fury), Paladin (Protection, Holy,
@@ -44,6 +44,13 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   `items/world_drops.json`: Uncommon `random_gear` greens (ilvl 15 and 20,
   the Rare/Epic upgrade tier) that RFC's chest reference table also drops
   (spec 13 §4.4).
+- **Balance gear** (task 1.9.6): `items/bracket_blue.json`, placeholder Rare
+  items for `tuning:gear_presets`'s `bracket_blue` set (spec 12 `[TEST-043]`),
+  in two tiers: required level 17 (RFC's max less `level_jitter`) and 23 (DM's;
+  WC's level 24-25 heroes wear it too). Cloth/leather/mail head, chest, hands,
+  legs, feet; Strength/Agility/Intellect neck, cloak and two rings; staff,
+  mace, Intellect scepter, sword, dirk, greataxe, shield, bow, wand. Not
+  `random_gear`, so no loot table or generated kit draws them.
 - `policy_defaults.json` covers all seven `ChoiceKind`s.
 - **Ragefire Chasm:** `dungeons/ragefire_chasm/` (13 segments, 4 bosses, 8
   trash packs), creature kits in `abilities/creatures/`, boss and chest loot in
@@ -64,7 +71,7 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 
 ## Placeholders replaced in Phase 2
 
-`dungeons/*/creatures.json`, `items/{ragefire_chasm,wailing_caverns,deadmines,random_gear,world_drops}.json`
+`dungeons/*/creatures.json`, `items/{ragefire_chasm,wailing_caverns,deadmines,random_gear,world_drops,bracket_blue}.json`
 and `loot/{ragefire_chasm,wailing_caverns,deadmines}.json` are hand-written stand-ins for the vmangos export
 (`display_id: 0`, guessed stats). When `tools/vmangos-export` writes
 `generated/creatures|items|loot/<dungeon>.json`, delete these files (same

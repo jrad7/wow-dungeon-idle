@@ -188,7 +188,9 @@ fn an_unknown_gear_set_is_refused() {
     assert!(!o.status.success());
     let err = String::from_utf8_lossy(&o.stderr);
     assert!(
-        err.contains("no gear set `bracket_purple` in tuning:gear_presets (sets: starter"),
+        err.contains(
+            "no gear set `bracket_purple` in tuning:gear_presets (sets: bracket_blue, starter"
+        ),
         "{err}"
     );
 }
@@ -450,5 +452,34 @@ fn composition_presets_run() {
         specs.sort_unstable();
         want.sort_unstable();
         assert_eq!(specs, want, "{preset}");
+    }
+}
+
+// [TEST-043] Task 1.9.6: `geared_bracket_max` (dungeon max level, the
+// `bracket_blue` set) resolves and runs in every v1 dungeon.
+#[test]
+fn geared_bracket_max_runs_in_every_v1_dungeon() {
+    for dungeon in [RFC, "dungeon:wailing_caverns", "dungeon:deadmines"] {
+        let out = tmp(&format!("geared-{}.json", &dungeon["dungeon:".len()..]));
+        let o = cli(&[
+            "simulate",
+            "--dungeon",
+            dungeon,
+            "--party-spec",
+            "geared_bracket_max",
+            "--runs",
+            "2",
+            "--out",
+            out.to_str().unwrap(),
+        ]);
+        assert!(
+            o.status.success(),
+            "{dungeon}: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        let report: Value = serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+        assert_eq!(report["party_spec"], "party_spec:geared_bracket_max");
+        assert_eq!(report["dungeon"], dungeon);
+        assert_eq!(report["runs"], 2);
     }
 }

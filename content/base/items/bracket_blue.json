@@ -1,0 +1,1367 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:bracket_blue.l17.cloth_chest",
+      "name": "Silken Vest",
+      "icon": "INV_Chest_Cloth_01",
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 48,
+        "intellect": 8,
+        "spirit": 4
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.cloth_legs",
+      "name": "Silken Leggings",
+      "icon": "INV_Legs_Cloth_01",
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "cloth",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 40,
+        "intellect": 8,
+        "spirit": 4
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.cloth_head",
+      "name": "Silken Cowl",
+      "icon": "INV_Head_Cloth_01",
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "cloth",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 36,
+        "intellect": 6,
+        "spirit": 3
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.cloth_hands",
+      "name": "Silken Gloves",
+      "icon": "INV_Hands_Cloth_01",
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "cloth",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 26,
+        "intellect": 6,
+        "spirit": 3
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.cloth_feet",
+      "name": "Silken Boots",
+      "icon": "INV_Feet_Cloth_01",
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "cloth",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 31,
+        "intellect": 6,
+        "spirit": 3
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.leather_chest",
+      "name": "Stalker's Vest",
+      "icon": "INV_Chest_Leather_01",
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "leather",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 110,
+        "agi": 8,
+        "sta": 4
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.leather_legs",
+      "name": "Stalker's Leggings",
+      "icon": "INV_Legs_Leather_01",
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "leather",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 93,
+        "agi": 8,
+        "sta": 4
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.leather_head",
+      "name": "Stalker's Cowl",
+      "icon": "INV_Head_Leather_01",
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "leather",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 82,
+        "agi": 6,
+        "sta": 3
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.leather_hands",
+      "name": "Stalker's Gloves",
+      "icon": "INV_Hands_Leather_01",
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "leather",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 60,
+        "agi": 6,
+        "sta": 3
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.leather_feet",
+      "name": "Stalker's Boots",
+      "icon": "INV_Feet_Leather_01",
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "leather",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 71,
+        "agi": 6,
+        "sta": 3
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.mail_chest",
+      "name": "Ironlinked Vest",
+      "icon": "INV_Chest_Mail_01",
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "mail",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 250,
+        "str": 8,
+        "sta": 4
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.mail_legs",
+      "name": "Ironlinked Leggings",
+      "icon": "INV_Legs_Mail_01",
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "mail",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 212,
+        "str": 8,
+        "sta": 4
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.mail_head",
+      "name": "Ironlinked Cowl",
+      "icon": "INV_Head_Mail_01",
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "mail",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 187,
+        "str": 6,
+        "sta": 3
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.mail_hands",
+      "name": "Ironlinked Gloves",
+      "icon": "INV_Hands_Mail_01",
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "mail",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 137,
+        "str": 6,
+        "sta": 3
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.mail_feet",
+      "name": "Ironlinked Boots",
+      "icon": "INV_Feet_Mail_01",
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "mail",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 162,
+        "str": 6,
+        "sta": 3
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.neck_str",
+      "name": "Brutal Pendant",
+      "icon": "INV_Misc_Pendant",
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "str": 4,
+        "sta": 2
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.neck_agi",
+      "name": "Swift Pendant",
+      "icon": "INV_Misc_Pendant",
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "agi": 4,
+        "sta": 2
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.neck_int",
+      "name": "Sage's Pendant",
+      "icon": "INV_Misc_Pendant",
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "intellect": 4,
+        "spirit": 2
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.back_str",
+      "name": "Brutal Cloak",
+      "icon": "INV_Misc_Cloak",
+      "quality": "rare",
+      "slot_kind": "back",
+      "armor_type": "none",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "str": 4,
+        "sta": 2,
+        "armor": 20
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.back_agi",
+      "name": "Swift Cloak",
+      "icon": "INV_Misc_Cloak",
+      "quality": "rare",
+      "slot_kind": "back",
+      "armor_type": "none",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "agi": 4,
+        "sta": 2,
+        "armor": 20
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.back_int",
+      "name": "Sage's Cloak",
+      "icon": "INV_Misc_Cloak",
+      "quality": "rare",
+      "slot_kind": "back",
+      "armor_type": "none",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "intellect": 4,
+        "spirit": 2,
+        "armor": 20
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.finger_str",
+      "name": "Brutal Band",
+      "icon": "INV_Misc_Band",
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "str": 4,
+        "sta": 2
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.signet_str",
+      "name": "Brutal Signet",
+      "icon": "INV_Misc_Signet",
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "str": 4,
+        "sta": 2
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.finger_agi",
+      "name": "Swift Band",
+      "icon": "INV_Misc_Band",
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "agi": 4,
+        "sta": 2
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.signet_agi",
+      "name": "Swift Signet",
+      "icon": "INV_Misc_Signet",
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "agi": 4,
+        "sta": 2
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.finger_int",
+      "name": "Sage's Band",
+      "icon": "INV_Misc_Band",
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "intellect": 4,
+        "spirit": 2
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.signet_int",
+      "name": "Sage's Signet",
+      "icon": "INV_Misc_Signet",
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "intellect": 4,
+        "spirit": 2
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.staff",
+      "name": "Bluesteel Staff",
+      "icon": "INV_Weapon_Staff",
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "dps_x100": 1365,
+        "intellect": 16,
+        "spirit": 8
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.mace",
+      "name": "Bluesteel Mace",
+      "icon": "INV_Weapon_Mace",
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "dps_x100": 1050,
+        "str": 6,
+        "sta": 3
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.mace_int",
+      "name": "Bluesteel Scepter",
+      "icon": "INV_Weapon_Scepter",
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "dps_x100": 1050,
+        "intellect": 6,
+        "spirit": 3
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.sword",
+      "name": "Bluesteel Blade",
+      "icon": "INV_Weapon_Blade",
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "dps_x100": 1050,
+        "agi": 6,
+        "sta": 3
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.dagger",
+      "name": "Bluesteel Dirk",
+      "icon": "INV_Weapon_Dirk",
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "dps_x100": 997,
+        "intellect": 6,
+        "spirit": 3
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.greataxe",
+      "name": "Bluesteel Greataxe",
+      "icon": "INV_Weapon_Greataxe",
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "axe_2h",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "dps_x100": 1365,
+        "str": 16,
+        "sta": 8
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.bow",
+      "name": "Bluesteel Longbow",
+      "icon": "INV_Weapon_Longbow",
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "dps_x100": 945,
+        "agi": 9
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.wand",
+      "name": "Bluesteel Wand",
+      "icon": "INV_Weapon_Wand",
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "dps_x100": 1050,
+        "intellect": 9
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l17.shield",
+      "name": "Bluesteel Kite Shield",
+      "icon": "INV_Shield_05",
+      "quality": "rare",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "armor": 380,
+        "sta": 6,
+        "str": 3
+      },
+      "sell_price_copper": 1320,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.cloth_chest",
+      "name": "Silken Vest of the Deep",
+      "icon": "INV_Chest_Cloth_01",
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 60,
+        "intellect": 11,
+        "spirit": 5
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.cloth_legs",
+      "name": "Silken Leggings of the Deep",
+      "icon": "INV_Legs_Cloth_01",
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "cloth",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 51,
+        "intellect": 11,
+        "spirit": 5
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.cloth_head",
+      "name": "Silken Cowl of the Deep",
+      "icon": "INV_Head_Cloth_01",
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "cloth",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 45,
+        "intellect": 8,
+        "spirit": 4
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.cloth_hands",
+      "name": "Silken Gloves of the Deep",
+      "icon": "INV_Hands_Cloth_01",
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "cloth",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 33,
+        "intellect": 8,
+        "spirit": 4
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.cloth_feet",
+      "name": "Silken Boots of the Deep",
+      "icon": "INV_Feet_Cloth_01",
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "cloth",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 39,
+        "intellect": 8,
+        "spirit": 4
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.leather_chest",
+      "name": "Stalker's Vest of the Deep",
+      "icon": "INV_Chest_Leather_01",
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "leather",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 135,
+        "agi": 11,
+        "sta": 5
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.leather_legs",
+      "name": "Stalker's Leggings of the Deep",
+      "icon": "INV_Legs_Leather_01",
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "leather",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 114,
+        "agi": 11,
+        "sta": 5
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.leather_head",
+      "name": "Stalker's Cowl of the Deep",
+      "icon": "INV_Head_Leather_01",
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "leather",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 101,
+        "agi": 8,
+        "sta": 4
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.leather_hands",
+      "name": "Stalker's Gloves of the Deep",
+      "icon": "INV_Hands_Leather_01",
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "leather",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 74,
+        "agi": 8,
+        "sta": 4
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.leather_feet",
+      "name": "Stalker's Boots of the Deep",
+      "icon": "INV_Feet_Leather_01",
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "leather",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 87,
+        "agi": 8,
+        "sta": 4
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.mail_chest",
+      "name": "Ironlinked Vest of the Deep",
+      "icon": "INV_Chest_Mail_01",
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "mail",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 300,
+        "str": 11,
+        "sta": 5
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.mail_legs",
+      "name": "Ironlinked Leggings of the Deep",
+      "icon": "INV_Legs_Mail_01",
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "mail",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 255,
+        "str": 11,
+        "sta": 5
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.mail_head",
+      "name": "Ironlinked Cowl of the Deep",
+      "icon": "INV_Head_Mail_01",
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "mail",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 225,
+        "str": 8,
+        "sta": 4
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.mail_hands",
+      "name": "Ironlinked Gloves of the Deep",
+      "icon": "INV_Hands_Mail_01",
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "mail",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 165,
+        "str": 8,
+        "sta": 4
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.mail_feet",
+      "name": "Ironlinked Boots of the Deep",
+      "icon": "INV_Feet_Mail_01",
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "mail",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 195,
+        "str": 8,
+        "sta": 4
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.neck_str",
+      "name": "Brutal Pendant of the Deep",
+      "icon": "INV_Misc_Pendant",
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "str": 6,
+        "sta": 2
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.neck_agi",
+      "name": "Swift Pendant of the Deep",
+      "icon": "INV_Misc_Pendant",
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "agi": 6,
+        "sta": 2
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.neck_int",
+      "name": "Sage's Pendant of the Deep",
+      "icon": "INV_Misc_Pendant",
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "intellect": 6,
+        "spirit": 2
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.back_str",
+      "name": "Brutal Cloak of the Deep",
+      "icon": "INV_Misc_Cloak",
+      "quality": "rare",
+      "slot_kind": "back",
+      "armor_type": "none",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "str": 6,
+        "sta": 2,
+        "armor": 25
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.back_agi",
+      "name": "Swift Cloak of the Deep",
+      "icon": "INV_Misc_Cloak",
+      "quality": "rare",
+      "slot_kind": "back",
+      "armor_type": "none",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "agi": 6,
+        "sta": 2,
+        "armor": 25
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.back_int",
+      "name": "Sage's Cloak of the Deep",
+      "icon": "INV_Misc_Cloak",
+      "quality": "rare",
+      "slot_kind": "back",
+      "armor_type": "none",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "intellect": 6,
+        "spirit": 2,
+        "armor": 25
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.finger_str",
+      "name": "Brutal Band of the Deep",
+      "icon": "INV_Misc_Band",
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "str": 6,
+        "sta": 2
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.signet_str",
+      "name": "Brutal Signet of the Deep",
+      "icon": "INV_Misc_Signet",
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "str": 6,
+        "sta": 2
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.finger_agi",
+      "name": "Swift Band of the Deep",
+      "icon": "INV_Misc_Band",
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "agi": 6,
+        "sta": 2
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.signet_agi",
+      "name": "Swift Signet of the Deep",
+      "icon": "INV_Misc_Signet",
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "agi": 6,
+        "sta": 2
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.finger_int",
+      "name": "Sage's Band of the Deep",
+      "icon": "INV_Misc_Band",
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "intellect": 6,
+        "spirit": 2
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.signet_int",
+      "name": "Sage's Signet of the Deep",
+      "icon": "INV_Misc_Signet",
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "intellect": 6,
+        "spirit": 2
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.staff",
+      "name": "Bluesteel Staff of the Deep",
+      "icon": "INV_Weapon_Staff",
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "dps_x100": 1690,
+        "intellect": 22,
+        "spirit": 10
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.mace",
+      "name": "Bluesteel Mace of the Deep",
+      "icon": "INV_Weapon_Mace",
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "dps_x100": 1300,
+        "str": 8,
+        "sta": 4
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.mace_int",
+      "name": "Bluesteel Scepter of the Deep",
+      "icon": "INV_Weapon_Scepter",
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "dps_x100": 1300,
+        "intellect": 8,
+        "spirit": 4
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.sword",
+      "name": "Bluesteel Blade of the Deep",
+      "icon": "INV_Weapon_Blade",
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "dps_x100": 1300,
+        "agi": 8,
+        "sta": 4
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.dagger",
+      "name": "Bluesteel Dirk of the Deep",
+      "icon": "INV_Weapon_Dirk",
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "dps_x100": 1235,
+        "intellect": 8,
+        "spirit": 4
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.greataxe",
+      "name": "Bluesteel Greataxe of the Deep",
+      "icon": "INV_Weapon_Greataxe",
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "axe_2h",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "dps_x100": 1690,
+        "str": 22,
+        "sta": 10
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.bow",
+      "name": "Bluesteel Longbow of the Deep",
+      "icon": "INV_Weapon_Longbow",
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "dps_x100": 1170,
+        "agi": 12
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.wand",
+      "name": "Bluesteel Wand of the Deep",
+      "icon": "INV_Weapon_Wand",
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "dps_x100": 1300,
+        "intellect": 12
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:bracket_blue.l23.shield",
+      "name": "Bluesteel Kite Shield of the Deep",
+      "icon": "INV_Shield_05",
+      "quality": "rare",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 23,
+      "item_level": 28,
+      "raw": {
+        "armor": 460,
+        "sta": 8,
+        "str": 4
+      },
+      "sell_price_copper": 1680,
+      "source": {
+        "notes": "Placeholder bracket_blue stand-in (task 1.9.6, spec 12 [TEST-043]); the Phase 2 vmangos export replaces it."
+      }
+    }
+  ]
+}

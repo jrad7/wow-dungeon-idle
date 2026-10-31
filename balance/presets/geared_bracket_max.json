@@ -1,0 +1,13 @@
+{
+  "kind": "party_spec",
+  "items": [
+    {
+      "id": "party_spec:geared_bracket_max",
+      "level": "dungeon_max",
+      "gear": "bracket_blue",
+      "members": "random_faction_default",
+      "faction": "horde",
+      "composition": null
+    }
+  ]
+}

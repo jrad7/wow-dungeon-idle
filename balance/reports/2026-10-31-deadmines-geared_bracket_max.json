@@ -1,0 +1,94 @@
+{
+  "generated": "2026-10-31T20:05:41Z",
+  "content": {
+    "pack": "base",
+    "version": 1,
+    "hash": "blake3:9d185e06dde2ccc5e957a7282e20d32c89336ab06bd1a755bd93f21e20ce07aa"
+  },
+  "dungeon": "dungeon:deadmines",
+  "party_spec": "party_spec:geared_bracket_max",
+  "runs": 10000,
+  "seed_base": 1,
+  "clear_rate_bp": 10000,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 10000,
+    "wiped": 0
+  },
+  "wipe_by_node": {},
+  "run_ticks": {
+    "p10": 2621,
+    "p50": 2994,
+    "p90": 3720,
+    "mean": 3096.153
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 3267,
+      "healer": 2776,
+      "tank": 3955
+    },
+    "by_spec": {
+      "spec:druid.balance": 125,
+      "spec:druid.feral": 420,
+      "spec:druid.restoration": 1193,
+      "spec:hunter.marksmanship": 614,
+      "spec:mage.fire": 341,
+      "spec:priest.holy": 290,
+      "spec:priest.shadow": 103,
+      "spec:rogue.combat": 895,
+      "spec:shaman.enhancement": 561,
+      "spec:shaman.restoration": 1293,
+      "spec:warlock.affliction": 174,
+      "spec:warrior.fury": 451,
+      "spec:warrior.protection": 3535
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {
+      "spec:druid.feral": 0,
+      "spec:druid.restoration": 2806,
+      "spec:priest.holy": 3363,
+      "spec:priest.shadow": 2878,
+      "spec:shaman.restoration": 950,
+      "spec:warlock.affliction": 0
+    }
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 0.0,
+      "healer": 0.0,
+      "tank": 0.0
+    }
+  },
+  "boon_pick_bp": {
+    "boon:blessing_of_kings": 4988,
+    "boon:blessing_of_might": 9361,
+    "boon:elixir_of_healing_power": 2594,
+    "boon:elixir_of_the_mongoose": 8778,
+    "boon:flask_of_distilled_wisdom": 7374,
+    "boon:fortune_of_sayge": 322,
+    "boon:greater_arcane_elixir": 9314,
+    "boon:greater_stoneshield": 4868,
+    "boon:light_of_elune": 7420,
+    "boon:mana_spring": 5312,
+    "boon:mark_of_the_wild": 7073,
+    "boon:rallying_cry_of_the_dragonslayer": 8757,
+    "boon:shadow_protection": 643,
+    "boon:songflower_serenade": 9324,
+    "boon:spirit_of_zandalar": 2572,
+    "boon:treasure_map": 272,
+    "boon:warchiefs_blessing": 8778,
+    "boon:well_rested": 1540
+  },
+  "loot_per_run": {
+    "items_mean": 8.446,
+    "gold_copper_mean": 27594.819,
+    "by_quality": {
+      "common": 0.097,
+      "uncommon": 8.35
+    }
+  },
+  "xp_per_run_mean": 73258.916,
+  "elapsed_wall_ms": 2024
+}

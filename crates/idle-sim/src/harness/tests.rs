@@ -260,3 +260,75 @@ fn an_unknown_gear_set_is_refused() {
     );
     assert_eq!(game.state_hash(), before);
 }
+
+// [TEST-043] Task 1.9.6: `content/base`'s `bracket_blue` set dresses a
+// `dungeon_max` party of every spec in every v1 dungeon in its bracket's
+// Rare tier (required level 17 for RFC, 23 for WC and DM) in the armour,
+// jewellery and main-hand slots, the starter kit filling the rest.
+#[test]
+fn bracket_blue_dresses_every_spec_at_each_dungeons_max() {
+    use idle_content::progression::{Quality, Slot};
+    const SPECS: [&str; 16] = [
+        "spec:druid.feral",
+        "spec:druid.restoration",
+        "spec:druid.balance",
+        "spec:hunter.marksmanship",
+        "spec:mage.fire",
+        "spec:paladin.protection",
+        "spec:paladin.holy",
+        "spec:paladin.retribution",
+        "spec:priest.holy",
+        "spec:priest.shadow",
+        "spec:rogue.combat",
+        "spec:shaman.restoration",
+        "spec:shaman.enhancement",
+        "spec:warlock.affliction",
+        "spec:warrior.protection",
+        "spec:warrior.fury",
+    ];
+    const BLUE_SLOTS: [Slot; 10] = [
+        Slot::Head,
+        Slot::Chest,
+        Slot::Hands,
+        Slot::Legs,
+        Slot::Feet,
+        Slot::Neck,
+        Slot::Back,
+        Slot::Finger1,
+        Slot::Finger2,
+        Slot::MainHand,
+    ];
+    let db = db();
+    for (dungeon, tier) in [
+        ("dungeon:ragefire_chasm", "item:bracket_blue.l17."),
+        ("dungeon:wailing_caverns", "item:bracket_blue.l23."),
+        ("dungeon:deadmines", "item:bracket_blue.l23."),
+    ] {
+        let dungeon = DungeonId::new(dungeon).unwrap();
+        let max = db.by_id(&dungeon).unwrap().level_range[1];
+        for s in SPECS {
+            let mut game = Game::new(db.clone(), 11);
+            game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+            let mut p = party(&[s; 5]);
+            p.level = max;
+            p.gear = "bracket_blue".into();
+            if s.starts_with("spec:paladin.") {
+                p.faction = Faction::Alliance;
+            }
+            start_run(&mut game, &dungeon, &p, None).unwrap();
+            for m in &game.state.run.as_ref().unwrap().party {
+                for slot in BLUE_SLOTS {
+                    let worn = m.hero.equipment.get(&slot).map(|i| &i.def);
+                    let def = worn.and_then(|d| db.by_id(d));
+                    assert!(
+                        def.is_some_and(
+                            |d| d.quality == Quality::Rare && d.id.as_str().starts_with(tier)
+                        ),
+                        "{dungeon} {s} level {} {slot:?}: {worn:?}",
+                        m.hero.level
+                    );
+                }
+            }
+        }
+    }
+}
