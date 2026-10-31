@@ -1,0 +1,493 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:random_gear.l10.g.cloth_chest",
+      "name": "Smoldering Robe",
+      "icon": "INV_Chest_Cloth_01",
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 10,
+      "item_level": 15,
+      "raw": {
+        "armor": 26,
+        "intellect": 4,
+        "spirit": 2
+      },
+      "sell_price_copper": 630,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l10.g.leather_chest",
+      "name": "Smoldering Jerkin",
+      "icon": "INV_Chest_Leather_01",
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "leather",
+      "required_level": 10,
+      "item_level": 15,
+      "raw": {
+        "armor": 63,
+        "agi": 4,
+        "sta": 2
+      },
+      "sell_price_copper": 630,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l10.g.mail_chest",
+      "name": "Smoldering Hauberk",
+      "icon": "INV_Chest_Chain_01",
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "mail",
+      "required_level": 10,
+      "item_level": 15,
+      "raw": {
+        "armor": 143,
+        "str": 4,
+        "sta": 2
+      },
+      "sell_price_copper": 630,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l10.g.staff",
+      "name": "Smoldering Staff",
+      "icon": "INV_Staff_08",
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 10,
+      "item_level": 15,
+      "raw": {
+        "dps_x100": 897,
+        "intellect": 8,
+        "spirit": 4
+      },
+      "sell_price_copper": 630,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l10.g.mace",
+      "name": "Smoldering Mace",
+      "icon": "INV_Mace_01",
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 10,
+      "item_level": 15,
+      "raw": {
+        "dps_x100": 690,
+        "str": 4,
+        "sta": 2
+      },
+      "sell_price_copper": 630,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l10.g.sword",
+      "name": "Smoldering Shortsword",
+      "icon": "INV_Sword_04",
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 10,
+      "item_level": 15,
+      "raw": {
+        "dps_x100": 690,
+        "agi": 4
+      },
+      "sell_price_copper": 630,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l10.g.dagger",
+      "name": "Smoldering Dirk",
+      "icon": "INV_Weapon_ShortBlade_01",
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 10,
+      "item_level": 15,
+      "raw": {
+        "dps_x100": 655,
+        "intellect": 4
+      },
+      "sell_price_copper": 630,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l10.g.greataxe",
+      "name": "Smoldering Greataxe",
+      "icon": "INV_Axe_09",
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "axe_2h",
+      "required_level": 10,
+      "item_level": 15,
+      "raw": {
+        "dps_x100": 897,
+        "str": 8,
+        "sta": 4
+      },
+      "sell_price_copper": 630,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l10.g.shield",
+      "name": "Smoldering Buckler",
+      "icon": "INV_Shield_04",
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 10,
+      "item_level": 15,
+      "raw": {
+        "armor": 276,
+        "sta": 4
+      },
+      "sell_price_copper": 630,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l10.g.bow",
+      "name": "Smoldering Shortbow",
+      "icon": "INV_Weapon_Bow_01",
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 10,
+      "item_level": 15,
+      "raw": {
+        "dps_x100": 621,
+        "agi": 4
+      },
+      "sell_price_copper": 630,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l10.g.wand",
+      "name": "Smoldering Wand",
+      "icon": "INV_Wand_01",
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 10,
+      "item_level": 15,
+      "raw": {
+        "dps_x100": 690,
+        "intellect": 4
+      },
+      "sell_price_copper": 630,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l15.g.cloth_chest",
+      "name": "Emberforged Robe",
+      "icon": "INV_Chest_Cloth_01",
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 15,
+      "item_level": 20,
+      "raw": {
+        "armor": 34,
+        "intellect": 6,
+        "spirit": 4
+      },
+      "sell_price_copper": 930,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l15.g.leather_chest",
+      "name": "Emberforged Jerkin",
+      "icon": "INV_Chest_Leather_01",
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "leather",
+      "required_level": 15,
+      "item_level": 20,
+      "raw": {
+        "armor": 82,
+        "agi": 6,
+        "sta": 4
+      },
+      "sell_price_copper": 930,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l15.g.mail_chest",
+      "name": "Emberforged Hauberk",
+      "icon": "INV_Chest_Chain_01",
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "mail",
+      "required_level": 15,
+      "item_level": 20,
+      "raw": {
+        "armor": 189,
+        "str": 6,
+        "sta": 4
+      },
+      "sell_price_copper": 930,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l15.g.staff",
+      "name": "Emberforged Staff",
+      "icon": "INV_Staff_08",
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 15,
+      "item_level": 20,
+      "raw": {
+        "dps_x100": 1158,
+        "intellect": 12,
+        "spirit": 6
+      },
+      "sell_price_copper": 930,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l15.g.mace",
+      "name": "Emberforged Mace",
+      "icon": "INV_Mace_01",
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 15,
+      "item_level": 20,
+      "raw": {
+        "dps_x100": 891,
+        "str": 6,
+        "sta": 3
+      },
+      "sell_price_copper": 930,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l15.g.sword",
+      "name": "Emberforged Shortsword",
+      "icon": "INV_Sword_04",
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 15,
+      "item_level": 20,
+      "raw": {
+        "dps_x100": 891,
+        "agi": 6
+      },
+      "sell_price_copper": 930,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l15.g.dagger",
+      "name": "Emberforged Dirk",
+      "icon": "INV_Weapon_ShortBlade_01",
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 15,
+      "item_level": 20,
+      "raw": {
+        "dps_x100": 846,
+        "intellect": 6
+      },
+      "sell_price_copper": 930,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l15.g.greataxe",
+      "name": "Emberforged Greataxe",
+      "icon": "INV_Axe_09",
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "axe_2h",
+      "required_level": 15,
+      "item_level": 20,
+      "raw": {
+        "dps_x100": 1158,
+        "str": 12,
+        "sta": 6
+      },
+      "sell_price_copper": 930,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l15.g.shield",
+      "name": "Emberforged Buckler",
+      "icon": "INV_Shield_04",
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 15,
+      "item_level": 20,
+      "raw": {
+        "armor": 345,
+        "sta": 6
+      },
+      "sell_price_copper": 930,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l15.g.bow",
+      "name": "Emberforged Shortbow",
+      "icon": "INV_Weapon_Bow_01",
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 15,
+      "item_level": 20,
+      "raw": {
+        "dps_x100": 801,
+        "agi": 6
+      },
+      "sell_price_copper": 930,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    },
+    {
+      "id": "item:random_gear.l15.g.wand",
+      "name": "Emberforged Wand",
+      "icon": "INV_Wand_01",
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 15,
+      "item_level": 20,
+      "raw": {
+        "dps_x100": 891,
+        "intellect": 6
+      },
+      "sell_price_copper": 930,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Placeholder world-drop green (task 1.1.10, spec 13 §4.4); random_gear for Rare/Epic upgrades; the Phase 2 vmangos export replaces it."
+      }
+    }
+  ]
+}

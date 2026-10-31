@@ -77,6 +77,14 @@ fn a_fixed_composition_takes_its_slots_in_order() {
     assert!(game.state.guild.as_ref().unwrap().roster.is_empty());
     let outcome = play_out(&mut game);
     assert!(outcome == "cleared" || outcome == "wiped", "{outcome}");
+    // A clear raises the run-end invite, which auto-pick answers on a
+    // later tick.
+    for _ in 0..10 {
+        if game.phase() == Phase::Finished {
+            break;
+        }
+        game.tick();
+    }
     assert_eq!(game.phase(), Phase::Finished);
 }
 
@@ -226,21 +234,17 @@ fn a_gear_set_changes_only_the_gear() {
     };
     let starter = go("starter");
     let cloth = go("rfc_cloth");
+    // A generated kit: the gear layer's items (levels 11-14) or base's
+    // `random_gear` pool (task 1.1.10).
+    let kit = |i: &String| i.starts_with("item:test.") || i.starts_with("item:random_gear.");
     assert!(
-        starter
-            .iter()
-            .all(|(_, g)| g.iter().any(|i| i.starts_with("item:test."))),
-        "every random wears its gear-layer kit: {starter:?}"
+        starter.iter().all(|(_, g)| g.iter().any(kit)),
+        "every random wears a generated kit: {starter:?}"
     );
     let who_s: Vec<_> = starter.iter().map(|(w, _)| w.clone()).collect();
     let who_c: Vec<_> = cloth.iter().map(|(w, _)| w.clone()).collect();
     assert_eq!(who_s, who_c);
-    assert!(
-        cloth
-            .iter()
-            .flat_map(|(_, g)| g)
-            .all(|i| !i.starts_with("item:test."))
-    );
+    assert!(cloth.iter().flat_map(|(_, g)| g).all(|i| !kit(i)));
 }
 
 // [TEST-043] a set the content does not define is refused; nothing changes.

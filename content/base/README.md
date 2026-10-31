@@ -37,6 +37,13 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   non_bosses`), Tyrannical (`bosses`), Hasty, No Resurrection (`unlock:
   none`), Venomous and Enraged (`final_boss`), unlocked by WC and DM.
   Venomous's nature damage +30% stands in for "poisons tick faster".
+- **Starter gear** (task 1.1.10): `items/random_gear.json`, the `random_gear`
+  pool of spec 08 §3.6: Common chest/legs/hands in cloth, leather and mail
+  plus eight weapon kinds (staff, mace, shortsword, dirk, greataxe, buckler,
+  shortbow, wand) for each `tuning:loot` band, at the band's lowest level.
+  `items/world_drops.json`: Uncommon `random_gear` greens (ilvl 15 and 20,
+  the Rare/Epic upgrade tier) that RFC's chest reference table also drops
+  (spec 13 §4.4).
 - `policy_defaults.json` covers all seven `ChoiceKind`s.
 - **Ragefire Chasm:** `dungeons/ragefire_chasm/` (13 segments, 4 bosses, 8
   trash packs), creature kits in `abilities/creatures/`, boss and chest loot in
@@ -57,7 +64,7 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 
 ## Placeholders replaced in Phase 2
 
-`dungeons/*/creatures.json`, `items/{ragefire_chasm,wailing_caverns,deadmines}.json`
+`dungeons/*/creatures.json`, `items/{ragefire_chasm,wailing_caverns,deadmines,random_gear,world_drops}.json`
 and `loot/{ragefire_chasm,wailing_caverns,deadmines}.json` are hand-written stand-ins for the vmangos export
 (`display_id: 0`, guessed stats). When `tools/vmangos-export` writes
 `generated/creatures|items|loot/<dungeon>.json`, delete these files (same

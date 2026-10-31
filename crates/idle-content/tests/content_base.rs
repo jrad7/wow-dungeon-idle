@@ -10,6 +10,7 @@ use idle_content::abilities::{Side, Targeting, Who};
 use idle_content::combat::{AbilityRef, EnemyWho};
 use idle_content::common::Role;
 use idle_content::id::{DungeonId, GambitListId, kind};
+use idle_content::progression::{ArmorType, Quality, Slot, SlotKind};
 use idle_content::{Condition, ContentDb, Effect, Modifier, load_dir};
 
 fn base() -> ContentDb {
@@ -601,4 +602,100 @@ fn frost_nova_freezes_the_atb() {
             .iter()
             .any(|m| matches!(m, Modifier::AtbRate { .. }))
     );
+}
+
+/// Spec 08 §3.4: whether an item of `kind` goes into `slot` for a class
+/// (a one-hander also fits the off hand of a dual-wielder).
+fn fits_slot(kind: SlotKind, slot: Slot, dual_wield: bool) -> bool {
+    match kind {
+        SlotKind::OneHand => slot == Slot::MainHand || (slot == Slot::OffHand && dual_wield),
+        SlotKind::MainHandOnly | SlotKind::TwoHand => slot == Slot::MainHand,
+        SlotKind::OffHand => slot == Slot::OffHand,
+        SlotKind::Ranged => slot == Slot::Ranged,
+        SlotKind::Chest => slot == Slot::Chest,
+        SlotKind::Legs => slot == Slot::Legs,
+        SlotKind::Hands => slot == Slot::Hands,
+        _ => false,
+    }
+}
+
+// [PROG-042] Spec 08 §3.6, spec 07 §3.4 step 8: for every
+// `random_gear_bands` band, every spec, and every slot in its
+// `starter_slots`, a hero at the band's lowest level can wear at least one
+// `random_gear` item from that band (so weapons are always filled and the
+// fill chance alone decides the other slots). Task 1.1.10.
+#[test]
+fn every_band_and_starter_slot_has_random_gear() {
+    let db = base();
+    let gear: Vec<_> = db
+        .table::<kind::Item>()
+        .iter()
+        .map(|(_, i)| i)
+        .filter(|i| i.tags.iter().any(|t| t == "random_gear"))
+        .collect();
+    let mut missing = Vec::new();
+    for &[lo, hi] in &db.tuning().loot.random_gear_bands {
+        for (key, spec) in db.table::<kind::Spec>().iter() {
+            let class = db.get(db.spec_class(key));
+            for &slot in &spec.starter_slots {
+                let wearable = gear.iter().any(|i| {
+                    (lo..=hi).contains(&i.required_level)
+                        && i.required_level <= lo
+                        && fits_slot(i.slot_kind, slot, class.dual_wield)
+                        && (i.armor_type == ArmorType::None
+                            || class.armor_proficiency.contains(&i.armor_type))
+                        && i.weapon_type
+                            .is_none_or(|w| class.weapon_proficiency.contains(&w))
+                        && i.class_mask.as_ref().is_none_or(|m| m.contains(&class.id))
+                });
+                if !wearable {
+                    missing.push(format!("{lo}-{hi} {} {slot:?}", spec.id.as_str()));
+                }
+            }
+        }
+    }
+    assert_eq!(missing, Vec::<String>::new());
+}
+
+// Spec 13 §4.4: RFC's clear chest draws from a reference table of the boss
+// drops plus green world drops of ilvl 15–20; every such `random_gear`
+// green is in it. Task 1.1.10.
+#[test]
+fn rfc_chest_references_the_world_drop_greens() {
+    let db = base();
+    let chest = db
+        .table::<kind::Loot>()
+        .iter()
+        .map(|(_, t)| t)
+        .find(|t| t.id.as_str() == "loot:chest.ragefire_chasm")
+        .expect("RFC chest");
+    let mut reachable = BTreeSet::new();
+    let mut stack: Vec<_> = vec![chest];
+    while let Some(t) = stack.pop() {
+        for e in &t.entries {
+            if let Some(i) = &e.item {
+                reachable.insert(i.as_str().to_owned());
+            }
+            if let Some(r) = &e.reference {
+                stack.push(db.by_id(r).expect("reference resolves"));
+            }
+        }
+    }
+    let greens: Vec<&str> = db
+        .table::<kind::Item>()
+        .iter()
+        .map(|(_, i)| i)
+        .filter(|i| {
+            i.quality == Quality::Uncommon
+                && (15..=20).contains(&i.item_level)
+                && i.tags.iter().any(|t| t == "random_gear")
+        })
+        .map(|i| i.id.as_str())
+        .collect();
+    assert!(!greens.is_empty(), "no ilvl 15–20 random_gear greens");
+    let unreferenced: Vec<&str> = greens
+        .into_iter()
+        .filter(|g| !reachable.contains(*g))
+        .collect();
+    assert_eq!(unreferenced, Vec::<&str>::new());
 }

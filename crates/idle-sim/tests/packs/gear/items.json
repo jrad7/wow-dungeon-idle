@@ -75,7 +75,7 @@
       "quality": "common",
       "slot_kind": "legs",
       "armor_type": "cloth",
-      "required_level": 10,
+      "required_level": 11,
       "item_level": 13,
       "raw": {
         "intellect": 2
@@ -107,7 +107,7 @@
       "quality": "common",
       "slot_kind": "two_hand",
       "armor_type": "none",
-      "required_level": 10,
+      "required_level": 11,
       "item_level": 13,
       "raw": {
         "dps_x100": 800,
@@ -125,7 +125,7 @@
       "quality": "common",
       "slot_kind": "one_hand",
       "armor_type": "none",
-      "required_level": 10,
+      "required_level": 11,
       "item_level": 13,
       "raw": {
         "dps_x100": 500
@@ -142,7 +142,7 @@
       "quality": "common",
       "slot_kind": "ranged",
       "armor_type": "none",
-      "required_level": 10,
+      "required_level": 11,
       "item_level": 13,
       "raw": {
         "dps_x100": 900
@@ -159,7 +159,7 @@
       "quality": "common",
       "slot_kind": "one_hand",
       "armor_type": "none",
-      "required_level": 10,
+      "required_level": 11,
       "item_level": 13,
       "raw": {
         "dps_x100": 600,

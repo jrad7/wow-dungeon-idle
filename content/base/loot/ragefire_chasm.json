@@ -132,8 +132,119 @@
           "item": "item:tunnel_pick",
           "chance_bp": 0,
           "group": 1
+        },
+        {
+          "item": "item:random_gear.l10.g.cloth_chest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l10.g.leather_chest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l10.g.mail_chest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l10.g.staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l10.g.mace",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l10.g.sword",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l10.g.dagger",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l10.g.greataxe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l10.g.shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l10.g.bow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l10.g.wand",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l15.g.cloth_chest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l15.g.leather_chest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l15.g.mail_chest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l15.g.staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l15.g.mace",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l15.g.sword",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l15.g.dagger",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l15.g.greataxe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l15.g.shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l15.g.bow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l15.g.wand",
+          "chance_bp": 0,
+          "group": 1
         }
-      ]
+      ],
+      "notes": "The four bosses' drops plus the green world drops of ilvl 15–20 (`items/world_drops.json`), one equal-chance group (spec 13 §4.4)."
     },
     {
       "id": "loot:chest.ragefire_chasm",
@@ -146,7 +257,8 @@
       "coin_copper": [
         2000,
         6000
-      ]
+      ],
+      "notes": "Spec 13 §4.4: one guaranteed Uncommon from the boss drops + world-drop greens, 20–60 silver."
     }
   ]
 }

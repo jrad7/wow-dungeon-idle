@@ -1,6 +1,6 @@
 {
   "name": "rfc_seed1",
-  "content_hash": "blake3:4504959d626ae147723be000f0fc3c03a2fd9731ae217888a6339dff357c85e9",
+  "content_hash": "blake3:e2413e18b48c4218a3b2c2c44c56fe253526ee7895e8f9d4fd2a950e8662b50c",
   "seed": 1,
   "commands": [
     [
@@ -45,8 +45,8 @@
   ],
   "ticks": 5321,
   "expect": {
-    "event_hash": "blake3:2ed3dd02084c1536af3228eb83a50064541c1cd0285144c8e4422d7978cd2900",
-    "state_hash": "blake3:9a842c3843904be7d79887e13bdb7cee00e9c98c1818c171770d6ad131490933",
+    "event_hash": "blake3:91185721edff4f127d6089b6729f0b69d8270c210661f1c3ce8df5d7c8a36a92",
+    "state_hash": "blake3:09b97512d93b77f1a46c289c9052116dd9f4139e039e9f995bc6769d198298cf",
     "outcome": "cleared"
   }
 }

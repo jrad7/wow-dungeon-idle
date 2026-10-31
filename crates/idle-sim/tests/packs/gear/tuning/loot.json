@@ -1,0 +1,44 @@
+{
+  "kind": "tuning",
+  "items": [
+    {
+      "id": "tuning:loot",
+      "max_ref_depth": 4,
+      "ilvl_weight": 1,
+      "bank_warn_count": 200,
+      "random_gear_bands": [
+        [
+          1,
+          9
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          15,
+          19
+        ],
+        [
+          20,
+          24
+        ],
+        [
+          25,
+          29
+        ]
+      ],
+      "random_gear_fill_bp": {
+        "common": 5000,
+        "uncommon": 6500,
+        "rare": 8000,
+        "epic": 9500
+      },
+      "notes": "Gear test layer: base's bands with 10-14 split, so a level 11-14 hero draws only this layer's random_gear (base's band-10 items sit in [10, 10])."
+    }
+  ]
+}

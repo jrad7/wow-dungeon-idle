@@ -1,6 +1,7 @@
 //! Spec 08 §3.4, §3.6 tests (task 1.6.1): equip rules, score, and random
 //! starter gear. Content is `content/base` plus the `tests/packs/gear`
-//! layer (random_gear items in the 10–14 band).
+//! layer (random_gear items in an 11–14 band; the layer's `tuning:loot`
+//! splits base's 10–14 band so base's own pool never competes).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;

@@ -118,12 +118,12 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
 }
 
 // [SIM-040] with auto-pick on the run plays to its summary without a
-// prompt; seed 19 wipes (the same run as golden rfc_seed19), which the
+// prompt; seed 159 wipes (the same run as golden rfc_seed159), which the
 // summary reports, and `pause on` stops after each won fight.
 #[test]
 fn auto_pick_run_wipes_and_pause_stops_after_fights() {
     let text = play(
-        &["--seed", "19", "--instant"],
+        &["--seed", "159", "--instant"],
         "auto on\ncreate Hero orc warrior protection\nstart\n\nheroes\nquit\n",
     );
     has(&text, "auto-pick on");
