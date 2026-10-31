@@ -191,7 +191,10 @@ run, guild, progression, loot, policy, offline, save).
   `PartyMember.pending_talent_tiers`, XP at/reaching `level_cap` is
   discarded); `award` emits `XpGained` per level crossed (first carries
   the amount; `amount: 0` at the cap, `[PROG-002]`/`[PROG-003]`) and
-  `TalentTierUnlocked`. XP sits on `PartyMember.xp` until `Hero` (1.6).
+  `TalentTierUnlocked`; `award_kills` gains a fight's kills one by one
+  (each at the level reached so far) and emits one such set. The counted
+  `amount` leaves out what was discarded past the cap; the formula
+  saturates on absurd tuning. XP sits on `PartyMember.xp` until `Hero` (1.6).
 - `loot` (crate-private, task 1.5.2) — spec 08 §3.7. `roll(content, rng,
   table, loot_mult_bp) -> Vec<Drop>`: group 0 independent, each group N
   one `roll_bp` against the running sum of its explicit chances then a

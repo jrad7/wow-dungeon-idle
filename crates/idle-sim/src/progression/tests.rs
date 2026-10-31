@@ -5,7 +5,7 @@ use idle_content::id::SpecId;
 use idle_content::run::Classification::{self, Boss, Elite, Normal};
 use idle_content::tuning::ProgressionTuning;
 
-use super::{award, gain, kill_xp};
+use super::{award, award_kills, gain, kill_xp};
 use crate::events::{EventBuffer, EventKind};
 use crate::state::{PartyMember, Tick};
 
@@ -158,4 +158,63 @@ fn award_emits_one_event_per_level() {
         }]
     );
     assert_eq!(m.xp, 100);
+}
+
+// [PROG-002] Reaching the cap part-way through a gain reports only the XP
+// that counted: 24 with 31000/31700 gains 1000, 700 of it reaches 25 and
+// the other 300 is discarded.
+#[test]
+fn reaching_the_cap_reports_only_counted_xp() {
+    let t = tuning();
+    let mut m = member(24, 31_000);
+    let g = gain(&t, &mut m, 1_000);
+    assert_eq!((m.level, m.xp), (25, 0));
+    assert_eq!(g.amount, 700);
+}
+
+// [PROG-001] [PROG-003] XP applies kill by kill: once a kill levels the
+// hero, later kills in the same fight use the new level's gray scale.
+// Level 15, 1000 short of 16, kills twelve level-10 normals (95 each at
+// diff 5): the 11th crosses (1045), the 12th at level 16 (diff 6) gives
+// 76, not 95. Still one event set per fight.
+#[test]
+fn xp_applies_kill_by_kill() {
+    let t = tuning();
+    let need = u64::from(t.xp_to_next[14]);
+    let mut m = member(15, need - 1000);
+    let kills = vec![(10u8, Normal); 12];
+    let mut events = EventBuffer::default();
+    award_kills(
+        &mut events,
+        Tick(1),
+        &t,
+        0,
+        &mut m,
+        &kills,
+        [10_000, 10_000],
+    );
+    assert_eq!(m.level, 16);
+    // 11 × 95 = 1045 crosses with 45 over; kill 12 adds 76.
+    assert_eq!(m.xp, 45 + 76);
+    let kinds: Vec<_> = events.drain().into_iter().map(|e| e.kind).collect();
+    assert_eq!(
+        kinds,
+        vec![EventKind::XpGained {
+            slot: 0,
+            hero: None,
+            amount: 11 * 95 + 76,
+            level_up: Some(16)
+        }]
+    );
+}
+
+// [PROG-070] Absurd tuning saturates instead of overflowing (no panic on
+// content input, DEVELOPMENT §3.1).
+#[test]
+fn kill_xp_saturates_on_huge_tuning() {
+    let mut t = tuning();
+    t.xp_base_per_level = u32::MAX;
+    t.boss_mult_bp = u32::MAX;
+    let xp = kill_xp(&t, 60, 60, Boss, u32::MAX, u32::MAX);
+    assert!(xp > 0);
 }

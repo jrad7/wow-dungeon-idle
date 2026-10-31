@@ -61,8 +61,8 @@ pub(crate) fn reward_mult_bp(content: &idle_content::ContentDb, run: &Run) -> u3
 
 /// XP, loot and coin for the creatures `combat` killed (`Dead`; a fled or
 /// never-activated creature was not killed, ADR-0017). Nothing when no
-/// creature died. Every party member gets the XP of every kill at its own
-/// level before the award (`[PROG-001]`), one award per fight.
+/// creature died. Every party member gets the XP of every kill, kill by
+/// kill at its level then (`[PROG-001]`), with one set of events per fight.
 fn award(ctx: &mut Ctx<'_>, combat: &Combat) {
     let content = ctx.content;
     let kills: Vec<_> = combat
@@ -90,16 +90,13 @@ fn award(ctx: &mut Ctx<'_>, combat: &Combat) {
         .kills
         .saturating_add(u32::try_from(kills.len()).unwrap_or(u32::MAX));
     let t = &content.tuning().progression;
+    let xp_kills: Vec<(u8, Classification)> = kills
+        .iter()
+        .map(|&(_, creature, level)| (level, content.get(creature).classification))
+        .collect();
     for (slot, m) in run.party.iter_mut().enumerate() {
-        let amount = kills
-            .iter()
-            .map(|&(_, creature, level)| {
-                let class: Classification = content.get(creature).classification;
-                progression::kill_xp(t, m.level, level, class, xp_mult, reward)
-            })
-            .sum();
         let slot = u8::try_from(slot).expect("party of 5");
-        progression::award(ctx.events, now, t, slot, m, amount);
+        progression::award_kills(ctx.events, now, t, slot, m, &xp_kills, [xp_mult, reward]);
     }
     let mut coin = 0u64;
     for &(unit, creature, _) in &kills {

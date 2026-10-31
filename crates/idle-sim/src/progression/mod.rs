@@ -17,7 +17,7 @@ use idle_content::run::Classification;
 use idle_content::tuning::ProgressionTuning;
 
 use crate::events::{EventBuffer, EventKind};
-use crate::state::{PartyMember, Tick};
+use crate::state::{HeroId, PartyMember, Tick};
 
 /// Basis points for 100%.
 const BP: u64 = 10_000;
@@ -36,8 +36,8 @@ pub(crate) fn kill_xp(
     pack_mult_bp: u32,
     run_mult_bp: u32,
 ) -> u64 {
-    let base =
-        u64::from(t.xp_base_flat) + u64::from(t.xp_base_per_level) * u64::from(creature_level);
+    let base = u64::from(t.xp_base_flat)
+        .saturating_add(u64::from(t.xp_base_per_level) * u64::from(creature_level));
     let diff = i64::from(hero_level) - i64::from(creature_level);
     let (soft, hard) = (
         i64::from(t.gray_soft_threshold),
@@ -56,14 +56,22 @@ pub(crate) fn kill_xp(
         Classification::Elite => u64::from(t.elite_mult_bp),
         Classification::Boss => u64::from(t.boss_mult_bp),
     };
-    base * scale_bp / BP * class_bp / BP * u64::from(pack_mult_bp) / BP * u64::from(run_mult_bp)
-        / BP
+    // Saturating: absurd tuning must not panic (DEVELOPMENT §3.1).
+    let step = |xp: u64, mult_bp: u64| xp.saturating_mul(mult_bp) / BP;
+    step(
+        step(
+            step(base.saturating_mul(scale_bp) / BP, class_bp),
+            u64::from(pack_mult_bp),
+        ),
+        u64::from(run_mult_bp),
+    )
 }
 
 /// What [`gain`] did to a member.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Gained {
-    /// XP that counted: 0 when the member was already at the cap.
+    /// XP that counted: 0 when the member was already at the cap, and
+    /// without the part past the cap when it reaches it.
     pub amount: u64,
     /// Each level reached, in order.
     pub levels: Vec<u8>,
@@ -100,15 +108,49 @@ pub(crate) fn gain(t: &ProgressionTuning, m: &mut PartyMember, amount: u64) -> G
         }
     }
     if m.level >= t.level_cap {
+        // What is left past the cap is discarded and did not count.
+        out.amount = out.amount.saturating_sub(m.xp);
         m.xp = 0;
     }
     out
+}
+
+/// [`gain`] for each kill in turn (`[PROG-001]`, `[PROG-003]`): each
+/// kill's [`kill_xp`] uses the level the member has after the kills before
+/// it, so a level-up mid-fight changes the gray scale of the rest. The
+/// events are one set for the whole fight, as [`award`] emits them.
+/// `mult_bp` is `[pack, run]`.
+pub(crate) fn award_kills(
+    events: &mut EventBuffer,
+    now: Tick,
+    t: &ProgressionTuning,
+    slot: u8,
+    m: &mut PartyMember,
+    kills: &[(u8, Classification)],
+    mult_bp: [u32; 2],
+) {
+    let mut all = Gained::default();
+    for &(level, class) in kills {
+        let xp = kill_xp(t, m.level, level, class, mult_bp[0], mult_bp[1]);
+        let g = gain(t, m, xp);
+        all.amount = all.amount.saturating_add(g.amount);
+        all.levels.extend(g.levels);
+        all.tiers.extend(g.tiers);
+    }
+    emit(events, now, slot, m.hero, &all);
 }
 
 /// [`gain`] plus its events (`[PROG-002]`, `[PROG-003]`): `XpGained` for
 /// the first level crossed with the whole amount (or `level_up: None`),
 /// one more `XpGained { amount: 0 }` per further level, each followed by
 /// `TalentTierUnlocked` when that level is a tier.
+#[cfg_attr(
+    not(test),
+    allow(
+        dead_code,
+        reason = "the clear chest's `clear_xp` uses it (task 1.5.4)"
+    )
+)]
 pub(crate) fn award(
     events: &mut EventBuffer,
     now: Tick,
@@ -118,7 +160,10 @@ pub(crate) fn award(
     amount: u64,
 ) {
     let g = gain(t, m, amount);
-    let hero = m.hero;
+    emit(events, now, slot, m.hero, &g);
+}
+
+fn emit(events: &mut EventBuffer, now: Tick, slot: u8, hero: Option<HeroId>, g: &Gained) {
     if g.levels.is_empty() {
         events.emit(
             now,
