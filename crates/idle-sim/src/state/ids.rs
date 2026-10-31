@@ -24,10 +24,10 @@ instance_id! {
 /// The next id of each saved instance kind. Ids start at 1.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct IdCounters {
-    next_hero: u64,
-    next_item: u64,
-    next_run: u64,
-    next_choice: u64,
+    pub(crate) next_hero: u64,
+    pub(crate) next_item: u64,
+    pub(crate) next_run: u64,
+    pub(crate) next_choice: u64,
 }
 
 impl Default for IdCounters {

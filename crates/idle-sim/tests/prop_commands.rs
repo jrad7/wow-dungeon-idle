@@ -718,15 +718,39 @@ struct Coverage {
 
 /// [TEST-010] the spec 12 §3.2 invariants hold after `after` (a command or
 /// a tick). Needs the `sim-debug` feature, which `just test` turns on.
-fn invariants(game: &Game, after: &dyn std::fmt::Debug) -> Result<(), TestCaseError> {
+/// `start` is [`step_start`] before the step and `events` what it emitted:
+/// INV-IDS across the step and INV-EVENT-REF need them.
+fn invariants(
+    game: &Game,
+    start: &StepStart,
+    events: &[Event],
+    after: &dyn std::fmt::Debug,
+) -> Result<(), TestCaseError> {
     #[cfg(feature = "sim-debug")]
     {
-        let broken = game.check_invariants();
+        let mut broken = game.check_invariants();
+        broken.extend(game.check_step(start, events));
         prop_assert!(broken.is_empty(), "after {:?}: {:?}", after, broken);
     }
     #[cfg(not(feature = "sim-debug"))]
-    let _ = (game, after);
+    let _ = (game, start, events, after);
     Ok(())
+}
+
+/// What `Game::check_step` needs from before a step (`sim-debug` only).
+#[cfg(feature = "sim-debug")]
+type StepStart = idle_sim::invariants::StepStart;
+#[cfg(not(feature = "sim-debug"))]
+struct StepStart;
+
+fn step_start(game: &Game) -> StepStart {
+    #[cfg(feature = "sim-debug")]
+    return game.step_start();
+    #[cfg(not(feature = "sim-debug"))]
+    {
+        let _ = game;
+        StepStart
+    }
 }
 
 /// [SIM-003] [SIM-041] What `SetPolicy` must answer: a repeated kind
@@ -758,9 +782,10 @@ fn send(
     let kind = command.kind();
     let phase = game.phase();
     let before = game.state_hash();
+    let start = step_start(game);
     let result = game.apply(command.clone());
     let emitted = game.drain_events();
-    invariants(game, &command)?;
+    invariants(game, &start, &emitted, &command)?;
     cov.phases.insert(phase);
     let valid_here = valid_phases(kind).contains(&phase);
     if !valid_here {
@@ -835,9 +860,10 @@ fn ticks(
         let must_pause = pending.is_some() && !game.snapshot().settings.auto_pick;
         // Hashing every tick is slow; only a pending choice needs it.
         let before = pending.map(|_| (game.state_hash(), game.now()));
+        let step = step_start(game);
         game.tick();
         let emitted = game.drain_events();
-        invariants(game, &"tick")?;
+        invariants(game, &step, &emitted, &"tick")?;
         let still_pending = before.filter(|_| game.pending_choice().map(|c| c.id) == pending);
         if must_pause {
             prop_assert!(still_pending.is_some(), "a paused tick resolved the choice");

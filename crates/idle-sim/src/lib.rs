@@ -250,7 +250,27 @@ impl Game {
     /// and tick. Tests and `sim-debug` only.
     #[cfg(any(test, feature = "sim-debug"))]
     pub fn check_invariants(&self) -> Vec<invariants::Violation> {
-        invariants::check(&self.state)
+        invariants::check(&self.content, &self.state)
+    }
+
+    /// What [`check_step`](Self::check_step) compares the end of a step
+    /// (one command or tick) with; take it before the step. Tests and
+    /// `sim-debug` only.
+    #[cfg(any(test, feature = "sim-debug"))]
+    pub fn step_start(&self) -> invariants::StepStart {
+        invariants::step_start(&self.state)
+    }
+
+    /// The spec 12 §3.2 rows that need a whole step: INV-IDS across it and
+    /// INV-EVENT-REF over `events`, the step's drained events. Empty when
+    /// they hold. Tests and `sim-debug` only.
+    #[cfg(any(test, feature = "sim-debug"))]
+    pub fn check_step(
+        &self,
+        start: &invariants::StepStart,
+        events: &[Event],
+    ) -> Vec<invariants::Violation> {
+        invariants::check_step(start, &self.state, events)
     }
 
     /// blake3 of the canonical state (`[TEST-020]`).

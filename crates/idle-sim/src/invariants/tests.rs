@@ -1,0 +1,383 @@
+//! Spec 12 §3.2 `[TEST-010]`: each `check_invariants` / `check_step` row
+//! holds on real play and fires on a state (or step) that breaks it.
+
+use idle_content::id::{AuraId, ClassId, DungeonId, RaceId, SpecId};
+
+use super::*;
+use crate::combat::unit::{AuraInstance, Power};
+use crate::commands::Command;
+use crate::events::Event;
+use crate::state::{Appearance, ChoiceId, ClearRecord, Phase, RunAura, RunPhase, Tick, UnitId};
+use crate::tests::{content, game, put_in};
+use crate::{Game, events::EventKind};
+
+const RFC: &str = "dungeon:ragefire_chasm";
+const DUNGEONS: [&str; 3] = [RFC, "dungeon:wailing_caverns", "dungeon:deadmines"];
+
+fn rows(v: Vec<Violation>) -> Vec<&'static str> {
+    v.into_iter().map(|v| v.invariant).collect()
+}
+
+/// A founded guild (one orc warrior) with every dungeon open and
+/// auto-pick on, in the hub.
+fn hub(seed: u64) -> Game {
+    let mut g = Game::new(content(), seed);
+    g.apply(Command::CreateHero {
+        name: "Grom".into(),
+        race: RaceId::new("race:orc").unwrap(),
+        class: ClassId::new("class:warrior").unwrap(),
+        spec: SpecId::new("spec:warrior.protection").unwrap(),
+        appearance: Appearance::default(),
+    })
+    .expect("CreateHero");
+    // The starter trait choice: the policy answers it.
+    g.state.settings.auto_pick = true;
+    for _ in 0..10 {
+        g.tick();
+    }
+    for d in DUNGEONS {
+        g.state.progress.cleared.insert(
+            DungeonId::new(d).unwrap(),
+            ClearRecord {
+                count: 1,
+                best_ticks: 1,
+                first_tick: Tick::ZERO,
+            },
+        );
+    }
+    g.drain_events();
+    assert_eq!(g.phase(), Phase::Hub);
+    g
+}
+
+fn start(g: &mut Game, dungeon: &str) {
+    let hero = g.state.guild.as_ref().unwrap().roster[0];
+    g.apply(Command::StartRun {
+        dungeon: DungeonId::new(dungeon).unwrap(),
+        guild_members: vec![hero],
+        modifiers: vec![],
+    })
+    .expect("StartRun");
+}
+
+/// An RFC fight a few ticks in.
+fn in_fight() -> Game {
+    let mut g = hub(3);
+    start(&mut g, RFC);
+    while g.phase() != Phase::InCombat {
+        g.tick();
+    }
+    for _ in 0..30 {
+        g.tick();
+    }
+    assert_eq!(g.phase(), Phase::InCombat);
+    g.drain_events();
+    assert_eq!(g.check_invariants(), vec![]);
+    g
+}
+
+fn combat(g: &mut Game) -> &mut Combat {
+    g.state.run.as_mut().unwrap().combat.as_mut().unwrap()
+}
+
+fn broken(f: impl FnOnce(&mut Game)) -> Vec<&'static str> {
+    let mut g = in_fight();
+    f(&mut g);
+    rows(g.check_invariants())
+}
+
+// [TEST-010] INV-TERMINATE as a property over whole runs: auto-picked runs
+// of every dungeon, from a level-1 guild hero with randoms, finish within
+// `max_run_ticks`; every state and step on the way holds every row.
+#[test]
+fn whole_runs_hold_every_invariant() {
+    for dungeon in DUNGEONS {
+        for seed in 0..3 {
+            let mut g = hub(seed);
+            let s = g.step_start();
+            start(&mut g, dungeon);
+            let events = g.drain_events();
+            assert_eq!(g.check_step(&s, &events), vec![], "{dungeon} {seed} start");
+            while !matches!(g.phase(), Phase::Finished | Phase::FinishedChoice) {
+                let s = g.step_start();
+                g.tick();
+                let events = g.drain_events();
+                let broken = [g.check_invariants(), g.check_step(&s, &events)].concat();
+                assert_eq!(broken, vec![], "{dungeon} seed {seed} at {:?}", g.now());
+            }
+        }
+    }
+}
+
+// [TEST-010] INV-CHOICE holds in every phase `put_in` builds and fires
+// on each way the two ids can disagree. (`put_in` builds no party, so only
+// this row is read here.)
+#[test]
+fn choice_ids_must_agree() {
+    let choice_rows = |g: &Game| {
+        rows(g.check_invariants())
+            .into_iter()
+            .filter(|r| *r == "INV-CHOICE")
+            .collect::<Vec<_>>()
+    };
+    for phase in Phase::ALL {
+        let mut g = game();
+        put_in(&mut g, phase);
+        assert_eq!(choice_rows(&g), Vec::<&str>::new(), "{phase:?}");
+    }
+    let broken = |f: fn(&mut GameState)| {
+        let mut g = game();
+        put_in(&mut g, Phase::AwaitingChoice);
+        f(&mut g.state);
+        choice_rows(&g)
+    };
+    // The run waits on a choice nobody can answer.
+    assert_eq!(broken(|s| s.pending_choice = None), ["INV-CHOICE"]);
+    // The ids differ.
+    assert_eq!(
+        broken(|s| s.run.as_mut().unwrap().phase = RunPhase::AwaitingChoice(ChoiceId(9))),
+        ["INV-CHOICE"]
+    );
+    // A choice is pending but the run walks on.
+    assert_eq!(
+        broken(|s| s.run.as_mut().unwrap().phase = RunPhase::Walking),
+        ["INV-CHOICE"]
+    );
+}
+
+// [TEST-010] INV-HP: over max, 0 HP while standing, dead with HP, and a
+// party member carried at 0 HP but not dead.
+#[test]
+fn hp_rows() {
+    assert_eq!(
+        broken(|g| {
+            let u = &mut combat(g).units[0];
+            u.hp = u.hp_max() + 1;
+        }),
+        ["INV-HP"]
+    );
+    assert_eq!(broken(|g| combat(g).units[5].hp = 0), ["INV-HP"]);
+    // Dead at full HP (its threat rows and auras gone, as a death does).
+    assert_eq!(
+        broken(|g| {
+            let c = combat(g);
+            c.units[5].state = UnitState::Dead;
+            c.units[5].auras.clear();
+            c.threat.drop_unit(UnitId(5));
+        }),
+        ["INV-HP"]
+    );
+    assert_eq!(
+        broken(|g| {
+            g.state.run.as_mut().unwrap().party[2].vitals = Some(crate::state::Vitals {
+                hp: 0,
+                hp_max: 100,
+                resource: 0,
+                dead: false,
+            });
+        }),
+        ["INV-HP"]
+    );
+}
+
+// [TEST-010] INV-ATB and INV-RES: a bar or a pool over its max.
+#[test]
+fn atb_and_resource_rows() {
+    let full = content().tuning().combat.atb_full;
+    assert_eq!(broken(|g| combat(g).units[1].atb = full + 1), ["INV-ATB"]);
+    assert_eq!(
+        broken(|g| {
+            let u = &mut combat(g).units[1];
+            u.resource = u.stats.resource_max + 1;
+        }),
+        ["INV-RES"]
+    );
+}
+
+// [TEST-010] INV-THREAT: a row keyed the wrong way round, and a row for a
+// unit that is gone (fled).
+#[test]
+fn threat_rows() {
+    assert_eq!(
+        broken(|g| combat(g).threat.set(UnitId(0), UnitId(5), 10)),
+        ["INV-THREAT"]
+    );
+    assert_eq!(
+        broken(|g| {
+            let c = combat(g);
+            c.threat.set(UnitId(5), UnitId(1), 10);
+            c.units[1].state = UnitState::Fled;
+        }),
+        ["INV-THREAT"]
+    );
+}
+
+// [TEST-010] INV-TERMINATE: a run older than `max_run_ticks`, unless it
+// has finished.
+#[test]
+fn terminate_row() {
+    let max = u64::from(content().tuning().run.max_run_ticks);
+    assert_eq!(
+        broken(|g| {
+            let started = g.state.run.as_ref().unwrap().started_tick;
+            g.state.tick = Tick(started.0 + max + 1);
+        }),
+        ["INV-TERMINATE"]
+    );
+}
+
+// [TEST-010] INV-PARTY5: four members, or four party units in the fight.
+#[test]
+fn party5_rows() {
+    assert_eq!(
+        broken(|g| {
+            g.state.run.as_mut().unwrap().party.pop();
+        }),
+        ["INV-PARTY5"]
+    );
+    assert_eq!(
+        broken(|g| combat(g).units[4].team = Team::Enemy),
+        ["INV-PARTY5"]
+    );
+}
+
+// [TEST-010] INV-IDS in one state: an id at or past its counter, an item
+// held twice, a roster id with no hero.
+#[test]
+fn ids_rows() {
+    assert!(broken(|g| g.state.ids.next_hero = 2).contains(&"INV-IDS"));
+    assert_eq!(
+        broken(|g| {
+            let run = g.state.run.as_mut().unwrap();
+            let item = run.party[1].hero.equipment.values().next().unwrap().clone();
+            run.loot_bag.push(item);
+        }),
+        ["INV-IDS"]
+    );
+    assert_eq!(
+        broken(|g| g.state.guild.as_mut().unwrap().roster.push(HeroId(999))),
+        ["INV-IDS"]
+    );
+}
+
+// [TEST-010] INV-AURA: a combat-scoped aura kept between fights, a fight
+// that outlives its end, and a dead unit still holding a combat aura.
+#[test]
+fn aura_rows() {
+    let db = content();
+    let (combat_aura, key) = db
+        .table::<idle_content::id::kind::Aura>()
+        .iter()
+        .find(|(_, d)| d.scope == AuraScope::Combat)
+        .map(|(k, d)| (d.id.clone(), k))
+        .expect("a combat-scoped aura");
+    let kept: AuraId = combat_aura;
+    assert_eq!(
+        broken(|g| g.state.run.as_mut().unwrap().run_auras.push(RunAura {
+            aura: kept,
+            stacks: 1
+        })),
+        ["INV-AURA"]
+    );
+    assert_eq!(
+        broken(|g| {
+            combat(g).result = Some(crate::combat::unit::FightResult::Victory);
+        }),
+        ["INV-AURA"]
+    );
+    assert_eq!(
+        broken(|g| {
+            let u = &mut combat(g).units[5];
+            u.hp = 0;
+            u.state = UnitState::Dead;
+            u.auras.clear();
+            u.auras.push(AuraInstance {
+                def: key,
+                source: None,
+                stacks: 1,
+                applied_at: Tick::ZERO,
+                expires_at: None,
+                next_tick_at: None,
+                power: Power::default(),
+                absorb_left: 0,
+                triggers: Vec::new(),
+            });
+            // Its threat rows went with it.
+            combat(g).threat.drop_unit(UnitId(5));
+        }),
+        ["INV-AURA"]
+    );
+}
+
+fn step(g: &mut Game, f: impl FnOnce(&mut Game) -> Vec<Event>) -> Vec<&'static str> {
+    let s = g.step_start();
+    let events = f(g);
+    rows(g.check_step(&s, &events))
+}
+
+// [TEST-010] INV-IDS across a step: a counter that goes back, and an item
+// that left the state coming back.
+#[test]
+fn ids_step_rows() {
+    let mut g = in_fight();
+    assert_eq!(
+        step(&mut g, |g| {
+            g.state.ids.next_choice -= 1;
+            vec![]
+        }),
+        ["INV-IDS"]
+    );
+    let mut g = in_fight();
+    let item = g.state.run.as_mut().unwrap().party[1]
+        .hero
+        .equipment
+        .pop_first()
+        .unwrap()
+        .1;
+    assert_eq!(
+        step(&mut g, |g| {
+            g.state.run.as_mut().unwrap().loot_bag.push(item);
+            vec![]
+        }),
+        ["INV-IDS"]
+    );
+}
+
+// [TEST-010] INV-EVENT-REF: a unit, hero, item or choice id the state
+// never held; a unit id outside the fight a `CombatStarted` spawned.
+#[test]
+fn event_ref_rows() {
+    let ev = |kind| Event {
+        tick: Tick::ZERO,
+        seq: 0,
+        kind,
+    };
+    let mut g = in_fight();
+    let fine = vec![ev(EventKind::AtbFilled { unit: UnitId(5) })];
+    assert_eq!(step(&mut g, |_| fine), Vec::<&str>::new());
+    for kind in [
+        EventKind::AtbFilled { unit: UnitId(99) },
+        EventKind::TraitGained {
+            hero: HeroId(999),
+            r#trait: "trait:x".into(),
+        },
+        EventKind::ItemDestroyed {
+            item: ItemInstanceId(999),
+        },
+        EventKind::ChoiceResolved {
+            choice: ChoiceId(999),
+            option: 0,
+            by: crate::events::ResolvedBy::Player,
+        },
+    ] {
+        assert_eq!(step(&mut g, |_| vec![ev(kind)]), ["INV-EVENT-REF"]);
+    }
+    // A unit of no fight: the hub has none.
+    let mut g = hub(1);
+    assert_eq!(
+        step(&mut g, |_| vec![ev(EventKind::AtbFilled {
+            unit: UnitId(0)
+        })]),
+        ["INV-EVENT-REF"]
+    );
+}

@@ -831,6 +831,12 @@
               "type": "string",
               "const": "tuning:run"
             },
+            "max_run_ticks": {
+              "description": "INV-TERMINATE (spec 12 §3.2): an auto-picked run finishes within\nthis many ticks. A test invariant (`Game::check_invariants`), not\nenforced by the sim.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
             "max_steps_between_fights": {
               "type": "integer",
               "format": "uint32",
@@ -915,7 +921,8 @@
             "same_category_divisor",
             "cursed_offer_chance_bp",
             "skip_gold_copper",
-            "target_run_ticks"
+            "target_run_ticks",
+            "max_run_ticks"
           ]
         },
         {

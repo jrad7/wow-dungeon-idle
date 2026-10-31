@@ -144,6 +144,10 @@ pub struct RunTuning {
     pub skip_gold_copper: u64,
     /// Balance target (spec 12), not enforced by the sim.
     pub target_run_ticks: [u32; 2],
+    /// INV-TERMINATE (spec 12 §3.2): an auto-picked run finishes within
+    /// this many ticks. A test invariant (`Game::check_invariants`), not
+    /// enforced by the sim.
+    pub max_run_ticks: u32,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

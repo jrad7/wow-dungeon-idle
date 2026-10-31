@@ -32,7 +32,7 @@
     { "id": "tuning:run",
       "base_chance_bp": 50, "ramp_bp": 25, "cap_chance_bp": 1500, "min_steps_between_fights": 60, "max_steps_between_fights": 180,
       "offer_chance_bp": 3500, "event_after_fight_chance_bp": 1000, "offer_count": 3, "same_category_divisor": 4,
-      "cursed_offer_chance_bp": 2500, "skip_gold_copper": 500, "target_run_ticks": [1800, 3600] },
+      "cursed_offer_chance_bp": 2500, "skip_gold_copper": 500, "target_run_ticks": [1800, 3600], "max_run_ticks": 36000 },
     { "id": "tuning:stat_conversion",
       "groups": {
         "melee_str": { "classes": ["class:warrior", "class:paladin"], "str_to_ap": 200, "agi_to_ap": 0, "agi_to_crit_bp": 25, "agi_to_armor": 2, "sta_to_health": 1000, "int_to_sp": 0, "int_to_mana": 0, "spi_to_regen_bp": 0 },

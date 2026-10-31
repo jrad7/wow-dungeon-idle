@@ -30,11 +30,14 @@ run, guild, progression, loot, policy, offline, save).
   `SYSTEMS` table in spec 03 §3 order (clock, policy, run, hub, autosave;
   `[SIM-010]`) and is a no-op while a choice waits for the player
   (`[SIM-002]`). The systems are stubs until their tasks land.
-  `check_invariants()` (tests and feature `sim-debug`, task 1.2.5) lists
-  the spec 12 §3.2 invariants the state breaks (`invariants::Violation`);
-  so far INV-CHOICE (`RunPhase::AwaitingChoice` and `pending_choice` name
-  the same choice). `just test` enables `sim-debug`, and the property test
-  checks it after every command and tick (`[TEST-010]`).
+  `check_invariants()` (tests and feature `sim-debug`) lists the spec 12
+  §3.2 invariants the state breaks (`invariants::Violation`): INV-HP,
+  INV-ATB, INV-RES, INV-THREAT, INV-TERMINATE (`tuning:run`
+  `max_run_ticks`), INV-PARTY5, INV-IDS, INV-AURA, INV-CHOICE.
+  `step_start()` before a step and `check_step(&start, &events)` after it
+  cover the rows that need the step (INV-IDS across it, INV-EVENT-REF).
+  `just test` enables `sim-debug`, and the property test checks both after
+  every command and tick (`[TEST-010]`).
 - `state` — `GameState` (crate-private fields; ids, guild, run, pending
   choice, settings), `Tick` (`TICK_MS`, `TICKS_PER_SEC`), instance ids
   (`HeroId`, `ItemInstanceId`, `RunId`, `ChoiceId`, `UnitId`) and
