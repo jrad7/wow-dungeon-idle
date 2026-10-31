@@ -1,0 +1,23 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:broken",
+      "name": "X",
+      "level": [
+        5,
+        3
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 1
+      },
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:priest.holy.default",
+      "display": {
+        "display_id": 1
+      }
+    }
+  ]
+}

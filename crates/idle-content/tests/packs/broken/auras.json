@@ -1,0 +1,52 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:broken.fast_tick",
+      "name": "X",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 50,
+      "periodic": {
+        "every_ticks": 5,
+        "effects": [
+          {
+            "damage": {
+              "school": "physical",
+              "kind": "melee",
+              "flat": 1
+            }
+          }
+        ]
+      },
+      "modifiers": [
+        {
+          "absorb": {
+            "amount": 0
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "on": "on_kill",
+          "chance_bp": 20000,
+          "effects": [
+            {
+              "damage": {
+                "school": "physical",
+                "kind": "melee",
+                "flat": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aura:broken.lingering",
+      "name": "X",
+      "kind": "debuff",
+      "scope": "combat"
+    }
+  ]
+}

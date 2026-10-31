@@ -1,0 +1,134 @@
+{
+  "kind": "trait",
+  "items": [
+    {
+      "id": "trait:common_0",
+      "name": "Common 0",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "common_0",
+      "aura": "aura:trait.sturdy"
+    },
+    {
+      "id": "trait:common_1",
+      "name": "Common 1",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "common_1",
+      "aura": "aura:trait.sturdy"
+    },
+    {
+      "id": "trait:common_2",
+      "name": "Common 2",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "common_2",
+      "aura": "aura:trait.sturdy"
+    },
+    {
+      "id": "trait:common_3",
+      "name": "Common 3",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "common_3",
+      "aura": "aura:trait.sturdy"
+    },
+    {
+      "id": "trait:common_4",
+      "name": "Common 4",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "common_4",
+      "aura": "aura:trait.sturdy"
+    },
+    {
+      "id": "trait:common_5",
+      "name": "Common 5",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "common_5",
+      "aura": "aura:trait.sturdy"
+    },
+    {
+      "id": "trait:common_6",
+      "name": "Common 6",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "common_6",
+      "aura": "aura:trait.sturdy"
+    },
+    {
+      "id": "trait:common_7",
+      "name": "Common 7",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "common_7",
+      "aura": "aura:trait.sturdy"
+    },
+    {
+      "id": "trait:rare_0",
+      "name": "Rare 0",
+      "pool": "rare",
+      "gen_weight": 50,
+      "exclusive_group": "rare_0",
+      "aura": "aura:trait.keen"
+    },
+    {
+      "id": "trait:rare_1",
+      "name": "Rare 1",
+      "pool": "rare",
+      "gen_weight": 50,
+      "exclusive_group": "rare_1",
+      "aura": "aura:trait.keen"
+    },
+    {
+      "id": "trait:rare_2",
+      "name": "Rare 2",
+      "pool": "rare",
+      "gen_weight": 50,
+      "exclusive_group": "rare_2",
+      "aura": "aura:trait.keen"
+    },
+    {
+      "id": "trait:rare_3",
+      "name": "Rare 3",
+      "pool": "rare",
+      "gen_weight": 50,
+      "exclusive_group": "rare_3",
+      "aura": "aura:trait.keen"
+    },
+    {
+      "id": "trait:racial.human",
+      "name": "The Human Spirit",
+      "pool": "racial",
+      "gen_weight": 1,
+      "exclusive_group": "racial",
+      "aura": "aura:racial.human"
+    },
+    {
+      "id": "trait:racial.orc",
+      "name": "Blood Fury",
+      "pool": "racial",
+      "gen_weight": 1,
+      "exclusive_group": "racial",
+      "aura": "aura:racial.orc"
+    },
+    {
+      "id": "trait:coward",
+      "name": "Coward",
+      "pool": "common",
+      "gen_weight": 20,
+      "exclusive_group": "nerve",
+      "gambit_inject": {
+        "priority": 1,
+        "condition": {
+          "self_hp_below_bp": {
+            "bp": 1500
+          }
+        },
+        "ability": "basic_attack",
+        "target": "self"
+      }
+    }
+  ]
+}

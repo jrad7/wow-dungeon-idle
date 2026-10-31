@@ -1,0 +1,6 @@
+{
+  "kind": "aura",
+  "items": [
+    { "id": "aura:warn.unused", "name": "Unused", "kind": "buff", "scope": "run" }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:trogg",
+      "name": "Trogg Override",
+      "level": [
+        2,
+        3
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 90,
+        "attack_power": 10
+      },
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.melee_default",
+      "loot": "loot:trogg",
+      "display": {
+        "display_id": 1000
+      }
+    }
+  ]
+}

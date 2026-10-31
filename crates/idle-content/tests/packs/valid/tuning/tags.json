@@ -1,0 +1,26 @@
+{
+  "kind": "tuning",
+  "items": [
+    {
+      "id": "tuning:tags",
+      "known_tags": [
+        "random_gear",
+        "heal",
+        "safe",
+        "cursed"
+      ],
+      "party_groups": [
+        "party_ap",
+        "party_aura",
+        "party_blessing",
+        "party_blessing_2",
+        "party_mark",
+        "party_stamina",
+        "party_intellect",
+        "totem_earth",
+        "totem_water",
+        "totem_air"
+      ]
+    }
+  ]
+}

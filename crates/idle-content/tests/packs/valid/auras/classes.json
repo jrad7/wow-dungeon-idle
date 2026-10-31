@@ -1,0 +1,80 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:warrior.shield_block",
+      "name": "Shield Block",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 50,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:warrior.battle_shout",
+      "name": "Battle Shout",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 1200,
+      "unique_group": "party_ap",
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "attack_power",
+            "amount": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:priest.renew",
+      "name": "Renew",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "heal": {
+              "flat": 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "aura:talent.toughness",
+      "name": "Toughness",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "armor",
+            "amount": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.anticipation",
+      "name": "Anticipation",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "health",
+            "amount": 20
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "valid",
+  "version": 1,
+  "name": "Valid test pack",
+  "min_sim_version": 1,
+  "description": "Smallest pack that passes validate --strict (idle-content tests)."
+}

@@ -1,0 +1,64 @@
+{
+  "kind": "class",
+  "items": [
+    {
+      "id": "class:priest",
+      "name": "Priest",
+      "resource": "mana",
+      "armor_proficiency": [
+        "cloth"
+      ],
+      "weapon_proficiency": [
+        "staff",
+        "mace",
+        "wand"
+      ],
+      "basic_attack": "ability:priest.wand",
+      "color": "FFFFFF",
+      "base_stats": [
+        {
+          "level": 1,
+          "stats": {
+            "health": 50,
+            "resource_max": 1000,
+            "attack_power": 24,
+            "armor": 40
+          }
+        },
+        {
+          "level": 2,
+          "stats": {
+            "health": 65,
+            "resource_max": 1000,
+            "attack_power": 28,
+            "armor": 40
+          }
+        },
+        {
+          "level": 3,
+          "stats": {
+            "health": 80,
+            "resource_max": 1000,
+            "attack_power": 32,
+            "armor": 40
+          }
+        }
+      ],
+      "specs": [
+        {
+          "id": "spec:priest.holy",
+          "name": "Holy",
+          "role": "healer",
+          "kit": [
+            "ability:priest.lesser_heal",
+            "ability:priest.flash_heal",
+            "ability:priest.renew",
+            "ability:priest.smite"
+          ],
+          "gambits": "gambit:priest.holy.default",
+          "gen_weight": 100
+        }
+      ]
+    }
+  ]
+}

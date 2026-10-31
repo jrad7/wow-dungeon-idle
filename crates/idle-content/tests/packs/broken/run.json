@@ -1,0 +1,14 @@
+{
+  "kind": "boon",
+  "items": [
+    {
+      "id": "boon:broken.cursed",
+      "name": "X",
+      "icon": "X",
+      "category": "cursed",
+      "aura": "aura:boon.might",
+      "weight": 1,
+      "max_stacks": 2
+    }
+  ]
+}

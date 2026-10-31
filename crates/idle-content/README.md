@@ -32,9 +32,33 @@ errors; partial loads are never returned.
   `for_each_file_schema` / `manifest_schema` (`[CONTENT-022]`),
   `PackManifest` (`pack.json`).
 
+## Surface (task 1.1.2)
+
+- `load` — `load_dir`, `load_dirs` (layered packs, `[CONTENT-003]`),
+  `load_bytes` (wasm: fetched files), `load_layers` (`PackSource`s), all
+  `-> Result<ContentDb, Vec<ContentError>>`. Parse → index (`overrides/`
+  beats `generated/`, `[CONTENT-002]`) → resolve references → invariants →
+  freeze. Any error rejects the whole load and every error is returned
+  (`[ARCH-011]`). Skips `pack.json`, non-`.json` files, `generated/spawns/`,
+  and `kind: path` files (`[CONTENT-001]`). `SIM_VERSION` gates
+  `pack.json` `min_sim_version`.
+- `error` — `ContentError { severity, file, id, field, message }`,
+  `Severity::{Error, Warning}` (`[CONTENT-020]`, `[CONTENT-023]`).
+- `key` — `Key<K>` dense `u32` handles (`AbilityKey`, `CreatureKey`, …) in
+  sorted id order, no serde (`[DOM-002]`, `[DOM-031]`).
+- `db` — `ContentDb` (immutable; share via `Arc`, `[CONTENT-021]`):
+  `table::<K>()`, `get(key)`, `key(&id)`, `by_id(&id)`, `spec_class`,
+  `tuning()` (all eight `tuning:*` tables), `packs()`, `content_hash()`
+  (blake3 over canonical JSON, ignoring each item's `source`/`notes`),
+  `warnings()`.
+- `refs` (private) lists every `Id<K>` field of every `*Def`; a new
+  reference field must be added there. `validate` (private) holds the
+  content invariants of specs 04–09, 11, 13.
+- `guild::is_valid_name` — spec 07 §3.2 name rule (shared with the sim).
+
 Tests: `tests/round_trip.rs` round-trips one fixture per kind
 (`tests/fixtures/<kind>.json`, which together use every closed-set variant)
-and checks id, kind, unknown-field, and float rejection.
-
-Status: types and schemas (1.1.1). The loader/validator (`load_dir`,
-`load_bytes`, keys, `ContentDb`) arrives in 1.1.2.
+and checks id, kind, unknown-field, and float rejection. `tests/loader.rs`
+loads `tests/packs/valid/` (the smallest strict-clean pack), layers
+`tests/packs/broken/` over it and requires exactly the listed errors, and
+covers overrides, layering, keys, and hash stability.

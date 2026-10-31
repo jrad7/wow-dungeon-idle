@@ -8,7 +8,13 @@ use std::process::ExitCode;
 use anyhow::{Context, Result, bail};
 
 const USAGE: &str = "usage: idle-headless <subcommand>
-  schema [--out DIR]   write one JSON Schema per content kind (default: schemas/)";
+  schema [--out DIR]               write one JSON Schema per content kind (default: schemas/)
+  validate [--strict] PACK_DIR...  load and validate content packs, later packs layered over earlier";
+
+/// `validate` exit codes ([CONTENT-020], [CONTENT-023]): success, content
+/// errors (or warnings under `--strict`), bad usage.
+const EXIT_INVALID: u8 = 1;
+const EXIT_USAGE: u8 = 2;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -18,13 +24,14 @@ fn main() -> ExitCode {
             Ok(())
         }
         Some("schema") => schema(&args[1..]),
+        Some("validate") => return validate(&args[1..]),
         Some(cmd) => {
             eprintln!("idle-headless: unknown subcommand `{cmd}`\n{USAGE}");
-            return ExitCode::from(2);
+            return ExitCode::from(EXIT_USAGE);
         }
         None => {
             eprintln!("{USAGE}");
-            return ExitCode::from(2);
+            return ExitCode::from(EXIT_USAGE);
         }
     };
     match result {
@@ -64,6 +71,56 @@ fn schema(args: &[String]) -> Result<()> {
         out.display()
     );
     Ok(())
+}
+
+/// `validate [--strict] PACK_DIR...`: prints every error and warning, then a
+/// summary. Exit 0 if the pack loads (and, with `--strict`, has no
+/// warnings), 1 otherwise, 2 on bad usage ([CONTENT-020], [CONTENT-023]).
+fn validate(args: &[String]) -> ExitCode {
+    let strict = args.iter().any(|a| a == "--strict");
+    let dirs: Vec<&Path> = args
+        .iter()
+        .filter(|a| *a != "--strict")
+        .map(Path::new)
+        .collect();
+    if dirs.is_empty() || dirs.iter().any(|d| d.to_string_lossy().starts_with('-')) {
+        eprintln!("validate: expected `[--strict] PACK_DIR...`\n{USAGE}");
+        return ExitCode::from(EXIT_USAGE);
+    }
+    match idle_content::load_dirs(&dirs) {
+        Ok(db) => {
+            for w in db.warnings() {
+                println!("{w}");
+            }
+            let warnings = db.warnings().len();
+            let packs: Vec<String> = db
+                .packs()
+                .iter()
+                .map(|p| format!("{} v{}", p.id, p.version))
+                .collect();
+            println!(
+                "ok: {} ({warnings} warning(s)), content hash {}",
+                packs.join(" + "),
+                db.content_hash()
+            );
+            if strict && warnings > 0 {
+                println!("failed: --strict treats warnings as errors");
+                return ExitCode::from(EXIT_INVALID);
+            }
+            ExitCode::SUCCESS
+        }
+        Err(list) => {
+            for e in &list {
+                println!("{e}");
+            }
+            let errors = list.iter().filter(|e| e.is_error()).count();
+            println!(
+                "failed: {errors} error(s), {} warning(s)",
+                list.len() - errors
+            );
+            ExitCode::from(EXIT_INVALID)
+        }
+    }
 }
 
 fn write_json(path: &Path, value: &impl serde::Serialize) -> Result<()> {

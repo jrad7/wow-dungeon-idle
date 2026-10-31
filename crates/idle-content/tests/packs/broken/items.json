@@ -1,0 +1,30 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:broken.shield",
+      "name": "X",
+      "icon": "X",
+      "quality": "common",
+      "slot_kind": "main_hand_only",
+      "armor_type": "shield",
+      "max_stack": 5
+    },
+    {
+      "id": "item:broken.ring",
+      "name": "X",
+      "icon": "X",
+      "quality": "common",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 40,
+      "sell_price_copper": 10,
+      "buy_price_copper": 5,
+      "tags": [
+        "random_gear",
+        "shiny"
+      ]
+    }
+  ]
+}

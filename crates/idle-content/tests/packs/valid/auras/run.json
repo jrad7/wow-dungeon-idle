@@ -1,0 +1,58 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:boon.might",
+      "name": "Might",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boon.frailty",
+      "name": "Frailty",
+      "kind": "debuff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:modifier.fortified",
+      "name": "Fortified",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 12000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:event.blessing",
+      "name": "Shrine Blessing",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 500
+          }
+        }
+      ]
+    }
+  ]
+}

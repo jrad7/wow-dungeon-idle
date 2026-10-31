@@ -1,0 +1,26 @@
+{
+  "kind": "event",
+  "items": [
+    {
+      "id": "event:broken",
+      "name": "X",
+      "text": "X",
+      "options": [
+        {
+          "label": "Only",
+          "requirement": {
+            "party_has_role": "tank"
+          },
+          "outcomes": [
+            {
+              "weight": 0,
+              "do": [
+                "nothing"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:broken.crowd",
+      "units": [
+        {
+          "creature": "creature:trogg"
+        },
+        {
+          "creature": "creature:trogg"
+        },
+        {
+          "creature": "creature:trogg"
+        },
+        {
+          "creature": "creature:trogg"
+        },
+        {
+          "creature": "creature:trogg"
+        },
+        {
+          "creature": "creature:trogg"
+        },
+        {
+          "creature": "creature:trogg"
+        }
+      ]
+    }
+  ]
+}

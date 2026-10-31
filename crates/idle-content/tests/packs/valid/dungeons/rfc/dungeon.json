@@ -1,0 +1,71 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:rfc",
+      "name": "Ragefire Chasm",
+      "tier": 1,
+      "level_range": [
+        1,
+        3
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "World/wmo/Dungeon/LavaDungeon/LavaDungeon.wmo",
+        "map_id": 389
+      },
+      "zones": [
+        "tunnels"
+      ],
+      "pack_table": [
+        {
+          "pack": "pack:rfc.troggs",
+          "weight": 10,
+          "zones": [
+            "tunnels"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:shrine",
+          "weight": 10
+        }
+      ],
+      "segments": [
+        {
+          "id": "entry",
+          "zone": "tunnels",
+          "length_ticks": 200,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "boss_approach",
+          "zone": "tunnels",
+          "length_ticks": 40,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfc.boss"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "tunnels",
+          "length_ticks": 30,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:rfc.clear",
+      "clear_guild_xp": 100,
+      "wipe_guild_xp": 20,
+      "clear_at_node": 1,
+      "path": "path.json"
+    }
+  ]
+}

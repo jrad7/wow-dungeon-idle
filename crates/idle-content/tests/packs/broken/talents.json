@@ -1,0 +1,16 @@
+{
+  "kind": "talent",
+  "items": [
+    {
+      "id": "talent:broken",
+      "spec": "spec:warrior.protection",
+      "tier": 7,
+      "name": "X",
+      "icon": "X",
+      "description": "X",
+      "grant": {
+        "aura": "aura:boon.might"
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:rfc",
+      "name": "Ragefire Chasm",
+      "tier": 1,
+      "level_range": [
+        1,
+        3
+      ],
+      "factions": [
+        "horde"
+      ],
+      "interior": {
+        "wmo": "X",
+        "map_id": 389
+      },
+      "zones": [
+        "tunnels"
+      ],
+      "pack_table": [
+        {
+          "pack": "pack:rfc.troggs",
+          "weight": 0,
+          "zones": [
+            "tunnels"
+          ]
+        }
+      ],
+      "segments": [
+        {
+          "id": "exit",
+          "zone": "tunnels",
+          "length_ticks": 30,
+          "node": "exit"
+        },
+        {
+          "id": "boss",
+          "zone": "lava",
+          "length_ticks": 40,
+          "node": {
+            "boss": [
+              "pack:rfc.troggs"
+            ]
+          }
+        }
+      ],
+      "clear_loot": "loot:rfc.clear",
+      "clear_guild_xp": 1,
+      "wipe_guild_xp": 1,
+      "clear_at_node": 0
+    }
+  ]
+}

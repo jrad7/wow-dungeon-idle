@@ -1,0 +1,68 @@
+{
+  "kind": "class",
+  "items": [
+    {
+      "id": "class:warrior",
+      "name": "Warrior",
+      "resource": "rage",
+      "armor_proficiency": [
+        "cloth",
+        "leather",
+        "mail",
+        "plate",
+        "shield"
+      ],
+      "weapon_proficiency": [
+        "sword",
+        "axe",
+        "mace"
+      ],
+      "basic_attack": "ability:warrior.attack",
+      "color": "C79C6E",
+      "base_stats": [
+        {
+          "level": 1,
+          "stats": {
+            "health": 60,
+            "resource_max": 1000,
+            "attack_power": 24,
+            "armor": 40
+          }
+        },
+        {
+          "level": 2,
+          "stats": {
+            "health": 75,
+            "resource_max": 1000,
+            "attack_power": 28,
+            "armor": 40
+          }
+        },
+        {
+          "level": 3,
+          "stats": {
+            "health": 90,
+            "resource_max": 1000,
+            "attack_power": 32,
+            "armor": 40
+          }
+        }
+      ],
+      "specs": [
+        {
+          "id": "spec:warrior.protection",
+          "name": "Protection",
+          "role": "tank",
+          "kit": [
+            "ability:warrior.heroic_strike",
+            "ability:warrior.taunt",
+            "ability:warrior.shield_block",
+            "ability:warrior.battle_shout"
+          ],
+          "gambits": "gambit:warrior.protection.default",
+          "gen_weight": 100
+        }
+      ]
+    }
+  ]
+}

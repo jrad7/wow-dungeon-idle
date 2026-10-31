@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::combat::Gambit;
 use crate::common::{Faction, Resource, Role, Source};
 use crate::id::{AuraId, ClassId, NamesId, RaceId, TraitId};
+use crate::tuning::NameRules;
 
 /// Exclusive upper bounds of each appearance field (presentation-only ids).
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq, Default)]
@@ -112,4 +113,17 @@ pub struct NamesDef {
     pub source: Option<Source>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notes: Option<String>,
+}
+
+/// Hero/guild name rules (spec 07 §3.2, `[GUILD-002]`): `rules.min..=max`
+/// characters, letters only plus at most one `'` or `-`, never at either end.
+pub fn is_valid_name(name: &str, rules: &NameRules) -> bool {
+    let chars: Vec<char> = name.chars().collect();
+    let len_ok = (usize::from(rules.min)..=usize::from(rules.max)).contains(&chars.len());
+    let punct = |c: &char| *c == '\'' || *c == '-';
+    len_ok
+        && chars.iter().all(|c| c.is_alphabetic() || punct(c))
+        && chars.iter().filter(|c| punct(c)).count() <= 1
+        && !chars.first().is_some_and(punct)
+        && !chars.last().is_some_and(punct)
 }

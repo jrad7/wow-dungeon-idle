@@ -1,0 +1,12 @@
+{
+  "kind": "modifier",
+  "items": [
+    {
+      "id": "modifier:fortified",
+      "name": "Fortified",
+      "icon": "Spell_Holy_DevotionAura",
+      "on_enemies": "aura:modifier.fortified",
+      "reward_mult_bp": 12000
+    }
+  ]
+}

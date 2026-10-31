@@ -1,0 +1,49 @@
+{
+  "kind": "tuning",
+  "items": [
+    {
+      "id": "tuning:combat",
+      "atb_full": 10000,
+      "atb_base_fill": 333,
+      "atb_speed_min_bp": 2500,
+      "atb_speed_max_bp": 30000,
+      "party_atb_start_bp": 5000,
+      "enemy_atb_start_bp": 0,
+      "atb_jitter_bp": 1000,
+      "variance_bp": 1000,
+      "crit_cap_bp": 7500,
+      "crit_mult_bp": {
+        "melee": 20000,
+        "ranged": 20000,
+        "spell": 15000,
+        "heal": 15000
+      },
+      "armor_k_base": 400,
+      "armor_k_per_level": 85,
+      "role_threat_bp": {
+        "tank": 13000,
+        "healer": 10000,
+        "dps": 10000
+      },
+      "heal_threat_bp": 5000,
+      "taunt_threat_bp": 11000,
+      "taunt_ticks": 30,
+      "mana_regen_base_bp": 10,
+      "rage_max": 1000,
+      "rage_start": 0,
+      "rage_per_damage_dealt_bp": 750,
+      "rage_per_damage_taken_bp": 1250,
+      "rage_level_norm": 20,
+      "energy_max": 1000,
+      "energy_per_tick": 34,
+      "post_combat_restore_hp_bp": 10000,
+      "post_combat_restore_resource_bp": 10000,
+      "resurrect_hp_bp": 5000,
+      "resurrect_resource_bp": 5000,
+      "trigger_recursion_max": 2,
+      "effect_nesting_max": 3,
+      "aura_instance_cap_per_unit": 32,
+      "periodic_min_every_ticks": 10
+    }
+  ]
+}

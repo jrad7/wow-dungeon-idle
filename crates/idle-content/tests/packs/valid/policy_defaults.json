@@ -1,0 +1,68 @@
+{
+  "kind": "policy",
+  "items": [
+    {
+      "id": "policy:boon_pick",
+      "choice": "boon_pick",
+      "rules": [
+        {
+          "prefer": "first_option"
+        }
+      ]
+    },
+    {
+      "id": "policy:event_decision",
+      "choice": "event_decision",
+      "rules": [
+        {
+          "prefer": "first_option"
+        }
+      ]
+    },
+    {
+      "id": "policy:vendor",
+      "choice": "vendor",
+      "rules": [
+        {
+          "prefer": "first_option"
+        }
+      ]
+    },
+    {
+      "id": "policy:starter_trait",
+      "choice": "starter_trait",
+      "rules": [
+        {
+          "prefer": "first_option"
+        }
+      ]
+    },
+    {
+      "id": "policy:invite",
+      "choice": "invite",
+      "rules": [
+        {
+          "prefer": "first_option"
+        }
+      ]
+    },
+    {
+      "id": "policy:offline_recruit",
+      "choice": "offline_recruit",
+      "rules": [
+        {
+          "prefer": "first_option"
+        }
+      ]
+    },
+    {
+      "id": "policy:talent_pick",
+      "choice": "talent_pick",
+      "rules": [
+        {
+          "prefer": "first_option"
+        }
+      ]
+    }
+  ]
+}

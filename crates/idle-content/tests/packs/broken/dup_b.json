@@ -1,0 +1,25 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:broken.dup",
+      "name": "X",
+      "icon": "X",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 1
+          }
+        }
+      ]
+    }
+  ]
+}

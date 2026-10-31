@@ -1,0 +1,439 @@
+//! Loader and validator: spec 09 §3, §5, §9 and the content invariants of
+//! specs 04–08, 11, 13. Packs live in `tests/packs/`: `valid/` passes
+//! `--strict`; `broken/` and `warn/` are layered over it.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use idle_content::id::{CreatureId, SpecId};
+use idle_content::{
+    ContentDb, ContentError, PackSource, Severity, load_bytes, load_dir, load_dirs, load_layers,
+};
+
+fn pack(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/packs")
+        .join(name)
+}
+
+/// Every file of a pack directory as `(relative path, bytes)`, sorted.
+fn read_pack(name: &str) -> BTreeMap<String, Vec<u8>> {
+    fn walk(root: &Path, dir: &Path, out: &mut BTreeMap<String, Vec<u8>>) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                walk(root, &path, out);
+            } else {
+                let rel = path
+                    .strip_prefix(root)
+                    .unwrap()
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                out.insert(rel, std::fs::read(&path).unwrap());
+            }
+        }
+    }
+    let mut out = BTreeMap::new();
+    walk(&pack(name), &pack(name), &mut out);
+    out
+}
+
+fn load_files(files: &BTreeMap<String, Vec<u8>>) -> Result<ContentDb, Vec<ContentError>> {
+    let list: Vec<(&str, &[u8])> = files
+        .iter()
+        .map(|(p, b)| (p.as_str(), b.as_slice()))
+        .collect();
+    load_bytes(&list)
+}
+
+fn valid() -> ContentDb {
+    match load_dir(pack("valid")) {
+        Ok(db) => db,
+        Err(errors) => panic!("valid pack failed:\n{}", lines(&errors).join("\n")),
+    }
+}
+
+fn lines(list: &[ContentError]) -> Vec<String> {
+    list.iter().map(ToString::to_string).collect()
+}
+
+fn errors_of(result: Result<ContentDb, Vec<ContentError>>) -> Vec<String> {
+    match result {
+        Ok(_) => panic!("expected the load to fail"),
+        Err(list) => lines(&list),
+    }
+}
+
+/// Edits one JSON file of the valid pack in memory.
+fn with_edit(
+    files: &mut BTreeMap<String, Vec<u8>>,
+    path: &str,
+    edit: impl FnOnce(&mut serde_json::Value),
+) {
+    let mut v: serde_json::Value = serde_json::from_slice(&files[path]).unwrap();
+    edit(&mut v);
+    files.insert(path.to_owned(), serde_json::to_vec_pretty(&v).unwrap());
+}
+
+// [CONTENT-023] [CONTENT-001] the valid pack loads with zero warnings;
+// README.md, generated/spawns/, and the `kind: path` file (with floats) are
+// skipped.
+#[test]
+fn valid_pack_loads_strict_clean() {
+    let db = valid();
+    assert_eq!(lines(db.warnings()), Vec::<String>::new());
+    assert_eq!(db.packs().len(), 1);
+    assert_eq!(db.packs()[0].id, "valid");
+}
+
+// [DOM-002] keys are dense per kind, in sorted id order, and resolve back.
+#[test]
+fn keys_are_dense_and_sorted() {
+    let db = valid();
+    let traits = db.table::<idle_content::id::kind::Trait>();
+    let ids: Vec<&str> = traits.ids().collect();
+    let mut sorted = ids.clone();
+    sorted.sort_unstable();
+    assert_eq!(ids, sorted);
+    for (i, (key, def)) in traits.iter().enumerate() {
+        assert_eq!(key.index() as usize, i);
+        assert_eq!(traits.key(&def.id), Some(key));
+        assert_eq!(traits.id_of(key), def.id.as_str());
+    }
+    assert!(db.key(&CreatureId::new("creature:nope").unwrap()).is_none());
+}
+
+// [DOM-002] specs inline in classes are indexed as their own kind.
+#[test]
+fn specs_are_indexed_with_their_class() {
+    let db = valid();
+    let spec = db.key(&SpecId::new("spec:priest.holy").unwrap()).unwrap();
+    let class = db.spec_class(spec);
+    assert_eq!(
+        db.table::<idle_content::id::kind::Class>().id_of(class),
+        "class:priest"
+    );
+    assert_eq!(db.get(spec).name, "Holy");
+    assert_eq!(db.table::<idle_content::id::kind::Spec>().len(), 2);
+}
+
+// [CONTENT-002] an overrides/ definition replaces the generated/ one.
+#[test]
+fn overrides_beat_generated() {
+    let db = valid();
+    let trogg = db
+        .by_id(&CreatureId::new("creature:trogg").unwrap())
+        .unwrap();
+    assert_eq!(trogg.name, "Trogg Override");
+    assert_eq!(trogg.stats.health, 90);
+}
+
+// [CONTENT-002] two generated/ (or authored) definitions of one id are an
+// error; an override of an authored definition is an error.
+#[test]
+fn other_collisions_are_errors() {
+    let mut files = read_pack("valid");
+    let gen_creatures = files["generated/creatures/rfc.json"].clone();
+    files.insert("generated/creatures/copy.json".into(), gen_creatures);
+    let errs = errors_of(load_files(&files));
+    assert!(
+        errs.iter()
+            .any(|e| e.contains("creature:rfc_boss: defined more than once")),
+        "{errs:#?}"
+    );
+}
+
+// [CONTENT-003] a later pack replaces an earlier one's definition by id.
+#[test]
+fn later_packs_override_earlier() {
+    let base = read_pack("valid");
+    let base_list: Vec<(&str, &[u8])> = base
+        .iter()
+        .map(|(p, b)| (p.as_str(), b.as_slice()))
+        .collect();
+    let tweak_manifest =
+        br#"{ "id": "tweaks", "version": 1, "name": "Tweaks", "min_sim_version": 1 }"#;
+    let tweak_boon = br#"{ "kind": "boon", "items": [
+        { "id": "boon:might", "name": "Greater Might", "icon": "X", "category": "offense", "aura": "aura:boon.might", "weight": 999 } ] }"#;
+    let tweaks: Vec<(&str, &[u8])> =
+        vec![("pack.json", tweak_manifest), ("boons.json", tweak_boon)];
+    let db = load_layers(&[
+        PackSource {
+            name: "base",
+            files: &base_list,
+        },
+        PackSource {
+            name: "tweaks",
+            files: &tweaks,
+        },
+    ])
+    .unwrap();
+    let might = db
+        .by_id(&idle_content::id::BoonId::new("boon:might").unwrap())
+        .unwrap();
+    assert_eq!((might.name.as_str(), might.weight), ("Greater Might", 999));
+    assert_eq!(
+        db.packs().iter().map(|p| p.id.as_str()).collect::<Vec<_>>(),
+        ["valid", "tweaks"]
+    );
+    assert_ne!(db.content_hash(), valid().content_hash());
+}
+
+/// Every diagnostic `broken/` layered over `valid/` must produce, as a
+/// prefix of its `Display` line.
+const BROKEN: &[&str] = &[
+    "error: broken/pack.json: min_sim_version: pack needs sim version 99, this build is 1",
+    "error: broken/parse/abilities.json: ability:broken.float: effects[0].damage.flat: invalid type: floating point `1.5`, expected i32",
+    "error: broken/parse/abilities.json: ability:broken.unknown_field: colour: unknown field `colour`",
+    "error: broken/parse/abilities.json: aura:broken.wrong_kind: id: `aura:broken.wrong_kind` has kind `aura`, expected `ability`",
+    "error: broken/parse/auras.json: aura:broken.unparsable: max_stacks: invalid value: integer `-1`, expected u8",
+    "error: broken/parse/bad_json.json: invalid JSON: EOF while parsing a list at line 2 column 0",
+    "error: broken/parse/extra_field.json: comment: unknown top-level field `comment`; expected `kind` and `items`",
+    "error: broken/parse/unknown_kind.json: kind: unknown content kind `widget`",
+    "error: broken/dup_a.json: ability:broken.dup: defined more than once: broken/dup_a.json, broken/dup_b.json",
+    "error: broken/overrides/abilities.json: ability:broken.overridden: overrides/ may only replace a generated/ definition; also defined in broken/authored.json",
+    "error: valid/classes/priest.json: class:priest: specs[0].id: spec `spec:priest.holy` is also defined by class:broken",
+    "error: broken/refs.json: boon:broken.missing: aura: `aura:nope` does not exist",
+    "error: broken/classes.json: class:broken: basic_attack: basic attack `ability:broken.empty` must have no cost, cast time, or cooldown and exactly one damage effect [ABIL-031]",
+    "error: broken/classes.json: class:broken: base_stats: no row for level(s) 3 (rows must cover 1..=3)",
+    "error: broken/classes.json: class:broken: base_stats: health drops from 50 at level 1 to 40 at level 2",
+    "error: broken/classes.json: spec:broken.dps: must match exactly one tuning:stat_conversion group (by spec, else by class); matches none [COMBAT-010]",
+    "error: broken/classes.json: spec:broken.dps: gambits: gambit:priest.holy.default gambits[0] uses `ability:priest.flash_heal`, which this unit cannot use (not in its kit, talents, or basic attack)",
+    "error: broken/classes.json: spec:broken.dps: gambits: gambit:priest.holy.default gambits[1] uses `ability:priest.lesser_heal`, which this unit cannot use (not in its kit, talents, or basic attack)",
+    "error: broken/classes.json: spec:broken.dps: gambits: gambit:priest.holy.default gambits[2] uses `ability:priest.renew`, which this unit cannot use (not in its kit, talents, or basic attack)",
+    "error: broken/classes.json: spec:broken.dps: gambits: gambit:priest.holy.default gambits[3] uses `ability:priest.smite`, which this unit cannot use (not in its kit, talents, or basic attack)",
+    "error: broken/classes.json: spec:broken.dps: kit: kit has 1 abilities; needs 4..=7 [ABIL-040]",
+    "error: broken/classes.json: spec:priest.holy: kit: kit has 0 abilities; needs 4..=7 [ABIL-040]",
+    "error: broken/classes.json: spec:priest.holy: kit: 0 kit abilities unlock at level 1; exactly one must [ABIL-040]",
+    "error: broken/classes.json: spec:priest.holy: kit: a healer kit needs at least 2 direct heals (single-ally target, heal effect); has 0 [ABIL-040]",
+    "error: broken/abilities.json: ability:broken.deep: effects[0]: chance/conditional nested deeper than 3 [ABIL-013]",
+    "error: broken/abilities.json: ability:broken.empty: effects: an ability needs at least one effect",
+    "error: broken/abilities.json: ability:broken.empty: cast_ticks: 200 > 100",
+    "error: broken/auras.json: aura:broken.fast_tick: periodic.every_ticks: 5 < tuning:combat periodic_min_every_ticks (10)",
+    "error: broken/auras.json: aura:broken.fast_tick: modifiers[0].absorb.amount: must be > 0",
+    "error: broken/auras.json: aura:broken.fast_tick: triggers[0].chance_bp: must be in 0..=10000",
+    "warning: broken/auras.json: aura:broken.lingering: duration_ticks: combat-scoped aura with no duration and no on_hp_below_bp/absorb to end it",
+    "error: broken/gambits.json: gambit:broken.list: gambits[0].condition: condition nested deeper than 3 (spec 04 §4.1)",
+    "warning: broken/gambits.json: gambit:broken.list: gambits[1].priority: priority 1 is also used by gambits[0]",
+    "error: broken/races.json: race:broken: allowed_classes: a race needs at least one class",
+    "error: broken/races.json: race:broken: racial_trait: every race has exactly one racial trait (spec 07 §5.1)",
+    "error: broken/names.json: names:broken: by_gender[0]: 2 names; each list needs at least 40",
+    "error: broken/names.json: names:broken: by_gender[0][1]: `Bad1` is not a valid hero name (spec 07 §3.2)",
+    "error: broken/traits.json: trait:broken: a trait needs an `aura` or a `gambit_inject`",
+    "error: broken/traits.json: trait:broken: gen_weight: must be > 0",
+    "error: broken/traits.json: trait:broken: exclusive_group: must not be empty",
+    "error: broken/run.json: boon:broken.cursed: downside: a cursed boon needs a downside",
+    "error: broken/run.json: boon:broken.cursed: max_stacks: must be 1 when `stackable` is false",
+    "error: broken/modifiers.json: modifier:broken: needs `on_party` or `on_enemies`",
+    "error: broken/modifiers.json: modifier:broken: reward_mult_bp: must be >= 10000",
+    "error: broken/talents.json: talent:broken: tier: tier 7 is not in tuning:progression talent_tiers",
+    "error: broken/talents.json: talent:broken: tier: spec:warrior.protection has 1 talent(s) at tier 7; each tier offers 2-3",
+    "error: broken/policy.json: policy:broken: rules: needs at least one rule [SIM-041]",
+    "error: valid/policy_defaults.json: policy:vendor: choice: policy:broken already covers this choice kind",
+    "error: broken/dungeon.json: dungeon:rfc: segments: exactly one segment ends in `exit`, and it is the last",
+    "error: broken/dungeon.json: dungeon:rfc: segments[1].zone: zone `lava` is not declared in `zones`",
+    "error: broken/dungeon.json: dungeon:rfc: segments[1].encounters: a boss segment is an approach: set `encounters: false` (spec 06 §5.1)",
+    "error: broken/dungeon.json: dungeon:rfc: segments[1].node.boss: a boss sequence has 2-3 packs (spec 13 §7.3)",
+    "error: broken/dungeon.json: dungeon:rfc: segments[1].node.boss: boss pack `pack:rfc.troggs` has no boss-classified creature (spec 13 §7.3)",
+    "error: broken/dungeon.json: dungeon:rfc: pack_table[0].weight: must be > 0",
+    "error: broken/dungeon.json: dungeon:rfc: pack_table: zone `lava` has encounter segments but no pack",
+    "error: broken/dungeon.json: dungeon:rfc: clear_at_node: segment 0 has no boss node (spec 13 §7.3)",
+    "error: broken/packs.json: pack:broken.crowd: units: 7 units; a pack has 1-6",
+    "error: broken/events.json: event:broken: options: 1 options; an event has 2-3",
+    "error: broken/events.json: event:broken: options: at least one option must have no requirement, so the choice always resolves",
+    "error: broken/events.json: event:broken: options[0].outcomes[0].weight: must be > 0",
+    "error: broken/creatures.json: creature:broken: level: min level is above max level",
+    "error: broken/creatures.json: creature:broken: gambits: gambit:priest.holy.default gambits[0] uses `ability:priest.flash_heal`, which this unit cannot use (not in its kit, talents, or basic attack)",
+    "error: broken/creatures.json: creature:broken: gambits: gambit:priest.holy.default gambits[1] uses `ability:priest.lesser_heal`, which this unit cannot use (not in its kit, talents, or basic attack)",
+    "error: broken/creatures.json: creature:broken: gambits: gambit:priest.holy.default gambits[2] uses `ability:priest.renew`, which this unit cannot use (not in its kit, talents, or basic attack)",
+    "error: broken/creatures.json: creature:broken: gambits: gambit:priest.holy.default gambits[3] uses `ability:priest.smite`, which this unit cannot use (not in its kit, talents, or basic attack)",
+    "warning: broken/creatures.json: creature:broken: loot: creature has no loot table",
+    "error: broken/loot.json: loot:broken.a: entries[1]: exactly one of `item` and `reference`",
+    "error: broken/loot.json: loot:broken.a: entries[1].chance_bp: must be <= 10000",
+    "error: broken/loot.json: loot:broken.a: entries[1].count: needs 1 <= min <= max",
+    "error: broken/loot.json: loot:broken.a: entries: loot references form a cycle",
+    "error: broken/items.json: item:broken.ring: weapon_type: only weapon slots (and off_hand) take a weapon_type",
+    "error: broken/items.json: item:broken.ring: sell_price_copper: sells for more than it costs",
+    "error: broken/items.json: item:broken.ring: required_level: random_gear item at level 40 falls in no tuning:loot random_gear_bands band",
+    "error: broken/items.json: item:broken.shield: armor_type: a shield goes in `off_hand`",
+    "error: broken/items.json: item:broken.shield: weapon_type: a weapon slot needs a weapon_type",
+    "error: broken/items.json: item:broken.shield: max_stack: equipment does not stack; only usable items may have max_stack > 1",
+    "error: broken/tuning.json: tuning:run: min_steps_between_fights: must be < max_steps_between_fights",
+    "error: broken/tuning.json: tuning:run: cap_chance_bp: must be <= 10000",
+    "error: broken/tuning.json: tuning:run: offer_count: must be >= 2",
+    "error: broken/tuning.json: tuning:save: offline_cap_hours_default: must be in 1..=168",
+    "error: broken/tuning.json: tuning:save: autosave_interval_ticks: must be >= 100",
+    "warning: broken/items.json: item:broken.ring: tags[1]: tag `shiny` is not in tuning:tags known_tags [CONTENT-013]",
+    "warning: broken/auras.json: aura:broken.fast_tick: aura is not used by anything",
+    "warning: broken/auras.json: aura:broken.lingering: aura is not used by anything",
+];
+
+// [ARCH-011] [CONTENT-020] a pack with deliberate errors is rejected whole,
+// and every error is reported with file, id, field, and message; nothing
+// else is reported.
+#[test]
+fn broken_pack_reports_every_error() {
+    let errs = errors_of(load_dirs(&[&pack("valid"), &pack("broken")]));
+    let mut unmatched: Vec<&String> = errs.iter().collect();
+    let mut missing = Vec::new();
+    for want in BROKEN {
+        match unmatched.iter().position(|got| got.starts_with(want)) {
+            Some(i) => {
+                unmatched.remove(i);
+            }
+            None => missing.push(*want),
+        }
+    }
+    assert!(
+        missing.is_empty() && unmatched.is_empty(),
+        "missing: {missing:#?}\nunexpected: {unmatched:#?}"
+    );
+}
+
+// [CONTENT-020] each error locates file, id, and field.
+#[test]
+fn errors_carry_file_id_and_field() {
+    let Err(list) = load_dirs(&[&pack("valid"), &pack("broken")]) else {
+        panic!("expected errors");
+    };
+    let float = list
+        .iter()
+        .find(|e| e.id.as_deref() == Some("ability:broken.float"))
+        .unwrap();
+    assert_eq!(float.severity, Severity::Error);
+    assert_eq!(float.file, "broken/parse/abilities.json");
+    assert_eq!(float.field.as_deref(), Some("effects[0].damage.flat"));
+    // [CONTENT-011] floats are rejected.
+    assert!(float.message.contains("floating point"));
+}
+
+// Spec 09 §9: pack.json is required.
+#[test]
+fn missing_manifest_is_an_error() {
+    let mut files = read_pack("valid");
+    files.remove("pack.json");
+    assert!(
+        errors_of(load_files(&files))
+            .contains(&"error: pack.json: pack has no pack.json".to_owned())
+    );
+}
+
+// Spec 09 §9: every tuning table is required.
+#[test]
+fn missing_tuning_table_is_an_error() {
+    let mut files = read_pack("valid");
+    files.remove("tuning/save.json");
+    assert_eq!(
+        errors_of(load_files(&files)),
+        ["error: tuning/save.json: tuning:save: missing tuning table"]
+    );
+}
+
+// Spec 07 §5.1: each faction needs a race that can tank and one that can heal.
+#[test]
+fn faction_role_coverage() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "races.json", |v| {
+        v["items"][1]["allowed_classes"] = serde_json::json!(["class:warrior"]);
+    });
+    assert_eq!(
+        errors_of(load_files(&files)),
+        [
+            "error: races.json: no Horde race can play a Healer spec; each faction needs one (spec 07 §5.1)"
+        ]
+    );
+}
+
+// Spec 07 §5.1: trait pool sizes.
+#[test]
+fn trait_pools_need_enough_traits() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "traits.json", |v| {
+        let items = v["items"].as_array_mut().unwrap();
+        items.retain(|t| t["id"] != "trait:rare_0");
+    });
+    assert_eq!(
+        errors_of(load_files(&files)),
+        ["error: traits.json: 3 `rare` traits; needs at least 4 (spec 07 §5.1)"]
+    );
+}
+
+// [ABIL-040] tank kits need exactly one early taunt; [ABIL-041] party buffs
+// need a party group.
+#[test]
+fn kit_and_party_buff_rules() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "abilities/warrior.json", |v| {
+        v["items"][2]["effects"] =
+            serde_json::json!([{ "damage": { "school": "physical", "kind": "melee" } }]);
+    });
+    with_edit(&mut files, "auras/classes.json", |v| {
+        v["items"][1]
+            .as_object_mut()
+            .unwrap()
+            .remove("unique_group");
+    });
+    let errs = errors_of(load_files(&files));
+    assert_eq!(errs.len(), 2, "{errs:#?}");
+    assert!(errs[0].contains("spec:warrior.protection: kit: a tank kit needs exactly one taunt"));
+    assert!(
+        errs[1]
+            .contains("aura:warrior.battle_shout: unique_group: party buff needs a unique_group")
+    );
+}
+
+// [CONTENT-023] warnings do not fail the load.
+#[test]
+fn warnings_do_not_fail_the_load() {
+    let db = load_dirs(&[&pack("valid"), &pack("warn")]).unwrap();
+    assert_eq!(
+        lines(db.warnings()),
+        ["warning: warn/auras.json: aura:warn.unused: aura is not used by anything"]
+    );
+}
+
+// Spec 09 §5 stage 5: load_bytes (wasm) and load_dir agree, and the hash
+// does not depend on file layout ([CONTENT-001]) or on notes/source
+// ([CONTENT-012]), but does on gameplay data.
+#[test]
+fn content_hash_is_layout_independent() {
+    let hash = valid().content_hash();
+    let files = read_pack("valid");
+    assert_eq!(load_files(&files).unwrap().content_hash(), hash);
+    assert_eq!(hash.to_hex().len(), 64);
+
+    // Move boon:blood_pact into its own file.
+    let mut moved = files.clone();
+    let mut pact = None;
+    with_edit(&mut moved, "boons.json", |v| {
+        let items = v["items"].as_array_mut().unwrap();
+        pact = Some(items.remove(1));
+    });
+    let file = serde_json::json!({ "kind": "boon", "items": [pact.unwrap()] });
+    moved.insert("more/boons.json".into(), serde_json::to_vec(&file).unwrap());
+    assert_eq!(load_files(&moved).unwrap().content_hash(), hash);
+
+    let mut noted = files.clone();
+    with_edit(&mut noted, "boons.json", |v| {
+        v["items"][0]["notes"] = "balance note".into();
+        v["items"][0]["source"] = serde_json::json!({ "notes": "hand-authored" });
+    });
+    assert_eq!(load_files(&noted).unwrap().content_hash(), hash);
+
+    let mut changed = files;
+    with_edit(&mut changed, "boons.json", |v| {
+        v["items"][0]["weight"] = 101.into()
+    });
+    assert_ne!(load_files(&changed).unwrap().content_hash(), hash);
+}
+
+// [CONTENT-021] the database is immutable and shareable across threads.
+#[test]
+fn content_db_is_shareable() {
+    fn assert_send_sync<T: Send + Sync>() {}
+    assert_send_sync::<ContentDb>();
+    let db = Arc::new(valid());
+    let other = Arc::clone(&db);
+    assert_eq!(db.content_hash(), other.content_hash());
+}

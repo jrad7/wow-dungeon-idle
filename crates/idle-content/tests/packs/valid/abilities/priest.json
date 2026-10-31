@@ -1,0 +1,123 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:priest.wand",
+      "name": "Shoot",
+      "icon": "Ability_ShootWand",
+      "school": "shadow",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "ranged",
+            "flat": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:priest.lesser_heal",
+      "name": "Lesser Heal",
+      "icon": "Spell_Holy_LesserHeal",
+      "school": "holy",
+      "cost": {
+        "percent_bp": 800
+      },
+      "cast_ticks": 25,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 50
+          }
+        }
+      ],
+      "tags": [
+        "heal"
+      ]
+    },
+    {
+      "id": "ability:priest.flash_heal",
+      "name": "Flash Heal",
+      "icon": "Spell_Holy_FlashHeal",
+      "school": "holy",
+      "cost": {
+        "percent_bp": 1000
+      },
+      "cast_ticks": 15,
+      "unlock_level": 2,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 40
+          }
+        }
+      ],
+      "tags": [
+        "heal"
+      ]
+    },
+    {
+      "id": "ability:priest.renew",
+      "name": "Renew",
+      "icon": "Spell_Holy_Renew",
+      "school": "holy",
+      "cost": {
+        "percent_bp": 600
+      },
+      "unlock_level": 2,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:priest.renew"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:priest.smite",
+      "name": "Smite",
+      "icon": "Spell_Holy_HolySmite",
+      "school": "holy",
+      "cost": {
+        "percent_bp": 600
+      },
+      "cast_ticks": 20,
+      "unlock_level": 3,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "spell",
+            "flat": 30
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "names",
+  "items": [
+    {
+      "id": "names:broken",
+      "by_gender": [
+        [
+          "Ok",
+          "Bad1"
+        ]
+      ]
+    }
+  ]
+}

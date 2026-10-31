@@ -1,0 +1,66 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:broken.empty",
+      "name": "X",
+      "icon": "X",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [],
+      "cast_ticks": 200
+    },
+    {
+      "id": "ability:broken.deep",
+      "name": "X",
+      "icon": "X",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "chance": {
+            "bp": 5000,
+            "then": [
+              {
+                "chance": {
+                  "bp": 5000,
+                  "then": [
+                    {
+                      "chance": {
+                        "bp": 5000,
+                        "then": [
+                          {
+                            "chance": {
+                              "bp": 5000,
+                              "then": [
+                                {
+                                  "damage": {
+                                    "school": "physical",
+                                    "kind": "melee",
+                                    "flat": 1
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

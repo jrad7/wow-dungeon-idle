@@ -1,0 +1,27 @@
+{
+  "kind": "talent",
+  "items": [
+    {
+      "id": "talent:warrior.protection.t2_toughness",
+      "spec": "spec:warrior.protection",
+      "tier": 2,
+      "name": "Toughness",
+      "icon": "Spell_Holy_Devotion",
+      "description": "+20 armor.",
+      "grant": {
+        "aura": "aura:talent.toughness"
+      }
+    },
+    {
+      "id": "talent:warrior.protection.t2_anticipation",
+      "spec": "spec:warrior.protection",
+      "tier": 2,
+      "name": "Anticipation",
+      "icon": "Spell_Nature_MirrorImage",
+      "description": "+20 health.",
+      "grant": {
+        "aura": "aura:talent.anticipation"
+      }
+    }
+  ]
+}

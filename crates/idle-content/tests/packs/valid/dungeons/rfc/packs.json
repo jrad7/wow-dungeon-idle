@@ -1,0 +1,25 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:rfc.troggs",
+      "units": [
+        {
+          "creature": "creature:trogg"
+        },
+        {
+          "creature": "creature:trogg",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfc.boss",
+      "units": [
+        {
+          "creature": "creature:rfc_boss"
+        }
+      ]
+    }
+  ]
+}

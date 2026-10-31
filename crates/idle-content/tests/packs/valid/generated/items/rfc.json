@@ -1,0 +1,20 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:rusty_sword",
+      "name": "Rusty Sword",
+      "icon": "INV_Sword_04",
+      "quality": "common",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 1,
+      "item_level": 3,
+      "sell_price_copper": 10,
+      "tags": [
+        "random_gear"
+      ]
+    }
+  ]
+}

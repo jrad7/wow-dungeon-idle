@@ -1,0 +1,52 @@
+{
+  "kind": "class",
+  "items": [
+    {
+      "id": "class:broken",
+      "name": "Broken",
+      "resource": "mana",
+      "armor_proficiency": [
+        "cloth"
+      ],
+      "weapon_proficiency": [
+        "staff"
+      ],
+      "basic_attack": "ability:broken.empty",
+      "color": "000000",
+      "base_stats": [
+        {
+          "level": 1,
+          "stats": {
+            "health": 50
+          }
+        },
+        {
+          "level": 2,
+          "stats": {
+            "health": 40
+          }
+        }
+      ],
+      "specs": [
+        {
+          "id": "spec:broken.dps",
+          "name": "Dps",
+          "role": "dps",
+          "kit": [
+            "ability:warrior.heroic_strike"
+          ],
+          "gambits": "gambit:priest.holy.default",
+          "gen_weight": 1
+        },
+        {
+          "id": "spec:priest.holy",
+          "name": "Dup",
+          "role": "healer",
+          "kit": [],
+          "gambits": "gambit:broken.list",
+          "gen_weight": 1
+        }
+      ]
+    }
+  ]
+}

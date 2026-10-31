@@ -1,0 +1,12 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:broken.unparsable",
+      "name": "X",
+      "kind": "buff",
+      "scope": "run",
+      "max_stacks": -1
+    }
+  ]
+}

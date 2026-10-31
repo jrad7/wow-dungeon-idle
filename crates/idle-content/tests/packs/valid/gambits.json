@@ -1,0 +1,119 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:warrior.protection.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "enemy_not_targeting_self",
+          "ability": "ability:warrior.taunt",
+          "target": "enemy_targeting_other"
+        },
+        {
+          "priority": 20,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:warrior.shield_block",
+          "target": "self"
+        },
+        {
+          "priority": 30,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:warrior.battle_shout",
+              "who": "self"
+            }
+          },
+          "ability": "ability:warrior.battle_shout",
+          "target": "self"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:warrior.heroic_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 50,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:priest.holy.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 4000
+            }
+          },
+          "ability": "ability:priest.flash_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 7000
+            }
+          },
+          "ability": "ability:priest.lesser_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 30,
+          "condition": {
+            "all_of": [
+              {
+                "ally_hp_below_bp": {
+                  "bp": 9000
+                }
+              },
+              {
+                "not": {
+                  "aura_present_on": {
+                    "aura": "aura:priest.renew",
+                    "who": "tank"
+                  }
+                }
+              }
+            ]
+          },
+          "ability": "ability:priest.renew",
+          "target": "tank"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:priest.smite",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 50,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.melee_default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.melee",
+      "name": "Melee",
+      "icon": "INV_Axe_01",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 6
+          }
+        }
+      ]
+    }
+  ]
+}

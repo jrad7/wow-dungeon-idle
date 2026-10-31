@@ -1,0 +1,10 @@
+{
+  "kind": "policy",
+  "items": [
+    {
+      "id": "policy:broken",
+      "choice": "vendor",
+      "rules": []
+    }
+  ]
+}

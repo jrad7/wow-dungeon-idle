@@ -1,0 +1,66 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:broken.float",
+      "name": "X",
+      "icon": "X",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 1.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:broken.unknown_field",
+      "name": "X",
+      "icon": "X",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 1
+          }
+        }
+      ],
+      "colour": "red"
+    },
+    {
+      "id": "aura:broken.wrong_kind",
+      "name": "X",
+      "icon": "X",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "boon",
+  "items": [
+    {
+      "id": "boon:broken.missing",
+      "name": "X",
+      "icon": "X",
+      "category": "offense",
+      "aura": "aura:nope",
+      "weight": 1
+    },
+    {
+      "id": "boon:broken.to_unparsable",
+      "name": "X",
+      "icon": "X",
+      "category": "offense",
+      "aura": "aura:broken.unparsable",
+      "weight": 1
+    }
+  ]
+}

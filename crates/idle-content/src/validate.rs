@@ -1,0 +1,1659 @@
+//! Reference resolution and per-kind content invariants: spec 09 §5
+//! stages 3–4 and §9, plus the "Content invariants" sections of specs 04
+//! §4.1, 05 §7.1, 06 §5.1, 07 §5.1, 08 §4.6, 11 §4.1, and 13 §7.3.
+//!
+//! Every check runs even when earlier ones failed, so one load lists every
+//! problem (`[ARCH-011]`, `[CONTENT-020]`). Checks that need a missing
+//! definition or tuning table skip silently; the missing piece is already
+//! reported.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::abilities::{
+    AbilityDef, AuraDef, AuraKind, AuraScope, Effect, Modifier, Side, Targeting, TriggerEvent, Who,
+};
+use crate::combat::{AbilityRef, Condition, Gambit};
+use crate::common::{ChoiceKind, Faction, Role};
+use crate::db::{PartialTuning, Tables};
+use crate::error::{Diagnostics, Severity};
+use crate::guild::{TraitPool, is_valid_name};
+use crate::id::{AbilityId, Kind, kind};
+use crate::load::Staging;
+use crate::policy::Preference;
+use crate::progression::{ArmorType, SlotKind, TalentGrant};
+use crate::refs::{HasRefs, at, idx};
+use crate::run::{BoonCategory, BossNode, Classification, Node};
+use crate::tuning::TuningDef;
+
+/// `[COMBAT-...]` spec 04 §4.1: condition nesting depth.
+const CONDITION_DEPTH_MAX: usize = 3;
+/// `[ABIL-013]` default when `tuning:combat` is missing.
+const EFFECT_NESTING_DEFAULT: u8 = 3;
+/// Spec 05 §7.1.
+const CAST_TICKS_MAX: u32 = 100;
+const COOLDOWN_TICKS_MAX: u32 = 18_000;
+const BP_ONE: i32 = 10_000;
+/// `[ABIL-040]`.
+const KIT_MIN: usize = 4;
+const KIT_MAX: usize = 7;
+const KIT_UNLOCK_MAX: u8 = 25;
+const TAUNT_UNLOCK_MAX: u8 = 6;
+const HEALER_DIRECT_HEALS_MIN: usize = 2;
+/// Spec 07 §5.1.
+const NAMES_PER_LIST_MIN: usize = 40;
+const COMMON_TRAITS_MIN: usize = 8;
+const RARE_TRAITS_MIN: usize = 4;
+const ROSTER_CAP_BASE_MIN: u8 = 5;
+/// Spec 08 §4.6.
+const TALENT_TIER_LEVEL_MAX: u8 = 60;
+const TALENTS_PER_TIER: std::ops::RangeInclusive<usize> = 2..=3;
+/// Spec 06 §5.1 / 13 §7.3.
+const EVENT_OPTIONS: std::ops::RangeInclusive<usize> = 2..=3;
+const PACK_UNITS: std::ops::RangeInclusive<usize> = 1..=6;
+const SEQUENCE_PACKS: std::ops::RangeInclusive<usize> = 2..=3;
+/// Spec 11 §4.1.
+const OFFLINE_CAP_HOURS: std::ops::RangeInclusive<u16> = 1..=168;
+const AUTOSAVE_TICKS_MIN: u32 = 100;
+/// The tag that marks random-starter-gear items (spec 08 §3.6).
+const RANDOM_GEAR_TAG: &str = "random_gear";
+
+const ALL_CHOICE_KINDS: [ChoiceKind; 7] = [
+    ChoiceKind::BoonPick,
+    ChoiceKind::EventDecision,
+    ChoiceKind::Vendor,
+    ChoiceKind::StarterTrait,
+    ChoiceKind::Invite,
+    ChoiceKind::OfflineRecruit,
+    ChoiceKind::TalentPick,
+];
+
+pub(crate) fn check(t: &Tables, tuning: &PartialTuning, staging: &Staging, d: &mut Diagnostics) {
+    let mut v = V {
+        t,
+        tuning,
+        staging,
+        d,
+        referenced: BTreeSet::new(),
+    };
+    v.references();
+    v.classes_and_specs();
+    v.abilities();
+    v.auras();
+    v.gambit_lists();
+    v.races();
+    v.names();
+    v.traits();
+    v.boons();
+    v.modifiers();
+    v.talents();
+    v.policies();
+    v.dungeons();
+    v.packs();
+    v.events();
+    v.creatures();
+    v.loot();
+    v.items();
+    v.tuning_tables();
+    v.tags();
+    v.unused();
+}
+
+struct V<'a> {
+    t: &'a Tables,
+    tuning: &'a PartialTuning,
+    staging: &'a Staging,
+    d: &'a mut Diagnostics,
+    /// Every id some definition refers to.
+    referenced: BTreeSet<String>,
+}
+
+fn f(s: impl Into<String>) -> Option<String> {
+    Some(s.into())
+}
+
+impl V<'_> {
+    fn push(&mut self, sev: Severity, id: &str, field: Option<String>, msg: impl Into<String>) {
+        let file = self.staging.file_of(id).to_owned();
+        self.d.push(sev, &file, Some(id), field, msg);
+    }
+
+    fn err(&mut self, id: &str, field: Option<String>, msg: impl Into<String>) {
+        self.push(Severity::Error, id, field, msg);
+    }
+
+    fn warn(&mut self, id: &str, field: Option<String>, msg: impl Into<String>) {
+        self.push(Severity::Warning, id, field, msg);
+    }
+
+    /// A problem that belongs to no single item (`file` is a pack path).
+    fn err_file(&mut self, file: &str, msg: impl Into<String>) {
+        self.d.push(Severity::Error, file, None, None, msg);
+    }
+
+    /// The file holding the definitions of a kind, for set-level errors.
+    fn kind_file(&self, ids: impl IntoIterator<Item = impl AsRef<str>>, fallback: &str) -> String {
+        ids.into_iter().next().map_or_else(
+            || fallback.to_owned(),
+            |id| self.staging.file_of(id.as_ref()).to_owned(),
+        )
+    }
+
+    fn exists(&self, kind: &str, id: &str) -> bool {
+        let t = self.t;
+        match kind {
+            kind::Class::PREFIX => t.classes.contains(id),
+            kind::Spec::PREFIX => t.specs.contains(id),
+            kind::Race::PREFIX => t.races.contains(id),
+            kind::Ability::PREFIX => t.abilities.contains(id),
+            kind::Aura::PREFIX => t.auras.contains(id),
+            kind::GambitList::PREFIX => t.gambits.contains(id),
+            kind::Trait::PREFIX => t.traits.contains(id),
+            kind::Boon::PREFIX => t.boons.contains(id),
+            kind::Modifier::PREFIX => t.modifiers.contains(id),
+            kind::Talent::PREFIX => t.talents.contains(id),
+            kind::Policy::PREFIX => t.policies.contains(id),
+            kind::Names::PREFIX => t.names.contains(id),
+            kind::Dungeon::PREFIX => t.dungeons.contains(id),
+            kind::Pack::PREFIX => t.packs.contains(id),
+            kind::Event::PREFIX => t.events.contains(id),
+            kind::Creature::PREFIX => t.creatures.contains(id),
+            kind::Loot::PREFIX => t.loot.contains(id),
+            kind::Item::PREFIX => t.items.contains(id),
+            _ => false,
+        }
+    }
+
+    // --- stage 3: references -------------------------------------------
+
+    /// Every reference resolves (spec 09 §9); specs' references are
+    /// checked through their class.
+    fn references(&mut self) {
+        let t = self.t;
+        let mut all: Vec<(String, crate::refs::Refs)> = Vec::new();
+        macro_rules! collect {
+            ($($field:ident: $marker:ident => $def:ty;)*) => {
+                $( for (k, def) in t.$field.iter() {
+                    all.push((t.$field.id_of(k).to_owned(), def.collect_refs()));
+                } )*
+            };
+        }
+        crate::db::for_each_table_kind!(collect);
+        if let Some(sc) = &self.tuning.stat_conversion {
+            let def = TuningDef::StatConversion(sc.clone());
+            all.push(("tuning:stat_conversion".to_owned(), def.collect_refs()));
+        }
+        for (owner, refs) in all {
+            for r in refs.list {
+                self.referenced.insert(r.id.clone());
+                if !self.exists(r.kind, &r.id) && !self.staging.broken.contains(&r.id) {
+                    self.err(&owner, f(r.field), format!("`{}` does not exist", r.id));
+                }
+            }
+        }
+    }
+
+    // --- spec 04 §4.1, 05 §6 (kits) ------------------------------------
+
+    fn classes_and_specs(&mut self) {
+        let t = self.t;
+        let level_cap = self.tuning.progression.as_ref().map(|p| p.level_cap);
+        for (ck, class) in t.classes.iter() {
+            let cid = t.classes.id_of(ck);
+            self.basic_attack(cid, "basic_attack", &class.basic_attack);
+            // Base-stat rows cover 1..=level_cap with non-decreasing health.
+            let mut by_level: BTreeMap<u8, u32> = BTreeMap::new();
+            for (i, row) in class.base_stats.iter().enumerate() {
+                if by_level.insert(row.level, row.stats.health).is_some() {
+                    self.err(
+                        cid,
+                        f(idx("", "base_stats", i)),
+                        format!("level {} appears twice", row.level),
+                    );
+                }
+            }
+            if let Some(cap) = level_cap {
+                let missing: Vec<String> = (1..=cap)
+                    .filter(|l| !by_level.contains_key(l))
+                    .map(|l| l.to_string())
+                    .collect();
+                if !missing.is_empty() {
+                    self.err(
+                        cid,
+                        f("base_stats"),
+                        format!(
+                            "no row for level(s) {} (rows must cover 1..={cap})",
+                            missing.join(", ")
+                        ),
+                    );
+                }
+            }
+            let mut prev: Option<(u8, u32)> = None;
+            for (&level, &health) in &by_level {
+                if let Some((pl, ph)) = prev
+                    && health < ph
+                {
+                    self.err(
+                        cid,
+                        f("base_stats"),
+                        format!(
+                            "health drops from {ph} at level {pl} to {health} at level {level}"
+                        ),
+                    );
+                }
+                prev = Some((level, health));
+            }
+            if class.specs.is_empty() {
+                self.err(cid, f("specs"), "a class needs at least one spec");
+            }
+        }
+        for (sk, spec) in t.specs.iter() {
+            let sid = t.specs.id_of(sk);
+            let class = t.get(t.spec_class(sk));
+            let cid = t.classes.id_of(t.spec_class(sk));
+            if let Some(ba) = &spec.basic_attack {
+                self.basic_attack(sid, "basic_attack", ba);
+            }
+            let basic = spec.basic_attack.as_ref().unwrap_or(&class.basic_attack);
+            // [COMBAT-010] exactly one stat_conversion group.
+            if let Some(sc) = &self.tuning.stat_conversion {
+                let by_spec: Vec<&String> = sc
+                    .groups
+                    .iter()
+                    .filter(|(_, g)| g.specs.iter().any(|s| s.as_str() == sid))
+                    .map(|(n, _)| n)
+                    .collect();
+                let by_class: Vec<&String> = sc
+                    .groups
+                    .iter()
+                    .filter(|(_, g)| g.classes.iter().any(|c| c.as_str() == cid))
+                    .map(|(n, _)| n)
+                    .collect();
+                let groups = if by_spec.is_empty() {
+                    &by_class
+                } else {
+                    &by_spec
+                };
+                if groups.len() != 1 {
+                    let names: Vec<&str> = groups.iter().map(|s| s.as_str()).collect();
+                    self.err(sid, None, format!(
+                        "must match exactly one tuning:stat_conversion group (by spec, else by class); matches {} [COMBAT-010]",
+                        if names.is_empty() { "none".to_owned() } else { names.join(", ") }
+                    ));
+                }
+            }
+            // Kit: the abilities a hero of this spec can ever use.
+            let mut kit: BTreeSet<&str> = spec.kit.iter().map(AbilityId::as_str).collect();
+            for (_, talent) in t.talents.iter() {
+                if talent.spec.as_str() == sid
+                    && let TalentGrant::Ability(a) = &talent.grant
+                {
+                    kit.insert(a.as_str());
+                }
+            }
+            kit.insert(basic.as_str());
+            self.gambits_in_kit(sid, "gambits", spec.gambits.as_str(), &kit);
+            self.kit_invariants(sid, spec.role, &spec.kit);
+        }
+    }
+
+    /// `[ABIL-031]`: cost 0, cast 0, cooldown 0, one `Damage` effect.
+    fn basic_attack(&mut self, owner: &str, field: &str, id: &AbilityId) {
+        let Some(a) = self.t.by_id(id) else { return };
+        let damage = a
+            .effects
+            .iter()
+            .filter(|e| matches!(e, Effect::Damage { .. }))
+            .count();
+        if a.cost.amount != 0
+            || a.cost.percent_bp != 0
+            || a.cast_ticks != 0
+            || a.cooldown_ticks != 0
+            || damage != 1
+        {
+            self.err(owner, f(field), format!(
+                "basic attack `{id}` must have no cost, cast time, or cooldown and exactly one damage effect [ABIL-031]"
+            ));
+        }
+    }
+
+    /// Spec 04 §4.1: every gambit's ability is in the owner's kit.
+    fn gambits_in_kit(&mut self, owner: &str, field: &str, list: &str, kit: &BTreeSet<&str>) {
+        let t = self.t;
+        let Some(key) = t.gambits.key_str(list) else {
+            return;
+        };
+        for (i, g) in t.get(key).gambits.iter().enumerate() {
+            if let AbilityRef::Ability(a) = &g.ability
+                && !kit.contains(a.as_str())
+            {
+                self.err(owner, f(field), format!(
+                    "{list} gambits[{i}] uses `{a}`, which this unit cannot use (not in its kit, talents, or basic attack)"
+                ));
+            }
+        }
+    }
+
+    /// `[ABIL-040]` kit size, unlocks, healer heals, tank taunt.
+    fn kit_invariants(&mut self, sid: &str, role: Role, kit: &[AbilityId]) {
+        if !(KIT_MIN..=KIT_MAX).contains(&kit.len()) {
+            self.err(
+                sid,
+                f("kit"),
+                format!(
+                    "kit has {} abilities; needs {KIT_MIN}..={KIT_MAX} [ABIL-040]",
+                    kit.len()
+                ),
+            );
+        }
+        let abilities: Vec<(usize, &AbilityId, &AbilityDef)> = kit
+            .iter()
+            .enumerate()
+            .filter_map(|(i, id)| self.t.by_id(id).map(|a| (i, id, a)))
+            .collect();
+        for &(i, id, a) in &abilities {
+            if a.unlock_level > KIT_UNLOCK_MAX {
+                self.err(sid, f(idx("", "kit", i)), format!(
+                    "`{id}` unlocks at level {}; kit abilities unlock by {KIT_UNLOCK_MAX} [ABIL-040]",
+                    a.unlock_level
+                ));
+            }
+        }
+        let at_one = abilities
+            .iter()
+            .filter(|(_, _, a)| a.unlock_level <= 1)
+            .count();
+        if abilities.len() == kit.len() && at_one != 1 {
+            self.err(
+                sid,
+                f("kit"),
+                format!("{at_one} kit abilities unlock at level 1; exactly one must [ABIL-040]"),
+            );
+        }
+        match role {
+            Role::Healer => {
+                let heals = abilities
+                    .iter()
+                    .filter(|(_, _, a)| is_direct_heal(a))
+                    .count();
+                if heals < HEALER_DIRECT_HEALS_MIN {
+                    self.err(sid, f("kit"), format!(
+                        "a healer kit needs at least {HEALER_DIRECT_HEALS_MIN} direct heals (single-ally target, heal effect); has {heals} [ABIL-040]"
+                    ));
+                }
+            }
+            Role::Tank => {
+                let taunts: Vec<&AbilityDef> = abilities
+                    .iter()
+                    .filter(|(_, _, a)| a.effects.iter().any(|e| matches!(e, Effect::Taunt)))
+                    .map(|(_, _, a)| *a)
+                    .collect();
+                if taunts.len() != 1 || taunts[0].unlock_level > TAUNT_UNLOCK_MAX {
+                    self.err(sid, f("kit"), format!(
+                        "a tank kit needs exactly one taunt ability unlocked by level {TAUNT_UNLOCK_MAX}; has {} [ABIL-040]",
+                        taunts.len()
+                    ));
+                }
+            }
+            Role::Dps => {}
+        }
+    }
+
+    // --- spec 05 §7.1 ----------------------------------------------------
+
+    fn effect_nesting_max(&self) -> u8 {
+        self.tuning
+            .combat
+            .as_ref()
+            .map_or(EFFECT_NESTING_DEFAULT, |c| c.effect_nesting_max)
+    }
+
+    fn abilities(&mut self) {
+        let t = self.t;
+        let nesting = self.effect_nesting_max();
+        for (k, a) in t.abilities.iter() {
+            let id = t.abilities.id_of(k);
+            if a.effects.is_empty() {
+                self.err(id, f("effects"), "an ability needs at least one effect");
+            }
+            if a.cast_ticks > CAST_TICKS_MAX {
+                self.err(
+                    id,
+                    f("cast_ticks"),
+                    format!("{} > {CAST_TICKS_MAX}", a.cast_ticks),
+                );
+            }
+            if a.cooldown_ticks > COOLDOWN_TICKS_MAX {
+                self.err(
+                    id,
+                    f("cooldown_ticks"),
+                    format!("{} > {COOLDOWN_TICKS_MAX}", a.cooldown_ticks),
+                );
+            }
+            if a.cost.amount < 0 {
+                self.err(id, f("cost.amount"), "cost must be >= 0");
+            }
+            if !(0..=BP_ONE).contains(&a.cost.percent_bp) {
+                self.err(id, f("cost.percent_bp"), "must be in 0..=10000");
+            }
+            if !(0..BP_ONE).contains(&a.atb_reset_bp) {
+                self.err(id, f("atb_reset_bp"), "must be in 0..10000");
+            }
+            self.effects(id, "effects", &a.effects, nesting);
+        }
+    }
+
+    /// Nesting depth (`[ABIL-013]`), `Chance` bounds, and conditions.
+    fn effects(&mut self, owner: &str, field: &str, effects: &[Effect], nesting: u8) {
+        for (i, e) in effects.iter().enumerate() {
+            let path = idx("", field, i);
+            if effect_depth(e) > usize::from(nesting) {
+                self.err(
+                    owner,
+                    f(path.clone()),
+                    format!("chance/conditional nested deeper than {nesting} [ABIL-013]"),
+                );
+            }
+            self.walk_effect(owner, &path, e);
+        }
+    }
+
+    fn walk_effect(&mut self, owner: &str, path: &str, e: &Effect) {
+        match e {
+            Effect::Chance { bp, then } => {
+                if !(0..=BP_ONE).contains(bp) {
+                    self.err(owner, f(at(path, "chance.bp")), "must be in 0..=10000");
+                }
+                for (i, inner) in then.iter().enumerate() {
+                    self.walk_effect(owner, &idx(path, "chance.then", i), inner);
+                }
+            }
+            Effect::Conditional {
+                condition,
+                then,
+                otherwise,
+            } => {
+                self.condition(owner, &at(path, "conditional.condition"), condition);
+                for (i, inner) in then.iter().enumerate() {
+                    self.walk_effect(owner, &idx(path, "conditional.then", i), inner);
+                }
+                for (i, inner) in otherwise.iter().enumerate() {
+                    self.walk_effect(owner, &idx(path, "conditional.otherwise", i), inner);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn condition(&mut self, owner: &str, path: &str, c: &Condition) {
+        if condition_depth(c) > CONDITION_DEPTH_MAX {
+            self.err(
+                owner,
+                f(path),
+                format!("condition nested deeper than {CONDITION_DEPTH_MAX} (spec 04 §4.1)"),
+            );
+        }
+    }
+
+    fn gambit(&mut self, owner: &str, path: &str, g: &Gambit) {
+        self.condition(owner, &at(path, "condition"), &g.condition);
+    }
+
+    fn auras(&mut self) {
+        let t = self.t;
+        let nesting = self.effect_nesting_max();
+        let periodic_min = self
+            .tuning
+            .combat
+            .as_ref()
+            .map(|c| c.periodic_min_every_ticks);
+        let groups: Option<BTreeSet<&str>> = self.tuning.tags.as_ref().map(|tags| {
+            tags.known_tags
+                .iter()
+                .chain(&tags.party_groups)
+                .map(String::as_str)
+                .collect()
+        });
+        for (k, a) in t.auras.iter() {
+            let id = t.auras.id_of(k);
+            match a.duration_ticks {
+                Some(0) => self.err(
+                    id,
+                    f("duration_ticks"),
+                    "must be > 0, or omitted for until-scope-end",
+                ),
+                None if a.scope == AuraScope::Combat && !self_terminating(a) => self.warn(
+                    id,
+                    f("duration_ticks"),
+                    "combat-scoped aura with no duration and no on_hp_below_bp/absorb to end it",
+                ),
+                _ => {}
+            }
+            if a.max_stacks < 1 {
+                self.err(id, f("max_stacks"), "must be >= 1");
+            }
+            if let Some(p) = &a.periodic {
+                if let Some(min) = periodic_min
+                    && p.every_ticks < min
+                {
+                    self.err(
+                        id,
+                        f("periodic.every_ticks"),
+                        format!(
+                            "{} < tuning:combat periodic_min_every_ticks ({min})",
+                            p.every_ticks
+                        ),
+                    );
+                }
+                self.effects(id, "periodic.effects", &p.effects, nesting);
+            }
+            if let (Some(group), Some(known)) = (&a.unique_group, &groups)
+                && !known.contains(group.as_str())
+            {
+                self.err(
+                    id,
+                    f("unique_group"),
+                    format!("`{group}` is not listed in tuning:tags known_tags or party_groups"),
+                );
+            }
+            for (i, m) in a.modifiers.iter().enumerate() {
+                let path = idx("", "modifiers", i);
+                match m {
+                    Modifier::Absorb { amount, .. } if *amount <= 0 => {
+                        self.err(id, f(at(&path, "absorb.amount")), "must be > 0");
+                    }
+                    Modifier::Gambit { gambit, .. } => {
+                        self.gambit(id, &at(&path, "gambit.gambit"), gambit)
+                    }
+                    _ => {}
+                }
+            }
+            for (i, tr) in a.triggers.iter().enumerate() {
+                let path = idx("", "triggers", i);
+                if !(0..=BP_ONE).contains(&tr.chance_bp) {
+                    self.err(id, f(at(&path, "chance_bp")), "must be in 0..=10000");
+                }
+                if let TriggerEvent::OnHpBelowBp { bp } = tr.on
+                    && !(1..BP_ONE).contains(&bp)
+                {
+                    self.err(
+                        id,
+                        f(at(&path, "on.on_hp_below_bp.bp")),
+                        "must be in 1..10000",
+                    );
+                }
+                self.effects(id, &at(&path, "effects"), &tr.effects, nesting);
+            }
+        }
+        self.party_buff_groups();
+    }
+
+    /// `[ABIL-041]`: a buff a hero kit applies to the whole party declares
+    /// a `unique_group` from `tuning:tags` `party_groups`.
+    fn party_buff_groups(&mut self) {
+        let t = self.t;
+        let Some(tags) = &self.tuning.tags else {
+            return;
+        };
+        let mut buffs: BTreeSet<&str> = BTreeSet::new();
+        for (_, spec) in t.specs.iter() {
+            for a in spec.kit.iter().filter_map(|id| t.by_id(id)) {
+                let party_target = matches!(
+                    a.targeting,
+                    Targeting::Side {
+                        side: Side::Allies,
+                        ..
+                    }
+                );
+                visit_effects(&a.effects, &mut |e| {
+                    if let Effect::ApplyAura { aura, on, .. } = e
+                        && (*on == Who::AllAllies || (party_target && *on == Who::Target))
+                    {
+                        buffs.insert(aura.as_str());
+                    }
+                });
+            }
+        }
+        for aura_id in buffs {
+            let Some(key) = t.auras.key_str(aura_id) else {
+                continue;
+            };
+            let aura = t.get(key);
+            if aura.kind != AuraKind::Buff {
+                continue;
+            }
+            let ok = aura
+                .unique_group
+                .as_ref()
+                .is_some_and(|g| tags.party_groups.contains(g));
+            if !ok {
+                self.err(aura_id, f("unique_group"), format!(
+                    "party buff needs a unique_group from tuning:tags party_groups ({}) [ABIL-041]",
+                    tags.party_groups.join(", ")
+                ));
+            }
+        }
+    }
+
+    fn gambit_lists(&mut self) {
+        let t = self.t;
+        for (k, list) in t.gambits.iter() {
+            let id = t.gambits.id_of(k);
+            let mut seen = BTreeMap::new();
+            for (i, g) in list.gambits.iter().enumerate() {
+                let path = idx("", "gambits", i);
+                self.gambit(id, &path, g);
+                if let Some(first) = seen.insert(g.priority, i) {
+                    self.warn(
+                        id,
+                        f(at(&path, "priority")),
+                        format!("priority {} is also used by gambits[{first}]", g.priority),
+                    );
+                }
+            }
+        }
+    }
+
+    // --- spec 07 §5.1 ----------------------------------------------------
+
+    fn races(&mut self) {
+        let t = self.t;
+        let mut racial_owner: BTreeMap<&str, &str> = BTreeMap::new();
+        let mut coverage: BTreeSet<(Faction, Role)> = BTreeSet::new();
+        for (k, race) in t.races.iter() {
+            let id = t.races.id_of(k);
+            if race.allowed_classes.is_empty() {
+                self.err(id, f("allowed_classes"), "a race needs at least one class");
+            }
+            match &race.racial_trait {
+                None => self.err(
+                    id,
+                    f("racial_trait"),
+                    "every race has exactly one racial trait (spec 07 §5.1)",
+                ),
+                Some(tr) => {
+                    if let Some(def) = t.by_id(tr)
+                        && def.pool != TraitPool::Racial
+                    {
+                        self.err(
+                            id,
+                            f("racial_trait"),
+                            format!("`{tr}` is not in pool `racial`"),
+                        );
+                    }
+                    if let Some(other) = racial_owner.insert(tr.as_str(), id) {
+                        self.err(
+                            id,
+                            f("racial_trait"),
+                            format!("`{tr}` is also the racial of {other}"),
+                        );
+                    }
+                }
+            }
+            for class in race.allowed_classes.iter().filter_map(|c| t.by_id(c)) {
+                for spec in &class.specs {
+                    coverage.insert((race.faction, spec.role));
+                }
+            }
+        }
+        let file = self.kind_file(t.races.ids(), "races.json");
+        for faction in [Faction::Alliance, Faction::Horde] {
+            for role in [Role::Tank, Role::Healer] {
+                if !coverage.contains(&(faction, role)) {
+                    self.err_file(&file, format!(
+                        "no {faction:?} race can play a {role:?} spec; each faction needs one (spec 07 §5.1)"
+                    ));
+                }
+            }
+        }
+    }
+
+    fn names(&mut self) {
+        let t = self.t;
+        let rules = self.tuning.guild.as_ref().map(|g| g.name_rules.clone());
+        for (k, names) in t.names.iter() {
+            let id = t.names.id_of(k);
+            if names.by_gender.is_empty() {
+                self.err(id, f("by_gender"), "needs at least one name list");
+            }
+            for (g, list) in names.by_gender.iter().enumerate() {
+                let path = idx("", "by_gender", g);
+                if list.len() < NAMES_PER_LIST_MIN {
+                    self.err(
+                        id,
+                        f(path.clone()),
+                        format!(
+                            "{} names; each list needs at least {NAMES_PER_LIST_MIN}",
+                            list.len()
+                        ),
+                    );
+                }
+                if let Some(rules) = &rules {
+                    for (i, name) in list.iter().enumerate() {
+                        if !is_valid_name(name, rules) {
+                            self.err(
+                                id,
+                                f(format!("{path}[{i}]")),
+                                format!("`{name}` is not a valid hero name (spec 07 §3.2)"),
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fn traits(&mut self) {
+        let t = self.t;
+        let (mut common, mut rare) = (0, 0);
+        for (k, tr) in t.traits.iter() {
+            let id = t.traits.id_of(k);
+            if tr.aura.is_none() && tr.gambit_inject.is_none() {
+                self.err(id, None, "a trait needs an `aura` or a `gambit_inject`");
+            }
+            if tr.gen_weight == 0 {
+                self.err(id, f("gen_weight"), "must be > 0");
+            }
+            if tr.exclusive_group.is_empty() {
+                self.err(id, f("exclusive_group"), "must not be empty");
+            }
+            if let Some(g) = &tr.gambit_inject {
+                self.gambit(id, "gambit_inject", g);
+            }
+            match tr.pool {
+                TraitPool::Common => common += 1,
+                TraitPool::Rare => rare += 1,
+                TraitPool::Racial => {}
+            }
+        }
+        let file = self.kind_file(t.traits.ids(), "traits.json");
+        if common < COMMON_TRAITS_MIN {
+            self.err_file(
+                &file,
+                format!(
+                    "{common} `common` traits; needs at least {COMMON_TRAITS_MIN} (spec 07 §5.1)"
+                ),
+            );
+        }
+        if rare < RARE_TRAITS_MIN {
+            self.err_file(
+                &file,
+                format!("{rare} `rare` traits; needs at least {RARE_TRAITS_MIN} (spec 07 §5.1)"),
+            );
+        }
+    }
+
+    // --- spec 06 §5.1 ----------------------------------------------------
+
+    fn boons(&mut self) {
+        let t = self.t;
+        for (k, b) in t.boons.iter() {
+            let id = t.boons.id_of(k);
+            if b.category == BoonCategory::Cursed && b.downside.is_none() {
+                self.err(id, f("downside"), "a cursed boon needs a downside");
+            }
+            if !b.stackable && b.max_stacks != 1 {
+                self.err(id, f("max_stacks"), "must be 1 when `stackable` is false");
+            }
+            if b.weight == 0 {
+                self.err(id, f("weight"), "must be > 0");
+            }
+        }
+    }
+
+    fn modifiers(&mut self) {
+        let t = self.t;
+        for (k, m) in t.modifiers.iter() {
+            let id = t.modifiers.id_of(k);
+            if m.on_party.is_none() && m.on_enemies.is_none() {
+                self.err(id, None, "needs `on_party` or `on_enemies`");
+            }
+            if m.reward_mult_bp < 10_000 {
+                self.err(id, f("reward_mult_bp"), "must be >= 10000");
+            }
+        }
+    }
+
+    fn dungeons(&mut self) {
+        let t = self.t;
+        for (k, dg) in t.dungeons.iter() {
+            let id = t.dungeons.id_of(k);
+            if dg.segments.is_empty() {
+                self.err(id, f("segments"), "needs at least one segment");
+            }
+            let exits: Vec<usize> = dg
+                .segments
+                .iter()
+                .enumerate()
+                .filter(|(_, s)| matches!(s.node, Some(Node::Exit)))
+                .map(|(i, _)| i)
+                .collect();
+            if exits.len() != 1 || exits.first() != Some(&(dg.segments.len().saturating_sub(1))) {
+                self.err(
+                    id,
+                    f("segments"),
+                    "exactly one segment ends in `exit`, and it is the last",
+                );
+            }
+            let zones: BTreeSet<&str> = dg.zones.iter().map(String::as_str).collect();
+            let mut seg_ids = BTreeSet::new();
+            let mut boss_nodes = BTreeSet::new();
+            for (i, seg) in dg.segments.iter().enumerate() {
+                let path = idx("", "segments", i);
+                if !seg_ids.insert(seg.id.as_str()) {
+                    self.err(
+                        id,
+                        f(at(&path, "id")),
+                        format!("segment id `{}` is used twice", seg.id),
+                    );
+                }
+                if !zones.contains(seg.zone.as_str()) {
+                    self.err(
+                        id,
+                        f(at(&path, "zone")),
+                        format!("zone `{}` is not declared in `zones`", seg.zone),
+                    );
+                }
+                match &seg.node {
+                    Some(Node::Boss(boss)) => {
+                        boss_nodes.insert(i);
+                        if seg.encounters {
+                            self.err(id, f(at(&path, "encounters")), "a boss segment is an approach: set `encounters: false` (spec 06 §5.1)");
+                        }
+                        let packs: Vec<&crate::id::PackId> = match boss {
+                            BossNode::Single(p) => vec![p],
+                            BossNode::Sequence(ps) => {
+                                if !SEQUENCE_PACKS.contains(&ps.len()) {
+                                    self.err(
+                                        id,
+                                        f(at(&path, "node.boss")),
+                                        "a boss sequence has 2-3 packs (spec 13 §7.3)",
+                                    );
+                                }
+                                ps.iter().collect()
+                            }
+                        };
+                        for p in packs {
+                            let Some(pack) = t.by_id(p) else { continue };
+                            let has_boss = pack.units.iter().any(|u| {
+                                t.by_id(&u.creature)
+                                    .is_some_and(|c| c.classification == Classification::Boss)
+                            });
+                            if !has_boss {
+                                self.err(id, f(at(&path, "node.boss")), format!(
+                                    "boss pack `{p}` has no boss-classified creature (spec 13 §7.3)"
+                                ));
+                            }
+                        }
+                    }
+                    Some(Node::Event(None)) if dg.event_table.is_empty() => {
+                        self.err(
+                            id,
+                            f(at(&path, "node.event")),
+                            "`event: null` draws from `event_table`, which is empty",
+                        );
+                    }
+                    _ => {}
+                }
+            }
+            for (i, e) in dg.pack_table.iter().enumerate() {
+                let path = idx("", "pack_table", i);
+                if e.weight == 0 {
+                    self.err(id, f(at(&path, "weight")), "must be > 0");
+                }
+                for z in &e.zones {
+                    if !zones.contains(z.as_str()) {
+                        self.err(
+                            id,
+                            f(at(&path, "zones")),
+                            format!("zone `{z}` is not declared in `zones`"),
+                        );
+                    }
+                }
+            }
+            for (i, e) in dg.event_table.iter().enumerate() {
+                if e.weight == 0 {
+                    self.err(
+                        id,
+                        f(at(&idx("", "event_table", i), "weight")),
+                        "must be > 0",
+                    );
+                }
+            }
+            for seg in dg.segments.iter().filter(|s| s.encounters) {
+                if !dg.pack_table.iter().any(|e| e.zones.contains(&seg.zone)) {
+                    self.err(
+                        id,
+                        f("pack_table"),
+                        format!("zone `{}` has encounter segments but no pack", seg.zone),
+                    );
+                }
+            }
+            if let Some(n) = dg.clear_at_node
+                && !boss_nodes.contains(&usize::from(n))
+            {
+                self.err(
+                    id,
+                    f("clear_at_node"),
+                    format!("segment {n} has no boss node (spec 13 §7.3)"),
+                );
+            }
+        }
+        self.dungeon_unlocks();
+    }
+
+    /// Spec 08 §4.6: `unlock_requires` form a DAG with at least one root.
+    fn dungeon_unlocks(&mut self) {
+        let t = self.t;
+        if t.dungeons.is_empty() {
+            return;
+        }
+        if !t.dungeons.iter().any(|(_, d)| d.unlock_requires.is_empty()) {
+            let file = self.kind_file(t.dungeons.ids(), "dungeons/");
+            self.err_file(
+                &file,
+                "no dungeon has an empty `unlock_requires`; nothing is unlocked at the start",
+            );
+        }
+        let mut state: BTreeMap<&str, u8> = BTreeMap::new(); // 1 = visiting, 2 = done
+        for start in t.dungeons.ids() {
+            if let Some(cycle) = find_cycle(start, &mut state, &|id| {
+                t.dungeons
+                    .key_str(id)
+                    .map(|k| {
+                        t.get(k)
+                            .unlock_requires
+                            .iter()
+                            .map(|d| d.as_str())
+                            .collect()
+                    })
+                    .unwrap_or_default()
+            }) {
+                self.err(
+                    &cycle,
+                    f("unlock_requires"),
+                    "unlock requirements form a cycle",
+                );
+            }
+        }
+    }
+
+    fn packs(&mut self) {
+        let t = self.t;
+        let summoners = summon_abilities(t);
+        for (k, pack) in t.packs.iter() {
+            let id = t.packs.id_of(k);
+            if !PACK_UNITS.contains(&pack.units.len()) {
+                self.err(
+                    id,
+                    f("units"),
+                    format!("{} units; a pack has 1-6", pack.units.len()),
+                );
+            }
+            let allows_summons = pack.features.contains(&crate::run::PackFeature::Summons);
+            for (i, u) in pack.units.iter().enumerate() {
+                let path = idx("", "units", i);
+                let Some(c) = t.by_id(&u.creature) else {
+                    continue;
+                };
+                if !allows_summons
+                    && let Some(a) = c
+                        .abilities
+                        .iter()
+                        .chain(std::iter::once(&c.basic_attack))
+                        .find(|a| summoners.contains(a.as_str()))
+                {
+                    self.err(id, f(at(&path, "creature")), format!(
+                        "`{}` can use `{a}`, which summons; the pack must declare `features: [\"summons\"]` (spec 05 §7.1)",
+                        u.creature
+                    ));
+                }
+                if u.inactive_at_start {
+                    let others = pack.units.iter().enumerate().filter(|(j, _)| *j != i);
+                    let mut reach = others.filter_map(|(_, o)| t.by_id(&o.creature)).any(|o| {
+                        o.abilities
+                            .iter()
+                            .chain(std::iter::once(&o.basic_attack))
+                            .any(|a| ability_activates(t, a.as_str(), &mut BTreeSet::new()))
+                    });
+                    reach |= pack
+                        .opening_auras
+                        .iter()
+                        .any(|a| aura_activates(t, a.as_str(), &mut BTreeSet::new()));
+                    if !reach {
+                        self.err(id, f(at(&path, "inactive_at_start")), "no other unit or opening aura has an `activate` effect to wake this unit (spec 13 §7.3)");
+                    }
+                }
+            }
+        }
+        // A hero kit never summons in v1.
+        for (sk, spec) in t.specs.iter() {
+            for (i, a) in spec.kit.iter().enumerate() {
+                if summoners.contains(a.as_str()) {
+                    let sid = t.specs.id_of(sk);
+                    self.err(
+                        sid,
+                        f(idx("", "kit", i)),
+                        format!("`{a}` summons; hero summons are not in v1 (spec 05 §7.1)"),
+                    );
+                }
+            }
+        }
+    }
+
+    fn events(&mut self) {
+        let t = self.t;
+        for (k, ev) in t.events.iter() {
+            let id = t.events.id_of(k);
+            if !EVENT_OPTIONS.contains(&ev.options.len()) {
+                self.err(
+                    id,
+                    f("options"),
+                    format!("{} options; an event has 2-3", ev.options.len()),
+                );
+            }
+            if !ev.options.iter().any(|o| o.requirement.is_none()) {
+                self.err(
+                    id,
+                    f("options"),
+                    "at least one option must have no requirement, so the choice always resolves",
+                );
+            }
+            for (i, opt) in ev.options.iter().enumerate() {
+                let path = idx("", "options", i);
+                if opt.outcomes.is_empty() {
+                    self.err(
+                        id,
+                        f(at(&path, "outcomes")),
+                        "an option needs at least one outcome",
+                    );
+                }
+                for (j, w) in opt.outcomes.iter().enumerate() {
+                    if w.weight == 0 {
+                        self.err(
+                            id,
+                            f(at(&idx(&path, "outcomes", j), "weight")),
+                            "must be > 0",
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    // --- spec 04 §4.1 (creatures) ----------------------------------------
+
+    fn creatures(&mut self) {
+        let t = self.t;
+        for (k, c) in t.creatures.iter() {
+            let id = t.creatures.id_of(k);
+            if c.level[0] > c.level[1] {
+                self.err(id, f("level"), "min level is above max level");
+            }
+            self.basic_attack(id, "basic_attack", &c.basic_attack);
+            let mut kit: BTreeSet<&str> = c.abilities.iter().map(AbilityId::as_str).collect();
+            kit.insert(c.basic_attack.as_str());
+            self.gambits_in_kit(id, "gambits", c.gambits.as_str(), &kit);
+            if c.loot.is_none() {
+                self.warn(id, f("loot"), "creature has no loot table");
+            }
+        }
+    }
+
+    // --- spec 08 §4.6 ----------------------------------------------------
+
+    fn talents(&mut self) {
+        let t = self.t;
+        let tiers: Option<BTreeSet<u8>> = self
+            .tuning
+            .progression
+            .as_ref()
+            .map(|p| p.talent_tiers.iter().copied().collect());
+        let mut per: BTreeMap<(&str, u8), Vec<&str>> = BTreeMap::new();
+        for (k, tal) in t.talents.iter() {
+            let id = t.talents.id_of(k);
+            if let Some(tiers) = &tiers
+                && !tiers.contains(&tal.tier)
+            {
+                self.err(
+                    id,
+                    f("tier"),
+                    format!(
+                        "tier {} is not in tuning:progression talent_tiers",
+                        tal.tier
+                    ),
+                );
+            }
+            per.entry((tal.spec.as_str(), tal.tier))
+                .or_default()
+                .push(id);
+        }
+        for ((spec, tier), ids) in per {
+            if !TALENTS_PER_TIER.contains(&ids.len()) {
+                self.err(
+                    ids[0],
+                    f("tier"),
+                    format!(
+                        "{spec} has {} talent(s) at tier {tier}; each tier offers 2-3",
+                        ids.len()
+                    ),
+                );
+            }
+        }
+    }
+
+    fn loot(&mut self) {
+        let t = self.t;
+        for (k, table) in t.loot.iter() {
+            let id = t.loot.id_of(k);
+            for (i, e) in table.entries.iter().enumerate() {
+                let path = idx("", "entries", i);
+                if e.item.is_some() == e.reference.is_some() {
+                    self.err(id, f(path.clone()), "exactly one of `item` and `reference`");
+                }
+                if e.chance_bp > 10_000 {
+                    self.err(id, f(at(&path, "chance_bp")), "must be <= 10000");
+                }
+                if e.group == 0 && e.chance_bp == 0 {
+                    self.err(id, f(at(&path, "chance_bp")), "a group-0 entry rolls on its own chance and would never drop; use chance_bp > 0 or a group");
+                }
+                if e.count[0] < 1 || e.count[0] > e.count[1] {
+                    self.err(id, f(at(&path, "count")), "needs 1 <= min <= max");
+                }
+            }
+            if let Some(c) = table.coin_copper
+                && c[0] > c[1]
+            {
+                self.err(id, f("coin_copper"), "min is above max");
+            }
+        }
+        // No reference cycles; depth <= max_ref_depth.
+        let refs_of = |id: &str| -> Vec<&str> {
+            t.loot
+                .key_str(id)
+                .map(|k| {
+                    t.get(k)
+                        .entries
+                        .iter()
+                        .filter_map(|e| e.reference.as_ref())
+                        .map(|r| r.as_str())
+                        .collect()
+                })
+                .unwrap_or_default()
+        };
+        let mut state = BTreeMap::new();
+        let mut cyclic = BTreeSet::new();
+        for start in t.loot.ids() {
+            if let Some(cycle) = find_cycle(start, &mut state, &refs_of) {
+                self.err(&cycle, f("entries"), "loot references form a cycle");
+                cyclic.insert(cycle);
+            }
+        }
+        if let Some(max) = self.tuning.loot.as_ref().map(|l| l.max_ref_depth) {
+            let mut memo = BTreeMap::new();
+            for id in t.loot.ids() {
+                let depth = ref_depth(id, &refs_of, &mut memo, &mut BTreeSet::new());
+                if depth > usize::from(max) {
+                    self.err(
+                        id,
+                        f("entries"),
+                        format!("references nest {depth} deep; tuning:loot max_ref_depth is {max}"),
+                    );
+                }
+            }
+        }
+    }
+
+    fn items(&mut self) {
+        let t = self.t;
+        let bands = self
+            .tuning
+            .loot
+            .as_ref()
+            .map(|l| l.random_gear_bands.clone());
+        for (k, item) in t.items.iter() {
+            let id = t.items.id_of(k);
+            if item.armor_type == ArmorType::Shield && item.slot_kind != SlotKind::OffHand {
+                self.err(id, f("armor_type"), "a shield goes in `off_hand`");
+            }
+            let weapon_slot = matches!(
+                item.slot_kind,
+                SlotKind::OneHand | SlotKind::MainHandOnly | SlotKind::TwoHand | SlotKind::Ranged
+            );
+            match (weapon_slot, &item.weapon_type, item.slot_kind) {
+                (true, None, _) => {
+                    self.err(id, f("weapon_type"), "a weapon slot needs a weapon_type")
+                }
+                (false, Some(_), kind) if kind != SlotKind::OffHand => {
+                    self.err(
+                        id,
+                        f("weapon_type"),
+                        "only weapon slots (and off_hand) take a weapon_type",
+                    );
+                }
+                _ => {}
+            }
+            if item.max_stack < 1 {
+                self.err(id, f("max_stack"), "must be >= 1");
+            } else if item.max_stack != 1 && item.on_use_aura.is_none() {
+                self.err(
+                    id,
+                    f("max_stack"),
+                    "equipment does not stack; only usable items may have max_stack > 1",
+                );
+            }
+            if item.sell_price_copper != 0
+                && item.buy_price_copper != 0
+                && item.sell_price_copper > item.buy_price_copper
+            {
+                self.err(id, f("sell_price_copper"), "sells for more than it costs");
+            }
+            if let Some(bands) = &bands
+                && item.tags.iter().any(|tag| tag == RANDOM_GEAR_TAG)
+                && !bands
+                    .iter()
+                    .any(|b| (b[0]..=b[1]).contains(&item.required_level))
+            {
+                self.err(id, f("required_level"), format!(
+                    "random_gear item at level {} falls in no tuning:loot random_gear_bands band",
+                    item.required_level
+                ));
+            }
+        }
+    }
+
+    // --- spec 03 §6 ([SIM-041]) ------------------------------------------
+
+    fn policies(&mut self) {
+        let t = self.t;
+        let mut by_choice: BTreeMap<ChoiceKind, &str> = BTreeMap::new();
+        for (k, p) in t.policies.iter() {
+            let id = t.policies.id_of(k);
+            if let Some(other) = by_choice.insert(p.choice, id) {
+                self.err(
+                    id,
+                    f("choice"),
+                    format!("{other} already covers this choice kind"),
+                );
+            }
+            if p.rules.is_empty() {
+                self.err(id, f("rules"), "needs at least one rule [SIM-041]");
+            }
+        }
+        let file = self.kind_file(t.policies.ids(), "policy_defaults.json");
+        for ck in ALL_CHOICE_KINDS {
+            if !by_choice.contains_key(&ck) {
+                self.err_file(
+                    &file,
+                    format!("no default policy for choice kind {ck:?} [SIM-041]"),
+                );
+            }
+        }
+    }
+
+    // --- tuning: specs 04 §4.1, 06 §5.1, 07 §5.1, 08 §4.6, 11 §4.1 ------
+
+    fn tuning_tables(&mut self) {
+        let tu = self.tuning;
+        if let Some(c) = &tu.combat {
+            let id = "tuning:combat";
+            let m = &c.crit_mult_bp;
+            if [m.melee, m.ranged, m.spell, m.heal]
+                .iter()
+                .any(|&x| x < BP_ONE)
+            {
+                self.err(
+                    id,
+                    f("crit_mult_bp"),
+                    "every crit multiplier must be >= 10000",
+                );
+            }
+            if c.armor_k_base == 0 {
+                self.err(id, f("armor_k_base"), "must be > 0");
+            }
+            if c.atb_base_fill == 0 {
+                self.err(id, f("atb_base_fill"), "must be > 0");
+            }
+            if c.atb_speed_min_bp < 1 {
+                self.err(id, f("atb_speed_min_bp"), "must be >= 1");
+            }
+        }
+        if let Some(p) = &tu.progression {
+            let id = "tuning:progression";
+            if p.xp_to_next.len() < usize::from(p.level_cap) {
+                self.err(
+                    id,
+                    f("xp_to_next"),
+                    format!(
+                        "{} entries; needs at least level_cap ({})",
+                        p.xp_to_next.len(),
+                        p.level_cap
+                    ),
+                );
+            }
+            if p.xp_to_next.windows(2).any(|w| w[0] >= w[1]) {
+                self.err(id, f("xp_to_next"), "must be strictly increasing");
+            }
+            if p.talent_tiers.iter().any(|&l| l > TALENT_TIER_LEVEL_MAX) {
+                self.err(
+                    id,
+                    f("talent_tiers"),
+                    format!("every tier level must be <= {TALENT_TIER_LEVEL_MAX}"),
+                );
+            }
+        }
+        if let Some(g) = &tu.guild {
+            let id = "tuning:guild";
+            if g.guild_xp_curve.len() < 2
+                || g.guild_xp_curve[0] != 0
+                || g.guild_xp_curve.windows(2).any(|w| w[0] >= w[1])
+            {
+                self.err(
+                    id,
+                    f("guild_xp_curve"),
+                    "must start at 0, have >= 2 entries, and strictly increase",
+                );
+            }
+            let r = &g.rarity_weights_bp;
+            if r.common + r.uncommon + r.rare + r.epic != 10_000 {
+                self.err(id, f("rarity_weights_bp"), "must sum to 10000");
+            }
+            let w = &g.role_fill_weights_bp;
+            if w.tank + w.healer + w.dps != 10_000 {
+                self.err(id, f("role_fill_weights_bp"), "must sum to 10000");
+            }
+            if g.roster_cap_base < ROSTER_CAP_BASE_MIN {
+                self.err(
+                    id,
+                    f("roster_cap_base"),
+                    format!("must be >= {ROSTER_CAP_BASE_MIN}"),
+                );
+            }
+        }
+        if let Some(r) = &tu.run {
+            let id = "tuning:run";
+            if r.min_steps_between_fights >= r.max_steps_between_fights {
+                self.err(
+                    id,
+                    f("min_steps_between_fights"),
+                    "must be < max_steps_between_fights",
+                );
+            }
+            if r.cap_chance_bp > 10_000 {
+                self.err(id, f("cap_chance_bp"), "must be <= 10000");
+            }
+            if r.offer_count < 2 {
+                self.err(id, f("offer_count"), "must be >= 2");
+            }
+        }
+        if let Some(s) = &tu.save {
+            let id = "tuning:save";
+            if !OFFLINE_CAP_HOURS.contains(&s.offline_cap_hours_default) {
+                self.err(id, f("offline_cap_hours_default"), "must be in 1..=168");
+            }
+            if s.autosave_interval_ticks < AUTOSAVE_TICKS_MIN {
+                self.err(
+                    id,
+                    f("autosave_interval_ticks"),
+                    format!("must be >= {AUTOSAVE_TICKS_MIN}"),
+                );
+            }
+        }
+    }
+
+    // --- warnings ([CONTENT-013], [CONTENT-023]) -------------------------
+
+    /// Tags not listed in `tuning:tags` `known_tags`.
+    fn tags(&mut self) {
+        let t = self.t;
+        let Some(tags) = &self.tuning.tags else {
+            return;
+        };
+        let known: BTreeSet<&str> = tags.known_tags.iter().map(String::as_str).collect();
+        let mut found: Vec<(String, String, String)> = Vec::new();
+        let mut one = |id: &str, field: String, tag: &String| {
+            if !known.contains(tag.as_str()) {
+                found.push((id.to_owned(), field, tag.clone()));
+            }
+        };
+        macro_rules! item_tags {
+            ($($field:ident: $marker:ident => $def:ty;)*) => {
+                $( for (k, def) in t.$field.iter() {
+                    for (i, tag) in def.tags.iter().enumerate() {
+                        one(t.$field.id_of(k), idx("", "tags", i), tag);
+                    }
+                } )*
+            };
+        }
+        crate::db::for_each_table_kind!(item_tags);
+        for (k, spec) in t.specs.iter() {
+            for (i, tag) in spec.tags.iter().enumerate() {
+                one(t.specs.id_of(k), idx("", "tags", i), tag);
+            }
+        }
+        for (k, ev) in t.events.iter() {
+            for (i, opt) in ev.options.iter().enumerate() {
+                for (j, tag) in opt.tags.iter().enumerate() {
+                    one(
+                        t.events.id_of(k),
+                        idx(&idx("", "options", i), "tags", j),
+                        tag,
+                    );
+                }
+            }
+        }
+        for (k, p) in t.policies.iter() {
+            for (i, rule) in p.rules.iter().enumerate() {
+                let path = idx("", "rules", i);
+                for (field, pred) in [("when", &rule.when), ("unless", &rule.unless)] {
+                    if let Some(tag) = pred.as_ref().and_then(|p| p.option_has_tag.as_ref()) {
+                        one(
+                            t.policies.id_of(k),
+                            format!("{path}.{field}.option_has_tag"),
+                            tag,
+                        );
+                    }
+                }
+                if let Preference::OptionTag(tag) = &rule.prefer {
+                    one(
+                        t.policies.id_of(k),
+                        format!("{path}.prefer.option_tag"),
+                        tag,
+                    );
+                }
+            }
+        }
+        for (id, field, tag) in found {
+            self.warn(
+                &id,
+                f(field),
+                format!("tag `{tag}` is not in tuning:tags known_tags [CONTENT-013]"),
+            );
+        }
+    }
+
+    /// Auras nothing refers to ([CONTENT-023]).
+    fn unused(&mut self) {
+        let t = self.t;
+        let unused: Vec<&str> = t
+            .auras
+            .ids()
+            .filter(|id| !self.referenced.contains(*id))
+            .collect();
+        for id in unused {
+            self.warn(id, None, "aura is not used by anything");
+        }
+    }
+}
+
+/// `Chance`/`Conditional` nesting depth of one effect (`[ABIL-013]`).
+fn effect_depth(e: &Effect) -> usize {
+    match e {
+        Effect::Chance { then, .. } => 1 + then.iter().map(effect_depth).max().unwrap_or(0),
+        Effect::Conditional {
+            then, otherwise, ..
+        } => {
+            1 + then
+                .iter()
+                .chain(otherwise)
+                .map(effect_depth)
+                .max()
+                .unwrap_or(0)
+        }
+        _ => 0,
+    }
+}
+
+/// Nesting depth of a condition; a leaf is 1.
+fn condition_depth(c: &Condition) -> usize {
+    match c {
+        Condition::Not(inner) => 1 + condition_depth(inner),
+        Condition::AllOf(list) | Condition::AnyOf(list) => {
+            1 + list.iter().map(condition_depth).max().unwrap_or(0)
+        }
+        _ => 1,
+    }
+}
+
+/// Calls `f` on every effect, including those inside `Chance`/`Conditional`.
+fn visit_effects<'e>(effects: &'e [Effect], f: &mut dyn FnMut(&'e Effect)) {
+    for e in effects {
+        f(e);
+        match e {
+            Effect::Chance { then, .. } => visit_effects(then, f),
+            Effect::Conditional {
+                then, otherwise, ..
+            } => {
+                visit_effects(then, f);
+                visit_effects(otherwise, f);
+            }
+            _ => {}
+        }
+    }
+}
+
+/// A direct heal: a single-ally ability with a top-level `Heal`.
+fn is_direct_heal(a: &AbilityDef) -> bool {
+    matches!(a.targeting, Targeting::Single { side: Side::Allies })
+        && a.effects.iter().any(|e| matches!(e, Effect::Heal { .. }))
+}
+
+/// Spec 05 §7.1: a duration-less combat aura is fine if it ends itself.
+fn self_terminating(a: &AuraDef) -> bool {
+    a.triggers
+        .iter()
+        .any(|t| matches!(t.on, TriggerEvent::OnHpBelowBp { .. }))
+        || a.modifiers
+            .iter()
+            .any(|m| matches!(m, Modifier::Absorb { .. }))
+}
+
+/// DFS from `start`; returns an id on a cycle the first time one is found.
+/// `state`: 1 = on the stack, 2 = finished.
+fn find_cycle<'s>(
+    start: &'s str,
+    state: &mut BTreeMap<&'s str, u8>,
+    next: &dyn Fn(&'s str) -> Vec<&'s str>,
+) -> Option<String> {
+    match state.get(start) {
+        Some(1) => return Some(start.to_owned()),
+        Some(_) => return None,
+        None => {}
+    }
+    state.insert(start, 1);
+    let mut found = None;
+    for n in next(start) {
+        if let Some(c) = find_cycle(n, state, next) {
+            found = Some(c);
+            break;
+        }
+    }
+    state.insert(start, 2);
+    found
+}
+
+/// Reference nesting depth of a loot table (0 = no references). Cycles
+/// count as depth 0 past the repeat; they are reported separately.
+fn ref_depth<'s>(
+    id: &'s str,
+    next: &dyn Fn(&'s str) -> Vec<&'s str>,
+    memo: &mut BTreeMap<&'s str, usize>,
+    stack: &mut BTreeSet<&'s str>,
+) -> usize {
+    if let Some(&d) = memo.get(id) {
+        return d;
+    }
+    if !stack.insert(id) {
+        return 0;
+    }
+    let d = next(id)
+        .into_iter()
+        .map(|n| 1 + ref_depth(n, next, memo, stack))
+        .max()
+        .unwrap_or(0);
+    stack.remove(id);
+    memo.insert(id, d);
+    d
+}
+
+/// Abilities with a `Summon` effect anywhere in them.
+fn summon_abilities(t: &Tables) -> BTreeSet<&str> {
+    t.abilities
+        .iter()
+        .filter(|(_, a)| {
+            let mut found = false;
+            visit_effects(&a.effects, &mut |e| {
+                found |= matches!(e, Effect::Summon { .. })
+            });
+            found
+        })
+        .map(|(k, _)| t.abilities.id_of(k))
+        .collect()
+}
+
+/// Does this ability (or an aura or ability it leads to) `activate`?
+fn ability_activates<'t>(t: &'t Tables, id: &'t str, seen: &mut BTreeSet<&'t str>) -> bool {
+    if !seen.insert(id) {
+        return false;
+    }
+    let Some(k) = t.abilities.key_str(id) else {
+        return false;
+    };
+    effects_activate(t, &t.get(k).effects, seen)
+}
+
+fn aura_activates<'t>(t: &'t Tables, id: &'t str, seen: &mut BTreeSet<&'t str>) -> bool {
+    if !seen.insert(id) {
+        return false;
+    }
+    let Some(k) = t.auras.key_str(id) else {
+        return false;
+    };
+    let a = t.get(k);
+    a.periodic
+        .as_ref()
+        .is_some_and(|p| effects_activate(t, &p.effects, seen))
+        || a.triggers
+            .iter()
+            .any(|tr| effects_activate(t, &tr.effects, seen))
+}
+
+fn effects_activate<'t>(
+    t: &'t Tables,
+    effects: &'t [Effect],
+    seen: &mut BTreeSet<&'t str>,
+) -> bool {
+    let mut found = false;
+    let mut next_abilities = Vec::new();
+    let mut next_auras = Vec::new();
+    visit_effects(effects, &mut |e| match e {
+        Effect::Activate { .. } => found = true,
+        Effect::TriggerAbility { ability, .. } => next_abilities.push(ability.as_str()),
+        Effect::ApplyAura { aura, .. } => next_auras.push(aura.as_str()),
+        _ => {}
+    });
+    found
+        || next_abilities
+            .into_iter()
+            .any(|a| ability_activates(t, a, seen))
+        || next_auras.into_iter().any(|a| aura_activates(t, a, seen))
+}

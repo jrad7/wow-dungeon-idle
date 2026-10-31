@@ -1,0 +1,31 @@
+{
+  "kind": "tuning",
+  "items": [
+    {
+      "id": "tuning:run",
+      "base_chance_bp": 50,
+      "ramp_bp": 25,
+      "cap_chance_bp": 15000,
+      "min_steps_between_fights": 200,
+      "max_steps_between_fights": 180,
+      "offer_chance_bp": 3500,
+      "event_after_fight_chance_bp": 1000,
+      "offer_count": 1,
+      "same_category_divisor": 4,
+      "cursed_offer_chance_bp": 2500,
+      "skip_gold_copper": 500,
+      "target_run_ticks": [
+        1800,
+        3600
+      ]
+    },
+    {
+      "id": "tuning:save",
+      "autosave_interval_ticks": 10,
+      "history_cap": 500,
+      "offline_min_seconds": 60,
+      "offline_cap_hours_default": 0,
+      "export_max_bytes": 1
+    }
+  ]
+}

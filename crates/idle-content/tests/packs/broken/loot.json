@@ -1,0 +1,32 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:broken.a",
+      "entries": [
+        {
+          "reference": "loot:broken.b",
+          "chance_bp": 100
+        },
+        {
+          "item": "item:rusty_sword",
+          "reference": "loot:trogg",
+          "chance_bp": 20000,
+          "count": [
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loot:broken.b",
+      "entries": [
+        {
+          "reference": "loot:broken.a",
+          "chance_bp": 100
+        }
+      ]
+    }
+  ]
+}

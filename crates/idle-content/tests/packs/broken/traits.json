@@ -1,0 +1,12 @@
+{
+  "kind": "trait",
+  "items": [
+    {
+      "id": "trait:broken",
+      "name": "X",
+      "pool": "common",
+      "gen_weight": 0,
+      "exclusive_group": ""
+    }
+  ]
+}

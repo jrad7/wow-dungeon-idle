@@ -1,0 +1,60 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:trait.sturdy",
+      "name": "Sturdy",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "health",
+            "amount": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.keen",
+      "name": "Keen",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "bp": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:racial.human",
+      "name": "The Human Spirit",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "health",
+            "amount": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:racial.orc",
+      "name": "Blood Fury",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "attack_power",
+            "amount": 5
+          }
+        }
+      ]
+    }
+  ]
+}

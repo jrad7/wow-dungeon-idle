@@ -74,8 +74,12 @@ wasm-sim:
 test-wasm: wasm-sim
     @just _pending "1.2.1 (wasm determinism test under Node)"
 
+# [CONTENT-020] [CONTENT-023] CI validates with --strict. content/base is
+# validated once it has a pack.json (task 1.1.3 authors it); the loader's
+# own test pack is always checked.
 validate:
-    @just _pending "1.1.2 (idle-headless validate --strict content/base)"
+    cargo run -q -p idle-headless -- validate --strict crates/idle-content/tests/packs/valid
+    @if [ -f content/base/pack.json ]; then cargo run -q -p idle-headless -- validate --strict content/base; else just _pending "1.1.3 (content/base has no pack.json yet)"; fi
 
 # Alias used in docs/DEVELOPMENT.md.
 content-validate: validate

@@ -1,0 +1,23 @@
+{
+  "kind": "race",
+  "items": [
+    {
+      "id": "race:broken",
+      "name": "Broken",
+      "faction": "horde",
+      "allowed_classes": [],
+      "names": "names:broken",
+      "appearance_ranges": {
+        "gender": 1,
+        "skin": 1,
+        "face": 1,
+        "hair_style": 1,
+        "hair_color": 1,
+        "facial_feature": 1
+      },
+      "display": {
+        "race_id": 0
+      }
+    }
+  ]
+}

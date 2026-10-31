@@ -19,7 +19,11 @@ disallowed_methods = "deny"
 float_arithmetic = "deny"
 
 [dependencies]
+# content_hash (spec 09 §5 stage 5); `pure` = portable Rust, no C/asm build.
+blake3 = { version = "1.8.7", default-features = false, features = ["pure"] }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# Field paths in parse errors ([CONTENT-020]).
+serde_path_to_error = "0.1.20"
 thiserror = "2"

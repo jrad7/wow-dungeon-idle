@@ -1,0 +1,42 @@
+{
+  "kind": "event",
+  "items": [
+    {
+      "id": "event:shrine",
+      "name": "Shrine",
+      "text": "A dusty shrine.",
+      "options": [
+        {
+          "label": "Pray",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 1,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:event.blessing",
+                    "scope": "party"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Leave",
+          "outcomes": [
+            {
+              "weight": 1,
+              "do": [
+                "nothing"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:warrior.attack",
+      "name": "Attack",
+      "icon": "INV_Sword_04",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:warrior.heroic_strike",
+      "name": "Heroic Strike",
+      "icon": "Ability_Rogue_Ambush",
+      "school": "physical",
+      "cost": {
+        "amount": 150
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:warrior.taunt",
+      "name": "Taunt",
+      "icon": "Spell_Nature_Reincarnation",
+      "school": "physical",
+      "cooldown_ticks": 100,
+      "unlock_level": 2,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        "taunt"
+      ]
+    },
+    {
+      "id": "ability:warrior.shield_block",
+      "name": "Shield Block",
+      "icon": "Ability_Defend",
+      "school": "physical",
+      "cooldown_ticks": 50,
+      "unlock_level": 3,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:warrior.shield_block",
+            "on": "caster"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:warrior.battle_shout",
+      "name": "Battle Shout",
+      "icon": "Ability_Warrior_BattleShout",
+      "school": "physical",
+      "unlock_level": 3,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:warrior.battle_shout",
+            "on": "all_allies"
+          }
+        }
+      ]
+    }
+  ]
+}

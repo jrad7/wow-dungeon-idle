@@ -1,0 +1,7 @@
+{
+  "id": "warn",
+  "version": 1,
+  "name": "Warning-only layer",
+  "min_sim_version": 1,
+  "description": "Layered over ../valid/: one unused aura, so it loads but fails --strict."
+}

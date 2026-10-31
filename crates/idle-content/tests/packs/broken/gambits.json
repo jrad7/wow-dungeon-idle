@@ -1,0 +1,30 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:broken.list",
+      "gambits": [
+        {
+          "priority": 1,
+          "condition": {
+            "not": {
+              "not": {
+                "not": {
+                  "not": "always"
+                }
+              }
+            }
+          },
+          "ability": "basic_attack",
+          "target": "self"
+        },
+        {
+          "priority": 1,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "self"
+        }
+      ]
+    }
+  ]
+}

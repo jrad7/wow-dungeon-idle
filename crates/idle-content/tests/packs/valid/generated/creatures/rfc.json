@@ -1,0 +1,45 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:trogg",
+      "name": "Trogg",
+      "level": [
+        2,
+        3
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 80,
+        "attack_power": 10
+      },
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.melee_default",
+      "loot": "loot:trogg",
+      "display": {
+        "display_id": 1000
+      }
+    },
+    {
+      "id": "creature:rfc_boss",
+      "name": "Taragaman",
+      "level": [
+        2,
+        3
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 400,
+        "attack_power": 10
+      },
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.melee_default",
+      "loot": "loot:trogg",
+      "display": {
+        "display_id": 1000
+      }
+    }
+  ]
+}

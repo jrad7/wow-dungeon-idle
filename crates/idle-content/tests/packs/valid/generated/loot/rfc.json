@@ -1,0 +1,27 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:trogg",
+      "entries": [
+        {
+          "item": "item:rusty_sword",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "loot:rfc.clear",
+      "entries": [
+        {
+          "reference": "loot:trogg",
+          "chance_bp": 10000
+        }
+      ]
+    }
+  ]
+}

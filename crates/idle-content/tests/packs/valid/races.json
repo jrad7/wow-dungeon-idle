@@ -1,0 +1,49 @@
+{
+  "kind": "race",
+  "items": [
+    {
+      "id": "race:human",
+      "name": "Human",
+      "faction": "alliance",
+      "allowed_classes": [
+        "class:warrior",
+        "class:priest"
+      ],
+      "racial_trait": "trait:racial.human",
+      "names": "names:human",
+      "appearance_ranges": {
+        "gender": 2,
+        "skin": 10,
+        "face": 12,
+        "hair_style": 12,
+        "hair_color": 10,
+        "facial_feature": 9
+      },
+      "display": {
+        "race_id": 1
+      }
+    },
+    {
+      "id": "race:orc",
+      "name": "Orc",
+      "faction": "horde",
+      "allowed_classes": [
+        "class:warrior",
+        "class:priest"
+      ],
+      "racial_trait": "trait:racial.orc",
+      "names": "names:orc",
+      "appearance_ranges": {
+        "gender": 2,
+        "skin": 9,
+        "face": 9,
+        "hair_style": 7,
+        "hair_color": 8,
+        "facial_feature": 7
+      },
+      "display": {
+        "race_id": 2
+      }
+    }
+  ]
+}

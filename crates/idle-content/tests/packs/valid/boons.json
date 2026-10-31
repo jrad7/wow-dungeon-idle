@@ -1,0 +1,25 @@
+{
+  "kind": "boon",
+  "items": [
+    {
+      "id": "boon:might",
+      "name": "Might",
+      "icon": "Spell_Holy_FistOfJustice",
+      "category": "offense",
+      "aura": "aura:boon.might",
+      "weight": 100
+    },
+    {
+      "id": "boon:blood_pact",
+      "name": "Blood Pact",
+      "icon": "Spell_Shadow_BloodBoil",
+      "category": "cursed",
+      "aura": "aura:boon.might",
+      "downside": "aura:boon.frailty",
+      "weight": 30,
+      "tags": [
+        "cursed"
+      ]
+    }
+  ]
+}
