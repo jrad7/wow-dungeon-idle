@@ -41,6 +41,11 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
     let Some(combat) = run.combat.as_mut() else {
         return;
     };
+    // `Game::set_explain`: record this tick's selections, then hand them
+    // to the game before a wipe settles the run and drops the fight.
+    if ctx.explain.is_some() && combat.explain.is_none() {
+        combat.explain = Some(Vec::new());
+    }
     let mut ectx = EffectCtx {
         content: ctx.content,
         combat,
@@ -51,6 +56,9 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
     // An effect the engine does not support (`Unsupported`, only `Summon`)
     // ends that action only; the fight goes on.
     let _ = tick(&mut ectx);
+    if let (Some(log), Some(traces)) = (ctx.explain.as_mut(), combat.explain.as_mut()) {
+        log.append(traces);
+    }
     match combat_result(run.combat.as_ref()) {
         Some((FightResult::Victory, _)) => run.phase = RunPhase::Rewarding,
         Some((FightResult::Wipe, _)) => {

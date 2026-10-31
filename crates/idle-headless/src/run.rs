@@ -1,0 +1,309 @@
+//! `run` and `replay`: spec 01 §4.6, spec 03 §9, spec 12 §3.3–§3.4. Tags:
+//! ARCH-050, SIM-051, SIM-070, TEST-030, TEST-031, COMBAT-092.
+//!
+//! Both print events as JSON lines (`[SIM-051]`) and end with one JSON
+//! hash line. With `--explain`, each tick's gambit traces print before
+//! that tick's events, every line prefixed `# ` so a JSON-lines reader can
+//! skip them.
+
+use std::io::{BufWriter, Write};
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+use std::sync::Arc;
+
+use anyhow::{Context, Result, bail};
+use idle_content::ContentDb;
+use idle_content::id::{ClassId, DungeonId, RaceId, SpecId};
+use idle_sim::replay::{self, Script};
+use idle_sim::state::Appearance;
+use idle_sim::{Command, Event, EventKind, Game, Phase, Tick};
+
+use crate::{EXIT_USAGE, USAGE};
+
+/// Two hours of game time: far longer than any v1 run.
+const DEFAULT_MAX_TICKS: u64 = 72_000;
+
+fn load_content(dir: &Path) -> Result<Arc<ContentDb>> {
+    idle_content::load_dir(dir)
+        .map(Arc::new)
+        .map_err(|errors| anyhow::anyhow!("{} content error(s) in {}", errors.len(), dir.display()))
+}
+
+/// Prints one tick: its traces (`# `-prefixed), then its events.
+fn print_tick(out: &mut impl Write, game: &mut Game, events: &[Event]) -> Result<()> {
+    for (_, text) in game.drain_explain() {
+        for line in text.lines() {
+            writeln!(out, "# {line}")?;
+        }
+    }
+    for event in events {
+        serde_json::to_writer(&mut *out, event)?;
+        out.write_all(b"\n")?;
+    }
+    Ok(())
+}
+
+/// `run --seed N ...`: founds a guild with one created hero (default an
+/// orc protection warrior; randoms fill the party), turns auto-pick on,
+/// starts the dungeon as soon as the hub is idle, and ticks until the
+/// summary is up (or `--max-ticks`). Every command is recorded with the
+/// tick it was applied at, so `--script` writes a replay that reproduces
+/// the run exactly; with `--name` the script is a golden (spec 12 §3.4).
+pub(crate) fn run(args: &[String]) -> Result<()> {
+    let mut seed = None;
+    let mut dungeon = "dungeon:ragefire_chasm".to_owned();
+    let mut race = "race:orc".to_owned();
+    let mut class = "class:warrior".to_owned();
+    let mut spec = "spec:warrior.protection".to_owned();
+    let mut max_ticks = DEFAULT_MAX_TICKS;
+    let mut explain = false;
+    let mut quiet = false;
+    let mut content = PathBuf::from("content/base");
+    let mut script_out = None;
+    let mut name = String::new();
+    let mut it = args.iter();
+    while let Some(flag) = it.next() {
+        match flag.as_str() {
+            "--explain" => {
+                explain = true;
+                continue;
+            }
+            "--quiet" => {
+                quiet = true;
+                continue;
+            }
+            _ => {}
+        }
+        let value = it
+            .next()
+            .with_context(|| format!("run: `{flag}` needs a value\n{USAGE}"))?;
+        match flag.as_str() {
+            "--seed" => seed = Some(value.parse::<u64>().context("run: bad --seed")?),
+            "--dungeon" => dungeon.clone_from(value),
+            "--race" => race.clone_from(value),
+            "--class" => class.clone_from(value),
+            "--spec" => spec.clone_from(value),
+            "--max-ticks" => max_ticks = value.parse().context("run: bad --max-ticks")?,
+            "--content" => content = PathBuf::from(value),
+            "--script" => script_out = Some(PathBuf::from(value)),
+            "--name" => name.clone_from(value),
+            _ => bail!("run: unknown flag `{flag}`\n{USAGE}"),
+        }
+    }
+    let Some(seed) = seed else {
+        bail!("run: expected `--seed N`\n{USAGE}");
+    };
+    let db = load_content(&content)?;
+    let id = |kind: &str, text: &str| format!("run: bad {kind} id `{text}`");
+    let create = Command::CreateHero {
+        name: "Hero".into(),
+        race: RaceId::new(&race).map_err(|_| anyhow::anyhow!(id("race", &race)))?,
+        class: ClassId::new(&class).map_err(|_| anyhow::anyhow!(id("class", &class)))?,
+        spec: SpecId::new(&spec).map_err(|_| anyhow::anyhow!(id("spec", &spec)))?,
+        appearance: Appearance::default(),
+    };
+    let dungeon = DungeonId::new(&dungeon).map_err(|_| anyhow::anyhow!(id("dungeon", &dungeon)))?;
+    let mut game = Game::new(db.clone(), seed);
+    game.set_explain(explain);
+    let mut commands: Vec<(Tick, Command)> = Vec::new();
+    let mut record = |game: &mut Game, command: Command| -> Result<()> {
+        let at = game.now();
+        game.apply(command.clone())
+            .map_err(|e| anyhow::anyhow!("run: {:?} rejected: {e:?}", command.kind()))?;
+        commands.push((at, command));
+        Ok(())
+    };
+    record(&mut game, create)?;
+    // The created hero runs; randoms fill the other four slots.
+    let hero = game
+        .snapshot()
+        .roster
+        .first()
+        .map(|h| h.id)
+        .context("run: CreateHero founded no guild")?;
+    record(&mut game, Command::SetAutoPick { enabled: true })?;
+
+    let stdout = std::io::stdout();
+    let mut out = BufWriter::new(stdout.lock());
+    let mut hasher = idle_sim::hash::EventHasher::default();
+    let mut outcome = "none";
+    let mut started = false;
+    let mut ticks = 0;
+    let mut events = 0usize;
+    while ticks < max_ticks {
+        match game.phase() {
+            Phase::Hub if !started => {
+                let start = Command::StartRun {
+                    dungeon: dungeon.clone(),
+                    guild_members: vec![hero],
+                    modifiers: vec![],
+                };
+                record(&mut game, start)?;
+                started = true;
+            }
+            Phase::Finished if started => break,
+            _ => {}
+        }
+        game.tick();
+        ticks += 1;
+        let tick_events = game.drain_events();
+        for event in &tick_events {
+            if let EventKind::RunFinished { outcome: o, .. } = &event.kind {
+                outcome = replay::outcome_name(o);
+            }
+            hasher.add(event);
+        }
+        events += tick_events.len();
+        if quiet {
+            game.drain_explain();
+        } else {
+            print_tick(&mut out, &mut game, &tick_events)?;
+        }
+    }
+    let event_hash = hasher.finish();
+    let state_hash = game.state_hash();
+    writeln!(
+        out,
+        "{}",
+        serde_json::json!({
+            "ticks": ticks,
+            "events": events,
+            "outcome": outcome,
+            "event_hash": event_hash.to_string(),
+            "state_hash": state_hash.to_string(),
+        })
+    )?;
+    out.flush()?;
+    drop(out);
+
+    if let Some(path) = script_out {
+        let mut script = Script {
+            name: name.clone(),
+            content_hash: replay::content_hash(&db),
+            seed,
+            commands,
+            ticks,
+            expect: None,
+        };
+        if !name.is_empty() {
+            script.expect = Some(replay::run(&db, &script, |_, _| {}).expect());
+        }
+        crate::write_json(&path, &script)?;
+        eprintln!("wrote {}", path.display());
+    }
+    Ok(())
+}
+
+/// `replay [--events] [--explain] [--update] [--content DIR] SCRIPT...`:
+/// plays each script (with `--events`, printing its events, and with
+/// `--explain` also its gambit traces) and prints one JSON line with its hashes and, for a
+/// golden, its status (`match`, `mismatch`, `stale`; `[TEST-031]`: a stale
+/// golden is reported, not run and not failed). `--update` instead
+/// re-records each script's `content_hash` and `expect` (`just
+/// golden-update`, `[TEST-030]`). Exit 1 if any golden mismatched.
+pub(crate) fn replay(args: &[String]) -> ExitCode {
+    match replay_inner(args) {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::FAILURE,
+        Err(err) => {
+            eprintln!("idle-headless: {err:#}");
+            ExitCode::from(EXIT_USAGE)
+        }
+    }
+}
+
+fn replay_inner(args: &[String]) -> Result<bool> {
+    let mut print_events = false;
+    let mut explain = false;
+    let mut update = false;
+    let mut content = PathBuf::from("content/base");
+    let mut files = Vec::new();
+    let mut it = args.iter();
+    while let Some(arg) = it.next() {
+        match arg.as_str() {
+            "--events" => print_events = true,
+            "--explain" => explain = true,
+            "--update" => update = true,
+            "--content" => {
+                content = PathBuf::from(it.next().context("replay: `--content` needs a value")?);
+            }
+            flag if flag.starts_with('-') => bail!("replay: unknown flag `{flag}`\n{USAGE}"),
+            file => files.push(PathBuf::from(file)),
+        }
+    }
+    if files.is_empty() {
+        bail!("replay: expected at least one SCRIPT\n{USAGE}");
+    }
+    let db = load_content(&content)?;
+    let stdout = std::io::stdout();
+    let mut out = BufWriter::new(stdout.lock());
+    let mut ok = true;
+    for file in &files {
+        let text =
+            std::fs::read_to_string(file).with_context(|| format!("reading {}", file.display()))?;
+        let mut script: Script =
+            serde_json::from_str(&text).with_context(|| format!("parsing {}", file.display()))?;
+        if update {
+            script.content_hash = replay::content_hash(&db);
+            script.expect = Some(replay::run(&db, &script, |_, _| {}).expect());
+            crate::write_json(file, &script)?;
+            writeln!(out, "updated {}", file.display())?;
+            continue;
+        }
+        let stale = script.content_hash != replay::content_hash(&db);
+        // [TEST-031] a stale golden is reported, not run.
+        let result = if stale && script.expect.is_some() {
+            None
+        } else {
+            let mut printed = Ok(());
+            let mut first = true;
+            let got = replay::run(&db, &script, |game, events| {
+                if std::mem::take(&mut first) && explain {
+                    game.set_explain(true);
+                }
+                if print_events && printed.is_ok() {
+                    printed = print_tick(&mut out, game, events);
+                } else {
+                    game.drain_explain();
+                }
+            });
+            printed?;
+            Some(got)
+        };
+        let mut failed = None;
+        let status = match (&result, &script.expect) {
+            (None, _) => "stale",
+            (Some(_), None) => "",
+            (Some(got), Some(expect)) if got.expect() == *expect => "match",
+            (Some(_), Some(expect)) => {
+                failed = Some(expect.clone());
+                "mismatch"
+            }
+        };
+        let mut line = serde_json::json!({ "script": file.display().to_string() });
+        if let Some(got) = &result {
+            line["outcome"] = got.outcome.into();
+            line["event_hash"] = got.event_hash.to_string().into();
+            line["state_hash"] = got.state_hash.to_string().into();
+            line["events"] = got.events.into();
+        }
+        if !status.is_empty() {
+            line["golden"] = status.into();
+        }
+        if stale {
+            line["content_hash"] = script.content_hash.clone().into();
+            eprintln!(
+                "warning: {} was recorded against other content ({}); refresh with `just golden-update`",
+                file.display(),
+                script.content_hash
+            );
+        }
+        if let Some(expect) = failed {
+            line["expected"] = serde_json::to_value(expect)?;
+            ok = false;
+        }
+        writeln!(out, "{line}")?;
+    }
+    out.flush()?;
+    Ok(ok)
+}

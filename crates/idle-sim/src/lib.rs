@@ -15,6 +15,7 @@
 pub mod commands;
 pub mod events;
 pub mod hash;
+pub mod replay;
 pub mod rng;
 pub mod snapshot;
 pub mod state;
@@ -51,6 +52,9 @@ pub struct Game {
     state: GameState,
     events: EventBuffer,
     autosave: Autosave,
+    /// The `--explain` gambit trace (`[COMBAT-092]`): `Some` while it is
+    /// on. A debugging aid outside `GameState`, so it never changes a hash.
+    explain: Option<Vec<combat::select::Trace>>,
 }
 
 /// When the presenter should save next (tick step 5). Not part of
@@ -68,6 +72,8 @@ pub(crate) struct Ctx<'a> {
     pub(crate) state: &'a mut GameState,
     pub(crate) events: &'a mut EventBuffer,
     autosave: &'a mut Autosave,
+    /// `Game::explain`; the combat system fills it.
+    pub(crate) explain: &'a mut Option<Vec<combat::select::Trace>>,
 }
 
 /// One per-tick system.
@@ -121,6 +127,7 @@ impl Game {
                 last_saved: Tick::ZERO,
                 due: false,
             },
+            explain: None,
         }
     }
 
@@ -137,6 +144,7 @@ impl Game {
                 last_saved,
                 due: false,
             },
+            explain: None,
         }
     }
 
@@ -146,6 +154,7 @@ impl Game {
             state: &mut self.state,
             events: &mut self.events,
             autosave: &mut self.autosave,
+            explain: &mut self.explain,
         }
     }
 
@@ -173,6 +182,26 @@ impl Game {
         }
     }
 
+    /// Turns the gambit trace on or off (`idle-headless run --explain`,
+    /// `[COMBAT-092]`): while on, every action selection in combat is
+    /// recorded, from the next combat tick. Changes no state or hash.
+    pub fn set_explain(&mut self, on: bool) {
+        self.explain = on.then(Vec::new);
+    }
+
+    /// The selections recorded since the last call, in tick order, each
+    /// rendered as text (`combat::select::Trace::render`) with its tick.
+    /// Empty while the trace is off.
+    pub fn drain_explain(&mut self) -> Vec<(Tick, String)> {
+        let Some(log) = self.explain.as_mut() else {
+            return Vec::new();
+        };
+        std::mem::take(log)
+            .into_iter()
+            .map(|t| (t.tick, t.render(&self.content)))
+            .collect()
+    }
+
     /// Every event since the last drain, in order.
     pub fn drain_events(&mut self) -> Vec<Event> {
         self.events.drain()
@@ -185,6 +214,11 @@ impl Game {
     /// Read-only views for UI; changes nothing (`[SIM-054]`).
     pub fn snapshot(&self) -> Snapshot {
         snapshot::build(&self.content, &self.state)
+    }
+
+    /// The screen the game is on (`Snapshot.phase` without building views).
+    pub fn phase(&self) -> Phase {
+        self.state.phase()
     }
 
     pub fn now(&self) -> Tick {

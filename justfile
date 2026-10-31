@@ -84,6 +84,7 @@ test-wasm: wasm-sim
     CARGO_TARGET_WASM32_WASIP1_RUNNER="node --no-warnings {{justfile_directory()}}/tests/wasm/run-wasi.mjs" cargo test -q -p idle-sim --test determinism --target wasm32-wasip1 -- --nocapture --test-threads=1 | grep -o 'determinism:.*' > target/test-wasm/wasm.txt
     diff target/test-wasm/native.txt target/test-wasm/wasm.txt
     @echo "test-wasm ok: native and wasm hashes match ($(wc -l < target/test-wasm/native.txt) lines)"
+    CARGO_TARGET_WASM32_WASIP1_RUNNER="node --no-warnings {{justfile_directory()}}/tests/wasm/run-wasi.mjs" cargo test -q -p idle-sim --test golden --target wasm32-wasip1 -- --nocapture
 
 # [CONTENT-020] [CONTENT-023] CI validates the shipped pack and the loader's
 # own test pack with --strict.
@@ -94,11 +95,17 @@ validate:
 # Alias used in docs/DEVELOPMENT.md.
 content-validate: validate
 
+# [SIM-070] [TEST-030] [TEST-031] replay every crates/idle-sim/tests/golden/*.json;
+# a mismatch fails, a golden recorded against other content is reported stale.
 golden:
-    @just _pending "1.9.1 (golden replays)"
+    cargo test -q -p idle-sim --test golden -- --nocapture
 
+# Re-record one golden's (or every golden's) content_hash and expected hashes,
+# plus the `run --explain` trace golden with --all. State why in the commit.
 golden-update name="--all":
-    @just _pending "1.9.1 (golden-update {{name}})"
+    @if [ "{{name}}" = "--all" ]; then files=$(ls crates/idle-sim/tests/golden/*.json); else files=crates/idle-sim/tests/golden/{{name}}.json; fi; \
+      cargo run -q -p idle-headless -- replay --update $files
+    @if [ "{{name}}" = "--all" ]; then GOLDEN_UPDATE=1 cargo test -q -p idle-headless --test run_replay explain; fi
 
 smoke:
     @just _pending "Phase 4 (idle-app stub-renderer smoke, [PRES-110])"
@@ -137,7 +144,8 @@ balance-check:
 
 # Headless runs to eyeball sim behavior (docs/DEVELOPMENT.md §2).
 sim-smoke:
-    @just _pending "1.9.1 (idle-headless run)"
+    cargo run -q -p idle-headless -- run --seed 1 --quiet
+    cargo run -q -p idle-headless -- replay crates/idle-sim/tests/golden/*.json
 
 simulate dungeon preset runs="10000":
     @just _pending "1.9.3 (simulate {{dungeon}} {{preset}} {{runs}})"

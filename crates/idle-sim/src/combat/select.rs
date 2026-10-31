@@ -71,13 +71,6 @@ impl Trace {
     ///   p10 ability:priest.flash_heal skip: condition
     ///   p90 ability:priest.smite -> [5]
     /// ```
-    #[cfg_attr(
-        not(test),
-        allow(
-            dead_code,
-            reason = "`idle-headless run --explain` prints it from task 1.9.1"
-        )
-    )]
     pub fn render(&self, content: &ContentDb) -> String {
         let id = |a: AbilityKey| content.table().id_of(a);
         let mut s = format!("t={} unit {} selects\n", self.tick.0, self.unit.0);

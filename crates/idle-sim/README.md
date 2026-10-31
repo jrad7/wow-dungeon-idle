@@ -16,11 +16,14 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.8.2)
+## Surface (tasks 1.2.1–1.9.1)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
-  `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
-  `state_hash()`, `autosave_due()` / `mark_saved()`. `tick()` runs the
+  `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `phase()`,
+  `state()`, `state_hash()`, `autosave_due()` / `mark_saved()`,
+  `set_explain(on)` / `drain_explain()` (the `--explain` gambit trace,
+  `[COMBAT-092]`: rendered selections with their tick, kept on `Game`
+  outside `GameState`, so no hash sees it). `tick()` runs the
   `SYSTEMS` table in spec 03 §3 order (clock, policy, run, hub, autosave;
   `[SIM-010]`) and is a no-op while a choice waits for the player
   (`[SIM-002]`). The systems are stubs until their tasks land.
@@ -383,8 +386,20 @@ run, guild, progression, loot, policy, offline, save).
   `[GUILD-025]`), rejecting drops it (`Rejected`). Queued names count as
   taken for new randoms. `GuildView.pending_invites` lists the queue.
   Tests: `src/guild/invite_tests.rs`.
-- `hash` — `Digest` (`blake3:<hex>`), `canonical_json`, `digest`,
-  `event_hash` (`[TEST-020]`).
+- `hash` — `Digest` (`blake3:<hex>`), `canonical_json` (object keys
+  sorted explicitly, so serde_json's `preserve_order` cannot change a
+  hash), `digest`, `event_hash`, and `EventHasher` (the same digest one
+  event at a time) (`[TEST-020]`).
+- `replay` (task 1.9.1) — spec 03 §9, spec 12 §3.4. `Script { name,
+  content_hash, seed, commands: Vec<(Tick, Command)>, ticks, expect }`;
+  `run(content, script, observe)` applies each command once `now()`
+  reaches its tick, before the tick, for `ticks` ticks, and returns
+  `Outcome { event_hash, state_hash, outcome, results, events }`;
+  `check(content, golden)` → `Status::{Match, Mismatch, Stale}`
+  (`[SIM-070]`, `[TEST-030]`, `[TEST-031]`). Goldens:
+  `tests/golden/*.json` (RFC seeds 1–3: two clears, one wipe), each
+  listed in `tests/golden.rs`; `just golden` runs them, `just test-wasm`
+  also as wasm, `just golden-update <name>|--all` re-records them.
 
 Tests: `src/rng/tests.rs` (isolation, per-run reseed, known answers, helper
 bounds and spread; `just test` also runs them with `sim-trace`), `src/policy/tests.rs` (default rule semantics per spec 06/07, totality on
@@ -427,6 +442,8 @@ no autosave due after load, a newer save refused, the migration chain,
 quarantined items, dropped talents, core content missing, a run abandoned
 for a missing dungeon or creature), `tests/saves.rs` (every fixture
 loads; the current one round-trips), `tests/determinism.rs` (same script → same
-hashes, invalid command → unchanged hash). `just test-wasm` runs
+hashes, invalid command → unchanged hash), `src/replay/tests.rs`
+(streamed event hash, script round trip, golden statuses, the trace
+changes no hash), `tests/golden.rs`. `just test-wasm` runs
 `tests/determinism.rs` natively and as `wasm32-wasip1` under Node
 (`tests/wasm/run-wasi.mjs`) and diffs the printed hashes (`[ARCH-064]`).

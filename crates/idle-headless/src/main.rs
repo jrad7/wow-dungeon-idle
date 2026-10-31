@@ -1,13 +1,24 @@
 //! Headless CLI over the simulation: play, run, replay, simulate, validate,
 //! schema. Implements spec 01 §4.6; subcommands arrive with Phase 1 tasks
 //! 1.1–1.9 (`../planning/backlog/phase-1.md`). Tag: ARCH-050.
+//! `run` and `replay` live in [`run`].
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
 
+mod run;
+
 const USAGE: &str = "usage: idle-headless <subcommand>
+  run --seed N [--dungeon ID] [--race ID --class ID --spec ID] [--max-ticks N]
+      [--explain] [--quiet] [--content DIR] [--script FILE [--name NAME]]
+                                   found a guild, run one dungeon with auto-pick on, print the
+                                   events as JSON lines and a hash line; --script writes the
+                                   replay script (a golden with --name)
+  replay [--events] [--explain] [--update] [--content DIR] SCRIPT...
+                                   re-run recorded scripts, print each one's hashes and golden
+                                   status (exit 1 on a mismatch); --update rewrites expect
   schema [--out DIR]               write one JSON Schema per content kind (default: schemas/)
   validate [--strict] PACK_DIR...  load and validate content packs, later packs layered over earlier
   offline --save FILE --elapsed DUR [--content DIR] [--out FILE]
@@ -17,7 +28,7 @@ const USAGE: &str = "usage: idle-headless <subcommand>
 /// `validate` exit codes ([CONTENT-020], [CONTENT-023]): success, content
 /// errors (or warnings under `--strict`), bad usage.
 const EXIT_INVALID: u8 = 1;
-const EXIT_USAGE: u8 = 2;
+pub(crate) const EXIT_USAGE: u8 = 2;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -29,6 +40,8 @@ fn main() -> ExitCode {
         Some("schema") => schema(&args[1..]),
         Some("validate") => return validate(&args[1..]),
         Some("offline") => offline(&args[1..]),
+        Some("run") => run::run(&args[1..]),
+        Some("replay") => return run::replay(&args[1..]),
         Some(cmd) => {
             eprintln!("idle-headless: unknown subcommand `{cmd}`\n{USAGE}");
             return ExitCode::from(EXIT_USAGE);
@@ -195,7 +208,7 @@ fn parse_duration(text: &str) -> Result<u64> {
     Ok(n.saturating_mul(unit))
 }
 
-fn write_json(path: &Path, value: &impl serde::Serialize) -> Result<()> {
+pub(crate) fn write_json(path: &Path, value: &impl serde::Serialize) -> Result<()> {
     let mut text = serde_json::to_string_pretty(value)?;
     text.push('\n');
     std::fs::write(path, text).with_context(|| format!("writing {}", path.display()))
