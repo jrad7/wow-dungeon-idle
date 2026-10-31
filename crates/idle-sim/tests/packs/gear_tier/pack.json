@@ -1,0 +1,7 @@
+{
+  "id": "gear_tier",
+  "version": 1,
+  "name": "Gear test layer: the only two-hander is Uncommon",
+  "min_sim_version": 1,
+  "description": "Layered over content/base and tests/packs/gear by idle-sim's starter-gear tests (review of task 1.6.4): replaces the gear layer's Common staff with a strong Uncommon one, so the band's main-hand tiers are Common (one-handers) and Uncommon (the staff)."
+}

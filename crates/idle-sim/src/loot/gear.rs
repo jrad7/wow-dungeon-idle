@@ -174,9 +174,11 @@ pub(crate) struct GearFor {
 ///    slots take the next quality tier up instead, when the band has one
 ///    (ties: the earlier item in content order);
 /// 4. when `starter_slots` holds both hands they are one step, taken at
-///    the first of the two: the best two-hander (step 3 over the
-///    two-handers) against the best main-hand one-hander plus the best
-///    off-hand item (step 3 over each), compared as `score(2h)` against
+///    the first of the two: the best two-hander against the best
+///    main-hand one-hander plus the best off-hand item (step 3 for each,
+///    with the quality tiers of the slot, so a two-hander never lifts a
+///    hero above the main hand's lowest tier without an upgrade; a type
+///    with nothing in the next tier keeps its lowest-tier pick), compared as `score(2h)` against
 ///    `score(mh) + score(oh)` as auto-equip does (§3.6; a tie goes to the
 ///    pair). The pair needs a main hand when a two-hander is on offer,
 ///    since weapons are always filled. A two-hander leaves the off hand
@@ -207,7 +209,12 @@ pub(crate) fn roll_random_gear(
     let both_hands =
         spec.starter_slots.contains(&Slot::MainHand) && spec.starter_slots.contains(&Slot::OffHand);
     // Step 2 and 3 for `slot` over the candidates `keep` admits: the pick,
-    // its score, and whether it took the upgrade tier.
+    // its score, and whether it took the upgrade tier. The quality tiers
+    // (lowest present, next up) are the slot's, over every candidate that
+    // fits it; `keep` then narrows the pick to one item type. A type with
+    // no item in the next tier up keeps its lowest-tier pick (no upgrade);
+    // without an upgrade, a type with no item in the slot's lowest tier is
+    // not on offer.
     let pick = |slot: Slot, keep: &dyn Fn(&ItemDef) -> bool, upgrade: bool| {
         let [lo, hi] = band?;
         let candidates: Vec<&ItemDef> = content
@@ -218,7 +225,6 @@ pub(crate) fn roll_random_gear(
                 i.tags.iter().any(|t| t == RANDOM_GEAR_TAG)
                     && (lo..=hi).contains(&i.required_level)
                     && can_equip(i, class, hero.level, slot)
-                    && keep(i)
             })
             .collect();
         let lowest = candidates.iter().map(|i| i.quality).min()?;
@@ -227,21 +233,23 @@ pub(crate) fn roll_random_gear(
             .map(|i| i.quality)
             .filter(|&q| q > lowest)
             .min();
-        let (tier, upgraded) = match next {
-            Some(q) if upgrade => (q, true),
-            _ => (lowest, false),
+        let best = |tier: Quality| {
+            candidates
+                .iter()
+                .filter(|i| i.quality == tier && keep(i))
+                .fold(None::<(&ItemDef, i64)>, |best, &i| {
+                    let s = score(content, i, hero.spec, hero.level);
+                    match best {
+                        Some((_, b)) if b >= s => best,
+                        _ => Some((i, s)),
+                    }
+                })
         };
-        candidates
-            .into_iter()
-            .filter(|i| i.quality == tier)
-            .fold(None::<(&ItemDef, i64)>, |best, i| {
-                let s = score(content, i, hero.spec, hero.level);
-                match best {
-                    Some((_, b)) if b >= s => best,
-                    _ => Some((i, s)),
-                }
-            })
-            .map(|(i, s)| (i, s, upgraded))
+        let upgraded = match next {
+            Some(q) if upgrade => best(q).map(|(i, s)| (i, s, true)),
+            _ => None,
+        };
+        upgraded.or_else(|| best(lowest).map(|(i, s)| (i, s, false)))
     };
     let mut put = |out: &mut BTreeMap<Slot, ItemInstance>, slot: Slot, def: &ItemDef| {
         out.insert(

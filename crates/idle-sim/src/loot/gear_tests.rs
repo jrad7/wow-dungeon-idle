@@ -441,3 +441,104 @@ fn a_gear_set_fills_the_pair_and_keeps_displaced_kit_items() {
     assert_eq!(got.get(&Slot::OffHand).map(String::as_str), Some("dagger"));
     assert_eq!(fury.equipment[&Slot::OffHand].id, kit_dagger);
 }
+
+/// `content/base` + `tests/packs/gear` + `tests/packs/gear_tier` (the
+/// staff is the band's only two-hander and is Uncommon).
+fn db_tier() -> Arc<ContentDb> {
+    static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
+    DB.get_or_init(|| {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let base = root.join("../../content/base");
+        let gear = root.join("tests/packs/gear");
+        let tier = root.join("tests/packs/gear_tier");
+        Arc::new(idle_content::load_dirs(&[&base, &gear, &tier]).expect("base + layers load"))
+    })
+    .clone()
+}
+
+// [PROG-042] Review of 1.6.4 (spec 07 §3.4 step 8): the hands' quality
+// tiers are the main hand's, not each item type's. With an Uncommon staff
+// as the band's only two-hander, a Common Protection Warrior (no upgrade
+// slots) stays in the Common tier and takes axe + buckler, although the
+// staff outscores them; a Rare one spends its upgrade on the staff.
+#[test]
+fn starter_hands_keep_the_main_hand_quality_tier() {
+    let db = db_tier();
+    let pair = prot_score(&db, "axe") + prot_score(&db, "buckler");
+    assert!(
+        prot_score(&db, "staff") > pair,
+        "staff must outscore the pair"
+    );
+    for seed in 0..50 {
+        assert_eq!(
+            prot_hands(&db, seed, Rarity::Common),
+            ("axe".to_owned(), Some("buckler".to_owned())),
+            "Common seed {seed}"
+        );
+        assert_eq!(
+            prot_hands(&db, seed, Rarity::Rare),
+            ("staff".to_owned(), None),
+            "Rare seed {seed}"
+        );
+    }
+}
+
+/// A level-13 Protection Warrior's kit over `content/base` alone (its
+/// 10–14 band has Common `w.` and Uncommon `g.` hands, chest and legs), as
+/// slot → `item:random_gear.l10.` suffix.
+fn base_prot_kit(seed: u64, rarity: Rarity) -> BTreeMap<Slot, String> {
+    static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
+    let db = DB.get_or_init(|| {
+        let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+        Arc::new(idle_content::load_dirs(&[&base]).expect("base loads"))
+    });
+    let prot = db
+        .key(&SpecId::new("spec:warrior.protection").unwrap())
+        .unwrap();
+    let mut rng = Rng::new(seed);
+    let mut ids = IdCounters::default();
+    roll_random_gear(
+        db,
+        &mut rng,
+        &mut ids,
+        &GearFor {
+            spec: prot,
+            level: 13,
+            rarity,
+            obtained: (RunId(1), Tick(0)),
+        },
+    )
+    .into_iter()
+    .map(|(s, i)| {
+        (
+            s,
+            i.def.as_str()["item:random_gear.l10.".len()..].to_owned(),
+        )
+    })
+    .collect()
+}
+
+// [PROG-042] Review of 1.6.4: the hands step keeps the upgrade-tier rule.
+// A Protection Warrior lists main hand, off hand, chest, legs, so its
+// upgrade slots go to the hands first: a Common one takes no upgrade, a
+// Rare one (1 slot) upgrades the mace only, an Epic one (2 slots) the mace
+// and the shield; the chest and legs stay Common for all three.
+#[test]
+fn starter_hands_spend_the_upgrade_slots_in_order() {
+    for seed in 0..50 {
+        for (rarity, mh, oh) in [
+            (Rarity::Common, "w.mace", "w.shield"),
+            (Rarity::Rare, "g.mace", "w.shield"),
+            (Rarity::Epic, "g.mace", "g.shield"),
+        ] {
+            let kit = base_prot_kit(seed, rarity);
+            assert_eq!(kit.get(&Slot::MainHand).map(String::as_str), Some(mh));
+            assert_eq!(kit.get(&Slot::OffHand).map(String::as_str), Some(oh));
+            for slot in [Slot::Chest, Slot::Legs] {
+                if let Some(i) = kit.get(&slot) {
+                    assert!(i.starts_with("w."), "{rarity:?} seed {seed}: {slot:?} {i}");
+                }
+            }
+        }
+    }
+}

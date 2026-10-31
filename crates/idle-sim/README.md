@@ -371,9 +371,10 @@ run, guild, progression, loot, policy, offline, save).
   band's lowest quality tier, Rare/Epic upgrade their first
   `rarity_gear_upgrade_slots` slots that have a higher tier one tier up;
   with both hands listed, the best two-hander against the best one-hander
-  + off hand, `score(2h)` vs `score(mh) + score(oh)`, task 1.6.4;
+  + off hand, `score(2h)` vs `score(mh) + score(oh)`, each in the main
+  hand's quality tiers, task 1.6.4;
   instances owned by the hero, `[PROG-042]`). Tests: `src/loot/gear_tests.rs`
-  over the `tests/packs/gear` layer (and `tests/packs/gear_2h`). `check_equip` returns the first
+  over the `tests/packs/gear` layer (and `tests/packs/gear_2h`, `tests/packs/gear_tier`). `check_equip` returns the first
   failing §3.4 rule (`EquipRefusal`); a consumable (`on_use_aura`) is never
   equipment. `wear_gear_set` (task 1.1.7, spec 12 `[TEST-043]`, harness
   only): optionally strips the kit, then wears the set by the §3.6
