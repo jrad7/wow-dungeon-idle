@@ -224,6 +224,46 @@ fn taken_boons_and_missing_roles_leave_the_slate() {
     }
 }
 
+// [RUN-009] Late in a run only offense boons and the cursed one are left:
+// the slate never takes a third offense boon while the cursed boon (another
+// category) is a candidate; it fills the slate instead (review of 1.5.3).
+#[test]
+fn a_cursed_boon_fills_before_a_third_of_one_category() {
+    let db = db();
+    let mut game = started(4);
+    {
+        let run = game.state.run.as_mut().unwrap();
+        for (id, stacks) in [
+            ("boon:mark_of_the_wild", 1),
+            ("boon:spirit_of_zandalar", 1),
+            ("boon:flask_of_distilled_wisdom", 1),
+            ("boon:light_of_elune", 1),
+            ("boon:fortune_of_sayge", 1),
+            ("boon:test.stacking", 3),
+            ("boon:test.needs_healer", 1),
+        ] {
+            run.boons_taken.push(BoonTaken {
+                boon: BoonId::new(id).unwrap(),
+                stacks,
+                tick: Tick::ZERO,
+            });
+        }
+    }
+    let run = game.state.run.as_ref().unwrap();
+    let mut rng = Rng::new(11);
+    rng.begin_run(11);
+    for _ in 0..1000 {
+        let slate = boons::slate(&db, &mut rng, run);
+        let cats: Vec<BoonCategory> = slate.iter().map(|&k| db.get(k).category).collect();
+        assert_eq!(slate.len(), 3, "{slate:?}");
+        assert!(
+            cats.iter().any(|c| *c != cats[0]),
+            "all one category: {cats:?}"
+        );
+        assert!(cats.contains(&BoonCategory::Cursed), "{cats:?}");
+    }
+}
+
 // [RUN-011] [RUN-014] Taking a boon puts its aura (and downside) on the
 // run through the aura engine and every hero carries it into the next
 // fight; a stackable boon taken twice has 2 stacks and its `RewardMod`

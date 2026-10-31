@@ -51,7 +51,10 @@ fn candidates(content: &ContentDb, run: &Run) -> Vec<BoonKey> {
 ///    `same_category_divisor` (at least 1); a draw never takes a third of
 ///    one category, nor makes the whole slate one category, while a boon of
 ///    another category is left;
-/// 2. cursed boons: if the slate is short, they fill it by weight;
+///    a cursed candidate counts as that other category: the draw stops
+///    there and cursed boons fill;
+/// 2. cursed boons: if the slate is short, they fill it by weight (then
+///    the regular boons left, if cursed runs out too);
 ///    otherwise one `roll_bp` against `cursed_offer_chance_bp` puts one
 ///    (by weight) in place of the lowest-weight pick (the later one on a
 ///    tie).
@@ -80,6 +83,11 @@ pub(crate) fn slate(content: &ContentDb, rng: &mut Rng, run: &Run) -> Vec<BoonKe
             .map(|i| if open(i) && !barred(i) { weights[i] } else { 0 })
             .collect();
         if w.iter().all(|&x| x == 0) {
+            if !cursed.is_empty() {
+                // Cursed is another category: it fills before a third of
+                // one category (review of 1.5.3).
+                break;
+            }
             // Only one category is left: it may fill the slate.
             w = (0..regular.len())
                 .map(|i| if open(i) { weights[i] } else { 0 })
@@ -108,6 +116,17 @@ pub(crate) fn slate(content: &ContentDb, rng: &mut Rng, run: &Run) -> Vec<BoonKe
             };
             cursed_w[i] = 0;
             out.push(cursed[i]);
+        }
+        // Cursed ran out too: the regular boons left fill the slate.
+        let mut rest: Vec<u32> = (0..regular.len())
+            .map(|i| if picks.contains(&i) { 0 } else { weights[i] })
+            .collect();
+        while out.len() < n {
+            let Some(i) = rng.weighted(Stream::Boon, "boon_slate", &rest) else {
+                break;
+            };
+            rest[i] = 0;
+            out.push(regular[i]);
         }
     } else if rng.roll_bp(Stream::Boon, "boon_cursed_roll") < t.cursed_offer_chance_bp
         && let Some(i) = rng.weighted(Stream::Boon, "boon_cursed", &cursed_w)
