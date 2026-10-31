@@ -34,10 +34,13 @@ const BANNED_PREFIXES: &[&str] = &["bevy", "wenilla", "benilla"];
 /// `rand_pcg` seeded from the save ([ARCH-062]). rand_core 0.10 moved OS
 /// entropy (`SysRng`, the old `OsRng`/`from_os_rng`) into `getrandom`, so
 /// keeping that crate out of the graph keeps OS entropy out of the sim.
-/// Scoped to the sim crates (CLAUDE.md "Sim purity"): the front ends may
-/// need entropy to pick a seed for a new save.
+/// `fastrand` is banned too: off wasm its global RNG seeds itself from
+/// `Instant::now()`, the thread id and `DefaultHasher` without `getrandom`,
+/// and those calls sit inside the dependency where clippy.toml cannot see
+/// them. Scoped to the sim crates (CLAUDE.md "Sim purity"): the front ends
+/// may need entropy to pick a seed for a new save.
 const ENTROPY_FREE_CRATES: &[&str] = &["idle-content", "idle-sim"];
-const ENTROPY_PREFIXES: &[&str] = &["getrandom"];
+const ENTROPY_PREFIXES: &[&str] = &["getrandom", "fastrand"];
 
 struct Package {
     in_workspace: bool,
@@ -157,6 +160,18 @@ fn entropy_violations(packages: &BTreeMap<String, Package>) -> Vec<String> {
     reach_violations(packages, ENTROPY_FREE_CRATES, ENTROPY_PREFIXES)
 }
 
+/// Fence roots that are not workspace packages in the lock. The walks skip
+/// a root they cannot find, so a renamed or mistyped root would make its
+/// check pass vacuously; this names it instead.
+fn missing_roots(packages: &BTreeMap<String, Package>) -> Vec<&'static str> {
+    PURE_CRATES
+        .iter()
+        .chain(ENTROPY_FREE_CRATES)
+        .copied()
+        .filter(|root| !packages.get(*root).is_some_and(|p| p.in_workspace))
+        .collect()
+}
+
 /// Paths from each of `roots` to every package whose name starts with one
 /// of `banned`, one path per (root, package).
 fn reach_violations(
@@ -215,6 +230,17 @@ fn pure_crates_never_reach_bevy_or_wenilla() {
         violations.is_empty(),
         "pure crate reaches a banned crate:\n{}",
         violations.join("\n")
+    );
+}
+
+// [ARCH-010] [ARCH-022] Every fence root is in the real lock, so neither
+// reach check passes by finding nothing to walk.
+#[test]
+fn fence_roots_are_workspace_packages() {
+    let missing = missing_roots(&lock());
+    assert!(
+        missing.is_empty(),
+        "fence roots not in Cargo.lock: {missing:?}"
     );
 }
 
@@ -394,8 +420,9 @@ source = "registry+x"
 }
 
 // [ARCH-022] [ARCH-062] A planted getrandom path from the sim crates is
-// reported, whether direct or through the RNG crates (as rand_core's
-// `os_rng` feature would add); the front ends may reach it.
+// reported, whether direct or only through registry crates (here the RNG
+// crates, standing in for any crate that adds getrandom); the front ends may
+// reach it.
 #[test]
 fn planted_getrandom_path_is_detected() {
     let text = r#"
@@ -405,7 +432,7 @@ dependencies = ["getrandom 0.3.3"]
 
 [[package]]
 name = "idle-sim"
-dependencies = ["idle-content", "rand_pcg 0.10.2"]
+dependencies = ["rand_pcg 0.10.2"]
 
 [[package]]
 name = "idle-headless"
@@ -429,19 +456,54 @@ version = "0.3.3"
 source = "registry+x"
 "#;
     let entropy = entropy_violations(&parse_lock(text));
-    assert!(
-        entropy.contains(&"idle-content -> getrandom".to_owned()),
-        "{entropy:?}"
+    assert_eq!(
+        entropy,
+        vec![
+            "idle-content -> getrandom".to_owned(),
+            "idle-sim -> rand_pcg -> rand_core -> getrandom".to_owned(),
+        ],
     );
-    assert!(
-        entropy
-            .iter()
-            .any(|v| v.starts_with("idle-sim -> ") && v.ends_with(" -> getrandom")),
-        "{entropy:?}"
+}
+
+// [ARCH-022] fastrand seeds its global RNG from the clock and thread id
+// without getrandom; a sim crate reaching it is reported.
+#[test]
+fn planted_fastrand_path_is_detected() {
+    let text = r#"
+[[package]]
+name = "idle-sim"
+dependencies = ["fastrand"]
+
+[[package]]
+name = "fastrand"
+version = "2.5.0"
+source = "registry+x"
+"#;
+    let entropy = entropy_violations(&parse_lock(text));
+    assert_eq!(entropy, vec!["idle-sim -> fastrand".to_owned()]);
+}
+
+// [ARCH-010] A lock that lacks a fence root, or has it only as a registry
+// package, is reported rather than walked as empty.
+#[test]
+fn missing_fence_root_is_detected() {
+    let text = r#"
+[[package]]
+name = "idle-content"
+
+[[package]]
+name = "idle-render"
+
+[[package]]
+name = "idle-headless"
+
+[[package]]
+name = "idle-sim"
+version = "0.1.0"
+source = "registry+x"
+"#;
+    assert_eq!(
+        missing_roots(&parse_lock(text)),
+        vec!["idle-sim", "idle-sim"]
     );
-    assert!(
-        !entropy.iter().any(|v| v.starts_with("idle-headless")),
-        "{entropy:?}"
-    );
-    assert_eq!(entropy.len(), 2, "{entropy:?}");
 }
