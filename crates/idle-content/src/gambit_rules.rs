@@ -5,14 +5,15 @@
 //!
 //! A rule is sound when every id it names resolves, its condition nests at
 //! most [`CONDITION_DEPTH_MAX`] deep, and its ability is one the owner can
-//! ever use (kit, talent grants, basic attack).
+//! ever use (kit, talent grants, basic attack; for a hero's own list also
+//! the abilities its traits' `gambit_inject` rules use).
 
 use std::collections::BTreeSet;
 
 use crate::ContentDb;
 use crate::combat::{AbilityRef, Condition, Gambit};
 use crate::db::Tables;
-use crate::id::{AbilityId, Kind, SpecId, kind};
+use crate::id::{AbilityId, Kind, SpecId, TraitId, kind};
 use crate::refs::{HasRefs, at};
 
 /// Spec 04 §3.8 / §4.1: `not`/`all_of`/`any_of` nest at most this deep (a
@@ -99,13 +100,18 @@ impl Tables {
 }
 
 /// The content validator's rules for one rule of a player's gambit list
-/// (`Hero.gambit_overrides`, `[COMBAT-075]`), for a hero of `spec`: ids
-/// resolve, the condition nests at most [`CONDITION_DEPTH_MAX`] deep, and
-/// the ability is usable by that spec. An unknown `spec` skips the kit
-/// rule. Empty when the rule is sound.
+/// (`Hero.gambit_overrides`, `[COMBAT-075]`), for a hero of `spec` with
+/// `traits` (racial first, as `Hero.traits`): ids resolve, the condition
+/// nests at most [`CONDITION_DEPTH_MAX`] deep, and the ability is usable by
+/// that hero. Usable is the spec's kit, talent grants, and basic attack,
+/// plus the ability of each of the hero's traits' `gambit_inject` rules
+/// (combat merges those rules into the hero's list, `[COMBAT-074]`, so a
+/// Stalwart hero can taunt). An unknown `spec` skips the kit rule; an
+/// unknown trait adds nothing. Empty when the rule is sound.
 pub fn player_gambit_problems(
     content: &ContentDb,
     spec: &SpecId,
+    traits: &[TraitId],
     g: &Gambit,
 ) -> Vec<GambitProblem> {
     let t = content.tables();
@@ -131,10 +137,17 @@ pub fn player_gambit_problems(
         let def = t.get(key);
         let class = t.get(t.spec_class(key));
         let basic = def.basic_attack.as_ref().unwrap_or(&class.basic_attack);
-        if !t
-            .usable_abilities(spec.as_str(), &def.kit, basic)
-            .contains(a.as_str())
-        {
+        let mut usable = t.usable_abilities(spec.as_str(), &def.kit, basic);
+        for tr in traits.iter().filter_map(|tr| t.by_id(tr)) {
+            if let Some(Gambit {
+                ability: AbilityRef::Ability(inject),
+                ..
+            }) = &tr.gambit_inject
+            {
+                usable.insert(inject.as_str());
+            }
+        }
+        if !usable.contains(a.as_str()) {
             out.push(GambitProblem {
                 field: at("", "ability"),
                 message: not_in_kit_message(a.as_str()),

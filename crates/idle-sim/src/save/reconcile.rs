@@ -21,7 +21,8 @@
 //!
 //! - a hero's own gambit list (`Hero.gambit_overrides`, `[COMBAT-075]`):
 //!   a rule that breaks a content gambit rule is dropped; an empty list
-//!   goes back to the spec default.
+//!   goes back to the spec default. A fight in progress rebuilds a hero
+//!   unit's rules from the reconciled list when it held a dropped rule.
 //!
 //! `Progress` keys (task 1.5.7) and policy rules hold no content ids yet.
 
@@ -33,9 +34,10 @@ use serde::{Deserialize, Serialize};
 
 use super::LoadError;
 use super::combat::SavedCombat;
+use crate::combat::unit::{Combat, GambitSource, UnitSource};
 use crate::state::{
-    GameState, Hero, HeroId, InviteOption, ItemInstance, ItemInstanceId, RunId, RunOffer, RunPhase,
-    WipeSite,
+    GameState, Hero, HeroId, InviteOption, ItemInstance, ItemInstanceId, Run, RunId, RunOffer,
+    RunPhase, WipeSite,
 };
 
 /// Something reconciliation changed, to show the player once (§3.6).
@@ -228,7 +230,8 @@ fn heroes_mut(state: &mut GameState) -> Vec<(&mut Hero, bool)> {
 /// `Hero.gambit_overrides` is save data the content validator never saw:
 /// each rule is held to the validator's gambit rules (spec 04 §6, via
 /// `idle_content::player_gambit_problems`: ids resolve, condition depth,
-/// the ability is the spec's) and dropped when it breaks one. A list left
+/// the ability is the hero's: kit, talent grants, basic attack, or a trait's
+/// injected rule) and dropped when it breaks one. A list left
 /// empty would only ever basic-attack, so the hero goes back to its spec's
 /// default list (as a policy kind left with no rule gets its defaults,
 /// `[SIM-041]`).
@@ -239,7 +242,7 @@ fn gambits(content: &ContentDb, h: &mut Hero) -> Vec<LoadWarning> {
     };
     let mut keep = Vec::with_capacity(list.len());
     for (i, g) in list.into_iter().enumerate() {
-        let problems = idle_content::player_gambit_problems(content, &h.spec, &g);
+        let problems = idle_content::player_gambit_problems(content, &h.spec, &h.traits, &g);
         if problems.is_empty() {
             keep.push(g);
         } else {
@@ -259,6 +262,45 @@ fn gambits(content: &ContentDb, h: &mut Hero) -> Vec<LoadWarning> {
         h.gambit_overrides = Some(keep);
     }
     warnings
+}
+
+/// A fight in progress holds each hero unit's rules as its start built
+/// them, so a player rule `gambits` just dropped (or a list it reset to the
+/// default) is still live there. Such a unit's rules are rebuilt from the
+/// reconciled hero, as the next fight would build them
+/// (`combat::setup::hero_gambits`); the rules an expired aura left behind
+/// (`[ABIL-026]`) are kept after them. A unit whose player rules all
+/// survived is left as saved, so a clean save plays on identically.
+fn live_player_rules(content: &ContentDb, run: &Run, combat: &mut Combat) {
+    let mut members = None;
+    for unit in &mut combat.units {
+        let UnitSource::Hero { slot, .. } = unit.source else {
+            continue;
+        };
+        let slot = usize::from(slot);
+        let Some(p) = run.party.get(slot) else {
+            continue;
+        };
+        let list = p.hero.gambit_overrides.as_deref().unwrap_or(&[]);
+        let stale = unit
+            .gambits
+            .iter()
+            .any(|g| g.source == GambitSource::Player && !list.contains(&g.rule));
+        if !stale {
+            continue;
+        }
+        let members = members.get_or_insert_with(|| crate::run::encounter::members(content, run));
+        let Some(m) = members.get(slot) else {
+            continue;
+        };
+        let left: Vec<_> = unit
+            .gambits
+            .drain(..)
+            .filter(|g| matches!(g.source, GambitSource::Aura(_)))
+            .collect();
+        unit.gambits = crate::combat::setup::hero_gambits(content, m);
+        unit.gambits.extend(left);
+    }
 }
 
 /// Sets `quarantined` from content; true when the item is unknown.
@@ -446,7 +488,10 @@ pub(crate) fn run_fight(
     // ends it as a wipe and counts its totals, like `AbandonRun`.
     let fight_gone = match fight {
         Some(f) => match f.intern(content) {
-            Ok(c) => {
+            Ok(mut c) => {
+                if m.first.is_none() {
+                    live_player_rules(content, run, &mut c);
+                }
                 run.combat = Some(c);
                 None
             }

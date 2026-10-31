@@ -122,6 +122,21 @@ fn talent_locked(content: &ContentDb, m: &Member) -> BTreeSet<AbilityKey> {
         .collect()
 }
 
+/// A hero unit's own rules at fight start: its spec's default list (or its
+/// player list, `[COMBAT-075]`) with its traits' rules merged in
+/// (`[COMBAT-074]`), less the rules whose ability talent is not picked
+/// (`[PROG-011]`). Save load rebuilds a fight's hero rules with it when the
+/// player list changed on load (`save::reconcile`).
+pub(crate) fn hero_gambits(content: &ContentDb, m: &Member) -> Vec<UnitGambit> {
+    let list = content
+        .key(&content.get(m.spec).gambits)
+        .expect("validated: spec gambit list");
+    let mut out = gambits(content, list, m.gambit_overrides.as_deref(), &m.traits);
+    let locked = talent_locked(content, m);
+    out.retain(|g| g.ability.is_none_or(|a| !locked.contains(&a)));
+    out
+}
+
 /// A unit with nothing composed yet: full HP and resource follow once the
 /// permanent auras are attached.
 #[allow(clippy::too_many_arguments, reason = "one unit's sources")]
@@ -184,9 +199,6 @@ fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Uni
     let class = content.get(content.spec_class(m.spec));
     let items: Vec<_> = m.items.iter().map(|&i| content.get(i)).collect();
     let basic = spec.basic_attack.as_ref().unwrap_or(&class.basic_attack);
-    let list = content
-        .key(&spec.gambits)
-        .expect("validated: spec gambit list");
     let mut unit = blank(
         id,
         Team::Party,
@@ -197,11 +209,8 @@ fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Uni
         stats::gear(content, m.spec, items.iter().copied()),
         Some(spec.resource.unwrap_or(class.resource)),
         content.key(basic).expect("validated: basic attack"),
-        gambits(content, list, m.gambit_overrides.as_deref(), &m.traits),
+        hero_gambits(content, m),
     );
-    let locked = talent_locked(content, m);
-    unit.gambits
-        .retain(|g| g.ability.is_none_or(|a| !locked.contains(&a)));
     unit.role = Some(spec.role);
     // The rarity multiplier first (it scales base stats, spec 07 §3.4
     // step 7), then spec 04 §3.2 steps 3–5: talents, traits, item auras.

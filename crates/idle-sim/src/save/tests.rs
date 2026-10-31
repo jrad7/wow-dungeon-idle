@@ -5,6 +5,7 @@ use idle_content::id::{ClassId, DungeonId, RaceId, SpecId};
 use serde_json::{Value, json};
 
 use super::*;
+use crate::combat::unit::GambitSource;
 use crate::commands::Command;
 use crate::events::{Event, EventKind};
 use crate::state::{Appearance, HeroId, Phase, RunOutcome, RunPhase, Tick};
@@ -793,6 +794,110 @@ fn an_empty_player_gambit_list_goes_back_to_the_default() {
         out.warnings,
         vec![LoadWarning::GambitsReset { hero: HeroId(1) }]
     );
+}
+
+// [COMBAT-075] [COMBAT-074] (review 1.4.6): a hero can use the ability its
+// trait's injected rule uses, so a rule of its own list that uses it is
+// kept: a Stalwart tank may taunt at its own priority or condition.
+#[test]
+fn a_player_rule_using_a_trait_ability_is_kept() {
+    let mut v = value(&populated(23, 3));
+    let hero = &mut v["game"]["guild"]["heroes"]["1"];
+    hero["traits"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!("trait:stalwart"));
+    let rules = json!([
+        { "priority": 0, "condition": "always",
+          "ability": "ability:role.taunt", "target": "enemy_targeting_other" },
+        { "priority": 1, "condition": "always",
+          "ability": "ability:warrior.sunder_armor", "target": "highest_threat_enemy" }
+    ]);
+    hero["gambit_overrides"] = rules.clone();
+    let out = load(&v).unwrap();
+    assert_eq!(out.warnings, vec![]);
+    let kept: Vec<idle_content::combat::Gambit> = serde_json::from_value(rules).unwrap();
+    let roster = &out.game.state.guild.as_ref().unwrap().heroes[&HeroId(1)];
+    assert_eq!(roster.gambit_overrides.as_ref(), Some(&kept));
+}
+
+/// The saved fight's first unit (the hero in slot 0) holding `rules` as
+/// player rules, after the rules its start built.
+fn with_live_player_rules(v: &mut Value, rules: &[Value]) {
+    let unit = &mut v["game"]["run"]["combat"]["units"][0];
+    assert_eq!(unit["source"]["hero"]["slot"], json!(0), "{unit}");
+    let gambits = unit["gambits"].as_array_mut().unwrap();
+    for r in rules {
+        gambits.push(json!({ "rule": r, "ability": r["ability"], "source": "player" }));
+    }
+}
+
+/// The rules the next fight would build for slot 0's hero.
+fn fresh_rules(game: &crate::Game) -> Vec<idle_content::combat::Gambit> {
+    let run = game.state.run.as_ref().unwrap();
+    let m = &crate::run::encounter::members(&game.content, run)[0];
+    crate::combat::setup::hero_gambits(&game.content, m)
+        .into_iter()
+        .map(|g| g.rule)
+        .collect()
+}
+
+fn live_rules(game: &crate::Game) -> Vec<(idle_content::combat::Gambit, GambitSource)> {
+    let run = game.state.run.as_ref().unwrap();
+    run.combat.as_ref().unwrap().units[0]
+        .gambits
+        .iter()
+        .map(|g| (g.rule.clone(), g.source))
+        .collect()
+}
+
+// [COMBAT-075] (review 1.4.6): a save written mid-fight whose hero unit
+// holds player rules that load drops: the fight in progress loses them too
+// (rebuilt from the reconciled list), not only the next fight.
+#[test]
+fn a_fight_in_progress_loses_the_player_rules_load_drops() {
+    let mut v = value(&populated(21, 3));
+    v["game"]["guild"]["heroes"]["1"]["gambit_overrides"] = player_gambits();
+    v["game"]["run"]["party"][0]["hero"]["gambit_overrides"] = player_gambits();
+    // Rules 1..=4 name abilities content has, so the fight interns.
+    let rules: Vec<Value> = (1..=4).map(|i| player_gambits()[i].clone()).collect();
+    with_live_player_rules(&mut v, &rules);
+    let out = load(&v).unwrap();
+    assert_eq!(out.warnings.len(), 4, "{:?}", out.warnings);
+    let live = live_rules(&out.game);
+    let left: idle_content::combat::Gambit =
+        serde_json::from_value(player_gambits()[3].clone()).unwrap();
+    let player: Vec<_> = live
+        .iter()
+        .filter(|(_, s)| *s == GambitSource::Player)
+        .map(|(r, _)| r)
+        .collect();
+    assert_eq!(player, vec![&left]);
+    let rules: Vec<_> = live.into_iter().map(|(r, _)| r).collect();
+    assert_eq!(rules, fresh_rules(&out.game));
+}
+
+// [COMBAT-075] (review 1.4.6): when nothing of the list survives, the fight
+// in progress goes back to the spec default too.
+#[test]
+fn a_fight_in_progress_goes_back_to_the_default_list() {
+    let mut v = value(&populated(21, 3));
+    let bad = json!([player_gambits()[4].clone()]);
+    v["game"]["guild"]["heroes"]["1"]["gambit_overrides"] = bad.clone();
+    v["game"]["run"]["party"][0]["hero"]["gambit_overrides"] = bad;
+    with_live_player_rules(&mut v, &[player_gambits()[4].clone()]);
+    let out = load(&v).unwrap();
+    let live = live_rules(&out.game);
+    assert!(
+        live.iter().all(|(_, s)| *s != GambitSource::Player),
+        "{live:?}"
+    );
+    assert!(
+        live.iter()
+            .any(|(_, s)| matches!(s, GambitSource::Default(_)))
+    );
+    let rules: Vec<_> = live.into_iter().map(|(r, _)| r).collect();
+    assert_eq!(rules, fresh_rules(&out.game));
 }
 
 fn party_name(v: &Value, slot: usize) -> String {
