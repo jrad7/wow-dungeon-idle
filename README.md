@@ -12,8 +12,9 @@ invited to the guild after each clear.
 
 ## Status
 
-Phase 0 (specs) complete 2026-10-30. No code yet. Phase 1 builds the
-headless simulation (`crates/idle-sim`, `crates/idle-headless`).
+Phase 0 (specs) complete 2026-10-30. Phase 1 (headless simulation:
+`crates/idle-sim`, `crates/idle-headless`) in progress: workspace skeleton
+in place; `just check` runs the local gate, `just ci` the full CI set.
 
 ## Layout
 

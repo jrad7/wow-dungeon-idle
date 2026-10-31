@@ -1,0 +1,25 @@
+# CI is a thin shell around `just ci` ([TEST-070]): toolchain setup and
+# caching only. The toolchain comes from rust-toolchain.toml ([TEST-071]).
+# Never needs client assets or a GPU ([TEST-072]).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just,cargo-deny
+      - run: just ci

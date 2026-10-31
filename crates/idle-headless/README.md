@@ -1,0 +1,11 @@
+# idle-headless
+
+Command-line front end over the sim: `play`, `run`, `replay`, `simulate`,
+`validate`, `schema`, `ability`, `aura`, `content stats`, `offline`. It is
+the Phase 1 "game" and the way agents verify sim work without a GPU.
+
+- **Specs:** 01 §4.6 (`[ARCH-050]`), 03 §9, 12.
+- **Depends on:** `idle-content`, `idle-sim`.
+- **Must not depend on:** Bevy, wenilla/benilla, `idle-render*`, `idle-app`.
+
+Status: empty skeleton (task 1.0.1); subcommands arrive in tasks 1.1–1.9.

@@ -1,0 +1,22 @@
+# Workspace layout and dependency direction: ../planning/specs/01-architecture.md §3–4.
+# Phase 1 builds only the pure-Rust crates; the Bevy crates (idle-render-stub,
+# idle-render-wenilla, idle-app) and tools/ join in Phases 2–4 ([ARCH-001]).
+[workspace]
+resolver = "3"
+members = [
+    "crates/idle-content",
+    "crates/idle-sim",
+    "crates/idle-render",
+    "crates/idle-headless",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+publish = false
+
+[workspace.dependencies]
+idle-content = { path = "crates/idle-content" }
+idle-sim = { path = "crates/idle-sim" }
+idle-render = { path = "crates/idle-render" }
