@@ -235,7 +235,7 @@ pub(crate) fn resolve(ctx: &mut Ctx<'_>, option: u8) {
             let def = content.get(key);
             for aura in std::iter::once(&def.aura).chain(def.downside.iter()) {
                 if let Some(a) = content.key(aura) {
-                    modifiers::add(content, &mut run.run_auras, a, 1, now);
+                    modifiers::add_run(content, run, a, 1, now);
                 }
             }
             let stacks = match run.boons_taken.iter_mut().find(|t| t.boon == o.boon) {

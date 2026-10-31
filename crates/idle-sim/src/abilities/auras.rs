@@ -14,8 +14,9 @@
 //! unit (`combat::gambits::active` reads them); [`expire`] stores the rules
 //! with `remove_on_expire: false` on the unit (`[ABIL-026]`).
 //!
-//! Not here, by task: mirroring run auras at combat start (1.4.1 calls [`apply`] per run
-//! aura); clearing auras on death (1.4.4).
+//! Run auras are mirrored at combat start by `combat::setup` ([`apply`]
+//! for a fresh one, [`mirror`] for the state a member carried from the last
+//! fight, task 1.4.5).
 
 use idle_content::ContentDb;
 use idle_content::abilities::{AuraDef, AuraKind, AuraScope, DispelFilter, Modifier, StackRule};
@@ -281,6 +282,36 @@ pub(crate) fn apply(
         triggers::fire(ctx, target, triggers::Fired::StackMax, Some(aura), depth)?;
     }
     Ok(())
+}
+
+/// Puts a run aura's carried instance on a living unit at combat start
+/// (spec 04 §3.11 step 2): its stacks, duration, shield, periodic timer,
+/// and trigger state as the last fight left them, with no stack rule and no
+/// `OnStackMax` (nothing changed). Recomposes stats; emits `AuraApplied`.
+pub(crate) fn mirror(ctx: &mut EffectCtx<'_>, target: UnitId, inst: AuraInstance) {
+    let content = ctx.content;
+    let Some(unit) = ctx.combat.unit_mut(target) else {
+        return;
+    };
+    if !unit.alive() {
+        return;
+    }
+    let (def, stacks, until) = (inst.def, inst.stacks, inst.expires_at);
+    unit.auras.retain(|i| i.def != def);
+    unit.auras.push(inst);
+    if affects_stats(content.get(def)) {
+        recompose(content, unit);
+    }
+    ctx.events.emit(
+        ctx.now,
+        EventKind::AuraApplied {
+            target,
+            aura: aura_id(content, def),
+            source: None,
+            stacks,
+            until,
+        },
+    );
 }
 
 /// `[ABIL-023]`: attaches a unit's permanent auras (talents, traits,

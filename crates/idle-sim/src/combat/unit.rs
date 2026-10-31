@@ -10,6 +10,8 @@
 
 use std::collections::BTreeMap;
 
+use serde::{Deserialize, Serialize};
+
 use idle_content::combat::Gambit;
 use idle_content::common::{BaseStats, Resource, Role};
 use idle_content::key::{
@@ -35,14 +37,14 @@ pub enum UnitState {
 
 /// The source's attack and spell power when an aura was applied: periodic
 /// effects scale with this snapshot, not live stats (spec 05 §10 Q1).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct Power {
     pub attack_power: u32,
     pub spell_power: u32,
 }
 
 /// Per-trigger state of one aura instance (`[ABIL-024]`, `[ABIL-025]`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct TriggerState {
     /// Fired at least once (`once` triggers stop here).
     pub fired: bool,

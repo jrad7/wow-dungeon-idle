@@ -325,6 +325,7 @@ fn rarity_applies_through_its_aura() {
         talents: Vec::new(),
         traits: Vec::new(),
         run_auras: Vec::new(),
+        carried: Vec::new(),
         gambit_overrides: None,
         vitals: None,
     };

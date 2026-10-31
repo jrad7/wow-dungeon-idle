@@ -315,6 +315,9 @@ pub(crate) fn run_fight(
         for a in &member.run_auras {
             m.check(&a.aura);
         }
+        for a in &member.carried {
+            m.check(&a.aura);
+        }
     }
     match &run.offer {
         Some(RunOffer::Boons(slate)) => {

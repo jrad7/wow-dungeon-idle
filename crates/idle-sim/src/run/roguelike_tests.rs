@@ -756,3 +756,123 @@ fn shrine_node_offers_and_runs_finish_with_auto_pick() {
     }
     assert!(triggered, "RFC's event node draws its event");
 }
+
+/// Drains up to `amount` of `unit`'s shields in the fight in progress, as
+/// a hit would (spec 04 §3.5's absorb step).
+fn absorb_hit(game: &mut Game, unit: u32, amount: i64) -> i64 {
+    let ctx = game.ctx();
+    let state = &mut *ctx.state;
+    let combat = state.run.as_mut().unwrap().combat.as_mut().unwrap();
+    let mut ectx = crate::abilities::EffectCtx {
+        content: ctx.content,
+        combat,
+        rng: &mut state.rng,
+        events: ctx.events,
+        now: state.tick,
+    };
+    crate::abilities::auras::absorb(
+        &mut ectx,
+        crate::state::UnitId(unit),
+        idle_content::common::School::Physical,
+        amount,
+    )
+}
+
+// Spec 04 §3.11 step 2, spec 05 §4, `[ABIL-024]`, `[ABIL-050]` (task
+// 1.4.5): run auras persist across fights. A run shield drained in fight 1
+// starts fight 2 drained (part-drained: what was left; fully drained: gone
+// for the run), and a `once` trigger that fired in fight 1 does not fire
+// in fight 2. Taking the aura again follows its stack rule: a refresh
+// refills the shield.
+#[test]
+fn run_auras_keep_their_state_across_fights() {
+    let db = db();
+    let key = |id: &str| db.key(&AuraId::new(id).unwrap()).unwrap();
+    let (shield, once, haste) = (
+        key("aura:test.run_shield"),
+        key("aura:test.run_once"),
+        key("aura:test.haste"),
+    );
+    let dummy = db
+        .key(&idle_content::id::PackId::new("pack:test.dummy").unwrap())
+        .unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_run(&db, run, shield, 1, now);
+    modifiers::add_run(&db, run, once, 1, now);
+
+    // Fight 1: every hero starts with a full shield, and the `once`
+    // trigger gives each the haste aura.
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    let fight1 = game.drain_events();
+    let hasted = |events: &[crate::Event]| {
+        events
+            .iter()
+            .filter(|e| {
+                matches!(&e.kind, EventKind::AuraApplied { aura, .. } if aura == "aura:test.haste")
+            })
+            .count()
+    };
+    assert_eq!(hasted(&fight1), 5, "the once trigger fires on every hero");
+    {
+        let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+        for u in combat.units.iter().filter(|u| u.team == Team::Party) {
+            let s = u.auras.iter().find(|a| a.def == shield).expect("shield");
+            assert_eq!(s.absorb_left, 1000);
+            assert!(u.auras.iter().any(|a| a.def == haste));
+        }
+    }
+    assert_eq!(absorb_hit(&mut game, 0, 600), 600);
+    assert_eq!(absorb_hit(&mut game, 1, 5000), 1000, "slot 1 drained");
+    win(&mut game);
+    game.tick();
+    answer_all(&mut game);
+    let run = game.state.run.as_ref().unwrap();
+    assert!(run.combat.is_none());
+    let left = |slot: usize| {
+        run.party[slot]
+            .carried
+            .iter()
+            .find(|c| c.aura.as_str() == "aura:test.run_shield")
+            .map(|c| c.instance.as_ref().map(|i| i.absorb_left))
+    };
+    assert_eq!(left(0), Some(Some(400)));
+    assert_eq!(left(1), Some(None), "a drained shield is carried as gone");
+    assert_eq!(left(2), Some(Some(1000)));
+
+    // Fight 2: the shields start where fight 1 left them, the drained one
+    // is not there, and the `once` trigger does not fire again.
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    let fight2 = game.drain_events();
+    assert_eq!(hasted(&fight2), 0, "a once trigger fires once per run");
+    let shield_of = |game: &Game, slot: usize| {
+        let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+        combat.units[slot]
+            .auras
+            .iter()
+            .find(|a| a.def == shield)
+            .map(|a| a.absorb_left)
+    };
+    assert_eq!(shield_of(&game, 0), Some(400));
+    assert_eq!(shield_of(&game, 1), None);
+    assert_eq!(shield_of(&game, 2), Some(1000));
+    let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+    for u in combat.units.iter().filter(|u| u.team == Team::Party) {
+        let o = u.auras.iter().find(|a| a.def == once).expect("once aura");
+        assert!(o.triggers[0].fired);
+        assert!(!u.auras.iter().any(|a| a.def == haste), "{:?}", u.id);
+    }
+
+    // Taken again between fights: `refresh` (the default rule) refills a
+    // carried shield, and a drained one comes back fresh.
+    win(&mut game);
+    game.tick();
+    answer_all(&mut game);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_run(&db, run, shield, 1, now);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    assert_eq!(shield_of(&game, 0), Some(1000));
+    assert_eq!(shield_of(&game, 1), Some(1000));
+}

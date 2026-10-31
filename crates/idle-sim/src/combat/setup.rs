@@ -20,7 +20,7 @@ use crate::abilities::triggers::{self, Fired};
 use crate::abilities::{EffectCtx, EffectError, auras};
 use crate::combat::threat::ThreatTable;
 use crate::combat::unit::{
-    Combat, GambitSource, Power, Team, Unit, UnitGambit, UnitSource, UnitState,
+    AuraInstance, Combat, GambitSource, Power, Team, Unit, UnitGambit, UnitSource, UnitState,
 };
 use crate::events::{EventKind, UnitSpawn, UnitTotals};
 use crate::rng::Stream;
@@ -45,6 +45,10 @@ pub(crate) struct Member {
     /// Run-scoped auras the hero carries (boons, run modifiers) with their
     /// stacks, in application order (§3.11 step 2).
     pub run_auras: Vec<(AuraKey, u8)>,
+    /// The state the last fight left some of `run_auras` in (by `def`):
+    /// mirrored as it is instead of applied fresh (§3.11 step 2: run auras
+    /// persist across fights).
+    pub carried: Vec<AuraInstance>,
     /// `Hero.gambit_overrides`: replaces the spec's default list before the
     /// trait rules merge in (`[COMBAT-075]`).
     pub gambit_overrides: Option<Vec<Gambit>>,
@@ -235,6 +239,10 @@ fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Uni
 pub(crate) fn preview(content: &ContentDb, m: &Member, now: Tick) -> Unit {
     let mut unit = hero(content, UnitId(0), 0, m, now);
     for &(aura, stacks) in &m.run_auras {
+        if let Some(inst) = m.carried.iter().find(|i| i.def == aura) {
+            unit.auras.push(inst.clone());
+            continue;
+        }
         auras::apply_to(
             content,
             &mut unit.auras,
@@ -360,7 +368,10 @@ pub(crate) fn start(
     for (slot, m) in party.iter().enumerate() {
         let id = UnitId(u32::try_from(slot).expect("small"));
         for &(aura, stacks) in &m.run_auras {
-            keep(auras::apply(ctx, id, aura, stacks.max(1), None, None, 1));
+            match m.carried.iter().find(|i| i.def == aura) {
+                Some(inst) => auras::mirror(ctx, id, inst.clone()),
+                None => keep(auras::apply(ctx, id, aura, stacks.max(1), None, None, 1)),
+            }
         }
     }
     let first_enemy = UnitId(u32::try_from(party.len()).expect("small"));

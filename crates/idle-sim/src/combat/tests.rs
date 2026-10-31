@@ -55,6 +55,7 @@ fn member(db: &ContentDb, spec: &str, level: u8, run_auras: &[&str]) -> Member {
         talents: Vec::new(),
         traits: Vec::new(),
         run_auras: run_auras.iter().map(|a| (aura(db, a), 1)).collect(),
+        carried: Vec::new(),
         gambit_overrides: None,
         vitals: None,
     }

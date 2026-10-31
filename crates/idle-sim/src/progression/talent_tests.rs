@@ -153,6 +153,7 @@ fn member(db: &ContentDb, spec: &str, level: u8, talents: &[&str]) -> Member {
             .collect(),
         traits: Vec::new(),
         run_auras: Vec::new(),
+        carried: Vec::new(),
         gambit_overrides: None,
         vitals: None,
     }

@@ -6,6 +6,11 @@
 //! an aura like any other: [`add`] puts it on a run's list through the
 //! aura engine's holder-agnostic apply (stack rules, `unique_group`), and
 //! combat start mirrors the list onto every hero (`encounter::fight`).
+//!
+//! Each member also carries the state its run auras were left in by the
+//! last fight (`PartyMember.carried`, spec 04 §3.11 step 2): [`store`]
+//! writes it after a won fight, [`carried`] hands it to the next one, and
+//! [`add_run`]/[`add_member`] apply a re-taken aura's stack rule to it.
 
 use idle_content::ContentDb;
 use idle_content::abilities::Modifier;
@@ -13,7 +18,8 @@ use idle_content::key::AuraKey;
 use idle_content::run::ModifierEnemies;
 
 use crate::abilities::auras;
-use crate::state::{PartyMember, Run, RunAura, Tick};
+use crate::combat::unit::{AuraInstance, Combat, TriggerState};
+use crate::state::{CarriedAura, CarriedInstance, PartyMember, Run, RunAura, Tick};
 
 use super::rewards::BP;
 
@@ -66,11 +72,145 @@ pub(crate) fn party(content: &ContentDb, run: &Run) -> Vec<(AuraKey, u8)> {
         .collect()
 }
 
-/// One member's run auras: the party's, then its own.
-pub(crate) fn member(content: &ContentDb, run: &Run, m: &PartyMember) -> Vec<(AuraKey, u8)> {
-    let mut all = party(content, run);
-    all.extend(keys(content, &m.run_auras));
+/// One member's run auras, the party's then its own, each once (the
+/// modifier's `on_party` may also be on the run list).
+fn all(content: &ContentDb, run: &Run, m: &PartyMember) -> Vec<(AuraKey, u8)> {
+    let mut all: Vec<(AuraKey, u8)> = Vec::new();
+    for (k, stacks) in party(content, run)
+        .into_iter()
+        .chain(keys(content, &m.run_auras))
+    {
+        if !all.iter().any(|&(a, _)| a == k) {
+            all.push((k, stacks));
+        }
+    }
     all
+}
+
+/// One member's run auras as the next fight mirrors them: the party's,
+/// then its own, less those a fight took off this member
+/// (`CarriedAura.instance` is `None`).
+pub(crate) fn member(content: &ContentDb, run: &Run, m: &PartyMember) -> Vec<(AuraKey, u8)> {
+    all(content, run, m)
+        .into_iter()
+        .filter(|&(k, _)| {
+            let id = &content.get(k).id;
+            !m.carried
+                .iter()
+                .any(|c| &c.aura == id && c.instance.is_none())
+        })
+        .collect()
+}
+
+/// The carried state of a member's run auras as instances, for the next
+/// fight to mirror in place of fresh ones (spec 04 §3.11 step 2). Ids that
+/// left the content pack are dropped; a trigger list whose length content
+/// changed is fitted to the def.
+pub(crate) fn carried(content: &ContentDb, m: &PartyMember) -> Vec<AuraInstance> {
+    m.carried
+        .iter()
+        .filter_map(|c| Some((content.key(&c.aura)?, c.instance.as_ref()?)))
+        .map(|(k, c)| instance(content, k, c))
+        .collect()
+}
+
+fn instance(content: &ContentDb, def: AuraKey, c: &CarriedInstance) -> AuraInstance {
+    let mut triggers = c.triggers.clone();
+    triggers.resize(content.get(def).triggers.len(), TriggerState::default());
+    AuraInstance {
+        def,
+        source: None,
+        stacks: c.stacks,
+        applied_at: c.applied_at,
+        expires_at: c.expires_at,
+        next_tick_at: c.next_tick_at,
+        power: c.power,
+        absorb_left: c.absorb_left,
+        triggers,
+    }
+}
+
+fn saved(i: &AuraInstance) -> CarriedInstance {
+    CarriedInstance {
+        stacks: i.stacks,
+        applied_at: i.applied_at,
+        expires_at: i.expires_at,
+        next_tick_at: i.next_tick_at,
+        power: i.power,
+        absorb_left: i.absorb_left,
+        triggers: i.triggers.clone(),
+    }
+}
+
+/// After a won fight: each member keeps the state its hero unit left its
+/// run auras in, or `None` for one the fight took off (spec 04 §3.11
+/// step 2). The party's units are the fight's first, in slot order.
+pub(crate) fn store(content: &ContentDb, run: &mut Run, combat: &Combat) {
+    for i in 0..run.party.len() {
+        let Some(unit) = combat.units.get(i) else {
+            continue;
+        };
+        let list = all(content, run, &run.party[i])
+            .into_iter()
+            .map(|(k, _)| CarriedAura {
+                aura: content.get(k).id.clone(),
+                instance: unit.auras.iter().find(|a| a.def == k).map(saved),
+            })
+            .collect();
+        run.party[i].carried = list;
+    }
+}
+
+/// [`add`] for the run's own list (every member), then the stack rule on
+/// each member's carried state.
+pub(crate) fn add_run(content: &ContentDb, run: &mut Run, aura: AuraKey, stacks: u8, now: Tick) {
+    add(content, &mut run.run_auras, aura, stacks, now);
+    for i in 0..run.party.len() {
+        reapply(content, run, i, aura, stacks, now);
+    }
+}
+
+/// [`add`] for one member's own list, then its carried state.
+pub(crate) fn add_member(
+    content: &ContentDb,
+    run: &mut Run,
+    slot: usize,
+    aura: AuraKey,
+    stacks: u8,
+    now: Tick,
+) {
+    let Some(m) = run.party.get_mut(slot) else {
+        return;
+    };
+    add(content, &mut m.run_auras, aura, stacks, now);
+    reapply(content, run, slot, aura, stacks, now);
+}
+
+/// An aura applied again between fights acts on what a member carries
+/// (`[ABIL-021]`): a live instance follows its stack rule (a refresh
+/// refills a shield and resets the duration; its power snapshot stays); one
+/// a fight took off starts fresh next fight. Carried auras no longer on the
+/// member's lists (another of a `unique_group` replaced them) are dropped.
+fn reapply(content: &ContentDb, run: &mut Run, slot: usize, aura: AuraKey, stacks: u8, now: Tick) {
+    let on: Vec<AuraKey> = all(content, run, &run.party[slot])
+        .into_iter()
+        .map(|(k, _)| k)
+        .collect();
+    let m = &mut run.party[slot];
+    m.carried
+        .retain(|c| content.key(&c.aura).is_some_and(|k| on.contains(&k)));
+    let id = &content.get(aura).id;
+    let Some(pos) = m.carried.iter().position(|c| &c.aura == id) else {
+        return;
+    };
+    let Some(c) = &m.carried[pos].instance else {
+        m.carried.remove(pos);
+        return;
+    };
+    let mut list = vec![instance(content, aura, c)];
+    auras::apply_outside(content, &mut list, aura, stacks.max(1), now);
+    let power = c.power;
+    m.carried[pos].instance = list.first().map(|i| CarriedInstance { power, ..saved(i) });
 }
 
 /// The run modifier's `on_enemies` aura, one stack, with the creatures it

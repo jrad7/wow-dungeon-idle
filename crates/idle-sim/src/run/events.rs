@@ -226,12 +226,12 @@ fn act(ctx: &mut Ctx<'_>, event: &EventId, outcome: Outcome) -> bool {
             };
             let slots: Vec<u8> = match picked {
                 None => {
-                    modifiers::add(content, &mut run.run_auras, key, 1, now);
+                    modifiers::add_run(content, run, key, 1, now);
                     (0..u8::try_from(run.party.len()).unwrap_or(5)).collect()
                 }
                 Some(picked) => {
                     for &i in &picked {
-                        modifiers::add(content, &mut run.party[i].run_auras, key, 1, now);
+                        modifiers::add_member(content, run, i, key, 1, now);
                     }
                     picked
                         .iter()

@@ -20,6 +20,29 @@
       "modifiers": [
         { "encounter_rate_mod": { "bp": -10000 } }
       ]
+    },
+    {
+      "id": "aura:test.run_shield",
+      "name": "Run Shield",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "modifiers": [
+        { "absorb": { "amount": 1000 } }
+      ]
+    },
+    {
+      "id": "aura:test.run_once",
+      "name": "Run Once",
+      "kind": "hidden",
+      "scope": "run",
+      "triggers": [
+        {
+          "on": "on_combat_start",
+          "once": true,
+          "effects": [ { "apply_aura": { "aura": "aura:test.haste", "on": "caster" } } ]
+        }
+      ]
     }
   ]
 }

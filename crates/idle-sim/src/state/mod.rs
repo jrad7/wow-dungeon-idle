@@ -404,6 +404,12 @@ pub struct PartyMember {
     /// after the run's own at combat start.
     #[serde(default)]
     pub(crate) run_auras: Vec<RunAura>,
+    /// The state each of this member's run auras (the run's, the
+    /// modifier's `on_party`, its own) was left in by the last fight, so the
+    /// next one goes on from it (spec 04 §3.11 step 2). An aura with no
+    /// entry starts fresh. Empty before the first fight. Since format 4.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) carried: Vec<CarriedAura>,
     /// Sums over this run's fights (for the run record and, from task
     /// 1.6.2, the hero's lifetime stats).
     #[serde(default)]
@@ -418,6 +424,7 @@ impl PartyMember {
             is_guild,
             vitals: None,
             run_auras: Vec::new(),
+            carried: Vec::new(),
             totals: MemberTotals::default(),
         }
     }
@@ -433,6 +440,30 @@ impl PartyMember {
 pub struct RunAura {
     pub aura: AuraId,
     pub stacks: u8,
+}
+
+/// One run aura's state on one member between fights (spec 04 §3.11
+/// step 2, spec 05 §4 `AuraInstance`).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct CarriedAura {
+    pub(crate) aura: AuraId,
+    /// `None`: a fight took it off this member (a drained shield, a dispel,
+    /// `RemoveAura`, expiry), and it stays off for the run unless it is
+    /// applied again.
+    pub(crate) instance: Option<CarriedInstance>,
+}
+
+/// What an aura instance keeps from one fight to the next: everything but
+/// its source, a unit of the fight that ended.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct CarriedInstance {
+    pub(crate) stacks: u8,
+    pub(crate) applied_at: Tick,
+    pub(crate) expires_at: Option<Tick>,
+    pub(crate) next_tick_at: Option<Tick>,
+    pub(crate) power: crate::combat::unit::Power,
+    pub(crate) absorb_left: i64,
+    pub(crate) triggers: Vec<crate::combat::unit::TriggerState>,
 }
 
 /// A boon taken this run (spec 06 §4.1 `BoonTaken`).

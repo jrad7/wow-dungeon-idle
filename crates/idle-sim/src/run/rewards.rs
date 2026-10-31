@@ -37,6 +37,7 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
         return;
     };
     carry(&mut run.party, &combat);
+    modifiers::store(ctx.content, run, &combat);
     finish::tally(&mut run.party, &combat);
     if !run.sequence_left.is_empty() {
         let pack = run.sequence_left.remove(0);

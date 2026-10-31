@@ -52,7 +52,8 @@ run, guild, progression, loot, policy, offline, save).
   `MIGRATIONS` (on `serde_json::Value`, `[SAVE-040]`), `migrate`.
   Format 3 (task 1.2.6) adds `SaveFile.event_seq`
   (`Game::next_event_seq`), so a loaded game numbers its events on from
-  the saved one.
+  the saved one. Format 4 (task 1.4.5) adds `PartyMember.carried`
+  (migration 3 → 4 is a no-op: absent means empty).
   Reconciliation (`save::reconcile`): unknown items are kept with
   `ItemInstance.quarantined` (off a roster hero into the bank), unknown
   talents dropped with their tier pending again, an unfinished run naming
@@ -153,7 +154,8 @@ run, guild, progression, loot, policy, offline, save).
   `UnitState`, `AuraInstance`, `Combat { units, started, threat }`); `setup::start(ctx,
   party: &[Member], pack, enemy_auras)` (§3.11: party ids then pack ids,
   creature level from `encounter`, permanent auras talents → traits → items,
-  run auras (each hero's, and `enemy_auras` on every creature their
+  run auras (each hero's: a `Member.carried` instance mirrored as the last
+  fight left it by `auras::mirror`, the rest applied fresh; and `enemy_auras` on every creature their
   `ModifierEnemies` filter takes: all, bosses, non-bosses), pack
   `opening_auras` on the first pack unit, ATB start + `combat` jitter,
   `CombatStarted`, `OnCombatStart`; `[COMBAT-020]`, `[COMBAT-074]`);
@@ -271,8 +273,11 @@ run, guild, progression, loot, policy, offline, save).
   `resolve`: cost, one `event` draw among the outcomes, `EventResolved`,
   primitives queued on `Run.outcome_left` with their event and run by
   `continue_outcome`, `[RUN-013]`; the `Vendor` choice and
-  `resolve_vendor`, `ItemBought`); `modifiers` (`add` to a run aura list,
-  `party`/`member`/`enemies` auras for combat, `rewards` = modifier
+  `resolve_vendor`, `ItemBought`); `modifiers` (`add` to a run aura list;
+  `add_run`/`add_member` also apply the stack rule to what members carry;
+  `party`/`member`/`enemies` auras for combat; `store` writes each
+  member's run aura state after a won fight into `PartyMember.carried`
+  and `carried` hands it to the next, spec 04 §3.11 step 2, task 1.4.5; `rewards` = modifier
   `reward_mult_bp` with the party's `RewardMod`s, `encounter_rate_bp`
   from `EncounterRateMod`, `[RUN-014]`). `setup::preview` builds a
   member's hero unit for between-fight HP (`PartyHpChanged`). `rewards::drop_table` + `gold`
@@ -298,7 +303,8 @@ run, guild, progression, loot, policy, offline, save).
   writes each guild member's level, XP and talents back to its roster hero
   and adds the run to its `Hero.lifetime` (runs, clears on `Cleared`, the
   party's kills, its own damage/healing/taken/deaths; spec 07 §3.9). `Run.party` is `Vec<PartyMember>` (`hero: Hero`,
-  an owned copy, `is_guild`, `guild_hero()`, vitals, run auras, totals;
+  an owned copy, `is_guild`, `guild_hero()`, vitals, run auras, the
+  `carried` run aura state (`CarriedAura`, format 4), totals;
   task 1.6.1). `policy::facts` fills
   `party_roles` and `party_avg_hp_bp` from it.
 - `progression` (crate-private, task 1.5.2) — spec 08 §3.1–§3.2.

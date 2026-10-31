@@ -72,6 +72,27 @@ pub(crate) fn populated(seed: u64, fight_ticks: u32) -> Game {
     game
 }
 
+/// [`populated`], but the second run goes on to a fight after one in which
+/// a member carried run aura state (`PartyMember.carried`, format 4).
+fn populated_carrying(seed: u64, fight_ticks: u32) -> Game {
+    let mut game = populated(seed, 0);
+    let carrying = |g: &Game| {
+        g.state
+            .run
+            .as_ref()
+            .is_some_and(|r| r.party.iter().any(|m| !m.carried.is_empty()))
+    };
+    tick_until(&mut game, |g| {
+        carrying(g) && g.state.phase() == Phase::InCombat
+    });
+    for _ in 0..fight_ticks {
+        game.tick();
+    }
+    game.drain_events();
+    assert_eq!(game.state.phase(), Phase::InCombat, "still fighting");
+    game
+}
+
 fn value(game: &Game) -> Value {
     serde_json::from_slice(&encode(game, 100, 200, Style::Compact)).unwrap()
 }
@@ -227,10 +248,10 @@ fn migration_chain_matches_the_version() {
 #[test]
 fn v1_gains_the_default_offline_plan() {
     let mut v = json!({ "format_version": 1, "game": { "settings": { "auto_pick": true } } });
-    assert_eq!(migrate(&mut v), Ok(2));
+    assert_eq!(migrate(&mut v), Ok(3));
     assert_eq!(
         v,
-        json!({ "format_version": 3, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" } } })
+        json!({ "format_version": 4, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" } } })
     );
     let mut v = json!({ "format_version": 1, "game": {} });
     assert!(matches!(
@@ -244,10 +265,24 @@ fn v1_gains_the_default_offline_plan() {
 #[test]
 fn v2_gains_event_seq_zero() {
     let mut v = json!({ "format_version": 2, "game": {} });
+    assert_eq!(migrate(&mut v), Ok(2));
+    assert_eq!(
+        v,
+        json!({ "format_version": 4, "event_seq": 0, "game": {} })
+    );
+}
+
+// [SAVE-040] 3 → 4 (task 1.4.5): `PartyMember.carried` is absent-means-
+// empty, so the step only bumps the version, and a format-3 run loads
+// with no carried run aura state.
+#[test]
+fn v3_needs_no_carried_rewrite() {
+    let game = json!({ "run": { "party": [ { "run_auras": [] } ] } });
+    let mut v = json!({ "format_version": 3, "event_seq": 0, "game": game.clone() });
     assert_eq!(migrate(&mut v), Ok(1));
     assert_eq!(
         v,
-        json!({ "format_version": 3, "event_seq": 0, "game": {} })
+        json!({ "format_version": 4, "event_seq": 0, "game": game })
     );
 }
 
@@ -665,7 +700,7 @@ fn party_name(v: &Value, slot: usize) -> String {
 #[ignore = "generates tests/saves/v<N>.json"]
 fn print_fixture() {
     let bytes = encode(
-        &populated(20261031, 30),
+        &populated_carrying(20261031, 30),
         1_761_868_800,
         1_761_872_400,
         Style::Pretty,

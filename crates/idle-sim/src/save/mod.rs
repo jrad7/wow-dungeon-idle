@@ -31,7 +31,7 @@ use crate::{Game, run};
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).
-pub const CURRENT_FORMAT_VERSION: u32 = 3;
+pub const CURRENT_FORMAT_VERSION: u32 = 4;
 
 /// One step of the migration chain: `MIGRATIONS[i]` turns a version
 /// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
@@ -40,7 +40,7 @@ pub type Migration = fn(&mut Value) -> Result<(), MigrationError>;
 
 /// Every migration, oldest first. `MIGRATIONS.len() + 1 ==
 /// CURRENT_FORMAT_VERSION`.
-pub static MIGRATIONS: &[Migration] = &[v1_offline_plan, v2_event_seq];
+pub static MIGRATIONS: &[Migration] = &[v1_offline_plan, v2_event_seq, v3_carried];
 
 /// 1 → 2 (task 1.8.2): `Settings.offline_plan` is new; a save from before
 /// it repeats its last run offline, the default.
@@ -62,6 +62,18 @@ fn v2_event_seq(value: &mut Value) -> Result<(), MigrationError> {
         .as_object_mut()
         .ok_or_else(|| MigrationError("the save is not an object".to_owned()))?;
     file.entry("event_seq").or_insert_with(|| Value::from(0));
+    Ok(())
+}
+
+/// 3 → 4 (task 1.4.5): `PartyMember.carried` is new, empty when absent.
+/// A run saved before it has no carried run aura state, so its members'
+/// run auras start fresh in the next fight, as format-3 builds did. The
+/// shape is unchanged, so there is nothing to rewrite.
+#[allow(
+    clippy::unnecessary_wraps,
+    reason = "every migration has the `Migration` signature"
+)]
+fn v3_carried(_value: &mut Value) -> Result<(), MigrationError> {
     Ok(())
 }
 
