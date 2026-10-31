@@ -237,6 +237,27 @@ fn boss_phase_by_aura() {
     assert_eq!(applied(&again, "aura:generic.enraged_30"), 0);
 }
 
+// [ABIL-024] "A triggered ability's own triggers may fire": Fire Nova,
+// triggered by Taragaman's phase aura (level 1), fires the triggers of the
+// units it hits at level 2. Echo on the tank answers once; Echo's own
+// damage (level 3) fires nothing.
+#[test]
+fn triggered_ability_fires_its_targets_triggers() {
+    let mut w = world();
+    w.give(2, "aura:boss.taragaman.enrage");
+    w.give(0, "aura:test.echo");
+    w.um(2).hp = 400;
+    let events = w.hit(1, 2, 150); // 250 HP: crosses 30%
+    let hits: Vec<(u32, u32)> = events
+        .iter()
+        .filter_map(|e| match e {
+            EventKind::Damage { source, target, .. } => Some((source.0, target.0)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(hits, [(1, 2), (2, 0), (0, 0), (2, 1)], "{events:?}");
+}
+
 // [ABIL-025] A `once: false` threshold (trait Brave, 35%) re-arms when HP
 // rises back above it and fires again on the next crossing. Permanent
 // auras attach without events ([ABIL-023]).
@@ -456,4 +477,104 @@ fn run_holder_and_combat_end_scopes() {
     assert_eq!(gone, [(0, "aura:priest.renew"), (2, "aura:test.fading")]);
     assert!(w.has(0, "aura:test.rival_cry").is_some());
     assert!(w.has(1, "aura:test.once").is_none(), "no OnExpire");
+}
+
+/// Combat draws taken between two RNG states.
+fn draws_between(before: &crate::rng::Rng, after: &crate::rng::Rng) -> usize {
+    let mut r = before.clone();
+    for n in 0..10_000 {
+        if &r == after {
+            return n;
+        }
+        r.roll_bp(Stream::Combat, "probe");
+    }
+    usize::MAX
+}
+
+// [ABIL-024] An `OnTick { every_ticks: 20 }` trigger is one event per
+// period: a failed `chance_bp` roll waits for the next period instead of
+// drawing again every tick.
+#[test]
+fn on_tick_chance_draws_once_per_period() {
+    let mut w = world();
+    w.give(0, "aura:test.rare_ticker");
+    let r0 = w.rng.clone();
+    w.tick_through(101, 200);
+    assert_eq!(draws_between(&r0, &w.rng), 5);
+}
+
+// [ABIL-024] Triggers fire only on a living holder: a trigger that kills
+// its holder stops the holder's later triggers for the same event.
+#[test]
+fn dead_holder_fires_no_more_triggers() {
+    let mut w = world();
+    w.give(2, "aura:test.suicide");
+    w.give(2, "aura:test.afterlife");
+    w.hit(0, 2, 10);
+    assert_eq!(w.u(2).hp, 0);
+    assert!(w.has(0, "aura:test.once").is_none());
+    assert!(w.has(1, "aura:test.once").is_none());
+    let mut fresh = world();
+    fresh.give(2, "aura:test.suicide");
+    fresh.hit(0, 2, 10);
+    assert_eq!(w.rng, fresh.rng, "no draw for the dead holder's trigger");
+}
+
+// [ABIL-025] The latch resets only when HP rises *above* the threshold:
+// sitting exactly on 35% keeps it, so going below again does not re-fire.
+#[test]
+fn hp_latch_resets_only_above_the_threshold() {
+    let mut w = world();
+    let brave = aura(&w.db, "aura:trait.brave");
+    let now = w.now;
+    let db = w.db.clone();
+    auras::attach_permanent(&db, w.um(0), [brave], now);
+    let max = w.u(0).hp_max();
+    let set_hp = |w: &mut World, bp: u32| {
+        w.um(0).hp = max * bp / 10_000;
+        triggers::hp_changed(&mut w.ctx(), UnitId(0), 1).unwrap();
+        applied(&w.drain(), "aura:trait.brave_surge")
+    };
+    assert_eq!(set_hp(&mut w, 3400), 1);
+    assert_eq!(set_hp(&mut w, 3500), 0);
+    assert_eq!(set_hp(&mut w, 3400), 0, "at the threshold is not above it");
+    assert_eq!(set_hp(&mut w, 3600), 0);
+    assert_eq!(set_hp(&mut w, 3400), 1);
+}
+
+fn forced_crit(school: School) -> Effect {
+    Effect::Damage {
+        school,
+        kind: DamageKind::Spell,
+        flat: 10,
+        coef_bp: 0,
+        scaling: Scaling::None,
+        crit_bonus_bp: 100_000,
+        threat_bp: 10000,
+    }
+}
+
+// [ABIL-024] `OnCrit` fires on the source when it crits another unit and,
+// like `OnHit`, not when it hits itself.
+#[test]
+fn on_crit_fires_on_the_source() {
+    let mut w = world();
+    w.give(0, "aura:test.keen");
+    w.run(&forced_crit(School::Shadow), 0, &[0]).unwrap();
+    w.drain();
+    assert!(w.has(0, "aura:test.once").is_none(), "self-crit");
+    w.run(&forced_crit(School::Shadow), 0, &[2]).unwrap();
+    w.drain();
+    assert!(w.has(2, "aura:test.once").is_some(), "victim is the target");
+}
+
+// [ABIL-024] `OnHealed` fires on the healed holder.
+#[test]
+fn on_healed_fires_on_the_holder() {
+    let mut w = world();
+    w.give(0, "aura:test.grateful");
+    w.um(0).hp = 100;
+    w.run(&heal(50, 0), 1, &[0]).unwrap();
+    w.drain();
+    assert!(w.has(0, "aura:test.once").is_some());
 }

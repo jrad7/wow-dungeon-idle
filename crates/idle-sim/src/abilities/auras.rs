@@ -549,6 +549,7 @@ fn periodic(ctx: &mut EffectCtx<'_>, holder: UnitId, def: AuraKey) -> Result<(),
         attacker: None,
         school: aura.school,
         depth: 0,
+        nesting: 0,
         power: Some(power),
         stacks: if p.scales_with_stacks { stacks } else { 1 },
     };

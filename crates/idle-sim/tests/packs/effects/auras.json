@@ -27,6 +27,16 @@
     { "id": "aura:test.vigor", "name": "Vigor", "kind": "buff", "scope": "combat", "duration_ticks": 300, "max_stacks": 3, "stack_rule": "add_stack",
       "modifiers": [{ "stat_add": { "stat": "health", "amount": 100 } }, { "stat_mult": { "stat": "health", "bp": 1000 } }] },
     { "id": "aura:test.rival_cry", "name": "Rival Cry", "kind": "buff", "scope": "run", "unique_group": "party_ap",
-      "modifiers": [{ "stat_add": { "stat": "attack_power", "amount": 20 } }], "tags": ["buff"] }
+      "modifiers": [{ "stat_add": { "stat": "attack_power", "amount": 20 } }], "tags": ["buff"] },
+    { "id": "aura:test.rare_ticker", "name": "Rare Ticker", "kind": "hidden", "scope": "combat", "duration_ticks": 300,
+      "triggers": [{ "on": { "on_tick": { "every_ticks": 20 } }, "chance_bp": 1, "effects": [{ "modify_resource": { "flat": -10, "on": "caster" } }] }] },
+    { "id": "aura:test.suicide", "name": "Suicide", "kind": "hidden", "school": "shadow", "scope": "combat", "duration_ticks": 300,
+      "triggers": [{ "on": { "on_damaged": {} }, "once": true, "effects": [{ "damage": { "school": "shadow", "kind": "spell", "flat": 50000, "coef_bp": 0, "scaling": "none", "crit_bonus_bp": -100000 } }] }] },
+    { "id": "aura:test.afterlife", "name": "Afterlife", "kind": "hidden", "scope": "combat", "duration_ticks": 300,
+      "triggers": [{ "on": { "on_damaged": {} }, "effects": [{ "apply_aura": { "aura": "aura:test.once", "on": "all_enemies" } }] }] },
+    { "id": "aura:test.grateful", "name": "Grateful", "kind": "hidden", "scope": "combat", "duration_ticks": 300,
+      "triggers": [{ "on": "on_healed", "effects": [{ "apply_aura": { "aura": "aura:test.once", "on": "caster" } }] }] },
+    { "id": "aura:test.keen", "name": "Keen", "kind": "hidden", "scope": "combat", "duration_ticks": 300,
+      "triggers": [{ "on": "on_crit", "effects": [{ "apply_aura": { "aura": "aura:test.once" } }] }] }
   ]
 }

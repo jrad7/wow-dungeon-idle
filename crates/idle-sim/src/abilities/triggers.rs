@@ -12,6 +12,8 @@
 //! 1, those triggers' events at 2, and nothing fires past
 //! `trigger_recursion_max` (2): "a triggered ability's own triggers may
 //! fire; theirs may not".
+//! A `TriggerAbility` in a trigger's effects runs at that trigger's level
+//! (its nesting is capped separately), so the units it hits fire theirs.
 
 use idle_content::abilities::{Trigger, TriggerEvent};
 use idle_content::common::School;
@@ -74,7 +76,7 @@ fn matches(on: &TriggerEvent, fired: Fired) -> bool {
 }
 
 /// `once` and `cooldown_ticks` allow a firing now (`OnTick` also needs its
-/// period since application or the last firing).
+/// period since application or the last period).
 fn ready(t: &Trigger, st: &TriggerState, applied_at: Tick, now: Tick) -> bool {
     if t.once && st.fired {
         return false;
@@ -87,7 +89,7 @@ fn ready(t: &Trigger, st: &TriggerState, applied_at: Tick, now: Tick) -> bool {
     }
     match t.on {
         TriggerEvent::OnTick { every_ticks } => {
-            since(st.last_fired.unwrap_or(applied_at), every_ticks.max(1))
+            since(st.ticked_at.unwrap_or(applied_at), every_ticks.max(1))
         }
         _ => true,
     }
@@ -128,7 +130,7 @@ pub(crate) fn fire(
 
 /// `[ABIL-025]` after the holder's HP changed: an `OnHpBelowBp` trigger
 /// fires once as HP crosses below its threshold and latches; the latch
-/// resets when HP is back at or above it, for `once: false` triggers.
+/// resets when HP rises above it, for `once: false` triggers.
 pub(crate) fn hp_changed(
     ctx: &mut EffectCtx<'_>,
     holder: UnitId,
@@ -155,7 +157,7 @@ pub(crate) fn hp_changed(
             if below && !st.below {
                 st.below = true;
                 todo.push((inst.def, j));
-            } else if !below && st.below && !t.once {
+            } else if hp_bp > i64::from(bp) && st.below && !t.once {
                 st.below = false;
             }
         }
@@ -166,8 +168,9 @@ pub(crate) fn hp_changed(
     Ok(())
 }
 
-/// One trigger of the instance `def` on `holder`, if it still exists and
-/// is ready: one `combat` draw for `chance_bp`, then the effects.
+/// One trigger of the instance `def` on `holder`, if the holder still lives
+/// (an earlier trigger may have killed it), the instance still exists, and
+/// the trigger is ready: one `combat` draw for `chance_bp`, then the effects.
 fn run(
     ctx: &mut EffectCtx<'_>,
     holder: UnitId,
@@ -184,6 +187,7 @@ fn run(
     let Some(inst) = ctx
         .combat
         .unit(holder)
+        .filter(|u| u.alive())
         .and_then(|u| u.auras.iter().find(|a| a.def == def))
     else {
         return Ok(());
@@ -193,17 +197,23 @@ fn run(
         return Ok(());
     }
     let source = inst.source;
-    if !roll(ctx, t) {
-        return Ok(());
-    }
+    let fires = roll(ctx, t);
     if let Some(st) = ctx
         .combat
         .unit_mut(holder)
         .and_then(|u| u.auras.iter_mut().find(|a| a.def == def))
         .and_then(|a| a.triggers.get_mut(j))
     {
-        st.fired = true;
-        st.last_fired = Some(now);
+        if matches!(t.on, TriggerEvent::OnTick { .. }) {
+            st.ticked_at = Some(now);
+        }
+        if fires {
+            st.fired = true;
+            st.last_fired = Some(now);
+        }
+    }
+    if !fires {
+        return Ok(());
     }
     execute(ctx, holder, def, source, t, fired, depth)
 }
@@ -242,6 +252,7 @@ fn execute(
         attacker,
         school: ctx.content.get(def).school,
         depth,
+        nesting: 0,
         power: None,
         stacks: 1,
     };

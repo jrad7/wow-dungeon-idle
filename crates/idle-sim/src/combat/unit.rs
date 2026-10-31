@@ -55,6 +55,9 @@ pub struct TriggerState {
     /// Fired at least once (`once` triggers stop here).
     pub fired: bool,
     pub last_fired: Option<Tick>,
+    /// `OnTick`: when its period last came round, fired or not (a failed
+    /// `chance_bp` roll waits for the next period).
+    pub ticked_at: Option<Tick>,
     /// `OnHpBelowBp` latch: HP is below the threshold and it has fired.
     pub below: bool,
 }

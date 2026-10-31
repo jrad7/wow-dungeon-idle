@@ -8,8 +8,8 @@
 //! everything but `Resurrect`.
 //!
 //! A hit for more than 0 wakes an `Asleep` target and fires `OnDamaged`
-//! on it, then `OnHit` (and `OnCrit`) on the source; a heal fires
-//! `OnHealed`; both then check `OnHpBelowBp` (task 1.3.3, [`triggers`]).
+//! on it, then `OnHit` (and `OnCrit`) on a source that hit another unit;
+//! a heal fires `OnHealed`; both then check `OnHpBelowBp` (task 1.3.3, [`triggers`]).
 //!
 //! Not here yet, by task: threat from damage/heal, `Taunt`, `ModifyThreat`
 //! (1.4.2); Rage from damage (1.4.1); `Conditional`, whose condition
@@ -41,8 +41,12 @@ pub(crate) struct Scope {
     pub school: School,
     /// Trigger level so far (`[ABIL-024]` runtime guard): 0 for an ability
     /// or a periodic tick; the events of its effects fire triggers at
-    /// `depth + 1`.
+    /// `depth + 1`. A `TriggerAbility` keeps its scope's level, so a
+    /// triggered ability's own events fire triggers one level up.
     pub depth: u8,
+    /// `TriggerAbility` nesting so far, capped at `trigger_recursion_max`
+    /// so an ability that triggers itself stops.
+    pub nesting: u8,
     /// Periodic effects scale with the aura's power snapshot instead of the
     /// caster's live AP/SP (spec 05 §10 Q1).
     pub power: Option<Power>,
@@ -60,6 +64,7 @@ impl Scope {
             attacker: None,
             school,
             depth: 0,
+            nesting: 0,
             power: None,
             stacks: 1,
         }
@@ -288,7 +293,7 @@ pub(crate) fn execute(
             let Some(key) = ctx.content.key(ability) else {
                 return Ok(());
             };
-            if scope.depth >= ctx.content.tuning().combat.trigger_recursion_max {
+            if scope.nesting >= ctx.content.tuning().combat.trigger_recursion_max {
                 return Ok(());
             }
             // A dead unit takes no actions (`[COMBAT-061]`).
@@ -465,9 +470,9 @@ fn damage(
             None,
             depth,
         )?;
-    }
-    if crit {
-        triggers::fire(ctx, source, Fired::Crit { victim: target }, None, depth)?;
+        if crit {
+            triggers::fire(ctx, source, Fired::Crit { victim: target }, None, depth)?;
+        }
     }
     Ok(())
 }
@@ -600,7 +605,7 @@ fn activate_targets(ctx: &EffectCtx<'_>, who: Who, scope: &Scope) -> Vec<UnitId>
 
 /// `TriggerAbility`: resolves the ability's effects at once from `caster`
 /// on `targets`, with no cost, cooldown, or cast time (a triggered ability
-/// is not a cast), one level deeper than `scope`.
+/// is not a cast), one `nesting` deeper than `scope` at its trigger level.
 fn trigger_ability(
     ctx: &mut EffectCtx<'_>,
     ability: AbilityKey,
@@ -611,7 +616,8 @@ fn trigger_ability(
     let def = ctx.content.get(ability);
     let inner = Scope {
         attacker: scope.attacker,
-        depth: scope.depth.saturating_add(1),
+        depth: scope.depth,
+        nesting: scope.nesting.saturating_add(1),
         ..Scope::new(caster, targets, def.school)
     };
     execute_all(ctx, &def.effects, &inner)
