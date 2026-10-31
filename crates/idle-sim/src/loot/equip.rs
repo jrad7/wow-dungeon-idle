@@ -66,7 +66,9 @@ fn slot_score(content: &ContentDb, hero: &Hero, spec: SpecKey, slot: Slot) -> i6
 /// The slot `Equip` puts `item` into (spec 08 §3.4): the §3.4 rules in the
 /// item's first slot, then, of the slots its kind fits for the class
 /// (enum order; the off hand is closed while a two-hander is held), the
-/// first empty one, else the first one (its item is replaced).
+/// first empty one, else the one whose item scores lowest (the earlier on
+/// a tie; its item is replaced). That is the slot [`upgrade_delta`]
+/// scores, so a marked upgrade raises the hero's score when equipped.
 fn target_slot(
     content: &ContentDb,
     hero: &Hero,
@@ -79,10 +81,21 @@ fn target_slot(
         .filter(|&s| !(s == Slot::OffHand && two))
         .collect();
     let first = *allowed.first().ok_or(EquipRefusal::TwoHandHeld)?;
-    Ok(allowed
+    if let Some(empty) = allowed
         .iter()
         .copied()
         .find(|s| !hero.equipment.contains_key(s))
+    {
+        return Ok(empty);
+    }
+    let Some(spec) = content.key(&hero.spec) else {
+        return Ok(first);
+    };
+    // `min_by_key` keeps the first of equal minima: the earlier slot.
+    Ok(allowed
+        .iter()
+        .copied()
+        .min_by_key(|&s| slot_score(content, hero, spec, s))
         .unwrap_or(first))
 }
 

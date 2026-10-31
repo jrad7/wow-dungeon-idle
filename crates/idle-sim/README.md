@@ -289,7 +289,8 @@ run, guild, progression, loot, policy, offline, save).
   equipment.
 - `loot::equip` (task 1.7.2) — spec 08 §3.4, §3.6, §3.8. `Equip` (roster
   hero, bank item, §3.4 rules; target slot = first empty slot the kind
-  fits, else the first; the off hand is closed under a two-hander; a
+  fits, else the lowest-scoring one, earlier on a tie, which is the slot
+  the upgrade marker scores; the off hand is closed under a two-hander; a
   two-hander sends both hands to the bank, `[PROG-021]`, `[PROG-022]`;
   `ItemUnequipped` per displaced item then `ItemEquipped`; binds on first
   equip), `Unequip`, `SellItem` (`sell_price × count` to guild gold,

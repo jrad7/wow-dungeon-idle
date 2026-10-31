@@ -586,3 +586,102 @@ fn snapshot_shows_items_and_upgrades() {
     assert_eq!(g.equipment[0].slot, Slot::OffHand);
     assert_eq!(g.equipment[0].item.bound_to, Some(grom));
 }
+
+/// The hero's summed score over every slot.
+fn total_score(game: &Game, h: HeroId) -> i64 {
+    let db = db();
+    let hero = hero(game, h);
+    let spec = db.key(&hero.spec).unwrap();
+    hero.equipment
+        .values()
+        .map(|i| score(&db, db.by_id(&i.def).unwrap(), spec, hero.level))
+        .sum()
+}
+
+// [PROG-021] Review of 1.7.2: with every slot its kind fits full, `Equip`
+// replaces the lowest-scoring one, the slot the snapshot's upgrade marker
+// scored, so equipping a marked item raises the hero's score by the
+// marker's delta (a dual-wielder's second axe replaces the dagger, not
+// the identical main-hand axe).
+#[test]
+fn equip_replaces_the_slot_the_marker_scored() {
+    let (mut game, grom) = founded();
+    let axe = bank(&mut game, "axe");
+    let dagger = bank(&mut game, "dagger");
+    equip(&mut game, grom, axe).unwrap();
+    equip(&mut game, grom, dagger).unwrap();
+    assert_eq!(hero(&game, grom).equipment[&Slot::OffHand].id, dagger);
+    let axe2 = bank(&mut game, "axe");
+    let snap = game.snapshot();
+    let delta = snap.inventory.items[0]
+        .upgrades
+        .iter()
+        .find(|u| u.hero == grom)
+        .expect("the axe beats the dagger")
+        .delta;
+    let before = total_score(&game, grom);
+    equip(&mut game, grom, axe2).unwrap();
+    assert_eq!(total_score(&game, grom) - before, delta);
+    assert_eq!(hero(&game, grom).equipment[&Slot::MainHand].id, axe);
+    assert_eq!(hero(&game, grom).equipment[&Slot::OffHand].id, axe2);
+    assert_eq!(bank_ids(&game), vec![dagger]);
+}
+
+// [PROG-041] Review of 1.7.2: both sides of the hands comparison. A pair
+// from the bank replaces a held two-hander when `score(mh) + score(oh)`
+// beats it; a two-hander from the bank replaces a held one-hander when it
+// beats `score(mh) + score(oh)`.
+#[test]
+fn auto_equip_compares_the_two_hander_with_the_pair_both_ways() {
+    let db = db();
+    let prot = db
+        .key(&SpecId::new("spec:warrior.protection").unwrap())
+        .unwrap();
+    let fire = db.key(&SpecId::new("spec:mage.fire").unwrap()).unwrap();
+    let s = |spec, id: &str| score(&db, def(&db, id), spec, 13);
+    assert!(s(prot, "axe") + s(prot, "shield") > s(prot, "great_axe"));
+    assert!(s(fire, "staff") > s(fire, "dagger"));
+
+    let (mut game, grom) = founded();
+    let great = bank(&mut game, "great_axe");
+    let dagger = bank(&mut game, "dagger");
+    equip(&mut game, grom, great).unwrap();
+    equip(&mut game, MAGE, dagger).unwrap();
+    let axe = bank(&mut game, "axe");
+    let shield = bank(&mut game, "shield");
+    let staff = bank(&mut game, "staff");
+    run_and_settle(&mut game, grom);
+    let g = hero(&game, grom);
+    assert_eq!(g.equipment[&Slot::MainHand].id, axe);
+    assert_eq!(g.equipment[&Slot::OffHand].id, shield);
+    let m = hero(&game, MAGE);
+    assert_eq!(m.equipment[&Slot::MainHand].id, staff);
+    assert!(!m.equipment.contains_key(&Slot::OffHand));
+    let mut left = bank_ids(&game);
+    left.sort();
+    let mut want = vec![great, dagger];
+    want.sort();
+    assert_eq!(left, want);
+}
+
+// [PROG-041] Review of 1.7.2: the run's guild members come before the
+// bench. One robe both heroes want goes to whichever was on the run.
+#[test]
+fn auto_equip_serves_the_run_first() {
+    let db = db();
+    let prot = db
+        .key(&SpecId::new("spec:warrior.protection").unwrap())
+        .unwrap();
+    let fire = db.key(&SpecId::new("spec:mage.fire").unwrap()).unwrap();
+    assert!(score(&db, def(&db, "cloth_robe_blue"), prot, 13) > 0);
+    assert!(score(&db, def(&db, "cloth_robe_blue"), fire, 13) > 0);
+    for runner in [true, false] {
+        let (mut game, grom) = founded();
+        let robe = bank(&mut game, "cloth_robe_blue");
+        let on_run = if runner { grom } else { MAGE };
+        let benched = if runner { MAGE } else { grom };
+        run_and_settle(&mut game, on_run);
+        assert_eq!(hero(&game, on_run).equipment[&Slot::Chest].id, robe);
+        assert!(!hero(&game, benched).equipment.contains_key(&Slot::Chest));
+    }
+}
