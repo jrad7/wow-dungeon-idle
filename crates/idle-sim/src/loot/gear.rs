@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use idle_content::ContentDb;
 use idle_content::classes::ClassDef;
 use idle_content::common::Rarity;
-use idle_content::key::{ItemKey, SpecKey};
+use idle_content::key::SpecKey;
 use idle_content::progression::{ArmorType, ItemDef, Quality, Slot, SlotKind};
 use idle_content::tuning::GearSet;
 
@@ -173,8 +173,14 @@ pub(crate) struct GearFor {
 ///    quality present; the first `rarity_gear_upgrade_slots[rarity]` filled
 ///    slots take the next quality tier up instead, when the band has one
 ///    (ties: the earlier item in content order);
-/// 4. a two-hander in the main hand leaves the off hand empty, and a filled
-///    off hand keeps two-handers out of the main hand (§3.4).
+/// 4. when `starter_slots` holds both hands they are one step, taken at
+///    the first of the two: the best two-hander (step 3 over the
+///    two-handers) against the best main-hand one-hander plus the best
+///    off-hand item (step 3 over each), compared as `score(2h)` against
+///    `score(mh) + score(oh)` as auto-equip does (§3.6; a tie goes to the
+///    pair). The pair needs a main hand when a two-hander is on offer,
+///    since weapons are always filled. A two-hander leaves the off hand
+///    empty (§3.4). Upgrade tiers are spent only by the slots filled.
 ///
 /// No item enters the bank: the hero owns the instances.
 pub(crate) fn roll_random_gear(
@@ -198,71 +204,92 @@ pub(crate) fn roll_random_gear(
         .guild
         .rarity_gear_upgrade_slots
         .get(hero.rarity);
+    let both_hands =
+        spec.starter_slots.contains(&Slot::MainHand) && spec.starter_slots.contains(&Slot::OffHand);
+    // Step 2 and 3 for `slot` over the candidates `keep` admits: the pick,
+    // its score, and whether it took the upgrade tier.
+    let pick = |slot: Slot, keep: &dyn Fn(&ItemDef) -> bool, upgrade: bool| {
+        let [lo, hi] = band?;
+        let candidates: Vec<&ItemDef> = content
+            .table::<idle_content::id::kind::Item>()
+            .iter()
+            .map(|(_, i)| i)
+            .filter(|i| {
+                i.tags.iter().any(|t| t == RANDOM_GEAR_TAG)
+                    && (lo..=hi).contains(&i.required_level)
+                    && can_equip(i, class, hero.level, slot)
+                    && keep(i)
+            })
+            .collect();
+        let lowest = candidates.iter().map(|i| i.quality).min()?;
+        let next: Option<Quality> = candidates
+            .iter()
+            .map(|i| i.quality)
+            .filter(|&q| q > lowest)
+            .min();
+        let (tier, upgraded) = match next {
+            Some(q) if upgrade => (q, true),
+            _ => (lowest, false),
+        };
+        candidates
+            .into_iter()
+            .filter(|i| i.quality == tier)
+            .fold(None::<(&ItemDef, i64)>, |best, i| {
+                let s = score(content, i, hero.spec, hero.level);
+                match best {
+                    Some((_, b)) if b >= s => best,
+                    _ => Some((i, s)),
+                }
+            })
+            .map(|(i, s)| (i, s, upgraded))
+    };
+    let mut put = |out: &mut BTreeMap<Slot, ItemInstance>, slot: Slot, def: &ItemDef| {
+        out.insert(
+            slot,
+            ItemInstance {
+                id: ids.item(),
+                def: def.id.clone(),
+                count: 1,
+                obtained: hero.obtained,
+                bound_to: None,
+                quarantined: false,
+            },
+        );
+    };
+    let mut hands_done = false;
     for &slot in &spec.starter_slots {
         if !weapon_slot(slot) && rng.roll_bp(Stream::HeroGen, "gear_fill") >= fill_bp {
             continue;
         }
-        let Some([lo, hi]) = band else {
-            continue;
-        };
-        // §3.4: a two-hander needs an empty off hand, whichever of the two
-        // slots the spec lists first.
-        let two_hand_main = |out: &BTreeMap<Slot, ItemInstance>| {
-            out.get(&Slot::MainHand)
-                .and_then(|i| content.by_id(&i.def))
-                .is_some_and(|d| d.slot_kind == SlotKind::TwoHand)
-        };
-        if slot == Slot::OffHand && two_hand_main(&out) {
+        let is_hand = matches!(slot, Slot::MainHand | Slot::OffHand);
+        if both_hands && is_hand {
+            if hands_done {
+                continue;
+            }
+            hands_done = true;
+            let two_handed = |d: &ItemDef| d.slot_kind == SlotKind::TwoHand;
+            let two = pick(Slot::MainHand, &two_handed, upgrades > 0);
+            let mh = pick(Slot::MainHand, &|d| !two_handed(d), upgrades > 0);
+            let mh_up = mh.is_some_and(|(_, _, u)| u);
+            let oh = pick(Slot::OffHand, &|_| true, upgrades > u8::from(mh_up));
+            let pair = mh.map_or(0, |(_, s, _)| s) + oh.map_or(0, |(_, s, _)| s);
+            let pair_ok = (mh.is_some() || two.is_none()) && (mh.is_some() || oh.is_some());
+            if pair_ok && two.is_none_or(|(_, s, _)| pair >= s) {
+                for (hand, p) in [(Slot::MainHand, mh), (Slot::OffHand, oh)] {
+                    if let Some((def, _, up)) = p {
+                        upgrades -= u8::from(up);
+                        put(&mut out, hand, def);
+                    }
+                }
+            } else if let Some((def, _, up)) = two {
+                upgrades -= u8::from(up);
+                put(&mut out, Slot::MainHand, def);
+            }
             continue;
         }
-        let off_hand_held = slot == Slot::MainHand && out.contains_key(&Slot::OffHand);
-        let candidates: Vec<(ItemKey, &ItemDef)> = content
-            .table::<idle_content::id::kind::Item>()
-            .iter()
-            .filter(|(_, i)| {
-                i.tags.iter().any(|t| t == RANDOM_GEAR_TAG)
-                    && (lo..=hi).contains(&i.required_level)
-                    && can_equip(i, class, hero.level, slot)
-                    && !(off_hand_held && i.slot_kind == SlotKind::TwoHand)
-            })
-            .collect();
-        let Some(lowest) = candidates.iter().map(|(_, i)| i.quality).min() else {
-            continue;
-        };
-        let next: Option<Quality> = candidates
-            .iter()
-            .map(|(_, i)| i.quality)
-            .filter(|&q| q > lowest)
-            .min();
-        let tier = match next {
-            Some(q) if upgrades > 0 => {
-                upgrades -= 1;
-                q
-            }
-            _ => lowest,
-        };
-        let best = candidates.iter().filter(|(_, i)| i.quality == tier).fold(
-            None::<(ItemKey, &ItemDef, i64)>,
-            |best, &(k, i)| {
-                let s = score(content, i, hero.spec, hero.level);
-                match best {
-                    Some((_, _, b)) if b >= s => best,
-                    _ => Some((k, i, s)),
-                }
-            },
-        );
-        if let Some((_, def, _)) = best {
-            out.insert(
-                slot,
-                ItemInstance {
-                    id: ids.item(),
-                    def: def.id.clone(),
-                    count: 1,
-                    obtained: hero.obtained,
-                    bound_to: None,
-                    quarantined: false,
-                },
-            );
+        if let Some((def, _, up)) = pick(slot, &|_| true, upgrades > 0) {
+            upgrades -= u8::from(up);
+            put(&mut out, slot, def);
         }
     }
     out

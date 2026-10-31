@@ -17,7 +17,7 @@ use idle_sim::replay::{self, Script, Status};
 const GOLDENS: &[(&str, &str)] = &[
     ("rfc_seed1", include_str!("golden/rfc_seed1.json")),
     ("rfc_seed6", include_str!("golden/rfc_seed6.json")),
-    ("rfc_seed159", include_str!("golden/rfc_seed159.json")),
+    ("rfc_seed512", include_str!("golden/rfc_seed512.json")),
 ];
 
 // [SIM-070] [TEST-030] [TEST-031]

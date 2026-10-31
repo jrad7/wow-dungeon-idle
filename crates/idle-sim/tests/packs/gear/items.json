@@ -185,6 +185,24 @@
       "tags": []
     },
     {
+      "id": "item:test.buckler",
+      "name": "Plain Buckler",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "common",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 11,
+      "item_level": 13,
+      "raw": {
+        "armor": 250,
+        "sta": 1
+      },
+      "tags": [
+        "random_gear"
+      ],
+      "notes": "Random gear shield: a starter kit weighs one hand + shield against a two-hander (task 1.6.4)."
+    },
+    {
       "id": "item:test.shield",
       "name": "Plain Shield",
       "slot_kind": "off_hand",

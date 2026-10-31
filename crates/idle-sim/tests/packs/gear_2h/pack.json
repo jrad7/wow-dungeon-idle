@@ -1,0 +1,7 @@
+{
+  "id": "gear_2h",
+  "version": 1,
+  "name": "Gear test layer: a strong two-hander",
+  "min_sim_version": 1,
+  "description": "Layered over content/base and tests/packs/gear by idle-sim's starter-gear tests (task 1.6.4): a random_gear two-hander that outscores the gear layer's one-hander + buckler pair."
+}

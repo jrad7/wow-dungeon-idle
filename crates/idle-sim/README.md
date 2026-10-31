@@ -370,8 +370,10 @@ run, guild, progression, loot, policy, offline, save).
   weapons always, else one `hero_gen` fill roll; best score among the
   band's lowest quality tier, Rare/Epic upgrade their first
   `rarity_gear_upgrade_slots` slots that have a higher tier one tier up;
+  with both hands listed, the best two-hander against the best one-hander
+  + off hand, `score(2h)` vs `score(mh) + score(oh)`, task 1.6.4;
   instances owned by the hero, `[PROG-042]`). Tests: `src/loot/gear_tests.rs`
-  over the `tests/packs/gear` layer. `check_equip` returns the first
+  over the `tests/packs/gear` layer (and `tests/packs/gear_2h`). `check_equip` returns the first
   failing §3.4 rule (`EquipRefusal`); a consumable (`on_use_aura`) is never
   equipment. `wear_gear_set` (task 1.1.7, spec 12 `[TEST-043]`, harness
   only): optionally strips the kit, then wears the set by the §3.6
@@ -458,7 +460,7 @@ run, guild, progression, loot, policy, offline, save).
   reached);
   `check(content, golden)` → `Status::{Match, Mismatch, Stale}`
   (`[SIM-070]`, `[TEST-030]`, `[TEST-031]`). Goldens:
-  `tests/golden/*.json` (RFC seeds 1 and 6 clear, seed 159 wipes), each
+  `tests/golden/*.json` (RFC seeds 1 and 6 clear, seed 512 wipes), each
   listed in `tests/golden.rs`; `just golden` runs them, `just test-wasm`
   also as wasm, `just golden-update <name>|--all` re-records them.
 

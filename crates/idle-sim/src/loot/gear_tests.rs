@@ -165,39 +165,98 @@ fn starter_kits() {
     }
 }
 
-// [PROG-042] Review of 1.6.1: a starter kit obeys the spec 08 §3.4 equip
-// rules, so a two-hander in the main hand leaves the off hand empty. A
-// level-13 Protection Warrior's best main hand in the gear layer is the
-// staff (two-hand, first of the tied scores).
-#[test]
-fn two_hander_leaves_the_off_hand_empty() {
-    use idle_content::progression::SlotKind;
-    let db = db();
+/// `content/base` + `tests/packs/gear` + `tests/packs/gear_2h` (a
+/// random_gear two-hander that beats the one-hander + buckler pair).
+fn db_2h() -> Arc<ContentDb> {
+    static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
+    DB.get_or_init(|| {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let base = root.join("../../content/base");
+        let gear = root.join("tests/packs/gear");
+        let big = root.join("tests/packs/gear_2h");
+        Arc::new(idle_content::load_dirs(&[&base, &gear, &big]).expect("base + layers load"))
+    })
+    .clone()
+}
+
+/// A level-13 Protection Warrior's starter hands for `seed`: (main hand, off
+/// hand) as `item:test.<name>`.
+fn prot_hands(db: &ContentDb, seed: u64, rarity: Rarity) -> (String, Option<String>) {
     let prot = db
         .key(&SpecId::new("spec:warrior.protection").unwrap())
         .unwrap();
-    for seed in 0..50 {
-        let mut rng = Rng::new(seed);
-        let mut ids = IdCounters::default();
-        let gear = roll_random_gear(
-            &db,
-            &mut rng,
-            &mut ids,
-            &GearFor {
-                spec: prot,
-                level: 13,
-                rarity: Rarity::Common,
-                obtained: (RunId(1), Tick(0)),
-            },
-        );
-        let main = gear.get(&Slot::MainHand).expect("weapons always filled");
-        let main = db.by_id(&main.def).unwrap();
-        if main.slot_kind == SlotKind::TwoHand {
-            assert!(
-                !gear.contains_key(&Slot::OffHand),
-                "seed {seed}: two-hander {} with off hand {:?}",
-                main.id.as_str(),
-                gear.get(&Slot::OffHand).map(|i| i.def.as_str())
+    let mut rng = Rng::new(seed);
+    let mut ids = IdCounters::default();
+    let gear = roll_random_gear(
+        db,
+        &mut rng,
+        &mut ids,
+        &GearFor {
+            spec: prot,
+            level: 13,
+            rarity,
+            obtained: (RunId(1), Tick(0)),
+        },
+    );
+    let name = |s| {
+        gear.get(&s).map(|i: &crate::state::ItemInstance| {
+            i.def.as_str().trim_start_matches("item:test.").to_owned()
+        })
+    };
+    (
+        name(Slot::MainHand).expect("weapons always filled"),
+        name(Slot::OffHand),
+    )
+}
+
+fn prot_score(db: &ContentDb, name: &str) -> i64 {
+    let prot = db
+        .key(&SpecId::new("spec:warrior.protection").unwrap())
+        .unwrap();
+    score(db, item(db, name), prot, 13)
+}
+
+// [PROG-042] Task 1.6.4 (spec 08 §3.6): with both hands in its
+// `starter_slots`, a level-13 Protection Warrior weighs the best two-hander
+// against the best one-hander + off hand. In the gear layer the axe +
+// buckler outscore the staff, so the kit holds the pair.
+#[test]
+fn starter_hands_take_the_pair_when_it_scores_higher() {
+    let db = db();
+    let pair = prot_score(&db, "axe") + prot_score(&db, "buckler");
+    assert!(
+        pair > prot_score(&db, "staff"),
+        "pair {pair} vs staff {}",
+        prot_score(&db, "staff")
+    );
+    for rarity in [Rarity::Common, Rarity::Epic] {
+        for seed in 0..50 {
+            assert_eq!(
+                prot_hands(&db, seed, rarity),
+                ("axe".to_owned(), Some("buckler".to_owned())),
+                "{rarity:?} seed {seed}"
+            );
+        }
+    }
+}
+
+// [PROG-042] Task 1.6.4: when the best two-hander outscores the pair, the
+// kit holds the two-hander and leaves the off hand empty (spec 08 §3.4).
+#[test]
+fn starter_hands_take_the_two_hander_when_it_scores_higher() {
+    let db = db_2h();
+    let pair = prot_score(&db, "axe") + prot_score(&db, "buckler");
+    assert!(
+        prot_score(&db, "big_axe") > pair,
+        "big axe {} vs pair {pair}",
+        prot_score(&db, "big_axe")
+    );
+    for rarity in [Rarity::Common, Rarity::Epic] {
+        for seed in 0..50 {
+            assert_eq!(
+                prot_hands(&db, seed, rarity),
+                ("big_axe".to_owned(), None),
+                "{rarity:?} seed {seed}"
             );
         }
     }
