@@ -228,6 +228,23 @@ fn invite_defaults_follow_spec_07() {
     );
 }
 
+// [SIM-040] ADR-0010: `accept_best` ranks only the candidates its rule
+// matched, so rule order is priority: a rare that fills a missing role
+// (rule 2) beats an epic nobody needs (rule 3).
+#[test]
+fn accept_best_ranks_its_rules_match_set() {
+    use OptionAction::Take;
+    let options = vec![
+        recruit(Take, Rarity::Rare, true, 20),
+        recruit(Take, Rarity::Epic, false, 20),
+        decline(),
+    ];
+    assert_eq!(
+        default_pick(ChoiceKind::Invite, options, &DecisionFacts::default()),
+        0
+    );
+}
+
 // [SIM-040] a kind the player set replaces that kind's content default; other
 // kinds keep theirs.
 #[test]
