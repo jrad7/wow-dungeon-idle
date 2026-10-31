@@ -706,3 +706,54 @@ fn instance_cap_drops_the_oldest_combat_debuff() {
     assert!(out.removed.is_empty());
     assert_eq!(list.len(), cap + 1);
 }
+
+// [ABIL-023] Expiry is a removal path too: a permanent instance that was
+// given an expiry (a permanent def with `duration_ticks`, or an in-combat
+// `ApplyAura` refresh with a duration override) is not taken off when it
+// passes. A permanent aura applied at the cap does not evict a debuff,
+// since it does not count toward the cap.
+#[test]
+fn permanent_auras_do_not_expire_or_evict() {
+    let mut w = world();
+    let devotion = aura(&w.db, "aura:test.devotion");
+    let db = w.db.clone();
+    auras::attach_permanent(&db, w.um(0), [devotion], Tick(0));
+    auras::apply(
+        &mut w.ctx(),
+        UnitId(0),
+        devotion,
+        1,
+        Some(5),
+        Some(UnitId(1)),
+        0,
+    )
+    .unwrap();
+    w.drain();
+    let now = w.now.0;
+    let events = w.tick_through(now + 1, now + 20);
+    assert!(
+        !events
+            .iter()
+            .any(|e| matches!(e, EventKind::AuraExpired { .. })),
+        "{events:?}"
+    );
+    assert!(w.has(0, "aura:test.devotion").is_some());
+
+    let cap = usize::from(db.tuning().combat.aura_instance_cap_per_unit);
+    let sunder = aura(&db, "aura:warrior.sunder_armor");
+    let renew = aura(&db, "aura:priest.renew");
+    let mut list = vec![instance(sunder)];
+    list.extend((1..cap).map(|_| instance(renew)));
+    let out = auras::apply_to(
+        &db,
+        &mut list,
+        devotion,
+        1,
+        None,
+        None,
+        Default::default(),
+        Tick(5),
+    );
+    assert!(out.removed.is_empty(), "{:?}", out.removed);
+    assert_eq!(list.len(), cap + 1);
+}

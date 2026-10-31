@@ -35,9 +35,10 @@ use crate::stats::{self, StatBlock};
 /// `[ABIL-023]`: a `Permanent` instance (talent, trait, racial, item
 /// equip, attached by [`attach_permanent`]) is recomposed from its source,
 /// so nothing in combat takes it off: no `RemoveAura`, dispel, wake,
-/// combat-end or shield-drained removal, no `unique_group` replacement by a
-/// non-permanent aura, and it does not count toward (or fall to) the
-/// instance cap. The validator holds talent, trait, and item auras to
+/// combat-end, shield-drained, or expiry removal (even with an
+/// `expires_at` from its def or a refresh), no `unique_group` replacement
+/// by a non-permanent aura, and it neither counts toward, falls to, nor
+/// (when applied at the cap) triggers the instance cap. The validator holds talent, trait, and item auras to
 /// `scope: permanent`.
 fn permanent(content: &ContentDb, inst: &AuraInstance) -> bool {
     content.get(inst.def).scope == AuraScope::Permanent
@@ -82,7 +83,8 @@ pub(crate) struct Change {
 /// takes the new source and power snapshot; `Ignore` changes nothing. A new
 /// instance beyond `aura_instance_cap_per_unit` drops the oldest
 /// `Combat`-scoped debuff first (spec 05 §7); permanent instances do not
-/// count toward the cap. The periodic timer starts at
+/// count toward the cap, and a permanent one applied at the cap evicts
+/// nothing. The periodic timer starts at
 /// application and is kept by a refresh.
 #[allow(clippy::too_many_arguments, reason = "one application's inputs")]
 pub(crate) fn apply_to(
@@ -143,7 +145,8 @@ pub(crate) fn apply_to(
     } else {
         let cap = usize::from(content.tuning().combat.aura_instance_cap_per_unit);
         let counted = list.iter().filter(|i| !permanent(content, i)).count();
-        if counted >= cap.max(1)
+        if !incoming_permanent
+            && counted >= cap.max(1)
             && let Some(i) = list.iter().position(|inst| {
                 let d = content.get(inst.def);
                 d.scope == AuraScope::Combat && d.kind == AuraKind::Debuff
@@ -537,7 +540,7 @@ fn tick_unit(ctx: &mut EffectCtx<'_>, holder: UnitId) -> Result<(), EffectError>
         .map(|u| {
             u.auras
                 .iter()
-                .filter(|a| a.expires_at.is_some_and(|t| t <= now))
+                .filter(|a| a.expires_at.is_some_and(|t| t <= now) && !permanent(content, a))
                 .map(|a| a.def)
                 .collect()
         })
