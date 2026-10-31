@@ -424,6 +424,23 @@ run, guild, progression, loot, policy, offline, save).
   listed in `tests/golden.rs`; `just golden` runs them, `just test-wasm`
   also as wasm, `just golden-update <name>|--all` re-records them.
 
+Property tests (spec 12 §3.1, `[TEST-011]`, task 1.2.4):
+`tests/prop_commands.rs` generates scripts over the `[SIM-031]` matrix
+(commands of every kind with valid and missing ids, ticks, hand-played runs)
+from a generated master seed; every rejected command leaves the state hash
+unchanged and emits nothing, `WrongPhase` matches the matrix, a paused tick
+is a no-op (`[SIM-002]`), and the concrete commands replay from JSON to
+equal hashes. It also asserts the scripts reached every phase and sent each
+kind accepted and rejected. 256 cases from a fixed runner seed;
+`PROPTEST_CASES=4096` for the nightly run. The `proptest` dev-dependency is
+built `default-features = false, features = ["alloc", "no_std"]` so neither
+getrandom nor fastrand enters the graph (the entropy fence reads
+`Cargo.lock`, which does not separate dev-deps). That build brings rand
+0.10 without `std`/`thread_rng` into the test target, so clippy warns that
+nine `rand::*` paths in `clippy.toml` do not resolve there: those functions
+are compiled out, so nothing is unbanned (the bans resolve again if a
+feature brings them back).
+
 Tests: `src/rng/tests.rs` (isolation, per-run reseed, known answers, helper
 bounds and spread; `just test` also runs them with `sim-trace`), `src/policy/tests.rs` (default rule semantics per spec 06/07, totality on
 fuzzed choices, player and auto-pick resolution), `src/stats/tests.rs` (spec 04

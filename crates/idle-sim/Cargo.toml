@@ -18,6 +18,13 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 
+[dev-dependencies]
+# Property tests (spec 12 §3.1/§3.2, [TEST-011]). `no_std` + `alloc` keeps
+# `rand/sys_rng` (getrandom) and `tempfile` (fastrand) out of the graph, so
+# the entropy fence in tests/dependency_rules.rs holds for dev-deps too;
+# the runner is seeded explicitly instead (tests/prop_commands.rs).
+proptest = { version = "1.12.0", default-features = false, features = ["alloc", "no_std"] }
+
 [features]
 # Record every RNG draw as (stream, purpose, result) ([SIM-022]).
 sim-trace = []
