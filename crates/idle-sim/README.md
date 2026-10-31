@@ -430,9 +430,16 @@ Property tests (spec 12 §3.1, `[TEST-011]`, task 1.2.4):
 from a generated master seed; every rejected command leaves the state hash
 unchanged and emits nothing, `WrongPhase` matches the matrix, a paused tick
 is a no-op (`[SIM-002]`), and the concrete commands replay from JSON to
-equal hashes. It also asserts the scripts reached every phase and sent each
-kind accepted and rejected. 256 cases from a fixed runner seed;
-`PROPTEST_CASES=4096` for the nightly run. The `proptest` dev-dependency is
+equal hashes. A sweep step sends one command of every kind in a row
+(optionally after ticking into `Walking`, `InCombat` or `Rewarding`), and
+the test asserts the scripts sent every (kind, phase) pair the matrix
+rejects, had a command accepted in every phase, sent each kind accepted and
+rejected, and refused creations by content (`ClassNotAllowed`), not only by
+name or look. A tick that leaves a choice pending must be a no-op whether
+auto-pick is on or off, and a sim panic is caught so the case shrinks.
+256 cases from a fixed runner seed; `PROPTEST_CASES=4096` for the nightly
+run (a malformed value fails rather than falling back; a small count fails
+the coverage asserts). The `proptest` dev-dependency is
 built `default-features = false, features = ["alloc", "no_std"]` so neither
 getrandom nor fastrand enters the graph (the entropy fence reads
 `Cargo.lock`, which does not separate dev-deps). That build brings rand

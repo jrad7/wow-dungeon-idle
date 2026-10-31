@@ -225,10 +225,21 @@ enum Step {
         until_change: bool,
     },
     Send(Gen),
+    /// Send one command of every kind in a row, so every phase a script
+    /// reaches meets the whole `[SIM-031]` row set, invalid kinds included
+    /// (short phases such as `Rewarding` and `FinishedChoice` are rarely
+    /// hit by single sends).
+    /// With `reach`, first tick (at most 3000 times, stopping at a pending
+    /// choice) until that phase, so short run phases get swept too.
+    Sweep {
+        reach: Option<Phase>,
+        gens: Vec<Gen>,
+    },
     /// Play the run to its summary by hand: tick to the next phase change,
-    /// answer each choice (the summary's invite included) with option
-    /// `option` or else the first enabled one, as the player would with
-    /// auto-pick off. Stops at once outside a run.
+    /// answer each choice with option `option` or else the first enabled
+    /// one, as the player would with auto-pick off. Stops at the summary
+    /// (its invite left pending, so later steps meet `FinishedChoice`) and
+    /// at once outside a run.
     PlayOut {
         option: usize,
     },
@@ -240,36 +251,132 @@ fn one_in(n: u8) -> impl Strategy<Value = bool> {
     (0..n).prop_map(|x| x == 0)
 }
 
-fn gen_strategy() -> impl Strategy<Value = Gen> {
+/// One strategy per command kind, with its weight in a random step: a
+/// `Step::Sweep` sends one of each, a `Step::Send` one of them.
+fn kind_strategies() -> Vec<(u32, BoxedStrategy<Gen>)> {
     let i = || 0usize..64;
-    prop_oneof![
-        4 => (i(), i(), one_in(5))
-            .prop_map(|(hero, name, odd_look)| Gen::CreateHero { hero, name, odd_look }),
-        4 => (i(), prop::collection::vec(i(), 0..7), prop::collection::vec(i(), 0..3))
-            .prop_map(|(dungeon, members, modifiers)| Gen::StartRun { dungeon, members, modifiers }),
-        2 => (i(), i()).prop_map(|(hero, item)| Gen::Equip { hero, item }),
-        1 => (i(), i()).prop_map(|(hero, slot)| Gen::Unequip { hero, slot }),
-        1 => i().prop_map(|item| Gen::Sell { item }),
-        1 => i().prop_map(|item| Gen::Destroy { item }),
-        1 => (i(), i(), any::<bool>())
-            .prop_map(|(hero, talent, own_spec)| Gen::PickTalent { hero, talent, own_spec }),
-        1 => (i(), i()).prop_map(|(hero, spec)| Gen::ChangeSpec { hero, spec }),
-        1 => i().prop_map(|hero| Gen::Dismiss { hero }),
-        1 => i().prop_map(|name| Gen::Rename { name }),
-        6 => (one_in(7), i(), prop_oneof![4 => Just(None), 1 => i().prop_map(Some)])
-            .prop_map(|(stale, option, dismiss)| Gen::Resolve { stale, option, dismiss }),
-        1 => Just(Gen::Abandon),
-        2 => Just(Gen::Acknowledge),
-        2 => any::<bool>().prop_map(Gen::AutoPick),
-        1 => any::<bool>().prop_map(|duplicate| Gen::SetPolicy { duplicate }),
-        1 => i().prop_map(Gen::SetSpeed),
-        1 => any::<bool>().prop_map(Gen::SetOfflinePlan),
+    vec![
+        // The hero pool is longer than 64 (the valid creations, then the
+        // invalid ones), so its index needs a wider range to reach the tail.
+        (
+            4,
+            (0usize..1024, i(), one_in(5))
+                .prop_map(|(hero, name, odd_look)| Gen::CreateHero {
+                    hero,
+                    name,
+                    odd_look,
+                })
+                .boxed(),
+        ),
+        (
+            4,
+            (
+                i(),
+                prop::collection::vec(i(), 0..7),
+                prop::collection::vec(i(), 0..3),
+            )
+                .prop_map(|(dungeon, members, modifiers)| Gen::StartRun {
+                    dungeon,
+                    members,
+                    modifiers,
+                })
+                .boxed(),
+        ),
+        (
+            2,
+            (i(), i())
+                .prop_map(|(hero, item)| Gen::Equip { hero, item })
+                .boxed(),
+        ),
+        (
+            1,
+            (i(), i())
+                .prop_map(|(hero, slot)| Gen::Unequip { hero, slot })
+                .boxed(),
+        ),
+        (1, i().prop_map(|item| Gen::Sell { item }).boxed()),
+        (1, i().prop_map(|item| Gen::Destroy { item }).boxed()),
+        (
+            1,
+            (i(), i(), any::<bool>())
+                .prop_map(|(hero, talent, own_spec)| Gen::PickTalent {
+                    hero,
+                    talent,
+                    own_spec,
+                })
+                .boxed(),
+        ),
+        (
+            1,
+            (i(), i())
+                .prop_map(|(hero, spec)| Gen::ChangeSpec { hero, spec })
+                .boxed(),
+        ),
+        (1, i().prop_map(|hero| Gen::Dismiss { hero }).boxed()),
+        (1, i().prop_map(|name| Gen::Rename { name }).boxed()),
+        (
+            6,
+            (
+                one_in(7),
+                i(),
+                prop_oneof![4 => Just(None), 1 => i().prop_map(Some)],
+            )
+                .prop_map(|(stale, option, dismiss)| Gen::Resolve {
+                    stale,
+                    option,
+                    dismiss,
+                })
+                .boxed(),
+        ),
+        (1, Just(Gen::Abandon).boxed()),
+        (2, Just(Gen::Acknowledge).boxed()),
+        (2, any::<bool>().prop_map(Gen::AutoPick).boxed()),
+        (
+            1,
+            any::<bool>()
+                .prop_map(|duplicate| Gen::SetPolicy { duplicate })
+                .boxed(),
+        ),
+        (1, i().prop_map(Gen::SetSpeed).boxed()),
+        (1, any::<bool>().prop_map(Gen::SetOfflinePlan).boxed()),
     ]
+}
+
+fn gen_strategy() -> impl Strategy<Value = Gen> {
+    prop::strategy::Union::new_weighted(kind_strategies())
+}
+
+/// One command of every kind. The kinds that can move the phase go last
+/// (`AbandonRun` after `AcknowledgeSummary`), so the rest of the sweep is
+/// sent in the phase the sweep started in.
+fn sweep_strategy() -> impl Strategy<Value = Vec<Gen>> {
+    // Indices into `kind_strategies`: hub management, settings, then
+    // ResolveChoice, CreateHero, StartRun, AcknowledgeSummary, AbandonRun.
+    const ORDER: [usize; 17] = [2, 3, 4, 5, 6, 7, 8, 9, 13, 14, 15, 16, 10, 0, 1, 12, 11];
+    let mut kinds: Vec<Option<BoxedStrategy<Gen>>> = kind_strategies()
+        .into_iter()
+        .map(|(_, s)| Some(s))
+        .collect();
+    assert_eq!(kinds.len(), ORDER.len(), "a sweep sends every kind once");
+    ORDER
+        .iter()
+        .map(|&k| kinds[k].take().expect("each kind once"))
+        .collect::<Vec<_>>()
 }
 
 fn step_strategy() -> impl Strategy<Value = Step> {
     prop_oneof![
         5 => gen_strategy().prop_map(Step::Send),
+        2 => (
+            prop::sample::select(vec![
+                None,
+                Some(Phase::Walking),
+                Some(Phase::InCombat),
+                Some(Phase::Rewarding),
+            ]),
+            sweep_strategy(),
+        )
+            .prop_map(|(reach, gens)| Step::Sweep { reach, gens }),
         3 => (1u16..30).prop_map(|n| Step::Ticks { n, until_change: false }),
         2 => (300u16..3000).prop_map(|n| Step::Ticks { n, until_change: false }),
         3 => (1u16..3000).prop_map(|n| Step::Ticks { n, until_change: true }),
@@ -548,6 +655,10 @@ struct Coverage {
     phases: BTreeSet<Phase>,
     accepted: BTreeSet<CommandKind>,
     rejected: BTreeSet<CommandKind>,
+    /// Error variants `CreateHero` was refused with, outside `WrongPhase`.
+    create_refusals: BTreeSet<String>,
+    /// Phases a command was accepted in.
+    accepted_in: BTreeSet<Phase>,
     /// (kind, phase) pairs the matrix rejected.
     wrong_phase: BTreeSet<(CommandKind, Phase)>,
 }
@@ -596,10 +707,17 @@ fn send(
                 emitted
             );
             cov.rejected.insert(kind);
+            if kind == CommandKind::CreateHero && valid_here {
+                let name = format!("{e:?}");
+                let variant = name.split(|c: char| !c.is_alphanumeric()).next();
+                cov.create_refusals
+                    .insert(variant.unwrap_or_default().to_owned());
+            }
         }
         Ok(()) => {
             prop_assert!(valid_here, "{:?} accepted in {:?}", command, phase);
             cov.accepted.insert(kind);
+            cov.accepted_in.insert(phase);
         }
     }
     events.extend(emitted);
@@ -618,11 +736,19 @@ fn ticks(
     let mut called = 0;
     for _ in 0..n {
         called += 1;
-        let paused = game.pending_choice().is_some() && !game.snapshot().settings.auto_pick;
-        let before = paused.then(|| (game.state_hash(), game.now()));
+        let pending = game.pending_choice().map(|c| c.id);
+        let must_pause = pending.is_some() && !game.snapshot().settings.auto_pick;
+        // Hashing every tick is slow; only a pending choice needs it.
+        let before = pending.map(|_| (game.state_hash(), game.now()));
         game.tick();
         let emitted = game.drain_events();
-        if let Some((hash, now)) = before {
+        let still_pending = before.filter(|_| game.pending_choice().map(|c| c.id) == pending);
+        if must_pause {
+            prop_assert!(still_pending.is_some(), "a paused tick resolved the choice");
+        }
+        // Time never passes while a choice stays pending: with auto-pick
+        // off, or on with no policy decision, the tick is a no-op.
+        if let Some((hash, now)) = still_pending {
             prop_assert_eq!(game.state_hash(), hash, "a paused tick changed the state");
             prop_assert_eq!(game.now(), now, "a paused tick moved the clock");
             prop_assert!(emitted.is_empty(), "a paused tick emitted {:?}", emitted);
@@ -658,15 +784,28 @@ fn play(
                 results.push(send(&mut game, command.clone(), &mut events, cov)?);
                 actions.push(Action::Apply(command));
             }
+            Step::Sweep { reach, gens } => {
+                if let Some(target) = reach {
+                    let mut called = 0;
+                    for _ in 0..3_000 {
+                        if game.phase() == *target || game.pending_choice().is_some() {
+                            break;
+                        }
+                        called += ticks(&mut game, 1, false, &mut events)?;
+                    }
+                    actions.push(Action::Ticks(called));
+                }
+                for g in gens {
+                    let command = resolve(&game, g);
+                    results.push(send(&mut game, command.clone(), &mut events, cov)?);
+                    actions.push(Action::Apply(command));
+                }
+            }
             Step::PlayOut { option } => {
                 for _ in 0..PLAY_OUT_STEPS {
                     if !matches!(
                         game.phase(),
-                        Phase::Walking
-                            | Phase::InCombat
-                            | Phase::Rewarding
-                            | Phase::AwaitingChoice
-                            | Phase::FinishedChoice
+                        Phase::Walking | Phase::InCombat | Phase::Rewarding | Phase::AwaitingChoice
                     ) {
                         break;
                     }
@@ -731,9 +870,12 @@ fn cases() -> u32 {
     // Test-only knob for the nightly run (spec 12 §3.1), never sim code.
     #[allow(clippy::disallowed_methods)]
     let env = std::env::var("PROPTEST_CASES");
-    env.ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(DEFAULT_CASES)
+    // A set but malformed value fails loudly rather than running 256.
+    env.ok().map_or(DEFAULT_CASES, |v| {
+        v.trim()
+            .parse()
+            .unwrap_or_else(|_| panic!("PROPTEST_CASES={v:?} is not a case count"))
+    })
 }
 
 // [TEST-011] [SIM-003] [SIM-031] [SIM-002] [SIM-001] [SIM-030] Random
@@ -751,12 +893,25 @@ fn prop_command_matrix() {
     let mut runner = TestRunner::new_with_rng(config, rng);
     let cov = RefCell::new(Coverage::default());
     let result = runner.run(&script_strategy(), |(seed, steps)| {
-        let (actions, first) = play(seed, &steps, &mut cov.borrow_mut())?;
-        let json = serde_json::to_string(&actions).expect("actions serialize");
-        let parsed: Vec<Action> = serde_json::from_str(&json).expect("actions parse");
-        prop_assert_eq!(&parsed, &actions);
-        prop_assert_eq!(replay(seed, &parsed), first, "the replay diverged");
-        Ok(())
+        // proptest without `std` does not catch panics, so a sim panic on a
+        // generated command would abort without shrinking or naming the
+        // script; turn it into a test failure here.
+        let case = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let (actions, first) = play(seed, &steps, &mut cov.borrow_mut())?;
+            let json = serde_json::to_string(&actions).expect("actions serialize");
+            let parsed: Vec<Action> = serde_json::from_str(&json).expect("actions parse");
+            prop_assert_eq!(&parsed, &actions);
+            prop_assert_eq!(replay(seed, &parsed), first, "the replay diverged");
+            Ok(())
+        }));
+        case.unwrap_or_else(|panic| {
+            let msg = panic
+                .downcast_ref::<String>()
+                .map(String::as_str)
+                .or_else(|| panic.downcast_ref::<&str>().copied())
+                .unwrap_or("(non-string panic)");
+            Err(TestCaseError::fail(format!("panicked: {msg}")))
+        })
     });
     if let Err(e) = result {
         panic!("{e}");
@@ -786,11 +941,30 @@ fn prop_command_matrix() {
         .filter(|k| !never_wrong.contains(k))
         .collect();
     assert_eq!(cov.rejected, rejectable, "kinds never rejected");
-    // Every kind was refused by the matrix in at least one phase where it
-    // is invalid (settings are valid everywhere).
-    for kind in CommandKind::ALL {
-        let invalid_somewhere = valid_phases(kind).len() < Phase::ALL.len();
-        let seen = cov.wrong_phase.iter().any(|(k, _)| *k == kind);
-        assert_eq!(seen, invalid_somewhere, "{kind:?}: WrongPhase coverage");
+    // Valid and invalid commands in every phase (backlog 1.2.4): some
+    // command was accepted in each phase, and every (kind, phase) pair the
+    // matrix rejects was sent and refused with WrongPhase.
+    assert_eq!(
+        cov.accepted_in, all_phases,
+        "phases no command was accepted in"
+    );
+    let invalid_pairs: BTreeSet<(CommandKind, Phase)> = CommandKind::ALL
+        .into_iter()
+        .flat_map(|k| Phase::ALL.into_iter().map(move |p| (k, p)))
+        .filter(|(k, p)| !valid_phases(*k).contains(p))
+        .collect();
+    let missed: Vec<_> = invalid_pairs.difference(&cov.wrong_phase).collect();
+    assert!(
+        missed.is_empty(),
+        "matrix-invalid pairs never sent: {missed:?}"
+    );
+    // Invalid creations by content, not only by name or look: the pool's
+    // forbidden race/class pairs are reached.
+    for variant in ["ClassNotAllowed", "InvalidName", "InvalidAppearance"] {
+        assert!(
+            cov.create_refusals.contains(variant),
+            "CreateHero never refused with {variant}: {:?}",
+            cov.create_refusals
+        );
     }
 }
