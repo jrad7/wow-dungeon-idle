@@ -1069,6 +1069,73 @@
             "known_tags",
             "party_groups"
           ]
+        },
+        {
+          "description": "`tuning:save` (`tuning/save.json`, spec 11 §4): autosave cadence, run\nhistory cap, offline-progress bounds, and the export size limit. The\nspec 11 §4.1 range checks belong to the validator.",
+          "type": "object",
+          "properties": {
+            "autosave_interval_ticks": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "export_max_bytes": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "history_cap": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "id": {
+              "type": "string",
+              "const": "tuning:save"
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "offline_cap_hours_default": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "offline_min_seconds": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "autosave_interval_ticks",
+            "history_cap",
+            "offline_min_seconds",
+            "offline_cap_hours_default",
+            "export_max_bytes"
+          ]
         }
       ]
     }

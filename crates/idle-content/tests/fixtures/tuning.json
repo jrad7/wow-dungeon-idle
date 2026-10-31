@@ -45,6 +45,9 @@
     { "id": "tuning:tags",
       "known_tags": ["safe", "cursed", "heal", "hot", "melee"],
       "party_groups": ["party_ap", "party_aura", "party_blessing", "party_blessing_2", "party_mark", "party_stamina", "party_intellect", "totem_earth", "totem_water", "totem_air"],
-      "notes": "fixture" }
+      "notes": "fixture" },
+    { "id": "tuning:save",
+      "autosave_interval_ticks": 600, "history_cap": 500, "offline_min_seconds": 60,
+      "offline_cap_hours_default": 12, "export_max_bytes": 33554432 }
   ]
 }

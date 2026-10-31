@@ -58,6 +58,7 @@ fn every_kind_round_trips() {
     round_trip::<ItemDef>();
 }
 
+// [DOM-030] [CONTENT-022] every file kind has a fixture under tests/fixtures.
 #[test]
 fn every_kind_has_a_fixture_and_a_round_trip() {
     let mut fixtures: Vec<String> =
@@ -278,6 +279,7 @@ fn policy_fixture_covers_every_choice_kind() {
     );
 }
 
+// [CONTENT-010] tuning tables are selected by id; the fixture holds each once.
 #[test]
 fn every_tuning_table_parses_once() {
     let ids: Vec<&str> = round_trip::<TuningDef>()
@@ -288,6 +290,7 @@ fn every_tuning_table_parses_once() {
     assert_eq!(ids, TuningDef::IDS);
 }
 
+// [ABIL-010] spec 05 §3–5: omitted fields take the defaults the spec comments give.
 #[test]
 fn defaults_fill_omitted_fields() {
     let ability: AbilityDef = serde_json::from_str(
@@ -454,6 +457,7 @@ fn every_kind_emits_a_schema() {
     assert_eq!(manifest["additionalProperties"], false);
 }
 
+// [CONTENT-022] spec 09 §3: pack.json round-trips.
 #[test]
 fn pack_manifest_round_trips() {
     let text = r#"{ "id": "base", "version": 3, "name": "Base", "min_sim_version": 1, "description": "v1 content" }"#;
@@ -461,4 +465,100 @@ fn pack_manifest_round_trips() {
     let again: PackManifest =
         serde_json::from_str(&serde_json::to_string(&manifest).unwrap()).unwrap();
     assert_eq!(manifest, again);
+}
+
+/// Adds `source`, `notes`, and `tags` to every item of `T`'s fixture and
+/// checks they parse and survive a round-trip.
+fn provenance_survives<T>()
+where
+    T: DefKind + Serialize + DeserializeOwned + PartialEq + std::fmt::Debug,
+{
+    let mut file: Value = serde_json::from_str(&fixture(T::KIND)).unwrap();
+    for item in file["items"].as_array_mut().unwrap() {
+        let item = item.as_object_mut().unwrap();
+        item.insert("tags".into(), serde_json::json!(["probe_tag"]));
+        item.insert("notes".into(), serde_json::json!("probe note"));
+        item.insert(
+            "source".into(),
+            serde_json::json!({ "vmangos_entry": 1, "vmangos_table": "t", "notes": "n" }),
+        );
+    }
+    let parsed: ContentFile<T> =
+        serde_json::from_value(file.clone()).unwrap_or_else(|e| panic!("{}: {e}", T::KIND));
+    let back = serde_json::to_value(&parsed).unwrap();
+    for item in back["items"].as_array().unwrap() {
+        assert_eq!(
+            item["tags"],
+            serde_json::json!(["probe_tag"]),
+            "{}",
+            T::KIND
+        );
+        assert_eq!(item["notes"], "probe note", "{}", T::KIND);
+        assert_eq!(item["source"]["vmangos_entry"], 1, "{}", T::KIND);
+    }
+}
+
+// [CONTENT-012] [CONTENT-013] every item kind may carry source, notes, and tags.
+#[test]
+fn every_kind_accepts_source_notes_and_tags() {
+    provenance_survives::<TuningDef>();
+    provenance_survives::<ClassDef>();
+    provenance_survives::<RaceDef>();
+    provenance_survives::<AbilityDef>();
+    provenance_survives::<AuraDef>();
+    provenance_survives::<GambitListDef>();
+    provenance_survives::<TraitDef>();
+    provenance_survives::<BoonDef>();
+    provenance_survives::<ModifierDef>();
+    provenance_survives::<TalentDef>();
+    provenance_survives::<PolicyDef>();
+    provenance_survives::<NamesDef>();
+    provenance_survives::<DungeonDef>();
+    provenance_survives::<PackDef>();
+    provenance_survives::<EventDef>();
+    provenance_survives::<CreatureDef>();
+    provenance_survives::<LootTableDef>();
+    provenance_survives::<ItemDef>();
+}
+
+// spec 11 §4: `tuning/save.json` is a tuning table; the spec's example parses.
+#[test]
+fn save_tuning_parses_spec_example() {
+    let table: TuningDef = serde_json::from_str(
+        r#"{ "id": "tuning:save", "autosave_interval_ticks": 600, "history_cap": 500,
+             "offline_min_seconds": 60, "offline_cap_hours_default": 12,
+             "export_max_bytes": 33554432 }"#,
+    )
+    .unwrap();
+    assert_eq!(table.id(), "tuning:save");
+}
+
+// spec 05 §9: `replaces` is reserved and accepted (validator-ignored in v1).
+#[test]
+fn ability_accepts_reserved_replaces() {
+    let ability: AbilityDef = serde_json::from_str(
+        r#"{ "id": "ability:mage.fireball_rank2", "name": "Fireball", "icon": "x",
+             "school": "fire", "targeting": "self_only", "effects": [],
+             "replaces": "ability:mage.fireball" }"#,
+    )
+    .unwrap();
+    assert_eq!(
+        ability.replaces,
+        Some("ability:mage.fireball".parse().unwrap())
+    );
+    let err = parse_err::<AbilityDef>(
+        r#"{ "id": "ability:a", "name": "A", "icon": "x", "school": "fire",
+             "targeting": "self_only", "effects": [], "replaces": "aura:a" }"#,
+    );
+    assert!(err.contains("expected `ability`"), "{err}");
+}
+
+// spec 08 §4.3: `TalentDef.description` is required.
+#[test]
+fn talent_requires_description() {
+    let err = parse_err::<TalentDef>(
+        r#"{ "id": "talent:t", "spec": "spec:warrior.arms", "tier": 1, "name": "T",
+             "icon": "x", "grant": { "aura": "aura:a" } }"#,
+    );
+    assert!(err.contains("missing field `description`"), "{err}");
 }

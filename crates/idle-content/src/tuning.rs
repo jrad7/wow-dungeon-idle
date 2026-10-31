@@ -218,6 +218,25 @@ pub struct TagsTuning {
     pub notes: Option<String>,
 }
 
+/// `tuning:save` (`tuning/save.json`, spec 11 §4): autosave cadence, run
+/// history cap, offline-progress bounds, and the export size limit. The
+/// spec 11 §4.1 range checks belong to the validator.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct SaveTuning {
+    pub autosave_interval_ticks: u32,
+    pub history_cap: u32,
+    pub offline_min_seconds: u32,
+    pub offline_cap_hours_default: u16,
+    pub export_max_bytes: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
 /// A tuning table, selected by its `id`. Kind `tuning`.
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
 #[serde(tag = "id")]
@@ -236,11 +255,13 @@ pub enum TuningDef {
     Loot(LootTuning),
     #[serde(rename = "tuning:tags")]
     Tags(TagsTuning),
+    #[serde(rename = "tuning:save")]
+    Save(SaveTuning),
 }
 
 impl TuningDef {
     /// Every tuning table id; a pack must define each exactly once.
-    pub const IDS: [&'static str; 7] = [
+    pub const IDS: [&'static str; 8] = [
         "tuning:combat",
         "tuning:progression",
         "tuning:guild",
@@ -248,6 +269,7 @@ impl TuningDef {
         "tuning:stat_conversion",
         "tuning:loot",
         "tuning:tags",
+        "tuning:save",
     ];
 
     /// This table's id.
@@ -260,6 +282,7 @@ impl TuningDef {
             TuningDef::StatConversion(_) => Self::IDS[4],
             TuningDef::Loot(_) => Self::IDS[5],
             TuningDef::Tags(_) => Self::IDS[6],
+            TuningDef::Save(_) => Self::IDS[7],
         }
     }
 }

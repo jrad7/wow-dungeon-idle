@@ -70,6 +70,17 @@
             "null"
           ]
         },
+        "replaces": {
+          "description": "Spell ranks (spec 05 §9): the lower rank this one supersedes.\nReserved; the v1 validator ignores it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AbilityId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "school": {
           "$ref": "#/$defs/School"
         },

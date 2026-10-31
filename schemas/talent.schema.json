@@ -68,8 +68,7 @@
       "type": "object",
       "properties": {
         "description": {
-          "type": "string",
-          "default": ""
+          "type": "string"
         },
         "grant": {
           "$ref": "#/$defs/TalentGrant"
@@ -122,6 +121,7 @@
         "tier",
         "name",
         "icon",
+        "description",
         "grant"
       ]
     },

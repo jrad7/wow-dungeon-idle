@@ -235,7 +235,6 @@ pub struct TalentDef {
     pub tier: u8,
     pub name: String,
     pub icon: String,
-    #[serde(default)]
     pub description: String,
     pub grant: TalentGrant,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
