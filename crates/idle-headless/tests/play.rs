@@ -281,3 +281,28 @@ fn real_time_pacing_counts_every_tick() {
         "{played} ticks in {elapsed:?}, at most {allowed}"
     );
 }
+
+// [ARCH-050] [PROG-060] [PROG-061] (review of 1.5.7) `dungeons` shows what
+// `StartRun` accepts: a `dungeon_clear` modifier is marked locked until a
+// first clear unlocks it, and each dungeon its clear count. RFC's first
+// clear unlocks Bolstering.
+#[test]
+fn dungeons_marks_locked_modifiers_and_clears() {
+    let mut input = String::from("create Thrall orc warrior protection\n1\nlog quiet\ndungeons\n");
+    input += "start rfc\n";
+    input += &"1\n".repeat(40);
+    input += "\ndungeons\nquit\n";
+    let text = play(&["--seed", "7", "--instant"], &input);
+    let (before, after) = text.split_once("== Ragefire Chasm begins").unwrap();
+    has(
+        before,
+        "modifier: Bolstering (mod=modifier:bolstering) (locked)",
+    );
+    has(before, "modifier: Fortified (mod=modifier:fortified)\n");
+    assert!(!before.contains("cleared 1×"), "{before}");
+    has(after, "modifier: Bolstering (mod=modifier:bolstering)\n");
+    has(
+        after,
+        "Ragefire Chasm (dungeon:ragefire_chasm), levels 13–18, cleared 1×",
+    );
+}

@@ -785,10 +785,17 @@ impl<W: Write> Session<W> {
     }
 
     fn dungeons(&mut self) -> Result<()> {
+        // What `StartRun` accepts (`[PROG-060]`, `[PROG-061]`).
+        let progress = self.game.snapshot().progress;
         let mut lines = Vec::new();
         for (i, d) in self.dungeon_list().into_iter().enumerate() {
+            let cleared = progress
+                .cleared
+                .iter()
+                .find(|c| c.dungeon == d.id.as_str())
+                .map_or(String::new(), |c| format!(", cleared {}×", c.count));
             lines.push(format!(
-                "  {}. {} ({}), levels {}–{}",
+                "  {}. {} ({}), levels {}–{}{cleared}",
                 i + 1,
                 d.name,
                 d.id.as_str(),
@@ -797,7 +804,13 @@ impl<W: Write> Session<W> {
             ));
         }
         for (_, m) in self.db.table::<kind::Modifier>().iter() {
-            lines.push(format!("  modifier: {} (mod={})", m.name, m.id.as_str()));
+            let id = m.id.as_str();
+            let locked = if progress.modifiers.iter().any(|o| o == id) {
+                ""
+            } else {
+                " (locked)"
+            };
+            lines.push(format!("  modifier: {} (mod={id}){locked}", m.name));
         }
         writeln!(self.out, "{}", lines.join("\n"))?;
         Ok(())
