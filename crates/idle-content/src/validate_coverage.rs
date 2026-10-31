@@ -99,10 +99,16 @@ fn sites_in(src: &str) -> BTreeSet<u32> {
     )
 }
 
-/// Lines of `load.rs` that raise a diagnostic: `diags.push(` and the
-/// `file_err(` helper, outside the helper's own body.
+/// Lines of `load.rs` that raise a diagnostic: `diags.push(`, `.push(Severity`
+/// with any receiver, and the `file_err(` helper, outside the helper's own
+/// body.
 fn load_sites_in(src: &str) -> BTreeSet<u32> {
-    scan(src, &["fn file_err("], &["diags.push(", "file_err("], &[])
+    scan(
+        src,
+        &["fn file_err("],
+        &["diags.push(", ".push(Severity", "file_err("],
+        &[],
+    )
 }
 
 /// Lines containing one of `calls` (or starting with one of `starts`),
@@ -908,7 +914,7 @@ const LOAD_CASES: &[Case] = &[
     Case {
         name: "pack.json does not parse",
         edit: |f| put(f, "pack.json", r#"{ "id": "valid" }"#),
-        want: &["error: valid/pack.json: .: missing field `version`"],
+        want: &["error: valid/pack.json: missing field `version`"],
     },
     Case {
         name: "pack.json is not JSON",
@@ -1028,14 +1034,15 @@ fn each_loader_case_reports_its_errors() {
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
 
-// [ARCH-011] the load.rs scan lists `diags.push(` and `file_err(` calls, but
-// not the helper's own body or comments.
+// [ARCH-011] the load.rs scan lists `diags.push(`, `.push(Severity` (any
+// receiver) and `file_err(` calls, but not the helper's own body or comments.
 #[test]
 fn load_site_scan_skips_the_helper() {
     let src = "fn parse() {
     // diags.push(a comment is not a site);
     diags.push(Severity::Error, f, None, None, \"a\");
     return file_err(diags, f, None, \"b\".into());
+    d.push(Severity::Error, f, None, None, \"another receiver\");
 }
 
 #[cfg_attr(test, track_caller)]
@@ -1048,6 +1055,6 @@ fn after() {
 ";
     assert_eq!(
         load_sites_in(src).into_iter().collect::<Vec<_>>(),
-        vec![3, 4, 12]
+        vec![3, 4, 5, 13]
     );
 }

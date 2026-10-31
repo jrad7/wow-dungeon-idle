@@ -363,7 +363,8 @@ fn parse_manifest(shown: &str, bytes: &[u8], diags: &mut Diagnostics) -> Option<
         .and_then(|v| {
             serde_path_to_error::deserialize(v).map_err(|e| {
                 let path = e.path().to_string();
-                (Some(path), e.into_inner().to_string())
+                let field = if path == "." { None } else { Some(path) };
+                (field, e.into_inner().to_string())
             })
         }) {
         Ok(m) => m,
