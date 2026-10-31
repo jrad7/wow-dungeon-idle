@@ -1,0 +1,164 @@
+//! `idle-headless play`, the interactive text front end (spec 01 §4.6,
+//! `[ARCH-050]`), driven by scripted stdin. Tags: ARCH-050, SIM-003,
+//! SIM-040, SIM-060, SAVE-060.
+
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+fn tmp(name: &str) -> PathBuf {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"));
+    std::fs::create_dir_all(dir).unwrap();
+    dir.join(name)
+}
+
+/// Runs `play ARGS` with `input` piped to stdin; returns stdout.
+fn play(args: &[&str], input: &str) -> String {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_idle-headless"))
+        .current_dir(root())
+        .arg("play")
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(input.as_bytes())
+        .unwrap();
+    let out = child.wait_with_output().unwrap();
+    let text = String::from_utf8_lossy(&out.stdout).into_owned();
+    assert!(
+        out.status.success(),
+        "play failed: {}\n{text}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(!text.contains("error:"), "a command failed:\n{text}");
+    text
+}
+
+fn has(text: &str, needle: &str) {
+    assert!(text.contains(needle), "missing `{needle}` in:\n{text}");
+}
+
+// [ARCH-050] [SIM-040] a whole RFC run played by hand: the guild is
+// founded, every choice (starter trait, boons, events, the invite) is
+// answered by the player with auto-pick off, the summary is closed, the
+// loot is in the bank, the game saves, time away is simulated offline, and
+// gear moved off a hero in one session is equipped again after a load.
+#[test]
+fn rfc_end_to_end_by_hand_then_save_away_and_load() {
+    let save = tmp("play_rfc.json");
+    let save = save.to_str().unwrap();
+    let mut input = String::from("create Thrall orc warrior protection\n1\nlog quiet\nstart rfc\n");
+    // Option 1 of every choice the run raises; extra lines at the summary
+    // are answered "no choice is pending".
+    input += &"1\n".repeat(40);
+    input += &format!(
+        "\nstatus\nheroes\nbank\nsave {save}\naway 8h\n{}\nhero 1\nunequip 1 main_hand\nsave\nquit\n",
+        // The 8 h away ends inside a run: finish it by hand too.
+        "1\n".repeat(20)
+    );
+    let text = play(&["--seed", "7", "--instant"], &input);
+    has(&text, "Thrall [1] founds Thrall's Company");
+    has(&text, "choice: pick your hero's starting trait");
+    has(&text, "== Ragefire Chasm begins");
+    has(&text, "choice: pick a boon");
+    has(&text, "choice: what do you do?");
+    has(&text, "** Ragefire Chasm cleared! **");
+    has(&text, "== run over: Ragefire Chasm cleared");
+    has(&text, "choice: invite one of the party to the guild");
+    has(&text, "joins the guild");
+    has(&text, "hub> status");
+    has(&text, "roster 2/5");
+    has(&text, "guild bank,");
+    has(&text, &format!("saved {save}"));
+    has(&text, "== while you were away (8h 00m)");
+    // Nothing was decided by the policy while auto-pick was off and the
+    // player was at the keyboard (the 8 h away forces auto-pick, [SIM-060]).
+    let online = &text[..text.find("while you were away").unwrap()];
+    assert!(!online.contains("auto-pick chose"), "{online}");
+    let taken = text
+        .lines()
+        .find(|l| l.starts_with("[1] takes off "))
+        .unwrap_or_else(|| panic!("no unequip line in:\n{text}"));
+    let id = taken
+        .rsplit_once(" [")
+        .and_then(|(_, rest)| rest.split_once(']'))
+        .map(|(id, _)| id)
+        .unwrap();
+
+    // [SAVE-060] a fresh load (seconds after the save) has nothing to catch
+    // up; the unequipped item is in the bank and goes back on.
+    let text = play(
+        &["--load", save, "--instant"],
+        &format!("bank\nequip {id} 1\nhero 1\nquit\n"),
+    );
+    has(&text, &format!("loaded {save}"));
+    assert!(!text.contains("while you were away"), "{text}");
+    has(&text, &format!("  [{id}] "));
+    has(&text, "[1] equips ");
+    has(&text, &format!("[{id}] (main_hand)"));
+}
+
+// [SIM-040] with auto-pick on the run plays to its summary without a
+// prompt; seed 2 wipes (the same run as golden rfc_seed2), which the
+// summary reports, and `pause on` stops after each won fight.
+#[test]
+fn auto_pick_run_wipes_and_pause_stops_after_fights() {
+    let text = play(
+        &["--seed", "2", "--instant"],
+        "auto on\ncreate Hero orc warrior protection\nstart\n\nheroes\nquit\n",
+    );
+    has(&text, "auto-pick on");
+    has(&text, "(auto-pick chose option");
+    has(&text, "== run over: Ragefire Chasm wiped at ");
+    has(&text, "(run over: enter to return to the guild hall)");
+    has(&text, "hub> heroes");
+
+    let text = play(
+        &["--seed", "7", "--instant"],
+        "auto on\npause on\ncreate Hero orc warrior protection\nstart\n\nabandon\n\nquit\n",
+    );
+    let paused = text.matches("paused> ").count();
+    assert_eq!(paused, 2, "{text}");
+    has(&text, "== run over: Ragefire Chasm abandoned");
+}
+
+// [SIM-003] a rejected command says why and changes nothing; bad input
+// is reported, not fatal.
+#[test]
+fn rejected_and_unknown_commands_are_reported() {
+    let mut child_input = String::from("start\nfrobnicate\n");
+    child_input += "create Thrall orc warrior protection\n1\nsell 99\nquit\n";
+    let mut child = Command::new(env!("CARGO_BIN_EXE_idle-headless"))
+        .current_dir(root())
+        .args(["play", "--seed", "1", "--instant"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(child_input.as_bytes())
+        .unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+    let text = String::from_utf8_lossy(&out.stdout);
+    has(&text, "rejected: StartRun is not valid in phase NoGuild");
+    has(&text, "unknown command `frobnicate`");
+    has(
+        &text,
+        "rejected: item ItemInstanceId(99) is not in the guild bank",
+    );
+    has(&text, "bye");
+}

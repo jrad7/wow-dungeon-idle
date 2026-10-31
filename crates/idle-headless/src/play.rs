@@ -1,0 +1,1571 @@
+//! `play`: the interactive text front end, Phase 1's "game" (spec 01 §4.6,
+//! `[ARCH-050]`). Tags: ARCH-040, ARCH-050, SIM-003, SIM-040, SIM-060,
+//! SAVE-060.
+//!
+//! The front end only sends `Command`s and reads events and the snapshot,
+//! like `idle-app` will (`[ARCH-040]`): every number it prints comes from an
+//! event, a view, or a content display string. Time does not pass while it
+//! waits for input; a run plays tick by tick (paced by the speed setting,
+//! or at once with `speed max` / `--instant`) until the player is needed:
+//! a choice the auto-pick policy will not answer, the run summary, or, with
+//! `pause on`, the end of each fight. Lines are read from stdin one at a
+//! time, so a session can be scripted by piping commands in.
+
+use std::io::{BufRead, IsTerminal, Write};
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::mpsc::Receiver;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use anyhow::{Context, Result, bail};
+use idle_content::common::Rarity;
+use idle_content::id::{ClassId, DungeonId, ModifierId, RaceId, SpecId, TalentId, kind};
+use idle_content::progression::Slot;
+use idle_content::run::Node;
+use idle_content::{ContentDb, DefOf};
+use idle_sim::commands::ChoicePayload;
+use idle_sim::events::{LootSource, ResolvedBy};
+use idle_sim::offline::{self, OfflineReport};
+use idle_sim::snapshot::{HeroView, ItemView};
+use idle_sim::state::{
+    Appearance, Choice, HeroId, ItemInstanceId, OfflinePlan, RunOutcome, Speed, TICKS_PER_SEC,
+    Team, UnitId, WipeSite,
+};
+use idle_sim::{Command, Event, EventKind, Game, Phase};
+
+use crate::USAGE;
+
+const HELP: &str = "commands (ids are the numbers in [brackets]):
+  new game   races | classes | create NAME RACE CLASS SPEC
+  hub        status | heroes | hero H | bank | dungeons
+             start [DUNGEON] [H...] [mod=MODIFIER]   (default: first dungeon, whole roster)
+             equip ITEM H | unequip H SLOT | sell ITEM | destroy ITEM
+             talents H | talent H N | spec H SPEC | dismiss H | rename NAME
+  choices    N  or  pick N [dismiss H]   (choice reprints the pending one)
+  run        enter/continue (next fight, or close the summary) | abandon
+  settings   auto on|off | speed 1|2|4|max | log full|fights|quiet | pause on|off
+             plan repeat|highest
+  time       away DUR   simulate DUR offline (8h, 30m, 90s), as if you left
+  files      save [FILE] | load FILE
+  quit";
+
+/// How a run is paced on screen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Pace {
+    /// `TICKS_PER_SEC` ticks a second, times the `Speed` setting.
+    RealTime,
+    /// No waiting at all (`speed max`, `--instant`).
+    Instant,
+}
+
+/// How much of a run is printed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Log {
+    /// Every action, hit, heal, aura and death.
+    Full,
+    /// One line per fight start and end, plus deaths (the default).
+    Fights,
+    /// Only nodes, choices, loot, levels and the run's end.
+    Quiet,
+}
+
+/// `play [--content DIR] [--seed N] [--load FILE] [--save FILE] [--instant]`.
+pub(crate) fn play(args: &[String]) -> Result<()> {
+    let mut content = PathBuf::from("content/base");
+    let mut seed = None;
+    let mut load = None;
+    let mut save = None;
+    let mut instant = false;
+    let mut it = args.iter();
+    while let Some(flag) = it.next() {
+        if flag == "--instant" {
+            instant = true;
+            continue;
+        }
+        let value = it
+            .next()
+            .with_context(|| format!("play: `{flag}` needs a value\n{USAGE}"))?;
+        match flag.as_str() {
+            "--content" => content = PathBuf::from(value),
+            "--seed" => seed = Some(value.parse::<u64>().context("play: bad --seed")?),
+            "--load" => load = Some(PathBuf::from(value)),
+            "--save" => save = Some(PathBuf::from(value)),
+            _ => bail!("play: unknown flag `{flag}`\n{USAGE}"),
+        }
+    }
+    let db = crate::run::load_content(&content)?;
+    let now = unix_now();
+    // A new game's master seed: given, or from the clock (the save keeps it).
+    let seed = seed.unwrap_or_else(|| now.unsigned_abs());
+    let stdin = std::io::stdin();
+    let echo = !stdin.is_terminal();
+    let stdout = std::io::stdout();
+    let mut session = Session {
+        game: Game::new(db.clone(), seed),
+        db,
+        out: stdout.lock(),
+        created_unix: now,
+        save_path: save,
+        pace: if instant {
+            Pace::Instant
+        } else {
+            Pace::RealTime
+        },
+        log: Log::Fights,
+        pause_fights: false,
+        hold: false,
+        units: Vec::new(),
+        party: Vec::new(),
+        shown: None,
+        input: read_lines(stdin),
+        typed: None,
+    };
+    writeln!(
+        session.out,
+        "WoW Dungeon Idle (text front end). Type `help`."
+    )?;
+    if let Some(path) = load {
+        session.load(&path)?;
+        session.save_path.get_or_insert(path);
+    } else {
+        writeln!(session.out, "new game, seed {seed}")?;
+    }
+    session.main_loop(echo)
+}
+
+/// Feeds stdin to a channel line by line; the channel closes at EOF.
+fn read_lines(stdin: std::io::Stdin) -> Receiver<String> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        for line in stdin.lock().lines() {
+            let Ok(line) = line else { break };
+            if tx.send(line).is_err() {
+                break;
+            }
+        }
+    });
+    rx
+}
+
+fn unix_now() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
+}
+
+struct Session<W: Write> {
+    db: Arc<ContentDb>,
+    game: Game,
+    out: W,
+    created_unix: i64,
+    save_path: Option<PathBuf>,
+    pace: Pace,
+    log: Log,
+    /// Stop after every fight (`pause on`).
+    pause_fights: bool,
+    /// The run is paused (a fight ended with `pause on`, or the player
+    /// typed during a real-time run): wait for `continue`.
+    hold: bool,
+    /// Lines from stdin, read on their own thread so a real-time run can
+    /// notice typing without blocking.
+    input: Receiver<String>,
+    /// A line typed during a real-time run, handled at the next prompt.
+    typed: Option<String>,
+    /// Display names of the current fight's units, by `UnitId`.
+    units: Vec<String>,
+    /// The run's party names, by slot (from `RunStarted`).
+    party: Vec<String>,
+    /// What the last prompt announced (a choice, the summary, a pause), so
+    /// the next prompt does not repeat it.
+    shown: Option<String>,
+}
+
+enum Flow {
+    Go,
+    Quit,
+}
+
+impl<W: Write> Session<W> {
+    fn main_loop(&mut self, echo: bool) -> Result<()> {
+        loop {
+            if self.typed.is_none() {
+                self.advance()?;
+            }
+            self.show_pending()?;
+            write!(self.out, "{}> ", self.prompt_tag())?;
+            self.out.flush()?;
+            let line = match self.typed.take() {
+                Some(line) => line,
+                None => match self.input.recv() {
+                    Ok(line) => line,
+                    Err(_) => {
+                        writeln!(self.out, "\nbye")?;
+                        return Ok(());
+                    }
+                },
+            };
+            if echo {
+                writeln!(self.out, "{}", line.trim_end())?;
+            }
+            match self.handle(line.trim()) {
+                Ok(Flow::Go) => {}
+                Ok(Flow::Quit) => {
+                    writeln!(self.out, "bye")?;
+                    return Ok(());
+                }
+                Err(err) => writeln!(self.out, "error: {err:#}")?,
+            }
+        }
+    }
+
+    fn prompt_tag(&self) -> &'static str {
+        if self.hold {
+            return "paused";
+        }
+        match self.game.phase() {
+            Phase::NoGuild => "new",
+            Phase::Hub => "hub",
+            Phase::HubChoice | Phase::AwaitingChoice | Phase::FinishedChoice => "choice",
+            Phase::Finished => "summary",
+            Phase::Walking | Phase::InCombat | Phase::Rewarding => "run",
+        }
+    }
+
+    /// Ticks while the game can move on its own: a run in progress, or a
+    /// choice the auto-pick policy answers. Stops when `tick()` stands
+    /// still (a choice waits for the player, `[SIM-040]`), at the summary,
+    /// in the hub, or after a fight with `pause on`.
+    fn advance(&mut self) -> Result<()> {
+        loop {
+            if self.hold {
+                return Ok(());
+            }
+            let phase = self.game.phase();
+            let moving = match phase {
+                Phase::Walking
+                | Phase::InCombat
+                | Phase::Rewarding
+                | Phase::AwaitingChoice
+                | Phase::HubChoice
+                | Phase::FinishedChoice => true,
+                // An idle hub raises queued recruits (spec 07 §3.7) on its
+                // next tick.
+                Phase::Hub => self
+                    .game
+                    .snapshot()
+                    .guild
+                    .is_some_and(|g| !g.pending_invites.is_empty()),
+                Phase::NoGuild | Phase::Finished => false,
+            };
+            if !moving {
+                return Ok(());
+            }
+            let before = self.game.now();
+            self.game.tick();
+            let events = self.game.drain_events();
+            for event in &events {
+                self.show(event)?;
+            }
+            self.autosave()?;
+            if self.game.now() == before || phase == Phase::Hub {
+                return Ok(());
+            }
+            if self.pace == Pace::RealTime && !events.is_empty() {
+                // A line typed while the run plays pauses it and is
+                // handled at the prompt.
+                let in_run = matches!(
+                    self.game.phase(),
+                    Phase::Walking | Phase::InCombat | Phase::Rewarding
+                );
+                if in_run && let Ok(line) = self.input.try_recv() {
+                    self.typed = Some(line);
+                    self.hold = true;
+                    return Ok(());
+                }
+                self.out.flush()?;
+                let mult = match self.game.snapshot().settings.speed {
+                    Speed::X1 => 1,
+                    Speed::X2 => 2,
+                    Speed::X4 => 4,
+                };
+                std::thread::sleep(Duration::from_millis(1000 / TICKS_PER_SEC / mult));
+            }
+        }
+    }
+
+    /// Prints the pending choice once, and the summary hint.
+    fn show_pending(&mut self) -> Result<()> {
+        let choice = self.game.pending_choice().cloned();
+        let key = match (&choice, self.hold, self.game.phase()) {
+            (Some(c), _, _) => format!("choice {}", c.id.0),
+            (None, true, _) => "hold".to_owned(),
+            (None, false, phase) => format!("{phase:?}"),
+        };
+        if self.shown.as_deref() == Some(key.as_str()) {
+            return Ok(());
+        }
+        self.shown = Some(key);
+        if let Some(choice) = choice {
+            self.print_choice(&choice)?;
+        } else if self.hold {
+            writeln!(
+                self.out,
+                "(paused: enter to go on, `abandon` to leave the run)"
+            )?;
+        } else if self.game.phase() == Phase::Finished {
+            writeln!(self.out, "(run over: enter to return to the guild hall)")?;
+        } else if self.game.phase() == Phase::NoGuild {
+            writeln!(
+                self.out,
+                "no guild yet: `create NAME RACE CLASS SPEC` (see `races`, `classes`)"
+            )?;
+        }
+        Ok(())
+    }
+
+    fn print_choice(&mut self, choice: &Choice) -> Result<()> {
+        writeln!(self.out, "choice: {}", choice_title(choice))?;
+        for (i, option) in choice.options.iter().enumerate() {
+            let mut line = format!("  {}. {}", i + 1, option.label);
+            if let Some(c) = &option.facts.candidate {
+                line += &format!(
+                    " ({:?}, level {}, {} trait(s){})",
+                    c.rarity,
+                    c.level,
+                    c.trait_count,
+                    if c.role_needed {
+                        ", a role the guild lacks"
+                    } else {
+                        ""
+                    }
+                );
+            }
+            if let Some(cost) = option.facts.gold_cost_copper {
+                line += &format!(" [{}]", money(cost));
+            }
+            if option.facts.requires_dismiss {
+                line += " (roster full: `pick N dismiss H`)";
+            }
+            if !option.enabled {
+                line += " (unavailable)";
+            }
+            writeln!(self.out, "{line}")?;
+        }
+        Ok(())
+    }
+
+    fn autosave(&mut self) -> Result<()> {
+        if self.game.autosave_due()
+            && let Some(path) = self.save_path.clone()
+        {
+            self.write_save(&path)?;
+        }
+        Ok(())
+    }
+
+    fn write_save(&mut self, path: &std::path::Path) -> Result<()> {
+        let bytes = idle_sim::save::encode(
+            &self.game,
+            self.created_unix,
+            unix_now(),
+            idle_sim::save::Style::Pretty,
+        );
+        std::fs::write(path, bytes).with_context(|| format!("writing {}", path.display()))?;
+        self.game.mark_saved();
+        Ok(())
+    }
+
+    /// Loads a save and catches up the time since it was last seen
+    /// (`[SAVE-060]`, spec 03 §8).
+    fn load(&mut self, path: &std::path::Path) -> Result<()> {
+        let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
+        let loaded = idle_sim::save::decode(self.db.clone(), &bytes)
+            .with_context(|| format!("loading {}", path.display()))?;
+        self.game = loaded.game;
+        self.created_unix = loaded.created_unix;
+        self.hold = false;
+        self.shown = None;
+        self.units.clear();
+        self.party.clear();
+        writeln!(self.out, "loaded {}", path.display())?;
+        if let Some(v) = loaded.migrated_from {
+            writeln!(self.out, "  (migrated from save format {v})")?;
+        }
+        for w in &loaded.warnings {
+            writeln!(self.out, "  warning: {w:?}")?;
+        }
+        for event in self.game.drain_events() {
+            self.show(&event)?;
+        }
+        let ticks = offline::catch_up_ticks(&self.game, loaded.last_seen_unix, unix_now());
+        if ticks > 0 {
+            self.away(ticks)?;
+        }
+        Ok(())
+    }
+
+    /// Plays `ticks` offline and prints the report (spec 03 §8).
+    fn away(&mut self, ticks: u64) -> Result<()> {
+        self.hold = false;
+        offline::simulate(&mut self.game, ticks, Default::default());
+        for event in self.game.drain_events() {
+            self.show(&event)?;
+        }
+        Ok(())
+    }
+
+    fn apply(&mut self, command: Command) -> Result<bool> {
+        let result = self.game.apply(command);
+        for event in self.game.drain_events() {
+            self.show(&event)?;
+        }
+        match result {
+            Ok(()) => Ok(true),
+            // [SIM-003] a rejected command changed nothing; say why.
+            Err(e) => {
+                writeln!(self.out, "rejected: {e}")?;
+                Ok(false)
+            }
+        }
+    }
+
+    fn handle(&mut self, line: &str) -> Result<Flow> {
+        let words: Vec<&str> = line.split_whitespace().collect();
+        let Some((&cmd, args)) = words.split_first() else {
+            self.go_on()?;
+            return Ok(Flow::Go);
+        };
+        if let Ok(n) = cmd.parse::<usize>() {
+            self.pick(n, args)?;
+            return Ok(Flow::Go);
+        }
+        match (cmd, args) {
+            ("help" | "?", _) => writeln!(self.out, "{HELP}")?,
+            ("quit" | "exit" | "q", _) => return Ok(Flow::Quit),
+            ("continue" | "c", []) => self.go_on()?,
+            ("pick", [n, rest @ ..]) => self.pick(n.parse().context("pick N")?, rest)?,
+            ("choice", []) => {
+                self.shown = None;
+                if self.game.pending_choice().is_none() {
+                    writeln!(self.out, "no choice is pending")?;
+                }
+            }
+            ("abandon", []) => {
+                self.hold = false;
+                self.apply(Command::AbandonRun)?;
+            }
+            ("status" | "s", []) => self.status()?,
+            ("heroes" | "h", []) => self.heroes()?,
+            ("hero", [h]) => self.hero(hero_arg(h)?)?,
+            ("bank" | "b", []) => self.bank()?,
+            ("dungeons", []) => self.dungeons()?,
+            ("races", []) => self.races()?,
+            ("classes", []) => self.classes()?,
+            ("create", [name, race, class, spec]) => self.create(name, race, class, spec)?,
+            ("start", rest) => self.start(rest)?,
+            ("equip", [item, h]) => {
+                let item = item_arg(item)?;
+                self.apply(Command::Equip {
+                    hero: hero_arg(h)?,
+                    item,
+                })?;
+            }
+            ("unequip", [h, slot]) => {
+                let slot: Slot = serde_json::from_value(serde_json::Value::from(*slot))
+                    .with_context(|| {
+                        format!("no slot `{slot}` (e.g. main_hand, chest, finger1)")
+                    })?;
+                self.apply(Command::Unequip {
+                    hero: hero_arg(h)?,
+                    slot,
+                })?;
+            }
+            ("sell", [item]) => {
+                self.apply(Command::SellItem {
+                    item: item_arg(item)?,
+                })?;
+            }
+            ("destroy", [item]) => {
+                self.apply(Command::DestroyItem {
+                    item: item_arg(item)?,
+                })?;
+            }
+            ("talents", [h]) => self.talents(hero_arg(h)?)?,
+            ("talent", [h, n]) => self.pick_talent(hero_arg(h)?, n)?,
+            ("spec", [h, spec]) => {
+                let hero = hero_arg(h)?;
+                let spec = self.hero_spec(hero, spec)?;
+                self.apply(Command::ChangeSpec { hero, spec })?;
+            }
+            ("dismiss", [h]) => {
+                self.apply(Command::DismissHero { hero: hero_arg(h)? })?;
+            }
+            ("rename", name) if !name.is_empty() => {
+                self.apply(Command::RenameGuild {
+                    name: name.join(" "),
+                })?;
+            }
+            ("auto", [on]) => {
+                let enabled = on_off(on)?;
+                self.apply(Command::SetAutoPick { enabled })?;
+                writeln!(self.out, "auto-pick {}", if enabled { "on" } else { "off" })?;
+            }
+            ("speed", [s]) => self.speed(s)?,
+            ("log", [level]) => {
+                self.log = match *level {
+                    "full" => Log::Full,
+                    "fights" => Log::Fights,
+                    "quiet" => Log::Quiet,
+                    _ => bail!("log full|fights|quiet"),
+                };
+            }
+            ("pause", [on]) => self.pause_fights = on_off(on)?,
+            ("plan", [p]) => {
+                let plan = match *p {
+                    "repeat" => OfflinePlan::RepeatLast,
+                    "highest" => OfflinePlan::HighestCleared,
+                    _ => bail!("plan repeat|highest"),
+                };
+                self.apply(Command::SetOfflinePlan { plan })?;
+            }
+            ("away", [dur]) => {
+                let secs = crate::parse_duration(dur)?;
+                self.away(secs.saturating_mul(TICKS_PER_SEC))?;
+            }
+            ("save", []) => {
+                let path = self
+                    .save_path
+                    .clone()
+                    .context("save FILE (no file named yet)")?;
+                self.write_save(&path)?;
+                writeln!(self.out, "saved {}", path.display())?;
+            }
+            ("save", [file]) => {
+                let path = PathBuf::from(file);
+                self.write_save(&path)?;
+                writeln!(self.out, "saved {}", path.display())?;
+                self.save_path = Some(path);
+            }
+            ("load", [file]) => {
+                let path = PathBuf::from(file);
+                self.load(&path)?;
+                self.save_path = Some(path);
+            }
+            _ => writeln!(self.out, "unknown command `{line}` (try `help`)")?,
+        }
+        Ok(Flow::Go)
+    }
+
+    /// Enter: resume after a paused fight, or close the run summary.
+    fn go_on(&mut self) -> Result<()> {
+        if self.hold {
+            self.hold = false;
+        } else if self.game.phase() == Phase::Finished {
+            self.apply(Command::AcknowledgeSummary)?;
+        }
+        Ok(())
+    }
+
+    fn pick(&mut self, n: usize, rest: &[&str]) -> Result<()> {
+        let Some(choice) = self.game.pending_choice().cloned() else {
+            writeln!(self.out, "no choice is pending")?;
+            return Ok(());
+        };
+        if n == 0 || n > choice.options.len() {
+            bail!("pick 1..{}", choice.options.len());
+        }
+        let payload = match rest {
+            [] => None,
+            ["dismiss", h] => Some(ChoicePayload::Dismiss(hero_arg(h)?)),
+            _ => bail!("pick N [dismiss H]"),
+        };
+        self.apply(Command::ResolveChoice {
+            choice: choice.id,
+            option: u8::try_from(n - 1).context("option number")?,
+            payload,
+        })?;
+        Ok(())
+    }
+
+    fn speed(&mut self, s: &str) -> Result<()> {
+        let speed = match s {
+            "max" => {
+                self.pace = Pace::Instant;
+                return Ok(());
+            }
+            "1" | "x1" => Speed::X1,
+            "2" | "x2" => Speed::X2,
+            "4" | "x4" => Speed::X4,
+            _ => bail!("speed 1|2|4|max"),
+        };
+        self.pace = Pace::RealTime;
+        self.apply(Command::SetSpeed { speed })?;
+        Ok(())
+    }
+
+    // --- views ----------------------------------------------------------
+
+    fn status(&mut self) -> Result<()> {
+        let snap = self.game.snapshot();
+        let Some(g) = &snap.guild else {
+            writeln!(self.out, "no guild yet")?;
+            return Ok(());
+        };
+        writeln!(
+            self.out,
+            "{} ({:?}), guild level {} ({} xp), {}; roster {}/{}; bank {} item(s)",
+            g.name,
+            g.faction,
+            g.level,
+            g.xp,
+            money(g.gold_copper),
+            snap.roster.len(),
+            g.roster_cap,
+            snap.inventory.items.len()
+        )?;
+        let s = &snap.settings;
+        writeln!(
+            self.out,
+            "auto-pick {}, speed {}, log {:?}, pause {}, offline plan {:?}, tick {}",
+            if s.auto_pick { "on" } else { "off" },
+            match (self.pace, s.speed) {
+                (Pace::Instant, _) => "max",
+                (_, Speed::X1) => "1",
+                (_, Speed::X2) => "2",
+                (_, Speed::X4) => "4",
+            },
+            self.log,
+            if self.pause_fights { "on" } else { "off" },
+            s.offline_plan,
+            snap.tick.0
+        )?;
+        if let Some(run) = &snap.run {
+            writeln!(
+                self.out,
+                "in {}: segment {}, {} kill(s), {} so far, {} item(s) in the bag",
+                run.dungeon_name,
+                run.segment_index + 1,
+                run.kills,
+                money(run.gold_copper),
+                run.loot_bag.len()
+            )?;
+        }
+        if !g.pending_invites.is_empty() {
+            writeln!(self.out, "{} recruit(s) queued", g.pending_invites.len())?;
+        }
+        Ok(())
+    }
+
+    fn hero_line(&self, h: &HeroView) -> String {
+        let mut line = format!(
+            "[{}] {} — level {} {} {} {} ({:?})",
+            h.id.0,
+            h.name,
+            h.level,
+            self.name(&h.race),
+            self.name(&h.spec),
+            self.name(&h.class),
+            h.rarity
+        );
+        if !h.pending_talent_tiers.is_empty() {
+            line += " — talent to pick";
+        }
+        line
+    }
+
+    fn heroes(&mut self) -> Result<()> {
+        let snap = self.game.snapshot();
+        for h in &snap.roster {
+            let line = self.hero_line(h);
+            writeln!(self.out, "{line}")?;
+        }
+        if snap.roster.is_empty() {
+            writeln!(self.out, "no heroes")?;
+        }
+        Ok(())
+    }
+
+    fn hero(&mut self, id: HeroId) -> Result<()> {
+        let snap = self.game.snapshot();
+        let h = snap
+            .roster
+            .iter()
+            .find(|h| h.id == id)
+            .with_context(|| format!("no hero [{}] in the roster", id.0))?;
+        let mut text = self.hero_line(h);
+        text += &format!("\n  xp {}", h.xp);
+        let traits: Vec<String> = h.traits.iter().map(|t| self.name(t)).collect();
+        text += &format!("\n  traits: {}", list_or_none(&traits));
+        let talents: Vec<String> = h
+            .talents
+            .iter()
+            .map(|t| format!("tier {} {}", t.tier, self.name(&t.talent)))
+            .collect();
+        text += &format!("\n  talents: {}", list_or_none(&talents));
+        if !h.pending_talent_tiers.is_empty() {
+            text += &format!(
+                "\n  talent tiers to pick: {:?} (`talents {}`)",
+                h.pending_talent_tiers, h.id.0
+            );
+        }
+        text += "\n  equipment:";
+        for e in &h.equipment {
+            text += &format!("\n    {:<9} {}", slot_name(e.slot), item_text(&e.item));
+        }
+        let l = &h.lifetime;
+        text += &format!(
+            "\n  lifetime: {} run(s), {} clear(s), {} kill(s), {} death(s)",
+            l.runs, l.clears, l.kills, l.deaths
+        );
+        writeln!(self.out, "{text}")?;
+        Ok(())
+    }
+
+    fn bank(&mut self) -> Result<()> {
+        let snap = self.game.snapshot();
+        let gold = snap.guild.as_ref().map_or(0, |g| g.gold_copper);
+        writeln!(self.out, "guild bank, {}:", money(gold))?;
+        if snap.inventory.items.is_empty() {
+            writeln!(self.out, "  (empty)")?;
+        }
+        for item in &snap.inventory.items {
+            let mut line = format!("  [{}] {}", item.id.0, item_text(item));
+            if item.count > 1 {
+                line += &format!(" x{}", item.count);
+            }
+            line += &format!(", sells for {}", money(u64::from(item.sell_price_copper)));
+            for up in &item.upgrades {
+                let who = snap
+                    .roster
+                    .iter()
+                    .find(|h| h.id == up.hero)
+                    .map_or_else(|| format!("[{}]", up.hero.0), |h| h.name.clone());
+                line += &format!(", upgrade for {who} (+{})", up.delta);
+            }
+            writeln!(self.out, "{line}")?;
+        }
+        Ok(())
+    }
+
+    fn dungeons(&mut self) -> Result<()> {
+        let mut lines = Vec::new();
+        for (i, (_, d)) in self.db.table::<kind::Dungeon>().iter().enumerate() {
+            lines.push(format!(
+                "  {}. {} ({}), levels {}–{}",
+                i + 1,
+                d.name,
+                d.id.as_str(),
+                d.level_range[0],
+                d.level_range[1]
+            ));
+        }
+        for (_, m) in self.db.table::<kind::Modifier>().iter() {
+            lines.push(format!("  modifier: {} (mod={})", m.name, m.id.as_str()));
+        }
+        writeln!(self.out, "{}", lines.join("\n"))?;
+        Ok(())
+    }
+
+    fn races(&mut self) -> Result<()> {
+        let mut lines = Vec::new();
+        for (_, r) in self.db.table::<kind::Race>().iter() {
+            let classes: Vec<String> = r
+                .allowed_classes
+                .iter()
+                .map(|c| self.name(c.as_str()))
+                .collect();
+            lines.push(format!(
+                "  {} ({:?}): {}",
+                r.name,
+                r.faction,
+                classes.join(", ")
+            ));
+        }
+        writeln!(self.out, "{}", lines.join("\n"))?;
+        Ok(())
+    }
+
+    fn classes(&mut self) -> Result<()> {
+        let mut lines = Vec::new();
+        for (_, c) in self.db.table::<kind::Class>().iter() {
+            let specs: Vec<String> = c
+                .specs
+                .iter()
+                .map(|s| format!("{} ({:?})", s.name, s.role))
+                .collect();
+            lines.push(format!("  {}: {}", c.name, specs.join(", ")));
+        }
+        writeln!(self.out, "{}", lines.join("\n"))?;
+        Ok(())
+    }
+
+    fn talents(&mut self, id: HeroId) -> Result<()> {
+        let snap = self.game.snapshot();
+        let h = snap
+            .roster
+            .iter()
+            .find(|h| h.id == id)
+            .with_context(|| format!("no hero [{}] in the roster", id.0))?;
+        let Some(&tier) = h.pending_talent_tiers.first() else {
+            writeln!(self.out, "{} has no talent tier to pick", h.name)?;
+            return Ok(());
+        };
+        writeln!(self.out, "{}, tier {tier} (`talent {} N`):", h.name, h.id.0)?;
+        for (i, t) in self.tier_talents(&h.spec, tier).iter().enumerate() {
+            writeln!(self.out, "  {}. {} — {}", i + 1, t.name, t.description)?;
+        }
+        Ok(())
+    }
+
+    fn tier_talents(&self, spec: &str, tier: u8) -> Vec<idle_content::TalentDef> {
+        self.db
+            .table::<kind::Talent>()
+            .iter()
+            .map(|(_, t)| t)
+            .filter(|t| t.spec.as_str() == spec && t.tier == tier)
+            .cloned()
+            .collect()
+    }
+
+    fn pick_talent(&mut self, id: HeroId, n: &str) -> Result<()> {
+        let snap = self.game.snapshot();
+        let h = snap
+            .roster
+            .iter()
+            .find(|h| h.id == id)
+            .with_context(|| format!("no hero [{}] in the roster", id.0))?;
+        let talent = if let Ok(i) = n.parse::<usize>() {
+            let tier = h
+                .pending_talent_tiers
+                .first()
+                .with_context(|| format!("{} has no talent tier to pick", h.name))?;
+            let list = self.tier_talents(&h.spec, *tier);
+            list.get(i.wrapping_sub(1))
+                .with_context(|| format!("talent 1..{}", list.len()))?
+                .id
+                .clone()
+        } else {
+            TalentId::new(n).map_err(|_| anyhow::anyhow!("no talent `{n}`"))?
+        };
+        self.apply(Command::PickTalent { hero: id, talent })?;
+        Ok(())
+    }
+
+    fn hero_spec(&self, id: HeroId, text: &str) -> Result<SpecId> {
+        let snap = self.game.snapshot();
+        let h = snap
+            .roster
+            .iter()
+            .find(|h| h.id == id)
+            .with_context(|| format!("no hero [{}] in the roster", id.0))?;
+        self.find_spec(&h.class, text)
+    }
+
+    fn find_spec(&self, class: &str, text: &str) -> Result<SpecId> {
+        let class = self
+            .db
+            .table::<kind::Class>()
+            .iter()
+            .map(|(_, c)| c)
+            .find(|c| c.id.as_str() == class)
+            .with_context(|| format!("no class `{class}`"))?;
+        class
+            .specs
+            .iter()
+            .find(|s| matches_text(s.id.as_str(), &s.name, text))
+            .map(|s| s.id.clone())
+            .with_context(|| format!("{} has no spec `{text}`", class.name))
+    }
+
+    fn create(&mut self, name: &str, race: &str, class: &str, spec: &str) -> Result<()> {
+        let race = self
+            .db
+            .table::<kind::Race>()
+            .iter()
+            .map(|(_, r)| r)
+            .find(|r| matches_text(r.id.as_str(), &r.name, race))
+            .with_context(|| format!("no race `{race}` (see `races`)"))?
+            .id
+            .clone();
+        let class: ClassId = self
+            .db
+            .table::<kind::Class>()
+            .iter()
+            .map(|(_, c)| c)
+            .find(|c| matches_text(c.id.as_str(), &c.name, class))
+            .with_context(|| format!("no class `{class}` (see `classes`)"))?
+            .id
+            .clone();
+        let spec = self.find_spec(class.as_str(), spec)?;
+        let race: RaceId = race;
+        self.apply(Command::CreateHero {
+            name: name.to_owned(),
+            race,
+            class,
+            spec,
+            appearance: Appearance::default(),
+        })?;
+        Ok(())
+    }
+
+    /// `start [DUNGEON] [H...] [mod=MODIFIER]`.
+    fn start(&mut self, args: &[&str]) -> Result<()> {
+        let mut dungeon = None;
+        let mut heroes = Vec::new();
+        let mut modifiers = Vec::new();
+        for arg in args {
+            if let Some(m) = arg.strip_prefix("mod=") {
+                let id = self
+                    .db
+                    .table::<kind::Modifier>()
+                    .iter()
+                    .map(|(_, d)| d)
+                    .find(|d| matches_text(d.id.as_str(), &d.name, m))
+                    .with_context(|| format!("no modifier `{m}` (see `dungeons`)"))?
+                    .id
+                    .clone();
+                modifiers.push(id);
+            } else if let Ok(h) = arg.parse::<u64>()
+                && dungeon.is_some()
+            {
+                heroes.push(HeroId(h));
+            } else if dungeon.is_none() {
+                dungeon = Some(self.find_dungeon(arg)?);
+            } else {
+                bail!("start [DUNGEON] [H...] [mod=MODIFIER]");
+            }
+        }
+        let dungeon = match dungeon {
+            Some(d) => d,
+            None => self
+                .db
+                .table::<kind::Dungeon>()
+                .iter()
+                .next()
+                .context("the content has no dungeon")?
+                .1
+                .id
+                .clone(),
+        };
+        if heroes.is_empty() {
+            heroes = self
+                .game
+                .snapshot()
+                .roster
+                .iter()
+                .take(5)
+                .map(|h| h.id)
+                .collect();
+        }
+        let modifiers: Vec<ModifierId> = modifiers;
+        self.apply(Command::StartRun {
+            dungeon,
+            guild_members: heroes,
+            modifiers,
+        })?;
+        Ok(())
+    }
+
+    fn find_dungeon(&self, text: &str) -> Result<DungeonId> {
+        let table = self.db.table::<kind::Dungeon>();
+        if let Ok(n) = text.parse::<usize>() {
+            return table
+                .iter()
+                .nth(n.wrapping_sub(1))
+                .map(|(_, d)| d.id.clone())
+                .with_context(|| format!("dungeon 1..{}", table.len()));
+        }
+        table
+            .iter()
+            .map(|(_, d)| d)
+            .find(|d| matches_text(d.id.as_str(), &d.name, text) || abbreviates(text, &d.name))
+            .map(|d| d.id.clone())
+            .with_context(|| format!("no dungeon `{text}` (see `dungeons`)"))
+    }
+
+    // --- event text -----------------------------------------------------
+
+    /// A content id's display name (`ability:…` → its `name`), or the id.
+    fn name(&self, id: &str) -> String {
+        fn def<'a, K: DefOf>(db: &'a ContentDb, id: &str) -> Option<&'a K::Def> {
+            db.table::<K>().key_str(id).map(|k| db.get(k))
+        }
+        let db = &*self.db;
+        let found = match id.split(':').next().unwrap_or("") {
+            "ability" => def::<kind::Ability>(db, id).map(|d| d.name.clone()),
+            "aura" => def::<kind::Aura>(db, id).map(|d| d.name.clone()),
+            "boon" => def::<kind::Boon>(db, id).map(|d| d.name.clone()),
+            "class" => def::<kind::Class>(db, id).map(|d| d.name.clone()),
+            "creature" => def::<kind::Creature>(db, id).map(|d| d.name.clone()),
+            "dungeon" => def::<kind::Dungeon>(db, id).map(|d| d.name.clone()),
+            "event" => def::<kind::Event>(db, id).map(|d| d.name.clone()),
+            "item" => def::<kind::Item>(db, id).map(|d| d.name.clone()),
+            "modifier" => def::<kind::Modifier>(db, id).map(|d| d.name.clone()),
+            "pack" => def::<kind::Pack>(db, id).and_then(|d| d.name.clone()),
+            "race" => def::<kind::Race>(db, id).map(|d| d.name.clone()),
+            "spec" => def::<kind::Spec>(db, id).map(|d| d.name.clone()),
+            "talent" => def::<kind::Talent>(db, id).map(|d| d.name.clone()),
+            "trait" => def::<kind::Trait>(db, id).map(|d| d.name.clone()),
+            _ => None,
+        };
+        found.unwrap_or_else(|| id.rsplit(['.', ':']).next().unwrap_or(id).to_owned())
+    }
+
+    fn unit(&self, unit: UnitId) -> String {
+        self.units
+            .get(unit.0 as usize)
+            .cloned()
+            .unwrap_or_else(|| format!("unit {}", unit.0))
+    }
+
+    fn slot_name(&self, slot: u8, hero: Option<HeroId>) -> String {
+        self.party
+            .get(usize::from(slot))
+            .cloned()
+            .or_else(|| hero.map(|h| format!("[{}]", h.0)))
+            .unwrap_or_else(|| format!("slot {slot}"))
+    }
+
+    fn item_name(&self, id: ItemInstanceId) -> String {
+        self.game
+            .snapshot()
+            .inventory
+            .items
+            .iter()
+            .find(|i| i.id == id)
+            .map_or_else(|| format!("item [{}]", id.0), item_text)
+    }
+
+    /// Prints one event at the current log level.
+    fn show(&mut self, event: &Event) -> Result<()> {
+        let full = self.log == Log::Full;
+        let fights = self.log != Log::Quiet;
+        let text = match &event.kind {
+            EventKind::HeroCreated { name, guild, hero } => {
+                Some(format!("{name} [{}] founds {guild}", hero.0))
+            }
+            EventKind::TraitGained { hero, r#trait } => Some(format!(
+                "[{}] gains the trait {}",
+                hero.0,
+                self.name(r#trait)
+            )),
+            EventKind::ChoiceResolved { option, by, .. } => match by {
+                ResolvedBy::Policy => Some(format!("  (auto-pick chose option {})", option + 1)),
+                ResolvedBy::Player => None,
+            },
+            EventKind::RunStarted {
+                dungeon,
+                party,
+                modifiers,
+                ..
+            } => {
+                self.party = party.iter().map(|m| m.name.clone()).collect();
+                let members: Vec<String> = party
+                    .iter()
+                    .map(|m| {
+                        format!(
+                            "{}{} ({} {} {}{})",
+                            m.name,
+                            m.hero.map_or(String::new(), |h| format!(" [{}]", h.0)),
+                            m.level,
+                            self.name(&m.race),
+                            self.name(&m.spec),
+                            if m.rarity == Rarity::Common {
+                                String::new()
+                            } else {
+                                format!(", {:?}", m.rarity)
+                            }
+                        )
+                    })
+                    .collect();
+                let mods: Vec<String> = modifiers.iter().map(|m| self.name(m)).collect();
+                Some(format!(
+                    "== {} begins{}\n   party: {}",
+                    self.name(dungeon),
+                    if mods.is_empty() {
+                        String::new()
+                    } else {
+                        format!(" ({})", mods.join(", "))
+                    },
+                    members.join("; ")
+                ))
+            }
+            EventKind::SegmentEntered { zone, .. } if fights => Some(format!("-- walking: {zone}")),
+            EventKind::NodeReached { node, .. } => Some(match node {
+                Node::Boss(_) => "-- a boss bars the way".to_owned(),
+                Node::Event(_) => "-- something stirs ahead".to_owned(),
+                Node::Shrine(_) => "-- a shrine".to_owned(),
+                Node::Chest(_) => "-- a chest".to_owned(),
+                Node::Exit => "-- the exit".to_owned(),
+            }),
+            EventKind::CombatStarted { pack, units } => {
+                self.units = units
+                    .iter()
+                    .map(|u| match u.team {
+                        Team::Party => self
+                            .party
+                            .get(usize::from(u.index))
+                            .cloned()
+                            .unwrap_or_else(|| self.name(&u.source)),
+                        _ => self.name(&u.source),
+                    })
+                    .collect();
+                let foes: Vec<String> = units
+                    .iter()
+                    .filter(|u| u.team != Team::Party)
+                    .map(|u| {
+                        format!(
+                            "{} (lvl {}, {} hp)",
+                            self.name(&u.source),
+                            u.level,
+                            u.hp_max
+                        )
+                    })
+                    .collect();
+                fights.then(|| format!("fight: {} — {}", self.name(pack), foes.join(", ")))
+            }
+            EventKind::AbilityUsed {
+                unit,
+                ability,
+                targets,
+            } if full => {
+                let on: Vec<String> = targets.iter().map(|t| self.unit(*t)).collect();
+                Some(format!(
+                    "  {} uses {}{}",
+                    self.unit(*unit),
+                    self.name(ability),
+                    if on.is_empty() {
+                        String::new()
+                    } else {
+                        format!(" on {}", on.join(", "))
+                    }
+                ))
+            }
+            EventKind::CastStarted { unit, ability, .. } if full => Some(format!(
+                "  {} begins casting {}",
+                self.unit(*unit),
+                self.name(ability)
+            )),
+            EventKind::CastInterrupted { unit } if full => {
+                Some(format!("  {}'s cast is interrupted", self.unit(*unit)))
+            }
+            EventKind::Damage {
+                source,
+                target,
+                amount,
+                crit,
+                absorbed,
+                hp,
+                ..
+            } if full => Some(format!(
+                "    {} hits {} for {amount}{}{} ({hp} hp left)",
+                self.unit(*source),
+                self.unit(*target),
+                if *crit { " (crit)" } else { "" },
+                if *absorbed > 0 {
+                    format!(", {absorbed} absorbed")
+                } else {
+                    String::new()
+                }
+            )),
+            EventKind::Heal {
+                source,
+                target,
+                amount,
+                crit,
+                hp,
+                ..
+            } if full => Some(format!(
+                "    {} heals {} for {amount}{} ({hp} hp)",
+                self.unit(*source),
+                self.unit(*target),
+                if *crit { " (crit)" } else { "" }
+            )),
+            EventKind::AuraApplied { target, aura, .. } if full => Some(format!(
+                "    {} gains {}",
+                self.unit(*target),
+                self.name(aura)
+            )),
+            EventKind::UnitDied { unit, .. } if fights => {
+                Some(format!("  {} dies", self.unit(*unit)))
+            }
+            EventKind::UnitFled { unit } if fights => Some(format!("  {} flees", self.unit(*unit))),
+            EventKind::UnitResurrected { unit, hp } if fights => Some(format!(
+                "  {} is back on their feet ({hp} hp)",
+                self.unit(*unit)
+            )),
+            EventKind::CombatEnded { victory, .. } => {
+                if *victory && self.pause_fights {
+                    self.hold = true;
+                }
+                (fights || !*victory).then(|| {
+                    if *victory {
+                        "fight won".to_owned()
+                    } else {
+                        "the party falls".to_owned()
+                    }
+                })
+            }
+            EventKind::XpGained {
+                slot,
+                hero: Some(hero),
+                amount,
+                level_up,
+            } => match level_up {
+                Some(level) => Some(format!(
+                    "{} reaches level {level}!",
+                    self.slot_name(*slot, Some(*hero))
+                )),
+                None if full => Some(format!(
+                    "  {} gains {amount} xp",
+                    self.slot_name(*slot, Some(*hero))
+                )),
+                None => None,
+            },
+            EventKind::TalentTierUnlocked {
+                slot,
+                hero: Some(hero),
+                tier,
+            } => Some(format!(
+                "{} can pick a tier {tier} talent",
+                self.slot_name(*slot, Some(*hero))
+            )),
+            EventKind::TalentPicked { hero, talent, tier } => Some(format!(
+                "[{}] learns {} (tier {tier})",
+                hero.0,
+                self.name(talent)
+            )),
+            EventKind::LootDropped {
+                item, count, from, ..
+            } => Some(format!(
+                "loot: {}{}{}",
+                self.name(item),
+                if *count > 1 {
+                    format!(" x{count}")
+                } else {
+                    String::new()
+                },
+                match from {
+                    LootSource::Kill { creature, .. } => format!(" from {}", self.name(creature)),
+                    LootSource::Chest { .. } => " from a chest".to_owned(),
+                    LootSource::Event { .. } => String::new(),
+                }
+            )),
+            EventKind::GoldGained { amount } if full => Some(format!("  +{}", money(*amount))),
+            EventKind::GoldSpent { amount } => Some(format!("spent {}", money(*amount))),
+            EventKind::ItemBought { item, price, .. } => {
+                Some(format!("bought {} for {}", self.name(item), money(*price)))
+            }
+            EventKind::BoonTaken { boon, stacks } => Some(format!(
+                "boon: {}{}",
+                self.name(boon),
+                if *stacks > 1 {
+                    format!(" (x{stacks})")
+                } else {
+                    String::new()
+                }
+            )),
+            EventKind::EventTriggered { event } => Some(format!("event: {}", self.name(event))),
+            EventKind::PartyHpChanged {
+                slot,
+                delta,
+                hp,
+                hp_max,
+                ..
+            } => Some(format!(
+                "  {} {} {} hp ({hp}/{hp_max})",
+                self.slot_name(*slot, None),
+                if *delta < 0 { "loses" } else { "gains" },
+                delta.unsigned_abs()
+            )),
+            EventKind::DungeonCleared { dungeon } => {
+                Some(format!("** {} cleared! **", self.name(dungeon)))
+            }
+            EventKind::RunFinished { outcome, summary } => {
+                let how = match outcome {
+                    RunOutcome::Cleared => "cleared".to_owned(),
+                    RunOutcome::Wiped { at } => format!("wiped at {}", self.wipe_site(at)),
+                    RunOutcome::Abandoned => "abandoned".to_owned(),
+                };
+                let mut text = format!(
+                    "== run over: {} {how} in {}\n   {} fight(s), {} kill(s), {} item(s), {}, {} guild xp",
+                    self.name(summary.dungeon.as_str()),
+                    clock(summary.duration_ticks),
+                    summary.fights,
+                    summary.kills,
+                    summary.loot_count,
+                    money(summary.gold_copper),
+                    summary.guild_xp
+                );
+                for m in &summary.party {
+                    text += &format!(
+                        "\n   {:<14} lvl {:>2}  dmg {:>6}  heal {:>6}  taken {:>6}  deaths {}",
+                        self.slot_name(m.slot, m.hero),
+                        m.level,
+                        m.totals.damage,
+                        m.totals.healing,
+                        m.totals.taken,
+                        m.totals.deaths
+                    );
+                }
+                Some(text)
+            }
+            EventKind::GuildXpGained { amount, xp } => {
+                Some(format!("guild gains {amount} xp ({xp})"))
+            }
+            EventKind::GuildLevelUp { level, roster_cap } => Some(format!(
+                "guild reaches level {level}! roster cap {roster_cap}"
+            )),
+            EventKind::InviteOffered { .. } => {
+                Some("the run went well: you may invite one of the party".to_owned())
+            }
+            EventKind::HeroRecruited { hero, name, .. } => {
+                Some(format!("{name} [{}] joins the guild", hero.0))
+            }
+            EventKind::CandidateQueued { hero, .. } => {
+                Some(format!("recruit [{}] queued for your return", hero.0))
+            }
+            EventKind::CandidateDropped { hero, reason } => {
+                Some(format!("recruit [{}] left the queue ({reason:?})", hero.0))
+            }
+            EventKind::HeroDismissed { hero, .. } => Some(format!("[{}] leaves the guild", hero.0)),
+            EventKind::GuildRenamed { name } => Some(format!("the guild is now {name}")),
+            EventKind::ItemEquipped {
+                hero, slot, item, ..
+            } => Some(format!(
+                "[{}] equips {} [{}] ({})",
+                hero.0,
+                self.item_name(*item),
+                item.0,
+                slot_name(*slot)
+            )),
+            EventKind::ItemUnequipped { hero, slot, item } => Some(format!(
+                "[{}] takes off {} [{}] ({})",
+                hero.0,
+                self.item_name(*item),
+                item.0,
+                slot_name(*slot)
+            )),
+            EventKind::ItemSold { copper, .. } => Some(format!("sold for {}", money(*copper))),
+            EventKind::ItemDestroyed { item } => Some(format!("item [{}] destroyed", item.0)),
+            EventKind::OfflineSimulated { report } => Some(self.offline_text(report)),
+            _ => None,
+        };
+        if let Some(text) = text {
+            writeln!(self.out, "{text}")?;
+        }
+        Ok(())
+    }
+
+    fn wipe_site(&self, at: &WipeSite) -> String {
+        match at {
+            WipeSite::Boss { pack } => self.name(pack.as_str()),
+            WipeSite::Random { pack } => self.name(pack.as_str()),
+            WipeSite::Event { event } => self.name(event.as_str()),
+        }
+    }
+
+    fn offline_text(&self, r: &OfflineReport) -> String {
+        let mut text = format!(
+            "== while you were away ({}{}): {} run(s), {} clear(s), {} wipe(s), {}",
+            clock(r.simulated_ticks),
+            if r.truncated { ", capped" } else { "" },
+            r.runs,
+            r.clears,
+            r.wipes.len(),
+            money(r.gold_copper)
+        );
+        let snap = self.game.snapshot();
+        for p in &r.heroes {
+            let name = snap
+                .roster
+                .iter()
+                .find(|h| h.id == p.hero)
+                .map_or_else(|| format!("[{}]", p.hero.0), |h| h.name.clone());
+            text += &format!(
+                "\n   {name}: +{} xp{}",
+                p.xp,
+                if p.level_ups > 0 {
+                    format!(", +{} level(s)", p.level_ups)
+                } else {
+                    String::new()
+                }
+            );
+        }
+        if !r.loot.is_empty() {
+            // Items still in the bank, grouped by name; the rest were sold
+            // or equipped on the way.
+            let mut counts: std::collections::BTreeMap<String, usize> = Default::default();
+            for id in &r.loot {
+                if let Some(item) = snap.inventory.items.iter().find(|i| i.id == *id) {
+                    let name = item.name.clone().unwrap_or_else(|| item.item.clone());
+                    *counts.entry(name).or_default() += 1;
+                }
+            }
+            let kept: Vec<String> = counts
+                .iter()
+                .map(|(name, n)| {
+                    if *n > 1 {
+                        format!("{name} x{n}")
+                    } else {
+                        name.clone()
+                    }
+                })
+                .collect();
+            text += &format!(
+                "\n   loot: {} item(s); in the bank now: {}",
+                r.loot.len(),
+                list_or_none(&kept)
+            );
+        }
+        if !r.candidates_queued.is_empty() {
+            text += &format!("\n   {} recruit(s) waiting", r.candidates_queued.len());
+        }
+        text
+    }
+}
+
+fn choice_title(choice: &Choice) -> &'static str {
+    use idle_content::common::ChoiceKind as K;
+    match choice.kind {
+        K::BoonPick => "pick a boon",
+        K::EventDecision => "what do you do?",
+        K::Vendor => "a vendor",
+        K::StarterTrait => "pick your hero's starting trait",
+        K::Invite => "invite one of the party to the guild",
+        K::OfflineRecruit => "a recruit waits from your time away",
+        K::TalentPick => "pick a talent",
+    }
+}
+
+fn hero_arg(text: &str) -> Result<HeroId> {
+    text.trim_start_matches(['[', '#'])
+        .trim_end_matches(']')
+        .parse()
+        .map(HeroId)
+        .with_context(|| format!("expected a hero id, got `{text}`"))
+}
+
+fn item_arg(text: &str) -> Result<ItemInstanceId> {
+    text.trim_start_matches(['[', '#'])
+        .trim_end_matches(']')
+        .parse()
+        .map(ItemInstanceId)
+        .with_context(|| format!("expected an item id, got `{text}`"))
+}
+
+fn on_off(text: &str) -> Result<bool> {
+    match text {
+        "on" => Ok(true),
+        "off" => Ok(false),
+        _ => bail!("expected on|off"),
+    }
+}
+
+/// `text` names an entry: its full id, the id without the kind prefix, or
+/// its display name, ignoring case and `_`/space.
+fn matches_text(id: &str, name: &str, text: &str) -> bool {
+    let norm = |s: &str| s.to_lowercase().replace(['_', ' ', '-'], "");
+    let t = norm(text);
+    let short = id.split_once(':').map_or(id, |(_, rest)| rest);
+    let leaf = short.rsplit('.').next().unwrap_or(short);
+    norm(id) == t || norm(short) == t || norm(leaf) == t || norm(name) == t
+}
+
+/// `text` is an abbreviation of `name`: its letters appear in order and it
+/// starts with the name's first letter (`rfc` for Ragefire Chasm).
+fn abbreviates(text: &str, name: &str) -> bool {
+    let name = name.to_lowercase();
+    let mut rest = name.chars().filter(|c| c.is_alphanumeric());
+    let text = text.to_lowercase();
+    let mut wanted = text.chars();
+    match (wanted.next(), rest.next()) {
+        (Some(a), Some(b)) if a == b => {}
+        _ => return false,
+    }
+    wanted.all(|w| rest.any(|c| c == w))
+}
+
+fn list_or_none(items: &[String]) -> String {
+    if items.is_empty() {
+        "none".to_owned()
+    } else {
+        items.join(", ")
+    }
+}
+
+fn slot_name(slot: Slot) -> String {
+    serde_json::to_value(slot)
+        .ok()
+        .and_then(|v| v.as_str().map(str::to_owned))
+        .unwrap_or_else(|| format!("{slot:?}"))
+}
+
+fn item_text(item: &ItemView) -> String {
+    let name = item.name.clone().unwrap_or_else(|| item.item.clone());
+    let mut text = match item.quality {
+        Some(q) => format!("{name} ({q:?}, ilvl {})", item.item_level),
+        None => name,
+    };
+    if item.required_level > 1 {
+        text += &format!(", req {}", item.required_level);
+    }
+    if item.quarantined {
+        text += " (content missing)";
+    }
+    text
+}
+
+/// Copper as `1g 2s 3c`.
+fn money(copper: u64) -> String {
+    let (g, s, c) = (copper / 10_000, copper / 100 % 100, copper % 100);
+    match (g, s) {
+        (0, 0) => format!("{c}c"),
+        (0, _) => format!("{s}s {c}c"),
+        _ => format!("{g}g {s}s {c}c"),
+    }
+}
+
+/// Ticks as `m:ss` of game time.
+fn clock(ticks: u64) -> String {
+    let secs = ticks / TICKS_PER_SEC;
+    if secs >= 3600 {
+        format!("{}h {:02}m", secs / 3600, secs / 60 % 60)
+    } else {
+        format!("{}:{:02}", secs / 60, secs % 60)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn money_and_clock_format() {
+        assert_eq!(money(5), "5c");
+        assert_eq!(money(1_538), "15s 38c");
+        assert_eq!(money(11_538), "1g 15s 38c");
+        assert_eq!(clock(6330), "10:33");
+        assert_eq!(clock(8 * 3600 * 10), "8h 00m");
+    }
+
+    #[test]
+    fn names_match_ids_and_display_names() {
+        assert!(matches_text("race:orc", "Orc", "orc"));
+        assert!(matches_text("race:night_elf", "Night Elf", "night elf"));
+        assert!(matches_text(
+            "spec:warrior.protection",
+            "Protection",
+            "protection"
+        ));
+        assert!(matches_text(
+            "dungeon:ragefire_chasm",
+            "Ragefire Chasm",
+            "ragefire_chasm"
+        ));
+        assert!(!matches_text("race:orc", "Orc", "troll"));
+        assert!(abbreviates("rfc", "Ragefire Chasm"));
+        assert!(abbreviates("RFC", "Ragefire Chasm"));
+        assert!(!abbreviates("dm", "Ragefire Chasm"));
+    }
+}

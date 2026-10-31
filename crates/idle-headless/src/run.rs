@@ -23,7 +23,7 @@ use crate::{EXIT_USAGE, USAGE};
 /// Two hours of game time: far longer than any v1 run.
 const DEFAULT_MAX_TICKS: u64 = 72_000;
 
-fn load_content(dir: &Path) -> Result<Arc<ContentDb>> {
+pub(crate) fn load_content(dir: &Path) -> Result<Arc<ContentDb>> {
     idle_content::load_dir(dir)
         .map(Arc::new)
         .map_err(|errors| anyhow::anyhow!("{} content error(s) in {}", errors.len(), dir.display()))

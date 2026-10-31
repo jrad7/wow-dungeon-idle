@@ -8,9 +8,13 @@ use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
 
+mod play;
 mod run;
 
 const USAGE: &str = "usage: idle-headless <subcommand>
+  play [--seed N] [--load FILE] [--save FILE] [--instant] [--content DIR]
+                                   interactive text game: hub, runs, choices, gear, invites,
+                                   save/load, offline time (`help` inside lists commands)
   run --seed N [--dungeon ID] [--race ID --class ID --spec ID] [--max-ticks N]
       [--explain] [--quiet] [--content DIR] [--script FILE [--name NAME]]
                                    found a guild, run one dungeon with auto-pick on, print the
@@ -40,6 +44,7 @@ fn main() -> ExitCode {
         Some("schema") => schema(&args[1..]),
         Some("validate") => return validate(&args[1..]),
         Some("offline") => offline(&args[1..]),
+        Some("play") => play::play(&args[1..]),
         Some("run") => run::run(&args[1..]),
         Some("replay") => return run::replay(&args[1..]),
         Some(cmd) => {
@@ -195,7 +200,7 @@ fn offline(args: &[String]) -> Result<()> {
 }
 
 /// `8h`, `30m`, `90s`, or plain seconds, to seconds.
-fn parse_duration(text: &str) -> Result<u64> {
+pub(crate) fn parse_duration(text: &str) -> Result<u64> {
     let (num, unit) = match text.char_indices().last() {
         Some((i, 'h')) => (&text[..i], 3600),
         Some((i, 'm')) => (&text[..i], 60),
