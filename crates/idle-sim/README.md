@@ -393,8 +393,11 @@ run, guild, progression, loot, policy, offline, save).
 - `replay` (task 1.9.1) — spec 03 §9, spec 12 §3.4. `Script { name,
   content_hash, seed, commands: Vec<(Tick, Command)>, ticks, expect }`;
   `run(content, script, observe)` applies each command once `now()`
-  reaches its tick, before the tick, for `ticks` ticks, and returns
-  `Outcome { event_hash, state_hash, outcome, results, events }`;
+  reaches its tick, before the tick, for `ticks` ticks (a tick's commands
+  in script order; one listed out of tick order does not block the rest),
+  and returns `Outcome { event_hash, state_hash, outcome, results,
+  events }` (`results[i]` is `None` if command `i`'s tick was never
+  reached);
   `check(content, golden)` → `Status::{Match, Mismatch, Stale}`
   (`[SIM-070]`, `[TEST-030]`, `[TEST-031]`). Goldens:
   `tests/golden/*.json` (RFC seeds 1–3: two clears, one wipe), each

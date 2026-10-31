@@ -21,5 +21,5 @@ the Phase 1 "game" and the way agents verify sim work without a GPU.
 Tests: `tests/validate.rs`, `tests/run_replay.rs` (run → script → replay
 hashes; cross-process replay stdout equal; golden statuses; the
 `run --explain` trace of RFC seed 1's first fight against
-`tests/golden/rfc_seed1_fight1.explain.txt`, `GOLDEN_UPDATE=1`
-regenerates it). The rest arrive in tasks 1.9.2–1.9.3.
+`tests/golden/rfc_seed1_fight1.explain.txt`, `just golden-update --all`
+regenerates it; `replay` reports `rejected`/`unapplied` command counts). The rest arrive in tasks 1.9.2–1.9.3.

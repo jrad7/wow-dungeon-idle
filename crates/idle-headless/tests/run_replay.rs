@@ -99,7 +99,7 @@ fn replay_reports_golden_status() {
 // [COMBAT-092] `run --explain` prints each selection's trace before the
 // tick's events; the first fight of RFC seed 1 is golden-tested against
 // tests/golden/rfc_seed1_fight1.explain.txt (regenerate with
-// `GOLDEN_UPDATE=1`, or `just golden-update --all`).
+// `just golden-update --all`; the test reads no environment, [TEST-090]).
 #[test]
 fn explain_trace_of_one_fight_is_golden() {
     let out = cli(&["run", "--seed", "1", "--explain"]);
@@ -121,17 +121,47 @@ fn explain_trace_of_one_fight_is_golden() {
     );
     let file =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/rfc_seed1_fight1.explain.txt");
-    if std::env::var_os("GOLDEN_UPDATE").is_some() {
-        std::fs::write(&file, &trace).unwrap();
-    }
     let expected = std::fs::read_to_string(&file).expect("golden trace exists");
     assert_eq!(
         trace, expected,
-        "explain trace changed; GOLDEN_UPDATE=1 regenerates it"
+        "explain trace changed; `just golden-update --all` regenerates it"
     );
 
     // The trace is a debugging aid: the hashes are the plain run's.
     let plain = last_json(&cli(&["run", "--seed", "1", "--quiet"]));
     let explained: serde_json::Value = serde_json::from_str(text.lines().last().unwrap()).unwrap();
     assert_eq!(plain, explained);
+}
+
+// [SIM-030] `replay` says how many commands were rejected and how many the
+// script never reached (spec 03 change log 1.9.1 reading (1)).
+#[test]
+fn replay_reports_rejected_and_unapplied_commands() {
+    let golden = root().join("crates/idle-sim/tests/golden/rfc_seed2.json");
+    let mut value: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&golden).unwrap()).unwrap();
+    let out = cli(&["replay", golden.to_str().unwrap()]);
+    let line = last_json(&out);
+    assert!(line.get("rejected").is_none() && line.get("unapplied").is_none());
+
+    let commands = value["commands"].as_array_mut().unwrap();
+    let start = commands
+        .iter()
+        .find(|c| c[1].get("StartRun").is_some())
+        .unwrap()
+        .clone();
+    commands.push(start); // a second StartRun at the same tick: rejected
+    let ticks = value["ticks"].as_u64().unwrap();
+    value["commands"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!([ticks + 5, { "SetAutoPick": { "enabled": false } }]));
+    value.as_object_mut().unwrap().remove("expect");
+    let file = tmp("rejected.json");
+    std::fs::write(&file, value.to_string()).unwrap();
+    let out = cli(&["replay", file.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(0));
+    let line = last_json(&out);
+    assert_eq!(line["rejected"], 1);
+    assert_eq!(line["unapplied"], 1);
 }

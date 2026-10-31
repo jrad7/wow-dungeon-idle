@@ -286,6 +286,20 @@ fn replay_inner(args: &[String]) -> Result<bool> {
             line["event_hash"] = got.event_hash.to_string().into();
             line["state_hash"] = got.state_hash.to_string().into();
             line["events"] = got.events.into();
+            // Spec 03 change log 1.9.1 (1): a rejected command is part of
+            // the outcome; say so, and name any the script never reached.
+            let rejected = got
+                .results
+                .iter()
+                .filter(|r| matches!(r, Some(Err(_))))
+                .count();
+            let unapplied = got.results.iter().filter(|r| r.is_none()).count();
+            if rejected > 0 {
+                line["rejected"] = rejected.into();
+            }
+            if unapplied > 0 {
+                line["unapplied"] = unapplied.into();
+            }
         }
         if !status.is_empty() {
             line["golden"] = status.into();

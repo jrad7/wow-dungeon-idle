@@ -68,7 +68,7 @@ fn script_round_trips_and_replays_identically() {
     let s = script(&content, 400);
     let first = run(&content, &s, |_, _| {});
     assert!(
-        first.results.iter().all(Result::is_ok),
+        first.results.iter().all(|r| matches!(r, Some(Ok(())))),
         "{:?}",
         first.results
     );
@@ -164,4 +164,37 @@ fn explain_off_records_nothing() {
         "traces from while the trace was off: {:?}",
         seen.iter().filter(|t| t.0 <= at.0 + 30).collect::<Vec<_>>()
     );
+}
+
+// [SIM-030] spec 03 change log 1.9.1 reading (1): before each tick every
+// not-yet-applied command whose tick is <= now() is applied, so a command
+// listed out of tick order does not hold back the ones after it.
+#[test]
+fn a_later_command_does_not_block_an_earlier_one() {
+    let content = content();
+    let sorted = script(&content, 400);
+    let mut unsorted = sorted.clone();
+    unsorted.commands.rotate_left(2); // StartRun@2, CreateHero@0, SetAutoPick@0
+    let a = run(&content, &sorted, |_, _| {});
+    let b = run(&content, &unsorted, |_, _| {});
+    assert_eq!((a.event_hash, a.state_hash), (b.event_hash, b.state_hash));
+    assert!(
+        b.results.iter().all(|r| matches!(r, Some(Ok(())))),
+        "{:?}",
+        b.results
+    );
+}
+
+// [SIM-030] a command whose tick the script never reaches is reported as
+// not applied, in its script position.
+#[test]
+fn a_command_past_the_last_tick_is_not_applied() {
+    let content = content();
+    let mut s = script(&content, 50);
+    s.commands
+        .push((Tick(50), Command::SetAutoPick { enabled: false }));
+    let out = run(&content, &s, |_, _| {});
+    assert_eq!(out.results.len(), 4);
+    assert!(out.results[..3].iter().all(|r| matches!(r, Some(Ok(())))));
+    assert_eq!(out.results[3], None);
 }

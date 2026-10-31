@@ -3,8 +3,9 @@
 //!
 //! A [`Script`] is a seed, `(tick, command)` pairs, and a tick count. [`run`]
 //! plays it on a fresh [`Game`]: before each of the `ticks` calls to
-//! `tick()`, every command whose tick is at or before `now()` is applied
-//! in order (a rejected command is part of the script too). A golden is a
+//! `tick()`, every not-yet-applied command whose tick is at or before
+//! `now()` is applied, in script order (a rejected command is part of the
+//! script too; one listed out of tick order still applies at its tick). A golden is a
 //! script with a `name` and the [`Expect`]ed hashes; [`check`] compares and
 //! reports a golden recorded against other content as *stale*, not failed
 //! (`[TEST-031]`).
@@ -56,8 +57,9 @@ pub struct Outcome {
     pub state_hash: Digest,
     /// See [`Expect::outcome`].
     pub outcome: &'static str,
-    /// What `apply` answered for each command, in script order.
-    pub results: Vec<Result<(), CommandError>>,
+    /// What `apply` answered for each command, in script order; `None`
+    /// for a command whose tick the script never reached.
+    pub results: Vec<Option<Result<(), CommandError>>>,
     /// Events emitted over the whole script.
     pub events: usize,
 }
@@ -97,13 +99,18 @@ pub fn run(
 ) -> Outcome {
     let mut game = Game::new(content.clone(), script.seed);
     let mut digest = hash::EventHasher::default();
-    let mut results = Vec::new();
+    let mut results = vec![None; script.commands.len()];
     let mut outcome = "none";
     let mut events = 0;
-    let mut next = script.commands.iter().peekable();
+    // Script positions by tick (stable, so a tick's commands keep script
+    // order): a command listed out of tick order still applies at its tick
+    // and does not hold back the ones after it.
+    let mut order: Vec<usize> = (0..script.commands.len()).collect();
+    order.sort_by_key(|&i| script.commands[i].0);
+    let mut next = order.into_iter().peekable();
     for _ in 0..script.ticks {
-        while let Some((_, command)) = next.next_if(|(at, _)| *at <= game.now()) {
-            results.push(game.apply(command.clone()));
+        while let Some(i) = next.next_if(|&i| script.commands[i].0 <= game.now()) {
+            results[i] = Some(game.apply(script.commands[i].1.clone()));
         }
         game.tick();
         let tick_events = game.drain_events();
