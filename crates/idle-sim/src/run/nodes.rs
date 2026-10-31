@@ -5,14 +5,14 @@ use idle_content::run::{BossNode, Node};
 
 use crate::Ctx;
 use crate::events::{EventKind, LootSource};
-use crate::run::{boons, encounter, events, modifiers, rewards};
+use crate::run::{boons, encounter, events, finish, modifiers, rewards};
 use crate::state::{RunOutcome, RunPhase};
 
 /// The party reached the end of the current segment: `NodeReached`, then
 /// the node. A `Boss` node always fights its pack (`[RUN-007]`), a sequence
 /// its first pack with the rest queued; the segment is left once the fight
-/// is won (`run::rewards`). `Exit` clears the run (spec 06 §3.9; task
-/// 1.5.4 settles it and emits `RunFinished`). `Chest` rolls its table into
+/// is won (`run::rewards`). `Exit` ends the run `Cleared` and settles it
+/// (spec 06 §3.9, `run::finish`). `Chest` rolls its table into
 /// the loot bag and moves on. `Event` asks its event's `EventDecision`
 /// (a `null` event draws from the dungeon's table) and `Shrine` a boon
 /// slate (spec 06 §3.4); the segment is left once that, and any fight or
@@ -54,7 +54,11 @@ pub(crate) fn arrive(ctx: &mut Ctx<'_>) {
             let pack = content.key(&first).expect("validated: boss pack");
             encounter::fight(ctx, pack, encounter::Kind::Boss);
         }
-        Node::Exit => run.phase = RunPhase::Finished(RunOutcome::Cleared),
+        Node::Exit => {
+            // A dungeon with no boss clears here (spec 06 §3.4).
+            finish::clear(ctx);
+            finish::settle(ctx, RunOutcome::Cleared);
+        }
         Node::Chest(table) => {
             // [PROG-050] Spec 06 §3.4: the table rolls into the bag, no
             // choice; no pack, so no pack loot multiplier.
@@ -90,8 +94,21 @@ pub(crate) fn arrive(ctx: &mut Ctx<'_>) {
     }
 }
 
-/// Moves on to the next segment, walking from its start.
+/// Moves on to the next segment, walking from its start. Leaving the
+/// clear node (its fight won and its offer answered) pays the clear first
+/// (spec 06 §3.4, `finish::clear`).
 pub(crate) fn leave(ctx: &mut Ctx<'_>) {
+    let content = ctx.content;
+    let Some(run) = ctx.state.run.as_ref() else {
+        return;
+    };
+    let clear_here = content
+        .by_id(&run.dungeon)
+        .and_then(finish::clear_index)
+        .is_some_and(|i| i == run.segment_index);
+    if clear_here {
+        finish::clear(ctx);
+    }
     let Some(run) = ctx.state.run.as_mut() else {
         return;
     };

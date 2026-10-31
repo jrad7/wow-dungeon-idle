@@ -2340,11 +2340,11 @@ fn run_phase(game: &crate::Game) -> crate::state::RunPhase {
 // fight does not tick again.
 #[test]
 fn full_party_death_wipes_the_run() {
-    use crate::state::{RunOutcome, RunPhase, WipeSite};
+    use crate::state::{FightSite, RunOutcome, RunPhase};
     let db = db();
     let mut w = World::new(7);
     w.start(&[warrior(&db, &[])], "pack:test.dummy");
-    assert_eq!(w.combat.site, WipeSite::Random);
+    assert_eq!(w.combat.site, FightSite::Random);
     let mut game = in_game(&db, w.combat.clone());
     let mut ticks = 0;
     while run_phase(&game) == RunPhase::InCombat {
@@ -2355,7 +2355,9 @@ fn full_party_death_wipes_the_run() {
     assert_eq!(
         run_phase(&game),
         RunPhase::Finished(RunOutcome::Wiped {
-            at: WipeSite::Random
+            at: crate::state::WipeSite::Random {
+                pack: idle_content::id::PackId::new("pack:test.dummy").unwrap()
+            }
         })
     );
     let events = game.drain_events();
@@ -2372,8 +2374,11 @@ fn full_party_death_wipes_the_run() {
     assert_eq!(ended.len(), 1);
     assert_eq!(ended[0].tick, deaths[0].tick);
     // No restore or resurrection after a wipe.
-    let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
-    assert_eq!(combat.unit(UnitId(0)).unwrap().state, UnitState::Dead);
+    assert!(
+        !events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::UnitResurrected { .. }))
+    );
     for _ in 0..50 {
         game.tick();
     }
@@ -2682,7 +2687,7 @@ fn a_boss_fight_wipes_at_the_boss() {
         .to_owned();
     let mut w = World::new(7);
     w.start(&[warrior(&db, &[])], &boss);
-    assert_eq!(w.combat.site, crate::state::WipeSite::Boss);
+    assert_eq!(w.combat.site, crate::state::FightSite::Boss);
 }
 
 // [COMBAT-061] ADR-0017 reading 4: a dead ally with `NoResurrect` is not a

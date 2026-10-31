@@ -18,7 +18,7 @@ use crate::combat::unit::{FightResult, Team, UnitState};
 use crate::events::{EventKind, LootSource, ResolvedBy};
 use crate::rng::Rng;
 use crate::state::{
-    BoonTaken, OptionAction, PartyMember, RunOffer, RunPhase, Tick, Vitals, WipeSite,
+    BoonTaken, FightSite, OptionAction, PartyMember, RunOffer, RunPhase, Tick, Vitals,
 };
 
 const RFC: &str = "dungeon:ragefire_chasm";
@@ -47,6 +47,7 @@ fn member(spec: &str) -> PartyMember {
         traits: Vec::new(),
         vitals: None,
         run_auras: Vec::new(),
+        totals: Default::default(),
     }
 }
 
@@ -427,15 +428,11 @@ fn greyed_event_options_are_listed_but_refused() {
     assert_eq!(choice.options.len(), 2);
     assert!(!choice.options[0].enabled && choice.options[1].enabled);
     // A guild, so `ResolveChoice` is in phase.
-    game.state.guild = Some(crate::state::Guild {
-        name: "Test".into(),
-        faction: idle_content::common::Faction::Alliance,
-        level: 1,
-        xp: 0,
-        roster: Vec::new(),
-        gold_copper: 0,
-        founded_tick: Tick::ZERO,
-    });
+    game.state.guild = Some(crate::state::Guild::new(
+        "Test".into(),
+        idle_content::common::Faction::Alliance,
+        Tick::ZERO,
+    ));
     let refused = game.apply(crate::commands::Command::ResolveChoice {
         choice: choice.id,
         option: 0,
@@ -618,7 +615,7 @@ fn fight_option_rolls_bonus_loot_then_opens_the_vendor() {
     answer(&mut game, 2);
     let run = game.state.run.as_ref().unwrap();
     assert_eq!(run.phase, RunPhase::InCombat);
-    assert_eq!(run.combat.as_ref().unwrap().site, WipeSite::Event);
+    assert_eq!(run.combat.as_ref().unwrap().site, FightSite::Event);
     assert!(run.pending_bonus_loot.is_some());
     win(&mut game);
     game.state.run.as_mut().unwrap().gold_copper = 250;

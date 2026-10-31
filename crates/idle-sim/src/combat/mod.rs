@@ -31,8 +31,8 @@ use unit::FightResult;
 
 /// Step 3b: one combat tick, if a fight is in progress. When the fight
 /// ends the run moves on (spec 06 §3.1): victory → `Rewarding`, wipe →
-/// `Finished(Wiped { at: combat.site })` (ADR-0004; task 1.5.4 settles
-/// it). `run.combat` stays for the rewards step to read (task 1.5.2).
+/// `Finished(Wiped { at })` at the run's wipe site (ADR-0004), which
+/// `run::finish::settle` settles. `run.combat` stays for the rewards step to read (task 1.5.2).
 pub(crate) fn system(ctx: &mut Ctx<'_>) {
     let state = &mut *ctx.state;
     let Some(run) = state.run.as_mut() else {
@@ -53,14 +53,18 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
     let _ = tick(&mut ectx);
     match combat_result(run.combat.as_ref()) {
         Some((FightResult::Victory, _)) => run.phase = RunPhase::Rewarding,
-        Some((FightResult::Wipe, at)) => {
-            run.phase = RunPhase::Finished(RunOutcome::Wiped { at });
+        Some((FightResult::Wipe, _)) => {
+            // The run settles it (`run::finish::settle`).
+            run.phase = RunPhase::Finished(
+                crate::run::finish::wipe_site(ctx.content, run)
+                    .map_or(RunOutcome::Abandoned, |at| RunOutcome::Wiped { at }),
+            );
         }
         None => {}
     }
 }
 
-fn combat_result(combat: Option<&unit::Combat>) -> Option<(FightResult, crate::state::WipeSite)> {
+fn combat_result(combat: Option<&unit::Combat>) -> Option<(FightResult, crate::state::FightSite)> {
     combat.and_then(|c| c.result.map(|r| (r, c.site)))
 }
 

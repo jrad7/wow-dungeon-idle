@@ -22,7 +22,7 @@ use crate::combat::unit::{
 };
 use crate::events::{EventKind, UnitSpawn, UnitTotals};
 use crate::rng::Stream;
-use crate::state::{Tick, UnitId, Vitals, WipeSite};
+use crate::state::{FightSite, Tick, UnitId, Vitals};
 use crate::stats::{self, StatAdds, StatBlock};
 use idle_content::common::BaseStats;
 
@@ -303,9 +303,9 @@ pub(crate) fn start(
         // A trace someone asked for stays on across fights.
         explain: ctx.combat.explain.take(),
         site: if boss {
-            WipeSite::Boss
+            FightSite::Boss
         } else {
-            WipeSite::Random
+            FightSite::Random
         },
         result: None,
         no_restore: false,

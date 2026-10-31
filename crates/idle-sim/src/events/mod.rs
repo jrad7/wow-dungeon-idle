@@ -12,7 +12,9 @@ use idle_content::run::Row;
 
 use idle_content::run::Node;
 
-use crate::state::{Choice, ChoiceId, HeroId, ItemInstanceId, RunId, Team, Tick, UnitId};
+use crate::state::{
+    Choice, ChoiceId, HeroId, ItemInstanceId, RunId, RunOutcome, RunRecord, Team, Tick, UnitId,
+};
 
 /// One thing that happened, stamped with its tick and its order within the
 /// tick (`seq`, spec 03 §14 Q1).
@@ -58,6 +60,28 @@ pub enum EventKind {
     NodeReached {
         index: u16,
         node: Node,
+    },
+    /// The run passed its clear node (spec 06 §3.4): the clear chest's
+    /// `XpGained`/`LootDropped`/`GoldGained` follow.
+    DungeonCleared {
+        dungeon: String,
+    },
+    /// The run is over and settled (spec 06 §3.9): loot and coin are in the
+    /// bank, guild XP and the streak applied, the record in the history.
+    /// The summary screen waits for `AcknowledgeSummary`.
+    RunFinished {
+        outcome: RunOutcome,
+        summary: RunRecord,
+    },
+    /// Guild XP from a finished run (spec 07 §3.3); `xp` is the new total.
+    GuildXpGained {
+        amount: u64,
+        xp: u64,
+    },
+    /// The guild reached `level` (spec 07 §3.3), once per level.
+    GuildLevelUp {
+        level: u8,
+        roster_cap: u8,
     },
     // combat: the fight's frame (spec 04 §3.4, §3.11, task 1.4.1)
     /// Ids are content id strings (`[DOM-031]`).

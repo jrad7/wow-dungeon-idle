@@ -1,0 +1,408 @@
+//! Spec 06 §3.4 (clear node), §3.9 (run end) tests (task 1.5.4): what a
+//! wipe, a clear, and an abandon keep and lose (ADR-0004), the clear in
+//! the epilogue (ADR-0021), the run record, guild XP and levels, and the
+//! summary commands.
+
+use super::*;
+use crate::commands::{Command, CommandError};
+use crate::events::LootSource;
+use crate::state::{Phase, WipeSite};
+
+/// Drops the whole party to 0 HP in the fight in progress and ticks once:
+/// death resolution and the victory/wipe check end the fight as a wipe.
+fn wipe(game: &mut Game) {
+    use crate::combat::unit::Team;
+    let run = game.state.run.as_mut().unwrap();
+    let combat = run.combat.as_mut().unwrap();
+    for u in combat.units.iter_mut().filter(|u| u.team == Team::Party) {
+        u.hp = 0;
+    }
+    game.tick();
+}
+
+/// Walks (every fight won with all creatures dead) until `stop` holds or
+/// the run ends; returns every event.
+fn walk_until(game: &mut Game, stop: impl Fn(&Game) -> bool) -> Vec<Event> {
+    let mut events = Vec::new();
+    let mut ticks = 0;
+    while !stop(game) && !matches!(phase(game), RunPhase::Finished(_)) {
+        if phase(game) == RunPhase::InCombat {
+            win_killing_all(game);
+        }
+        game.tick();
+        events.extend(game.drain_events());
+        ticks += 1;
+        assert!(ticks < 20_000, "the run never ends");
+    }
+    events
+}
+
+fn finished(events: &[Event]) -> Vec<&crate::state::RunRecord> {
+    events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::RunFinished { summary, .. } => Some(summary),
+            _ => None,
+        })
+        .collect()
+}
+
+fn dropped(events: &[Event]) -> Vec<crate::state::ItemInstanceId> {
+    events
+        .iter()
+        .filter_map(|e| match e.kind {
+            EventKind::LootDropped { item_instance, .. }
+            | EventKind::ItemBought { item_instance, .. } => Some(item_instance),
+            _ => None,
+        })
+        .collect()
+}
+
+fn rfc_def(game: &Game) -> &idle_content::run::DungeonDef {
+    game.content.by_id(&DungeonId::new(RFC).unwrap()).unwrap()
+}
+
+// Done (1.5.4): [RUN-015] [PROG-051] [RUN-020] ADR-0004: a wipe at a boss
+// keeps the XP already gained and moves the whole loot bag and coin to the
+// guild; it loses the clear chest, `clear_guild_xp` (it gets
+// `wipe_guild_xp`), the streak, and the invite. The record and
+// `RunFinished` name the boss pack.
+#[test]
+fn wipe_keeps_xp_and_loot_loses_chest_and_invite() {
+    let mut game = started(3, 13);
+    let rfc = DungeonId::new(RFC).unwrap();
+    game.state
+        .guild
+        .as_mut()
+        .unwrap()
+        .streaks
+        .insert(rfc.clone(), 3);
+    let mut events = walk_until(&mut game, |g| {
+        let run = g.state.run.as_ref().unwrap();
+        run.phase == RunPhase::InCombat
+            && run.combat.as_ref().unwrap().site == FightSite::Boss
+            && !run.loot_bag.is_empty()
+            && run.gold_copper > 0
+    });
+    let run = game.state.run.as_ref().unwrap();
+    let boss = match rfc_def(&game).segments[usize::from(run.segment_index)].node {
+        Some(Node::Boss(BossNode::Single(ref p))) => p.clone(),
+        ref n => panic!("not a single boss: {n:?}"),
+    };
+    let levels: Vec<(u8, u64)> = run.party.iter().map(|m| (m.level, m.xp)).collect();
+    let bag: Vec<_> = run.loot_bag.iter().map(|i| i.id).collect();
+    let coin = run.gold_copper;
+    let kills = run.kills;
+    assert!(!bag.is_empty() && coin > 0, "something to keep");
+    assert!(levels.iter().any(|&(l, x)| l > 13 || x > 0), "XP to keep");
+    wipe(&mut game);
+    events.extend(game.drain_events());
+
+    let at = WipeSite::Boss { pack: boss };
+    assert_eq!(
+        phase(&game),
+        RunPhase::Finished(RunOutcome::Wiped { at: at.clone() })
+    );
+    let run = game.state.run.as_ref().unwrap();
+    // XP kept: no level or XP lost.
+    let after: Vec<(u8, u64)> = run.party.iter().map(|m| (m.level, m.xp)).collect();
+    assert_eq!(after, levels);
+    // Loot and coin in the guild; the run's bag is empty.
+    let guild = game.state.guild.as_ref().unwrap();
+    assert!(run.loot_bag.is_empty() && run.gold_copper == 0);
+    assert_eq!(
+        guild.bank.items.iter().map(|i| i.id).collect::<Vec<_>>(),
+        bag
+    );
+    assert_eq!(guild.gold_copper, coin);
+    // No clear chest, no clear bonus, streak reset, no invite.
+    let chest = rfc_def(&game).clear_loot.as_str().to_owned();
+    assert!(!events.iter().any(|e| matches!(&e.kind,
+        EventKind::LootDropped { from: LootSource::Chest { table }, .. } if *table == chest)));
+    assert!(
+        !events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::DungeonCleared { .. }))
+    );
+    assert_eq!(guild.xp, u64::from(rfc_def(&game).wipe_guild_xp));
+    assert_eq!(guild.streaks[&rfc], 0);
+    assert!(game.pending_choice().is_none(), "no invite after a wipe");
+    assert_eq!(game.state.phase(), Phase::Finished);
+    // One record, in the history and in `RunFinished`, the last event.
+    let records = finished(&events);
+    assert_eq!(records.len(), 1);
+    let r = records[0];
+    assert_eq!(guild.history, vec![r.clone()]);
+    assert_eq!(r.outcome, RunOutcome::Wiped { at });
+    assert!(!r.cleared);
+    assert_eq!(
+        (r.loot_count, r.gold_copper, r.kills),
+        (u16::try_from(bag.len()).unwrap(), coin, kills)
+    );
+    assert_eq!(r.guild_xp, u64::from(rfc_def(&game).wipe_guild_xp));
+    assert_eq!(r.party.len(), 5);
+    assert!(
+        r.party.iter().all(|p| p.totals.deaths >= 1),
+        "the wipe counted"
+    );
+    assert!(matches!(
+        events.last().unwrap().kind,
+        EventKind::RunFinished { .. }
+    ));
+    assert_eq!(
+        (guild.totals.runs, guild.totals.wipes, guild.totals.clears),
+        (1, 1, 0)
+    );
+}
+
+// Done (1.5.4): [RUN-016] [PROG-051] [RUN-008] A cleared run: passing the
+// clear node pays `clear_xp` then the clear chest (`DungeonCleared`, XP →
+// loot → gold), `Exit` settles `Cleared` with `clear_guild_xp` and the
+// streak +1, every drop of the run is in the bank, and the summary waits
+// for `AcknowledgeSummary`, which ends the run.
+#[test]
+fn clear_rolls_chest_and_pays_clear_bonuses() {
+    let mut game = started(5, 13);
+    let rfc = DungeonId::new(RFC).unwrap();
+    game.state
+        .guild
+        .as_mut()
+        .unwrap()
+        .streaks
+        .insert(rfc.clone(), 2);
+    let events = walk_until(&mut game, |_| false);
+    assert_eq!(phase(&game), RunPhase::Finished(RunOutcome::Cleared));
+    let def = rfc_def(&game);
+    let chest = def.clear_loot.as_str().to_owned();
+    let at = events
+        .iter()
+        .position(|e| matches!(e.kind, EventKind::DungeonCleared { .. }))
+        .expect("cleared");
+    assert_eq!(
+        events
+            .iter()
+            .filter(|e| matches!(e.kind, EventKind::DungeonCleared { .. }))
+            .count(),
+        1
+    );
+    // The clear tick: XP for every slot, then the chest's drops, then coin.
+    let tick = events[at].tick;
+    let clear_tick: Vec<_> = events[at..]
+        .iter()
+        .take_while(|e| e.tick == tick)
+        .cloned()
+        .collect();
+    let kinds = reward_kinds(&clear_tick);
+    assert!(
+        kinds.iter().filter(|k| **k == "xp").count() >= 5,
+        "{kinds:?}"
+    );
+    let rank = |k: &str| match k {
+        "xp" | "tier" => 0,
+        "loot" => 1,
+        _ => 2,
+    };
+    assert!(
+        kinds.windows(2).all(|w| rank(w[0]) <= rank(w[1])),
+        "{kinds:?}"
+    );
+    assert!(clear_tick.iter().all(|e| !matches!(&e.kind,
+        EventKind::LootDropped { from, .. } if *from != LootSource::Chest { table: chest.clone() })));
+    // The clear came on leaving the clear node, before Exit.
+    let node_after = events[at..].iter().find_map(|e| match &e.kind {
+        EventKind::NodeReached { node, .. } => Some(node.clone()),
+        _ => None,
+    });
+    assert_eq!(node_after, Some(Node::Exit));
+
+    let guild = game.state.guild.as_ref().unwrap();
+    assert_eq!(guild.xp, u64::from(def.clear_guild_xp));
+    assert_eq!(guild.streaks[&rfc], 3);
+    let bank: Vec<_> = guild.bank.items.iter().map(|i| i.id).collect();
+    assert_eq!(bank, dropped(&events));
+    let r = &guild.history[0];
+    assert!(r.cleared && r.outcome == RunOutcome::Cleared);
+    assert_eq!(finished(&events), vec![r]);
+    assert_eq!(guild.totals.clears, 1);
+    // The invite (task 1.6.3) is not there yet; nothing else is pending.
+    assert!(game.pending_choice().is_none());
+    assert_eq!(game.state.phase(), Phase::Finished);
+    assert!(matches!(
+        game.apply(Command::AbandonRun),
+        Err(CommandError::WrongPhase { .. })
+    ));
+    assert_eq!(game.apply(Command::AcknowledgeSummary), Ok(()));
+    assert!(game.state.run.is_none());
+    assert_eq!(game.state.phase(), Phase::Hub);
+}
+
+// Done (1.5.4): [RUN-019] [RUN-015] Abandoning mid-fight ends the fight
+// at once as a wipe (`CombatEnded { victory: false }`), then the run
+// settles `Abandoned` like a wipe: loot banked, `wipe_guild_xp`, streak 0.
+#[test]
+fn abandon_in_combat_ends_the_fight_as_a_wipe() {
+    let mut game = started(7, 13);
+    let rfc = DungeonId::new(RFC).unwrap();
+    game.state
+        .guild
+        .as_mut()
+        .unwrap()
+        .streaks
+        .insert(rfc.clone(), 4);
+    walk_until(&mut game, |g| {
+        let run = g.state.run.as_ref().unwrap();
+        run.phase == RunPhase::InCombat && run.kills > 0
+    });
+    let bag: Vec<_> = game
+        .state
+        .run
+        .as_ref()
+        .unwrap()
+        .loot_bag
+        .iter()
+        .map(|i| i.id)
+        .collect();
+    assert_eq!(game.apply(Command::AbandonRun), Ok(()));
+    let events = game.drain_events();
+    let ended = events
+        .iter()
+        .position(|e| matches!(e.kind, EventKind::CombatEnded { victory: false, .. }))
+        .expect("the fight ended");
+    let fin = events
+        .iter()
+        .position(|e| {
+            matches!(
+                e.kind,
+                EventKind::RunFinished {
+                    outcome: RunOutcome::Abandoned,
+                    ..
+                }
+            )
+        })
+        .expect("RunFinished");
+    assert!(ended < fin);
+    assert_eq!(phase(&game), RunPhase::Finished(RunOutcome::Abandoned));
+    let run = game.state.run.as_ref().unwrap();
+    assert!(run.combat.is_none());
+    let guild = game.state.guild.as_ref().unwrap();
+    assert_eq!(
+        guild.bank.items.iter().map(|i| i.id).collect::<Vec<_>>(),
+        bag
+    );
+    assert_eq!(guild.xp, u64::from(rfc_def(&game).wipe_guild_xp));
+    assert_eq!(guild.streaks[&rfc], 0);
+    assert_eq!(guild.totals.abandons, 1);
+    // The fight no longer ticks.
+    for _ in 0..20 {
+        game.tick();
+    }
+    assert!(game.drain_events().is_empty());
+}
+
+// Done (1.5.4): [RUN-019] Abandoning while a run choice waits drops it
+// (and the offer behind it); the summary then accepts `AcknowledgeSummary`.
+#[test]
+fn abandon_drops_a_pending_run_choice() {
+    let mut game = started(9, 13);
+    game.state.settings.auto_pick = false;
+    walk_until(&mut game, |g| g.pending_choice().is_some());
+    assert_eq!(game.state.phase(), Phase::AwaitingChoice);
+    assert_eq!(game.apply(Command::AbandonRun), Ok(()));
+    assert!(game.pending_choice().is_none());
+    let run = game.state.run.as_ref().unwrap();
+    assert!(run.offer.is_none() && run.outcome_left.is_empty());
+    assert_eq!(game.state.phase(), Phase::Finished);
+    assert_eq!(game.apply(Command::AcknowledgeSummary), Ok(()));
+    assert_eq!(game.state.phase(), Phase::Hub);
+}
+
+// Done (1.5.4): [RUN-016] ADR-0021 (Cookie epilogue, spec 06 §3.4): a run
+// that passed its clear node keeps the clear when it ends early: the
+// chest is already in the bag, `clear_guild_xp` and the streak are paid,
+// but the outcome is not `Cleared` (so no invite).
+#[test]
+fn ending_after_the_clear_node_keeps_the_clear() {
+    let mut game = started(11, 13);
+    let rfc = DungeonId::new(RFC).unwrap();
+    let events = walk_until(&mut game, |g| g.state.run.as_ref().unwrap().cleared);
+    assert!(
+        events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::DungeonCleared { .. }))
+    );
+    assert_eq!(game.apply(Command::AbandonRun), Ok(()));
+    let guild = game.state.guild.as_ref().unwrap();
+    let r = guild.history.last().unwrap();
+    assert_eq!(r.outcome, RunOutcome::Abandoned);
+    assert!(r.cleared);
+    assert_eq!(guild.xp, u64::from(rfc_def(&game).clear_guild_xp));
+    assert_eq!(guild.streaks[&rfc], 1);
+}
+
+// Done (1.5.4): [RUN-020] [GUILD-030] [GUILD-005] [GUILD-006] Every
+// finished run, abandoned ones too, is recorded; the history keeps the
+// newest `history_max`, the totals count them all. Guild XP raises the
+// level along `guild_xp_curve` with `GuildLevelUp` and the roster cap.
+#[test]
+fn history_is_capped_and_guild_levels_follow_the_curve() {
+    let mut game = Game::new(db(), 1);
+    let t = game.content.tuning().guild.clone();
+    let cap = usize::from(t.history_max);
+    let wipe_xp = u64::from(rfc_def(&game).wipe_guild_xp);
+    let mut level_ups = Vec::new();
+    for i in 0..=cap {
+        start_in(&mut game, 13);
+        game.apply(Command::AbandonRun).unwrap();
+        for e in game.drain_events() {
+            if let EventKind::GuildLevelUp { level, roster_cap } = e.kind {
+                level_ups.push((i, level, roster_cap));
+            }
+        }
+        game.apply(Command::AcknowledgeSummary).unwrap();
+    }
+    let guild = game.state.guild.as_ref().unwrap();
+    let runs = u64::try_from(cap + 1).unwrap();
+    assert_eq!(guild.history.len(), cap);
+    assert_eq!(guild.totals.runs, u32::try_from(cap + 1).unwrap());
+    assert_eq!(guild.totals.abandons, guild.totals.runs);
+    // The oldest record went; the newest is last.
+    assert_eq!(guild.history.last().unwrap().run, crate::state::RunId(runs));
+    assert_eq!(guild.history[0].run, crate::state::RunId(2));
+    assert_eq!(guild.xp, wipe_xp * runs);
+    let expected = t
+        .guild_xp_curve
+        .iter()
+        .rposition(|&need| need <= guild.xp)
+        .unwrap();
+    assert_eq!(usize::from(guild.level), expected);
+    assert_eq!(level_ups.len(), expected);
+    for (k, &(i, level, roster_cap)) in level_ups.iter().enumerate() {
+        assert_eq!(usize::from(level), k + 1);
+        // It came with the run whose XP crossed the threshold.
+        let xp_after = wipe_xp * u64::try_from(i + 1).unwrap();
+        assert!(t.guild_xp_curve[usize::from(level)] <= xp_after);
+        assert!(t.guild_xp_curve[usize::from(level)] > xp_after - wipe_xp);
+        assert_eq!(
+            roster_cap,
+            (t.roster_cap_base + level).min(t.roster_cap_max)
+        );
+    }
+}
+
+// Done (1.5.4): [PROG-001] spec 08 §3.1: `clear_xp` is the flat amount
+// under the gray rule against the dungeon's max level, then the run's
+// multiplier, truncating at each step.
+#[test]
+fn clear_xp_follows_the_gray_rule() {
+    let db = db();
+    let t = &db.tuning().progression;
+    let xp = |hero, mult| crate::progression::clear_xp(t, hero, 18, 400, mult);
+    // soft 5, hard 10 (tuning/progression.json).
+    assert_eq!(xp(13, 10_000), 400);
+    assert_eq!(xp(23, 10_000), 400, "5 above: still full");
+    assert_eq!(xp(24, 10_000), 320, "6 above: 4/5");
+    assert_eq!(xp(28, 10_000), 0, "10 above: 0/5");
+    assert_eq!(xp(29, 10_000), 0, "past hard");
+    assert_eq!(xp(24, 15_000), 480, "320 × 1.5");
+    assert_eq!(xp(13, 3_333), 133, "400 × 0.3333 truncates");
+}

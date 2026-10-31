@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.5.3)
+## Surface (tasks 1.2.1–1.5.4)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -132,8 +132,9 @@ run, guild, progression, loot, policy, offline, save).
   and `finish`; nothing once `Combat.result` is set; debug
   builds assert cached stats equal a fresh compose, `[COMBAT-003]`) and
   `system` (runs `tick` on `Run.combat`; on a result the run goes to
-  `Rewarding` or `Finished(Wiped { at: Combat.site })`, and `Run.combat`
-  stays for the rewards step). `Run.combat` is `#[serde(skip)]`
+  `Rewarding` or `Finished(Wiped { at })` at `run::finish::wipe_site`,
+  which `run::system` then settles; `Run.combat` stays for the rewards
+  step). `Combat.site` is a `FightSite` (Boss/Random/Event). `Run.combat` is `#[serde(skip)]`
   until task 1.8.1 saves it as id strings, so `state_hash` does not cover a
   fight in progress yet.
 - `abilities` (crate-private, task 1.3.2) — spec 05. `effects::execute`
@@ -170,13 +171,15 @@ run, guild, progression, loot, policy, offline, save).
   (`pick_pack`: one weighted `encounter` draw among the zone's pack-table
   entries, `[RUN-006]`; `fight`: party as `setup::Member`s with their
   carried `Vitals` and run auras (`modifiers::member`), the modifier's
-  `on_enemies` aura on creatures; `Kind::Event` → `WipeSite::Event`,
+  `on_enemies` aura on creatures; `Kind` → `Combat.site` (`FightSite`)
+  and `Run.site` (the payload `WipeSite`: random pack, boss node's first
+  pack kept by `Kind::BossNext`, event set by `events::resolve`),
   `threat::flush` at the start tick, `Combat.site`/`no_restore`);
   `nodes` (`arrive`: `NodeReached`, `Boss` single or sequence always
-  fights, `[RUN-007]`; `Exit` → `Finished(Cleared)`; `Chest` rolls its
+  fights, `[RUN-007]`; `Exit` → `finish::settle(Cleared)`; `Chest` rolls its
   table into the bag; `Event` triggers its (or a drawn) event, `Shrine`
   offers a slate, the segment left once answered; `leave` → next
-  segment). After a won fight `rewards::system` (task 1.5.2,
+  segment, paying the clear first when leaving the clear node). After a won fight `rewards::system` (task 1.5.2,
   `[RUN-008]`) pays XP → loot → gold for the `Dead` creatures of
   `Run.combat` (pack `xp_mult_bp`/`loot_mult_bp` from `Combat.pack`, the
   modifier's `reward_mult_bp` on XP and coin), counts `Run.kills`, copies
@@ -201,8 +204,24 @@ run, guild, progression, loot, policy, offline, save).
   from `EncounterRateMod`, `[RUN-014]`). `setup::preview` builds a
   member's hero unit for between-fight HP (`PartyHpChanged`). `rewards::drop_table` + `gold`
   put a table's drops in `Run.loot_bag` (`ItemInstance`s, `LootDropped`)
-  and its coin in `Run.gold_copper` (`GoldGained`); the clear chest (1.5.4)
-  uses them too. `Run.party` is `Vec<PartyMember>` (a
+  and its coin in `Run.gold_copper` (`GoldGained`); the clear chest uses
+  them too. Task 1.5.4, `finish` (spec 06 §3.4, §3.9, ADR-0004,
+  ADR-0021): `clear_index` (`clear_at_node`, else the last boss node);
+  `clear` once (`Run.cleared`, `DungeonCleared`, `clear_xp` per member by
+  `progression::clear_xp`, the clear chest and coin); `tally` adds each
+  fight's party totals to `PartyMember.totals`; `settle(outcome)` drops
+  what is in flight (offer, queued outcome, bonus loot, sequence, pending
+  run choice), moves the bag to `Guild.bank` and coin to the guild
+  (`[PROG-051]`), guild XP (`clear_guild_xp` if `Run.cleared` else
+  `wipe_guild_xp`, × the modifier's `reward_mult_bp`, `GuildXpGained`,
+  `GuildLevelUp` along `guild_xp_curve`), the streak (+1 / 0), a
+  `RunRecord` into `Guild.history` (capped at `history_max`) and
+  `Guild.totals`, then `RunFinished { outcome, summary }`
+  (`[RUN-015]`, `[RUN-016]`, `[RUN-020]`); `abandon` ends a fight in
+  progress as a wipe then settles `Abandoned` (`[RUN-019]`);
+  `acknowledge` drops the run (`[RUN-017]`). The invite (1.6.3), hero
+  lifetime stats (1.6.2), and run-end `TalentPick` (1.7.1) hook in after
+  `RunFinished`. `Run.party` is `Vec<PartyMember>` (a
   combat loadout by id until `Hero`, task 1.6). `policy::facts` fills
   `party_roles` and `party_avg_hp_bp` from it.
 - `progression` (crate-private, task 1.5.2) — spec 08 §3.1–§3.2.

@@ -7,11 +7,13 @@
 //! after a won fight ([`rewards`]: XP, loot, coin, then a boon slate or an
 //! event). The roguelike layer: boon slates ([`boons`]), events, their
 //! outcomes and the vendor ([`events`]), run auras and the run modifier
-//! ([`modifiers`]). Run end (1.5.4) slots into `Finished`.
+//! ([`modifiers`]). Run end: the clear, settlement, abandon, and the
+//! summary ([`finish`]).
 
 pub(crate) mod boons;
 mod encounter;
 pub(crate) mod events;
+pub(crate) mod finish;
 pub(crate) mod modifiers;
 mod nodes;
 mod rewards;
@@ -36,7 +38,15 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
     };
     match run.phase {
         RunPhase::Walking => walk::system(ctx),
-        RunPhase::InCombat => crate::combat::system(ctx),
+        RunPhase::InCombat => {
+            crate::combat::system(ctx);
+            // A wipe ends the run (ADR-0004); settle it now.
+            if let Some(RunPhase::Finished(outcome)) =
+                ctx.state.run.as_ref().map(|r| r.phase.clone())
+            {
+                finish::settle(ctx, outcome);
+            }
+        }
         RunPhase::Rewarding => rewards::system(ctx),
         // Waiting for input or for `AcknowledgeSummary`.
         RunPhase::AwaitingChoice(_) | RunPhase::Finished(_) => {}

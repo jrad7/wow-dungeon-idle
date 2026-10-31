@@ -52,14 +52,10 @@ fn choice(id: u64) -> Choice {
 /// that reach these phases arrive with later tasks.
 pub(crate) fn put_in(game: &mut Game, phase: Phase) {
     let s = &mut game.state;
-    s.guild = (phase != Phase::NoGuild).then(|| Guild {
-        name: "Test Company".into(),
-        faction: Faction::Horde,
-        level: 0,
-        xp: 0,
-        roster: vec![HeroId(1)],
-        gold_copper: 0,
-        founded_tick: Tick::ZERO,
+    s.guild = (phase != Phase::NoGuild).then(|| {
+        let mut g = Guild::new("Test Company".into(), Faction::Horde, Tick::ZERO);
+        g.roster = vec![HeroId(1)];
+        g
     });
     let run_phase = match phase {
         Phase::NoGuild | Phase::Hub | Phase::HubChoice => None,
@@ -219,8 +215,8 @@ fn apply_enforces_matrix_and_rejections_change_nothing() {
             }
             if result.is_err() {
                 assert_eq!(g.state_hash(), before, "{kind:?} in {phase:?}");
+                assert!(g.drain_events().is_empty());
             }
-            assert!(g.drain_events().is_empty());
         }
     }
 }

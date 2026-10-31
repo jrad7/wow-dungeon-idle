@@ -11,14 +11,17 @@ use crate::combat::threat;
 use crate::combat::unit::Combat;
 use crate::rng::Stream;
 use crate::run::modifiers;
-use crate::state::{Run, RunPhase, WipeSite};
+use crate::state::{FightSite, Run, RunPhase, WipeSite};
 
 /// What kind of fight the run starts; sets `Combat.site` (over
 /// `setup::start`'s guess from the pack's creatures).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Kind {
     Random,
+    /// A boss node's fight: its pack, or a sequence's first pack.
     Boss,
+    /// A boss sequence's next pack: the wipe site stays the first pack's.
+    BossNext,
     /// An event's `Fight` outcome (spec 06 §3.7).
     Event,
 }
@@ -56,6 +59,19 @@ pub(crate) fn fight(ctx: &mut Ctx<'_>, pack: PackKey, kind: Kind) {
     let Some(run) = state.run.as_mut() else {
         return;
     };
+    let pack_id = content.get(pack).id.clone();
+    // The wipe site (spec 06 §4.1): a sequence keeps its first pack's, an
+    // event fight its event's (`events::resolve` sets it).
+    match kind {
+        Kind::Random => run.site = Some(WipeSite::Random { pack: pack_id }),
+        Kind::Boss => run.site = Some(WipeSite::Boss { pack: pack_id }),
+        Kind::BossNext => {}
+        Kind::Event => {
+            if !matches!(run.site, Some(WipeSite::Event { .. })) {
+                run.site = Some(WipeSite::Random { pack: pack_id });
+            }
+        }
+    }
     let members = members(content, run);
     let enemy_auras = modifiers::enemies(content, run);
     let combat = run.combat.insert(Combat::default());
@@ -73,9 +89,9 @@ pub(crate) fn fight(ctx: &mut Ctx<'_>, pack: PackKey, kind: Kind) {
     // The run knows what the fight is: a random pack holding a
     // boss-classified creature is still a random encounter (spec 06 §4.1).
     ectx.combat.site = match kind {
-        Kind::Random => WipeSite::Random,
-        Kind::Boss => WipeSite::Boss,
-        Kind::Event => WipeSite::Event,
+        Kind::Random => FightSite::Random,
+        Kind::Boss | Kind::BossNext => FightSite::Boss,
+        Kind::Event => FightSite::Event,
     };
     // A boss sequence goes on with no restore between its packs (§3.4).
     ectx.combat.no_restore = !run.sequence_left.is_empty();

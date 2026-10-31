@@ -16,9 +16,11 @@ use crate::Game;
 use crate::combat::unit::{FightResult, UnitState};
 use crate::events::{Event, EventKind, ResolvedBy};
 use crate::rng::{Rng, Stream};
-use crate::state::{PartyMember, RunOutcome, RunPhase, Tick, Vitals, WipeSite};
+use crate::state::{FightSite, PartyMember, RunOutcome, RunPhase, Tick, Vitals};
 
 const RFC: &str = "dungeon:ragefire_chasm";
+
+mod finish;
 
 fn db() -> Arc<ContentDb> {
     static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
@@ -43,6 +45,7 @@ fn member(spec: &str, level: u8) -> PartyMember {
         traits: Vec::new(),
         vitals: None,
         run_auras: Vec::new(),
+        totals: Default::default(),
     }
 }
 
@@ -67,6 +70,14 @@ fn started(seed: u64, level: u8) -> Game {
 fn start_in(game: &mut Game, level: u8) {
     // Boon slates and events pause the run; the default policy answers.
     game.state.settings.auto_pick = true;
+    // Run end settles into the guild.
+    game.state.guild.get_or_insert_with(|| {
+        crate::state::Guild::new(
+            "Test".into(),
+            idle_content::common::Faction::Horde,
+            Tick::ZERO,
+        )
+    });
     let dungeon = game
         .content
         .key(&DungeonId::new(RFC).unwrap())
@@ -107,7 +118,7 @@ fn walk_only(game: &mut Game) -> (u32, u32, Vec<Event>) {
                 .as_ref()
                 .unwrap()
                 .site
-                == WipeSite::Random
+                == FightSite::Random
             {
                 random += 1;
             }
@@ -355,7 +366,7 @@ fn boss_node_always_fights_its_pack() {
     );
     let run = game.state.run.as_ref().unwrap();
     assert_eq!(run.phase, RunPhase::InCombat);
-    assert_eq!(run.combat.as_ref().unwrap().site, WipeSite::Boss);
+    assert_eq!(run.combat.as_ref().unwrap().site, FightSite::Boss);
     assert_eq!(run.segment_index, 3);
     win_instantly(&mut game);
     game.tick();
@@ -531,7 +542,7 @@ fn boss_sequence_fights_back_to_back_without_restore() {
         assert_eq!(run.sequence_left.len(), left);
         let c = run.combat.as_ref().unwrap();
         assert_eq!(c.units[0].hp, 10, "no restore between packs");
-        assert_eq!(c.site, WipeSite::Boss);
+        assert_eq!(c.site, FightSite::Boss);
         assert_eq!(c.no_restore, !restore);
     }
     win_instantly(&mut game);
@@ -648,8 +659,8 @@ fn the_fight_kind_sets_the_wipe_site() {
         .key(&PackId::new("pack:rfc.oggleflint").unwrap())
         .unwrap();
     for (kind, site) in [
-        (super::encounter::Kind::Random, WipeSite::Random),
-        (super::encounter::Kind::Boss, WipeSite::Boss),
+        (super::encounter::Kind::Random, FightSite::Random),
+        (super::encounter::Kind::Boss, FightSite::Boss),
     ] {
         let mut game = started(5, 15);
         super::encounter::fight(&mut game.ctx(), boss_pack, kind);
@@ -853,7 +864,10 @@ fn rewards_match_the_run_over_real_runs() {
                 _ => None,
             })
             .collect();
-        let bag: Vec<_> = run.loot_bag.iter().map(|i| i.id).collect();
+        // [PROG-051] The bag went to the bank at run end.
+        assert!(run.loot_bag.is_empty());
+        let guild = game.state.guild.as_ref().unwrap();
+        let bag: Vec<_> = guild.bank.items.iter().map(|i| i.id).collect();
         assert_eq!(dropped, bag, "seed {seed}");
         any_loot |= !bag.is_empty();
         let gold: i64 = events
@@ -864,7 +878,11 @@ fn rewards_match_the_run_over_real_runs() {
                 _ => None,
             })
             .sum();
-        assert_eq!(i64::try_from(run.gold_copper).unwrap(), gold, "seed {seed}");
+        assert_eq!(
+            i64::try_from(guild.gold_copper).unwrap(),
+            gold,
+            "seed {seed}"
+        );
         assert!(run.kills > 0);
         let mut by_tick: std::collections::BTreeMap<Tick, Vec<Event>> = Default::default();
         for e in events {

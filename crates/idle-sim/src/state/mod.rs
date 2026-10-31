@@ -13,6 +13,8 @@
 
 mod ids;
 
+use std::collections::BTreeMap;
+
 use idle_content::common::{ChoiceKind, Faction, Rarity};
 use idle_content::id::{
     AuraId, BoonId, DungeonId, EventId, ItemId, LootId, ModifierId, PackId, SpecId, TalentId,
@@ -157,18 +159,53 @@ impl Phase {
     ];
 }
 
-/// The guild (spec 07 §4.1). Heroes, bank, history, and the rest of the
-/// spec's fields arrive with tasks 1.5–1.7.
+/// The guild (spec 07 §4.1). Heroes, unlocks, and pending invites arrive
+/// with tasks 1.6–1.7.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Guild {
     pub(crate) name: String,
     pub(crate) faction: Faction,
+    /// The largest index of `guild_xp_curve` at or below `xp` (`[GUILD-005]`).
     pub(crate) level: u8,
     pub(crate) xp: u64,
     /// Insertion order (spec 07 §3.8).
     pub(crate) roster: Vec<HeroId>,
+    /// Every run's loot bag lands here (`[PROG-051]`).
+    #[serde(default)]
+    pub(crate) bank: Inventory,
     pub(crate) gold_copper: u64,
     pub(crate) founded_tick: Tick,
+    /// Dungeon id → current clear streak (spec 06 §3.9).
+    #[serde(default)]
+    pub(crate) streaks: BTreeMap<DungeonId, u16>,
+    /// Finished runs, oldest first, capped at `history_max` (`[GUILD-030]`).
+    #[serde(default)]
+    pub(crate) history: Vec<RunRecord>,
+    #[serde(default)]
+    pub(crate) totals: GuildTotals,
+}
+
+impl Guild {
+    /// A new guild at level 0 with nothing in it.
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "CreateHero founds the guild (task 1.6.2)")
+    )]
+    pub(crate) fn new(name: String, faction: Faction, founded_tick: Tick) -> Self {
+        Self {
+            name,
+            faction,
+            level: 0,
+            xp: 0,
+            roster: Vec::new(),
+            bank: Inventory::default(),
+            gold_copper: 0,
+            founded_tick,
+            streaks: BTreeMap::new(),
+            history: Vec::new(),
+            totals: GuildTotals::default(),
+        }
+    }
 }
 
 /// Presentation-only look of a hero: plain integers, each checked against
@@ -241,6 +278,15 @@ pub struct Run {
     /// An event fight's `bonus_loot`, rolled only if it is won (spec 06 §4.1).
     #[serde(default)]
     pub(crate) pending_bonus_loot: Option<LootId>,
+    /// Where the current (or last) fight is, for `Wiped { at }`: set when a
+    /// fight starts, kept across a boss sequence's packs, and set to the
+    /// event when an event option is taken (its fight is that event's).
+    #[serde(default)]
+    pub(crate) site: Option<WipeSite>,
+    /// The run passed its clear node: the clear chest and `clear_xp` are
+    /// paid (spec 06 §3.4, ADR-0021).
+    #[serde(default)]
+    pub(crate) cleared: bool,
     /// The fight in progress (spec 02 §4.6), `Some` while `phase` is
     /// `InCombat` and until the reward step drops it. Not serialized yet:
     /// `Unit` holds content keys, which have no serde (`[DOM-031]`); task
@@ -280,6 +326,8 @@ impl Run {
             offer: None,
             outcome_left: Vec::new(),
             pending_bonus_loot: None,
+            site: None,
+            cleared: false,
             combat: None,
         }
     }
@@ -312,6 +360,10 @@ pub struct PartyMember {
     /// after the run's own at combat start.
     #[serde(default)]
     pub(crate) run_auras: Vec<RunAura>,
+    /// Sums over this run's fights (for the run record and, from task
+    /// 1.6.2, the hero's lifetime stats).
+    #[serde(default)]
+    pub(crate) totals: MemberTotals,
 }
 
 /// A run-scoped aura and its stacks (spec 05 `AuraScope::Run`).
@@ -390,8 +442,8 @@ pub enum RunPhase {
     Finished(RunOutcome),
 }
 
-/// How a run ended (spec 06 §3.8).
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+/// How a run ended (spec 06 §3.9).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum RunOutcome {
     Cleared,
@@ -399,14 +451,95 @@ pub enum RunOutcome {
     Abandoned,
 }
 
-/// Where a wipe happened (spec 06 §3.8).
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
+/// Where a wipe happened (spec 06 §4.1): the boss node's first pack (a
+/// sequence wipes as one site, §3.4), the random pack, or the event.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum WipeSite {
+    Boss { pack: PackId },
+    Random { pack: PackId },
+    Event { event: EventId },
+}
+
+/// What kind of fight is on (`Combat.site`): sets the boss offer and the
+/// kind of [`WipeSite`].
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum FightSite {
     Boss,
     #[default]
     Random,
     Event,
+}
+
+/// One finished run in `Guild.history` (spec 06 §4.1), also the summary
+/// `RunFinished` carries (spec 03 §7 `RunSummary`).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct RunRecord {
+    pub run: RunId,
+    pub dungeon: DungeonId,
+    pub outcome: RunOutcome,
+    /// The run passed its clear node (`clear_at_node`, spec 06 §3.4): the
+    /// clear chest rolled. `true` for every `Cleared` run, and for a run
+    /// that wiped or was abandoned in the epilogue after it (ADR-0021).
+    pub cleared: bool,
+    pub duration_ticks: u64,
+    /// Slot order.
+    pub party: Vec<PartyMemberRecord>,
+    pub kills: u32,
+    pub fights: u16,
+    /// Item stacks moved to the bank.
+    pub loot_count: u16,
+    /// Coin moved to the guild.
+    pub gold_copper: u64,
+    /// Guild XP the run gave (spec 07 §3.3).
+    pub guild_xp: u64,
+    /// Boons taken, in order.
+    pub boons: Vec<BoonId>,
+    pub modifier: Option<ModifierId>,
+    /// The hero the invite brought in (spec 07 §3.6, task 1.6.3).
+    pub recruited: Option<HeroId>,
+    pub finished_tick: Tick,
+}
+
+/// One party slot in a [`RunRecord`]: who it was and its sums over the run.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct PartyMemberRecord {
+    pub slot: u8,
+    /// `None` for a random.
+    pub hero: Option<HeroId>,
+    pub spec: SpecId,
+    /// The level at the end of the run.
+    pub level: u8,
+    pub totals: MemberTotals,
+}
+
+/// A party member's sums over the fights of a run (spec 07 §3.9, from each
+/// fight's `CombatEnded` totals): what reached HP, HP restored, deaths.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct MemberTotals {
+    pub damage: u64,
+    pub healing: u64,
+    pub taken: u64,
+    pub deaths: u32,
+}
+
+/// Running sums over every finished run, so capping `history` loses
+/// nothing the UI shows (spec 07 §3.9).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct GuildTotals {
+    pub runs: u32,
+    pub clears: u32,
+    pub wipes: u32,
+    pub abandons: u32,
+    pub kills: u64,
+    pub gold_copper: u64,
+}
+
+/// The guild bank (spec 08 §4.4 `Inventory`): no cap in v1 (§3.8).
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq)]
+pub struct Inventory {
+    pub items: Vec<ItemInstance>,
 }
 
 /// A request for player input (spec 02 §4.12, spec 03 §6). Created only by

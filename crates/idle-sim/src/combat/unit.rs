@@ -22,7 +22,7 @@ use crate::combat::select::Trace;
 use crate::combat::threat::ThreatTable;
 use crate::events::UnitTotals;
 pub use crate::state::Team;
-use crate::state::{Tick, UnitId, WipeSite};
+use crate::state::{FightSite, Tick, UnitId};
 use crate::stats::{StatAdds, StatBlock};
 
 /// `UnitState` (spec 04 §4).
@@ -198,7 +198,7 @@ pub struct Combat {
     /// Where a wipe in this fight is recorded (spec 06 §3.8). `setup::start`
     /// sets `Boss` when a creature is a boss, else `Random`; the run system
     /// sets `Event` for an event fight.
-    pub site: WipeSite,
+    pub site: FightSite,
     /// Set once by the victory/wipe check (spec 04 §3.10); the fight does
     /// not tick after it.
     pub result: Option<FightResult>,

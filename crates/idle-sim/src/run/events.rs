@@ -21,7 +21,9 @@ use crate::combat::setup;
 use crate::events::{EventKind, LootSource};
 use crate::policy;
 use crate::rng::Stream;
-use crate::state::{ChoiceOption, ItemInstance, OptionAction, OptionFacts, Run, RunOffer, Vitals};
+use crate::state::{
+    ChoiceOption, ItemInstance, OptionAction, OptionFacts, Run, RunOffer, Vitals, WipeSite,
+};
 
 use super::rewards::{self, BP};
 use super::{boons, encounter, modifiers};
@@ -158,6 +160,12 @@ pub(crate) fn resolve(ctx: &mut Ctx<'_>, option: u8) {
             outcome: u8::try_from(i).unwrap_or(u8::MAX),
         },
     );
+    if let Some(run) = ctx.state.run.as_mut() {
+        // A fight this outcome starts wipes at this event (spec 06 §4.1).
+        run.site = Some(WipeSite::Event {
+            event: event.clone(),
+        });
+    }
     let mut actions = opt.outcomes[i].actions.clone();
     // The dungeon's `pack_override` replaces the event's fights' packs.
     if let Some(p) = pack_override {

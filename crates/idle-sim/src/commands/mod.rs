@@ -241,7 +241,14 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
         | Command::DestroyItem { .. } => later("1.7.2"),
         Command::PickTalent { .. } => later("1.7.1"),
         Command::ChangeSpec { .. } => later("post-v1 (spec 03 §5)"),
-        Command::AbandonRun | Command::AcknowledgeSummary => later("1.5.4"),
+        Command::AbandonRun => {
+            crate::run::finish::abandon(ctx);
+            Ok(())
+        }
+        Command::AcknowledgeSummary => {
+            crate::run::finish::acknowledge(ctx);
+            Ok(())
+        }
         Command::ResolveChoice {
             choice,
             option,

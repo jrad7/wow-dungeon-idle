@@ -1,0 +1,297 @@
+//! Run end: the clear (spec 06 §3.4 `clear_at_node`), the outcomes and
+//! their settlement (§3.9, ADR-0004, ADR-0021), `AbandonRun` and
+//! `AcknowledgeSummary`. Tags: RUN-015, RUN-016, RUN-017, RUN-019,
+//! RUN-020, PROG-051, GUILD-005, GUILD-006, GUILD-030.
+//!
+//! [`clear`] pays the clear chest and `clear_xp` when the run passes its
+//! clear node. [`settle`] runs once as the run enters `Finished`: the loot
+//! bag and coin to the guild, guild XP, the streak, the `RunRecord`, then
+//! `RunFinished`. The invite (spec 07 §3.6, task 1.6.3), hero lifetime
+//! stats (task 1.6.2), and run-end `TalentPick` choices (task 1.7.1) hook
+//! in after it.
+
+use idle_content::ContentDb;
+use idle_content::run::{DungeonDef, Node};
+
+use crate::Ctx;
+use crate::abilities::EffectCtx;
+use crate::combat::death;
+use crate::combat::unit::{Combat, FightResult, Team};
+use crate::events::{EventKind, LootSource};
+use crate::progression;
+use crate::run::{modifiers, rewards};
+use crate::state::{
+    FightSite, Guild, PartyMember, PartyMemberRecord, Run, RunOutcome, RunPhase, RunRecord,
+    WipeSite,
+};
+
+/// Basis points for 100%.
+const BP: u64 = 10_000;
+
+/// The segment whose node counts as the clear (spec 06 §3.4):
+/// `clear_at_node`, else the last `Boss` node. `None` for a dungeon with
+/// no boss: reaching `Exit` is the clear.
+pub(crate) fn clear_index(def: &DungeonDef) -> Option<u16> {
+    def.clear_at_node.or_else(|| {
+        def.segments
+            .iter()
+            .rposition(|s| matches!(s.node, Some(Node::Boss(_))))
+            .and_then(|i| u16::try_from(i).ok())
+    })
+}
+
+/// The run passes its clear node (once): `DungeonCleared`, then each
+/// member's `clear_xp` (gray rule against the dungeon's max level, the
+/// run's XP multiplier), then the clear chest into the loot bag and its
+/// coin (`[RUN-016]`, `[PROG-051]`), in the reward phase's order
+/// (`[RUN-008]`). `RewardMod`s count like on any other drop.
+pub(crate) fn clear(ctx: &mut Ctx<'_>) {
+    let content = ctx.content;
+    let now = ctx.state.tick;
+    let Some(run) = ctx.state.run.as_mut() else {
+        return;
+    };
+    if run.cleared {
+        return;
+    }
+    run.cleared = true;
+    let Some(def) = content.by_id(&run.dungeon) else {
+        return;
+    };
+    ctx.events.emit(
+        now,
+        EventKind::DungeonCleared {
+            dungeon: def.id.as_str().to_owned(),
+        },
+    );
+    let m = modifiers::rewards(content, run);
+    let t = &content.tuning().progression;
+    for (slot, member) in run.party.iter_mut().enumerate() {
+        let slot = u8::try_from(slot).expect("party of 5");
+        let xp = progression::clear_xp(t, member.level, def.level_range[1], def.clear_xp, m.xp_bp);
+        progression::award(ctx.events, now, t, slot, member, xp);
+    }
+    if let Some(key) = content.key(&def.clear_loot) {
+        let from = LootSource::Chest {
+            table: def.clear_loot.as_str().to_owned(),
+        };
+        let coin = rewards::drop_table(ctx, key, m.loot_bp, m.coin_bp, &from);
+        rewards::gold(ctx, coin);
+    }
+}
+
+/// Adds a fight's party totals to each member's run totals.
+pub(crate) fn tally(party: &mut [PartyMember], combat: &Combat) {
+    let heroes = combat.units.iter().filter(|u| u.team == Team::Party);
+    for (member, unit) in party.iter_mut().zip(heroes) {
+        let t = &mut member.totals;
+        t.damage = t.damage.saturating_add(unit.totals.damage);
+        t.healing = t.healing.saturating_add(unit.totals.healing);
+        t.taken = t.taken.saturating_add(unit.totals.taken);
+        t.deaths = t.deaths.saturating_add(unit.totals.deaths);
+    }
+}
+
+/// Where the fight in progress wipes (spec 06 §4.1): the run's
+/// [`Run::site`], else (a fight built outside the walk) its pack by the
+/// fight's kind.
+pub(crate) fn wipe_site(content: &ContentDb, run: &Run) -> Option<WipeSite> {
+    if run.site.is_some() {
+        return run.site.clone();
+    }
+    let combat = run.combat.as_ref()?;
+    let pack = content.get(combat.pack?).id.clone();
+    Some(match combat.site {
+        FightSite::Boss => WipeSite::Boss { pack },
+        FightSite::Random | FightSite::Event => WipeSite::Random { pack },
+    })
+}
+
+/// `AbandonRun` (`[RUN-019]`): a fight in progress ends at once as a wipe
+/// (`CombatEnded`, end-of-combat triggers), a pending run choice is
+/// dropped, and the run settles as `Abandoned`, which pays like a wipe
+/// (ADR-0004).
+pub(crate) fn abandon(ctx: &mut Ctx<'_>) {
+    let state = &mut *ctx.state;
+    let Some(run) = state.run.as_mut() else {
+        return;
+    };
+    if let Some(combat) = run.combat.as_mut()
+        && combat.result.is_none()
+    {
+        let mut ectx = EffectCtx {
+            content: ctx.content,
+            combat,
+            rng: &mut state.rng,
+            events: ctx.events,
+            now: state.tick,
+        };
+        // An unsupported effect in an end trigger ends only that step.
+        let _ = death::finish(&mut ectx, FightResult::Wipe);
+    }
+    settle(ctx, RunOutcome::Abandoned);
+}
+
+/// `AcknowledgeSummary` (`[RUN-017]`; the command matrix refuses it while
+/// a choice is pending): the run is gone, randoms with it.
+pub(crate) fn acknowledge(ctx: &mut Ctx<'_>) {
+    ctx.state.run = None;
+}
+
+/// The run ends with `outcome` (spec 06 §3.9): whatever was still in
+/// flight is dropped (offer, queued outcome, bonus loot, sequence, a
+/// pending run choice), the last fight's totals counted; then, in order,
+/// the loot bag to the bank and coin to the guild (always, `[RUN-015]`,
+/// `[PROG-051]`), guild XP (`clear_guild_xp` if the run passed its clear,
+/// else `wipe_guild_xp`, × the modifier's `reward_mult_bp`,
+/// `[GUILD-006]`), the streak (+1 on a clear, else 0), the `RunRecord`
+/// (`[RUN-020]`, `[GUILD-030]`), and `RunFinished`. No guild (a test
+/// harness) skips the guild's part.
+pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
+    let content = ctx.content;
+    let now = ctx.state.tick;
+    let Some(run) = ctx.state.run.as_mut() else {
+        return;
+    };
+    run.offer = None;
+    run.outcome_left.clear();
+    run.pending_bonus_loot = None;
+    run.sequence_left.clear();
+    run.at_node = false;
+    if let Some(combat) = run.combat.take() {
+        tally(&mut run.party, &combat);
+    }
+    run.phase = RunPhase::Finished(outcome.clone());
+    // Only a run choice can be pending during a run (hub choices wait in
+    // the hub); it goes with the run.
+    ctx.state.pending_choice = None;
+
+    let items = std::mem::take(&mut run.loot_bag);
+    let coin = std::mem::take(&mut run.gold_copper);
+    let def = content.by_id(&run.dungeon);
+    let base_xp = def.map_or(0, |d| {
+        if run.cleared {
+            d.clear_guild_xp
+        } else {
+            d.wipe_guild_xp
+        }
+    });
+    let reward_bp = run
+        .modifier
+        .as_ref()
+        .and_then(|m| content.by_id(m))
+        .map_or(10_000, |m| m.reward_mult_bp);
+    let guild_xp = u64::from(base_xp).saturating_mul(u64::from(reward_bp)) / BP;
+    let record = RunRecord {
+        run: run.id,
+        dungeon: run.dungeon.clone(),
+        outcome: outcome.clone(),
+        cleared: run.cleared,
+        duration_ticks: now.since(run.started_tick),
+        party: run
+            .party
+            .iter()
+            .enumerate()
+            .map(|(slot, m)| PartyMemberRecord {
+                slot: u8::try_from(slot).unwrap_or(u8::MAX),
+                hero: m.hero,
+                spec: m.spec.clone(),
+                level: m.level,
+                totals: m.totals,
+            })
+            .collect(),
+        kills: run.kills,
+        fights: run.fights,
+        loot_count: u16::try_from(items.len()).unwrap_or(u16::MAX),
+        gold_copper: coin,
+        guild_xp: if ctx.state.guild.is_some() {
+            guild_xp
+        } else {
+            0
+        },
+        boons: run.boons_taken.iter().map(|b| b.boon.clone()).collect(),
+        modifier: run.modifier.clone(),
+        recruited: None,
+        finished_tick: now,
+    };
+
+    if let Some(guild) = ctx.state.guild.as_mut() {
+        guild.bank.items.extend(items);
+        guild.gold_copper = guild.gold_copper.saturating_add(coin);
+        award_guild_xp(content, ctx.events, now, guild, guild_xp);
+        let streak = guild.streaks.entry(record.dungeon.clone()).or_insert(0);
+        *streak = if record.cleared {
+            streak.saturating_add(1)
+        } else {
+            0
+        };
+        let totals = &mut guild.totals;
+        totals.runs = totals.runs.saturating_add(1);
+        match outcome {
+            RunOutcome::Cleared => totals.clears = totals.clears.saturating_add(1),
+            RunOutcome::Wiped { .. } => totals.wipes = totals.wipes.saturating_add(1),
+            RunOutcome::Abandoned => totals.abandons = totals.abandons.saturating_add(1),
+        }
+        totals.kills = totals.kills.saturating_add(u64::from(record.kills));
+        totals.gold_copper = totals.gold_copper.saturating_add(coin);
+        guild.history.push(record.clone());
+        let cap = usize::from(content.tuning().guild.history_max);
+        if guild.history.len() > cap {
+            let excess = guild.history.len() - cap;
+            guild.history.drain(..excess);
+        }
+    }
+    ctx.events.emit(
+        now,
+        EventKind::RunFinished {
+            outcome,
+            summary: record,
+        },
+    );
+    // Cleared: the Invite choice comes here, after `RunFinished` (spec 07
+    // §3.6, task 1.6.3); run-end `TalentPick` choices before it (task 1.7.1).
+}
+
+/// Adds guild XP (`GuildXpGained`) and raises the level to the largest
+/// index of `guild_xp_curve` at or below the total (`[GUILD-005]`), one
+/// `GuildLevelUp` per level.
+fn award_guild_xp(
+    content: &ContentDb,
+    events: &mut crate::events::EventBuffer,
+    now: crate::state::Tick,
+    guild: &mut Guild,
+    amount: u64,
+) {
+    if amount == 0 {
+        return;
+    }
+    guild.xp = guild.xp.saturating_add(amount);
+    events.emit(
+        now,
+        EventKind::GuildXpGained {
+            amount,
+            xp: guild.xp,
+        },
+    );
+    let t = &content.tuning().guild;
+    let level = t
+        .guild_xp_curve
+        .iter()
+        .rposition(|&need| need <= guild.xp)
+        .and_then(|i| u8::try_from(i).ok())
+        .unwrap_or(0);
+    while guild.level < level {
+        guild.level += 1;
+        let roster_cap = t
+            .roster_cap_base
+            .saturating_add(guild.level)
+            .min(t.roster_cap_max);
+        events.emit(
+            now,
+            EventKind::GuildLevelUp {
+                level: guild.level,
+                roster_cap,
+            },
+        );
+    }
+}

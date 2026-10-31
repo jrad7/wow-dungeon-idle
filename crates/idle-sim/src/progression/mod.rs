@@ -38,19 +38,7 @@ pub(crate) fn kill_xp(
 ) -> u64 {
     let base = u64::from(t.xp_base_flat)
         .saturating_add(u64::from(t.xp_base_per_level) * u64::from(creature_level));
-    let diff = i64::from(hero_level) - i64::from(creature_level);
-    let (soft, hard) = (
-        i64::from(t.gray_soft_threshold),
-        i64::from(t.gray_hard_threshold),
-    );
-    let scale_bp = if diff <= soft {
-        BP
-    } else if diff > hard {
-        0
-    } else {
-        // soft < diff <= hard, so hard > soft.
-        u64::try_from(10_000 * (hard - diff) / (hard - soft)).unwrap_or(0)
-    };
+    let scale_bp = gray_scale_bp(t, hero_level, creature_level);
     let class_bp = match class {
         Classification::Normal => BP,
         Classification::Elite => u64::from(t.elite_mult_bp),
@@ -65,6 +53,39 @@ pub(crate) fn kill_xp(
         ),
         u64::from(run_mult_bp),
     )
+}
+
+/// The gray rule (spec 08 §3.1): 100% up to `gray_soft_threshold` levels
+/// above `level`, 0 past `gray_hard_threshold`, linear between; in bp.
+fn gray_scale_bp(t: &ProgressionTuning, hero_level: u8, level: u8) -> u64 {
+    let diff = i64::from(hero_level) - i64::from(level);
+    let (soft, hard) = (
+        i64::from(t.gray_soft_threshold),
+        i64::from(t.gray_hard_threshold),
+    );
+    if diff <= soft {
+        BP
+    } else if diff > hard {
+        0
+    } else {
+        // soft < diff <= hard, so hard > soft.
+        u64::try_from(10_000 * (hard - diff) / (hard - soft)).unwrap_or(0)
+    }
+}
+
+/// The clear chest's XP for one hero (spec 08 §3.1): the dungeon's flat
+/// `clear_xp` under the gray rule against the dungeon's max level, then
+/// the run's XP multiplier, truncating at each step.
+pub(crate) fn clear_xp(
+    t: &ProgressionTuning,
+    hero_level: u8,
+    dungeon_max_level: u8,
+    clear_xp: u32,
+    run_mult_bp: u32,
+) -> u64 {
+    let scaled =
+        u64::from(clear_xp).saturating_mul(gray_scale_bp(t, hero_level, dungeon_max_level)) / BP;
+    scaled.saturating_mul(u64::from(run_mult_bp)) / BP
 }
 
 /// What [`gain`] did to a member.
@@ -144,13 +165,6 @@ pub(crate) fn award_kills(
 /// the first level crossed with the whole amount (or `level_up: None`),
 /// one more `XpGained { amount: 0 }` per further level, each followed by
 /// `TalentTierUnlocked` when that level is a tier.
-#[cfg_attr(
-    not(test),
-    allow(
-        dead_code,
-        reason = "the clear chest's `clear_xp` uses it (task 1.5.4)"
-    )
-)]
 pub(crate) fn award(
     events: &mut EventBuffer,
     now: Tick,

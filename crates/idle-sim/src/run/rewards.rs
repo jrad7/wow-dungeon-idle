@@ -11,8 +11,8 @@ use crate::events::{EventKind, LootSource};
 use crate::loot;
 use crate::progression;
 use crate::rng::Stream;
-use crate::run::{boons, encounter, events, modifiers};
-use crate::state::{ItemInstance, PartyMember, Vitals, WipeSite};
+use crate::run::{boons, encounter, events, finish, modifiers};
+use crate::state::{FightSite, ItemInstance, PartyMember, Vitals};
 
 /// Basis points for 100%.
 pub(crate) const BP: u32 = 10_000;
@@ -37,13 +37,14 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
         return;
     };
     carry(&mut run.party, &combat);
+    finish::tally(&mut run.party, &combat);
     if !run.sequence_left.is_empty() {
         let pack = run.sequence_left.remove(0);
         let pack = ctx.content.key(&pack).expect("validated: boss pack");
-        encounter::fight(ctx, pack, encounter::Kind::Boss);
+        encounter::fight(ctx, pack, encounter::Kind::BossNext);
         return;
     }
-    if offer_step(ctx, combat.site == WipeSite::Boss) {
+    if offer_step(ctx, combat.site == FightSite::Boss) {
         return;
     }
     super::proceed(ctx);

@@ -106,7 +106,14 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
         roster,
         run,
         combat: None,
-        inventory: InventoryView::default(),
+        inventory: InventoryView {
+            items: state
+                .guild
+                .iter()
+                .flat_map(|g| &g.bank.items)
+                .map(|i| i.id)
+                .collect(),
+        },
         pending_choice: state.pending_choice.clone(),
         settings: state.settings.clone(),
     }
