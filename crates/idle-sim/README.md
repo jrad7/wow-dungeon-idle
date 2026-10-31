@@ -33,8 +33,9 @@ run, guild, progression, loot, policy, offline, save).
   (`[DOM-031]`).
 - `commands` — `Command` (spec 03 §5, serde, externally tagged like the
   golden files), `CommandKind`, `valid_phases` (the `[SIM-031]` matrix),
-  `CommandError`. Settings commands work; the rest pass the matrix and
-  return `NotYetImplemented { task }` until their backlog task.
+  `CommandError`. Commands whose system has not landed (equip, sell,
+  talents, `ChangeSpec`) pass the matrix and return `NotYetImplemented
+  { task }` until their backlog task.
 - `events` — `Event { tick, seq, kind }`, `EventKind` (grows per system,
   `[SIM-052]`), `EventBuffer::emit` (stamps tick + seq); crate-private
   `mark`/`coalesce` merge one tick's repeated `Damage`/`Heal` per
@@ -58,10 +59,11 @@ run, guild, progression, loot, policy, offline, save).
   emits `ChoiceRequested`. `ResolveChoice` (player) and tick step 2
   (auto-pick) both end in `policy::resolve`: `ChoiceResolved { by }`, then
   the kind's resolver from `policy/resolve.rs` (`BoonPick`,
-  `EventDecision`, `Vendor` are `run`'s, task 1.5.3; the rest are
-  placeholders until 1.6.2, 1.6.3, 1.7.1 that reject payloads and resume a
-  paused run to `Walking`). `policy::facts.gold_copper` is the run's coin
-  during a run. `decide(rules, choice, facts)` interprets `PolicyRule`s
+  `EventDecision`, `Vendor` are `run`'s, task 1.5.3; `StarterTrait` is
+  `guild::creation`'s, task 1.6.2; the rest are placeholders until 1.6.3,
+  1.7.1 that reject payloads and resume a paused run to `Walking`).
+  `policy::facts.gold_copper` is the run's coin during a run;
+  `roster_full` is roster size ≥ `Guild::roster_cap`. `decide(rules, choice, facts)` interprets `PolicyRule`s
   (`[SIM-040]`): rules come from `Settings.policy` for the kinds the player
   set, otherwise from content `policy_defaults.json` (`rules_for`).
   Options carry `OptionFacts` (action, tags, category, risk, weight, gold
@@ -223,10 +225,11 @@ run, guild, progression, loot, policy, offline, save).
   `Guild.totals`, then `RunFinished { outcome, summary }`
   (`[RUN-015]`, `[RUN-016]`, `[RUN-020]`); `abandon` ends a fight in
   progress as a wipe then settles `Abandoned` (`[RUN-019]`);
-  `acknowledge` drops the run (`[RUN-017]`). The invite (1.6.3), hero
-  lifetime stats (1.6.2), and run-end `TalentPick` (1.7.1) hook in after
-  `RunFinished`; `settle` writes each guild member's level, XP and talents
-  back to its roster hero. `Run.party` is `Vec<PartyMember>` (`hero: Hero`,
+  `acknowledge` drops the run (`[RUN-017]`). The invite (1.6.3) and
+  run-end `TalentPick` (1.7.1) hook in after `RunFinished`; `settle`
+  writes each guild member's level, XP and talents back to its roster hero
+  and adds the run to its `Hero.lifetime` (runs, clears on `Cleared`, the
+  party's kills, its own damage/healing/taken/deaths; spec 07 §3.9). `Run.party` is `Vec<PartyMember>` (`hero: Hero`,
   an owned copy, `is_guild`, `guild_hero()`, vitals, run auras, totals;
   task 1.6.1). `policy::facts` fills
   `party_roles` and `party_avg_hp_bp` from it.
@@ -275,6 +278,20 @@ run, guild, progression, loot, policy, offline, save).
   appearance, `Origin`, `HeroStats`); `Guild.heroes`. Tests:
   `src/guild/tests.rs` (10 000 parties, seed-1 pin in `golden_seed1.txt`,
   name exhaustion, rarity aura, `StartRun`).
+- `guild::creation`, `guild::roster` (task 1.6.2) — spec 07 §3.2, §3.3,
+  §3.8. `CreateHero` validates race/class/spec (`ClassNotAllowed`,
+  `SpecNotOfClass`), the name (`name_rules`, `InvalidName`) and appearance
+  (`InvalidAppearance`), then founds `"<Name>'s Company"` with the race's
+  faction and a `Created`, Rare hero at `starting_level` (racial, pending
+  talent tiers, a Rare starter kit stamped run 0), emits `HeroCreated`,
+  and asks `StarterTrait` over up to 3 `common` traits (filter, weight,
+  no replacement, `hero_gen`); the slate is `Guild.offer:
+  HubOffer::StarterTrait`; resolving emits `TraitGained`. `level_for` /
+  `roster_cap` (`[GUILD-005]`, also `Guild::roster_cap`, the snapshot's
+  `GuildView.roster_cap`). `DismissHero` (`CannotDismissCreated`, items
+  to the bank, `HeroDismissed`); `RenameGuild` (`guild_name_rules`,
+  `GuildRenamed`). The snapshot's `HeroView` lists the roster heroes.
+  Tests: `src/guild/roster_tests.rs`.
 - `hash` — `Digest` (`blake3:<hex>`), `canonical_json`, `digest`,
   `event_hash` (`[TEST-020]`).
 

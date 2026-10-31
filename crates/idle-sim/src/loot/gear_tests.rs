@@ -14,7 +14,7 @@ use super::{GearFor, can_equip, roll_random_gear, score};
 use crate::rng::Rng;
 use crate::state::{IdCounters, RunId, Tick};
 
-fn db() -> Arc<ContentDb> {
+pub(crate) fn db() -> Arc<ContentDb> {
     static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
     DB.get_or_init(|| {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));

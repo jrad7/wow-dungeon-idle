@@ -83,6 +83,29 @@ pub enum EventKind {
         level: u8,
         roster_cap: u8,
     },
+    // hub (spec 07 §4.8, task 1.6.2)
+    /// `CreateHero` founded the guild with this hero (`StarterTrait`
+    /// follows when the slate has traits).
+    HeroCreated {
+        hero: HeroId,
+        name: String,
+        guild: String,
+    },
+    /// A non-created hero left the roster; its equipped items went to the
+    /// bank (`[GUILD-026]`).
+    HeroDismissed {
+        hero: HeroId,
+        items: Vec<ItemInstanceId>,
+    },
+    GuildRenamed {
+        name: String,
+    },
+    /// A hero gained a trait outside generation (the created hero's
+    /// `StarterTrait` pick, spec 07 §3.2).
+    TraitGained {
+        hero: HeroId,
+        r#trait: String,
+    },
     // combat: the fight's frame (spec 04 §3.4, §3.11, task 1.4.1)
     /// Ids are content id strings (`[DOM-031]`).
     CombatStarted {

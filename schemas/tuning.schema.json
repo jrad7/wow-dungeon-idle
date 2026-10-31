@@ -655,6 +655,10 @@
             "desired_roles": {
               "$ref": "#/$defs/RoleTable3"
             },
+            "guild_name_rules": {
+              "description": "Guild name length bounds (`RenameGuild`, spec 07 §3.8).",
+              "$ref": "#/$defs/NameRules"
+            },
             "guild_xp_curve": {
               "description": "Cumulative guild XP per level, starting at 0.",
               "type": "array",
@@ -761,7 +765,8 @@
             "pending_invites_max",
             "desired_roles",
             "history_max",
-            "name_rules"
+            "name_rules",
+            "guild_name_rules"
           ]
         },
         {

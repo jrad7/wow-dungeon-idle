@@ -115,7 +115,21 @@ pub struct NamesDef {
     pub notes: Option<String>,
 }
 
-/// Hero/guild name rules (spec 07 §3.2, `[GUILD-002]`): `rules.min..=max`
+/// Guild name rules (spec 07 §3.8 `RenameGuild`, `[GUILD-002]`):
+/// `rules.min..=max` characters in all, words separated by single spaces
+/// (none at either end), each word a valid hero name of any length (letters
+/// plus at most one `'` or `-`, never at its ends).
+pub fn is_valid_guild_name(name: &str, rules: &NameRules) -> bool {
+    let len = name.chars().count();
+    let word = NameRules {
+        min: 1,
+        max: u8::MAX,
+    };
+    (usize::from(rules.min)..=usize::from(rules.max)).contains(&len)
+        && name.split(' ').all(|w| is_valid_name(w, &word))
+}
+
+/// Hero name rules (spec 07 §3.2, `[GUILD-002]`): `rules.min..=max`
 /// characters, letters only plus at most one `'` or `-`, never at either end.
 pub fn is_valid_name(name: &str, rules: &NameRules) -> bool {
     let chars: Vec<char> = name.chars().collect();
@@ -126,4 +140,59 @@ pub fn is_valid_name(name: &str, rules: &NameRules) -> bool {
         && chars.iter().filter(|c| punct(c)).count() <= 1
         && !chars.first().is_some_and(punct)
         && !chars.last().is_some_and(punct)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // [GUILD-002] hero names: length, letters, one `'` or `-` inside.
+    #[test]
+    fn hero_name_rule() {
+        let r = NameRules { min: 2, max: 12 };
+        for ok in ["Al", "Thrall", "Zul'jin", "Mo-ra", "Élise", "Abcdefghijkl"] {
+            assert!(is_valid_name(ok, &r), "{ok}");
+        }
+        for bad in [
+            "A",
+            "Abcdefghijklm",
+            "Zul'ji'n",
+            "Mo-r'a",
+            "'Ana",
+            "Ana-",
+            "Ana Bell",
+            "R2d2",
+            "Ana!",
+            "",
+        ] {
+            assert!(!is_valid_name(bad, &r), "{bad}");
+        }
+    }
+
+    // [GUILD-002] guild names: 3-24 characters, single spaces between
+    // words, each word letters with at most one `'` or `-` inside it.
+    #[test]
+    fn guild_name_rule() {
+        let r = NameRules { min: 3, max: 24 };
+        for ok in [
+            "Grom's Company",
+            "Abc",
+            "The Iron-Hearted Few",
+            "Zul'jin Band",
+        ] {
+            assert!(is_valid_guild_name(ok, &r), "{ok}");
+        }
+        for bad in [
+            "Ab",
+            "A Very Long Guild Name Here",
+            " Lead",
+            "Trail ",
+            "Two  Spaces",
+            "O'neil's Band",
+            "Guild 7",
+            "Co.",
+        ] {
+            assert!(!is_valid_guild_name(bad, &r), "{bad}");
+        }
+    }
 }

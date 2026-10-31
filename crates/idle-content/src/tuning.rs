@@ -115,6 +115,8 @@ pub struct GuildTuning {
     pub desired_roles: RoleTable<u8>,
     pub history_max: u16,
     pub name_rules: NameRules,
+    /// Guild name length bounds (`RenameGuild`, spec 07 §3.8).
+    pub guild_name_rules: NameRules,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

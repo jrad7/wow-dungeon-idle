@@ -1417,6 +1417,14 @@ impl V<'_> {
                     format!("must be >= {ROSTER_CAP_BASE_MIN}"),
                 );
             }
+            for (field, r) in [
+                ("name_rules", &g.name_rules),
+                ("guild_name_rules", &g.guild_name_rules),
+            ] {
+                if r.min == 0 || r.min > r.max {
+                    self.err(id, f(field), "must have 1 <= min <= max");
+                }
+            }
             self.rarity_auras(&g.rarity_stat_mult_bp);
         }
         if let Some(r) = &tu.run {

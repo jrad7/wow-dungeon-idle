@@ -6,9 +6,8 @@
 //! [`clear`] pays the clear chest and `clear_xp` when the run passes its
 //! clear node. [`settle`] runs once as the run enters `Finished`: the loot
 //! bag and coin to the guild, guild XP, the streak, the `RunRecord`, then
-//! `RunFinished`. The invite (spec 07 §3.6, task 1.6.3), hero lifetime
-//! stats (task 1.6.2), and run-end `TalentPick` choices (task 1.7.1) hook
-//! in after it.
+//! `RunFinished`. The invite (spec 07 §3.6, task 1.6.3) and run-end
+//! `TalentPick` choices (task 1.7.1) hook in after it.
 
 use idle_content::ContentDb;
 use idle_content::run::{DungeonDef, Node};
@@ -18,11 +17,12 @@ use crate::abilities::EffectCtx;
 use crate::combat::death;
 use crate::combat::unit::{Combat, FightResult, Team};
 use crate::events::{EventKind, LootSource};
+use crate::guild::roster;
 use crate::progression;
 use crate::run::{modifiers, rewards};
 use crate::state::{
-    FightSite, Guild, PartyMember, PartyMemberRecord, Run, RunOutcome, RunPhase, RunRecord,
-    WipeSite,
+    FightSite, Guild, HeroStats, PartyMember, PartyMemberRecord, Run, RunOutcome, RunPhase,
+    RunRecord, WipeSite,
 };
 
 /// Basis points for 100%.
@@ -152,7 +152,8 @@ pub(crate) fn acknowledge(ctx: &mut Ctx<'_>) {
 /// else `wipe_guild_xp`, × the modifier's `reward_mult_bp`,
 /// `[GUILD-006]`), the streak (+1 on a clear, else 0), the `RunRecord`
 /// (`[RUN-020]`, `[GUILD-030]`), each guild member's level, XP and
-/// talents written back to its roster hero, and `RunFinished`. No guild (a test
+/// talents written back to its roster hero with the run added to its
+/// lifetime stats, and `RunFinished`. No guild (a test
 /// harness) skips the guild's part.
 pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
     let content = ctx.content;
@@ -224,7 +225,7 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
 
     if let Some(guild) = ctx.state.guild.as_mut() {
         // A guild member's progression goes back to its roster hero (spec
-        // 02 §4.4); lifetime stats arrive with task 1.6.2.
+        // 02 §4.4), and the run adds to its lifetime stats (spec 07 §3.9).
         for m in &run.party {
             if let Some(h) = m.guild_hero().and_then(|id| guild.heroes.get_mut(&id)) {
                 h.level = m.hero.level;
@@ -232,6 +233,7 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
                 h.talents.clone_from(&m.hero.talents);
                 h.pending_talent_tiers
                     .clone_from(&m.hero.pending_talent_tiers);
+                add_lifetime(&mut h.lifetime, m, &outcome, run.kills);
             }
         }
         guild.bank.items.extend(items);
@@ -292,18 +294,10 @@ fn award_guild_xp(
         },
     );
     let t = &content.tuning().guild;
-    let level = t
-        .guild_xp_curve
-        .iter()
-        .rposition(|&need| need <= guild.xp)
-        .and_then(|i| u8::try_from(i).ok())
-        .unwrap_or(0);
+    let level = roster::level_for(t, guild.xp);
     while guild.level < level {
         guild.level += 1;
-        let roster_cap = t
-            .roster_cap_base
-            .saturating_add(guild.level)
-            .min(t.roster_cap_max);
+        let roster_cap = guild.roster_cap(t);
         events.emit(
             now,
             EventKind::GuildLevelUp {
@@ -312,4 +306,20 @@ fn award_guild_xp(
             },
         );
     }
+}
+
+/// One run added to a guild member's lifetime stats (spec 07 §3.9): a run,
+/// a clear when the outcome is `Cleared` (as `GuildTotals.clears`), the
+/// run's kills (the party's, each member's share is the whole), and the
+/// member's sums over the run's fights.
+fn add_lifetime(l: &mut HeroStats, m: &PartyMember, outcome: &RunOutcome, kills: u32) {
+    l.runs = l.runs.saturating_add(1);
+    if *outcome == RunOutcome::Cleared {
+        l.clears = l.clears.saturating_add(1);
+    }
+    l.kills = l.kills.saturating_add(u64::from(kills));
+    l.deaths = l.deaths.saturating_add(m.totals.deaths);
+    l.damage_done = l.damage_done.saturating_add(m.totals.damage);
+    l.healing_done = l.healing_done.saturating_add(m.totals.healing);
+    l.damage_taken = l.damage_taken.saturating_add(m.totals.taken);
 }

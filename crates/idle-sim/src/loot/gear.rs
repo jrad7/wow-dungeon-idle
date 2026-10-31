@@ -236,4 +236,4 @@ pub(crate) fn roll_random_gear(
 
 #[cfg(test)]
 #[path = "gear_tests.rs"]
-mod tests;
+pub(crate) mod tests;

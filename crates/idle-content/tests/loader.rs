@@ -667,3 +667,21 @@ fn tuning_errors_name_the_pack_once() {
         "error: base/tuning/save.json: tuning:save: missing tuning table"
     );
 }
+
+// Spec 07 §4.6: name length bounds must be usable (1 <= min <= max).
+#[test]
+fn name_rules_must_be_ordered() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "tuning/guild.json", |v| {
+        let g = &mut v["items"][0];
+        g["name_rules"] = serde_json::json!({ "min": 0, "max": 12 });
+        g["guild_name_rules"] = serde_json::json!({ "min": 25, "max": 24 });
+    });
+    assert_eq!(
+        errors_of(load_files(&files)),
+        [
+            "error: tuning/guild.json: tuning:guild: name_rules: must have 1 <= min <= max",
+            "error: tuning/guild.json: tuning:guild: guild_name_rules: must have 1 <= min <= max",
+        ]
+    );
+}

@@ -2,15 +2,16 @@
 //!
 //! Views are flat, cheap, and carry display strings resolved from content,
 //! so UI never reads `GameState` (spec 01 §8). Task 1.2.1 builds the frame;
-//! each system fills its view as it lands (roster 1.6, run 1.5, combat 1.4,
+//! each system fills its view as it lands (roster 1.6.2, run 1.5, combat 1.4,
 //! inventory 1.7).
 
 use idle_content::ContentDb;
-use idle_content::common::Faction;
+use idle_content::common::{Faction, Rarity};
 use serde::Serialize;
 
 use crate::state::{
-    Choice, GameState, HeroId, ItemInstanceId, Phase, RunId, RunPhase, Settings, Tick,
+    Choice, GameState, HeroId, HeroStats, ItemInstanceId, Origin, Phase, RunId, RunPhase, Settings,
+    Tick,
 };
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -34,12 +35,28 @@ pub struct GuildView {
     pub level: u8,
     pub xp: u64,
     pub gold_copper: u64,
+    /// `min(roster_cap_base + level, roster_cap_max)` (`[GUILD-005]`).
+    pub roster_cap: u8,
 }
 
-/// A roster hero (task 1.6.2 adds name, class, level, traits, …).
+/// A roster hero, in roster order (spec 07 §3.8). Content ids as strings;
+/// gear and talents arrive with tasks 1.7.1–1.7.2.
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct HeroView {
     pub id: HeroId,
+    pub name: String,
+    pub race: String,
+    pub class: String,
+    pub spec: String,
+    pub level: u8,
+    pub xp: u64,
+    pub rarity: Rarity,
+    /// The racial first.
+    pub traits: Vec<String>,
+    pub origin: Origin,
+    /// `false` for the created hero (`[GUILD-004]`).
+    pub dismissable: bool,
+    pub lifetime: HeroStats,
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -76,12 +93,26 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
         level: g.level,
         xp: g.xp,
         gold_copper: g.gold_copper,
+        roster_cap: g.roster_cap(&content.tuning().guild),
     });
     let roster = state
         .guild
         .iter()
-        .flat_map(|g| &g.roster)
-        .map(|&id| HeroView { id })
+        .flat_map(|g| g.roster.iter().filter_map(|id| g.heroes.get(id)))
+        .map(|h| HeroView {
+            id: h.id,
+            name: h.name.clone(),
+            race: h.race.as_str().to_owned(),
+            class: h.class.as_str().to_owned(),
+            spec: h.spec.as_str().to_owned(),
+            level: h.level,
+            xp: h.xp,
+            rarity: h.rarity,
+            traits: h.traits.iter().map(|t| t.as_str().to_owned()).collect(),
+            origin: h.origin,
+            dismissable: h.origin != Origin::Created,
+            lifetime: h.lifetime,
+        })
         .collect();
     let run = state.run.as_ref().map(|r| RunView {
         id: r.id,

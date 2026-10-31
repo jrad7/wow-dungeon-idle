@@ -79,7 +79,8 @@ pub(crate) fn rules_for<'a>(
 }
 
 /// The game-side policy facts. Each system fills its part as it lands: the
-/// party (task 1.5.1), the roster cap (1.6.2), the offline flag (1.8.2).
+/// party (task 1.5.1), `roster_full` (roster size at or above the cap,
+/// 1.6.2), the offline flag (1.8.2).
 /// The balance an option's gold cost is paid from is the run's coin during
 /// a run (event costs and the vendor spend it, spec 06 §3.7), else the
 /// guild's.
@@ -97,6 +98,10 @@ pub(crate) fn facts(content: &ContentDb, state: &GameState) -> DecisionFacts {
                 .collect()
         }),
         party_avg_hp_bp: run.map(|r| party_avg_hp_bp(&r.party)),
+        roster_full: state
+            .guild
+            .as_ref()
+            .is_some_and(|g| g.roster.len() >= usize::from(g.roster_cap(&content.tuning().guild))),
         ..DecisionFacts::default()
     }
 }

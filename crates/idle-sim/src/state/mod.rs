@@ -18,10 +18,11 @@ use std::collections::BTreeMap;
 
 use idle_content::common::{ChoiceKind, Faction, Rarity};
 use idle_content::id::{
-    AuraId, BoonId, DungeonId, EventId, ItemId, LootId, ModifierId, PackId, SpecId,
+    AuraId, BoonId, DungeonId, EventId, ItemId, LootId, ModifierId, PackId, SpecId, TraitId,
 };
 use idle_content::policy::PolicyRule;
 use idle_content::run::{BoonCategory, Outcome, Risk};
+use idle_content::tuning::GuildTuning;
 use serde::{Deserialize, Serialize};
 
 use crate::rng::Rng;
@@ -160,8 +161,8 @@ impl Phase {
     ];
 }
 
-/// The guild (spec 07 §4.1). Heroes, unlocks, and pending invites arrive
-/// with tasks 1.6–1.7.
+/// The guild (spec 07 §4.1), founded by `CreateHero`. Unlocks and pending
+/// invites arrive with tasks 1.5.7 and 1.6.3.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Guild {
     pub(crate) name: String,
@@ -187,14 +188,26 @@ pub struct Guild {
     pub(crate) history: Vec<RunRecord>,
     #[serde(default)]
     pub(crate) totals: GuildTotals,
+    /// What the pending hub choice is about (spec 02 §4.12 `context`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) offer: Option<HubOffer>,
+}
+
+/// What a pending hub choice offers, by option index (spec 07 §4.7).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum HubOffer {
+    /// `StarterTrait`: one option per trait, for the created hero.
+    StarterTrait { hero: HeroId, traits: Vec<TraitId> },
 }
 
 impl Guild {
+    /// `min(roster_cap_base + level, roster_cap_max)` (`[GUILD-005]`).
+    pub(crate) fn roster_cap(&self, t: &GuildTuning) -> u8 {
+        crate::guild::roster::roster_cap(t, self.level)
+    }
+
     /// A new guild at level 0 with nothing in it.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "CreateHero founds the guild (task 1.6.2)")
-    )]
     pub(crate) fn new(name: String, faction: Faction, founded_tick: Tick) -> Self {
         Self {
             name,
@@ -209,6 +222,7 @@ impl Guild {
             streaks: BTreeMap::new(),
             history: Vec::new(),
             totals: GuildTotals::default(),
+            offer: None,
         }
     }
 }

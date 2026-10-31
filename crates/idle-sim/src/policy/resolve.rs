@@ -44,8 +44,12 @@ pub(crate) fn resolver(kind: ChoiceKind) -> Resolver {
             validate: vendor_validate,
             apply: vendor,
         },
-        // guild/ (spec 07): tasks 1.6.2 (starter trait) and 1.6.3 (invites).
-        ChoiceKind::StarterTrait | ChoiceKind::Invite | ChoiceKind::OfflineRecruit => PLACEHOLDER,
+        // guild/ (spec 07): the starter trait (task 1.6.2); invites 1.6.3.
+        ChoiceKind::StarterTrait => Resolver {
+            validate: no_payload,
+            apply: starter_trait,
+        },
+        ChoiceKind::Invite | ChoiceKind::OfflineRecruit => PLACEHOLDER,
         // progression/ (spec 08): task 1.7.1.
         ChoiceKind::TalentPick => PLACEHOLDER,
     }
@@ -140,4 +144,9 @@ fn vendor(ctx: &mut Ctx<'_>, choice: &Choice, option: u8, _: Option<ChoicePayloa
     if !run::events::resolve_vendor(ctx, option) {
         run::proceed(ctx);
     }
+}
+
+/// `StarterTrait` (spec 07 §3.2): a hub choice; the created hero gains it.
+fn starter_trait(ctx: &mut Ctx<'_>, _: &Choice, option: u8, _: Option<ChoicePayload>) {
+    crate::guild::creation::resolve_starter_trait(ctx, option);
 }

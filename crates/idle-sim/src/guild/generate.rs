@@ -8,9 +8,9 @@
 use std::collections::BTreeSet;
 
 use idle_content::ContentDb;
-use idle_content::common::{Faction, Rarity, Role};
+use idle_content::common::{Faction, Rarity, Resource, Role};
 use idle_content::guild::{RaceDef, TraitDef, TraitPool};
-use idle_content::id::kind;
+use idle_content::id::{ClassId, kind};
 use idle_content::key::{DungeonKey, SpecKey, TraitKey};
 
 use crate::loot::gear::{self, GearFor};
@@ -173,19 +173,13 @@ fn one(
             (Rarity::Rare | Rarity::Epic, _, _) => true,
             (_, _, p) => p == TraitPool::Common,
         };
-        let allowed = |t: &TraitDef| {
-            let f = &t.filter;
-            f.roles.as_ref().is_none_or(|r| r.contains(&role))
-                && f.classes.as_ref().is_none_or(|c| c.contains(&class.id))
-                && f.resources.as_ref().is_none_or(|r| r.contains(&resource))
-        };
         let candidates: Vec<(TraitKey, u32)> = content
             .table::<kind::Trait>()
             .iter()
             .filter(|&(k, t)| {
                 pool_ok(t.pool)
                     && t.gen_weight > 0
-                    && allowed(t)
+                    && trait_fits(t, role, &class.id, resource)
                     && !traits.contains(&k)
                     && !traits
                         .iter()
@@ -260,6 +254,15 @@ fn one(
         origin: Origin::Random { run: gx.run },
         lifetime: HeroStats::default(),
     }
+}
+
+/// Whether `t`'s filter admits a hero of this role, class and resource
+/// (spec 07 §3.4 step 6, `[GUILD-013]`).
+pub(crate) fn trait_fits(t: &TraitDef, role: Role, class: &ClassId, resource: Resource) -> bool {
+    let f = &t.filter;
+    f.roles.as_ref().is_none_or(|r| r.contains(&role))
+        && f.classes.as_ref().is_none_or(|c| c.contains(class))
+        && f.resources.as_ref().is_none_or(|r| r.contains(&resource))
 }
 
 /// Up to [`NAME_TRIES`] draws from the race's list for `gender` (list 0 if

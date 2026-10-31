@@ -54,7 +54,13 @@ pub(crate) fn put_in(game: &mut Game, phase: Phase) {
     let s = &mut game.state;
     s.guild = (phase != Phase::NoGuild).then(|| {
         let mut g = Guild::new("Test Company".into(), Faction::Horde, Tick::ZERO);
-        g.roster = vec![HeroId(1)];
+        let mut hero = crate::state::Hero::stand_in("spec:warrior.protection", 13);
+        hero.id = HeroId(1);
+        hero.race = RaceId::new("race:orc").unwrap();
+        hero.faction = Faction::Horde;
+        hero.origin = crate::state::Origin::Created;
+        g.roster = vec![hero.id];
+        g.heroes.insert(hero.id, hero);
         g
     });
     let run_phase = match phase {

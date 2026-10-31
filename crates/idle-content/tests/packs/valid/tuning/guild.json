@@ -51,6 +51,10 @@
       "name_rules": {
         "min": 2,
         "max": 12
+      },
+      "guild_name_rules": {
+        "min": 3,
+        "max": 24
       }
     }
   ]

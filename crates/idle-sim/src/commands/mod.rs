@@ -217,6 +217,20 @@ pub enum CommandError {
     DuplicateMember(HeroId),
     #[error("{0} run modifiers given; at most one")]
     TooManyModifiers(usize),
+    #[error("{race} cannot be a {class}")]
+    ClassNotAllowed { race: String, class: String },
+    #[error("{spec} is not a {class} spec")]
+    SpecNotOfClass { spec: String, class: String },
+    #[error("invalid name {0:?}")]
+    InvalidName(String),
+    #[error("appearance {field} = {value} is outside the race's range {range}")]
+    InvalidAppearance {
+        field: &'static str,
+        value: u8,
+        range: u8,
+    },
+    #[error("hero {0:?} is the guild's created hero and cannot be dismissed")]
+    CannotDismissCreated(HeroId),
     #[error("{command:?} is not implemented yet (backlog task {task})")]
     NotYetImplemented {
         command: CommandKind,
@@ -241,9 +255,15 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
         })
     };
     match command {
-        Command::CreateHero { .. } | Command::DismissHero { .. } | Command::RenameGuild { .. } => {
-            later("1.6.2")
-        }
+        Command::CreateHero {
+            name,
+            race,
+            class,
+            spec,
+            appearance,
+        } => crate::guild::creation::create_hero(ctx, &name, &race, &class, &spec, appearance),
+        Command::DismissHero { hero } => crate::guild::roster::dismiss(ctx, hero),
+        Command::RenameGuild { name } => crate::guild::roster::rename(ctx, name),
         Command::StartRun {
             dungeon,
             guild_members,
