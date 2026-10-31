@@ -15,10 +15,10 @@ default:
     @just --list
 
 # Local pre-commit loop: fmt, clippy, deny, test, wasm build, content, goldens.
-check: fmt clippy deny test wasm-sim validate golden lint-repo
+check: fmt clippy lint-fence deny test wasm-sim validate golden lint-repo
 
 # Everything CI runs: hard recipes in order, then warn-only recipes.
-ci: fmt clippy deny test test-wasm validate golden smoke schema coverage-tags lint-repo
+ci: fmt clippy lint-fence deny test test-wasm validate golden smoke schema coverage-tags lint-repo
     -just bench
     -just balance-check
 
@@ -33,6 +33,27 @@ format:
 
 clippy:
     cargo clippy --workspace --all-targets -- -D warnings
+
+# Prove the sim/content lint fences fire ([ARCH-020]-[ARCH-022], [ARCH-060],
+# [ARCH-061]): every probe in tests/lint-fence/ is linted inside a throwaway
+# crate with the real crate's [lints] table and clippy.toml, and must fail
+# (or pass, for `expect: clean`) as its header says. See tests/lint-fence/README.md.
+lint-fence:
+    @for crate in idle-sim idle-content; do \
+      dir=target/lint-fence/$crate; rm -rf $dir; mkdir -p $dir/src; \
+      { printf '[package]\nname = "lint-fence-probe"\nversion = "0.0.0"\nedition = "2024"\n\n[workspace]\n\n'; sed -n '/^\[lints/,$p' crates/$crate/Cargo.toml; } > $dir/Cargo.toml; \
+      for probe in tests/lint-fence/*.rs; do \
+        only=$(sed -n 's|^// crates: ||p' $probe); \
+        if [ -n "$only" ] && ! echo " $only " | grep -q " $crate "; then continue; fi; \
+        expect=$(sed -n 's|^// expect: ||p' $probe); cp $probe $dir/src/lib.rs; \
+        if out=$(CLIPPY_CONF_DIR="$PWD/crates/$crate" cargo clippy -q --manifest-path $dir/Cargo.toml --target-dir target/lint-fence/target -- -D warnings 2>&1); then status=pass; else status=fail; fi; \
+        if [ "$expect" = clean ]; then \
+          [ $status = pass ] || { echo "lint-fence: $crate/$(basename $probe) should be clean:"; echo "$out"; exit 1; }; \
+        else \
+          [ $status = fail ] && echo "$out" | grep -qF -- "$expect" || { echo "lint-fence: $crate/$(basename $probe) expected \"$expect\", got $status:"; echo "$out"; exit 1; }; \
+        fi; \
+      done; \
+    done; echo "lint-fence ok"
 
 # unused-wrapper / license-not-encountered: the wenilla ban list and license
 # allowlist name crates and licenses that are not in the graph yet.
@@ -79,6 +100,8 @@ lint-repo:
     @git check-ignore -q data/ || { echo "lint-repo: data/ is not git-ignored [ARCH-002]"; exit 1; }
     @# [ARCH-060] belt-and-braces: no floats in the pure crates
     @! grep -rnwE 'f32|f64' crates/idle-sim/src crates/idle-content/src || { echo "lint-repo: float type in a pure crate [ARCH-060]"; exit 1; }
+    @# [ARCH-021] the pure crates keep their unsafe ban in source
+    @for c in idle-sim idle-content; do grep -q '^#!\[forbid(unsafe_code)\]' crates/$c/src/lib.rs || { echo "lint-repo: crates/$c/src/lib.rs lacks #![forbid(unsafe_code)] [ARCH-021]"; exit 1; }; done
     @echo "lint-repo ok"
 
 # --- warn -------------------------------------------------------------------

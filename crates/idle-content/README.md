@@ -10,4 +10,8 @@ errors; partial loads are never returned.
   threads, floats, `HashMap`/`HashSet`. No RNG, no gameplay logic. Must build
   for `wasm32-unknown-unknown`.
 
-Status: empty skeleton (task 1.0.1). Types arrive in 1.1.1, loader in 1.1.2.
+- **Fences:** `clippy.toml` (same bans as idle-sim minus the filesystem),
+  `[lints]` in `Cargo.toml`. `just lint-fence` proves the bans fire.
+
+Status: empty skeleton with lint fences (tasks 1.0.1, 1.0.2). Types arrive in
+1.1.1, loader in 1.1.2.

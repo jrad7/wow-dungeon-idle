@@ -57,7 +57,15 @@ enforces the rest.
 - `#![forbid(unsafe_code)]`, `#![deny(clippy::all)]`.
 - Clippy `disallowed_types`: `f32`, `f64`, `std::collections::HashMap`,
   `HashSet`, `std::time::*`, `rand::thread_rng`. Use `i32/i64/u32/u64`,
-  basis points (`_bp`), `BTreeMap`, `IndexMap`, `Tick`.
+  basis points (`_bp`), `BTreeMap`, `IndexMap`, `Tick`. The lists live in
+  `crates/idle-sim/clippy.toml` and `crates/idle-content/clippy.toml`
+  (per crate, so Bevy crates keep floats); `float_arithmetic` is denied in
+  each crate's `[lints]`. `just lint-fence` lints the probes in
+  `tests/lint-fence/` against both crates; add a probe with every new ban.
+- Dependency edges: `idle-sim/tests/dependency_rules.rs` holds the allowed
+  workspace edges from spec 01 §4 and fails on any other edge, any new
+  crate, or any path from a pure crate to Bevy/wenilla. Changing its table
+  is an ADR-level change (`[ARCH-001]`, `[ARCH-082]`).
 - Arithmetic: use `saturating_*`/`checked_*` or widen to `i64` before
   multiplying bp values. Never let a formula panic on content input.
 - Order: iterate `Vec`s and `BTreeMap`s; never depend on hash order. When

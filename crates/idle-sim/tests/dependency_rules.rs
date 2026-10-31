@@ -1,0 +1,251 @@
+//! Dependency-graph fence: the workspace crate graph must match spec 01 §4,
+//! and the pure crates must not reach Bevy or wenilla even transitively.
+//! Spec 01 §12 asks for this test so a stray dependency fails CI, not just
+//! review. Reads `Cargo.lock`, which lists every package with its normal,
+//! build, and dev dependencies; workspace crates are the ones with no
+//! `source`. Tags: ARCH-001, ARCH-010, ARCH-020, ARCH-082.
+
+// Test-only file I/O: this reads the lock file, it is not sim code.
+#![allow(clippy::disallowed_methods)]
+
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Allowed workspace edges from spec 01 §4 (crate -> crates it may depend
+/// on). A crate missing from this table is a new crate, which needs an ADR
+/// ([ARCH-001]); an edge missing from it needs review ([ARCH-082]). The
+/// Bevy crates and tools/ are listed when their phase adds them.
+const ALLOWED_EDGES: &[(&str, &[&str])] = &[
+    ("idle-content", &[]),
+    ("idle-sim", &["idle-content"]),
+    ("idle-render", &[]),
+    ("idle-headless", &["idle-content", "idle-sim"]),
+];
+
+/// Crates that must stay pure Rust, and package-name prefixes they must not
+/// reach through any path ([ARCH-010], [ARCH-020], spec 01 §4.3).
+const PURE_CRATES: &[&str] = &["idle-content", "idle-sim", "idle-render"];
+const BANNED_PREFIXES: &[&str] = &["bevy", "wenilla", "benilla"];
+
+struct Package {
+    in_workspace: bool,
+    deps: BTreeSet<String>,
+}
+
+/// Minimal `Cargo.lock` reader: `[[package]]` blocks with `name`, optional
+/// `source`, and a `dependencies` list whose entries are `"name"` or
+/// `"name version (source)"`.
+fn parse_lock(text: &str) -> BTreeMap<String, Package> {
+    let mut packages = BTreeMap::new();
+    for block in text.split("[[package]]").skip(1) {
+        let mut name = None;
+        let mut in_workspace = true;
+        let mut deps = BTreeSet::new();
+        let mut in_deps = false;
+        for line in block.lines().map(str::trim) {
+            if in_deps {
+                if line.starts_with(']') {
+                    in_deps = false;
+                } else if let Some(entry) = line.strip_prefix('"') {
+                    let dep = entry.split([' ', '"']).next().unwrap_or_default();
+                    deps.insert(dep.to_owned());
+                }
+            } else if let Some(v) = line.strip_prefix("name = ") {
+                name = Some(v.trim_matches('"').to_owned());
+            } else if line.starts_with("source = ") {
+                in_workspace = false;
+            } else if let Some(rest) = line.strip_prefix("dependencies = [") {
+                // Single-line form: `dependencies = ["a", "b"]`.
+                if let Some(inner) = rest.strip_suffix(']') {
+                    for entry in inner.split(',').map(str::trim).filter(|e| !e.is_empty()) {
+                        let dep = entry
+                            .trim_matches('"')
+                            .split(' ')
+                            .next()
+                            .unwrap_or_default();
+                        deps.insert(dep.to_owned());
+                    }
+                } else {
+                    in_deps = true;
+                }
+            }
+        }
+        let name = name.expect("Cargo.lock package block without a name");
+        packages.insert(name, Package { in_workspace, deps });
+    }
+    packages
+}
+
+fn lock() -> BTreeMap<String, Package> {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../Cargo.lock");
+    let text = std::fs::read_to_string(path).expect("read workspace Cargo.lock");
+    parse_lock(&text)
+}
+
+fn allowed() -> BTreeMap<&'static str, BTreeSet<&'static str>> {
+    ALLOWED_EDGES
+        .iter()
+        .map(|(krate, deps)| (*krate, deps.iter().copied().collect()))
+        .collect()
+}
+
+/// Workspace crates or edges not in [`ALLOWED_EDGES`].
+fn edge_violations(packages: &BTreeMap<String, Package>) -> Vec<String> {
+    let allowed = allowed();
+    let mut violations = Vec::new();
+    for (name, pkg) in packages.iter().filter(|(_, p)| p.in_workspace) {
+        let Some(ok) = allowed.get(name.as_str()) else {
+            violations.push(format!(
+                "{name}: not in spec 01 §4 (new crates need an ADR, [ARCH-001])"
+            ));
+            continue;
+        };
+        for dep in &pkg.deps {
+            let dep_in_workspace = packages.get(dep).is_some_and(|p| p.in_workspace);
+            if dep_in_workspace && !ok.contains(dep.as_str()) {
+                violations.push(format!(
+                    "{name} -> {dep}: edge not in spec 01 §4 [ARCH-082]"
+                ));
+            }
+        }
+    }
+    violations
+}
+
+/// Paths from a pure crate to a banned package, one per banned package.
+fn purity_violations(packages: &BTreeMap<String, Package>) -> Vec<String> {
+    let mut violations = Vec::new();
+    for root in PURE_CRATES {
+        // Transitive closure from `root`, remembering one parent per node so
+        // a violation names the path that pulled the banned crate in.
+        let mut parent: BTreeMap<&str, &str> = BTreeMap::new();
+        let mut stack = vec![*root];
+        let mut seen = BTreeSet::from([*root]);
+        while let Some(name) = stack.pop() {
+            let Some(pkg) = packages.get(name) else {
+                continue;
+            };
+            for dep in &pkg.deps {
+                if seen.insert(dep.as_str()) {
+                    parent.insert(dep.as_str(), name);
+                    stack.push(dep.as_str());
+                }
+            }
+        }
+        for name in &seen {
+            if BANNED_PREFIXES.iter().any(|p| name.starts_with(p)) {
+                let mut path = vec![*name];
+                while let Some(up) = parent.get(path[path.len() - 1]) {
+                    path.push(up);
+                }
+                path.reverse();
+                violations.push(path.join(" -> "));
+            }
+        }
+    }
+    violations
+}
+
+// [ARCH-001] [ARCH-082]
+#[test]
+fn workspace_edges_match_spec_01_section_4() {
+    let violations = edge_violations(&lock());
+    assert!(
+        violations.is_empty(),
+        "dependency rules broken:\n{}",
+        violations.join("\n")
+    );
+}
+
+// [ARCH-010] [ARCH-020]
+#[test]
+fn pure_crates_never_reach_bevy_or_wenilla() {
+    let violations = purity_violations(&lock());
+    assert!(
+        violations.is_empty(),
+        "pure crate reaches a banned crate:\n{}",
+        violations.join("\n")
+    );
+}
+
+// The reader itself, on the lock-file shapes cargo writes.
+#[test]
+fn lock_parser_reads_workspace_and_registry_packages() {
+    let text = r#"
+version = 4
+
+[[package]]
+name = "idle-sim"
+version = "0.1.0"
+dependencies = [
+ "idle-content",
+ "rand_pcg 0.3.1",
+ "serde 1.0.0 (registry+https://github.com/rust-lang/crates.io-index)",
+]
+
+[[package]]
+name = "rand_pcg"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+dependencies = ["rand_core"]
+"#;
+    let p = parse_lock(text);
+    let sim = &p["idle-sim"];
+    assert!(sim.in_workspace);
+    assert_eq!(
+        sim.deps.iter().map(String::as_str).collect::<Vec<_>>(),
+        ["idle-content", "rand_pcg", "serde"]
+    );
+    assert!(!p["rand_pcg"].in_workspace);
+    assert!(p["rand_pcg"].deps.contains("rand_core"));
+}
+
+// [ARCH-001] [ARCH-010] [ARCH-082] A planted back edge, a planted new
+// crate, and a planted transitive Bevy path are all reported.
+#[test]
+fn violations_are_detected() {
+    let text = r#"
+[[package]]
+name = "idle-content"
+dependencies = ["idle-sim"]
+
+[[package]]
+name = "idle-sim"
+dependencies = ["helper"]
+
+[[package]]
+name = "idle-extra"
+
+[[package]]
+name = "helper"
+source = "registry+x"
+dependencies = ["bevy_ecs"]
+
+[[package]]
+name = "bevy_ecs"
+source = "registry+x"
+"#;
+    let p = parse_lock(text);
+    let edges = edge_violations(&p);
+    assert!(
+        edges
+            .iter()
+            .any(|v| v.starts_with("idle-content -> idle-sim")),
+        "{edges:?}"
+    );
+    assert!(
+        edges
+            .iter()
+            .any(|v| v.starts_with("idle-extra: not in spec")),
+        "{edges:?}"
+    );
+    assert_eq!(edges.len(), 2, "{edges:?}");
+    let purity = purity_violations(&p);
+    assert!(
+        purity.contains(&"idle-sim -> helper -> bevy_ecs".to_owned()),
+        "{purity:?}"
+    );
+    assert!(
+        purity.contains(&"idle-content -> idle-sim -> helper -> bevy_ecs".to_owned()),
+        "{purity:?}"
+    );
+}

@@ -1,0 +1,53 @@
+# Lint fence for idle-sim ([ARCH-020]-[ARCH-022], [ARCH-060], [ARCH-061]).
+# Clippy reads this file because it sits next to this crate's Cargo.toml; it
+# does not apply to the rest of the workspace (Bevy crates need floats).
+# crates/idle-content/clippy.toml is the same list minus the filesystem bans;
+# keep the two in step. `just lint-fence` proves the bans fire.
+# Paths into crates that are not dependencies yet (rand, getrandom, hashbrown)
+# are ignored by clippy until the crate joins the graph, then they bite.
+
+disallowed-types = [
+    # [ARCH-060] integer math only: basis points, milli, Tick.
+    { path = "f32", reason = "no floats in the sim; use integers / basis points [ARCH-060]" },
+    { path = "f64", reason = "no floats in the sim; use integers / basis points [ARCH-060]" },
+    # [ARCH-061] defined iteration order.
+    { path = "std::collections::HashMap", reason = "hash order is nondeterministic; use BTreeMap or IndexMap [ARCH-061]" },
+    { path = "std::collections::HashSet", reason = "hash order is nondeterministic; use BTreeSet or IndexSet [ARCH-061]" },
+    { path = "std::collections::hash_map::RandomState", reason = "randomly seeded hasher [ARCH-061]" },
+    { path = "hashbrown::HashMap", reason = "hash order is nondeterministic [ARCH-061]" },
+    { path = "hashbrown::HashSet", reason = "hash order is nondeterministic [ARCH-061]" },
+    # [ARCH-022] / [ARCH-063] no real time; time is a Tick counter.
+    { path = "std::time::Instant", reason = "the sim never reads the clock; use Tick [ARCH-063]" },
+    { path = "std::time::SystemTime", reason = "the sim never reads the clock; wall time enters only via offline::simulate [ARCH-022]" },
+    { path = "std::time::Duration", reason = "no std::time in the sim; use Tick [ARCH-063]" },
+    # [ARCH-020] no threads.
+    { path = "std::thread::Builder", reason = "no threads in the sim [ARCH-020]" },
+    { path = "std::thread::JoinHandle", reason = "no threads in the sim [ARCH-020]" },
+    # [ARCH-020] no filesystem.
+    { path = "std::fs::File", reason = "no filesystem in the sim [ARCH-020]" },
+    { path = "std::fs::OpenOptions", reason = "no filesystem in the sim [ARCH-020]" },
+    # [ARCH-062] RNG only through idle_sim::rng named streams.
+    { path = "rand::rngs::ThreadRng", reason = "thread RNG is nondeterministic; use idle_sim::rng [ARCH-062]" },
+    { path = "rand::rngs::OsRng", reason = "OS RNG is nondeterministic; use idle_sim::rng [ARCH-062]" },
+]
+
+disallowed-methods = [
+    { path = "std::time::Instant::now", reason = "the sim never reads the clock [ARCH-022]" },
+    { path = "std::time::SystemTime::now", reason = "the sim never reads the clock [ARCH-022]" },
+    { path = "std::thread::spawn", reason = "no threads in the sim [ARCH-020]" },
+    { path = "std::thread::scope", reason = "no threads in the sim [ARCH-020]" },
+    { path = "std::thread::sleep", reason = "no threads in the sim [ARCH-020]" },
+    { path = "std::env::var", reason = "environment is a nondeterminism source [ARCH-022]" },
+    { path = "std::env::vars", reason = "environment is a nondeterminism source [ARCH-022]" },
+    { path = "std::fs::read", reason = "no filesystem in the sim [ARCH-020]" },
+    { path = "std::fs::read_to_string", reason = "no filesystem in the sim [ARCH-020]" },
+    { path = "std::fs::read_dir", reason = "no filesystem in the sim [ARCH-020]" },
+    { path = "std::fs::write", reason = "no filesystem in the sim [ARCH-020]" },
+    { path = "std::fs::create_dir_all", reason = "no filesystem in the sim [ARCH-020]" },
+    { path = "std::fs::remove_file", reason = "no filesystem in the sim [ARCH-020]" },
+    { path = "rand::thread_rng", reason = "use idle_sim::rng named streams [ARCH-062]" },
+    { path = "rand::rng", reason = "use idle_sim::rng named streams [ARCH-062]" },
+    { path = "rand::random", reason = "use idle_sim::rng named streams [ARCH-062]" },
+    { path = "getrandom::getrandom", reason = "entropy is a nondeterminism source [ARCH-022]" },
+    { path = "getrandom::fill", reason = "entropy is a nondeterminism source [ARCH-022]" },
+]

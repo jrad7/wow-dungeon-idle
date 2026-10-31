@@ -1,0 +1,41 @@
+# Lint fence for idle-content ([ARCH-010], [ARCH-060], [ARCH-061]).
+# Same list as crates/idle-sim/clippy.toml minus the filesystem bans:
+# `load_dir` reads a content pack from disk (spec 09). Keep the two in step.
+# `just lint-fence` proves the bans fire.
+
+disallowed-types = [
+    # [ARCH-060] integer math only: basis points, milli, Tick.
+    { path = "f32", reason = "no floats in content; use integers / basis points [ARCH-060]" },
+    { path = "f64", reason = "no floats in content; use integers / basis points [ARCH-060]" },
+    # [ARCH-061] defined iteration order.
+    { path = "std::collections::HashMap", reason = "hash order is nondeterministic; use BTreeMap or IndexMap [ARCH-061]" },
+    { path = "std::collections::HashSet", reason = "hash order is nondeterministic; use BTreeSet or IndexSet [ARCH-061]" },
+    { path = "std::collections::hash_map::RandomState", reason = "randomly seeded hasher [ARCH-061]" },
+    { path = "hashbrown::HashMap", reason = "hash order is nondeterministic [ARCH-061]" },
+    { path = "hashbrown::HashSet", reason = "hash order is nondeterministic [ARCH-061]" },
+    # [ARCH-022] / [ARCH-063] no real time; time is a Tick counter.
+    { path = "std::time::Instant", reason = "content never reads the clock; use Tick [ARCH-063]" },
+    { path = "std::time::SystemTime", reason = "content never reads the clock [ARCH-022]" },
+    { path = "std::time::Duration", reason = "no std::time in content; use Tick [ARCH-063]" },
+    # [ARCH-020] no threads.
+    { path = "std::thread::Builder", reason = "no threads in content [ARCH-020]" },
+    { path = "std::thread::JoinHandle", reason = "no threads in content [ARCH-020]" },
+    # [ARCH-062] RNG only through idle_sim::rng named streams.
+    { path = "rand::rngs::ThreadRng", reason = "thread RNG is nondeterministic; content has no RNG [ARCH-062]" },
+    { path = "rand::rngs::OsRng", reason = "OS RNG is nondeterministic; content has no RNG [ARCH-062]" },
+]
+
+disallowed-methods = [
+    { path = "std::time::Instant::now", reason = "content never reads the clock [ARCH-022]" },
+    { path = "std::time::SystemTime::now", reason = "content never reads the clock [ARCH-022]" },
+    { path = "std::thread::spawn", reason = "no threads in content [ARCH-020]" },
+    { path = "std::thread::scope", reason = "no threads in content [ARCH-020]" },
+    { path = "std::thread::sleep", reason = "no threads in content [ARCH-020]" },
+    { path = "std::env::var", reason = "environment is a nondeterminism source [ARCH-022]" },
+    { path = "std::env::vars", reason = "environment is a nondeterminism source [ARCH-022]" },
+    { path = "rand::thread_rng", reason = "content has no RNG [ARCH-062]" },
+    { path = "rand::rng", reason = "content has no RNG [ARCH-062]" },
+    { path = "rand::random", reason = "content has no RNG [ARCH-062]" },
+    { path = "getrandom::getrandom", reason = "entropy is a nondeterminism source [ARCH-022]" },
+    { path = "getrandom::fill", reason = "entropy is a nondeterminism source [ARCH-022]" },
+]

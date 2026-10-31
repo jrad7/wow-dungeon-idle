@@ -11,4 +11,9 @@ run, guild, progression, loot, policy, offline, save).
   thread RNGs, threads, the filesystem, floats, `HashMap`/`HashSet`, unsafe.
   Must build for `wasm32-unknown-unknown` (`just wasm-sim`).
 
-Status: empty skeleton (task 1.0.1). Lint fences arrive in 1.0.2.
+- **Fences:** `clippy.toml` (banned types/methods), `[lints]` in `Cargo.toml`
+  (`unsafe_code` forbid, `clippy::all` + `float_arithmetic` deny),
+  `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
+  reachable). `just lint-fence` proves the bans fire.
+
+Status: empty skeleton with lint fences (tasks 1.0.1, 1.0.2).

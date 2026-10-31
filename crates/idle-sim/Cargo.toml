@@ -7,3 +7,16 @@ publish.workspace = true
 
 [dependencies]
 idle-content.workspace = true
+
+# Lint fence ([ARCH-021], [ARCH-060]); banned types/methods live in clippy.toml.
+# Applies to every target of this crate, tests included.
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+disallowed_types = "deny"
+disallowed_methods = "deny"
+# Catches float math on inferred literals (`let x = 1.5;`), which
+# disallowed_types cannot see because no type is written.
+float_arithmetic = "deny"
