@@ -69,7 +69,12 @@ fn warrior(db: &ContentDb, extra: &[&str]) -> Member {
 
 /// `m` with a player list that only basic-attacks (`[COMBAT-075]`).
 fn attacks_only(mut m: Member) -> Member {
-    m.gambit_overrides = Some(vec![rule(90, "always", "basic_attack", "highest_threat_enemy")]);
+    m.gambit_overrides = Some(vec![rule(
+        90,
+        "always",
+        "basic_attack",
+        "highest_threat_enemy",
+    )]);
     m
 }
 
@@ -926,4 +931,1217 @@ fn threat_changes_coalesce_per_pair_per_tick() {
         }
     }
     assert!(count > 0, "the party generated threat");
+}
+
+// ---------------------------------------------------------------------------
+// Task 1.4.3: gambits (spec 04 §3.8, spec 05 `[ABIL-026]`).
+//
+// The table world: level-13 Protection Warrior (0, the tank, most armor),
+// Holy Priest (1), and Fire Mage (2) against `pack:test.war_party`: Rabble
+// (3), the boss Chief (4), and a back-row Rabble (5).
+
+mod gambit_tests {
+    use idle_content::abilities::Effect;
+    use idle_content::combat::{Condition, TargetSelector};
+    use idle_content::id::kind;
+    use idle_content::key::AbilityKey;
+
+    use super::*;
+    use crate::abilities::{self, Scope, effects};
+    use crate::combat::gambits::{self, View};
+    use crate::combat::select::{self, Skip};
+    use crate::combat::unit::{Unit, UnitSource};
+
+    fn table_world() -> World {
+        let mut w = World::new(7);
+        let db = w.db.clone();
+        w.start(
+            &[
+                attacks_only(member(&db, "spec:warrior.protection", 13, &[])),
+                attacks_only(member(&db, "spec:priest.holy", 13, &[])),
+                attacks_only(member(&db, "spec:mage.fire", 13, &[])),
+            ],
+            "pack:test.war_party",
+        );
+        w.drain();
+        w
+    }
+
+    fn um(w: &mut World, id: u32) -> &mut Unit {
+        w.combat.unit_mut(UnitId(id)).unwrap()
+    }
+
+    fn set_hp_bp(w: &mut World, id: u32, bp: u32) {
+        let u = um(w, id);
+        u.hp = u.hp_max() * bp / 10_000;
+    }
+
+    fn kill(w: &mut World, id: u32) {
+        let u = um(w, id);
+        u.hp = 0;
+        u.state = UnitState::Dead;
+    }
+
+    fn mark(w: &mut World, id: u32, stacks: u8) {
+        let a = aura(&w.db, "aura:test.mark");
+        auras::apply(&mut w.ctx(), UnitId(id), a, 1, None, None, 1).unwrap();
+        let u = um(w, id);
+        u.auras.iter_mut().find(|i| i.def == a).unwrap().stacks = stacks;
+    }
+
+    fn cast(w: &mut World, id: u32) {
+        let ability = key(&w.db, "ability:test.slow_bolt");
+        um(w, id).state = UnitState::Casting {
+            ability,
+            ends_at: Tick(u64::MAX),
+        };
+    }
+
+    fn force(w: &mut World, enemy: u32, on: u32) {
+        um(w, enemy).forced_target = Some((UnitId(on), Tick(u64::MAX)));
+    }
+
+    fn condition(json: &str) -> Condition {
+        serde_json::from_str(json).unwrap_or_else(|e| panic!("{json}: {e}"))
+    }
+
+    fn selector(json: &str) -> TargetSelector {
+        serde_json::from_str(json).unwrap_or_else(|e| panic!("{json}: {e}"))
+    }
+
+    /// `holds` for unit `me`, whose target is its §3.7 default enemy.
+    fn holds(w: &World, me: u32, c: &Condition) -> bool {
+        let view = View {
+            content: &w.db,
+            combat: &w.combat,
+            now: w.now,
+        };
+        let target = view.default_enemy(UnitId(me));
+        gambits::holds(view, w.unit(me), target, c)
+    }
+
+    fn resolve(w: &mut World, me: u32, s: &TargetSelector) -> Vec<u32> {
+        let view = View {
+            content: &w.db,
+            combat: &w.combat,
+            now: w.now,
+        };
+        let me = w.combat.unit(UnitId(me)).unwrap();
+        gambits::resolve(view, &mut w.rng, me, s)
+            .into_iter()
+            .map(|u| u.0)
+            .collect()
+    }
+
+    type Setup = fn(&mut World);
+
+    fn none(_: &mut World) {}
+
+    // [COMBAT-070] Every condition variant, table-driven: (setup, unit,
+    // condition, holds).
+    #[test]
+    fn every_condition_holds_per_table() {
+        let rows: &[(&str, Setup, u32, &str, bool)] = &[
+            ("always", none, 0, r#""always""#, true),
+            (
+                "ally below: all full",
+                none,
+                0,
+                r#"{"ally_hp_below_bp":{"bp":5000}}"#,
+                false,
+            ),
+            (
+                "ally below: one low",
+                |w| set_hp_bp(w, 1, 4000),
+                0,
+                r#"{"ally_hp_below_bp":{"bp":5000}}"#,
+                true,
+            ),
+            (
+                "ally below: self counts",
+                |w| set_hp_bp(w, 0, 4000),
+                0,
+                r#"{"ally_hp_below_bp":{"bp":5000}}"#,
+                true,
+            ),
+            (
+                "ally below: count 2, one low",
+                |w| set_hp_bp(w, 1, 4000),
+                0,
+                r#"{"ally_hp_below_bp":{"bp":5000,"count":2}}"#,
+                false,
+            ),
+            (
+                "ally below: count 2, two low",
+                |w| {
+                    set_hp_bp(w, 1, 4000);
+                    set_hp_bp(w, 2, 1000)
+                },
+                0,
+                r#"{"ally_hp_below_bp":{"bp":5000,"count":2}}"#,
+                true,
+            ),
+            (
+                "ally below: the dead do not count",
+                |w| kill(w, 1),
+                0,
+                r#"{"ally_hp_below_bp":{"bp":5000}}"#,
+                false,
+            ),
+            (
+                "self below: 40%",
+                |w| set_hp_bp(w, 1, 4000),
+                1,
+                r#"{"self_hp_below_bp":{"bp":5000}}"#,
+                true,
+            ),
+            (
+                "self below: exactly at bp",
+                |w| set_hp_bp(w, 1, 5000),
+                1,
+                r#"{"self_hp_below_bp":{"bp":5000}}"#,
+                false,
+            ),
+            (
+                "self above: full",
+                none,
+                1,
+                r#"{"self_hp_above_bp":{"bp":5000}}"#,
+                true,
+            ),
+            (
+                "self above: 40%",
+                |w| set_hp_bp(w, 1, 4000),
+                1,
+                r#"{"self_hp_above_bp":{"bp":5000}}"#,
+                false,
+            ),
+            (
+                "resource below: full mana",
+                none,
+                2,
+                r#"{"self_resource_below_bp":{"bp":2000}}"#,
+                false,
+            ),
+            (
+                "resource below: 10% mana",
+                |w| {
+                    let u = um(w, 2);
+                    u.resource = u.stats.resource_max / 10
+                },
+                2,
+                r#"{"self_resource_below_bp":{"bp":2000}}"#,
+                true,
+            ),
+            (
+                "resource below: no rage",
+                none,
+                0,
+                r#"{"self_resource_below_bp":{"bp":2000}}"#,
+                true,
+            ),
+            (
+                "resource above: full mana",
+                none,
+                2,
+                r#"{"self_resource_above_bp":{"bp":8000}}"#,
+                true,
+            ),
+            (
+                "resource above: no rage",
+                none,
+                0,
+                r#"{"self_resource_above_bp":{"bp":0}}"#,
+                false,
+            ),
+            (
+                "enemy count >= 3",
+                none,
+                0,
+                r#"{"enemy_count_gte":{"n":3}}"#,
+                true,
+            ),
+            (
+                "enemy count >= 4",
+                none,
+                0,
+                r#"{"enemy_count_gte":{"n":4}}"#,
+                false,
+            ),
+            (
+                "enemy count: the dead do not count",
+                |w| kill(w, 5),
+                0,
+                r#"{"enemy_count_gte":{"n":3}}"#,
+                false,
+            ),
+            (
+                "enemy count: inactive do not count",
+                |w| um(w, 5).inactive = true,
+                0,
+                r#"{"enemy_count_gte":{"n":3}}"#,
+                false,
+            ),
+            (
+                "ally count >= 3",
+                none,
+                0,
+                r#"{"ally_count_gte":{"n":3}}"#,
+                true,
+            ),
+            (
+                "ally count >= 4",
+                none,
+                0,
+                r#"{"ally_count_gte":{"n":4}}"#,
+                false,
+            ),
+            (
+                "missing on self",
+                none,
+                0,
+                r#"{"aura_missing_on":{"aura":"aura:test.mark","who":"self"}}"#,
+                true,
+            ),
+            (
+                "missing on self: has it",
+                |w| mark(w, 0, 1),
+                0,
+                r#"{"aura_missing_on":{"aura":"aura:test.mark","who":"self"}}"#,
+                false,
+            ),
+            (
+                "missing on tank: tank has it",
+                |w| mark(w, 0, 1),
+                1,
+                r#"{"aura_missing_on":{"aura":"aura:test.mark","who":"tank"}}"#,
+                false,
+            ),
+            (
+                "missing on any ally: one has it",
+                |w| mark(w, 0, 1),
+                1,
+                r#"{"aura_missing_on":{"aura":"aura:test.mark","who":"any_ally"}}"#,
+                true,
+            ),
+            (
+                "missing on all allies: none has it",
+                none,
+                1,
+                r#"{"aura_missing_on":{"aura":"aura:test.mark","who":"all_allies"}}"#,
+                true,
+            ),
+            (
+                "missing on all allies: one has it",
+                |w| mark(w, 0, 1),
+                1,
+                r#"{"aura_missing_on":{"aura":"aura:test.mark","who":"all_allies"}}"#,
+                false,
+            ),
+            (
+                "missing on target: target has it",
+                |w| mark(w, 3, 1),
+                0,
+                r#"{"aura_missing_on":{"aura":"aura:test.mark","who":"target"}}"#,
+                false,
+            ),
+            (
+                "missing on any enemy: one has it",
+                |w| mark(w, 3, 1),
+                0,
+                r#"{"aura_missing_on":{"aura":"aura:test.mark","who":"any_enemy"}}"#,
+                true,
+            ),
+            (
+                "present on any ally",
+                |w| mark(w, 1, 1),
+                0,
+                r#"{"aura_present_on":{"aura":"aura:test.mark","who":"any_ally"}}"#,
+                true,
+            ),
+            (
+                "present on all allies: one has it",
+                |w| mark(w, 1, 1),
+                0,
+                r#"{"aura_present_on":{"aura":"aura:test.mark","who":"all_allies"}}"#,
+                false,
+            ),
+            (
+                "present on all allies: all have it",
+                |w| {
+                    mark(w, 0, 1);
+                    mark(w, 1, 1);
+                    mark(w, 2, 1)
+                },
+                0,
+                r#"{"aura_present_on":{"aura":"aura:test.mark","who":"all_allies"}}"#,
+                true,
+            ),
+            (
+                "present on any enemy: none",
+                none,
+                0,
+                r#"{"aura_present_on":{"aura":"aura:test.mark","who":"any_enemy"}}"#,
+                false,
+            ),
+            (
+                "present on target",
+                |w| mark(w, 3, 1),
+                0,
+                r#"{"aura_present_on":{"aura":"aura:test.mark","who":"target"}}"#,
+                true,
+            ),
+            (
+                "stacks below: missing is 0",
+                none,
+                0,
+                r#"{"aura_stacks_below":{"aura":"aura:test.mark","who":"target","stacks":3}}"#,
+                true,
+            ),
+            (
+                "stacks below: 2 < 3",
+                |w| mark(w, 3, 2),
+                0,
+                r#"{"aura_stacks_below":{"aura":"aura:test.mark","who":"target","stacks":3}}"#,
+                true,
+            ),
+            (
+                "stacks below: 3 is not",
+                |w| mark(w, 3, 3),
+                0,
+                r#"{"aura_stacks_below":{"aura":"aura:test.mark","who":"target","stacks":3}}"#,
+                false,
+            ),
+            (
+                "target casting: no",
+                none,
+                0,
+                r#""target_is_casting""#,
+                false,
+            ),
+            (
+                "target casting: yes",
+                |w| cast(w, 3),
+                0,
+                r#""target_is_casting""#,
+                true,
+            ),
+            (
+                "target casting: another enemy",
+                |w| cast(w, 4),
+                0,
+                r#""target_is_casting""#,
+                false,
+            ),
+            ("boss fight", none, 0, r#""is_boss_fight""#, true),
+            (
+                "boss fight: the boss side too",
+                none,
+                3,
+                r#""is_boss_fight""#,
+                true,
+            ),
+            (
+                "loose enemy: all on the tank",
+                none,
+                0,
+                r#""enemy_not_targeting_self""#,
+                false,
+            ),
+            (
+                "loose enemy: one on the priest",
+                |w| force(w, 4, 1),
+                0,
+                r#""enemy_not_targeting_self""#,
+                true,
+            ),
+            (
+                "loose enemy: the priest sees the tank's",
+                none,
+                1,
+                r#""enemy_not_targeting_self""#,
+                true,
+            ),
+            (
+                "combat tick: at start",
+                none,
+                0,
+                r#"{"combat_tick_gte":{"ticks":10}}"#,
+                false,
+            ),
+            (
+                "combat tick: 10 later",
+                |w| w.now = Tick(START.0 + 10),
+                0,
+                r#"{"combat_tick_gte":{"ticks":10}}"#,
+                true,
+            ),
+            (
+                "enemy below: none",
+                none,
+                0,
+                r#"{"enemy_hp_below_bp":{"bp":2000}}"#,
+                false,
+            ),
+            (
+                "enemy below: any",
+                |w| set_hp_bp(w, 5, 1000),
+                0,
+                r#"{"enemy_hp_below_bp":{"bp":2000}}"#,
+                true,
+            ),
+            (
+                "enemy below: highest threat is not",
+                |w| set_hp_bp(w, 5, 1000),
+                0,
+                r#"{"enemy_hp_below_bp":{"bp":2000,"who":"highest_threat"}}"#,
+                false,
+            ),
+            (
+                "enemy below: highest threat is",
+                |w| set_hp_bp(w, 3, 1000),
+                0,
+                r#"{"enemy_hp_below_bp":{"bp":2000,"who":"highest_threat"}}"#,
+                true,
+            ),
+            (
+                "cooldown ready: never used",
+                none,
+                0,
+                r#"{"cooldown_ready":{"ability":"ability:warrior.taunt"}}"#,
+                true,
+            ),
+            (
+                "cooldown ready: cooling",
+                |w| {
+                    let k: AbilityKey = key(&w.db, "ability:warrior.taunt");
+                    let t = Tick(w.now.0 + 1);
+                    um(w, 0).cooldowns.insert(k, t);
+                },
+                0,
+                r#"{"cooldown_ready":{"ability":"ability:warrior.taunt"}}"#,
+                false,
+            ),
+            (
+                "cooldown ready: at the ready tick",
+                |w| {
+                    let k: AbilityKey = key(&w.db, "ability:warrior.taunt");
+                    let t = w.now;
+                    um(w, 0).cooldowns.insert(k, t);
+                },
+                0,
+                r#"{"cooldown_ready":{"ability":"ability:warrior.taunt"}}"#,
+                true,
+            ),
+            ("not", none, 0, r#"{"not":"always"}"#, false),
+            (
+                "all_of",
+                |w| set_hp_bp(w, 0, 4000),
+                0,
+                r#"{"all_of":["always",{"self_hp_below_bp":{"bp":5000}}]}"#,
+                true,
+            ),
+            (
+                "all_of: one fails",
+                none,
+                0,
+                r#"{"all_of":["always",{"self_hp_below_bp":{"bp":5000}}]}"#,
+                false,
+            ),
+            (
+                "any_of",
+                none,
+                0,
+                r#"{"any_of":[{"not":"always"},"always"]}"#,
+                true,
+            ),
+            (
+                "any_of: none holds",
+                none,
+                0,
+                r#"{"any_of":[{"not":"always"}]}"#,
+                false,
+            ),
+            (
+                "nested depth 3",
+                none,
+                0,
+                r#"{"not":{"all_of":[{"not":"always"}]}}"#,
+                true,
+            ),
+        ];
+        for &(name, setup, me, json, want) in rows {
+            let mut w = table_world();
+            setup(&mut w);
+            let rng = w.rng.clone();
+            assert_eq!(holds(&w, me, &condition(json)), want, "{name}");
+            // [COMBAT-072] Conditions never draw.
+            assert_eq!(w.rng, rng, "{name}: drew");
+        }
+        let mut w = World::new(7);
+        let db = w.db.clone();
+        w.start(&[warrior(&db, &[])], "pack:test.rabble");
+        assert!(!holds(&w, 0, &condition(r#""is_boss_fight""#)), "no boss");
+    }
+
+    // [COMBAT-071] Every selector variant, table-driven: (setup, unit,
+    // selector, units in order).
+    #[test]
+    fn every_selector_resolves_per_table() {
+        fn hps(w: &mut World, hps: [(u32, u32); 3]) {
+            for (id, hp) in hps {
+                um(w, id).hp = hp;
+            }
+        }
+        let rows: &[(&str, Setup, u32, &str, &[u32])] = &[
+            ("self", none, 1, r#""self""#, &[1]),
+            ("tank: the Tank role", none, 2, r#""tank""#, &[0]),
+            (
+                "tank: no living tank, highest armor",
+                |w| {
+                    kill(w, 0);
+                    um(w, 2).stats.armor = 500
+                },
+                1,
+                r#""tank""#,
+                &[2],
+            ),
+            (
+                "tank: creatures, highest armor then lowest id",
+                none,
+                4,
+                r#""tank""#,
+                &[3],
+            ),
+            (
+                "lowest hp ally",
+                |w| hps(w, [(0, 30), (1, 20), (2, 40)]),
+                0,
+                r#""lowest_hp_ally""#,
+                &[1],
+            ),
+            (
+                "lowest hp ally: tie to lowest id",
+                |w| hps(w, [(0, 20), (1, 20), (2, 40)]),
+                2,
+                r#""lowest_hp_ally""#,
+                &[0],
+            ),
+            (
+                "lowest hp ally bp",
+                |w| {
+                    set_hp_bp(w, 0, 9000);
+                    set_hp_bp(w, 1, 3000);
+                    set_hp_bp(w, 2, 5000)
+                },
+                0,
+                r#""lowest_hp_ally_bp""#,
+                &[1],
+            ),
+            (
+                "aura missing ally",
+                |w| mark(w, 1, 1),
+                0,
+                r#"{"aura_missing_ally":{"aura":"aura:test.mark"}}"#,
+                &[0, 2],
+            ),
+            (
+                "aura missing ally: all have it",
+                |w| {
+                    mark(w, 0, 1);
+                    mark(w, 1, 1);
+                    mark(w, 2, 1)
+                },
+                0,
+                r#"{"aura_missing_ally":{"aura":"aura:test.mark"}}"#,
+                &[],
+            ),
+            ("all allies", none, 1, r#""all_allies""#, &[0, 1, 2]),
+            (
+                "all allies: not the dead",
+                |w| kill(w, 1),
+                0,
+                r#""all_allies""#,
+                &[0, 2],
+            ),
+            ("dead ally", |w| kill(w, 2), 0, r#""dead_ally""#, &[2]),
+            ("dead ally: none", none, 0, r#""dead_ally""#, &[]),
+            (
+                "highest threat enemy: party, lowest id",
+                none,
+                1,
+                r#""highest_threat_enemy""#,
+                &[3],
+            ),
+            (
+                "highest threat enemy: creature, highest armor",
+                none,
+                4,
+                r#""highest_threat_enemy""#,
+                &[0],
+            ),
+            (
+                "highest threat enemy: taunted",
+                |w| force(w, 4, 2),
+                4,
+                r#""highest_threat_enemy""#,
+                &[2],
+            ),
+            (
+                "lowest hp enemy",
+                |w| hps(w, [(3, 80), (4, 50), (5, 60)]),
+                0,
+                r#""lowest_hp_enemy""#,
+                &[4],
+            ),
+            (
+                "highest hp enemy",
+                |w| hps(w, [(3, 80), (4, 50), (5, 80)]),
+                0,
+                r#""highest_hp_enemy""#,
+                &[3],
+            ),
+            (
+                "casting enemy",
+                |w| cast(w, 5),
+                0,
+                r#""casting_enemy""#,
+                &[5],
+            ),
+            ("casting enemy: none", none, 0, r#""casting_enemy""#, &[]),
+            ("boss enemy", none, 0, r#""boss_enemy""#, &[4]),
+            (
+                "boss enemy: from the boss side",
+                none,
+                4,
+                r#""boss_enemy""#,
+                &[],
+            ),
+            (
+                "enemy targeting other: tank sees a loose one",
+                |w| force(w, 5, 1),
+                0,
+                r#""enemy_targeting_other""#,
+                &[5],
+            ),
+            (
+                "enemy targeting other: none loose",
+                none,
+                0,
+                r#""enemy_targeting_other""#,
+                &[],
+            ),
+            (
+                "enemy targeting other: the priest sees all",
+                none,
+                1,
+                r#""enemy_targeting_other""#,
+                &[3, 4, 5],
+            ),
+            (
+                "aura missing enemy",
+                |w| mark(w, 4, 1),
+                0,
+                r#"{"aura_missing_enemy":{"aura":"aura:test.mark"}}"#,
+                &[3, 5],
+            ),
+            ("all enemies", none, 0, r#""all_enemies""#, &[3, 4, 5]),
+            (
+                "all enemies: not inactive",
+                |w| um(w, 5).inactive = true,
+                0,
+                r#""all_enemies""#,
+                &[3, 4],
+            ),
+            (
+                "all enemies: not untargetable",
+                |w| {
+                    let a = aura(&w.db, "aura:test.dormant");
+                    auras::apply(&mut w.ctx(), UnitId(4), a, 1, None, None, 1).unwrap();
+                },
+                0,
+                r#""all_enemies""#,
+                &[3, 5],
+            ),
+            (
+                "enemies up to 2",
+                none,
+                0,
+                r#"{"enemies_up_to":{"n":2}}"#,
+                &[3, 4],
+            ),
+            (
+                "enemies up to 2: skips the dead",
+                |w| kill(w, 3),
+                0,
+                r#"{"enemies_up_to":{"n":2}}"#,
+                &[4, 5],
+            ),
+        ];
+        for &(name, setup, me, json, want) in rows {
+            let mut w = table_world();
+            setup(&mut w);
+            let rng = w.rng.clone();
+            assert_eq!(resolve(&mut w, me, &selector(json)), want, "{name}");
+            assert_eq!(w.rng, rng, "{name}: drew");
+        }
+    }
+
+    // [COMBAT-072] `random_ally`/`random_enemy` pick a living target with
+    // exactly one `combat` draw, and draw nothing when there is no one.
+    #[test]
+    fn random_selectors_draw_once_only_when_reached() {
+        for (json, me, side) in [
+            (r#""random_ally""#, 0, [0, 1, 2]),
+            (r#""random_enemy""#, 0, [3, 4, 5]),
+        ] {
+            let mut seen = std::collections::BTreeSet::new();
+            for seed in 0..40 {
+                let mut w = table_world();
+                w.rng = Rng::new(seed);
+                let mut expect = w.rng.clone();
+                let got = resolve(&mut w, me, &selector(json));
+                let i = expect.range(Stream::Combat, "x", 0..=side.len() - 1);
+                assert_eq!(got, [side[i]], "{json} seed {seed}");
+                assert_eq!(w.rng, expect, "{json}: one draw");
+                seen.insert(got[0]);
+            }
+            assert_eq!(seen.len(), side.len(), "{json} reaches every unit");
+        }
+        let mut w = table_world();
+        for id in [3, 4, 5] {
+            kill(&mut w, id);
+        }
+        let rng = w.rng.clone();
+        assert!(resolve(&mut w, 0, &selector(r#""random_enemy""#)).is_empty());
+        assert_eq!(w.rng, rng, "no one to pick, no draw");
+    }
+
+    fn set_list(w: &mut World, id: u32, rules: Vec<Gambit>) {
+        let content = w.db.clone();
+        um(w, id).gambits = rules
+            .into_iter()
+            .map(|rule| {
+                let ability = match &rule.ability {
+                    idle_content::combat::AbilityRef::Ability(a) => content.key(a),
+                    idle_content::combat::AbilityRef::BasicAttack => None,
+                };
+                crate::combat::unit::UnitGambit {
+                    rule,
+                    ability,
+                    source: GambitSource::Player,
+                }
+            })
+            .collect();
+    }
+
+    fn select_traced(w: &mut World, id: u32) -> (Option<select::Action>, select::Trace) {
+        w.combat.explain = Some(Vec::new());
+        let action = select::select(&mut w.ctx(), UnitId(id));
+        let mut log = w.combat.explain.take().unwrap();
+        assert_eq!(log.len(), 1);
+        (action, log.pop().unwrap())
+    }
+
+    fn ability(w: &World, a: AbilityKey) -> &str {
+        w.db.table().id_of(a)
+    }
+
+    // Spec 04 §3.8: rules run in priority order and are skipped for a false
+    // condition, a level lock, not being ready, or no targets; the first
+    // that passes wins, and `--explain` records why ([COMBAT-092]).
+    #[test]
+    fn select_skips_with_reasons_and_traces_them() {
+        let mut w = table_world();
+        let db = w.db.clone();
+        // Level 13, rage 50: Last Stand unlocks at 20, Battle Shout costs
+        // 100, Shield Block is cooling down, nobody casts; Taunt (6, free).
+        um(&mut w, 0).resource = 50;
+        let block: AbilityKey = key(&db, "ability:warrior.shield_block");
+        let now = w.now;
+        um(&mut w, 0).cooldowns.insert(block, Tick(now.0 + 5));
+        set_list(
+            &mut w,
+            0,
+            vec![
+                rule(
+                    10,
+                    r#"{"not":"always"}"#,
+                    "ability:warrior.taunt",
+                    "highest_threat_enemy",
+                ),
+                rule(15, "always", "ability:warrior.last_stand", "self"),
+                rule(20, "always", "ability:warrior.battle_shout", "self"),
+                rule(25, "always", "ability:warrior.shield_block", "self"),
+                rule(30, "always", "ability:warrior.taunt", "casting_enemy"),
+                rule(
+                    40,
+                    "always",
+                    "ability:warrior.taunt",
+                    "highest_threat_enemy",
+                ),
+                rule(90, "always", "basic_attack", "highest_threat_enemy"),
+            ],
+        );
+        let (action, trace) = select_traced(&mut w, 0);
+        let action = action.unwrap();
+        let skips: Vec<Option<Skip>> = trace.steps.iter().map(|s| s.skip.clone()).collect();
+        assert_eq!(
+            skips,
+            [
+                Some(Skip::Condition),
+                Some(Skip::Locked),
+                Some(Skip::NotReady(abilities::ExecuteError::NotAffordable)),
+                Some(Skip::NotReady(abilities::ExecuteError::OnCooldown)),
+                Some(Skip::NoTargets),
+                None,
+            ]
+        );
+        assert_eq!(ability(&w, action.ability), "ability:warrior.taunt");
+        assert_eq!(action.targets, [UnitId(3)]);
+        assert!(!trace.fallback);
+        assert_eq!(
+            trace.render(&db),
+            "t=100 unit 0 selects\n\
+             \x20 p10 ability:warrior.taunt skip: condition\n\
+             \x20 p15 ability:warrior.last_stand skip: locked\n\
+             \x20 p20 ability:warrior.battle_shout skip: cost exceeds the current resource\n\
+             \x20 p25 ability:warrior.shield_block skip: ability on cooldown\n\
+             \x20 p30 ability:warrior.taunt skip: no targets\n\
+             \x20 p40 ability:warrior.taunt -> [3]\n"
+        );
+    }
+
+    // [COMBAT-073] No rule passes: the basic attack on the default enemy,
+    // marked as the fallback in the trace.
+    #[test]
+    fn select_falls_back_to_the_basic_attack() {
+        let mut w = table_world();
+        set_list(
+            &mut w,
+            1,
+            vec![rule(10, r#"{"not":"always"}"#, "basic_attack", "self")],
+        );
+        let (action, trace) = select_traced(&mut w, 1);
+        let action = action.unwrap();
+        assert_eq!(action.ability, w.unit(1).basic_attack);
+        assert_eq!(action.targets, [UnitId(3)]);
+        assert!(trace.fallback);
+        assert!(
+            trace.render(&w.db).contains("  fallback "),
+            "{}",
+            trace.render(&w.db)
+        );
+        // Nobody left to hit: no legal action (the fight is over).
+        for id in [3, 4, 5] {
+            kill(&mut w, id);
+        }
+        assert_eq!(select::select(&mut w.ctx(), UnitId(1)), None);
+    }
+
+    // Spec 04 §3.8: a single-target ability given a list takes its first
+    // unit; a side ability given one unit expands to the whole side.
+    #[test]
+    fn selectors_are_shaped_by_the_ability_targeting() {
+        let mut w = table_world();
+        set_list(
+            &mut w,
+            0,
+            vec![rule(10, "always", "basic_attack", "all_enemies")],
+        );
+        let a = select::select(&mut w.ctx(), UnitId(0)).unwrap();
+        assert_eq!(a.targets, [UnitId(3)]);
+        // Cleave (side, max 2) on the Chief alone: Chief first, then id order.
+        let mut w = table_world();
+        set_list(
+            &mut w,
+            0,
+            vec![rule(10, "always", "ability:test.cleave", "boss_enemy")],
+        );
+        let a = select::select(&mut w.ctx(), UnitId(0)).unwrap();
+        assert_eq!(ability(&w, a.ability), "ability:test.cleave");
+        assert_eq!(a.targets, [UnitId(4), UnitId(3)]);
+    }
+
+    // [COMBAT-075] A player list replaces the spec default, then trait
+    // rules merge in by priority.
+    #[test]
+    fn player_list_replaces_the_default_before_traits() {
+        let mut w = World::new(7);
+        let db = w.db.clone();
+        let mut m = member(&db, "spec:priest.holy", 13, &[]);
+        let coward = key(&db, "trait:coward");
+        m.traits = vec![coward];
+        m.gambit_overrides = Some(vec![
+            rule(50, "always", "basic_attack", "highest_threat_enemy"),
+            rule(
+                5,
+                r#"{"self_hp_below_bp":{"bp":9000}}"#,
+                "basic_attack",
+                "highest_threat_enemy",
+            ),
+        ]);
+        w.start(&[m], "pack:test.dummy");
+        let got: Vec<(u16, GambitSource)> = w
+            .unit(0)
+            .gambits
+            .iter()
+            .map(|g| (g.rule.priority, g.source))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                (0, GambitSource::Trait(coward)),
+                (5, GambitSource::Player),
+                (50, GambitSource::Player),
+            ]
+        );
+    }
+
+    fn active(w: &World, id: u32) -> Vec<(u16, GambitSource)> {
+        gambits::active(&w.db, w.unit(id))
+            .iter()
+            .map(|r| (r.rule.priority, r.source))
+            .collect()
+    }
+
+    // [ABIL-026] A `Gambit` modifier joins the holder's active list while
+    // the aura is on it (merged by priority) and leaves on expiry or
+    // removal; with `remove_on_expire: false` it stays after expiry.
+    #[test]
+    fn aura_gambits_come_and_go_with_the_aura() {
+        let mut w = table_world();
+        let db = w.db.clone();
+        let goad = aura(&db, "aura:test.goad");
+        let kept = aura(&db, "aura:test.goad_kept");
+        assert_eq!(active(&w, 0), [(90, GambitSource::Player)]);
+        auras::apply(&mut w.ctx(), UnitId(0), goad, 1, None, None, 1).unwrap();
+        assert_eq!(
+            active(&w, 0),
+            [(0, GambitSource::Aura(goad)), (90, GambitSource::Player)]
+        );
+        // The injected Taunt wins selection.
+        let a = select::select(&mut w.ctx(), UnitId(0)).unwrap();
+        assert_eq!(ability(&w, a.ability), "ability:role.taunt");
+        // Removal (a dispel) takes it out.
+        auras::remove(&mut w.ctx(), UnitId(0), Some(goad), None, 1);
+        assert_eq!(active(&w, 0), [(90, GambitSource::Player)]);
+        // Expiry takes it out too, unless `remove_on_expire` is false.
+        auras::apply(&mut w.ctx(), UnitId(0), goad, 1, None, None, 1).unwrap();
+        auras::apply(&mut w.ctx(), UnitId(0), kept, 1, None, None, 1).unwrap();
+        w.run_to(START.0 + 10);
+        assert!(
+            w.unit(0)
+                .auras
+                .iter()
+                .all(|a| a.def != goad && a.def != kept)
+        );
+        assert_eq!(
+            active(&w, 0),
+            [(0, GambitSource::Aura(kept)), (90, GambitSource::Player)]
+        );
+    }
+
+    // [ABIL-026] spec 05 §4: `GambitOverride` replaces the whole stored
+    // list (default, trait, and player rules) while the aura is on;
+    // other auras' `Gambit` rules still merge in.
+    #[test]
+    fn gambit_override_replaces_the_list_while_active() {
+        let mut w = World::new(7);
+        let db = w.db.clone();
+        let mut m = member(&db, "spec:priest.holy", 13, &[]);
+        m.traits = vec![key(&db, "trait:coward")];
+        w.start(&[m], "pack:test.dummy");
+        let before = active(&w, 0);
+        assert!(before.len() > 2);
+        let form = aura(&db, "aura:test.form");
+        let goad = aura(&db, "aura:test.goad");
+        auras::apply(&mut w.ctx(), UnitId(0), form, 1, None, None, 1).unwrap();
+        assert_eq!(active(&w, 0), [(90, GambitSource::Aura(form))]);
+        auras::apply(&mut w.ctx(), UnitId(0), goad, 1, None, None, 1).unwrap();
+        assert_eq!(
+            active(&w, 0),
+            [
+                (0, GambitSource::Aura(goad)),
+                (90, GambitSource::Aura(form))
+            ]
+        );
+        auras::remove(&mut w.ctx(), UnitId(0), Some(form), None, 1);
+        auras::remove(&mut w.ctx(), UnitId(0), Some(goad), None, 1);
+        assert_eq!(active(&w, 0), before);
+    }
+
+    fn effect(json: &str) -> Effect {
+        serde_json::from_str(json).unwrap_or_else(|e| panic!("{json}: {e}"))
+    }
+
+    // [ABIL-012] spec 05 §3: `Conditional` runs `then` or `otherwise` by
+    // spec 04's condition library, from the caster, with the scope's
+    // first target as "the target", and draws nothing.
+    #[test]
+    fn conditional_effect_branches_on_the_condition_library() {
+        let e = effect(
+            r#"{"conditional":{
+                "condition":{"aura_present_on":{"aura":"aura:test.mark","who":"target"}},
+                "then":[{"apply_aura":{"aura":"aura:test.haste","on":"caster"}}],
+                "otherwise":[{"apply_aura":{"aura":"aura:test.mark","on":"target"}}]}}"#,
+        );
+        let mut w = table_world();
+        let (mark_k, haste) = (
+            aura(&w.db, "aura:test.mark"),
+            aura(&w.db, "aura:test.haste"),
+        );
+        let scope = Scope::new(UnitId(0), vec![UnitId(4)], School::Physical);
+        let rng = w.rng.clone();
+        effects::execute(&mut w.ctx(), &e, &scope).unwrap();
+        assert!(
+            w.unit(4).auras.iter().any(|a| a.def == mark_k),
+            "otherwise: marked"
+        );
+        assert!(w.unit(0).auras.iter().all(|a| a.def != haste));
+        effects::execute(&mut w.ctx(), &e, &scope).unwrap();
+        assert!(
+            w.unit(0).auras.iter().any(|a| a.def == haste),
+            "then: hasted"
+        );
+        assert_eq!(w.rng, rng, "no draw");
+    }
+
+    /// Puts the fight in a random but legal-looking state for `actor`:
+    /// random HP (others may die), resource, cooldowns, a few marks, and
+    /// enemies casting. At least one enemy stays alive.
+    fn scramble(w: &mut World, rng: &mut Rng, actor: u32) {
+        let n = w.combat.units.len();
+        // Only abilities with a cooldown can be cooling down (basic attacks
+        // have none, spec 04 §4.1).
+        let ability_keys: Vec<AbilityKey> =
+            w.db.table::<kind::Ability>()
+                .iter()
+                .filter(|(_, d)| d.cooldown_ticks > 0)
+                .map(|(k, _)| k)
+                .collect();
+        let foe_team = w.unit(actor).team.other();
+        for i in 0..n {
+            let id = u32::try_from(i).unwrap();
+            let roll = rng.range(Stream::Combat, "t", 0u32..=10_000);
+            if id != actor && roll < 1500 {
+                kill(w, id);
+            } else {
+                let max = w.unit(id).hp_max();
+                um(w, id).hp = (max * roll / 10_000).max(1);
+            }
+            let rmax = w.unit(id).stats.resource_max;
+            let r = rng.range(Stream::Combat, "t", 0..=rmax);
+            um(w, id).resource = r;
+            if w.unit(id).alive() && rng.range(Stream::Combat, "t", 0u8..=3) == 0 {
+                mark(w, id, rng.range(Stream::Combat, "t", 1u8..=5));
+            }
+            if id != actor && w.unit(id).alive() && rng.range(Stream::Combat, "t", 0u8..=3) == 0 {
+                cast(w, id);
+            }
+            let now = w.now;
+            for &k in &ability_keys {
+                if rng.range(Stream::Combat, "t", 0u8..=2) == 0 {
+                    um(w, id).cooldowns.insert(k, Tick(now.0 + 50));
+                }
+            }
+        }
+        if !w
+            .combat
+            .units
+            .iter()
+            .any(|u| u.team == foe_team && u.alive())
+        {
+            let foe = w
+                .combat
+                .units
+                .iter()
+                .find(|u| u.team == foe_team)
+                .unwrap()
+                .id;
+            let u = um(w, foe.0);
+            u.state = UnitState::Ready;
+            u.hp = 1;
+        }
+        w.now = Tick(w.now.0 + rng.range(Stream::Combat, "t", 0u64..=600));
+    }
+
+    /// `select` for `actor` returns an action that `abilities::check`
+    /// accepts ([COMBAT-073]).
+    fn assert_legal(w: &mut World, actor: u32, what: &str) {
+        let a = select::select(&mut w.ctx(), UnitId(actor))
+            .unwrap_or_else(|| panic!("{what}: unit {actor} stalled"));
+        abilities::check(&w.ctx(), UnitId(actor), a.ability, &a.targets)
+            .unwrap_or_else(|e| panic!("{what}: unit {actor} chose an illegal {a:?}: {e}"));
+    }
+
+    // [COMBAT-073] [COMBAT-074] Default kits never stall: every spec's
+    // default list (with every trait's injection) at levels 1, 13, and
+    // the cap, and every creature of every content pack, picks a legal
+    // action in hundreds of random fight states (spec 04 §8 fuzz test).
+    #[test]
+    fn default_kits_never_stall() {
+        let db = db();
+        let cap = db.tuning().progression.level_cap;
+        let traits: Vec<_> = db.table::<kind::Trait>().iter().map(|(k, _)| k).collect();
+        let mut fuzz = Rng::new(1234);
+        let mut fights = 0;
+        for (spec, def) in db.table::<kind::Spec>().iter() {
+            for level in [1, 13, cap] {
+                let mut m = member(&db, def.id.as_str(), level, &[]);
+                m.traits = traits.clone();
+                let mut w = World::new(u64::from(level));
+                w.start(
+                    &[m, member(&db, "spec:warrior.protection", level, &[])],
+                    "pack:test.war_party",
+                );
+                let _ = spec;
+                for round in 0..60 {
+                    let mut w2 = World {
+                        db: w.db.clone(),
+                        combat: w.combat.clone(),
+                        rng: w.rng.clone(),
+                        events: EventBuffer::default(),
+                        now: w.now,
+                    };
+                    scramble(&mut w2, &mut fuzz, 0);
+                    assert_legal(&mut w2, 0, &format!("{} L{level} round {round}", def.id));
+                    fights += 1;
+                }
+            }
+        }
+        for (pack, def) in db.table::<kind::Pack>().iter() {
+            let mut w = World::new(9);
+            w.start(
+                &[
+                    member(&db, "spec:warrior.protection", 13, &[]),
+                    member(&db, "spec:priest.holy", 13, &[]),
+                    member(&db, "spec:mage.fire", 13, &[]),
+                ],
+                db.table().id_of(pack),
+            );
+            for (i, _) in def.units.iter().enumerate() {
+                let actor = 3 + u32::try_from(i).unwrap();
+                for round in 0..30 {
+                    let mut w2 = World {
+                        db: w.db.clone(),
+                        combat: w.combat.clone(),
+                        rng: w.rng.clone(),
+                        events: EventBuffer::default(),
+                        now: w.now,
+                    };
+                    scramble(&mut w2, &mut fuzz, actor);
+                    let src = match w2.unit(actor).source {
+                        UnitSource::Creature { creature, .. } => {
+                            db.table().id_of(creature).to_owned()
+                        }
+                        UnitSource::Hero { .. } => unreachable!(),
+                    };
+                    assert_legal(&mut w2, actor, &format!("{src} round {round}"));
+                    fights += 1;
+                }
+            }
+        }
+        assert!(fights > 500, "{fights}");
+    }
 }

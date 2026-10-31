@@ -73,7 +73,10 @@ impl Trace {
     /// ```
     #[cfg_attr(
         not(test),
-        allow(dead_code, reason = "`idle-headless run --explain` prints it from task 1.9.1")
+        allow(
+            dead_code,
+            reason = "`idle-headless run --explain` prints it from task 1.9.1"
+        )
     )]
     pub fn render(&self, content: &ContentDb) -> String {
         let id = |a: AbilityKey| content.table().id_of(a);
@@ -179,7 +182,11 @@ pub(crate) fn select(ctx: &mut EffectCtx<'_>, unit: UnitId) -> Option<Action> {
 }
 
 /// The rule walk of [`select`], recording each rule's outcome in `trace`.
-fn walk(ctx: &mut EffectCtx<'_>, unit: UnitId, mut trace: Option<&mut Vec<Step>>) -> Option<Action> {
+fn walk(
+    ctx: &mut EffectCtx<'_>,
+    unit: UnitId,
+    mut trace: Option<&mut Vec<Step>>,
+) -> Option<Action> {
     let content = ctx.content;
     let combat = &*ctx.combat;
     let view = View {
@@ -204,8 +211,7 @@ fn walk(ctx: &mut EffectCtx<'_>, unit: UnitId, mut trace: Option<&mut Vec<Step>>
                 Some(Skip::NoTargets)
             } else {
                 let targets = fit(view, me, def.targeting, picked);
-                if abilities::check_in(content, combat, view.now, unit, ability, &targets).is_ok()
-                {
+                if abilities::check_in(content, combat, view.now, unit, ability, &targets).is_ok() {
                     if let Some(t) = trace.as_deref_mut() {
                         t.push(step(&rule, ability, None));
                     }
@@ -229,7 +235,6 @@ fn step(rule: &gambits::Rule<'_>, ability: AbilityKey, skip: Option<Skip>) -> St
         skip,
     }
 }
-
 
 /// The basic attack on the default enemy (`[COMBAT-073]`).
 fn fallback(ctx: &EffectCtx<'_>, unit: UnitId) -> Option<Action> {

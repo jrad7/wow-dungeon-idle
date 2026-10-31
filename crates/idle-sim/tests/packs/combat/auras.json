@@ -1,19 +1,184 @@
 {
   "kind": "aura",
   "items": [
-    { "id": "aura:test.steady", "name": "Steady", "kind": "hidden", "scope": "combat", "duration_ticks": 100000,
-      "modifiers": [{ "flag": { "flag": "no_variance" } }, { "crit_add": { "bp": -100000 } }] },
-    { "id": "aura:test.stun", "name": "Stun", "kind": "debuff", "scope": "combat", "duration_ticks": 20,
-      "modifiers": [{ "flag": { "flag": "stunned" } }] },
-    { "id": "aura:test.haste", "name": "Haste", "kind": "buff", "scope": "combat", "duration_ticks": 100000,
-      "modifiers": [{ "stat_add": { "stat": "haste_bp", "amount": 5000 } }] },
-    { "id": "aura:test.quick_cast", "name": "Quick Cast", "kind": "buff", "scope": "combat", "duration_ticks": 100000,
-      "modifiers": [{ "cast_time_mod": { "ability_tag": "spell", "bp": -10000 } }] },
-    { "id": "aura:test.spring", "name": "Spring", "kind": "buff", "scope": "combat", "duration_ticks": 100000,
-      "modifiers": [{ "resource_regen": { "resource": "mana", "per_tick": 3 } }] },
-    { "id": "aura:test.dormant", "name": "Dormant", "kind": "hidden", "scope": "combat", "duration_ticks": 100000,
-      "modifiers": [{ "flag": { "flag": "inactive" } }] },
-    { "id": "aura:test.rally", "name": "Rally", "kind": "hidden", "scope": "combat", "duration_ticks": 100000,
-      "triggers": [{ "on": "on_combat_start", "effects": [{ "apply_aura": { "aura": "aura:test.haste", "on": "caster" } }, { "summon": { "creature": "creature:test.dummy" } }] }] }
+    {
+      "id": "aura:test.steady",
+      "name": "Steady",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "no_variance"
+          }
+        },
+        {
+          "crit_add": {
+            "bp": -100000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:test.stun",
+      "name": "Stun",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:test.haste",
+      "name": "Haste",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": 5000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:test.quick_cast",
+      "name": "Quick Cast",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "modifiers": [
+        {
+          "cast_time_mod": {
+            "ability_tag": "spell",
+            "bp": -10000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:test.spring",
+      "name": "Spring",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "modifiers": [
+        {
+          "resource_regen": {
+            "resource": "mana",
+            "per_tick": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:test.dormant",
+      "name": "Dormant",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "inactive"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:test.rally",
+      "name": "Rally",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "triggers": [
+        {
+          "on": "on_combat_start",
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:test.haste",
+                "on": "caster"
+              }
+            },
+            {
+              "summon": {
+                "creature": "creature:test.dummy"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aura:test.mark",
+      "name": "Mark",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "max_stacks": 5,
+      "stack_rule": "add_stack"
+    },
+    {
+      "id": "aura:test.goad",
+      "name": "Goad",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 10,
+      "modifiers": [
+        {
+          "gambit": {
+            "gambit": {
+              "priority": 0,
+              "condition": "always",
+              "ability": "ability:role.taunt",
+              "target": "highest_threat_enemy"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:test.goad_kept",
+      "name": "Goad Kept",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 10,
+      "modifiers": [
+        {
+          "gambit": {
+            "gambit": {
+              "priority": 0,
+              "condition": "always",
+              "ability": "ability:role.taunt",
+              "target": "highest_threat_enemy"
+            },
+            "remove_on_expire": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:test.form",
+      "name": "Form",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "modifiers": [
+        {
+          "gambit_override": {
+            "gambit_list": "gambit:creature.test_dummy.default"
+          }
+        }
+      ]
+    }
   ]
 }

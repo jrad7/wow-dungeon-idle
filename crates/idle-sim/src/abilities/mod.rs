@@ -142,7 +142,13 @@ pub(crate) fn check_in(
 ) -> Result<(), ExecuteError> {
     ready_in(content, combat, now, caster, ability)?;
     let unit = combat.unit(caster).ok_or(ExecuteError::NotUsable)?;
-    if !targets_fit(content, combat, unit, content.get(ability).targeting, targets) {
+    if !targets_fit(
+        content,
+        combat,
+        unit,
+        content.get(ability).targeting,
+        targets,
+    ) {
         return Err(ExecuteError::BadTargets);
     }
     Ok(())

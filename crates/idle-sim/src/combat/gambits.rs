@@ -110,10 +110,14 @@ fn aura_rule<'a>(content: &ContentDb, g: &'a Gambit, aura: AuraKey) -> Option<Ru
 /// unit's auras are then merged in application order (`[ABIL-026]`).
 pub(crate) fn active<'a>(content: &'a ContentDb, unit: &'a Unit) -> Vec<Rule<'a>> {
     let overriding = unit.auras.iter().rev().find_map(|inst| {
-        content.get(inst.def).modifiers.iter().find_map(|m| match m {
-            Modifier::GambitOverride { gambit_list } => Some((inst.def, gambit_list)),
-            _ => None,
-        })
+        content
+            .get(inst.def)
+            .modifiers
+            .iter()
+            .find_map(|m| match m {
+                Modifier::GambitOverride { gambit_list } => Some((inst.def, gambit_list)),
+                _ => None,
+            })
     });
     let mut out: Vec<Rule<'a>> = match overriding {
         Some((aura, list)) => content
@@ -239,7 +243,12 @@ fn aura_key(content: &ContentDb, id: &AuraId) -> Option<AuraKey> {
 /// Whether `condition` holds for `me` (`[COMBAT-070]`). `target` is what
 /// `who: target` and `target_is_casting` look at. Draws no RNG
 /// (`[COMBAT-072]`, `[ABIL-012]`).
-pub(crate) fn holds(view: View<'_>, me: &Unit, target: Option<UnitId>, condition: &Condition) -> bool {
+pub(crate) fn holds(
+    view: View<'_>,
+    me: &Unit,
+    target: Option<UnitId>,
+    condition: &Condition,
+) -> bool {
     let content = view.content;
     match condition {
         Condition::Always => true,
@@ -268,7 +277,11 @@ pub(crate) fn holds(view: View<'_>, me: &Unit, target: Option<UnitId>, condition
             let a = aura_key(content, aura);
             aura_test(view, me, target, *who, |u| has_aura(u, a).is_some())
         }
-        Condition::AuraStacksBelow { aura, who, stacks: n } => {
+        Condition::AuraStacksBelow {
+            aura,
+            who,
+            stacks: n,
+        } => {
             let a = aura_key(content, aura);
             aura_test(view, me, target, *who, |u| stacks(u, a) < *n)
         }
@@ -276,9 +289,7 @@ pub(crate) fn holds(view: View<'_>, me: &Unit, target: Option<UnitId>, condition
             .and_then(|t| view.unit(t))
             .is_some_and(|u| matches!(u.state, UnitState::Casting { .. })),
         Condition::IsBossFight => view.combat.units.iter().any(|u| is_boss(content, u)),
-        Condition::EnemyNotTargetingSelf => {
-            view.enemies(me).any(|e| targets_other(view, me, e))
-        }
+        Condition::EnemyNotTargetingSelf => view.enemies(me).any(|e| targets_other(view, me, e)),
         Condition::CombatTickGte { ticks } => {
             view.now.0.saturating_sub(view.combat.started.0) >= u64::from(*ticks)
         }
@@ -289,11 +300,9 @@ pub(crate) fn holds(view: View<'_>, me: &Unit, target: Option<UnitId>, condition
                 .and_then(|t| view.unit(t))
                 .is_some_and(|u| u.hp_bp() < i64::from(*bp)),
         },
-        Condition::CooldownReady { ability } => content.key(ability).is_some_and(|k| {
-            me.cooldowns
-                .get(&k)
-                .is_none_or(|&ready| view.now >= ready)
-        }),
+        Condition::CooldownReady { ability } => content
+            .key(ability)
+            .is_some_and(|k| me.cooldowns.get(&k).is_none_or(|&ready| view.now >= ready)),
         Condition::Not(inner) => !holds(view, me, target, inner),
         Condition::AllOf(list) => list.iter().all(|c| holds(view, me, target, c)),
         Condition::AnyOf(list) => list.iter().any(|c| holds(view, me, target, c)),
@@ -345,12 +354,11 @@ pub(crate) fn resolve(
             ids(view.allies(me).filter(|u| has_aura(u, a).is_none()))
         }
         TargetSelector::AllAllies => ids(view.allies(me)),
-        TargetSelector::DeadAlly => ids(
-            view.combat
-                .units
-                .iter()
-                .filter(|u| u.team == me.team && u.state == UnitState::Dead),
-        ),
+        TargetSelector::DeadAlly => ids(view
+            .combat
+            .units
+            .iter()
+            .filter(|u| u.team == me.team && u.state == UnitState::Dead)),
         TargetSelector::HighestThreatEnemy => view.default_enemy(me.id).into_iter().collect(),
         TargetSelector::LowestHpEnemy => lowest(view.enemies(me).collect(), hp),
         TargetSelector::HighestHpEnemy => view
@@ -359,13 +367,10 @@ pub(crate) fn resolve(
             .map(|u| u.id)
             .into_iter()
             .collect(),
-        TargetSelector::RandomEnemy => {
-            random(rng, "gambit.random_enemy", ids(view.enemies(me)))
-        }
-        TargetSelector::CastingEnemy => ids(
-            view.enemies(me)
-                .filter(|u| matches!(u.state, UnitState::Casting { .. })),
-        ),
+        TargetSelector::RandomEnemy => random(rng, "gambit.random_enemy", ids(view.enemies(me))),
+        TargetSelector::CastingEnemy => ids(view
+            .enemies(me)
+            .filter(|u| matches!(u.state, UnitState::Casting { .. }))),
         TargetSelector::BossEnemy => ids(view.enemies(me).filter(|u| is_boss(content, u))),
         TargetSelector::EnemyTargetingOther => {
             ids(view.enemies(me).filter(|e| targets_other(view, me, e)))

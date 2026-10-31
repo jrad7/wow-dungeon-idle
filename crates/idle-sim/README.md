@@ -16,7 +16,7 @@ run, guild, progression, loot, policy, offline, save).
   `tests/dependency_rules.rs` (workspace edges vs spec 01 §4; no Bevy/wenilla
   reachable). `just lint-fence` proves the bans fire.
 
-## Surface (tasks 1.2.1–1.4.1)
+## Surface (tasks 1.2.1–1.4.3)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `state()`,
@@ -95,9 +95,16 @@ run, guild, progression, loot, policy, offline, save).
   or `CastInterrupted`; `CastTimeMod`; stun/sleep/fear freeze;
   `[COMBAT-021]`–`[COMBAT-023]`); `resources` (§3.6: Mana/Energy regen,
   `ResourceRegen`, gear mp5/hp5 every 50 ticks with `HpRegen`, rage from
-  damage via `effects::damage`); `select::select` (the gambit walk with
-  `always` and the `self`/`highest_threat_enemy`/`all_*` selectors, basic
-  attack fallback; the full libraries are 1.4.3); `targeting::default_enemy`
+  damage via `effects::damage`); `gambits` (task 1.4.3, §3.8: `holds`
+  interprets every `Condition`, `resolve` every `TargetSelector`, only the
+  random selectors draw; `active` is the unit's list now: stored rules,
+  replaced while a `GambitOverride` aura is on, plus aura `Gambit` rules;
+  `keep_on_expire` for `remove_on_expire: false`; `[COMBAT-070]`–`[COMBAT-072]`,
+  `[ABIL-026]`); `select::select` (the walk: condition, unlock level,
+  `abilities::ready_in`, selector, targeting fit, `check_in`; basic-attack
+  fallback, `[COMBAT-073]`; with `Combat.explain` on, one `select::Trace`
+  per selection, `Trace::render` for `run --explain`, `[COMBAT-092]`);
+  `setup::Member.gambit_overrides` (`[COMBAT-075]`); `targeting::default_enemy`
   (§3.7 for enemies: forced target, else highest threat above 0, else
   highest armor; party units take the lowest-id enemy, `[COMBAT-052]`);
   `threat` (task 1.4.2, §3.7: `ThreatTable` per (enemy, party) pair, ≥ 0,
@@ -119,7 +126,9 @@ run, guild, progression, loot, policy, offline, save).
   apply immunity and absorbs (oldest shield first), report overkill and
   overheal; party damage/heal add threat and `Taunt`/`ModifyThreat` change
   it through `combat::threat`; `Flee` drops the unit's threat rows.
-  `Conditional` (1.4.3) and `Summon` return `EffectError::Unsupported { task }`. `auras::{apply,
+  `Conditional` asks `combat::gambits::holds` (caster as self, the scope's
+  first target as the target, no draw); `Summon` returns
+  `EffectError::Unsupported { task }`. `auras::{apply,
   remove, absorb}` (stack rules, `unique_group`, instance cap, dispel);
   `modifiers::sum` and its typed queries (`[ABIL-027]`, once per stack);
   task 1.3.3's aura engine: `auras::apply_to` (holder-agnostic core;
@@ -129,8 +138,9 @@ run, guild, progression, loot, policy, offline, save).
   `attach_permanent`, `end_combat` (`[ABIL-023]`), `wake` (`Asleep`,
   `[ABIL-060]`), and `triggers::{fire, hp_changed}` (chance, `once`,
   cooldown, `OnHpBelowBp` latch, recursion guard; `[ABIL-024]`,
-  `[ABIL-025]`, `[ABIL-061]`). `Modifier::Gambit` waits for 1.4.3;
-  `check`/`pay`/`resolve`/`execute` for an ability (`[ABIL-030]`: cost with
+  `[ABIL-025]`, `[ABIL-061]`);
+  `check`/`ready` (and `check_in`/`ready_in` on a shared borrow of the
+  fight)/`pay`/`resolve`/`execute` for an ability (`[ABIL-030]`: cost with
   `CostMod`, cooldown with `CooldownMod`, targeting).
 - `hash` — `Digest` (`blake3:<hex>`), `canonical_json`, `digest`,
   `event_hash` (`[TEST-020]`).
@@ -147,7 +157,12 @@ boss phase by aura, coalescing, recomposition, scopes),
 `src/combat/tests.rs` (task 1.4.1 over content/base plus the
 `tests/packs/combat` layer: the hand-computed 1v1 timeline, setup order and
 values, ATB periods and haste, casts, cast-time mod, fizzles, stuns, regen
-and payouts, every base pack fighting 600 ticks, the tick-table hookup), `src/tests.rs` (matrix in every phase, pause, system order,
+and payouts, every base pack fighting 600 ticks, the tick-table hookup;
+task 1.4.3's `gambit_tests`: one table row per condition and selector, the
+random selectors' single draw, skip reasons and the rendered trace, the
+fallback, targeting shapes, player lists, aura `Gambit`/`GambitOverride`,
+`Conditional`, and a fuzz that every spec list and every content creature
+always picks a legal action), `src/tests.rs` (matrix in every phase, pause, system order,
 snapshot purity, autosave), `tests/determinism.rs` (same script → same
 hashes, invalid command → unchanged hash). `just test-wasm` runs
 `tests/determinism.rs` natively and as `wasm32-wasip1` under Node

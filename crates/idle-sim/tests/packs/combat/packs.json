@@ -1,12 +1,68 @@
 {
   "kind": "pack",
   "items": [
-    { "id": "pack:test.dummy", "units": [ { "creature": "creature:test.dummy" } ], "opening_auras": ["aura:test.steady"] },
-    { "id": "pack:test.caster", "units": [ { "creature": "creature:test.caster" } ], "opening_auras": ["aura:test.steady"] },
-    { "id": "pack:test.rabble", "units": [
-        { "creature": "creature:test.rabble" },
-        { "creature": "creature:test.rabble", "row": "back" }
-      ], "opening_auras": ["aura:test.steady"] },
-    { "id": "pack:test.cleaver", "units": [ { "creature": "creature:test.cleaver" } ], "opening_auras": ["aura:test.steady"] }
+    {
+      "id": "pack:test.dummy",
+      "units": [
+        {
+          "creature": "creature:test.dummy"
+        }
+      ],
+      "opening_auras": [
+        "aura:test.steady"
+      ]
+    },
+    {
+      "id": "pack:test.caster",
+      "units": [
+        {
+          "creature": "creature:test.caster"
+        }
+      ],
+      "opening_auras": [
+        "aura:test.steady"
+      ]
+    },
+    {
+      "id": "pack:test.rabble",
+      "units": [
+        {
+          "creature": "creature:test.rabble"
+        },
+        {
+          "creature": "creature:test.rabble",
+          "row": "back"
+        }
+      ],
+      "opening_auras": [
+        "aura:test.steady"
+      ]
+    },
+    {
+      "id": "pack:test.cleaver",
+      "units": [
+        {
+          "creature": "creature:test.cleaver"
+        }
+      ],
+      "opening_auras": [
+        "aura:test.steady"
+      ]
+    },
+    {
+      "id": "pack:test.war_party",
+      "units": [
+        {
+          "creature": "creature:test.rabble"
+        },
+        {
+          "creature": "creature:test.chief"
+        },
+        {
+          "creature": "creature:test.rabble",
+          "row": "back"
+        }
+      ]
+    }
   ]
 }
