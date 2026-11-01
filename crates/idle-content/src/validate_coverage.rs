@@ -245,6 +245,55 @@ fn each_case_reports_its_errors() {
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
 
+// [RUN-022] ADR-0020: a gold cost of 0 or an HP cost leaves an option free;
+// a gold cost above 0 on every requirement-free option does not.
+#[test]
+fn free_event_option_ignores_zero_gold_and_hp_costs() {
+    let free_rule = "no requirement and no gold cost";
+    let hits = |edit: fn(&mut Files)| {
+        let mut files = read_pack("valid");
+        edit(&mut files);
+        diagnostics(&[("valid", &files)])
+            .iter()
+            .filter(|e| e.to_string().contains(free_rule))
+            .count()
+    };
+    let free = hits(|f| {
+        set(
+            f,
+            "events.json",
+            0,
+            &["options", "0", "cost"],
+            json!({ "gold_copper": 0 }),
+        );
+        set(
+            f,
+            "events.json",
+            0,
+            &["options", "1", "cost"],
+            json!({ "hp_bp": 1000 }),
+        );
+    });
+    assert_eq!(free, 0, "gold 0 and an HP cost are free");
+    let paid = hits(|f| {
+        set(
+            f,
+            "events.json",
+            0,
+            &["options", "0", "cost"],
+            json!({ "gold_copper": 1 }),
+        );
+        set(
+            f,
+            "events.json",
+            0,
+            &["options", "1", "cost"],
+            json!({ "gold_copper": 1 }),
+        );
+    });
+    assert_eq!(paid, 1, "every option costs gold");
+}
+
 struct Case {
     name: &'static str,
     /// Applied to a copy of the valid pack.

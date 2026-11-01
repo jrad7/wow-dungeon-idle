@@ -26,7 +26,9 @@ use crate::load::Staging;
 use crate::policy::Preference;
 use crate::progression::{ArmorType, SlotKind, TalentGrant};
 use crate::refs::{HasRefs, at, idx};
-use crate::run::{BoonCategory, BossNode, Classification, ModifierEnemies, Node};
+use crate::run::{
+    BoonCategory, BossNode, Classification, EventCost, EventOption, ModifierEnemies, Node,
+};
 use crate::tuning::TuningDef;
 
 /// `[ABIL-013]` default when `tuning:combat` is missing.
@@ -1137,11 +1139,17 @@ impl V<'_> {
                     format!("{} options; an event has 2-3", ev.options.len()),
                 );
             }
-            if !ev.options.iter().any(|o| o.requirement.is_none()) {
+            // ADR-0020: an option the run's coin cannot pay is greyed, so the
+            // always-resolvable option must be free as well as unconditional.
+            let free = |o: &EventOption| {
+                o.requirement.is_none()
+                    && !matches!(o.cost, Some(EventCost::GoldCopper(c)) if c > 0)
+            };
+            if !ev.options.iter().any(free) {
                 self.err(
                     id,
                     f("options"),
-                    "at least one option must have no requirement, so the choice always resolves",
+                    "at least one option must have no requirement and no gold cost, so the choice always resolves (spec 06 §5.1)",
                 );
             }
             for (i, opt) in ev.options.iter().enumerate() {

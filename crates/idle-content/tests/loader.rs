@@ -250,8 +250,10 @@ const BROKEN: &[&str] = &[
     "error: broken/dungeon.json: dungeon:rfc: clear_at_node: segment 0 has no boss node (spec 13 §7.3)",
     "error: broken/packs.json: pack:broken.crowd: units: 7 units; a pack has 1-6",
     "error: broken/events.json: event:broken: options: 1 options; an event has 2-3",
-    "error: broken/events.json: event:broken: options: at least one option must have no requirement, so the choice always resolves",
+    "error: broken/events.json: event:broken: options: at least one option must have no requirement and no gold cost, so the choice always resolves (spec 06 §5.1)",
     "error: broken/events.json: event:broken: options[0].outcomes[0].weight: must be > 0",
+    // [RUN-022] ADR-0020: the only requirement-free option costs gold.
+    "error: broken/events.json: event:broken.paid: options: at least one option must have no requirement and no gold cost, so the choice always resolves (spec 06 §5.1)",
     "error: broken/creatures.json: creature:broken: level: min level is above max level",
     "error: broken/creatures.json: creature:broken: gambits: gambit:priest.holy.default gambits[0] uses `ability:priest.flash_heal`, which this unit cannot use (not in its kit, talents, or basic attack)",
     "error: broken/creatures.json: creature:broken: gambits: gambit:priest.holy.default gambits[1] uses `ability:priest.lesser_heal`, which this unit cannot use (not in its kit, talents, or basic attack)",

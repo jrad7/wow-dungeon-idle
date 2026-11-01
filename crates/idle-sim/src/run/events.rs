@@ -105,8 +105,9 @@ pub(crate) fn trigger(ctx: &mut Ctx<'_>, event: EventKey, pack_override: Option<
         },
     );
     if !options.iter().any(|o| o.enabled) {
-        // Content guarantees an option without a requirement; a gold cost
-        // the run cannot pay is the only way here. Nothing happens.
+        // Unreachable for valid content: it guarantees an option with no
+        // requirement and no gold cost (spec 06 §5.1, ADR-0020). Backstop:
+        // nothing happens.
         if let Some(run) = ctx.state.run.as_mut() {
             run.offer = None;
         }

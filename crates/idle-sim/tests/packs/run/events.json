@@ -4,7 +4,7 @@
     {
       "id": "event:test.everything",
       "name": "Everything",
-      "text": "Every outcome primitive, cost and requirement.",
+      "text": "Every outcome primitive, cost and requirement; Fight is the free, unconditional option (ADR-0020).",
       "options": [
         {
           "label": "Pay",
@@ -35,7 +35,6 @@
         {
           "label": "Fight",
           "risk": "high",
-          "requirement": { "party_has_class": "class:warrior" },
           "outcomes": [
             { "weight": 100, "do": [
               { "fight": { "pack": "pack:test.dummy", "bonus_loot": "loot:rfc.trash" } },

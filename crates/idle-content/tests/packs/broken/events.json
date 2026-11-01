@@ -21,6 +21,41 @@
           ]
         }
       ]
+    },
+    {
+      "id": "event:broken.paid",
+      "name": "X",
+      "text": "X",
+      "options": [
+        {
+          "label": "Ask",
+          "requirement": {
+            "party_has_class": "class:warrior"
+          },
+          "outcomes": [
+            {
+              "weight": 1,
+              "do": [
+                "nothing"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Pay",
+          "cost": {
+            "gold_copper": 100
+          },
+          "outcomes": [
+            {
+              "weight": 1,
+              "do": [
+                "nothing"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
