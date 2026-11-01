@@ -1,6 +1,6 @@
 //! Spec 06 §3.4 (clear node), §3.9 (run end) tests (task 1.5.4): what a
 //! wipe, a clear, and an abandon keep and lose (ADR-0004), the clear in
-//! the epilogue (ADR-0021), the run record, guild XP and levels, and the
+//! the epilogue (ADR-0021, Accepted), the run record, guild XP and levels, and the
 //! summary commands.
 
 use super::*;

@@ -230,14 +230,14 @@ pub struct TagsTuning {
     pub notes: Option<String>,
 }
 
-/// `tuning:save` (`tuning/save.json`, spec 11 §4): autosave cadence, run
-/// history cap, offline-progress bounds, and the export size limit. The
+/// `tuning:save` (`tuning/save.json`, spec 11 §4): autosave cadence,
+/// offline-progress bounds, and the export size limit. The run history is
+/// capped by `tuning:guild` `history_max` (spec 07 §3.9, ADR-0021). The
 /// spec 11 §4.1 range checks belong to the validator.
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct SaveTuning {
     pub autosave_interval_ticks: u32,
-    pub history_cap: u32,
     pub offline_min_seconds: u32,
     pub offline_cap_hours_default: u16,
     pub export_max_bytes: u32,

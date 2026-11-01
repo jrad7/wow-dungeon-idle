@@ -23,7 +23,6 @@
     {
       "id": "tuning:save",
       "autosave_interval_ticks": 10,
-      "history_cap": 500,
       "offline_min_seconds": 60,
       "offline_cap_hours_default": 0,
       "export_max_bytes": 1

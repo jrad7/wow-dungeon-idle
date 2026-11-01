@@ -647,7 +647,7 @@ fn every_kind_accepts_source_notes_and_tags() {
 #[test]
 fn save_tuning_parses_spec_example() {
     let table: TuningDef = serde_json::from_str(
-        r#"{ "id": "tuning:save", "autosave_interval_ticks": 600, "history_cap": 500,
+        r#"{ "id": "tuning:save", "autosave_interval_ticks": 600,
              "offline_min_seconds": 60, "offline_cap_hours_default": 12,
              "export_max_bytes": 33554432 }"#,
     )

@@ -1129,7 +1129,7 @@
           ]
         },
         {
-          "description": "`tuning:save` (`tuning/save.json`, spec 11 §4): autosave cadence, run\nhistory cap, offline-progress bounds, and the export size limit. The\nspec 11 §4.1 range checks belong to the validator.",
+          "description": "`tuning:save` (`tuning/save.json`, spec 11 §4): autosave cadence,\noffline-progress bounds, and the export size limit. The run history is\ncapped by `tuning:guild` `history_max` (spec 07 §3.9, ADR-0021). The\nspec 11 §4.1 range checks belong to the validator.",
           "type": "object",
           "properties": {
             "autosave_interval_ticks": {
@@ -1138,11 +1138,6 @@
               "minimum": 0
             },
             "export_max_bytes": {
-              "type": "integer",
-              "format": "uint32",
-              "minimum": 0
-            },
-            "history_cap": {
               "type": "integer",
               "format": "uint32",
               "minimum": 0
@@ -1189,7 +1184,6 @@
           "required": [
             "id",
             "autosave_interval_ticks",
-            "history_cap",
             "offline_min_seconds",
             "offline_cap_hours_default",
             "export_max_bytes"
