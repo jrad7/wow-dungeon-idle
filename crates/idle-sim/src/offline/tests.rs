@@ -723,3 +723,255 @@ fn a_run_abandoned_for_a_removed_modifier_repeats_without_it() {
     assert!(history.len() > before + 1, "the plan started a run");
     assert!(history[before + 1..].iter().all(|r| r.modifier.is_none()));
 }
+
+const WC: &str = "dungeon:wailing_caverns";
+const DEADMINES: &str = "dungeon:deadmines";
+
+fn dungeon_id(id: &str) -> DungeonId {
+    DungeonId::new(id).unwrap()
+}
+
+/// Abandons any run and plays auto-pick's choices to the hub.
+fn back_to_hub(game: &mut Game) {
+    game.apply(Command::AbandonRun).ok();
+    while game.state.phase() != Phase::Hub {
+        if game.state.phase() == Phase::Finished {
+            game.apply(Command::AcknowledgeSummary).unwrap();
+        } else {
+            game.tick();
+        }
+    }
+}
+
+/// `populated` in the hub, its run abandoned.
+fn in_hub(seed: u64) -> Game {
+    let mut game = populated(seed, 0);
+    back_to_hub(&mut game);
+    game
+}
+
+/// The plan is what `HighestCleared` names, on `expected`, with no modifier.
+fn assert_falls_back(game: &Game, expected: &str) {
+    let plan = plan_command(game);
+    let Some(Command::StartRun {
+        dungeon, modifiers, ..
+    }) = &plan
+    else {
+        panic!("a plan: {plan:?}");
+    };
+    assert_eq!(dungeon.as_str(), expected);
+    assert!(modifiers.is_empty());
+    let guild = game.state.guild.as_ref().unwrap();
+    assert_eq!(plan, highest_cleared(game, guild));
+}
+
+/// [`in_hub`], having cleared `cleared`, whose last run was `dungeon` with
+/// `modifier:bolstering`, abandoned.
+fn last_ran(seed: u64, cleared: &[&str], dungeon: &str) -> Game {
+    let mut game = in_hub(seed);
+    let progress = &mut game.state.progress;
+    for id in cleared {
+        progress
+            .cleared
+            .entry(dungeon_id(id))
+            .or_insert(crate::state::ClearRecord {
+                count: 1,
+                best_ticks: 1,
+                first_tick: Tick(0),
+            });
+    }
+    let bolstering = ModifierId::new(BOLSTERING).unwrap();
+    progress.unlocked_modifiers.insert(bolstering.clone());
+    game.apply(Command::StartRun {
+        dungeon: dungeon_id(dungeon),
+        guild_members: vec![HeroId(1)],
+        modifiers: vec![bolstering],
+    })
+    .unwrap();
+    back_to_hub(&mut game);
+    game
+}
+
+/// `game` saved and loaded against `edit`ed `base` content, with no warning.
+fn reloaded(game: &Game, edit: impl Fn(&str, &mut serde_json::Value)) -> Game {
+    let bytes = crate::save::encode(game, 100, 200, crate::save::Style::Compact);
+    let pack = crate::tests::edited_packs(&["../../content/base"], edit);
+    let out = crate::save::decode(pack, &bytes).expect("loads");
+    assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+    out.game
+}
+
+/// The window plays runs on `expected` only and leaves the setting alone.
+/// Then a run by hand (RFC with `modifier:bolstering`) is what `repeat_last`
+/// plans: the fallback did not replace the plan.
+fn falls_back_then_resumes(mut game: Game, expected: &str) {
+    let before = game.state.guild.as_ref().unwrap().history.len();
+    let report = simulate(&mut game, SPAN, OfflineConfig::default());
+    assert!(report.runs > 0, "{report:?}");
+    assert_eq!(game.state.settings.offline_plan, OfflinePlan::RepeatLast);
+    let guild = game.state.guild.as_ref().unwrap();
+    let ran = &guild.history[before..];
+    assert!(!ran.is_empty());
+    assert!(
+        ran.iter()
+            .all(|r| r.dungeon.as_str() == expected && r.modifier.is_none())
+    );
+
+    back_to_hub(&mut game);
+    game.state
+        .progress
+        .unlocked_modifiers
+        .insert(ModifierId::new(BOLSTERING).unwrap());
+    // `CandidatesWaiting` is an online rule: this window queued recruits.
+    game.state.guild.as_mut().unwrap().pending_invites.clear();
+    let by_hand = Command::StartRun {
+        dungeon: dungeon_id(RFC),
+        guild_members: vec![HeroId(1)],
+        modifiers: vec![ModifierId::new(BOLSTERING).unwrap()],
+    };
+    game.apply(by_hand.clone()).unwrap();
+    back_to_hub(&mut game);
+    assert_eq!(plan_command(&game), Some(by_hand));
+}
+
+// Done (1.8.8) [SIM-042] [SIM-060] [PROG-060] ADR-0037 option 1: a content
+// update locks the last run's dungeon, by guild level or by faction. The plan
+// is what `HighestCleared` names (no modifier), and a later run's record
+// resumes `repeat_last`.
+#[test]
+fn repeat_last_falls_back_from_a_locked_dungeon() {
+    let by_level = |path: &str, v: &mut serde_json::Value| {
+        if path == "dungeons/wailing_caverns/dungeon.json" {
+            v["items"][0]["unlock_min_guild_level"] = serde_json::json!(60);
+        }
+    };
+    let by_faction = |path: &str, v: &mut serde_json::Value| {
+        if path == "dungeons/wailing_caverns/dungeon.json" {
+            v["items"][0]["factions"] = serde_json::json!(["alliance"]);
+        }
+    };
+    let saved = last_ran(71, &[RFC], WC);
+    for game in [reloaded(&saved, by_level), reloaded(&saved, by_faction)] {
+        assert_eq!(game.state.phase(), Phase::Hub);
+        let last = game.state.guild.as_ref().unwrap().history.last().unwrap();
+        assert_eq!(last.dungeon.as_str(), WC);
+        assert!(last.modifier.is_some());
+        assert_falls_back(&game, RFC);
+        falls_back_then_resumes(game, RFC);
+    }
+}
+
+// Done (1.8.8) [SIM-042] [SIM-060] [SAVE-050] ADR-0037 option 1: the pack no
+// longer has the last run's dungeon. `Guild.history` keeps its id as a string
+// and the plan takes the highest-tier dungeon cleared.
+#[test]
+fn repeat_last_falls_back_from_a_removed_dungeon() {
+    let saved = last_ran(72, &[RFC, WC], DEADMINES);
+    let game = reloaded(&saved, |path, v| {
+        if path == "dungeons/deadmines/dungeon.json" {
+            v["items"].as_array_mut().unwrap().clear();
+        }
+    });
+    assert!(game.content.by_id(&dungeon_id(DEADMINES)).is_none());
+    let guild = game.state.guild.as_ref().unwrap();
+    assert_eq!(guild.history.last().unwrap().dungeon.as_str(), DEADMINES);
+    assert_falls_back(&game, WC);
+    falls_back_then_resumes(game, WC);
+}
+
+/// Puts a copy of hero 1 on the roster under `id`.
+fn hire(game: &mut Game, id: HeroId) {
+    let guild = game.state.guild.as_mut().unwrap();
+    let mut hero = guild.heroes[&HeroId(1)].clone();
+    hero.id = id;
+    hero.origin = crate::state::Origin::Recruited {
+        run: RunId(0),
+        tick: Tick(0),
+    };
+    hero.equipment.clear();
+    guild.heroes.insert(id, hero);
+    guild.roster.push(id);
+}
+
+/// A run by hand with `members`, abandoned.
+fn ran_with(game: &mut Game, members: &[HeroId]) {
+    game.apply(Command::StartRun {
+        dungeon: dungeon_id(RFC),
+        guild_members: members.to_vec(),
+        modifiers: vec![],
+    })
+    .unwrap();
+    back_to_hub(game);
+}
+
+// Done (1.8.8) [SIM-042] ADR-0025 (2c): every guild member of the last run has
+// left the roster. The plan is what `HighestCleared` names, not five randoms,
+// and if nothing is cleared no run starts. One member left is still the same
+// run, with that member.
+#[test]
+fn repeat_last_falls_back_with_no_guild_member_left() {
+    let (two, three) = (HeroId(9002), HeroId(9003));
+    let mut game = last_ran(73, &[RFC, WC], RFC);
+    hire(&mut game, two);
+    hire(&mut game, three);
+    ran_with(&mut game, &[two, three]);
+
+    game.apply(Command::DismissHero { hero: three }).unwrap();
+    assert_eq!(
+        plan_command(&game),
+        Some(Command::StartRun {
+            dungeon: dungeon_id(RFC),
+            guild_members: vec![two],
+            modifiers: vec![],
+        })
+    );
+
+    game.apply(Command::DismissHero { hero: two }).unwrap();
+    assert_falls_back(&game, WC);
+    let Some(Command::StartRun { guild_members, .. }) = plan_command(&game) else {
+        panic!("a plan");
+    };
+    assert!(guild_members.contains(&HeroId(1)), "not five randoms");
+
+    let cleared = std::mem::take(&mut game.state.progress.cleared);
+    assert_eq!(plan_command(&game), None);
+    game.state.progress.cleared = cleared;
+
+    falls_back_then_resumes(game, WC);
+}
+
+// [SIM-042] Spec 03 reading (1), task 1.8.8: a run of five randoms had no guild
+// member to lose, it can run, so it repeats. Only a plan that cannot run falls
+// back.
+#[test]
+fn repeat_last_keeps_a_run_of_five_randoms() {
+    let mut game = last_ran(74, &[RFC, WC], RFC);
+    ran_with(&mut game, &[]);
+    assert_eq!(
+        plan_command(&game),
+        Some(Command::StartRun {
+            dungeon: dungeon_id(RFC),
+            guild_members: vec![],
+            modifiers: vec![],
+        })
+    );
+}
+
+// Done (1.8.8) [SIM-042] [SIM-060] ADR-0037 option 1 (its reproduction): the
+// fallback names nothing, because the last run's RFC is the only dungeon
+// cleared and it is locked too. No run starts, the window passes in the hub,
+// and the setting stays.
+#[test]
+fn a_fallback_that_names_nothing_starts_no_run() {
+    let saved = last_ran(75, &[RFC], RFC);
+    let mut game = reloaded(&saved, |path, v| {
+        if path == "dungeons/ragefire_chasm/dungeon.json" {
+            v["items"][0]["unlock_min_guild_level"] = serde_json::json!(60);
+        }
+    });
+    assert_eq!(plan_command(&game), None);
+    let report = simulate(&mut game, SPAN, OfflineConfig::default());
+    assert_eq!((report.runs, report.simulated_ticks), (0, SPAN));
+    assert!(game.state.run.is_none());
+    assert_eq!(game.state.settings.offline_plan, OfflinePlan::RepeatLast);
+}

@@ -114,7 +114,9 @@ run, guild, progression, loot, policy, offline, save).
   `[SIM-042]`), finishes a run in progress (`[SIM-062]`), then
   acknowledges, rests and starts `plan_command(game)`
   (`Settings.offline_plan`: `RepeatLast`, minus a locked modifier
-  (ADR-0031) or one content removed (ADR-0035), | `HighestCleared`) through the
+  (ADR-0031) or one content removed (ADR-0035), falling back to what
+  `HighestCleared` names when its dungeon is gone or locked or its guild members
+  have all left (ADR-0037, ADR-0025 (2c)), | `HighestCleared`) through the
   normal `apply`/`tick`. An `OfflineRecruit` up at session start is
   withdrawn (`policy::withdraw`, `ChoiceWithdrawn`), so the candidate stays
   queued and the hub asks again online (ADR-0025 (1c)). Events are folded

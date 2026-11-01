@@ -36,7 +36,7 @@ use serde::{Deserialize, Serialize};
 use crate::commands::Command;
 use crate::events::EventKind;
 use crate::state::{
-    HeroId, ItemInstanceId, OfflinePlan, Phase, RunOutcome, TICKS_PER_SEC, WipeSite,
+    Guild, HeroId, ItemInstanceId, OfflinePlan, Phase, RunOutcome, TICKS_PER_SEC, WipeSite,
 };
 use crate::{Game, loot, run};
 
@@ -287,58 +287,80 @@ impl OfflineSession {
 /// has something to run (see [`OfflinePlan`]). `apply` still validates it;
 /// the online game may use it for a "repeat" button.
 pub fn plan_command(game: &Game) -> Option<Command> {
-    let content = &game.content;
     let guild = game.state.guild.as_ref()?;
     match game.state.settings.offline_plan {
-        OfflinePlan::RepeatLast => {
-            let last = guild.history.last()?;
-            Some(Command::StartRun {
-                dungeon: last.dungeon.clone(),
-                guild_members: last
-                    .party
-                    .iter()
-                    .filter_map(|m| m.hero)
-                    .filter(|h| guild.roster.contains(h))
-                    .collect(),
-                // A modifier the guild no longer has unlocked (a format-4
-                // save ran it before `[PROG-061]` was enforced) or that
-                // content no longer has is left out, so the same run still
-                // starts (ADR-0031 (1), ADR-0035).
-                modifiers: last
-                    .modifier
-                    .iter()
-                    .filter(|m| {
-                        content
-                            .by_id(*m)
-                            .is_some_and(|def| run::modifier_unlocked(def, &game.state.progress))
-                    })
-                    .cloned()
-                    .collect(),
-            })
-        }
-        OfflinePlan::HighestCleared => {
-            let progress = &game.state.progress;
-            let cleared = |d: &idle_content::run::DungeonDef| progress.cleared.contains_key(&d.id);
-            // The first in content order wins a tier tie.
-            let (_, (_, dungeon)) = content
-                .table::<kind::Dungeon>()
-                .iter()
-                .enumerate()
-                .filter(|(_, (_, d))| cleared(d) && run::unlocked(d, guild, progress))
-                .max_by_key(|&(i, (_, d))| (d.tier, std::cmp::Reverse(i)))?;
-            let mut heroes: Vec<(i64, HeroId)> = guild
-                .roster
-                .iter()
-                .filter_map(|id| guild.heroes.get(id))
-                .map(|h| (loot::equip::hero_score(content, h), h.id))
-                .collect();
-            // Stable: equal scores keep roster order.
-            heroes.sort_by_key(|&(score, _)| std::cmp::Reverse(score));
-            Some(Command::StartRun {
-                dungeon: dungeon.id.clone(),
-                guild_members: heroes.into_iter().take(5).map(|(_, id)| id).collect(),
-                modifiers: Vec::new(),
-            })
-        }
+        OfflinePlan::RepeatLast => repeat_last(game, guild),
+        OfflinePlan::HighestCleared => highest_cleared(game, guild),
     }
+}
+
+/// The last run again. When that run cannot be played (its dungeon is gone
+/// or locked, or every guild member in it has left), the plan is what
+/// [`highest_cleared`] names (ADR-0037 option 1, ADR-0025 (2c)). The setting
+/// stays, so the next run's record is what gets repeated after that.
+fn repeat_last(game: &Game, guild: &Guild) -> Option<Command> {
+    let content = &game.content;
+    let progress = &game.state.progress;
+    let last = guild.history.last()?;
+    let can_enter = content
+        .by_id(&last.dungeon)
+        .is_some_and(|d| run::unlocked(d, guild, progress));
+    let members: Vec<HeroId> = last
+        .party
+        .iter()
+        .filter_map(|m| m.hero)
+        .filter(|h| guild.roster.contains(h))
+        .collect();
+    // A run of five randoms never had a guild member to lose: it repeats.
+    let party_gone = members.is_empty() && last.party.iter().any(|m| m.hero.is_some());
+    if !can_enter || party_gone {
+        return highest_cleared(game, guild);
+    }
+    Some(Command::StartRun {
+        dungeon: last.dungeon.clone(),
+        guild_members: members,
+        // A modifier the guild no longer has unlocked (a format-4 save ran
+        // it before `[PROG-061]` was enforced) or that content no longer
+        // has is left out, so the same run still starts (ADR-0031 (1),
+        // ADR-0035).
+        modifiers: last
+            .modifier
+            .iter()
+            .filter(|m| {
+                content
+                    .by_id(*m)
+                    .is_some_and(|def| run::modifier_unlocked(def, progress))
+            })
+            .cloned()
+            .collect(),
+    })
+}
+
+/// The highest-tier cleared dungeon the guild may enter, with the roster's
+/// best five by item score and no modifier; `None` if there is no such
+/// dungeon.
+fn highest_cleared(game: &Game, guild: &Guild) -> Option<Command> {
+    let content = &game.content;
+    let progress = &game.state.progress;
+    let cleared = |d: &idle_content::run::DungeonDef| progress.cleared.contains_key(&d.id);
+    // The first in content order wins a tier tie.
+    let (_, (_, dungeon)) = content
+        .table::<kind::Dungeon>()
+        .iter()
+        .enumerate()
+        .filter(|(_, (_, d))| cleared(d) && run::unlocked(d, guild, progress))
+        .max_by_key(|&(i, (_, d))| (d.tier, std::cmp::Reverse(i)))?;
+    let mut heroes: Vec<(i64, HeroId)> = guild
+        .roster
+        .iter()
+        .filter_map(|id| guild.heroes.get(id))
+        .map(|h| (loot::equip::hero_score(content, h), h.id))
+        .collect();
+    // Stable: equal scores keep roster order.
+    heroes.sort_by_key(|&(score, _)| std::cmp::Reverse(score));
+    Some(Command::StartRun {
+        dungeon: dungeon.id.clone(),
+        guild_members: heroes.into_iter().take(5).map(|(_, id)| id).collect(),
+        modifiers: Vec::new(),
+    })
 }

@@ -853,7 +853,9 @@ pub enum OfflinePlan {
     /// Repeat the most recent run in `Guild.history`: its dungeon, its
     /// modifier (left out when locked or no longer in content), and its
     /// guild members that are still in the roster, in slot order (randoms
-    /// are rolled anew).
+    /// are rolled anew). If its dungeon is gone or locked, or every guild
+    /// member in it has left, what `HighestCleared` names instead, this time
+    /// (ADR-0037, ADR-0025 (2c)).
     #[default]
     RepeatLast,
     /// The highest-tier dungeon the guild has cleared and may enter (ties:
