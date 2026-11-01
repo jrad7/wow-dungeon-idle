@@ -396,10 +396,12 @@ fn repeat_last_drops_a_locked_modifier() {
     if let Command::StartRun { modifiers, .. } = &mut asked {
         modifiers.push(venomous);
     }
+    let state = game.state().clone();
     assert!(matches!(
         game.apply(asked),
         Err(crate::commands::CommandError::ModifierLocked(_))
     ));
+    assert_eq!(game.state(), &state);
 
     let report = simulate(&mut game, SPAN, OfflineConfig::default());
     assert!(report.runs > 0, "{report:?}");

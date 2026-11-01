@@ -26,8 +26,9 @@
 //!
 //! - `Progress` keys (task 1.5.7): an unknown dungeon or modifier is kept
 //!   as a string (spec 11 §3.6 table); nothing reads it while content
-//!   lacks it. A save migrated from before format 5 gets the
-//!   `unlocks_modifiers` of every dungeon it has cleared ([`unlocks`]).
+//!   lacks it. Every load adds the `unlocks_modifiers` of every dungeon
+//!   the save has cleared ([`unlocks`], ADR-0031 (2)): a save from before
+//!   format 5, and an unlock a content update added after the clear.
 //!
 //! - `Settings.policy` (task 1.2.8): held to the rules `SetPolicy` holds
 //!   a policy to (`[SIM-003]`, `[SIM-041]`). A repeated kind's later
