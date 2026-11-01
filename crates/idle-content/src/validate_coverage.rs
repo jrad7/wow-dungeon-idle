@@ -245,6 +245,64 @@ fn each_case_reports_its_errors() {
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
 
+// [PROG-052] ADR-0019: a grouped reference processes only its group's item
+// entries, never its table's own references, so it is no cycle edge and
+// adds one level of nesting only. A count of 255 is vmangos's maximum.
+#[test]
+fn grouped_references_are_not_cycle_or_depth_edges() {
+    let lines = |edit: fn(&mut Files)| -> Vec<String> {
+        let mut files = read_pack("valid");
+        edit(&mut files);
+        diagnostics(&[("valid", &files)])
+            .iter()
+            .map(ToString::to_string)
+            .filter(|l| l.contains("loot:"))
+            .collect()
+    };
+    // rfc.clear -> trogg group 1 -> trogg group 1 (a grouped self-reference),
+    // with max_ref_depth 1: valid.
+    fn grouped(f: &mut Files) {
+        set(f, "tuning/loot.json", 0, &["max_ref_depth"], json!(1));
+        set(
+            f,
+            "generated/loot/rfc.json",
+            0,
+            &["entries"],
+            json!([
+                { "item": "item:rusty_sword", "chance_bp": 500 },
+                { "item": "item:rusty_sword", "chance_bp": 0, "group": 1 },
+                { "reference": "loot:trogg", "chance_bp": 100, "group": 1, "count": [1, 255] },
+            ]),
+        );
+        set(
+            f,
+            "generated/loot/rfc.json",
+            1,
+            &["entries", "0"],
+            json!({ "reference": "loot:trogg", "chance_bp": 10000, "group": 1 }),
+        );
+    }
+    assert_eq!(lines(grouped), Vec::<String>::new());
+    // The same self-reference in group 0 is a cycle.
+    let ungrouped = |f: &mut Files| {
+        grouped(f);
+        set(
+            f,
+            "generated/loot/rfc.json",
+            0,
+            &["entries", "2", "group"],
+            json!(0),
+        );
+    };
+    assert!(
+        lines(ungrouped)
+            .iter()
+            .any(|l| l.contains("loot references form a cycle")),
+        "{:?}",
+        lines(ungrouped)
+    );
+}
+
 // [RUN-022] ADR-0020: a gold cost of 0 or an HP cost leaves an option free;
 // a gold cost above 0 on every requirement-free option does not.
 #[test]
@@ -773,6 +831,36 @@ const CASES: &[Case] = &[
             "loot:trogg: entries: group 1's explicit chance_bp sum to 11000; a group's must be <= 10000",
             "loot:rfc.clear: entries[0].chance_bp: a reference rolls on its own chance, in any group, and would never drop",
         ],
+    },
+    // ADR-0019: a reference is processed `count` max times (vmangos u8).
+    Case {
+        name: "reference count max past 255",
+        edit: |f| {
+            set(
+                f,
+                "generated/loot/rfc.json",
+                1,
+                &["entries", "0", "count"],
+                json!([1, 256]),
+            );
+        },
+        want: &[
+            "loot:rfc.clear: entries[0].count: a reference is processed `count` max times; max must be <= 255",
+        ],
+    },
+    // ADR-0019: a grouped reference processes only that group of its table.
+    Case {
+        name: "grouped reference to a group its table lacks",
+        edit: |f| {
+            set(
+                f,
+                "generated/loot/rfc.json",
+                1,
+                &["entries", "0", "group"],
+                json!(2),
+            );
+        },
+        want: &["loot:rfc.clear: entries[0].group: loot:trogg has no group 2 item entries"],
     },
     Case {
         name: "loot nests past max_ref_depth",

@@ -51,6 +51,9 @@ const ROSTER_CAP_BASE_MIN: u8 = 5;
 /// Spec 08 §4.6.
 const TALENT_TIER_LEVEL_MAX: u8 = 60;
 const TALENTS_PER_TIER: std::ops::RangeInclusive<usize> = 2..=3;
+/// Most times a loot reference is processed per hit: vmangos `maxcount`
+/// is a u8 (spec 08 §4.6, ADR-0019).
+const MAX_REF_COUNT: u16 = 255;
 /// Spec 06 §5.1 / 13 §7.3.
 const EVENT_OPTIONS: std::ops::RangeInclusive<usize> = 2..=3;
 const PACK_UNITS: std::ops::RangeInclusive<usize> = 1..=6;
@@ -1321,6 +1324,23 @@ impl V<'_> {
                 }
                 if e.count[0] < 1 || e.count[0] > e.count[1] {
                     self.err(id, f(at(&path, "count")), "needs 1 <= min <= max");
+                } else if e.reference.is_some() && e.count[1] > MAX_REF_COUNT {
+                    // ADR-0019: a reference is processed `count` max times
+                    // (vmangos `maxcount` is a u8).
+                    self.err(id, f(at(&path, "count")), format!("a reference is processed `count` max times; max must be <= {MAX_REF_COUNT}"));
+                }
+                // ADR-0019: a grouped reference processes only that group
+                // of its table, so the group must have item entries.
+                if let Some(r) = &e.reference
+                    && e.group > 0
+                    && let Some(rk) = t.loot.key_str(r.as_str())
+                    && !t
+                        .get(rk)
+                        .entries
+                        .iter()
+                        .any(|x| x.group == e.group && x.item.is_some())
+                {
+                    self.err(id, f(at(&path, "group")), format!("{r} has no group {} item entries; a grouped reference processes only that group and would never drop", e.group));
                 }
             }
             // ADR-0019: one roll walks a group's explicit chances, so past
@@ -1349,7 +1369,10 @@ impl V<'_> {
                 self.err(id, f("coin_copper"), "min is above max");
             }
         }
-        // No reference cycles; depth <= max_ref_depth.
+        // No reference cycles; depth <= max_ref_depth. A grouped reference
+        // processes only its group's item entries, never the target's own
+        // references (ADR-0019), so it is not an edge: it adds one level of
+        // nesting and stops there.
         let refs_of = |id: &str| -> Vec<&str> {
             t.loot
                 .key_str(id)
@@ -1357,11 +1380,20 @@ impl V<'_> {
                     t.get(k)
                         .entries
                         .iter()
+                        .filter(|e| e.group == 0)
                         .filter_map(|e| e.reference.as_ref())
                         .map(|r| r.as_str())
                         .collect()
                 })
                 .unwrap_or_default()
+        };
+        let grouped_refs = |id: &str| -> bool {
+            t.loot.key_str(id).is_some_and(|k| {
+                t.get(k)
+                    .entries
+                    .iter()
+                    .any(|e| e.group > 0 && e.reference.is_some())
+            })
         };
         let mut state = BTreeMap::new();
         let mut cyclic = BTreeSet::new();
@@ -1374,7 +1406,7 @@ impl V<'_> {
         if let Some(max) = self.tuning.loot.as_ref().map(|l| l.max_ref_depth) {
             let mut memo = BTreeMap::new();
             for id in t.loot.ids() {
-                let depth = ref_depth(id, &refs_of, &mut memo, &mut BTreeSet::new());
+                let depth = ref_depth(id, &refs_of, &grouped_refs, &mut memo, &mut BTreeSet::new());
                 if depth > usize::from(max) {
                     self.err(
                         id,
@@ -1856,11 +1888,14 @@ fn find_cycle<'s>(
     found
 }
 
-/// Reference nesting depth of a loot table (0 = no references). Cycles
-/// count as depth 0 past the repeat; they are reported separately.
+/// Reference nesting depth of a loot table (0 = no references): 1 + the
+/// depth of each group-0 reference's table, and 1 for a grouped reference
+/// (it never follows its table's references). Cycles count as depth 0 past
+/// the repeat; they are reported separately.
 fn ref_depth<'s>(
     id: &'s str,
     next: &dyn Fn(&'s str) -> Vec<&'s str>,
+    grouped: &dyn Fn(&'s str) -> bool,
     memo: &mut BTreeMap<&'s str, usize>,
     stack: &mut BTreeSet<&'s str>,
 ) -> usize {
@@ -1870,11 +1905,13 @@ fn ref_depth<'s>(
     if !stack.insert(id) {
         return 0;
     }
+    let leaf = usize::from(grouped(id));
     let d = next(id)
         .into_iter()
-        .map(|n| 1 + ref_depth(n, next, memo, stack))
+        .map(|n| 1 + ref_depth(n, next, grouped, memo, stack))
         .max()
-        .unwrap_or(0);
+        .unwrap_or(0)
+        .max(leaf);
     stack.remove(id);
     memo.insert(id, d);
     d
