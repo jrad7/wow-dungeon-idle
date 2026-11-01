@@ -224,6 +224,24 @@ pub(crate) fn apply(
     source: Option<UnitId>,
     depth: u8,
 ) -> Result<(), EffectError> {
+    if apply_held(ctx, target, aura, stacks, duration_override, source) {
+        triggers::fire(ctx, target, triggers::Fired::StackMax, Some(aura), depth)?;
+    }
+    Ok(())
+}
+
+/// [`apply`] without firing `OnStackMax`: returns whether the stacks reached
+/// `max_stacks`, so the caller fires it later. Combat setup (spec 04 §3.11)
+/// holds them until the fight is announced and the carried vitals are on
+/// (task 1.4.9).
+pub(crate) fn apply_held(
+    ctx: &mut EffectCtx<'_>,
+    target: UnitId,
+    aura: AuraKey,
+    stacks: u8,
+    duration_override: Option<u32>,
+    source: Option<UnitId>,
+) -> bool {
     let content = ctx.content;
     let now = ctx.now;
     let power = source
@@ -232,10 +250,10 @@ pub(crate) fn apply(
         .map(power_of)
         .unwrap_or_default();
     let Some(unit) = ctx.combat.unit_mut(target) else {
-        return Ok(());
+        return false;
     };
     if !unit.alive() {
-        return Ok(());
+        return false;
     }
     let out = apply_to(
         content,
@@ -256,7 +274,7 @@ pub(crate) fn apply(
         removed(ctx, target, *def);
     }
     let Some(change) = out.change else {
-        return Ok(());
+        return false;
     };
     let id = aura_id(content, aura);
     let (stacks, until) = (change.stacks, change.until);
@@ -278,10 +296,7 @@ pub(crate) fn apply(
         }
     };
     ctx.events.emit(now, kind);
-    if change.reached_max {
-        triggers::fire(ctx, target, triggers::Fired::StackMax, Some(aura), depth)?;
-    }
-    Ok(())
+    change.reached_max
 }
 
 /// Puts a run aura's carried instance on a living unit at combat start

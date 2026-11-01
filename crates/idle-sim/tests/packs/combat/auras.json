@@ -330,6 +330,16 @@
       "max_stacks": 30,
       "stack_rule": "add_stack",
       "modifiers": [ { "damage_done": { "bp": 2500 } } ]
+    },
+    {
+      "id": "aura:test.surge",
+      "name": "Surge",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "max_stacks": 3,
+      "stack_rule": "add_stack",
+      "triggers": [ { "on": "on_stack_max", "effects": [ { "heal": { "flat": 20 } } ] } ]
     }
   ]
 }

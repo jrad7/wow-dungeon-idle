@@ -18,7 +18,7 @@ use super::{atb, resources, tick};
 use crate::abilities::{EffectCtx, EffectError, auras};
 use crate::events::{Event, EventBuffer, EventKind, UnitTotals};
 use crate::rng::{Rng, Stream};
-use crate::state::{Tick, UnitId};
+use crate::state::{Tick, UnitId, Vitals};
 use idle_content::common::{Resource, School};
 
 fn db() -> Arc<ContentDb> {
@@ -458,6 +458,106 @@ fn capped_side_ability_keeps_its_picked_target() {
         })
         .expect("the cleaver cleaves");
     assert_eq!(cleave, [UnitId(2), UnitId(0)]);
+}
+
+/// The HP an event-only consumer (`[SIM-050]`, spec 10) last saw for
+/// `unit`: its `CombatStarted` spawn, then each `Damage`/`Heal`/`HpRegen`.
+fn seen_hp(events: &[Event], unit: UnitId) -> Option<u32> {
+    let mut hp = None;
+    for e in events {
+        match &e.kind {
+            EventKind::CombatStarted { units, .. } => {
+                hp = units.iter().find(|s| s.unit == unit).map(|s| s.hp);
+            }
+            EventKind::Damage { target, hp: h, .. } | EventKind::Heal { target, hp: h, .. }
+                if *target == unit =>
+            {
+                hp = Some(*h);
+            }
+            EventKind::HpRegen { unit: u, hp: h, .. } if *u == unit => hp = Some(*h),
+            _ => {}
+        }
+    }
+    hp
+}
+
+/// A warrior whose run aura `aura:test.surge` (an `on_stack_max` heal of
+/// 20) reaches its 3 stacks at setup, carrying `vitals`.
+fn surging(db: &ContentDb, vitals: Vitals) -> Member {
+    let mut m = warrior(db, &[]);
+    m.run_auras.push((aura(db, "aura:test.surge"), 3));
+    m.vitals = Some(vitals);
+    m
+}
+
+// Spec 04 §3.11 (task 1.4.9): a setup aura's `OnStackMax` fires after
+// `CombatStarted` and the carried vitals, so its heal starts from the
+// carried HP and the consumer's last `hp` is the unit's HP after setup.
+#[test]
+fn setup_stack_max_heals_from_carried_hp() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let v = Vitals {
+        hp: 30,
+        hp_max: 62,
+        resource: 0,
+        dead: false,
+    };
+    w.start(&[surging(&db, v)], "pack:test.dummy");
+    assert_eq!(w.unit(0).hp_max(), 62);
+    assert_eq!(w.unit(0).hp, 50, "carried 30 + the stack-max heal of 20");
+    let events = w.drain();
+    let started = events
+        .iter()
+        .position(|e| matches!(e.kind, EventKind::CombatStarted { .. }))
+        .unwrap();
+    let heal = events
+        .iter()
+        .position(|e| {
+            matches!(
+                e.kind,
+                EventKind::Heal {
+                    target: UnitId(0),
+                    ..
+                }
+            )
+        })
+        .expect("the stack-max heal");
+    assert!(started < heal);
+    assert!(matches!(
+        events[heal].kind,
+        EventKind::Heal {
+            amount: 20,
+            overheal: 0,
+            hp: 50,
+            ..
+        }
+    ));
+    assert_eq!(seen_hp(&events, UnitId(0)), Some(w.unit(0).hp));
+}
+
+// Spec 04 §3.11 (task 1.4.9): a hero carried dead fires no setup
+// `OnStackMax`; the consumer keeps seeing it at 0.
+#[test]
+fn setup_stack_max_skips_a_hero_carried_dead() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let v = Vitals {
+        hp: 0,
+        hp_max: 62,
+        resource: 0,
+        dead: true,
+    };
+    w.start(&[surging(&db, v)], "pack:test.dummy");
+    assert_eq!(w.unit(0).state, UnitState::Dead);
+    let events = w.drain();
+    assert!(
+        !events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::Heal { .. })),
+        "{events:?}"
+    );
+    assert_eq!(seen_hp(&events, UnitId(0)), Some(0));
 }
 
 // Spec 04 §3.11 step 2, spec 06 `on_enemies` (review of 1.4.1): run-scoped

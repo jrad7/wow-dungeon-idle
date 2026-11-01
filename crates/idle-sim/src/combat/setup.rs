@@ -290,14 +290,18 @@ pub(crate) fn preview(content: &ContentDb, m: &Member, now: Tick) -> Unit {
 ///    1, at most max), Mana/Energy (at most max; Rage keeps `rage_start`),
 ///    or `Dead` (after its run auras, so a `NoResurrect` hero keeps the
 ///    flag that leaves it dead after the fight);
-/// 6. `CombatStarted`, then every unit's `OnCombatStart` triggers.
+/// 6. `CombatStarted`, then the `OnStackMax` triggers of the auras steps
+///    2–3 brought to `max_stacks` (in the order they got there), then every
+///    unit's `OnCombatStart` triggers.
 ///
 /// `CombatStarted` is the fight's first event: it goes into the event log
 /// ahead of the events steps 2–3 emitted (`AuraApplied` and whatever their
 /// triggers do), so an event-only consumer (`[SIM-050]`, spec 10) learns
 /// the unit ids before any event names them. Its spawns describe the units
 /// as set up (stats with the run and opening auras on, carried HP).
-/// (Task 1.4.8, spec 04 change log.)
+/// (Task 1.4.8, spec 04 change log.) Setup's `OnStackMax` waits for step 6
+/// so its `Damage`/`Heal`/`ResourceChanged` start from the carried vitals,
+/// and a hero carried dead fires none (task 1.4.9).
 pub(crate) fn start(
     ctx: &mut EffectCtx<'_>,
     party: &[Member],
@@ -383,12 +387,20 @@ pub(crate) fn start(
             first = r;
         }
     };
+    // Auras that reached `max_stacks` in steps 2–3: their `OnStackMax`
+    // fires after the announcement and the carried vitals (task 1.4.9).
+    let mut at_max: Vec<(UnitId, AuraKey)> = Vec::new();
+    let mut held = |ctx: &mut EffectCtx<'_>, id: UnitId, aura: AuraKey, stacks: u8| {
+        if auras::apply_held(ctx, id, aura, stacks, None, None) {
+            at_max.push((id, aura));
+        }
+    };
     for (slot, m) in party.iter().enumerate() {
         let id = UnitId(u32::try_from(slot).expect("small"));
         for &(aura, stacks) in &m.run_auras {
             match m.carried.iter().find(|i| i.def == aura) {
                 Some(inst) => auras::mirror(ctx, id, inst.clone()),
-                None => keep(auras::apply(ctx, id, aura, stacks.max(1), None, None, 1)),
+                None => held(ctx, id, aura, stacks.max(1)),
             }
         }
     }
@@ -403,14 +415,14 @@ pub(crate) fn start(
                 ModifierEnemies::NonBosses => !boss,
             };
             if takes {
-                keep(auras::apply(ctx, id, aura, stacks.max(1), None, None, 1));
+                held(ctx, id, aura, stacks.max(1));
             }
         }
     }
     if ctx.combat.unit(first_enemy).is_some() {
         for a in &pack_def.opening_auras {
             let aura = content.key(a).expect("validated: opening aura");
-            keep(auras::apply(ctx, first_enemy, aura, 1, None, None, 1));
+            held(ctx, first_enemy, aura, 1);
         }
     }
 
@@ -441,6 +453,9 @@ pub(crate) fn start(
             units: spawns,
         },
     );
+    for (id, aura) in at_max {
+        keep(triggers::fire(ctx, id, Fired::StackMax, Some(aura), 1));
+    }
     for i in 0..ctx.combat.units.len() {
         let id = ctx.combat.units[i].id;
         keep(triggers::fire(ctx, id, Fired::CombatStart, None, 1));
