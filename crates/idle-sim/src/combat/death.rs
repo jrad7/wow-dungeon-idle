@@ -53,6 +53,7 @@ fn die(ctx: &mut EffectCtx<'_>, id: UnitId) -> Result<(), EffectError> {
         return Ok(());
     };
     u.state = UnitState::Dead;
+    u.down_since = Some(ctx.now);
     u.atb = 0;
     u.cast_targets.clear();
     u.forced_target = None;
@@ -195,6 +196,7 @@ fn restore_party(ctx: &mut EffectCtx<'_>) {
             };
             u.state = UnitState::Ready;
             u.atb = 0;
+            auras::thaw_raised(ctx.content, u, ctx.now);
             let (unit, hp) = (u.id, u.hp);
             ctx.events
                 .emit(ctx.now, EventKind::UnitResurrected { unit, hp });

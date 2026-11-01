@@ -21,6 +21,7 @@ const FIXTURES: &[(u32, &str)] = &[
     (6, include_str!("saves/v6.json")),
     (7, include_str!("saves/v7.json")),
     (8, include_str!("saves/v8.json")),
+    (9, include_str!("saves/v9.json")),
 ];
 
 fn content() -> Arc<ContentDb> {
@@ -67,6 +68,18 @@ fn every_fixture_loads() {
     }
 }
 
+// Task 1.4.11: the current fixture has a unit down, so it holds the field
+// format 9 added and `every_fixture_loads` round-trips it.
+#[test]
+fn the_fixture_holds_a_unit_down() {
+    let (_, json) = FIXTURES[FIXTURES.len() - 1];
+    let fixture: Value = serde_json::from_str(json).unwrap();
+    let units = fixture["game"]["run"]["combat"]["units"]
+        .as_array()
+        .unwrap();
+    assert!(units.iter().any(|u| u.get("down_since").is_some()));
+}
+
 // The fixture is a game mid-fight: it plays on after loading.
 #[test]
 fn the_fixture_plays_on() {
@@ -104,7 +117,7 @@ fn a_pending_event_whose_options_changed_is_asked_again() {
     let saved: Value = serde_json::from_str(SHRINE_THREE_OPTIONS).unwrap();
     let old_id = saved["game"]["pending_choice"]["id"].clone();
     let out = decode(content(), SHRINE_THREE_OPTIONS.as_bytes()).expect("loads");
-    assert_eq!(out.migrated_from, None);
+    assert_eq!(out.migrated_from, Some(8));
     assert_eq!(
         out.warnings,
         vec![LoadWarning::EventOptionsRenewed {

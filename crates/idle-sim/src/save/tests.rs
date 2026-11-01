@@ -249,10 +249,10 @@ fn migration_chain_matches_the_version() {
 #[test]
 fn v1_gains_the_default_offline_plan() {
     let mut v = json!({ "format_version": 1, "game": { "settings": { "auto_pick": true } } });
-    assert_eq!(migrate(&mut v), Ok(7));
+    assert_eq!(migrate(&mut v), Ok(8));
     assert_eq!(
         v,
-        json!({ "format_version": 8, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
+        json!({ "format_version": 9, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
     );
     let mut v = json!({ "format_version": 1, "game": {} });
     assert!(matches!(
@@ -266,10 +266,10 @@ fn v1_gains_the_default_offline_plan() {
 #[test]
 fn v2_gains_event_seq_zero() {
     let mut v = json!({ "format_version": 2, "game": {} });
-    assert_eq!(migrate(&mut v), Ok(6));
+    assert_eq!(migrate(&mut v), Ok(7));
     assert_eq!(
         v,
-        json!({ "format_version": 8, "event_seq": 0, "game": { "progress": no_progress() } })
+        json!({ "format_version": 9, "event_seq": 0, "game": { "progress": no_progress() } })
     );
 }
 
@@ -280,12 +280,12 @@ fn v2_gains_event_seq_zero() {
 fn v3_needs_no_carried_rewrite() {
     let game = json!({ "run": { "party": [ { "run_auras": [] } ] } });
     let mut v = json!({ "format_version": 3, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(5));
+    assert_eq!(migrate(&mut v), Ok(6));
     let mut want = game;
     want["progress"] = no_progress();
     assert_eq!(
         v,
-        json!({ "format_version": 8, "event_seq": 0, "game": want })
+        json!({ "format_version": 9, "event_seq": 0, "game": want })
     );
 }
 
@@ -297,10 +297,10 @@ fn v3_needs_no_carried_rewrite() {
 fn v6_needs_no_pending_kills_rewrite() {
     let game = json!({ "run": { "sequence_left": ["pack:rfc.oggleflint"] } });
     let mut v = json!({ "format_version": 6, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(2));
+    assert_eq!(migrate(&mut v), Ok(3));
     assert_eq!(
         v,
-        json!({ "format_version": 8, "event_seq": 0, "game": game })
+        json!({ "format_version": 9, "event_seq": 0, "game": game })
     );
 }
 
@@ -312,11 +312,53 @@ fn v6_needs_no_pending_kills_rewrite() {
 fn v7_needs_no_frozen_run_aura_rewrite() {
     let game = json!({ "run": { "party": [ { "carried": [ { "aura": "aura:x", "instance": null } ] } ] } });
     let mut v = json!({ "format_version": 7, "event_seq": 0, "game": game.clone() });
+    assert_eq!(migrate(&mut v), Ok(2));
+    assert_eq!(
+        v,
+        json!({ "format_version": 9, "event_seq": 0, "game": game })
+    );
+}
+
+// [SAVE-040] 8 → 9 (task 1.4.11, ADR-0034): `Unit.down_since` is
+// absent-means-none (a unit saved down by a format-8 build has no tick to
+// freeze at), so the step only bumps the version.
+#[test]
+fn v8_needs_no_down_since_rewrite() {
+    let game = json!({ "run": { "combat": { "units": [ { "state": "dead" } ] } } });
+    let mut v = json!({ "format_version": 8, "event_seq": 0, "game": game.clone() });
     assert_eq!(migrate(&mut v), Ok(1));
     assert_eq!(
         v,
-        json!({ "format_version": 8, "event_seq": 0, "game": game })
+        json!({ "format_version": 9, "event_seq": 0, "game": game })
     );
+}
+
+// [SAVE-001] Task 1.4.11 (ADR-0034): the tick a unit went down is saved with
+// the fight, at `game.run.combat`, and loads back unchanged; a unit still up
+// writes no field.
+#[test]
+fn the_tick_a_unit_went_down_round_trips() {
+    let mut game = populated_carrying(20261031, 30);
+    let combat = game.state.run.as_mut().unwrap().combat.as_mut().unwrap();
+    combat.units[0].down_since = Some(Tick(12_300));
+    combat.units[1].down_since = None;
+    let v = value(&game);
+    let units = &v["game"]["run"]["combat"]["units"];
+    assert_eq!(units[0]["down_since"], json!(12_300));
+    assert_eq!(units[1].get("down_since"), None);
+    let out = load(&v).expect("loads");
+    assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+    let back = out
+        .game
+        .state
+        .run
+        .as_ref()
+        .unwrap()
+        .combat
+        .as_ref()
+        .unwrap();
+    assert_eq!(back.units[0].down_since, Some(Tick(12_300)));
+    assert_eq!(back.units[1].down_since, None);
 }
 
 // [SAVE-001] Task 1.4.10 (ADR-0029): a fight's used-up run auras
@@ -403,7 +445,7 @@ fn v4_rebuilds_progress_from_the_history() {
     let run = json!({ "dungeon": wc, "cleared": true, "started_tick": 13_000, "phase": "walking" });
     let mut v = json!({ "format_version": 4, "event_seq": 0,
         "game": { "tick": 15_000, "guild": { "history": history }, "run": run } });
-    assert_eq!(migrate(&mut v), Ok(4));
+    assert_eq!(migrate(&mut v), Ok(5));
     assert_eq!(
         v["game"]["progress"],
         json!({ "cleared": {
@@ -513,7 +555,7 @@ fn v5_other_choices_gain_no_context() {
             "pending_choice": { "id": 3, "kind": kind, "options": [] },
             "run": { "offer": offer },
         } });
-        assert_eq!(migrate(&mut v), Ok(3));
+        assert_eq!(migrate(&mut v), Ok(4));
         assert_eq!(v["game"]["pending_choice"].get("context"), None, "{kind}");
     }
     let mut v = json!({ "format_version": 5 });
@@ -1138,12 +1180,18 @@ fn party_name(v: &Value, slot: usize) -> String {
 #[test]
 #[ignore = "generates tests/saves/v<N>.json"]
 fn print_fixture() {
-    let bytes = encode(
-        &populated_carrying(20261031, 30),
-        1_761_868_800,
-        1_761_872_400,
-        Style::Pretty,
-    );
+    // Mid-fight with a unit down, so the fixture holds `Unit.down_since`.
+    let mut game = populated_carrying(20261031, 30);
+    tick_until(&mut game, |g| {
+        g.state.phase() == Phase::InCombat
+            && g.state
+                .run
+                .as_ref()
+                .and_then(|r| r.combat.as_ref())
+                .is_some_and(|c| c.units.iter().any(|u| u.down_since.is_some()))
+    });
+    game.drain_events();
+    let bytes = encode(&game, 1_761_868_800, 1_761_872_400, Style::Pretty);
     println!(
         "--- fixture ---\n{}\n--- end ---",
         String::from_utf8(bytes).unwrap()

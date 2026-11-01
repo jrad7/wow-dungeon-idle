@@ -311,10 +311,9 @@ pub(crate) fn apply_held(
 /// already shifted past the ticks spent out of combat (ADR-0029,
 /// `run::modifiers::carried`). A periodic still due before now skips the
 /// periods it missed: a pre-format-8 carried state (its times are on the
-/// game clock), or one whose holder died or left part way through the
-/// last fight (`tick` skips a holder that is not alive, so its timer fell
-/// behind the fight's clock; proposed ADR-0034). Recomposes stats; emits
-/// `AuraApplied`.
+/// game clock), or one a pre-format-9 fight left on a holder saved down (no
+/// `Unit.down_since`, so its timer fell behind the fight's clock). Recomposes
+/// stats; emits `AuraApplied`.
 pub(crate) fn mirror(ctx: &mut EffectCtx<'_>, target: UnitId, inst: AuraInstance) {
     let content = ctx.content;
     let Some(unit) = ctx.combat.unit_mut(target) else {
@@ -467,6 +466,22 @@ pub(crate) fn clear_combat(ctx: &mut EffectCtx<'_>, target: UnitId) {
     remove_where(ctx, target, |content, inst| {
         content.get(inst.def).scope == AuraScope::Combat
     });
+}
+
+/// ADR-0034: `unit` is raised at `now`. [`tick`] skipped it while it was
+/// down, so its `Run`-scoped auras' times move on by the ticks it was down
+/// and their clock goes on where it stopped. `Combat` auras went at death;
+/// `Permanent` ones are not carried. Clears `Unit.down_since`.
+pub(crate) fn thaw_raised(content: &ContentDb, unit: &mut Unit, now: Tick) {
+    let Some(since) = unit.down_since.take() else {
+        return;
+    };
+    let by = now.0.saturating_sub(since.0);
+    for inst in &mut unit.auras {
+        if content.get(inst.def).scope == AuraScope::Run {
+            inst.shift(by);
+        }
+    }
 }
 
 /// Notes the `Run`-scoped auras among `defs` as used up on `target` (a

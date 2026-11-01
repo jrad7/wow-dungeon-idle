@@ -85,6 +85,9 @@ pub struct SavedUnit {
     /// Aura ids (`Unit.spent`). Since format 8 (task 1.4.10).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub spent: Vec<String>,
+    /// `Unit.down_since`. Since format 9 (task 1.4.11).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub down_since: Option<Tick>,
     pub totals: UnitTotals,
 }
 
@@ -299,6 +302,7 @@ fn unit_of(content: &ContentDb, u: &Unit) -> SavedUnit {
         regen_carry: u.regen_carry,
         killer: u.killer,
         spent: u.spent.iter().map(|&k| id(content, k)).collect(),
+        down_since: u.down_since,
         totals: u.totals,
     }
 }
@@ -401,6 +405,7 @@ fn unit_from(i: &mut Interner<'_>, u: &SavedUnit) -> Option<Unit> {
         regen_carry: u.regen_carry,
         killer: u.killer,
         spent,
+        down_since: u.down_since,
         totals: u.totals,
     })
 }

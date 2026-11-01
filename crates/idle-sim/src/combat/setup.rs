@@ -178,6 +178,7 @@ fn blank(
         regen_carry: 0,
         killer: None,
         spent: Vec::new(),
+        down_since: None,
         totals: UnitTotals::new(id),
     }
 }
@@ -442,7 +443,7 @@ pub(crate) fn start(
     }
     for (slot, m) in party.iter().enumerate() {
         if let (Some(v), Some(unit)) = (m.vitals, ctx.combat.units.get_mut(slot)) {
-            carry(unit, v);
+            carry(unit, v, now);
         }
     }
 
@@ -466,11 +467,12 @@ pub(crate) fn start(
 }
 
 /// Step 5: a member's state from the last fight, between fights in a run.
-fn carry(unit: &mut crate::combat::unit::Unit, v: Vitals) {
+fn carry(unit: &mut crate::combat::unit::Unit, v: Vitals, now: Tick) {
     if v.dead {
         unit.hp = 0;
         unit.atb = 0;
         unit.state = UnitState::Dead;
+        unit.down_since = Some(now);
         return;
     }
     unit.hp = v.hp.clamp(1, unit.hp_max().max(1));

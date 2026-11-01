@@ -74,6 +74,23 @@ pub struct AuraInstance {
     pub triggers: Vec<TriggerState>,
 }
 
+impl AuraInstance {
+    /// Moves the instance's clock on by `by` ticks: its duration, periodic
+    /// timer and trigger times stay as far off as they were. A run aura's
+    /// clock stands still out of combat (ADR-0029) and while its holder is
+    /// down (ADR-0034).
+    pub(crate) fn shift(&mut self, by: u64) {
+        let shift = |t: Tick| Tick(t.0.saturating_add(by));
+        self.applied_at = Tick(self.applied_at.0.saturating_add(by));
+        self.expires_at = self.expires_at.map(shift);
+        self.next_tick_at = self.next_tick_at.map(shift);
+        for t in &mut self.triggers {
+            t.last_fired = t.last_fired.map(shift);
+            t.ticked_at = t.ticked_at.map(shift);
+        }
+    }
+}
+
 /// Where a unit came from (spec 02 §4.7 `UnitSource`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UnitSource {
@@ -158,6 +175,11 @@ pub struct Unit {
     /// the fight takes it off. `run::modifiers::store` carries these as
     /// gone; any other removal (a dispel, `RemoveAura`) lasts this fight.
     pub spent: Vec<AuraKey>,
+    /// The tick the unit went down (died, fled, or started the fight
+    /// carried dead); cleared when it is raised. Its `Run`-scoped auras' clock
+    /// stands still from then on (ADR-0034, `auras::thaw_raised`,
+    /// `run::modifiers::store`).
+    pub down_since: Option<Tick>,
     /// This fight's sums for `CombatEnded` (`unit` is filled in there).
     pub totals: UnitTotals,
 }

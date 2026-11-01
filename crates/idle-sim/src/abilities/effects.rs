@@ -265,6 +265,7 @@ pub(crate) fn execute(
                 });
                 if !cannot && let Some(u) = ctx.combat.unit_mut(t) {
                     u.state = UnitState::Fled;
+                    u.down_since = Some(ctx.now);
                     ctx.events.emit(ctx.now, EventKind::UnitFled { unit: t });
                     ctx.combat.threat.drop_unit(t);
                 }
@@ -621,9 +622,11 @@ fn resurrect(ctx: &mut EffectCtx<'_>, t: UnitId, hp_bp: i32, resource_bp: i32) -
     if blocked {
         return false;
     }
+    let (content, now) = (ctx.content, ctx.now);
     let Some(u) = ctx.combat.unit_mut(t) else {
         return false;
     };
+    auras::thaw_raised(content, u, now);
     let part = |max: u32, bp: i32| to_u32(i64::from(max) * i64::from(bp) / formulas::BP);
     u.hp = part(u.hp_max(), hp_bp).clamp(1, u.hp_max().max(1));
     u.resource = part(u.stats.resource_max, resource_bp);

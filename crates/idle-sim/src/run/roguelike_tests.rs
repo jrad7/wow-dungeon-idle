@@ -1245,6 +1245,364 @@ fn a_run_aura_that_expires_in_a_fight_is_gone_for_the_run() {
     assert!(held(1));
 }
 
+/// The fight in progress.
+fn fighting(game: &Game) -> &crate::combat::unit::Combat {
+    game.state.run.as_ref().unwrap().combat.as_ref().unwrap()
+}
+
+fn fighting_mut(game: &mut Game) -> &mut crate::combat::unit::Combat {
+    game.state.run.as_mut().unwrap().combat.as_mut().unwrap()
+}
+
+/// Starts a fight against the test dummy; returns the tick it started.
+fn fight_dummy(game: &mut Game) -> Tick {
+    let dummy = db()
+        .key(&idle_content::id::PackId::new("pack:test.dummy").unwrap())
+        .unwrap();
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    game.state.tick
+}
+
+/// Slot `slot` dies in the real death step of the tick that brings the game
+/// to `at`.
+fn die_at(game: &mut Game, slot: usize, at: Tick) {
+    game.state.tick = Tick(at.0 - 1);
+    fighting_mut(game).units[slot].hp = 0;
+    game.tick();
+    assert_eq!(game.state.tick, at);
+    assert_eq!(fighting(game).units[slot].state, UnitState::Dead);
+}
+
+/// Runs `effect` at `at` on slot `slot`, through the effect engine.
+fn act_at(game: &mut Game, effect: &idle_content::abilities::Effect, slot: u32, at: Tick) {
+    use crate::state::UnitId;
+    game.state.tick = at;
+    let ctx = game.ctx();
+    let state = &mut *ctx.state;
+    let combat = state.run.as_mut().unwrap().combat.as_mut().unwrap();
+    let mut ectx = crate::abilities::EffectCtx {
+        content: ctx.content,
+        combat,
+        rng: &mut state.rng,
+        events: ctx.events,
+        now: at,
+    };
+    let scope = crate::abilities::effects::Scope {
+        caster: UnitId(slot),
+        targets: vec![UnitId(slot)],
+        attacker: None,
+        school: idle_content::common::School::Holy,
+        depth: 0,
+        nesting: 0,
+        power: None,
+        stacks: 1,
+    };
+    crate::abilities::effects::execute_all(&mut ectx, std::slice::from_ref(effect), &scope)
+        .unwrap();
+}
+
+/// The creatures fall in the tick that brings the game to `at`: the real
+/// victory check ends the fight (`death::finish`, restore and resurrection
+/// included). Returns the events of the fight's last tick.
+fn beat_at(game: &mut Game, at: Tick) -> Vec<crate::Event> {
+    game.state.tick = Tick(at.0 - 1);
+    for u in fighting_mut(game).units.iter_mut() {
+        if u.team == Team::Enemy {
+            u.hp = 0;
+        }
+    }
+    game.tick();
+    assert_eq!(game.state.tick, at);
+    assert_eq!(fighting(game).result, Some(FightResult::Victory));
+    assert_eq!(fighting(game).ended, Some(at));
+    game.drain_events()
+}
+
+/// [`beat_at`], then the rewards are taken and the fight stored.
+fn win_at(game: &mut Game, at: Tick) -> Vec<crate::Event> {
+    let events = beat_at(game, at);
+    game.tick();
+    answer_all(game);
+    events
+}
+
+fn expired(events: &[crate::Event]) -> usize {
+    events
+        .iter()
+        .filter(|e| matches!(e.kind, EventKind::AuraExpired { .. }))
+        .count()
+}
+
+/// How many `events` apply `aura` (the `OnExpire` of `run_timed_expire` is
+/// `aura:test.mark`, the cooldown trigger's `aura:test.haste`).
+fn applied(events: &[crate::Event], id: &str) -> usize {
+    events
+        .iter()
+        .filter(|e| matches!(&e.kind, EventKind::AuraApplied { aura, .. } if aura == id))
+        .count()
+}
+
+// Done (1.4.11): spec 04 §3.11 step 2, `[ABIL-020]`, `[ABIL-023]`,
+// ADR-0034 option 1: a run aura's clock counts its holder's living combat
+// time only. A hero holding a run aura with 100 ticks left dies at tick 10
+// of a 200-tick win and has 90 left at the next fight's start, with no
+// `AuraExpired` or `OnExpire` in fight 1 or on fight 2's first tick; it runs
+// out after 90 more living ticks. A periodic and a trigger cooldown are
+// shifted likewise: 20 ticks to the next period, 40 of the cooldown to go.
+#[test]
+fn a_dead_holders_run_aura_clock_stands_still() {
+    let db = db();
+    let key = |id: &str| db.key(&AuraId::new(id).unwrap()).unwrap();
+    let (timed, mend, cooldown) = (
+        key("aura:test.run_timed_expire"),
+        key("aura:test.run_mend"),
+        key("aura:test.run_cooldown"),
+    );
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    for aura in [timed, mend, cooldown] {
+        modifiers::add_member(&db, run, 0, aura, 1, now);
+    }
+    let aura = |game: &Game, k| {
+        fighting(game).units[0]
+            .auras
+            .iter()
+            .find(|a| a.def == k)
+            .cloned()
+            .expect("on slot 0")
+    };
+
+    let s1 = fight_dummy(&mut game);
+    assert_eq!(aura(&game, timed).expires_at, Some(Tick(s1.0 + 100)));
+    assert_eq!(aura(&game, mend).next_tick_at, Some(Tick(s1.0 + 30)));
+    assert_eq!(aura(&game, cooldown).triggers[0].last_fired, Some(s1));
+    let mut fight1 = game.drain_events();
+    assert_eq!(applied(&fight1, "aura:test.haste"), 1, "fired at the start");
+
+    let down = Tick(s1.0 + 10);
+    die_at(&mut game, 0, down);
+    assert_eq!(fighting(&game).units[0].down_since, Some(down));
+    fight1.extend(game.drain_events());
+    let end = Tick(s1.0 + 200);
+    fight1.extend(beat_at(&mut game, end));
+    // The win raised it, so its clock is thawed: 90 left from the end.
+    assert_eq!(fighting(&game).units[0].down_since, None);
+    assert_eq!(aura(&game, timed).expires_at, Some(Tick(end.0 + 90)));
+    game.tick();
+    answer_all(&mut game);
+    assert!(
+        fight1
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::UnitResurrected { unit, .. } if unit.0 == 0)),
+        "the win raises it"
+    );
+    assert_eq!(expired(&fight1), 0, "no AuraExpired in fight 1");
+    assert_eq!(
+        applied(&fight1, "aura:test.mark"),
+        0,
+        "no OnExpire in fight 1"
+    );
+
+    // A long walk changes nothing.
+    game.state.tick = Tick(game.state.tick.0 + 5000);
+    let s2 = fight_dummy(&mut game);
+    assert_eq!(
+        aura(&game, timed).expires_at,
+        Some(Tick(s2.0 + 90)),
+        "90 ticks left"
+    );
+    assert_eq!(
+        aura(&game, mend).next_tick_at,
+        Some(Tick(s2.0 + 20)),
+        "20 ticks to the next period, as when it died"
+    );
+    assert_eq!(
+        aura(&game, cooldown).triggers[0].last_fired,
+        Some(Tick(s2.0 - 10)),
+        "fired 10 living ticks ago"
+    );
+    let start2 = game.drain_events();
+    assert_eq!(
+        applied(&start2, "aura:test.haste"),
+        0,
+        "40 of the cooldown left"
+    );
+
+    game.tick();
+    let first = game.drain_events();
+    assert_eq!(expired(&first), 0, "no AuraExpired on fight 2's first tick");
+    assert_eq!(applied(&first, "aura:test.mark"), 0, "no OnExpire either");
+
+    // It does run out, after 90 ticks of this fight.
+    game.state.tick = Tick(s2.0 + 89);
+    game.tick();
+    assert_eq!(game.state.tick, Tick(s2.0 + 90));
+    let last = game.drain_events();
+    assert_eq!(expired(&last), 1);
+    assert_eq!(applied(&last, "aura:test.mark"), 1, "OnExpire, in fight 2");
+}
+
+// Task 1.4.11, ADR-0034: a holder who fled is frozen at the tick it fled.
+// It is not raised (spec 04 §3.9), so `store` freezes it at that tick.
+#[test]
+fn a_fled_holders_run_aura_clock_stands_still() {
+    let db = db();
+    let timed = db
+        .key(&AuraId::new("aura:test.run_timed").unwrap())
+        .unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_member(&db, run, 0, timed, 1, now);
+    let s1 = fight_dummy(&mut game);
+    let fled = Tick(s1.0 + 10);
+    act_at(
+        &mut game,
+        &idle_content::abilities::Effect::Flee {
+            on: idle_content::abilities::Who::Target,
+        },
+        0,
+        fled,
+    );
+    assert_eq!(fighting(&game).units[0].state, UnitState::Fled);
+    let events = win_at(&mut game, Tick(s1.0 + 200));
+    assert_eq!(expired(&events), 0);
+    let carried = &game.state.run.as_ref().unwrap().party[0].carried;
+    let saved = carried[0].instance.as_ref().expect("carried");
+    assert_eq!(saved.at, Some(fled), "frozen when it fled, not at the end");
+
+    let s2 = fight_dummy(&mut game);
+    let inst = &fighting(&game).units[0].auras;
+    let inst = inst.iter().find(|a| a.def == timed).expect("mirrored");
+    assert_eq!(inst.expires_at, Some(Tick(s2.0 + 90)));
+    assert_eq!(
+        fighting(&game).units[0].down_since,
+        None,
+        "back in the fight"
+    );
+}
+
+// Task 1.4.11, ADR-0034: `Effect::Resurrect` in the fight thaws the clock
+// where it stopped, so a holder raised at tick 60 who died at tick 10 is
+// 90 from expiry again; it counts on from there, and a second death stops
+// it again.
+#[test]
+fn a_raised_holders_run_aura_clock_goes_on_where_it_stopped() {
+    let db = db();
+    let key = |id: &str| db.key(&AuraId::new(id).unwrap()).unwrap();
+    let (timed, mend, cooldown) = (
+        key("aura:test.run_timed"),
+        key("aura:test.run_mend"),
+        key("aura:test.run_cooldown"),
+    );
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    for aura in [timed, mend, cooldown] {
+        modifiers::add_member(&db, run, 0, aura, 1, now);
+    }
+    let s1 = fight_dummy(&mut game);
+    die_at(&mut game, 0, Tick(s1.0 + 10));
+    act_at(
+        &mut game,
+        &idle_content::abilities::Effect::Resurrect {
+            hp_bp: 5000,
+            resource_bp: 0,
+        },
+        0,
+        Tick(s1.0 + 60),
+    );
+    let aura = |game: &Game, k| {
+        fighting(game).units[0]
+            .auras
+            .iter()
+            .find(|a| a.def == k)
+            .cloned()
+            .expect("on slot 0")
+    };
+    assert_eq!(fighting(&game).units[0].down_since, None);
+    assert_eq!(aura(&game, timed).expires_at, Some(Tick(s1.0 + 150)));
+    assert_eq!(aura(&game, mend).next_tick_at, Some(Tick(s1.0 + 80)));
+    assert_eq!(
+        aura(&game, cooldown).triggers[0].last_fired,
+        Some(Tick(s1.0 + 50))
+    );
+    // 10 more living ticks, then down again until the win at tick 200.
+    die_at(&mut game, 0, Tick(s1.0 + 70));
+    win_at(&mut game, Tick(s1.0 + 200));
+    let s2 = fight_dummy(&mut game);
+    assert_eq!(
+        aura(&game, timed).expires_at,
+        Some(Tick(s2.0 + 80)),
+        "100 less the 20 ticks it lived"
+    );
+}
+
+// Task 1.4.11, ADR-0034: a hero the win leaves dead (between the packs of a
+// boss sequence) is frozen at its death; carried dead into the next fight
+// it is down from that fight's start, and the win that raises it thaws it.
+#[test]
+fn a_hero_carried_dead_keeps_its_run_aura_clock_still() {
+    let db = db();
+    let timed = db
+        .key(&AuraId::new("aura:test.run_timed").unwrap())
+        .unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_member(&db, run, 0, timed, 1, now);
+    let left = |game: &Game, start: Tick| {
+        let inst = &fighting(game).units[0].auras;
+        let inst = inst.iter().find(|a| a.def == timed).expect("mirrored");
+        inst.expires_at.unwrap().0 - start.0
+    };
+
+    let s1 = fight_dummy(&mut game);
+    fighting_mut(&mut game).no_restore = true;
+    let died = Tick(s1.0 + 10);
+    die_at(&mut game, 0, died);
+    win_at(&mut game, Tick(s1.0 + 200));
+    let saved = &game.state.run.as_ref().unwrap().party[0].carried[0];
+    assert_eq!(saved.instance.as_ref().unwrap().at, Some(died));
+
+    let s2 = fight_dummy(&mut game);
+    assert_eq!(fighting(&game).units[0].state, UnitState::Dead);
+    assert_eq!(fighting(&game).units[0].down_since, Some(s2));
+    assert_eq!(left(&game, s2), 90);
+    let events = win_at(&mut game, Tick(s2.0 + 50));
+    assert_eq!(expired(&events), 0);
+
+    let s3 = fight_dummy(&mut game);
+    assert_eq!(fighting(&game).units[0].state, UnitState::Ready);
+    assert_eq!(left(&game, s3), 90, "no living ticks since it died");
+}
+
+// Task 1.4.11, ADR-0034: a `NoResurrect` hero stays dead after a win
+// (spec 06 §3.8): frozen at its death, then at each later fight's start.
+#[test]
+fn a_no_resurrect_heros_run_aura_clock_stays_stopped() {
+    let db = db();
+    let key = |id: &str| db.key(&AuraId::new(id).unwrap()).unwrap();
+    let (timed, flag) = (key("aura:test.run_timed"), key("aura:test.no_rez"));
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_member(&db, run, 0, timed, 1, now);
+    modifiers::add_member(&db, run, 0, flag, 1, now);
+    let s1 = fight_dummy(&mut game);
+    die_at(&mut game, 0, Tick(s1.0 + 10));
+    win_at(&mut game, Tick(s1.0 + 200));
+    for _ in 0..2 {
+        let s = fight_dummy(&mut game);
+        let unit = &fighting(&game).units[0];
+        assert_eq!(unit.state, UnitState::Dead);
+        let inst = unit.auras.iter().find(|a| a.def == timed).expect("on it");
+        assert_eq!(inst.expires_at, Some(Tick(s.0 + 90)));
+        win_at(&mut game, Tick(s.0 + 50));
+    }
+}
+
 // Spec 04 §3.11 step 2, `[ABIL-022]`, `[ABIL-023]` (review of task 1.4.5,
 // task 1.4.7): a run aura that another of its `unique_group` replaced in a
 // fight (a druid's Mark over the Mark boon) was not taken off the run, but

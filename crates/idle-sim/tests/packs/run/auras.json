@@ -75,6 +75,20 @@
       "duration_ticks": 100
     },
     {
+      "id": "aura:test.run_timed_expire",
+      "name": "Run Timed Expire",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "duration_ticks": 100,
+      "triggers": [
+        {
+          "on": "on_expire",
+          "effects": [ { "apply_aura": { "aura": "aura:test.mark", "on": "caster" } } ]
+        }
+      ]
+    },
+    {
       "id": "aura:test.run_cooldown",
       "name": "Run Cooldown",
       "kind": "hidden",

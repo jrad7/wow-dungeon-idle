@@ -131,29 +131,21 @@ pub(crate) fn carried(content: &ContentDb, m: &PartyMember, now: Tick) -> Vec<Au
 /// then still is, and a trigger's cooldown or `OnTick` period has as long
 /// to go. A pre-format-8 state (`at: None`) is on the game clock already.
 fn instance(content: &ContentDb, def: AuraKey, c: &CarriedInstance, now: Tick) -> AuraInstance {
-    let by = c.at.map_or(0, |at| now.0.saturating_sub(at.0));
-    let shift = |t: Tick| Tick(t.0.saturating_add(by));
-    let mut triggers: Vec<TriggerState> = c
-        .triggers
-        .iter()
-        .map(|t| TriggerState {
-            last_fired: t.last_fired.map(shift),
-            ticked_at: t.ticked_at.map(shift),
-            ..*t
-        })
-        .collect();
+    let mut triggers = c.triggers.clone();
     triggers.resize(content.get(def).triggers.len(), TriggerState::default());
-    AuraInstance {
+    let mut inst = AuraInstance {
         def,
         source: None,
         stacks: c.stacks,
-        applied_at: shift(c.applied_at),
-        expires_at: c.expires_at.map(shift),
-        next_tick_at: c.next_tick_at.map(shift),
+        applied_at: c.applied_at,
+        expires_at: c.expires_at,
+        next_tick_at: c.next_tick_at,
         power: c.power,
         absorb_left: c.absorb_left,
         triggers,
-    }
+    };
+    inst.shift(c.at.map_or(0, |at| now.0.saturating_sub(at.0)));
+    inst
 }
 
 /// An instance's state frozen at `at`.
@@ -172,7 +164,9 @@ fn saved(i: &AuraInstance, at: Tick) -> CarriedInstance {
 
 /// After a won fight: each member keeps the state its hero unit left its
 /// run auras in, frozen at the fight's end (`Combat.ended`, else `now`;
-/// ADR-0029), or `None` for one the fight used up (`Unit.spent`: a drained
+/// ADR-0029) or, for a hero still down (fled, or staying dead), at the tick
+/// it went down (`Unit.down_since`, ADR-0034; one raised at the fight's end
+/// was thawed then), or `None` for one the fight used up (`Unit.spent`: a drained
 /// shield, an expiry). One the fight took off any other way (a dispel,
 /// `RemoveAura`, another aura of its `unique_group` such as a druid's Mark
 /// over the Mark boon, `[ABIL-022]`) was not used up: it gets no entry,
@@ -188,11 +182,11 @@ fn saved(i: &AuraInstance, at: Tick) -> CarriedInstance {
 /// mirrors it and the AI does not recast it. It is the holder's from then
 /// on: its source is dropped, and it stays whatever becomes of its caster.
 pub(crate) fn store(content: &ContentDb, run: &mut Run, combat: &Combat, now: Tick) {
-    let at = combat.ended.unwrap_or(now);
     for i in 0..run.party.len() {
         let Some(unit) = combat.units.get(i) else {
             continue;
         };
+        let at = unit.down_since.or(combat.ended).unwrap_or(now);
         let on: Vec<AuraKey> = all(content, run, &run.party[i])
             .into_iter()
             .map(|(k, _)| k)

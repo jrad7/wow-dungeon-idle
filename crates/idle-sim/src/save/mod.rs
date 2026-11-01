@@ -40,7 +40,7 @@ pub use export::{
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).
-pub const CURRENT_FORMAT_VERSION: u32 = 8;
+pub const CURRENT_FORMAT_VERSION: u32 = 9;
 
 /// One step of the migration chain: `MIGRATIONS[i]` turns a version
 /// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
@@ -57,6 +57,7 @@ pub static MIGRATIONS: &[Migration] = &[
     v5_choice_context,
     v6_pending_kills,
     v7_frozen_run_auras,
+    v8_down_since,
 ];
 
 /// 1 → 2 (task 1.8.2): `Settings.offline_plan` is new; a save from before
@@ -215,6 +216,20 @@ fn v6_pending_kills(_value: &mut Value) -> Result<(), MigrationError> {
     reason = "every migration has the `Migration` signature"
 )]
 fn v7_frozen_run_auras(_value: &mut Value) -> Result<(), MigrationError> {
+    Ok(())
+}
+
+/// 8 → 9 (task 1.4.11, ADR-0034): `Unit.down_since` is new, absent when not
+/// set. The tick a unit went down is not in a format-8 fight, so a unit
+/// saved `Dead` or `Fled` has none: as in a format-8 build, its run auras are
+/// frozen at the fight's end, or not shifted if it is raised in the fight
+/// (`auras::mirror` skips a periodic's missed periods). The shape is
+/// unchanged otherwise, so there is nothing to rewrite.
+#[allow(
+    clippy::unnecessary_wraps,
+    reason = "every migration has the `Migration` signature"
+)]
+fn v8_down_since(_value: &mut Value) -> Result<(), MigrationError> {
     Ok(())
 }
 
