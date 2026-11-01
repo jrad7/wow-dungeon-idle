@@ -667,7 +667,7 @@ const CASES: &[Case] = &[
         name: "boon aura is permanent",
         edit: |f| set(f, "boons.json", 0, &["aura"], json!("aura:rarity.uncommon")),
         want: &[
-            "boon:might: aura: `aura:rarity.uncommon` has scope `permanent`; a boon, run modifier, or consumable gives a run aura",
+            "boon:might: aura: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, or consumable through the in-combat path",
         ],
     },
     Case {
@@ -682,7 +682,7 @@ const CASES: &[Case] = &[
             )
         },
         want: &[
-            "boon:blood_pact: downside: `aura:rarity.uncommon` has scope `permanent`; a boon, run modifier, or consumable gives a run aura",
+            "boon:blood_pact: downside: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, or consumable through the in-combat path",
         ],
     },
     Case {
@@ -697,7 +697,7 @@ const CASES: &[Case] = &[
             );
         },
         want: &[
-            "modifier:fortified: on_party: `aura:rarity.uncommon` has scope `permanent`; a boon, run modifier, or consumable gives a run aura",
+            "modifier:fortified: on_party: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, or consumable through the in-combat path",
         ],
     },
     Case {
@@ -712,7 +712,7 @@ const CASES: &[Case] = &[
             );
         },
         want: &[
-            "modifier:fortified: on_enemies: `aura:rarity.uncommon` has scope `permanent`; a boon, run modifier, or consumable gives a run aura",
+            "modifier:fortified: on_enemies: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, or consumable through the in-combat path",
         ],
     },
     Case {
@@ -731,7 +731,7 @@ const CASES: &[Case] = &[
             );
         },
         want: &[
-            "item:elixir: on_use_aura: `aura:rarity.uncommon` has scope `permanent`; a boon, run modifier, or consumable gives a run aura",
+            "item:elixir: on_use_aura: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, or consumable through the in-combat path",
         ],
     },
     Case {

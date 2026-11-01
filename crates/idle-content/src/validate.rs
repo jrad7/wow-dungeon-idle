@@ -659,10 +659,12 @@ impl V<'_> {
         }
     }
 
-    /// ADR-0033, ADR-0036: a boon, a run modifier, and a consumable give a
-    /// run aura, which combat setup applies to the units through the
-    /// in-combat apply path each fight (spec 04 §3.11), so it is never
-    /// `Permanent`. A boon's `downside` goes on the same list as its `aura`.
+    /// ADR-0033, ADR-0036: the aura of a boon, a run modifier, or a
+    /// consumable is never `Permanent`, because combat setup puts it on a
+    /// unit through the in-combat apply path (spec 04 §3.11): a hero's run
+    /// aura when it has no carried state (later fights mirror that state),
+    /// and `on_enemies` on creatures every fight. A boon's `downside` goes
+    /// on the same list as its `aura`.
     fn run_aura_sources(&mut self) {
         let t = self.t;
         let mut given: Vec<(&str, &str, &str)> = Vec::new();
@@ -694,7 +696,7 @@ impl V<'_> {
                 self.err(
                     owner,
                     f(field),
-                    format!("`{aura}` has scope `permanent`; a boon, run modifier, or consumable gives a run aura, which combat setup re-applies each fight (ADR-0033, [ABIL-023])"),
+                    format!("`{aura}` has scope `permanent`; combat setup applies the aura of a boon, run modifier, or consumable through the in-combat path (ADR-0033, [ABIL-023])"),
                 );
             }
         }
