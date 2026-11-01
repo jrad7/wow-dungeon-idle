@@ -21,7 +21,7 @@ use crate::gambit_rules::{
     not_in_kit_message,
 };
 use crate::guild::{DEFAULT_GUILD_NAME_SUFFIX, TraitPool, is_valid_name};
-use crate::id::AbilityId;
+use crate::id::{AbilityId, ItemId};
 use crate::load::Staging;
 use crate::policy::Preference;
 use crate::progression::{ArmorType, SlotKind, TalentGrant};
@@ -687,7 +687,20 @@ impl V<'_> {
         }
         for (k, item) in t.items.iter() {
             if let Some(a) = &item.on_use_aura {
-                given.push((t.items.id_of(k), "on_use_aura".to_owned(), a.as_str()));
+                let id = t.items.id_of(k);
+                given.push((id, "on_use_aura".to_owned(), a.as_str()));
+                // ADR-0036: a consumable's aura stays on `Run.run_auras`
+                // between fights, where INV-AURA rejects a `Combat` aura.
+                if t.auras
+                    .key_str(a.as_str())
+                    .is_some_and(|key| t.auras.get(key).scope == AuraScope::Combat)
+                {
+                    self.err(
+                        id,
+                        f("on_use_aura"),
+                        format!("`{a}` has scope `combat`; a consumable's aura is kept on the run between fights, so it needs scope `run` (ADR-0036, [ABIL-023])"),
+                    );
+                }
             }
         }
         for (k, ev) in t.events.iter() {
@@ -1266,12 +1279,34 @@ impl V<'_> {
                         self.err(id, f(at(&out, "weight")), "must be > 0");
                     }
                     // ADR-0027: a purchase applies the item's `on_use_aura`
-                    // at once, so vendor stock is consumables only.
+                    // at once, so vendor stock is consumables only. An item
+                    // greys while the run holds its aura (ADR-0036 (a)), so
+                    // two different auras of one `unique_group` would take
+                    // each other off and neither would ever grey.
+                    let on_use_group = |item: &ItemId| {
+                        let aura = t.by_id(item)?.on_use_aura.as_ref()?;
+                        let group = t.by_id(aura)?.unique_group.as_ref()?;
+                        Some((aura, group))
+                    };
                     for (a, act) in w.actions.iter().enumerate() {
                         let Outcome::Vendor { stock, .. } = act else {
                             continue;
                         };
                         for (n, item) in stock.iter().enumerate() {
+                            if let Some((aura, group)) = on_use_group(item)
+                                && let Some(other) = stock[..n].iter().find(|o| {
+                                    on_use_group(o)
+                                        .is_some_and(|(oa, og)| oa != aura && og == group)
+                                })
+                            {
+                                self.err(
+                                    id,
+                                    f(format!("{}.vendor.stock[{n}]", idx(&out, "do", a))),
+                                    format!(
+                                        "`{item}` and `{other}` have auras of `unique_group` `{group}`; each purchase would take the other off, so neither ever greys (ADR-0036)"
+                                    ),
+                                );
+                            }
                             if t.by_id(item).is_some_and(|d| d.on_use_aura.is_none()) {
                                 self.err(
                                     id,

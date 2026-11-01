@@ -358,7 +358,7 @@ fn gear_presets_need_starter_and_equipment() {
           "quality": "common", "slot_kind": "trinket", "armor_type": "none",
           "required_level": 1, "item_level": 5, "sell_price_copper": 10,
           "buy_price_copper": 50, "max_stack": 5,
-          "on_use_aura": "aura:warrior.battle_shout" }
+          "on_use_aura": "aura:boon.might" }
     ]});
     files.insert("items.json".into(), serde_json::to_vec(&items).unwrap());
     with_edit(&mut files, "tuning/gear_presets.json", |v| {

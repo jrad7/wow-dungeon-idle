@@ -245,6 +245,32 @@ fn each_case_reports_its_errors() {
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
 
+// [ABIL-023] ADR-0036 (a): one aura sold as two items greys both, and two
+// vendors never ask at once, so neither stock is reported.
+#[test]
+fn a_shared_group_is_fine_for_one_aura_or_two_vendors() {
+    for do_list in [
+        json!([{ "vendor": { "stock": ["item:might", "item:might_too"] } }]),
+        json!([
+            { "vendor": { "stock": ["item:might"] } },
+            { "vendor": { "stock": ["item:frailty"] } }
+        ]),
+    ] {
+        let mut files = read_pack("valid");
+        with_grouped_elixirs(&mut files);
+        push_elixir(&mut files, "item:might_too", "aura:boon.might");
+        set(
+            &mut files,
+            "events.json",
+            0,
+            &["options", "1", "outcomes", "0", "do"],
+            do_list,
+        );
+        let list = diagnostics(&[("valid", &files)]);
+        assert!(list.is_empty(), "{list:#?}");
+    }
+}
+
 // [PROG-052] ADR-0019: a grouped reference processes only its group's item
 // entries, never its table's own references, so it is no cycle edge and
 // adds one level of nesting only. A count of 255 is vmangos's maximum.
@@ -434,6 +460,37 @@ fn push_item(files: &mut Files, file: &str, item: Value) {
     edit(files, file, |v| {
         v["items"].as_array_mut().unwrap().push(item)
     });
+}
+
+/// Adds a consumable `id` whose `on_use_aura` is `aura`.
+fn push_elixir(files: &mut Files, id: &str, aura: &str) {
+    push_item(
+        files,
+        "generated/items/rfc.json",
+        json!({
+            "id": id, "name": "Elixir", "icon": "INV_Potion_43",
+            "quality": "common", "slot_kind": "trinket", "armor_type": "none",
+            "required_level": 1, "item_level": 5, "sell_price_copper": 10,
+            "buy_price_copper": 50, "max_stack": 5,
+            "on_use_aura": aura
+        }),
+    );
+}
+
+/// Puts the run auras `aura:boon.might` and `aura:boon.frailty` in one
+/// `unique_group` and adds a consumable for each (`item:might`, `item:frailty`).
+fn with_grouped_elixirs(files: &mut Files) {
+    for i in 0..2 {
+        set(
+            files,
+            "auras/run.json",
+            i,
+            &["unique_group"],
+            json!("party_ap"),
+        );
+    }
+    push_elixir(files, "item:might", "aura:boon.might");
+    push_elixir(files, "item:frailty", "aura:boon.frailty");
 }
 
 /// Gives `creature:trogg` the ability `ability:creature.call`, which applies
@@ -734,6 +791,14 @@ const CASES: &[Case] = &[
             "item:elixir: on_use_aura: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, consumable, or event outcome through the in-combat path",
         ],
     },
+    // ADR-0036: a consumable's aura stays on the run's list between fights.
+    Case {
+        name: "consumable on_use_aura is combat-scoped",
+        edit: |f| push_elixir(f, "item:elixir", "aura:warrior.battle_shout"),
+        want: &[
+            "item:elixir: on_use_aura: `aura:warrior.battle_shout` has scope `combat`; a consumable's aura is kept on the run between fights, so it needs scope `run` (ADR-0036, [ABIL-023])",
+        ],
+    },
     // Every outcome scope goes on a run aura list (`run::events::apply_aura`).
     Case {
         name: "event apply_aura outcome is permanent, in any scope",
@@ -865,6 +930,24 @@ const CASES: &[Case] = &[
         },
         want: &[
             "event:shrine: options[1].outcomes[0].do[0].vendor.stock[0]: `item:rusty_sword` has no `on_use_aura`; a vendor sells consumables only (ADR-0027)",
+        ],
+    },
+    // ADR-0036 (a): two auras of one group take each other off, so neither
+    // item ever greys.
+    Case {
+        name: "vendor stock whose auras share a unique_group",
+        edit: |f| {
+            with_grouped_elixirs(f);
+            set(
+                f,
+                "events.json",
+                0,
+                &["options", "1", "outcomes", "0", "do", "0"],
+                json!({ "vendor": { "stock": ["item:might", "item:frailty"] } }),
+            );
+        },
+        want: &[
+            "event:shrine: options[1].outcomes[0].do[0].vendor.stock[1]: `item:frailty` and `item:might` have auras of `unique_group` `party_ap`; each purchase would take the other off, so neither ever greys (ADR-0036)",
         ],
     },
     // --- loot and items (spec 08 §4.6) ----------------------------------
@@ -1111,7 +1194,7 @@ const CASES: &[Case] = &[
                     "quality": "common", "slot_kind": "trinket", "armor_type": "none",
                     "required_level": 1, "item_level": 5, "sell_price_copper": 10,
                     "buy_price_copper": 50, "max_stack": 5,
-                    "on_use_aura": "aura:warrior.battle_shout"
+                    "on_use_aura": "aura:boon.might"
                 }),
             );
             set(
