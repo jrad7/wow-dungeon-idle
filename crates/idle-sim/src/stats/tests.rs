@@ -160,9 +160,8 @@ fn ranged_slot_dps_feeds_ap_only_for_a_ranged_basic_attack() {
     }
 }
 
-// ADR-0041: "ranged" reads the kind of the basic attack's damage, and a
-// spec's override (Feral's claw) is the attack that counts. The ability
-// tag has to agree, so the two cannot drift apart in content.
+// ADR-0041: "ranged" reads the kind of the basic attack's damage. The
+// ability tag has to agree, so the two cannot drift apart in content.
 #[test]
 fn basic_attack_is_ranged_reads_the_damage_kind() {
     let db = content();
@@ -191,7 +190,46 @@ fn basic_attack_is_ranged_reads_the_damage_kind() {
             "class:warlock"
         ]
     );
-    assert!(!basic_attack_is_ranged(&db, spec(&db, "spec:druid.feral")));
+}
+
+// ADR-0041 (review of 1.10.13): a spec's `basic_attack` override is the
+// attack that counts. In the base pack Feral's claw and the druid's strike
+// are both melee, so the override only shows once the two differ: here the
+// claw is ranged, and only Feral's bow DPS feeds its AP.
+#[test]
+fn a_spec_override_decides_whether_the_basic_attack_is_ranged() {
+    let db = crate::tests::edited_packs(&["../../content/base"], |_, v| {
+        if v.get("kind").and_then(|k| k.as_str()) != Some("ability") {
+            return;
+        }
+        for item in v["items"].as_array_mut().unwrap() {
+            if item["id"] == "ability:druid.claw" {
+                item["effects"][0]["damage"]["kind"] = "ranged".into();
+            }
+        }
+    });
+    let feral = spec(&db, "spec:druid.feral");
+    let balance = spec(&db, "spec:druid.balance");
+    assert!(basic_attack_is_ranged(&db, feral), "the override is ranged");
+    assert!(
+        !basic_attack_is_ranged(&db, balance),
+        "no override: the class's melee strike"
+    );
+    let bow = db
+        .by_id(&ItemId::new("item:bracket_blue.l17.bow").unwrap())
+        .unwrap();
+    assert_eq!(
+        gear(&db, feral, [bow]).attack_power,
+        convert_item(
+            bow,
+            conversion_group(&db, feral).unwrap(),
+            &db.tuning().stat_conversion,
+            false
+        )
+        .attack_power
+            + 132,
+        "945 * 1400 / 10000 on top of the bow's Agility"
+    );
 }
 
 // [COMBAT-010] A spec-id match wins over a class match; otherwise the
