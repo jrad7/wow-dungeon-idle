@@ -1890,6 +1890,180 @@ fn a_raised_holders_run_aura_clock_goes_on_where_it_stopped() {
     );
 }
 
+/// Every `AuraRefreshed` in `events`, as (tick, target, aura, source, stacks,
+/// until).
+#[allow(clippy::type_complexity, reason = "a test's flat view of one event")]
+fn refreshed(events: &[crate::Event]) -> Vec<(Tick, u32, &str, bool, u8, Option<Tick>)> {
+    events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::AuraRefreshed {
+                target,
+                aura,
+                source,
+                stacks,
+                until,
+            } => Some((
+                e.tick,
+                target.0,
+                aura.as_str(),
+                source.is_some(),
+                *stacks,
+                *until,
+            )),
+            _ => None,
+        })
+        .collect()
+}
+
+// Done (1.4.12): `[SIM-050]`, spec 04 §3.9, ADR-0034. A hero holding a timed
+// run aura dies at tick 10 and is raised at tick 60: `AuraRefreshed` gives the
+// new `until`, right after `UnitResurrected`, and it is the time the aura
+// really has. A periodic and a trigger cooldown with no `expires_at` moved too
+// and get no event.
+#[test]
+fn a_raise_in_the_fight_announces_a_timed_run_auras_new_until() {
+    let db = db();
+    let key = |id: &str| db.key(&AuraId::new(id).unwrap()).unwrap();
+    let (timed, mend, cooldown) = (
+        key("aura:test.run_timed"),
+        key("aura:test.run_mend"),
+        key("aura:test.run_cooldown"),
+    );
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    for aura in [timed, mend, cooldown] {
+        modifiers::add_member(&db, run, 0, aura, 1, now);
+    }
+    let s1 = fight_dummy(&mut game);
+    die_at(&mut game, 0, Tick(s1.0 + 10));
+    let before = game.drain_events();
+    assert!(refreshed(&before).is_empty(), "dying announces nothing");
+    let held = |game: &Game, k| {
+        let auras = &fighting(game).units[0].auras;
+        auras.iter().find(|a| a.def == k).cloned().expect("held")
+    };
+    assert_eq!(held(&game, mend).expires_at, None);
+    assert_eq!(held(&game, cooldown).expires_at, None);
+
+    let raised = Tick(s1.0 + 60);
+    act_at(
+        &mut game,
+        &idle_content::abilities::Effect::Resurrect {
+            hp_bp: 5000,
+            resource_bp: 0,
+        },
+        0,
+        raised,
+    );
+    let events = game.drain_events();
+    let until = Some(Tick(s1.0 + 150));
+    assert_eq!(
+        refreshed(&events),
+        [(raised, 0, "aura:test.run_timed", false, 1, until)],
+        "the timed aura only, 50 ticks later than it said"
+    );
+    assert_eq!(held(&game, timed).expires_at, until, "the time it has");
+    let kinds = events.iter().map(|e| &e.kind).collect::<Vec<_>>();
+    assert!(matches!(kinds[0], EventKind::UnitResurrected { .. }));
+    assert!(matches!(kinds[1], EventKind::AuraRefreshed { .. }));
+    assert_eq!(kinds.len(), 2);
+}
+
+// Task 1.4.12: a hero carried dead into a fight and raised in it is announced
+// like any other; the `AuraApplied` of the fight's start said the old time.
+#[test]
+fn a_raise_of_a_hero_carried_dead_announces_the_new_until() {
+    let db = db();
+    let timed = db
+        .key(&AuraId::new("aura:test.run_timed").unwrap())
+        .unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_member(&db, run, 0, timed, 1, now);
+    let s1 = fight_dummy(&mut game);
+    fighting_mut(&mut game).no_restore = true;
+    die_at(&mut game, 0, Tick(s1.0 + 10));
+    win_at(&mut game, Tick(s1.0 + 200));
+    game.drain_events();
+
+    let s2 = fight_dummy(&mut game);
+    assert_eq!(fighting(&game).units[0].state, UnitState::Dead);
+    let start = game.drain_events();
+    let said = start.iter().find_map(|e| match &e.kind {
+        EventKind::AuraApplied { aura, until, .. } if aura == "aura:test.run_timed" => *until,
+        _ => None,
+    });
+    assert_eq!(said, Some(Tick(s2.0 + 90)));
+    let raised = Tick(s2.0 + 30);
+    act_at(
+        &mut game,
+        &idle_content::abilities::Effect::Resurrect {
+            hp_bp: 5000,
+            resource_bp: 0,
+        },
+        0,
+        raised,
+    );
+    let until = Some(Tick(s2.0 + 120));
+    assert_eq!(
+        refreshed(&game.drain_events()),
+        [(raised, 0, "aura:test.run_timed", false, 1, until)]
+    );
+}
+
+// Task 1.4.12, no stale `until`, so no event: a win's raise (the next fight's
+// `AuraApplied` carries the time, `[SIM-050]`), and a raise on the tick the
+// holder went down (nothing moved).
+#[test]
+fn a_raise_that_leaves_no_stale_until_announces_nothing() {
+    let db = db();
+    let timed = db
+        .key(&AuraId::new("aura:test.run_timed").unwrap())
+        .unwrap();
+    let start = || {
+        let mut game = started(7);
+        let now = game.state.tick;
+        let run = game.state.run.as_mut().unwrap();
+        modifiers::add_member(&db, run, 0, timed, 1, now);
+        let s1 = fight_dummy(&mut game);
+        die_at(&mut game, 0, Tick(s1.0 + 10));
+        game.drain_events();
+        (game, s1)
+    };
+
+    let (mut game, s1) = start();
+    let events = beat_at(&mut game, Tick(s1.0 + 200));
+    assert!(
+        events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::UnitResurrected { unit, .. } if unit.0 == 0)),
+        "the win raises it"
+    );
+    assert!(refreshed(&events).is_empty(), "a win's raise");
+
+    let (mut game, s1) = start();
+    act_at(
+        &mut game,
+        &idle_content::abilities::Effect::Resurrect {
+            hp_bp: 5000,
+            resource_bp: 0,
+        },
+        0,
+        Tick(s1.0 + 10),
+    );
+    let events = game.drain_events();
+    assert!(
+        events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::UnitResurrected { unit, .. } if unit.0 == 0)),
+        "raised on the tick it died"
+    );
+    assert!(refreshed(&events).is_empty(), "nothing moved");
+}
+
 // Task 1.4.11, ADR-0034: a hero the win leaves dead (between the packs of a
 // boss sequence) is frozen at its death; carried dead into the next fight
 // it is down from that fight's start, and the win that raises it thaws it.

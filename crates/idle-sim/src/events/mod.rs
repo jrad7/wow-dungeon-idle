@@ -224,6 +224,9 @@ pub enum EventKind {
         stacks: u8,
         until: Option<Tick>,
     },
+    /// The aura was applied again (`[ABIL-021]`), or an in-fight raise moved
+    /// a run aura's `until` (ADR-0034, task 1.4.12; `source` is `None`). Either
+    /// way `stacks` and `until` replace what the last event for it said.
     AuraRefreshed {
         target: UnitId,
         aura: String,

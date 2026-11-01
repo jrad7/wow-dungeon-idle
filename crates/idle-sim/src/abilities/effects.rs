@@ -626,7 +626,7 @@ fn resurrect(ctx: &mut EffectCtx<'_>, t: UnitId, hp_bp: i32, resource_bp: i32) -
     let Some(u) = ctx.combat.unit_mut(t) else {
         return false;
     };
-    auras::thaw_raised(content, u, now);
+    let moved = auras::thaw_raised(content, u, now);
     let part = |max: u32, bp: i32| to_u32(i64::from(max) * i64::from(bp) / formulas::BP);
     u.hp = part(u.hp_max(), hp_bp).clamp(1, u.hp_max().max(1));
     u.resource = part(u.stats.resource_max, resource_bp);
@@ -635,6 +635,9 @@ fn resurrect(ctx: &mut EffectCtx<'_>, t: UnitId, hp_bp: i32, resource_bp: i32) -
     let hp = u.hp;
     ctx.events
         .emit(ctx.now, EventKind::UnitResurrected { unit: t, hp });
+    for kind in moved {
+        ctx.events.emit(ctx.now, kind);
+    }
     true
 }
 

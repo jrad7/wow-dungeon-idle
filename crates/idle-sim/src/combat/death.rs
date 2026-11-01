@@ -196,7 +196,9 @@ fn restore_party(ctx: &mut EffectCtx<'_>) {
             };
             u.state = UnitState::Ready;
             u.atb = 0;
-            auras::thaw_raised(ctx.content, u, ctx.now);
+            // Nothing to announce: the fight is over, and the next one's
+            // `AuraApplied` carries the time (task 1.4.12).
+            let _ = auras::thaw_raised(ctx.content, u, ctx.now);
             let (unit, hp) = (u.id, u.hp);
             ctx.events
                 .emit(ctx.now, EventKind::UnitResurrected { unit, hp });

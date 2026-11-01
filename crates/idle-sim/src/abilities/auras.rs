@@ -472,16 +472,35 @@ pub(crate) fn clear_combat(ctx: &mut EffectCtx<'_>, target: UnitId) {
 /// down, so its `Run`-scoped auras' times move on by the ticks it was down
 /// and their clock goes on where it stopped. `Combat` auras went at death;
 /// `Permanent` ones are not carried. Clears `Unit.down_since`.
-pub(crate) fn thaw_raised(content: &ContentDb, unit: &mut Unit, now: Tick) {
+///
+/// Returns one `AuraRefreshed` per timed aura whose `expires_at` moved, so a
+/// caller that raises a unit mid-fight can put the new `until` in the log
+/// after `UnitResurrected` (`[SIM-050]`, task 1.4.12). `source` is `None`:
+/// nobody applied it, as in [`mirror`]. A periodic or a trigger time that
+/// moved is on no event, so an aura with no `expires_at` has nothing to say.
+pub(crate) fn thaw_raised(content: &ContentDb, unit: &mut Unit, now: Tick) -> Vec<EventKind> {
+    let mut moved = Vec::new();
     let Some(since) = unit.down_since.take() else {
-        return;
+        return moved;
     };
     let by = now.0.saturating_sub(since.0);
+    let target = unit.id;
     for inst in &mut unit.auras {
-        if content.get(inst.def).scope == AuraScope::Run {
-            inst.shift(by);
+        if content.get(inst.def).scope != AuraScope::Run {
+            continue;
+        }
+        inst.shift(by);
+        if by > 0 && inst.expires_at.is_some() {
+            moved.push(EventKind::AuraRefreshed {
+                target,
+                aura: aura_id(content, inst.def),
+                source: None,
+                stacks: inst.stacks,
+                until: inst.expires_at,
+            });
         }
     }
+    moved
 }
 
 /// Notes the `Run`-scoped auras among `defs` as used up on `target` (a
