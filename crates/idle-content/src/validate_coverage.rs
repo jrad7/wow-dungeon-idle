@@ -667,7 +667,7 @@ const CASES: &[Case] = &[
         name: "boon aura is permanent",
         edit: |f| set(f, "boons.json", 0, &["aura"], json!("aura:rarity.uncommon")),
         want: &[
-            "boon:might: aura: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, or consumable through the in-combat path",
+            "boon:might: aura: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, consumable, or event outcome through the in-combat path",
         ],
     },
     Case {
@@ -682,7 +682,7 @@ const CASES: &[Case] = &[
             )
         },
         want: &[
-            "boon:blood_pact: downside: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, or consumable through the in-combat path",
+            "boon:blood_pact: downside: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, consumable, or event outcome through the in-combat path",
         ],
     },
     Case {
@@ -697,7 +697,7 @@ const CASES: &[Case] = &[
             );
         },
         want: &[
-            "modifier:fortified: on_party: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, or consumable through the in-combat path",
+            "modifier:fortified: on_party: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, consumable, or event outcome through the in-combat path",
         ],
     },
     Case {
@@ -712,7 +712,7 @@ const CASES: &[Case] = &[
             );
         },
         want: &[
-            "modifier:fortified: on_enemies: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, or consumable through the in-combat path",
+            "modifier:fortified: on_enemies: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, consumable, or event outcome through the in-combat path",
         ],
     },
     Case {
@@ -731,7 +731,29 @@ const CASES: &[Case] = &[
             );
         },
         want: &[
-            "item:elixir: on_use_aura: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, or consumable through the in-combat path",
+            "item:elixir: on_use_aura: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, consumable, or event outcome through the in-combat path",
+        ],
+    },
+    // Every outcome scope goes on a run aura list (`run::events::apply_aura`).
+    Case {
+        name: "event apply_aura outcome is permanent, in any scope",
+        edit: |f| {
+            set(
+                f,
+                "events.json",
+                0,
+                &["options", "1", "outcomes", "0", "do"],
+                json!([
+                    { "apply_aura": { "aura": "aura:rarity.uncommon", "scope": "party" } },
+                    { "apply_aura": { "aura": "aura:rarity.uncommon", "scope": "run" } },
+                    { "apply_aura": { "aura": "aura:rarity.uncommon", "scope": { "member": "tank" } } }
+                ]),
+            )
+        },
+        want: &[
+            "event:shrine: options[1].outcomes[0].do[0].apply_aura.aura: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, consumable, or event outcome through the in-combat path",
+            "event:shrine: options[1].outcomes[0].do[1].apply_aura.aura: `aura:rarity.uncommon` has scope `permanent`",
+            "event:shrine: options[1].outcomes[0].do[2].apply_aura.aura: `aura:rarity.uncommon` has scope `permanent`",
         ],
     },
     Case {

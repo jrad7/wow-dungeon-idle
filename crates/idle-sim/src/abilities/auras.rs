@@ -180,8 +180,8 @@ pub(crate) fn apply_to(
     Applied { change, removed }
 }
 
-/// `[ABIL-050]`: applies a run- or permanent-scoped aura to a holder that
-/// is not in combat (a boon on the run's party list, spec 06). No events:
+/// `[ABIL-050]`: applies a run-scoped aura to a holder that is not in
+/// combat (a boon on the run's party list, spec 06). No events:
 /// the run system reports the pickup (`BoonTaken`).
 pub(crate) fn apply_outside(
     content: &ContentDb,

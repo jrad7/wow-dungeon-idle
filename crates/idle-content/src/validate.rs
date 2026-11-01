@@ -659,34 +659,50 @@ impl V<'_> {
         }
     }
 
-    /// ADR-0033, ADR-0036: the aura of a boon, a run modifier, or a
-    /// consumable is never `Permanent`, because combat setup puts it on a
-    /// unit through the in-combat apply path (spec 04 §3.11): a hero's run
-    /// aura when it has no carried state (later fights mirror that state),
-    /// and `on_enemies` on creatures every fight. A boon's `downside` goes
-    /// on the same list as its `aura`.
+    /// ADR-0033, ADR-0036: the aura of a boon, a run modifier, a consumable,
+    /// or an event's `apply_aura` outcome is never `Permanent`, because combat
+    /// setup puts it on a unit through the in-combat apply path (spec 04
+    /// §3.11): a hero's run aura when it has no carried state (later fights
+    /// mirror that state), and `on_enemies` on creatures every fight. A
+    /// boon's `downside` goes on the same list as its `aura`, and every
+    /// outcome scope (`party`, `run`, `member`) goes on a run aura list.
     fn run_aura_sources(&mut self) {
         let t = self.t;
-        let mut given: Vec<(&str, &str, &str)> = Vec::new();
+        let mut given: Vec<(&str, String, &str)> = Vec::new();
         for (k, b) in t.boons.iter() {
             let id = t.boons.id_of(k);
-            given.push((id, "aura", b.aura.as_str()));
+            given.push((id, "aura".to_owned(), b.aura.as_str()));
             if let Some(a) = &b.downside {
-                given.push((id, "downside", a.as_str()));
+                given.push((id, "downside".to_owned(), a.as_str()));
             }
         }
         for (k, m) in t.modifiers.iter() {
             let id = t.modifiers.id_of(k);
             if let Some(a) = &m.on_party {
-                given.push((id, "on_party", a.as_str()));
+                given.push((id, "on_party".to_owned(), a.as_str()));
             }
             if let Some(a) = &m.on_enemies {
-                given.push((id, "on_enemies", a.as_str()));
+                given.push((id, "on_enemies".to_owned(), a.as_str()));
             }
         }
         for (k, item) in t.items.iter() {
             if let Some(a) = &item.on_use_aura {
-                given.push((t.items.id_of(k), "on_use_aura", a.as_str()));
+                given.push((t.items.id_of(k), "on_use_aura".to_owned(), a.as_str()));
+            }
+        }
+        for (k, ev) in t.events.iter() {
+            let id = t.events.id_of(k);
+            for (i, opt) in ev.options.iter().enumerate() {
+                let path = idx("", "options", i);
+                for (j, w) in opt.outcomes.iter().enumerate() {
+                    let out = idx(&path, "outcomes", j);
+                    for (n, act) in w.actions.iter().enumerate() {
+                        if let Outcome::ApplyAura { aura, .. } = act {
+                            let field = at(&idx(&out, "do", n), "apply_aura.aura");
+                            given.push((id, field, aura.as_str()));
+                        }
+                    }
+                }
             }
         }
         for (owner, field, aura) in given {
@@ -696,7 +712,7 @@ impl V<'_> {
                 self.err(
                     owner,
                     f(field),
-                    format!("`{aura}` has scope `permanent`; combat setup applies the aura of a boon, run modifier, or consumable through the in-combat path (ADR-0033, [ABIL-023])"),
+                    format!("`{aura}` has scope `permanent`; combat setup applies the aura of a boon, run modifier, consumable, or event outcome through the in-combat path (ADR-0033, [ABIL-023])"),
                 );
             }
         }
