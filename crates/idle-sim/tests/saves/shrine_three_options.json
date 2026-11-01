@@ -1,0 +1,966 @@
+{
+  "content_hash": "blake3:173220b07372bd83f91408c1ee785d25af51e486909e29c71529b04b34f803cc",
+  "content_pack_id": "base",
+  "content_version": 1,
+  "created_unix": 1761868800,
+  "event_seq": 2,
+  "format_version": 8,
+  "game": {
+    "guild": {
+      "bank": {
+        "items": [
+          {
+            "bound_to": null,
+            "count": 1,
+            "def": "item:crystalline_cuffs",
+            "id": 16,
+            "obtained": [
+              1,
+              1748
+            ]
+          },
+          {
+            "bound_to": null,
+            "count": 1,
+            "def": "item:robe_of_evocation",
+            "id": 17,
+            "obtained": [
+              1,
+              2594
+            ]
+          },
+          {
+            "bound_to": null,
+            "count": 1,
+            "def": "item:satyrs_lash",
+            "id": 18,
+            "obtained": [
+              1,
+              3085
+            ]
+          },
+          {
+            "bound_to": null,
+            "count": 1,
+            "def": "item:random_gear.l15.g.staff",
+            "id": 19,
+            "obtained": [
+              1,
+              3086
+            ]
+          }
+        ]
+      },
+      "faction": "horde",
+      "founded_tick": 0,
+      "gold_copper": 11028,
+      "heroes": {
+        "1": {
+          "appearance": {
+            "face": 0,
+            "facial_feature": 0,
+            "gender": 0,
+            "hair_color": 0,
+            "hair_style": 0,
+            "skin": 0
+          },
+          "class": "class:warrior",
+          "equipment": {
+            "chest": {
+              "bound_to": null,
+              "count": 1,
+              "def": "item:random_gear.l10.w.mail_chest",
+              "id": 3,
+              "obtained": [
+                0,
+                0
+              ]
+            },
+            "legs": {
+              "bound_to": null,
+              "count": 1,
+              "def": "item:random_gear.l10.w.mail_legs",
+              "id": 4,
+              "obtained": [
+                0,
+                0
+              ]
+            },
+            "main_hand": {
+              "bound_to": null,
+              "count": 1,
+              "def": "item:random_gear.l10.g.mace",
+              "id": 1,
+              "obtained": [
+                0,
+                0
+              ]
+            },
+            "off_hand": {
+              "bound_to": null,
+              "count": 1,
+              "def": "item:random_gear.l10.w.shield",
+              "id": 2,
+              "obtained": [
+                0,
+                0
+              ]
+            },
+            "wrist": {
+              "bound_to": 1,
+              "count": 1,
+              "def": "item:cavedweller_bracers",
+              "id": 15,
+              "obtained": [
+                1,
+                1027
+              ]
+            }
+          },
+          "faction": "horde",
+          "id": 1,
+          "level": 15,
+          "lifetime": {
+            "clears": 1,
+            "damage_done": 7111,
+            "damage_taken": 1432,
+            "deaths": 0,
+            "healing_done": 0,
+            "kills": 43,
+            "recruited_tick": null,
+            "runs": 1
+          },
+          "name": "Grom",
+          "origin": "created",
+          "pending_talent_tiers": [],
+          "race": "race:orc",
+          "rarity": "rare",
+          "spec": "spec:warrior.protection",
+          "talents": [
+            {
+              "talent": "talent:warrior.protection.toughness",
+              "tier": 10
+            }
+          ],
+          "traits": [
+            "trait:racial.blood_fury",
+            "trait:greedy"
+          ],
+          "xp": 11915
+        },
+        "5": {
+          "appearance": {
+            "face": 1,
+            "facial_feature": 2,
+            "gender": 1,
+            "hair_color": 2,
+            "hair_style": 2,
+            "skin": 1
+          },
+          "class": "class:shaman",
+          "equipment": {
+            "chest": {
+              "bound_to": null,
+              "count": 1,
+              "def": "item:random_gear.l15.w.cloth_chest",
+              "id": 13,
+              "obtained": [
+                1,
+                1
+              ]
+            },
+            "legs": {
+              "bound_to": null,
+              "count": 1,
+              "def": "item:random_gear.l15.w.cloth_legs",
+              "id": 14,
+              "obtained": [
+                1,
+                1
+              ]
+            },
+            "main_hand": {
+              "bound_to": null,
+              "count": 1,
+              "def": "item:random_gear.l15.g.staff",
+              "id": 12,
+              "obtained": [
+                1,
+                1
+              ]
+            }
+          },
+          "faction": "horde",
+          "id": 5,
+          "level": 16,
+          "lifetime": {
+            "clears": 1,
+            "damage_done": 8162,
+            "damage_taken": 482,
+            "deaths": 0,
+            "healing_done": 806,
+            "kills": 43,
+            "recruited_tick": 3117,
+            "runs": 1
+          },
+          "name": "Unaka",
+          "origin": {
+            "recruited": {
+              "run": 1,
+              "tick": 3117
+            }
+          },
+          "pending_talent_tiers": [],
+          "race": "race:tauren",
+          "rarity": "rare",
+          "spec": "spec:shaman.restoration",
+          "talents": [
+            {
+              "talent": "talent:shaman.restoration.tidal_focus",
+              "tier": 10
+            },
+            {
+              "talent": "talent:shaman.restoration.tidal_mastery",
+              "tier": 15
+            }
+          ],
+          "traits": [
+            "trait:racial.endurance",
+            "trait:pyromaniac",
+            "trait:quick_learner"
+          ],
+          "xp": 11915
+        }
+      },
+      "history": [
+        {
+          "boons": [
+            "boon:warchiefs_blessing",
+            "boon:rallying_cry_of_the_dragonslayer",
+            "boon:elixir_of_the_mongoose",
+            "boon:flask_of_distilled_wisdom",
+            "boon:elixir_of_healing_power",
+            "boon:mark_of_the_wild",
+            "boon:greater_arcane_elixir"
+          ],
+          "cleared": true,
+          "dungeon": "dungeon:ragefire_chasm",
+          "duration_ticks": 3114,
+          "fights": 17,
+          "finished_tick": 3115,
+          "gold_copper": 11028,
+          "guild_xp": 100,
+          "kills": 43,
+          "loot_count": 5,
+          "modifier": null,
+          "outcome": "cleared",
+          "party": [
+            {
+              "hero": 1,
+              "level": 15,
+              "slot": 0,
+              "spec": "spec:warrior.protection",
+              "totals": {
+                "damage": 7111,
+                "deaths": 0,
+                "healing": 0,
+                "taken": 1432
+              }
+            },
+            {
+              "hero": null,
+              "level": 15,
+              "slot": 1,
+              "spec": "spec:druid.restoration",
+              "totals": {
+                "damage": 6187,
+                "deaths": 0,
+                "healing": 558,
+                "taken": 425
+              }
+            },
+            {
+              "hero": null,
+              "level": 16,
+              "slot": 2,
+              "spec": "spec:druid.balance",
+              "totals": {
+                "damage": 930,
+                "deaths": 0,
+                "healing": 0,
+                "taken": 179
+              }
+            },
+            {
+              "hero": null,
+              "level": 14,
+              "slot": 3,
+              "spec": "spec:priest.shadow",
+              "totals": {
+                "damage": 570,
+                "deaths": 0,
+                "healing": 0,
+                "taken": 176
+              }
+            },
+            {
+              "hero": null,
+              "level": 16,
+              "slot": 4,
+              "spec": "spec:shaman.restoration",
+              "totals": {
+                "damage": 8162,
+                "deaths": 0,
+                "healing": 806,
+                "taken": 482
+              }
+            }
+          ],
+          "recruited": 5,
+          "run": 1
+        }
+      ],
+      "level": 0,
+      "name": "Grom's Company",
+      "pending_invites": [],
+      "roster": [
+        1,
+        5
+      ],
+      "streaks": {
+        "dungeon:ragefire_chasm": 1
+      },
+      "totals": {
+        "abandons": 0,
+        "clears": 1,
+        "gold_copper": 11028,
+        "kills": 43,
+        "runs": 1,
+        "wipes": 0
+      },
+      "xp": 100
+    },
+    "ids": {
+      "next_choice": 14,
+      "next_hero": 10,
+      "next_item": 33,
+      "next_run": 3
+    },
+    "master_seed": 24,
+    "pending_choice": {
+      "id": 13,
+      "kind": "event_decision",
+      "options": [
+        {
+          "enabled": true,
+          "facts": {
+            "action": "take",
+            "risk": "none",
+            "tags": [
+              "safe"
+            ],
+            "weight": 0
+          },
+          "label": "Kneel and pray"
+        },
+        {
+          "enabled": true,
+          "facts": {
+            "action": "take",
+            "risk": "low",
+            "weight": 0
+          },
+          "label": "Drink from the basin"
+        },
+        {
+          "enabled": true,
+          "facts": {
+            "action": "take",
+            "risk": "none",
+            "tags": [
+              "safe"
+            ],
+            "weight": 0
+          },
+          "label": "Move on"
+        }
+      ]
+    },
+    "progress": {
+      "cleared": {
+        "dungeon:ragefire_chasm": {
+          "best_ticks": 3085,
+          "count": 1,
+          "first_tick": 3086
+        }
+      },
+      "unlocked_modifiers": [
+        "modifier:bolstering"
+      ]
+    },
+    "rng": {
+      "boon": {
+        "increment": 6198784765265291951,
+        "state": 925283219766397224
+      },
+      "combat": {
+        "increment": 11500743096747407845,
+        "state": 10344162650255171996
+      },
+      "encounter": {
+        "increment": 15305880087514006305,
+        "state": 7523397149158703634
+      },
+      "event": {
+        "increment": 7069491937645002559,
+        "state": 8348283390101665033
+      },
+      "hero_gen": {
+        "increment": 16051839061732869151,
+        "state": 4804898193070866336
+      },
+      "loot": {
+        "increment": 6918226492987388831,
+        "state": 1719152660600431375
+      },
+      "misc": {
+        "increment": 2668703857812033803,
+        "state": 16105023923359879034
+      }
+    },
+    "run": {
+      "at_node": false,
+      "boons_taken": [],
+      "cleared": false,
+      "dungeon": "dungeon:ragefire_chasm",
+      "fights": 1,
+      "gold_copper": 0,
+      "id": 2,
+      "kills": 0,
+      "loot_bag": [],
+      "modifier": null,
+      "offer": {
+        "event": {
+          "event": "event:forgotten_shrine",
+          "pack_override": null
+        }
+      },
+      "outcome_left": [],
+      "party": [
+        {
+          "hero": {
+            "appearance": {
+              "face": 0,
+              "facial_feature": 0,
+              "gender": 0,
+              "hair_color": 0,
+              "hair_style": 0,
+              "skin": 0
+            },
+            "class": "class:warrior",
+            "equipment": {
+              "chest": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l10.w.mail_chest",
+                "id": 3,
+                "obtained": [
+                  0,
+                  0
+                ]
+              },
+              "legs": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l10.w.mail_legs",
+                "id": 4,
+                "obtained": [
+                  0,
+                  0
+                ]
+              },
+              "main_hand": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l10.g.mace",
+                "id": 1,
+                "obtained": [
+                  0,
+                  0
+                ]
+              },
+              "off_hand": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l10.w.shield",
+                "id": 2,
+                "obtained": [
+                  0,
+                  0
+                ]
+              },
+              "wrist": {
+                "bound_to": 1,
+                "count": 1,
+                "def": "item:cavedweller_bracers",
+                "id": 15,
+                "obtained": [
+                  1,
+                  1027
+                ]
+              }
+            },
+            "faction": "horde",
+            "id": 1,
+            "level": 15,
+            "lifetime": {
+              "clears": 1,
+              "damage_done": 7111,
+              "damage_taken": 1432,
+              "deaths": 0,
+              "healing_done": 0,
+              "kills": 43,
+              "recruited_tick": null,
+              "runs": 1
+            },
+            "name": "Grom",
+            "origin": "created",
+            "pending_talent_tiers": [],
+            "race": "race:orc",
+            "rarity": "rare",
+            "spec": "spec:warrior.protection",
+            "talents": [
+              {
+                "talent": "talent:warrior.protection.toughness",
+                "tier": 10
+              }
+            ],
+            "traits": [
+              "trait:racial.blood_fury",
+              "trait:greedy"
+            ],
+            "xp": 11915
+          },
+          "is_guild": true,
+          "run_auras": [],
+          "totals": {
+            "damage": 0,
+            "deaths": 0,
+            "healing": 0,
+            "taken": 0
+          },
+          "vitals": null
+        },
+        {
+          "hero": {
+            "appearance": {
+              "face": 4,
+              "facial_feature": 2,
+              "gender": 0,
+              "hair_color": 0,
+              "hair_style": 5,
+              "skin": 2
+            },
+            "class": "class:shaman",
+            "equipment": {
+              "legs": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l15.w.cloth_legs",
+                "id": 21,
+                "obtained": [
+                  2,
+                  3117
+                ]
+              },
+              "main_hand": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l15.w.staff",
+                "id": 20,
+                "obtained": [
+                  2,
+                  3117
+                ]
+              }
+            },
+            "faction": "horde",
+            "id": 6,
+            "level": 15,
+            "lifetime": {
+              "clears": 0,
+              "damage_done": 0,
+              "damage_taken": 0,
+              "deaths": 0,
+              "healing_done": 0,
+              "kills": 0,
+              "recruited_tick": null,
+              "runs": 0
+            },
+            "name": "Hokawan",
+            "origin": {
+              "random": {
+                "run": 2
+              }
+            },
+            "pending_talent_tiers": [],
+            "race": "race:tauren",
+            "rarity": "uncommon",
+            "spec": "spec:shaman.restoration",
+            "talents": [
+              {
+                "talent": "talent:shaman.restoration.tidal_focus",
+                "tier": 10
+              },
+              {
+                "talent": "talent:shaman.restoration.tidal_mastery",
+                "tier": 15
+              }
+            ],
+            "traits": [
+              "trait:racial.endurance",
+              "trait:reckless"
+            ],
+            "xp": 0
+          },
+          "is_guild": false,
+          "run_auras": [],
+          "totals": {
+            "damage": 0,
+            "deaths": 0,
+            "healing": 0,
+            "taken": 0
+          },
+          "vitals": null
+        },
+        {
+          "hero": {
+            "appearance": {
+              "face": 5,
+              "facial_feature": 5,
+              "gender": 1,
+              "hair_color": 2,
+              "hair_style": 5,
+              "skin": 3
+            },
+            "class": "class:warlock",
+            "equipment": {
+              "legs": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l10.w.cloth_legs",
+                "id": 24,
+                "obtained": [
+                  2,
+                  3117
+                ]
+              },
+              "main_hand": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l10.w.staff",
+                "id": 22,
+                "obtained": [
+                  2,
+                  3117
+                ]
+              },
+              "ranged": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l10.w.wand",
+                "id": 23,
+                "obtained": [
+                  2,
+                  3117
+                ]
+              }
+            },
+            "faction": "horde",
+            "id": 7,
+            "level": 14,
+            "lifetime": {
+              "clears": 0,
+              "damage_done": 0,
+              "damage_taken": 0,
+              "deaths": 0,
+              "healing_done": 0,
+              "kills": 0,
+              "recruited_tick": null,
+              "runs": 0
+            },
+            "name": "Shaga",
+            "origin": {
+              "random": {
+                "run": 2
+              }
+            },
+            "pending_talent_tiers": [],
+            "race": "race:orc",
+            "rarity": "common",
+            "spec": "spec:warlock.affliction",
+            "talents": [
+              {
+                "talent": "talent:warlock.affliction.improved_corruption",
+                "tier": 10
+              }
+            ],
+            "traits": [
+              "trait:racial.blood_fury",
+              "trait:slow_learner"
+            ],
+            "xp": 0
+          },
+          "is_guild": false,
+          "run_auras": [],
+          "totals": {
+            "damage": 0,
+            "deaths": 0,
+            "healing": 0,
+            "taken": 0
+          },
+          "vitals": null
+        },
+        {
+          "hero": {
+            "appearance": {
+              "face": 5,
+              "facial_feature": 16,
+              "gender": 1,
+              "hair_color": 7,
+              "hair_style": 6,
+              "skin": 5
+            },
+            "class": "class:priest",
+            "equipment": {
+              "chest": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l10.w.cloth_chest",
+                "id": 27,
+                "obtained": [
+                  2,
+                  3117
+                ]
+              },
+              "legs": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l10.w.cloth_legs",
+                "id": 28,
+                "obtained": [
+                  2,
+                  3117
+                ]
+              },
+              "main_hand": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l10.g.staff",
+                "id": 25,
+                "obtained": [
+                  2,
+                  3117
+                ]
+              },
+              "ranged": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l10.w.wand",
+                "id": 26,
+                "obtained": [
+                  2,
+                  3117
+                ]
+              }
+            },
+            "faction": "horde",
+            "id": 8,
+            "level": 14,
+            "lifetime": {
+              "clears": 0,
+              "damage_done": 0,
+              "damage_taken": 0,
+              "deaths": 0,
+              "healing_done": 0,
+              "kills": 0,
+              "recruited_tick": null,
+              "runs": 0
+            },
+            "name": "Adaith",
+            "origin": {
+              "random": {
+                "run": 2
+              }
+            },
+            "pending_talent_tiers": [],
+            "race": "race:undead",
+            "rarity": "rare",
+            "spec": "spec:priest.holy",
+            "talents": [
+              {
+                "talent": "talent:priest.holy.spiritual_healing",
+                "tier": 10
+              }
+            ],
+            "traits": [
+              "trait:racial.will_of_the_forsaken",
+              "trait:greedy",
+              "trait:thick_skin"
+            ],
+            "xp": 0
+          },
+          "is_guild": false,
+          "run_auras": [],
+          "totals": {
+            "damage": 0,
+            "deaths": 0,
+            "healing": 0,
+            "taken": 0
+          },
+          "vitals": null
+        },
+        {
+          "hero": {
+            "appearance": {
+              "face": 3,
+              "facial_feature": 1,
+              "gender": 1,
+              "hair_color": 0,
+              "hair_style": 2,
+              "skin": 4
+            },
+            "class": "class:rogue",
+            "equipment": {
+              "chest": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l15.w.leather_chest",
+                "id": 31,
+                "obtained": [
+                  2,
+                  3117
+                ]
+              },
+              "legs": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l15.w.leather_legs",
+                "id": 32,
+                "obtained": [
+                  2,
+                  3117
+                ]
+              },
+              "main_hand": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l15.w.sword",
+                "id": 29,
+                "obtained": [
+                  2,
+                  3117
+                ]
+              },
+              "off_hand": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l15.w.sword",
+                "id": 30,
+                "obtained": [
+                  2,
+                  3117
+                ]
+              }
+            },
+            "faction": "horde",
+            "id": 9,
+            "level": 16,
+            "lifetime": {
+              "clears": 0,
+              "damage_done": 0,
+              "damage_taken": 0,
+              "deaths": 0,
+              "healing_done": 0,
+              "kills": 0,
+              "recruited_tick": null,
+              "runs": 0
+            },
+            "name": "Tezja",
+            "origin": {
+              "random": {
+                "run": 2
+              }
+            },
+            "pending_talent_tiers": [],
+            "race": "race:troll",
+            "rarity": "uncommon",
+            "spec": "spec:rogue.combat",
+            "talents": [
+              {
+                "talent": "talent:rogue.combat.precision",
+                "tier": 10
+              },
+              {
+                "talent": "talent:rogue.combat.dual_wield_specialization",
+                "tier": 15
+              }
+            ],
+            "traits": [
+              "trait:racial.berserking",
+              "trait:coward"
+            ],
+            "xp": 0
+          },
+          "is_guild": false,
+          "run_auras": [],
+          "totals": {
+            "damage": 0,
+            "deaths": 0,
+            "healing": 0,
+            "taken": 0
+          },
+          "vitals": null
+        }
+      ],
+      "pending_bonus_loot": null,
+      "pending_kills": [],
+      "phase": {
+        "awaiting_choice": 13
+      },
+      "progress_ticks": 84,
+      "run_auras": [],
+      "seed": 7140181891482148631,
+      "segment_index": 1,
+      "sequence_left": [],
+      "site": {
+        "random": {
+          "pack": "pack:rfc.molten_pair"
+        }
+      },
+      "started_tick": 3117,
+      "steps_since_fight": 0
+    },
+    "settings": {
+      "auto_equip": true,
+      "auto_pick": true,
+      "offline_cap_hours": 12,
+      "offline_plan": "repeat_last",
+      "policy": {
+        "kinds": []
+      },
+      "skip_combat": false,
+      "speed": "x1"
+    },
+    "tick": 3354
+  },
+  "last_seen_unix": 1761872400,
+  "master_seed": 24,
+  "summary": {
+    "guild_level": 0,
+    "guild_name": "Grom's Company",
+    "hero_count": 2,
+    "in_run": true,
+    "playtime_ticks": 3354
+  }
+}

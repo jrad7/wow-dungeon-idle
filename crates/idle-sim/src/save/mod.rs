@@ -438,6 +438,11 @@ pub fn decode(content: Arc<ContentDb>, bytes: &[u8]) -> Result<LoadOutcome, Load
     warnings.extend(reconcile::settled_run(&content, &mut state));
     let talent_gone = reconcile::settled_talent_offer(&content, &mut state);
     let gone = reconcile::run_fight(&content, &mut state, fight.as_ref());
+    let event_stale = if gone.is_none() {
+        reconcile::pending_event(&content, &mut state)
+    } else {
+        None
+    };
     let mut game = Game::restore(content, state, event_seq);
     if let Some(missing) = gone {
         let id = game.state.run.as_ref().map_or(RunId(0), |r| r.id);
@@ -446,6 +451,11 @@ pub fn decode(content: Arc<ContentDb>, bytes: &[u8]) -> Result<LoadOutcome, Load
         // never put back.
         run::finish::abandon(&mut game.ctx());
         warnings.push(LoadWarning::RunAbandoned { run: id, missing });
+    }
+    if let Some(w) = event_stale {
+        // The event is asked again from its options as they are now.
+        run::events::ask_again(&mut game.ctx());
+        warnings.push(w);
     }
     if let Some(w) = talent_gone {
         // The pick is asked again from the content as it is now.

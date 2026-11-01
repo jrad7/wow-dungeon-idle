@@ -17,7 +17,11 @@
 //!   banks its loot bag and gold (`[SAVE-051]`, done by `save::decode`);
 //! - a settled run's pending invite: a random whose race, class or spec is
 //!   gone cannot be accepted or queued (those options are disabled), and
-//!   a pending talent pick offering a talent that is gone is asked again.
+//!   a pending talent pick offering a talent that is gone is asked again;
+//! - an unfinished run's pending `EventDecision` whose option labels are
+//!   not the event's current ones (content added, removed or reordered
+//!   options since the save) is asked again from content (task 1.8.5), so
+//!   an answer never picks a different option than the one shown.
 //!
 //! - a hero's own gambit list (`Hero.gambit_overrides`, `[COMBAT-075]`):
 //!   a rule that breaks a content gambit rule is dropped; an empty list
@@ -80,6 +84,15 @@ pub enum LoadWarning {
         hero: HeroId,
         tier: u8,
         talent: String,
+    },
+    /// The unfinished run's pending choice for `event` listed other options
+    /// than the event has now (`saved` labels vs `now`): it is asked again
+    /// from content.
+    EventOptionsRenewed {
+        run: RunId,
+        event: String,
+        saved: Vec<String>,
+        now: Vec<String>,
     },
     /// Rule `index` (in the saved order) of the hero's own gambit list
     /// broke a content gambit rule: dropped. `problems` are `field: why`.
@@ -482,6 +495,42 @@ pub(crate) fn settled_talent_offer(
         talent: gone.as_str().to_owned(),
     };
     run.offer = None;
+    state.pending_choice = None;
+    Some(w)
+}
+
+/// An unfinished run's pending `EventDecision` was built from the event's
+/// options when it was asked, but `run::events::resolve` answers it from
+/// the event's options now, by index. When the labels differ (a content
+/// update added, removed or reordered options) the stale choice is
+/// dropped, keeping the offer, and the caller asks it again
+/// (`run::events::ask_again`). Same labels: left as saved, so a clean
+/// save plays on identically. Call only when the run is not abandoned (an
+/// event content lacks abandons it, `run_fight`).
+pub(crate) fn pending_event(content: &ContentDb, state: &mut GameState) -> Option<LoadWarning> {
+    let run = state.run.as_ref()?;
+    if matches!(run.phase, RunPhase::Finished(_)) {
+        return None;
+    }
+    let Some(RunOffer::Event { event, .. }) = &run.offer else {
+        return None;
+    };
+    let def = content.by_id(event)?;
+    let choice = state.pending_choice.as_ref()?;
+    if choice.kind != ChoiceKind::EventDecision {
+        return None;
+    }
+    let saved: Vec<String> = choice.options.iter().map(|o| o.label.clone()).collect();
+    let now: Vec<String> = def.options.iter().map(|o| o.label.clone()).collect();
+    if saved == now {
+        return None;
+    }
+    let w = LoadWarning::EventOptionsRenewed {
+        run: run.id,
+        event: event.as_str().to_owned(),
+        saved,
+        now,
+    };
     state.pending_choice = None;
     Some(w)
 }

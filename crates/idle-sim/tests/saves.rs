@@ -80,3 +80,72 @@ fn the_fixture_plays_on() {
     assert!(game.now() > start);
     assert!(!game.drain_events().is_empty());
 }
+
+/// A save made before task 1.10.14 (format 8, pre-1.10.14 content) with
+/// the Forgotten Shrine's three-option `EventDecision` pending: "Kneel and
+/// pray", "Drink from the basin", "Move on". Content now has two.
+const SHRINE_THREE_OPTIONS: &str = include_str!("saves/shrine_three_options.json");
+
+fn labels(choice: &idle_sim::Choice) -> Vec<String> {
+    choice.options.iter().map(|o| o.label.clone()).collect()
+}
+
+// Done (1.8.5): [SAVE-050] spec 11 §3.6 (pending event row): a pending
+// `EventDecision` whose labels are not the event's current options is
+// asked again from content with `EventOptionsRenewed`, so "Drink from the
+// basin" (old option 1) can never be answered as "Move on" (option 1 now);
+// the re-asked choice resolves. Re-saved, its options match, and it loads
+// unchanged with no warning.
+#[test]
+fn a_pending_event_whose_options_changed_is_asked_again() {
+    use idle_sim::save::LoadWarning;
+    use idle_sim::{Command, EventKind};
+
+    let saved: Value = serde_json::from_str(SHRINE_THREE_OPTIONS).unwrap();
+    let old_id = saved["game"]["pending_choice"]["id"].clone();
+    let out = decode(content(), SHRINE_THREE_OPTIONS.as_bytes()).expect("loads");
+    assert_eq!(out.migrated_from, None);
+    assert_eq!(
+        out.warnings,
+        vec![LoadWarning::EventOptionsRenewed {
+            run: idle_sim::state::RunId(2),
+            event: "event:forgotten_shrine".into(),
+            saved: vec![
+                "Kneel and pray".into(),
+                "Drink from the basin".into(),
+                "Move on".into()
+            ],
+            now: vec!["Kneel and pray".into(), "Move on".into()],
+        }]
+    );
+    let mut game = out.game;
+    let choice = game.pending_choice().cloned().expect("asked again");
+    assert_eq!(choice.kind, idle_content::common::ChoiceKind::EventDecision);
+    assert_eq!(labels(&choice), ["Kneel and pray", "Move on"]);
+    assert_ne!(serde_json::to_value(choice.id).unwrap(), old_id);
+    assert!(
+        game.drain_events().iter().any(
+            |e| matches!(&e.kind, EventKind::ChoiceRequested { choice: c } if c.id == choice.id)
+        )
+    );
+
+    // Re-saved now, the options match: the load changes nothing.
+    let bytes = encode(&game, 1, 2, Style::Compact);
+    let again = decode(content(), &bytes).expect("loads");
+    assert!(again.warnings.is_empty(), "{:?}", again.warnings);
+    assert_eq!(again.game.pending_choice(), Some(&choice));
+    assert_eq!(again.game.state_hash(), game.state_hash());
+
+    // "Move on" is option 1 now and resolves as itself.
+    game.apply(Command::ResolveChoice {
+        choice: choice.id,
+        option: 1,
+        payload: None,
+    })
+    .expect("answer");
+    assert!(game.drain_events().iter().any(|e| matches!(
+        &e.kind,
+        EventKind::EventResolved { event, option: 1, .. } if event == "event:forgotten_shrine"
+    )));
+    assert!(game.pending_choice().is_none());
+}

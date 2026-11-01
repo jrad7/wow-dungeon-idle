@@ -7,14 +7,16 @@
 //! the `event` stream (`[RUN-013]`) and queues its primitives on
 //! `Run.outcome_left`; [`continue_outcome`] runs them in order until one
 //! starts a fight or a choice (`Fight`, `OfferBoon`, `Vendor`), and the
-//! rest wait for that to end (`run::proceed`).
+//! rest wait for that to end (`run::proceed`). [`ask_again`] re-asks a
+//! loaded save's pending event whose options content changed (spec 11
+//! §3.6).
 
 use idle_content::ContentDb;
 use idle_content::combat::TargetSelector;
 use idle_content::common::{ChoiceKind, Role};
 use idle_content::id::{AuraId, EventId, PackId};
 use idle_content::key::EventKey;
-use idle_content::run::{EventCost, Outcome, OutcomeScope, Requirement};
+use idle_content::run::{EventCost, EventDef, Outcome, OutcomeScope, Requirement};
 
 use crate::Ctx;
 use crate::combat::setup;
@@ -59,17 +61,10 @@ fn meets(content: &ContentDb, run: &Run, r: &Requirement) -> bool {
     }
 }
 
-/// Emits `EventTriggered` and asks for the event's `EventDecision`: every
-/// option listed, enabled when its requirement holds and the run can pay
-/// its gold cost (`[RUN-012]`). The run's next steps wait for the answer.
-pub(crate) fn trigger(ctx: &mut Ctx<'_>, event: EventKey, pack_override: Option<PackId>) {
-    let content = ctx.content;
-    let Some(run) = ctx.state.run.as_mut() else {
-        return;
-    };
-    let def = content.get(event);
-    let options: Vec<ChoiceOption> = def
-        .options
+/// The event's `EventDecision` options: every option listed, enabled when
+/// its requirement holds and the run can pay its gold cost (`[RUN-012]`).
+fn options(content: &ContentDb, run: &Run, def: &EventDef) -> Vec<ChoiceOption> {
+    def.options
         .iter()
         .map(|o| {
             let gold = match o.cost {
@@ -92,7 +87,18 @@ pub(crate) fn trigger(ctx: &mut Ctx<'_>, event: EventKey, pack_override: Option<
                 },
             }
         })
-        .collect();
+        .collect()
+}
+
+/// Emits `EventTriggered` and asks for the event's `EventDecision`
+/// ([`options`]). The run's next steps wait for the answer.
+pub(crate) fn trigger(ctx: &mut Ctx<'_>, event: EventKey, pack_override: Option<PackId>) {
+    let content = ctx.content;
+    let Some(run) = ctx.state.run.as_mut() else {
+        return;
+    };
+    let def = content.get(event);
+    let options = options(content, run, def);
     run.offer = Some(RunOffer::Event {
         event: def.id.clone(),
         pack_override,
@@ -113,6 +119,32 @@ pub(crate) fn trigger(ctx: &mut Ctx<'_>, event: EventKey, pack_override: Option<
         return;
     }
     policy::request(ctx, ChoiceKind::EventDecision, options, None);
+}
+
+/// Asks the run's pending event offer again from content as it is now,
+/// without a second `EventTriggered`: a loaded save whose pending
+/// `EventDecision` lists other options than the event has now (spec 11
+/// §3.6, task 1.8.5; `save::reconcile::pending_event` dropped the stale
+/// choice). With no option enabled (invalid content) the event is skipped
+/// and the run goes on, as [`trigger`]'s backstop.
+pub(crate) fn ask_again(ctx: &mut Ctx<'_>) {
+    let content = ctx.content;
+    let Some(run) = ctx.state.run.as_mut() else {
+        return;
+    };
+    let Some(RunOffer::Event { event, .. }) = &run.offer else {
+        return;
+    };
+    let Some(def) = content.by_id(event) else {
+        return;
+    };
+    let options = options(content, run, def);
+    if options.iter().any(|o| o.enabled) {
+        policy::request(ctx, ChoiceKind::EventDecision, options, None);
+    } else {
+        run.offer = None;
+        super::proceed(ctx);
+    }
 }
 
 /// Applies an `EventDecision` answer: the cost (gold, or `hp_bp` of every

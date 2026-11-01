@@ -75,7 +75,8 @@ run, guild, progression, loot, policy, offline, save).
   talents dropped with their tier pending again, an unfinished run naming
   missing content abandoned and banked (`[SAVE-050]`, `[SAVE-051]`), a
   settled run's invite unable to take a random whose race/class/spec is
-  gone (`RecruitUnavailable`), a hero's own gambit list
+  gone (`RecruitUnavailable`), a pending `EventDecision` whose option labels
+  content changed asked again (`EventOptionsRenewed`, task 1.8.5), a hero's own gambit list
   (`gambit_overrides`, `[COMBAT-075]`) held to the content gambit rules
   (`idle_content::player_gambit_problems`): a breaking rule dropped
   (`GambitRuleDropped`), an empty list back to the spec default
