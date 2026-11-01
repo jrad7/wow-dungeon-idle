@@ -20,7 +20,7 @@ use crate::gambit_rules::{
     CONDITION_DEPTH_MAX, ally_count_problems, condition_depth, depth_message, missing_message,
     not_in_kit_message,
 };
-use crate::guild::{TraitPool, is_valid_name};
+use crate::guild::{DEFAULT_GUILD_NAME_SUFFIX, TraitPool, is_valid_name};
 use crate::id::AbilityId;
 use crate::load::Staging;
 use crate::policy::Preference;
@@ -1558,6 +1558,24 @@ impl V<'_> {
                 if r.min == 0 || r.min > r.max {
                     self.err(id, f(field), "must have 1 <= min <= max");
                 }
+            }
+            // [GUILD-002] ADR-0023: every default "<Name>'s Company" of a
+            // valid hero name must itself pass `RenameGuild`.
+            let (hero, guild) = (&g.name_rules, &g.guild_name_rules);
+            let n = u16::try_from(DEFAULT_GUILD_NAME_SUFFIX.chars().count()).unwrap_or(u16::MAX);
+            let rules_ok = |r: &crate::tuning::NameRules| r.min >= 1 && r.min <= r.max;
+            if rules_ok(hero)
+                && rules_ok(guild)
+                && (u16::from(guild.min) > u16::from(hero.min).saturating_add(n)
+                    || u16::from(hero.max).saturating_add(n) > u16::from(guild.max))
+            {
+                self.err(
+                    id,
+                    f("guild_name_rules"),
+                    format!(
+                        "must admit every default \"<Name>{DEFAULT_GUILD_NAME_SUFFIX}\" (min <= name_rules.min + {n}, name_rules.max + {n} <= max)"
+                    ),
+                );
             }
             if g.starter_trait_slate == 0 {
                 self.err(id, f("starter_trait_slate"), "must be >= 1");

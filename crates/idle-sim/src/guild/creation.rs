@@ -6,7 +6,7 @@
 //! [`resolve_starter_trait`] gives the picked trait.
 
 use idle_content::common::{ChoiceKind, Rarity};
-use idle_content::guild::{TraitPool, is_valid_name};
+use idle_content::guild::{TraitPool, default_guild_name, is_valid_name};
 use idle_content::id::{ClassId, RaceId, SpecId, TraitId, kind};
 use idle_content::key::TraitKey;
 
@@ -176,7 +176,7 @@ pub(crate) fn create_hero(
         slate.push(content.get(pool.remove(i).0).id.clone());
     }
 
-    let mut guild = Guild::new(format!("{name}'s Company"), race_def.faction, now);
+    let mut guild = Guild::new(default_guild_name(&name), race_def.faction, now);
     guild.roster.push(id);
     guild.heroes.insert(id, hero);
     ctx.state.guild = Some(guild);

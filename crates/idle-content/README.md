@@ -68,8 +68,11 @@ errors; partial loads are never returned.
   each a hero-style name, optionally ending in a possessive `'s` so the
   default `"<Name>'s Company"` is re-enterable, ADR-0023; total length
   `guild_name_rules`). Both shared
-  with the sim; the validator requires `1 <= min <= max` for both rules
-  and `starter_trait_slate >= 1`.
+  with the sim; the validator requires `1 <= min <= max` for both rules,
+  that `guild_name_rules` admits every default name
+  (`guild::default_guild_name`, `DEFAULT_GUILD_NAME_SUFFIX`; min <=
+  `name_rules.min + 10`, `name_rules.max + 10 <= max`), and
+  `starter_trait_slate >= 1`.
 - `common::Rarity::{ALL, name, aura_id}` (`aura:rarity.<rarity>`, the
   permanent aura carrying `rarity_stat_mult_bp`; the validator requires it
   for every rarity above 10000 and checks its `stat_mult` bp,

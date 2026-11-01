@@ -968,6 +968,30 @@ const CASES: &[Case] = &[
             "tuning:guild: guild_name_rules: must have 1 <= min <= max",
         ],
     },
+    // [GUILD-002] ADR-0023: every default "<Name>'s Company" must fit
+    // guild_name_rules, so it can be typed back (review of task 1.6.6).
+    Case {
+        name: "default guild name too long for guild_name_rules",
+        edit: |f| set(f, GUILD, 0, &["name_rules"], json!({ "min": 2, "max": 15 })),
+        want: &[
+            "tuning:guild: guild_name_rules: must admit every default \"<Name>'s Company\" (min <= name_rules.min + 10, name_rules.max + 10 <= max)",
+        ],
+    },
+    Case {
+        name: "default guild name too short for guild_name_rules",
+        edit: |f| {
+            set(
+                f,
+                GUILD,
+                0,
+                &["guild_name_rules"],
+                json!({ "min": 13, "max": 24 }),
+            )
+        },
+        want: &[
+            "tuning:guild: guild_name_rules: must admit every default \"<Name>'s Company\" (min <= name_rules.min + 10, name_rules.max + 10 <= max)",
+        ],
+    },
 ];
 
 // --- loader (load.rs) coverage, task 1.1.11 ------------------------------

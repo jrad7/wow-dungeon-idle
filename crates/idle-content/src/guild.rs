@@ -115,6 +115,16 @@ pub struct NamesDef {
     pub notes: Option<String>,
 }
 
+/// The founded guild's name after the created hero's (stored) name (spec 07
+/// §3.2): `"<Name>'s Company"`. The validator requires `guild_name_rules`
+/// to admit it for every valid hero name (ADR-0023).
+pub const DEFAULT_GUILD_NAME_SUFFIX: &str = "'s Company";
+
+/// The default guild name for a created hero named `hero` (spec 07 §3.2).
+pub fn default_guild_name(hero: &str) -> String {
+    format!("{hero}{DEFAULT_GUILD_NAME_SUFFIX}")
+}
+
 /// Guild name rules (spec 07 §3.8 `RenameGuild`, `[GUILD-002]`):
 /// `rules.min..=max` characters in all, words separated by single spaces
 /// (none at either end), each word a valid hero name of any length (letters

@@ -430,10 +430,12 @@ fn rename_guild() {
 
 // [GUILD-002] ADR-0023 1(a): the founded default name is re-enterable even
 // when the hero's name has its own `'` or `-`; a word with two inner marks
-// is still rejected.
+// is still rejected. The validator keeps the longest default within
+// guild_name_rules (review of task 1.6.6).
 #[test]
 fn rename_guild_accepts_the_default_name() {
-    for typed in ["zul'jin", "mo-ra"] {
+    // The longest hero name (name_rules.max) founds the longest default.
+    for typed in ["zul'jin", "mo-ra", "abcdefghijkl"] {
         let mut game = Game::new(content(), 3);
         game.apply(create(
             typed,
@@ -444,10 +446,10 @@ fn rename_guild_accepts_the_default_name() {
         ))
         .unwrap();
         let default = game.state.guild.as_ref().unwrap().name.clone();
-        let expected = if typed == "zul'jin" {
-            "Zul'jin's Company"
-        } else {
-            "Mo-ra's Company"
+        let expected = match typed {
+            "zul'jin" => "Zul'jin's Company",
+            "mo-ra" => "Mo-ra's Company",
+            _ => "Abcdefghijkl's Company",
         };
         assert_eq!(default, expected);
         game.apply(Command::RenameGuild {
