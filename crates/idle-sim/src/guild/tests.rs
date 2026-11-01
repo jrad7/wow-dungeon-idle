@@ -305,11 +305,72 @@ fn names_never_run_out() {
             "{}",
             h.name
         );
-        let stem: String = h.name.chars().take(h.name.chars().count() - 1).collect();
+        assert!(suffix_on_a_list_name(&h.name, &taken, &db), "{}", h.name);
+    }
+}
+
+/// `name` is a taken list name with a one-letter suffix (appended, or
+/// replacing the last letter at `name_rules.max`).
+fn suffix_on_a_list_name(name: &str, taken: &BTreeSet<String>, db: &ContentDb) -> bool {
+    let max = usize::from(db.tuning().guild.name_rules.max);
+    let last = name.chars().last().unwrap().to_string();
+    let lower = name.to_lowercase();
+    taken
+        .iter()
+        .any(|t| crate::guild::generate::suffixed(t, &last, max) == lower)
+}
+
+// [GUILD-002] [GUILD-015] Generation reads `name_rules.max`: with every list
+// name at max length and taken, each generated name is a list name whose
+// last letter the suffix replaced, still at max length (ADR-0022 item 3).
+#[test]
+fn generated_suffix_stays_within_max() {
+    let db = crate::tests::edited_packs(&["../../content/base"], |path, v| {
+        if !path.starts_with("names/") {
+            return;
+        }
+        for item in v["items"].as_array_mut().unwrap() {
+            for list in item["by_gender"].as_array_mut().unwrap() {
+                for n in list.as_array_mut().unwrap() {
+                    let mut s = n.as_str().unwrap().to_owned();
+                    while s.chars().count() < 12 {
+                        s.push('x');
+                    }
+                    *n = s.into();
+                }
+            }
+        }
+    });
+    let max = usize::from(db.tuning().guild.name_rules.max);
+    assert_eq!(max, 12, "base content's name_rules.max");
+    let mut taken = BTreeSet::new();
+    for (_, n) in db.table::<kind::Names>().iter() {
+        for list in &n.by_gender {
+            taken.extend(list.iter().map(|s| s.to_lowercase()));
+        }
+    }
+    let mut ids = IdCounters::default();
+    let gx = GenContext {
+        faction: Faction::Horde,
+        chosen: &[],
+        fallback_level: 13,
+        dungeon: rfc(&db),
+        taken_names: taken.clone(),
+        run: RunId(1),
+        tick: Tick::ZERO,
+        forced_specs: &[],
+    };
+    let made = generate_heroes(&db, &mut Rng::new(5), &mut ids, gx, 5);
+    assert_eq!(made.len(), 5);
+    for h in &made {
+        assert_eq!(h.name.chars().count(), max, "{}", h.name);
+        assert!(!taken.contains(&h.name.to_lowercase()), "{}", h.name);
         assert!(
-            taken.iter().any(|t| t.starts_with(&stem.to_lowercase())),
-            "suffix on a list name"
+            idle_content::guild::is_valid_name(&h.name, &db.tuning().guild.name_rules),
+            "{}",
+            h.name
         );
+        assert!(suffix_on_a_list_name(&h.name, &taken, &db), "{}", h.name);
     }
 }
 
