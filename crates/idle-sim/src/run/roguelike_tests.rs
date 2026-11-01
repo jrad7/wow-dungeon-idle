@@ -1367,6 +1367,41 @@ fn a_queued_event_fight_keeps_its_own_event_as_the_wipe_site() {
     assert_eq!(run.site, Some(ambush));
 }
 
+// Done (1.10.8): [COMBAT-082] A capped event fight is a wipe at the event.
+#[test]
+fn a_capped_event_fight_is_a_wipe_at_the_event() {
+    let capped = crate::tests::edited_packs(
+        &[
+            "../../content/base",
+            "tests/packs/combat",
+            "tests/packs/run",
+        ],
+        |path, v| {
+            if path.ends_with("tuning/combat.json") {
+                v["items"][0]["combat_max_ticks"] = 5.into();
+            }
+        },
+    );
+    let mut game = Game::new(capped, 8);
+    let dungeon = game.content.key(&DungeonId::new(RFC).unwrap()).unwrap();
+    super::start(&mut game.ctx(), dungeon, party(), None);
+    game.drain_events();
+    trigger(&mut game, "event:test.ambush");
+    answer(&mut game, 0);
+    assert_eq!(phase(&game), RunPhase::InCombat);
+    for _ in 0..5 {
+        game.tick();
+    }
+    assert_eq!(
+        phase(&game),
+        RunPhase::Finished(crate::state::RunOutcome::Wiped {
+            at: crate::state::WipeSite::Event {
+                event: EventId::new("event:test.ambush").unwrap(),
+            }
+        })
+    );
+}
+
 // [RUN-012] [RUN-013] [RUN-022] Every enabled option of every event in the
 // content (base and the test layer) resolves under the default policy:
 // the run ends up walking with nothing queued, the fights won.

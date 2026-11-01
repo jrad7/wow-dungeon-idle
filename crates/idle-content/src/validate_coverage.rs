@@ -1215,12 +1215,21 @@ const CASES: &[Case] = &[
             set(f, COMBAT, 0, &["armor_k_base"], json!(0));
             set(f, COMBAT, 0, &["atb_base_fill"], json!(0));
             set(f, COMBAT, 0, &["atb_speed_min_bp"], json!(0));
+            set(f, COMBAT, 0, &["combat_max_ticks"], json!(0));
         },
         want: &[
             "tuning:combat: crit_mult_bp: every crit multiplier must be >= 10000",
             "tuning:combat: armor_k_base: must be > 0",
             "tuning:combat: atb_base_fill: must be > 0",
             "tuning:combat: atb_speed_min_bp: must be >= 1",
+            "tuning:combat: combat_max_ticks: must be > 0",
+        ],
+    },
+    Case {
+        name: "a fight's length cap reaches the run's bound",
+        edit: |f| set(f, COMBAT, 0, &["combat_max_ticks"], json!(36_000)),
+        want: &[
+            "tuning:combat: combat_max_ticks: 36000 must be below tuning:run max_run_ticks (36000)",
         ],
     },
     Case {

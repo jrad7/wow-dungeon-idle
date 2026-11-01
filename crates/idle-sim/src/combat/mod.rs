@@ -8,7 +8,8 @@
 //! `ThreatChanged` at the end of the tick; task 1.4.3 the gambit libraries
 //! ([`gambits`]) and the `--explain` trace ([`select`]); task 1.4.4 death,
 //! the victory/wipe check, and the end of the fight ([`death`]), after
-//! which [`system`] moves the run to `Rewarding` or `Finished(Wiped)`.
+//! which [`system`] moves the run to `Rewarding` or `Finished(Wiped)`. A
+//! fight that reaches `combat_max_ticks` ends as a wipe there (task 1.10.8).
 
 pub(crate) mod atb;
 pub(crate) mod death;
@@ -101,7 +102,7 @@ pub(crate) fn tick(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
     }
     keep(death::resolve(ctx));
     threat::flush(&mut ctx.combat.threat, ctx.events, ctx.now);
-    if let Some(result) = death::check(ctx.content, ctx.combat) {
+    if let Some(result) = death::check(ctx.content, ctx.combat, ctx.now) {
         keep(death::finish(ctx, result));
     }
     #[cfg(any(test, feature = "sim-debug"))]

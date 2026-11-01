@@ -1,0 +1,13 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:test.pacified",
+      "name": "Pacified",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 1000000,
+      "modifiers": [{ "damage_done": { "bp": -1000000 } }]
+    }
+  ]
+}

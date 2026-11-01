@@ -58,6 +58,9 @@ pub struct CombatTuning {
     pub effect_nesting_max: u8,
     pub aura_instance_cap_per_unit: u16,
     pub periodic_min_every_ticks: u32,
+    /// A fight still going after this many ticks ends as a wipe (ADR-0040,
+    /// `[COMBAT-082]`). Must stay below `tuning:run.max_run_ticks`.
+    pub combat_max_ticks: u32,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

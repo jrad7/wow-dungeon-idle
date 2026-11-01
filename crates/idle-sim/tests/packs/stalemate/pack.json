@@ -1,0 +1,7 @@
+{
+  "id": "stalemate",
+  "version": 1,
+  "name": "Stalemate test layer",
+  "min_sim_version": 1,
+  "description": "Layered over content/base by the task 1.10.8 tests (ADR-0040): a run modifier under which neither side can deal damage, so every fight can be neither won nor lost."
+}

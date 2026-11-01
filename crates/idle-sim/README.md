@@ -34,6 +34,8 @@ run, guild, progression, loot, policy, offline, save).
   §3.2 invariants the state breaks (`invariants::Violation`): INV-HP,
   INV-ATB, INV-RES, INV-THREAT, INV-TERMINATE (`tuning:run`
   `max_run_ticks`), INV-PARTY5, INV-IDS, INV-AURA, INV-CHOICE.
+  A fight that reaches `tuning:combat` `combat_max_ticks` ends as a wipe
+  with its party standing (`[COMBAT-082]`, ADR-0040, `combat::death::check`).
   `step_start()` before a step and `check_step(&start, &events)` after it
   cover the rows that need the step (INV-IDS across it, INV-EVENT-REF).
   `just test` enables `sim-debug`, and the property test checks both after

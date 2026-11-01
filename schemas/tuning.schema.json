@@ -397,6 +397,12 @@
               "maximum": 65535,
               "minimum": 0
             },
+            "combat_max_ticks": {
+              "description": "A fight still going after this many ticks ends as a wipe (ADR-0040,\n`[COMBAT-082]`). Must stay below `tuning:run.max_run_ticks`.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
             "crit_cap_bp": {
               "type": "integer",
               "format": "int32"
@@ -570,7 +576,8 @@
             "trigger_recursion_max",
             "effect_nesting_max",
             "aura_instance_cap_per_unit",
-            "periodic_min_every_ticks"
+            "periodic_min_every_ticks",
+            "combat_max_ticks"
           ]
         },
         {

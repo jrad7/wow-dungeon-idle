@@ -21,6 +21,7 @@ use crate::state::{FightSite, PartyMember, RunOutcome, RunPhase, Tick, Vitals};
 const RFC: &str = "dungeon:ragefire_chasm";
 
 mod finish;
+mod stalemate;
 mod v1;
 
 fn db() -> Arc<ContentDb> {

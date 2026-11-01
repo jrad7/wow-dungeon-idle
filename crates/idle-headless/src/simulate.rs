@@ -29,7 +29,9 @@ use crate::USAGE;
 use crate::run::load_content;
 
 /// A run still going after this many ticks (two hours of game time) is
-/// stopped and counted as `unfinished`.
+/// stopped and counted as `unfinished`. Only a guard now: a fight that cannot
+/// end is a wipe at `combat_max_ticks` (ADR-0040), so getting here takes a sim
+/// bug or a chain of very long fights that do end.
 const MAX_RUN_TICKS: u64 = 72_000;
 
 /// One preset of a `kind: party_spec` file (spec 12 §3.5).

@@ -1,6 +1,6 @@
 //! Death, the victory/wipe check, and the end of a fight: spec 04 §3.9–
-//! §3.10. Tags: COMBAT-023, COMBAT-050, COMBAT-060..062, COMBAT-080,
-//! COMBAT-081. Readings: ADR-0017.
+//! §3.10. Tags: COMBAT-023, COMBAT-050, COMBAT-060..062, COMBAT-080..082.
+//! Readings: ADR-0017. The length cap: ADR-0040.
 //!
 //! Step 3b ends with [`resolve`] (units at 0 HP become `Dead`), then
 //! [`check`] once, then [`finish`] when a side is done.
@@ -14,7 +14,7 @@ use crate::abilities::{self, EffectCtx, EffectError, auras, modifiers};
 use crate::combat::formulas::BP;
 use crate::combat::unit::{Combat, FightResult, Team, Unit, UnitState};
 use crate::events::EventKind;
-use crate::state::UnitId;
+use crate::state::{Tick, UnitId};
 
 /// `death.resolve`: every unit at 0 HP that is not yet `Dead` (or `Fled`)
 /// dies, in `UnitId` order; deaths that its triggers cause resolve in the
@@ -92,8 +92,11 @@ fn die(ctx: &mut EffectCtx<'_>, id: UnitId) -> Result<(), EffectError> {
 
 /// The victory/wipe check (`[COMBAT-081]`), after `resolve`. No enemy
 /// [`holds_field`] → victory, which also wins a tie (`[COMBAT-080]`); else
-/// no party unit standing → wipe, fled heroes included (ADR-0017 reading 2).
-pub(crate) fn check(content: &ContentDb, combat: &Combat) -> Option<FightResult> {
+/// no party unit standing → wipe, fled heroes included (ADR-0017 reading 2);
+/// else a fight `combat_max_ticks` old → wipe, with the party still standing
+/// (`[COMBAT-082]`, ADR-0040); a fight a save or a content update left older
+/// than the cap ends on its next tick.
+pub(crate) fn check(content: &ContentDb, combat: &Combat, now: Tick) -> Option<FightResult> {
     let enemies = combat
         .units
         .iter()
@@ -104,7 +107,9 @@ pub(crate) fn check(content: &ContentDb, combat: &Combat) -> Option<FightResult>
         .any(|u| u.team == Team::Party && u.standing());
     if !enemies {
         Some(FightResult::Victory)
-    } else if !party {
+    } else if !party
+        || now.since(combat.started) >= u64::from(content.tuning().combat.combat_max_ticks)
+    {
         Some(FightResult::Wipe)
     } else {
         None

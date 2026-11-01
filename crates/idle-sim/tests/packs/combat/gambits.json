@@ -18,6 +18,8 @@
         { "priority": 10, "condition": "always", "ability": "ability:test.pulse", "target": "all_enemies" },
         { "priority": 90, "condition": "always", "ability": "basic_attack", "target": "highest_threat_enemy" }
       ] },
+    { "id": "gambit:creature.test_mender.default",
+      "gambits": [ { "priority": 10, "condition": "always", "ability": "ability:test.mend", "target": "self" } ] },
     { "id": "gambit:creature.test_sparring.default",
       "gambits": [ { "priority": 90, "condition": "always", "ability": "basic_attack", "target": "random_enemy" } ] }
   ]

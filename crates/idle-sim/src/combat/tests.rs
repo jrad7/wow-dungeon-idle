@@ -3142,3 +3142,88 @@ fn kick_interrupts_a_caster_behind_the_default_target() {
 
 // Task 1.10.5: every kit ability in play at level 25 (`tests/kits.rs`).
 mod kits;
+
+// ---- Task 1.10.8: the fight length cap (ADR-0040) ----
+
+/// The cap, and a level-1 warrior against a creature that heals itself to
+/// full every turn and never attacks: the warrior can never kill it, and it
+/// can never kill the warrior.
+fn mender_fight() -> (World, u64) {
+    let db = db();
+    let cap = u64::from(db.tuning().combat.combat_max_ticks);
+    let mut w = World::new(7);
+    w.start(&[warrior(&db, &[])], "pack:test.mender");
+    w.drain();
+    (w, cap)
+}
+
+// Done (1.10.8): [COMBAT-082] A creature that out-heals the party (Lady
+// Anacondra's shape): the fight goes on through tick `cap - 1` and ends as a
+// wipe on tick `cap`, once, with everyone alive and damage really done.
+#[test]
+fn a_fight_nobody_can_finish_is_a_wipe_on_the_tick_it_reaches_the_cap() {
+    let (mut w, cap) = mender_fight();
+    let start = w.combat.started.0;
+    w.run_to(start + cap - 1);
+    assert_eq!(w.combat.result, None, "still going before the cap");
+    let before = w.drain();
+    assert!(
+        before
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::Damage { .. })),
+        "the warrior does hit it"
+    );
+    assert!(
+        before
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::Heal { .. }))
+    );
+    w.run_to(start + cap);
+    assert_eq!(w.combat.result, Some(super::unit::FightResult::Wipe));
+    assert_eq!(w.combat.ended, Some(Tick(start + cap)));
+    let ending = w.drain();
+    let ended: Vec<_> = ending
+        .iter()
+        .filter(|e| matches!(e.kind, EventKind::CombatEnded { victory: false, .. }))
+        .collect();
+    assert_eq!(ended.len(), 1);
+    assert_eq!(ended[0].tick, Tick(start + cap));
+    assert!(w.unit(0).alive() && w.unit(1).alive());
+    // The fight does not tick after it.
+    w.run_to(start + cap + 40);
+    assert!(w.drain().is_empty());
+}
+
+// Done (1.10.8): [COMBAT-082] [COMBAT-080] The last enemy dying on the cap's
+// tick is a victory: the side check comes first.
+#[test]
+fn a_kill_on_the_caps_tick_is_a_victory() {
+    let (mut w, cap) = mender_fight();
+    w.now = Tick(w.combat.started.0 + cap - 1);
+    w.combat.unit_mut(UnitId(1)).unwrap().hp = 0;
+    assert_eq!(run_to_end(&mut w, 1), super::unit::FightResult::Victory);
+}
+
+// Done (1.10.8): [COMBAT-082] A party that dies on the cap's tick wipes as
+// it would have anyway, with its deaths.
+#[test]
+fn a_party_death_on_the_caps_tick_is_the_same_wipe() {
+    let (mut w, cap) = mender_fight();
+    w.now = Tick(w.combat.started.0 + cap - 1);
+    kill(&mut w, 0, Some(1));
+    assert_eq!(run_to_end(&mut w, 1), super::unit::FightResult::Wipe);
+    assert!(
+        w.drain()
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::UnitDied { .. }))
+    );
+}
+
+// Done (1.10.8): [COMBAT-082] A fight already past the cap (a save of a fight
+// older than a newly lowered cap) ends on its next tick, not never.
+#[test]
+fn a_fight_older_than_the_cap_ends_on_its_next_tick() {
+    let (mut w, cap) = mender_fight();
+    w.now = Tick(w.combat.started.0 + cap + 500);
+    assert_eq!(run_to_end(&mut w, 1), super::unit::FightResult::Wipe);
+}

@@ -1633,6 +1633,22 @@ impl V<'_> {
             if c.atb_speed_min_bp > c.atb_speed_max_bp {
                 self.err(id, f("atb_speed_max_bp"), "must be >= atb_speed_min_bp");
             }
+            if c.combat_max_ticks == 0 {
+                self.err(id, f("combat_max_ticks"), "must be > 0");
+            }
+            // [COMBAT-082] A stalemate must end inside INV-TERMINATE's bound.
+            if let Some(r) = &tu.run
+                && c.combat_max_ticks >= r.max_run_ticks
+            {
+                self.err(
+                    id,
+                    f("combat_max_ticks"),
+                    format!(
+                        "{} must be below tuning:run max_run_ticks ({})",
+                        c.combat_max_ticks, r.max_run_ticks
+                    ),
+                );
+            }
         }
         if let Some(p) = &tu.progression {
             let id = "tuning:progression";

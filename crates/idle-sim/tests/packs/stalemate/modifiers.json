@@ -1,0 +1,15 @@
+{
+  "kind": "modifier",
+  "items": [
+    {
+      "id": "modifier:test.pacified",
+      "name": "Pacified",
+      "icon": "Spell_Holy_PrayerOfHealing",
+      "on_party": "aura:test.pacified",
+      "on_enemies": "aura:test.pacified",
+      "reward_mult_bp": 10000,
+      "unlock": "none",
+      "notes": "Nobody deals damage: a fight that can be neither won nor lost (ADR-0040)."
+    }
+  ]
+}

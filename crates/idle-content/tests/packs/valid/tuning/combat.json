@@ -43,7 +43,8 @@
       "trigger_recursion_max": 2,
       "effect_nesting_max": 3,
       "aura_instance_cap_per_unit": 32,
-      "periodic_min_every_ticks": 10
+      "periodic_min_every_ticks": 10,
+      "combat_max_ticks": 12000
     }
   ]
 }

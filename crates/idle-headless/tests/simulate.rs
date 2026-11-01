@@ -838,3 +838,54 @@ fn geared_bracket_max_runs_in_every_v1_dungeon() {
         assert_eq!(report["runs"], 2);
     }
 }
+
+fn copy_dir(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        let path = entry.path();
+        if path.is_dir() {
+            copy_dir(&path, &to.join(entry.file_name()));
+        } else {
+            std::fs::copy(&path, to.join(entry.file_name())).unwrap();
+        }
+    }
+}
+
+// [COMBAT-082] ADR-0040 A run whose fights can be neither won nor lost is a
+// wipe at the cap, counted under `wiped` at its pack, not `unfinished`.
+#[test]
+fn a_stalemate_is_counted_as_a_wipe_not_unfinished() {
+    let content = tmp("stalemate-content");
+    let _ = std::fs::remove_dir_all(&content);
+    copy_dir(&root().join("content/base"), &content);
+    let layer = root().join("crates/idle-sim/tests/packs/stalemate");
+    for (from, to) in [
+        ("auras.json", "auras/stalemate.json"),
+        ("modifiers.json", "stalemate_modifiers.json"),
+    ] {
+        std::fs::copy(layer.join(from), content.join(to)).unwrap();
+    }
+    let out = tmp("stalemate.json");
+    let o = cli(&[
+        "simulate",
+        "--dungeon",
+        RFC,
+        "--party-spec",
+        "fresh_min_level",
+        "--runs",
+        "3",
+        "--modifiers",
+        "modifier:test.pacified",
+        "--content",
+        content.to_str().unwrap(),
+        "--out",
+        out.to_str().unwrap(),
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let report: Value = serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+    assert_eq!(report["outcomes"]["wiped"], 3, "{}", report["outcomes"]);
+    assert!(report["outcomes"].get("unfinished").is_none());
+    assert!(!report["wipe_by_node"].as_object().unwrap().is_empty());
+    assert!(report["run_ticks"]["p50"].as_u64().unwrap() > 12_000);
+}

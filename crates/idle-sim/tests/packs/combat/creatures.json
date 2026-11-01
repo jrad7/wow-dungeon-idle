@@ -2,6 +2,28 @@
   "kind": "creature",
   "items": [
     {
+      "id": "creature:test.mender",
+      "name": "Mender",
+      "level": [
+        2,
+        2
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 100,
+        "attack_power": 0
+      },
+      "abilities": [
+        "ability:test.mend"
+      ],
+      "basic_attack": "ability:test.claw",
+      "gambits": "gambit:creature.test_mender.default",
+      "display": {
+        "display_id": 0
+      }
+    },
+    {
       "id": "creature:test.dummy",
       "name": "Training Dummy",
       "level": [
