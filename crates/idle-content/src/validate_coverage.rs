@@ -245,7 +245,7 @@ fn each_case_reports_its_errors() {
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
 
-// [ABIL-023] ADR-0036 (a): one aura sold as two items greys both, and two
+// [ABIL-022] ADR-0036 (a): one aura sold as two items greys both, and two
 // vendors never ask at once, so neither stock is reported.
 #[test]
 fn a_shared_group_is_fine_for_one_aura_or_two_vendors() {
@@ -269,6 +269,30 @@ fn a_shared_group_is_fine_for_one_aura_or_two_vendors() {
         let list = diagnostics(&[("valid", &files)]);
         assert!(list.is_empty(), "{list:#?}");
     }
+}
+
+// [ABIL-022] ADR-0036 (a): auras of two different groups do not take each
+// other off, so both items grey and the stock is not reported.
+#[test]
+fn a_stock_may_hold_auras_of_two_different_groups() {
+    let mut files = read_pack("valid");
+    with_grouped_elixirs(&mut files);
+    set(
+        &mut files,
+        "auras/run.json",
+        1,
+        &["unique_group"],
+        json!("party_aura"),
+    );
+    set(
+        &mut files,
+        "events.json",
+        0,
+        &["options", "1", "outcomes", "0", "do", "0"],
+        json!({ "vendor": { "stock": ["item:might", "item:frailty"] } }),
+    );
+    let list = diagnostics(&[("valid", &files)]);
+    assert!(list.is_empty(), "{list:#?}");
 }
 
 // [PROG-052] ADR-0019: a grouped reference processes only its group's item
@@ -791,7 +815,8 @@ const CASES: &[Case] = &[
             "item:elixir: on_use_aura: `aura:rarity.uncommon` has scope `permanent`; combat setup applies the aura of a boon, run modifier, consumable, or event outcome through the in-combat path",
         ],
     },
-    // ADR-0036: a consumable's aura stays on the run's list between fights.
+    // [ABIL-023] ADR-0036: a consumable's aura stays on the run's list between
+    // fights.
     Case {
         name: "consumable on_use_aura is combat-scoped",
         edit: |f| push_elixir(f, "item:elixir", "aura:warrior.battle_shout"),
@@ -932,8 +957,8 @@ const CASES: &[Case] = &[
             "event:shrine: options[1].outcomes[0].do[0].vendor.stock[0]: `item:rusty_sword` has no `on_use_aura`; a vendor sells consumables only (ADR-0027)",
         ],
     },
-    // ADR-0036 (a): two auras of one group take each other off, so neither
-    // item ever greys.
+    // [ABIL-022] ADR-0036 (a): two auras of one group take each other off, so
+    // neither item ever greys.
     Case {
         name: "vendor stock whose auras share a unique_group",
         edit: |f| {

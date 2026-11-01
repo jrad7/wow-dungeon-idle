@@ -665,7 +665,8 @@ impl V<'_> {
     /// §3.11): a hero's run aura when it has no carried state (later fights
     /// mirror that state), and `on_enemies` on creatures every fight. A
     /// boon's `downside` goes on the same list as its `aura`, and every
-    /// outcome scope (`party`, `run`, `member`) goes on a run aura list.
+    /// outcome scope (`party`, `run`, `member`) goes on a run aura list. A
+    /// consumable's aura is not `Combat` either (ADR-0036).
     fn run_aura_sources(&mut self) {
         let t = self.t;
         let mut given: Vec<(&str, String, &str)> = Vec::new();
