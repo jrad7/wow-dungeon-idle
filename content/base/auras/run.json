@@ -2,24 +2,6 @@
   "kind": "aura",
   "items": [
     {
-      "id": "aura:curse.tainted_water",
-      "name": "Tainted Water",
-      "icon": "Spell_Shadow_AbominationExplosion",
-      "kind": "debuff",
-      "school": "shadow",
-      "scope": "run",
-      "modifiers": [
-        {
-          "healing_taken": {
-            "bp": -1000
-          }
-        }
-      ],
-      "tags": [
-        "cursed"
-      ]
-    },
-    {
       "id": "aura:curse.crippling_poison",
       "name": "Crippling Poison",
       "icon": "Ability_PoisonSting",

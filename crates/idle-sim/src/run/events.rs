@@ -12,7 +12,7 @@
 use idle_content::ContentDb;
 use idle_content::combat::TargetSelector;
 use idle_content::common::{ChoiceKind, Role};
-use idle_content::id::{EventId, PackId};
+use idle_content::id::{AuraId, EventId, PackId};
 use idle_content::key::EventKey;
 use idle_content::run::{EventCost, Outcome, OutcomeScope, Requirement};
 
@@ -22,8 +22,7 @@ use crate::events::{EventKind, LootSource};
 use crate::policy;
 use crate::rng::Stream;
 use crate::state::{
-    ChoiceOption, ItemInstance, OptionAction, OptionFacts, QueuedOutcome, Run, RunOffer, Vitals,
-    WipeSite,
+    ChoiceOption, OptionAction, OptionFacts, QueuedOutcome, Run, RunOffer, Vitals, WipeSite,
 };
 
 use super::rewards::{self, BP};
@@ -212,41 +211,9 @@ fn pct(max: u32, bp: u32) -> i64 {
 /// the run.
 fn act(ctx: &mut Ctx<'_>, event: &EventId, outcome: Outcome) -> bool {
     let content = ctx.content;
-    let now = ctx.state.tick;
     match outcome {
         Outcome::ApplyAura { aura, scope } => {
-            let Some(key) = content.key(&aura) else {
-                return false;
-            };
-            let picked = match &scope {
-                OutcomeScope::Member(sel) => Some(select(ctx, sel)),
-                OutcomeScope::Party | OutcomeScope::Run => None,
-            };
-            let Some(run) = ctx.state.run.as_mut() else {
-                return false;
-            };
-            let slots: Vec<u8> = match picked {
-                None => {
-                    modifiers::add_run(content, run, key, 1, now);
-                    (0..u8::try_from(run.party.len()).unwrap_or(5)).collect()
-                }
-                Some(picked) => {
-                    for &i in &picked {
-                        modifiers::add_member(content, run, i, key, 1, now);
-                    }
-                    picked
-                        .iter()
-                        .map(|&i| u8::try_from(i).unwrap_or(u8::MAX))
-                        .collect()
-                }
-            };
-            ctx.events.emit(
-                now,
-                EventKind::RunAuraApplied {
-                    aura: aura.as_str().to_owned(),
-                    slots,
-                },
-            );
+            apply_aura(ctx, &aura, &scope);
             false
         }
         Outcome::Loot { table } => {
@@ -294,6 +261,46 @@ fn act(ctx: &mut Ctx<'_>, event: &EventId, outcome: Outcome) -> bool {
         } => vendor(ctx, stock, price_mult_bp),
         Outcome::Nothing => false,
     }
+}
+
+/// An `ApplyAura` outcome (or a vendor purchase's `on_use_aura`): the
+/// aura goes on the run's list (`party`/`run`) or on each member the
+/// selector picks, with `RunAuraApplied`.
+fn apply_aura(ctx: &mut Ctx<'_>, aura: &AuraId, scope: &OutcomeScope) {
+    let content = ctx.content;
+    let now = ctx.state.tick;
+    let Some(key) = content.key(aura) else {
+        return;
+    };
+    let picked = match scope {
+        OutcomeScope::Member(sel) => Some(select(ctx, sel)),
+        OutcomeScope::Party | OutcomeScope::Run => None,
+    };
+    let Some(run) = ctx.state.run.as_mut() else {
+        return;
+    };
+    let slots: Vec<u8> = match picked {
+        None => {
+            modifiers::add_run(content, run, key, 1, now);
+            (0..u8::try_from(run.party.len()).unwrap_or(5)).collect()
+        }
+        Some(picked) => {
+            for &i in &picked {
+                modifiers::add_member(content, run, i, key, 1, now);
+            }
+            picked
+                .iter()
+                .map(|&i| u8::try_from(i).unwrap_or(u8::MAX))
+                .collect()
+        }
+    };
+    ctx.events.emit(
+        now,
+        EventKind::RunAuraApplied {
+            aura: aura.as_str().to_owned(),
+            slots,
+        },
+    );
 }
 
 /// Pays up to `amount` of the run's coin (`GoldSpent`, none for 0).
@@ -490,9 +497,11 @@ fn vendor(ctx: &mut Ctx<'_>, stock: Vec<idle_content::id::ItemId>, price_mult_bp
     true
 }
 
-/// Applies a `Vendor` answer: a purchase pays, puts the item in the loot
-/// bag (`GoldSpent`, `ItemBought`) and asks again; Leave ends the visit.
-/// Returns whether the vendor is still open.
+/// Applies a `Vendor` answer: a purchase pays (`GoldSpent`, `ItemBought`)
+/// and applies the item's `on_use_aura` at once as a run aura on the party
+/// (`RunAuraApplied`, ADR-0027; the item is not put in the loot bag), then
+/// asks again; Leave ends the visit. Returns whether the vendor is still
+/// open.
 pub(crate) fn resolve_vendor(ctx: &mut Ctx<'_>, option: u8) -> bool {
     let content = ctx.content;
     let Some(run) = ctx.state.run.as_mut() else {
@@ -516,25 +525,15 @@ pub(crate) fn resolve_vendor(ctx: &mut Ctx<'_>, option: u8) -> bool {
         return vendor(ctx, stock, price_mult_bp);
     }
     spend(ctx, cost);
-    let now = ctx.state.tick;
-    let id = ctx.state.ids.item();
-    if let Some(run) = ctx.state.run.as_mut() {
-        run.loot_bag.push(ItemInstance {
-            id,
-            def: item.clone(),
-            count: 1,
-            obtained: (run.id, now),
-            bound_to: None,
-            quarantined: false,
-        });
-    }
     ctx.events.emit(
-        now,
+        ctx.state.tick,
         EventKind::ItemBought {
-            item_instance: id,
             item: item.as_str().to_owned(),
             price: cost,
         },
     );
+    if let Some(aura) = content.by_id(&item).and_then(|d| d.on_use_aura.as_ref()) {
+        apply_aura(ctx, aura, &OutcomeScope::Party);
+    }
     vendor(ctx, stock, price_mult_bp)
 }

@@ -389,10 +389,10 @@ pub enum EventKind {
         hp: u32,
         hp_max: u32,
     },
-    /// A vendor sale: the item is in the loot bag, `price` paid from the
-    /// run's coin.
+    /// A vendor sale: `price` paid from the run's coin; the item's
+    /// `on_use_aura` follows as `RunAuraApplied` (ADR-0027, no item
+    /// instance: the item is used, not bagged).
     ItemBought {
-        item_instance: ItemInstanceId,
         item: String,
         price: u64,
     },

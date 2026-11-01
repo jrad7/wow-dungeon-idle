@@ -51,8 +51,7 @@ fn dropped(events: &[Event]) -> Vec<crate::state::ItemInstanceId> {
     events
         .iter()
         .filter_map(|e| match e.kind {
-            EventKind::LootDropped { item_instance, .. }
-            | EventKind::ItemBought { item_instance, .. } => Some(item_instance),
+            EventKind::LootDropped { item_instance, .. } => Some(item_instance),
             _ => None,
         })
         .collect()

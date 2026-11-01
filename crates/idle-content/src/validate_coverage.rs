@@ -705,6 +705,23 @@ const CASES: &[Case] = &[
         },
         want: &["event:shrine: options[1].outcomes: an option needs at least one outcome"],
     },
+    // ADR-0027: a purchase applies its `on_use_aura`, so a vendor sells
+    // consumables only.
+    Case {
+        name: "vendor stock that is not a consumable",
+        edit: |f| {
+            set(
+                f,
+                "events.json",
+                0,
+                &["options", "1", "outcomes", "0", "do", "0"],
+                json!({ "vendor": { "stock": ["item:rusty_sword"] } }),
+            )
+        },
+        want: &[
+            "event:shrine: options[1].outcomes[0].do[0].vendor.stock[0]: `item:rusty_sword` has no `on_use_aura`; a vendor sells consumables only (ADR-0027)",
+        ],
+    },
     // --- loot and items (spec 08 §4.6) ----------------------------------
     Case {
         name: "group-0 entry that never drops; coin_copper inverted",

@@ -2,6 +2,17 @@
   "kind": "aura",
   "items": [
     {
+      "id": "aura:test.tainted_water",
+      "name": "Tainted Water",
+      "icon": "Spell_Shadow_AbominationExplosion",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "run",
+      "modifiers": [{ "healing_taken": { "bp": -1000 } }],
+      "tags": ["cursed"],
+      "notes": "A member-scoped curse for the event tests (was base content's, which ADR-0027 removed)."
+    },
+    {
       "id": "aura:test.stacking_boon",
       "name": "Stacking Boon",
       "kind": "buff",

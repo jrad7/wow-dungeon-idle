@@ -27,7 +27,7 @@ use crate::policy::Preference;
 use crate::progression::{ArmorType, SlotKind, TalentGrant};
 use crate::refs::{HasRefs, at, idx};
 use crate::run::{
-    BoonCategory, BossNode, Classification, EventCost, EventOption, ModifierEnemies, Node,
+    BoonCategory, BossNode, Classification, EventCost, EventOption, ModifierEnemies, Node, Outcome,
 };
 use crate::tuning::TuningDef;
 
@@ -1198,12 +1198,27 @@ impl V<'_> {
                     );
                 }
                 for (j, w) in opt.outcomes.iter().enumerate() {
+                    let out = idx(&path, "outcomes", j);
                     if w.weight == 0 {
-                        self.err(
-                            id,
-                            f(at(&idx(&path, "outcomes", j), "weight")),
-                            "must be > 0",
-                        );
+                        self.err(id, f(at(&out, "weight")), "must be > 0");
+                    }
+                    // ADR-0027: a purchase applies the item's `on_use_aura`
+                    // at once, so vendor stock is consumables only.
+                    for (a, act) in w.actions.iter().enumerate() {
+                        let Outcome::Vendor { stock, .. } = act else {
+                            continue;
+                        };
+                        for (n, item) in stock.iter().enumerate() {
+                            if t.by_id(item).is_some_and(|d| d.on_use_aura.is_none()) {
+                                self.err(
+                                    id,
+                                    f(format!("{}.vendor.stock[{n}]", idx(&out, "do", a))),
+                                    format!(
+                                        "`{item}` has no `on_use_aura`; a vendor sells consumables only (ADR-0027)"
+                                    ),
+                                );
+                            }
+                        }
                     }
                 }
             }

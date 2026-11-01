@@ -623,6 +623,70 @@ fn bleed_option_costs_hp_curses_one_member_and_chains_a_slate() {
     assert!(spent > 0 && spent <= 30);
 }
 
+// [RUN-013] ADR-0027: a Goblin Vendor purchase pays its price, is not
+// put in the loot bag, and applies its `on_use_aura` as a run aura that
+// every member carries into the next fight.
+#[test]
+fn a_vendor_elixir_is_used_on_purchase() {
+    let mut game = started(4);
+    let elixir = "item:elixir_of_lions_strength";
+    let aura = game
+        .content
+        .key(&AuraId::new("aura:consumable.elixir_of_lions_strength").unwrap())
+        .unwrap();
+    game.state.run.as_mut().unwrap().gold_copper = 5_000;
+    trigger(&mut game, "event:goblin_vendor");
+    answer(&mut game, 0);
+    let vendor = game.pending_choice().expect("the vendor").clone();
+    assert_eq!(vendor.kind, idle_content::common::ChoiceKind::Vendor);
+    let option = vendor
+        .options
+        .iter()
+        .position(|o| o.label == "Elixir of Lion's Strength")
+        .unwrap();
+    assert_eq!(vendor.options[option].facts.gold_cost_copper, Some(1500));
+    game.drain_events();
+    answer(&mut game, u8::try_from(option).unwrap());
+    let events = game.drain_events();
+    assert!(events.iter().any(|e| matches!(&e.kind,
+        EventKind::ItemBought { item, price: 1500 } if item == elixir)));
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!(run.gold_copper, 3_500, "the coin drops by the price");
+    assert!(
+        run.loot_bag.iter().all(|i| i.def.as_str() != elixir),
+        "the elixir is not bagged"
+    );
+    assert!(
+        run.run_auras
+            .iter()
+            .any(|a| a.aura.as_str() == "aura:consumable.elixir_of_lions_strength")
+    );
+    // Leave, then walk to the next fight: every member carries the aura.
+    let leave = u8::try_from(game.pending_choice().unwrap().options.len() - 1).unwrap();
+    answer(&mut game, leave);
+    let mut guard = 0;
+    while phase(&game) != RunPhase::InCombat {
+        game.tick();
+        answer_all(&mut game);
+        guard += 1;
+        assert!(guard < 100_000, "no fight");
+    }
+    let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+    let party: Vec<_> = combat
+        .units
+        .iter()
+        .filter(|u| u.team == Team::Party)
+        .collect();
+    assert_eq!(party.len(), 5);
+    for u in party {
+        assert!(
+            u.auras.iter().any(|a| a.def == aura),
+            "unit {:?} carries the elixir into the fight",
+            u.id
+        );
+    }
+}
+
 // [RUN-013] Option "Fight": the fight is an `Event` wipe site; its
 // `bonus_loot` rolls only after a win; then the vendor sells at the
 // price multiplier while coin lasts, and Leave ends the event.
@@ -662,7 +726,11 @@ fn fight_option_rolls_bonus_loot_then_opens_the_vendor() {
             EventKind::ItemBought { item, price: 100, .. } if item == "item:test.flask")));
         let run = game.state.run.as_ref().unwrap();
         assert_eq!(run.gold_copper, gold - 100);
-        assert_eq!(run.loot_bag.len(), bag + 1);
+        // ADR-0027: used at once, not bagged.
+        assert_eq!(run.loot_bag.len(), bag);
+        assert!(events.iter().any(|e| matches!(&e.kind,
+            EventKind::RunAuraApplied { aura, slots }
+                if aura == "aura:mage.arcane_intellect" && slots.len() == 5)));
         // Asked again.
         assert_eq!(
             game.pending_choice().unwrap().kind,

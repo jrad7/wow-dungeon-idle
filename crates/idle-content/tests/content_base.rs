@@ -370,6 +370,13 @@ fn base_pack_has_the_v1_events() {
         .unwrap();
     let open = chest.options.iter().find(|o| o.label == "Open it").unwrap();
     assert!(open.tags.iter().any(|t| t == "greedy"), "{:?}", open.tags);
+    // ADR-0027 (b): the Forgotten Shrine has spec 06 §3.7's two choices,
+    // pray (`offer_boon`) or move on.
+    let shrine = db
+        .by_id(&idle_content::id::EventId::new("event:forgotten_shrine").unwrap())
+        .unwrap();
+    let labels: Vec<&str> = shrine.options.iter().map(|o| o.label.as_str()).collect();
+    assert_eq!(labels, ["Kneel and pray", "Move on"]);
 }
 
 // [RUN-014] Spec 06 §3.8, spec 13 §3.1 (task 1.10.2): the v1 run modifiers,

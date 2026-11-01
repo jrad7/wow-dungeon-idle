@@ -26,7 +26,7 @@
           "requirement": { "party_has_role": "tank" },
           "outcomes": [
             { "weight": 100, "do": [
-              { "apply_aura": { "aura": "aura:curse.tainted_water", "scope": { "member": "lowest_hp_ally" } } },
+              { "apply_aura": { "aura": "aura:test.tainted_water", "scope": { "member": "lowest_hp_ally" } } },
               "offer_boon",
               { "gold": { "delta_copper": -30 } }
             ] }

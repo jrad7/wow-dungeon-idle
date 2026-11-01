@@ -22,34 +22,6 @@
           ]
         },
         {
-          "label": "Drink from the basin",
-          "risk": "low",
-          "outcomes": [
-            {
-              "weight": 70,
-              "do": [
-                {
-                  "heal": {
-                    "pct_bp": 5000,
-                    "scope": "party"
-                  }
-                }
-              ]
-            },
-            {
-              "weight": 30,
-              "do": [
-                {
-                  "apply_aura": {
-                    "aura": "aura:curse.tainted_water",
-                    "scope": "party"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
           "label": "Move on",
           "risk": "none",
           "tags": [
