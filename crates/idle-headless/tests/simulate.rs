@@ -407,6 +407,88 @@ fn balance_check_compares_a_preset_with_its_baseline() {
     }
 }
 
+// [TEST-051] spec 12 §3.6 (1.9.7 reading): a `baseline` target never pairs
+// reports of different content (`content.hash`) silently: the pair is
+// `missing` with "content differs" (and fails `--strict`). Reports of the
+// same content but different `runs`/`seed_base` are compared, and the line
+// names the difference.
+#[test]
+fn balance_check_does_not_pair_reports_of_different_content() {
+    let dir = tmp("delta-content");
+    let _ = std::fs::remove_dir_all(&dir);
+    const WC: &str = "dungeon:wailing_caverns";
+    let report = |dungeon: &str, preset: &str, hash: &str, seed: u64, clear: u64| {
+        format!(
+            r#"{{ "generated": "2026-01-01T00:00:00Z", "content": {{ "pack": "base", "version": 1, "hash": "blake3:{hash}" }},
+                 "dungeon": "{dungeon}", "party_spec": "party_spec:{preset}",
+                 "runs": 10, "seed_base": {seed}, "clear_rate_bp": {clear} }}"#
+        )
+    };
+    let reports = dir.join("reports");
+    // RFC: the no-healer report was re-simulated after a retune, the
+    // standard one was not.
+    write(
+        &reports.join("rfc-std.json"),
+        &report(RFC, "standard_comp", "aaaaaaaaaaaaaaaa", 1, 9500),
+    );
+    write(
+        &reports.join("rfc-nh.json"),
+        &report(RFC, "no_healer", "bbbbbbbbbbbbbbbb", 1, 6000),
+    );
+    // WC: same content, another seed base.
+    write(
+        &reports.join("wc-std.json"),
+        &report(WC, "standard_comp", "aaaaaaaaaaaaaaaa", 1, 9500),
+    );
+    write(
+        &reports.join("wc-nh.json"),
+        &report(WC, "no_healer", "aaaaaaaaaaaaaaaa", 7, 6000),
+    );
+    let targets = dir.join("targets.json");
+    write(
+        &targets,
+        r#"{ "kind": "balance_targets", "items": [
+          { "id": "target:healer_matters", "dungeon": "*", "preset": "party_spec:no_healer", "baseline": "party_spec:standard_comp", "metric": "clear_rate_delta_bp", "min": 2000 }
+        ] }"#,
+    );
+    let check = |extra: &[&str]| {
+        let mut args = vec![
+            "balance-check",
+            "--reports",
+            reports.to_str().unwrap(),
+            "--targets",
+            targets.to_str().unwrap(),
+        ];
+        args.extend_from_slice(extra);
+        cli(&args)
+    };
+    let out = check(&[]);
+    let text = stdout(&out);
+    assert!(out.status.success(), "{text}");
+    let line = |dungeon: &str| {
+        text.lines()
+            .find(|l| l.contains(dungeon))
+            .unwrap_or_else(|| panic!("no {dungeon} line in\n{text}"))
+            .to_owned()
+    };
+    let rfc = line(RFC);
+    assert!(
+        rfc.starts_with("missing ")
+            && rfc.contains("content differs (aaaaaaaaaaaa vs bbbbbbbbbbbb)")
+            && !rfc.contains("= 3500"),
+        "{rfc}"
+    );
+    let wc = line(WC);
+    assert!(
+        wc.starts_with("pass ")
+            && wc.contains("= 3500")
+            && wc.contains("samples differ: seed_base 1 vs 7"),
+        "{wc}"
+    );
+    assert!(text.contains("1 pass, 0 warn, 1 missing, 0 skip"), "{text}");
+    assert_eq!(check(&["--strict"]).status.code(), Some(1));
+}
+
 // [TEST-043] the composition presets resolve and fix all five specs.
 #[test]
 fn composition_presets_run() {

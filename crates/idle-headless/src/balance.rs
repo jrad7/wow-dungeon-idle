@@ -11,7 +11,9 @@
 //! (composition targets, e.g. `target:healer_matters`): its metric is
 //! `<stem>_delta_bp`, read as `<stem>_bp` of the baseline's report minus
 //! `<stem>_bp` of the `preset`'s, e.g. `clear_rate_delta_bp` =
-//! `clear(standard_comp) - clear(no_healer)`.
+//! `clear(standard_comp) - clear(no_healer)`. The pair must share the
+//! content hash (else the line is `missing`, "content differs"); a pair
+//! with different `runs` or `seed_base` is compared and the line says so.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -113,6 +115,29 @@ fn delta_metric(baseline: &Value, report: &Value, path: &str, db: &ContentDb) ->
     let stem = path.strip_suffix(DELTA)?;
     let single = format!("{stem}_bp");
     Some(metric(baseline, &single, db)? - metric(report, &single, db)?)
+}
+
+/// The first 12 hex digits of a report's content hash, for a line.
+fn short_hash(report: &Value) -> String {
+    let hash = report["content"]["hash"].as_str().unwrap_or("none");
+    let hex = hash.strip_prefix("blake3:").unwrap_or(hash);
+    hex.chars().take(12).collect()
+}
+
+/// A note for a delta line whose two reports (same content) were run with
+/// different `runs` or `seed_base`: the delta still compares the same
+/// game, but over different samples, so the line says so.
+fn sample_note(baseline: &Value, report: &Value) -> String {
+    let differs: Vec<String> = ["runs", "seed_base"]
+        .into_iter()
+        .filter(|k| baseline[*k] != report[*k])
+        .map(|k| format!("{k} {} vs {}", baseline[k], report[k]))
+        .collect();
+    if differs.is_empty() {
+        String::new()
+    } else {
+        format!(" (samples differ: {})", differs.join(", "))
+    }
 }
 
 fn read_report(file: &Path) -> Result<Value> {
@@ -291,8 +316,8 @@ fn check_inner(args: &[String]) -> Result<bool> {
             continue;
         }
         for ((d, p), (_, report)) in hits {
-            let value = match t.baseline.as_deref() {
-                None => metric(report, &t.metric, &db),
+            let (value, note) = match t.baseline.as_deref() {
+                None => (metric(report, &t.metric, &db), String::new()),
                 Some(b) => {
                     let Some((_, base)) = latest.get(&(d.clone(), b.to_owned())) else {
                         println!(
@@ -302,7 +327,23 @@ fn check_inner(args: &[String]) -> Result<bool> {
                         missing += 1;
                         continue;
                     };
-                    delta_metric(base, report, &t.metric, &db)
+                    // Two reports of different content measure different
+                    // games: their delta is no reading of either.
+                    if base["content"]["hash"] != report["content"]["hash"] {
+                        println!(
+                            "missing {:<28} {d} {b} - {p} {}: content differs ({} vs {}); re-simulate both",
+                            t.id,
+                            t.metric,
+                            short_hash(base),
+                            short_hash(report)
+                        );
+                        missing += 1;
+                        continue;
+                    }
+                    (
+                        delta_metric(base, report, &t.metric, &db),
+                        sample_note(base, report),
+                    )
                 }
             };
             let p = match t.baseline.as_deref() {
@@ -312,7 +353,7 @@ fn check_inner(args: &[String]) -> Result<bool> {
             match value {
                 Some(v) if in_band(t, v) => {
                     println!(
-                        "pass    {:<28} {d} {p} {} = {v} {}",
+                        "pass    {:<28} {d} {p} {} = {v} {}{note}",
                         t.id,
                         t.metric,
                         band(t)
@@ -321,7 +362,7 @@ fn check_inner(args: &[String]) -> Result<bool> {
                 }
                 Some(v) => {
                     println!(
-                        "warn    {:<28} {d} {p} {} = {v} {}",
+                        "warn    {:<28} {d} {p} {} = {v} {}{note}",
                         t.id,
                         t.metric,
                         band(t)
