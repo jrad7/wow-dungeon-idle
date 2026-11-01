@@ -252,6 +252,7 @@ const BROKEN: &[&str] = &[
     "error: broken/dungeon.json: dungeon:rfc: pack_table: zone `lava` has encounter segments but no pack",
     "error: broken/dungeon.json: dungeon:rfc: clear_at_node: segment 0 has no boss node (spec 13 §7.3)",
     "error: broken/packs.json: pack:broken.crowd: units: 7 units; a pack has 1-6",
+    "error: broken/packs.json: pack:broken.crowd: opening_auras[0]: `aura:broken.grouped_permanent` has scope `permanent`; a permanent aura is granted at unit build, never applied in combat (ADR-0028, [ABIL-023])",
     "error: broken/events.json: event:broken: options: 1 options; an event has 2-3",
     "error: broken/events.json: event:broken: options: at least one option must have no requirement and no gold cost, so the choice always resolves (spec 06 §5.1)",
     "error: broken/events.json: event:broken: options[0].outcomes[0].weight: must be > 0",

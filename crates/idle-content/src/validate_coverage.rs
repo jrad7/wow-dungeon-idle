@@ -296,7 +296,8 @@ fn free_event_option_ignores_zero_gold_and_hp_costs() {
 
 // [ABIL-023] ADR-0028: an `ApplyAura` of a `Permanent` aura is an error
 // wherever an effect list runs in combat (here a trigger, nested in a
-// `chance`, and a periodic), but a boon may grant one outside combat.
+// `chance` or a `conditional`, and a periodic), but a boon may grant one
+// outside combat.
 #[test]
 fn permanent_aura_apply_is_reported_in_triggers_and_periodics_not_boons() {
     let rule = "never applied in combat";
@@ -309,7 +310,12 @@ fn permanent_aura_apply_is_reported_in_triggers_and_periodics_not_boons() {
             "id": "aura:test.grants_rarity", "name": "X", "kind": "buff", "scope": "combat",
             "duration_ticks": 50,
             "periodic": { "every_ticks": 10, "effects": [apply.clone()] },
-            "triggers": [{ "on": "on_kill", "effects": [{ "chance": { "bp": 5000, "then": [apply] } }] }]
+            "triggers": [
+                { "on": "on_kill", "effects": [{ "chance": { "bp": 5000, "then": [apply.clone()] } }] },
+                { "on": "on_kill", "effects": [{ "conditional": {
+                    "condition": { "self_hp_below_bp": { "bp": 3000 } }, "then": ["interrupt"], "otherwise": [apply]
+                } }] }
+            ]
         }),
     );
     set(
@@ -325,7 +331,7 @@ fn permanent_aura_apply_is_reported_in_triggers_and_periodics_not_boons() {
         .filter(|l| l.contains(rule))
         .collect();
     hits.sort();
-    assert_eq!(hits.len(), 2, "{hits:#?}");
+    assert_eq!(hits.len(), 3, "{hits:#?}");
     assert!(
         hits[0].contains("aura:test.grants_rarity: periodic.effects[0].apply_aura.aura"),
         "{hits:#?}"
@@ -333,6 +339,12 @@ fn permanent_aura_apply_is_reported_in_triggers_and_periodics_not_boons() {
     assert!(
         hits[1].contains(
             "aura:test.grants_rarity: triggers[0].effects[0].chance.then[0].apply_aura.aura"
+        ),
+        "{hits:#?}"
+    );
+    assert!(
+        hits[2].contains(
+            "aura:test.grants_rarity: triggers[1].effects[0].conditional.otherwise[0].apply_aura.aura"
         ),
         "{hits:#?}"
     );

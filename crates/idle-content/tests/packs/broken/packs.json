@@ -3,6 +3,9 @@
   "items": [
     {
       "id": "pack:broken.crowd",
+      "opening_auras": [
+        "aura:broken.grouped_permanent"
+      ],
       "units": [
         {
           "creature": "creature:trogg"

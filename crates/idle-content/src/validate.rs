@@ -1128,6 +1128,17 @@ impl V<'_> {
                     }
                 }
             }
+            // ADR-0028: combat setup applies an opening aura like any
+            // in-combat `ApplyAura` (spec 04 §3.11), so it is never `Permanent`.
+            for (i, a) in pack.opening_auras.iter().enumerate() {
+                if let Some(key) = t.auras.key_str(a.as_str())
+                    && t.auras.get(key).scope == AuraScope::Permanent
+                {
+                    self.err(id, f(idx("", "opening_auras", i)), format!(
+                        "`{a}` has scope `permanent`; a permanent aura is granted at unit build, never applied in combat (ADR-0028, [ABIL-023])"
+                    ));
+                }
+            }
             if !allows_summons {
                 for (i, a) in pack.opening_auras.iter().enumerate() {
                     if aura_reaches(t, a.as_str(), is_summon, &mut BTreeSet::new()) {
