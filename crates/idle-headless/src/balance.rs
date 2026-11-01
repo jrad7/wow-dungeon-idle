@@ -12,7 +12,9 @@
 //! `<stem>_delta_bp`, read as `<stem>_bp` of the baseline's report minus
 //! `<stem>_bp` of the `preset`'s, e.g. `clear_rate_delta_bp` =
 //! `clear(standard_comp) - clear(no_healer)`. The pair must share the
-//! content hash (else the line is `missing`, "content differs"); a pair
+//! content hash (else the line is `missing`, "content differs", and names
+//! the report(s) not made with the current pack; a report with no hash
+//! never matches); a pair
 //! with different `runs` or `seed_base` is compared and the line says so.
 
 use std::collections::BTreeMap;
@@ -251,7 +253,7 @@ fn in_band(t: &Target, v: f64) -> bool {
 /// [--strict]`: one line per (target, matching report): `pass`, `warn`
 /// (outside the band), `missing` (no report, or the report lacks the
 /// metric, or a `baseline` target has no baseline report for the
-/// dungeon), `skip` (`exact` targets, proven by tests). Exit 0 unless
+/// dungeon or one of different content), `skip` (`exact` targets, proven by tests). Exit 0 unless
 /// `--strict` and anything warned or was missing (`[TEST-051]`).
 pub(crate) fn check(args: &[String]) -> ExitCode {
     match check_inner(args) {
@@ -288,6 +290,7 @@ fn check_inner(args: &[String]) -> Result<bool> {
     let db = load_content(&content)?;
     let targets = read_targets(&targets)?;
     let latest = latest_reports(&reports)?;
+    let current = idle_sim::replay::content_hash(&db);
     let (mut pass, mut warn, mut missing, mut skip) = (0, 0, 0, 0);
     for t in &targets {
         if t.exact.is_some() {
@@ -328,10 +331,19 @@ fn check_inner(args: &[String]) -> Result<bool> {
                         continue;
                     };
                     // Two reports of different content measure different
-                    // games: their delta is no reading of either.
-                    if base["content"]["hash"] != report["content"]["hash"] {
+                    // games: their delta is no reading of either. A report
+                    // with no hash matches nothing, not even another one.
+                    let hash = |r: &Value| r["content"]["hash"].as_str().map(str::to_owned);
+                    let (base_hash, hash_of) = (hash(base), hash(report));
+                    if base_hash.is_none() || base_hash != hash_of {
+                        let stale: Vec<&str> = [(b, &base_hash), (p.as_str(), &hash_of)]
+                            .into_iter()
+                            .filter(|(_, h)| h.as_deref() != Some(current.as_str()))
+                            .map(|(name, _)| name)
+                            .collect();
+                        let redo = if stale.len() == 1 { stale[0] } else { "both" };
                         println!(
-                            "missing {:<28} {d} {b} - {p} {}: content differs ({} vs {}); re-simulate both",
+                            "missing {:<28} {d} {b} - {p} {}: content differs ({} vs {}); re-simulate {redo}",
                             t.id,
                             t.metric,
                             short_hash(base),

@@ -324,7 +324,7 @@ fn balance_check_compares_a_preset_with_its_baseline() {
     const WC: &str = "dungeon:wailing_caverns";
     let report = |dungeon: &str, preset: &str, clear: u64| {
         format!(
-            r#"{{ "generated": "2026-01-01T00:00:00Z", "dungeon": "{dungeon}", "party_spec": "party_spec:{preset}",
+            r#"{{ "generated": "2026-01-01T00:00:00Z", "content": {{ "hash": "blake3:aaaa" }}, "dungeon": "{dungeon}", "party_spec": "party_spec:{preset}",
                  "runs": 10, "clear_rate_bp": {clear} }}"#
         )
     };
@@ -487,6 +487,56 @@ fn balance_check_does_not_pair_reports_of_different_content() {
     );
     assert!(text.contains("1 pass, 0 warn, 1 missing, 0 skip"), "{text}");
     assert_eq!(check(&["--strict"]).status.code(), Some(1));
+    // Neither hash is the current pack's, so both need re-simulating.
+    assert!(rfc.ends_with("re-simulate both"), "{rfc}");
+
+    // (review 1.9.7) Two reports with no content hash are not "the same
+    // content": the pair is `missing`, not a silent pass.
+    let dm = "dungeon:deadmines";
+    let unhashed = |preset: &str, clear: u64| {
+        format!(
+            r#"{{ "generated": "2026-01-01T00:00:00Z", "content": {{ "pack": "base", "version": 1 }},
+                 "dungeon": "{dm}", "party_spec": "party_spec:{preset}",
+                 "runs": 10, "seed_base": 1, "clear_rate_bp": {clear} }}"#
+        )
+    };
+    write(
+        &reports.join("dm-std.json"),
+        &unhashed("standard_comp", 9500),
+    );
+    write(&reports.join("dm-nh.json"), &unhashed("no_healer", 6000));
+    // (review 1.9.7) Only the report not made with the current pack is
+    // named for re-simulation: here the baseline is current, the preset not.
+    let current = simulate(&dir.join("current.json"), "1", "1")["content"]["hash"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let current = current.strip_prefix("blake3:").unwrap();
+    let rfc_fresh = |preset: &str, hash: &str| {
+        report(RFC, preset, hash, 1, 9500).replace("2026-01-01", "2026-01-02")
+    };
+    write(
+        &reports.join("rfc-std-2.json"),
+        &rfc_fresh("standard_comp", current),
+    );
+    let out = check(&[]);
+    let text = stdout(&out);
+    let find = |dungeon: &str| {
+        text.lines()
+            .find(|l| l.contains(dungeon))
+            .unwrap_or_else(|| panic!("no {dungeon} line in\n{text}"))
+    };
+    let dm_line = find(dm);
+    assert!(
+        dm_line.starts_with("missing ") && dm_line.contains("content differs"),
+        "{dm_line}"
+    );
+    let rfc = find(RFC);
+    assert!(
+        rfc.starts_with("missing ") && rfc.ends_with("re-simulate party_spec:no_healer"),
+        "{rfc}"
+    );
+    assert!(text.contains("1 pass, 0 warn, 2 missing, 0 skip"), "{text}");
 }
 
 // [TEST-043] the composition presets resolve and fix all five specs.
