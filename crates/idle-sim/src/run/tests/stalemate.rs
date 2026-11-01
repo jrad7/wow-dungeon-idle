@@ -8,6 +8,7 @@ use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
 use idle_content::ContentDb;
+use idle_content::abilities::AuraScope;
 use idle_content::common::ChoiceKind;
 use idle_content::id::{ClassId, DungeonId, ModifierId, PackId, RaceId, SpecId};
 
@@ -319,11 +320,27 @@ fn a_capped_boss_fight_is_a_wipe_at_the_boss() {
         let run = g.state.run.as_ref().unwrap();
         run.phase == RunPhase::InCombat && run.combat.as_ref().unwrap().site == FightSite::Boss
     });
-    let run = game.state.run.as_ref().unwrap();
+    // Something to keep: these won fights drop nothing by themselves. Auto-equip
+    // off, so the item stays in the bank.
+    game.state.settings.auto_equip = false;
+    let id = game.state.ids.item();
+    let guild = game.state.guild.as_ref().unwrap();
+    let mut item = guild.heroes[&HeroId(1)]
+        .equipment
+        .values()
+        .next()
+        .unwrap()
+        .clone();
+    item.id = id;
+    let gold = guild.gold_copper;
+    let run = game.state.run.as_mut().unwrap();
+    run.loot_bag.push(item);
+    run.gold_copper += 7;
     let pack = run.combat.as_ref().unwrap().pack.unwrap();
     let boss = game.content.get(pack).id.clone();
-    let bag: Vec<_> = run.loot_bag.iter().map(|i| i.id).collect();
-    let events = stall(&mut game);
+    let coin = run.gold_copper;
+    let mut events = stall(&mut game);
+    events.extend(tick_until(&mut game, |g| g.pending_choice().is_none()));
     assert!(
         !events
             .iter()
@@ -336,10 +353,8 @@ fn a_capped_boss_fight_is_a_wipe_at_the_boss() {
         }
     );
     let guild = game.state.guild.as_ref().unwrap();
-    assert!(
-        bag.iter()
-            .all(|id| guild.bank.items.iter().any(|i| i.id == *id))
-    );
+    assert!(guild.bank.items.iter().any(|i| i.id == id));
+    assert_eq!(guild.gold_copper, gold + coin);
     assert!(!guild.history.last().unwrap().cleared);
     assert!(!asks_invite(&events), "no invite");
 }
@@ -356,7 +371,7 @@ fn a_capped_sequence_pack_keeps_the_packs_already_killed() {
     {
         let run = game.state.run.as_mut().unwrap();
         run.at_node = true;
-        run.sequence_left = vec![oggleflint.clone()];
+        run.sequence_left = vec![PackId::new("pack:rfc.taragaman").unwrap()];
     }
     encounter::fight(&mut game.ctx(), pack, encounter::Kind::Boss);
     win_killing_all(&mut game);
@@ -400,9 +415,142 @@ fn a_capped_epilogue_fight_keeps_the_clear() {
         let run = g.state.run.as_ref().unwrap();
         run.cleared && run.phase == RunPhase::InCombat
     });
-    stall(&mut game);
+    let mut events = stall(&mut game);
+    events.extend(tick_until(&mut game, |g| g.pending_choice().is_none()));
     assert!(matches!(outcome(&game), RunOutcome::Wiped { .. }));
+    assert!(!asks_invite(&events), "no invite");
+    let clear_xp = u64::from(game.content.by_id(&dm).unwrap().clear_guild_xp);
     let guild = game.state.guild.as_ref().unwrap();
-    assert!(guild.history.last().unwrap().cleared);
+    let record = guild.history.last().unwrap();
+    assert!(record.cleared);
+    assert_eq!(record.guild_xp, clear_xp);
     assert_eq!(guild.streaks[&dm], 1);
+}
+
+// Review 1.10.8: [COMBAT-082] [SIM-001] A save on the tick before the cap: the
+// loaded game logs and ends the same as the one never saved, and the summary
+// it ends on saves and loads the same too.
+#[test]
+fn a_save_on_the_last_tick_before_the_cap_plays_the_same_ending() {
+    let mut whole = pacified(5);
+    let mut other = pacified(5);
+    tick_until(&mut whole, |g| g.state.phase() == Phase::InCombat);
+    tick_until(&mut other, |g| g.state.phase() == Phase::InCombat);
+    let started = whole
+        .state
+        .run
+        .as_ref()
+        .unwrap()
+        .combat
+        .as_ref()
+        .unwrap()
+        .started;
+    let cap = u64::from(whole.content.tuning().combat.combat_max_ticks);
+    while whole.now().since(started) < cap - 1 {
+        whole.tick();
+        other.tick();
+    }
+    assert_eq!(whole.state.phase(), Phase::InCombat);
+    whole.drain_events();
+    other.drain_events();
+    let bytes = crate::save::encode(&other, 1, 2, crate::save::Style::Compact);
+    let mut loaded = crate::save::decode(other.content.clone(), &bytes)
+        .expect("loads")
+        .game;
+    whole.tick();
+    loaded.tick();
+    assert_eq!(whole.now().since(started), cap);
+    assert!(matches!(outcome(&whole), RunOutcome::Wiped { .. }));
+    assert_eq!(loaded.drain_events(), whole.drain_events());
+    assert_eq!(loaded.state_hash(), whole.state_hash());
+
+    let bytes = crate::save::encode(&loaded, 1, 2, crate::save::Style::Compact);
+    let mut again = crate::save::decode(loaded.content.clone(), &bytes)
+        .expect("the summary loads")
+        .game;
+    assert_eq!(again.state_hash(), whole.state_hash());
+    tick_until(&mut again, |g| g.state.pending_choice.is_none());
+    tick_until(&mut whole, |g| g.state.pending_choice.is_none());
+    again.apply(Command::AcknowledgeSummary).unwrap();
+    whole.apply(Command::AcknowledgeSummary).unwrap();
+    assert_eq!(again.state_hash(), whole.state_hash());
+}
+
+// Review 1.10.8: [COMBAT-082] A real save of a fight older than a cap a content
+// update lowered: the load keeps the fight, and it ends on the next tick.
+#[test]
+fn a_save_loaded_under_a_lower_cap_ends_on_its_next_tick() {
+    let mut game = guild(
+        crate::tests::edited_packs(&["../../content/base"], |_, _| {}),
+        3,
+    );
+    start(&mut game, RFC, &[]);
+    tick_until(&mut game, |g| g.state.phase() == Phase::InCombat);
+    for _ in 0..u64::from(SHORT_CAP) + 3 {
+        game.tick();
+    }
+    assert_eq!(game.state.phase(), Phase::InCombat);
+    let bytes = crate::save::encode(&game, 1, 2, crate::save::Style::Compact);
+    let mut loaded = crate::save::decode(short_cap_db(), &bytes).expect("loads");
+    assert_eq!(loaded.warnings, Vec::new());
+    assert_eq!(loaded.game.state.phase(), Phase::InCombat);
+    let at = loaded.game.now();
+    loaded.game.drain_events();
+    loaded.game.tick();
+    assert_eq!(loaded.game.now().since(at), 1);
+    assert!(matches!(outcome(&loaded.game), RunOutcome::Wiped { .. }));
+}
+
+// Review 1.10.8: [COMBAT-082] [ABIL-023] Run-scoped auras on a party still
+// standing: the capped wipe holds every invariant (INV-AURA), the auras go with
+// the run, the summary saves and loads the same, and the next run has none.
+#[test]
+fn a_capped_wipe_ends_the_run_auras_with_the_run() {
+    let mut game = guild(short_cap_db(), 3);
+    start(&mut game, RFC, &[]);
+    win_until(&mut game, |g| {
+        let run = g.state.run.as_ref().unwrap();
+        run.phase == RunPhase::InCombat
+            && (!run.run_auras.is_empty() || run.party.iter().any(|m| !m.run_auras.is_empty()))
+    });
+    let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+    assert!(
+        combat.units.iter().any(|u| u
+            .auras
+            .iter()
+            .any(|a| game.content.get(a.def).scope == AuraScope::Run)),
+        "a fight's unit holds a run aura"
+    );
+    tick_until(&mut game, is_over);
+    let run = game.state.run.as_ref().unwrap();
+    assert!(run.combat.is_none());
+    assert!(matches!(outcome(&game), RunOutcome::Wiped { .. }));
+    assert_eq!(
+        game.state
+            .guild
+            .as_ref()
+            .unwrap()
+            .history
+            .last()
+            .unwrap()
+            .party
+            .iter()
+            .map(|m| m.totals.deaths)
+            .sum::<u32>(),
+        0,
+        "the party stood"
+    );
+
+    let bytes = crate::save::encode(&game, 1, 2, crate::save::Style::Compact);
+    let loaded = crate::save::decode(game.content.clone(), &bytes)
+        .expect("the summary loads")
+        .game;
+    assert_eq!(loaded.state_hash(), game.state_hash());
+
+    game.apply(Command::AcknowledgeSummary).unwrap();
+    assert_eq!(game.check_invariants(), Vec::new());
+    start(&mut game, RFC, &[]);
+    let run = game.state.run.as_ref().unwrap();
+    assert!(run.run_auras.is_empty());
+    assert!(run.party.iter().all(|m| m.run_auras.is_empty()));
 }
