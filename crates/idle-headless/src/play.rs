@@ -1524,8 +1524,16 @@ impl<W: Write> Session<W> {
                 list_or_none(&kept)
             );
         }
-        if !r.candidates_queued.is_empty() {
-            text += &format!("\n   {} recruit(s) waiting", r.candidates_queued.len());
+        // The report lists every candidate queued; overflow may have dropped
+        // the oldest since ([GUILD-024]), so what waits is read from the queue.
+        let queued = r.candidates_queued.len();
+        let waiting = snap.guild.as_ref().map_or(0, |g| g.pending_invites.len());
+        if queued > waiting {
+            text += &format!(
+                "\n   {waiting} recruit(s) waiting ({queued} queued; the queue keeps the latest {waiting})"
+            );
+        } else if waiting > 0 {
+            text += &format!("\n   {waiting} recruit(s) waiting");
         }
         text
     }

@@ -242,6 +242,27 @@ fn invite_defaults_follow_spec_07() {
     };
     assert_eq!(default_pick(ChoiceKind::Invite, epic(), &facts), 1);
     assert_eq!(default_pick(ChoiceKind::Invite, options(), &facts), 4);
+    // The rule order that lets a needed rare beat an unneeded epic online
+    // (ADR-0010) is gone offline: one `queue_best` rule ranks them all, by
+    // rarity first, and only the winner of the run is queued.
+    let rare_or_epic = || {
+        vec![
+            recruit(Take, Rarity::Rare, true, 20),
+            recruit(Take, Rarity::Epic, false, 10),
+            recruit(Queue, Rarity::Rare, true, 20),
+            recruit(Queue, Rarity::Epic, false, 10),
+            decline(),
+        ]
+    };
+    assert_eq!(
+        default_pick(
+            ChoiceKind::Invite,
+            rare_or_epic(),
+            &DecisionFacts::default()
+        ),
+        0
+    );
+    assert_eq!(default_pick(ChoiceKind::Invite, rare_or_epic(), &facts), 3);
     facts.roster_full = true;
     assert_eq!(default_pick(ChoiceKind::Invite, epic(), &facts), 2);
 }

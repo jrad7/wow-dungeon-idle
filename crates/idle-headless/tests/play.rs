@@ -63,11 +63,11 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
     input += &"1\n".repeat(40);
     input += &format!(
         "\nstatus\nheroes\nbank\nsave {save}\naway 8h\n{}\n\nhero 1\nunequip 1 main_hand\nsave\nquit\n",
-        // The 8 h away ends inside a run: finish it by hand too. The
-        // offline runs can fill the roster, so the invite needs a Dismiss
-        // payload: `1 dismiss 2` takes it (other choices reject the payload
-        // and the next `1` answers them). The blank line closes the summary.
-        "1\n1 dismiss 2\n".repeat(12)
+        // Nobody joins during the away (ADR-0024 (7)), so the hub then asks
+        // about each waiting recruit: `1` accepts it. If the away ends
+        // inside a run, the same lines finish that run by hand. Extra lines
+        // are answered "no choice is pending"; the blank lines close a summary.
+        "1\n".repeat(24)
     );
     let text = play(&["--seed", "7", "--instant"], &input);
     has(&text, "Thrall [1] founds Thrall's Company");
@@ -84,6 +84,10 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
     has(&text, "guild bank,");
     has(&text, &format!("saved {save}"));
     has(&text, "== while you were away (8h 00m)");
+    // [GUILD-024] The away clears far more runs than the queue holds: the
+    // report says how many really wait, not how many were ever queued.
+    has(&text, "   10 recruit(s) waiting (");
+    has(&text, " queued; the queue keeps the latest 10)");
     // Nothing was decided by the policy while auto-pick was off and the
     // player was at the keyboard (the 8 h away forces auto-pick, [SIM-060]).
     let online = &text[..text.find("while you were away").unwrap()];
