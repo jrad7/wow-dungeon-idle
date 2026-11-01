@@ -33,6 +33,37 @@
       "armor_type": "none",
       "on_use_aura": "aura:test.tincture",
       "notes": "A consumable whose aura ignores a repeat (ADR-0036)."
+    },
+    {
+      "id": "item:test.draught",
+      "name": "Test Draught",
+      "icon": "INV_Potion_97",
+      "quality": "common",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "buy_price_copper": 1000,
+      "on_use_aura": "aura:test.draught",
+      "notes": "`refresh` with `max_stacks` above 1 (ADR-0038)."
+    },
+    {
+      "id": "item:test.cordial",
+      "name": "Test Cordial",
+      "icon": "INV_Potion_97",
+      "quality": "common",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "on_use_aura": "aura:test.cordial",
+      "notes": "`ignore` with `max_stacks` above 1 (ADR-0038)."
+    },
+    {
+      "id": "item:test.brew",
+      "name": "Test Brew",
+      "icon": "INV_Potion_97",
+      "quality": "common",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "on_use_aura": "aura:test.brew",
+      "notes": "`add_stack_refresh` (ADR-0038)."
     }
   ]
 }

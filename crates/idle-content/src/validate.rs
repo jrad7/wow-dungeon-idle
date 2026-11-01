@@ -1282,9 +1282,10 @@ impl V<'_> {
                     }
                     // ADR-0027: a purchase applies the item's `on_use_aura`
                     // at once, so vendor stock is consumables only. An item
-                    // greys while the run holds its aura (ADR-0036 (a)), so
-                    // two different auras of one `unique_group` would take
-                    // each other off and neither would ever grey.
+                    // greys once another purchase cannot add a stack
+                    // (ADR-0038 (a)), so two different auras of one
+                    // `unique_group` would take each other off and neither
+                    // would ever grey.
                     let on_use_group = |item: &ItemId| {
                         let aura = t.by_id(item)?.on_use_aura.as_ref()?;
                         let group = t.by_id(aura)?.unique_group.as_ref()?;

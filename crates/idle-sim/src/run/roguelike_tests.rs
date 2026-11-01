@@ -886,11 +886,11 @@ fn a_vendor_choice_saved_before_the_rule_buys_nothing_and_asks_again() {
     }
 }
 
-// [RUN-013] ADR-0036 (a): the grey-out reads the run's own list, at
-// `max_stacks`, under `refresh` and `ignore` only. A stack rule that adds
-// stays on sale, as the ADR words it.
+// [RUN-013] ADR-0038 (a): the grey-out reads the run's own list. `refresh`
+// and `ignore` grey once it holds the aura at all, whatever `max_stacks` says;
+// `add_stack` and `add_stack_refresh` grey at `max_stacks`.
 #[test]
-fn only_refresh_and_ignore_at_max_stacks_grey_a_stock_item() {
+fn a_stock_item_greys_once_a_purchase_cannot_add_a_stack() {
     let mut game = started(4);
     let db = game.content.clone();
     let held = |game: &Game, item: &str| {
@@ -904,22 +904,69 @@ fn only_refresh_and_ignore_at_max_stacks_grey_a_stock_item() {
     for (item, id) in [
         ("item:elixir_of_wisdom", "aura:consumable.elixir_of_wisdom"),
         ("item:test.tincture", "aura:test.tincture"),
+        ("item:test.draught", "aura:test.draught"),
+        ("item:test.cordial", "aura:test.cordial"),
     ] {
         assert!(!held(&game, item), "{item} before");
         let run = game.state.run.as_mut().unwrap();
         modifiers::add_run(&db, run, aura(id), 1, Tick(0));
         assert!(held(&game, item), "{item} after");
     }
-    for _ in 0..4 {
-        let run = game.state.run.as_mut().unwrap();
-        modifiers::add_run(&db, run, aura("aura:test.tonic"), 1, Tick(0));
-        assert!(!held(&game, "item:test.tonic"));
+    for (item, id, max_stacks) in [
+        ("item:test.tonic", "aura:test.tonic", 3),
+        ("item:test.brew", "aura:test.brew", 2),
+    ] {
+        for _ in 0..max_stacks {
+            assert!(!held(&game, item), "{item} below its cap");
+            let run = game.state.run.as_mut().unwrap();
+            modifiers::add_run(&db, run, aura(id), 1, Tick(0));
+        }
+        assert!(held(&game, item), "{item} at its cap");
     }
     // A member's own list is not the run's.
     let fortitude = "aura:consumable.elixir_of_minor_fortitude";
     let run = game.state.run.as_mut().unwrap();
     modifiers::add_member(&db, run, 0, aura(fortitude), 1, Tick(0));
     assert!(!held(&game, "item:elixir_of_minor_fortitude"));
+}
+
+// [RUN-013] ADR-0038 (a), the Done case: a free `add_stack` item closes after
+// `max_stacks` purchases, the policy leaves, and the run goes on. Before the
+// rule this policy bought once a tick and the run never ended.
+#[test]
+fn a_free_stacking_item_closes_at_its_cap_and_the_visit_ends() {
+    let mut game = first_option_buyer(4);
+    trigger(&mut game, "event:test.tonic_vendor");
+    answer(&mut game, 0);
+    game.drain_events();
+    let (bought, last) = shop(&mut game);
+    assert_eq!(bought, vec![("item:test.tonic".to_owned(), 0); 3]);
+    assert!(!last[0].enabled, "greyed at `max_stacks`");
+    assert_eq!(last[0].facts.gold_cost_copper, Some(0));
+    assert!(last[1].enabled, "Leave");
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!(run.gold_copper, 5_000);
+    assert_eq!(run.run_auras.len(), 1);
+    assert_eq!(run.run_auras[0].stacks, 3);
+    assert!(game.pending_choice().is_none());
+    to_next_fight(&mut game);
+    assert_eq!(stacks_on_party(&game, "aura:test.tonic"), [3, 3, 3, 3, 3]);
+}
+
+// [RUN-013] ADR-0038's waste case: a `refresh` aura with `max_stacks` above 1
+// stays at one stack, so it is charged for once and the party keeps the rest.
+#[test]
+fn a_refresh_aura_above_one_max_stack_is_bought_once() {
+    let mut game = first_option_buyer(4);
+    trigger(&mut game, "event:test.draught_vendor");
+    answer(&mut game, 0);
+    game.drain_events();
+    let (bought, last) = shop(&mut game);
+    assert_eq!(bought, vec![("item:test.draught".to_owned(), 1_000)]);
+    assert!(!last[0].enabled);
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!(run.gold_copper, 4_000);
+    assert_eq!(run.run_auras[0].stacks, 1);
 }
 
 // [RUN-013] ADR-0036 (z), the Done case: a looted elixir is a party run aura

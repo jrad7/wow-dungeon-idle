@@ -490,9 +490,11 @@ fn price(content: &ContentDb, item: &idle_content::id::ItemId, mult_bp: u32) -> 
     Some(u64::from(def.buy_price_copper) * u64::from(mult_bp) / u64::from(BP))
 }
 
-/// Whether buying `item` would waste its price (ADR-0036 (a)): the run's
-/// own list already holds its `on_use_aura` at `max_stacks` under a
-/// `refresh` or `ignore` rule.
+/// Whether another purchase of `item` could add no stack (ADR-0036 (a),
+/// ADR-0038 (a)), read from the run's own list: `refresh` and `ignore` never
+/// add one, so they grey once the list holds the `on_use_aura` at all;
+/// `add_stack` and `add_stack_refresh` grey at `max_stacks`. So every item is
+/// bought a bounded number of times at any price, and a visit always ends.
 pub(crate) fn already_held(
     content: &ContentDb,
     run: &Run,
@@ -504,11 +506,15 @@ pub(crate) fn already_held(
     let Some(def) = content.by_id(aura) else {
         return false;
     };
-    matches!(def.stack_rule, StackRule::Refresh | StackRule::Ignore)
-        && run
-            .run_auras
-            .iter()
-            .any(|a| &a.aura == aura && a.stacks >= def.max_stacks.max(1))
+    run.run_auras.iter().any(|a| {
+        &a.aura == aura
+            && match def.stack_rule {
+                StackRule::Refresh | StackRule::Ignore => true,
+                StackRule::AddStack | StackRule::AddStackRefresh => {
+                    a.stacks >= def.max_stacks.max(1)
+                }
+            }
+    })
 }
 
 /// Asks a `Vendor` choice: one "buy" option per stock item, enabled while
@@ -576,7 +582,7 @@ pub(crate) fn resolve_vendor(ctx: &mut Ctx<'_>, option: u8) -> bool {
         return false;
     };
     if cost > run.gold_copper || already_held(content, run, &item) {
-        // A greyed option, or a choice saved before ADR-0036 that still has
+        // A greyed option, or a choice saved before ADR-0036/0038 that still has
         // it enabled: validation passes that one. Nothing is bought, and
         // asking again refreshes its `enabled`.
         return vendor(ctx, stock, price_mult_bp);

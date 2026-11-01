@@ -23,6 +23,39 @@
       "notes": "A consumable's run aura that ignores a repeat (ADR-0036)."
     },
     {
+      "id": "aura:test.draught",
+      "name": "Draught",
+      "icon": "INV_Potion_97",
+      "kind": "buff",
+      "scope": "run",
+      "max_stacks": 2,
+      "stack_rule": "refresh",
+      "modifiers": [{ "healing_taken": { "bp": 100 } }],
+      "notes": "Stays at one stack under its rule, whatever its cap (ADR-0038)."
+    },
+    {
+      "id": "aura:test.cordial",
+      "name": "Cordial",
+      "icon": "INV_Potion_97",
+      "kind": "buff",
+      "scope": "run",
+      "max_stacks": 2,
+      "stack_rule": "ignore",
+      "modifiers": [{ "healing_taken": { "bp": 100 } }],
+      "notes": "Stays at one stack under its rule, whatever its cap (ADR-0038)."
+    },
+    {
+      "id": "aura:test.brew",
+      "name": "Brew",
+      "icon": "INV_Potion_97",
+      "kind": "buff",
+      "scope": "run",
+      "max_stacks": 2,
+      "stack_rule": "add_stack_refresh",
+      "modifiers": [{ "healing_taken": { "bp": 100 } }],
+      "notes": "Adds a stack up to its cap (ADR-0038)."
+    },
+    {
       "id": "aura:test.tainted_water",
       "name": "Tainted Water",
       "icon": "Spell_Shadow_AbominationExplosion",

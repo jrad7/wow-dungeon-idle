@@ -122,6 +122,40 @@
       ]
     },
     {
+      "id": "event:test.tonic_vendor",
+      "name": "Free Tonic Vendor",
+      "text": "Gives away a stacking consumable (ADR-0038).",
+      "options": [
+        {
+          "label": "Browse",
+          "outcomes": [ { "weight": 100, "do": [
+            { "vendor": { "stock": ["item:test.tonic"], "price_mult_bp": 10000 } }
+          ] } ]
+        },
+        {
+          "label": "Leave",
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        }
+      ]
+    },
+    {
+      "id": "event:test.draught_vendor",
+      "name": "Draught Vendor",
+      "text": "Sells a `refresh` consumable with `max_stacks` above 1 (ADR-0038).",
+      "options": [
+        {
+          "label": "Browse",
+          "outcomes": [ { "weight": 100, "do": [
+            { "vendor": { "stock": ["item:test.draught"], "price_mult_bp": 10000 } }
+          ] } ]
+        },
+        {
+          "label": "Leave",
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        }
+      ]
+    },
+    {
       "id": "event:test.restore_shield",
       "name": "Restore Shield",
       "text": "Gives the run shield back to the first member without it.",
