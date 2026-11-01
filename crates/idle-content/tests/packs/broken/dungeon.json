@@ -26,13 +26,20 @@
           "zones": [
             "tunnels"
           ]
+        },
+        {
+          "pack": "pack:rfc.boss",
+          "weight": 1,
+          "zones": [
+            "tunnels"
+          ]
         }
       ],
       "segments": [
         {
           "id": "exit",
           "zone": "tunnels",
-          "length_ticks": 30,
+          "length_ticks": 0,
           "node": "exit"
         },
         {

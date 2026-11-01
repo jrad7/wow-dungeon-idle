@@ -897,6 +897,15 @@ impl V<'_> {
                         format!("segment id `{}` is used twice", seg.id),
                     );
                 }
+                // ADR-0018: a 0-length segment adds no walk progress, so an
+                // `encounters: false` one would not reset `steps_since_fight`.
+                if seg.length_ticks == 0 {
+                    self.err(
+                        id,
+                        f(at(&path, "length_ticks")),
+                        "must be >= 1 (spec 06 §5.1)",
+                    );
+                }
                 if !zones.contains(seg.zone.as_str()) {
                     self.err(
                         id,
@@ -950,6 +959,19 @@ impl V<'_> {
                 let path = idx("", "pack_table", i);
                 if e.weight == 0 {
                     self.err(id, f(at(&path, "weight")), "must be > 0");
+                }
+                // ADR-0018: `pack_table` is the random-encounter table, so
+                // it holds no boss.
+                if let Some(pack) = t.by_id(&e.pack)
+                    && let Some(u) = pack.units.iter().find(|u| {
+                        t.by_id(&u.creature)
+                            .is_some_and(|c| c.classification == Classification::Boss)
+                    })
+                {
+                    self.err(id, f(at(&path, "pack")), format!(
+                        "pack `{}` has boss-classified `{}`; `pack_table` is the random-encounter table (spec 06 §5.1)",
+                        e.pack, u.creature
+                    ));
                 }
                 for z in &e.zones {
                     if !zones.contains(z.as_str()) {
