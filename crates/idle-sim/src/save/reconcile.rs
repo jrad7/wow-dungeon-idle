@@ -129,10 +129,12 @@ impl Missing<'_> {
     }
 }
 
-/// A migrated save's modifier unlocks (format 4 → 5): the
-/// `unlocks_modifiers` of each dungeon in `Progress.cleared` that content
-/// has, as its first clear would have added them (`[PROG-061]`), with no
-/// `ModifierUnlocked` (the clear was before the load).
+/// Run on every load (ADR-0031 (2)): adds the `unlocks_modifiers` of each
+/// dungeon in `Progress.cleared` that content has, as its first clear would
+/// have (`[PROG-061]`), so `unlocked_modifiers` holds them all: a format-4
+/// save's (format 5 added the set) and an unlock a content update added
+/// to a dungeon already cleared. No `ModifierUnlocked` (the clear was
+/// before the load).
 pub(crate) fn unlocks(content: &ContentDb, state: &mut GameState) {
     let progress = &mut state.progress;
     for dungeon in progress.cleared.keys() {

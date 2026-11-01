@@ -102,7 +102,7 @@ fn v3_carried(_value: &mut Value) -> Result<(), MigrationError> {
 /// `duration_ticks` (both at or after the clear node); a run in progress
 /// counts at the save's tick. History older than `history_max` is lost.
 /// `unlocked_modifiers` needs content, so it starts empty here and
-/// [`decode`] fills it for a migrated save ([`reconcile::unlocks`]).
+/// [`decode`] fills it, as on every load ([`reconcile::unlocks`]).
 fn v4_progress(value: &mut Value) -> Result<(), MigrationError> {
     let game = value
         .get_mut("game")
@@ -431,9 +431,9 @@ pub fn decode(content: Arc<ContentDb>, bytes: &[u8]) -> Result<LoadOutcome, Load
     };
     let event_seq = file.event_seq;
     let mut state = file.game;
-    if from < 5 {
-        reconcile::unlocks(&content, &mut state);
-    }
+    // Every load, not just a migrated one: a content update may add an
+    // unlock to a dungeon already cleared (ADR-0031 (2)).
+    reconcile::unlocks(&content, &mut state);
     let mut warnings = reconcile::reconcile(&content, &mut state)?;
     warnings.extend(reconcile::settled_run(&content, &mut state));
     let talent_gone = reconcile::settled_talent_offer(&content, &mut state);

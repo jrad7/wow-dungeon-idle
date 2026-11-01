@@ -1291,3 +1291,54 @@ fn a_repeat_of_a_reset_policy_kind_is_still_dropped() {
     );
     assert_eq!(out.game.state.settings.policy.kinds, vec![]);
 }
+
+// Done (1.8.4) [PROG-061] [SAVE-050] ADR-0031 (2): `reconcile::unlocks`
+// runs on every load. A current-format save that cleared RFC, loaded
+// against content in which RFC also unlocks `modifier:venomous`, has it
+// unlocked (and can start a run with it), with no `ModifierUnlocked`.
+#[test]
+fn a_content_update_unlock_on_a_cleared_dungeon_applies_on_load() {
+    let game = populated(64, 3);
+    let rfc = DungeonId::new(RFC).unwrap();
+    let venomous = idle_content::id::ModifierId::new("modifier:venomous").unwrap();
+    assert!(game.state.progress.cleared.contains_key(&rfc));
+    assert!(!game.state.progress.unlocked_modifiers.contains(&venomous));
+    let updated = crate::tests::edited_packs(&["../../content/base"], |path, v| {
+        if path == "dungeons/ragefire_chasm/dungeon.json" {
+            let def = &mut v["items"][0];
+            assert_eq!(def["id"], json!(RFC));
+            def["unlocks_modifiers"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!("modifier:venomous"));
+        }
+    });
+    let bytes = encode(&game, 100, 200, Style::Compact);
+    let v: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(v["format_version"], json!(CURRENT_FORMAT_VERSION));
+
+    // The pack it was saved with: nothing new.
+    let same = decode(content(), &bytes).unwrap();
+    assert_eq!(same.game.state(), game.state());
+
+    let mut out = decode(updated, &bytes).unwrap();
+    assert_eq!(out.migrated_from, None);
+    let unlocked = &out.game.state.progress.unlocked_modifiers;
+    assert!(unlocked.contains(&venomous));
+    assert!(unlocked.contains(&idle_content::id::ModifierId::new("modifier:bolstering").unwrap()));
+    assert!(
+        !out.game
+            .drain_events()
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::ModifierUnlocked { .. }))
+    );
+    out.game.apply(Command::AbandonRun).unwrap();
+    out.game.apply(Command::AcknowledgeSummary).unwrap();
+    out.game
+        .apply(Command::StartRun {
+            dungeon: rfc,
+            guild_members: vec![HeroId(1)],
+            modifiers: vec![venomous],
+        })
+        .expect("the newly unlocked modifier starts a run");
+}

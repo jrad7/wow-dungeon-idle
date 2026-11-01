@@ -360,3 +360,51 @@ fn a_capped_hero_is_not_in_the_report() {
     assert!(report.runs > 0, "{report:?}");
     assert_eq!(report.heroes, vec![]);
 }
+
+// Done (1.8.4) [SIM-060] [PROG-061] ADR-0031 (1): a format-4 save whose
+// last run used `modifier:venomous` (accepted before 1.5.7, never unlocked:
+// the save cleared only RFC, which unlocks `modifier:bolstering`) still
+// plays its offline window: `repeat_last` plans the same run without the
+// locked modifier, and the run starts and finishes.
+#[test]
+fn repeat_last_drops_a_locked_modifier() {
+    let mut v: serde_json::Value =
+        serde_json::from_str(include_str!("../../tests/saves/v4.json")).unwrap();
+    v["game"]["guild"]["history"][0]["modifier"] = serde_json::json!("modifier:venomous");
+    // In the hub, so the plan's run is the first thing the window does.
+    v["game"]["run"] = serde_json::Value::Null;
+    let out = crate::save::decode(crate::tests::content(), &serde_json::to_vec(&v).unwrap())
+        .expect("loads");
+    assert_eq!(out.migrated_from, Some(4));
+    let mut game = out.game;
+    assert_eq!(game.state.phase(), Phase::Hub);
+    let venomous = idle_content::id::ModifierId::new("modifier:venomous").unwrap();
+    assert!(!game.state.progress.unlocked_modifiers.contains(&venomous));
+    let guild = game.state.guild.as_ref().unwrap();
+    assert_eq!(
+        guild.history.last().unwrap().modifier,
+        Some(venomous.clone())
+    );
+    let before = guild.history.len();
+    let Some(Command::StartRun { modifiers, .. }) = plan_command(&game) else {
+        panic!("repeat_last plans a run");
+    };
+    assert!(modifiers.is_empty());
+    // Asked for directly, the locked modifier is still refused (and,
+    // refused, changes nothing: [SIM-003]).
+    let mut asked = plan_command(&game).unwrap();
+    if let Command::StartRun { modifiers, .. } = &mut asked {
+        modifiers.push(venomous);
+    }
+    assert!(matches!(
+        game.apply(asked),
+        Err(crate::commands::CommandError::ModifierLocked(_))
+    ));
+
+    let report = simulate(&mut game, SPAN, OfflineConfig::default());
+    assert!(report.runs > 0, "{report:?}");
+    let guild = game.state.guild.as_ref().unwrap();
+    let ran = &guild.history[before..];
+    assert!(!ran.is_empty());
+    assert!(ran.iter().all(|r| r.modifier.is_none()));
+}

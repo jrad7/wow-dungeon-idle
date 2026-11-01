@@ -61,8 +61,9 @@ run, guild, progression, loot, policy, offline, save).
   (migration 3 → 4 is a no-op: absent means empty). Format 5 (task
   1.5.7) adds `GameState.progress` (migration `v4_progress` rebuilds its
   clears from `Guild.history` and a cleared run in progress; `decode`
-  then fills `unlocked_modifiers` from the cleared dungeons'
-  `unlocks_modifiers`, `reconcile::unlocks`). Format 6 (task 1.7.5) adds
+  fills `unlocked_modifiers` from the cleared dungeons'
+  `unlocks_modifiers`, `reconcile::unlocks`, on every load, so a
+  content update's new unlock reaches a save too, ADR-0031). Format 6 (task 1.7.5) adds
   `Choice.context` (migration `v5_choice_context` gives a pending
   `TalentPick` its hero and tier from `Run.offer`). Format 7 (task 1.5.5)
   adds `Run.pending_kills` (migration 6 → 7 is a no-op: absent means
@@ -109,7 +110,8 @@ run, guild, progression, loot, policy, offline, save).
   sets `GameState.offline` (auto-pick forced on, invites queue,
   `[SIM-042]`), finishes a run in progress (`[SIM-062]`), then
   acknowledges, rests and starts `plan_command(game)`
-  (`Settings.offline_plan`: `RepeatLast` | `HighestCleared`) through the
+  (`Settings.offline_plan`: `RepeatLast`, minus a locked modifier
+  (ADR-0031), | `HighestCleared`) through the
   normal `apply`/`tick`. Events are folded into the report and dropped;
   only `OfflineSimulated { report }` is left. `catch_up_ticks(game,
   last_seen_unix, now_unix)` is the app's clamp (`[SAVE-060]`). Save
