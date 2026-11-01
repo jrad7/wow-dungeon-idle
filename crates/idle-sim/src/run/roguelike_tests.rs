@@ -17,6 +17,7 @@ use idle_content::run::BoonCategory;
 use super::{boons, events, modifiers};
 use crate::Game;
 use crate::combat::unit::{FightResult, Team, UnitState};
+use crate::commands::Command;
 use crate::events::{EventKind, LootSource, ResolvedBy};
 use crate::rng::Rng;
 use crate::state::{
@@ -838,6 +839,53 @@ fn a_greyed_elixir_is_not_sold_when_answered_anyway() {
     assert!(game.pending_choice().is_some(), "the vendor asks again");
 }
 
+// [RUN-013] ADR-0036 (a), spec 06 reading (5): a `Vendor` choice saved before
+// the rule still has the held item `enabled`, so `ResolveChoice` and a policy
+// both pass it. It charges nothing and asks again with the item greyed.
+#[test]
+fn a_vendor_choice_saved_before_the_rule_buys_nothing_and_asks_again() {
+    for by_policy in [false, true] {
+        let mut game = first_option_buyer(4);
+        // `ResolveChoice` needs a guild's phase.
+        game.state.guild = Some(crate::state::Guild::new(
+            "Test".into(),
+            idle_content::common::Faction::Horde,
+            Tick::ZERO,
+        ));
+        trigger(&mut game, "event:test.fortitude_vendor");
+        answer(&mut game, 0);
+        answer(&mut game, 0);
+        let stale = game.state.pending_choice.as_mut().unwrap();
+        assert!(!stale.options[0].enabled);
+        stale.options[0].enabled = true;
+        let choice = stale.id;
+        game.drain_events();
+        if by_policy {
+            let option = crate::policy::decision(&game.content, &game.state);
+            assert_eq!(option, Some(0), "the policy sees the stale option");
+            crate::policy::resolve(&mut game.ctx(), 0, None, ResolvedBy::Policy);
+        } else {
+            let answer = Command::ResolveChoice {
+                choice,
+                option: 0,
+                payload: None,
+            };
+            assert_eq!(game.apply(answer), Ok(()));
+        }
+        let events = game.drain_events();
+        assert!(
+            !events
+                .iter()
+                .any(|e| matches!(e.kind, EventKind::ItemBought { .. })),
+            "{events:?}"
+        );
+        assert_eq!(game.state.run.as_ref().unwrap().gold_copper, 3_500);
+        let asked = game.pending_choice().expect("the vendor asks again");
+        assert_ne!(asked.id, choice);
+        assert!(!asked.options[0].enabled, "greyed now");
+    }
+}
+
 // [RUN-013] ADR-0036 (a): the grey-out reads the run's own list, at
 // `max_stacks`, under `refresh` and `ignore` only. A stack rule that adds
 // stays on sale, as the ADR words it.
@@ -966,9 +1014,9 @@ fn a_consumable_looted_after_a_fight_acts_on_what_it_stored() {
     assert_eq!(stacks_on_party(&game, "aura:test.tonic"), [2, 2, 2, 2, 2]);
 }
 
-// [RUN-013] [RUN-015] ADR-0036 (z), reading: a consumable with no later fight
-// to use it (the clear chest, a run's last drop) is still used, not banked:
-// the record counts no item and the run hands nothing to the bank.
+// [RUN-013] [RUN-015] ADR-0036 (z), reading: a consumable used just before
+// the run settles counts as no item in the record. The real clear chest and
+// a sequence's kills paid at a wipe, with a guild's bank: `run/tests/finish.rs`.
 #[test]
 fn a_consumable_with_no_fight_left_is_used_and_not_banked() {
     let mut game = started(4);

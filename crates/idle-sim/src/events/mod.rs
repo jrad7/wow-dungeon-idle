@@ -415,7 +415,7 @@ pub struct BoonOfferView {
     pub downside: Option<String>,
 }
 
-/// Where a `LootDropped` came from.
+/// Where a `LootDropped` or `ConsumableUsed` came from.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum LootSource {

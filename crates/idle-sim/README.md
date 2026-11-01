@@ -336,8 +336,10 @@ run, guild, progression, loot, policy, offline, save).
   `reward_mult_bp` with the party's `RewardMod`s, `encounter_rate_bp`
   from `EncounterRateMod`, `[RUN-014]`). `setup::preview` builds a
   member's hero unit for between-fight HP (`PartyHpChanged`). `rewards::drop_table` + `gold`
-  put a table's drops in `Run.loot_bag` (`ItemInstance`s, `LootDropped`)
-  and its coin in `Run.gold_copper` (`GoldGained`); the clear chest uses
+  put a table's drops in `Run.loot_bag` (`ItemInstance`s, `LootDropped`),
+  use a consumable instead of bagging it (`ConsumableUsed`, then
+  `RunAuraApplied` per item, ADR-0036),
+  and put its coin in `Run.gold_copper` (`GoldGained`); the clear chest uses
   them too. Task 1.5.4, `finish` (spec 06 §3.4, §3.9, ADR-0004,
   ADR-0021): `clear_index` (`clear_at_node`, else the last boss node);
   `clear` once (`Run.cleared`, `DungeonCleared`, `record_clear` into

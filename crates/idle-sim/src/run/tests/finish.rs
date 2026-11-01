@@ -741,3 +741,156 @@ fn only_passing_the_clear_node_records_a_clear() {
     let rfc = DungeonId::new(RFC).unwrap();
     assert_eq!(game.state.progress.cleared[&rfc].count, 1);
 }
+
+const WISDOM_ITEM: &str = "item:elixir_of_wisdom";
+const WISDOM_AURA: &str = "aura:consumable.elixir_of_wisdom";
+
+/// `content/base` with `tables` dropping only Elixir of Wisdom, always.
+fn always_elixir(tables: &'static [&'static str]) -> Arc<ContentDb> {
+    crate::tests::edited_packs(&["../../content/base"], move |path, v| {
+        if !path.starts_with("loot/") {
+            return;
+        }
+        for table in v["items"].as_array_mut().unwrap() {
+            if tables.iter().any(|t| table["id"] == *t) {
+                table["entries"] = serde_json::json!([
+                    { "item": WISDOM_ITEM, "chance_bp": 10000 }
+                ]);
+            }
+        }
+    })
+}
+
+/// Where each `ConsumableUsed` of `events` came from.
+fn used_from(events: &[Event]) -> Vec<&LootSource> {
+    events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::ConsumableUsed { item, from, .. } if item == WISDOM_ITEM => Some(from),
+            _ => None,
+        })
+        .collect()
+}
+
+/// No Elixir of Wisdom dropped as an item, is in the run's bag, or is in the
+/// guild's bank.
+fn assert_never_an_item(game: &Game, events: &[Event]) {
+    assert!(!events.iter().any(|e| matches!(&e.kind,
+        EventKind::LootDropped { item, .. } if item == WISDOM_ITEM)));
+    let bag = game.state.run.as_ref().map_or(&[][..], |r| &r.loot_bag[..]);
+    let bank = &game.state.guild.as_ref().unwrap().bank.items;
+    assert!(
+        bag.iter()
+            .chain(bank)
+            .all(|i| i.def.as_str() != WISDOM_ITEM)
+    );
+}
+
+/// An RFC game in the second pack of the Oggleflint then Taragaman sequence,
+/// with Oggleflint killed and unpaid (spec 06 §3.4, ADR-0019).
+fn in_sequence(content: Arc<ContentDb>) -> Game {
+    let mut game = Game::new(content, 3);
+    start_in(&mut game, 13);
+    let run = game.state.run.as_mut().unwrap();
+    run.at_node = true;
+    run.sequence_left = vec![PackId::new("pack:rfc.taragaman").unwrap()];
+    let pack = PackId::new("pack:rfc.oggleflint").unwrap();
+    let pack = game.content.key(&pack).unwrap();
+    crate::run::encounter::fight(&mut game.ctx(), pack, crate::run::encounter::Kind::Boss);
+    win_killing_all(&mut game);
+    game.tick();
+    game.drain_events();
+    game
+}
+
+// [RUN-008] [PROG-050] ADR-0036 (z): a consumable a kill drops, through the
+// real reward step: `Kill` names its unit, as `LootDropped` does
+// (INV-EVENT-REF), `SequenceKill` an earlier pack's creature, and neither is
+// bagged. Both uses land on the run's list and on what the party carries.
+#[test]
+fn a_consumable_from_a_kill_is_used_through_the_reward_step() {
+    let mut game = in_sequence(always_elixir(&[
+        "loot:rfc.oggleflint",
+        "loot:rfc.taragaman",
+    ]));
+    win_killing_all(&mut game);
+    let start = game.step_start();
+    game.tick();
+    let events = game.drain_events();
+    assert_eq!(game.check_step(&start, &events), vec![]);
+    let used = used_from(&events);
+    assert_eq!(used.len(), 2, "{used:?}");
+    assert!(
+        matches!(used[0], LootSource::SequenceKill { .. }),
+        "{used:?}"
+    );
+    assert!(matches!(used[1], LootSource::Kill { .. }), "{used:?}");
+    assert_never_an_item(&game, &events);
+    let run = game.state.run.as_ref().unwrap();
+    let held: Vec<(&str, u8)> = run
+        .run_auras
+        .iter()
+        .map(|a| (a.aura.as_str(), a.stacks))
+        .collect();
+    assert_eq!(held, [(WISDOM_AURA, 1)]);
+}
+
+// [RUN-015] ADR-0036 (z), spec 08 reading (1): a sequence's earlier kills paid
+// at a wipe use their consumable like any other. No fight is left, and the
+// bank gets nothing for it.
+#[test]
+fn a_consumable_paid_at_a_wipe_is_lost_not_banked() {
+    let mut game = in_sequence(always_elixir(&["loot:rfc.oggleflint"]));
+    let start = game.step_start();
+    wipe(&mut game);
+    let mut events = game.drain_events();
+    assert_eq!(game.check_step(&start, &events), vec![]);
+    events.extend(walk_until(&mut game, |_| false));
+    assert_eq!(finished(&events).len(), 1);
+    let used = used_from(&events);
+    assert_eq!(used.len(), 1, "{used:?}");
+    assert!(
+        matches!(used[0], LootSource::SequenceKill { .. }),
+        "{used:?}"
+    );
+    assert_never_an_item(&game, &events);
+    let guild = game.state.guild.as_ref().unwrap();
+    assert_eq!(guild.bank.items.len(), guild.history[0].loot_count as usize);
+}
+
+// [PROG-050] ADR-0036 (z), spec 08 reading (1): the clear chest of a run that
+// ends at its clear uses a consumable, with no fight left and no bank entry.
+#[test]
+fn a_clear_chest_consumable_with_no_fight_left_is_not_banked() {
+    let mut game = Game::new(always_elixir(&["loot:chest.ragefire_chasm"]), 3);
+    start_in(&mut game, 13);
+    let events = walk_until(&mut game, |_| false);
+    assert_eq!(finished(&events)[0].outcome, RunOutcome::Cleared);
+    let chest = LootSource::Chest {
+        table: "loot:chest.ragefire_chasm".to_owned(),
+    };
+    assert_eq!(used_from(&events), [&chest]);
+    assert_never_an_item(&game, &events);
+}
+
+// [PROG-050] ADR-0036 (z), spec 08 reading (1): a dungeon with an epilogue
+// goes on after its clear chest, so the chest's consumable acts in the fights
+// left there (Deadmines' `clear_at_node`, spec 06 §3.4).
+#[test]
+fn a_clear_chest_consumable_acts_in_the_epilogue() {
+    let mut game = Game::new(always_elixir(&["loot:chest.deadmines"]), 3);
+    start_dungeon(&mut game, 22, "dungeon:deadmines");
+    let events = walk_until(&mut game, |g| {
+        let run = g.state.run.as_ref().unwrap();
+        run.cleared && run.phase == RunPhase::InCombat
+    });
+    assert_eq!(used_from(&events).len(), 1);
+    assert_never_an_item(&game, &events);
+    let aura = idle_content::id::AuraId::new(WISDOM_AURA).unwrap();
+    let aura = game.content.key(&aura).unwrap();
+    let run = game.state.run.as_ref().unwrap();
+    let combat = run.combat.as_ref().expect("a fight after the clear");
+    for unit in combat.units.iter().take(run.party.len()) {
+        assert!(unit.auras.iter().any(|a| a.def == aura));
+    }
+}

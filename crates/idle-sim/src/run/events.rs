@@ -576,7 +576,9 @@ pub(crate) fn resolve_vendor(ctx: &mut Ctx<'_>, option: u8) -> bool {
         return false;
     };
     if cost > run.gold_copper || already_held(content, run, &item) {
-        // Validation rejects this (a greyed option); nothing is bought.
+        // A greyed option, or a choice saved before ADR-0036 that still has
+        // it enabled: validation passes that one. Nothing is bought, and
+        // asking again refreshes its `enabled`.
         return vendor(ctx, stock, price_mult_bp);
     }
     spend(ctx, cost);
