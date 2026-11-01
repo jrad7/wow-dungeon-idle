@@ -302,9 +302,10 @@ pub fn plan_command(game: &Game) -> Option<Command> {
 }
 
 /// The last run again. When that run cannot be played (its dungeon is gone
-/// or locked, or every guild member in it has left), the plan is what
-/// [`highest_cleared`] names (ADR-0037 option 1, ADR-0025 (2c)). The setting
-/// stays, so the next run's record is what gets repeated after that.
+/// or locked, or no guild member in it is on the roster, which includes a run
+/// of five randoms), the plan is what [`highest_cleared`] names (ADR-0037
+/// option 1, ADR-0025 (2c), ADR-0042). The setting stays, so the next run's
+/// record is what gets repeated after that.
 fn repeat_last(game: &Game, guild: &Guild) -> Option<Command> {
     let content = &game.content;
     let progress = &game.state.progress;
@@ -318,8 +319,8 @@ fn repeat_last(game: &Game, guild: &Guild) -> Option<Command> {
         .filter_map(|m| m.hero)
         .filter(|h| guild.roster.contains(h))
         .collect();
-    // A run of five randoms never had a guild member to lose: it repeats.
-    let party_gone = members.is_empty() && last.party.iter().any(|m| m.hero.is_some());
+    // Five randoms never repeat, even when they were the last run (ADR-0042).
+    let party_gone = members.is_empty();
     if !can_enter || party_gone {
         return highest_cleared(game, guild);
     }

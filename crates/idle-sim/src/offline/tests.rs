@@ -1366,18 +1366,59 @@ fn repeat_last_falls_back_with_no_guild_member_left() {
     falls_back_then_resumes(game, WC);
 }
 
-// [SIM-042] Spec 03 reading (1), task 1.8.8: a run of five randoms had no guild
-// member to lose, it can run, so it repeats. Only a plan that cannot run falls
-// back.
+// Done (1.8.10) [SIM-042] ADR-0042 option 1, ADR-0025 (2c): a last run with no
+// guild member falls back like one whose members have all left, whether it was
+// picked by hand or written by the 1.8.2-1.8.7 plan (the record cannot say, and
+// such a save loads as it was). The window plays the fallback party, not five
+// randoms, so the roster gains from it and the plan stops feeding itself.
 #[test]
-fn repeat_last_keeps_a_run_of_five_randoms() {
+fn repeat_last_falls_back_from_a_run_of_five_randoms() {
     let mut game = last_ran(74, &[RFC, WC], RFC);
     ran_with(&mut game, &[]);
+    let saved = reloaded(&game, |_, _| {});
+    assert_falls_back(&game, WC);
+    assert_falls_back(&saved, WC);
+    let Some(Command::StartRun { guild_members, .. }) = plan_command(&game) else {
+        panic!("a plan");
+    };
+    assert!(guild_members.contains(&HeroId(1)), "not five randoms");
+
+    let before = game.state.guild.as_ref().unwrap().history.len();
+    let report = simulate(&mut game, SPAN, OfflineConfig::default());
+    assert!(report.runs > 0, "{report:?}");
+    assert!(!report.heroes.is_empty(), "{report:?}");
+    let ran = &game.state.guild.as_ref().unwrap().history[before..];
+    assert!(!ran.is_empty());
+    assert!(
+        ran.iter().all(|r| r.party.iter().any(|m| m.hero.is_some())),
+        "no run of five randoms"
+    );
+
+    falls_back_then_resumes(saved, WC);
+}
+
+// Done (1.8.10) [SIM-042] [SIM-060] ADR-0042 option 1: the same last run with
+// nothing cleared names nothing. No run starts, the window passes in the hub
+// (ADR-0042's stated cost) and the setting stays. A run with a member is then
+// what the plan repeats.
+#[test]
+fn a_run_of_five_randoms_with_nothing_cleared_starts_no_run() {
+    let mut game = last_ran(76, &[], RFC);
+    ran_with(&mut game, &[]);
+    game.state.progress.cleared.clear();
+    assert_eq!(plan_command(&game), None);
+
+    let report = simulate(&mut game, SPAN, OfflineConfig::default());
+    assert_eq!((report.runs, report.simulated_ticks), (0, SPAN));
+    assert!(game.state.run.is_none());
+    assert_eq!(game.state.settings.offline_plan, OfflinePlan::RepeatLast);
+
+    ran_with(&mut game, &[HeroId(1)]);
     assert_eq!(
         plan_command(&game),
         Some(Command::StartRun {
             dungeon: dungeon_id(RFC),
-            guild_members: vec![],
+            guild_members: vec![HeroId(1)],
             modifiers: vec![],
         })
     );
