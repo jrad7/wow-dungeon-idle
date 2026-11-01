@@ -2035,7 +2035,7 @@ fn a_raise_that_leaves_no_stale_until_announces_nothing() {
     };
 
     let (mut game, s1) = start();
-    let events = beat_at(&mut game, Tick(s1.0 + 200));
+    let events = win_at(&mut game, Tick(s1.0 + 200));
     assert!(
         events
             .iter()
@@ -2043,6 +2043,13 @@ fn a_raise_that_leaves_no_stale_until_announces_nothing() {
         "the win raises it"
     );
     assert!(refreshed(&events).is_empty(), "a win's raise");
+    game.drain_events();
+    let s2 = fight_dummy(&mut game);
+    let said = game.drain_events().into_iter().find_map(|e| match e.kind {
+        EventKind::AuraApplied { aura, until, .. } if aura == "aura:test.run_timed" => until,
+        _ => None,
+    });
+    assert_eq!(said, Some(Tick(s2.0 + 90)), "the next fight carries it");
 
     let (mut game, s1) = start();
     act_at(
@@ -2062,6 +2069,121 @@ fn a_raise_that_leaves_no_stale_until_announces_nothing() {
         "raised on the tick it died"
     );
     assert!(refreshed(&events).is_empty(), "nothing moved");
+}
+
+// Review of 1.4.12: `[SIM-050]`, spec 04 §3.9. One event per timed aura, in
+// aura order, each with its own stacks and time.
+#[test]
+fn a_raise_announces_each_timed_aura_with_its_stacks() {
+    let db = db();
+    let key = |id: &str| db.key(&AuraId::new(id).unwrap()).unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_member(&db, run, 0, key("aura:test.run_timed_stacks"), 3, now);
+    modifiers::add_member(&db, run, 0, key("aura:test.run_timed"), 1, now);
+    let s1 = fight_dummy(&mut game);
+    die_at(&mut game, 0, Tick(s1.0 + 10));
+    game.drain_events();
+    let raised = Tick(s1.0 + 60);
+    act_at(
+        &mut game,
+        &idle_content::abilities::Effect::Resurrect {
+            hp_bp: 5000,
+            resource_bp: 0,
+        },
+        0,
+        raised,
+    );
+    assert_eq!(
+        refreshed(&game.drain_events()),
+        [
+            (
+                raised,
+                0,
+                "aura:test.run_timed_stacks",
+                false,
+                3,
+                Some(Tick(s1.0 + 90))
+            ),
+            (
+                raised,
+                0,
+                "aura:test.run_timed",
+                false,
+                1,
+                Some(Tick(s1.0 + 150))
+            ),
+        ]
+    );
+}
+
+// Review of 1.4.12: `[SIM-050]`, ADR-0007. A reader of the log alone takes
+// `source`, `stacks` and `until` from each `AuraApplied` and `AuraRefreshed`
+// (a re-application does replace the source, `[ABIL-021]`), and after a raise
+// holds what the aura really has: the source stays the one whose power and
+// threat its periodic keeps using.
+#[test]
+fn a_raise_leaves_a_reader_of_the_log_with_what_the_aura_has() {
+    let db = db();
+    let timed = db
+        .key(&AuraId::new("aura:test.run_timed").unwrap())
+        .unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_member(&db, run, 0, timed, 1, now);
+    let s1 = fight_dummy(&mut game);
+    // Slot 1 refreshes it on the party, so slot 0's instance has a source.
+    act_at(
+        &mut game,
+        &idle_content::abilities::Effect::ApplyAura {
+            aura: AuraId::new("aura:test.run_timed").unwrap(),
+            stacks: 1,
+            duration_override_ticks: None,
+            on: idle_content::abilities::Who::AllAllies,
+        },
+        1,
+        Tick(s1.0 + 5),
+    );
+    die_at(&mut game, 0, Tick(s1.0 + 10));
+    act_at(
+        &mut game,
+        &idle_content::abilities::Effect::Resurrect {
+            hp_bp: 5000,
+            resource_bp: 0,
+        },
+        0,
+        Tick(s1.0 + 60),
+    );
+
+    let mut read = None;
+    for e in game.drain_events() {
+        match e.kind {
+            EventKind::AuraApplied {
+                target,
+                aura,
+                source,
+                stacks,
+                until,
+            }
+            | EventKind::AuraRefreshed {
+                target,
+                aura,
+                source,
+                stacks,
+                until,
+            } if target.0 == 0 && aura == "aura:test.run_timed" => {
+                read = Some((source, stacks, until));
+            }
+            _ => {}
+        }
+    }
+    let auras = &fighting(&game).units[0].auras;
+    let inst = auras.iter().find(|a| a.def == timed).expect("held");
+    assert_eq!(inst.source, Some(crate::state::UnitId(1)), "slot 1's");
+    assert_eq!(inst.expires_at, Some(Tick(s1.0 + 155)), "5 + 100 + 50");
+    assert_eq!(read, Some((inst.source, inst.stacks, inst.expires_at)));
 }
 
 // Task 1.4.11, ADR-0034: a hero the win leaves dead (between the packs of a

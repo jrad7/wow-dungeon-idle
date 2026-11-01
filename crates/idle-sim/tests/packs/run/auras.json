@@ -96,6 +96,15 @@
       "duration_ticks": 100
     },
     {
+      "id": "aura:test.run_timed_stacks",
+      "name": "Run Timed Stacks",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "duration_ticks": 40,
+      "max_stacks": 3
+    },
+    {
       "id": "aura:test.run_timed_expire",
       "name": "Run Timed Expire",
       "kind": "buff",

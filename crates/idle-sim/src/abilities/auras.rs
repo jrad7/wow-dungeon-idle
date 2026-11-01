@@ -475,9 +475,11 @@ pub(crate) fn clear_combat(ctx: &mut EffectCtx<'_>, target: UnitId) {
 ///
 /// Returns one `AuraRefreshed` per timed aura whose `expires_at` moved, so a
 /// caller that raises a unit mid-fight can put the new `until` in the log
-/// after `UnitResurrected` (`[SIM-050]`, task 1.4.12). `source` is `None`:
-/// nobody applied it, as in [`mirror`]. A periodic or a trigger time that
-/// moved is on no event, so an aura with no `expires_at` has nothing to say.
+/// after `UnitResurrected` (`[SIM-050]`, task 1.4.12). `source` is the one the
+/// instance keeps: a re-application's `AuraRefreshed` replaces it
+/// (`[ABIL-021]`), so `None` here would read as losing it. A periodic or a
+/// trigger time that moved is on no event, so an aura with no `expires_at` has
+/// nothing to say.
 pub(crate) fn thaw_raised(content: &ContentDb, unit: &mut Unit, now: Tick) -> Vec<EventKind> {
     let mut moved = Vec::new();
     let Some(since) = unit.down_since.take() else {
@@ -494,7 +496,7 @@ pub(crate) fn thaw_raised(content: &ContentDb, unit: &mut Unit, now: Tick) -> Ve
             moved.push(EventKind::AuraRefreshed {
                 target,
                 aura: aura_id(content, inst.def),
-                source: None,
+                source: inst.source,
                 stacks: inst.stacks,
                 until: inst.expires_at,
             });
