@@ -191,8 +191,10 @@ run, guild, progression, loot, policy, offline, save).
 - `stats` (task 1.3.1) — spec 04 §3.1–§3.3. `StatBlock` (seven stats plus
   derived `speed_bp`), `StatAdds` (flat adds plus spirit `regen_bp`).
   `conversion_group(content, spec)` (spec id beats class, `[COMBAT-010]`),
-  `convert_item(item, group, table)` (the only raw-stat conversion; every
-  rate per 100 of its source, each term truncated, `[COMBAT-011]`),
+  `convert_item(item, group, table, ranged_basic)` (the only raw-stat
+  conversion; every rate per 100 of its source, each term truncated,
+  `[COMBAT-011]`; a ranged-slot item's DPS feeds AP only when `ranged_basic`,
+  ADR-0041), `basic_attack_is_ranged(content, spec)`,
   `gear(content, spec, items)`, `class_base(class, level)`,
   `creature_base(creature, level)` (authored stats, never scaled; ADR-0011),
   `compose(base, gear, modifiers, tuning)` (adds before multipliers, one
@@ -425,8 +427,8 @@ run, guild, progression, loot, policy, offline, save).
   grid, carry, cap).
 - `loot::gear` (task 1.6.1) — spec 08 §3.4, §3.6. `fits`/`can_equip`
   (slot, level, armor/weapon proficiency, class mask; no bank checks),
-  `score` (converted stats · `stat_weights` + ilvl × `ilvl_weight`,
-  `[PROG-040]`), `roll_random_gear` (starter kit per `starter_slots`:
+  `score` (converted stats, ADR-0041's ranged-slot rule included,
+  · `stat_weights` + ilvl × `ilvl_weight`, `[PROG-040]`), `roll_random_gear` (starter kit per `starter_slots`:
   weapons always, else one `hero_gen` fill roll; best score among the
   band's lowest quality tier, Rare/Epic upgrade their first
   `rarity_gear_upgrade_slots` slots that have a higher tier one tier up;

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-01T23:03:43Z",
+  "generated": "2026-11-01T23:32:00Z",
   "content": {
     "pack": "base",
     "version": 1,
@@ -18,39 +18,39 @@
   },
   "wipe_by_node": {},
   "run_ticks": {
-    "p10": 2749,
-    "p50": 3116,
-    "p90": 3832,
-    "mean": 3218.508
+    "p10": 2826,
+    "p50": 3243,
+    "p90": 3986,
+    "mean": 3336.154
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 3893,
-      "healer": 2854,
-      "tank": 3252
+      "dps": 4071,
+      "healer": 3049,
+      "tank": 2878
     },
     "by_spec": {
-      "spec:druid.balance": 159,
-      "spec:druid.feral": 615,
-      "spec:druid.restoration": 1246,
-      "spec:hunter.marksmanship": 870,
-      "spec:mage.fire": 294,
-      "spec:priest.holy": 279,
-      "spec:priest.shadow": 183,
-      "spec:rogue.combat": 818,
-      "spec:shaman.enhancement": 727,
-      "spec:shaman.restoration": 1328,
-      "spec:warlock.affliction": 174,
-      "spec:warrior.fury": 665,
-      "spec:warrior.protection": 2637
+      "spec:druid.balance": 180,
+      "spec:druid.feral": 665,
+      "spec:druid.restoration": 1326,
+      "spec:hunter.marksmanship": 952,
+      "spec:mage.fire": 319,
+      "spec:priest.holy": 302,
+      "spec:priest.shadow": 208,
+      "spec:rogue.combat": 787,
+      "spec:shaman.enhancement": 766,
+      "spec:shaman.restoration": 1420,
+      "spec:warlock.affliction": 200,
+      "spec:warrior.fury": 655,
+      "spec:warrior.protection": 2212
     }
   },
   "healing_share_bp": {
     "by_spec": {
-      "spec:druid.restoration": 1432,
-      "spec:priest.holy": 1837,
-      "spec:priest.shadow": 6060,
-      "spec:shaman.restoration": 670
+      "spec:druid.restoration": 1514,
+      "spec:priest.holy": 1990,
+      "spec:priest.shadow": 5825,
+      "spec:shaman.restoration": 669
     }
   },
   "deaths_per_run": {
@@ -88,5 +88,5 @@
     }
   },
   "xp_per_run_mean": 17887.599,
-  "elapsed_wall_ms": 2181
+  "elapsed_wall_ms": 2757
 }

@@ -129,7 +129,12 @@ pub(crate) fn score(content: &ContentDb, item: &ItemDef, spec: SpecKey, level: u
     let Some(group) = stats::conversion_group(content, spec) else {
         return 0;
     };
-    let a = stats::convert_item(item, group, &content.tuning().stat_conversion);
+    let a = stats::convert_item(
+        item,
+        group,
+        &content.tuning().stat_conversion,
+        stats::basic_attack_is_ranged(content, spec),
+    );
     let w = &content.get(spec).stat_weights;
     let terms = [
         (a.health, w.health),

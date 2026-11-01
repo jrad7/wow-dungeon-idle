@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-01T23:03:38Z",
+  "generated": "2026-11-01T23:31:53Z",
   "content": {
     "pack": "base",
     "version": 1,
@@ -18,22 +18,22 @@
   },
   "wipe_by_node": {},
   "run_ticks": {
-    "p10": 2067,
-    "p50": 2135,
-    "p90": 2595,
-    "mean": 2254.709
+    "p10": 2083,
+    "p50": 2158,
+    "p90": 2611,
+    "mean": 2273.857
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 9533,
-      "healer": 466
+      "dps": 9524,
+      "healer": 475
     },
     "by_spec": {
-      "spec:hunter.marksmanship": 5612,
-      "spec:mage.fire": 828,
-      "spec:priest.holy": 466,
-      "spec:rogue.combat": 2631,
-      "spec:warrior.fury": 461
+      "spec:hunter.marksmanship": 5750,
+      "spec:mage.fire": 855,
+      "spec:priest.holy": 475,
+      "spec:rogue.combat": 2368,
+      "spec:warrior.fury": 549
     }
   },
   "healing_share_bp": {
@@ -76,5 +76,5 @@
     }
   },
   "xp_per_run_mean": 55302.526,
-  "elapsed_wall_ms": 1504
+  "elapsed_wall_ms": 1562
 }

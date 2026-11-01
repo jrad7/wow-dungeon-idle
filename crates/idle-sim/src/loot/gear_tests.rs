@@ -79,6 +79,42 @@ fn score_follows_weights() {
     );
 }
 
+// [PROG-040] ADR-0041: scoring follows conversion, so a ranged-slot weapon's
+// DPS is worth AP to a ranged attacker and nothing to a melee one, which
+// scores the bow on its Agility and item level alone.
+#[test]
+fn score_counts_ranged_slot_dps_only_for_a_ranged_basic_attack() {
+    let db = db();
+    let bow = db
+        .by_id(&ItemId::new("item:bracket_blue.l17.bow").unwrap())
+        .unwrap();
+    let plain = idle_content::progression::ItemDef {
+        raw: idle_content::progression::RawWowStats {
+            dps_x100: 0,
+            ..bow.raw.clone()
+        },
+        ..bow.clone()
+    };
+    let at = |id: &str, item| {
+        let spec = db.key(&SpecId::new(id).unwrap()).unwrap();
+        score(&db, item, spec, 20)
+    };
+    assert_eq!(
+        at("spec:rogue.combat", bow),
+        at("spec:rogue.combat", &plain),
+        "the DPS adds nothing for a melee attacker"
+    );
+    assert_eq!(
+        at("spec:warrior.protection", bow),
+        at("spec:warrior.protection", &plain)
+    );
+    assert!(at("spec:rogue.combat", bow) > 0, "still worth wearing");
+    assert!(
+        at("spec:hunter.marksmanship", bow) > at("spec:hunter.marksmanship", &plain),
+        "the DPS adds AP for a ranged attacker"
+    );
+}
+
 // [PROG-040] (review of 1.6.1) `score()` is 0 for an item the hero cannot
 // equip: mail on a mage, an axe a mage cannot wield, a robe above its level.
 #[test]

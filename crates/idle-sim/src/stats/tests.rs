@@ -2,8 +2,8 @@
 
 use idle_content::abilities::Modifier;
 use idle_content::common::{BaseStats, Stat};
-use idle_content::id::kind;
-use idle_content::progression::{ItemDef, RawWowStats};
+use idle_content::id::{ItemId, kind};
+use idle_content::progression::{ItemDef, RawWowStats, SlotKind};
 use idle_content::tuning::{CombatTuning, ConversionGroup};
 use idle_content::{ClassDef, ContentDb, CreatureDef};
 
@@ -57,14 +57,19 @@ fn conversion_worked_examples() {
         spirit: 50,
         ..Default::default()
     };
-    let warrior = convert_item(&item(&db, raw.clone()), group(&db, "melee_str"), table);
+    let warrior = convert_item(
+        &item(&db, raw.clone()),
+        group(&db, "melee_str"),
+        table,
+        false,
+    );
     assert_eq!(warrior.attack_power, 20, "10 Str * 2");
     assert_eq!(warrior.health, 70, "7 Sta * 10");
     assert_eq!(warrior.crit_bp, 5, "20 Agi * 25 / 100");
     assert_eq!(warrior.armor, 0, "20 Agi * 2 / 100 truncates to 0");
     assert_eq!(warrior.resource_max, 0, "melee_str has no int_to_mana");
 
-    let mage = convert_item(&item(&db, raw), group(&db, "caster"), table);
+    let mage = convert_item(&item(&db, raw), group(&db, "caster"), table, false);
     assert_eq!(mage.resource_max, 60, "4 Int * 15");
     assert_eq!(mage.spell_power, 4, "4 Int * 1");
     assert_eq!(mage.regen_bp, 2, "50 Spi * 4 / 100");
@@ -88,7 +93,7 @@ fn conversion_item_rates() {
         hp5: 3,
         ..Default::default()
     };
-    let adds = convert_item(&item(&db, raw), group(&db, "healer"), table);
+    let adds = convert_item(&item(&db, raw), group(&db, "healer"), table, false);
     assert_eq!(adds.attack_power, 126, "900 * 1400 / 10000");
     assert_eq!(adds.spell_power, 5 + 18, "5 SP + 33 * 55 / 100");
     assert_eq!(adds.armor, 120);
@@ -109,6 +114,84 @@ fn conversion_item_rates() {
             ..Default::default()
         }
     );
+}
+
+// [COMBAT-011] ADR-0041: a ranged-slot item's DPS feeds AP only for a unit
+// whose basic attack is `ranged`; its other stats always count, and a
+// melee-slot weapon's DPS counts for everyone.
+#[test]
+fn ranged_slot_dps_feeds_ap_only_for_a_ranged_basic_attack() {
+    let db = content();
+    let bow = db
+        .by_id(&ItemId::new("item:bracket_blue.l17.bow").unwrap())
+        .unwrap();
+    assert_eq!((bow.raw.dps_x100, bow.raw.agi), (945, 9));
+    let ap = |id: &str| gear(&db, spec(&db, id), [bow]).attack_power;
+    assert_eq!(
+        ap("spec:hunter.marksmanship"),
+        9 + 132,
+        "Agi + 945 * 1400 / 10000"
+    );
+    assert_eq!(ap("spec:rogue.combat"), 9, "the Agi only");
+    assert_eq!(
+        ap("spec:warrior.protection"),
+        0,
+        "melee_str has no agi_to_ap"
+    );
+    assert_eq!(
+        gear(&db, spec(&db, "spec:warrior.protection"), [bow]).crit_bp,
+        2,
+        "the bow's other stats still count: 9 Agi * 25 / 100"
+    );
+
+    let table = &db.tuning().stat_conversion;
+    let raw = RawWowStats {
+        dps_x100: 900,
+        ..Default::default()
+    };
+    let mut weapon = item(&db, raw);
+    let melee = group(&db, "melee_str");
+    weapon.slot_kind = SlotKind::Ranged;
+    assert_eq!(convert_item(&weapon, melee, table, false).attack_power, 0);
+    assert_eq!(convert_item(&weapon, melee, table, true).attack_power, 126);
+    for kind in [SlotKind::OneHand, SlotKind::MainHandOnly, SlotKind::TwoHand] {
+        weapon.slot_kind = kind;
+        assert_eq!(convert_item(&weapon, melee, table, false).attack_power, 126);
+    }
+}
+
+// ADR-0041: "ranged" reads the kind of the basic attack's damage, and a
+// spec's override (Feral's claw) is the attack that counts. The ability
+// tag has to agree, so the two cannot drift apart in content.
+#[test]
+fn basic_attack_is_ranged_reads_the_damage_kind() {
+    let db = content();
+    let mut ranged = Vec::new();
+    for (key, def) in db.table::<kind::Spec>().iter() {
+        let class = db.get(db.spec_class(key));
+        let basic = def.basic_attack.as_ref().unwrap_or(&class.basic_attack);
+        let tagged = db
+            .by_id(basic)
+            .unwrap()
+            .tags
+            .iter()
+            .any(|t| t.as_str() == "ranged");
+        assert_eq!(basic_attack_is_ranged(&db, key), tagged, "{}", def.id);
+        if tagged {
+            ranged.push(class.id.as_str());
+        }
+    }
+    ranged.dedup();
+    assert_eq!(
+        ranged,
+        [
+            "class:hunter",
+            "class:mage",
+            "class:priest",
+            "class:warlock"
+        ]
+    );
+    assert!(!basic_attack_is_ranged(&db, spec(&db, "spec:druid.feral")));
 }
 
 // [COMBAT-010] A spec-id match wins over a class match; otherwise the
