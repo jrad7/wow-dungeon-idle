@@ -242,6 +242,7 @@ fn deadmines_sneed_sequence_and_cookie_epilogue() {
     assert_eq!((cookie, cookie + 1), (clear + 1, dm.segments.len() - 1));
 
     let mut game = at_boss(7, 25, DM, "pack:dm.vancleef");
+    let mut events = Vec::new();
     let mut ticks = 0;
     while !(phase(&game) == RunPhase::InCombat
         && game.state.run.as_ref().unwrap().segment_index == u16::try_from(cookie).unwrap())
@@ -254,6 +255,7 @@ fn deadmines_sneed_sequence_and_cookie_epilogue() {
             assert!(c.units.iter().all(|u| u.team == Team::Party || u.alive()));
         }
         ticks += 1;
+        events.extend(game.drain_events());
         assert!(ticks < 2000, "never reached Cookie");
     }
     assert!(game.state.run.as_ref().unwrap().cleared);
@@ -281,4 +283,28 @@ fn deadmines_sneed_sequence_and_cookie_epilogue() {
         r.outcome
     );
     assert!(r.cleared);
+    // ADR-0021 reading 2 (review 1.5.6): the epilogue wipe keeps
+    // `clear_guild_xp` and the streak +1, the chest rolled at VanCleef is
+    // in the bank, and there is no invite.
+    assert_eq!(r.guild_xp, u64::from(dm.clear_guild_xp));
+    assert_eq!(guild.xp, u64::from(dm.clear_guild_xp));
+    assert_eq!(guild.streaks[&DungeonId::new(DM).unwrap()], 1);
+    assert!(game.pending_choice().is_none(), "no invite after a wipe");
+    let chest: Vec<_> = events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::LootDropped {
+                item_instance,
+                from: crate::events::LootSource::Chest { table },
+                ..
+            } if *table == dm.clear_loot.as_str() => Some(*item_instance),
+            _ => None,
+        })
+        .collect();
+    assert!(!chest.is_empty(), "the clear chest dropped something");
+    assert!(
+        chest
+            .iter()
+            .all(|c| guild.bank.items.iter().any(|i| i.id == *c))
+    );
 }

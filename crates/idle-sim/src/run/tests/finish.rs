@@ -351,6 +351,19 @@ fn ending_after_the_clear_node_keeps_the_clear() {
             .iter()
             .any(|e| matches!(e.kind, EventKind::DungeonCleared { .. }))
     );
+    let chest = rfc_def(&game).clear_loot.as_str().to_owned();
+    let drops: Vec<_> = events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::LootDropped {
+                item_instance,
+                from: LootSource::Chest { table },
+                ..
+            } if *table == chest => Some(*item_instance),
+            _ => None,
+        })
+        .collect();
+    assert!(!drops.is_empty(), "the chest dropped something");
     assert_eq!(game.apply(Command::AbandonRun), Ok(()));
     let guild = game.state.guild.as_ref().unwrap();
     let r = guild.history.last().unwrap();
@@ -358,6 +371,72 @@ fn ending_after_the_clear_node_keeps_the_clear() {
     assert!(r.cleared);
     assert_eq!(guild.xp, u64::from(rfc_def(&game).clear_guild_xp));
     assert_eq!(guild.streaks[&rfc], 1);
+    // The chest rolled at the clear node reaches the bank; no invite.
+    let bank: Vec<_> = guild.bank.items.iter().map(|i| i.id).collect();
+    assert!(drops.iter().all(|d| bank.contains(d)));
+    assert!(
+        game.pending_choice().is_none(),
+        "no invite after an abandon"
+    );
+}
+
+// Review 1.5.6: [RUN-015] ADR-0021, spec 06 §3.4: the clear pays when the
+// run *leaves* its clear node, after the boss fight and its boon offer.
+// Abandoning while that offer waits is not a clear: no `DungeonCleared`,
+// no chest, `wipe_guild_xp`, the streak reset.
+#[test]
+fn abandon_at_the_clear_bosss_offer_is_not_a_clear() {
+    let mut game = started(9, 13);
+    game.state.settings.auto_pick = false;
+    let rfc = DungeonId::new(RFC).unwrap();
+    game.state
+        .guild
+        .as_mut()
+        .unwrap()
+        .streaks
+        .insert(rfc.clone(), 2);
+    let clear = super::super::finish::clear_index(rfc_def(&game)).unwrap();
+    let mut events = Vec::new();
+    let mut ticks = 0;
+    loop {
+        let run = game.state.run.as_ref().unwrap();
+        if run.segment_index == clear && run.offer.is_some() && game.pending_choice().is_some() {
+            break;
+        }
+        assert!(
+            !run.cleared && ticks < 20_000,
+            "never reached the clear boss's offer"
+        );
+        if game.pending_choice().is_some() {
+            // An earlier choice: let the default policy answer it.
+            game.state.settings.auto_pick = true;
+            game.tick();
+            game.state.settings.auto_pick = false;
+        } else {
+            if phase(&game) == RunPhase::InCombat {
+                win_killing_all(&mut game);
+            }
+            game.tick();
+        }
+        events.extend(game.drain_events());
+        ticks += 1;
+    }
+    assert_eq!(game.apply(Command::AbandonRun), Ok(()));
+    events.extend(game.drain_events());
+    assert!(
+        !events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::DungeonCleared { .. }))
+    );
+    let chest = rfc_def(&game).clear_loot.as_str().to_owned();
+    assert!(!events.iter().any(|e| matches!(&e.kind,
+        EventKind::LootDropped { from: LootSource::Chest { table }, .. } if *table == chest)));
+    let guild = game.state.guild.as_ref().unwrap();
+    let r = guild.history.last().unwrap();
+    assert_eq!(r.outcome, RunOutcome::Abandoned);
+    assert!(!r.cleared);
+    assert_eq!(guild.xp, u64::from(rfc_def(&game).wipe_guild_xp));
+    assert_eq!(guild.streaks[&rfc], 0);
 }
 
 // Done (1.5.4): [RUN-020] [GUILD-030] [GUILD-005] [GUILD-006] Every
