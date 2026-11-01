@@ -304,7 +304,8 @@ pub enum EventKind {
         talent: String,
         tier: u8,
     },
-    /// An item went into the run's loot bag (spec 08 §3.7).
+    /// An item went into the run's loot bag (spec 08 §3.7). A consumable
+    /// does not: `ConsumableUsed`.
     LootDropped {
         item_instance: ItemInstanceId,
         /// The item's content id.
@@ -388,6 +389,15 @@ pub enum EventKind {
         delta: i64,
         hp: u32,
         hp_max: u32,
+    },
+    /// A consumable dropped and was used at once (ADR-0036 (z), spec 08
+    /// §3.7): its `on_use_aura` follows as `RunAuraApplied`, once per item of
+    /// `count`. No item instance: it is not bagged.
+    ConsumableUsed {
+        /// The item's content id.
+        item: String,
+        count: u16,
+        from: LootSource,
     },
     /// A vendor sale: `price` paid from the run's coin; the item's
     /// `on_use_aura` follows as `RunAuraApplied` (ADR-0027, no item

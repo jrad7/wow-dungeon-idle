@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-01T05:24:45Z",
+  "generated": "2026-11-01T16:42:12Z",
   "content": {
     "pack": "base",
     "version": 1,
@@ -18,23 +18,23 @@
   },
   "wipe_by_node": {},
   "run_ticks": {
-    "p10": 2025,
-    "p50": 2105,
-    "p90": 2399,
-    "mean": 2166.629
+    "p10": 2024,
+    "p50": 2103,
+    "p90": 2397,
+    "mean": 2164.785
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 6894,
-      "healer": 433,
-      "tank": 2671
+      "dps": 6889,
+      "healer": 434,
+      "tank": 2676
     },
     "by_spec": {
-      "spec:hunter.marksmanship": 4334,
-      "spec:mage.fire": 800,
-      "spec:priest.holy": 433,
-      "spec:rogue.combat": 1759,
-      "spec:warrior.protection": 2671
+      "spec:hunter.marksmanship": 4333,
+      "spec:mage.fire": 801,
+      "spec:priest.holy": 434,
+      "spec:rogue.combat": 1754,
+      "spec:warrior.protection": 2676
     }
   },
   "healing_share_bp": {
@@ -70,13 +70,12 @@
     "boon:well_rested": 1125
   },
   "loot_per_run": {
-    "items_mean": 5.525,
+    "items_mean": 5.0,
     "gold_copper_mean": 9895.341,
     "by_quality": {
-      "common": 0.525,
       "uncommon": 5.0
     }
   },
   "xp_per_run_mean": 55547.205,
-  "elapsed_wall_ms": 1411
+  "elapsed_wall_ms": 1312
 }

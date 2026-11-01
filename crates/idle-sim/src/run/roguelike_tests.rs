@@ -8,8 +8,10 @@ use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
 use idle_content::ContentDb;
-use idle_content::id::{AuraId, BoonId, DungeonId, EventId, SpecId};
+use idle_content::common::ChoiceKind;
+use idle_content::id::{AuraId, BoonId, DungeonId, EventId, ItemId, LootId, SpecId};
 use idle_content::key::BoonKey;
+use idle_content::policy::{PolicyRule, Preference};
 use idle_content::run::BoonCategory;
 
 use super::{boons, events, modifiers};
@@ -18,7 +20,8 @@ use crate::combat::unit::{FightResult, Team, UnitState};
 use crate::events::{EventKind, LootSource, ResolvedBy};
 use crate::rng::Rng;
 use crate::state::{
-    BoonTaken, FightSite, OptionAction, PartyMember, RunOffer, RunPhase, Tick, Vitals,
+    BoonTaken, FightSite, KindPolicy, OptionAction, PartyMember, Policy, RunOffer, RunPhase, Tick,
+    Vitals,
 };
 
 const RFC: &str = "dungeon:ragefire_chasm";
@@ -685,6 +688,306 @@ fn a_vendor_elixir_is_used_on_purchase() {
             u.id
         );
     }
+}
+
+/// A game whose `Vendor` policy is `[first_option]`, with 5000 copper.
+fn first_option_buyer(seed: u64) -> Game {
+    let mut game = started(seed);
+    game.state.settings.policy = Policy {
+        kinds: vec![KindPolicy {
+            choice: ChoiceKind::Vendor,
+            rules: vec![PolicyRule {
+                when: None,
+                unless: None,
+                prefer: Preference::FirstOption,
+            }],
+        }],
+    };
+    game.state.run.as_mut().unwrap().gold_copper = 5_000;
+    game
+}
+
+/// Answers the open vendor as its policy would until it is left; returns
+/// what was bought, and the option list the last answer saw.
+fn shop(game: &mut Game) -> (Vec<(String, u64)>, Vec<crate::state::ChoiceOption>) {
+    let mut bought = Vec::new();
+    let mut last = Vec::new();
+    let mut guard = 0;
+    while let Some(choice) = game.pending_choice().cloned() {
+        if choice.kind != ChoiceKind::Vendor {
+            break;
+        }
+        last = choice.options;
+        let option = crate::policy::decision(&game.content, &game.state).unwrap();
+        crate::policy::resolve(&mut game.ctx(), option, None, ResolvedBy::Player);
+        bought.extend(
+            game.drain_events()
+                .into_iter()
+                .filter_map(|e| match e.kind {
+                    EventKind::ItemBought { item, price } => Some((item, price)),
+                    _ => None,
+                }),
+        );
+        guard += 1;
+        assert!(guard < 20, "the vendor never closes");
+    }
+    (bought, last)
+}
+
+/// One roll of `table` into the run, with no multipliers.
+fn roll(game: &mut Game, table: &str, from: &LootSource) -> u64 {
+    let key = game.content.key(&LootId::new(table).unwrap()).unwrap();
+    super::rewards::drop_table(&mut game.ctx(), key, 10_000, 10_000, from)
+}
+
+/// Walks to the next fight, answering choices as the default policy would.
+fn to_next_fight(game: &mut Game) {
+    let mut guard = 0;
+    while phase(game) != RunPhase::InCombat {
+        game.tick();
+        answer_all(game);
+        guard += 1;
+        assert!(guard < 100_000, "no fight");
+    }
+}
+
+/// Stacks of `aura` on each party unit of the fight in progress.
+fn stacks_on_party(game: &Game, aura: &str) -> Vec<u8> {
+    let key = game.content.key(&AuraId::new(aura).unwrap()).unwrap();
+    let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+    combat
+        .units
+        .iter()
+        .filter(|u| u.team == Team::Party)
+        .map(|u| {
+            u.auras
+                .iter()
+                .find(|a| a.def == key)
+                .map_or(0, |a| a.stacks)
+        })
+        .collect()
+}
+
+// [RUN-013] ADR-0036 (a), the Done case: a 5000-copper party with `Vendor:
+// [first_option]` buys Elixir of Minor Fortitude once and keeps 3500; the
+// item is greyed after the first purchase, so the policy leaves.
+#[test]
+fn a_first_option_vendor_buys_the_elixir_once_and_keeps_the_rest() {
+    let mut game = first_option_buyer(4);
+    trigger(&mut game, "event:test.fortitude_vendor");
+    answer(&mut game, 0);
+    game.drain_events();
+    let (bought, last) = shop(&mut game);
+    assert_eq!(
+        bought,
+        vec![("item:elixir_of_minor_fortitude".to_owned(), 1500)]
+    );
+    assert!(!last[0].enabled, "greyed after the purchase");
+    assert_eq!(last[0].facts.gold_cost_copper, Some(1500));
+    assert!(last[1].enabled, "Leave");
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!(run.gold_copper, 3_500);
+    assert_eq!(run.run_auras.len(), 1);
+    assert_eq!(run.run_auras[0].stacks, 1);
+    assert!(run.loot_bag.is_empty());
+}
+
+// [RUN-013] ADR-0036 (a) on the real stock: `first_option` goes on to the
+// next elixir it can pay for, each once, and never charges for a repeat.
+#[test]
+fn a_first_option_vendor_buys_each_goblin_elixir_at_most_once() {
+    let mut game = first_option_buyer(4);
+    trigger(&mut game, "event:goblin_vendor");
+    answer(&mut game, 0);
+    game.drain_events();
+    let (bought, last) = shop(&mut game);
+    let items: Vec<&str> = bought.iter().map(|(i, _)| i.as_str()).collect();
+    assert_eq!(
+        items,
+        [
+            "item:elixir_of_minor_fortitude",
+            "item:elixir_of_lions_strength",
+            "item:elixir_of_wisdom",
+        ]
+    );
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!(run.gold_copper, 500);
+    assert_eq!(run.run_auras.len(), 3);
+    let enabled: Vec<bool> = last.iter().map(|o| o.enabled).collect();
+    assert_eq!(enabled, [false, false, false, false, true], "then Leave");
+}
+
+// [RUN-013] ADR-0036 (a): a greyed item is not sold even if asked for, e.g.
+// through a vendor choice a save kept from before the rule.
+#[test]
+fn a_greyed_elixir_is_not_sold_when_answered_anyway() {
+    let mut game = first_option_buyer(4);
+    trigger(&mut game, "event:test.fortitude_vendor");
+    answer(&mut game, 0);
+    answer(&mut game, 0);
+    game.drain_events();
+    crate::policy::resolve(&mut game.ctx(), 0, None, ResolvedBy::Player);
+    let events = game.drain_events();
+    assert!(
+        !events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::ItemBought { .. })),
+        "{events:?}"
+    );
+    assert_eq!(game.state.run.as_ref().unwrap().gold_copper, 3_500);
+    assert!(game.pending_choice().is_some(), "the vendor asks again");
+}
+
+// [RUN-013] ADR-0036 (a): the grey-out reads the run's own list, at
+// `max_stacks`, under `refresh` and `ignore` only. A stack rule that adds
+// stays on sale, as the ADR words it.
+#[test]
+fn only_refresh_and_ignore_at_max_stacks_grey_a_stock_item() {
+    let mut game = started(4);
+    let db = game.content.clone();
+    let held = |game: &Game, item: &str| {
+        events::already_held(
+            &db,
+            game.state.run.as_ref().unwrap(),
+            &ItemId::new(item).unwrap(),
+        )
+    };
+    let aura = |id: &str| db.key(&AuraId::new(id).unwrap()).unwrap();
+    for (item, id) in [
+        ("item:elixir_of_wisdom", "aura:consumable.elixir_of_wisdom"),
+        ("item:test.tincture", "aura:test.tincture"),
+    ] {
+        assert!(!held(&game, item), "{item} before");
+        let run = game.state.run.as_mut().unwrap();
+        modifiers::add_run(&db, run, aura(id), 1, Tick(0));
+        assert!(held(&game, item), "{item} after");
+    }
+    for _ in 0..4 {
+        let run = game.state.run.as_mut().unwrap();
+        modifiers::add_run(&db, run, aura("aura:test.tonic"), 1, Tick(0));
+        assert!(!held(&game, "item:test.tonic"));
+    }
+    // A member's own list is not the run's.
+    let fortitude = "aura:consumable.elixir_of_minor_fortitude";
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_member(&db, run, 0, aura(fortitude), 1, Tick(0));
+    assert!(!held(&game, "item:elixir_of_minor_fortitude"));
+}
+
+// [RUN-013] ADR-0036 (z), the Done case: a looted elixir is a party run aura
+// and adds nothing to the bag, takes no item id, and every member carries it
+// into the next fight. Base content's own chest table always drops one.
+#[test]
+fn a_looted_elixir_is_a_party_run_aura_and_never_bagged() {
+    let mut game = started(4);
+    let next_item = game.state.ids.next_item;
+    let from = LootSource::Event {
+        table: "loot:event.suspicious_chest".to_owned(),
+    };
+    let coin = roll(&mut game, "loot:event.suspicious_chest", &from);
+    assert!(coin > 0, "the chest's coin is unchanged");
+    let events = game.drain_events();
+    assert!(
+        !events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::LootDropped { .. }))
+    );
+    let used: Vec<&str> = events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::ConsumableUsed {
+                item,
+                count: 1,
+                from: f,
+            } if *f == from => Some(item.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(used.len(), 1, "{events:?}");
+    let item = game.content.by_id(&ItemId::new(used[0]).unwrap()).unwrap();
+    let aura = item.on_use_aura.clone().unwrap();
+    assert!(events.iter().any(|e| matches!(&e.kind,
+        EventKind::RunAuraApplied { aura: a, slots }
+            if a == aura.as_str() && slots == &[0, 1, 2, 3, 4])));
+    let run = game.state.run.as_ref().unwrap();
+    assert!(run.loot_bag.is_empty());
+    assert_eq!(game.state.ids.next_item, next_item);
+    assert_eq!(run.run_auras.len(), 1);
+    assert_eq!(run.run_auras[0].aura, aura);
+    to_next_fight(&mut game);
+    assert_eq!(stacks_on_party(&game, aura.as_str()), [1, 1, 1, 1, 1]);
+}
+
+// [RUN-013] ADR-0036 (z), reading: a drop of `count` n is n uses, each
+// through the aura's stack rule, capped at `max_stacks`.
+#[test]
+fn a_looted_stack_of_consumables_is_used_once_per_item() {
+    let mut game = started(4);
+    let from = LootSource::Event {
+        table: "loot:test.tonic_pair".to_owned(),
+    };
+    roll(&mut game, "loot:test.tonic_pair", &from);
+    let events = game.drain_events();
+    assert!(events.iter().any(|e| matches!(&e.kind,
+        EventKind::ConsumableUsed { item, count: 2, .. } if item == "item:test.tonic")));
+    let applied = events
+        .iter()
+        .filter(|e| matches!(e.kind, EventKind::RunAuraApplied { .. }))
+        .count();
+    assert_eq!(applied, 2);
+    assert_eq!(game.state.run.as_ref().unwrap().run_auras[0].stacks, 2);
+    roll(&mut game, "loot:test.tonic_pair", &from);
+    assert_eq!(
+        game.state.run.as_ref().unwrap().run_auras[0].stacks,
+        3,
+        "max_stacks"
+    );
+}
+
+// [RUN-013] [ABIL-023] ADR-0036 (z): a won fight's loot reaches what the
+// fight left the party carrying, so a looted stack is not lost when the next
+// fight mirrors the carried instance (spec 04 §3.11). `rewards::system`
+// stores that state before it pays.
+#[test]
+fn a_consumable_looted_after_a_fight_acts_on_what_it_stored() {
+    let mut game = started(4);
+    let from = LootSource::Event {
+        table: "loot:test.tonic".to_owned(),
+    };
+    roll(&mut game, "loot:test.tonic", &from);
+    to_next_fight(&mut game);
+    assert_eq!(stacks_on_party(&game, "aura:test.tonic"), [1, 1, 1, 1, 1]);
+    win(&mut game);
+    let table = LootId::new("loot:test.tonic").unwrap();
+    game.state.run.as_mut().unwrap().pending_bonus_loot = Some(table);
+    game.tick();
+    answer_all(&mut game);
+    to_next_fight(&mut game);
+    assert_eq!(stacks_on_party(&game, "aura:test.tonic"), [2, 2, 2, 2, 2]);
+}
+
+// [RUN-013] [RUN-015] ADR-0036 (z), reading: a consumable with no later fight
+// to use it (the clear chest, a run's last drop) is still used, not banked:
+// the record counts no item and the run hands nothing to the bank.
+#[test]
+fn a_consumable_with_no_fight_left_is_used_and_not_banked() {
+    let mut game = started(4);
+    let from = LootSource::Chest {
+        table: "loot:test.tonic".to_owned(),
+    };
+    roll(&mut game, "loot:test.tonic", &from);
+    super::finish::settle(&mut game.ctx(), crate::state::RunOutcome::Cleared);
+    let events = game.drain_events();
+    assert!(events.iter().any(|e| matches!(&e.kind,
+        EventKind::ConsumableUsed { from: f, .. } if *f == from)));
+    let record = events
+        .iter()
+        .find_map(|e| match &e.kind {
+            EventKind::RunFinished { summary, .. } => Some(summary.clone()),
+            _ => None,
+        })
+        .expect("the run finished");
+    assert_eq!(record.loot_count, 0);
 }
 
 // [RUN-013] Option "Fight": the fight is an `Event` wipe site; its

@@ -105,6 +105,23 @@
       ]
     },
     {
+      "id": "event:test.fortitude_vendor",
+      "name": "One-Elixir Vendor",
+      "text": "Sells Elixir of Minor Fortitude only (ADR-0036).",
+      "options": [
+        {
+          "label": "Browse",
+          "outcomes": [ { "weight": 100, "do": [
+            { "vendor": { "stock": ["item:elixir_of_minor_fortitude"], "price_mult_bp": 10000 } }
+          ] } ]
+        },
+        {
+          "label": "Leave",
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        }
+      ]
+    },
+    {
       "id": "event:test.restore_shield",
       "name": "Restore Shield",
       "text": "Gives the run shield back to the first member without it.",

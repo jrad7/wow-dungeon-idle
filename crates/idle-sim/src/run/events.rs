@@ -12,6 +12,7 @@
 //! §3.6).
 
 use idle_content::ContentDb;
+use idle_content::abilities::StackRule;
 use idle_content::combat::TargetSelector;
 use idle_content::common::{ChoiceKind, Role};
 use idle_content::id::{AuraId, EventId, PackId};
@@ -295,10 +296,10 @@ fn act(ctx: &mut Ctx<'_>, event: &EventId, outcome: Outcome) -> bool {
     }
 }
 
-/// An `ApplyAura` outcome (or a vendor purchase's `on_use_aura`): the
-/// aura goes on the run's list (`party`/`run`) or on each member the
+/// An `ApplyAura` outcome (or a consumable's `on_use_aura`, bought or
+/// looted, ADR-0027, ADR-0036): the aura goes on the run's list (`party`/`run`) or on each member the
 /// selector picks, with `RunAuraApplied`.
-fn apply_aura(ctx: &mut Ctx<'_>, aura: &AuraId, scope: &OutcomeScope) {
+pub(crate) fn apply_aura(ctx: &mut Ctx<'_>, aura: &AuraId, scope: &OutcomeScope) {
     let content = ctx.content;
     let now = ctx.state.tick;
     let Some(key) = content.key(aura) else {
@@ -489,8 +490,30 @@ fn price(content: &ContentDb, item: &idle_content::id::ItemId, mult_bp: u32) -> 
     Some(u64::from(def.buy_price_copper) * u64::from(mult_bp) / u64::from(BP))
 }
 
+/// Whether buying `item` would waste its price (ADR-0036 (a)): the run's
+/// own list already holds its `on_use_aura` at `max_stacks` under a
+/// `refresh` or `ignore` rule.
+pub(crate) fn already_held(
+    content: &ContentDb,
+    run: &Run,
+    item: &idle_content::id::ItemId,
+) -> bool {
+    let Some(aura) = content.by_id(item).and_then(|d| d.on_use_aura.as_ref()) else {
+        return false;
+    };
+    let Some(def) = content.by_id(aura) else {
+        return false;
+    };
+    matches!(def.stack_rule, StackRule::Refresh | StackRule::Ignore)
+        && run
+            .run_auras
+            .iter()
+            .any(|a| &a.aura == aura && a.stacks >= def.max_stacks.max(1))
+}
+
 /// Asks a `Vendor` choice: one "buy" option per stock item, enabled while
-/// the run can pay, then Leave (spec 06 §4.7). Always pauses.
+/// the run can pay and the item is not [`already_held`], then Leave (spec
+/// 06 §4.7). Always pauses.
 fn vendor(ctx: &mut Ctx<'_>, stock: Vec<idle_content::id::ItemId>, price_mult_bp: u32) -> bool {
     let content = ctx.content;
     let Some(run) = ctx.state.run.as_mut() else {
@@ -504,7 +527,7 @@ fn vendor(ctx: &mut Ctx<'_>, stock: Vec<idle_content::id::ItemId>, price_mult_bp
                 label: content
                     .by_id(item)
                     .map_or_else(|| item.as_str().to_owned(), |d| d.name.clone()),
-                enabled: cost <= run.gold_copper,
+                enabled: cost <= run.gold_copper && !already_held(content, run, item),
                 facts: OptionFacts {
                     action: OptionAction::Take,
                     gold_cost_copper: Some(cost),
@@ -552,8 +575,8 @@ pub(crate) fn resolve_vendor(ctx: &mut Ctx<'_>, option: u8) -> bool {
     let Some(cost) = price(content, &item, price_mult_bp) else {
         return false;
     };
-    if cost > run.gold_copper {
-        // Validation rejects this; nothing is bought.
+    if cost > run.gold_copper || already_held(content, run, &item) {
+        // Validation rejects this (a greyed option); nothing is bought.
         return vendor(ctx, stock, price_mult_bp);
     }
     spend(ctx, cost);

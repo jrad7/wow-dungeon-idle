@@ -12,6 +12,27 @@
       "buy_price_copper": 200,
       "on_use_aura": "aura:mage.arcane_intellect",
       "notes": "Vendor stock for the event tests."
+    },
+    {
+      "id": "item:test.tonic",
+      "name": "Test Tonic",
+      "icon": "INV_Potion_97",
+      "quality": "common",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "max_stack": 5,
+      "on_use_aura": "aura:test.tonic",
+      "notes": "A consumable whose aura stacks (ADR-0036)."
+    },
+    {
+      "id": "item:test.tincture",
+      "name": "Test Tincture",
+      "icon": "INV_Potion_97",
+      "quality": "common",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "on_use_aura": "aura:test.tincture",
+      "notes": "A consumable whose aura ignores a repeat (ADR-0036)."
     }
   ]
 }

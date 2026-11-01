@@ -1344,6 +1344,15 @@ impl<W: Write> Session<W> {
             )),
             EventKind::GoldGained { amount } if full => Some(format!("  +{}", money(*amount))),
             EventKind::GoldSpent { amount } => Some(format!("spent {}", money(*amount))),
+            EventKind::ConsumableUsed { item, count, .. } => Some(format!(
+                "used: {}{}",
+                self.name(item),
+                if *count > 1 {
+                    format!(" x{count}")
+                } else {
+                    String::new()
+                },
+            )),
             EventKind::ItemBought { item, price, .. } => {
                 Some(format!("bought {} for {}", self.name(item), money(*price)))
             }

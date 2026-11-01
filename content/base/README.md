@@ -32,7 +32,8 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 - **Events** (task 1.10.2): the six of spec 06 §3.7 (`events.json`), all in
   RFC's event table. Their fights and loot live in `events/` (Mimic,
   Wandering Brute, Lurking Ambushers, placeholder stats near RFC elites);
-  the Goblin Merchant sells the four elixirs of `items/consumables.json`.
+  the Goblin Merchant sells the four elixirs of `items/consumables.json`, and
+  a chest or bonus table that drops one uses it at once (ADR-0036).
 - **Run modifiers** (task 1.10.2): Bolstering, Fortified (`enemies:
   non_bosses`), Tyrannical (`bosses`), Hasty, No Resurrection (`unlock:
   none`), Venomous and Enraged (`final_boss`), unlocked by WC and DM.

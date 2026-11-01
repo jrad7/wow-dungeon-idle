@@ -565,6 +565,11 @@ fn refs(kind: &EventKind) -> Refs {
                 r.units.push(*unit);
             }
         }
+        EventKind::ConsumableUsed { from, .. } => {
+            if let LootSource::Kill { unit, .. } = from {
+                r.units.push(*unit);
+            }
+        }
         EventKind::ItemEquipped { hero, item, .. }
         | EventKind::ItemUnequipped { hero, item, .. } => {
             r.heroes.push(*hero);

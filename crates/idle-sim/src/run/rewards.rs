@@ -4,6 +4,7 @@
 
 use idle_content::ContentDb;
 use idle_content::key::{CreatureKey, LootTableKey};
+use idle_content::run::OutcomeScope;
 
 use crate::Ctx;
 use crate::combat::unit::{Combat, Team, UnitSource, UnitState};
@@ -42,16 +43,17 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
         .saturating_add(u32::try_from(kills.len()).unwrap_or(u32::MAX));
     let won = kills.len();
     run.pending_kills.extend(kills);
+    // Before the loot: a consumable in it acts on what this stores
+    // (ADR-0036, `modifiers::add_run`).
+    modifiers::store(ctx.content, run, &combat, ctx.state.tick);
     if run.sequence_left.is_empty() {
         pay(ctx, won);
     }
     bonus(ctx);
-    let now = ctx.state.tick;
     let Some(run) = ctx.state.run.as_mut() else {
         return;
     };
     carry(&mut run.party, &combat);
-    modifiers::store(ctx.content, run, &combat, now);
     finish::tally(&mut run.party, &combat);
     if !run.sequence_left.is_empty() {
         let pack = run.sequence_left.remove(0);
@@ -207,7 +209,10 @@ pub(crate) fn scale(a: u32, b: u32) -> u32 {
 
 /// Rolls `table` into the run's loot bag (one `ItemInstance` and one
 /// `LootDropped` per drop) and returns its coin; the caller adds the coin
-/// with [`gold`]. Used for kills and chests.
+/// with [`gold`]. Used for kills and chests. A consumable is used instead of
+/// bagged (ADR-0036 (z), even with no fight left to use it in):
+/// `ConsumableUsed`, then its `on_use_aura` on the party once per item of the
+/// drop's `count`, each with `RunAuraApplied`; it takes no item id.
 pub(crate) fn drop_table(
     ctx: &mut Ctx<'_>,
     table: LootTableKey,
@@ -220,12 +225,31 @@ pub(crate) fn drop_table(
     let now = state.tick;
     let drops = loot::roll(content, &mut state.rng, table, loot_mult_bp);
     let coin = loot::coin(content, &mut state.rng, table, coin_mult_bp);
-    let Some(run) = state.run.as_mut() else {
+    if state.run.is_none() {
         return 0;
-    };
+    }
     for d in drops {
+        let item = content.get(d.item);
+        let def = item.id.clone();
+        if let Some(aura) = &item.on_use_aura {
+            ctx.events.emit(
+                now,
+                EventKind::ConsumableUsed {
+                    item: def.as_str().to_owned(),
+                    count: d.count,
+                    from: from.clone(),
+                },
+            );
+            for _ in 0..d.count {
+                events::apply_aura(ctx, aura, &OutcomeScope::Party);
+            }
+            continue;
+        }
+        let state = &mut *ctx.state;
         let id = state.ids.item();
-        let def = content.get(d.item).id.clone();
+        let Some(run) = state.run.as_mut() else {
+            return 0;
+        };
         ctx.events.emit(
             now,
             EventKind::LootDropped {

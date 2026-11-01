@@ -328,7 +328,7 @@ run, guild, progression, loot, policy, offline, save).
   primitives queued on `Run.outcome_left` with their event and run by
   `continue_outcome`, `[RUN-013]`; the `Vendor` choice and
   `resolve_vendor`: `ItemBought`, then the item's `on_use_aura` on the
-  party as a run aura, never bagged, ADR-0027); `modifiers` (`add` to a run aura list;
+  party as a run aura, never bagged, ADR-0027; an item the run's list already holds at `max_stacks` under `refresh`/`ignore` is greyed, ADR-0036); `modifiers` (`add` to a run aura list;
   `add_run`/`add_member` also apply the stack rule to what members carry;
   `party`/`member`/`enemies` auras for combat; `store` writes each
   member's run aura state after a won fight into `PartyMember.carried`

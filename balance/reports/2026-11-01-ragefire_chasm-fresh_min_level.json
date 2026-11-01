@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-01T05:24:39Z",
+  "generated": "2026-11-01T16:42:11Z",
   "content": {
     "pack": "base",
     "version": 1,
@@ -22,28 +22,28 @@
     "pack:rfc.warlock_imp": 1
   },
   "run_ticks": {
-    "p10": 2683,
+    "p10": 2682,
     "p50": 3106,
     "p90": 3955,
-    "mean": 3229.156
+    "mean": 3228.221
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 3461,
-      "healer": 2985,
+      "dps": 3460,
+      "healer": 2986,
       "tank": 3553
     },
     "by_spec": {
       "spec:druid.balance": 145,
       "spec:druid.feral": 1195,
       "spec:druid.restoration": 1352,
-      "spec:hunter.marksmanship": 829,
+      "spec:hunter.marksmanship": 828,
       "spec:mage.fire": 312,
       "spec:priest.holy": 167,
       "spec:priest.shadow": 118,
-      "spec:rogue.combat": 812,
+      "spec:rogue.combat": 811,
       "spec:shaman.enhancement": 731,
-      "spec:shaman.restoration": 1465,
+      "spec:shaman.restoration": 1466,
       "spec:warlock.affliction": 110,
       "spec:warrior.fury": 401,
       "spec:warrior.protection": 2357
@@ -84,13 +84,12 @@
     "boon:well_rested": 1122
   },
   "loot_per_run": {
-    "items_mean": 5.107,
+    "items_mean": 4.988,
     "gold_copper_mean": 9302.134,
     "by_quality": {
-      "common": 0.119,
       "uncommon": 4.988
     }
   },
   "xp_per_run_mean": 55455.451,
-  "elapsed_wall_ms": 1863
+  "elapsed_wall_ms": 1851
 }

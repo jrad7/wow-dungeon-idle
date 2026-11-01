@@ -1,0 +1,13 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:test.tonic",
+      "entries": [ { "item": "item:test.tonic", "chance_bp": 10000 } ]
+    },
+    {
+      "id": "loot:test.tonic_pair",
+      "entries": [ { "item": "item:test.tonic", "chance_bp": 10000, "count": [2, 2] } ]
+    }
+  ]
+}
