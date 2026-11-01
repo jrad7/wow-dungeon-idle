@@ -1340,6 +1340,33 @@ fn a_repeat_of_a_reset_policy_kind_is_still_dropped() {
     assert_eq!(out.game.state.settings.policy.kinds, vec![]);
 }
 
+// [SAVE-050] spec 11 §3.6 (`Guild.history` row): a past run's record keeps
+// every id content lacks as a string, with no warning, and never fails the
+// load (even a spec: `CoreContentMissing` is about a hero, not a record).
+#[test]
+fn a_history_record_keeps_ids_content_lacks() {
+    let game = populated(64, 3);
+    let mut v = value(&game);
+    let record = v["game"]["guild"]["history"]
+        .as_array_mut()
+        .unwrap()
+        .last_mut()
+        .expect("populated has a past run");
+    record["dungeon"] = json!("dungeon:gone");
+    record["modifier"] = json!("modifier:gone");
+    record["boons"] = json!(["boon:gone"]);
+    record["party"][0]["spec"] = json!("spec:warrior.gone");
+
+    let out = load(&v).expect("a record's ids never fail the load");
+    assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+    let guild = out.game.state.guild.as_ref().unwrap();
+    let record = guild.history.last().unwrap();
+    assert_eq!(record.dungeon.as_str(), "dungeon:gone");
+    assert_eq!(record.modifier.as_ref().unwrap().as_str(), "modifier:gone");
+    assert_eq!(record.boons[0].as_str(), "boon:gone");
+    assert_eq!(record.party[0].spec.as_str(), "spec:warrior.gone");
+}
+
 // Done (1.8.4) [PROG-061] [SAVE-050] ADR-0031 (2): `reconcile::unlocks`
 // runs on every load. A current-format save that cleared RFC, loaded
 // against content in which RFC also unlocks `modifier:venomous`, has it

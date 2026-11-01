@@ -444,10 +444,10 @@ fn running_bolstering() -> Game {
     game
 }
 
-// Done (1.8.6) [SIM-042] [SIM-060] ADR-0035: a guild whose last run used a
-// modifier the pack no longer has plays its offline window: `repeat_last`
-// plans the same run without it, and `Guild.history` keeps the unknown id
-// as a string (spec 11 §3.6).
+// Done (1.8.6) [SIM-042] [SIM-060] [SAVE-050] ADR-0035: a guild whose last
+// run used a modifier the pack no longer has plays its offline window:
+// `repeat_last` plans the same run without it, and `Guild.history` keeps the
+// unknown id as a string, with no warning (spec 11 §3.6).
 #[test]
 fn repeat_last_drops_a_modifier_content_removed() {
     let bolstering = ModifierId::new(BOLSTERING).unwrap();
@@ -461,6 +461,7 @@ fn repeat_last_drops_a_modifier_content_removed() {
     let removed = pack_without_bolstering();
     assert!(removed.by_id(&bolstering).is_none());
     let out = crate::save::decode(removed, &bytes).expect("loads");
+    assert!(out.warnings.is_empty(), "{:?}", out.warnings);
     let mut game = out.game;
     assert_eq!(game.state.phase(), Phase::Hub);
 
