@@ -670,10 +670,12 @@ fn on_healed_fires_on_the_holder() {
 }
 
 // [ABIL-023] A permanent aura (talent, trait, item) is recomposed from its
-// source, so an unfiltered RemoveAura (oldest first), a dispel, a
-// same-`unique_group` apply, and combat end all leave it in place.
+// source, so an unfiltered RemoveAura (oldest first), a dispel, and combat
+// end all leave it in place. (A permanent aura with a `unique_group` is
+// invalid content since ADR-0028, so the sim's same-group backstop has no
+// loadable fixture.)
 #[test]
-fn permanent_auras_survive_removal_and_unique_group() {
+fn permanent_auras_survive_removal() {
     let mut w = world();
     let devotion = aura(&w.db, "aura:test.devotion");
     let db = w.db.clone();
@@ -708,9 +710,6 @@ fn permanent_auras_survive_removal_and_unique_group() {
     };
     w.run(&dispel, 1, &[0]).unwrap();
     assert!(w.drain().is_empty(), "nothing removable is left");
-    w.give(0, "aura:test.rival_shout"); // same unique_group, combat scope
-    assert!(w.has(0, "aura:test.rival_shout").is_some());
-    assert!(w.has(0, "aura:test.devotion").is_some(), "group apply");
     auras::end_combat(&mut w.ctx());
     assert!(w.has(0, "aura:test.devotion").is_some(), "combat end");
     assert_eq!(w.u(0).stats.attack_power, ap, "its stats stay");

@@ -467,6 +467,21 @@ impl V<'_> {
                     self.walk_effect(owner, &idx(path, "conditional.otherwise", i), inner);
                 }
             }
+            // ADR-0028: a `Permanent` aura is attached at unit build from
+            // its source (talent, trait, racial, rarity, item); an in-combat
+            // `ApplyAura` (ability, trigger, periodic) would refresh it under
+            // a new source. Boons apply outside combat and are not effects.
+            Effect::ApplyAura { aura, .. } => {
+                if let Some(key) = self.t.auras.key_str(aura.as_str())
+                    && self.t.auras.get(key).scope == AuraScope::Permanent
+                {
+                    self.err(
+                        owner,
+                        f(at(path, "apply_aura.aura")),
+                        format!("`{aura}` has scope `permanent`; a permanent aura is granted at unit build, never applied in combat (ADR-0028, [ABIL-023])"),
+                    );
+                }
+            }
             _ => {}
         }
     }
@@ -531,6 +546,16 @@ impl V<'_> {
                     );
                 }
                 self.effects(id, "periodic.effects", &p.effects, nesting);
+            }
+            // ADR-0028: a `Permanent` instance is never removed, so a group
+            // shared with a non-permanent aura could not keep `[ABIL-022]`'s
+            // no-stacking rule.
+            if a.scope == AuraScope::Permanent && a.unique_group.is_some() {
+                self.err(
+                    id,
+                    f("unique_group"),
+                    "a `permanent` aura cannot have a unique_group (ADR-0028, [ABIL-022])",
+                );
             }
             if let (Some(group), Some(known)) = (&a.unique_group, &groups)
                 && !known.contains(group.as_str())

@@ -53,6 +53,21 @@
       "name": "X",
       "kind": "debuff",
       "scope": "combat"
+    },
+    {
+      "id": "aura:broken.grouped_permanent",
+      "name": "X",
+      "kind": "buff",
+      "scope": "permanent",
+      "unique_group": "party_ap",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 400
+          }
+        }
+      ]
     }
   ]
 }

@@ -61,6 +61,25 @@
           }
         }
       ]
+    },
+    {
+      "id": "ability:broken.applies_permanent",
+      "name": "X",
+      "icon": "X",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:broken.grouped_permanent",
+            "on": "caster"
+          }
+        }
+      ]
     }
   ]
 }

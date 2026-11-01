@@ -215,6 +215,9 @@ const BROKEN: &[&str] = &[
     "error: broken/auras.json: aura:broken.fast_tick: modifiers[0].absorb.amount: must be > 0",
     "error: broken/auras.json: aura:broken.fast_tick: modifiers[1].absorb.school: absorbs `fire` but modifiers[0] absorbs `any` school; an aura's shield is one pool, so its absorbs share one school",
     "error: broken/auras.json: aura:broken.fast_tick: triggers[0].chance_bp: must be in 0..=10000",
+    // ADR-0028
+    "error: broken/auras.json: aura:broken.grouped_permanent: unique_group: a `permanent` aura cannot have a unique_group (ADR-0028, [ABIL-022])",
+    "error: broken/abilities.json: ability:broken.applies_permanent: effects[0].apply_aura.aura: `aura:broken.grouped_permanent` has scope `permanent`; a permanent aura is granted at unit build, never applied in combat (ADR-0028, [ABIL-023])",
     "warning: broken/auras.json: aura:broken.lingering: duration_ticks: combat-scoped aura with no duration and no on_hp_below_bp/absorb to end it",
     "error: broken/gambits.json: gambit:broken.list: gambits[0].condition: condition nested deeper than 3 (spec 04 §4.1)",
     "warning: broken/gambits.json: gambit:broken.list: gambits[1].priority: priority 1 is also used by gambits[0]",

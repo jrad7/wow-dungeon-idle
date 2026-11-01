@@ -294,6 +294,50 @@ fn free_event_option_ignores_zero_gold_and_hp_costs() {
     assert_eq!(paid, 1, "every option costs gold");
 }
 
+// [ABIL-023] ADR-0028: an `ApplyAura` of a `Permanent` aura is an error
+// wherever an effect list runs in combat (here a trigger, nested in a
+// `chance`, and a periodic), but a boon may grant one outside combat.
+#[test]
+fn permanent_aura_apply_is_reported_in_triggers_and_periodics_not_boons() {
+    let rule = "never applied in combat";
+    let mut files = read_pack("valid");
+    let apply = json!({ "apply_aura": { "aura": "aura:rarity.uncommon", "on": "caster" } });
+    push_item(
+        &mut files,
+        "auras/run.json",
+        json!({
+            "id": "aura:test.grants_rarity", "name": "X", "kind": "buff", "scope": "combat",
+            "duration_ticks": 50,
+            "periodic": { "every_ticks": 10, "effects": [apply.clone()] },
+            "triggers": [{ "on": "on_kill", "effects": [{ "chance": { "bp": 5000, "then": [apply] } }] }]
+        }),
+    );
+    set(
+        &mut files,
+        "boons.json",
+        0,
+        &["aura"],
+        json!("aura:rarity.uncommon"),
+    );
+    let mut hits: Vec<String> = diagnostics(&[("valid", &files)])
+        .iter()
+        .map(ToString::to_string)
+        .filter(|l| l.contains(rule))
+        .collect();
+    hits.sort();
+    assert_eq!(hits.len(), 2, "{hits:#?}");
+    assert!(
+        hits[0].contains("aura:test.grants_rarity: periodic.effects[0].apply_aura.aura"),
+        "{hits:#?}"
+    );
+    assert!(
+        hits[1].contains(
+            "aura:test.grants_rarity: triggers[0].effects[0].chance.then[0].apply_aura.aura"
+        ),
+        "{hits:#?}"
+    );
+}
+
 struct Case {
     name: &'static str,
     /// Applied to a copy of the valid pack.
