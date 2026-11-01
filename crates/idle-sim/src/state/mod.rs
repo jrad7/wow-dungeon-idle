@@ -20,8 +20,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use idle_content::common::{ChoiceKind, Faction, Rarity};
 use idle_content::id::{
-    AuraId, BoonId, DungeonId, EventId, ItemId, LootId, ModifierId, PackId, SpecId, TalentId,
-    TraitId,
+    AuraId, BoonId, CreatureId, DungeonId, EventId, ItemId, LootId, ModifierId, PackId, SpecId,
+    TalentId, TraitId,
 };
 use idle_content::policy::PolicyRule;
 use idle_content::run::{BoonCategory, Outcome, Risk};
@@ -307,6 +307,11 @@ pub struct Run {
     /// `Boss(Sequence)` packs still to fight after the current one, back to
     /// back (spec 06 §3.4).
     pub(crate) sequence_left: Vec<PackId>,
+    /// The kills of a boss sequence's packs won so far, paid in one reward
+    /// phase after its last pack, or at run end if the run ends first
+    /// (spec 06 §3.4, ADR-0019; spec 11 format 7).
+    #[serde(default)]
+    pub(crate) pending_kills: Vec<PendingKill>,
     pub(crate) started_tick: Tick,
     /// Items dropped this run (spec 06 §4.1); they move to the guild bank
     /// at run end, cleared or wiped (`[PROG-051]`, task 1.5.4).
@@ -354,6 +359,21 @@ pub struct Run {
     pub(crate) combat: Option<crate::combat::unit::Combat>,
 }
 
+/// A creature killed in a won fight whose reward is not paid yet: XP at
+/// its level and both multipliers, loot from its table at its pack's
+/// `loot_mult_bp` (spec 06 §3.4, spec 08 §3.1, §3.7). The run's own reward
+/// multipliers apply when it is paid.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct PendingKill {
+    pub(crate) unit: UnitId,
+    pub(crate) creature: CreatureId,
+    pub(crate) level: u8,
+    /// The pack's `xp_mult_bp`.
+    pub(crate) xp_mult_bp: u32,
+    /// The pack's `loot_mult_bp`.
+    pub(crate) loot_mult_bp: u32,
+}
+
 impl Run {
     /// A run at the start of segment 0, walking.
     pub(crate) fn new(
@@ -376,6 +396,7 @@ impl Run {
             fights: 0,
             at_node: false,
             sequence_left: Vec::new(),
+            pending_kills: Vec::new(),
             started_tick,
             loot_bag: Vec::new(),
             gold_copper: 0,

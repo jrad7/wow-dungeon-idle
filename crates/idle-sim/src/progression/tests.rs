@@ -4,12 +4,21 @@
 use idle_content::run::Classification::{self, Boss, Elite, Normal};
 use idle_content::tuning::ProgressionTuning;
 
-use super::{award, award_kills, gain, kill_xp};
+use super::{XpKill, award, award_kills, gain, kill_xp};
 use crate::events::{EventBuffer, EventKind};
 use crate::state::{PartyMember, Tick};
 
 fn tuning() -> ProgressionTuning {
     crate::tests::content().tuning().progression.clone()
+}
+
+fn kill(level: u8, class: Classification, creature_mult_bp: u32, pack_mult_bp: u32) -> XpKill {
+    XpKill {
+        level,
+        class,
+        creature_mult_bp,
+        pack_mult_bp,
+    }
 }
 
 fn member(level: u8, xp: u64) -> PartyMember {
@@ -23,33 +32,38 @@ fn member(level: u8, xp: u64) -> PartyMember {
 // [PROG-001] [PROG-070] The §3.1 formula over a grid of (hero level,
 // creature level, classification, pack and run multipliers), with the
 // integers worked by hand from `tuning/progression.json` (45 + 5/level,
-// gray 5..10, elite ×2, boss ×5).
+// gray 5..10, elite ×2, boss ×5). Done (1.5.5): ADR-0019 item 4, a
+// creature's `xp_mult_bp` of 20000 doubles its XP (120 → 240).
 #[test]
 fn xp_formula_grid() {
     let t = tuning();
     #[rustfmt::skip]
-    let grid: &[(u8, u8, Classification, u32, u32, u64)] = &[
-        // hero, creature, class, pack, run, xp
-        (13, 13, Normal, 10_000, 10_000, 110),   // 45 + 65
-        (10, 16, Normal, 10_000, 10_000, 125),   // below the creature: full
-        (18, 13, Normal, 10_000, 10_000, 110),   // diff 5 = soft: full
-        (24, 18, Normal, 10_000, 10_000, 108),   // spec example: 135 × 8000
-        (23, 14, Normal, 10_000, 10_000, 23),    // diff 9: 115 × 2000
-        (24, 14, Normal, 10_000, 10_000, 0),     // diff 10 = hard: 0
-        (25, 14, Normal, 10_000, 10_000, 0),     // past hard: 0
-        (15, 15, Elite, 10_000, 10_000, 240),
-        (15, 16, Boss, 10_000, 10_000, 625),
-        (15, 15, Elite, 15_000, 11_500, 414),    // 240 → 360 → 414
+    let grid: &[(u8, u8, Classification, u32, u32, u32, u64)] = &[
+        // hero, creature, class, creature mult, pack, run, xp
+        (13, 13, Normal, 10_000, 10_000, 10_000, 110),   // 45 + 65
+        (10, 16, Normal, 10_000, 10_000, 10_000, 125),   // below the creature: full
+        (18, 13, Normal, 10_000, 10_000, 10_000, 110),   // diff 5 = soft: full
+        (24, 18, Normal, 10_000, 10_000, 10_000, 108),   // spec example: 135 × 8000
+        (23, 14, Normal, 10_000, 10_000, 10_000, 23),    // diff 9: 115 × 2000
+        (24, 14, Normal, 10_000, 10_000, 10_000, 0),     // diff 10 = hard: 0
+        (25, 14, Normal, 10_000, 10_000, 10_000, 0),     // past hard: 0
+        (15, 15, Elite, 10_000, 10_000, 10_000, 240),
+        (15, 16, Boss, 10_000, 10_000, 10_000, 625),
+        (15, 15, Elite, 10_000, 15_000, 11_500, 414),    // 240 → 360 → 414
         // Truncation at each step: 120 × 6000 → 72, ×2 → 144,
         // ×1.2345 → 177 (177.77), ×1.05 → 185 (185.85); one step would be 186.
-        (22, 15, Elite, 12_345, 10_500, 185),
-        (1, 1, Normal, 10_000, 10_000, 50),
+        (22, 15, Elite, 10_000, 12_345, 10_500, 185),
+        (1, 1, Normal, 10_000, 10_000, 10_000, 50),
+        // ADR-0019: `CreatureDef.xp_mult_bp` after the class: 120 × 2 = 240.
+        (15, 15, Normal, 20_000, 10_000, 10_000, 240),
+        // 72 → ×2 144 → ×1.5 216 → ×1.2345 266 → ×1.05 279.
+        (22, 15, Elite, 15_000, 12_345, 10_500, 279),
     ];
-    for &(hero, creature, class, pack, run, want) in grid {
+    for &(hero, creature, class, mult, pack, run, want) in grid {
         assert_eq!(
-            kill_xp(&t, hero, creature, class, pack, run),
+            kill_xp(&t, hero, kill(creature, class, mult, pack), run),
             want,
-            "hero {hero} vs {creature} {class:?} pack {pack} run {run}"
+            "hero {hero} vs {creature} {class:?} creature {mult} pack {pack} run {run}"
         );
     }
 }
@@ -175,17 +189,9 @@ fn xp_applies_kill_by_kill() {
     let t = tuning();
     let need = u64::from(t.xp_to_next[14]);
     let mut m = member(15, need - 1000);
-    let kills = vec![(10u8, Normal); 12];
+    let kills = vec![kill(10, Normal, 10_000, 10_000); 12];
     let mut events = EventBuffer::default();
-    award_kills(
-        &mut events,
-        Tick(1),
-        &t,
-        0,
-        &mut m,
-        &kills,
-        [10_000, 10_000],
-    );
+    award_kills(&mut events, Tick(1), &t, 0, &mut m, &kills, 10_000);
     assert_eq!(m.hero.level, 16);
     // 11 × 95 = 1045 crosses with 45 over; kill 12 adds 76.
     assert_eq!(m.hero.xp, 45 + 76);
@@ -208,6 +214,6 @@ fn kill_xp_saturates_on_huge_tuning() {
     let mut t = tuning();
     t.xp_base_per_level = u32::MAX;
     t.boss_mult_bp = u32::MAX;
-    let xp = kill_xp(&t, 60, 60, Boss, u32::MAX, u32::MAX);
+    let xp = kill_xp(&t, 60, kill(60, Boss, u32::MAX, u32::MAX), u32::MAX);
     assert!(xp > 0);
 }

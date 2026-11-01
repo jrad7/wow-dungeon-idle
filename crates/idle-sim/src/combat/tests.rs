@@ -1238,7 +1238,7 @@ mod gambit_tests {
                 r#"{"ally_hp_below_bp":{"bp":5000,"count":2}}"#,
                 true,
             ),
-            // ADR-0026 (provisional): `who` narrows the allies tested.
+            // ADR-0026: `who` narrows the allies tested.
             (
                 "ally below: who tank, only the mage low",
                 |w| set_hp_bp(w, 2, 1000),

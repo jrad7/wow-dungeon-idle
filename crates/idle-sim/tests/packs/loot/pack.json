@@ -3,5 +3,5 @@
   "version": 1,
   "name": "Loot test layer",
   "min_sim_version": 1,
-  "description": "Layered over content/base by idle-sim's loot tests (task 1.5.2): tables with independent, explicit-chance and equal-chance groups, a nested reference, and a stackable item, for the roll statistics."
+  "description": "Layered over content/base by idle-sim's loot tests (task 1.5.2): tables with independent, explicit-chance and equal-chance groups, a nested reference, references processed `count` times and by group (ADR-0019), and a stackable item, for the roll statistics."
 }

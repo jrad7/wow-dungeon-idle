@@ -549,6 +549,147 @@ fn boss_sequence_fights_back_to_back_without_restore() {
     assert_eq!(fights(&game), 3);
 }
 
+// Done (1.5.5): spec 06 §3.4, ADR-0019 item 1. A boss sequence pays its
+// XP, loot and coin in one reward phase after the last pack: nothing after
+// pack 1, so a hero one XP short of a level fights pack 2 at its
+// pre-sequence level; after pack 2, XP for both packs' kills, then loot,
+// then one `GoldGained`.
+#[test]
+fn boss_sequence_pays_once_after_the_last_pack() {
+    use crate::combat::unit::Team;
+    let db = db();
+    let oggleflint = PackId::new("pack:rfc.oggleflint").unwrap();
+    let pack = db.key(&oggleflint).unwrap();
+    let mut game = started(21, 13);
+    let need = u64::from(db.tuning().progression.xp_to_next[12]);
+    {
+        let run = game.state.run.as_mut().unwrap();
+        run.at_node = true;
+        run.sequence_left = vec![oggleflint.clone()];
+        run.party[0].hero.xp = need - 1;
+    }
+    super::encounter::fight(&mut game.ctx(), pack, super::encounter::Kind::Boss);
+    let per_pack = {
+        let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+        combat
+            .units
+            .iter()
+            .filter(|u| u.team == Team::Enemy)
+            .count()
+    };
+    game.drain_events();
+
+    win_killing_all(&mut game);
+    game.tick();
+    let events = game.drain_events();
+    assert_eq!(
+        reward_kinds(&events),
+        Vec::<&str>::new(),
+        "nothing after pack 1"
+    );
+    let run = game.state.run.as_ref().unwrap();
+    assert_eq!(run.phase, RunPhase::InCombat, "pack 2 started");
+    assert_eq!(run.pending_kills.len(), per_pack);
+    assert_eq!(run.kills, u32::try_from(per_pack).unwrap());
+    assert!(run.loot_bag.is_empty() && run.gold_copper == 0);
+    assert_eq!(run.party[0].hero.level, 13);
+    let hero = &run.combat.as_ref().unwrap().units[0];
+    assert_eq!(hero.level, 13, "pack 2 at the pre-sequence level");
+
+    win_killing_all(&mut game);
+    game.tick();
+    let events = game.drain_events();
+    let kinds = reward_kinds(&events);
+    let xp_end = kinds
+        .iter()
+        .rposition(|&k| k == "xp" || k == "tier")
+        .unwrap();
+    let loot_start = kinds.iter().position(|&k| k == "loot").unwrap();
+    assert!(xp_end < loot_start, "XP before loot: {kinds:?}");
+    assert_eq!(kinds.iter().filter(|&&k| k == "gold").count(), 1);
+    assert_eq!(kinds.last(), Some(&"gold"));
+    let run = game.state.run.as_ref().unwrap();
+    assert!(run.pending_kills.is_empty());
+    assert_eq!(run.kills, u32::try_from(2 * per_pack).unwrap());
+    assert!(run.party[0].hero.level > 13);
+    // Slot 1 crossed no level before: its one XpGained is both packs'.
+    let slot1: Vec<u64> = events
+        .iter()
+        .filter_map(|e| match e.kind {
+            EventKind::XpGained {
+                slot: 1, amount, ..
+            } if amount > 0 => Some(amount),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(slot1.len(), 1);
+}
+
+// Done (1.5.5): ADR-0019 item 1 with ADR-0004. A wipe in a boss sequence's
+// pack 2 keeps pack 1's XP, loot and coin: they are paid at run end,
+// before `RunFinished`.
+#[test]
+fn a_wipe_mid_sequence_keeps_the_packs_already_killed() {
+    use crate::combat::unit::Team;
+    let db = db();
+    let oggleflint = PackId::new("pack:rfc.oggleflint").unwrap();
+    let pack = db.key(&oggleflint).unwrap();
+    let mut game = started(21, 13);
+    {
+        let run = game.state.run.as_mut().unwrap();
+        run.at_node = true;
+        run.sequence_left = vec![oggleflint.clone()];
+    }
+    super::encounter::fight(&mut game.ctx(), pack, super::encounter::Kind::Boss);
+    win_killing_all(&mut game);
+    game.tick();
+    game.drain_events();
+    let xp_before = game.state.run.as_ref().unwrap().party[1].hero.xp;
+    {
+        let run = game.state.run.as_mut().unwrap();
+        let combat = run.combat.as_mut().unwrap();
+        for u in combat.units.iter_mut().filter(|u| u.team == Team::Party) {
+            u.hp = 0;
+        }
+    }
+    game.tick();
+    let events = game.drain_events();
+    let kinds = reward_kinds(&events);
+    assert!(
+        kinds.contains(&"xp") && kinds.contains(&"gold"),
+        "{kinds:?}"
+    );
+    let finished = events
+        .iter()
+        .position(|e| matches!(e.kind, EventKind::RunFinished { .. }))
+        .unwrap();
+    let last_reward = events
+        .iter()
+        .rposition(|e| {
+            matches!(
+                e.kind,
+                EventKind::XpGained { .. } | EventKind::GoldGained { .. }
+            )
+        })
+        .unwrap();
+    assert!(last_reward < finished);
+    let run = game.state.run.as_ref().unwrap();
+    assert!(matches!(
+        run.phase,
+        RunPhase::Finished(RunOutcome::Wiped { .. })
+    ));
+    assert!(run.pending_kills.is_empty());
+    assert!(run.party[1].hero.xp > xp_before);
+    let record = events
+        .iter()
+        .find_map(|e| match &e.kind {
+            EventKind::RunFinished { summary, .. } => Some(summary.clone()),
+            _ => None,
+        })
+        .unwrap();
+    assert!(record.gold_copper > 0, "pack 1's coin reached the guild");
+}
+
 // Review of 1.2.3: the policy sees the run's party roles and its mean HP.
 #[test]
 fn policy_facts_see_the_party() {
@@ -740,9 +881,12 @@ fn won_fight_awards_xp_then_loot_then_gold() {
                         crate::progression::kill_xp(
                             t,
                             m.hero.level,
-                            lvl,
-                            db.get(c).classification,
-                            pack_mult,
+                            crate::progression::XpKill {
+                                level: lvl,
+                                class: db.get(c).classification,
+                                creature_mult_bp: db.get(c).xp_mult_bp,
+                                pack_mult_bp: pack_mult,
+                            },
                             run_mult,
                         )
                     })

@@ -26,36 +26,44 @@ use crate::state::{Hero, HeroId, PartyMember, Tick};
 const BP: u64 = 10_000;
 
 /// `[PROG-001]`: XP one hero at `hero_level` gets for one kill (spec 08
-/// §3.1), integer division at each step:
+/// §3.1, ADR-0019), integer division at each step:
 /// `(flat + per_level × clvl) × gray_scale / 10000 × class / 10000 ×
-/// pack_mult / 10000 × run_mult / 10000`. The gray scale is 100% up to
-/// `gray_soft_threshold` levels above the creature, 0 past
-/// `gray_hard_threshold`, and linear between.
+/// creature_mult / 10000 × pack_mult / 10000 × run_mult / 10000`. The
+/// gray scale is 100% up to `gray_soft_threshold` levels above the
+/// creature, 0 past `gray_hard_threshold`, and linear between.
 pub(crate) fn kill_xp(
     t: &ProgressionTuning,
     hero_level: u8,
-    creature_level: u8,
-    class: Classification,
-    pack_mult_bp: u32,
+    kill: XpKill,
     run_mult_bp: u32,
 ) -> u64 {
     let base = u64::from(t.xp_base_flat)
-        .saturating_add(u64::from(t.xp_base_per_level) * u64::from(creature_level));
-    let scale_bp = gray_scale_bp(t, hero_level, creature_level);
-    let class_bp = match class {
+        .saturating_add(u64::from(t.xp_base_per_level) * u64::from(kill.level));
+    let scale_bp = gray_scale_bp(t, hero_level, kill.level);
+    let class_bp = match kill.class {
         Classification::Normal => BP,
         Classification::Elite => u64::from(t.elite_mult_bp),
         Classification::Boss => u64::from(t.boss_mult_bp),
     };
     // Saturating: absurd tuning must not panic (DEVELOPMENT §3.1).
-    let step = |xp: u64, mult_bp: u64| xp.saturating_mul(mult_bp) / BP;
+    let step = |xp: u64, mult_bp: u32| xp.saturating_mul(u64::from(mult_bp)) / BP;
+    let xp = base.saturating_mul(scale_bp) / BP;
+    let xp = xp.saturating_mul(class_bp) / BP;
     step(
-        step(
-            step(base.saturating_mul(scale_bp) / BP, class_bp),
-            u64::from(pack_mult_bp),
-        ),
-        u64::from(run_mult_bp),
+        step(step(xp, kill.creature_mult_bp), kill.pack_mult_bp),
+        run_mult_bp,
     )
+}
+
+/// One kill as the XP formula sees it (spec 08 §3.1): the creature's level
+/// and classification, its `CreatureDef.xp_mult_bp` and its pack's
+/// `PackDef.xp_mult_bp`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct XpKill {
+    pub level: u8,
+    pub class: Classification,
+    pub creature_mult_bp: u32,
+    pub pack_mult_bp: u32,
 }
 
 /// The gray rule (spec 08 §3.1): 100% up to `gray_soft_threshold` levels
@@ -143,19 +151,19 @@ pub(crate) fn gain(t: &ProgressionTuning, m: &mut Hero, amount: u64) -> Gained {
 /// kill's [`kill_xp`] uses the level the member has after the kills before
 /// it, so a level-up mid-fight changes the gray scale of the rest. The
 /// events are one set for the whole fight, as [`award`] emits them.
-/// `mult_bp` is `[pack, run]`.
+/// `run_mult_bp` is the run's XP multiplier.
 pub(crate) fn award_kills(
     events: &mut EventBuffer,
     now: Tick,
     t: &ProgressionTuning,
     slot: u8,
     m: &mut PartyMember,
-    kills: &[(u8, Classification)],
-    mult_bp: [u32; 2],
+    kills: &[XpKill],
+    run_mult_bp: u32,
 ) {
     let mut all = Gained::default();
-    for &(level, class) in kills {
-        let xp = kill_xp(t, m.hero.level, level, class, mult_bp[0], mult_bp[1]);
+    for &kill in kills {
+        let xp = kill_xp(t, m.hero.level, kill, run_mult_bp);
         let g = gain(t, &mut m.hero, xp);
         all.amount = all.amount.saturating_add(g.amount);
         all.levels.extend(g.levels);

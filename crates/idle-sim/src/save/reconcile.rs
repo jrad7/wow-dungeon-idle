@@ -504,6 +504,9 @@ pub(crate) fn run_fight(
     for p in &run.sequence_left {
         m.check(p);
     }
+    for k in &run.pending_kills {
+        m.check(&k.creature);
+    }
     for b in &run.boons_taken {
         m.check(&b.boon);
     }

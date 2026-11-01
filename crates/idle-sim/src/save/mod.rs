@@ -40,7 +40,7 @@ pub use export::{
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).
-pub const CURRENT_FORMAT_VERSION: u32 = 6;
+pub const CURRENT_FORMAT_VERSION: u32 = 7;
 
 /// One step of the migration chain: `MIGRATIONS[i]` turns a version
 /// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
@@ -55,6 +55,7 @@ pub static MIGRATIONS: &[Migration] = &[
     v3_carried,
     v4_progress,
     v5_choice_context,
+    v6_pending_kills,
 ];
 
 /// 1 → 2 (task 1.8.2): `Settings.offline_plan` is new; a save from before
@@ -186,6 +187,18 @@ fn v5_choice_context(value: &mut Value) -> Result<(), MigrationError> {
             serde_json::json!({ "talent_pick": { "hero": hero, "tier": tier } }),
         );
     }
+    Ok(())
+}
+
+/// 6 → 7 (task 1.5.5): `Run.pending_kills` is new, empty when absent. A
+/// format-6 build paid every boss sequence pack as it fell, so a run saved
+/// mid-sequence has nothing unpaid. The shape is unchanged otherwise, so
+/// there is nothing to rewrite.
+#[allow(
+    clippy::unnecessary_wraps,
+    reason = "every migration has the `Migration` signature"
+)]
+fn v6_pending_kills(_value: &mut Value) -> Result<(), MigrationError> {
     Ok(())
 }
 

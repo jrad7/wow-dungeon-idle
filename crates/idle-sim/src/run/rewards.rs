@@ -2,17 +2,17 @@
 //! spec 06 §3.4–§3.5, spec 08 §3.1, §3.7. Tags: RUN-008, RUN-014,
 //! PROG-001, PROG-050.
 
-use idle_content::key::LootTableKey;
-use idle_content::run::Classification;
+use idle_content::ContentDb;
+use idle_content::key::{CreatureKey, LootTableKey};
 
 use crate::Ctx;
 use crate::combat::unit::{Combat, Team, UnitSource, UnitState};
 use crate::events::{EventKind, LootSource};
 use crate::loot;
-use crate::progression;
+use crate::progression::{self, XpKill};
 use crate::rng::Stream;
 use crate::run::{boons, encounter, events, finish, modifiers};
-use crate::state::{FightSite, ItemInstance, PartyMember, Vitals};
+use crate::state::{FightSite, ItemInstance, PartyMember, PendingKill, Vitals};
 
 /// Basis points for 100%.
 pub(crate) const BP: u32 = 10_000;
@@ -20,8 +20,10 @@ pub(crate) const BP: u32 = 10_000;
 /// 3c, after a won fight (`[RUN-008]`): XP, then loot, then coin for the
 /// creatures killed, then an event fight's `bonus_loot`; each hero's HP and
 /// resource are carried to the next fight (spec 04 §3.9). A boss sequence
-/// then starts its next pack (each pack is rewarded as it falls, spec 06
-/// §3.4). Otherwise the offer step (spec 06 §3.5 step 3): a boon slate
+/// keeps each pack's kills and starts its next pack; the kills of every
+/// pack are paid in one reward phase after the last one (spec 06 §3.4,
+/// ADR-0019), so the heroes fight every pack at their pre-sequence level.
+/// Then the offer step (spec 06 §3.5 step 3): a boon slate
 /// after a boss (`[RUN-010]`) or on a `boon` roll below
 /// `offer_chance_bp`, else an event from the dungeon's table on an `event`
 /// roll below `event_after_fight_chance_bp`. Then the run goes on
@@ -31,7 +33,17 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
         super::proceed(ctx);
         return;
     };
-    award(ctx, &combat);
+    let kills = kills_of(ctx.content, &combat);
+    let Some(run) = ctx.state.run.as_mut() else {
+        return;
+    };
+    run.kills = run
+        .kills
+        .saturating_add(u32::try_from(kills.len()).unwrap_or(u32::MAX));
+    run.pending_kills.extend(kills);
+    if run.sequence_left.is_empty() {
+        pay(ctx);
+    }
     bonus(ctx);
     let Some(run) = ctx.state.run.as_mut() else {
         return;
@@ -88,66 +100,88 @@ fn bonus(ctx: &mut Ctx<'_>) {
     }
 }
 
-/// XP, loot and coin for the creatures `combat` killed (`Dead`; a fled or
-/// never-activated creature was not killed, ADR-0017). Nothing when no
-/// creature died. Every party member gets the XP of every kill, kill by
-/// kill at its level then (`[PROG-001]`), with one set of events per fight.
-fn award(ctx: &mut Ctx<'_>, combat: &Combat) {
-    let content = ctx.content;
-    let kills: Vec<_> = combat
+/// The creatures `combat` killed (`Dead`; a fled or never-activated
+/// creature was not killed, ADR-0017), with its pack's multipliers.
+fn kills_of(content: &ContentDb, combat: &Combat) -> Vec<PendingKill> {
+    let (xp_mult_bp, loot_mult_bp) = combat
+        .pack
+        .map(|p| content.get(p))
+        .map_or((BP, BP), |p| (p.xp_mult_bp, p.loot_mult_bp));
+    combat
         .units
         .iter()
         .filter(|u| u.team == Team::Enemy && u.state == UnitState::Dead)
         .filter_map(|u| match u.source {
-            UnitSource::Creature { creature, .. } => Some((u.id, creature, u.level)),
+            UnitSource::Creature { creature, .. } => Some(PendingKill {
+                unit: u.id,
+                creature: content.get(creature).id.clone(),
+                level: u.level,
+                xp_mult_bp,
+                loot_mult_bp,
+            }),
             UnitSource::Hero { .. } => None,
         })
-        .collect();
-    if kills.is_empty() {
-        return;
-    }
-    let (xp_mult, loot_mult) = combat
-        .pack
-        .map(|p| content.get(p))
-        .map_or((BP, BP), |p| (p.xp_mult_bp, p.loot_mult_bp));
+        .collect()
+}
+
+/// The reward phase for the run's unpaid kills (`Run.pending_kills`): XP,
+/// then loot, then coin. Every party member gets the XP of every kill,
+/// kill by kill at its level then (`[PROG-001]`), with one set of events
+/// per phase; each kill keeps its own pack's multipliers, the run's apply
+/// on top. Nothing when there is no kill. Also called at run end, so a
+/// wipe in a boss sequence keeps the packs already killed (ADR-0019, 0004).
+pub(crate) fn pay(ctx: &mut Ctx<'_>) {
+    let content = ctx.content;
     let now = ctx.state.tick;
     let Some(run) = ctx.state.run.as_mut() else {
         return;
     };
-    let m = modifiers::rewards(content, run);
-    let (reward, loot_mult) = (m.xp_bp, scale(loot_mult, m.loot_bp));
-    run.kills = run
-        .kills
-        .saturating_add(u32::try_from(kills.len()).unwrap_or(u32::MAX));
-    let t = &content.tuning().progression;
-    let xp_kills: Vec<(u8, Classification)> = kills
+    let kills = std::mem::take(&mut run.pending_kills);
+    // A kill whose creature left the content is checked at load
+    // (`save::reconcile`); none reach here.
+    let kills: Vec<(&PendingKill, CreatureKey)> = kills
         .iter()
-        .map(|&(_, creature, level)| (level, content.get(creature).classification))
+        .filter_map(|k| content.key(&k.creature).map(|c| (k, c)))
+        .collect();
+    if kills.is_empty() {
+        return;
+    }
+    let m = modifiers::rewards(content, run);
+    let t = &content.tuning().progression;
+    let xp_kills: Vec<XpKill> = kills
+        .iter()
+        .map(|&(k, c)| {
+            let def = content.get(c);
+            XpKill {
+                level: k.level,
+                class: def.classification,
+                creature_mult_bp: def.xp_mult_bp,
+                pack_mult_bp: k.xp_mult_bp,
+            }
+        })
         .collect();
     for (slot, member) in run.party.iter_mut().enumerate() {
         let slot = u8::try_from(slot).expect("party of 5");
-        progression::award_kills(
-            ctx.events,
-            now,
-            t,
-            slot,
-            member,
-            &xp_kills,
-            [xp_mult, reward],
-        );
+        progression::award_kills(ctx.events, now, t, slot, member, &xp_kills, m.xp_bp);
         progression::talents::assign_random_defaults(content, member);
     }
     let mut coin = 0u64;
-    for &(unit, creature, _) in &kills {
+    for &(k, creature) in &kills {
         let def = content.get(creature);
         let Some(table) = def.loot.as_ref().and_then(|l| content.key(l)) else {
             continue;
         };
         let from = LootSource::Kill {
-            unit,
+            unit: k.unit,
             creature: def.id.as_str().to_owned(),
         };
-        coin += drop_table(ctx, table, loot_mult, m.coin_bp, &from);
+        coin += drop_table(
+            ctx,
+            table,
+            scale(k.loot_mult_bp, m.loot_bp),
+            m.coin_bp,
+            &from,
+        );
     }
     gold(ctx, coin);
 }

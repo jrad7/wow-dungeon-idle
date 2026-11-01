@@ -28,6 +28,32 @@
       ]
     },
     {
+      "id": "loot:test.ref_count",
+      "entries": [
+        { "reference": "loot:test.sure", "chance_bp": 10000, "count": [3, 3] }
+      ]
+    },
+    {
+      "id": "loot:test.sure",
+      "entries": [
+        { "item": "item:chanting_blade", "chance_bp": 10000 }
+      ]
+    },
+    {
+      "id": "loot:test.grouped_ref",
+      "entries": [
+        { "reference": "loot:test.two_groups", "chance_bp": 10000, "group": 2, "count": [2, 2] }
+      ]
+    },
+    {
+      "id": "loot:test.two_groups",
+      "entries": [
+        { "item": "item:test.potion", "chance_bp": 10000 },
+        { "item": "item:subterranean_cape", "chance_bp": 0, "group": 1 },
+        { "item": "item:cursed_felblade", "chance_bp": 0, "group": 2 }
+      ]
+    },
+    {
       "id": "loot:test.explicit_only",
       "entries": [
         { "item": "item:chanting_blade", "chance_bp": 3000, "group": 2 },

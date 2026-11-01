@@ -249,10 +249,10 @@ fn migration_chain_matches_the_version() {
 #[test]
 fn v1_gains_the_default_offline_plan() {
     let mut v = json!({ "format_version": 1, "game": { "settings": { "auto_pick": true } } });
-    assert_eq!(migrate(&mut v), Ok(5));
+    assert_eq!(migrate(&mut v), Ok(6));
     assert_eq!(
         v,
-        json!({ "format_version": 6, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
+        json!({ "format_version": 7, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
     );
     let mut v = json!({ "format_version": 1, "game": {} });
     assert!(matches!(
@@ -266,10 +266,10 @@ fn v1_gains_the_default_offline_plan() {
 #[test]
 fn v2_gains_event_seq_zero() {
     let mut v = json!({ "format_version": 2, "game": {} });
-    assert_eq!(migrate(&mut v), Ok(4));
+    assert_eq!(migrate(&mut v), Ok(5));
     assert_eq!(
         v,
-        json!({ "format_version": 6, "event_seq": 0, "game": { "progress": no_progress() } })
+        json!({ "format_version": 7, "event_seq": 0, "game": { "progress": no_progress() } })
     );
 }
 
@@ -280,16 +280,53 @@ fn v2_gains_event_seq_zero() {
 fn v3_needs_no_carried_rewrite() {
     let game = json!({ "run": { "party": [ { "run_auras": [] } ] } });
     let mut v = json!({ "format_version": 3, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(3));
+    assert_eq!(migrate(&mut v), Ok(4));
     let mut want = game;
     want["progress"] = no_progress();
     assert_eq!(
         v,
-        json!({ "format_version": 6, "event_seq": 0, "game": want })
+        json!({ "format_version": 7, "event_seq": 0, "game": want })
     );
 }
 
 /// `GameState.progress` with nothing cleared, as JSON.
+// [SAVE-040] 6 → 7 (task 1.5.5): `Run.pending_kills` is absent-means-
+// empty (a format-6 build paid each boss sequence pack as it fell), so the
+// step only bumps the version.
+#[test]
+fn v6_needs_no_pending_kills_rewrite() {
+    let game = json!({ "run": { "sequence_left": ["pack:rfc.oggleflint"] } });
+    let mut v = json!({ "format_version": 6, "event_seq": 0, "game": game.clone() });
+    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(
+        v,
+        json!({ "format_version": 7, "event_seq": 0, "game": game })
+    );
+}
+
+// [SAVE-001] Task 1.5.5: a boss sequence's unpaid kills are saved with the
+// run (spec 06 §3.4, ADR-0019) and load back unchanged.
+#[test]
+fn pending_kills_round_trip() {
+    let mut game = populated(11, 25);
+    let run = game.state.run.as_mut().unwrap();
+    run.pending_kills = vec![crate::state::PendingKill {
+        unit: crate::state::UnitId(7),
+        creature: idle_content::id::CreatureId::new("creature:oggleflint").unwrap(),
+        level: 16,
+        xp_mult_bp: 10_000,
+        loot_mult_bp: 12_000,
+    }];
+    let v = value(&game);
+    assert_eq!(
+        v["game"]["run"]["pending_kills"][0]["creature"],
+        json!("creature:oggleflint")
+    );
+    let out = load(&v).expect("loads");
+    assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+    assert_eq!(out.game.state(), game.state());
+}
+
 fn no_progress() -> Value {
     json!({ "cleared": {}, "unlocked_modifiers": [] })
 }
@@ -319,7 +356,7 @@ fn v4_rebuilds_progress_from_the_history() {
     let run = json!({ "dungeon": wc, "cleared": true, "started_tick": 13_000, "phase": "walking" });
     let mut v = json!({ "format_version": 4, "event_seq": 0,
         "game": { "tick": 15_000, "guild": { "history": history }, "run": run } });
-    assert_eq!(migrate(&mut v), Ok(2));
+    assert_eq!(migrate(&mut v), Ok(3));
     assert_eq!(
         v["game"]["progress"],
         json!({ "cleared": {
@@ -429,7 +466,7 @@ fn v5_other_choices_gain_no_context() {
             "pending_choice": { "id": 3, "kind": kind, "options": [] },
             "run": { "offer": offer },
         } });
-        assert_eq!(migrate(&mut v), Ok(1));
+        assert_eq!(migrate(&mut v), Ok(2));
         assert_eq!(v["game"]["pending_choice"].get("context"), None, "{kind}");
     }
     let mut v = json!({ "format_version": 5 });

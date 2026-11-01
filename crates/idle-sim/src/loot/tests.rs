@@ -141,6 +141,45 @@ fn loot_multiplier_scales_chances_with_a_cap() {
     near("cape", rolls(&t, "item:subterranean_cape"), 5000, 150);
 }
 
+// Done (1.5.5): [PROG-050] ADR-0019 item 3, as vmangos: the multiplier
+// scales only entries that roll on their own, so ×2 leaves a group's
+// weights where they were (3000 / 2000 / 2500 / 2500), one item a roll.
+#[test]
+fn loot_multiplier_leaves_group_weights_alone() {
+    let t = tally("loot:test.group", 20_000, 1);
+    let total: u32 = t.values().map(|e| e.0).sum();
+    assert_eq!(total, N, "one item per roll: {t:?}");
+    near("blade", rolls(&t, "item:chanting_blade"), 3000, 150);
+    near("bracers", rolls(&t, "item:cavedweller_bracers"), 2000, 150);
+    near("cape", rolls(&t, "item:subterranean_cape"), 2500, 150);
+    near("felblade", rolls(&t, "item:cursed_felblade"), 2500, 150);
+}
+
+// Done (1.5.5): [PROG-050] [PROG-052] ADR-0019 item 2, as vmangos: a
+// reference that hits is processed `count` max times (`[3, 3]`: its table
+// rolls 3 times), and a reference in group N rolls on its own and then
+// processes only group N of its table (no group-0 potion, no group-1 cape).
+#[test]
+fn references_follow_vmangos_count_and_group() {
+    let db = db();
+    let mut rng = Rng::new(9);
+    let ids = |db: &ContentDb, t: &str, rng: &mut Rng| -> Vec<String> {
+        roll(db, rng, table(db, t), 10_000)
+            .iter()
+            .map(|d| db.get(d.item).id.as_str().to_owned())
+            .collect()
+    };
+    for _ in 0..100 {
+        assert_eq!(
+            ids(&db, "loot:test.ref_count", &mut rng),
+            vec!["item:chanting_blade"; 3]
+        );
+        assert_eq!(
+            ids(&db, "loot:test.grouped_ref", &mut rng),
+            vec!["item:cursed_felblade"; 2]
+        );
+    }
+}
 // [PROG-050] Counts stay in `[min, max]` and cover it; equipment is one.
 #[test]
 fn counts_stay_in_range_and_equipment_is_one() {

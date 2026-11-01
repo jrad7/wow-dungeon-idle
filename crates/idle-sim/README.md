@@ -64,7 +64,9 @@ run, guild, progression, loot, policy, offline, save).
   then fills `unlocked_modifiers` from the cleared dungeons'
   `unlocks_modifiers`, `reconcile::unlocks`). Format 6 (task 1.7.5) adds
   `Choice.context` (migration `v5_choice_context` gives a pending
-  `TalentPick` its hero and tier from `Run.offer`).
+  `TalentPick` its hero and tier from `Run.offer`). Format 7 (task 1.5.5)
+  adds `Run.pending_kills` (migration 6 → 7 is a no-op: absent means
+  empty).
   Reconciliation (`save::reconcile`): unknown items are kept with
   `ItemInstance.quarantined` (off a roster hero into the bank), unknown
   talents dropped with their tier pending again, an unfinished run naming
@@ -300,8 +302,10 @@ run, guild, progression, loot, policy, offline, save).
   `Run.combat` (pack `xp_mult_bp`/`loot_mult_bp` from `Combat.pack`, the
   modifier's `reward_mult_bp` on XP and coin), counts `Run.kills`, copies
   each hero's HP/resource/dead into `PartyMember.vitals`, drops
-  `Run.combat`, starts the next sequence pack (each pack is rewarded as it
-  falls), else the offer step (task 1.5.3, spec 06 §3.5: a boon slate
+  `Run.combat`, starts the next sequence pack (a sequence's kills wait in
+  `Run.pending_kills`, `PendingKill`, format 7, and `rewards::pay` pays
+  them all after the last pack, each at its pack's multipliers; `settle`
+  pays them first on a wipe or abandon, task 1.5.5, ADR-0019), else the offer step (task 1.5.3, spec 06 §3.5: a boon slate
   after a boss, `[RUN-010]`, or on a `boon` roll, else an event on an
   `event` roll) and `run::proceed` (the rest of an event outcome, then the
   walk, leaving the node's segment when done). Task 1.5.3: `boons`
@@ -355,7 +359,9 @@ run, guild, progression, loot, policy, offline, save).
   task 1.6.1). `policy::facts` fills
   `party_roles` and `party_avg_hp_bp` from it.
 - `progression` (crate-private, task 1.5.2) — spec 08 §3.1–§3.2.
-  `kill_xp(tuning, hero_level, creature_level, class, pack_mult, run_mult)`
+  `kill_xp(tuning, hero_level, XpKill { level, class, creature_mult_bp,
+  pack_mult_bp }, run_mult)` (`CreatureDef.xp_mult_bp` after the class,
+  ADR-0019)
   (integer division per step, gray scale soft..hard, `[PROG-001]`);
   `gain` (overflow carries over several levels, talent-tier levels push
   `Hero.pending_talent_tiers`, XP at/reaching `level_cap` is
@@ -388,8 +394,11 @@ run, guild, progression, loot, policy, offline, save).
   table, loot_mult_bp) -> Vec<Drop>`: group 0 independent, each group N
   one `roll_bp` against the running sum of its explicit chances then a
   uniform equal-chance pick, references to `max_ref_depth`, counts
-  uniform and capped at `max_stack`, chances × multiplier capped at
-  10000; `coin` (uniform, × multiplier, top table only). `loot` stream
+  uniform and capped at `max_stack`; as vmangos (ADR-0019, task 1.5.5) a
+  reference rolls on its own whatever its group and is processed `count`
+  max times (a grouped one only its group of the table), and the
+  multiplier (capped at 10000) scales only entries that roll on their
+  own, never a group's weights; `coin` (uniform, × multiplier, top table only). `loot` stream
   only (`[PROG-050]`). Tests: `src/loot/tests.rs` over the
   `tests/packs/loot` layer (weights within tolerance, counts, coin,
   multiplier cap, stream isolation), `src/progression/tests.rs` (formula

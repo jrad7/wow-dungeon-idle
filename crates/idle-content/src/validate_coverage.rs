@@ -624,6 +624,34 @@ const CASES: &[Case] = &[
             "loot:trogg: coin_copper: min is above max",
         ],
     },
+    // ADR-0019: a group's explicit chances fit one roll; a reference in a
+    // group still rolls on its own chance.
+    Case {
+        name: "group explicit chances over 10000; grouped reference at chance 0",
+        edit: |f| {
+            set(
+                f,
+                "generated/loot/rfc.json",
+                0,
+                &["entries"],
+                json!([
+                    { "item": "item:rusty_sword", "chance_bp": 6000, "group": 1 },
+                    { "item": "item:rusty_sword", "chance_bp": 5000, "group": 1 },
+                ]),
+            );
+            set(
+                f,
+                "generated/loot/rfc.json",
+                1,
+                &["entries", "0"],
+                json!({ "reference": "loot:trogg", "chance_bp": 0, "group": 1 }),
+            );
+        },
+        want: &[
+            "loot:trogg: entries: group 1's explicit chance_bp sum to 11000; a group's must be <= 10000",
+            "loot:rfc.clear: entries[0].chance_bp: a reference rolls on its own chance, in any group, and would never drop",
+        ],
+    },
     Case {
         name: "loot nests past max_ref_depth",
         edit: |f| set(f, "tuning/loot.json", 0, &["max_ref_depth"], json!(0)),

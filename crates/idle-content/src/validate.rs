@@ -1234,9 +1234,32 @@ impl V<'_> {
                 }
                 if e.group == 0 && e.chance_bp == 0 {
                     self.err(id, f(at(&path, "chance_bp")), "a group-0 entry rolls on its own chance and would never drop; use chance_bp > 0 or a group");
+                } else if e.reference.is_some() && e.chance_bp == 0 {
+                    // ADR-0019: a grouped reference is not a group member.
+                    self.err(id, f(at(&path, "chance_bp")), "a reference rolls on its own chance, in any group, and would never drop; use chance_bp > 0");
                 }
                 if e.count[0] < 1 || e.count[0] > e.count[1] {
                     self.err(id, f(at(&path, "count")), "needs 1 <= min <= max");
+                }
+            }
+            // ADR-0019: one roll walks a group's explicit chances, so past
+            // 10000 its later entries could never drop.
+            let mut sums: BTreeMap<u8, u32> = BTreeMap::new();
+            for e in table
+                .entries
+                .iter()
+                .filter(|e| e.group > 0 && e.item.is_some())
+            {
+                let sum = sums.entry(e.group).or_default();
+                *sum = sum.saturating_add(e.chance_bp);
+            }
+            for (group, sum) in sums {
+                if sum > 10_000 {
+                    self.err(
+                        id,
+                        f("entries"),
+                        format!("group {group}'s explicit chance_bp sum to {sum}; a group's must be <= 10000"),
+                    );
                 }
             }
             if let Some(c) = table.coin_copper

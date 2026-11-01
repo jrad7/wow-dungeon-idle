@@ -40,7 +40,7 @@ pub(crate) fn condition_depth(c: &Condition) -> usize {
 }
 
 /// `ally_hp_below_bp.count` problems anywhere in `c` (whose JSON path is
-/// `base`), as `(field, message)` (spec 04 §3.8, ADR-0026 provisional):
+/// `base`), as `(field, message)` (spec 04 §3.8, ADR-0026):
 /// `count: 0` always holds (write `always`), and `who: tank | self` names
 /// one unit, so a `count` above 1 never holds.
 pub(crate) fn ally_count_problems(c: &Condition, base: &str) -> Vec<(String, String)> {
