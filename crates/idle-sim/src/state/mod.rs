@@ -484,7 +484,8 @@ pub struct CarriedAura {
 /// periodics and cooldowns count combat time only.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct CarriedInstance {
-    /// The tick its times are as of: the end of the fight that left it, or
+    /// The tick its times are as of: the end of the fight that left it, the
+    /// tick its holder went down if it was still down then (ADR-0034), or
     /// the re-apply between fights that last changed it. `None` in a save
     /// from before format 8, whose times are on the game clock (no shift).
     #[serde(default, skip_serializing_if = "Option::is_none")]

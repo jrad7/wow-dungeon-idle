@@ -223,8 +223,10 @@ fn v7_frozen_run_auras(_value: &mut Value) -> Result<(), MigrationError> {
 /// set. The tick a unit went down is not in a format-8 fight, so a unit
 /// saved `Dead` or `Fled` has none: as in a format-8 build, its run auras are
 /// frozen at the fight's end, or not shifted if it is raised in the fight
-/// (`auras::mirror` skips a periodic's missed periods). The shape is
-/// unchanged otherwise, so there is nothing to rewrite.
+/// (`auras::mirror` skips a periodic's missed periods). A carried state a
+/// format-8 fight already left overdue stays so, since its holder's death tick
+/// is lost: it expires on the next fight's first tick. The shape is unchanged
+/// otherwise, so there is nothing to rewrite.
 #[allow(
     clippy::unnecessary_wraps,
     reason = "every migration has the `Migration` signature"

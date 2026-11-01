@@ -1603,6 +1603,145 @@ fn a_no_resurrect_heros_run_aura_clock_stays_stopped() {
     }
 }
 
+// [ABIL-020] Review of task 1.4.11, ADR-0034: an `OnTick` trigger's period
+// stands still with its holder too, whether it has fired (`ticked_at`) or is
+// still counting from `applied_at`. Each is 40 living ticks in when the
+// holder dies, so the first has 20 to go and the second has fired 10 ago.
+#[test]
+fn a_dead_holders_on_tick_period_stands_still() {
+    let db = db();
+    let ticking = db
+        .key(&AuraId::new("aura:test.run_ticking").unwrap())
+        .unwrap();
+    let inst = |game: &Game, slot: usize| {
+        fighting(game).units[slot]
+            .auras
+            .iter()
+            .find(|a| a.def == ticking)
+            .cloned()
+            .expect("on the unit")
+    };
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_member(&db, run, 0, ticking, 1, now);
+    let s1 = fight_dummy(&mut game);
+    game.state.tick = Tick(s1.0 + 29);
+    game.tick();
+    assert_eq!(inst(&game, 0).triggers[0].ticked_at, Some(Tick(s1.0 + 30)));
+    die_at(&mut game, 0, Tick(s1.0 + 40));
+    win_at(&mut game, Tick(s1.0 + 200));
+
+    let s2 = fight_dummy(&mut game);
+    let aura = inst(&game, 0);
+    assert_eq!(aura.applied_at, Tick(s2.0 - 40), "40 living ticks ago");
+    assert_eq!(
+        aura.triggers[0].ticked_at,
+        Some(Tick(s2.0 - 10)),
+        "last period 10 living ticks ago"
+    );
+    game.state.tick = Tick(s2.0 + 18);
+    game.tick();
+    assert_eq!(
+        inst(&game, 0).triggers[0].ticked_at,
+        Some(Tick(s2.0 - 10)),
+        "not due at 19"
+    );
+    game.tick();
+    assert_eq!(
+        inst(&game, 0).triggers[0].ticked_at,
+        Some(Tick(s2.0 + 20)),
+        "due at 20"
+    );
+}
+
+// [SAVE-001] [SAVE-040] Review of task 1.4.11, ADR-0034, spec 11 change log: a
+// hero saved down mid-fight keeps its stopped clock through a load. A format-8
+// save of the same fight has no `down_since`, so it keeps format-8 behaviour:
+// no thaw at the win, frozen at the fight's end, its time run out (here 100
+// ticks overdue at the next start).
+#[test]
+fn a_hero_saved_down_keeps_its_stopped_clock_through_a_load() {
+    use crate::save::{Style, decode, encode};
+    let db = db();
+    let timed = db
+        .key(&AuraId::new("aura:test.run_timed").unwrap())
+        .unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_member(&db, run, 0, timed, 1, now);
+    let s1 = fight_dummy(&mut game);
+    die_at(&mut game, 0, Tick(s1.0 + 10));
+    game.drain_events();
+    let bytes = encode(&game, 100, 200, Style::Compact);
+    let left_after_win = |mut game: Game| {
+        win_at(&mut game, Tick(s1.0 + 200));
+        let s2 = fight_dummy(&mut game);
+        let inst = &fighting(&game).units[0].auras;
+        let inst = inst.iter().find(|a| a.def == timed).expect("mirrored");
+        i128::from(inst.expires_at.unwrap().0) - i128::from(s2.0)
+    };
+
+    let out = decode(db.clone(), &bytes).expect("format 9 loads");
+    assert_eq!(out.migrated_from, None);
+    assert_eq!(left_after_win(out.game), 90);
+
+    let mut v: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    v["format_version"] = 8.into();
+    let unit = v["game"]["run"]["combat"]["units"][0]
+        .as_object_mut()
+        .unwrap();
+    assert!(unit.remove("down_since").is_some(), "saved down");
+    let out = decode(db.clone(), &serde_json::to_vec(&v).unwrap()).expect("format 8 loads");
+    assert_eq!(out.migrated_from, Some(8));
+    assert_eq!(left_after_win(out.game), -100);
+}
+
+// [ABIL-023] Review of task 1.4.11, spec 04 change log reading (1): raising a
+// unit moves only its `Run`-scoped instances, on a creature as on a hero; a
+// `Permanent` one keeps its times, and a unit that was not down moves nothing.
+#[test]
+fn raising_a_unit_shifts_only_its_run_auras() {
+    let db = db();
+    let key = |id: &str| db.key(&AuraId::new(id).unwrap()).unwrap();
+    let (timed, racial) = (key("aura:test.run_timed"), key("aura:racial.blood_fury"));
+    let mut game = started(7);
+    fight_dummy(&mut game);
+    let slot = fighting(&game)
+        .units
+        .iter()
+        .position(|u| u.team == Team::Enemy)
+        .unwrap();
+    let unit = &mut fighting_mut(&mut game).units[slot];
+    let held = crate::combat::unit::AuraInstance {
+        def: timed,
+        source: None,
+        stacks: 1,
+        applied_at: Tick(5),
+        expires_at: Some(Tick(50)),
+        next_tick_at: None,
+        power: crate::combat::unit::Power::default(),
+        absorb_left: 0,
+        triggers: Vec::new(),
+    };
+    unit.auras = vec![
+        held.clone(),
+        crate::combat::unit::AuraInstance {
+            def: racial,
+            ..held
+        },
+    ];
+    unit.down_since = Some(Tick(10));
+    crate::abilities::auras::thaw_raised(&db, unit, Tick(30));
+    assert_eq!(unit.down_since, None);
+    assert_eq!(unit.auras[0].applied_at, Tick(25));
+    assert_eq!(unit.auras[0].expires_at, Some(Tick(70)), "20 ticks down");
+    assert_eq!(unit.auras[1].expires_at, Some(Tick(50)), "permanent");
+    crate::abilities::auras::thaw_raised(&db, unit, Tick(90));
+    assert_eq!(unit.auras[0].expires_at, Some(Tick(70)), "was not down");
+}
+
 // Spec 04 §3.11 step 2, `[ABIL-022]`, `[ABIL-023]` (review of task 1.4.5,
 // task 1.4.7): a run aura that another of its `unique_group` replaced in a
 // fight (a druid's Mark over the Mark boon) was not taken off the run, but

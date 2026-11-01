@@ -89,6 +89,18 @@
       ]
     },
     {
+      "id": "aura:test.run_ticking",
+      "name": "Run Ticking",
+      "kind": "hidden",
+      "scope": "run",
+      "triggers": [
+        {
+          "on": { "on_tick": { "every_ticks": 30 } },
+          "effects": [ { "modify_resource": { "flat": 1, "on": "caster" } } ]
+        }
+      ]
+    },
+    {
       "id": "aura:test.run_cooldown",
       "name": "Run Cooldown",
       "kind": "hidden",
