@@ -867,6 +867,29 @@ const CASES: &[Case] = &[
         edit: |f| set(f, "tuning/loot.json", 0, &["max_ref_depth"], json!(0)),
         want: &["loot:rfc.clear: entries: references nest 1 deep; tuning:loot max_ref_depth is 0"],
     },
+    // [PROG-052] ADR-0019: a grouped reference is no depth edge but still
+    // one level of nesting (`loot::roll` checks max_ref_depth before it).
+    Case {
+        name: "grouped reference nests past max_ref_depth",
+        edit: |f| {
+            set(f, "tuning/loot.json", 0, &["max_ref_depth"], json!(0));
+            set(
+                f,
+                "generated/loot/rfc.json",
+                0,
+                &["entries", "0", "group"],
+                json!(1),
+            );
+            set(
+                f,
+                "generated/loot/rfc.json",
+                1,
+                &["entries", "0", "group"],
+                json!(1),
+            );
+        },
+        want: &["loot:rfc.clear: entries: references nest 1 deep; tuning:loot max_ref_depth is 0"],
+    },
     Case {
         name: "item max_stack 0",
         edit: |f| set(f, "generated/items/rfc.json", 0, &["max_stack"], json!(0)),
