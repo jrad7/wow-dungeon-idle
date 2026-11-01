@@ -473,7 +473,7 @@ impl V<'_> {
             // ADR-0028: a `Permanent` aura is attached at unit build from
             // its source (talent, trait, racial, rarity, item); an in-combat
             // `ApplyAura` (ability, trigger, periodic) would refresh it under
-            // a new source. Boons apply outside combat and are not effects.
+            // a new source. Run auras are not effects: `run_aura_sources`.
             Effect::ApplyAura { aura, .. } => {
                 if let Some(key) = self.t.auras.key_str(aura.as_str())
                     && self.t.auras.get(key).scope == AuraScope::Permanent
@@ -619,6 +619,7 @@ impl V<'_> {
         }
         self.party_buff_groups();
         self.permanent_sources();
+        self.run_aura_sources();
     }
 
     /// `[ABIL-023]`: talents, traits, and item equips grant `Permanent`
@@ -653,6 +654,47 @@ impl V<'_> {
                     owner,
                     f(field),
                     format!("`{aura}` must have scope `permanent` (talent, trait, and item auras are recomposed from their source, [ABIL-023])"),
+                );
+            }
+        }
+    }
+
+    /// ADR-0033, ADR-0036: a boon, a run modifier, and a consumable give a
+    /// run aura, which combat setup applies to the units through the
+    /// in-combat apply path each fight (spec 04 §3.11), so it is never
+    /// `Permanent`. A boon's `downside` goes on the same list as its `aura`.
+    fn run_aura_sources(&mut self) {
+        let t = self.t;
+        let mut given: Vec<(&str, &str, &str)> = Vec::new();
+        for (k, b) in t.boons.iter() {
+            let id = t.boons.id_of(k);
+            given.push((id, "aura", b.aura.as_str()));
+            if let Some(a) = &b.downside {
+                given.push((id, "downside", a.as_str()));
+            }
+        }
+        for (k, m) in t.modifiers.iter() {
+            let id = t.modifiers.id_of(k);
+            if let Some(a) = &m.on_party {
+                given.push((id, "on_party", a.as_str()));
+            }
+            if let Some(a) = &m.on_enemies {
+                given.push((id, "on_enemies", a.as_str()));
+            }
+        }
+        for (k, item) in t.items.iter() {
+            if let Some(a) = &item.on_use_aura {
+                given.push((t.items.id_of(k), "on_use_aura", a.as_str()));
+            }
+        }
+        for (owner, field, aura) in given {
+            if let Some(key) = t.auras.key_str(aura)
+                && t.auras.get(key).scope == AuraScope::Permanent
+            {
+                self.err(
+                    owner,
+                    f(field),
+                    format!("`{aura}` has scope `permanent`; a boon, run modifier, or consumable gives a run aura, which combat setup re-applies each fight (ADR-0033, [ABIL-023])"),
                 );
             }
         }

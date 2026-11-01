@@ -354,10 +354,10 @@ fn free_event_option_ignores_zero_gold_and_hp_costs() {
 
 // [ABIL-023] ADR-0028: an `ApplyAura` of a `Permanent` aura is an error
 // wherever an effect list runs in combat (here a trigger, nested in a
-// `chance` or a `conditional`, and a periodic), but a boon may grant one
-// outside combat.
+// `chance` or a `conditional`, and a periodic). Boons, run modifiers, and
+// consumables have their own rule and cases (ADR-0033).
 #[test]
-fn permanent_aura_apply_is_reported_in_triggers_and_periodics_not_boons() {
+fn permanent_aura_apply_is_reported_in_triggers_and_periodics() {
     let rule = "never applied in combat";
     let mut files = read_pack("valid");
     let apply = json!({ "apply_aura": { "aura": "aura:rarity.uncommon", "on": "caster" } });
@@ -375,13 +375,6 @@ fn permanent_aura_apply_is_reported_in_triggers_and_periodics_not_boons() {
                 } }] }
             ]
         }),
-    );
-    set(
-        &mut files,
-        "boons.json",
-        0,
-        &["aura"],
-        json!("aura:rarity.uncommon"),
     );
     let mut hits: Vec<String> = diagnostics(&[("valid", &files)])
         .iter()
@@ -668,6 +661,78 @@ const CASES: &[Case] = &[
         name: "boon weight 0",
         edit: |f| set(f, "boons.json", 0, &["weight"], json!(0)),
         want: &["boon:might: weight: must be > 0"],
+    },
+    // [ABIL-023] ADR-0033, ADR-0036: a run aura is never `Permanent`.
+    Case {
+        name: "boon aura is permanent",
+        edit: |f| set(f, "boons.json", 0, &["aura"], json!("aura:rarity.uncommon")),
+        want: &[
+            "boon:might: aura: `aura:rarity.uncommon` has scope `permanent`; a boon, run modifier, or consumable gives a run aura",
+        ],
+    },
+    Case {
+        name: "boon downside is permanent",
+        edit: |f| {
+            set(
+                f,
+                "boons.json",
+                1,
+                &["downside"],
+                json!("aura:rarity.uncommon"),
+            )
+        },
+        want: &[
+            "boon:blood_pact: downside: `aura:rarity.uncommon` has scope `permanent`; a boon, run modifier, or consumable gives a run aura",
+        ],
+    },
+    Case {
+        name: "modifier on_party is permanent",
+        edit: |f| {
+            set(
+                f,
+                "modifiers.json",
+                0,
+                &["on_party"],
+                json!("aura:rarity.uncommon"),
+            );
+        },
+        want: &[
+            "modifier:fortified: on_party: `aura:rarity.uncommon` has scope `permanent`; a boon, run modifier, or consumable gives a run aura",
+        ],
+    },
+    Case {
+        name: "modifier on_enemies is permanent",
+        edit: |f| {
+            set(
+                f,
+                "modifiers.json",
+                0,
+                &["on_enemies"],
+                json!("aura:rarity.uncommon"),
+            );
+        },
+        want: &[
+            "modifier:fortified: on_enemies: `aura:rarity.uncommon` has scope `permanent`; a boon, run modifier, or consumable gives a run aura",
+        ],
+    },
+    Case {
+        name: "consumable on_use_aura is permanent",
+        edit: |f| {
+            push_item(
+                f,
+                "generated/items/rfc.json",
+                json!({
+                    "id": "item:elixir", "name": "Elixir", "icon": "INV_Potion_43",
+                    "quality": "common", "slot_kind": "trinket", "armor_type": "none",
+                    "required_level": 1, "item_level": 5, "sell_price_copper": 10,
+                    "buy_price_copper": 50, "max_stack": 5,
+                    "on_use_aura": "aura:rarity.uncommon"
+                }),
+            );
+        },
+        want: &[
+            "item:elixir: on_use_aura: `aura:rarity.uncommon` has scope `permanent`; a boon, run modifier, or consumable gives a run aura",
+        ],
     },
     Case {
         name: "dungeon with no segment",
