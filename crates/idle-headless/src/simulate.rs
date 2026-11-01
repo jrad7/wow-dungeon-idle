@@ -33,7 +33,7 @@ use crate::run::load_content;
 const MAX_RUN_TICKS: u64 = 72_000;
 
 /// One preset of a `kind: party_spec` file (spec 12 §3.5).
-#[derive(Deserialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct PartySpec {
     pub id: String,
@@ -70,6 +70,13 @@ fn read_presets(file: &Path) -> Result<Vec<PartySpec>> {
         );
     }
     Ok(parsed.items)
+}
+
+/// `party_spec_hash` of a report: blake3 over the canonical JSON of the
+/// preset as read (absent optional fields count as `null`), so an edit to
+/// the preset's definition changes it (`[TEST-052]`, task 1.9.8).
+pub(crate) fn preset_hash(preset: &PartySpec) -> String {
+    idle_sim::hash::digest(preset).to_string()
 }
 
 /// `--party-spec X`: a preset file holding one preset, or a preset id
@@ -349,6 +356,10 @@ pub(crate) struct Report {
     pub content: ContentInfo,
     pub dungeon: String,
     pub party_spec: String,
+    /// [`preset_hash`] of the preset the report was made with; absent in
+    /// reports made before task 1.9.8.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub party_spec_hash: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub modifiers: Vec<String>,
     pub runs: u64,
@@ -505,6 +516,7 @@ pub(crate) fn aggregate(setup: &Setup, runs: &[RunResult]) -> Report {
         },
         dungeon: setup.dungeon.as_str().to_owned(),
         party_spec: setup.preset.id.clone(),
+        party_spec_hash: Some(preset_hash(&setup.preset)),
         modifiers: setup
             .modifier
             .iter()

@@ -16,6 +16,10 @@
 //! the report(s) not made with the current pack; a report with no hash
 //! never matches); a pair
 //! with different `runs` or `seed_base` is compared and the line says so.
+//! Each of the two reports must also have been made with its preset as it
+//! is now (`party_spec_hash` equal to the preset's hash in `--presets`),
+//! else the line is `missing`, "preset differs", and names the preset(s) to
+//! re-simulate; a report with no `party_spec_hash` never matches.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -29,7 +33,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::run::load_content;
-use crate::simulate::{Report, Setup, find_preset, simulate_report};
+use crate::simulate::{Report, Setup, find_preset, preset_hash, simulate_report};
 use crate::{EXIT_USAGE, USAGE};
 
 #[derive(Deserialize, Clone, Debug)]
@@ -121,9 +125,30 @@ fn delta_metric(baseline: &Value, report: &Value, path: &str, db: &ContentDb) ->
 
 /// The first 12 hex digits of a report's content hash, for a line.
 fn short_hash(report: &Value) -> String {
-    let hash = report["content"]["hash"].as_str().unwrap_or("none");
+    short(report["content"]["hash"].as_str())
+}
+
+/// The first 12 hex digits of a `blake3:` hash, or `none`.
+fn short(hash: Option<&str>) -> String {
+    let hash = hash.unwrap_or("none");
     let hex = hash.strip_prefix("blake3:").unwrap_or(hash);
     hex.chars().take(12).collect()
+}
+
+/// The current [`preset_hash`] of each preset id asked for, looked up in
+/// `dir` once; `None` when `dir` has no such preset.
+struct PresetHashes<'a> {
+    dir: &'a Path,
+    known: BTreeMap<String, Option<String>>,
+}
+
+impl PresetHashes<'_> {
+    fn get(&mut self, id: &str) -> Option<String> {
+        self.known
+            .entry(id.to_owned())
+            .or_insert_with(|| find_preset(id, self.dir).ok().map(|p| preset_hash(&p)))
+            .clone()
+    }
 }
 
 /// A note for a delta line whose two reports (same content) were run with
@@ -250,10 +275,11 @@ fn in_band(t: &Target, v: f64) -> bool {
 }
 
 /// `balance-check [--reports DIR] [--targets FILE] [--content DIR]
-/// [--strict]`: one line per (target, matching report): `pass`, `warn`
-/// (outside the band), `missing` (no report, or the report lacks the
-/// metric, or a `baseline` target has no baseline report for the
-/// dungeon or one of different content), `skip` (`exact` targets, proven by tests). Exit 0 unless
+/// [--presets DIR] [--strict]`: one line per (target, matching report):
+/// `pass`, `warn` (outside the band), `missing` (no report, or the report
+/// lacks the metric, or a `baseline` target has no baseline report for the
+/// dungeon, one of different content, or one of the pair was made with a
+/// preset edited since), `skip` (`exact` targets, proven by tests). Exit 0 unless
 /// `--strict` and anything warned or was missing (`[TEST-051]`).
 pub(crate) fn check(args: &[String]) -> ExitCode {
     match check_inner(args) {
@@ -270,6 +296,7 @@ fn check_inner(args: &[String]) -> Result<bool> {
     let mut reports = PathBuf::from("balance/reports");
     let mut targets = PathBuf::from("balance/targets.json");
     let mut content = PathBuf::from("content/base");
+    let mut presets = PathBuf::from("balance/presets");
     let mut strict = false;
     let mut it = args.iter();
     while let Some(flag) = it.next() {
@@ -284,6 +311,7 @@ fn check_inner(args: &[String]) -> Result<bool> {
             "--reports" => reports = PathBuf::from(value),
             "--targets" => targets = PathBuf::from(value),
             "--content" => content = PathBuf::from(value),
+            "--presets" => presets = PathBuf::from(value),
             _ => bail!("balance-check: unknown flag `{flag}`\n{USAGE}"),
         }
     }
@@ -291,6 +319,10 @@ fn check_inner(args: &[String]) -> Result<bool> {
     let targets = read_targets(&targets)?;
     let latest = latest_reports(&reports)?;
     let current = idle_sim::replay::content_hash(&db);
+    let mut preset_hashes = PresetHashes {
+        dir: &presets,
+        known: BTreeMap::new(),
+    };
     let (mut pass, mut warn, mut missing, mut skip) = (0, 0, 0, 0);
     for t in &targets {
         if t.exact.is_some() {
@@ -348,6 +380,41 @@ fn check_inner(args: &[String]) -> Result<bool> {
                             t.metric,
                             short_hash(base),
                             short_hash(report)
+                        );
+                        missing += 1;
+                        continue;
+                    }
+                    // The same content but a preset edited since its report
+                    // (task 1.9.8): that report measures another party.
+                    let edited: Vec<(&str, String)> = [(b, base), (p.as_str(), report)]
+                        .into_iter()
+                        .filter_map(|(name, r)| {
+                            let now = preset_hashes.get(name);
+                            let then = r["party_spec_hash"].as_str();
+                            (then.is_none() || then != now.as_deref()).then(|| {
+                                (
+                                    name,
+                                    format!(
+                                        "{name} {} vs now {}",
+                                        short(then),
+                                        short(now.as_deref())
+                                    ),
+                                )
+                            })
+                        })
+                        .collect();
+                    if !edited.is_empty() {
+                        let redo = if edited.len() == 1 {
+                            edited[0].0
+                        } else {
+                            "both"
+                        };
+                        let what: Vec<&str> = edited.iter().map(|(_, w)| w.as_str()).collect();
+                        println!(
+                            "missing {:<28} {d} {b} - {p} {}: preset differs ({}); re-simulate {redo}",
+                            t.id,
+                            t.metric,
+                            what.join(", ")
                         );
                         missing += 1;
                         continue;
@@ -529,7 +596,8 @@ pub(crate) fn diff(args: &[String]) -> Result<()> {
 /// (`[TEST-052]`): re-runs the report's simulation from its recorded
 /// `(content hash, dungeon, party_spec, modifiers, runs, seed_base)` and
 /// compares everything but `generated` and `elapsed_wall_ms`. Exit 1 on
-/// a difference or when the content has changed since.
+/// a difference or when the content or the preset (`party_spec_hash`) has
+/// changed since.
 pub(crate) fn verify(args: &[String]) -> ExitCode {
     match verify_inner(args) {
         Ok(true) => ExitCode::SUCCESS,
@@ -575,6 +643,19 @@ fn verify_inner(args: &[String]) -> Result<bool> {
         return Ok(false);
     }
     let preset = find_preset(&recorded.party_spec, &presets)?;
+    let now = preset_hash(&preset);
+    if recorded.party_spec_hash.as_deref() != Some(now.as_str()) {
+        println!(
+            "stale: {} was made with preset {} {}, the preset is now {now}",
+            file.display(),
+            recorded.party_spec,
+            recorded
+                .party_spec_hash
+                .as_deref()
+                .unwrap_or("(not recorded)")
+        );
+        return Ok(false);
+    }
     let setup = Setup::new(
         db,
         &recorded.dungeon,

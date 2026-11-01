@@ -7,6 +7,7 @@
   },
   "dungeon": "dungeon:wailing_caverns",
   "party_spec": "party_spec:geared_bracket_max",
+  "party_spec_hash": "blake3:9582c182fa4640811e831364f7aa0de30975e5653cc1e31f8b9d22b1528c9230",
   "runs": 10000,
   "seed_base": 1,
   "clear_rate_bp": 10000,

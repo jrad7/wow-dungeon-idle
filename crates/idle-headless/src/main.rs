@@ -32,7 +32,7 @@ const USAGE: &str = "usage: idle-headless <subcommand>
       [--jobs N] [--out FILE] [--table] [--dump-runs FILE] [--presets DIR] [--content DIR]
                                    mass-simulate runs of a party preset, print (or write) the
                                    aggregate balance report; --table prints it as text
-  balance-check [--reports DIR] [--targets FILE] [--content DIR] [--strict]
+  balance-check [--reports DIR] [--targets FILE] [--content DIR] [--presets DIR] [--strict]
                                    compare the latest report per dungeon and preset to the
                                    targets; exit 1 only with --strict and a miss
   balance-diff A B [--targets FILE] [--content DIR]

@@ -50,6 +50,26 @@ fn simulate(out: &Path, runs: &str, jobs: &str) -> Value {
     serde_json::from_str(&std::fs::read_to_string(out).unwrap()).unwrap()
 }
 
+/// The `party_spec_hash` a report of preset `id` (from `balance/presets/`)
+/// is made with now: read off a one-run simulation.
+fn preset_hash(id: &str) -> String {
+    let out = tmp(&format!("preset-hash-{id}.json"));
+    let o = cli(&[
+        "simulate",
+        "--dungeon",
+        RFC,
+        "--party-spec",
+        id,
+        "--runs",
+        "1",
+        "--out",
+        out.to_str().unwrap(),
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let report: Value = serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+    report["party_spec_hash"].as_str().unwrap().to_owned()
+}
+
 fn without_wall_clock(mut v: Value) -> Value {
     let map = v.as_object_mut().unwrap();
     map.remove("generated");
@@ -322,10 +342,16 @@ fn balance_check_compares_a_preset_with_its_baseline() {
     let dir = tmp("delta");
     let _ = std::fs::remove_dir_all(&dir);
     const WC: &str = "dungeon:wailing_caverns";
+    let hashes: Vec<(&str, String)> = ["standard_comp", "no_healer", "no_tank"]
+        .into_iter()
+        .map(|p| (p, preset_hash(p)))
+        .collect();
+    let hash_of = |preset: &str| hashes.iter().find(|(p, _)| *p == preset).unwrap().1.clone();
     let report = |dungeon: &str, preset: &str, clear: u64| {
+        let ph = hash_of(preset);
         format!(
             r#"{{ "generated": "2026-01-01T00:00:00Z", "content": {{ "hash": "blake3:aaaa" }}, "dungeon": "{dungeon}", "party_spec": "party_spec:{preset}",
-                 "runs": 10, "clear_rate_bp": {clear} }}"#
+                 "party_spec_hash": "{ph}", "runs": 10, "clear_rate_bp": {clear} }}"#
         )
     };
     let reports = dir.join("reports");
@@ -417,10 +443,16 @@ fn balance_check_does_not_pair_reports_of_different_content() {
     let dir = tmp("delta-content");
     let _ = std::fs::remove_dir_all(&dir);
     const WC: &str = "dungeon:wailing_caverns";
+    let (std_hash, nh_hash) = (preset_hash("standard_comp"), preset_hash("no_healer"));
     let report = |dungeon: &str, preset: &str, hash: &str, seed: u64, clear: u64| {
+        let ph = if preset == "standard_comp" {
+            &std_hash
+        } else {
+            &nh_hash
+        };
         format!(
             r#"{{ "generated": "2026-01-01T00:00:00Z", "content": {{ "pack": "base", "version": 1, "hash": "blake3:{hash}" }},
-                 "dungeon": "{dungeon}", "party_spec": "party_spec:{preset}",
+                 "dungeon": "{dungeon}", "party_spec": "party_spec:{preset}", "party_spec_hash": "{ph}",
                  "runs": 10, "seed_base": {seed}, "clear_rate_bp": {clear} }}"#
         )
     };
@@ -537,6 +569,161 @@ fn balance_check_does_not_pair_reports_of_different_content() {
         "{rfc}"
     );
     assert!(text.contains("1 pass, 0 warn, 2 missing, 0 skip"), "{text}");
+}
+
+// [TEST-051] [TEST-052] spec 12 §3.6 (1.9.8 reading): a report records its
+// preset's hash; a `baseline` pair of the same content where one report
+// was made before its preset was edited is `missing` "preset differs" and
+// names that preset; a report with no preset hash never matches; and
+// `balance-verify` calls a report of an edited preset stale.
+#[test]
+fn balance_check_does_not_pair_reports_across_a_preset_edit() {
+    let dir = tmp("delta-preset");
+    let _ = std::fs::remove_dir_all(&dir);
+    // The presets as they are now, and a copy where no_healer was edited.
+    let presets = dir.join("presets");
+    let comp = std::fs::read_to_string(root().join("balance/presets/composition.json")).unwrap();
+    write(&presets.join("composition.json"), &comp);
+    let current = cli(&[
+        "simulate",
+        "--dungeon",
+        RFC,
+        "--party-spec",
+        "standard_comp",
+        "--runs",
+        "1",
+        "--out",
+        dir.join("current.json").to_str().unwrap(),
+    ]);
+    assert!(current.status.success());
+    let current: Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join("current.json")).unwrap()).unwrap();
+    let content = current["content"]["hash"].as_str().unwrap().to_owned();
+    let (std_hash, nh_hash) = (preset_hash("standard_comp"), preset_hash("no_healer"));
+    assert_ne!(std_hash, nh_hash);
+    let report = |dungeon: &str, preset: &str, ph: Option<&str>, clear: u64| {
+        let ph = ph.map_or(String::new(), |h| format!(r#""party_spec_hash": "{h}", "#));
+        format!(
+            r#"{{ "generated": "2026-01-01T00:00:00Z", "content": {{ "pack": "base", "version": 1, "hash": "{content}" }},
+                 "dungeon": "{dungeon}", "party_spec": "party_spec:{preset}", {ph}
+                 "runs": 10, "seed_base": 1, "clear_rate_bp": {clear} }}"#
+        )
+    };
+    const WC: &str = "dungeon:wailing_caverns";
+    const DM: &str = "dungeon:deadmines";
+    let reports = dir.join("reports");
+    // RFC: both current. WC: the no-healer report predates an edit of its
+    // preset (another hash). DM: the no-healer report records no hash.
+    let old = format!("blake3:{}", "c".repeat(64));
+    for (d, nh) in [
+        (RFC, Some(nh_hash.as_str())),
+        (WC, Some(old.as_str())),
+        (DM, None),
+    ] {
+        let short = d.trim_start_matches("dungeon:");
+        write(
+            &reports.join(format!("{short}-std.json")),
+            &report(d, "standard_comp", Some(&std_hash), 9500),
+        );
+        write(
+            &reports.join(format!("{short}-nh.json")),
+            &report(d, "no_healer", nh, 6000),
+        );
+    }
+    let targets = dir.join("targets.json");
+    write(
+        &targets,
+        r#"{ "kind": "balance_targets", "items": [
+          { "id": "target:healer_matters", "dungeon": "*", "preset": "party_spec:no_healer", "baseline": "party_spec:standard_comp", "metric": "clear_rate_delta_bp", "min": 2000 }
+        ] }"#,
+    );
+    let check = |presets: &Path| {
+        cli(&[
+            "balance-check",
+            "--reports",
+            reports.to_str().unwrap(),
+            "--targets",
+            targets.to_str().unwrap(),
+            "--presets",
+            presets.to_str().unwrap(),
+        ])
+    };
+    let out = check(&presets);
+    let text = stdout(&out);
+    assert!(out.status.success(), "{text}");
+    let line = |text: &str, dungeon: &str| {
+        text.lines()
+            .find(|l| l.contains(dungeon))
+            .unwrap_or_else(|| panic!("no {dungeon} line in\n{text}"))
+            .to_owned()
+    };
+    let rfc = line(&text, RFC);
+    assert!(rfc.starts_with("pass ") && rfc.contains("= 3500"), "{rfc}");
+    let wc = line(&text, WC);
+    assert!(
+        wc.starts_with("missing ")
+            && wc.contains("preset differs (party_spec:no_healer cccccccccccc vs now ")
+            && wc.ends_with("re-simulate party_spec:no_healer")
+            && !wc.contains("= 3500"),
+        "{wc}"
+    );
+    let dm = line(&text, DM);
+    assert!(
+        dm.starts_with("missing ") && dm.contains("party_spec:no_healer none vs now "),
+        "{dm}"
+    );
+    assert!(text.contains("1 pass, 0 warn, 2 missing, 0 skip"), "{text}");
+
+    // Editing both presets after the reports were made: every pair is stale.
+    let edited = comp.replace("\"dungeon_max\"", "\"dungeon_min\"");
+    assert_ne!(edited, comp);
+    let edited_dir = dir.join("presets-edited");
+    write(&edited_dir.join("composition.json"), &edited);
+    let out = check(&edited_dir);
+    let text = stdout(&out);
+    let rfc = line(&text, RFC);
+    assert!(
+        rfc.starts_with("missing ") && rfc.ends_with("re-simulate both"),
+        "{rfc}"
+    );
+    assert!(text.contains("0 pass, 0 warn, 3 missing, 0 skip"), "{text}");
+
+    // balance-verify: a real report made with the preset as it was
+    // reproduces; against the edited preset it is stale.
+    let a = dir.join("verify.json");
+    let o = cli(&[
+        "simulate",
+        "--dungeon",
+        RFC,
+        "--party-spec",
+        "standard_comp",
+        "--runs",
+        "2",
+        "--presets",
+        presets.to_str().unwrap(),
+        "--out",
+        a.to_str().unwrap(),
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let ok = cli(&[
+        "balance-verify",
+        a.to_str().unwrap(),
+        "--presets",
+        presets.to_str().unwrap(),
+    ]);
+    assert!(ok.status.success(), "{}", stdout(&ok));
+    let stale = cli(&[
+        "balance-verify",
+        a.to_str().unwrap(),
+        "--presets",
+        edited_dir.to_str().unwrap(),
+    ]);
+    assert_eq!(stale.status.code(), Some(1));
+    assert!(
+        stdout(&stale).contains("stale") && stdout(&stale).contains("the preset is now"),
+        "{}",
+        stdout(&stale)
+    );
 }
 
 // [TEST-043] the composition presets resolve and fix all five specs.

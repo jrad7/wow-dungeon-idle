@@ -7,6 +7,7 @@
   },
   "dungeon": "dungeon:ragefire_chasm",
   "party_spec": "party_spec:no_tank",
+  "party_spec_hash": "blake3:76ba832abbaaef6132626dc239bdfc000b0e869a317b8e19800d7e53e2f34785",
   "runs": 10000,
   "seed_base": 1,
   "clear_rate_bp": 10000,

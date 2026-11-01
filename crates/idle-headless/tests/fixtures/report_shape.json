@@ -3,6 +3,7 @@
   "content": { "pack": "base", "version": 3, "hash": "blake3:…" },
   "dungeon": "dungeon:wailing_caverns",
   "party_spec": "party_spec:fresh_min_level",
+  "party_spec_hash": "blake3:…",
   "runs": 10000, "seed_base": 1,
   "clear_rate_bp": 4620,
   "outcomes": { "cleared": 4620, "wiped": 5380, "abandoned": 0 },

@@ -7,6 +7,7 @@
   },
   "dungeon": "dungeon:wailing_caverns",
   "party_spec": "party_spec:no_healer",
+  "party_spec_hash": "blake3:e7abc90bf08aad99ba367a538c256b3203d9d4e20cc4fd8835a3dd5333c224df",
   "runs": 10000,
   "seed_base": 1,
   "clear_rate_bp": 10000,
