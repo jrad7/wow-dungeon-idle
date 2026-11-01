@@ -665,43 +665,35 @@ impl V<'_> {
     /// §3.11): a hero's run aura when it has no carried state (later fights
     /// mirror that state), and `on_enemies` on creatures every fight. A
     /// boon's `downside` goes on the same list as its `aura`, and every
-    /// outcome scope (`party`, `run`, `member`) goes on a run aura list. A
-    /// consumable's aura is not `Combat` either (ADR-0036).
+    /// outcome scope (`party`, `run`, `member`) goes on a run aura list.
+    ///
+    /// All of these but the run modifier's are kept on such a list between
+    /// fights, where INV-AURA rejects a `Combat` aura, so they are not
+    /// `Combat` either. `on_party` and `on_enemies` may be: they are read each
+    /// fight and kept on no list.
     fn run_aura_sources(&mut self) {
         let t = self.t;
-        let mut given: Vec<(&str, String, &str)> = Vec::new();
+        // (owner, field, aura, kept between fights)
+        let mut given: Vec<(&str, String, &str, bool)> = Vec::new();
         for (k, b) in t.boons.iter() {
             let id = t.boons.id_of(k);
-            given.push((id, "aura".to_owned(), b.aura.as_str()));
+            given.push((id, "aura".to_owned(), b.aura.as_str(), true));
             if let Some(a) = &b.downside {
-                given.push((id, "downside".to_owned(), a.as_str()));
+                given.push((id, "downside".to_owned(), a.as_str(), true));
             }
         }
         for (k, m) in t.modifiers.iter() {
             let id = t.modifiers.id_of(k);
             if let Some(a) = &m.on_party {
-                given.push((id, "on_party".to_owned(), a.as_str()));
+                given.push((id, "on_party".to_owned(), a.as_str(), false));
             }
             if let Some(a) = &m.on_enemies {
-                given.push((id, "on_enemies".to_owned(), a.as_str()));
+                given.push((id, "on_enemies".to_owned(), a.as_str(), false));
             }
         }
         for (k, item) in t.items.iter() {
             if let Some(a) = &item.on_use_aura {
-                let id = t.items.id_of(k);
-                given.push((id, "on_use_aura".to_owned(), a.as_str()));
-                // ADR-0036: a consumable's aura stays on `Run.run_auras`
-                // between fights, where INV-AURA rejects a `Combat` aura.
-                if t.auras
-                    .key_str(a.as_str())
-                    .is_some_and(|key| t.auras.get(key).scope == AuraScope::Combat)
-                {
-                    self.err(
-                        id,
-                        f("on_use_aura"),
-                        format!("`{a}` has scope `combat`; a consumable's aura is kept on the run between fights, so it needs scope `run` (ADR-0036, [ABIL-023])"),
-                    );
-                }
+                given.push((t.items.id_of(k), "on_use_aura".to_owned(), a.as_str(), true));
             }
         }
         for (k, ev) in t.events.iter() {
@@ -713,20 +705,28 @@ impl V<'_> {
                     for (n, act) in w.actions.iter().enumerate() {
                         if let Outcome::ApplyAura { aura, .. } = act {
                             let field = at(&idx(&out, "do", n), "apply_aura.aura");
-                            given.push((id, field, aura.as_str()));
+                            given.push((id, field, aura.as_str(), true));
                         }
                     }
                 }
             }
         }
-        for (owner, field, aura) in given {
-            if let Some(key) = t.auras.key_str(aura)
-                && t.auras.get(key).scope == AuraScope::Permanent
-            {
+        for (owner, field, aura, kept) in given {
+            let Some(key) = t.auras.key_str(aura) else {
+                continue;
+            };
+            let scope = t.auras.get(key).scope;
+            if scope == AuraScope::Permanent {
                 self.err(
                     owner,
                     f(field),
                     format!("`{aura}` has scope `permanent`; combat setup applies the aura of a boon, run modifier, consumable, or event outcome through the in-combat path (ADR-0033, [ABIL-023])"),
+                );
+            } else if kept && scope == AuraScope::Combat {
+                self.err(
+                    owner,
+                    f(field),
+                    format!("`{aura}` has scope `combat`; the aura of a boon, consumable, or event outcome is kept between fights, so it needs scope `run` (ADR-0033, ADR-0036, [ABIL-023])"),
                 );
             }
         }

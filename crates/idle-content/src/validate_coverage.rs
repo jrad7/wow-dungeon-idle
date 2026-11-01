@@ -11,7 +11,7 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
-use crate::error::ContentError;
+use crate::error::{ContentError, Severity};
 use crate::load::{PackSource, load_layers};
 
 type Files = BTreeMap<String, Vec<u8>>;
@@ -293,6 +293,28 @@ fn a_stock_may_hold_auras_of_two_different_groups() {
     );
     let list = diagnostics(&[("valid", &files)]);
     assert!(list.is_empty(), "{list:#?}");
+}
+
+// [ABIL-023] ADR-0033: a run modifier's auras are read each fight and kept on
+// no list, so INV-AURA does not reach them and `combat` is allowed.
+#[test]
+fn a_run_modifier_may_name_a_combat_aura() {
+    let mut files = read_pack("valid");
+    for field in ["on_party", "on_enemies"] {
+        set(
+            &mut files,
+            "modifiers.json",
+            0,
+            &[field],
+            json!("aura:warrior.battle_shout"),
+        );
+    }
+    // The pack's own `on_enemies` aura is now unused, which is only a warning.
+    let list = diagnostics(&[("valid", &files)]);
+    assert!(
+        list.iter().all(|d| d.severity != Severity::Error),
+        "{list:#?}"
+    );
 }
 
 // [PROG-052] ADR-0019: a grouped reference processes only its group's item
@@ -821,7 +843,55 @@ const CASES: &[Case] = &[
         name: "consumable on_use_aura is combat-scoped",
         edit: |f| push_elixir(f, "item:elixir", "aura:warrior.battle_shout"),
         want: &[
-            "item:elixir: on_use_aura: `aura:warrior.battle_shout` has scope `combat`; a consumable's aura is kept on the run between fights, so it needs scope `run` (ADR-0036, [ABIL-023])",
+            "item:elixir: on_use_aura: `aura:warrior.battle_shout` has scope `combat`; the aura of a boon, consumable, or event outcome is kept between fights, so it needs scope `run` (ADR-0033, ADR-0036, [ABIL-023])",
+        ],
+    },
+    // [ABIL-023] ADR-0033: a boon's `aura` and `downside` both go on
+    // `Run.run_auras` (`run::boons`).
+    Case {
+        name: "boon aura and downside are combat-scoped",
+        edit: |f| {
+            set(
+                f,
+                "boons.json",
+                1,
+                &["aura"],
+                json!("aura:warrior.battle_shout"),
+            );
+            set(
+                f,
+                "boons.json",
+                1,
+                &["downside"],
+                json!("aura:warrior.battle_shout"),
+            );
+        },
+        want: &[
+            "boon:blood_pact: aura: `aura:warrior.battle_shout` has scope `combat`; the aura of a boon, consumable, or event outcome is kept between fights, so it needs scope `run` (ADR-0033, ADR-0036, [ABIL-023])",
+            "boon:blood_pact: downside: `aura:warrior.battle_shout` has scope `combat`; the aura of a boon, consumable, or event outcome is kept between fights, so it needs scope `run` (ADR-0033, ADR-0036, [ABIL-023])",
+        ],
+    },
+    // [ABIL-023] ADR-0033: `party` and `run` go on `Run.run_auras`, `member` on
+    // the member's list (`run::events::apply_aura`).
+    Case {
+        name: "event apply_aura outcome is combat-scoped, in any scope",
+        edit: |f| {
+            set(
+                f,
+                "events.json",
+                0,
+                &["options", "1", "outcomes", "0", "do"],
+                json!([
+                    { "apply_aura": { "aura": "aura:warrior.battle_shout", "scope": "party" } },
+                    { "apply_aura": { "aura": "aura:warrior.battle_shout", "scope": "run" } },
+                    { "apply_aura": { "aura": "aura:warrior.battle_shout", "scope": { "member": "tank" } } }
+                ]),
+            )
+        },
+        want: &[
+            "event:shrine: options[1].outcomes[0].do[0].apply_aura.aura: `aura:warrior.battle_shout` has scope `combat`; the aura of a boon, consumable, or event outcome is kept between fights, so it needs scope `run` (ADR-0033, ADR-0036, [ABIL-023])",
+            "event:shrine: options[1].outcomes[0].do[1].apply_aura.aura: `aura:warrior.battle_shout` has scope `combat`",
+            "event:shrine: options[1].outcomes[0].do[2].apply_aura.aura: `aura:warrior.battle_shout` has scope `combat`",
         ],
     },
     // Every outcome scope goes on a run aura list (`run::events::apply_aura`).
