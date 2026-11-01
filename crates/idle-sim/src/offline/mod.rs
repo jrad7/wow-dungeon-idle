@@ -150,6 +150,8 @@ impl OfflineSession {
         let cap = u64::from(game.state.settings.offline_cap_hours) * HOUR_SECS * TICKS_PER_SEC;
         let budget = elapsed_ticks.min(cap);
         game.state.offline = true;
+        // An `Invite` left up online is queued like any other (`[SIM-042]`).
+        crate::guild::invite::add_queue_options(&mut game.state);
         Self {
             cfg,
             left: budget,

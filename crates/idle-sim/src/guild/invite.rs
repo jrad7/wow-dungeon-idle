@@ -6,6 +6,8 @@
 //! [`offer`] runs at the end of `run::finish::settle` for a `Cleared` run:
 //! one accept option per random in slot order, offline also one queue
 //! option per random, then Decline. A party with no random asks nothing.
+//! An `Invite` left up online gets its queue options when an offline session
+//! starts ([`add_queue_options`]).
 //! [`hub`] (tick step 4) puts the oldest queued candidate up as an
 //! `OfflineRecruit` choice whenever the hub is idle and the game is not
 //! offline. Accepting into a full roster needs a `Dismiss(HeroId)` payload
@@ -143,6 +145,53 @@ pub(crate) fn offer(ctx: &mut Ctx<'_>) {
         run.offer = Some(RunOffer::Invite(kinds));
     }
     policy::request(ctx, ChoiceKind::Invite, options, None);
+}
+
+/// An `Invite` already up when an offline session starts was built online,
+/// with no queue options, so `queue_best` would find nothing and the rules
+/// below it would accept or decline. The session gives it what [`offer`]
+/// would have listed offline: one queue option per accept option, in the same
+/// order and as enabled, before Decline (spec 07 §3.7, `[SIM-042]`).
+pub(crate) fn add_queue_options(state: &mut GameState) {
+    let (Some(choice), Some(run)) = (state.pending_choice.as_mut(), state.run.as_mut()) else {
+        return;
+    };
+    let Some(RunOffer::Invite(kinds)) = run.offer.as_mut() else {
+        return;
+    };
+    if choice.kind != ChoiceKind::Invite
+        || kinds
+            .iter()
+            .any(|k| matches!(k, InviteOption::Queue { .. }))
+    {
+        return;
+    }
+    let at = kinds
+        .iter()
+        .position(|k| matches!(k, InviteOption::Decline))
+        .unwrap_or(kinds.len());
+    let mut new_kinds = Vec::new();
+    let mut new_options = Vec::new();
+    for (kind, option) in kinds.iter().zip(&choice.options) {
+        let InviteOption::Accept { slot } = *kind else {
+            continue;
+        };
+        let Some(member) = run.party.get(usize::from(slot)) else {
+            continue;
+        };
+        new_kinds.push(InviteOption::Queue { slot });
+        new_options.push(ChoiceOption {
+            label: format!("Queue {}", member.hero.name),
+            enabled: option.enabled,
+            facts: OptionFacts {
+                action: OptionAction::Queue,
+                candidate: option.facts.candidate,
+                ..OptionFacts::default()
+            },
+        });
+    }
+    kinds.splice(at..at, new_kinds);
+    choice.options.splice(at..at, new_options);
 }
 
 /// The pending invite's option `option`, if the run holds the offer.

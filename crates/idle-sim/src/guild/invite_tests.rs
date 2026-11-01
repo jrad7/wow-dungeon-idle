@@ -539,6 +539,70 @@ fn a_player_invite_policy_can_accept_offline() {
     assert!(g.pending_invites.is_empty());
 }
 
+// Review of 1.6.7 [SIM-042] [SIM-062] spec 07 §3.7, ADR-0024 (7): an `Invite`
+// the player left up online was built without queue options. The offline
+// session gives it them, so it is queued like any other: an Epic does not join,
+// and a Common is not lost to the fall-through `decline`.
+#[test]
+fn an_invite_left_up_online_is_queued_offline() {
+    for rarity in [Rarity::Epic, Rarity::Rare, Rarity::Common] {
+        let mut game = founded();
+        let (hero, _) = clear_with_random(&mut game, rarity);
+        let roster = game.state.guild.as_ref().unwrap().roster.clone();
+        let report =
+            crate::offline::simulate(&mut game, 10, crate::offline::OfflineConfig::default());
+        let g = game.state.guild.as_ref().unwrap();
+        assert_eq!(g.roster, roster, "{rarity:?}");
+        assert_eq!(report.candidates_queued, vec![hero], "{rarity:?}");
+        assert_eq!(g.pending_invites[0].hero.id, hero, "{rarity:?}");
+    }
+}
+
+// Review of 1.6.7 [SIM-042] [GUILD-023]: the left-up invite still follows the
+// rules above the queue rule (a full roster declines) and a player's own
+// policy (accept), and an invite already holding queue options gets no more.
+#[test]
+fn a_left_up_invite_keeps_the_other_offline_answers() {
+    let mut game = founded();
+    fill_roster(&mut game);
+    clear_with_random(&mut game, Rarity::Epic);
+    let report = crate::offline::simulate(&mut game, 10, crate::offline::OfflineConfig::default());
+    assert!(report.candidates_queued.is_empty());
+    assert!(
+        game.state
+            .guild
+            .as_ref()
+            .unwrap()
+            .pending_invites
+            .is_empty()
+    );
+
+    let mut game = founded();
+    game.apply(Command::SetPolicy {
+        policy: Policy {
+            kinds: vec![KindPolicy {
+                choice: ChoiceKind::Invite,
+                rules: vec![PolicyRule {
+                    when: None,
+                    unless: None,
+                    prefer: Preference::AcceptBest,
+                }],
+            }],
+        },
+    })
+    .unwrap();
+    let (hero, _) = clear_with_random(&mut game, Rarity::Common);
+    crate::offline::simulate(&mut game, 10, crate::offline::OfflineConfig::default());
+    assert!(game.state.guild.as_ref().unwrap().roster.contains(&hero));
+
+    let mut game = founded();
+    game.state.offline = true;
+    clear_with_random(&mut game, Rarity::Common);
+    let before = game.pending_choice().unwrap().options.len();
+    super::invite::add_queue_options(&mut game.state);
+    assert_eq!(game.pending_choice().unwrap().options.len(), before);
+}
+
 // Done (1.6.7) spec 07 §3.7, ADR-0024 (7): online nothing changes: auto-pick
 // recruits an Epic and a needed Rare at once and queues nothing.
 #[test]

@@ -483,7 +483,8 @@ run, guild, progression, loot, policy, offline, save).
   `settle` on `Cleared`, `[GUILD-021]`): `InviteOffered { run, candidates }`
   then an `Invite` choice, one accept option per random in slot order
   (`OptionFacts.candidate`, `requires_dismiss` when the roster is full),
-  offline also one queue option each, then Decline; the summary waits
+  offline also one queue option each, then Decline (an `Invite` left up
+  online gets them when an offline session starts); the summary waits
   (`FinishedChoice`). `RunOffer::Invite(Vec<InviteOption>)` maps options.
   Accept with a full roster needs `ChoicePayload::Dismiss` of a
   non-created roster hero (`RosterFull`, `NotInRoster`,
