@@ -299,7 +299,9 @@ pub(crate) fn trait_fits(t: &TraitDef, role: Role, class: &ClassId, resource: Re
 /// Up to [`NAME_TRIES`] draws from the race's list for `gender` (list 0 if
 /// it has none for it); a name in `taken` is redrawn. After the last try
 /// the last name drawn takes the first suffix (`b`, `c`, … `z`, then
-/// `bb`, …) that is free, so generation never fails.
+/// `bb`, …) that is free, so generation never fails. The suffix replaces
+/// the name's last letters when appending it would pass `name_rules.max`
+/// (ADR-0022 item 3), so a generated name always passes `[GUILD-002]`.
 fn name(
     content: &ContentDb,
     rng: &mut Rng,
@@ -325,14 +327,25 @@ fn name(
             last.clone_from(n);
         }
     }
+    let max = usize::from(content.tuning().guild.name_rules.max);
     let mut suffix = String::new();
     loop {
         for c in 'b'..='z' {
-            let candidate = format!("{last}{suffix}{c}");
+            let candidate = suffixed(&last, &format!("{suffix}{c}"), max);
             if !taken.contains(&candidate.to_lowercase()) {
                 return candidate;
             }
         }
         suffix.push('b');
     }
+}
+
+/// `stem` + `suffix`, with the stem cut (by characters) so the result has
+/// at most `max` characters: `"Thaliandrass"` + `b` at 12 is
+/// `"Thaliandrasb"` (ADR-0022 item 3, `[GUILD-002]`, `[GUILD-015]`).
+pub(crate) fn suffixed(stem: &str, suffix: &str, max: usize) -> String {
+    let keep = max.saturating_sub(suffix.chars().count());
+    let mut out: String = stem.chars().take(keep).collect();
+    out.push_str(suffix);
+    out
 }

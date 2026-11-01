@@ -270,8 +270,9 @@ fn same_seed_same_heroes_and_pinned_output() {
     assert_eq!(got.trim(), pinned.trim(), "\n--- got ---\n{got}\n");
 }
 
-// [GUILD-015] With every name of the race's lists taken, generation still
-// succeeds by appending a suffix letter to a name from the list.
+// [GUILD-015] [GUILD-002] With every name of the race's lists taken,
+// generation still succeeds by appending a suffix letter to a name from the
+// list, and the result is a valid name (ADR-0022 item 3).
 #[test]
 fn names_never_run_out() {
     let db = content();
@@ -299,12 +300,37 @@ fn names_never_run_out() {
         let lower = h.name.to_lowercase();
         assert!(!taken.contains(&lower), "{}", h.name);
         assert!(seen.insert(lower), "duplicate {}", h.name);
-        let stem = &h.name[..h.name.len() - 1];
         assert!(
-            taken.contains(&stem.to_lowercase()),
+            idle_content::guild::is_valid_name(&h.name, &db.tuning().guild.name_rules),
+            "{}",
+            h.name
+        );
+        let stem: String = h.name.chars().take(h.name.chars().count() - 1).collect();
+        assert!(
+            taken.iter().any(|t| t.starts_with(&stem.to_lowercase())),
             "suffix on a list name"
         );
     }
+}
+
+// [GUILD-002] [GUILD-015] At `name_rules.max` the suffix replaces the last
+// letter instead of growing the name (ADR-0022 item 3).
+#[test]
+fn suffix_replaces_last_letter_at_max() {
+    use crate::guild::generate::suffixed;
+    assert_eq!(suffixed("Thaliandrass", "b", 12), "Thaliandrasb");
+    assert_eq!(suffixed("Thaliandrass", "bc", 12), "Thaliandrabc");
+    assert_eq!(suffixed("Thrall", "b", 12), "Thrallb");
+    assert_eq!(suffixed("Abcdefghijk", "b", 12), "Abcdefghijkb");
+    assert_eq!(suffixed("Élisééééééééé", "b", 12).chars().count(), 12);
+    let db = content();
+    let rules = &db.tuning().guild.name_rules;
+    let max = usize::from(rules.max);
+    let long: String = "Thaliandrassxyz".chars().take(max).collect();
+    assert!(idle_content::guild::is_valid_name(
+        &suffixed(&long, "b", max),
+        rules
+    ));
 }
 
 // [GUILD-014] The rarity multiplier is a permanent aura on the unit: an

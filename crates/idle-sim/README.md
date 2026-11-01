@@ -444,7 +444,8 @@ run, guild, progression, loot, policy, offline, save).
   `hero_gen` stream only (role fill tank → healer → `role_fill_weights_bp`,
   spec by `gen_weight`, race uniform, level base ± `level_jitter` clamped
   to the dungeon, rarity, racial + rarity traits by pool/filter/exclusive
-  group, starter gear, appearance, name with the 8-try + suffix rule;
+  group, starter gear, appearance, name with the 8-try + suffix rule (the suffix replaces trailing letters at
+  `name_rules.max`, ADR-0022);
   default talents up to the level; `Origin::Random { run }`;
   `[GUILD-003]`, `[GUILD-010]`–`[GUILD-015]`). The rarity multiplier is the
   permanent aura `aura:rarity.<rarity>` that `combat::setup` attaches
