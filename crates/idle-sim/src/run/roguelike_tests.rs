@@ -1108,6 +1108,75 @@ fn a_dispelled_run_aura_comes_back_next_fight_and_a_drained_one_does_not() {
     assert_eq!(shield_of(2), Some(1000));
 }
 
+// Spec 04 §3.11 step 2, `[ABIL-023]` (review of task 1.4.10, ADR-0029
+// item 2): a real expiry in a real fight end, with no helper standing in.
+// `auras::tick` expiring a run aura notes it as used up, so the run
+// carries it as gone; the victory check sets `Combat.ended`, and the
+// state the fight left is frozen at that tick.
+#[test]
+fn a_run_aura_that_expires_in_a_fight_is_gone_for_the_run() {
+    let db = db();
+    let timed = db
+        .key(&AuraId::new("aura:test.run_timed").unwrap())
+        .unwrap();
+    let dummy = db
+        .key(&idle_content::id::PackId::new("pack:test.dummy").unwrap())
+        .unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_run(&db, run, timed, 1, now);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    {
+        let now = game.state.tick;
+        let combat = game.state.run.as_mut().unwrap().combat.as_mut().unwrap();
+        // Slot 0's runs out now; the creatures are at 0 HP, so this
+        // tick's victory check ends the fight.
+        let inst = combat.units[0]
+            .auras
+            .iter_mut()
+            .find(|a| a.def == timed)
+            .expect("on slot 0");
+        inst.expires_at = Some(now);
+        for u in combat.units.iter_mut().filter(|u| u.team == Team::Enemy) {
+            u.hp = 0;
+        }
+    }
+    for _ in 0..5 {
+        if phase(&game) == RunPhase::Rewarding {
+            break;
+        }
+        game.tick();
+    }
+    let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+    assert_eq!(combat.result, Some(FightResult::Victory));
+    assert_eq!(combat.units[0].spent, vec![timed], "the expiry used it up");
+    assert!(combat.units[1].spent.is_empty());
+    let ended = combat.ended.expect("the victory check sets the end tick");
+    game.tick();
+    answer_all(&mut game);
+    let run = game.state.run.as_ref().unwrap();
+    let entry = |slot: usize| {
+        run.party[slot]
+            .carried
+            .iter()
+            .find(|c| c.aura.as_str() == "aura:test.run_timed")
+            .map(|c| c.instance.as_ref().map(|i| i.at))
+    };
+    assert_eq!(entry(0), Some(None), "expired: carried as gone");
+    assert_eq!(
+        entry(1),
+        Some(Some(Some(ended))),
+        "frozen at the fight's end"
+    );
+
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+    let held = |slot: usize| combat.units[slot].auras.iter().any(|a| a.def == timed);
+    assert!(!held(0), "the expired run aura stays off");
+    assert!(held(1));
+}
+
 // Spec 04 §3.11 step 2, `[ABIL-022]`, `[ABIL-023]` (review of task 1.4.5,
 // task 1.4.7): a run aura that another of its `unique_group` replaced in a
 // fight (a druid's Mark over the Mark boon) was not taken off the run, but

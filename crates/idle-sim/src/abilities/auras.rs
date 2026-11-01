@@ -309,9 +309,12 @@ pub(crate) fn apply_held(
 /// and trigger state as the last fight left them, with no stack rule and no
 /// `OnStackMax` (nothing changed). The run hands it over with its times
 /// already shifted past the ticks spent out of combat (ADR-0029,
-/// `run::modifiers::carried`). A periodic still due before now (only a
-/// pre-format-8 carried state, whose times are on the game clock) skips
-/// the periods it missed. Recomposes stats; emits `AuraApplied`.
+/// `run::modifiers::carried`). A periodic still due before now skips the
+/// periods it missed: a pre-format-8 carried state (its times are on the
+/// game clock), or one whose holder died or left part way through the
+/// last fight (`tick` skips a holder that is not alive, so its timer fell
+/// behind the fight's clock; proposed ADR-0034). Recomposes stats; emits
+/// `AuraApplied`.
 pub(crate) fn mirror(ctx: &mut EffectCtx<'_>, target: UnitId, inst: AuraInstance) {
     let content = ctx.content;
     let Some(unit) = ctx.combat.unit_mut(target) else {
