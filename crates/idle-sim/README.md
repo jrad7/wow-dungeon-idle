@@ -115,8 +115,11 @@ run, guild, progression, loot, policy, offline, save).
   acknowledges, rests and starts `plan_command(game)`
   (`Settings.offline_plan`: `RepeatLast`, minus a locked modifier
   (ADR-0031) or one content removed (ADR-0035), | `HighestCleared`) through the
-  normal `apply`/`tick`. Events are folded into the report and dropped;
-  only `OfflineSimulated { report }` is left. `catch_up_ticks(game,
+  normal `apply`/`tick`. An `OfflineRecruit` up at session start is
+  withdrawn (`policy::withdraw`, `ChoiceWithdrawn`), so the candidate stays
+  queued and the hub asks again online (ADR-0025 (1c)). Events are folded
+  into the report and dropped; only `OfflineSimulated { report }` is left,
+  after that `ChoiceWithdrawn` if there was one. `catch_up_ticks(game,
   last_seen_unix, now_unix)` is the app's clamp (`[SAVE-060]`). Save
   format 2 adds `Settings.offline_plan` (migration `v1_offline_plan`,
   fixture `tests/saves/v2.json`); `Command::SetOfflinePlan` sets it.

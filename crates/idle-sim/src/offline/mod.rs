@@ -14,9 +14,10 @@
 //!
 //! Events are not kept: each step's events are folded into an
 //! [`OfflineReport`] and dropped, leaving only the `OfflineSimulated`
-//! event that [`OfflineSession::finish`] emits. Events already in the
-//! buffer before the session started are left alone, and the caller may
-//! drain the buffer between chunks (one chunk per frame).
+//! event that [`OfflineSession::finish`] emits, and `ChoiceWithdrawn` if
+//! [`OfflineSession::start`] set an `OfflineRecruit` aside. Events already
+//! in the buffer before the session started are left alone, and the caller
+//! may drain the buffer between chunks (one chunk per frame).
 //!
 //! Readings (spec 03 change log, task 1.8.2): the budget is clamped to
 //! `Settings.offline_cap_hours` (`[SIM-061]`) and the report says so
@@ -152,6 +153,9 @@ impl OfflineSession {
         game.state.offline = true;
         // An `Invite` left up online is queued like any other (`[SIM-042]`).
         crate::guild::invite::add_queue_options(&mut game.state);
+        // An `OfflineRecruit` left up waits for the player, not for the
+        // policy, and must not hold up the plan (`[SIM-042]`, ADR-0025 (1c)).
+        crate::policy::withdraw(&mut game.ctx());
         Self {
             cfg,
             left: budget,

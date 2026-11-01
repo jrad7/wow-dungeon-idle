@@ -7,7 +7,7 @@ use idle_content::policy::{PolicyRule, Preference};
 
 use super::*;
 use crate::save::tests::populated;
-use crate::state::{KindPolicy, Policy};
+use crate::state::{Candidate, ChoiceId, Hero, KindPolicy, Policy, RunId, Tick};
 use crate::tests::game;
 
 const RFC: &str = "dungeon:ragefire_chasm";
@@ -172,6 +172,157 @@ fn offline_forces_auto_pick_and_queues_recruits() {
         game.pending_choice().map(|c| c.kind),
         Some(ChoiceKind::OfflineRecruit)
     );
+}
+
+/// A stand-in candidate from a run that never happened, so accepting it
+/// drops no other queued candidate.
+fn candidate(id: u64) -> Candidate {
+    let mut hero = Hero::stand_in("spec:priest.holy", 14);
+    hero.id = HeroId(id);
+    hero.name = format!("Queued{id}");
+    Candidate {
+        hero,
+        source_run: RunId(9000 + id),
+        queued_tick: Tick(1),
+    }
+}
+
+/// `populated` back in the hub with `queue` queued and the oldest up as an
+/// `OfflineRecruit`, as if the player closed the game there; its id.
+fn recruit_up(seed: u64, auto_pick: bool, queue: Vec<Candidate>) -> (Game, ChoiceId) {
+    let mut game = populated(seed, 25);
+    game.apply(Command::AbandonRun).unwrap();
+    game.apply(Command::AcknowledgeSummary).unwrap();
+    game.apply(Command::SetAutoPick { enabled: auto_pick })
+        .unwrap();
+    game.state.guild.as_mut().unwrap().pending_invites = queue;
+    game.tick();
+    let choice = game.pending_choice().unwrap();
+    assert_eq!(choice.kind, ChoiceKind::OfflineRecruit);
+    let id = choice.id;
+    game.drain_events();
+    (game, id)
+}
+
+/// Ends the run the session left in progress and lets the hub ask.
+fn back_online(game: &mut Game) {
+    if game.state.run.is_some() {
+        if game.state.phase() != Phase::Finished {
+            game.apply(Command::AbandonRun).unwrap();
+        }
+        game.apply(Command::AcknowledgeSummary).unwrap();
+    }
+    game.tick();
+}
+
+// [SIM-042] ADR-0025 (1c): an `OfflineRecruit` up at session start is taken
+// back, not decided, whatever auto-pick says: the plan's runs play, the
+// candidate is untouched at the head of the queue, and the hub asks about it
+// again online under a new id. The span stays under `pending_invites_max`
+// clears, so overflow does not reach it.
+#[test]
+fn a_pending_offline_recruit_is_set_aside() {
+    for auto_pick in [false, true] {
+        let waiting = candidate(600);
+        let (mut game, asked) = recruit_up(61, auto_pick, vec![waiting.clone()]);
+        let roster = game.state.guild.as_ref().unwrap().roster.clone();
+
+        let report = simulate(&mut game, 15_000, OfflineConfig::default());
+
+        assert_eq!(report.simulated_ticks, 15_000, "{report:?}");
+        assert!(report.runs >= 2, "{report:?}");
+        assert!(report.clears >= 1, "{report:?}");
+        let guild = game.state.guild.as_ref().unwrap();
+        assert_eq!(guild.roster, roster, "nobody joined");
+        assert_eq!(guild.pending_invites[0], waiting, "untouched, still oldest");
+        assert_eq!(
+            guild.pending_invites.len(),
+            1 + report.candidates_queued.len(),
+            "nothing dropped"
+        );
+        let events = game.drain_events();
+        assert_eq!(
+            events[0].kind,
+            EventKind::ChoiceWithdrawn { choice: asked },
+            "the request is closed"
+        );
+        assert_eq!(events[1].kind, EventKind::OfflineSimulated { report });
+        assert_eq!(events.len(), 2);
+
+        back_online(&mut game);
+        let again = game.pending_choice().unwrap().clone();
+        assert_eq!(again.kind, ChoiceKind::OfflineRecruit);
+        assert_ne!(again.id, asked);
+        assert!(
+            game.apply(Command::ResolveChoice {
+                choice: asked,
+                option: 0,
+                payload: None,
+            })
+            .is_err(),
+            "the withdrawn id is dead"
+        );
+        game.apply(Command::ResolveChoice {
+            choice: again.id,
+            option: 0,
+            payload: None,
+        })
+        .unwrap();
+        assert!(
+            game.state
+                .guild
+                .as_ref()
+                .unwrap()
+                .roster
+                .contains(&waiting.hero.id),
+            "it was the same candidate"
+        );
+    }
+}
+
+// [SIM-042] [GUILD-024] The set-aside candidate is the oldest, so it is the
+// first overflow drops; the offer goes with the withdrawal, so the hub asks
+// about the new oldest and nothing points at the dropped one.
+#[test]
+fn overflow_can_drop_the_set_aside_candidate() {
+    let max = u64::from(game().content.tuning().guild.pending_invites_max);
+    let (mut game, _) = recruit_up(61, false, (0..max).map(|i| candidate(600 + i)).collect());
+
+    let report = simulate(&mut game, 15_000, OfflineConfig::default());
+    assert!(report.clears >= 1, "{report:?}");
+    let queue = &game.state.guild.as_ref().unwrap().pending_invites;
+    assert_eq!(queue.len(), usize::try_from(max).unwrap());
+    assert!(queue.iter().all(|c| c.hero.id != HeroId(600)));
+    let oldest = queue[0].hero.id;
+
+    back_online(&mut game);
+    assert_eq!(
+        game.pending_choice().map(|c| c.kind),
+        Some(ChoiceKind::OfflineRecruit)
+    );
+    assert_eq!(
+        game.state.guild.as_ref().unwrap().offer,
+        Some(crate::state::HubOffer::OfflineRecruit { hero: oldest })
+    );
+}
+
+// [SIM-042] Only `OfflineRecruit` is withdrawn: any other choice up at
+// session start stays, for the forced auto-pick to answer.
+#[test]
+fn only_an_offline_recruit_is_withdrawn() {
+    let mut game = crate::tests::game();
+    game.apply(Command::CreateHero {
+        name: "Grom".into(),
+        race: idle_content::id::RaceId::new("race:orc").unwrap(),
+        class: idle_content::id::ClassId::new("class:warrior").unwrap(),
+        spec: idle_content::id::SpecId::new("spec:warrior.protection").unwrap(),
+        appearance: crate::state::Appearance::default(),
+    })
+    .unwrap();
+    let up = game.pending_choice().unwrap().clone();
+    assert_eq!(up.kind, ChoiceKind::StarterTrait);
+    let _session = OfflineSession::start(&mut game, 10, OfflineConfig::default());
+    assert_eq!(game.pending_choice(), Some(&up));
 }
 
 // [SIM-061] The budget is clamped to `offline_cap_hours` and the report

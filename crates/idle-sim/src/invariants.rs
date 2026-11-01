@@ -496,7 +496,9 @@ fn refs(kind: &EventKind) -> Refs {
                 None => {}
             }
         }
-        EventKind::ChoiceResolved { choice, .. } | EventKind::BoonOffered { choice, .. } => {
+        EventKind::ChoiceResolved { choice, .. }
+        | EventKind::ChoiceWithdrawn { choice }
+        | EventKind::BoonOffered { choice, .. } => {
             r.choices.push(*choice);
         }
         EventKind::RunStarted { party, .. } => r.heroes.extend(party.iter().filter_map(|p| p.hero)),

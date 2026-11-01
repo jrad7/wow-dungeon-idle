@@ -50,6 +50,11 @@ pub enum EventKind {
         option: u8,
         by: ResolvedBy,
     },
+    /// The pending choice was taken back unanswered; it may be asked again
+    /// under a new id (`[SIM-042]`, ADR-0025 (1c)).
+    ChoiceWithdrawn {
+        choice: ChoiceId,
+    },
     // run lifecycle (spec 06 §3.1, `[RUN-018]`, task 1.5.1)
     /// The run is under way in segment 0 (`SegmentEntered` follows).
     RunStarted {

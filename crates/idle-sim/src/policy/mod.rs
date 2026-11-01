@@ -172,6 +172,29 @@ pub(crate) fn request(
     id
 }
 
+/// Takes the pending choice back unanswered, if its kind allows that
+/// ([`resolve::Resolver::withdraw`]): nothing is decided, `ChoiceWithdrawn`
+/// closes the `ChoiceRequested`. Any other kind stays pending. An offline
+/// session uses this for `OfflineRecruit` (`[SIM-042]`, ADR-0025 (1c)).
+pub(crate) fn withdraw(ctx: &mut Ctx<'_>) {
+    let Some(undo) = ctx
+        .state
+        .pending_choice
+        .as_ref()
+        .and_then(|c| resolve::resolver(c.kind).withdraw)
+    else {
+        return;
+    };
+    let Some(choice) = ctx.state.pending_choice.take() else {
+        return;
+    };
+    undo(ctx.state);
+    ctx.events.emit(
+        ctx.state.tick,
+        EventKind::ChoiceWithdrawn { choice: choice.id },
+    );
+}
+
 /// Checks a player's answer to the pending choice against its kind's
 /// resolver, before anything changes (`[SIM-003]`). The caller has already
 /// checked the id and that the option is enabled.

@@ -20,6 +20,9 @@ use crate::{guild, run};
 pub(crate) struct Resolver {
     pub(crate) validate: Validate,
     pub(crate) apply: fn(&mut Ctx<'_>, &Choice, u8, Option<ChoicePayload>),
+    /// Undoes what the asker set up, for a kind that can be taken back
+    /// unanswered ([`super::withdraw`]). `None`: only an answer ends it.
+    pub(crate) withdraw: Option<fn(&mut GameState)>,
 }
 
 /// Checks an answer against content and state without mutating.
@@ -33,32 +36,39 @@ pub(crate) fn resolver(kind: ChoiceKind) -> Resolver {
         ChoiceKind::BoonPick => Resolver {
             validate: no_payload,
             apply: boon_pick,
+            withdraw: None,
         },
         ChoiceKind::EventDecision => Resolver {
             validate: no_payload,
             apply: event_decision,
+            withdraw: None,
         },
         ChoiceKind::Vendor => Resolver {
             validate: vendor_validate,
             apply: vendor,
+            withdraw: None,
         },
         // guild/ (spec 07): the starter trait (task 1.6.2), invites (1.6.3).
         ChoiceKind::StarterTrait => Resolver {
             validate: no_payload,
             apply: starter_trait,
+            withdraw: None,
         },
         ChoiceKind::Invite => Resolver {
             validate: guild::invite::validate_invite,
             apply: invite,
+            withdraw: None,
         },
         ChoiceKind::OfflineRecruit => Resolver {
             validate: guild::invite::validate_offline,
             apply: offline_recruit,
+            withdraw: Some(guild::invite::withdraw_offline),
         },
         // progression/ (spec 08): the run-end talent pick (task 1.7.1).
         ChoiceKind::TalentPick => Resolver {
             validate: no_payload,
             apply: talent_pick,
+            withdraw: None,
         },
     }
 }

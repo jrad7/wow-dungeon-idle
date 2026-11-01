@@ -10,7 +10,8 @@
 //! starts ([`add_queue_options`]).
 //! [`hub`] (tick step 4) puts the oldest queued candidate up as an
 //! `OfflineRecruit` choice whenever the hub is idle and the game is not
-//! offline. Accepting into a full roster needs a `Dismiss(HeroId)` payload
+//! offline; one still up when an offline session starts is withdrawn and the
+//! candidate waits ([`withdraw_offline`]). Accepting into a full roster needs a `Dismiss(HeroId)` payload
 //! naming a non-created roster hero; policy never sends one
 //! (`[GUILD-023]`), so `policy::decision` skips such options.
 
@@ -424,6 +425,15 @@ pub(crate) fn hub(ctx: &mut Ctx<'_>) {
     ];
     guild.offer = Some(crate::state::HubOffer::OfflineRecruit { hero: c.hero.id });
     policy::request(ctx, ChoiceKind::OfflineRecruit, options, None);
+}
+
+/// `OfflineRecruit` withdrawn (ADR-0025 (1c)): the hub stops offering; the
+/// candidate stays where it is in the queue, and [`hub`] asks again once
+/// the game is online, unless overflow has dropped it (`[GUILD-024]`).
+pub(crate) fn withdraw_offline(state: &mut GameState) {
+    if let Some(guild) = state.guild.as_mut() {
+        guild.offer = None;
+    }
 }
 
 /// `OfflineRecruit` validation: Accept per [`check_accept`]; Reject takes
