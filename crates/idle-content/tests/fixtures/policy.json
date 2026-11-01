@@ -17,9 +17,9 @@
     ] },
     { "id": "policy:invite", "choice": "invite", "rules": [
       { "when": { "roster_full": true }, "prefer": "decline" },
+      { "when": { "offline": true }, "prefer": "queue_best" },
       { "when": { "candidate_rarity_at_least": "rare", "candidate_role_needed": true }, "prefer": "accept_best" },
       { "when": { "candidate_rarity_at_least": "epic" }, "prefer": "accept_best" },
-      { "when": { "offline": true }, "prefer": "queue_best" },
       { "prefer": "decline" }
     ] },
     { "id": "policy:vendor", "choice": "vendor", "rules": [ { "prefer": "first_option" } ] },

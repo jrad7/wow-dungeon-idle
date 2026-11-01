@@ -105,6 +105,12 @@
         },
         {
           "when": {
+            "offline": true
+          },
+          "prefer": "queue_best"
+        },
+        {
+          "when": {
             "candidate_rarity_at_least": "rare",
             "candidate_role_needed": true
           },
@@ -115,12 +121,6 @@
             "candidate_rarity_at_least": "epic"
           },
           "prefer": "accept_best"
-        },
-        {
-          "when": {
-            "offline": true
-          },
-          "prefer": "queue_best"
         },
         {
           "prefer": "decline"

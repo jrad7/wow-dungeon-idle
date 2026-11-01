@@ -189,8 +189,9 @@ fn event_defaults_follow_spec_06() {
     assert_eq!(default_pick(ChoiceKind::EventDecision, options, &facts), 3);
 }
 
-// [SIM-040] spec 07 §3.7 invite defaults: a full roster declines, a rare
-// needed or an epic candidate is accepted by the ranking, offline queues.
+// [SIM-040] spec 07 §3.7 invite defaults: a full roster declines, offline
+// queues everything else (ADR-0024 (7)), and online a rare needed or an epic
+// candidate is accepted by the ranking.
 #[test]
 fn invite_defaults_follow_spec_07() {
     use OptionAction::{Queue, Take};
@@ -222,11 +223,27 @@ fn invite_defaults_follow_spec_07() {
     facts.offline = true;
     assert_eq!(default_pick(ChoiceKind::Invite, plain(), &facts), 2);
     // An epic is accepted even when no role needs it.
-    let epic = vec![recruit(Take, Rarity::Epic, false, 10), decline()];
+    let epic = || {
+        vec![
+            recruit(Take, Rarity::Epic, false, 10),
+            recruit(Queue, Rarity::Epic, false, 10),
+            decline(),
+        ]
+    };
     assert_eq!(
-        default_pick(ChoiceKind::Invite, epic, &DecisionFacts::default()),
+        default_pick(ChoiceKind::Invite, epic(), &DecisionFacts::default()),
         0
     );
+    // Offline neither an epic nor a needed rare is accepted (ADR-0024 (7)),
+    // and a full roster still declines.
+    let mut facts = DecisionFacts {
+        offline: true,
+        ..DecisionFacts::default()
+    };
+    assert_eq!(default_pick(ChoiceKind::Invite, epic(), &facts), 1);
+    assert_eq!(default_pick(ChoiceKind::Invite, options(), &facts), 4);
+    facts.roster_full = true;
+    assert_eq!(default_pick(ChoiceKind::Invite, epic(), &facts), 2);
 }
 
 // [SIM-040] ADR-0010: `accept_best` ranks only the candidates its rule

@@ -8,7 +8,8 @@ use idle_content::policy::{PolicyRule, Preference};
 use crate::commands::ChoicePayload;
 use crate::events::DropReason;
 use crate::state::{
-    Appearance, Candidate, Hero, HeroId, KindPolicy, Origin, Phase, Policy, RunId, RunOutcome,
+    Appearance, Candidate, CandidateFacts, Hero, HeroId, KindPolicy, Origin, Phase, Policy, RunId,
+    RunOutcome,
 };
 use crate::tests::content;
 use crate::{Command, CommandError, Event, EventKind, Game};
@@ -420,6 +421,138 @@ fn offline_queues_candidates_up_to_the_cap() {
     assert_eq!(choice.options.len(), 2);
     assert!(choice.options[0].facts.requires_dismiss);
     assert_eq!(game.state.phase(), Phase::HubChoice);
+}
+
+/// A cleared RFC whose first random is `rarity` (the rest Common), with the
+/// run-end talents answered: the auto-picked `Invite` is up. Returns that
+/// random and the option facts it was offered with.
+fn clear_with_random(game: &mut Game, rarity: Rarity) -> (HeroId, CandidateFacts) {
+    let me = created(game);
+    game.apply(Command::StartRun {
+        dungeon: DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+        guild_members: vec![me],
+        modifiers: vec![],
+    })
+    .unwrap();
+    let run = game.state.run.as_mut().unwrap();
+    let mut randoms = run.party.iter_mut().filter(|m| !m.is_guild);
+    let best = randoms.next().unwrap();
+    best.hero.rarity = rarity;
+    let id = best.hero.id;
+    for m in randoms {
+        m.hero.rarity = Rarity::Common;
+    }
+    run.cleared = true;
+    run.kills = 7;
+    crate::run::finish::settle(&mut game.ctx(), RunOutcome::Cleared);
+    skip_talents(game);
+    let choice = game.pending_choice().unwrap();
+    assert_eq!(choice.kind, ChoiceKind::Invite);
+    (id, choice.options[0].facts.candidate.unwrap())
+}
+
+// Done (1.6.7) [SIM-042] [GUILD-024] spec 07 §3.7, ADR-0024 (7): offline an
+// Epic and a needed Rare are queued, not recruited: the rule that puts them
+// up for the player comes before both `accept_best` rules.
+#[test]
+fn offline_queues_an_epic_and_a_needed_rare() {
+    for rarity in [Rarity::Epic, Rarity::Rare] {
+        let mut game = founded();
+        game.state.offline = true;
+        game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+        let roster = game.state.guild.as_ref().unwrap().roster.clone();
+        let (hero, facts) = clear_with_random(&mut game, rarity);
+        assert!(facts.role_needed, "the accept rule would match {rarity:?}");
+        game.drain_events();
+        game.tick();
+        assert!(game.pending_choice().is_none());
+        let events = game.drain_events();
+        assert!(
+            !kinds(&events)
+                .iter()
+                .any(|k| matches!(k, EventKind::HeroRecruited { .. })),
+            "{rarity:?}"
+        );
+        assert!(
+            kinds(&events)
+                .iter()
+                .any(|k| matches!(k, EventKind::CandidateQueued { hero: h, .. } if *h == hero)),
+            "{rarity:?}"
+        );
+        let g = game.state.guild.as_ref().unwrap();
+        assert_eq!(g.roster, roster);
+        assert_eq!(g.pending_invites.len(), 1);
+        assert_eq!(g.pending_invites[0].hero.id, hero);
+    }
+}
+
+// Done (1.6.7) [SIM-042] [GUILD-023] ADR-0024 (7): the new order does not
+// reach past a full roster: offline an Epic is declined, not queued.
+#[test]
+fn offline_with_a_full_roster_declines_an_epic() {
+    let mut game = founded();
+    game.state.offline = true;
+    game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    fill_roster(&mut game);
+    clear_with_random(&mut game, Rarity::Epic);
+    game.tick();
+    assert!(game.pending_choice().is_none());
+    assert!(
+        !kinds(&game.drain_events())
+            .iter()
+            .any(|k| matches!(k, EventKind::HeroRecruited { .. }))
+    );
+    assert!(
+        game.state
+            .guild
+            .as_ref()
+            .unwrap()
+            .pending_invites
+            .is_empty()
+    );
+}
+
+// Done (1.6.7) [SIM-042] [SIM-040] ADR-0024 (7): the queue is the default, not
+// a rule of the sim: a player's own `invite` policy still accepts offline.
+#[test]
+fn a_player_invite_policy_can_accept_offline() {
+    let mut game = founded();
+    game.state.offline = true;
+    game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    game.apply(Command::SetPolicy {
+        policy: Policy {
+            kinds: vec![KindPolicy {
+                choice: ChoiceKind::Invite,
+                rules: vec![PolicyRule {
+                    when: None,
+                    unless: None,
+                    prefer: Preference::AcceptBest,
+                }],
+            }],
+        },
+    })
+    .unwrap();
+    let (hero, _) = clear_with_random(&mut game, Rarity::Epic);
+    game.tick();
+    let g = game.state.guild.as_ref().unwrap();
+    assert!(g.roster.contains(&hero));
+    assert!(g.pending_invites.is_empty());
+}
+
+// Done (1.6.7) spec 07 §3.7, ADR-0024 (7): online nothing changes: auto-pick
+// recruits an Epic and a needed Rare at once and queues nothing.
+#[test]
+fn online_auto_pick_still_recruits_an_epic_and_a_needed_rare() {
+    for rarity in [Rarity::Epic, Rarity::Rare] {
+        let mut game = founded();
+        game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+        let (hero, _) = clear_with_random(&mut game, rarity);
+        game.tick();
+        assert!(game.pending_choice().is_none());
+        let g = game.state.guild.as_ref().unwrap();
+        assert!(g.roster.contains(&hero), "{rarity:?}");
+        assert!(g.pending_invites.is_empty());
+    }
 }
 
 // Done (1.6.3) [GUILD-025] [GUILD-020] Accepting a queued candidate removes

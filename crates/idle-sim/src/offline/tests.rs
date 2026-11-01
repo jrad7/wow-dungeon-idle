@@ -136,13 +136,16 @@ fn chunks_equal_one_call() {
 // [SIM-042] Offline forces auto-pick on even when the player's setting is
 // off (and leaves the setting alone); the default invite rules queue a
 // recruit instead of declining, and the queue waits for the player: the
-// hub asks `OfflineRecruit` only once the session is over.
+// hub asks `OfflineRecruit` only once the session is over. Nobody joins
+// during the session, whatever their rarity (ADR-0024 (7)).
 #[test]
 fn offline_forces_auto_pick_and_queues_recruits() {
     let mut game = populated(47, 25);
     game.apply(Command::SetAutoPick { enabled: false }).unwrap();
+    let roster = game.state.guild.as_ref().unwrap().roster.clone();
     let report = simulate(&mut game, SPAN, OfflineConfig::default());
     assert!(!game.state.settings.auto_pick);
+    assert_eq!(game.state.guild.as_ref().unwrap().roster, roster);
     assert!(report.runs >= 2, "{report:?}");
     assert!(game.pending_choice().is_none());
     let queued: Vec<HeroId> = game
