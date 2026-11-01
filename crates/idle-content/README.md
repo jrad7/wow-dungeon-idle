@@ -65,7 +65,9 @@ errors; partial loads are never returned.
   own list (spec 04 §6, `[COMBAT-075]`; task 1.4.6).
 - `guild::is_valid_name` — spec 07 §3.2 hero name rule;
   `guild::is_valid_guild_name` — §3.8 guild name rule (single-spaced words,
-  each a hero-style name, total length `guild_name_rules`). Both shared
+  each a hero-style name, optionally ending in a possessive `'s` so the
+  default `"<Name>'s Company"` is re-enterable, ADR-0023; total length
+  `guild_name_rules`). Both shared
   with the sim; the validator requires `1 <= min <= max` for both rules
   and `starter_trait_slate >= 1`.
 - `common::Rarity::{ALL, name, aura_id}` (`aura:rarity.<rarity>`, the

@@ -428,6 +428,46 @@ fn rename_guild() {
     )));
 }
 
+// [GUILD-002] ADR-0023 1(a): the founded default name is re-enterable even
+// when the hero's name has its own `'` or `-`; a word with two inner marks
+// is still rejected.
+#[test]
+fn rename_guild_accepts_the_default_name() {
+    for typed in ["zul'jin", "mo-ra"] {
+        let mut game = Game::new(content(), 3);
+        game.apply(create(
+            typed,
+            "race:orc",
+            "class:warrior",
+            "spec:warrior.protection",
+            Appearance::default(),
+        ))
+        .unwrap();
+        let default = game.state.guild.as_ref().unwrap().name.clone();
+        let expected = if typed == "zul'jin" {
+            "Zul'jin's Company"
+        } else {
+            "Mo-ra's Company"
+        };
+        assert_eq!(default, expected);
+        game.apply(Command::RenameGuild {
+            name: "Other Band".into(),
+        })
+        .unwrap();
+        game.apply(Command::RenameGuild {
+            name: default.clone(),
+        })
+        .unwrap();
+        assert_eq!(game.snapshot().guild.unwrap().name, default);
+        let bad = "Zu'l'jin's Company";
+        assert_eq!(
+            game.apply(Command::RenameGuild { name: bad.into() }),
+            Err(CommandError::InvalidName(bad.into()))
+        );
+        assert_eq!(game.snapshot().guild.unwrap().name, default);
+    }
+}
+
 // Spec 07 §3.9: a finished run adds to each guild member's lifetime stats
 // (runs, clears, the party's kills, its own sums); randoms add nothing.
 #[test]

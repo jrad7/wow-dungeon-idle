@@ -118,15 +118,21 @@ pub struct NamesDef {
 /// Guild name rules (spec 07 §3.8 `RenameGuild`, `[GUILD-002]`):
 /// `rules.min..=max` characters in all, words separated by single spaces
 /// (none at either end), each word a valid hero name of any length (letters
-/// plus at most one `'` or `-`, never at its ends).
+/// plus at most one `'` or `-`, never at its ends), optionally followed by
+/// a possessive `'s` (ADR-0023 1(a)), so every default `"<Name>'s Company"`
+/// can be typed back, `"Zul'jin's Company"` included.
 pub fn is_valid_guild_name(name: &str, rules: &NameRules) -> bool {
     let len = name.chars().count();
     let word = NameRules {
         min: 1,
         max: u8::MAX,
     };
-    (usize::from(rules.min)..=usize::from(rules.max)).contains(&len)
-        && name.split(' ').all(|w| is_valid_name(w, &word))
+    let word_ok = |w: &str| {
+        is_valid_name(w, &word)
+            || w.strip_suffix("'s")
+                .is_some_and(|stem| is_valid_name(stem, &word))
+    };
+    (usize::from(rules.min)..=usize::from(rules.max)).contains(&len) && name.split(' ').all(word_ok)
 }
 
 /// Hero name rules (spec 07 §3.2, `[GUILD-002]`): `rules.min..=max`
@@ -170,7 +176,8 @@ mod tests {
     }
 
     // [GUILD-002] guild names: 3-24 characters, single spaces between
-    // words, each word letters with at most one `'` or `-` inside it.
+    // words, each word letters with at most one `'` or `-` inside it plus
+    // an optional possessive `'s` (ADR-0023).
     #[test]
     fn guild_name_rule() {
         let r = NameRules { min: 3, max: 24 };
@@ -179,6 +186,9 @@ mod tests {
             "Abc",
             "The Iron-Hearted Few",
             "Zul'jin Band",
+            "Zul'jin's Company",
+            "Mo-ra's Company",
+            "O'neil's Band",
         ] {
             assert!(is_valid_guild_name(ok, &r), "{ok}");
         }
@@ -188,7 +198,12 @@ mod tests {
             " Lead",
             "Trail ",
             "Two  Spaces",
-            "O'neil's Band",
+            "Zu'l'jin Band",
+            "Zu'l'jin's Company",
+            "Zul'jin's's Band",
+            "'s Band",
+            "Ana-'s Band",
+            "Ana's- Band",
             "Guild 7",
             "Co.",
         ] {
