@@ -40,7 +40,7 @@ pub use export::{
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).
-pub const CURRENT_FORMAT_VERSION: u32 = 7;
+pub const CURRENT_FORMAT_VERSION: u32 = 8;
 
 /// One step of the migration chain: `MIGRATIONS[i]` turns a version
 /// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
@@ -56,6 +56,7 @@ pub static MIGRATIONS: &[Migration] = &[
     v4_progress,
     v5_choice_context,
     v6_pending_kills,
+    v7_frozen_run_auras,
 ];
 
 /// 1 → 2 (task 1.8.2): `Settings.offline_plan` is new; a save from before
@@ -199,6 +200,21 @@ fn v5_choice_context(value: &mut Value) -> Result<(), MigrationError> {
     reason = "every migration has the `Migration` signature"
 )]
 fn v6_pending_kills(_value: &mut Value) -> Result<(), MigrationError> {
+    Ok(())
+}
+
+/// 7 → 8 (task 1.4.10, ADR-0029): `CarriedInstance.at`, `Combat.ended`
+/// and `Unit.spent` are new, absent when not set. A format-7 carried state
+/// has no `at`: its times are on the game clock, as format-7 builds kept
+/// them, and the next fight mirrors it unshifted. A format-7 fight has no
+/// `spent`, so a run aura it used up before the save is applied fresh in
+/// the next fight; one with no `ended` is frozen at the reward step's tick.
+/// The shape is unchanged otherwise, so there is nothing to rewrite.
+#[allow(
+    clippy::unnecessary_wraps,
+    reason = "every migration has the `Migration` signature"
+)]
+fn v7_frozen_run_auras(_value: &mut Value) -> Result<(), MigrationError> {
     Ok(())
 }
 

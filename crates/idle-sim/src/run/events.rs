@@ -328,7 +328,7 @@ fn hp_of(ctx: &Ctx<'_>) -> Vec<(u32, u32, bool)> {
     let Some(run) = ctx.state.run.as_ref() else {
         return Vec::new();
     };
-    encounter::members(content, run)
+    encounter::members(content, run, ctx.state.tick)
         .iter()
         .map(|m| {
             let max = setup::preview(content, m, ctx.state.tick).hp_max();
@@ -405,7 +405,7 @@ fn change_hp(ctx: &mut Ctx<'_>, who: &[usize], delta: impl Fn(u32, u32) -> i64) 
     let Some(run) = ctx.state.run.as_ref() else {
         return;
     };
-    let units: Vec<_> = encounter::members(content, run)
+    let units: Vec<_> = encounter::members(content, run, now)
         .iter()
         .map(|m| setup::preview(content, m, now))
         .collect();

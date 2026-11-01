@@ -54,6 +54,27 @@
         "every_ticks": 30,
         "effects": [ { "heal": { "flat": 1 } } ]
       }
+    },
+    {
+      "id": "aura:test.run_timed",
+      "name": "Run Timed",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "run",
+      "duration_ticks": 100
+    },
+    {
+      "id": "aura:test.run_cooldown",
+      "name": "Run Cooldown",
+      "kind": "hidden",
+      "scope": "run",
+      "triggers": [
+        {
+          "on": "on_combat_start",
+          "cooldown_ticks": 50,
+          "effects": [ { "apply_aura": { "aura": "aura:test.haste", "on": "caster" } } ]
+        }
+      ]
     }
   ]
 }

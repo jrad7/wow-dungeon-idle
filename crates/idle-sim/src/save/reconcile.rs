@@ -366,6 +366,8 @@ fn gambits(content: &ContentDb, h: &mut Hero) -> Vec<LoadWarning> {
 /// survived is left as saved, so a clean save plays on identically.
 fn live_player_rules(content: &ContentDb, run: &Run, combat: &mut Combat) {
     let mut members = None;
+    // Only the rules are read; the aura times do not matter here.
+    let now = combat.started;
     for unit in &mut combat.units {
         let UnitSource::Hero { slot, .. } = unit.source else {
             continue;
@@ -382,7 +384,8 @@ fn live_player_rules(content: &ContentDb, run: &Run, combat: &mut Combat) {
         if !stale {
             continue;
         }
-        let members = members.get_or_insert_with(|| crate::run::encounter::members(content, run));
+        let members =
+            members.get_or_insert_with(|| crate::run::encounter::members(content, run, now));
         let Some(m) = members.get(slot) else {
             continue;
         };

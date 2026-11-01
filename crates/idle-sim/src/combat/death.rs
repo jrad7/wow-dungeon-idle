@@ -125,6 +125,7 @@ fn holds_field(content: &ContentDb, u: &Unit) -> bool {
 /// resurrected (`[COMBAT-060]`). Sets `combat.result`.
 pub(crate) fn finish(ctx: &mut EffectCtx<'_>, result: FightResult) -> Result<(), EffectError> {
     ctx.combat.result = Some(result);
+    ctx.combat.ended = Some(ctx.now);
     let totals = ctx
         .combat
         .units

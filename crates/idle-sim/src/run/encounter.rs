@@ -11,7 +11,7 @@ use crate::combat::threat;
 use crate::combat::unit::Combat;
 use crate::rng::Stream;
 use crate::run::modifiers;
-use crate::state::{FightSite, Run, RunPhase, WipeSite};
+use crate::state::{FightSite, Run, RunPhase, Tick, WipeSite};
 
 /// What kind of fight the run starts; sets `Combat.site` (over
 /// `setup::start`'s guess from the pack's creatures).
@@ -72,7 +72,7 @@ pub(crate) fn fight(ctx: &mut Ctx<'_>, pack: PackKey, kind: Kind) {
             }
         }
     }
-    let members = members(content, run);
+    let members = members(content, run, state.tick);
     // The final boss (spec 06 §3.8 Enraged) is the boss fight at the clear node.
     let at_clear_node = matches!(kind, Kind::Boss | Kind::BossNext)
         && content
@@ -107,10 +107,11 @@ pub(crate) fn fight(ctx: &mut Ctx<'_>, pack: PackKey, kind: Kind) {
 }
 
 /// The party as combat sees it: each member with its carried vitals and
-/// its run auras (`modifiers::member`) with their carried state. Ids that left the content pack are
+/// its run auras (`modifiers::member`) with their carried state, thawed to
+/// `now` (ADR-0029). Ids that left the content pack are
 /// dropped (save loading abandons a run whose party spec is gone,
 /// `save::reconcile`).
-pub(crate) fn members(content: &ContentDb, run: &Run) -> Vec<Member> {
+pub(crate) fn members(content: &ContentDb, run: &Run, now: Tick) -> Vec<Member> {
     run.party
         .iter()
         .map(|m| Member {
@@ -136,7 +137,7 @@ pub(crate) fn members(content: &ContentDb, run: &Run) -> Vec<Member> {
                 .filter_map(|t| content.key(t))
                 .collect(),
             run_auras: modifiers::member(content, run, m),
-            carried: modifiers::carried(content, m),
+            carried: modifiers::carried(content, m, now),
             gambit_overrides: m.hero.gambit_overrides.clone(),
             vitals: m.vitals,
         })

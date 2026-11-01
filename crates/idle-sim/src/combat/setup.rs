@@ -177,6 +177,7 @@ fn blank(
         cast_targets: Vec::new(),
         regen_carry: 0,
         killer: None,
+        spent: Vec::new(),
         totals: UnitTotals::new(id),
     }
 }
@@ -375,6 +376,7 @@ pub(crate) fn start(
         result: None,
         no_restore: false,
         pack: Some(pack),
+        ended: None,
     };
 
     // An effect error ends only that step; the rest of the start still runs

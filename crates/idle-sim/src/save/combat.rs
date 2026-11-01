@@ -42,6 +42,9 @@ pub struct SavedCombat {
     pub result: Option<SavedFightResult>,
     pub no_restore: bool,
     pub pack: Option<String>,
+    /// Since format 8 (task 1.4.10); absent while the fight goes on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ended: Option<Tick>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
@@ -79,6 +82,9 @@ pub struct SavedUnit {
     pub cast_targets: Vec<UnitId>,
     pub regen_carry: u32,
     pub killer: Option<UnitId>,
+    /// Aura ids (`Unit.spent`). Since format 8 (task 1.4.10).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub spent: Vec<String>,
     pub totals: UnitTotals,
 }
 
@@ -172,6 +178,7 @@ impl SavedCombat {
             }),
             no_restore: c.no_restore,
             pack: c.pack.map(|k| id(content, k)),
+            ended: c.ended,
         }
     }
 
@@ -202,6 +209,7 @@ impl SavedCombat {
             }),
             no_restore: self.no_restore,
             pack,
+            ended: self.ended,
         })
     }
 }
@@ -290,6 +298,7 @@ fn unit_of(content: &ContentDb, u: &Unit) -> SavedUnit {
         cast_targets: u.cast_targets.clone(),
         regen_carry: u.regen_carry,
         killer: u.killer,
+        spent: u.spent.iter().map(|&k| id(content, k)).collect(),
         totals: u.totals,
     }
 }
@@ -344,6 +353,10 @@ fn unit_from(i: &mut Interner<'_>, u: &SavedUnit) -> Option<Unit> {
     for (a, &t) in &u.cooldowns {
         cooldowns.insert(i.key(a)?, t);
     }
+    let mut spent = Vec::with_capacity(u.spent.len());
+    for a in &u.spent {
+        spent.push(i.key(a)?);
+    }
     let mut gambits = Vec::with_capacity(u.gambits.len());
     for g in &u.gambits {
         let ability = match g.ability.as_deref() {
@@ -387,6 +400,7 @@ fn unit_from(i: &mut Interner<'_>, u: &SavedUnit) -> Option<Unit> {
         cast_targets: u.cast_targets.clone(),
         regen_carry: u.regen_carry,
         killer: u.killer,
+        spent,
         totals: u.totals,
     })
 }

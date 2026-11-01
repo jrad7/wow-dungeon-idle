@@ -249,7 +249,7 @@ fn level_up_recomputes_stats() {
     let db = content();
     let unit = |game: &Game| {
         let run = game.state.run.as_ref().unwrap();
-        let m = &crate::run::encounter::members(&db, run)[0];
+        let m = &crate::run::encounter::members(&db, run, Tick::ZERO)[0];
         setup::preview(&db, m, Tick::ZERO)
     };
     let before = unit(&game);

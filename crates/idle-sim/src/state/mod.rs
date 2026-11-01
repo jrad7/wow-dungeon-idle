@@ -471,16 +471,24 @@ pub struct RunAura {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct CarriedAura {
     pub(crate) aura: AuraId,
-    /// `None`: a fight took it off this member (a drained shield, a dispel,
-    /// `RemoveAura`, expiry), and it stays off for the run unless it is
-    /// applied again.
+    /// `None`: a fight used it up on this member (a drained shield or an
+    /// expiry, ADR-0029), and it stays off for the run unless it is applied
+    /// again. A dispel or `RemoveAura` takes it off for that fight only.
     pub(crate) instance: Option<CarriedInstance>,
 }
 
 /// What an aura instance keeps from one fight to the next: everything but
-/// its source, a unit of the fight that ended.
+/// its source, a unit of the fight that ended. Its times are frozen at
+/// `at` (ADR-0029): the next fight shifts `applied_at`, `expires_at`,
+/// `next_tick_at` and the trigger times by the ticks since, so durations,
+/// periodics and cooldowns count combat time only.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct CarriedInstance {
+    /// The tick its times are as of: the end of the fight that left it, or
+    /// the re-apply between fights that last changed it. `None` in a save
+    /// from before format 8, whose times are on the game clock (no shift).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) at: Option<Tick>,
     pub(crate) stacks: u8,
     pub(crate) applied_at: Tick,
     pub(crate) expires_at: Option<Tick>,

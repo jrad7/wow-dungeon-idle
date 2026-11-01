@@ -153,6 +153,11 @@ pub struct Unit {
     pub regen_carry: u32,
     /// The source of the hit that took HP to 0; `UnitDied.killer`.
     pub killer: Option<UnitId>,
+    /// `Run`-scoped auras this fight used up on the unit, in order: a
+    /// shield drained to 0 or an expiry (ADR-0029). Applying one again in
+    /// the fight takes it off. `run::modifiers::store` carries these as
+    /// gone; any other removal (a dispel, `RemoveAura`) lasts this fight.
+    pub spent: Vec<AuraKey>,
     /// This fight's sums for `CombatEnded` (`unit` is filled in there).
     pub totals: UnitTotals,
 }
@@ -210,6 +215,10 @@ pub struct Combat {
     /// The pack fought (`setup::start`); the reward step reads its
     /// `xp_mult_bp` and `loot_mult_bp` (spec 08 §3.1, §3.7).
     pub pack: Option<PackKey>,
+    /// The tick the victory/wipe check ended the fight (`death::finish`).
+    /// The reward step runs a tick later; run auras are frozen as of this
+    /// tick (ADR-0029, `run::modifiers::store`).
+    pub ended: Option<Tick>,
 }
 
 /// How a fight ended (spec 04 §3.10).

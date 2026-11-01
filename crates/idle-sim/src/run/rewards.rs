@@ -46,11 +46,12 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
         pay(ctx, won);
     }
     bonus(ctx);
+    let now = ctx.state.tick;
     let Some(run) = ctx.state.run.as_mut() else {
         return;
     };
     carry(&mut run.party, &combat);
-    modifiers::store(ctx.content, run, &combat);
+    modifiers::store(ctx.content, run, &combat, now);
     finish::tally(&mut run.party, &combat);
     if !run.sequence_left.is_empty() {
         let pack = run.sequence_left.remove(0);

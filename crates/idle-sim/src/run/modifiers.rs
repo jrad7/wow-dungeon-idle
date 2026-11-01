@@ -112,36 +112,54 @@ pub(crate) fn member(content: &ContentDb, run: &Run, m: &PartyMember) -> Vec<(Au
     list.iter().map(|i| (i.def, i.stacks)).collect()
 }
 
-/// The carried state of a member's run auras as instances, for the next
-/// fight to mirror in place of fresh ones (spec 04 §3.11 step 2). Ids that
-/// left the content pack are dropped; a trigger list whose length content
-/// changed is fitted to the def.
-pub(crate) fn carried(content: &ContentDb, m: &PartyMember) -> Vec<AuraInstance> {
+/// The carried state of a member's run auras as instances, for a fight
+/// starting at `now` to mirror in place of fresh ones (spec 04 §3.11
+/// step 2), thawed to `now` ([`thaw`]). Ids that left the content pack are
+/// dropped; a trigger list whose length content changed is fitted to the
+/// def.
+pub(crate) fn carried(content: &ContentDb, m: &PartyMember, now: Tick) -> Vec<AuraInstance> {
     m.carried
         .iter()
         .filter_map(|c| Some((content.key(&c.aura)?, c.instance.as_ref()?)))
-        .map(|(k, c)| instance(content, k, c))
+        .map(|(k, c)| instance(content, k, c, now))
         .collect()
 }
 
-fn instance(content: &ContentDb, def: AuraKey, c: &CarriedInstance) -> AuraInstance {
-    let mut triggers = c.triggers.clone();
+/// ADR-0029: a run aura's clock stands still out of combat. Its times
+/// move on by the ticks from `c.at` (the fight that left it, or the last
+/// re-apply between fights) to `now`, so what was 40 ticks from expiring
+/// then still is, and a trigger's cooldown or `OnTick` period has as long
+/// to go. A pre-format-8 state (`at: None`) is on the game clock already.
+fn instance(content: &ContentDb, def: AuraKey, c: &CarriedInstance, now: Tick) -> AuraInstance {
+    let by = c.at.map_or(0, |at| now.0.saturating_sub(at.0));
+    let shift = |t: Tick| Tick(t.0.saturating_add(by));
+    let mut triggers: Vec<TriggerState> = c
+        .triggers
+        .iter()
+        .map(|t| TriggerState {
+            last_fired: t.last_fired.map(shift),
+            ticked_at: t.ticked_at.map(shift),
+            ..*t
+        })
+        .collect();
     triggers.resize(content.get(def).triggers.len(), TriggerState::default());
     AuraInstance {
         def,
         source: None,
         stacks: c.stacks,
-        applied_at: c.applied_at,
-        expires_at: c.expires_at,
-        next_tick_at: c.next_tick_at,
+        applied_at: shift(c.applied_at),
+        expires_at: c.expires_at.map(shift),
+        next_tick_at: c.next_tick_at.map(shift),
         power: c.power,
         absorb_left: c.absorb_left,
         triggers,
     }
 }
 
-fn saved(i: &AuraInstance) -> CarriedInstance {
+/// An instance's state frozen at `at`.
+fn saved(i: &AuraInstance, at: Tick) -> CarriedInstance {
     CarriedInstance {
+        at: Some(at),
         stacks: i.stacks,
         applied_at: i.applied_at,
         expires_at: i.expires_at,
@@ -153,21 +171,24 @@ fn saved(i: &AuraInstance) -> CarriedInstance {
 }
 
 /// After a won fight: each member keeps the state its hero unit left its
-/// run auras in, or `None` for one the fight took off (spec 04 §3.11
-/// step 2). One another aura of its `unique_group` replaced (a druid's
-/// Mark over the Mark boon, `[ABIL-022]`) was not taken off the run: it
-/// gets no entry; the next fight applies it fresh unless the aura that
-/// replaced it is carried too ([`member`]). One the fight's start did not
-/// mirror (gone, or kept off by a newer one of its group) keeps the entry
-/// it had, so it comes back when the newer one is taken off. The party's
-/// units are the fight's first, in slot order.
+/// run auras in, frozen at the fight's end (`Combat.ended`, else `now`;
+/// ADR-0029), or `None` for one the fight used up (`Unit.spent`: a drained
+/// shield, an expiry). One the fight took off any other way (a dispel,
+/// `RemoveAura`, another aura of its `unique_group` such as a druid's Mark
+/// over the Mark boon, `[ABIL-022]`) was not used up: it gets no entry,
+/// and the next fight applies it fresh unless the aura that replaced it is
+/// carried too ([`member`]). One the fight's start did not mirror (gone,
+/// or kept off by a newer one of its group) keeps the entry it had, so it
+/// comes back when the newer one is taken off. The party's units are the
+/// fight's first, in slot order.
 ///
 /// A `Run`-scoped aura cast in the fight that is on none of the member's
 /// lists (a party buff, a stance, `[ABIL-023]`, spec 05 §6 "one cast covers
 /// the run") joins the member's own list with its state, so the next fight
 /// mirrors it and the AI does not recast it. It is the holder's from then
 /// on: its source is dropped, and it stays whatever becomes of its caster.
-pub(crate) fn store(content: &ContentDb, run: &mut Run, combat: &Combat) {
+pub(crate) fn store(content: &ContentDb, run: &mut Run, combat: &Combat, now: Tick) {
+    let at = combat.ended.unwrap_or(now);
     for i in 0..run.party.len() {
         let Some(unit) = combat.units.get(i) else {
             continue;
@@ -198,20 +219,19 @@ pub(crate) fn store(content: &ContentDb, run: &mut Run, combat: &Combat) {
         let list = all(content, run, &run.party[i])
             .into_iter()
             .filter_map(|(k, _)| {
-                let instance = unit.auras.iter().find(|a| a.def == k).map(saved);
-                if instance.is_none() && !mirrored.contains(&k) {
-                    let id = &content.get(k).id;
+                let id = &content.get(k).id;
+                if let Some(a) = unit.auras.iter().find(|a| a.def == k) {
+                    return Some(CarriedAura {
+                        aura: id.clone(),
+                        instance: Some(saved(a, at)),
+                    });
+                }
+                if !mirrored.contains(&k) {
                     return before.iter().find(|c| &c.aura == id).cloned();
                 }
-                let replaced = instance.is_none()
-                    && content.get(k).unique_group.as_ref().is_some_and(|g| {
-                        unit.auras
-                            .iter()
-                            .any(|a| content.get(a.def).unique_group.as_ref() == Some(g))
-                    });
-                (!replaced).then(|| CarriedAura {
-                    aura: content.get(k).id.clone(),
-                    instance,
+                unit.spent.contains(&k).then(|| CarriedAura {
+                    aura: id.clone(),
+                    instance: None,
                 })
             })
             .collect();
@@ -259,8 +279,9 @@ pub(crate) fn add_member(
 
 /// An aura applied again between fights acts on what a member carries
 /// (`[ABIL-021]`): a live instance follows its stack rule (a refresh
-/// refills a shield and resets the duration; its power snapshot stays); one
-/// a fight took off starts fresh next fight. Carried auras no longer on the
+/// refills a shield and resets the duration from now, and the carried times
+/// are frozen at now again; its power snapshot stays); one a fight used up
+/// starts fresh next fight. Carried auras no longer on the
 /// member's lists (another of a `unique_group` replaced them) are dropped.
 fn reapply(content: &ContentDb, run: &mut Run, slot: usize, aura: AuraKey, stacks: u8, now: Tick) {
     let on: Vec<AuraKey> = all(content, run, &run.party[slot])
@@ -278,10 +299,14 @@ fn reapply(content: &ContentDb, run: &mut Run, slot: usize, aura: AuraKey, stack
         m.carried.remove(pos);
         return;
     };
-    let mut list = vec![instance(content, aura, c)];
+    // Thawed to now, changed, and frozen again at now (ADR-0029).
+    let mut list = vec![instance(content, aura, c, now)];
     auras::apply_outside(content, &mut list, aura, stacks.max(1), now);
     let power = c.power;
-    m.carried[pos].instance = list.first().map(|i| CarriedInstance { power, ..saved(i) });
+    m.carried[pos].instance = list.first().map(|i| CarriedInstance {
+        power,
+        ..saved(i, now)
+    });
 }
 
 /// The run modifier's `on_enemies` aura, one stack, with the creatures it

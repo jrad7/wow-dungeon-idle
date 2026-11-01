@@ -66,7 +66,9 @@ run, guild, progression, loot, policy, offline, save).
   `Choice.context` (migration `v5_choice_context` gives a pending
   `TalentPick` its hero and tier from `Run.offer`). Format 7 (task 1.5.5)
   adds `Run.pending_kills` (migration 6 → 7 is a no-op: absent means
-  empty).
+  empty). Format 8 (task 1.4.10, ADR-0029) adds `CarriedInstance.at` and
+  the fight's `ended` and per-unit `spent` (migration 7 → 8 is a no-op:
+  a carried state with no `at` mirrors unshifted).
   Reconciliation (`save::reconcile`): unknown items are kept with
   `ItemInstance.quarantined` (off a roster hero into the bank), unknown
   talents dropped with their tier pending again, an unfinished run naming
@@ -195,7 +197,7 @@ run, guild, progression, loot, policy, offline, save).
   party: &[Member], pack, enemy_auras)` (§3.11: party ids then pack ids,
   creature level from `encounter`, permanent auras talents → traits → items,
   run auras (each hero's: a `Member.carried` instance mirrored as the last
-  fight left it by `auras::mirror`, a periodic skipping the periods that fell between fights, the rest applied fresh; and `enemy_auras` on every creature their
+  fight left it by `auras::mirror`, its times shifted past the ticks spent out of combat (ADR-0029, task 1.4.10), the rest applied fresh; and `enemy_auras` on every creature their
   `ModifierEnemies` filter takes: all, bosses, non-bosses), pack
   `opening_auras` on the first pack unit, ATB start + `combat` jitter,
   `CombatStarted`, `OnCombatStart`; `[COMBAT-020]`, `[COMBAT-074]`);
@@ -324,7 +326,7 @@ run, guild, progression, loot, policy, offline, save).
   `add_run`/`add_member` also apply the stack rule to what members carry;
   `party`/`member`/`enemies` auras for combat; `store` writes each
   member's run aura state after a won fight into `PartyMember.carried`
-  (one another of its `unique_group` replaced gets no entry, so it comes back fresh unless the replacing aura is carried too; a `Run`-scoped aura cast in the fight joins the member's own list, so party buffs are cast once per run, task 1.4.7) and `carried` hands it to the next, spec 04 §3.11 step 2, task 1.4.5; `member` puts the run's then the member's list through the stack rules and `unique_group`; `rewards` = modifier
+  (frozen at the fight's end, `Combat.ended`, as `CarriedInstance.at`; only one the fight used up, `Unit.spent` = a drained shield or an expiry, is carried as gone; one dispelled, removed or replaced by another of its `unique_group` gets no entry, so it comes back fresh unless the replacing aura is carried too, ADR-0029; a `Run`-scoped aura cast in the fight joins the member's own list, so party buffs are cast once per run, task 1.4.7) and `carried` hands it to the next, spec 04 §3.11 step 2, task 1.4.5; `member` puts the run's then the member's list through the stack rules and `unique_group`; `rewards` = modifier
   `reward_mult_bp` with the party's `RewardMod`s, `encounter_rate_bp`
   from `EncounterRateMod`, `[RUN-014]`). `setup::preview` builds a
   member's hero unit for between-fight HP (`PartyHpChanged`). `rewards::drop_table` + `gold`

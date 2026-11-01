@@ -265,6 +265,11 @@ pub(crate) fn apply_held(
         power,
         now,
     );
+    if out.change.is_some() {
+        // On again: whatever used it up earlier in the fight no longer
+        // decides what the run carries (ADR-0029).
+        unit.spent.retain(|&k| k != aura);
+    }
     let restat = (out.change.is_some() && affects_stats(content.get(aura)))
         || out.removed.iter().any(|&d| affects_stats(content.get(d)));
     if restat {
@@ -302,8 +307,11 @@ pub(crate) fn apply_held(
 /// Puts a run aura's carried instance on a living unit at combat start
 /// (spec 04 §3.11 step 2): its stacks, duration, shield, periodic timer,
 /// and trigger state as the last fight left them, with no stack rule and no
-/// `OnStackMax` (nothing changed); a periodic skips the periods that fell
-/// between fights. Recomposes stats; emits `AuraApplied`.
+/// `OnStackMax` (nothing changed). The run hands it over with its times
+/// already shifted past the ticks spent out of combat (ADR-0029,
+/// `run::modifiers::carried`). A periodic still due before now (only a
+/// pre-format-8 carried state, whose times are on the game clock) skips
+/// the periods it missed. Recomposes stats; emits `AuraApplied`.
 pub(crate) fn mirror(ctx: &mut EffectCtx<'_>, target: UnitId, inst: AuraInstance) {
     let content = ctx.content;
     let Some(unit) = ctx.combat.unit_mut(target) else {
@@ -313,8 +321,8 @@ pub(crate) fn mirror(ctx: &mut EffectCtx<'_>, target: UnitId, inst: AuraInstance
         return;
     }
     let mut inst = inst;
-    // No unit held it between fights: the periods that fell there are not
-    // owed. The timer keeps its phase and next comes due at or after now.
+    // Never a catch-up burst: the timer keeps its phase and next comes due
+    // at or after now.
     if let (Some(p), Some(due)) = (&content.get(inst.def).periodic, inst.next_tick_at) {
         let every = u64::from(p.every_ticks.max(1));
         let late = ctx.now.0.saturating_sub(due.0);
@@ -458,6 +466,21 @@ pub(crate) fn clear_combat(ctx: &mut EffectCtx<'_>, target: UnitId) {
     });
 }
 
+/// Notes the `Run`-scoped auras among `defs` as used up on `target` (a
+/// drained shield, an expiry): the run carries them as gone (ADR-0029,
+/// `Unit.spent`). Other scopes are not carried, so they are not noted.
+fn spend(ctx: &mut EffectCtx<'_>, target: UnitId, defs: impl IntoIterator<Item = AuraKey>) {
+    let content = ctx.content;
+    let Some(unit) = ctx.combat.unit_mut(target) else {
+        return;
+    };
+    for def in defs {
+        if content.get(def).scope == AuraScope::Run && !unit.spent.contains(&def) {
+            unit.spent.push(def);
+        }
+    }
+}
+
 /// Drains shields on `target` that cover `school`, oldest first (spec 05
 /// §10 Q2), up to `amount`; a shield at 0 is removed with `AuraRemoved`.
 /// Returns the amount absorbed. An instance's pool covers one school: the
@@ -478,9 +501,10 @@ pub(crate) fn absorb(ctx: &mut EffectCtx<'_>, target: UnitId, school: School, am
             left -= take;
         }
     }
-    remove_where(ctx, target, |content, inst| {
+    let drained = remove_where(ctx, target, |content, inst| {
         inst.absorb_left <= 0 && absorb_total(content.get(inst.def), None) > 0
     });
+    spend(ctx, target, drained.iter().map(|i| i.def));
     amount - left
 }
 
@@ -665,6 +689,7 @@ fn expire(ctx: &mut EffectCtx<'_>, holder: UnitId, def: AuraKey) -> Result<(), E
         recompose(content, unit);
     }
     gambits::keep_on_expire(content, unit, def);
+    spend(ctx, holder, [def]);
     let aura = aura_id(content, def);
     ctx.events.emit(
         now,

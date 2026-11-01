@@ -81,10 +81,13 @@ fn answer_all(game: &mut Game) {
     }
 }
 
-/// Ends the fight in progress as a victory with every creature dead.
+/// Ends the fight in progress as a victory with every creature dead, at
+/// the current tick (as `combat::death::finish` would).
 fn win(game: &mut Game) {
+    let now = game.state.tick;
     let run = game.state.run.as_mut().unwrap();
     let combat = run.combat.as_mut().unwrap();
+    combat.ended = Some(now);
     for u in combat.units.iter_mut().filter(|u| u.team == Team::Enemy) {
         u.hp = 0;
         u.state = UnitState::Dead;
@@ -908,10 +911,10 @@ fn run_auras_keep_their_state_across_fights() {
     assert_eq!(shield_of(&game, 1), Some(1000));
 }
 
-// Spec 04 §3.11 step 2, spec 05 §4 periodic (review of task 1.4.5): a
-// carried periodic keeps its phase, but the periods that fell between
-// fights (no unit held it) are not owed: the next fight does not tick it
-// once per tick until the timer catches up with the clock.
+// Spec 04 §3.11 step 2, spec 05 §4 periodic (review of task 1.4.5, task
+// 1.4.10, ADR-0029): a carried periodic's clock stands still between
+// fights: it is as far from its next tick at fight 2's start as it was at
+// fight 1's end, however long the walk, and never ticks to catch up.
 #[test]
 fn carried_periodic_skips_the_periods_between_fights() {
     let db = db();
@@ -934,6 +937,9 @@ fn carried_periodic_skips_the_periods_between_fights() {
             .expect("periodic")
     };
     let due = first(&game);
+    // Fight 1 ends 12 ticks in: 18 to the next period.
+    game.state.tick = crate::state::Tick(game.state.tick.0 + 12);
+    let end = game.state.tick;
     win(&mut game);
     game.tick();
     answer_all(&mut game);
@@ -942,12 +948,164 @@ fn carried_periodic_skips_the_periods_between_fights() {
     super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
     let now = game.state.tick;
     let next = first(&game);
-    assert!(next >= now, "due {next:?} before the fight's start {now:?}");
-    assert!(next.0 < now.0 + 30, "no more than one period away");
-    assert_eq!((next.0 - due.0) % 30, 0, "the phase is kept");
+    assert_eq!(
+        next.0 - now.0,
+        due.0 - end.0,
+        "18 ticks to go, as at the end"
+    );
     let before = game.state.tick;
     game.tick();
     assert!(first(&game) >= before, "one tick fires at most one period");
+}
+
+// Spec 04 §3.11 step 2, spec 05 §4 (task 1.4.10, ADR-0029 item 1): run
+// auras are frozen between fights. A run aura with 80 ticks left at the
+// end of fight 1 has 80 left at the start of fight 2 after a long walk,
+// and a trigger cooldown with 30 ticks to go still has 30: the trigger
+// that fired at fight 1's start does not fire at fight 2's.
+#[test]
+fn run_aura_durations_and_cooldowns_stand_still_between_fights() {
+    let db = db();
+    let key = |id: &str| db.key(&AuraId::new(id).unwrap()).unwrap();
+    let (timed, cooldown, haste) = (
+        key("aura:test.run_timed"),
+        key("aura:test.run_cooldown"),
+        key("aura:test.haste"),
+    );
+    let dummy = db
+        .key(&idle_content::id::PackId::new("pack:test.dummy").unwrap())
+        .unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_run(&db, run, timed, 1, now);
+    modifiers::add_run(&db, run, cooldown, 1, now);
+    let hasted = |game: &Game| {
+        let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+        combat
+            .units
+            .iter()
+            .filter(|u| u.team == Team::Party && u.auras.iter().any(|a| a.def == haste))
+            .count()
+    };
+    let aura = |game: &Game, k| {
+        let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+        combat.units[0]
+            .auras
+            .iter()
+            .find(|a| a.def == k)
+            .cloned()
+            .expect("on slot 0")
+    };
+
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    let start1 = game.state.tick;
+    assert_eq!(hasted(&game), 5, "the trigger fires at fight 1's start");
+    assert_eq!(aura(&game, timed).expires_at, Some(Tick(start1.0 + 100)));
+    // Fight 1 lasts 20 ticks.
+    game.state.tick = Tick(start1.0 + 20);
+    win(&mut game);
+    game.tick();
+    answer_all(&mut game);
+    // A long walk: the game clock moves on 5000 ticks.
+    game.state.tick = Tick(game.state.tick.0 + 5000);
+
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    let start2 = game.state.tick;
+    game.drain_events();
+    assert_eq!(
+        aura(&game, timed).expires_at,
+        Some(Tick(start2.0 + 80)),
+        "80 ticks left, as at fight 1's end"
+    );
+    assert_eq!(
+        aura(&game, cooldown).triggers[0].last_fired,
+        Some(Tick(start2.0 - 20)),
+        "fired 20 combat ticks ago"
+    );
+    assert_eq!(hasted(&game), 0, "30 ticks of cooldown still to go");
+
+    // Fight 2 lasts the 30 ticks of cooldown left; 50 of the duration stay.
+    game.state.tick = Tick(start2.0 + 30);
+    win(&mut game);
+    game.tick();
+    answer_all(&mut game);
+    game.state.tick = Tick(game.state.tick.0 + 5000);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    let start3 = game.state.tick;
+    assert_eq!(hasted(&game), 5, "the cooldown ran out in fight 2");
+    assert_eq!(aura(&game, timed).expires_at, Some(Tick(start3.0 + 50)));
+}
+
+// Spec 04 §3.11 step 2, spec 05 §4 (task 1.4.10, ADR-0029 item 2): only a
+// drained absorb (or an expiry) carries a run aura as gone. One a dispel
+// or `RemoveAura` took off is gone for that fight only: the next fight
+// applies it fresh, a full shield, even though it had been part-drained.
+#[test]
+fn a_dispelled_run_aura_comes_back_next_fight_and_a_drained_one_does_not() {
+    let db = db();
+    let shield = db
+        .key(&AuraId::new("aura:test.run_shield").unwrap())
+        .unwrap();
+    let dummy = db
+        .key(&idle_content::id::PackId::new("pack:test.dummy").unwrap())
+        .unwrap();
+    let mut game = started(7);
+    let now = game.state.tick;
+    let run = game.state.run.as_mut().unwrap();
+    modifiers::add_run(&db, run, shield, 1, now);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    assert_eq!(absorb_hit(&mut game, 0, 600), 600);
+    assert_eq!(absorb_hit(&mut game, 1, 5000), 1000, "slot 1 drained");
+    {
+        let ctx = game.ctx();
+        let state = &mut *ctx.state;
+        let combat = state.run.as_mut().unwrap().combat.as_mut().unwrap();
+        let mut ectx = crate::abilities::EffectCtx {
+            content: ctx.content,
+            combat,
+            rng: &mut state.rng,
+            events: ctx.events,
+            now: state.tick,
+        };
+        crate::abilities::auras::remove(&mut ectx, crate::state::UnitId(0), Some(shield), None, 1);
+        assert_eq!(ectx.combat.units[1].spent, vec![shield]);
+        assert!(
+            ectx.combat.units[0].spent.is_empty(),
+            "a dispel spends nothing"
+        );
+    }
+    win(&mut game);
+    game.tick();
+    answer_all(&mut game);
+    let run = game.state.run.as_ref().unwrap();
+    let entry = |slot: usize| {
+        run.party[slot]
+            .carried
+            .iter()
+            .find(|c| c.aura.as_str() == "aura:test.run_shield")
+            .map(|c| c.instance.as_ref().map(|i| i.absorb_left))
+    };
+    assert_eq!(entry(0), None, "dispelled: no carried state, applied fresh");
+    assert_eq!(entry(1), Some(None), "drained: carried as gone");
+    assert_eq!(entry(2), Some(Some(1000)));
+
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+    let shield_of = |slot: usize| {
+        combat.units[slot]
+            .auras
+            .iter()
+            .find(|a| a.def == shield)
+            .map(|a| a.absorb_left)
+    };
+    assert_eq!(shield_of(0), Some(1000), "the dispelled boon is back, full");
+    assert_eq!(
+        shield_of(1),
+        None,
+        "the drained shield starts fight 2 drained"
+    );
+    assert_eq!(shield_of(2), Some(1000));
 }
 
 // Spec 04 §3.11 step 2, `[ABIL-022]`, `[ABIL-023]` (review of task 1.4.5,
@@ -1032,7 +1190,8 @@ fn a_run_aura_replaced_by_its_group_stays_off_while_the_cast_one_is_carried() {
 // Review of task 1.4.7, spec 04 §3.11 step 2 (change log 1.4.7 (2)): a
 // run aura its `unique_group` kept off a member at combat start (the Mark
 // boon under a carried cast Mark) was not taken off by that fight, so when
-// the cast Mark is taken off the boon comes back; the cast Mark stays off.
+// the cast Mark is used up the boon comes back; the cast Mark stays off.
+// A dispel of the cast Mark lasts one fight (task 1.4.10, ADR-0029).
 #[test]
 fn a_run_aura_kept_off_by_a_cast_one_comes_back_when_that_is_taken_off() {
     let db = db();
@@ -1080,17 +1239,34 @@ fn a_run_aura_kept_off_by_a_cast_one_comes_back_when_that_is_taken_off() {
     answer_all(&mut game);
     super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
     assert!(held(&game, 0, cast) && !held(&game, 0, ward));
-    // The cast Mark is taken off in fight 2 (a dispel).
-    game.state
-        .run
-        .as_mut()
-        .unwrap()
-        .combat
-        .as_mut()
-        .unwrap()
-        .units[0]
-        .auras
-        .retain(|a| a.def != cast);
+    let take_off = |game: &mut Game, spend: bool| {
+        let unit = &mut game
+            .state
+            .run
+            .as_mut()
+            .unwrap()
+            .combat
+            .as_mut()
+            .unwrap()
+            .units[0];
+        unit.auras.retain(|a| a.def != cast);
+        if spend {
+            unit.spent.push(cast);
+        }
+    };
+    // The cast Mark is dispelled in fight 2: off for that fight only
+    // (ADR-0029), so fight 3 mirrors it again and the boon stays off.
+    take_off(&mut game, false);
+    win(&mut game);
+    game.tick();
+    answer_all(&mut game);
+    super::encounter::fight(&mut game.ctx(), dummy, super::encounter::Kind::Random);
+    assert!(
+        held(&game, 0, cast) && !held(&game, 0, ward),
+        "dispel: one fight"
+    );
+    // Fight 3 uses it up (as an expiry would): gone for the run.
+    take_off(&mut game, true);
     win(&mut game);
     game.tick();
     answer_all(&mut game);
@@ -1098,7 +1274,7 @@ fn a_run_aura_kept_off_by_a_cast_one_comes_back_when_that_is_taken_off() {
     assert!(held(&game, 0, ward), "the boon comes back");
     assert!(
         !held(&game, 0, cast),
-        "the cast Mark the fight took off stays off"
+        "the cast Mark the fight used up stays off"
     );
 }
 

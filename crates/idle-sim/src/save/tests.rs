@@ -249,10 +249,10 @@ fn migration_chain_matches_the_version() {
 #[test]
 fn v1_gains_the_default_offline_plan() {
     let mut v = json!({ "format_version": 1, "game": { "settings": { "auto_pick": true } } });
-    assert_eq!(migrate(&mut v), Ok(6));
+    assert_eq!(migrate(&mut v), Ok(7));
     assert_eq!(
         v,
-        json!({ "format_version": 7, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
+        json!({ "format_version": 8, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
     );
     let mut v = json!({ "format_version": 1, "game": {} });
     assert!(matches!(
@@ -266,10 +266,10 @@ fn v1_gains_the_default_offline_plan() {
 #[test]
 fn v2_gains_event_seq_zero() {
     let mut v = json!({ "format_version": 2, "game": {} });
-    assert_eq!(migrate(&mut v), Ok(5));
+    assert_eq!(migrate(&mut v), Ok(6));
     assert_eq!(
         v,
-        json!({ "format_version": 7, "event_seq": 0, "game": { "progress": no_progress() } })
+        json!({ "format_version": 8, "event_seq": 0, "game": { "progress": no_progress() } })
     );
 }
 
@@ -280,12 +280,12 @@ fn v2_gains_event_seq_zero() {
 fn v3_needs_no_carried_rewrite() {
     let game = json!({ "run": { "party": [ { "run_auras": [] } ] } });
     let mut v = json!({ "format_version": 3, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(4));
+    assert_eq!(migrate(&mut v), Ok(5));
     let mut want = game;
     want["progress"] = no_progress();
     assert_eq!(
         v,
-        json!({ "format_version": 7, "event_seq": 0, "game": want })
+        json!({ "format_version": 8, "event_seq": 0, "game": want })
     );
 }
 
@@ -297,11 +297,58 @@ fn v3_needs_no_carried_rewrite() {
 fn v6_needs_no_pending_kills_rewrite() {
     let game = json!({ "run": { "sequence_left": ["pack:rfc.oggleflint"] } });
     let mut v = json!({ "format_version": 6, "event_seq": 0, "game": game.clone() });
+    assert_eq!(migrate(&mut v), Ok(2));
+    assert_eq!(
+        v,
+        json!({ "format_version": 8, "event_seq": 0, "game": game })
+    );
+}
+
+// [SAVE-040] 7 → 8 (task 1.4.10, ADR-0029): `CarriedInstance.at`,
+// `Combat.ended` and `Unit.spent` are absent-means-none (a format-7 carried
+// state is on the game clock and mirrors unshifted), so the step only
+// bumps the version.
+#[test]
+fn v7_needs_no_frozen_run_aura_rewrite() {
+    let game = json!({ "run": { "party": [ { "carried": [ { "aura": "aura:x", "instance": null } ] } ] } });
+    let mut v = json!({ "format_version": 7, "event_seq": 0, "game": game.clone() });
     assert_eq!(migrate(&mut v), Ok(1));
     assert_eq!(
         v,
-        json!({ "format_version": 7, "event_seq": 0, "game": game })
+        json!({ "format_version": 8, "event_seq": 0, "game": game })
     );
+}
+
+// [SAVE-001] Task 1.4.10 (ADR-0029): a fight's used-up run auras
+// (`Unit.spent`) and its end tick are saved with it and load back
+// unchanged, as aura ids at `game.run.combat`.
+#[test]
+fn spent_run_auras_and_the_end_tick_round_trip() {
+    let mut game = populated_carrying(20261031, 30);
+    let content = game.content.clone();
+    let aura = content
+        .key(&game.state.run.as_ref().unwrap().party[0].carried[0].aura)
+        .unwrap();
+    let combat = game.state.run.as_mut().unwrap().combat.as_mut().unwrap();
+    combat.units[0].spent.push(aura);
+    combat.ended = Some(Tick(12_345));
+    let v = value(&game);
+    let id = content.get(aura).id.to_string();
+    assert_eq!(v["game"]["run"]["combat"]["units"][0]["spent"], json!([id]));
+    assert_eq!(v["game"]["run"]["combat"]["ended"], json!(12_345));
+    let out = load(&v).expect("loads");
+    assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+    let back = out
+        .game
+        .state
+        .run
+        .as_ref()
+        .unwrap()
+        .combat
+        .as_ref()
+        .unwrap();
+    assert_eq!(back.units[0].spent, vec![aura]);
+    assert_eq!(back.ended, Some(Tick(12_345)));
 }
 
 // [SAVE-001] Task 1.5.5: a boss sequence's unpaid kills are saved with the
@@ -356,7 +403,7 @@ fn v4_rebuilds_progress_from_the_history() {
     let run = json!({ "dungeon": wc, "cleared": true, "started_tick": 13_000, "phase": "walking" });
     let mut v = json!({ "format_version": 4, "event_seq": 0,
         "game": { "tick": 15_000, "guild": { "history": history }, "run": run } });
-    assert_eq!(migrate(&mut v), Ok(3));
+    assert_eq!(migrate(&mut v), Ok(4));
     assert_eq!(
         v["game"]["progress"],
         json!({ "cleared": {
@@ -466,7 +513,7 @@ fn v5_other_choices_gain_no_context() {
             "pending_choice": { "id": 3, "kind": kind, "options": [] },
             "run": { "offer": offer },
         } });
-        assert_eq!(migrate(&mut v), Ok(2));
+        assert_eq!(migrate(&mut v), Ok(3));
         assert_eq!(v["game"]["pending_choice"].get("context"), None, "{kind}");
     }
     let mut v = json!({ "format_version": 5 });
@@ -925,7 +972,7 @@ fn a_players_bad_gambit_rules_are_dropped_on_load() {
     assert_eq!(run.party[0].hero.gambit_overrides.as_ref(), Some(&left));
     // The next fight's unit holds the one rule left (plus trait rules).
     let db = content();
-    let m = &crate::run::encounter::members(&db, run)[0];
+    let m = &crate::run::encounter::members(&db, run, Tick::ZERO)[0];
     let unit = crate::combat::setup::preview(&db, m, Tick::ZERO);
     let player: Vec<_> = unit
         .gambits
@@ -1011,7 +1058,7 @@ fn with_live_player_rules(v: &mut Value, rules: &[Value]) {
 /// The rules the next fight would build for slot 0's hero.
 fn fresh_rules(game: &crate::Game) -> Vec<idle_content::combat::Gambit> {
     let run = game.state.run.as_ref().unwrap();
-    let m = &crate::run::encounter::members(&game.content, run)[0];
+    let m = &crate::run::encounter::members(&game.content, run, game.state.tick)[0];
     crate::combat::setup::hero_gambits(&game.content, m)
         .into_iter()
         .map(|g| g.rule)
