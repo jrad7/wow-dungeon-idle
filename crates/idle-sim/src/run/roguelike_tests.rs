@@ -2392,3 +2392,54 @@ fn aura_missing_ally_sees_a_run_aura_a_fight_took_off() {
     let s = combat.units[2].auras.iter().find(|a| a.def == shield);
     assert_eq!(s.map(|a| a.absorb_left), Some(1000));
 }
+
+// [ABIL-023] [RUN-014] Spec 05 §7.1 lets a run modifier's `on_party` be
+// `Combat`. Each fight gives it to the party afresh and no list keeps it, so
+// INV-AURA holds; a hero carried dead into a fight does not get it, since a
+// dead unit holds no `Combat` aura (spec 04 §3.9).
+#[test]
+fn a_combat_on_party_aura_lasts_one_fight_and_skips_a_hero_carried_dead() {
+    const AURA: &str = "aura:modifier.fortified";
+    let aura_broken = |game: &Game| {
+        crate::invariants::check(&game.content, &game.state)
+            .into_iter()
+            .filter(|v| v.invariant == "INV-AURA")
+            .collect::<Vec<_>>()
+    };
+    let mut game = Game::new(db(), 7);
+    let dungeon = game.content.key(&DungeonId::new(RFC).unwrap()).unwrap();
+    let modifier = idle_content::id::ModifierId::new("modifier:test.combat_party").unwrap();
+    let modifier = game.content.key(&modifier).unwrap();
+    super::start(&mut game.ctx(), dungeon, party(), Some(modifier));
+
+    // A real fight, won: combat end takes it off, so nothing carries it.
+    to_next_fight(&mut game);
+    assert_eq!(stacks_on_party(&game, AURA), [1, 1, 1, 1, 1]);
+    while matches!(phase(&game), RunPhase::InCombat | RunPhase::Rewarding) {
+        game.tick();
+    }
+    assert_eq!(aura_broken(&game), []);
+    let run = game.state.run.as_mut().unwrap();
+    assert!(
+        run.party
+            .iter()
+            .all(|m| m.carried.iter().all(|c| c.aura.as_str() != AURA)
+                && m.run_auras.iter().all(|a| a.aura.as_str() != AURA)),
+        "{run:?}"
+    );
+
+    // Down into the next fight, as a boss sequence's next pack or a
+    // `NoResurrect` hero is.
+    let vitals = run.party[0].vitals.as_mut().unwrap();
+    vitals.hp = 0;
+    vitals.dead = true;
+    game.drain_events();
+    to_next_fight(&mut game);
+    assert_eq!(aura_broken(&game), []);
+    assert_eq!(stacks_on_party(&game, AURA), [0, 1, 1, 1, 1]);
+    let on_dead = game.drain_events().into_iter().any(|e| {
+        matches!(&e.kind, EventKind::AuraApplied { target, aura, .. }
+            if target.0 == 0 && aura == AURA)
+    });
+    assert!(!on_dead, "no AuraApplied for the hero carried dead");
+}

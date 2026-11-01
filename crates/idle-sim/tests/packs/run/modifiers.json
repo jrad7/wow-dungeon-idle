@@ -1,0 +1,14 @@
+{
+  "kind": "modifier",
+  "items": [
+    {
+      "id": "modifier:test.combat_party",
+      "name": "Test Combat Party",
+      "icon": "Ability_Warrior_BattleShout",
+      "on_party": "aura:modifier.fortified",
+      "reward_mult_bp": 10000,
+      "unlock": "none",
+      "notes": "A combat-scoped on_party aura (spec 05 7.1): no v1 modifier has one."
+    }
+  ]
+}

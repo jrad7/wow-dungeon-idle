@@ -10,6 +10,7 @@
 use std::collections::BTreeSet;
 
 use idle_content::ContentDb;
+use idle_content::abilities::AuraScope;
 use idle_content::combat::{AbilityRef, Gambit};
 use idle_content::common::{Rarity, Resource};
 use idle_content::key::{AbilityKey, AuraKey, ItemKey, PackKey, SpecKey, TalentKey, TraitKey};
@@ -279,7 +280,9 @@ pub(crate) fn preview(content: &ContentDb, m: &Member, now: Tick) -> Unit {
 /// 1. party units get ids `0..` in slot order, then the pack's creatures in
 ///    pack order (`[COMBAT-020]`); each creature's level is one `encounter`
 ///    draw in its `level` range;
-/// 2. each member's run auras are applied to its unit, and `enemy_auras`
+/// 2. each member's run auras are applied to its unit, but for a `Combat`
+///    one (a run modifier's `on_party`) on a member carried dead, as a dead
+///    unit holds none (spec 04 §3.9), and `enemy_auras`
 ///    (run modifiers' `on_enemies`, spec 06) to every creature its
 ///    [`ModifierEnemies`] filter takes (`final_boss` reads as `bosses`: the
 ///    run passes it only for the fight at the clear node);
@@ -400,7 +403,11 @@ pub(crate) fn start(
     };
     for (slot, m) in party.iter().enumerate() {
         let id = UnitId(u32::try_from(slot).expect("small"));
+        let dead = m.vitals.is_some_and(|v| v.dead);
         for &(aura, stacks) in &m.run_auras {
+            if dead && content.get(aura).scope == AuraScope::Combat {
+                continue;
+            }
             match m.carried.iter().find(|i| i.def == aura) {
                 Some(inst) => auras::mirror(ctx, id, inst.clone()),
                 None => held(ctx, id, aura, stacks.max(1)),

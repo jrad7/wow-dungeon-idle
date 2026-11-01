@@ -296,7 +296,9 @@ fn a_stock_may_hold_auras_of_two_different_groups() {
 }
 
 // [ABIL-023] ADR-0033: a run modifier's auras are read each fight and kept on
-// no list, so INV-AURA does not reach them and `combat` is allowed.
+// no list, and combat setup gives no `Combat` one to a hero carried dead, so
+// INV-AURA holds and `combat` is allowed (the sim side:
+// `a_combat_on_party_aura_lasts_one_fight_and_skips_a_hero_carried_dead`).
 #[test]
 fn a_run_modifier_may_name_a_combat_aura() {
     let mut files = read_pack("valid");

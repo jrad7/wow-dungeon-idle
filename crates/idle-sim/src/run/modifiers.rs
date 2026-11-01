@@ -5,7 +5,9 @@
 //! A run aura (boon, downside, event curse, the modifier's `on_party`) is
 //! an aura like any other: [`add`] puts it on a run's list through the
 //! aura engine's holder-agnostic apply (stack rules, `unique_group`), and
-//! combat start mirrors the list onto every hero (`encounter::fight`).
+//! combat start mirrors the list onto every hero (`encounter::fight`). An
+//! `on_party` aura may be `Combat` (spec 05 §7.1): each fight gives it afresh,
+//! and combat end takes it off, so [`store`] keeps no state for it.
 //!
 //! Each member also carries the state its run auras were left in by the
 //! last fight (`PartyMember.carried`, spec 04 §3.11 step 2): [`store`]

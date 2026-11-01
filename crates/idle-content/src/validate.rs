@@ -670,7 +670,8 @@ impl V<'_> {
     /// All of these but the run modifier's are kept on such a list between
     /// fights, where INV-AURA rejects a `Combat` aura, so they are not
     /// `Combat` either. `on_party` and `on_enemies` may be: they are read each
-    /// fight and kept on no list.
+    /// fight and kept on no list, and combat setup gives no `Combat` aura to a
+    /// hero carried dead.
     fn run_aura_sources(&mut self) {
         let t = self.t;
         // (owner, field, aura, kept between fights)

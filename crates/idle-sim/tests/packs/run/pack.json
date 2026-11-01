@@ -3,5 +3,5 @@
   "version": 1,
   "name": "Run test layer",
   "min_sim_version": 1,
-  "description": "Layered over content/base and the combat layer by idle-sim's run tests (task 1.5.3): boons of every category (a stackable one, a tier-2 one, one needing a role the test party lacks), events that use every outcome primitive, cost and requirement, a vendor item, and run auras with a shield, a `once` trigger, and a periodic (task 1.4.5 and its review)."
+  "description": "Layered over content/base and the combat layer by idle-sim's run tests (task 1.5.3): boons of every category (a stackable one, a tier-2 one, one needing a role the test party lacks), events that use every outcome primitive, cost and requirement, a vendor item, run auras with a shield, a `once` trigger, and a periodic (task 1.4.5 and its review), and a modifier with a combat-scoped `on_party` aura (review of task 1.3.10)."
 }
