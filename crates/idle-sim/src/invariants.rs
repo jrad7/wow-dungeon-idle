@@ -225,11 +225,17 @@ fn held(state: &GameState) -> Held {
         for m in &run.party {
             // A guild member's copy, or a random just recruited into the
             // roster from the summary, is the roster hero; a random just
-            // queued from it is the queue's candidate (an offline session can
-            // end with that summary still up, task 1.8.9).
+            // queued from this finished run is the queue's candidate (an
+            // offline session can end with that summary still up, task 1.8.9).
+            // The same id in a run still going, or queued from another run,
+            // is an id used twice.
+            let finished = matches!(run.phase, RunPhase::Finished(_));
             let elsewhere = guild.is_some_and(|g| {
                 g.heroes.contains_key(&m.hero.id)
-                    || g.pending_invites.iter().any(|c| c.hero.id == m.hero.id)
+                    || (finished
+                        && g.pending_invites
+                            .iter()
+                            .any(|c| c.hero.id == m.hero.id && c.source_run == run.id))
             });
             if !elsewhere {
                 hero(&m.hero, &mut heroes, &mut items);
@@ -659,8 +665,12 @@ fn event_refs(start: &StepStart, state: &GameState, now: &Held, events: &[Event]
         let bad = r.heroes.iter().any(|&h| !hero_ok(h))
             || r.items.iter().any(|&i| !item_ok(i))
             || r.choices.iter().any(|&c| !choice_ok(c))
-            || r.past_heroes.iter().any(|h| h.0 >= b.next_hero)
-            || r.past_items.iter().any(|i| i.0 >= b.next_item)
+            || r.past_heroes
+                .iter()
+                .any(|h| !(1..b.next_hero).contains(&h.0))
+            || r.past_items
+                .iter()
+                .any(|i| !(1..b.next_item).contains(&i.0))
             || r.units.iter().any(|u| {
                 let fits = |n: usize| usize::try_from(u.0).is_ok_and(|u| u < n);
                 !units.is_some_and(fits)

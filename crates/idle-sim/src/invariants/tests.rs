@@ -7,7 +7,9 @@ use super::*;
 use crate::combat::unit::{AuraInstance, Power};
 use crate::commands::Command;
 use crate::events::Event;
-use crate::state::{Appearance, ChoiceId, ClearRecord, Phase, RunAura, RunPhase, Tick, UnitId};
+use crate::state::{
+    Appearance, Candidate, ChoiceId, ClearRecord, Phase, RunAura, RunPhase, Tick, UnitId,
+};
 use crate::tests::{content, game, put_in};
 use crate::{Game, events::EventKind};
 
@@ -363,10 +365,64 @@ fn an_offline_report_may_name_what_has_left() {
             }],
             ..Default::default()
         },
+        // The counters start at 1 (INV-IDS): 0 was never handed out either.
+        crate::offline::OfflineReport {
+            candidates_queued: vec![HeroId(0)],
+            ..Default::default()
+        },
+        crate::offline::OfflineReport {
+            loot: vec![ItemInstanceId(0)],
+            ..Default::default()
+        },
     ];
     for r in unknown {
         assert_eq!(step(&mut g, |_| report(r)), ["INV-EVENT-REF"]);
     }
+}
+
+// [TEST-010] INV-IDS: a random and a queued candidate are one hero only when
+// the candidate was just queued from that random's finished run (review of
+// 1.8.9). The same id in a run still going, or queued from another run, is an
+// id used twice.
+#[test]
+fn ids_row_random_also_queued() {
+    let queue_it = |g: &mut Game, source_run: Option<crate::state::RunId>| {
+        let run = g.state.run.as_ref().unwrap();
+        let hero = run.party.iter().find(|m| !m.is_guild).unwrap().hero.clone();
+        let source_run = source_run.unwrap_or(run.id);
+        g.state
+            .guild
+            .as_mut()
+            .unwrap()
+            .pending_invites
+            .push(Candidate {
+                hero,
+                source_run,
+                queued_tick: Tick::ZERO,
+            });
+    };
+    let elsewhere = crate::state::RunId(9000);
+    // One row for the hero, one per item it wears.
+    let only_ids = |r: &[&str]| !r.is_empty() && r.iter().all(|&i| i == "INV-IDS");
+
+    assert!(only_ids(&broken(|g| queue_it(g, None))));
+    assert!(only_ids(&broken(|g| queue_it(g, Some(elsewhere)))));
+
+    let finished = || {
+        let mut g = in_fight();
+        g.apply(Command::AbandonRun).unwrap();
+        assert!(matches!(
+            g.state.run.as_ref().unwrap().phase,
+            RunPhase::Finished(_)
+        ));
+        g
+    };
+    let mut g = finished();
+    queue_it(&mut g, None);
+    assert_eq!(rows(g.check_invariants()), Vec::<&str>::new());
+    let mut g = finished();
+    queue_it(&mut g, Some(elsewhere));
+    assert!(only_ids(&rows(g.check_invariants())));
 }
 
 // [TEST-010] INV-IDS across a step: a counter that goes back, and an item
