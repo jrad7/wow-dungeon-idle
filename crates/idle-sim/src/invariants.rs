@@ -598,11 +598,9 @@ fn refs(kind: &EventKind) -> Refs {
 /// unit id names a unit of the fight in progress: the start state's, or
 /// the one the step's last `CombatStarted` before the event spawned (ids
 /// `0..n`, `[COMBAT-020]`); a fight's ids stay valid after its
-/// `CombatEnded` for the reward step's `LootDropped`. Combat setup puts
-/// the run auras on the new units (`AuraApplied`) before `CombatStarted`
-/// (spec 04 §3.11 steps 2 and 6), so the unit id in an `AuraApplied` or
-/// `AuraRefreshed` (only those) also fits the fight the step's next
-/// `CombatStarted` announces.
+/// `CombatEnded` for the reward step's `LootDropped`. `CombatStarted` is
+/// a fight's first event (spec 04 §3.11, task 1.4.8), so no event may name
+/// a unit of a fight not yet announced.
 fn event_refs(start: &StepStart, state: &GameState, now: &Held, events: &[Event], out: &mut Out) {
     let (a, b) = (&start.ids, &state.ids);
     let offered = offered_heroes(state);
@@ -624,13 +622,7 @@ fn event_refs(start: &StepStart, state: &GameState, now: &Held, events: &[Event]
             || (a.next_choice..b.next_choice).contains(&c.0)
     };
     let mut units = start.units;
-    for (i, e) in events.iter().enumerate() {
-        // Combat setup mirrors run auras onto the new fight's units before
-        // `CombatStarted` announces it (spec 04 §3.11 steps 2 and 6).
-        let next = events[i..].iter().find_map(|e| match &e.kind {
-            EventKind::CombatStarted { units, .. } => Some(units.len()),
-            _ => None,
-        });
+    for e in events {
         if let EventKind::CombatStarted { units: spawns, .. } = &e.kind {
             let ordered = spawns
                 .iter()
@@ -641,19 +633,13 @@ fn event_refs(start: &StepStart, state: &GameState, now: &Held, events: &[Event]
             }
             units = Some(spawns.len());
         }
-        // Only those run-aura events may name the fight still to come.
-        let early = matches!(
-            e.kind,
-            EventKind::AuraApplied { .. } | EventKind::AuraRefreshed { .. }
-        );
-        let next = next.filter(|_| early);
         let r = refs(&e.kind);
         let bad = r.heroes.iter().any(|&h| !hero_ok(h))
             || r.items.iter().any(|&i| !item_ok(i))
             || r.choices.iter().any(|&c| !choice_ok(c))
             || r.units.iter().any(|u| {
                 let fits = |n: usize| usize::try_from(u.0).is_ok_and(|u| u < n);
-                !units.is_some_and(fits) && !next.is_some_and(fits)
+                !units.is_some_and(fits)
             });
         if bad {
             push(

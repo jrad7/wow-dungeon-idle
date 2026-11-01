@@ -529,8 +529,9 @@ fn ids_step_rows_choice_and_run() {
     );
 }
 
-// [TEST-010] INV-EVENT-REF: only the run auras' `AuraApplied` may name a
-// unit of the fight the step's next `CombatStarted` announces.
+// [TEST-010] INV-EVENT-REF: no event, not even a run aura's `AuraApplied`,
+// may name a unit of a fight the step's `CombatStarted` announces later
+// (task 1.4.8: `CombatStarted` is a fight's first event).
 #[test]
 fn event_ref_before_combat_started() {
     let mut g = hub(1);
@@ -564,6 +565,6 @@ fn event_ref_before_combat_started() {
     });
     let stray = ev(EventKind::AtbFilled { unit: UnitId(3) });
     let a = announced.clone();
-    assert_eq!(step(&mut g, |_| vec![aura, a]), Vec::<&str>::new());
+    assert_eq!(step(&mut g, |_| vec![aura, a]), ["INV-EVENT-REF"]);
     assert_eq!(step(&mut g, |_| vec![stray, announced]), ["INV-EVENT-REF"]);
 }

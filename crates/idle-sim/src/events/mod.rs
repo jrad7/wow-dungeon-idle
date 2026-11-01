@@ -534,6 +534,28 @@ impl EventBuffer {
         self.events.truncate(mark);
     }
 
+    /// Inserts an event at `mark` (a [`mark`](Self::mark) taken earlier in
+    /// the same tick `tick`): it takes the `seq` of the event now at `mark`,
+    /// and that event and every later one move up by one. Combat setup uses
+    /// it to announce a fight before the events of its own setup (spec 04
+    /// §3.11).
+    pub(crate) fn insert_at(&mut self, mark: usize, tick: Tick, kind: EventKind) {
+        let Some(first) = self.events.get(mark) else {
+            self.emit(tick, kind);
+            return;
+        };
+        debug_assert!(
+            self.events[mark..].iter().all(|e| e.tick == tick),
+            "insert_at spans one tick"
+        );
+        let seq = first.seq;
+        for e in &mut self.events[mark..] {
+            e.seq = e.seq.saturating_add(1);
+        }
+        self.events.insert(mark, Event { tick, seq, kind });
+        self.next_seq = self.next_seq.saturating_add(1);
+    }
+
     /// The events not yet drained.
     pub fn pending(&self) -> &[Event] {
         &self.events

@@ -379,16 +379,18 @@ fn setup_builds_party_then_pack() {
     );
     assert_eq!(spawns.1[4].index, 1);
     assert_eq!(spawns.1[1].hp_max, w.unit(1).hp_max());
-    // Aura applications come before the announcement.
+    // Task 1.4.8: `CombatStarted` is the fight's first event; the run and
+    // opening auras' `AuraApplied` follow it, and `seq` still counts up.
+    assert!(matches!(events[0].kind, EventKind::CombatStarted { .. }));
     let applied = events
         .iter()
-        .position(|e| matches!(e.kind, EventKind::AuraApplied { .. }))
-        .unwrap();
-    let started = events
-        .iter()
-        .position(|e| matches!(e.kind, EventKind::CombatStarted { .. }))
-        .unwrap();
-    assert!(applied < started);
+        .filter(|e| matches!(e.kind, EventKind::AuraApplied { .. }))
+        .count();
+    assert!(applied >= 2, "warrior run aura + opening aura");
+    for pair in events.windows(2) {
+        assert_eq!(pair[1].tick, pair[0].tick);
+        assert_eq!(pair[1].seq, pair[0].seq + 1);
+    }
 }
 
 // [COMBAT-074] Trait gambits merge into the spec's default list at unit

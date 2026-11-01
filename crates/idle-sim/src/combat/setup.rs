@@ -291,6 +291,13 @@ pub(crate) fn preview(content: &ContentDb, m: &Member, now: Tick) -> Unit {
 ///    or `Dead` (after its run auras, so a `NoResurrect` hero keeps the
 ///    flag that leaves it dead after the fight);
 /// 6. `CombatStarted`, then every unit's `OnCombatStart` triggers.
+///
+/// `CombatStarted` is the fight's first event: it goes into the event log
+/// ahead of the events steps 2–3 emitted (`AuraApplied` and whatever their
+/// triggers do), so an event-only consumer (`[SIM-050]`, spec 10) learns
+/// the unit ids before any event names them. Its spawns describe the units
+/// as set up (stats with the run and opening auras on, carried HP).
+/// (Task 1.4.8, spec 04 change log.)
 pub(crate) fn start(
     ctx: &mut EffectCtx<'_>,
     party: &[Member],
@@ -369,6 +376,8 @@ pub(crate) fn start(
     // An effect error ends only that step; the rest of the start still runs
     // and the first error is returned (as in `combat::tick`).
     let mut first = Ok(());
+    // Where `CombatStarted` goes: before the setup's own events (step 6).
+    let announce_at = ctx.events.mark();
     let mut keep = |r: Result<(), EffectError>| {
         if first.is_ok() {
             first = r;
@@ -424,7 +433,8 @@ pub(crate) fn start(
     }
 
     let spawns = ctx.combat.units.iter().map(|u| spawn(content, u)).collect();
-    ctx.events.emit(
+    ctx.events.insert_at(
+        announce_at,
         now,
         EventKind::CombatStarted {
             pack: content.table().id_of(pack).to_owned(),
