@@ -305,7 +305,9 @@ run, guild, progression, loot, policy, offline, save).
   `Run.combat`, starts the next sequence pack (a sequence's kills wait in
   `Run.pending_kills`, `PendingKill`, format 7, and `rewards::pay` pays
   them all after the last pack, each at its pack's multipliers; `settle`
-  pays them first on a wipe or abandon, task 1.5.5, ADR-0019), else the offer step (task 1.5.3, spec 06 §3.5: a boon slate
+  pays them first on a wipe or abandon, task 1.5.5, ADR-0019; an earlier
+  pack's loot is `LootSource::SequenceKill { creature }`, no unit, since
+  its fight is over), else the offer step (task 1.5.3, spec 06 §3.5: a boon slate
   after a boss, `[RUN-010]`, or on a `boon` roll, else an event on an
   `event` roll) and `run::proceed` (the rest of an event outcome, then the
   walk, leaving the node's segment when done). Task 1.5.3: `boons`

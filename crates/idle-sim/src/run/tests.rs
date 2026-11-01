@@ -625,6 +625,69 @@ fn boss_sequence_pays_once_after_the_last_pack() {
     assert_eq!(slot1.len(), 1);
 }
 
+// Review of 1.5.5 (INV-EVENT-REF, spec 12 §3.2): a boss sequence's
+// earlier packs are paid after the last pack is won, when their fights are
+// over and unit ids have restarted, so their `LootDropped` names only the
+// creature (`SequenceKill`); a `Kill`'s unit is the creature it names in
+// the fight just won. Oggleflint (unit 5, always drops) then Taragaman
+// (also unit 5).
+#[test]
+fn sequence_loot_of_an_earlier_pack_names_no_unit() {
+    use crate::events::LootSource;
+    let db = db();
+    let oggleflint = db
+        .key(&PackId::new("pack:rfc.oggleflint").unwrap())
+        .unwrap();
+    for seed in 0..3 {
+        let mut game = started(seed, 13);
+        {
+            let run = game.state.run.as_mut().unwrap();
+            run.at_node = true;
+            run.sequence_left = vec![PackId::new("pack:rfc.taragaman").unwrap()];
+        }
+        super::encounter::fight(&mut game.ctx(), oggleflint, super::encounter::Kind::Boss);
+        win_killing_all(&mut game);
+        game.tick();
+        game.drain_events();
+        win_killing_all(&mut game);
+        let start = game.step_start();
+        let units: Vec<(crate::state::UnitId, crate::combat::unit::UnitSource)> = {
+            let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+            combat.units.iter().map(|u| (u.id, u.source)).collect()
+        };
+        game.tick();
+        let events = game.drain_events();
+        assert_eq!(game.check_step(&start, &events), vec![], "seed {seed}");
+        let (mut earlier, mut last) = (0, 0);
+        for e in &events {
+            match &e.kind {
+                EventKind::LootDropped {
+                    from: LootSource::SequenceKill { creature },
+                    ..
+                } => {
+                    assert_eq!(creature, "creature:oggleflint");
+                    earlier += 1;
+                }
+                EventKind::LootDropped {
+                    from: LootSource::Kill { unit, creature },
+                    ..
+                } => {
+                    let (_, source) = units.iter().find(|(id, _)| id == unit).unwrap();
+                    let crate::combat::unit::UnitSource::Creature { creature: c, .. } = source
+                    else {
+                        panic!("{source:?}");
+                    };
+                    assert_eq!(db.get(*c).id.as_str(), creature, "seed {seed}");
+                    last += 1;
+                }
+                EventKind::LootDropped { from, .. } => panic!("{from:?}"),
+                _ => {}
+            }
+        }
+        assert!(earlier > 0 && last > 0, "seed {seed}: {earlier} {last}");
+    }
+}
+
 // Done (1.5.5): ADR-0019 item 1 with ADR-0004. A wipe in a boss sequence's
 // pack 2 keeps pack 1's XP, loot and coin: they are paid at run end,
 // before `RunFinished`.
@@ -673,6 +736,21 @@ fn a_wipe_mid_sequence_keeps_the_packs_already_killed() {
         })
         .unwrap();
     assert!(last_reward < finished);
+    // Review of 1.5.5: pack 1's fight is over, so its loot names no unit.
+    assert!(events.iter().all(|e| !matches!(
+        e.kind,
+        EventKind::LootDropped {
+            from: crate::events::LootSource::Kill { .. },
+            ..
+        }
+    )));
+    assert!(events.iter().any(|e| matches!(
+        e.kind,
+        EventKind::LootDropped {
+            from: crate::events::LootSource::SequenceKill { .. },
+            ..
+        }
+    )));
     let run = game.state.run.as_ref().unwrap();
     assert!(matches!(
         run.phase,

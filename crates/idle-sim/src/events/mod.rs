@@ -409,8 +409,13 @@ pub struct BoonOfferView {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum LootSource {
-    /// A creature killed in the fight just won.
+    /// A creature killed in the fight just won (or, on a wipe, the fight
+    /// in progress): `unit` names it in that fight.
     Kill { unit: UnitId, creature: String },
+    /// A creature killed in an earlier pack of a boss sequence, paid after
+    /// the last pack or at run end (spec 06 §3.4, ADR-0019). Its fight is
+    /// over and unit ids restart in every fight, so it names no unit.
+    SequenceKill { creature: String },
     /// A `Chest` node or the clear chest: the table rolled.
     Chest { table: String },
     /// An event's `Loot` outcome or a won event fight's `bonus_loot`.

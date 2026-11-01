@@ -40,9 +40,10 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
     run.kills = run
         .kills
         .saturating_add(u32::try_from(kills.len()).unwrap_or(u32::MAX));
+    let won = kills.len();
     run.pending_kills.extend(kills);
     if run.sequence_left.is_empty() {
-        pay(ctx);
+        pay(ctx, won);
     }
     bonus(ctx);
     let Some(run) = ctx.state.run.as_mut() else {
@@ -130,18 +131,24 @@ fn kills_of(content: &ContentDb, combat: &Combat) -> Vec<PendingKill> {
 /// per phase; each kill keeps its own pack's multipliers, the run's apply
 /// on top. Nothing when there is no kill. Also called at run end, so a
 /// wipe in a boss sequence keeps the packs already killed (ADR-0019, 0004).
-pub(crate) fn pay(ctx: &mut Ctx<'_>) {
+/// The last `won` kills are the fight just won's, so their loot names
+/// their unit (`LootSource::Kill`); the earlier packs' fights are over,
+/// so theirs names only the creature (`LootSource::SequenceKill`).
+pub(crate) fn pay(ctx: &mut Ctx<'_>, won: usize) {
     let content = ctx.content;
     let now = ctx.state.tick;
     let Some(run) = ctx.state.run.as_mut() else {
         return;
     };
     let kills = std::mem::take(&mut run.pending_kills);
-    // A kill whose creature left the content is checked at load
-    // (`save::reconcile`); none reach here.
-    let kills: Vec<(&PendingKill, CreatureKey)> = kills
+    let earlier = kills.len().saturating_sub(won);
+    // A kill whose creature left the content makes `save::reconcile`
+    // abandon the run at load; that run's settle pays the other kills and
+    // drops this one.
+    let kills: Vec<(usize, &PendingKill, CreatureKey)> = kills
         .iter()
-        .filter_map(|k| content.key(&k.creature).map(|c| (k, c)))
+        .enumerate()
+        .filter_map(|(i, k)| content.key(&k.creature).map(|c| (i, k, c)))
         .collect();
     if kills.is_empty() {
         return;
@@ -150,7 +157,7 @@ pub(crate) fn pay(ctx: &mut Ctx<'_>) {
     let t = &content.tuning().progression;
     let xp_kills: Vec<XpKill> = kills
         .iter()
-        .map(|&(k, c)| {
+        .map(|&(_, k, c)| {
             let def = content.get(c);
             XpKill {
                 level: k.level,
@@ -166,22 +173,28 @@ pub(crate) fn pay(ctx: &mut Ctx<'_>) {
         progression::talents::assign_random_defaults(content, member);
     }
     let mut coin = 0u64;
-    for &(k, creature) in &kills {
+    for &(i, k, creature) in &kills {
         let def = content.get(creature);
         let Some(table) = def.loot.as_ref().and_then(|l| content.key(l)) else {
             continue;
         };
-        let from = LootSource::Kill {
-            unit: k.unit,
-            creature: def.id.as_str().to_owned(),
+        let creature = def.id.as_str().to_owned();
+        let from = if i < earlier {
+            LootSource::SequenceKill { creature }
+        } else {
+            LootSource::Kill {
+                unit: k.unit,
+                creature,
+            }
         };
-        coin += drop_table(
+        let rolled = drop_table(
             ctx,
             table,
             scale(k.loot_mult_bp, m.loot_bp),
             m.coin_bp,
             &from,
         );
+        coin = coin.saturating_add(rolled);
     }
     gold(ctx, coin);
 }

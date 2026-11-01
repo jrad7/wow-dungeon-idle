@@ -209,7 +209,8 @@ pub(crate) fn acknowledge(ctx: &mut Ctx<'_>) {
 
 /// The run ends with `outcome` (spec 06 §3.9): the kills of a boss
 /// sequence's packs won before a wipe or abandon are paid first
-/// ([`super::rewards::pay`]); whatever else was still in flight is dropped (offer, queued outcome, bonus loot, sequence, a
+/// ([`super::rewards::pay`]); whatever else was still in flight is
+/// dropped (offer, queued outcome, bonus loot, sequence, a
 /// pending run choice), the last fight's totals counted; then, in order,
 /// the loot bag to the bank and coin to the guild (always, `[RUN-015]`,
 /// `[PROG-051]`), guild XP (`clear_guild_xp` if the run passed its clear,
@@ -224,7 +225,9 @@ pub(crate) fn acknowledge(ctx: &mut Ctx<'_>) {
 /// skips the guild's part.
 pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
     // A boss sequence's packs already won keep their rewards (ADR-0019).
-    super::rewards::pay(ctx);
+    // Every pending kill is an earlier pack's: the fight in progress (the
+    // wiped one, or a won one abandoned in `Rewarding`) never added its own.
+    super::rewards::pay(ctx, 0);
     let content = ctx.content;
     let now = ctx.state.tick;
     let auto_equip = ctx.state.settings.auto_equip;

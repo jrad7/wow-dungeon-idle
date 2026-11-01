@@ -1335,7 +1335,9 @@ impl<W: Write> Session<W> {
                     String::new()
                 },
                 match from {
-                    LootSource::Kill { creature, .. } => format!(" from {}", self.name(creature)),
+                    LootSource::Kill { creature, .. } | LootSource::SequenceKill { creature } => {
+                        format!(" from {}", self.name(creature))
+                    }
                     LootSource::Chest { .. } => " from a chest".to_owned(),
                     LootSource::Event { .. } => String::new(),
                 }
