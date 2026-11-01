@@ -322,8 +322,9 @@ fn heroes_mut(state: &mut GameState) -> Vec<(&mut Hero, bool)> {
 /// `Hero.gambit_overrides` is save data the content validator never saw:
 /// each rule is held to the validator's gambit rules (spec 04 §6, via
 /// `idle_content::player_gambit_problems`: ids resolve, condition depth,
-/// the ability is the hero's: kit, talent grants, basic attack, or a trait's
-/// injected rule) and dropped when it breaks one. A list left
+/// every `ally_hp_below_bp.count` can hold and fail for the units its `who`
+/// names, the ability is the hero's: kit, talent grants, basic attack, or a
+/// trait's injected rule) and dropped when it breaks one. A list left
 /// empty would only ever basic-attack, so the hero goes back to its spec's
 /// default list (as a policy kind left with no rule gets its defaults,
 /// `[SIM-041]`).
