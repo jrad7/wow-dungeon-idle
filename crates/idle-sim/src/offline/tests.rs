@@ -514,6 +514,189 @@ fn check_step_holds_around_finish_after_overflow() {
     assert_eq!(game.check_invariants(), Vec::new());
 }
 
+// Spec 03 §8 task 1.8.9 reading (1): `finish` answers the summary's question
+// however the session came to end. Called early, with ticks left in the
+// budget: the candidate is queued, no tick is spent, `check_step` holds around
+// `finish` with the `Invite` up.
+#[test]
+fn a_session_ended_early_answers_the_invite_up() {
+    let ticks = ticks_to_invite(67);
+    let mut game = populated(67, 25);
+    let mut session = OfflineSession::start(&mut game, SPAN, OfflineConfig::default());
+    assert!(!session.simulate_chunk(&mut game, ticks));
+    assert_eq!(
+        game.pending_choice().map(|c| c.kind),
+        Some(ChoiceKind::Invite)
+    );
+    let now = game.now();
+    game.drain_events();
+    let start = game.step_start();
+    let report = session.finish(&mut game);
+    assert_eq!(report.simulated_ticks, ticks);
+    assert_eq!(report.candidates_queued.len(), 1);
+    assert_eq!(game.pending_choice(), None);
+    assert_eq!(game.now(), now);
+    let events = game.drain_events();
+    assert_eq!(game.check_step(&start, &events), Vec::new());
+    assert_eq!(game.check_invariants(), Vec::new());
+}
+
+// Spec 03 §8 task 1.8.9 reading (1): a session of zero ticks from an `Invite`
+// left up online. `start` gives it queue options, `finish` queues; the clock
+// does not move, and the auto-pick setting is not what decides it.
+#[test]
+fn a_zero_tick_session_queues_an_invite_left_up_online() {
+    for auto_pick in [false, true] {
+        let mut game = populated(67, 25);
+        for _ in 0..SPAN {
+            if game.pending_choice().map(|c| c.kind) == Some(ChoiceKind::Invite) {
+                break;
+            }
+            game.tick();
+        }
+        let up = game.pending_choice().expect("an invite within SPAN");
+        assert_eq!(up.kind, ChoiceKind::Invite);
+        assert!(
+            up.options
+                .iter()
+                .all(|o| o.facts.action != crate::state::OptionAction::Queue)
+        );
+        game.apply(Command::SetAutoPick { enabled: auto_pick })
+            .unwrap();
+        let now = game.now();
+        let session = OfflineSession::start(&mut game, 0, OfflineConfig::default());
+        let report = session.finish(&mut game);
+        assert_eq!(report.simulated_ticks, 0);
+        assert_eq!(game.now(), now);
+        assert_eq!(game.pending_choice(), None);
+        assert_eq!(report.candidates_queued.len(), 1);
+        let guild = game.state.guild.as_ref().unwrap();
+        assert_eq!(guild.pending_invites.len(), 1);
+        assert_eq!(game.check_invariants(), Vec::new());
+    }
+}
+
+// Spec 03 §8 task 1.8.9 reading (1) [PROG-012]: a wiped run's `TalentPick` is
+// answered too, and nothing comes after it (no `Invite`, not a clear).
+#[test]
+fn a_wiped_runs_talent_pick_is_answered_at_the_end() {
+    let mut game = populated(67, 25);
+    let session = OfflineSession::start(&mut game, 0, OfflineConfig::default());
+    let run = game.state.run.as_mut().unwrap();
+    let member = run.party.iter_mut().find(|m| m.is_guild).unwrap();
+    let hero = member.hero.id;
+    member.hero.pending_talent_tiers = vec![10];
+    let at = crate::run::finish::wipe_site(&game.content, game.state.run.as_ref().unwrap())
+        .expect("populated is mid-fight");
+    crate::run::finish::settle(&mut game.ctx(), RunOutcome::Wiped { at });
+    assert_eq!(
+        game.pending_choice().map(|c| c.kind),
+        Some(ChoiceKind::TalentPick)
+    );
+    let report = session.finish(&mut game);
+    assert_eq!(game.pending_choice(), None);
+    assert_eq!(game.state.phase(), Phase::Finished);
+    assert!(report.candidates_queued.is_empty());
+    let guild = game.state.guild.as_ref().unwrap();
+    assert!(guild.heroes[&hero].pending_talent_tiers.is_empty());
+    assert!(guild.pending_invites.is_empty());
+    assert_eq!(game.check_invariants(), Vec::new());
+}
+
+// [SIM-042] spec 03 §8, §15, ADR-0043 (Proposed): pins how far the equivalence
+// bends when a session ends on a summary question, with an `invite` policy that
+// does not read `offline`. At that tick the hashes differ, online still asks
+// and `finish` has answered; once online has answered too, they are equal. A
+// `TalentPick` ahead of the `Invite` takes online one tick more.
+#[test]
+fn offline_equals_online_once_online_has_answered_the_summary() {
+    let cfg = OfflineConfig::default();
+    let mut ticks = 0;
+    let mut probe = declining(67);
+    let mut session = OfflineSession::start(&mut probe, SPAN, cfg);
+    while probe.pending_choice().map(|c| c.kind) != Some(ChoiceKind::Invite) {
+        assert!(!session.simulate_chunk(&mut probe, 1), "no invite in SPAN");
+        ticks += 1;
+    }
+    let tier_up = |game: &mut Game| {
+        let run = game.state.run.as_mut().unwrap();
+        let member = run.party.iter_mut().find(|m| m.is_guild).unwrap();
+        member.hero.pending_talent_tiers = vec![10];
+    };
+    for (talent, questions) in [(false, 1), (true, 2)] {
+        let mut online = declining(67);
+        play_online(&mut online, ticks - 1, cfg.rest_ticks);
+        let mut offline = declining(67);
+        let mut session = OfflineSession::start(&mut offline, ticks, cfg);
+        assert!(!session.simulate_chunk(&mut offline, ticks - 1));
+        if talent {
+            tier_up(&mut online);
+            tier_up(&mut offline);
+        }
+        play_online(&mut online, 1, cfg.rest_ticks);
+        assert!(session.simulate_chunk(&mut offline, 1));
+        session.finish(&mut offline);
+
+        assert!(online.pending_choice().is_some());
+        assert_eq!(offline.pending_choice(), None);
+        assert_ne!(offline.state_hash(), online.state_hash());
+        for _ in 0..questions {
+            online.tick();
+            offline.tick();
+        }
+        assert_eq!(online.pending_choice(), None);
+        assert_eq!(offline.state_hash(), online.state_hash());
+    }
+}
+
+// `policy::answer_summary`: a summary question with no playable option stays
+// up instead of looping, as its doc says.
+#[test]
+fn a_summary_question_with_no_playable_option_stays_up() {
+    let (mut game, session, _) = ending_on_the_clear(67, false, |_| {});
+    let up = game.state.pending_choice.as_mut().unwrap();
+    for o in &mut up.options {
+        o.enabled = false;
+    }
+    let id = up.id;
+    let report = session.finish(&mut game);
+    assert_eq!(game.pending_choice().map(|c| c.id), Some(id));
+    assert!(report.candidates_queued.is_empty());
+}
+
+// [SIM-060] [SIM-070] task 1.8.9: a session ending on the `Invite` plays the
+// same in one go as in chunks with the buffer drained between them, and a save
+// taken right after plays on the same as the game that wrote it (the queue's
+// copy and the summary's random load back as one hero, the next ticks agree).
+#[test]
+fn the_answer_at_the_end_is_the_same_in_chunks_and_after_a_load() {
+    let ticks = ticks_to_invite(67);
+    let mut whole = populated(67, 25);
+    let report = simulate(&mut whole, ticks, OfflineConfig::default());
+    assert_eq!(report.candidates_queued.len(), 1);
+
+    let mut chunked = populated(67, 25);
+    let mut session = OfflineSession::start(&mut chunked, ticks, OfflineConfig::default());
+    while !session.simulate_chunk(&mut chunked, 7) {
+        chunked.drain_events();
+    }
+    assert_eq!(session.finish(&mut chunked), report);
+    assert_eq!(chunked.state_hash(), whole.state_hash());
+
+    let bytes = crate::save::encode(&whole, 1, 2, crate::save::Style::Compact);
+    let mut loaded = crate::save::decode(whole.content.clone(), &bytes)
+        .expect("loads")
+        .game;
+    for game in [&mut whole, &mut loaded] {
+        game.apply(Command::AcknowledgeSummary).unwrap();
+        for _ in 0..50 {
+            game.tick();
+        }
+    }
+    assert_eq!(loaded.state_hash(), whole.state_hash());
+    assert_eq!(loaded.check_invariants(), Vec::new());
+}
+
 // [SIM-042] Only `OfflineRecruit` is withdrawn: any other choice up at
 // session start stays, for the forced auto-pick to answer.
 #[test]
