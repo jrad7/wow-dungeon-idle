@@ -195,6 +195,27 @@ pub(crate) fn withdraw(ctx: &mut Ctx<'_>) {
     );
 }
 
+/// Answers what a finished run's summary still has up (its `TalentPick`s, then
+/// on a clear its `Invite`, spec 06 §3.4, spec 07 §3.6) by the rules, with no
+/// tick: each answer may raise the next. An offline session ending with a
+/// summary question up uses this, so the rules that answer it, and the options
+/// it was built with, are offline ones (`[SIM-042]`). A choice pausing a run in
+/// progress stays pending, and so does one with no playable option.
+pub(crate) fn answer_summary(ctx: &mut Ctx<'_>) {
+    while ctx.state.pending_choice.is_some()
+        && ctx
+            .state
+            .run
+            .as_ref()
+            .is_some_and(|r| matches!(r.phase, RunPhase::Finished(_)))
+    {
+        let Some(option) = decision(ctx.content, ctx.state) else {
+            return;
+        };
+        resolve(ctx, option, None, ResolvedBy::Policy);
+    }
+}
+
 /// Checks a player's answer to the pending choice against its kind's
 /// resolver, before anything changes (`[SIM-003]`). The caller has already
 /// checked the id and that the option is enabled.

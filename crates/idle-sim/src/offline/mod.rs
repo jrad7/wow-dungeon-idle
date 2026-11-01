@@ -24,6 +24,9 @@
 //! (`truncated`); the rest is spent before every run the plan starts,
 //! the first included; a choice the policy cannot resolve (no playable
 //! option) ends the session early, its unspent ticks are not simulated.
+//! Task 1.8.9: the run-end questions up when the session ends are answered
+//! by [`OfflineSession::finish`] at no tick; a choice pausing a run in
+//! progress stays for online.
 
 #[cfg(test)]
 mod tests;
@@ -225,9 +228,13 @@ impl OfflineSession {
     }
 
     /// Leaves offline mode, emits `OfflineSimulated`, and returns the
-    /// report. Called early, it reports what was played.
+    /// report. Called early, it reports what was played. A run-end
+    /// `TalentPick` or `Invite` still up is answered first, while the game is
+    /// offline and with no tick, so a candidate raised on the last tick is
+    /// queued like any other (`[SIM-042]`, ADR-0024 (7)).
     pub fn finish(mut self, game: &mut Game) -> OfflineReport {
         self.mark = game.events.mark();
+        crate::policy::answer_summary(&mut game.ctx());
         self.absorb(game);
         game.state.offline = false;
         game.events.emit(

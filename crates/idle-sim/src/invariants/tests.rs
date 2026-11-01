@@ -320,6 +320,55 @@ fn step(g: &mut Game, f: impl FnOnce(&mut Game) -> Vec<Event>) -> Vec<&'static s
     rows(g.check_step(&s, &events))
 }
 
+// [TEST-010] INV-EVENT-REF: `OfflineSimulated` looks back over a session, so
+// its queued candidates and loot may be gone by now (overflow, a run's end,
+// task 1.8.9); an id never handed out still fires, and so does a guild hero
+// the state does not hold.
+#[test]
+fn an_offline_report_may_name_what_has_left() {
+    let report = |report| {
+        vec![Event {
+            tick: Tick::ZERO,
+            seq: 0,
+            kind: EventKind::OfflineSimulated { report },
+        }]
+    };
+    let mut g = in_fight();
+    let gone = (
+        HeroId(g.state.ids.next_hero),
+        ItemInstanceId(g.state.ids.next_item),
+    );
+    g.state.ids.next_hero += 1;
+    g.state.ids.next_item += 1;
+    let looked_back = crate::offline::OfflineReport {
+        candidates_queued: vec![gone.0],
+        loot: vec![gone.1],
+        ..Default::default()
+    };
+    assert_eq!(step(&mut g, |_| report(looked_back)), Vec::<&str>::new());
+    let unknown = [
+        crate::offline::OfflineReport {
+            candidates_queued: vec![HeroId(g.state.ids.next_hero)],
+            ..Default::default()
+        },
+        crate::offline::OfflineReport {
+            loot: vec![ItemInstanceId(g.state.ids.next_item)],
+            ..Default::default()
+        },
+        crate::offline::OfflineReport {
+            heroes: vec![crate::offline::HeroProgress {
+                hero: gone.0,
+                xp: 1,
+                level_ups: 0,
+            }],
+            ..Default::default()
+        },
+    ];
+    for r in unknown {
+        assert_eq!(step(&mut g, |_| report(r)), ["INV-EVENT-REF"]);
+    }
+}
+
 // [TEST-010] INV-IDS across a step: a counter that goes back, and an item
 // that left the state coming back.
 #[test]

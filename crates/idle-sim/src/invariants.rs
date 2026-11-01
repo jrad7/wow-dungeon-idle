@@ -224,8 +224,14 @@ fn held(state: &GameState) -> Held {
         let guild = state.guild.as_ref();
         for m in &run.party {
             // A guild member's copy, or a random just recruited into the
-            // roster from the summary, is the roster hero.
-            if !guild.is_some_and(|g| g.heroes.contains_key(&m.hero.id)) {
+            // roster from the summary, is the roster hero; a random just
+            // queued from it is the queue's candidate (an offline session can
+            // end with that summary still up, task 1.8.9).
+            let elsewhere = guild.is_some_and(|g| {
+                g.heroes.contains_key(&m.hero.id)
+                    || g.pending_invites.iter().any(|c| c.hero.id == m.hero.id)
+            });
+            if !elsewhere {
                 hero(&m.hero, &mut heroes, &mut items);
             }
         }
@@ -484,6 +490,11 @@ struct Refs {
     items: Vec<ItemInstanceId>,
     choices: Vec<ChoiceId>,
     units: Vec<crate::state::UnitId>,
+    /// Ids a retrospective event names ([`EventKind::OfflineSimulated`]): they
+    /// only have to have been handed out, since overflow or a run's end may
+    /// have taken them since.
+    past_heroes: Vec<HeroId>,
+    past_items: Vec<ItemInstanceId>,
 }
 
 fn refs(kind: &EventKind) -> Refs {
@@ -518,8 +529,8 @@ fn refs(kind: &EventKind) -> Refs {
         }
         EventKind::OfflineSimulated { report } => {
             r.heroes.extend(report.heroes.iter().map(|h| h.hero));
-            r.heroes.extend(&report.candidates_queued);
-            r.items.extend(&report.loot);
+            r.past_heroes.extend(&report.candidates_queued);
+            r.past_items.extend(&report.loot);
         }
         EventKind::InviteOffered { candidates, .. } => r.heroes.extend(candidates),
         EventKind::XpGained { hero, .. }
@@ -607,7 +618,11 @@ fn refs(kind: &EventKind) -> Refs {
 /// `0..n`, `[COMBAT-020]`); a fight's ids stay valid after its
 /// `CombatEnded` for the reward step's `LootDropped`. `CombatStarted` is
 /// a fight's first event (spec 04 §3.11, task 1.4.8), so no event may name
-/// a unit of a fight not yet announced.
+/// a unit of a fight not yet announced. `OfflineSimulated` looks back over a
+/// session, so its queued candidates and loot only need an id handed out by
+/// the step's end (`Refs::past_heroes`). A window must begin before the events
+/// it is given: an undrained `ChoiceWithdrawn` fires in one opened after
+/// `OfflineSession::start`.
 fn event_refs(start: &StepStart, state: &GameState, now: &Held, events: &[Event], out: &mut Out) {
     let (a, b) = (&start.ids, &state.ids);
     let offered = offered_heroes(state);
@@ -644,6 +659,8 @@ fn event_refs(start: &StepStart, state: &GameState, now: &Held, events: &[Event]
         let bad = r.heroes.iter().any(|&h| !hero_ok(h))
             || r.items.iter().any(|&i| !item_ok(i))
             || r.choices.iter().any(|&c| !choice_ok(c))
+            || r.past_heroes.iter().any(|h| h.0 >= b.next_hero)
+            || r.past_items.iter().any(|i| i.0 >= b.next_item)
             || r.units.iter().any(|u| {
                 let fits = |n: usize| usize::try_from(u.0).is_ok_and(|u| u < n);
                 !units.is_some_and(fits)

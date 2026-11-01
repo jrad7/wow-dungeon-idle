@@ -348,6 +348,172 @@ fn a_session_from_a_save_with_the_recruit_up_sets_it_aside() {
     assert_eq!(from_save.pending_choice(), Some(again));
 }
 
+/// A cleared run's `Invite`, from `populated(seed, 25)`: how many session
+/// ticks until the forced auto-pick's first one comes up.
+fn ticks_to_invite(seed: u64) -> u64 {
+    let mut game = populated(seed, 25);
+    let mut session = OfflineSession::start(&mut game, SPAN, OfflineConfig::default());
+    let mut ticks = 0;
+    while game.pending_choice().map(|c| c.kind) != Some(ChoiceKind::Invite) {
+        assert!(!session.simulate_chunk(&mut game, 1), "no invite in SPAN");
+        ticks += 1;
+    }
+    ticks
+}
+
+/// A session whose budget runs out on the tick its run clears, `edit` applied
+/// to the game the tick before; the session is spent, the game still offline.
+fn ending_on_the_clear(
+    seed: u64,
+    auto_pick: bool,
+    edit: impl FnOnce(&mut Game),
+) -> (Game, OfflineSession, u64) {
+    let ticks = ticks_to_invite(seed);
+    let mut game = populated(seed, 25);
+    game.apply(Command::SetAutoPick { enabled: auto_pick })
+        .unwrap();
+    let mut session = OfflineSession::start(&mut game, ticks, OfflineConfig::default());
+    assert!(!session.simulate_chunk(&mut game, ticks - 1));
+    edit(&mut game);
+    assert!(session.simulate_chunk(&mut game, 1));
+    (game, session, ticks)
+}
+
+// Task 1.8.9 [SIM-042] ADR-0024 (7) spec 07 §3.7: an `Invite` raised on the
+// session's last tick is queued, not left for online rules (auto-pick on
+// would accept the Epic) or an online player (who would see queue options).
+// It costs no tick, the report counts it, and the hub asks about it online.
+#[test]
+fn an_invite_up_when_the_session_ends_is_queued() {
+    for auto_pick in [false, true] {
+        let (mut game, session, ticks) = ending_on_the_clear(67, auto_pick, |game| {
+            for m in &mut game.state.run.as_mut().unwrap().party {
+                if !m.is_guild {
+                    m.hero.rarity = idle_content::common::Rarity::Epic;
+                }
+            }
+        });
+        assert_eq!(
+            game.pending_choice().map(|c| c.kind),
+            Some(ChoiceKind::Invite)
+        );
+        let guild = game.state.guild.as_ref().unwrap();
+        assert!(guild.pending_invites.is_empty());
+        let roster = guild.roster.clone();
+        let tick = game.now();
+        let report = session.finish(&mut game);
+
+        assert_eq!(game.pending_choice(), None);
+        assert_eq!(game.now(), tick);
+        assert_eq!(report.simulated_ticks, ticks);
+        assert_eq!(game.state.phase(), Phase::Finished, "the summary waits");
+        let guild = game.state.guild.as_ref().unwrap();
+        assert_eq!(guild.roster, roster, "nobody joined");
+        let queued: Vec<HeroId> = guild.pending_invites.iter().map(|c| c.hero.id).collect();
+        assert_eq!(queued.len(), 1);
+        assert_eq!(queued, report.candidates_queued);
+        assert_eq!(
+            game.drain_events().last().map(|e| &e.kind),
+            Some(&EventKind::OfflineSimulated {
+                report: report.clone()
+            })
+        );
+        assert_eq!(game.check_invariants(), Vec::new());
+
+        // Saved here, the summary and the queue's copy of its random load
+        // back as they are.
+        let bytes = crate::save::encode(&game, 1, 2, crate::save::Style::Compact);
+        let loaded = crate::save::decode(game.content.clone(), &bytes).expect("loads");
+        assert!(loaded.warnings.is_empty(), "{:?}", loaded.warnings);
+        assert_eq!(loaded.game.state_hash(), game.state_hash());
+
+        game.apply(Command::AcknowledgeSummary).unwrap();
+        game.tick();
+        assert_eq!(
+            game.pending_choice().map(|c| c.kind),
+            Some(ChoiceKind::OfflineRecruit)
+        );
+        assert_eq!(
+            game.state.guild.as_ref().unwrap().offer,
+            Some(crate::state::HubOffer::OfflineRecruit { hero: queued[0] })
+        );
+    }
+}
+
+// Task 1.8.9 [SIM-042] [PROG-012]: a `TalentPick` ahead of the `Invite` on the
+// last tick is answered too, so the `Invite` is built and answered offline,
+// with its queue options, not built online after the session.
+#[test]
+fn a_talent_pick_ahead_of_that_invite_does_not_leave_it_to_online() {
+    for auto_pick in [false, true] {
+        let (mut game, session, _) = ending_on_the_clear(67, auto_pick, |game| {
+            let run = game.state.run.as_mut().unwrap();
+            let member = run.party.iter_mut().find(|m| m.is_guild).unwrap();
+            member.hero.pending_talent_tiers = vec![10];
+        });
+        assert_eq!(
+            game.pending_choice().map(|c| c.kind),
+            Some(ChoiceKind::TalentPick)
+        );
+        let report = session.finish(&mut game);
+        assert_eq!(game.pending_choice(), None);
+        let guild = game.state.guild.as_ref().unwrap();
+        assert!(guild.heroes[&HeroId(1)].pending_talent_tiers.is_empty());
+        assert_eq!(report.candidates_queued.len(), 1);
+        assert_eq!(guild.pending_invites.len(), 1);
+    }
+}
+
+// Task 1.8.9 reading: only a finished run's questions are answered at the end.
+// A choice pausing a run in progress is not offline-specific and stays up.
+#[test]
+fn a_choice_pausing_a_run_stays_up_when_the_session_ends() {
+    let mut game = populated(71, 25);
+    game.apply(Command::SetAutoPick { enabled: false }).unwrap();
+    let mut session = OfflineSession::start(&mut game, 200_000, OfflineConfig::default());
+    let pausing = |game: &Game| {
+        game.pending_choice().is_some()
+            && game
+                .state
+                .run
+                .as_ref()
+                .is_some_and(|r| matches!(r.phase, crate::state::RunPhase::AwaitingChoice(_)))
+    };
+    while !pausing(&game) {
+        assert!(!session.simulate_chunk(&mut game, 1), "no choice mid-run");
+    }
+    let up = game.pending_choice().unwrap().id;
+    session.finish(&mut game);
+    assert_eq!(game.pending_choice().map(|c| c.id), Some(up));
+}
+
+// Task 1.8.9 [TEST-010] INV-EVENT-REF, INV-IDS around `finish` alone, opened
+// after the overflow: the report names candidates overflow has dropped. The
+// step's events start at the window: `ChoiceWithdrawn` from `start` is drained
+// first (its id is gone from the window's start state, note of 1.8.7's review).
+#[test]
+fn check_step_holds_around_finish_after_overflow() {
+    let (mut game, asked) = recruit_up(73, false, vec![candidate(600)]);
+    game.state.ids.next_hero = 700;
+    let mut session = OfflineSession::start(&mut game, 80_000, OfflineConfig::default());
+    assert_eq!(
+        game.drain_events()[0].kind,
+        EventKind::ChoiceWithdrawn { choice: asked }
+    );
+    while !session.simulate_chunk(&mut game, 5_000) {
+        game.drain_events();
+    }
+    let start = game.step_start();
+    let report = session.finish(&mut game);
+    let guild = game.state.guild.as_ref().unwrap();
+    let max = usize::from(game.content.tuning().guild.pending_invites_max);
+    assert!(report.candidates_queued.len() > max, "{report:?}");
+    assert_eq!(guild.pending_invites.len(), max);
+    let events = game.drain_events();
+    assert_eq!(game.check_step(&start, &events), Vec::new());
+    assert_eq!(game.check_invariants(), Vec::new());
+}
+
 // [SIM-042] Only `OfflineRecruit` is withdrawn: any other choice up at
 // session start stays, for the forced auto-pick to answer.
 #[test]
