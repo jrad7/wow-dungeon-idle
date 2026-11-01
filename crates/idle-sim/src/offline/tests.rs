@@ -2,7 +2,7 @@
 //! §3.7, §8 "clock"; spec 12 §3.3 item 5).
 
 use idle_content::common::ChoiceKind;
-use idle_content::id::DungeonId;
+use idle_content::id::{DungeonId, ModifierId};
 use idle_content::policy::{PolicyRule, Preference};
 
 use super::*;
@@ -11,6 +11,7 @@ use crate::state::{KindPolicy, Policy};
 use crate::tests::game;
 
 const RFC: &str = "dungeon:ragefire_chasm";
+const BOLSTERING: &str = "modifier:bolstering";
 /// Long enough for a few RFC runs.
 const SPAN: u64 = 30_000;
 
@@ -409,4 +410,119 @@ fn repeat_last_drops_a_locked_modifier() {
     let ran = &guild.history[before..];
     assert!(!ran.is_empty());
     assert!(ran.iter().all(|r| r.modifier.is_none()));
+}
+
+/// `base` content without `modifier:bolstering` (nor RFC's unlock of it).
+fn pack_without_bolstering() -> std::sync::Arc<idle_content::ContentDb> {
+    crate::tests::edited_packs(&["../../content/base"], |path, v| match path {
+        "modifiers.json" => {
+            let items = v["items"].as_array_mut().unwrap();
+            let before = items.len();
+            items.retain(|m| m["id"] != "modifier:bolstering");
+            assert_eq!(items.len(), before - 1);
+        }
+        "dungeons/ragefire_chasm/dungeon.json" => {
+            let unlocks = v["items"][0]["unlocks_modifiers"].as_array_mut().unwrap();
+            unlocks.retain(|m| m != "modifier:bolstering");
+        }
+        _ => {}
+    })
+}
+
+/// `populated` (RFC cleared, so `modifier:bolstering` is unlocked), now in
+/// a run on RFC with that modifier.
+fn running_bolstering() -> Game {
+    let mut game = populated(64, 0);
+    game.apply(Command::AbandonRun).unwrap();
+    game.apply(Command::AcknowledgeSummary).unwrap();
+    game.apply(Command::StartRun {
+        dungeon: DungeonId::new(RFC).unwrap(),
+        guild_members: vec![HeroId(1)],
+        modifiers: vec![ModifierId::new(BOLSTERING).unwrap()],
+    })
+    .expect("bolstering is unlocked");
+    game
+}
+
+// Done (1.8.6) [SIM-042] [SIM-060] ADR-0035: a guild whose last run used a
+// modifier the pack no longer has plays its offline window: `repeat_last`
+// plans the same run without it, and `Guild.history` keeps the unknown id
+// as a string (spec 11 §3.6).
+#[test]
+fn repeat_last_drops_a_modifier_content_removed() {
+    let bolstering = ModifierId::new(BOLSTERING).unwrap();
+    let mut game = running_bolstering();
+    game.apply(Command::AbandonRun).unwrap();
+    game.apply(Command::AcknowledgeSummary).unwrap();
+    let saved = game.state.guild.as_ref().unwrap().history.clone();
+    assert_eq!(saved.last().unwrap().modifier, Some(bolstering.clone()));
+
+    let bytes = crate::save::encode(&game, 100, 200, crate::save::Style::Compact);
+    let removed = pack_without_bolstering();
+    assert!(removed.by_id(&bolstering).is_none());
+    let out = crate::save::decode(removed, &bytes).expect("loads");
+    let mut game = out.game;
+    assert_eq!(game.state.phase(), Phase::Hub);
+
+    // Loaded as it was saved: the unknown id stays, as a string.
+    let guild = game.state.guild.as_ref().unwrap();
+    assert_eq!(guild.history, saved);
+    let before = guild.history.len();
+
+    let Some(Command::StartRun {
+        dungeon,
+        guild_members,
+        modifiers,
+    }) = plan_command(&game)
+    else {
+        panic!("repeat_last plans a run");
+    };
+    // The same run, with no modifier.
+    assert_eq!(dungeon, DungeonId::new(RFC).unwrap());
+    assert_eq!(guild_members, vec![HeroId(1)]);
+    assert!(modifiers.is_empty());
+    // Asked for directly, the removed modifier is still refused (and,
+    // refused, changes nothing: [SIM-003]).
+    let state = game.state().clone();
+    assert!(matches!(
+        game.apply(Command::StartRun {
+            dungeon,
+            guild_members,
+            modifiers: vec![bolstering.clone()],
+        }),
+        Err(crate::commands::CommandError::UnknownContent(_))
+    ));
+    assert_eq!(game.state(), &state);
+
+    let report = simulate(&mut game, SPAN, OfflineConfig::default());
+    assert!(report.runs > 0, "{report:?}");
+    let guild = game.state.guild.as_ref().unwrap();
+    let ran = &guild.history[before..];
+    assert!(!ran.is_empty());
+    assert!(
+        ran.iter()
+            .all(|r| r.dungeon.as_str() == RFC && r.modifier.is_none())
+    );
+    assert_eq!(guild.history[before - 1].modifier, Some(bolstering));
+}
+
+// [SIM-042] [SIM-062] ADR-0035, spec 11 §3.6: the run in progress names the
+// removed modifier, so the load abandons it; its history record then names
+// the modifier, and the window's next run starts without it.
+#[test]
+fn a_run_abandoned_for_a_removed_modifier_repeats_without_it() {
+    let bolstering = ModifierId::new(BOLSTERING).unwrap();
+    let game = running_bolstering();
+    let before = game.state.guild.as_ref().unwrap().history.len();
+    let bytes = crate::save::encode(&game, 100, 200, crate::save::Style::Compact);
+    let out = crate::save::decode(pack_without_bolstering(), &bytes).expect("loads");
+    let mut game = out.game;
+    assert_eq!(game.state.phase(), Phase::Finished);
+
+    let report = simulate(&mut game, SPAN, OfflineConfig::default());
+    assert!(report.runs > 0, "{report:?}");
+    let history = &game.state.guild.as_ref().unwrap().history;
+    assert_eq!(history[before].modifier, Some(bolstering));
+    assert!(history.len() > before + 1, "the plan started a run");
+    assert!(history[before + 1..].iter().all(|r| r.modifier.is_none()));
 }

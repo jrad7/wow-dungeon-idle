@@ -851,8 +851,9 @@ pub struct Settings {
 #[serde(rename_all = "snake_case")]
 pub enum OfflinePlan {
     /// Repeat the most recent run in `Guild.history`: its dungeon, its
-    /// modifier, and its guild members that are still in the roster, in
-    /// slot order (randoms are rolled anew).
+    /// modifier (left out when locked or no longer in content), and its
+    /// guild members that are still in the roster, in slot order (randoms
+    /// are rolled anew).
     #[default]
     RepeatLast,
     /// The highest-tier dungeon the guild has cleared and may enter (ties:

@@ -114,7 +114,7 @@ run, guild, progression, loot, policy, offline, save).
   `[SIM-042]`), finishes a run in progress (`[SIM-062]`), then
   acknowledges, rests and starts `plan_command(game)`
   (`Settings.offline_plan`: `RepeatLast`, minus a locked modifier
-  (ADR-0031), | `HighestCleared`) through the
+  (ADR-0031) or one content removed (ADR-0035), | `HighestCleared`) through the
   normal `apply`/`tick`. Events are folded into the report and dropped;
   only `OfflineSimulated { report }` is left. `catch_up_ticks(game,
   last_seen_unix, now_unix)` is the app's clamp (`[SAVE-060]`). Save

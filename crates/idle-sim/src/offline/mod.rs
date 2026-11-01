@@ -295,16 +295,16 @@ pub fn plan_command(game: &Game) -> Option<Command> {
                     .filter(|h| guild.roster.contains(h))
                     .collect(),
                 // A modifier the guild no longer has unlocked (a format-4
-                // save ran it before `[PROG-061]` was enforced) is left
-                // out, so the same run still starts (ADR-0031 (1)). One
-                // content lacks stays: `StartRun` refuses it.
+                // save ran it before `[PROG-061]` was enforced) or that
+                // content no longer has is left out, so the same run still
+                // starts (ADR-0031 (1), ADR-0035).
                 modifiers: last
                     .modifier
                     .iter()
                     .filter(|m| {
                         content
                             .by_id(*m)
-                            .is_none_or(|def| run::modifier_unlocked(def, &game.state.progress))
+                            .is_some_and(|def| run::modifier_unlocked(def, &game.state.progress))
                     })
                     .cloned()
                     .collect(),
