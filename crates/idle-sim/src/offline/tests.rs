@@ -835,7 +835,8 @@ fn falls_back_then_resumes(mut game: Game, expected: &str) {
 }
 
 // Done (1.8.8) [SIM-042] [SIM-060] [PROG-060] ADR-0037 option 1: a content
-// update locks the last run's dungeon, by guild level or by faction. The plan
+// update locks the last run's dungeon, by guild level, faction or
+// `unlock_requires`. The plan
 // is what `HighestCleared` names (no modifier), and a later run's record
 // resumes `repeat_last`.
 #[test]
@@ -850,8 +851,21 @@ fn repeat_last_falls_back_from_a_locked_dungeon() {
             v["items"][0]["factions"] = serde_json::json!(["alliance"]);
         }
     };
+    // Deadmines moves up the chain so WC can need it: a DAG again.
+    let by_requires = |path: &str, v: &mut serde_json::Value| {
+        if path == "dungeons/wailing_caverns/dungeon.json" {
+            v["items"][0]["unlock_requires"] = serde_json::json!([RFC, DEADMINES]);
+        }
+        if path == "dungeons/deadmines/dungeon.json" {
+            v["items"][0]["unlock_requires"] = serde_json::json!([RFC]);
+        }
+    };
     let saved = last_ran(71, &[RFC], WC);
-    for game in [reloaded(&saved, by_level), reloaded(&saved, by_faction)] {
+    for game in [
+        reloaded(&saved, by_level),
+        reloaded(&saved, by_faction),
+        reloaded(&saved, by_requires),
+    ] {
         assert_eq!(game.state.phase(), Phase::Hub);
         let last = game.state.guild.as_ref().unwrap().history.last().unwrap();
         assert_eq!(last.dungeon.as_str(), WC);
@@ -877,6 +891,69 @@ fn repeat_last_falls_back_from_a_removed_dungeon() {
     assert_eq!(guild.history.last().unwrap().dungeon.as_str(), DEADMINES);
     assert_falls_back(&game, WC);
     falls_back_then_resumes(game, WC);
+}
+
+// [SIM-062] [SAVE-050] ADR-0037 option 1, review of 1.8.8: saved mid-run in a
+// dungeon the pack then removes. The load abandons the run, whose record names
+// the removed dungeon, so the plan after it is the fallback.
+#[test]
+fn a_run_abandoned_for_a_removed_dungeon_falls_back() {
+    let mut game = last_ran(76, &[RFC, WC], RFC);
+    game.apply(Command::StartRun {
+        dungeon: dungeon_id(DEADMINES),
+        guild_members: vec![HeroId(1)],
+        modifiers: vec![],
+    })
+    .unwrap();
+    for _ in 0..5 {
+        game.tick();
+    }
+    let before = game.state.guild.as_ref().unwrap().history.len();
+    let bytes = crate::save::encode(&game, 100, 200, crate::save::Style::Compact);
+    let pack = crate::tests::edited_packs(&["../../content/base"], |path, v| {
+        if path == "dungeons/deadmines/dungeon.json" {
+            v["items"].as_array_mut().unwrap().clear();
+        }
+    });
+    let mut game = crate::save::decode(pack, &bytes).expect("loads").game;
+    assert_eq!(game.state.phase(), Phase::Finished);
+
+    let report = simulate(&mut game, SPAN, OfflineConfig::default());
+    assert!(report.runs > 1, "{report:?}");
+    let history = &game.state.guild.as_ref().unwrap().history;
+    assert_eq!(history[before].dungeon.as_str(), DEADMINES);
+    assert!(
+        history[before + 1..]
+            .iter()
+            .all(|r| r.dungeon.as_str() == WC)
+    );
+}
+
+// [SIM-042] ADR-0024 (1), review of 1.8.8: `CandidatesWaiting` is an online
+// rule, so a queued candidate does not refuse the fallback's `StartRun` either,
+// and it stays queued.
+#[test]
+fn a_queued_candidate_does_not_refuse_the_fallback() {
+    let saved = last_ran(77, &[RFC], WC);
+    let mut game = reloaded(&saved, |path, v| {
+        if path == "dungeons/wailing_caverns/dungeon.json" {
+            v["items"][0]["unlock_min_guild_level"] = serde_json::json!(60);
+        }
+    });
+    let waiting = candidate(600);
+    let guild = game.state.guild.as_mut().unwrap();
+    guild.pending_invites.push(waiting.clone());
+    let before = guild.history.len();
+
+    let report = simulate(&mut game, SPAN, OfflineConfig::default());
+    assert!(report.runs > 0, "{report:?}");
+    let guild = game.state.guild.as_ref().unwrap();
+    assert!(
+        guild.history[before..]
+            .iter()
+            .all(|r| r.dungeon.as_str() == RFC)
+    );
+    assert_eq!(guild.pending_invites[0], waiting);
 }
 
 /// Puts a copy of hero 1 on the roster under `id`.
