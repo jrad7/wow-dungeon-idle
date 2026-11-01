@@ -1142,6 +1142,11 @@ impl<W: Write> Session<W> {
                 ResolvedBy::Policy => Some(format!("  (auto-pick chose option {})", option + 1)),
                 ResolvedBy::Player => None,
             },
+            // No answer comes for a request already shown (ADR-0025 (1c)).
+            EventKind::ChoiceWithdrawn { .. } => Some(
+                "(the pending question is set aside; the hub asks again once you are back)"
+                    .to_owned(),
+            ),
             EventKind::RunStarted {
                 dungeon,
                 party,
@@ -1528,10 +1533,13 @@ impl<W: Write> Session<W> {
         // the oldest since ([GUILD-024]), so what waits is read from the queue.
         let queued = r.candidates_queued.len();
         let waiting = snap.guild.as_ref().map_or(0, |g| g.pending_invites.len());
-        if queued > waiting {
+        let max = usize::from(self.db.tuning().guild.pending_invites_max);
+        if queued > 0 && waiting >= max {
             text += &format!(
                 "\n   {waiting} recruit(s) waiting ({queued} queued; the queue keeps the latest {waiting})"
             );
+        } else if queued > 0 {
+            text += &format!("\n   {waiting} recruit(s) waiting ({queued} queued)");
         } else if waiting > 0 {
             text += &format!("\n   {waiting} recruit(s) waiting");
         }

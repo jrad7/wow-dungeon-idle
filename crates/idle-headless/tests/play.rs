@@ -249,6 +249,32 @@ fn auto_pick_answers_queued_recruits_in_the_hub() {
     assert!(!text.contains("choice> "), "{text}");
 }
 
+// [SIM-042] ADR-0025 (1c), spec 10 Offline report row: a recruit's prompt left
+// up when the player goes away is closed in the log, not left hanging, and with
+// the queue already full a short away says how many it queued, even though no
+// more than the queue holds were queued this time.
+#[test]
+fn away_with_a_recruit_up_says_it_is_set_aside() {
+    let text = play(
+        &["--seed", "61", "--instant"],
+        "auto on\ncreate Hero orc warrior protection\nstart\nauto off\n\naway 2h\nabandon\n\n\naway 15m\nquit\n",
+    );
+    let first = text.find("while you were away (2h 00m)").unwrap();
+    let second = text.find("while you were away (15:00)").unwrap();
+    let before = &text[first..second];
+    has(before, "choice: a recruit waits");
+    has(before, "(the pending question is set aside");
+    let report = text[second..]
+        .lines()
+        .find(|l| l.contains("recruit(s) waiting"));
+    let report = report.unwrap_or_else(|| panic!("no waiting line in:\n{text}"));
+    assert!(report.starts_with("   10 recruit(s) waiting ("), "{report}");
+    assert!(
+        report.ends_with(" queued; the queue keeps the latest 10)"),
+        "{report}"
+    );
+}
+
 // Real-time pacing is `TICKS_PER_SEC` x the speed setting for every tick,
 // including ticks that produce no event (spec 01 change log, 1.9.2).
 #[test]
