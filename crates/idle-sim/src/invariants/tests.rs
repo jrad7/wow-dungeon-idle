@@ -374,6 +374,9 @@ fn event_ref_rows() {
             option: 0,
             by: crate::events::ResolvedBy::Player,
         },
+        EventKind::ChoiceWithdrawn {
+            choice: ChoiceId(999),
+        },
     ] {
         assert_eq!(step(&mut g, |_| vec![ev(kind)]), ["INV-EVENT-REF"]);
     }

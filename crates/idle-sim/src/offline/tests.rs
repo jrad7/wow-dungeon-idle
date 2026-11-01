@@ -306,6 +306,48 @@ fn overflow_can_drop_the_set_aside_candidate() {
     );
 }
 
+// [SIM-042] ADR-0025 (1c): a save taken with the choice up holds
+// the choice and its offer, and a session started from it plays as the
+// session started without the save does, event for event and asking again
+// under the same new id. INV-CHOICE and INV-EVENT-REF hold across the session
+// (the withdrawn id was the step's start state's).
+#[test]
+fn a_session_from_a_save_with_the_recruit_up_sets_it_aside() {
+    use crate::save::{Style, decode, encode};
+    let (mut game, asked) = recruit_up(61, false, vec![candidate(600)]);
+    // The stand-in's id is one the counter has handed out (INV-IDS).
+    game.state.ids.next_hero = 700;
+    let bytes = encode(&game, 1, 2, Style::Compact);
+    let loaded = decode(game.content.clone(), &bytes).expect("loads");
+    assert!(loaded.warnings.is_empty(), "{:?}", loaded.warnings);
+    let mut from_save = loaded.game;
+    assert_eq!(from_save.pending_choice(), game.pending_choice());
+    assert_eq!(
+        from_save.state.guild.as_ref().unwrap().offer,
+        game.state.guild.as_ref().unwrap().offer
+    );
+
+    let start = from_save.step_start();
+    let report = simulate(&mut from_save, 15_000, OfflineConfig::default());
+    let events = from_save.drain_events();
+    assert_eq!(from_save.check_step(&start, &events), Vec::new());
+    assert_eq!(from_save.check_invariants(), Vec::new());
+    assert_eq!(events[0].kind, EventKind::ChoiceWithdrawn { choice: asked });
+
+    assert_eq!(
+        simulate(&mut game, 15_000, OfflineConfig::default()),
+        report
+    );
+    assert_eq!(game.drain_events(), events);
+    assert_eq!(from_save.state_hash(), game.state_hash());
+
+    back_online(&mut game);
+    back_online(&mut from_save);
+    let again = game.pending_choice().unwrap();
+    assert_ne!(again.id, asked);
+    assert_eq!(from_save.pending_choice(), Some(again));
+}
+
 // [SIM-042] Only `OfflineRecruit` is withdrawn: any other choice up at
 // session start stays, for the forced auto-pick to answer.
 #[test]
