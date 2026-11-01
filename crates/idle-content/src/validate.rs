@@ -17,7 +17,8 @@ use crate::common::{ChoiceKind, Faction, Rarity, RarityTable, Role, School};
 use crate::db::{PartialTuning, Tables};
 use crate::error::{Diagnostics, Severity};
 use crate::gambit_rules::{
-    CONDITION_DEPTH_MAX, condition_depth, depth_message, missing_message, not_in_kit_message,
+    CONDITION_DEPTH_MAX, ally_count_problems, condition_depth, depth_message, missing_message,
+    not_in_kit_message,
 };
 use crate::guild::{TraitPool, is_valid_name};
 use crate::id::AbilityId;
@@ -471,6 +472,9 @@ impl V<'_> {
     fn condition(&mut self, owner: &str, path: &str, c: &Condition) {
         if condition_depth(c) > CONDITION_DEPTH_MAX {
             self.err(owner, f(path), depth_message());
+        }
+        for (field, msg) in ally_count_problems(c, path) {
+            self.err(owner, f(field), msg);
         }
     }
 

@@ -23,6 +23,35 @@
           "condition": "always",
           "ability": "basic_attack",
           "target": "self"
+        },
+        {
+          "priority": 2,
+          "condition": {
+            "all_of": [
+              "always",
+              { "ally_hp_below_bp": { "bp": 5000, "count": 2, "who": "self" } }
+            ]
+          },
+          "ability": "basic_attack",
+          "target": "self"
+        },
+        {
+          "priority": 3,
+          "condition": { "not": { "ally_hp_below_bp": { "bp": 5000, "count": 0 } } },
+          "ability": "basic_attack",
+          "target": "self"
+        },
+        {
+          "priority": 4,
+          "condition": { "ally_hp_below_bp": { "bp": 5000, "count": 3, "who": "tank" } },
+          "ability": "basic_attack",
+          "target": "self"
+        },
+        {
+          "priority": 5,
+          "condition": { "ally_hp_below_bp": { "bp": 5000, "count": 2 } },
+          "ability": "basic_attack",
+          "target": "self"
         }
       ]
     }

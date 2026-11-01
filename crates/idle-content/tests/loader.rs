@@ -218,6 +218,9 @@ const BROKEN: &[&str] = &[
     "warning: broken/auras.json: aura:broken.lingering: duration_ticks: combat-scoped aura with no duration and no on_hp_below_bp/absorb to end it",
     "error: broken/gambits.json: gambit:broken.list: gambits[0].condition: condition nested deeper than 3 (spec 04 §4.1)",
     "warning: broken/gambits.json: gambit:broken.list: gambits[1].priority: priority 1 is also used by gambits[0]",
+    "error: broken/gambits.json: gambit:broken.list: gambits[2].condition.all_of[1].ally_hp_below_bp.count: count 2 can never hold: `who: self` names one unit",
+    "error: broken/gambits.json: gambit:broken.list: gambits[3].condition.not.ally_hp_below_bp.count: count 0 always holds; use `always`",
+    "error: broken/gambits.json: gambit:broken.list: gambits[4].condition.ally_hp_below_bp.count: count 3 can never hold: `who: tank` names one unit",
     "error: broken/races.json: race:broken: allowed_classes: a race needs at least one class",
     "error: broken/races.json: race:broken: racial_trait: every race has exactly one racial trait (spec 07 §5.1)",
     "error: broken/names.json: names:broken: by_gender[0]: 2 names; each list needs at least 40",
@@ -730,5 +733,42 @@ fn starter_trait_slate_must_offer_a_trait() {
     assert_eq!(
         errors_of(load_files(&files)),
         ["error: tuning/guild.json: tuning:guild: starter_trait_slate: must be >= 1"]
+    );
+}
+
+// [COMBAT-070] [COMBAT-075] a player's rule is held to the same
+// `ally_hp_below_bp.count` check as content: `who: self, count: 2` never
+// holds and `count: 0` always does; `who: tank, count: 1` is sound.
+#[test]
+fn a_player_rule_with_an_impossible_ally_count_is_a_problem() {
+    let db = valid();
+    let spec: SpecId = "spec:priest.holy".parse().unwrap();
+    let rule = |cond: serde_json::Value| -> idle_content::combat::Gambit {
+        serde_json::from_value(serde_json::json!({
+            "priority": 1, "condition": cond, "ability": "basic_attack", "target": "self"
+        }))
+        .unwrap()
+    };
+    let problems = |cond| {
+        idle_content::player_gambit_problems(&db, &spec, &[], &rule(cond))
+            .into_iter()
+            .map(|p| format!("{}: {}", p.field, p.message))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        problems(
+            serde_json::json!({ "ally_hp_below_bp": { "bp": 4000, "count": 2, "who": "self" } })
+        ),
+        ["condition.ally_hp_below_bp.count: count 2 can never hold: `who: self` names one unit"]
+    );
+    assert_eq!(
+        problems(
+            serde_json::json!({ "any_of": [{ "ally_hp_below_bp": { "bp": 4000, "count": 0 } }] })
+        ),
+        ["condition.any_of[0].ally_hp_below_bp.count: count 0 always holds; use `always`"]
+    );
+    assert!(
+        problems(serde_json::json!({ "ally_hp_below_bp": { "bp": 4000, "who": "tank" } }))
+            .is_empty()
     );
 }

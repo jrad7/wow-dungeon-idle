@@ -58,7 +58,8 @@ errors; partial loads are never returned.
   reference field must be added there. `validate` (private) holds the
   content invariants of specs 04–09, 11, 13.
 - `gambit_rules` — the per-rule gambit checks (ids resolve, condition
-  depth `CONDITION_DEPTH_MAX`, ability usable by the spec; for a hero's
+  depth `CONDITION_DEPTH_MAX`, `ally_hp_below_bp.count` can hold and fail
+  for the units `who` names, ability usable by the spec; for a hero's
   own list also its traits' injected abilities) shared by the
   validator and `player_gambit_problems`, which save load runs on a hero's
   own list (spec 04 §6, `[COMBAT-075]`; task 1.4.6).
