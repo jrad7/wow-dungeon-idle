@@ -346,3 +346,98 @@ fn bracket_blue_dresses_every_spec_at_each_dungeons_max() {
         assert!(unworn.is_empty(), "{dungeon}: no spec wears {unworn:?}");
     }
 }
+
+// [COMBAT-070] Task 1.10.11: in RFC at level 18, in `bracket_blue` gear
+// (`standard_comp`), the Marksmanship Hunter's default list casts Aspect
+// of the Hawk once per run (a run aura, ADR-0029), Hunter's Mark at most
+// once per target and only in boss fights, and spends its other turns on
+// damage: Arcane Shot and Auto Shot both deal some over five seeds.
+#[test]
+fn the_marksmanship_hunter_attacks_in_rfc_at_level_18() {
+    use std::collections::BTreeMap;
+
+    use crate::state::UnitId;
+
+    const HUNTER: &str = "spec:hunter.marksmanship";
+    let db = db();
+    let mut damage: BTreeMap<String, u64> = BTreeMap::new();
+    for seed in 1..=5 {
+        let mut game = Game::new(db.clone(), seed);
+        game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+        let mut p = party(&[
+            "spec:warrior.protection",
+            "spec:priest.holy",
+            "spec:mage.fire",
+            "spec:rogue.combat",
+            HUNTER,
+        ]);
+        p.level = 18;
+        p.gear = "bracket_blue".into();
+        p.faction = Faction::Alliance;
+        start_run(&mut game, &rfc(), &p, None).unwrap();
+        let mut hunter: Option<UnitId> = None;
+        let mut boss_fight = false;
+        let mut fight = 0;
+        let mut aspects = 0;
+        // (fight, target) -> marks
+        let mut marks: BTreeMap<(u32, UnitId), u32> = BTreeMap::new();
+        let mut last = String::new();
+        let mut finished = false;
+        'run: for _ in 0..72_000 {
+            game.tick();
+            for e in game.drain_events() {
+                match e.kind {
+                    EventKind::CombatStarted { units, .. } => {
+                        fight += 1;
+                        hunter = units.iter().find(|u| u.source == HUNTER).map(|u| u.unit);
+                        boss_fight = units.iter().any(|u| {
+                            idle_content::id::CreatureId::new(&u.source)
+                                .ok()
+                                .and_then(|c| db.by_id(&c))
+                                .is_some_and(|c| {
+                                    c.classification == idle_content::run::Classification::Boss
+                                })
+                        });
+                    }
+                    EventKind::AbilityUsed {
+                        unit,
+                        ability,
+                        targets,
+                    } if Some(unit) == hunter => {
+                        match ability.as_str() {
+                            "ability:hunter.aspect_of_the_hawk" => aspects += 1,
+                            "ability:hunter.hunters_mark" => {
+                                assert!(boss_fight, "seed {seed} fight {fight}: a trash mark");
+                                for t in targets {
+                                    *marks.entry((fight, t)).or_default() += 1;
+                                }
+                            }
+                            _ => {}
+                        }
+                        last = ability;
+                    }
+                    EventKind::Damage { source, amount, .. } if Some(source) == hunter => {
+                        *damage.entry(last.clone()).or_default() += u64::from(amount);
+                    }
+                    EventKind::RunFinished { .. } => {
+                        finished = true;
+                        break 'run;
+                    }
+                    _ => {}
+                }
+            }
+        }
+        assert!(finished, "seed {seed}: the run never finished");
+        assert_eq!(aspects, 1, "seed {seed}: Aspect of the Hawk once per run");
+        assert!(
+            marks.values().all(|&n| n == 1),
+            "seed {seed}: a target marked twice: {marks:?}"
+        );
+    }
+    for a in ["ability:hunter.arcane_shot", "ability:hunter.auto_shot"] {
+        assert!(
+            damage.get(a).is_some_and(|&d| d > 0),
+            "no {a} damage: {damage:?}"
+        );
+    }
+}

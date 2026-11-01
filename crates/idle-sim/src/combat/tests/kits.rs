@@ -423,41 +423,47 @@ fn holy_shield_absorbs_and_burns_the_attacker() {
         ),
         rule(90, "always", "basic_attack", "highest_threat_enemy"),
     ];
-    let (events, paladin) = training_fight_with(
-        "spec:paladin.protection",
-        "pack:test.sparring",
-        1,
-        Some(list),
-    );
-    assert!(!uses(&events, paladin, "ability:paladin.holy_shield").is_empty());
-    let struck = absorbs_at_hits(&db(), &events, paladin);
-    let only_holy_shield = struck
-        .iter()
-        .filter(|(_, _, absorbed, on)| *absorbed > 0 && on.len() == 1 && on.contains(SHIELD))
-        .count();
-    assert!(
-        only_holy_shield > 0,
-        "Holy Shield alone absorbed nothing: {struck:?}"
-    );
-    let burns = hits(&events, paladin, School::Holy);
-    let shielded: Vec<(u64, UnitId)> = struck
-        .iter()
-        .filter(|(_, _, _, on)| on.contains(SHIELD))
-        .map(|&(t, a, _, _)| (t, a))
-        .collect();
-    assert!(!shielded.is_empty(), "nothing hit the shielded paladin");
-    for &(t, attacker) in &shielded {
-        assert!(
-            burns.iter().any(|&(b, u, _)| b == t && u == attacker),
-            "{attacker:?} hit the shielded paladin at {t} and was not burned"
+    // Over the file's seeds: some hit lands on the shielded paladin, some
+    // with Holy Shield as its only absorb (which seeds depends on how fast
+    // the party kills), and on every seed the burns answer exactly the
+    // shielded hits.
+    let mut only_holy_shield = 0;
+    let mut shielded_hits = 0;
+    for seed in 1..=SEEDS {
+        let (events, paladin) = training_fight_with(
+            "spec:paladin.protection",
+            "pack:test.sparring",
+            seed,
+            Some(list.clone()),
         );
+        assert!(!uses(&events, paladin, "ability:paladin.holy_shield").is_empty());
+        let struck = absorbs_at_hits(&db(), &events, paladin);
+        only_holy_shield += struck
+            .iter()
+            .filter(|(_, _, absorbed, on)| *absorbed > 0 && on.len() == 1 && on.contains(SHIELD))
+            .count();
+        let burns = hits(&events, paladin, School::Holy);
+        let shielded: Vec<(u64, UnitId)> = struck
+            .iter()
+            .filter(|(_, _, _, on)| on.contains(SHIELD))
+            .map(|&(t, a, _, _)| (t, a))
+            .collect();
+        shielded_hits += shielded.len();
+        for &(t, attacker) in &shielded {
+            assert!(
+                burns.iter().any(|&(b, u, _)| b == t && u == attacker),
+                "seed {seed}: {attacker:?} hit the shielded paladin at {t} and was not burned"
+            );
+        }
+        for &(t, attacker, _) in &burns {
+            assert!(
+                shielded.contains(&(t, attacker)),
+                "seed {seed}: burned {attacker:?} at {t}, which did not hit the shielded paladin"
+            );
+        }
     }
-    for &(t, attacker, _) in &burns {
-        assert!(
-            shielded.contains(&(t, attacker)),
-            "burned {attacker:?} at {t}, which did not hit the shielded paladin"
-        );
-    }
+    assert!(shielded_hits > 0, "nothing hit the shielded paladin");
+    assert!(only_holy_shield > 0, "Holy Shield alone absorbed nothing");
 }
 
 // [ABIL-024] Nature's Grace (05 §6, a Balance talent: "OnCrit → self
