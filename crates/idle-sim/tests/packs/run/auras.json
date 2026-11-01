@@ -56,6 +56,18 @@
       "notes": "Adds a stack up to its cap (ADR-0038)."
     },
     {
+      "id": "aura:test.phial",
+      "name": "Phial",
+      "icon": "INV_Potion_97",
+      "kind": "buff",
+      "scope": "run",
+      "max_stacks": 2,
+      "stack_rule": "add_stack",
+      "unique_group": "party_mark",
+      "modifiers": [{ "healing_taken": { "bp": 100 } }],
+      "notes": "A stacking consumable of the Mark boon's group (ADR-0038, spec 06 1.10.17 reading (3))."
+    },
+    {
       "id": "aura:test.tainted_water",
       "name": "Tainted Water",
       "icon": "Spell_Shadow_AbominationExplosion",

@@ -156,6 +156,74 @@
       ]
     },
     {
+      "id": "event:test.zero_mult_vendor",
+      "name": "Zero Mult Vendor",
+      "text": "`price_mult_bp` 0 makes priced stock free (ADR-0038).",
+      "options": [
+        {
+          "label": "Browse",
+          "outcomes": [ { "weight": 100, "do": [
+            { "vendor": { "stock": ["item:test.draught", "item:test.cordial", "item:test.brew"], "price_mult_bp": 0 } }
+          ] } ]
+        },
+        {
+          "label": "Leave",
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        }
+      ]
+    },
+    {
+      "id": "event:test.rounding_vendor",
+      "name": "Rounding Vendor",
+      "text": "A price that rounds down to 0 (ADR-0038).",
+      "options": [
+        {
+          "label": "Browse",
+          "outcomes": [ { "weight": 100, "do": [
+            { "vendor": { "stock": ["item:test.draught", "item:test.cordial", "item:test.brew"], "price_mult_bp": 5 } }
+          ] } ]
+        },
+        {
+          "label": "Leave",
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        }
+      ]
+    },
+    {
+      "id": "event:test.phial_vendor",
+      "name": "Phial Vendor",
+      "text": "Sells an aura of the Mark boon group (ADR-0038).",
+      "options": [
+        {
+          "label": "Browse",
+          "outcomes": [ { "weight": 100, "do": [
+            { "vendor": { "stock": ["item:test.phial"], "price_mult_bp": 10000 } }
+          ] } ]
+        },
+        {
+          "label": "Leave",
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        }
+      ]
+    },
+    {
+      "id": "event:test.boon_tonic_vendor",
+      "name": "Boon Tonic Vendor",
+      "text": "Sells a stackable boon aura (ADR-0038).",
+      "options": [
+        {
+          "label": "Browse",
+          "outcomes": [ { "weight": 100, "do": [
+            { "vendor": { "stock": ["item:test.stacking_boon_tonic"], "price_mult_bp": 10000 } }
+          ] } ]
+        },
+        {
+          "label": "Leave",
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        }
+      ]
+    },
+    {
       "id": "event:test.restore_shield",
       "name": "Restore Shield",
       "text": "Gives the run shield back to the first member without it.",

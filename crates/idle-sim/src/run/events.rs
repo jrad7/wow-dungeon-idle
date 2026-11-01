@@ -493,18 +493,20 @@ fn price(content: &ContentDb, item: &idle_content::id::ItemId, mult_bp: u32) -> 
 /// Whether another purchase of `item` could add no stack (ADR-0036 (a),
 /// ADR-0038 (a)), read from the run's own list: `refresh` and `ignore` never
 /// add one, so they grey once the list holds the `on_use_aura` at all;
-/// `add_stack` and `add_stack_refresh` grey at `max_stacks`. So every item is
-/// bought a bounded number of times at any price, and a visit always ends.
+/// `add_stack` and `add_stack_refresh` grey at `max_stacks`. An item with no
+/// aura adds nothing either: the validator keeps it out of new stock, but a
+/// saved visit keeps its stock across a content update. So every item is bought
+/// a bounded number of times at any price, and a visit always ends.
 pub(crate) fn already_held(
     content: &ContentDb,
     run: &Run,
     item: &idle_content::id::ItemId,
 ) -> bool {
     let Some(aura) = content.by_id(item).and_then(|d| d.on_use_aura.as_ref()) else {
-        return false;
+        return true;
     };
     let Some(def) = content.by_id(aura) else {
-        return false;
+        return true;
     };
     run.run_auras.iter().any(|a| {
         &a.aura == aura

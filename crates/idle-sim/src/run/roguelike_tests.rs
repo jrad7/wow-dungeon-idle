@@ -969,6 +969,203 @@ fn a_refresh_aura_above_one_max_stack_is_bought_once() {
     assert_eq!(run.run_auras[0].stacks, 1);
 }
 
+// [RUN-013] ADR-0038 (a) "at any price": `price_mult_bp` of 0, and a price that
+// rounds down to 0, buy each item only as often as it can add a stack, through
+// the real purchase, under `refresh`, `ignore` and `add_stack_refresh`.
+#[test]
+fn a_price_of_zero_by_multiplier_or_rounding_still_closes_the_visit() {
+    for event in ["event:test.zero_mult_vendor", "event:test.rounding_vendor"] {
+        let mut game = first_option_buyer(4);
+        trigger(&mut game, event);
+        answer(&mut game, 0);
+        game.drain_events();
+        let (bought, last) = shop(&mut game);
+        assert_eq!(
+            bought,
+            vec![
+                ("item:test.draught".to_owned(), 0),
+                ("item:test.cordial".to_owned(), 0),
+                ("item:test.brew".to_owned(), 0),
+                ("item:test.brew".to_owned(), 0),
+            ],
+            "{event}"
+        );
+        assert!(last[..3].iter().all(|o| !o.enabled), "{event}");
+        assert_eq!(last[2].facts.gold_cost_copper, Some(0), "{event}");
+        let run = game.state.run.as_ref().unwrap();
+        assert_eq!(run.gold_copper, 5_000, "{event}");
+        assert!(game.pending_choice().is_none(), "{event}");
+    }
+}
+
+// [RUN-013] Spec 06, 1.10.15 reading (2) and 1.10.17 reading (1): stacks are
+// counted on the run's list, so what a fight left a member carrying changes
+// neither way of greying.
+#[test]
+fn the_grey_reads_the_runs_list_not_what_a_fight_left_carried() {
+    let mut game = started(4);
+    let db = game.content.clone();
+    let held = |game: &Game, item: &str| {
+        events::already_held(
+            &game.content,
+            game.state.run.as_ref().unwrap(),
+            &ItemId::new(item).unwrap(),
+        )
+    };
+    let aura = |id: &str| db.key(&AuraId::new(id).unwrap()).unwrap();
+    let run = game.state.run.as_mut().unwrap();
+    for _ in 0..3 {
+        modifiers::add_run(&db, run, aura("aura:test.tonic"), 1, Tick(0));
+    }
+    modifiers::add_run(&db, run, aura("aura:test.draught"), 1, Tick(0));
+    for m in &mut run.party {
+        for id in ["aura:test.tonic", "aura:test.draught"] {
+            m.carried.push(crate::state::CarriedAura {
+                aura: AuraId::new(id).unwrap(),
+                instance: None,
+            });
+        }
+    }
+    assert!(held(&game, "item:test.tonic"), "at its cap on the list");
+    assert!(held(&game, "item:test.draught"), "on the list");
+}
+
+/// Offers `boon` alone and takes it, through the real answer.
+fn take_boon(game: &mut Game, boon: &str) {
+    let id = BoonId::new(boon).unwrap();
+    let downside = game.content.by_id(&id).unwrap().downside.clone();
+    game.state.run.as_mut().unwrap().offer = Some(RunOffer::Boons(vec![crate::state::BoonOffer {
+        boon: id,
+        downside,
+    }]));
+    let option = |label: &str| crate::state::ChoiceOption {
+        label: label.into(),
+        enabled: true,
+        facts: Default::default(),
+    };
+    crate::policy::request(
+        &mut game.ctx(),
+        ChoiceKind::BoonPick,
+        vec![option("boon"), option("Skip")],
+        None,
+    );
+    answer(game, 0);
+}
+
+// [RUN-013] ADR-0038 (a): a boon's stacks count toward the cap like bought
+// ones, for the grey and for the purchase. A taken stack leaves one to buy.
+#[test]
+fn a_boon_of_the_same_aura_counts_toward_a_stock_items_cap() {
+    let mut game = first_option_buyer(4);
+    take_boon(&mut game, "boon:test.stacking");
+    trigger(&mut game, "event:test.boon_tonic_vendor");
+    answer(&mut game, 0);
+    game.drain_events();
+    let (bought, last) = shop(&mut game);
+    assert_eq!(
+        bought,
+        vec![("item:test.stacking_boon_tonic".to_owned(), 100); 2],
+        "a boon's stack, then two bought, is `max_stacks` 3"
+    );
+    assert!(!last[0].enabled);
+    assert_eq!(game.state.run.as_ref().unwrap().gold_copper, 4_800);
+}
+
+// [RUN-013] [ABIL-022] Spec 06, 1.10.17 reading (3): a boon of the item's
+// `unique_group` takes its aura off, so the item is on sale again, from no
+// stacks; buying it takes the boon's aura off in turn. Each visit still ends.
+#[test]
+fn a_boon_of_the_group_puts_a_greyed_item_back_on_sale() {
+    let mut game = first_option_buyer(4);
+    for _ in 0..2 {
+        trigger(&mut game, "event:test.phial_vendor");
+        answer(&mut game, 0);
+        game.drain_events();
+        let (bought, last) = shop(&mut game);
+        assert_eq!(bought, vec![("item:test.phial".to_owned(), 100); 2]);
+        assert!(!last[0].enabled, "greyed at `max_stacks`");
+        let run = game.state.run.as_ref().unwrap();
+        assert_eq!(run.run_auras.len(), 1);
+        assert_eq!(run.run_auras[0].aura.as_str(), "aura:test.phial");
+        assert_eq!(run.run_auras[0].stacks, 2);
+        take_boon(&mut game, "boon:mark_of_the_wild");
+        let run = game.state.run.as_ref().unwrap();
+        assert_eq!(run.run_auras.len(), 1);
+        assert_eq!(run.run_auras[0].aura.as_str(), "aura:boon.mark_of_the_wild");
+    }
+    assert_eq!(game.state.run.as_ref().unwrap().gold_copper, 4_600);
+}
+
+// [RUN-013] Spec 06, 1.10.15 reading (1), carried by ADR-0038 (a): the
+// modifier's `on_party` is not on the run's list, so it does not grey. Each
+// visit is still bounded, but the purchases named here add nothing: the fight
+// has the same stacks with them or without. ADR-0044 (Proposed) asks whether
+// this should stay; until then this test holds what the code does.
+#[test]
+fn a_modifiers_on_party_aura_does_not_grey_and_a_purchase_can_add_nothing() {
+    for (modifier, event, item, price, buys, stacks) in [
+        (
+            "modifier:test.draught_party",
+            "event:test.draught_vendor",
+            "item:test.draught",
+            1_000,
+            1,
+            1,
+        ),
+        (
+            "modifier:test.brew_party",
+            "event:test.rounding_vendor",
+            "item:test.brew",
+            0,
+            2,
+            2,
+        ),
+    ] {
+        let mut game = Game::new(db(), 4);
+        let dungeon = game.content.key(&DungeonId::new(RFC).unwrap()).unwrap();
+        let id = idle_content::id::ModifierId::new(modifier).unwrap();
+        let key = game.content.key(&id).unwrap();
+        super::start(&mut game.ctx(), dungeon, party(), Some(key));
+        game.drain_events();
+        game.state.settings.policy = first_option_buyer(4).state.settings.policy;
+        game.state.run.as_mut().unwrap().gold_copper = 5_000;
+        // The other item in the rounding stock is not this case's to judge.
+        trigger(&mut game, event);
+        answer(&mut game, 0);
+        game.drain_events();
+        let (bought, _) = shop(&mut game);
+        let of_item: Vec<_> = bought.iter().filter(|(i, _)| i == item).collect();
+        assert_eq!(of_item, vec![&(item.to_owned(), price); buys], "{modifier}");
+        to_next_fight(&mut game);
+        let aura = item.replace("item:", "aura:");
+        assert_eq!(stacks_on_party(&game, &aura), [stacks; 5], "{modifier}");
+    }
+}
+
+// [RUN-013] ADR-0038 (a) "a purchase that would add nothing is greyed": an item
+// with no `on_use_aura` adds nothing. The validator keeps one out of new stock,
+// but a saved visit keeps its stock when a content update takes the aura away,
+// and at price 0 the policy would then buy once a tick for ever.
+#[test]
+fn a_saved_stock_item_that_lost_its_aura_is_greyed_and_the_visit_ends() {
+    let mut game = first_option_buyer(4);
+    trigger(&mut game, "event:test.zero_mult_vendor");
+    answer(&mut game, 0);
+    game.drain_events();
+    let plain = ItemId::new("item:random_gear.l1.w.cloth_chest").unwrap();
+    assert!(game.content.by_id(&plain).unwrap().on_use_aura.is_none());
+    let run = game.state.run.as_mut().unwrap();
+    let Some(RunOffer::Vendor { stock, .. }) = run.offer.as_mut() else {
+        panic!("the vendor is open");
+    };
+    *stock = vec![plain];
+    // The stale choice still has option 0 enabled, as a saved one would.
+    let (bought, _) = shop(&mut game);
+    assert_eq!(bought, vec![]);
+    assert!(game.pending_choice().is_none());
+    assert_eq!(game.state.run.as_ref().unwrap().gold_copper, 5_000);
+}
+
 // [RUN-013] ADR-0036 (z), the Done case: a looted elixir is a party run aura
 // and adds nothing to the bag, takes no item id, and every member carries it
 // into the next fight. Base content's own chest table always drops one.
