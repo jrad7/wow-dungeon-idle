@@ -351,16 +351,22 @@ fn bracket_blue_dresses_every_spec_at_each_dungeons_max() {
 // (`standard_comp`), the Marksmanship Hunter's default list casts Aspect
 // of the Hawk once per run (a run aura, ADR-0029), Hunter's Mark at most
 // once per target and only in boss fights, and spends its other turns on
-// damage: Arcane Shot and Auto Shot both deal some over five seeds.
+// damage: Arcane Shot and Auto Shot both deal some over five seeds (a
+// seed may need no Auto Shot). Each run clears (so Aspect is shown to outlast a fight) and marks
+// some boss; a hit counts for an ability only in the tick that ability
+// resolves and in its school (sting ticks are nature, Arcane Shot arcane,
+// Auto Shot physical).
 #[test]
 fn the_marksmanship_hunter_attacks_in_rfc_at_level_18() {
     use std::collections::BTreeMap;
 
-    use crate::state::UnitId;
+    use idle_content::common::School;
+
+    use crate::state::{RunOutcome, Tick, UnitId};
 
     const HUNTER: &str = "spec:hunter.marksmanship";
     let db = db();
-    let mut damage: BTreeMap<String, u64> = BTreeMap::new();
+    let mut damage: BTreeMap<&str, u64> = BTreeMap::new();
     for seed in 1..=5 {
         let mut game = Game::new(db.clone(), seed);
         game.apply(Command::SetAutoPick { enabled: true }).unwrap();
@@ -381,14 +387,16 @@ fn the_marksmanship_hunter_attacks_in_rfc_at_level_18() {
         let mut aspects = 0;
         // (fight, target) -> marks
         let mut marks: BTreeMap<(u32, UnitId), u32> = BTreeMap::new();
-        let mut last = String::new();
-        let mut finished = false;
+        // The hunter's ability that resolved last, and its tick.
+        let mut last: Option<(Tick, String)> = None;
+        let mut cleared = None;
         'run: for _ in 0..72_000 {
             game.tick();
             for e in game.drain_events() {
                 match e.kind {
                     EventKind::CombatStarted { units, .. } => {
                         fight += 1;
+                        last = None;
                         hunter = units.iter().find(|u| u.source == HUNTER).map(|u| u.unit);
                         boss_fight = units.iter().any(|u| {
                             idle_content::id::CreatureId::new(&u.source)
@@ -414,21 +422,43 @@ fn the_marksmanship_hunter_attacks_in_rfc_at_level_18() {
                             }
                             _ => {}
                         }
-                        last = ability;
+                        last = Some((e.tick, ability));
                     }
-                    EventKind::Damage { source, amount, .. } if Some(source) == hunter => {
-                        *damage.entry(last.clone()).or_default() += u64::from(amount);
+                    EventKind::Damage {
+                        source,
+                        amount,
+                        school,
+                        ..
+                    } if Some(source) == hunter => {
+                        let direct = match (&last, school) {
+                            (Some((t, a)), School::Arcane)
+                                if *t == e.tick && a == "ability:hunter.arcane_shot" =>
+                            {
+                                Some("ability:hunter.arcane_shot")
+                            }
+                            (Some((t, a)), School::Physical)
+                                if *t == e.tick && a == "ability:hunter.auto_shot" =>
+                            {
+                                Some("ability:hunter.auto_shot")
+                            }
+                            _ => None,
+                        };
+                        if let Some(a) = direct {
+                            *damage.entry(a).or_default() += u64::from(amount);
+                        }
                     }
-                    EventKind::RunFinished { .. } => {
-                        finished = true;
+                    EventKind::RunFinished { outcome, .. } => {
+                        cleared = Some(outcome == RunOutcome::Cleared);
                         break 'run;
                     }
                     _ => {}
                 }
             }
         }
-        assert!(finished, "seed {seed}: the run never finished");
+        assert_eq!(cleared, Some(true), "seed {seed}: the run did not clear");
+        assert!(fight >= 2, "seed {seed}: one fight only");
         assert_eq!(aspects, 1, "seed {seed}: Aspect of the Hawk once per run");
+        assert!(!marks.is_empty(), "seed {seed}: no Hunter's Mark at all");
         assert!(
             marks.values().all(|&n| n == 1),
             "seed {seed}: a target marked twice: {marks:?}"
