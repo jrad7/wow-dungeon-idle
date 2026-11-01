@@ -574,8 +574,9 @@ fn balance_check_does_not_pair_reports_of_different_content() {
 // [TEST-051] [TEST-052] spec 12 §3.6 (1.9.8 reading): a report records its
 // preset's hash; a `baseline` pair of the same content where one report
 // was made before its preset was edited is `missing` "preset differs" and
-// names that preset; a report with no preset hash never matches; and
-// `balance-verify` calls a report of an edited preset stale.
+// names that preset (so `--strict` fails); a report with no preset hash
+// never matches; a presets directory that cannot be read is an error (review
+// of 1.9.8); and `balance-verify` calls a report of an edited preset stale.
 #[test]
 fn balance_check_does_not_pair_reports_across_a_preset_edit() {
     let dir = tmp("delta-preset");
@@ -673,6 +674,41 @@ fn balance_check_does_not_pair_reports_across_a_preset_edit() {
         "{dm}"
     );
     assert!(text.contains("1 pass, 0 warn, 2 missing, 0 skip"), "{text}");
+    // "preset differs" counts as missing, so `--strict` fails.
+    let strict = cli(&[
+        "balance-check",
+        "--reports",
+        reports.to_str().unwrap(),
+        "--targets",
+        targets.to_str().unwrap(),
+        "--presets",
+        presets.to_str().unwrap(),
+        "--strict",
+    ]);
+    assert_eq!(strict.status.code(), Some(1), "{}", stdout(&strict));
+
+    // A presets directory that cannot be read, or holds a malformed preset
+    // file, is an error, not "preset differs" on every baseline line.
+    let gone = check(&dir.join("no-such-presets"));
+    assert_eq!(gone.status.code(), Some(2), "{}", stdout(&gone));
+    assert!(
+        String::from_utf8_lossy(&gone.stderr).contains("no-such-presets"),
+        "{}",
+        String::from_utf8_lossy(&gone.stderr)
+    );
+    let broken_dir = dir.join("presets-broken");
+    write(&broken_dir.join("composition.json"), &comp);
+    write(
+        &broken_dir.join("a_broken.json"),
+        r#"{ "kind": "party_spec", "items": [ { "id": "party_spec:x", "bogus": 1 } ] }"#,
+    );
+    let broken = check(&broken_dir);
+    assert_eq!(broken.status.code(), Some(2), "{}", stdout(&broken));
+    assert!(
+        String::from_utf8_lossy(&broken.stderr).contains("a_broken.json"),
+        "{}",
+        String::from_utf8_lossy(&broken.stderr)
+    );
 
     // Editing both presets after the reports were made: every pair is stale.
     let edited = comp.replace("\"dungeon_max\"", "\"dungeon_min\"");

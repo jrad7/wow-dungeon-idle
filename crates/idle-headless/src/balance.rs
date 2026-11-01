@@ -33,7 +33,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::run::load_content;
-use crate::simulate::{Report, Setup, find_preset, preset_hash, simulate_report};
+use crate::simulate::{Report, Setup, find_preset, lookup_preset, preset_hash, simulate_report};
 use crate::{EXIT_USAGE, USAGE};
 
 #[derive(Deserialize, Clone, Debug)]
@@ -136,18 +136,21 @@ fn short(hash: Option<&str>) -> String {
 }
 
 /// The current [`preset_hash`] of each preset id asked for, looked up in
-/// `dir` once; `None` when `dir` has no such preset.
+/// `dir` once; `None` when `dir` has no such preset. A `dir` or preset file
+/// that cannot be read or parsed is an error, not a preset edited since.
 struct PresetHashes<'a> {
     dir: &'a Path,
     known: BTreeMap<String, Option<String>>,
 }
 
 impl PresetHashes<'_> {
-    fn get(&mut self, id: &str) -> Option<String> {
-        self.known
-            .entry(id.to_owned())
-            .or_insert_with(|| find_preset(id, self.dir).ok().map(|p| preset_hash(&p)))
-            .clone()
+    fn get(&mut self, id: &str) -> Result<Option<String>> {
+        if let Some(known) = self.known.get(id) {
+            return Ok(known.clone());
+        }
+        let now = lookup_preset(id, self.dir)?.map(|p| preset_hash(&p));
+        self.known.insert(id.to_owned(), now.clone());
+        Ok(now)
     }
 }
 
@@ -386,23 +389,17 @@ fn check_inner(args: &[String]) -> Result<bool> {
                     }
                     // The same content but a preset edited since its report
                     // (task 1.9.8): that report measures another party.
-                    let edited: Vec<(&str, String)> = [(b, base), (p.as_str(), report)]
-                        .into_iter()
-                        .filter_map(|(name, r)| {
-                            let now = preset_hashes.get(name);
-                            let then = r["party_spec_hash"].as_str();
-                            (then.is_none() || then != now.as_deref()).then(|| {
-                                (
-                                    name,
-                                    format!(
-                                        "{name} {} vs now {}",
-                                        short(then),
-                                        short(now.as_deref())
-                                    ),
-                                )
-                            })
-                        })
-                        .collect();
+                    let mut edited: Vec<(&str, String)> = Vec::new();
+                    for (name, r) in [(b, base), (p.as_str(), report)] {
+                        let now = preset_hashes.get(name)?;
+                        let then = r["party_spec_hash"].as_str();
+                        if then.is_none() || then != now.as_deref() {
+                            edited.push((
+                                name,
+                                format!("{name} {} vs now {}", short(then), short(now.as_deref())),
+                            ));
+                        }
+                    }
                     if !edited.is_empty() {
                         let redo = if edited.len() == 1 {
                             edited[0].0

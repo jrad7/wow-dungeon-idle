@@ -82,6 +82,24 @@ pub(crate) fn preset_hash(preset: &PartySpec) -> String {
 /// `--party-spec X`: a preset file holding one preset, or a preset id
 /// (`party_spec:x` or `x`) looked up in every `*.json` of `presets`.
 pub(crate) fn find_preset(arg: &str, presets: &Path) -> Result<PartySpec> {
+    match lookup_preset(arg, presets)? {
+        Some(p) => Ok(p),
+        None => bail!("no preset `{}` in {}", preset_id(arg), presets.display()),
+    }
+}
+
+/// `party_spec:x` for `x` or `party_spec:x`.
+fn preset_id(arg: &str) -> String {
+    if arg.starts_with("party_spec:") {
+        arg.to_owned()
+    } else {
+        format!("party_spec:{arg}")
+    }
+}
+
+/// [`find_preset`], but `Ok(None)` when no preset has the id; a directory or
+/// preset file that cannot be read or parsed is still an error.
+pub(crate) fn lookup_preset(arg: &str, presets: &Path) -> Result<Option<PartySpec>> {
     let path = Path::new(arg);
     if path.is_file() {
         let mut items = read_presets(path)?;
@@ -92,13 +110,9 @@ pub(crate) fn find_preset(arg: &str, presets: &Path) -> Result<PartySpec> {
                 presets.display()
             );
         }
-        return Ok(items.remove(0));
+        return Ok(Some(items.remove(0)));
     }
-    let id = if arg.starts_with("party_spec:") {
-        arg.to_owned()
-    } else {
-        format!("party_spec:{arg}")
-    };
+    let id = preset_id(arg);
     let mut files: Vec<PathBuf> = std::fs::read_dir(presets)
         .with_context(|| format!("reading {}", presets.display()))?
         .filter_map(|e| e.ok().map(|e| e.path()))
@@ -107,10 +121,10 @@ pub(crate) fn find_preset(arg: &str, presets: &Path) -> Result<PartySpec> {
     files.sort();
     for file in files {
         if let Some(p) = read_presets(&file)?.into_iter().find(|p| p.id == id) {
-            return Ok(p);
+            return Ok(Some(p));
         }
     }
-    bail!("no preset `{id}` in {}", presets.display())
+    Ok(None)
 }
 
 /// What one simulation is: everything a report records to be reproduced
