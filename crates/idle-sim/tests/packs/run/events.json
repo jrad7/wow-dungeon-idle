@@ -84,6 +84,27 @@
       ]
     },
     {
+      "id": "event:test.gated",
+      "name": "Gated",
+      "text": "A class gate and a role gate beside the free option.",
+      "options": [
+        {
+          "label": "Warrior",
+          "requirement": { "party_has_class": "class:warrior" },
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        },
+        {
+          "label": "Healer",
+          "requirement": { "party_has_role": "healer" },
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        },
+        {
+          "label": "Leave",
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        }
+      ]
+    },
+    {
       "id": "event:test.restore_shield",
       "name": "Restore Shield",
       "text": "Gives the run shield back to the first member without it.",

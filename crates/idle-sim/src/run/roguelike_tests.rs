@@ -445,6 +445,36 @@ fn greyed_event_options_are_listed_but_refused() {
     assert!(rate.abs_diff(7500) <= 400, "gold outcome on {rate} bp");
 }
 
+// [RUN-012] `party_has_class` and `party_has_role` hold when a run member
+// has that class or role and grey the option otherwise;
+// the free option stays enabled either way (spec 06 §5.1, ADR-0020).
+#[test]
+fn class_and_role_requirements_follow_the_party() {
+    let enabled = |party: Vec<PartyMember>| {
+        let mut game = started_with(9, party);
+        trigger(&mut game, "event:test.gated");
+        let choice = game.pending_choice().unwrap();
+        choice.options.iter().map(|o| o.enabled).collect::<Vec<_>>()
+    };
+    assert_eq!(enabled(party()), [true, true, true], "warrior + priest");
+    let mages = || vec![member("spec:mage.fire"); 5];
+    assert_eq!(enabled(mages()), [false, false, true], "mages only");
+    let mut one_priest = mages();
+    one_priest[4] = member("spec:priest.holy");
+    assert_eq!(
+        enabled(one_priest),
+        [false, true, true],
+        "a healer, no warrior"
+    );
+    let mut one_warrior = mages();
+    one_warrior[0] = member("spec:warrior.protection");
+    assert_eq!(
+        enabled(one_warrior),
+        [true, false, true],
+        "a warrior, no healer"
+    );
+}
+
 // [RUN-013] Option "Pay": the gold cost (`GoldSpent`), then `Gold`,
 // `Loot` (into the bag, `LootSource::Event`), `ApplyAura` with run scope
 // (the quiet map's `EncounterRateMod` stops encounters), `Heal` of the
