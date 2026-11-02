@@ -17,10 +17,12 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use anyhow::{Context, Result, bail};
 use idle_content::ContentDb;
 use idle_content::common::{Faction, Role};
-use idle_content::id::{DungeonId, ItemId, ModifierId, SpecId};
+use idle_content::id::{CreatureId, DungeonId, ItemId, ModifierId, SpecId};
+use idle_content::run::Classification;
+use idle_sim::events::UnitSpawn;
 use idle_sim::harness::{self, HarnessParty};
 use idle_sim::state::RunOutcome;
-use idle_sim::state::WipeSite;
+use idle_sim::state::{Team, Tick, WipeSite};
 use idle_sim::{Command, EventKind, Game};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -247,6 +249,21 @@ pub(crate) struct RunResult {
     pub items_by_quality: BTreeMap<String, u64>,
     pub gold_copper: u64,
     pub xp: u64,
+    /// Every finished fight's length in ticks, and whether a boss was in it.
+    /// Goes into the report only (`[TEST-041]`), so a `--dump-runs` row stays short.
+    #[serde(skip)]
+    pub fights: Vec<(bool, u64)>,
+}
+
+/// Whether a fight's spawn list holds a creature classified `Boss`.
+fn has_boss(setup: &Setup, units: &[UnitSpawn]) -> bool {
+    units.iter().any(|u| {
+        u.team == Team::Enemy
+            && CreatureId::new(&u.source)
+                .ok()
+                .and_then(|id| setup.db.by_id(&id))
+                .is_some_and(|c| c.classification == Classification::Boss)
+    })
 }
 
 /// Plays run `i` to its summary.
@@ -275,10 +292,20 @@ pub(crate) fn one_run(setup: &Setup, i: u64) -> Result<RunResult> {
         ..RunResult::default()
     };
     let started = game.now();
+    let mut fight: Option<(bool, Tick)> = None;
     for _ in 0..MAX_RUN_TICKS {
         game.tick();
+        let now = game.now();
         for event in game.drain_events() {
             match event.kind {
+                EventKind::CombatStarted { units, .. } => {
+                    fight = Some((has_boss(setup, &units), now));
+                }
+                EventKind::CombatEnded { .. } => {
+                    if let Some((boss, from)) = fight.take() {
+                        r.fights.push((boss, now.since(from)));
+                    }
+                }
                 EventKind::LootDropped { item, .. } => {
                     r.items += 1;
                     let quality = ItemId::new(&item)
@@ -386,6 +413,9 @@ pub(crate) struct Report {
     pub outcomes: BTreeMap<String, u64>,
     pub wipe_by_node: BTreeMap<String, u64>,
     pub run_ticks: Percentiles,
+    /// Absent in reports made before task 2.3.3.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fight_ticks: Option<FightTicks>,
     pub damage_share_bp: Shares,
     pub healing_share_bp: Shares,
     pub deaths_per_run: PerRole,
@@ -409,6 +439,17 @@ pub(crate) struct Percentiles {
     pub p50: u64,
     pub p90: u64,
     pub mean: f64,
+}
+
+/// Fight lengths over all runs, split by whether a boss was in the fight.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub(crate) struct FightTicks {
+    pub trash: Percentiles,
+    pub boss: Percentiles,
+    /// The longest fight of any kind.
+    pub max: u64,
+    /// Fights that reached `combat_max_ticks` (ADR-0040).
+    pub at_cap: u64,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -470,6 +511,34 @@ fn percentile(v: &[u64], pct: usize) -> u64 {
 fn shares(parts: BTreeMap<String, u64>) -> BTreeMap<String, u64> {
     let total: u64 = parts.values().sum();
     parts.into_iter().map(|(k, v)| (k, bp(v, total))).collect()
+}
+
+/// [`Percentiles`] of `v`, which it sorts.
+fn percentiles(v: &mut [u64]) -> Percentiles {
+    v.sort_unstable();
+    Percentiles {
+        p10: percentile(v, 10),
+        p50: percentile(v, 50),
+        p90: percentile(v, 90),
+        mean: mean(v.iter().sum(), u64::try_from(v.len()).unwrap_or(u64::MAX)),
+    }
+}
+
+fn fight_ticks(setup: &Setup, runs: &[RunResult]) -> FightTicks {
+    let cap = u64::from(setup.db.tuning().combat.combat_max_ticks);
+    let (mut boss, mut trash) = (Vec::new(), Vec::new());
+    let (mut max, mut at_cap) = (0, 0);
+    for &(is_boss, ticks) in runs.iter().flat_map(|r| &r.fights) {
+        if is_boss { &mut boss } else { &mut trash }.push(ticks);
+        max = max.max(ticks);
+        at_cap += u64::from(ticks >= cap);
+    }
+    FightTicks {
+        trash: percentiles(&mut trash),
+        boss: percentiles(&mut boss),
+        max,
+        at_cap,
+    }
 }
 
 /// Folds the runs into the report (`generated` and `elapsed_wall_ms` are
@@ -549,6 +618,7 @@ pub(crate) fn aggregate(setup: &Setup, runs: &[RunResult]) -> Report {
             p90: percentile(&ticks, 90),
             mean: mean(ticks_sum, n),
         },
+        fight_ticks: Some(fight_ticks(setup, runs)),
         damage_share_bp: Shares {
             by_role: shares(dmg_role),
             by_spec: shares(dmg_spec),
@@ -726,6 +796,21 @@ pub(crate) fn render_table(r: &Report) -> String {
             r.run_ticks.p10, r.run_ticks.p50, r.run_ticks.p90, r.run_ticks.mean
         ),
     );
+    if let Some(f) = &r.fight_ticks {
+        for (label, t) in [("trash fights", &f.trash), ("boss fights", &f.boss)] {
+            line(
+                label,
+                format!(
+                    "p10 {}  p50 {}  p90 {}  mean {:.1}",
+                    t.p10, t.p50, t.p90, t.mean
+                ),
+            );
+        }
+        line(
+            "longest fight",
+            format!("{} ({} at the cap)", f.max, f.at_cap),
+        );
+    }
     let wipes: u64 = r.wipe_by_node.values().sum();
     let mut by_count: Vec<(&String, &u64)> = r.wipe_by_node.iter().collect();
     by_count.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));

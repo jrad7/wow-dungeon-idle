@@ -888,4 +888,23 @@ fn a_stalemate_is_counted_as_a_wipe_not_unfinished() {
     assert!(report["outcomes"].get("unfinished").is_none());
     assert!(!report["wipe_by_node"].as_object().unwrap().is_empty());
     assert!(report["run_ticks"]["p50"].as_u64().unwrap() > 12_000);
+    assert_eq!(report["fight_ticks"]["at_cap"], 3);
+    assert_eq!(report["fight_ticks"]["max"], 12_000);
+}
+
+// [CONTENT-032] [TEST-041] the creature scale leaves RFC playing like a fight, on
+// fewer runs than task 2.3.3's 10 000 (spec 12's change log): some runs wipe, some
+// clear, a median trash fight is 100–400 ticks and none reaches the cap. Boss packs
+// are told apart from trash.
+#[test]
+fn rfc_plays_like_a_fight() {
+    let out = tmp("rfc_sanity.json");
+    let report = simulate(&out, "400", "4");
+    let clear = report["clear_rate_bp"].as_u64().unwrap();
+    assert!(clear > 0 && clear < 10_000, "clear rate {clear} bp");
+    let fights = &report["fight_ticks"];
+    let trash = fights["trash"]["p50"].as_u64().unwrap();
+    assert!((100..=400).contains(&trash), "median trash fight {trash}");
+    assert!(fights["boss"]["p50"].as_u64().unwrap() > 0);
+    assert_eq!(fights["at_cap"], 0);
 }
