@@ -109,6 +109,14 @@
       "opening_auras": ["aura:test.rising_fury"]
     },
     {
+      "id": "pack:test.stinging",
+      "units": [
+        { "creature": "creature:test.sparring_partner" },
+        { "creature": "creature:test.sparring_caster", "row": "back" }
+      ],
+      "opening_auras": ["aura:test.rising_fury", "aura:test.stinging"]
+    },
+    {
       "id": "pack:test.sparring",
       "units": [
         { "creature": "creature:test.sparring_partner" },

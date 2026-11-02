@@ -305,7 +305,8 @@
             "ability:priest.power_word_shield",
             "ability:priest.renew",
             "ability:priest.heal",
-            "ability:priest.flash_heal"
+            "ability:priest.flash_heal",
+            "ability:priest.dispel_magic"
           ],
           "gambits": "gambit:priest.holy.default",
           "stat_weights": {

@@ -218,6 +218,40 @@
       }
     },
     {
+      "id": "ability:priest.dispel_magic",
+      "name": "Dispel Magic",
+      "icon": "Spell_Holy_DispelMagic",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 600
+      },
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "remove_aura": {
+            "dispel": {
+              "harmful": true
+            },
+            "max": 1,
+            "on": "target"
+          }
+        }
+      ],
+      "unlock_level": 18,
+      "tags": [
+        "utility"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Spec 05 §6 says harmful magic; v1 has no magic type, so this takes any debuff flagged dispellable (spec 05 change log, task 1.1.15)."
+    },
+    {
       "id": "ability:priest.smite",
       "name": "Smite",
       "icon": "Spell_Holy_HolySmite",

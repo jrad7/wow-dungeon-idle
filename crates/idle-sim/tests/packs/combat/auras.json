@@ -128,6 +128,13 @@
       "stack_rule": "add_stack"
     },
     {
+      "id": "aura:test.permanent_hex",
+      "name": "Permanent Hex",
+      "kind": "debuff",
+      "scope": "permanent",
+      "dispellable": true
+    },
+    {
       "id": "aura:test.goad",
       "name": "Goad",
       "kind": "hidden",
@@ -320,6 +327,27 @@
         "effects": [ { "apply_aura": { "aura": "aura:test.fury", "on": "caster" } } ]
       },
       "notes": "Task 1.10.5: the training packs' leader hits harder every 100 ticks, so every fight ends and the party's emergency rules (low HP, low mana) come up."
+    },
+    {
+      "id": "aura:test.stinging",
+      "name": "Stinging",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "periodic": {
+        "every_ticks": 100,
+        "effects": [ { "apply_aura": { "aura": "aura:test.sting", "on": "all_enemies" } } ]
+      },
+      "notes": "Task 1.1.15: `pack:test.stinging`'s leader keeps a dispellable debuff on the party, so Dispel Magic comes up in the kit test. Draws no RNG."
+    },
+    {
+      "id": "aura:test.sting",
+      "name": "Sting",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "dispellable": true
     },
     {
       "id": "aura:test.fury",

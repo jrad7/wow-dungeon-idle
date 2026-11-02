@@ -141,6 +141,12 @@ pub enum Condition {
         who: ConditionWho,
         stacks: u8,
     },
+    /// A unit `who` names holds a debuff a dispel can (`dispellable: true`)
+    /// or cannot (`false`) take off (ADR-0039 (2)).
+    AuraHarmfulOn {
+        who: ConditionWho,
+        dispellable: bool,
+    },
     TargetIsCasting,
     IsBossFight,
     /// Some living enemy's current target (spec 04 §3.7

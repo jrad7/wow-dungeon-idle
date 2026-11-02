@@ -18,7 +18,7 @@
 use std::cmp::Reverse;
 
 use idle_content::ContentDb;
-use idle_content::abilities::Modifier;
+use idle_content::abilities::{AuraKind, AuraScope, Modifier};
 use idle_content::combat::{
     AbilityRef, AllyWho, Condition, ConditionWho, EnemyWho, Gambit, TargetSelector,
 };
@@ -186,6 +186,17 @@ fn stacks(unit: &Unit, aura: Option<AuraKey>) -> u8 {
     has_aura(unit, aura).map_or(0, |a| a.stacks)
 }
 
+/// Whether `unit` holds a debuff whose dispellability is `dispellable`. A
+/// `Permanent` instance counts as not dispellable, whatever its def says:
+/// no dispel takes one off (`[ABIL-023]`), so a rule must not wait on it.
+fn holds_harmful(content: &ContentDb, unit: &Unit, dispellable: bool) -> bool {
+    unit.auras.iter().any(|inst| {
+        let d = content.get(inst.def);
+        d.kind == AuraKind::Debuff
+            && (d.dispellable && d.scope != AuraScope::Permanent) == dispellable
+    })
+}
+
 fn ratio_bp(now: u32, max: u32) -> i64 {
     match max {
         0 => 0,
@@ -300,6 +311,9 @@ pub(crate) fn holds(
             let a = aura_key(content, aura);
             aura_test(view, me, target, *who, |u| stacks(u, a) < *n)
         }
+        Condition::AuraHarmfulOn { who, dispellable } => aura_test(view, me, target, *who, |u| {
+            holds_harmful(content, u, *dispellable)
+        }),
         Condition::TargetIsCasting => target
             .and_then(|t| view.unit(t))
             .is_some_and(|u| matches!(u.state, UnitState::Casting { .. })),

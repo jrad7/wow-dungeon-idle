@@ -156,6 +156,7 @@ impl HasRefs for Condition {
             | Condition::SelfResourceAboveBp { .. }
             | Condition::EnemyCountGte { .. }
             | Condition::AllyCountGte { .. }
+            | Condition::AuraHarmfulOn { .. }
             | Condition::TargetIsCasting
             | Condition::IsBossFight
             | Condition::EnemyNotTargetingSelf

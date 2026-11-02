@@ -186,6 +186,28 @@
           "target": "lowest_hp_ally_bp"
         },
         {
+          "priority": 60,
+          "condition": {
+            "aura_harmful_on": {
+              "who": "tank",
+              "dispellable": true
+            }
+          },
+          "ability": "ability:priest.dispel_magic",
+          "target": "tank"
+        },
+        {
+          "priority": 61,
+          "condition": {
+            "aura_harmful_on": {
+              "who": "self",
+              "dispellable": true
+            }
+          },
+          "ability": "ability:priest.dispel_magic",
+          "target": "self"
+        },
+        {
           "priority": 90,
           "condition": "always",
           "ability": "basic_attack",

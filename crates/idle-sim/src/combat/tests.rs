@@ -1196,6 +1196,11 @@ mod gambit_tests {
         u.auras.iter_mut().find(|i| i.def == a).unwrap().stacks = stacks;
     }
 
+    fn give(w: &mut World, id: u32, aura_id: &str) {
+        let a = aura(&w.db, aura_id);
+        auras::apply(&mut w.ctx(), UnitId(id), a, 1, None, None, 1).unwrap();
+    }
+
     fn cast(w: &mut World, id: u32) {
         let ability = key(&w.db, "ability:test.slow_bolt");
         um(w, id).state = UnitState::Casting {
@@ -1553,6 +1558,83 @@ mod gambit_tests {
                 |w| mark(w, 3, 3),
                 0,
                 r#"{"aura_stacks_below":{"aura":"aura:test.mark","who":"target","stacks":3}}"#,
+                false,
+            ),
+            (
+                "harmful dispellable: nothing on self",
+                none,
+                0,
+                r#"{"aura_harmful_on":{"who":"self","dispellable":true}}"#,
+                false,
+            ),
+            (
+                "harmful dispellable: a dispellable debuff",
+                |w| give(w, 0, "aura:creature.immolate"),
+                0,
+                r#"{"aura_harmful_on":{"who":"self","dispellable":true}}"#,
+                true,
+            ),
+            (
+                "harmful dispellable: a debuff that is not",
+                |w| give(w, 0, "aura:warrior.sunder_armor"),
+                0,
+                r#"{"aura_harmful_on":{"who":"self","dispellable":true}}"#,
+                false,
+            ),
+            (
+                "harmful dispellable: a dispellable buff is not harmful",
+                |w| give(w, 0, "aura:priest.renew"),
+                0,
+                r#"{"aura_harmful_on":{"who":"self","dispellable":true}}"#,
+                false,
+            ),
+            (
+                "harmful dispellable: no dispel takes off a permanent one",
+                |w| give(w, 0, "aura:test.permanent_hex"),
+                0,
+                r#"{"aura_harmful_on":{"who":"self","dispellable":true}}"#,
+                false,
+            ),
+            (
+                "harmful not dispellable: a debuff that is not",
+                |w| give(w, 0, "aura:warrior.sunder_armor"),
+                0,
+                r#"{"aura_harmful_on":{"who":"self","dispellable":false}}"#,
+                true,
+            ),
+            (
+                "harmful not dispellable: a dispellable debuff",
+                |w| give(w, 0, "aura:creature.immolate"),
+                0,
+                r#"{"aura_harmful_on":{"who":"self","dispellable":false}}"#,
+                false,
+            ),
+            (
+                "harmful not dispellable: a permanent one counts",
+                |w| give(w, 0, "aura:test.permanent_hex"),
+                0,
+                r#"{"aura_harmful_on":{"who":"self","dispellable":false}}"#,
+                true,
+            ),
+            (
+                "harmful on tank: the priest sees it",
+                |w| give(w, 0, "aura:creature.immolate"),
+                1,
+                r#"{"aura_harmful_on":{"who":"tank","dispellable":true}}"#,
+                true,
+            ),
+            (
+                "harmful on any ally: one has it",
+                |w| give(w, 2, "aura:creature.immolate"),
+                0,
+                r#"{"aura_harmful_on":{"who":"any_ally","dispellable":true}}"#,
+                true,
+            ),
+            (
+                "harmful on all allies: one has it",
+                |w| give(w, 2, "aura:creature.immolate"),
+                0,
+                r#"{"aura_harmful_on":{"who":"all_allies","dispellable":true}}"#,
                 false,
             ),
             (

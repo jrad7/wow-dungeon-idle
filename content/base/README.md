@@ -20,7 +20,8 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   1–25 are placeholder linear curves (first balance pass is task 1.10.4).
   Where a kit differs from the spec 05 tables (an unlock level moved for
   `[ABIL-040]`, a part not expressible yet), the ability or aura says so in
-  its `notes`.
+  its `notes`. Holy Priest's Dispel Magic (task 1.1.15) dispels the tank and
+  itself only; Cleanse, Cure Poison and Remove Curse are not in their kits.
 - **Rarity auras:** `auras/rarity.json` (task 1.6.1): `aura:rarity.uncommon`
   / `rare` / `epic`, `rarity_stat_mult_bp − 10000` on health, attack power,
   spell power and armor (spec 07 §3.4 step 7).

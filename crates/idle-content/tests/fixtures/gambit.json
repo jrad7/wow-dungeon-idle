@@ -22,6 +22,7 @@
         { "priority": 6, "condition": { "ally_count_gte": { "n": 2 } }, "ability": "basic_attack", "target": "highest_hp_enemy" },
         { "priority": 7, "condition": { "aura_present_on": { "aura": "aura:x.y", "who": "self" } }, "ability": "basic_attack", "target": "random_enemy" },
         { "priority": 8, "condition": { "aura_stacks_below": { "aura": "aura:x.y", "who": "target", "stacks": 5 } }, "ability": "basic_attack", "target": "casting_enemy" },
+        { "priority": 18, "condition": { "aura_harmful_on": { "who": "tank", "dispellable": true } }, "ability": "basic_attack", "target": "tank" },
         { "priority": 9, "condition": "target_is_casting", "ability": "basic_attack", "target": "boss_enemy" },
         { "priority": 10, "condition": "is_boss_fight", "ability": "basic_attack", "target": { "aura_missing_enemy": { "aura": "aura:x.y" } } },
         { "priority": 11, "condition": { "combat_tick_gte": { "ticks": 100 } }, "ability": "basic_attack", "target": "all_enemies" },

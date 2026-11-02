@@ -21,8 +21,13 @@ const FIGHT_LIMIT: u64 = 4_000;
 /// the party cannot kill, and two weak adds; Flamestrike, Swipe, then a
 /// long single-target phase and a wipe) and a trash fight (two sturdy
 /// enemies, one a caster, that the party kills; Curse of Agony, Kick,
-/// Execute).
-const PACKS: [&str; 2] = ["pack:test.training", "pack:test.sparring"];
+/// Execute), and that fight with a dispellable debuff on the party (Dispel
+/// Magic).
+const PACKS: [&str; 3] = [
+    "pack:test.training",
+    "pack:test.sparring",
+    "pack:test.stinging",
+];
 /// Seeds tried per spec and pack; abilities seen in any of them count.
 const SEEDS: u64 = 5;
 
@@ -655,4 +660,111 @@ fn next_heal_buffs_wait_for_a_hurt_not_dying_ally() {
         set_hp(&mut w, MAGE, max * 7000 / 10_000);
         assert_ne!(healer_pick(&mut w).0, buff, "{healer} at 70%");
     }
+}
+
+/// The Holy Priest's training party with every rule above Dispel Magic's at
+/// rest: all at full HP, Power Word: Fortitude up. Nothing is on the party
+/// but that.
+fn dispel_world() -> World {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    w.start(
+        &training_party(&db, "spec:priest.holy"),
+        "pack:test.training",
+    );
+    let fort = aura(&db, "aura:priest.power_word_fortitude");
+    let party: Vec<UnitId> = w
+        .combat
+        .units
+        .iter()
+        .filter(|u| u.team == Team::Party)
+        .map(|u| u.id)
+        .collect();
+    for u in party {
+        crate::abilities::auras::apply(&mut w.ctx(), u, fort, 1, None, None, 1).unwrap();
+        let hp_max = w.combat.unit(u).unwrap().hp_max();
+        set_hp(&mut w, u, hp_max);
+    }
+    w.drain();
+    w
+}
+
+fn debuff(w: &mut World, unit: UnitId, aura_id: &str) {
+    let a = aura(&w.db, aura_id);
+    crate::abilities::auras::apply(&mut w.ctx(), unit, a, 1, None, None, 1).unwrap();
+}
+
+const DISPEL: &str = "ability:priest.dispel_magic";
+/// Dispellable, and not, per `content/base`.
+const IMMOLATE: &str = "aura:creature.immolate";
+const SUNDER: &str = "aura:warrior.sunder_armor";
+
+// [COMBAT-070] ADR-0039 (2): Holy Priest's default list dispels a dispellable
+// debuff on the tank or on itself, and ignores a non-dispellable one. The
+// wand is what it does otherwise.
+#[test]
+fn holy_priest_dispels_a_dispellable_debuff_and_not_another() {
+    let wand = "ability:priest.smite_wand".to_owned();
+    assert_eq!(
+        healer_pick(&mut dispel_world()).0,
+        wand,
+        "nothing on anyone"
+    );
+    for unit in [TANK, HEALER] {
+        let mut w = dispel_world();
+        debuff(&mut w, unit, IMMOLATE);
+        assert_eq!(healer_pick(&mut w), (DISPEL.to_owned(), vec![unit]));
+
+        let mut w = dispel_world();
+        debuff(&mut w, unit, SUNDER);
+        assert_eq!(healer_pick(&mut w).0, wand, "{unit:?}: not dispellable");
+    }
+}
+
+// The list has no selector for "the ally with the debuff", so a debuff on a
+// DPS waits (ADR-0039 (2), spec 05 change log).
+#[test]
+fn holy_priest_leaves_a_dps_debuff_alone() {
+    let mut w = dispel_world();
+    debuff(&mut w, MAGE, IMMOLATE);
+    assert_ne!(healer_pick(&mut w).0, DISPEL);
+}
+
+// [ABIL-040] Dispel Magic's table entry: unlocks at level 18.
+#[test]
+fn holy_priest_dispels_from_level_18() {
+    for (level, used) in [(17, false), (18, true)] {
+        let mut w = dispel_world();
+        w.combat.unit_mut(HEALER).unwrap().level = level;
+        debuff(&mut w, TANK, IMMOLATE);
+        assert_eq!(healer_pick(&mut w).0 == DISPEL, used, "level {level}");
+    }
+}
+
+// [ABIL-010] The rule's whole path in a fight: one cast takes the dispellable
+// debuff off the tank and leaves the other debuff on it.
+#[test]
+fn dispel_magic_takes_off_the_debuff_it_fired_on() {
+    let mut w = dispel_world();
+    debuff(&mut w, TANK, IMMOLATE);
+    debuff(&mut w, TANK, SUNDER);
+    let (immolate, sunder) = (aura(&w.db, IMMOLATE), aura(&w.db, SUNDER));
+    let holds = |w: &World, a| {
+        w.combat
+            .unit(TANK)
+            .unwrap()
+            .auras
+            .iter()
+            .any(|i| i.def == a)
+    };
+    let mut left = FIGHT_LIMIT;
+    while holds(&w, immolate) && left > 0 {
+        w.now = w.now.next();
+        tick(&mut w.ctx()).unwrap();
+        left -= 1;
+    }
+    assert!(!holds(&w, immolate), "dispelled");
+    assert!(holds(&w, sunder), "the other debuff stays");
+    let casts = uses(&w.drain(), HEALER, DISPEL);
+    assert_eq!(casts.len(), 1, "one cast: {casts:?}");
 }

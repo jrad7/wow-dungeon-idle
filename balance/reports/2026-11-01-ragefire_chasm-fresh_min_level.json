@@ -1,9 +1,9 @@
 {
-  "generated": "2026-11-02T00:22:46Z",
+  "generated": "2026-11-02T00:34:41Z",
   "content": {
     "pack": "base",
     "version": 1,
-    "hash": "blake3:f8d89c41844c883b0a240ac02739d172934970b7a8731fc4e1da4c0272bd6708"
+    "hash": "blake3:3909d7ca67d411ebb04f51316c07e9dcfe6b4f335c25a9f6f319f223630f5326"
   },
   "dungeon": "dungeon:ragefire_chasm",
   "party_spec": "party_spec:fresh_min_level",
@@ -92,5 +92,5 @@
     }
   },
   "xp_per_run_mean": 55473.466,
-  "elapsed_wall_ms": 1985
+  "elapsed_wall_ms": 1843
 }

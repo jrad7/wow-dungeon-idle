@@ -442,6 +442,32 @@
           ]
         },
         {
+          "description": "A unit `who` names holds a debuff a dispel can (`dispellable: true`)\nor cannot (`false`) take off (ADR-0039 (2)).",
+          "type": "object",
+          "properties": {
+            "aura_harmful_on": {
+              "type": "object",
+              "properties": {
+                "dispellable": {
+                  "type": "boolean"
+                },
+                "who": {
+                  "$ref": "#/$defs/ConditionWho"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "who",
+                "dispellable"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "aura_harmful_on"
+          ]
+        },
+        {
           "description": "Some living enemy's current target (spec 04 §3.7\n`pick_enemy_target`) is an ally other than self: a loose enemy.",
           "type": "string",
           "const": "enemy_not_targeting_self"
