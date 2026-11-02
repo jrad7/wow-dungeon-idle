@@ -1,9 +1,9 @@
 {
-  "generated": "2026-11-02T00:14:58Z",
+  "generated": "2026-11-02T00:23:04Z",
   "content": {
     "pack": "base",
     "version": 1,
-    "hash": "blake3:ec0704bf1f7ae9338ae63161b7e8fe95ac6cea7ed4a9ae0e5ff6c5f92c06541b"
+    "hash": "blake3:f8d89c41844c883b0a240ac02739d172934970b7a8731fc4e1da4c0272bd6708"
   },
   "dungeon": "dungeon:wailing_caverns",
   "party_spec": "party_spec:no_tank",
@@ -76,5 +76,5 @@
     }
   },
   "xp_per_run_mean": 17700.619,
-  "elapsed_wall_ms": 2642
+  "elapsed_wall_ms": 2492
 }

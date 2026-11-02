@@ -33,7 +33,9 @@
       "modifiers": [
         {
           "absorb": {
-            "amount": 40
+            "amount": 40,
+            "coef_bp": 1500,
+            "scaling": "spell_power"
           }
         }
       ],
@@ -52,7 +54,7 @@
           ]
         }
       ],
-      "notes": "Spec 05: Absorb 40 + 15% SP; ships flat, as ADR-0039 (1) moved only Shield Block and Power Word: Shield to a scaling absorb."
+      "notes": "Spec 05: Absorb 40 + 15% SP, sized from the caster at apply time."
     },
     {
       "id": "aura:paladin.consecration",

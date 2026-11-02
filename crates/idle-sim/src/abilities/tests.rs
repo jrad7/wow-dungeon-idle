@@ -398,8 +398,9 @@ fn shields_absorb_oldest_first_by_school() {
 
 // [COMBAT-030] ADR-0039 (1): a shield is `amount + coef_bp x scaling / 10000`
 // of the caster's power when it lands, through the abilities `content/base`
-// ships: Shield Block 60 + 20% AP, Power Word: Shield 40 + 30% SP. Each reads
-// its own stat, truncates, and ignores the holder's power.
+// ships: Shield Block 60 + 20% AP, Power Word: Shield 40 + 30% SP, Holy Shield
+// 40 + 15% SP (spec 05 §6). Each reads its own stat and truncates; Power Word:
+// Shield, cast on another unit, ignores the holder's power.
 #[test]
 fn shield_size_follows_the_casters_power_at_apply() {
     let shield = |ability_id: &str, aura_id: &str, ap: u32, sp: u32, target: u32| {
@@ -430,12 +431,24 @@ fn shield_size_follows_the_casters_power_at_apply() {
             2,
         )
     };
+    let holy = |ap, sp| {
+        shield(
+            "ability:paladin.holy_shield",
+            "aura:paladin.holy_shield",
+            ap,
+            sp,
+            1,
+        )
+    };
     assert_eq!(block(0, 999), 60);
     assert_eq!(block(100, 0), 60 + 20);
     assert_eq!(block(333, 0), 60 + 66); // 66.6 truncates
     assert_eq!(pws(999, 0), 40);
     assert_eq!(pws(0, 100), 40 + 30);
     assert_eq!(pws(0, 333), 40 + 99); // 99.9 truncates
+    assert_eq!(holy(999, 0), 40);
+    assert_eq!(holy(0, 100), 40 + 15);
+    assert_eq!(holy(0, 333), 40 + 49); // 49.95 truncates
 }
 
 // [ABIL-014] Immunity to a school zeroes the hit but still emits it.
