@@ -300,9 +300,9 @@
       "school": "physical",
       "cooldown_ticks": 60,
       "targeting": {
-        "side": {
+        "primary_plus_adjacent": {
           "side": "enemies",
-          "max": 2
+          "n": 1
         }
       },
       "effects": [

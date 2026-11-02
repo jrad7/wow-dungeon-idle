@@ -1248,6 +1248,35 @@
           "required": [
             "side"
           ]
+        },
+        {
+          "description": "The primary target plus the next `n` units of the side (`[ABIL-034]`).",
+          "type": "object",
+          "properties": {
+            "primary_plus_adjacent": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "maximum": 255,
+                  "minimum": 0
+                },
+                "side": {
+                  "$ref": "#/$defs/Side"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "side",
+                "n"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "primary_plus_adjacent"
+          ]
         }
       ]
     },

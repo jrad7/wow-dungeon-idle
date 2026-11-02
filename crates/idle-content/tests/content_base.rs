@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use idle_content::abilities::{Side, Targeting, Who};
 use idle_content::combat::{AbilityRef, EnemyWho};
 use idle_content::common::Role;
-use idle_content::id::{DungeonId, GambitListId, kind};
+use idle_content::id::{AbilityId, DungeonId, GambitListId, kind};
 use idle_content::progression::{ArmorType, Quality, Slot, SlotKind};
 use idle_content::{Condition, ContentDb, Effect, Modifier, load_dir};
 
@@ -231,6 +231,9 @@ fn triggered_enemy_abilities_target_enemies() {
                 } | Targeting::Side {
                     side: Side::Enemies,
                     ..
+                } | Targeting::PrimaryPlusAdjacent {
+                    side: Side::Enemies,
+                    ..
                 }
             );
             if enemy_side && !matches!(on, Who::AllEnemies | Who::Target | Who::Attacker) {
@@ -239,6 +242,23 @@ fn triggered_enemy_abilities_target_enemies() {
         }
     }
     assert_eq!(bad, Vec::<String>::new());
+}
+
+// [V1-004] [ABIL-034] Spec 13 §4.3: Oggleflint's Cleave is the primary target
+// plus one adjacent.
+#[test]
+fn oggleflint_cleave_is_primary_plus_one_adjacent() {
+    let db = base();
+    let cleave = db
+        .by_id(&AbilityId::new("ability:creature.oggleflint_cleave").unwrap())
+        .unwrap();
+    assert_eq!(
+        cleave.targeting,
+        Targeting::PrimaryPlusAdjacent {
+            side: Side::Enemies,
+            n: 1
+        }
+    );
 }
 
 // [V1-004] Spec 13 §4.3: Taragaman uses Uppercut only while his target is

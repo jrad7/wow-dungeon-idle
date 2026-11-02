@@ -1234,8 +1234,15 @@ fn every_content_ability_resolves() {
             Targeting::Side {
                 side: Side::Enemies,
                 ..
+            }
+            | Targeting::PrimaryPlusAdjacent {
+                side: Side::Enemies,
+                ..
             } => enemies.to_vec(),
             Targeting::Side {
+                side: Side::Allies, ..
+            }
+            | Targeting::PrimaryPlusAdjacent {
                 side: Side::Allies, ..
             } => allies.to_vec(),
             Targeting::DeadAlly => vec![],

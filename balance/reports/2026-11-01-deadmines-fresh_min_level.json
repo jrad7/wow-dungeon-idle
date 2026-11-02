@@ -1,9 +1,9 @@
 {
-  "generated": "2026-11-02T00:35:04Z",
+  "generated": "2026-11-02T01:02:21Z",
   "content": {
     "pack": "base",
     "version": 1,
-    "hash": "blake3:3909d7ca67d411ebb04f51316c07e9dcfe6b4f335c25a9f6f319f223630f5326"
+    "hash": "blake3:c8f567c738e2bbb5ed99b0edffa4082f5bbb529ce71ab6ba21ac9b0bb041f289"
   },
   "dungeon": "dungeon:deadmines",
   "party_spec": "party_spec:fresh_min_level",
@@ -94,5 +94,5 @@
     }
   },
   "xp_per_run_mean": 75922.393,
-  "elapsed_wall_ms": 2659
+  "elapsed_wall_ms": 2580
 }

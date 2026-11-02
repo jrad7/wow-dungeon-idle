@@ -420,6 +420,13 @@ impl V<'_> {
                     format!("{} > {COOLDOWN_TICKS_MAX}", a.cooldown_ticks),
                 );
             }
+            if let Targeting::PrimaryPlusAdjacent { n: 0, .. } = a.targeting {
+                self.err(
+                    id,
+                    f("targeting.primary_plus_adjacent.n"),
+                    "must be >= 1; a lone target is `single` [ABIL-034]",
+                );
+            }
             if a.cost.amount < 0 {
                 self.err(id, f("cost.amount"), "cost must be >= 0");
             }
@@ -764,6 +771,9 @@ impl V<'_> {
                 let party_target = matches!(
                     a.targeting,
                     Targeting::Side {
+                        side: Side::Allies,
+                        ..
+                    } | Targeting::PrimaryPlusAdjacent {
                         side: Side::Allies,
                         ..
                     }

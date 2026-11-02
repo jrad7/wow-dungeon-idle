@@ -16,6 +16,11 @@
       "visual": { "anim": "spell_cast_omni", "spell_visual": 3238, "projectile": "holy_bolt" }
     },
     {
+      "id": "ability:test.adjacent", "name": "Adjacent", "icon": "Ability_Warrior_Cleave", "school": "physical",
+      "targeting": { "primary_plus_adjacent": { "side": "enemies", "n": 1 } }, "unlock_level": 1, "tags": ["melee"],
+      "effects": [ { "damage": { "school": "physical", "kind": "melee", "coef_bp": 10000, "scaling": "attack_power" } } ]
+    },
+    {
       "id": "ability:test.every_effect", "name": "Every Effect", "icon": "INV_Misc_QuestionMark", "school": "arcane",
       "cast_ticks": 20, "cooldown_ticks": 100, "atb_reset_bp": 2500,
       "targeting": { "side": { "side": "enemies", "max": 2 } },

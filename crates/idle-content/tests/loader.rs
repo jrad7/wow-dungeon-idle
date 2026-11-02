@@ -209,6 +209,7 @@ const BROKEN: &[&str] = &[
     "error: broken/classes.json: spec:priest.holy: kit: 0 kit abilities unlock at level 1; exactly one must [ABIL-040]",
     "error: broken/classes.json: spec:priest.holy: kit: a healer kit needs at least 2 direct heals (single-ally target, heal effect); has 0 [ABIL-040]",
     "error: broken/abilities.json: ability:broken.deep: effects[0]: chance/conditional nested deeper than 3 [ABIL-013]",
+    "error: broken/abilities.json: ability:broken.no_adjacent: targeting.primary_plus_adjacent.n: must be >= 1; a lone target is `single` [ABIL-034]",
     "error: broken/abilities.json: ability:broken.empty: effects: an ability needs at least one effect",
     "error: broken/abilities.json: ability:broken.empty: cast_ticks: 200 > 100",
     "error: broken/auras.json: aura:broken.fast_tick: periodic.every_ticks: 5 < tuning:combat periodic_min_every_ticks (10)",

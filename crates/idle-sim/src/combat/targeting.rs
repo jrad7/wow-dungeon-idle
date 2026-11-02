@@ -36,6 +36,29 @@ pub(crate) fn side<'a>(
         .filter(move |u| u.team == team && targetable(content, by, u))
 }
 
+/// `[ABIL-034]` `primary`, then the next `n` units `by` may target on `team`
+/// in `UnitId` order, wrapping past the highest id; fewer when the side has
+/// fewer. Empty when `by` may not target `primary` on `team`.
+pub(crate) fn primary_plus_adjacent(
+    content: &ContentDb,
+    combat: &Combat,
+    by: &Unit,
+    team: Team,
+    primary: UnitId,
+    n: u8,
+) -> Vec<UnitId> {
+    let units: Vec<UnitId> = side(content, combat, by, team).map(|u| u.id).collect();
+    let Some(at) = units.iter().position(|&id| id == primary) else {
+        return Vec::new();
+    };
+    let (before, from) = units.split_at(at);
+    from.iter()
+        .chain(before)
+        .take(usize::from(n) + 1)
+        .copied()
+        .collect()
+}
+
 /// The enemy `unit` attacks by default (`highest_threat_enemy`, the basic
 /// attack's target). An enemy-side unit: its forced target while it is
 /// targetable and the taunt has not run out, else the targetable party

@@ -2263,6 +2263,90 @@ mod gambit_tests {
         assert_eq!(a.targets, [UnitId(4), UnitId(3)]);
     }
 
+    /// What enemy 3 picks for `ability:test.adjacent_cleave` on `target`.
+    fn adjacent_cleave(w: &mut World, target: &str) -> select::Action {
+        set_list(
+            w,
+            3,
+            vec![rule(10, "always", "ability:test.adjacent_cleave", target)],
+        );
+        select::select(&mut w.ctx(), UnitId(3)).unwrap()
+    }
+
+    // [ABIL-034] The primary target plus the next unit in id order, wrapping;
+    // `side { max: 2 }` would take the lowest id instead (the wrap's [2, 0]
+    // agrees, [1, 2] does not).
+    #[test]
+    fn primary_plus_adjacent_takes_the_next_ids_and_wraps() {
+        for (hurt, expected) in [(0, [0, 1]), (1, [1, 2]), (2, [2, 0])] {
+            let mut w = table_world();
+            set_hp_bp(&mut w, hurt, 1000);
+            let a = adjacent_cleave(&mut w, "lowest_hp_enemy");
+            assert_eq!(a.targets, expected.map(UnitId), "primary {hurt}");
+        }
+        // A list selector's first unit is the primary.
+        let mut w = table_world();
+        let a = adjacent_cleave(&mut w, "all_enemies");
+        assert_eq!(a.targets, [UnitId(0), UnitId(1)]);
+    }
+
+    // [ABIL-034] A neighbour that cannot be targeted is passed over: dead or
+    // benched. With no other unit left the primary is hit alone, once.
+    #[test]
+    fn primary_plus_adjacent_skips_who_it_cannot_target() {
+        let mut w = table_world();
+        kill(&mut w, 1);
+        set_hp_bp(&mut w, 0, 1000);
+        let a = adjacent_cleave(&mut w, "lowest_hp_enemy");
+        assert_eq!(a.targets, [UnitId(0), UnitId(2)]);
+
+        let mut w = table_world();
+        um(&mut w, 1).inactive = true;
+        set_hp_bp(&mut w, 0, 1000);
+        let a = adjacent_cleave(&mut w, "lowest_hp_enemy");
+        assert_eq!(a.targets, [UnitId(0), UnitId(2)]);
+
+        let mut w = table_world();
+        kill(&mut w, 0);
+        kill(&mut w, 1);
+        let a = adjacent_cleave(&mut w, "lowest_hp_enemy");
+        assert_eq!(a.targets, [UnitId(2)]);
+    }
+
+    // [ABIL-034] A primary off the ability's side fits nothing: the rule is
+    // skipped and the basic attack falls back.
+    #[test]
+    fn primary_plus_adjacent_needs_a_primary_on_its_side() {
+        let mut w = table_world();
+        let a = adjacent_cleave(&mut w, "self");
+        assert_eq!(ability(&w, a.ability), "ability:test.claw");
+    }
+
+    // [ABIL-030] [ABIL-034] `check` caps the target set at `n + 1` distinct
+    // targetable units; a cast's survivors each still fit when it ends.
+    #[test]
+    fn primary_plus_adjacent_target_check() {
+        let mut w = table_world();
+        let cleave =
+            w.db.key(&idle_content::id::AbilityId::new("ability:test.adjacent_cleave").unwrap())
+                .unwrap();
+        let fits = |w: &mut World, targets: &[u32]| {
+            let targets: Vec<UnitId> = targets.iter().copied().map(UnitId).collect();
+            crate::abilities::check(&w.ctx(), UnitId(3), cleave, &targets).is_ok()
+        };
+        assert!(fits(&mut w, &[0, 1]));
+        assert!(fits(&mut w, &[1]));
+        assert!(!fits(&mut w, &[]));
+        assert!(!fits(&mut w, &[0, 1, 2]));
+        assert!(!fits(&mut w, &[0, 0]));
+        assert!(!fits(&mut w, &[0, 4]));
+        kill(&mut w, 0);
+        assert!(!fits(&mut w, &[0, 1]));
+        let live =
+            crate::abilities::live_targets(&w.ctx(), UnitId(3), cleave, &[UnitId(0), UnitId(1)]);
+        assert_eq!(live, [UnitId(1)]);
+    }
+
     // [COMBAT-075] A player list replaces the spec default, then trait
     // rules merge in by priority.
     #[test]

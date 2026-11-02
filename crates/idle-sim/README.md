@@ -233,6 +233,8 @@ run, guild, progression, loot, policy, offline, save).
   `setup::Member.gambit_overrides` (`[COMBAT-075]`); `targeting::default_enemy`
   (§3.7 for enemies: forced target, else highest threat above 0, else
   highest armor; party units take the lowest-id enemy, `[COMBAT-052]`);
+  `targeting::primary_plus_adjacent` (the primary, then the next `n`
+  targetable units in id order, wrapping, `[ABIL-034]`);
   `threat` (task 1.4.2, §3.7: `ThreatTable` per (enemy, party) pair, ≥ 0,
   `drop_unit`; `on_damage` = amount × `threat_bp` × role/`ThreatMod`
   multiplier, `on_heal` = HP restored × `heal_threat_bp` split over living

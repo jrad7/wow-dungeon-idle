@@ -127,7 +127,7 @@
       "visual": {
         "anim": "attack_2h"
       },
-      "notes": "The target plus the next enemy (`side { max: 2 }`, as Oggleflint's Cleave)."
+      "notes": "The target plus the lowest-id other enemy (`side { max: 2 }`)."
     },
     {
       "id": "ability:creature.poison",

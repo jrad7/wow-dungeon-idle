@@ -124,17 +124,19 @@ fn targets(ids: &[UnitId]) -> Vec<u32> {
 /// single-target ability takes the first; a side ability keeps the picked
 /// units first and fills from the rest of the side in id order, whatever
 /// the selector found, then applies its `max` cap (ADR-0016). A selector
-/// only orders an uncapped side ability's targets.
+/// only orders an uncapped side ability's targets. A primary-plus-adjacent
+/// ability takes the first as its primary and adds its neighbours
+/// (`[ABIL-034]`); no targets when that unit is not on its side.
 fn fit(view: View<'_>, me: &Unit, targeting: Targeting, picked: Vec<UnitId>) -> Vec<UnitId> {
+    let team_of = |side| match side {
+        Side::Allies => me.team,
+        Side::Enemies => me.team.other(),
+    };
     match targeting {
         Targeting::SelfOnly => vec![me.id],
         Targeting::Single { .. } | Targeting::DeadAlly => picked.into_iter().take(1).collect(),
         Targeting::Side { side, max } => {
-            let team = match side {
-                Side::Allies => me.team,
-                Side::Enemies => me.team.other(),
-            };
-            let rest: Vec<UnitId> = targeting::side(view.content, view.combat, me, team)
+            let rest: Vec<UnitId> = targeting::side(view.content, view.combat, me, team_of(side))
                 .map(|u| u.id)
                 .filter(|id| !picked.contains(id))
                 .collect();
@@ -145,6 +147,9 @@ fn fit(view: View<'_>, me: &Unit, targeting: Targeting, picked: Vec<UnitId>) -> 
             }
             units
         }
+        Targeting::PrimaryPlusAdjacent { side, n } => picked.first().map_or_else(Vec::new, |&p| {
+            targeting::primary_plus_adjacent(view.content, view.combat, me, team_of(side), p, n)
+        }),
     }
 }
 

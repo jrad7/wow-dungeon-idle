@@ -205,6 +205,11 @@ pub enum Targeting {
         #[serde(default)]
         max: u8,
     },
+    /// The primary target plus the next `n` units of the side (`[ABIL-034]`).
+    PrimaryPlusAdjacent {
+        side: Side,
+        n: u8,
+    },
     SelfOnly,
     DeadAlly,
 }

@@ -2,6 +2,27 @@
   "kind": "ability",
   "items": [
     {
+      "id": "ability:broken.no_adjacent",
+      "name": "X",
+      "icon": "X",
+      "school": "physical",
+      "targeting": {
+        "primary_plus_adjacent": {
+          "side": "enemies",
+          "n": 0
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 1
+          }
+        }
+      ]
+    },
+    {
       "id": "ability:broken.empty",
       "name": "X",
       "icon": "X",

@@ -100,23 +100,35 @@ fn targets_fit(
                 || !modifiers::has_flag(content, u, |f| f == UnitFlag::Untargetable))
     };
     let allies = |side| side == idle_content::abilities::Side::Allies;
+    // Distinct, targetable units of `side`, at least one and at most `cap`.
+    let fits_side = |side, cap: usize| {
+        !targets.is_empty()
+            && targets.len() <= cap
+            && targets
+                .iter()
+                .enumerate()
+                .all(|(i, t)| !targets[..i].contains(t))
+            && targets
+                .iter()
+                .all(|&t| unit(t).is_some_and(|u| targetable(u) && on_side(u, allies(side))))
+    };
     match targeting {
         Targeting::SelfOnly => targets == [caster.id],
         Targeting::Single { side } => match targets {
             [t] => unit(*t).is_some_and(|u| targetable(u) && on_side(u, allies(side))),
             _ => false,
         },
-        Targeting::Side { side, max } => {
-            !targets.is_empty()
-                && (max == 0 || targets.len() <= usize::from(max))
-                && targets
-                    .iter()
-                    .enumerate()
-                    .all(|(i, t)| !targets[..i].contains(t))
-                && targets
-                    .iter()
-                    .all(|&t| unit(t).is_some_and(|u| targetable(u) && on_side(u, allies(side))))
-        }
+        Targeting::Side { side, max } => fits_side(
+            side,
+            if max == 0 {
+                usize::MAX
+            } else {
+                usize::from(max)
+            },
+        ),
+        // Selection builds the shape (`[ABIL-034]`); here it is a cap, so a
+        // cast's survivors still fit when it ends (`live_targets`).
+        Targeting::PrimaryPlusAdjacent { side, n } => fits_side(side, usize::from(n) + 1),
         // A `NoResurrect` ally is no target: a healer would loop a no-op
         // (ADR-0017 reading 4).
         Targeting::DeadAlly => match targets {

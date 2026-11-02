@@ -2,13 +2,14 @@
 //! The walk's trash-fight count per run, and the boss mechanics of spec 13
 //! §12 played out with the shipped data: Mr. Smite's phases, VanCleef's
 //! reinforcements, Lord Cobrahn's serpent form, the Sneed sequence, and
-//! the Cookie epilogue.
+//! the Cookie epilogue. Also RFC's Oggleflint Cleave (task 1.1.16).
 
 use super::*;
 use crate::combat::unit::{GambitSource, Team, Unit};
-use crate::state::WipeSite;
+use crate::state::{UnitId, WipeSite};
 use idle_content::id::AuraId;
 
+const RFC: &str = "dungeon:ragefire_chasm";
 const WC: &str = "dungeon:wailing_caverns";
 const DM: &str = "dungeon:deadmines";
 
@@ -307,4 +308,91 @@ fn deadmines_sneed_sequence_and_cookie_epilogue() {
             .iter()
             .all(|c| guild.bank.items.iter().any(|i| i.id == *c))
     );
+}
+
+/// The target lists of each Oggleflint Cleave in the fight in progress,
+/// each with the unit that was his default target the tick before and the
+/// heroes alive then, primary first and the rest in id order, wrapping.
+/// `force` holds him on one hero, renewed every tick since a tank's Taunt
+/// would replace it.
+fn oggleflint_cleaves(
+    game: &mut Game,
+    force: Option<UnitId>,
+) -> Vec<(Vec<UnitId>, Option<UnitId>, Vec<UnitId>)> {
+    let db = game.content.clone();
+    let mut cleaves = Vec::new();
+    while phase(game) == RunPhase::InCombat {
+        let Some(combat) = game.state.run.as_mut().unwrap().combat.as_mut() else {
+            break;
+        };
+        let boss = combat
+            .units
+            .iter_mut()
+            .find(|u| crate::combat::gambits::is_boss(&db, u))
+            .expect("Oggleflint");
+        if let Some(hero) = force {
+            boss.forced_target = Some((hero, Tick(u64::MAX)));
+        }
+        let boss = boss.id;
+        let before = combat.clone();
+        let top = crate::combat::targeting::default_enemy(&db, &before, boss, game.state.tick);
+        game.tick();
+        for event in game.drain_events() {
+            if let EventKind::AbilityUsed {
+                unit,
+                ability,
+                targets,
+            } = event.kind
+                && unit == boss
+                && ability == "ability:creature.oggleflint_cleave"
+            {
+                let mut party: Vec<UnitId> = before
+                    .units
+                    .iter()
+                    .filter(|u| u.team == Team::Party && u.alive())
+                    .map(|u| u.id)
+                    .collect();
+                let at = party.iter().position(|id| *id == targets[0]).unwrap();
+                party.rotate_left(at);
+                cleaves.push((targets, top, party));
+            }
+        }
+    }
+    cleaves
+}
+
+// [V1-004] [ABIL-034] Spec 13 §4.3, ADR-0039 (3): Oggleflint's shipped Cleave
+// always hits its primary target, the tank while it holds his threat, plus the
+// next targetable hero in id order.
+#[test]
+fn oggleflint_cleave_keeps_its_primary_target() {
+    let mut on_tank = 0;
+    for seed in 1..=5 {
+        let mut game = at_boss(seed, 15, RFC, "pack:rfc.oggleflint");
+        let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+        let tanks: Vec<UnitId> = combat
+            .units
+            .iter()
+            .filter(|u| u.team == Team::Party && u.role == Some(Role::Tank))
+            .map(|u| u.id)
+            .collect();
+        for (targets, top, party) in oggleflint_cleaves(&mut game, None) {
+            if let Some(tank) = top.filter(|t| tanks.contains(t)) {
+                assert_eq!(targets[0], tank, "seed {seed}: the tank holds threat");
+                on_tank += 1;
+            }
+            assert_eq!(targets[1..], party[1..2], "seed {seed}");
+        }
+    }
+    assert!(on_tank > 0, "no Cleave landed on a tank");
+}
+
+// [V1-004] [ABIL-034] With the primary mid-party the neighbour is the next id,
+// not the lowest id `side { max: 2 }` would take.
+#[test]
+fn oggleflint_cleave_takes_the_next_hero_after_its_primary() {
+    let mut game = at_boss(1, 15, RFC, "pack:rfc.oggleflint");
+    let cleaves = oggleflint_cleaves(&mut game, Some(UnitId(1)));
+    let (targets, _, _) = cleaves.first().expect("he cleaves");
+    assert_eq!(targets, &[UnitId(1), UnitId(2)]);
 }
