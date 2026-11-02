@@ -877,6 +877,43 @@ fn every_gear_pool_item_is_real_or_a_stand_in_with_a_reason() {
     assert!(real > stand_ins * 5, "{real} real, {stand_ins} stand-ins");
 }
 
+// [V1-003] [V1-008] Every creature a dungeon's packs can field, and anything summoned
+// into a fight, came from the export: it records its vmangos entry and a real display
+// id. Only the invented creatures of the event packs (`events/`, task 2.3.1) may lack
+// them, and a dungeon pack may not borrow one.
+#[test]
+fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
+    let db = base();
+    let mut event_only = BTreeSet::new();
+    let mut in_dungeon_pack = BTreeSet::new();
+    for (_, pack) in db.table::<kind::Pack>().iter() {
+        let side = if pack.id.as_str().starts_with("pack:event.") {
+            &mut event_only
+        } else {
+            &mut in_dungeon_pack
+        };
+        side.extend(pack.units.iter().map(|u| u.creature.as_str()));
+    }
+    assert!(!event_only.is_empty() && !in_dungeon_pack.is_empty());
+
+    let mut checked = 0;
+    let mut wrong = Vec::new();
+    for (_, c) in db.table::<kind::Creature>().iter() {
+        let id = c.id.as_str();
+        if event_only.contains(id) && !in_dungeon_pack.contains(id) {
+            continue;
+        }
+        checked += 1;
+        let entry = c.source.as_ref().and_then(|s| s.vmangos_entry);
+        if entry.is_none() || c.display.display_id == 0 {
+            wrong.push(id);
+        }
+    }
+    assert_eq!(wrong, Vec::<&str>::new());
+    // Spec 13's 53 kits: `tools/vmangos-export/creature_kits.json`.
+    assert_eq!(checked, 53);
+}
+
 // [PROG-021] Spec 08 §3.4 checks `armor_type` against the class's
 // proficiency, and spec 09 §6 maps item class/subclass to it: a 1.12 cloak
 // is Armor/Cloth (class 4, subclass 1). Every cloak must say `cloth`, authored

@@ -1,7 +1,7 @@
 {
   "id": "base",
-  "version": 1,
+  "version": 2,
   "name": "WoW Dungeon Idle base content",
   "min_sim_version": 1,
-  "description": "Shipped content pack (spec 09). Phase 1 set: the nine v1 classes and their sixteen specs, the three v1 dungeons (Ragefire Chasm, Wailing Caverns, Deadmines) with placeholder creatures."
+  "description": "Shipped content pack (spec 09). The nine v1 classes and their sixteen specs, and the three v1 dungeons (Ragefire Chasm, Wailing Caverns, Deadmines) with creatures, items and loot exported from vmangos."
 }

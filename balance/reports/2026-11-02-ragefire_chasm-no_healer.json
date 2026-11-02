@@ -1,0 +1,96 @@
+{
+  "generated": "2026-11-02T22:56:20Z",
+  "content": {
+    "pack": "base",
+    "version": 2,
+    "hash": "blake3:d530daa58b6ee8cff4700544fe7e927440e60f9c0f6e0583b39a362431209953"
+  },
+  "dungeon": "dungeon:ragefire_chasm",
+  "party_spec": "party_spec:no_healer",
+  "party_spec_hash": "blake3:e7abc90bf08aad99ba367a538c256b3203d9d4e20cc4fd8835a3dd5333c224df",
+  "runs": 10000,
+  "seed_base": 1,
+  "clear_rate_bp": 10000,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 10000,
+    "wiped": 0
+  },
+  "wipe_by_node": {},
+  "run_ticks": {
+    "p10": 2538,
+    "p50": 2683,
+    "p90": 2901,
+    "mean": 2702.975
+  },
+  "fight_ticks": {
+    "trash": {
+      "p10": 43,
+      "p50": 61,
+      "p90": 78,
+      "mean": 61.26
+    },
+    "boss": {
+      "p10": 51,
+      "p50": 67,
+      "p90": 87,
+      "mean": 67.446
+    },
+    "max": 111,
+    "at_cap": 0
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 8313,
+      "tank": 1686
+    },
+    "by_spec": {
+      "spec:hunter.marksmanship": 5212,
+      "spec:mage.fire": 775,
+      "spec:priest.shadow": 113,
+      "spec:rogue.combat": 2212,
+      "spec:warrior.protection": 1686
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {}
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 0.0,
+      "healer": 0.0,
+      "tank": 0.0
+    }
+  },
+  "boon_pick_bp": {
+    "boon:blessing_of_kings": 2109,
+    "boon:blessing_of_might": 7613,
+    "boon:elixir_of_the_mongoose": 6734,
+    "boon:flask_of_distilled_wisdom": 9197,
+    "boon:fortune_of_sayge": 77,
+    "boon:greater_arcane_elixir": 7617,
+    "boon:greater_stoneshield": 1969,
+    "boon:light_of_elune": 9239,
+    "boon:mana_spring": 8949,
+    "boon:mark_of_the_wild": 2852,
+    "boon:rallying_cry_of_the_dragonslayer": 6623,
+    "boon:shadow_protection": 174,
+    "boon:songflower_serenade": 7555,
+    "boon:soulstone": 7137,
+    "boon:spirit_of_zandalar": 957,
+    "boon:treasure_map": 75,
+    "boon:warchiefs_blessing": 6680,
+    "boon:well_rested": 529
+  },
+  "loot_per_run": {
+    "items_mean": 6.929,
+    "gold_copper_mean": 6425.909,
+    "by_quality": {
+      "common": 1.867,
+      "poor": 1.353,
+      "uncommon": 3.709
+    }
+  },
+  "xp_per_run_mean": 67320.523,
+  "elapsed_wall_ms": 2183
+}

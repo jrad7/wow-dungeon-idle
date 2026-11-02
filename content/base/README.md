@@ -75,10 +75,26 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   table reaches are exported through `tools/vmangos-export/extra_items.txt`).
   Clearing WC unlocks Venomous, DM Enraged.
 
-## Placeholders replaced in Phase 2
+## What is real and what is authored
 
-All three dungeons' creatures, items and loot have cut over (tasks 2.3.2, 2.3.4), and a creature def
-must match its kit: `tools/vmangos-export/tests/kits.rs`. `items/{random_gear,bracket_blue}.json` hold
-the only stand-ins left (task 2.3.6, D3), each saying why no real item fits. Item tags live in
-`tools/vmangos-export/item_tags.json`, merged at export time like the kits (ADR-0045); only a
-whole-definition replacement goes in `overrides/`.
+Since Phase 2 the three dungeons' creatures, items and loot come from the pinned vmangos
+snapshot (`tools/vmangos-export/SOURCE.md`) through `just export`. `generated/` is never
+edited by hand: `just export-check` proves it matches the dump byte for byte, and the
+export report, `tools/vmangos-export/export_report.txt`, lists everything skipped or
+unmapped.
+
+- **Exporter inputs:** creature kits (`creature_kits.json`), item tags (`item_tags.json`)
+  and extra items (`extra_items.txt`) in `tools/vmangos-export/` are hand-authored and
+  merged at export time (ADR-0045). A creature def must match its kit:
+  `tools/vmangos-export/tests/kits.rs`. Only a whole-definition replacement goes in
+  `overrides/`.
+- **Authored on purpose:** creature abilities, packs and paths, the `loot:chest.*` tables,
+  and the invented event creatures in `events/`, which have no vmangos entry. Every other
+  creature has one, and a display id (`[V1-003]`).
+- **Stand-ins left:** `items/{random_gear,bracket_blue}.json` only (task 2.3.6, D3), each
+  saying in `source.notes` why no real item fits.
+- **Still unverified:** the WMO paths in each `dungeon.json`, confirmed in Phase 3
+  (`[V1-008]`).
+- **Numbers still to tune:** no real value was retuned, so the targets in
+  `balance/targets.json` are unmet until Phase 5 (`backlog/phase-5.md`). Class base stats
+  remain placeholder curves, and so do the event creatures' stats.

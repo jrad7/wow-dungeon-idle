@@ -246,7 +246,7 @@
       ],
       "path": "path.json",
       "source": {
-        "notes": "WMO path, creature levels and loot: verify in Phase 2/3 (spec 13 §6). Cookie is the optional epilogue after the clear node (VanCleef)."
+        "notes": "WMO path: verify in Phase 3 (spec 13 §6). Cookie is the optional epilogue after the clear node (VanCleef)."
       }
     }
   ]

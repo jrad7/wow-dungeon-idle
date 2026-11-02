@@ -1,0 +1,99 @@
+{
+  "generated": "2026-11-02T22:56:36Z",
+  "content": {
+    "pack": "base",
+    "version": 2,
+    "hash": "blake3:d530daa58b6ee8cff4700544fe7e927440e60f9c0f6e0583b39a362431209953"
+  },
+  "dungeon": "dungeon:wailing_caverns",
+  "party_spec": "party_spec:no_tank",
+  "party_spec_hash": "blake3:76ba832abbaaef6132626dc239bdfc000b0e869a317b8e19800d7e53e2f34785",
+  "runs": 10000,
+  "seed_base": 1,
+  "clear_rate_bp": 10000,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 10000,
+    "wiped": 0
+  },
+  "wipe_by_node": {},
+  "run_ticks": {
+    "p10": 2712,
+    "p50": 2846,
+    "p90": 2994,
+    "mean": 2850.326
+  },
+  "fight_ticks": {
+    "trash": {
+      "p10": 14,
+      "p50": 60,
+      "p90": 96,
+      "mean": 58.579
+    },
+    "boss": {
+      "p10": 62,
+      "p50": 75,
+      "p90": 97,
+      "mean": 77.38
+    },
+    "max": 154,
+    "at_cap": 0
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 9688,
+      "healer": 311
+    },
+    "by_spec": {
+      "spec:hunter.marksmanship": 3802,
+      "spec:mage.fire": 922,
+      "spec:priest.holy": 311,
+      "spec:rogue.combat": 3087,
+      "spec:warrior.fury": 1874
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {
+      "spec:priest.holy": 10000
+    }
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 0.0,
+      "healer": 0.0,
+      "tank": 0.0
+    }
+  },
+  "boon_pick_bp": {
+    "boon:blessing_of_kings": 9533,
+    "boon:blessing_of_might": 8617,
+    "boon:elixir_of_healing_power": 1272,
+    "boon:elixir_of_the_mongoose": 7732,
+    "boon:flask_of_distilled_wisdom": 3627,
+    "boon:fortune_of_sayge": 167,
+    "boon:greater_arcane_elixir": 8576,
+    "boon:greater_stoneshield": 9446,
+    "boon:light_of_elune": 3658,
+    "boon:mana_spring": 2240,
+    "boon:mark_of_the_wild": 9672,
+    "boon:rallying_cry_of_the_dragonslayer": 7763,
+    "boon:shadow_protection": 8646,
+    "boon:songflower_serenade": 8545,
+    "boon:spirit_of_zandalar": 9156,
+    "boon:treasure_map": 142,
+    "boon:warchiefs_blessing": 7702,
+    "boon:well_rested": 700
+  },
+  "loot_per_run": {
+    "items_mean": 10.102,
+    "gold_copper_mean": 12006.307,
+    "by_quality": {
+      "common": 0.876,
+      "poor": 0.809,
+      "rare": 4.871,
+      "uncommon": 3.547
+    }
+  },
+  "xp_per_run_mean": 29136.246,
+  "elapsed_wall_ms": 2660
+}
