@@ -1,6 +1,6 @@
 {
   "name": "rfc_invite_seed1",
-  "content_hash": "blake3:c8f567c738e2bbb5ed99b0edffa4082f5bbb529ce71ab6ba21ac9b0bb041f289",
+  "content_hash": "blake3:e771a5a74c79e1de5572a053be3fc41a88b9f5dbf84fc7b1556a388ad944b21a",
   "seed": 1,
   "commands": [
     [
@@ -52,7 +52,7 @@
       }
     ],
     [
-      462,
+      496,
       {
         "ResolveChoice": {
           "choice": 2,
@@ -61,7 +61,7 @@
       }
     ],
     [
-      569,
+      574,
       {
         "ResolveChoice": {
           "choice": 3,
@@ -70,7 +70,7 @@
       }
     ],
     [
-      712,
+      709,
       {
         "ResolveChoice": {
           "choice": 4,
@@ -79,7 +79,7 @@
       }
     ],
     [
-      864,
+      846,
       {
         "ResolveChoice": {
           "choice": 5,
@@ -88,7 +88,7 @@
       }
     ],
     [
-      1007,
+      1000,
       {
         "ResolveChoice": {
           "choice": 6,
@@ -97,7 +97,7 @@
       }
     ],
     [
-      1121,
+      1122,
       {
         "ResolveChoice": {
           "choice": 7,
@@ -106,7 +106,7 @@
       }
     ],
     [
-      1584,
+      1587,
       {
         "ResolveChoice": {
           "choice": 8,
@@ -115,7 +115,7 @@
       }
     ],
     [
-      1886,
+      1868,
       {
         "ResolveChoice": {
           "choice": 9,
@@ -124,7 +124,7 @@
       }
     ],
     [
-      1926,
+      1908,
       {
         "ResolveChoice": {
           "choice": 10,
@@ -133,7 +133,7 @@
       }
     ],
     [
-      2360,
+      2342,
       {
         "ResolveChoice": {
           "choice": 11,
@@ -142,7 +142,7 @@
       }
     ],
     [
-      2504,
+      2454,
       {
         "ResolveChoice": {
           "choice": 12,
@@ -151,7 +151,7 @@
       }
     ],
     [
-      2835,
+      2744,
       {
         "ResolveChoice": {
           "choice": 13,
@@ -160,7 +160,7 @@
       }
     ],
     [
-      2865,
+      2774,
       {
         "ResolveChoice": {
           "choice": 14,
@@ -169,10 +169,10 @@
       }
     ]
   ],
-  "ticks": 2866,
+  "ticks": 2775,
   "expect": {
-    "event_hash": "blake3:82260533fc3e7e8da42924ad85eb66303e5e16a4016a6da8618caed03f1aac3d",
-    "state_hash": "blake3:7ca6bd9187a00d3b2d86c469b6c653db27457d584fbeeafbbb40d64c801192bf",
+    "event_hash": "blake3:88c27a67552a755f896a5f5eccfad91d905df6e7be514cb16740cd4d9f0c516e",
+    "state_hash": "blake3:04cce36729fbc9a4fa989ade5bfe543fb1f9a904339b95c959c54dcf0920950a",
     "outcome": "cleared"
   }
 }

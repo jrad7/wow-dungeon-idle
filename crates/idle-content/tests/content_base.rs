@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use idle_content::abilities::{Side, Targeting, Who};
 use idle_content::combat::{AbilityRef, EnemyWho};
 use idle_content::common::Role;
-use idle_content::id::{AbilityId, DungeonId, GambitListId, kind};
+use idle_content::id::{AbilityId, DungeonId, GambitListId, TraitId, kind};
 use idle_content::progression::{ArmorType, Quality, Slot, SlotKind};
 use idle_content::{Condition, ContentDb, Effect, Modifier, load_dir};
 
@@ -444,24 +444,29 @@ fn base_pack_has_the_v1_run_modifiers() {
     )));
 }
 
-// Spec 07 §3.5 (task 1.10.2): the trait catalog minus the three
-// that wait on backlog 1.1.9 (no resource-gain, percent-regen, or "while
-// any ally below" modifier yet): 11 common, 4 rare, one racial per race.
+// Spec 07 §3.5 (tasks 1.10.2, 1.1.17): the whole trait catalog, 13 common,
+// 5 rare, one racial per race; Bloodthirsty and Meditative offered only to
+// heroes of their resources.
 #[test]
 fn base_pack_has_the_v1_traits() {
     use idle_content::guild::TraitPool;
     let db = base();
     let traits = db.table::<kind::Trait>();
     let count = |p: TraitPool| traits.iter().filter(|(_, t)| t.pool == p).count();
-    assert_eq!(count(TraitPool::Common), 11);
-    assert_eq!(count(TraitPool::Rare), 4);
+    assert_eq!(count(TraitPool::Common), 13);
+    assert_eq!(count(TraitPool::Rare), 5);
     assert_eq!(count(TraitPool::Racial), 8);
-    for gated in ["trait:bloodthirsty", "trait:meditative", "trait:patient"] {
-        assert!(
-            !traits.ids().any(|id| id == gated),
-            "{gated} is gated on 1.1.9"
-        );
-    }
+    let def = |id: &str| db.by_id(&TraitId::new(id).unwrap()).unwrap();
+    use idle_content::common::Resource::{Energy, Mana, Rage};
+    let bloodthirsty = def("trait:bloodthirsty");
+    assert_eq!(bloodthirsty.filter.resources, Some(vec![Rage, Energy]));
+    assert_eq!(bloodthirsty.pool, TraitPool::Common);
+    let meditative = def("trait:meditative");
+    assert_eq!(meditative.filter.resources, Some(vec![Mana]));
+    assert_eq!(meditative.exclusive_group, bloodthirsty.exclusive_group);
+    let patient = def("trait:patient");
+    assert_eq!(patient.pool, TraitPool::Rare);
+    assert_eq!(patient.exclusive_group, def("trait:eager").exclusive_group);
 }
 
 // [V1-001] [V1-002] [V1-004] [V1-005] [V1-006] [V1-007] Spec 13 §3, §7.3

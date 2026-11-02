@@ -1394,6 +1394,33 @@
           ]
         },
         {
+          "description": "Passive refill and rage from hits of `resource` × `(10000 + bp) / 10000`\n(`[COMBAT-042]`).",
+          "type": "object",
+          "properties": {
+            "resource_gain": {
+              "type": "object",
+              "properties": {
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "resource": {
+                  "$ref": "#/$defs/Resource"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "resource",
+                "bp"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "resource_gain"
+          ]
+        },
+        {
           "type": "object",
           "properties": {
             "cost_mod": {
@@ -1603,6 +1630,33 @@
           "additionalProperties": false,
           "required": [
             "encounter_rate_mod"
+          ]
+        },
+        {
+          "description": "Holds `aura` on the holder while any ally (the holder too) is below\n`bp` of its health (`[ABIL-028]`).",
+          "type": "object",
+          "properties": {
+            "while_ally_below": {
+              "type": "object",
+              "properties": {
+                "aura": {
+                  "$ref": "#/$defs/AuraId"
+                },
+                "bp": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bp",
+                "aura"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "while_ally_below"
           ]
         },
         {

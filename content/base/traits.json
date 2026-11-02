@@ -155,6 +155,47 @@
       "aura": "aura:trait.reckless"
     },
     {
+      "id": "trait:bloodthirsty",
+      "name": "Bloodthirsty",
+      "flavor": "Gets going faster the longer the fight runs.",
+      "icon": "Spell_Nature_BloodLust",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "resource",
+      "aura": "aura:trait.bloodthirsty",
+      "filter": {
+        "resources": [
+          "rage",
+          "energy"
+        ]
+      }
+    },
+    {
+      "id": "trait:meditative",
+      "name": "Meditative",
+      "flavor": "Finds a quiet moment in any fight.",
+      "icon": "Spell_Nature_Sleep",
+      "pool": "common",
+      "gen_weight": 100,
+      "exclusive_group": "resource",
+      "aura": "aura:trait.meditative",
+      "filter": {
+        "resources": [
+          "mana"
+        ]
+      }
+    },
+    {
+      "id": "trait:patient",
+      "name": "Patient",
+      "flavor": "Moves quickest when a friend is in trouble.",
+      "icon": "Spell_Nature_TimeStop",
+      "pool": "rare",
+      "gen_weight": 50,
+      "exclusive_group": "tempo",
+      "aura": "aura:trait.patient"
+    },
+    {
       "id": "trait:eager",
       "name": "Eager",
       "flavor": "First to draw a weapon.",

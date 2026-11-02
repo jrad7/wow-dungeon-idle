@@ -123,6 +123,14 @@ pub(crate) fn resource_regen(content: &ContentDb, unit: &Unit, resource: Resourc
     })
 }
 
+/// Σ `ResourceGain.bp` for `resource` (`[COMBAT-042]`).
+pub(crate) fn resource_gain(content: &ContentDb, unit: &Unit, resource: Resource) -> i64 {
+    sum(content, unit, |m| match m {
+        Modifier::ResourceGain { resource: r, bp } if *r == resource => Some((*bp).into()),
+        _ => None,
+    })
+}
+
 /// Σ `RestoreMod` over the unit's auras, per stack: `(hp_bp, resource_bp,
 /// resurrect_hp_bp)` added to the between-fight tuning keys (`[COMBAT-060]`).
 pub(crate) fn restore_mod(content: &ContentDb, unit: &Unit) -> (i64, i64, i64) {

@@ -27,8 +27,8 @@ use idle_content::key::AuraKey;
 use super::effects::{EffectError, Scope};
 use super::modifiers::{absorb_covers, absorb_size};
 use super::{EffectCtx, effects, triggers};
-use crate::combat::gambits;
 use crate::combat::unit::{AuraInstance, Power, TriggerState, Unit};
+use crate::combat::{gambits, targeting};
 use crate::events::EventKind;
 use crate::state::{Tick, UnitId};
 use crate::stats::{self, StatBlock};
@@ -621,6 +621,48 @@ pub(crate) fn tick(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
         let result = tick_unit(ctx, holder);
         ctx.events.coalesce(mark);
         result?;
+    }
+    Ok(())
+}
+
+/// `[ABIL-028]` step 3b `auras.states`, right after `auras.tick`: every living,
+/// active unit in `UnitId` order takes on the aura a `WhileAllyBelow` names when
+/// any ally it may target (itself too, as `ally_hp_below_bp`) is below `bp`, and
+/// loses it otherwise. Worked out from HP each tick, so whatever moved an HP
+/// (a hit, a heal, a death, a raise, a new maximum) counts by the next tick's
+/// fills, and the state needs nothing saved but the aura itself. No RNG.
+pub(crate) fn states(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
+    let content = ctx.content;
+    for i in 0..ctx.combat.units.len() {
+        let unit = &ctx.combat.units[i];
+        if !unit.alive() || unit.inactive {
+            continue;
+        }
+        let mut changes = Vec::new();
+        for inst in &unit.auras {
+            for m in &content.get(inst.def).modifiers {
+                let Modifier::WhileAllyBelow { bp, aura } = m else {
+                    continue;
+                };
+                // [ABIL-052] a reference that does not resolve is skipped.
+                let Some(key) = content.key(aura) else {
+                    continue;
+                };
+                let below = targeting::side(content, ctx.combat, unit, unit.team)
+                    .any(|u| u.hp_bp() < i64::from(*bp));
+                if below != unit.auras.iter().any(|a| a.def == key) {
+                    changes.push((key, below));
+                }
+            }
+        }
+        let id = unit.id;
+        for (key, on) in changes {
+            if on {
+                apply(ctx, id, key, 1, None, Some(id), 1)?;
+            } else {
+                remove(ctx, id, Some(key), None, 1);
+            }
+        }
     }
     Ok(())
 }

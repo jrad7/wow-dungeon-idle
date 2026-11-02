@@ -220,7 +220,7 @@ run, guild, progression, loot, policy, offline, save).
   `AbilityUsed` + resolve or `CastStarted`, cast end on still-valid targets
   or `CastInterrupted`; `CastTimeMod`; stun/sleep/fear freeze;
   `[COMBAT-021]`–`[COMBAT-023]`); `resources` (§3.6: Mana/Energy regen,
-  `ResourceRegen`, gear mp5/hp5 every 50 ticks with `HpRegen`, rage from
+  `ResourceRegen`, `ResourceGain` (`[COMBAT-042]`), gear mp5/hp5 every 50 ticks with `HpRegen`, rage from
   damage via `effects::damage`); `gambits` (task 1.4.3, §3.8: `holds`
   interprets every `Condition`, `resolve` every `TargetSelector`, only the
   random selectors draw; `active` is the unit's list now: stored rules,
@@ -253,7 +253,7 @@ run, guild, progression, loot, policy, offline, save).
   and resurrects the dead from tuning + `RestoreMod`, except `NoResurrect`
   ones (spec 06 No Resurrection),
   `[COMBAT-060]`–`[COMBAT-062]`, `[COMBAT-080]`, `[COMBAT-081]`);
-  `tick` (step 3b: `auras::tick` → `resources::regen` → `atb::act` per unit
+  `tick` (step 3b: `auras::tick` → `auras::states` (`WhileAllyBelow`, `[ABIL-028]`) → `resources::regen` → `atb::act` per unit
   in id order → `death::resolve` → `threat::flush` → victory/wipe check
   and `finish`; nothing once `Combat.result` is set; debug
   builds assert cached stats equal a fresh compose, `[COMBAT-003]`) and
@@ -531,7 +531,7 @@ run, guild, progression, loot, policy, offline, save).
   `check(content, golden)` → `Status::{Match, Mismatch, Stale}`
   (`[SIM-070]`, `[TEST-030]`, `[TEST-031]`). Goldens:
   `tests/golden/*.json`, the `[TEST-032]` set (1.9.4): RFC seeds 1 and 6
-  clear, seed 159 wipes; WC seed 1 clears, 197 wipes; DM seed 2 clears, 1
+  clear, seed 2071 wipes; WC seed 1 clears, 449 wipes; DM seed 2 clears, 1
   wipes; `rfc_offline_seed6` (one hour offline), `rfc_invite_seed1`
   (auto-pick off, the invite accepted by `ResolveChoice`),
   `rfc_pause_seed1` (auto-pick off, paused at a boon pick), `hub_seed1`

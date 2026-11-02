@@ -254,6 +254,9 @@ impl HasRefs for Modifier {
     fn refs(&self, r: &mut Refs, base: &str) {
         match self {
             Modifier::Gambit { gambit, .. } => gambit.refs(r, &at(base, "gambit.gambit")),
+            Modifier::WhileAllyBelow { aura, .. } => {
+                r.id(at(base, "while_ally_below.aura"), aura);
+            }
             Modifier::GambitOverride { gambit_list } => {
                 r.id(at(base, "gambit_override.gambit_list"), gambit_list);
             }

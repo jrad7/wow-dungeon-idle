@@ -22,7 +22,7 @@ use crate::gambit_rules::{
     not_in_kit_message,
 };
 use crate::guild::{DEFAULT_GUILD_NAME_SUFFIX, TraitPool, is_valid_name};
-use crate::id::{AbilityId, ItemId};
+use crate::id::{AbilityId, AuraId, ItemId};
 use crate::load::Staging;
 use crate::policy::Preference;
 use crate::progression::{ArmorType, SlotKind, TalentGrant};
@@ -510,6 +510,46 @@ impl V<'_> {
         self.condition(owner, &at(path, "condition"), &g.condition);
     }
 
+    /// `[ABIL-028]`: the holder is on the unit all fight, so the aura it holds
+    /// never outlives it, and the aura held has one thing that ends it.
+    fn while_ally_below(&mut self, id: &str, holder: &AuraDef, path: &str, bp: i32, aura: &AuraId) {
+        let t = self.t;
+        let field = |name: &str| f(at(path, &format!("while_ally_below.{name}")));
+        if !(1..BP_ONE).contains(&bp) {
+            self.err(id, field("bp"), "must be in 1..10000");
+        }
+        if holder.scope != AuraScope::Permanent {
+            self.err(
+                id,
+                field("aura"),
+                "only a permanent aura may hold one [ABIL-028]",
+            );
+        }
+        // An unresolved id is the reference check's error.
+        let Some(key) = t.auras.key_str(aura.as_str()) else {
+            return;
+        };
+        let def = t.auras.get(key);
+        if def.scope != AuraScope::Combat || def.duration_ticks.is_some() {
+            self.err(
+                id,
+                field("aura"),
+                format!("`{aura}` must be scope combat with no duration [ABIL-028]"),
+            );
+        }
+        if def
+            .modifiers
+            .iter()
+            .any(|m| matches!(m, Modifier::WhileAllyBelow { .. }))
+        {
+            self.err(
+                id,
+                field("aura"),
+                format!("`{aura}` holds another aura; one level only [ABIL-028]"),
+            );
+        }
+    }
+
     fn auras(&mut self) {
         let t = self.t;
         let nesting = self.effect_nesting_max();
@@ -525,6 +565,16 @@ impl V<'_> {
                 .map(String::as_str)
                 .collect()
         });
+        // `[ABIL-028]` the engine ends these, so they need no end of their own.
+        let held: BTreeSet<&str> = t
+            .auras
+            .iter()
+            .flat_map(|(_, a)| &a.modifiers)
+            .filter_map(|m| match m {
+                Modifier::WhileAllyBelow { aura, .. } => Some(aura.as_str()),
+                _ => None,
+            })
+            .collect();
         for (k, a) in t.auras.iter() {
             let id = t.auras.id_of(k);
             match a.duration_ticks {
@@ -533,11 +583,16 @@ impl V<'_> {
                     f("duration_ticks"),
                     "must be > 0, or omitted for until-scope-end",
                 ),
-                None if a.scope == AuraScope::Combat && !self_terminating(a) => self.warn(
+                None if a.scope == AuraScope::Combat
+                    && !self_terminating(a)
+                    && !held.contains(id) =>
+                {
+                    self.warn(
                     id,
                     f("duration_ticks"),
-                    "combat-scoped aura with no duration and no on_hp_below_bp/absorb to end it",
-                ),
+                        "combat-scoped aura with no duration and no on_hp_below_bp/absorb to end it",
+                    )
+                }
                 _ => {}
             }
             if a.max_stacks < 1 {
@@ -621,6 +676,18 @@ impl V<'_> {
                     }
                     Modifier::Gambit { gambit, .. } => {
                         self.gambit(id, &at(&path, "gambit.gambit"), gambit)
+                    }
+                    Modifier::ResourceGain { bp, .. } => {
+                        if *bp < -BP_ONE {
+                            self.err(
+                                id,
+                                f(at(&path, "resource_gain.bp")),
+                                "must be >= -10000 [COMBAT-042]",
+                            );
+                        }
+                    }
+                    Modifier::WhileAllyBelow { bp, aura } => {
+                        self.while_ally_below(id, a, &path, *bp, aura)
                     }
                     _ => {}
                 }

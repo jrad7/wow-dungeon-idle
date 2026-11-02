@@ -845,6 +845,206 @@ fn small_mana_pools_still_regenerate() {
     assert_eq!(w.unit(1).resource, 13);
 }
 
+/// A party member with the named traits.
+fn with_traits(db: &ContentDb, mut m: Member, traits: &[&str]) -> Member {
+    m.traits = traits
+        .iter()
+        .map(|t| db.key(&idle_content::id::TraitId::new(t).unwrap()).unwrap())
+        .collect();
+    m
+}
+
+// [COMBAT-042] Meditative is +20% on the whole passive refill: the bp part, a
+// `ResourceRegen`, and gear `mana_per_5s`. Bloodthirsty leaves mana alone.
+#[test]
+fn meditative_gains_a_fifth_more_mana_regen() {
+    let run = |traits: &[&str], until: u64| {
+        let mut w = World::new(7);
+        let db = w.db.clone();
+        let priest = attacks_only(member(&db, "spec:priest.holy", 13, &["aura:test.spring"]));
+        w.start(&[with_traits(&db, priest, traits)], "pack:test.dummy");
+        let u = w.combat.unit_mut(UnitId(0)).unwrap();
+        u.resource = 0;
+        u.gear.mana_per_5s = 7;
+        let max = i64::from(u.stats.resource_max);
+        w.run_to(until);
+        (i64::from(w.unit(0).resource), max)
+    };
+    // 49 ticks of `max × 10 / 10000` plus Spring's 3, in 1/10000 of a mana.
+    let (plain, max) = run(&[], 149);
+    let units = 49 * (max * 10 + 3 * 10_000);
+    assert_eq!(plain, units / 10_000);
+    assert_eq!(run(&["trait:bloodthirsty"], 149).0, plain);
+    let med = units * 12 / 10 / 10_000;
+    assert_eq!(run(&["trait:meditative"], 149).0, med);
+    assert!(med > plain && med + 20 < max, "not hidden by the cap");
+    // Tick 150 pays the 7, and that scales too.
+    let units = units + max * 10 + 3 * 10_000 + 7 * 10_000;
+    assert_eq!(run(&[], 150).0, units / 10_000);
+    assert_eq!(run(&["trait:meditative"], 150).0, units * 12 / 10 / 10_000);
+}
+
+// [COMBAT-042] Bloodthirsty: 34 energy +20% is 40.8 per tick, not 40; the
+// remainder is carried, so 5 ticks give exactly 204. Meditative does nothing.
+#[test]
+fn bloodthirsty_gains_a_fifth_more_energy() {
+    let run = |traits: &[&str]| {
+        let mut w = World::new(7);
+        let db = w.db.clone();
+        let rogue = attacks_only(member(&db, "spec:rogue.combat", 1, &[]));
+        w.start(&[with_traits(&db, rogue, traits)], "pack:test.dummy");
+        let u = w.combat.unit_mut(UnitId(0)).unwrap();
+        assert_eq!(u.resource_kind, Some(Resource::Energy));
+        u.resource = 0;
+        w.run_to(105);
+        (w.unit(0).resource, w.unit(0).regen_carry)
+    };
+    assert_eq!(run(&[]), (170, 0));
+    assert_eq!(run(&["trait:meditative"]), (170, 0));
+    assert_eq!(run(&["trait:bloodthirsty"]), (204, 0));
+}
+
+// [COMBAT-042] Bloodthirsty scales rage from a hit dealt or taken before the
+// division (ADR-0014), a target's own and a source's own; `ModifyResource` is a
+// stated amount and stays as written.
+#[test]
+fn bloodthirsty_gains_a_fifth_more_rage_from_hits() {
+    let run = |traits: &[&str]| {
+        let mut w = World::new(7);
+        let db = w.db.clone();
+        let tank = attacks_only(member(&db, "spec:warrior.protection", 1, &[]));
+        w.start(&[with_traits(&db, tank, traits)], "pack:test.dummy");
+        w.combat.unit_mut(UnitId(1)).unwrap().level = 1;
+        let mut got = Vec::new();
+        for (source, target) in [(0, 1), (1, 0)] {
+            w.combat.unit_mut(UnitId(0)).unwrap().resource = 0;
+            resources::rage_from_damage(&mut w.ctx(), UnitId(source), UnitId(target), 13);
+            got.push(w.unit(0).resource);
+        }
+        w.combat.unit_mut(UnitId(0)).unwrap().resource = 0;
+        let bloodrage: idle_content::Effect = serde_json::from_str(
+            r#"{ "modify_resource": { "resource": "rage", "flat": 100, "on": "caster" } }"#,
+        )
+        .unwrap();
+        let scope = crate::abilities::effects::Scope {
+            caster: UnitId(0),
+            targets: vec![UnitId(0)],
+            attacker: None,
+            school: School::Physical,
+            depth: 0,
+            nesting: 0,
+            power: None,
+            stacks: 1,
+        };
+        crate::abilities::effects::execute_all(&mut w.ctx(), &[bloodrage], &scope).unwrap();
+        got.push(w.unit(0).resource);
+        got
+    };
+    // Dealt: 13 × 750 × 20 / 10000 = 19.5 → 19; at 900 bp 23.4 → 23.
+    // Taken: 13 × 1250 × 20 / 10000 = 32.5 → 32; at 1500 bp 39.
+    assert_eq!(run(&[]), [19, 32, 100]);
+    assert_eq!(run(&["trait:bloodthirsty"]), [23, 39, 100]);
+}
+
+// [ABIL-028] `trait:patient`: haste +10% while any ally is below 50%, itself
+// too, and not at exactly 50%. The aura comes and goes once per crossing.
+#[test]
+fn patient_holds_its_haste_while_any_ally_is_below_half() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let tank = with_traits(&db, warrior(&db, &[]), &["trait:patient"]);
+    w.start(
+        &[tank, warrior(&db, &[]), warrior(&db, &[])],
+        "pack:test.dummy",
+    );
+    let base = w.unit(0).stats.haste_bp;
+    let haste = aura(&db, "aura:trait.patient_haste");
+    let held = |w: &World| w.unit(0).auras.iter().any(|a| a.def == haste);
+    let moved = |w: &mut World| {
+        w.drain()
+            .into_iter()
+            .filter(|e| match &e.kind {
+                EventKind::AuraApplied { aura, .. } | EventKind::AuraRemoved { aura, .. } => {
+                    aura == "aura:trait.patient_haste"
+                }
+                _ => false,
+            })
+            .map(|e| (e.tick.0, matches!(e.kind, EventKind::AuraApplied { .. })))
+            .collect::<Vec<_>>()
+    };
+    w.run_to(101);
+    assert!(!held(&w));
+    moved(&mut w);
+    // An ally drops below: on from the next tick, and it stays on with one event.
+    set_hp_bp(&mut w, 1, 4000);
+    w.run_to(105);
+    assert!(held(&w));
+    assert_eq!(w.unit(0).stats.haste_bp, base + 1000);
+    assert_eq!(moved(&mut w), [(102, true)]);
+    // A second ally below, then back to exactly 50% and above: off only when
+    // the last is out.
+    set_hp_bp(&mut w, 2, 1000);
+    set_hp_bp(&mut w, 1, 5000);
+    w.run_to(107);
+    assert!(held(&w), "the other ally is still below");
+    set_hp_bp(&mut w, 2, 5000);
+    w.run_to(109);
+    assert!(!held(&w), "exactly half is not below");
+    assert_eq!(w.unit(0).stats.haste_bp, base);
+    assert_eq!(moved(&mut w), [(108, false)]);
+    // The holder itself counts.
+    set_hp_bp(&mut w, 0, 4999);
+    w.run_to(110);
+    assert!(held(&w));
+    set_hp_bp(&mut w, 0, 10_000);
+    w.run_to(111);
+    assert!(!held(&w));
+}
+
+// [ABIL-028] A dead ally is not an ally below, and a dead holder holds nothing.
+#[test]
+fn patient_ignores_the_dead() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let tank = with_traits(&db, warrior(&db, &[]), &["trait:patient"]);
+    w.start(
+        &[tank, warrior(&db, &[]), warrior(&db, &[])],
+        "pack:test.dummy",
+    );
+    let haste = aura(&db, "aura:trait.patient_haste");
+    let held = |w: &World| w.unit(0).auras.iter().any(|a| a.def == haste);
+    set_hp_bp(&mut w, 1, 1000);
+    w.run_to(102);
+    assert!(held(&w));
+    kill(&mut w, 1, None);
+    w.run_to(104);
+    assert!(!held(&w), "ally 1 is dead, nobody living is below");
+    set_hp_bp(&mut w, 2, 1000);
+    w.run_to(105);
+    assert!(held(&w));
+    kill(&mut w, 0, None);
+    w.run_to(107);
+    assert!(!held(&w), "death clears combat auras");
+}
+
+// [ABIL-028] The state reaches the turn order: at +10% haste the holder fills
+// faster than a twin with the same jitter, and the cached stats stay fresh
+// (`debug_check_stats` runs every tick).
+#[test]
+fn patient_haste_speeds_the_holders_fill() {
+    let fill = |patient: bool| {
+        let mut w = World::new(7);
+        let db = w.db.clone();
+        let traits: &[&str] = if patient { &["trait:patient"] } else { &[] };
+        let tank = with_traits(&db, warrior(&db, &[]), traits);
+        w.start(&[tank, warrior(&db, &[])], "pack:test.dummy");
+        set_hp_bp(&mut w, 1, 1000);
+        w.run_to(110);
+        w.unit(0).atb
+    };
+    assert!(fill(true) > fill(false));
+}
+
 // Spec 05 `CastTimeMod`: -100% for spells makes Slow Bolt instant.
 #[test]
 fn cast_time_mod_can_make_a_cast_instant() {

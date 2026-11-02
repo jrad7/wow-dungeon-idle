@@ -1,7 +1,7 @@
 //! Combat: spec 04 (tick step 3b, spec 03 §3).
 //!
-//! Step 3b, per tick: `auras.tick` → `resources.regen` → for each unit in
-//! `UnitId` order, `atb.fill` → `cast.resolve` | `ai.select` →
+//! Step 3b, per tick: `auras.tick` → `auras.states` → `resources.regen` → for
+//! each unit in `UnitId` order, `atb.fill` → `cast.resolve` | `ai.select` →
 //! `action.resolve` ([`atb::act`]) → `death.resolve` → victory/wipe check.
 //! Task 1.4.1 builds the fight ([`setup::start`]) and runs everything up to
 //! the actions; task 1.4.2 the threat table ([`threat`]), flushed as
@@ -95,6 +95,7 @@ pub(crate) fn tick(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
             first = r;
         }
     };
+    keep(auras::states(ctx));
     keep(resources::regen(ctx));
     for i in 0..ctx.combat.units.len() {
         let id = ctx.combat.units[i].id;

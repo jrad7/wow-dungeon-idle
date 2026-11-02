@@ -2,6 +2,26 @@
   "kind": "aura",
   "items": [
     {
+      "id": "aura:broken.state_of_combat",
+      "name": "X",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 50,
+      "modifiers": [
+        { "resource_gain": { "resource": "mana", "bp": -10001 } },
+        { "while_ally_below": { "bp": 10000, "aura": "aura:broken.state_of_combat" } }
+      ]
+    },
+    {
+      "id": "aura:broken.state_nested",
+      "name": "X",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        { "while_ally_below": { "bp": 5000, "aura": "aura:broken.state_of_combat" } }
+      ]
+    },
+    {
       "id": "aura:broken.fast_tick",
       "name": "X",
       "kind": "debuff",

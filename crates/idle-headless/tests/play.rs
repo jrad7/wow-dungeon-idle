@@ -122,13 +122,13 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
 }
 
 // [SIM-040] with auto-pick on the run plays to its summary without a
-// prompt; seed 159 wipes (the first seed that does since party buffs carry
-// between fights, task 1.4.7; 512 before), which the summary reports, and `pause on` stops
-// after each won fight.
+// prompt; seed 2071 wipes (the first seed that does since the full trait
+// catalog, task 1.1.17), which the summary reports, and `pause on` stops after
+// each won fight.
 #[test]
 fn auto_pick_run_wipes_and_pause_stops_after_fights() {
     let text = play(
-        &["--seed", "159", "--instant"],
+        &["--seed", "2071", "--instant"],
         "auto on\ncreate Hero orc warrior protection\nstart\n\nheroes\nquit\n",
     );
     has(&text, "auto-pick on");

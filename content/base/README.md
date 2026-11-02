@@ -25,8 +25,9 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 - **Rarity auras:** `auras/rarity.json` (task 1.6.1): `aura:rarity.uncommon`
   / `rare` / `epic`, `rarity_stat_mult_bp − 10000` on health, attack power,
   spell power and armor (spec 07 §3.4 step 7).
-- **Traits:** 11 `common`, 4 `rare`, 8 racial. `bloodthirsty`, `meditative`
-  and `patient` wait for the framework decisions of backlog 1.1.9.
+- **Traits:** 13 `common`, 5 `rare`, 8 racial: all of spec 07 §3.5. `brave` and
+  Troll `berserking` stay timed buffs fired on crossing their threshold;
+  `patient` holds its haste for as long as any ally is below 50% (task 1.1.17).
 - **Boons** (task 1.10.2): 24 vanilla-themed boons, 6 offense, 5 defense,
   5 healing, 4 utility, 4 cursed (each with its curse downside), auras in
   `auras/boons.json`.

@@ -1,6 +1,6 @@
 {
   "name": "hub_seed1",
-  "content_hash": "blake3:c8f567c738e2bbb5ed99b0edffa4082f5bbb529ce71ab6ba21ac9b0bb041f289",
+  "content_hash": "blake3:e771a5a74c79e1de5572a053be3fc41a88b9f5dbf84fc7b1556a388ad944b21a",
   "seed": 1,
   "commands": [
     [
@@ -86,8 +86,8 @@
   ],
   "ticks": 10,
   "expect": {
-    "event_hash": "blake3:f8e5898da2c90f01996c9b77ea016b694ea910dd4cfb6eec48bf42b305e6323c",
-    "state_hash": "blake3:4feb465986596381fb90c4b10dd3461f26377a4956f28bad34b9a3552c3e6994",
+    "event_hash": "blake3:3ac61d7c619a306ab8b8a2c92ed43bbf0d7b295346bd8423289debaf06237a59",
+    "state_hash": "blake3:fe938386a352b3901a88743df4207857831331fbbfd8b1ce7f23600f76008162",
     "outcome": "none"
   }
 }

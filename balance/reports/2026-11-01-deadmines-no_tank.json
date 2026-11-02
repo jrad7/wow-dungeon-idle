@@ -1,9 +1,9 @@
 {
-  "generated": "2026-11-02T01:02:29Z",
+  "generated": "2026-11-02T01:42:19Z",
   "content": {
     "pack": "base",
     "version": 1,
-    "hash": "blake3:c8f567c738e2bbb5ed99b0edffa4082f5bbb529ce71ab6ba21ac9b0bb041f289"
+    "hash": "blake3:e771a5a74c79e1de5572a053be3fc41a88b9f5dbf84fc7b1556a388ad944b21a"
   },
   "dungeon": "dungeon:deadmines",
   "party_spec": "party_spec:no_tank",
@@ -18,22 +18,22 @@
   },
   "wipe_by_node": {},
   "run_ticks": {
-    "p10": 2235,
-    "p50": 2317,
-    "p90": 2405,
-    "mean": 2318.43
+    "p10": 2240,
+    "p50": 2320,
+    "p90": 2408,
+    "mean": 2322.062
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 9690,
-      "healer": 309
+      "dps": 9691,
+      "healer": 308
     },
     "by_spec": {
-      "spec:hunter.marksmanship": 4993,
-      "spec:mage.fire": 735,
-      "spec:priest.holy": 309,
-      "spec:rogue.combat": 2449,
-      "spec:warrior.fury": 1512
+      "spec:hunter.marksmanship": 4998,
+      "spec:mage.fire": 738,
+      "spec:priest.holy": 308,
+      "spec:rogue.combat": 2446,
+      "spec:warrior.fury": 1508
     }
   },
   "healing_share_bp": {
@@ -76,5 +76,5 @@
     }
   },
   "xp_per_run_mean": 72851.257,
-  "elapsed_wall_ms": 1695
+  "elapsed_wall_ms": 1892
 }

@@ -155,6 +155,65 @@ fn a_mid_fight_load_plays_on_identically() {
     assert_eq!(a.state(), b.state());
 }
 
+// [ABIL-028] A `WhileAllyBelow` state needs no saved data: what it holds is an
+// ordinary combat aura, so a fight loaded with it up plays on identically, and
+// one loaded with the ally healed drops it on the next tick.
+#[test]
+fn a_mid_fight_load_keeps_a_while_ally_below_state() {
+    let mut a = Game::new(content(), 12);
+    a.apply(Command::CreateHero {
+        name: "Grom".into(),
+        race: RaceId::new("race:orc").unwrap(),
+        class: ClassId::new("class:warrior").unwrap(),
+        spec: SpecId::new("spec:warrior.protection").unwrap(),
+        appearance: Appearance::default(),
+    })
+    .expect("CreateHero");
+    a.apply(Command::SetAutoPick { enabled: true })
+        .expect("SetAutoPick");
+    tick_until(&mut a, |g| g.state.phase() == Phase::Hub);
+    let hero = a
+        .state
+        .guild
+        .as_mut()
+        .unwrap()
+        .heroes
+        .get_mut(&HeroId(1))
+        .unwrap();
+    hero.level = 15;
+    hero.traits.retain(|t| t.as_str() != "trait:eager");
+    hero.traits
+        .push(idle_content::id::TraitId::new("trait:patient").unwrap());
+    start_rfc(&mut a);
+    tick_until(&mut a, |g| g.state.phase() == Phase::InCombat);
+    let hurt = |g: &mut Game| {
+        let c = g.state.run.as_mut().unwrap().combat.as_mut().unwrap();
+        let u = &mut c.units[1];
+        u.hp = (u.hp_max() / 4).max(1);
+    };
+    hurt(&mut a);
+    a.tick();
+    let holds = |g: &Game| {
+        let haste = content()
+            .key(&idle_content::id::AuraId::new("aura:trait.patient_haste").unwrap())
+            .unwrap();
+        let c = g.state.run.as_ref().unwrap().combat.as_ref().unwrap();
+        c.units[0].auras.iter().any(|i| i.def == haste)
+    };
+    assert!(holds(&a), "the state is up before the save");
+    a.drain_events();
+    let bytes = encode(&a, 0, 0, Style::Compact);
+    let mut b = decode(content(), &bytes).expect("loads").game;
+    assert!(holds(&b), "the save carries it");
+    assert!(b.drain_events().is_empty());
+    for _ in 0..300 {
+        a.tick();
+        b.tick();
+        assert_eq!(a.drain_events(), b.drain_events());
+    }
+    assert_eq!(a.state(), b.state());
+}
+
 // Done (1.2.6): [SIM-051] a game reloaded at tick N is not autosave-due,
 // and events it emits at N continue the saved game's `seq`: the reloaded
 // log is the original's, and `(tick, seq)` rises strictly across the load.

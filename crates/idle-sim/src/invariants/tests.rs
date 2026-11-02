@@ -82,6 +82,15 @@ fn combat(g: &mut Game) -> &mut Combat {
     g.state.run.as_mut().unwrap().combat.as_mut().unwrap()
 }
 
+/// The index of an enemy still up, whichever the party has already killed.
+fn standing_enemy(g: &mut Game) -> usize {
+    combat(g)
+        .units
+        .iter()
+        .position(|u| u.team == Team::Enemy && u.alive())
+        .unwrap()
+}
+
 fn broken(f: impl FnOnce(&mut Game)) -> Vec<&'static str> {
     let mut g = in_fight();
     f(&mut g);
@@ -158,14 +167,21 @@ fn hp_rows() {
         }),
         ["INV-HP"]
     );
-    assert_eq!(broken(|g| combat(g).units[5].hp = 0), ["INV-HP"]);
+    assert_eq!(
+        broken(|g| {
+            let i = standing_enemy(g);
+            combat(g).units[i].hp = 0;
+        }),
+        ["INV-HP"]
+    );
     // Dead at full HP (its threat rows and auras gone, as a death does).
     assert_eq!(
         broken(|g| {
+            let i = standing_enemy(g);
             let c = combat(g);
-            c.units[5].state = UnitState::Dead;
-            c.units[5].auras.clear();
-            c.threat.drop_unit(UnitId(5));
+            c.units[i].state = UnitState::Dead;
+            c.units[i].auras.clear();
+            c.threat.drop_unit(UnitId(u32::try_from(i).unwrap()));
         }),
         ["INV-HP"]
     );

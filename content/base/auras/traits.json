@@ -95,6 +95,69 @@
       ]
     },
     {
+      "id": "aura:trait.bloodthirsty",
+      "name": "Bloodthirsty",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "resource_gain": {
+            "resource": "rage",
+            "bp": 2000
+          }
+        },
+        {
+          "resource_gain": {
+            "resource": "energy",
+            "bp": 2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.meditative",
+      "name": "Meditative",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "resource_gain": {
+            "resource": "mana",
+            "bp": 2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.patient",
+      "name": "Patient",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "while_ally_below": {
+            "bp": 5000,
+            "aura": "aura:trait.patient_haste"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:trait.patient_haste",
+      "name": "Patient",
+      "icon": "Spell_Nature_TimeStop",
+      "kind": "buff",
+      "scope": "combat",
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": 1000
+          }
+        }
+      ]
+    },
+    {
       "id": "aura:trait.brave",
       "name": "Brave",
       "kind": "hidden",

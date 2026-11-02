@@ -364,6 +364,12 @@ pub enum Modifier {
         resource: Resource,
         per_tick: i32,
     },
+    /// Passive refill and rage from hits of `resource` × `(10000 + bp) / 10000`
+    /// (`[COMBAT-042]`).
+    ResourceGain {
+        resource: Resource,
+        bp: i32,
+    },
     CostMod {
         #[serde(default)]
         ability_tag: Option<String>,
@@ -407,6 +413,12 @@ pub enum Modifier {
     },
     EncounterRateMod {
         bp: i32,
+    },
+    /// Holds `aura` on the holder while any ally (the holder too) is below
+    /// `bp` of its health (`[ABIL-028]`).
+    WhileAllyBelow {
+        bp: i32,
+        aura: AuraId,
     },
     Flag {
         flag: UnitFlag,
