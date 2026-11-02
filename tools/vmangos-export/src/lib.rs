@@ -1,5 +1,5 @@
 //! vmangos world dump to content JSON. Implements spec 09 §6.
-//! Tags: CONTENT-030, CONTENT-031, CONTENT-032, CONTENT-033, CONTENT-034.
+//! Tags: CONTENT-030, CONTENT-031, CONTENT-032, CONTENT-034.
 //!
 //! - [`dump`] reads the tables the exporter uses out of the `.sql` dump.
 //! - [`source`] is the list of those tables and the one patch filter.

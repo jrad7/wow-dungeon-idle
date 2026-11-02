@@ -1,5 +1,5 @@
 //! `generated/creatures/<dungeon>.json`: one `CreatureDef` per `creature_kits.json`
-//! entry. Implements spec 09 [CONTENT-033], [CONTENT-034], spec 13 [V1-003], ADR-0045.
+//! entry. Implements spec 09 [CONTENT-031], [CONTENT-034], spec 13 [V1-003], ADR-0045.
 //!
 //! The kit supplies `abilities`, `gambits`, `classification` and the dungeon. The dump
 //! supplies the rest, and `basic_attacks.json` the `basic_attack`. `loot` waits for
@@ -50,6 +50,7 @@ pub fn add_to_plan(
         .map(|row| Ok((row.int("entry")?, row)))
         .collect::<Result<_>>()?;
     let class_levels = ClassLevelStats::from_dump(dump)?;
+    let spawn_maps = spawn_maps(dump)?;
 
     // Across dungeons too: `Plan` only sees repeats within one file.
     let mut entry_of_id: BTreeMap<CreatureId, i64> = BTreeMap::new();
@@ -67,6 +68,16 @@ pub fn add_to_plan(
                 crate::source::TARGET_PATCH
             )
         })?;
+        // [V1-003] no spawn row at all is a summoned creature; any other must stand on
+        // its dungeon's map.
+        if let Some(maps) = spawn_maps.get(&kit.entry) {
+            ensure!(
+                maps.contains(&kit.dungeon.map_id()),
+                "creature_kits.json: entry {} is in {}, but spawns only on maps {maps:?}",
+                kit.entry,
+                kit.dungeon.slug()
+            );
+        }
         let creature = Creature::read(kit, *row, inputs, &class_levels)
             .with_context(|| format!("creature entry {}", kit.entry))?;
         if let Some(other) = entry_of_id.insert(creature.id.clone(), kit.entry) {
@@ -91,34 +102,36 @@ pub fn add_to_plan(
         plan.add(Section::Creatures, kit.dungeon, creature.into_json(kit)?)?;
     }
 
-    for (dungeon, entry) in spawned_entries(dump)? {
-        if !kit_entries.contains(&entry) {
-            let name = match templates.get(&entry) {
-                Some(row) => row.text("name")?.unwrap_or_default(),
-                None => "no creature_template row",
-            };
-            report.add(NO_KIT, format!("{}: {entry} {name}", dungeon.slug()));
+    for (entry, maps) in &spawn_maps {
+        if kit_entries.contains(entry) {
+            continue;
+        }
+        let name = match templates.get(entry) {
+            Some(row) => row.text("name")?.unwrap_or_default(),
+            None => "no creature_template row",
+        };
+        for dungeon in Dungeon::ALL {
+            if maps.contains(&dungeon.map_id()) {
+                report.add(NO_KIT, format!("{}: {entry} {name}", dungeon.slug()));
+            }
         }
     }
     Ok(())
 }
 
-/// Every creature named by a spawn on a dungeon's map, alternates included.
-fn spawned_entries(dump: &Dump) -> Result<BTreeSet<(Dungeon, i64)>> {
-    let mut spawned = BTreeSet::new();
+/// Every map each creature spawns on, alternates included.
+fn spawn_maps(dump: &Dump) -> Result<BTreeMap<i64, BTreeSet<i64>>> {
+    let mut maps: BTreeMap<i64, BTreeSet<i64>> = BTreeMap::new();
     for row in dump.table("creature")?.rows() {
         let map = row.int("map")?;
-        let Some(dungeon) = Dungeon::ALL.into_iter().find(|d| d.map_id() == map) else {
-            continue;
-        };
         for column in CREATURE_COLUMNS {
             let entry = row.int(column)?;
             if entry != 0 {
-                spawned.insert((dungeon, entry));
+                maps.entry(entry).or_default().insert(map);
             }
         }
     }
-    Ok(spawned)
+    Ok(maps)
 }
 
 /// What the dump and `basic_attacks.json` give one kit.

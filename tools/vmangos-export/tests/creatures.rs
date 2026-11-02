@@ -1,9 +1,10 @@
-//! The creature stage on the fixture dump. Spec 09 [CONTENT-033], [CONTENT-034], spec
+//! The creature stage on the fixture dump. Spec 09 [CONTENT-031], [CONTENT-034], spec
 //! 13 [V1-003], ADR-0045. `foundation.rs` checks the files byte for byte against
 //! `fixtures/expected/`; these tests pin what each input does.
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
 
 use idle_content::file::ContentFile;
 use idle_content::id::CreatureId;
@@ -56,7 +57,7 @@ fn creature(export: &Export, dungeon: Dungeon, id: &str) -> CreatureDef {
         .unwrap()
 }
 
-// [CONTENT-033] [V1-003] every field of one creature, read by the loader's own types.
+// [CONTENT-031] [V1-003] every field of one creature, read by the loader's own types.
 #[test]
 fn the_dump_supplies_the_numbers_and_the_kit_the_judgment() {
     let export = export_of(&sql(), &inputs()).unwrap();
@@ -81,7 +82,7 @@ fn the_dump_supplies_the_numbers_and_the_kit_the_judgment() {
     assert_eq!(def.loot, None, "task 2.2.6 adds it");
 }
 
-// [CONTENT-033] the kit's `id` replaces the name's; a caster has a mana pool; the
+// [CONTENT-031] the kit's `id` replaces the name's; a caster has a mana pool; the
 // display is the first non-zero column, with that column's scale.
 #[test]
 fn a_caster_with_a_kit_id_and_a_later_display() {
@@ -110,7 +111,7 @@ fn a_summoned_creature_with_no_spawn_is_exported() {
     assert!(def.abilities.is_empty(), "the kit lists none");
 }
 
-// [CONTENT-033] a spawned creature with no kit is listed, not exported. Alternates
+// [CONTENT-031] a spawned creature with no kit is listed, not exported. Alternates
 // count, and a row with no template says so. Spawns off the dungeon maps do not.
 #[test]
 fn a_spawned_creature_with_no_kit_is_reported_not_exported() {
@@ -180,7 +181,10 @@ fn with_kit(entry: i64, dungeon: &str, id: Option<&str>) -> Inputs {
     }
     kits["creatures"].as_array_mut().unwrap().push(kit);
 
-    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("kits_{entry}_{dungeon}"));
+    // One folder per call: tests run in parallel and can ask for the same kit.
+    static CALLS: AtomicU32 = AtomicU32::new(0);
+    let call = CALLS.fetch_add(1, Ordering::Relaxed);
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("kits_{call}"));
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join("creature_kits.json"), kits.to_string()).unwrap();
     fs::copy(
@@ -226,6 +230,35 @@ fn a_bad_kit_entry_is_an_error() {
         later.contains("entry 11520 has no creature_template"),
         "{later}"
     );
+}
+
+// [V1-003] a kit's dungeon must be a map its creature spawns on. Only a creature with no
+// spawn row anywhere is exempt: Mine Spider, spawned only in Westfall, was this mistake.
+#[test]
+fn a_kit_in_a_dungeon_its_creature_does_not_spawn_in_is_an_error() {
+    // Bazzalan spawns on 36 and 389.
+    let error = export_of(&sql(), &with_kit(11519, "wailing_caverns", None)).unwrap_err();
+    let error = format!("{error:#}");
+    assert!(error.contains("entry 11519"), "{error}");
+    assert!(error.contains("wailing_caverns"), "{error}");
+
+    // Spawned, but only off the dungeon maps.
+    let elsewhere = sql()
+        .replace("(2,11518,11519,0,", "(2,11518,0,0,")
+        .replace("(5,11519,0,0,0,0,36,", "(5,11517,0,0,0,0,36,")
+        .replace("(10,11519,0,0,0,0,389,", "(10,11517,0,0,0,0,389,")
+        .replace("(7,721,0,0,0,0,0,", "(7,11519,0,0,0,0,0,");
+    let error = export_of(&elsewhere, &with_kit(11519, "deadmines", None)).unwrap_err();
+    assert!(format!("{error:#}").contains("entry 11519"), "{error:#}");
+
+    // An alternate is a spawn: 11519 stands on map 43 only in spawn 6's third column.
+    let alternate = sql().replace("(6,3636,0,3637,0,3636,43,", "(6,3636,0,11519,0,3636,43,");
+    let export = export_of(&alternate, &with_kit(11519, "wailing_caverns", None)).unwrap();
+    creature(&export, Dungeon::WailingCaverns, "creature:bazzalan");
+
+    // Its own dungeon, either of the two.
+    let export = export_of(&sql(), &with_kit(11519, "deadmines", None)).unwrap();
+    creature(&export, Dungeon::Deadmines, "creature:bazzalan");
 }
 
 // [V1-003] a display id of 0 would ship an invisible creature.

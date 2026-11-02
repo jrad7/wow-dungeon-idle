@@ -46,7 +46,7 @@ Hand-authored inputs (ADR-0045, `[CONTENT-034]`):
 
 | File | Holds |
 |---|---|
-| `creature_kits.json` | `{ "creatures": [...] }`, the list of what is exported. Each has `entry`, `dungeon`, `classification`, `abilities` and `gambits`, and may have an `id`. Without one the id comes from the name: `Rhahk'Zor` is `creature:rhahkzor`, `Mr. Smite` is `creature:mr_smite`. Two creatures with one id stop the export until a kit gives one an `id`. Empty until task 2.3.1, because the placeholder defs still hold those ids (`[CONTENT-002]`) |
+| `creature_kits.json` | `{ "creatures": [...] }`, the list of what is exported. Each has `entry`, `dungeon`, `classification`, `abilities` and `gambits`, and may have an `id`. Without one the id comes from the name: `Rhahk'Zor` is `creature:rhahkzor`, `Mr. Smite` is `creature:mr_smite`. Two creatures with one id stop the export until a kit gives one an `id`. So does a kit in a dungeon whose map its creature does not spawn on, unless it has no spawn row anywhere (summoned, `[V1-003]`). Empty until task 2.3.1, because the placeholder defs still hold those ids (`[CONTENT-002]`) |
 | `basic_attacks.json` | `{ "by_damage_school": { "0": "ability:creature.melee" } }`. A creature in a school with no row stops the export |
 
 A stage adds its files to the `Plan` in `build_plan`:
