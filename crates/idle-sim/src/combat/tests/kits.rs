@@ -741,13 +741,15 @@ fn holy_priest_dispels_from_level_18() {
     }
 }
 
-// [ABIL-010] The rule's whole path in a fight: one cast takes the dispellable
-// debuff off the tank and leaves the other debuff on it.
+// [ABIL-010] [COMBAT-070] The rule's whole path in a fight: one cast takes the
+// dispellable debuff off the tank and leaves the other debuff on it. The other
+// is the older, so it is the one `max: 1` would take were the shipped filter not
+// to skip it.
 #[test]
 fn dispel_magic_takes_off_the_debuff_it_fired_on() {
     let mut w = dispel_world();
-    debuff(&mut w, TANK, IMMOLATE);
     debuff(&mut w, TANK, SUNDER);
+    debuff(&mut w, TANK, IMMOLATE);
     let (immolate, sunder) = (aura(&w.db, IMMOLATE), aura(&w.db, SUNDER));
     let holds = |w: &World, a| {
         w.combat
