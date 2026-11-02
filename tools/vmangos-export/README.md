@@ -1,0 +1,40 @@
+# vmangos-export
+
+Turns the pinned vmangos world dump into `content/base/generated/`. Owning spec:
+[`09-content-data.md` §6](../../../planning/specs/09-content-data.md). The snapshot,
+its checksums and how the dump's rows are versioned are in [`SOURCE.md`](SOURCE.md).
+
+```bash
+just export                # regenerate content/base/generated/
+just export-check          # fail if generated/ differs from the dump's export
+```
+
+Both take the dump's path as an argument, because `data/` is per-checkout: from a
+task worktree, `just export ../../../data/vmangos/mysql-dump/mangos.sql`. They check
+the dump's sha256 against the pin first, then run:
+
+```bash
+vmangos-export --dump <mangos.sql> --pack <dir> [--check]
+```
+
+Neither recipe is part of `just check` or `just ci`: CI has no dump
+([TEST-072]). The tests run on `fixtures/` and need no dump.
+
+| Module | Holds |
+|---|---|
+| `source` | the tables read and the 1.12.1 patch filter, the only place that knows it |
+| `dump` | the `mysqldump` reader: unknown formats and misspelled columns are errors |
+| `decimal` | decimal text to integers, with no float in between |
+| `json` | canonical JSON: sorted by id, 2-space, keys in the order given |
+| `output` | the planned files, and the only code that writes |
+
+The exporter's guarantees:
+
+- **Deterministic** (`[CONTENT-030]`): two runs on one dump are byte-identical. A
+  stage only adds to a `Plan`, and floats and hash maps are banned in `clippy.toml`.
+- **Writes only under `generated/`** (`[CONTENT-031]`): a path is built from two enums,
+  so no value in the dump can reach one, and symlinks are refused. A re-run deletes
+  `.json` files it did not produce and leaves other files alone.
+
+`build_plan` has no stages yet: `just export` reads and filters the dump, reports
+row counts and writes nothing until task 2.1.2 adds spawns.

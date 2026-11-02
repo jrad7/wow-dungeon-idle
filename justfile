@@ -10,6 +10,9 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 sim_crates := "-p idle-content -p idle-sim"
 wasm_target := "wasm32-unknown-unknown"
+vmangos_dump := "data/vmangos/mysql-dump/mangos.sql"
+# The world dump's pin, from tools/vmangos-export/SOURCE.md.
+vmangos_dump_sha256 := "b93a49c17904bd544e325fd9556e4e24da2ba7e9b052bce886bcf1d63ed69556"
 
 default:
     @just --list
@@ -155,6 +158,19 @@ balance-check *args:
     cargo run -q --release -p idle-headless -- balance-check {{args}}
 
 # --- manual -----------------------------------------------------------------
+
+# [CONTENT-030] [CONTENT-031] regenerate content/base/generated/ from the pinned
+# vmangos dump (tools/vmangos-export/SOURCE.md). Not in `just ci`: CI has no dump
+# ([TEST-072]). data/ is per-checkout, so a task worktree passes the main checkout's.
+export dump=vmangos_dump: (_dump-pinned dump)
+    cargo run -q -p vmangos-export -- --dump {{dump}} --pack content/base
+
+# Fail if content/base/generated/ differs from what the pinned dump exports.
+export-check dump=vmangos_dump: (_dump-pinned dump)
+    cargo run -q -p vmangos-export -- --dump {{dump}} --pack content/base --check
+
+_dump-pinned dump:
+    @echo "{{vmangos_dump_sha256}}  {{dump}}" | sha256sum --check --quiet
 
 # Headless runs to eyeball sim behavior (docs/DEVELOPMENT.md §2).
 sim-smoke:

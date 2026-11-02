@@ -46,7 +46,9 @@ No database server is involved. `data/` is per-checkout, so a task worktree
 points the exporter at the main checkout's copy.
 
 Moving to a newer snapshot is a deliberate change: download it, replace every
-value in the pin above, re-export, and review the diff under `generated/`.
+value in the pin above and the `vmangos_dump_sha256` in the `justfile` (`just export`
+and `just export-check` refuse any other dump), re-export, and review the diff under
+`generated/`.
 
 ## Tables read
 

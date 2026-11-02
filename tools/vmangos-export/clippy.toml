@@ -1,0 +1,8 @@
+# The exporter's output must not depend on float rounding (spec 09 [CONTENT-030]):
+# decimals in the dump are parsed to integers by `decimal`, or kept as source text.
+disallowed-types = [
+    { path = "f32", reason = "parse decimals with crate::decimal; output must not depend on float rounding [CONTENT-030]" },
+    { path = "f64", reason = "parse decimals with crate::decimal; output must not depend on float rounding [CONTENT-030]" },
+    { path = "std::collections::HashMap", reason = "hash order is nondeterministic; use BTreeMap [CONTENT-030]" },
+    { path = "std::collections::HashSet", reason = "hash order is nondeterministic; use BTreeSet [CONTENT-030]" },
+]

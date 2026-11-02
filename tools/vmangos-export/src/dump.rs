@@ -1,0 +1,487 @@
+//! Reads the listed tables out of a `mysqldump` file, with no database server.
+//! Implements spec 09 §6. The format it expects is in SOURCE.md: extended
+//! `INSERT INTO` statements, one per line, and strings with backslash escapes.
+//! Anything else in a listed table is an error, so a changed dump cannot lose
+//! rows quietly.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use anyhow::{Context, Result, anyhow, bail};
+
+use crate::decimal;
+use crate::source::{PatchFilter, TARGET_PATCH, TableSpec};
+
+/// One value as the dump wrote it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Value {
+    Null,
+    Text(String),
+    /// Unquoted, kept as source text until a reader asks for an integer.
+    Number(String),
+}
+
+/// A table after the patch filter, with rows in dump order, except that
+/// [`PatchFilter::HighestPatch`] tables are in key order.
+#[derive(Debug)]
+pub struct Table {
+    pub name: String,
+    columns: BTreeMap<String, usize>,
+    rows: Vec<Vec<Value>>,
+    /// Rows in the dump, before the patch filter.
+    pub rows_read: usize,
+}
+
+/// One row, read by column name. An unknown column is an error, so a misspelled
+/// name cannot read as NULL.
+#[derive(Clone, Copy, Debug)]
+pub struct Row<'a> {
+    table: &'a Table,
+    values: &'a [Value],
+}
+
+impl Table {
+    fn new(name: &str, columns: Vec<String>) -> Self {
+        Self {
+            name: name.to_owned(),
+            columns: columns
+                .into_iter()
+                .enumerate()
+                .map(|(i, c)| (c, i))
+                .collect(),
+            rows: Vec::new(),
+            rows_read: 0,
+        }
+    }
+
+    pub fn len(&self) -> usize {
+        self.rows.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.rows.is_empty()
+    }
+
+    pub fn rows(&self) -> impl Iterator<Item = Row<'_>> {
+        self.rows.iter().map(|values| Row {
+            table: self,
+            values,
+        })
+    }
+
+    fn column(&self, name: &str) -> Result<usize> {
+        self.columns
+            .get(name)
+            .copied()
+            .ok_or_else(|| anyhow!("table `{}` has no column `{name}`", self.name))
+    }
+
+    /// The row's integer in `column`, for the filter.
+    fn int_at(&self, values: &[Value], column: &str) -> Result<i64> {
+        Row {
+            table: self,
+            values,
+        }
+        .int(column)
+    }
+}
+
+impl<'a> Row<'a> {
+    pub fn value(&self, column: &str) -> Result<&'a Value> {
+        Ok(&self.values[self.table.column(column)?])
+    }
+
+    fn number(&self, column: &str) -> Result<&'a str> {
+        match self.value(column)? {
+            Value::Number(text) => Ok(text),
+            other => bail!(
+                "`{}`.`{column}` is not a number: {other:?}",
+                self.table.name
+            ),
+        }
+    }
+
+    pub fn int(&self, column: &str) -> Result<i64> {
+        decimal::integer(self.number(column)?)
+            .with_context(|| format!("`{}`.`{column}`", self.table.name))
+    }
+
+    /// The column's decimal × 10^`places`, see [`decimal::scaled`].
+    pub fn scaled(&self, column: &str, places: usize) -> Result<i64> {
+        decimal::scaled(self.number(column)?, places)
+            .with_context(|| format!("`{}`.`{column}`", self.table.name))
+    }
+
+    /// The column's number exactly as the dump printed it.
+    pub fn number_text(&self, column: &str) -> Result<&'a str> {
+        self.number(column)
+    }
+
+    /// The column's string; NULL reads as absent.
+    pub fn text(&self, column: &str) -> Result<Option<&'a str>> {
+        match self.value(column)? {
+            Value::Text(text) => Ok(Some(text)),
+            Value::Null => Ok(None),
+            Value::Number(text) => {
+                bail!("`{}`.`{column}` is not a string: {text}", self.table.name)
+            }
+        }
+    }
+}
+
+/// The filtered tables of one dump.
+#[derive(Debug)]
+pub struct Dump {
+    tables: BTreeMap<String, Table>,
+}
+
+impl Dump {
+    pub fn table(&self, name: &str) -> Result<&Table> {
+        self.tables
+            .get(name)
+            .ok_or_else(|| anyhow!("table `{name}` was not read from the dump"))
+    }
+
+    pub fn tables(&self) -> impl Iterator<Item = &Table> {
+        self.tables.values()
+    }
+
+    pub fn read_file(path: &Path, specs: &[TableSpec]) -> Result<Self> {
+        let text = std::fs::read_to_string(path)
+            .with_context(|| format!("reading dump {}", path.display()))?;
+        Self::parse(&text, specs).with_context(|| format!("in dump {}", path.display()))
+    }
+
+    /// Reads every table in `specs`. Each must have a `CREATE TABLE` before its
+    /// rows; other tables are skipped without looking inside them.
+    pub fn parse(text: &str, specs: &[TableSpec]) -> Result<Self> {
+        let spec_of = |name: &str| specs.iter().find(|s| s.name == name);
+        let mut tables: BTreeMap<String, Table> = BTreeMap::new();
+        let mut lines = text.lines().enumerate();
+        while let Some((index, line)) = lines.next() {
+            let line_no = index + 1;
+            if let Some(rest) = line.strip_prefix("CREATE TABLE `") {
+                let name = rest.split('`').next().unwrap_or_default();
+                let Some(spec) = spec_of(name) else { continue };
+                let mut columns = Vec::new();
+                loop {
+                    let (_, column) = lines
+                        .next()
+                        .ok_or_else(|| anyhow!("line {line_no}: `{name}` definition never ends"))?;
+                    if column.starts_with(')') {
+                        break;
+                    }
+                    if let Some(rest) = column.strip_prefix("  `") {
+                        columns.push(rest.split('`').next().unwrap_or_default().to_owned());
+                    }
+                }
+                let table = Table::new(name, columns);
+                check_filter_columns(&table, spec.filter)?;
+                if tables.insert(name.to_owned(), table).is_some() {
+                    bail!("line {line_no}: `{name}` is defined twice");
+                }
+            } else if let Some(rest) = line.strip_prefix("INSERT INTO `") {
+                let Some((name, values)) = rest.split_once('`') else {
+                    bail!("line {line_no}: malformed INSERT");
+                };
+                if spec_of(name).is_none() {
+                    continue;
+                }
+                let table = tables.get_mut(name).ok_or_else(|| {
+                    anyhow!("line {line_no}: rows for `{name}` before its CREATE")
+                })?;
+                parse_insert(values, table)
+                    .with_context(|| format!("line {line_no}, table `{name}`"))?;
+            }
+        }
+        for spec in specs {
+            let table = tables
+                .get_mut(spec.name)
+                .ok_or_else(|| anyhow!("table `{}` is not in the dump", spec.name))?;
+            table.rows_read = table.rows.len();
+            apply_filter(table, spec.filter)?;
+        }
+        Ok(Self { tables })
+    }
+}
+
+fn check_filter_columns(table: &Table, filter: PatchFilter) -> Result<()> {
+    match filter {
+        PatchFilter::None => {}
+        PatchFilter::HighestPatch { key } => {
+            table.column(key)?;
+            table.column("patch")?;
+        }
+        PatchFilter::PatchRange => {
+            table.column("patch_min")?;
+            table.column("patch_max")?;
+        }
+    }
+    Ok(())
+}
+
+/// [CONTENT-030]: the result does not depend on row order in the dump.
+fn apply_filter(table: &mut Table, filter: PatchFilter) -> Result<()> {
+    let rows = std::mem::take(&mut table.rows);
+    let mut kept = Vec::with_capacity(rows.len());
+    match filter {
+        PatchFilter::None => kept = rows,
+        PatchFilter::PatchRange => {
+            for row in rows {
+                let min = table.int_at(&row, "patch_min")?;
+                let max = table.int_at(&row, "patch_max")?;
+                if min <= TARGET_PATCH && TARGET_PATCH <= max {
+                    kept.push(row);
+                }
+            }
+        }
+        PatchFilter::HighestPatch { key } => {
+            let mut best: BTreeMap<i64, (i64, Vec<Value>)> = BTreeMap::new();
+            for row in rows {
+                let patch = table.int_at(&row, "patch")?;
+                if patch > TARGET_PATCH {
+                    continue;
+                }
+                let entry = table.int_at(&row, key)?;
+                match best.get(&entry) {
+                    Some((held, _)) if *held == patch => {
+                        bail!("`{}` has two rows for ({entry}, {patch})", table.name)
+                    }
+                    Some((held, _)) if *held > patch => {}
+                    _ => {
+                        best.insert(entry, (patch, row));
+                    }
+                }
+            }
+            kept.extend(best.into_values().map(|(_, row)| row));
+        }
+    }
+    table.rows = kept;
+    Ok(())
+}
+
+/// Parses ` VALUES (...),(...);` into `table`.
+fn parse_insert(statement: &str, table: &mut Table) -> Result<()> {
+    let body = statement
+        .strip_prefix(" VALUES ")
+        .ok_or_else(|| anyhow!("expected ` VALUES `, as written without a column list"))?;
+    let mut cursor = Cursor { text: body, at: 0 };
+    loop {
+        cursor.expect(b'(')?;
+        let mut row = Vec::with_capacity(table.columns.len());
+        loop {
+            row.push(cursor.value()?);
+            match cursor.next_byte()? {
+                b',' => {}
+                b')' => break,
+                other => bail!("unexpected {:?} at byte {}", char::from(other), cursor.at),
+            }
+        }
+        if row.len() != table.columns.len() {
+            bail!(
+                "a row has {} values, the table has {} columns",
+                row.len(),
+                table.columns.len()
+            );
+        }
+        table.rows.push(row);
+        match cursor.next_byte()? {
+            b',' => {}
+            b';' => break,
+            other => bail!("unexpected {:?} at byte {}", char::from(other), cursor.at),
+        }
+    }
+    if cursor.at != body.len() {
+        bail!("text after the statement's `;`");
+    }
+    Ok(())
+}
+
+struct Cursor<'a> {
+    text: &'a str,
+    at: usize,
+}
+
+impl<'a> Cursor<'a> {
+    fn next_byte(&mut self) -> Result<u8> {
+        let byte = *self
+            .text
+            .as_bytes()
+            .get(self.at)
+            .ok_or_else(|| anyhow!("statement ends early, at byte {}", self.at))?;
+        self.at += 1;
+        Ok(byte)
+    }
+
+    fn expect(&mut self, wanted: u8) -> Result<()> {
+        let byte = self.next_byte()?;
+        if byte != wanted {
+            bail!(
+                "expected {:?}, found {:?} at byte {}",
+                char::from(wanted),
+                char::from(byte),
+                self.at
+            );
+        }
+        Ok(())
+    }
+
+    fn value(&mut self) -> Result<Value> {
+        if self.text.as_bytes().get(self.at) == Some(&b'\'') {
+            self.at += 1;
+            return self.string().map(Value::Text);
+        }
+        let rest = &self.text[self.at..];
+        let end = rest
+            .find([',', ')'])
+            .ok_or_else(|| anyhow!("statement ends inside a value, at byte {}", self.at))?;
+        self.at += end;
+        Ok(match &rest[..end] {
+            "NULL" => Value::Null,
+            token => Value::Number(token.to_owned()),
+        })
+    }
+
+    /// The opening quote is already consumed. Escapes are the ones `mysqldump`
+    /// writes; another one means a format this reader was not checked against.
+    fn string(&mut self) -> Result<String> {
+        let mut out = String::new();
+        loop {
+            let rest = &self.text[self.at..];
+            let stop = rest
+                .find(['\'', '\\'])
+                .ok_or_else(|| anyhow!("unterminated string starting near byte {}", self.at))?;
+            out.push_str(&rest[..stop]);
+            self.at += stop;
+            match self.next_byte()? {
+                b'\\' => out.push(match self.next_byte()? {
+                    b'\\' => '\\',
+                    b'\'' => '\'',
+                    b'"' => '"',
+                    b'n' => '\n',
+                    b'r' => '\r',
+                    b't' => '\t',
+                    b'0' => '\0',
+                    b'b' => '\u{8}',
+                    b'Z' => '\u{1a}',
+                    other => bail!("unknown string escape \\{}", char::from(other)),
+                }),
+                _ if self.text.as_bytes().get(self.at) == Some(&b'\'') => {
+                    self.at += 1;
+                    out.push('\'');
+                }
+                _ => return Ok(out),
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const THINGS: &[TableSpec] = &[TableSpec {
+        name: "things",
+        filter: PatchFilter::None,
+    }];
+
+    fn things(rows: &str) -> Result<Dump> {
+        let text = format!(
+            "CREATE TABLE `things` (\n  `a` int,\n  `b` text,\n  KEY `k` (`a`)\n) ENGINE=x;\n\
+             INSERT INTO `things` VALUES {rows};\n"
+        );
+        Dump::parse(&text, THINGS)
+    }
+
+    #[test]
+    fn strings_keep_every_escape_and_structural_character() {
+        let dump = things(r#"(1,'it\'s, (a) \\ "q" \"x\" \n\t\r\0\b\Z ok''d;')"#).unwrap();
+        let table = dump.table("things").unwrap();
+        let row = table.rows().next().unwrap();
+        assert_eq!(
+            row.text("b").unwrap(),
+            Some("it's, (a) \\ \"q\" \"x\" \n\t\r\0\u{8}\u{1a} ok'd;")
+        );
+    }
+
+    #[test]
+    fn null_negative_and_decimal_values_are_told_apart() {
+        let dump = things("(-3,NULL),(2.50,'')").unwrap();
+        let table = dump.table("things").unwrap();
+        let rows: Vec<_> = table.rows().collect();
+        assert_eq!(rows[0].int("a").unwrap(), -3);
+        assert_eq!(rows[0].text("b").unwrap(), None);
+        assert_eq!(rows[1].scaled("a", 2).unwrap(), 250);
+        assert_eq!(rows[1].number_text("a").unwrap(), "2.50");
+        assert_eq!(rows[1].text("b").unwrap(), Some(""));
+    }
+
+    #[test]
+    fn an_unknown_column_is_an_error_not_a_null() {
+        let dump = things("(1,'x')").unwrap();
+        let table = dump.table("things").unwrap();
+        assert!(table.rows().next().unwrap().value("c").is_err());
+    }
+
+    #[test]
+    fn malformed_rows_are_errors() {
+        for bad in [
+            "(1)",
+            "(1,'x',2)",
+            "(1,'x'",
+            "(1,'x)",
+            r"(1,'\q')",
+            "(1,'x') (2,'y')",
+        ] {
+            assert!(things(bad).is_err(), "{bad} should not parse");
+        }
+        let trailing = "CREATE TABLE `things` (\n  `a` int\n) x;\n\
+                        INSERT INTO `things` VALUES (1); junk\n";
+        assert!(Dump::parse(trailing, THINGS).is_err());
+    }
+
+    #[test]
+    fn a_listed_table_must_be_defined_before_its_rows() {
+        assert!(Dump::parse("", THINGS).is_err());
+        assert!(Dump::parse("INSERT INTO `things` VALUES (1);\n", THINGS).is_err());
+    }
+
+    #[test]
+    fn an_insert_with_a_column_list_is_refused() {
+        let text = "CREATE TABLE `things` (\n  `a` int\n) x;\n\
+                    INSERT INTO `things` (`a`) VALUES (1);\n";
+        assert!(Dump::parse(text, THINGS).is_err());
+    }
+
+    #[test]
+    fn other_tables_are_skipped_unread() {
+        let text = "CREATE TABLE `other` (\n  `a` int\n) x;\n\
+                    INSERT INTO `other` VALUES (this is not parsed;\n\
+                    CREATE TABLE `things` (\n  `a` int\n) x;\n\
+                    INSERT INTO `things` VALUES (1),(2);\n\
+                    INSERT INTO `things` VALUES (3);\n";
+        let dump = Dump::parse(text, THINGS).unwrap();
+        assert_eq!(dump.table("things").unwrap().len(), 3);
+        assert!(dump.table("other").is_err());
+    }
+
+    #[test]
+    fn a_filter_column_missing_from_the_definition_is_an_error() {
+        let spec = [TableSpec {
+            name: "things",
+            filter: PatchFilter::PatchRange,
+        }];
+        assert!(Dump::parse("CREATE TABLE `things` (\n  `a` int\n) x;\n", &spec).is_err());
+    }
+
+    #[test]
+    fn highest_patch_refuses_a_duplicate_version() {
+        let spec = [TableSpec {
+            name: "things",
+            filter: PatchFilter::HighestPatch { key: "entry" },
+        }];
+        let text = "CREATE TABLE `things` (\n  `entry` int,\n  `patch` int\n) x;\n\
+                    INSERT INTO `things` VALUES (1,3),(1,3);\n";
+        assert!(Dump::parse(text, &spec).is_err());
+    }
+}
