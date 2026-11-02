@@ -65,6 +65,28 @@
       ]
     },
     {
+      "id": "aura:test.leak",
+      "name": "Leak",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "modifiers": [
+        { "resource_regen": { "resource": "mana", "per_tick": -5 } }
+      ]
+    },
+    {
+      "id": "aura:test.no_gain",
+      "name": "No Gain",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "modifiers": [
+        { "resource_gain": { "resource": "rage", "bp": -10000 } },
+        { "resource_gain": { "resource": "mana", "bp": -10000 } },
+        { "resource_gain": { "resource": "mana", "bp": -10000 } }
+      ]
+    },
+    {
       "id": "aura:test.spring",
       "name": "Spring",
       "kind": "buff",

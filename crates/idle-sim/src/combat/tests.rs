@@ -946,6 +946,62 @@ fn bloodthirsty_gains_a_fifth_more_rage_from_hits() {
     assert_eq!(run(&["trait:bloodthirsty"]), [23, 39, 100]);
 }
 
+// [COMBAT-042] The scale floors at nothing however far below -100% the sum goes,
+// and a net drain is not scaled: Meditative's +20% is on the refill only.
+#[test]
+fn resource_gain_floors_at_nothing_and_leaves_a_drain_alone() {
+    let run = |traits: &[&str], auras: &[&str], start: u32| {
+        let mut w = World::new(7);
+        let db = w.db.clone();
+        let priest = attacks_only(member(&db, "spec:priest.holy", 13, auras));
+        w.start(&[with_traits(&db, priest, traits)], "pack:test.dummy");
+        w.combat.unit_mut(UnitId(0)).unwrap().resource = start;
+        w.run_to(149);
+        (
+            i64::from(w.unit(0).resource),
+            w.unit(0).regen_carry,
+            i64::from(w.unit(0).stats.resource_max),
+        )
+    };
+    let (none, carry, max) = run(&[], &["aura:test.no_gain"], 0);
+    assert_eq!(
+        (none, carry),
+        (0, 0),
+        "-200% gives nothing and carries nothing"
+    );
+    let start = u32::try_from(max / 2).unwrap();
+    let held = run(&[], &["aura:test.no_gain", "aura:test.spring"], start).0;
+    assert_eq!(held, max / 2, "nothing, not a drain");
+    let refill = 49 * max * 10;
+    let plain = run(&[], &["aura:test.leak"], start).0;
+    assert_eq!(plain, max / 2 + refill / 10_000 - 49 * 5);
+    let scaled = run(&["trait:meditative"], &["aura:test.leak"], start).0;
+    assert_eq!(scaled, max / 2 + refill * 12 / 10 / 10_000 - 49 * 5);
+}
+
+// [COMBAT-042] With ADR-0014: Bloodthirsty keeps the floor of 1 on a small hit,
+// and a gain of -100% is a rate of 0, which gives 0.
+#[test]
+fn resource_gain_keeps_the_rules_of_rage() {
+    let run = |traits: &[&str], auras: &[&str]| {
+        let mut w = World::new(7);
+        let db = w.db.clone();
+        let tank = attacks_only(member(&db, "spec:warrior.protection", 1, auras));
+        w.start(&[with_traits(&db, tank, traits)], "pack:test.dummy");
+        w.combat.unit_mut(UnitId(1)).unwrap().level = 60;
+        let mut got = Vec::new();
+        for (source, target) in [(1, 0), (0, 1)] {
+            w.combat.unit_mut(UnitId(0)).unwrap().level = 60;
+            w.combat.unit_mut(UnitId(0)).unwrap().resource = 0;
+            resources::rage_from_damage(&mut w.ctx(), UnitId(source), UnitId(target), 1);
+            got.push(w.unit(0).resource);
+        }
+        got
+    };
+    assert_eq!(run(&["trait:bloodthirsty"], &[]), [1, 1]);
+    assert_eq!(run(&[], &["aura:test.no_gain"]), [0, 0]);
+}
+
 // [ABIL-028] `trait:patient`: haste +10% while any ally is below 50%, itself
 // too, and not at exactly 50%. The aura comes and goes once per crossing.
 #[test]
@@ -1025,6 +1081,88 @@ fn patient_ignores_the_dead() {
     kill(&mut w, 0, None);
     w.run_to(107);
     assert!(!held(&w), "death clears combat auras");
+}
+
+/// Runs one effect, written as JSON, with `target` as its caster and target.
+fn run_effect(w: &mut World, json: &str, target: u32) {
+    let effect: idle_content::Effect = serde_json::from_str(json).unwrap();
+    let scope = crate::abilities::effects::Scope {
+        caster: UnitId(target),
+        targets: vec![UnitId(target)],
+        attacker: None,
+        school: School::Physical,
+        depth: 0,
+        nesting: 0,
+        power: None,
+        stacks: 1,
+    };
+    crate::abilities::effects::execute_all(&mut w.ctx(), &[effect], &scope).unwrap();
+}
+
+// [ABIL-028] A fled ally is not an ally below. A holder that flees is out of
+// the state's reach: it keeps the aura, inert, and the fight's end takes it
+// off like any other, so nothing reaches the next fight.
+#[test]
+fn patient_ignores_a_fled_ally_and_a_fled_holder_loses_it_at_the_end() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let tank = with_traits(&db, warrior(&db, &[]), &["trait:patient"]);
+    w.start(
+        &[tank, warrior(&db, &[]), warrior(&db, &[])],
+        "pack:test.dummy",
+    );
+    let base = w.unit(0).stats.haste_bp;
+    let haste = aura(&db, "aura:trait.patient_haste");
+    let held = |w: &World| w.unit(0).auras.iter().any(|a| a.def == haste);
+    set_hp_bp(&mut w, 1, 1000);
+    w.run_to(102);
+    assert!(held(&w));
+    run_effect(&mut w, r#"{ "flee": {} }"#, 1);
+    w.run_to(104);
+    assert!(!held(&w), "ally 1 fled, nobody in the fight is below");
+    set_hp_bp(&mut w, 2, 1000);
+    w.run_to(105);
+    assert!(held(&w));
+    run_effect(&mut w, r#"{ "flee": {} }"#, 0);
+    set_hp_bp(&mut w, 2, 10_000);
+    w.run_to(107);
+    assert!(held(&w), "a fled holder is not worked out");
+    assert_eq!(w.unit(0).stats.haste_bp, base + 1000);
+    for i in 3..w.combat.units.len() {
+        kill(&mut w, u32::try_from(i).unwrap(), None);
+    }
+    assert_eq!(run_to_end(&mut w, 10), super::unit::FightResult::Victory);
+    assert!(!held(&w), "the fight's end strips it");
+    assert_eq!(w.unit(0).stats.haste_bp, base);
+}
+
+// [ABIL-028] [ABIL-023] Death takes the held aura but not the permanent one that
+// holds it, so a raised holder takes the state up again, and a raised ally below
+// `bp` counts. No shipped ability raises mid-fight; `Effect::Resurrect` can.
+#[test]
+fn patient_counts_a_raised_ally_and_a_raised_holder_takes_it_up() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let tank = with_traits(&db, warrior(&db, &[]), &["trait:patient"]);
+    w.start(
+        &[tank, warrior(&db, &[]), warrior(&db, &[])],
+        "pack:test.dummy",
+    );
+    let haste = aura(&db, "aura:trait.patient_haste");
+    let held = |w: &World| w.unit(0).auras.iter().any(|a| a.def == haste);
+    let raise = r#"{ "resurrect": { "hp_bp": 3000, "resource_bp": 0 } }"#;
+    kill(&mut w, 1, None);
+    w.run_to(102);
+    assert!(!held(&w), "the dead are not below");
+    run_effect(&mut w, raise, 1);
+    w.run_to(103);
+    assert!(held(&w), "raised at 30%");
+    kill(&mut w, 0, None);
+    w.run_to(104);
+    assert!(!held(&w), "death clears it");
+    run_effect(&mut w, raise, 0);
+    w.run_to(105);
+    assert!(held(&w), "raised, and its permanent aura holds it again");
 }
 
 // [ABIL-028] The state reaches the turn order: at +10% haste the holder fills

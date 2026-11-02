@@ -51,8 +51,8 @@ const GOLDENS: &[(&str, &str)] = &[
         "rfc_invite_seed1",
         include_str!("golden/rfc_invite_seed1.json"),
     ),
-    // Auto-pick off; the game pauses at the first boon pick (tick 481)
-    // for the rest of the 1000 ticks.
+    // Auto-pick off; the game pauses at the first boon pick for the rest of
+    // the 1000 ticks.
     (
         "rfc_pause_seed1",
         include_str!("golden/rfc_pause_seed1.json"),

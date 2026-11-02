@@ -5,7 +5,7 @@ use idle_content::id::{ClassId, DungeonId, RaceId, SpecId};
 use serde_json::{Value, json};
 
 use super::*;
-use crate::combat::unit::GambitSource;
+use crate::combat::unit::{GambitSource, Team};
 use crate::commands::Command;
 use crate::events::{Event, EventKind};
 use crate::state::{Appearance, HeroId, Phase, RunOutcome, RunPhase, Tick};
@@ -206,6 +206,15 @@ fn a_mid_fight_load_keeps_a_while_ally_below_state() {
     let mut b = decode(content(), &bytes).expect("loads").game;
     assert!(holds(&b), "the save carries it");
     assert!(b.drain_events().is_empty());
+    // A copy loaded with everyone healed drops it on its next tick, at the
+    // state's step, before anyone acts.
+    let mut healed = decode(content(), &bytes).expect("loads").game;
+    let c = healed.state.run.as_mut().unwrap().combat.as_mut().unwrap();
+    for u in c.units.iter_mut().filter(|u| u.team == Team::Party) {
+        u.hp = u.hp_max();
+    }
+    healed.tick();
+    assert!(!holds(&healed), "nobody is below any more");
     for _ in 0..300 {
         a.tick();
         b.tick();
