@@ -214,7 +214,14 @@ Put this in the PR/commit notes when relevant:
   rustup installs it on first `cargo` call. `just test-wasm` also needs
   Node ≥ 20 (its WASI runs the determinism test as wasm). Also needed: `cargo install --locked just
   cargo-deny`. `wasm-bindgen-cli` joins when the browser build starts
-  (Phase 4).
+  (Phase 3, task 3.4.1).
+- System packages for the Bevy and wenilla crates (Ubuntu 22.04; the Phase 3
+  spike onward, not needed for the sim crates): `sudo apt-get install -y
+  pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev`.
+  Also a C compiler, and Mesa's Vulkan drivers to render, both already on this host.
+- wenilla: a clone of our fork at `~/wow-dungeon-idle/wenilla`, branch `idle`,
+  outside this repo. Its pin, patches and upstream merges are in
+  `crates/idle-render-wenilla/WENILLA.md`.
 - Client data: `/mnt/h/WOW-IDLE` (1.12.1 build 5875, stock MPQs). The
   `data/` export is produced by `tools/asset-manifest` + an extraction step
   documented in spec 09/10 when Phase 3 begins.
