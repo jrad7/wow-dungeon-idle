@@ -34,6 +34,10 @@ pub const STAT_DROPPED: &str = "Item stat dropped";
 pub const EQUIP_SPELL_UNMAPPED: &str = "Item equip spell unmapped";
 /// Report list: a use or on-hit spell, which the export does not take (spec 08 §3.4).
 pub const SPELL_NOT_EXPORTED: &str = "Item spell not exported";
+/// Report list: set membership, as `ItemDef` has no set bonuses.
+pub const SET_DROPPED: &str = "Item set dropped";
+/// Report list: a carry limit (`max_count`), as `ItemDef` has no field for one.
+pub const CARRY_LIMIT_DROPPED: &str = "Item carry limit dropped";
 
 /// vmangos `allowable_class` bits, in the order a `class_mask` lists them.
 const CLASS_BITS: [(i64, &str); 9] = [
@@ -130,6 +134,17 @@ pub fn add_to_plan(
             }
             if row.int("allowable_race")? != -1 {
                 report.add(RACE_DROPPED, format!("{entry} {name}"));
+            }
+            let set = row.int("set_id")?;
+            if set != 0 {
+                report.add(SET_DROPPED, format!("{entry} {name}: set {set}"));
+            }
+            let carry_limit = row.int("max_count")?;
+            if carry_limit != 0 {
+                report.add(
+                    CARRY_LIMIT_DROPPED,
+                    format!("{entry} {name}: {carry_limit}"),
+                );
             }
             for stat in item.dropped {
                 report.add(STAT_DROPPED, format!("{entry} {name}: {stat}"));

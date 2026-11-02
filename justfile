@@ -159,15 +159,15 @@ balance-check *args:
 
 # --- manual -----------------------------------------------------------------
 
-# [CONTENT-030] [CONTENT-031] regenerate content/base/generated/ from the pinned
+# [CONTENT-030] [CONTENT-031] regenerate content/base/generated/ and the report from the pinned
 # vmangos dump (tools/vmangos-export/SOURCE.md). Not in `just ci`: CI has no dump
 # ([TEST-072]). data/ is per-checkout, so a task worktree passes the main checkout's.
 export dump=vmangos_dump: (_dump-pinned dump)
-    cargo run -q -p vmangos-export -- --dump {{dump}} --inputs tools/vmangos-export --pack content/base
+    cargo run -q -p vmangos-export -- --dump {{dump}} --inputs tools/vmangos-export --pack content/base --report tools/vmangos-export/export_report.txt
 
-# Fail if content/base/generated/ differs from what the pinned dump exports.
+# Fail if content/base/generated/ or the report differs from what the pinned dump exports.
 export-check dump=vmangos_dump: (_dump-pinned dump)
-    cargo run -q -p vmangos-export -- --dump {{dump}} --inputs tools/vmangos-export --pack content/base --check
+    cargo run -q -p vmangos-export -- --dump {{dump}} --inputs tools/vmangos-export --pack content/base --report tools/vmangos-export/export_report.txt --check
 
 _dump-pinned dump:
     @echo "{{vmangos_dump_sha256}}  {{dump}}" | sha256sum --check --quiet

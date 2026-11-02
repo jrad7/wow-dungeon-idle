@@ -1,0 +1,121 @@
+Rows read, and at patch 10:
+  creature: 8, 6
+  creature_classlevelstats: 5, 5
+  creature_loot_template: 17, 16
+  creature_template: 8, 4
+  item_display_info: 10, 10
+  item_template: 66, 64
+  reference_loot_template: 81, 81
+Items exported:
+  creatures/deadmines.json: 1
+  creatures/ragefire_chasm.json: 2
+  items/deadmines.json: 1
+  items/ragefire_chasm.json: 51
+  items/wailing_caverns.json: 1
+  loot/deadmines.json: 2
+  loot/ragefire_chasm.json: 4
+  spawns/deadmines.json: 1
+  spawns/ragefire_chasm.json: 3
+  spawns/wailing_caverns.json: 1
+Left out or not mapped:
+  Classification differs from vmangos rank: 1
+  Creature display data dropped: 3
+  Creature pickpocket or skinning table skipped: 2
+  Creature resistance or immunity dropped: 3
+  Creature spells and scripts not imported: 4
+  Item carry limit dropped: 1
+  Item equip spell unmapped: 1
+  Item race limit dropped: 1
+  Item set dropped: 1
+  Item skipped: 7
+  Item spell not exported: 3
+  Item stack size dropped: 1
+  Item stat dropped: 10
+  Loot chance raised to 1 bp: 1
+  Loot group made explicit: 4
+  Loot quest row skipped: 3
+  Loot reference dropped: 6
+  Loot row condition not applied: 1
+  Loot table pruned: 3
+  Spawned, no kit, not exported: 4
+
+Classification differs from vmangos rank (1):
+  creature:oggleflint (11517): rank 1, authored boss
+Creature display data dropped (3):
+  creature:jergosh (11518): display_id3 11430
+  creature:oggleflint (11517): display_id2 11612
+  creature:oggleflint (11517): equipment_id 11517
+Creature pickpocket or skinning table skipped (2):
+  creature:oggleflint (11517): pickpocket_loot_id 101
+  creature:oggleflint (11517): skinning_loot_id 102
+Creature resistance or immunity dropped (3):
+  creature:oggleflint (11517): fire_res 10
+  creature:oggleflint (11517): mechanic_immune_mask 8405008
+  creature:oggleflint (11517): school_immune_mask 8
+Creature spells and scripts not imported (4):
+  creature:oggleflint (11517): ai_name EventAI
+  creature:oggleflint (11517): auras 12544 1785
+  creature:oggleflint (11517): script_name boss_fixture
+  creature:oggleflint (11517): spell_list_id 5980
+Item carry limit dropped (1):
+  40002 Fixture Pendant: 1
+Item equip spell unmapped (1):
+  40063 Fixture Spell Mix: spell 7517
+Item race limit dropped (1):
+  40036 Fixture Libram
+Item set dropped (1):
+  40001 Fixture Hat: set 161
+Item skipped (7):
+  ragefire_chasm: 40050 Fixture Shirt: inventory_type 4
+  ragefire_chasm: 40051 Fixture Tabard: inventory_type 19
+  ragefire_chasm: 40052 Fixture Bag: inventory_type 18
+  ragefire_chasm: 40053 Fixture Potion: inventory_type 0
+  ragefire_chasm: 40054 Fixture Arrow: inventory_type 24
+  ragefire_chasm: 40055 Fixture Legendary: quality 5
+  ragefire_chasm: 40056 Fixture Gloves of the Monkey: random_property 587
+Item spell not exported (3):
+  14145 Cursed Felblade: spell 18381 on hit
+  40063 Fixture Spell Mix: spell 18381 on hit
+  40063 Fixture Spell Mix: spell 9395 on use
+Item stack size dropped (1):
+  40035 Fixture Throwing Knife
+Item stat dropped (10):
+  40060 Fixture Two School Wand: dmg_type2 2
+  40061 Fixture Every Stat Ring: arcane_res 6
+  40061 Fixture Every Stat Ring: fire_res 2
+  40061 Fixture Every Stat Ring: frost_res 4
+  40061 Fixture Every Stat Ring: health 20
+  40061 Fixture Every Stat Ring: holy_res 1
+  40061 Fixture Every Stat Ring: mana 10
+  40061 Fixture Every Stat Ring: nature_res 3
+  40061 Fixture Every Stat Ring: shadow_res 5
+  6447 Worn Turtle Shell Shield: block 6
+Loot chance raised to 1 bp (1):
+  creature 11517: item 40012
+Loot group made explicit (4):
+  loot:ref.40300: group 1: 2 of 4 equal rows, at 2500 bp
+  loot:ref.40300: group 3: 2 of 2 equal rows, at 3500 bp
+  loot:ref.40300: group 5: 2 of 2 equal rows, at 3000 bp
+  loot:ref.40300: group 7: 2 of 3 equal rows, at 3333 bp
+Loot quest row skipped (3):
+  creature 11517: item 14146
+  creature 11518: item 40104
+  loot:ref.40300: item 40009
+Loot reference dropped (6):
+  creature 642: loot:ref.40300 group 6
+  creature 642: loot:ref.40301 group 0
+  creature 642: loot:ref.40302 group 0
+  creature 642: loot:ref.40303 group 0
+  creature 642: loot:ref.40304 group 3
+  loot:ref.40302: loot:ref.40301 group 0
+Loot row condition not applied (1):
+  creature 642: item 40100: 3
+Loot table pruned (3):
+  loot:ref.40301
+  loot:ref.40302
+  loot:ref.40303
+Spawned, no kit, not exported (4):
+  deadmines: 11519 Bazzalan
+  ragefire_chasm: 11519 Bazzalan
+  wailing_caverns: 3636 no creature_template row
+  wailing_caverns: 3637 no creature_template row

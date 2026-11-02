@@ -26,6 +26,14 @@ use crate::spawns::CREATURE_COLUMNS;
 pub const NO_KIT: &str = "Spawned, no kit, not exported";
 /// Report list: spec 09 §6's `rank`, which the authored classification overrides.
 pub const RANK_DIFFERS: &str = "Classification differs from vmangos rank";
+/// Report list: display ids after the first, and the visible weapons (`equipment_id`).
+pub const DISPLAY_DROPPED: &str = "Creature display data dropped";
+/// Report list: pickpocket and skinning tables, which are not loot here (spec 09 §6).
+pub const LOOT_TABLE_SKIPPED: &str = "Creature pickpocket or skinning table skipped";
+/// Report list: what the server casts and scripts. Kits author abilities ([CONTENT-031]).
+pub const SPELLS_NOT_IMPORTED: &str = "Creature spells and scripts not imported";
+/// Report list: what `BaseStats` has no field for.
+pub const DEFENCE_DROPPED: &str = "Creature resistance or immunity dropped";
 
 /// A display's `display_id` and `display_scale` columns, in the order they are tried.
 const DISPLAY_COLUMNS: [(&str, &str); 4] = [
@@ -102,6 +110,8 @@ pub fn add_to_plan(
                 ),
             );
         }
+        report_left_out(*row, &format!("{} ({})", creature.id, kit.entry), report)
+            .with_context(|| format!("creature entry {}", kit.entry))?;
         let table = loot
             .has_table(kit.entry)
             .then(|| creature_table_id(&creature.id));
@@ -130,6 +140,51 @@ pub fn add_to_plan(
         .into_iter()
         .map(|(id, entry)| (entry, id))
         .collect())
+}
+
+/// Lists what a kit creature's row holds that the export does not take.
+fn report_left_out(row: Row<'_>, label: &str, report: &mut Report) -> Result<()> {
+    let mut number = |list, column: &str| -> Result<()> {
+        let value = row.int(column)?;
+        if value != 0 {
+            report.add(list, format!("{label}: {column} {value}"));
+        }
+        Ok(())
+    };
+    let first_display = DISPLAY_COLUMNS
+        .iter()
+        .map(|(column, _)| row.int(column))
+        .collect::<Result<Vec<_>>>()?
+        .iter()
+        .position(|id| *id != 0)
+        .unwrap_or(0);
+    for (column, _) in &DISPLAY_COLUMNS[first_display + 1..] {
+        number(DISPLAY_DROPPED, column)?;
+    }
+    number(DISPLAY_DROPPED, "equipment_id")?;
+    for column in ["pickpocket_loot_id", "skinning_loot_id"] {
+        number(LOOT_TABLE_SKIPPED, column)?;
+    }
+    number(SPELLS_NOT_IMPORTED, "spell_list_id")?;
+    for column in [
+        "holy_res",
+        "fire_res",
+        "nature_res",
+        "frost_res",
+        "shadow_res",
+        "arcane_res",
+        "mechanic_immune_mask",
+        "school_immune_mask",
+        "immunity_flags",
+    ] {
+        number(DEFENCE_DROPPED, column)?;
+    }
+    for column in ["auras", "ai_name", "script_name"] {
+        if let Some(value) = row.text(column)?.filter(|value| !value.is_empty()) {
+            report.add(SPELLS_NOT_IMPORTED, format!("{label}: {column} {value}"));
+        }
+    }
+    Ok(())
 }
 
 /// Every map each creature spawns on, alternates included.

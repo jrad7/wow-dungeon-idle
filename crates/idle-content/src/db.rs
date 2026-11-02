@@ -6,7 +6,7 @@
 //! that every one resolves, so [`ContentDb::key`] on an id taken from a
 //! definition in this database always returns `Some`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use crate::abilities::{AbilityDef, AuraDef};
@@ -19,6 +19,7 @@ use crate::id::{Id, Kind, kind};
 use crate::key::{ClassKey, Key, SpecKey};
 use crate::policy::PolicyDef;
 use crate::progression::{ItemDef, LootTableDef, TalentDef};
+use crate::refs::HasRefs;
 use crate::run::{BoonDef, CreatureDef, DungeonDef, EventDef, ModifierDef, PackDef};
 use crate::tuning::{
     CombatTuning, GearPresetsTuning, GuildTuning, LootTuning, ProgressionTuning, RunTuning,
@@ -307,6 +308,30 @@ impl ContentDb {
     /// treat a non-empty list as failure.
     pub fn warnings(&self) -> &[ContentError] {
         &self.warnings
+    }
+
+    /// For each id of kind `K` that something refers to, the ids of the definitions
+    /// referring to it (spec 09 §7's `content stats`). A spec's references count as its
+    /// class's.
+    pub fn referrers<K: Kind>(&self) -> BTreeMap<String, BTreeSet<String>> {
+        let t = &self.tables;
+        let mut referrers: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        macro_rules! collect {
+            ($($field:ident: $marker:ident => $def:ty;)*) => {
+                $( for (key, def) in t.$field.iter() {
+                    for r in def.collect_refs().list {
+                        if r.kind == K::PREFIX {
+                            referrers
+                                .entry(r.id)
+                                .or_default()
+                                .insert(t.$field.id_of(key).to_owned());
+                        }
+                    }
+                } )*
+            };
+        }
+        for_each_table_kind!(collect);
+        referrers
     }
 }
 

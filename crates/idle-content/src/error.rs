@@ -3,6 +3,10 @@
 
 use std::fmt;
 
+/// The message of the warning for an aura nothing refers to (`[CONTENT-023]`), so a
+/// report over [`crate::ContentDb::warnings`] can pick those out.
+pub const AURA_UNUSED: &str = "aura is not used by anything";
+
 /// Errors fail the load; warnings fail it only under `--strict`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Severity {

@@ -38,7 +38,7 @@ pub use abilities::{AbilityDef, AuraDef, Effect, Modifier};
 pub use classes::{ClassDef, SpecDef};
 pub use combat::{Condition, Gambit, GambitListDef, TargetSelector};
 pub use db::{ContentDb, ContentHash, DefOf, Table, Tables, Tuning};
-pub use error::{ContentError, Severity};
+pub use error::{AURA_UNUSED, ContentError, Severity};
 pub use file::{
     ContentFile, DefKind, KINDS, PackManifest, file_schema, for_each_file_schema, manifest_schema,
 };

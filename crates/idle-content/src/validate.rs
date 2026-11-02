@@ -2010,7 +2010,7 @@ impl V<'_> {
             .filter(|id| !self.referenced.contains(*id))
             .collect();
         for id in unused {
-            self.warn(id, None, "aura is not used by anything");
+            self.warn(id, None, crate::error::AURA_UNUSED);
         }
     }
 }

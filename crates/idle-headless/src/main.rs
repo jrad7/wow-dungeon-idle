@@ -10,6 +10,7 @@ use std::process::ExitCode;
 use anyhow::{Context, Result, bail};
 
 mod balance;
+mod content;
 mod coverage;
 mod inspect;
 mod play;
@@ -49,6 +50,8 @@ const USAGE: &str = "usage: idle-headless <subcommand>
   aura ID --explain [--class ID] [--level N] [--content DIR]
                                    an aura's definition, its stat changes on a synthetic unit, and
                                    its periodic effects' numbers
+  content stats [PACK_DIR...]      a pack's counts by kind, load time, orphaned auras, creatures
+                                   without packs, items no class can equip (default: content/base)
   coverage-tags [--specs DIR] [--repo DIR]
                                    list spec requirement tags no test names and code naming a tag
                                    no spec has; exit 1 on a gap in a Phase 1 prefix or an unknown tag
@@ -86,6 +89,7 @@ fn main() -> ExitCode {
         Some("balance-verify") => return balance::verify(&args[1..]),
         Some("ability") => inspect::ability(&args[1..]),
         Some("aura") => inspect::aura(&args[1..]),
+        Some("content") => content::content(&args[1..]),
         Some("coverage-tags") => return coverage::coverage_tags(&args[1..]),
         Some(cmd) => {
             eprintln!("idle-headless: unknown subcommand `{cmd}`\n{USAGE}");

@@ -394,7 +394,7 @@ fn a_creature_with_only_coin_keeps_its_table_and_one_with_nothing_has_none() {
     let oggleflint = creature(&export, Dungeon::RagefireChasm, "creature:oggleflint");
     assert_eq!(oggleflint.loot.unwrap().as_str(), "loot:oggleflint");
 
-    let no_coin = no_rows.replace(",2000,11517,120,480)", ",2000,11517,0,0)");
+    let no_coin = no_rows.replace(",2000,11517,120,480,", ",2000,11517,0,0,");
     let export = export_of(&no_coin).unwrap();
     assert_eq!(
         export.report.lines(TABLE_PRUNED).first(),
@@ -447,7 +447,7 @@ fn row_shapes_with_no_meaning_stop_the_export() {
         assert!(error.contains(want), "{bad}: {error}");
     }
 
-    let no_coin_order = sql().replace(",2000,642,300,600)", ",2000,642,600,300)");
+    let no_coin_order = sql().replace(",2000,642,300,600,", ",2000,642,600,300,");
     let error = format!("{:#}", export_of(&no_coin_order).unwrap_err());
     assert!(error.contains("gold_min 600"), "{error}");
 }

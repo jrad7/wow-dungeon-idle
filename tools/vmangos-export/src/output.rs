@@ -103,6 +103,14 @@ impl Plan {
         Ok(())
     }
 
+    /// How many items each planned file holds, by path relative to `generated/`.
+    pub fn counts(&self) -> BTreeMap<PathBuf, usize> {
+        self.files
+            .iter()
+            .map(|(&(section, dungeon), items)| (relative_path(section, dungeon), items.len()))
+            .collect()
+    }
+
     /// Every planned file, by path relative to `generated/`, with its items
     /// sorted by id ([CONTENT-030]).
     pub fn render(&self) -> BTreeMap<PathBuf, String> {
@@ -207,6 +215,56 @@ impl GeneratedDir {
         }
         differences.sort();
         Ok(differences)
+    }
+}
+
+/// The `--report` file. It must stand outside the pack: under `generated/` it would
+/// break [CONTENT-031], and anywhere else in a pack a `.json` name would be loaded as
+/// content ([CONTENT-001]).
+#[derive(Debug)]
+pub struct ReportFile {
+    path: PathBuf,
+}
+
+impl ReportFile {
+    pub fn new(path: &Path, pack: &Path) -> Result<Self> {
+        refuse_symlink(path)?;
+        let parent = match path.parent() {
+            Some(parent) if !parent.as_os_str().is_empty() => parent,
+            _ => Path::new("."),
+        };
+        let folder = fs::canonicalize(parent)
+            .with_context(|| format!("the folder of report {}", path.display()))?;
+        let pack = fs::canonicalize(pack).with_context(|| format!("pack {}", pack.display()))?;
+        ensure!(
+            !folder.starts_with(&pack),
+            "report {} is inside the pack {}",
+            path.display(),
+            pack.display()
+        );
+        Ok(Self {
+            path: path.to_owned(),
+        })
+    }
+
+    /// Writes `text` if the file differs. Returns the change.
+    pub fn commit(&self, text: &str) -> Result<Option<Difference>> {
+        let difference = self.check(text)?;
+        if difference.is_some() {
+            fs::write(&self.path, text)
+                .with_context(|| format!("writing {}", self.path.display()))?;
+        }
+        Ok(difference)
+    }
+
+    /// What [`Self::commit`] would change. Writes nothing.
+    pub fn check(&self, text: &str) -> Result<Option<Difference>> {
+        if !self.path.exists() {
+            return Ok(Some(Difference::Missing(self.path.clone())));
+        }
+        let on_disk =
+            fs::read(&self.path).with_context(|| format!("reading {}", self.path.display()))?;
+        Ok((on_disk != text.as_bytes()).then(|| Difference::Changed(self.path.clone())))
     }
 }
 

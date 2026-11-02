@@ -1,0 +1,75 @@
+Rows read, and at patch 10:
+  creature: 66243, 66009
+  creature_classlevelstats: 189, 189
+  creature_loot_template: 232486, 227235
+  creature_template: 15217, 10381
+  item_display_info: 29604, 29604
+  item_template: 20034, 17707
+  reference_loot_template: 10231, 9976
+Items exported:
+  spawns/deadmines.json: 207
+  spawns/ragefire_chasm.json: 132
+  spawns/wailing_caverns.json: 319
+Left out or not mapped:
+  Spawned, no kit, not exported: 59
+
+Spawned, no kit, not exported (59):
+  deadmines: 1725 Defias Watchman
+  deadmines: 1729 Defias Evoker
+  deadmines: 1731 Goblin Craftsman
+  deadmines: 1732 Defias Squallshaper
+  deadmines: 1763 Gilnid
+  deadmines: 3586 Miner Johnson
+  deadmines: 3947 Goblin Shipbuilder
+  deadmines: 4075 Rat
+  deadmines: 4416 Defias Strip Miner
+  deadmines: 4417 Defias Taskmaster
+  deadmines: 4418 Defias Wizard
+  deadmines: 598 Defias Miner
+  deadmines: 622 Goblin Engineer
+  deadmines: 634 Defias Overseer
+  deadmines: 636 Defias Blackguard
+  deadmines: 639 Edwin VanCleef
+  deadmines: 641 Goblin Woodcarver
+  deadmines: 642 Sneed's Shredder
+  deadmines: 644 Rhahk'Zor
+  deadmines: 645 Cookie
+  deadmines: 646 Mr. Smite
+  deadmines: 647 Captain Greenskin
+  deadmines: 657 Defias Pirate
+  ragefire_chasm: 11318 Ragefire Trogg
+  ragefire_chasm: 11319 Ragefire Shaman
+  ragefire_chasm: 11320 Earthborer
+  ragefire_chasm: 11321 Molten Elemental
+  ragefire_chasm: 11322 Searing Blade Cultist
+  ragefire_chasm: 11323 Searing Blade Enforcer
+  ragefire_chasm: 11324 Searing Blade Warlock
+  ragefire_chasm: 11517 Oggleflint
+  ragefire_chasm: 11518 Jergosh the Invoker
+  ragefire_chasm: 11519 Bazzalan
+  ragefire_chasm: 11520 Taragaman the Hungerer
+  ragefire_chasm: 11834 Maur Grimtotem
+  wailing_caverns: 2914 Snake
+  wailing_caverns: 3636 Deviate Ravager
+  wailing_caverns: 3637 Deviate Guardian
+  wailing_caverns: 3640 Evolving Ectoplasm
+  wailing_caverns: 3653 Kresh
+  wailing_caverns: 3669 Lord Cobrahn
+  wailing_caverns: 3670 Lord Pythas
+  wailing_caverns: 3671 Lady Anacondra
+  wailing_caverns: 3673 Lord Serpentis
+  wailing_caverns: 3674 Skum
+  wailing_caverns: 3678 Disciple of Naralex
+  wailing_caverns: 3679 Naralex
+  wailing_caverns: 3835 Biletoad
+  wailing_caverns: 3840 Druid of the Fang
+  wailing_caverns: 5048 Deviate Adder
+  wailing_caverns: 5053 Deviate Crocolisk
+  wailing_caverns: 5055 Deviate Lasher
+  wailing_caverns: 5056 Deviate Dreadfang
+  wailing_caverns: 5755 Deviate Viper
+  wailing_caverns: 5756 Deviate Venomwing
+  wailing_caverns: 5761 Deviate Shambler
+  wailing_caverns: 5775 Verdan the Everliving
+  wailing_caverns: 5912 Deviate Faerie Dragon
+  wailing_caverns: 8886 Deviate Python

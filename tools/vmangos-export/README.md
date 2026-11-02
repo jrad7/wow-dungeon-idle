@@ -5,8 +5,8 @@ Turns the pinned vmangos world dump into `content/base/generated/`. Owning spec:
 its checksums and how the dump's rows are versioned are in [`SOURCE.md`](SOURCE.md).
 
 ```bash
-just export                # regenerate content/base/generated/
-just export-check          # fail if generated/ differs from the dump's export
+just export                # regenerate content/base/generated/ and export_report.txt
+just export-check          # fail if either differs from the dump's export
 ```
 
 Both take the dump's path as an argument, because `data/` is per-checkout: from a
@@ -14,10 +14,12 @@ task worktree, `just export ../../../data/vmangos/mysql-dump/mangos.sql`. They c
 the dump's sha256 against the pin first, then run:
 
 ```bash
-vmangos-export --dump <mangos.sql> --inputs <dir> --pack <dir> [--check]
+vmangos-export --dump <mangos.sql> --inputs <dir> --pack <dir> --report <file> [--check]
 ```
 
 `--inputs` is the folder of the hand-authored files below; the recipes pass this one.
+`--report` is the report file, refused inside the pack; the recipes pass
+`export_report.txt` here, which is committed so a cutover shows what it changed.
 
 Neither recipe is part of `just check` or `just ci`: CI has no dump
 ([TEST-072]). The tests run on `fixtures/` and need no dump.
@@ -30,7 +32,7 @@ Neither recipe is part of `just check` or `just ci`: CI has no dump
 | `json` | canonical JSON: sorted by id, 2-space, keys in the order given |
 | `output` | the planned files, and the only code that writes |
 | `inputs` | the hand-authored files: unknown fields and malformed ids are errors |
-| `report` | what an export left out; printed by the run, and not written under `generated/` |
+| `report` | what an export read, wrote and left out. `main` prints each list's count and writes the whole report to `--report`; `output::ReportFile` keeps that file out of the pack |
 | `creature_stats` | the one conversion from `creature_classlevelstats` × the template's multipliers to `BaseStats` (`[CONTENT-032]`, formula in its module comment); its constants are `tuning:stat_conversion`'s `creature` block |
 | `loot` | the loot translation and prune, which the creature and item stages ask what survives (spec 08 §3.7, ADR-0019) |
 | `item_stats` | an `item_template` row's `ItemDef.raw`: `stat_type`/`stat_value`, `armor`, `dps_x100` over all five damage pairs and `delay`, and on-equip spells through `equip_spell_stats.json` (rules in its module comment) |
@@ -67,9 +69,14 @@ vmangos `rank`, items a skip rule removed (`[PROG-030]`: no slot, quality 5 or m
 `random_property`), stack sizes and race limits an item lost, stats `raw` has no
 field for (mana, health, resistances, `block`, a damage school other than physical),
 on-equip spells `equip_spell_stats.json` does not map, and use and on-hit spells, which
-are not exported, and for loot: quest rows, conditions the sim does not apply, chances raised to 1 bp, groups made explicit, references dropped and tables pruned. An item with a listed spell ships without its effect unless
-`overrides/` authors an `on_equip_aura`. Task 2.2.7 writes the report to a file and adds
-the other stages' lists.
+are not exported, set membership and carry limits (`set_id`, `max_count`), and for loot: quest rows, conditions the sim does not apply, chances raised to 1 bp, groups made explicit, references dropped and tables pruned. An item with a listed spell ships without its effect unless
+`overrides/` authors an `on_equip_aura`. For each kit creature it also lists alternate
+displays and `equipment_id`, pickpocket and skinning tables, spell lists, auras and
+scripts (kits author abilities), and resistances and immunities. Its head gives the
+rows read, the items per file and each list's count. A column with no meaning for the
+game (`bonding`, `material`, `sheath`, a creature's speeds) is not listed.
+`idle-headless content stats` reports on the pack these files load into.
 
 `fixtures/expected/` is a reviewed copy of what `fixtures/foundation.sql` exports with
-the input files in `fixtures/`; a stage that adds files adds them there too.
+the input files in `fixtures/`, and `fixtures/expected_report.txt` of its report; a
+stage that adds files adds them there too.

@@ -1,7 +1,8 @@
-//! `vmangos-export --dump <mangos.sql> --inputs <dir> --pack <dir> [--check]`. Spec 09 §6.
-//! `--inputs` holds the hand-authored files (ADR-0045).
-//! With `--check`, writes nothing and fails if the pack's `generated/` differs
-//! from what the dump exports.
+//! `vmangos-export --dump <mangos.sql> --inputs <dir> --pack <dir> --report <file> [--check]`.
+//! Spec 09 §6. `--inputs` holds the hand-authored files (ADR-0045). `--report` names the
+//! report file, outside the pack.
+//! With `--check`, writes nothing and fails if the pack's `generated/` or the report
+//! differs from what the dump exports.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -10,36 +11,38 @@ use anyhow::{Result, bail};
 use vmangos_export::creature_stats::read_conversion;
 use vmangos_export::dump::Dump;
 use vmangos_export::inputs::Inputs;
-use vmangos_export::output::{Difference, GeneratedDir};
+use vmangos_export::output::{Difference, GeneratedDir, ReportFile};
 use vmangos_export::{build_plan, source};
 
-const USAGE: &str =
-    "usage: vmangos-export --dump <mangos.sql> --inputs <dir> --pack <dir> [--check]";
+const USAGE: &str = "usage: vmangos-export --dump <mangos.sql> --inputs <dir> --pack <dir> --report <file> [--check]";
 
 struct Args {
     dump: PathBuf,
     inputs: PathBuf,
     pack: PathBuf,
+    report: PathBuf,
     check: bool,
 }
 
 fn parse_args() -> Result<Args> {
-    let (mut dump, mut inputs, mut pack, mut check) = (None, None, None, false);
+    let (mut dump, mut inputs, mut pack, mut report, mut check) = (None, None, None, None, false);
     let mut args = std::env::args_os().skip(1);
     while let Some(arg) = args.next() {
         match arg.to_str() {
             Some("--dump") => dump = args.next().map(PathBuf::from),
             Some("--inputs") => inputs = args.next().map(PathBuf::from),
             Some("--pack") => pack = args.next().map(PathBuf::from),
+            Some("--report") => report = args.next().map(PathBuf::from),
             Some("--check") => check = true,
             _ => bail!("unexpected argument {}\n{USAGE}", arg.to_string_lossy()),
         }
     }
-    match (dump, inputs, pack) {
-        (Some(dump), Some(inputs), Some(pack)) => Ok(Args {
+    match (dump, inputs, pack, report) {
+        (Some(dump), Some(inputs), Some(pack), Some(report)) => Ok(Args {
             dump,
             inputs,
             pack,
+            report,
             check,
         }),
         _ => bail!("{USAGE}"),
@@ -49,6 +52,7 @@ fn parse_args() -> Result<Args> {
 fn run() -> Result<bool> {
     let args = parse_args()?;
     let generated = GeneratedDir::new(&args.pack)?;
+    let report_file = ReportFile::new(&args.report, &args.pack)?;
     let inputs = Inputs::read(&args.inputs, read_conversion(&args.pack)?)?;
     let dump = Dump::read_file(&args.dump, source::TABLES)?;
     for table in dump.tables() {
@@ -62,12 +66,20 @@ fn run() -> Result<bool> {
     }
     let export = build_plan(&dump, &inputs)?;
     let plan = export.plan;
-    print!("{}", export.report.render());
-    let differences = if args.check {
+    for (list, count) in export.report.counts() {
+        println!("{list}: {count}");
+    }
+    let report_text = export.report.render_file(&dump, &plan);
+    let mut differences = if args.check {
         generated.check(&plan)?
     } else {
         generated.commit(&plan)?
     };
+    differences.extend(if args.check {
+        report_file.check(&report_text)?
+    } else {
+        report_file.commit(&report_text)?
+    });
     for difference in &differences {
         match difference {
             Difference::Missing(path) => println!("missing  {}", path.display()),

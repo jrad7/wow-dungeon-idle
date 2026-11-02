@@ -432,7 +432,7 @@ fn bad_stats_stop_the_export() {
 }
 
 /// Fixture Equip Cloak's spell columns, one mapped field per slot.
-const CLOAK_SPELLS: &str = ",90001,1,90002,1,90003,1,18764,1,9395,1)";
+const CLOAK_SPELLS: &str = ",90001,1,90002,1,90003,1,18764,1,9395,1,0,0)";
 
 // Spec 08 §3.4: each `raw` field an equip spell fills, with the item's own stats kept.
 #[test]
@@ -470,7 +470,7 @@ fn every_spell_slot_is_read() {
         let slots: Vec<&str> = (1..=5)
             .map(|slot| if slot == n { "9395,1" } else { "0,0" })
             .collect();
-        let sql = sql().replace(CLOAK_SPELLS, &format!(",{})", slots.join(",")));
+        let sql = sql().replace(CLOAK_SPELLS, &format!(",{},0,0)", slots.join(",")));
         let raw = item(
             &export_of(&sql, &inputs()).unwrap(),
             Dungeon::RagefireChasm,
@@ -522,7 +522,7 @@ fn unmapped_and_unused_spells_are_listed() {
 // Spec 08 §3.4: no spell in the slot means its trigger is not read.
 #[test]
 fn a_trigger_with_no_spell_means_nothing() {
-    let sql = sql().replace(CLOAK_SPELLS, ",0,7,0,7,0,7,0,7,0,7)");
+    let sql = sql().replace(CLOAK_SPELLS, ",0,7,0,7,0,7,0,7,0,7,0,0)");
     let export = export_of(&sql, &inputs()).unwrap();
     assert!(
         item(&export, Dungeon::RagefireChasm, "item:fixture_equip_cloak")
@@ -534,7 +534,7 @@ fn a_trigger_with_no_spell_means_nothing() {
 // `ItemSpelltriggerType` has three values, so another gets a decision.
 #[test]
 fn an_unknown_spell_trigger_stops_the_export() {
-    let sql = sql().replace(CLOAK_SPELLS, ",90001,1,90002,1,90003,1,18764,6,9395,1)");
+    let sql = sql().replace(CLOAK_SPELLS, ",90001,1,90002,1,90003,1,18764,6,9395,1,0,0)");
     let error = format!("{:#}", export_of(&sql, &inputs()).unwrap_err());
     assert!(
         error.contains("40062") && error.contains("spelltrigger_4 6 is unknown"),

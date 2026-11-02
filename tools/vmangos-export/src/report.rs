@@ -1,8 +1,12 @@
-//! What an export left out or could not take from the data. It is not content, so it
-//! never goes in `generated/` ([CONTENT-031]). `main` prints it; task 2.2.7 adds the
-//! file and the other stages' lists.
+//! What an export read, wrote and left out or could not take from the data (spec 09
+//! §6). It is not content, so it never goes in `generated/` ([CONTENT-031]): `main`
+//! writes it to the `--report` file ([`crate::output::ReportFile`]).
 
 use std::collections::{BTreeMap, BTreeSet};
+
+use crate::dump::Dump;
+use crate::output::Plan;
+use crate::source::TARGET_PATCH;
 
 /// Lines per list, each sorted, so a dump gives one report ([CONTENT-030]).
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -23,6 +27,11 @@ impl Report {
             .unwrap_or_default()
     }
 
+    /// Each list's name and how many lines it has.
+    pub fn counts(&self) -> impl Iterator<Item = (&'static str, usize)> + '_ {
+        self.lists.iter().map(|(list, lines)| (*list, lines.len()))
+    }
+
     pub fn render(&self) -> String {
         let mut out = String::new();
         for (list, lines) in &self.lists {
@@ -31,6 +40,31 @@ impl Report {
                 out.push_str(&format!("  {line}\n"));
             }
         }
+        out
+    }
+
+    /// The report file: rows read, items written per file, each list's count, then the
+    /// lists. A list with no lines is left out, so a count of 0 never appears.
+    pub fn render_file(&self, dump: &Dump, plan: &Plan) -> String {
+        let mut out = format!("Rows read, and at patch {TARGET_PATCH}:\n");
+        for table in dump.tables() {
+            out.push_str(&format!(
+                "  {}: {}, {}\n",
+                table.name,
+                table.rows_read,
+                table.len()
+            ));
+        }
+        out.push_str("Items exported:\n");
+        for (path, count) in plan.counts() {
+            out.push_str(&format!("  {}: {count}\n", path.display()));
+        }
+        out.push_str("Left out or not mapped:\n");
+        for (list, count) in self.counts() {
+            out.push_str(&format!("  {list}: {count}\n"));
+        }
+        out.push('\n');
+        out.push_str(&self.render());
         out
     }
 }
@@ -49,5 +83,9 @@ mod tests {
         assert_eq!(report.render(), "first (1):\n  c\nsecond (2):\n  a\n  b\n");
         assert_eq!(report.lines("second"), ["a", "b"]);
         assert!(report.lines("third").is_empty());
+        assert_eq!(
+            report.counts().collect::<Vec<_>>(),
+            [("first", 1), ("second", 2)]
+        );
     }
 }
