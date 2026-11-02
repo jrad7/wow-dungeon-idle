@@ -19,7 +19,9 @@
 //! ATB bar, so a slow hitter's bigger swing and a fast hitter's smaller one both
 //! become the damage they deal per bar. `crit_bp` and `haste_bp` stay 0.
 //!
-//! All of it is exact integer math, rounded once per stat, half up ([CONTENT-030]).
+//! All of it is exact integer math, rounded half up ([CONTENT-030]). Each formula
+//! rounds once. `spell_power` starts from the rounded `attack_power`, so a creature's
+//! two stats stay in the stated ratio.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -356,7 +358,28 @@ mod tests {
         );
     }
 
-    // [CONTENT-030] exact integers: half rounds up, once per stat.
+    // [CONTENT-032] spell power reads the rounded attack power. Deviate Lasher (5055):
+    // 34.2057 × 1.1 / 2 s × 3 = 56.439405 AP, which rounds to 56; 56 × 1.25 = 70, where
+    // the unrounded AP would give 70.549 and so 71.
+    #[test]
+    fn spell_power_follows_the_rounded_attack_power() {
+        let lasher = CreatureNumbers {
+            melee_damage: 34_205_700,
+            damage_multiplier: 1_100_000,
+            ..trogg()
+        };
+        let stats = creature_stats(
+            &lasher,
+            &CreatureConversion {
+                ap_to_sp: 125,
+                ..CONVERSION
+            },
+        )
+        .unwrap();
+        assert_eq!((stats.attack_power, stats.spell_power), (56, 70));
+    }
+
+    // [CONTENT-030] exact integers: half rounds up, once per formula.
     #[test]
     fn rounding_is_half_up_on_the_exact_value() {
         assert_eq!(stat(&[5], 10, "x").unwrap(), 1);
@@ -371,6 +394,7 @@ mod tests {
         assert_eq!(creature_stats(&n, &CONVERSION).unwrap().health, 101);
     }
 
+    // [CONTENT-032]
     #[test]
     fn impossible_creatures_are_errors() {
         let zero_time = CreatureNumbers {
@@ -450,6 +474,7 @@ INSERT INTO `creature_classlevelstats` VALUES (1,15,25.7096,328,0,653),(1,13,1,1
         assert_eq!(numbers(&dump(), 11318).unwrap(), trogg());
     }
 
+    // [CONTENT-032]
     #[test]
     fn a_missing_class_or_level_row_is_an_error() {
         let dump = dump();
@@ -459,6 +484,7 @@ INSERT INTO `creature_classlevelstats` VALUES (1,15,25.7096,328,0,653),(1,13,1,1
         assert!(class.contains("class 4 level 15"), "{class}");
     }
 
+    // [CONTENT-032]
     #[test]
     fn a_file_with_no_stat_conversion_item_is_an_error() {
         let text = r#"{ "kind": "tuning", "items": [] }"#;
