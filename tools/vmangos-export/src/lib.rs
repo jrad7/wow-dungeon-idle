@@ -1,5 +1,5 @@
 //! vmangos world dump to content JSON. Implements spec 09 §6.
-//! Tags: CONTENT-030, CONTENT-031.
+//! Tags: CONTENT-030, CONTENT-031, CONTENT-032.
 //!
 //! - [`dump`] reads the tables the exporter uses out of the `.sql` dump.
 //! - [`source`] is the list of those tables and the one patch filter.
@@ -7,9 +7,11 @@
 //! - [`json`] is the canonical JSON form.
 //! - [`output`] holds the planned files and the only code that writes them.
 //! - [`spawns`] is an export stage: it adds its files to the plan.
+//! - [`creature_stats`] is the creature stat conversion ([CONTENT-032]).
 
 #![forbid(unsafe_code)]
 
+pub mod creature_stats;
 pub mod decimal;
 pub mod dump;
 pub mod json;

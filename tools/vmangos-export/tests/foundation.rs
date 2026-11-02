@@ -8,7 +8,11 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use idle_content::tuning::CreatureConversion;
 use vmangos_export::build_plan;
+use vmangos_export::creature_stats::{
+    CreatureNumbers, creature_stats, parse_conversion, read_conversion,
+};
 use vmangos_export::dump::Dump;
 use vmangos_export::json::Json;
 use vmangos_export::output::{Difference, Dungeon, GeneratedDir, Plan, Section, relative_path};
@@ -392,4 +396,46 @@ fn a_spawn_naming_no_creature_is_an_error() {
         format!("{error:#}").contains("names no creature"),
         "{error:#}"
     );
+}
+
+/// The real tuning file with one constant replaced, as re-tuning would do it.
+fn retuned(from: &str, to: &str) -> CreatureConversion {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../content/base/tuning/stat_conversion.json");
+    let text = fs::read_to_string(path).unwrap();
+    assert!(text.contains(from), "{from} is not in the tuning file");
+    parse_conversion(&text.replace(from, to)).unwrap()
+}
+
+// [CONTENT-032] the shipped constants convert, and re-tuning is a data edit: the
+// file changes and the same function gives other stats.
+#[test]
+fn changing_a_constant_in_the_tuning_file_changes_the_stats() {
+    let numbers = CreatureNumbers {
+        health: 328,
+        health_multiplier: 3_000_000,
+        mana: 0,
+        mana_multiplier: 1_000_000,
+        armor: 653,
+        armor_multiplier: 1_000_000,
+        melee_damage: 25_709_600,
+        damage_multiplier: 1_700_000,
+        base_attack_time_ms: 2000,
+    };
+    let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+    let shipped = creature_stats(&numbers, &read_conversion(&pack).unwrap()).unwrap();
+    assert_eq!(
+        (shipped.health, shipped.attack_power, shipped.armor),
+        (984, 66, 653)
+    );
+
+    let conversion = retuned("\"health_scale_bp\": 10000", "\"health_scale_bp\": 15000");
+    let stats = creature_stats(&numbers, &conversion).unwrap();
+    assert_eq!(stats.health, 1476);
+    assert_eq!(stats.attack_power, shipped.attack_power);
+
+    let conversion = retuned("\"damage_scale_bp\": 10000", "\"damage_scale_bp\": 5000");
+    let stats = creature_stats(&numbers, &conversion).unwrap();
+    assert_eq!(stats.attack_power, 33);
+    assert_eq!(stats.health, shipped.health);
 }

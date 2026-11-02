@@ -87,6 +87,47 @@
         "spi_to_regen_bp"
       ]
     },
+    "CreatureConversion": {
+      "description": "The constants of the exporter's creature stat conversion (spec 09\n`[CONTENT-032]`). A rate is per 100 of its source, a scale is in bp.",
+      "type": "object",
+      "properties": {
+        "ap_to_sp": {
+          "description": "Attack power → spell power. The dump has no spell power.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "armor_scale_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "damage_scale_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "dps_to_ap": {
+          "description": "Melee DPS → attack power. A unit acts once per 3 s ATB bar and\n`ability:creature.melee` hits for 100% of AP, so 300 keeps real DPS.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "health_scale_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dps_to_ap",
+        "ap_to_sp",
+        "health_scale_bp",
+        "damage_scale_bp",
+        "armor_scale_bp"
+      ]
+    },
     "CritMultBp": {
       "description": "Crit multipliers by damage kind.",
       "type": "object",
@@ -936,6 +977,10 @@
           "description": "`tuning:stat_conversion` (spec 04 §3.3, `[COMBAT-010]`).",
           "type": "object",
           "properties": {
+            "creature": {
+              "description": "Read by `tools/vmangos-export`, not by the sim.",
+              "$ref": "#/$defs/CreatureConversion"
+            },
             "groups": {
               "type": "object",
               "additionalProperties": {
@@ -1009,7 +1054,8 @@
             "item_healing_to_sp",
             "item_crit_rating_to_crit_bp",
             "item_mp5_to_mana_per_5s",
-            "item_hp5_to_hp_per_5s"
+            "item_hp5_to_hp_per_5s",
+            "creature"
           ]
         },
         {

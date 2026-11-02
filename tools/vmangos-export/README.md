@@ -27,6 +27,7 @@ Neither recipe is part of `just check` or `just ci`: CI has no dump
 | `decimal` | decimal text to integers, with no float in between |
 | `json` | canonical JSON: sorted by id, 2-space, keys in the order given |
 | `output` | the planned files, and the only code that writes |
+| `creature_stats` | the one conversion from `creature_classlevelstats` × the template's multipliers to `BaseStats` (`[CONTENT-032]`, formula in its module comment); its constants are `tuning:stat_conversion`'s `creature` block |
 
 The exporter's guarantees:
 

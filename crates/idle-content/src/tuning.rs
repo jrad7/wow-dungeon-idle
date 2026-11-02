@@ -178,6 +178,21 @@ pub struct ConversionGroup {
     pub spi_to_regen_bp: i32,
 }
 
+/// The constants of the exporter's creature stat conversion (spec 09
+/// `[CONTENT-032]`). A rate is per 100 of its source, a scale is in bp.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct CreatureConversion {
+    /// Melee DPS → attack power. A unit acts once per 3 s ATB bar and
+    /// `ability:creature.melee` hits for 100% of AP, so 300 keeps real DPS.
+    pub dps_to_ap: u32,
+    /// Attack power → spell power. The dump has no spell power.
+    pub ap_to_sp: u32,
+    pub health_scale_bp: u32,
+    pub damage_scale_bp: u32,
+    pub armor_scale_bp: u32,
+}
+
 /// `tuning:stat_conversion` (spec 04 §3.3, `[COMBAT-010]`).
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -192,6 +207,8 @@ pub struct StatConversionTuning {
     pub item_mp5_to_mana_per_5s: i32,
     /// Item `hp5` → HP per 5 s, per 100 (ADR-0012).
     pub item_hp5_to_hp_per_5s: i32,
+    /// Read by `tools/vmangos-export`, not by the sim.
+    pub creature: CreatureConversion,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

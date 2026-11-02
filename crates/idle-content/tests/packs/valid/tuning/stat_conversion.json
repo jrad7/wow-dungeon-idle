@@ -38,7 +38,14 @@
       "item_healing_to_sp": 55,
       "item_crit_rating_to_crit_bp": 100,
       "item_mp5_to_mana_per_5s": 100,
-      "item_hp5_to_hp_per_5s": 100
+      "item_hp5_to_hp_per_5s": 100,
+      "creature": {
+        "dps_to_ap": 300,
+        "ap_to_sp": 100,
+        "health_scale_bp": 10000,
+        "damage_scale_bp": 10000,
+        "armor_scale_bp": 10000
+      }
     }
   ]
 }

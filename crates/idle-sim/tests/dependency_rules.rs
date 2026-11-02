@@ -20,7 +20,7 @@ const ALLOWED_EDGES: &[(&str, &[&str])] = &[
     ("idle-sim", &["idle-content"]),
     ("idle-render", &[]),
     ("idle-headless", &["idle-content", "idle-sim"]),
-    ("vmangos-export", &[]),
+    ("vmangos-export", &["idle-content"]),
 ];
 
 /// Crates that must stay pure Rust, and package-name prefixes they must not

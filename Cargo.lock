@@ -928,6 +928,7 @@ name = "vmangos-export"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "idle-content",
  "serde_json",
 ]
 
