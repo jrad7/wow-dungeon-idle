@@ -4,7 +4,10 @@
 //!
 //! A creature's own gambit list is unique, so it pairs a kit with a def whether that def
 //! is still a placeholder or already generated from the kit. These hold through every
-//! cutover: a kit never drifts from what the packs and mechanics were written against.
+//! cutover: a kit's abilities and gambits never drift from what the packs and mechanics
+//! were written against. Its `entry` decides a generated def's id, so a wrong entry only
+//! shows once its dungeon is written: as a list named for another creature, or a pack
+//! unit that no longer resolves.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -71,6 +74,30 @@ fn every_kit_matches_its_creature_def() {
     }
 }
 
+// [V1-003] a kit's entry gives a generated def its id and its gambits the list it runs, and
+// the creature stage only checks the entry's map. So two kits with swapped entries in one
+// dungeon export cleanly; this is what stops each def running the other's list.
+#[test]
+fn every_kit_creature_runs_the_gambit_list_named_for_it() {
+    let db = pack();
+    let kit_lists: BTreeSet<String> = kits()
+        .iter()
+        .map(|kit| kit.gambits.as_str().to_owned())
+        .collect();
+    let mut checked = 0;
+    for (_, def) in db.table::<kind::Creature>().iter() {
+        if kit_lists.contains(def.gambits.as_str()) {
+            let short = def.id.as_str().trim_start_matches("creature:");
+            assert_eq!(
+                def.gambits.as_str(),
+                format!("gambit:creature.{short}.default")
+            );
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 53);
+}
+
 // [V1-003] every creature of a dungeon's packs has a kit in that dungeon, and only the
 // invented Event creatures have none.
 #[test]
@@ -114,7 +141,8 @@ fn every_dungeon_creature_has_a_kit_and_only_events_have_none() {
     );
 }
 
-// D5, D6, D7, D8: the replaced creatures and their packs are gone, under any id or name.
+// [V1-003] D5, D6, D7, D8: the replaced creatures, their gambit lists and their packs are
+// gone, under any id or name.
 #[test]
 fn the_replaced_creatures_stay_gone() {
     let db = pack();
@@ -122,6 +150,14 @@ fn the_replaced_creatures_stay_gone() {
         for gone in ["Oaf", "Mine Spider", "Deviate Stinglash", "Deviate Slayer"] {
             assert_ne!(def.name, gone);
         }
+    }
+    let creatures: BTreeSet<&str> = db.table::<kind::Creature>().ids().collect();
+    let lists: BTreeSet<&str> = db.table::<kind::GambitList>().ids().collect();
+    for gone in ["oaf", "mine_spider", "deviate_stinglash", "deviate_slayer"] {
+        let creature = format!("creature:{gone}");
+        assert!(!creatures.contains(creature.as_str()), "{creature}");
+        let list = format!("gambit:creature.{gone}.default");
+        assert!(!lists.contains(list.as_str()), "{list}");
     }
     let ids: BTreeSet<&str> = db.table::<kind::Pack>().ids().collect();
     for gone in [
