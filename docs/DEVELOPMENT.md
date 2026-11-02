@@ -106,8 +106,8 @@ enforces the rest.
 
 - JSON, 2-space indent, keys in the order the schema lists, ids per
   `[DOM-001]`. Integers only. `_bp`, `_ticks`, `_copper` suffixes.
-- `generated/` is written by tools only. Hand edits go in `overrides/` or
-  the dungeon folder.
+- `generated/` is written by tools only. Hand edits go in `overrides/`, the
+  dungeon folder, or the exporter's input files (ADR-0045).
 - `just content-validate` must pass with zero warnings.
 - Add `notes` when a value is a deliberate balance choice.
 

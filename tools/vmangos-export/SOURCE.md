@@ -108,5 +108,5 @@ unquoted. Floats are printed as short decimals; none of the eight tables checked
 A value of 0 in `id2` to `id5` means no alternate.
 
 **Differences from spec 09 §6.** There is no `creature_template_spells` table, and
-`creature_template` holds multipliers instead of stats; both are corrected in task
-2.0.3, along with this file's `item_display_info` finding.
+`creature_template` holds multipliers instead of stats. Task 2.0.3 corrected the
+spec, along with this file's `item_display_info` finding.
