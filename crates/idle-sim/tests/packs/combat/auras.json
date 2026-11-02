@@ -80,6 +80,21 @@
       ]
     },
     {
+      "id": "aura:test.unseen",
+      "name": "Unseen",
+      "icon": "Ability_Stealth",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 100000,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "untargetable"
+          }
+        }
+      ]
+    },
+    {
       "id": "aura:test.dormant",
       "name": "Dormant",
       "kind": "hidden",

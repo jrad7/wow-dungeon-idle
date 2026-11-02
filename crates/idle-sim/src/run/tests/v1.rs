@@ -364,6 +364,9 @@ fn oggleflint_cleaves(
 // [V1-004] [ABIL-034] Spec 13 §4.3, ADR-0039 (3): Oggleflint's shipped Cleave
 // always hits its primary target, the tank while it holds his threat, plus the
 // next targetable hero in id order.
+// This fixture's tanks sit at ids 0 and 4, where the next hero is also the
+// lowest-id other one, so `side { max: 2 }` passes here too; the test below
+// tells the two apart.
 #[test]
 fn oggleflint_cleave_keeps_its_primary_target() {
     let mut on_tank = 0;
@@ -381,7 +384,8 @@ fn oggleflint_cleave_keeps_its_primary_target() {
                 assert_eq!(targets[0], tank, "seed {seed}: the tank holds threat");
                 on_tank += 1;
             }
-            assert_eq!(targets[1..], party[1..2], "seed {seed}");
+            // A lone survivor is hit alone (`[ABIL-034]`).
+            assert_eq!(targets[1..], party[1..party.len().min(2)], "seed {seed}");
         }
     }
     assert!(on_tank > 0, "no Cleave landed on a tank");

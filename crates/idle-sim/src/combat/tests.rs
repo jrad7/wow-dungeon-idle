@@ -2347,6 +2347,99 @@ mod gambit_tests {
         assert_eq!(live, [UnitId(1)]);
     }
 
+    // [ABIL-034] [ABIL-060] A neighbour an aura puts out of reach is passed
+    // over as well, also across the wrap: the `Untargetable` flag, or the
+    // `Inactive` one. An `Untargetable` unit is no primary and fails `check`.
+    #[test]
+    fn primary_plus_adjacent_skips_flagged_units() {
+        for flagged in ["aura:test.unseen", "aura:test.dormant"] {
+            let mut w = table_world();
+            give(&mut w, 1, flagged);
+            set_hp_bp(&mut w, 0, 1000);
+            let a = adjacent_cleave(&mut w, "lowest_hp_enemy");
+            assert_eq!(a.targets, [UnitId(0), UnitId(2)], "{flagged}");
+
+            let mut w = table_world();
+            give(&mut w, 0, flagged);
+            set_hp_bp(&mut w, 2, 1000);
+            let a = adjacent_cleave(&mut w, "lowest_hp_enemy");
+            assert_eq!(a.targets, [UnitId(2), UnitId(1)], "{flagged}");
+        }
+        let mut w = table_world();
+        give(&mut w, 0, "aura:test.unseen");
+        let a = adjacent_cleave(&mut w, "all_enemies");
+        assert_eq!(a.targets, [UnitId(1), UnitId(2)]);
+        let cleave =
+            w.db.key(&idle_content::id::AbilityId::new("ability:test.adjacent_cleave").unwrap())
+                .unwrap();
+        let targets = [UnitId(0), UnitId(1)];
+        assert!(crate::abilities::check(&w.ctx(), UnitId(3), cleave, &targets).is_err());
+    }
+
+    /// Enemy 3 starts `ability:test.adjacent_bolt` on hero 0 and hero 1; the
+    /// heroes in `gone` drop to 0 HP mid-cast. What the cast's end emits.
+    fn adjacent_bolt_end(gone: &[u32]) -> EventKind {
+        let mut w = table_world();
+        set_list(
+            &mut w,
+            3,
+            vec![rule(
+                10,
+                "always",
+                "ability:test.adjacent_bolt",
+                "lowest_hp_enemy",
+            )],
+        );
+        set_hp_bp(&mut w, 0, 1000);
+        um(&mut w, 3).atb = w.db.tuning().combat.atb_full;
+        let mut started = false;
+        for _ in 0..30 {
+            w.run_to(w.now.0 + 1);
+            for e in w.drain() {
+                match e.kind {
+                    EventKind::CastStarted {
+                        unit: UnitId(3),
+                        targets,
+                        ..
+                    } => {
+                        assert_eq!(targets, [UnitId(0), UnitId(1)]);
+                        started = true;
+                    }
+                    EventKind::AbilityUsed { unit, .. } | EventKind::CastInterrupted { unit }
+                        if unit == UnitId(3) && started =>
+                    {
+                        return e.kind;
+                    }
+                    _ => {}
+                }
+            }
+            if started {
+                for &id in gone {
+                    um(&mut w, id).hp = 0;
+                }
+            }
+        }
+        panic!("the cast never ended");
+    }
+
+    // [ABIL-034] Spec 05's 1.1.16 entry, reading (1): a cast whose primary dies lands on the survivor, not on a new neighbour, and
+    // fizzles once all its targets are gone.
+    #[test]
+    fn primary_plus_adjacent_cast_lands_on_its_survivors() {
+        let EventKind::AbilityUsed { targets, .. } = adjacent_bolt_end(&[0]) else {
+            panic!("the neighbour still stands");
+        };
+        assert_eq!(targets, [UnitId(1)]);
+        let EventKind::AbilityUsed { targets, .. } = adjacent_bolt_end(&[1]) else {
+            panic!("the primary still stands");
+        };
+        assert_eq!(targets, [UnitId(0)]);
+        assert_eq!(
+            adjacent_bolt_end(&[0, 1]),
+            EventKind::CastInterrupted { unit: UnitId(3) }
+        );
+    }
+
     // [COMBAT-075] A player list replaces the spec default, then trait
     // rules merge in by priority.
     #[test]

@@ -303,7 +303,7 @@
       "visual": {
         "anim": "spell_cast_omni"
       },
-      "notes": "Spec 13 §5.3: two targets, the picked one and the next (`side { max: 2 }`)."
+      "notes": "Spec 13 §5.3: two targets, the picked one and the lowest-id other (`side { max: 2 }`)."
     },
     {
       "id": "ability:creature.naralexs_nightmare",
