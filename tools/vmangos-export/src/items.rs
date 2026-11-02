@@ -2,8 +2,8 @@
 //! drop or `extra_items.txt` lists. Implements spec 08 [PROG-020], [PROG-030], spec 09
 //! [CONTENT-033].
 //!
-//! The walk follows each kit creature's `loot_id` through its references. An item
-//! goes in the first of RFC, WC, DM that reaches or lists it, so ids never collide. `raw`
+//! The walk follows each kit creature's `loot_id` through its references
+//! ([`crate::loot`]). An item goes in the first of RFC, WC, DM that reaches or lists it, so ids never collide. `raw`
 //! is [`crate::item_stats`]'s. `icon` comes from `item_display_info` (spec 09 §6). The
 //! fields keep spec 08 §4.3's order.
 
@@ -18,6 +18,7 @@ use crate::dump::{Dump, Row};
 use crate::inputs::{EquipSpells, Inputs};
 use crate::item_stats::{item_stats, raw_json};
 use crate::json::Json;
+use crate::loot::LootTables;
 use crate::output::{Dungeon, Plan, Section};
 use crate::report::Report;
 
@@ -46,16 +47,16 @@ const CLASS_BITS: [(i64, &str); 9] = [
     (256, "class:warlock"),
     (1024, "class:druid"),
 ];
-/// Places of a loot chance. Only its sign matters here.
-const CHANCE_PLACES: usize = 4;
 
-/// Adds every item the kit creatures can drop and lists the ones a rule skips.
+/// Adds every item the kit creatures can drop and lists the ones a rule skips. Returns
+/// the id of each exported item, for the loot tables.
 pub fn add_to_plan(
     dump: &Dump,
     inputs: &Inputs,
+    loot: &LootTables<'_>,
     plan: &mut Plan,
     report: &mut Report,
-) -> Result<()> {
+) -> Result<BTreeMap<i64, ItemId>> {
     let templates: BTreeMap<i64, Row<'_>> = dump
         .table("item_template")?
         .rows()
@@ -66,7 +67,6 @@ pub fn add_to_plan(
         .rows()
         .map(|row| Ok((row.int("entry")?, row.int("loot_id")?)))
         .collect::<Result<_>>()?;
-    let loot = LootRows::read(dump)?;
     let icons = read_icons(dump)?;
     // A loot table's skipped item is only reported, but this list is written by hand, so
     // a line that could never export is a mistake.
@@ -80,6 +80,7 @@ pub fn add_to_plan(
         }
     }
 
+    let listed: BTreeSet<i64> = inputs.extra_items.iter().map(|extra| extra.entry).collect();
     let mut placed = BTreeSet::new();
     // Across dungeons too: `Plan` only sees repeats within one file.
     let mut entry_of_id: BTreeMap<ItemId, i64> = BTreeMap::new();
@@ -113,6 +114,11 @@ pub fn add_to_plan(
                 );
                 continue;
             }
+            // [CONTENT-033] a reference the loot stage dropped can leave an item that no
+            // written table names.
+            if !loot.keeps(entry) && !listed.contains(&entry) {
+                continue;
+            }
             let item = read_item(*row, &icons, &inputs.equip_spells)
                 .with_context(|| format!("item entry {entry}"))?;
             if let Some(other) = entry_of_id.insert(item.id.clone(), entry) {
@@ -136,50 +142,10 @@ pub fn add_to_plan(
             plan.add(Section::Items, dungeon, item.json)?;
         }
     }
-    Ok(())
-}
-
-/// The patch 10 rows of both loot tables, by table entry.
-struct LootRows<'a> {
-    creature: BTreeMap<i64, Vec<Row<'a>>>,
-    reference: BTreeMap<i64, Vec<Row<'a>>>,
-}
-
-impl<'a> LootRows<'a> {
-    fn read(dump: &'a Dump) -> Result<Self> {
-        let by_entry = |table: &str| -> Result<BTreeMap<i64, Vec<Row<'a>>>> {
-            let mut rows: BTreeMap<i64, Vec<Row<'a>>> = BTreeMap::new();
-            for row in dump.table(table)?.rows() {
-                rows.entry(row.int("entry")?).or_default().push(row);
-            }
-            Ok(rows)
-        };
-        Ok(Self {
-            creature: by_entry("creature_loot_template")?,
-            reference: by_entry("reference_loot_template")?,
-        })
-    }
-
-    /// Adds every item a creature's table reaches, through its references. A quest
-    /// item (negative chance) is not a drop (spec 08 §3.7). A loot id of 0 has no rows.
-    fn reach(&self, loot_id: i64, items: &mut BTreeSet<i64>) -> Result<()> {
-        let mut pending: Vec<&Row<'a>> =
-            self.creature.get(&loot_id).into_iter().flatten().collect();
-        // A cycle is the validator's error (ADR-0019); here it only must not hang.
-        let mut seen = BTreeSet::new();
-        while let Some(row) = pending.pop() {
-            let count = row.int("mincountOrRef")?;
-            if count < 0 {
-                let reference = -count;
-                if seen.insert(reference) {
-                    pending.extend(self.reference.get(&reference).into_iter().flatten());
-                }
-            } else if row.scaled("ChanceOrQuestChance", CHANCE_PLACES)? >= 0 {
-                items.insert(row.int("item")?);
-            }
-        }
-        Ok(())
-    }
+    Ok(entry_of_id
+        .into_iter()
+        .map(|(id, entry)| (entry, id))
+        .collect())
 }
 
 /// Icon names by display id. The table declares no key, so a repeated id is an error
@@ -208,7 +174,7 @@ fn icon_of<'a>(row: Row<'_>, icons: &BTreeMap<i64, &'a str>) -> Result<&'a str> 
 }
 
 /// Why [PROG-030] removes an item, if it does.
-fn skip_reason(row: Row<'_>) -> Result<Option<String>> {
+pub(crate) fn skip_reason(row: Row<'_>) -> Result<Option<String>> {
     let inventory_type = row.int("inventory_type")?;
     if slot_kind(inventory_type).is_none() {
         return Ok(Some(format!("inventory_type {inventory_type}")));

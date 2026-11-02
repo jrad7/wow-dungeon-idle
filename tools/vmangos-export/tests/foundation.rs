@@ -222,7 +222,7 @@ fn rows_are_filtered_to_patch_10() {
         .rows()
         .map(|r| r.int("item").unwrap())
         .collect();
-    assert!(loot.starts_with(&[14145, 14146]));
+    assert!(loot.starts_with(&[14145, 40012, 14146]));
     assert!(!loot.contains(&30016), "the row that ended at patch 6");
     assert!(
         dump.table("reference_loot_template")

@@ -2,8 +2,8 @@
 //! entry. Implements spec 09 [CONTENT-031], [CONTENT-034], spec 13 [V1-003], ADR-0045.
 //!
 //! The kit supplies `abilities`, `gambits`, `classification` and the dungeon. The dump
-//! supplies the rest, and `basic_attacks.json` the `basic_attack`. `loot` waits for
-//! the loot tables (task 2.2.6). The items keep spec 09 §4's key order.
+//! supplies the rest, and `basic_attacks.json` the `basic_attack`. `loot` names the
+//! creature's table when [`crate::loot`] kept one. The items keep spec 09 §4's key order.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -17,6 +17,7 @@ use crate::creature_stats::{ClassLevelStats, CreatureNumbers, creature_stats};
 use crate::dump::{Dump, Row};
 use crate::inputs::{CreatureKit, Inputs};
 use crate::json::Json;
+use crate::loot::{LootTables, creature_table_id};
 use crate::output::{Dungeon, Plan, Section};
 use crate::report::Report;
 use crate::spawns::CREATURE_COLUMNS;
@@ -37,13 +38,15 @@ const DISPLAY_COLUMNS: [(&str, &str); 4] = [
 const BP_PLACES: usize = 4;
 const DEFAULT_SCALE_BP: i64 = 10_000;
 
-/// Adds every kit's creature and lists the spawned creatures no kit names.
+/// Adds every kit's creature and lists the spawned creatures no kit names. Returns the
+/// id of each, for the loot tables.
 pub fn add_to_plan(
     dump: &Dump,
     inputs: &Inputs,
+    loot: &LootTables<'_>,
     plan: &mut Plan,
     report: &mut Report,
-) -> Result<()> {
+) -> Result<BTreeMap<i64, CreatureId>> {
     let templates: BTreeMap<i64, Row<'_>> = dump
         .table("creature_template")?
         .rows()
@@ -99,7 +102,14 @@ pub fn add_to_plan(
                 ),
             );
         }
-        plan.add(Section::Creatures, kit.dungeon, creature.into_json(kit)?)?;
+        let table = loot
+            .has_table(kit.entry)
+            .then(|| creature_table_id(&creature.id));
+        plan.add(
+            Section::Creatures,
+            kit.dungeon,
+            creature.into_json(kit, table)?,
+        )?;
     }
 
     for (entry, maps) in &spawn_maps {
@@ -116,7 +126,10 @@ pub fn add_to_plan(
             }
         }
     }
-    Ok(())
+    Ok(entry_of_id
+        .into_iter()
+        .map(|(id, entry)| (entry, id))
+        .collect())
 }
 
 /// Every map each creature spawns on, alternates included.
@@ -197,7 +210,7 @@ impl Creature {
         })
     }
 
-    fn into_json(self, kit: &CreatureKit) -> Result<Json> {
+    fn into_json(self, kit: &CreatureKit, loot: Option<String>) -> Result<Json> {
         let int = |value: u32| Json::Int(i64::from(value));
         let mut fields = vec![
             ("id", Json::str(self.id.as_str())),
@@ -237,6 +250,11 @@ impl Creature {
             ),
             ("basic_attack", Json::str(self.basic_attack)),
             ("gambits", Json::str(kit.gambits.as_str())),
+        ]);
+        if let Some(loot) = loot {
+            fields.push(("loot", Json::str(loot)));
+        }
+        fields.extend([
             (
                 "display",
                 Json::object([

@@ -1,5 +1,6 @@
 //! vmangos world dump to content JSON. Implements spec 09 §6.
-//! Tags: CONTENT-030, CONTENT-031, CONTENT-032, CONTENT-033, CONTENT-034, PROG-020, PROG-030.
+//! Tags: CONTENT-030, CONTENT-031, CONTENT-032, CONTENT-033, CONTENT-034, PROG-020, PROG-030,
+//! PROG-050.
 //!
 //! - [`dump`] reads the tables the exporter uses out of the `.sql` dump.
 //! - [`source`] is the list of those tables and the one patch filter.
@@ -8,8 +9,8 @@
 //! - [`output`] holds the planned files and the only code that writes them.
 //! - [`inputs`] reads the hand-authored input files (ADR-0045).
 //! - [`report`] lists what an export left out.
-//! - [`spawns`], [`creatures`] and [`items`] are export stages: they add their files to
-//!   the plan.
+//! - [`spawns`], [`creatures`], [`items`] and [`loot`] are export stages: they add their
+//!   files to the plan.
 //! - [`creature_stats`] is the creature stat conversion ([CONTENT-032]).
 //! - [`item_stats`] reads an item row's raw stats and equip spells (spec 08 §3.4).
 
@@ -23,6 +24,7 @@ pub mod inputs;
 pub mod item_stats;
 pub mod items;
 pub mod json;
+pub mod loot;
 pub mod output;
 pub mod report;
 pub mod source;
@@ -49,7 +51,11 @@ pub fn build_plan(dump: &Dump, inputs: &Inputs) -> Result<Export> {
     let mut plan = Plan::default();
     let mut report = Report::default();
     spawns::add_to_plan(dump, &mut plan)?;
-    creatures::add_to_plan(dump, inputs, &mut plan, &mut report)?;
-    items::add_to_plan(dump, inputs, &mut plan, &mut report)?;
+    // Before the stages that need it: a creature names its table only if one survives,
+    // and an item goes only if a surviving table names it.
+    let loot = loot::LootTables::read(dump, inputs, &mut report)?;
+    let creature_ids = creatures::add_to_plan(dump, inputs, &loot, &mut plan, &mut report)?;
+    let item_ids = items::add_to_plan(dump, inputs, &loot, &mut plan, &mut report)?;
+    loot.add_to_plan(&creature_ids, &item_ids, &mut plan)?;
     Ok(Export { plan, report })
 }

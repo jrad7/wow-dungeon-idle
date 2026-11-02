@@ -26,6 +26,7 @@
       ],
       "basic_attack": "ability:creature.melee",
       "gambits": "gambit:creature.jergosh.default",
+      "loot": "loot:jergosh",
       "display": {
         "display_id": 11429,
         "scale_bp": 15000
@@ -58,6 +59,7 @@
       ],
       "basic_attack": "ability:creature.melee",
       "gambits": "gambit:creature.oggleflint.default",
+      "loot": "loot:oggleflint",
       "display": {
         "display_id": 11611,
         "scale_bp": 10000

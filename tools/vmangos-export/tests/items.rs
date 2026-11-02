@@ -683,8 +683,8 @@ fn a_shared_item_goes_in_the_first_dungeon() {
         }
     }
     let sql = sql().replace(
-        "(642,40101,5,1,0,10)",
-        "(642,40101,5,1,0,10),(642,40102,5,1,0,10)",
+        "(642,40101,5,0,1,3,0,0,10)",
+        "(642,40101,5,0,1,3,0,0,10),(642,40102,5,0,1,1,0,0,10)",
     );
     let export = export_of(&sql, &moved).unwrap();
     item(
@@ -704,8 +704,8 @@ fn a_shared_item_goes_in_the_first_dungeon() {
 #[test]
 fn a_reference_cycle_does_not_hang_the_walk() {
     let sql = sql().replace(
-        "(40200,40105,5,1,0,10)",
-        "(40200,40105,5,1,0,10),(40200,40000,5,-40000,0,10)",
+        "(40200,40105,5,0,1,1,0,0,10)",
+        "(40200,40105,5,0,1,1,0,0,10),(40200,40000,5,0,-40000,1,0,0,10)",
     );
     let export = export_of(&sql, &inputs()).unwrap();
     item(&export, Dungeon::RagefireChasm, "item:fixture_nested_band");
@@ -782,7 +782,7 @@ fn a_repeated_display_id_stops_the_export() {
 // Stops rather than dropping a row or letting one id replace another.
 #[test]
 fn bad_rows_stop_the_export() {
-    let no_row = sql().replace("(642,40101,5,1,0,10)", "(642,49999,5,1,0,10)");
+    let no_row = sql().replace("(642,40101,5,0,1,3,0,0,10)", "(642,49999,5,0,1,1,0,0,10)");
     let error = format!("{:#}", export_of(&no_row, &inputs()).unwrap_err());
     assert!(error.contains("49999"), "{error}");
 

@@ -1,0 +1,261 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:jergosh",
+      "entries": [
+        {
+          "reference": "loot:ref.40000",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_shared_band",
+          "chance_bp": 500
+        }
+      ],
+      "source": {
+        "vmangos_entry": 11518,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:oggleflint",
+      "entries": [
+        {
+          "item": "item:cursed_felblade",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:fixture_charm",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        120,
+        480
+      ],
+      "source": {
+        "vmangos_entry": 11517,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.40000",
+      "entries": [
+        {
+          "item": "item:antipodean_rod",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:worn_turtle_shell_shield",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:slime_encrusted_pads",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:smites_mighty_hammer",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:magicians_mantle",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:cavedweller_bracers",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_hat",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_pendant",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_spaulders",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_hauberk",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_robe",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_girdle",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_pants",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_boots",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_bracers",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_gauntlets",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_ring",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_charm",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_cape",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_axe",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_sword",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_mace",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_fist",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_dagger",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_pick",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_greataxe",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_maul",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_halberd",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_greatsword",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_staff",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_spear",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_fishing_pole",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_shield",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_buckler",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_parrying_blade",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_orb",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_bow",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_gun",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_crossbow",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_wand",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_throwing_knife",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_libram",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_idol",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_totem",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_two_school_wand",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_every_stat_ring",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_equip_cloak",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:fixture_spell_mix",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.40200",
+          "chance_bp": 500
+        }
+      ],
+      "source": {
+        "vmangos_entry": 40000,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.40200",
+      "entries": [
+        {
+          "item": "item:fixture_nested_band",
+          "chance_bp": 500
+        }
+      ],
+      "source": {
+        "vmangos_entry": 40200,
+        "vmangos_table": "reference_loot_template"
+      }
+    }
+  ]
+}

@@ -87,6 +87,29 @@ fn valid_pack_loads_strict_clean() {
     assert_eq!(db.packs()[0].id, "valid");
 }
 
+// Spec 08 §3.7: an exported creature with no table is what the data says (the real
+// Remote-Controlled Golem has no rows and no coin); an authored one forgot its table.
+#[test]
+fn only_an_authored_creature_with_no_loot_warns() {
+    const NO_TABLE: &str =
+        "generated/creatures/rfc.json: creature:rfc_boss: loot: creature has no loot table";
+    let warned = |source: Option<u32>| {
+        let mut files = read_pack("valid");
+        with_edit(&mut files, "generated/creatures/rfc.json", |v| {
+            let boss = &mut v["items"][1];
+            boss.as_object_mut().unwrap().remove("loot");
+            if let Some(entry) = source {
+                boss["source"] = serde_json::json!({ "vmangos_entry": entry });
+            }
+        });
+        lines(load_files(&files).unwrap().warnings())
+            .iter()
+            .any(|line| line.ends_with(NO_TABLE))
+    };
+    assert!(warned(None));
+    assert!(!warned(Some(2520)));
+}
+
 // [CONTENT-001] [CONTENT-011] an exported spawn file holds floats and a kind the
 // loader has no type for; it is not read, and so not in the content hash either.
 #[test]

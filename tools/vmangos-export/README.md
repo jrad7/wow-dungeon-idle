@@ -32,6 +32,7 @@ Neither recipe is part of `just check` or `just ci`: CI has no dump
 | `inputs` | the hand-authored files: unknown fields and malformed ids are errors |
 | `report` | what an export left out; printed by the run, and not written under `generated/` |
 | `creature_stats` | the one conversion from `creature_classlevelstats` × the template's multipliers to `BaseStats` (`[CONTENT-032]`, formula in its module comment); its constants are `tuning:stat_conversion`'s `creature` block |
+| `loot` | the loot translation and prune, which the creature and item stages ask what survives (spec 08 §3.7, ADR-0019) |
 | `item_stats` | an `item_template` row's `ItemDef.raw`: `stat_type`/`stat_value`, `armor`, `dps_x100` over all five damage pairs and `delay`, and on-equip spells through `equip_spell_stats.json` (rules in its module comment) |
 
 The exporter's guarantees:
@@ -57,15 +58,16 @@ A stage adds its files to the `Plan` in `build_plan`:
 | Stage | Writes |
 |---|---|
 | `spawns` | `spawns/<dungeon>.json`: one item per `creature` row on the map, with `creatures` (the non-zero `id` to `id5`, in column order; repeats kept, as they weight the server's pick) and `x`, `y`, `z`, `orientation` as the dump printed them. The loader skips these files (`[CONTENT-001]`) |
-| `creatures` | `creatures/<dungeon>.json`: one `CreatureDef` per kit. From the dump: name, level, `kind` (`type`), `resource` (mana when the pool is above 0), stats (`creature_stats`), `display` (first non-zero `display_id1` to `4`, with that column's scale; a scale of 0 is 10000), `xp_mult_bp`, `source.vmangos_entry`. `loot` comes with task 2.2.6 |
+| `creatures` | `creatures/<dungeon>.json`: one `CreatureDef` per kit. From the dump: name, level, `kind` (`type`), `resource` (mana when the pool is above 0), stats (`creature_stats`), `display` (first non-zero `display_id1` to `4`, with that column's scale; a scale of 0 is 10000), `xp_mult_bp`, `source.vmangos_entry`, and `loot` when the creature has a table |
 | `items` | `items/<dungeon>.json`: one `ItemDef` per item a kit creature's `loot_id` reaches through its references or `extra_items.txt` lists (`[CONTENT-033]`), in the first of RFC, WC, DM that reaches or lists it. Quest rows are not followed. `slot_kind` is spec 08 §3.4's table, `armor_type` and `weapon_type` come from `class` and `subclass`, and an unknown number stops the export. `max_stack` is always 1: every exported item has a slot. The id comes from the name as for creatures, and two items with one id stop the export. `raw` is `item_stats`'s, left out when all zero. `icon` is the `item_display_info` row of the item's `display_id`; an exported item with no row or an empty icon stops the export, and so does a repeated display id. A skipped item needs no icon |
+| `loot` | `loot/<dungeon>.json`: `loot:<creature>` for each kit creature with entries or coin (`gold_min`, `gold_max`), and `loot:ref.<entry>` for each reference table those reach, in the first of RFC, WC, DM that reaches it. Rules in the `loot` module comment: a negative `mincountOrRef` is a reference processed `maxcount` times; a negative chance is a quest row, skipped; a chance that rounds to 0 bp is 1 bp; a group that lost rows gives each equal-chance survivor its source share as an explicit chance, so a skip never raises a rate; references with nothing to process and tables left empty go. A row shape the pinned dump lacks (no chance on a reference or a group-0 item, a count below 1, a group past 100 %) stops the export |
 
 The report lists spawned creatures no kit names, classifications that differ from
 vmangos `rank`, items a skip rule removed (`[PROG-030]`: no slot, quality 5 or more,
 `random_property`), stack sizes and race limits an item lost, stats `raw` has no
 field for (mana, health, resistances, `block`, a damage school other than physical),
 on-equip spells `equip_spell_stats.json` does not map, and use and on-hit spells, which
-are not exported. An item with a listed spell ships without its effect unless
+are not exported, and for loot: quest rows, conditions the sim does not apply, chances raised to 1 bp, groups made explicit, references dropped and tables pruned. An item with a listed spell ships without its effect unless
 `overrides/` authors an `on_equip_aura`. Task 2.2.7 writes the report to a file and adds
 the other stages' lists.
 

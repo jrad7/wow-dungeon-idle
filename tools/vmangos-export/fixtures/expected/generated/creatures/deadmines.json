@@ -22,6 +22,7 @@
       "abilities": [],
       "basic_attack": "ability:creature.melee",
       "gambits": "gambit:creature.melee_default",
+      "loot": "loot:sneeds_shredder",
       "display": {
         "display_id": 1269,
         "scale_bp": 12500

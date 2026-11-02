@@ -1423,7 +1423,10 @@ impl V<'_> {
             let mut kit: BTreeSet<&str> = c.abilities.iter().map(AbilityId::as_str).collect();
             kit.insert(c.basic_attack.as_str());
             self.gambits_in_kit(id, "gambits", c.gambits.as_str(), &kit);
-            if c.loot.is_none() {
+            // An exported creature with no table is what the data says (spec 08 §3.7:
+            // the Remote-Controlled Golem has no rows and no coin).
+            let exported = c.source.as_ref().is_some_and(|s| s.vmangos_entry.is_some());
+            if c.loot.is_none() && !exported {
                 self.warn(id, f("loot"), "creature has no loot table");
             }
         }

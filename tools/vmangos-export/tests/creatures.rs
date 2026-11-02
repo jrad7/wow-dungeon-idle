@@ -79,7 +79,7 @@ fn the_dump_supplies_the_numbers_and_the_kit_the_judgment() {
     assert_eq!(def.display.scale_bp, 10000, "a display_scale of 0");
     assert_eq!(def.xp_mult_bp, 20000);
     assert_eq!(def.source.unwrap().vmangos_entry, Some(11517));
-    assert_eq!(def.loot, None, "task 2.2.6 adds it");
+    assert_eq!(def.loot.unwrap().as_str(), "loot:oggleflint");
 }
 
 // [CONTENT-031] the kit's `id` replaces the name's; a caster has a mana pool; the
