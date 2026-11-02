@@ -6,11 +6,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use idle_content::file::ContentFile;
-use idle_content::progression::ItemDef;
+use idle_content::progression::{ItemDef, RawWowStats};
 use idle_content::tuning::CreatureConversion;
 use vmangos_export::dump::Dump;
 use vmangos_export::inputs::Inputs;
-use vmangos_export::items::{RACE_DROPPED, SKIPPED, STACK_DROPPED};
+use vmangos_export::items::{RACE_DROPPED, SKIPPED, STACK_DROPPED, STAT_DROPPED};
 use vmangos_export::output::{Dungeon, Section, relative_path};
 use vmangos_export::source::TABLES;
 use vmangos_export::{Export, build_plan};
@@ -238,6 +238,144 @@ fn a_stack_size_and_a_race_limit_are_reported() {
         "item:fixture_throwing_knife",
     );
     assert_eq!(knife.max_stack, 1);
+}
+
+// [COMBAT-011] raw stats and DPS, from the patch 10 row: 47 / 2 / 2.6 s is 9.04 DPS.
+#[test]
+fn raw_stats_come_from_the_patch_10_row() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    let raw = item(&export, Dungeon::RagefireChasm, "item:cursed_felblade").raw;
+    assert_eq!(
+        raw,
+        RawWowStats {
+            str: 3,
+            dps_x100: 904,
+            ..RawWowStats::default()
+        }
+    );
+}
+
+// [COMBAT-011] all five stat types, a repeat summed, a negative kept, armor on any item.
+#[test]
+fn every_stat_type_maps_to_its_field() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    let raw = item(
+        &export,
+        Dungeon::RagefireChasm,
+        "item:fixture_every_stat_ring",
+    )
+    .raw;
+    assert_eq!(
+        raw,
+        RawWowStats {
+            agi: 1,
+            str: 2,
+            intellect: 3,
+            spirit: 4,
+            sta: 3,
+            armor: 7,
+            ..RawWowStats::default()
+        }
+    );
+}
+
+// [COMBAT-011] every damage pair counts, whatever its school: 35 / 2 / 1.5 s is 11.67.
+#[test]
+fn dps_sums_the_damage_pairs_and_rounds_once() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    let raw = item(
+        &export,
+        Dungeon::RagefireChasm,
+        "item:fixture_two_school_wand",
+    )
+    .raw;
+    assert_eq!(raw.dps_x100, 1167);
+    // 1 damage a 20 s swing is 2.5 × 100, which rounds up; over 22 s it is 2.27.
+    for (delay, expected) in [(20000, 3), (22000, 2)] {
+        let sql = sql().replace(
+            "1500,1.5,2.5,0,10.25,20.75,2,",
+            &format!("{delay},0.5,0.5,0,0,0,0,"),
+        );
+        let raw = item(
+            &export_of(&sql, &inputs()).unwrap(),
+            Dungeon::RagefireChasm,
+            "item:fixture_two_school_wand",
+        )
+        .raw;
+        assert_eq!(raw.dps_x100, expected, "over {delay} ms");
+    }
+}
+
+// Spec 08 §3.4: what `RawWowStats` has no field for is listed, not silently lost.
+#[test]
+fn stats_with_no_field_are_reported() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    assert_eq!(
+        export.report.lines(STAT_DROPPED),
+        [
+            "40060 Fixture Two School Wand: dmg_type2 2",
+            "40061 Fixture Every Stat Ring: arcane_res 6",
+            "40061 Fixture Every Stat Ring: fire_res 2",
+            "40061 Fixture Every Stat Ring: frost_res 4",
+            "40061 Fixture Every Stat Ring: health 20",
+            "40061 Fixture Every Stat Ring: holy_res 1",
+            "40061 Fixture Every Stat Ring: mana 10",
+            "40061 Fixture Every Stat Ring: nature_res 3",
+            "40061 Fixture Every Stat Ring: shadow_res 5",
+            "6447 Worn Turtle Shell Shield: block 6",
+        ]
+    );
+}
+
+// A school on a pair with no damage says nothing, and no stats leave no `raw` key.
+#[test]
+fn an_empty_pair_and_an_empty_item_add_nothing() {
+    let sql = sql().replace("1500,1.5,2.5,0,10.25,20.75,2,", "1500,1.5,2.5,0,0,0,2,");
+    let export = export_of(&sql, &inputs()).unwrap();
+    assert!(
+        !export
+            .report
+            .lines(STAT_DROPPED)
+            .iter()
+            .any(|line| line.contains("Wand")),
+    );
+    let rendered = export.plan.render();
+    let text = &rendered[&relative_path(Section::Items, Dungeon::RagefireChasm)];
+    let file: serde_json::Value = serde_json::from_str(text).unwrap();
+    let hat = file["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["id"] == "item:fixture_hat")
+        .unwrap();
+    assert!(hat.get("raw").is_none());
+}
+
+// A number with no meaning here stops the export, so it gets a decision.
+#[test]
+fn bad_stats_stop_the_export() {
+    let row = "(40061,0,4,0,'Fixture Every Stat Ring',1,2,0,0,11,-1,-1,10,5,1,0,0,10,";
+    assert!(sql().contains(row));
+    let unknown = sql().replace(row, &row.replace(",0,10,", ",2,10,"));
+    let error = format!("{:#}", export_of(&unknown, &inputs()).unwrap_err());
+    assert!(
+        error.contains("40061") && error.contains("stat_type1 2 is unknown"),
+        "{error}"
+    );
+
+    let no_delay = sql().replace(",3500,55,83,0,", ",0,55,83,0,");
+    let error = format!("{:#}", export_of(&no_delay, &inputs()).unwrap_err());
+    assert!(
+        error.contains("7230") && error.contains("delay is 0"),
+        "{error}"
+    );
+
+    let negative = sql().replace(",3500,55,83,0,", ",3500,-55,83,0,");
+    let error = format!("{:#}", export_of(&negative, &inputs()).unwrap_err());
+    assert!(
+        error.contains("7230") && error.contains("negative"),
+        "{error}"
+    );
 }
 
 // [CONTENT-033] only what a kit creature's table reaches: references followed, a

@@ -2,6 +2,27 @@
   "kind": "item",
   "items": [
     {
+      "id": "item:cavedweller_bracers",
+      "name": "Cavedweller Bracers",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "wrist",
+      "armor_type": "mail",
+      "required_level": 13,
+      "item_level": 18,
+      "raw": {
+        "str": 1,
+        "sta": 2,
+        "armor": 71
+      },
+      "sell_price_copper": 311,
+      "buy_price_copper": 1559,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14147
+      }
+    },
+    {
       "id": "item:cursed_felblade",
       "name": "Cursed Felblade",
       "icon": "",
@@ -11,6 +32,10 @@
       "weapon_type": "sword",
       "required_level": 13,
       "item_level": 18,
+      "raw": {
+        "str": 3,
+        "dps_x100": 904
+      },
       "sell_price_copper": 100,
       "buy_price_copper": 500,
       "max_stack": 1,
@@ -167,6 +192,30 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 40018
+      }
+    },
+    {
+      "id": "item:fixture_every_stat_ring",
+      "name": "Fixture Every Stat Ring",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 5,
+      "item_level": 10,
+      "raw": {
+        "str": 2,
+        "agi": 1,
+        "sta": 3,
+        "intellect": 3,
+        "spirit": 4,
+        "armor": 7
+      },
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40061
       }
     },
     {
@@ -671,6 +720,26 @@
       }
     },
     {
+      "id": "item:fixture_two_school_wand",
+      "name": "Fixture Two School Wand",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 5,
+      "item_level": 10,
+      "raw": {
+        "dps_x100": 1167
+      },
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40060
+      }
+    },
+    {
       "id": "item:fixture_wand",
       "name": "Fixture Wand",
       "icon": "",
@@ -688,6 +757,47 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 40034
+      }
+    },
+    {
+      "id": "item:smites_mighty_hammer",
+      "name": "Smite's Mighty Hammer",
+      "icon": "",
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "mace_2h",
+      "required_level": 18,
+      "item_level": 23,
+      "raw": {
+        "str": 11,
+        "agi": 4,
+        "dps_x100": 1971
+      },
+      "sell_price_copper": 3103,
+      "buy_price_copper": 15515,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 7230
+      }
+    },
+    {
+      "id": "item:worn_turtle_shell_shield",
+      "name": "Worn Turtle Shell Shield",
+      "icon": "",
+      "quality": "common",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 15,
+      "item_level": 20,
+      "raw": {
+        "armor": 412
+      },
+      "sell_price_copper": 562,
+      "buy_price_copper": 2810,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 6447
       }
     }
   ]

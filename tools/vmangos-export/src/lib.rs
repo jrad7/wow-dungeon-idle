@@ -11,6 +11,7 @@
 //! - [`spawns`], [`creatures`] and [`items`] are export stages: they add their files to
 //!   the plan.
 //! - [`creature_stats`] is the creature stat conversion ([CONTENT-032]).
+//! - [`item_stats`] reads an item row's raw stats (spec 08 §3.4).
 
 #![forbid(unsafe_code)]
 
@@ -19,6 +20,7 @@ pub mod creatures;
 pub mod decimal;
 pub mod dump;
 pub mod inputs;
+pub mod item_stats;
 pub mod items;
 pub mod json;
 pub mod output;

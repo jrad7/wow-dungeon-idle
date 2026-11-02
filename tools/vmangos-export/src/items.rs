@@ -2,9 +2,9 @@
 //! drop. Implements spec 08 [PROG-020], [PROG-030], spec 09 [CONTENT-033].
 //!
 //! The walk follows each kit creature's `loot_id` through its references. An item
-//! goes in the first of RFC, WC, DM that reaches it, so ids never collide. `raw` waits
-//! for task 2.2.2, and `icon` is empty until task 2.2.3. The extra items list waits for
-//! task 2.2.5. The fields keep spec 08 §4.3's order.
+//! goes in the first of RFC, WC, DM that reaches it, so ids never collide. `raw` is
+//! [`crate::item_stats`]'s. `icon` is empty until task 2.2.3. The extra items list waits
+//! for task 2.2.5. The fields keep spec 08 §4.3's order.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -15,6 +15,7 @@ use idle_content::progression::{ArmorType, Quality, SlotKind, WeaponType};
 use crate::creatures::{name_of, slug_of};
 use crate::dump::{Dump, Row};
 use crate::inputs::Inputs;
+use crate::item_stats::{item_stats, raw_json};
 use crate::json::Json;
 use crate::output::{Dungeon, Plan, Section};
 use crate::report::Report;
@@ -25,6 +26,8 @@ pub const SKIPPED: &str = "Item skipped";
 pub const STACK_DROPPED: &str = "Item stack size dropped";
 /// Report list: a race limit the export drops, as `ItemDef` has no field for one.
 pub const RACE_DROPPED: &str = "Item race limit dropped";
+/// Report list: what a row holds that `RawWowStats` has no field for (spec 08 §3.4).
+pub const STAT_DROPPED: &str = "Item stat dropped";
 
 /// vmangos `allowable_class` bits, in the order a `class_mask` lists them.
 const CLASS_BITS: [(i64, &str); 9] = [
@@ -95,6 +98,9 @@ pub fn add_to_plan(
             }
             if row.int("allowable_race")? != -1 {
                 report.add(RACE_DROPPED, format!("{entry} {name}"));
+            }
+            for stat in item.dropped {
+                report.add(STAT_DROPPED, format!("{entry} {name}: {stat}"));
             }
             plan.add(Section::Items, dungeon, item.json)?;
         }
@@ -261,6 +267,7 @@ fn bounded(row: Row<'_>, column: &str, max: i64) -> Result<Json> {
 struct Item {
     id: ItemId,
     json: Json,
+    dropped: Vec<String>,
 }
 
 fn read_item(row: Row<'_>) -> Result<Item> {
@@ -297,6 +304,10 @@ fn read_item(row: Row<'_>) -> Result<Item> {
         "item_level",
         bounded(row, "item_level", i64::from(u16::MAX))?,
     ));
+    let stats = item_stats(row)?;
+    if let Some(raw) = raw_json(&stats.raw) {
+        fields.push(("raw", raw));
+    }
     if let Some(classes) = class_mask(row.int("allowable_class")?)? {
         fields.push((
             "class_mask",
@@ -327,6 +338,7 @@ fn read_item(row: Row<'_>) -> Result<Item> {
                 .map(|(key, value)| (key.to_owned(), value))
                 .collect(),
         ),
+        dropped: stats.dropped,
     })
 }
 
