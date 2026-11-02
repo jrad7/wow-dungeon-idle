@@ -1,0 +1,2273 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:bazzalan",
+      "entries": [
+        {
+          "item": "item:ceremonial_leather_ankleguards",
+          "chance_bp": 21
+        },
+        {
+          "reference": "loot:ref.30020",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30021",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        33,
+        125
+      ],
+      "source": {
+        "vmangos_entry": 11519,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:earthborer",
+      "entries": [
+        {
+          "item": "item:hunting_bracers",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:battle_chain_boots",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:tribal_boots",
+          "chance_bp": 17
+        },
+        {
+          "item": "item:tribal_gloves",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:ancestral_gloves",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:brackwater_bracers",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:brackwater_gauntlets",
+          "chance_bp": 30
+        },
+        {
+          "item": "item:ceremonial_leather_ankleguards",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:ceremonial_leather_bracers",
+          "chance_bp": 37
+        },
+        {
+          "item": "item:spellbinder_bracers",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:barbaric_cloth_bracers",
+          "chance_bp": 21
+        },
+        {
+          "item": "item:tribal_buckler",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:brackwater_cloak",
+          "chance_bp": 34
+        },
+        {
+          "item": "item:brackwater_girdle",
+          "chance_bp": 33
+        },
+        {
+          "item": "item:barbaric_cloth_cloak",
+          "chance_bp": 18
+        },
+        {
+          "item": "item:barbaric_cloth_belt",
+          "chance_bp": 31
+        },
+        {
+          "item": "item:ceremonial_cloak",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:ceremonial_leather_belt",
+          "chance_bp": 36
+        },
+        {
+          "item": "item:soldiers_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:simple_shoes",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:cadet_belt",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:native_sash",
+          "chance_bp": 17
+        },
+        {
+          "item": "item:native_handwraps",
+          "chance_bp": 35
+        },
+        {
+          "item": "item:native_sandals",
+          "chance_bp": 40
+        },
+        {
+          "item": "item:aboriginal_bands",
+          "chance_bp": 41
+        },
+        {
+          "item": "item:aboriginal_cape",
+          "chance_bp": 42
+        },
+        {
+          "item": "item:lupine_cuffs",
+          "chance_bp": 29
+        },
+        {
+          "item": "item:lupine_cloak",
+          "chance_bp": 33
+        },
+        {
+          "item": "item:grizzly_gloves",
+          "chance_bp": 42
+        },
+        {
+          "item": "item:grizzly_slippers",
+          "chance_bp": 38
+        },
+        {
+          "item": "item:war_torn_girdle",
+          "chance_bp": 37
+        },
+        {
+          "item": "item:war_torn_greaves",
+          "chance_bp": 28
+        },
+        {
+          "item": "item:war_torn_handgrips",
+          "chance_bp": 11
+        },
+        {
+          "item": "item:bloodspattered_cloak",
+          "chance_bp": 19
+        },
+        {
+          "reference": "loot:ref.30019",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30020",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30021",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 11320,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:jergosh",
+      "entries": [
+        {
+          "item": "item:small_dagger",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30331",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        21,
+        120
+      ],
+      "source": {
+        "vmangos_entry": 11518,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:molten_elemental",
+      "entries": [
+        {
+          "item": "item:spellbinder_gloves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:battle_chain_boots",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:tribal_boots",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:tribal_gloves",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:ancestral_gloves",
+          "chance_bp": 9
+        },
+        {
+          "item": "item:brackwater_bracers",
+          "chance_bp": 13
+        },
+        {
+          "item": "item:brackwater_gauntlets",
+          "chance_bp": 27
+        },
+        {
+          "item": "item:ceremonial_leather_ankleguards",
+          "chance_bp": 29
+        },
+        {
+          "item": "item:ceremonial_leather_bracers",
+          "chance_bp": 21
+        },
+        {
+          "item": "item:barbaric_cloth_bracers",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:tribal_buckler",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:veteran_girdle",
+          "chance_bp": 9
+        },
+        {
+          "item": "item:brackwater_cloak",
+          "chance_bp": 25
+        },
+        {
+          "item": "item:brackwater_girdle",
+          "chance_bp": 26
+        },
+        {
+          "item": "item:barbaric_cloth_cloak",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:barbaric_cloth_belt",
+          "chance_bp": 25
+        },
+        {
+          "item": "item:ceremonial_cloak",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:ceremonial_leather_belt",
+          "chance_bp": 38
+        },
+        {
+          "item": "item:cadet_boots",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:native_sash",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:native_handwraps",
+          "chance_bp": 28
+        },
+        {
+          "item": "item:native_sandals",
+          "chance_bp": 39
+        },
+        {
+          "item": "item:aboriginal_bands",
+          "chance_bp": 41
+        },
+        {
+          "item": "item:aboriginal_cape",
+          "chance_bp": 47
+        },
+        {
+          "item": "item:lupine_cuffs",
+          "chance_bp": 24
+        },
+        {
+          "item": "item:lupine_cloak",
+          "chance_bp": 32
+        },
+        {
+          "item": "item:grizzly_gloves",
+          "chance_bp": 23
+        },
+        {
+          "item": "item:grizzly_slippers",
+          "chance_bp": 27
+        },
+        {
+          "item": "item:war_torn_girdle",
+          "chance_bp": 19
+        },
+        {
+          "item": "item:war_torn_greaves",
+          "chance_bp": 17
+        },
+        {
+          "item": "item:war_torn_handgrips",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:bloodspattered_cloak",
+          "chance_bp": 30
+        },
+        {
+          "reference": "loot:ref.30019",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30020",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30021",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 11321,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:oggleflint",
+      "entries": [
+        {
+          "item": "item:ceremonial_leather_ankleguards",
+          "chance_bp": 7
+        },
+        {
+          "reference": "loot:ref.30020",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30021",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        88,
+        120
+      ],
+      "source": {
+        "vmangos_entry": 11517,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ragefire_shaman",
+      "entries": [
+        {
+          "item": "item:spellbinder_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:spellbinder_gloves",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:veteran_bracers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:battle_chain_boots",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:tribal_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tribal_gloves",
+          "chance_bp": 9
+        },
+        {
+          "item": "item:ancestral_gloves",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:brackwater_bracers",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:brackwater_gauntlets",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:ceremonial_leather_ankleguards",
+          "chance_bp": 19
+        },
+        {
+          "item": "item:ceremonial_leather_bracers",
+          "chance_bp": 16
+        },
+        {
+          "item": "item:barbaric_cloth_bracers",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:tribal_buckler",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:brackwater_cloak",
+          "chance_bp": 22
+        },
+        {
+          "item": "item:brackwater_girdle",
+          "chance_bp": 18
+        },
+        {
+          "item": "item:barbaric_cloth_cloak",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:barbaric_cloth_belt",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:ceremonial_cloak",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:ceremonial_leather_belt",
+          "chance_bp": 29
+        },
+        {
+          "item": "item:cadet_bracers",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:native_sash",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:native_handwraps",
+          "chance_bp": 22
+        },
+        {
+          "item": "item:native_sandals",
+          "chance_bp": 22
+        },
+        {
+          "item": "item:aboriginal_bands",
+          "chance_bp": 27
+        },
+        {
+          "item": "item:aboriginal_cape",
+          "chance_bp": 30
+        },
+        {
+          "item": "item:lupine_cuffs",
+          "chance_bp": 19
+        },
+        {
+          "item": "item:lupine_cloak",
+          "chance_bp": 16
+        },
+        {
+          "item": "item:grizzly_gloves",
+          "chance_bp": 18
+        },
+        {
+          "item": "item:grizzly_slippers",
+          "chance_bp": 23
+        },
+        {
+          "item": "item:war_torn_girdle",
+          "chance_bp": 15
+        },
+        {
+          "item": "item:war_torn_greaves",
+          "chance_bp": 13
+        },
+        {
+          "item": "item:war_torn_handgrips",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:bloodspattered_cloak",
+          "chance_bp": 17
+        },
+        {
+          "reference": "loot:ref.30018",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30019",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30020",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30021",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        18,
+        82
+      ],
+      "source": {
+        "vmangos_entry": 11319,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ragefire_trogg",
+      "entries": [
+        {
+          "item": "item:spellbinder_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:hunting_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:veteran_bracers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:battle_chain_boots",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:tribal_boots",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:tribal_gloves",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:ancestral_gloves",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:brackwater_bracers",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:brackwater_gauntlets",
+          "chance_bp": 17
+        },
+        {
+          "item": "item:ceremonial_leather_ankleguards",
+          "chance_bp": 24
+        },
+        {
+          "item": "item:ceremonial_leather_bracers",
+          "chance_bp": 19
+        },
+        {
+          "item": "item:barbaric_cloth_bracers",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:tribal_buckler",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:veteran_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:veteran_girdle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:brackwater_cloak",
+          "chance_bp": 13
+        },
+        {
+          "item": "item:brackwater_girdle",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:spellbinder_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:barbaric_cloth_cloak",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:barbaric_cloth_belt",
+          "chance_bp": 29
+        },
+        {
+          "item": "item:hunting_belt",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ceremonial_cloak",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:ceremonial_leather_belt",
+          "chance_bp": 22
+        },
+        {
+          "item": "item:cadet_gauntlets",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:native_sash",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:native_handwraps",
+          "chance_bp": 19
+        },
+        {
+          "item": "item:native_sandals",
+          "chance_bp": 22
+        },
+        {
+          "item": "item:aboriginal_bands",
+          "chance_bp": 24
+        },
+        {
+          "item": "item:aboriginal_cape",
+          "chance_bp": 26
+        },
+        {
+          "item": "item:lupine_cuffs",
+          "chance_bp": 24
+        },
+        {
+          "item": "item:lupine_cloak",
+          "chance_bp": 18
+        },
+        {
+          "item": "item:grizzly_gloves",
+          "chance_bp": 27
+        },
+        {
+          "item": "item:grizzly_slippers",
+          "chance_bp": 17
+        },
+        {
+          "item": "item:war_torn_girdle",
+          "chance_bp": 17
+        },
+        {
+          "item": "item:war_torn_greaves",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:war_torn_handgrips",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:bloodspattered_cloak",
+          "chance_bp": 15
+        },
+        {
+          "reference": "loot:ref.30018",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30019",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30020",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30021",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        19,
+        85
+      ],
+      "source": {
+        "vmangos_entry": 11318,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30018",
+      "entries": [
+        {
+          "item": "item:calico_shoes",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:calico_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:calico_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:calico_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:calico_tunic",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warped_leather_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warped_leather_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warped_leather_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warped_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warped_leather_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warped_leather_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warped_leather_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heavy_hammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:commoners_sword",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crude_battle_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:old_greatsword",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rusty_warhammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rough_wooden_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:worn_hatchet",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:worn_mail_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:worn_mail_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:worn_mail_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:worn_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:worn_mail_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:worn_mail_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:worn_mail_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wooden_buckler",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wooden_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fisherman_knife",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:feeble_shortbow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cheap_blunderbuss",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:calico_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:calico_bracers",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30018,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30019",
+      "entries": [
+        {
+          "item": "item:journeymans_vest",
+          "chance_bp": 434,
+          "group": 1
+        },
+        {
+          "item": "item:journeymans_pants",
+          "chance_bp": 434,
+          "group": 1
+        },
+        {
+          "item": "item:burnt_leather_vest",
+          "chance_bp": 434,
+          "group": 1
+        },
+        {
+          "item": "item:burnt_leather_breeches",
+          "chance_bp": 434,
+          "group": 1
+        },
+        {
+          "item": "item:warriors_tunic",
+          "chance_bp": 434,
+          "group": 1
+        },
+        {
+          "item": "item:warriors_pants",
+          "chance_bp": 434,
+          "group": 1
+        },
+        {
+          "item": "item:journeymans_robe",
+          "chance_bp": 434,
+          "group": 1
+        },
+        {
+          "item": "item:hunting_bow",
+          "chance_bp": 434,
+          "group": 1
+        },
+        {
+          "item": "item:journeymans_stave",
+          "chance_bp": 434,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30019,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30020",
+      "entries": [
+        {
+          "item": "item:battle_chain_pants",
+          "chance_bp": 384,
+          "group": 1
+        },
+        {
+          "item": "item:battle_chain_tunic",
+          "chance_bp": 384,
+          "group": 1
+        },
+        {
+          "item": "item:tribal_pants",
+          "chance_bp": 384,
+          "group": 1
+        },
+        {
+          "item": "item:tribal_vest",
+          "chance_bp": 384,
+          "group": 1
+        },
+        {
+          "item": "item:ancestral_woollies",
+          "chance_bp": 384,
+          "group": 1
+        },
+        {
+          "item": "item:ancestral_tunic",
+          "chance_bp": 384,
+          "group": 1
+        },
+        {
+          "item": "item:compact_shotgun",
+          "chance_bp": 384,
+          "group": 1
+        },
+        {
+          "item": "item:fire_wand",
+          "chance_bp": 384,
+          "group": 1
+        },
+        {
+          "item": "item:ancestral_robe",
+          "chance_bp": 384,
+          "group": 1
+        },
+        {
+          "item": "item:ancestral_orb",
+          "chance_bp": 384,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30020,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30021",
+      "entries": [
+        {
+          "item": "item:hunting_gloves",
+          "chance_bp": 238,
+          "group": 1
+        },
+        {
+          "item": "item:veteran_leggings",
+          "chance_bp": 238,
+          "group": 1
+        },
+        {
+          "item": "item:veteran_gloves",
+          "chance_bp": 238,
+          "group": 1
+        },
+        {
+          "item": "item:heavy_shortbow",
+          "chance_bp": 238,
+          "group": 1
+        },
+        {
+          "item": "item:brackwater_boots",
+          "chance_bp": 238,
+          "group": 1
+        },
+        {
+          "item": "item:barbaric_cloth_boots",
+          "chance_bp": 238,
+          "group": 1
+        },
+        {
+          "item": "item:barbaric_cloth_gloves",
+          "chance_bp": 238,
+          "group": 1
+        },
+        {
+          "item": "item:ceremonial_leather_gloves",
+          "chance_bp": 238,
+          "group": 1
+        },
+        {
+          "item": "item:veteran_shield",
+          "chance_bp": 238,
+          "group": 1
+        },
+        {
+          "item": "item:hunting_buckler",
+          "chance_bp": 238,
+          "group": 1
+        },
+        {
+          "item": "item:ceremonial_buckler",
+          "chance_bp": 238,
+          "group": 1
+        },
+        {
+          "item": "item:brackwater_shield",
+          "chance_bp": 238,
+          "group": 1
+        },
+        {
+          "item": "item:shadow_wand",
+          "chance_bp": 238,
+          "group": 1
+        },
+        {
+          "item": "item:mystics_cape",
+          "chance_bp": 238,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30021,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30022",
+      "entries": [
+        {
+          "item": "item:seers_robe",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:seers_pants",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:inscribed_leather_breastplate",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:inscribed_leather_pants",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:burnished_tunic",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:burnished_leggings",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:burnished_boots",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:burnished_gloves",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:burnished_shield",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:light_bow",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:burnished_girdle",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:opaque_wand",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:seers_padded_armor",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:seers_fine_stein",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:ring_of_the_moon",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:volcanic_rock_ring",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:prospectors_woolies",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:bristlebark_cape",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:war_paint_shield",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:hulking_cloak",
+          "chance_bp": 166,
+          "group": 1
+        },
+        {
+          "item": "item:prospectors_buckler",
+          "chance_bp": 166,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30022,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30024",
+      "entries": [
+        {
+          "item": "item:seers_gloves",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:inscribed_leather_boots",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:inscribed_leather_gloves",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:hunters_muzzle_loader",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:burnished_bracers",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:brackwater_vest",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:barbaric_cloth_vest",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:ceremonial_leather_harness",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:burnished_cloak",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:seers_belt",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:inscribed_buckler",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:barbaric_cloth_robe",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:mystics_slippers",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:mystics_gloves",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:mystics_woolies",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:prospectors_sash",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:prospectors_boots",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:prospectors_mitts",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:war_paint_gloves",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:war_paint_legguards",
+          "chance_bp": 169,
+          "group": 1
+        },
+        {
+          "item": "item:runic_stave",
+          "chance_bp": 169,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30024,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30037",
+      "entries": [
+        {
+          "item": "item:laced_mail_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laced_mail_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laced_mail_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laced_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laced_mail_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laced_mail_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laced_mail_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laced_mail_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:canvas_shoes",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:canvas_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:canvas_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:canvas_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:canvas_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:canvas_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:patched_leather_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:patched_leather_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:patched_leather_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:patched_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:patched_leather_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:patched_leather_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:patched_leather_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:patched_leather_jerkin",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blunt_claymore",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:short_handled_battle_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:chipped_quarterstaff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:battered_mallet",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ornamental_mace",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:unbalanced_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:stock_shortsword",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:simple_buckler",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rectangular_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:small_dagger",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:light_hunting_bow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dirty_blunderbuss",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:canvas_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:canvas_bracers",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30037,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30038",
+      "entries": [
+        {
+          "item": "item:spellbinder_vest",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:spellbinder_pants",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:hunting_tunic",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:hunting_pants",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:veteran_armor",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:seers_boots",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:inscribed_leather_bracers",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:brackwater_leggings",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:barbaric_loincloth",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:ceremonial_leather_loincloth",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:seers_cuffs",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:inscribed_cloak",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:blazing_wand",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:seers_cape",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:inscribed_leather_belt",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:spellbinder_robe",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:mystics_belt",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:mystics_bracelets",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:prospectors_cuffs",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:prospectors_cloak",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:war_paint_anklewraps",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:war_paint_bindings",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:war_paint_cloak",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:war_paint_waistband",
+          "chance_bp": 175,
+          "group": 1
+        },
+        {
+          "item": "item:spellbinder_orb",
+          "chance_bp": 175,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30038,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30331",
+      "entries": [
+        {
+          "item": "item:cavedweller_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:robe_of_evocation",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:chanting_blade",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30331,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30332",
+      "entries": [
+        {
+          "item": "item:cursed_felblade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crystalline_cuffs",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:subterranean_cape",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30332,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:searing_blade_cultist",
+      "entries": [
+        {
+          "item": "item:hunting_bracers",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:veteran_bracers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:battle_chain_boots",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:tribal_boots",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:tribal_gloves",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:ancestral_gloves",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:brackwater_bracers",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:brackwater_gauntlets",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:ceremonial_leather_ankleguards",
+          "chance_bp": 17
+        },
+        {
+          "item": "item:ceremonial_leather_bracers",
+          "chance_bp": 15
+        },
+        {
+          "item": "item:barbaric_cloth_bracers",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:tribal_buckler",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:brackwater_cloak",
+          "chance_bp": 18
+        },
+        {
+          "item": "item:brackwater_girdle",
+          "chance_bp": 15
+        },
+        {
+          "item": "item:spellbinder_cloak",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:barbaric_cloth_cloak",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:barbaric_cloth_belt",
+          "chance_bp": 25
+        },
+        {
+          "item": "item:ceremonial_cloak",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ceremonial_leather_belt",
+          "chance_bp": 28
+        },
+        {
+          "item": "item:simple_gloves",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:native_sash",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:native_handwraps",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:native_sandals",
+          "chance_bp": 25
+        },
+        {
+          "item": "item:aboriginal_bands",
+          "chance_bp": 33
+        },
+        {
+          "item": "item:aboriginal_cape",
+          "chance_bp": 21
+        },
+        {
+          "item": "item:lupine_cuffs",
+          "chance_bp": 27
+        },
+        {
+          "item": "item:lupine_cloak",
+          "chance_bp": 19
+        },
+        {
+          "item": "item:grizzly_gloves",
+          "chance_bp": 25
+        },
+        {
+          "item": "item:grizzly_slippers",
+          "chance_bp": 15
+        },
+        {
+          "item": "item:war_torn_girdle",
+          "chance_bp": 15
+        },
+        {
+          "item": "item:war_torn_greaves",
+          "chance_bp": 15
+        },
+        {
+          "item": "item:war_torn_handgrips",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:bloodspattered_cloak",
+          "chance_bp": 16
+        },
+        {
+          "reference": "loot:ref.30018",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30019",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30020",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30021",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        12,
+        87
+      ],
+      "source": {
+        "vmangos_entry": 11322,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:searing_blade_enforcer",
+      "entries": [
+        {
+          "item": "item:veteran_bracers",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:battle_chain_boots",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:tribal_boots",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:tribal_gloves",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:ancestral_gloves",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:brackwater_bracers",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:brackwater_gauntlets",
+          "chance_bp": 23
+        },
+        {
+          "item": "item:ceremonial_leather_ankleguards",
+          "chance_bp": 26
+        },
+        {
+          "item": "item:ceremonial_leather_bracers",
+          "chance_bp": 16
+        },
+        {
+          "item": "item:barbaric_cloth_bracers",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:tribal_buckler",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:veteran_girdle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:brackwater_cloak",
+          "chance_bp": 16
+        },
+        {
+          "item": "item:brackwater_girdle",
+          "chance_bp": 19
+        },
+        {
+          "item": "item:spellbinder_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:barbaric_cloth_cloak",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:barbaric_cloth_belt",
+          "chance_bp": 28
+        },
+        {
+          "item": "item:hunting_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ceremonial_cloak",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:ceremonial_leather_belt",
+          "chance_bp": 23
+        },
+        {
+          "item": "item:soldiers_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:simple_gloves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:cadet_gauntlets",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:native_sash",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:native_handwraps",
+          "chance_bp": 23
+        },
+        {
+          "item": "item:native_sandals",
+          "chance_bp": 27
+        },
+        {
+          "item": "item:aboriginal_bands",
+          "chance_bp": 29
+        },
+        {
+          "item": "item:aboriginal_cape",
+          "chance_bp": 28
+        },
+        {
+          "item": "item:lupine_cuffs",
+          "chance_bp": 26
+        },
+        {
+          "item": "item:lupine_cloak",
+          "chance_bp": 21
+        },
+        {
+          "item": "item:grizzly_gloves",
+          "chance_bp": 22
+        },
+        {
+          "item": "item:grizzly_slippers",
+          "chance_bp": 19
+        },
+        {
+          "item": "item:war_torn_girdle",
+          "chance_bp": 18
+        },
+        {
+          "item": "item:war_torn_greaves",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:war_torn_handgrips",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:bloodspattered_cloak",
+          "chance_bp": 17
+        },
+        {
+          "reference": "loot:ref.30018",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30019",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30020",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30021",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        13,
+        87
+      ],
+      "source": {
+        "vmangos_entry": 11323,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:searing_blade_warlock",
+      "entries": [
+        {
+          "item": "item:battle_chain_boots",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:tribal_boots",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:tribal_gloves",
+          "chance_bp": 13
+        },
+        {
+          "item": "item:ancestral_gloves",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:brackwater_bracers",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:brackwater_gauntlets",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:ceremonial_leather_ankleguards",
+          "chance_bp": 15
+        },
+        {
+          "item": "item:ceremonial_leather_bracers",
+          "chance_bp": 16
+        },
+        {
+          "item": "item:barbaric_cloth_bracers",
+          "chance_bp": 11
+        },
+        {
+          "item": "item:tribal_buckler",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:brackwater_cloak",
+          "chance_bp": 16
+        },
+        {
+          "item": "item:brackwater_girdle",
+          "chance_bp": 22
+        },
+        {
+          "item": "item:barbaric_cloth_cloak",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:barbaric_cloth_belt",
+          "chance_bp": 24
+        },
+        {
+          "item": "item:ceremonial_cloak",
+          "chance_bp": 11
+        },
+        {
+          "item": "item:ceremonial_leather_belt",
+          "chance_bp": 22
+        },
+        {
+          "item": "item:soldiers_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:native_sash",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:native_handwraps",
+          "chance_bp": 27
+        },
+        {
+          "item": "item:native_sandals",
+          "chance_bp": 27
+        },
+        {
+          "item": "item:aboriginal_bands",
+          "chance_bp": 25
+        },
+        {
+          "item": "item:aboriginal_cape",
+          "chance_bp": 23
+        },
+        {
+          "item": "item:lupine_cuffs",
+          "chance_bp": 31
+        },
+        {
+          "item": "item:lupine_cloak",
+          "chance_bp": 19
+        },
+        {
+          "item": "item:grizzly_gloves",
+          "chance_bp": 29
+        },
+        {
+          "item": "item:grizzly_slippers",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:war_torn_girdle",
+          "chance_bp": 19
+        },
+        {
+          "item": "item:war_torn_greaves",
+          "chance_bp": 13
+        },
+        {
+          "item": "item:war_torn_handgrips",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:bloodspattered_cloak",
+          "chance_bp": 22
+        },
+        {
+          "reference": "loot:ref.30018",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30019",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30020",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30021",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        30,
+        84
+      ],
+      "source": {
+        "vmangos_entry": 11324,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:taragaman",
+      "entries": [
+        {
+          "reference": "loot:ref.30332",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        50,
+        148
+      ],
+      "source": {
+        "vmangos_entry": 11520,
+        "vmangos_table": "creature_loot_template"
+      }
+    }
+  ]
+}

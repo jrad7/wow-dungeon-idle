@@ -56,8 +56,10 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   `random_gear`, so no loot table or generated kit draws them.
 - `policy_defaults.json` covers all seven `ChoiceKind`s.
 - **Ragefire Chasm:** `dungeons/ragefire_chasm/` (13 segments, 4 bosses, 8
-  trash packs), creature kits in `abilities/creatures/`, boss and chest loot in
-  `loot/`, the eight notable boss drops in `items/`.
+  trash packs), creature kits in `abilities/creatures/`. Creatures, items and
+  creature loot are exported into `generated/` (task 2.3.2); `loot/` holds only
+  the authored chest and its reference table of the six boss drops and the
+  world-drop greens (spec 13 §4.4).
 - **Wailing Caverns and Deadmines** (task 1.10.3): `dungeons/wailing_caverns/`
   (17 segments, 8 bosses, 12 trash packs in three zones, Mutanus as the final
   boss) and `dungeons/deadmines/` (13 segments, 7 boss nodes including the
@@ -74,9 +76,9 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 
 ## Placeholders replaced in Phase 2
 
-`dungeons/*/creatures.json`, `items/{ragefire_chasm,wailing_caverns,deadmines,random_gear,world_drops,bracket_blue}.json`
-and `loot/{ragefire_chasm,wailing_caverns,deadmines}.json` are hand-written stand-ins for the vmangos export
-(`display_id: 0`, guessed stats). When `tools/vmangos-export` writes
+`dungeons/{wailing_caverns,deadmines}/creatures.json`, `items/{wailing_caverns,deadmines,random_gear,world_drops,bracket_blue}.json`
+and `loot/{wailing_caverns,deadmines}.json` are hand-written stand-ins for the vmangos export
+(`display_id: 0`, guessed stats); RFC has cut over (task 2.3.2). When `tools/vmangos-export` writes
 `generated/creatures|items|loot/<dungeon>.json`, delete these files (same
 ids in both would be a collision error, `[CONTENT-002]`). The exporter holds a dungeon's
 files back until it is taken out of `held_back` in `tools/vmangos-export/creature_kits.json`,

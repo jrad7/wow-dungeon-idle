@@ -537,7 +537,7 @@ fn pay_option_runs_gold_loot_aura_and_heal() {
         EventKind::LootDropped { from, .. } =>
             *from
                 == LootSource::Event {
-                    table: "loot:rfc.trash".into()
+                    table: "loot:test.coin".into()
                 },
         _ => true,
     }));
@@ -3003,6 +3003,7 @@ fn an_aura_on_both_lists_follows_its_stack_rule() {
 // when the second starts, mirrored, and no one casts it again there.
 #[test]
 fn a_party_buff_cast_in_a_fight_covers_the_next() {
+    let member = |spec| PartyMember::new(crate::state::Hero::stand_in(spec, 20), false);
     let party = vec![
         member("spec:warrior.protection"),
         member("spec:priest.holy"),

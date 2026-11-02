@@ -89,7 +89,7 @@
             "main_hand": {
               "bound_to": 1,
               "count": 1,
-              "def": "item:tunnel_pick",
+              "def": "item:battered_mallet",
               "id": 16,
               "obtained": [
                 1,
@@ -2159,7 +2159,7 @@
               "main_hand": {
                 "bound_to": 1,
                 "count": 1,
-                "def": "item:tunnel_pick",
+                "def": "item:battered_mallet",
                 "id": 16,
                 "obtained": [
                   1,

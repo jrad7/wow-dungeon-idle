@@ -2,6 +2,11 @@
   "kind": "loot",
   "items": [
     {
+      "id": "loot:test.coin",
+      "entries": [],
+      "coin_copper": [40, 160]
+    },
+    {
       "id": "loot:test.tonic",
       "entries": [ { "item": "item:test.tonic", "chance_bp": 10000 } ]
     },

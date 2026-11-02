@@ -50,19 +50,24 @@ t=269 unit 4 selects
 t=270 unit 3 selects
   p10 ability:druid.mark_of_the_wild skip: condition
   p20 ability:druid.insect_swarm skip: locked
-  p30 ability:druid.moonfire -> [6]
+  p30 ability:druid.moonfire skip: condition
+  p40 ability:druid.starfire skip: locked
+  p50 ability:druid.wrath -> [5]
 t=284 unit 2 selects
   p10 ability:rogue.kick skip: ability on cooldown
   p20 ability:rogue.evasion skip: condition
   p30 ability:rogue.blade_flurry skip: locked
   p40 ability:rogue.slice_and_dice skip: condition
   p50 ability:rogue.eviscerate skip: condition
-  p60 ability:rogue.sinister_strike -> [6]
+  p60 ability:rogue.sinister_strike -> [5]
+t=285 unit 5 selects
+  p10 ability:creature.trogg_strike skip: ability on cooldown
+  p90 ability:creature.melee -> [0]
 t=285 unit 6 selects
   p10 ability:creature.trogg_strike skip: ability on cooldown
-  p90 ability:creature.melee -> [2]
+  p90 ability:creature.melee -> [0]
 t=290 unit 7 selects
-  p10 ability:creature.healing_wave -> [6]
+  p10 ability:creature.healing_wave -> [5]
 t=298 unit 0 selects
   p10 ability:warrior.taunt -> [6]
 t=298 unit 1 selects
@@ -71,39 +76,100 @@ t=298 unit 1 selects
   p30 ability:druid.mark_of_the_wild skip: condition
   p40 ability:druid.rejuvenation skip: condition
   p50 ability:druid.healing_touch skip: condition
-  p60 ability:druid.regrowth skip: condition
-  p90 ability:druid.strike -> [6]
+  p60 ability:druid.regrowth -> [0]
 t=299 unit 4 selects
   p10 ability:shaman.strength_of_earth_totem skip: condition
   p20 ability:shaman.grace_of_air_totem skip: locked
   p30 ability:shaman.stormstrike skip: ability on cooldown
-  p40 ability:shaman.flame_shock -> [6]
-t=300 unit 3 selects
-  p10 ability:druid.mark_of_the_wild skip: condition
-  p20 ability:druid.insect_swarm skip: locked
-  p30 ability:druid.moonfire skip: condition
-  p40 ability:druid.starfire skip: locked
-  p50 ability:druid.wrath -> [6]
+  p40 ability:shaman.flame_shock -> [5]
 t=307 unit 2 selects
   p10 ability:rogue.kick skip: ability on cooldown
   p20 ability:rogue.evasion skip: condition
   p30 ability:rogue.blade_flurry skip: locked
   p40 ability:rogue.slice_and_dice skip: condition
   p50 ability:rogue.eviscerate skip: condition
-  p60 ability:rogue.sinister_strike -> [6]
+  p60 ability:rogue.sinister_strike -> [5]
+t=314 unit 3 selects
+  p10 ability:druid.mark_of_the_wild skip: condition
+  p20 ability:druid.insect_swarm skip: locked
+  p30 ability:druid.moonfire -> [6]
+t=315 unit 6 selects
+  p10 ability:creature.trogg_strike -> [0]
 t=328 unit 0 selects
   p10 ability:warrior.taunt skip: ability on cooldown
   p20 ability:warrior.last_stand skip: condition
   p30 ability:warrior.shield_block skip: condition
   p40 ability:warrior.battle_shout skip: cost exceeds the current resource
-  p50 ability:warrior.revenge skip: condition
+  p50 ability:warrior.revenge skip: locked
   p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
-  p90 ability:warrior.strike -> [7]
-t=328 unit 1 selects
+  p90 ability:warrior.strike -> [6]
+t=329 unit 4 selects
+  p10 ability:shaman.strength_of_earth_totem skip: condition
+  p20 ability:shaman.grace_of_air_totem skip: locked
+  p30 ability:shaman.stormstrike -> [6]
+t=330 unit 2 selects
+  p10 ability:rogue.kick skip: ability on cooldown
+  p20 ability:rogue.evasion skip: condition
+  p30 ability:rogue.blade_flurry skip: locked
+  p40 ability:rogue.slice_and_dice skip: condition
+  p50 ability:rogue.eviscerate skip: condition
+  p60 ability:rogue.sinister_strike -> [6]
+t=344 unit 3 selects
+  p10 ability:druid.mark_of_the_wild skip: condition
+  p20 ability:druid.insect_swarm skip: locked
+  p30 ability:druid.moonfire skip: condition
+  p40 ability:druid.starfire skip: locked
+  p50 ability:druid.wrath -> [6]
+t=345 unit 6 selects
+  p10 ability:creature.trogg_strike skip: ability on cooldown
+  p90 ability:creature.melee -> [2]
+t=345 unit 7 selects
+  p10 ability:creature.healing_wave skip: ability on cooldown
+  p20 ability:creature.lightning_bolt -> [1]
+t=348 unit 1 selects
   p10 ability:druid.swiftmend skip: condition
   p20 ability:druid.regrowth skip: condition
   p30 ability:druid.mark_of_the_wild skip: condition
   p40 ability:druid.rejuvenation skip: condition
   p50 ability:druid.healing_touch skip: condition
-  p60 ability:druid.regrowth skip: condition
-  p90 ability:druid.strike -> [7]
+  p60 ability:druid.regrowth -> [0]
+t=353 unit 2 selects
+  p10 ability:rogue.kick skip: ability on cooldown
+  p20 ability:rogue.evasion skip: condition
+  p30 ability:rogue.blade_flurry skip: locked
+  p40 ability:rogue.slice_and_dice skip: condition
+  p50 ability:rogue.eviscerate skip: condition
+  p60 ability:rogue.sinister_strike -> [6]
+t=358 unit 0 selects
+  p10 ability:warrior.taunt skip: ability on cooldown
+  p20 ability:warrior.last_stand skip: condition
+  p30 ability:warrior.shield_block skip: condition
+  p40 ability:warrior.battle_shout skip: cost exceeds the current resource
+  p50 ability:warrior.revenge skip: locked
+  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
+  p90 ability:warrior.strike -> [7]
+t=359 unit 4 selects
+  p10 ability:shaman.strength_of_earth_totem skip: condition
+  p20 ability:shaman.grace_of_air_totem skip: locked
+  p30 ability:shaman.stormstrike skip: ability on cooldown
+  p40 ability:shaman.flame_shock -> [7]
+t=376 unit 2 selects
+  p10 ability:rogue.kick skip: no targets
+  p20 ability:rogue.evasion skip: condition
+  p30 ability:rogue.blade_flurry skip: condition
+  p40 ability:rogue.slice_and_dice skip: condition
+  p50 ability:rogue.eviscerate skip: condition
+  p60 ability:rogue.sinister_strike -> [7]
+t=388 unit 0 selects
+  p10 ability:warrior.taunt skip: condition
+  p20 ability:warrior.last_stand skip: condition
+  p30 ability:warrior.shield_block skip: condition
+  p40 ability:warrior.battle_shout -> [0, 1, 2, 3, 4]
+t=388 unit 3 selects
+  p10 ability:druid.mark_of_the_wild skip: condition
+  p20 ability:druid.insect_swarm skip: locked
+  p30 ability:druid.moonfire -> [7]
+t=389 unit 4 selects
+  p10 ability:shaman.strength_of_earth_totem skip: condition
+  p20 ability:shaman.grace_of_air_totem skip: locked
+  p30 ability:shaman.stormstrike -> [7]

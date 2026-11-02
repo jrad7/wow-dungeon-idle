@@ -13,7 +13,7 @@
           "outcomes": [
             { "weight": 100, "do": [
               { "gold": { "delta_copper": 50 } },
-              { "loot": { "table": "loot:rfc.trash" } },
+              { "loot": { "table": "loot:test.coin" } },
               { "apply_aura": { "aura": "aura:test.quiet_map", "scope": "run" } },
               { "heal": { "pct_bp": 5000, "scope": "party" } }
             ] }
@@ -37,7 +37,7 @@
           "risk": "high",
           "outcomes": [
             { "weight": 100, "do": [
-              { "fight": { "pack": "pack:test.dummy", "bonus_loot": "loot:rfc.trash" } },
+              { "fight": { "pack": "pack:test.dummy", "bonus_loot": "loot:test.coin" } },
               { "vendor": { "stock": ["item:test.flask"], "price_mult_bp": 5000 } }
             ] }
           ]

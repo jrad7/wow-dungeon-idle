@@ -35,6 +35,27 @@ fn db() -> Arc<ContentDb> {
     .clone()
 }
 
+/// [`db`] with Oggleflint always dropping an item: the exported table can drop
+/// nothing, and these tests watch where a drop lands.
+fn oggleflint_always_drops() -> Arc<ContentDb> {
+    static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
+    DB.get_or_init(|| {
+        crate::tests::edited_packs(&["../../content/base", "tests/packs/combat"], |path, v| {
+            if !path.ends_with("generated/loot/ragefire_chasm.json") {
+                return;
+            }
+            for table in v["items"].as_array_mut().unwrap() {
+                if table["id"] == "loot:oggleflint" {
+                    table["entries"] = serde_json::json!([
+                        { "item": "item:chanting_blade", "chance_bp": 10000 }
+                    ]);
+                }
+            }
+        })
+    })
+    .clone()
+}
+
 fn member(spec: &str, level: u8) -> PartyMember {
     PartyMember::new(crate::state::Hero::stand_in(spec, level), false)
 }
@@ -558,10 +579,11 @@ fn boss_sequence_fights_back_to_back_without_restore() {
 #[test]
 fn boss_sequence_pays_once_after_the_last_pack() {
     use crate::combat::unit::Team;
-    let db = db();
+    let db = oggleflint_always_drops();
     let oggleflint = PackId::new("pack:rfc.oggleflint").unwrap();
     let pack = db.key(&oggleflint).unwrap();
-    let mut game = started(21, 13);
+    let mut game = Game::new(db.clone(), 21);
+    start_in(&mut game, 13);
     let need = u64::from(db.tuning().progression.xp_to_next[12]);
     {
         let run = game.state.run.as_mut().unwrap();
@@ -635,12 +657,13 @@ fn boss_sequence_pays_once_after_the_last_pack() {
 #[test]
 fn sequence_loot_of_an_earlier_pack_names_no_unit() {
     use crate::events::LootSource;
-    let db = db();
+    let db = oggleflint_always_drops();
     let oggleflint = db
         .key(&PackId::new("pack:rfc.oggleflint").unwrap())
         .unwrap();
     for seed in 0..3 {
-        let mut game = started(seed, 13);
+        let mut game = Game::new(db.clone(), seed);
+        start_in(&mut game, 13);
         {
             let run = game.state.run.as_mut().unwrap();
             run.at_node = true;
@@ -695,10 +718,11 @@ fn sequence_loot_of_an_earlier_pack_names_no_unit() {
 #[test]
 fn a_wipe_mid_sequence_keeps_the_packs_already_killed() {
     use crate::combat::unit::Team;
-    let db = db();
+    let db = oggleflint_always_drops();
     let oggleflint = PackId::new("pack:rfc.oggleflint").unwrap();
     let pack = db.key(&oggleflint).unwrap();
-    let mut game = started(21, 13);
+    let mut game = Game::new(db.clone(), 21);
+    start_in(&mut game, 13);
     {
         let run = game.state.run.as_mut().unwrap();
         run.at_node = true;
@@ -810,7 +834,7 @@ fn run_terminates_within_max_ticks() {
     let mut cleared = 0;
     let mut longest = 0;
     for seed in 0..12 {
-        let mut game = started(seed, 15);
+        let mut game = started(seed, 18);
         let start = game.now();
         while !matches!(phase(&game), RunPhase::Finished(_)) {
             game.tick();
@@ -826,7 +850,7 @@ fn run_terminates_within_max_ticks() {
         }
         game.drain_events();
     }
-    println!("RFC level 15: {cleared}/12 cleared, longest {longest} ticks");
+    println!("RFC level 18: {cleared}/12 cleared, longest {longest} ticks");
     assert!(cleared > 0, "no seeded run cleared RFC");
 }
 
@@ -920,7 +944,7 @@ fn reward_kinds(events: &[Event]) -> Vec<&'static str> {
 fn won_fight_awards_xp_then_loot_then_gold() {
     use crate::combat::unit::{Team, UnitSource};
     use idle_content::id::ModifierId;
-    let db = db();
+    let db = oggleflint_always_drops();
     let t = &db.tuning().progression;
     let boss_pack = db
         .key(&PackId::new("pack:rfc.oggleflint").unwrap())
@@ -1056,7 +1080,7 @@ fn a_fight_without_kills_pays_nothing() {
 fn rewards_match_the_run_over_real_runs() {
     let mut any_loot = false;
     for seed in 0..4 {
-        let mut game = started(seed, 13);
+        let mut game = started(seed, 18);
         game.drain_events();
         let mut events = Vec::new();
         while !matches!(phase(&game), RunPhase::Finished(_)) {
@@ -1074,7 +1098,7 @@ fn rewards_match_the_run_over_real_runs() {
                 .count();
             assert_eq!(
                 usize::from(m.hero.level),
-                13 + ups,
+                18 + ups,
                 "seed {seed} slot {slot}"
             );
         }

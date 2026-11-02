@@ -1,0 +1,380 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:bazzalan",
+      "name": "Bazzalan",
+      "level": [
+        16,
+        16
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1513,
+        "resource_max": 0,
+        "attack_power": 90,
+        "spell_power": 90,
+        "armor": 688,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.bazzalan_poison",
+        "ability:creature.bazzalan_sinister_strike",
+        "ability:creature.bazzalan_gouge"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.bazzalan.default",
+      "loot": "loot:bazzalan",
+      "display": {
+        "display_id": 2007,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11519
+      }
+    },
+    {
+      "id": "creature:earthborer",
+      "name": "Earthborer",
+      "level": [
+        13,
+        14
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 900,
+        "resource_max": 0,
+        "attack_power": 53,
+        "spell_power": 53,
+        "armor": 619,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.earthborer_acid"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.earthborer.default",
+      "loot": "loot:earthborer",
+      "display": {
+        "display_id": 11010,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11320
+      }
+    },
+    {
+      "id": "creature:jergosh",
+      "name": "Jergosh the Invoker",
+      "level": [
+        16,
+        16
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 1382,
+        "resource_max": 1712,
+        "attack_power": 60,
+        "spell_power": 60,
+        "armor": 360,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.immolate",
+        "ability:creature.curse_of_weakness",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.jergosh.default",
+      "loot": "loot:jergosh",
+      "display": {
+        "display_id": 11429,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11518
+      }
+    },
+    {
+      "id": "creature:molten_elemental",
+      "name": "Molten Elemental",
+      "level": [
+        13,
+        15
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 984,
+        "resource_max": 0,
+        "attack_power": 64,
+        "spell_power": 64,
+        "armor": 784,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fire_shield"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.molten_elemental.default",
+      "loot": "loot:molten_elemental",
+      "display": {
+        "display_id": 2075,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11321
+      }
+    },
+    {
+      "id": "creature:oggleflint",
+      "name": "Oggleflint",
+      "level": [
+        16,
+        16
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1424,
+        "resource_max": 0,
+        "attack_power": 90,
+        "spell_power": 90,
+        "armor": 688,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.oggleflint_cleave",
+        "ability:creature.oggleflint_slash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.oggleflint.default",
+      "loot": "loot:oggleflint",
+      "display": {
+        "display_id": 11611,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11517
+      }
+    },
+    {
+      "id": "creature:ragefire_shaman",
+      "name": "Ragefire Shaman",
+      "level": [
+        13,
+        15
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 903,
+        "resource_max": 326,
+        "attack_power": 54,
+        "spell_power": 54,
+        "armor": 536,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.lightning_bolt",
+        "ability:creature.healing_wave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ragefire_shaman.default",
+      "loot": "loot:ragefire_shaman",
+      "display": {
+        "display_id": 11610,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11319
+      }
+    },
+    {
+      "id": "creature:ragefire_trogg",
+      "name": "Ragefire Trogg",
+      "level": [
+        13,
+        15
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 984,
+        "resource_max": 0,
+        "attack_power": 66,
+        "spell_power": 66,
+        "armor": 653,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.trogg_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ragefire_trogg.default",
+      "loot": "loot:ragefire_trogg",
+      "display": {
+        "display_id": 11609,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11318
+      }
+    },
+    {
+      "id": "creature:searing_blade_cultist",
+      "name": "Searing Blade Cultist",
+      "level": [
+        13,
+        15
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 903,
+        "resource_max": 489,
+        "attack_power": 61,
+        "spell_power": 61,
+        "armor": 536,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.searing_blade_cultist.default",
+      "loot": "loot:searing_blade_cultist",
+      "display": {
+        "display_id": 11434,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11322
+      }
+    },
+    {
+      "id": "creature:searing_blade_enforcer",
+      "name": "Searing Blade Enforcer",
+      "level": [
+        13,
+        15
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 984,
+        "resource_max": 0,
+        "attack_power": 66,
+        "spell_power": 66,
+        "armor": 653,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.uppercut"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.searing_blade_enforcer.default",
+      "loot": "loot:searing_blade_enforcer",
+      "display": {
+        "display_id": 11430,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11323
+      }
+    },
+    {
+      "id": "creature:searing_blade_warlock",
+      "name": "Searing Blade Warlock",
+      "level": [
+        13,
+        15
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 855,
+        "resource_max": 1185,
+        "attack_power": 48,
+        "spell_power": 48,
+        "armor": 340,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.immolate",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.searing_blade_warlock.default",
+      "loot": "loot:searing_blade_warlock",
+      "display": {
+        "display_id": 11438,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11324
+      }
+    },
+    {
+      "id": "creature:taragaman",
+      "name": "Taragaman the Hungerer",
+      "level": [
+        16,
+        16
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1869,
+        "resource_max": 0,
+        "attack_power": 98,
+        "spell_power": 98,
+        "armor": 688,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.taragaman_fire_nova",
+        "ability:creature.taragaman_uppercut"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.taragaman.default",
+      "loot": "loot:taragaman",
+      "display": {
+        "display_id": 7970,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11520
+      }
+    }
+  ]
+}

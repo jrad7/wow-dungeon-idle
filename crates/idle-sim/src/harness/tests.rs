@@ -190,7 +190,7 @@ fn members_wear_the_presets_gear_set() {
     let mut dressed = 0;
     for m in &run.party {
         let worn: Vec<&str> = m.hero.equipment.values().map(|i| i.def.as_str()).collect();
-        let want: &[&str] = if m.hero.level >= 14 {
+        let want: &[&str] = if m.hero.level >= 13 {
             dressed += 1;
             &["item:robe_of_evocation", "item:crystalline_cuffs"]
         } else {
@@ -202,7 +202,7 @@ fn members_wear_the_presets_gear_set() {
         want.sort_unstable();
         assert_eq!(worn, want, "level {}", m.hero.level);
     }
-    assert!(dressed > 0, "no member reached level 14");
+    assert!(dressed > 0, "no member reached level 13");
     let outcome = play_out(&mut game);
     assert!(outcome == "cleared" || outcome == "wiped", "{outcome}");
 }

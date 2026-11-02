@@ -748,7 +748,7 @@ const WISDOM_AURA: &str = "aura:consumable.elixir_of_wisdom";
 /// `content/base` with `tables` dropping only Elixir of Wisdom, always.
 fn always_elixir(tables: &'static [&'static str]) -> Arc<ContentDb> {
     crate::tests::edited_packs(&["../../content/base"], move |path, v| {
-        if !path.starts_with("loot/") {
+        if !path.contains("loot/") {
             return;
         }
         for table in v["items"].as_array_mut().unwrap() {
@@ -809,10 +809,7 @@ fn in_sequence(content: Arc<ContentDb>) -> Game {
 // bagged. Both uses land on the run's list and on what the party carries.
 #[test]
 fn a_consumable_from_a_kill_is_used_through_the_reward_step() {
-    let mut game = in_sequence(always_elixir(&[
-        "loot:rfc.oggleflint",
-        "loot:rfc.taragaman",
-    ]));
+    let mut game = in_sequence(always_elixir(&["loot:oggleflint", "loot:taragaman"]));
     win_killing_all(&mut game);
     let start = game.step_start();
     game.tick();
@@ -840,7 +837,7 @@ fn a_consumable_from_a_kill_is_used_through_the_reward_step() {
 // bank gets nothing for it.
 #[test]
 fn a_consumable_paid_at_a_wipe_is_lost_not_banked() {
-    let mut game = in_sequence(always_elixir(&["loot:rfc.oggleflint"]));
+    let mut game = in_sequence(always_elixir(&["loot:oggleflint"]));
     let start = game.step_start();
     wipe(&mut game);
     let mut events = game.drain_events();

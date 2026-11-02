@@ -32,13 +32,13 @@ fn content() -> Arc<ContentDb> {
 const GOLDENS: &[(&str, &str)] = &[
     ("rfc_seed1", include_str!("golden/rfc_seed1.json")),
     ("rfc_seed6", include_str!("golden/rfc_seed6.json")),
-    ("rfc_seed2071", include_str!("golden/rfc_seed2071.json")),
+    ("rfc_seed87", include_str!("golden/rfc_seed87.json")),
     // RFC clear, then WC.
     ("wc_seed1", include_str!("golden/wc_seed1.json")),
     ("wc_seed449", include_str!("golden/wc_seed449.json")),
     // RFC and WC clears, then DM.
     ("dm_seed2", include_str!("golden/dm_seed2.json")),
-    ("dm_seed1", include_str!("golden/dm_seed1.json")),
+    ("dm_seed70", include_str!("golden/dm_seed70.json")),
     // An RFC clear, then one hour offline (ten more clears, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -67,11 +67,11 @@ const GOLDENS: &[(&str, &str)] = &[
 const OUTCOMES: &[(&str, &str)] = &[
     ("rfc_seed1", "cleared"),
     ("rfc_seed6", "cleared"),
-    ("rfc_seed2071", "wiped"),
+    ("rfc_seed87", "wiped"),
     ("wc_seed1", "cleared"),
     ("wc_seed449", "wiped"),
     ("dm_seed2", "cleared"),
-    ("dm_seed1", "wiped"),
+    ("dm_seed70", "wiped"),
     ("rfc_offline_seed6", "cleared"),
     ("rfc_invite_seed1", "cleared"),
     ("rfc_pause_seed1", "none"),
@@ -177,7 +177,7 @@ fn a_golden_that_exercises_nothing_is_caught() {
         serde_json::from_str(text).unwrap()
     };
     let hash = replay::content_hash(&content);
-    if script("rfc_seed2071").content_hash != hash
+    if script("rfc_seed87").content_hash != hash
         || script("hub_seed1").content_hash != hash
         || script("rfc_offline_seed6").content_hash != hash
     {
@@ -185,7 +185,7 @@ fn a_golden_that_exercises_nothing_is_caught() {
         return;
     }
     // RFC wipe, then a StartRun into the still-locked WC.
-    let mut wc = script("rfc_seed2071");
+    let mut wc = script("rfc_seed87");
     let end = wc.ticks;
     wc.commands
         .push((idle_sim::Tick(end), idle_sim::Command::AcknowledgeSummary));

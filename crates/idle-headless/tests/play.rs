@@ -69,7 +69,7 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
         // are answered "no choice is pending"; the blank lines close a summary.
         "1\n".repeat(24)
     );
-    let text = play(&["--seed", "7", "--instant"], &input);
+    let text = play(&["--seed", "1", "--instant"], &input);
     has(&text, "Thrall [1] founds Thrall's Company");
     has(&text, "choice: pick your hero's starting trait");
     has(&text, "== Ragefire Chasm begins");
@@ -122,13 +122,13 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
 }
 
 // [SIM-040] with auto-pick on the run plays to its summary without a
-// prompt; seed 2071 wipes (the first seed that does since the full trait
-// catalog, task 1.1.17), which the summary reports, and `pause on` stops after
+// prompt; seed 87 wipes (the first seed that does since RFC's real data, task
+// 2.3.2), which the summary reports, and `pause on` stops after
 // each won fight.
 #[test]
 fn auto_pick_run_wipes_and_pause_stops_after_fights() {
     let text = play(
-        &["--seed", "2071", "--instant"],
+        &["--seed", "87", "--instant"],
         "auto on\ncreate Hero orc warrior protection\nstart\n\nheroes\nquit\n",
     );
     has(&text, "auto-pick on");
@@ -339,7 +339,7 @@ fn dungeons_marks_locked_modifiers_and_clears() {
     input += "start rfc\n";
     input += &"1\n".repeat(40);
     input += "\ndungeons\nquit\n";
-    let text = play(&["--seed", "7", "--instant"], &input);
+    let text = play(&["--seed", "1", "--instant"], &input);
     let (before, after) = text.split_once("== Ragefire Chasm begins").unwrap();
     has(
         before,

@@ -22,7 +22,7 @@
           {
             "bound_to": null,
             "count": 1,
-            "def": "item:tunnel_pick",
+            "def": "item:battered_mallet",
             "id": 18,
             "obtained": [
               1,

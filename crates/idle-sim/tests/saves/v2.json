@@ -21,7 +21,7 @@
           {
             "bound_to": null,
             "count": 1,
-            "def": "item:satyrs_lash",
+            "def": "item:small_dagger",
             "id": 5,
             "obtained": [
               1,
@@ -68,7 +68,7 @@
             "main_hand": {
               "bound_to": 1,
               "count": 1,
-              "def": "item:tunnel_pick",
+              "def": "item:battered_mallet",
               "id": 4,
               "obtained": [
                 1,
@@ -1869,7 +1869,7 @@
               "main_hand": {
                 "bound_to": 1,
                 "count": 1,
-                "def": "item:tunnel_pick",
+                "def": "item:battered_mallet",
                 "id": 4,
                 "obtained": [
                   1,
