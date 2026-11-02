@@ -87,6 +87,24 @@ fn valid_pack_loads_strict_clean() {
     assert_eq!(db.packs()[0].id, "valid");
 }
 
+// [CONTENT-001] [CONTENT-011] an exported spawn file holds floats and a kind the
+// loader has no type for; it is not read, and so not in the content hash either.
+#[test]
+fn exported_spawn_files_change_nothing() {
+    let mut files = read_pack("valid");
+    let before = load_files(&files).unwrap().content_hash();
+    files.insert(
+        "generated/spawns/ragefire_chasm.json".to_owned(),
+        br#"{ "kind": "spawn", "items": [
+              { "id": "spawn:1", "creatures": [11517],
+                "x": -243.5, "y": 12.25, "z": -20, "orientation": 3.11049 } ] }"#
+            .to_vec(),
+    );
+    let db = load_files(&files).unwrap();
+    assert_eq!(lines(db.warnings()), Vec::<String>::new());
+    assert_eq!(db.content_hash(), before);
+}
+
 // [DOM-002] keys are dense per kind, in sorted id order, and resolve back.
 #[test]
 fn keys_are_dense_and_sorted() {

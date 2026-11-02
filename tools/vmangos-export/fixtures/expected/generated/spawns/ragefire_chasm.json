@@ -1,0 +1,36 @@
+{
+  "kind": "spawn",
+  "items": [
+    {
+      "id": "spawn:1",
+      "creatures": [
+        11517
+      ],
+      "x": -243.5,
+      "y": 12.25,
+      "z": -20,
+      "orientation": 3.11049
+    },
+    {
+      "id": "spawn:10",
+      "creatures": [
+        11519
+      ],
+      "x": 5,
+      "y": 6,
+      "z": 7,
+      "orientation": 8
+    },
+    {
+      "id": "spawn:2",
+      "creatures": [
+        11518,
+        11519
+      ],
+      "x": 0.125,
+      "y": -1.50,
+      "z": -0,
+      "orientation": 0
+    }
+  ]
+}

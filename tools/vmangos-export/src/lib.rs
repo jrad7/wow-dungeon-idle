@@ -6,6 +6,7 @@
 //! - [`decimal`] turns dump decimals into integers without floats.
 //! - [`json`] is the canonical JSON form.
 //! - [`output`] holds the planned files and the only code that writes them.
+//! - [`spawns`] is an export stage: it adds its files to the plan.
 
 #![forbid(unsafe_code)]
 
@@ -14,6 +15,7 @@ pub mod dump;
 pub mod json;
 pub mod output;
 pub mod source;
+pub mod spawns;
 
 use anyhow::Result;
 
@@ -23,6 +25,8 @@ use crate::output::Plan;
 /// Turns the dump into the files to write. The export tasks add their stages
 /// here; a stage only adds to the plan, so nothing reaches the disk until the
 /// whole export has succeeded.
-pub fn build_plan(_dump: &Dump) -> Result<Plan> {
-    Ok(Plan::default())
+pub fn build_plan(dump: &Dump) -> Result<Plan> {
+    let mut plan = Plan::default();
+    spawns::add_to_plan(dump, &mut plan)?;
+    Ok(plan)
 }

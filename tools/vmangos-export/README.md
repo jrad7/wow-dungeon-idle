@@ -37,5 +37,11 @@ The exporter's guarantees:
   so no value in the dump can reach one, and symlinks are refused. A re-run deletes
   `.json` files it did not produce and leaves other files alone.
 
-`build_plan` has no stages yet: `just export` reads and filters the dump, reports
-row counts and writes nothing until task 2.1.2 adds spawns.
+A stage adds its files to the `Plan` in `build_plan`:
+
+| Stage | Writes |
+|---|---|
+| `spawns` | `spawns/<dungeon>.json`: one item per `creature` row on the map, with `creatures` (the non-zero `id` to `id5`, in column order; repeats kept, as they weight the server's pick) and `x`, `y`, `z`, `orientation` as the dump printed them. The loader skips these files (`[CONTENT-001]`) |
+
+`fixtures/expected/` is a reviewed copy of what `fixtures/foundation.sql` exports;
+a stage that adds files adds them there too.

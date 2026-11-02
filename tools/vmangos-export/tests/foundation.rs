@@ -1,8 +1,8 @@
 //! The exporter foundation on a fixture dump, with no real dump needed. Spec 09
 //! §13. Tags: CONTENT-030, CONTENT-031.
 //!
-//! `build_plan` has no stages until the export tasks add them, so the determinism
-//! test exports the fixture's filtered rows through the same reader and writer.
+//! `fixture_plan` tests the reader and writer on columns no stage uses yet; the
+//! real stages are tested through `build_plan`.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -189,7 +189,7 @@ fn rows_are_filtered_to_patch_10() {
         .rows()
         .map(|r| r.int("guid").unwrap())
         .collect();
-    assert_eq!(guids, [1, 2, 5]);
+    assert_eq!(guids, [1, 2, 5, 6, 7, 10]);
     let loot: Vec<_> = dump
         .table("creature_loot_template")
         .unwrap()
@@ -344,8 +344,52 @@ fn check_names_each_difference_and_writes_nothing() {
     );
 }
 
-/// The stages so far produce nothing; a stage that lands must update this.
+// [CONTENT-030] the whole export against a reviewed copy of what the fixture should
+// give, kept as a pack under fixtures/expected. A later stage adds its files there.
 #[test]
-fn the_export_has_no_stages_yet() {
-    assert!(build_plan(&fixture()).unwrap().render().is_empty());
+fn the_fixture_exports_exactly_the_expected_files() {
+    let expected = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/expected");
+    let generated = GeneratedDir::new(&expected).unwrap();
+    let plan = build_plan(&fixture()).unwrap();
+    assert_eq!(generated.check(&plan).unwrap(), []);
+}
+
+// [CONTENT-030] [CONTENT-031] the real entry point, twice, on disk.
+#[test]
+fn two_exports_of_the_fixture_are_byte_identical() {
+    let pack = scratch_pack("two_exports");
+    let generated = GeneratedDir::new(&pack).unwrap();
+    generated.commit(&build_plan(&fixture()).unwrap()).unwrap();
+    let first = tree(&pack);
+    let changes = generated.commit(&build_plan(&fixture()).unwrap()).unwrap();
+    assert_eq!(changes, []);
+    assert_eq!(tree(&pack), first);
+}
+
+fn fixture_text() -> String {
+    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/foundation.sql"))
+        .unwrap()
+}
+
+// [CONTENT-030] a changed dump fails the export rather than losing a dungeon's spawns.
+#[test]
+fn a_dungeon_with_no_spawns_is_an_error() {
+    // Wailing Caverns' only spawn moves to a map nothing exports.
+    let text = fixture_text().replace("3636,43,", "3636,0,");
+    let error = build_plan(&Dump::parse(&text, TABLES).unwrap()).unwrap_err();
+    assert!(
+        format!("{error:#}").contains("wailing_caverns"),
+        "{error:#}"
+    );
+}
+
+// [CONTENT-030] a spawn with no creature means the columns moved, so it is not skipped.
+#[test]
+fn a_spawn_naming_no_creature_is_an_error() {
+    let text = fixture_text().replace("(10,11519,0,", "(10,0,0,");
+    let error = build_plan(&Dump::parse(&text, TABLES).unwrap()).unwrap_err();
+    assert!(
+        format!("{error:#}").contains("names no creature"),
+        "{error:#}"
+    );
 }

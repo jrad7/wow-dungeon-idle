@@ -41,14 +41,24 @@ CREATE TABLE `creature` (
   `guid` int(10) unsigned NOT NULL,
   `id` int(10) unsigned NOT NULL DEFAULT '0',
   `id2` int(10) unsigned NOT NULL DEFAULT '0',
+  `id3` int(10) unsigned NOT NULL DEFAULT '0',
+  `id4` int(10) unsigned NOT NULL DEFAULT '0',
+  `id5` int(10) unsigned NOT NULL DEFAULT '0',
   `map` smallint(5) unsigned NOT NULL DEFAULT '0',
   `position_x` float NOT NULL DEFAULT '0',
+  `position_y` float NOT NULL DEFAULT '0',
+  `position_z` float NOT NULL DEFAULT '0',
+  `orientation` float NOT NULL DEFAULT '0',
+  `spawntimesecsmin` int(10) unsigned NOT NULL DEFAULT '120',
   `patch_min` tinyint(3) unsigned NOT NULL DEFAULT '0',
   `patch_max` tinyint(3) unsigned NOT NULL DEFAULT '10',
   PRIMARY KEY (`guid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
-INSERT INTO `creature` VALUES (1,11517,0,389,-243.5,0,10),(2,11518,11519,389,0.125,10,10),(3,11517,0,389,1,0,6),(4,11517,0,389,2,11,12),(5,11519,0,36,-9638.02,3,10);
+-- 1, 2, 10: Ragefire Chasm; 5: Deadmines; 6: Wailing Caverns, with a gap in its
+-- alternates and a repeated one; 3 and 4: outside patch 10; 7: on no dungeon's map.
+INSERT INTO `creature` VALUES (1,11517,0,0,0,0,389,-243.5,12.25,-20,3.11049,300,0,10),(2,11518,11519,0,0,0,389,0.125,-1.50,-0,0,300,10,10),(3,11517,0,0,0,0,389,1,1,1,1,300,0,6),(4,11517,0,0,0,0,389,2,2,2,2,300,11,12);
+INSERT INTO `creature` VALUES (5,11519,0,0,0,0,36,-9638.02,-3164.06,49.1948,6.28319,300,3,10),(6,3636,0,3637,0,3636,43,-200.5,11.75,-90,1.5,300,0,10),(7,721,0,0,0,0,0,-9652.37,-3236.17,48.6625,0,300,0,10),(10,11519,0,0,0,0,389,5,6,7,8,300,0,10);
 
 CREATE TABLE `item_template` (
   `entry` int(10) unsigned NOT NULL DEFAULT '0',
