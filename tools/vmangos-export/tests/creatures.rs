@@ -1,0 +1,253 @@
+//! The creature stage on the fixture dump. Spec 09 [CONTENT-033], [CONTENT-034], spec
+//! 13 [V1-003], ADR-0045. `foundation.rs` checks the files byte for byte against
+//! `fixtures/expected/`; these tests pin what each input does.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use idle_content::file::ContentFile;
+use idle_content::id::CreatureId;
+use idle_content::run::{Classification, CreatureDef};
+use idle_content::tuning::CreatureConversion;
+use vmangos_export::creatures::{NO_KIT, RANK_DIFFERS};
+use vmangos_export::dump::Dump;
+use vmangos_export::inputs::Inputs;
+use vmangos_export::output::{Dungeon, Section, relative_path};
+use vmangos_export::source::TABLES;
+use vmangos_export::{Export, build_plan};
+
+const CONVERSION: CreatureConversion = CreatureConversion {
+    dps_to_ap: 300,
+    ap_to_sp: 100,
+    health_scale_bp: 10000,
+    damage_scale_bp: 10000,
+    armor_scale_bp: 10000,
+};
+
+fn fixtures() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures")
+}
+
+fn sql() -> String {
+    fs::read_to_string(fixtures().join("foundation.sql")).unwrap()
+}
+
+fn inputs() -> Inputs {
+    Inputs::read(&fixtures(), CONVERSION).unwrap()
+}
+
+fn export_of(sql: &str, inputs: &Inputs) -> anyhow::Result<Export> {
+    build_plan(&Dump::parse(sql, TABLES)?, inputs)
+}
+
+/// The defs in one dungeon's file, parsed by the types the loader uses.
+fn defs(export: &Export, dungeon: Dungeon) -> Vec<CreatureDef> {
+    let path = relative_path(Section::Creatures, dungeon);
+    let file: ContentFile<CreatureDef> =
+        serde_json::from_str(&export.plan.render()[&path]).unwrap();
+    file.items
+}
+
+fn creature(export: &Export, dungeon: Dungeon, id: &str) -> CreatureDef {
+    let id = CreatureId::new(id).unwrap();
+    defs(export, dungeon)
+        .into_iter()
+        .find(|def| def.id == id)
+        .unwrap()
+}
+
+// [CONTENT-033] [V1-003] every field of one creature, read by the loader's own types.
+#[test]
+fn the_dump_supplies_the_numbers_and_the_kit_the_judgment() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    let def = creature(&export, Dungeon::RagefireChasm, "creature:oggleflint");
+    assert_eq!(def.name, "Oggleflint");
+    assert_eq!(def.level, [16, 16], "from the patch 10 row");
+    assert_eq!(def.classification, Classification::Boss, "from the kit");
+    assert_eq!(serde_json::to_string(&def.kind).unwrap(), "\"humanoid\"");
+    assert_eq!(def.resource, None);
+    // Class 1 level 16: 400 × 3.75; 700; 30 × 1.7 / 2 s × 3 = 76.5.
+    assert_eq!(
+        (def.stats.health, def.stats.armor, def.stats.attack_power),
+        (1500, 700, 77)
+    );
+    assert_eq!(def.abilities[0].as_str(), "ability:creature.strike");
+    assert_eq!(def.basic_attack.as_str(), "ability:creature.melee");
+    assert_eq!(def.gambits.as_str(), "gambit:creature.oggleflint.default");
+    assert_eq!(def.display.display_id, 11611);
+    assert_eq!(def.display.scale_bp, 10000, "a display_scale of 0");
+    assert_eq!(def.xp_mult_bp, 20000);
+    assert_eq!(def.source.unwrap().vmangos_entry, Some(11517));
+    assert_eq!(def.loot, None, "task 2.2.6 adds it");
+}
+
+// [CONTENT-033] the kit's `id` replaces the name's; a caster has a mana pool; the
+// display is the first non-zero column, with that column's scale.
+#[test]
+fn a_caster_with_a_kit_id_and_a_later_display() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    let def = creature(&export, Dungeon::RagefireChasm, "creature:jergosh");
+    assert_eq!(def.name, "Jergosh, (the) Invoker");
+    assert_eq!(def.level, [15, 16]);
+    assert_eq!(serde_json::to_string(&def.resource).unwrap(), "\"mana\"");
+    assert_eq!(def.stats.resource_max, 1600);
+    assert_eq!(
+        (def.display.display_id, def.display.scale_bp),
+        (11429, 15000)
+    );
+    // 1.33335 rounds half away from zero at 4 places.
+    assert_eq!(def.xp_mult_bp, 13334);
+}
+
+// ADR-0045 a creature with no spawn row is still exported, in its kit's dungeon.
+#[test]
+fn a_summoned_creature_with_no_spawn_is_exported() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    let def = creature(&export, Dungeon::Deadmines, "creature:sneeds_shredder");
+    assert_eq!(def.source.unwrap().vmangos_entry, Some(642));
+    assert_eq!(def.display.scale_bp, 12500);
+    assert_eq!(serde_json::to_string(&def.kind).unwrap(), "\"mechanical\"");
+    assert!(def.abilities.is_empty(), "the kit lists none");
+}
+
+// [CONTENT-033] a spawned creature with no kit is listed, not exported. Alternates
+// count, and a row with no template says so. Spawns off the dungeon maps do not.
+#[test]
+fn a_spawned_creature_with_no_kit_is_reported_not_exported() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    assert_eq!(
+        export.report.lines(NO_KIT),
+        [
+            "deadmines: 11519 Bazzalan",
+            "ragefire_chasm: 11519 Bazzalan",
+            "wailing_caverns: 3636 no creature_template row",
+            "wailing_caverns: 3637 no creature_template row",
+        ]
+    );
+    let exported: Vec<_> = defs(&export, Dungeon::RagefireChasm)
+        .into_iter()
+        .map(|def| def.id.to_string())
+        .collect();
+    assert_eq!(exported, ["creature:jergosh", "creature:oggleflint"]);
+    assert!(
+        !export
+            .plan
+            .render()
+            .contains_key(&relative_path(Section::Creatures, Dungeon::WailingCaverns)),
+        "no kit, no file"
+    );
+}
+
+// Spec 09 §6: `rank` is reported, and decides nothing.
+#[test]
+fn a_classification_that_differs_from_rank_is_reported() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    assert_eq!(
+        export.report.lines(RANK_DIFFERS),
+        ["creature:oggleflint (11517): rank 1, authored boss"]
+    );
+}
+
+// [CONTENT-034] the attack comes from the mapping, by damage school, and a school with
+// no row is an error rather than a guess.
+#[test]
+fn the_basic_attack_follows_the_damage_school() {
+    let fiery = sql().replace("1.7,0,1500", "1.7,2,1500");
+    let export = export_of(&fiery, &inputs()).unwrap();
+    let def = creature(&export, Dungeon::RagefireChasm, "creature:jergosh");
+    assert_eq!(def.basic_attack.as_str(), "ability:creature.fire_melee");
+
+    let unmapped = sql().replace("1.7,0,1500", "1.7,4,1500");
+    let error = export_of(&unmapped, &inputs()).unwrap_err();
+    assert!(
+        format!("{error:#}").contains("no damage_school 4"),
+        "{error:#}"
+    );
+}
+
+/// The fixture's inputs with one more kit.
+fn with_kit(entry: i64, dungeon: &str, id: Option<&str>) -> Inputs {
+    let text = fs::read_to_string(fixtures().join("creature_kits.json")).unwrap();
+    let mut kits: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let mut kit = serde_json::json!({
+        "entry": entry,
+        "dungeon": dungeon,
+        "classification": "elite",
+        "gambits": "gambit:x",
+    });
+    if let Some(id) = id {
+        kit["id"] = id.into();
+    }
+    kits["creatures"].as_array_mut().unwrap().push(kit);
+
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("kits_{entry}_{dungeon}"));
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("creature_kits.json"), kits.to_string()).unwrap();
+    fs::copy(
+        fixtures().join("basic_attacks.json"),
+        dir.join("basic_attacks.json"),
+    )
+    .unwrap();
+    Inputs::read(&dir, CONVERSION).unwrap()
+}
+
+// [V1-003] two creatures with one name stop the export until a kit resolves it, in
+// different dungeons too, where the plan's own check cannot see it.
+#[test]
+fn a_duplicate_name_is_an_error_until_the_kit_resolves_it() {
+    let sql = sql().replace("(11519,0,'Bazzalan'", "(11519,0,'Oggleflint'");
+
+    let error = export_of(&sql, &with_kit(11519, "deadmines", None)).unwrap_err();
+    let error = format!("{error:#}");
+    assert!(error.contains("entries 11517 and 11519"), "{error}");
+    assert!(error.contains("creature:oggleflint"), "{error}");
+
+    let resolved = with_kit(11519, "deadmines", Some("creature:oggleflint_two"));
+    let export = export_of(&sql, &resolved).unwrap();
+    let def = creature(&export, Dungeon::Deadmines, "creature:oggleflint_two");
+    assert_eq!(def.name, "Oggleflint");
+}
+
+// ADR-0045
+#[test]
+fn a_bad_kit_entry_is_an_error() {
+    let message = |inputs: Inputs| format!("{:#}", export_of(&sql(), &inputs).unwrap_err());
+
+    let twice = message(with_kit(642, "wailing_caverns", Some("creature:b")));
+    assert!(twice.contains("entry 642 twice"), "{twice}");
+    let missing = message(with_kit(99, "deadmines", None));
+    assert!(
+        missing.contains("entry 99 has no creature_template"),
+        "{missing}"
+    );
+    // This entry exists only after patch 10.
+    let later = message(with_kit(11520, "deadmines", None));
+    assert!(
+        later.contains("entry 11520 has no creature_template"),
+        "{later}"
+    );
+}
+
+// [V1-003] a display id of 0 would ship an invisible creature.
+#[test]
+fn impossible_creature_rows_are_errors() {
+    let message = |sql: String| format!("{:#}", export_of(&sql, &inputs()).unwrap_err());
+
+    let no_display = message(sql().replace("20,20,1269,0,0,0,", "20,20,0,0,0,0,"));
+    assert!(no_display.contains("no display id"), "{no_display}");
+    let no_type = message(sql().replace("1.25,0,0,0,9,0,1,", "1.25,0,0,0,0,0,1,"));
+    assert!(no_type.contains("creature type 0"), "{no_type}");
+    let levels = message(sql().replace("NULL,20,20,1269", "NULL,21,20,1269"));
+    assert!(levels.contains("level range"), "{levels}");
+}
+
+// ADR-0045 the shipped files parse. The kits stay empty until task 2.3.1, because the
+// placeholder defs still hold those ids ([CONTENT-002]).
+#[test]
+fn the_shipped_input_files_parse() {
+    let inputs = Inputs::read(Path::new(env!("CARGO_MANIFEST_DIR")), CONVERSION).unwrap();
+    assert_eq!(
+        inputs.basic_attacks.by_damage_school[&0].as_str(),
+        "ability:creature.melee"
+    );
+}

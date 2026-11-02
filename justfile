@@ -163,11 +163,11 @@ balance-check *args:
 # vmangos dump (tools/vmangos-export/SOURCE.md). Not in `just ci`: CI has no dump
 # ([TEST-072]). data/ is per-checkout, so a task worktree passes the main checkout's.
 export dump=vmangos_dump: (_dump-pinned dump)
-    cargo run -q -p vmangos-export -- --dump {{dump}} --pack content/base
+    cargo run -q -p vmangos-export -- --dump {{dump}} --inputs tools/vmangos-export --pack content/base
 
 # Fail if content/base/generated/ differs from what the pinned dump exports.
 export-check dump=vmangos_dump: (_dump-pinned dump)
-    cargo run -q -p vmangos-export -- --dump {{dump}} --pack content/base --check
+    cargo run -q -p vmangos-export -- --dump {{dump}} --inputs tools/vmangos-export --pack content/base --check
 
 _dump-pinned dump:
     @echo "{{vmangos_dump_sha256}}  {{dump}}" | sha256sum --check --quiet

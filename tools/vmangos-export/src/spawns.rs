@@ -12,7 +12,7 @@ use crate::output::{Dungeon, Plan, Section};
 /// The columns naming a spawn's creature, in the order the file lists them. The
 /// server picks one of the non-zero ones at random, so a repeated id is a higher
 /// chance and stays; 0 means no creature in that column.
-const CREATURE_COLUMNS: [&str; 5] = ["id", "id2", "id3", "id4", "id5"];
+pub const CREATURE_COLUMNS: [&str; 5] = ["id", "id2", "id3", "id4", "id5"];
 
 /// Adds every spawn on a dungeon's map. A dungeon with none is an error: the maps
 /// are fixed, so that would be a changed dump, not an empty dungeon.

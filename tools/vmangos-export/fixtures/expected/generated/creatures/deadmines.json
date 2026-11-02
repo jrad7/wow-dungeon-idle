@@ -1,0 +1,35 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:sneeds_shredder",
+      "name": "Sneed's Shredder",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "normal",
+      "kind": "mechanical",
+      "stats": {
+        "health": 500,
+        "resource_max": 0,
+        "attack_power": 60,
+        "spell_power": 60,
+        "armor": 900,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.melee_default",
+      "display": {
+        "display_id": 1269,
+        "scale_bp": 12500
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 642
+      }
+    }
+  ]
+}

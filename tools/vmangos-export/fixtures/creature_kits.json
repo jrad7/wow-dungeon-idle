@@ -1,0 +1,30 @@
+{
+  "creatures": [
+    {
+      "entry": 11517,
+      "dungeon": "ragefire_chasm",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.oggleflint.default"
+    },
+    {
+      "entry": 11518,
+      "id": "creature:jergosh",
+      "dungeon": "ragefire_chasm",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.lightning_bolt",
+        "ability:creature.healing_wave"
+      ],
+      "gambits": "gambit:creature.jergosh.default"
+    },
+    {
+      "entry": 642,
+      "dungeon": "deadmines",
+      "classification": "normal",
+      "gambits": "gambit:creature.melee_default"
+    }
+  ]
+}

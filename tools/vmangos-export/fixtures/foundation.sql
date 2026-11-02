@@ -1,6 +1,6 @@
 -- Test fixture for the dump reader, in mysqldump's format. Hand-written rows:
 -- the column lists are cut down from the pinned dump's CREATE TABLEs, and the
--- values only exercise the parser and the patch filter. Spec 09 §13.
+-- values exercise the parser, the patch filter and the export stages. Spec 09 §13.
 --
 -- Table structure for table `migrations`, which the exporter does not read
 
@@ -19,23 +19,47 @@ CREATE TABLE `creature_template` (
   `patch` tinyint(3) unsigned NOT NULL DEFAULT '0',
   `name` varchar(100) NOT NULL DEFAULT '0',
   `subname` varchar(100) DEFAULT NULL,
+  `level_min` tinyint(3) unsigned NOT NULL DEFAULT '1',
+  `level_max` tinyint(3) unsigned NOT NULL DEFAULT '1',
+  `display_id1` mediumint(8) unsigned NOT NULL DEFAULT '0',
+  `display_id2` mediumint(8) unsigned NOT NULL DEFAULT '0',
+  `display_id3` mediumint(8) unsigned NOT NULL DEFAULT '0',
+  `display_id4` mediumint(8) unsigned NOT NULL DEFAULT '0',
+  `display_scale1` float NOT NULL DEFAULT '0',
+  `display_scale2` float NOT NULL DEFAULT '0',
+  `display_scale3` float NOT NULL DEFAULT '0',
+  `display_scale4` float NOT NULL DEFAULT '0',
+  `type` tinyint(3) unsigned NOT NULL DEFAULT '0',
+  `rank` tinyint(3) unsigned NOT NULL DEFAULT '0',
+  `unit_class` tinyint(3) unsigned NOT NULL DEFAULT '0',
+  `xp_multiplier` float NOT NULL DEFAULT '1',
   `health_multiplier` float NOT NULL DEFAULT '1',
+  `mana_multiplier` float NOT NULL DEFAULT '1',
+  `armor_multiplier` float NOT NULL DEFAULT '1',
+  `damage_multiplier` float NOT NULL DEFAULT '1',
+  `damage_school` tinyint(4) unsigned NOT NULL DEFAULT '0',
+  `base_attack_time` int(10) unsigned NOT NULL DEFAULT '2000',
   KEY `idx_name` (`name`),
   PRIMARY KEY (`entry`,`patch`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
-INSERT INTO `creature_template` VALUES (11517,0,'Oggleflint',NULL,2.5),(11517,7,'Oggleflint',NULL,3.25),(11517,10,'Oggleflint','Rageclaw\'s \"Boss\"',3.75),(11517,11,'Future Oggleflint',NULL,9),(11518,3,'Jergosh, (the) Invoker',NULL,1.005);
-INSERT INTO `creature_template` VALUES (11519,0,'Bazzalan',NULL,1),(11520,12,'Only After Vanilla',NULL,1);
+-- 11517: its patch 10 row differs from every other in level and display. 11518: its
+-- first display is the second column, with a scale, and it casts. 642: no spawn, and
+-- its name has an apostrophe. 11519: spawned, with no kit in fixtures/creature_kits.json.
+INSERT INTO `creature_template` VALUES (11517,0,'Oggleflint',NULL,10,10,1,0,0,0,0,0,0,0,7,0,1,1,2.5,1,1,1.7,0,2000),(11517,7,'Oggleflint',NULL,12,12,2,0,0,0,0,0,0,0,7,0,1,1,3.25,1,1,1.7,0,2000),(11517,10,'Oggleflint','Rageclaw\'s \"Boss\"',16,16,11611,0,0,0,0,0,0,0,7,1,1,2,3.75,1,1,1.7,0,2000),(11517,11,'Future Oggleflint',NULL,60,60,3,0,0,0,0,0,0,0,7,1,1,2,9,1,1,1.7,0,2000),(11518,3,'Jergosh, (the) Invoker',NULL,15,16,0,11429,11430,0,0,1.5,0,0,7,1,8,1.33335,1.005,2,1,1.7,0,1500);
+INSERT INTO `creature_template` VALUES (11519,0,'Bazzalan',NULL,16,16,2007,0,0,0,0,0,0,0,7,1,1,2,1,1,1,1,0,2000),(11520,12,'Only After Vanilla',NULL,1,1,1,0,0,0,0,0,0,0,7,0,1,1,1,1,1,1,0,2000),(642,0,'Sneed\'s Shredder',NULL,20,20,1269,0,0,0,1.25,0,0,0,9,0,1,2,1,1,1,1,0,2000);
 
 CREATE TABLE `creature_classlevelstats` (
   `class` tinyint(3) unsigned NOT NULL,
   `level` tinyint(3) unsigned NOT NULL,
   `melee_damage` float NOT NULL DEFAULT '0',
   `health` int(11) NOT NULL DEFAULT '0',
+  `mana` int(11) NOT NULL DEFAULT '0',
+  `armor` int(11) NOT NULL DEFAULT '0',
   PRIMARY KEY (`class`,`level`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
-INSERT INTO `creature_classlevelstats` VALUES (1,13,17.35,542),(8,13,14.5,408);
+INSERT INTO `creature_classlevelstats` VALUES (1,13,17.35,542,0,500),(8,13,14.5,408,700,300),(1,16,30,400,0,700),(8,16,20,300,800,400),(1,20,40,500,0,900);
 
 CREATE TABLE `creature` (
   `guid` int(10) unsigned NOT NULL,

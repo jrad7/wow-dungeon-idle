@@ -1,0 +1,71 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:jergosh",
+      "name": "Jergosh, (the) Invoker",
+      "level": [
+        15,
+        16
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 302,
+        "resource_max": 1600,
+        "attack_power": 68,
+        "spell_power": 68,
+        "armor": 400,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.lightning_bolt",
+        "ability:creature.healing_wave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.jergosh.default",
+      "display": {
+        "display_id": 11429,
+        "scale_bp": 15000
+      },
+      "xp_mult_bp": 13334,
+      "source": {
+        "vmangos_entry": 11518
+      }
+    },
+    {
+      "id": "creature:oggleflint",
+      "name": "Oggleflint",
+      "level": [
+        16,
+        16
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1500,
+        "resource_max": 0,
+        "attack_power": 77,
+        "spell_power": 77,
+        "armor": 700,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.oggleflint.default",
+      "display": {
+        "display_id": 11611,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11517
+      }
+    }
+  ]
+}

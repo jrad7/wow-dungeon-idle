@@ -7,9 +7,10 @@ publish.workspace = true
 
 [dependencies]
 anyhow = "1"
-# The types of the tuning table the exporter reads ([CONTENT-032]).
+# The types of the tuning table and the input files the exporter reads.
 idle-content = { path = "../../crates/idle-content" }
-# Only parses that table, and the tests' copy of the output. Output goes through
+serde = { version = "1", features = ["derive"] }
+# Only parses those, and the tests' copy of the output. Output goes through
 # crate::json: printing spawn coordinates from source text would need
 # arbitrary_precision, and features unify across the workspace.
 serde_json = "1"

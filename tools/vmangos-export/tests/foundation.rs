@@ -9,18 +9,32 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use idle_content::tuning::CreatureConversion;
-use vmangos_export::build_plan;
 use vmangos_export::creature_stats::{
     CreatureNumbers, creature_stats, parse_conversion, read_conversion,
 };
 use vmangos_export::dump::Dump;
+use vmangos_export::inputs::Inputs;
 use vmangos_export::json::Json;
 use vmangos_export::output::{Difference, Dungeon, GeneratedDir, Plan, Section, relative_path};
 use vmangos_export::source::TABLES;
+use vmangos_export::{Export, build_plan};
 
 fn fixture() -> Dump {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/foundation.sql");
     Dump::read_file(&path, TABLES).unwrap()
+}
+
+/// The whole export of `dump`, with the fixture's input files.
+fn export(dump: &Dump) -> anyhow::Result<Export> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures");
+    let conversion = CreatureConversion {
+        dps_to_ap: 300,
+        ap_to_sp: 100,
+        health_scale_bp: 10000,
+        damage_scale_bp: 10000,
+        armor_scale_bp: 10000,
+    };
+    build_plan(dump, &Inputs::read(&dir, conversion)?)
 }
 
 /// A fresh pack directory for one test.
@@ -124,6 +138,11 @@ fn two_runs_on_the_fixture_are_byte_identical() {
       "id": "creature:11519",
       "name": "Bazzalan",
       "health_bp": 10000
+    },
+    {
+      "id": "creature:642",
+      "name": "Sneed's Shredder",
+      "health_bp": 10000
     }
   ]
 }
@@ -173,12 +192,12 @@ fn rows_are_filtered_to_patch_10() {
     // Highest patch <= 10 per entry: 11517 takes patch 10 and not 0, 7 or 11;
     // 11518 and 11519 are older than 10 and stay; 11520 exists only after 10.
     let creatures = dump.table("creature_template").unwrap();
-    assert_eq!(creatures.rows_read, 7);
+    assert_eq!(creatures.rows_read, 8);
     let rows: Vec<_> = creatures
         .rows()
         .map(|r| (r.int("entry").unwrap(), r.int("patch").unwrap()))
         .collect();
-    assert_eq!(rows, [(11517, 10), (11518, 3), (11519, 0)]);
+    assert_eq!(rows, [(642, 0), (11517, 10), (11518, 3), (11519, 0)]);
 
     let items = dump.table("item_template").unwrap();
     let row = items.rows().next().unwrap();
@@ -204,7 +223,7 @@ fn rows_are_filtered_to_patch_10() {
     assert_eq!(dump.table("reference_loot_template").unwrap().len(), 1);
 
     // Unversioned tables keep every row.
-    assert_eq!(dump.table("creature_classlevelstats").unwrap().len(), 2);
+    assert_eq!(dump.table("creature_classlevelstats").unwrap().len(), 5);
     assert_eq!(dump.table("item_display_info").unwrap().len(), 3);
 }
 
@@ -354,8 +373,8 @@ fn check_names_each_difference_and_writes_nothing() {
 fn the_fixture_exports_exactly_the_expected_files() {
     let expected = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/expected");
     let generated = GeneratedDir::new(&expected).unwrap();
-    let plan = build_plan(&fixture()).unwrap();
-    assert_eq!(generated.check(&plan).unwrap(), []);
+    let export = export(&fixture()).unwrap();
+    assert_eq!(generated.check(&export.plan).unwrap(), []);
 }
 
 // [CONTENT-030] [CONTENT-031] the real entry point, twice, on disk.
@@ -363,9 +382,9 @@ fn the_fixture_exports_exactly_the_expected_files() {
 fn two_exports_of_the_fixture_are_byte_identical() {
     let pack = scratch_pack("two_exports");
     let generated = GeneratedDir::new(&pack).unwrap();
-    generated.commit(&build_plan(&fixture()).unwrap()).unwrap();
+    generated.commit(&export(&fixture()).unwrap().plan).unwrap();
     let first = tree(&pack);
-    let changes = generated.commit(&build_plan(&fixture()).unwrap()).unwrap();
+    let changes = generated.commit(&export(&fixture()).unwrap().plan).unwrap();
     assert_eq!(changes, []);
     assert_eq!(tree(&pack), first);
 }
@@ -380,7 +399,7 @@ fn fixture_text() -> String {
 fn a_dungeon_with_no_spawns_is_an_error() {
     // Wailing Caverns' only spawn moves to a map nothing exports.
     let text = fixture_text().replace("3636,43,", "3636,0,");
-    let error = build_plan(&Dump::parse(&text, TABLES).unwrap()).unwrap_err();
+    let error = export(&Dump::parse(&text, TABLES).unwrap()).unwrap_err();
     assert!(
         format!("{error:#}").contains("wailing_caverns"),
         "{error:#}"
@@ -391,7 +410,7 @@ fn a_dungeon_with_no_spawns_is_an_error() {
 #[test]
 fn a_spawn_naming_no_creature_is_an_error() {
     let text = fixture_text().replace("(10,11519,0,", "(10,0,0,");
-    let error = build_plan(&Dump::parse(&text, TABLES).unwrap()).unwrap_err();
+    let error = export(&Dump::parse(&text, TABLES).unwrap()).unwrap_err();
     assert!(
         format!("{error:#}").contains("names no creature"),
         "{error:#}"

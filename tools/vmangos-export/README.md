@@ -14,8 +14,10 @@ task worktree, `just export ../../../data/vmangos/mysql-dump/mangos.sql`. They c
 the dump's sha256 against the pin first, then run:
 
 ```bash
-vmangos-export --dump <mangos.sql> --pack <dir> [--check]
+vmangos-export --dump <mangos.sql> --inputs <dir> --pack <dir> [--check]
 ```
+
+`--inputs` is the folder of the hand-authored files below; the recipes pass this one.
 
 Neither recipe is part of `just check` or `just ci`: CI has no dump
 ([TEST-072]). The tests run on `fixtures/` and need no dump.
@@ -27,6 +29,8 @@ Neither recipe is part of `just check` or `just ci`: CI has no dump
 | `decimal` | decimal text to integers, with no float in between |
 | `json` | canonical JSON: sorted by id, 2-space, keys in the order given |
 | `output` | the planned files, and the only code that writes |
+| `inputs` | the hand-authored files: unknown fields and malformed ids are errors |
+| `report` | what an export left out; printed by the run, and not written under `generated/` |
 | `creature_stats` | the one conversion from `creature_classlevelstats` × the template's multipliers to `BaseStats` (`[CONTENT-032]`, formula in its module comment); its constants are `tuning:stat_conversion`'s `creature` block |
 
 The exporter's guarantees:
@@ -38,11 +42,22 @@ The exporter's guarantees:
   so no value in the dump can reach one, and symlinks are refused. A re-run deletes
   `.json` files it did not produce and leaves other files alone.
 
+Hand-authored inputs (ADR-0045, `[CONTENT-034]`):
+
+| File | Holds |
+|---|---|
+| `creature_kits.json` | `{ "creatures": [...] }`, the list of what is exported. Each has `entry`, `dungeon`, `classification`, `abilities` and `gambits`, and may have an `id`. Without one the id comes from the name: `Rhahk'Zor` is `creature:rhahkzor`, `Mr. Smite` is `creature:mr_smite`. Two creatures with one id stop the export until a kit gives one an `id`. Empty until task 2.3.1, because the placeholder defs still hold those ids (`[CONTENT-002]`) |
+| `basic_attacks.json` | `{ "by_damage_school": { "0": "ability:creature.melee" } }`. A creature in a school with no row stops the export |
+
 A stage adds its files to the `Plan` in `build_plan`:
 
 | Stage | Writes |
 |---|---|
 | `spawns` | `spawns/<dungeon>.json`: one item per `creature` row on the map, with `creatures` (the non-zero `id` to `id5`, in column order; repeats kept, as they weight the server's pick) and `x`, `y`, `z`, `orientation` as the dump printed them. The loader skips these files (`[CONTENT-001]`) |
+| `creatures` | `creatures/<dungeon>.json`: one `CreatureDef` per kit. From the dump: name, level, `kind` (`type`), `resource` (mana when the pool is above 0), stats (`creature_stats`), `display` (first non-zero `display_id1` to `4`, with that column's scale; a scale of 0 is 10000), `xp_mult_bp`, `source.vmangos_entry`. `loot` comes with task 2.2.6 |
 
-`fixtures/expected/` is a reviewed copy of what `fixtures/foundation.sql` exports;
-a stage that adds files adds them there too.
+The report lists spawned creatures no kit names, and classifications that differ from
+vmangos `rank`. Task 2.2.7 writes it to a file and adds the other stages' lists.
+
+`fixtures/expected/` is a reviewed copy of what `fixtures/foundation.sql` exports with
+the input files in `fixtures/`; a stage that adds files adds them there too.
