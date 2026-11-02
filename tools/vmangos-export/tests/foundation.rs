@@ -233,7 +233,7 @@ fn rows_are_filtered_to_patch_10() {
 
     // Unversioned tables keep every row.
     assert_eq!(dump.table("creature_classlevelstats").unwrap().len(), 5);
-    assert_eq!(dump.table("item_display_info").unwrap().len(), 3);
+    assert_eq!(dump.table("item_display_info").unwrap().len(), 7);
 }
 
 // [CONTENT-031] the path comes only from two enums.

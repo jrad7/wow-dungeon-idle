@@ -3,8 +3,8 @@
 //!
 //! The walk follows each kit creature's `loot_id` through its references. An item
 //! goes in the first of RFC, WC, DM that reaches it, so ids never collide. `raw` is
-//! [`crate::item_stats`]'s. `icon` is empty until task 2.2.3. The extra items list waits
-//! for task 2.2.5. The fields keep spec 08 §4.3's order.
+//! [`crate::item_stats`]'s. `icon` comes from `item_display_info` (spec 09 §6). The extra
+//! items list waits for task 2.2.5. The fields keep spec 08 §4.3's order.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -62,6 +62,7 @@ pub fn add_to_plan(
         .map(|row| Ok((row.int("entry")?, row.int("loot_id")?)))
         .collect::<Result<_>>()?;
     let loot = LootRows::read(dump)?;
+    let icons = read_icons(dump)?;
 
     let mut placed = BTreeSet::new();
     // Across dungeons too: `Plan` only sees repeats within one file.
@@ -89,7 +90,7 @@ pub fn add_to_plan(
                 );
                 continue;
             }
-            let item = read_item(*row).with_context(|| format!("item entry {entry}"))?;
+            let item = read_item(*row, &icons).with_context(|| format!("item entry {entry}"))?;
             if let Some(other) = entry_of_id.insert(item.id.clone(), entry) {
                 bail!("entries {other} and {entry} are both {}", item.id);
             }
@@ -148,6 +149,31 @@ impl<'a> LootRows<'a> {
             }
         }
         Ok(())
+    }
+}
+
+/// Icon names by display id. The table declares no key, so a repeated id is an error
+/// rather than one row quietly winning.
+fn read_icons(dump: &Dump) -> Result<BTreeMap<i64, &str>> {
+    let mut icons = BTreeMap::new();
+    for row in dump.table("item_display_info")?.rows() {
+        let id = row.int("ID")?;
+        let icon = row.text("icon")?.unwrap_or_default();
+        ensure!(
+            icons.insert(id, icon).is_none(),
+            "item_display_info repeats display id {id}"
+        );
+    }
+    Ok(icons)
+}
+
+/// The icon of an item's display id. An item is never written with an empty icon.
+fn icon_of<'a>(row: Row<'_>, icons: &BTreeMap<i64, &'a str>) -> Result<&'a str> {
+    let display_id = row.int("display_id")?;
+    match icons.get(&display_id) {
+        None => bail!("display id {display_id} has no item_display_info row"),
+        Some(&"") => bail!("display id {display_id} has an empty icon"),
+        Some(icon) => Ok(icon),
     }
 }
 
@@ -270,7 +296,7 @@ struct Item {
     dropped: Vec<String>,
 }
 
-fn read_item(row: Row<'_>) -> Result<Item> {
+fn read_item(row: Row<'_>, icons: &BTreeMap<i64, &str>) -> Result<Item> {
     let name = row
         .text("name")?
         .ok_or_else(|| anyhow!("has no name"))?
@@ -285,7 +311,7 @@ fn read_item(row: Row<'_>) -> Result<Item> {
     let mut fields = vec![
         ("id", Json::str(id.as_str())),
         ("name", Json::str(name)),
-        ("icon", Json::str("")),
+        ("icon", Json::str(icon_of(row, icons)?)),
         (
             "quality",
             Json::str(name_of(quality_of(row.int("quality")?)?)?),

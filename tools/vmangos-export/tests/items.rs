@@ -502,6 +502,74 @@ fn a_reference_cycle_does_not_hang_the_walk() {
     item(&export, Dungeon::RagefireChasm, "item:fixture_nested_band");
 }
 
+// Spec 09 §6: each item's display id picks its own icon.
+#[test]
+fn an_item_takes_the_icon_of_its_display_id() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    for (id, icon) in [
+        ("item:smites_mighty_hammer", "INV_Hammer_09"),
+        ("item:cavedweller_bracers", "INV_Bracer_07"),
+        ("item:worn_turtle_shell_shield", "INV_Shield_21"),
+        ("item:fixture_hat", "INV_Misc_QuestionMark"),
+    ] {
+        assert_eq!(item(&export, Dungeon::RagefireChasm, id).icon, icon, "{id}");
+    }
+}
+
+// Spec 09 §6: the display id comes from the row patch 10 uses. Item 14145's rows point
+// at a robe (patch 0), boots (patch 5) and an empty icon (patch 11, which must not count).
+#[test]
+fn the_icon_follows_the_patch_10_row() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    assert_eq!(
+        item(&export, Dungeon::RagefireChasm, "item:cursed_felblade").icon,
+        "INV_Boots_01"
+    );
+}
+
+// [PROG-030] the check comes after the skip rules: Fixture Bag's display id has no row
+// (as real item 4574's icon is empty), and the export still succeeds.
+#[test]
+fn a_skipped_item_needs_no_icon() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    assert!(
+        export
+            .report
+            .lines(SKIPPED)
+            .iter()
+            .any(|line| line.contains("Fixture Bag"))
+    );
+}
+
+// Spec 09 §6: never an empty icon, and the error names the item.
+#[test]
+fn an_exported_item_with_no_icon_stops_the_export() {
+    let no_row = sql().replace("'Fixture Hat',1,", "'Fixture Hat',998,");
+    let error = format!("{:#}", export_of(&no_row, &inputs()).unwrap_err());
+    assert!(
+        error.contains("40001") && error.contains("display id 998 has no"),
+        "{error}"
+    );
+
+    let empty = sql().replace("'Fixture Hat',1,", "'Fixture Hat',224,");
+    let error = format!("{:#}", export_of(&empty, &inputs()).unwrap_err());
+    assert!(
+        error.contains("40001") && error.contains("display id 224 has an empty icon"),
+        "{error}"
+    );
+}
+
+// The table declares no key, so a repeat is not left to row order.
+#[test]
+fn a_repeated_display_id_stops_the_export() {
+    let repeated = sql().replace(
+        "(222,'INV_Boots_01')",
+        "(222,'INV_Boots_01'),(222,'INV_Belt_01')",
+    );
+    let error = format!("{:#}", export_of(&repeated, &inputs()).unwrap_err());
+    assert!(error.contains("repeats display id 222"), "{error}");
+}
+
 // Stops rather than dropping a row or letting one id replace another.
 #[test]
 fn bad_rows_stop_the_export() {

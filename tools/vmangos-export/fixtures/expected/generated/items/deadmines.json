@@ -4,7 +4,7 @@
     {
       "id": "item:fixture_shredder_gear",
       "name": "Fixture Shredder Gear",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "trinket",
       "armor_type": "none",

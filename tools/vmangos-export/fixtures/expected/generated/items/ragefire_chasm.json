@@ -4,7 +4,7 @@
     {
       "id": "item:cavedweller_bracers",
       "name": "Cavedweller Bracers",
-      "icon": "",
+      "icon": "INV_Bracer_07",
       "quality": "uncommon",
       "slot_kind": "wrist",
       "armor_type": "mail",
@@ -25,7 +25,7 @@
     {
       "id": "item:cursed_felblade",
       "name": "Cursed Felblade",
-      "icon": "",
+      "icon": "INV_Boots_01",
       "quality": "uncommon",
       "slot_kind": "one_hand",
       "armor_type": "none",
@@ -46,7 +46,7 @@
     {
       "id": "item:fixture_axe",
       "name": "Fixture Axe",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "one_hand",
       "armor_type": "none",
@@ -63,7 +63,7 @@
     {
       "id": "item:fixture_boots",
       "name": "Fixture Boots",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "common",
       "slot_kind": "feet",
       "armor_type": "leather",
@@ -79,7 +79,7 @@
     {
       "id": "item:fixture_bow",
       "name": "Fixture Bow",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "ranged",
       "armor_type": "none",
@@ -96,7 +96,7 @@
     {
       "id": "item:fixture_bracers",
       "name": "Fixture Bracers",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "poor",
       "slot_kind": "wrist",
       "armor_type": "mail",
@@ -112,7 +112,7 @@
     {
       "id": "item:fixture_buckler",
       "name": "Fixture Buckler",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "off_hand",
       "armor_type": "shield",
@@ -128,7 +128,7 @@
     {
       "id": "item:fixture_cape",
       "name": "Fixture Cape",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "back",
       "armor_type": "cloth",
@@ -144,7 +144,7 @@
     {
       "id": "item:fixture_charm",
       "name": "Fixture Charm",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "trinket",
       "armor_type": "none",
@@ -160,7 +160,7 @@
     {
       "id": "item:fixture_crossbow",
       "name": "Fixture Crossbow",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "ranged",
       "armor_type": "none",
@@ -177,7 +177,7 @@
     {
       "id": "item:fixture_dagger",
       "name": "Fixture Dagger",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "one_hand",
       "armor_type": "none",
@@ -197,7 +197,7 @@
     {
       "id": "item:fixture_every_stat_ring",
       "name": "Fixture Every Stat Ring",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "finger",
       "armor_type": "none",
@@ -221,7 +221,7 @@
     {
       "id": "item:fixture_fishing_pole",
       "name": "Fixture Fishing Pole",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "two_hand",
       "armor_type": "none",
@@ -238,7 +238,7 @@
     {
       "id": "item:fixture_fist",
       "name": "Fixture Fist",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "one_hand",
       "armor_type": "none",
@@ -255,7 +255,7 @@
     {
       "id": "item:fixture_gauntlets",
       "name": "Fixture Gauntlets",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "epic",
       "slot_kind": "hands",
       "armor_type": "plate",
@@ -271,7 +271,7 @@
     {
       "id": "item:fixture_girdle",
       "name": "Fixture Girdle",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "waist",
       "armor_type": "plate",
@@ -287,7 +287,7 @@
     {
       "id": "item:fixture_greataxe",
       "name": "Fixture Greataxe",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "two_hand",
       "armor_type": "none",
@@ -304,7 +304,7 @@
     {
       "id": "item:fixture_greatsword",
       "name": "Fixture Greatsword",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "two_hand",
       "armor_type": "none",
@@ -321,7 +321,7 @@
     {
       "id": "item:fixture_gun",
       "name": "Fixture Gun",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "ranged",
       "armor_type": "none",
@@ -342,7 +342,7 @@
     {
       "id": "item:fixture_halberd",
       "name": "Fixture Halberd",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "two_hand",
       "armor_type": "none",
@@ -359,7 +359,7 @@
     {
       "id": "item:fixture_hat",
       "name": "Fixture Hat",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "head",
       "armor_type": "cloth",
@@ -375,7 +375,7 @@
     {
       "id": "item:fixture_hauberk",
       "name": "Fixture Hauberk",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "chest",
       "armor_type": "mail",
@@ -391,7 +391,7 @@
     {
       "id": "item:fixture_idol",
       "name": "Fixture Idol",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "ranged",
       "armor_type": "none",
@@ -408,7 +408,7 @@
     {
       "id": "item:fixture_libram",
       "name": "Fixture Libram",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "ranged",
       "armor_type": "none",
@@ -425,7 +425,7 @@
     {
       "id": "item:fixture_mace",
       "name": "Fixture Mace",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "one_hand",
       "armor_type": "none",
@@ -442,7 +442,7 @@
     {
       "id": "item:fixture_maul",
       "name": "Fixture Maul",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "two_hand",
       "armor_type": "none",
@@ -459,7 +459,7 @@
     {
       "id": "item:fixture_nested_band",
       "name": "Fixture Nested Band",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "finger",
       "armor_type": "none",
@@ -475,7 +475,7 @@
     {
       "id": "item:fixture_orb",
       "name": "Fixture Orb",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "off_hand",
       "armor_type": "none",
@@ -491,7 +491,7 @@
     {
       "id": "item:fixture_pants",
       "name": "Fixture Pants",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "common",
       "slot_kind": "legs",
       "armor_type": "cloth",
@@ -507,7 +507,7 @@
     {
       "id": "item:fixture_parrying_blade",
       "name": "Fixture Parrying Blade",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "off_hand",
       "armor_type": "none",
@@ -524,7 +524,7 @@
     {
       "id": "item:fixture_pendant",
       "name": "Fixture Pendant",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "rare",
       "slot_kind": "neck",
       "armor_type": "none",
@@ -540,7 +540,7 @@
     {
       "id": "item:fixture_pick",
       "name": "Fixture Pick",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "one_hand",
       "armor_type": "none",
@@ -557,7 +557,7 @@
     {
       "id": "item:fixture_ring",
       "name": "Fixture Ring",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "finger",
       "armor_type": "none",
@@ -573,7 +573,7 @@
     {
       "id": "item:fixture_robe",
       "name": "Fixture Robe",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "chest",
       "armor_type": "cloth",
@@ -589,7 +589,7 @@
     {
       "id": "item:fixture_shared_band",
       "name": "Fixture Shared Band",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "finger",
       "armor_type": "none",
@@ -605,7 +605,7 @@
     {
       "id": "item:fixture_shield",
       "name": "Fixture Shield",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "off_hand",
       "armor_type": "shield",
@@ -621,7 +621,7 @@
     {
       "id": "item:fixture_spaulders",
       "name": "Fixture Spaulders",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "shoulder",
       "armor_type": "leather",
@@ -637,7 +637,7 @@
     {
       "id": "item:fixture_spear",
       "name": "Fixture Spear",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "two_hand",
       "armor_type": "none",
@@ -654,7 +654,7 @@
     {
       "id": "item:fixture_staff",
       "name": "Fixture Staff",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "two_hand",
       "armor_type": "none",
@@ -671,7 +671,7 @@
     {
       "id": "item:fixture_sword",
       "name": "Fixture Sword",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "main_hand_only",
       "armor_type": "none",
@@ -688,7 +688,7 @@
     {
       "id": "item:fixture_throwing_knife",
       "name": "Fixture Throwing Knife",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "common",
       "slot_kind": "ranged",
       "armor_type": "none",
@@ -705,7 +705,7 @@
     {
       "id": "item:fixture_totem",
       "name": "Fixture Totem",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "ranged",
       "armor_type": "none",
@@ -722,7 +722,7 @@
     {
       "id": "item:fixture_two_school_wand",
       "name": "Fixture Two School Wand",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "ranged",
       "armor_type": "none",
@@ -742,7 +742,7 @@
     {
       "id": "item:fixture_wand",
       "name": "Fixture Wand",
-      "icon": "",
+      "icon": "INV_Misc_QuestionMark",
       "quality": "uncommon",
       "slot_kind": "ranged",
       "armor_type": "none",
@@ -762,7 +762,7 @@
     {
       "id": "item:smites_mighty_hammer",
       "name": "Smite's Mighty Hammer",
-      "icon": "",
+      "icon": "INV_Hammer_09",
       "quality": "rare",
       "slot_kind": "two_hand",
       "armor_type": "none",
@@ -784,7 +784,7 @@
     {
       "id": "item:worn_turtle_shell_shield",
       "name": "Worn Turtle Shell Shield",
-      "icon": "",
+      "icon": "INV_Shield_21",
       "quality": "common",
       "slot_kind": "off_hand",
       "armor_type": "shield",
