@@ -30,6 +30,11 @@ thiserror = "2"
 # the runner is seeded explicitly instead (tests/prop_commands.rs).
 proptest = { version = "1.12.0", default-features = false, features = ["alloc", "no_std"] }
 
+[[bench]]
+# [SIM-080] `just bench`; a plain timed loop, no harness (it adds no dependency).
+name = "combat_tick"
+harness = false
+
 [features]
 # Record every RNG draw as (stream, purpose, result) ([SIM-022]).
 sim-trace = []

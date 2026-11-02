@@ -198,6 +198,7 @@ pub(crate) fn execute(
             // A reference that does not resolve (a bad migration) is
             // skipped, never a panic (`[ABIL-052]`).
             let Some(key) = ctx.content.key(aura) else {
+                auras::skipped_reference(ctx.events, ctx.now, aura.as_str());
                 return Ok(());
             };
             for t in resolve_who(ctx, *on, scope) {
@@ -222,7 +223,10 @@ pub(crate) fn execute(
             let key = match aura {
                 Some(id) => match ctx.content.key(id) {
                     Some(k) => Some(k),
-                    None => return Ok(()),
+                    None => {
+                        auras::skipped_reference(ctx.events, ctx.now, id.as_str());
+                        return Ok(());
+                    }
                 },
                 None => None,
             };
@@ -298,6 +302,7 @@ pub(crate) fn execute(
             as_caster,
         } => {
             let Some(key) = ctx.content.key(ability) else {
+                auras::skipped_reference(ctx.events, ctx.now, ability.as_str());
                 return Ok(());
             };
             if scope.nesting >= ctx.content.tuning().combat.trigger_recursion_max {

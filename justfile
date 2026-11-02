@@ -74,7 +74,7 @@ deny:
 # sim-debug: the property tests check the spec 12 §3.2 invariants.
 test:
     cargo test --workspace --features idle-sim/sim-debug
-    cargo test -q -p idle-sim --features sim-trace --lib rng
+    cargo test -q -p idle-sim --features sim-trace --lib -- rng a_reference_that_does_not_resolve
 
 # Purity fence: the pure crates must build for wasm ([ARCH-020]).
 wasm-sim:
@@ -124,8 +124,10 @@ schema:
     cargo run -q -p idle-headless -- schema --out schemas
     @test -z "$(git status --porcelain -- schemas)" || { echo "schema: schemas/ changed; commit the regenerated files [CONTENT-022]"; git status --short -- schemas; exit 1; }
 
+# [TEST-002] spec requirement tags no test names, unknown tags in code (spec 12
+# §3.7). ../planning/ is outside git, so a checkout without it (CI) skips and says so.
 coverage-tags:
-    @just _pending "1.9.x (idle-headless coverage-tags)"
+    @if [ -d ../planning/specs ]; then cargo run -q -p idle-headless -- coverage-tags --specs ../planning/specs --repo .; else echo "coverage-tags: skipped, ../planning/specs is not here (outside git)"; fi
 
 # Repo hygiene checks that are not unit-testable ([TEST-061]).
 lint-repo:
@@ -142,8 +144,10 @@ lint-repo:
 
 # --- warn -------------------------------------------------------------------
 
+# [SIM-080] one combat tick, 5 heroes vs 6 creatures, against the budget; exits 1
+# over it (warn-only in `just ci`).
 bench:
-    @just _pending "Phase 1 perf work (criterion vs [SIM-080])"
+    cargo bench -q -p idle-sim --bench combat_tick
 
 # [TEST-051] the latest report per (dungeon, preset) vs balance/targets.json;
 # soft (exit 0 on misses) unless ARGS has --strict.

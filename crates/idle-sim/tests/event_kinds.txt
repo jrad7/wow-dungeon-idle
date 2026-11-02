@@ -1,0 +1,59 @@
+ChoiceRequested { choice: Choice }
+ChoiceResolved { choice: ChoiceId, option: u8, by: ResolvedBy }
+ChoiceWithdrawn { choice: ChoiceId }
+RunStarted { run: RunId, dungeon: String, party: Vec<PartyMemberView>, modifiers: Vec<String> }
+SegmentEntered { index: u16, zone: String }
+WalkProgress { index: u16, progress_bp: u16 }
+NodeReached { index: u16, node: Node }
+DungeonCleared { dungeon: String }
+ModifierUnlocked { modifier: String }
+DungeonUnlocked { dungeon: String }
+RunFinished { outcome: RunOutcome, summary: RunRecord }
+GuildXpGained { amount: u64, xp: u64 }
+GuildLevelUp { level: u8, roster_cap: u8 }
+HeroCreated { hero: HeroId, name: String, guild: String }
+HeroDismissed { hero: HeroId, items: Vec<ItemInstanceId> }
+GuildRenamed { name: String }
+OfflineSimulated { report: crate::offline::OfflineReport }
+TraitGained { hero: HeroId, r#trait: String }
+InviteOffered { run: RunId, candidates: Vec<HeroId> }
+HeroRecruited { hero: HeroId, name: String, from_run: RunId }
+CandidateQueued { hero: HeroId, run: RunId }
+CandidateDropped { hero: HeroId, reason: DropReason }
+CombatStarted { pack: String, units: Vec<UnitSpawn> }
+AtbFilled { unit: UnitId }
+CastStarted { unit: UnitId, ability: String, targets: Vec<UnitId>, ends_at: Tick }
+AbilityUsed { unit: UnitId, ability: String, targets: Vec<UnitId> }
+HpRegen { unit: UnitId, amount: u32, hp: u32 }
+Damage { source: UnitId, target: UnitId, amount: u32, school: School, crit: bool, absorbed: u32, overkill: u32, hp: u32 }
+Heal { source: UnitId, target: UnitId, amount: u32, school: School, crit: bool, overheal: u32, hp: u32 }
+AuraApplied { target: UnitId, aura: String, source: Option<UnitId>, stacks: u8, until: Option<Tick> }
+AuraRefreshed { target: UnitId, aura: String, source: Option<UnitId>, stacks: u8, until: Option<Tick> }
+AuraRemoved { target: UnitId, aura: String }
+AuraExpired { target: UnitId, aura: String }
+ResourceChanged { unit: UnitId, delta: i32, now: u32 }
+ThreatChanged { unit: UnitId, target: UnitId, now: i64 }
+CastInterrupted { unit: UnitId }
+UnitDied { unit: UnitId, killer: Option<UnitId> }
+UnitFled { unit: UnitId }
+UnitResurrected { unit: UnitId, hp: u32 }
+UnitActivated { unit: UnitId }
+CombatEnded { victory: bool, totals: Vec<UnitTotals> }
+XpGained { slot: u8, hero: Option<HeroId>, amount: u64, level_up: Option<u8> }
+TalentTierUnlocked { slot: u8, hero: Option<HeroId>, tier: u8 }
+TalentPicked { hero: HeroId, talent: String, tier: u8 }
+LootDropped { item_instance: ItemInstanceId, item: String, count: u16, from: LootSource }
+GoldGained { amount: u64 }
+GoldSpent { amount: u64 }
+ItemEquipped { hero: HeroId, slot: Slot, item: ItemInstanceId, def: String }
+ItemUnequipped { hero: HeroId, slot: Slot, item: ItemInstanceId }
+ItemSold { item: ItemInstanceId, copper: u64 }
+ItemDestroyed { item: ItemInstanceId }
+BoonOffered { choice: ChoiceId, boons: Vec<BoonOfferView> }
+BoonTaken { boon: String, stacks: u8 }
+RunAuraApplied { aura: String, slots: Vec<u8> }
+EventTriggered { event: String }
+EventResolved { event: String, option: u8, outcome: u8 }
+PartyHpChanged { slot: u8, hero: Option<HeroId>, delta: i64, hp: u32, hp_max: u32 }
+ConsumableUsed { item: String, count: u16, from: LootSource }
+ItemBought { item: String, price: u64 }

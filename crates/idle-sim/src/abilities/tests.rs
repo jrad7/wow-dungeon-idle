@@ -1315,3 +1315,58 @@ fn trigger_ability_needs_a_living_caster() {
 }
 
 mod engine;
+
+// [ABIL-052] A reference that does not resolve is skipped, never a panic: the
+// effect does nothing to the fight, and a `sim-trace` build says so in a `Trace`
+// event (`just test` runs this under both builds).
+#[test]
+fn a_reference_that_does_not_resolve_is_skipped() {
+    let aura = idle_content::id::AuraId::new("aura:lost_in_a_migration").unwrap();
+    let ability = idle_content::id::AbilityId::new("ability:lost_in_a_migration").unwrap();
+    let cases = [
+        (
+            aura.as_str(),
+            Effect::ApplyAura {
+                aura: aura.clone(),
+                stacks: 1,
+                duration_override_ticks: None,
+                on: Who::Target,
+            },
+        ),
+        (
+            aura.as_str(),
+            Effect::RemoveAura {
+                aura: Some(aura.clone()),
+                dispel: None,
+                max: 1,
+                on: Who::Target,
+            },
+        ),
+        (
+            ability.as_str(),
+            Effect::TriggerAbility {
+                ability: ability.clone(),
+                on: Who::Target,
+                as_caster: Who::Caster,
+            },
+        ),
+    ];
+    for (id, effect) in &cases {
+        let mut w = world();
+        w.give(2, "aura:test.fire_ward");
+        let before = w.combat.clone();
+        w.run(effect, 0, &[2]).unwrap();
+        assert_eq!(w.combat, before, "{effect:?} changed the fight");
+        let events = w.drain();
+        #[cfg(feature = "sim-trace")]
+        assert!(
+            matches!(&events[..], [EventKind::Trace { msg }] if msg.contains(id)),
+            "{events:?}"
+        );
+        #[cfg(not(feature = "sim-trace"))]
+        {
+            let _ = id;
+            assert_eq!(events, []);
+        }
+    }
+}

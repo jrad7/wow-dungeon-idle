@@ -2,7 +2,7 @@
 //! schema. Implements spec 01 §4.6; subcommands arrive with Phase 1 tasks
 //! 1.1–1.9 (`../planning/backlog/phase-1.md`). Tag: ARCH-050.
 //! `run` and `replay` live in [`run`]; `simulate` in [`simulate`]; the
-//! balance tools in [`balance`].
+//! balance tools in [`balance`]; `coverage-tags` in [`coverage`].
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -10,6 +10,8 @@ use std::process::ExitCode;
 use anyhow::{Context, Result, bail};
 
 mod balance;
+mod coverage;
+mod inspect;
 mod play;
 mod run;
 mod simulate;
@@ -41,6 +43,15 @@ const USAGE: &str = "usage: idle-headless <subcommand>
                                    re-run a report's simulation and require the same numbers
   schema [--out DIR]               write one JSON Schema per content kind (default: schemas/)
   validate [--strict] PACK_DIR...  load and validate content packs, later packs layered over earlier
+  ability ID --vs CREATURE [--class ID] [--level N] [--content DIR]
+                                   an ability's resolved numbers from a synthetic caster (the class
+                                   its id names, or the creature for `ability:creature.*`)
+  aura ID --explain [--class ID] [--level N] [--content DIR]
+                                   an aura's definition, its stat changes on a synthetic unit, and
+                                   its periodic effects' numbers
+  coverage-tags [--specs DIR] [--repo DIR]
+                                   list spec requirement tags no test names and code naming a tag
+                                   no spec has; exit 1 on a gap in a Phase 1 prefix or an unknown tag
   offline --save FILE --elapsed DUR [--content DIR] [--out FILE]
                                    simulate DUR (e.g. 8h, 30m, 90s) away from a save, print the
                                    offline report as JSON, optionally write the resulting save
@@ -73,6 +84,9 @@ fn main() -> ExitCode {
         Some("balance-check") => return balance::check(&args[1..]),
         Some("balance-diff") => balance::diff(&args[1..]),
         Some("balance-verify") => return balance::verify(&args[1..]),
+        Some("ability") => inspect::ability(&args[1..]),
+        Some("aura") => inspect::aura(&args[1..]),
+        Some("coverage-tags") => return coverage::coverage_tags(&args[1..]),
         Some(cmd) => {
             eprintln!("idle-headless: unknown subcommand `{cmd}`\n{USAGE}");
             return ExitCode::from(EXIT_USAGE);

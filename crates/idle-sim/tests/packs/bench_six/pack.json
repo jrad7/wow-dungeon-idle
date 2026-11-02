@@ -1,0 +1,7 @@
+{
+  "id": "bench_six",
+  "version": 1,
+  "name": "Six-creature pack layer",
+  "min_sim_version": 1,
+  "description": "Layered over content/base by benches/combat_tick.rs: the RFC trogg packs become six creatures, the fight [SIM-080]'s budget names."
+}

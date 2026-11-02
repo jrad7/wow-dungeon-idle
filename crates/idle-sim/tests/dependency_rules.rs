@@ -507,3 +507,55 @@ source = "registry+x"
         vec!["idle-sim", "idle-sim"]
     );
 }
+
+// [SAVE-010] The sim's half: `idle-sim` reaches no storage backend through any
+// dependency, and its source names none, so where a save lives stays up to the
+// front end (spec 11 §3.2). The `SaveStore` half is Phase 4.
+#[test]
+fn sim_reaches_no_storage_backend() {
+    const BACKENDS: &[&str] = &[
+        "directories",
+        "dirs",
+        "gloo-storage",
+        "indexed_db",
+        "idb",
+        "js-sys",
+        "rexie",
+        "web-sys",
+    ];
+    let violations = reach_violations(&lock(), &["idle-sim"], BACKENDS);
+    assert_eq!(violations, Vec::<String>::new());
+
+    fn scan(dir: &std::path::Path, found: &mut Vec<String>) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                scan(&path, found);
+                continue;
+            }
+            // Test modules may read fixtures.
+            let name = path.file_name().unwrap().to_string_lossy();
+            if name == "tests.rs" || name.ends_with("_tests.rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap();
+            for word in [
+                "std::fs",
+                "localStorage",
+                "indexedDB",
+                "IndexedDB",
+                "ProjectDirs",
+            ] {
+                if text.contains(word) {
+                    found.push(format!("{}: {word}", path.display()));
+                }
+            }
+        }
+    }
+    let mut found = Vec::new();
+    scan(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        &mut found,
+    );
+    assert_eq!(found, Vec::<String>::new());
+}

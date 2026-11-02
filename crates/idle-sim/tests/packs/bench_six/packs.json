@@ -1,0 +1,113 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:rfc.trogg_duo",
+      "name": "Six",
+      "units": [
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_shaman",
+          "row": "back"
+        },
+        {
+          "creature": "creature:ragefire_shaman",
+          "row": "back"
+        },
+        {
+          "creature": "creature:ragefire_shaman",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfc.trogg_shaman",
+      "name": "Six",
+      "units": [
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_shaman",
+          "row": "back"
+        },
+        {
+          "creature": "creature:ragefire_shaman",
+          "row": "back"
+        },
+        {
+          "creature": "creature:ragefire_shaman",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfc.earthborers",
+      "name": "Six",
+      "units": [
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_shaman",
+          "row": "back"
+        },
+        {
+          "creature": "creature:ragefire_shaman",
+          "row": "back"
+        },
+        {
+          "creature": "creature:ragefire_shaman",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfc.molten_pair",
+      "name": "Six",
+      "units": [
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_trogg"
+        },
+        {
+          "creature": "creature:ragefire_shaman",
+          "row": "back"
+        },
+        {
+          "creature": "creature:ragefire_shaman",
+          "row": "back"
+        },
+        {
+          "creature": "creature:ragefire_shaman",
+          "row": "back"
+        }
+      ]
+    }
+  ]
+}

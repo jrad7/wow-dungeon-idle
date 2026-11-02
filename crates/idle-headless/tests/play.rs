@@ -353,3 +353,83 @@ fn dungeons_marks_locked_modifiers_and_clears() {
         "Ragefire Chasm (dungeon:ragefire_chasm), levels 13–18, cleared 1×",
     );
 }
+
+fn last_seen(path: &Path) -> i64 {
+    let save: serde_json::Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    save["last_seen_unix"].as_i64().unwrap()
+}
+
+// [SAVE-061] Every successful save moves `last_seen_unix` on to now, also when
+// the session began from an old save.
+#[test]
+fn a_save_moves_last_seen_on() {
+    let path = tmp("play_last_seen.json");
+    let name = path.to_str().unwrap();
+    play(
+        &["--seed", "1", "--instant", "--save", name],
+        "create Thrall orc warrior protection\n1\nquit\n",
+    );
+    let first = last_seen(&path);
+    assert!(first > 1_600_000_000, "{first}");
+
+    // Back a minute, so loading has a little to catch up on. `created_unix` goes
+    // back too, so a writer that kept any old time would show below `first`.
+    let mut save: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    save["last_seen_unix"] = serde_json::json!(first - 60);
+    save["created_unix"] = serde_json::json!(first - 60);
+    std::fs::write(&path, serde_json::to_vec(&save).unwrap()).unwrap();
+    assert_eq!(last_seen(&path), first - 60);
+
+    play(
+        &["--instant", "--load", name, "--save", name],
+        "save\nquit\n",
+    );
+    assert!(last_seen(&path) >= first, "{}", last_seen(&path));
+}
+
+// [SAVE-012] A native write goes to `<file>.tmp` and is renamed over the save: none
+// is left behind, and a write that cannot make the temp file leaves the old save
+// whole, which a direct write to the save would not.
+#[test]
+fn a_save_is_written_to_a_temp_file_and_renamed() {
+    let path = tmp("play_atomic.json");
+    let name = path.to_str().unwrap();
+    let temp = tmp("play_atomic.json.tmp");
+    let _ = std::fs::remove_dir(&temp);
+    play(
+        &["--seed", "1", "--instant", "--save", name],
+        "create Thrall orc warrior protection\n1\nquit\n",
+    );
+    assert!(!temp.exists(), "the temp file is renamed away");
+    let before = std::fs::read(&path).unwrap();
+
+    std::fs::create_dir(&temp).unwrap(); // Nothing can write this path.
+    let mut child = Command::new(env!("CARGO_BIN_EXE_idle-headless"))
+        .current_dir(root())
+        .args(["play", "--instant", "--load", name, "--save", name])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"save\nquit\n")
+        .unwrap();
+    let out = child.wait_with_output().unwrap();
+    std::fs::remove_dir(&temp).unwrap();
+    let said = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(said.contains("play_atomic.json.tmp"), "{said}");
+    assert_eq!(
+        std::fs::read(&path).unwrap(),
+        before,
+        "the old save is whole"
+    );
+}

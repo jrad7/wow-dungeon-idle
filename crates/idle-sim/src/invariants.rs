@@ -611,6 +611,8 @@ fn refs(kind: &EventKind) -> Refs {
         | EventKind::RunAuraApplied { .. }
         | EventKind::EventTriggered { .. }
         | EventKind::EventResolved { .. } => {}
+        #[cfg(feature = "sim-trace")]
+        EventKind::Trace { .. } => {}
     }
     r
 }

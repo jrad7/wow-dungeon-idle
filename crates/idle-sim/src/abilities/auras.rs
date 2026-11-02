@@ -625,6 +625,19 @@ pub(crate) fn tick(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
     Ok(())
 }
 
+/// `[ABIL-052]` a reference that does not resolve (possible only after a bad
+/// migration) is skipped, and leaves a `Trace` event in a `sim-trace` build.
+#[cfg_attr(not(feature = "sim-trace"), allow(unused_variables))]
+pub(crate) fn skipped_reference(events: &mut crate::events::EventBuffer, now: Tick, id: &str) {
+    #[cfg(feature = "sim-trace")]
+    events.emit(
+        now,
+        crate::events::EventKind::Trace {
+            msg: format!("skipped a reference to {id}, which does not resolve"),
+        },
+    );
+}
+
 /// `[ABIL-028]` step 3b `auras.states`, right after `auras.tick`: every living,
 /// active unit in `UnitId` order takes on the aura a `WhileAllyBelow` names when
 /// any ally it may target (itself too, as `ally_hp_below_bp`) is below `bp`, and
@@ -646,6 +659,7 @@ pub(crate) fn states(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
                 };
                 // [ABIL-052] a reference that does not resolve is skipped.
                 let Some(key) = content.key(aura) else {
+                    skipped_reference(ctx.events, ctx.now, aura.as_str());
                     continue;
                 };
                 let below = targeting::side(content, ctx.combat, unit, unit.team)

@@ -9,16 +9,24 @@
 //! founds a bare guild when there is none, so the run settles normally.
 //! Every member then wears the preset's `tuning:gear_presets` set
 //! (`[TEST-043]`). Everything after the start is the ordinary run.
+//!
+//! [`hit_range`] is the other way in, for checking a definition without a run:
+//! one effect's numbers between two synthetic units (spec 05 `[ABIL-051]`).
 
 use std::collections::BTreeSet;
 
-use idle_content::common::Faction;
+use idle_content::ContentDb;
+use idle_content::abilities::Effect;
+use idle_content::common::{Faction, School};
 use idle_content::id::{DungeonId, ModifierId, SpecId, kind};
 use idle_content::key::SpecKey;
 
+use crate::combat::formulas::{self, Inputs};
+use crate::combat::unit::Power;
 use crate::guild::generate::{GenContext, generate_heroes};
 use crate::loot::gear;
 use crate::state::{Guild, PartyMember, Phase};
+use crate::stats::StatBlock;
 use crate::{Game, run};
 
 /// Who goes in (a `party_spec` preset, resolved by the caller).
@@ -155,3 +163,96 @@ pub fn start_run(
 
 #[cfg(test)]
 mod tests;
+
+/// One `Damage` or `Heal` effect's numbers, for `idle-headless ability` and
+/// `aura` (spec 05 `[ABIL-051]`): the ends and middle of the variance range,
+/// plain and critical, with no auras on either unit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HitRange {
+    pub low: i64,
+    pub mid: i64,
+    pub high: i64,
+    pub crit_low: i64,
+    pub crit_high: i64,
+    pub crit_chance_bp: i64,
+}
+
+/// What `effect` does from a unit with `source` stats to one with `target`
+/// stats, through the formulas a fight uses; `None` if it is neither a `Damage`
+/// nor a `Heal`.
+pub fn hit_range(
+    content: &ContentDb,
+    effect: &Effect,
+    source: &StatBlock,
+    source_level: u8,
+    target: &StatBlock,
+) -> Option<HitRange> {
+    let t = &content.tuning().combat;
+    let power = Power {
+        attack_power: source.attack_power,
+        spell_power: source.spell_power,
+    };
+    let (inputs, heal) = match effect {
+        Effect::Damage {
+            school,
+            kind,
+            flat,
+            coef_bp,
+            scaling,
+            crit_bonus_bp,
+            ..
+        } => (
+            Inputs {
+                flat: *flat,
+                coef_bp: *coef_bp,
+                scaling_stat: power.scaled_by(*scaling),
+                crit_chance_bp: i64::from(source.crit_bp) + i64::from(*crit_bonus_bp),
+                kind: *kind,
+                armor: (*school == School::Physical).then_some(target.armor),
+                source_level,
+                ..Inputs::default()
+            },
+            false,
+        ),
+        Effect::Heal {
+            flat,
+            coef_bp,
+            scaling,
+            crit_bonus_bp,
+        } => (
+            Inputs {
+                flat: *flat,
+                coef_bp: *coef_bp,
+                scaling_stat: power.scaled_by(*scaling),
+                crit_chance_bp: i64::from(source.crit_bp) + i64::from(*crit_bonus_bp),
+                source_level,
+                ..Inputs::default()
+            },
+            true,
+        ),
+        _ => return None,
+    };
+    let crit_chance_bp = formulas::crit_chance(inputs.crit_chance_bp, t.crit_cap_bp);
+    let at = |variance_roll: u32, crit: bool| {
+        let i = Inputs {
+            variance_roll,
+            // Roll 0 is under any chance above 0, 10000 under none.
+            crit_chance_bp: if crit { i64::from(t.crit_cap_bp) } else { 0 },
+            crit_roll: if crit { 0 } else { 10_000 },
+            ..inputs
+        };
+        if heal {
+            formulas::heal(&i, t).amount
+        } else {
+            formulas::damage(&i, t).amount
+        }
+    };
+    Some(HitRange {
+        low: at(0, false),
+        mid: at(5_000, false),
+        high: at(9_999, false),
+        crit_low: at(0, true),
+        crit_high: at(9_999, true),
+        crit_chance_bp,
+    })
+}

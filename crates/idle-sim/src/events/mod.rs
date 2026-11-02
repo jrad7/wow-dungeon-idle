@@ -41,6 +41,12 @@ pub struct Event {
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub enum EventKind {
+    /// A note for whoever debugs the sim, in `sim-trace` builds only, so it
+    /// is never part of an ordinary event log or its hash (spec 03 §7).
+    #[cfg(feature = "sim-trace")]
+    Trace {
+        msg: String,
+    },
     /// A system needs input; the game pauses (spec 03 §6).
     ChoiceRequested {
         choice: Choice,

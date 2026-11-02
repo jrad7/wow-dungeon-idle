@@ -780,3 +780,232 @@ fn every_cloak_is_cloth() {
         .collect();
     assert_eq!(wrong, Vec::<&str>::new());
 }
+
+// [ABIL-001] Boons, curses, run modifiers, traits, talents, racials, consumables,
+// boss phases and item procs act only through auras. Each def is taken apart with
+// no `..`, so a new field (a stat bump of its own, say) fails to compile here until
+// someone reads this; what each one names must resolve to an `AuraDef` that is
+// there to carry a modifier or an effect.
+#[test]
+fn every_kind_of_buff_is_an_aura() {
+    use idle_content::id::{AuraId, kind};
+    use idle_content::progression::{ItemDef, TalentDef, TalentGrant};
+    use idle_content::run::{BoonDef, ModifierDef, PackDef};
+    use idle_content::{RaceDef, TraitDef};
+
+    let db = base();
+    let auras = db.table::<kind::Aura>();
+    let resolve = |aura: &AuraId| {
+        let def = auras.by_id(aura).unwrap_or_else(|| panic!("{aura:?}"));
+        assert!(
+            !def.modifiers.is_empty() || def.periodic.is_some() || !def.triggers.is_empty(),
+            "{aura:?} does nothing"
+        );
+    };
+    let mut downsides = 0;
+    for (_, boon) in db.table::<kind::Boon>().iter() {
+        #[rustfmt::skip]
+        let BoonDef { aura, downside, id: _, name: _, icon: _, category: _, weight: _, stackable: _,
+            max_stacks: _, min_dungeon_tier: _, requires_role: _, tags: _, source: _, notes: _ } = boon;
+        resolve(aura);
+        downsides += u32::from(downside.is_some());
+        downside.iter().for_each(resolve);
+    }
+    assert!(downsides > 0, "a cursed boon's curse is its downside aura");
+    for (_, modifier) in db.table::<kind::Modifier>().iter() {
+        #[rustfmt::skip]
+        let ModifierDef { on_party, on_enemies, id: _, name: _, icon: _, enemies: _,
+            reward_mult_bp: _, unlock: _, tags: _, source: _, notes: _ } = modifier;
+        assert!(
+            on_party.is_some() || on_enemies.is_some(),
+            "{:?}",
+            modifier.id
+        );
+        on_party.iter().chain(on_enemies).for_each(resolve);
+    }
+    // A trait may instead inject a gambit, which only chooses among abilities.
+    for (_, t) in db.table::<kind::Trait>().iter() {
+        #[rustfmt::skip]
+        let TraitDef { aura, gambit_inject, id: _, name: _, flavor: _, icon: _, pool: _,
+            gen_weight: _, exclusive_group: _, filter: _, tags: _, source: _, notes: _ } = t;
+        assert!(aura.is_some() || gambit_inject.is_some(), "{:?}", t.id);
+        aura.iter().for_each(resolve);
+    }
+    // A racial is a trait.
+    for (_, race) in db.table::<kind::Race>().iter() {
+        #[rustfmt::skip]
+        let RaceDef { racial_trait, id: _, name: _, faction: _, allowed_classes: _, names: _,
+            appearance_ranges: _, display: _, tags: _, source: _, notes: _ } = race;
+        let racial = racial_trait.as_ref().expect("every v1 race has a racial");
+        assert!(db.by_id(racial).is_some(), "{racial:?}");
+    }
+    for (_, talent) in db.table::<kind::Talent>().iter() {
+        #[rustfmt::skip]
+        let TalentDef { grant, id: _, spec: _, tier: _, name: _, icon: _, description: _,
+            tags: _, source: _, notes: _ } = talent;
+        match grant {
+            TalentGrant::Aura(aura) => resolve(aura),
+            // An extra kit ability, whose effects are the same `Effect`s.
+            TalentGrant::Ability(ability) => assert!(db.by_id(ability).is_some()),
+        }
+    }
+    let mut consumables = 0;
+    for (_, item) in db.table::<kind::Item>().iter() {
+        // `raw` is the item's own stats, which spec 05 §1 leaves to spec 08.
+        #[rustfmt::skip]
+        let ItemDef { on_equip_aura, on_use_aura, raw: _, id: _, name: _, icon: _, quality: _,
+            slot_kind: _, armor_type: _, weapon_type: _, required_level: _, item_level: _,
+            class_mask: _, sell_price_copper: _, buy_price_copper: _, max_stack: _, tags: _,
+            source: _, notes: _ } = item;
+        consumables += u32::from(on_use_aura.is_some());
+        on_equip_aura.iter().chain(on_use_aura).for_each(resolve);
+    }
+    assert!(consumables > 0, "the base pack has consumables");
+    let mut phases = 0;
+    for (_, pack) in db.table::<kind::Pack>().iter() {
+        #[rustfmt::skip]
+        let PackDef { opening_auras, id: _, name: _, units: _, xp_mult_bp: _, loot_mult_bp: _,
+            features: _, tags: _, source: _, notes: _ } = pack;
+        phases += opening_auras.len();
+        opening_auras.iter().for_each(resolve);
+    }
+    assert!(
+        phases > 0,
+        "the base pack has boss scripts on opening auras"
+    );
+}
+
+// [ABIL-032] Creature abilities live in `abilities/creatures/` and go by
+// `ability:creature.*`; nothing else does. They load as the one `ability` kind.
+#[test]
+fn creature_abilities_live_in_their_directory_under_their_prefix() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base/abilities");
+    let ids_in = |dir: &Path| -> Vec<String> {
+        let mut ids = Vec::new();
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_some_and(|e| e == "json") {
+                let file: serde_json::Value =
+                    serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+                assert_eq!(file["kind"], "ability", "{path:?}");
+                for item in file["items"].as_array().unwrap() {
+                    ids.push(item["id"].as_str().unwrap().to_owned());
+                }
+            }
+        }
+        ids
+    };
+    let creature = ids_in(&root.join("creatures"));
+    assert!(!creature.is_empty());
+    let db = base();
+    for id in &creature {
+        assert!(id.starts_with("ability:creature."), "{id}");
+        assert!(db.table::<kind::Ability>().contains(id), "{id}");
+    }
+    for id in ids_in(&root) {
+        assert!(!id.starts_with("ability:creature."), "{id}");
+    }
+    // Each file is a dungeon's, or the shared `common` and `events`.
+    for entry in std::fs::read_dir(root.join("creatures")).unwrap() {
+        let path = entry.unwrap().path();
+        let stem = path.file_stem().unwrap().to_str().unwrap().to_owned();
+        let dungeon = format!("dungeon:{stem}");
+        assert!(
+            ["common", "events"].contains(&stem.as_str())
+                || db.table::<kind::Dungeon>().contains(&dungeon),
+            "{path:?}"
+        );
+    }
+}
+
+// [PROG-020] The item enums are closed: exactly these snake_case values and no
+// others ([DOM-032]). The exporter half of the tag is Phase 2.
+#[test]
+fn item_enums_are_closed() {
+    use idle_content::progression::WeaponType;
+    use serde::de::DeserializeOwned;
+
+    fn closed<T: DeserializeOwned + std::fmt::Debug>(values: &[&str]) {
+        for value in values {
+            serde_json::from_value::<T>(serde_json::json!(value)).unwrap();
+        }
+        for bad in ["bogus", "Head", "HEAD", ""] {
+            assert!(
+                serde_json::from_value::<T>(serde_json::json!(bad)).is_err(),
+                "{bad}"
+            );
+        }
+    }
+    closed::<Slot>(&[
+        "head",
+        "shoulder",
+        "chest",
+        "wrist",
+        "hands",
+        "waist",
+        "legs",
+        "feet",
+        "neck",
+        "back",
+        "finger1",
+        "finger2",
+        "trinket1",
+        "trinket2",
+        "main_hand",
+        "off_hand",
+        "ranged",
+    ]);
+    closed::<SlotKind>(&[
+        "head",
+        "shoulder",
+        "chest",
+        "wrist",
+        "hands",
+        "waist",
+        "legs",
+        "feet",
+        "neck",
+        "back",
+        "finger",
+        "trinket",
+        "one_hand",
+        "main_hand_only",
+        "two_hand",
+        "off_hand",
+        "ranged",
+    ]);
+    closed::<ArmorType>(&["none", "cloth", "leather", "mail", "plate", "shield"]);
+    closed::<WeaponType>(&[
+        "axe", "axe_2h", "bow", "gun", "mace", "mace_2h", "polearm", "sword", "sword_2h", "staff",
+        "fist", "dagger", "thrown", "crossbow", "wand", "misc",
+    ]);
+    closed::<Quality>(&["poor", "common", "uncommon", "rare"]);
+    // No variant is outside those lists: these fail to compile if one is added.
+    let _ = |s: Slot| match s {
+        Slot::Head
+        | Slot::Shoulder
+        | Slot::Chest
+        | Slot::Wrist
+        | Slot::Hands
+        | Slot::Waist
+        | Slot::Legs
+        | Slot::Feet
+        | Slot::Neck
+        | Slot::Back
+        | Slot::Finger1
+        | Slot::Finger2
+        | Slot::Trinket1
+        | Slot::Trinket2
+        | Slot::MainHand
+        | Slot::OffHand
+        | Slot::Ranged => (),
+    };
+    let _ = |a: ArmorType| match a {
+        ArmorType::None
+        | ArmorType::Cloth
+        | ArmorType::Leather
+        | ArmorType::Mail
+        | ArmorType::Plate
+        | ArmorType::Shield => (),
+    };
+}
