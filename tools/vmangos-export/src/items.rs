@@ -1,10 +1,11 @@
 //! `generated/items/<dungeon>.json`: one `ItemDef` per item an exported creature can
-//! drop. Implements spec 08 [PROG-020], [PROG-030], spec 09 [CONTENT-033].
+//! drop or `extra_items.txt` lists. Implements spec 08 [PROG-020], [PROG-030], spec 09
+//! [CONTENT-033].
 //!
 //! The walk follows each kit creature's `loot_id` through its references. An item
-//! goes in the first of RFC, WC, DM that reaches it, so ids never collide. `raw` is
-//! [`crate::item_stats`]'s. `icon` comes from `item_display_info` (spec 09 §6). The extra
-//! items list waits for task 2.2.5. The fields keep spec 08 §4.3's order.
+//! goes in the first of RFC, WC, DM that reaches or lists it, so ids never collide. `raw`
+//! is [`crate::item_stats`]'s. `icon` comes from `item_display_info` (spec 09 §6). The
+//! fields keep spec 08 §4.3's order.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -67,6 +68,17 @@ pub fn add_to_plan(
         .collect::<Result<_>>()?;
     let loot = LootRows::read(dump)?;
     let icons = read_icons(dump)?;
+    // A loot table's skipped item is only reported, but this list is written by hand, so
+    // a line that could never export is a mistake.
+    for extra in &inputs.extra_items {
+        let entry = extra.entry;
+        let row = templates
+            .get(&entry)
+            .ok_or_else(|| anyhow!("extra_items.txt: item {entry} has no row at this patch"))?;
+        if let Some(reason) = skip_reason(*row)? {
+            bail!("extra_items.txt: item {entry} is skipped: {reason}");
+        }
+    }
 
     let mut placed = BTreeSet::new();
     // Across dungeons too: `Plan` only sees repeats within one file.
@@ -79,6 +91,13 @@ pub fn add_to_plan(
             })?;
             loot.reach(*loot_id, &mut reached)?;
         }
+        reached.extend(
+            inputs
+                .extra_items
+                .iter()
+                .filter(|extra| extra.dungeon == dungeon)
+                .map(|extra| extra.entry),
+        );
         for entry in reached {
             if !placed.insert(entry) {
                 continue;

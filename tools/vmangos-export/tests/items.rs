@@ -9,7 +9,7 @@ use idle_content::file::ContentFile;
 use idle_content::progression::{ItemDef, RawWowStats};
 use idle_content::tuning::CreatureConversion;
 use vmangos_export::dump::Dump;
-use vmangos_export::inputs::Inputs;
+use vmangos_export::inputs::{ExtraItem, Inputs};
 use vmangos_export::items::{
     EQUIP_SPELL_UNMAPPED, RACE_DROPPED, SKIPPED, SPELL_NOT_EXPORTED, STACK_DROPPED, STAT_DROPPED,
 };
@@ -560,6 +560,102 @@ fn only_items_a_kits_loot_reaches_are_exported() {
     ] {
         assert!(!all.contains(&absent.to_owned()), "{absent}");
     }
+}
+
+fn with_extra(entry: i64, dungeon: Dungeon) -> Inputs {
+    let mut inputs = inputs();
+    inputs.extra_items = vec![ExtraItem { entry, dungeon }];
+    inputs
+}
+
+// [CONTENT-033] a listed item is exported in its dungeon, though no table reaches it and
+// no kit is there, and it goes through the same reading as any other.
+#[test]
+fn a_listed_item_is_exported_in_its_dungeon() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    let def = item(&export, Dungeon::WailingCaverns, "item:fixture_extra_band");
+    assert_eq!(def.name, "Fixture Extra Band");
+    assert_eq!(json_name(def.slot_kind), "finger");
+    assert_eq!(def.icon, "INV_Misc_QuestionMark");
+    assert_eq!(def.source.unwrap().vmangos_entry, Some(40110));
+
+    // Taking the line away takes the item away.
+    let mut unlisted = inputs();
+    unlisted.extra_items.clear();
+    let export = export_of(&sql(), &unlisted).unwrap();
+    assert_eq!(items(&export, Dungeon::WailingCaverns), []);
+}
+
+// [CONTENT-033] a line's dungeon yields to an earlier dungeon's table, and takes an item
+// from a later one's, so an item is still in one file.
+#[test]
+fn a_listed_item_a_table_reaches_is_exported_once() {
+    // The fixture's list has 40100 under Deadmines; Ragefire Chasm's table reaches it.
+    let export = export_of(&sql(), &inputs()).unwrap();
+    item(&export, Dungeon::RagefireChasm, "item:fixture_shared_band");
+    assert!(
+        !items(&export, Dungeon::Deadmines)
+            .iter()
+            .any(|def| def.id.as_str() == "item:fixture_shared_band")
+    );
+
+    // 40101 drops only in Deadmines; a line under Ragefire Chasm moves it there.
+    let export = export_of(&sql(), &with_extra(40101, Dungeon::RagefireChasm)).unwrap();
+    item(
+        &export,
+        Dungeon::RagefireChasm,
+        "item:fixture_shredder_gear",
+    );
+    assert_eq!(items(&export, Dungeon::Deadmines), []);
+}
+
+// [CONTENT-033] backlog 2.2.5: an unknown entry is an error, and so is one that has a
+// row only after patch 10.
+#[test]
+fn an_unknown_extra_item_stops_the_export() {
+    let inputs = with_extra(49999, Dungeon::Deadmines);
+    let error = export_of(&sql(), &inputs).unwrap_err();
+    assert!(
+        format!("{error:#}").contains("extra_items.txt: item 49999"),
+        "{error:#}"
+    );
+
+    let later = sql().replace("(40103,0,", "(40103,11,");
+    let inputs = with_extra(40103, Dungeon::Deadmines);
+    export_of(&sql(), &inputs).unwrap();
+    let error = export_of(&later, &inputs).unwrap_err();
+    assert!(
+        format!("{error:#}").contains("extra_items.txt: item 40103"),
+        "{error:#}"
+    );
+}
+
+// [PROG-030] a list cannot bring back what a skip rule removes, and a mistyped line
+// fails in the list's own words rather than being reported as skipped.
+#[test]
+fn a_listed_item_a_rule_skips_stops_the_export() {
+    for (entry, reason) in [
+        (40052, "inventory_type 18"),
+        (40055, "quality 5"),
+        (40056, "random_property 587"),
+    ] {
+        let inputs = with_extra(entry, Dungeon::Deadmines);
+        let error = export_of(&sql(), &inputs).unwrap_err();
+        let text = format!("{error:#}");
+        assert!(text.contains(&format!("item {entry} is skipped")), "{text}");
+        assert!(text.contains(reason), "{text}");
+    }
+}
+
+// Spec 09 §6: a listed item has the same rules as a dropped one, so item 4574's case, a
+// display id with no icon, stops the export ([CONTENT-033]).
+#[test]
+fn a_listed_item_needs_an_icon() {
+    let sql = sql().replace("'Fixture Extra Band',1,", "'Fixture Extra Band',998,");
+    let error = export_of(&sql, &inputs()).unwrap_err();
+    let text = format!("{error:#}");
+    assert!(text.contains("item entry 40110"), "{text}");
+    assert!(text.contains("display id 998"), "{text}");
 }
 
 // Backlog 2.2.1: an item goes in the first of RFC, WC, DM that uses it.

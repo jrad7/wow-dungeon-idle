@@ -187,7 +187,11 @@ fn with_kit(entry: i64, dungeon: &str, id: Option<&str>) -> Inputs {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("kits_{call}"));
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join("creature_kits.json"), kits.to_string()).unwrap();
-    for file in ["basic_attacks.json", "equip_spell_stats.json"] {
+    for file in [
+        "basic_attacks.json",
+        "equip_spell_stats.json",
+        "extra_items.txt",
+    ] {
         fs::copy(fixtures().join(file), dir.join(file)).unwrap();
     }
     Inputs::read(&dir, CONVERSION).unwrap()
@@ -281,4 +285,5 @@ fn the_shipped_input_files_parse() {
         inputs.basic_attacks.by_damage_school[&0].as_str(),
         "ability:creature.melee"
     );
+    assert_eq!(inputs.extra_items, [], "until tasks 2.3.5 and 2.3.6");
 }

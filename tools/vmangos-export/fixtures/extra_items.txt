@@ -1,0 +1,4 @@
+# The fixture's extra items. See ../extra_items.txt.
+
+40110 wailing_caverns  # in no loot table, and no kit is in this dungeon
+40100 deadmines        # a loot table in an earlier dungeon reaches it too

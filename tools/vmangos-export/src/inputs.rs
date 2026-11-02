@@ -2,10 +2,10 @@
 //! it reads from the pack. An unknown field or a malformed id is an error here, before
 //! the dump is read.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, anyhow, bail, ensure};
 use idle_content::id::{AbilityId, CreatureId, GambitListId};
 use idle_content::run::Classification;
 use idle_content::tuning::CreatureConversion;
@@ -97,28 +97,72 @@ impl EquipSpells {
     }
 }
 
+/// One line of `extra_items.txt` ([CONTENT-033]): an item to export though no loot table
+/// may reach it. It names a dungeon because no table places it, and so it only starts
+/// to matter when that dungeon cuts over.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ExtraItem {
+    /// The vmangos `item_template` entry.
+    pub entry: i64,
+    pub dungeon: Dungeon,
+}
+
+/// `extra_items.txt`: `<entry> <dungeon>` per line, with `#` starting a comment. A
+/// repeated entry is an error, even with the same dungeon: one line would be a mistake.
+fn parse_extra_items(text: &str) -> Result<Vec<ExtraItem>> {
+    let mut items = Vec::new();
+    let mut seen = BTreeSet::new();
+    for (index, line) in text.lines().enumerate() {
+        let number = index + 1;
+        let mut fields = line.split('#').next().unwrap_or("").split_whitespace();
+        let Some(entry) = fields.next() else {
+            continue;
+        };
+        let (Some(dungeon), None) = (fields.next(), fields.next()) else {
+            bail!("line {number}: expected `<entry> <dungeon>`");
+        };
+        let entry: i64 = entry
+            .parse()
+            .with_context(|| format!("line {number}: entry {entry:?}"))?;
+        ensure!(entry > 0, "line {number}: entry {entry}");
+        let dungeon = Dungeon::ALL
+            .into_iter()
+            .find(|known| known.slug() == dungeon)
+            .ok_or_else(|| anyhow!("line {number}: unknown dungeon {dungeon:?}"))?;
+        ensure!(seen.insert(entry), "line {number}: entry {entry} repeats");
+        items.push(ExtraItem { entry, dungeon });
+    }
+    Ok(items)
+}
+
 /// Everything an export reads besides the dump.
 #[derive(Clone, Debug)]
 pub struct Inputs {
     pub kits: Vec<CreatureKit>,
     pub basic_attacks: BasicAttacks,
     pub equip_spells: EquipSpells,
+    pub extra_items: Vec<ExtraItem>,
     pub conversion: CreatureConversion,
 }
 
 impl Inputs {
-    /// Reads `creature_kits.json`, `basic_attacks.json` and `equip_spell_stats.json`
-    /// from `dir`.
+    /// Reads `creature_kits.json`, `basic_attacks.json`, `equip_spell_stats.json` and
+    /// `extra_items.txt` from `dir`.
     pub fn read(dir: &Path, conversion: CreatureConversion) -> Result<Self> {
         let kits: KitsFile = read_json(&dir.join("creature_kits.json"))?;
         let equip_path = dir.join("equip_spell_stats.json");
         let equip_spells: EquipSpells = read_json(&equip_path)?;
+        let extra_path = dir.join("extra_items.txt");
+        let extra_text = std::fs::read_to_string(&extra_path)
+            .with_context(|| format!("reading {}", extra_path.display()))?;
         Ok(Self {
             kits: kits.creatures,
             basic_attacks: read_json(&dir.join("basic_attacks.json"))?,
             equip_spells: equip_spells
                 .checked()
                 .with_context(|| format!("in {}", equip_path.display()))?,
+            extra_items: parse_extra_items(&extra_text)
+                .with_context(|| format!("in {}", extra_path.display()))?,
             conversion,
         })
     }
@@ -156,6 +200,47 @@ mod tests {
         assert!(kit(&bad_dungeon).is_err());
         let bad_id = good.replace("gambit:x", "ability:x");
         assert!(kit(&bad_id).is_err(), "an id of the wrong kind");
+    }
+
+    // [CONTENT-033] comments and blank lines are ignored; lines keep their order.
+    #[test]
+    fn extra_items_read_an_entry_and_a_dungeon_per_line() {
+        let text = "# header\n\n7 deadmines\n  12\twailing_caverns  # a reason\n";
+        assert_eq!(
+            parse_extra_items(text).unwrap(),
+            [
+                ExtraItem {
+                    entry: 7,
+                    dungeon: Dungeon::Deadmines
+                },
+                ExtraItem {
+                    entry: 12,
+                    dungeon: Dungeon::WailingCaverns
+                },
+            ]
+        );
+        assert_eq!(parse_extra_items("# nothing\n").unwrap(), []);
+    }
+
+    // [CONTENT-033] a malformed line stops the export and names its line.
+    #[test]
+    fn a_bad_extra_item_line_is_an_error() {
+        for (text, expected) in [
+            ("# ok\n7\n", "line 2: expected"),
+            ("7 deadmines extra\n", "line 1: expected"),
+            ("seven deadmines\n", "line 1: entry"),
+            ("0 deadmines\n", "line 1: entry 0"),
+            ("-7 deadmines\n", "line 1: entry -7"),
+            ("7 stockades\n", "line 1: unknown dungeon"),
+            ("7 deadmines\n7 deadmines\n", "line 2: entry 7 repeats"),
+            (
+                "7 deadmines\n7 wailing_caverns\n",
+                "line 2: entry 7 repeats",
+            ),
+        ] {
+            let error = parse_extra_items(text).unwrap_err();
+            assert!(format!("{error:#}").contains(expected), "{text}: {error:#}");
+        }
     }
 
     fn equip(text: &str) -> anyhow::Result<EquipSpells> {

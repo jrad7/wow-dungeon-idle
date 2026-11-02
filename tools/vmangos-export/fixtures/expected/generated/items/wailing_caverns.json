@@ -1,0 +1,21 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:fixture_extra_band",
+      "name": "Fixture Extra Band",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "uncommon",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40110
+      }
+    }
+  ]
+}
