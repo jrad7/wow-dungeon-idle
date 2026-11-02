@@ -4,3 +4,139 @@
 6468 wailing_caverns  # Deviate Scale Belt: [V1-007] quest stand-in (D11), in the WC chest pool
 6505 wailing_caverns  # Crescent Staff: [V1-007] quest stand-in (D11), in the WC chest pool
 6504 wailing_caverns  # Wingblade: [V1-007] quest stand-in (D11), in the WC chest pool
+
+# Pool items, reviewed under D3 (task 2.3.6). Nothing places them, so they go in the first
+# dungeon's file. item_tags.json tags the random_gear ones, and tuning:gear_presets names
+# the bracket_blue ones.
+193 ragefire_chasm  # Tattered Cloth Vest: random_gear 1-9: vendor white at the band floor
+194 ragefire_chasm  # Tattered Cloth Pants: random_gear 1-9: vendor white at the band floor
+711 ragefire_chasm  # Tattered Cloth Gloves: random_gear 1-9: vendor white at the band floor
+85 ragefire_chasm  # Dirty Leather Vest: random_gear 1-9: vendor white at the band floor
+209 ragefire_chasm  # Dirty Leather Pants: random_gear 1-9: vendor white at the band floor
+714 ragefire_chasm  # Dirty Leather Gloves: random_gear 1-9: vendor white at the band floor
+2379 ragefire_chasm  # Tarnished Chain Vest: random_gear 1-9: vendor white at the band floor
+2381 ragefire_chasm  # Tarnished Chain Leggings: random_gear 1-9: vendor white at the band floor
+2385 ragefire_chasm  # Tarnished Chain Gloves: random_gear 1-9: vendor white at the band floor
+2134 ragefire_chasm  # Hand Axe: random_gear 1-9: vendor white at the band floor
+2130 ragefire_chasm  # Club: random_gear 1-9: vendor white at the band floor
+2131 ragefire_chasm  # Shortsword: random_gear 1-9: vendor white at the band floor
+2139 ragefire_chasm  # Dirk: random_gear 1-9: vendor white at the band floor
+2132 ragefire_chasm  # Short Staff: random_gear 1-9: vendor white at the band floor
+2479 ragefire_chasm  # Broad Axe: random_gear 1-9: vendor white at the band floor
+1194 ragefire_chasm  # Bastard Sword: random_gear 1-9: vendor white at the band floor
+2480 ragefire_chasm  # Large Club: random_gear 1-9: vendor white at the band floor
+1200 ragefire_chasm  # Large Wooden Shield: random_gear 1-9: vendor white at the band floor
+2504 ragefire_chasm  # Worn Shortbow: random_gear 1-9: vendor white at the band floor
+837 ragefire_chasm  # Heavy Weave Armor: random_gear 10-14: vendor white
+838 ragefire_chasm  # Heavy Weave Pants: random_gear 10-14: vendor white
+839 ragefire_chasm  # Heavy Weave Gloves: random_gear 10-14: vendor white
+846 ragefire_chasm  # Tanned Leather Jerkin: random_gear 10-14: vendor white
+845 ragefire_chasm  # Tanned Leather Pants: random_gear 10-14: vendor white
+844 ragefire_chasm  # Tanned Leather Gloves: random_gear 10-14: vendor white
+847 ragefire_chasm  # Chainmail Armor: random_gear 10-14: vendor white
+848 ragefire_chasm  # Chainmail Pants: random_gear 10-14: vendor white
+850 ragefire_chasm  # Chainmail Gloves: random_gear 10-14: vendor white
+851 ragefire_chasm  # Cutlass: random_gear 10-14: vendor white
+853 ragefire_chasm  # Hatchet: random_gear 10-14: vendor white
+2207 ragefire_chasm  # Jambiya: random_gear 10-14: vendor white
+854 ragefire_chasm  # Quarter Staff: random_gear 10-14: vendor white
+1198 ragefire_chasm  # Claymore: random_gear 10-14: vendor white
+1197 ragefire_chasm  # Giant Mace: random_gear 10-14: vendor white
+6206 ragefire_chasm  # Rock Chipper: random_gear 10-14: vendor white
+1202 ragefire_chasm  # Wall Shield: random_gear 10-14: vendor white
+2507 ragefire_chasm  # Laminated Recurve Bow: random_gear 10-14: vendor white
+1211 ragefire_chasm  # Gnoll War Harness: random_gear 10-14: real green at the band floor, where no white has required level 10
+6195 ragefire_chasm  # Wax-polished Armor: random_gear 10-14: real green at the band floor, where no white has required level 10
+4768 ragefire_chasm  # Adept's Gloves: random_gear 10-14: real green at the band floor, where no white has required level 10
+1926 ragefire_chasm  # Weighted Sap: random_gear 10-14: real green at the band floor, where no white has required level 10
+1928 ragefire_chasm  # Defias Mage Staff: random_gear 10-14: world-drop green, the upgrade tier and the RFC chest pool
+5112 ragefire_chasm  # Ritual Blade: random_gear 10-14: world-drop green, the upgrade tier and the RFC chest pool
+2203 ragefire_chasm  # Brashclaw's Chopper: random_gear 10-14: world-drop green, the upgrade tier and the RFC chest pool
+200 ragefire_chasm  # Thick Cloth Vest: random_gear 15-19: vendor white
+201 ragefire_chasm  # Thick Cloth Pants: random_gear 15-19: vendor white
+203 ragefire_chasm  # Thick Cloth Gloves: random_gear 15-19: vendor white
+236 ragefire_chasm  # Cured Leather Armor: random_gear 15-19: vendor white
+237 ragefire_chasm  # Cured Leather Pants: random_gear 15-19: vendor white
+239 ragefire_chasm  # Cured Leather Gloves: random_gear 15-19: vendor white
+285 ragefire_chasm  # Scalemail Vest: random_gear 15-19: vendor white
+286 ragefire_chasm  # Scalemail Pants: random_gear 15-19: vendor white
+718 ragefire_chasm  # Scalemail Gloves: random_gear 15-19: vendor white
+2029 ragefire_chasm  # Cleaver: random_gear 15-19: vendor white
+2028 ragefire_chasm  # Hammer: random_gear 15-19: vendor white
+2209 ragefire_chasm  # Kris: random_gear 15-19: vendor white
+2030 ragefire_chasm  # Gnarled Staff: random_gear 15-19: vendor white
+2025 ragefire_chasm  # Bearded Axe: random_gear 15-19: vendor white
+2024 ragefire_chasm  # Espadon: random_gear 15-19: vendor white
+2026 ragefire_chasm  # Rock Hammer: random_gear 15-19: vendor white
+2445 ragefire_chasm  # Large Metal Shield: random_gear 15-19: vendor white
+3026 ragefire_chasm  # Reinforced Bow: random_gear 15-19: vendor white
+5208 ragefire_chasm  # Smoldering Wand: random_gear 15-19: vendor white
+4781 ragefire_chasm  # Whispering Vest: random_gear 15-19: real green at the band floor, where no white has required level 15
+2166 ragefire_chasm  # Foreman's Leggings: random_gear 15-19: real green at the band floor, where no white has required level 15
+2167 ragefire_chasm  # Foreman's Gloves: random_gear 15-19: real green at the band floor, where no white has required level 15
+1300 ragefire_chasm  # Lesser Staff of the Spire: random_gear 15-19: world-drop green, the upgrade tier
+1296 ragefire_chasm  # Blackrock Mace: random_gear 15-19: world-drop green, the upgrade tier
+2035 ragefire_chasm  # Sword of the Night Sky: random_gear 15-19: world-drop green, the upgrade tier
+6333 ragefire_chasm  # Spikelash Dagger: random_gear 15-19: world-drop green, the upgrade tier
+1220 ragefire_chasm  # Lupine Axe: random_gear 15-19: world-drop green, the upgrade tier
+2160 ragefire_chasm  # Padded Armor: random_gear 20-24: vendor white
+2159 ragefire_chasm  # Padded Pants: random_gear 20-24: vendor white
+2158 ragefire_chasm  # Padded Gloves: random_gear 20-24: vendor white
+2141 ragefire_chasm  # Cuirboulli Vest: random_gear 20-24: vendor white
+2146 ragefire_chasm  # Cuirboulli Pants: random_gear 20-24: vendor white
+2145 ragefire_chasm  # Cuirboulli Gloves: random_gear 20-24: vendor white
+2153 ragefire_chasm  # Polished Scale Vest: random_gear 20-24: vendor white
+2152 ragefire_chasm  # Polished Scale Leggings: random_gear 20-24: vendor white
+2151 ragefire_chasm  # Polished Scale Gloves: random_gear 20-24: vendor white
+926 ragefire_chasm  # Battle Axe: random_gear 20-24: vendor white
+928 ragefire_chasm  # Long Staff: random_gear 20-24: vendor white
+15810 ragefire_chasm  # Short Spear: random_gear 20-24: vendor white
+925 ragefire_chasm  # Flail: random_gear 20-24: vendor white
+922 ragefire_chasm  # Dacian Falx: random_gear 20-24: vendor white
+924 ragefire_chasm  # Maul: random_gear 20-24: vendor white
+923 ragefire_chasm  # Longsword: random_gear 20-24: vendor white
+15903 ragefire_chasm  # Right-Handed Claw: random_gear 20-24: vendor white
+15907 ragefire_chasm  # Left-Handed Claw: random_gear 20-24: vendor white
+2446 ragefire_chasm  # Kite Shield: random_gear 20-24: vendor white
+3027 ragefire_chasm  # Heavy Recurve Bow: random_gear 20-24: vendor white
+5210 ragefire_chasm  # Burning Wand: random_gear 20-24: vendor white
+2034 ragefire_chasm  # Scholarly Robes: random_gear 20-24: real green at the band floor, where no white has required level 20
+4820 ragefire_chasm  # Guardian Buckler: random_gear 20-24: real green at the band floor, where no white has required level 20
+2234 ragefire_chasm  # Nightwalker Armor: random_gear 25-29: real green, as vanilla has no white at required level 25 and heroes stop at 25
+914 ragefire_chasm  # Large Ogre Chain Armor: random_gear 25-29: real green, as vanilla has no white at required level 25 and heroes stop at 25
+4037 ragefire_chasm  # Silver-thread Pants: random_gear 25-29: real green, as vanilla has no white at required level 25 and heroes stop at 25
+6386 ragefire_chasm  # Glimmering Mail Legguards: random_gear 25-29: real green, as vanilla has no white at required level 25 and heroes stop at 25
+4072 ragefire_chasm  # Glimmering Mail Gauntlets: random_gear 25-29: real green, as vanilla has no white at required level 25 and heroes stop at 25
+2084 ragefire_chasm  # Darksteel Bastard Sword: random_gear 25-29: real green, as vanilla has no white at required level 25 and heroes stop at 25
+4064 ragefire_chasm  # Emblazoned Buckler: random_gear 25-29: real green, as vanilla has no white at required level 25 and heroes stop at 25
+2041 ragefire_chasm  # Tunic of Westfall: bracket_blue l17
+1314 ragefire_chasm  # Ghoul Fingers: bracket_blue l17
+2230 ragefire_chasm  # Gloves of Brawn: bracket_blue l17
+6087 ragefire_chasm  # Chausses of Westfall: bracket_blue l17
+6095 ragefire_chasm  # Wandering Boots: bracket_blue l17
+3741 ragefire_chasm  # Stomping Boots: bracket_blue l17
+5351 ragefire_chasm  # Bounty Hunter's Ring: bracket_blue l17
+6332 ragefire_chasm  # Black Pearl Ring: bracket_blue l17
+2042 ragefire_chasm  # Staff of Westfall: bracket_blue l17
+1483 ragefire_chasm  # Face Smasher: bracket_blue l17
+5423 ragefire_chasm  # Boahn's Fang: bracket_blue l17
+5443 ragefire_chasm  # Gold-plated Buckler: bracket_blue l17
+2800 ragefire_chasm  # Black Velvet Robes: bracket_blue l23
+1978 ragefire_chasm  # Wolfclaw Gloves: bracket_blue l23
+6906 ragefire_chasm  # Algae Fists: bracket_blue l23
+4830 ragefire_chasm  # Saber Leggings: bracket_blue l23
+13010 ragefire_chasm  # Dreamsinger Legguards: bracket_blue l23
+6394 ragefire_chasm  # Silver-thread Boots: bracket_blue l23
+20442 ragefire_chasm  # Scout's Medallion: bracket_blue l23
+14752 ragefire_chasm  # Slayer's Cape: bracket_blue l23
+4713 ragefire_chasm  # Silver-thread Cloak: bracket_blue l23
+6321 ragefire_chasm  # Silverlaine's Family Seal: bracket_blue l23
+20429 ragefire_chasm  # Legionnaire's Band: bracket_blue l23
+20439 ragefire_chasm  # Protector's Band: bracket_blue l23
+9488 ragefire_chasm  # Oscillating Power Hammer: bracket_blue l23
+3414 ragefire_chasm  # Crested Scepter: bracket_blue l23
+1493 ragefire_chasm  # Heavy Marauder Scimitar: bracket_blue l23
+4454 ragefire_chasm  # Talon of Vultros: bracket_blue l23
+23171 ragefire_chasm  # The Axe of Severing: bracket_blue l23
+13062 ragefire_chasm  # Thunderwood: bracket_blue l23
+6320 ragefire_chasm  # Commander's Crest: bracket_blue l23

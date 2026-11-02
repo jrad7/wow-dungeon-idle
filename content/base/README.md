@@ -40,20 +40,18 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   non_bosses`), Tyrannical (`bosses`), Hasty, No Resurrection (`unlock:
   none`), Venomous and Enraged (`final_boss`), unlocked by WC and DM.
   Venomous's nature damage +30% stands in for "poisons tick faster".
-- **Starter gear** (task 1.1.10): `items/random_gear.json`, the `random_gear`
-  pool of spec 08 §3.6: Common chest/legs/hands in cloth, leather and mail
-  plus eight weapon kinds (staff, mace, shortsword, dirk, greataxe, buckler,
-  shortbow, wand) for each `tuning:loot` band, at the band's lowest level.
-  `items/world_drops.json`: Uncommon `random_gear` greens (ilvl 15 and 20,
-  the Rare/Epic upgrade tier) that RFC's chest reference table also drops
-  (spec 13 §4.4).
-- **Balance gear** (task 1.9.6): `items/bracket_blue.json`, placeholder Rare
-  items for `tuning:gear_presets`'s `bracket_blue` set (spec 12 `[TEST-043]`),
-  in two tiers: required level 17 (RFC's max less `level_jitter`) and 23 (DM's;
-  WC's level 24-25 heroes wear it too). Cloth/leather/mail head, chest, hands,
-  legs, feet; Strength/Agility/Intellect neck, cloak and two rings; staff,
-  mace, Intellect scepter, sword, dirk, greataxe, shield, bow, wand. Not
-  `random_gear`, so no loot table or generated kit draws them.
+- **Starter gear** (task 2.3.6, D3): the `random_gear` pool of spec 08 §3.6 is
+  real items, tagged in `tools/vmangos-export/item_tags.json`: vendor whites in
+  cloth, leather and mail plus the weapon kinds, greens at a band floor with no
+  white, and world-drop greens as the Rare/Epic upgrade tier. The real greens of
+  ilvl 15-20 are also in RFC's chest reference table (spec 13 §4.4).
+  `items/random_gear.json` holds only the stand-ins for floors vanilla leaves
+  empty, each with its reason in `source.notes`.
+- **Balance gear** (task 2.3.6, D3): `tuning:gear_presets`'s `bracket_blue` set
+  (spec 12 `[TEST-043]`) is the best real item per slot at required level 17 or
+  below and 23 or below, Rare where vanilla has one and Uncommon where it does
+  not. `items/bracket_blue.json` holds only the head and neck stand-ins, as
+  vanilla has none in reach. Not `random_gear`, so no generated kit draws them.
 - `policy_defaults.json` covers all seven `ChoiceKind`s.
 - **Ragefire Chasm:** `dungeons/ragefire_chasm/` (13 segments, 4 bosses, 8
   trash packs), creature kits in `abilities/creatures/`. Creatures, items and
@@ -79,10 +77,8 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 
 ## Placeholders replaced in Phase 2
 
-`items/{random_gear,world_drops,bracket_blue}.json` are hand-written stand-ins for the vmangos export
-(guessed stats); all three dungeons' creatures, items and loot have cut over (tasks 2.3.2, 2.3.4), and
-a creature def must match its kit: `tools/vmangos-export/tests/kits.rs`. When a real item takes over
-one of these ids, delete the stand-in in the same change (same ids in both would be a collision error,
-`[CONTENT-002]`). Item tags that must survive move into
-`item_tags.json`, merged at export time like the kits (ADR-0045); only a
+All three dungeons' creatures, items and loot have cut over (tasks 2.3.2, 2.3.4), and a creature def
+must match its kit: `tools/vmangos-export/tests/kits.rs`. `items/{random_gear,bracket_blue}.json` hold
+the only stand-ins left (task 2.3.6, D3), each saying why no real item fits. Item tags live in
+`tools/vmangos-export/item_tags.json`, merged at export time like the kits (ADR-0045); only a
 whole-definition replacement goes in `overrides/`.

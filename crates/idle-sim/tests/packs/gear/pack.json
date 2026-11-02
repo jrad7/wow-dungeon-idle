@@ -3,5 +3,5 @@
   "version": 1,
   "name": "Gear test layer",
   "min_sim_version": 1,
-  "description": "Layered over content/base by idle-sim's starter-gear tests (task 1.6.1): random_gear items in an 11-14 band (its tuning:loot splits base's 10-14 band so base's random_gear stays out), for equip rules, score, and quality tiers; plus untagged items for the equip and auto-equip tests (task 1.7.2)."
+  "description": "Layered over content/base by idle-sim's starter-gear tests (task 1.6.1): `item:test.s.*` random_gear items in a 26-29 band above base's real pool (task 2.3.6), for quality tiers and starter picks; plus untagged items, the same ones at level 11-15 among them, for equip rules, score, and the equip and auto-equip tests (task 1.7.2)."
 }

@@ -191,6 +191,7 @@ fn with_kit(entry: i64, dungeon: &str, id: Option<&str>) -> Inputs {
         "basic_attacks.json",
         "equip_spell_stats.json",
         "extra_items.txt",
+        "item_tags.json",
     ] {
         fs::copy(fixtures().join(file), dir.join(file)).unwrap();
     }
@@ -286,8 +287,12 @@ fn the_shipped_input_files_parse() {
     );
     let extra: Vec<i64> = inputs.extra_items.iter().map(|item| item.entry).collect();
     assert_eq!(
-        extra,
+        extra[..3],
         [6468, 6505, 6504],
         "the WC chest's quest stand-ins no table reaches"
+    );
+    assert!(
+        inputs.item_tags.by_item.len() > 100,
+        "the reviewed random_gear pool (D3)"
     );
 }

@@ -10,7 +10,7 @@ use std::sync::{Arc, OnceLock};
 use idle_content::ContentDb;
 use idle_content::common::Rarity;
 use idle_content::id::{ClassId, ItemId, SpecId};
-use idle_content::progression::Slot;
+use idle_content::progression::{Quality, Slot};
 
 use super::{GearFor, can_equip, roll_random_gear, score};
 use crate::rng::Rng;
@@ -85,9 +85,7 @@ fn score_follows_weights() {
 #[test]
 fn score_counts_ranged_slot_dps_only_for_a_ranged_basic_attack() {
     let db = db();
-    let bow = db
-        .by_id(&ItemId::new("item:bracket_blue.l17.bow").unwrap())
-        .unwrap();
+    let bow = db.by_id(&ItemId::new("item:ranger_bow").unwrap()).unwrap();
     let plain = idle_content::progression::ItemDef {
         raw: idle_content::progression::RawWowStats {
             dps_x100: 0,
@@ -137,7 +135,7 @@ fn kit(db: &ContentDb, seed: u64, rarity: Rarity) -> std::collections::BTreeMap<
         &mut ids,
         &GearFor {
             spec: fire,
-            level: 13,
+            level: 28,
             rarity,
             obtained: (RunId(4), Tick(8)),
         },
@@ -152,7 +150,7 @@ fn kit(db: &ContentDb, seed: u64, rarity: Rarity) -> std::collections::BTreeMap<
         .map(|(s, i)| {
             (
                 s,
-                i.def.as_str().trim_start_matches("item:test.").to_owned(),
+                i.def.as_str().trim_start_matches("item:test.s.").to_owned(),
             )
         })
         .collect()
@@ -215,8 +213,8 @@ fn db_2h() -> Arc<ContentDb> {
     .clone()
 }
 
-/// A level-13 Protection Warrior's starter hands for `seed`: (main hand, off
-/// hand) as `item:test.<name>`.
+/// A level-28 Protection Warrior's starter hands (the layer's own band) for `seed`: (main hand, off
+/// hand) as `item:test.s.<name>`.
 fn prot_hands(db: &ContentDb, seed: u64, rarity: Rarity) -> (String, Option<String>) {
     let prot = db
         .key(&SpecId::new("spec:warrior.protection").unwrap())
@@ -229,14 +227,14 @@ fn prot_hands(db: &ContentDb, seed: u64, rarity: Rarity) -> (String, Option<Stri
         &mut ids,
         &GearFor {
             spec: prot,
-            level: 13,
+            level: 28,
             rarity,
             obtained: (RunId(1), Tick(0)),
         },
     );
     let name = |s| {
         gear.get(&s).map(|i: &crate::state::ItemInstance| {
-            i.def.as_str().trim_start_matches("item:test.").to_owned()
+            i.def.as_str().trim_start_matches("item:test.s.").to_owned()
         })
     };
     (
@@ -520,9 +518,9 @@ fn starter_hands_keep_the_main_hand_quality_tier() {
 }
 
 /// A level-13 Protection Warrior's kit over `content/base` alone (its
-/// 10–14 band has Common `w.` and Uncommon `g.` hands, chest and legs), as
-/// slot → `item:random_gear.l10.` suffix.
-fn base_prot_kit(seed: u64, rarity: Rarity) -> BTreeMap<Slot, String> {
+/// 10–14 band has Common and Uncommon hands, chest and legs), as slot →
+/// quality.
+fn base_prot_kit(seed: u64, rarity: Rarity) -> BTreeMap<Slot, Quality> {
     static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
     let db = DB.get_or_init(|| {
         let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
@@ -545,12 +543,7 @@ fn base_prot_kit(seed: u64, rarity: Rarity) -> BTreeMap<Slot, String> {
         },
     )
     .into_iter()
-    .map(|(s, i)| {
-        (
-            s,
-            i.def.as_str()["item:random_gear.l10.".len()..].to_owned(),
-        )
-    })
+    .map(|(s, i)| (s, db.by_id(&i.def).expect("the item is in base").quality))
     .collect()
 }
 
@@ -563,16 +556,16 @@ fn base_prot_kit(seed: u64, rarity: Rarity) -> BTreeMap<Slot, String> {
 fn starter_hands_spend_the_upgrade_slots_in_order() {
     for seed in 0..50 {
         for (rarity, mh, oh) in [
-            (Rarity::Common, "w.mace", "w.shield"),
-            (Rarity::Rare, "g.mace", "w.shield"),
-            (Rarity::Epic, "g.mace", "g.shield"),
+            (Rarity::Common, Quality::Common, Quality::Common),
+            (Rarity::Rare, Quality::Uncommon, Quality::Common),
+            (Rarity::Epic, Quality::Uncommon, Quality::Uncommon),
         ] {
             let kit = base_prot_kit(seed, rarity);
-            assert_eq!(kit.get(&Slot::MainHand).map(String::as_str), Some(mh));
-            assert_eq!(kit.get(&Slot::OffHand).map(String::as_str), Some(oh));
+            assert_eq!(kit.get(&Slot::MainHand), Some(&mh));
+            assert_eq!(kit.get(&Slot::OffHand), Some(&oh));
             for slot in [Slot::Chest, Slot::Legs] {
-                if let Some(i) = kit.get(&slot) {
-                    assert!(i.starts_with("w."), "{rarity:?} seed {seed}: {slot:?} {i}");
+                if let Some(q) = kit.get(&slot) {
+                    assert_eq!(*q, Quality::Common, "{rarity:?} seed {seed}: {slot:?}");
                 }
             }
         }

@@ -235,8 +235,14 @@ fn a_gear_set_changes_only_the_gear() {
     let starter = go("starter");
     let cloth = go("rfc_cloth");
     // A generated kit: the gear layer's items (levels 11-14) or base's
-    // `random_gear` pool (task 1.1.10).
-    let kit = |i: &String| i.starts_with("item:test.") || i.starts_with("item:random_gear.");
+    // `random_gear` pool (task 2.3.6, real items and stand-ins alike).
+    let pool = db();
+    let kit = |i: &String| {
+        i.starts_with("item:test.")
+            || pool
+                .by_id(&idle_content::id::ItemId::new(i).unwrap())
+                .is_some_and(|d| d.tags.iter().any(|t| t == "random_gear"))
+    };
     assert!(
         starter.iter().all(|(_, g)| g.iter().any(kit)),
         "every random wears a generated kit: {starter:?}"
@@ -262,11 +268,12 @@ fn an_unknown_gear_set_is_refused() {
 }
 
 // [TEST-043] Task 1.9.6: `content/base`'s `bracket_blue` set dresses a
-// `dungeon_max` party of every spec in every v1 dungeon in its bracket's
-// Rare tier (required level 17 for RFC, 23 for WC and DM) in the armour,
-// jewellery and main-hand slots, the starter kit filling the rest; and
-// every item of the tier (shields, bows and wands included) is worn by
-// some spec, so none is dead weight.
+// `dungeon_max` party of every spec in every v1 dungeon in gear of Uncommon
+// or better in the armour, jewellery and main-hand slots, the starter kit
+// filling the rest; and every item of the set (shields, bows and wands
+// included) is worn by some spec in some dungeon, so none is dead weight.
+// Task 2.3.6: real items, so the tiers are the set's required levels, and a
+// slot with no real Rare in reach holds a real Uncommon (spec 12's change log).
 #[test]
 fn bracket_blue_dresses_every_spec_at_each_dungeons_max() {
     use std::collections::BTreeSet;
@@ -303,14 +310,14 @@ fn bracket_blue_dresses_every_spec_at_each_dungeons_max() {
         Slot::MainHand,
     ];
     let db = db();
-    for (dungeon, tier) in [
-        ("dungeon:ragefire_chasm", "item:bracket_blue.l17."),
-        ("dungeon:wailing_caverns", "item:bracket_blue.l23."),
-        ("dungeon:deadmines", "item:bracket_blue.l23."),
+    let mut worn_ids = BTreeSet::new();
+    for dungeon in [
+        "dungeon:ragefire_chasm",
+        "dungeon:wailing_caverns",
+        "dungeon:deadmines",
     ] {
         let dungeon = DungeonId::new(dungeon).unwrap();
         let max = db.by_id(&dungeon).unwrap().level_range[1];
-        let mut worn_ids = BTreeSet::new();
         for s in SPECS {
             let mut game = Game::new(db.clone(), 11);
             game.apply(Command::SetAutoPick { enabled: true }).unwrap();
@@ -326,9 +333,7 @@ fn bracket_blue_dresses_every_spec_at_each_dungeons_max() {
                     let worn = m.hero.equipment.get(&slot).map(|i| &i.def);
                     let def = worn.and_then(|d| db.by_id(d));
                     assert!(
-                        def.is_some_and(
-                            |d| d.quality == Quality::Rare && d.id.as_str().starts_with(tier)
-                        ),
+                        def.is_some_and(|d| d.quality >= Quality::Uncommon),
                         "{dungeon} {s} level {} {slot:?}: {worn:?}",
                         m.hero.level
                     );
@@ -336,15 +341,15 @@ fn bracket_blue_dresses_every_spec_at_each_dungeons_max() {
                 worn_ids.extend(m.hero.equipment.values().map(|i| i.def.as_str().to_owned()));
             }
         }
-        let set = &db.tuning().gear_presets.sets["bracket_blue"];
-        let unworn: Vec<&str> = set
-            .items
-            .iter()
-            .map(|i| i.as_str())
-            .filter(|i| i.starts_with(tier) && !worn_ids.contains(*i))
-            .collect();
-        assert!(unworn.is_empty(), "{dungeon}: no spec wears {unworn:?}");
     }
+    let set = &db.tuning().gear_presets.sets["bracket_blue"];
+    let unworn: Vec<&str> = set
+        .items
+        .iter()
+        .map(|i| i.as_str())
+        .filter(|i| !worn_ids.contains(*i))
+        .collect();
+    assert!(unworn.is_empty(), "no spec wears {unworn:?}");
 }
 
 // [COMBAT-070] Task 1.10.11: in RFC at level 18, in `bracket_blue` gear

@@ -9,7 +9,7 @@ use idle_content::file::ContentFile;
 use idle_content::progression::{ItemDef, RawWowStats};
 use idle_content::tuning::CreatureConversion;
 use vmangos_export::dump::Dump;
-use vmangos_export::inputs::{ExtraItem, Inputs};
+use vmangos_export::inputs::{ExtraItem, Inputs, ItemTag};
 use vmangos_export::items::{
     EQUIP_SPELL_UNMAPPED, RACE_DROPPED, SKIPPED, SPELL_NOT_EXPORTED, STACK_DROPPED, STAT_DROPPED,
 };
@@ -565,6 +565,7 @@ fn only_items_a_kits_loot_reaches_are_exported() {
 fn with_extra(entry: i64, dungeon: Dungeon) -> Inputs {
     let mut inputs = inputs();
     inputs.extra_items = vec![ExtraItem { entry, dungeon }];
+    inputs.item_tags.by_item.clear();
     inputs
 }
 
@@ -582,8 +583,43 @@ fn a_listed_item_is_exported_in_its_dungeon() {
     // Taking the line away takes the item away.
     let mut unlisted = inputs();
     unlisted.extra_items.clear();
+    unlisted.item_tags.by_item.clear();
     let export = export_of(&sql(), &unlisted).unwrap();
     assert_eq!(items(&export, Dungeon::WailingCaverns), []);
+}
+
+// ADR-0045: `item_tags.json` adds its tags to the exported item, which then loads; an
+// item with no row has none.
+#[test]
+fn item_tags_reach_the_exported_item() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    let tagged = item(&export, Dungeon::WailingCaverns, "item:fixture_extra_band");
+    assert_eq!(tagged.tags, ["random_gear"]);
+    let rendered = export.plan.render();
+    let text = rendered
+        .get(&relative_path(Section::Items, Dungeon::WailingCaverns))
+        .unwrap();
+    assert!(text.contains("\"tags\""), "the row reaches the file");
+    assert_eq!(text.matches("\"tags\"").count(), 1, "and only its item");
+}
+
+// ADR-0045: a row for an item the export does not write stops it, whether nothing reaches
+// the item or a skip rule removes it, so a tag never goes missing without a word.
+#[test]
+fn a_tag_on_an_item_not_exported_stops_the_export() {
+    for entry in [49999, 40103] {
+        let mut tagged = inputs();
+        tagged.item_tags.by_item.insert(
+            entry,
+            ItemTag {
+                notes: "x".to_owned(),
+                tags: vec!["random_gear".to_owned()],
+            },
+        );
+        let error = export_of(&sql(), &tagged).unwrap_err();
+        let expected = format!("item_tags.json: item {entry} is not exported");
+        assert!(format!("{error:#}").contains(&expected), "{error:#}");
+    }
 }
 
 // [CONTENT-033] a line's dungeon yields to an earlier dungeon's table, and takes an item

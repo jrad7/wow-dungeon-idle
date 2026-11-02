@@ -13,10 +13,6 @@
         ],
         [
           10,
-          10
-        ],
-        [
-          11,
           14
         ],
         [
@@ -29,7 +25,15 @@
         ],
         [
           25,
+          25
+        ],
+        [
+          26,
           29
+        ],
+        [
+          30,
+          34
         ]
       ],
       "random_gear_fill_bp": {
@@ -38,7 +42,7 @@
         "rare": 8000,
         "epic": 9500
       },
-      "notes": "Gear test layer: base's bands with 10-14 split, so a level 11-14 hero draws only this layer's random_gear (base's band-10 items sit in [10, 10])."
+      "notes": "Gear test layer: base's bands with 25-29 split, so a level 26-29 hero draws only this layer's `item:test.s.*` random_gear: base's real pool fills every band up to required level 25 (task 2.3.6)."
     }
   ]
 }

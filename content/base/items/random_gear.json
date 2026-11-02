@@ -2,1878 +2,307 @@
   "kind": "item",
   "items": [
     {
-      "id": "item:random_gear.l1.w.cloth_chest",
-      "name": "Initiate's Cloth Robe",
-      "icon": "INV_Chest_Cloth_01",
-      "quality": "common",
-      "slot_kind": "chest",
-      "armor_type": "cloth",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "armor": 9,
-        "intellect": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.cloth_legs",
-      "name": "Initiate's Cloth Trousers",
-      "icon": "INV_Pants_Cloth_01",
-      "quality": "common",
-      "slot_kind": "legs",
-      "armor_type": "cloth",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "armor": 7,
-        "intellect": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.cloth_hands",
-      "name": "Initiate's Cloth Gloves",
-      "icon": "INV_Gauntlets_Cloth_01",
-      "quality": "common",
-      "slot_kind": "hands",
-      "armor_type": "cloth",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "armor": 4,
-        "intellect": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.leather_chest",
-      "name": "Initiate's Leather Jerkin",
-      "icon": "INV_Chest_Leather_01",
-      "quality": "common",
-      "slot_kind": "chest",
-      "armor_type": "leather",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "armor": 23,
-        "agi": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.leather_legs",
-      "name": "Initiate's Leather Breeches",
-      "icon": "INV_Pants_Leather_01",
-      "quality": "common",
-      "slot_kind": "legs",
-      "armor_type": "leather",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "armor": 19,
-        "agi": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.leather_hands",
-      "name": "Initiate's Leather Gloves",
-      "icon": "INV_Gauntlets_Leather_01",
-      "quality": "common",
-      "slot_kind": "hands",
-      "armor_type": "leather",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "armor": 12,
-        "agi": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.mail_chest",
-      "name": "Initiate's Mail Hauberk",
-      "icon": "INV_Chest_Chain_01",
-      "quality": "common",
-      "slot_kind": "chest",
-      "armor_type": "mail",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "armor": 53,
-        "str": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.mail_legs",
-      "name": "Initiate's Mail Leggings",
-      "icon": "INV_Pants_Chain_01",
-      "quality": "common",
-      "slot_kind": "legs",
-      "armor_type": "mail",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "armor": 45,
-        "str": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.mail_hands",
-      "name": "Initiate's Mail Gauntlets",
-      "icon": "INV_Gauntlets_Chain_01",
-      "quality": "common",
-      "slot_kind": "hands",
-      "armor_type": "mail",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "armor": 29,
-        "str": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.staff",
-      "name": "Initiate's Staff",
-      "icon": "INV_Staff_08",
-      "quality": "common",
-      "slot_kind": "two_hand",
-      "armor_type": "none",
-      "weapon_type": "staff",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "dps_x100": 370,
-        "intellect": 2,
-        "spirit": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.mace",
-      "name": "Initiate's Mace",
-      "icon": "INV_Mace_01",
-      "quality": "common",
-      "slot_kind": "one_hand",
-      "armor_type": "none",
-      "weapon_type": "mace",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "dps_x100": 285,
-        "str": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.sword",
-      "name": "Initiate's Shortsword",
-      "icon": "INV_Sword_04",
-      "quality": "common",
-      "slot_kind": "one_hand",
-      "armor_type": "none",
-      "weapon_type": "sword",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "dps_x100": 285,
-        "agi": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.dagger",
-      "name": "Initiate's Dirk",
-      "icon": "INV_Weapon_ShortBlade_01",
-      "quality": "common",
-      "slot_kind": "one_hand",
-      "armor_type": "none",
-      "weapon_type": "dagger",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "dps_x100": 270,
-        "intellect": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.greataxe",
-      "name": "Initiate's Greataxe",
-      "icon": "INV_Axe_09",
-      "quality": "common",
-      "slot_kind": "two_hand",
-      "armor_type": "none",
-      "weapon_type": "axe_2h",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "dps_x100": 370,
-        "str": 2,
-        "sta": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.shield",
-      "name": "Initiate's Buckler",
-      "icon": "INV_Shield_04",
-      "quality": "common",
-      "slot_kind": "off_hand",
-      "armor_type": "shield",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "armor": 132,
-        "sta": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l1.w.bow",
-      "name": "Initiate's Shortbow",
-      "icon": "INV_Weapon_Bow_01",
-      "quality": "common",
-      "slot_kind": "ranged",
-      "armor_type": "none",
-      "weapon_type": "bow",
-      "required_level": 1,
-      "item_level": 4,
-      "raw": {
-        "dps_x100": 256,
-        "agi": 1
-      },
-      "sell_price_copper": 30,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
       "id": "item:random_gear.l1.w.wand",
-      "name": "Initiate's Wand",
+      "name": "Apprentice's Wand",
       "icon": "INV_Wand_01",
       "quality": "common",
       "slot_kind": "ranged",
       "armor_type": "none",
       "weapon_type": "wand",
       "required_level": 1,
-      "item_level": 4,
+      "item_level": 5,
       "raw": {
-        "dps_x100": 285,
-        "intellect": 1
+        "dps_x100": 340
       },
-      "sell_price_copper": 30,
+      "sell_price_copper": 5,
       "tags": [
         "random_gear"
       ],
       "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
+        "notes": "Stand-in (D3, task 2.3.6): Vanilla has no wand below required level 7, so no real item fits a level-1 caster."
       }
     },
     {
-      "id": "item:random_gear.l10.w.cloth_chest",
-      "name": "Recruit's Cloth Robe",
+      "id": "item:random_gear.l10.g.cloth_chest",
+      "name": "Weaver's Vest",
       "icon": "INV_Chest_Cloth_01",
-      "quality": "common",
+      "quality": "uncommon",
       "slot_kind": "chest",
       "armor_type": "cloth",
       "required_level": 10,
-      "item_level": 13,
+      "item_level": 15,
+      "raw": {
+        "armor": 28,
+        "intellect": 3,
+        "sta": 1
+      },
+      "sell_price_copper": 150,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (D3, task 2.3.6): No real cloth chest without a class limit has required level 10 (the nearest are 8 and 12)."
+      }
+    },
+    {
+      "id": "item:random_gear.l10.g.cloth_legs",
+      "name": "Weaver's Trousers",
+      "icon": "INV_Pants_Cloth_01",
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "cloth",
+      "required_level": 10,
+      "item_level": 15,
       "raw": {
         "armor": 23,
         "intellect": 3,
-        "spirit": 1
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.cloth_legs",
-      "name": "Recruit's Cloth Trousers",
-      "icon": "INV_Pants_Cloth_01",
-      "quality": "common",
-      "slot_kind": "legs",
-      "armor_type": "cloth",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "armor": 19,
-        "intellect": 3,
-        "spirit": 1
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.cloth_hands",
-      "name": "Recruit's Cloth Gloves",
-      "icon": "INV_Gauntlets_Cloth_01",
-      "quality": "common",
-      "slot_kind": "hands",
-      "armor_type": "cloth",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "armor": 12,
-        "intellect": 1
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.leather_chest",
-      "name": "Recruit's Leather Jerkin",
-      "icon": "INV_Chest_Leather_01",
-      "quality": "common",
-      "slot_kind": "chest",
-      "armor_type": "leather",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "armor": 55,
-        "agi": 3,
         "sta": 1
       },
-      "sell_price_copper": 210,
+      "sell_price_copper": 150,
       "tags": [
         "random_gear"
       ],
       "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
+        "notes": "Stand-in (D3, task 2.3.6): No real cloth legs without a class limit have required level 10 (the nearest are 8 and 11)."
       }
     },
     {
-      "id": "item:random_gear.l10.w.leather_legs",
-      "name": "Recruit's Leather Breeches",
-      "icon": "INV_Pants_Leather_01",
-      "quality": "common",
-      "slot_kind": "legs",
-      "armor_type": "leather",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "armor": 46,
-        "agi": 3,
-        "sta": 1
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.leather_hands",
-      "name": "Recruit's Leather Gloves",
-      "icon": "INV_Gauntlets_Leather_01",
-      "quality": "common",
-      "slot_kind": "hands",
-      "armor_type": "leather",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "armor": 30,
-        "agi": 1
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.mail_chest",
-      "name": "Recruit's Mail Hauberk",
-      "icon": "INV_Chest_Chain_01",
-      "quality": "common",
-      "slot_kind": "chest",
-      "armor_type": "mail",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "armor": 125,
-        "str": 3,
-        "sta": 1
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.mail_legs",
-      "name": "Recruit's Mail Leggings",
-      "icon": "INV_Pants_Chain_01",
-      "quality": "common",
-      "slot_kind": "legs",
-      "armor_type": "mail",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "armor": 106,
-        "str": 3,
-        "sta": 1
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.mail_hands",
-      "name": "Recruit's Mail Gauntlets",
-      "icon": "INV_Gauntlets_Chain_01",
-      "quality": "common",
-      "slot_kind": "hands",
-      "armor_type": "mail",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "armor": 68,
-        "str": 1
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.staff",
-      "name": "Recruit's Staff",
-      "icon": "INV_Staff_08",
-      "quality": "common",
-      "slot_kind": "two_hand",
-      "armor_type": "none",
-      "weapon_type": "staff",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "dps_x100": 780,
-        "intellect": 6,
-        "spirit": 3
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.mace",
-      "name": "Recruit's Mace",
-      "icon": "INV_Mace_01",
-      "quality": "common",
-      "slot_kind": "one_hand",
-      "armor_type": "none",
-      "weapon_type": "mace",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "dps_x100": 600,
-        "str": 3,
-        "sta": 1
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.sword",
-      "name": "Recruit's Shortsword",
-      "icon": "INV_Sword_04",
-      "quality": "common",
-      "slot_kind": "one_hand",
-      "armor_type": "none",
-      "weapon_type": "sword",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "dps_x100": 600,
-        "agi": 3,
-        "sta": 1
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.dagger",
-      "name": "Recruit's Dirk",
-      "icon": "INV_Weapon_ShortBlade_01",
-      "quality": "common",
-      "slot_kind": "one_hand",
-      "armor_type": "none",
-      "weapon_type": "dagger",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "dps_x100": 570,
-        "intellect": 3,
-        "spirit": 1
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.greataxe",
-      "name": "Recruit's Greataxe",
-      "icon": "INV_Axe_09",
-      "quality": "common",
-      "slot_kind": "two_hand",
-      "armor_type": "none",
-      "weapon_type": "axe_2h",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "dps_x100": 780,
-        "str": 6,
-        "sta": 3
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.shield",
-      "name": "Recruit's Buckler",
-      "icon": "INV_Shield_04",
-      "quality": "common",
-      "slot_kind": "off_hand",
-      "armor_type": "shield",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "armor": 240,
-        "sta": 3
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.bow",
-      "name": "Recruit's Shortbow",
-      "icon": "INV_Weapon_Bow_01",
-      "quality": "common",
-      "slot_kind": "ranged",
-      "armor_type": "none",
-      "weapon_type": "bow",
-      "required_level": 10,
-      "item_level": 13,
-      "raw": {
-        "dps_x100": 540,
-        "agi": 3
-      },
-      "sell_price_copper": 210,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l10.w.wand",
-      "name": "Recruit's Wand",
+      "id": "item:random_gear.l10.g.wand",
+      "name": "Journeyman's Wand",
       "icon": "INV_Wand_01",
-      "quality": "common",
+      "quality": "uncommon",
       "slot_kind": "ranged",
       "armor_type": "none",
       "weapon_type": "wand",
       "required_level": 10,
-      "item_level": 13,
+      "item_level": 15,
       "raw": {
-        "dps_x100": 600,
-        "intellect": 3
+        "dps_x100": 1100
       },
-      "sell_price_copper": 210,
+      "sell_price_copper": 150,
       "tags": [
         "random_gear"
       ],
       "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
+        "notes": "Stand-in (D3, task 2.3.6): No real wand has required level 10 (the nearest are 9 and 12)."
       }
     },
     {
-      "id": "item:random_gear.l15.w.cloth_chest",
-      "name": "Militia Cloth Robe",
-      "icon": "INV_Chest_Cloth_01",
-      "quality": "common",
-      "slot_kind": "chest",
-      "armor_type": "cloth",
-      "required_level": 15,
-      "item_level": 18,
-      "raw": {
-        "armor": 30,
-        "intellect": 4,
-        "spirit": 2
-      },
-      "sell_price_copper": 310,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l15.w.cloth_legs",
-      "name": "Militia Cloth Trousers",
-      "icon": "INV_Pants_Cloth_01",
-      "quality": "common",
-      "slot_kind": "legs",
-      "armor_type": "cloth",
-      "required_level": 15,
-      "item_level": 18,
-      "raw": {
-        "armor": 25,
-        "intellect": 4,
-        "spirit": 2
-      },
-      "sell_price_copper": 310,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l15.w.cloth_hands",
-      "name": "Militia Cloth Gloves",
+      "id": "item:random_gear.l15.g.cloth_hands",
+      "name": "Weaver's Gloves",
       "icon": "INV_Gauntlets_Cloth_01",
-      "quality": "common",
+      "quality": "uncommon",
       "slot_kind": "hands",
       "armor_type": "cloth",
       "required_level": 15,
-      "item_level": 18,
+      "item_level": 20,
       "raw": {
-        "armor": 16,
-        "intellect": 2,
-        "spirit": 1
-      },
-      "sell_price_copper": 310,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l15.w.leather_chest",
-      "name": "Militia Leather Jerkin",
-      "icon": "INV_Chest_Leather_01",
-      "quality": "common",
-      "slot_kind": "chest",
-      "armor_type": "leather",
-      "required_level": 15,
-      "item_level": 18,
-      "raw": {
-        "armor": 72,
-        "agi": 4,
+        "armor": 21,
+        "intellect": 3,
         "sta": 2
       },
-      "sell_price_copper": 310,
+      "sell_price_copper": 300,
       "tags": [
         "random_gear"
       ],
       "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l15.w.leather_legs",
-      "name": "Militia Leather Breeches",
-      "icon": "INV_Pants_Leather_01",
-      "quality": "common",
-      "slot_kind": "legs",
-      "armor_type": "leather",
-      "required_level": 15,
-      "item_level": 18,
-      "raw": {
-        "armor": 61,
-        "agi": 4,
-        "sta": 2
-      },
-      "sell_price_copper": 310,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l15.w.leather_hands",
-      "name": "Militia Leather Gloves",
-      "icon": "INV_Gauntlets_Leather_01",
-      "quality": "common",
-      "slot_kind": "hands",
-      "armor_type": "leather",
-      "required_level": 15,
-      "item_level": 18,
-      "raw": {
-        "armor": 39,
-        "agi": 2,
-        "sta": 1
-      },
-      "sell_price_copper": 310,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l15.w.mail_chest",
-      "name": "Militia Mail Hauberk",
-      "icon": "INV_Chest_Chain_01",
-      "quality": "common",
-      "slot_kind": "chest",
-      "armor_type": "mail",
-      "required_level": 15,
-      "item_level": 18,
-      "raw": {
-        "armor": 165,
-        "str": 4,
-        "sta": 2
-      },
-      "sell_price_copper": 310,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l15.w.mail_legs",
-      "name": "Militia Mail Leggings",
-      "icon": "INV_Pants_Chain_01",
-      "quality": "common",
-      "slot_kind": "legs",
-      "armor_type": "mail",
-      "required_level": 15,
-      "item_level": 18,
-      "raw": {
-        "armor": 140,
-        "str": 4,
-        "sta": 2
-      },
-      "sell_price_copper": 310,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l15.w.mail_hands",
-      "name": "Militia Mail Gauntlets",
-      "icon": "INV_Gauntlets_Chain_01",
-      "quality": "common",
-      "slot_kind": "hands",
-      "armor_type": "mail",
-      "required_level": 15,
-      "item_level": 18,
-      "raw": {
-        "armor": 90,
-        "str": 2,
-        "sta": 1
-      },
-      "sell_price_copper": 310,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l15.w.staff",
-      "name": "Militia Staff",
-      "icon": "INV_Staff_08",
-      "quality": "common",
-      "slot_kind": "two_hand",
-      "armor_type": "none",
-      "weapon_type": "staff",
-      "required_level": 15,
-      "item_level": 18,
-      "raw": {
-        "dps_x100": 1007,
-        "intellect": 8,
-        "spirit": 4
-      },
-      "sell_price_copper": 310,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l15.w.mace",
-      "name": "Militia Mace",
-      "icon": "INV_Mace_01",
-      "quality": "common",
-      "slot_kind": "one_hand",
-      "armor_type": "none",
-      "weapon_type": "mace",
-      "required_level": 15,
-      "item_level": 18,
-      "raw": {
-        "dps_x100": 775,
-        "str": 4,
-        "sta": 2
-      },
-      "sell_price_copper": 310,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l15.w.sword",
-      "name": "Militia Shortsword",
-      "icon": "INV_Sword_04",
-      "quality": "common",
-      "slot_kind": "one_hand",
-      "armor_type": "none",
-      "weapon_type": "sword",
-      "required_level": 15,
-      "item_level": 18,
-      "raw": {
-        "dps_x100": 775,
-        "agi": 4,
-        "sta": 2
-      },
-      "sell_price_copper": 310,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
+        "notes": "Stand-in (D3, task 2.3.6): No real cloth hands without a class limit have required level 15 below Rare (the nearest are 14 and 17)."
       }
     },
     {
       "id": "item:random_gear.l15.w.dagger",
-      "name": "Militia Dirk",
+      "name": "Soldier's Dirk",
       "icon": "INV_Weapon_ShortBlade_01",
       "quality": "common",
       "slot_kind": "one_hand",
       "armor_type": "none",
       "weapon_type": "dagger",
       "required_level": 15,
-      "item_level": 18,
+      "item_level": 20,
       "raw": {
-        "dps_x100": 736,
-        "intellect": 4,
-        "spirit": 2
+        "dps_x100": 910
       },
-      "sell_price_copper": 310,
+      "sell_price_copper": 300,
       "tags": [
         "random_gear"
       ],
       "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l15.w.greataxe",
-      "name": "Militia Greataxe",
-      "icon": "INV_Axe_09",
-      "quality": "common",
-      "slot_kind": "two_hand",
-      "armor_type": "none",
-      "weapon_type": "axe_2h",
-      "required_level": 15,
-      "item_level": 18,
-      "raw": {
-        "dps_x100": 1007,
-        "str": 8,
-        "sta": 4
-      },
-      "sell_price_copper": 310,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l15.w.shield",
-      "name": "Militia Buckler",
-      "icon": "INV_Shield_04",
-      "quality": "common",
-      "slot_kind": "off_hand",
-      "armor_type": "shield",
-      "required_level": 15,
-      "item_level": 18,
-      "raw": {
-        "armor": 300,
-        "sta": 4
-      },
-      "sell_price_copper": 310,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
+        "notes": "Stand-in (D3, task 2.3.6): A rogue at level 15 has no real one-hander below Rare, so without this it would start with two Rares."
       }
     },
     {
       "id": "item:random_gear.l15.w.bow",
-      "name": "Militia Shortbow",
+      "name": "Soldier's Bow",
       "icon": "INV_Weapon_Bow_01",
       "quality": "common",
       "slot_kind": "ranged",
       "armor_type": "none",
       "weapon_type": "bow",
       "required_level": 15,
-      "item_level": 18,
+      "item_level": 20,
       "raw": {
-        "dps_x100": 697,
-        "agi": 4
+        "dps_x100": 710
       },
-      "sell_price_copper": 310,
+      "sell_price_copper": 300,
       "tags": [
         "random_gear"
       ],
       "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
+        "notes": "Stand-in (D3, task 2.3.6): No real bow, gun or crossbow without a class limit has required level 15 (the nearest are 14 and 16)."
       }
     },
     {
-      "id": "item:random_gear.l15.w.wand",
-      "name": "Militia Wand",
-      "icon": "INV_Wand_01",
-      "quality": "common",
-      "slot_kind": "ranged",
-      "armor_type": "none",
-      "weapon_type": "wand",
-      "required_level": 15,
-      "item_level": 18,
-      "raw": {
-        "dps_x100": 775,
-        "intellect": 4
-      },
-      "sell_price_copper": 310,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.cloth_chest",
-      "name": "Veteran's Cloth Robe",
-      "icon": "INV_Chest_Cloth_01",
-      "quality": "common",
-      "slot_kind": "chest",
-      "armor_type": "cloth",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "armor": 38,
-        "intellect": 5,
-        "spirit": 2
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.cloth_legs",
-      "name": "Veteran's Cloth Trousers",
-      "icon": "INV_Pants_Cloth_01",
-      "quality": "common",
-      "slot_kind": "legs",
-      "armor_type": "cloth",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "armor": 32,
-        "intellect": 5,
-        "spirit": 2
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.cloth_hands",
-      "name": "Veteran's Cloth Gloves",
+      "id": "item:random_gear.l20.g.cloth_hands",
+      "name": "Tailor's Gloves",
       "icon": "INV_Gauntlets_Cloth_01",
-      "quality": "common",
+      "quality": "uncommon",
       "slot_kind": "hands",
       "armor_type": "cloth",
       "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "armor": 20,
-        "intellect": 2,
-        "spirit": 1
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.leather_chest",
-      "name": "Veteran's Leather Jerkin",
-      "icon": "INV_Chest_Leather_01",
-      "quality": "common",
-      "slot_kind": "chest",
-      "armor_type": "leather",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "armor": 90,
-        "agi": 5,
-        "sta": 2
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.leather_legs",
-      "name": "Veteran's Leather Breeches",
-      "icon": "INV_Pants_Leather_01",
-      "quality": "common",
-      "slot_kind": "legs",
-      "armor_type": "leather",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "armor": 76,
-        "agi": 5,
-        "sta": 2
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.leather_hands",
-      "name": "Veteran's Leather Gloves",
-      "icon": "INV_Gauntlets_Leather_01",
-      "quality": "common",
-      "slot_kind": "hands",
-      "armor_type": "leather",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "armor": 49,
-        "agi": 2,
-        "sta": 1
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.mail_chest",
-      "name": "Veteran's Mail Hauberk",
-      "icon": "INV_Chest_Chain_01",
-      "quality": "common",
-      "slot_kind": "chest",
-      "armor_type": "mail",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "armor": 205,
-        "str": 5,
-        "sta": 2
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.mail_legs",
-      "name": "Veteran's Mail Leggings",
-      "icon": "INV_Pants_Chain_01",
-      "quality": "common",
-      "slot_kind": "legs",
-      "armor_type": "mail",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "armor": 174,
-        "str": 5,
-        "sta": 2
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.mail_hands",
-      "name": "Veteran's Mail Gauntlets",
-      "icon": "INV_Gauntlets_Chain_01",
-      "quality": "common",
-      "slot_kind": "hands",
-      "armor_type": "mail",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "armor": 112,
-        "str": 2,
-        "sta": 1
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.staff",
-      "name": "Veteran's Staff",
-      "icon": "INV_Staff_08",
-      "quality": "common",
-      "slot_kind": "two_hand",
-      "armor_type": "none",
-      "weapon_type": "staff",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "dps_x100": 1235,
-        "intellect": 10,
-        "spirit": 5
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.mace",
-      "name": "Veteran's Mace",
-      "icon": "INV_Mace_01",
-      "quality": "common",
-      "slot_kind": "one_hand",
-      "armor_type": "none",
-      "weapon_type": "mace",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "dps_x100": 950,
-        "str": 5,
-        "sta": 2
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.sword",
-      "name": "Veteran's Shortsword",
-      "icon": "INV_Sword_04",
-      "quality": "common",
-      "slot_kind": "one_hand",
-      "armor_type": "none",
-      "weapon_type": "sword",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "dps_x100": 950,
-        "agi": 5,
-        "sta": 2
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.dagger",
-      "name": "Veteran's Dirk",
-      "icon": "INV_Weapon_ShortBlade_01",
-      "quality": "common",
-      "slot_kind": "one_hand",
-      "armor_type": "none",
-      "weapon_type": "dagger",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "dps_x100": 902,
-        "intellect": 5,
-        "spirit": 2
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.greataxe",
-      "name": "Veteran's Greataxe",
-      "icon": "INV_Axe_09",
-      "quality": "common",
-      "slot_kind": "two_hand",
-      "armor_type": "none",
-      "weapon_type": "axe_2h",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "dps_x100": 1235,
-        "str": 10,
-        "sta": 5
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.shield",
-      "name": "Veteran's Buckler",
-      "icon": "INV_Shield_04",
-      "quality": "common",
-      "slot_kind": "off_hand",
-      "armor_type": "shield",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "armor": 360,
-        "sta": 5
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.bow",
-      "name": "Veteran's Shortbow",
-      "icon": "INV_Weapon_Bow_01",
-      "quality": "common",
-      "slot_kind": "ranged",
-      "armor_type": "none",
-      "weapon_type": "bow",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "dps_x100": 855,
-        "agi": 5
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l20.w.wand",
-      "name": "Veteran's Wand",
-      "icon": "INV_Wand_01",
-      "quality": "common",
-      "slot_kind": "ranged",
-      "armor_type": "none",
-      "weapon_type": "wand",
-      "required_level": 20,
-      "item_level": 23,
-      "raw": {
-        "dps_x100": 950,
-        "intellect": 5
-      },
-      "sell_price_copper": 410,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l25.w.cloth_chest",
-      "name": "Mercenary's Cloth Robe",
-      "icon": "INV_Chest_Cloth_01",
-      "quality": "common",
-      "slot_kind": "chest",
-      "armor_type": "cloth",
-      "required_level": 25,
-      "item_level": 28,
-      "raw": {
-        "armor": 45,
-        "intellect": 6,
-        "spirit": 3
-      },
-      "sell_price_copper": 510,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l25.w.cloth_legs",
-      "name": "Mercenary's Cloth Trousers",
-      "icon": "INV_Pants_Cloth_01",
-      "quality": "common",
-      "slot_kind": "legs",
-      "armor_type": "cloth",
-      "required_level": 25,
-      "item_level": 28,
-      "raw": {
-        "armor": 38,
-        "intellect": 6,
-        "spirit": 3
-      },
-      "sell_price_copper": 510,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l25.w.cloth_hands",
-      "name": "Mercenary's Cloth Gloves",
-      "icon": "INV_Gauntlets_Cloth_01",
-      "quality": "common",
-      "slot_kind": "hands",
-      "armor_type": "cloth",
-      "required_level": 25,
-      "item_level": 28,
+      "item_level": 25,
       "raw": {
         "armor": 24,
-        "intellect": 3,
-        "spirit": 1
-      },
-      "sell_price_copper": 510,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l25.w.leather_chest",
-      "name": "Mercenary's Leather Jerkin",
-      "icon": "INV_Chest_Leather_01",
-      "quality": "common",
-      "slot_kind": "chest",
-      "armor_type": "leather",
-      "required_level": 25,
-      "item_level": 28,
-      "raw": {
-        "armor": 107,
-        "agi": 6,
+        "intellect": 4,
         "sta": 3
       },
-      "sell_price_copper": 510,
+      "sell_price_copper": 500,
       "tags": [
         "random_gear"
       ],
       "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
+        "notes": "Stand-in (D3, task 2.3.6): No real cloth hands without a class limit have required level 20 (the nearest are 19 and 21)."
       }
     },
     {
-      "id": "item:random_gear.l25.w.leather_legs",
-      "name": "Mercenary's Leather Breeches",
-      "icon": "INV_Pants_Leather_01",
-      "quality": "common",
+      "id": "item:random_gear.l20.g.cloth_legs",
+      "name": "Tailor's Trousers",
+      "icon": "INV_Pants_Cloth_01",
+      "quality": "uncommon",
       "slot_kind": "legs",
-      "armor_type": "leather",
-      "required_level": 25,
-      "item_level": 28,
+      "armor_type": "cloth",
+      "required_level": 20,
+      "item_level": 25,
       "raw": {
-        "armor": 90,
-        "agi": 6,
-        "sta": 3
+        "armor": 33,
+        "intellect": 6,
+        "sta": 4
       },
-      "sell_price_copper": 510,
+      "sell_price_copper": 500,
       "tags": [
         "random_gear"
       ],
       "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
+        "notes": "Stand-in (D3, task 2.3.6): No real cloth legs without a class limit have required level 20 (the nearest are 17 and 21)."
       }
     },
     {
-      "id": "item:random_gear.l25.w.leather_hands",
-      "name": "Mercenary's Leather Gloves",
-      "icon": "INV_Gauntlets_Leather_01",
-      "quality": "common",
+      "id": "item:random_gear.l25.g.cloth_hands",
+      "name": "Tailor's Fine Gloves",
+      "icon": "INV_Gauntlets_Cloth_01",
+      "quality": "uncommon",
       "slot_kind": "hands",
-      "armor_type": "leather",
+      "armor_type": "cloth",
       "required_level": 25,
-      "item_level": 28,
+      "item_level": 30,
       "raw": {
-        "armor": 58,
-        "agi": 3,
-        "sta": 1
+        "armor": 27,
+        "intellect": 6,
+        "sta": 4
       },
-      "sell_price_copper": 510,
+      "sell_price_copper": 750,
       "tags": [
         "random_gear"
       ],
       "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
+        "notes": "Stand-in (D3, task 2.3.6): No real cloth hands without a class limit have required level 25 below Rare."
       }
     },
     {
-      "id": "item:random_gear.l25.w.mail_chest",
-      "name": "Mercenary's Mail Hauberk",
-      "icon": "INV_Chest_Chain_01",
-      "quality": "common",
-      "slot_kind": "chest",
-      "armor_type": "mail",
-      "required_level": 25,
-      "item_level": 28,
-      "raw": {
-        "armor": 245,
-        "str": 6,
-        "sta": 3
-      },
-      "sell_price_copper": 510,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l25.w.mail_legs",
-      "name": "Mercenary's Mail Leggings",
-      "icon": "INV_Pants_Chain_01",
-      "quality": "common",
-      "slot_kind": "legs",
-      "armor_type": "mail",
-      "required_level": 25,
-      "item_level": 28,
-      "raw": {
-        "armor": 208,
-        "str": 6,
-        "sta": 3
-      },
-      "sell_price_copper": 510,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l25.w.mail_hands",
-      "name": "Mercenary's Mail Gauntlets",
-      "icon": "INV_Gauntlets_Chain_01",
-      "quality": "common",
-      "slot_kind": "hands",
-      "armor_type": "mail",
-      "required_level": 25,
-      "item_level": 28,
-      "raw": {
-        "armor": 134,
-        "str": 3,
-        "sta": 1
-      },
-      "sell_price_copper": 510,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l25.w.staff",
-      "name": "Mercenary's Staff",
+      "id": "item:random_gear.l25.g.staff",
+      "name": "Veteran's Staff",
       "icon": "INV_Staff_08",
-      "quality": "common",
+      "quality": "uncommon",
       "slot_kind": "two_hand",
       "armor_type": "none",
       "weapon_type": "staff",
       "required_level": 25,
-      "item_level": 28,
+      "item_level": 30,
       "raw": {
-        "dps_x100": 1462,
-        "intellect": 12,
-        "spirit": 6
+        "dps_x100": 2050,
+        "intellect": 8,
+        "sta": 7
       },
-      "sell_price_copper": 510,
+      "sell_price_copper": 750,
       "tags": [
         "random_gear"
       ],
       "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
+        "notes": "Stand-in (D3, task 2.3.6): No real staff has required level 25, and heroes stop at 25."
       }
     },
     {
-      "id": "item:random_gear.l25.w.mace",
-      "name": "Mercenary's Mace",
-      "icon": "INV_Mace_01",
-      "quality": "common",
-      "slot_kind": "one_hand",
-      "armor_type": "none",
-      "weapon_type": "mace",
-      "required_level": 25,
-      "item_level": 28,
-      "raw": {
-        "dps_x100": 1125,
-        "str": 6,
-        "sta": 3
-      },
-      "sell_price_copper": 510,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l25.w.sword",
-      "name": "Mercenary's Shortsword",
-      "icon": "INV_Sword_04",
-      "quality": "common",
-      "slot_kind": "one_hand",
-      "armor_type": "none",
-      "weapon_type": "sword",
-      "required_level": 25,
-      "item_level": 28,
-      "raw": {
-        "dps_x100": 1125,
-        "agi": 6,
-        "sta": 3
-      },
-      "sell_price_copper": 510,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l25.w.dagger",
-      "name": "Mercenary's Dirk",
+      "id": "item:random_gear.l25.g.dagger",
+      "name": "Veteran's Dirk",
       "icon": "INV_Weapon_ShortBlade_01",
-      "quality": "common",
+      "quality": "uncommon",
       "slot_kind": "one_hand",
       "armor_type": "none",
       "weapon_type": "dagger",
       "required_level": 25,
-      "item_level": 28,
+      "item_level": 30,
       "raw": {
-        "dps_x100": 1068,
-        "intellect": 6,
-        "spirit": 3
+        "dps_x100": 1580,
+        "agi": 4,
+        "sta": 2
       },
-      "sell_price_copper": 510,
+      "sell_price_copper": 750,
       "tags": [
         "random_gear"
       ],
       "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
+        "notes": "Stand-in (D3, task 2.3.6): No real dagger or sword below Rare has required level 25, and a rogue needs both hands filled."
       }
     },
     {
-      "id": "item:random_gear.l25.w.greataxe",
-      "name": "Mercenary's Greataxe",
-      "icon": "INV_Axe_09",
-      "quality": "common",
-      "slot_kind": "two_hand",
-      "armor_type": "none",
-      "weapon_type": "axe_2h",
-      "required_level": 25,
-      "item_level": 28,
-      "raw": {
-        "dps_x100": 1462,
-        "str": 12,
-        "sta": 6
-      },
-      "sell_price_copper": 510,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l25.w.shield",
-      "name": "Mercenary's Buckler",
-      "icon": "INV_Shield_04",
-      "quality": "common",
-      "slot_kind": "off_hand",
-      "armor_type": "shield",
-      "required_level": 25,
-      "item_level": 28,
-      "raw": {
-        "armor": 420,
-        "sta": 6
-      },
-      "sell_price_copper": 510,
-      "tags": [
-        "random_gear"
-      ],
-      "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
-      }
-    },
-    {
-      "id": "item:random_gear.l25.w.bow",
-      "name": "Mercenary's Shortbow",
+      "id": "item:random_gear.l25.g.bow",
+      "name": "Veteran's Bow",
       "icon": "INV_Weapon_Bow_01",
-      "quality": "common",
+      "quality": "uncommon",
       "slot_kind": "ranged",
       "armor_type": "none",
       "weapon_type": "bow",
       "required_level": 25,
-      "item_level": 28,
+      "item_level": 30,
       "raw": {
-        "dps_x100": 1012,
-        "agi": 6
+        "dps_x100": 1240
       },
-      "sell_price_copper": 510,
+      "sell_price_copper": 750,
       "tags": [
         "random_gear"
       ],
       "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
+        "notes": "Stand-in (D3, task 2.3.6): No real bow, gun or crossbow has required level 25, and heroes stop at 25."
       }
     },
     {
-      "id": "item:random_gear.l25.w.wand",
-      "name": "Mercenary's Wand",
+      "id": "item:random_gear.l25.g.wand",
+      "name": "Veteran's Wand",
       "icon": "INV_Wand_01",
-      "quality": "common",
+      "quality": "uncommon",
       "slot_kind": "ranged",
       "armor_type": "none",
       "weapon_type": "wand",
       "required_level": 25,
-      "item_level": 28,
+      "item_level": 30,
       "raw": {
-        "dps_x100": 1125,
-        "intellect": 6
+        "dps_x100": 2400
       },
-      "sell_price_copper": 510,
+      "sell_price_copper": 750,
       "tags": [
         "random_gear"
       ],
       "source": {
-        "notes": "Placeholder random_gear stand-in (task 1.1.10, spec 08 §3.6); the Phase 2 vmangos export replaces it."
+        "notes": "Stand-in (D3, task 2.3.6): No real wand has required level 25, and heroes stop at 25."
       }
     }
   ]

@@ -597,14 +597,14 @@ fn healers_heal_the_low_dps_not_the_full_tank() {
 }
 
 // [COMBAT-071] Task 1.10.6 (a): the emergency heal goes to the ally lowest
-// by HP ratio (`lowest_hp_ally_bp`), the tank at 30 %, not to a cloth
+// by HP ratio (`lowest_hp_ally_bp`), the tank at 34 %, not to a cloth
 // ally with less HP left who is above the threshold. Swiftmend fires
 // here, since the tank itself is low.
 #[test]
 fn emergency_heals_go_to_the_lowest_ratio_ally() {
     for healer in HEALERS {
         let mut w = healer_world(healer);
-        let tank_hp = w.unit(TANK.0).hp_max() * 3000 / 10_000;
+        let tank_hp = w.unit(TANK.0).hp_max() * 3400 / 10_000;
         set_hp(&mut w, TANK, tank_hp);
         let mage_max = w.unit(MAGE.0).hp_max();
         let mage_hp = tank_hp - 1;

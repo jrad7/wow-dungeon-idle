@@ -804,8 +804,8 @@ fn every_band_and_starter_slot_has_random_gear() {
 }
 
 // [V1-007] Spec 13 §4.4: RFC's clear chest draws from a reference table of the boss
-// drops plus green world drops of ilvl 15–20; every such `random_gear`
-// green is in it. Task 1.1.10.
+// drops plus green world drops of ilvl 15–20; every such real `random_gear`
+// green is in it, and a stand-in is no world drop. Tasks 1.1.10, 2.3.6.
 #[test]
 fn rfc_chest_references_the_world_drop_greens() {
     let db = base();
@@ -835,6 +835,7 @@ fn rfc_chest_references_the_world_drop_greens() {
             i.quality == Quality::Uncommon
                 && (15..=20).contains(&i.item_level)
                 && i.tags.iter().any(|t| t == "random_gear")
+                && i.source.as_ref().is_some_and(|s| s.vmangos_entry.is_some())
         })
         .map(|i| i.id.as_str())
         .collect();
@@ -846,41 +847,40 @@ fn rfc_chest_references_the_world_drop_greens() {
     assert_eq!(unreferenced, Vec::<&str>::new());
 }
 
-// [PROG-042] Spec 08 §3.6 picks starter gear by score, so the placeholder
-// pool must not let one weapon kind win on a bigger stat budget: within a
-// band, quality and slot kind, every `random_gear` item carries the same
-// primary-stat total (str + agi + sta + int + spi). Otherwise every combat
-// Rogue starts with Strength maces over Agility swords. Review of 1.1.10.
+// [PROG-042] Task 2.3.6, D3: the gear pools are real items. An authored item in
+// `random_gear` or `bracket_blue` is a stand-in, and says why no real item fits; an
+// exported one carries its entry and no such note.
 #[test]
-fn random_gear_items_of_one_tier_and_slot_kind_share_a_stat_budget() {
+fn every_gear_pool_item_is_real_or_a_stand_in_with_a_reason() {
     let db = base();
-    let mut budgets: BTreeMap<String, BTreeSet<(i32, String)>> = BTreeMap::new();
+    let set = &db.tuning().gear_presets.sets["bracket_blue"].items;
+    let mut stand_ins = 0;
+    let mut real = 0;
+    let mut wrong = Vec::new();
     for (_, i) in db.table::<kind::Item>().iter() {
-        if !i.tags.iter().any(|t| t == "random_gear") {
+        let in_pool = i.tags.iter().any(|t| t == "random_gear") || set.contains(&i.id);
+        if !in_pool {
             continue;
         }
-        let r = &i.raw;
-        let points = r.str + r.agi + r.sta + r.intellect + r.spirit;
-        budgets
-            .entry(format!(
-                "{} {:?} {:?}",
-                i.required_level, i.quality, i.slot_kind
-            ))
-            .or_default()
-            .insert((points, i.id.as_str().to_owned()));
+        let source = i.source.as_ref();
+        if source.and_then(|s| s.vmangos_entry).is_some() {
+            real += 1;
+            continue;
+        }
+        stand_ins += 1;
+        let reason = source.and_then(|s| s.notes.as_deref());
+        if !reason.is_some_and(|n| n.starts_with("Stand-in (D3, task 2.3.6): ")) {
+            wrong.push(i.id.as_str());
+        }
     }
-    let uneven: Vec<_> = budgets
-        .iter()
-        .filter(|(_, items)| items.iter().map(|(p, _)| p).collect::<BTreeSet<_>>().len() > 1)
-        .collect();
-    assert!(uneven.is_empty(), "{uneven:#?}");
+    assert_eq!(wrong, Vec::<&str>::new());
+    assert!(real > stand_ins * 5, "{real} real, {stand_ins} stand-ins");
 }
 
 // [PROG-021] Spec 08 §3.4 checks `armor_type` against the class's
 // proficiency, and spec 09 §6 maps item class/subclass to it: a 1.12 cloak
-// is Armor/Cloth (class 4, subclass 1). The placeholder items the vmangos
-// export replaces must say `cloth` too, as every other cloak does.
-// Review of 1.9.6 (the `bracket_blue` cloaks said `none`).
+// is Armor/Cloth (class 4, subclass 1). Every cloak must say `cloth`, authored
+// or exported. Review of 1.9.6 (the `bracket_blue` cloaks said `none`).
 #[test]
 fn every_cloak_is_cloth() {
     let db = base();

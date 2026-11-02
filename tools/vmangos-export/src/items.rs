@@ -4,8 +4,8 @@
 //!
 //! The walk follows each kit creature's `loot_id` through its references
 //! ([`crate::loot`]). An item goes in the first of RFC, WC, DM that reaches or lists it, so ids never collide. `raw`
-//! is [`crate::item_stats`]'s. `icon` comes from `item_display_info` (spec 09 §6). The
-//! fields keep spec 08 §4.3's order.
+//! is [`crate::item_stats`]'s. `icon` comes from `item_display_info` (spec 09 §6). `tags`
+//! come from `item_tags.json` (ADR-0045). The fields keep spec 08 §4.3's order.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -15,7 +15,7 @@ use idle_content::progression::{ArmorType, Quality, SlotKind, WeaponType};
 
 use crate::creatures::{name_of, slug_of};
 use crate::dump::{Dump, Row};
-use crate::inputs::{EquipSpells, Inputs};
+use crate::inputs::{EquipSpells, Inputs, ItemTags};
 use crate::item_stats::{item_stats, raw_json};
 use crate::json::Json;
 use crate::loot::LootTables;
@@ -124,7 +124,7 @@ pub fn add_to_plan(
                 continue;
             }
             placed.insert(entry);
-            let item = read_item(*row, &icons, &inputs.equip_spells)
+            let item = read_item(*row, &icons, &inputs.equip_spells, &inputs.item_tags)
                 .with_context(|| format!("item entry {entry}"))?;
             if let Some(other) = entry_of_id.insert(item.id.clone(), entry) {
                 bail!("entries {other} and {entry} are both {}", item.id);
@@ -158,10 +158,18 @@ pub fn add_to_plan(
             plan.add(Section::Items, dungeon, item.json)?;
         }
     }
-    Ok(entry_of_id
+    let ids: BTreeMap<i64, ItemId> = entry_of_id
         .into_iter()
         .map(|(id, entry)| (entry, id))
-        .collect())
+        .collect();
+    // Tags on an item no table reaches and no line lists would be lost without a word.
+    for entry in inputs.item_tags.by_item.keys() {
+        ensure!(
+            ids.contains_key(entry),
+            "item_tags.json: item {entry} is not exported"
+        );
+    }
+    Ok(ids)
 }
 
 /// Icon names by display id. The table declares no key, so a repeated id is an error
@@ -314,6 +322,7 @@ fn read_item(
     row: Row<'_>,
     icons: &BTreeMap<i64, &str>,
     equip_spells: &EquipSpells,
+    item_tags: &ItemTags,
 ) -> Result<Item> {
     let name = row
         .text("name")?
@@ -321,6 +330,7 @@ fn read_item(
         .to_owned();
     let id = ItemId::new(&format!("item:{}", slug_of(&name)))
         .with_context(|| format!("no id can be made from the name {name:?}"))?;
+    let entry = row.int("entry")?;
     let inventory_type = row.int("inventory_type")?;
     let slot = slot_kind(inventory_type)
         .ok_or_else(|| anyhow!("inventory_type {inventory_type} has no slot"))?;
@@ -369,11 +379,15 @@ fn read_item(
         ),
         // Every exported item has a slot, and equipment never stacks (spec 08 §4.6).
         ("max_stack", Json::Int(1)),
-        (
-            "source",
-            Json::object([("vmangos_entry", bounded(row, "entry", i64::from(u32::MAX))?)]),
-        ),
     ]);
+    if let Some(row) = item_tags.by_item.get(&entry) {
+        let tags = row.tags.iter().map(|tag| Json::str(tag.as_str())).collect();
+        fields.push(("tags", Json::Array(tags)));
+    }
+    fields.extend([(
+        "source",
+        Json::object([("vmangos_entry", bounded(row, "entry", i64::from(u32::MAX))?)]),
+    )]);
     Ok(Item {
         id,
         json: Json::Object(

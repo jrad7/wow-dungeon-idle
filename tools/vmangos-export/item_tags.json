@@ -1,0 +1,730 @@
+{
+  "by_item": {
+    "85": {
+      "notes": "Dirty Leather Vest: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "193": {
+      "notes": "Tattered Cloth Vest: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "194": {
+      "notes": "Tattered Cloth Pants: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "200": {
+      "notes": "Thick Cloth Vest: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "201": {
+      "notes": "Thick Cloth Pants: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "203": {
+      "notes": "Thick Cloth Gloves: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "209": {
+      "notes": "Dirty Leather Pants: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "236": {
+      "notes": "Cured Leather Armor: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "237": {
+      "notes": "Cured Leather Pants: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "239": {
+      "notes": "Cured Leather Gloves: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "285": {
+      "notes": "Scalemail Vest: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "286": {
+      "notes": "Scalemail Pants: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "711": {
+      "notes": "Tattered Cloth Gloves: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "714": {
+      "notes": "Dirty Leather Gloves: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "718": {
+      "notes": "Scalemail Gloves: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "837": {
+      "notes": "Heavy Weave Armor: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "838": {
+      "notes": "Heavy Weave Pants: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "839": {
+      "notes": "Heavy Weave Gloves: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "844": {
+      "notes": "Tanned Leather Gloves: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "845": {
+      "notes": "Tanned Leather Pants: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "846": {
+      "notes": "Tanned Leather Jerkin: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "847": {
+      "notes": "Chainmail Armor: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "848": {
+      "notes": "Chainmail Pants: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "850": {
+      "notes": "Chainmail Gloves: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "851": {
+      "notes": "Cutlass: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "853": {
+      "notes": "Hatchet: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "854": {
+      "notes": "Quarter Staff: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "914": {
+      "notes": "Large Ogre Chain Armor: band 25-29, real green, as vanilla has no white at required level 25 and heroes stop at 25",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "922": {
+      "notes": "Dacian Falx: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "923": {
+      "notes": "Longsword: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "924": {
+      "notes": "Maul: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "925": {
+      "notes": "Flail: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "926": {
+      "notes": "Battle Axe: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "928": {
+      "notes": "Long Staff: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "1194": {
+      "notes": "Bastard Sword: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "1197": {
+      "notes": "Giant Mace: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "1198": {
+      "notes": "Claymore: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "1200": {
+      "notes": "Large Wooden Shield: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "1202": {
+      "notes": "Wall Shield: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "1211": {
+      "notes": "Gnoll War Harness: band 10-14, real green at the band floor, where no white has required level 10",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "1220": {
+      "notes": "Lupine Axe: band 15-19, world-drop green, the upgrade tier",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "1296": {
+      "notes": "Blackrock Mace: band 15-19, world-drop green, the upgrade tier",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "1300": {
+      "notes": "Lesser Staff of the Spire: band 15-19, world-drop green, the upgrade tier",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "1925": {
+      "notes": "Defias Rapier: band 10-14, world-drop green, the upgrade tier and the RFC chest pool",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "1926": {
+      "notes": "Weighted Sap: band 10-14, real green at the band floor, where no white has required level 10",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "1928": {
+      "notes": "Defias Mage Staff: band 10-14, world-drop green, the upgrade tier and the RFC chest pool",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2024": {
+      "notes": "Espadon: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2025": {
+      "notes": "Bearded Axe: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2026": {
+      "notes": "Rock Hammer: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2028": {
+      "notes": "Hammer: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2029": {
+      "notes": "Cleaver: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2030": {
+      "notes": "Gnarled Staff: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2034": {
+      "notes": "Scholarly Robes: band 20-24, real green at the band floor, where no white has required level 20",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2035": {
+      "notes": "Sword of the Night Sky: band 15-19, world-drop green, the upgrade tier",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2084": {
+      "notes": "Darksteel Bastard Sword: band 25-29, real green, as vanilla has no white at required level 25 and heroes stop at 25",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2130": {
+      "notes": "Club: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2131": {
+      "notes": "Shortsword: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2132": {
+      "notes": "Short Staff: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2134": {
+      "notes": "Hand Axe: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2139": {
+      "notes": "Dirk: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2141": {
+      "notes": "Cuirboulli Vest: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2145": {
+      "notes": "Cuirboulli Gloves: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2146": {
+      "notes": "Cuirboulli Pants: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2151": {
+      "notes": "Polished Scale Gloves: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2152": {
+      "notes": "Polished Scale Leggings: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2153": {
+      "notes": "Polished Scale Vest: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2158": {
+      "notes": "Padded Gloves: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2159": {
+      "notes": "Padded Pants: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2160": {
+      "notes": "Padded Armor: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2166": {
+      "notes": "Foreman's Leggings: band 15-19, real green at the band floor, where no white has required level 15",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2167": {
+      "notes": "Foreman's Gloves: band 15-19, real green at the band floor, where no white has required level 15",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2203": {
+      "notes": "Brashclaw's Chopper: band 10-14, world-drop green, the upgrade tier and the RFC chest pool",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2207": {
+      "notes": "Jambiya: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2209": {
+      "notes": "Kris: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2234": {
+      "notes": "Nightwalker Armor: band 25-29, real green, as vanilla has no white at required level 25 and heroes stop at 25",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2379": {
+      "notes": "Tarnished Chain Vest: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2381": {
+      "notes": "Tarnished Chain Leggings: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2385": {
+      "notes": "Tarnished Chain Gloves: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2445": {
+      "notes": "Large Metal Shield: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2446": {
+      "notes": "Kite Shield: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2479": {
+      "notes": "Broad Axe: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2480": {
+      "notes": "Large Club: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2504": {
+      "notes": "Worn Shortbow: band 1-9, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2507": {
+      "notes": "Laminated Recurve Bow: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2969": {
+      "notes": "Spellbinder Vest: band 10-14, world-drop green, the upgrade tier and the RFC chest pool",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2973": {
+      "notes": "Hunting Tunic: band 10-14, world-drop green, the upgrade tier and the RFC chest pool",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2976": {
+      "notes": "Hunting Gloves: band 10-14, real green at the band floor, where no white has required level 10",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2977": {
+      "notes": "Veteran Armor: band 10-14, world-drop green, the upgrade tier and the RFC chest pool",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2978": {
+      "notes": "Veteran Leggings: band 10-14, real green at the band floor, where no white has required level 10",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2980": {
+      "notes": "Veteran Gloves: band 10-14, real green at the band floor, where no white has required level 10",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2982": {
+      "notes": "Seer's Pants: band 15-19, real green at the band floor, where no white has required level 15",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2985": {
+      "notes": "Inscribed Leather Breastplate: band 15-19, world-drop green, the upgrade tier",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2986": {
+      "notes": "Inscribed Leather Pants: band 15-19, real green at the band floor, where no white has required level 15",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2989": {
+      "notes": "Burnished Tunic: band 15-19, world-drop green, the upgrade tier",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2992": {
+      "notes": "Burnished Gloves: band 15-19, real green at the band floor, where no white has required level 15",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "3026": {
+      "notes": "Reinforced Bow: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "3027": {
+      "notes": "Heavy Recurve Bow: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "3036": {
+      "notes": "Heavy Shortbow: band 10-14, real green at the band floor, where no white has required level 10",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "3058": {
+      "notes": "Forest Leather Gloves: band 20-24, real green at the band floor, where no white has required level 20",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "3651": {
+      "notes": "Veteran Shield: band 10-14, real green at the band floor, where no white has required level 10",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4037": {
+      "notes": "Silver-thread Pants: band 25-29, real green, as vanilla has no white at required level 25 and heroes stop at 25",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4064": {
+      "notes": "Emblazoned Buckler: band 25-29, real green, as vanilla has no white at required level 25 and heroes stop at 25",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4072": {
+      "notes": "Glimmering Mail Gauntlets: band 25-29, real green, as vanilla has no white at required level 25 and heroes stop at 25",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4576": {
+      "notes": "Light Bow: band 15-19, world-drop green, the upgrade tier",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4768": {
+      "notes": "Adept's Gloves: band 10-14, real green at the band floor, where no white has required level 10",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4781": {
+      "notes": "Whispering Vest: band 15-19, real green at the band floor, where no white has required level 15",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4820": {
+      "notes": "Guardian Buckler: band 20-24, real green at the band floor, where no white has required level 20",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "5112": {
+      "notes": "Ritual Blade: band 10-14, world-drop green, the upgrade tier and the RFC chest pool",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "5207": {
+      "notes": "Opaque Wand: band 15-19, world-drop green, the upgrade tier",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "5208": {
+      "notes": "Smoldering Wand: band 15-19, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "5210": {
+      "notes": "Burning Wand: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "5212": {
+      "notes": "Blazing Wand: band 10-14, world-drop green, the upgrade tier and the RFC chest pool",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "6195": {
+      "notes": "Wax-polished Armor: band 10-14, real green at the band floor, where no white has required level 10",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "6206": {
+      "notes": "Rock Chipper: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "6333": {
+      "notes": "Spikelash Dagger: band 15-19, world-drop green, the upgrade tier",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "6386": {
+      "notes": "Glimmering Mail Legguards: band 25-29, real green, as vanilla has no white at required level 25 and heroes stop at 25",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "14729": {
+      "notes": "War Paint Shield: band 15-19, real green at the band floor, where no white has required level 15",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "14748": {
+      "notes": "Hulking Leggings: band 20-24, real green at the band floor, where no white has required level 20",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "15810": {
+      "notes": "Short Spear: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "15903": {
+      "notes": "Right-Handed Claw: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "15907": {
+      "notes": "Left-Handed Claw: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    }
+  }
+}

@@ -122,24 +122,29 @@ fn conversion_item_rates() {
 #[test]
 fn ranged_slot_dps_feeds_ap_only_for_a_ranged_basic_attack() {
     let db = content();
-    let bow = db
-        .by_id(&ItemId::new("item:bracket_blue.l17.bow").unwrap())
-        .unwrap();
-    assert_eq!((bow.raw.dps_x100, bow.raw.agi), (945, 9));
+    let bow = db.by_id(&ItemId::new("item:ranger_bow").unwrap()).unwrap();
+    assert_eq!((bow.raw.dps_x100, bow.raw.agi), (1259, 1));
     let ap = |id: &str| gear(&db, spec(&db, id), [bow]).attack_power;
     assert_eq!(
         ap("spec:hunter.marksmanship"),
-        9 + 132,
-        "Agi + 945 * 1400 / 10000"
+        1 + 176,
+        "Agi + 1259 * 1400 / 10000"
     );
-    assert_eq!(ap("spec:rogue.combat"), 9, "the Agi only");
+    assert_eq!(ap("spec:rogue.combat"), 1, "the Agi only");
     assert_eq!(
         ap("spec:warrior.protection"),
         0,
         "melee_str has no agi_to_ap"
     );
+    let agile = idle_content::progression::ItemDef {
+        raw: idle_content::progression::RawWowStats {
+            agi: 9,
+            ..bow.raw.clone()
+        },
+        ..bow.clone()
+    };
     assert_eq!(
-        gear(&db, spec(&db, "spec:warrior.protection"), [bow]).crit_bp,
+        gear(&db, spec(&db, "spec:warrior.protection"), [&agile]).crit_bp,
         2,
         "the bow's other stats still count: 9 Agi * 25 / 100"
     );
@@ -215,9 +220,7 @@ fn a_spec_override_decides_whether_the_basic_attack_is_ranged() {
         !basic_attack_is_ranged(&db, balance),
         "no override: the class's melee strike"
     );
-    let bow = db
-        .by_id(&ItemId::new("item:bracket_blue.l17.bow").unwrap())
-        .unwrap();
+    let bow = db.by_id(&ItemId::new("item:ranger_bow").unwrap()).unwrap();
     assert_eq!(
         gear(&db, feral, [bow]).attack_power,
         convert_item(
@@ -227,7 +230,7 @@ fn a_spec_override_decides_whether_the_basic_attack_is_ranged() {
             false
         )
         .attack_power
-            + 132,
+            + 176,
         "945 * 1400 / 10000 on top of the bow's Agility"
     );
 }

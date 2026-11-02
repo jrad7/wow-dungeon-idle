@@ -97,6 +97,32 @@ impl EquipSpells {
     }
 }
 
+/// The tags one item takes from `item_tags.json` (ADR-0045); `notes` says why it has them.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ItemTag {
+    pub notes: String,
+    pub tags: Vec<String>,
+}
+
+/// `item_tags.json`: tags by `item_template` entry, merged into the exported `ItemDef`
+/// (ADR-0045, [CONTENT-031]). A row with no tag is an error, and so is one for an item
+/// the export does not write, since either would only look like it did something.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ItemTags {
+    pub by_item: BTreeMap<i64, ItemTag>,
+}
+
+impl ItemTags {
+    fn checked(self) -> Result<Self> {
+        for (entry, row) in &self.by_item {
+            ensure!(!row.tags.is_empty(), "item {entry} has no tags");
+        }
+        Ok(self)
+    }
+}
+
 /// One line of `extra_items.txt` ([CONTENT-033]): an item to export though no loot table
 /// may reach it. It names a dungeon because no table places it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -141,12 +167,13 @@ pub struct Inputs {
     pub basic_attacks: BasicAttacks,
     pub equip_spells: EquipSpells,
     pub extra_items: Vec<ExtraItem>,
+    pub item_tags: ItemTags,
     pub conversion: CreatureConversion,
 }
 
 impl Inputs {
-    /// Reads `creature_kits.json`, `basic_attacks.json`, `equip_spell_stats.json` and
-    /// `extra_items.txt` from `dir`.
+    /// Reads `creature_kits.json`, `basic_attacks.json`, `equip_spell_stats.json`,
+    /// `extra_items.txt` and `item_tags.json` from `dir`.
     pub fn read(dir: &Path, conversion: CreatureConversion) -> Result<Self> {
         let kits_path = dir.join("creature_kits.json");
         let kits = read_json::<KitsFile>(&kits_path)?;
@@ -155,6 +182,8 @@ impl Inputs {
         let extra_path = dir.join("extra_items.txt");
         let extra_text = std::fs::read_to_string(&extra_path)
             .with_context(|| format!("reading {}", extra_path.display()))?;
+        let tags_path = dir.join("item_tags.json");
+        let item_tags: ItemTags = read_json(&tags_path)?;
         Ok(Self {
             kits: kits.creatures,
             basic_attacks: read_json(&dir.join("basic_attacks.json"))?,
@@ -163,6 +192,9 @@ impl Inputs {
                 .with_context(|| format!("in {}", equip_path.display()))?,
             extra_items: parse_extra_items(&extra_text)
                 .with_context(|| format!("in {}", extra_path.display()))?,
+            item_tags: item_tags
+                .checked()
+                .with_context(|| format!("in {}", tags_path.display()))?,
             conversion,
         })
     }
@@ -241,6 +273,29 @@ mod tests {
             let error = parse_extra_items(text).unwrap_err();
             assert!(format!("{error:#}").contains(expected), "{text}: {error:#}");
         }
+    }
+
+    fn tags(text: &str) -> anyhow::Result<ItemTags> {
+        serde_json::from_str::<ItemTags>(text)?.checked()
+    }
+
+    // ADR-0045: a row needs its reason and at least one tag.
+    #[test]
+    fn an_item_tag_row_needs_a_note_and_a_tag() {
+        let good = r#"{ "by_item": { "7": { "notes": "x", "tags": ["random_gear"] } } }"#;
+        assert_eq!(tags(good).unwrap().by_item[&7].tags, ["random_gear"]);
+
+        let error = tags(&good.replace("\"random_gear\"", "")).unwrap_err();
+        assert!(error.to_string().contains("item 7 has no tags"));
+        assert!(tags(&good.replace("\"notes\": \"x\", ", "")).is_err());
+        assert!(
+            tags(&good.replace("notes", "reason")).is_err(),
+            "no such field"
+        );
+        assert!(
+            tags(&good.replace("\"7\"", "\"seven\"")).is_err(),
+            "not an entry"
+        );
     }
 
     fn equip(text: &str) -> anyhow::Result<EquipSpells> {

@@ -13,9 +13,7 @@
       "raw": {
         "intellect": 2
       },
-      "tags": [
-        "random_gear"
-      ]
+      "tags": []
     },
     {
       "id": "item:test.cloth_robe_green",
@@ -30,9 +28,7 @@
         "intellect": 5,
         "sta": 2
       },
-      "tags": [
-        "random_gear"
-      ]
+      "tags": []
     },
     {
       "id": "item:test.cloth_robe_blue",
@@ -47,9 +43,7 @@
         "intellect": 8,
         "sta": 4
       },
-      "tags": [
-        "random_gear"
-      ]
+      "tags": []
     },
     {
       "id": "item:test.mail_hauberk",
@@ -64,9 +58,7 @@
         "armor": 120,
         "sta": 2
       },
-      "tags": [
-        "random_gear"
-      ]
+      "tags": []
     },
     {
       "id": "item:test.cloth_pants",
@@ -80,9 +72,7 @@
       "raw": {
         "intellect": 2
       },
-      "tags": [
-        "random_gear"
-      ]
+      "tags": []
     },
     {
       "id": "item:test.cloth_pants_late",
@@ -96,9 +86,7 @@
       "raw": {
         "intellect": 9
       },
-      "tags": [
-        "random_gear"
-      ]
+      "tags": []
     },
     {
       "id": "item:test.staff",
@@ -113,9 +101,7 @@
         "dps_x100": 800,
         "intellect": 3
       },
-      "tags": [
-        "random_gear"
-      ],
+      "tags": [],
       "weapon_type": "staff"
     },
     {
@@ -130,9 +116,7 @@
       "raw": {
         "dps_x100": 500
       },
-      "tags": [
-        "random_gear"
-      ],
+      "tags": [],
       "weapon_type": "dagger"
     },
     {
@@ -147,9 +131,7 @@
       "raw": {
         "dps_x100": 900
       },
-      "tags": [
-        "random_gear"
-      ],
+      "tags": [],
       "weapon_type": "wand"
     },
     {
@@ -165,9 +147,7 @@
         "dps_x100": 600,
         "str": 2
       },
-      "tags": [
-        "random_gear"
-      ],
+      "tags": [],
       "weapon_type": "axe"
     },
     {
@@ -197,9 +177,7 @@
         "armor": 250,
         "sta": 1
       },
-      "tags": [
-        "random_gear"
-      ],
+      "tags": [],
       "notes": "Random gear shield: a starter kit weighs one hand + shield against a two-hander (task 1.6.4)."
     },
     {
@@ -269,6 +247,193 @@
       "quality": "common",
       "required_level": 10,
       "item_level": 13
+    },
+    {
+      "id": "item:test.s.cloth_robe",
+      "name": "Plain Robe",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "common",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 26,
+      "item_level": 14,
+      "raw": {
+        "intellect": 2
+      },
+      "tags": [
+        "random_gear"
+      ]
+    },
+    {
+      "id": "item:test.s.cloth_robe_green",
+      "name": "Green Robe",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 27,
+      "item_level": 16,
+      "raw": {
+        "intellect": 5,
+        "sta": 2
+      },
+      "tags": [
+        "random_gear"
+      ]
+    },
+    {
+      "id": "item:test.s.cloth_robe_blue",
+      "name": "Blue Robe",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 28,
+      "item_level": 18,
+      "raw": {
+        "intellect": 8,
+        "sta": 4
+      },
+      "tags": [
+        "random_gear"
+      ]
+    },
+    {
+      "id": "item:test.s.mail_hauberk",
+      "name": "Plain Hauberk",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "common",
+      "slot_kind": "chest",
+      "armor_type": "mail",
+      "required_level": 26,
+      "item_level": 14,
+      "raw": {
+        "armor": 120,
+        "sta": 2
+      },
+      "tags": [
+        "random_gear"
+      ]
+    },
+    {
+      "id": "item:test.s.cloth_pants",
+      "name": "Plain Pants",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "common",
+      "slot_kind": "legs",
+      "armor_type": "cloth",
+      "required_level": 26,
+      "item_level": 13,
+      "raw": {
+        "intellect": 2
+      },
+      "tags": [
+        "random_gear"
+      ]
+    },
+    {
+      "id": "item:test.s.cloth_pants_late",
+      "name": "Pants of Level 15",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "cloth",
+      "required_level": 30,
+      "item_level": 20,
+      "raw": {
+        "intellect": 9
+      },
+      "tags": [
+        "random_gear"
+      ]
+    },
+    {
+      "id": "item:test.s.staff",
+      "name": "Plain Staff",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "common",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "required_level": 26,
+      "item_level": 13,
+      "raw": {
+        "dps_x100": 800,
+        "intellect": 3
+      },
+      "tags": [
+        "random_gear"
+      ],
+      "weapon_type": "staff"
+    },
+    {
+      "id": "item:test.s.dagger",
+      "name": "Plain Dagger",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "common",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "required_level": 26,
+      "item_level": 13,
+      "raw": {
+        "dps_x100": 500
+      },
+      "tags": [
+        "random_gear"
+      ],
+      "weapon_type": "dagger"
+    },
+    {
+      "id": "item:test.s.wand",
+      "name": "Plain Wand",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "common",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "required_level": 26,
+      "item_level": 13,
+      "raw": {
+        "dps_x100": 900
+      },
+      "tags": [
+        "random_gear"
+      ],
+      "weapon_type": "wand"
+    },
+    {
+      "id": "item:test.s.axe",
+      "name": "Plain Axe",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "common",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "required_level": 26,
+      "item_level": 13,
+      "raw": {
+        "dps_x100": 600,
+        "str": 2
+      },
+      "tags": [
+        "random_gear"
+      ],
+      "weapon_type": "axe"
+    },
+    {
+      "id": "item:test.s.buckler",
+      "name": "Plain Buckler",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "common",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 26,
+      "item_level": 13,
+      "raw": {
+        "armor": 250,
+        "sta": 1
+      },
+      "tags": [
+        "random_gear"
+      ],
+      "notes": "Random gear shield: a starter kit weighs one hand + shield against a two-hander (task 1.6.4)."
     }
   ]
 }

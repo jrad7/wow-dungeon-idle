@@ -32,7 +32,7 @@
           {
             "bound_to": null,
             "count": 1,
-            "def": "item:random_gear.l10.g.greataxe",
+            "def": "item:brashclaws_chopper",
             "id": 1,
             "obtained": [
               0,
@@ -79,7 +79,7 @@
             "legs": {
               "bound_to": null,
               "count": 1,
-              "def": "item:random_gear.l10.w.mail_legs",
+              "def": "item:chainmail_pants",
               "id": 2,
               "obtained": [
                 0,
@@ -1925,7 +1925,7 @@
               "legs": {
                 "bound_to": null,
                 "count": 1,
-                "def": "item:random_gear.l10.w.mail_legs",
+                "def": "item:chainmail_pants",
                 "id": 2,
                 "obtained": [
                   0,
@@ -1999,7 +1999,7 @@
               "chest": {
                 "bound_to": null,
                 "count": 1,
-                "def": "item:random_gear.l10.w.cloth_chest",
+                "def": "item:heavy_weave_armor",
                 "id": 19,
                 "obtained": [
                   2,
@@ -2009,7 +2009,7 @@
               "main_hand": {
                 "bound_to": null,
                 "count": 1,
-                "def": "item:random_gear.l10.w.staff",
+                "def": "item:quarter_staff",
                 "id": 18,
                 "obtained": [
                   2,
@@ -2077,7 +2077,7 @@
               "chest": {
                 "bound_to": null,
                 "count": 1,
-                "def": "item:random_gear.l15.w.cloth_chest",
+                "def": "item:thick_cloth_vest",
                 "id": 21,
                 "obtained": [
                   2,
@@ -2087,7 +2087,7 @@
               "hands": {
                 "bound_to": null,
                 "count": 1,
-                "def": "item:random_gear.l15.w.cloth_hands",
+                "def": "item:thick_cloth_gloves",
                 "id": 23,
                 "obtained": [
                   2,
@@ -2097,7 +2097,7 @@
               "legs": {
                 "bound_to": null,
                 "count": 1,
-                "def": "item:random_gear.l15.w.cloth_legs",
+                "def": "item:thick_cloth_pants",
                 "id": 22,
                 "obtained": [
                   2,
@@ -2107,7 +2107,7 @@
               "main_hand": {
                 "bound_to": null,
                 "count": 1,
-                "def": "item:random_gear.l15.w.staff",
+                "def": "item:gnarled_staff",
                 "id": 20,
                 "obtained": [
                   2,
@@ -2179,7 +2179,7 @@
               "legs": {
                 "bound_to": null,
                 "count": 1,
-                "def": "item:random_gear.l15.w.leather_legs",
+                "def": "item:cured_leather_pants",
                 "id": 26,
                 "obtained": [
                   2,
@@ -2189,7 +2189,7 @@
               "main_hand": {
                 "bound_to": null,
                 "count": 1,
-                "def": "item:random_gear.l15.w.greataxe",
+                "def": "item:bearded_axe",
                 "id": 25,
                 "obtained": [
                   2,
@@ -2199,7 +2199,7 @@
               "ranged": {
                 "bound_to": null,
                 "count": 1,
-                "def": "item:random_gear.l15.g.bow",
+                "def": "item:light_bow",
                 "id": 24,
                 "obtained": [
                   2,
@@ -2272,7 +2272,7 @@
               "chest": {
                 "bound_to": null,
                 "count": 1,
-                "def": "item:random_gear.l10.w.cloth_chest",
+                "def": "item:heavy_weave_armor",
                 "id": 29,
                 "obtained": [
                   2,
@@ -2282,7 +2282,7 @@
               "legs": {
                 "bound_to": null,
                 "count": 1,
-                "def": "item:random_gear.l10.w.cloth_legs",
+                "def": "item:heavy_weave_pants",
                 "id": 30,
                 "obtained": [
                   2,
@@ -2292,7 +2292,7 @@
               "main_hand": {
                 "bound_to": null,
                 "count": 1,
-                "def": "item:random_gear.l10.w.staff",
+                "def": "item:quarter_staff",
                 "id": 27,
                 "obtained": [
                   2,
@@ -2302,7 +2302,7 @@
               "ranged": {
                 "bound_to": null,
                 "count": 1,
-                "def": "item:random_gear.l10.w.wand",
+                "def": "item:random_gear.l10.g.wand",
                 "id": 28,
                 "obtained": [
                   2,

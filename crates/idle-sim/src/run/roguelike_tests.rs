@@ -1152,7 +1152,7 @@ fn a_saved_stock_item_that_lost_its_aura_is_greyed_and_the_visit_ends() {
     trigger(&mut game, "event:test.zero_mult_vendor");
     answer(&mut game, 0);
     game.drain_events();
-    let plain = ItemId::new("item:random_gear.l1.w.cloth_chest").unwrap();
+    let plain = ItemId::new("item:tattered_cloth_vest").unwrap();
     assert!(game.content.by_id(&plain).unwrap().on_use_aura.is_none());
     let run = game.state.run.as_mut().unwrap();
     let Some(RunOffer::Vendor { stock, .. }) = run.offer.as_mut() else {

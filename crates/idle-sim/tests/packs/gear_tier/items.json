@@ -16,6 +16,24 @@
         "str": 20,
         "sta": 12
       },
+      "tags": [],
+      "notes": "The band's only two-hander, one quality tier above its one-handers; outscores axe + buckler for a Protection Warrior (review of task 1.6.4)."
+    },
+    {
+      "id": "item:test.s.staff",
+      "name": "Green Staff",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 26,
+      "item_level": 14,
+      "raw": {
+        "dps_x100": 4000,
+        "str": 20,
+        "sta": 12
+      },
       "tags": [
         "random_gear"
       ],

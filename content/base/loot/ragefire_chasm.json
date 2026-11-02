@@ -35,117 +35,412 @@
           "group": 1
         },
         {
-          "item": "item:random_gear.l10.g.cloth_chest",
+          "item": "item:adepts_gloves",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l10.g.leather_chest",
+          "item": "item:blazing_wand",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l10.g.mail_chest",
+          "item": "item:brashclaws_chopper",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l10.g.staff",
+          "item": "item:burnished_gloves",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l10.g.mace",
+          "item": "item:defias_mage_staff",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l10.g.sword",
+          "item": "item:defias_rapier",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l10.g.dagger",
+          "item": "item:foremans_gloves",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l10.g.greataxe",
+          "item": "item:foremans_leggings",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l10.g.shield",
+          "item": "item:gnoll_war_harness",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l10.g.bow",
+          "item": "item:heavy_shortbow",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l10.g.wand",
+          "item": "item:hunting_gloves",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l15.g.cloth_chest",
+          "item": "item:hunting_tunic",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l15.g.leather_chest",
+          "item": "item:inscribed_leather_pants",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l15.g.mail_chest",
+          "item": "item:lesser_staff_of_the_spire",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l15.g.staff",
+          "item": "item:lupine_axe",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l15.g.mace",
+          "item": "item:opaque_wand",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l15.g.sword",
+          "item": "item:ritual_blade",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l15.g.dagger",
+          "item": "item:seers_pants",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l15.g.greataxe",
+          "item": "item:spellbinder_vest",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l15.g.shield",
+          "item": "item:veteran_armor",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l15.g.bow",
+          "item": "item:veteran_gloves",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:random_gear.l15.g.wand",
+          "item": "item:veteran_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:veteran_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:war_paint_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wax_polished_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:weighted_sap",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:whispering_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:adepts_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blazing_wand",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:brashclaws_chopper",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:burnished_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:defias_mage_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:defias_rapier",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:foremans_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:foremans_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gnoll_war_harness",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heavy_shortbow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hunting_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hunting_tunic",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:inscribed_leather_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lesser_staff_of_the_spire",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lupine_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:opaque_wand",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ritual_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:seers_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:spellbinder_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:veteran_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:veteran_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:veteran_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:veteran_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:war_paint_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wax_polished_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:weighted_sap",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:whispering_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:adepts_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blazing_wand",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:brashclaws_chopper",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:burnished_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:defias_mage_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:defias_rapier",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:foremans_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:foremans_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gnoll_war_harness",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heavy_shortbow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hunting_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hunting_tunic",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:inscribed_leather_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lesser_staff_of_the_spire",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lupine_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:opaque_wand",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ritual_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:seers_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:spellbinder_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:veteran_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:veteran_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:veteran_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:veteran_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:war_paint_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wax_polished_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:weighted_sap",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:whispering_vest",
           "chance_bp": 0,
           "group": 1
         }
       ],
-      "notes": "The six boss drops of spec 13 §4.4 plus the green world drops of ilvl 15–20 (`items/world_drops.json`), one equal-chance group."
+      "notes": "The six boss drops of spec 13 §4.4 plus the real `random_gear` greens of ilvl 15–20 (`tools/vmangos-export/item_tags.json`), one equal-chance group."
     },
     {
       "id": "loot:chest.ragefire_chasm",

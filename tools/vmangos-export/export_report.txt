@@ -11,7 +11,7 @@ Items exported:
   creatures/ragefire_chasm.json: 11
   creatures/wailing_caverns.json: 19
   items/deadmines.json: 78
-  items/ragefire_chasm.json: 222
+  items/ragefire_chasm.json: 354
   items/wailing_caverns.json: 173
   loot/deadmines.json: 31
   loot/ragefire_chasm.json: 21
@@ -25,12 +25,12 @@ Left out or not mapped:
   Creature pickpocket or skinning table skipped: 43
   Creature resistance or immunity dropped: 68
   Creature spells and scripts not imported: 77
-  Item carry limit dropped: 8
+  Item carry limit dropped: 14
   Item equip spell unmapped: 4
   Item set dropped: 10
   Item skipped: 416
   Item spell not exported: 4
-  Item stat dropped: 34
+  Item stat dropped: 45
   Loot chance raised to 1 bp: 3
   Loot group made explicit: 10
   Loot quest row skipped: 36
@@ -313,14 +313,20 @@ Creature spells and scripts not imported (77):
   creature:sneeds_shredder (642): spell_list_id 6420
   creature:taragaman (11520): spell_list_id 115200
   creature:verdan (5775): ai_name EventAI
-Item carry limit dropped (8):
+Item carry limit dropped (14):
   1156 Lavishly Jeweled Ring: 1
   12985 Ring of Defense: 1
   12996 Band of Purification: 1
+  20429 Legionnaire's Band: 1
+  20439 Protector's Band: 1
+  20442 Scout's Medallion: 1
   2194 Diamond Hammer: 1
   2236 Blackfang: 1
   2879 Antipodean Rod: 1
+  4454 Talon of Vultros: 1
   5192 Thief's Blade: 1
+  6321 Silverlaine's Family Seal: 1
+  6332 Black Pearl Ring: 1
   6463 Deep Fathom Ring: 1
 Item equip spell unmapped (4):
   12985 Ring of Defense: spell 7517
@@ -760,10 +766,13 @@ Item spell not exported (4):
   14145 Cursed Felblade: spell 18381 on hit
   2256 Skeletal Club: spell 13440 on hit
   6472 Stinging Viper: spell 18197 on hit
-Item stat dropped (34):
+Item stat dropped (45):
+  1200 Large Wooden Shield: block 1
+  1202 Wall Shield: block 5
   12979 Firebane Cloak: fire_res 5
   12984 Skycaller: dmg_type1 6
   12997 Redbeard Crest: block 11
+  13062 Thunderwood: dmg_type1 3
   13245 Kresh's Back: block 9
   14729 War Paint Shield: block 7
   15893 Prospector's Buckler: block 7
@@ -777,6 +786,8 @@ Item stat dropped (34):
   2221 Targe Shield: block 7
   2222 Tower Shield: block 8
   2236 Blackfang: shadow_res 5
+  2445 Large Metal Shield: block 7
+  2446 Kite Shield: block 9
   3649 Tribal Buckler: block 3
   3651 Veteran Shield: block 5
   3652 Hunting Buckler: block 5
@@ -785,11 +796,17 @@ Item stat dropped (34):
   3655 Burnished Shield: block 7
   3816 Reflective Heater: block 11
   3817 Reinforced Buckler: block 9
+  4064 Emblazoned Buckler: block 11
+  4820 Guardian Buckler: block 9
   5069 Fire Wand: dmg_type1 2
   5071 Shadow Wand: dmg_type1 5
   5198 Cookie's Stirring Rod: dmg_type1 6
   5207 Opaque Wand: dmg_type1 5
+  5208 Smoldering Wand: dmg_type1 2
+  5210 Burning Wand: dmg_type1 2
   5212 Blazing Wand: dmg_type1 2
+  5443 Gold-plated Buckler: block 9
+  6320 Commander's Crest: block 13
   6380 Inscribed Buckler: block 6
   6383 Forest Buckler: block 9
   6447 Worn Turtle Shell Shield: block 6
