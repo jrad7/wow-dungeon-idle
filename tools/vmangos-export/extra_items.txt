@@ -3,3 +3,4 @@
 #
 6468 wailing_caverns  # Deviate Scale Belt: [V1-007] quest stand-in (D11), in the WC chest pool
 6505 wailing_caverns  # Crescent Staff: [V1-007] quest stand-in (D11), in the WC chest pool
+6504 wailing_caverns  # Wingblade: [V1-007] quest stand-in (D11), in the WC chest pool

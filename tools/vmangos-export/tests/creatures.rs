@@ -285,5 +285,9 @@ fn the_shipped_input_files_parse() {
         "ability:creature.melee"
     );
     let extra: Vec<i64> = inputs.extra_items.iter().map(|item| item.entry).collect();
-    assert_eq!(extra, [6468, 6505], "the WC chest's two quest stand-ins");
+    assert_eq!(
+        extra,
+        [6468, 6505, 6504],
+        "the WC chest's quest stand-ins no table reaches"
+    );
 }

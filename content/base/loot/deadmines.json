@@ -5,12 +5,7 @@
       "id": "loot:dm.boss_drops",
       "entries": [
         {
-          "item": "item:rhahkzors_hammer",
-          "chance_bp": 0,
-          "group": 1
-        },
-        {
-          "item": "item:buzzer_blade",
+          "item": "item:rockslicer",
           "chance_bp": 0,
           "group": 1
         },
@@ -21,6 +16,11 @@
         },
         {
           "item": "item:taskmaster_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gold_flecked_gloves",
           "chance_bp": 0,
           "group": 1
         },
@@ -60,6 +60,11 @@
           "group": 1
         },
         {
+          "item": "item:impaling_harpoon",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
           "item": "item:cruel_barb",
           "chance_bp": 0,
           "group": 1
@@ -80,7 +85,7 @@
           "group": 1
         }
       ],
-      "notes": "The clear-chest pool: every boss drop up to VanCleef (Cookie is past the clear node)."
+      "notes": "The clear-chest pool: spec 13 §6.4's boss drops of Uncommon or better up to VanCleef (Cookie is past the clear node; Rhahk'Zor's Hammer and Buzzer Blade are Common, so left out of a guaranteed-Uncommon pool)."
     },
     {
       "id": "loot:chest.deadmines",

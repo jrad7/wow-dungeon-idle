@@ -5,22 +5,12 @@
       "id": "loot:wc.boss_drops",
       "entries": [
         {
-          "item": "item:serpents_shoulders",
-          "chance_bp": 0,
-          "group": 1
-        },
-        {
           "item": "item:belt_of_the_fang",
           "chance_bp": 0,
           "group": 1
         },
         {
-          "item": "item:worn_turtle_shell_shield",
-          "chance_bp": 0,
-          "group": 1
-        },
-        {
-          "item": "item:kreshs_back",
+          "item": "item:cobrahns_grasp",
           "chance_bp": 0,
           "group": 1
         },
@@ -35,22 +25,12 @@
           "group": 1
         },
         {
+          "item": "item:stinging_viper",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
           "item": "item:armor_of_the_fang",
-          "chance_bp": 0,
-          "group": 1
-        },
-        {
-          "item": "item:deep_fathom_ring",
-          "chance_bp": 0,
-          "group": 1
-        },
-        {
-          "item": "item:glowing_lizardscale_cloak",
-          "chance_bp": 0,
-          "group": 1
-        },
-        {
-          "item": "item:tail_spike",
           "chance_bp": 0,
           "group": 1
         },
@@ -66,6 +46,21 @@
         },
         {
           "item": "item:footpads_of_the_fang",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:serpent_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:glowing_lizardscale_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tail_spike",
           "chance_bp": 0,
           "group": 1
         },
@@ -95,7 +90,12 @@
           "group": 1
         },
         {
-          "item": "item:deviate_scale_belt",
+          "item": "item:deep_fathom_ring",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:kreshs_back",
           "chance_bp": 0,
           "group": 1
         },
@@ -103,9 +103,19 @@
           "item": "item:crescent_staff",
           "chance_bp": 0,
           "group": 1
+        },
+        {
+          "item": "item:wingblade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deviate_scale_belt",
+          "chance_bp": 0,
+          "group": 1
         }
       ],
-      "notes": "Boss drops plus the quest-reward stand-ins (`[V1-007]`, spec 13 §5.4)."
+      "notes": "Spec 13 §5.4's boss drops of Uncommon or better, in boss order (Serpent's Shoulders and Worn Turtle Shell Shield are Common, so left out of a guaranteed-Uncommon pool), plus the quest-reward stand-ins (`[V1-007]`). Leggings of the Fang is both Cobrahn's drop and a stand-in."
     },
     {
       "id": "loot:chest.wailing_caverns",

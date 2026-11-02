@@ -3421,6 +3421,28 @@
       }
     },
     {
+      "id": "item:wingblade",
+      "name": "Wingblade",
+      "icon": "INV_Sword_16",
+      "quality": "rare",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 0,
+      "item_level": 24,
+      "raw": {
+        "agi": 5,
+        "sta": 2,
+        "dps_x100": 1568
+      },
+      "sell_price_copper": 2933,
+      "buy_price_copper": 14667,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 6504
+      }
+    },
+    {
       "id": "item:wooden_maul",
       "name": "Wooden Maul",
       "icon": "INV_Hammer_15",

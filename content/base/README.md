@@ -72,9 +72,10 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   two phases, VanCleef's inactive Blackguards (`activate` at 50 %, enrage at
   25 %). Creatures, items and creature loot are exported into `generated/`
   (task 2.3.4); `loot/` holds only the authored chests and their reference
-  tables of spec 13 §5.4/§6.4's boss drops (WC's includes the quest-reward
-  stand-ins, exported through `tools/vmangos-export/extra_items.txt`). Clearing
-  WC unlocks Venomous, DM Enraged.
+  tables of spec 13 §5.4/§6.4's boss drops of Uncommon or better, as a chest
+  promises an Uncommon (WC's includes the quest-reward stand-ins, and those no
+  table reaches are exported through `tools/vmangos-export/extra_items.txt`).
+  Clearing WC unlocks Venomous, DM Enraged.
 
 ## Placeholders replaced in Phase 2
 

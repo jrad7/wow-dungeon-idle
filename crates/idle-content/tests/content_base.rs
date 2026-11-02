@@ -474,10 +474,9 @@ fn base_pack_has_the_v1_traits() {
 // factions, the unlock chain RFC → WC → DM; every boss segment is an
 // encounter-free approach; every trash zone has 3–6 packs whose weights
 // sum to 100; every boss has two non-basic abilities or a scripted
-// opening aura; Wailing Caverns' chest holds the quest-reward stand-ins.
+// opening aura.
 #[test]
 fn v1_dungeons_follow_spec_13() {
-    use idle_content::progression::LootTableDef;
     use idle_content::run::{BossNode, Classification, Node};
     let db = base();
     let chain = [
@@ -531,23 +530,137 @@ fn v1_dungeons_follow_spec_13() {
             }
         }
     }
-    let chest: &LootTableDef = db
-        .by_id(&idle_content::id::LootId::new("loot:chest.wailing_caverns").unwrap())
-        .unwrap();
-    let pool = chest.entries[0].reference.as_ref().unwrap();
-    let items: BTreeSet<&str> = db
-        .by_id(pool)
-        .unwrap()
-        .entries
-        .iter()
-        .filter_map(|e| e.item.as_ref().map(|i| i.as_str()))
-        .collect();
-    for q in [
-        "item:deviate_scale_belt",
-        "item:crescent_staff",
-        "item:leggings_of_the_fang",
-    ] {
-        assert!(items.contains(q), "chest lacks {q}");
+}
+
+// [V1-007] Spec 13 §4.4, §5.4, §6.4 (task 2.3.5): each clear chest rolls one guaranteed
+// item and its stated second chance from a pool holding the spec's named boss drops of
+// Uncommon or better, WC's also holding the four quest-reward stand-ins (D11). The named
+// Commons stay out, and nothing in a pool is below Uncommon. WC's and DM's pools are all
+// exported items; RFC's world-drop greens are placeholders until task 2.3.6.
+#[test]
+fn clear_chests_hold_their_required_items() {
+    use idle_content::id::LootId;
+    use idle_content::progression::LootTableDef;
+    struct Chest {
+        id: &'static str,
+        second_bp: Option<u32>,
+        all_exported: bool,
+        required: &'static [&'static str],
+        left_out: &'static [&'static str],
+    }
+    let chests = [
+        Chest {
+            id: "loot:chest.ragefire_chasm",
+            second_bp: None,
+            all_exported: false,
+            required: &[
+                "item:subterranean_cape",
+                "item:cursed_felblade",
+                "item:crystalline_cuffs",
+                "item:robe_of_evocation",
+                "item:cavedweller_bracers",
+                "item:chanting_blade",
+            ],
+            left_out: &[],
+        },
+        Chest {
+            id: "loot:chest.wailing_caverns",
+            second_bp: Some(2500),
+            all_exported: true,
+            required: &[
+                "item:belt_of_the_fang",
+                "item:cobrahns_grasp",
+                "item:robe_of_the_moccasin",
+                "item:leggings_of_the_fang",
+                "item:stinging_viper",
+                "item:armor_of_the_fang",
+                "item:venomstrike",
+                "item:savage_trodders",
+                "item:footpads_of_the_fang",
+                "item:serpent_gloves",
+                "item:glowing_lizardscale_cloak",
+                "item:tail_spike",
+                "item:living_root",
+                "item:seedcloud_buckler",
+                "item:sporid_cape",
+                "item:mutant_scale_breastplate",
+                "item:slime_encrusted_pads",
+                "item:deep_fathom_ring",
+                "item:kreshs_back",
+                // The stand-ins; Leggings of the Fang above is the fourth.
+                "item:crescent_staff",
+                "item:wingblade",
+                "item:deviate_scale_belt",
+            ],
+            left_out: &["item:serpents_shoulders", "item:worn_turtle_shell_shield"],
+        },
+        Chest {
+            id: "loot:chest.deadmines",
+            second_bp: Some(3500),
+            all_exported: true,
+            required: &[
+                "item:rockslicer",
+                "item:buzz_saw",
+                "item:taskmaster_axe",
+                "item:gold_flecked_gloves",
+                "item:lavishly_jeweled_ring",
+                "item:smelting_pants",
+                "item:smites_mighty_hammer",
+                "item:thiefs_blade",
+                "item:smites_reaver",
+                "item:emberstone_staff",
+                "item:blackened_defias_belt",
+                "item:impaling_harpoon",
+                "item:cruel_barb",
+                "item:blackened_defias_armor",
+                "item:cape_of_the_brotherhood",
+                "item:corsairs_overshirt",
+            ],
+            left_out: &["item:rhahkzors_hammer", "item:buzzer_blade"],
+        },
+    ];
+    let db = base();
+    for Chest {
+        id,
+        second_bp,
+        all_exported,
+        required,
+        left_out,
+    } in chests
+    {
+        let chest: &LootTableDef = db.by_id(&LootId::new(id).unwrap()).unwrap();
+        let mut rolls = chest.entries.iter().map(|e| e.chance_bp);
+        assert_eq!(rolls.next(), Some(10000), "{id}: first roll is guaranteed");
+        assert_eq!(rolls.next(), second_bp, "{id}: second roll");
+        assert_eq!(rolls.next(), None, "{id}: extra roll");
+
+        let mut items = BTreeSet::new();
+        let mut stack = vec![chest];
+        while let Some(t) = stack.pop() {
+            for e in &t.entries {
+                if let Some(i) = &e.item {
+                    items.insert(i.as_str());
+                    let def = db.by_id(i).expect("item resolves");
+                    assert!(
+                        def.quality >= Quality::Uncommon,
+                        "{id}: {i} is below Uncommon"
+                    );
+                    assert!(
+                        !all_exported || def.source.is_some(),
+                        "{id}: {i} is not an exported item"
+                    );
+                }
+                if let Some(r) = &e.reference {
+                    stack.push(db.by_id(r).expect("reference resolves"));
+                }
+            }
+        }
+        for q in required {
+            assert!(items.contains(q), "{id} lacks {q}");
+        }
+        for q in left_out {
+            assert!(!items.contains(q), "{id} holds the Common {q}");
+        }
     }
 }
 

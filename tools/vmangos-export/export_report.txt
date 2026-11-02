@@ -12,7 +12,7 @@ Items exported:
   creatures/wailing_caverns.json: 19
   items/deadmines.json: 78
   items/ragefire_chasm.json: 222
-  items/wailing_caverns.json: 172
+  items/wailing_caverns.json: 173
   loot/deadmines.json: 31
   loot/ragefire_chasm.json: 21
   loot/wailing_caverns.json: 35
