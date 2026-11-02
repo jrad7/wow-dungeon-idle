@@ -52,7 +52,7 @@
           ]
         }
       ],
-      "notes": "Spec 05: Absorb 40 + 15% SP; Absorb.amount is flat in v1 (task 1.1.9), the SP part is not expressed yet."
+      "notes": "Spec 05: Absorb 40 + 15% SP; ships flat, as ADR-0039 (1) moved only Shield Block and Power Word: Shield to a scaling absorb."
     },
     {
       "id": "aura:paladin.consecration",

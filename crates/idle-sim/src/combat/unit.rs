@@ -12,6 +12,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+use idle_content::abilities::Scaling;
 use idle_content::combat::Gambit;
 use idle_content::common::{BaseStats, Resource, Role};
 use idle_content::key::{
@@ -36,11 +37,23 @@ pub enum UnitState {
 }
 
 /// The source's attack and spell power when an aura was applied: periodic
-/// effects scale with this snapshot, not live stats (spec 05 §10 Q1).
+/// effects scale with this snapshot, not live stats (spec 05 §10 Q1), and a
+/// shield is sized from it (`Modifier::Absorb`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct Power {
     pub attack_power: u32,
     pub spell_power: u32,
+}
+
+impl Power {
+    /// The stat a coefficient scales with; 0 for `Scaling::None`.
+    pub(crate) fn scaled_by(self, scaling: Scaling) -> u32 {
+        match scaling {
+            Scaling::None => 0,
+            Scaling::AttackPower => self.attack_power,
+            Scaling::SpellPower => self.spell_power,
+        }
+    }
 }
 
 /// Per-trigger state of one aura instance (`[ABIL-024]`, `[ABIL-025]`).

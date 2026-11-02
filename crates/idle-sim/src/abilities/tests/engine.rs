@@ -823,3 +823,21 @@ fn permanent_auras_do_not_expire_or_evict() {
     assert!(out.removed.is_empty(), "{:?}", out.removed);
     assert_eq!(list.len(), cap + 1);
 }
+
+// [COMBAT-030] The size is fixed at apply: later power changes leave it, a
+// refresh takes the new caster's power, and with no caster the holder's counts.
+#[test]
+fn shield_size_is_a_snapshot_a_refresh_retakes() {
+    let pws = "aura:priest.power_word_shield";
+    let mut w = world();
+    w.um(1).stats.spell_power = 100;
+    w.um(2).stats.spell_power = 1000;
+    w.give_from(2, pws, 1);
+    assert_eq!(w.has(2, pws).unwrap().absorb_left, 70);
+    w.um(1).stats.spell_power = 500;
+    assert_eq!(w.has(2, pws).unwrap().absorb_left, 70);
+    w.give_from(2, pws, 1);
+    assert_eq!(w.has(2, pws).unwrap().absorb_left, 40 + 150);
+    w.give(2, pws);
+    assert_eq!(w.has(2, pws).unwrap().absorb_left, 40 + 300);
+}

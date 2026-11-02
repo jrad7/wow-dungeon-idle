@@ -670,6 +670,22 @@ const CASES: &[Case] = &[
         ],
     },
     Case {
+        name: "absorb coefficient without scaling, and a negative one",
+        edit: |f| {
+            let m = json!([
+                { "absorb": { "amount": 10, "coef_bp": 2000 } },
+                { "absorb": { "amount": 10, "scaling": "spell_power" } },
+                { "absorb": { "amount": 10, "coef_bp": -1, "scaling": "spell_power" } },
+            ]);
+            set(f, "auras/classes.json", 0, &["modifiers"], m);
+        },
+        want: &[
+            "aura:warrior.shield_block: modifiers[0].absorb.scaling: coef_bp and scaling come together: both set, or neither",
+            "aura:warrior.shield_block: modifiers[1].absorb.scaling: coef_bp and scaling come together: both set, or neither",
+            "aura:warrior.shield_block: modifiers[2].absorb.coef_bp: must be >= 0",
+        ],
+    },
+    Case {
         name: "unique_group not in the tag lists",
         edit: |f| set(f, "auras/classes.json", 0, &["unique_group"], json!("nope")),
         want: &[

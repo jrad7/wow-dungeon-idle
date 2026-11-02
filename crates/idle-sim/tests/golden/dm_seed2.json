@@ -1,6 +1,6 @@
 {
   "name": "dm_seed2",
-  "content_hash": "blake3:a39b33dc88c047e9412c1b2b434b4511189e769b506d6ff9a566654fc329dfdb",
+  "content_hash": "blake3:ec0704bf1f7ae9338ae63161b7e8fe95ac6cea7ed4a9ae0e5ff6c5f92c06541b",
   "seed": 2,
   "commands": [
     [
@@ -77,8 +77,8 @@
   ],
   "ticks": 12486,
   "expect": {
-    "event_hash": "blake3:fd216dd1edab78628f3c7cc8e859b0b414009d46239acb5c43601fcada016096",
-    "state_hash": "blake3:0a057f4b2d12b9a919c4d0a3c2d8ac6811306b5a6d5a1be0bf98c5b628c1d482",
+    "event_hash": "blake3:8acfd1fc5b39806436bf821299c1938b02d0f1640e22e80fac7722330ba06344",
+    "state_hash": "blake3:b494259f46678d998c4f1c7915a71a98a410e8ed94491742a0ab3dc0e9519b86",
     "outcome": "cleared"
   }
 }

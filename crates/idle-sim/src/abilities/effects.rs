@@ -379,11 +379,7 @@ fn scaling_stat(u: &Unit, s: Scaling, power: Option<Power>) -> u32 {
         attack_power: u.stats.attack_power,
         spell_power: u.stats.spell_power,
     });
-    match s {
-        Scaling::None => 0,
-        Scaling::AttackPower => p.attack_power,
-        Scaling::SpellPower => p.spell_power,
-    }
+    p.scaled_by(s)
 }
 
 fn to_u64(v: i64) -> u64 {

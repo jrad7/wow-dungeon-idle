@@ -35,7 +35,7 @@
         { "cost_mod": { "ability_tag": "heal", "bp": -2000 } },
         { "cooldown_mod": { "bp": -1000 } },
         { "cast_time_mod": { "ability_tag": null, "bp": -500 } },
-        { "absorb": { "school": "physical", "amount": 60 } },
+        { "absorb": { "school": "physical", "amount": 60, "coef_bp": 2000, "scaling": "attack_power" } },
         { "restore_mod": { "hp_bp": -5000, "resource_bp": 0, "resurrect_hp_bp": -5000 } },
         { "reward_mod": { "xp_bp": 1000, "loot_bp": 0, "gold_bp": 2500 } },
         { "encounter_rate_mod": { "bp": -2000 } },

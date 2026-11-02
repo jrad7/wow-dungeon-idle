@@ -374,10 +374,15 @@ pub enum Modifier {
         ability_tag: Option<String>,
         bp: i32,
     },
+    /// A shield of `amount + coef_bp × scaling / 10000`, sized at apply time.
     Absorb {
         #[serde(default)]
         school: Option<School>,
         amount: i32,
+        #[serde(default)]
+        coef_bp: i32,
+        #[serde(default)]
+        scaling: Scaling,
     },
     RestoreMod {
         #[serde(default)]

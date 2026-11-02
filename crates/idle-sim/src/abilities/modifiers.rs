@@ -10,7 +10,7 @@ use idle_content::ContentDb;
 use idle_content::abilities::{AuraDef, Modifier, UnitFlag};
 use idle_content::common::{DamageKind, Resource, School};
 
-use crate::combat::unit::Unit;
+use crate::combat::unit::{Power, Unit};
 
 /// Σ `f(modifier) × stacks` over the unit's auras, in application order.
 pub(crate) fn sum(content: &ContentDb, unit: &Unit, f: impl Fn(&Modifier) -> Option<i64>) -> i64 {
@@ -148,16 +148,33 @@ pub(crate) fn immune(content: &ContentDb, unit: &Unit, school: School) -> bool {
     )
 }
 
-/// The shield size of an aura against `school`: Σ its `Absorb` amounts
-/// that cover the school (`None` = the size at application, every one).
-pub(crate) fn absorb_total(def: &AuraDef, school: Option<School>) -> i64 {
+/// Whether an aura is a shield covering `school` (`None` = any shield).
+pub(crate) fn absorb_covers(def: &AuraDef, school: Option<School>) -> bool {
+    def.modifiers.iter().any(|m| match m {
+        Modifier::Absorb { school: s, .. } => match (school, s) {
+            (Some(hit), Some(own)) => hit == *own,
+            _ => true,
+        },
+        _ => false,
+    })
+}
+
+/// The size of an aura's shield when applied with `power`: Σ over its
+/// `Absorb` modifiers of `amount + coef_bp × scaling / 10000`, each truncated
+/// like a formula's raw part (`[COMBAT-030]`).
+pub(crate) fn absorb_size(def: &AuraDef, power: Power) -> i64 {
     def.modifiers
         .iter()
         .filter_map(|m| match m {
-            Modifier::Absorb { school: s, amount } => match (school, s) {
-                (Some(hit), Some(own)) if hit != *own => None,
-                _ => Some(i64::from(*amount)),
-            },
+            Modifier::Absorb {
+                amount,
+                coef_bp,
+                scaling,
+                ..
+            } => Some(
+                i64::from(*amount)
+                    + i64::from(*coef_bp) * i64::from(power.scaled_by(*scaling)) / 10_000,
+            ),
             _ => None,
         })
         .sum()

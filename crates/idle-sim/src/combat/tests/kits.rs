@@ -367,7 +367,7 @@ fn absorbs_at_hits(
 ) -> Vec<(u64, UnitId, u32, BTreeSet<String>)> {
     let is_absorb = |aura: &str| {
         let def = db.get(key::<kind::Aura>(db, aura));
-        crate::abilities::modifiers::absorb_total(def, None) > 0
+        crate::abilities::modifiers::absorb_covers(def, None)
     };
     let mut up = BTreeSet::new();
     let mut gone: Vec<(u64, String)> = Vec::new();

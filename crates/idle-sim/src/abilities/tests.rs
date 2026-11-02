@@ -364,7 +364,8 @@ fn later_effects_skip_a_target_killed_earlier() {
 #[test]
 fn shields_absorb_oldest_first_by_school() {
     let mut w = world();
-    w.give(2, "aura:priest.power_word_shield"); // 40, any school
+    w.um(2).stats.spell_power = 0; // PW:S is its flat 40, any school
+    w.give(2, "aura:priest.power_word_shield");
     w.give(2, "aura:test.frost_shield"); // 30, frost only
     // Fire skips the frost shield: PW:S takes 40 and breaks.
     w.run(&dmg(School::Fire, DamageKind::Spell, 100, 0), 0, &[2])
@@ -393,6 +394,48 @@ fn shields_absorb_oldest_first_by_school() {
         w.has(2, "aura:test.frost_shield").unwrap().absorb_left,
         30 - i64::from(absorbed)
     );
+}
+
+// [COMBAT-030] ADR-0039 (1): a shield is `amount + coef_bp x scaling / 10000`
+// of the caster's power when it lands, through the abilities `content/base`
+// ships: Shield Block 60 + 20% AP, Power Word: Shield 40 + 30% SP. Each reads
+// its own stat, truncates, and ignores the holder's power.
+#[test]
+fn shield_size_follows_the_casters_power_at_apply() {
+    let shield = |ability_id: &str, aura_id: &str, ap: u32, sp: u32, target: u32| {
+        let mut w = world();
+        w.um(1).stats.attack_power = ap;
+        w.um(1).stats.spell_power = sp;
+        let db = w.db.clone();
+        for effect in &db.get(ability(&db, ability_id)).effects {
+            w.run(effect, 1, &[target]).unwrap();
+        }
+        w.has(target, aura_id).unwrap().absorb_left
+    };
+    let block = |ap, sp| {
+        shield(
+            "ability:warrior.shield_block",
+            "aura:warrior.shield_block",
+            ap,
+            sp,
+            1,
+        )
+    };
+    let pws = |ap, sp| {
+        shield(
+            "ability:priest.power_word_shield",
+            "aura:priest.power_word_shield",
+            ap,
+            sp,
+            2,
+        )
+    };
+    assert_eq!(block(0, 999), 60);
+    assert_eq!(block(100, 0), 60 + 20);
+    assert_eq!(block(333, 0), 60 + 66); // 66.6 truncates
+    assert_eq!(pws(999, 0), 40);
+    assert_eq!(pws(0, 100), 40 + 30);
+    assert_eq!(pws(0, 333), 40 + 99); // 99.9 truncates
 }
 
 // [ABIL-014] Immunity to a school zeroes the hit but still emits it.

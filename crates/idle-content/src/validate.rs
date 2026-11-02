@@ -10,7 +10,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::abilities::{
-    AbilityDef, AuraDef, AuraKind, AuraScope, Effect, Modifier, Side, Targeting, TriggerEvent, Who,
+    AbilityDef, AuraDef, AuraKind, AuraScope, Effect, Modifier, Scaling, Side, Targeting,
+    TriggerEvent, Who,
 };
 use crate::combat::{AbilityRef, Condition, Gambit};
 use crate::common::{ChoiceKind, Faction, Rarity, RarityTable, Role, School};
@@ -591,8 +592,25 @@ impl V<'_> {
                     }
                 }
                 match m {
-                    Modifier::Absorb { amount, .. } if *amount <= 0 => {
-                        self.err(id, f(at(&path, "absorb.amount")), "must be > 0");
+                    Modifier::Absorb {
+                        amount,
+                        coef_bp,
+                        scaling,
+                        ..
+                    } => {
+                        if *amount <= 0 {
+                            self.err(id, f(at(&path, "absorb.amount")), "must be > 0");
+                        }
+                        if *coef_bp < 0 {
+                            self.err(id, f(at(&path, "absorb.coef_bp")), "must be >= 0");
+                        }
+                        if (*coef_bp != 0) != (*scaling != Scaling::None) {
+                            self.err(
+                                id,
+                                f(at(&path, "absorb.scaling")),
+                                "coef_bp and scaling come together: both set, or neither",
+                            );
+                        }
                     }
                     Modifier::Gambit { gambit, .. } => {
                         self.gambit(id, &at(&path, "gambit.gambit"), gambit)

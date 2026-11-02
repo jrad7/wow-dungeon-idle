@@ -33,11 +33,13 @@
       "modifiers": [
         {
           "absorb": {
-            "amount": 40
+            "amount": 40,
+            "coef_bp": 3000,
+            "scaling": "spell_power"
           }
         }
       ],
-      "notes": "Spec 05: Absorb 40 + 30% SP; Absorb.amount is flat in v1, the SP part is not expressed yet."
+      "notes": "Spec 05: Absorb 40 + 30% SP, sized from the caster at apply time."
     },
     {
       "id": "aura:priest.renew",

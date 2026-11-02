@@ -49,11 +49,13 @@
         {
           "absorb": {
             "school": "physical",
-            "amount": 60
+            "amount": 60,
+            "coef_bp": 2000,
+            "scaling": "attack_power"
           }
         }
       ],
-      "notes": "Spec 05: Absorb 60 + 20% AP; Absorb.amount is flat in v1, the AP part is not expressed yet."
+      "notes": "Spec 05: Absorb 60 + 20% AP, sized from the caster at apply time."
     },
     {
       "id": "aura:warrior.last_stand",

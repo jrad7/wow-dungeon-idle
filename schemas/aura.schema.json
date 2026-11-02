@@ -1455,6 +1455,7 @@
           ]
         },
         {
+          "description": "A shield of `amount + coef_bp × scaling / 10000`, sized at apply time.",
           "type": "object",
           "properties": {
             "absorb": {
@@ -1463,6 +1464,15 @@
                 "amount": {
                   "type": "integer",
                   "format": "int32"
+                },
+                "coef_bp": {
+                  "type": "integer",
+                  "format": "int32",
+                  "default": 0
+                },
+                "scaling": {
+                  "$ref": "#/$defs/Scaling",
+                  "default": "none"
                 },
                 "school": {
                   "anyOf": [

@@ -25,7 +25,7 @@ use idle_content::common::{Resource, School};
 use idle_content::key::AuraKey;
 
 use super::effects::{EffectError, Scope};
-use super::modifiers::absorb_total;
+use super::modifiers::{absorb_covers, absorb_size};
 use super::{EffectCtx, effects, triggers};
 use crate::combat::gambits;
 use crate::combat::unit::{AuraInstance, Power, TriggerState, Unit};
@@ -115,7 +115,7 @@ pub(crate) fn apply_to(
     let until = duration_override
         .or(def.duration_ticks)
         .map(|d| Tick(now.0.saturating_add(u64::from(d))));
-    let shield = absorb_total(def, None);
+    let shield = absorb_size(def, power);
     let max = def.max_stacks.max(1);
     let change = if let Some(inst) = list.iter_mut().find(|i| i.def == aura) {
         let (add, refresh) = match def.stack_rule {
@@ -212,8 +212,9 @@ fn power_of(unit: &Unit) -> Power {
 /// Applies `stacks` of `aura` from `source` to a living `target` in
 /// combat, through [`apply_to`]. Emits `AuraRemoved` for what it displaced,
 /// then `AuraApplied` or `AuraRefreshed` (`[ABIL-021]`); recomposes stats;
-/// fires the aura's `OnStackMax` triggers at `depth`. The periodic power
-/// snapshot is the source's (or, with no source, the target's) now.
+/// fires the aura's `OnStackMax` triggers at `depth`. The power snapshot,
+/// which periodic effects scale with and a shield is sized from, is the
+/// source's (or, with no source, the target's) now.
 #[allow(clippy::too_many_arguments, reason = "one application's inputs")]
 pub(crate) fn apply(
     ctx: &mut EffectCtx<'_>,
@@ -534,14 +535,14 @@ pub(crate) fn absorb(ctx: &mut EffectCtx<'_>, target: UnitId, school: School, am
         if left <= 0 {
             break;
         }
-        if inst.absorb_left > 0 && absorb_total(content.get(inst.def), Some(school)) > 0 {
+        if inst.absorb_left > 0 && absorb_covers(content.get(inst.def), Some(school)) {
             let take = inst.absorb_left.min(left);
             inst.absorb_left -= take;
             left -= take;
         }
     }
     let drained = remove_where(ctx, target, |content, inst| {
-        inst.absorb_left <= 0 && absorb_total(content.get(inst.def), None) > 0
+        inst.absorb_left <= 0 && absorb_covers(content.get(inst.def), None)
     });
     spend(ctx, target, drained.iter().map(|i| i.def));
     amount - left
