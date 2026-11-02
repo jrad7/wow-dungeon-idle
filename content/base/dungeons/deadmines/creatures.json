@@ -110,33 +110,6 @@
       }
     },
     {
-      "id": "creature:mine_spider",
-      "name": "Mine Spider",
-      "level": [
-        17,
-        18
-      ],
-      "classification": "elite",
-      "kind": "beast",
-      "stats": {
-        "health": 530,
-        "attack_power": 43,
-        "armor": 320
-      },
-      "abilities": [
-        "ability:creature.poison"
-      ],
-      "basic_attack": "ability:creature.melee",
-      "gambits": "gambit:creature.mine_spider.default",
-      "loot": "loot:dm.trash",
-      "display": {
-        "display_id": 0
-      },
-      "source": {
-        "notes": "Placeholder (task 1.10.3): stats, level and display_id are replaced by the Phase 2 vmangos export (spec 13 §3.2)."
-      }
-    },
-    {
       "id": "creature:goblin_engineer",
       "name": "Goblin Engineer",
       "level": [
@@ -410,8 +383,8 @@
       }
     },
     {
-      "id": "creature:oaf",
-      "name": "Oaf",
+      "id": "creature:goblin_shipbuilder",
+      "name": "Goblin Shipbuilder",
       "level": [
         19,
         20
@@ -427,7 +400,7 @@
         "ability:creature.smash"
       ],
       "basic_attack": "ability:creature.melee",
-      "gambits": "gambit:creature.oaf.default",
+      "gambits": "gambit:creature.goblin_shipbuilder.default",
       "loot": "loot:dm.trash",
       "display": {
         "display_id": 0

@@ -78,27 +78,6 @@
       ]
     },
     {
-      "id": "gambit:creature.mine_spider.default",
-      "gambits": [
-        {
-          "priority": 10,
-          "condition": "always",
-          "ability": "ability:creature.poison",
-          "target": {
-            "aura_missing_enemy": {
-              "aura": "aura:creature.poison"
-            }
-          }
-        },
-        {
-          "priority": 90,
-          "condition": "always",
-          "ability": "basic_attack",
-          "target": "highest_threat_enemy"
-        }
-      ]
-    },
-    {
       "id": "gambit:creature.goblin_engineer.default",
       "gambits": [
         {
@@ -281,7 +260,7 @@
       ]
     },
     {
-      "id": "gambit:creature.oaf.default",
+      "id": "gambit:creature.goblin_shipbuilder.default",
       "gambits": [
         {
           "priority": 10,

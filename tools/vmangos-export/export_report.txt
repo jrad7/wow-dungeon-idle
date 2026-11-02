@@ -11,65 +11,858 @@ Items exported:
   spawns/ragefire_chasm.json: 132
   spawns/wailing_caverns.json: 319
 Left out or not mapped:
-  Spawned, no kit, not exported: 59
+  Classification differs from vmangos rank: 25
+  Creature display data dropped: 56
+  Creature pickpocket or skinning table skipped: 43
+  Creature resistance or immunity dropped: 68
+  Creature spells and scripts not imported: 77
+  Exported, not written, the dungeon is held back: 9
+  Item carry limit dropped: 8
+  Item equip spell unmapped: 4
+  Item set dropped: 10
+  Item skipped: 416
+  Item spell not exported: 4
+  Item stat dropped: 34
+  Loot chance raised to 1 bp: 3
+  Loot group made explicit: 10
+  Loot quest row skipped: 36
+  Loot reference dropped: 1
+  Loot row condition not applied: 1
+  Loot table pruned: 2
+  Spawned, no kit, not exported: 9
 
-Spawned, no kit, not exported (59):
-  deadmines: 1725 Defias Watchman
-  deadmines: 1729 Defias Evoker
-  deadmines: 1731 Goblin Craftsman
-  deadmines: 1732 Defias Squallshaper
-  deadmines: 1763 Gilnid
+Classification differs from vmangos rank (25):
+  creature:bazzalan (11519): rank 1, authored boss
+  creature:captain_greenskin (647): rank 1, authored boss
+  creature:cookie (645): rank 1, authored boss
+  creature:defias_miner (598): rank 0, authored elite
+  creature:defias_strip_miner (4416): rank 0, authored elite
+  creature:deviate_crocolisk (5053): rank 0, authored elite
+  creature:deviate_lasher (5055): rank 0, authored elite
+  creature:deviate_python (8886): rank 0, authored elite
+  creature:edwin_vancleef (639): rank 2, authored boss
+  creature:gilnid (1763): rank 1, authored boss
+  creature:jergosh (11518): rank 1, authored boss
+  creature:kresh (3653): rank 1, authored boss
+  creature:lady_anacondra (3671): rank 1, authored boss
+  creature:lord_cobrahn (3669): rank 1, authored boss
+  creature:lord_pythas (3670): rank 1, authored boss
+  creature:lord_serpentis (3673): rank 1, authored boss
+  creature:mr_smite (646): rank 1, authored boss
+  creature:mutanus (3654): rank 1, authored boss
+  creature:oggleflint (11517): rank 1, authored boss
+  creature:rhahkzor (644): rank 1, authored boss
+  creature:skum (3674): rank 1, authored boss
+  creature:sneed (643): rank 1, authored boss
+  creature:sneeds_shredder (642): rank 1, authored boss
+  creature:taragaman (11520): rank 1, authored boss
+  creature:verdan (5775): rank 1, authored boss
+Creature display data dropped (56):
+  creature:bazzalan (11519): equipment_id 11519
+  creature:captain_greenskin (647): equipment_id 647
+  creature:cookie (645): equipment_id 645
+  creature:defias_blackguard (636): display_id2 2315
+  creature:defias_blackguard (636): equipment_id 636
+  creature:defias_evoker (1729): display_id2 2319
+  creature:defias_evoker (1729): equipment_id 1729
+  creature:defias_miner (598): display_id2 2444
+  creature:defias_miner (598): equipment_id 598
+  creature:defias_overseer (634): display_id2 2317
+  creature:defias_overseer (634): equipment_id 634
+  creature:defias_pirate (657): display_id2 2348
+  creature:defias_pirate (657): equipment_id 657
+  creature:defias_squallshaper (1732): display_id2 2350
+  creature:defias_squallshaper (1732): equipment_id 1732
+  creature:defias_strip_miner (4416): display_id2 341
+  creature:defias_strip_miner (4416): equipment_id 4416
+  creature:defias_taskmaster (4417): display_id2 2443
+  creature:defias_taskmaster (4417): equipment_id 4417
+  creature:defias_watchman (1725): equipment_id 1725
+  creature:defias_wizard (4418): display_id2 2448
+  creature:defias_wizard (4418): equipment_id 4418
+  creature:deviate_python (8886): display_id2 8174
+  creature:druid_of_the_fang (3840): display_id2 4232
+  creature:druid_of_the_fang (3840): display_id3 4233
+  creature:druid_of_the_fang (3840): display_id4 4234
+  creature:druid_of_the_fang (3840): equipment_id 3840
+  creature:edwin_vancleef (639): equipment_id 639
+  creature:gilnid (1763): equipment_id 1763
+  creature:goblin_craftsman (1731): equipment_id 1731
+  creature:goblin_engineer (622): equipment_id 622
+  creature:goblin_shipbuilder (3947): equipment_id 3947
+  creature:goblin_woodcarver (641): equipment_id 641
+  creature:jergosh (11518): equipment_id 11518
+  creature:lady_anacondra (3671): equipment_id 3671
+  creature:lord_cobrahn (3669): equipment_id 3669
+  creature:lord_pythas (3670): equipment_id 3670
+  creature:lord_serpentis (3673): equipment_id 3673
+  creature:mr_smite (646): equipment_id 646
+  creature:oggleflint (11517): equipment_id 11517
+  creature:ragefire_trogg (11318): equipment_id 11318
+  creature:rhahkzor (644): equipment_id 644
+  creature:searing_blade_cultist (11322): display_id2 11436
+  creature:searing_blade_cultist (11322): display_id3 11435
+  creature:searing_blade_cultist (11322): display_id4 11437
+  creature:searing_blade_cultist (11322): equipment_id 11322
+  creature:searing_blade_enforcer (11323): display_id2 11432
+  creature:searing_blade_enforcer (11323): display_id3 11431
+  creature:searing_blade_enforcer (11323): display_id4 11433
+  creature:searing_blade_enforcer (11323): equipment_id 11323
+  creature:searing_blade_warlock (11324): display_id2 11440
+  creature:searing_blade_warlock (11324): display_id3 11439
+  creature:searing_blade_warlock (11324): display_id4 11441
+  creature:searing_blade_warlock (11324): equipment_id 11324
+  creature:sneed (643): equipment_id 643
+  creature:taragaman (11520): equipment_id 11520
+Creature pickpocket or skinning table skipped (43):
+  creature:captain_greenskin (647): pickpocket_loot_id 647
+  creature:cookie (645): pickpocket_loot_id 645
+  creature:defias_blackguard (636): pickpocket_loot_id 636
+  creature:defias_evoker (1729): pickpocket_loot_id 1729
+  creature:defias_miner (598): pickpocket_loot_id 598
+  creature:defias_overseer (634): pickpocket_loot_id 634
+  creature:defias_pirate (657): pickpocket_loot_id 657
+  creature:defias_squallshaper (1732): pickpocket_loot_id 1732
+  creature:defias_strip_miner (4416): pickpocket_loot_id 4416
+  creature:defias_taskmaster (4417): pickpocket_loot_id 4417
+  creature:defias_watchman (1725): pickpocket_loot_id 1725
+  creature:defias_wizard (4418): pickpocket_loot_id 4418
+  creature:deviate_adder (5048): skinning_loot_id 5048
+  creature:deviate_crocolisk (5053): skinning_loot_id 5053
+  creature:deviate_dreadfang (5056): skinning_loot_id 5056
+  creature:deviate_guardian (3637): skinning_loot_id 3637
+  creature:deviate_python (8886): skinning_loot_id 8886
+  creature:deviate_ravager (3636): skinning_loot_id 3636
+  creature:deviate_viper (5755): skinning_loot_id 5755
+  creature:druid_of_the_fang (3840): pickpocket_loot_id 3840
+  creature:earthborer (11320): skinning_loot_id 100007
+  creature:edwin_vancleef (639): pickpocket_loot_id 639
+  creature:evolving_ectoplasm (3640): pickpocket_loot_id 3640
+  creature:gilnid (1763): pickpocket_loot_id 1763
+  creature:goblin_craftsman (1731): pickpocket_loot_id 1731
+  creature:goblin_engineer (622): pickpocket_loot_id 622
+  creature:goblin_shipbuilder (3947): pickpocket_loot_id 3947
+  creature:goblin_woodcarver (641): pickpocket_loot_id 641
+  creature:jergosh (11518): pickpocket_loot_id 11518
+  creature:kresh (3653): skinning_loot_id 3653
+  creature:lady_anacondra (3671): pickpocket_loot_id 3671
+  creature:lord_cobrahn (3669): pickpocket_loot_id 3669
+  creature:lord_pythas (3670): pickpocket_loot_id 3670
+  creature:lord_serpentis (3673): pickpocket_loot_id 3673
+  creature:mr_smite (646): pickpocket_loot_id 646
+  creature:ragefire_shaman (11319): pickpocket_loot_id 11319
+  creature:ragefire_trogg (11318): pickpocket_loot_id 11318
+  creature:rhahkzor (644): pickpocket_loot_id 644
+  creature:searing_blade_cultist (11322): pickpocket_loot_id 11322
+  creature:searing_blade_enforcer (11323): pickpocket_loot_id 11323
+  creature:searing_blade_warlock (11324): pickpocket_loot_id 11324
+  creature:skum (3674): skinning_loot_id 3674
+  creature:taragaman (11520): pickpocket_loot_id 11520
+Creature resistance or immunity dropped (68):
+  creature:bazzalan (11519): mechanic_immune_mask 8388624
+  creature:captain_greenskin (647): mechanic_immune_mask 608908883
+  creature:cookie (645): mechanic_immune_mask 608908883
+  creature:defias_blackguard (636): arcane_res 10
+  creature:defias_blackguard (636): fire_res 10
+  creature:defias_blackguard (636): frost_res 10
+  creature:defias_blackguard (636): nature_res 10
+  creature:defias_blackguard (636): shadow_res 10
+  creature:defias_evoker (1729): arcane_res 10
+  creature:defias_evoker (1729): fire_res 10
+  creature:defias_evoker (1729): frost_res 10
+  creature:defias_evoker (1729): nature_res 10
+  creature:defias_evoker (1729): shadow_res 10
+  creature:defias_overseer (634): arcane_res 10
+  creature:defias_overseer (634): fire_res 10
+  creature:defias_overseer (634): frost_res 10
+  creature:defias_overseer (634): nature_res 10
+  creature:defias_overseer (634): shadow_res 10
+  creature:defias_pirate (657): arcane_res 10
+  creature:defias_pirate (657): fire_res 10
+  creature:defias_pirate (657): frost_res 10
+  creature:defias_pirate (657): nature_res 10
+  creature:defias_pirate (657): shadow_res 10
+  creature:defias_squallshaper (1732): arcane_res 10
+  creature:defias_squallshaper (1732): fire_res 10
+  creature:defias_squallshaper (1732): frost_res 10
+  creature:defias_squallshaper (1732): nature_res 10
+  creature:defias_squallshaper (1732): shadow_res 10
+  creature:defias_taskmaster (4417): arcane_res 10
+  creature:defias_taskmaster (4417): fire_res 10
+  creature:defias_taskmaster (4417): frost_res 10
+  creature:defias_taskmaster (4417): nature_res 10
+  creature:defias_taskmaster (4417): shadow_res 10
+  creature:defias_wizard (4418): arcane_res 10
+  creature:defias_wizard (4418): fire_res 10
+  creature:defias_wizard (4418): frost_res 10
+  creature:defias_wizard (4418): nature_res 10
+  creature:defias_wizard (4418): shadow_res 10
+  creature:deviate_shambler (5761): arcane_res 100
+  creature:deviate_shambler (5761): fire_res 100
+  creature:deviate_shambler (5761): frost_res 100
+  creature:deviate_shambler (5761): nature_res 100
+  creature:deviate_shambler (5761): shadow_res 100
+  creature:druid_of_the_fang (3840): nature_res 40
+  creature:edwin_vancleef (639): mechanic_immune_mask 608908883
+  creature:gilnid (1763): mechanic_immune_mask 608908883
+  creature:jergosh (11518): mechanic_immune_mask 8388624
+  creature:lady_anacondra (3671): mechanic_immune_mask 8388624
+  creature:lord_cobrahn (3669): mechanic_immune_mask 8388624
+  creature:lord_pythas (3670): mechanic_immune_mask 8388624
+  creature:lord_serpentis (3673): mechanic_immune_mask 8388624
+  creature:molten_elemental (11321): fire_res 22
+  creature:molten_elemental (11321): mechanic_immune_mask 646014751
+  creature:molten_elemental (11321): nature_res 15
+  creature:molten_elemental (11321): school_immune_mask 8
+  creature:mr_smite (646): mechanic_immune_mask 608908883
+  creature:mutanus (3654): mechanic_immune_mask 8388608
+  creature:mutanus (3654): school_immune_mask 32
+  creature:mutanus (3654): shadow_res 400
+  creature:oggleflint (11517): mechanic_immune_mask 8388624
+  creature:remote_controlled_golem (2520): mechanic_immune_mask 8405008
+  creature:rhahkzor (644): mechanic_immune_mask 608908883
+  creature:skum (3674): mechanic_immune_mask 8388624
+  creature:skum (3674): school_immune_mask 8
+  creature:sneed (643): mechanic_immune_mask 608908883
+  creature:sneeds_shredder (642): mechanic_immune_mask 608925267
+  creature:taragaman (11520): mechanic_immune_mask 8388624
+  creature:verdan (5775): mechanic_immune_mask 8390736
+Creature spells and scripts not imported (77):
+  creature:bazzalan (11519): ai_name EventAI
+  creature:captain_greenskin (647): spell_list_id 6470
+  creature:cookie (645): ai_name EventAI
+  creature:cookie (645): spell_list_id 6450
+  creature:defias_blackguard (636): ai_name EventAI
+  creature:defias_blackguard (636): auras 1785
+  creature:defias_evoker (1729): ai_name EventAI
+  creature:defias_evoker (1729): auras 12544
+  creature:defias_evoker (1729): spell_list_id 17290
+  creature:defias_miner (598): ai_name EventAI
+  creature:defias_miner (598): spell_list_id 5980
+  creature:defias_overseer (634): ai_name EventAI
+  creature:defias_overseer (634): spell_list_id 6340
+  creature:defias_pirate (657): ai_name EventAI
+  creature:defias_squallshaper (1732): ai_name EventAI
+  creature:defias_squallshaper (1732): auras 12544
+  creature:defias_squallshaper (1732): spell_list_id 17320
+  creature:defias_strip_miner (4416): spell_list_id 44160
+  creature:defias_taskmaster (4417): ai_name EventAI
+  creature:defias_taskmaster (4417): spell_list_id 44170
+  creature:defias_watchman (1725): ai_name EventAI
+  creature:defias_watchman (1725): spell_list_id 17250
+  creature:defias_wizard (4418): ai_name EventAI
+  creature:defias_wizard (4418): spell_list_id 44180
+  creature:deviate_adder (5048): ai_name EventAI
+  creature:deviate_crocolisk (5053): ai_name EventAI
+  creature:deviate_dreadfang (5056): ai_name EventAI
+  creature:deviate_guardian (3637): ai_name EventAI
+  creature:deviate_lasher (5055): ai_name EventAI
+  creature:deviate_ravager (3636): spell_list_id 36360
+  creature:deviate_shambler (5761): ai_name EventAI
+  creature:deviate_viper (5755): spell_list_id 57550
+  creature:druid_of_the_fang (3840): ai_name EventAI
+  creature:druid_of_the_fang (3840): spell_list_id 38400
+  creature:earthborer (11320): spell_list_id 113200
+  creature:edwin_vancleef (639): ai_name EventAI
+  creature:edwin_vancleef (639): spell_list_id 6390
+  creature:evolving_ectoplasm (3640): script_name npc_evolving_ectoplasm
+  creature:gilnid (1763): ai_name EventAI
+  creature:gilnid (1763): spell_list_id 17630
+  creature:goblin_craftsman (1731): ai_name EventAI
+  creature:goblin_craftsman (1731): spell_list_id 17310
+  creature:goblin_engineer (622): ai_name EventAI
+  creature:goblin_engineer (622): spell_list_id 6220
+  creature:goblin_shipbuilder (3947): ai_name EventAI
+  creature:goblin_woodcarver (641): ai_name EventAI
+  creature:goblin_woodcarver (641): spell_list_id 6410
+  creature:jergosh (11518): spell_list_id 115180
+  creature:lady_anacondra (3671): ai_name EventAI
+  creature:lady_anacondra (3671): spell_list_id 36710
+  creature:lord_cobrahn (3669): ai_name EventAI
+  creature:lord_cobrahn (3669): spell_list_id 36690
+  creature:lord_pythas (3670): ai_name EventAI
+  creature:lord_pythas (3670): spell_list_id 36700
+  creature:lord_serpentis (3673): ai_name EventAI
+  creature:lord_serpentis (3673): spell_list_id 36730
+  creature:molten_elemental (11321): ai_name EventAI
+  creature:mr_smite (646): auras 6433
+  creature:mr_smite (646): script_name boss_mr_smite
+  creature:mutanus (3654): ai_name EventAI
+  creature:mutanus (3654): spell_list_id 36540
+  creature:oggleflint (11517): spell_list_id 115170
+  creature:ragefire_shaman (11319): ai_name EventAI
+  creature:ragefire_shaman (11319): spell_list_id 113190
+  creature:ragefire_trogg (11318): spell_list_id 113180
+  creature:rhahkzor (644): ai_name EventAI
+  creature:rhahkzor (644): spell_list_id 6440
+  creature:searing_blade_cultist (11322): spell_list_id 113220
+  creature:searing_blade_enforcer (11323): spell_list_id 113230
+  creature:searing_blade_warlock (11324): ai_name EventAI
+  creature:searing_blade_warlock (11324): spell_list_id 113240
+  creature:skum (3674): ai_name EventAI
+  creature:sneed (643): spell_list_id 6430
+  creature:sneeds_shredder (642): ai_name EventAI
+  creature:sneeds_shredder (642): spell_list_id 6420
+  creature:taragaman (11520): spell_list_id 115200
+  creature:verdan (5775): ai_name EventAI
+Exported, not written, the dungeon is held back (9):
+  creatures/deadmines.json: 23
+  creatures/ragefire_chasm.json: 11
+  creatures/wailing_caverns.json: 19
+  items/deadmines.json: 78
+  items/ragefire_chasm.json: 222
+  items/wailing_caverns.json: 170
+  loot/deadmines.json: 31
+  loot/ragefire_chasm.json: 21
+  loot/wailing_caverns.json: 35
+Item carry limit dropped (8):
+  1156 Lavishly Jeweled Ring: 1
+  12985 Ring of Defense: 1
+  12996 Band of Purification: 1
+  2194 Diamond Hammer: 1
+  2236 Blackfang: 1
+  2879 Antipodean Rod: 1
+  5192 Thief's Blade: 1
+  6463 Deep Fathom Ring: 1
+Item equip spell unmapped (4):
+  12985 Ring of Defense: spell 7517
+  13245 Kresh's Back: spell 7517
+  5191 Cruel Barb: spell 9141
+  6469 Venomstrike: spell 29636
+Item set dropped (10):
+  10399 Blackened Defias Armor: set 161
+  10400 Blackened Defias Leggings: set 161
+  10401 Blackened Defias Gloves: set 161
+  10402 Blackened Defias Boots: set 161
+  10403 Blackened Defias Belt: set 161
+  10410 Leggings of the Fang: set 162
+  10411 Footpads of the Fang: set 162
+  10412 Belt of the Fang: set 162
+  10413 Gloves of the Fang: set 162
+  6473 Armor of the Fang: set 162
+Item skipped (416):
+  deadmines: 10310 Scroll of Strength IV: inventory_type 0
+  deadmines: 2772 Iron Ore: inventory_type 0
+  deadmines: 2838 Heavy Stone: inventory_type 0
+  deadmines: 2874 An Unsent Letter: inventory_type 0
+  deadmines: 4359 Handful of Copper Bolts: inventory_type 0
+  deadmines: 4361 Copper Tube: inventory_type 0
+  deadmines: 4363 Copper Modulator: inventory_type 0
+  deadmines: 4364 Coarse Blasting Powder: inventory_type 0
+  deadmines: 4405 Crude Scope: inventory_type 0
+  deadmines: 4592 Longjaw Mud Snapper: inventory_type 0
+  deadmines: 5504 Tangy Clam Meat: inventory_type 0
+  deadmines: 5786 Pattern: Murloc Scale Belt: inventory_type 0
+  deadmines: 5787 Pattern: Murloc Scale Breastplate: inventory_type 0
+  deadmines: 7971 Black Pearl: inventory_type 0
+  deadmines: 814 Flask of Oil: inventory_type 0
+  deadmines: 8490 Cat Carrier (Siamese): inventory_type 0
+  deadmines: 8492 Parrot Cage (Green Wing Macaw): inventory_type 0
+  ragefire_chasm: 10316 Pattern: Colorful Kilt: inventory_type 0
+  ragefire_chasm: 11039 Formula: Enchant Cloak - Minor Agility: inventory_type 0
+  ragefire_chasm: 1179 Ice Cold Milk: inventory_type 0
+  ragefire_chasm: 1180 Scroll of Stamina: inventory_type 0
+  ragefire_chasm: 1181 Scroll of Spirit: inventory_type 0
+  ragefire_chasm: 11965 Quartz Ring: random_property 3295
+  ragefire_chasm: 11981 Lead Band: random_property 3241
+  ragefire_chasm: 1206 Moss Agate: inventory_type 0
+  ragefire_chasm: 1210 Shadowgem: inventory_type 0
+  ragefire_chasm: 14090 Beaded Britches: random_property 538
+  ragefire_chasm: 14091 Beaded Robe: random_property 454
+  ragefire_chasm: 14094 Beaded Wraps: random_property 454
+  ragefire_chasm: 14096 Native Vest: random_property 456
+  ragefire_chasm: 14097 Native Pants: random_property 539
+  ragefire_chasm: 14109 Native Robe: random_property 456
+  ragefire_chasm: 14113 Aboriginal Sash: random_property 875
+  ragefire_chasm: 14114 Aboriginal Footwraps: random_property 792
+  ragefire_chasm: 14117 Aboriginal Gloves: random_property 708
+  ragefire_chasm: 14119 Aboriginal Loincloth: random_property 540
+  ragefire_chasm: 14120 Aboriginal Robe: random_property 457
+  ragefire_chasm: 14121 Aboriginal Vest: random_property 457
+  ragefire_chasm: 14122 Ritual Bands: random_property 1044
+  ragefire_chasm: 14123 Ritual Cape: random_property 960
+  ragefire_chasm: 14124 Ritual Gloves: random_property 709
+  ragefire_chasm: 14125 Ritual Leggings: random_property 541
+  ragefire_chasm: 14129 Ritual Sandals: random_property 793
+  ragefire_chasm: 14131 Ritual Belt: random_property 877
+  ragefire_chasm: 14160 Pagan Bands: random_property 1045
+  ragefire_chasm: 14161 Pagan Cape: random_property 960
+  ragefire_chasm: 14164 Pagan Belt: random_property 877
+  ragefire_chasm: 14166 Buccaneer's Bracers: random_property 1045
+  ragefire_chasm: 14167 Buccaneer's Cape: random_property 961
+  ragefire_chasm: 14168 Buccaneer's Gloves: random_property 709
+  ragefire_chasm: 14173 Buccaneer's Cord: random_property 877
+  ragefire_chasm: 14174 Buccaneer's Boots: random_property 793
+  ragefire_chasm: 15009 Primal Leggings: random_property 559
+  ragefire_chasm: 15010 Primal Wraps: random_property 475
+  ragefire_chasm: 15011 Lupine Cord: random_property 896
+  ragefire_chasm: 15012 Lupine Slippers: random_property 813
+  ragefire_chasm: 15014 Lupine Buckler: random_property 1996
+  ragefire_chasm: 15016 Lupine Handwraps: random_property 729
+  ragefire_chasm: 15017 Lupine Leggings: random_property 562
+  ragefire_chasm: 15018 Lupine Vest: random_property 478
+  ragefire_chasm: 15110 Rigid Belt: random_property 898
+  ragefire_chasm: 15111 Rigid Moccasins: random_property 814
+  ragefire_chasm: 15112 Rigid Bracelets: random_property 1066
+  ragefire_chasm: 15114 Rigid Cape: random_property 982
+  ragefire_chasm: 15210 Raider Shortsword: random_property 5177
+  ragefire_chasm: 15222 Barbed Club: random_property 5188
+  ragefire_chasm: 15248 Gleaming Claymore: random_property 5191
+  ragefire_chasm: 15268 Twin-bladed Axe: random_property 5183
+  ragefire_chasm: 15298 Grizzly Buckler: random_property 6272
+  ragefire_chasm: 15303 Grizzly Pants: random_property 560
+  ragefire_chasm: 15304 Grizzly Jerkin: random_property 477
+  ragefire_chasm: 15305 Feral Shoes: random_property 813
+  ragefire_chasm: 15306 Feral Bindings: random_property 1065
+  ragefire_chasm: 15307 Feral Buckler: random_property 2004
+  ragefire_chasm: 15308 Feral Cord: random_property 897
+  ragefire_chasm: 15309 Feral Cloak: random_property 980
+  ragefire_chasm: 15310 Feral Gloves: random_property 729
+  ragefire_chasm: 15312 Feral Leggings: random_property 562
+  ragefire_chasm: 15477 Charger's Pants: random_property 580
+  ragefire_chasm: 15479 Charger's Armor: random_property 496
+  ragefire_chasm: 15485 War Torn Pants: random_property 581
+  ragefire_chasm: 15486 War Torn Shield: random_property 6278
+  ragefire_chasm: 15487 War Torn Tunic: random_property 498
+  ragefire_chasm: 15488 Bloodspattered Surcoat: random_property 499
+  ragefire_chasm: 15489 Bloodspattered Sabatons: random_property 834
+  ragefire_chasm: 15491 Bloodspattered Gloves: random_property 749
+  ragefire_chasm: 15492 Bloodspattered Sash: random_property 917
+  ragefire_chasm: 15493 Bloodspattered Loincloth: random_property 582
+  ragefire_chasm: 15494 Bloodspattered Shield: random_property 1998
+  ragefire_chasm: 15495 Bloodspattered Wristbands: random_property 1085
+  ragefire_chasm: 15497 Outrunner's Cord: random_property 919
+  ragefire_chasm: 15498 Outrunner's Slippers: random_property 835
+  ragefire_chasm: 15499 Outrunner's Cuffs: random_property 1086
+  ragefire_chasm: 15501 Outrunner's Cloak: random_property 1002
+  ragefire_chasm: 15502 Outrunner's Gloves: random_property 751
+  ragefire_chasm: 15506 Grunt's AnkleWraps: random_property 835
+  ragefire_chasm: 15507 Grunt's Bracers: random_property 1087
+  ragefire_chasm: 15508 Grunt's Cape: random_property 1003
+  ragefire_chasm: 15509 Grunt's Handwraps: random_property 751
+  ragefire_chasm: 15510 Grunt's Belt: random_property 919
+  ragefire_chasm: 15932 Disciple's Stein: random_property 6273
+  ragefire_chasm: 15933 Simple Branch: random_property 6272
+  ragefire_chasm: 15969 Beaded Orb: random_property 6273
+  ragefire_chasm: 15970 Native Branch: random_property 6272
+  ragefire_chasm: 15971 Aboriginal Rod: random_property 2002
+  ragefire_chasm: 2073 Dwarven Hatchet: random_property 5169
+  ragefire_chasm: 2075 Priest's Mace: random_property 5170
+  ragefire_chasm: 2078 Northern Shortsword: random_property 5177
+  ragefire_chasm: 2079 Sergeant's Warhammer: random_property 5179
+  ragefire_chasm: 2140 Carving Knife: random_property 5171
+  ragefire_chasm: 2287 Haunch of Meat: inventory_type 0
+  ragefire_chasm: 2406 Pattern: Fine Leather Boots: inventory_type 0
+  ragefire_chasm: 2407 Pattern: White Leather Jerkin: inventory_type 0
+  ragefire_chasm: 2408 Pattern: Fine Leather Gloves: inventory_type 0
+  ragefire_chasm: 2409 Pattern: Dark Leather Tunic: inventory_type 0
+  ragefire_chasm: 2449 Earthroot: inventory_type 0
+  ragefire_chasm: 2452 Swiftthistle: inventory_type 0
+  ragefire_chasm: 2455 Minor Mana Potion: inventory_type 0
+  ragefire_chasm: 2553 Recipe: Elixir of Minor Agility: inventory_type 0
+  ragefire_chasm: 2555 Recipe: Swiftness Potion: inventory_type 0
+  ragefire_chasm: 2589 Linen Cloth: inventory_type 0
+  ragefire_chasm: 2598 Pattern: Red Linen Robe: inventory_type 0
+  ragefire_chasm: 2601 Pattern: Gray Woolen Robe: inventory_type 0
+  ragefire_chasm: 2632 Curved Dagger: random_property 5171
+  ragefire_chasm: 2657 Red Leather Bag: inventory_type 18
+  ragefire_chasm: 2836 Coarse Stone: inventory_type 0
+  ragefire_chasm: 2881 Plans: Runed Copper Breastplate: inventory_type 0
+  ragefire_chasm: 2883 Plans: Deadly Bronze Poniard: inventory_type 0
+  ragefire_chasm: 3013 Scroll of Protection: inventory_type 0
+  ragefire_chasm: 3184 Hook Dagger: random_property 5189
+  ragefire_chasm: 3192 Short Bastard Sword: random_property 5173
+  ragefire_chasm: 3193 Oak Mallet: random_property 5193
+  ragefire_chasm: 3195 Barbaric Battle Axe: random_property 5183
+  ragefire_chasm: 3196 Edged Bastard Sword: random_property 5182
+  ragefire_chasm: 3356 Kingsblood: inventory_type 0
+  ragefire_chasm: 3394 Recipe: Elixir of Poison Resistance: inventory_type 0
+  ragefire_chasm: 3609 Plans: Copper Chain Vest: inventory_type 0
+  ragefire_chasm: 3610 Plans: Gemmed Copper Gauntlets: inventory_type 0
+  ragefire_chasm: 3669 Gelatinous Goo: inventory_type 0
+  ragefire_chasm: 3676 Slimy Ichor: inventory_type 0
+  ragefire_chasm: 4292 Pattern: Green Woolen Bag: inventory_type 0
+  ragefire_chasm: 4293 Pattern: Hillman's Leather Vest: inventory_type 0
+  ragefire_chasm: 4345 Pattern: Red Woolen Boots: inventory_type 0
+  ragefire_chasm: 4346 Pattern: Heavy Woolen Cloak: inventory_type 0
+  ragefire_chasm: 4347 Pattern: Reinforced Woolen Shoulders: inventory_type 0
+  ragefire_chasm: 4348 Pattern: Phoenix Gloves: inventory_type 0
+  ragefire_chasm: 4349 Pattern: Phoenix Pants: inventory_type 0
+  ragefire_chasm: 4408 Schematic: Mechanical Squirrel: inventory_type 0
+  ragefire_chasm: 4409 Schematic: Small Seaforium Charge: inventory_type 0
+  ragefire_chasm: 4410 Schematic: Shadow Goggles: inventory_type 0
+  ragefire_chasm: 4561 Scalping Tomahawk: random_property 5169
+  ragefire_chasm: 4562 Severing Axe: random_property 5174
+  ragefire_chasm: 4564 Spiked Club: random_property 5175
+  ragefire_chasm: 4566 Sturdy Quarterstaff: random_property 5176
+  ragefire_chasm: 4567 Merc Sword: random_property 5182
+  ragefire_chasm: 4568 Grunt Axe: random_property 5187
+  ragefire_chasm: 4569 Staunch Hammer: random_property 5170
+  ragefire_chasm: 4570 Birchwood Maul: random_property 5175
+  ragefire_chasm: 4571 War Knife: random_property 5180
+  ragefire_chasm: 4575 Medicine Staff: random_property 5194
+  ragefire_chasm: 4605 Red-speckled Mushroom: inventory_type 0
+  ragefire_chasm: 4784 Lifeless Stone: inventory_type 0
+  ragefire_chasm: 5503 Clam Meat: inventory_type 0
+  ragefire_chasm: 5573 Green Leather Bag: inventory_type 18
+  ragefire_chasm: 5574 White Leather Bag: inventory_type 18
+  ragefire_chasm: 5741 Rock Chip: inventory_type 0
+  ragefire_chasm: 6266 Disciple's Vest: random_property 455
+  ragefire_chasm: 6267 Disciple's Pants: random_property 538
+  ragefire_chasm: 6268 Pioneer Tunic: random_property 476
+  ragefire_chasm: 6269 Pioneer Trousers: random_property 559
+  ragefire_chasm: 6271 Pattern: Red Linen Vest: inventory_type 0
+  ragefire_chasm: 6336 Infantry Tunic: random_property 497
+  ragefire_chasm: 6337 Infantry Leggings: random_property 580
+  ragefire_chasm: 6342 Formula: Enchant Chest - Minor Mana: inventory_type 0
+  ragefire_chasm: 6344 Formula: Enchant Bracer - Minor Spirit: inventory_type 0
+  ragefire_chasm: 6347 Formula: Enchant Bracer - Minor Strength: inventory_type 0
+  ragefire_chasm: 6348 Formula: Enchant Weapon - Minor Beastslayer: inventory_type 0
+  ragefire_chasm: 6390 Pattern: Stylish Blue Shirt: inventory_type 0
+  ragefire_chasm: 6391 Pattern: Stylish Green Shirt: inventory_type 0
+  ragefire_chasm: 6512 Disciple's Robe: random_property 455
+  ragefire_chasm: 6536 Willow Vest: random_property 457
+  ragefire_chasm: 6537 Willow Boots: random_property 791
+  ragefire_chasm: 6538 Willow Robe: random_property 457
+  ragefire_chasm: 6539 Willow Belt: random_property 876
+  ragefire_chasm: 6540 Willow Pants: random_property 540
+  ragefire_chasm: 6541 Willow Gloves: random_property 708
+  ragefire_chasm: 6542 Willow Cape: random_property 959
+  ragefire_chasm: 6543 Willow Bracers: random_property 1043
+  ragefire_chasm: 6545 Soldier's Armor: random_property 498
+  ragefire_chasm: 6546 Soldier's Leggings: random_property 582
+  ragefire_chasm: 6547 Soldier's Gauntlets: random_property 750
+  ragefire_chasm: 6548 Soldier's Girdle: random_property 918
+  ragefire_chasm: 6550 Soldier's Wristguards: random_property 1085
+  ragefire_chasm: 6551 Soldier's Boots: random_property 834
+  ragefire_chasm: 6552 Bard's Tunic: random_property 478
+  ragefire_chasm: 6553 Bard's Trousers: random_property 561
+  ragefire_chasm: 6554 Bard's Gloves: random_property 729
+  ragefire_chasm: 6556 Bard's Bracers: random_property 1064
+  ragefire_chasm: 6557 Bard's Boots: random_property 813
+  ragefire_chasm: 6558 Bard's Belt: random_property 896
+  ragefire_chasm: 6559 Bard's Buckler: random_property 1998
+  ragefire_chasm: 6560 Soldier's Shield: random_property 1998
+  ragefire_chasm: 6562 Shimmering Boots: random_property 793
+  ragefire_chasm: 6563 Shimmering Bracers: random_property 1045
+  ragefire_chasm: 6564 Shimmering Cloak: random_property 961
+  ragefire_chasm: 6575 Defender Cloak: random_property 1003
+  ragefire_chasm: 6581 Scouting Belt: random_property 898
+  ragefire_chasm: 6583 Scouting Bracers: random_property 1066
+  ragefire_chasm: 6585 Scouting Cloak: random_property 982
+  ragefire_chasm: 6716 Schematic: EZ-Thro Dynamite: inventory_type 0
+  ragefire_chasm: 7108 Infantry Shield: random_property 6278
+  ragefire_chasm: 727 Notched Shortsword: random_property 5168
+  ragefire_chasm: 7288 Pattern: Rugged Leather Pants: inventory_type 0
+  ragefire_chasm: 7554 Willow Branch: random_property 2002
+  ragefire_chasm: 774 Malachite: inventory_type 0
+  ragefire_chasm: 8178 Training Sword: random_property 5173
+  ragefire_chasm: 818 Tigerseye: inventory_type 0
+  ragefire_chasm: 856 Blue Leather Bag: inventory_type 18
+  ragefire_chasm: 858 Lesser Healing Potion: inventory_type 0
+  ragefire_chasm: 955 Scroll of Intellect: inventory_type 0
+  ragefire_chasm: 9747 Simple Britches: random_property 539
+  ragefire_chasm: 9748 Simple Robe: random_property 455
+  ragefire_chasm: 9749 Simple Blouse: random_property 455
+  ragefire_chasm: 9753 Gypsy Buckler: random_property 6278
+  ragefire_chasm: 9756 Gypsy Trousers: random_property 560
+  ragefire_chasm: 9757 Gypsy Tunic: random_property 476
+  ragefire_chasm: 9763 Cadet Leggings: random_property 581
+  ragefire_chasm: 9764 Cadet Shield: random_property 6279
+  ragefire_chasm: 9765 Cadet Vest: random_property 497
+  ragefire_chasm: 9768 Greenweave Bracers: random_property 1045
+  ragefire_chasm: 9770 Greenweave Cloak: random_property 961
+  ragefire_chasm: 9775 Bandit Cinch: random_property 898
+  ragefire_chasm: 9776 Bandit Boots: random_property 814
+  ragefire_chasm: 9777 Bandit Bracers: random_property 1066
+  ragefire_chasm: 9778 Bandit Buckler: random_property 2004
+  ragefire_chasm: 9779 Bandit Cloak: random_property 981
+  ragefire_chasm: 9780 Bandit Gloves: random_property 730
+  ragefire_chasm: 9783 Raider's Chestpiece: random_property 499
+  ragefire_chasm: 9784 Raider's Boots: random_property 835
+  ragefire_chasm: 9785 Raider's Bracers: random_property 1086
+  ragefire_chasm: 9786 Raider's Cloak: random_property 1002
+  ragefire_chasm: 9787 Raider's Gauntlets: random_property 751
+  ragefire_chasm: 9788 Raider's Belt: random_property 918
+  ragefire_chasm: 9789 Raider's Legguards: random_property 583
+  ragefire_chasm: 9790 Raider's Shield: random_property 2004
+  wailing_caverns: 10424 Plans: Silvered Bronze Leggings: inventory_type 0
+  wailing_caverns: 10441 Glowing Shard: inventory_type 0
+  wailing_caverns: 11038 Formula: Enchant 2H Weapon - Lesser Spirit: inventory_type 0
+  wailing_caverns: 11081 Formula: Enchant Shield - Lesser Protection: inventory_type 0
+  wailing_caverns: 11098 Formula: Enchant Cloak - Lesser Shadow Resistance: inventory_type 0
+  wailing_caverns: 11967 Zircon Band: random_property 3296
+  wailing_caverns: 11982 Viridian Band: random_property 3242
+  wailing_caverns: 11993 Clay Ring: random_property 3259
+  wailing_caverns: 11994 Coral Band: random_property 3260
+  wailing_caverns: 12006 Meadow Ring: random_property 2123
+  wailing_caverns: 12007 Prairie Ring: random_property 2124
+  wailing_caverns: 14127 Ritual Shroud: random_property 458
+  wailing_caverns: 14133 Ritual Tunic: random_property 458
+  wailing_caverns: 14159 Pagan Shoes: random_property 794
+  wailing_caverns: 14162 Pagan Mitts: random_property 710
+  wailing_caverns: 14165 Pagan Britches: random_property 543
+  wailing_caverns: 14171 Buccaneer's Pants: random_property 542
+  wailing_caverns: 14172 Buccaneer's Robes: random_property 458
+  wailing_caverns: 14175 Buccaneer's Vest: random_property 458
+  wailing_caverns: 14179 Watcher's Cape: random_property 962
+  wailing_caverns: 1468 Murloc Fin: inventory_type 0
+  wailing_caverns: 15113 Rigid Buckler: random_property 2010
+  wailing_caverns: 15115 Rigid Gloves: random_property 731
+  wailing_caverns: 15117 Rigid Leggings: random_property 563
+  wailing_caverns: 15122 Robust Bracers: random_property 1068
+  wailing_caverns: 15124 Robust Cloak: random_property 984
+  wailing_caverns: 15211 Militant Shortsword: random_property 5195
+  wailing_caverns: 15223 Jagged Star: random_property 5197
+  wailing_caverns: 15224 Battlesmasher: random_property 5206
+  wailing_caverns: 15230 Ridge Cleaver: random_property 5205
+  wailing_caverns: 15259 Hefty Battlehammer: random_property 5211
+  wailing_caverns: 15269 Massive Battle Axe: random_property 5201
+  wailing_caverns: 1529 Jade: inventory_type 0
+  wailing_caverns: 15311 Feral Harness: random_property 479
+  wailing_caverns: 15329 Wrangler's Belt: random_property 899
+  wailing_caverns: 15330 Wrangler's Boots: random_property 816
+  wailing_caverns: 15331 Wrangler's Wristbands: random_property 1067
+  wailing_caverns: 15333 Wrangler's Cloak: random_property 983
+  wailing_caverns: 15500 Outrunner's Chestguard: random_property 500
+  wailing_caverns: 15503 Outrunner's Legguards: random_property 584
+  wailing_caverns: 15504 Outrunner's Shield: random_property 2010
+  wailing_caverns: 15511 Grunt's Legguards: random_property 584
+  wailing_caverns: 15512 Grunt's Shield: random_property 2010
+  wailing_caverns: 15513 Grunt's Pauldrons: random_property 1173
+  wailing_caverns: 15515 Spiked Chain Belt: random_property 921
+  wailing_caverns: 15517 Spiked Chain Wristbands: random_property 1089
+  wailing_caverns: 15519 Spiked Chain Cloak: random_property 1004
+  wailing_caverns: 15526 Sentry's Cape: random_property 1004
+  wailing_caverns: 15912 Buccaneer's Orb: random_property 2008
+  wailing_caverns: 15972 Ritual Stein: random_property 2008
+  wailing_caverns: 1645 Moonberry Juice: inventory_type 0
+  wailing_caverns: 1705 Lesser Moonstone: inventory_type 0
+  wailing_caverns: 17056 Light Feather: inventory_type 0
+  wailing_caverns: 17057 Shiny Fish Scales: inventory_type 0
+  wailing_caverns: 2447 Peacebloom: inventory_type 0
+  wailing_caverns: 2450 Briarthorn: inventory_type 0
+  wailing_caverns: 2453 Bruiseweed: inventory_type 0
+  wailing_caverns: 2592 Wool Cloth: inventory_type 0
+  wailing_caverns: 2770 Copper Ore: inventory_type 0
+  wailing_caverns: 2771 Tin Ore: inventory_type 0
+  wailing_caverns: 2775 Silver Ore: inventory_type 0
+  wailing_caverns: 2835 Rough Stone: inventory_type 0
+  wailing_caverns: 2882 Plans: Silvered Bronze Shoulders: inventory_type 0
+  wailing_caverns: 2924 Crocolisk Meat: inventory_type 0
+  wailing_caverns: 2996 Bolt of Linen Cloth: inventory_type 0
+  wailing_caverns: 3012 Scroll of Agility: inventory_type 0
+  wailing_caverns: 3180 Flecked Raptor Scale: inventory_type 0
+  wailing_caverns: 3181 Partially Digested Meat: inventory_type 0
+  wailing_caverns: 3198 Battering Hammer: random_property 5202
+  wailing_caverns: 3199 Battle Slayer: random_property 5201
+  wailing_caverns: 3357 Liferoot: inventory_type 0
+  wailing_caverns: 3393 Recipe: Minor Magic Resistance Potion: inventory_type 0
+  wailing_caverns: 3396 Recipe: Elixir of Lesser Agility: inventory_type 0
+  wailing_caverns: 3401 Rough Crocolisk Scale: inventory_type 0
+  wailing_caverns: 3608 Plans: Mighty Iron Hammer: inventory_type 0
+  wailing_caverns: 3611 Plans: Green Iron Boots: inventory_type 0
+  wailing_caverns: 3612 Plans: Green Iron Gauntlets: inventory_type 0
+  wailing_caverns: 3670 Large Slimy Bone: inventory_type 0
+  wailing_caverns: 3671 Lifeless Skull: inventory_type 0
+  wailing_caverns: 3673 Broken Arrow: inventory_type 0
+  wailing_caverns: 3674 Decomposed Boot: inventory_type 0
+  wailing_caverns: 3740 Decapitating Sword: random_property 5195
+  wailing_caverns: 414 Dalaran Sharp: inventory_type 0
+  wailing_caverns: 4294 Pattern: Hillman's Belt: inventory_type 0
+  wailing_caverns: 4296 Pattern: Dark Leather Shoulders: inventory_type 0
+  wailing_caverns: 4297 Pattern: Barbaric Gloves: inventory_type 0
+  wailing_caverns: 4350 Pattern: Spider Silk Slippers: inventory_type 0
+  wailing_caverns: 4412 Schematic: Moonsight Rifle: inventory_type 0
+  wailing_caverns: 4537 Tel'Abim Banana: inventory_type 0
+  wailing_caverns: 4541 Freshly Baked Bread: inventory_type 0
+  wailing_caverns: 4555 Thick Scaly Tail: inventory_type 0
+  wailing_caverns: 4556 Speckled Shell Fragment: inventory_type 0
+  wailing_caverns: 4601 Soft Banana Bread: inventory_type 0
+  wailing_caverns: 4604 Forest Mushroom Cap: inventory_type 0
+  wailing_caverns: 4606 Spongy Morel: inventory_type 0
+  wailing_caverns: 4957 Old Moneybag: inventory_type 18
+  wailing_caverns: 5124 Small Raptor Tooth: inventory_type 0
+  wailing_caverns: 5125 Charged Scale: inventory_type 0
+  wailing_caverns: 5128 Shed Lizard Skin: inventory_type 0
+  wailing_caverns: 5470 Thunder Lizard Tail: inventory_type 0
+  wailing_caverns: 5498 Small Lustrous Pearl: inventory_type 0
+  wailing_caverns: 5523 Small Barnacled Clam: inventory_type 0
+  wailing_caverns: 5524 Thick-shelled Clam: inventory_type 0
+  wailing_caverns: 5543 Plans: Iridescent Hammer: inventory_type 0
+  wailing_caverns: 5575 Large Green Sack: inventory_type 18
+  wailing_caverns: 5576 Large Brown Sack: inventory_type 18
+  wailing_caverns: 5578 Plans: Silvered Bronze Breastplate: inventory_type 0
+  wailing_caverns: 5635 Sharp Claw: inventory_type 0
+  wailing_caverns: 5784 Slimy Murloc Scale: inventory_type 0
+  wailing_caverns: 5972 Pattern: Fine Leather Pants: inventory_type 0
+  wailing_caverns: 6044 Plans: Iron Shield Spike: inventory_type 0
+  wailing_caverns: 6211 Recipe: Elixir of Ogre's Strength: inventory_type 0
+  wailing_caverns: 6289 Raw Longjaw Mud Snapper: inventory_type 0
+  wailing_caverns: 6361 Raw Rainbow Fin Albacore: inventory_type 0
+  wailing_caverns: 6375 Formula: Enchant Bracer - Lesser Spirit: inventory_type 0
+  wailing_caverns: 6444 Forked Tongue: inventory_type 0
+  wailing_caverns: 6445 Brittle Molting: inventory_type 0
+  wailing_caverns: 6446 Snakeskin Bag: inventory_type 18
+  wailing_caverns: 6454 Manual: Strong Anti-Venom: inventory_type 0
+  wailing_caverns: 6470 Deviate Scale: inventory_type 0
+  wailing_caverns: 6471 Perfect Deviate Scale: inventory_type 0
+  wailing_caverns: 6565 Shimmering Gloves: random_property 710
+  wailing_caverns: 6567 Shimmering Armor: random_property 459
+  wailing_caverns: 6568 Shimmering Trousers: random_property 542
+  wailing_caverns: 6569 Shimmering Robe: random_property 459
+  wailing_caverns: 6570 Shimmering Sash: random_property 878
+  wailing_caverns: 6571 Scouting Buckler: random_property 2010
+  wailing_caverns: 6572 Defender Shield: random_property 2010
+  wailing_caverns: 6573 Defender Boots: random_property 836
+  wailing_caverns: 6574 Defender Bracers: random_property 1088
+  wailing_caverns: 6576 Defender Girdle: random_property 920
+  wailing_caverns: 6577 Defender Gauntlets: random_property 752
+  wailing_caverns: 6578 Defender Leggings: random_property 584
+  wailing_caverns: 6580 Defender Tunic: random_property 500
+  wailing_caverns: 6582 Scouting Boots: random_property 815
+  wailing_caverns: 6584 Scouting Tunic: random_property 480
+  wailing_caverns: 6586 Scouting Gloves: random_property 731
+  wailing_caverns: 6587 Scouting Trousers: random_property 563
+  wailing_caverns: 7091 Pattern: Truefaith Gloves: inventory_type 0
+  wailing_caverns: 7092 Pattern: Hands of Darkness: inventory_type 0
+  wailing_caverns: 7296 Extinguished Torch: inventory_type 0
+  wailing_caverns: 730 Murloc Eye: inventory_type 0
+  wailing_caverns: 7360 Pattern: Dark Leather Gloves: inventory_type 0
+  wailing_caverns: 7363 Pattern: Pilferer's Gloves: inventory_type 0
+  wailing_caverns: 7364 Pattern: Heavy Earthen Gloves: inventory_type 0
+  wailing_caverns: 7558 Shimmering Stave: random_property 2014
+  wailing_caverns: 765 Silverleaf: inventory_type 0
+  wailing_caverns: 785 Mageroyal: inventory_type 0
+  wailing_caverns: 789 Stout Battlehammer: random_property 5197
+  wailing_caverns: 790 Forester's Axe: random_property 5196
+  wailing_caverns: 804 Large Blue Sack: inventory_type 18
+  wailing_caverns: 857 Large Red Sack: inventory_type 18
+  wailing_caverns: 954 Scroll of Strength: inventory_type 0
+  wailing_caverns: 9766 Greenweave Sash: random_property 878
+  wailing_caverns: 9767 Greenweave Sandals: random_property 794
+  wailing_caverns: 9771 Greenweave Gloves: random_property 711
+  wailing_caverns: 9781 Bandit Pants: random_property 563
+  wailing_caverns: 9782 Bandit Jerkin: random_property 479
+  wailing_caverns: 9792 Ivycloth Boots: random_property 795
+  wailing_caverns: 9793 Ivycloth Bracelets: random_property 1047
+  wailing_caverns: 9794 Ivycloth Cloak: random_property 963
+  wailing_caverns: 9801 Superior Belt: random_property 900
+  wailing_caverns: 9805 Superior Cloak: random_property 983
+  wailing_caverns: 9810 Fortified Boots: random_property 837
+  wailing_caverns: 9811 Fortified Bracers: random_property 1088
+  wailing_caverns: 9812 Fortified Cloak: random_property 1004
+  wailing_caverns: 9813 Fortified Gauntlets: random_property 753
+  wailing_caverns: 9814 Fortified Belt: random_property 920
+  wailing_caverns: 9815 Fortified Leggings: random_property 585
+  wailing_caverns: 9816 Fortified Shield: random_property 2016
+  wailing_caverns: 9818 Fortified Chain: random_property 501
+Item spell not exported (4):
+  12992 Searing Blade: spell 16413 on hit
+  14145 Cursed Felblade: spell 18381 on hit
+  2256 Skeletal Club: spell 13440 on hit
+  6472 Stinging Viper: spell 18197 on hit
+Item stat dropped (34):
+  12979 Firebane Cloak: fire_res 5
+  12984 Skycaller: dmg_type1 6
+  12997 Redbeard Crest: block 11
+  13245 Kresh's Back: block 9
+  14729 War Paint Shield: block 7
+  15893 Prospector's Buckler: block 7
+  15894 Bristlebark Buckler: block 9
+  2214 Wooden Buckler: block 3
+  2215 Wooden Shield: block 2
+  2216 Simple Buckler: block 3
+  2217 Rectangular Shield: block 4
+  2219 Small Round Shield: block 5
+  2220 Box Shield: block 6
+  2221 Targe Shield: block 7
+  2222 Tower Shield: block 8
+  2236 Blackfang: shadow_res 5
+  3649 Tribal Buckler: block 3
+  3651 Veteran Shield: block 5
+  3652 Hunting Buckler: block 5
+  3653 Ceremonial Buckler: block 5
+  3654 Brackwater Shield: block 5
+  3655 Burnished Shield: block 7
+  3816 Reflective Heater: block 11
+  3817 Reinforced Buckler: block 9
+  5069 Fire Wand: dmg_type1 2
+  5071 Shadow Wand: dmg_type1 5
+  5198 Cookie's Stirring Rod: dmg_type1 6
+  5207 Opaque Wand: dmg_type1 5
+  5212 Blazing Wand: dmg_type1 2
+  6380 Inscribed Buckler: block 6
+  6383 Forest Buckler: block 9
+  6447 Worn Turtle Shell Shield: block 6
+  6630 Seedcloud Buckler: block 11
+  6631 Living Root: nature_res 5
+Loot chance raised to 1 bp (3):
+  creature 3636: item 14728
+  creature 3637: item 14728
+  creature 4416: item 10405
+Loot group made explicit (10):
+  loot:ref.30009: group 1: 18 of 58 equal rows, at 172 bp
+  loot:ref.30011: group 1: 18 of 62 equal rows, at 161 bp
+  loot:ref.30019: group 1: 9 of 23 equal rows, at 434 bp
+  loot:ref.30020: group 1: 10 of 26 equal rows, at 384 bp
+  loot:ref.30021: group 1: 14 of 42 equal rows, at 238 bp
+  loot:ref.30022: group 1: 21 of 60 equal rows, at 166 bp
+  loot:ref.30024: group 1: 21 of 59 equal rows, at 169 bp
+  loot:ref.30038: group 1: 25 of 57 equal rows, at 175 bp
+  loot:ref.30042: group 7: 21 of 59 equal rows, at 169 bp
+  loot:ref.30126: group 1: 2 of 3 equal rows, at 3333 bp
+Loot quest row skipped (36):
+  creature 11322: item 14395
+  creature 11322: item 14396
+  creature 11324: item 14395
+  creature 11324: item 14396
+  creature 11520: item 14540
+  creature 1725: item 915
+  creature 1729: item 915
+  creature 1732: item 915
+  creature 3636: item 6443
+  creature 3637: item 6443
+  creature 3640: item 6464
+  creature 3653: item 6443
+  creature 3654: item 6443
+  creature 3669: item 9738
+  creature 3670: item 9740
+  creature 3671: item 9739
+  creature 3673: item 9741
+  creature 3674: item 6443
+  creature 4416: item 915
+  creature 4417: item 915
+  creature 4418: item 915
+  creature 5048: item 6443
+  creature 5053: item 2925
+  creature 5053: item 6443
+  creature 5056: item 6443
+  creature 5755: item 6443
+  creature 5761: item 6443
+  creature 5775: item 6443
+  creature 598: item 915
+  creature 634: item 915
+  creature 636: item 915
+  creature 639: item 3637
+  creature 641: item 6994
+  creature 642: item 7365
+  creature 657: item 915
+  creature 8886: item 6443
+Loot reference dropped (1):
+  creature 5775: loot:ref.30162 group 0
+Loot row condition not applied (1):
+  creature 639: item 2874: 3
+Loot table pruned (2):
+  creature 2520
+  loot:ref.30162
+Spawned, no kit, not exported (9):
   deadmines: 3586 Miner Johnson
-  deadmines: 3947 Goblin Shipbuilder
   deadmines: 4075 Rat
-  deadmines: 4416 Defias Strip Miner
-  deadmines: 4417 Defias Taskmaster
-  deadmines: 4418 Defias Wizard
-  deadmines: 598 Defias Miner
-  deadmines: 622 Goblin Engineer
-  deadmines: 634 Defias Overseer
-  deadmines: 636 Defias Blackguard
-  deadmines: 639 Edwin VanCleef
-  deadmines: 641 Goblin Woodcarver
-  deadmines: 642 Sneed's Shredder
-  deadmines: 644 Rhahk'Zor
-  deadmines: 645 Cookie
-  deadmines: 646 Mr. Smite
-  deadmines: 647 Captain Greenskin
-  deadmines: 657 Defias Pirate
-  ragefire_chasm: 11318 Ragefire Trogg
-  ragefire_chasm: 11319 Ragefire Shaman
-  ragefire_chasm: 11320 Earthborer
-  ragefire_chasm: 11321 Molten Elemental
-  ragefire_chasm: 11322 Searing Blade Cultist
-  ragefire_chasm: 11323 Searing Blade Enforcer
-  ragefire_chasm: 11324 Searing Blade Warlock
-  ragefire_chasm: 11517 Oggleflint
-  ragefire_chasm: 11518 Jergosh the Invoker
-  ragefire_chasm: 11519 Bazzalan
-  ragefire_chasm: 11520 Taragaman the Hungerer
   ragefire_chasm: 11834 Maur Grimtotem
   wailing_caverns: 2914 Snake
-  wailing_caverns: 3636 Deviate Ravager
-  wailing_caverns: 3637 Deviate Guardian
-  wailing_caverns: 3640 Evolving Ectoplasm
-  wailing_caverns: 3653 Kresh
-  wailing_caverns: 3669 Lord Cobrahn
-  wailing_caverns: 3670 Lord Pythas
-  wailing_caverns: 3671 Lady Anacondra
-  wailing_caverns: 3673 Lord Serpentis
-  wailing_caverns: 3674 Skum
   wailing_caverns: 3678 Disciple of Naralex
   wailing_caverns: 3679 Naralex
   wailing_caverns: 3835 Biletoad
-  wailing_caverns: 3840 Druid of the Fang
-  wailing_caverns: 5048 Deviate Adder
-  wailing_caverns: 5053 Deviate Crocolisk
-  wailing_caverns: 5055 Deviate Lasher
-  wailing_caverns: 5056 Deviate Dreadfang
-  wailing_caverns: 5755 Deviate Viper
   wailing_caverns: 5756 Deviate Venomwing
-  wailing_caverns: 5761 Deviate Shambler
-  wailing_caverns: 5775 Verdan the Everliving
   wailing_caverns: 5912 Deviate Faerie Dragon
-  wailing_caverns: 8886 Deviate Python

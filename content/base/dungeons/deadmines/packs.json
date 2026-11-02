@@ -48,21 +48,6 @@
       ]
     },
     {
-      "id": "pack:dm.spiders",
-      "name": "Mine Spiders",
-      "units": [
-        {
-          "creature": "creature:mine_spider"
-        },
-        {
-          "creature": "creature:mine_spider"
-        },
-        {
-          "creature": "creature:mine_spider"
-        }
-      ]
-    },
-    {
       "id": "pack:dm.engineers",
       "name": "Goblin engineers",
       "units": [
@@ -170,14 +155,14 @@
       ]
     },
     {
-      "id": "pack:dm.oaf_pair",
-      "name": "Oafs",
+      "id": "pack:dm.shipbuilders",
+      "name": "Goblin Shipbuilders",
       "units": [
         {
-          "creature": "creature:oaf"
+          "creature": "creature:goblin_shipbuilder"
         },
         {
-          "creature": "creature:oaf"
+          "creature": "creature:goblin_shipbuilder"
         }
       ]
     },

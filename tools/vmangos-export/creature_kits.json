@@ -1,3 +1,518 @@
 {
-  "creatures": []
+  "held_back": [
+    "ragefire_chasm",
+    "wailing_caverns",
+    "deadmines"
+  ],
+  "creatures": [
+    {
+      "entry": 11318,
+      "dungeon": "ragefire_chasm",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.trogg_strike"
+      ],
+      "gambits": "gambit:creature.ragefire_trogg.default"
+    },
+    {
+      "entry": 11319,
+      "dungeon": "ragefire_chasm",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.lightning_bolt",
+        "ability:creature.healing_wave"
+      ],
+      "gambits": "gambit:creature.ragefire_shaman.default"
+    },
+    {
+      "entry": 11320,
+      "dungeon": "ragefire_chasm",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.earthborer_acid"
+      ],
+      "gambits": "gambit:creature.earthborer.default"
+    },
+    {
+      "entry": 11321,
+      "dungeon": "ragefire_chasm",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.fire_shield"
+      ],
+      "gambits": "gambit:creature.molten_elemental.default"
+    },
+    {
+      "entry": 11322,
+      "dungeon": "ragefire_chasm",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.searing_blade_cultist.default"
+    },
+    {
+      "entry": 11323,
+      "dungeon": "ragefire_chasm",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.uppercut"
+      ],
+      "gambits": "gambit:creature.searing_blade_enforcer.default"
+    },
+    {
+      "entry": 11324,
+      "dungeon": "ragefire_chasm",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.immolate",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.searing_blade_warlock.default"
+    },
+    {
+      "entry": 11517,
+      "dungeon": "ragefire_chasm",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.oggleflint_cleave",
+        "ability:creature.oggleflint_slash"
+      ],
+      "gambits": "gambit:creature.oggleflint.default"
+    },
+    {
+      "entry": 11520,
+      "id": "creature:taragaman",
+      "dungeon": "ragefire_chasm",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.taragaman_fire_nova",
+        "ability:creature.taragaman_uppercut"
+      ],
+      "gambits": "gambit:creature.taragaman.default"
+    },
+    {
+      "entry": 11518,
+      "id": "creature:jergosh",
+      "dungeon": "ragefire_chasm",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.immolate",
+        "ability:creature.curse_of_weakness",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.jergosh.default"
+    },
+    {
+      "entry": 11519,
+      "dungeon": "ragefire_chasm",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.bazzalan_poison",
+        "ability:creature.bazzalan_sinister_strike",
+        "ability:creature.bazzalan_gouge"
+      ],
+      "gambits": "gambit:creature.bazzalan.default"
+    },
+    {
+      "entry": 5048,
+      "dungeon": "wailing_caverns",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "gambits": "gambit:creature.deviate_adder.default"
+    },
+    {
+      "entry": 5053,
+      "dungeon": "wailing_caverns",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.tendon_rip"
+      ],
+      "gambits": "gambit:creature.deviate_crocolisk.default"
+    },
+    {
+      "entry": 8886,
+      "dungeon": "wailing_caverns",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.sting"
+      ],
+      "gambits": "gambit:creature.deviate_python.default"
+    },
+    {
+      "entry": 3637,
+      "dungeon": "wailing_caverns",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.deviate_guardian.default"
+    },
+    {
+      "entry": 3636,
+      "dungeon": "wailing_caverns",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.rend"
+      ],
+      "gambits": "gambit:creature.deviate_ravager.default"
+    },
+    {
+      "entry": 5055,
+      "dungeon": "wailing_caverns",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.deviate_lasher.default"
+    },
+    {
+      "entry": 3640,
+      "dungeon": "wailing_caverns",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.acid_splash"
+      ],
+      "gambits": "gambit:creature.evolving_ectoplasm.default"
+    },
+    {
+      "entry": 3840,
+      "dungeon": "wailing_caverns",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.healing_touch",
+        "ability:creature.druids_slumber",
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.druid_of_the_fang.default"
+    },
+    {
+      "entry": 5755,
+      "dungeon": "wailing_caverns",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "gambits": "gambit:creature.deviate_viper.default"
+    },
+    {
+      "entry": 5056,
+      "dungeon": "wailing_caverns",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.venom_bite"
+      ],
+      "gambits": "gambit:creature.deviate_dreadfang.default"
+    },
+    {
+      "entry": 5761,
+      "dungeon": "wailing_caverns",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.thorns"
+      ],
+      "gambits": "gambit:creature.deviate_shambler.default"
+    },
+    {
+      "entry": 3671,
+      "dungeon": "wailing_caverns",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.healing_touch",
+        "ability:creature.sleep",
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.lady_anacondra.default"
+    },
+    {
+      "entry": 3653,
+      "dungeon": "wailing_caverns",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.kresh_tendon_rip",
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.kresh.default"
+    },
+    {
+      "entry": 3669,
+      "dungeon": "wailing_caverns",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.poison",
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.lord_cobrahn.default"
+    },
+    {
+      "entry": 3670,
+      "dungeon": "wailing_caverns",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.healing_touch",
+        "ability:creature.thunderclap",
+        "ability:creature.sleep",
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.lord_pythas.default"
+    },
+    {
+      "entry": 3674,
+      "dungeon": "wailing_caverns",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.chained_bolt",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.skum.default"
+    },
+    {
+      "entry": 3673,
+      "dungeon": "wailing_caverns",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.healing_touch",
+        "ability:creature.sleep",
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.lord_serpentis.default"
+    },
+    {
+      "entry": 5775,
+      "id": "creature:verdan",
+      "dungeon": "wailing_caverns",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.grasping_vines",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.verdan.default"
+    },
+    {
+      "entry": 3654,
+      "id": "creature:mutanus",
+      "dungeon": "wailing_caverns",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.naralexs_nightmare",
+        "ability:creature.thundercrack",
+        "ability:creature.terrify"
+      ],
+      "gambits": "gambit:creature.mutanus.default"
+    },
+    {
+      "entry": 598,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.defias_miner.default"
+    },
+    {
+      "entry": 1725,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.disarm"
+      ],
+      "gambits": "gambit:creature.defias_watchman.default"
+    },
+    {
+      "entry": 4417,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.rend"
+      ],
+      "gambits": "gambit:creature.defias_taskmaster.default"
+    },
+    {
+      "entry": 1729,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.fireball"
+      ],
+      "gambits": "gambit:creature.defias_evoker.default"
+    },
+    {
+      "entry": 622,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.throw_grenade"
+      ],
+      "gambits": "gambit:creature.goblin_engineer.default"
+    },
+    {
+      "entry": 641,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.goblin_woodcarver.default"
+    },
+    {
+      "entry": 1731,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.repair"
+      ],
+      "gambits": "gambit:creature.goblin_craftsman.default"
+    },
+    {
+      "entry": 634,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.defias_overseer.default"
+    },
+    {
+      "entry": 4416,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.pierce_armor"
+      ],
+      "gambits": "gambit:creature.defias_strip_miner.default"
+    },
+    {
+      "entry": 2520,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.remote_controlled_golem.default"
+    },
+    {
+      "entry": 657,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.backstab"
+      ],
+      "gambits": "gambit:creature.defias_pirate.default"
+    },
+    {
+      "entry": 1732,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.healing_wave",
+        "ability:creature.frostbolt"
+      ],
+      "gambits": "gambit:creature.defias_squallshaper.default"
+    },
+    {
+      "entry": 4418,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.arcane_missiles",
+        "ability:creature.frostbolt"
+      ],
+      "gambits": "gambit:creature.defias_wizard.default"
+    },
+    {
+      "entry": 636,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.defias_blackguard.default"
+    },
+    {
+      "entry": 3947,
+      "dungeon": "deadmines",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.smash"
+      ],
+      "gambits": "gambit:creature.goblin_shipbuilder.default"
+    },
+    {
+      "entry": 644,
+      "dungeon": "deadmines",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.rhahkzor_slam",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.rhahkzor.default"
+    },
+    {
+      "entry": 642,
+      "dungeon": "deadmines",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.distracting_pain",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.sneeds_shredder.default"
+    },
+    {
+      "entry": 643,
+      "dungeon": "deadmines",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.sneed_terrify",
+        "ability:creature.disarm"
+      ],
+      "gambits": "gambit:creature.sneed.default"
+    },
+    {
+      "entry": 1763,
+      "dungeon": "deadmines",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.melt_ore",
+        "ability:creature.molten_metal"
+      ],
+      "gambits": "gambit:creature.gilnid.default"
+    },
+    {
+      "entry": 646,
+      "dungeon": "deadmines",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.smite_stomp",
+        "ability:creature.smite_slam"
+      ],
+      "gambits": "gambit:creature.mr_smite.default"
+    },
+    {
+      "entry": 647,
+      "dungeon": "deadmines",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.poison_cloud",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.captain_greenskin.default"
+    },
+    {
+      "entry": 639,
+      "dungeon": "deadmines",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.thrash",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.edwin_vancleef.default"
+    },
+    {
+      "entry": 645,
+      "dungeon": "deadmines",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.cookies_cooking",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.cookie.default"
+    }
+  ]
 }

@@ -56,8 +56,8 @@
       }
     },
     {
-      "id": "creature:deviate_stinglash",
-      "name": "Deviate Stinglash",
+      "id": "creature:deviate_python",
+      "name": "Deviate Python",
       "level": [
         16,
         17
@@ -73,7 +73,7 @@
         "ability:creature.sting"
       ],
       "basic_attack": "ability:creature.melee",
-      "gambits": "gambit:creature.deviate_stinglash.default",
+      "gambits": "gambit:creature.deviate_python.default",
       "loot": "loot:wc.trash",
       "display": {
         "display_id": 0
@@ -137,8 +137,8 @@
       }
     },
     {
-      "id": "creature:deviate_slayer",
-      "name": "Deviate Slayer",
+      "id": "creature:deviate_lasher",
+      "name": "Deviate Lasher",
       "level": [
         18,
         19
@@ -154,7 +154,7 @@
         "ability:creature.thrash"
       ],
       "basic_attack": "ability:creature.melee",
-      "gambits": "gambit:creature.deviate_slayer.default",
+      "gambits": "gambit:creature.deviate_lasher.default",
       "loot": "loot:wc.trash",
       "display": {
         "display_id": 0

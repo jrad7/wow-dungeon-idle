@@ -78,7 +78,9 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 and `loot/{ragefire_chasm,wailing_caverns,deadmines}.json` are hand-written stand-ins for the vmangos export
 (`display_id: 0`, guessed stats). When `tools/vmangos-export` writes
 `generated/creatures|items|loot/<dungeon>.json`, delete these files (same
-ids in both would be a collision error, `[CONTENT-002]`). Creature kits and item tags
-that must survive move into the exporter's inputs, `tools/vmangos-export/creature_kits.json`
-and `item_tags.json`, which it merges at export time (ADR-0045); only a
+ids in both would be a collision error, `[CONTENT-002]`). The exporter holds a dungeon's
+files back until it is taken out of `held_back` in `tools/vmangos-export/creature_kits.json`,
+so the two happen in one change. That file already has every kit (task 2.3.1), and a def here must
+match it: `tools/vmangos-export/tests/kits.rs`. Item tags that must survive move into
+`item_tags.json`, merged at export time like the kits (ADR-0045); only a
 whole-definition replacement goes in `overrides/`.

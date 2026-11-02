@@ -40,7 +40,7 @@
       ]
     },
     {
-      "id": "gambit:creature.deviate_stinglash.default",
+      "id": "gambit:creature.deviate_python.default",
       "gambits": [
         {
           "priority": 10,
@@ -95,7 +95,7 @@
       ]
     },
     {
-      "id": "gambit:creature.deviate_slayer.default",
+      "id": "gambit:creature.deviate_lasher.default",
       "gambits": [
         {
           "priority": 10,

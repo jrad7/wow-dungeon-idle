@@ -1,6 +1,6 @@
 {
   "name": "wc_seed449",
-  "content_hash": "blake3:6ce5816ef65093880eb68cad32a7019593f62ed75baffb780ce82b64963691ea",
+  "content_hash": "blake3:9457a9671b84d250775fd75e9cf816553661e9acdb9942566157dd2d2857f174",
   "seed": 449,
   "commands": [
     [
@@ -61,7 +61,7 @@
   ],
   "ticks": 5593,
   "expect": {
-    "event_hash": "blake3:86bf613c271756286e213a6bee2ea056d5bf87e29978e746b333d3df5e2e3880",
+    "event_hash": "blake3:3845911c9ff50fed2dc55d0a57d013488ea3073e454d4d26f787bbf0a8ebe946",
     "state_hash": "blake3:78c27f9f188c52921041fb0462faecd0494e51b8894bb07afb41f49a6d15906e",
     "outcome": "wiped"
   }

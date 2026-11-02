@@ -29,17 +29,17 @@
       ]
     },
     {
-      "id": "pack:wc.stinglash_guard",
-      "name": "Stinglashes and a Guardian",
+      "id": "pack:wc.python_guard",
+      "name": "Pythons and a Guardian",
       "units": [
         {
           "creature": "creature:deviate_guardian"
         },
         {
-          "creature": "creature:deviate_stinglash"
+          "creature": "creature:deviate_python"
         },
         {
-          "creature": "creature:deviate_stinglash"
+          "creature": "creature:deviate_python"
         }
       ]
     },
@@ -68,11 +68,11 @@
       ]
     },
     {
-      "id": "pack:wc.slayer_pack",
-      "name": "Slayer and Crocolisks",
+      "id": "pack:wc.lasher_pack",
+      "name": "Lasher and Crocolisks",
       "units": [
         {
-          "creature": "creature:deviate_slayer"
+          "creature": "creature:deviate_lasher"
         },
         {
           "creature": "creature:deviate_crocolisk"
@@ -98,14 +98,14 @@
       ]
     },
     {
-      "id": "pack:wc.ravager_slayer",
-      "name": "Ravager and Slayer",
+      "id": "pack:wc.ravager_lasher",
+      "name": "Ravager and Lasher",
       "units": [
         {
           "creature": "creature:deviate_ravager"
         },
         {
-          "creature": "creature:deviate_slayer"
+          "creature": "creature:deviate_lasher"
         }
       ]
     },

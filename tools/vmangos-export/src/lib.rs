@@ -57,5 +57,9 @@ pub fn build_plan(dump: &Dump, inputs: &Inputs) -> Result<Export> {
     let creature_ids = creatures::add_to_plan(dump, inputs, &loot, &mut plan, &mut report)?;
     let item_ids = items::add_to_plan(dump, inputs, &loot, &mut plan, &mut report)?;
     loot.add_to_plan(&creature_ids, &item_ids, &mut plan)?;
+    // Last: a held-back dungeon's kits still went through every stage and the report.
+    for (path, count) in plan.hold_back(&inputs.held_back) {
+        report.add(report::HELD_BACK, format!("{}: {count}", path.display()));
+    }
     Ok(Export { plan, report })
 }

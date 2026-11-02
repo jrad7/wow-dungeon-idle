@@ -36,7 +36,29 @@ pub struct CreatureKit {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct KitsFile {
+    /// The dungeons whose placeholders still hold the ids ([`Inputs::held_back`]).
+    #[serde(default)]
+    held_back: BTreeSet<Dungeon>,
     creatures: Vec<CreatureKit>,
+}
+
+impl KitsFile {
+    /// `held_back` must be the last dungeons of RFC, WC, DM: an item or reference table
+    /// goes in the first dungeon that reaches it, so a written dungeon can name an
+    /// earlier one's ids but never a later one's.
+    fn checked(self) -> Result<Self> {
+        let first = Dungeon::ALL
+            .iter()
+            .position(|dungeon| self.held_back.contains(dungeon))
+            .unwrap_or(Dungeon::ALL.len());
+        ensure!(
+            Dungeon::ALL[first..]
+                .iter()
+                .all(|dungeon| self.held_back.contains(dungeon)),
+            "held_back must not skip a dungeon of RFC, WC, DM: their files name earlier ones' ids"
+        );
+        Ok(self)
+    }
 }
 
 /// `basic_attacks.json`: the generic attack for each `damage_school` ([CONTENT-034]).
@@ -99,7 +121,7 @@ impl EquipSpells {
 
 /// One line of `extra_items.txt` ([CONTENT-033]): an item to export though no loot table
 /// may reach it. It names a dungeon because no table places it, and so it only starts
-/// to matter when that dungeon cuts over.
+/// to matter when that dungeon leaves `held_back`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ExtraItem {
     /// The vmangos `item_template` entry.
@@ -139,6 +161,10 @@ fn parse_extra_items(text: &str) -> Result<Vec<ExtraItem>> {
 #[derive(Clone, Debug)]
 pub struct Inputs {
     pub kits: Vec<CreatureKit>,
+    /// Dungeons not cut over yet (Phase 2's 2.3.x): every stage still runs on their
+    /// kits, and the report covers them, but their creature, item and loot files are not
+    /// written, because the placeholders still hold those ids ([CONTENT-002]).
+    pub held_back: BTreeSet<Dungeon>,
     pub basic_attacks: BasicAttacks,
     pub equip_spells: EquipSpells,
     pub extra_items: Vec<ExtraItem>,
@@ -149,7 +175,10 @@ impl Inputs {
     /// Reads `creature_kits.json`, `basic_attacks.json`, `equip_spell_stats.json` and
     /// `extra_items.txt` from `dir`.
     pub fn read(dir: &Path, conversion: CreatureConversion) -> Result<Self> {
-        let kits: KitsFile = read_json(&dir.join("creature_kits.json"))?;
+        let kits_path = dir.join("creature_kits.json");
+        let kits = read_json::<KitsFile>(&kits_path)?
+            .checked()
+            .with_context(|| format!("in {}", kits_path.display()))?;
         let equip_path = dir.join("equip_spell_stats.json");
         let equip_spells: EquipSpells = read_json(&equip_path)?;
         let extra_path = dir.join("extra_items.txt");
@@ -157,6 +186,7 @@ impl Inputs {
             .with_context(|| format!("reading {}", extra_path.display()))?;
         Ok(Self {
             kits: kits.creatures,
+            held_back: kits.held_back,
             basic_attacks: read_json(&dir.join("basic_attacks.json"))?,
             equip_spells: equip_spells
                 .checked()
@@ -200,6 +230,29 @@ mod tests {
         assert!(kit(&bad_dungeon).is_err());
         let bad_id = good.replace("gambit:x", "ability:x");
         assert!(kit(&bad_id).is_err(), "an id of the wrong kind");
+    }
+
+    // [CONTENT-002] held_back is optional, and only the last dungeons may be in it.
+    #[test]
+    fn only_the_last_dungeons_can_be_held_back() {
+        let file = |held: &str| {
+            kit(&format!(r#"{{ "held_back": [{held}], "creatures": [] }}"#))
+                .unwrap()
+                .checked()
+        };
+        assert!(kit(r#"{ "creatures": [] }"#).unwrap().held_back.is_empty());
+        assert!(file("").is_ok());
+        assert!(file(r#""deadmines""#).is_ok());
+        assert!(file(r#""deadmines", "wailing_caverns""#).is_ok());
+        assert!(file(r#""ragefire_chasm", "wailing_caverns", "deadmines""#).is_ok());
+        for skips in [
+            r#""wailing_caverns""#,
+            r#""ragefire_chasm""#,
+            r#""ragefire_chasm", "deadmines""#,
+        ] {
+            let error = file(skips).unwrap_err().to_string();
+            assert!(error.contains("held_back"), "{skips}: {error}");
+        }
     }
 
     // [CONTENT-033] comments and blank lines are ignored; lines keep their order.

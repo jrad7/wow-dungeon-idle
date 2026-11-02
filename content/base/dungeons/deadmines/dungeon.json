@@ -26,28 +26,21 @@
       "pack_table": [
         {
           "pack": "pack:dm.miners",
-          "weight": 25,
+          "weight": 31,
           "zones": [
             "mine"
           ]
         },
         {
           "pack": "pack:dm.watchman_evoker",
-          "weight": 30,
+          "weight": 38,
           "zones": [
             "mine"
           ]
         },
         {
           "pack": "pack:dm.taskmaster_crew",
-          "weight": 25,
-          "zones": [
-            "mine"
-          ]
-        },
-        {
-          "pack": "pack:dm.spiders",
-          "weight": 20,
+          "weight": 31,
           "zones": [
             "mine"
           ]
@@ -102,7 +95,7 @@
           ]
         },
         {
-          "pack": "pack:dm.oaf_pair",
+          "pack": "pack:dm.shipbuilders",
           "weight": 20,
           "zones": [
             "cove"

@@ -40,7 +40,7 @@
           ]
         },
         {
-          "pack": "pack:wc.stinglash_guard",
+          "pack": "pack:wc.python_guard",
           "weight": 30,
           "zones": [
             "caverns"
@@ -61,7 +61,7 @@
           ]
         },
         {
-          "pack": "pack:wc.slayer_pack",
+          "pack": "pack:wc.lasher_pack",
           "weight": 30,
           "zones": [
             "pools"
@@ -75,7 +75,7 @@
           ]
         },
         {
-          "pack": "pack:wc.ravager_slayer",
+          "pack": "pack:wc.ravager_lasher",
           "weight": 20,
           "zones": [
             "pools"
