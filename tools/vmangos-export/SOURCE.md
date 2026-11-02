@@ -20,11 +20,15 @@ accepted the vmangos licence terms (GPL-2.0) for this use on 2026-11-01.
 | Newest applied migration | `20260913120518` (1141 rows in `migrations`) |
 
 The release is rolling: the next snapshot replaces the tag and its assets, so
-this zip is not expected to stay downloadable. **The kept zip is the only copy.**
+this zip is not expected to stay downloadable. **The kept copies are the only
+ones:** the working copy in `data/vmangos/`, which `git clean -fdx` would delete,
+and a read-only backup outside the repo at
+`~/wow-dungeon-idle/vmangos-snapshots/db-4641790.zip`.
 
 ## Rebuild from the kept copy
 
-From the main checkout's root, with `db-4641790.zip` in `data/vmangos/`:
+From the main checkout's root, with `db-4641790.zip` in `data/vmangos/` (copy it
+from the backup if it is gone, then `chmod u+w` it):
 
 ```bash
 cd data/vmangos
@@ -88,7 +92,8 @@ against the stock client's `DBFilesClient\ItemDisplayInfo.dbc` (from `patch.MPQ`
 which overrides `dbc.MPQ`) for all 11 284 display ids that items use: 0
 differences, compared case-insensitively. The table has 29 604 rows to the DBC's
 29 602, and 7 620 rows with an empty icon. Only item 4574 (patch 0) has no icon
-through it; the DBC has none for that display id either.
+through it; the DBC has none for that display id either. The owner chose this table
+as the exporter's icon source on 2026-11-01, so the export needs no client files.
 
 **Dump format.** Valid UTF-8 throughout, although some tables declare latin1
 (`SET NAMES utf8` applies). Rows are extended `INSERT INTO ... VALUES (...),(...);`,
