@@ -408,6 +408,27 @@ fn immune_school_takes_zero() {
     assert!(damage_events(&w.drain())[0].1 > 0);
 }
 
+// [ABIL-060] ADR-0039 (6): `OnDamaged` looks at the hit before absorption and
+// needs it above 0. An immune hit is 0, so it leaves Shadowmeld up; the next
+// hit is soaked whole and still ends it.
+#[test]
+fn on_damaged_fires_for_an_absorbed_hit_but_not_an_immune_one() {
+    let mut w = world();
+    w.give(2, "aura:racial.shadowmeld_evade");
+    w.give(2, "aura:test.fire_ward");
+    w.run(&dmg(School::Fire, DamageKind::Spell, 100, 0), 0, &[2])
+        .unwrap();
+    assert_eq!(damage_events(&w.drain()), [(2, 0, 0, 0)]);
+    assert!(w.has(2, "aura:racial.shadowmeld_evade").is_some());
+    w.run(&dmg(School::Frost, DamageKind::Spell, 100, 0), 0, &[2])
+        .unwrap();
+    let (_, amount, absorbed, _) = damage_events(&w.drain())[0];
+    assert_eq!(amount, 0);
+    assert!(absorbed > 0);
+    assert!(w.has(2, "aura:racial.shadowmeld_evade").is_none());
+    assert_eq!(w.u(2).hp, 1000);
+}
+
 // [ABIL-014] [COMBAT-090] Healing a full-HP unit still emits Heal, all
 // overheal; heals carry the scope's school; HP never exceeds max.
 #[test]

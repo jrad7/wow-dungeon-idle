@@ -308,6 +308,56 @@ fn one_v_one_timeline_matches_hand_computed() {
     assert_eq!(w.unit(0).resource, 207);
 }
 
+// [ABIL-060] ADR-0039 (6): a fully absorbed hit fires `OnDamaged`, so a
+// Night Elf's Shadowmeld soaks the first hit of a real fight and ends there;
+// it is not fight-long immunity. The trait comes from the race's content, and
+// the fight is the 1v1 above: the dummy's claw lands at ticks 128 and 158.
+#[test]
+fn night_elf_shadowmeld_absorbs_one_hit_and_is_gone() {
+    let mut w = World::new(7);
+    let db = w.db.clone();
+    let race = db.get(key::<idle_content::id::kind::Race>(&db, "race:night_elf"));
+    let racial = race.racial_trait.as_ref().expect("night elf racial");
+    let mut hero = warrior(&db, &[]);
+    hero.traits = vec![db.key(racial).expect("validated: racial trait")];
+    w.start(&[hero], "pack:test.dummy");
+    let evade = aura(&db, "aura:racial.shadowmeld_evade");
+    let shielded = |w: &World| w.unit(0).auras.iter().any(|a| a.def == evade);
+    assert!(shielded(&w), "OnCombatStart applied the shield");
+    w.drain();
+
+    w.run_to(170);
+
+    let events = w.drain();
+    let taken: Vec<_> = events
+        .iter()
+        .filter_map(|e| match e.kind {
+            EventKind::Damage {
+                target: UnitId(0),
+                amount,
+                absorbed,
+                hp,
+                ..
+            } => Some((e.tick.0, amount, absorbed, hp)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(taken, [(128, 0, 17, 62), (158, 17, 0, 45)]);
+    let removed: Vec<_> = events
+        .iter()
+        .filter(|e| {
+            matches!(&e.kind, EventKind::AuraRemoved { target: UnitId(0), aura }
+                if aura == "aura:racial.shadowmeld_evade")
+        })
+        .map(|e| e.tick.0)
+        .collect();
+    assert_eq!(removed, [128], "the absorbed hit itself ends it");
+    assert!(!shielded(&w));
+    // The racial stays; it shields the hero again next fight.
+    let racial_aura = aura(&db, "aura:racial.shadowmeld");
+    assert!(w.unit(0).auras.iter().any(|a| a.def == racial_aura));
+}
+
 // [COMBAT-020] [COMBAT-091] §3.11: party slots first, then the pack in
 // order; creature levels from the `encounter` stream; opening auras on the
 // first pack unit; ATB start + jitter; resources at their starting values;
