@@ -31,7 +31,8 @@ Neither recipe is part of `just check` or `just ci`: CI has no dump
 The exporter's guarantees:
 
 - **Deterministic** (`[CONTENT-030]`): two runs on one dump are byte-identical. A
-  stage only adds to a `Plan`, and floats and hash maps are banned in `clippy.toml`.
+  stage only adds to a `Plan`. Float types and hash maps are banned in `clippy.toml`,
+  and `idle-sim/tests/float_fence.rs` rejects a float literal in this crate's `src/`.
 - **Writes only under `generated/`** (`[CONTENT-031]`): a path is built from two enums,
   so no value in the dump can reach one, and symlinks are refused. A re-run deletes
   `.json` files it did not produce and leaves other files alone.

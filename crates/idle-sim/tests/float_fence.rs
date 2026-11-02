@@ -236,6 +236,8 @@ fn pure_crates_have_no_float_literals() {
     for krate in ["idle-sim", "idle-content"] {
         rust_files(&crates.join(krate).join("src"), &mut files);
     }
+    // Not a pure crate, but its output must not depend on float rounding ([CONTENT-030]).
+    rust_files(&crates.join("../tools/vmangos-export/src"), &mut files);
     assert!(files.len() > 10, "found only {} source files", files.len());
     let hits: Vec<String> = files.iter().flat_map(|f| report(f)).collect();
     assert!(hits.is_empty(), "{}", hits.join("\n"));

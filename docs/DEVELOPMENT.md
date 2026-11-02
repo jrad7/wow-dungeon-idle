@@ -62,7 +62,8 @@ enforces the rest.
   (per crate, so Bevy crates keep floats); `float_arithmetic` is denied in
   each crate's `[lints]`. Untyped floats (`let r = 0.75; if r > 0.5 {}`)
   slip past both, so `idle-sim/tests/float_fence.rs` lexes both crates'
-  `src/` and rejects any float literal outside comments and strings. A
+  `src/` (and `tools/vmangos-export`'s, `[CONTENT-030]`) and rejects any float
+  literal outside comments and strings. A
   float can also come from a dependency's API without a written type or
   literal (`a.as_f64() > b.as_f64()` on `serde_json::Value`s), so both
   `clippy.toml` files ban those APIs in `disallowed-methods` (serde_json's

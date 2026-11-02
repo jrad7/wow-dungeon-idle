@@ -300,6 +300,22 @@ fn stale_json_goes_and_other_files_stay() {
     assert!(generated.check(&plan).unwrap().is_empty());
 }
 
+// [CONTENT-030] the loader reads a file named `.json` ([CONTENT-001]), so it is stale too.
+#[test]
+fn a_file_named_only_dot_json_is_stale() {
+    let pack = scratch_pack("dot_json");
+    let root = pack.join("generated/items");
+    fs::create_dir_all(&root).unwrap();
+    fs::write(root.join(".json"), "{}\n").unwrap();
+
+    let generated = GeneratedDir::new(&pack).unwrap();
+    let plan = Plan::default();
+    let stale = Difference::Stale(PathBuf::from("items/.json"));
+    assert_eq!(generated.check(&plan).unwrap(), [stale]);
+    generated.commit(&plan).unwrap();
+    assert!(!root.join(".json").exists());
+}
+
 // [CONTENT-030] what `just export-check` relies on.
 #[test]
 fn check_names_each_difference_and_writes_nothing() {

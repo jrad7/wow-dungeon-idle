@@ -23,6 +23,11 @@ fn split(text: &str) -> Result<(bool, &str, &str)> {
     Ok((negative, whole, frac))
 }
 
+/// True when `text` is a plain decimal.
+pub fn is_plain(text: &str) -> bool {
+    split(text).is_ok()
+}
+
 /// True when `text` is a plain decimal that is also a valid JSON number.
 pub fn is_json_number(text: &str) -> bool {
     split(text).is_ok_and(|(_, whole, _)| whole == "0" || !whole.starts_with('0'))

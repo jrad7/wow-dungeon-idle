@@ -227,7 +227,8 @@ fn collect_json(root: &Path, relative: &Path, out: &mut BTreeSet<PathBuf>) -> Re
         refuse_symlink(&entry.path())?;
         if entry.file_type()?.is_dir() {
             collect_json(root, &path, out)?;
-        } else if path.extension().is_some_and(|e| e == "json") {
+        } else if entry.file_name().as_encoded_bytes().ends_with(b".json") {
+            // The loader's rule ([CONTENT-001]), which also takes a file named `.json`.
             out.insert(path);
         }
     }

@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::{Context, Result, anyhow, bail, ensure};
 
 use crate::decimal;
 use crate::source::{PatchFilter, TARGET_PATCH, TableSpec};
@@ -17,7 +17,7 @@ use crate::source::{PatchFilter, TARGET_PATCH, TableSpec};
 pub enum Value {
     Null,
     Text(String),
-    /// Unquoted, kept as source text until a reader asks for an integer.
+    /// A plain decimal, kept as source text until a reader asks for an integer.
     Number(String),
 }
 
@@ -192,6 +192,9 @@ impl Dump {
                 })?;
                 parse_insert(values, table)
                     .with_context(|| format!("line {line_no}, table `{name}`"))?;
+            } else if adds_rows(line) {
+                // Any table: its name might not be written the way a listed one is.
+                bail!("line {line_no}: rows in a form this reader was not checked against");
             }
         }
         for spec in specs {
@@ -199,10 +202,17 @@ impl Dump {
                 .get_mut(spec.name)
                 .ok_or_else(|| anyhow!("table `{}` is not in the dump", spec.name))?;
             table.rows_read = table.rows.len();
+            ensure!(table.rows_read > 0, "table `{}` has no rows", spec.name);
             apply_filter(table, spec.filter)?;
         }
         Ok(Self { tables })
     }
+}
+
+/// True for a statement that adds rows, however it is spelled.
+fn adds_rows(line: &str) -> bool {
+    let verb = line.split_ascii_whitespace().next().unwrap_or_default();
+    verb.eq_ignore_ascii_case("INSERT") || verb.eq_ignore_ascii_case("REPLACE")
 }
 
 fn check_filter_columns(table: &Table, filter: PatchFilter) -> Result<()> {
@@ -220,7 +230,8 @@ fn check_filter_columns(table: &Table, filter: PatchFilter) -> Result<()> {
     Ok(())
 }
 
-/// [CONTENT-030]: the result does not depend on row order in the dump.
+/// [CONTENT-030]: a dump gives one result. Only [`PatchFilter::HighestPatch`]
+/// tables are independent of row order; the others keep the dump's.
 fn apply_filter(table: &mut Table, filter: PatchFilter) -> Result<()> {
     let rows = std::mem::take(&mut table.rows);
     let mut kept = Vec::with_capacity(rows.len());
@@ -236,24 +247,25 @@ fn apply_filter(table: &mut Table, filter: PatchFilter) -> Result<()> {
             }
         }
         PatchFilter::HighestPatch { key } => {
-            let mut best: BTreeMap<i64, (i64, Vec<Value>)> = BTreeMap::new();
+            let mut versions: BTreeMap<(i64, i64), Vec<Value>> = BTreeMap::new();
             for row in rows {
                 let patch = table.int_at(&row, "patch")?;
                 if patch > TARGET_PATCH {
                     continue;
                 }
                 let entry = table.int_at(&row, key)?;
-                match best.get(&entry) {
-                    Some((held, _)) if *held == patch => {
-                        bail!("`{}` has two rows for ({entry}, {patch})", table.name)
-                    }
-                    Some((held, _)) if *held > patch => {}
-                    _ => {
-                        best.insert(entry, (patch, row));
-                    }
-                }
+                ensure!(
+                    versions.insert((entry, patch), row).is_none(),
+                    "`{}` has two rows for ({entry}, {patch})",
+                    table.name
+                );
             }
-            kept.extend(best.into_values().map(|(_, row)| row));
+            // Ascending, so each entry ends on its highest patch.
+            let mut best = BTreeMap::new();
+            for ((entry, _), row) in versions {
+                best.insert(entry, row);
+            }
+            kept.extend(best.into_values());
         }
     }
     table.rows = kept;
@@ -338,7 +350,8 @@ impl<'a> Cursor<'a> {
         self.at += end;
         Ok(match &rest[..end] {
             "NULL" => Value::Null,
-            token => Value::Number(token.to_owned()),
+            token if decimal::is_plain(token) => Value::Number(token.to_owned()),
+            token => bail!("unquoted value {token:?} is neither NULL nor a plain decimal"),
         })
     }
 
@@ -474,14 +487,79 @@ mod tests {
         assert!(Dump::parse("CREATE TABLE `things` (\n  `a` int\n) x;\n", &spec).is_err());
     }
 
+    // The rows would otherwise vanish with no error, leaving the table short.
+    #[test]
+    fn any_other_form_of_insert_is_an_error() {
+        for statement in [
+            "REPLACE INTO `things` VALUES (1,'x');",
+            "INSERT IGNORE INTO `things` VALUES (1,'x');",
+            "insert into `things` values (1,'x');",
+            "INSERT  INTO `things` VALUES (1,'x');",
+            "INSERT INTO things VALUES (1,'x');",
+        ] {
+            let text = format!(
+                "CREATE TABLE `things` (\n  `a` int,\n  `b` text\n) x;\n\
+                 INSERT INTO `things` VALUES (2,'y');\n{statement}\n"
+            );
+            assert!(Dump::parse(&text, THINGS).is_err(), "{statement}");
+        }
+    }
+
+    #[test]
+    fn a_listed_table_with_no_rows_is_an_error() {
+        let text = "CREATE TABLE `things` (\n  `a` int\n) x;\n";
+        assert!(Dump::parse(text, THINGS).is_err());
+    }
+
+    #[test]
+    fn an_unquoted_value_must_be_null_or_a_plain_decimal() {
+        for bad in ["(1,junk)", "(0xFF,'x')", "(1e5,'x')", "(,'x')", "(1, 'x')"] {
+            assert!(things(bad).is_err(), "{bad} should not parse");
+        }
+    }
+
+    // [CONTENT-030] the same rows give the same answer in any order.
     #[test]
     fn highest_patch_refuses_a_duplicate_version() {
         let spec = [TableSpec {
             name: "things",
             filter: PatchFilter::HighestPatch { key: "entry" },
         }];
-        let text = "CREATE TABLE `things` (\n  `entry` int,\n  `patch` int\n) x;\n\
-                    INSERT INTO `things` VALUES (1,3),(1,3);\n";
-        assert!(Dump::parse(text, &spec).is_err());
+        for rows in [
+            "(1,3),(1,3)",
+            "(1,3),(1,3),(1,5)",
+            "(1,3),(1,5),(1,3)",
+            "(1,5),(1,3),(1,3)",
+        ] {
+            let text = format!(
+                "CREATE TABLE `things` (\n  `entry` int,\n  `patch` int\n) x;\n\
+                 INSERT INTO `things` VALUES {rows};\n"
+            );
+            assert!(Dump::parse(&text, &spec).is_err(), "{rows}");
+        }
+    }
+
+    // [CONTENT-030]
+    #[test]
+    fn highest_patch_picks_the_same_rows_in_any_order() {
+        let spec = [TableSpec {
+            name: "things",
+            filter: PatchFilter::HighestPatch { key: "entry" },
+        }];
+        let kept = |rows: &str| {
+            let text = format!(
+                "CREATE TABLE `things` (\n  `entry` int,\n  `patch` int\n) x;\n\
+                 INSERT INTO `things` VALUES {rows};\n"
+            );
+            let dump = Dump::parse(&text, &spec).unwrap();
+            let table = dump.table("things").unwrap();
+            table
+                .rows()
+                .map(|r| (r.int("entry").unwrap(), r.int("patch").unwrap()))
+                .collect::<Vec<_>>()
+        };
+        let wanted = [(1, 7), (2, 0)];
+        assert_eq!(kept("(1,3),(1,7),(1,11),(2,0)"), wanted);
+        assert_eq!(kept("(2,0),(1,11),(1,7),(1,3)"), wanted);
     }
 }
