@@ -1,0 +1,771 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:captain_greenskin",
+      "name": "Captain Greenskin",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2904,
+        "resource_max": 0,
+        "attack_power": 123,
+        "spell_power": 123,
+        "armor": 822,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison_cloud",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.captain_greenskin.default",
+      "loot": "loot:captain_greenskin",
+      "display": {
+        "display_id": 7113,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 647
+      }
+    },
+    {
+      "id": "creature:cookie",
+      "name": "Cookie",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2904,
+        "resource_max": 0,
+        "attack_power": 128,
+        "spell_power": 128,
+        "armor": 822,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.cookies_cooking",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.cookie.default",
+      "loot": "loot:cookie",
+      "display": {
+        "display_id": 1305,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 645
+      }
+    },
+    {
+      "id": "creature:defias_blackguard",
+      "name": "Defias Blackguard",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1452,
+        "resource_max": 0,
+        "attack_power": 85,
+        "spell_power": 85,
+        "armor": 781,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_blackguard.default",
+      "loot": "loot:defias_blackguard",
+      "display": {
+        "display_id": 2314,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 636
+      }
+    },
+    {
+      "id": "creature:defias_evoker",
+      "name": "Defias Evoker",
+      "level": [
+        17,
+        18
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 1062,
+        "resource_max": 2040,
+        "attack_power": 54,
+        "spell_power": 54,
+        "armor": 618,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.fireball"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_evoker.default",
+      "loot": "loot:defias_evoker",
+      "display": {
+        "display_id": 2318,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 1729
+      }
+    },
+    {
+      "id": "creature:defias_miner",
+      "name": "Defias Miner",
+      "level": [
+        17,
+        18
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 417,
+        "resource_max": 0,
+        "attack_power": 46,
+        "spell_power": 46,
+        "armor": 755,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_miner.default",
+      "loot": "loot:defias_miner",
+      "display": {
+        "display_id": 308,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 598
+      }
+    },
+    {
+      "id": "creature:defias_overseer",
+      "name": "Defias Overseer",
+      "level": [
+        17,
+        18
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1251,
+        "resource_max": 0,
+        "attack_power": 78,
+        "spell_power": 78,
+        "armor": 755,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_overseer.default",
+      "loot": "loot:defias_overseer",
+      "display": {
+        "display_id": 2316,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 634
+      }
+    },
+    {
+      "id": "creature:defias_pirate",
+      "name": "Defias Pirate",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1452,
+        "resource_max": 0,
+        "attack_power": 85,
+        "spell_power": 85,
+        "armor": 822,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.backstab"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_pirate.default",
+      "loot": "loot:defias_pirate",
+      "display": {
+        "display_id": 2347,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 657
+      }
+    },
+    {
+      "id": "creature:defias_squallshaper",
+      "name": "Defias Squallshaper",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 1215,
+        "resource_max": 2404,
+        "attack_power": 64,
+        "spell_power": 64,
+        "armor": 654,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.healing_wave",
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_squallshaper.default",
+      "loot": "loot:defias_squallshaper",
+      "display": {
+        "display_id": 2349,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 1732
+      }
+    },
+    {
+      "id": "creature:defias_strip_miner",
+      "name": "Defias Strip Miner",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 449,
+        "resource_max": 0,
+        "attack_power": 46,
+        "spell_power": 46,
+        "armor": 789,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.pierce_armor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_strip_miner.default",
+      "loot": "loot:defias_strip_miner",
+      "display": {
+        "display_id": 2438,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4416
+      }
+    },
+    {
+      "id": "creature:defias_taskmaster",
+      "name": "Defias Taskmaster",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1347,
+        "resource_max": 0,
+        "attack_power": 83,
+        "spell_power": 83,
+        "armor": 789,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.rend"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_taskmaster.default",
+      "loot": "loot:defias_taskmaster",
+      "display": {
+        "display_id": 2440,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4417
+      }
+    },
+    {
+      "id": "creature:defias_watchman",
+      "name": "Defias Watchman",
+      "level": [
+        16,
+        17
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1158,
+        "resource_max": 0,
+        "attack_power": 74,
+        "spell_power": 74,
+        "armor": 722,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.disarm"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_watchman.default",
+      "loot": "loot:defias_watchman",
+      "display": {
+        "display_id": 184,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 1725
+      }
+    },
+    {
+      "id": "creature:defias_wizard",
+      "name": "Defias Wizard",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 1137,
+        "resource_max": 2236,
+        "attack_power": 57,
+        "spell_power": 57,
+        "armor": 419,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.arcane_missiles",
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.defias_wizard.default",
+      "loot": "loot:defias_wizard",
+      "display": {
+        "display_id": 2447,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4418
+      }
+    },
+    {
+      "id": "creature:edwin_vancleef",
+      "name": "Edwin VanCleef",
+      "level": [
+        21,
+        21
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 4168,
+        "resource_max": 0,
+        "attack_power": 128,
+        "spell_power": 128,
+        "armor": 815,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thrash",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.edwin_vancleef.default",
+      "loot": "loot:edwin_vancleef",
+      "display": {
+        "display_id": 2029,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 639
+      }
+    },
+    {
+      "id": "creature:gilnid",
+      "name": "Gilnid",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2904,
+        "resource_max": 0,
+        "attack_power": 118,
+        "spell_power": 118,
+        "armor": 822,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.melt_ore",
+        "ability:creature.molten_metal"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gilnid.default",
+      "loot": "loot:gilnid",
+      "display": {
+        "display_id": 7124,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 1763
+      }
+    },
+    {
+      "id": "creature:goblin_craftsman",
+      "name": "Goblin Craftsman",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1347,
+        "resource_max": 0,
+        "attack_power": 80,
+        "spell_power": 80,
+        "armor": 789,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.repair"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.goblin_craftsman.default",
+      "loot": "loot:goblin_craftsman",
+      "display": {
+        "display_id": 7110,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 1731
+      }
+    },
+    {
+      "id": "creature:goblin_engineer",
+      "name": "Goblin Engineer",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1347,
+        "resource_max": 0,
+        "attack_power": 83,
+        "spell_power": 83,
+        "armor": 789,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.throw_grenade"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.goblin_engineer.default",
+      "loot": "loot:goblin_engineer",
+      "display": {
+        "display_id": 7109,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 622
+      }
+    },
+    {
+      "id": "creature:goblin_shipbuilder",
+      "name": "Goblin Shipbuilder",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1452,
+        "resource_max": 0,
+        "attack_power": 87,
+        "spell_power": 87,
+        "armor": 822,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.smash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.goblin_shipbuilder.default",
+      "loot": "loot:goblin_shipbuilder",
+      "display": {
+        "display_id": 7112,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3947
+      }
+    },
+    {
+      "id": "creature:goblin_woodcarver",
+      "name": "Goblin Woodcarver",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1347,
+        "resource_max": 0,
+        "attack_power": 83,
+        "spell_power": 83,
+        "armor": 789,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.goblin_woodcarver.default",
+      "loot": "loot:goblin_woodcarver",
+      "display": {
+        "display_id": 7111,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 641
+      }
+    },
+    {
+      "id": "creature:mr_smite",
+      "name": "Mr. Smite",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3872,
+        "resource_max": 0,
+        "attack_power": 123,
+        "spell_power": 123,
+        "armor": 822,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.smite_stomp",
+        "ability:creature.smite_slam"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.mr_smite.default",
+      "loot": "loot:mr_smite",
+      "display": {
+        "display_id": 2026,
+        "scale_bp": 16200
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 646
+      }
+    },
+    {
+      "id": "creature:remote_controlled_golem",
+      "name": "Remote-Controlled Golem",
+      "level": [
+        18,
+        18
+      ],
+      "classification": "elite",
+      "kind": "mechanical",
+      "stats": {
+        "health": 1251,
+        "resource_max": 0,
+        "attack_power": 46,
+        "spell_power": 46,
+        "armor": 2265,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.remote_controlled_golem.default",
+      "display": {
+        "display_id": 1159,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 2520
+      }
+    },
+    {
+      "id": "creature:rhahkzor",
+      "name": "Rhahk'Zor",
+      "level": [
+        19,
+        19
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 4490,
+        "resource_max": 0,
+        "attack_power": 119,
+        "spell_power": 119,
+        "armor": 789,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.rhahkzor_slam",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rhahkzor.default",
+      "loot": "loot:rhahkzor",
+      "display": {
+        "display_id": 14403,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 644
+      }
+    },
+    {
+      "id": "creature:sneed",
+      "name": "Sneed",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2420,
+        "resource_max": 0,
+        "attack_power": 169,
+        "spell_power": 169,
+        "armor": 822,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sneed_terrify",
+        "ability:creature.disarm"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sneed.default",
+      "loot": "loot:sneed",
+      "display": {
+        "display_id": 7125,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 643
+      }
+    },
+    {
+      "id": "creature:sneeds_shredder",
+      "name": "Sneed's Shredder",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "mechanical",
+      "stats": {
+        "health": 3872,
+        "resource_max": 0,
+        "attack_power": 169,
+        "spell_power": 169,
+        "armor": 822,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.distracting_pain",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sneeds_shredder.default",
+      "loot": "loot:sneeds_shredder",
+      "display": {
+        "display_id": 1269,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 642
+      }
+    }
+  ]
+}

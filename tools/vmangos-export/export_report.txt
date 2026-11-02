@@ -7,9 +7,15 @@ Rows read, and at patch 10:
   item_template: 20034, 17707
   reference_loot_template: 10231, 9976
 Items exported:
+  creatures/deadmines.json: 23
   creatures/ragefire_chasm.json: 11
+  creatures/wailing_caverns.json: 19
+  items/deadmines.json: 78
   items/ragefire_chasm.json: 222
+  items/wailing_caverns.json: 172
+  loot/deadmines.json: 31
   loot/ragefire_chasm.json: 21
+  loot/wailing_caverns.json: 35
   spawns/deadmines.json: 207
   spawns/ragefire_chasm.json: 132
   spawns/wailing_caverns.json: 319
@@ -19,7 +25,6 @@ Left out or not mapped:
   Creature pickpocket or skinning table skipped: 43
   Creature resistance or immunity dropped: 68
   Creature spells and scripts not imported: 77
-  Exported, not written, the dungeon is held back: 6
   Item carry limit dropped: 8
   Item equip spell unmapped: 4
   Item set dropped: 10
@@ -308,13 +313,6 @@ Creature spells and scripts not imported (77):
   creature:sneeds_shredder (642): spell_list_id 6420
   creature:taragaman (11520): spell_list_id 115200
   creature:verdan (5775): ai_name EventAI
-Exported, not written, the dungeon is held back (6):
-  creatures/deadmines.json: 23
-  creatures/wailing_caverns.json: 19
-  items/deadmines.json: 78
-  items/wailing_caverns.json: 170
-  loot/deadmines.json: 31
-  loot/wailing_caverns.json: 35
 Item carry limit dropped (8):
   1156 Lavishly Jeweled Ring: 1
   12985 Ring of Defense: 1

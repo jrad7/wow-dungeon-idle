@@ -70,19 +70,18 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   gambit lists in `gambits/`. Boss mechanics use pack `opening_auras`:
   Cobrahn's serpent form (`gambit_override`), Mutanus's enrage, Mr. Smite's
   two phases, VanCleef's inactive Blackguards (`activate` at 50 %, enrage at
-  25 %). Notable loot of spec 13 §5.4/§6.4 in `items/`, chest tables in
-  `loot/` (WC's includes the quest-reward stand-ins). Clearing WC unlocks
-  Venomous, DM Enraged.
+  25 %). Creatures, items and creature loot are exported into `generated/`
+  (task 2.3.4); `loot/` holds only the authored chests and their reference
+  tables of spec 13 §5.4/§6.4's boss drops (WC's includes the quest-reward
+  stand-ins, exported through `tools/vmangos-export/extra_items.txt`). Clearing
+  WC unlocks Venomous, DM Enraged.
 
 ## Placeholders replaced in Phase 2
 
-`dungeons/{wailing_caverns,deadmines}/creatures.json`, `items/{wailing_caverns,deadmines,random_gear,world_drops,bracket_blue}.json`
-and `loot/{wailing_caverns,deadmines}.json` are hand-written stand-ins for the vmangos export
-(`display_id: 0`, guessed stats); RFC has cut over (task 2.3.2). When `tools/vmangos-export` writes
-`generated/creatures|items|loot/<dungeon>.json`, delete these files (same
-ids in both would be a collision error, `[CONTENT-002]`). The exporter holds a dungeon's
-files back until it is taken out of `held_back` in `tools/vmangos-export/creature_kits.json`,
-so the two happen in one change. That file already has every kit (task 2.3.1), and a def here must
-match it: `tools/vmangos-export/tests/kits.rs`. Item tags that must survive move into
+`items/{random_gear,world_drops,bracket_blue}.json` are hand-written stand-ins for the vmangos export
+(guessed stats); all three dungeons' creatures, items and loot have cut over (tasks 2.3.2, 2.3.4), and
+a creature def must match its kit: `tools/vmangos-export/tests/kits.rs`. When a real item takes over
+one of these ids, delete the stand-in in the same change (same ids in both would be a collision error,
+`[CONTENT-002]`). Item tags that must survive move into
 `item_tags.json`, merged at export time like the kits (ADR-0045); only a
 whole-definition replacement goes in `overrides/`.

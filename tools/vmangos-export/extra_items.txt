@@ -1,5 +1,5 @@
 # Items to export though no exported loot table may reach them ([CONTENT-033]).
 # One per line: <item_template entry> <dungeon slug>  # the item's name and why
 #
-# Empty until tasks 2.3.5 (quest stand-ins) and 2.3.6 (gear pools), because the
-# placeholder items still hold those ids ([CONTENT-002]).
+6468 wailing_caverns  # Deviate Scale Belt: [V1-007] quest stand-in (D11), in the WC chest pool
+6505 wailing_caverns  # Crescent Staff: [V1-007] quest stand-in (D11), in the WC chest pool

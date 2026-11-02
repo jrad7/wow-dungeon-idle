@@ -2,12 +2,10 @@
 //! 13 §2, [V1-003], [V1-010]. The dump side, that each entry spawns on its dungeon's map
 //! or is summoned, is the creature stage's check, run by `just export-check`.
 //!
-//! A creature's own gambit list is unique, so it pairs a kit with a def whether that def
-//! is still a placeholder or already generated from the kit. These hold through every
-//! cutover: a kit's abilities and gambits never drift from what the packs and mechanics
-//! were written against. Its `entry` decides a generated def's id, so a wrong entry only
-//! shows once its dungeon is written: as a list named for another creature, or a pack
-//! unit that no longer resolves.
+//! A creature's own gambit list is unique, so it pairs a kit with the def generated from
+//! it. A kit's abilities and gambits never drift from what the packs and mechanics were
+//! written against. Its `entry` decides a generated def's id, so a wrong entry shows as a
+//! list named for another creature, or a pack unit that no longer resolves.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};

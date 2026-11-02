@@ -103,21 +103,6 @@ impl Plan {
         Ok(())
     }
 
-    /// Takes these dungeons' files out of the plan, except spawns, which the loader skips
-    /// so they cannot collide ([CONTENT-001], [CONTENT-002]). Returns each file taken,
-    /// by path relative to `generated/`, with how many items it held.
-    pub fn hold_back(&mut self, dungeons: &BTreeSet<Dungeon>) -> Vec<(PathBuf, usize)> {
-        let mut held = Vec::new();
-        self.files.retain(|&(section, dungeon), items| {
-            let keep = section == Section::Spawns || !dungeons.contains(&dungeon);
-            if !keep {
-                held.push((relative_path(section, dungeon), items.len()));
-            }
-            keep
-        });
-        held
-    }
-
     /// How many items each planned file holds, by path relative to `generated/`.
     pub fn counts(&self) -> BTreeMap<PathBuf, usize> {
         self.files

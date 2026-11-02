@@ -1,0 +1,1426 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:captain_greenskin",
+      "entries": [
+        {
+          "reference": "loot:ref.30071",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        76,
+        212
+      ],
+      "source": {
+        "vmangos_entry": 647,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:cookie",
+      "entries": [
+        {
+          "item": "item:laced_mail_belt",
+          "chance_bp": 22
+        },
+        {
+          "reference": "loot:ref.30069",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        58,
+        212
+      ],
+      "source": {
+        "vmangos_entry": 645,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:defias_blackguard",
+      "entries": [
+        {
+          "item": "item:stonemason_trousers",
+          "chance_bp": 350
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:red_defias_mask",
+          "chance_bp": 196
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 6
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        49,
+        121
+      ],
+      "source": {
+        "vmangos_entry": 636,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:defias_evoker",
+      "entries": [
+        {
+          "item": "item:silk_threaded_trousers",
+          "chance_bp": 400
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:red_defias_mask",
+          "chance_bp": 198
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        23,
+        156
+      ],
+      "source": {
+        "vmangos_entry": 1729,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:defias_miner",
+      "entries": [
+        {
+          "item": "item:stonemason_cloak",
+          "chance_bp": 160
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:red_defias_mask",
+          "chance_bp": 224
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 50
+        }
+      ],
+      "coin_copper": [
+        7,
+        54
+      ],
+      "source": {
+        "vmangos_entry": 598,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:defias_overseer",
+      "entries": [
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:red_defias_mask",
+          "chance_bp": 215
+        },
+        {
+          "item": "item:blackened_defias_leggings",
+          "chance_bp": 175
+        },
+        {
+          "item": "item:blackened_defias_gloves",
+          "chance_bp": 175
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        26,
+        158
+      ],
+      "source": {
+        "vmangos_entry": 634,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:defias_pirate",
+      "entries": [
+        {
+          "item": "item:blackwater_cutlass",
+          "chance_bp": 350
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:red_defias_mask",
+          "chance_bp": 226
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 10
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        44,
+        196
+      ],
+      "source": {
+        "vmangos_entry": 657,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:defias_squallshaper",
+      "entries": [
+        {
+          "item": "item:blackwater_cutlass",
+          "chance_bp": 350
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:red_defias_mask",
+          "chance_bp": 229
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        30,
+        156
+      ],
+      "source": {
+        "vmangos_entry": 1732,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:defias_strip_miner",
+      "entries": [
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:red_defias_mask",
+          "chance_bp": 237
+        },
+        {
+          "item": "item:blackened_defias_boots",
+          "chance_bp": 120
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 50
+        }
+      ],
+      "coin_copper": [
+        8,
+        56
+      ],
+      "source": {
+        "vmangos_entry": 4416,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:defias_taskmaster",
+      "entries": [
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:red_defias_mask",
+          "chance_bp": 227
+        },
+        {
+          "item": "item:blackened_defias_leggings",
+          "chance_bp": 175
+        },
+        {
+          "item": "item:blackened_defias_gloves",
+          "chance_bp": 175
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        66,
+        171
+      ],
+      "source": {
+        "vmangos_entry": 4417,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:defias_watchman",
+      "entries": [
+        {
+          "item": "item:defias_rapier",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:red_defias_mask",
+          "chance_bp": 201
+        },
+        {
+          "reference": "loot:ref.30020",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30021",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        34,
+        103
+      ],
+      "source": {
+        "vmangos_entry": 1725,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:defias_wizard",
+      "entries": [
+        {
+          "item": "item:silk_threaded_trousers",
+          "chance_bp": 400
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 16
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:red_defias_mask",
+          "chance_bp": 242
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        79,
+        169
+      ],
+      "source": {
+        "vmangos_entry": 4418,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:edwin_vancleef",
+      "entries": [
+        {
+          "reference": "loot:ref.30065",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        51,
+        421
+      ],
+      "source": {
+        "vmangos_entry": 639,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:gilnid",
+      "entries": [
+        {
+          "reference": "loot:ref.30102",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        76,
+        217
+      ],
+      "source": {
+        "vmangos_entry": 1763,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:goblin_craftsman",
+      "entries": [
+        {
+          "item": "item:metalworking_gloves",
+          "chance_bp": 400
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        41,
+        174
+      ],
+      "source": {
+        "vmangos_entry": 1731,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:goblin_engineer",
+      "entries": [
+        {
+          "item": "item:goblin_screwdriver",
+          "chance_bp": 250
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        87,
+        178
+      ],
+      "source": {
+        "vmangos_entry": 622,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:goblin_shipbuilder",
+      "entries": [
+        {
+          "item": "item:goblin_mail_leggings",
+          "chance_bp": 400
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 11
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 12
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        89,
+        194
+      ],
+      "source": {
+        "vmangos_entry": 3947,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:goblin_woodcarver",
+      "entries": [
+        {
+          "item": "item:woodworking_gloves",
+          "chance_bp": 400
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        32,
+        161
+      ],
+      "source": {
+        "vmangos_entry": 641,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:mr_smite",
+      "entries": [
+        {
+          "item": "item:patched_leather_shoulderpads",
+          "chance_bp": 27
+        },
+        {
+          "reference": "loot:ref.30070",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        69,
+        267
+      ],
+      "source": {
+        "vmangos_entry": 646,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30040",
+      "entries": [
+        {
+          "item": "item:reinforced_chain_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:reinforced_chain_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:reinforced_chain_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:reinforced_chain_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:reinforced_chain_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:reinforced_chain_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:reinforced_chain_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:reinforced_chain_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cross_stitched_sandals",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cross_stitched_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cross_stitched_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cross_stitched_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cross_stitched_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cross_stitched_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tough_leather_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tough_leather_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tough_leather_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tough_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tough_leather_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tough_leather_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tough_leather_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tough_leather_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bulky_bludgeon",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rock_maul",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:meat_cleaver",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:stone_war_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:short_cutlass",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:long_bastard_sword",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:oaken_war_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:targe_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tower_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deft_stiletto",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:stiff_recurve_bow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:oiled_blunderbuss",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cross_stitched_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cross_stitched_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:taut_compound_bow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:double_mail_coif",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30040,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30065",
+      "entries": [
+        {
+          "item": "item:cruel_barb",
+          "chance_bp": 2000,
+          "group": 1
+        },
+        {
+          "item": "item:cape_of_the_brotherhood",
+          "chance_bp": 3000,
+          "group": 1
+        },
+        {
+          "item": "item:corsairs_overshirt",
+          "chance_bp": 3000,
+          "group": 1
+        },
+        {
+          "item": "item:blackened_defias_armor",
+          "chance_bp": 2000,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30065,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30066",
+      "entries": [
+        {
+          "item": "item:buzz_saw",
+          "chance_bp": 1000,
+          "group": 1
+        },
+        {
+          "item": "item:buzzer_blade",
+          "chance_bp": 9000,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30066,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30067",
+      "entries": [
+        {
+          "item": "item:taskmaster_axe",
+          "chance_bp": 3500,
+          "group": 1
+        },
+        {
+          "item": "item:gold_flecked_gloves",
+          "chance_bp": 6500,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30067,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30068",
+      "entries": [
+        {
+          "item": "item:rockslicer",
+          "chance_bp": 500,
+          "group": 1
+        },
+        {
+          "item": "item:rhahkzors_hammer",
+          "chance_bp": 9500,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30068,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30069",
+      "entries": [
+        {
+          "item": "item:cookies_tenderizer",
+          "chance_bp": 6500,
+          "group": 1
+        },
+        {
+          "item": "item:cookies_stirring_rod",
+          "chance_bp": 3500,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30069,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30070",
+      "entries": [
+        {
+          "item": "item:thiefs_blade",
+          "chance_bp": 4000,
+          "group": 1
+        },
+        {
+          "item": "item:smites_reaver",
+          "chance_bp": 4000,
+          "group": 1
+        },
+        {
+          "item": "item:smites_mighty_hammer",
+          "chance_bp": 2000,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30070,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30071",
+      "entries": [
+        {
+          "item": "item:impaling_harpoon",
+          "chance_bp": 3000,
+          "group": 1
+        },
+        {
+          "item": "item:emberstone_staff",
+          "chance_bp": 4000,
+          "group": 1
+        },
+        {
+          "item": "item:blackened_defias_belt",
+          "chance_bp": 3000,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30071,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30102",
+      "entries": [
+        {
+          "item": "item:lavishly_jeweled_ring",
+          "chance_bp": 4500,
+          "group": 1
+        },
+        {
+          "item": "item:smelting_pants",
+          "chance_bp": 5500,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30102,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:rhahkzor",
+      "entries": [
+        {
+          "reference": "loot:ref.30068",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        108,
+        298
+      ],
+      "source": {
+        "vmangos_entry": 644,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:sneed",
+      "entries": [
+        {
+          "reference": "loot:ref.30067",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        14,
+        144
+      ],
+      "source": {
+        "vmangos_entry": 643,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:sneeds_shredder",
+      "entries": [
+        {
+          "reference": "loot:ref.30066",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        159,
+        262
+      ],
+      "source": {
+        "vmangos_entry": 642,
+        "vmangos_table": "creature_loot_template"
+      }
+    }
+  ]
+}

@@ -8,10 +8,6 @@ use crate::dump::Dump;
 use crate::output::Plan;
 use crate::source::TARGET_PATCH;
 
-/// Files an export made and did not write, because `creature_kits.json` holds their
-/// dungeon back.
-pub const HELD_BACK: &str = "Exported, not written, the dungeon is held back";
-
 /// Lines per list, each sorted, so a dump gives one report ([CONTENT-030]).
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Report {

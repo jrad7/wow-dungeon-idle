@@ -1,0 +1,1802 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:deviate_adder",
+      "entries": [
+        {
+          "item": "item:aboriginal_shoulder_pads",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:lupine_mantle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:bloodspattered_shoulder_pads",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 5048,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deviate_crocolisk",
+      "entries": [
+        {
+          "item": "item:aboriginal_shoulder_pads",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:lupine_mantle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bloodspattered_shoulder_pads",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 50
+        }
+      ],
+      "source": {
+        "vmangos_entry": 5053,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deviate_dreadfang",
+      "entries": [
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:aboriginal_shoulder_pads",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:lupine_mantle",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:bloodspattered_shoulder_pads",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 5056,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deviate_guardian",
+      "entries": [
+        {
+          "item": "item:aboriginal_shoulder_pads",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:lupine_mantle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:bloodspattered_shoulder_pads",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 3637,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deviate_lasher",
+      "entries": [
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 50
+        }
+      ],
+      "source": {
+        "vmangos_entry": 5055,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deviate_python",
+      "entries": [
+        {
+          "item": "item:aboriginal_shoulder_pads",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:lupine_mantle",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:bloodspattered_shoulder_pads",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 50
+        }
+      ],
+      "source": {
+        "vmangos_entry": 8886,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deviate_ravager",
+      "entries": [
+        {
+          "item": "item:aboriginal_shoulder_pads",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:lupine_mantle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:bloodspattered_shoulder_pads",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 3636,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deviate_shambler",
+      "entries": [
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:aboriginal_shoulder_pads",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:lupine_mantle",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:bloodspattered_shoulder_pads",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        29,
+        178
+      ],
+      "source": {
+        "vmangos_entry": 5761,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deviate_viper",
+      "entries": [
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:aboriginal_shoulder_pads",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:lupine_mantle",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:bloodspattered_shoulder_pads",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 5755,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:druid_of_the_fang",
+      "entries": [
+        {
+          "item": "item:gloves_of_the_fang",
+          "chance_bp": 234
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:aboriginal_shoulder_pads",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:lupine_mantle",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bloodspattered_shoulder_pads",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30042",
+          "chance_bp": 100,
+          "group": 7
+        }
+      ],
+      "coin_copper": [
+        36,
+        136
+      ],
+      "source": {
+        "vmangos_entry": 3840,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:evolving_ectoplasm",
+      "entries": [
+        {
+          "item": "item:aboriginal_shoulder_pads",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:lupine_mantle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bloodspattered_shoulder_pads",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        }
+      ],
+      "source": {
+        "vmangos_entry": 3640,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:kresh",
+      "entries": [
+        {
+          "item": "item:mystics_gloves",
+          "chance_bp": 25
+        },
+        {
+          "reference": "loot:ref.30122",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 3653,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:lady_anacondra",
+      "entries": [
+        {
+          "item": "item:laced_cloak",
+          "chance_bp": 20
+        },
+        {
+          "reference": "loot:ref.30126",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        56,
+        180
+      ],
+      "source": {
+        "vmangos_entry": 3671,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:lord_cobrahn",
+      "entries": [
+        {
+          "reference": "loot:ref.30124",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        87,
+        168
+      ],
+      "source": {
+        "vmangos_entry": 3669,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:lord_pythas",
+      "entries": [
+        {
+          "reference": "loot:ref.30125",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        135,
+        181
+      ],
+      "source": {
+        "vmangos_entry": 3670,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:lord_serpentis",
+      "entries": [
+        {
+          "reference": "loot:ref.30127",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        156,
+        255
+      ],
+      "source": {
+        "vmangos_entry": 3673,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:mutanus",
+      "entries": [
+        {
+          "item": "item:rawhide_belt",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30123",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        50,
+        270
+      ],
+      "source": {
+        "vmangos_entry": 3654,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30008",
+      "entries": [
+        {
+          "item": "item:linked_chain_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:linked_chain_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:linked_chain_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:linked_chain_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:linked_chain_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:linked_chain_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:linked_chain_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:linked_chain_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:brocade_shoes",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:brocade_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:brocade_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:brocade_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:brocade_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:brocade_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rawhide_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rawhide_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rawhide_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rawhide_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rawhide_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rawhide_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rawhide_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rawhide_tunic",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:standard_claymore",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gouging_pick",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wooden_maul",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warped_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cedar_walking_stick",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bludgeoning_cudgel",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shiny_war_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:small_round_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:box_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hunting_knife",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mishandled_recurve_bow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shoddy_blunderbuss",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:brocade_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:brocade_bracers",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30008,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30009",
+      "entries": [
+        {
+          "item": "item:short_ash_bow",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:bright_boots",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:bright_bracers",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:forest_cloak",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:bright_cloak",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:forest_leather_belt",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:mystics_wrap",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:mystics_robe",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:sanguine_cape",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:prospectors_chestpiece",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:bristlebark_belt",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:bristlebark_boots",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:bristlebark_bindings",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:war_paint_chestpiece",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:hulking_bands",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:hulking_belt",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:hulking_gauntlets",
+          "chance_bp": 172,
+          "group": 1
+        },
+        {
+          "item": "item:mystics_sphere",
+          "chance_bp": 172,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30009,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30010",
+      "entries": [
+        {
+          "item": "item:antipodean_rod",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:kellers_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ring_of_defense",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:darkweave_breeches",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:starsight_tunic",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:razors_edge",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:searing_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thorbias_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:band_of_purification",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30010,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30011",
+      "entries": [
+        {
+          "item": "item:forest_leather_boots",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:forest_leather_gloves",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:bright_gloves",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:forest_leather_bracers",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:lambent_scale_cloak",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:bright_belt",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:forest_leather_mantle",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:blood_ring",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:forest_buckler",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:demon_band",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:sanguine_belt",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:sanguine_sandals",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:sanguine_cuffs",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:prospectors_pads",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:bristlebark_gloves",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:hulking_boots",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:hulking_leggings",
+          "chance_bp": 161,
+          "group": 1
+        },
+        {
+          "item": "item:bristlebark_buckler",
+          "chance_bp": 161,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30011,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30012",
+      "entries": [
+        {
+          "item": "item:twisted_chanters_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:feet_of_the_lynx",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:sentry_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:diamond_hammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blackfang",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:skeletal_club",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ranger_bow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gargoyles_bite",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:redbeard_crest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:magicians_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:drakewing_bands",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30012,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30023",
+      "entries": [
+        {
+          "item": "item:night_watch_shortsword",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:prospector_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ironpatch_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:magefist_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:stormbringer_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:firebane_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:silver_linked_footguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rakzur_club",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:skycaller",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lil_timmys_peashooter",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30023,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30039",
+      "entries": [
+        {
+          "item": "item:hefty_war_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:long_barreled_musket",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:broad_claymore",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:large_war_club",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:light_scimitar",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:metal_stave",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:keen_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shiny_dirk",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:stone_club",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:interlaced_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:interlaced_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:interlaced_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:interlaced_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:interlaced_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:interlaced_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:interlaced_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:interlaced_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hardened_leather_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hardened_leather_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hardened_leather_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hardened_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hardened_leather_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hardened_leather_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hardened_leather_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hardened_leather_tunic",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:double_mail_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:double_mail_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:double_mail_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:double_stitched_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:double_mail_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:double_mail_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:double_mail_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:double_mail_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:reflective_heater",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:reinforced_buckler",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:interlaced_cowl",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hardened_leather_helm",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30039,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30042",
+      "entries": [
+        {
+          "item": "item:seers_gloves",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:inscribed_leather_boots",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:inscribed_leather_gloves",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:hunters_muzzle_loader",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:burnished_bracers",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:brackwater_vest",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:barbaric_cloth_vest",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:ceremonial_leather_harness",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:burnished_cloak",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:seers_belt",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:inscribed_buckler",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:barbaric_cloth_robe",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:mystics_slippers",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:mystics_gloves",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:mystics_woolies",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:prospectors_sash",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:prospectors_boots",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:prospectors_mitts",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:war_paint_gloves",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:war_paint_legguards",
+          "chance_bp": 169,
+          "group": 7
+        },
+        {
+          "item": "item:runic_stave",
+          "chance_bp": 169,
+          "group": 7
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30042,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30122",
+      "entries": [
+        {
+          "item": "item:worn_turtle_shell_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:kreshs_back",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30122,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30123",
+      "entries": [
+        {
+          "item": "item:slime_encrusted_pads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deep_fathom_ring",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mutant_scale_breastplate",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30123,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30124",
+      "entries": [
+        {
+          "item": "item:cobrahns_grasp",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:robe_of_the_moccasin",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:leggings_of_the_fang",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30124,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30125",
+      "entries": [
+        {
+          "item": "item:stinging_viper",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:armor_of_the_fang",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30125,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30126",
+      "entries": [
+        {
+          "item": "item:serpents_shoulders",
+          "chance_bp": 3333,
+          "group": 1
+        },
+        {
+          "item": "item:belt_of_the_fang",
+          "chance_bp": 3333,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30126,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30127",
+      "entries": [
+        {
+          "item": "item:serpent_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:savage_trodders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:venomstrike",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:footpads_of_the_fang",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30127,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30128",
+      "entries": [
+        {
+          "item": "item:tail_spike",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:glowing_lizardscale_cloak",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30128,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30163",
+      "entries": [
+        {
+          "item": "item:sporid_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:seedcloud_buckler",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:living_root",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30163,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:skum",
+      "entries": [
+        {
+          "reference": "loot:ref.30128",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 3674,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:verdan",
+      "entries": [
+        {
+          "reference": "loot:ref.30163",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        211,
+        281
+      ],
+      "source": {
+        "vmangos_entry": 5775,
+        "vmangos_table": "creature_loot_template"
+      }
+    }
+  ]
+}

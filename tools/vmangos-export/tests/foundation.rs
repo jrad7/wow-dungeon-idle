@@ -467,38 +467,3 @@ fn changing_a_constant_in_the_tuning_file_changes_the_stats() {
     assert_eq!(stats.attack_power, 33);
     assert_eq!(stats.health, shipped.health);
 }
-
-// [CONTENT-002] a held-back dungeon loses its creature, item and loot files and nothing
-// else: the stages still ran on its kits, so the report and the other files don't change.
-#[test]
-fn a_held_back_dungeon_keeps_its_spawns_and_its_report() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures");
-    let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
-    let mut inputs = Inputs::read(&dir, read_conversion(&pack).unwrap()).unwrap();
-    let dump = fixture();
-    let whole = build_plan(&dump, &inputs).unwrap();
-    inputs.held_back.insert(Dungeon::Deadmines);
-    let held = build_plan(&dump, &inputs).unwrap();
-
-    let mut expected = whole.plan.render();
-    let mut listed = Vec::new();
-    for section in [Section::Creatures, Section::Items, Section::Loot] {
-        let path = relative_path(section, Dungeon::Deadmines);
-        if let Some(count) = whole.plan.counts().get(&path) {
-            listed.push(format!("{}: {count}", path.display()));
-            expected.remove(&path);
-        }
-    }
-    assert!(!listed.is_empty(), "the fixture has a deadmines kit");
-    assert_eq!(held.plan.render(), expected);
-    assert!(
-        expected.contains_key(&relative_path(Section::Spawns, Dungeon::Deadmines)),
-        "spawns stay"
-    );
-    listed.sort();
-    assert_eq!(held.report.lines(vmangos_export::report::HELD_BACK), listed);
-
-    for (list, _) in whole.report.counts() {
-        assert_eq!(held.report.lines(list), whole.report.lines(list), "{list}");
-    }
-}

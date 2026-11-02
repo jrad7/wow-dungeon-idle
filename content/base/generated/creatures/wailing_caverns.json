@@ -1,0 +1,653 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:deviate_adder",
+      "name": "Deviate Adder",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 1347,
+        "resource_max": 0,
+        "attack_power": 83,
+        "spell_power": 83,
+        "armor": 789,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_adder.default",
+      "loot": "loot:deviate_adder",
+      "display": {
+        "display_id": 4317,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5048
+      }
+    },
+    {
+      "id": "creature:deviate_crocolisk",
+      "name": "Deviate Crocolisk",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 449,
+        "resource_max": 0,
+        "attack_power": 49,
+        "spell_power": 49,
+        "armor": 789,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.tendon_rip"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_crocolisk.default",
+      "loot": "loot:deviate_crocolisk",
+      "display": {
+        "display_id": 2996,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5053
+      }
+    },
+    {
+      "id": "creature:deviate_dreadfang",
+      "name": "Deviate Dreadfang",
+      "level": [
+        20,
+        21
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 1563,
+        "resource_max": 0,
+        "attack_power": 91,
+        "spell_power": 91,
+        "armor": 858,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.venom_bite"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_dreadfang.default",
+      "loot": "loot:deviate_dreadfang",
+      "display": {
+        "display_id": 3006,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5056
+      }
+    },
+    {
+      "id": "creature:deviate_guardian",
+      "name": "Deviate Guardian",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 1347,
+        "resource_max": 0,
+        "attack_power": 83,
+        "spell_power": 83,
+        "armor": 789,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_guardian.default",
+      "loot": "loot:deviate_guardian",
+      "display": {
+        "display_id": 755,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3637
+      }
+    },
+    {
+      "id": "creature:deviate_lasher",
+      "name": "Deviate Lasher",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "not_specified",
+      "stats": {
+        "health": 145,
+        "resource_max": 0,
+        "attack_power": 56,
+        "spell_power": 56,
+        "armor": 781,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_lasher.default",
+      "loot": "loot:deviate_lasher",
+      "display": {
+        "display_id": 8172,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5055
+      }
+    },
+    {
+      "id": "creature:deviate_python",
+      "name": "Deviate Python",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 180,
+        "resource_max": 0,
+        "attack_power": 49,
+        "spell_power": 49,
+        "armor": 789,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sting"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_python.default",
+      "loot": "loot:deviate_python",
+      "display": {
+        "display_id": 8173,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8886
+      }
+    },
+    {
+      "id": "creature:deviate_ravager",
+      "name": "Deviate Ravager",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 1347,
+        "resource_max": 0,
+        "attack_power": 83,
+        "spell_power": 83,
+        "armor": 789,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.rend"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_ravager.default",
+      "loot": "loot:deviate_ravager",
+      "display": {
+        "display_id": 1747,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3636
+      }
+    },
+    {
+      "id": "creature:deviate_shambler",
+      "name": "Deviate Shambler",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "resource": "mana",
+      "stats": {
+        "health": 1299,
+        "resource_max": 490,
+        "attack_power": 81,
+        "spell_power": 81,
+        "armor": 677,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thorns"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_shambler.default",
+      "loot": "loot:deviate_shambler",
+      "display": {
+        "display_id": 1084,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5761
+      }
+    },
+    {
+      "id": "creature:deviate_viper",
+      "name": "Deviate Viper",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 1210,
+        "resource_max": 0,
+        "attack_power": 87,
+        "spell_power": 87,
+        "armor": 822,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deviate_viper.default",
+      "loot": "loot:deviate_viper",
+      "display": {
+        "display_id": 4312,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5755
+      }
+    },
+    {
+      "id": "creature:druid_of_the_fang",
+      "name": "Druid of the Fang",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 1299,
+        "resource_max": 980,
+        "attack_power": 81,
+        "spell_power": 81,
+        "armor": 677,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.healing_touch",
+        "ability:creature.druids_slumber",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.druid_of_the_fang.default",
+      "loot": "loot:druid_of_the_fang",
+      "display": {
+        "display_id": 4211,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3840
+      }
+    },
+    {
+      "id": "creature:evolving_ectoplasm",
+      "name": "Evolving Ectoplasm",
+      "level": [
+        17,
+        18
+      ],
+      "classification": "elite",
+      "kind": "not_specified",
+      "stats": {
+        "health": 1251,
+        "resource_max": 0,
+        "attack_power": 78,
+        "spell_power": 78,
+        "armor": 755,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.acid_splash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.evolving_ectoplasm.default",
+      "loot": "loot:evolving_ectoplasm",
+      "display": {
+        "display_id": 1751,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3640
+      }
+    },
+    {
+      "id": "creature:kresh",
+      "name": "Kresh",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "beast",
+      "stats": {
+        "health": 1452,
+        "resource_max": 0,
+        "attack_power": 87,
+        "spell_power": 87,
+        "armor": 4110,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.kresh_tendon_rip",
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.kresh.default",
+      "loot": "loot:kresh",
+      "display": {
+        "display_id": 5126,
+        "scale_bp": 15000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3653
+      }
+    },
+    {
+      "id": "creature:lady_anacondra",
+      "name": "Lady Anacondra",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2165,
+        "resource_max": 490,
+        "attack_power": 119,
+        "spell_power": 119,
+        "armor": 677,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.healing_touch",
+        "ability:creature.sleep",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lady_anacondra.default",
+      "loot": "loot:lady_anacondra",
+      "display": {
+        "display_id": 4313,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3671
+      }
+    },
+    {
+      "id": "creature:lord_cobrahn",
+      "name": "Lord Cobrahn",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2165,
+        "resource_max": 490,
+        "attack_power": 165,
+        "spell_power": 165,
+        "armor": 677,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lord_cobrahn.default",
+      "loot": "loot:lord_cobrahn",
+      "display": {
+        "display_id": 4213,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3669
+      }
+    },
+    {
+      "id": "creature:lord_pythas",
+      "name": "Lord Pythas",
+      "level": [
+        21,
+        21
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2320,
+        "resource_max": 510,
+        "attack_power": 141,
+        "spell_power": 141,
+        "armor": 705,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.healing_touch",
+        "ability:creature.thunderclap",
+        "ability:creature.sleep",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lord_pythas.default",
+      "loot": "loot:lord_pythas",
+      "display": {
+        "display_id": 4214,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3670
+      }
+    },
+    {
+      "id": "creature:lord_serpentis",
+      "name": "Lord Serpentis",
+      "level": [
+        21,
+        21
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2784,
+        "resource_max": 1530,
+        "attack_power": 141,
+        "spell_power": 141,
+        "armor": 705,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.healing_touch",
+        "ability:creature.sleep",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lord_serpentis.default",
+      "loot": "loot:lord_serpentis",
+      "display": {
+        "display_id": 4215,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3673
+      }
+    },
+    {
+      "id": "creature:mutanus",
+      "name": "Mutanus the Devourer",
+      "level": [
+        22,
+        22
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 4496,
+        "resource_max": 0,
+        "attack_power": 128,
+        "spell_power": 128,
+        "armor": 847,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.naralexs_nightmare",
+        "ability:creature.thundercrack",
+        "ability:creature.terrify"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.mutanus.default",
+      "loot": "loot:mutanus",
+      "display": {
+        "display_id": 4088,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3654
+      }
+    },
+    {
+      "id": "creature:skum",
+      "name": "Skum",
+      "level": [
+        21,
+        21
+      ],
+      "classification": "boss",
+      "kind": "beast",
+      "stats": {
+        "health": 3908,
+        "resource_max": 0,
+        "attack_power": 106,
+        "spell_power": 106,
+        "armor": 815,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.chained_bolt",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.skum.default",
+      "loot": "loot:skum",
+      "display": {
+        "display_id": 4203,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3674
+      }
+    },
+    {
+      "id": "creature:verdan",
+      "name": "Verdan the Everliving",
+      "level": [
+        21,
+        21
+      ],
+      "classification": "boss",
+      "kind": "elemental",
+      "stats": {
+        "health": 4168,
+        "resource_max": 0,
+        "attack_power": 246,
+        "spell_power": 246,
+        "armor": 815,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.grasping_vines",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.verdan.default",
+      "loot": "loot:verdan",
+      "display": {
+        "display_id": 4256,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 5775
+      }
+    }
+  ]
+}

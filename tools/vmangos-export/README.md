@@ -50,10 +50,10 @@ Hand-authored inputs (ADR-0045, `[CONTENT-034]`):
 
 | File | Holds |
 |---|---|
-| `creature_kits.json` | `{ "held_back": [...], "creatures": [...] }`, the list of what is exported, all 53 since task 2.3.1. Each has `entry`, `dungeon`, `classification`, `abilities` and `gambits`, and may have an `id`. Without one the id comes from the name: `Rhahk'Zor` is `creature:rhahkzor`, `Mr. Smite` is `creature:mr_smite`. Two creatures with one id stop the export until a kit gives one an `id`. So does a kit in a dungeon whose map its creature does not spawn on, unless it has no spawn row anywhere (summoned, `[V1-003]`). `held_back` names the dungeons not cut over yet, because their placeholder defs, items and loot still hold those ids (`[CONTENT-002]`): every stage and the report still cover their kits, but only their spawns are written. It may only name the last dungeons of RFC, WC, DM, as a written dungeon can name an earlier one's ids. Taking a dungeon out of it is that dungeon's cutover; once empty the field goes |
+| `creature_kits.json` | `{ "creatures": [...] }`, the list of what is exported, all 53 since task 2.3.1. Each has `entry`, `dungeon`, `classification`, `abilities` and `gambits`, and may have an `id`. Without one the id comes from the name: `Rhahk'Zor` is `creature:rhahkzor`, `Mr. Smite` is `creature:mr_smite`. Two creatures with one id stop the export until a kit gives one an `id`. So does a kit in a dungeon whose map its creature does not spawn on, unless it has no spawn row anywhere (summoned, `[V1-003]`). `held_back` names the dungeons not cut over yet, because their placeholder defs, items and loot still hold those ids (`[CONTENT-002]`): every stage and the report still cover their kits, but only their spawns are written. It may only name the last dungeons of RFC, WC, DM, as a written dungeon can name an earlier one's ids. Taking a dungeon out of it is that dungeon's cutover; once empty the field goes |
 | `basic_attacks.json` | `{ "by_damage_school": { "0": "ability:creature.melee" } }`. A creature in a school with no row stops the export |
 | `equip_spell_stats.json` | `{ "by_spell": { "9395": { "notes": "...", "spell_power": 5 } } }`: what an on-equip spell adds to `raw`, any of `spell_power`, `healing`, `crit_bp`, `mp5`, `hp5`. `notes` is required, and an entry with no number is an error: leave a spell out to keep it in the report. Check an amount against the dump's `spell_template` (`SOURCE.md`): base points + 1, on the row with the highest `build` ≤ 5875 |
-| `extra_items.txt` | Items to export though no exported loot table may reach them (`[CONTENT-033]`): `<entry> <dungeon>` per line, `#` starts a comment. A malformed line, a repeated entry, an entry with no row at patch 10, or one a skip rule removes stops the export. The dungeon places the item, unless an earlier dungeon's loot table reaches it first. Empty until tasks 2.3.5 and 2.3.6, because the placeholder items still hold those ids (`[CONTENT-002]`) |
+| `extra_items.txt` | Items to export though no exported loot table may reach them (`[CONTENT-033]`): `<entry> <dungeon>` per line, `#` starts a comment. A malformed line, a repeated entry, an entry with no row at patch 10, or one a skip rule removes stops the export. The dungeon places the item, unless an earlier dungeon's loot table reaches it first. |
 
 A stage adds its files to the `Plan` in `build_plan`:
 
@@ -73,8 +73,7 @@ are not exported, set membership and carry limits (`set_id`, `max_count`), and f
 `overrides/` authors an `on_equip_aura`. For each kit creature it also lists alternate
 displays and `equipment_id`, pickpocket and skinning tables, spell lists, auras and
 scripts (kits author abilities), and resistances and immunities. Its head gives the
-rows read, the items per file and each list's count. A held-back dungeon's files are listed with their item counts instead of under
-"Items exported". A column with no meaning for the
+rows read, the items per file and each list's count. A column with no meaning for the
 game (`bonding`, `material`, `sheath`, a creature's speeds) is not listed.
 `idle-headless content stats` reports on the pack these files load into.
 

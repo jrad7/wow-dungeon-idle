@@ -276,8 +276,7 @@ fn impossible_creature_rows_are_errors() {
     assert!(levels.contains("level range"), "{levels}");
 }
 
-// ADR-0045 the shipped files parse. The kits stay empty until task 2.3.1, because the
-// placeholder defs still hold those ids ([CONTENT-002]).
+// ADR-0045 the shipped files parse.
 #[test]
 fn the_shipped_input_files_parse() {
     let inputs = Inputs::read(Path::new(env!("CARGO_MANIFEST_DIR")), CONVERSION).unwrap();
@@ -285,5 +284,6 @@ fn the_shipped_input_files_parse() {
         inputs.basic_attacks.by_damage_school[&0].as_str(),
         "ability:creature.melee"
     );
-    assert_eq!(inputs.extra_items, [], "until tasks 2.3.5 and 2.3.6");
+    let extra: Vec<i64> = inputs.extra_items.iter().map(|item| item.entry).collect();
+    assert_eq!(extra, [6468, 6505], "the WC chest's two quest stand-ins");
 }

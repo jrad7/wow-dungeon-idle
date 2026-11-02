@@ -1,6 +1,6 @@
 {
   "name": "dm_seed70",
-  "content_hash": "blake3:bb18e6fade4286ce03cf949e15d9e1eac9a6d5ee3a6ec7057d86524e1c986fb6",
+  "content_hash": "blake3:523550b02be0f8a8348f72b4eeaf8360c685fa06afb2ba1513abb3570eb44f25",
   "seed": 70,
   "commands": [
     [
@@ -59,11 +59,11 @@
       }
     ],
     [
-      9754,
+      9151,
       "AcknowledgeSummary"
     ],
     [
-      9754,
+      9151,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,10 +75,10 @@
       }
     ]
   ],
-  "ticks": 15005,
+  "ticks": 9829,
   "expect": {
-    "event_hash": "blake3:a541320c1dac4bac3e9b87251927f425ff801556946a5e98df617d5e7f5d6181",
-    "state_hash": "blake3:6bf7e09bc99468b3875bdd0f59bc2f644447b8273b8b219be04a9de9d4d4e355",
+    "event_hash": "blake3:aaff35b0b9ef77e0d09eb1d3019e8276421f56cf658322d2eabcc5a3f661d73d",
+    "state_hash": "blake3:8c051bb17c2293fa05c68aa0c331d8ab82b138d28e912b4bfea32f5aa65e6bf2",
     "outcome": "wiped"
   }
 }

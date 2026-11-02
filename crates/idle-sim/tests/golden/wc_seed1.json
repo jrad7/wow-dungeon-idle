@@ -1,6 +1,6 @@
 {
   "name": "wc_seed1",
-  "content_hash": "blake3:bb18e6fade4286ce03cf949e15d9e1eac9a6d5ee3a6ec7057d86524e1c986fb6",
+  "content_hash": "blake3:523550b02be0f8a8348f72b4eeaf8360c685fa06afb2ba1513abb3570eb44f25",
   "seed": 1,
   "commands": [
     [
@@ -59,10 +59,10 @@
       }
     ]
   ],
-  "ticks": 8136,
+  "ticks": 7988,
   "expect": {
-    "event_hash": "blake3:f9e3a18a67c7ab497db042bb82df64facb7fb0b31fa614bc603382639a1480ae",
-    "state_hash": "blake3:a91d8f1fac32ec25da85f2f4bfc415a92ba77d1f74d651d770d080956663fb34",
+    "event_hash": "blake3:04186164684d7761f5cde72a36acd26af5f0bef135bad803e29e62987bf03253",
+    "state_hash": "blake3:0008350b1e5a4f1283e354d8ecd5e90a9f54babc7392b12fcc04d0624ddf3ad4",
     "outcome": "cleared"
   }
 }
