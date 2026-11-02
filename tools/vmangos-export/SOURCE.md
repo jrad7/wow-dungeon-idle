@@ -52,7 +52,8 @@ value in the pin above, re-export, and review the diff under `generated/`.
 
 Column lists were read from the dump's `CREATE TABLE`s and agree with the
 [vmangos wiki](https://github.com/vmangos/wiki/tree/96bc5c699bb19e0bc7dc282a9106178ba9c32b09/docs/world)
-at that commit, for every table below: no column is missing on either side.
+at that commit, for every table below except `spell_template` and `quest_template`
+(added by task 2.0.2, not compared): no column is missing on either side.
 
 | Table | Rows | Key | Patch columns | Used for |
 |---|---|---|---|---|
@@ -63,8 +64,10 @@ at that commit, for every table below: no column is missing on either side.
 | `item_display_info` | 29 604 | `ID` (no key declared) | none | display id to icon name |
 | `creature_loot_template` | 232 486 | `entry, item, groupid, patch_min, patch_max` | `patch_min`, `patch_max` | loot |
 | `reference_loot_template` | 10 231 | `entry, item, patch_min, patch_max` | `patch_min`, `patch_max` | loot references |
-| `creature_spells` | not counted | `entry` | none | reference only, for authoring kits |
-| `creature_ai_events`, `creature_ai_scripts` | not counted | `id` / none | none | reference only, for authoring kits |
+| `creature_spells` | 2 645 | `entry` | none | reference only, for authoring kits |
+| `creature_ai_events`, `creature_ai_scripts` | 6 179, 7 331 | `id` / none | none | reference only, for authoring kits |
+| `spell_template` | 35 752 | `entry, build` | `build` | reference only, for checking `equip_spell_stats.json` |
+| `quest_template` | 4 727 | `entry, patch` | `patch` | reference only, for finding quest rewards |
 
 ## What the dump shows, for the exporter
 
