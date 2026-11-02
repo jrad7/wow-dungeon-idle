@@ -1,0 +1,39 @@
+{
+  "kind": "event",
+  "items": [
+    {
+      "id": "event:test.zero_mult_vendor",
+      "name": "Zero Mult Vendor",
+      "text": "No longer sells Test Cordial.",
+      "options": [
+        {
+          "label": "Browse",
+          "outcomes": [ { "weight": 100, "do": [
+            { "vendor": { "stock": ["item:test.draught", "item:test.brew"], "price_mult_bp": 0 } }
+          ] } ]
+        },
+        {
+          "label": "Leave",
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        }
+      ]
+    },
+    {
+      "id": "event:test.rounding_vendor",
+      "name": "Rounding Vendor",
+      "text": "No longer sells Test Cordial.",
+      "options": [
+        {
+          "label": "Browse",
+          "outcomes": [ { "weight": 100, "do": [
+            { "vendor": { "stock": ["item:test.draught", "item:test.brew"], "price_mult_bp": 5 } }
+          ] } ]
+        },
+        {
+          "label": "Leave",
+          "outcomes": [ { "weight": 100, "do": [ "nothing" ] } ]
+        }
+      ]
+    }
+  ]
+}

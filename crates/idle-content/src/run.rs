@@ -8,6 +8,7 @@ use crate::combat::TargetSelector;
 use crate::common::{
     BaseStats, Faction, Resource, Role, Source, True, default_bp_10000, default_true,
 };
+use crate::db::Tables;
 use crate::id::{
     AbilityId, AuraId, BoonId, ClassId, CreatureId, DungeonId, EventId, GambitListId, ItemId,
     LootId, ModifierId, PackId,
@@ -367,6 +368,30 @@ pub enum Outcome {
         price_mult_bp: u32,
     },
     Nothing,
+}
+
+/// The stock rule of a `Vendor` outcome (ADR-0036, ADR-0038 (a)): an item
+/// greys once another purchase cannot add a stack, so an item whose
+/// `on_use_aura` shares a `unique_group` with a different aura of an item in
+/// `earlier` would take that aura off, and be taken off by it, and neither
+/// would ever grey. Returns that earlier item and the group. The validator
+/// holds an event's stock to this; `idle-sim` holds a saved stock to it on load
+/// (spec 11 §3.6).
+pub fn stock_group_clash<'e, 't>(
+    t: &'t Tables,
+    earlier: &'e [ItemId],
+    item: &ItemId,
+) -> Option<(&'e ItemId, &'t str)> {
+    let on_use_group = |item: &ItemId| {
+        let aura = t.by_id(item)?.on_use_aura.as_ref()?;
+        let group = t.by_id(aura)?.unique_group.as_deref()?;
+        Some((aura, group))
+    };
+    let (aura, group) = on_use_group(item)?;
+    let other = earlier
+        .iter()
+        .find(|o| on_use_group(o).is_some_and(|(oa, og)| oa != aura && og == group))?;
+    Some((other, group))
 }
 
 /// One weighted outcome: its primitives run in order.

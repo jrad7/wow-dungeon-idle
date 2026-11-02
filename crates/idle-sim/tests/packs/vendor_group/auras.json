@@ -1,0 +1,27 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:test.draught",
+      "name": "Draught",
+      "icon": "INV_Potion_97",
+      "kind": "buff",
+      "scope": "run",
+      "max_stacks": 2,
+      "stack_rule": "refresh",
+      "unique_group": "party_mark",
+      "modifiers": [{ "healing_taken": { "bp": 100 } }]
+    },
+    {
+      "id": "aura:test.cordial",
+      "name": "Cordial",
+      "icon": "INV_Potion_97",
+      "kind": "buff",
+      "scope": "run",
+      "max_stacks": 2,
+      "stack_rule": "ignore",
+      "unique_group": "party_mark",
+      "modifiers": [{ "healing_taken": { "bp": 100 } }]
+    }
+  ]
+}

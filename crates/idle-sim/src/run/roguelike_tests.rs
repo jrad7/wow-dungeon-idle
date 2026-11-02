@@ -2624,6 +2624,135 @@ fn a_hero_saved_down_keeps_its_stopped_clock_through_a_load() {
     assert_eq!(left_after_win(out.game), -100);
 }
 
+/// `db()` after a content update that puts the auras of Test Draught and Test
+/// Cordial in one `unique_group` (`tests/packs/vendor_group`).
+fn updated_db() -> Arc<ContentDb> {
+    static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
+    DB.get_or_init(|| {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let base = root.join("../../content/base");
+        let combat = root.join("tests/packs/combat");
+        let run = root.join("tests/packs/run");
+        let update = root.join("tests/packs/vendor_group");
+        Arc::new(idle_content::load_dirs(&[&base, &combat, &run, &update]).expect("layers load"))
+    })
+    .clone()
+}
+
+/// A `first_option` game at the open free vendor of the old content: Draught,
+/// Cordial, Brew at price 0.
+fn at_free_vendor() -> Game {
+    let mut game = first_option_buyer(4);
+    trigger(&mut game, "event:test.zero_mult_vendor");
+    answer(&mut game, 0);
+    game.drain_events();
+    game
+}
+
+// Done (1.8.11): [SAVE-050] spec 11 §3.6, ADR-0038: a save at a vendor whose
+// stock content has since put in one `unique_group` loses the later item, with a
+// warning, and is asked again; `first_option` at price 0 then leaves (without
+// the trim `shop` panics: Draught and Cordial take each other off for ever).
+// Re-saved, the stock is clean and loads with no warning.
+#[test]
+fn a_saved_vendor_whose_stock_now_clashes_ends_its_visit() {
+    use crate::save::{LoadWarning, Style, decode, encode};
+    let game = at_free_vendor();
+    let old = game.pending_choice().unwrap().id;
+    let bytes = encode(&game, 100, 200, Style::Compact);
+
+    let out = decode(updated_db(), &bytes).expect("loads");
+    assert_eq!(
+        out.warnings,
+        vec![LoadWarning::VendorStockTrimmed {
+            run: game.state.run.as_ref().unwrap().id,
+            removed: vec!["item:test.cordial".to_owned()],
+            kept: vec!["item:test.draught".to_owned(), "item:test.brew".to_owned()],
+        }]
+    );
+    let mut loaded = out.game;
+    let asked = loaded.pending_choice().expect("asked again").clone();
+    assert_ne!(asked.id, old);
+    let labels: Vec<&str> = asked.options.iter().map(|o| o.label.as_str()).collect();
+    assert_eq!(labels, ["Test Draught", "Test Brew", "Leave"]);
+    assert!(loaded.drain_events().iter().any(
+        |e| matches!(&e.kind, EventKind::ChoiceRequested { choice } if choice.id == asked.id)
+    ));
+
+    let again = decode(updated_db(), &encode(&loaded, 100, 200, Style::Compact)).expect("loads");
+    assert_eq!(again.warnings, vec![]);
+    assert_eq!(again.game.pending_choice(), Some(&asked));
+    assert_eq!(again.game.state_hash(), loaded.state_hash());
+
+    let (bought, _) = shop(&mut loaded);
+    assert_eq!(
+        bought,
+        vec![
+            ("item:test.draught".to_owned(), 0),
+            ("item:test.brew".to_owned(), 0),
+            ("item:test.brew".to_owned(), 0),
+        ]
+    );
+    assert!(loaded.pending_choice().is_none(), "the visit ended");
+    assert!(!matches!(phase(&loaded), RunPhase::AwaitingChoice(_)));
+    assert_eq!(loaded.state.run.as_ref().unwrap().offer, None);
+}
+
+// Done (1.8.11): [SAVE-050] a clean save at a vendor plays on identically: no
+// warning, the same choice, and the same purchases and hash as the unsaved game.
+#[test]
+fn a_clean_save_at_a_vendor_plays_on_identically() {
+    use crate::save::{Style, decode, encode};
+    let mut game = at_free_vendor();
+    let out = decode(db(), &encode(&game, 100, 200, Style::Compact)).expect("loads");
+    assert_eq!(out.warnings, vec![]);
+    let mut loaded = out.game;
+    assert_eq!(loaded.pending_choice(), game.pending_choice());
+    assert_eq!(loaded.state_hash(), game.state_hash());
+    let (bought, _) = shop(&mut game);
+    assert_eq!(bought.len(), 4, "{bought:?}");
+    assert_eq!(shop(&mut loaded).0, bought);
+    assert_eq!(loaded.state_hash(), game.state_hash());
+}
+
+// [SAVE-050] spec 11 §3.6, task 1.8.11: a queued `Vendor` outcome is trimmed
+// too, with its own warning, and opens with what is left. The pending choice
+// ahead of it stays as saved.
+#[test]
+fn a_queued_vendor_whose_stock_now_clashes_is_trimmed() {
+    use crate::save::{LoadWarning, Style, decode, encode};
+    use crate::state::QueuedOutcome;
+    use idle_content::run::Outcome;
+    let item = |id: &str| ItemId::new(id).unwrap();
+    let mut game = first_option_buyer(4);
+    trigger(&mut game, "event:test.zero_mult_vendor");
+    game.state.run.as_mut().unwrap().outcome_left = vec![QueuedOutcome {
+        event: EventId::new("event:test.zero_mult_vendor").unwrap(),
+        action: Outcome::Vendor {
+            stock: vec![item("item:test.draught"), item("item:test.cordial")],
+            price_mult_bp: 0,
+        },
+    }];
+    game.drain_events();
+    let bytes = encode(&game, 100, 200, Style::Compact);
+
+    let out = decode(updated_db(), &bytes).expect("loads");
+    assert_eq!(
+        out.warnings,
+        vec![LoadWarning::VendorStockTrimmed {
+            run: game.state.run.as_ref().unwrap().id,
+            removed: vec!["item:test.cordial".to_owned()],
+            kept: vec!["item:test.draught".to_owned()],
+        }]
+    );
+    assert_eq!(out.game.pending_choice(), game.pending_choice());
+    let run = out.game.state.run.as_ref().unwrap();
+    assert!(matches!(
+        &run.outcome_left[0].action,
+        Outcome::Vendor { stock, .. } if *stock == [item("item:test.draught")]
+    ));
+}
+
 // [ABIL-023] Review of task 1.4.11, spec 04 change log reading (1): raising a
 // unit moves only its `Run`-scoped instances, on a creature as on a hero; a
 // `Permanent` one keeps its times, and a unit that was not down moves nothing.

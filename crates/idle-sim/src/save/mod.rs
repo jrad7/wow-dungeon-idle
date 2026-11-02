@@ -455,8 +455,11 @@ pub fn decode(content: Arc<ContentDb>, bytes: &[u8]) -> Result<LoadOutcome, Load
     warnings.extend(reconcile::settled_run(&content, &mut state));
     let talent_gone = reconcile::settled_talent_offer(&content, &mut state);
     let gone = reconcile::run_fight(&content, &mut state, fight.as_ref());
+    // At most one: the run's single offer is an event or a vendor.
     let event_stale = if gone.is_none() {
+        warnings.extend(reconcile::queued_vendors(&content, &mut state));
         reconcile::pending_event(&content, &mut state)
+            .or_else(|| reconcile::open_vendor(&content, &mut state))
     } else {
         None
     };
@@ -470,7 +473,8 @@ pub fn decode(content: Arc<ContentDb>, bytes: &[u8]) -> Result<LoadOutcome, Load
         warnings.push(LoadWarning::RunAbandoned { run: id, missing });
     }
     if let Some(w) = event_stale {
-        // The event is asked again from its options as they are now.
+        // The event is asked again from its options as they are now, or the
+        // vendor from its trimmed stock.
         run::events::ask_again(&mut game.ctx());
         warnings.push(w);
     }

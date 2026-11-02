@@ -80,7 +80,8 @@ run, guild, progression, loot, policy, offline, save).
   missing content abandoned and banked (`[SAVE-050]`, `[SAVE-051]`), a
   settled run's invite unable to take a random whose race/class/spec is
   gone (`RecruitUnavailable`), a pending `EventDecision` whose option labels
-  content changed asked again (`EventOptionsRenewed`, task 1.8.5), a hero's own gambit list
+  content changed asked again (`EventOptionsRenewed`, task 1.8.5), a saved vendor stock
+  that breaks the content stock rule trimmed (`VendorStockTrimmed`, task 1.8.11), a hero's own gambit list
   (`gambit_overrides`, `[COMBAT-075]`) held to the content gambit rules
   (`idle_content::player_gambit_problems`): a breaking rule dropped
   (`GambitRuleDropped`), an empty list back to the spec default

@@ -127,12 +127,23 @@ pub(crate) fn trigger(ctx: &mut Ctx<'_>, event: EventKey, pack_override: Option<
 /// `EventDecision` lists other options than the event has now (spec 11
 /// §3.6, task 1.8.5; `save::reconcile::pending_event` dropped the stale
 /// choice). With no option enabled (invalid content) the event is skipped
-/// and the run goes on, as [`trigger`]'s backstop.
+/// and the run goes on, as [`trigger`]'s backstop. An open vendor whose saved
+/// stock lost items (task 1.8.11, `save::reconcile::open_vendor`) is asked
+/// again from what is left.
 pub(crate) fn ask_again(ctx: &mut Ctx<'_>) {
     let content = ctx.content;
     let Some(run) = ctx.state.run.as_mut() else {
         return;
     };
+    if let Some(RunOffer::Vendor {
+        stock,
+        price_mult_bp,
+    }) = &run.offer
+    {
+        let (stock, price_mult_bp) = (stock.clone(), *price_mult_bp);
+        vendor(ctx, stock, price_mult_bp);
+        return;
+    }
     let Some(RunOffer::Event { event, .. }) = &run.offer else {
         return;
     };

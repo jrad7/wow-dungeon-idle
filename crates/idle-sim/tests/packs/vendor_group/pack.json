@@ -1,0 +1,7 @@
+{
+  "id": "vendor_group",
+  "version": 1,
+  "name": "Vendor group update layer",
+  "min_sim_version": 1,
+  "description": "Layered over content/base, combat and run by the task 1.8.11 tests: a content update that puts the auras of Test Draught and Test Cordial in one `unique_group` and takes Test Cordial off the vendors that sold both, so a save made before it holds a stock the validator would reject."
+}

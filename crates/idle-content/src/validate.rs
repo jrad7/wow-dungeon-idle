@@ -22,7 +22,7 @@ use crate::gambit_rules::{
     not_in_kit_message,
 };
 use crate::guild::{DEFAULT_GUILD_NAME_SUFFIX, TraitPool, is_valid_name};
-use crate::id::{AbilityId, AuraId, ItemId};
+use crate::id::{AbilityId, AuraId};
 use crate::load::Staging;
 use crate::policy::Preference;
 use crate::progression::{ArmorType, SlotKind, TalentGrant};
@@ -1376,26 +1376,15 @@ impl V<'_> {
                         self.err(id, f(at(&out, "weight")), "must be > 0");
                     }
                     // ADR-0027: a purchase applies the item's `on_use_aura`
-                    // at once, so vendor stock is consumables only. An item
-                    // greys once another purchase cannot add a stack
-                    // (ADR-0038 (a)), so two different auras of one
-                    // `unique_group` would take each other off and neither
-                    // would ever grey.
-                    let on_use_group = |item: &ItemId| {
-                        let aura = t.by_id(item)?.on_use_aura.as_ref()?;
-                        let group = t.by_id(aura)?.unique_group.as_ref()?;
-                        Some((aura, group))
-                    };
+                    // at once, so vendor stock is consumables only; and
+                    // `stock_group_clash`.
                     for (a, act) in w.actions.iter().enumerate() {
                         let Outcome::Vendor { stock, .. } = act else {
                             continue;
                         };
                         for (n, item) in stock.iter().enumerate() {
-                            if let Some((aura, group)) = on_use_group(item)
-                                && let Some(other) = stock[..n].iter().find(|o| {
-                                    on_use_group(o)
-                                        .is_some_and(|(oa, og)| oa != aura && og == group)
-                                })
+                            if let Some((other, group)) =
+                                crate::run::stock_group_clash(t, &stock[..n], item)
                             {
                                 self.err(
                                     id,

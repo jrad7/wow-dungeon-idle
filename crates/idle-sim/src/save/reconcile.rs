@@ -22,6 +22,10 @@
 //!   not the event's current ones (content added, removed or reordered
 //!   options since the save) is asked again from content (task 1.8.5), so
 //!   an answer never picks a different option than the one shown.
+//! - a saved vendor stock, open or queued, that breaks the content stock
+//!   rule (`idle_content::run::stock_group_clash`) loses the later item of
+//!   each clash; an open visit is asked again (task 1.8.11), so every item
+//!   greys and the visit ends.
 //!
 //! - a hero's own gambit list (`Hero.gambit_overrides`, `[COMBAT-075]`):
 //!   a rule that breaks a content gambit rule is dropped; an empty list
@@ -43,7 +47,7 @@
 use idle_content::ContentDb;
 use idle_content::common::ChoiceKind;
 use idle_content::db::DefOf;
-use idle_content::id::Id;
+use idle_content::id::{Id, ItemId};
 use idle_content::run::Outcome;
 use serde::{Deserialize, Serialize};
 
@@ -93,6 +97,13 @@ pub enum LoadWarning {
         event: String,
         saved: Vec<String>,
         now: Vec<String>,
+    },
+    /// A vendor stock the unfinished run saved, open or queued, broke the
+    /// content stock rule: the `removed` items are off sale, `kept` stays.
+    VendorStockTrimmed {
+        run: RunId,
+        removed: Vec<String>,
+        kept: Vec<String>,
     },
     /// Rule `index` (in the saved order) of the hero's own gambit list
     /// broke a content gambit rule: dropped. `problems` are `field: why`.
@@ -533,6 +544,69 @@ pub(crate) fn pending_event(content: &ContentDb, state: &mut GameState) -> Optio
     };
     state.pending_choice = None;
     Some(w)
+}
+
+/// Holds `stock` to the content stock rule: an item that clashes with one
+/// kept before it comes off, in the order the validator reports them. The
+/// warning when anything did. A stock that keeps every item is untouched.
+fn trim_stock(content: &ContentDb, run: RunId, stock: &mut Vec<ItemId>) -> Option<LoadWarning> {
+    let mut kept: Vec<ItemId> = Vec::with_capacity(stock.len());
+    let mut removed = Vec::new();
+    for item in stock.drain(..) {
+        if idle_content::run::stock_group_clash(content.tables(), &kept, &item).is_some() {
+            removed.push(item.as_str().to_owned());
+        } else {
+            kept.push(item);
+        }
+    }
+    let names = kept.iter().map(|i| i.as_str().to_owned()).collect();
+    *stock = kept;
+    (!removed.is_empty()).then_some(LoadWarning::VendorStockTrimmed {
+        run,
+        removed,
+        kept: names,
+    })
+}
+
+/// An unfinished run's open vendor keeps its stock across a content update.
+/// When that stock now breaks the stock rule, the clashing items come off and
+/// the stale choice is dropped, keeping the offer, and the caller asks it again
+/// (`run::events::ask_again`), as [`pending_event`]. A clean stock is left as
+/// saved. Call only when the run is not abandoned.
+pub(crate) fn open_vendor(content: &ContentDb, state: &mut GameState) -> Option<LoadWarning> {
+    let run = state.run.as_mut()?;
+    if matches!(run.phase, RunPhase::Finished(_))
+        || state.pending_choice.as_ref()?.kind != ChoiceKind::Vendor
+    {
+        return None;
+    }
+    let id = run.id;
+    let Some(RunOffer::Vendor { stock, .. }) = &mut run.offer else {
+        return None;
+    };
+    let w = trim_stock(content, id, stock)?;
+    state.pending_choice = None;
+    Some(w)
+}
+
+/// The same for the `Vendor` outcomes an unfinished run has queued: nothing is
+/// pending for them, so they open with the stock left. Call only when the run
+/// is not abandoned.
+pub(crate) fn queued_vendors(content: &ContentDb, state: &mut GameState) -> Vec<LoadWarning> {
+    let Some(run) = state.run.as_mut() else {
+        return Vec::new();
+    };
+    if matches!(run.phase, RunPhase::Finished(_)) {
+        return Vec::new();
+    }
+    let id = run.id;
+    run.outcome_left
+        .iter_mut()
+        .filter_map(|q| match &mut q.action {
+            Outcome::Vendor { stock, .. } => trim_stock(content, id, stock),
+            _ => None,
+        })
+        .collect()
 }
 
 /// Resolves the unfinished run and puts its fight back (`fight` from
