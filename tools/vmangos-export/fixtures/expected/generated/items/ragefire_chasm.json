@@ -1,0 +1,694 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:cursed_felblade",
+      "name": "Cursed Felblade",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 13,
+      "item_level": 18,
+      "sell_price_copper": 100,
+      "buy_price_copper": 500,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14145
+      }
+    },
+    {
+      "id": "item:fixture_axe",
+      "name": "Fixture Axe",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "axe",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40014
+      }
+    },
+    {
+      "id": "item:fixture_boots",
+      "name": "Fixture Boots",
+      "icon": "",
+      "quality": "common",
+      "slot_kind": "feet",
+      "armor_type": "leather",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40008
+      }
+    },
+    {
+      "id": "item:fixture_bow",
+      "name": "Fixture Bow",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40031
+      }
+    },
+    {
+      "id": "item:fixture_bracers",
+      "name": "Fixture Bracers",
+      "icon": "",
+      "quality": "poor",
+      "slot_kind": "wrist",
+      "armor_type": "mail",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40009
+      }
+    },
+    {
+      "id": "item:fixture_buckler",
+      "name": "Fixture Buckler",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40028
+      }
+    },
+    {
+      "id": "item:fixture_cape",
+      "name": "Fixture Cape",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "back",
+      "armor_type": "cloth",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40013
+      }
+    },
+    {
+      "id": "item:fixture_charm",
+      "name": "Fixture Charm",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40012
+      }
+    },
+    {
+      "id": "item:fixture_crossbow",
+      "name": "Fixture Crossbow",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "crossbow",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40033
+      }
+    },
+    {
+      "id": "item:fixture_dagger",
+      "name": "Fixture Dagger",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 5,
+      "item_level": 10,
+      "class_mask": [
+        "class:rogue"
+      ],
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40018
+      }
+    },
+    {
+      "id": "item:fixture_fishing_pole",
+      "name": "Fixture Fishing Pole",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "misc",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40026
+      }
+    },
+    {
+      "id": "item:fixture_fist",
+      "name": "Fixture Fist",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "fist",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40017
+      }
+    },
+    {
+      "id": "item:fixture_gauntlets",
+      "name": "Fixture Gauntlets",
+      "icon": "",
+      "quality": "epic",
+      "slot_kind": "hands",
+      "armor_type": "plate",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40010
+      }
+    },
+    {
+      "id": "item:fixture_girdle",
+      "name": "Fixture Girdle",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "waist",
+      "armor_type": "plate",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40006
+      }
+    },
+    {
+      "id": "item:fixture_greataxe",
+      "name": "Fixture Greataxe",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "axe_2h",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40020
+      }
+    },
+    {
+      "id": "item:fixture_greatsword",
+      "name": "Fixture Greatsword",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "sword_2h",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40023
+      }
+    },
+    {
+      "id": "item:fixture_gun",
+      "name": "Fixture Gun",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "gun",
+      "required_level": 5,
+      "item_level": 10,
+      "class_mask": [
+        "class:hunter",
+        "class:warlock"
+      ],
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40032
+      }
+    },
+    {
+      "id": "item:fixture_halberd",
+      "name": "Fixture Halberd",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "polearm",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40022
+      }
+    },
+    {
+      "id": "item:fixture_hat",
+      "name": "Fixture Hat",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "head",
+      "armor_type": "cloth",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 250,
+      "buy_price_copper": 1000,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40001
+      }
+    },
+    {
+      "id": "item:fixture_hauberk",
+      "name": "Fixture Hauberk",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "mail",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40004
+      }
+    },
+    {
+      "id": "item:fixture_idol",
+      "name": "Fixture Idol",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "misc",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40037
+      }
+    },
+    {
+      "id": "item:fixture_libram",
+      "name": "Fixture Libram",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "misc",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40036
+      }
+    },
+    {
+      "id": "item:fixture_mace",
+      "name": "Fixture Mace",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40016
+      }
+    },
+    {
+      "id": "item:fixture_maul",
+      "name": "Fixture Maul",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "mace_2h",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40021
+      }
+    },
+    {
+      "id": "item:fixture_nested_band",
+      "name": "Fixture Nested Band",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40105
+      }
+    },
+    {
+      "id": "item:fixture_orb",
+      "name": "Fixture Orb",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "none",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40030
+      }
+    },
+    {
+      "id": "item:fixture_pants",
+      "name": "Fixture Pants",
+      "icon": "",
+      "quality": "common",
+      "slot_kind": "legs",
+      "armor_type": "cloth",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40007
+      }
+    },
+    {
+      "id": "item:fixture_parrying_blade",
+      "name": "Fixture Parrying Blade",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40029
+      }
+    },
+    {
+      "id": "item:fixture_pendant",
+      "name": "Fixture Pendant",
+      "icon": "",
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 100,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40002
+      }
+    },
+    {
+      "id": "item:fixture_pick",
+      "name": "Fixture Pick",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "misc",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40019
+      }
+    },
+    {
+      "id": "item:fixture_ring",
+      "name": "Fixture Ring",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40011
+      }
+    },
+    {
+      "id": "item:fixture_robe",
+      "name": "Fixture Robe",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40005
+      }
+    },
+    {
+      "id": "item:fixture_shared_band",
+      "name": "Fixture Shared Band",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40100
+      }
+    },
+    {
+      "id": "item:fixture_shield",
+      "name": "Fixture Shield",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40027
+      }
+    },
+    {
+      "id": "item:fixture_spaulders",
+      "name": "Fixture Spaulders",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "shoulder",
+      "armor_type": "leather",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40003
+      }
+    },
+    {
+      "id": "item:fixture_spear",
+      "name": "Fixture Spear",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "polearm",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40025
+      }
+    },
+    {
+      "id": "item:fixture_staff",
+      "name": "Fixture Staff",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40024
+      }
+    },
+    {
+      "id": "item:fixture_sword",
+      "name": "Fixture Sword",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40015
+      }
+    },
+    {
+      "id": "item:fixture_throwing_knife",
+      "name": "Fixture Throwing Knife",
+      "icon": "",
+      "quality": "common",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "thrown",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40035
+      }
+    },
+    {
+      "id": "item:fixture_totem",
+      "name": "Fixture Totem",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "misc",
+      "required_level": 5,
+      "item_level": 10,
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40038
+      }
+    },
+    {
+      "id": "item:fixture_wand",
+      "name": "Fixture Wand",
+      "icon": "",
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 5,
+      "item_level": 10,
+      "class_mask": [
+        "class:rogue"
+      ],
+      "sell_price_copper": 0,
+      "buy_price_copper": 0,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40034
+      }
+    }
+  ]
+}

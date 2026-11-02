@@ -1,0 +1,368 @@
+//! `generated/items/<dungeon>.json`: one `ItemDef` per item an exported creature can
+//! drop. Implements spec 08 [PROG-020], [PROG-030], spec 09 [CONTENT-033].
+//!
+//! The walk follows each kit creature's `loot_id` through its references. An item
+//! goes in the first of RFC, WC, DM that reaches it, so ids never collide. `raw` waits
+//! for task 2.2.2, and `icon` is empty until task 2.2.3. The extra items list waits for
+//! task 2.2.5. The fields keep spec 08 §4.3's order.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use anyhow::{Context, Result, anyhow, bail, ensure};
+use idle_content::id::ItemId;
+use idle_content::progression::{ArmorType, Quality, SlotKind, WeaponType};
+
+use crate::creatures::{name_of, slug_of};
+use crate::dump::{Dump, Row};
+use crate::inputs::Inputs;
+use crate::json::Json;
+use crate::output::{Dungeon, Plan, Section};
+use crate::report::Report;
+
+/// Report list: items a loot table reaches that a skip rule removes ([PROG-030]).
+pub const SKIPPED: &str = "Item skipped";
+/// Report list: a stack size the export drops, as equipment never stacks (spec 08 §4.6).
+pub const STACK_DROPPED: &str = "Item stack size dropped";
+/// Report list: a race limit the export drops, as `ItemDef` has no field for one.
+pub const RACE_DROPPED: &str = "Item race limit dropped";
+
+/// vmangos `allowable_class` bits, in the order a `class_mask` lists them.
+const CLASS_BITS: [(i64, &str); 9] = [
+    (1, "class:warrior"),
+    (2, "class:paladin"),
+    (4, "class:hunter"),
+    (8, "class:rogue"),
+    (16, "class:priest"),
+    (64, "class:shaman"),
+    (128, "class:mage"),
+    (256, "class:warlock"),
+    (1024, "class:druid"),
+];
+/// Places of a loot chance. Only its sign matters here.
+const CHANCE_PLACES: usize = 4;
+
+/// Adds every item the kit creatures can drop and lists the ones a rule skips.
+pub fn add_to_plan(
+    dump: &Dump,
+    inputs: &Inputs,
+    plan: &mut Plan,
+    report: &mut Report,
+) -> Result<()> {
+    let templates: BTreeMap<i64, Row<'_>> = dump
+        .table("item_template")?
+        .rows()
+        .map(|row| Ok((row.int("entry")?, row)))
+        .collect::<Result<_>>()?;
+    let loot_ids: BTreeMap<i64, i64> = dump
+        .table("creature_template")?
+        .rows()
+        .map(|row| Ok((row.int("entry")?, row.int("loot_id")?)))
+        .collect::<Result<_>>()?;
+    let loot = LootRows::read(dump)?;
+
+    let mut placed = BTreeSet::new();
+    // Across dungeons too: `Plan` only sees repeats within one file.
+    let mut entry_of_id: BTreeMap<ItemId, i64> = BTreeMap::new();
+    for dungeon in Dungeon::ALL {
+        let mut reached = BTreeSet::new();
+        for kit in inputs.kits.iter().filter(|kit| kit.dungeon == dungeon) {
+            let loot_id = loot_ids.get(&kit.entry).ok_or_else(|| {
+                anyhow!("creature_kits.json: entry {} has no template", kit.entry)
+            })?;
+            loot.reach(*loot_id, &mut reached)?;
+        }
+        for entry in reached {
+            if !placed.insert(entry) {
+                continue;
+            }
+            let row = templates
+                .get(&entry)
+                .ok_or_else(|| anyhow!("a loot table names item {entry}, which has no row"))?;
+            let name = row.text("name")?.unwrap_or_default();
+            if let Some(reason) = skip_reason(*row)? {
+                report.add(
+                    SKIPPED,
+                    format!("{}: {entry} {name}: {reason}", dungeon.slug()),
+                );
+                continue;
+            }
+            let item = read_item(*row).with_context(|| format!("item entry {entry}"))?;
+            if let Some(other) = entry_of_id.insert(item.id.clone(), entry) {
+                bail!("entries {other} and {entry} are both {}", item.id);
+            }
+            if row.int("stackable")? > 1 {
+                report.add(STACK_DROPPED, format!("{entry} {name}"));
+            }
+            if row.int("allowable_race")? != -1 {
+                report.add(RACE_DROPPED, format!("{entry} {name}"));
+            }
+            plan.add(Section::Items, dungeon, item.json)?;
+        }
+    }
+    Ok(())
+}
+
+/// The patch 10 rows of both loot tables, by table entry.
+struct LootRows<'a> {
+    creature: BTreeMap<i64, Vec<Row<'a>>>,
+    reference: BTreeMap<i64, Vec<Row<'a>>>,
+}
+
+impl<'a> LootRows<'a> {
+    fn read(dump: &'a Dump) -> Result<Self> {
+        let by_entry = |table: &str| -> Result<BTreeMap<i64, Vec<Row<'a>>>> {
+            let mut rows: BTreeMap<i64, Vec<Row<'a>>> = BTreeMap::new();
+            for row in dump.table(table)?.rows() {
+                rows.entry(row.int("entry")?).or_default().push(row);
+            }
+            Ok(rows)
+        };
+        Ok(Self {
+            creature: by_entry("creature_loot_template")?,
+            reference: by_entry("reference_loot_template")?,
+        })
+    }
+
+    /// Adds every item a creature's table reaches, through its references. A quest
+    /// item (negative chance) is not a drop (spec 08 §3.7). A loot id of 0 has no rows.
+    fn reach(&self, loot_id: i64, items: &mut BTreeSet<i64>) -> Result<()> {
+        let mut pending: Vec<&Row<'a>> =
+            self.creature.get(&loot_id).into_iter().flatten().collect();
+        // A cycle is the validator's error (ADR-0019); here it only must not hang.
+        let mut seen = BTreeSet::new();
+        while let Some(row) = pending.pop() {
+            let count = row.int("mincountOrRef")?;
+            if count < 0 {
+                let reference = -count;
+                if seen.insert(reference) {
+                    pending.extend(self.reference.get(&reference).into_iter().flatten());
+                }
+            } else if row.scaled("ChanceOrQuestChance", CHANCE_PLACES)? >= 0 {
+                items.insert(row.int("item")?);
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Why [PROG-030] removes an item, if it does.
+fn skip_reason(row: Row<'_>) -> Result<Option<String>> {
+    let inventory_type = row.int("inventory_type")?;
+    if slot_kind(inventory_type).is_none() {
+        return Ok(Some(format!("inventory_type {inventory_type}")));
+    }
+    let quality = row.int("quality")?;
+    if quality >= 5 {
+        return Ok(Some(format!("quality {quality}")));
+    }
+    let random_property = row.int("random_property")?;
+    if random_property != 0 {
+        return Ok(Some(format!("random_property {random_property}")));
+    }
+    Ok(None)
+}
+
+/// The spec 08 §3.4 table ([PROG-020]). `None` is an item that is not exported.
+fn slot_kind(inventory_type: i64) -> Option<SlotKind> {
+    Some(match inventory_type {
+        1 => SlotKind::Head,
+        2 => SlotKind::Neck,
+        3 => SlotKind::Shoulder,
+        5 | 20 => SlotKind::Chest,
+        6 => SlotKind::Waist,
+        7 => SlotKind::Legs,
+        8 => SlotKind::Feet,
+        9 => SlotKind::Wrist,
+        10 => SlotKind::Hands,
+        11 => SlotKind::Finger,
+        12 => SlotKind::Trinket,
+        13 => SlotKind::OneHand,
+        14 | 22 | 23 => SlotKind::OffHand,
+        15 | 25 | 26 | 28 => SlotKind::Ranged,
+        16 => SlotKind::Back,
+        17 => SlotKind::TwoHand,
+        21 => SlotKind::MainHandOnly,
+        _ => return None,
+    })
+}
+
+/// vmangos `class` and `subclass`. Only weapons (2) and armor (4) have a slot. A relic
+/// (armor 7, 8, 9) is `Misc`, because the `Ranged` slot needs a `weapon_type`. A number
+/// nothing here names is an error, so a new one gets a decision.
+fn gear_types(class: i64, subclass: i64) -> Result<(ArmorType, Option<WeaponType>)> {
+    let weapon = |weapon| Ok((ArmorType::None, Some(weapon)));
+    let armor = |armor| Ok((armor, None));
+    match (class, subclass) {
+        (2, 0) => weapon(WeaponType::Axe),
+        (2, 1) => weapon(WeaponType::Axe2H),
+        (2, 2) => weapon(WeaponType::Bow),
+        (2, 3) => weapon(WeaponType::Gun),
+        (2, 4) => weapon(WeaponType::Mace),
+        (2, 5) => weapon(WeaponType::Mace2H),
+        (2, 6 | 17) => weapon(WeaponType::Polearm),
+        (2, 7) => weapon(WeaponType::Sword),
+        (2, 8) => weapon(WeaponType::Sword2H),
+        (2, 10) => weapon(WeaponType::Staff),
+        (2, 13) => weapon(WeaponType::Fist),
+        (2, 14 | 20) => weapon(WeaponType::Misc),
+        (2, 15) => weapon(WeaponType::Dagger),
+        (2, 16) => weapon(WeaponType::Thrown),
+        (2, 18) => weapon(WeaponType::Crossbow),
+        (2, 19) => weapon(WeaponType::Wand),
+        (4, 0) => armor(ArmorType::None),
+        (4, 1) => armor(ArmorType::Cloth),
+        (4, 2) => armor(ArmorType::Leather),
+        (4, 3) => armor(ArmorType::Mail),
+        (4, 4) => armor(ArmorType::Plate),
+        (4, 5 | 6) => armor(ArmorType::Shield),
+        (4, 7..=9) => weapon(WeaponType::Misc),
+        _ => Err(anyhow!("unknown class {class} subclass {subclass}")),
+    }
+}
+
+/// vmangos quality 0 to 4. [`skip_reason`] has already removed anything above.
+fn quality_of(quality: i64) -> Result<Quality> {
+    Ok(match quality {
+        0 => Quality::Poor,
+        1 => Quality::Common,
+        2 => Quality::Uncommon,
+        3 => Quality::Rare,
+        4 => Quality::Epic,
+        other => return Err(anyhow!("unknown quality {other}")),
+    })
+}
+
+/// The classes `allowable_class` names, or `None` when every class may use the item.
+/// A bit no class has is ignored: Red Defias Mask's 31240 carries some. A mask naming no
+/// class is an error, since such an item could never be worn.
+fn class_mask(allowable: i64) -> Result<Option<Vec<&'static str>>> {
+    if allowable == -1 {
+        return Ok(None);
+    }
+    let classes: Vec<_> = CLASS_BITS
+        .iter()
+        .filter(|(bit, _)| allowable & bit != 0)
+        .map(|(_, class)| *class)
+        .collect();
+    ensure!(
+        !classes.is_empty(),
+        "allowable_class {allowable} names no class"
+    );
+    Ok((classes.len() < CLASS_BITS.len()).then_some(classes))
+}
+
+/// A column that must fit `0..=max` in `ItemDef`.
+fn bounded(row: Row<'_>, column: &str, max: i64) -> Result<Json> {
+    let value = row.int(column)?;
+    ensure!((0..=max).contains(&value), "{column} is {value}");
+    Ok(Json::Int(value))
+}
+
+struct Item {
+    id: ItemId,
+    json: Json,
+}
+
+fn read_item(row: Row<'_>) -> Result<Item> {
+    let name = row
+        .text("name")?
+        .ok_or_else(|| anyhow!("has no name"))?
+        .to_owned();
+    let id = ItemId::new(&format!("item:{}", slug_of(&name)))
+        .with_context(|| format!("no id can be made from the name {name:?}"))?;
+    let inventory_type = row.int("inventory_type")?;
+    let slot = slot_kind(inventory_type)
+        .ok_or_else(|| anyhow!("inventory_type {inventory_type} has no slot"))?;
+    let (armor, weapon) = gear_types(row.int("class")?, row.int("subclass")?)?;
+
+    let mut fields = vec![
+        ("id", Json::str(id.as_str())),
+        ("name", Json::str(name)),
+        ("icon", Json::str("")),
+        (
+            "quality",
+            Json::str(name_of(quality_of(row.int("quality")?)?)?),
+        ),
+        ("slot_kind", Json::str(name_of(slot)?)),
+        ("armor_type", Json::str(name_of(armor)?)),
+    ];
+    if let Some(weapon) = weapon {
+        fields.push(("weapon_type", Json::str(name_of(weapon)?)));
+    }
+    fields.push((
+        "required_level",
+        bounded(row, "required_level", i64::from(u8::MAX))?,
+    ));
+    fields.push((
+        "item_level",
+        bounded(row, "item_level", i64::from(u16::MAX))?,
+    ));
+    if let Some(classes) = class_mask(row.int("allowable_class")?)? {
+        fields.push((
+            "class_mask",
+            Json::Array(classes.into_iter().map(Json::str).collect()),
+        ));
+    }
+    fields.extend([
+        (
+            "sell_price_copper",
+            bounded(row, "sell_price", i64::from(u32::MAX))?,
+        ),
+        (
+            "buy_price_copper",
+            bounded(row, "buy_price", i64::from(u32::MAX))?,
+        ),
+        // Every exported item has a slot, and equipment never stacks (spec 08 §4.6).
+        ("max_stack", Json::Int(1)),
+        (
+            "source",
+            Json::object([("vmangos_entry", bounded(row, "entry", i64::from(u32::MAX))?)]),
+        ),
+    ]);
+    Ok(Item {
+        id,
+        json: Json::Object(
+            fields
+                .into_iter()
+                .map(|(key, value)| (key.to_owned(), value))
+                .collect(),
+        ),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // [PROG-030] the types §3.4 lists as not exported, and two it does not name.
+    #[test]
+    fn inventory_types_with_no_slot_kind() {
+        for inventory_type in [0, 4, 18, 19, 24, 27, 29] {
+            assert_eq!(slot_kind(inventory_type), None, "{inventory_type}");
+        }
+    }
+
+    // [PROG-020] an unknown number stops the export.
+    #[test]
+    fn unknown_classes_and_subclasses_are_errors() {
+        assert!(gear_types(2, 9).is_err(), "no such weapon in the table");
+        assert!(gear_types(4, 10).is_err());
+        assert!(gear_types(0, 0).is_err(), "a consumable with a slot");
+        assert!(quality_of(5).is_err());
+    }
+
+    // [PROG-020] masks keep the known bits, in a fixed order.
+    #[test]
+    fn class_masks_name_the_known_bits() {
+        assert_eq!(class_mask(-1).unwrap(), None);
+        assert_eq!(class_mask(1535).unwrap(), None, "all nine classes");
+        assert_eq!(class_mask(32767).unwrap(), None, "and every unknown bit");
+        assert_eq!(class_mask(31240).unwrap(), Some(vec!["class:rogue"]));
+        assert_eq!(
+            class_mask(260).unwrap(),
+            Some(vec!["class:hunter", "class:warlock"])
+        );
+        assert!(class_mask(0).is_err());
+        assert!(class_mask(512).is_err(), "a bit no class has");
+    }
+}

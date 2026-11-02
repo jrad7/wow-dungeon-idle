@@ -200,8 +200,11 @@ fn rows_are_filtered_to_patch_10() {
     assert_eq!(rows, [(642, 0), (11517, 10), (11518, 3), (11519, 0)]);
 
     let items = dump.table("item_template").unwrap();
-    let row = items.rows().next().unwrap();
-    assert_eq!(items.len(), 1);
+    let mut felblades = items
+        .rows()
+        .filter(|row| row.int("entry").unwrap() == 14145);
+    let row = felblades.next().unwrap();
+    assert!(felblades.next().is_none());
     assert_eq!(row.int("patch").unwrap(), 5);
     assert_eq!(row.text("name").unwrap(), Some("Cursed Felblade"));
 
@@ -219,8 +222,14 @@ fn rows_are_filtered_to_patch_10() {
         .rows()
         .map(|r| r.int("item").unwrap())
         .collect();
-    assert_eq!(loot, [14145, 14146]);
-    assert_eq!(dump.table("reference_loot_template").unwrap().len(), 1);
+    assert!(loot.starts_with(&[14145, 14146]));
+    assert!(!loot.contains(&30016), "the row that ended at patch 6");
+    assert!(
+        dump.table("reference_loot_template")
+            .unwrap()
+            .rows()
+            .any(|r| r.int("entry").unwrap() == 30016)
+    );
 
     // Unversioned tables keep every row.
     assert_eq!(dump.table("creature_classlevelstats").unwrap().len(), 5);

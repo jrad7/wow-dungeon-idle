@@ -259,10 +259,17 @@ impl Creature {
     }
 }
 
-/// `creature:` plus the name in `[DOM-001]`'s alphabet: an apostrophe goes, and any
-/// other run of characters outside it becomes one `_` (`Rhahk'Zor` is `rhahkzor`,
-/// `Mr. Smite` is `mr_smite`).
+/// `creature:` plus the name's slug.
 fn id_from_name(name: &str) -> Result<CreatureId> {
+    let id = format!("creature:{}", slug_of(name));
+    CreatureId::new(&id)
+        .with_context(|| format!("no id can be made from the name {name:?}; set one in the kit"))
+}
+
+/// A name in `[DOM-001]`'s alphabet: an apostrophe goes, and any other run of
+/// characters outside it becomes one `_` (`Rhahk'Zor` is `rhahkzor`, `Mr. Smite` is
+/// `mr_smite`).
+pub(crate) fn slug_of(name: &str) -> String {
     let mut slug = String::new();
     for c in name.chars().filter(|c| *c != '\'') {
         if c.is_ascii_alphanumeric() {
@@ -271,9 +278,7 @@ fn id_from_name(name: &str) -> Result<CreatureId> {
             slug.push('_');
         }
     }
-    let id = format!("creature:{}", slug.trim_end_matches('_'));
-    CreatureId::new(&id)
-        .with_context(|| format!("no id can be made from the name {name:?}; set one in the kit"))
+    slug.trim_end_matches('_').to_owned()
 }
 
 /// The first non-zero display, with its scale. A `display_scale` of 0 means the
@@ -319,7 +324,7 @@ fn rank_fits(rank: i64, classification: Classification) -> bool {
 }
 
 /// An enum's JSON name in the content types, so the exporter cannot drift from them.
-fn name_of(value: impl Serialize) -> Result<String> {
+pub(crate) fn name_of(value: impl Serialize) -> Result<String> {
     match serde_json::to_value(value)? {
         serde_json::Value::String(name) => Ok(name),
         other => Err(anyhow!("{other} is not a name")),

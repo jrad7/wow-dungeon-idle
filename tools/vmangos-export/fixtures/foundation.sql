@@ -39,6 +39,7 @@ CREATE TABLE `creature_template` (
   `damage_multiplier` float NOT NULL DEFAULT '1',
   `damage_school` tinyint(4) unsigned NOT NULL DEFAULT '0',
   `base_attack_time` int(10) unsigned NOT NULL DEFAULT '2000',
+  `loot_id` mediumint(8) unsigned NOT NULL DEFAULT '0',
   KEY `idx_name` (`name`),
   PRIMARY KEY (`entry`,`patch`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
@@ -46,8 +47,8 @@ CREATE TABLE `creature_template` (
 -- 11517: its patch 10 row differs from every other in level and display. 11518: its
 -- first display is the second column, with a scale, and it casts. 642: no spawn, and
 -- its name has an apostrophe. 11519: spawned, with no kit in fixtures/creature_kits.json.
-INSERT INTO `creature_template` VALUES (11517,0,'Oggleflint',NULL,10,10,1,0,0,0,0,0,0,0,7,0,1,1,2.5,1,1,1.7,0,2000),(11517,7,'Oggleflint',NULL,12,12,2,0,0,0,0,0,0,0,7,0,1,1,3.25,1,1,1.7,0,2000),(11517,10,'Oggleflint','Rageclaw\'s \"Boss\"',16,16,11611,0,0,0,0,0,0,0,7,1,1,2,3.75,1,1,1.7,0,2000),(11517,11,'Future Oggleflint',NULL,60,60,3,0,0,0,0,0,0,0,7,1,1,2,9,1,1,1.7,0,2000),(11518,3,'Jergosh, (the) Invoker',NULL,15,16,0,11429,11430,0,0,1.5,0,0,7,1,8,1.33335,1.005,2,1,1.7,0,1500);
-INSERT INTO `creature_template` VALUES (11519,0,'Bazzalan',NULL,16,16,2007,0,0,0,0,0,0,0,7,1,1,2,1,1,1,1,0,2000),(11520,12,'Only After Vanilla',NULL,1,1,1,0,0,0,0,0,0,0,7,0,1,1,1,1,1,1,0,2000),(642,0,'Sneed\'s Shredder',NULL,20,20,1269,0,0,0,1.25,0,0,0,9,0,1,2,1,1,1,1,0,2000);
+INSERT INTO `creature_template` VALUES (11517,0,'Oggleflint',NULL,10,10,1,0,0,0,0,0,0,0,7,0,1,1,2.5,1,1,1.7,0,2000,11517),(11517,7,'Oggleflint',NULL,12,12,2,0,0,0,0,0,0,0,7,0,1,1,3.25,1,1,1.7,0,2000,11517),(11517,10,'Oggleflint','Rageclaw\'s \"Boss\"',16,16,11611,0,0,0,0,0,0,0,7,1,1,2,3.75,1,1,1.7,0,2000,11517),(11517,11,'Future Oggleflint',NULL,60,60,3,0,0,0,0,0,0,0,7,1,1,2,9,1,1,1.7,0,2000,11517),(11518,3,'Jergosh, (the) Invoker',NULL,15,16,0,11429,11430,0,0,1.5,0,0,7,1,8,1.33335,1.005,2,1,1.7,0,1500,11518);
+INSERT INTO `creature_template` VALUES (11519,0,'Bazzalan',NULL,16,16,2007,0,0,0,0,0,0,0,7,1,1,2,1,1,1,1,0,2000,11519),(11520,12,'Only After Vanilla',NULL,1,1,1,0,0,0,0,0,0,0,7,0,1,1,1,1,1,1,0,2000,0),(642,0,'Sneed\'s Shredder',NULL,20,20,1269,0,0,0,1.25,0,0,0,9,0,1,2,1,1,1,1,0,2000,642);
 
 CREATE TABLE `creature_classlevelstats` (
   `class` tinyint(3) unsigned NOT NULL,
@@ -88,12 +89,27 @@ INSERT INTO `creature` VALUES (5,11519,0,0,0,0,36,-9638.02,-3164.06,49.1948,6.28
 CREATE TABLE `item_template` (
   `entry` int(10) unsigned NOT NULL DEFAULT '0',
   `patch` tinyint(3) unsigned NOT NULL DEFAULT '0',
+  `class` tinyint(3) unsigned NOT NULL DEFAULT '0',
+  `subclass` tinyint(3) unsigned NOT NULL DEFAULT '0',
   `name` varchar(255) NOT NULL DEFAULT '',
   `display_id` int(10) unsigned NOT NULL DEFAULT '0',
+  `quality` tinyint(3) unsigned NOT NULL DEFAULT '0',
+  `buy_price` int(10) unsigned NOT NULL DEFAULT '0',
+  `sell_price` int(10) unsigned NOT NULL DEFAULT '0',
+  `inventory_type` tinyint(3) unsigned NOT NULL DEFAULT '0',
+  `allowable_class` mediumint(9) NOT NULL DEFAULT '-1',
+  `allowable_race` mediumint(9) NOT NULL DEFAULT '-1',
+  `item_level` tinyint(3) unsigned NOT NULL DEFAULT '0',
+  `required_level` tinyint(3) unsigned NOT NULL DEFAULT '0',
+  `stackable` smallint(5) unsigned NOT NULL DEFAULT '1',
+  `random_property` mediumint(8) unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`entry`,`patch`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
-INSERT INTO `item_template` VALUES (14145,0,'Cursed Felblade',220),(14145,5,'Cursed Felblade',222),(14145,11,'Reforged Felblade',224);
+-- 14145: patch 5 is its row at patch 10. 40001-40038: one per row of spec 08 §3.4 and
+-- each class and subclass. 40050-40056: one per skip rule. 40100-40105: see the loot.
+INSERT INTO `item_template` VALUES (14145,0,2,7,'Cursed Felblade',220,1,0,0,13,-1,-1,1,1,1,0),(14145,5,2,7,'Cursed Felblade',222,2,500,100,13,-1,-1,18,13,1,0),(14145,11,2,7,'Reforged Felblade',224,3,0,0,13,-1,-1,60,60,1,0);
+INSERT INTO `item_template` VALUES (40001,0,4,1,'Fixture Hat',1,2,1000,250,1,-1,-1,10,5,1,0),(40002,0,4,0,'Fixture Pendant',1,3,0,100,2,-1,-1,10,5,1,0),(40003,0,4,2,'Fixture Spaulders',1,2,0,0,3,-1,-1,10,5,1,0),(40004,0,4,3,'Fixture Hauberk',1,2,0,0,5,-1,-1,10,5,1,0),(40005,0,4,1,'Fixture Robe',1,2,0,0,20,-1,-1,10,5,1,0),(40006,0,4,4,'Fixture Girdle',1,2,0,0,6,-1,-1,10,5,1,0),(40007,0,4,1,'Fixture Pants',1,1,0,0,7,-1,-1,10,5,1,0),(40008,0,4,2,'Fixture Boots',1,1,0,0,8,-1,-1,10,5,1,0),(40009,0,4,3,'Fixture Bracers',1,0,0,0,9,-1,-1,10,5,1,0),(40010,0,4,4,'Fixture Gauntlets',1,4,0,0,10,-1,-1,10,5,1,0),(40011,0,4,0,'Fixture Ring',1,2,0,0,11,-1,-1,10,5,1,0),(40012,0,4,0,'Fixture Charm',1,2,0,0,12,-1,-1,10,5,1,0),(40013,0,4,1,'Fixture Cape',1,2,0,0,16,-1,-1,10,5,1,0),(40014,0,2,0,'Fixture Axe',1,2,0,0,13,-1,-1,10,5,1,0),(40015,0,2,7,'Fixture Sword',1,2,0,0,21,-1,-1,10,5,1,0),(40016,0,2,4,'Fixture Mace',1,2,0,0,13,-1,-1,10,5,1,0),(40017,0,2,13,'Fixture Fist',1,2,0,0,13,-1,-1,10,5,1,0),(40018,0,2,15,'Fixture Dagger',1,2,0,0,13,8,-1,10,5,1,0),(40019,0,2,14,'Fixture Pick',1,2,0,0,13,-1,-1,10,5,1,0),(40020,0,2,1,'Fixture Greataxe',1,2,0,0,17,-1,-1,10,5,1,0),(40021,0,2,5,'Fixture Maul',1,2,0,0,17,-1,-1,10,5,1,0),(40022,0,2,6,'Fixture Halberd',1,2,0,0,17,-1,-1,10,5,1,0),(40023,0,2,8,'Fixture Greatsword',1,2,0,0,17,-1,-1,10,5,1,0),(40024,0,2,10,'Fixture Staff',1,2,0,0,17,-1,-1,10,5,1,0),(40025,0,2,17,'Fixture Spear',1,2,0,0,17,-1,-1,10,5,1,0),(40026,0,2,20,'Fixture Fishing Pole',1,2,0,0,17,-1,-1,10,5,1,0),(40027,0,4,6,'Fixture Shield',1,2,0,0,14,-1,-1,10,5,1,0),(40028,0,4,5,'Fixture Buckler',1,2,0,0,14,-1,-1,10,5,1,0),(40029,0,2,7,'Fixture Parrying Blade',1,2,0,0,22,-1,-1,10,5,1,0),(40030,0,4,0,'Fixture Orb',1,2,0,0,23,-1,-1,10,5,1,0),(40031,0,2,2,'Fixture Bow',1,2,0,0,15,-1,-1,10,5,1,0),(40032,0,2,3,'Fixture Gun',1,2,0,0,26,260,-1,10,5,1,0),(40033,0,2,18,'Fixture Crossbow',1,2,0,0,26,1535,-1,10,5,1,0),(40034,0,2,19,'Fixture Wand',1,2,0,0,26,31240,-1,10,5,1,0),(40035,0,2,16,'Fixture Throwing Knife',1,1,0,0,25,-1,-1,10,5,200,0),(40036,0,4,7,'Fixture Libram',1,2,0,0,28,-1,690,10,5,1,0),(40037,0,4,8,'Fixture Idol',1,2,0,0,28,-1,-1,10,5,1,0),(40038,0,4,9,'Fixture Totem',1,2,0,0,28,-1,-1,10,5,1,0),(40050,0,4,0,'Fixture Shirt',1,1,0,0,4,-1,-1,1,1,1,0),(40051,0,4,0,'Fixture Tabard',1,1,0,0,19,-1,-1,1,1,1,0),(40052,0,1,0,'Fixture Bag',1,1,0,0,18,-1,-1,1,1,1,0),(40053,0,0,0,'Fixture Potion',1,1,0,0,0,-1,-1,1,1,5,0),(40054,0,6,2,'Fixture Arrow',1,1,0,0,24,-1,-1,1,1,200,0),(40055,0,2,7,'Fixture Legendary',1,5,0,0,13,-1,-1,1,1,1,0),(40056,0,4,1,'Fixture Gloves of the Monkey',1,2,0,0,10,-1,-1,1,1,1,587),(40100,0,4,0,'Fixture Shared Band',1,2,0,0,11,-1,-1,10,5,1,0),(40101,0,4,0,'Fixture Shredder Gear',1,2,0,0,12,-1,-1,10,5,1,0),(40102,0,4,0,'Fixture Reached By No Kit',1,2,0,0,12,-1,-1,10,5,1,0),(40103,0,4,0,'Fixture In No Table',1,2,0,0,12,-1,-1,10,5,1,0),(40104,0,4,0,'Fixture Quest Band',1,2,0,0,11,-1,-1,10,5,1,0),(40105,0,4,0,'Fixture Nested Band',1,2,0,0,11,-1,-1,10,5,1,0);
 
 CREATE TABLE `item_display_info` (
   `ID` int(10) unsigned NOT NULL,
@@ -112,15 +128,20 @@ CREATE TABLE `creature_loot_template` (
   PRIMARY KEY (`entry`,`item`,`patch_min`,`patch_max`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
-INSERT INTO `creature_loot_template` VALUES (11517,14145,0.05,1,0,10),(11517,14146,-100,1,0,10),(11517,30016,1.5,-30016,0,6);
+-- 11517: an item, a quest row and a reference outside patch 10. 11518: the reference
+-- holding every mapping and skip row, and a quest row. 642 (Deadmines) shares a band
+-- with 11518 (Ragefire Chasm). 11519 has no kit, so its item is not exported.
+INSERT INTO `creature_loot_template` VALUES (11517,14145,0.05,1,0,10),(11517,14146,-100,1,0,10),(11517,30016,1.5,-30016,0,6),(11518,40000,5,-40000,0,10),(11518,40100,5,1,0,10),(11518,40104,-100,1,0,10),(642,40100,5,1,0,10),(642,40101,5,1,0,10),(11519,40102,5,1,0,10);
 
 CREATE TABLE `reference_loot_template` (
   `entry` int(10) unsigned NOT NULL DEFAULT '0',
   `item` int(10) unsigned NOT NULL DEFAULT '0',
   `ChanceOrQuestChance` float NOT NULL DEFAULT '100',
+  `mincountOrRef` mediumint(9) NOT NULL DEFAULT '1',
   `patch_min` tinyint(3) unsigned NOT NULL DEFAULT '0',
   `patch_max` tinyint(3) unsigned NOT NULL DEFAULT '10',
   PRIMARY KEY (`entry`,`item`,`patch_min`,`patch_max`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
-INSERT INTO `reference_loot_template` VALUES (30016,14145,0,0,10);
+-- 40200 is a nested reference.
+INSERT INTO `reference_loot_template` VALUES (30016,14145,0,1,0,10),(40000,40001,5,1,0,10),(40000,40002,5,1,0,10),(40000,40003,5,1,0,10),(40000,40004,5,1,0,10),(40000,40005,5,1,0,10),(40000,40006,5,1,0,10),(40000,40007,5,1,0,10),(40000,40008,5,1,0,10),(40000,40009,5,1,0,10),(40000,40010,5,1,0,10),(40000,40011,5,1,0,10),(40000,40012,5,1,0,10),(40000,40013,5,1,0,10),(40000,40014,5,1,0,10),(40000,40015,5,1,0,10),(40000,40016,5,1,0,10),(40000,40017,5,1,0,10),(40000,40018,5,1,0,10),(40000,40019,5,1,0,10),(40000,40020,5,1,0,10),(40000,40021,5,1,0,10),(40000,40022,5,1,0,10),(40000,40023,5,1,0,10),(40000,40024,5,1,0,10),(40000,40025,5,1,0,10),(40000,40026,5,1,0,10),(40000,40027,5,1,0,10),(40000,40028,5,1,0,10),(40000,40029,5,1,0,10),(40000,40030,5,1,0,10),(40000,40031,5,1,0,10),(40000,40032,5,1,0,10),(40000,40033,5,1,0,10),(40000,40034,5,1,0,10),(40000,40035,5,1,0,10),(40000,40036,5,1,0,10),(40000,40037,5,1,0,10),(40000,40038,5,1,0,10),(40000,40050,5,1,0,10),(40000,40051,5,1,0,10),(40000,40052,5,1,0,10),(40000,40053,5,1,0,10),(40000,40054,5,1,0,10),(40000,40055,5,1,0,10),(40000,40056,5,1,0,10),(40000,40200,5,-40200,0,10),(40200,40105,5,1,0,10);

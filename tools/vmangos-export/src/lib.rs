@@ -1,5 +1,5 @@
 //! vmangos world dump to content JSON. Implements spec 09 §6.
-//! Tags: CONTENT-030, CONTENT-031, CONTENT-032, CONTENT-034.
+//! Tags: CONTENT-030, CONTENT-031, CONTENT-032, CONTENT-033, CONTENT-034, PROG-020, PROG-030.
 //!
 //! - [`dump`] reads the tables the exporter uses out of the `.sql` dump.
 //! - [`source`] is the list of those tables and the one patch filter.
@@ -8,7 +8,8 @@
 //! - [`output`] holds the planned files and the only code that writes them.
 //! - [`inputs`] reads the hand-authored input files (ADR-0045).
 //! - [`report`] lists what an export left out.
-//! - [`spawns`] and [`creatures`] are export stages: they add their files to the plan.
+//! - [`spawns`], [`creatures`] and [`items`] are export stages: they add their files to
+//!   the plan.
 //! - [`creature_stats`] is the creature stat conversion ([CONTENT-032]).
 
 #![forbid(unsafe_code)]
@@ -18,6 +19,7 @@ pub mod creatures;
 pub mod decimal;
 pub mod dump;
 pub mod inputs;
+pub mod items;
 pub mod json;
 pub mod output;
 pub mod report;
@@ -46,5 +48,6 @@ pub fn build_plan(dump: &Dump, inputs: &Inputs) -> Result<Export> {
     let mut report = Report::default();
     spawns::add_to_plan(dump, &mut plan)?;
     creatures::add_to_plan(dump, inputs, &mut plan, &mut report)?;
+    items::add_to_plan(dump, inputs, &mut plan, &mut report)?;
     Ok(Export { plan, report })
 }

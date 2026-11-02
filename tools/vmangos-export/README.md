@@ -55,9 +55,12 @@ A stage adds its files to the `Plan` in `build_plan`:
 |---|---|
 | `spawns` | `spawns/<dungeon>.json`: one item per `creature` row on the map, with `creatures` (the non-zero `id` to `id5`, in column order; repeats kept, as they weight the server's pick) and `x`, `y`, `z`, `orientation` as the dump printed them. The loader skips these files (`[CONTENT-001]`) |
 | `creatures` | `creatures/<dungeon>.json`: one `CreatureDef` per kit. From the dump: name, level, `kind` (`type`), `resource` (mana when the pool is above 0), stats (`creature_stats`), `display` (first non-zero `display_id1` to `4`, with that column's scale; a scale of 0 is 10000), `xp_mult_bp`, `source.vmangos_entry`. `loot` comes with task 2.2.6 |
+| `items` | `items/<dungeon>.json`: one `ItemDef` per item a kit creature's `loot_id` reaches through its references (`[CONTENT-033]`), in the first of RFC, WC, DM that reaches it. Quest rows are not followed. `slot_kind` is spec 08 §3.4's table, `armor_type` and `weapon_type` come from `class` and `subclass`, and an unknown number stops the export. `max_stack` is always 1: every exported item has a slot. The id comes from the name as for creatures, and two items with one id stop the export. `raw` comes with task 2.2.2, `icon` (empty for now) with task 2.2.3 |
 
-The report lists spawned creatures no kit names, and classifications that differ from
-vmangos `rank`. Task 2.2.7 writes it to a file and adds the other stages' lists.
+The report lists spawned creatures no kit names, classifications that differ from
+vmangos `rank`, items a skip rule removed (`[PROG-030]`: no slot, quality 5 or more,
+`random_property`), and stack sizes and race limits an item lost. Task 2.2.7 writes it
+to a file and adds the other stages' lists.
 
 `fixtures/expected/` is a reviewed copy of what `fixtures/foundation.sql` exports with
 the input files in `fixtures/`; a stage that adds files adds them there too.
