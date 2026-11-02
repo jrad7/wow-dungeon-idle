@@ -202,7 +202,7 @@ CREATE TABLE `creature_loot_template` (
 -- 11517: an item, a quest row and a reference outside patch 10. 11518: the reference
 -- holding every mapping and skip row, and a quest row. 642 (Deadmines) shares a band
 -- with 11518 (Ragefire Chasm). 11519 has no kit, so its item is not exported. 642 also
--- has a condition, a count, 40300 whole and by group, and four references that end up
+-- has a condition, a count, 40300 whole and by group, and five references that end up
 -- dropped: group 6 of 40300, 40301, 40302 and 40303, and group 3 of 40304. 11517's 40012
 -- rounds to 0 bp.
 INSERT INTO `creature_loot_template` VALUES (11517,14145,0.05,0,1,1,0,0,10),(11517,40012,0.0007,0,1,1,0,0,10),(11517,14146,-100,0,1,1,0,0,10),(11517,30016,1.5,0,-30016,1,0,0,6),(11518,40000,5,0,-40000,1,0,0,10),(11518,40100,5,0,1,1,0,0,10),(11518,40104,-100,0,1,1,0,0,10),(642,40100,5,0,1,1,3,0,10),(642,40101,5,0,1,3,0,0,10),(642,40300,50,0,-40300,2,0,0,10),(642,40300,25,1,-40300,1,0,0,10),(642,40300,25,6,-40300,1,0,0,10),(642,40301,10,0,-40301,1,0,0,10),(642,40302,10,0,-40302,1,0,0,10),(642,40303,10,0,-40303,1,0,0,10),(642,40304,10,3,-40304,1,0,0,10),(11519,40102,5,0,1,1,0,0,10);

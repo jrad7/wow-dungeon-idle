@@ -87,7 +87,7 @@ fn valid_pack_loads_strict_clean() {
     assert_eq!(db.packs()[0].id, "valid");
 }
 
-// Spec 08 §3.7: an exported creature with no table is what the data says (the real
+// [PROG-050] spec 08 §3.7: an exported creature with no table is what the data says (the real
 // Remote-Controlled Golem has no rows and no coin); an authored one forgot its table.
 #[test]
 fn only_an_authored_creature_with_no_loot_warns() {

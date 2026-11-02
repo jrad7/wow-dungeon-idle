@@ -173,13 +173,13 @@ fn a_share_rounds_down() {
     assert_eq!(chances, [3333, 3333]);
 }
 
-// Spec 08 §3.7: a group with nothing left is simply gone.
+// [PROG-050] spec 08 §3.7: a group with nothing left is simply gone.
 #[test]
 fn a_group_of_skipped_items_goes() {
     assert!(group(&fixture_table(), 6).is_empty());
 }
 
-// A chance of 0 means equal-chance, so a real but tiny chance must not round to it.
+// [PROG-050] a chance of 0 means equal-chance, so a real but tiny chance must not round to it.
 #[test]
 fn a_chance_that_rounds_to_zero_becomes_one_bp() {
     let export = export_of(&sql()).unwrap();
@@ -194,7 +194,90 @@ fn a_chance_that_rounds_to_zero_becomes_one_bp() {
     );
 }
 
-// ADR-0019: a reference is processed `maxcount` times, and a grouped one is not in its group.
+// [PROG-050] a reference's tiny chance is raised too, and the report lists every raise.
+#[test]
+fn a_reference_chance_that_rounds_to_zero_is_reported() {
+    let tiny = sql().replace(
+        "(642,40300,50,0,-40300,2,0,0,10)",
+        "(642,40300,0.0025,0,-40300,2,0,0,10)",
+    );
+    let export = export_of(&tiny).unwrap();
+    let def = table(&export, Dungeon::Deadmines, "loot:sneeds_shredder");
+    assert!(
+        def.entries
+            .iter()
+            .any(|e| shape(e) == ("loot:ref.40300", 1, 0))
+    );
+    assert!(
+        export
+            .report
+            .lines(CHANCE_RAISED)
+            .contains(&"creature 642: loot:ref.40300"),
+    );
+}
+
+// [PROG-030] explicit rows that fill the roll left the equal rows nothing, so 1 bp would
+// raise them from 0. The pinned dump has no such group: it stops the export.
+#[test]
+fn equal_rows_with_no_source_share_stop_the_export_when_the_group_lost_rows() {
+    for (old, new) in [
+        // A quest row fills group 5.
+        (
+            "(40300,40009,-40,5,1,1,0,0,10)",
+            "(40300,40009,-100,5,1,1,0,0,10)",
+        ),
+        // An explicit row fills group 7, which lost an equal row.
+        (
+            "(40300,40013,0,7,1,1,0,0,10)",
+            "(40300,40013,0,7,1,1,0,0,10),(40300,40105,100,7,1,1,0,0,10)",
+        ),
+    ] {
+        let error = format!("{:#}", export_of(&sql().replace(old, new)).unwrap_err());
+        assert!(error.contains("fill 100 %"), "{new}: {error}");
+    }
+}
+
+// [PROG-030] with no equal survivor there is nothing to raise: group 6's equal rows are all
+// skipped, so its full explicit row exports.
+#[test]
+fn explicit_rows_that_fill_the_roll_are_fine_with_no_equal_survivor() {
+    let no_survivor = sql().replace(
+        "(40300,40054,0,6,1,1,0,0,10)",
+        "(40300,40054,0,6,1,1,0,0,10),(40300,40105,100,6,1,1,0,0,10)",
+    );
+    let def = table(
+        &export_of(&no_survivor).unwrap(),
+        Dungeon::Deadmines,
+        "loot:ref.40300",
+    );
+    assert_eq!(group(&def, 6).len(), 1);
+    assert_eq!(group(&def, 6)[0].1, 10000);
+}
+
+// [CONTENT-033] an item goes in the first dungeon whose written table names it: a dropped
+// reference in an earlier dungeon does not place it.
+#[test]
+fn a_dropped_reference_does_not_place_an_item() {
+    let both = sql()
+        .replace(
+            "(11518,40100,5,0,1,1,0,0,10)",
+            "(11518,40100,5,0,1,1,0,0,10),(11518,40304,10,3,-40304,1,0,0,10)",
+        )
+        .replace(
+            "(642,40100,5,0,1,1,3,0,10)",
+            "(642,40100,5,0,1,1,3,0,10),(642,40304,10,0,-40304,1,0,0,10)",
+        );
+    let export = export_of(&both).unwrap();
+    table(&export, Dungeon::Deadmines, "loot:ref.40304");
+    let rendered = export.plan.render();
+    let names_it =
+        |dungeon| rendered[&relative_path(Section::Items, dungeon)].contains("fixture_orphan_band");
+    assert!(names_it(Dungeon::Deadmines));
+    assert!(!names_it(Dungeon::RagefireChasm));
+}
+
+// [PROG-050] ADR-0019: a reference is processed `maxcount` times, and a grouped one is not in
+// its group.
 #[test]
 fn references_carry_their_count_and_group() {
     let export = export_of(&sql()).unwrap();
@@ -212,7 +295,7 @@ fn references_carry_their_count_and_group() {
     );
 }
 
-// Spec 08 §3.7: an item's count passes through; the sim caps it at `max_stack`.
+// [PROG-050] spec 08 §3.7: an item's count passes through; the sim caps it at `max_stack`.
 #[test]
 fn an_items_count_passes_through() {
     let export = export_of(&sql()).unwrap();
@@ -225,7 +308,7 @@ fn an_items_count_passes_through() {
     assert_eq!(entry.count, [1, 3]);
 }
 
-// The sim has no conditions: the row is kept, and the report says so.
+// [PROG-050] the sim has no conditions: the row is kept, and the report says so.
 #[test]
 fn a_condition_is_reported_and_the_row_kept() {
     let export = export_of(&sql()).unwrap();
@@ -241,7 +324,7 @@ fn a_condition_is_reported_and_the_row_kept() {
     );
 }
 
-// Prune tables left empty: a skipped-only table, a table of only a reference to it, a
+// [PROG-050] prune tables left empty: a skipped-only table, a table of only a reference to it, a
 // reference with no rows, and grouped references whose group is gone or never was.
 #[test]
 fn references_with_nothing_to_process_go_and_empty_tables_with_them() {
@@ -280,7 +363,7 @@ fn an_item_only_a_dropped_reference_reached_is_not_exported() {
     );
 }
 
-// Spec 09 §6: coin from `gold_min` and `gold_max`, on the creature's table only.
+// [PROG-050] spec 09 §6: coin from `gold_min` and `gold_max`, on the creature's table only.
 #[test]
 fn coin_comes_from_the_template() {
     let export = export_of(&sql()).unwrap();
@@ -298,7 +381,7 @@ fn coin_comes_from_the_template() {
     );
 }
 
-// A creature's `loot` names the table only when there is one: coin alone is enough.
+// [PROG-050] a creature's `loot` names the table only when there is one: coin alone is enough.
 #[test]
 fn a_creature_with_only_coin_keeps_its_table_and_one_with_nothing_has_none() {
     let no_rows = sql()
@@ -326,7 +409,8 @@ fn a_creature_with_only_coin_keeps_its_table_and_one_with_nothing_has_none() {
     );
 }
 
-// A reference table goes in the first dungeon that reaches it, once, as an item does.
+// [CONTENT-033] a reference table goes in the first dungeon that reaches it, once, as an item
+// does.
 #[test]
 fn a_reference_table_is_written_once_in_the_first_dungeon() {
     let shared = sql().replace(
@@ -342,7 +426,7 @@ fn a_reference_table_is_written_once_in_the_first_dungeon() {
     );
 }
 
-// Each shape the pinned dump does not have stops the export until it gets a decision.
+// [PROG-050] each shape the pinned dump does not have stops the export until it gets a decision.
 #[test]
 fn row_shapes_with_no_meaning_stop_the_export() {
     let row = "(642,40101,5,0,1,3,0,0,10)";
@@ -393,7 +477,7 @@ fn load_over_base(
     loaded
 }
 
-// Done: the pack validator accepts the output, group sums, reference depth and counts.
+// [PROG-050] Done: the pack validator accepts the output, group sums, reference depth and counts.
 #[test]
 fn the_pack_validator_accepts_the_output() {
     let export = export_of(&sql()).unwrap();
@@ -409,7 +493,7 @@ fn the_pack_validator_accepts_the_output() {
     }
 }
 
-// ADR-0019: a reference cycle is the validator's to name, so the exporter leaves it in.
+// [PROG-050] ADR-0019: a reference cycle is the validator's to name, so the exporter leaves it in.
 #[test]
 fn the_pack_validator_rejects_a_reference_cycle_the_export_leaves() {
     let cycle = sql().replace(

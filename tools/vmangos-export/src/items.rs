@@ -80,7 +80,6 @@ pub fn add_to_plan(
         }
     }
 
-    let listed: BTreeSet<i64> = inputs.extra_items.iter().map(|extra| extra.entry).collect();
     let mut placed = BTreeSet::new();
     // Across dungeons too: `Plan` only sees repeats within one file.
     let mut entry_of_id: BTreeMap<ItemId, i64> = BTreeMap::new();
@@ -92,15 +91,15 @@ pub fn add_to_plan(
             })?;
             loot.reach(*loot_id, &mut reached)?;
         }
-        reached.extend(
-            inputs
-                .extra_items
-                .iter()
-                .filter(|extra| extra.dungeon == dungeon)
-                .map(|extra| extra.entry),
-        );
+        let listed: BTreeSet<i64> = inputs
+            .extra_items
+            .iter()
+            .filter(|extra| extra.dungeon == dungeon)
+            .map(|extra| extra.entry)
+            .collect();
+        reached.extend(&listed);
         for entry in reached {
-            if !placed.insert(entry) {
+            if placed.contains(&entry) {
                 continue;
             }
             let row = templates
@@ -108,17 +107,19 @@ pub fn add_to_plan(
                 .ok_or_else(|| anyhow!("a loot table names item {entry}, which has no row"))?;
             let name = row.text("name")?.unwrap_or_default();
             if let Some(reason) = skip_reason(*row)? {
+                placed.insert(entry);
                 report.add(
                     SKIPPED,
                     format!("{}: {entry} {name}: {reason}", dungeon.slug()),
                 );
                 continue;
             }
-            // [CONTENT-033] a reference the loot stage dropped can leave an item that no
-            // written table names.
-            if !loot.keeps(entry) && !listed.contains(&entry) {
+            // [CONTENT-033] a reference the loot stage dropped reaches an item without
+            // naming it: that places it nowhere, and a later dungeon may still name it.
+            if !listed.contains(&entry) && loot.kept_in(entry) != Some(dungeon) {
                 continue;
             }
+            placed.insert(entry);
             let item = read_item(*row, &icons, &inputs.equip_spells)
                 .with_context(|| format!("item entry {entry}"))?;
             if let Some(other) = entry_of_id.insert(item.id.clone(), entry) {

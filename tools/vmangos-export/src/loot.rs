@@ -18,8 +18,9 @@
 //!   reference table nothing reaches any more, are not written.
 //!
 //! A row shape the pinned dump does not have (a reference with no chance, a group-0 item
-//! with no chance, a count below 1, a group past 100 %) stops the export. The pack
-//! validator would reject most of them, and each needs a decision first.
+//! with no chance, a count below 1, a group past 100 %, equal-chance survivors of a group
+//! whose explicit rows filled the roll) stops the export. The pack validator would reject
+//! most of them, and each needs a decision first.
 
 use std::collections::btree_map::Entry as MapEntry;
 use std::collections::{BTreeMap, BTreeSet};
@@ -84,7 +85,8 @@ pub struct LootTables<'a> {
     references: BTreeMap<i64, Vec<Entry>>,
     /// Where each surviving reference table goes: the first dungeon that reaches it.
     placed: BTreeMap<i64, Dungeon>,
-    kept_items: BTreeSet<i64>,
+    /// The first dungeon whose written tables name each item.
+    kept_items: BTreeMap<i64, Dungeon>,
 }
 
 impl<'a> LootTables<'a> {
@@ -163,9 +165,9 @@ impl<'a> LootTables<'a> {
         self.creatures.contains_key(&kit_entry)
     }
 
-    /// Whether a surviving table names this item ([CONTENT-033]).
-    pub fn keeps(&self, item: i64) -> bool {
-        self.kept_items.contains(&item)
+    /// The first dungeon whose surviving tables name this item, if any ([CONTENT-033]).
+    pub fn kept_in(&self, item: i64) -> Option<Dungeon> {
+        self.kept_items.get(&item).copied()
     }
 
     /// Adds every item row the kit's source table reaches through its references, skipped
@@ -335,6 +337,9 @@ fn translate(
             // ADR-0019: never a member of its group, so it counts for no group's share.
             ensure!(sign > 0, "reference {} has chance {sign}", -min);
             ensure!(max >= 1, "reference {} has maxcount {max}", -min);
+            if raised {
+                report.add(CHANCE_RAISED, format!("{label}: {}", reference_id(-min)));
+            }
             entries.push(Entry {
                 target: Target::Reference(-min),
                 chance_bp,
@@ -380,14 +385,19 @@ fn translate(
             source.explicit_bp
         );
         if source.lost && source.equal > 0 {
-            let share = ((BP - source.explicit_bp) / source.equal).max(1);
-            let mut kept = 0;
-            for entry in entries
+            let mut survivors: Vec<&mut Entry> = entries
                 .iter_mut()
                 .filter(|e| e.group == *group && e.chance_bp == 0)
-            {
+                .collect();
+            let kept = survivors.len();
+            // Their source share is 0, and no chance here can say so: 0 means equal-chance.
+            ensure!(
+                kept == 0 || source.explicit_bp < BP,
+                "group {group}'s explicit chances fill 100 %, so its {kept} equal rows never drop"
+            );
+            let share = ((BP - source.explicit_bp) / source.equal).max(1);
+            for entry in &mut survivors {
                 entry.chance_bp = share;
-                kept += 1;
             }
             if kept > 0 {
                 report.add(
@@ -484,21 +494,21 @@ fn prune(
     });
 }
 
-/// Puts each reference table in the first of RFC, WC, DM that reaches it, as items go, and
-/// lists the items the surviving tables name.
+/// Puts each reference table in the first of RFC, WC, DM that reaches it, and each item the
+/// surviving tables name in the first that names it.
 fn place(
     creatures: &BTreeMap<i64, CreatureTable>,
     references: &BTreeMap<i64, Vec<Entry>>,
-) -> (BTreeMap<i64, Dungeon>, BTreeSet<i64>) {
+) -> (BTreeMap<i64, Dungeon>, BTreeMap<i64, Dungeon>) {
     let mut placed = BTreeMap::new();
-    let mut items = BTreeSet::new();
+    let mut items = BTreeMap::new();
     for dungeon in Dungeon::ALL {
         for table in creatures.values().filter(|table| table.dungeon == dungeon) {
             let mut pending: Vec<&Entry> = table.entries.iter().collect();
             while let Some(entry) = pending.pop() {
                 match entry.target {
                     Target::Item(item) => {
-                        items.insert(item);
+                        items.entry(item).or_insert(dungeon);
                     }
                     Target::Reference(id) => {
                         if let MapEntry::Vacant(slot) = placed.entry(id) {
