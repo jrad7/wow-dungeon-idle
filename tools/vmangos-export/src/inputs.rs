@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use idle_content::id::{AbilityId, CreatureId, GambitListId};
 use idle_content::run::Classification;
 use idle_content::tuning::CreatureConversion;
@@ -47,21 +47,78 @@ pub struct BasicAttacks {
     pub by_damage_school: BTreeMap<i64, AbilityId>,
 }
 
+/// What one equip spell adds to `RawWowStats` (spec 08 §3.4, spec 09 §6). Fields are the
+/// ones equip spells fill; `notes` says what the spell does and how its amount was read.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EquipSpell {
+    pub notes: String,
+    #[serde(default)]
+    pub spell_power: i32,
+    #[serde(default)]
+    pub healing: i32,
+    #[serde(default)]
+    pub crit_bp: i32,
+    #[serde(default)]
+    pub mp5: i32,
+    #[serde(default)]
+    pub hp5: i32,
+}
+
+impl EquipSpell {
+    fn is_empty(&self) -> bool {
+        [
+            self.spell_power,
+            self.healing,
+            self.crit_bp,
+            self.mp5,
+            self.hp5,
+        ]
+        .iter()
+        .all(|value| *value == 0)
+    }
+}
+
+/// `equip_spell_stats.json`: equip spells by vmangos spell id. A spell with no row is
+/// reported on each item that has it, so an entry with no numbers is an error: it would
+/// only hide the spell from the report.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EquipSpells {
+    pub by_spell: BTreeMap<i64, EquipSpell>,
+}
+
+impl EquipSpells {
+    fn checked(self) -> Result<Self> {
+        for (spell, entry) in &self.by_spell {
+            ensure!(!entry.is_empty(), "spell {spell} adds nothing");
+        }
+        Ok(self)
+    }
+}
+
 /// Everything an export reads besides the dump.
 #[derive(Clone, Debug)]
 pub struct Inputs {
     pub kits: Vec<CreatureKit>,
     pub basic_attacks: BasicAttacks,
+    pub equip_spells: EquipSpells,
     pub conversion: CreatureConversion,
 }
 
 impl Inputs {
-    /// Reads `creature_kits.json` and `basic_attacks.json` from `dir`.
+    /// Reads `creature_kits.json`, `basic_attacks.json` and `equip_spell_stats.json`
+    /// from `dir`.
     pub fn read(dir: &Path, conversion: CreatureConversion) -> Result<Self> {
         let kits: KitsFile = read_json(&dir.join("creature_kits.json"))?;
+        let equip_path = dir.join("equip_spell_stats.json");
+        let equip_spells: EquipSpells = read_json(&equip_path)?;
         Ok(Self {
             kits: kits.creatures,
             basic_attacks: read_json(&dir.join("basic_attacks.json"))?,
+            equip_spells: equip_spells
+                .checked()
+                .with_context(|| format!("in {}", equip_path.display()))?,
             conversion,
         })
     }
@@ -99,5 +156,25 @@ mod tests {
         assert!(kit(&bad_dungeon).is_err());
         let bad_id = good.replace("gambit:x", "ability:x");
         assert!(kit(&bad_id).is_err(), "an id of the wrong kind");
+    }
+
+    fn equip(text: &str) -> anyhow::Result<EquipSpells> {
+        serde_json::from_str::<EquipSpells>(text)?.checked()
+    }
+
+    // Spec 09 §6: an entry needs its reason and at least one number.
+    #[test]
+    fn an_equip_spell_needs_a_note_and_a_number() {
+        let good = r#"{ "by_spell": { "9395": { "notes": "x", "spell_power": 5 } } }"#;
+        assert_eq!(equip(good).unwrap().by_spell[&9395].spell_power, 5);
+
+        let error = equip(&good.replace("\"spell_power\": 5", "\"hp5\": 0")).unwrap_err();
+        assert!(error.to_string().contains("spell 9395 adds nothing"));
+        assert!(equip(&good.replace("\"notes\": \"x\", ", "")).is_err());
+        assert!(
+            equip(&good.replace("spell_power", "attack_power")).is_err(),
+            "no such field"
+        );
+        assert!(equip(&good.replace("9395", "mantle")).is_err(), "not an id");
     }
 }

@@ -11,7 +11,7 @@
 //! - [`spawns`], [`creatures`] and [`items`] are export stages: they add their files to
 //!   the plan.
 //! - [`creature_stats`] is the creature stat conversion ([CONTENT-032]).
-//! - [`item_stats`] reads an item row's raw stats (spec 08 §3.4).
+//! - [`item_stats`] reads an item row's raw stats and equip spells (spec 08 §3.4).
 
 #![forbid(unsafe_code)]
 

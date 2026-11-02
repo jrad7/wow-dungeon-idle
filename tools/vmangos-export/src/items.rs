@@ -14,7 +14,7 @@ use idle_content::progression::{ArmorType, Quality, SlotKind, WeaponType};
 
 use crate::creatures::{name_of, slug_of};
 use crate::dump::{Dump, Row};
-use crate::inputs::Inputs;
+use crate::inputs::{EquipSpells, Inputs};
 use crate::item_stats::{item_stats, raw_json};
 use crate::json::Json;
 use crate::output::{Dungeon, Plan, Section};
@@ -28,6 +28,10 @@ pub const STACK_DROPPED: &str = "Item stack size dropped";
 pub const RACE_DROPPED: &str = "Item race limit dropped";
 /// Report list: what a row holds that `RawWowStats` has no field for (spec 08 §3.4).
 pub const STAT_DROPPED: &str = "Item stat dropped";
+/// Report list: an on-equip spell `equip_spell_stats.json` does not map (spec 08 §3.4).
+pub const EQUIP_SPELL_UNMAPPED: &str = "Item equip spell unmapped";
+/// Report list: a use or on-hit spell, which the export does not take (spec 08 §3.4).
+pub const SPELL_NOT_EXPORTED: &str = "Item spell not exported";
 
 /// vmangos `allowable_class` bits, in the order a `class_mask` lists them.
 const CLASS_BITS: [(i64, &str); 9] = [
@@ -90,7 +94,8 @@ pub fn add_to_plan(
                 );
                 continue;
             }
-            let item = read_item(*row, &icons).with_context(|| format!("item entry {entry}"))?;
+            let item = read_item(*row, &icons, &inputs.equip_spells)
+                .with_context(|| format!("item entry {entry}"))?;
             if let Some(other) = entry_of_id.insert(item.id.clone(), entry) {
                 bail!("entries {other} and {entry} are both {}", item.id);
             }
@@ -102,6 +107,12 @@ pub fn add_to_plan(
             }
             for stat in item.dropped {
                 report.add(STAT_DROPPED, format!("{entry} {name}: {stat}"));
+            }
+            for spell in item.unmapped_spells {
+                report.add(EQUIP_SPELL_UNMAPPED, format!("{entry} {name}: {spell}"));
+            }
+            for spell in item.unused_spells {
+                report.add(SPELL_NOT_EXPORTED, format!("{entry} {name}: {spell}"));
             }
             plan.add(Section::Items, dungeon, item.json)?;
         }
@@ -294,9 +305,15 @@ struct Item {
     id: ItemId,
     json: Json,
     dropped: Vec<String>,
+    unmapped_spells: Vec<String>,
+    unused_spells: Vec<String>,
 }
 
-fn read_item(row: Row<'_>, icons: &BTreeMap<i64, &str>) -> Result<Item> {
+fn read_item(
+    row: Row<'_>,
+    icons: &BTreeMap<i64, &str>,
+    equip_spells: &EquipSpells,
+) -> Result<Item> {
     let name = row
         .text("name")?
         .ok_or_else(|| anyhow!("has no name"))?
@@ -330,7 +347,7 @@ fn read_item(row: Row<'_>, icons: &BTreeMap<i64, &str>) -> Result<Item> {
         "item_level",
         bounded(row, "item_level", i64::from(u16::MAX))?,
     ));
-    let stats = item_stats(row)?;
+    let stats = item_stats(row, equip_spells)?;
     if let Some(raw) = raw_json(&stats.raw) {
         fields.push(("raw", raw));
     }
@@ -365,6 +382,8 @@ fn read_item(row: Row<'_>, icons: &BTreeMap<i64, &str>) -> Result<Item> {
                 .collect(),
         ),
         dropped: stats.dropped,
+        unmapped_spells: stats.unmapped_spells,
+        unused_spells: stats.unused_spells,
     })
 }
 

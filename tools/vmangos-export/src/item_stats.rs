@@ -12,13 +12,23 @@
 //! - Reported, as they have no field: mana and health, the six resistances, a shield's
 //!   `block`, and a damage school other than physical on a pair that deals damage.
 //!
-//! Equip spells fill `spell_power`, `healing`, `crit_bp`, `mp5` and `hp5` with task 2.2.4.
+//! - `spellid_1` to `5` with their `spelltrigger`s, by `ItemSpelltriggerType` in the same
+//!   header. 1 is on equip: `equip_spell_stats.json` adds to `spell_power`, `healing`,
+//!   `crit_bp`, `mp5` and `hp5`, a spell in two slots counting twice, and a spell with no
+//!   row there is listed. 0 on use and 2 on hit are only listed. Any other trigger stops
+//!   the export. The item ships without what is listed, unless `overrides/` authors it.
 
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use idle_content::progression::RawWowStats;
 
 use crate::dump::Row;
+use crate::inputs::EquipSpells;
 use crate::json::Json;
+
+/// `ItemSpelltriggerType`.
+const TRIGGER_ON_USE: i64 = 0;
+const TRIGGER_ON_EQUIP: i64 = 1;
+const TRIGGER_ON_HIT: i64 = 2;
 
 /// Places kept of a damage column, far more than a dump's float prints.
 const DAMAGE_PLACES: usize = 4;
@@ -37,10 +47,14 @@ pub struct ItemStats {
     pub raw: RawWowStats,
     /// What the row holds that `raw` has no field for, as `column value`.
     pub dropped: Vec<String>,
+    /// On-equip spells `equip_spell_stats.json` has no row for, as `spell id`.
+    pub unmapped_spells: Vec<String>,
+    /// Use and on-hit spells, as `spell id trigger`.
+    pub unused_spells: Vec<String>,
 }
 
 /// The module comment has the rules.
-pub fn item_stats(row: Row<'_>) -> Result<ItemStats> {
+pub fn item_stats(row: Row<'_>, equip_spells: &EquipSpells) -> Result<ItemStats> {
     let mut raw = RawWowStats {
         dps_x100: dps_x100(row)?,
         armor: small(row, "armor")?,
@@ -83,7 +97,35 @@ pub fn item_stats(row: Row<'_>) -> Result<ItemStats> {
             dropped.push(format!("dmg_type{n} {school}"));
         }
     }
-    Ok(ItemStats { raw, dropped })
+
+    let (mut unmapped_spells, mut unused_spells) = (Vec::new(), Vec::new());
+    for n in 1..=5 {
+        let spell = row.int(&format!("spellid_{n}"))?;
+        if spell == 0 {
+            continue;
+        }
+        match row.int(&format!("spelltrigger_{n}"))? {
+            TRIGGER_ON_EQUIP => match equip_spells.by_spell.get(&spell) {
+                Some(entry) => {
+                    raw.spell_power += entry.spell_power;
+                    raw.healing += entry.healing;
+                    raw.crit_bp += entry.crit_bp;
+                    raw.mp5 += entry.mp5;
+                    raw.hp5 += entry.hp5;
+                }
+                None => unmapped_spells.push(format!("spell {spell}")),
+            },
+            TRIGGER_ON_USE => unused_spells.push(format!("spell {spell} on use")),
+            TRIGGER_ON_HIT => unused_spells.push(format!("spell {spell} on hit")),
+            other => bail!("spelltrigger_{n} {other} is unknown"),
+        }
+    }
+    Ok(ItemStats {
+        raw,
+        dropped,
+        unmapped_spells,
+        unused_spells,
+    })
 }
 
 /// The `raw` object with its zero fields left out, in spec 08 §4.3's order. `None` when

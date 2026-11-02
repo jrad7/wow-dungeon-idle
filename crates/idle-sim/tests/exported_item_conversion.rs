@@ -66,3 +66,54 @@ fn worn_turtle_shell_shield() {
         }
     );
 }
+
+fn healer(id: &str) -> StatAdds {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/base");
+    let content = idle_content::load_dir(dir).expect("content/base loads");
+    let table = &content.tuning().stat_conversion;
+    convert_item(&exported(id), &table.groups["healer"], table, false)
+}
+
+// [COMBAT-011] an equip spell: +5 damage and healing is spell power 5, on top of 9 Int's 9
+// spell power and 135 mana. 32 armor and no Agi give 32 armor.
+#[test]
+fn magicians_mantle() {
+    assert_eq!(
+        healer("item:magicians_mantle"),
+        StatAdds {
+            resource_max: 135,
+            spell_power: 14,
+            armor: 32,
+            ..StatAdds::default()
+        }
+    );
+}
+
+// [COMBAT-011] an equip spell paying health: 3 health every 4 s, written as `hp5` 4.
+#[test]
+fn slime_encrusted_pads() {
+    assert_eq!(
+        healer("item:slime_encrusted_pads"),
+        StatAdds {
+            armor: 34,
+            hp_per_5s: 4,
+            ..StatAdds::default()
+        }
+    );
+}
+
+// [COMBAT-011] each field an equip spell fills: healing 20 × 55 / 100 is 11 spell power,
+// and spell damage 5 adds its own 5.
+#[test]
+fn every_equip_spell_field_converts() {
+    assert_eq!(
+        healer("item:fixture_equip_cloak"),
+        StatAdds {
+            spell_power: 16,
+            crit_bp: 100,
+            mana_per_5s: 3,
+            hp_per_5s: 4,
+            ..StatAdds::default()
+        }
+    );
+}

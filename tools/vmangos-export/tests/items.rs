@@ -10,7 +10,9 @@ use idle_content::progression::{ItemDef, RawWowStats};
 use idle_content::tuning::CreatureConversion;
 use vmangos_export::dump::Dump;
 use vmangos_export::inputs::Inputs;
-use vmangos_export::items::{RACE_DROPPED, SKIPPED, STACK_DROPPED, STAT_DROPPED};
+use vmangos_export::items::{
+    EQUIP_SPELL_UNMAPPED, RACE_DROPPED, SKIPPED, SPELL_NOT_EXPORTED, STACK_DROPPED, STAT_DROPPED,
+};
 use vmangos_export::output::{Dungeon, Section, relative_path};
 use vmangos_export::source::TABLES;
 use vmangos_export::{Export, build_plan};
@@ -425,6 +427,117 @@ fn bad_stats_stop_the_export() {
     let error = format!("{:#}", export_of(&negative, &inputs()).unwrap_err());
     assert!(
         error.contains("7230") && error.contains("negative"),
+        "{error}"
+    );
+}
+
+/// Fixture Equip Cloak's spell columns, one mapped field per slot.
+const CLOAK_SPELLS: &str = ",90001,1,90002,1,90003,1,18764,1,9395,1)";
+
+// Spec 08 §3.4: each `raw` field an equip spell fills, with the item's own stats kept.
+#[test]
+fn each_equip_spell_field_reaches_raw() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    assert!(sql().contains(CLOAK_SPELLS));
+    let cloak = item(&export, Dungeon::RagefireChasm, "item:fixture_equip_cloak").raw;
+    assert_eq!(
+        cloak,
+        RawWowStats {
+            spell_power: 5,
+            healing: 20,
+            crit_bp: 100,
+            mp5: 3,
+            hp5: 4,
+            ..RawWowStats::default()
+        }
+    );
+    let mantle = item(&export, Dungeon::RagefireChasm, "item:magicians_mantle").raw;
+    assert_eq!(
+        mantle,
+        RawWowStats {
+            intellect: 9,
+            armor: 32,
+            spell_power: 5,
+            ..RawWowStats::default()
+        }
+    );
+}
+
+// Spec 08 §3.4: each of the five spell slots is read.
+#[test]
+fn every_spell_slot_is_read() {
+    for n in 1..=5 {
+        let slots: Vec<&str> = (1..=5)
+            .map(|slot| if slot == n { "9395,1" } else { "0,0" })
+            .collect();
+        let sql = sql().replace(CLOAK_SPELLS, &format!(",{})", slots.join(",")));
+        let raw = item(
+            &export_of(&sql, &inputs()).unwrap(),
+            Dungeon::RagefireChasm,
+            "item:fixture_equip_cloak",
+        )
+        .raw;
+        assert_eq!(
+            raw,
+            RawWowStats {
+                spell_power: 5,
+                ..RawWowStats::default()
+            },
+            "slot {n}"
+        );
+    }
+}
+
+// Spec 08 §3.4: two spells add up, and a spell in two slots counts twice.
+#[test]
+fn equip_spells_add_up() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    let rod = item(&export, Dungeon::RagefireChasm, "item:antipodean_rod").raw;
+    assert_eq!(rod.spell_power, 6, "fire 3 and frost 3");
+    let mix = item(&export, Dungeon::RagefireChasm, "item:fixture_spell_mix").raw;
+    assert_eq!(mix.spell_power, 10, "the on-use copy adds nothing");
+}
+
+// Spec 08 §3.4: a mapped spell on another trigger, or on a row patch 10 does not use,
+// adds nothing, and a skipped item's spell is not listed.
+#[test]
+fn unmapped_and_unused_spells_are_listed() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    assert_eq!(
+        export.report.lines(EQUIP_SPELL_UNMAPPED),
+        ["40063 Fixture Spell Mix: spell 7517"]
+    );
+    assert_eq!(
+        export.report.lines(SPELL_NOT_EXPORTED),
+        [
+            "14145 Cursed Felblade: spell 18381 on hit",
+            "40063 Fixture Spell Mix: spell 18381 on hit",
+            "40063 Fixture Spell Mix: spell 9395 on use",
+        ]
+    );
+    let felblade = item(&export, Dungeon::RagefireChasm, "item:cursed_felblade").raw;
+    assert_eq!(felblade.spell_power, 0);
+}
+
+// Spec 08 §3.4: no spell in the slot means its trigger is not read.
+#[test]
+fn a_trigger_with_no_spell_means_nothing() {
+    let sql = sql().replace(CLOAK_SPELLS, ",0,7,0,7,0,7,0,7,0,7)");
+    let export = export_of(&sql, &inputs()).unwrap();
+    assert!(
+        item(&export, Dungeon::RagefireChasm, "item:fixture_equip_cloak")
+            .raw
+            .eq(&RawWowStats::default())
+    );
+}
+
+// `ItemSpelltriggerType` has three values, so another gets a decision.
+#[test]
+fn an_unknown_spell_trigger_stops_the_export() {
+    let sql = sql().replace(CLOAK_SPELLS, ",90001,1,90002,1,90003,1,18764,6,9395,1)");
+    let error = format!("{:#}", export_of(&sql, &inputs()).unwrap_err());
+    assert!(
+        error.contains("40062") && error.contains("spelltrigger_4 6 is unknown"),
         "{error}"
     );
 }

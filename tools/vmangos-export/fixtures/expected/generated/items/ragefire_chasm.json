@@ -2,6 +2,25 @@
   "kind": "item",
   "items": [
     {
+      "id": "item:antipodean_rod",
+      "name": "Antipodean Rod",
+      "icon": "INV_Wand_04",
+      "quality": "rare",
+      "slot_kind": "off_hand",
+      "armor_type": "none",
+      "required_level": 17,
+      "item_level": 22,
+      "raw": {
+        "spell_power": 6
+      },
+      "sell_price_copper": 3121,
+      "buy_price_copper": 15605,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 2879
+      }
+    },
+    {
       "id": "item:cavedweller_bracers",
       "name": "Cavedweller Bracers",
       "icon": "INV_Bracer_07",
@@ -192,6 +211,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 40018
+      }
+    },
+    {
+      "id": "item:fixture_equip_cloak",
+      "name": "Fixture Equip Cloak",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "uncommon",
+      "slot_kind": "back",
+      "armor_type": "cloth",
+      "required_level": 5,
+      "item_level": 10,
+      "raw": {
+        "spell_power": 5,
+        "healing": 20,
+        "crit_bp": 100,
+        "mp5": 3,
+        "hp5": 4
+      },
+      "sell_price_copper": 250,
+      "buy_price_copper": 1000,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40062
       }
     },
     {
@@ -652,6 +694,25 @@
       }
     },
     {
+      "id": "item:fixture_spell_mix",
+      "name": "Fixture Spell Mix",
+      "icon": "INV_Misc_QuestionMark",
+      "quality": "uncommon",
+      "slot_kind": "back",
+      "armor_type": "cloth",
+      "required_level": 5,
+      "item_level": 10,
+      "raw": {
+        "spell_power": 10
+      },
+      "sell_price_copper": 250,
+      "buy_price_copper": 1000,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 40063
+      }
+    },
+    {
       "id": "item:fixture_staff",
       "name": "Fixture Staff",
       "icon": "INV_Misc_QuestionMark",
@@ -757,6 +818,47 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 40034
+      }
+    },
+    {
+      "id": "item:magicians_mantle",
+      "name": "Magician's Mantle",
+      "icon": "INV_Shoulder_13",
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "cloth",
+      "required_level": 20,
+      "item_level": 25,
+      "raw": {
+        "intellect": 9,
+        "armor": 32,
+        "spell_power": 5
+      },
+      "sell_price_copper": 1020,
+      "buy_price_copper": 5103,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12998
+      }
+    },
+    {
+      "id": "item:slime_encrusted_pads",
+      "name": "Slime-encrusted Pads",
+      "icon": "INV_Shoulder_05",
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "cloth",
+      "required_level": 22,
+      "item_level": 27,
+      "raw": {
+        "armor": 34,
+        "hp5": 4
+      },
+      "sell_price_copper": 1190,
+      "buy_price_copper": 5954,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 6461
       }
     },
     {

@@ -187,11 +187,9 @@ fn with_kit(entry: i64, dungeon: &str, id: Option<&str>) -> Inputs {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("kits_{call}"));
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join("creature_kits.json"), kits.to_string()).unwrap();
-    fs::copy(
-        fixtures().join("basic_attacks.json"),
-        dir.join("basic_attacks.json"),
-    )
-    .unwrap();
+    for file in ["basic_attacks.json", "equip_spell_stats.json"] {
+        fs::copy(fixtures().join(file), dir.join(file)).unwrap();
+    }
     Inputs::read(&dir, CONVERSION).unwrap()
 }
 

@@ -1,0 +1,20 @@
+{
+  "by_spell": {
+    "7686": {
+      "notes": "Increase Fire Dam 6: fire only. An item with this and 7700 (frost) adds +6 to any one spell, so each school is half its amount",
+      "spell_power": 3
+    },
+    "7700": {
+      "notes": "Increase Frost Dam 6: frost only. See 7686",
+      "spell_power": 3
+    },
+    "9395": {
+      "notes": "Increase Spell Dam 5: +5 damage and healing. Our one spell power drives both, so it is not counted again under healing",
+      "spell_power": 5
+    },
+    "18764": {
+      "notes": "Fungal Regrowth: 3 health every 4 s, 3.75 per 5 s, rounded",
+      "hp5": 4
+    }
+  }
+}

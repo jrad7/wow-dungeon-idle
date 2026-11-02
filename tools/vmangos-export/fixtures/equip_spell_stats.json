@@ -1,0 +1,32 @@
+{
+  "by_spell": {
+    "7686": {
+      "notes": "as the real file",
+      "spell_power": 3
+    },
+    "7700": {
+      "notes": "as the real file",
+      "spell_power": 3
+    },
+    "9395": {
+      "notes": "as the real file",
+      "spell_power": 5
+    },
+    "18764": {
+      "notes": "as the real file",
+      "hp5": 4
+    },
+    "90001": {
+      "notes": "made up, for the healing field",
+      "healing": 20
+    },
+    "90002": {
+      "notes": "made up, for the crit field",
+      "crit_bp": 100
+    },
+    "90003": {
+      "notes": "made up, for the mp5 field",
+      "mp5": 3
+    }
+  }
+}

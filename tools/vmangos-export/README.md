@@ -32,7 +32,7 @@ Neither recipe is part of `just check` or `just ci`: CI has no dump
 | `inputs` | the hand-authored files: unknown fields and malformed ids are errors |
 | `report` | what an export left out; printed by the run, and not written under `generated/` |
 | `creature_stats` | the one conversion from `creature_classlevelstats` × the template's multipliers to `BaseStats` (`[CONTENT-032]`, formula in its module comment); its constants are `tuning:stat_conversion`'s `creature` block |
-| `item_stats` | an `item_template` row's `ItemDef.raw`: `stat_type`/`stat_value`, `armor`, and `dps_x100` over all five damage pairs and `delay` (rules in its module comment) |
+| `item_stats` | an `item_template` row's `ItemDef.raw`: `stat_type`/`stat_value`, `armor`, `dps_x100` over all five damage pairs and `delay`, and on-equip spells through `equip_spell_stats.json` (rules in its module comment) |
 
 The exporter's guarantees:
 
@@ -49,6 +49,7 @@ Hand-authored inputs (ADR-0045, `[CONTENT-034]`):
 |---|---|
 | `creature_kits.json` | `{ "creatures": [...] }`, the list of what is exported. Each has `entry`, `dungeon`, `classification`, `abilities` and `gambits`, and may have an `id`. Without one the id comes from the name: `Rhahk'Zor` is `creature:rhahkzor`, `Mr. Smite` is `creature:mr_smite`. Two creatures with one id stop the export until a kit gives one an `id`. So does a kit in a dungeon whose map its creature does not spawn on, unless it has no spawn row anywhere (summoned, `[V1-003]`). Empty until task 2.3.1, because the placeholder defs still hold those ids (`[CONTENT-002]`) |
 | `basic_attacks.json` | `{ "by_damage_school": { "0": "ability:creature.melee" } }`. A creature in a school with no row stops the export |
+| `equip_spell_stats.json` | `{ "by_spell": { "9395": { "notes": "...", "spell_power": 5 } } }`: what an on-equip spell adds to `raw`, any of `spell_power`, `healing`, `crit_bp`, `mp5`, `hp5`. `notes` is required, and an entry with no number is an error: leave a spell out to keep it in the report. Check an amount against the dump's `spell_template` (`SOURCE.md`): base points + 1, on the row with the highest `build` ≤ 5875 |
 
 A stage adds its files to the `Plan` in `build_plan`:
 
@@ -56,13 +57,16 @@ A stage adds its files to the `Plan` in `build_plan`:
 |---|---|
 | `spawns` | `spawns/<dungeon>.json`: one item per `creature` row on the map, with `creatures` (the non-zero `id` to `id5`, in column order; repeats kept, as they weight the server's pick) and `x`, `y`, `z`, `orientation` as the dump printed them. The loader skips these files (`[CONTENT-001]`) |
 | `creatures` | `creatures/<dungeon>.json`: one `CreatureDef` per kit. From the dump: name, level, `kind` (`type`), `resource` (mana when the pool is above 0), stats (`creature_stats`), `display` (first non-zero `display_id1` to `4`, with that column's scale; a scale of 0 is 10000), `xp_mult_bp`, `source.vmangos_entry`. `loot` comes with task 2.2.6 |
-| `items` | `items/<dungeon>.json`: one `ItemDef` per item a kit creature's `loot_id` reaches through its references (`[CONTENT-033]`), in the first of RFC, WC, DM that reaches it. Quest rows are not followed. `slot_kind` is spec 08 §3.4's table, `armor_type` and `weapon_type` come from `class` and `subclass`, and an unknown number stops the export. `max_stack` is always 1: every exported item has a slot. The id comes from the name as for creatures, and two items with one id stop the export. `raw` is `item_stats`'s, left out when all zero; its equip spell fields come with task 2.2.4. `icon` is the `item_display_info` row of the item's `display_id`; an exported item with no row or an empty icon stops the export, and so does a repeated display id. A skipped item needs no icon |
+| `items` | `items/<dungeon>.json`: one `ItemDef` per item a kit creature's `loot_id` reaches through its references (`[CONTENT-033]`), in the first of RFC, WC, DM that reaches it. Quest rows are not followed. `slot_kind` is spec 08 §3.4's table, `armor_type` and `weapon_type` come from `class` and `subclass`, and an unknown number stops the export. `max_stack` is always 1: every exported item has a slot. The id comes from the name as for creatures, and two items with one id stop the export. `raw` is `item_stats`'s, left out when all zero. `icon` is the `item_display_info` row of the item's `display_id`; an exported item with no row or an empty icon stops the export, and so does a repeated display id. A skipped item needs no icon |
 
 The report lists spawned creatures no kit names, classifications that differ from
 vmangos `rank`, items a skip rule removed (`[PROG-030]`: no slot, quality 5 or more,
-`random_property`), stack sizes and race limits an item lost, and stats `raw` has no
-field for (mana, health, resistances, `block`, a damage school other than physical). Task 2.2.7 writes it
-to a file and adds the other stages' lists.
+`random_property`), stack sizes and race limits an item lost, stats `raw` has no
+field for (mana, health, resistances, `block`, a damage school other than physical),
+on-equip spells `equip_spell_stats.json` does not map, and use and on-hit spells, which
+are not exported. An item with a listed spell ships without its effect unless
+`overrides/` authors an `on_equip_aura`. Task 2.2.7 writes the report to a file and adds
+the other stages' lists.
 
 `fixtures/expected/` is a reviewed copy of what `fixtures/foundation.sql` exports with
 the input files in `fixtures/`; a stage that adds files adds them there too.

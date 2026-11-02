@@ -85,6 +85,9 @@ at that commit, for every table below except `spell_template` and `quest_templat
   creature loot rows have `patch_max` 6).
 - `creature_classlevelstats`, `item_display_info`, `creature_spells` and the AI
   tables are not versioned.
+- `spell_template`, read only by hand: `build` is the client build that added that
+  version of the row, so the right row is the one with the **highest `build` ≤ 5875**.
+  Amounts move between rows: spell 9395 is +2 at build 4222 and +5 at 5086.
 
 **Stats.** `creature_classlevelstats` has `health` and `mana` ("value used with
 multipliers to get total") next to `base_health` and `base_mana`, plus
