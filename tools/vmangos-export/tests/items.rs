@@ -327,6 +327,57 @@ fn stats_with_no_field_are_reported() {
     );
 }
 
+// [COMBAT-011] each of the ten stat slots is read: a value alone in slot n still counts.
+#[test]
+fn every_stat_slot_is_read() {
+    let filled = ",1,0,0,10,1,20,3,1,4,2,5,3,6,4,7,5,7,-2,8,0,0,0,";
+    assert!(sql().contains(filled));
+    for n in 1..=10 {
+        let slots: Vec<&str> = (1..=10)
+            .map(|slot| if slot == n { "4,9" } else { "0,0" })
+            .collect();
+        let sql = sql().replace(filled, &format!(",1,0,{},", slots.join(",")));
+        let raw = item(
+            &export_of(&sql, &inputs()).unwrap(),
+            Dungeon::RagefireChasm,
+            "item:fixture_every_stat_ring",
+        )
+        .raw;
+        assert_eq!(raw.str, 9, "slot {n}");
+    }
+}
+
+// [COMBAT-011] each of the five damage pairs is read and its school reported: 30 / 2 / 1.5 s
+// is 10 DPS, from whichever pair holds it.
+#[test]
+fn every_damage_pair_is_read() {
+    let filled = ",1500,1.5,2.5,0,10.25,20.75,2,0,0,0,0,0,0,0,0,0,";
+    assert!(sql().contains(filled));
+    for n in 1..=5 {
+        let pairs: Vec<&str> = (1..=5)
+            .map(|pair| if pair == n { "10,20,3" } else { "0,0,0" })
+            .collect();
+        let sql = sql().replace(filled, &format!(",1500,{},", pairs.join(",")));
+        let export = export_of(&sql, &inputs()).unwrap();
+        let raw = item(
+            &export,
+            Dungeon::RagefireChasm,
+            "item:fixture_two_school_wand",
+        )
+        .raw;
+        assert_eq!(raw.dps_x100, 1000, "pair {n}");
+        let line = format!("40060 Fixture Two School Wand: dmg_type{n} 3");
+        assert!(
+            export
+                .report
+                .lines(STAT_DROPPED)
+                .iter()
+                .any(|reported| *reported == line),
+            "{line}"
+        );
+    }
+}
+
 // A school on a pair with no damage says nothing, and no stats leave no `raw` key.
 #[test]
 fn an_empty_pair_and_an_empty_item_add_nothing() {
