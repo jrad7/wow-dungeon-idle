@@ -101,6 +101,26 @@ Bevy must stay at wenilla's version and feature list (0.18.1, `bevy` in its
 `[workspace.dependencies]`, with no default features and no audio), or the lock holds two
 copies. Rust is 1.98.1 in both repositories.
 
+## Running wenilla's own viewer
+
+The reference for what the engine does with no game attached, from a scratch clone at the pin
+(`~/wow-dungeon-idle/wenilla-scratch`, so its `target/` stays out of the working clone).
+Measured in task 3.0.2; findings are in spec 01's change log.
+
+```bash
+cargo build -p benilla-worldview     # cold: 4m43s, 5.2 GB peak RSS, 7.3 GB target/
+
+# The camera opens at anchor + (-60, 0, +60) in WoW x/y/z, pitched down 0.5 rad: for an eye at
+# (x, y, z), anchor at (x + 60, y, z - 60), with z raised off the floor. This is spawn:79127 + 5 yd.
+export XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0   # background jobs need this
+WOW_DATA=/mnt/h/WOW-IDLE/Data WOW_MAP=36 WOW_WORLDVIEW_AT=9.7349,-401.198,0.68 WOW_WIN=1280x720 \
+WOW_WORLDVIEW_SHOT=$HOME/wow-dungeon-idle/spike-shots/dm.png WOW_WORLDVIEW_SHOT_AT=22 \
+    target/debug/benilla-worldview
+
+# The fault gate: exit 0 and `WORLDVIEW_CHECK ok` when no engine system needs a game resource.
+WOW_DATA=/mnt/h/WOW-IDLE/Data WOW_MAP=36 WOW_WORLDVIEW_CHECK=20 target/debug/benilla-worldview
+```
+
 ## Moving the pin
 
 A pin move is one commit in each repository, within one task:
