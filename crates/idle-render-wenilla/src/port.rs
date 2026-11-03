@@ -4,6 +4,7 @@
 //! The README's table says which methods are real so far. The rest hand out a valid handle and
 //! do nothing until their task.
 
+use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use idle_render::{
@@ -12,6 +13,8 @@ use idle_render::{
     RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef, Waypoint, WorldRenderer,
     camera_on_path,
 };
+
+use crate::models::{DEFAULT_HEIGHT, Sockets};
 
 /// One thing for the engine's systems to do.
 #[derive(Debug)]
@@ -25,6 +28,21 @@ pub(crate) enum Request {
         pose: CameraPose,
         blend_secs: f32,
     },
+    SpawnModel {
+        handle: ModelHandle,
+        visual: CharacterVisual,
+        pose: Pose,
+    },
+    SetPose {
+        handle: ModelHandle,
+        pose: Pose,
+        tween_secs: f32,
+    },
+    SetVisible {
+        handle: ModelHandle,
+        visible: bool,
+    },
+    DespawnModel(ModelHandle),
 }
 
 /// What the port and the engine's systems pass each other.
@@ -34,6 +52,8 @@ pub(crate) struct Shared {
     pub events: Vec<RenderEvent>,
     /// The interior showing or loading.
     pub interior: Option<InteriorHandle>,
+    /// Every live model and its sockets at the last frame. A handle missing here is stale.
+    pub models: BTreeMap<ModelHandle, Sockets>,
     pub assets_failed: u32,
 }
 
@@ -64,6 +84,10 @@ impl WenillaRenderer {
 
     fn request(&self, request: Request) {
         lock(&self.shared).requests.push(request);
+    }
+
+    fn is_live(&self, h: ModelHandle) -> bool {
+        lock(&self.shared).models.contains_key(&h)
     }
 }
 
@@ -101,20 +125,55 @@ impl WorldRenderer for WenillaRenderer {
 }
 
 impl ModelRenderer for WenillaRenderer {
-    fn spawn(&mut self, _visual: &CharacterVisual, _nameplate: &str, _pose: Pose) -> ModelHandle {
-        ModelHandle(self.next_handle())
+    /// `ModelReady` follows, or `AssetFailed` and a capsule (`[PRES-013]`). The engine draws no
+    /// nameplate, a documented degrade: a name over a unit is the app's to draw.
+    fn spawn(&mut self, visual: &CharacterVisual, _nameplate: &str, pose: Pose) -> ModelHandle {
+        let handle = ModelHandle(self.next_handle());
+        let mut shared = lock(&self.shared);
+        shared
+            .models
+            .insert(handle, Sockets::of_pose(pose, DEFAULT_HEIGHT));
+        shared.requests.push(Request::SpawnModel {
+            handle,
+            visual: visual.clone(),
+            pose,
+        });
+        drop(shared);
+        handle
     }
 
-    fn set_pose(&mut self, _h: ModelHandle, _pose: Pose, _tween_secs: f32) {}
+    fn set_pose(&mut self, h: ModelHandle, pose: Pose, tween_secs: f32) {
+        if self.is_live(h) {
+            self.request(Request::SetPose {
+                handle: h,
+                pose,
+                tween_secs,
+            });
+        }
+    }
 
     fn play_animation(&mut self, _h: ModelHandle, _anim: AnimationId, _looped: bool) {}
 
-    fn set_visible(&mut self, _h: ModelHandle, _visible: bool) {}
+    fn set_visible(&mut self, h: ModelHandle, visible: bool) {
+        if self.is_live(h) {
+            self.request(Request::SetVisible { handle: h, visible });
+        }
+    }
 
-    fn despawn(&mut self, _h: ModelHandle) {}
+    fn despawn(&mut self, h: ModelHandle) {
+        let mut shared = lock(&self.shared);
+        if shared.models.remove(&h).is_some() {
+            shared.requests.push(Request::DespawnModel(h));
+        }
+    }
 
-    fn anchor(&self, _h: ModelHandle, _socket: Socket) -> [f32; 3] {
-        [0.0; 3]
+    /// Where the socket was at the last frame, bones and any tween included. A stale handle answers
+    /// the origin (the port's rule).
+    fn anchor(&self, h: ModelHandle, socket: Socket) -> [f32; 3] {
+        lock(&self.shared)
+            .models
+            .get(&h)
+            .map_or([0.0; 3], |sockets| sockets.get(socket))
     }
 }
 
@@ -159,6 +218,7 @@ impl Renderer for WenillaRenderer {
         let shared = lock(&self.shared);
         RenderDiagnostics {
             interiors: u32::from(shared.interior.is_some()),
+            models: u32::try_from(shared.models.len()).unwrap_or(u32::MAX),
             assets_failed: shared.assets_failed,
             ..RenderDiagnostics::default()
         }
@@ -219,6 +279,62 @@ mod tests {
         assert_eq!(renderer.poll_events(), []);
         let diagnostics = renderer.diagnostics();
         assert_eq!((diagnostics.interiors, diagnostics.assets_failed), (1, 1));
+    }
+
+    fn creature() -> CharacterVisual {
+        CharacterVisual::Creature(idle_render::DisplayId(184))
+    }
+
+    const FEET: Pose = Pose {
+        pos: [1.0, 2.0, 3.0],
+        yaw: 0.0,
+    };
+
+    // [PRES-010] A spawn answers at once, before any frame has run.
+    #[test]
+    fn a_spawn_is_queued_and_answers_from_its_pose() {
+        let mut renderer = WenillaRenderer::default();
+        let model = renderer.spawn(&creature(), "Watchman", FEET);
+        assert_eq!(renderer.anchor(model, Socket::Feet), FEET.pos);
+        assert_eq!(renderer.anchor(model, Socket::Head), [1.0, 2.0, 5.0]);
+        assert_eq!(renderer.diagnostics().models, 1);
+        assert!(matches!(
+            lock(&renderer.shared).requests[..],
+            [Request::SpawnModel { handle, .. }] if handle == model
+        ));
+    }
+
+    // [PRES-013] A stale handle is ignored, and `anchor` answers the origin.
+    #[test]
+    fn a_despawned_handle_is_stale() {
+        let mut renderer = WenillaRenderer::default();
+        let model = renderer.spawn(&creature(), "Watchman", FEET);
+        renderer.despawn(model);
+        lock(&renderer.shared).requests.clear();
+        renderer.despawn(model);
+        renderer.set_pose(model, FEET, 1.0);
+        renderer.set_visible(model, false);
+        assert!(lock(&renderer.shared).requests.is_empty());
+        assert_eq!(renderer.anchor(model, Socket::Feet), [0.0; 3]);
+        assert_eq!(renderer.diagnostics().models, 0);
+    }
+
+    #[test]
+    fn set_pose_and_set_visible_are_queued_for_a_live_model() {
+        let mut renderer = WenillaRenderer::default();
+        let model = renderer.spawn(&creature(), "Watchman", FEET);
+        lock(&renderer.shared).requests.clear();
+        renderer.set_pose(model, FEET, 1.5);
+        renderer.set_visible(model, false);
+        let requests = std::mem::take(&mut lock(&renderer.shared).requests);
+        assert!(matches!(
+            requests[0],
+            Request::SetPose { tween_secs, .. } if tween_secs == 1.5
+        ));
+        assert!(matches!(
+            requests[1],
+            Request::SetVisible { visible: false, .. }
+        ));
     }
 
     // An empty path leaves the camera where it is (the trait's doc).

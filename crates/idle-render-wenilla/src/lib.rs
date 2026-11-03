@@ -19,8 +19,10 @@
 //! [`WenillaRenderer`] answers the port from plain data and queues what is to be done; the systems
 //! [`install`] adds move that to the engine. Run the engine with `--profile wenilla`.
 
+mod bodies;
 mod engine;
 mod load;
+mod models;
 mod port;
 
 pub use engine::install;

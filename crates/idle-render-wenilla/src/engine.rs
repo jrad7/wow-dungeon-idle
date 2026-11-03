@@ -10,6 +10,7 @@ use std::path::PathBuf;
 
 use benilla_assets::coords::wow_to_bevy;
 use benilla_assets::{AssetSet, MapCatalogRes, WdtIndex, WmoModel, wmo_url};
+use benilla_units::UnitsSet;
 use benilla_world::schedule::{WorldLive, WorldStage};
 use benilla_world::terrain_stream::WorldLoadProgress;
 use benilla_world::view::{
@@ -24,6 +25,7 @@ use bevy::prelude::*;
 use bevy::render::view::Hdr;
 use idle_render::{CameraBlend, CameraPose, InteriorHandle, InteriorRef, RenderEvent};
 
+use crate::bodies::{Models, drive_models};
 use crate::load::{self, Facts, FileState, Outcome};
 use crate::port::{Request, SharedHandle, WenillaRenderer, lock};
 
@@ -55,7 +57,8 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
 
     app.add_plugins(benilla_world::boot::tuned_default_plugins(window))
         .add_plugins(benilla_world::thread_qos::ThreadQosPlugin)
-        .add_plugins(benilla_world::world_plugins::WorldPlugins);
+        .add_plugins(benilla_world::world_plugins::WorldPlugins)
+        .add_plugins(benilla_units::UnitsPlugin);
     // After `AssetPlugin`: the loaders go into the live `AssetServer`.
     benilla_assets::register_asset_loaders(app);
 
@@ -63,6 +66,8 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
     app.insert_resource(Link(renderer.shared()))
         .init_resource::<Interior>()
         .init_resource::<EngineCamera>()
+        .init_resource::<Models>()
+        .configure_sets(Update, UnitsSet.after(WorldStage::Input))
         .add_systems(Startup, spawn_camera.after(AssetSet::Open))
         .add_systems(
             Update,
@@ -70,12 +75,18 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
                 .chain()
                 .in_set(WorldStage::Input),
         )
-        .add_systems(Update, keep_stub_floor.after(WorldStage::Input));
+        .add_systems(
+            Update,
+            (
+                keep_stub_floor.after(WorldStage::Input),
+                drive_models.after(UnitsSet),
+            ),
+        );
     renderer
 }
 
 #[derive(Resource)]
-struct Link(SharedHandle);
+pub(crate) struct Link(pub(crate) SharedHandle);
 
 /// A load in progress. The handles keep the files the load is watching resident.
 struct Load {
@@ -132,11 +143,21 @@ fn fov_zoom(fov_deg: f32, aspect: f32) -> f32 {
     fov_deg.to_radians() / world_fovy(aspect)
 }
 
+/// What a request about a model writes to.
+#[derive(SystemParam)]
+struct ModelWork<'w, 's> {
+    commands: Commands<'w, 's>,
+    models: ResMut<'w, Models>,
+    meshes: ResMut<'w, Assets<Mesh>>,
+    materials: ResMut<'w, Assets<StandardMaterial>>,
+}
+
 fn apply_requests(
     link: Res<Link>,
     mut interior: ResMut<Interior>,
     mut live: ResMut<WorldLive>,
     mut camera: ResMut<EngineCamera>,
+    mut work: ModelWork,
 ) {
     let requests = std::mem::take(&mut lock(&link.0).requests);
     for request in requests {
@@ -169,6 +190,27 @@ fn apply_requests(
                 // Nothing to blend from yet: the engine's camera is nowhere in particular.
                 None => camera.0 = Some(CameraBlend::new(pose)),
             },
+            Request::SpawnModel {
+                handle,
+                visual,
+                pose,
+            } => work.models.spawn(
+                &mut work.commands,
+                handle,
+                &visual,
+                pose,
+                &mut work.meshes,
+                &mut work.materials,
+            ),
+            Request::SetPose {
+                handle,
+                pose,
+                tween_secs,
+            } => work.models.set_pose(handle, pose, tween_secs),
+            Request::SetVisible { handle, visible } => {
+                work.models.set_visible(&mut work.commands, handle, visible);
+            }
+            Request::DespawnModel(handle) => work.models.despawn(&mut work.commands, handle),
         }
     }
 }
@@ -309,10 +351,12 @@ fn watch_load(load: &mut Load, engine: &EngineLoad) -> Outcome {
 }
 
 /// `[PRES-013]`'s stand-in for an interior, kept under the camera because a failed load says
-/// nothing about where the floor would be. Unlit, since the failed world brings no light.
+/// nothing about where the floor would be. Its height comes from the models once there are any, or
+/// a raised camera would bury them. Unlit, since the failed world brings no light.
 fn keep_stub_floor(
     mut commands: Commands,
     interior: Res<Interior>,
+    models: Res<Models>,
     camera: Query<&Transform, (With<WorldCamera>, Without<StubFloor>)>,
     mut floor: Query<(Entity, &mut Transform), With<StubFloor>>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -328,7 +372,10 @@ fn keep_stub_floor(
     let Ok(camera) = camera.single() else {
         return;
     };
-    let at = camera.translation - Vec3::Y * STUB_FLOOR_BELOW;
+    let height = models
+        .lowest_feet()
+        .unwrap_or(camera.translation.y - STUB_FLOOR_BELOW);
+    let at = camera.translation.with_y(height);
     match existing {
         Some((_, mut transform)) => transform.translation = at,
         None => {

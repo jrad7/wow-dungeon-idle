@@ -8,7 +8,7 @@
 //! up, then exits a moment later; `--shot-every SECS`, with `--shot`, instead saves one every SECS
 //! (`PATH` gains a number before its extension) and exits once the fight has started; `--check SECS`
 //! runs that long, lists every engine system that wanted a resource only a game supplies, and fails
-//! if there was one. Run directly on WSL rather than through `just`, a window needs
+//! if there was one; `--also ID,ID` stands those creature display ids behind the enemies. Run directly on WSL rather than through `just`, a window needs
 //! `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`.
 
 use std::collections::BTreeSet;
@@ -21,10 +21,13 @@ use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::time::Real;
 use bevy::window::WindowResolution;
-use idle_render::{Renderer, ScenePhase, SceneSetup, SpikeScene};
+use idle_render::{CharacterVisual, DisplayId, Pose, Renderer, ScenePhase, SceneSetup, SpikeScene};
 
 /// Seconds between asking for the screenshot and exiting, so it reaches the disk.
 const SECS_TO_SAVE: f32 = 2.0;
+/// Where `--also` stands its row: yards ahead of the arena origin, and between models.
+const ALSO_FORWARD: f32 = 7.0;
+const ALSO_SPACING: f32 = 3.0;
 const DEFAULT_WINDOW: (u32, u32) = (1280, 720);
 
 /// Every distinct fault `--check` saw. A `static` because Bevy's error handler cannot capture.
@@ -55,10 +58,13 @@ struct Options {
     shot_every: Option<f32>,
     walk_secs: Option<f32>,
     check: Option<f32>,
+    /// Creature display ids to stand in a row behind the enemies, once the fight starts.
+    also: Vec<u32>,
 }
 
 #[derive(Resource, Default)]
 struct Progress {
+    also_spawned: bool,
     frame: u32,
     phase: Option<ScenePhase>,
     /// When the interior came up, on the real clock.
@@ -91,6 +97,9 @@ fn options() -> Options {
             "--shot-every" => options.shot_every = value.parse().ok().filter(|secs| *secs > 0.0),
             "--walk-secs" => options.walk_secs = value.parse().ok(),
             "--check" => options.check = value.parse().ok(),
+            "--also" => {
+                options.also = value.split(',').filter_map(|id| id.parse().ok()).collect();
+            }
             other => println!("spike: ignoring {other}"),
         }
     }
@@ -147,7 +156,9 @@ fn main() -> AppExit {
         })
         .add_systems(
             Update,
-            (advance_spike, finish).chain().before(WorldStage::Input),
+            (advance_spike, spawn_also, finish)
+                .chain()
+                .before(WorldStage::Input),
         )
         .run();
     if !checking {
@@ -165,6 +176,33 @@ fn main() -> AppExit {
 fn advance_spike(time: Res<Time>, mut spike: ResMut<Spike>) {
     let Spike { renderer, scene } = spike.as_mut();
     scene.advance(renderer.as_mut(), time.delta_secs());
+}
+
+/// `--also`: more creatures for the wide shot, in a row behind the enemies and facing the party.
+fn spawn_also(options: Res<Options>, mut spike: ResMut<Spike>, mut progress: ResMut<Progress>) {
+    if progress.also_spawned || spike.scene.phase() != ScenePhase::Fighting {
+        return;
+    }
+    progress.also_spawned = true;
+    let setup = SceneSetup::deadmines();
+    let Some(origin) = setup.path.get(setup.stage_at) else {
+        return;
+    };
+    let (sin, cos) = origin.yaw.sin_cos();
+    let count = options.also.len() as f32;
+    for (i, display) in options.also.iter().enumerate() {
+        let left = (i as f32 - (count - 1.0) / 2.0) * ALSO_SPACING;
+        let pose = Pose {
+            pos: [
+                origin.pos[0] + ALSO_FORWARD * cos - left * sin,
+                origin.pos[1] + ALSO_FORWARD * sin + left * cos,
+                origin.pos[2],
+            ],
+            yaw: origin.yaw + std::f32::consts::PI,
+        };
+        let visual = CharacterVisual::Creature(DisplayId(*display));
+        spike.renderer.spawn(&visual, "", pose);
+    }
 }
 
 fn finish(

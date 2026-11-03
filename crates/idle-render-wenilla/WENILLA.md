@@ -13,7 +13,7 @@ repository outside this one, and it reads the client at run time.
 | Parent | [Arnesen/wenilla](https://github.com/Arnesen/wenilla), itself a fork of [samwhosung/benilla](https://github.com/samwhosung/benilla) |
 | Branch | `idle` |
 | Base revision | `ba8ab06dab11e3dc72e4ff0391dcff15211cf8de` (`Arnesen/wenilla` `main`, committed 2026-11-02) |
-| Current pin | `b487a01b88897587c978b57b0f6102797f4582e3` |
+| Current pin | `8f5d190027afd551ddb5273179cd1fac639b963a` |
 | Local clone | `~/wow-dungeon-idle/wenilla`, with `idle` checked out |
 | Pushed | **No.** `idle` exists only in the local clone; the fork's GitHub repository has `main` at the base revision and no `idle`. The root `Cargo.toml` and `deny.toml` therefore name a `file://` source, so **this repository builds on this machine only until `idle` is pushed** ("Moving the pin") |
 | Licence | `MIT OR Apache-2.0` (workspace `Cargo.toml`) |
@@ -52,10 +52,10 @@ the verdict (3.5.1) weighs it.
 | Carry | Kind | Added by | Why |
 |---|---|---|---|
 | `benilla_formats::set_data_dir` (`install.rs`: 13 lines added; `lib.rs`: the `pub use` rewrapped, 2 lines; a new test file) | Upstream edit, additive | 3.2.1 | The engine finds the client only through `$WOW_DATA` or a folder beside the binary, and our configuration is `--data` or `IDLE_DATA`. It fixes the install for the process and ends the search |
+| `crates/benilla-units`: 791 lines, plus 11 in `Cargo.lock`. Display id to body: plain creatures and baked humanoid NPCs, idle, indoor lighting, billboard cards. Its README lists what `benilla-app` has that it does not | New crate | 3.2.3 | Unit code is private to `benilla-app` and tied to `NetEntity`. This one uses only the engine's public API and edits no upstream line |
 
-Planned: one new crate, `crates/benilla-units` (display id to model, skin composite, clip
-driver, equipment, spell visuals, with the `NetEntity` ties cut), and small `pub(crate)` to
-`pub` edits in the engine. No game code goes in the fork, and `benilla-app` stays untouched.
+Planned for `benilla-units`: the clip driver, skin composite, equipment and spell visuals. No game
+code goes in the fork, and `benilla-app` stays untouched.
 
 Measure the carry with:
 

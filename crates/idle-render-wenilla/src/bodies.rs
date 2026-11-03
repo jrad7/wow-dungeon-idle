@@ -1,0 +1,445 @@
+//! The port's models on the engine. `benilla-units` builds a creature's body on a root this owns;
+//! this moves the root, reports how the build went and stands a capsule in for a failure.
+//!
+//! A player character is a capsule until task 3.2.5, which is no failure, so it reports ready.
+
+use std::collections::BTreeMap;
+
+use benilla_assets::coords::{bevy_to_wow, wow_to_bevy};
+use benilla_units::{BodyFacts, BodyState, UnitBody, attachment_point};
+use benilla_world::rig_anim::RigPose;
+use bevy::prelude::*;
+use idle_render::{CharacterVisual, DisplayId, ModelHandle, Pose, RenderEvent};
+
+use crate::models::{DEFAULT_HEIGHT, PoseTween, Sockets};
+use crate::port::{Shared, lock};
+
+/// `M2` attachment ids for the port's sockets. Feet are the model's own root.
+const ATTACH_HAND_R: u16 = 1;
+const ATTACH_HEAD: u16 = 11;
+const ATTACH_CHEST: u16 = 15;
+
+/// A character stands in as blue, a creature that failed as red: both unlit, so they read in any
+/// light (`[PRES-013]`).
+const CAPSULE_RADIUS: f32 = 0.4;
+const CAPSULE_CHARACTER: Color = Color::srgb(0.25, 0.45, 0.85);
+const CAPSULE_FAILED: Color = Color::srgb(0.85, 0.2, 0.2);
+
+/// A live model.
+struct Slot {
+    root: Entity,
+    tween: PoseTween,
+    /// `ModelReady` or `AssetFailed` has been said.
+    settled: bool,
+}
+
+/// Every live model, by the port's handle.
+#[derive(Resource, Default)]
+pub(crate) struct Models(BTreeMap<ModelHandle, Slot>);
+
+fn pose_translation(pose: Pose) -> Vec3 {
+    wow_to_bevy(pose.pos)
+}
+
+/// A root facing `yaw`: 0 faces WoW's +x, which is Bevy's -Z and a model's own front, and the same
+/// turn runs towards +y.
+fn pose_rotation(pose: Pose) -> Quat {
+    Quat::from_rotation_y(pose.yaw)
+}
+
+fn stand_capsule(
+    commands: &mut Commands,
+    root: Entity,
+    colour: Color,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+) {
+    let half_length = DEFAULT_HEIGHT / 2.0 - CAPSULE_RADIUS;
+    commands.spawn((
+        Mesh3d(meshes.add(Capsule3d::new(CAPSULE_RADIUS, half_length * 2.0))),
+        MeshMaterial3d(materials.add(StandardMaterial {
+            base_color: colour,
+            unlit: true,
+            ..default()
+        })),
+        // The capsule's middle, since the root stands at the feet.
+        Transform::from_translation(Vec3::Y * DEFAULT_HEIGHT / 2.0),
+        ChildOf(root),
+    ));
+}
+
+impl Models {
+    pub(crate) fn spawn(
+        &mut self,
+        commands: &mut Commands,
+        handle: ModelHandle,
+        visual: &CharacterVisual,
+        pose: Pose,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+    ) {
+        let transform =
+            Transform::from_translation(pose_translation(pose)).with_rotation(pose_rotation(pose));
+        let root = commands.spawn((transform, Visibility::default())).id();
+        let creature = match visual {
+            CharacterVisual::Creature(DisplayId(display)) => Some(*display),
+            CharacterVisual::Character { .. } => None,
+        };
+        match creature {
+            Some(display) => {
+                commands.entity(root).insert(UnitBody::creature(display));
+            }
+            None => stand_capsule(commands, root, CAPSULE_CHARACTER, meshes, materials),
+        }
+        self.0.insert(
+            handle,
+            Slot {
+                root,
+                tween: PoseTween::new(pose),
+                settled: false,
+            },
+        );
+    }
+
+    /// The height of the lowest model's feet, in Bevy's axes; `None` with no models.
+    pub(crate) fn lowest_feet(&self) -> Option<f32> {
+        self.0
+            .values()
+            .map(|slot| pose_translation(slot.tween.current()).y)
+            .reduce(f32::min)
+    }
+
+    pub(crate) fn set_pose(&mut self, handle: ModelHandle, pose: Pose, secs: f32) {
+        if let Some(slot) = self.0.get_mut(&handle) {
+            slot.tween.set(pose, secs);
+        }
+    }
+
+    pub(crate) fn set_visible(&self, commands: &mut Commands, handle: ModelHandle, visible: bool) {
+        if let Some(slot) = self.0.get(&handle) {
+            commands.entity(slot.root).insert(if visible {
+                Visibility::Inherited
+            } else {
+                Visibility::Hidden
+            });
+        }
+    }
+
+    pub(crate) fn despawn(&mut self, commands: &mut Commands, handle: ModelHandle) {
+        if let Some(slot) = self.0.remove(&handle) {
+            commands.entity(slot.root).despawn();
+        }
+    }
+}
+
+/// The sockets of a dressed body, at its pose this frame.
+fn body_sockets(facts: &BodyFacts, pose: Option<&RigPose>, root: &GlobalTransform) -> Sockets {
+    let feet = root.translation();
+    let scale = root.affine().matrix3.x_axis.length();
+    let height = if facts.height > 0.0 {
+        facts.height * scale
+    } else {
+        DEFAULT_HEIGHT
+    };
+    let point =
+        |id: u16, fallback: Vec3| attachment_point(facts, pose, root, id).unwrap_or(fallback);
+    let chest = point(ATTACH_CHEST, feet + Vec3::Y * height / 2.0);
+    Sockets {
+        head: bevy_to_wow(point(ATTACH_HEAD, feet + Vec3::Y * height)),
+        chest: bevy_to_wow(chest),
+        hand_r: bevy_to_wow(point(ATTACH_HAND_R, chest)),
+        feet: bevy_to_wow(feet),
+    }
+}
+
+/// Says what became of a body, once, and stands a capsule in if it failed.
+fn settle(
+    commands: &mut Commands,
+    handle: ModelHandle,
+    slot: &mut Slot,
+    state: Option<&BodyState>,
+    shared: &mut Shared,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+) {
+    match state {
+        Some(BodyState::Loading) => {}
+        None | Some(BodyState::Ready(_)) => {
+            slot.settled = true;
+            shared.events.push(RenderEvent::ModelReady(handle));
+        }
+        Some(BodyState::Failed(path)) => {
+            warn!("model {handle:?}: {path} failed, using a capsule");
+            slot.settled = true;
+            shared.assets_failed += 1;
+            shared
+                .events
+                .push(RenderEvent::AssetFailed { path: path.clone() });
+            stand_capsule(commands, slot.root, CAPSULE_FAILED, meshes, materials);
+            // A capsule is in yards, whatever the display wanted.
+            commands
+                .entity(slot.root)
+                .entry::<Transform>()
+                .and_modify(|mut transform| transform.scale = Vec3::ONE);
+        }
+    }
+}
+
+/// [PRES-010] Moves the roots on the real clock, so a tween's seconds are seconds whatever the
+/// game's speed, and copies what the port answers from.
+pub(crate) fn drive_models(
+    mut commands: Commands,
+    time: Res<Time<Real>>,
+    link: Res<crate::engine::Link>,
+    mut models: ResMut<Models>,
+    mut roots: Query<(
+        &mut Transform,
+        &GlobalTransform,
+        Option<&UnitBody>,
+        Option<&RigPose>,
+    )>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    let mut shared = lock(&link.0);
+    for (handle, slot) in &mut models.0 {
+        slot.tween.tick(time.delta_secs());
+        let pose = slot.tween.current();
+        let Ok((mut transform, global, body, rig)) = roots.get_mut(slot.root) else {
+            continue;
+        };
+        transform.translation = pose_translation(pose);
+        transform.rotation = pose_rotation(pose);
+        let state = body.map(UnitBody::state);
+        if !slot.settled {
+            settle(
+                &mut commands,
+                *handle,
+                slot,
+                state,
+                &mut shared,
+                &mut meshes,
+                &mut materials,
+            );
+        }
+        let sockets = match state {
+            Some(BodyState::Ready(facts)) => body_sockets(facts, rig, global),
+            _ => Sockets::of_pose(pose, DEFAULT_HEIGHT),
+        };
+        shared.models.insert(*handle, sockets);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use bevy::ecs::system::RunSystemOnce;
+    use idle_render::Socket;
+
+    use super::*;
+    use crate::engine::Link;
+    use crate::port::SharedHandle;
+
+    fn pose() -> Pose {
+        Pose {
+            pos: [10.0, 20.0, 30.0],
+            yaw: 0.0,
+        }
+    }
+
+    fn world() -> World {
+        let mut world = World::new();
+        world.insert_resource(Time::<Real>::default());
+        world.insert_resource(Link(SharedHandle::default()));
+        world.init_resource::<Models>();
+        world.init_resource::<Assets<Mesh>>();
+        world.init_resource::<Assets<StandardMaterial>>();
+        world
+    }
+
+    fn spawn(world: &mut World, handle: ModelHandle, visual: CharacterVisual) -> Entity {
+        world
+            .run_system_once(
+                move |mut commands: Commands,
+                      mut models: ResMut<Models>,
+                      mut meshes: ResMut<Assets<Mesh>>,
+                      mut materials: ResMut<Assets<StandardMaterial>>| {
+                    models.spawn(
+                        &mut commands,
+                        handle,
+                        &visual,
+                        pose(),
+                        &mut meshes,
+                        &mut materials,
+                    );
+                },
+            )
+            .unwrap();
+        world.resource::<Models>().0[&handle].root
+    }
+
+    fn creature() -> CharacterVisual {
+        CharacterVisual::Creature(DisplayId(184))
+    }
+
+    fn events(world: &World) -> Vec<RenderEvent> {
+        std::mem::take(&mut lock(&world.resource::<Link>().0).events)
+    }
+
+    // The port's yaw reaches the model's own front: facing +x is Bevy's -Z.
+    #[test]
+    fn a_pose_converts_from_wow_axes_and_faces_its_yaw() {
+        let translation = pose_translation(pose());
+        assert_eq!(translation, Vec3::new(-20.0, 30.0, -10.0));
+        let facing = |yaw: f32| pose_rotation(Pose { pos: [0.0; 3], yaw }) * Vec3::NEG_Z;
+        assert!(facing(0.0).dot(Vec3::NEG_Z) > 0.999);
+        // Yaw a quarter turn faces +y, which is Bevy's -X.
+        assert!(facing(std::f32::consts::FRAC_PI_2).dot(Vec3::NEG_X) > 0.999);
+    }
+
+    // [PRES-013] A model that will not load stands as a capsule and says what failed, once.
+    #[test]
+    fn a_failed_body_becomes_a_capsule_and_reports_it_once() {
+        let mut world = world();
+        let handle = ModelHandle(1);
+        let root = spawn(&mut world, handle, creature());
+        world
+            .run_system_once(
+                move |mut commands: Commands,
+                      link: Res<Link>,
+                      mut models: ResMut<Models>,
+                      mut meshes: ResMut<Assets<Mesh>>,
+                      mut materials: ResMut<Assets<StandardMaterial>>| {
+                    let slot = models.0.get_mut(&handle).unwrap();
+                    settle(
+                        &mut commands,
+                        handle,
+                        slot,
+                        Some(&BodyState::Failed("a.mdx".to_owned())),
+                        &mut lock(&link.0),
+                        &mut meshes,
+                        &mut materials,
+                    );
+                },
+            )
+            .unwrap();
+        assert_eq!(
+            events(&world),
+            [RenderEvent::AssetFailed {
+                path: "a.mdx".to_owned()
+            }]
+        );
+        assert_eq!(lock(&world.resource::<Link>().0).assets_failed, 1);
+        assert!(world.get::<Children>(root).is_some());
+        // The loop that follows looks no further at a settled body.
+        assert!(world.resource::<Models>().0[&handle].settled);
+    }
+
+    // A body still loading says nothing yet.
+    #[test]
+    fn a_loading_body_stays_quiet_and_answers_from_its_pose() {
+        let mut world = world();
+        let handle = ModelHandle(1);
+        spawn(&mut world, handle, creature());
+        world.run_system_once(drive_models).unwrap();
+        assert_eq!(events(&world), []);
+        let link = lock(&world.resource::<Link>().0);
+        assert_eq!(link.models[&handle].get(Socket::Feet), pose().pos);
+    }
+
+    // Until task 3.2.5 a character is a capsule, which is no failure.
+    #[test]
+    fn a_character_stands_as_a_capsule_and_is_ready() {
+        let mut world = world();
+        let handle = ModelHandle(1);
+        let root = spawn(
+            &mut world,
+            handle,
+            CharacterVisual::Character {
+                race: idle_render::ChrRaceId(1),
+                class: idle_render::ClassRef("class:warrior".to_owned()),
+                appearance: idle_render::Appearance::default(),
+                visuals: idle_render::EquipmentVisuals::default(),
+            },
+        );
+        world.run_system_once(drive_models).unwrap();
+        assert_eq!(events(&world), [RenderEvent::ModelReady(handle)]);
+        assert!(world.get::<Children>(root).is_some());
+        let link = lock(&world.resource::<Link>().0);
+        assert_eq!(link.models[&handle].get(Socket::Feet), pose().pos);
+    }
+
+    // [PRES-010] A tween reaches the root on the real clock, with no GPU.
+    #[test]
+    fn a_tween_moves_the_root() {
+        let mut world = world();
+        let handle = ModelHandle(1);
+        let root = spawn(&mut world, handle, creature());
+        let mut there = pose();
+        there.pos[0] += 10.0;
+        world.resource_mut::<Models>().set_pose(handle, there, 2.0);
+        world
+            .resource_mut::<Time<Real>>()
+            .advance_by(Duration::from_secs(1));
+        world.run_system_once(drive_models).unwrap();
+        let mut halfway = pose();
+        halfway.pos[0] += 5.0;
+        assert_eq!(
+            world.get::<Transform>(root).unwrap().translation,
+            pose_translation(halfway)
+        );
+    }
+
+    // [PRES-013] The stub floor stands at the lowest feet, so no model is buried under it.
+    #[test]
+    fn the_lowest_feet_are_the_lowest_models() {
+        let mut world = world();
+        assert_eq!(world.resource::<Models>().lowest_feet(), None);
+        spawn(&mut world, ModelHandle(1), creature());
+        let mut low = pose();
+        low.pos[2] = 5.0;
+        world
+            .resource_mut::<Models>()
+            .0
+            .get_mut(&ModelHandle(1))
+            .unwrap()
+            .tween
+            .set(low, 0.0);
+        spawn(&mut world, ModelHandle(2), creature());
+        assert_eq!(world.resource::<Models>().lowest_feet(), Some(5.0));
+    }
+
+    // A stale handle does nothing rather than panic (the port's rule).
+    #[test]
+    fn a_stale_handle_is_ignored() {
+        let mut world = world();
+        let handle = ModelHandle(9);
+        world.resource_mut::<Models>().set_pose(handle, pose(), 1.0);
+        world
+            .run_system_once(move |mut commands: Commands, mut models: ResMut<Models>| {
+                models.set_visible(&mut commands, handle, false);
+                models.despawn(&mut commands, handle);
+            })
+            .unwrap();
+    }
+
+    #[test]
+    fn set_visible_and_despawn_reach_the_root() {
+        let mut world = world();
+        let handle = ModelHandle(1);
+        let root = spawn(&mut world, handle, creature());
+        world
+            .run_system_once(move |mut commands: Commands, models: Res<Models>| {
+                models.set_visible(&mut commands, handle, false);
+            })
+            .unwrap();
+        assert_eq!(world.get::<Visibility>(root), Some(&Visibility::Hidden));
+        world
+            .run_system_once(move |mut commands: Commands, mut models: ResMut<Models>| {
+                models.despawn(&mut commands, handle);
+            })
+            .unwrap();
+        assert!(world.get_entity(root).is_err());
+    }
+}
