@@ -1,12 +1,12 @@
-//! The Phase 3 spike's scene on the engine, in a window. `just spike` runs it. Each 3.2 task adds to
-//! what the scene shows; the crate README says what works so far.
+//! The Phase 3 spike's scene on the engine, in a window. `just spike` and `just spike-win` run it.
+//! Each 3.2 task adds to what the scene shows; the crate README says what works so far.
 //!
 //! The client's `Data` folder comes from `--data` or `IDLE_DATA`.
 //!
 //! Flags: `--win WxH`; `--frames N` exits after N frames; `--shot PATH --shot-at SECS` saves one
 //! screenshot that many seconds after the interior is up, then exits a moment later; `--check SECS`
 //! runs that long, lists every engine system that wanted a resource only a game supplies, and fails
-//! if there was one. In a background job on WSL, a window needs
+//! if there was one. Run directly on WSL rather than through `just`, a window needs
 //! `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`.
 
 use std::collections::BTreeSet;
@@ -90,6 +90,9 @@ fn options() -> Options {
 
 fn main() -> AppExit {
     let options = options();
+    if options.data.is_none() {
+        println!("spike: no client folder given, so a stub floor; pass --data or set IDLE_DATA");
+    }
     let mut app = App::new();
     let checking = options.check.is_some();
     if checking {

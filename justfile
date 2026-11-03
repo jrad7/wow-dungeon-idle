@@ -12,6 +12,8 @@ sim_crates := "-p idle-content -p idle-sim"
 # `just check` stays free of the engine; `just check-wenilla` covers the adapter (Phase 3 D3).
 wenilla_free := "--workspace --exclude idle-render-wenilla"
 wasm_target := "wasm32-unknown-unknown"
+# The 1.12.1 client on the owner's machine (Phase 3's prereq); set IDLE_DATA to use another.
+client_data := "/mnt/h/WOW-IDLE/Data"
 vmangos_dump := "data/vmangos/mysql-dump/mangos.sql"
 # The world dump's pin, from tools/vmangos-export/SOURCE.md.
 vmangos_dump_sha256 := "b93a49c17904bd544e325fd9556e4e24da2ba7e9b052bce886bcf1d63ed69556"
@@ -201,14 +203,26 @@ balance-diff a b:
 balance-verify report:
     cargo run -q --release -p idle-headless -- balance-verify {{report}}
 
-# The Phase 3 scene on the engine, in a window; needs `--data` or IDLE_DATA for the client's Data
-# folder. Flags: crates/idle-render-wenilla/examples/spike.rs.
+# WSL often sets XDG_RUNTIME_DIR to a /run/user directory that does not exist, and winit then finds
+# no compositor. WSLg's socket is here. Any directory that exists is left alone.
+xdg_runtime := 'if [ -d "$XDG_RUNTIME_DIR" ]; then echo "$XDG_RUNTIME_DIR"; else echo /mnt/wslg/runtime-dir; fi'
+
+# The Phase 3 scene on the engine, on the Linux side: llvmpipe, and a window through WSLg. The
+# client's Data folder is IDLE_DATA, by default the one on this machine, or `--data`. Flags:
+# crates/idle-render-wenilla/examples/spike.rs.
 spike *args:
-    cargo run --profile wenilla -p idle-render-wenilla --example spike -- {{args}}
+    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" XDG_RUNTIME_DIR="$({{xdg_runtime}})" cargo run --profile wenilla -p idle-render-wenilla --example spike -- {{args}}
+
+# The same scene as a Windows build started from WSL: the real GPU, and no WSLg. Setup and why:
+# crates/idle-render-wenilla/WENILLA.md, "Running our spike". A path in `--data` or `--shot` must be
+# a Windows one (`wslpath -w`); IDLE_DATA is translated for you.
+spike-win *args:
+    PATH="$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH" cargo xwin build --target x86_64-pc-windows-msvc --profile wenilla -p idle-render-wenilla --example spike
+    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" WSLENV="IDLE_DATA/p:$WSLENV" target/x86_64-pc-windows-msvc/wenilla/examples/spike.exe {{args}}
 
 # The Phase 3 scene on the stub, in a window. Flags: crates/idle-render-stub/examples/spike_scene.rs.
 spike-stub *args:
-    cargo run -p idle-render-stub --example spike_scene -- {{args}}
+    XDG_RUNTIME_DIR="$({{xdg_runtime}})" cargo run -p idle-render-stub --example spike_scene -- {{args}}
 
 owner-checks:
     cargo test --workspace -- --ignored --list 2>/dev/null | grep -i owner || echo "no owner-only tests"

@@ -168,16 +168,15 @@ route, and the client does not fall back. We used an `LD_PRELOAD` shim of `getad
 
 `just spike` is the Linux build: `llvmpipe`, and a window through WSLg, whose compositor can wedge
 (every window then hangs right after Bevy's `SystemInfo` line, the plain stub included; only
-`wsl --shutdown` clears it). The Windows build needs neither:
+`wsl --shutdown` clears it). Outside `just`, `Failed to build event loop ... NoCompositor` means
+`XDG_RUNTIME_DIR` names a directory that does not exist, as WSL's default `/run/user/1000` can; the
+recipes correct it. `just spike-win` needs neither: it builds for Windows, which reaches the RTX 4080
+(the first build is about 5.5 minutes), and starts the `.exe` from WSL:
 
 ```bash
-PATH=$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH cargo xwin build \
-    --target x86_64-pc-windows-msvc --profile wenilla -p idle-render-wenilla --example spike
-
-export IDLE_DATA=/mnt/h/WOW-IDLE/Data WSLENV=IDLE_DATA/p        # /p translates the path for Windows
-target/x86_64-pc-windows-msvc/wenilla/examples/spike.exe --check 45
-target/x86_64-pc-windows-msvc/wenilla/examples/spike.exe \
-    --shot "$(wslpath -w ~/wow-dungeon-idle/spike-shots/spike.png)" --shot-at 1
+just spike-win                  # the scene, until you close the window
+just spike-win --check 45
+just spike-win --shot "$(wslpath -w ~/wow-dungeon-idle/spike-shots/spike.png)" --shot-at 1
 ```
 
 Measured in task 3.2.1, with a 1280x720 window (these are not 3.2.7's frame-time numbers):
