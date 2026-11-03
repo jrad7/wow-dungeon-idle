@@ -222,11 +222,13 @@ Put this in the PR/commit notes when relevant:
 - wenilla: a clone of our fork at `~/wow-dungeon-idle/wenilla`, branch `idle`,
   outside this repo. Its pin, patches and upstream merges are in
   `crates/idle-render-wenilla/WENILLA.md`.
-- Rendering on this host is CPU only (`llvmpipe`): the RTX 4080 is not reachable
-  from WSL for Vulkan or GL (task 3.0.2). Agents can check screenshots, not frame
-  rates. In a background job, a Bevy window needs
-  `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`. Screenshots of
-  the client's art stay outside git, in `~/wow-dungeon-idle/spike-shots/`.
+- GPU: a Linux build inside WSL renders on the CPU (`llvmpipe`). A Windows build,
+  cross-compiled with `cargo xwin` and started from WSL, reaches the RTX 4080, also
+  from a background job (task 3.0.2; recipe in
+  `crates/idle-render-wenilla/WENILLA.md`). For a Linux build in a background job, a
+  Bevy window needs `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`.
+  Screenshots of the client's art stay outside git, in
+  `~/wow-dungeon-idle/spike-shots/`.
 - Client data: `/mnt/h/WOW-IDLE` (1.12.1 build 5875, stock MPQs). The
   `data/` export is produced by `tools/asset-manifest` + an extraction step
   documented in spec 09/10 when Phase 3 begins.

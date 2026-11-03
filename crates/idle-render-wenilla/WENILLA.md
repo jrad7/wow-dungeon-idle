@@ -121,6 +121,31 @@ WOW_WORLDVIEW_SHOT=$HOME/wow-dungeon-idle/spike-shots/dm.png WOW_WORLDVIEW_SHOT_
 WOW_DATA=/mnt/h/WOW-IDLE/Data WOW_MAP=36 WOW_WORLDVIEW_CHECK=20 target/debug/benilla-worldview
 ```
 
+That Linux build renders on `llvmpipe`, the CPU. For the real GPU (the RTX 4080), cross-compile
+for Windows and start the `.exe` from WSL; nothing needs installing on the Windows side.
+
+```bash
+# Once: rustc's gcc-ld/lld-link wrapper breaks on rustc's own `-flavor link`, so name rust-lld directly.
+mkdir -p ~/wow-dungeon-idle/xwin-bin
+ln -sf "$(rustc --print sysroot)/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld" \
+    ~/wow-dungeon-idle/xwin-bin/lld-link
+
+PATH=$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH \
+    cargo xwin build --target x86_64-pc-windows-msvc -p benilla-worldview
+
+# WSLENV hands the variables to Windows; /p translates a path. The shot lands on the WSL side.
+export WOW_DATA=/mnt/h/WOW-IDLE/Data WOW_MAP=36 WOW_WORLDVIEW_AT=9.7349,-401.198,0.68 WOW_WIN=1280x720 \
+    WOW_WORLDVIEW_SHOT=$HOME/wow-dungeon-idle/spike-shots/win.png WOW_WORLDVIEW_SHOT_AT=20
+export WSLENV=WOW_DATA/p:WOW_MAP:WOW_WORLDVIEW_AT:WOW_WIN:WOW_WORLDVIEW_SHOT/p:WOW_WORLDVIEW_SHOT_AT
+target/x86_64-pc-windows-msvc/debug/benilla-worldview.exe     # logs the adapter at startup
+```
+
+`cargo xwin` downloads Microsoft's CRT and SDK once, into `~/.cache/cargo-xwin` (1.1 GB). On this
+network that download fails with `No route to host` until IPv4 is forced for the process:
+`download.visualstudio.microsoft.com` has IPv6 addresses, which sort first here but have no working
+route, and the client does not fall back. We used an `LD_PRELOAD` shim of `getaddrinfo` that sets
+`ai_family = AF_INET`. Once the cache is filled, the build needs no shim.
+
 ## Moving the pin
 
 A pin move is one commit in each repository, within one task:
