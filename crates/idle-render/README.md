@@ -1,13 +1,21 @@
 # idle-render
 
 The renderer port: traits and plain data types (`ModelHandle`, `DisplayId`,
-`AnimationId`, `WmoRef`, `IconRef`, …) the app uses to request 3D work.
-No implementation; implementations are `idle-render-stub` and
-`idle-render-wenilla`.
+`AnimationId`, `InteriorRef`, `IconRef`, …) the app uses to request 3D work.
+Implementations are `idle-render-stub` and `idle-render-wenilla`.
+`RecordingRenderer`, which draws nothing and fills a `RenderLog`, is the one
+implementation here, so scene code can be tested by its call sequence.
 
-- **Specs:** 01 §4.3 (`[ARCH-030]`), 10, ADR-0006.
-- **Depends on:** nothing in the workspace.
+- **Specs:** 01 §4.3 (`[ARCH-030]`), 10 §3.3 and §4 (`[PRES-010]`, `[PRES-013]`),
+  12 §3.8, ADR-0006. Spec 10's change log (task 3.1.1) lists how the port differs
+  from the §3.3 sketch.
+- **Depends on:** nothing, in the workspace or outside it.
 - **Must not depend on:** Bevy (no Bevy types in signatures), wenilla/benilla,
-  `idle-sim`.
+  `idle-sim`. `dependency_rules.rs` enforces this, and `just wasm-sim` builds the
+  crate for wasm.
 
-Status: empty skeleton (task 1.0.1). Populated in Phase 3/4.
+Positions are WoW yards on the client's axes and yaws are radians. Converting them
+belongs to each adapter (the crate docs have the details).
+
+Status: port and `RecordingRenderer` populated (task 3.1.1). No drawing
+implementation yet; the stub is task 3.1.3 and the adapter starts at task 3.2.1.

@@ -1,4 +1,242 @@
 //! The renderer port: traits and plain data types the app uses to request 3D
 //! work, with no implementation and no Bevy types in its signatures.
 //!
-//! Implements spec 01 §4.3 and ADR-0006. Tag: ARCH-030.
+//! Implements spec 01 §4.3, spec 10 §3.3 and §4, and ADR-0006; spec 10's change
+//! log (task 3.1.1) says where this differs from the §3.3 sketch.
+//! Tags: ARCH-030, PRES-010, PRES-013.
+//!
+//! # Units
+//!
+//! Every position is in WoW yards on the client's world axes: +x north, +y west,
+//! +z up. Every yaw is in radians, 0 facing +x, turning towards +y, as the
+//! client's and vmangos' orientations are. Converting to a renderer's own axes
+//! and scale belongs to that renderer's adapter.
+//!
+//! # Handles
+//!
+//! A call that starts work returns a handle at once, and the work finishes later
+//! (`poll_events`). A stale or unknown handle is ignored rather than a panic
+//! (`[PRES-013]`), and `anchor` then answers the origin.
+
+mod recording;
+
+pub use recording::{RecordingRenderer, RenderCall, RenderLog};
+
+/// A loaded or loading interior.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct InteriorHandle(pub u32);
+
+/// A spawned character or creature model.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ModelHandle(pub u32);
+
+/// A running spell or aura visual.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct FxHandle(pub u32);
+
+/// An image, which the implementation's registry maps to its own image type.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ImageHandle(pub u32);
+
+/// Where a model stands.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Pose {
+    pub pos: [f32; 3],
+    pub yaw: f32,
+}
+
+/// A camera placed by position and target.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CameraPose {
+    pub pos: [f32; 3],
+    pub look_at: [f32; 3],
+    pub fov_deg: f32,
+}
+
+/// One point of a walk path (spec 10 §4). `camera` overrides the chase camera here.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Waypoint {
+    pub pos: [f32; 3],
+    pub yaw: f32,
+    pub camera: Option<CameraPose>,
+}
+
+/// The chase camera's place relative to the point it follows.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CameraOffset {
+    /// Yards behind, against the waypoint's facing.
+    pub back: f32,
+    /// Yards above.
+    pub up: f32,
+    pub fov_deg: f32,
+}
+
+/// A model's attachment point, for effects and nameplates.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Socket {
+    Head,
+    Chest,
+    HandR,
+    Feet,
+}
+
+/// A client WMO path, such as `World/wmo/Dungeon/AZ_Deadmines/AZ_Deadmines.wmo`.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct WmoRef(pub String);
+
+/// What an interior is, as `DungeonDef.interior` holds it. An engine may load
+/// interiors by map and another by WMO, so the port carries both.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct InteriorRef {
+    /// `Map.dbc` id.
+    pub map_id: u32,
+    pub wmo: WmoRef,
+}
+
+/// A `CreatureDisplayInfo.dbc` id.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct DisplayId(pub u32);
+
+/// An icon's client file stem, such as `INV_Sword_04`.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct IconRef(pub String);
+
+/// A content id for a spell visual. The implementation maps it to client effects
+/// or a stub colour.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct SpellVisualRef(pub String);
+
+/// A WoW `AnimationData.dbc` id.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct AnimationId(pub u16);
+
+/// A `ChrRaces.dbc` id, which is `races.json`'s `display.race_id`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ChrRaceId(pub u32);
+
+/// A class's content id, such as `class:warrior`. It chooses the stub's colour.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ClassRef(pub String);
+
+/// A character's looks, as plain integers. This is the port's own type: the
+/// port depends on no workspace crate, so the app copies `idle-sim`'s
+/// `Appearance` field by field (spec 02 §8).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Appearance {
+    pub gender: u8,
+    pub skin: u8,
+    pub face: u8,
+    pub hair_style: u8,
+    pub hair_color: u8,
+    pub facial_feature: u8,
+}
+
+/// How many gear slots `EquipmentVisuals` has, the size of `idle-content`'s `Slot`.
+pub const N_SLOTS: usize = 17;
+
+/// Item display ids, indexed in the order of `idle-content`'s `Slot`. `None` is an
+/// empty slot, or an item with no display id.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct EquipmentVisuals {
+    pub items: [Option<u32>; N_SLOTS],
+}
+
+/// What a model looks like.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum CharacterVisual {
+    Creature(DisplayId),
+    Character {
+        race: ChrRaceId,
+        class: ClassRef,
+        appearance: Appearance,
+        visuals: EquipmentVisuals,
+    },
+}
+
+/// Something that finished or failed since the last `poll_events`.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum RenderEvent {
+    InteriorReady(InteriorHandle),
+    ModelReady(ModelHandle),
+    /// A file could not be used, and whatever needed it has degraded (`[PRES-013]`).
+    AssetFailed {
+        path: String,
+    },
+}
+
+/// The renderer's part of the diagnostics panel (spec 10 §3.10).
+#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct RenderDiagnostics {
+    /// GPU adapter name and backend, or empty when there is none.
+    pub adapter: String,
+    /// `None` where the platform does not report it.
+    pub memory_bytes: Option<u64>,
+    pub interiors: u32,
+    pub models: u32,
+    pub fx: u32,
+    pub images: u32,
+    pub assets_failed: u32,
+}
+
+/// Interiors and the camera.
+pub trait WorldRenderer {
+    /// Starts loading. `RenderEvent::InteriorReady` follows, or `AssetFailed` and a
+    /// stub floor (`[PRES-013]`).
+    fn load_interior(&mut self, interior: &InteriorRef) -> InteriorHandle;
+    fn unload_interior(&mut self, h: InteriorHandle);
+    fn set_camera(&mut self, pose: CameraPose, blend_secs: f32);
+    /// Puts the camera `progress_bp` basis points (0 to 10000) along `path`: at that
+    /// point's authored `Waypoint.camera` if it has one, otherwise at `offset`
+    /// from it. An empty path leaves the camera where it is.
+    fn camera_follow_path(&mut self, path: &[Waypoint], progress_bp: u32, offset: CameraOffset);
+    /// A hook only in v1.
+    fn set_ambience(&mut self, zone: &str);
+}
+
+/// Character and creature models.
+pub trait ModelRenderer {
+    /// Starts loading. `RenderEvent::ModelReady` follows, or `AssetFailed` and a
+    /// capsule (`[PRES-013]`). `nameplate` is the text a renderer shows over the
+    /// model; `[PRES-011]` needs it on the stub.
+    fn spawn(&mut self, visual: &CharacterVisual, nameplate: &str, pose: Pose) -> ModelHandle;
+    fn set_pose(&mut self, h: ModelHandle, pose: Pose, tween_secs: f32);
+    fn play_animation(&mut self, h: ModelHandle, anim: AnimationId, looped: bool);
+    fn set_visible(&mut self, h: ModelHandle, visible: bool);
+    fn despawn(&mut self, h: ModelHandle);
+    fn anchor(&self, h: ModelHandle, socket: Socket) -> [f32; 3];
+}
+
+/// Spell and aura visuals.
+pub trait FxRenderer {
+    fn spawn_spell_visual(
+        &mut self,
+        fx: &SpellVisualRef,
+        from: [f32; 3],
+        to: [f32; 3],
+        secs: f32,
+    ) -> FxHandle;
+    fn attach_aura_visual(&mut self, h: ModelHandle, fx: &SpellVisualRef) -> FxHandle;
+    fn stop_fx(&mut self, h: FxHandle);
+}
+
+/// Images for the UI. A missing icon is a letter tile (`[PRES-013]`).
+pub trait IconProvider {
+    fn icon(&mut self, icon: &IconRef) -> ImageHandle;
+    /// `class` and `race` are content ids.
+    fn class_portrait(&mut self, class: &str, race: &str) -> ImageHandle;
+}
+
+/// A whole renderer, which the app holds as `Box<dyn Renderer>`.
+///
+/// `Send + Sync` lets that box be a plain Bevy resource. An implementation keeps
+/// what the port needs (a queue of requests, a copy of what it answers) as plain
+/// data, and its own systems move that to and from the engine.
+pub trait Renderer:
+    WorldRenderer + ModelRenderer + FxRenderer + IconProvider + Send + Sync
+{
+    /// `"stub"`, `"wenilla"`, or a test double's name.
+    fn name(&self) -> &'static str;
+    /// Takes the events since the last poll, oldest first.
+    fn poll_events(&mut self) -> Vec<RenderEvent>;
+    fn diagnostics(&self) -> RenderDiagnostics;
+}

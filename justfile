@@ -88,9 +88,10 @@ test:
     cargo test {{wenilla_free}} --features idle-sim/sim-debug
     cargo test -q -p idle-sim --features sim-trace --lib -- rng a_reference_that_does_not_resolve
 
-# Purity fence: the pure crates must build for wasm ([ARCH-020]).
+# Purity fence: the pure crates must build for wasm ([ARCH-020]), and the renderer port
+# with them, since the browser build holds it ([PRES-010]).
 wasm-sim:
-    cargo build {{sim_crates}} --target {{wasm_target}}
+    cargo build {{sim_crates}} -p idle-render --target {{wasm_target}}
 
 # wasm build plus the native-vs-wasm determinism hash comparison ([ARCH-064],
 # spec 12 §3.3 item 3): idle-sim's determinism test runs natively and as
