@@ -1,19 +1,19 @@
 # Workspace layout and dependency direction: ../planning/specs/01-architecture.md §3–4.
-# Phase 1 built the pure-Rust crates; the other Bevy crates (idle-render-stub, idle-app) and
-# tools/ join in Phases 3–4 ([ARCH-001]).
+# Phase 1 built the pure-Rust crates; the Bevy crates and tools/ join in Phases 3–4 ([ARCH-001]).
 [workspace]
 resolver = "3"
 members = [
     "crates/idle-content",
     "crates/idle-sim",
     "crates/idle-render",
+    "crates/idle-render-stub",
     "crates/idle-render-wenilla",
     "crates/idle-headless",
     "tools/vmangos-export",
 ]
-# Everything but the wenilla adapter, so a bare `cargo test` does not compile Bevy and the
-# engine. `--workspace` overrides this, so `just check` also excludes it by name; the adapter
-# is built by `just check-wenilla` (spec 12 §3.8, Phase 3 D3).
+# Everything but the Bevy crates, so a bare `cargo test` compiles neither Bevy nor the engine.
+# `--workspace` overrides this: `just check` builds the stub and excludes the wenilla adapter by
+# name, which `just check-wenilla` builds instead (spec 12 §3.8, Phase 3 D3).
 default-members = [
     "crates/idle-content",
     "crates/idle-sim",

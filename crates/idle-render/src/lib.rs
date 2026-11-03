@@ -18,10 +18,12 @@
 //! (`poll_events`). A stale or unknown handle is ignored rather than a panic
 //! (`[PRES-013]`), and `anchor` then answers the origin.
 
+mod path;
 mod recording;
 #[cfg(feature = "spike-scene")]
 mod spike_scene;
 
+pub use path::{camera_on_path, point_on_path};
 pub use recording::{RecordingRenderer, RenderCall, RenderLog};
 #[cfg(feature = "spike-scene")]
 pub use spike_scene::{ScenePhase, SceneSetup, SceneUnit, SpikeScene};
@@ -201,7 +203,8 @@ pub trait WorldRenderer {
     fn set_camera(&mut self, pose: CameraPose, blend_secs: f32);
     /// Puts the camera `progress_bp` basis points (0 to 10000) along `path`: at that
     /// point's authored `Waypoint.camera` if it has one, otherwise at `offset`
-    /// from it. An empty path leaves the camera where it is.
+    /// from it. An empty path leaves the camera where it is. [`camera_on_path`] works this
+    /// out, so every implementation places it the same way.
     fn camera_follow_path(&mut self, path: &[Waypoint], progress_bp: u32, offset: CameraOffset);
     /// A hook only in v1.
     fn set_ambience(&mut self, zone: &str);

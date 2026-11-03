@@ -19,6 +19,7 @@ const ALLOWED_EDGES: &[(&str, &[&str])] = &[
     ("idle-content", &[]),
     ("idle-sim", &["idle-content"]),
     ("idle-render", &[]),
+    ("idle-render-stub", &["idle-render"]),
     ("idle-render-wenilla", &["idle-render"]),
     ("idle-headless", &["idle-content", "idle-sim"]),
     ("vmangos-export", &["idle-content"]),
@@ -551,6 +552,27 @@ fn the_real_lock_has_the_adapter_and_keeps_the_engine_out_of_pure_crates() {
     assert!(adapter.deps.contains("benilla-world"));
     assert!(!packages["benilla-world"].in_workspace);
     assert_eq!(purity_violations(&packages), Vec::<String>::new());
+}
+
+// [ARCH-031] [ARCH-082] The stub is plain Bevy: no engine, and at wenilla's Bevy, because a second
+// version would be a second node here (`parse_lock`), and the adapter and stub would not share one.
+#[test]
+fn the_stub_has_no_engine_and_the_lock_has_one_bevy() {
+    let packages = lock();
+    let stub = &packages["idle-render-stub"];
+    assert!(stub.deps.contains("idle-render"));
+    assert!(stub.deps.contains("bevy"), "{:?}", stub.deps);
+    assert_eq!(
+        reach_violations(&packages, &["idle-render-stub"], &["benilla", "wenilla"]),
+        Vec::<String>::new()
+    );
+    assert_eq!(
+        packages
+            .keys()
+            .filter(|name| name.split(' ').next() == Some("bevy"))
+            .collect::<Vec<_>>(),
+        ["bevy"]
+    );
 }
 
 // [ARCH-082] Tables after the packages (cargo writes `[[patch.unused]]` for an

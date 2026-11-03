@@ -103,6 +103,7 @@ Measured at the pin, 24 threads, adapter with one system:
 | `cargo build --profile wenilla -p idle-render-wenilla` | 4m44s | 4.1 GB |
 | `just check`, before the adapter | 3m50s (warm 2m36s) | 6.4 GB |
 | `just check`, with it | 3m48s (warm 2m36s), compiling no Bevy or `benilla-*` crate | 6.4 GB |
+| `just check`, with the stub too (task 3.1.3) | 5m18s (warm 2m38s), compiling Bevy and no `benilla-*` crate | 15 GB in all |
 
 Bevy must stay at wenilla's version and feature list (0.18.1, `bevy` in its
 `[workspace.dependencies]`, with no default features and no audio), or the lock holds two

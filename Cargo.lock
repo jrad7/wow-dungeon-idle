@@ -3416,6 +3416,14 @@ name = "idle-render"
 version = "0.1.0"
 
 [[package]]
+name = "idle-render-stub"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "idle-render",
+]
+
+[[package]]
 name = "idle-render-wenilla"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,37 @@
+//! The renderer port drawn with Bevy primitives and no client data: a floor, capsules,
+//! tweens, letter tiles and nameplates. The game must run end to end on this
+//! (`[ARCH-031]`), and a second implementation keeps the port from taking wenilla's shape
+//! (ADR-0006, Phase 3 D2).
+//!
+//! Implements spec 01 §4.4 and spec 10 §3.3. Phase 3 task 3.1.3 builds the minimal version;
+//! the README lists what `[PRES-011]` still asks for.
+//! Tags: ARCH-031, PRES-010, PRES-011, PRES-013.
+//!
+//! # Use
+//!
+//! ```no_run
+//! use bevy::prelude::*;
+//! use idle_render::Renderer;
+//! use idle_render_stub::StubRenderer;
+//!
+//! let renderer = StubRenderer::new();
+//! let mut app = App::new();
+//! app.add_plugins((DefaultPlugins, renderer.plugin()));
+//! let boxed: Box<dyn Renderer> = Box::new(renderer);
+//! # drop(boxed);
+//! ```
+//!
+//! [`StubRenderer`] answers the port at once from plain data and queues what is to be
+//! drawn; [`StubPlugin`]'s systems drain that queue in `PostUpdate`, so any `Update` system
+//! may call the port and see the result that frame.
+
+mod motion;
+mod port;
+mod scene;
+mod tile;
+
+pub use port::StubRenderer;
+pub use scene::{
+    FloorMarker, Nameplate, StubImages, StubModel, StubPlugin, class_colour, headless_plugins,
+};
+pub use tile::TILE_SIZE;

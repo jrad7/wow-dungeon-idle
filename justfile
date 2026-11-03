@@ -201,6 +201,10 @@ balance-diff a b:
 balance-verify report:
     cargo run -q --release -p idle-headless -- balance-verify {{report}}
 
+# The Phase 3 scene on the stub, in a window. Flags: crates/idle-render-stub/examples/spike_scene.rs.
+spike-stub *args:
+    cargo run -p idle-render-stub --example spike_scene -- {{args}}
+
 owner-checks:
     cargo test --workspace -- --ignored --list 2>/dev/null | grep -i owner || echo "no owner-only tests"
 

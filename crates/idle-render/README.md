@@ -5,6 +5,8 @@ The renderer port: traits and plain data types (`ModelHandle`, `DisplayId`,
 Implementations are `idle-render-stub` and `idle-render-wenilla`.
 `RecordingRenderer`, which draws nothing and fills a `RenderLog`, is the one
 implementation here, so scene code can be tested by its call sequence.
+`camera_on_path` and `point_on_path` are the arithmetic of `camera_follow_path`, so
+every implementation places the camera the same way.
 
 - **Specs:** 01 §4.3 (`[ARCH-030]`), 10 §3.3 and §4 (`[PRES-010]`, `[PRES-013]`),
   12 §3.8, ADR-0006. Spec 10's change log (task 3.1.1) lists how the port differs
@@ -24,5 +26,5 @@ with a `SceneSetup` and calls `advance` every frame. Phase 4's scenes replace it
 the feature goes with it.
 
 Status: port and `RecordingRenderer` populated (task 3.1.1), spike scene added
-(task 3.1.2). No drawing implementation yet; the stub is task 3.1.3 and the adapter
-starts at task 3.2.1.
+(task 3.1.2), `idle-render-stub` draws it (task 3.1.3). The wenilla adapter starts at
+task 3.2.1.

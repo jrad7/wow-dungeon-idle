@@ -1,0 +1,464 @@
+//! What a model, the camera and the floor are doing, with no Bevy in it, so the rules are
+//! tested without an `App`. Everything here is in the port's units: WoW yards and radians.
+
+use std::f32::consts::TAU;
+
+use idle_render::{AnimationId, CameraPose, Pose};
+
+/// How long each tween runs, and how far the two that move a model reach.
+const LUNGE_SECS: f32 = 0.4;
+const LUNGE_YARDS: f32 = 1.0;
+const FLINCH_SECS: f32 = 0.3;
+const FLINCH_YARDS: f32 = 0.3;
+const GLOW_SECS: f32 = 0.6;
+const FALL_SECS: f32 = 0.6;
+
+/// How much floor shows around everything it covers, and its size before it covers anything.
+const FLOOR_MARGIN: f32 = 20.0;
+
+/// `[PRES-011]`'s tween families. An id the port does not name draws as `Idle`, and
+/// `3.2.4`'s table is what adds the rest.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Family {
+    Idle,
+    Lunge,
+    Glow,
+    Flinch,
+    Fall,
+    Rise,
+}
+
+impl Family {
+    pub(crate) fn of(anim: AnimationId) -> Self {
+        match anim {
+            AnimationId::ATTACK_1H => Self::Lunge,
+            AnimationId::SPELL_CAST_DIRECTED => Self::Glow,
+            AnimationId::COMBAT_WOUND => Self::Flinch,
+            AnimationId::DEATH => Self::Fall,
+            AnimationId::RISE => Self::Rise,
+            _ => Self::Idle,
+        }
+    }
+
+    fn secs(self) -> f32 {
+        match self {
+            Self::Idle => 0.0,
+            Self::Lunge => LUNGE_SECS,
+            Self::Glow => GLOW_SECS,
+            Self::Flinch => FLINCH_SECS,
+            Self::Fall | Self::Rise => FALL_SECS,
+        }
+    }
+}
+
+/// How a model should look this frame.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct ModelLook {
+    /// Where its feet are, tween included.
+    pub(crate) pos: [f32; 3],
+    pub(crate) yaw: f32,
+    /// 0 upright, 1 flat on its back.
+    pub(crate) fall: f32,
+    /// 0 none, 1 full.
+    pub(crate) glow: f32,
+}
+
+/// A model's pose tween and its current animation.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct ModelMotion {
+    from: Pose,
+    to: Pose,
+    pose_secs: f32,
+    pose_clock: f32,
+    anim: AnimationId,
+    looped: bool,
+    anim_clock: f32,
+}
+
+impl ModelMotion {
+    pub(crate) fn new(pose: Pose) -> Self {
+        Self {
+            from: pose,
+            to: pose,
+            pose_secs: 0.0,
+            pose_clock: 0.0,
+            anim: AnimationId::STAND,
+            looped: true,
+            anim_clock: 0.0,
+        }
+    }
+
+    pub(crate) fn set_pose(&mut self, pose: Pose, tween_secs: f32) {
+        let (pos, yaw) = self.current_pose();
+        self.from = Pose { pos, yaw };
+        self.to = pose;
+        self.pose_secs = tween_secs.max(0.0);
+        self.pose_clock = 0.0;
+    }
+
+    pub(crate) fn play(&mut self, anim: AnimationId, looped: bool) {
+        self.anim = anim;
+        self.looped = looped;
+        self.anim_clock = 0.0;
+    }
+
+    /// Moves time on. A one-shot that has finished goes back to a looped Stand, except
+    /// Death, which holds its last frame until the next `play` (the port's rule).
+    pub(crate) fn tick(&mut self, dt: f32) {
+        let dt = if dt.is_finite() { dt.max(0.0) } else { 0.0 };
+        self.pose_clock += dt;
+        self.anim_clock += dt;
+        let family = Family::of(self.anim);
+        if family == Family::Fall || self.anim_clock < family.secs() {
+            return;
+        }
+        if self.looped {
+            self.anim_clock = if family.secs() > 0.0 {
+                self.anim_clock % family.secs()
+            } else {
+                0.0
+            };
+        } else {
+            self.play(AnimationId::STAND, true);
+        }
+    }
+
+    pub(crate) fn look(&self) -> ModelLook {
+        let (pos, yaw) = self.current_pose();
+        let family = Family::of(self.anim);
+        let t = if family.secs() > 0.0 {
+            (self.anim_clock / family.secs()).min(1.0)
+        } else {
+            0.0
+        };
+        // Out and back, for the tweens that end where they began.
+        let there_and_back = 1.0 - (2.0 * t - 1.0).abs();
+        let forward = match family {
+            Family::Lunge => LUNGE_YARDS * there_and_back,
+            Family::Flinch => -FLINCH_YARDS * there_and_back,
+            _ => 0.0,
+        };
+        let (sin, cos) = yaw.sin_cos();
+        ModelLook {
+            pos: [pos[0] + forward * cos, pos[1] + forward * sin, pos[2]],
+            yaw,
+            fall: match family {
+                Family::Fall => t,
+                Family::Rise => 1.0 - t,
+                _ => 0.0,
+            },
+            glow: if family == Family::Glow {
+                there_and_back
+            } else {
+                0.0
+            },
+        }
+    }
+
+    fn current_pose(&self) -> ([f32; 3], f32) {
+        if self.pose_clock >= self.pose_secs {
+            return (self.to.pos, self.to.yaw);
+        }
+        let t = self.pose_clock / self.pose_secs;
+        // The short way round.
+        let turn = (self.to.yaw - self.from.yaw + TAU / 2.0).rem_euclid(TAU) - TAU / 2.0;
+        (
+            lerp3(self.from.pos, self.to.pos, t),
+            self.from.yaw + turn * t,
+        )
+    }
+}
+
+/// The camera's blend from where it was to where it was told to go.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct CameraMotion {
+    from: CameraPose,
+    to: CameraPose,
+    secs: f32,
+    clock: f32,
+}
+
+impl CameraMotion {
+    pub(crate) fn new(pose: CameraPose) -> Self {
+        Self {
+            from: pose,
+            to: pose,
+            secs: 0.0,
+            clock: 0.0,
+        }
+    }
+
+    pub(crate) fn set(&mut self, pose: CameraPose, blend_secs: f32) {
+        self.from = self.look();
+        self.to = pose;
+        self.secs = blend_secs.max(0.0);
+        self.clock = 0.0;
+    }
+
+    pub(crate) fn tick(&mut self, dt: f32) {
+        if dt.is_finite() {
+            self.clock += dt.max(0.0);
+        }
+    }
+
+    pub(crate) fn look(&self) -> CameraPose {
+        if self.clock >= self.secs {
+            return self.to;
+        }
+        let t = self.clock / self.secs;
+        CameraPose {
+            pos: lerp3(self.from.pos, self.to.pos, t),
+            look_at: lerp3(self.from.look_at, self.to.look_at, t),
+            fov_deg: self.from.fov_deg + (self.to.fov_deg - self.from.fov_deg) * t,
+        }
+    }
+}
+
+/// The stub's interior: a plane under everything placed so far, at the height of whatever
+/// was placed last, so it stays under the walk and under the staged units. It grows with
+/// the path, which is `[PRES-011]`'s "sized from the path bounds".
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct FloorArea {
+    /// `(min, max)` over x and y, once anything has been placed.
+    bounds: Option<([f32; 2], [f32; 2])>,
+    z: f32,
+}
+
+impl FloorArea {
+    /// Keeps `pos` over the floor, without moving the floor's height.
+    pub(crate) fn cover(&mut self, pos: [f32; 3]) {
+        let [x, y, _] = pos;
+        let (min, max) = self.bounds.get_or_insert(([x, y], [x, y]));
+        *min = [min[0].min(x), min[1].min(y)];
+        *max = [max[0].max(x), max[1].max(y)];
+    }
+
+    /// Keeps `pos` over the floor and brings the floor up or down to it.
+    pub(crate) fn stand_on(&mut self, pos: [f32; 3]) {
+        self.cover(pos);
+        self.z = pos[2];
+    }
+
+    /// The floor's centre, then its size along x and y.
+    pub(crate) fn rect(&self) -> ([f32; 3], [f32; 2]) {
+        let (min, max) = self.bounds.unwrap_or(([0.0, 0.0], [0.0, 0.0]));
+        (
+            [(min[0] + max[0]) / 2.0, (min[1] + max[1]) / 2.0, self.z],
+            [
+                max[0] - min[0] + 2.0 * FLOOR_MARGIN,
+                max[1] - min[1] + 2.0 * FLOOR_MARGIN,
+            ],
+        )
+    }
+}
+
+fn lerp3(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3] {
+    [
+        a[0] + (b[0] - a[0]) * t,
+        a[1] + (b[1] - a[1]) * t,
+        a[2] + (b[2] - a[2]) * t,
+    ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const AT: Pose = Pose {
+        pos: [10.0, 20.0, 30.0],
+        yaw: 0.0,
+    };
+
+    fn near(a: f32, b: f32) -> bool {
+        (a - b).abs() < 1e-3
+    }
+
+    fn played(anim: AnimationId, looped: bool) -> ModelMotion {
+        let mut motion = ModelMotion::new(AT);
+        motion.play(anim, looped);
+        motion
+    }
+
+    // [PRES-011] The attack family lunges out along the facing and comes back.
+    #[test]
+    fn an_attack_lunges_forward_and_back() {
+        let mut motion = played(AnimationId::ATTACK_1H, false);
+        assert_eq!(motion.look().pos, AT.pos);
+        motion.tick(LUNGE_SECS / 2.0);
+        assert!(near(motion.look().pos[0], AT.pos[0] + LUNGE_YARDS));
+        assert_eq!(motion.look().pos[1], AT.pos[1]);
+        motion.tick(LUNGE_SECS / 2.0);
+        assert_eq!(motion.look().pos, AT.pos);
+    }
+
+    // [PRES-011] The lunge follows a turned facing, and a flinch goes the other way.
+    #[test]
+    fn a_flinch_steps_back_against_a_turned_facing() {
+        let mut motion = ModelMotion::new(Pose {
+            yaw: std::f32::consts::FRAC_PI_2,
+            ..AT
+        });
+        motion.play(AnimationId::COMBAT_WOUND, false);
+        motion.tick(FLINCH_SECS / 2.0);
+        let look = motion.look();
+        assert!(near(look.pos[0], AT.pos[0]));
+        assert!(near(look.pos[1], AT.pos[1] - FLINCH_YARDS));
+    }
+
+    // [PRES-011] The cast family glows, peaking midway, and does not move the model.
+    #[test]
+    fn a_cast_glows_in_place() {
+        let mut motion = played(AnimationId::SPELL_CAST_DIRECTED, false);
+        assert_eq!(motion.look().glow, 0.0);
+        motion.tick(GLOW_SECS / 2.0);
+        assert!(near(motion.look().glow, 1.0));
+        assert_eq!(motion.look().pos, AT.pos);
+    }
+
+    // The port's rule (task 3.1.2): a one-shot plays once and returns to Stand.
+    #[test]
+    fn a_one_shot_returns_to_stand() {
+        for anim in [
+            AnimationId::ATTACK_1H,
+            AnimationId::SPELL_CAST_DIRECTED,
+            AnimationId::COMBAT_WOUND,
+            AnimationId::RISE,
+        ] {
+            let mut motion = played(anim, false);
+            motion.tick(10.0);
+            assert_eq!(motion.anim, AnimationId::STAND, "{anim:?}");
+            assert!(motion.looped);
+            assert_eq!(motion.look().pos, AT.pos);
+            assert_eq!(motion.look().fall, 0.0);
+            assert_eq!(motion.look().glow, 0.0);
+        }
+    }
+
+    // The port's rule: Death holds its last frame until the next call, looped or not.
+    #[test]
+    fn death_holds_its_last_frame_until_the_next_call() {
+        for looped in [false, true] {
+            let mut motion = played(AnimationId::DEATH, looped);
+            motion.tick(FALL_SECS / 2.0);
+            assert!(near(motion.look().fall, 0.5));
+            for _ in 0..100 {
+                motion.tick(1.0);
+            }
+            assert_eq!(motion.anim, AnimationId::DEATH);
+            assert_eq!(motion.look().fall, 1.0);
+
+            motion.play(AnimationId::RISE, false);
+            assert_eq!(motion.look().fall, 1.0);
+            motion.tick(FALL_SECS / 2.0);
+            assert!(near(motion.look().fall, 0.5));
+            motion.tick(FALL_SECS);
+            assert_eq!(motion.look().fall, 0.0);
+        }
+    }
+
+    // The port's rule: a loop runs until the next call.
+    #[test]
+    fn a_loop_repeats_until_the_next_call() {
+        let mut motion = played(AnimationId::ATTACK_1H, true);
+        motion.tick(LUNGE_SECS * 3.0 + LUNGE_SECS / 2.0);
+        assert_eq!(motion.anim, AnimationId::ATTACK_1H);
+        assert!(near(motion.look().pos[0], AT.pos[0] + LUNGE_YARDS));
+        motion.play(AnimationId::STAND, true);
+        motion.tick(100.0);
+        assert_eq!(motion.look().pos, AT.pos);
+    }
+
+    // [PRES-013] An id the port does not name draws as a Stand and never panics.
+    #[test]
+    fn an_unknown_animation_stands() {
+        let mut motion = played(AnimationId(4), false);
+        motion.tick(1.0);
+        assert_eq!(motion.look().pos, AT.pos);
+        assert_eq!(motion.anim, AnimationId::STAND);
+    }
+
+    // [PRES-013] A broken frame time moves nothing.
+    #[test]
+    fn a_bad_frame_time_moves_nothing() {
+        let mut motion = played(AnimationId::ATTACK_1H, false);
+        motion.tick(f32::NAN);
+        motion.tick(f32::INFINITY);
+        motion.tick(-1.0);
+        assert_eq!(motion.anim_clock, 0.0);
+        assert_eq!(motion.look().pos, AT.pos);
+    }
+
+    // [PRES-010] `set_pose` tweens from wherever the model is, and zero seconds is a jump.
+    #[test]
+    fn a_pose_tween_starts_from_the_current_place() {
+        let mut motion = ModelMotion::new(AT);
+        let there = Pose {
+            pos: [20.0, 20.0, 30.0],
+            yaw: 0.0,
+        };
+        motion.set_pose(there, 1.0);
+        motion.tick(0.5);
+        assert!(near(motion.look().pos[0], 15.0));
+        motion.set_pose(AT, 1.0);
+        assert!(near(motion.look().pos[0], 15.0));
+        motion.tick(0.5);
+        assert!(near(motion.look().pos[0], 12.5));
+        motion.set_pose(there, 0.0);
+        assert_eq!(motion.look().pos, there.pos);
+    }
+
+    // [PRES-010] A turn past the wrap goes the short way, not back through zero.
+    #[test]
+    fn a_turn_goes_the_short_way_round() {
+        let mut motion = ModelMotion::new(Pose { yaw: 0.1, ..AT });
+        motion.set_pose(
+            Pose {
+                yaw: TAU - 0.1,
+                ..AT
+            },
+            1.0,
+        );
+        motion.tick(0.5);
+        assert!(near(motion.look().yaw, 0.0), "{}", motion.look().yaw);
+    }
+
+    // [PRES-010] The camera blends over its seconds, and zero is a cut.
+    #[test]
+    fn the_camera_blends_then_arrives() {
+        let pose = |x: f32, fov_deg: f32| CameraPose {
+            pos: [x, 0.0, 0.0],
+            look_at: [x, 1.0, 0.0],
+            fov_deg,
+        };
+        let mut camera = CameraMotion::new(pose(0.0, 40.0));
+        camera.set(pose(10.0, 60.0), 2.0);
+        assert_eq!(camera.look(), pose(0.0, 40.0));
+        camera.tick(1.0);
+        assert_eq!(camera.look(), pose(5.0, 50.0));
+        camera.tick(1.0);
+        assert_eq!(camera.look(), pose(10.0, 60.0));
+        camera.set(pose(-3.0, 50.0), 0.0);
+        assert_eq!(camera.look(), pose(-3.0, 50.0));
+    }
+
+    // [PRES-011] The floor covers the whole path with a margin, at the last height it was told.
+    #[test]
+    fn the_floor_covers_what_was_placed_at_the_last_height() {
+        let mut floor = FloorArea::default();
+        assert_eq!(
+            floor.rect(),
+            ([0.0, 0.0, 0.0], [2.0 * FLOOR_MARGIN, 2.0 * FLOOR_MARGIN])
+        );
+        floor.cover([-100.0, 50.0, 7.0]);
+        floor.cover([-60.0, 10.0, 9.0]);
+        assert_eq!(floor.rect().0, [-80.0, 30.0, 0.0]);
+        floor.stand_on([-80.0, 30.0, 55.0]);
+        assert_eq!(
+            floor.rect(),
+            (
+                [-80.0, 30.0, 55.0],
+                [40.0 + 2.0 * FLOOR_MARGIN, 40.0 + 2.0 * FLOOR_MARGIN]
+            )
+        );
+    }
+}

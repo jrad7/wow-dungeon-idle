@@ -43,8 +43,9 @@ enforces the rest.
    observable in the event log.
 5. **Verify**: `just check`. For sim work also `just sim-smoke` (a few
    headless runs) and, if tuning changed, `just balance` and read the diff
-   of the report. `just check` leaves out the wenilla adapter; a change to it,
-   or to the fork's pin, also needs `just check-wenilla`.
+   of the report. `just check` builds Bevy for the stub and leaves out the
+   wenilla adapter; a change to it, or to the fork's pin, also needs
+   `just check-wenilla`.
 6. **Document**: crate README, module doc comment naming the spec section,
    spec change log for clarifications. Requirement tags in test names or
    comments.
@@ -216,8 +217,9 @@ Put this in the PR/commit notes when relevant:
   Node ≥ 20 (its WASI runs the determinism test as wasm). Also needed: `cargo install --locked just
   cargo-deny`. `wasm-bindgen-cli` joins when the browser build starts
   (Phase 3, task 3.4.1).
-- System packages for the Bevy and wenilla crates (Ubuntu 22.04; the Phase 3
-  spike onward, not needed for the sim crates): `sudo apt-get install -y
+- System packages for the Bevy and wenilla crates (Ubuntu 22.04; `just check`
+  needs them since the stub joined it, and `cargo test -p` a sim crate does not):
+  `sudo apt-get install -y
   pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev`.
   Also a C compiler, and Mesa's Vulkan drivers to render, both already on this host.
 - wenilla: a clone of our fork at `~/wow-dungeon-idle/wenilla`, branch `idle`,
