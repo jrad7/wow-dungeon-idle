@@ -302,6 +302,11 @@ impl SpikeScene {
         self.phase
     }
 
+    /// The staged models, party first, then enemies; empty until the fight.
+    pub fn models(&self) -> &[ModelHandle] {
+        &self.models
+    }
+
     /// Moves the scene on by one frame. Drains the renderer's events, so nothing else
     /// should poll while the scene runs. A failed model has already degraded to a capsule
     /// (`[PRES-013]`), so only the interior is waited for.

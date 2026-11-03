@@ -122,14 +122,44 @@ pub struct SpellVisualRef(pub String);
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct AnimationId(pub u16);
 
-/// The rows the Phase 3 scene plays, as the client's `AnimationData.dbc` names them.
+/// The rows spec 10 §3.5 and §3.6 play. [`AnimationId::TABLE`] has the client's name for each.
 impl AnimationId {
     pub const STAND: Self = Self(0);
     pub const DEATH: Self = Self(1);
+    pub const WALK: Self = Self(4);
     pub const RISE: Self = Self(7);
     pub const COMBAT_WOUND: Self = Self(9);
+    pub const ATTACK_UNARMED: Self = Self(16);
     pub const ATTACK_1H: Self = Self(17);
+    pub const ATTACK_2H: Self = Self(18);
+    pub const ATTACK_2HL: Self = Self(19);
+    pub const ATTACK_BOW: Self = Self(46);
+    pub const ATTACK_RIFLE: Self = Self(49);
+    pub const READY_SPELL_DIRECTED: Self = Self(51);
+    pub const READY_SPELL_OMNI: Self = Self(52);
     pub const SPELL_CAST_DIRECTED: Self = Self(53);
+    pub const SPELL_CAST_OMNI: Self = Self(54);
+
+    /// Every id above, with the name `AnimationData.dbc` gives it. A renderer with its own
+    /// animations covers these; a model with no clip for one plays Stand. The two `READY_SPELL` rows
+    /// are the loops a cast holds; the rest of the casts and attacks are one-shots.
+    pub const TABLE: [(Self, &'static str); 15] = [
+        (Self::STAND, "Stand"),
+        (Self::DEATH, "Death"),
+        (Self::WALK, "Walk"),
+        (Self::RISE, "Rise"),
+        (Self::COMBAT_WOUND, "CombatWound"),
+        (Self::ATTACK_UNARMED, "AttackUnarmed"),
+        (Self::ATTACK_1H, "Attack1H"),
+        (Self::ATTACK_2H, "Attack2H"),
+        (Self::ATTACK_2HL, "Attack2HL"),
+        (Self::ATTACK_BOW, "AttackBow"),
+        (Self::ATTACK_RIFLE, "AttackRifle"),
+        (Self::READY_SPELL_DIRECTED, "ReadySpellDirected"),
+        (Self::READY_SPELL_OMNI, "ReadySpellOmni"),
+        (Self::SPELL_CAST_DIRECTED, "SpellCastDirected"),
+        (Self::SPELL_CAST_OMNI, "SpellCastOmni"),
+    ];
 }
 
 /// A `ChrRaces.dbc` id, which is `races.json`'s `display.race_id`.

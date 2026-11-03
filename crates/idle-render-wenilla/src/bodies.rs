@@ -6,10 +6,10 @@
 use std::collections::BTreeMap;
 
 use benilla_assets::coords::{bevy_to_wow, wow_to_bevy};
-use benilla_units::{BodyFacts, BodyState, UnitBody, attachment_point};
+use benilla_units::{BodyFacts, BodyState, ClipDriver, ClipEnd, UnitBody, attachment_point};
 use benilla_world::rig_anim::RigPose;
 use bevy::prelude::*;
-use idle_render::{CharacterVisual, DisplayId, ModelHandle, Pose, RenderEvent};
+use idle_render::{AnimationId, CharacterVisual, DisplayId, ModelHandle, Pose, RenderEvent};
 
 use crate::models::{DEFAULT_HEIGHT, PoseTween, Sockets};
 use crate::port::{Shared, lock};
@@ -45,6 +45,16 @@ fn pose_translation(pose: Pose) -> Vec3 {
 /// turn runs towards +y.
 fn pose_rotation(pose: Pose) -> Quat {
     Quat::from_rotation_y(pose.yaw)
+}
+
+/// The port's rule: a one-shot returns to Stand, except Death, which holds its last frame until the
+/// next call, looped or not.
+fn clip_end(anim: AnimationId, looped: bool) -> ClipEnd {
+    match (anim, looped) {
+        (AnimationId::DEATH, _) => ClipEnd::Hold,
+        (_, true) => ClipEnd::Loop,
+        (_, false) => ClipEnd::Stand,
+    }
 }
 
 fn stand_capsule(
@@ -112,6 +122,25 @@ impl Models {
     pub(crate) fn set_pose(&mut self, handle: ModelHandle, pose: Pose, secs: f32) {
         if let Some(slot) = self.0.get_mut(&handle) {
             slot.tween.set(pose, secs);
+        }
+    }
+
+    /// Through a command, because a root spawned this frame does not exist in the world yet. A
+    /// capsule keeps the driver and draws nothing from it.
+    pub(crate) fn play_animation(
+        &self,
+        commands: &mut Commands,
+        handle: ModelHandle,
+        anim: AnimationId,
+        looped: bool,
+    ) {
+        if let Some(slot) = self.0.get(&handle) {
+            let end = clip_end(anim, looped);
+            commands
+                .entity(slot.root)
+                .entry::<ClipDriver>()
+                .or_default()
+                .and_modify(move |mut driver| driver.play(anim.0, end));
         }
     }
 
@@ -410,6 +439,35 @@ mod tests {
         assert_eq!(world.resource::<Models>().lowest_feet(), Some(5.0));
     }
 
+    // The trait's doc: a one-shot returns to Stand; Death holds, looped or not.
+    #[test]
+    fn the_port_says_how_each_clip_ends() {
+        assert_eq!(clip_end(AnimationId::ATTACK_1H, false), ClipEnd::Stand);
+        assert_eq!(clip_end(AnimationId::COMBAT_WOUND, false), ClipEnd::Stand);
+        assert_eq!(clip_end(AnimationId::RISE, false), ClipEnd::Stand);
+        assert_eq!(clip_end(AnimationId::WALK, true), ClipEnd::Loop);
+        assert_eq!(clip_end(AnimationId::DEATH, false), ClipEnd::Hold);
+        assert_eq!(clip_end(AnimationId::DEATH, true), ClipEnd::Hold);
+    }
+
+    // [PRES-010] The call reaches the body's driver, in the frame it spawned in, and the latest counts.
+    #[test]
+    fn a_request_reaches_a_root_spawned_the_same_frame() {
+        let mut world = world();
+        let handle = ModelHandle(1);
+        let root = spawn(&mut world, handle, creature());
+        world
+            .run_system_once(move |mut commands: Commands, models: Res<Models>| {
+                models.play_animation(&mut commands, handle, AnimationId::ATTACK_1H, false);
+                models.play_animation(&mut commands, handle, AnimationId::DEATH, false);
+            })
+            .unwrap();
+        let mut driver = *world.get::<ClipDriver>(root).unwrap();
+        let held = driver.step(false, Some);
+        assert_eq!(held.map(|arm| (arm.id, arm.repeat)), Some((1, false)));
+        assert_eq!(driver.step(true, Some), None);
+    }
+
     // A stale handle does nothing rather than panic (the port's rule).
     #[test]
     fn a_stale_handle_is_ignored() {
@@ -418,6 +476,7 @@ mod tests {
         world.resource_mut::<Models>().set_pose(handle, pose(), 1.0);
         world
             .run_system_once(move |mut commands: Commands, mut models: ResMut<Models>| {
+                models.play_animation(&mut commands, handle, AnimationId::DEATH, false);
                 models.set_visible(&mut commands, handle, false);
                 models.despawn(&mut commands, handle);
             })

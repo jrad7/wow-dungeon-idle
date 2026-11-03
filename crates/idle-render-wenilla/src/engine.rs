@@ -207,6 +207,13 @@ fn apply_requests(
                 pose,
                 tween_secs,
             } => work.models.set_pose(handle, pose, tween_secs),
+            Request::PlayAnimation {
+                handle,
+                anim,
+                looped,
+            } => work
+                .models
+                .play_animation(&mut work.commands, handle, anim, looped),
             Request::SetVisible { handle, visible } => {
                 work.models.set_visible(&mut work.commands, handle, visible);
             }

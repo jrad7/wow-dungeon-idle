@@ -38,6 +38,11 @@ pub(crate) enum Request {
         pose: Pose,
         tween_secs: f32,
     },
+    PlayAnimation {
+        handle: ModelHandle,
+        anim: AnimationId,
+        looped: bool,
+    },
     SetVisible {
         handle: ModelHandle,
         visible: bool,
@@ -152,7 +157,17 @@ impl ModelRenderer for WenillaRenderer {
         }
     }
 
-    fn play_animation(&mut self, _h: ModelHandle, _anim: AnimationId, _looped: bool) {}
+    /// Waits for a model still loading, where only the latest call counts. A clip the model does
+    /// not have plays Stand, and a capsule stands still, which is the degrade (`[PRES-013]`).
+    fn play_animation(&mut self, h: ModelHandle, anim: AnimationId, looped: bool) {
+        if self.is_live(h) {
+            self.request(Request::PlayAnimation {
+                handle: h,
+                anim,
+                looped,
+            });
+        }
+    }
 
     fn set_visible(&mut self, h: ModelHandle, visible: bool) {
         if self.is_live(h) {
@@ -313,6 +328,7 @@ mod tests {
         lock(&renderer.shared).requests.clear();
         renderer.despawn(model);
         renderer.set_pose(model, FEET, 1.0);
+        renderer.play_animation(model, AnimationId::DEATH, false);
         renderer.set_visible(model, false);
         assert!(lock(&renderer.shared).requests.is_empty());
         assert_eq!(renderer.anchor(model, Socket::Feet), [0.0; 3]);
@@ -326,6 +342,7 @@ mod tests {
         lock(&renderer.shared).requests.clear();
         renderer.set_pose(model, FEET, 1.5);
         renderer.set_visible(model, false);
+        renderer.play_animation(model, AnimationId::ATTACK_1H, true);
         let requests = std::mem::take(&mut lock(&renderer.shared).requests);
         assert!(matches!(
             requests[0],
@@ -334,6 +351,14 @@ mod tests {
         assert!(matches!(
             requests[1],
             Request::SetVisible { visible: false, .. }
+        ));
+        assert!(matches!(
+            requests[2],
+            Request::PlayAnimation {
+                anim: AnimationId::ATTACK_1H,
+                looped: true,
+                ..
+            }
         ));
     }
 

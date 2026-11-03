@@ -16,8 +16,7 @@ const FALL_SECS: f32 = 0.6;
 /// How much floor shows around everything it covers, and its size before it covers anything.
 const FLOOR_MARGIN: f32 = 20.0;
 
-/// `[PRES-011]`'s tween families. An id the port does not name draws as `Idle`, and
-/// `3.2.4`'s table is what adds the rest.
+/// `[PRES-011]`'s tween families. Stand, Walk and any id outside the port's table draw as `Idle`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Family {
     Idle,
@@ -31,8 +30,16 @@ pub(crate) enum Family {
 impl Family {
     pub(crate) fn of(anim: AnimationId) -> Self {
         match anim {
-            AnimationId::ATTACK_1H => Self::Lunge,
-            AnimationId::SPELL_CAST_DIRECTED => Self::Glow,
+            AnimationId::ATTACK_UNARMED
+            | AnimationId::ATTACK_1H
+            | AnimationId::ATTACK_2H
+            | AnimationId::ATTACK_2HL
+            | AnimationId::ATTACK_BOW
+            | AnimationId::ATTACK_RIFLE => Self::Lunge,
+            AnimationId::READY_SPELL_DIRECTED
+            | AnimationId::READY_SPELL_OMNI
+            | AnimationId::SPELL_CAST_DIRECTED
+            | AnimationId::SPELL_CAST_OMNI => Self::Glow,
             AnimationId::COMBAT_WOUND => Self::Flinch,
             AnimationId::DEATH => Self::Fall,
             AnimationId::RISE => Self::Rise,
@@ -326,10 +333,29 @@ mod tests {
     // [PRES-013] An id the port does not name draws as a Stand and never panics.
     #[test]
     fn an_unknown_animation_stands() {
-        let mut motion = played(AnimationId(4), false);
+        let mut motion = played(AnimationId(200), false);
         motion.tick(1.0);
         assert_eq!(motion.look().pos, AT.pos);
         assert_eq!(motion.anim, AnimationId::STAND);
+    }
+
+    // [PRES-011] Every row of the port's table has its family; only Stand and Walk are still.
+    #[test]
+    fn the_port_table_draws_in_its_families() {
+        let still = [AnimationId::STAND, AnimationId::WALK];
+        for (anim, name) in AnimationId::TABLE {
+            let family = Family::of(anim);
+            let wanted = match name {
+                _ if still.contains(&anim) => Family::Idle,
+                "Death" => Family::Fall,
+                "Rise" => Family::Rise,
+                "CombatWound" => Family::Flinch,
+                _ if name.starts_with("Attack") => Family::Lunge,
+                _ if name.contains("Spell") => Family::Glow,
+                _ => panic!("{name} has no family"),
+            };
+            assert_eq!(family, wanted, "{name}");
+        }
     }
 
     // [PRES-013] A broken frame time moves nothing.

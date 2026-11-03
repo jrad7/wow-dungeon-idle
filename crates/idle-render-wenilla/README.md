@@ -31,7 +31,7 @@ Phase 3 scene (`examples/spike.rs`).
 | `spawn` of a `Character` | A blue capsule, reported ready | 3.2.5 |
 | `set_pose`, `set_visible`, `despawn` | Real. A tween runs on the real clock and turns the short way round | 3.2.3 |
 | `anchor` | Real: an attachment's live bone (right hand 1, helm 11, chest 15), else from the model's box; feet are the root. As of the last frame, tween and bones included. A stale handle answers the origin | 3.2.3 |
-| `play_animation` | Does nothing | 3.2.4 |
+| `play_animation` | Real for a `Creature`, through `benilla-units`' `ClipDriver`, by `AnimationData` id and over the clip's authored cross-fade: a loop runs until the next call, a one-shot returns to Stand, Death holds its last frame. The id goes through the model's own substitutes, and one with no clip plays Stand. A call for a model still loading waits, and the latest wins. Not done: variation rolls and replay counts (the head variation plays, once), locomotion blending, masks. A capsule stands still, a degrade (`[PRES-013]`) | 3.2.4 |
 | `icon`, `class_portrait`, `spawn_spell_visual`, `attach_aura_visual`, `stop_fx` | Valid handle, nothing else | 3.2.6 |
 | `diagnostics` | `interiors`, `models` and `assets_failed` only | 3.2.6 |
 | `name`, `poll_events` | Real | 3.2.1 |

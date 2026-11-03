@@ -46,7 +46,7 @@ clippy:
 # docs/DEVELOPMENT.md §10, and neither a GPU nor client data ([TEST-072]).
 check-wenilla:
     cargo clippy -p idle-render-wenilla --all-targets -- -D warnings
-    cargo test -p idle-render-wenilla
+    cargo test -p idle-render-wenilla -p benilla-units
 
 # Prove the sim/content lint fences fire ([ARCH-020]-[ARCH-022], [ARCH-060],
 # [ARCH-061]): every probe in tests/lint-fence/ is linted inside a throwaway

@@ -10,7 +10,10 @@
 //! runs that long, lists every engine system that wanted a resource only a game supplies, and fails
 //! if there was one; `--also ID,ID` stands those creature display ids behind the enemies;
 //! `--camera chase` drops the path's authored cameras, so the chase camera walks all of it and may
-//! cross a wall at the bends they were authored for. Run directly on WSL rather than through
+//! cross a wall at the bends they were authored for; `--fight-secs SECS` keeps a `--shot-every`
+//! series going that long into the fight; `--log-bones SECS` prints, that often during the fight,
+//! each staged model's head height above its feet and its right hand's reach from them, in yards,
+//! which is the port's `anchor` reading the live bones. Run directly on WSL rather than through
 //! `just`, a window needs `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`.
 
 use std::collections::BTreeSet;
@@ -23,7 +26,9 @@ use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::time::Real;
 use bevy::window::WindowResolution;
-use idle_render::{CharacterVisual, DisplayId, Pose, Renderer, ScenePhase, SceneSetup, SpikeScene};
+use idle_render::{
+    CharacterVisual, DisplayId, Pose, Renderer, ScenePhase, SceneSetup, Socket, SpikeScene,
+};
 
 /// Seconds between asking for the screenshot and exiting, so it reaches the disk.
 const SECS_TO_SAVE: f32 = 2.0;
@@ -64,6 +69,10 @@ struct Options {
     also: Vec<u32>,
     /// `--camera chase`: walk with no authored cameras.
     chase_only: bool,
+    /// How far into the fight a `--shot-every` series runs.
+    fight_secs: f32,
+    /// How often to print the staged models' bones.
+    log_bones: Option<f32>,
 }
 
 #[derive(Resource, Default)]
@@ -78,6 +87,8 @@ struct Progress {
     shots: u32,
     /// When a `--shot-every` series saw the fight start.
     fighting_at: Option<f32>,
+    /// When the bones were last printed.
+    bones_at: Option<f32>,
 }
 
 fn options() -> Options {
@@ -105,6 +116,8 @@ fn options() -> Options {
                 options.also = value.split(',').filter_map(|id| id.parse().ok()).collect();
             }
             "--camera" if value == "chase" => options.chase_only = true,
+            "--fight-secs" => options.fight_secs = value.parse().unwrap_or(0.0),
+            "--log-bones" => options.log_bones = value.parse().ok().filter(|secs| *secs > 0.0),
             other => println!("spike: ignoring {other} {value}"),
         }
     }
@@ -112,11 +125,31 @@ fn options() -> Options {
 }
 
 impl Progress {
-    /// Whether the last shot of a series has had time to reach the disk.
-    fn fighting_shots_done(&mut self, now: f32) -> bool {
+    /// Whether the fight has run as long as asked and the last shot has had time to reach the disk.
+    fn fighting_shots_done(&mut self, now: f32, fight_secs: f32) -> bool {
         let since = *self.fighting_at.get_or_insert(now);
-        now >= since + SECS_TO_SAVE
+        now >= since + fight_secs.max(0.0) + SECS_TO_SAVE
     }
+}
+
+/// `--log-bones`: one line per interval, seconds into the fight, then head height and hand reach for
+/// each staged model, party first.
+fn log_bones(spike: &Spike, every: f32, now: f32, progress: &mut Progress) {
+    let models = spike.scene.models();
+    if models.is_empty() || progress.bones_at.is_some_and(|at| now < at + every) {
+        return;
+    }
+    progress.bones_at = Some(now);
+    let since = *progress.fighting_at.get_or_insert(now);
+    let mut line = format!("spike: bones {:6.2}", now - since);
+    for model in models {
+        let feet = spike.renderer.anchor(*model, Socket::Feet);
+        let head = spike.renderer.anchor(*model, Socket::Head);
+        let hand = spike.renderer.anchor(*model, Socket::HandR);
+        let reach = (hand[0] - feet[0]).hypot(hand[1] - feet[1]);
+        line.push_str(&format!(" {:5.2}/{:4.2}", head[2] - feet[2], reach));
+    }
+    println!("{line}");
 }
 
 fn numbered(path: &Path, n: u32) -> PathBuf {
@@ -244,6 +277,10 @@ fn finish(
         }
     }
 
+    if let Some(every) = options.log_bones {
+        log_bones(&spike, every, now, &mut progress);
+    }
+
     if let (Some(path), Some(up_at)) = (&options.shot, progress.up_at) {
         let due = match (options.shot_every, progress.shot_at) {
             (Some(every), Some(last)) => now >= last + every,
@@ -265,7 +302,9 @@ fn finish(
 
     let shot_done = match options.shot_every {
         // One more of the fight, then out.
-        Some(_) => phase == ScenePhase::Fighting && progress.fighting_shots_done(now),
+        Some(_) => {
+            phase == ScenePhase::Fighting && progress.fighting_shots_done(now, options.fight_secs)
+        }
         None => progress.shot_at.is_some_and(|at| now >= at + SECS_TO_SAVE),
     };
     let frames_done = options
