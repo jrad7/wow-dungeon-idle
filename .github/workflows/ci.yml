@@ -10,11 +10,19 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  # A stack trace is worth little here and debug info is most of `target/`.
+  CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
   ci:
     runs-on: ubuntu-latest
     steps:
+      # `just check-wenilla` takes `target/` to about 14 GB, more than a hosted runner has free.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
       - uses: actions/checkout@v4
       - name: Install pinned toolchain
         run: rustup show active-toolchain || rustup toolchain install
