@@ -1,15 +1,18 @@
-//! The port's models on the engine. `benilla-units` builds a creature's body on a root this owns;
-//! this moves the root, reports how the build went and stands a capsule in for a failure.
-//!
-//! A player character is a capsule until task 3.2.5, which is no failure, so it reports ready.
+//! The port's models on the engine. `benilla-units` builds a creature's or a character's body on a
+//! root this owns; this moves the root, reports how the build went and stands a capsule in for a
+//! failure.
 
 use std::collections::BTreeMap;
 
 use benilla_assets::coords::{bevy_to_wow, wow_to_bevy};
-use benilla_units::{BodyFacts, BodyState, ClipDriver, ClipEnd, UnitBody, attachment_point};
+use benilla_units::{
+    BodyFacts, BodyState, CharacterDials, ClipDriver, ClipEnd, UnitBody, attachment_point,
+};
 use benilla_world::rig_anim::RigPose;
 use bevy::prelude::*;
-use idle_render::{AnimationId, CharacterVisual, DisplayId, ModelHandle, Pose, RenderEvent};
+use idle_render::{
+    AnimationId, Appearance, CharacterVisual, ChrRaceId, DisplayId, ModelHandle, Pose, RenderEvent,
+};
 
 use crate::models::{DEFAULT_HEIGHT, PoseTween, Sockets};
 use crate::port::{Shared, lock};
@@ -19,10 +22,8 @@ const ATTACH_HAND_R: u16 = 1;
 const ATTACH_HEAD: u16 = 11;
 const ATTACH_CHEST: u16 = 15;
 
-/// A character stands in as blue, a creature that failed as red: both unlit, so they read in any
-/// light (`[PRES-013]`).
+/// A model that failed stands in as red: unlit, so it reads in any light (`[PRES-013]`).
 const CAPSULE_RADIUS: f32 = 0.4;
-const CAPSULE_CHARACTER: Color = Color::srgb(0.25, 0.45, 0.85);
 const CAPSULE_FAILED: Color = Color::srgb(0.85, 0.2, 0.2);
 
 /// A live model.
@@ -57,10 +58,23 @@ fn clip_end(anim: AnimationId, looped: bool) -> ClipEnd {
     }
 }
 
+/// The port's looks in the engine's terms. A race past a byte has no body, so it fails as any
+/// unknown race does, and the capsule stands in. `facial_feature` is the facial hair dial.
+fn dials(race: ChrRaceId, appearance: Appearance) -> CharacterDials {
+    CharacterDials {
+        race: u8::try_from(race.0).unwrap_or(0),
+        sex: appearance.gender,
+        skin: appearance.skin,
+        face: appearance.face,
+        hair_style: appearance.hair_style,
+        hair_color: appearance.hair_color,
+        facial_hair: appearance.facial_feature,
+    }
+}
+
 fn stand_capsule(
     commands: &mut Commands,
     root: Entity,
-    colour: Color,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) {
@@ -68,7 +82,7 @@ fn stand_capsule(
     commands.spawn((
         Mesh3d(meshes.add(Capsule3d::new(CAPSULE_RADIUS, half_length * 2.0))),
         MeshMaterial3d(materials.add(StandardMaterial {
-            base_color: colour,
+            base_color: CAPSULE_FAILED,
             unlit: true,
             ..default()
         })),
@@ -85,22 +99,16 @@ impl Models {
         handle: ModelHandle,
         visual: &CharacterVisual,
         pose: Pose,
-        meshes: &mut Assets<Mesh>,
-        materials: &mut Assets<StandardMaterial>,
     ) {
         let transform =
             Transform::from_translation(pose_translation(pose)).with_rotation(pose_rotation(pose));
         let root = commands.spawn((transform, Visibility::default())).id();
-        let creature = match visual {
-            CharacterVisual::Creature(DisplayId(display)) => Some(*display),
-            CharacterVisual::Character { .. } => None,
-        };
-        match creature {
-            Some(display) => {
-                commands.entity(root).insert(UnitBody::creature(display));
-            }
-            None => stand_capsule(commands, root, CAPSULE_CHARACTER, meshes, materials),
-        }
+        commands.entity(root).insert(match visual {
+            CharacterVisual::Creature(DisplayId(display)) => UnitBody::creature(*display),
+            CharacterVisual::Character {
+                race, appearance, ..
+            } => UnitBody::character(dials(*race, *appearance)),
+        });
         self.0.insert(
             handle,
             Slot {
@@ -193,6 +201,7 @@ fn settle(
 ) {
     match state {
         Some(BodyState::Loading) => {}
+        // Every root has a body. One gone from the world has nothing left to wait for.
         None | Some(BodyState::Ready(_)) => {
             slot.settled = true;
             shared.events.push(RenderEvent::ModelReady(handle));
@@ -204,7 +213,7 @@ fn settle(
             shared
                 .events
                 .push(RenderEvent::AssetFailed { path: path.clone() });
-            stand_capsule(commands, slot.root, CAPSULE_FAILED, meshes, materials);
+            stand_capsule(commands, slot.root, meshes, materials);
             // A capsule is in yards, whatever the display wanted.
             commands
                 .entity(slot.root)
@@ -289,21 +298,9 @@ mod tests {
 
     fn spawn(world: &mut World, handle: ModelHandle, visual: CharacterVisual) -> Entity {
         world
-            .run_system_once(
-                move |mut commands: Commands,
-                      mut models: ResMut<Models>,
-                      mut meshes: ResMut<Assets<Mesh>>,
-                      mut materials: ResMut<Assets<StandardMaterial>>| {
-                    models.spawn(
-                        &mut commands,
-                        handle,
-                        &visual,
-                        pose(),
-                        &mut meshes,
-                        &mut materials,
-                    );
-                },
-            )
+            .run_system_once(move |mut commands: Commands, mut models: ResMut<Models>| {
+                models.spawn(&mut commands, handle, &visual, pose());
+            })
             .unwrap();
         world.resource::<Models>().0[&handle].root
     }
@@ -377,26 +374,60 @@ mod tests {
         assert_eq!(link.models[&handle].get(Socket::Feet), pose().pos);
     }
 
-    // Until task 3.2.5 a character is a capsule, which is no failure.
+    // [PRES-031] A character is a body like a creature's: it says nothing until it is dressed, and
+    // its sockets answer from its pose meanwhile.
     #[test]
-    fn a_character_stands_as_a_capsule_and_is_ready() {
+    fn a_character_gets_a_body_and_waits_for_it() {
         let mut world = world();
         let handle = ModelHandle(1);
         let root = spawn(
             &mut world,
             handle,
             CharacterVisual::Character {
-                race: idle_render::ChrRaceId(1),
+                race: ChrRaceId(1),
                 class: idle_render::ClassRef("class:warrior".to_owned()),
-                appearance: idle_render::Appearance::default(),
+                appearance: Appearance::default(),
                 visuals: idle_render::EquipmentVisuals::default(),
             },
         );
         world.run_system_once(drive_models).unwrap();
-        assert_eq!(events(&world), [RenderEvent::ModelReady(handle)]);
-        assert!(world.get::<Children>(root).is_some());
+        assert_eq!(events(&world), []);
+        assert!(world.get::<UnitBody>(root).is_some());
+        assert!(world.get::<Children>(root).is_none());
         let link = lock(&world.resource::<Link>().0);
         assert_eq!(link.models[&handle].get(Socket::Feet), pose().pos);
+    }
+
+    // [PRES-031] Field by field, gender as the sex and facial_feature as the facial hair.
+    #[test]
+    fn the_ports_looks_become_the_engines_dials() {
+        let looks = Appearance {
+            gender: 1,
+            skin: 2,
+            face: 3,
+            hair_style: 4,
+            hair_color: 5,
+            facial_feature: 6,
+        };
+        let dials = dials(ChrRaceId(7), looks);
+        assert_eq!(
+            dials,
+            CharacterDials {
+                race: 7,
+                sex: 1,
+                skin: 2,
+                face: 3,
+                hair_style: 4,
+                hair_color: 5,
+                facial_hair: 6,
+            }
+        );
+    }
+
+    // [PRES-013] A race no client has must not wrap round to one it does.
+    #[test]
+    fn a_race_past_a_byte_has_no_body() {
+        assert_eq!(dials(ChrRaceId(257), Appearance::default()).race, 0);
     }
 
     // [PRES-010] A tween reaches the root on the real clock, with no GPU.

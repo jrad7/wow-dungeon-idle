@@ -452,7 +452,7 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 [[package]]
 name = "benilla-adt"
 version = "0.3.0"
-source = "git+https://github.com/jrad7/wenilla?rev=e0520afb1c555ca48ba3300cb843314a1d9ce716#e0520afb1c555ca48ba3300cb843314a1d9ce716"
+source = "git+file:///home/jared/wow-dungeon-idle/wenilla?rev=be544d2b7e0872cc4e097f83d7d40300e67794f7#be544d2b7e0872cc4e097f83d7d40300e67794f7"
 dependencies = [
  "benilla-bytes",
 ]
@@ -460,7 +460,7 @@ dependencies = [
 [[package]]
 name = "benilla-assets"
 version = "0.3.0"
-source = "git+https://github.com/jrad7/wenilla?rev=e0520afb1c555ca48ba3300cb843314a1d9ce716#e0520afb1c555ca48ba3300cb843314a1d9ce716"
+source = "git+file:///home/jared/wow-dungeon-idle/wenilla?rev=be544d2b7e0872cc4e097f83d7d40300e67794f7#be544d2b7e0872cc4e097f83d7d40300e67794f7"
 dependencies = [
  "anyhow",
  "benilla-formats",
@@ -477,7 +477,7 @@ dependencies = [
 [[package]]
 name = "benilla-blp"
 version = "0.3.0"
-source = "git+https://github.com/jrad7/wenilla?rev=e0520afb1c555ca48ba3300cb843314a1d9ce716#e0520afb1c555ca48ba3300cb843314a1d9ce716"
+source = "git+file:///home/jared/wow-dungeon-idle/wenilla?rev=be544d2b7e0872cc4e097f83d7d40300e67794f7#be544d2b7e0872cc4e097f83d7d40300e67794f7"
 dependencies = [
  "benilla-bytes",
  "texpresso",
@@ -486,12 +486,12 @@ dependencies = [
 [[package]]
 name = "benilla-bytes"
 version = "0.3.0"
-source = "git+https://github.com/jrad7/wenilla?rev=e0520afb1c555ca48ba3300cb843314a1d9ce716#e0520afb1c555ca48ba3300cb843314a1d9ce716"
+source = "git+file:///home/jared/wow-dungeon-idle/wenilla?rev=be544d2b7e0872cc4e097f83d7d40300e67794f7#be544d2b7e0872cc4e097f83d7d40300e67794f7"
 
 [[package]]
 name = "benilla-dbc"
 version = "0.3.0"
-source = "git+https://github.com/jrad7/wenilla?rev=e0520afb1c555ca48ba3300cb843314a1d9ce716#e0520afb1c555ca48ba3300cb843314a1d9ce716"
+source = "git+file:///home/jared/wow-dungeon-idle/wenilla?rev=be544d2b7e0872cc4e097f83d7d40300e67794f7#be544d2b7e0872cc4e097f83d7d40300e67794f7"
 dependencies = [
  "benilla-bytes",
 ]
@@ -499,7 +499,7 @@ dependencies = [
 [[package]]
 name = "benilla-formats"
 version = "0.3.0"
-source = "git+https://github.com/jrad7/wenilla?rev=e0520afb1c555ca48ba3300cb843314a1d9ce716#e0520afb1c555ca48ba3300cb843314a1d9ce716"
+source = "git+file:///home/jared/wow-dungeon-idle/wenilla?rev=be544d2b7e0872cc4e097f83d7d40300e67794f7#be544d2b7e0872cc4e097f83d7d40300e67794f7"
 dependencies = [
  "anyhow",
  "benilla-adt",
@@ -521,7 +521,7 @@ dependencies = [
 [[package]]
 name = "benilla-m2"
 version = "0.3.0"
-source = "git+https://github.com/jrad7/wenilla?rev=e0520afb1c555ca48ba3300cb843314a1d9ce716#e0520afb1c555ca48ba3300cb843314a1d9ce716"
+source = "git+file:///home/jared/wow-dungeon-idle/wenilla?rev=be544d2b7e0872cc4e097f83d7d40300e67794f7#be544d2b7e0872cc4e097f83d7d40300e67794f7"
 dependencies = [
  "benilla-bytes",
 ]
@@ -529,7 +529,7 @@ dependencies = [
 [[package]]
 name = "benilla-mpq"
 version = "0.3.0"
-source = "git+https://github.com/jrad7/wenilla?rev=e0520afb1c555ca48ba3300cb843314a1d9ce716#e0520afb1c555ca48ba3300cb843314a1d9ce716"
+source = "git+file:///home/jared/wow-dungeon-idle/wenilla?rev=be544d2b7e0872cc4e097f83d7d40300e67794f7#be544d2b7e0872cc4e097f83d7d40300e67794f7"
 dependencies = [
  "benilla-bytes",
  "flate2",
@@ -538,7 +538,7 @@ dependencies = [
 [[package]]
 name = "benilla-units"
 version = "0.3.0"
-source = "git+https://github.com/jrad7/wenilla?rev=e0520afb1c555ca48ba3300cb843314a1d9ce716#e0520afb1c555ca48ba3300cb843314a1d9ce716"
+source = "git+file:///home/jared/wow-dungeon-idle/wenilla?rev=be544d2b7e0872cc4e097f83d7d40300e67794f7#be544d2b7e0872cc4e097f83d7d40300e67794f7"
 dependencies = [
  "anyhow",
  "benilla-assets",
@@ -550,12 +550,12 @@ dependencies = [
 [[package]]
 name = "benilla-wdt"
 version = "0.3.0"
-source = "git+https://github.com/jrad7/wenilla?rev=e0520afb1c555ca48ba3300cb843314a1d9ce716#e0520afb1c555ca48ba3300cb843314a1d9ce716"
+source = "git+file:///home/jared/wow-dungeon-idle/wenilla?rev=be544d2b7e0872cc4e097f83d7d40300e67794f7#be544d2b7e0872cc4e097f83d7d40300e67794f7"
 
 [[package]]
 name = "benilla-wmo"
 version = "0.3.0"
-source = "git+https://github.com/jrad7/wenilla?rev=e0520afb1c555ca48ba3300cb843314a1d9ce716#e0520afb1c555ca48ba3300cb843314a1d9ce716"
+source = "git+file:///home/jared/wow-dungeon-idle/wenilla?rev=be544d2b7e0872cc4e097f83d7d40300e67794f7#be544d2b7e0872cc4e097f83d7d40300e67794f7"
 dependencies = [
  "benilla-bytes",
 ]
@@ -563,7 +563,7 @@ dependencies = [
 [[package]]
 name = "benilla-world"
 version = "0.3.0"
-source = "git+https://github.com/jrad7/wenilla?rev=e0520afb1c555ca48ba3300cb843314a1d9ce716#e0520afb1c555ca48ba3300cb843314a1d9ce716"
+source = "git+file:///home/jared/wow-dungeon-idle/wenilla?rev=be544d2b7e0872cc4e097f83d7d40300e67794f7#be544d2b7e0872cc4e097f83d7d40300e67794f7"
 dependencies = [
  "avian3d",
  "benilla-assets",
@@ -6420,7 +6420,7 @@ dependencies = [
 [[package]]
 name = "wgpu-hal"
 version = "27.0.4"
-source = "git+https://github.com/jrad7/wenilla?rev=e0520afb1c555ca48ba3300cb843314a1d9ce716#e0520afb1c555ca48ba3300cb843314a1d9ce716"
+source = "git+file:///home/jared/wow-dungeon-idle/wenilla?rev=be544d2b7e0872cc4e097f83d7d40300e67794f7#be544d2b7e0872cc4e097f83d7d40300e67794f7"
 dependencies = [
  "android_system_properties",
  "arrayvec",

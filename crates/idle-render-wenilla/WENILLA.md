@@ -13,9 +13,9 @@ repository outside this one, and it reads the client at run time.
 | Parent | [Arnesen/wenilla](https://github.com/Arnesen/wenilla), itself a fork of [samwhosung/benilla](https://github.com/samwhosung/benilla) |
 | Branch | `idle` |
 | Base revision | `ba8ab06dab11e3dc72e4ff0391dcff15211cf8de` (`Arnesen/wenilla` `main`, committed 2026-11-02) |
-| Current pin | `e0520afb1c555ca48ba3300cb843314a1d9ce716` |
+| Current pin | `be544d2b7e0872cc4e097f83d7d40300e67794f7` |
 | Local clone | `~/wow-dungeon-idle/wenilla`, with `idle` checked out |
-| Pushed | Yes, `idle` at the current pin, 2026-11-03. `Cargo.toml` and `deny.toml` name the GitHub source |
+| Pushed | **No.** GitHub's `idle` is at `e0520af`. `Cargo.toml` and `deny.toml` name the local clone through `file://` until the owner approves a push, so this repository builds on this machine only |
 | Licence | `MIT OR Apache-2.0` (workspace `Cargo.toml`) |
 
 The base is the head of `main` on the day the fork was made, and the revision Phase 3's plan
@@ -52,10 +52,14 @@ the verdict (3.5.1) weighs it.
 | Carry | Kind | Added by | Why |
 |---|---|---|---|
 | `benilla_formats::set_data_dir` (`install.rs`: 13 lines added; `lib.rs`: the `pub use` rewrapped, 2 lines; a new test file) | Upstream edit, additive | 3.2.1 | The engine finds the client only through `$WOW_DATA` or a folder beside the binary, and our configuration is `--data` or `IDLE_DATA`. It fixes the install for the process and ends the search |
-| `crates/benilla-units`: 1101 lines, plus 11 in `Cargo.lock`. Display id to body: plain creatures and baked humanoid NPCs, idle, indoor lighting, billboard cards. Its README lists what `benilla-app` has that it does not | New crate | 3.2.3 | Unit code is private to `benilla-app` and tied to `NetEntity`. This one uses only the engine's public API and edits no upstream line |
+| `crates/benilla-units`: 1101 lines at 3.2.4, plus 11 in `Cargo.lock`. Display id to body: plain creatures and baked humanoid NPCs, idle, indoor lighting, billboard cards. Its README lists what `benilla-app` has that it does not | New crate | 3.2.3 | Unit code is private to `benilla-app` and tied to `NetEntity`. This one uses only the engine's public API and edits no upstream line |
 | `benilla-units`' `clips.rs` (287 of those lines, 148 before its tests), with no line added outside the crate | Part of the crate | 3.2.4 | The clip driver. `benilla-app`'s `creature_anim` is 23k lines and D1's hardest test: it took no engine edit, because `AnimationPlayer`, `ModelAnimations` and the `RigPose` evaluator were already public |
 
-Planned for `benilla-units`: skin composite, equipment and spell visuals. No game
+| `benilla-units`' `composite.rs` and `CharacterDials`, with no line added outside the crate | Part of the crate | 3.2.5 | A player's body and skin. `composite.rs` is taken from `benilla-app`'s `entities/skin_composite.rs`, less its forced lane, guild emblems and distance sweep; the plan and the blits were already public in `benilla-formats` |
+
+**Total at the current pin, against the base (task 3.2.5):** 1698 lines added and 2 removed across 12 files. `crates/benilla-units` is 1651 of them, tests included, and `Cargo.lock` 11. The 2 removed are the one `pub use` rewrapped in `benilla-formats`, which with `set_data_dir` and its test (36 lines added) is the only upstream file touched. Nothing in `benilla-app`.
+
+Planned for `benilla-units`: equipment and spell visuals. No game
 code goes in the fork, and `benilla-app` stays untouched.
 
 Measure the carry with:

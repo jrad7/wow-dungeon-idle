@@ -148,8 +148,6 @@ fn fov_zoom(fov_deg: f32, aspect: f32) -> f32 {
 struct ModelWork<'w, 's> {
     commands: Commands<'w, 's>,
     models: ResMut<'w, Models>,
-    meshes: ResMut<'w, Assets<Mesh>>,
-    materials: ResMut<'w, Assets<StandardMaterial>>,
 }
 
 fn apply_requests(
@@ -194,14 +192,7 @@ fn apply_requests(
                 handle,
                 visual,
                 pose,
-            } => work.models.spawn(
-                &mut work.commands,
-                handle,
-                &visual,
-                pose,
-                &mut work.meshes,
-                &mut work.materials,
-            ),
+            } => work.models.spawn(&mut work.commands, handle, &visual, pose),
             Request::SetPose {
                 handle,
                 pose,

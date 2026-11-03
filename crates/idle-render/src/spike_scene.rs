@@ -103,21 +103,39 @@ impl SceneSetup {
             stage_at,
             walk_secs: 60.0,
             party: [
-                hero("Tank", 1, "class:warrior", 0, AnimationId::ATTACK_1H),
-                hero("Melee", 4, "class:rogue", 1, AnimationId::ATTACK_1H),
+                hero(
+                    "Tank",
+                    1,
+                    "class:warrior",
+                    looks(0, 2, 3, 4, 2, 2),
+                    AnimationId::ATTACK_1H,
+                ),
+                hero(
+                    "Melee",
+                    4,
+                    "class:rogue",
+                    looks(1, 3, 2, 3, 4, 0),
+                    AnimationId::ATTACK_1H,
+                ),
                 hero(
                     "Healer",
                     3,
                     "class:priest",
-                    1,
+                    looks(1, 1, 4, 6, 5, 0),
                     AnimationId::SPELL_CAST_DIRECTED,
                 ),
-                hero("Mage", 7, "class:mage", 0, AnimationId::SPELL_CAST_DIRECTED),
+                hero(
+                    "Mage",
+                    7,
+                    "class:mage",
+                    looks(0, 1, 3, 2, 6, 3),
+                    AnimationId::SPELL_CAST_DIRECTED,
+                ),
                 hero(
                     "Warlock",
                     1,
                     "class:warlock",
-                    1,
+                    looks(1, 4, 5, 7, 7, 2),
                     AnimationId::SPELL_CAST_DIRECTED,
                 ),
             ],
@@ -130,16 +148,38 @@ impl SceneSetup {
     }
 }
 
-fn hero(nameplate: &str, race: u32, class: &str, gender: u8, attack: AnimationId) -> SceneUnit {
+/// Dials inside the client's ranges for each hero's race and gender (task 3.2.5 read them).
+fn looks(
+    gender: u8,
+    skin: u8,
+    face: u8,
+    hair_style: u8,
+    hair_color: u8,
+    facial_feature: u8,
+) -> Appearance {
+    Appearance {
+        gender,
+        skin,
+        face,
+        hair_style,
+        hair_color,
+        facial_feature,
+    }
+}
+
+fn hero(
+    nameplate: &str,
+    race: u32,
+    class: &str,
+    appearance: Appearance,
+    attack: AnimationId,
+) -> SceneUnit {
     SceneUnit {
         nameplate: nameplate.to_owned(),
         visual: CharacterVisual::Character {
             race: ChrRaceId(race),
             class: ClassRef(class.to_owned()),
-            appearance: Appearance {
-                gender,
-                ..Appearance::default()
-            },
+            appearance,
             visuals: EquipmentVisuals::default(),
         },
         attack,

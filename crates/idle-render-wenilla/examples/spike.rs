@@ -13,7 +13,9 @@
 //! cross a wall at the bends they were authored for; `--fight-secs SECS` keeps a `--shot-every`
 //! series going that long into the fight; `--log-bones SECS` prints, that often during the fight,
 //! each staged model's head height above its feet and its right hand's reach from them, in yards,
-//! which is the port's `anchor` reading the live bones. Run directly on WSL rather than through
+//! which is the port's `anchor` reading the live bones; `--grid SECS` stands all 8 races × 2 genders
+//! in two rows behind the enemies once the fight starts, and that many seconds later prints how many
+//! failed, each named by a warning above it. Run directly on WSL rather than through
 //! `just`, a window needs `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`.
 
 use std::collections::BTreeSet;
@@ -27,7 +29,8 @@ use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::time::Real;
 use bevy::window::WindowResolution;
 use idle_render::{
-    CharacterVisual, DisplayId, Pose, Renderer, ScenePhase, SceneSetup, Socket, SpikeScene,
+    Appearance, CharacterVisual, ChrRaceId, ClassRef, DisplayId, EquipmentVisuals, Pose, Renderer,
+    ScenePhase, SceneSetup, Socket, SpikeScene,
 };
 
 /// Seconds between asking for the screenshot and exiting, so it reaches the disk.
@@ -35,6 +38,11 @@ const SECS_TO_SAVE: f32 = 2.0;
 /// Where `--also` stands its row: yards ahead of the arena origin, and between models.
 const ALSO_FORWARD: f32 = 7.0;
 const ALSO_SPACING: f32 = 3.0;
+/// `--grid`: yards ahead of the arena origin for each gender's row, and between models. `ChrRaces`
+/// ids 1 to 8 are the playable races.
+const GRID_FORWARD: [f32; 2] = [6.0, 9.0];
+const GRID_SPACING: f32 = 2.0;
+const GRID_RACES: u32 = 8;
 const DEFAULT_WINDOW: (u32, u32) = (1280, 720);
 
 /// Every distinct fault `--check` saw. A `static` because Bevy's error handler cannot capture.
@@ -73,6 +81,8 @@ struct Options {
     fight_secs: f32,
     /// How often to print the staged models' bones.
     log_bones: Option<f32>,
+    /// How long after standing the grid to report on it.
+    grid: Option<f32>,
 }
 
 #[derive(Resource, Default)]
@@ -89,6 +99,9 @@ struct Progress {
     fighting_at: Option<f32>,
     /// When the bones were last printed.
     bones_at: Option<f32>,
+    /// When the grid went up, and how many assets had failed by then.
+    grid_at: Option<(f32, u32)>,
+    grid_reported: bool,
 }
 
 fn options() -> Options {
@@ -118,6 +131,7 @@ fn options() -> Options {
             "--camera" if value == "chase" => options.chase_only = true,
             "--fight-secs" => options.fight_secs = value.parse().unwrap_or(0.0),
             "--log-bones" => options.log_bones = value.parse().ok().filter(|secs| *secs > 0.0),
+            "--grid" => options.grid = value.parse().ok().filter(|secs| *secs >= 0.0),
             other => println!("spike: ignoring {other} {value}"),
         }
     }
@@ -204,7 +218,7 @@ fn main() -> AppExit {
         })
         .add_systems(
             Update,
-            (advance_spike, spawn_also, finish)
+            (advance_spike, spawn_also, spawn_grid, finish)
                 .chain()
                 .before(WorldStage::Input),
         )
@@ -232,24 +246,86 @@ fn spawn_also(options: Res<Options>, mut spike: ResMut<Spike>, mut progress: Res
         return;
     }
     progress.also_spawned = true;
-    let setup = SceneSetup::deadmines();
-    let Some(origin) = setup.path.get(setup.stage_at) else {
+    let Some(origin) = arena_origin() else {
         return;
     };
-    let (sin, cos) = origin.yaw.sin_cos();
-    let count = options.also.len() as f32;
+    let count = options.also.len();
     for (i, display) in options.also.iter().enumerate() {
-        let left = (i as f32 - (count - 1.0) / 2.0) * ALSO_SPACING;
-        let pose = Pose {
-            pos: [
-                origin.pos[0] + ALSO_FORWARD * cos - left * sin,
-                origin.pos[1] + ALSO_FORWARD * sin + left * cos,
-                origin.pos[2],
-            ],
-            yaw: origin.yaw + std::f32::consts::PI,
-        };
+        let pose = row_pose(&origin, ALSO_FORWARD, ALSO_SPACING, i, count);
         let visual = CharacterVisual::Creature(DisplayId(*display));
         spike.renderer.spawn(&visual, "", pose);
+    }
+}
+
+/// The arena's centre, and the way the party faces.
+fn arena_origin() -> Option<Pose> {
+    let setup = SceneSetup::deadmines();
+    let waypoint = setup.path.get(setup.stage_at)?;
+    Some(Pose {
+        pos: waypoint.pos,
+        yaw: waypoint.yaw,
+    })
+}
+
+/// A place in a row across the arena, facing the party.
+fn row_pose(origin: &Pose, forward: f32, spacing: f32, i: usize, count: usize) -> Pose {
+    let (sin, cos) = origin.yaw.sin_cos();
+    let left = (i as f32 - (count as f32 - 1.0) / 2.0) * spacing;
+    Pose {
+        pos: [
+            origin.pos[0] + forward * cos - left * sin,
+            origin.pos[1] + forward * sin + left * cos,
+            origin.pos[2],
+        ],
+        yaw: origin.yaw + std::f32::consts::PI,
+    }
+}
+
+/// `--grid`: every playable race and gender, at each one's first dials.
+fn spawn_grid(
+    time: Res<Time<Real>>,
+    options: Res<Options>,
+    mut spike: ResMut<Spike>,
+    mut progress: ResMut<Progress>,
+) {
+    let Some(report_after) = options.grid else {
+        return;
+    };
+    if spike.scene.phase() != ScenePhase::Fighting {
+        return;
+    }
+    let now = time.elapsed_secs();
+    let Some((at, failed_before)) = progress.grid_at else {
+        let Some(origin) = arena_origin() else {
+            return;
+        };
+        let failed = spike.renderer.diagnostics().assets_failed;
+        progress.grid_at = Some((now, failed));
+        for (gender, forward) in GRID_FORWARD.into_iter().enumerate() {
+            for race in 1..=GRID_RACES {
+                let visual = CharacterVisual::Character {
+                    race: ChrRaceId(race),
+                    class: ClassRef("class:warrior".to_owned()),
+                    appearance: Appearance {
+                        gender: gender as u8,
+                        ..Appearance::default()
+                    },
+                    visuals: EquipmentVisuals::default(),
+                };
+                let i = (race - 1) as usize;
+                let pose = row_pose(&origin, forward, GRID_SPACING, i, GRID_RACES as usize);
+                spike.renderer.spawn(&visual, "", pose);
+            }
+        }
+        return;
+    };
+    if !progress.grid_reported && now >= at + report_after {
+        progress.grid_reported = true;
+        let diagnostics = spike.renderer.diagnostics();
+        println!(
+            "spike: grid {} of 16 failed after {report_after}s, {diagnostics:?}",
+            diagnostics.assets_failed - failed_before
+        );
     }
 }
 
