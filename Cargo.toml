@@ -1,9 +1,20 @@
 # Workspace layout and dependency direction: ../planning/specs/01-architecture.md §3–4.
-# Phase 1 built the pure-Rust crates; the Bevy crates (idle-render-stub,
-# idle-render-wenilla, idle-app) and the other tools/ join in Phases 3–4 ([ARCH-001]).
+# Phase 1 built the pure-Rust crates; the other Bevy crates (idle-render-stub, idle-app) and
+# tools/ join in Phases 3–4 ([ARCH-001]).
 [workspace]
 resolver = "3"
 members = [
+    "crates/idle-content",
+    "crates/idle-sim",
+    "crates/idle-render",
+    "crates/idle-render-wenilla",
+    "crates/idle-headless",
+    "tools/vmangos-export",
+]
+# Everything but the wenilla adapter, so a bare `cargo test` does not compile Bevy and the
+# engine. `--workspace` overrides this, so `just check` also excludes it by name; the adapter
+# is built by `just check-wenilla` (spec 12 §3.8, Phase 3 D3).
+default-members = [
     "crates/idle-content",
     "crates/idle-sim",
     "crates/idle-render",
@@ -21,3 +32,37 @@ publish = false
 idle-content = { path = "crates/idle-content" }
 idle-sim = { path = "crates/idle-sim" }
 idle-render = { path = "crates/idle-render" }
+# The fork's engine and nothing above it (Phase 3 D1). The rev here and in [patch.crates-io]
+# below move together: crates/idle-render-wenilla/WENILLA.md, "Moving the pin".
+benilla-world = { git = "https://github.com/jrad7/wenilla", rev = "ba8ab06dab11e3dc72e4ff0391dcff15211cf8de", default-features = false }
+# wenilla's list, feature for feature (its root Cargo.toml), or the lock holds two Bevys.
+bevy = { version = "0.18.1", default-features = false, features = [
+    "default_app",
+    "default_platform",
+    "2d_bevy_render",
+    "3d_bevy_render",
+    "ui_api",
+    "ui_bevy_render",
+    "scene",
+    "picking",
+] }
+
+# Cargo reads [patch] and [profile] only from the top-level workspace, so wenilla's do not reach
+# us. wgpu-hal 27.0.4, patched so a presentation stall past wgpu-core's 1 s frame timeout is waited
+# out and not turned into a lost device. Only the Bevy crates ever build it.
+[patch.crates-io]
+wgpu-hal = { git = "https://github.com/jrad7/wenilla", rev = "ba8ab06dab11e3dc72e4ff0391dcff15211cf8de" }
+
+# wenilla's dev settings, in a profile of their own so the dev profile the sim crates build under
+# stays as it was. For running the engine: `cargo build --profile wenilla -p idle-render-wenilla`.
+# Reasons as wenilla gives them: at opt-level 0, avian/parry collision drops a run to <1 fps and
+# Bevy's generic hot paths cost Stormwind its pinned 60 fps; most of a one-line rebuild is ThinLTO,
+# and with that off, one codegen unit keeps inlining across a dependency's units.
+[profile.wenilla]
+inherits = "dev"
+opt-level = 1
+lto = "off"
+
+[profile.wenilla.package."*"]
+opt-level = 3
+codegen-units = 1

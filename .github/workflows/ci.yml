@@ -23,6 +23,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      # `just check-wenilla` compiles Bevy (docs/DEVELOPMENT.md §10).
+      - name: Install system packages
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
       - uses: taiki-e/install-action@v2
         with:
           tool: just,cargo-deny

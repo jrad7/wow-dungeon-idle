@@ -1,0 +1,11 @@
+[package]
+name = "idle-render-wenilla"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+benilla-world.workspace = true
+bevy.workspace = true
+idle-render.workspace = true

@@ -5,10 +5,6 @@ import a `benilla-*` crate (`[ARCH-030]`, ADR-0006, Phase 3 decision D1). Nothin
 client and nothing from wenilla's `target/` is in git (`[ARCH-002]`): the fork is a separate
 repository outside this one, and it reads the client at run time.
 
-This crate has no `Cargo.toml` yet. Task 3.0.3 adds it and admits it to the workspace, and
-that task proves or corrects the "Patches and profiles" section below. Until then, nothing
-here has been built.
-
 ## The pin
 
 | | |
@@ -72,34 +68,55 @@ git diff --stat "$(git merge-base idle upstream/main)" idle -- crates \
 ## Patches and profiles we must repeat
 
 Cargo reads `[patch]` and `[profile]` only from the top-level workspace, so wenilla's do not
-reach us. Checked at the pin with `cargo tree -p benilla-world --no-default-features`
-(no build):
+reach us. Confirmed on our own lock (task 3.0.3):
 
-| wenilla's patch | In `benilla-world`'s graph? | What we do |
+| wenilla's patch | In our lock? | What we do |
 |---|---|---|
-| `wgpu-hal` (`third_party/wgpu-hal`, 27.0.4: a presentation stall past wgpu-core's 1 s frame timeout is waited out, not turned into a lost device) | Yes, under `wgpu` and `bevy_render` | Repeat it in our root `Cargo.toml`, from the fork's git source at the pin |
+| `wgpu-hal` (`third_party/wgpu-hal`, 27.0.4: a presentation stall past wgpu-core's 1 s frame timeout is waited out, not turned into a lost device) | Yes, under `wgpu` and `bevy_render` | Repeated in our root `Cargo.toml`, from the fork's git source at the pin |
 | `kira` (`third_party/kira`) | No | Not repeated; only `benilla-app` uses it |
-| `alsa` (`third_party/alsa-0.9`, a lock-only stand-in) | Not built | Not expected to be needed: it settles a `links = "alsa"` clash between cpal 0.15 and kira's cpal 0.17, and we have no kira. 3.0.3 confirms this on our lock. |
+| `alsa` (`third_party/alsa-0.9`, a lock-only stand-in) | `alsa`, `alsa-sys` 0.3 and `cpal` 0.15 are locked, under `bevy_audio`, and not built | Not repeated: it settles a `links = "alsa"` clash with kira's cpal 0.17, and we have no kira |
 | `third_party/mlua-sys` (not a patch, a path dependency) | No | Lua is `benilla-ui` and `benilla-app` only, so no wasi-sdk |
 
-Profile settings from wenilla's root `Cargo.toml`, with the reasons it gives:
+wenilla sets these on its `dev` profile. Ours are in a named profile, `[profile.wenilla]` in the
+root `Cargo.toml`, so `dev`, which the sim crates build under, stays as it was:
 
 ```toml
-[profile.dev.package."*"]    # at opt-level 0, avian/parry collision drops a run to <1 fps
-opt-level = 3
-codegen-units = 1            # needed because lto = "off" drops inlining across a crate's units
-
-[profile.dev]                # at opt-level 0, Stormwind drops from a pinned 60 fps to ~45
+[profile.wenilla]              # at opt-level 0, Stormwind drops from a pinned 60 fps to ~45
+inherits = "dev"
 opt-level = 1
-lto = "off"                  # most of a one-line incremental rebuild's cost is ThinLTO
+lto = "off"                    # most of a one-line incremental rebuild's cost is ThinLTO
+
+[profile.wenilla.package."*"]  # at opt-level 0, avian/parry collision drops a run to <1 fps
+opt-level = 3
+codegen-units = 1              # needed because lto = "off" drops inlining across a crate's units
 ```
 
-Copied as written, these would slow `just check` for the sim crates, so 3.0.3 scopes them and
-records here what it settled on. `[profile.ship]` and `[profile.play]` are not needed yet.
+Run the engine with `--profile wenilla` (output in `target/wenilla/`). `just check-wenilla` stays on
+`dev`, since it lints and runs a test that draws nothing. `[profile.ship]` and `[profile.play]` are
+not needed yet.
+
+Measured at the pin, 24 threads, adapter with one system:
+
+| | Cold | Disk added |
+|---|---|---|
+| `just check-wenilla` | 2m43s | 7.6 GB, to 14 GB of `target/` |
+| `cargo build --profile wenilla -p idle-render-wenilla` | 4m44s | 4.1 GB |
+| `just check`, before the adapter | 3m50s (warm 2m36s) | 6.4 GB |
+| `just check`, with it | 3m48s (warm 2m36s), compiling no Bevy or `benilla-*` crate | 6.4 GB |
 
 Bevy must stay at wenilla's version and feature list (0.18.1, `bevy` in its
 `[workspace.dependencies]`, with no default features and no audio), or the lock holds two
-copies. Rust is 1.98.1 in both repositories.
+copies. The list is repeated in our `[workspace.dependencies]`. Rust is 1.98.1 in both repositories.
+
+**Our lock is not wenilla's.** Cargo ignores a dependency's `Cargo.lock`, so our resolve is its own.
+At the pin, `bevy`, `avian3d`, `wgpu`, `naga` and `parry3d` match wenilla's lock, and 147 other crates
+differ, by semver-compatible versions. `wasm-bindgen` and `js-sys` went down to wenilla's 0.2.122
+when the adapter joined; the sim crates do not build them. If the engine misbehaves in a way
+wenilla's own viewer does not, compare the two locks.
+
+**Advisories.** `deny.toml` ignores three that Bevy and avian bring, each with its reason. The one that
+matters is `ruzstd`'s decompression bomb, RUSTSEC-2026-0344: only KTX2 reaches it, and only Bevy's
+built-in tonemapping tables are KTX2 today, so never load a KTX2 from outside the binary.
 
 ## Running wenilla's own viewer
 
@@ -151,13 +168,25 @@ route, and the client does not fall back. We used an `LD_PRELOAD` shim of `getad
 A pin move is one commit in each repository, within one task:
 
 1. Commit to `idle` in the local clone.
-2. Update `rev` everywhere the workspace names the fork (the dependency and the `wgpu-hal`
-   patch; 3.0.3 creates both), then `Current pin` and the carry table above.
-3. Run `just check-wenilla` and `just check`.
+2. Update `rev` everywhere the root `Cargo.toml` names the fork (the `benilla-world` dependency and
+   the `wgpu-hal` patch), then `Current pin` and the carry table above.
+3. Run `cargo metadata --format-version 1 > /dev/null` to move `Cargo.lock`, recheck the ignores in
+   `deny.toml`, then run `just check-wenilla` and `just check`.
 
 **Until the owner approves a push**, a revision on `idle` exists only locally, so the adapter
-builds against the local clone (a Cargo `[patch]` or a `file://` git source; 3.0.3 picks one
-and records it here). Each task report names any pin that is not on GitHub yet.
+builds against the local clone through a `file://` git source, the same `rev` from another URL:
+
+```bash
+# After committing to `idle`. In Cargo.toml and in deny.toml's allow-git:
+sed -i 's#https://github.com/jrad7/wenilla#file:///home/jared/wow-dungeon-idle/wenilla#' Cargo.toml deny.toml
+```
+
+Chosen over a `[patch]` with a path because cargo still builds a committed revision, so a dirty
+clone cannot leak into a build, and a path would not hold across task worktrees. A push then only
+reverses the `sed` and refreshes the lock. Checked with `cargo metadata`, `cargo tree` and `cargo
+deny check sources` at the base revision. While it is in place, the repository builds on this machine
+only and CI fails, so **push the fork's `idle` before `main` here**. Each task report names any pin
+that is not on GitHub yet.
 
 ## Merging upstream
 

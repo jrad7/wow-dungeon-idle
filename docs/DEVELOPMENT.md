@@ -43,7 +43,8 @@ enforces the rest.
    observable in the event log.
 5. **Verify**: `just check`. For sim work also `just sim-smoke` (a few
    headless runs) and, if tuning changed, `just balance` and read the diff
-   of the report.
+   of the report. `just check` leaves out the wenilla adapter; a change to it,
+   or to the fork's pin, also needs `just check-wenilla`.
 6. **Document**: crate README, module doc comment naming the spec section,
    spec change log for clarifications. Requirement tags in test names or
    comments.

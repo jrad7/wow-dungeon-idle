@@ -9,6 +9,8 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 sim_crates := "-p idle-content -p idle-sim"
+# `just check` stays free of the engine; `just check-wenilla` covers the adapter (Phase 3 D3).
+wenilla_free := "--workspace --exclude idle-render-wenilla"
 wasm_target := "wasm32-unknown-unknown"
 vmangos_dump := "data/vmangos/mysql-dump/mangos.sql"
 # The world dump's pin, from tools/vmangos-export/SOURCE.md.
@@ -21,7 +23,7 @@ default:
 check: fmt clippy lint-fence deny test wasm-sim validate golden lint-repo
 
 # Everything CI runs: hard recipes in order, then warn-only recipes.
-ci: fmt clippy lint-fence deny test test-wasm validate golden smoke schema coverage-tags lint-repo
+ci: fmt clippy lint-fence deny test test-wasm validate golden smoke schema coverage-tags lint-repo check-wenilla
     -just bench
     -just balance-check
 
@@ -35,7 +37,14 @@ format:
     cargo fmt --all
 
 clippy:
-    cargo clippy --workspace --all-targets -- -D warnings
+    cargo clippy {{wenilla_free}} --all-targets -- -D warnings
+
+# The wenilla adapter: lint and test it, compiling Bevy and the engine (cold: several minutes and
+# gigabytes of target/). Not in `just check`; in `just ci`. Needs the system packages in
+# docs/DEVELOPMENT.md §10, and neither a GPU nor client data ([TEST-072]).
+check-wenilla:
+    cargo clippy -p idle-render-wenilla --all-targets -- -D warnings
+    cargo test -p idle-render-wenilla
 
 # Prove the sim/content lint fences fire ([ARCH-020]-[ARCH-022], [ARCH-060],
 # [ARCH-061]): every probe in tests/lint-fence/ is linted inside a throwaway
@@ -76,7 +85,7 @@ deny:
 
 # sim-debug: the property tests check the spec 12 §3.2 invariants.
 test:
-    cargo test --workspace --features idle-sim/sim-debug
+    cargo test {{wenilla_free}} --features idle-sim/sim-debug
     cargo test -q -p idle-sim --features sim-trace --lib -- rng a_reference_that_does_not_resolve
 
 # Purity fence: the pure crates must build for wasm ([ARCH-020]).
