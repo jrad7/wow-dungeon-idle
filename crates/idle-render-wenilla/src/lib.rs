@@ -1,39 +1,27 @@
 //! The renderer port implemented on the wenilla fork's engine, `benilla-world`.
 //!
-//! Implements spec 01 §4.4 and ADR-0006; the pin is in `WENILLA.md`. Tags: ARCH-001, ARCH-030.
+//! Implements spec 01 §4.4, spec 10 §3.3 and ADR-0006; the pin is in `WENILLA.md`.
+//! Tags: ARCH-001, ARCH-030, PRES-010, PRES-012, PRES-013.
 //!
-//! Task 3.0.3 admits the crate and proves the link with [`observe_current_map`]. The port itself
-//! arrives from task 3.2.1, which also replaces this system.
+//! # Use
+//!
+//! ```no_run
+//! use bevy::prelude::*;
+//! use idle_render::Renderer;
+//!
+//! let mut app = App::new();
+//! let data = Some("/path/to/WoW/Data".into());
+//! let renderer = idle_render_wenilla::install(&mut app, data, Window::default());
+//! let boxed: Box<dyn Renderer> = Box::new(renderer);
+//! # drop(boxed);
+//! ```
+//!
+//! [`WenillaRenderer`] answers the port from plain data and queues what is to be done; the systems
+//! [`install`] adds move that to the engine. Run the engine with `--profile wenilla`.
 
-use benilla_world::world_map::CurrentMap;
-use bevy::prelude::*;
+mod engine;
+mod load;
+mod port;
 
-/// The engine map [`observe_current_map`] last saw, if any.
-#[derive(Resource, Default, Debug, PartialEq, Eq)]
-pub struct ObservedMap(pub Option<u32>);
-
-/// Copies the engine's [`CurrentMap`] into [`ObservedMap`]. The resource is absent until the
-/// engine's startup or a game seeds it.
-pub fn observe_current_map(map: Option<Res<CurrentMap>>, mut seen: ResMut<ObservedMap>) {
-    seen.0 = map.map(|map| map.0);
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    // [ARCH-030] The adapter links the engine: a system on an engine resource runs in an `App`.
-    #[test]
-    fn a_system_reads_the_engines_current_map() {
-        let mut app = App::new();
-        app.init_resource::<ObservedMap>()
-            .add_systems(Update, observe_current_map);
-
-        app.update();
-        assert_eq!(app.world().resource::<ObservedMap>().0, None);
-
-        app.insert_resource(CurrentMap(36));
-        app.update();
-        assert_eq!(app.world().resource::<ObservedMap>().0, Some(36));
-    }
-}
+pub use engine::install;
+pub use port::WenillaRenderer;

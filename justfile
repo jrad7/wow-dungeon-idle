@@ -201,6 +201,11 @@ balance-diff a b:
 balance-verify report:
     cargo run -q --release -p idle-headless -- balance-verify {{report}}
 
+# The Phase 3 scene on the engine, in a window; needs `--data` or IDLE_DATA for the client's Data
+# folder. Flags: crates/idle-render-wenilla/examples/spike.rs.
+spike *args:
+    cargo run --profile wenilla -p idle-render-wenilla --example spike -- {{args}}
+
 # The Phase 3 scene on the stub, in a window. Flags: crates/idle-render-stub/examples/spike_scene.rs.
 spike-stub *args:
     cargo run -p idle-render-stub --example spike_scene -- {{args}}

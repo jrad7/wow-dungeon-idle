@@ -1,0 +1,179 @@
+//! The Phase 3 spike's scene on the engine, in a window. `just spike` runs it. Each 3.2 task adds to
+//! what the scene shows; the crate README says what works so far.
+//!
+//! The client's `Data` folder comes from `--data` or `IDLE_DATA`.
+//!
+//! Flags: `--win WxH`; `--frames N` exits after N frames; `--shot PATH --shot-at SECS` saves one
+//! screenshot that many seconds after the interior is up, then exits a moment later; `--check SECS`
+//! runs that long, lists every engine system that wanted a resource only a game supplies, and fails
+//! if there was one. In a background job on WSL, a window needs
+//! `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`.
+
+use std::collections::BTreeSet;
+use std::path::PathBuf;
+use std::sync::{Mutex, PoisonError};
+
+use benilla_world::schedule::WorldStage;
+use bevy::ecs::error::{BevyError, ErrorContext};
+use bevy::prelude::*;
+use bevy::render::view::screenshot::{Screenshot, save_to_disk};
+use bevy::time::Real;
+use bevy::window::WindowResolution;
+use idle_render::{Renderer, ScenePhase, SceneSetup, SpikeScene};
+
+/// Seconds between asking for the screenshot and exiting, so it reaches the disk.
+const SECS_TO_SAVE: f32 = 2.0;
+const DEFAULT_WINDOW: (u32, u32) = (1280, 720);
+
+/// Every distinct fault `--check` saw. A `static` because Bevy's error handler cannot capture.
+static FAULTS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+
+fn record_fault(error: BevyError, context: ErrorContext) {
+    let entry = format!("{} `{}`: {error}", context.kind(), context.name());
+    println!("spike: fault {entry}");
+    FAULTS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(entry);
+}
+
+#[derive(Resource)]
+struct Spike {
+    renderer: Box<dyn Renderer>,
+    scene: SpikeScene,
+}
+
+#[derive(Resource, Default)]
+struct Options {
+    data: Option<PathBuf>,
+    window: Option<(u32, u32)>,
+    frames: Option<u32>,
+    shot: Option<PathBuf>,
+    shot_at: f32,
+    check: Option<f32>,
+}
+
+#[derive(Resource, Default)]
+struct Progress {
+    frame: u32,
+    phase: Option<ScenePhase>,
+    /// When the interior came up, on the real clock.
+    up_at: Option<f32>,
+    /// When the screenshot was asked for.
+    shot_at: Option<f32>,
+}
+
+fn options() -> Options {
+    let mut options = Options {
+        data: std::env::var_os("IDLE_DATA").map(PathBuf::from),
+        ..Options::default()
+    };
+    let mut args = std::env::args().skip(1);
+    while let Some(flag) = args.next() {
+        let value = args.next().unwrap_or_default();
+        match flag.as_str() {
+            "--data" => options.data = Some(value.into()),
+            "--win" => {
+                options.window = value
+                    .split_once('x')
+                    .and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?)));
+            }
+            "--frames" => options.frames = value.parse().ok(),
+            "--shot" => options.shot = Some(value.into()),
+            "--shot-at" => options.shot_at = value.parse().unwrap_or(0.0),
+            "--check" => options.check = value.parse().ok(),
+            other => println!("spike: ignoring {other}"),
+        }
+    }
+    options
+}
+
+fn main() -> AppExit {
+    let options = options();
+    let mut app = App::new();
+    let checking = options.check.is_some();
+    if checking {
+        app.set_error_handler(record_fault);
+    }
+
+    let (width, height) = options.window.unwrap_or(DEFAULT_WINDOW);
+    let window = Window {
+        title: "wow-dungeon-idle spike".to_owned(),
+        resolution: WindowResolution::new(width, height),
+        ..default()
+    };
+    let renderer = idle_render_wenilla::install(&mut app, options.data.clone(), window);
+    let mut boxed: Box<dyn Renderer> = Box::new(renderer);
+    let scene = SpikeScene::new(SceneSetup::deadmines(), boxed.as_mut());
+
+    let exit = app
+        .insert_resource(options)
+        .init_resource::<Progress>()
+        .insert_resource(Spike {
+            renderer: boxed,
+            scene,
+        })
+        .add_systems(
+            Update,
+            (advance_spike, finish).chain().before(WorldStage::Input),
+        )
+        .run();
+    if !checking {
+        return exit;
+    }
+    let faults = FAULTS.lock().unwrap_or_else(PoisonError::into_inner);
+    println!("spike: check found {} fault(s)", faults.len());
+    if faults.is_empty() {
+        exit
+    } else {
+        AppExit::error()
+    }
+}
+
+fn advance_spike(time: Res<Time>, mut spike: ResMut<Spike>) {
+    let Spike { renderer, scene } = spike.as_mut();
+    scene.advance(renderer.as_mut(), time.delta_secs());
+}
+
+fn finish(
+    mut commands: Commands,
+    time: Res<Time<Real>>,
+    spike: Res<Spike>,
+    options: Res<Options>,
+    mut progress: ResMut<Progress>,
+    mut exit: MessageWriter<AppExit>,
+) {
+    let now = time.elapsed_secs();
+    progress.frame += 1;
+
+    let phase = spike.scene.phase();
+    if progress.phase != Some(phase) {
+        progress.phase = Some(phase);
+        println!(
+            "spike: {phase:?} at {now:.1}s, frame {}, {:?}",
+            progress.frame,
+            spike.renderer.diagnostics()
+        );
+        if phase != ScenePhase::Loading && progress.up_at.is_none() {
+            progress.up_at = Some(now);
+        }
+    }
+
+    if let (Some(path), Some(up_at), None) = (&options.shot, progress.up_at, progress.shot_at)
+        && now >= up_at + options.shot_at
+    {
+        commands
+            .spawn(Screenshot::primary_window())
+            .observe(save_to_disk(path.clone()));
+        progress.shot_at = Some(now);
+    }
+
+    let shot_done = progress.shot_at.is_some_and(|at| now >= at + SECS_TO_SAVE);
+    let frames_done = options
+        .frames
+        .is_some_and(|frames| progress.frame >= frames);
+    let check_done = options.check.is_some_and(|secs| now >= secs);
+    if shot_done || frames_done || check_done {
+        exit.write(AppExit::Success);
+    }
+}

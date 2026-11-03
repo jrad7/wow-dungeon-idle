@@ -6,6 +6,11 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+benilla-assets.workspace = true
+benilla-formats.workspace = true
 benilla-world.workspace = true
 bevy.workspace = true
 idle-render.workspace = true
+
+[dev-dependencies]
+idle-render = { workspace = true, features = ["spike-scene"] }

@@ -13,9 +13,9 @@ repository outside this one, and it reads the client at run time.
 | Parent | [Arnesen/wenilla](https://github.com/Arnesen/wenilla), itself a fork of [samwhosung/benilla](https://github.com/samwhosung/benilla) |
 | Branch | `idle` |
 | Base revision | `ba8ab06dab11e3dc72e4ff0391dcff15211cf8de` (`Arnesen/wenilla` `main`, committed 2026-11-02) |
-| Current pin | `ba8ab06dab11e3dc72e4ff0391dcff15211cf8de` (no carries yet) |
+| Current pin | `b487a01b88897587c978b57b0f6102797f4582e3` |
 | Local clone | `~/wow-dungeon-idle/wenilla`, with `idle` checked out |
-| Pushed | **No.** `idle` exists only in the local clone; the fork's GitHub repository has `main` at the base revision and no `idle` |
+| Pushed | **No.** `idle` exists only in the local clone; the fork's GitHub repository has `main` at the base revision and no `idle`. The root `Cargo.toml` and `deny.toml` therefore name a `file://` source, so **this repository builds on this machine only until `idle` is pushed** ("Moving the pin") |
 | Licence | `MIT OR Apache-2.0` (workspace `Cargo.toml`) |
 
 The base is the head of `main` on the day the fork was made, and the revision Phase 3's plan
@@ -51,7 +51,7 @@ the verdict (3.5.1) weighs it.
 
 | Carry | Kind | Added by | Why |
 |---|---|---|---|
-| *(none yet)* | | | |
+| `benilla_formats::set_data_dir` (`install.rs`: 13 lines added; `lib.rs`: the `pub use` rewrapped, 2 lines; a new test file) | Upstream edit, additive | 3.2.1 | The engine finds the client only through `$WOW_DATA` or a folder beside the binary, and our configuration is `--data` or `IDLE_DATA`. It fixes the install for the process and ends the search |
 
 Planned: one new crate, `crates/benilla-units` (display id to model, skin composite, clip
 driver, equipment, spell visuals, with the `NetEntity` ties cut), and small `pub(crate)` to
@@ -164,13 +164,37 @@ network that download fails with `No route to host` until IPv4 is forced for the
 route, and the client does not fall back. We used an `LD_PRELOAD` shim of `getaddrinfo` that sets
 `ai_family = AF_INET`. Once the cache is filled, the build needs no shim.
 
+## Running our spike
+
+`just spike` is the Linux build: `llvmpipe`, and a window through WSLg, whose compositor can wedge
+(every window then hangs right after Bevy's `SystemInfo` line, the plain stub included; only
+`wsl --shutdown` clears it). The Windows build needs neither:
+
+```bash
+PATH=$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH cargo xwin build \
+    --target x86_64-pc-windows-msvc --profile wenilla -p idle-render-wenilla --example spike
+
+export IDLE_DATA=/mnt/h/WOW-IDLE/Data WSLENV=IDLE_DATA/p        # /p translates the path for Windows
+target/x86_64-pc-windows-msvc/wenilla/examples/spike.exe --check 45
+target/x86_64-pc-windows-msvc/wenilla/examples/spike.exe \
+    --shot "$(wslpath -w ~/wow-dungeon-idle/spike-shots/spike.png)" --shot-at 1
+```
+
+Measured in task 3.2.1, with a 1280x720 window (these are not 3.2.7's frame-time numbers):
+
+| | Build | `InteriorReady` after start | Frames |
+|---|---|---|---|
+| Linux, `llvmpipe` | cold 5m18s | 8.9 s, 20 frames (most of it the first frames' pipelines) | about 57 fps with no models |
+| Windows, RTX 4080 | cold 5m28s | 0.5 to 0.8 s | about 60 fps, the vsync limit, with no models |
+
 ## Moving the pin
 
 A pin move is one commit in each repository, within one task:
 
 1. Commit to `idle` in the local clone.
-2. Update `rev` everywhere the root `Cargo.toml` names the fork (the `benilla-world` dependency and
-   the `wgpu-hal` patch), then `Current pin` and the carry table above.
+2. Update `rev` everywhere the root `Cargo.toml` names the fork (the `benilla-assets`,
+   `benilla-formats` and `benilla-world` dependencies and the `wgpu-hal` patch), then `Current pin`
+   and the carry table above.
 3. Run `cargo metadata --format-version 1 > /dev/null` to move `Cargo.lock`, recheck the ignores in
    `deny.toml`, then run `just check-wenilla` and `just check`.
 
