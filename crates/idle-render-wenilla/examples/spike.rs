@@ -8,8 +8,10 @@
 //! up, then exits a moment later; `--shot-every SECS`, with `--shot`, instead saves one every SECS
 //! (`PATH` gains a number before its extension) and exits once the fight has started; `--check SECS`
 //! runs that long, lists every engine system that wanted a resource only a game supplies, and fails
-//! if there was one; `--also ID,ID` stands those creature display ids behind the enemies. Run directly on WSL rather than through `just`, a window needs
-//! `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`.
+//! if there was one; `--also ID,ID` stands those creature display ids behind the enemies;
+//! `--camera chase` drops the path's authored cameras, so the chase camera walks all of it and may
+//! cross a wall at the bends they were authored for. Run directly on WSL rather than through
+//! `just`, a window needs `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -60,6 +62,8 @@ struct Options {
     check: Option<f32>,
     /// Creature display ids to stand in a row behind the enemies, once the fight starts.
     also: Vec<u32>,
+    /// `--camera chase`: walk with no authored cameras.
+    chase_only: bool,
 }
 
 #[derive(Resource, Default)]
@@ -100,7 +104,8 @@ fn options() -> Options {
             "--also" => {
                 options.also = value.split(',').filter_map(|id| id.parse().ok()).collect();
             }
-            other => println!("spike: ignoring {other}"),
+            "--camera" if value == "chase" => options.chase_only = true,
+            other => println!("spike: ignoring {other} {value}"),
         }
     }
     options
@@ -139,12 +144,22 @@ fn main() -> AppExit {
     };
     let renderer = idle_render_wenilla::install(&mut app, options.data.clone(), window);
     let mut boxed: Box<dyn Renderer> = Box::new(renderer);
-    let setup = SceneSetup {
+    let mut setup = SceneSetup {
         walk_secs: options
             .walk_secs
             .unwrap_or(SceneSetup::deadmines().walk_secs),
         ..SceneSetup::deadmines()
     };
+    if options.chase_only {
+        let authored = setup.path[..=setup.stage_at.min(setup.path.len() - 1)]
+            .iter()
+            .filter(|point| point.camera.is_some())
+            .count();
+        println!("spike: chase camera only, dropping {authored} authored cameras on this walk");
+        for point in &mut setup.path {
+            point.camera = None;
+        }
+    }
     let scene = SpikeScene::new(setup, boxed.as_mut());
 
     let exit = app
