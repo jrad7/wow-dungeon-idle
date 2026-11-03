@@ -25,7 +25,7 @@ Phase 3 scene (`examples/spike.rs`).
 | Method | Now | Comes with |
 |---|---|---|
 | `load_interior`, `unload_interior` | Real. One interior at a time, by `map_id`; `InteriorReady` when the engine's `WorldLoadProgress` is complete and has no backlog. A missing client, map, WDT or WMO gives `AssetFailed` and a stub floor kept under the camera (`[PRES-013]`) | 3.2.1 |
-| `set_camera`, `camera_follow_path` | Real position and target, always a cut, at the engine's own field of view: `blend_secs` and `fov_deg` are ignored | 3.2.2 |
+| `set_camera`, `camera_follow_path` | Real: position, target, `blend_secs` on the real clock, and `fov_deg` as the vertical field of view, set through the engine's `FovZoom` so it needs no fork edit and holds through a resize | 3.2.2 |
 | `set_ambience` | Does nothing, a hook only in v1 | |
 | `spawn`, `set_pose`, `set_visible`, `despawn`, `anchor` | Valid handle, nothing drawn; `anchor` answers the origin | 3.2.3, 3.2.5 |
 | `play_animation` | Does nothing | 3.2.4 |

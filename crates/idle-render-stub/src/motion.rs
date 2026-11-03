@@ -3,7 +3,7 @@
 
 use std::f32::consts::TAU;
 
-use idle_render::{AnimationId, CameraPose, Pose};
+use idle_render::{AnimationId, Pose};
 
 /// How long each tween runs, and how far the two that move a model reach.
 const LUNGE_SECS: f32 = 0.4;
@@ -166,51 +166,6 @@ impl ModelMotion {
             lerp3(self.from.pos, self.to.pos, t),
             self.from.yaw + turn * t,
         )
-    }
-}
-
-/// The camera's blend from where it was to where it was told to go.
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct CameraMotion {
-    from: CameraPose,
-    to: CameraPose,
-    secs: f32,
-    clock: f32,
-}
-
-impl CameraMotion {
-    pub(crate) fn new(pose: CameraPose) -> Self {
-        Self {
-            from: pose,
-            to: pose,
-            secs: 0.0,
-            clock: 0.0,
-        }
-    }
-
-    pub(crate) fn set(&mut self, pose: CameraPose, blend_secs: f32) {
-        self.from = self.look();
-        self.to = pose;
-        self.secs = blend_secs.max(0.0);
-        self.clock = 0.0;
-    }
-
-    pub(crate) fn tick(&mut self, dt: f32) {
-        if dt.is_finite() {
-            self.clock += dt.max(0.0);
-        }
-    }
-
-    pub(crate) fn look(&self) -> CameraPose {
-        if self.clock >= self.secs {
-            return self.to;
-        }
-        let t = self.clock / self.secs;
-        CameraPose {
-            pos: lerp3(self.from.pos, self.to.pos, t),
-            look_at: lerp3(self.from.look_at, self.to.look_at, t),
-            fov_deg: self.from.fov_deg + (self.to.fov_deg - self.from.fov_deg) * t,
-        }
     }
 }
 
@@ -420,25 +375,6 @@ mod tests {
         );
         motion.tick(0.5);
         assert!(near(motion.look().yaw, 0.0), "{}", motion.look().yaw);
-    }
-
-    // [PRES-010] The camera blends over its seconds, and zero is a cut.
-    #[test]
-    fn the_camera_blends_then_arrives() {
-        let pose = |x: f32, fov_deg: f32| CameraPose {
-            pos: [x, 0.0, 0.0],
-            look_at: [x, 1.0, 0.0],
-            fov_deg,
-        };
-        let mut camera = CameraMotion::new(pose(0.0, 40.0));
-        camera.set(pose(10.0, 60.0), 2.0);
-        assert_eq!(camera.look(), pose(0.0, 40.0));
-        camera.tick(1.0);
-        assert_eq!(camera.look(), pose(5.0, 50.0));
-        camera.tick(1.0);
-        assert_eq!(camera.look(), pose(10.0, 60.0));
-        camera.set(pose(-3.0, 50.0), 0.0);
-        assert_eq!(camera.look(), pose(-3.0, 50.0));
     }
 
     // [PRES-011] The floor covers the whole path with a margin, at the last height it was told.

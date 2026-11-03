@@ -2,8 +2,9 @@
 //! moves requests from the port to the engine and events back.
 //!
 //! The engine picks an interior by map id. Writing `CurrentMap` and raising `WorldLive` is all it
-//! takes: the streamer reads the map's WDT and registers a WMO-only map's one building. `WorldLive`
-//! stays false until the first load, or the engine would start streaming its default map.
+//! takes: the streamer reads the map's WDT, then a WMO-only map's one building or a tiled map's ADTs
+//! and whatever they place, which is what Deadmines is. `WorldLive` stays false until the first load,
+//! or the engine would start streaming its default map.
 
 use std::path::PathBuf;
 
@@ -11,7 +12,9 @@ use benilla_assets::coords::wow_to_bevy;
 use benilla_assets::{AssetSet, MapCatalogRes, WdtIndex, WmoModel, wmo_url};
 use benilla_world::schedule::{WorldLive, WorldStage};
 use benilla_world::terrain_stream::WorldLoadProgress;
-use benilla_world::view::{CAM_FAR, MsaaSetting, NEARCLIP_DEFAULT, WorldCamera, world_fovy};
+use benilla_world::view::{
+    CAM_FAR, FovZoom, MsaaSetting, NEARCLIP_DEFAULT, WorldCamera, world_fovy,
+};
 use benilla_world::world_map::CurrentMap;
 use bevy::asset::LoadState;
 use bevy::camera::{PerspectiveProjection, Projection};
@@ -19,7 +22,7 @@ use bevy::core_pipeline::tonemapping::Tonemapping;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy::render::view::Hdr;
-use idle_render::{CameraPose, InteriorHandle, InteriorRef, RenderEvent};
+use idle_render::{CameraBlend, CameraPose, InteriorHandle, InteriorRef, RenderEvent};
 
 use crate::load::{self, Facts, FileState, Outcome};
 use crate::port::{Request, SharedHandle, WenillaRenderer, lock};
@@ -31,6 +34,9 @@ const STUB_FLOOR_COLOUR: Color = Color::srgb(0.25, 0.27, 0.3);
 
 /// What `Map.dbc` says for a load that cannot start.
 const NO_CLIENT: &str = "DBFilesClient/Map.dbc";
+
+/// The shape assumed until the camera has a viewport to measure.
+const OPENING_ASPECT: f32 = 16.0 / 9.0;
 
 /// Adds the engine and our camera to `app`, which must have no plugins yet: the client's asset
 /// source has to exist before Bevy's `AssetPlugin` builds. `data` is the client's `Data` folder; with
@@ -56,10 +62,11 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
     let renderer = WenillaRenderer::default();
     app.insert_resource(Link(renderer.shared()))
         .init_resource::<Interior>()
+        .init_resource::<EngineCamera>()
         .add_systems(Startup, spawn_camera.after(AssetSet::Open))
         .add_systems(
             Update,
-            (apply_requests, drive_load)
+            (apply_requests, drive_load, drive_camera)
                 .chain()
                 .in_set(WorldStage::Input),
         )
@@ -85,6 +92,10 @@ struct Interior {
     /// The load failed, so the stub floor stands in.
     stub_floor: bool,
 }
+
+/// The camera the port last asked for. `None` until it asks, so the engine's optic stands.
+#[derive(Resource, Default)]
+struct EngineCamera(Option<CameraBlend>);
 
 #[derive(Component)]
 struct StubFloor;
@@ -114,11 +125,18 @@ fn camera_transform(pose: &CameraPose) -> Transform {
         .looking_at(wow_to_bevy(pose.look_at), Vec3::Y)
 }
 
+/// The engine's `FovZoom` that gives a vertical field of view of `fov_deg`. The engine stamps
+/// `world_fovy(aspect) * zoom` on the camera every frame, so this is how to choose it, with no fork
+/// edit, and it holds through a window resize.
+fn fov_zoom(fov_deg: f32, aspect: f32) -> f32 {
+    fov_deg.to_radians() / world_fovy(aspect)
+}
+
 fn apply_requests(
     link: Res<Link>,
     mut interior: ResMut<Interior>,
     mut live: ResMut<WorldLive>,
-    mut camera: Query<&mut Transform, With<WorldCamera>>,
+    mut camera: ResMut<EngineCamera>,
 ) {
     let requests = std::mem::take(&mut lock(&link.0).requests);
     for request in requests {
@@ -146,12 +164,40 @@ fn apply_requests(
                     live.0 = false;
                 }
             }
-            Request::SetCamera(pose) => {
-                if let Ok(mut transform) = camera.single_mut() {
-                    *transform = camera_transform(&pose);
-                }
-            }
+            Request::SetCamera { pose, blend_secs } => match camera.0.as_mut() {
+                Some(blend) => blend.set(pose, blend_secs),
+                // Nothing to blend from yet: the engine's camera is nowhere in particular.
+                None => camera.0 = Some(CameraBlend::new(pose)),
+            },
         }
+    }
+}
+
+/// [PRES-010] Moves the engine's camera to where the port's blend has got to. On the real clock,
+/// so a blend's seconds are seconds whatever the game's speed.
+fn drive_camera(
+    time: Res<Time<Real>>,
+    mut wanted: ResMut<EngineCamera>,
+    mut zoom: ResMut<FovZoom>,
+    mut camera: Query<(&Camera, &mut Transform), With<WorldCamera>>,
+) {
+    let Some(blend) = wanted.0.as_mut() else {
+        return;
+    };
+    blend.tick(time.delta_secs());
+    let pose = blend.pose();
+    let Ok((camera, mut transform)) = camera.single_mut() else {
+        return;
+    };
+    *transform = camera_transform(&pose);
+    let aspect = camera
+        .physical_viewport_size()
+        .filter(|size| size.x > 0 && size.y > 0)
+        .map_or(OPENING_ASPECT, |size| size.x as f32 / size.y as f32);
+    let want = fov_zoom(pose.fov_deg, aspect);
+    // Only on a real change, so nothing watching the resource sees one every frame.
+    if (zoom.0 - want).abs() > f32::EPSILON {
+        zoom.0 = want;
     }
 }
 
@@ -303,6 +349,10 @@ fn keep_stub_floor(
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
+    use bevy::ecs::system::RunSystemOnce;
+
     use super::*;
 
     // The port's axes (+x north, +y west, +z up) reach Bevy's, and the camera looks where asked.
@@ -317,6 +367,60 @@ mod tests {
         assert_eq!(transform.translation, Vec3::new(-20.0, 30.0, -10.0));
         // South along WoW's x is +z in Bevy.
         assert!(transform.forward().dot(Vec3::Z) > 0.999);
+    }
+
+    // [PRES-010] The zoom undoes the engine's own optic, so the camera has the vertical field of
+    // view asked for at any window shape.
+    #[test]
+    fn the_zoom_gives_the_field_of_view_asked_for() {
+        for aspect in [4.0 / 3.0, 16.0 / 9.0, 21.0 / 9.0] {
+            let stamped = world_fovy(aspect) * fov_zoom(60.0, aspect);
+            assert!((stamped.to_degrees() - 60.0).abs() < 1e-3);
+        }
+    }
+
+    // [PRES-010] One frame of a blend reaches the engine's camera and its zoom, with no GPU.
+    #[test]
+    fn a_blend_moves_the_engines_camera_on_the_real_clock() {
+        let pose = |x: f32, fov_deg: f32| CameraPose {
+            pos: [x, 0.0, 10.0],
+            look_at: [x + 5.0, 0.0, 10.0],
+            fov_deg,
+        };
+        let mut blend = CameraBlend::new(pose(0.0, 40.0));
+        blend.set(pose(10.0, 60.0), 2.0);
+        let mut world = World::new();
+        world.insert_resource(EngineCamera(Some(blend)));
+        world.insert_resource(FovZoom::default());
+        let mut clock = Time::<Real>::default();
+        clock.advance_by(Duration::from_secs(1));
+        world.insert_resource(clock);
+        let camera = world
+            .spawn((Camera::default(), WorldCamera, Transform::default()))
+            .id();
+
+        world.run_system_once(drive_camera).unwrap();
+
+        let halfway = camera_transform(&pose(5.0, 50.0));
+        assert_eq!(world.get::<Transform>(camera), Some(&halfway));
+        let zoom = world.resource::<FovZoom>().0;
+        assert!((zoom - fov_zoom(50.0, OPENING_ASPECT)).abs() < 1e-6);
+    }
+
+    // Until the port asks, the engine's own camera and optic stand.
+    #[test]
+    fn no_request_leaves_the_engines_camera_alone() {
+        let mut world = World::new();
+        world.insert_resource(EngineCamera::default());
+        world.insert_resource(FovZoom::default());
+        world.insert_resource(Time::<Real>::default());
+        let at = Transform::from_xyz(1.0, 2.0, 3.0);
+        let camera = world.spawn((Camera::default(), WorldCamera, at)).id();
+
+        world.run_system_once(drive_camera).unwrap();
+
+        assert_eq!(world.get::<Transform>(camera), Some(&at));
+        assert_eq!(world.resource::<FovZoom>().0, 1.0);
     }
 
     #[test]

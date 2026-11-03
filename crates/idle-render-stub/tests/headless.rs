@@ -82,7 +82,11 @@ fn the_spike_scene_runs_headless_for_a_fixed_frame_count() {
     let mut app = app_with(&renderer, Duration::from_millis(50));
 
     let mut boxed: Box<dyn Renderer> = Box::new(renderer);
-    let scene = SpikeScene::new(SceneSetup::deadmines(), boxed.as_mut());
+    let setup = SceneSetup {
+        walk_secs: 12.0,
+        ..SceneSetup::deadmines()
+    };
+    let scene = SpikeScene::new(setup, boxed.as_mut());
     app.insert_resource(Spike {
         renderer: boxed,
         scene,

@@ -25,7 +25,7 @@ Minimal, by Phase 3 D2 and task 3.1.3.
 | Port call | What it does |
 |---|---|
 | `load_interior`, `unload_interior` | A floor plane under the path and models, at the height of what was placed last. Ready at once |
-| `set_camera`, `camera_follow_path` | Real, through `idle_render::camera_on_path`, the camera's own blend |
+| `set_camera`, `camera_follow_path` | Real, through `idle_render::camera_on_path` and `idle_render::CameraBlend` |
 | `spawn`, `despawn`, `set_pose`, `set_visible`, `anchor` | Real: a capsule by class colour, or red for a creature, and a text nameplate. `anchor` answers where the model is going, not where a tween or animation has it |
 | `play_animation` | Lunge on `ATTACK_1H`, glow on `SPELL_CAST_DIRECTED`, flinch on `COMBAT_WOUND`, fall on `DEATH` (holds), stand-up on `RISE`. Any other id stands |
 | `icon`, `class_portrait` | Real: a letter on a colour, one per thing shown. `StubImages` maps a handle to Bevy's image |

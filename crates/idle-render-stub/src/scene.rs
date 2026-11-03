@@ -15,9 +15,9 @@ use bevy::transform::TransformSystems;
 use bevy::ui::UiSystems;
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
-use idle_render::{CameraPose, ImageHandle, InteriorHandle, ModelHandle};
+use idle_render::{CameraBlend, CameraPose, ImageHandle, InteriorHandle, ModelHandle};
 
-use crate::motion::{CameraMotion, FloorArea, ModelMotion};
+use crate::motion::{FloorArea, ModelMotion};
 use crate::port::{Request, SharedHandle, lock};
 use crate::tile::{TILE_SIZE, letter_tile};
 
@@ -167,7 +167,7 @@ struct StubWorld {
     models: BTreeMap<ModelHandle, Slot>,
     floors: BTreeMap<InteriorHandle, Entity>,
     floor: FloorArea,
-    camera: CameraMotion,
+    camera: CameraBlend,
 }
 
 impl Default for StubWorld {
@@ -176,7 +176,7 @@ impl Default for StubWorld {
             models: BTreeMap::new(),
             floors: BTreeMap::new(),
             floor: FloorArea::default(),
-            camera: CameraMotion::new(OPENING_CAMERA),
+            camera: CameraBlend::new(OPENING_CAMERA),
         }
     }
 }
@@ -197,7 +197,7 @@ fn rgb([r, g, b]: [f32; 3]) -> Color {
 }
 
 fn spawn_camera_and_light(mut commands: Commands, world: Res<StubWorld>) {
-    commands.spawn((Camera3d::default(), camera_transform(world.camera.look())));
+    commands.spawn((Camera3d::default(), camera_transform(world.camera.pose())));
     commands.spawn((
         DirectionalLight {
             illuminance: LIGHT_LUX,
@@ -383,7 +383,7 @@ fn place_camera(
     mut camera: Query<(&mut Transform, &mut Projection), With<Camera3d>>,
 ) {
     world.camera.tick(time.delta_secs());
-    let pose = world.camera.look();
+    let pose = world.camera.pose();
     for (mut transform, mut projection) in &mut camera {
         *transform = camera_transform(pose);
         if let Projection::Perspective(perspective) = projection.as_mut() {

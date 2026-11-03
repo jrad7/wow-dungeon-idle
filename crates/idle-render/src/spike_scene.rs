@@ -12,9 +12,15 @@ use std::f32::consts::{PI, TAU};
 
 use crate::{
     AnimationId, Appearance, CameraOffset, CameraPose, CharacterVisual, ChrRaceId, ClassRef,
-    DisplayId, EquipmentVisuals, InteriorHandle, InteriorRef, ModelHandle, Pose, RenderEvent,
-    Renderer, Waypoint, WmoRef,
+    DisplayId, DungeonPath, EquipmentVisuals, InteriorHandle, InteriorRef, ModelHandle, Pose,
+    RenderEvent, Renderer, Waypoint, WmoRef,
 };
+
+/// Built in, so the scene also runs where there is no filesystem (task 3.4.1).
+const DEADMINES_PATH: &str = include_str!("../../../content/base/dungeons/deadmines/path.json");
+
+/// `dungeon.json`'s `greenskin_approach`: the fight is on the ship's open deck.
+const DEADMINES_STAGE_SEGMENT: u32 = 9;
 
 /// The longest step one `advance` takes, so a hitch or a hidden window does not fire a
 /// run of beats at once.
@@ -81,30 +87,21 @@ pub struct SceneSetup {
 impl SceneSetup {
     /// Deadmines with a mixed Alliance party (`race:*` `display.race_id`s, classes each
     /// race allows) against three Defias, by the display ids in
-    /// `generated/creatures/deadmines.json`.
-    ///
-    /// The path is a stand-in: four exported spawn points from the mine's first stretch
-    /// (`spawn:79127`, `79128`, `79130`, `79132`). Task 3.2.2 authors the real one in
-    /// `path.json`, which the caller loads and puts in `path`.
+    /// `generated/creatures/deadmines.json`, on `path.json`'s walk from the entrance to the ship.
     pub fn deadmines() -> Self {
-        let waypoint = |pos: [f32; 3]| Waypoint {
-            pos,
-            yaw: PI,
-            camera: None,
-        };
+        // A test reads this same file, so a bad one never gets as far as a run.
+        let path = DungeonPath::parse(DEADMINES_PATH).expect("path.json is built in and tested");
+        let stage_at = path
+            .segment_end(DEADMINES_STAGE_SEGMENT)
+            .unwrap_or(usize::MAX);
         Self {
             interior: InteriorRef {
                 map_id: 36,
                 wmo: WmoRef("World/wmo/Dungeon/AZ_Deadmines/AZ_Deadmines.wmo".to_owned()),
             },
-            path: vec![
-                waypoint([-50.2651, -401.198, 55.6811]),
-                waypoint([-73.1336, -407.03, 54.9728]),
-                waypoint([-87.4821, -404.357, 59.0401]),
-                waypoint([-94.6634, -403.933, 57.5862]),
-            ],
-            stage_at: 3,
-            walk_secs: 12.0,
+            path: path.waypoints,
+            stage_at,
+            walk_secs: 60.0,
             party: [
                 hero("Tank", 1, "class:warrior", 0, AnimationId::ATTACK_1H),
                 hero("Melee", 4, "class:rogue", 1, AnimationId::ATTACK_1H),
@@ -763,7 +760,8 @@ mod tests {
     fn deadmines_is_a_mixed_party_against_three_defias() {
         let setup = SceneSetup::deadmines();
         assert_eq!(setup.interior.map_id, 36);
-        assert_eq!(setup.stage_at, setup.path.len() - 1);
+        // [PRES-030] The fight is on the ship's deck, partway along the authored path.
+        assert!(setup.stage_at > 0 && setup.stage_at < setup.path.len());
         let looks: Vec<_> = setup
             .party
             .iter()

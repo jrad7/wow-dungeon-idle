@@ -77,6 +77,58 @@ pub fn camera_on_path(
     })
 }
 
+/// The camera's blend from where it was to where `set_camera` told it to go. A blend started in
+/// the middle of another starts from wherever that one had got to, so the camera never jumps.
+#[derive(Clone, Copy, Debug)]
+pub struct CameraBlend {
+    from: CameraPose,
+    to: CameraPose,
+    secs: f32,
+    clock: f32,
+}
+
+impl CameraBlend {
+    /// A camera already at `pose`.
+    pub fn new(pose: CameraPose) -> Self {
+        Self {
+            from: pose,
+            to: pose,
+            secs: 0.0,
+            clock: 0.0,
+        }
+    }
+
+    pub fn set(&mut self, pose: CameraPose, blend_secs: f32) {
+        self.from = self.pose();
+        self.to = pose;
+        self.secs = if blend_secs.is_finite() {
+            blend_secs.max(0.0)
+        } else {
+            0.0
+        };
+        self.clock = 0.0;
+    }
+
+    pub fn tick(&mut self, dt_secs: f32) {
+        if dt_secs.is_finite() {
+            self.clock += dt_secs.max(0.0);
+        }
+    }
+
+    /// Where the camera is now.
+    pub fn pose(&self) -> CameraPose {
+        if self.clock >= self.secs {
+            return self.to;
+        }
+        let t = self.clock / self.secs;
+        CameraPose {
+            pos: lerp3(self.from.pos, self.to.pos, t),
+            look_at: lerp3(self.from.look_at, self.to.look_at, t),
+            fov_deg: self.from.fov_deg + (self.to.fov_deg - self.from.fov_deg) * t,
+        }
+    }
+}
+
 fn camera_at(point: &Waypoint, offset: CameraOffset) -> CameraPose {
     if let Some(authored) = point.camera {
         return authored;
@@ -198,5 +250,51 @@ mod tests {
         assert_near(halfway.pos, [52.0, 0.0, 1.5]);
         assert_near(halfway.look_at, [55.0, 25.0, 0.5]);
         assert_eq!(halfway.fov_deg, 50.0);
+    }
+
+    fn pose(x: f32, fov_deg: f32) -> CameraPose {
+        CameraPose {
+            pos: [x, 0.0, 0.0],
+            look_at: [x, 1.0, 0.0],
+            fov_deg,
+        }
+    }
+
+    // [PRES-010] The camera blends over its seconds, and zero is a cut.
+    #[test]
+    fn the_camera_blends_then_arrives() {
+        let mut camera = CameraBlend::new(pose(0.0, 40.0));
+        camera.set(pose(10.0, 60.0), 2.0);
+        assert_eq!(camera.pose(), pose(0.0, 40.0));
+        camera.tick(1.0);
+        assert_eq!(camera.pose(), pose(5.0, 50.0));
+        camera.tick(1.0);
+        assert_eq!(camera.pose(), pose(10.0, 60.0));
+        camera.set(pose(20.0, 60.0), 0.0);
+        assert_eq!(camera.pose(), pose(20.0, 60.0));
+    }
+
+    // [PRES-010] A new request takes over from wherever the last had reached, with no jump.
+    #[test]
+    fn a_blend_interrupted_starts_from_where_the_camera_got_to() {
+        let mut camera = CameraBlend::new(pose(0.0, 40.0));
+        camera.set(pose(10.0, 40.0), 2.0);
+        camera.tick(1.0);
+        camera.set(pose(0.0, 40.0), 1.0);
+        assert_eq!(camera.pose(), pose(5.0, 40.0));
+    }
+
+    // [PRES-013] A bad frame time or blend length cannot put a NaN in the camera.
+    #[test]
+    fn bad_times_leave_the_camera_sane() {
+        let mut camera = CameraBlend::new(pose(0.0, 40.0));
+        camera.set(pose(10.0, 40.0), f32::NAN);
+        assert_eq!(camera.pose(), pose(10.0, 40.0));
+        camera.set(pose(20.0, 40.0), -1.0);
+        assert_eq!(camera.pose(), pose(20.0, 40.0));
+        camera.set(pose(30.0, 40.0), 2.0);
+        camera.tick(f32::NAN);
+        camera.tick(-5.0);
+        assert_eq!(camera.pose(), pose(20.0, 40.0));
     }
 }

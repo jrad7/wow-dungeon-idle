@@ -19,11 +19,15 @@
 //! (`[PRES-013]`), and `anchor` then answers the origin.
 
 mod path;
+#[cfg(feature = "path-json")]
+mod path_file;
 mod recording;
 #[cfg(feature = "spike-scene")]
 mod spike_scene;
 
-pub use path::{camera_on_path, point_on_path};
+pub use path::{CameraBlend, camera_on_path, point_on_path};
+#[cfg(feature = "path-json")]
+pub use path_file::{ArenaOverride, DungeonPath, PathError, PathSegment};
 pub use recording::{RecordingRenderer, RenderCall, RenderLog};
 #[cfg(feature = "spike-scene")]
 pub use spike_scene::{ScenePhase, SceneSetup, SceneUnit, SpikeScene};
@@ -56,6 +60,7 @@ pub struct Pose {
 pub struct CameraPose {
     pub pos: [f32; 3],
     pub look_at: [f32; 3],
+    /// The vertical field of view, whatever the window's shape.
     pub fov_deg: f32,
 }
 
@@ -74,6 +79,7 @@ pub struct CameraOffset {
     pub back: f32,
     /// Yards above.
     pub up: f32,
+    /// The vertical field of view.
     pub fov_deg: f32,
 }
 
@@ -200,6 +206,8 @@ pub trait WorldRenderer {
     /// stub floor (`[PRES-013]`).
     fn load_interior(&mut self, interior: &InteriorRef) -> InteriorHandle;
     fn unload_interior(&mut self, h: InteriorHandle);
+    /// Moves the camera to `pose` over `blend_secs`, from wherever it is, or at once for 0.
+    /// [`CameraBlend`] works this out, so every implementation blends the same way.
     fn set_camera(&mut self, pose: CameraPose, blend_secs: f32);
     /// Puts the camera `progress_bp` basis points (0 to 10000) along `path`: at that
     /// point's authored `Waypoint.camera` if it has one, otherwise at `offset`

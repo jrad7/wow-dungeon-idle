@@ -21,7 +21,10 @@ pub(crate) enum Request {
         interior: InteriorRef,
     },
     UnloadInterior(InteriorHandle),
-    SetCamera(CameraPose),
+    SetCamera {
+        pose: CameraPose,
+        blend_secs: f32,
+    },
 }
 
 /// What the port and the engine's systems pass each other.
@@ -80,15 +83,16 @@ impl WorldRenderer for WenillaRenderer {
         self.request(Request::UnloadInterior(h));
     }
 
-    /// Task 3.2.2 adds the blend and the field of view. For now the camera cuts, at the engine's
-    /// own optic.
-    fn set_camera(&mut self, pose: CameraPose, _blend_secs: f32) {
-        self.request(Request::SetCamera(pose));
+    fn set_camera(&mut self, pose: CameraPose, blend_secs: f32) {
+        self.request(Request::SetCamera { pose, blend_secs });
     }
 
     fn camera_follow_path(&mut self, path: &[Waypoint], progress_bp: u32, offset: CameraOffset) {
         if let Some(pose) = camera_on_path(path, progress_bp, offset) {
-            self.request(Request::SetCamera(pose));
+            self.request(Request::SetCamera {
+                pose,
+                blend_secs: 0.0,
+            });
         }
     }
 
@@ -228,5 +232,37 @@ mod tests {
         };
         renderer.camera_follow_path(&[], 0, offset);
         assert!(lock(&renderer.shared).requests.is_empty());
+    }
+
+    // [PRES-010] The seconds reach the engine's side, and a path's camera is always a cut.
+    #[test]
+    fn a_set_camera_keeps_its_blend_and_a_followed_path_cuts() {
+        let mut renderer = WenillaRenderer::default();
+        let pose = CameraPose {
+            pos: [1.0, 2.0, 3.0],
+            look_at: [0.0; 3],
+            fov_deg: 50.0,
+        };
+        let point = Waypoint {
+            pos: [0.0; 3],
+            yaw: 0.0,
+            camera: Some(pose),
+        };
+        let offset = CameraOffset {
+            back: 6.0,
+            up: 3.0,
+            fov_deg: 60.0,
+        };
+        renderer.set_camera(pose, 2.5);
+        renderer.camera_follow_path(&[point], 0, offset);
+        let requests = std::mem::take(&mut lock(&renderer.shared).requests);
+        assert!(matches!(
+            requests[0],
+            Request::SetCamera { blend_secs, .. } if blend_secs == 2.5
+        ));
+        assert!(matches!(
+            requests[1],
+            Request::SetCamera { blend_secs, .. } if blend_secs == 0.0
+        ));
     }
 }

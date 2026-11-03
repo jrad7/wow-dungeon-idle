@@ -3,14 +3,16 @@
 //!
 //! The client's `Data` folder comes from `--data` or `IDLE_DATA`.
 //!
-//! Flags: `--win WxH`; `--frames N` exits after N frames; `--shot PATH --shot-at SECS` saves one
-//! screenshot that many seconds after the interior is up, then exits a moment later; `--check SECS`
+//! Flags: `--win WxH`; `--frames N` exits after N frames; `--walk-secs SECS` sets how long the walk
+//! takes; `--shot PATH --shot-at SECS` saves one screenshot that many seconds after the interior is
+//! up, then exits a moment later; `--shot-every SECS`, with `--shot`, instead saves one every SECS
+//! (`PATH` gains a number before its extension) and exits once the fight has started; `--check SECS`
 //! runs that long, lists every engine system that wanted a resource only a game supplies, and fails
 //! if there was one. Run directly on WSL rather than through `just`, a window needs
 //! `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`.
 
 use std::collections::BTreeSet;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
 use benilla_world::schedule::WorldStage;
@@ -50,6 +52,8 @@ struct Options {
     frames: Option<u32>,
     shot: Option<PathBuf>,
     shot_at: f32,
+    shot_every: Option<f32>,
+    walk_secs: Option<f32>,
     check: Option<f32>,
 }
 
@@ -59,8 +63,11 @@ struct Progress {
     phase: Option<ScenePhase>,
     /// When the interior came up, on the real clock.
     up_at: Option<f32>,
-    /// When the screenshot was asked for.
+    /// When the last screenshot was asked for.
     shot_at: Option<f32>,
+    shots: u32,
+    /// When a `--shot-every` series saw the fight start.
+    fighting_at: Option<f32>,
 }
 
 fn options() -> Options {
@@ -81,11 +88,27 @@ fn options() -> Options {
             "--frames" => options.frames = value.parse().ok(),
             "--shot" => options.shot = Some(value.into()),
             "--shot-at" => options.shot_at = value.parse().unwrap_or(0.0),
+            "--shot-every" => options.shot_every = value.parse().ok().filter(|secs| *secs > 0.0),
+            "--walk-secs" => options.walk_secs = value.parse().ok(),
             "--check" => options.check = value.parse().ok(),
             other => println!("spike: ignoring {other}"),
         }
     }
     options
+}
+
+impl Progress {
+    /// Whether the last shot of a series has had time to reach the disk.
+    fn fighting_shots_done(&mut self, now: f32) -> bool {
+        let since = *self.fighting_at.get_or_insert(now);
+        now >= since + SECS_TO_SAVE
+    }
+}
+
+fn numbered(path: &Path, n: u32) -> PathBuf {
+    let stem = path.file_stem().unwrap_or_default().to_string_lossy();
+    let ext = path.extension().unwrap_or_default().to_string_lossy();
+    path.with_file_name(format!("{stem}-{n:03}.{ext}"))
 }
 
 fn main() -> AppExit {
@@ -107,7 +130,13 @@ fn main() -> AppExit {
     };
     let renderer = idle_render_wenilla::install(&mut app, options.data.clone(), window);
     let mut boxed: Box<dyn Renderer> = Box::new(renderer);
-    let scene = SpikeScene::new(SceneSetup::deadmines(), boxed.as_mut());
+    let setup = SceneSetup {
+        walk_secs: options
+            .walk_secs
+            .unwrap_or(SceneSetup::deadmines().walk_secs),
+        ..SceneSetup::deadmines()
+    };
+    let scene = SpikeScene::new(setup, boxed.as_mut());
 
     let exit = app
         .insert_resource(options)
@@ -162,16 +191,30 @@ fn finish(
         }
     }
 
-    if let (Some(path), Some(up_at), None) = (&options.shot, progress.up_at, progress.shot_at)
-        && now >= up_at + options.shot_at
-    {
-        commands
-            .spawn(Screenshot::primary_window())
-            .observe(save_to_disk(path.clone()));
-        progress.shot_at = Some(now);
+    if let (Some(path), Some(up_at)) = (&options.shot, progress.up_at) {
+        let due = match (options.shot_every, progress.shot_at) {
+            (Some(every), Some(last)) => now >= last + every,
+            (_, None) => now >= up_at + options.shot_at,
+            (None, Some(_)) => false,
+        };
+        if due {
+            let file = match options.shot_every {
+                Some(_) => numbered(path, progress.shots),
+                None => path.clone(),
+            };
+            commands
+                .spawn(Screenshot::primary_window())
+                .observe(save_to_disk(file));
+            progress.shot_at = Some(now);
+            progress.shots += 1;
+        }
     }
 
-    let shot_done = progress.shot_at.is_some_and(|at| now >= at + SECS_TO_SAVE);
+    let shot_done = match options.shot_every {
+        // One more of the fight, then out.
+        Some(_) => phase == ScenePhase::Fighting && progress.fighting_shots_done(now),
+        None => progress.shot_at.is_some_and(|at| now >= at + SECS_TO_SAVE),
+    };
     let frames_done = options
         .frames
         .is_some_and(|frames| progress.frame >= frames);
