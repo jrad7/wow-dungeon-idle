@@ -17,5 +17,12 @@ implementation here, so scene code can be tested by its call sequence.
 Positions are WoW yards on the client's axes and yaws are radians. Converting them
 belongs to each adapter (the crate docs have the details).
 
-Status: port and `RecordingRenderer` populated (task 3.1.1). No drawing
-implementation yet; the stub is task 3.1.3 and the adapter starts at task 3.2.1.
+The `spike-scene` feature adds `SpikeScene`, the Phase 3 spike's one scene, written
+only against `Renderer`: load an interior, walk the camera, cut to staging, spawn 5 v 3
+in spec 10 §3.6's rows, then loop attack, hit, death and stand-up. A caller creates it
+with a `SceneSetup` and calls `advance` every frame. Phase 4's scenes replace it, and
+the feature goes with it.
+
+Status: port and `RecordingRenderer` populated (task 3.1.1), spike scene added
+(task 3.1.2). No drawing implementation yet; the stub is task 3.1.3 and the adapter
+starts at task 3.2.1.

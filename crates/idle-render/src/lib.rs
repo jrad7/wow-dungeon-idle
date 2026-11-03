@@ -19,8 +19,12 @@
 //! (`[PRES-013]`), and `anchor` then answers the origin.
 
 mod recording;
+#[cfg(feature = "spike-scene")]
+mod spike_scene;
 
 pub use recording::{RecordingRenderer, RenderCall, RenderLog};
+#[cfg(feature = "spike-scene")]
+pub use spike_scene::{ScenePhase, SceneSetup, SceneUnit, SpikeScene};
 
 /// A loaded or loading interior.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -109,6 +113,16 @@ pub struct SpellVisualRef(pub String);
 /// A WoW `AnimationData.dbc` id.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct AnimationId(pub u16);
+
+/// The rows the Phase 3 scene plays, as the client's `AnimationData.dbc` names them.
+impl AnimationId {
+    pub const STAND: Self = Self(0);
+    pub const DEATH: Self = Self(1);
+    pub const RISE: Self = Self(7);
+    pub const COMBAT_WOUND: Self = Self(9);
+    pub const ATTACK_1H: Self = Self(17);
+    pub const SPELL_CAST_DIRECTED: Self = Self(53);
+}
 
 /// A `ChrRaces.dbc` id, which is `races.json`'s `display.race_id`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -200,6 +214,9 @@ pub trait ModelRenderer {
     /// model; `[PRES-011]` needs it on the stub.
     fn spawn(&mut self, visual: &CharacterVisual, nameplate: &str, pose: Pose) -> ModelHandle;
     fn set_pose(&mut self, h: ModelHandle, pose: Pose, tween_secs: f32);
+    /// A loop runs until the next call. A one-shot plays once and returns to
+    /// `AnimationId::STAND`, except `AnimationId::DEATH`, which holds its last frame
+    /// until the next call.
     fn play_animation(&mut self, h: ModelHandle, anim: AnimationId, looped: bool);
     fn set_visible(&mut self, h: ModelHandle, visible: bool);
     fn despawn(&mut self, h: ModelHandle);
