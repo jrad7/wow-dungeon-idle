@@ -354,7 +354,7 @@ Then fast-forward `idle` to the merge, move the pin as above, and run the spike 
 ### Taking benilla's changes before Arnesen does
 
 `Arnesen/wenilla` has the browser port and benilla has none (0 `wasm32` mentions in the engine crates, 59 in Arnesen's), so
-stay on Arnesen. But if we want a benilla fix Arnesen has not synced, **a plain merge will mislead you.** Arnesen's syncs
+stay on Arnesen; if Arnesen stops, the owner will take the port over (ADR-0046). But if we want a benilla fix Arnesen has not synced, **a plain merge will mislead you.** Arnesen's syncs
 copy content without recording all the ancestry: `701d52c3` is not an ancestor of Arnesen's `main`, though its commit #48 says it synced through it.
 A plain merge goes back to a base on 2026-10-22 and reports 64 conflicted files, nearly all Arnesen's differences from benilla. Mark the sync first:
 
@@ -383,4 +383,4 @@ the 6,227 ms above with a 60 s walk, so it is not comparable.
 
 **The carry replayed backwards,** onto the engine from before Arnesen's 225-commit sync (`d68dcc53`, 9399 engine lines added and 2725 removed to our base):
 one conflicted line in our carry, in `benilla-assets/src/lib.rs`, and one compile error in `benilla-units`, `ChrRaces::client_prefix`, which that engine lacks.
-This only compiles, and runs backwards in time, so it shows a narrow surface and not that a forward merge would behave. The verdict is ADR-0046, outside git.
+This only compiles, and runs backwards in time, so it shows a narrow surface and not that a forward merge would behave. The verdict is ADR-0046, outside git: Go, accepted by the owner on 2026-11-04.
