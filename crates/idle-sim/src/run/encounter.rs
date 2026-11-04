@@ -11,7 +11,7 @@ use crate::combat::threat;
 use crate::combat::unit::Combat;
 use crate::rng::Stream;
 use crate::run::modifiers;
-use crate::state::{FightSite, Run, RunPhase, Tick, WipeSite};
+use crate::state::{FightSite, Hero, Run, RunPhase, Tick, WipeSite};
 
 /// What kind of fight the run starts; sets `Combat.site` (over
 /// `setup::start`'s guess from the pack's creatures).
@@ -115,33 +115,37 @@ pub(crate) fn members(content: &ContentDb, run: &Run, now: Tick) -> Vec<Member> 
     run.party
         .iter()
         .map(|m| Member {
-            name: m.hero.name.clone(),
-            look: super::character_look(content, &m.hero),
-            spec: content.key(&m.hero.spec).expect("party spec in content"),
-            level: m.hero.level,
-            rarity: m.hero.rarity,
-            items: m
-                .hero
-                .equipment
-                .values()
-                .filter_map(|i| content.key(&i.def))
-                .collect(),
-            talents: m
-                .hero
-                .talents
-                .iter()
-                .filter_map(|t| content.key(&t.talent))
-                .collect(),
-            traits: m
-                .hero
-                .traits
-                .iter()
-                .filter_map(|t| content.key(t))
-                .collect(),
             run_auras: modifiers::member(content, run, m),
             carried: modifiers::carried(content, m, now),
-            gambit_overrides: m.hero.gambit_overrides.clone(),
             vitals: m.vitals,
+            ..hero_member(content, &m.hero).expect("party spec in content")
         })
         .collect()
+}
+
+/// A hero as combat sees it with no run behind it: no run auras, full. `None`
+/// when content has no such spec. Other ids that left the pack are dropped.
+pub(crate) fn hero_member(content: &ContentDb, hero: &Hero) -> Option<Member> {
+    Some(Member {
+        name: hero.name.clone(),
+        look: super::character_look(content, hero),
+        spec: content.key(&hero.spec)?,
+        level: hero.level,
+        rarity: hero.rarity,
+        items: hero
+            .equipment
+            .values()
+            .filter_map(|i| content.key(&i.def))
+            .collect(),
+        talents: hero
+            .talents
+            .iter()
+            .filter_map(|t| content.key(&t.talent))
+            .collect(),
+        traits: hero.traits.iter().filter_map(|t| content.key(t)).collect(),
+        run_auras: Vec::new(),
+        carried: Vec::new(),
+        gambit_overrides: hero.gambit_overrides.clone(),
+        vitals: None,
+    })
 }

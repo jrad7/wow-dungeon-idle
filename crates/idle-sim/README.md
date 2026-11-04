@@ -129,6 +129,7 @@ run, guild, progression, loot, policy, offline, save).
   last_seen_unix, now_unix)` is the app's clamp (`[SAVE-060]`). Save
   format 2 adds `Settings.offline_plan` (migration `v1_offline_plan`,
   fixture `tests/saves/v2.json`); `Command::SetOfflinePlan` sets it.
+  `Command::SetOfflineCap` sets the cap, in `idle_content::tuning::OFFLINE_CAP_HOURS`.
 - `harness` (task 1.9.3) — spec 12 §3.5. `start_run(game, dungeon,
   &HarnessParty { faction, level, specs, gear }, modifier)`: the mass-simulation
   harness's way into a run, from `NoGuild` (founding a bare "Harness"
@@ -147,6 +148,13 @@ run, guild, progression, loot, policy, offline, save).
   `[SIM-052]`), `EventBuffer::emit` (stamps tick + seq); crate-private
   `mark`/`coalesce` merge one tick's repeated `Damage`/`Heal` per
   (source, target, school) and `ResourceChanged` per unit (`[SIM-053]`).
+- `snapshot`, screens' numbers (task 4.0.5, `[PRES-063]`): `ItemView` has `icon`, `armor_type`,
+  `weapon_type`, `raw` (`dps_x100`, `speed_ms`), `contributions` (spec-dependent: the wearer, or
+  each roster hero who could equip a bank item) and `auras` (`lines` from `snapshot/aura_lines.rs`).
+  `HeroView.stats` is the `StatBlock` the next fight starts with, by way of `combat::setup::preview`.
+  `GuildView` has `history` and `totals`. **A snapshot allocates**: every string, every hero's
+  composed stats, every bank item's lines, up to 200 history records. `idle-app` builds one when an
+  event or command says something changed, not once a frame (`[PRES-100]`, task 4.2.1).
 - `snapshot` — `Snapshot` and its views (`[SIM-054]`); `combat: CombatView
   { pack, started, atb_full, units: [CombatUnitView { spawn, status, atb, cast,
   auras }] }` is the fight in progress, `None` once `CombatEnded` has gone out

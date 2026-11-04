@@ -28,7 +28,7 @@ use idle_content::progression::Slot;
 use idle_content::run::Node;
 use idle_content::{ContentDb, DefOf};
 use idle_sim::commands::ChoicePayload;
-use idle_sim::events::{LootSource, ResolvedBy};
+use idle_sim::events::{LootSource, ResolvedBy, SettingChange};
 use idle_sim::offline::{self, OfflineReport};
 use idle_sim::snapshot::{HeroView, ItemView};
 use idle_sim::state::{
@@ -41,14 +41,14 @@ use crate::USAGE;
 
 const HELP: &str = "commands (ids are the numbers in [brackets]):
   new game   races | classes | create NAME RACE CLASS SPEC
-  hub        status | heroes | hero H | bank | dungeons
+  hub        status | heroes | hero H | bank | item ITEM | history | dungeons
              start [DUNGEON] [H...] [mod=MODIFIER]   (default: the first in `dungeons`, whole roster)
              equip ITEM H | unequip H SLOT | sell ITEM | destroy ITEM
              talents H | talent H N | spec H SPEC | dismiss H | rename NAME
   choices    N  or  pick N [dismiss H]   (choice reprints the pending one)
   run        enter/continue (next fight, or close the summary) | abandon
   settings   auto on|off | speed 1|2|4|max | log full|fights|quiet | pause on|off
-             plan repeat|highest
+             plan repeat|highest | skip on|off | cap HOURS | autoequip on|off | settings
   time       away DUR   simulate DUR offline (8h, 30m, 90s), as if you left
   files      save [FILE] | load FILE
   quit";
@@ -511,6 +511,9 @@ impl<W: Write> Session<W> {
             ("heroes" | "h", []) => self.heroes()?,
             ("hero", [h]) => self.hero(hero_arg(h)?)?,
             ("bank" | "b", []) => self.bank()?,
+            ("item", [item]) => self.item(item_arg(item)?)?,
+            ("history", []) => self.history()?,
+            ("settings", []) => self.settings()?,
             ("dungeons", []) => self.dungeons()?,
             ("races", []) => self.races()?,
             ("classes", []) => self.classes()?,
@@ -580,6 +583,21 @@ impl<W: Write> Session<W> {
                     _ => bail!("plan repeat|highest"),
                 };
                 self.apply(Command::SetOfflinePlan { plan })?;
+            }
+            ("skip", [on]) => {
+                self.apply(Command::SetSkipCombat {
+                    enabled: on_off(on)?,
+                })?;
+            }
+            ("cap", [hours]) => {
+                self.apply(Command::SetOfflineCap {
+                    hours: hours.parse().context("cap HOURS")?,
+                })?;
+            }
+            ("autoequip", [on]) => {
+                self.apply(Command::SetAutoEquip {
+                    enabled: on_off(on)?,
+                })?;
             }
             ("away", [dur]) => {
                 let secs = crate::parse_duration(dur)?;
@@ -750,6 +768,7 @@ impl<W: Write> Session<W> {
             .with_context(|| format!("no hero [{}] in the roster", id.0))?;
         let mut text = self.hero_line(h);
         text += &format!("\n  xp {}", h.xp);
+        text += &format!("\n  stats: {}", nonzero_fields(&h.stats));
         let traits: Vec<String> = h.traits.iter().map(|t| self.name(t)).collect();
         text += &format!("\n  traits: {}", list_or_none(&traits));
         let talents: Vec<String> = h
@@ -766,7 +785,12 @@ impl<W: Write> Session<W> {
         }
         text += "\n  equipment:";
         for e in &h.equipment {
-            text += &format!("\n    {:<9} {}", slot_name(e.slot), item_text(&e.item));
+            text += &format!(
+                "\n    {:<9} [{}] {}",
+                slot_name(e.slot),
+                e.item.id.0,
+                item_text(&e.item)
+            );
         }
         let l = &h.lifetime;
         text += &format!(
@@ -800,6 +824,113 @@ impl<W: Write> Session<W> {
             }
             writeln!(self.out, "{line}")?;
         }
+        Ok(())
+    }
+
+    /// One item as a tooltip has it, from the bank or off a roster hero.
+    fn item(&mut self, id: ItemInstanceId) -> Result<()> {
+        let snap = self.game.snapshot();
+        let item = snap
+            .inventory
+            .items
+            .iter()
+            .chain(
+                snap.roster
+                    .iter()
+                    .flat_map(|h| h.equipment.iter().map(|e| &e.item)),
+            )
+            .find(|i| i.id == id)
+            .with_context(|| format!("no item [{}] in the bank or on the roster", id.0))?;
+        writeln!(self.out, "[{}] {}", item.id.0, item_text(item))?;
+        if let Some(icon) = &item.icon {
+            writeln!(self.out, "  icon {icon}")?;
+        }
+        if let Some(raw) = &item.raw {
+            writeln!(self.out, "  raw: {}", nonzero_fields(raw))?;
+            if raw.speed_ms != 0 {
+                writeln!(
+                    self.out,
+                    "  weapon: {}.{:02} damage per second, {}.{:02} s a swing",
+                    raw.dps_x100 / 100,
+                    raw.dps_x100 % 100,
+                    raw.speed_ms / 1000,
+                    raw.speed_ms % 1000 / 10,
+                )?;
+            }
+        }
+        for c in &item.contributions {
+            let who = snap
+                .roster
+                .iter()
+                .find(|h| h.id == c.hero)
+                .map_or_else(|| format!("[{}]", c.hero.0), |h| h.name.clone());
+            writeln!(self.out, "  for {who}: {}", nonzero_fields(&c.adds))?;
+        }
+        for a in &item.auras {
+            writeln!(
+                self.out,
+                "  {:?}: {} ({})",
+                a.when,
+                a.name,
+                a.lines.join(", ")
+            )?;
+        }
+        Ok(())
+    }
+
+    fn history(&mut self) -> Result<()> {
+        let snap = self.game.snapshot();
+        let Some(g) = &snap.guild else {
+            writeln!(self.out, "no guild yet")?;
+            return Ok(());
+        };
+        let t = &g.totals;
+        writeln!(
+            self.out,
+            "{} run(s): {} clear(s), {} wipe(s), {} abandoned, {} kill(s), {}",
+            t.runs,
+            t.clears,
+            t.wipes,
+            t.abandons,
+            t.kills,
+            money(t.gold_copper),
+        )?;
+        for r in &g.history {
+            let mut line = format!(
+                "  {} {:?}, {} ticks, {} kill(s), {} item(s), {}",
+                r.dungeon_name,
+                r.record.outcome,
+                r.record.duration_ticks,
+                r.record.kills,
+                r.record.loot_count,
+                money(r.record.gold_copper),
+            );
+            if let Some(m) = &r.modifier_name {
+                line += &format!(", {m}");
+            }
+            if !r.boon_names.is_empty() {
+                line += &format!(", boons: {}", r.boon_names.join(", "));
+            }
+            if let Some(name) = &r.recruited_name {
+                line += &format!(", recruited {name}");
+            }
+            writeln!(self.out, "{line}")?;
+        }
+        Ok(())
+    }
+
+    fn settings(&mut self) -> Result<()> {
+        let s = self.game.snapshot().settings;
+        writeln!(
+            self.out,
+            "auto-pick {}, speed {:?}, skip combat {}, offline cap {} h, plan {:?}, auto-equip {}",
+            on_off_text(s.auto_pick),
+            s.speed,
+            on_off_text(s.skip_combat),
+            s.offline_cap_hours,
+            s.offline_plan,
+            on_off_text(s.auto_equip),
+        )?;
         Ok(())
     }
 
@@ -1441,6 +1572,15 @@ impl<W: Write> Session<W> {
             }
             EventKind::HeroDismissed { hero, .. } => Some(format!("[{}] leaves the guild", hero.0)),
             EventKind::GuildRenamed { name } => Some(format!("the guild is now {name}")),
+            EventKind::SettingChanged { setting } => Some(match setting {
+                SettingChange::SkipCombat { enabled } => {
+                    format!("skip combat {}", on_off_text(*enabled))
+                }
+                SettingChange::OfflineCapHours { hours } => format!("offline cap {hours} h"),
+                SettingChange::AutoEquip { enabled } => {
+                    format!("auto-equip {}", on_off_text(*enabled))
+                }
+            }),
             EventKind::ItemEquipped {
                 hero, slot, item, ..
             } => Some(format!(
@@ -1621,6 +1761,23 @@ fn slot_name(slot: Slot) -> String {
         .ok()
         .and_then(|v| v.as_str().map(str::to_owned))
         .unwrap_or_else(|| format!("{slot:?}"))
+}
+
+fn on_off_text(on: bool) -> &'static str {
+    if on { "on" } else { "off" }
+}
+
+/// A struct of numbers as `name value` pairs, leaving out the zeros.
+fn nonzero_fields<T: serde::Serialize>(value: &T) -> String {
+    let value = serde_json::to_value(value).unwrap_or_default();
+    let fields: Vec<String> = value
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter(|(_, v)| v.as_i64() != Some(0))
+        .map(|(k, v)| format!("{k} {v}"))
+        .collect();
+    list_or_none(&fields)
 }
 
 fn item_text(item: &ItemView) -> String {

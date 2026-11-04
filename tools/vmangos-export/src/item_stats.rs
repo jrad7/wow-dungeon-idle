@@ -59,7 +59,11 @@ pub fn item_stats(row: Row<'_>, equip_spells: &EquipSpells) -> Result<ItemStats>
     let dps_x100 = dps_x100(row)?;
     let mut raw = RawWowStats {
         dps_x100,
-        speed_ms: if dps_x100 == 0 { 0 } else { small(row, "delay")? },
+        speed_ms: if dps_x100 == 0 {
+            0
+        } else {
+            small(row, "delay")?
+        },
         armor: small(row, "armor")?,
         ..RawWowStats::default()
     };

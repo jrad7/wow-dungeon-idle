@@ -605,6 +605,7 @@ fn refs(kind: &EventKind) -> Refs {
         | EventKind::GuildXpGained { .. }
         | EventKind::GuildLevelUp { .. }
         | EventKind::GuildRenamed { .. }
+        | EventKind::SettingChanged { .. }
         | EventKind::GoldGained { .. }
         | EventKind::GoldSpent { .. }
         | EventKind::BoonTaken { .. }

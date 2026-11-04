@@ -3,22 +3,31 @@
 //! Views are flat, cheap, and carry display strings resolved from content,
 //! so UI never reads `GameState` (spec 01 §8). Task 1.2.1 builds the frame;
 //! each system fills its view as it lands (roster 1.6.2, run 1.5, inventory
-//! 1.7, combat 4.0.2).
+//! 1.7, combat 4.0.2, the screens' numbers 4.0.5).
+//!
+//! A snapshot allocates: every string, every hero's composed stats, every bank
+//! item's lines and the guild's history. Build one when something changed, not
+//! once a frame (spec 10 `[PRES-100]`).
+
+mod aura_lines;
 
 use idle_content::ContentDb;
 use idle_content::abilities::{AuraKind, AuraScope};
 use idle_content::common::{Faction, Rarity};
 use idle_content::id::kind;
-use idle_content::progression::{Quality, Slot, SlotKind};
+use idle_content::progression::{
+    ArmorType, ItemDef, Quality, RawWowStats, Slot, SlotKind, WeaponType,
+};
 use serde::Serialize;
 
 use crate::combat::setup;
 use crate::combat::unit::{AuraInstance, Combat, Unit, UnitState};
 use crate::events::{PartyMemberView, UnitSpawn};
 use crate::state::{
-    Appearance, Choice, GameState, Hero, HeroId, HeroStats, ItemInstance, ItemInstanceId, Origin,
-    Phase, RunId, RunPhase, Settings, Tick, UnitId,
+    Appearance, Choice, GameState, GuildTotals, Hero, HeroId, HeroStats, ItemInstance,
+    ItemInstanceId, Origin, Phase, RunId, RunPhase, RunRecord, Settings, Tick, UnitId,
 };
+use crate::stats::{self, StatAdds, StatBlock};
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Snapshot {
@@ -67,6 +76,24 @@ pub struct GuildView {
     pub roster_cap: u8,
     /// Queued recruits, oldest first (spec 07 §3.7; spec 10 Candidates).
     pub pending_invites: Vec<CandidateView>,
+    /// Finished runs, oldest first, capped at `history_max` (spec 10 History).
+    pub history: Vec<RunRecordView>,
+    /// Over every finished run, those the cap dropped too (spec 07 §3.9).
+    pub totals: GuildTotals,
+}
+
+/// One finished run with its display names from content. A name is the id
+/// when content no longer has it (spec 11 §3.6).
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct RunRecordView {
+    #[serde(flatten)]
+    pub record: RunRecord,
+    pub dungeon_name: String,
+    pub modifier_name: Option<String>,
+    /// In `record.boons`' order.
+    pub boon_names: Vec<String>,
+    /// `None` with no recruit, or once the recruit has left the guild.
+    pub recruited_name: Option<String>,
 }
 
 /// A queued recruit: the frozen hero and the run it came from.
@@ -88,6 +115,9 @@ pub struct HeroView {
     pub level: u8,
     pub xp: u64,
     pub rarity: Rarity,
+    /// Base, gear, rarity, talents, traits and item auras, as the next fight
+    /// would start it with no run auras (spec 04 §3.2).
+    pub stats: StatBlock,
     /// What hero creation and the hero sheet draw (`[PRES-031]`).
     pub appearance: Appearance,
     /// The racial first.
@@ -210,8 +240,13 @@ pub struct ItemView {
     /// The content id.
     pub item: String,
     pub name: Option<String>,
+    pub icon: Option<String>,
     pub quality: Option<Quality>,
     pub slot_kind: Option<SlotKind>,
+    pub armor_type: Option<ArmorType>,
+    pub weapon_type: Option<WeaponType>,
+    /// The item's own stats, a weapon's `dps_x100` and `speed_ms` among them.
+    pub raw: Option<RawWowStats>,
     pub required_level: u8,
     pub item_level: u16,
     pub count: u16,
@@ -225,6 +260,44 @@ pub struct ItemView {
     /// order, with the score gain (spec 08 §3.6 upgrade markers).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub upgrades: Vec<UpgradeView>,
+    /// What the raw stats convert to, which depends on the hero's spec
+    /// (`[COMBAT-011]`, `[PRES-063]`): the wearer's for an equipped item; for a
+    /// bank item, every roster hero who could equip it now, in roster order.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub contributions: Vec<ContributionView>,
+    /// `on_equip_aura`, then `on_use_aura`.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub auras: Vec<ItemAuraView>,
+}
+
+/// An item's converted stats for one hero, unweighted (spec 04 §3.3). The
+/// regen fields of [`StatAdds`] are not `StatBlock` stats; a tooltip shows them too.
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct ContributionView {
+    pub hero: HeroId,
+    pub adds: StatAdds,
+}
+
+/// When an item's aura applies.
+#[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ItemAuraWhen {
+    Equip,
+    Use,
+}
+
+/// An item's aura as tooltip text (spec 10 §3.8).
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct ItemAuraView {
+    pub when: ItemAuraWhen,
+    pub aura: String,
+    pub name: String,
+    pub icon: Option<String>,
+    pub scope: AuraScope,
+    pub duration_ticks: Option<u32>,
+    /// One per player-facing modifier, e.g. `+5% Health`. A periodic effect or
+    /// a trigger has no line; no item aura in v1 has either.
+    pub lines: Vec<String>,
 }
 
 /// An item's score gain for one hero (`score(item) − score(replaced)`).
@@ -254,17 +327,23 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
             .pending_invites
             .iter()
             .map(|c| CandidateView {
-                hero: hero_view(content, &c.hero),
+                hero: hero_view(content, &c.hero, state.tick),
                 source_run: c.source_run,
                 queued_tick: c.queued_tick,
             })
             .collect(),
+        history: g
+            .history
+            .iter()
+            .map(|r| run_record_view(content, g, r))
+            .collect(),
+        totals: g.totals,
     });
     let roster = state
         .guild
         .iter()
         .flat_map(|g| g.roster.iter().filter_map(|id| g.heroes.get(id)))
-        .map(|h| hero_view(content, h))
+        .map(|h| hero_view(content, h, state.tick))
         .collect();
     let run = state.run.as_ref().map(|r| RunView {
         id: r.id,
@@ -307,14 +386,16 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
                     g.bank.items.iter().map(move |i| {
                         let mut view = item_view(content, i);
                         if let Some(def) = content.by_id(&i.def) {
-                            view.upgrades = g
-                                .roster
-                                .iter()
-                                .filter_map(|id| g.heroes.get(id))
+                            let heroes = || g.roster.iter().filter_map(|id| g.heroes.get(id));
+                            view.upgrades = heroes()
                                 .filter_map(|h| {
                                     crate::loot::equip::upgrade_delta(content, h, def)
                                         .map(|delta| UpgradeView { hero: h.id, delta })
                                 })
+                                .collect();
+                            view.contributions = heroes()
+                                .filter(|h| could_equip(content, h, def))
+                                .filter_map(|h| contribution(content, h, def))
                                 .collect();
                         }
                         view
@@ -413,14 +494,96 @@ fn aura_view(content: &ContentDb, i: &AuraInstance) -> AuraView {
     }
 }
 
+fn run_record_view(
+    content: &ContentDb,
+    guild: &crate::state::Guild,
+    r: &RunRecord,
+) -> RunRecordView {
+    RunRecordView {
+        record: r.clone(),
+        dungeon_name: content
+            .by_id(&r.dungeon)
+            .map_or_else(|| r.dungeon.as_str().to_owned(), |d| d.name.clone()),
+        modifier_name: r.modifier.as_ref().map(|m| {
+            content
+                .by_id(m)
+                .map_or_else(|| m.as_str().to_owned(), |d| d.name.clone())
+        }),
+        boon_names: r
+            .boons
+            .iter()
+            .map(|b| {
+                content
+                    .by_id(b)
+                    .map_or_else(|| b.as_str().to_owned(), |d| d.name.clone())
+            })
+            .collect(),
+        recruited_name: r
+            .recruited
+            .and_then(|h| guild.heroes.get(&h))
+            .map(|h| h.name.clone()),
+    }
+}
+
+/// Whether `hero` could equip `def` today, as `score` reads it (`[PROG-040]`).
+fn could_equip(content: &ContentDb, hero: &Hero, def: &ItemDef) -> bool {
+    content.by_id(&hero.class).is_some_and(|class| {
+        crate::loot::gear::can_equip(
+            def,
+            class,
+            hero.level,
+            crate::loot::gear::home_slot(def.slot_kind),
+        )
+    })
+}
+
+fn contribution(content: &ContentDb, hero: &Hero, def: &ItemDef) -> Option<ContributionView> {
+    let spec = content.key(&hero.spec)?;
+    let group = stats::conversion_group(content, spec)?;
+    Some(ContributionView {
+        hero: hero.id,
+        adds: stats::convert_item(
+            def,
+            group,
+            &content.tuning().stat_conversion,
+            stats::basic_attack_is_ranged(content, spec),
+        ),
+    })
+}
+
+fn item_auras(content: &ContentDb, def: &ItemDef) -> Vec<ItemAuraView> {
+    [
+        (ItemAuraWhen::Equip, &def.on_equip_aura),
+        (ItemAuraWhen::Use, &def.on_use_aura),
+    ]
+    .into_iter()
+    .filter_map(|(when, aura)| {
+        let aura = content.by_id(aura.as_ref()?)?;
+        Some(ItemAuraView {
+            when,
+            aura: aura.id.as_str().to_owned(),
+            name: aura.name.clone(),
+            icon: aura.icon.clone(),
+            scope: aura.scope,
+            duration_ticks: aura.duration_ticks,
+            lines: aura.modifiers.iter().flat_map(aura_lines::lines).collect(),
+        })
+    })
+    .collect()
+}
+
 fn item_view(content: &ContentDb, i: &ItemInstance) -> ItemView {
     let def = content.by_id(&i.def);
     ItemView {
         id: i.id,
         item: i.def.as_str().to_owned(),
         name: def.map(|d| d.name.clone()),
+        icon: def.map(|d| d.icon.clone()),
         quality: def.map(|d| d.quality),
         slot_kind: def.map(|d| d.slot_kind),
+        armor_type: def.map(|d| d.armor_type),
+        weapon_type: def.and_then(|d| d.weapon_type),
+        raw: def.map(|d| d.raw.clone()),
         required_level: def.map_or(0, |d| d.required_level),
         item_level: def.map_or(0, |d| d.item_level),
         count: i.count,
@@ -428,10 +591,12 @@ fn item_view(content: &ContentDb, i: &ItemInstance) -> ItemView {
         bound_to: i.bound_to,
         quarantined: i.quarantined,
         upgrades: Vec::new(),
+        contributions: Vec::new(),
+        auras: def.map_or_else(Vec::new, |d| item_auras(content, d)),
     }
 }
 
-fn hero_view(content: &ContentDb, h: &Hero) -> HeroView {
+fn hero_view(content: &ContentDb, h: &Hero, now: Tick) -> HeroView {
     HeroView {
         id: h.id,
         name: h.name.clone(),
@@ -441,6 +606,11 @@ fn hero_view(content: &ContentDb, h: &Hero) -> HeroView {
         level: h.level,
         xp: h.xp,
         rarity: h.rarity,
+        // Save loading refuses a hero whose spec content lacks (spec 11 §3.6).
+        stats: crate::run::encounter::hero_member(content, h)
+            .map_or_else(StatBlock::default, |m| {
+                setup::preview(content, &m, now).stats
+            }),
         appearance: h.appearance,
         traits: h.traits.iter().map(|t| t.as_str().to_owned()).collect(),
         talents: h
@@ -455,13 +625,118 @@ fn hero_view(content: &ContentDb, h: &Hero) -> HeroView {
         equipment: h
             .equipment
             .iter()
-            .map(|(&slot, i)| EquippedView {
-                slot,
-                item: item_view(content, i),
+            .map(|(&slot, i)| {
+                let mut item = item_view(content, i);
+                item.contributions = content
+                    .by_id(&i.def)
+                    .and_then(|def| contribution(content, h, def))
+                    .into_iter()
+                    .collect();
+                EquippedView { slot, item }
             })
             .collect(),
         origin: h.origin,
         dismissable: h.origin != Origin::Created,
         lifetime: h.lifetime,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use idle_content::id::ItemId;
+    use std::path::Path;
+    use std::sync::Arc;
+
+    fn base() -> Arc<ContentDb> {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/base");
+        Arc::new(idle_content::load_dir(Path::new(dir)).expect("content/base"))
+    }
+
+    fn instance(def: &str) -> ItemInstance {
+        ItemInstance {
+            id: ItemInstanceId(9),
+            def: ItemId::new(def).unwrap(),
+            count: 1,
+            obtained: (RunId(0), Tick(0)),
+            bound_to: None,
+            quarantined: false,
+        }
+    }
+
+    // [PRES-063] A fixture item to the lines it shows: a stand-in with stats of every
+    // kind the tooltip draws, by the numbers in `items/random_gear.json`.
+    #[test]
+    fn a_weapon_view_carries_what_its_tooltip_draws() {
+        let content = base();
+        let v = item_view(&content, &instance("item:random_gear.l25.g.staff"));
+        assert_eq!(v.name.as_deref(), Some("Veteran's Staff"));
+        assert_eq!(v.icon.as_deref(), Some("INV_Wand_06"));
+        assert_eq!(v.armor_type, Some(ArmorType::None));
+        assert_eq!(v.weapon_type, Some(WeaponType::Staff));
+        let raw = v.raw.expect("known");
+        assert_eq!((raw.dps_x100, raw.speed_ms), (2050, 3000));
+        assert_eq!((raw.intellect, raw.sta), (8, 7));
+        assert!(v.auras.is_empty());
+    }
+
+    // [PRES-063] A consumable's text comes from its aura, a modifier a line each. One
+    // cannot stay in the bank by play (ADR-0036), so the view is built directly.
+    #[test]
+    fn a_consumable_view_has_its_aura_text() {
+        let content = base();
+        let v = item_view(&content, &instance("item:swiftness_potion"));
+        let [a] = v.auras.as_slice() else {
+            panic!("{:?}", v.auras);
+        };
+        assert_eq!(a.when, ItemAuraWhen::Use);
+        assert_eq!(a.name, "Swiftness Potion");
+        assert_eq!(a.aura, "aura:consumable.swiftness_potion");
+        assert_eq!(a.icon.as_deref(), Some("INV_Potion_95"));
+        assert_eq!(a.lines, ["+5% Haste"]);
+    }
+
+    // [PRES-050] spec 11 §3.6: an id the pack lost shows no invented numbers.
+    #[test]
+    fn a_quarantined_item_has_no_display_data() {
+        let content = base();
+        let mut i = instance("item:left_the_pack");
+        i.quarantined = true;
+        let v = item_view(&content, &i);
+        assert!(v.quarantined);
+        assert_eq!((v.name, v.icon, v.raw), (None, None, None));
+        assert!(v.auras.is_empty() && v.contributions.is_empty());
+        assert_eq!(v.item, "item:left_the_pack");
+    }
+
+    // [PRES-063] [COMBAT-011] Spec 04 §3.3 by hand, from `tuning/stat_conversion.json`: the
+    // staff's 8 Intellect, 7 Stamina and 20.50 DPS, for a caster and for a warrior.
+    #[test]
+    fn a_contribution_depends_on_the_spec() {
+        let content = base();
+        let def = content
+            .by_id(&ItemId::new("item:random_gear.l25.g.staff").unwrap())
+            .expect("in content");
+        let adds = |spec| {
+            contribution(&content, &Hero::stand_in(spec, 25), def)
+                .expect("a spec with a group")
+                .adds
+        };
+        // 7 × 1000 / 100 health; 20.50 × 14 attack power, for anyone.
+        let common = StatAdds {
+            health: 70,
+            attack_power: 287,
+            ..StatAdds::default()
+        };
+        assert_eq!(adds("spec:warrior.protection"), common);
+        assert_eq!(
+            adds("spec:mage.fire"),
+            StatAdds {
+                // 8 × 1500 / 100 mana, 8 × 100 / 100 spell power.
+                resource_max: 120,
+                spell_power: 8,
+                ..common
+            }
+        );
     }
 }

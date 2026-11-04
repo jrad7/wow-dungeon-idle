@@ -250,6 +250,9 @@ pub struct TagsTuning {
     pub notes: Option<String>,
 }
 
+/// What an offline cap may be, as a default and as a player's setting (spec 11 §4.1).
+pub const OFFLINE_CAP_HOURS: std::ops::RangeInclusive<u16> = 1..=168;
+
 /// `tuning:save` (`tuning/save.json`, spec 11 §4): autosave cadence,
 /// offline-progress bounds, and the export size limit. The run history is
 /// capped by `tuning:guild` `history_max` (spec 07 §3.9, ADR-0021). The

@@ -35,7 +35,7 @@ Neither recipe is part of `just check` or `just ci`: CI has no dump
 | `report` | what an export read, wrote and left out. `main` prints each list's count and writes the whole report to `--report`; `output::ReportFile` keeps that file out of the pack |
 | `creature_stats` | the one conversion from `creature_classlevelstats` × the template's multipliers to `BaseStats` (`[CONTENT-032]`, formula in its module comment); its constants are `tuning:stat_conversion`'s `creature` block |
 | `loot` | the loot translation and prune, which the creature and item stages ask what survives (spec 08 §3.7, ADR-0019) |
-| `item_stats` | an `item_template` row's `ItemDef.raw`: `stat_type`/`stat_value`, `armor`, `dps_x100` over all five damage pairs and `delay`, and on-equip spells through `equip_spell_stats.json` (rules in its module comment) |
+| `item_stats` | an `item_template` row's `ItemDef.raw`: `stat_type`/`stat_value`, `armor`, `dps_x100` over all five damage pairs and `delay`, `speed_ms` from `delay` on an item with damage, and on-equip spells through `equip_spell_stats.json` (rules in its module comment) |
 
 The exporter's guarantees:
 

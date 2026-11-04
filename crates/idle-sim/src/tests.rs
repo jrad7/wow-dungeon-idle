@@ -204,6 +204,9 @@ fn sample(kind: CommandKind) -> Command {
         CommandKind::AbandonRun => Command::AbandonRun,
         CommandKind::AcknowledgeSummary => Command::AcknowledgeSummary,
         CommandKind::SetAutoPick => Command::SetAutoPick { enabled: true },
+        CommandKind::SetSkipCombat => Command::SetSkipCombat { enabled: true },
+        CommandKind::SetOfflineCap => Command::SetOfflineCap { hours: 8 },
+        CommandKind::SetAutoEquip => Command::SetAutoEquip { enabled: false },
         CommandKind::SetPolicy => Command::SetPolicy {
             policy: Policy {
                 kinds: vec![KindPolicy {
@@ -242,6 +245,9 @@ fn command_matrix_matches_spec() {
         (CommandKind::SetPolicy, "XXXXXXXXX"),
         (CommandKind::SetSpeed, "XXXXXXXXX"),
         (CommandKind::SetOfflinePlan, "XXXXXXXXX"),
+        (CommandKind::SetSkipCombat, "XXXXXXXXX"),
+        (CommandKind::SetOfflineCap, "XXXXXXXXX"),
+        (CommandKind::SetAutoEquip, "XXXXXXXXX"),
     ];
     assert_eq!(
         expected.iter().map(|(k, _)| *k).collect::<Vec<_>>(),

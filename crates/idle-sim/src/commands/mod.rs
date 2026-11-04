@@ -8,10 +8,11 @@
 use idle_content::common::ChoiceKind;
 use idle_content::id::{ClassId, DungeonId, ModifierId, RaceId, SpecId, TalentId};
 use idle_content::progression::Slot;
+use idle_content::tuning::OFFLINE_CAP_HOURS;
 use serde::{Deserialize, Serialize};
 
 use crate::Ctx;
-use crate::events::ResolvedBy;
+use crate::events::{EventKind, ResolvedBy, SettingChange};
 use crate::policy;
 use crate::state::{
     Appearance, ChoiceId, HeroId, ItemInstanceId, OfflinePlan, Phase, Policy, Speed,
@@ -91,6 +92,18 @@ pub enum Command {
     SetOfflinePlan {
         plan: OfflinePlan,
     },
+    /// Presentation drains fights at once (spec 10 §3.4).
+    SetSkipCombat {
+        enabled: bool,
+    },
+    /// Offline catch-up's limit (`[SIM-061]`), in `OFFLINE_CAP_HOURS`.
+    SetOfflineCap {
+        hours: u16,
+    },
+    /// Equip upgrades from the bank at run end (spec 08 §3.6).
+    SetAutoEquip {
+        enabled: bool,
+    },
 }
 
 /// Extra data some options need, e.g. which hero to dismiss when accepting
@@ -120,10 +133,13 @@ pub enum CommandKind {
     SetPolicy,
     SetSpeed,
     SetOfflinePlan,
+    SetSkipCombat,
+    SetOfflineCap,
+    SetAutoEquip,
 }
 
 impl CommandKind {
-    pub const ALL: [CommandKind; 17] = [
+    pub const ALL: [CommandKind; 20] = [
         CommandKind::CreateHero,
         CommandKind::StartRun,
         CommandKind::Equip,
@@ -141,6 +157,9 @@ impl CommandKind {
         CommandKind::SetPolicy,
         CommandKind::SetSpeed,
         CommandKind::SetOfflinePlan,
+        CommandKind::SetSkipCombat,
+        CommandKind::SetOfflineCap,
+        CommandKind::SetAutoEquip,
     ];
 }
 
@@ -164,6 +183,9 @@ impl Command {
             Command::SetPolicy { .. } => CommandKind::SetPolicy,
             Command::SetSpeed { .. } => CommandKind::SetSpeed,
             Command::SetOfflinePlan { .. } => CommandKind::SetOfflinePlan,
+            Command::SetSkipCombat { .. } => CommandKind::SetSkipCombat,
+            Command::SetOfflineCap { .. } => CommandKind::SetOfflineCap,
+            Command::SetAutoEquip { .. } => CommandKind::SetAutoEquip,
         }
     }
 }
@@ -197,7 +219,10 @@ pub const fn valid_phases(kind: CommandKind) -> &'static [Phase] {
         CommandKind::SetAutoPick
         | CommandKind::SetPolicy
         | CommandKind::SetSpeed
-        | CommandKind::SetOfflinePlan => &Phase::ALL,
+        | CommandKind::SetOfflinePlan
+        | CommandKind::SetSkipCombat
+        | CommandKind::SetOfflineCap
+        | CommandKind::SetAutoEquip => &Phase::ALL,
     }
 }
 
@@ -271,6 +296,8 @@ pub enum CommandError {
     },
     #[error("hero {hero:?} has nothing in {slot:?}")]
     SlotEmpty { hero: HeroId, slot: Slot },
+    #[error("an offline cap of {hours} hours is outside {min}..={max}")]
+    OfflineCapOutOfRange { hours: u16, min: u16, max: u16 },
     #[error("{command:?} is not implemented yet (backlog task {task})")]
     NotYetImplemented {
         command: CommandKind,
@@ -389,7 +416,34 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
             ctx.state.settings.offline_plan = plan;
             Ok(())
         }
+        Command::SetSkipCombat { enabled } => {
+            ctx.state.settings.skip_combat = enabled;
+            setting_changed(ctx, SettingChange::SkipCombat { enabled });
+            Ok(())
+        }
+        Command::SetOfflineCap { hours } => {
+            if !OFFLINE_CAP_HOURS.contains(&hours) {
+                return Err(CommandError::OfflineCapOutOfRange {
+                    hours,
+                    min: *OFFLINE_CAP_HOURS.start(),
+                    max: *OFFLINE_CAP_HOURS.end(),
+                });
+            }
+            ctx.state.settings.offline_cap_hours = hours;
+            setting_changed(ctx, SettingChange::OfflineCapHours { hours });
+            Ok(())
+        }
+        Command::SetAutoEquip { enabled } => {
+            ctx.state.settings.auto_equip = enabled;
+            setting_changed(ctx, SettingChange::AutoEquip { enabled });
+            Ok(())
+        }
     }
+}
+
+fn setting_changed(ctx: &mut Ctx<'_>, setting: SettingChange) {
+    ctx.events
+        .emit(ctx.state.tick, EventKind::SettingChanged { setting });
 }
 
 /// `choice` is the pending choice and `option` is one of its enabled

@@ -425,6 +425,20 @@ pub enum EventKind {
         item: String,
         price: u64,
     },
+    /// A setting changed that this event alone tells a watcher about. `SetAutoPick`,
+    /// `SetPolicy`, `SetSpeed` and `SetOfflinePlan` stay silent, so no golden moves.
+    SettingChanged {
+        setting: SettingChange,
+    },
+}
+
+/// What [`EventKind::SettingChanged`] set, with the new value.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum SettingChange {
+    SkipCombat { enabled: bool },
+    OfflineCapHours { hours: u16 },
+    AutoEquip { enabled: bool },
 }
 
 /// One boon on a slate (`BoonOffered`).

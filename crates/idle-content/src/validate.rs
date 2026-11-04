@@ -30,7 +30,7 @@ use crate::refs::{HasRefs, at, idx};
 use crate::run::{
     BoonCategory, BossNode, Classification, EventCost, EventOption, ModifierEnemies, Node, Outcome,
 };
-use crate::tuning::TuningDef;
+use crate::tuning::{OFFLINE_CAP_HOURS, TuningDef};
 
 /// `[ABIL-013]` default when `tuning:combat` is missing.
 const EFFECT_NESTING_DEFAULT: u8 = 3;
@@ -59,8 +59,6 @@ const MAX_REF_COUNT: u16 = 255;
 const EVENT_OPTIONS: std::ops::RangeInclusive<usize> = 2..=3;
 const PACK_UNITS: std::ops::RangeInclusive<usize> = 1..=6;
 const SEQUENCE_PACKS: std::ops::RangeInclusive<usize> = 2..=3;
-/// Spec 11 §4.1.
-const OFFLINE_CAP_HOURS: std::ops::RangeInclusive<u16> = 1..=168;
 const AUTOSAVE_TICKS_MIN: u32 = 100;
 /// The gear set every pack defines (spec 12 `[TEST-043]`).
 const GEAR_SET_STARTER: &str = "starter";

@@ -57,3 +57,4 @@ EventResolved { event: String, option: u8, outcome: u8 }
 PartyHpChanged { slot: u8, hero: Option<HeroId>, delta: i64, hp: u32, hp_max: u32 }
 ConsumableUsed { item: String, count: u16, from: LootSource }
 ItemBought { item: String, price: u64 }
+SettingChanged { setting: SettingChange }

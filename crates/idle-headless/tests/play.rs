@@ -48,6 +48,58 @@ fn has(text: &str, needle: &str) {
     assert!(text.contains(needle), "missing `{needle}` in:\n{text}");
 }
 
+// [ARCH-050] [PRES-063] What the screens will read and set is reachable here: the three
+// settings commands with a bad value refused, a hero's stats, an item's numbers, and
+// the history a run leaves.
+#[test]
+fn the_screens_numbers_are_reachable() {
+    let new_game = "create Thrall orc warrior protection\n1\n";
+    let text = play(
+        &["--seed", "1", "--instant"],
+        &format!("{new_game}hero 1\nquit\n"),
+    );
+    has(&text, "  stats: armor ");
+    let worn = text
+        .split("equipment:\n")
+        .nth(1)
+        .and_then(|rest| rest.lines().next())
+        .unwrap_or_else(|| panic!("no equipment in:\n{text}"));
+    let id = worn
+        .split_once('[')
+        .and_then(|(_, rest)| rest.split_once(']'))
+        .map(|(id, _)| id)
+        .unwrap_or_else(|| panic!("no item id in `{worn}`"));
+
+    let text = play(
+        &["--seed", "1", "--instant"],
+        &format!(
+            "{new_game}settings\nskip on\ncap 24\ncap 999\nautoequip off\nsettings\nitem {id}\n\
+             auto on\nlog quiet\nstart rfc\n\n\nhistory\nquit\n"
+        ),
+    );
+    has(
+        &text,
+        "skip combat off, offline cap 12 h, plan RepeatLast, auto-equip on",
+    );
+    has(&text, "skip combat on");
+    has(&text, "offline cap 24 h");
+    has(&text, "auto-equip off");
+    has(
+        &text,
+        "rejected: an offline cap of 999 hours is outside 1..=168",
+    );
+    has(
+        &text,
+        "skip combat on, offline cap 24 h, plan RepeatLast, auto-equip off",
+    );
+    has(&text, &format!("[{id}] "));
+    has(&text, "  icon ");
+    has(&text, "  raw: ");
+    has(&text, "  for Thrall: ");
+    has(&text, "1 run(s): ");
+    has(&text, "  Ragefire Chasm ");
+}
+
 // [ARCH-050] [SIM-040] a whole RFC run played by hand: the guild is
 // founded, every choice (starter trait, boons, events, the invite) is
 // answered by the player with auto-pick off, the summary is closed, the
