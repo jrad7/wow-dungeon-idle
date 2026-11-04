@@ -265,7 +265,7 @@ fn hero(
 fn creature(nameplate: &str, display: u32, attack: AnimationId) -> SceneUnit {
     SceneUnit {
         nameplate: nameplate.to_owned(),
-        visual: CharacterVisual::Creature(DisplayId(display)),
+        visual: CharacterVisual::creature(DisplayId(display)),
         attack,
     }
 }
@@ -910,14 +910,14 @@ mod tests {
                 CharacterVisual::Character {
                     race, appearance, ..
                 } => (race.0, appearance.gender),
-                CharacterVisual::Creature(_) => panic!("a party member is a creature"),
+                CharacterVisual::Creature { .. } => panic!("a party member is a creature"),
             })
             .collect();
         assert!(looks.iter().any(|(_, gender)| *gender == 0));
         assert!(looks.iter().any(|(_, gender)| *gender == 1));
         assert!(looks.iter().any(|(race, _)| *race != looks[0].0));
         assert!(setup.enemies.iter().all(|unit| {
-            matches!(unit.visual, CharacterVisual::Creature(_))
+            matches!(unit.visual, CharacterVisual::Creature { .. })
                 && unit.nameplate.starts_with("Defias")
         }));
     }

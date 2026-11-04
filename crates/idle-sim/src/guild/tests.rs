@@ -405,6 +405,8 @@ fn rarity_applies_through_its_aura() {
         .key(&idle_content::id::SpecId::new("spec:warrior.protection").unwrap())
         .unwrap();
     let member = |rarity| Member {
+        name: String::new(),
+        look: Default::default(),
         spec,
         level: 13,
         rarity,

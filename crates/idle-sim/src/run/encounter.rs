@@ -115,6 +115,8 @@ pub(crate) fn members(content: &ContentDb, run: &Run, now: Tick) -> Vec<Member> 
     run.party
         .iter()
         .map(|m| Member {
+            name: m.hero.name.clone(),
+            look: super::character_look(content, &m.hero),
             spec: content.key(&m.hero.spec).expect("party spec in content"),
             level: m.hero.level,
             rarity: m.hero.rarity,

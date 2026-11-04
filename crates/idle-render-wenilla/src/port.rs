@@ -394,7 +394,7 @@ mod tests {
     }
 
     fn creature() -> CharacterVisual {
-        CharacterVisual::Creature(idle_render::DisplayId(184))
+        CharacterVisual::creature(idle_render::DisplayId(184))
     }
 
     const FEET: Pose = Pose {

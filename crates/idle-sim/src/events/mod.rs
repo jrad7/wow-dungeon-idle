@@ -5,16 +5,19 @@
 //! v1 set. Adding a variant is additive (`[SIM-052]`); changing or removing
 //! one updates spec 10 and the goldens in the same change.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use idle_content::common::{Resource, School};
 use idle_content::progression::Slot;
-use idle_content::run::Row;
+use idle_content::run::{HeldWeapons, Row};
 
 use idle_content::run::Node;
 
 use crate::state::{
-    Choice, ChoiceId, HeroId, ItemInstanceId, RunId, RunOutcome, RunRecord, Team, Tick, UnitId,
+    Appearance, Choice, ChoiceId, HeroId, ItemInstanceId, RunId, RunOutcome, RunRecord, Team, Tick,
+    UnitId,
 };
 
 /// Why a queued candidate left `Guild.pending_invites` (spec 07 §4.8).
@@ -471,8 +474,7 @@ impl UnitTotals {
     }
 }
 
-/// One unit as a fight starts (spec 03 §7 `UnitSpawn`). The visual
-/// arrives with spec 10's `CharacterVisual`.
+/// One unit as a fight starts (spec 03 §7 `UnitSpawn`).
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct UnitSpawn {
     pub unit: UnitId,
@@ -482,6 +484,9 @@ pub struct UnitSpawn {
     pub index: u8,
     /// The spec id of a hero, the creature id of a creature.
     pub source: String,
+    /// The hero's or the creature's display name.
+    pub name: String,
+    pub visual: UnitVisual,
     pub level: u8,
     pub hp: u32,
     pub hp_max: u32,
@@ -490,7 +495,36 @@ pub struct UnitSpawn {
     pub resource_max: u32,
 }
 
-/// A party slot as the run starts (spec 03 §7 `PartyMemberView`).
+/// What a unit looks like: the sim's own form of spec 10's `CharacterVisual`, which
+/// `idle-sim` cannot name, so `idle-app` copies it to the port's (ADR-0047). Opaque to the
+/// sim, which only passes it along.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum UnitVisual {
+    Creature {
+        display_id: u32,
+        #[serde(default, skip_serializing_if = "HeldWeapons::is_empty")]
+        held: HeldWeapons,
+    },
+    Character(CharacterLook),
+}
+
+/// A hero's body (`[PRES-031]`). A random's exists only in the sim, so content cannot
+/// answer this (ADR-0047).
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq)]
+pub struct CharacterLook {
+    /// `races.json`'s `display.race_id`; 0, which no client has, if the race left the pack.
+    pub race_id: u32,
+    /// The class's content id.
+    pub class: String,
+    pub appearance: Appearance,
+    /// `ItemDef.display_id` of what is worn. A slot is absent when it is empty, or its item
+    /// shows nothing or left the pack.
+    pub gear: BTreeMap<Slot, u32>,
+}
+
+/// A party slot as the run starts (spec 03 §7 `PartyMemberView`), and on
+/// `RunView` for a save loaded mid-run, which gets no `RunStarted`.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct PartyMemberView {
     pub slot: u8,
@@ -501,6 +535,7 @@ pub struct PartyMemberView {
     pub spec: String,
     pub level: u8,
     pub rarity: idle_content::common::Rarity,
+    pub look: CharacterLook,
 }
 
 /// Who resolved a choice (spec 03 §6).

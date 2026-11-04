@@ -143,6 +143,8 @@ fn pick_talent_checks_roster_spec_and_pending_tier() {
 
 fn member(db: &ContentDb, spec: &str, level: u8, talents: &[&str]) -> Member {
     Member {
+        name: String::new(),
+        look: Default::default(),
         spec: db.key(&SpecId::new(spec).unwrap()).unwrap(),
         level,
         rarity: idle_content::common::Rarity::Common,

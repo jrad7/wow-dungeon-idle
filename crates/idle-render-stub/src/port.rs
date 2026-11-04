@@ -168,7 +168,7 @@ impl ModelRenderer for StubRenderer {
     fn spawn(&mut self, visual: &CharacterVisual, nameplate: &str, pose: Pose) -> ModelHandle {
         let model = ModelHandle(self.next_handle());
         let colour = match visual {
-            CharacterVisual::Creature(_) => enemy_colour(),
+            CharacterVisual::Creature { .. } => enemy_colour(),
             CharacterVisual::Character { class, .. } => class_colour(&class.0),
         };
         self.models.insert(model, pose);
@@ -423,12 +423,36 @@ mod tests {
         assert_eq!(renderer.anchor(model, Socket::Feet), there.pos);
     }
 
+    // [PRES-011] The stub draws no weapon: what a creature holds changes nothing on it.
+    #[test]
+    fn a_creature_holding_something_is_the_same_capsule() {
+        let mut renderer = StubRenderer::new();
+        renderer.spawn(&CharacterVisual::creature(DisplayId(184)), "Foe", AT);
+        let holding = CharacterVisual::Creature {
+            display: DisplayId(184),
+            held: idle_render::HeldVisuals {
+                main_hand: Some(1),
+                off_hand: Some(2),
+                ranged: Some(3),
+            },
+        };
+        renderer.spawn(&holding, "Foe", AT);
+        let colours: Vec<[f32; 3]> = drained(&renderer)
+            .into_iter()
+            .filter_map(|request| match request {
+                Request::Spawn { colour, .. } => Some(colour),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(colours, [enemy_colour(), enemy_colour()]);
+    }
+
     // [PRES-011] Party capsules take their class's colour, creatures red, an unknown class grey.
     #[test]
     fn capsules_are_coloured_by_class_or_red() {
         let mut renderer = StubRenderer::new();
         renderer.spawn(&hero(), "Tank", AT);
-        renderer.spawn(&CharacterVisual::Creature(DisplayId(184)), "Foe", AT);
+        renderer.spawn(&CharacterVisual::creature(DisplayId(184)), "Foe", AT);
         let colours: Vec<[f32; 3]> = drained(&renderer)
             .into_iter()
             .filter_map(|request| match request {

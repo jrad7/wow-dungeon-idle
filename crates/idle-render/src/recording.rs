@@ -348,7 +348,7 @@ mod tests {
     }
 
     fn defias() -> CharacterVisual {
-        CharacterVisual::Creature(DisplayId(2316))
+        CharacterVisual::creature(DisplayId(2316))
     }
 
     /// A renderer behind the port, as the app holds it, and the log it fills.

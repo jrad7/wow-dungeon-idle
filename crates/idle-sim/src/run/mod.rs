@@ -34,7 +34,7 @@ use idle_content::run::ModifierUnlock;
 
 use crate::Ctx;
 use crate::commands::CommandError;
-use crate::events::{EventKind, PartyMemberView};
+use crate::events::{CharacterLook, EventKind, PartyMemberView};
 use crate::guild::generate::{GenContext, generate_heroes};
 use crate::rng;
 use crate::state::{Hero, HeroId, Origin, PartyMember, Run, RunPhase};
@@ -98,20 +98,7 @@ pub(crate) fn start(
     let now = ctx.state.tick;
     let mut run = Run::new(id, def.id.clone(), seed, party, now);
     run.modifier = modifier.map(|m| content.get(m).id.clone());
-    let party_view = run
-        .party
-        .iter()
-        .enumerate()
-        .map(|(slot, m)| PartyMemberView {
-            slot: u8::try_from(slot).expect("party of 5"),
-            hero: m.guild_hero(),
-            name: m.hero.name.clone(),
-            race: m.hero.race.as_str().to_owned(),
-            spec: m.hero.spec.as_str().to_owned(),
-            level: m.hero.level,
-            rarity: m.hero.rarity,
-        })
-        .collect();
+    let party_view = party_views(content, &run);
     ctx.events.emit(
         now,
         EventKind::RunStarted {
@@ -123,6 +110,42 @@ pub(crate) fn start(
     );
     ctx.state.run = Some(run);
     nodes::enter_segment(ctx, 0);
+}
+
+/// The party as `RunStarted` says it and `RunView` keeps saying it (`[PRES-031]`).
+pub(crate) fn party_views(content: &ContentDb, run: &Run) -> Vec<PartyMemberView> {
+    run.party
+        .iter()
+        .enumerate()
+        .map(|(slot, m)| PartyMemberView {
+            slot: u8::try_from(slot).expect("party of 5"),
+            hero: m.guild_hero(),
+            name: m.hero.name.clone(),
+            race: m.hero.race.as_str().to_owned(),
+            spec: m.hero.spec.as_str().to_owned(),
+            level: m.hero.level,
+            rarity: m.hero.rarity,
+            look: character_look(content, &m.hero),
+        })
+        .collect()
+}
+
+/// `hero`'s body as a view gives it (ADR-0047). Anything that left the pack is left out
+/// rather than a panic: a snapshot reads a run that save loading is about to abandon.
+pub(crate) fn character_look(content: &ContentDb, hero: &Hero) -> CharacterLook {
+    CharacterLook {
+        race_id: content.by_id(&hero.race).map_or(0, |r| r.display.race_id),
+        class: hero.class.as_str().to_owned(),
+        appearance: hero.appearance,
+        gear: hero
+            .equipment
+            .iter()
+            .filter_map(|(&slot, item)| {
+                let display = content.by_id(&item.def)?.display_id;
+                (display != 0).then_some((slot, display))
+            })
+            .collect(),
+    }
 }
 
 /// Whether `guild` may enter `def` (`[PROG-060]`): its faction is listed,

@@ -418,7 +418,7 @@ fn spawn_also(options: Res<Options>, mut spike: ResMut<Spike>, mut progress: Res
     let count = options.also.len();
     for (i, display) in options.also.iter().enumerate() {
         let pose = row_pose(&origin, ALSO_FORWARD, ALSO_SPACING, i, count);
-        let visual = CharacterVisual::Creature(DisplayId(*display));
+        let visual = CharacterVisual::creature(DisplayId(*display));
         spike.renderer.spawn(&visual, "", pose);
     }
 }

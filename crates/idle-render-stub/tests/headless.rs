@@ -216,7 +216,7 @@ fn an_animation_in_the_spawning_frame_is_not_lost() {
 fn set_visible_and_despawn_change_the_world() {
     let mut renderer = StubRenderer::new();
     let mut app = app_with(&renderer, LONG);
-    let model = renderer.spawn(&CharacterVisual::Creature(DisplayId(184)), "Foe", AT);
+    let model = renderer.spawn(&CharacterVisual::creature(DisplayId(184)), "Foe", AT);
     settle(&mut app);
 
     renderer.set_visible(model, false);

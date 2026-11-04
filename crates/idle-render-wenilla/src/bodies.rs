@@ -137,7 +137,12 @@ impl Models {
             Transform::from_translation(pose_translation(pose)).with_rotation(pose_rotation(pose));
         let root = commands.spawn((transform, Visibility::default())).id();
         commands.entity(root).insert(match visual {
-            CharacterVisual::Creature(DisplayId(display)) => UnitBody::creature(*display),
+            // The engine stands riders only on a `Character` (`benilla-units`' `gear.rs`), so
+            // `held` waits for task 4.8.1 (`[PRES-013]`).
+            CharacterVisual::Creature {
+                display: DisplayId(display),
+                ..
+            } => UnitBody::creature(*display),
             CharacterVisual::Character {
                 race,
                 appearance,
@@ -347,7 +352,7 @@ mod tests {
     }
 
     fn creature() -> CharacterVisual {
-        CharacterVisual::Creature(DisplayId(184))
+        CharacterVisual::creature(DisplayId(184))
     }
 
     fn events(world: &World) -> Vec<RenderEvent> {

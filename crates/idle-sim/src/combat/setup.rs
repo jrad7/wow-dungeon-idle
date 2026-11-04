@@ -23,7 +23,7 @@ use crate::combat::threat::ThreatTable;
 use crate::combat::unit::{
     AuraInstance, Combat, GambitSource, Power, Team, Unit, UnitGambit, UnitSource, UnitState,
 };
-use crate::events::{EventKind, UnitSpawn, UnitTotals};
+use crate::events::{CharacterLook, EventKind, UnitSpawn, UnitTotals, UnitVisual};
 use crate::rng::Stream;
 use crate::state::{FightSite, Tick, UnitId, Vitals};
 use crate::stats::{self, StatAdds, StatBlock};
@@ -32,6 +32,9 @@ use idle_content::common::BaseStats;
 /// What combat needs of one party member (spec 07 `Hero`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Member {
+    /// What `UnitSpawn` says of this member; the sim only passes them along.
+    pub name: String,
+    pub look: CharacterLook,
     pub spec: SpecKey,
     pub level: u8,
     /// Its stat multiplier is the permanent aura `aura:rarity.<rarity>`
@@ -454,7 +457,18 @@ pub(crate) fn start(
         }
     }
 
-    let spawns = ctx.combat.units.iter().map(|u| spawn(content, u)).collect();
+    let spawns = ctx
+        .combat
+        .units
+        .iter()
+        .map(|u| {
+            spawn(content, u, |slot| {
+                party
+                    .get(usize::from(slot))
+                    .map(|m| (m.name.as_str(), &m.look))
+            })
+        })
+        .collect();
     ctx.events.insert_at(
         announce_at,
         now,
@@ -488,12 +502,31 @@ fn carry(unit: &mut crate::combat::unit::Unit, v: Vitals, now: Tick) {
     }
 }
 
-/// `u` as `CombatStarted` describes it; `snapshot()`'s view reuses it.
-pub(crate) fn spawn(content: &ContentDb, u: &Unit) -> UnitSpawn {
-    let (index, source) = match u.source {
-        UnitSource::Hero { slot, spec } => (slot, content.table().id_of(spec).to_owned()),
+/// `u` as `CombatStarted` describes it; `snapshot()`'s view reuses it. `member` gives a party
+/// slot's name and body, which a [`Unit`] does not hold, so neither it nor a save carries them
+/// twice (ADR-0047). Every caller has every slot; a slot it lacks reads as a blank body.
+pub(crate) fn spawn<'a>(
+    content: &ContentDb,
+    u: &Unit,
+    member: impl Fn(u8) -> Option<(&'a str, &'a CharacterLook)>,
+) -> UnitSpawn {
+    let (index, source, name, visual) = match u.source {
+        UnitSource::Hero { slot, spec } => {
+            let (name, look) = member(slot).map_or_else(
+                || (String::new(), CharacterLook::default()),
+                |(name, look)| (name.to_owned(), look.clone()),
+            );
+            let source = content.table().id_of(spec).to_owned();
+            (slot, source, name, UnitVisual::Character(look))
+        }
         UnitSource::Creature { creature, index } => {
-            (index, content.table().id_of(creature).to_owned())
+            let def = content.get(creature);
+            let visual = UnitVisual::Creature {
+                display_id: def.display.display_id,
+                held: def.display.held.clone(),
+            };
+            let source = content.table().id_of(creature).to_owned();
+            (index, source, def.name.clone(), visual)
         }
     };
     UnitSpawn {
@@ -502,6 +535,8 @@ pub(crate) fn spawn(content: &ContentDb, u: &Unit) -> UnitSpawn {
         row: u.row,
         index,
         source,
+        name,
+        visual,
         level: u.level,
         hp: u.hp,
         hp_max: u.hp_max(),

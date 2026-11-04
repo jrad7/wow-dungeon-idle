@@ -195,16 +195,38 @@ pub struct EquipmentVisuals {
     pub items: [Option<u32>; N_SLOTS],
 }
 
+/// What a creature holds in each hand, as item display ids. A "weapon" can also be a torch
+/// or a shield. `None` is an empty hand.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct HeldVisuals {
+    pub main_hand: Option<u32>,
+    pub off_hand: Option<u32>,
+    pub ranged: Option<u32>,
+}
+
 /// What a model looks like.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum CharacterVisual {
-    Creature(DisplayId),
+    Creature {
+        display: DisplayId,
+        held: HeldVisuals,
+    },
     Character {
         race: ChrRaceId,
         class: ClassRef,
         appearance: Appearance,
         visuals: EquipmentVisuals,
     },
+}
+
+impl CharacterVisual {
+    /// A creature with nothing in its hands.
+    pub fn creature(display: DisplayId) -> Self {
+        Self::Creature {
+            display,
+            held: HeldVisuals::default(),
+        }
+    }
 }
 
 /// Something that finished or failed since the last `poll_events`.

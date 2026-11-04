@@ -151,6 +151,10 @@ run, guild, progression, loot, policy, offline, save).
   { pack, started, atb_full, units: [CombatUnitView { spawn, status, atb, cast,
   auras }] }` is the fight in progress, `None` once `CombatEnded` has gone out
   (task 4.0.2; `tests/combat_view.rs` folds the log against it at every tick);
+  `run.party` is `RunStarted`'s party, for a save loaded mid-run, and a spawn's
+  `name` and `visual` (`UnitVisual`, `CharacterLook` in `events`) are the sim's
+  form of the port's `CharacterVisual`, which `idle-app` copies across (task
+  4.0.4, ADR-0047; `tests/party_view.rs`);
   `progress:
   ProgressView { cleared: [ClearView], modifiers }` lists the clears and
   every modifier `StartRun` accepts (task 1.5.7); whose run-end

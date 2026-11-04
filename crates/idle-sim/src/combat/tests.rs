@@ -48,6 +48,8 @@ fn pack(db: &ContentDb, id: &str) -> PackKey {
 /// A hero with nothing but its class, spec, and level, carrying `run_auras`.
 fn member(db: &ContentDb, spec: &str, level: u8, run_auras: &[&str]) -> Member {
     Member {
+        name: String::new(),
+        look: Default::default(),
         spec: key(db, spec),
         level,
         rarity: idle_content::common::Rarity::Common,

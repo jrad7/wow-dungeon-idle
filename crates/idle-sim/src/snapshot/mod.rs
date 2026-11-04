@@ -14,10 +14,10 @@ use serde::Serialize;
 
 use crate::combat::setup;
 use crate::combat::unit::{AuraInstance, Combat, Unit, UnitState};
-use crate::events::UnitSpawn;
+use crate::events::{PartyMemberView, UnitSpawn};
 use crate::state::{
-    Choice, GameState, Hero, HeroId, HeroStats, ItemInstance, ItemInstanceId, Origin, Phase, RunId,
-    RunPhase, Settings, Tick, UnitId,
+    Appearance, Choice, GameState, Hero, HeroId, HeroStats, ItemInstance, ItemInstanceId, Origin,
+    Phase, RunId, RunPhase, Settings, Tick, UnitId,
 };
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -88,6 +88,8 @@ pub struct HeroView {
     pub level: u8,
     pub xp: u64,
     pub rarity: Rarity,
+    /// What hero creation and the hero sheet draw (`[PRES-031]`).
+    pub appearance: Appearance,
     /// The racial first.
     pub traits: Vec<String>,
     /// Picked talents in pick order (spec 08 §3.3).
@@ -116,6 +118,8 @@ pub struct RunView {
     pub dungeon_name: String,
     pub phase: RunPhase,
     pub started_tick: Tick,
+    /// As `RunStarted` gave it; a save loaded mid-run gets no such event (`[PRES-031]`).
+    pub party: Vec<PartyMemberView>,
     /// The segment being walked and the ticks done in it (spec 06 §3.3).
     pub segment_index: u16,
     pub progress_ticks: u32,
@@ -272,6 +276,7 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
             .map_or_else(|| r.dungeon.as_str().to_owned(), |d| d.name.clone()),
         phase: r.phase.clone(),
         started_tick: r.started_tick,
+        party: crate::run::party_views(content, r),
         segment_index: r.segment_index,
         progress_ticks: r.progress_ticks,
         loot_bag: r.loot_bag.iter().map(|i| i.id).collect(),
@@ -283,7 +288,10 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
         .as_ref()
         .and_then(|r| r.combat.as_ref())
         .filter(|c| c.result.is_none())
-        .map(|c| combat_view(content, c));
+        .map(|c| {
+            let party = run.as_ref().map_or(&[][..], |r| &r.party);
+            combat_view(content, c, party)
+        });
     Snapshot {
         tick: state.tick,
         phase: state.phase(),
@@ -342,7 +350,7 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
     }
 }
 
-fn combat_view(content: &ContentDb, combat: &Combat) -> CombatView {
+fn combat_view(content: &ContentDb, combat: &Combat, party: &[PartyMemberView]) -> CombatView {
     CombatView {
         pack: combat.pack.map(|p| content.table().id_of(p).to_owned()),
         started: combat.started,
@@ -350,12 +358,12 @@ fn combat_view(content: &ContentDb, combat: &Combat) -> CombatView {
         units: combat
             .units
             .iter()
-            .map(|u| combat_unit_view(content, u))
+            .map(|u| combat_unit_view(content, u, party))
             .collect(),
     }
 }
 
-fn combat_unit_view(content: &ContentDb, u: &Unit) -> CombatUnitView {
+fn combat_unit_view(content: &ContentDb, u: &Unit, party: &[PartyMemberView]) -> CombatUnitView {
     let status = match u.state {
         UnitState::Dead => UnitStatus::Dead,
         UnitState::Fled => UnitStatus::Fled,
@@ -376,7 +384,11 @@ fn combat_unit_view(content: &ContentDb, u: &Unit) -> CombatUnitView {
         _ => None,
     };
     CombatUnitView {
-        spawn: setup::spawn(content, u),
+        spawn: setup::spawn(content, u, |slot| {
+            party
+                .get(usize::from(slot))
+                .map(|m| (m.name.as_str(), &m.look))
+        }),
         status,
         atb: u.atb,
         cast,
@@ -429,6 +441,7 @@ fn hero_view(content: &ContentDb, h: &Hero) -> HeroView {
         level: h.level,
         xp: h.xp,
         rarity: h.rarity,
+        appearance: h.appearance,
         traits: h.traits.iter().map(|t| t.as_str().to_owned()).collect(),
         talents: h
             .talents

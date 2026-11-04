@@ -1326,3 +1326,53 @@ fn enraged_final_boss_enrages_below_thirty_percent() {
     }
     assert!(enraged_seen > 0, "no seed brought the boss below 30 %");
 }
+
+// [PRES-031] ADR-0047: a body lists what shows. A consumable-like item with no display and
+// an item or race that left the pack are left out, not a panic, since `snapshot()` can read
+// a run that save loading is about to abandon.
+#[test]
+fn a_character_look_leaves_out_what_does_not_show() {
+    use idle_content::id::{ItemId, RaceId, kind};
+    use idle_content::progression::Slot;
+
+    use crate::state::{Hero, HeroId, ItemInstance, ItemInstanceId, RunId};
+
+    let db = db();
+    let worn = |def: ItemId| ItemInstance {
+        id: ItemInstanceId(1),
+        def,
+        count: 1,
+        obtained: (RunId(1), Tick::ZERO),
+        bound_to: Some(HeroId(1)),
+        quarantined: false,
+    };
+    let (shown, display) = db
+        .table::<kind::Item>()
+        .iter()
+        .map(|(_, i)| (i.id.clone(), i.display_id))
+        .find(|(_, display)| *display != 0)
+        .expect("content has a worn item");
+    let no_display = db
+        .table::<kind::Item>()
+        .iter()
+        .map(|(_, i)| i)
+        .find(|i| i.display_id == 0)
+        .expect("content has a consumable")
+        .id
+        .clone();
+    let mut hero = Hero::stand_in("spec:warrior.protection", 15);
+    hero.equipment.insert(Slot::Chest, worn(shown));
+    hero.equipment.insert(Slot::Trinket1, worn(no_display));
+    hero.equipment
+        .insert(Slot::Legs, worn(ItemId::new("item:gone").unwrap()));
+
+    let look = super::character_look(&db, &hero);
+    assert_eq!(
+        look.gear.into_iter().collect::<Vec<_>>(),
+        [(Slot::Chest, display)]
+    );
+    assert_eq!(look.class, "class:warrior");
+
+    hero.race = RaceId::new("race:gone").unwrap();
+    assert_eq!(super::character_look(&db, &hero).race_id, 0);
+}
