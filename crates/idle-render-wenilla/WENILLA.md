@@ -288,7 +288,7 @@ The real interior draws: frames copied from the canvas are in `~/wow-dungeon-idl
 
 **The long frame 3.4.2 found is a cold-cache cost.** It came back on the fresh profile and was gone on the second load, which also takes startup from 45 s to 3 s. Chrome's caches of files and of compiled shaders both persist in a profile, and which of them accounts for it was not separated. Windows after the fight begins hold 60.0 fps with 8 models at 1440p, so the warm run meets D6's frame rate here, on a headless window. **A first visit is still 45 s of loader and one 6 s freeze**, for Phase 4 and the verdict to weigh; it is not in spec 10 §3.12's targets, which assume a warm cache.
 
-The owner's numbers, from a real window (hand-off 4): *not yet run.*
+**The owner ran it, 2026-11-04,** on all three dungeons and reports a pass (hand-off 4). No frame rates were sent, so the numbers above are still the agent's, from a headless window.
 
 ## Moving the pin
 
