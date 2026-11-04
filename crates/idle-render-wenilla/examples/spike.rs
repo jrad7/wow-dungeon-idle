@@ -18,28 +18,37 @@
 //! failed, each named by a warning above it; `--probe SECS` runs task 3.2.6's probes once the fight
 //! starts, two armed heroes in plate behind the enemies, a row of icons and class crests across the
 //! window's top, missiles from the heroes at the enemies, and an aura on each hero, then stops the
-//! auras and reports that many seconds later. Run directly on WSL rather than through
-//! `just`, a window needs `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`.
+//! auras and reports that many seconds later; `--vsync off` runs as fast as it can, which is how to
+//! read the headroom; `--stats-every SECS` sets how often it logs (5 by default). Run directly on WSL
+//! rather than through `just`, a window needs `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
+//! WAYLAND_DISPLAY=wayland-0`.
+//!
+//! It always logs a `spike: stats` line every few seconds and a `spike: phase` line as each phase of
+//! the scene ends or the run does: frame time, each thread's busy time, GPU time, memory and the model
+//! count (`stats.rs` says what each means), and the phase line's `gpu passes` says where the GPU's went.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
 use benilla_world::schedule::WorldStage;
+use bevy::diagnostic::DiagnosticsStore;
 use bevy::ecs::error::{BevyError, ErrorContext};
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::time::Real;
-use bevy::window::WindowResolution;
+use bevy::window::{PresentMode, WindowResolution};
 use idle_render::{
     Appearance, CharacterVisual, ChrRaceId, ClassRef, DisplayId, EquipmentVisuals, FxHandle,
     IconRef, ImageHandle, ModelHandle, Pose, Renderer, ScenePhase, SceneSetup, Socket,
     SpellVisualRef, SpikeScene,
 };
-use idle_render_wenilla::WenillaImages;
+use idle_render_wenilla::{FrameSample, FrameStatsPlugin, FrameWindow, WenillaImages, gpu_spans};
 
 /// Seconds between asking for the screenshot and exiting, so it reaches the disk.
 const SECS_TO_SAVE: f32 = 2.0;
+/// How often the log gets a `spike: stats` line, unless `--stats-every` says otherwise.
+const DEFAULT_STATS_EVERY: f32 = 5.0;
 /// Where `--also` stands its row: yards ahead of the arena origin, and between models.
 const ALSO_FORWARD: f32 = 7.0;
 const ALSO_SPACING: f32 = 3.0;
@@ -127,6 +136,10 @@ struct Options {
     grid: Option<f32>,
     /// How long after starting the probes to report on them.
     probe: Option<f32>,
+    /// `--vsync off`.
+    no_vsync: bool,
+    /// How often to log a `spike: stats` line; `None` means the default.
+    stats_every: Option<f32>,
 }
 
 #[derive(Resource, Default)]
@@ -147,6 +160,11 @@ struct Progress {
     grid_at: Option<(f32, u32)>,
     grid_reported: bool,
     probe: Probe,
+    /// Frames since the last `spike: stats` line, and when that was.
+    stats: FrameWindow,
+    stats_at: f32,
+    /// Frames since the phase began.
+    phase_stats: FrameWindow,
 }
 
 /// Where `--probe` has got to.
@@ -192,6 +210,10 @@ fn options() -> Options {
             "--log-bones" => options.log_bones = value.parse().ok().filter(|secs| *secs > 0.0),
             "--grid" => options.grid = value.parse().ok().filter(|secs| *secs >= 0.0),
             "--probe" => options.probe = value.parse().ok().filter(|secs| *secs >= 0.0),
+            "--vsync" if value == "off" => options.no_vsync = true,
+            "--stats-every" => {
+                options.stats_every = value.parse().ok().filter(|secs| *secs > 0.0);
+            }
             other => println!("spike: ignoring {other} {value}"),
         }
     }
@@ -247,9 +269,15 @@ fn main() -> AppExit {
     let window = Window {
         title: "wow-dungeon-idle spike".to_owned(),
         resolution: WindowResolution::new(width, height),
+        present_mode: if options.no_vsync {
+            PresentMode::AutoNoVsync
+        } else {
+            PresentMode::default()
+        },
         ..default()
     };
     let renderer = idle_render_wenilla::install(&mut app, options.data.clone(), window);
+    app.add_plugins(FrameStatsPlugin);
     let mut boxed: Box<dyn Renderer> = Box::new(renderer);
     let mut setup = SceneSetup {
         walk_secs: options
@@ -526,19 +554,67 @@ fn draw_probe_icons(
     }
 }
 
+/// One `spike: phase` line, and where the GPU's time went.
+fn log_phase_stats(spike: &Spike, store: &DiagnosticsStore, progress: &Progress) {
+    let Some(phase) = progress.phase else {
+        return;
+    };
+    let models = spike.renderer.diagnostics().models;
+    println!(
+        "spike: phase {phase:?} {}, {models} models",
+        progress.phase_stats.line()
+    );
+    let passes: Vec<String> = gpu_spans(store)
+        .iter()
+        .map(|(name, ms)| format!("{name} {ms:.2}"))
+        .collect();
+    println!("spike: gpu passes (ms) {}", passes.join(", "));
+}
+
+/// Every few seconds, one `spike: stats` line.
+fn log_stats(
+    spike: &Spike,
+    options: &Options,
+    now: f32,
+    sample: &FrameSample,
+    progress: &mut Progress,
+) {
+    progress.stats.push(sample);
+    progress.phase_stats.push(sample);
+    if now < progress.stats_at + options.stats_every.unwrap_or(DEFAULT_STATS_EVERY) {
+        return;
+    }
+    let diagnostics = spike.renderer.diagnostics();
+    println!(
+        "spike: stats {now:6.1}s {}, {} models {} fx {} failed",
+        progress.stats.line(),
+        diagnostics.models,
+        diagnostics.fx,
+        diagnostics.assets_failed,
+    );
+    progress.stats = FrameWindow::default();
+    progress.stats_at = now;
+}
+
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn finish(
     mut commands: Commands,
     time: Res<Time<Real>>,
     spike: Res<Spike>,
     options: Res<Options>,
+    sample: Res<FrameSample>,
+    store: Res<DiagnosticsStore>,
     mut progress: ResMut<Progress>,
     mut exit: MessageWriter<AppExit>,
 ) {
     let now = time.elapsed_secs();
     progress.frame += 1;
+    log_stats(&spike, &options, now, &sample, &mut progress);
 
     let phase = spike.scene.phase();
     if progress.phase != Some(phase) {
+        log_phase_stats(&spike, &store, &progress);
+        progress.phase_stats = FrameWindow::default();
         progress.phase = Some(phase);
         println!(
             "spike: {phase:?} at {now:.1}s, frame {}, {:?}",
@@ -585,6 +661,7 @@ fn finish(
         .is_some_and(|frames| progress.frame >= frames);
     let check_done = options.check.is_some_and(|secs| now >= secs);
     if shot_done || frames_done || check_done {
+        log_phase_stats(&spike, &store, &progress);
         exit.write(AppExit::Success);
     }
 }

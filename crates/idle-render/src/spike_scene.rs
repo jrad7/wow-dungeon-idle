@@ -51,8 +51,9 @@ const DEATH_SECS: f32 = 1.2;
 const RISE_SECS: f32 = 1.0;
 /// How far into an attack beat its hit lands.
 const HIT_SECS: f32 = 0.4;
-/// How long the dead stay down before they stand up.
-const DOWN_SECS: f32 = 1.0;
+/// How long past the death beat the dead stay down before they stand up. A human's Death clip runs
+/// about 2 s, so this leaves them on the floor for about 1.2 s (task 3.2.7).
+const DOWN_SECS: f32 = 2.0;
 
 const N_PARTY: usize = 5;
 const N_ENEMIES: usize = 3;
@@ -627,7 +628,7 @@ mod tests {
     #[test]
     fn beats_are_timed_from_the_padding_table() {
         let (beats, cycle_secs) = timeline(&setup());
-        assert_eq!(cycle_secs, 8.0 * 0.8 + 2.0 * (1.2 + 1.0 + 1.0));
+        assert!((cycle_secs - (8.0 * 0.8 + 2.0 * (1.2 + 2.0 + 1.0))).abs() < 1e-4);
         assert!(beats.windows(2).all(|pair| pair[0].at <= pair[1].at));
         assert_eq!(beats[0].at, 0.0);
         assert_eq!(beats[1].at, 0.4);

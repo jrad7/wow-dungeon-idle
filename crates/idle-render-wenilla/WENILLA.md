@@ -191,6 +191,35 @@ Measured in task 3.2.1, with a 1280x720 window (these are not 3.2.7's frame-time
 | Linux, `llvmpipe` | cold 5m18s | 8.9 s, 20 frames (most of it the first frames' pipelines) | about 57 fps with no models |
 | Windows, RTX 4080 | cold 5m28s | 0.5 to 0.8 s | about 60 fps, the vsync limit, with no models |
 
+## Frame times (task 3.2.7)
+
+The native route is `just spike-win`, a `cargo xwin` build started from WSL, so there is no need to run under WSLg. The spike always logs `spike: stats` every 5 s and `spike: phase` as each phase ends: frame time, main and render threads' busy time, GPU time, process memory, model count. `src/stats.rs` says what each means. `--vsync off` shows the headroom.
+
+**Agent's runs on the owner's machine,** RTX 4080 on Vulkan, `--profile wenilla`, 2560x1440, the scene's 60 s walk and then the fight, 2026-11-03, 0 faults in each. Milliseconds, fight phase unless it says otherwise. No screenshots in these runs: the runs with a screenshot series had maximums of 56 to 97 ms.
+
+| Run | fps | Frame avg / p99 / max | Main avg / p99 | Render avg / p99 | GPU avg / p99 | Process |
+|---|---|---|---|---|---|---|
+| 8 models, vsync on (spec's case; D6's gate) | 60.0 | 16.67 / 19.91 / 22.89 | 2.10 / 16.50 | 2.06 / 3.06 | 1.07 / 1.80 | 0.85 GiB |
+| The walk, same run | 60.0 | 16.67 / 19.56 / 22.37 | 2.06 / 16.63 | 1.92 / 3.11 | 0.83 / 1.70 | 0.78 GiB |
+| 8 models, vsync off | 456 | 2.19 / 3.72 / 8.19 | 1.62 / 2.99 | 1.78 / 3.13 | 0.54 / 0.56 | 0.81 GiB |
+| The walk, same run | 497 | 2.01 / 3.63 / 31.55 | 1.48 / 2.85 | 1.59 / 2.94 | 0.45 / 0.62 | 0.74 GiB |
+| 11 models (spec 10 §3.12's count, no HUD), vsync off, `--walk-secs 0 --also 2029,1084,2316` | 459 | 2.18 / 3.69 / 59.02 | 1.64 / 2.96 | 1.75 / 3.01 | 0.52 / 0.56 | 0.80 GiB |
+| 26 models, 3 running effects, 13 UI images, missiles, vsync off, `--walk-secs 0 --grid 10 --probe 25` | 407 | 2.46 / 4.07 / 119.52 | 1.87 / 3.33 | 2.00 / 3.39 | 0.59 / 0.63 | 0.96 GiB |
+
+How to read them:
+
+- **D6's frame-rate gate is met natively on this machine by a wide margin:** 60.0 fps at 1440p with 8 models, and about 2.2 ms a frame uncapped, against the 16.67 ms budget. The owner's own look is still open, and the browser (3.4.3) is the harder half of the gate.
+- **GPU memory** is read from outside, since wgpu reports it only on DX12: `nvidia-smi.exe --query-gpu=memory.used --format=csv,noheader` went from about 2100 to 2650 MiB, so about 500 to 600 MiB, with the full walk at the high end.
+- **The 59 and 120 ms maximums** are single frames in the two `--walk-secs 0` runs, which load models while the world is still streaming, and the p99 does not move. The cause was not traced. With the 60 s walk first, the fight's worst frame, staging included, is 22.89 ms with vsync on.
+- **The Main column's p99 under vsync looks like a wait, not work:** about 16 ms against 2.99 ms with vsync off, on the same scene. Read busy times from the vsync-off rows.
+- **GPU time doubles with vsync on** (1.07 against 0.54 ms) for the same frame. Probably the card clocking down when idle; not checked.
+- **Models cost little.** The GPU's largest pass is the engine's `static_gx` (0.27 ms of 0.54 uncapped), then `main_opaque_pass_3d` (0.11), and 8 to 26 models moves the frame by 0.27 ms. Those 26 include two heroes in full plate; the scene's own 8 wear no gear until Phase 4's `UnitSpawn.visual`.
+- **Running `--grid` and `--probe` together,** the grid's "failed" count takes in the probe's deliberately missing icon, so `grid 1 of 16 failed` above was not a body.
+
+**Linux, `llvmpipe`, 1280x720,** `just spike --walk-secs 20 --check 60`, the CPU doing the GPU's work on 24 threads, for comparison only: 29 fps on the walk, 22 fps in the fight, frame avg 45.30 and p99 56.00, process 1.21 GiB, 0 faults; 8.9 to 9.3 s to `Walking`. A cold build of the example was 5m15s.
+
+**Owner's run on Windows:** not yet. `just spike-win --win 2560x1440` until you close it; each `spike: phase` and `spike: stats` line is the numbers, to go here.
+
 ## Moving the pin
 
 A pin move is one commit in each repository, within one task:
@@ -249,6 +278,6 @@ git diff --name-only idle..HEAD -- '*.rs' \
 ```
 
 Then fast-forward `idle` to the merge, move the pin as above, and run the spike in a browser
-(the recipes arrive in 3.2.7 and 3.4.3). wenilla's `cargo test -p wenilla-realm` and
+(the recipe arrives in 3.4.3). wenilla's `cargo test -p wenilla-realm` and
 `scripts/web-build.sh` test its realm and full client, which we do not ship. Task 3.5.1
 measures one trial merge of this kind.

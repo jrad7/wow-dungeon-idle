@@ -26,7 +26,9 @@ mod images;
 mod load;
 mod models;
 mod port;
+mod stats;
 
 pub use engine::install;
 pub use images::{PortImage, WenillaImages};
 pub use port::WenillaRenderer;
+pub use stats::{FrameSample, FrameStatsPlugin, FrameWindow, Spread, gpu_spans};

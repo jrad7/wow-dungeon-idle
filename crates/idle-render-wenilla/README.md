@@ -17,8 +17,13 @@ The system packages it needs are in `docs/DEVELOPMENT.md` §10. To run the engin
 
 `install(&mut app, data, window)` boots the engine in the caller's `App`, with our window and
 camera, and returns a `WenillaRenderer`. `data` is the client's `Data` folder; our configuration is
-`--data` or `IDLE_DATA`, never the engine's `WOW_*` variables (`[PRES-012]`). `just spike` runs the
-Phase 3 scene (`examples/spike.rs`).
+`--data` or `IDLE_DATA`, never the engine's `WOW_*` variables (`[PRES-012]`). `just spike` and
+`just spike-win` run the Phase 3 scene (`examples/spike.rs`): walk, cut to staging, 5 v 3, then attack,
+hit, death and rise on repeat, the same `SpikeScene` as the stub's.
+
+`FrameStatsPlugin` adds the frame timing that the example logs (`FrameSample`, `FrameWindow`, `Spread`,
+`gpu_spans`, task 3.2.7). It is outside the port and nothing plays differently because of it. The
+numbers are in [`WENILLA.md`](WENILLA.md), "Frame times".
 
 ## What the port does so far
 
