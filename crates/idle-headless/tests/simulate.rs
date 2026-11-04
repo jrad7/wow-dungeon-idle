@@ -4,6 +4,7 @@
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::Value;
 
@@ -52,8 +53,13 @@ fn simulate(out: &Path, runs: &str, jobs: &str) -> Value {
 
 /// The `party_spec_hash` a report of preset `id` (from `balance/presets/`)
 /// is made with now: read off a one-run simulation.
+///
+/// Each call has a file of its own: tests running in parallel ask for the same preset, and a
+/// shared path let one test's write truncate the file another was about to read.
 fn preset_hash(id: &str) -> String {
-    let out = tmp(&format!("preset-hash-{id}.json"));
+    static CALLS: AtomicUsize = AtomicUsize::new(0);
+    let call = CALLS.fetch_add(1, Ordering::Relaxed);
+    let out = tmp(&format!("preset-hash-{id}-{call}.json"));
     let o = cli(&[
         "simulate",
         "--dungeon",
