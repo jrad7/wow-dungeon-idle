@@ -6,12 +6,13 @@ use std::collections::BTreeMap;
 
 use benilla_assets::coords::{bevy_to_wow, wow_to_bevy};
 use benilla_units::{
-    BodyFacts, BodyState, CharacterDials, ClipDriver, ClipEnd, UnitBody, attachment_point,
+    BodyFacts, BodyState, CharacterDials, ClipDriver, ClipEnd, UnitBody, Worn, attachment_point,
 };
 use benilla_world::rig_anim::RigPose;
 use bevy::prelude::*;
 use idle_render::{
-    AnimationId, Appearance, CharacterVisual, ChrRaceId, DisplayId, ModelHandle, Pose, RenderEvent,
+    AnimationId, Appearance, CharacterVisual, ChrRaceId, DisplayId, EquipmentVisuals, ModelHandle,
+    Pose, RenderEvent,
 };
 
 use crate::models::{DEFAULT_HEIGHT, PoseTween, Sockets};
@@ -72,6 +73,38 @@ fn dials(race: ChrRaceId, appearance: Appearance) -> CharacterDials {
     }
 }
 
+/// The port's gear slots, `idle-content`'s `Slot` in order, as the engine's body-slot columns. The
+/// engine paints or stands head, shoulder, chest, belt, legs, feet, wrist, hands and the main hand;
+/// the port has no shirt or tabard, and a cloak, off-hand and ranged weapon are not drawn yet, the
+/// armor probe's cost for Phase 4 (`[PRES-013]`).
+fn worn(visuals: &EquipmentVisuals) -> Worn {
+    const HEAD: usize = 0;
+    const SHOULDER: usize = 1;
+    const CHEST: usize = 2;
+    const WRIST: usize = 3;
+    const HANDS: usize = 4;
+    const WAIST: usize = 5;
+    const LEGS: usize = 6;
+    const FEET: usize = 7;
+    const MAIN_HAND: usize = 14;
+    let item = |slot: usize| visuals.items[slot].unwrap_or(0);
+    Worn {
+        equipment: [
+            item(HEAD),
+            item(SHOULDER),
+            0,
+            item(CHEST),
+            item(WAIST),
+            item(LEGS),
+            item(FEET),
+            item(WRIST),
+            item(HANDS),
+            0,
+        ],
+        main_hand: item(MAIN_HAND),
+    }
+}
+
 fn stand_capsule(
     commands: &mut Commands,
     root: Entity,
@@ -106,8 +139,11 @@ impl Models {
         commands.entity(root).insert(match visual {
             CharacterVisual::Creature(DisplayId(display)) => UnitBody::creature(*display),
             CharacterVisual::Character {
-                race, appearance, ..
-            } => UnitBody::character(dials(*race, *appearance)),
+                race,
+                appearance,
+                visuals,
+                ..
+            } => UnitBody::character_wearing(dials(*race, *appearance), worn(visuals)),
         });
         self.0.insert(
             handle,
@@ -117,6 +153,11 @@ impl Models {
                 settled: false,
             },
         );
+    }
+
+    /// The entity a model's body stands on; `None` for a stale handle.
+    pub(crate) fn root(&self, handle: ModelHandle) -> Option<Entity> {
+        self.0.get(&handle).map(|slot| slot.root)
     }
 
     /// The height of the lowest model's feet, in Bevy's axes; `None` with no models.
@@ -422,6 +463,23 @@ mod tests {
                 facial_hair: 6,
             }
         );
+    }
+
+    // [PRES-031] Each port slot reaches its own column, and what the engine has no use for is dropped.
+    #[test]
+    fn the_ports_gear_slots_become_the_engines_columns() {
+        let mut visuals = EquipmentVisuals::default();
+        for (slot, item) in visuals.items.iter_mut().enumerate() {
+            *item = Some(100 + slot as u32);
+        }
+        assert_eq!(
+            worn(&visuals),
+            Worn {
+                equipment: [100, 101, 0, 102, 105, 106, 107, 103, 104, 0],
+                main_hand: 114,
+            }
+        );
+        assert_eq!(worn(&EquipmentVisuals::default()), Worn::default());
     }
 
     // [PRES-013] A race no client has must not wrap round to one it does.

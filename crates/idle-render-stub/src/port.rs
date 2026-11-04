@@ -13,7 +13,7 @@ use idle_render::{
 
 use crate::motion::FloorArea;
 use crate::scene::{StubPlugin, class_colour, enemy_colour};
-use crate::tile::{first_letter, tile_colour};
+use idle_render::tile::{first_letter, tile_colour};
 
 /// Where each socket is on the capsule: yards up from the feet, yards to the model's right.
 const HEAD_UP: f32 = 1.8;

@@ -27,14 +27,31 @@ Phase 3 scene (`examples/spike.rs`).
 | `load_interior`, `unload_interior` | Real. One interior at a time, by `map_id`; `InteriorReady` when the engine's `WorldLoadProgress` is complete and has no backlog. A missing client, map, WDT or WMO gives `AssetFailed` and a stub floor kept under the camera, at the lowest model's feet once there are models (`[PRES-013]`) | 3.2.1 |
 | `set_camera`, `camera_follow_path` | Real: position, target, `blend_secs` on the real clock, and `fov_deg` as the vertical field of view, set through the engine's `FovZoom` so it needs no fork edit and holds through a resize | 3.2.2 |
 | `set_ambience` | Does nothing, a hook only in v1 | |
-| `spawn` of a `Creature` | Real, through `benilla-units`: plain creatures and baked humanoid NPCs, at the display's scale, looping their idle. `ModelReady` follows, or `AssetFailed` and a red capsule (`[PRES-013]`). Not drawn yet: helm, shoulder and weapon models, particles; the fork's README has the list. `nameplate` is ignored, a degrade: a name over a unit is the app's to draw | 3.2.3 |
-| `spawn` of a `Character` | Real, through `benilla-units`: the race and gender's body, at its scale, with a skin composited from `CharSections` by `skin`, `face`, `hair_style`, `hair_color` and `facial_feature`, in underwear. `ModelReady` follows the composite. An unknown race, gender or skin gives `AssetFailed` and the red capsule; a face or hair with no art draws without it. `class` and `visuals` are ignored until 3.2.6's armor probe (`[PRES-013]`) | 3.2.5 |
+| `spawn` of a `Creature` | Real, through `benilla-units`: plain creatures and baked humanoid NPCs, at the display's scale, looping their idle. `ModelReady` follows, or `AssetFailed` and a red capsule (`[PRES-013]`). Also its helm and shoulders, from the display row. Not drawn yet: held weapons (the display row has none), the creature's own particles. `nameplate` is ignored, a degrade: a name over a unit is the app's to draw | 3.2.3 |
+| `spawn` of a `Character` | Real, through `benilla-units`: the race and gender's body, at its scale, with a skin composited from `CharSections` by `skin`, `face`, `hair_style`, `hair_color` and `facial_feature`, wearing `visuals`: head, shoulder, chest, waist, legs, feet, wrist and hands reach the composite and the geosets, and the helm, shoulders and main hand's weapon stand on it (`Worn` in `bodies.rs`). `ModelReady` follows the composite; a worn item's model comes a little later. An unknown race, gender or skin gives `AssetFailed` and the red capsule; a face or hair with no art draws without it. Degrades (`[PRES-013]`): back, off-hand and ranged draw nothing; a worn item whose file fails is left off with a warning and no `AssetFailed`; gear is fixed at spawn; `class` chooses nothing | 3.2.5, 3.2.6 |
 | `set_pose`, `set_visible`, `despawn` | Real. A tween runs on the real clock and turns the short way round | 3.2.3 |
 | `anchor` | Real: an attachment's live bone (right hand 1, helm 11, chest 15), else from the model's box; feet are the root. As of the last frame, tween and bones included. A stale handle answers the origin | 3.2.3 |
 | `play_animation` | Real for a `Creature` or a `Character`, through `benilla-units`' `ClipDriver`, by `AnimationData` id and over the clip's authored cross-fade: a loop runs until the next call, a one-shot returns to Stand, Death holds its last frame. The id goes through the model's own substitutes, and one with no clip plays Stand. A call for a model still loading waits, and the latest wins. Not done: variation rolls and replay counts (the head variation plays, once), locomotion blending, masks. A failed model's capsule stands still, a degrade (`[PRES-013]`) | 3.2.4, 3.2.5 |
-| `icon`, `class_portrait`, `spawn_spell_visual`, `attach_aura_visual`, `stop_fx` | Valid handle, nothing else | 3.2.6 |
-| `diagnostics` | `interiors`, `models` and `assets_failed` only | 3.2.6 |
+| `icon` | Real: `Interface/Icons/<stem>.blp` as a UI sprite. `WenillaImages` maps a handle to a `PortImage`, once it has landed. One that will not load is a letter tile (`idle_render::tile`, the stub's) with `AssetFailed`; with no client, a tile straight away | 3.2.6 |
+| `class_portrait` | The class's crest off the character screen's sheet, the client's only class art at this version; `PortImage.crop` says which part, from the client's `CLASS_ICON_TCOORDS`. Degrade: `race` chooses nothing, since there is no art per race and class, and a class not on the sheet is a letter tile | 3.2.6 |
+| `spawn_spell_visual` | A probe, real for `visual:<SpellVisual.dbc id>`: the row's missile from `from` to `to` over `secs` on the real clock, then its impact kit at `to` for 1.5 s, its models looping. No missile, or `secs` 0, plays only the impact. Anything else gives `AssetFailed` and draws nothing (`[PRES-013]`). Not done, for Phase 4: below | 3.2.6 |
+| `attach_aura_visual`, `stop_fx` | A probe, real for the same refs: the row's state kit on the model's live bones, at the kit's attachment, else chest, then base, then the root, until `stop_fx` or the model goes. Emitters stop and what they have thrown ages out. A stale handle does nothing | 3.2.6 |
+| `diagnostics` | `adapter` as the stub words it, `interiors`, `models`, `fx` (running visuals), `images`, `assets_failed`. `memory_bytes` is always `None`, a degrade: neither wgpu nor the engine reports GPU memory | 3.2.6 |
 | `name`, `poll_events` | Real | 3.2.1 |
+
+## What the two probes cost Phase 4 (task 3.2.6, spec 10 §7 Q3)
+
+Both worked first time on the RTX 4080 with hand-picked ids (`just spike-win --walk-secs 0 --probe 8`), through about 450 lines in `benilla-units`, tests included, and no upstream edit. Rough line counts below are estimates, nothing has been written.
+
+| Left to do | Cost |
+|---|---|
+| Item display ids through the exporter, and `UnitSpawn.visual` (already on 3.5.2's list) | Phase 4's own task; nothing on screen shows gear until then |
+| Back, off-hand, shield, ranged, ammo; a shield's and bow's attachments | About 100 lines in `gear.rs`. A cloak has no column in `NpcAppearance`, so about 50 more |
+| Changing gear without a new body | About 150: tearing down parts and riders. Respawning is cheap, so maybe never |
+| Sheathing, item glows, enchant trails | Sheathing about 100; glows and trails are optional for v1, and `benilla-app`'s are large |
+| Content's own visual ids: `Spell.dbc`'s visual through the exporter to `SpellVisualRef` | Phase 4's own task. Today's abilities carry `icon` and `anim` only |
+| Cast and precast kits; a real end to a model (birth, hold, decay) instead of a 1.5 s cut | About 150, from `spell_fx/lifecycle.rs`; casts look bare without them |
+| Ground decals, beams, sounds | Decals and beams about 200 if a v1 spell wants one; sounds are outside this phase |
 
 The engine's world stays off (`WorldLive` false) until the first `load_interior`, so it never streams
 its default map.

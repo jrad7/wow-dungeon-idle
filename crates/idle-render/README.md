@@ -7,7 +7,8 @@ Implementations are `idle-render-stub` and `idle-render-wenilla`.
 implementation here, so scene code can be tested by its call sequence.
 `camera_on_path`, `point_on_path` and `CameraBlend` are the arithmetic of
 `camera_follow_path` and `set_camera`, so every implementation moves the camera the same
-way.
+way. `tile` holds `[PRES-011]`'s letter tiles as plain pixels, shared by the stub and by any
+renderer's stand-in for a missing icon (`[PRES-013]`).
 
 - **Specs:** 01 §4.3 (`[ARCH-030]`), 10 §3.3 and §4 (`[PRES-010]`, `[PRES-013]`),
   12 §3.8, ADR-0006. Spec 10's change log (task 3.1.1) lists how the port differs

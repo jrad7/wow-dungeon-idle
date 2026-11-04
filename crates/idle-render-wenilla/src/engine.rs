@@ -9,8 +9,8 @@
 use std::path::PathBuf;
 
 use benilla_assets::coords::wow_to_bevy;
-use benilla_assets::{AssetSet, MapCatalogRes, WdtIndex, WmoModel, wmo_url};
-use benilla_units::UnitsSet;
+use benilla_assets::{AssetSet, MapCatalogRes, WdtIndex, WmoModel, WorldAssets, wmo_url};
+use benilla_units::{UnitTables, UnitsSet};
 use benilla_world::schedule::{WorldLive, WorldStage};
 use benilla_world::terrain_stream::WorldLoadProgress;
 use benilla_world::view::{
@@ -22,10 +22,13 @@ use bevy::camera::{PerspectiveProjection, Projection};
 use bevy::core_pipeline::tonemapping::Tonemapping;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use bevy::render::renderer::RenderAdapterInfo;
 use bevy::render::view::Hdr;
 use idle_render::{CameraBlend, CameraPose, InteriorHandle, InteriorRef, RenderEvent};
 
 use crate::bodies::{Models, drive_models};
+use crate::fx::{Fxs, drive_fx};
+use crate::images::{WenillaImages, drive_images};
 use crate::load::{self, Facts, FileState, Outcome};
 use crate::port::{Request, SharedHandle, WenillaRenderer, lock};
 
@@ -67,8 +70,13 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
         .init_resource::<Interior>()
         .init_resource::<EngineCamera>()
         .init_resource::<Models>()
+        .init_resource::<Fxs>()
+        .init_resource::<WenillaImages>()
         .configure_sets(Update, UnitsSet.after(WorldStage::Input))
-        .add_systems(Startup, spawn_camera.after(AssetSet::Open))
+        .add_systems(
+            Startup,
+            (spawn_camera.after(AssetSet::Open), report_adapter),
+        )
         .add_systems(
             Update,
             (apply_requests, drive_load, drive_camera)
@@ -80,6 +88,8 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
             (
                 keep_stub_floor.after(WorldStage::Input),
                 drive_models.after(UnitsSet),
+                drive_fx.after(UnitsSet),
+                drive_images.after(WorldStage::Input),
             ),
         );
     renderer
@@ -110,6 +120,13 @@ struct EngineCamera(Option<CameraBlend>);
 
 #[derive(Component)]
 struct StubFloor;
+
+/// For `diagnostics`, in the stub's form. With no renderer there is nothing to say.
+fn report_adapter(link: Res<Link>, info: Option<Res<RenderAdapterInfo>>) {
+    if let Some(info) = info {
+        lock(&link.0).adapter = format!("{} ({:?})", info.name, info.backend);
+    }
+}
 
 fn spawn_camera(mut commands: Commands, msaa: Res<MsaaSetting>) {
     commands.spawn((
@@ -148,6 +165,12 @@ fn fov_zoom(fov_deg: f32, aspect: f32) -> f32 {
 struct ModelWork<'w, 's> {
     commands: Commands<'w, 's>,
     models: ResMut<'w, Models>,
+    fxs: ResMut<'w, Fxs>,
+    images: ResMut<'w, WenillaImages>,
+    tables: Option<Res<'w, UnitTables>>,
+    server: Res<'w, AssetServer>,
+    client: Option<Res<'w, WorldAssets>>,
+    image_assets: ResMut<'w, Assets<Image>>,
 }
 
 fn apply_requests(
@@ -209,8 +232,60 @@ fn apply_requests(
                 work.models.set_visible(&mut work.commands, handle, visible);
             }
             Request::DespawnModel(handle) => work.models.despawn(&mut work.commands, handle),
+            Request::LoadImage {
+                handle,
+                file,
+                crop,
+                letter,
+                rgb,
+            } => work.images.load(
+                handle,
+                // With no client there is nothing to wait for.
+                file.filter(|_| work.client.is_some()),
+                crop,
+                (letter, rgb),
+                &work.server,
+                &mut work.image_assets,
+            ),
+            Request::SpellVisual {
+                handle,
+                fx,
+                from,
+                to,
+                secs,
+            } => {
+                let visuals = work.tables.as_ref().and_then(|t| t.visuals.as_ref());
+                let flight = crate::fx::Flight { from, to, secs };
+                if let Err(path) = work
+                    .fxs
+                    .fly(&mut work.commands, visuals, handle, &fx, flight)
+                {
+                    report_failed(&link, path);
+                }
+            }
+            Request::AttachAura { handle, model, fx } => {
+                let visuals = work.tables.as_ref().and_then(|t| t.visuals.as_ref());
+                let Some(wearer) = work.models.root(model) else {
+                    continue;
+                };
+                if let Err(path) = work
+                    .fxs
+                    .attach(&mut work.commands, visuals, handle, wearer, &fx)
+                {
+                    report_failed(&link, path);
+                }
+            }
+            Request::StopFx(handle) => work.fxs.stop(&mut work.commands, handle),
         }
     }
+}
+
+/// [PRES-013] Something degraded, in the one way the port has of saying so.
+fn report_failed(link: &Link, path: String) {
+    warn!("{path} failed");
+    let mut shared = lock(&link.0);
+    shared.assets_failed += 1;
+    shared.events.push(RenderEvent::AssetFailed { path });
 }
 
 /// [PRES-010] Moves the engine's camera to where the port's blend has got to. On the real clock,

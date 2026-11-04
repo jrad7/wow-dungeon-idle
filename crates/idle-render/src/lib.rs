@@ -24,6 +24,7 @@ mod path_file;
 mod recording;
 #[cfg(feature = "spike-scene")]
 mod spike_scene;
+pub mod tile;
 
 pub use path::{CameraBlend, camera_on_path, point_on_path};
 #[cfg(feature = "path-json")]

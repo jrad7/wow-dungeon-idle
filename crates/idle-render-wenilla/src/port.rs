@@ -1,8 +1,7 @@
 //! The port side: answers every call from plain data and queues what `engine.rs`'s systems do.
 //! Nothing here touches Bevy's world, which is what makes it `Send + Sync`.
 //!
-//! The README's table says which methods are real so far. The rest hand out a valid handle and
-//! do nothing until their task.
+//! The README's table says what each method does.
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -14,7 +13,9 @@ use idle_render::{
     camera_on_path,
 };
 
+use crate::images::{Crest, class_crest, icon_file};
 use crate::models::{DEFAULT_HEIGHT, Sockets};
+use idle_render::tile::{first_letter, tile_colour};
 
 /// One thing for the engine's systems to do.
 #[derive(Debug)]
@@ -48,6 +49,27 @@ pub(crate) enum Request {
         visible: bool,
     },
     DespawnModel(ModelHandle),
+    /// An image from the client, or with no file a letter tile straight away.
+    LoadImage {
+        handle: ImageHandle,
+        file: Option<String>,
+        crop: Option<Crest>,
+        letter: char,
+        rgb: [u8; 3],
+    },
+    SpellVisual {
+        handle: FxHandle,
+        fx: SpellVisualRef,
+        from: [f32; 3],
+        to: [f32; 3],
+        secs: f32,
+    },
+    AttachAura {
+        handle: FxHandle,
+        model: ModelHandle,
+        fx: SpellVisualRef,
+    },
+    StopFx(FxHandle),
 }
 
 /// What the port and the engine's systems pass each other.
@@ -60,6 +82,10 @@ pub(crate) struct Shared {
     /// Every live model and its sockets at the last frame. A handle missing here is stale.
     pub models: BTreeMap<ModelHandle, Sockets>,
     pub assets_failed: u32,
+    /// The GPU, once the engine has one.
+    pub adapter: String,
+    /// Effects still running, at the last frame.
+    pub fx: u32,
 }
 
 pub(crate) type SharedHandle = Arc<Mutex<Shared>>;
@@ -75,6 +101,8 @@ pub struct WenillaRenderer {
     shared: SharedHandle,
     /// The last handle given out, of any kind.
     last_handle: u32,
+    /// Images already asked for, by what they show.
+    images: BTreeMap<String, ImageHandle>,
 }
 
 impl WenillaRenderer {
@@ -93,6 +121,30 @@ impl WenillaRenderer {
 
     fn is_live(&self, h: ModelHandle) -> bool {
         lock(&self.shared).models.contains_key(&h)
+    }
+
+    /// One image per key, however often it is asked for.
+    fn image(
+        &mut self,
+        key: String,
+        file: Option<String>,
+        crop: Option<Crest>,
+        tile: (char, [u8; 3]),
+    ) -> ImageHandle {
+        if let Some(image) = self.images.get(&key) {
+            return *image;
+        }
+        let handle = ImageHandle(self.next_handle());
+        self.images.insert(key, handle);
+        let (letter, rgb) = tile;
+        self.request(Request::LoadImage {
+            handle,
+            file,
+            crop,
+            letter,
+            rgb,
+        });
+        handle
     }
 }
 
@@ -193,30 +245,71 @@ impl ModelRenderer for WenillaRenderer {
 }
 
 impl FxRenderer for WenillaRenderer {
+    /// Flies the visual's missile from `from` to `to` over `secs`, then plays its impact at `to`.
+    /// `fx` is `visual:<SpellVisual.dbc id>`; anything the client has no such row for gives
+    /// `AssetFailed` and draws nothing (`[PRES-013]`).
     fn spawn_spell_visual(
         &mut self,
-        _fx: &SpellVisualRef,
-        _from: [f32; 3],
-        _to: [f32; 3],
-        _secs: f32,
+        fx: &SpellVisualRef,
+        from: [f32; 3],
+        to: [f32; 3],
+        secs: f32,
     ) -> FxHandle {
-        FxHandle(self.next_handle())
+        let handle = FxHandle(self.next_handle());
+        self.request(Request::SpellVisual {
+            handle,
+            fx: fx.clone(),
+            from,
+            to,
+            secs,
+        });
+        handle
     }
 
-    fn attach_aura_visual(&mut self, _h: ModelHandle, _fx: &SpellVisualRef) -> FxHandle {
-        FxHandle(self.next_handle())
+    /// The visual's state kit on the model, until `stop_fx` or the model goes. `fx` as above.
+    fn attach_aura_visual(&mut self, h: ModelHandle, fx: &SpellVisualRef) -> FxHandle {
+        let handle = FxHandle(self.next_handle());
+        if self.is_live(h) {
+            self.request(Request::AttachAura {
+                handle,
+                model: h,
+                fx: fx.clone(),
+            });
+        }
+        handle
     }
 
-    fn stop_fx(&mut self, _h: FxHandle) {}
+    fn stop_fx(&mut self, h: FxHandle) {
+        self.request(Request::StopFx(h));
+    }
 }
 
 impl IconProvider for WenillaRenderer {
-    fn icon(&mut self, _icon: &IconRef) -> ImageHandle {
-        ImageHandle(self.next_handle())
+    /// The client's icon, or a letter tile and `AssetFailed` when it has none (`[PRES-013]`).
+    fn icon(&mut self, icon: &IconRef) -> ImageHandle {
+        let tile = (first_letter(&icon.0), tile_colour(&icon.0));
+        self.image(
+            format!("icon/{}", icon.0),
+            Some(icon_file(&icon.0)),
+            None,
+            tile,
+        )
     }
 
-    fn class_portrait(&mut self, _class: &str, _race: &str) -> ImageHandle {
-        ImageHandle(self.next_handle())
+    /// The class's crest from the character screen's sheet, the client's only class art at this
+    /// version. It has no art per race and class, so `race` chooses nothing. An unknown class is a
+    /// letter tile.
+    fn class_portrait(&mut self, class: &str, _race: &str) -> ImageHandle {
+        let name = class.strip_prefix("class:").unwrap_or(class);
+        let tile = (first_letter(name), tile_colour(class));
+        let crest = class_crest(class);
+        let file = crest.map(|(file, _)| file.to_owned());
+        self.image(
+            format!("class/{class}"),
+            file,
+            crest.map(|(_, crop)| crop),
+            tile,
+        )
     }
 }
 
@@ -231,11 +324,15 @@ impl Renderer for WenillaRenderer {
 
     fn diagnostics(&self) -> RenderDiagnostics {
         let shared = lock(&self.shared);
+        // Neither wgpu nor the engine reports GPU memory, so `memory_bytes` stays `None`.
         RenderDiagnostics {
+            adapter: shared.adapter.clone(),
+            memory_bytes: None,
             interiors: u32::from(shared.interior.is_some()),
             models: u32::try_from(shared.models.len()).unwrap_or(u32::MAX),
+            fx: shared.fx,
+            images: u32::try_from(self.images.len()).unwrap_or(u32::MAX),
             assets_failed: shared.assets_failed,
-            ..RenderDiagnostics::default()
         }
     }
 }
@@ -360,6 +457,65 @@ mod tests {
                 ..
             }
         ));
+    }
+
+    // [PRES-010] One image per key, so the app can ask every frame.
+    #[test]
+    fn an_icon_is_asked_for_once_and_counted() {
+        let mut renderer = WenillaRenderer::default();
+        let icon = IconRef("INV_Sword_04".to_owned());
+        let first = renderer.icon(&icon);
+        assert_eq!(renderer.icon(&icon), first);
+        assert_eq!(renderer.diagnostics().images, 1);
+        let requests = std::mem::take(&mut lock(&renderer.shared).requests);
+        assert_eq!(requests.len(), 1);
+        assert!(matches!(
+            &requests[0],
+            Request::LoadImage { handle, file: Some(file), crop: None, letter: 'I', .. }
+                if *handle == first && file == "Interface/Icons/INV_Sword_04.blp"
+        ));
+    }
+
+    // [PRES-013] A class the sheet does not have goes straight to its letter tile.
+    #[test]
+    fn a_class_portrait_is_its_crest_or_a_letter_tile() {
+        let mut renderer = WenillaRenderer::default();
+        renderer.class_portrait("class:mage", "race:human");
+        renderer.class_portrait("class:bard", "race:human");
+        let requests = std::mem::take(&mut lock(&renderer.shared).requests);
+        assert!(matches!(
+            &requests[0],
+            Request::LoadImage {
+                file: Some(_),
+                crop: Some(_),
+                ..
+            }
+        ));
+        assert!(matches!(
+            &requests[1],
+            Request::LoadImage {
+                file: None,
+                crop: None,
+                letter: 'b',
+                ..
+            }
+        ));
+    }
+
+    // The port's rule: a stale model gets a handle and nothing happens.
+    #[test]
+    fn an_aura_on_a_stale_model_asks_for_nothing() {
+        let mut renderer = WenillaRenderer::default();
+        let fx = SpellVisualRef("visual:280".to_owned());
+        renderer.attach_aura_visual(ModelHandle(99), &fx);
+        assert!(lock(&renderer.shared).requests.is_empty());
+        let model = renderer.spawn(&creature(), "Watchman", FEET);
+        lock(&renderer.shared).requests.clear();
+        let aura = renderer.attach_aura_visual(model, &fx);
+        renderer.stop_fx(aura);
+        let requests = std::mem::take(&mut lock(&renderer.shared).requests);
+        assert!(matches!(requests[0], Request::AttachAura { handle, .. } if handle == aura));
+        assert!(matches!(requests[1], Request::StopFx(handle) if handle == aura));
     }
 
     // An empty path leaves the camera where it is (the trait's doc).

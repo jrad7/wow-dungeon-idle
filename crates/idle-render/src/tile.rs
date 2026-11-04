@@ -1,5 +1,6 @@
-//! `[PRES-011]`'s icons: one letter on a colour, as RGBA pixels. The glyphs are a table
-//! here and not a font, so a tile needs no text layout, no GPU and no asset load.
+//! `[PRES-011]`'s icons and `[PRES-013]`'s stand-in for a missing one: one letter on a colour, as
+//! RGBA pixels, shared by every renderer. The glyphs are a table here and not a font, so a tile needs
+//! no text layout, no GPU and no asset load.
 
 /// A tile's width and height in pixels.
 pub const TILE_SIZE: u32 = 64;
@@ -62,7 +63,7 @@ fn glyph(letter: char) -> [u8; GLYPH_H] {
 }
 
 /// The first letter or digit of `text`, or `?`.
-pub(crate) fn first_letter(text: &str) -> char {
+pub fn first_letter(text: &str) -> char {
     text.chars()
         .find(char::is_ascii_alphanumeric)
         .unwrap_or('?')
@@ -70,7 +71,7 @@ pub(crate) fn first_letter(text: &str) -> char {
 
 /// A colour that stays the same for the same text and differs across most texts, so tiles
 /// of one letter can still be told apart.
-pub(crate) fn tile_colour(text: &str) -> [u8; 3] {
+pub fn tile_colour(text: &str) -> [u8; 3] {
     const COLOURS: [[u8; 3]; 8] = [
         [150, 60, 60],
         [60, 110, 150],
@@ -89,7 +90,7 @@ pub(crate) fn tile_colour(text: &str) -> [u8; 3] {
 }
 
 /// A `TILE_SIZE` square of sRGB RGBA pixels, rows from the top.
-pub(crate) fn letter_tile(letter: char, rgb: [u8; 3]) -> Vec<u8> {
+pub fn letter_tile(letter: char, rgb: [u8; 3]) -> Vec<u8> {
     let size = TILE_SIZE as usize;
     let left = (size - GLYPH_W * SCALE) / 2;
     let top = (size - GLYPH_H * SCALE) / 2;

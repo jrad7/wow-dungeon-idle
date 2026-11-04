@@ -28,10 +28,9 @@
 mod motion;
 mod port;
 mod scene;
-mod tile;
 
+pub use idle_render::tile::TILE_SIZE;
 pub use port::StubRenderer;
 pub use scene::{
     FloorMarker, Nameplate, StubImages, StubModel, StubPlugin, class_colour, headless_plugins,
 };
-pub use tile::TILE_SIZE;

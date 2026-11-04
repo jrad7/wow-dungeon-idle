@@ -15,7 +15,10 @@
 //! each staged model's head height above its feet and its right hand's reach from them, in yards,
 //! which is the port's `anchor` reading the live bones; `--grid SECS` stands all 8 races × 2 genders
 //! in two rows behind the enemies once the fight starts, and that many seconds later prints how many
-//! failed, each named by a warning above it. Run directly on WSL rather than through
+//! failed, each named by a warning above it; `--probe SECS` runs task 3.2.6's probes once the fight
+//! starts, two armed heroes in plate behind the enemies, a row of icons and class crests across the
+//! window's top, missiles from the heroes at the enemies, and an aura on each hero, then stops the
+//! auras and reports that many seconds later. Run directly on WSL rather than through
 //! `just`, a window needs `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`.
 
 use std::collections::BTreeSet;
@@ -29,9 +32,11 @@ use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::time::Real;
 use bevy::window::WindowResolution;
 use idle_render::{
-    Appearance, CharacterVisual, ChrRaceId, ClassRef, DisplayId, EquipmentVisuals, Pose, Renderer,
-    ScenePhase, SceneSetup, Socket, SpikeScene,
+    Appearance, CharacterVisual, ChrRaceId, ClassRef, DisplayId, EquipmentVisuals, FxHandle,
+    IconRef, ImageHandle, ModelHandle, Pose, Renderer, ScenePhase, SceneSetup, Socket,
+    SpellVisualRef, SpikeScene,
 };
+use idle_render_wenilla::WenillaImages;
 
 /// Seconds between asking for the screenshot and exiting, so it reaches the disk.
 const SECS_TO_SAVE: f32 = 2.0;
@@ -44,6 +49,43 @@ const GRID_FORWARD: [f32; 2] = [6.0, 9.0];
 const GRID_SPACING: f32 = 2.0;
 const GRID_RACES: u32 = 8;
 const DEFAULT_WINDOW: (u32, u32) = (1280, 720);
+/// `--probe`: `ItemDisplayInfo` rows of the client's silver plate, in `Slot` order, hand-picked from
+/// its tables: helm, shoulder, chest, wrist, gloves, belt, legs, boots, then a sword in the main hand.
+const PROBE_ARMOR: [(usize, u32); 9] = [
+    (0, 1128),
+    (1, 1068),
+    (2, 3413),
+    (3, 4448),
+    (4, 5389),
+    (5, 3418),
+    (6, 3414),
+    (7, 5387),
+    (14, 862),
+];
+/// A human man and a tauren woman: a helm's file differs by race and sex.
+const PROBE_HEROES: [(u32, u8); 2] = [(1, 0), (6, 1)];
+const PROBE_FORWARD: f32 = 5.0;
+const PROBE_SPACING: f32 = 9.0;
+/// `SpellVisual.dbc`: firebolt and frostbolt, each with its impact, and renew and a divine shield.
+const PROBE_MISSILES: [&str; 2] = ["visual:28", "visual:13"];
+const PROBE_AURAS: [&str; 2] = ["visual:280", "visual:784"];
+const PROBE_FLIGHT_SECS: f32 = 1.0;
+const PROBE_FLIGHT_EVERY: f32 = 2.0;
+/// One real icon of each kind, one that does not exist, every class's crest, one class that does not.
+const PROBE_ICONS: [&str; 3] = ["INV_Sword_04", "Spell_Fire_FlameBolt", "No_Such_Icon"];
+const PROBE_CLASSES: [&str; 10] = [
+    "class:warrior",
+    "class:mage",
+    "class:rogue",
+    "class:druid",
+    "class:hunter",
+    "class:shaman",
+    "class:priest",
+    "class:warlock",
+    "class:paladin",
+    "class:bard",
+];
+const PROBE_ICON_PIXELS: f32 = 48.0;
 
 /// Every distinct fault `--check` saw. A `static` because Bevy's error handler cannot capture.
 static FAULTS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
@@ -83,6 +125,8 @@ struct Options {
     log_bones: Option<f32>,
     /// How long after standing the grid to report on it.
     grid: Option<f32>,
+    /// How long after starting the probes to report on them.
+    probe: Option<f32>,
 }
 
 #[derive(Resource, Default)]
@@ -102,6 +146,21 @@ struct Progress {
     /// When the grid went up, and how many assets had failed by then.
     grid_at: Option<(f32, u32)>,
     grid_reported: bool,
+    probe: Probe,
+}
+
+/// Where `--probe` has got to.
+#[derive(Default)]
+struct Probe {
+    /// When it started, and how many assets had failed by then.
+    began: Option<(f32, u32)>,
+    heroes: Vec<ModelHandle>,
+    auras: Vec<FxHandle>,
+    images: Vec<ImageHandle>,
+    icons_drawn: bool,
+    last_shot: Option<f32>,
+    shots: usize,
+    reported: bool,
 }
 
 fn options() -> Options {
@@ -132,6 +191,7 @@ fn options() -> Options {
             "--fight-secs" => options.fight_secs = value.parse().unwrap_or(0.0),
             "--log-bones" => options.log_bones = value.parse().ok().filter(|secs| *secs > 0.0),
             "--grid" => options.grid = value.parse().ok().filter(|secs| *secs >= 0.0),
+            "--probe" => options.probe = value.parse().ok().filter(|secs| *secs >= 0.0),
             other => println!("spike: ignoring {other} {value}"),
         }
     }
@@ -218,7 +278,14 @@ fn main() -> AppExit {
         })
         .add_systems(
             Update,
-            (advance_spike, spawn_also, spawn_grid, finish)
+            (
+                advance_spike,
+                spawn_also,
+                spawn_grid,
+                run_probe,
+                draw_probe_icons,
+                finish,
+            )
                 .chain()
                 .before(WorldStage::Input),
         )
@@ -326,6 +393,136 @@ fn spawn_grid(
             "spike: grid {} of 16 failed after {report_after}s, {diagnostics:?}",
             diagnostics.assets_failed - failed_before
         );
+    }
+}
+
+/// `--probe`: see the file's docs.
+fn run_probe(
+    time: Res<Time<Real>>,
+    options: Res<Options>,
+    mut spike: ResMut<Spike>,
+    mut progress: ResMut<Progress>,
+) {
+    let Some(report_after) = options.probe else {
+        return;
+    };
+    if spike.scene.phase() != ScenePhase::Fighting || progress.probe.reported {
+        return;
+    }
+    let now = time.elapsed_secs();
+    let Spike { renderer, scene } = spike.as_mut();
+    let probe = &mut progress.probe;
+    let Some((began, failed_before)) = probe.began else {
+        let Some(origin) = arena_origin() else {
+            return;
+        };
+        probe.began = Some((now, renderer.diagnostics().assets_failed));
+        let mut visuals = EquipmentVisuals::default();
+        for (slot, item) in PROBE_ARMOR {
+            visuals.items[slot] = Some(item);
+        }
+        for (i, (race, gender)) in PROBE_HEROES.into_iter().enumerate() {
+            let visual = CharacterVisual::Character {
+                race: ChrRaceId(race),
+                class: ClassRef("class:warrior".to_owned()),
+                appearance: Appearance {
+                    gender,
+                    ..Appearance::default()
+                },
+                visuals,
+            };
+            let pose = row_pose(&origin, PROBE_FORWARD, PROBE_SPACING, i, PROBE_HEROES.len());
+            let hero = renderer.spawn(&visual, "", pose);
+            probe.heroes.push(hero);
+            let aura = SpellVisualRef(PROBE_AURAS[i % PROBE_AURAS.len()].to_owned());
+            probe.auras.push(renderer.attach_aura_visual(hero, &aura));
+        }
+        for icon in PROBE_ICONS {
+            probe.images.push(renderer.icon(&IconRef(icon.to_owned())));
+        }
+        for class in PROBE_CLASSES {
+            probe
+                .images
+                .push(renderer.class_portrait(class, "race:human"));
+        }
+        return;
+    };
+
+    if probe
+        .last_shot
+        .is_none_or(|at| now >= at + PROBE_FLIGHT_EVERY)
+    {
+        probe.last_shot = Some(now);
+        let hero = probe.heroes[probe.shots % probe.heroes.len()];
+        let visual = SpellVisualRef(PROBE_MISSILES[probe.shots % PROBE_MISSILES.len()].to_owned());
+        let enemy = scene.models().last().copied();
+        if let Some(enemy) = enemy {
+            let from = renderer.anchor(hero, Socket::Chest);
+            let to = renderer.anchor(enemy, Socket::Chest);
+            renderer.spawn_spell_visual(&visual, from, to, PROBE_FLIGHT_SECS);
+        }
+        probe.shots += 1;
+    }
+
+    if now >= began + report_after {
+        probe.reported = true;
+        let during = renderer.diagnostics();
+        for aura in std::mem::take(&mut probe.auras) {
+            renderer.stop_fx(aura);
+        }
+        println!(
+            "spike: probe {} failed after {report_after}s, {} missiles, {during:?}",
+            during.assets_failed - failed_before,
+            probe.shots,
+        );
+    }
+}
+
+/// `--probe`: once every image has landed, one row of them, each cropped as the registry says.
+fn draw_probe_icons(
+    mut commands: Commands,
+    registry: Res<WenillaImages>,
+    assets: Res<Assets<Image>>,
+    mut progress: ResMut<Progress>,
+) {
+    let probe = &mut progress.probe;
+    if probe.icons_drawn || probe.images.is_empty() {
+        return;
+    }
+    let Some(ready) = probe
+        .images
+        .iter()
+        .map(|image| registry.get(*image))
+        .collect::<Option<Vec<_>>>()
+    else {
+        return;
+    };
+    probe.icons_drawn = true;
+    println!("spike: probe's {} images landed", ready.len());
+    let row = commands
+        .spawn(Node {
+            position_type: PositionType::Absolute,
+            top: Val::Px(8.0),
+            left: Val::Px(8.0),
+            column_gap: Val::Px(4.0),
+            ..default()
+        })
+        .id();
+    for image in ready {
+        let mut node = ImageNode::new(image.image.clone());
+        if let (Some(crop), Some(asset)) = (image.crop, assets.get(&image.image)) {
+            let size = asset.size_f32();
+            node = node.with_rect(Rect::from_corners(crop.min * size, crop.max * size));
+        }
+        commands.spawn((
+            node,
+            Node {
+                width: Val::Px(PROBE_ICON_PIXELS),
+                height: Val::Px(PROBE_ICON_PIXELS),
+                ..default()
+            },
+            ChildOf(row),
+        ));
     }
 }
 

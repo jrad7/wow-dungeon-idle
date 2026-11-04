@@ -21,9 +21,12 @@
 
 mod bodies;
 mod engine;
+mod fx;
+mod images;
 mod load;
 mod models;
 mod port;
 
 pub use engine::install;
+pub use images::{PortImage, WenillaImages};
 pub use port::WenillaRenderer;

@@ -19,7 +19,7 @@ use idle_render::{CameraBlend, CameraPose, ImageHandle, InteriorHandle, ModelHan
 
 use crate::motion::{FloorArea, ModelMotion};
 use crate::port::{Request, SharedHandle, lock};
-use crate::tile::{TILE_SIZE, letter_tile};
+use idle_render::tile::{TILE_SIZE, letter_tile};
 
 /// The capsule: yards. The body hangs off a root at the feet, so a fall pivots there.
 const CAPSULE_RADIUS: f32 = 0.4;

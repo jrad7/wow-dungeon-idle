@@ -13,7 +13,7 @@ repository outside this one, and it reads the client at run time.
 | Parent | [Arnesen/wenilla](https://github.com/Arnesen/wenilla), itself a fork of [samwhosung/benilla](https://github.com/samwhosung/benilla) |
 | Branch | `idle` |
 | Base revision | `ba8ab06dab11e3dc72e4ff0391dcff15211cf8de` (`Arnesen/wenilla` `main`, committed 2026-11-02) |
-| Current pin | `be544d2b7e0872cc4e097f83d7d40300e67794f7` |
+| Current pin | `6f4f951ddf54c042cf42ee685df4a55bafd51bf7` |
 | Local clone | `~/wow-dungeon-idle/wenilla`, with `idle` checked out |
 | Pushed | **No.** GitHub's `idle` is at `e0520af`. `Cargo.toml` and `deny.toml` name the local clone through `file://` until the owner approves a push, so this repository builds on this machine only |
 | Licence | `MIT OR Apache-2.0` (workspace `Cargo.toml`) |
@@ -56,11 +56,11 @@ the verdict (3.5.1) weighs it.
 | `benilla-units`' `clips.rs` (287 of those lines, 148 before its tests), with no line added outside the crate | Part of the crate | 3.2.4 | The clip driver. `benilla-app`'s `creature_anim` is 23k lines and D1's hardest test: it took no engine edit, because `AnimationPlayer`, `ModelAnimations` and the `RigPose` evaluator were already public |
 
 | `benilla-units`' `composite.rs` and `CharacterDials`, with no line added outside the crate | Part of the crate | 3.2.5 | A player's body and skin. `composite.rs` is taken from `benilla-app`'s `entities/skin_composite.rs`, less its forced lane, guild emblems and distance sweep; the plan and the blits were already public in `benilla-formats` |
+| `benilla-units`' `gear.rs`, `seat.rs`, `fx.rs` and bare models in `body.rs` (450 lines net, tests included), with no line added outside the crate | Part of the crate | 3.2.6 | The armor and spell probes. Armor reached the skin through columns the crate already read; item models and effects both stand as one small seated body, with the engine's public anchors, emitters and ribbons |
 
-**Total at the current pin, against the base (task 3.2.5):** 1698 lines added and 2 removed across 12 files. `crates/benilla-units` is 1651 of them, tests included, and `Cargo.lock` 11. The 2 removed are the one `pub use` rewrapped in `benilla-formats`, which with `set_data_dir` and its test (36 lines added) is the only upstream file touched. Nothing in `benilla-app`.
+**Total at the current pin, against the base (task 3.2.6):** 2148 lines added and 2 removed across 15 files. `crates/benilla-units` is 2101 of them, tests included, and `Cargo.lock` 11. The 2 removed are the one `pub use` rewrapped in `benilla-formats`, which with `set_data_dir` and its test (36 lines added) is the only upstream file touched. Nothing in `benilla-app`.
 
-Planned for `benilla-units`: equipment and spell visuals. No game
-code goes in the fork, and `benilla-app` stays untouched.
+No game code goes in the fork, and `benilla-app` stays untouched.
 
 Measure the carry with:
 
