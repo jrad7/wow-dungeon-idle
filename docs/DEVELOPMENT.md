@@ -233,6 +233,5 @@ Put this in the PR/commit notes when relevant:
   Bevy window needs `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`.
   Screenshots of the client's art stay outside git, in
   `~/wow-dungeon-idle/spike-shots/`.
-- Client data: `/mnt/h/WOW-IDLE` (1.12.1 build 5875, stock MPQs). The
-  `data/` export is produced by `tools/asset-manifest` + an extraction step
-  documented in spec 09/10 when Phase 3 begins.
+- Client data: `/mnt/h/WOW-IDLE` (1.12.1 build 5875, stock MPQs). The browser's
+  `data/client/` export comes from `just asset-export` (`tools/asset-manifest/README.md`).

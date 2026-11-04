@@ -10,7 +10,7 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 sim_crates := "-p idle-content -p idle-sim"
 # `just check` stays free of the engine; `just check-wenilla` covers the adapter (Phase 3 D3).
-wenilla_free := "--workspace --exclude idle-render-wenilla"
+wenilla_free := "--workspace --exclude idle-render-wenilla --exclude asset-manifest"
 wasm_target := "wasm32-unknown-unknown"
 web_dist := "target/web-spike"
 # The 1.12.1 client on the owner's machine (Phase 3's prereq); set IDLE_DATA to use another.
@@ -46,8 +46,8 @@ clippy:
 # gigabytes of target/). Not in `just check`; in `just ci`. Needs the system packages in
 # docs/DEVELOPMENT.md §10, and neither a GPU nor client data ([TEST-072]).
 check-wenilla:
-    cargo clippy -p idle-render-wenilla --all-targets -- -D warnings
-    cargo test -p idle-render-wenilla -p benilla-units
+    cargo clippy -p idle-render-wenilla -p asset-manifest --all-targets -- -D warnings
+    cargo test -p idle-render-wenilla -p benilla-units -p asset-manifest
     cargo test -p idle-render-wenilla --example spike
     cargo clippy --target {{wasm_target}} -p idle-render-wenilla --example spike --features webgpu -- -D warnings
 
@@ -240,6 +240,23 @@ web-spike:
     mv {{web_dist}}/spike_bg.wasm.opt {{web_dist}}/spike_bg.wasm
     cp web/index.html {{web_dist}}/
     @just size
+
+# The client files the browser build fetches, each with its size when the client is here
+# ([ARCH-070]): tools/asset-manifest/README.md.
+asset-manifest:
+    cargo run -q --release -p asset-manifest -- list --data "${IDLE_DATA:-{{client_data}}}"
+
+# Add to that list from a browser's requests: run this, then open the page (`just web-spike` built
+# it) on each dungeon. Stop it with Ctrl-C.
+asset-record:
+    cargo run -q --release -p asset-manifest -- record --data "${IDLE_DATA:-{{client_data}}}" --page {{web_dist}}
+
+# Extract the list from the client into a git-ignored folder, and stand it beside the built page.
+asset-export out="data/client":
+    cargo run -q --release -p asset-manifest -- export --data "${IDLE_DATA:-{{client_data}}}" --out {{out}}
+    @du -sh {{out}}
+    @mkdir -p {{web_dist}}
+    ln -sfn "$(realpath {{out}})" {{web_dist}}/data
 
 # What `just web-spike` built, in bytes.
 size:

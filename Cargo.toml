@@ -10,6 +10,7 @@ members = [
     "crates/idle-render-wenilla",
     "crates/idle-headless",
     "tools/vmangos-export",
+    "tools/asset-manifest",
 ]
 # Everything but the Bevy crates, so a bare `cargo test` compiles neither Bevy nor the engine.
 # `--workspace` overrides this: `just check` builds the stub and excludes the wenilla adapter by
@@ -34,10 +35,10 @@ idle-sim = { path = "crates/idle-sim" }
 idle-render = { path = "crates/idle-render" }
 # The fork's engine and nothing above it (Phase 3 D1). The rev here and in [patch.crates-io]
 # below all move together: crates/idle-render-wenilla/WENILLA.md, "Moving the pin".
-benilla-assets = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "6f4f951ddf54c042cf42ee685df4a55bafd51bf7", default-features = false }
-benilla-formats = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "6f4f951ddf54c042cf42ee685df4a55bafd51bf7", default-features = false }
-benilla-units = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "6f4f951ddf54c042cf42ee685df4a55bafd51bf7" }
-benilla-world = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "6f4f951ddf54c042cf42ee685df4a55bafd51bf7", default-features = false }
+benilla-assets = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "ee7598820910f89152be860438e16cff78a44f17", default-features = false }
+benilla-formats = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "ee7598820910f89152be860438e16cff78a44f17", default-features = false }
+benilla-units = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "ee7598820910f89152be860438e16cff78a44f17" }
+benilla-world = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "ee7598820910f89152be860438e16cff78a44f17", default-features = false }
 # wenilla's list, feature for feature (its root Cargo.toml), or the lock holds two Bevys.
 bevy = { version = "0.18.1", default-features = false, features = [
     "default_app",
@@ -54,7 +55,7 @@ bevy = { version = "0.18.1", default-features = false, features = [
 # us. wgpu-hal 27.0.4, patched so a presentation stall past wgpu-core's 1 s frame timeout is waited
 # out and not turned into a lost device. Only the Bevy crates ever build it.
 [patch.crates-io]
-wgpu-hal = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "6f4f951ddf54c042cf42ee685df4a55bafd51bf7" }
+wgpu-hal = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "ee7598820910f89152be860438e16cff78a44f17" }
 
 # wenilla's dev settings, in a profile of their own so the dev profile the sim crates build under
 # stays as it was. For running the engine: `cargo build --profile wenilla -p idle-render-wenilla`.

@@ -6,8 +6,9 @@ rust-version.workspace = true
 publish.workspace = true
 
 [features]
-# The browser's render backend: `just web-spike` turns it on. The world needs WebGPU (WENILLA.md).
-webgpu = ["benilla-world/webgpu"]
+# The browser build: `just web-spike` turns it on. The world needs WebGPU, and a static server needs
+# plain paths (WENILLA.md).
+webgpu = ["benilla-world/webgpu", "benilla-formats/static-data"]
 
 [dependencies]
 benilla-assets.workspace = true

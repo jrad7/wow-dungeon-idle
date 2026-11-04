@@ -13,7 +13,7 @@ repository outside this one, and it reads the client at run time.
 | Parent | [Arnesen/wenilla](https://github.com/Arnesen/wenilla), itself a fork of [samwhosung/benilla](https://github.com/samwhosung/benilla) |
 | Branch | `idle` |
 | Base revision | `ba8ab06dab11e3dc72e4ff0391dcff15211cf8de` (`Arnesen/wenilla` `main`, committed 2026-11-02) |
-| Current pin | `6f4f951ddf54c042cf42ee685df4a55bafd51bf7` |
+| Current pin | `ee7598820910f89152be860438e16cff78a44f17` |
 | Local clone | `~/wow-dungeon-idle/wenilla`, with `idle` checked out |
 | Pushed | **No.** GitHub's `idle` is at `e0520af`. `Cargo.toml` and `deny.toml` name the local clone through `file://` until the owner approves a push, so this repository builds on this machine only |
 | Licence | `MIT OR Apache-2.0` (workspace `Cargo.toml`) |
@@ -57,8 +57,9 @@ the verdict (3.5.1) weighs it.
 
 | `benilla-units`' `composite.rs` and `CharacterDials`, with no line added outside the crate | Part of the crate | 3.2.5 | A player's body and skin. `composite.rs` is taken from `benilla-app`'s `entities/skin_composite.rs`, less its forced lane, guild emblems and distance sweep; the plan and the blits were already public in `benilla-formats` |
 | `benilla-units`' `gear.rs`, `seat.rs`, `fx.rs` and bare models in `body.rs` (450 lines net, tests included), with no line added outside the crate | Part of the crate | 3.2.6 | The armor and spell probes. Armor reached the skin through columns the crate already read; item models and effects both stand as one small seated body, with the engine's public anchors, emitters and ribbons |
+| `benilla_formats::web::data_path` and `static_name` behind a `static-data` feature (`web.rs`: 21 lines added; `Cargo.toml`: 3; a test file: 18 added, 1 changed; one call each changed in `chain.rs` and `benilla-assets/src/lib.rs`) | Upstream edit, additive and off by default | 3.4.2 | wenilla's web build asks its host for one encoded name in the caller's case, which a plain file server cannot answer. Turned on, a request names a real path in one spelling (`[ARCH-070]`) |
 
-**Total at the current pin, against the base (task 3.2.6):** 2148 lines added and 2 removed across 15 files. `crates/benilla-units` is 2101 of them, tests included, and `Cargo.lock` 11. The 2 removed are the one `pub use` rewrapped in `benilla-formats`, which with `set_data_dir` and its test (36 lines added) is the only upstream file touched. Nothing in `benilla-app`.
+**Total at the current pin, against the base (task 3.4.2):** 2191 lines added and 5 removed across 20 files. `crates/benilla-units` is 2101 of them, tests included, and `Cargo.lock` 11. Upstream's crates take the other 79 added and 5 removed, in 8 files, 3 of them new or test files: `set_data_dir`, and the static paths above. Nothing in `benilla-app`.
 
 No game code goes in the fork, and `benilla-app` stays untouched.
 
@@ -223,7 +224,7 @@ How to read them:
 
 ## In a browser (task 3.4.1)
 
-`just web-spike` builds `target/web-spike`, flags as wenilla's `scripts/web-build.sh` sets them, under `release`: wenilla measures its builds there, and ours has no settings of its own. No wasi-sdk was needed (D1), and `just check-wenilla` lints the example for wasm. The flags are the query string (`?dungeon=rfc&walk-secs=20`) and the `spike:` lines go to the console. The canvas is `#idle` (spec 10 §3.11), which `install` sets without a fork carry. Reading the page's data is 3.4.2's work.
+`just web-spike` builds `target/web-spike`, flags as wenilla's `scripts/web-build.sh` sets them, under `release`: wenilla measures its builds there, and ours has no settings of its own. No wasi-sdk was needed (D1), and `just check-wenilla` lints the example for wasm. The flags are the query string (`?dungeon=rfc&walk-secs=20`) and the `spike:` lines go to the console. The canvas is `#idle` (spec 10 §3.11), which `install` sets without a fork carry. How it reads the client's files is below.
 
 | | Bytes |
 |---|---|
@@ -242,6 +243,22 @@ To see the console from WSL, a headless Chrome with a profile of its own stays u
     --no-first-run --remote-debugging-port=0 --user-data-dir='C:\Windows\Temp\idle-spike-chrome' \
     --enable-logging=stderr --v=0 --window-size=1280,720 'http://localhost:8765/index.html?walk-secs=5'
 ```
+
+## Static data (task 3.4.2)
+
+`[ARCH-070]` holds: no server beyond plain files is needed. `tools/asset-manifest/README.md` has the recipes and how the list is recorded. A file server could not answer wenilla's scheme, so the fork's `static-data` feature, which `webgpu` turns on in our adapter, asks for `/data/world/wmo/a.wmo`, lower case and with real folders. `__index` is a plain file holding a JSON array, as the engine expects.
+
+| | |
+|---|---|
+| Client files | 928, for the default scene on Deadmines, RFC and WC |
+| Export | 82,267,017 bytes (78 MiB) of files, plus a 53 KB `__index`; 41,897,649 bytes under `gzip -6` as one tar |
+| `spike_bg.wasm` at this pin | 56,754,830 bytes; 14,759,752 under `gzip -6` |
+
+**Checked in headless Chrome on Windows, 2026-11-04,** from `python3 -m http.server`, once per dungeon: 0 responses with a 404 (Deadmines 548 at 200 and 12 at 304, RFC 152 and 240, WC 236 and 259), 8 models, `assets_failed: 0`, and each scene reaches `Fighting`. `__index` alone cannot prove the list complete, since it hides a name it lacks, so the same three ran with `__index` moved aside: the only 404s were `__index` itself, so the engine asked for nothing outside the list and for nothing the client lacks. `git status` stays clean, and the owner-only test confirms the client holds every name.
+
+The real interior draws: frames copied from the canvas are in `~/wow-dungeon-idle/spike-shots/web-dm-*.jpg`, outside git. They show the mine, the ship and the 5 v 3 with skinned models, and one small black rectangle at the frame's bottom edge that is not explained yet. Chrome's own `--screenshot` gives a black image of a WebGPU canvas, so it proves nothing either way.
+
+**These are not 3.4.3's frame rates.** The walk's line reads 59.7 to 60.0 fps at 1280x720 in a headless window whose adapter wgpu cannot name. **One long frame needs looking at:** each dungeon has a single frame of 3.6 to 6.2 s (Deadmines 6242 ms, RFC 3648, WC 6221) in the 5 s stats window where the fight begins, about when the 8 models appear. Native's worst there is 22.89 ms. The cause was not traced. Compiling the units' pipelines or fetching their files on the page's one thread are the likely readings, and neither is checked. Every other window after loading stays near 16.67 ms, and each run's first window has a frame of 267 to 419 ms.
 
 ## Moving the pin
 
