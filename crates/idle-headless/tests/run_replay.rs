@@ -184,6 +184,30 @@ fn explain_trace_of_one_fight_is_golden() {
     assert_eq!(plain, explained);
 }
 
+// [ARCH-050] [SIM-054] `run --snapshot-at` reaches the combat view: a mid-fight
+// snapshot in a `# ` line that leaves the hashes alone, with `--quiet` too.
+#[test]
+fn snapshot_at_prints_the_fight_in_progress() {
+    // RFC seed 1's first fight is under way well before this.
+    let out = cli(&["run", "--seed", "1", "--quiet", "--snapshot-at", "300"]);
+    let text = stdout(&out);
+    let line = text
+        .lines()
+        .find_map(|l| l.strip_prefix("# snapshot "))
+        .expect("a snapshot line");
+    let snap: serde_json::Value = serde_json::from_str(line).unwrap();
+    assert_eq!(snap["tick"], 300);
+    let units = snap["combat"]["units"].as_array().expect("a fight");
+    assert!(units.len() >= 6, "{units:?}");
+    for field in ["unit", "hp", "hp_max", "status", "atb", "cast", "auras"] {
+        assert!(units[0].get(field).is_some(), "no {field}: {:?}", units[0]);
+    }
+    assert_eq!(
+        last_json(&out),
+        last_json(&cli(&["run", "--seed", "1", "--quiet"]))
+    );
+}
+
 // [SIM-030] `replay` says how many commands were rejected and how many the
 // script never reached (spec 03 change log 1.9.1 reading (1)).
 #[test]

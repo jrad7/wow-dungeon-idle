@@ -38,6 +38,8 @@ struct Tally {
     outcome: &'static str,
     ticks: u64,
     events: usize,
+    /// `--snapshot-at`: the game tick to print a snapshot at.
+    snapshot_at: Option<Tick>,
 }
 
 impl Default for Tally {
@@ -47,6 +49,7 @@ impl Default for Tally {
             outcome: "none",
             ticks: 0,
             events: 0,
+            snapshot_at: None,
         }
     }
 }
@@ -66,10 +69,17 @@ impl Tally {
         self.events += tick_events.len();
         if quiet {
             game.drain_explain();
-            Ok(())
         } else {
-            print_tick(out, game, &tick_events)
+            print_tick(out, game, &tick_events)?;
         }
+        // `# `-prefixed like a trace, so a JSON-lines reader skips it and
+        // the hash line does not move; printed under `--quiet` too.
+        if self.snapshot_at == Some(game.now()) {
+            write!(out, "# snapshot ")?;
+            serde_json::to_writer(&mut *out, &game.snapshot())?;
+            out.write_all(b"\n")?;
+        }
+        Ok(())
     }
 }
 
@@ -111,6 +121,8 @@ fn print_tick(out: &mut impl Write, game: &mut Game, events: &[Event]) -> Result
 /// `--max-ticks` (`[SIM-041]`). Every command is recorded with the tick it
 /// was applied at, so `--script` writes a replay that reproduces the run
 /// exactly; with `--name` the script is a golden (spec 12 §3.4).
+/// `--snapshot-at TICK` also prints `snapshot()` as that tick ends, its
+/// `combat` included (`[ARCH-050]`, `[PRES-040]`), in a `# snapshot ` line.
 pub(crate) fn run(args: &[String]) -> Result<()> {
     let mut seed = None;
     let mut dungeons: Vec<String> = Vec::new();
@@ -125,6 +137,7 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
     let mut content = PathBuf::from("content/base");
     let mut script_out = None;
     let mut name = String::new();
+    let mut snapshot_at = None;
     let mut it = args.iter();
     while let Some(flag) = it.next() {
         match flag.as_str() {
@@ -160,6 +173,9 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
             "--content" => content = PathBuf::from(value),
             "--script" => script_out = Some(PathBuf::from(value)),
             "--name" => name.clone_from(value),
+            "--snapshot-at" => {
+                snapshot_at = Some(Tick(value.parse().context("run: bad --snapshot-at")?));
+            }
             _ => bail!("run: unknown flag `{flag}`\n{USAGE}"),
         }
     }
@@ -212,7 +228,10 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
     let mut runs = dungeons.iter();
     let mut started = false;
     let mut offline = Vec::new();
-    let mut t = Tally::default();
+    let mut t = Tally {
+        snapshot_at,
+        ..Tally::default()
+    };
     let mut finished = false;
     let mut ran = false;
     while t.ticks < max_ticks {

@@ -147,7 +147,11 @@ run, guild, progression, loot, policy, offline, save).
   `[SIM-052]`), `EventBuffer::emit` (stamps tick + seq); crate-private
   `mark`/`coalesce` merge one tick's repeated `Damage`/`Heal` per
   (source, target, school) and `ResourceChanged` per unit (`[SIM-053]`).
-- `snapshot` — `Snapshot` and its views (`[SIM-054]`); `progress:
+- `snapshot` — `Snapshot` and its views (`[SIM-054]`); `combat: CombatView
+  { pack, started, atb_full, units: [CombatUnitView { spawn, status, atb, cast,
+  auras }] }` is the fight in progress, `None` once `CombatEnded` has gone out
+  (task 4.0.2; `tests/combat_view.rs` folds the log against it at every tick);
+  `progress:
   ProgressView { cleared: [ClearView], modifiers }` lists the clears and
   every modifier `StartRun` accepts (task 1.5.7); whose run-end
   `TalentPick` is pending is `pending_choice.context` (task 1.7.5; the

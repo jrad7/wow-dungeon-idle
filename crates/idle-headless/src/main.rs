@@ -23,11 +23,12 @@ const USAGE: &str = "usage: idle-headless <subcommand>
                                    save/load, offline time (`help` inside lists commands)
   run --seed N [--dungeon ID]... [--race ID --class ID --spec ID] [--max-ticks N]
       [--choices auto|first|wait] [--offline DUR]
-      [--explain] [--quiet] [--content DIR] [--script FILE [--name NAME]]
+      [--explain] [--quiet] [--content DIR] [--script FILE [--name NAME]] [--snapshot-at TICK]
                                    found a guild, run the dungeons in order (auto-pick on, or
                                    choices answered by first option / left waiting), optionally
                                    then DUR offline; print the events as JSON lines and a hash
-                                   line; --script writes the replay script (a golden with --name)
+                                   line; --script writes the replay script (a golden with --name);
+                                   --snapshot-at prints snapshot() at TICK in a `# snapshot ` line
   replay [--events] [--explain] [--update] [--content DIR] SCRIPT...
                                    re-run recorded scripts, print each one's hashes and golden
                                    status (exit 1 on a mismatch); --update rewrites expect

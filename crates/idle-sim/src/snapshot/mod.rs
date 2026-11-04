@@ -2,18 +2,22 @@
 //!
 //! Views are flat, cheap, and carry display strings resolved from content,
 //! so UI never reads `GameState` (spec 01 §8). Task 1.2.1 builds the frame;
-//! each system fills its view as it lands (roster 1.6.2, run 1.5, combat 1.4,
-//! inventory 1.7).
+//! each system fills its view as it lands (roster 1.6.2, run 1.5, inventory
+//! 1.7, combat 4.0.2).
 
 use idle_content::ContentDb;
+use idle_content::abilities::{AuraKind, AuraScope};
 use idle_content::common::{Faction, Rarity};
 use idle_content::id::kind;
 use idle_content::progression::{Quality, Slot, SlotKind};
 use serde::Serialize;
 
+use crate::combat::setup;
+use crate::combat::unit::{AuraInstance, Combat, Unit, UnitState};
+use crate::events::UnitSpawn;
 use crate::state::{
     Choice, GameState, Hero, HeroId, HeroStats, ItemInstance, ItemInstanceId, Origin, Phase, RunId,
-    RunPhase, Settings, Tick,
+    RunPhase, Settings, Tick, UnitId,
 };
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -121,9 +125,72 @@ pub struct RunView {
     pub kills: u32,
 }
 
-/// The fight in progress (task 1.4.1 adds units, bars, and auras).
+/// The fight in progress (spec 03 §7.1, spec 10 §3.6), what a save loaded
+/// mid-fight or a skip draws from: `CombatStarted` is not sent again
+/// (`[PRES-023]`, `[PRES-040]`). `None` on [`Snapshot`] once `CombatEnded` has
+/// gone out, though the rewards step reads the fight for one more tick.
 #[derive(Serialize, Clone, Debug, PartialEq)]
-pub struct CombatView {}
+pub struct CombatView {
+    /// The pack's content id; `None` only for a unit test's bare fight.
+    pub pack: Option<String>,
+    pub started: Tick,
+    /// A full bar: what [`CombatUnitView::atb`] is out of.
+    pub atb_full: u32,
+    /// Every unit in `UnitId` order, inactive and down ones too.
+    pub units: Vec<CombatUnitView>,
+}
+
+/// One unit now.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct CombatUnitView {
+    /// As `CombatStarted` would describe the unit at this tick: its HP,
+    /// resource and their maxima are current.
+    #[serde(flatten)]
+    pub spawn: UnitSpawn,
+    pub status: UnitStatus,
+    /// No event carries the bar's value (only `AtbFilled`); 0 while casting.
+    pub atb: u32,
+    pub cast: Option<CastView>,
+    /// In application order. Permanent auras (talents, traits, items) are in
+    /// no event (`[ABIL-023]`) and so not here: a frame shows what the log
+    /// announces.
+    pub auras: Vec<AuraView>,
+}
+
+/// Whether a unit is in the fight. A cast shows in [`CombatUnitView::cast`].
+#[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum UnitStatus {
+    Active,
+    /// A reinforcement not yet in the fight (`UnitActivated` brings it in).
+    Inactive,
+    Dead,
+    Fled,
+}
+
+/// A cast in progress, as `CastStarted` gave it. The tick it started is not
+/// kept, so a frame that missed the event sizes its bar from the ability's
+/// `cast_ticks`.
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct CastView {
+    pub ability: String,
+    pub name: String,
+    pub icon: String,
+    pub targets: Vec<UnitId>,
+    pub ends_at: Tick,
+}
+
+/// One aura on a unit. A run aura's `until` stands still while its holder is
+/// down (ADR-0034).
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct AuraView {
+    pub aura: String,
+    pub name: String,
+    pub icon: Option<String>,
+    pub kind: AuraKind,
+    pub stacks: u8,
+    pub until: Option<Tick>,
+}
 
 /// The guild bank in bank order (spec 08 §3.8; spec 10 guild bank).
 #[derive(Serialize, Clone, Debug, Default, PartialEq)]
@@ -211,13 +278,19 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
         gold_copper: r.gold_copper,
         kills: r.kills,
     });
+    let combat = state
+        .run
+        .as_ref()
+        .and_then(|r| r.combat.as_ref())
+        .filter(|c| c.result.is_none())
+        .map(|c| combat_view(content, c));
     Snapshot {
         tick: state.tick,
         phase: state.phase(),
         guild,
         roster,
         run,
-        combat: None,
+        combat,
         inventory: InventoryView {
             items: state
                 .guild
@@ -266,6 +339,65 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
                 .map(|m| m.id.as_str().to_owned())
                 .collect(),
         },
+    }
+}
+
+fn combat_view(content: &ContentDb, combat: &Combat) -> CombatView {
+    CombatView {
+        pack: combat.pack.map(|p| content.table().id_of(p).to_owned()),
+        started: combat.started,
+        atb_full: content.tuning().combat.atb_full,
+        units: combat
+            .units
+            .iter()
+            .map(|u| combat_unit_view(content, u))
+            .collect(),
+    }
+}
+
+fn combat_unit_view(content: &ContentDb, u: &Unit) -> CombatUnitView {
+    let status = match u.state {
+        UnitState::Dead => UnitStatus::Dead,
+        UnitState::Fled => UnitStatus::Fled,
+        UnitState::Ready | UnitState::Casting { .. } if u.inactive => UnitStatus::Inactive,
+        UnitState::Ready | UnitState::Casting { .. } => UnitStatus::Active,
+    };
+    let cast = match u.state {
+        UnitState::Casting { ability, ends_at } => {
+            let def = content.get(ability);
+            Some(CastView {
+                ability: def.id.as_str().to_owned(),
+                name: def.name.clone(),
+                icon: def.icon.clone(),
+                targets: u.cast_targets.clone(),
+                ends_at,
+            })
+        }
+        _ => None,
+    };
+    CombatUnitView {
+        spawn: setup::spawn(content, u),
+        status,
+        atb: u.atb,
+        cast,
+        auras: u
+            .auras
+            .iter()
+            .filter(|i| content.get(i.def).scope != AuraScope::Permanent)
+            .map(|i| aura_view(content, i))
+            .collect(),
+    }
+}
+
+fn aura_view(content: &ContentDb, i: &AuraInstance) -> AuraView {
+    let def = content.get(i.def);
+    AuraView {
+        aura: def.id.as_str().to_owned(),
+        name: def.name.clone(),
+        icon: def.icon.clone(),
+        kind: def.kind,
+        stacks: i.stacks,
+        until: i.expires_at,
     }
 }
 

@@ -488,7 +488,8 @@ fn carry(unit: &mut crate::combat::unit::Unit, v: Vitals, now: Tick) {
     }
 }
 
-fn spawn(content: &ContentDb, u: &Unit) -> UnitSpawn {
+/// `u` as `CombatStarted` describes it; `snapshot()`'s view reuses it.
+pub(crate) fn spawn(content: &ContentDb, u: &Unit) -> UnitSpawn {
     let (index, source) = match u.source {
         UnitSource::Hero { slot, spec } => (slot, content.table().id_of(spec).to_owned()),
         UnitSource::Creature { creature, index } => {
