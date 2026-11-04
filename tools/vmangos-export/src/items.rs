@@ -243,6 +243,9 @@ fn authored_item_problem(
     icons: &BTreeMap<i64, &str>,
     known: &BTreeSet<&str>,
 ) -> Option<String> {
+    if item.raw.dps_x100 != 0 && item.raw.speed_ms <= 0 {
+        return Some("has damage but no speed_ms".to_owned());
+    }
     if item.display_id == 0 {
         if item.on_use_aura.is_none() {
             return Some("is worn but has no display id".to_owned());

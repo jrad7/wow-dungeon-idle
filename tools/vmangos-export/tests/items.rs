@@ -253,6 +253,7 @@ fn raw_stats_come_from_the_patch_10_row() {
         RawWowStats {
             str: 3,
             dps_x100: 904,
+            speed_ms: 2600,
             ..RawWowStats::default()
         }
     );

@@ -56,7 +56,8 @@
       "item_level": 18,
       "raw": {
         "str": 3,
-        "dps_x100": 904
+        "dps_x100": 904,
+        "speed_ms": 2600
       },
       "sell_price_copper": 100,
       "buy_price_copper": 500,
@@ -837,7 +838,8 @@
       "required_level": 5,
       "item_level": 10,
       "raw": {
-        "dps_x100": 1167
+        "dps_x100": 1167,
+        "speed_ms": 1500
       },
       "sell_price_copper": 0,
       "buy_price_copper": 0,
@@ -924,7 +926,8 @@
       "raw": {
         "str": 11,
         "agi": 4,
-        "dps_x100": 1971
+        "dps_x100": 1971,
+        "speed_ms": 3500
       },
       "sell_price_copper": 3103,
       "buy_price_copper": 15515,

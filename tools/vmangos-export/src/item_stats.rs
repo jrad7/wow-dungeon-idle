@@ -8,6 +8,7 @@
 //! - `dps_x100` is the tooltip's damage per second × 100, over all five damage pairs:
 //!   `Σ (dmg_min + dmg_max) / 2 × 1000 / delay × 100`. It is exact integer math on the
 //!   dump's decimals, rounded half up once. Damage with no `delay` stops the export.
+//! - `speed_ms` is `delay`, only on an item with damage: most armour rows carry a default.
 //! - `armor` is the column as it stands, on any item.
 //! - Reported, as they have no field: mana and health, the six resistances, a shield's
 //!   `block`, and a damage school other than physical on a pair that deals damage.
@@ -55,8 +56,10 @@ pub struct ItemStats {
 
 /// The module comment has the rules.
 pub fn item_stats(row: Row<'_>, equip_spells: &EquipSpells) -> Result<ItemStats> {
+    let dps_x100 = dps_x100(row)?;
     let mut raw = RawWowStats {
-        dps_x100: dps_x100(row)?,
+        dps_x100,
+        speed_ms: if dps_x100 == 0 { 0 } else { small(row, "delay")? },
         armor: small(row, "armor")?,
         ..RawWowStats::default()
     };
@@ -139,6 +142,7 @@ pub fn raw_json(raw: &RawWowStats) -> Option<Json> {
         spirit,
         armor,
         dps_x100,
+        speed_ms,
         spell_power,
         healing,
         crit_bp,
@@ -154,6 +158,7 @@ pub fn raw_json(raw: &RawWowStats) -> Option<Json> {
         ("spirit", spirit),
         ("armor", armor),
         ("dps_x100", dps_x100),
+        ("speed_ms", speed_ms),
         ("spell_power", spell_power),
         ("healing", healing),
         ("crit_bp", crit_bp),

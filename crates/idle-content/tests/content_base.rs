@@ -945,6 +945,25 @@ fn every_wearable_item_has_a_display_id() {
     assert_eq!(worn, 605 + 25, "the export's items and the stand-ins");
 }
 
+// [PRES-063] The tooltip's speed line: an item that deals damage says how fast, the
+// export's from `delay` and each stand-in from the real item it looks like; an item
+// that deals none has no speed. `just export-check` holds the export's to the dump.
+#[test]
+fn every_weapon_has_a_speed_and_nothing_else_does() {
+    let db = base();
+    let mut wrong = Vec::new();
+    let mut weapons = 0;
+    for (_, item) in db.table::<kind::Item>().iter() {
+        let weapon = item.raw.dps_x100 != 0;
+        weapons += usize::from(weapon);
+        if weapon != (item.raw.speed_ms > 0) {
+            wrong.push(item.id.as_str());
+        }
+    }
+    assert_eq!(wrong, Vec::<&str>::new());
+    assert!(weapons > 8, "more than the 8 stand-ins: {weapons}");
+}
+
 // [V1-003] Spec 09 §6: `creature_equip_template` reaches every creature that has a row
 // (34 of the 53 kits; the exporter stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.

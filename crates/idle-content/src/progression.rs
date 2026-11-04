@@ -127,6 +127,11 @@ pub struct RawWowStats {
     pub armor: i32,
     #[serde(default)]
     pub dps_x100: i32,
+    /// A weapon's time between swings in ms (`item_template.delay`), for the tooltip
+    /// (spec 10 `[PRES-063]`). The sim never reads it, as ATB sets the pace (spec 04).
+    /// 0 on an item with no `dps_x100`.
+    #[serde(default)]
+    pub speed_ms: i32,
     #[serde(default)]
     pub spell_power: i32,
     #[serde(default)]

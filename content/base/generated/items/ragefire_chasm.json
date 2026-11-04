@@ -376,7 +376,8 @@
       "required_level": 1,
       "item_level": 4,
       "raw": {
-        "dps_x100": 217
+        "dps_x100": 217,
+        "speed_ms": 3000
       },
       "sell_price_copper": 20,
       "buy_price_copper": 104,
@@ -400,7 +401,8 @@
       "required_level": 14,
       "item_level": 19,
       "raw": {
-        "dps_x100": 741
+        "dps_x100": 741,
+        "speed_ms": 2900
       },
       "sell_price_copper": 603,
       "buy_price_copper": 3018,
@@ -421,7 +423,8 @@
       "required_level": 20,
       "item_level": 25,
       "raw": {
-        "dps_x100": 1526
+        "dps_x100": 1526,
+        "speed_ms": 3800
       },
       "sell_price_copper": 1956,
       "buy_price_copper": 9784,
@@ -509,7 +512,8 @@
       "required_level": 15,
       "item_level": 20,
       "raw": {
-        "dps_x100": 1182
+        "dps_x100": 1182,
+        "speed_ms": 3300
       },
       "sell_price_copper": 1060,
       "buy_price_copper": 5304,
@@ -578,7 +582,8 @@
       "item_level": 21,
       "raw": {
         "str": 3,
-        "dps_x100": 1060
+        "dps_x100": 1060,
+        "speed_ms": 2500
       },
       "sell_price_copper": 1681,
       "buy_price_copper": 8408,
@@ -602,7 +607,8 @@
       "required_level": 12,
       "item_level": 17,
       "raw": {
-        "dps_x100": 1267
+        "dps_x100": 1267,
+        "speed_ms": 1500
       },
       "sell_price_copper": 672,
       "buy_price_copper": 3361,
@@ -646,7 +652,8 @@
       "required_level": 12,
       "item_level": 17,
       "raw": {
-        "dps_x100": 661
+        "dps_x100": 661,
+        "speed_ms": 3100
       },
       "sell_price_copper": 451,
       "buy_price_copper": 2255,
@@ -669,7 +676,8 @@
       "raw": {
         "str": 9,
         "spirit": 4,
-        "dps_x100": 1760
+        "dps_x100": 1760,
+        "speed_ms": 2500
       },
       "sell_price_copper": 2084,
       "buy_price_copper": 10421,
@@ -879,7 +887,8 @@
       "item_level": 19,
       "raw": {
         "str": 6,
-        "dps_x100": 1250
+        "dps_x100": 1250,
+        "speed_ms": 3400
       },
       "sell_price_copper": 1492,
       "buy_price_copper": 7463,
@@ -924,7 +933,8 @@
       "required_level": 1,
       "item_level": 4,
       "raw": {
-        "dps_x100": 210
+        "dps_x100": 210,
+        "speed_ms": 3100
       },
       "sell_price_copper": 21,
       "buy_price_copper": 107,
@@ -948,7 +958,8 @@
       "required_level": 20,
       "item_level": 25,
       "raw": {
-        "dps_x100": 1750
+        "dps_x100": 1750,
+        "speed_ms": 1400
       },
       "sell_price_copper": 1161,
       "buy_price_copper": 5808,
@@ -1835,7 +1846,8 @@
       "raw": {
         "agi": 1,
         "sta": 1,
-        "dps_x100": 900
+        "dps_x100": 900,
+        "speed_ms": 1500
       },
       "sell_price_copper": 1055,
       "buy_price_copper": 5279,
@@ -1878,7 +1890,8 @@
       "required_level": 8,
       "item_level": 13,
       "raw": {
-        "dps_x100": 318
+        "dps_x100": 318,
+        "speed_ms": 2200
       },
       "sell_price_copper": 147,
       "buy_price_copper": 737,
@@ -1899,7 +1912,8 @@
       "required_level": 13,
       "item_level": 18,
       "raw": {
-        "dps_x100": 710
+        "dps_x100": 710,
+        "speed_ms": 3100
       },
       "sell_price_copper": 522,
       "buy_price_copper": 2614,
@@ -1920,7 +1934,8 @@
       "required_level": 10,
       "item_level": 15,
       "raw": {
-        "dps_x100": 906
+        "dps_x100": 906,
+        "speed_ms": 3200
       },
       "sell_price_copper": 535,
       "buy_price_copper": 2676,
@@ -1944,7 +1959,8 @@
       "required_level": 15,
       "item_level": 20,
       "raw": {
-        "dps_x100": 909
+        "dps_x100": 909,
+        "speed_ms": 2200
       },
       "sell_price_copper": 883,
       "buy_price_copper": 4419,
@@ -1968,7 +1984,8 @@
       "required_level": 1,
       "item_level": 3,
       "raw": {
-        "dps_x100": 105
+        "dps_x100": 105,
+        "speed_ms": 1900
       },
       "sell_price_copper": 10,
       "buy_price_copper": 54,
@@ -2015,7 +2032,8 @@
       "required_level": 8,
       "item_level": 13,
       "raw": {
-        "dps_x100": 391
+        "dps_x100": 391,
+        "speed_ms": 2300
       },
       "sell_price_copper": 193,
       "buy_price_copper": 969,
@@ -2036,7 +2054,8 @@
       "required_level": 8,
       "item_level": 13,
       "raw": {
-        "dps_x100": 525
+        "dps_x100": 525,
+        "speed_ms": 2000
       },
       "sell_price_copper": 356,
       "buy_price_copper": 1784,
@@ -2059,7 +2078,8 @@
       "raw": {
         "sta": 5,
         "intellect": 2,
-        "dps_x100": 1712
+        "dps_x100": 1712,
+        "speed_ms": 2600
       },
       "sell_price_copper": 4028,
       "buy_price_copper": 20144,
@@ -2080,7 +2100,8 @@
       "required_level": 7,
       "item_level": 12,
       "raw": {
-        "dps_x100": 500
+        "dps_x100": 500,
+        "speed_ms": 3000
       },
       "sell_price_copper": 194,
       "buy_price_copper": 973,
@@ -2261,7 +2282,8 @@
       "required_level": 13,
       "item_level": 18,
       "raw": {
-        "dps_x100": 904
+        "dps_x100": 904,
+        "speed_ms": 2600
       },
       "sell_price_copper": 1032,
       "buy_price_copper": 5161,
@@ -2282,7 +2304,8 @@
       "required_level": 10,
       "item_level": 15,
       "raw": {
-        "dps_x100": 682
+        "dps_x100": 682,
+        "speed_ms": 2200
       },
       "sell_price_copper": 404,
       "buy_price_copper": 2023,
@@ -2306,7 +2329,8 @@
       "required_level": 21,
       "item_level": 26,
       "raw": {
-        "dps_x100": 1597
+        "dps_x100": 1597,
+        "speed_ms": 3100
       },
       "sell_price_copper": 2407,
       "buy_price_copper": 12038,
@@ -2332,7 +2356,8 @@
       "raw": {
         "str": 8,
         "spirit": 7,
-        "dps_x100": 2047
+        "dps_x100": 2047,
+        "speed_ms": 3200
       },
       "sell_price_copper": 5709,
       "buy_price_copper": 28547,
@@ -2357,7 +2382,8 @@
       "item_level": 16,
       "raw": {
         "intellect": 4,
-        "dps_x100": 1071
+        "dps_x100": 1071,
+        "speed_ms": 2800
       },
       "sell_price_copper": 995,
       "buy_price_copper": 4979,
@@ -2381,7 +2407,8 @@
       "required_level": 1,
       "item_level": 3,
       "raw": {
-        "dps_x100": 125
+        "dps_x100": 125,
+        "speed_ms": 1600
       },
       "sell_price_copper": 11,
       "buy_price_copper": 57,
@@ -2405,7 +2432,8 @@
       "required_level": 13,
       "item_level": 18,
       "raw": {
-        "dps_x100": 409
+        "dps_x100": 409,
+        "speed_ms": 2200
       },
       "sell_price_copper": 335,
       "buy_price_copper": 1676,
@@ -2543,7 +2571,8 @@
       "required_level": 16,
       "item_level": 21,
       "raw": {
-        "dps_x100": 1259
+        "dps_x100": 1259,
+        "speed_ms": 2900
       },
       "sell_price_copper": 1215,
       "buy_price_copper": 6078,
@@ -2569,7 +2598,8 @@
       "raw": {
         "str": 3,
         "sta": 3,
-        "dps_x100": 1404
+        "dps_x100": 1404,
+        "speed_ms": 2600
       },
       "sell_price_copper": 2025,
       "buy_price_copper": 10129,
@@ -2590,7 +2620,8 @@
       "required_level": 8,
       "item_level": 13,
       "raw": {
-        "dps_x100": 333
+        "dps_x100": 333,
+        "speed_ms": 1800
       },
       "sell_price_copper": 146,
       "buy_price_copper": 734,
@@ -2611,7 +2642,8 @@
       "required_level": 7,
       "item_level": 12,
       "raw": {
-        "dps_x100": 867
+        "dps_x100": 867,
+        "speed_ms": 1500
       },
       "sell_price_copper": 293,
       "buy_price_copper": 1466,
@@ -2632,7 +2664,8 @@
       "required_level": 9,
       "item_level": 14,
       "raw": {
-        "dps_x100": 429
+        "dps_x100": 429,
+        "speed_ms": 1400
       },
       "sell_price_copper": 240,
       "buy_price_copper": 1203,
@@ -2653,7 +2686,8 @@
       "required_level": 20,
       "item_level": 25,
       "raw": {
-        "dps_x100": 1182
+        "dps_x100": 1182,
+        "speed_ms": 2200
       },
       "sell_price_copper": 1559,
       "buy_price_copper": 7797,
@@ -2749,7 +2783,8 @@
       "required_level": 10,
       "item_level": 15,
       "raw": {
-        "dps_x100": 900
+        "dps_x100": 900,
+        "speed_ms": 3500
       },
       "sell_price_copper": 533,
       "buy_price_copper": 2666,
@@ -2844,7 +2879,8 @@
       "required_level": 15,
       "item_level": 20,
       "raw": {
-        "dps_x100": 1190
+        "dps_x100": 1190,
+        "speed_ms": 2900
       },
       "sell_price_copper": 1108,
       "buy_price_copper": 5544,
@@ -2980,7 +3016,8 @@
       "required_level": 16,
       "item_level": 21,
       "raw": {
-        "dps_x100": 958
+        "dps_x100": 958,
+        "speed_ms": 2400
       },
       "sell_price_copper": 1013,
       "buy_price_copper": 5065,
@@ -3004,7 +3041,8 @@
       "required_level": 1,
       "item_level": 4,
       "raw": {
-        "dps_x100": 150
+        "dps_x100": 150,
+        "speed_ms": 2000
       },
       "sell_price_copper": 16,
       "buy_price_copper": 82,
@@ -3028,7 +3066,8 @@
       "required_level": 11,
       "item_level": 16,
       "raw": {
-        "dps_x100": 720
+        "dps_x100": 720,
+        "speed_ms": 2500
       },
       "sell_price_copper": 481,
       "buy_price_copper": 2409,
@@ -3052,7 +3091,8 @@
       "required_level": 7,
       "item_level": 12,
       "raw": {
-        "dps_x100": 375
+        "dps_x100": 375,
+        "speed_ms": 2400
       },
       "sell_price_copper": 150,
       "buy_price_copper": 752,
@@ -3075,7 +3115,8 @@
       "raw": {
         "str": 4,
         "sta": 3,
-        "dps_x100": 1708
+        "dps_x100": 1708,
+        "speed_ms": 2400
       },
       "sell_price_copper": 3922,
       "buy_price_copper": 19610,
@@ -3096,7 +3137,8 @@
       "required_level": 20,
       "item_level": 25,
       "raw": {
-        "dps_x100": 917
+        "dps_x100": 917,
+        "speed_ms": 2400
       },
       "sell_price_copper": 1269,
       "buy_price_copper": 6349,
@@ -3120,7 +3162,8 @@
       "required_level": 10,
       "item_level": 15,
       "raw": {
-        "dps_x100": 600
+        "dps_x100": 600,
+        "speed_ms": 2500
       },
       "sell_price_copper": 515,
       "buy_price_copper": 2578,
@@ -3235,7 +3278,8 @@
       "required_level": 14,
       "item_level": 19,
       "raw": {
-        "dps_x100": 750
+        "dps_x100": 750,
+        "speed_ms": 1800
       },
       "sell_price_copper": 940,
       "buy_price_copper": 4701,
@@ -3296,7 +3340,8 @@
       "required_level": 6,
       "item_level": 11,
       "raw": {
-        "dps_x100": 462
+        "dps_x100": 462,
+        "speed_ms": 2600
       },
       "sell_price_copper": 240,
       "buy_price_copper": 1203,
@@ -3631,7 +3676,8 @@
       "required_level": 11,
       "item_level": 16,
       "raw": {
-        "dps_x100": 714
+        "dps_x100": 714,
+        "speed_ms": 1400
       },
       "sell_price_copper": 478,
       "buy_price_copper": 2390,
@@ -3761,7 +3807,8 @@
       "required_level": 19,
       "item_level": 24,
       "raw": {
-        "dps_x100": 1094
+        "dps_x100": 1094,
+        "speed_ms": 1600
       },
       "sell_price_copper": 1423,
       "buy_price_copper": 7115,
@@ -3945,7 +3992,8 @@
       "required_level": 11,
       "item_level": 16,
       "raw": {
-        "dps_x100": 577
+        "dps_x100": 577,
+        "speed_ms": 2600
       },
       "sell_price_copper": 350,
       "buy_price_copper": 1751,
@@ -3969,7 +4017,8 @@
       "required_level": 1,
       "item_level": 3,
       "raw": {
-        "dps_x100": 156
+        "dps_x100": 156,
+        "speed_ms": 3200
       },
       "sell_price_copper": 14,
       "buy_price_copper": 72,
@@ -4064,7 +4113,8 @@
       "required_level": 20,
       "item_level": 25,
       "raw": {
-        "dps_x100": 1167
+        "dps_x100": 1167,
+        "speed_ms": 1500
       },
       "sell_price_copper": 1647,
       "buy_price_copper": 8237,
@@ -4111,7 +4161,8 @@
       "item_level": 20,
       "raw": {
         "intellect": 6,
-        "dps_x100": 1309
+        "dps_x100": 1309,
+        "speed_ms": 3400
       },
       "sell_price_copper": 1854,
       "buy_price_copper": 9270,
@@ -4135,7 +4186,8 @@
       "required_level": 16,
       "item_level": 21,
       "raw": {
-        "dps_x100": 794
+        "dps_x100": 794,
+        "speed_ms": 1700
       },
       "sell_price_copper": 1184,
       "buy_price_copper": 5922,
@@ -4159,7 +4211,8 @@
       "required_level": 14,
       "item_level": 19,
       "raw": {
-        "dps_x100": 441
+        "dps_x100": 441,
+        "speed_ms": 1700
       },
       "sell_price_copper": 374,
       "buy_price_copper": 1872,
@@ -4180,7 +4233,8 @@
       "required_level": 20,
       "item_level": 25,
       "raw": {
-        "dps_x100": 1517
+        "dps_x100": 1517,
+        "speed_ms": 3000
       },
       "sell_price_copper": 1972,
       "buy_price_copper": 9860,
@@ -4204,7 +4258,8 @@
       "required_level": 21,
       "item_level": 26,
       "raw": {
-        "dps_x100": 1217
+        "dps_x100": 1217,
+        "speed_ms": 2300
       },
       "sell_price_copper": 1748,
       "buy_price_copper": 8743,
@@ -4229,7 +4284,8 @@
       "item_level": 20,
       "raw": {
         "agi": 6,
-        "dps_x100": 1304
+        "dps_x100": 1304,
+        "speed_ms": 2300
       },
       "sell_price_copper": 1807,
       "buy_price_copper": 9039,
@@ -4293,7 +4349,8 @@
       "required_level": 21,
       "item_level": 26,
       "raw": {
-        "dps_x100": 1603
+        "dps_x100": 1603,
+        "speed_ms": 2900
       },
       "sell_price_copper": 2194,
       "buy_price_copper": 10972,
@@ -4532,7 +4589,8 @@
       "required_level": 9,
       "item_level": 14,
       "raw": {
-        "dps_x100": 569
+        "dps_x100": 569,
+        "speed_ms": 3600
       },
       "sell_price_copper": 293,
       "buy_price_copper": 1465,
@@ -4553,7 +4611,8 @@
       "required_level": 15,
       "item_level": 20,
       "raw": {
-        "dps_x100": 1500
+        "dps_x100": 1500,
+        "speed_ms": 1400
       },
       "sell_price_copper": 1081,
       "buy_price_copper": 5406,
@@ -4577,7 +4636,8 @@
       "required_level": 12,
       "item_level": 17,
       "raw": {
-        "dps_x100": 518
+        "dps_x100": 518,
+        "speed_ms": 2800
       },
       "sell_price_copper": 366,
       "buy_price_copper": 1832,
@@ -4600,7 +4660,8 @@
       "raw": {
         "str": 5,
         "sta": 1,
-        "dps_x100": 1750
+        "dps_x100": 1750,
+        "speed_ms": 2000
       },
       "sell_price_copper": 4419,
       "buy_price_copper": 22096,
@@ -5095,7 +5156,8 @@
       "required_level": 11,
       "item_level": 16,
       "raw": {
-        "dps_x100": 944
+        "dps_x100": 944,
+        "speed_ms": 2700
       },
       "sell_price_copper": 604,
       "buy_price_copper": 3022,
@@ -5139,7 +5201,8 @@
       "required_level": 16,
       "item_level": 21,
       "raw": {
-        "dps_x100": 750
+        "dps_x100": 750,
+        "speed_ms": 2200
       },
       "sell_price_copper": 762,
       "buy_price_copper": 3812,
@@ -5163,7 +5226,8 @@
       "required_level": 20,
       "item_level": 25,
       "raw": {
-        "dps_x100": 1167
+        "dps_x100": 1167,
+        "speed_ms": 1500
       },
       "sell_price_copper": 1623,
       "buy_price_copper": 8117,
@@ -5209,7 +5273,8 @@
       "item_level": 15,
       "raw": {
         "agi": 1,
-        "dps_x100": 750
+        "dps_x100": 750,
+        "speed_ms": 1400
       },
       "sell_price_copper": 730,
       "buy_price_copper": 3651,
@@ -5255,7 +5320,8 @@
       "required_level": 10,
       "item_level": 15,
       "raw": {
-        "dps_x100": 900
+        "dps_x100": 900,
+        "speed_ms": 3500
       },
       "sell_price_copper": 555,
       "buy_price_copper": 2777,
@@ -5279,7 +5345,8 @@
       "required_level": 16,
       "item_level": 21,
       "raw": {
-        "dps_x100": 1257
+        "dps_x100": 1257,
+        "speed_ms": 3700
       },
       "sell_price_copper": 1257,
       "buy_price_copper": 6286,
@@ -5303,7 +5370,8 @@
       "required_level": 7,
       "item_level": 12,
       "raw": {
-        "dps_x100": 500
+        "dps_x100": 500,
+        "speed_ms": 3300
       },
       "sell_price_copper": 196,
       "buy_price_copper": 984,
@@ -5345,7 +5413,8 @@
       "required_level": 9,
       "item_level": 14,
       "raw": {
-        "dps_x100": 567
+        "dps_x100": 567,
+        "speed_ms": 3000
       },
       "sell_price_copper": 294,
       "buy_price_copper": 1470,
@@ -5701,7 +5770,8 @@
       "required_level": 9,
       "item_level": 14,
       "raw": {
-        "dps_x100": 1036
+        "dps_x100": 1036,
+        "speed_ms": 1400
       },
       "sell_price_copper": 443,
       "buy_price_copper": 2216,
@@ -5722,7 +5792,8 @@
       "required_level": 12,
       "item_level": 17,
       "raw": {
-        "dps_x100": 661
+        "dps_x100": 661,
+        "speed_ms": 3100
       },
       "sell_price_copper": 452,
       "buy_price_copper": 2264,
@@ -5743,7 +5814,8 @@
       "required_level": 20,
       "item_level": 25,
       "raw": {
-        "dps_x100": 1515
+        "dps_x100": 1515,
+        "speed_ms": 3300
       },
       "sell_price_copper": 2029,
       "buy_price_copper": 10145,
@@ -5767,7 +5839,8 @@
       "required_level": 1,
       "item_level": 4,
       "raw": {
-        "dps_x100": 203
+        "dps_x100": 203,
+        "speed_ms": 3200
       },
       "sell_price_copper": 20,
       "buy_price_copper": 102,
@@ -5791,7 +5864,8 @@
       "required_level": 1,
       "item_level": 3,
       "raw": {
-        "dps_x100": 115
+        "dps_x100": 115,
+        "speed_ms": 2600
       },
       "sell_price_copper": 10,
       "buy_price_copper": 54,
@@ -5988,7 +6062,8 @@
       "required_level": 13,
       "item_level": 18,
       "raw": {
-        "dps_x100": 536
+        "dps_x100": 536,
+        "speed_ms": 1400
       },
       "sell_price_copper": 440,
       "buy_price_copper": 2202,
@@ -6009,7 +6084,8 @@
       "required_level": 15,
       "item_level": 20,
       "raw": {
-        "dps_x100": 1344
+        "dps_x100": 1344,
+        "speed_ms": 1600
       },
       "sell_price_copper": 668,
       "buy_price_copper": 3340,
@@ -6223,7 +6299,8 @@
       "raw": {
         "agi": 2,
         "sta": 2,
-        "dps_x100": 1105
+        "dps_x100": 1105,
+        "speed_ms": 1900
       },
       "sell_price_copper": 1929,
       "buy_price_copper": 9645,
@@ -6249,7 +6326,8 @@
       "raw": {
         "intellect": 5,
         "spirit": 11,
-        "dps_x100": 2050
+        "dps_x100": 2050,
+        "speed_ms": 3000
       },
       "sell_price_copper": 3639,
       "buy_price_copper": 18195,
@@ -6270,7 +6348,8 @@
       "required_level": 14,
       "item_level": 19,
       "raw": {
-        "dps_x100": 583
+        "dps_x100": 583,
+        "speed_ms": 1800
       },
       "sell_price_copper": 501,
       "buy_price_copper": 2507,
@@ -6337,7 +6416,8 @@
       "raw": {
         "str": 2,
         "agi": 2,
-        "dps_x100": 1206
+        "dps_x100": 1206,
+        "speed_ms": 1700
       },
       "sell_price_copper": 2300,
       "buy_price_copper": 11503,
@@ -6363,7 +6443,8 @@
       "raw": {
         "agi": 5,
         "spirit": 2,
-        "dps_x100": 1675
+        "dps_x100": 1675,
+        "speed_ms": 2000
       },
       "sell_price_copper": 3800,
       "buy_price_copper": 19001,
@@ -6592,7 +6673,8 @@
       "item_level": 25,
       "raw": {
         "str": 14,
-        "dps_x100": 2100
+        "dps_x100": 2100,
+        "speed_ms": 3000
       },
       "sell_price_copper": 4213,
       "buy_price_copper": 21067,
@@ -6682,7 +6764,8 @@
       "required_level": 22,
       "item_level": 27,
       "raw": {
-        "dps_x100": 2711
+        "dps_x100": 2711,
+        "speed_ms": 1900
       },
       "sell_price_copper": 2991,
       "buy_price_copper": 14958,
@@ -6829,7 +6912,8 @@
       "required_level": 14,
       "item_level": 19,
       "raw": {
-        "dps_x100": 563
+        "dps_x100": 563,
+        "speed_ms": 2400
       },
       "sell_price_copper": 486,
       "buy_price_copper": 2432,
@@ -7499,7 +7583,8 @@
       "item_level": 15,
       "raw": {
         "str": 1,
-        "dps_x100": 773
+        "dps_x100": 773,
+        "speed_ms": 2200
       },
       "sell_price_copper": 687,
       "buy_price_copper": 3438,
@@ -7630,7 +7715,8 @@
       "required_level": 9,
       "item_level": 14,
       "raw": {
-        "dps_x100": 429
+        "dps_x100": 429,
+        "speed_ms": 2100
       },
       "sell_price_copper": 237,
       "buy_price_copper": 1185,
@@ -7771,7 +7857,8 @@
       "required_level": 1,
       "item_level": 2,
       "raw": {
-        "dps_x100": 152
+        "dps_x100": 152,
+        "speed_ms": 2300
       },
       "sell_price_copper": 5,
       "buy_price_copper": 29,

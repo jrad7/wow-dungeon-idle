@@ -135,6 +135,7 @@
             "hp5": 0,
             "intellect": 0,
             "mp5": 0,
+            "speed_ms": 0,
             "spell_power": 0,
             "spirit": 0,
             "sta": 0,
@@ -259,6 +260,12 @@
           "default": 0
         },
         "mp5": {
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "speed_ms": {
+          "description": "A weapon's time between swings in ms (`item_template.delay`), for the tooltip\n(spec 10 `[PRES-063]`). The sim never reads it, as ATB sets the pace (spec 04).\n0 on an item with no `dps_x100`.",
           "type": "integer",
           "format": "int32",
           "default": 0

@@ -13,7 +13,8 @@
       "required_level": 1,
       "item_level": 5,
       "raw": {
-        "dps_x100": 340
+        "dps_x100": 340,
+        "speed_ms": 2000
       },
       "sell_price_copper": 5,
       "tags": [
@@ -22,7 +23,7 @@
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): Vanilla has no wand below required level 7, so no real item fits a level-1 caster."
       },
-      "notes": "Looks like Worn Shadow Wand (item 5070, required level 1): a Common wand at the same level."
+      "notes": "Looks like Worn Shadow Wand (item 5070, required level 1): a Common wand at the same level. Its speed too."
     },
     {
       "id": "item:random_gear.l10.g.cloth_chest",
@@ -84,7 +85,8 @@
       "required_level": 10,
       "item_level": 15,
       "raw": {
-        "dps_x100": 1100
+        "dps_x100": 1100,
+        "speed_ms": 1500
       },
       "sell_price_copper": 150,
       "tags": [
@@ -93,7 +95,7 @@
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): No real wand has required level 10 (the nearest are 9 and 12)."
       },
-      "notes": "Looks like Blazing Wand (item 5212, required level 12): the nearest wand above this level."
+      "notes": "Looks like Blazing Wand (item 5212, required level 12): the nearest wand above this level. Its speed too."
     },
     {
       "id": "item:random_gear.l15.g.cloth_hands",
@@ -131,7 +133,8 @@
       "required_level": 15,
       "item_level": 20,
       "raw": {
-        "dps_x100": 910
+        "dps_x100": 910,
+        "speed_ms": 1900
       },
       "sell_price_copper": 300,
       "tags": [
@@ -140,7 +143,7 @@
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): A rogue at level 15 has no real one-hander below Rare, so without this it would start with two Rares."
       },
-      "notes": "Looks like Big Bronze Knife (item 3848, required level 15): a dagger at the same level."
+      "notes": "Looks like Big Bronze Knife (item 3848, required level 15): a dagger at the same level. Its speed too."
     },
     {
       "id": "item:random_gear.l15.w.bow",
@@ -154,7 +157,8 @@
       "required_level": 15,
       "item_level": 20,
       "raw": {
-        "dps_x100": 710
+        "dps_x100": 710,
+        "speed_ms": 2200
       },
       "sell_price_copper": 300,
       "tags": [
@@ -163,7 +167,7 @@
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): No real bow, gun or crossbow without a class limit has required level 15 (the nearest are 14 and 16)."
       },
-      "notes": "Looks like Reinforced Bow (item 3026, required level 16): a Common bow one level off, for a Common stand-in."
+      "notes": "Looks like Reinforced Bow (item 3026, required level 16): a Common bow one level off, for a Common stand-in. Its speed too."
     },
     {
       "id": "item:random_gear.l20.g.cloth_hands",
@@ -250,6 +254,7 @@
       "item_level": 30,
       "raw": {
         "dps_x100": 2050,
+        "speed_ms": 3000,
         "intellect": 8,
         "sta": 7
       },
@@ -260,7 +265,7 @@
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): No real staff has required level 25, and heroes stop at 25."
       },
-      "notes": "Looks like Magician Staff (item 2077, required level 24): an Uncommon staff one level off."
+      "notes": "Looks like Magician Staff (item 2077, required level 24): an Uncommon staff one level off. Its speed too."
     },
     {
       "id": "item:random_gear.l25.g.dagger",
@@ -275,6 +280,7 @@
       "item_level": 30,
       "raw": {
         "dps_x100": 1580,
+        "speed_ms": 1400,
         "agi": 4,
         "sta": 2
       },
@@ -285,7 +291,7 @@
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): No real dagger or sword below Rare has required level 25, and a rogue needs both hands filled."
       },
-      "notes": "Looks like Honed Stiletto (item 15242, required level 25): an Uncommon dagger at the same level."
+      "notes": "Looks like Honed Stiletto (item 15242, required level 25): an Uncommon dagger at the same level. Its speed too."
     },
     {
       "id": "item:random_gear.l25.g.bow",
@@ -299,7 +305,8 @@
       "required_level": 25,
       "item_level": 30,
       "raw": {
-        "dps_x100": 1240
+        "dps_x100": 1240,
+        "speed_ms": 2200
       },
       "sell_price_copper": 750,
       "tags": [
@@ -308,7 +315,7 @@
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): No real bow, gun or crossbow has required level 25, and heroes stop at 25."
       },
-      "notes": "Looks like Long Battle Bow (item 15284, required level 24): an Uncommon bow one level off."
+      "notes": "Looks like Long Battle Bow (item 15284, required level 24): an Uncommon bow one level off. Its speed too."
     },
     {
       "id": "item:random_gear.l25.g.wand",
@@ -322,7 +329,8 @@
       "required_level": 25,
       "item_level": 30,
       "raw": {
-        "dps_x100": 2400
+        "dps_x100": 2400,
+        "speed_ms": 1500
       },
       "sell_price_copper": 750,
       "tags": [
@@ -331,7 +339,7 @@
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): No real wand has required level 25, and heroes stop at 25."
       },
-      "notes": "Looks like Firestarter (item 8184, required level 24): an Uncommon wand one level off."
+      "notes": "Looks like Firestarter (item 8184, required level 24): an Uncommon wand one level off. Its speed too."
     }
   ]
 }
