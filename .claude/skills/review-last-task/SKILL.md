@@ -23,7 +23,10 @@ Paths: `REPO=~/wow-dungeon-idle/repo`, `PLAN=~/wow-dungeon-idle/planning`.
 ## Step 1: Orient
 
 Read `$REPO/CLAUDE.md`, `$PLAN/README.md`, `docs/DEVELOPMENT.md` §3–§6, and
-the project memory. If `$PLAN` is missing, stop with `needs input:`.
+the owner's standing notes as continue-dev Step 1 says: from their full path, since
+an empty session memory does not mean there are none. That step's rules apply
+here too: never push without asking, and put both of its rules and the triage rule
+below in the subagent's brief. If `$PLAN` is missing, stop with `needs input:`.
 
 ## Step 2: Identify the task and its changes
 
@@ -90,12 +93,16 @@ Put each confirmed finding into one of three buckets:
 
 - **Fix now:** spec divergence, failing or missing acceptance, a rule
   violation, a correctness bug, a missing tag test, stale docs or bookkeeping.
-- **Owner/ADR:** the fix needs a design decision, contradicts an Accepted
-  spec, or is on the "requires an ADR or the owner" list in `CLAUDE.md`.
-  Write the question or a proposed ADR in `$PLAN/adr/`. Do not fix it.
-- **Follow-up task:** real, but belongs to a later backlog task, or is too
-  big for a review fix. Append it to the end of the phase file as a new task
-  with Spec and Done lines.
+- **Owner/ADR:** the fix needs a design decision that v1 content can actually
+  reach, contradicts an Accepted spec, or is on the "requires an ADR or the owner"
+  list in `CLAUDE.md`. Write the question or a proposed ADR in `$PLAN/adr/`. Do not
+  fix it.
+- **Note:** everything else: real, but belonging to a later task, too big for a
+  review fix, or an edge case v1 content cannot reach. Keep current behaviour and
+  leave a plain note on the task's backlog line. **Do not add a backlog task.** The
+  owner's rule is that reviews fix confirmed bugs in scope and leave the rest as
+  notes (`no-new-adrs-finishing-phase`), because follow-up tasks and ADRs kept
+  a phase from finishing. List the notes in the report.
 
 ## Step 5: Fix
 
@@ -116,13 +123,14 @@ If there is nothing in "Fix now", skip to Step 6.
    Co-Authored-By: <attribution line from the system reminder>
    ```
    The body lists each finding fixed (with tags) and how it was proven.
-5. Merge into main yourself (fast-forward when possible), re-run
-   `just check` on main, then remove the worktree and delete the branch.
+5. Finish as in continue-dev Step 5: leave the worktree with `keep`, merge into main
+   yourself (fast-forward when possible), re-run `just check` on main, remove the
+   worktree and delete the branch. Do not push; report how far main is ahead and ask.
 
 ## Step 6: Record the review
 
 On the task's backlog line, append:
-`*Reviewed YYYY-MM-DD: <N fixed, hash> | clean; <owner questions / follow-ups added>.*`
+`*Reviewed YYYY-MM-DD: <N fixed, hash> | clean; <owner questions / notes>.*`
 
 When the review is clean and needs no code commit, the backlog note is the
 record.
@@ -130,9 +138,9 @@ record.
 ## Report
 
 - the task reviewed, the commit range, and how acceptance was re-proven
-- findings: fixed (with hashes), sent to the owner/ADR, added as follow-up
-  tasks, and dropped as unconfirmed (one line each)
+- findings: fixed (with hashes), sent to the owner/ADR, left as notes, and
+  dropped as unconfirmed (one line each)
 - whether `just check` on main is green
 - end with a `needs input:` line if owner questions block further work.
   Otherwise end with a `result:` line, e.g.
-  `result: Reviewed task 1.1.2 Loader + validator: 3 issues fixed (merged c0ffee1), 1 follow-up task added.`
+  `result: Reviewed task 1.1.2 Loader + validator: 3 issues fixed (merged c0ffee1), 1 note left.`

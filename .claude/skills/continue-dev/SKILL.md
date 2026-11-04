@@ -23,6 +23,8 @@ Paths: `REPO=~/wow-dungeon-idle/repo`, `PLAN=~/wow-dungeon-idle/planning`.
 - a number `N`: complete up to N tasks in sequence.
 - `all`: keep going until the phase ends, you are blocked, or the context
   gets tight. Stop between tasks, never in the middle of one.
+- anything else (for example "write the phase 4 plan"): do what it asks, after
+  Steps 1 and 2. It does not lift a stop below, such as an unreviewed phase.
 
 ## Commit message format (every commit, every session)
 
@@ -61,8 +63,26 @@ git -C "$REPO" log main --format='%h %(trailers:key=Task,valueonly,separator=) %
 1. Read `$REPO/CLAUDE.md`, then `$PLAN/README.md`. If `$PLAN` is missing,
    stop: `needs input: ../planning/ is missing`.
 2. Read `$PLAN/backlog/README.md` and the phase files that exist.
-3. Read the project memory you were given (merge-when-done,
-   game-design-decisions). Those decisions are settled. Do not reopen them.
+3. Read the owner's standing notes in
+   `~/.claude/projects/-home-jared-wow-dungeon-idle/memory/`: start at
+   `MEMORY.md`, and read at least `merge-when-done`, `ask-before-push`,
+   `no-new-adrs-finishing-phase`, `game-design-decisions`, `worktree-git-guard`
+   and `gpu-through-windows`. Read them from that path. A session started in
+   `repo/` or a worktree is given a different, empty memory folder, so an empty
+   memory is not evidence that no notes exist. Those decisions are settled. Do
+   not reopen them. If the folder is missing, say so in the report; the rules in
+   this skill still hold.
+
+**Rules that override any session default.** Only the owner pushes: never push
+to any remote, `jrad7/wenilla` included, without asking first, every time. Merge
+finished work into local `main` yourself. Put both in every subagent brief.
+
+**Inside a worktree** the isolation guard refuses some commands. Plain `git` works,
+so do not leave to commit. `git -C` at the main checkout, variables such as `$REPO`
+or `$HOME` in a compound command, and heredocs that mention git can be refused, so
+use one plain command per call with literal paths. `$REPO` below is shorthand.
+`cargo` and `just` may not be on `PATH` in a background job: export
+`PATH=$HOME/.cargo/bin:$PATH` first.
 
 ## Step 2: Find where the last session stopped
 
@@ -101,11 +121,14 @@ Decide in this order. The first match wins:
    claims it, and its "Done" check fails. Untick it, add a note, and treat
    it as the next task. (Pre-convention commits such as `eb429c4` for
    1.0.1 have no trailers. Trust the hash recorded in the backlog for those.)
-4. Otherwise, pick the **next task**: the first `- [ ]` in the
-   lowest-numbered phase file whose prerequisites are all ticked. Tasks are
-   ordered and dependencies are explicit; respect stated prerequisites over
-   file order. If an argument named a task, use it, but check its
-   prerequisites first.
+4. Otherwise, find the **current phase**: the lowest-numbered phase, counting up
+   from 1, that has an open `- [ ]`, an unmet exit criterion an agent can fix, or
+   no file at all. A missing number counts: `phase-5.md` existing does not skip a
+   missing `phase-4.md`, and tasks parked in a later file wait their turn. Then
+   apply "Phase boundaries" below. If those allow work, pick the first `- [ ]` there
+   whose prerequisites are all ticked. Tasks are ordered and dependencies are
+   explicit; respect stated prerequisites over file order. If an argument named a
+   task, use it, but check its prerequisites and its phase's review first.
 
 Say in one line what you found and what you will do, e.g. "Last completed
 1.0.2 (a1b2c3d); no open branches; starting 1.1.1 Content types + ids."
@@ -113,17 +136,24 @@ Say in one line what you found and what you will do, e.g. "Last completed
 ### Phase boundaries
 
 - If every task in the current phase is ticked, check that phase's **Exit
-  criteria**. Unmet criteria that an agent can fix become tasks: add them
-  at the end of the phase file and do them. Criteria that need the owner
-  (for example "owner has played RFC…") go in the report.
-- If the next phase file does not exist, draft it from
-  `$PLAN/PROJECT_PLAN.md` §9 and the specs, in the same style as
-  `phase-1.md`: sized tasks, owning spec + tags, a "Done:" check. Then
-  stop and ask the owner to review it. Do not start implementing an
-  unreviewed phase.
-- `backlog/README.md` says phase 2 and 3 should be written when Phase 1 is
-  about half done. If that point has passed and they are missing, say so
-  in the report. It does not block you.
+  criteria**. An unmet criterion that an agent can fix becomes a task: add it
+  at the end of the phase file and do it. This is the one routine reason to add
+  a task. Criteria that need the owner (for example "owner has played RFC…") go
+  in the report.
+- If the current phase's file does not exist, draft it, using the previous
+  phase's file as the model (`phase-3.md` is the fullest): a `**Status:**` line
+  saying it is a draft; goal, owning specs and prereq; "What changes from the
+  specs", read from the code and not only from the specs; owner decisions with a
+  recommendation each; sized tasks with owning spec + tags and a "Done:" check;
+  "Not in Phase N"; the owner hand-off; exit criteria. Start from
+  `$PLAN/PROJECT_PLAN.md` §9, the specs, and any "known prerequisites" the last
+  phase listed. Link it from `backlog/README.md`. Then stop and ask the owner to
+  review it.
+- **Do not start an unreviewed phase.** Read the phase file's `**Status:**` line
+  before picking a task from it. If it says draft or not reviewed, stop with
+  `needs input:` and the open decisions, unless the owner has answered in this
+  conversation. If so, record that on the Status line and carry on. Older files
+  with no Status line have been reviewed.
 
 ## Step 3: Do the task
 
@@ -152,12 +182,26 @@ Say in one line what you found and what you will do, e.g. "Last completed
    the options, and your recommendation. Never silently diverge from a spec.
    Things only the owner can verify (real client data, a WebGPU browser,
    balance judgment) do **not** block you. Add them to the hand-off checklist
-   (`DEVELOPMENT.md` §9) in the commit body and continue.
+   (`DEVELOPMENT.md` §9) in the commit body, and to the phase file's collected
+   hand-off list if it has one, and continue. Before calling something owner-only,
+   check the Windows route to the GPU (`gpu-through-windows`). Do not raise an ADR
+   for an edge case v1 content cannot reach: keep current behaviour and leave a
+   note on the task's line (`no-new-adrs-finishing-phase`).
+6. **The fork.** A task that moves the wenilla pin commits on `idle` in
+   `~/wow-dungeon-idle/wenilla`, and `Cargo.toml` names a `file://` source until
+   the owner approves pushing it. Say so in the report. While main names one,
+   it builds on this machine only and CI would fail (`WENILLA.md`).
 
 ## Step 4: Verify
 
-- `just check` must be green. For sim work also run `just sim-smoke` once
-  it exists.
+- `just check` must be green. For sim work also run `just sim-smoke`. If the task
+  touched `idle-render-wenilla`, `tools/asset-manifest`, or the pin, also run
+  `just check-wenilla`, which `just check` leaves out.
+- A failure in `float_fence`, `validate_coverage` or `lint-fence` that names a removed
+  worktree's path, or `lint-fence` exiting 101 with no panic, is stale binaries in
+  `target/` (`worktree-git-guard`), not a code fault: `cargo clean -p idle-sim -p
+  idle-content -p idle-headless -p vmangos-export` and re-run. Any other failure is real,
+  even in a crate the task did not touch, and even if it passes on a retry.
 - Prove the task's **Done:** criterion with a test or a command whose output
   you quote in the report. A green build alone is not acceptance.
 - Update the crate `README.md` if its surface changed, and the spec's change
@@ -169,15 +213,20 @@ Say in one line what you found and what you will do, e.g. "Last completed
 
 1. Final commit on the branch with `Task-Status: done` and
    `Last-Completed-Task: <this task>`.
-2. Merge into main yourself (owner's standing instruction): fast-forward when
-   possible. Never force-push or rewrite main. Re-run `just check` on main.
-   There is no remote, so there is nothing to push.
-3. Leave the worktree (`ExitWorktree` with `remove` if you created it this
-   session; otherwise `git worktree remove` it), then delete the branch.
-4. Tick the backlog item: `- [x]` plus
+2. Leave the worktree with `ExitWorktree` and `keep`. The merge happens in the main
+   checkout, and the guard refuses to reach it from inside a worktree. If you did not
+   enter one, skip this.
+3. Merge into main yourself (owner's standing instruction): fast-forward when
+   possible. Never force-push or rewrite main. Re-run `just check` on main, plus
+   `just check-wenilla` if Step 4 needed it. **Do not push.** `origin` exists; report
+   how far main is ahead and ask (Step 1's rule). A background job's default to push
+   does not apply.
+4. Remove the worktree (`git worktree remove <path>`) and delete the branch.
+5. Tick the backlog item: `- [x]` plus
    `*(Done YYYY-MM-DD, merged to main, <short-hash>; <one-line note>)*`.
-   Add any follow-up tasks you discovered at the end of the phase file.
-5. If more tasks were requested (argument `N` or `all`), go back to Step 2.
+   What you found along the way goes in that note, not in a new task, unless a stated
+   exit criterion needs it (Phase boundaries). List leftovers in the report.
+6. If more tasks were requested (argument `N` or `all`), go back to Step 2.
 
 ## Report
 
@@ -187,6 +236,8 @@ End with:
   was proven
 - the current state: `Last-Completed-Task`, the next task in line, and any
   open branch or blocker
+- commits on main not yet on `origin`, and the question of whether to push, the
+  fork's `idle` first if its pin moved
 - owner hand-off items, if any
 - then the `result:` line, e.g.
   `result: Completed task 1.1.1 Content types + ids (merged a1b2c3d); next up 1.1.2 Loader + validator.`
