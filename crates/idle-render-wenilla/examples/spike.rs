@@ -3,7 +3,8 @@
 //!
 //! The client's `Data` folder comes from `--data` or `IDLE_DATA`.
 //!
-//! Flags: `--win WxH`; `--frames N` exits after N frames; `--walk-secs SECS` sets how long the walk
+//! Flags: `--dungeon deadmines|rfc|wc` picks the scene's dungeon, Deadmines by default; `--win WxH`;
+//! `--frames N` exits after N frames; `--walk-secs SECS` sets how long the walk
 //! takes; `--shot PATH --shot-at SECS` saves one screenshot that many seconds after the interior is
 //! up, then exits a moment later; `--shot-every SECS`, with `--shot`, instead saves one every SECS
 //! (`PATH` gains a number before its extension) and exits once the fight has started; `--check SECS`
@@ -117,6 +118,8 @@ struct Spike {
 #[derive(Resource, Default)]
 struct Options {
     data: Option<PathBuf>,
+    /// `--dungeon`, read through `SceneSetup::named`.
+    dungeon: Option<String>,
     window: Option<(u32, u32)>,
     frames: Option<u32>,
     shot: Option<PathBuf>,
@@ -191,6 +194,7 @@ fn options() -> Options {
         let value = args.next().unwrap_or_default();
         match flag.as_str() {
             "--data" => options.data = Some(value.into()),
+            "--dungeon" => options.dungeon = Some(value),
             "--win" => {
                 options.window = value
                     .split_once('x')
@@ -218,6 +222,19 @@ fn options() -> Options {
         }
     }
     options
+}
+
+impl Options {
+    /// The dungeon asked for; a name it does not know falls back to Deadmines, and says so.
+    fn setup(&self) -> SceneSetup {
+        let Some(name) = &self.dungeon else {
+            return SceneSetup::deadmines();
+        };
+        SceneSetup::named(name).unwrap_or_else(|| {
+            println!("spike: no dungeon {name}, so Deadmines");
+            SceneSetup::deadmines()
+        })
+    }
 }
 
 impl Progress {
@@ -279,12 +296,8 @@ fn main() -> AppExit {
     let renderer = idle_render_wenilla::install(&mut app, options.data.clone(), window);
     app.add_plugins(FrameStatsPlugin);
     let mut boxed: Box<dyn Renderer> = Box::new(renderer);
-    let mut setup = SceneSetup {
-        walk_secs: options
-            .walk_secs
-            .unwrap_or(SceneSetup::deadmines().walk_secs),
-        ..SceneSetup::deadmines()
-    };
+    let mut setup = options.setup();
+    setup.walk_secs = options.walk_secs.unwrap_or(setup.walk_secs);
     if options.chase_only {
         let authored = setup.path[..=setup.stage_at.min(setup.path.len() - 1)]
             .iter()
@@ -341,7 +354,7 @@ fn spawn_also(options: Res<Options>, mut spike: ResMut<Spike>, mut progress: Res
         return;
     }
     progress.also_spawned = true;
-    let Some(origin) = arena_origin() else {
+    let Some(origin) = arena_origin(&options) else {
         return;
     };
     let count = options.also.len();
@@ -353,8 +366,8 @@ fn spawn_also(options: Res<Options>, mut spike: ResMut<Spike>, mut progress: Res
 }
 
 /// The arena's centre, and the way the party faces.
-fn arena_origin() -> Option<Pose> {
-    let setup = SceneSetup::deadmines();
+fn arena_origin(options: &Options) -> Option<Pose> {
+    let setup = options.setup();
     let waypoint = setup.path.get(setup.stage_at)?;
     Some(Pose {
         pos: waypoint.pos,
@@ -391,7 +404,7 @@ fn spawn_grid(
     }
     let now = time.elapsed_secs();
     let Some((at, failed_before)) = progress.grid_at else {
-        let Some(origin) = arena_origin() else {
+        let Some(origin) = arena_origin(&options) else {
             return;
         };
         let failed = spike.renderer.diagnostics().assets_failed;
@@ -441,7 +454,7 @@ fn run_probe(
     let Spike { renderer, scene } = spike.as_mut();
     let probe = &mut progress.probe;
     let Some((began, failed_before)) = probe.began else {
-        let Some(origin) = arena_origin() else {
+        let Some(origin) = arena_origin(&options) else {
             return;
         };
         probe.began = Some((now, renderer.diagnostics().assets_failed));

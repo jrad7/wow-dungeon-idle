@@ -101,3 +101,426 @@ fn every_dungeons_interior_is_in_the_client() {
         }
     }
 }
+
+const RFC: &str = include_str!("../../../content/base/dungeons/ragefire_chasm/dungeon.json");
+const WC: &str = include_str!("../../../content/base/dungeons/wailing_caverns/dungeon.json");
+const RFC_SPAWNS: &str = include_str!("../../../content/base/generated/spawns/ragefire_chasm.json");
+const WC_SPAWNS: &str = include_str!("../../../content/base/generated/spawns/wailing_caverns.json");
+
+/// `areatrigger_teleport`'s target for each map, in the vmangos snapshot.
+const RFC_ENTRANCE: [f32; 3] = [0.797_643, -8.234_29, -15.528_8];
+const WC_ENTRANCE: [f32; 3] = [-158.441, 131.601, -74.255_2];
+
+/// How far a spawn may sit outside a group's box, since a creature's feet are the server's reading
+/// of a floor that can lie on the box's face.
+const BOX_MARGIN: f32 = 2.0;
+/// A leg is tested this far above the spawns' feet, about a person's chest.
+const CHEST: f32 = 1.5;
+/// The longest step on the walk graph, in yards, and the longest once a route is shortened.
+const LONGEST_LEG: f32 = 16.0;
+const LONGEST_SHORTCUT: f32 = 40.0;
+/// The walk graph's floor points: the cell size in yards, and how level a triangle must be, as the
+/// up part of its normal.
+const FLOOR_CELL: f32 = 6.0;
+const FLOOR_MIN_UP: f32 = 0.7;
+/// The steepest a leg may climb, rise over run, about what a person can walk.
+const STEEPEST: f32 = 1.0;
+
+type Point = [f32; 3];
+type Spawn = (Vec<u64>, Point);
+
+/// A WMO's own coordinates to the world's, for a WMO-only map. Its WDT places it at position 0 and
+/// rotation 0, which still turns it half a circle about the origin: the spawn test below is what
+/// shows it, since no spawn falls inside the boxes without this and every one does with it.
+fn placed(local: Point) -> Point {
+    [-local[0], -local[1], local[2]]
+}
+
+/// A WMO-only map's building, in world coordinates.
+struct Building {
+    boxes: Vec<(Point, Point)>,
+    tris: Vec<[Point; 3]>,
+}
+
+fn building(chain: &mut Chain, dungeon_json: &str) -> Building {
+    let file: serde_json::Value = serde_json::from_str(dungeon_json).expect("dungeon.json");
+    let wmo = file["items"][0]["interior"]["wmo"].as_str().expect("wmo");
+    let bytes = chain.read_file(wmo).expect("the WMO's root");
+    let root = benilla_formats::parse_wmo_root(&bytes).expect("a root that parses");
+    let boxes = root
+        .group_infos()
+        .iter()
+        .map(|group| {
+            let (a, b) = (placed(group.bbox_min), placed(group.bbox_max));
+            (
+                [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])],
+                [a[0].max(b[0]), a[1].max(b[1]), a[2].max(b[2])],
+            )
+        })
+        .collect();
+    let mesh = benilla_formats::load_wmo_collision_tris(chain, wmo).expect("the WMO's groups");
+    let tris = mesh
+        .indices
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .map(|tri| {
+            [
+                placed(mesh.positions[tri[0] as usize]),
+                placed(mesh.positions[tri[1] as usize]),
+                placed(mesh.positions[tri[2] as usize]),
+            ]
+        })
+        .collect();
+    Building { boxes, tris }
+}
+
+/// One point on each patch of level-enough surface, about `FLOOR_CELL` yards apart. A ceiling counts
+/// too, but nothing can walk to it, since a leg from the floor would cross the rock.
+fn floor_points(tris: &[[Point; 3]]) -> Vec<Point> {
+    let mut seen = BTreeSet::new();
+    let mut points = Vec::new();
+    for tri in tris {
+        let normal = cross(sub(tri[1], tri[0]), sub(tri[2], tri[0]));
+        let length = dot(normal, normal).sqrt();
+        if length == 0.0 || normal[2].abs() / length < FLOOR_MIN_UP {
+            continue;
+        }
+        let centre = [0, 1, 2].map(|i| (tri[0][i] + tri[1][i] + tri[2][i]) / 3.0);
+        let cell = centre.map(|value| (value / FLOOR_CELL).floor() as i32);
+        if seen.insert(cell) {
+            points.push(centre);
+        }
+    }
+    points
+}
+
+impl Building {
+    fn holds(&self, point: Point) -> bool {
+        self.boxes.iter().any(|(min, max)| {
+            (0..3).all(|i| point[i] >= min[i] - BOX_MARGIN && point[i] <= max[i] + BOX_MARGIN)
+        })
+    }
+
+    /// Whether a person could not go straight between two feet positions: too steep, or something
+    /// solid in the way at chest height.
+    fn blocked(&self, from: Point, to: Point) -> bool {
+        let run = (from[0] - to[0]).hypot(from[1] - to[1]);
+        if (from[2] - to[2]).abs() > run * STEEPEST {
+            return true;
+        }
+        let a = [from[0], from[1], from[2] + CHEST];
+        let b = [to[0], to[1], to[2] + CHEST];
+        self.tris.iter().any(|tri| crosses(a, b, tri))
+    }
+}
+
+fn sub(a: Point, b: Point) -> Point {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+
+fn cross(a: Point, b: Point) -> Point {
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
+}
+
+fn dot(a: Point, b: Point) -> f32 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+
+fn distance(a: Point, b: Point) -> f32 {
+    let d = sub(a, b);
+    dot(d, d).sqrt()
+}
+
+/// Möller–Trumbore on the segment `a` to `b`, after a box test that rejects nearly every triangle.
+fn crosses(a: Point, b: Point, tri: &[Point; 3]) -> bool {
+    for i in 0..3 {
+        let (low, high) = (a[i].min(b[i]), a[i].max(b[i]));
+        if tri.iter().all(|v| v[i] < low) || tri.iter().all(|v| v[i] > high) {
+            return false;
+        }
+    }
+    let dir = sub(b, a);
+    let (e1, e2) = (sub(tri[1], tri[0]), sub(tri[2], tri[0]));
+    let p = cross(dir, e2);
+    let det = dot(e1, p);
+    if det.abs() < 1e-6 {
+        return false;
+    }
+    let s = sub(a, tri[0]);
+    let u = dot(s, p) / det;
+    let q = cross(s, e1);
+    let v = dot(dir, q) / det;
+    let t = dot(e2, q) / det;
+    (0.0..=1.0).contains(&u) && v >= 0.0 && u + v <= 1.0 && (0.0..=1.0).contains(&t)
+}
+
+/// Every exported spawn: its creature entries and its feet.
+fn spawns(json: &str) -> Vec<Spawn> {
+    let file: serde_json::Value = serde_json::from_str(json).expect("spawns");
+    file["items"]
+        .as_array()
+        .expect("items")
+        .iter()
+        .map(|spawn| {
+            let entries = spawn["creatures"].as_array().expect("creatures");
+            let at = |axis: &str| spawn[axis].as_f64().expect("a coordinate") as f32;
+            (
+                entries
+                    .iter()
+                    .filter_map(serde_json::Value::as_u64)
+                    .collect(),
+                [at("x"), at("y"), at("z")],
+            )
+        })
+        .collect()
+}
+
+// [V1-008] Spec 09 §3: the exporter's spawns stand in the building the client loads for that map,
+// which also shows a WMO-only map's coordinates are the world's.
+#[test]
+#[ignore = "owner: needs a 1.12.1 client's Data folder in IDLE_DATA"]
+fn exported_spawns_fall_inside_each_interior() {
+    let mut chain = client();
+    for (name, dungeon, spawn_file) in [("rfc", RFC, RFC_SPAWNS), ("wc", WC, WC_SPAWNS)] {
+        let building = building(&mut chain, dungeon);
+        let spawns = spawns(spawn_file);
+        let outside: Vec<_> = spawns
+            .iter()
+            .filter(|(_, feet)| !building.holds(*feet))
+            .collect();
+        println!(
+            "{name}: {} spawns, {} outside {} groups, {} triangles",
+            spawns.len(),
+            outside.len(),
+            building.boxes.len(),
+            building.tris.len()
+        );
+        assert!(outside.is_empty(), "{name}: {outside:?}");
+    }
+}
+
+// [PRES-030] Task 3.3.2: the stand-in walks start at the map's entrance, stay in the building, and
+// nothing solid crosses a leg. Too steep counts as blocked, so a person could walk each one.
+#[test]
+#[ignore = "owner: needs a 1.12.1 client's Data folder in IDLE_DATA"]
+fn the_stand_in_paths_can_be_walked() {
+    const FILES: [(&str, &str, Point); 2] = [
+        (
+            RFC,
+            include_str!("../../../content/base/dungeons/ragefire_chasm/path.json"),
+            RFC_ENTRANCE,
+        ),
+        (
+            WC,
+            include_str!("../../../content/base/dungeons/wailing_caverns/path.json"),
+            WC_ENTRANCE,
+        ),
+    ];
+    let mut chain = client();
+    for (dungeon, path, entrance) in FILES {
+        let building = building(&mut chain, dungeon);
+        let path: serde_json::Value = serde_json::from_str(path).expect("path.json");
+        let points: Vec<Point> = path["items"][0]["waypoints"]
+            .as_array()
+            .expect("waypoints")
+            .iter()
+            .map(|point| [0, 1, 2].map(|i| point["pos"][i].as_f64().expect("a number") as f32))
+            .collect();
+        assert!(distance(points[0], entrance) < 1.0, "{:?}", points[0]);
+        for pair in points.windows(2) {
+            assert!(building.holds(pair[1]), "{:?} is outside", pair[1]);
+            assert!(!building.blocked(pair[0], pair[1]), "{pair:?}");
+        }
+    }
+}
+
+/// The entrance, the spawns and the floor as a graph: an edge is a short leg a person could walk.
+/// Spawns come first after the entrance, so [`nodes_of`] can number them.
+struct WalkGraph {
+    nodes: Vec<Point>,
+    edges: Vec<Vec<(usize, f32)>>,
+}
+
+impl WalkGraph {
+    fn new(building: &Building, entrance: Point, spawns: &[Spawn]) -> Self {
+        let mut nodes = vec![entrance];
+        nodes.extend(spawns.iter().map(|(_, feet)| *feet));
+        nodes.extend(floor_points(&building.tris));
+        let mut edges = vec![Vec::new(); nodes.len()];
+        for a in 0..nodes.len() {
+            for b in a + 1..nodes.len() {
+                let length = distance(nodes[a], nodes[b]);
+                if length <= LONGEST_LEG && !building.blocked(nodes[a], nodes[b]) {
+                    edges[a].push((b, length));
+                    edges[b].push((a, length));
+                }
+            }
+        }
+        Self { nodes, edges }
+    }
+
+    /// The shortest walk from one node to every other: its length and the node before it.
+    fn from(&self, start: usize) -> (Vec<f32>, Vec<usize>) {
+        let mut length = vec![f32::INFINITY; self.nodes.len()];
+        let mut before = vec![start; self.nodes.len()];
+        let mut done = vec![false; self.nodes.len()];
+        length[start] = 0.0;
+        while let Some(at) = (0..self.nodes.len())
+            .filter(|i| !done[*i] && length[*i].is_finite())
+            .min_by(|a, b| length[*a].total_cmp(&length[*b]))
+        {
+            done[at] = true;
+            for (next, leg) in &self.edges[at] {
+                if length[at] + leg < length[*next] {
+                    length[*next] = length[at] + leg;
+                    before[*next] = at;
+                }
+            }
+        }
+        (length, before)
+    }
+
+    fn route(&self, start: usize, end: usize) -> Vec<Point> {
+        let (_, before) = self.from(start);
+        let mut route = vec![self.nodes[end]];
+        let mut at = end;
+        while at != start {
+            at = before[at];
+            route.push(self.nodes[at]);
+        }
+        route.reverse();
+        route
+    }
+}
+
+/// A route with every point dropped that a straight, clear leg can skip.
+fn shortened(building: &Building, route: &[Point]) -> Vec<Point> {
+    let mut kept = vec![route[0]];
+    let mut at = 0;
+    while at + 1 < route.len() {
+        let next = (at + 1..route.len())
+            .rev()
+            .find(|i| {
+                distance(route[at], route[*i]) <= LONGEST_SHORTCUT
+                    && !building.blocked(route[at], route[*i])
+            })
+            .unwrap_or(at + 1);
+        kept.push(route[next]);
+        at = next;
+    }
+    kept
+}
+
+/// The graph's node for each spawn of a creature entry.
+fn nodes_of(spawns: &[Spawn], entry: u64) -> Vec<usize> {
+    (0..spawns.len())
+        .filter(|i| spawns[*i].0.contains(&entry))
+        .map(|i| i + 1)
+        .collect()
+}
+
+fn permute(items: &mut [usize], from: usize, visit: &mut impl FnMut(&[usize])) {
+    if from == items.len() {
+        visit(items);
+        return;
+    }
+    for i in from..items.len() {
+        items.swap(from, i);
+        permute(items, from + 1, visit);
+        items.swap(from, i);
+    }
+}
+
+// Spec 13 Q3's first look, and the routes the stand-in paths are taken from. It prints, so run it
+// with `--nocapture`. Lengths run between spawns, so they are a floor on the real walk.
+#[test]
+#[ignore = "owner: needs a 1.12.1 client's Data folder in IDLE_DATA"]
+fn walks_between_bosses() {
+    /// Spec 13 §5.1's order, as vmangos entries. Mutanus has no spawn and appears at Naralex.
+    const WC_ORDER: [(&str, u64); 8] = [
+        ("Anacondra", 3671),
+        ("Kresh", 3653),
+        ("Cobrahn", 3669),
+        ("Pythas", 3670),
+        ("Skum", 3674),
+        ("Serpentis", 3673),
+        ("Verdan", 5775),
+        ("Naralex", 3679),
+    ];
+    const OGGLEFLINT: u64 = 11517;
+    let mut chain = client();
+
+    let rfc = spawns(RFC_SPAWNS);
+    let rfc_building = building(&mut chain, RFC);
+    let graph = WalkGraph::new(&rfc_building, RFC_ENTRANCE, &rfc);
+    let oggleflint = nodes_of(&rfc, OGGLEFLINT)[0];
+    let (from_door, _) = graph.from(0);
+    println!(
+        "rfc: entrance to Oggleflint {:.0} yards",
+        from_door[oggleflint]
+    );
+    if from_door[oggleflint].is_finite() {
+        let route = shortened(&rfc_building, &graph.route(0, oggleflint));
+        println!("rfc route {route:?}");
+    }
+
+    let wc = spawns(WC_SPAWNS);
+    let wc_building = building(&mut chain, WC);
+    let graph = WalkGraph::new(&wc_building, WC_ENTRANCE, &wc);
+    let (from_door, _) = graph.from(0);
+    let places: Vec<Vec<usize>> = WC_ORDER
+        .iter()
+        .map(|(name, entry)| {
+            let nodes = nodes_of(&wc, *entry);
+            assert!(!nodes.is_empty(), "{name} has no spawn");
+            nodes
+        })
+        .collect();
+    let first = *places[0]
+        .iter()
+        .min_by(|a, b| from_door[**a].total_cmp(&from_door[**b]))
+        .expect("Anacondra");
+    println!("wc: entrance to Anacondra {:.0} yards", from_door[first]);
+    if from_door[first].is_finite() {
+        let route = shortened(&wc_building, &graph.route(0, first));
+        println!("wc route {route:?}");
+    }
+
+    // One place for each boss. Anacondra has four, and the walk uses the one nearest the door.
+    let stops: Vec<usize> = std::iter::once(first)
+        .chain(places[1..].iter().map(|nodes| nodes[0]))
+        .collect();
+    let tables: Vec<Vec<f32>> = stops.iter().map(|stop| graph.from(*stop).0).collect();
+    let mut total = from_door[stops[0]];
+    for i in 1..stops.len() {
+        let leg = tables[i - 1][stops[i]];
+        println!(
+            "wc: {} to {} {leg:.0} yards",
+            WC_ORDER[i - 1].0,
+            WC_ORDER[i].0
+        );
+        total += leg;
+    }
+    println!("wc: spec order {total:.0} yards");
+
+    // Every order of the bosses, from the door and ending at Naralex.
+    let mut best = (f32::INFINITY, Vec::new());
+    let mut order: Vec<usize> = (0..stops.len() - 1).collect();
+    permute(&mut order, 0, &mut |order| {
+        let mut length = from_door[stops[order[0]]];
+        for pair in order.windows(2) {
+            length += tables[pair[0]][stops[pair[1]]];
+        }
+        length += tables[*order.last().expect("an order")][stops[stops.len() - 1]];
+        if length < best.0 {
+            best = (length, order.to_vec());
+        }
+    });
+    let names: Vec<_> = best.1.iter().map(|i| WC_ORDER[*i].0).collect();
+    println!("wc: shortest order {:.0} yards, {names:?}", best.0);
+}

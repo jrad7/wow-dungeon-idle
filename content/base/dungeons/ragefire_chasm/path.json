@@ -1,4 +1,31 @@
 {
   "kind": "path",
-  "items": []
+  "items": [
+    {
+      "id": "path:ragefire_chasm",
+      "waypoints": [
+        { "pos": [0.8, -8.23, -15.53], "yaw_deg": 240.7, "camera": null },
+        { "pos": [-8.29, -24.45, -17.52], "yaw_deg": 181.5, "camera": null },
+        { "pos": [-47.49, -25.47, -20.83], "yaw_deg": 192.4, "camera": null },
+        { "pos": [-62.47, -28.77, -18.17], "yaw_deg": 198.7, "camera": null },
+        { "pos": [-70.44, -31.47, -18.27], "yaw_deg": 189.8, "camera": null },
+        { "pos": [-106.32, -37.66, -30.04], "yaw_deg": 166.3, "camera": null },
+        { "pos": [-133.34, -31.08, -33.02], "yaw_deg": 172.5, "camera": null },
+        { "pos": [-148.57, -29.08, -34.87], "yaw_deg": 176.8, "camera": null },
+        { "pos": [-182.36, -27.19, -44.36], "yaw_deg": 181.2, "camera": null },
+        { "pos": [-214.17, -27.85, -50.58], "yaw_deg": 50.9, "camera": null },
+        { "pos": [-194.41, -3.52, -59.84], "yaw_deg": 5.9, "camera": null },
+        { "pos": [-161.76, -0.13, -44.39], "yaw_deg": 346.8, "camera": null },
+        { "pos": [-153.11, -2.16, -39.78], "yaw_deg": 76.0, "camera": null },
+        { "pos": [-149.88, 10.85, -38.67], "yaw_deg": 85.2, "camera": null },
+        { "pos": [-147.55, 38.71, -38.8], "yaw_deg": 85.2, "camera": null }
+      ],
+      "segments": [
+        { "index": 0, "from": 0, "to": 2 },
+        { "index": 1, "from": 2, "to": 8 },
+        { "index": 2, "from": 8, "to": 12 },
+        { "index": 3, "from": 12, "to": 14 }
+      ]
+    }
+  ]
 }

@@ -181,6 +181,7 @@ recipes correct it. `just spike-win` needs neither: it builds for Windows, which
 ```bash
 just spike-win                  # the scene, until you close the window
 just spike-win --check 45
+just spike-win --dungeon rfc    # or wc; Deadmines by default
 just spike-win --shot "$(wslpath -w ~/wow-dungeon-idle/spike-shots/spike.png)" --shot-at 1
 ```
 

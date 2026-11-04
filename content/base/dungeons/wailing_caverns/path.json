@@ -1,4 +1,25 @@
 {
   "kind": "path",
-  "items": []
+  "items": [
+    {
+      "id": "path:wailing_caverns",
+      "waypoints": [
+        { "pos": [-158.44, 131.6, -74.26], "yaw_deg": 12.4, "camera": null },
+        { "pos": [-137.14, 136.27, -76.44], "yaw_deg": 37.6, "camera": null },
+        { "pos": [-123.58, 146.71, -73.88], "yaw_deg": 57.8, "camera": null },
+        { "pos": [-102.51, 180.15, -78.49], "yaw_deg": 60.2, "camera": null },
+        { "pos": [-96.76, 190.2, -78.28], "yaw_deg": 15.3, "camera": null },
+        { "pos": [-67.72, 198.17, -93.59], "yaw_deg": 43.9, "camera": null },
+        { "pos": [-45.61, 219.43, -95.04], "yaw_deg": 50.9, "camera": null },
+        { "pos": [-35.87, 231.43, -94.26], "yaw_deg": 109.9, "camera": null },
+        { "pos": [-45.07, 256.91, -92.84], "yaw_deg": 121.6, "camera": null },
+        { "pos": [-53.98, 271.39, -92.84], "yaw_deg": 121.6, "camera": null }
+      ],
+      "segments": [
+        { "index": 0, "from": 0, "to": 3 },
+        { "index": 1, "from": 3, "to": 7 },
+        { "index": 2, "from": 7, "to": 9 }
+      ]
+    }
+  ]
 }

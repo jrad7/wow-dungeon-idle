@@ -199,6 +199,33 @@ mod tests {
         }
     }
 
+    // [PRES-030] Task 3.3.2's stand-in walks cover only their first segments, in order and
+    // touching, and end on the segment the scene stages at.
+    #[test]
+    fn the_stand_in_paths_read() {
+        for (json, id, stage) in [
+            (
+                include_str!("../../../content/base/dungeons/ragefire_chasm/path.json"),
+                "path:ragefire_chasm",
+                3,
+            ),
+            (
+                include_str!("../../../content/base/dungeons/wailing_caverns/path.json"),
+                "path:wailing_caverns",
+                2,
+            ),
+        ] {
+            let path = DungeonPath::parse(json).unwrap();
+            assert_eq!(path.id, id);
+            assert_eq!(path.segments[0].from, 0);
+            for pair in path.segments.windows(2) {
+                assert_eq!(pair[0].to, pair[1].from, "{id}");
+            }
+            assert_eq!(path.segment_end(stage), Some(path.waypoints.len() - 1));
+            assert!(path.waypoints.iter().all(|point| point.yaw.is_finite()));
+        }
+    }
+
     // [PRES-030] [V1-003] The real Deadmines path: one span for each of `dungeon.json`'s 13
     // segments, in order and touching, with nothing out of the mine's bounds or left as a NaN.
     #[test]

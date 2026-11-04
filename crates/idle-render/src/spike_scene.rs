@@ -18,9 +18,15 @@ use crate::{
 
 /// Built in, so the scene also runs where there is no filesystem (task 3.4.1).
 const DEADMINES_PATH: &str = include_str!("../../../content/base/dungeons/deadmines/path.json");
+const RFC_PATH: &str = include_str!("../../../content/base/dungeons/ragefire_chasm/path.json");
+const WC_PATH: &str = include_str!("../../../content/base/dungeons/wailing_caverns/path.json");
 
 /// `dungeon.json`'s `greenskin_approach`: the fight is on the ship's open deck.
 const DEADMINES_STAGE_SEGMENT: u32 = 9;
+/// `oggleflint_approach`, where RFC's stand-in walk ends.
+const RFC_STAGE_SEGMENT: u32 = 3;
+/// `anacondra_approach`, where WC's stand-in walk ends.
+const WC_STAGE_SEGMENT: u32 = 2;
 
 /// The longest step one `advance` takes, so a hitch or a hidden window does not fire a
 /// run of beats at once.
@@ -92,63 +98,130 @@ impl SceneSetup {
     /// race allows) against three Defias, by the display ids in
     /// `generated/creatures/deadmines.json`, on `path.json`'s walk from the entrance to the ship.
     pub fn deadmines() -> Self {
-        // A test reads this same file, so a bad one never gets as far as a run.
-        let path = DungeonPath::parse(DEADMINES_PATH).expect("path.json is built in and tested");
-        let stage_at = path
-            .segment_end(DEADMINES_STAGE_SEGMENT)
-            .unwrap_or(usize::MAX);
-        Self {
-            interior: InteriorRef {
+        Self::on_path(
+            DEADMINES_PATH,
+            DEADMINES_STAGE_SEGMENT,
+            InteriorRef {
                 map_id: 36,
                 wmo: WmoRef("world/wmo/dungeon/az_deadmines/az_deadmines_b.wmo".to_owned()),
             },
-            path: path.waypoints,
-            stage_at,
-            walk_secs: 60.0,
-            party: [
-                hero(
-                    "Tank",
-                    1,
-                    "class:warrior",
-                    looks(0, 2, 3, 4, 2, 2),
-                    AnimationId::ATTACK_1H,
-                ),
-                hero(
-                    "Melee",
-                    4,
-                    "class:rogue",
-                    looks(1, 3, 2, 3, 4, 0),
-                    AnimationId::ATTACK_1H,
-                ),
-                hero(
-                    "Healer",
-                    3,
-                    "class:priest",
-                    looks(1, 1, 4, 6, 5, 0),
-                    AnimationId::SPELL_CAST_DIRECTED,
-                ),
-                hero(
-                    "Mage",
-                    7,
-                    "class:mage",
-                    looks(0, 1, 3, 2, 6, 3),
-                    AnimationId::SPELL_CAST_DIRECTED,
-                ),
-                hero(
-                    "Warlock",
-                    1,
-                    "class:warlock",
-                    looks(1, 4, 5, 7, 7, 2),
-                    AnimationId::SPELL_CAST_DIRECTED,
-                ),
-            ],
-            enemies: [
+            60.0,
+            [
                 creature("Defias Overseer", 2316, AnimationId::ATTACK_1H),
                 creature("Defias Evoker", 2318, AnimationId::SPELL_CAST_DIRECTED),
                 creature("Defias Watchman", 184, AnimationId::ATTACK_1H),
             ],
+        )
+    }
+
+    /// Ragefire Chasm against troggs, on a stand-in walk from the entrance to Oggleflint's spawn
+    /// (task 3.3.2; `tools/path-author` writes the real one in Phase 4).
+    pub fn ragefire_chasm() -> Self {
+        Self::on_path(
+            RFC_PATH,
+            RFC_STAGE_SEGMENT,
+            InteriorRef {
+                map_id: 389,
+                wmo: WmoRef("world/wmo/dungeon/kl_orgrimmarlavadungeon/lavadungeon.wmo".to_owned()),
+            },
+            30.0,
+            [
+                creature("Ragefire Trogg", 11609, AnimationId::ATTACK_UNARMED),
+                creature("Ragefire Shaman", 11610, AnimationId::SPELL_CAST_DIRECTED),
+                creature("Earthborer", 11010, AnimationId::ATTACK_UNARMED),
+            ],
+        )
+    }
+
+    /// Wailing Caverns against its deviates and a druid, on a stand-in walk from the entrance to
+    /// Lady Anacondra's nearest spawn (task 3.3.2).
+    pub fn wailing_caverns() -> Self {
+        Self::on_path(
+            WC_PATH,
+            WC_STAGE_SEGMENT,
+            InteriorRef {
+                map_id: 43,
+                wmo: WmoRef("world/wmo/dungeon/kl_wailing/wailingcaverns_instance.wmo".to_owned()),
+            },
+            20.0,
+            [
+                creature("Deviate Crocolisk", 2996, AnimationId::ATTACK_UNARMED),
+                creature("Druid of the Fang", 4211, AnimationId::SPELL_CAST_DIRECTED),
+                creature("Deviate Adder", 4317, AnimationId::ATTACK_UNARMED),
+            ],
+        )
+    }
+
+    /// One of the three by a short name: `deadmines`, `rfc` or `wc`.
+    pub fn named(name: &str) -> Option<Self> {
+        match name {
+            "deadmines" => Some(Self::deadmines()),
+            "rfc" => Some(Self::ragefire_chasm()),
+            "wc" => Some(Self::wailing_caverns()),
+            _ => None,
         }
     }
+
+    fn on_path(
+        json: &str,
+        stage_segment: u32,
+        interior: InteriorRef,
+        walk_secs: f32,
+        enemies: [SceneUnit; N_ENEMIES],
+    ) -> Self {
+        // A test reads these same files, so a bad one never gets as far as a run.
+        let path = DungeonPath::parse(json).expect("path.json is built in and tested");
+        let stage_at = path.segment_end(stage_segment).unwrap_or(usize::MAX);
+        Self {
+            interior,
+            path: path.waypoints,
+            stage_at,
+            walk_secs,
+            party: party(),
+            enemies,
+        }
+    }
+}
+
+/// The same five in every dungeon: the scene proves the interior, not faction rules.
+fn party() -> [SceneUnit; N_PARTY] {
+    [
+        hero(
+            "Tank",
+            1,
+            "class:warrior",
+            looks(0, 2, 3, 4, 2, 2),
+            AnimationId::ATTACK_1H,
+        ),
+        hero(
+            "Melee",
+            4,
+            "class:rogue",
+            looks(1, 3, 2, 3, 4, 0),
+            AnimationId::ATTACK_1H,
+        ),
+        hero(
+            "Healer",
+            3,
+            "class:priest",
+            looks(1, 1, 4, 6, 5, 0),
+            AnimationId::SPELL_CAST_DIRECTED,
+        ),
+        hero(
+            "Mage",
+            7,
+            "class:mage",
+            looks(0, 1, 3, 2, 6, 3),
+            AnimationId::SPELL_CAST_DIRECTED,
+        ),
+        hero(
+            "Warlock",
+            1,
+            "class:warlock",
+            looks(1, 4, 5, 7, 7, 2),
+            AnimationId::SPELL_CAST_DIRECTED,
+        ),
+    ]
 }
 
 /// Dials inside the client's ranges for each hero's race and gender (task 3.2.5 read them).
@@ -801,6 +874,26 @@ mod tests {
         assert_near(poses[2].pos, [8.5, 14.0, 30.0]);
         assert_near(poses[5].pos, [8.5, 23.0, 30.0]);
         assert_near(wide_shot(origin).pos, [10.0, 4.0, 37.0]);
+    }
+
+    // [V1-008] Task 3.3.2: each dungeon's setup names its own map and creatures, stages on its
+    // path's last point, and the same script reaches the fight on it.
+    #[test]
+    fn all_three_dungeons_run_the_same_script() {
+        for (name, map_id) in [("deadmines", 36), ("rfc", 389), ("wc", 43)] {
+            let setup = SceneSetup::named(name).unwrap();
+            assert_eq!(setup.interior.map_id, map_id);
+            assert!(setup.stage_at < setup.path.len(), "{name}");
+            let walk = setup.walk_secs;
+            let (mut scene, mut renderer, log) = start(setup);
+            let steps = (walk / 0.25) as usize + 2;
+            for _ in 0..steps {
+                scene.advance(renderer.as_mut(), 0.25);
+            }
+            assert_eq!(scene.phase(), ScenePhase::Fighting, "{name}");
+            assert_eq!(spawned_poses(&log).len(), N_UNITS, "{name}");
+        }
+        assert_eq!(SceneSetup::named("stormwind"), None);
     }
 
     // [PRES-031] The default setup is what the roadmap names: 5 mixed characters, 3 Defias.
