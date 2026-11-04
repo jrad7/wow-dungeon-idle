@@ -15,7 +15,7 @@ repository outside this one, and it reads the client at run time.
 | Base revision | `ba8ab06dab11e3dc72e4ff0391dcff15211cf8de` (`Arnesen/wenilla` `main`, committed 2026-11-02) |
 | Current pin | `ee7598820910f89152be860438e16cff78a44f17` |
 | Local clone | `~/wow-dungeon-idle/wenilla`, with `idle` checked out |
-| Pushed | **No.** GitHub's `idle` is at `e0520af`. `Cargo.toml` and `deny.toml` name the local clone through `file://` until the owner approves a push, so this repository builds on this machine only |
+| Pushed | Yes, `idle` at the current pin, 2026-11-04. `Cargo.toml` and `deny.toml` name the GitHub source |
 | Licence | `MIT OR Apache-2.0` (workspace `Cargo.toml`) |
 
 The base is the head of `main` on the day the fork was made, and the revision Phase 3's plan
