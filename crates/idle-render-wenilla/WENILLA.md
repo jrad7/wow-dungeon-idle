@@ -348,6 +348,39 @@ git diff --name-only idle..HEAD -- '*.rs' \
 ```
 
 Then fast-forward `idle` to the merge, move the pin as above, and run the spike in a browser
-(the recipe arrives in 3.4.3). wenilla's `cargo test -p wenilla-realm` and
-`scripts/web-build.sh` test its realm and full client, which we do not ship. Task 3.5.1
-measures one trial merge of this kind.
+(`just web-spike`). wenilla's `cargo test -p wenilla-realm` and
+`scripts/web-build.sh` test its realm and full client, which we do not ship.
+
+### Taking benilla's changes before Arnesen does
+
+`Arnesen/wenilla` has the browser port and benilla has none (0 `wasm32` mentions in the engine crates, 59 in Arnesen's), so
+stay on Arnesen. But if we want a benilla fix Arnesen has not synced, **a plain merge will mislead you.** Arnesen's syncs
+copy content without recording all the ancestry: `701d52c3` is not an ancestor of Arnesen's `main`, though its commit #48 says it synced through it.
+A plain merge goes back to a base on 2026-10-22 and reports 64 conflicted files, nearly all Arnesen's differences from benilla. Mark the sync first:
+
+```bash
+git fetch https://github.com/samwhosung/benilla.git main
+git merge -s ours --no-edit <the commit Arnesen's last "Sync upstream" names>
+git merge FETCH_HEAD
+```
+
+### The trial merge (task 3.5.1, 2026-11-04)
+
+In a throwaway clone; **`idle` and the pin did not move.** `Arnesen/wenilla` was still at our base, so the merge from it is empty. The
+trial took what the next one will contain, benilla `701d52c3..a1079ce6`: 6 commits over 2 days, 53 files, 2974 lines added and 403 removed.
+
+| | |
+|---|---|
+| Conflicts, by patch and by the route above | 2, the same in both: `terrain.wgsl` and `static_gx.wgsl`, Arnesen's browser fix against benilla's own for the same WGSL rule. None in our carry. Hunks taken from benilla's side |
+| `benilla-units` and the adapter | No source change. `Cargo.lock` moves by the revision only |
+| `just check-wenilla` | Green |
+| RTX 4080, Deadmines, 2560x1440 | Fight 60.0 fps, p99 19.24, max 22.53 ms, 0 faults; a screenshot looks right |
+| Headless Chrome, Deadmines | 60.0 fps, 8 models, 0 404s in 553 requests, no shader or error line in the console; main about 1.24 and render about 1.55 ms a frame |
+| `spike_bg.wasm` | 56,842,102 bytes, 87 KB more |
+
+**Not checked:** RFC, WC and the grid on the merged engine, or a side-by-side with the pin. A fresh profile's worst frame was 12,260 ms, with a 10 s walk against
+the 6,227 ms above with a 60 s walk, so it is not comparable.
+
+**The carry replayed backwards,** onto the engine from before Arnesen's 225-commit sync (`d68dcc53`, 9399 engine lines added and 2725 removed to our base):
+one conflicted line in our carry, in `benilla-assets/src/lib.rs`, and one compile error in `benilla-units`, `ChrRaces::client_prefix`, which that engine lacks.
+This only compiles, and runs backwards in time, so it shows a narrow surface and not that a forward merge would behave. The verdict is ADR-0046, outside git.
