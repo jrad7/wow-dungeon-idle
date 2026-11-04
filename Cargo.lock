@@ -3449,6 +3449,7 @@ dependencies = [
  "benilla-world",
  "bevy",
  "idle-render",
+ "serde_json",
 ]
 
 [[package]]

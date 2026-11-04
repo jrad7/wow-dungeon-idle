@@ -259,6 +259,7 @@
           "minimum": 0
         },
         "wmo": {
+          "description": "The map's main building: a WMO-only map's one WMO, or on a tiled map the one the walk starts\nin, among others its ADTs place (spec 13 §6). The client's lowercase path.",
           "type": "string"
         }
       },

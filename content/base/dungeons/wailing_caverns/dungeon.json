@@ -14,7 +14,7 @@
         "horde"
       ],
       "interior": {
-        "wmo": "World/wmo/Dungeon/KL_WailingCaverns/WailingCaverns.wmo",
+        "wmo": "world/wmo/dungeon/kl_wailing/wailingcaverns_instance.wmo",
         "map_id": 43
       },
       "zones": [
@@ -276,7 +276,7 @@
       ],
       "path": "path.json",
       "source": {
-        "notes": "WMO path: verify in Phase 3 (spec 13 §5). The vanilla loop is linearized in spec 13 §5.1's boss order; Mutanus follows Verdan with no escort."
+        "notes": "The vanilla loop is linearized in spec 13 §5.1's boss order; Mutanus follows Verdan with no escort."
       }
     }
   ]

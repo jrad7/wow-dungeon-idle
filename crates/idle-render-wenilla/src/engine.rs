@@ -395,7 +395,8 @@ fn watch_load(load: &mut Load, engine: &EngineLoad) -> Outcome {
     if load.wmo.is_none()
         && let Some(global) = engine.wdts.get(wdt).and_then(|index| index.global_wmo())
     {
-        // Task 3.3.1 checks content's paths against the client; this says so at run time too.
+        // `client_tables` checks content's paths against the client; this says so at run time too,
+        // on a WMO-only map. A tiled map names no building here, so only that test covers it.
         if !load::same_client_path(&global.model, &load.interior.wmo.0) {
             warn!(
                 "map {} is {}, content says {}",

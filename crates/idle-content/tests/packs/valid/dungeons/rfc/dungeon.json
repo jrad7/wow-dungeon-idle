@@ -14,7 +14,7 @@
         "horde"
       ],
       "interior": {
-        "wmo": "World/wmo/Dungeon/LavaDungeon/LavaDungeon.wmo",
+        "wmo": "world/wmo/dungeon/kl_orgrimmarlavadungeon/lavadungeon.wmo",
         "map_id": 389
       },
       "zones": [

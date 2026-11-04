@@ -93,7 +93,7 @@ pub enum Socket {
     Feet,
 }
 
-/// A client WMO path, such as `World/wmo/Dungeon/AZ_Deadmines/AZ_Deadmines.wmo`.
+/// A client WMO path, such as `world/wmo/dungeon/az_deadmines/az_deadmines_b.wmo`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct WmoRef(pub String);
 
@@ -103,6 +103,8 @@ pub struct WmoRef(pub String);
 pub struct InteriorRef {
     /// `Map.dbc` id.
     pub map_id: u32,
+    /// The map's main building: a WMO-only map's one WMO, or on a tiled map the one the walk starts
+    /// in, among others its ADTs place. Not the whole of what a map shows (spec 13 §6).
     pub wmo: WmoRef,
 }
 

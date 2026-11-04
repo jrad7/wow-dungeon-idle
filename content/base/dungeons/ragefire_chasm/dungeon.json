@@ -14,7 +14,7 @@
         "horde"
       ],
       "interior": {
-        "wmo": "World/wmo/Dungeon/LavaDungeon/LavaDungeon.wmo",
+        "wmo": "world/wmo/dungeon/kl_orgrimmarlavadungeon/lavadungeon.wmo",
         "map_id": 389
       },
       "zones": [
@@ -204,10 +204,7 @@
       "unlocks_modifiers": [
         "modifier:bolstering"
       ],
-      "path": "path.json",
-      "source": {
-        "notes": "WMO path: verify in Phase 3 (spec 13 §4)."
-      }
+      "path": "path.json"
     }
   ]
 }

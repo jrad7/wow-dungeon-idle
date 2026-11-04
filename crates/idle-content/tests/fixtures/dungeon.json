@@ -6,7 +6,7 @@
     "tier": 1,
     "level_range": [17, 24],
     "factions": ["alliance", "horde"],
-    "interior": { "wmo": "World/wmo/Dungeon/KL_Deadmines/Deadmines.wmo", "map_id": 36 },
+    "interior": { "wmo": "world/wmo/dungeon/az_deadmines/az_deadmines_b.wmo", "map_id": 36 },
     "zones": ["entry_tunnels", "mine_shafts", "foundry", "ironclad_dock"],
     "pack_table": [
       { "pack": "pack:deadmines.pillager_pair", "weight": 30, "zones": ["entry_tunnels", "mine_shafts"] },

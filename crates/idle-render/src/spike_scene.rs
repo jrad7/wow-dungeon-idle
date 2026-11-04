@@ -100,7 +100,7 @@ impl SceneSetup {
         Self {
             interior: InteriorRef {
                 map_id: 36,
-                wmo: WmoRef("World/wmo/Dungeon/AZ_Deadmines/AZ_Deadmines.wmo".to_owned()),
+                wmo: WmoRef("world/wmo/dungeon/az_deadmines/az_deadmines_b.wmo".to_owned()),
             },
             path: path.waypoints,
             stage_at,

@@ -62,7 +62,7 @@ mod tests {
     use super::*;
 
     const WDT: &str = "World/Maps/DeadminesInstance/DeadminesInstance.wdt";
-    const WMO: &str = "World/wmo/Dungeon/AZ_Deadmines/AZ_Deadmines.wmo";
+    const WMO: &str = "world/wmo/dungeon/az_deadmines/az_deadmines_b.wmo";
 
     fn facts() -> Facts<'static> {
         Facts {
@@ -126,7 +126,7 @@ mod tests {
     #[test]
     fn client_paths_compare_without_case_or_slash_direction() {
         assert!(same_client_path(
-            "WORLD\\wmo\\Dungeon\\az_deadmines\\AZ_Deadmines.wmo",
+            "WORLD\\wmo\\Dungeon\\az_deadmines\\AZ_Deadmines_b.wmo",
             WMO
         ));
         assert!(!same_client_path("World/wmo/Other.wmo", WMO));

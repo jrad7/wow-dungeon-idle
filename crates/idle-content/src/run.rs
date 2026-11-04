@@ -18,6 +18,8 @@ use crate::id::{
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Interior {
+    /// The map's main building: a WMO-only map's one WMO, or on a tiled map the one the walk starts
+    /// in, among others its ADTs place (spec 13 §6). The client's lowercase path.
     pub wmo: String,
     pub map_id: u32,
 }
