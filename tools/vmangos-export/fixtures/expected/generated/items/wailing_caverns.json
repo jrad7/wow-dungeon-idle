@@ -5,6 +5,7 @@
       "id": "item:fixture_extra_band",
       "name": "Fixture Extra Band",
       "icon": "INV_Misc_QuestionMark",
+      "display_id": 1,
       "quality": "uncommon",
       "slot_kind": "finger",
       "armor_type": "none",

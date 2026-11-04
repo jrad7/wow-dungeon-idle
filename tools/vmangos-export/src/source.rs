@@ -39,6 +39,10 @@ pub const TABLES: &[TableSpec] = &[
         filter: PatchFilter::PatchRange,
     },
     TableSpec {
+        name: "creature_equip_template",
+        filter: PatchFilter::PatchRange,
+    },
+    TableSpec {
         name: "item_template",
         filter: PatchFilter::HighestPatch { key: "entry" },
     },

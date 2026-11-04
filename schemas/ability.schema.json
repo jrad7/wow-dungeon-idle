@@ -143,7 +143,7 @@
       "pattern": "^ability:[a-z0-9_.]+$"
     },
     "AbilityVisual": {
-      "description": "Presentation hints passed through to events unchanged (`[ABIL-033]`).",
+      "description": "Presentation hints. The sim never reads them; presentation looks them up by\nthe ability id on the event (`[ABIL-033]`, ADR-0047).",
       "type": "object",
       "properties": {
         "anim": {

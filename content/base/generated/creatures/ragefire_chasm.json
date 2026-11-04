@@ -29,7 +29,10 @@
       "loot": "loot:bazzalan",
       "display": {
         "display_id": 2007,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7420
+        }
       },
       "xp_mult_bp": 20000,
       "source": {
@@ -98,7 +101,10 @@
       "loot": "loot:jergosh",
       "display": {
         "display_id": 11429,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2469
+        }
       },
       "xp_mult_bp": 20000,
       "source": {
@@ -165,7 +171,10 @@
       "loot": "loot:oggleflint",
       "display": {
         "display_id": 11611,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7444
+        }
       },
       "xp_mult_bp": 20000,
       "source": {
@@ -233,7 +242,10 @@
       "loot": "loot:ragefire_trogg",
       "display": {
         "display_id": 11609,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7429
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -267,7 +279,10 @@
       "loot": "loot:searing_blade_cultist",
       "display": {
         "display_id": 11434,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19557
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -300,7 +315,11 @@
       "loot": "loot:searing_blade_enforcer",
       "display": {
         "display_id": 11430,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7477,
+          "off_hand": 1755
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -335,7 +354,10 @@
       "loot": "loot:searing_blade_warlock",
       "display": {
         "display_id": 11438,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2388
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -369,7 +391,10 @@
       "loot": "loot:taragaman",
       "display": {
         "display_id": 7970,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21192
+        }
       },
       "xp_mult_bp": 20000,
       "source": {

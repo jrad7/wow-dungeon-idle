@@ -1,6 +1,7 @@
 Rows read, and at patch 10:
   creature: 8, 6
   creature_classlevelstats: 5, 5
+  creature_equip_template: 3, 2
   creature_loot_template: 17, 16
   creature_template: 8, 4
   item_display_info: 10, 10
@@ -44,7 +45,7 @@ Classification differs from vmangos rank (1):
 Creature display data dropped (3):
   creature:jergosh (11518): display_id3 11430
   creature:oggleflint (11517): display_id2 11612
-  creature:oggleflint (11517): equipment_id 11517
+  creature:oggleflint (11517): equipment row 40001 0 0, probability 0
 Creature pickpocket or skinning table skipped (2):
   creature:oggleflint (11517): pickpocket_loot_id 101
   creature:oggleflint (11517): skinning_loot_id 102

@@ -12,6 +12,7 @@ use vmangos_export::dump::Dump;
 use vmangos_export::inputs::{ExtraItem, Inputs, ItemTag};
 use vmangos_export::items::{
     EQUIP_SPELL_UNMAPPED, RACE_DROPPED, SKIPPED, SPELL_NOT_EXPORTED, STACK_DROPPED, STAT_DROPPED,
+    check_authored_items,
 };
 use vmangos_export::output::{Dungeon, Section, relative_path};
 use vmangos_export::source::TABLES;
@@ -770,6 +771,72 @@ fn the_icon_follows_the_patch_10_row() {
         item(&export, Dungeon::RagefireChasm, "item:cursed_felblade").icon,
         "INV_Boots_01"
     );
+}
+
+// Spec 09 §6: what the item looks like worn comes from the same patch 10 row.
+#[test]
+fn an_item_keeps_the_display_id_of_its_patch_10_row() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    for (id, display_id) in [
+        ("item:cursed_felblade", 222),
+        ("item:smites_mighty_hammer", 19610),
+        ("item:fixture_hat", 1),
+    ] {
+        let def = item(&export, Dungeon::RagefireChasm, id);
+        assert_eq!(def.display_id, display_id, "{id}");
+    }
+}
+
+/// `check_authored_items` on one hand-written item, in a pack of its own.
+fn check_authored(test: &str, fields: &str) -> anyhow::Result<usize> {
+    let pack = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("authored_{test}"));
+    let _ = fs::remove_dir_all(&pack);
+    fs::create_dir_all(pack.join("items")).unwrap();
+    let text = format!(
+        r#"{{ "kind": "item", "items": [{{ "id": "item:x", "name": "X", "quality": "common",
+        "slot_kind": "trinket", "armor_type": "none", {fields} }}] }}"#
+    );
+    fs::write(pack.join("items/x.json"), text).unwrap();
+    fs::write(pack.join("items/README.txt"), "not an item file").unwrap();
+    check_authored_items(&Dump::parse(&sql(), TABLES)?, &pack)
+}
+
+// Spec 09 §6: a hand-written item answers to the same table as an exported one, so a
+// name no client file has cannot ship (the stand-ins' `INV_Head_Cloth_01` was one).
+#[test]
+fn hand_written_items_are_held_to_the_dump() {
+    let good = r#""display_id": 222, "icon": "INV_Boots_01""#;
+    assert_eq!(check_authored("good", good).unwrap(), 1);
+
+    let wrong = check_authored("wrong", r#""display_id": 222, "icon": "INV_Robe_02""#);
+    let wrong = format!("{:#}", wrong.unwrap_err());
+    assert!(
+        wrong.contains("item:x") && wrong.contains("INV_Boots_01"),
+        "{wrong}"
+    );
+
+    let missing = check_authored("missing", r#""display_id": 998, "icon": "INV_Boots_01""#);
+    assert!(format!("{:#}", missing.unwrap_err()).contains("display id 998"));
+
+    let unworn = check_authored("unworn", r#""icon": "INV_Boots_01""#);
+    assert!(format!("{:#}", unworn.unwrap_err()).contains("no display id"));
+
+    // A consumable is never worn: it needs only a real icon.
+    let aura = r#""on_use_aura": "aura:x", "icon": "#;
+    assert_eq!(
+        check_authored("drink", &format!(r#"{aura}"INV_Boots_01""#)).unwrap(),
+        1
+    );
+    let invented = check_authored("invented", &format!(r#"{aura}"INV_Head_Cloth_01""#));
+    assert!(format!("{:#}", invented.unwrap_err()).contains("INV_Head_Cloth_01"));
+}
+
+// A pack with no hand-written items has nothing to check.
+#[test]
+fn a_pack_with_no_items_folder_checks_nothing() {
+    let pack = Path::new(env!("CARGO_TARGET_TMPDIR")).join("authored_none");
+    let dump = Dump::parse(&sql(), TABLES).unwrap();
+    assert_eq!(check_authored_items(&dump, &pack).unwrap(), 0);
 }
 
 // [PROG-030] the check comes after the skip rules: Fixture Bag's display id has no row

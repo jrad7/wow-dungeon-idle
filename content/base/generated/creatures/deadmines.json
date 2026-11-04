@@ -28,7 +28,10 @@
       "loot": "loot:captain_greenskin",
       "display": {
         "display_id": 7113,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7459
+        }
       },
       "xp_mult_bp": 20000,
       "source": {
@@ -62,7 +65,10 @@
       "loot": "loot:cookie",
       "display": {
         "display_id": 1305,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7466
+        }
       },
       "xp_mult_bp": 20000,
       "source": {
@@ -95,7 +101,10 @@
       "loot": "loot:defias_blackguard",
       "display": {
         "display_id": 2314,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6469
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -130,7 +139,10 @@
       "loot": "loot:defias_evoker",
       "display": {
         "display_id": 2318,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 10654
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -161,7 +173,10 @@
       "loot": "loot:defias_miner",
       "display": {
         "display_id": 308,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7493
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -194,7 +209,10 @@
       "loot": "loot:defias_overseer",
       "display": {
         "display_id": 2316,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7487
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -227,7 +245,10 @@
       "loot": "loot:defias_pirate",
       "display": {
         "display_id": 2347,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7485
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -262,7 +283,10 @@
       "loot": "loot:defias_squallshaper",
       "display": {
         "display_id": 2349,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 10654
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -295,7 +319,10 @@
       "loot": "loot:defias_strip_miner",
       "display": {
         "display_id": 2438,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7493
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -328,7 +355,11 @@
       "loot": "loot:defias_taskmaster",
       "display": {
         "display_id": 2440,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5175,
+          "ranged": 6593
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -361,7 +392,11 @@
       "loot": "loot:defias_watchman",
       "display": {
         "display_id": 184,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6443,
+          "ranged": 6232
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -396,7 +431,10 @@
       "loot": "loot:defias_wizard",
       "display": {
         "display_id": 2447,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1927
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -430,7 +468,11 @@
       "loot": "loot:edwin_vancleef",
       "display": {
         "display_id": 2029,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7420,
+          "off_hand": 7419
+        }
       },
       "xp_mult_bp": 20000,
       "source": {
@@ -464,7 +506,10 @@
       "loot": "loot:gilnid",
       "display": {
         "display_id": 7124,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7477
+        }
       },
       "xp_mult_bp": 20000,
       "source": {
@@ -497,7 +542,10 @@
       "loot": "loot:goblin_craftsman",
       "display": {
         "display_id": 7110,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 12236
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -530,7 +578,11 @@
       "loot": "loot:goblin_engineer",
       "display": {
         "display_id": 7109,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7494,
+          "ranged": 6593
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -563,7 +615,10 @@
       "loot": "loot:goblin_shipbuilder",
       "display": {
         "display_id": 7112,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2777
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -594,7 +649,11 @@
       "loot": "loot:goblin_woodcarver",
       "display": {
         "display_id": 7111,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7428,
+          "ranged": 16751
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -628,7 +687,10 @@
       "loot": "loot:mr_smite",
       "display": {
         "display_id": 2026,
-        "scale_bp": 16200
+        "scale_bp": 16200,
+        "held": {
+          "main_hand": 7420
+        }
       },
       "xp_mult_bp": 20000,
       "source": {
@@ -692,7 +754,10 @@
       "loot": "loot:rhahkzor",
       "display": {
         "display_id": 14403,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 8600
+        }
       },
       "xp_mult_bp": 20000,
       "source": {
@@ -726,7 +791,11 @@
       "loot": "loot:sneed",
       "display": {
         "display_id": 7125,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7430,
+          "off_hand": 21144
+        }
       },
       "xp_mult_bp": 20000,
       "source": {

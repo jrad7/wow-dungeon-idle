@@ -277,6 +277,75 @@ fn impossible_creature_rows_are_errors() {
     assert!(levels.contains("level range"), "{levels}");
 }
 
+// Spec 09 §6 held weapons are item display ids, from the patch 10 item row (Cursed
+// Felblade's patch 5 row is 222) and the equipment row with the highest chance. The row
+// that ends at patch 9 has a higher chance still, and must not count.
+#[test]
+fn a_creature_holds_its_likeliest_equipment_row_as_display_ids() {
+    let export = export_of(&sql(), &inputs()).unwrap();
+    let held = creature(&export, Dungeon::RagefireChasm, "creature:oggleflint")
+        .display
+        .held;
+    assert_eq!(
+        (held.main_hand, held.off_hand, held.ranged),
+        (Some(222), Some(19610), None)
+    );
+
+    let def = creature(&export, Dungeon::RagefireChasm, "creature:jergosh");
+    assert!(def.display.held.is_empty(), "equipment_id 0");
+    let rendered = export.plan.render();
+    let text = &rendered[&relative_path(Section::Creatures, Dungeon::Deadmines)];
+    assert!(
+        !text.contains("held"),
+        "an empty hand writes nothing: {text}"
+    );
+}
+
+// Spec 09 §6: the third column is the ranged slot, and an empty first hand stays empty.
+#[test]
+fn the_item_columns_are_main_hand_off_hand_ranged() {
+    let sql = sql().replace("(11517,2,14145,7230,0,0,10)", "(11517,2,0,0,7230,0,10)");
+    let export = export_of(&sql, &inputs()).unwrap();
+    let held = creature(&export, Dungeon::RagefireChasm, "creature:oggleflint")
+        .display
+        .held;
+    assert_eq!(
+        (held.main_hand, held.off_hand, held.ranged),
+        (None, None, Some(19610))
+    );
+}
+
+// [V1-003] a weapon that does not resolve stops the export rather than a creature going
+// empty-handed, and two equally likely rows are someone's decision.
+#[test]
+fn equipment_that_does_not_resolve_is_an_error() {
+    let message = |sql: String| format!("{:#}", export_of(&sql, &inputs()).unwrap_err());
+    const ROW: &str = "(11517,2,14145,7230,0,0,10)";
+
+    let no_item = message(sql().replace(ROW, "(11517,2,49999,0,0,0,10)"));
+    assert!(no_item.contains("item 49999"), "{no_item}");
+    assert!(no_item.contains("entry 11517"), "{no_item}");
+
+    // Fixture Bag's display id has no `item_display_info` row.
+    let bag = sql().lines().find_map(|line| {
+        let at = line.find("'Fixture Bag'")?;
+        let entry = line[..at].rsplit('(').next()?.split(',').next()?;
+        Some(entry.to_owned())
+    });
+    let no_display = message(sql().replace(ROW, &format!("(11517,2,{},0,0,0,10)", bag.unwrap())));
+    assert!(no_display.contains("display id 999"), "{no_display}");
+
+    let no_rows = message(
+        sql()
+            .replace(ROW, "(11599,2,14145,0,0,0,10)")
+            .replace("(11517,0,40001,0,0,0,10)", "(11598,0,40001,0,0,0,10)"),
+    );
+    assert!(no_rows.contains("equipment_id 11517"), "{no_rows}");
+
+    let tied = message(sql().replace("(11517,0,40001,0,0,0,10)", "(11517,2,40001,0,0,0,10)"));
+    assert!(tied.contains("two rows at probability 2"), "{tied}");
+}
+
 // ADR-0045 the shipped files parse.
 #[test]
 fn the_shipped_input_files_parse() {

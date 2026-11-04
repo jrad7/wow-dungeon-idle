@@ -216,6 +216,28 @@ pub struct CreatureDisplay {
     pub display_id: u32,
     #[serde(default = "default_bp_10000")]
     pub scale_bp: u32,
+    #[serde(default, skip_serializing_if = "HeldWeapons::is_empty")]
+    pub held: HeldWeapons,
+}
+
+/// What a creature holds in each hand, as item display ids (opaque to the sim). Spec 09
+/// §6: from `creature_equip_template`, where a "weapon" can also be a torch or a shield.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, Default, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct HeldWeapons {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub main_hand: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub off_hand: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ranged: Option<u32>,
+}
+
+impl HeldWeapons {
+    /// True for a creature with nothing in its hands.
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 /// A creature template (spec 02 §4.5, spec 09 §4). Kind `creature`.

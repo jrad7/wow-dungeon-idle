@@ -201,6 +201,9 @@
           "format": "uint32",
           "minimum": 0
         },
+        "held": {
+          "$ref": "#/$defs/HeldWeapons"
+        },
         "scale_bp": {
           "type": "integer",
           "format": "uint32",
@@ -237,6 +240,37 @@
     "GambitListId": {
       "type": "string",
       "pattern": "^gambit:[a-z0-9_.]+$"
+    },
+    "HeldWeapons": {
+      "description": "What a creature holds in each hand, as item display ids (opaque to the sim). Spec 09\n§6: from `creature_equip_template`, where a \"weapon\" can also be a torch or a shield.",
+      "type": "object",
+      "properties": {
+        "main_hand": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "off_hand": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "ranged": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
     },
     "Kind_creature": {
       "type": "string",

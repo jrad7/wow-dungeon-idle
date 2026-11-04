@@ -92,7 +92,9 @@ unmapped.
   and the invented event creatures in `events/`, which have no vmangos entry. Every other
   creature has one, and a display id (`[V1-003]`).
 - **Stand-ins left:** `items/{random_gear,bracket_blue}.json` only (task 2.3.6, D3), each
-  saying in `source.notes` why no real item fits.
+  saying in `source.notes` why no real item fits, and in `notes` which real item's
+  `display_id` and `icon` it borrows and why (task 4.0.3). The choice went by slot, armor
+  or weapon type, level and name; nobody has looked at them on a body yet.
 - **Still unverified:** the WMO paths in each `dungeon.json`, confirmed in Phase 3
   (`[V1-008]`).
 - **Numbers still to tune:** no real value was retuned, so the targets in

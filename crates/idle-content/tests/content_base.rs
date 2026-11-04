@@ -914,6 +914,79 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     assert_eq!(checked, 53);
 }
 
+// [V1-003] Spec 09 §6: everything that can be worn says what it looks like: the export's
+// items, and each stand-in, whose choice of a real display carries a reason. Only a
+// consumable may have no display id. `just export-check` holds the ids to the dump.
+#[test]
+fn every_wearable_item_has_a_display_id() {
+    let db = base();
+    let mut wrong = Vec::new();
+    let (mut worn, mut consumables) = (0, 0);
+    for (_, item) in db.table::<kind::Item>().iter() {
+        if item.on_use_aura.is_some() {
+            consumables += 1;
+            continue;
+        }
+        worn += 1;
+        let stand_in = item
+            .source
+            .as_ref()
+            .is_none_or(|s| s.vmangos_entry.is_none());
+        let reason = item
+            .notes
+            .as_deref()
+            .is_some_and(|n| n.starts_with("Looks like "));
+        if item.display_id == 0 || (stand_in && !reason) {
+            wrong.push(item.id.as_str());
+        }
+    }
+    assert_eq!(wrong, Vec::<&str>::new());
+    assert_eq!(consumables, 4);
+    assert_eq!(worn, 605 + 25, "the export's items and the stand-ins");
+}
+
+// [V1-003] Spec 09 §6: `creature_equip_template` reaches every creature that has a row
+// (34 of the 53 kits; the exporter stops on one that does not resolve). The hands are the
+// right way round, read from the worked cases in the dump.
+#[test]
+fn kit_creatures_hold_their_weapons() {
+    let db = base();
+    let held = |id: &str| {
+        let (_, def) = db
+            .table::<kind::Creature>()
+            .iter()
+            .find(|(_, c)| c.id.as_str() == id)
+            .unwrap_or_else(|| panic!("no {id}"));
+        let h = &def.display.held;
+        (h.main_hand, h.off_hand, h.ranged)
+    };
+    let armed = db
+        .table::<kind::Creature>()
+        .iter()
+        .filter(|(_, c)| !c.display.held.is_empty())
+        .count();
+    assert_eq!(armed, 34);
+    // Scimitar and falchion: two weapons.
+    assert_eq!(
+        held("creature:edwin_vancleef"),
+        (Some(7420), Some(7419), None)
+    );
+    // Dagger and bow.
+    assert_eq!(
+        held("creature:defias_watchman"),
+        (Some(6443), None, Some(6232))
+    );
+    // A mace and a shield.
+    assert_eq!(
+        held("creature:searing_blade_enforcer"),
+        (Some(7477), Some(1755), None)
+    );
+    // Three rows in the dump, weighted 1, 0, 0; the others are in the export report.
+    assert_eq!(held("creature:mr_smite"), (Some(7420), None, None));
+    // No equipment row.
+    assert_eq!(held("creature:sneeds_shredder"), (None, None, None));
+}
+
 // [PROG-021] Spec 08 §3.4 checks `armor_type` against the class's
 // proficiency, and spec 09 §6 maps item class/subclass to it: a 1.12 cloak
 // is Armor/Cloth (class 4, subclass 1). Every cloak must say `cloth`, authored
@@ -1003,7 +1076,7 @@ fn every_kind_of_buff_is_an_aura() {
     for (_, item) in db.table::<kind::Item>().iter() {
         // `raw` is the item's own stats, which spec 05 §1 leaves to spec 08.
         #[rustfmt::skip]
-        let ItemDef { on_equip_aura, on_use_aura, raw: _, id: _, name: _, icon: _, quality: _,
+        let ItemDef { on_equip_aura, on_use_aura, raw: _, id: _, name: _, icon: _, display_id: _, quality: _,
             slot_kind: _, armor_type: _, weapon_type: _, required_level: _, item_level: _,
             class_mask: _, sell_price_copper: _, buy_price_copper: _, max_stack: _, tags: _,
             source: _, notes: _ } = item;

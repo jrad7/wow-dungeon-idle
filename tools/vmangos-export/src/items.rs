@@ -4,14 +4,17 @@
 //!
 //! The walk follows each kit creature's `loot_id` through its references
 //! ([`crate::loot`]). An item goes in the first of RFC, WC, DM that reaches or lists it, so ids never collide. `raw`
-//! is [`crate::item_stats`]'s. `icon` comes from `item_display_info` (spec 09 §6). `tags`
+//! is [`crate::item_stats`]'s. `display_id` is the row's and `icon` comes from
+//! `item_display_info` (spec 09 §6). `tags`
 //! come from `item_tags.json` (ADR-0045). The fields keep spec 08 §4.3's order.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
 
 use anyhow::{Context, Result, anyhow, bail, ensure};
+use idle_content::file::ContentFile;
 use idle_content::id::ItemId;
-use idle_content::progression::{ArmorType, Quality, SlotKind, WeaponType};
+use idle_content::progression::{ArmorType, ItemDef, Quality, SlotKind, WeaponType};
 
 use crate::creatures::{name_of, slug_of};
 use crate::dump::{Dump, Row};
@@ -174,7 +177,7 @@ pub fn add_to_plan(
 
 /// Icon names by display id. The table declares no key, so a repeated id is an error
 /// rather than one row quietly winning.
-fn read_icons(dump: &Dump) -> Result<BTreeMap<i64, &str>> {
+pub(crate) fn read_icons(dump: &Dump) -> Result<BTreeMap<i64, &str>> {
     let mut icons = BTreeMap::new();
     for row in dump.table("item_display_info")?.rows() {
         let id = row.int("ID")?;
@@ -194,6 +197,66 @@ fn icon_of<'a>(row: Row<'_>, icons: &BTreeMap<i64, &'a str>) -> Result<&'a str> 
         None => bail!("display id {display_id} has no item_display_info row"),
         Some(&"") => bail!("display id {display_id} has an empty icon"),
         Some(icon) => Ok(icon),
+    }
+}
+
+/// Spec 09 §6: holds the hand-written items of `<pack>/items/` to what the export's own
+/// items get from the dump, returning how many it read. An item's `display_id` must have
+/// an `item_display_info` row and its `icon` must be that row's, so a name no client file
+/// answers to cannot be written. A consumable is never worn: it has no display id, and
+/// its icon need only be one the table knows.
+pub fn check_authored_items(dump: &Dump, pack: &Path) -> Result<usize> {
+    let dir = pack.join("items");
+    if !dir.exists() {
+        return Ok(0);
+    }
+    let icons = read_icons(dump)?;
+    let known: BTreeSet<&str> = icons.values().copied().collect();
+    let mut paths = std::fs::read_dir(&dir)
+        .with_context(|| format!("reading {}", dir.display()))?
+        .map(|entry| Ok(entry?.path()))
+        .collect::<Result<Vec<_>>>()?;
+    paths.sort();
+    let mut checked = 0;
+    let mut wrong = Vec::new();
+    for path in paths
+        .iter()
+        .filter(|p| p.extension().is_some_and(|e| e == "json"))
+    {
+        let text =
+            std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+        let file: ContentFile<ItemDef> =
+            serde_json::from_str(&text).with_context(|| format!("in {}", path.display()))?;
+        for item in file.items {
+            checked += 1;
+            if let Some(problem) = authored_item_problem(&item, &icons, &known) {
+                wrong.push(format!("{}: {problem}", item.id));
+            }
+        }
+    }
+    ensure!(wrong.is_empty(), "hand-written items: {}", wrong.join("; "));
+    Ok(checked)
+}
+
+fn authored_item_problem(
+    item: &ItemDef,
+    icons: &BTreeMap<i64, &str>,
+    known: &BTreeSet<&str>,
+) -> Option<String> {
+    if item.display_id == 0 {
+        if item.on_use_aura.is_none() {
+            return Some("is worn but has no display id".to_owned());
+        }
+        return (!known.contains(item.icon.as_str()))
+            .then(|| format!("no display has the icon {}", item.icon));
+    }
+    match icons.get(&i64::from(item.display_id)) {
+        None => Some(format!("display id {} has no row", item.display_id)),
+        Some(icon) if *icon != item.icon => Some(format!(
+            "display id {} has the icon {icon}, not {}",
+            item.display_id, item.icon
+        )),
+        Some(_) => None,
     }
 }
 
@@ -340,6 +403,10 @@ fn read_item(
         ("id", Json::str(id.as_str())),
         ("name", Json::str(name)),
         ("icon", Json::str(icon_of(row, icons)?)),
+        (
+            "display_id",
+            bounded(row, "display_id", i64::from(u32::MAX))?,
+        ),
         (
             "quality",
             Json::str(name_of(quality_of(row.int("quality")?)?)?),

@@ -62,6 +62,7 @@ at that commit, for every table below except `spell_template` and `quest_templat
 | `creature_template` | 15 217 (10 381 entries) | `entry, patch` | `patch` | creature base, multipliers, `loot_id`, `gold_min`/`gold_max` |
 | `creature_classlevelstats` | 189 | `class, level` | none | base numbers the multipliers apply to |
 | `creature` | 66 243 (RFC 132, WC 319, DM 207) | `guid` | `patch_min`, `patch_max` | spawns, `id` to `id5` alternates |
+| `creature_equip_template` | 5 182 (5 181 at patch 10) | `entry, item1, item2, item3` | `patch_min`, `patch_max` | what a creature holds, reached by `creature_template.equipment_id` |
 | `item_template` | 20 034 (17 707 entries) | `entry, patch` | `patch` | items |
 | `item_display_info` | 29 604 | `ID` (no key declared) | none | display id to icon name |
 | `creature_loot_template` | 232 486 | `entry, item, groupid, patch_min, patch_max` | `patch_min`, `patch_max` | loot |

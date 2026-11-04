@@ -4,7 +4,8 @@
     {
       "id": "item:bracket_blue.l17.cloth_head",
       "name": "Silken Cowl",
-      "icon": "INV_Head_Cloth_01",
+      "icon": "INV_Helmet_29",
+      "display_id": 15283,
       "quality": "rare",
       "slot_kind": "head",
       "armor_type": "cloth",
@@ -18,12 +19,14 @@
       "sell_price_copper": 1320,
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): Vanilla has no head item of Uncommon or better at or below required level 17."
-      }
+      },
+      "notes": "Looks like Azure Silk Hood (item 7048, required level 24): named a hood, the lowest-level cloth head that is."
     },
     {
       "id": "item:bracket_blue.l17.leather_head",
       "name": "Stalker's Cowl",
-      "icon": "INV_Head_Leather_01",
+      "icon": "INV_Helmet_09",
+      "display_id": 21310,
       "quality": "rare",
       "slot_kind": "head",
       "armor_type": "leather",
@@ -37,12 +40,14 @@
       "sell_price_copper": 1320,
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): Vanilla has no head item of Uncommon or better at or below required level 17."
-      }
+      },
+      "notes": "Looks like Ringed Helm (item 3392, required level 25): the lowest-level leather head of Uncommon or better."
     },
     {
       "id": "item:bracket_blue.l17.mail_head",
       "name": "Ironlinked Cowl",
-      "icon": "INV_Head_Mail_01",
+      "icon": "INV_Helmet_39",
+      "display_id": 15517,
       "quality": "rare",
       "slot_kind": "head",
       "armor_type": "mail",
@@ -56,12 +61,14 @@
       "sell_price_copper": 1320,
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): Vanilla has no head item of Uncommon or better at or below required level 17."
-      }
+      },
+      "notes": "Looks like Glimmering Mail Coif (item 6389, required level 26): named a coif, and the lowest-level mail head of Uncommon or better."
     },
     {
       "id": "item:bracket_blue.l17.neck_str",
       "name": "Brutal Pendant",
-      "icon": "INV_Misc_Pendant",
+      "icon": "INV_Jewelry_Amulet_03",
+      "display_id": 7093,
       "quality": "rare",
       "slot_kind": "neck",
       "armor_type": "none",
@@ -74,12 +81,14 @@
       "sell_price_copper": 1320,
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): Vanilla has no such neck item of Uncommon or better at or below required level 17."
-      }
+      },
+      "notes": "Looks like Wolfpack Medallion (item 5754, required level 26): a neck has no model, so only the icon shows, and this one differs from the other necks."
     },
     {
       "id": "item:bracket_blue.l17.neck_agi",
       "name": "Swift Pendant",
-      "icon": "INV_Misc_Pendant",
+      "icon": "INV_Jewelry_Necklace_01",
+      "display_id": 6539,
       "quality": "rare",
       "slot_kind": "neck",
       "armor_type": "none",
@@ -92,12 +101,14 @@
       "sell_price_copper": 1320,
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): Vanilla has no such neck item of Uncommon or better at or below required level 17."
-      }
+      },
+      "notes": "Looks like Glowing Green Talisman (item 5002, required level 25): a neck has no model, so only the icon shows, and this one differs from the other necks."
     },
     {
       "id": "item:bracket_blue.l17.neck_int",
       "name": "Sage's Pendant",
-      "icon": "INV_Misc_Pendant",
+      "icon": "INV_Jewelry_Necklace_03",
+      "display_id": 9853,
       "quality": "rare",
       "slot_kind": "neck",
       "armor_type": "none",
@@ -110,12 +121,14 @@
       "sell_price_copper": 1320,
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): Vanilla has no such neck item of Uncommon or better at or below required level 17."
-      }
+      },
+      "notes": "Looks like Cerulean Talisman (item 7427, required level 26): a neck has no model, so only the icon shows, and this one differs from the other necks."
     },
     {
       "id": "item:bracket_blue.l23.cloth_head",
       "name": "Silken Cowl of the Deep",
-      "icon": "INV_Head_Cloth_01",
+      "icon": "INV_Helmet_16",
+      "display_id": 16826,
       "quality": "rare",
       "slot_kind": "head",
       "armor_type": "cloth",
@@ -129,12 +142,14 @@
       "sell_price_copper": 1680,
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): Vanilla has no head item of Uncommon or better at or below required level 23."
-      }
+      },
+      "notes": "Looks like Holy Shroud (item 2721, required level 27): a Rare cloth head, a different look from the level 17 cowl."
     },
     {
       "id": "item:bracket_blue.l23.leather_head",
       "name": "Stalker's Cowl of the Deep",
-      "icon": "INV_Head_Leather_01",
+      "icon": "INV_Helmet_20",
+      "display_id": 21302,
       "quality": "rare",
       "slot_kind": "head",
       "armor_type": "leather",
@@ -148,12 +163,14 @@
       "sell_price_copper": 1680,
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): Vanilla has no head item of Uncommon or better at or below required level 23."
-      }
+      },
+      "notes": "Looks like Humbert's Helm (item 4724, required level 25): the next leather head, a different look from the level 17 cowl."
     },
     {
       "id": "item:bracket_blue.l23.mail_head",
       "name": "Ironlinked Cowl of the Deep",
-      "icon": "INV_Head_Mail_01",
+      "icon": "INV_Helmet_03",
+      "display_id": 15810,
       "quality": "rare",
       "slot_kind": "head",
       "armor_type": "mail",
@@ -167,12 +184,14 @@
       "sell_price_copper": 1680,
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): Vanilla has no head item of Uncommon or better at or below required level 23."
-      }
+      },
+      "notes": "Looks like Sunblaze Coif (item 5819, required level 28): a Rare coif, a different look from the level 17 cowl."
     },
     {
       "id": "item:bracket_blue.l23.neck_str",
       "name": "Brutal Pendant of the Deep",
-      "icon": "INV_Misc_Pendant",
+      "icon": "INV_Jewelry_Necklace_04",
+      "display_id": 9852,
       "quality": "rare",
       "slot_kind": "neck",
       "armor_type": "none",
@@ -185,12 +204,14 @@
       "sell_price_copper": 1680,
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): Vanilla has no such neck item of Uncommon or better at or below required level 23."
-      }
+      },
+      "notes": "Looks like Spectral Necklace (item 12047, required level 25): a neck has no model, so only the icon shows, and this one differs from the other necks."
     },
     {
       "id": "item:bracket_blue.l23.neck_int",
       "name": "Sage's Pendant of the Deep",
-      "icon": "INV_Misc_Pendant",
+      "icon": "INV_Jewelry_Necklace_02",
+      "display_id": 9854,
       "quality": "rare",
       "slot_kind": "neck",
       "armor_type": "none",
@@ -203,7 +224,8 @@
       "sell_price_copper": 1680,
       "source": {
         "notes": "Stand-in (D3, task 2.3.6): Vanilla has no such neck item of Uncommon or better at or below required level 23."
-      }
+      },
+      "notes": "Looks like Crystal Starfire Medallion (item 5003, required level 26): a neck has no model, so only the icon shows, and this one differs from the other necks."
     }
   ]
 }

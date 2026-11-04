@@ -3,7 +3,8 @@
 //!
 //! The kit supplies `abilities`, `gambits`, `classification` and the dungeon. The dump
 //! supplies the rest, and `basic_attacks.json` the `basic_attack`. `loot` names the
-//! creature's table when [`crate::loot`] kept one. The items keep spec 09 §4's key order.
+//! creature's table when [`crate::loot`] kept one. `display.held` comes from
+//! `creature_equip_template`, as item display ids. The items keep spec 09 §4's key order.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -16,6 +17,7 @@ use serde::Serialize;
 use crate::creature_stats::{ClassLevelStats, CreatureNumbers, creature_stats};
 use crate::dump::{Dump, Row};
 use crate::inputs::{CreatureKit, Inputs};
+use crate::items::read_icons;
 use crate::json::Json;
 use crate::loot::{LootTables, creature_table_id};
 use crate::output::{Dungeon, Plan, Section};
@@ -26,7 +28,7 @@ use crate::spawns::CREATURE_COLUMNS;
 pub const NO_KIT: &str = "Spawned, no kit, not exported";
 /// Report list: spec 09 §6's `rank`, which the authored classification overrides.
 pub const RANK_DIFFERS: &str = "Classification differs from vmangos rank";
-/// Report list: display ids after the first, and the visible weapons (`equipment_id`).
+/// Report list: display ids after the first, and equipment rows other than the one taken.
 pub const DISPLAY_DROPPED: &str = "Creature display data dropped";
 /// Report list: pickpocket and skinning tables, which are not loot here (spec 09 §6).
 pub const LOOT_TABLE_SKIPPED: &str = "Creature pickpocket or skinning table skipped";
@@ -45,6 +47,10 @@ const DISPLAY_COLUMNS: [(&str, &str); 4] = [
 /// Places of a `_bp` value read from a dump decimal.
 const BP_PLACES: usize = 4;
 const DEFAULT_SCALE_BP: i64 = 10_000;
+/// `creature_equip_template`'s item columns, in [`Held`]'s order.
+const HAND_COLUMNS: [&str; 3] = ["item1", "item2", "item3"];
+/// The `display.held` key of each hand, in [`Held`]'s order.
+const HAND_KEYS: [&str; 3] = ["main_hand", "off_hand", "ranged"];
 
 /// Adds every kit's creature and lists the spawned creatures no kit names. Returns the
 /// id of each, for the loot tables.
@@ -62,6 +68,7 @@ pub fn add_to_plan(
         .collect::<Result<_>>()?;
     let class_levels = ClassLevelStats::from_dump(dump)?;
     let spawn_maps = spawn_maps(dump)?;
+    let equipment = Equipment::read(dump)?;
 
     // Across dungeons too: `Plan` only sees repeats within one file.
     let mut entry_of_id: BTreeMap<CreatureId, i64> = BTreeMap::new();
@@ -89,7 +96,7 @@ pub fn add_to_plan(
                 kit.dungeon.slug()
             );
         }
-        let creature = Creature::read(kit, *row, inputs, &class_levels)
+        let creature = Creature::read(kit, *row, inputs, &class_levels, &equipment)
             .with_context(|| format!("creature entry {}", kit.entry))?;
         if let Some(other) = entry_of_id.insert(creature.id.clone(), kit.entry) {
             bail!(
@@ -110,8 +117,12 @@ pub fn add_to_plan(
                 ),
             );
         }
-        report_left_out(*row, &format!("{} ({})", creature.id, kit.entry), report)
+        let label = format!("{} ({})", creature.id, kit.entry);
+        report_left_out(*row, &label, report)
             .with_context(|| format!("creature entry {}", kit.entry))?;
+        for row in &creature.equipment_left_out {
+            report.add(DISPLAY_DROPPED, format!("{label}: {row}"));
+        }
         let table = loot
             .has_table(kit.entry)
             .then(|| creature_table_id(&creature.id));
@@ -161,7 +172,6 @@ fn report_left_out(row: Row<'_>, label: &str, report: &mut Report) -> Result<()>
     for (column, _) in &DISPLAY_COLUMNS[first_display + 1..] {
         number(DISPLAY_DROPPED, column)?;
     }
-    number(DISPLAY_DROPPED, "equipment_id")?;
     for column in ["pickpocket_loot_id", "skinning_loot_id"] {
         number(LOOT_TABLE_SKIPPED, column)?;
     }
@@ -202,6 +212,91 @@ fn spawn_maps(dump: &Dump) -> Result<BTreeMap<i64, BTreeSet<i64>>> {
     Ok(maps)
 }
 
+/// `creature_equip_template` by `entry`, and what the items it names look like.
+struct Equipment<'a> {
+    rows: BTreeMap<i64, Vec<Row<'a>>>,
+    display_of_item: BTreeMap<i64, i64>,
+    icons: BTreeMap<i64, &'a str>,
+}
+
+/// One creature's weapons: main hand, off hand, ranged. `None` is an empty hand.
+type Held = [Option<i64>; 3];
+
+impl<'a> Equipment<'a> {
+    fn read(dump: &'a Dump) -> Result<Self> {
+        let mut rows: BTreeMap<i64, Vec<Row<'a>>> = BTreeMap::new();
+        for row in dump.table("creature_equip_template")?.rows() {
+            rows.entry(row.int("entry")?).or_default().push(row);
+        }
+        let display_of_item = dump
+            .table("item_template")?
+            .rows()
+            .map(|row| Ok((row.int("entry")?, row.int("display_id")?)))
+            .collect::<Result<_>>()?;
+        Ok(Self {
+            rows,
+            display_of_item,
+            icons: read_icons(dump)?,
+        })
+    }
+
+    /// The weapons of an `equipment_id`, from its row with the highest `probability`, and
+    /// a line for each other row. The client rolls among them and a server script may swap
+    /// them mid-fight (Mr. Smite does), and we have one body per creature. Equal
+    /// probabilities are an error, so that choice gets made by someone.
+    fn held(&self, equipment_id: i64) -> Result<(Held, Vec<String>)> {
+        if equipment_id == 0 {
+            return Ok(([None; 3], Vec::new()));
+        }
+        let rows = self.rows.get(&equipment_id).ok_or_else(|| {
+            anyhow!("equipment_id {equipment_id} has no creature_equip_template row")
+        })?;
+        let mut by_chance = rows
+            .iter()
+            .map(|row| Ok((row.int("probability")?, *row)))
+            .collect::<Result<Vec<_>>>()?;
+        by_chance.sort_by_key(|(probability, _)| std::cmp::Reverse(*probability));
+        let (probability, taken) = by_chance[0];
+        if let Some((tied, _)) = by_chance.get(1) {
+            ensure!(
+                *tied != probability,
+                "equipment_id {equipment_id} has two rows at probability {probability}"
+            );
+        }
+        let mut held = [None; 3];
+        for (hand, column) in held.iter_mut().zip(HAND_COLUMNS) {
+            *hand = self.display_of(taken.int(column)?)?;
+        }
+        let mut left_out = Vec::new();
+        for (probability, row) in &by_chance[1..] {
+            left_out.push(format!(
+                "equipment row {} {} {}, probability {probability}",
+                row.int("item1")?,
+                row.int("item2")?,
+                row.int("item3")?
+            ));
+        }
+        Ok((held, left_out))
+    }
+
+    /// An item's display id. An item the client could not draw is an error, as for an
+    /// icon. 0 in an `itemN` column is an empty hand.
+    fn display_of(&self, item: i64) -> Result<Option<i64>> {
+        if item == 0 {
+            return Ok(None);
+        }
+        let display = *self
+            .display_of_item
+            .get(&item)
+            .ok_or_else(|| anyhow!("equipment names item {item}, which has no row"))?;
+        ensure!(
+            self.icons.contains_key(&display),
+            "equipment item {item}: display id {display} has no item_display_info row"
+        );
+        Ok(Some(display))
+    }
+}
+
 /// What the dump and `basic_attacks.json` give one kit.
 struct Creature {
     id: CreatureId,
@@ -213,6 +308,8 @@ struct Creature {
     basic_attack: String,
     display_id: i64,
     scale_bp: i64,
+    held: Held,
+    equipment_left_out: Vec<String>,
     xp_mult_bp: i64,
     entry: i64,
 }
@@ -223,6 +320,7 @@ impl Creature {
         row: Row<'_>,
         inputs: &Inputs,
         class_levels: &ClassLevelStats,
+        equipment: &Equipment<'_>,
     ) -> Result<Self> {
         let name = row
             .text("name")?
@@ -248,6 +346,7 @@ impl Creature {
             .to_string();
         let numbers = CreatureNumbers::read(row, class_levels)?;
         let (display_id, scale_bp) = display(row)?;
+        let (held, equipment_left_out) = equipment.held(row.int("equipment_id")?)?;
         let xp_mult_bp = row.scaled("xp_multiplier", BP_PLACES)?;
         ensure!(xp_mult_bp >= 0, "xp_multiplier is negative");
         Ok(Self {
@@ -260,6 +359,8 @@ impl Creature {
             basic_attack,
             display_id,
             scale_bp,
+            held,
+            equipment_left_out,
             xp_mult_bp,
             entry: kit.entry,
         })
@@ -309,14 +410,20 @@ impl Creature {
         if let Some(loot) = loot {
             fields.push(("loot", Json::str(loot)));
         }
+        let mut display = vec![
+            ("display_id".to_owned(), Json::Int(self.display_id)),
+            ("scale_bp".to_owned(), Json::Int(self.scale_bp)),
+        ];
+        let held: Vec<_> = HAND_KEYS
+            .iter()
+            .zip(self.held)
+            .filter_map(|(key, id)| id.map(|id| ((*key).to_owned(), Json::Int(id))))
+            .collect();
+        if !held.is_empty() {
+            display.push(("held".to_owned(), Json::Object(held)));
+        }
         fields.extend([
-            (
-                "display",
-                Json::object([
-                    ("display_id", Json::Int(self.display_id)),
-                    ("scale_bp", Json::Int(self.scale_bp)),
-                ]),
-            ),
+            ("display", Json::Object(display)),
             ("xp_mult_bp", Json::Int(self.xp_mult_bp)),
             (
                 "source",

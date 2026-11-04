@@ -159,7 +159,7 @@ fn what_a_row_holds_and_the_export_does_not_take_is_listed() {
         [
             "creature:jergosh (11518): display_id3 11430".to_owned(),
             format!("{oggleflint}: display_id2 11612"),
-            format!("{oggleflint}: equipment_id 11517"),
+            format!("{oggleflint}: equipment row 40001 0 0, probability 0"),
         ]
     );
     assert_eq!(

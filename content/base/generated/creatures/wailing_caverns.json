@@ -328,7 +328,11 @@
       "loot": "loot:druid_of_the_fang",
       "display": {
         "display_id": 4211,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7430,
+          "off_hand": 21462
+        }
       },
       "xp_mult_bp": 10000,
       "source": {
@@ -431,7 +435,10 @@
       "loot": "loot:lady_anacondra",
       "display": {
         "display_id": 4313,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1600
+        }
       },
       "xp_mult_bp": 20000,
       "source": {
@@ -466,7 +473,11 @@
       "loot": "loot:lord_cobrahn",
       "display": {
         "display_id": 4213,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7430,
+          "off_hand": 12236
+        }
       },
       "xp_mult_bp": 20000,
       "source": {
@@ -503,7 +514,11 @@
       "loot": "loot:lord_pythas",
       "display": {
         "display_id": 4214,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7426,
+          "off_hand": 7508
+        }
       },
       "xp_mult_bp": 20000,
       "source": {
@@ -539,7 +554,10 @@
       "loot": "loot:lord_serpentis",
       "display": {
         "display_id": 4215,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 3385
+        }
       },
       "xp_mult_bp": 20000,
       "source": {

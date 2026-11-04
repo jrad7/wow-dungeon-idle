@@ -11,6 +11,7 @@ use anyhow::{Result, bail};
 use vmangos_export::creature_stats::read_conversion;
 use vmangos_export::dump::Dump;
 use vmangos_export::inputs::Inputs;
+use vmangos_export::items::check_authored_items;
 use vmangos_export::output::{Difference, GeneratedDir, ReportFile};
 use vmangos_export::{build_plan, source};
 
@@ -64,6 +65,8 @@ fn run() -> Result<bool> {
             source::TARGET_PATCH
         );
     }
+    let authored = check_authored_items(&dump, &args.pack)?;
+    println!("hand-written items checked against the dump: {authored}");
     let export = build_plan(&dump, &inputs)?;
     let plan = export.plan;
     for (list, count) in export.report.counts() {

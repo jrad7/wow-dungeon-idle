@@ -62,7 +62,11 @@
       "loot": "loot:oggleflint",
       "display": {
         "display_id": 11611,
-        "scale_bp": 10000
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 222,
+          "off_hand": 19610
+        }
       },
       "xp_mult_bp": 20000,
       "source": {

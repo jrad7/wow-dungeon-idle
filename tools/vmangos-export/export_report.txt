@@ -1,6 +1,7 @@
 Rows read, and at patch 10:
   creature: 66243, 66009
   creature_classlevelstats: 189, 189
+  creature_equip_template: 5182, 5181
   creature_loot_template: 232486, 227235
   creature_template: 15217, 10381
   item_display_info: 29604, 29604
@@ -21,7 +22,7 @@ Items exported:
   spawns/wailing_caverns.json: 319
 Left out or not mapped:
   Classification differs from vmangos rank: 25
-  Creature display data dropped: 56
+  Creature display data dropped: 24
   Creature pickpocket or skinning table skipped: 43
   Creature resistance or immunity dropped: 68
   Creature spells and scripts not imported: 77
@@ -65,63 +66,31 @@ Classification differs from vmangos rank (25):
   creature:sneeds_shredder (642): rank 1, authored boss
   creature:taragaman (11520): rank 1, authored boss
   creature:verdan (5775): rank 1, authored boss
-Creature display data dropped (56):
-  creature:bazzalan (11519): equipment_id 11519
-  creature:captain_greenskin (647): equipment_id 647
-  creature:cookie (645): equipment_id 645
+Creature display data dropped (24):
   creature:defias_blackguard (636): display_id2 2315
-  creature:defias_blackguard (636): equipment_id 636
   creature:defias_evoker (1729): display_id2 2319
-  creature:defias_evoker (1729): equipment_id 1729
   creature:defias_miner (598): display_id2 2444
-  creature:defias_miner (598): equipment_id 598
   creature:defias_overseer (634): display_id2 2317
-  creature:defias_overseer (634): equipment_id 634
   creature:defias_pirate (657): display_id2 2348
-  creature:defias_pirate (657): equipment_id 657
   creature:defias_squallshaper (1732): display_id2 2350
-  creature:defias_squallshaper (1732): equipment_id 1732
   creature:defias_strip_miner (4416): display_id2 341
-  creature:defias_strip_miner (4416): equipment_id 4416
   creature:defias_taskmaster (4417): display_id2 2443
-  creature:defias_taskmaster (4417): equipment_id 4417
-  creature:defias_watchman (1725): equipment_id 1725
   creature:defias_wizard (4418): display_id2 2448
-  creature:defias_wizard (4418): equipment_id 4418
   creature:deviate_python (8886): display_id2 8174
   creature:druid_of_the_fang (3840): display_id2 4232
   creature:druid_of_the_fang (3840): display_id3 4233
   creature:druid_of_the_fang (3840): display_id4 4234
-  creature:druid_of_the_fang (3840): equipment_id 3840
-  creature:edwin_vancleef (639): equipment_id 639
-  creature:gilnid (1763): equipment_id 1763
-  creature:goblin_craftsman (1731): equipment_id 1731
-  creature:goblin_engineer (622): equipment_id 622
-  creature:goblin_shipbuilder (3947): equipment_id 3947
-  creature:goblin_woodcarver (641): equipment_id 641
-  creature:jergosh (11518): equipment_id 11518
-  creature:lady_anacondra (3671): equipment_id 3671
-  creature:lord_cobrahn (3669): equipment_id 3669
-  creature:lord_pythas (3670): equipment_id 3670
-  creature:lord_serpentis (3673): equipment_id 3673
-  creature:mr_smite (646): equipment_id 646
-  creature:oggleflint (11517): equipment_id 11517
-  creature:ragefire_trogg (11318): equipment_id 11318
-  creature:rhahkzor (644): equipment_id 644
+  creature:mr_smite (646): equipment row 10756 0 0, probability 0
+  creature:mr_smite (646): equipment row 2183 2183 0, probability 0
   creature:searing_blade_cultist (11322): display_id2 11436
   creature:searing_blade_cultist (11322): display_id3 11435
   creature:searing_blade_cultist (11322): display_id4 11437
-  creature:searing_blade_cultist (11322): equipment_id 11322
   creature:searing_blade_enforcer (11323): display_id2 11432
   creature:searing_blade_enforcer (11323): display_id3 11431
   creature:searing_blade_enforcer (11323): display_id4 11433
-  creature:searing_blade_enforcer (11323): equipment_id 11323
   creature:searing_blade_warlock (11324): display_id2 11440
   creature:searing_blade_warlock (11324): display_id3 11439
   creature:searing_blade_warlock (11324): display_id4 11441
-  creature:searing_blade_warlock (11324): equipment_id 11324
-  creature:sneed (643): equipment_id 643
-  creature:taragaman (11520): equipment_id 11520
 Creature pickpocket or skinning table skipped (43):
   creature:captain_greenskin (647): pickpocket_loot_id 647
   creature:cookie (645): pickpocket_loot_id 645

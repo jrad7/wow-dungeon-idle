@@ -152,6 +152,10 @@ pub struct ItemDef {
     pub id: ItemId,
     pub name: String,
     pub icon: String,
+    /// The client's `ItemDisplayInfo` id, for what the item looks like when worn (opaque
+    /// to the sim). 0 only on an item that is never worn: a consumable.
+    #[serde(default)]
+    pub display_id: u32,
     pub quality: Quality,
     pub slot_kind: SlotKind,
     pub armor_type: ArmorType,

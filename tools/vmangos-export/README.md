@@ -56,6 +56,18 @@ Hand-authored inputs (ADR-0045, `[CONTENT-034]`):
 | `extra_items.txt` | Items to export though no exported loot table may reach them (`[CONTENT-033]`): `<entry> <dungeon>` per line, `#` starts a comment. A malformed line, a repeated entry, an entry with no row at patch 10, or one a skip rule removes stops the export. The dungeon places the item, unless an earlier dungeon's loot table reaches it first. The gear pools of D3 are listed here under `ragefire_chasm`, since nothing else places them |
 | `item_tags.json` | `{ "by_item": { "2134": { "notes": "...", "tags": ["random_gear"] } } }`: tags merged into the exported item (ADR-0045). `notes` is required, and a row with no tag, or for an item the export does not write, is an error. It holds the reviewed `random_gear` pool; an item it names must also be reached by a table or listed in `extra_items.txt` |
 
+What a thing looks like (spec 09 §6): `ItemDef.display_id` is the row's, beside the icon
+it already picked. `CreatureDisplay.held` holds each item of the creature's
+`creature_equip_template` row as an item display id, `item1` to `item3` being main hand,
+off hand and ranged. Of several rows the highest `probability` wins and the rest are
+reported (only Mr. Smite has more than one). Equal chances, or an item or display with no
+row, stop the export.
+
+Before the stages run, `main` holds the hand-written `<pack>/items/*.json` to the same
+table (`check_authored_items`): a `display_id` must have a row and `icon` must be that
+row's, so `just export-check` catches a name no client file has. A consumable, never worn,
+has no display id and needs only a known icon.
+
 A stage adds its files to the `Plan` in `build_plan`:
 
 | Stage | Writes |
@@ -72,7 +84,7 @@ field for (mana, health, resistances, `block`, a damage school other than physic
 on-equip spells `equip_spell_stats.json` does not map, and use and on-hit spells, which
 are not exported, set membership and carry limits (`set_id`, `max_count`), and for loot: quest rows, conditions the sim does not apply, chances raised to 1 bp, groups made explicit, references dropped and tables pruned. An item with a listed spell ships without its effect unless
 `overrides/` authors an `on_equip_aura`. For each kit creature it also lists alternate
-displays and `equipment_id`, pickpocket and skinning tables, spell lists, auras and
+displays and equipment rows other than the one taken, pickpocket and skinning tables, spell lists, auras and
 scripts (kits author abilities), and resistances and immunities. Its head gives the
 rows read, the items per file and each list's count. A column with no meaning for the
 game (`bonding`, `material`, `sheath`, a creature's speeds) is not listed.

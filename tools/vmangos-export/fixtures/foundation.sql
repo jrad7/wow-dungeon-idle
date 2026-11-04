@@ -197,6 +197,19 @@ INSERT INTO `item_template` VALUES (7230,0,2,5,'Smite\'s Mighty Hammer',19610,3,
 -- twice, one unmapped, a mapped one on use (no effect) and one on hit.
 INSERT INTO `item_template` VALUES (2879,0,4,0,'Antipodean Rod',13109,3,15605,3121,23,-1,-1,22,17,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1600,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7686,1,7700,1,0,0,0,0,0,0,0,0),(6461,0,4,1,'Slime-encrusted Pads',11946,3,5954,1190,3,-1,-1,27,22,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,34,0,0,0,0,0,0,18764,1,0,0,0,0,0,0,0,0,0,0),(12998,0,4,1,'Magician\'s Mantle',28651,3,5103,1020,3,-1,-1,25,20,1,0,5,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32,0,0,0,0,0,0,9395,1,0,0,0,0,0,0,0,0,0,0),(40062,0,4,1,'Fixture Equip Cloak',1,2,1000,250,16,-1,-1,10,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,90001,1,90002,1,90003,1,18764,1,9395,1,0,0),(40063,0,4,1,'Fixture Spell Mix',1,2,1000,250,16,-1,-1,10,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9395,1,7517,1,9395,0,18381,2,9395,1,0,0);
 
+CREATE TABLE `creature_equip_template` (
+  `entry` mediumint(8) unsigned NOT NULL DEFAULT '0',
+  `probability` mediumint(8) unsigned NOT NULL DEFAULT '1',
+  `item1` mediumint(8) unsigned NOT NULL DEFAULT '0',
+  `item2` mediumint(8) unsigned NOT NULL DEFAULT '0',
+  `item3` mediumint(8) unsigned NOT NULL DEFAULT '0',
+  `patch_min` tinyint(3) unsigned NOT NULL DEFAULT '0',
+  `patch_max` tinyint(3) unsigned NOT NULL DEFAULT '10'
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- Oggleflint's 11517: the weighted row, one the highest chance beats, and one gone by patch 10.
+INSERT INTO `creature_equip_template` VALUES (11517,2,14145,7230,0,0,10),(11517,0,40001,0,0,0,10),(11517,9,40002,0,0,0,9);
+
 CREATE TABLE `item_display_info` (
   `ID` int(10) unsigned NOT NULL,
   `icon` varchar(255) NOT NULL DEFAULT ''
