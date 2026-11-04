@@ -55,7 +55,7 @@ Both worked first time on the RTX 4080 with hand-picked ids (`just spike-win --w
 
 | Left to do | Cost |
 |---|---|
-| Item display ids through the exporter, and `UnitSpawn.visual` (already on 3.5.2's list) | Phase 4's own task; nothing on screen shows gear until then |
+| Item display ids through the exporter, and `UnitSpawn.visual` | Phase 4's own task; nothing on screen shows gear until then |
 | Back, off-hand, shield, ranged, ammo; a shield's and bow's attachments | About 100 lines in `gear.rs`. A cloak has no column in `NpcAppearance`, so about 50 more |
 | Changing gear without a new body | About 150: tearing down parts and riders. Respawning is cheap, so maybe never |
 | Sheathing, item glows, enchant trails | Sheathing about 100; glows and trails are optional for v1, and `benilla-app`'s are large |

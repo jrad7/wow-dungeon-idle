@@ -11,8 +11,7 @@ way. `tile` holds `[PRES-011]`'s letter tiles as plain pixels, shared by the stu
 renderer's stand-in for a missing icon (`[PRES-013]`).
 
 - **Specs:** 01 §4.3 (`[ARCH-030]`), 10 §3.3 and §4 (`[PRES-010]`, `[PRES-013]`),
-  12 §3.8, ADR-0006. Spec 10's change log (task 3.1.1) lists how the port differs
-  from the §3.3 sketch.
+  12 §3.8, ADR-0006, ADR-0046. Spec 10 §3.3 states this port's signatures.
 - **Depends on:** nothing, in the workspace or outside it, by default. The `path-json`
   feature adds `serde` and `serde_json` for `DungeonPath::parse`, which reads a
   `dungeons/<d>/path.json` (spec 10 §4).

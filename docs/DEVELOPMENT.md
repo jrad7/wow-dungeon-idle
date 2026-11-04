@@ -191,10 +191,12 @@ document the extension point in the spec.
 
 ## 8. Phases and what is in scope
 
-Build order is `planning/PROJECT_PLAN.md §9`. Phase 1 scope is only
-`idle-content`, `idle-sim`, `idle-headless`, and `content/base`. Do not
-start `idle-app` work before Phase 4 unless the task says so; the stub
-renderer and the port are Phase 3/4.
+Build order is `planning/PROJECT_PLAN.md §9`. Phase 1's scope was only
+`idle-content`, `idle-sim`, `idle-headless`, and `content/base`. Phase 3 built
+the port, a minimal stub and the wenilla adapter, and its verdict is Go: the
+renderer is wenilla's engine through our fork (`planning/adr/0046`). Do not
+start `idle-app` work before Phase 4 unless the task says so. What Phase 4 needs
+first is listed in `planning/backlog/phase-3.md`.
 
 ## 9. Hand-off checklist for things an agent cannot verify
 
@@ -224,8 +226,9 @@ Put this in the PR/commit notes when relevant:
   pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev`.
   Also a C compiler, and Mesa's Vulkan drivers to render, both already on this host.
 - wenilla: a clone of our fork at `~/wow-dungeon-idle/wenilla`, branch `idle`,
-  outside this repo. Its pin, patches and upstream merges are in
-  `crates/idle-render-wenilla/WENILLA.md`.
+  outside this repo. Its pin, patches, upstream merges and measured build times are in
+  `crates/idle-render-wenilla/WENILLA.md`. Allow about 15 GB of `target/` for `just check`,
+  and more once `just check-wenilla` and the engine's own builds have run.
 - GPU: a Linux build inside WSL renders on the CPU (`llvmpipe`). A Windows build,
   cross-compiled with `cargo xwin` and started from WSL, reaches the RTX 4080, also
   from a background job (task 3.0.2; recipe in

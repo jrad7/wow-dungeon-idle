@@ -1,8 +1,7 @@
 //! The renderer port: traits and plain data types the app uses to request 3D
 //! work, with no implementation and no Bevy types in its signatures.
 //!
-//! Implements spec 01 §4.3, spec 10 §3.3 and §4, and ADR-0006; spec 10's change
-//! log (task 3.1.1) says where this differs from the §3.3 sketch.
+//! Implements spec 01 §4.3, spec 10 §3.3 and §4, and ADR-0006.
 //! Tags: ARCH-030, PRES-010, PRES-013.
 //!
 //! # Units
