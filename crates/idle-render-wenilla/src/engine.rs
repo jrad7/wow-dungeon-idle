@@ -44,7 +44,7 @@ const NO_CLIENT: &str = "DBFilesClient/Map.dbc";
 /// The shape assumed until the camera has a viewport to measure.
 const OPENING_ASPECT: f32 = 16.0 / 9.0;
 
-/// The canvas `web/index.html` gives the app.
+/// The canvas `web/boot.js` gives the app.
 #[cfg(target_arch = "wasm32")]
 const CANVAS: &str = "#idle";
 

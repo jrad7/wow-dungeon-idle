@@ -224,7 +224,7 @@ How to read them:
 
 ## In a browser (task 3.4.1)
 
-`just web-spike` builds `target/web-spike`, flags as wenilla's `scripts/web-build.sh` sets them, under `release`: wenilla measures its builds there, and ours has no settings of its own. No wasi-sdk was needed (D1), and `just check-wenilla` lints the example for wasm. The flags are the query string (`?dungeon=rfc&walk-secs=20`) and the `spike:` lines go to the console. The canvas is `#idle` (spec 10 §3.11), which `install` sets without a fork carry. How it reads the client's files is below.
+`just web-spike-build` builds `target/web-spike`, flags as wenilla's `scripts/web-build.sh` sets them, under `release`: wenilla measures its builds there, and ours has no settings of its own. No wasi-sdk was needed (D1), and `just check-wenilla` lints the example for wasm. The flags are the query string (`?dungeon=rfc&walk-secs=20`) and the `spike:` lines go to the console. The canvas is `#idle` (spec 10 §3.11), which `install` sets without a fork carry. How it reads the client's files is below.
 
 | | Bytes |
 |---|---|
@@ -259,6 +259,36 @@ To see the console from WSL, a headless Chrome with a profile of its own stays u
 The real interior draws: frames copied from the canvas are in `~/wow-dungeon-idle/spike-shots/web-dm-*.jpg`, outside git. They show the mine, the ship and the 5 v 3 with skinned models, and one small black rectangle at the frame's bottom edge that is not explained yet. Chrome's own `--screenshot` gives a black image of a WebGPU canvas, so it proves nothing either way.
 
 **These are not 3.4.3's frame rates.** The walk's line reads 59.7 to 60.0 fps at 1280x720 in a headless window whose adapter wgpu cannot name. **One long frame needs looking at:** each dungeon has a single frame of 3.6 to 6.2 s (Deadmines 6242 ms, RFC 3648, WC 6221) in the 5 s stats window where the fight begins, about when the 8 models appear. Native's worst there is 22.89 ms. The cause was not traced. Compiling the units' pipelines or fetching their files on the page's one thread are the likely readings, and neither is checked. Every other window after loading stays near 16.67 ms, and each run's first window has a frame of 267 to 419 ms.
+
+## Boot page (task 3.4.3)
+
+`just web-spike` builds the page, links `data/client` beside it and serves it at `http://localhost:8765/` with `python3 -m http.server`, bound to `127.0.0.1`: on this machine's mirrored WSL networking, any wider bind would put the client's files on the LAN. `just web-spike-build` only builds.
+
+`web/boot.js` checks for a secure context, `navigator.gpu` and an adapter, and shows guidance without fetching the wasm if any fails. It creates `#idle`, drives the bar from the wasm's download, then keeps the loader up as "Loading the world" until the scene's first phase past `Loading`, since until then the canvas has nothing to show. The overlay catches console_error_panic_hook's `console.error` (Bevy installs the hook), a page error and an unhandled rejection, and shows the text with the last 12 `spike:` lines. Bevy's ordinary `console.error` logs do not trigger it. There is no `config.json`: the spike's only setting is the query string, and the engine's `/data` is fixed. Spec 10 §3.11's other fields wait for Phase 4.
+
+**Checked by an agent in headless Chrome on Windows, 2026-11-04, at a 2560x1440 canvas, through DevTools.** Each path below ran for real, except that no browser here lacks WebGPU, so those two hid the API before the page loaded:
+
+| Path | Result |
+|---|---|
+| No `navigator.gpu` (hidden) | "This game needs WebGPU" with browser guidance, canvas not created, wasm not fetched |
+| `requestAdapter` gives null (hidden) | Same heading, hardware acceleration and driver guidance, wasm not fetched |
+| `http://idle.test:8765/`, an insecure origin | Same heading, says to use localhost; `navigator.gpu` really is missing there |
+| Wasm gives a 404 | "The game stopped", `./spike_bg.wasm: HTTP 404` |
+| `?panic-secs=6`, a real panic | "The game stopped", file and line, message, stack, last `spike:` lines |
+| Normal run, Deadmines | Bar moves on real bytes ("31 of 54 MiB"), 0 responses at 400 or above, 8 models, `assets_failed` 0 |
+
+| Deadmines, default scene | Fresh profile | Same profile, second load |
+|---|---|---|
+| Wasm fetched and started | 649 ms | 659 ms |
+| First frame | 30.2 s | 2.2 s |
+| Scene up, loader gone | 45.0 s | 3.3 s (spec 10 §3.12 asks < 5 s) |
+| Worst frame as the models appear | 6,227 ms | 116.8 ms |
+| A typical stats window | 60.0 fps | 60.0 fps |
+| Walk, whole phase | 59.4 fps, worst 150.0 ms | 59.6 fps, worst 93.5 ms |
+
+**The long frame 3.4.2 found is a cold-cache cost.** It came back on the fresh profile and was gone on the second load, which also takes startup from 45 s to 3 s. Chrome's caches of files and of compiled shaders both persist in a profile, and which of them accounts for it was not separated. Windows after the fight begins hold 60.0 fps with 8 models at 1440p, so the warm run meets D6's frame rate here, on a headless window. **A first visit is still 45 s of loader and one 6 s freeze**, for Phase 4 and the verdict to weigh; it is not in spec 10 §3.12's targets, which assume a warm cache.
+
+The owner's numbers, from a real window (hand-off 4): *not yet run.*
 
 ## Moving the pin
 

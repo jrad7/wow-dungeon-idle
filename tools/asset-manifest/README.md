@@ -42,7 +42,7 @@ The list comes from what the engine really asks for, since a WMO names its group
 doodads, and a tiled map streams by where the camera goes. After changing what the spike loads:
 
 ```bash
-just web-spike
+just web-spike-build
 just asset-record                  # leave it running
 # open each of these in Chrome or Edge and let the scene reach its fight:
 #   http://localhost:8766/index.html?dungeon=deadmines

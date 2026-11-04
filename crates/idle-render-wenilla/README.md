@@ -22,7 +22,7 @@ camera, and returns a `WenillaRenderer`. `data` is the client's `Data` folder; o
 hit, death and rise on repeat, the same `SpikeScene` as the stub's.
 
 The `webgpu` feature is the browser's backend, and `just web-spike` builds the same example for a
-page with it, flags as a query string. On wasm `install` ignores `data`, since the engine fetches
+page with it and serves that on localhost, flags as a query string. On wasm `install` ignores `data`, since the engine fetches
 client files from `/data` on the page's origin, and binds the canvas `#idle`. See
 [`WENILLA.md`](WENILLA.md), "In a browser".
 

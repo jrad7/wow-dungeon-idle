@@ -233,21 +233,30 @@ owner-checks:
 # The spike for a browser, into target/web-spike: flags as wenilla's scripts/web-build.sh sets them,
 # simd128 and wasm-opt -O3 for frame rate, the name section dropped as half the file. Needs
 # wasm-bindgen-cli at the lock's exact version and binaryen (docs/DEVELOPMENT.md §10).
-web-spike:
+web-spike-build:
     CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS="-C target-feature=+simd128" cargo build --release --target {{wasm_target}} -p idle-render-wenilla --example spike --features webgpu
     wasm-bindgen --target web --no-typescript --remove-name-section --remove-producers-section --out-dir {{web_dist}} target/{{wasm_target}}/release/examples/spike.wasm
     "$HOME/wow-dungeon-idle/binaryen/bin/wasm-opt" -O3 --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue --enable-simd {{web_dist}}/spike_bg.wasm -o {{web_dist}}/spike_bg.wasm.opt
     mv {{web_dist}}/spike_bg.wasm.opt {{web_dist}}/spike_bg.wasm
-    cp web/index.html {{web_dist}}/
+    cp web/index.html web/boot.js {{web_dist}}/
     @just size
+
+# Build the spike and serve it at http://localhost:<port>/ with no server but plain files ([PRES-090]):
+# open it in Chrome or Edge, flags go in the query string. Bound to loopback, since on mirrored WSL
+# networking anything else puts the client's files on the LAN. Stop it with Ctrl-C.
+web-spike port="8765": web-spike-build
+    @test -d data/client || (echo "no data/client: run just asset-export first" >&2; exit 1)
+    @ln -sfn "$(realpath data/client)" {{web_dist}}/data
+    @echo "http://localhost:{{port}}/"
+    python3 -m http.server {{port}} --bind 127.0.0.1 --directory {{web_dist}}
 
 # The client files the browser build fetches, each with its size when the client is here
 # ([ARCH-070]): tools/asset-manifest/README.md.
 asset-manifest:
     cargo run -q --release -p asset-manifest -- list --data "${IDLE_DATA:-{{client_data}}}"
 
-# Add to that list from a browser's requests: run this, then open the page (`just web-spike` built
-# it) on each dungeon. Stop it with Ctrl-C.
+# Add to that list from a browser's requests: run this, then open the page (`just web-spike-build`
+# built it) on each dungeon. Stop it with Ctrl-C.
 asset-record:
     cargo run -q --release -p asset-manifest -- record --data "${IDLE_DATA:-{{client_data}}}" --page {{web_dist}}
 

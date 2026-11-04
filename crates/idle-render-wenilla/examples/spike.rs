@@ -31,6 +31,7 @@
 //! In a browser (`just web-spike`), the flags are the query string without their dashes, so
 //! `?dungeon=rfc&walk-secs=20`, with no percent-decoding since none of their values need it. Every
 //! `spike:` line goes to the console. `--data` means nothing there: the engine fetches from `/data`.
+//! `--panic-secs SECS` panics that long after starting, to check what the page does with a panic.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -185,6 +186,8 @@ struct Options {
     no_vsync: bool,
     /// How often to log a `spike: stats` line; `None` means the default.
     stats_every: Option<f32>,
+    /// `--panic-secs`: panic this long after starting.
+    panic_secs: Option<f32>,
 }
 
 #[derive(Resource, Default)]
@@ -260,6 +263,7 @@ fn options() -> Options {
             "--stats-every" => {
                 options.stats_every = value.parse().ok().filter(|secs| *secs > 0.0);
             }
+            "--panic-secs" => options.panic_secs = value.parse().ok(),
             other => say!("spike: ignoring {other} {value}"),
         }
     }
@@ -362,6 +366,7 @@ fn main() -> AppExit {
         .add_systems(
             Update,
             (
+                panic_when_asked,
                 advance_spike,
                 spawn_also,
                 spawn_grid,
@@ -383,6 +388,16 @@ fn main() -> AppExit {
         exit
     } else {
         AppExit::error()
+    }
+}
+
+/// `--panic-secs`.
+fn panic_when_asked(options: Res<Options>, time: Res<Time<Real>>) {
+    if options
+        .panic_secs
+        .is_some_and(|secs| time.elapsed_secs() >= secs)
+    {
+        panic!("--panic-secs asked for this panic");
     }
 }
 

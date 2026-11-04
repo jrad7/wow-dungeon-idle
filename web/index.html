@@ -2,18 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>wow-dungeon-idle spike</title>
 <link rel="icon" href="data:,">
 <style>
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: #000; color: #ddd; overflow: hidden; font: 16px/1.5 system-ui, sans-serif; }
   canvas { display: block; width: 100%; height: 100%; outline: none; }
+  [hidden] { display: none !important; }
+  #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
+  #bar { width: min(420px, 100%); }
+  #notice { position: fixed; inset: 0; overflow: auto; padding: 32px 16px; background: #000; }
+  #notice h1 { margin: 0 0 16px; font-size: 24px; font-weight: 600; }
+  #notice pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.5 ui-monospace, monospace; }
 </style>
 </head>
 <body>
-<canvas id="idle"></canvas>
-<script type="module">
-  import init from "./spike.js";
-  init();
-</script>
+<div id="loader">
+  <progress id="bar"></progress>
+  <div id="status">Starting</div>
+</div>
+<div id="notice" role="alert" hidden>
+  <h1></h1>
+  <pre></pre>
+</div>
+<noscript>This game needs JavaScript and WebGPU: use a current Chrome or Edge.</noscript>
+<script type="module" src="./boot.js"></script>
 </body>
 </html>
