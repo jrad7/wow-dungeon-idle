@@ -218,7 +218,7 @@ How to read them:
 
 **Linux, `llvmpipe`, 1280x720,** `just spike --walk-secs 20 --check 60`, the CPU doing the GPU's work on 24 threads, for comparison only: 29 fps on the walk, 22 fps in the fight, frame avg 45.30 and p99 56.00, process 1.21 GiB, 0 faults; 8.9 to 9.3 s to `Walking`. A cold build of the example was 5m15s.
 
-**Owner's run on Windows:** not yet. `just spike-win --win 2560x1440` until you close it; each `spike: phase` and `spike: stats` line is the numbers, to go here.
+**Owner's run on Windows,** 2026-11-03, `just spike-win --win 2560x1440` as the hand-off asked, the walk's `spike: phase` line: 3601 frames, 60.0 fps, frame avg 16.67, p50 16.65, p95 18.43, p99 19.87, max 22.76; main 2.08 / 16.83, render 1.89 / 2.96, GPU 0.84 / 1.73; process 0.77 GiB. It matches the agent's walk within a few hundredths of a millisecond on average. The owner sent no fight line, and says it looks OK overall.
 
 ## Moving the pin
 
