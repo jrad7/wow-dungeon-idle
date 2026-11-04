@@ -21,12 +21,12 @@
         "face": 12,
         "hair_style": 12,
         "hair_color": 10,
-        "facial_feature": 9
+        "facial_feature": 7
       },
       "display": {
         "race_id": 1
       },
-      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
     },
     {
       "id": "race:dwarf",
@@ -47,12 +47,12 @@
         "face": 10,
         "hair_style": 11,
         "hair_color": 10,
-        "facial_feature": 11
+        "facial_feature": 6
       },
       "display": {
         "race_id": 3
       },
-      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
     },
     {
       "id": "race:night_elf",
@@ -78,7 +78,7 @@
       "display": {
         "race_id": 4
       },
-      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
     },
     {
       "id": "race:gnome",
@@ -98,12 +98,12 @@
         "face": 7,
         "hair_style": 7,
         "hair_color": 9,
-        "facial_feature": 8
+        "facial_feature": 7
       },
       "display": {
         "race_id": 7
       },
-      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
     },
     {
       "id": "race:orc",
@@ -129,7 +129,7 @@
       "display": {
         "race_id": 2
       },
-      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
     },
     {
       "id": "race:undead",
@@ -150,12 +150,12 @@
         "face": 10,
         "hair_style": 10,
         "hair_color": 10,
-        "facial_feature": 17
+        "facial_feature": 8
       },
       "display": {
         "race_id": 5
       },
-      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
     },
     {
       "id": "race:tauren",
@@ -171,16 +171,16 @@
       "names": "names:tauren",
       "appearance_ranges": {
         "gender": 2,
-        "skin": 19,
-        "face": 5,
-        "hair_style": 8,
+        "skin": 11,
+        "face": 4,
+        "hair_style": 7,
         "hair_color": 3,
-        "facial_feature": 7
+        "facial_feature": 5
       },
       "display": {
         "race_id": 6
       },
-      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
     },
     {
       "id": "race:troll",
@@ -200,14 +200,14 @@
         "gender": 2,
         "skin": 6,
         "face": 5,
-        "hair_style": 6,
+        "hair_style": 5,
         "hair_color": 10,
         "facial_feature": 6
       },
       "display": {
         "race_id": 8
       },
-      "notes": "allowed_classes lists only the classes authored so far (task 1.10.1 adds the rest); appearance ranges are placeholders until the Phase 2 CharSections export."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
     }
   ]
 }

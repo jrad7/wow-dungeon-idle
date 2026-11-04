@@ -6,7 +6,11 @@ use std::collections::BTreeSet;
 use std::io::Cursor;
 use std::path::PathBuf;
 
-use benilla_formats::{Chain, WdtFile, WdtReader, WowVersion};
+use benilla_formats::{
+    Chain, CharCreateCatalog, CharSections, CharacterGeosets, DialRanges, EquipGeosets, WdtFile,
+    WdtReader, WowVersion,
+};
+use benilla_units::CharacterDials;
 use idle_render::AnimationId;
 
 fn client() -> Chain {
@@ -523,4 +527,131 @@ fn walks_between_bosses() {
     });
     let names: Vec<_> = best.1.iter().map(|i| WC_ORDER[*i].0).collect();
     println!("wc: shortest order {:.0} yards, {names:?}", best.0);
+}
+
+const RACES: &str = include_str!("../../../content/base/races.json");
+
+/// One `races.json` entry's `display.race_id` and its ranges, without the gender.
+fn content_ranges(race: &serde_json::Value) -> (u8, DialRanges) {
+    let count = |field: &str| {
+        let value = race["appearance_ranges"][field].as_u64().expect(field);
+        u8::try_from(value).expect("u8")
+    };
+    assert_eq!(count("gender"), 2);
+    let id = race["display"]["race_id"].as_u64().expect("race_id");
+    (
+        u8::try_from(id).expect("u8"),
+        DialRanges {
+            skin: count("skin"),
+            face: count("face"),
+            hair_style: count("hair_style"),
+            hair_color: count("hair_color"),
+            facial_hair: count("facial_feature"),
+        },
+    )
+}
+
+// [V1-008] Spec 07 §3.4, §4.2: `appearance_ranges` is per race, the client's per race and gender, so
+// each count is the smaller of the two genders', and none is 0.
+#[test]
+#[ignore = "owner: needs a 1.12.1 client's Data folder in IDLE_DATA"]
+fn every_races_ranges_are_the_clients_for_both_genders() {
+    let mut chain = client();
+    let create = CharCreateCatalog::load(&mut chain).expect("the create tables");
+    let file: serde_json::Value = serde_json::from_str(RACES).expect("races.json");
+    let races = file["items"].as_array().expect("items");
+    assert_eq!(races.len(), 8);
+    for entry in races {
+        let (race, ours) = content_ranges(entry);
+        let male = create.ranges(race, 0).expect("the male's ranges");
+        let female = create.ranges(race, 1).expect("the female's ranges");
+        let both = DialRanges {
+            skin: male.skin.min(female.skin),
+            face: male.face.min(female.face),
+            hair_style: male.hair_style.min(female.hair_style),
+            hair_color: male.hair_color.min(female.hair_color),
+            facial_hair: male.facial_hair.min(female.facial_hair),
+        };
+        assert_eq!(ours, both, "race {race}: male {male:?}, female {female:?}");
+    }
+}
+
+// [PRES-031] [V1-008] Spec 02 §8, 07 §3.4: every value in range builds a body for either gender, as
+// `benilla-units` builds one for the adapter. The coupled dials (face on skin, hair style and facial
+// hair on hair colour) are walked as pairs, with the other dials at 0. A face or skin that fell off
+// the client's table would composite to the same atlas as another, so those must all differ.
+#[test]
+#[ignore = "owner: needs a 1.12.1 client's Data folder in IDLE_DATA"]
+fn every_value_in_range_builds_a_body() {
+    let mut chain = client();
+    let creatures = benilla_formats::load_creature_catalog(&mut chain).expect("creatures");
+    let create = CharCreateCatalog::load(&mut chain).expect("the create tables");
+    let sections = CharSections::load(&mut chain).expect("CharSections.dbc");
+    let geosets = CharacterGeosets::load(&mut chain).expect("the geoset tables");
+    let file: serde_json::Value = serde_json::from_str(RACES).expect("races.json");
+    let mut bodies = 0_u32;
+    for entry in file["items"].as_array().expect("items") {
+        let (race, r) = content_ranges(entry);
+        for sex in 0..2_u8 {
+            let mut atlas = |skin, face, facial, style, color| {
+                let plan = sections
+                    .composite_plan(
+                        race, sex, skin, face, facial, style, color, [None; 8], None, false,
+                    )
+                    .unwrap_or_else(|| panic!("race {race} sex {sex}: no skin {skin}"));
+                let atlas = plan
+                    .run(|path| benilla_formats::read_texture_mip_chain(&mut chain, path))
+                    .expect("a composite");
+                bodies += 1;
+                atlas.into_rgba8().mips.swap_remove(0)
+            };
+            let mut seen = BTreeSet::new();
+            for skin in 0..r.skin {
+                for face in 0..r.face {
+                    let image = atlas(skin, face, 0, 0, 0);
+                    assert!(
+                        seen.insert(image),
+                        "race {race} sex {sex}: skin {skin} face {face} repeats another's atlas"
+                    );
+                }
+            }
+            for color in 0..r.hair_color {
+                for style in 0..r.hair_style {
+                    atlas(0, 0, 0, style, color);
+                    assert!(
+                        sections
+                            .hair_mesh_texture(race, sex, style, color)
+                            .is_some(),
+                        "race {race} sex {sex}: no hair sheet for style {style} colour {color}"
+                    );
+                }
+                for facial in 0..r.facial_hair {
+                    atlas(0, 0, facial, 0, color);
+                }
+            }
+            for style in 0..r.hair_style {
+                for facial in 0..r.facial_hair {
+                    let dials = CharacterDials {
+                        race,
+                        sex,
+                        hair_style: style,
+                        facial_hair: facial,
+                        ..CharacterDials::default()
+                    };
+                    let look = benilla_units::character_look(
+                        &creatures,
+                        &create,
+                        dials,
+                        &benilla_units::Worn::default(),
+                    )
+                    .expect("a look");
+                    assert!(benilla_units::is_character_model(&look.model_path));
+                    let visible =
+                        geosets.visible_geosets(race, sex, style, facial, &EquipGeosets::default());
+                    assert!((0..1700).any(|id| visible.contains(&id)), "no geosets");
+                }
+            }
+        }
+    }
+    println!("{bodies} bodies composited");
 }
