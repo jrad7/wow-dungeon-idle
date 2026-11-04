@@ -21,6 +21,11 @@ camera, and returns a `WenillaRenderer`. `data` is the client's `Data` folder; o
 `just spike-win` run the Phase 3 scene (`examples/spike.rs`): walk, cut to staging, 5 v 3, then attack,
 hit, death and rise on repeat, the same `SpikeScene` as the stub's.
 
+The `webgpu` feature is the browser's backend, and `just web-spike` builds the same example for a
+page with it, flags as a query string. On wasm `install` ignores `data`, since the engine fetches
+client files from `/data` on the page's origin, and binds the canvas `#idle`. See
+[`WENILLA.md`](WENILLA.md), "In a browser".
+
 `FrameStatsPlugin` adds the frame timing that the example logs (`FrameSample`, `FrameWindow`, `Spread`,
 `gpu_spans`, task 3.2.7). It is outside the port and nothing plays differently because of it. The
 numbers are in [`WENILLA.md`](WENILLA.md), "Frame times".

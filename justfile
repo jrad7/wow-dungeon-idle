@@ -12,6 +12,7 @@ sim_crates := "-p idle-content -p idle-sim"
 # `just check` stays free of the engine; `just check-wenilla` covers the adapter (Phase 3 D3).
 wenilla_free := "--workspace --exclude idle-render-wenilla"
 wasm_target := "wasm32-unknown-unknown"
+web_dist := "target/web-spike"
 # The 1.12.1 client on the owner's machine (Phase 3's prereq); set IDLE_DATA to use another.
 client_data := "/mnt/h/WOW-IDLE/Data"
 vmangos_dump := "data/vmangos/mysql-dump/mangos.sql"
@@ -47,6 +48,8 @@ clippy:
 check-wenilla:
     cargo clippy -p idle-render-wenilla --all-targets -- -D warnings
     cargo test -p idle-render-wenilla -p benilla-units
+    cargo test -p idle-render-wenilla --example spike
+    cargo clippy --target {{wasm_target}} -p idle-render-wenilla --example spike --features webgpu -- -D warnings
 
 # Prove the sim/content lint fences fire ([ARCH-020]-[ARCH-022], [ARCH-060],
 # [ARCH-061]): every probe in tests/lint-fence/ is linted inside a throwaway
@@ -227,8 +230,21 @@ spike-stub *args:
 owner-checks:
     cargo test --workspace -- --ignored --list 2>/dev/null | grep -i owner || echo "no owner-only tests"
 
+# The spike for a browser, into target/web-spike: flags as wenilla's scripts/web-build.sh sets them,
+# simd128 and wasm-opt -O3 for frame rate, the name section dropped as half the file. Needs
+# wasm-bindgen-cli at the lock's exact version and binaryen (docs/DEVELOPMENT.md §10).
+web-spike:
+    CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS="-C target-feature=+simd128" cargo build --release --target {{wasm_target}} -p idle-render-wenilla --example spike --features webgpu
+    wasm-bindgen --target web --no-typescript --remove-name-section --remove-producers-section --out-dir {{web_dist}} target/{{wasm_target}}/release/examples/spike.wasm
+    "$HOME/wow-dungeon-idle/binaryen/bin/wasm-opt" -O3 --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue --enable-simd {{web_dist}}/spike_bg.wasm -o {{web_dist}}/spike_bg.wasm.opt
+    mv {{web_dist}}/spike_bg.wasm.opt {{web_dist}}/spike_bg.wasm
+    cp web/index.html {{web_dist}}/
+    @just size
+
+# What `just web-spike` built, in bytes.
 size:
-    @just _pending "Phase 4 (wasm bundle sizes)"
+    @wc -c {{web_dist}}/spike_bg.wasm {{web_dist}}/spike.js
+    @echo "spike_bg.wasm, gzip -6: $(gzip -6 -c {{web_dist}}/spike_bg.wasm | wc -c)"
 
 dev:
     @just _pending "Phase 4 (native idle-app on stub renderer)"

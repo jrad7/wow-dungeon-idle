@@ -17,6 +17,7 @@ use benilla_world::view::{
     CAM_FAR, FovZoom, MsaaSetting, NEARCLIP_DEFAULT, WorldCamera, world_fovy,
 };
 use benilla_world::world_map::CurrentMap;
+use bevy::app::PluginGroupBuilder;
 use bevy::asset::LoadState;
 use bevy::camera::{PerspectiveProjection, Projection};
 use bevy::core_pipeline::tonemapping::Tonemapping;
@@ -43,13 +44,17 @@ const NO_CLIENT: &str = "DBFilesClient/Map.dbc";
 /// The shape assumed until the camera has a viewport to measure.
 const OPENING_ASPECT: f32 = 16.0 / 9.0;
 
+/// The canvas `web/index.html` gives the app.
+#[cfg(target_arch = "wasm32")]
+const CANVAS: &str = "#idle";
+
 /// Adds the engine and our camera to `app`, which must have no plugins yet: the client's asset
 /// source has to exist before Bevy's `AssetPlugin` builds. `data` is the client's `Data` folder; with
 /// none, or one that will not open, every interior degrades to the stub floor (`[PRES-013]`).
 pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaRenderer {
     // [PRES-012] Our configuration, not the engine's `WOW_*` variables.
     benilla_formats::set_data_dir(data.clone());
-    if let Some(dir) = data.filter(|dir| dir.is_dir())
+    if let Some(dir) = client_folder(data)
         && let Err(error) = benilla_assets::register_mpq_source(app, &dir)
     {
         eprintln!(
@@ -58,7 +63,7 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
         );
     }
 
-    app.add_plugins(benilla_world::boot::tuned_default_plugins(window))
+    app.add_plugins(default_plugins(window))
         .add_plugins(benilla_world::thread_qos::ThreadQosPlugin)
         .add_plugins(benilla_world::world_plugins::WorldPlugins)
         .add_plugins(benilla_units::UnitsPlugin);
@@ -93,6 +98,40 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
             ),
         );
     renderer
+}
+
+/// The folder to read the client from, if it can be read at all.
+#[cfg(not(target_arch = "wasm32"))]
+fn client_folder(data: Option<PathBuf>) -> Option<PathBuf> {
+    data.filter(|dir| dir.is_dir())
+}
+
+/// A page has no folders: the engine fetches the client's files from `/data` on the page's own
+/// origin, whatever it is told, and that fetch is where a missing client shows up.
+#[cfg(target_arch = "wasm32")]
+fn client_folder(_data: Option<PathBuf>) -> Option<PathBuf> {
+    benilla_formats::wow_data()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn default_plugins(window: Window) -> PluginGroupBuilder {
+    benilla_world::boot::tuned_default_plugins(window)
+}
+
+/// The engine binds its own page's canvas, `#benilla`. Ours is `#idle` (spec 10 §3.11), and setting
+/// the plugin again keeps that out of the fork.
+#[cfg(target_arch = "wasm32")]
+fn default_plugins(window: Window) -> PluginGroupBuilder {
+    let bound = Window {
+        canvas: Some(CANVAS.to_owned()),
+        fit_canvas_to_parent: true,
+        prevent_default_event_handling: true,
+        ..window.clone()
+    };
+    benilla_world::boot::tuned_default_plugins(window).set(WindowPlugin {
+        primary_window: Some(bound),
+        ..default()
+    })
 }
 
 #[derive(Resource)]

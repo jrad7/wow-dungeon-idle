@@ -221,6 +221,28 @@ How to read them:
 
 **Owner's run on Windows,** 2026-11-03, `just spike-win --win 2560x1440` as the hand-off asked, the walk's `spike: phase` line: 3601 frames, 60.0 fps, frame avg 16.67, p50 16.65, p95 18.43, p99 19.87, max 22.76; main 2.08 / 16.83, render 1.89 / 2.96, GPU 0.84 / 1.73; process 0.77 GiB. It matches the agent's walk within a few hundredths of a millisecond on average. The owner sent no fight line, and says it looks OK overall.
 
+## In a browser (task 3.4.1)
+
+`just web-spike` builds `target/web-spike`, flags as wenilla's `scripts/web-build.sh` sets them, under `release`: wenilla measures its builds there, and ours has no settings of its own. No wasi-sdk was needed (D1), and `just check-wenilla` lints the example for wasm. The flags are the query string (`?dungeon=rfc&walk-secs=20`) and the `spike:` lines go to the console. The canvas is `#idle` (spec 10 §3.11), which `install` sets without a fork carry. Reading the page's data is 3.4.2's work.
+
+| | Bytes |
+|---|---|
+| `spike_bg.wasm`, after `wasm-opt -O3` | 56,749,156 (54.1 MiB) |
+| The same, `gzip -6` | 14,755,457 (14.1 MiB) |
+| `spike.js` | 158,937 |
+
+The cold build, in a fresh worktree's `target/`, was 2m35s.
+
+**Started in Chrome on Windows, headless, 2026-11-04,** from `python3 -m http.server`, with no client files: the WebGPU adapter comes up, each read of a client file gets a 404, `Map.dbc` failing gives the stub floor as `[PRES-013]` asks, and the scene walks and reaches `Fighting` with no panic, then runs on for 50 s. **That says the program runs, not how fast the game will:** the 60.0 fps it logged draws no interior and no real models. The frame rate that counts is 3.4.3's. The log's `main` and `render` now share the page's one thread, the GPU and memory columns read `n/a`, as `stats.rs` says, and Bevy warns once that system information is not supported there. wgpu in the browser reports no adapter name, so `diagnostics` reads ` (BrowserWebGpu)`.
+
+To see the console from WSL, a headless Chrome with a profile of its own stays up and runs in real time so long as it has `--remote-debugging-port=0`; `--screenshot` and `--virtual-time-budget` end it after a few frames. It does not exit by itself, so end it with `taskkill.exe /PID <first number in its log> /T /F`:
+
+```bash
+"/mnt/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --enable-unsafe-webgpu \
+    --no-first-run --remote-debugging-port=0 --user-data-dir='C:\Windows\Temp\idle-spike-chrome' \
+    --enable-logging=stderr --v=0 --window-size=1280,720 'http://localhost:8765/index.html?walk-secs=5'
+```
+
 ## Moving the pin
 
 A pin move is one commit in each repository, within one task:

@@ -5,6 +5,10 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+[features]
+# The browser's render backend: `just web-spike` turns it on. The world needs WebGPU (WENILLA.md).
+webgpu = ["benilla-world/webgpu"]
+
 [dependencies]
 benilla-assets.workspace = true
 benilla-formats.workspace = true
@@ -16,3 +20,7 @@ idle-render.workspace = true
 [dev-dependencies]
 idle-render = { workspace = true, features = ["spike-scene"] }
 serde_json = "1"
+
+# The spike's query string and console, in a page. Already in the graph through Bevy.
+[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+web-sys = { version = "0.3", features = ["console", "Location", "Window"] }

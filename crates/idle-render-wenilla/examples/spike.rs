@@ -27,6 +27,10 @@
 //! It always logs a `spike: stats` line every few seconds and a `spike: phase` line as each phase of
 //! the scene ends or the run does: frame time, each thread's busy time, GPU time, memory and the model
 //! count (`stats.rs` says what each means), and the phase line's `gpu passes` says where the GPU's went.
+//!
+//! In a browser (`just web-spike`), the flags are the query string without their dashes, so
+//! `?dungeon=rfc&walk-secs=20`, with no percent-decoding since none of their values need it. Every
+//! `spike:` line goes to the console. `--data` means nothing there: the engine fetches from `/data`.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -97,12 +101,50 @@ const PROBE_CLASSES: [&str; 10] = [
 ];
 const PROBE_ICON_PIXELS: f32 = 48.0;
 
+/// A `spike:` line, where someone can read it: stdout goes nowhere in a browser.
+#[cfg(not(target_arch = "wasm32"))]
+macro_rules! say {
+    ($($line:tt)*) => { println!($($line)*) };
+}
+#[cfg(target_arch = "wasm32")]
+macro_rules! say {
+    ($($line:tt)*) => { web_sys::console::log_1(&format!($($line)*).into()) };
+}
+
+/// The flags and their values, in the order given.
+#[cfg(not(target_arch = "wasm32"))]
+fn flags() -> Vec<String> {
+    std::env::args().skip(1).collect()
+}
+
+/// The query string as the same flags.
+#[cfg(target_arch = "wasm32")]
+fn flags() -> Vec<String> {
+    let query = web_sys::window()
+        .and_then(|window| window.location().search().ok())
+        .unwrap_or_default();
+    query_flags(&query)
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+fn query_flags(query: &str) -> Vec<String> {
+    query
+        .trim_start_matches('?')
+        .split('&')
+        .filter(|pair| !pair.is_empty())
+        .flat_map(|pair| {
+            let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
+            [format!("--{name}"), value.to_owned()]
+        })
+        .collect()
+}
+
 /// Every distinct fault `--check` saw. A `static` because Bevy's error handler cannot capture.
 static FAULTS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
 fn record_fault(error: BevyError, context: ErrorContext) {
     let entry = format!("{} `{}`: {error}", context.kind(), context.name());
-    println!("spike: fault {entry}");
+    say!("spike: fault {entry}");
     FAULTS
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
@@ -189,7 +231,7 @@ fn options() -> Options {
         data: std::env::var_os("IDLE_DATA").map(PathBuf::from),
         ..Options::default()
     };
-    let mut args = std::env::args().skip(1);
+    let mut args = flags().into_iter();
     while let Some(flag) = args.next() {
         let value = args.next().unwrap_or_default();
         match flag.as_str() {
@@ -218,7 +260,7 @@ fn options() -> Options {
             "--stats-every" => {
                 options.stats_every = value.parse().ok().filter(|secs| *secs > 0.0);
             }
-            other => println!("spike: ignoring {other} {value}"),
+            other => say!("spike: ignoring {other} {value}"),
         }
     }
     options
@@ -231,7 +273,7 @@ impl Options {
             return SceneSetup::deadmines();
         };
         SceneSetup::named(name).unwrap_or_else(|| {
-            println!("spike: no dungeon {name}, so Deadmines");
+            say!("spike: no dungeon {name}, so Deadmines");
             SceneSetup::deadmines()
         })
     }
@@ -262,7 +304,7 @@ fn log_bones(spike: &Spike, every: f32, now: f32, progress: &mut Progress) {
         let reach = (hand[0] - feet[0]).hypot(hand[1] - feet[1]);
         line.push_str(&format!(" {:5.2}/{:4.2}", head[2] - feet[2], reach));
     }
-    println!("{line}");
+    say!("{line}");
 }
 
 fn numbered(path: &Path, n: u32) -> PathBuf {
@@ -273,8 +315,8 @@ fn numbered(path: &Path, n: u32) -> PathBuf {
 
 fn main() -> AppExit {
     let options = options();
-    if options.data.is_none() {
-        println!("spike: no client folder given, so a stub floor; pass --data or set IDLE_DATA");
+    if options.data.is_none() && cfg!(not(target_arch = "wasm32")) {
+        say!("spike: no client folder given, so a stub floor; pass --data or set IDLE_DATA");
     }
     let mut app = App::new();
     let checking = options.check.is_some();
@@ -303,7 +345,7 @@ fn main() -> AppExit {
             .iter()
             .filter(|point| point.camera.is_some())
             .count();
-        println!("spike: chase camera only, dropping {authored} authored cameras on this walk");
+        say!("spike: chase camera only, dropping {authored} authored cameras on this walk");
         for point in &mut setup.path {
             point.camera = None;
         }
@@ -331,11 +373,12 @@ fn main() -> AppExit {
                 .before(WorldStage::Input),
         )
         .run();
+    // In a page `run` returns at once and the app goes on, so `finish` is what reports a check; a
+    // page has no exit code anyway, and there `FAULTS` is still empty here.
     if !checking {
         return exit;
     }
     let faults = FAULTS.lock().unwrap_or_else(PoisonError::into_inner);
-    println!("spike: check found {} fault(s)", faults.len());
     if faults.is_empty() {
         exit
     } else {
@@ -430,7 +473,7 @@ fn spawn_grid(
     if !progress.grid_reported && now >= at + report_after {
         progress.grid_reported = true;
         let diagnostics = spike.renderer.diagnostics();
-        println!(
+        say!(
             "spike: grid {} of 16 failed after {report_after}s, {diagnostics:?}",
             diagnostics.assets_failed - failed_before
         );
@@ -511,7 +554,7 @@ fn run_probe(
         for aura in std::mem::take(&mut probe.auras) {
             renderer.stop_fx(aura);
         }
-        println!(
+        say!(
             "spike: probe {} failed after {report_after}s, {} missiles, {during:?}",
             during.assets_failed - failed_before,
             probe.shots,
@@ -539,7 +582,7 @@ fn draw_probe_icons(
         return;
     };
     probe.icons_drawn = true;
-    println!("spike: probe's {} images landed", ready.len());
+    say!("spike: probe's {} images landed", ready.len());
     let row = commands
         .spawn(Node {
             position_type: PositionType::Absolute,
@@ -573,7 +616,7 @@ fn log_phase_stats(spike: &Spike, store: &DiagnosticsStore, progress: &Progress)
         return;
     };
     let models = spike.renderer.diagnostics().models;
-    println!(
+    say!(
         "spike: phase {phase:?} {}, {models} models",
         progress.phase_stats.line()
     );
@@ -581,7 +624,7 @@ fn log_phase_stats(spike: &Spike, store: &DiagnosticsStore, progress: &Progress)
         .iter()
         .map(|(name, ms)| format!("{name} {ms:.2}"))
         .collect();
-    println!("spike: gpu passes (ms) {}", passes.join(", "));
+    say!("spike: gpu passes (ms) {}", passes.join(", "));
 }
 
 /// Every few seconds, one `spike: stats` line.
@@ -598,7 +641,7 @@ fn log_stats(
         return;
     }
     let diagnostics = spike.renderer.diagnostics();
-    println!(
+    say!(
         "spike: stats {now:6.1}s {}, {} models {} fx {} failed",
         progress.stats.line(),
         diagnostics.models,
@@ -629,7 +672,7 @@ fn finish(
         log_phase_stats(&spike, &store, &progress);
         progress.phase_stats = FrameWindow::default();
         progress.phase = Some(phase);
-        println!(
+        say!(
             "spike: {phase:?} at {now:.1}s, frame {}, {:?}",
             progress.frame,
             spike.renderer.diagnostics()
@@ -675,6 +718,34 @@ fn finish(
     let check_done = options.check.is_some_and(|secs| now >= secs);
     if shot_done || frames_done || check_done {
         log_phase_stats(&spike, &store, &progress);
+        if options.check.is_some() {
+            let faults = FAULTS.lock().unwrap_or_else(PoisonError::into_inner);
+            say!("spike: check found {} fault(s)", faults.len());
+        }
         exit.write(AppExit::Success);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // A query string reads as the flags a command line would give.
+    #[test]
+    fn a_query_string_reads_as_flags() {
+        assert_eq!(
+            query_flags("?dungeon=rfc&walk-secs=20&also=2029,1084"),
+            [
+                "--dungeon",
+                "rfc",
+                "--walk-secs",
+                "20",
+                "--also",
+                "2029,1084"
+            ]
+        );
+        assert!(query_flags("").is_empty());
+        assert!(query_flags("?").is_empty());
+        assert_eq!(query_flags("?frames"), ["--frames", ""]);
     }
 }

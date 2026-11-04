@@ -215,8 +215,9 @@ Put this in the PR/commit notes when relevant:
   (1.98.1, `rustfmt`, `clippy`, `wasm32-unknown-unknown`, `wasm32-wasip1`);
   rustup installs it on first `cargo` call. `just test-wasm` also needs
   Node ≥ 20 (its WASI runs the determinism test as wasm). Also needed: `cargo install --locked just
-  cargo-deny`. `wasm-bindgen-cli` joins when the browser build starts
-  (Phase 3, task 3.4.1).
+  cargo-deny`. `just web-spike` also needs `cargo install --locked wasm-bindgen-cli
+  --version 0.2.122`, the version in `Cargo.lock` exactly, or the glue it writes is broken,
+  and binaryen's `version_130` release unpacked at `~/wow-dungeon-idle/binaryen`.
 - System packages for the Bevy and wenilla crates (Ubuntu 22.04; `just check`
   needs them since the stub joined it, and `cargo test -p` a sim crate does not):
   `sudo apt-get install -y
