@@ -194,9 +194,12 @@ document the extension point in the spec.
 Build order is `planning/PROJECT_PLAN.md §9`. Phase 1's scope was only
 `idle-content`, `idle-sim`, `idle-headless`, and `content/base`. Phase 3 built
 the port, a minimal stub and the wenilla adapter, and its verdict is Go: the
-renderer is wenilla's engine through our fork (`planning/adr/0046`). Do not
-start `idle-app` work before Phase 4 unless the task says so. What Phase 4 needs
-first is listed in `planning/backlog/phase-3.md`.
+renderer is wenilla's engine through our fork (`planning/adr/0046`). Phase 4
+builds `idle-app` in the order `planning/backlog/phase-4.md` gives, under
+`planning/adr/0047`: first what the sim must tell presentation, then one thin run on
+the stub, then that run on wenilla and in a browser as a gate, and only then the
+screens, saves, real paths, and the rest of gear and spells. Phase 4 includes saves and
+the offline report; Phase 5 is balance, the full playthrough and polish.
 
 ## 9. Hand-off checklist for things an agent cannot verify
 

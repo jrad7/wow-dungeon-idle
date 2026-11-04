@@ -228,7 +228,8 @@ fn usable_default() -> Vec<UsableState> {
     vec![UsableState::Ready]
 }
 
-/// Presentation hints passed through to events unchanged (`[ABIL-033]`).
+/// Presentation hints. The sim never reads them; presentation looks them up by
+/// the ability id on the event (`[ABIL-033]`, ADR-0047).
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq, Default)]
 #[serde(deny_unknown_fields)]
 pub struct AbilityVisual {
