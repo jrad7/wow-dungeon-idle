@@ -39,11 +39,13 @@ const ROW_OFFSET: f32 = 3.0;
 const ROW_SPACING: f32 = 1.5;
 
 /// The wide shot, from the party's side: yards behind the origin, yards above it, and
-/// how high above the origin it looks.
-const WIDE_BACK: f32 = 14.0;
-const WIDE_UP: f32 = 6.0;
+/// how high above the origin it looks. The field of view is the client's at 16:9, 44.1° (the engine's
+/// `world_fovy`): a wider lens from closer in leaves the far row too small against the room, which the
+/// owner saw at 55° (task 3.2.7).
+const WIDE_BACK: f32 = 16.0;
+const WIDE_UP: f32 = 7.0;
 const WIDE_LOOK_UP: f32 = 1.0;
-const WIDE_FOV_DEG: f32 = 55.0;
+const WIDE_FOV_DEG: f32 = 44.0;
 
 /// Beat lengths, from spec 10 §4's `BEAT_PADDING` (`melee`, `death`, `resurrect`).
 const ATTACK_SECS: f32 = 0.8;
@@ -583,9 +585,9 @@ mod tests {
             follow(10_000),
             RenderCall::SetCamera {
                 pose: CameraPose {
-                    pos: [-4.0, 20.0, 36.0],
+                    pos: [-6.0, 20.0, 37.0],
                     look_at: [10.0, 20.0, 31.0],
-                    fov_deg: 55.0,
+                    fov_deg: 44.0,
                 },
                 blend_secs: 0.0,
             },
@@ -798,7 +800,7 @@ mod tests {
         assert_near(poses[0].pos, [10.0, 17.0, 30.0]);
         assert_near(poses[2].pos, [8.5, 14.0, 30.0]);
         assert_near(poses[5].pos, [8.5, 23.0, 30.0]);
-        assert_near(wide_shot(origin).pos, [10.0, 6.0, 36.0]);
+        assert_near(wide_shot(origin).pos, [10.0, 4.0, 37.0]);
     }
 
     // [PRES-031] The default setup is what the roadmap names: 5 mixed characters, 3 Defias.
