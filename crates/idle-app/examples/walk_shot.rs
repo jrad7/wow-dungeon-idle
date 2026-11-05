@@ -1,0 +1,207 @@
+//! The real app on the stub, walking, in one screenshot. `just walk-shot` saves it, which is the stub
+//! screenshot spec 10 §8's owner checklist asks of a change to a scene.
+//!
+//! Flags: `--width W --height H`, `--dungeon ID`, `--shot PATH` (one screenshot, then exits), `--shot-at
+//! SECS` (of the walk, on the clock). It draws to an image with no window at all, which needs an adapter
+//! but no compositor; on WSL that is llvmpipe.
+
+use std::path::PathBuf;
+use std::time::Duration;
+
+use bevy::app::ScheduleRunnerPlugin;
+use bevy::camera::RenderTarget;
+use bevy::prelude::*;
+use bevy::render::render_resource::TextureFormat;
+use bevy::render::view::screenshot::{Screenshot, save_to_disk};
+use bevy::window::ExitCondition;
+use bevy::winit::WinitPlugin;
+use idle_app::render::ActiveRenderer;
+use idle_app::screens::Intent;
+use idle_app::{AppConfig, AppState, GamePlugin, RunState, Session};
+use idle_render_stub::StubRenderer;
+use idle_sim::Command;
+
+/// Frames between asking for the screenshot and exiting, so it reaches the disk.
+const FRAMES_TO_SAVE: u32 = 10;
+
+#[derive(Resource, Clone)]
+struct Options {
+    width: u32,
+    height: u32,
+    dungeon: String,
+    shot: PathBuf,
+    shot_at: f32,
+}
+
+#[derive(Resource)]
+struct Offscreen(Handle<Image>);
+
+#[derive(Resource, Default)]
+struct Progress {
+    frame: u32,
+    walked_secs: f32,
+    asked: Option<u32>,
+}
+
+fn options() -> Options {
+    let mut options = Options {
+        width: 1280,
+        height: 720,
+        dungeon: "dungeon:ragefire_chasm".to_owned(),
+        shot: "target/gallery/walk.png".into(),
+        shot_at: 4.0,
+    };
+    let mut args = std::env::args().skip(1);
+    while let Some(flag) = args.next() {
+        let value = args.next().unwrap_or_default();
+        match flag.as_str() {
+            "--width" => options.width = value.parse().unwrap_or(options.width),
+            "--height" => options.height = value.parse().unwrap_or(options.height),
+            "--dungeon" => options.dungeon = value,
+            "--shot" => options.shot = value.into(),
+            "--shot-at" => options.shot_at = value.parse().unwrap_or(options.shot_at),
+            other => println!("walk_shot: ignoring {other}"),
+        }
+    }
+    options
+}
+
+/// Turns the stub's camera on to an image, since there is no window for it to find.
+fn aim_camera_at_image(
+    mut commands: Commands,
+    options: Res<Options>,
+    mut images: ResMut<Assets<Image>>,
+    camera: Query<Entity, With<Camera3d>>,
+) {
+    let target = images.add(Image::new_target_texture(
+        options.width,
+        options.height,
+        TextureFormat::Rgba8UnormSrgb,
+        None,
+    ));
+    commands.insert_resource(Offscreen(target.clone()));
+    for entity in &camera {
+        commands.entity(entity).insert((
+            RenderTarget::Image(target.clone().into()),
+            IsDefaultUiCamera,
+        ));
+    }
+}
+
+/// As far as a player would go with screens: a hero, the starter trait, and the run.
+fn play(
+    options: Res<Options>,
+    app_state: Res<State<AppState>>,
+    session: Option<Res<Session>>,
+    mut progress: ResMut<Progress>,
+    mut intents: MessageWriter<Intent>,
+) {
+    progress.frame += 1;
+    // One thing every few frames, so each has reached the sim before the next is looked at.
+    if !progress.frame.is_multiple_of(4) {
+        return;
+    }
+    if let Some(choice) = session
+        .as_ref()
+        .and_then(|session| session.pending_choice())
+    {
+        let option = choice.options.iter().position(|option| option.enabled);
+        intents.write(Intent::Issue(Command::ResolveChoice {
+            choice: choice.id,
+            option: option.and_then(|at| u8::try_from(at).ok()).unwrap_or(0),
+            payload: None,
+        }));
+        return;
+    }
+    match app_state.get() {
+        AppState::MainMenu => {
+            intents.write(Intent::NewGame);
+        }
+        AppState::HeroCreation => {
+            let hero = r#"{ "CreateHero": {
+                "name": "Column", "race": "race:orc", "class": "class:warrior",
+                "spec": "spec:warrior.protection",
+                "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+            } }"#;
+            if session.is_some_and(|session| session.snapshot().roster.is_empty()) {
+                intents.write(Intent::Issue(
+                    serde_json::from_str(hero).expect("the command parses"),
+                ));
+            }
+        }
+        AppState::Hub => {
+            let start = format!(
+                r#"{{ "StartRun": {{ "dungeon": "{}", "guild_members": [1], "modifiers": [] }} }}"#,
+                options.dungeon
+            );
+            intents.write(Intent::Issue(
+                serde_json::from_str(&start).expect("the command parses"),
+            ));
+        }
+        AppState::Boot | AppState::Run | AppState::OfflineReport | AppState::FatalError => {}
+    }
+}
+
+fn finish(
+    mut commands: Commands,
+    time: Res<Time<Real>>,
+    options: Res<Options>,
+    run_state: Option<Res<State<RunState>>>,
+    offscreen: Option<Res<Offscreen>>,
+    mut progress: ResMut<Progress>,
+    mut exit: MessageWriter<AppExit>,
+) {
+    if run_state.is_some_and(|state| *state.get() == RunState::Walk) {
+        progress.walked_secs += time.delta_secs();
+        if progress.asked.is_none()
+            && progress.walked_secs >= options.shot_at
+            && let Some(image) = offscreen
+        {
+            commands
+                .spawn(Screenshot::image(image.0.clone()))
+                .observe(save_to_disk(options.shot.clone()));
+            progress.asked = Some(progress.frame);
+        }
+    }
+    if progress
+        .asked
+        .is_some_and(|asked| progress.frame >= asked + FRAMES_TO_SAVE)
+    {
+        exit.write(AppExit::Success);
+    }
+}
+
+fn main() -> AppExit {
+    let options = options();
+    let renderer = StubRenderer::new();
+    let plugin = renderer.plugin();
+    let mut app = App::new();
+    app.add_plugins((
+        DefaultPlugins
+            .build()
+            .set(WindowPlugin {
+                primary_window: None,
+                exit_condition: ExitCondition::DontExit,
+                ..default()
+            })
+            .disable::<WinitPlugin>(),
+        ScheduleRunnerPlugin::run_loop(Duration::from_millis(16)),
+        plugin,
+    ));
+    app.insert_resource(ActiveRenderer(Box::new(renderer)))
+        .insert_resource(options)
+        .init_resource::<Progress>()
+        .add_systems(PostStartup, aim_camera_at_image)
+        .add_systems(Update, (play, finish));
+    app.add_plugins(GamePlugin {
+        config: AppConfig {
+            headless: true,
+            content: Some("content/base".into()),
+            seed: Some(1),
+            ..AppConfig::default()
+        },
+        renderer: std::sync::Mutex::new(None),
+        script: None,
+    });
+    app.run()
+}

@@ -116,6 +116,8 @@ pub struct RecordingRenderer {
     fx: BTreeSet<FxHandle>,
     images: u32,
     assets_failed: u32,
+    /// Interiors never report ready by themselves, for a test of what waits on them.
+    hold_interiors: bool,
 }
 
 impl Default for RecordingRenderer {
@@ -135,6 +137,15 @@ impl RecordingRenderer {
             fx: BTreeSet::new(),
             images: 0,
             assets_failed: 0,
+            hold_interiors: false,
+        }
+    }
+
+    /// `load_interior` stays loading: no `InteriorReady` follows.
+    pub fn holding_interiors() -> Self {
+        Self {
+            hold_interiors: true,
+            ..Self::new()
         }
     }
 
@@ -163,7 +174,9 @@ impl WorldRenderer for RecordingRenderer {
         self.log.push(RenderCall::LoadInterior(interior.clone()));
         let h = InteriorHandle(self.next_id());
         self.interiors.insert(h);
-        self.push_event(RenderEvent::InteriorReady(h));
+        if !self.hold_interiors {
+            self.push_event(RenderEvent::InteriorReady(h));
+        }
         h
     }
 

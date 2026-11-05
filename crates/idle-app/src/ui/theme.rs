@@ -92,6 +92,8 @@ pub const DIAGNOSTICS_WIDTH: f32 = 380.0;
 // Behaviour that shows.
 pub const BAR_TWEEN_SECS: f32 = 0.25;
 pub const TOAST_SECS: f32 = 4.0;
+/// How long a boss's name stays over the scene.
+pub const BANNER_SECS: f32 = 3.0;
 /// Past this many, the oldest goes, so a burst cannot run off the screen.
 pub const TOAST_MAX: usize = 5;
 /// How often the open diagnostics panel rereads what it shows.

@@ -6,6 +6,8 @@ use bevy::prelude::*;
 use idle_sim::{Command, Phase};
 
 use crate::config::AppConfig;
+use crate::render::AssetFailures;
+use crate::scene;
 use crate::session::{Content, Session};
 use crate::states::{AppState, RunState};
 use crate::ui::{ShowToast, UiFonts, theme};
@@ -90,7 +92,8 @@ fn show_app_state(
 fn show_run_state(state: RunState) -> impl FnMut(Commands, Res<UiFonts>) {
     move |mut commands, fonts| {
         let text = match state {
-            RunState::Loading => "Loading the dungeon",
+            // `scene::spawn_loader` says it.
+            RunState::Loading => return,
             RunState::Walk => "Walking",
             RunState::Combat => "In combat",
             RunState::Choice => "A choice",
@@ -107,6 +110,7 @@ pub(crate) fn boot(
     mut commands: Commands,
     config: Res<AppConfig>,
     reason: Option<Res<FatalReason>>,
+    mut failures: ResMut<AssetFailures>,
     mut next: ResMut<NextState<AppState>>,
 ) {
     if reason.is_some() {
@@ -122,6 +126,7 @@ pub(crate) fn boot(
     };
     match idle_content::load_dir(dir) {
         Ok(db) => {
+            commands.insert_resource(scene::read_paths(dir, &db, &mut failures));
             commands.insert_resource(Content(std::sync::Arc::new(db)));
             next.set(AppState::MainMenu);
         }

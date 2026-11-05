@@ -1,5 +1,5 @@
 //! The renderer as the app holds it, and the one thing a run asks of it so far: its interior
-//! (spec 10 §3.2, §3.3, `[PRES-003]`, `[ARCH-030]`). Task 4.3.1 builds the walk scene on this.
+//! (spec 10 §3.2, §3.3, `[PRES-003]`, `[ARCH-030]`). [`crate::scene`] builds on this.
 
 use std::collections::VecDeque;
 
@@ -32,6 +32,15 @@ pub struct AssetFailures {
     pub recent: VecDeque<String>,
 }
 
+impl AssetFailures {
+    pub(crate) fn note(&mut self, path: String) {
+        if self.recent.len() == FAILED_PATHS_KEPT {
+            self.recent.pop_front();
+        }
+        self.recent.push_back(path);
+    }
+}
+
 /// The one reader of `poll_events`, in every state, so that a failure in the hub is on the panel and
 /// not left waiting for the next `Run::Loading`, which it would end early.
 pub(crate) fn poll_renderer(
@@ -42,10 +51,7 @@ pub(crate) fn poll_renderer(
     for event in renderer.0.poll_events() {
         if let RenderEvent::AssetFailed { path } = &event {
             warn!("asset failed: {path}");
-            if failures.recent.len() == FAILED_PATHS_KEPT {
-                failures.recent.pop_front();
-            }
-            failures.recent.push_back(path.clone());
+            failures.note(path.clone());
         }
         rendered.write(Rendered(event));
     }

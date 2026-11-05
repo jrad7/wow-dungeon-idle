@@ -22,7 +22,9 @@ for the event player that moves between them, and a script to drive it. The rest
 | `player::skip` | `Control`: the pause and the skip |
 | `player::controls` | `Space`, `1–4`, the skip button and the *Paused* label |
 | `choice_ui` | `Run::Choice`'s overlay. Task 4.5.1 gives each `ChoiceKind` its cards |
-| `render` | The renderer resource, the one reader of its events (`Rendered`, `AssetFailures`), and the run's interior (`[PRES-003]`). Task 4.3.1 builds the scene here |
+| `render` | The renderer resource, the one reader of its events (`Rendered`, `AssetFailures`), and the run's interior (`[PRES-003]`) |
+| `scene` | The run's 3D and what goes with it: the loader, the paths, the boss banner. Scoped to `AppState::Run` |
+| `scene::walk` | The walk scene, events in and port calls out, with no Bevy (spec 10 §3.5) |
 | `diagnostics` | The `F3` panel (`[PRES-080]`): `Report` and its text, *Copy diagnostics* |
 | `clipboard` | Text to the system's clipboard, with no new crate. A headless run holds it instead |
 | `screens` | `Boot`, the placeholder screens, `Intent`, and the command path (`[PRES-111]`) |
@@ -98,6 +100,35 @@ own text for now (spec 10 §7 Q2).
 The ticker is the main thing on the run's screen so far, 12 lines at the foot, with a `WalkProgress` replacing
 the one before it there, and resource, threat and full-bar lines left off. `--ticker FILE` writes every line, and `just smoke` leaves `target/smoke-ticker.txt`.
 
+## The walk
+
+`Boot` reads each dungeon's `path.json` into `DungeonPaths`. One that is missing or wrong is on the diagnostics
+panel, and that walk stands at the origin (`[PRES-013]`). `Run::Loading` puts up the loader and asks for the
+interior, with the sim held (`[PRES-003]`), and leaving it spawns the party from the run's view
+(`[PRES-031]`), so a model's failure cannot be taken for the interior's, and a save loaded mid-run will stand
+where its view says.
+
+**Where they are** comes only from `WalkProgress` (`[PRES-024]`): a share of a segment is a distance along the
+path, and the column goes there over the one tick that event stands for, so frames fall between values the sim
+gave. A file with a span for every segment keeps them. Any other shares the path evenly among the segments
+(`[PRES-030]`), which is how RFC and WC walk until task 4.7.2, so their speed varies with each segment's
+`length_ticks`, and a boss's fight is not yet in its own room.
+
+**The column** is five along the path, 1.5 yards apart with a little to either side: the rear starts on the
+first waypoint and the leader ends on the last, so nobody leaves the path, and a path too short closes it up.
+Models turn at bends at a limited rate. Run plays while progress changes, and Stand once it has not for three
+ticks, or at once on `CombatStarted` or `RunFinished` (`[PRES-032]`).
+
+**The camera** is chase, at the numbers the owner chose (spec 10 §7 Q1), behind the middle of the column. It is
+handed the whole path once, for the stub's walls, then only the chord it is on, as a whole path's basis points are
+half a yard apart on Wailing Caverns. A node holds it for half a second of game time while the party goes on, and
+it then closes the gap.
+
+**A boss's node** puts its name up for three seconds, over the fight that starts on the same tick. Until task 4.3.2
+the party just stands through a fight.
+
+`just walk-shot` saves the real app on the stub, walking, to `target/gallery/walk.png`.
+
 ## Skip, pause and choices
 
 **Skip** (the button, `4`, or `Settings.skip_combat` at each `CombatStarted`) lets events out at once, with
@@ -155,5 +186,7 @@ unless `--headless` or `--renderer stub`. Asking for wenilla in a build without 
   4.3.3 and section 4.5.
 - `Tooltip` is task 4.5.4 and `FloatingText` task 4.3.4.
 - Nothing draws `Frames` until task 4.3.3, and no model takes a pose from it until task 4.3.2.
+- A page has no folder to read `path.json` from, so its party stands at the origin until task 4.4.2 fetches them.
+- Nothing tells the walk a save was loaded: `start_walk` takes the run's view, and task 4.6.1 goes through it.
 - The UI scale slider: `UiScale` is honoured and `theme::clamp_ui_scale` has its range, and the Settings
   screen sets it in section 4.5.

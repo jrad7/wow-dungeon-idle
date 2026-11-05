@@ -17,7 +17,7 @@ sim-trace = ["idle-sim/sim-trace"]
 [dependencies]
 bevy.workspace = true
 idle-content.workspace = true
-idle-render.workspace = true
+idle-render = { workspace = true, features = ["path-json"] }
 idle-render-stub.workspace = true
 idle-render-wenilla = { workspace = true, optional = true }
 idle-sim.workspace = true

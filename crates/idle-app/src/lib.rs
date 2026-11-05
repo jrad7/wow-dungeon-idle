@@ -42,6 +42,7 @@ pub mod config;
 pub mod diagnostics;
 pub mod player;
 pub mod render;
+pub mod scene;
 pub mod screens;
 pub mod script;
 pub mod session;
@@ -63,6 +64,7 @@ use player::skip::Control;
 use player::ticker::{self, Ticker};
 use player::{Dispatch, Moves, Player};
 use render::{ActiveRenderer, AssetFailures, Rendered, RunInterior};
+use scene::{CurrentWalk, DungeonPaths};
 use screens::{CommandFailures, FatalReason, Intent};
 use script::{Script, ScriptRunner};
 pub use session::{Content, Session};
@@ -171,6 +173,8 @@ impl Plugin for GamePlugin {
             .init_resource::<Ticker>()
             .init_resource::<CommandFailures>()
             .init_resource::<RunInterior>()
+            .init_resource::<CurrentWalk>()
+            .init_resource::<DungeonPaths>()
             .init_resource::<AssetFailures>()
             .insert_resource(Clipboard::for_run(self.config.headless))
             .add_message::<Intent>()
@@ -200,10 +204,14 @@ impl Plugin for GamePlugin {
             )
             .add_systems(OnEnter(RunState::Choice), choice_ui::open_overlay)
             .add_systems(OnExit(RunState::Choice), choice_ui::close_overlay)
-            .add_systems(OnEnter(RunState::Loading), render::load_interior)
+            .add_systems(
+                OnEnter(RunState::Loading),
+                (render::load_interior, scene::spawn_loader),
+            )
+            .add_systems(OnExit(RunState::Loading), scene::start_walk)
             .add_systems(
                 OnExit(AppState::Run),
-                (render::unload_interior, player::forget_run),
+                (scene::end_walk, render::unload_interior, player::forget_run).chain(),
             )
             .add_systems(
                 Update,
@@ -231,6 +239,7 @@ impl Plugin for GamePlugin {
                         screens::apply_commands.run_if(has_game()),
                     ),
                     player::advance_sim.run_if(has_game()),
+                    (scene::play_walk, scene::fade_banner).run_if(in_state(AppState::Run)),
                     ticker::show_released.run_if(has_game()),
                     ticker::draw_ticker,
                     player::apply_moves.run_if(has_game()),

@@ -132,7 +132,7 @@ pub struct Pacer {
     last_released_tick: u64,
 }
 
-const fn factor(speed: Speed) -> u64 {
+pub const fn factor(speed: Speed) -> u64 {
     match speed {
         Speed::X1 => 1,
         Speed::X2 => 2,

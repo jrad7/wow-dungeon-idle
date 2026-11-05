@@ -4,7 +4,8 @@ The renderer port: traits and plain data types (`ModelHandle`, `DisplayId`,
 `AnimationId`, `InteriorRef`, `IconRef`, …) the app uses to request 3D work.
 Implementations are `idle-render-stub` and `idle-render-wenilla`.
 `RecordingRenderer`, which draws nothing and fills a `RenderLog`, is the one
-implementation here, so scene code can be tested by its call sequence.
+implementation here, so scene code can be tested by its call sequence. `holding_interiors` leaves a
+load unfinished, for a test of what waits on one.
 `camera_on_path`, `point_on_path` and `CameraBlend` are the arithmetic of
 `camera_follow_path` and `set_camera`, so every implementation moves the camera the same
 way. `tile` holds `[PRES-011]`'s letter tiles as plain pixels, shared by the stub and by any

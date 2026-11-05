@@ -304,6 +304,12 @@ stub-gallery:
     target/debug/examples/stub_gallery --scale 1 --shot target/gallery/stub-1280x720-1.0.png
     target/debug/examples/stub_gallery --scale 1.5 --shot target/gallery/stub-1280x720-1.5.png
 
+# Spec 10 §8's stub screenshot of a scene: the real app walking, as `gallery`, with no window.
+walk-shot:
+    mkdir -p target/gallery
+    cargo build -p idle-app --example walk_shot
+    target/debug/examples/walk_shot --shot target/gallery/walk.png
+
 web:
     @just _pending "Phase 4 (wasm build + serve web/)"
 

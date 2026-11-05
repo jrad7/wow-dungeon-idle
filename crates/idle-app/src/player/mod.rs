@@ -254,6 +254,13 @@ pub struct Dispatch {
     pub(crate) out: Vec<Event>,
 }
 
+impl Dispatch {
+    /// What dispatch let out this frame, for a scene, ahead of the ticker that takes it.
+    pub(crate) fn released(&self) -> &[Event] {
+        &self.out
+    }
+}
+
 /// The state change waiting. Events stop coming out while there is one, and the sim waits with them,
 /// so every state is entered in order and a frame apart, however many come at once.
 #[derive(Resource, Debug, Default)]
