@@ -310,6 +310,12 @@ walk-shot:
     cargo build -p idle-app --example walk_shot
     target/debug/examples/walk_shot --shot target/gallery/walk.png
 
+# And the first fight, past its swirl.
+combat-shot:
+    mkdir -p target/gallery
+    cargo build -p idle-app --example walk_shot
+    target/debug/examples/walk_shot --fight --shot-at 1.5 --shot target/gallery/combat.png
+
 web:
     @just _pending "Phase 4 (wasm build + serve web/)"
 

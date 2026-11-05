@@ -356,7 +356,8 @@ fn a_whole_run_makes_its_calls_in_order() {
     .expect("a point")
     .pos;
     let scene = app.world().resource::<CurrentWalk>();
-    let leader = scene.0.as_ref().expect("the walk").models()[0];
+    let party = scene.0.as_ref().expect("the walk").models().to_vec();
+    let leader = party[0];
     let last_pose = log
         .calls()
         .into_iter()
@@ -398,10 +399,11 @@ fn a_whole_run_makes_its_calls_in_order() {
     intent(&mut app, Intent::Issue(Command::AcknowledgeSummary));
     until(&mut app, "the hub", |app| app_state(app) == AppState::Hub);
     let calls = log.calls();
+    // The party's, among the enemy's from each fight.
     let despawns: Vec<_> = calls
         .iter()
         .enumerate()
-        .filter(|(_, call)| matches!(call, RenderCall::Despawn(_)))
+        .filter(|(_, call)| matches!(call, RenderCall::Despawn(model) if party.contains(model)))
         .map(|(i, _)| i)
         .collect();
     assert_eq!(despawns.len(), 5);
@@ -427,9 +429,14 @@ fn a_choice_leaves_the_scene_standing() {
     until(&mut app, "a choice", |app| {
         run_state(app) == Some(RunState::Choice)
     });
-    assert!(app.world().resource::<CurrentWalk>().0.is_some());
+    let scene = app.world().resource::<CurrentWalk>();
+    let party = scene.0.as_ref().expect("the walk").models().to_vec();
+    assert_eq!(party.len(), 5);
     assert_eq!(
-        count(&log, |call| matches!(call, RenderCall::Despawn(_))),
+        count(
+            &log,
+            |call| matches!(call, RenderCall::Despawn(model) if party.contains(model))
+        ),
         0
     );
 }

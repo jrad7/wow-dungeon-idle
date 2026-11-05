@@ -25,6 +25,8 @@ for the event player that moves between them, and a script to drive it. The rest
 | `render` | The renderer resource, the one reader of its events (`Rendered`, `AssetFailures`), and the run's interior (`[PRES-003]`) |
 | `scene` | The run's 3D and what goes with it: the loader, the paths, the boss banner. Scoped to `AppState::Run` |
 | `scene::walk` | The walk scene, events in and port calls out, with no Bevy (spec 10 §3.5) |
+| `scene::combat` | The fight, events in and port calls out, with no Bevy (spec 10 §3.6): rows, swirl, clips |
+| `tables::anim` | An ability's `anim` and the unit's hands to an `AnimationId`, and a spec to its row (§4) |
 | `diagnostics` | The `F3` panel (`[PRES-080]`): `Report` and its text, *Copy diagnostics* |
 | `clipboard` | Text to the system's clipboard, with no new crate. A headless run holds it instead |
 | `screens` | `Boot`, the placeholder screens, `Intent`, and the command path (`[PRES-111]`) |
@@ -74,7 +76,7 @@ frame costs 20 ticks. A beat's padding is the least time before the next event, 
 it, so only overlapping beats fall behind. Lag is the presentation time still owed, until the last queued
 beat has played out: that is what catch-up reads, since lead alone cannot pass `MAX_LAG_TICKS`. Above it padding goes to its floor by twice
 `MAX_LAG_TICKS`, spreading collapses above that, and above three times it an event comes out marked
-`cut_animation`. Nothing reads that mark until the scenes do (task 4.3.2).
+`cut_animation`, which the fight reads (below).
 
 Events come out on the clock in `Run::Walk`, `Combat` and `Summary`, at once in the hub and for a script's
 `ticks_per_frame`, up to the answer in `Run::Choice`, and not at all in `Run::Loading`. They stop at the
@@ -128,6 +130,38 @@ it then closes the gap.
 the party just stands through a fight.
 
 `just walk-shot` saves the real app on the stub, walking, to `target/gallery/walk.png`.
+
+## The fight
+
+`scene::combat` borrows the party's models from the walk and spawns the enemy's. `CombatStarted` starts a 0.4 s
+swirl (`Swirl`, a full-screen `theme::swirl` panel) with the enemy already spawned, out of view. Half way through
+it, under cover, everyone goes to their marks and the camera to the wide shot at the client's 44.1°. The fight
+then plays by event:
+
+| Event | Calls |
+|---|---|
+| `CastStarted` | The ability's hold (`tables::anim::cast_loop`), looped, if it has one |
+| `AbilityUsed` | Its one-shot (`one_shot`), by `visual.anim` and the unit's hands. No `anim`, nothing. A proc during somebody's cast does not break it |
+| `Damage` | `COMBAT_WOUND`, unless no HP went, it killed, the target is down, or it is casting |
+| `UnitDied` | `DEATH`, which holds |
+| `UnitResurrected` | `RISE`, back on the mark and in view if it had run |
+| `UnitFled` | `RUN`, a 1.6 s move to 13 yards behind it, then out of view |
+| `UnitActivated` | Into view |
+| `CombatEnded` | `BATTLE_ROAR` from the standing party on a win, and a fade to 70% on a wipe, which stays for the summary |
+
+`Beat::FightEnd`'s 1.5 s holds the timeline after `CombatEnded`, so the roar and the last fall show. The next
+thing the walk has to say starts another swirl, and under it the enemy goes and `WalkScene::resume` puts the column
+back where it stopped, with the chase camera. While a fight has them, the walk keeps its progress and moves
+nothing. A hero still down at that point, under `modifier:no_resurrection`, is out of view until the next fight or a
+raise, as a body does not run.
+
+`Dispatch::cut_animations` is catch-up's last stage or a skip: no one-shots, no swirl, no flee run, and a raise is
+a plain Stand. Death is a pose, so it is kept. So `[PRES-023]` holds model by model, and `tests/combat_scene.rs`
+checks each unit's clip and visibility against the sim's `status` at every tick of every golden.
+
+A fight stages at `path.json`'s arena for the segment, or with none, as today, at the point the party had
+reached, facing its way (`[PRES-043]`). `FightScene::load` stands a fight from its view for a save loaded into one.
+`just combat-shot` saves the first fight on the stub to `target/gallery/combat.png`.
 
 ## Skip, pause and choices
 

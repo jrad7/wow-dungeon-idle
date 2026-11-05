@@ -1,9 +1,9 @@
-//! The real app on the stub, walking, in one screenshot. `just walk-shot` saves it, which is the stub
-//! screenshot spec 10 §8's owner checklist asks of a change to a scene.
+//! The real app on the stub, walking or fighting, in one screenshot. `just walk-shot` and `just combat-shot`
+//! save it, which is the stub screenshot spec 10 §8's owner checklist asks of a change to a scene.
 //!
 //! Flags: `--width W --height H`, `--dungeon ID`, `--shot PATH` (one screenshot, then exits), `--shot-at
-//! SECS` (of the walk, on the clock). It draws to an image with no window at all, which needs an adapter
-//! but no compositor; on WSL that is llvmpipe.
+//! SECS` (of the walk or the fight, on the clock), `--fight` (the first fight rather than the walk). It draws
+//! to an image with no window at all, which needs an adapter but no compositor; on WSL that is llvmpipe.
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -31,6 +31,7 @@ struct Options {
     dungeon: String,
     shot: PathBuf,
     shot_at: f32,
+    fight: bool,
 }
 
 #[derive(Resource)]
@@ -50,9 +51,14 @@ fn options() -> Options {
         dungeon: "dungeon:ragefire_chasm".to_owned(),
         shot: "target/gallery/walk.png".into(),
         shot_at: 4.0,
+        fight: false,
     };
     let mut args = std::env::args().skip(1);
     while let Some(flag) = args.next() {
+        if flag == "--fight" {
+            options.fight = true;
+            continue;
+        }
         let value = args.next().unwrap_or_default();
         match flag.as_str() {
             "--width" => options.width = value.parse().unwrap_or(options.width),
@@ -151,7 +157,12 @@ fn finish(
     mut progress: ResMut<Progress>,
     mut exit: MessageWriter<AppExit>,
 ) {
-    if run_state.is_some_and(|state| *state.get() == RunState::Walk) {
+    let wanted = if options.fight {
+        RunState::Combat
+    } else {
+        RunState::Walk
+    };
+    if run_state.is_some_and(|state| *state.get() == wanted) {
         progress.walked_secs += time.delta_secs();
         if progress.asked.is_none()
             && progress.walked_secs >= options.shot_at

@@ -1,0 +1,1718 @@
+//! The fight (spec 10 §3.6, `[PRES-023]`, `[PRES-043]`), with no Bevy, as [`super::walk`] is: events go in
+//! and port calls come out. It borrows the party's bodies from the walk, spawns the enemy's and despawns them.
+//!
+//! The swirl hides the move both ways. Staging and the way back happen under its cover, half way through,
+//! and an event that comes out before then plays on models nobody can see yet. Time here is game time.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::f32::consts::{PI, TAU};
+
+use idle_content::ContentDb;
+use idle_content::id::PackId;
+use idle_content::run::Row;
+use idle_render::{AnimationId, ArenaOverride, CameraPose, ModelHandle, Pose, Renderer};
+use idle_sim::EventKind;
+use idle_sim::events::UnitSpawn;
+use idle_sim::snapshot::{CombatView, UnitStatus};
+use idle_sim::state::Team;
+
+use super::unit_visual;
+use super::walk::WalkScene;
+use crate::tables::anim::{self, Hands, Station, Weapons};
+
+/// Spec 10's change log, 3.1.2: front rows this far from the origin, back rows twice as far.
+const ROW_OFFSET: f32 = 3.0;
+/// Between neighbours in a row.
+const ROW_SPACING: f32 = 1.5;
+/// §3.6's wide shot, from the party's side: back and up from the origin, looking just above it, through
+/// the client's lens (spec 10's change log, 3.2.7).
+const WIDE_BACK: f32 = 16.0;
+const WIDE_UP: f32 = 7.0;
+const WIDE_LOOK_UP: f32 = 1.0;
+const WIDE_FOV_DEG: f32 = 44.1;
+/// §3.5's swirl, there and back.
+pub const SWIRL_SECS: f32 = 0.4;
+/// How long a unit runs before it is taken from view, and how far it would get: about the party's speed.
+const FLEE_SECS: f32 = 1.6;
+const FLEE_YARDS: f32 = 13.0;
+/// §3.6's "or fade", on a wipe: how long it takes, and how far it goes, as the summary comes up over it.
+const DEFEAT_FADE_SECS: f32 = 1.5;
+const DEFEAT_ALPHA: f32 = 0.7;
+
+/// What the next cover does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Cover {
+    Stage,
+    Return,
+}
+
+#[derive(Debug)]
+struct Body {
+    model: ModelHandle,
+    team: Team,
+    hands: Hands,
+    pose: Pose,
+    /// The ability a cast is holding for.
+    casting: Option<String>,
+    down: bool,
+    fled: bool,
+    /// A reinforcement not yet in the fight.
+    inactive: bool,
+    /// Left to run before it is taken from view.
+    fleeing: Option<f32>,
+}
+
+impl Body {
+    const fn visible(&self) -> bool {
+        !self.fled && !self.inactive
+    }
+}
+
+#[derive(Debug)]
+struct Fight {
+    bodies: BTreeMap<u32, Body>,
+    wide: CameraPose,
+    /// `CombatEnded` has gone out, and what comes next takes the party back to the walk.
+    ended: bool,
+}
+
+/// The fight on screen, if any, and the swirl around it.
+#[derive(Debug, Default)]
+pub struct FightScene {
+    weapons: Weapons,
+    arenas: Vec<ArenaOverride>,
+    fight: Option<Fight>,
+    cover: Option<Cover>,
+    swirl_clock: Option<f32>,
+    defeat_clock: Option<f32>,
+    /// Slots of party members left dead for the walk (`no_resurrect`): out of view, as a body does not run.
+    laid_out: BTreeSet<u32>,
+}
+
+impl FightScene {
+    pub fn new(weapons: Weapons, arenas: Vec<ArenaOverride>) -> Self {
+        Self {
+            weapons,
+            arenas,
+            ..Self::default()
+        }
+    }
+
+    pub const fn fighting(&self) -> bool {
+        self.fight.is_some()
+    }
+
+    /// How much of the screen the swirl or the wipe's fade covers, from 0 to 1.
+    pub fn cover_alpha(&self) -> f32 {
+        let swirl = self.swirl_clock.map_or(0.0, |clock| {
+            let half = SWIRL_SECS / 2.0;
+            (1.0 - (clock - half).abs() / half).clamp(0.0, 1.0)
+        });
+        let defeat = self.defeat_clock.map_or(0.0, |clock| {
+            (clock / DEFEAT_FADE_SECS).min(1.0) * DEFEAT_ALPHA
+        });
+        swirl.max(defeat)
+    }
+
+    /// What this scene does with an event dispatch let out, after the walk has seen it. `cut` is catch-up's
+    /// last stage or a skip: no one-shots, and no time spent on what nobody will see (spec 10 §3.4).
+    pub fn on_event(
+        &mut self,
+        kind: &EventKind,
+        cut: bool,
+        walk: &mut WalkScene,
+        content: &ContentDb,
+        renderer: &mut dyn Renderer,
+    ) {
+        match kind {
+            EventKind::CombatStarted { pack, units } => {
+                let inactive = inactive_of(content, pack);
+                let cast: Vec<_> = units
+                    .iter()
+                    .map(|unit| (unit, status_at_start(unit, &inactive)))
+                    .collect();
+                self.stage(&cast, cut, walk, content, renderer);
+            }
+            EventKind::SegmentEntered { .. }
+            | EventKind::WalkProgress { .. }
+            | EventKind::NodeReached { .. } => {
+                if self.fight.as_ref().is_some_and(|fight| fight.ended)
+                    && self.cover != Some(Cover::Return)
+                {
+                    self.take_cover(walk, renderer);
+                    self.begin_cover(Cover::Return, cut, walk, renderer);
+                }
+            }
+            EventKind::CastStarted { unit, ability, .. } => {
+                self.on_cast(unit.0, ability, content, renderer);
+            }
+            EventKind::CastInterrupted { unit } => {
+                if let Some(body) = self.body(unit.0)
+                    && body.casting.take().is_some()
+                {
+                    let model = body.model;
+                    renderer.play_animation(model, AnimationId::STAND, true);
+                }
+            }
+            EventKind::AbilityUsed { unit, ability, .. } => {
+                self.on_ability(unit.0, ability, cut, content, renderer);
+            }
+            EventKind::Damage {
+                target, amount, hp, ..
+            } if !cut && *amount > 0 && *hp > 0 => {
+                // A cast holds through it, as the port would drop the loop for a flinch.
+                if let Some(body) = self.body(target.0)
+                    && !body.down
+                    && !body.fled
+                    && body.casting.is_none()
+                {
+                    let model = body.model;
+                    renderer.play_animation(model, AnimationId::COMBAT_WOUND, false);
+                }
+            }
+            EventKind::UnitDied { unit, .. } => {
+                if let Some(body) = self.body(unit.0) {
+                    body.down = true;
+                    body.casting = None;
+                    let model = body.model;
+                    renderer.play_animation(model, AnimationId::DEATH, false);
+                }
+            }
+            EventKind::UnitFled { unit } => self.on_fled(unit.0, cut, renderer),
+            EventKind::UnitResurrected { unit, .. } => {
+                self.on_raised(unit.0, cut, walk, renderer);
+            }
+            EventKind::UnitActivated { unit } => {
+                let covered = self.cover == Some(Cover::Stage);
+                if let Some(body) = self.body(unit.0) {
+                    body.inactive = false;
+                    if !covered {
+                        let model = body.model;
+                        renderer.set_visible(model, true);
+                    }
+                }
+            }
+            EventKind::CombatEnded { victory, .. } => self.on_ended(*victory, cut, renderer),
+            EventKind::PartyHpChanged { slot, hp, .. } if *hp > 0 => {
+                self.stands_again(u32::from(*slot), walk, renderer);
+            }
+            _ => {}
+        }
+    }
+
+    /// A save loaded mid-fight, which gets no `CombatStarted`: the same rows, each unit as its view says,
+    /// with no swirl as the loader was the cover.
+    pub fn load(
+        &mut self,
+        view: &CombatView,
+        walk: &mut WalkScene,
+        content: &ContentDb,
+        renderer: &mut dyn Renderer,
+    ) {
+        let cast: Vec<_> = view
+            .units
+            .iter()
+            .map(|unit| (&unit.spawn, unit.status))
+            .collect();
+        self.stage(&cast, true, walk, content, renderer);
+        for unit in &view.units {
+            if let Some(cast) = &unit.cast {
+                self.on_cast(unit.spawn.unit.0, &cast.ability, content, renderer);
+            }
+        }
+    }
+
+    /// A frame's worth of game time, after the frame's events and the walk's own.
+    pub fn advance(&mut self, dt_secs: f32, walk: &mut WalkScene, renderer: &mut dyn Renderer) {
+        let dt = if dt_secs.is_finite() {
+            dt_secs.max(0.0)
+        } else {
+            0.0
+        };
+        if let Some(fight) = &mut self.fight {
+            for body in fight.bodies.values_mut() {
+                if let Some(left) = &mut body.fleeing {
+                    *left -= dt;
+                    if *left <= 0.0 {
+                        body.fleeing = None;
+                        renderer.set_visible(body.model, false);
+                    }
+                }
+            }
+        }
+        if let Some(clock) = &mut self.defeat_clock {
+            *clock += dt;
+        }
+        if let Some(clock) = &mut self.swirl_clock {
+            *clock += dt;
+            let now = *clock;
+            if now >= SWIRL_SECS / 2.0 {
+                self.take_cover(walk, renderer);
+            }
+            if now >= SWIRL_SECS {
+                self.swirl_clock = None;
+            }
+        }
+    }
+
+    /// Lets go of the enemy's models. The party's are the walk's to let go of.
+    pub fn end(&mut self, renderer: &mut dyn Renderer) {
+        self.cover = None;
+        self.swirl_clock = None;
+        self.defeat_clock = None;
+        self.laid_out.clear();
+        self.drop_fight(renderer);
+    }
+
+    fn body(&mut self, unit: u32) -> Option<&mut Body> {
+        self.fight.as_mut()?.bodies.get_mut(&unit)
+    }
+
+    /// Whatever the last swirl still has to do, done now.
+    fn take_cover(&mut self, walk: &mut WalkScene, renderer: &mut dyn Renderer) {
+        match self.cover.take() {
+            Some(Cover::Stage) => self.place_all(renderer),
+            Some(Cover::Return) => self.back_to_the_walk(walk, renderer),
+            None => {}
+        }
+    }
+
+    fn begin_cover(
+        &mut self,
+        cover: Cover,
+        at_once: bool,
+        walk: &mut WalkScene,
+        renderer: &mut dyn Renderer,
+    ) {
+        self.cover = Some(cover);
+        if at_once {
+            self.swirl_clock = None;
+            self.take_cover(walk, renderer);
+        } else {
+            self.swirl_clock = Some(0.0);
+        }
+    }
+
+    fn stage(
+        &mut self,
+        cast: &[(&UnitSpawn, UnitStatus)],
+        at_once: bool,
+        walk: &mut WalkScene,
+        content: &ContentDb,
+        renderer: &mut dyn Renderer,
+    ) {
+        self.take_cover(walk, renderer);
+        self.drop_fight(renderer);
+        walk.suspend();
+
+        let (origin, yaw) = self.arena_for(walk);
+        let poses = staging(origin, yaw, cast, content);
+        let mut bodies = BTreeMap::new();
+        for ((unit, status), pose) in cast.iter().zip(poses) {
+            let model = match unit.team {
+                Team::Party => walk.models().get(usize::from(unit.index)).copied(),
+                Team::Enemy => {
+                    let visual = unit_visual(&unit.visual);
+                    let model = renderer.spawn(&visual, &unit.name, pose);
+                    renderer.set_visible(model, false);
+                    Some(model)
+                }
+            };
+            let Some(model) = model else {
+                continue;
+            };
+            let down = *status == UnitStatus::Dead;
+            if down {
+                renderer.play_animation(model, AnimationId::DEATH, false);
+            } else if unit.team == Team::Enemy {
+                renderer.play_animation(model, AnimationId::STAND, true);
+            }
+            bodies.insert(
+                unit.unit.0,
+                Body {
+                    model,
+                    team: unit.team,
+                    hands: self.weapons.hands(&unit.visual),
+                    pose,
+                    casting: None,
+                    down,
+                    fled: *status == UnitStatus::Fled,
+                    inactive: *status == UnitStatus::Inactive,
+                    fleeing: None,
+                },
+            );
+        }
+        self.defeat_clock = None;
+        self.fight = Some(Fight {
+            bodies,
+            wide: wide_shot(origin, yaw),
+            ended: false,
+        });
+        self.begin_cover(Cover::Stage, at_once, walk, renderer);
+    }
+
+    /// `[PRES-043]`: this segment's arena, or with none, as on a stand-in path, where the party is, facing
+    /// the way it was going.
+    fn arena_for(&self, walk: &WalkScene) -> ([f32; 3], f32) {
+        let segment = walk.segment_shown();
+        self.arenas
+            .iter()
+            .find(|arena| Some(arena.segment) == segment)
+            .map_or_else(|| walk.place_shown(), |arena| (arena.origin, arena.facing))
+    }
+
+    /// Under the swirl: everyone to their marks, and the wide shot.
+    fn place_all(&mut self, renderer: &mut dyn Renderer) {
+        let Some(fight) = &self.fight else {
+            return;
+        };
+        for (unit, body) in &fight.bodies {
+            renderer.set_pose(body.model, body.pose, 0.0);
+            match body.team {
+                Team::Enemy => renderer.set_visible(body.model, body.visible()),
+                Team::Party => {
+                    if !body.visible() {
+                        renderer.set_visible(body.model, false);
+                    } else if self.laid_out.contains(unit) {
+                        renderer.set_visible(body.model, true);
+                    }
+                }
+            }
+        }
+        self.laid_out.clear();
+        renderer.set_camera(fight.wide, 0.0);
+    }
+
+    fn on_cast(
+        &mut self,
+        unit: u32,
+        ability: &str,
+        content: &ContentDb,
+        renderer: &mut dyn Renderer,
+    ) {
+        let Some(body) = self.body(unit) else {
+            return;
+        };
+        body.casting = Some(ability.to_owned());
+        let model = body.model;
+        let hold = anim::of_ability(content, ability).and_then(|(row, _)| anim::cast_loop(row));
+        if let Some(hold) = hold {
+            renderer.play_animation(model, hold, true);
+        }
+    }
+
+    fn on_ability(
+        &mut self,
+        unit: u32,
+        ability: &str,
+        cut: bool,
+        content: &ContentDb,
+        renderer: &mut dyn Renderer,
+    ) {
+        let Some(body) = self.body(unit) else {
+            return;
+        };
+        if body.down || body.fled {
+            return;
+        }
+        // A proc fired in the middle of somebody's cast does not break it.
+        let was_casting = match &body.casting {
+            Some(casting) if casting == ability => true,
+            Some(_) => return,
+            None => false,
+        };
+        body.casting = None;
+        let (model, hands) = (body.model, body.hands);
+        let clip = anim::of_ability(content, ability)
+            .and_then(|(row, school)| anim::one_shot(row, hands, school));
+        match clip {
+            Some(clip) if !cut => renderer.play_animation(model, clip, false),
+            _ if was_casting => renderer.play_animation(model, AnimationId::STAND, true),
+            _ => {}
+        }
+    }
+
+    fn on_fled(&mut self, unit: u32, cut: bool, renderer: &mut dyn Renderer) {
+        let Some(body) = self.body(unit) else {
+            return;
+        };
+        body.fled = true;
+        body.casting = None;
+        let model = body.model;
+        if cut {
+            renderer.set_visible(model, false);
+            return;
+        }
+        body.fleeing = Some(FLEE_SECS);
+        // It faces its way into the fight, so away is behind it.
+        let yaw = (body.pose.yaw + PI).rem_euclid(TAU);
+        let pose = Pose {
+            pos: offset(body.pose.pos, yaw, FLEE_YARDS, 0.0),
+            yaw,
+        };
+        renderer.play_animation(model, AnimationId::RUN, true);
+        renderer.set_pose(model, pose, FLEE_SECS);
+    }
+
+    fn on_raised(&mut self, unit: u32, cut: bool, walk: &WalkScene, renderer: &mut dyn Renderer) {
+        let covered = self.cover == Some(Cover::Stage);
+        let Some(body) = self.body(unit) else {
+            self.stands_again(unit, walk, renderer);
+            return;
+        };
+        let was_gone = body.fled;
+        body.down = false;
+        body.fled = false;
+        body.fleeing = None;
+        let (model, pose) = (body.model, body.pose);
+        if was_gone && !covered {
+            renderer.set_pose(model, pose, 0.0);
+            renderer.set_visible(model, true);
+        }
+        if cut {
+            renderer.play_animation(model, AnimationId::STAND, true);
+        } else {
+            renderer.play_animation(model, AnimationId::RISE, false);
+        }
+    }
+
+    /// A party member raised on the walk, between fights, comes back into view.
+    fn stands_again(&mut self, slot: u32, walk: &WalkScene, renderer: &mut dyn Renderer) {
+        if self.fight.is_none()
+            && self.laid_out.remove(&slot)
+            && let Some(model) = walk.models().get(slot as usize)
+        {
+            renderer.play_animation(*model, AnimationId::STAND, true);
+            renderer.set_visible(*model, true);
+        }
+    }
+
+    fn on_ended(&mut self, victory: bool, cut: bool, renderer: &mut dyn Renderer) {
+        if !victory {
+            self.defeat_clock = Some(0.0);
+        }
+        let Some(fight) = &mut self.fight else {
+            return;
+        };
+        fight.ended = true;
+        for body in fight.bodies.values_mut() {
+            if body.fleeing.take().is_some() {
+                renderer.set_visible(body.model, false);
+            }
+            let held = body.casting.take().is_some();
+            if body.down || body.fled {
+                continue;
+            }
+            if victory && !cut && body.team == Team::Party {
+                renderer.play_animation(body.model, AnimationId::BATTLE_ROAR, false);
+            } else if held {
+                renderer.play_animation(body.model, AnimationId::STAND, true);
+            }
+        }
+    }
+
+    /// Under the swirl again: the enemy goes, and the party stands in its column where it stopped. A hero
+    /// still down has no way to walk, so is out of view until something raises them.
+    fn back_to_the_walk(&mut self, walk: &mut WalkScene, renderer: &mut dyn Renderer) {
+        if let Some(fight) = &self.fight {
+            for (unit, body) in &fight.bodies {
+                if body.team != Team::Party {
+                    continue;
+                }
+                if body.down {
+                    self.laid_out.insert(*unit);
+                    renderer.set_visible(body.model, false);
+                } else if body.fled {
+                    renderer.play_animation(body.model, AnimationId::STAND, true);
+                    renderer.set_visible(body.model, true);
+                }
+            }
+        }
+        self.drop_fight(renderer);
+        walk.resume(renderer);
+    }
+
+    fn drop_fight(&mut self, renderer: &mut dyn Renderer) {
+        if let Some(fight) = self.fight.take() {
+            for body in fight.bodies.values() {
+                if body.team == Team::Enemy {
+                    renderer.despawn(body.model);
+                }
+            }
+        }
+    }
+}
+
+/// A unit as `CombatStarted` has it: down if it comes with no HP (ADR-0034), and held back if its pack says.
+fn status_at_start(unit: &UnitSpawn, inactive: &[bool]) -> UnitStatus {
+    let held_back = unit.team == Team::Enemy
+        && inactive
+            .get(usize::from(unit.index))
+            .copied()
+            .unwrap_or(false);
+    if unit.hp == 0 {
+        UnitStatus::Dead
+    } else if held_back {
+        UnitStatus::Inactive
+    } else {
+        UnitStatus::Active
+    }
+}
+
+fn inactive_of(content: &ContentDb, pack: &str) -> Vec<bool> {
+    PackId::new(pack)
+        .ok()
+        .and_then(|id| content.by_id(&id))
+        .map_or_else(Vec::new, |pack| {
+            pack.units
+                .iter()
+                .map(|unit| unit.inactive_at_start)
+                .collect()
+        })
+}
+
+/// A point `forward` yards along `yaw` from `origin`, and `left` yards to the left of it.
+fn offset(origin: [f32; 3], yaw: f32, forward: f32, left: f32) -> [f32; 3] {
+    let (sin, cos) = yaw.sin_cos();
+    [
+        origin[0] + forward * cos - left * sin,
+        origin[1] + forward * sin + left * cos,
+        origin[2],
+    ]
+}
+
+/// §3.6's diagram: each unit's place, in `cast`'s order. Party rows go by role, the tank in the middle of
+/// the front; a row is otherwise centred and runs from the left.
+fn staging(
+    origin: [f32; 3],
+    yaw: f32,
+    cast: &[(&UnitSpawn, UnitStatus)],
+    content: &ContentDb,
+) -> Vec<Pose> {
+    let mut poses = vec![Pose { pos: origin, yaw }; cast.len()];
+    let facing_party = (yaw + PI).rem_euclid(TAU);
+
+    let mut party: Vec<(Station, usize)> = Vec::new();
+    let (mut enemy_front, mut enemy_back) = (Vec::new(), Vec::new());
+    for (at, (unit, _)) in cast.iter().enumerate() {
+        match unit.team {
+            Team::Party => party.push((anim::station_of(content, &unit.source), at)),
+            Team::Enemy if unit.row == Row::Back => enemy_back.push(at),
+            Team::Enemy => enemy_front.push(at),
+        }
+    }
+    party.sort_unstable();
+    let (front, back): (Vec<_>, Vec<_>) = party
+        .into_iter()
+        .partition(|(station, _)| matches!(station, Station::Tank | Station::Melee));
+
+    let mut place = |at: usize, forward: f32, left: f32, facing: f32| {
+        poses[at] = Pose {
+            pos: offset(origin, yaw, forward, left),
+            yaw: facing,
+        };
+    };
+    for (i, (_, at)) in front.iter().enumerate() {
+        place(*at, -ROW_OFFSET, centre_out(i), yaw);
+    }
+    for (i, (_, at)) in back.iter().enumerate() {
+        place(*at, -2.0 * ROW_OFFSET, across(i, back.len()), yaw);
+    }
+    for (i, at) in enemy_front.iter().enumerate() {
+        place(*at, ROW_OFFSET, across(i, enemy_front.len()), facing_party);
+    }
+    for (i, at) in enemy_back.iter().enumerate() {
+        let left = across(i, enemy_back.len());
+        place(*at, 2.0 * ROW_OFFSET, left, facing_party);
+    }
+    poses
+}
+
+/// The middle first, then the right and the left by turns.
+fn centre_out(i: usize) -> f32 {
+    let step = i.div_ceil(2) as f32 * ROW_SPACING;
+    if i.is_multiple_of(2) { step } else { -step }
+}
+
+/// Place `i` of `n` in a centred row, from the left.
+fn across(i: usize, n: usize) -> f32 {
+    ((n as f32 - 1.0) / 2.0 - i as f32) * ROW_SPACING
+}
+
+fn wide_shot(origin: [f32; 3], yaw: f32) -> CameraPose {
+    let [x, y, z] = offset(origin, yaw, -WIDE_BACK, 0.0);
+    CameraPose {
+        pos: [x, y, z + WIDE_UP],
+        look_at: [origin[0], origin[1], origin[2] + WIDE_LOOK_UP],
+        fov_deg: WIDE_FOV_DEG,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+    use std::sync::{Arc, OnceLock};
+
+    use idle_content::common::Rarity;
+    use idle_content::run::HeldWeapons;
+    use idle_render::{RecordingRenderer, RenderCall, RenderLog, Waypoint};
+    use idle_sim::events::{CharacterLook, PartyMemberView, UnitTotals, UnitVisual};
+    use idle_sim::snapshot::{CastView, CombatUnitView};
+    use idle_sim::state::{Appearance, Tick, UnitId};
+
+    use super::super::walk::{WalkPath, segment_spans};
+    use super::*;
+
+    fn db() -> &'static Arc<ContentDb> {
+        static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
+        DB.get_or_init(|| {
+            let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+            Arc::new(idle_content::load_dir(path).expect("the base pack"))
+        })
+    }
+
+    const SPECS: [&str; 5] = [
+        "spec:paladin.holy",
+        "spec:hunter.marksmanship",
+        "spec:warrior.protection",
+        "spec:mage.fire",
+        "spec:rogue.combat",
+    ];
+
+    fn look() -> CharacterLook {
+        CharacterLook {
+            race_id: 2,
+            class: "class:warrior".to_owned(),
+            appearance: Appearance {
+                gender: 0,
+                skin: 0,
+                face: 0,
+                hair_style: 0,
+                hair_color: 0,
+                facial_feature: 0,
+            },
+            gear: BTreeMap::new(),
+        }
+    }
+
+    fn party() -> Vec<PartyMemberView> {
+        (0..5)
+            .map(|slot| PartyMemberView {
+                slot,
+                hero: None,
+                name: format!("Member {slot}"),
+                race: "race:orc".to_owned(),
+                spec: SPECS[usize::from(slot)].to_owned(),
+                level: 1,
+                rarity: Rarity::Common,
+                look: look(),
+            })
+            .collect()
+    }
+
+    fn spawn(id: u32, team: Team, row: Row, index: u8, source: &str) -> UnitSpawn {
+        UnitSpawn {
+            unit: UnitId(id),
+            team,
+            row,
+            index,
+            source: source.to_owned(),
+            name: format!("Unit {id}"),
+            visual: match team {
+                Team::Party => UnitVisual::Character(look()),
+                Team::Enemy => UnitVisual::Creature {
+                    display_id: 100 + id,
+                    held: HeldWeapons::default(),
+                },
+            },
+            level: 1,
+            hp: 100,
+            hp_max: 100,
+            resource: None,
+            resource_now: 0,
+            resource_max: 0,
+        }
+    }
+
+    /// The five above, ids by slot as the sim has them, then `enemies` in rows front, front, back, ...
+    fn units(enemies: u32) -> Vec<UnitSpawn> {
+        let mut units: Vec<_> = (0..5u8)
+            .map(|slot| {
+                let source = SPECS[usize::from(slot)];
+                spawn(u32::from(slot), Team::Party, Row::Front, slot, source)
+            })
+            .collect();
+        for i in 0..enemies {
+            let row = if i < 2 { Row::Front } else { Row::Back };
+            let index = u8::try_from(i).expect("few");
+            units.push(spawn(5 + i, Team::Enemy, row, index, "creature:x"));
+        }
+        units
+    }
+
+    struct Fixture {
+        walk: WalkScene,
+        fight: FightScene,
+        renderer: Box<dyn Renderer>,
+        log: RenderLog,
+    }
+
+    fn point(pos: [f32; 3]) -> Waypoint {
+        Waypoint {
+            pos,
+            yaw: 0.0,
+            camera: None,
+        }
+    }
+
+    /// 200 yards north in one segment, the party half way up it.
+    fn fixture(arenas: Vec<ArenaOverride>) -> Fixture {
+        let recording = RecordingRenderer::new();
+        let log = recording.log();
+        let mut renderer: Box<dyn Renderer> = Box::new(recording);
+        let path = WalkPath::new(vec![point([0.0, 0.0, 5.0]), point([200.0, 0.0, 5.0])]);
+        let spans = segment_spans(&path, &[], 1);
+        let walk = WalkScene::start(path, spans, &party(), (0, 5000), renderer.as_mut());
+        Fixture {
+            walk,
+            fight: FightScene::new(Weapons::of(db()), arenas),
+            renderer,
+            log,
+        }
+    }
+
+    impl Fixture {
+        fn send(&mut self, kind: &EventKind) {
+            self.send_cut(kind, false);
+        }
+
+        fn send_cut(&mut self, kind: &EventKind, cut: bool) {
+            self.walk.on_event(kind, self.renderer.as_mut());
+            self.fight
+                .on_event(kind, cut, &mut self.walk, db(), self.renderer.as_mut());
+        }
+
+        fn advance(&mut self, secs: f32) {
+            self.walk.advance(secs, self.renderer.as_mut());
+            self.fight
+                .advance(secs, &mut self.walk, self.renderer.as_mut());
+        }
+
+        fn start_fight(&mut self, units: Vec<UnitSpawn>) {
+            self.send(&started(units));
+        }
+
+        /// A fight of `enemies`, staged and past its swirl.
+        fn in_fight(&mut self, enemies: u32) {
+            self.start_fight(units(enemies));
+            self.advance(SWIRL_SECS);
+        }
+
+        fn mark(&self) -> usize {
+            self.log.calls().len()
+        }
+
+        fn since(&self, mark: usize) -> Vec<RenderCall> {
+            self.log.calls().split_off(mark)
+        }
+
+        fn model(&self, unit: u32) -> ModelHandle {
+            self.fight
+                .fight
+                .as_ref()
+                .expect("a fight")
+                .bodies
+                .get(&unit)
+                .expect("the unit")
+                .model
+        }
+
+        fn pose(&self, unit: u32) -> Pose {
+            let model = self.model(unit);
+            self.log
+                .calls()
+                .into_iter()
+                .rev()
+                .find_map(|call| match call {
+                    RenderCall::SetPose { model: m, pose, .. } if m == model => Some(pose),
+                    _ => None,
+                })
+                .expect("placed")
+        }
+    }
+
+    fn started(units: Vec<UnitSpawn>) -> EventKind {
+        EventKind::CombatStarted {
+            pack: "pack:no_such".to_owned(),
+            units,
+        }
+    }
+
+    fn ended(victory: bool) -> EventKind {
+        EventKind::CombatEnded {
+            victory,
+            totals: Vec::<UnitTotals>::new(),
+        }
+    }
+
+    fn walking() -> EventKind {
+        EventKind::WalkProgress {
+            index: 0,
+            progress_bp: 5100,
+        }
+    }
+
+    fn died(unit: u32) -> EventKind {
+        EventKind::UnitDied {
+            unit: UnitId(unit),
+            killer: None,
+        }
+    }
+
+    fn used(unit: u32, ability: &str) -> EventKind {
+        EventKind::AbilityUsed {
+            unit: UnitId(unit),
+            ability: ability.to_owned(),
+            targets: Vec::new(),
+        }
+    }
+
+    fn cast(unit: u32, ability: &str) -> EventKind {
+        EventKind::CastStarted {
+            unit: UnitId(unit),
+            ability: ability.to_owned(),
+            targets: Vec::new(),
+            ends_at: Tick(99),
+        }
+    }
+
+    fn hit(target: u32) -> EventKind {
+        EventKind::Damage {
+            source: UnitId(5),
+            target: UnitId(target),
+            amount: 10,
+            school: idle_content::common::School::Physical,
+            crit: false,
+            absorbed: 0,
+            overkill: 0,
+            hp: 50,
+        }
+    }
+
+    fn anims(calls: &[RenderCall]) -> Vec<(ModelHandle, AnimationId, bool)> {
+        calls
+            .iter()
+            .filter_map(|call| match call {
+                RenderCall::PlayAnimation {
+                    model,
+                    anim,
+                    looped,
+                } => Some((*model, *anim, *looped)),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn near(actual: [f32; 3], wanted: [f32; 3]) {
+        let off: f32 = actual
+            .iter()
+            .zip(wanted)
+            .map(|(a, b)| (a - b) * (a - b))
+            .sum();
+        assert!(off < 1e-4, "{actual:?} is not {wanted:?}");
+    }
+
+    // Spec 10 §3.6's diagram on a party walking north at y = 0, so left is +y: the tank in the middle of
+    // the front with melee beside it, healer and ranged behind, the enemy's rows ahead, each side facing the
+    // other. The party's order in the view is not its order on the floor.
+    #[test]
+    fn units_stand_in_the_specs_rows() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(4);
+        let z = 5.0;
+        near(f.pose(2).pos, [97.0, 0.0, z]); // the tank, front centre
+        near(f.pose(4).pos, [97.0, -1.5, z]); // the rogue, front
+        near(f.pose(0).pos, [94.0, 1.5, z]); // the healer, back
+        near(f.pose(1).pos, [94.0, 0.0, z]); // the hunter, back
+        near(f.pose(3).pos, [94.0, -1.5, z]); // the mage, back
+        near(f.pose(5).pos, [103.0, 0.75, z]);
+        near(f.pose(6).pos, [103.0, -0.75, z]);
+        near(f.pose(7).pos, [106.0, 0.75, z]);
+        near(f.pose(8).pos, [106.0, -0.75, z]);
+        for party in 0..5 {
+            assert!(f.pose(party).yaw.abs() < 1e-4);
+        }
+        for enemy in 5..9 {
+            assert!((f.pose(enemy).yaw - PI).abs() < 1e-4);
+        }
+    }
+
+    // [PRES-043] A segment's arena takes the fight, facing its way, and a stand-in path falls back on where
+    // the party is. Its camera goes with it.
+    #[test]
+    fn an_arena_takes_the_fight_and_the_camera() {
+        let arena = ArenaOverride {
+            segment: 0,
+            origin: [10.0, 20.0, 30.0],
+            facing: PI / 2.0,
+        };
+        let mut f = fixture(vec![arena]);
+        f.in_fight(1);
+        near(f.pose(2).pos, [10.0, 17.0, 30.0]);
+        near(f.pose(5).pos, [10.0, 23.0, 30.0]);
+        let camera = f.log.calls().into_iter().rev().find_map(|call| match call {
+            RenderCall::SetCamera { pose, blend_secs } => Some((pose, blend_secs)),
+            _ => None,
+        });
+        let (pose, blend) = camera.expect("the wide shot");
+        near(pose.pos, [10.0, 4.0, 37.0]);
+        near(pose.look_at, [10.0, 20.0, 31.0]);
+        assert!((pose.fov_deg - 44.1).abs() < 1e-4, "the client's lens");
+        assert!(blend.abs() < f32::EPSILON, "under the swirl, at once");
+
+        let other_segment = ArenaOverride {
+            segment: 7,
+            ..arena
+        };
+        let mut f = fixture(vec![other_segment]);
+        f.in_fight(1);
+        near(f.pose(2).pos, [97.0, 0.0, 5.0]);
+    }
+
+    // §3.5: the swirl hides the move. Nothing moves until it covers the screen, and it clears after.
+    #[test]
+    fn the_swirl_covers_the_move_and_clears() {
+        let mut f = fixture(Vec::new());
+        assert!(f.fight.cover_alpha().abs() < f32::EPSILON);
+        let before = f.mark();
+        f.start_fight(units(2));
+        let spawned = f.since(before);
+        // Enemies come, but out of view, and nobody has moved.
+        assert_eq!(
+            spawned
+                .iter()
+                .filter(|c| matches!(c, RenderCall::Spawn { .. }))
+                .count(),
+            2
+        );
+        assert!(!spawned.iter().any(|c| matches!(
+            c,
+            RenderCall::SetPose { .. }
+                | RenderCall::SetCamera { .. }
+                | RenderCall::SetVisible { visible: true, .. }
+        )));
+        assert!(
+            f.fight.cover_alpha().abs() < f32::EPSILON,
+            "it starts clear"
+        );
+
+        f.advance(SWIRL_SECS * 0.25);
+        assert!((f.fight.cover_alpha() - 0.5).abs() < 0.01);
+        assert!(
+            !f.since(before)
+                .iter()
+                .any(|c| matches!(c, RenderCall::SetCamera { .. }))
+        );
+
+        f.advance(SWIRL_SECS * 0.25);
+        let staged = f.since(before);
+        assert!(
+            staged
+                .iter()
+                .any(|c| matches!(c, RenderCall::SetCamera { .. }))
+        );
+        assert_eq!(
+            staged
+                .iter()
+                .filter(|c| matches!(c, RenderCall::SetPose { .. }))
+                .count(),
+            7,
+            "everyone, once"
+        );
+        assert_eq!(
+            staged
+                .iter()
+                .filter(|c| matches!(c, RenderCall::SetVisible { visible: true, .. }))
+                .count(),
+            2,
+            "both enemies"
+        );
+        f.advance(SWIRL_SECS * 0.25);
+        assert!((f.fight.cover_alpha() - 0.5).abs() < 0.01);
+        f.advance(SWIRL_SECS * 0.25);
+        assert!(f.fight.cover_alpha().abs() < f32::EPSILON, "and it clears");
+    }
+
+    // §3.6: a cast holds its loop through a hit, and its one-shot ends it. A proc in the middle of it plays
+    // nothing, and an instant goes straight to its one-shot.
+    #[test]
+    fn a_cast_holds_until_it_resolves() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(1);
+        let healer = f.model(0);
+
+        let mark = f.mark();
+        f.send(&cast(0, "ability:paladin.flash_of_light"));
+        f.send(&hit(0));
+        f.send(&used(0, "ability:paladin.holy_shield_burn"));
+        f.send(&used(0, "ability:warrior.strike"));
+        assert_eq!(
+            anims(&f.since(mark)),
+            vec![(healer, AnimationId::READY_SPELL_DIRECTED, true)]
+        );
+        let mark = f.mark();
+        f.send(&used(0, "ability:paladin.flash_of_light"));
+        assert_eq!(
+            anims(&f.since(mark)),
+            vec![(healer, AnimationId::SPELL_CAST_DIRECTED, false)]
+        );
+
+        let mark = f.mark();
+        f.send(&cast(0, "ability:paladin.flash_of_light"));
+        f.send(&EventKind::CastInterrupted { unit: UnitId(0) });
+        assert_eq!(
+            anims(&f.since(mark)),
+            vec![
+                (healer, AnimationId::READY_SPELL_DIRECTED, true),
+                (healer, AnimationId::STAND, true)
+            ]
+        );
+
+        let mark = f.mark();
+        f.send(&used(0, "ability:warrior.strike"));
+        assert_eq!(
+            anims(&f.since(mark)),
+            vec![(healer, AnimationId::ATTACK_UNARMED, false)],
+            "nothing in its hands here"
+        );
+    }
+
+    // §3.6: a hit flinches, unless it took nothing off, or killed, or the target is already down.
+    #[test]
+    fn a_hit_flinches_the_living() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(1);
+        let tank = f.model(2);
+        let mark = f.mark();
+        f.send(&hit(2));
+        assert_eq!(
+            anims(&f.since(mark)),
+            vec![(tank, AnimationId::COMBAT_WOUND, false)]
+        );
+
+        let mark = f.mark();
+        let absorbed = EventKind::Damage {
+            source: UnitId(5),
+            target: UnitId(2),
+            amount: 0,
+            school: idle_content::common::School::Physical,
+            crit: false,
+            absorbed: 10,
+            overkill: 0,
+            hp: 50,
+        };
+        f.send(&absorbed);
+        let killing = EventKind::Damage {
+            source: UnitId(5),
+            target: UnitId(2),
+            amount: 60,
+            school: idle_content::common::School::Physical,
+            crit: false,
+            absorbed: 0,
+            overkill: 10,
+            hp: 0,
+        };
+        f.send(&killing);
+        assert_eq!(anims(&f.since(mark)), Vec::new());
+
+        f.send(&died(2));
+        let mark = f.mark();
+        f.send(&hit(2));
+        f.send(&used(2, "ability:warrior.strike"));
+        assert_eq!(anims(&f.since(mark)), Vec::new(), "a body does nothing");
+    }
+
+    // §3.6, §3.3: Death holds until the raise, and the raise is a one-shot that returns to Stand. A body
+    // goes back to the walk on its feet.
+    #[test]
+    fn a_body_falls_and_is_raised() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(1);
+        let tank = f.model(2);
+        let mark = f.mark();
+        f.send(&died(2));
+        f.send(&ended(true));
+        f.send(&EventKind::UnitResurrected {
+            unit: UnitId(2),
+            hp: 50,
+        });
+        let calls = anims(&f.since(mark));
+        assert_eq!(calls[0], (tank, AnimationId::DEATH, false));
+        assert_eq!(
+            *calls.last().expect("calls"),
+            (tank, AnimationId::RISE, false)
+        );
+        assert!(
+            !calls[1..calls.len() - 1].iter().any(|(m, ..)| *m == tank),
+            "no roar from the floor: {calls:?}"
+        );
+    }
+
+    // §3.6: the party roars at a win, and the enemy, and the dead, do not. A held cast lets go. No roar on a
+    // loss, and the screen fades.
+    #[test]
+    fn a_fight_ends_in_a_roar_or_a_fade() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(1);
+        f.send(&cast(0, "ability:paladin.flash_of_light"));
+        f.send(&cast(5, "ability:warrior.strike"));
+        f.send(&died(1));
+        let mark = f.mark();
+        f.send(&ended(true));
+        let calls = anims(&f.since(mark));
+        let roars = [0, 2, 3, 4].map(|unit| (f.model(unit), AnimationId::BATTLE_ROAR, false));
+        for roar in roars {
+            assert!(calls.contains(&roar), "{calls:?}");
+        }
+        assert_eq!(
+            calls
+                .iter()
+                .filter(|(_, anim, _)| *anim == AnimationId::BATTLE_ROAR)
+                .count(),
+            4
+        );
+        assert!(calls.contains(&(f.model(5), AnimationId::STAND, true)));
+        assert!(f.fight.cover_alpha().abs() < f32::EPSILON);
+
+        let mut f = fixture(Vec::new());
+        f.in_fight(1);
+        let mark = f.mark();
+        f.send(&ended(false));
+        assert!(
+            !anims(&f.since(mark))
+                .iter()
+                .any(|c| c.1 == AnimationId::BATTLE_ROAR)
+        );
+        assert!(
+            f.fight.cover_alpha().abs() < f32::EPSILON,
+            "it starts clear"
+        );
+        f.advance(DEFEAT_FADE_SECS);
+        assert!((f.fight.cover_alpha() - DEFEAT_ALPHA).abs() < 0.01);
+        f.advance(100.0);
+        assert!(
+            (f.fight.cover_alpha() - DEFEAT_ALPHA).abs() < 0.01,
+            "and stays for the summary"
+        );
+    }
+
+    // §3.6: a run off-screen, in the direction it faced from, then out of view. A win does not wait for the
+    // legs to finish. A raise brings it back to its mark.
+    #[test]
+    fn a_unit_flees_off_screen() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(1);
+        let enemy = f.model(5);
+        let mark_before = f.pose(5);
+        let mark = f.mark();
+        f.send(&EventKind::UnitFled { unit: UnitId(5) });
+        let calls = f.since(mark);
+        assert_eq!(anims(&calls), vec![(enemy, AnimationId::RUN, true)]);
+        let RenderCall::SetPose {
+            pose, tween_secs, ..
+        } = calls[1]
+        else {
+            panic!("{calls:?}");
+        };
+        assert!(tween_secs > 0.0);
+        near(
+            pose.pos,
+            [
+                mark_before.pos[0] + FLEE_YARDS,
+                mark_before.pos[1],
+                mark_before.pos[2],
+            ],
+        );
+        assert!(pose.yaw.abs() < 1e-4, "it turned to run");
+
+        let mark = f.mark();
+        f.advance(FLEE_SECS - 0.1);
+        assert!(f.since(mark).is_empty());
+        f.advance(0.2);
+        assert_eq!(
+            f.since(mark),
+            vec![RenderCall::SetVisible {
+                model: enemy,
+                visible: false
+            }]
+        );
+
+        let mark = f.mark();
+        f.send(&EventKind::UnitResurrected {
+            unit: UnitId(5),
+            hp: 10,
+        });
+        let calls = f.since(mark);
+        assert!(calls.contains(&RenderCall::SetVisible {
+            model: enemy,
+            visible: true
+        }));
+        assert!(calls.contains(&RenderCall::SetPose {
+            model: enemy,
+            pose: mark_before,
+            tween_secs: 0.0
+        }));
+
+        let mut f = fixture(Vec::new());
+        f.in_fight(1);
+        let enemy = f.model(5);
+        f.send(&EventKind::UnitFled { unit: UnitId(5) });
+        let mark = f.mark();
+        f.send(&ended(true));
+        assert!(f.since(mark).contains(&RenderCall::SetVisible {
+            model: enemy,
+            visible: false
+        }));
+    }
+
+    // Spec 13's reinforcements: out of view until `UnitActivated`, whatever the swirl is doing.
+    #[test]
+    fn a_reinforcement_waits_out_of_view() {
+        let mut f = fixture(Vec::new());
+        let mut cast = units(2);
+        let held = cast.pop().expect("a unit");
+        let view = |spawn: &UnitSpawn, status| CombatUnitView {
+            spawn: spawn.clone(),
+            status,
+            atb: 0,
+            cast: None,
+            auras: Vec::new(),
+        };
+        let mut views: Vec<_> = cast.iter().map(|s| view(s, UnitStatus::Active)).collect();
+        views.push(view(&held, UnitStatus::Inactive));
+        f.fight.load(
+            &CombatView {
+                pack: None,
+                started: Tick(1),
+                atb_full: 100,
+                units: views,
+            },
+            &mut f.walk,
+            db(),
+            f.renderer.as_mut(),
+        );
+        let model = f.model(6);
+        let calls = f.log.calls();
+        let last = calls.iter().rev().find_map(|call| match call {
+            RenderCall::SetVisible { model: m, visible } if *m == model => Some(*visible),
+            _ => None,
+        });
+        assert_eq!(last, Some(false));
+        let mark = f.mark();
+        f.send(&EventKind::UnitActivated { unit: UnitId(6) });
+        assert_eq!(
+            f.since(mark),
+            vec![RenderCall::SetVisible {
+                model,
+                visible: true
+            }]
+        );
+    }
+
+    // [PRES-043] [ADR-0047] Back to the walk under the swirl, on the first thing the walk has to say: the
+    // enemy gone, the column where it stopped, Run again, chase. Nothing happens before that event.
+    #[test]
+    fn the_fight_gives_the_party_back() {
+        let mut f = fixture(Vec::new());
+        let at = f.walk.shown();
+        f.in_fight(2);
+        let enemies = [f.model(5), f.model(6)];
+        let leader = f.model(0);
+        let mark = f.mark();
+        f.send(&ended(true));
+        f.advance(10.0);
+        assert!(f.fight.fighting(), "the bodies wait for the walk");
+        assert!(f.fight.cover_alpha().abs() < f32::EPSILON);
+        assert!(
+            !f.since(mark).iter().any(|c| matches!(
+                c,
+                RenderCall::SetPose { .. }
+                    | RenderCall::Despawn(_)
+                    | RenderCall::CameraFollowPath { .. }
+            )),
+            "and the walk leaves them alone"
+        );
+
+        let mark = f.mark();
+        f.send(&walking());
+        assert!(f.fight.fighting());
+        f.advance(SWIRL_SECS / 4.0);
+        assert!(
+            !f.since(mark)
+                .iter()
+                .any(|c| matches!(c, RenderCall::Despawn(_))),
+            "not until it covers"
+        );
+        f.advance(SWIRL_SECS / 4.0);
+        assert!(!f.fight.fighting());
+        let calls = f.since(mark);
+        for enemy in enemies {
+            assert!(calls.contains(&RenderCall::Despawn(enemy)));
+        }
+        assert!(
+            calls
+                .iter()
+                .any(|c| matches!(c, RenderCall::CameraFollowPath { .. }))
+        );
+        // Half way up, plus what the event moved it, with a yard or so for its place in the column.
+        let pose = calls
+            .iter()
+            .find_map(|c| match c {
+                RenderCall::SetPose { model, pose, .. } if *model == leader => Some(*pose),
+                _ => None,
+            })
+            .expect("the leader is back");
+        assert!(f.walk.shown() >= at);
+        assert!((pose.pos[0] - f.walk.shown()).abs() < 4.0, "{pose:?}");
+        assert!(pose.pos[1].abs() < 1.0, "{pose:?}");
+
+        let mark = f.mark();
+        f.send(&EventKind::WalkProgress {
+            index: 0,
+            progress_bp: 5200,
+        });
+        assert!(
+            anims(&f.since(mark)).contains(&(leader, AnimationId::RUN, true)),
+            "they run"
+        );
+        f.advance(SWIRL_SECS);
+        assert!(f.fight.cover_alpha().abs() < f32::EPSILON);
+    }
+
+    // A new fight landing on a return still under way finishes the return first, as a hero who ran from the
+    // last one would otherwise stay out of view.
+    #[test]
+    fn a_fight_can_land_on_the_way_back() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(1);
+        let hero = f.model(1);
+        f.send(&EventKind::UnitFled { unit: UnitId(1) });
+        f.advance(FLEE_SECS);
+        f.send(&ended(true));
+        f.send(&walking());
+        let mark = f.mark();
+        f.start_fight(units(1));
+        f.advance(SWIRL_SECS);
+        assert!(f.since(mark).contains(&RenderCall::SetVisible {
+            model: hero,
+            visible: true
+        }));
+    }
+
+    // The way back with nothing walked: the camera still has to leave the wide shot.
+    #[test]
+    fn the_camera_comes_back_even_if_nobody_moved() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(1);
+        f.send(&ended(true));
+        let mark = f.mark();
+        f.send(&EventKind::WalkProgress {
+            index: 0,
+            progress_bp: 5000,
+        });
+        f.advance(SWIRL_SECS);
+        assert!(!f.fight.fighting());
+        assert!(
+            f.since(mark)
+                .iter()
+                .any(|c| matches!(c, RenderCall::CameraFollowPath { .. }))
+        );
+    }
+
+    // Spec 13's reinforcements, from a real pack: `CombatStarted` does not say, and the pack does.
+    #[test]
+    fn a_packs_reinforcement_starts_out_of_view() {
+        use idle_content::id::kind;
+        let (pack, held) = db()
+            .table::<kind::Pack>()
+            .iter()
+            .find_map(|(_, pack)| {
+                let at = pack.units.iter().position(|unit| unit.inactive_at_start)?;
+                Some((pack.id.as_str().to_owned(), at))
+            })
+            .expect("a pack with a reinforcement");
+        let held = u32::try_from(held).expect("few");
+        let mut f = fixture(Vec::new());
+        f.send(&EventKind::CombatStarted {
+            pack,
+            units: units(held + 1),
+        });
+        f.advance(SWIRL_SECS);
+        let model = f.model(5 + held);
+        let last = f.log.calls().into_iter().rev().find_map(|call| match call {
+            RenderCall::SetVisible { model: m, visible } if m == model => Some(visible),
+            _ => None,
+        });
+        assert_eq!(last, Some(false));
+    }
+
+    // A pack's sequence: the next fight starts with no walk between, and takes the place of the last.
+    #[test]
+    fn a_fight_can_follow_a_fight() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(2);
+        let first = [f.model(5), f.model(6)];
+        f.send(&ended(true));
+        let mark = f.mark();
+        f.start_fight(units(1));
+        for enemy in first {
+            assert!(f.since(mark).contains(&RenderCall::Despawn(enemy)));
+        }
+        f.advance(SWIRL_SECS);
+        assert!(f.fight.fighting());
+        assert!(
+            f.since(mark)
+                .iter()
+                .any(|c| matches!(c, RenderCall::SetCamera { .. }))
+        );
+        assert!(
+            !f.since(mark)
+                .iter()
+                .any(|c| matches!(c, RenderCall::CameraFollowPath { .. }))
+        );
+    }
+
+    // A fight over before its swirl got half way, as a skip or a slow frame can have it: staged, then back
+    // to the walk, in that order, with nothing left behind.
+    #[test]
+    fn a_short_fight_outruns_its_swirl() {
+        let mut f = fixture(Vec::new());
+        let mark = f.mark();
+        f.start_fight(units(1));
+        f.send(&ended(true));
+        f.send(&walking());
+        f.advance(SWIRL_SECS);
+        assert!(!f.fight.fighting());
+        let calls = f.since(mark);
+        let camera = calls
+            .iter()
+            .position(|c| matches!(c, RenderCall::SetCamera { .. }));
+        let despawn = calls
+            .iter()
+            .position(|c| matches!(c, RenderCall::Despawn(_)));
+        assert!(camera.expect("staged") < despawn.expect("gone"));
+    }
+
+    // `no_resurrect`: a hero left dead stays out of view on the walk, and lies in its row next fight. Being
+    // raised between fights brings it back.
+    #[test]
+    fn the_unraised_do_not_walk() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(1);
+        let hero = f.model(1);
+        f.send(&died(1));
+        f.send(&ended(true));
+        let mark = f.mark();
+        f.send(&walking());
+        f.advance(SWIRL_SECS);
+        assert!(f.since(mark).contains(&RenderCall::SetVisible {
+            model: hero,
+            visible: false
+        }));
+
+        let mut cast = units(1);
+        cast[1].hp = 0;
+        let mark = f.mark();
+        f.start_fight(cast);
+        f.advance(SWIRL_SECS);
+        let calls = f.since(mark);
+        assert!(anims(&calls).contains(&(hero, AnimationId::DEATH, false)));
+        assert!(calls.contains(&RenderCall::SetVisible {
+            model: hero,
+            visible: true
+        }));
+
+        // The next walk, and this time a raise while walking.
+        f.send(&ended(true));
+        f.send(&walking());
+        f.advance(SWIRL_SECS);
+        let mark = f.mark();
+        f.send(&EventKind::PartyHpChanged {
+            slot: 1,
+            hero: None,
+            delta: 10,
+            hp: 10,
+            hp_max: 100,
+        });
+        assert_eq!(
+            f.since(mark),
+            vec![
+                RenderCall::PlayAnimation {
+                    model: hero,
+                    anim: AnimationId::STAND,
+                    looped: true
+                },
+                RenderCall::SetVisible {
+                    model: hero,
+                    visible: true
+                }
+            ]
+        );
+    }
+
+    // Spec 10 §3.4: cut, the fight costs no time and no one-shots, and each model still ends as the sim
+    // has it. Death and the raise are kept, as a pose, and a flee goes at once.
+    #[test]
+    fn a_cut_fight_goes_straight_to_its_poses() {
+        let mut f = fixture(Vec::new());
+        let mark = f.mark();
+        f.send_cut(&started(units(2)), true);
+        assert!(f.fight.cover_alpha().abs() < f32::EPSILON, "no swirl");
+        assert!(
+            f.since(mark)
+                .iter()
+                .any(|c| matches!(c, RenderCall::SetCamera { .. }))
+        );
+        let (tank, enemy) = (f.model(2), f.model(5));
+
+        let mark = f.mark();
+        f.send_cut(&used(2, "ability:warrior.strike"), true);
+        f.send_cut(&hit(2), true);
+        assert_eq!(anims(&f.since(mark)), Vec::new());
+
+        let mark = f.mark();
+        f.send_cut(&died(5), true);
+        f.send_cut(&died(2), true);
+        f.send_cut(&EventKind::UnitFled { unit: UnitId(6) }, true);
+        f.send_cut(&ended(true), true);
+        f.send_cut(
+            &EventKind::UnitResurrected {
+                unit: UnitId(2),
+                hp: 50,
+            },
+            true,
+        );
+        let calls = f.since(mark);
+        let played = anims(&calls);
+        assert_eq!(
+            played,
+            vec![
+                (enemy, AnimationId::DEATH, false),
+                (tank, AnimationId::DEATH, false),
+                (tank, AnimationId::STAND, true)
+            ]
+        );
+        assert!(calls.contains(&RenderCall::SetVisible {
+            model: f.model(6),
+            visible: false
+        }));
+
+        f.send_cut(&walking(), true);
+        assert!(!f.fight.fighting(), "back at once");
+    }
+
+    // [PRES-023] A save that loads into a fight has no event to say so, and stands as its view says: down,
+    // gone, held back, or casting, with no swirl. A hero's body comes from the walk.
+    #[test]
+    fn a_save_loads_into_a_fight_as_its_view_says() {
+        let mut f = fixture(Vec::new());
+        let cast = units(3);
+        let status = [
+            UnitStatus::Active,
+            UnitStatus::Dead,
+            UnitStatus::Active,
+            UnitStatus::Fled,
+            UnitStatus::Active,
+            UnitStatus::Dead,
+            UnitStatus::Inactive,
+            UnitStatus::Active,
+        ];
+        let views = cast
+            .iter()
+            .zip(status)
+            .enumerate()
+            .map(|(at, (spawn, status))| CombatUnitView {
+                spawn: spawn.clone(),
+                status,
+                atb: 0,
+                cast: (at == 0).then(|| CastView {
+                    ability: "ability:paladin.flash_of_light".to_owned(),
+                    name: "x".to_owned(),
+                    icon: "x".to_owned(),
+                    targets: Vec::new(),
+                    ends_at: Tick(9),
+                }),
+                auras: Vec::new(),
+            })
+            .collect();
+        let mark = f.mark();
+        f.fight.load(
+            &CombatView {
+                pack: None,
+                started: Tick(1),
+                atb_full: 100,
+                units: views,
+            },
+            &mut f.walk,
+            db(),
+            f.renderer.as_mut(),
+        );
+        assert!(f.fight.cover_alpha().abs() < f32::EPSILON);
+        let calls = f.since(mark);
+        let played = anims(&calls);
+        for down in [1, 5] {
+            assert!(played.contains(&(f.model(down), AnimationId::DEATH, false)));
+        }
+        assert!(played.contains(&(f.model(0), AnimationId::READY_SPELL_DIRECTED, true)));
+        for gone in [3, 6] {
+            let model = f.model(gone);
+            let last = calls.iter().rev().find_map(|call| match call {
+                RenderCall::SetVisible { model: m, visible } if *m == model => Some(*visible),
+                _ => None,
+            });
+            assert_eq!(last, Some(false), "unit {gone}");
+        }
+        assert!(
+            calls
+                .iter()
+                .any(|c| matches!(c, RenderCall::SetCamera { .. }))
+        );
+        assert_eq!(
+            calls
+                .iter()
+                .filter(|c| matches!(c, RenderCall::Spawn { .. }))
+                .count(),
+            3
+        );
+    }
+
+    // A party bigger than the walk's, a bad frame time, and events for no one are nobody's panic
+    // ([PRES-013]).
+    #[test]
+    fn odd_input_is_harmless() {
+        let mut f = fixture(Vec::new());
+        f.send(&died(0));
+        f.send(&hit(99));
+        f.send(&used(99, "ability:warrior.strike"));
+        f.send(&cast(99, "ability:warrior.strike"));
+        f.send(&ended(true));
+        f.advance(f32::NAN);
+        f.advance(-1.0);
+        assert!(!f.fight.fighting());
+
+        let mut cast = units(1);
+        cast.push(spawn(9, Team::Party, Row::Front, 40, "spec:no.such"));
+        f.start_fight(cast);
+        f.advance(f32::INFINITY);
+        f.advance(SWIRL_SECS);
+        assert!(f.fight.fighting());
+        f.send(&used(5, "ability:no.such"));
+        f.send(&cast_no_such());
+        f.fight.end(f.renderer.as_mut());
+        assert!(!f.fight.fighting());
+    }
+
+    fn cast_no_such() -> EventKind {
+        cast(5, "not an id at all")
+    }
+}

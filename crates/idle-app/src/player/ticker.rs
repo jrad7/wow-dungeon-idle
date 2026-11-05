@@ -148,6 +148,7 @@ pub(crate) fn show_released(
     mut session: ResMut<Session>,
     mut ticker: ResMut<Ticker>,
 ) {
+    dispatch.cut_animations = false;
     if dispatch.out.is_empty() {
         return;
     }

@@ -173,6 +173,8 @@ pub struct WalkScene {
     still_secs: f32,
     moved: bool,
     running: bool,
+    /// A fight has the models and the camera. Progress is still kept.
+    suspended: bool,
 }
 
 impl WalkScene {
@@ -202,6 +204,7 @@ impl WalkScene {
             still_secs: 0.0,
             moved: false,
             running: false,
+            suspended: false,
         };
         let at = scene.along_segment(start.0, start.1).unwrap_or(0.0);
         (scene.from, scene.to, scene.shown) = (at, at, at);
@@ -237,6 +240,41 @@ impl WalkScene {
         self.shown
     }
 
+    /// Where the party is shown, and the way it is going.
+    pub fn place_shown(&self) -> ([f32; 3], f32) {
+        self.path.locate(self.shown)
+    }
+
+    /// The segment the party is shown in.
+    pub fn segment_shown(&self) -> Option<u32> {
+        let at = self.spans.iter().rposition(|span| span.0 <= self.shown)?;
+        u32::try_from(at).ok()
+    }
+
+    /// A fight takes the models and the camera (spec 10 §3.6).
+    pub const fn suspend(&mut self) {
+        self.suspended = true;
+        self.running = false;
+    }
+
+    /// They come back: everyone in the column at once, where the walk had got to, and the chase camera.
+    pub fn resume(&mut self, renderer: &mut dyn Renderer) {
+        self.suspended = false;
+        self.still_secs = 0.0;
+        (self.hold_secs, self.camera_lag, self.camera_at) = (0.0, 0.0, None);
+        let n = self.models.len();
+        for place in 0..n {
+            let (pos, yaw) = self.locate_member(place, n, self.shown);
+            self.yaws[place] = yaw;
+            let pose = Pose {
+                pos: offset_left(pos, yaw, place),
+                yaw,
+            };
+            renderer.set_pose(self.models[place], pose, 0.0);
+        }
+        self.place_camera(renderer);
+    }
+
     /// Yards along the path of `bp` basis points through `segment`, if the run has that segment.
     fn along_segment(&self, segment: u16, bp: u16) -> Option<f32> {
         let (from, to) = *self.spans.get(usize::from(segment))?;
@@ -270,7 +308,7 @@ impl WalkScene {
         }
         (self.from, self.to, self.tween_clock) = (self.shown, at, 0.0);
         self.moved = true;
-        if !self.running {
+        if !self.running && !self.suspended {
             self.running = true;
             self.play(AnimationId::RUN, renderer);
         }
@@ -303,6 +341,10 @@ impl WalkScene {
         } else {
             self.from + (self.to - self.from) * (self.tween_clock / TWEEN_SECS)
         };
+        if self.suspended {
+            self.moved = false;
+            return;
+        }
 
         // A frame with progress in it does not count towards stopping, however long the frame was, so a
         // slow frame rate at 4× cannot flap between Run and Stand.

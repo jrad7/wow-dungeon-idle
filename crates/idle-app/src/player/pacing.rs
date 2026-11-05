@@ -44,12 +44,14 @@ pub enum Beat {
     Death,
     Resurrect,
     Flee,
+    /// `CombatEnded`: the last swing's end, and the party's roar, before the walk or the summary.
+    FightEnd,
 }
 
 impl Beat {
     /// Spec 10 §4's `BEAT_PADDING`, a presentation table and not content. Death's is shorter than a
-    /// human's Death clip of about 2 s: the combat scene looks at that against the real clip (task
-    /// 4.3.2, spec 10's change log).
+    /// human's Death clip of about 2 s, which does not matter: the fight goes on around a falling body,
+    /// and `FightEnd` lets the last one land (spec 10's change log, 4.3.2).
     pub const fn padding_ms(self) -> u64 {
         match self {
             Self::Melee => 800,
@@ -58,6 +60,7 @@ impl Beat {
             Self::Death => 1200,
             Self::Resurrect => 1000,
             Self::Flee => 800,
+            Self::FightEnd => 1500,
         }
     }
 }
@@ -269,6 +272,7 @@ impl Pacer {
                 EventKind::UnitDied { .. } => Some(Beat::Death),
                 EventKind::UnitResurrected { .. } => Some(Beat::Resurrect),
                 EventKind::UnitFled { .. } => Some(Beat::Flee),
+                EventKind::CombatEnded { .. } => Some(Beat::FightEnd),
                 _ => None,
             };
             let closes = starts.is_some() || !within_a_beat(&self.queue[at].event.kind);
@@ -667,8 +671,8 @@ mod tests {
         assert!(gap <= 800_000 + 25_000 + 2 * FRAME_US, "{gap}");
     }
 
-    // A killing blow: the hold is before the fight's end, so the body falls in the fight. Any event
-    // that is not part of the beat closes it.
+    // A killing blow: the hold is before the fight's end, so the body falls in the fight, and the fight's
+    // end holds in its turn. Any event that is not part of the beat closes it.
     #[test]
     fn a_beat_ends_before_what_is_not_part_of_it() {
         let mut pacer = Pacer::new(None);
@@ -697,9 +701,9 @@ mod tests {
             melee,
         );
         let padding: Vec<u64> = pacer.queue.iter().map(|e| e.padding_us).collect();
-        assert_eq!(padding, [0, 800_000, 1_200_000, 0]);
-        // The swing's tick is 100 ms away; its hit at 25 ms, then both beats' padding end to end.
-        assert_eq!(pacer.lag_us(), 125_000 + 2_000_000);
+        assert_eq!(padding, [0, 800_000, 1_200_000, 1_500_000]);
+        // The swing's tick is 100 ms away; its hit at 25 ms, then the beats' padding end to end.
+        assert_eq!(pacer.lag_us(), 125_000 + 3_500_000);
     }
 
     // Spec 10 §3.4: padding overlaps quiet time. One swing with room around it is on time, so a lone

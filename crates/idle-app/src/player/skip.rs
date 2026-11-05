@@ -120,6 +120,7 @@ impl Frame<'_> {
                 self.control.skip = Skip::FinishTick(released.event.tick.0);
                 result = Some(line.to_owned());
             }
+            self.dispatch.cut_animations = true;
             let change = dispatch_one(
                 released.event,
                 self.moves,

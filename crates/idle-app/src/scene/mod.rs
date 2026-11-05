@@ -2,22 +2,25 @@
 //! holds the scene itself with no Bevy.
 //!
 //! A scene is scoped to `AppState::Run`, not to `RunState::Walk`, or `Run::Choice`'s overlay would end it
-//! (`[PRES-002]`). Task 4.3.2 adds the fight.
+//! (`[PRES-002]`). [`combat`] holds the fight, which borrows the walk's party.
 
+pub mod combat;
 pub mod walk;
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
 use bevy::prelude::*;
+use combat::FightScene;
 use idle_content::ContentDb;
 use idle_content::id::{DungeonId, PackId, kind};
 use idle_content::run::{BossNode, Node as PathNode};
 use idle_render::{
-    Appearance, CharacterVisual, ChrRaceId, ClassRef, DungeonPath, EquipmentVisuals,
+    Appearance, CharacterVisual, ChrRaceId, ClassRef, DisplayId, DungeonPath, EquipmentVisuals,
+    HeldVisuals,
 };
 use idle_sim::EventKind;
-use idle_sim::events::CharacterLook;
+use idle_sim::events::{CharacterLook, UnitVisual};
 use walk::{WalkPath, WalkScene, segment_spans};
 
 use crate::player::Dispatch;
@@ -25,6 +28,7 @@ use crate::player::pacing::factor;
 use crate::render::{ActiveRenderer, AssetFailures};
 use crate::session::{Content, Session};
 use crate::states::{AppState, RunState};
+use crate::tables::anim::Weapons;
 use crate::ui::{UiFonts, theme};
 
 /// Each dungeon's `path.json`, read at boot. Presentation data, so not in `ContentDb`
@@ -65,6 +69,26 @@ pub(crate) fn read_paths(
 #[derive(Resource, Debug, Default)]
 pub struct CurrentWalk(pub Option<WalkScene>);
 
+/// The fight on screen and the swirl, for the same stretch of time as [`CurrentWalk`].
+#[derive(Resource, Debug, Default)]
+pub struct CurrentFight(pub FightScene);
+
+/// `UnitSpawn`'s look, in the port's types (`[PRES-031]`, ADR-0047). `scale_bp` has no place there (spec
+/// 10's change log, 4.0.4).
+pub(crate) fn unit_visual(visual: &UnitVisual) -> CharacterVisual {
+    match visual {
+        UnitVisual::Creature { display_id, held } => CharacterVisual::Creature {
+            display: DisplayId(*display_id),
+            held: HeldVisuals {
+                main_hand: held.main_hand,
+                off_hand: held.off_hand,
+                ranged: held.ranged,
+            },
+        },
+        UnitVisual::Character(look) => character_visual(look),
+    }
+}
+
 /// The sim's look, in the port's own types, which name nothing of the sim's (`[PRES-031]`, spec 02 §8).
 /// `gear` is sparse by `Slot`, and `EquipmentVisuals` is in `Slot`'s order.
 pub(crate) fn character_visual(look: &CharacterLook) -> CharacterVisual {
@@ -99,8 +123,10 @@ pub(crate) fn start_walk(
     paths: Res<DungeonPaths>,
     mut renderer: ResMut<ActiveRenderer>,
     mut current: ResMut<CurrentWalk>,
+    mut fight: ResMut<CurrentFight>,
 ) {
-    let Some(run) = session.snapshot().run else {
+    let snapshot = session.snapshot();
+    let Some(run) = snapshot.run else {
         return;
     };
     let dungeon = DungeonId::new(&run.dungeon)
@@ -124,18 +150,20 @@ pub(crate) fn start_walk(
         .max(1);
     let bp = u64::from(run.progress_ticks) * 10_000 / u64::from(length);
     let start = (run.segment_index, u16::try_from(bp).unwrap_or(10_000));
-    current.0 = Some(WalkScene::start(
-        path,
-        spans,
-        &run.party,
-        start,
-        renderer.0.as_mut(),
-    ));
+    let renderer = renderer.0.as_mut();
+    let mut walk = WalkScene::start(path, spans, &run.party, start, renderer);
+    let arenas = file.map_or_else(Vec::new, |file| file.arena_overrides.clone());
+    fight.0 = FightScene::new(Weapons::of(&content.0), arenas);
+    // A save that loads into a fight gets no `CombatStarted` (spec 10 §3.6).
+    if let Some(view) = &snapshot.combat {
+        fight.0.load(view, &mut walk, &content.0, renderer);
+    }
+    current.0 = Some(walk);
 }
 
 /// What dispatch let out this frame, then the frame's time. Before the ticker, which takes the events.
 #[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
-pub(crate) fn play_walk(
+pub(crate) fn play_scene(
     time: Res<Time<Real>>,
     session: Res<Session>,
     content: Res<Content>,
@@ -145,13 +173,18 @@ pub(crate) fn play_walk(
     mut commands: Commands,
     mut renderer: ResMut<ActiveRenderer>,
     mut current: ResMut<CurrentWalk>,
+    mut fight: ResMut<CurrentFight>,
 ) {
     let Some(scene) = current.0.as_mut() else {
         return;
     };
     let renderer = renderer.0.as_mut();
+    let cut = dispatch.cut_animations;
     for event in dispatch.released() {
         scene.on_event(&event.kind, renderer);
+        fight
+            .0
+            .on_event(&event.kind, cut, scene, &content.0, renderer);
         if let EventKind::NodeReached {
             node: PathNode::Boss(boss),
             ..
@@ -165,12 +198,47 @@ pub(crate) fn play_walk(
     }
     let game_secs = time.delta_secs() * factor(session.speed()) as f32;
     scene.advance(game_secs, renderer);
+    fight.0.advance(game_secs, scene, renderer);
 }
 
 /// `AppState::Run` ended: the models go, and then the interior can.
-pub(crate) fn end_walk(mut renderer: ResMut<ActiveRenderer>, mut current: ResMut<CurrentWalk>) {
+pub(crate) fn end_walk(
+    mut renderer: ResMut<ActiveRenderer>,
+    mut current: ResMut<CurrentWalk>,
+    mut fight: ResMut<CurrentFight>,
+) {
+    fight.0.end(renderer.0.as_mut());
     if let Some(scene) = current.0.take() {
         scene.end(renderer.0.as_mut());
+    }
+}
+
+/// §3.5's swirl and §3.6's fade: what covers the scene while it moves. Under the banner and any overlay.
+#[derive(Component, Debug)]
+pub struct Swirl;
+
+pub(crate) fn spawn_swirl(mut commands: Commands) {
+    commands.spawn((
+        DespawnOnExit(AppState::Run),
+        Swirl,
+        Node {
+            position_type: PositionType::Absolute,
+            width: percent(100),
+            height: percent(100),
+            ..default()
+        },
+        BackgroundColor(theme::swirl(0.0)),
+        GlobalZIndex(theme::Z_OVERLAY - 2),
+        Pickable::IGNORE,
+    ));
+}
+
+pub(crate) fn show_swirl(
+    fight: Res<CurrentFight>,
+    mut swirls: Query<&mut BackgroundColor, With<Swirl>>,
+) {
+    for mut colour in &mut swirls {
+        colour.0 = theme::swirl(fight.0.cover_alpha());
     }
 }
 

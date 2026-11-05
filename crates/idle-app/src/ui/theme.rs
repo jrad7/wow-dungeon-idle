@@ -89,6 +89,11 @@ pub const MODAL_WIDTH: f32 = 320.0;
 pub const TOAST_WIDTH: f32 = 240.0;
 pub const DIAGNOSTICS_WIDTH: f32 = 380.0;
 
+/// What covers the scene as it moves to a fight and back, at `alpha`, and on a wipe.
+pub fn swirl(alpha: f32) -> Color {
+    Color::srgba(0.0, 0.0, 0.0, alpha)
+}
+
 // Behaviour that shows.
 pub const BAR_TWEEN_SECS: f32 = 0.25;
 pub const TOAST_SECS: f32 = 4.0;

@@ -252,6 +252,8 @@ pub struct Dispatch {
     pub coverage: Coverage,
     /// Let out this frame, for [`ticker::show_released`].
     pub(crate) out: Vec<Event>,
+    /// Some of it came out in catch-up's last stage or a skip, so a scene spends no time showing it.
+    pub(crate) cut_animations: bool,
 }
 
 impl Dispatch {
@@ -362,6 +364,7 @@ impl Frame<'_> {
             }
         };
         while let Some(released) = next() {
+            self.dispatch.cut_animations |= released.cut_animation;
             if let Some(change) = dispatch_one(
                 released.event,
                 self.moves,
