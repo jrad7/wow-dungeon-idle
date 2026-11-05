@@ -54,6 +54,12 @@ bevy = { version = "0.18.1", default-features = false, features = [
     "picking",
 ] }
 
+# Dependencies keep line tables only; our own crates keep full debug info. With Bevy's full debug
+# info each idle-app test binary was 1.4 GB, and linking a dozen at once (any change to idle-render
+# relinks them all) ran WSL out of memory and hung it. Backtraces keep file and line.
+[profile.dev.package."*"]
+debug = "line-tables-only"
+
 # Cargo reads [patch] and [profile] only from the top-level workspace, so wenilla's do not reach
 # us. wgpu-hal 27.0.4, patched so a presentation stall past wgpu-core's 1 s frame timeout is waited
 # out and not turned into a lost device. Only the Bevy crates ever build it.
