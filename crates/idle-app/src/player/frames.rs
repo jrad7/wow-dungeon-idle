@@ -24,6 +24,14 @@ impl Frames {
         self.shown.as_ref()
     }
 
+    /// The view of the tick after `tick`, if the sim is already there: the next value a bar moves to.
+    pub fn after(&self, tick: u64) -> Option<&CombatView> {
+        self.ahead
+            .front()
+            .filter(|front| front.0 == tick + 1)
+            .and_then(|front| front.1.as_ref())
+    }
+
     /// The last tick recorded.
     pub const fn last_tick(&self) -> Option<u64> {
         self.last_tick

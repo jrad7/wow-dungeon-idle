@@ -127,6 +127,12 @@ impl Session {
         })
     }
 
+    /// The game as a save, for a test that loads it back.
+    #[cfg(test)]
+    pub(crate) fn encode_for_test(&self) -> Vec<u8> {
+        idle_sim::save::encode(&self.game, 0, 0, idle_sim::save::Style::Compact)
+    }
+
     /// How many snapshots [`view`](Self::view) has built, for a test.
     pub fn view_builds(&self) -> u64 {
         self.view_builds

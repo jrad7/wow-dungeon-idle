@@ -393,7 +393,7 @@ pub(crate) fn update_hud(
     let into = into_tick(&player);
     let shown = hud
         .model
-        .update(frames.shown(), tick, into, &filled, &content.0);
+        .update(frames.shown(), frames.after(tick), tick, into, &filled, &content.0);
     hud.shown = shown;
 }
 
@@ -532,4 +532,126 @@ pub(crate) fn draw_hud(
 /// `AppState::Run` ended.
 pub(crate) fn forget_hud(mut hud: ResMut<Hud>) {
     hud.clear();
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+    use std::sync::Arc;
+
+    use idle_content::ContentDb;
+    use idle_sim::{Command, Phase};
+
+    use super::*;
+    use crate::player::Frame;
+    use crate::player::pacing::Pacer;
+    use crate::player::skip::Control;
+    use crate::player::{Dispatch, Moves};
+    use crate::session::Session;
+    use crate::states::RunState;
+
+    fn content() -> Arc<ContentDb> {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+        Arc::new(idle_content::load_dir(path).expect("the base pack"))
+    }
+
+    fn command(text: &str) -> Command {
+        serde_json::from_str(text).expect("the command parses")
+    }
+
+    /// A Ragefire Chasm run with a priest in the party, so casts, heals and auras show.
+    fn started(content: &Arc<ContentDb>) -> Session {
+        let mut session = Session::new(content.clone(), 1);
+        session
+            .apply(command(
+                r#"{ "CreateHero": {
+                    "name": "Saver", "race": "race:undead", "class": "class:priest",
+                    "spec": "spec:priest.holy",
+                    "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+                } }"#,
+            ))
+            .expect("hero");
+        session
+            .apply(Command::SetAutoPick { enabled: true })
+            .expect("auto-pick");
+        session.tick();
+        assert_eq!(session.phase(), Phase::Hub);
+        session
+            .apply(command(
+                r#"{ "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] } }"#,
+            ))
+            .expect("the run");
+        session
+    }
+
+    // [PRES-040] [PRES-023] A save made mid-fight and loaded again draws the frames the running game drew
+    // at that tick, through the player's own frame, with no `CombatStarted`: frames come from the view.
+    #[test]
+    fn a_save_loaded_mid_fight_draws_the_same_frames() {
+        let content = content();
+        let mut live = started(&content);
+        let mut model = HudModel::default();
+        let (mut saves, mut casts, mut auras, mut down) = (0, 0, 0, 0);
+        let mut until_next = 0_u32;
+        for _ in 0..20_000 {
+            live.tick();
+            let _ = crate::player::drain_for_test(&mut live);
+            let tick = live.now().0;
+            let view = live.combat_view();
+            let Some(drawn) = model.update(view.as_ref(), None, tick, 0.0, &[], &content) else {
+                continue;
+            };
+            if until_next > 0 {
+                until_next -= 1;
+                continue;
+            }
+            until_next = 7;
+
+            let bytes = live.encode_for_test();
+            let game = idle_sim::save::decode(content.clone(), &bytes)
+                .expect("the save loads")
+                .game;
+            let mut loaded = Session::resume(game);
+            let mut pacer = Pacer::new(None);
+            pacer.resume_at(loaded.now().0);
+            let (mut moves, mut dispatch) = (Moves::default(), Dispatch::default());
+            let (mut frames, mut control) = (Frames::default(), Control::default());
+            Frame {
+                session: &mut loaded,
+                pacer: &mut pacer,
+                moves: &mut moves,
+                dispatch: &mut dispatch,
+                frames: &mut frames,
+                control: &mut control,
+                content: &content,
+            }
+            .advance(AppState::Run, Some(RunState::Combat), 0);
+            assert!(
+                !dispatch
+                    .out
+                    .iter()
+                    .any(|event| matches!(event.kind, EventKind::CombatStarted { .. })),
+                "no CombatStarted"
+            );
+            assert_eq!(frames.shown(), view.as_ref(), "tick {tick}");
+            let again = HudModel::default()
+                .update(frames.shown(), None, pacer.frame_tick(), 0.0, &[], &content)
+                .expect("a fight");
+            assert_eq!(again, drawn, "tick {tick}");
+
+            saves += 1;
+            casts += drawn.all().filter(|frame| frame.cast.is_some()).count();
+            auras += drawn.all().map(|frame| frame.auras.len()).sum::<usize>();
+            down += drawn
+                .all()
+                .filter(|frame| frame.status == UnitStatus::Dead)
+                .count();
+            if live.phase() == Phase::Hub || saves >= 120 {
+                break;
+            }
+        }
+        assert!(saves >= 60, "{saves} saves");
+        assert!(casts > 0 && auras > 0, "{casts} casts, {auras} auras");
+        eprintln!("{saves} saves, {casts} casts, {auras} auras, {down} down");
+    }
 }

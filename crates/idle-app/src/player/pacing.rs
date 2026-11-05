@@ -179,6 +179,15 @@ impl Pacer {
         *self = Self::new(self.ticks_per_frame);
     }
 
+    /// A game that starts at `tick`, as a loaded save does: the screen is there already, so its frames
+    /// are the save's own from the first frame (task 4.6.1 loads through this).
+    pub fn resume_at(&mut self, tick: u64) {
+        self.clear();
+        self.sim_tick = tick;
+        self.presented_tick = tick;
+        self.last_released_tick = tick;
+    }
+
     /// The tick on screen.
     pub const fn presented_tick(&self) -> u64 {
         self.presented_tick

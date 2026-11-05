@@ -6,13 +6,14 @@
 //! into a fight draws from its first view. Three things move between ticks or need a tick the view does
 //! not keep, and each has one rule here:
 //!
-//! - **ATB** is linear on the last two values the view gave, carried into the tick by the fraction of
-//!   it the screen has played, never past a full bar. `AtbFilled` snaps it full, and the next value
-//!   starts a fresh line, so no slope runs across the reset (`[PRES-040]`).
-//! - **A cast's bar** runs from the tick its cast was first seen in a fight already on screen to its
-//!   `ends_at`. A cast that was there when the model first saw the fight, as on a save loaded mid-cast,
-//!   has no start in the view, so it is sized from the ability's `cast_ticks` (spec 10's change log,
-//!   task 4.0.2). The two differ only for a cast under a `cast_time_mod`.
+//! - **ATB** is linear between the two values it knows, the tick on screen's and the next tick's,
+//!   which the player already holds as the sim leads the screen, by the fraction of the tick the screen
+//!   has played. With no next value yet, or a lower one (the reset), it stands, and `AtbFilled` snaps it
+//!   full, so no line runs across a reset and none guesses past what the sim said (`[PRES-040]`).
+//! - **A cast's bar** runs from `ends_at` less the ability's `cast_ticks` to `ends_at`. The view keeps
+//!   no start (spec 10's change log, task 4.0.2), and a rule from the tick a cast was first seen would
+//!   draw a save loaded mid-cast differently from the game that made it. Under a `cast_time_mod` the
+//!   bar starts part filled, or waits empty a tick or two, and still fills as the cast resolves.
 //! - **An aura's sweep** is `until` less the tick, over the aura's `duration_ticks`. While its holder is
 //!   down the sweep stands still, from the first tick the model saw it `Dead` or `Fled` (ADR-0034); a
 //!   spawn with `hp: 0` is down from the start.
@@ -95,51 +96,23 @@ impl HudFrames {
     }
 }
 
-/// The last two ATB values, each with its tick.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-struct AtbLine {
-    before: Option<(u64, u32)>,
-    last: Option<(u64, u32)>,
-}
-
-impl AtbLine {
-    fn note(&mut self, tick: u64, value: u32) {
-        match self.last {
-            Some((at, _)) if at == tick => self.last = Some((tick, value)),
-            Some(last) => {
-                self.before = Some(last);
-                self.last = Some((tick, value));
-            }
-            None => self.last = Some((tick, value)),
-        }
-    }
-
-    /// Where the line is `into` a tick past its last value, in bar units.
-    fn at(&self, into: f32) -> Option<f32> {
-        let (before, last) = (self.before?, self.last?);
-        let ticks = last.0.checked_sub(before.0).filter(|ticks| *ticks > 0)?;
-        let rise = last.1.checked_sub(before.1)?;
-        Some(last.1 as f32 + rise as f32 / ticks as f32 * into)
-    }
-}
-
 /// What the model keeps between frames: only what the rules above need.
 #[derive(Clone, Debug, Default)]
 pub struct HudModel {
     /// The fight the tracks below belong to, by its start tick.
     fight: Option<u64>,
-    atb: BTreeMap<UnitId, AtbLine>,
-    /// Each unit's cast, as `(ability, ends_at)`, and the tick its bar starts from.
-    casts: BTreeMap<UnitId, ((String, u64), u64)>,
     down_since: BTreeMap<UnitId, u64>,
 }
 
 impl HudModel {
-    /// The frames for `view` at `tick`, with the screen `into` (0 to 1) of the way to the next tick.
-    /// `filled` are the units whose `AtbFilled` came out this frame. `None` with no fight.
+    /// The frames for `view` at `tick`, with the screen `into` (0 to 1) of the way to the next tick,
+    /// whose view is `next` if the sim has reached it. `filled` are the units whose `AtbFilled` came out
+    /// this frame. `None` with no fight.
+    #[allow(clippy::too_many_arguments, reason = "what a frame is made from")]
     pub fn update(
         &mut self,
         view: Option<&CombatView>,
+        next: Option<&CombatView>,
         tick: u64,
         into: f32,
         filled: &[UnitId],
@@ -150,8 +123,7 @@ impl HudModel {
             return None;
         };
         let started = view.started.0;
-        let fresh = self.fight != Some(started);
-        if fresh {
+        if self.fight != Some(started) {
             *self = Self {
                 fight: Some(started),
                 ..Self::default()
@@ -171,20 +143,17 @@ impl HudModel {
             if unit.status == UnitStatus::Inactive {
                 continue;
             }
-            let frame = self.frame(view, unit, tick, into, fresh, filled, content);
+            // The same unit in the same fight a tick on, if it is still filling there.
+            let ahead = next
+                .filter(|next| next.started == view.started)
+                .and_then(|next| next.units.iter().find(|other| other.spawn.unit == unit.spawn.unit))
+                .map(|other| other.atb);
+            let frame = self.frame(view, unit, ahead, tick, into, filled, content);
             match unit.spawn.team {
                 Team::Party => frames.party.push(frame),
                 Team::Enemy => frames.enemies.push(frame),
             }
         }
-        // A cast that ended, or a unit that got up, leaves nothing behind.
-        let casting: Vec<UnitId> = view
-            .units
-            .iter()
-            .filter(|unit| unit.cast.is_some())
-            .map(|unit| unit.spawn.unit)
-            .collect();
-        self.casts.retain(|unit, _| casting.contains(unit));
         Some(frames)
     }
 
@@ -193,9 +162,9 @@ impl HudModel {
         &mut self,
         view: &CombatView,
         unit: &CombatUnitView,
+        ahead: Option<u32>,
         tick: u64,
         into: f32,
-        fresh: bool,
         filled: &[UnitId],
         content: &ContentDb,
     ) -> UnitFrame {
@@ -210,41 +179,28 @@ impl HudModel {
         };
 
         let full = view.atb_full;
-        let line = self.atb.entry(id).or_default();
+        let filling = unit.status == UnitStatus::Active && unit.cast.is_none();
         let atb_shown = if filled.contains(&id) {
-            *line = AtbLine::default();
             1.0
         } else {
-            line.note(tick, unit.atb);
-            let moving = unit.status == UnitStatus::Active && unit.cast.is_none();
-            let value = if moving {
-                line.at(into).unwrap_or(unit.atb as f32)
-            } else {
-                unit.atb as f32
+            let here = unit.atb as f32;
+            let value = match ahead {
+                // A reset or a cast comes next: the bar waits for its `AtbFilled`.
+                Some(ahead) if filling && ahead >= unit.atb => {
+                    here + (ahead - unit.atb) as f32 * into
+                }
+                _ => here,
             };
-            fraction(value.min(full as f32), full)
+            fraction(value, full)
         };
 
         let cast = unit.cast.as_ref().map(|cast| {
-            let key = (cast.ability.clone(), cast.ends_at.0);
-            let start = match self.casts.get(&id) {
-                Some((known, start)) if *known == key => *start,
-                _ => {
-                    let start = if fresh {
-                        let ticks = AbilityId::new(&cast.ability)
-                            .ok()
-                            .and_then(|ability| content.by_id(&ability))
-                            .map_or(0, |def| u64::from(def.cast_ticks));
-                        cast.ends_at.0.saturating_sub(ticks)
-                    } else {
-                        tick
-                    };
-                    self.casts.insert(id, (key, start));
-                    start
-                }
-            };
-            let length = cast.ends_at.0.saturating_sub(start);
-            let gone = (tick.saturating_sub(start)) as f32 + into;
+            let length = AbilityId::new(&cast.ability)
+                .ok()
+                .and_then(|ability| content.by_id(&ability))
+                .map_or(0, |def| u64::from(def.cast_ticks));
+            let left = cast.ends_at.0 as f32 - tick as f32 - into;
+            let gone = length as f32 - left;
             CastFrame {
                 ability: cast.ability.clone(),
                 name: cast.name.clone(),
@@ -414,7 +370,7 @@ mod tests {
         later.status = UnitStatus::Inactive;
         let fight = view(10, vec![unit(0, Team::Party), enemy, later]);
         let frames = HudModel::default()
-            .update(Some(&fight), 12, 0.0, &[], db())
+            .update(Some(&fight), None, 12, 0.0, &[], db())
             .expect("a fight");
         assert_eq!(frames.started, 10);
         assert_eq!(frames.party.len(), 1);
@@ -424,28 +380,33 @@ mod tests {
         assert_eq!((shown.resource_now, shown.resource_max), (10, 40));
         assert_eq!(shown.resource, Some(Resource::Mana));
         assert_eq!(hp_text(shown), "7 / 100");
-        assert_eq!(HudModel::default().update(None, 12, 0.0, &[], db()), None);
+        assert_eq!(HudModel::default().update(None, None, 12, 0.0, &[], db()), None);
     }
 
-    // [PRES-040] ATB is linear on the last two values, exact on the tick, never past full, and snaps on
-    // `AtbFilled` with no line across the reset.
+    // [PRES-040] ATB is linear between the tick's value and the next tick's, exact on the tick, stands
+    // with no next value or before a reset, and snaps full on `AtbFilled`.
     #[test]
-    fn atb_runs_on_the_last_two_values_and_snaps_on_filled() {
+    fn atb_runs_between_known_values_and_snaps_on_filled() {
         let mut model = HudModel::default();
-        let at = |model: &mut HudModel, atb, tick, into, filled: &[UnitId]| {
+        let mut at = |atb, next: Option<u32>, into, filled: &[UnitId]| {
+            let ahead = next.map(with_atb);
             model
-                .update(Some(&with_atb(atb)), tick, into, filled, db())
+                .update(Some(&with_atb(atb)), ahead.as_ref(), 11, into, filled, db())
                 .expect("a fight")
                 .party[0]
                 .atb_shown
         };
-        assert_eq!(at(&mut model, 100, 10, 0.5, &[]), 0.1, "one value is no line");
-        assert_eq!(at(&mut model, 200, 11, 0.0, &[]), 0.2, "on the tick, the view");
-        assert_eq!(at(&mut model, 200, 11, 0.5, &[]), 0.25, "halfway to the next");
-        assert_eq!(at(&mut model, 950, 12, 0.9, &[]), 1.0, "never past full");
-        assert_eq!(at(&mut model, 0, 13, 0.0, &[UnitId(0)]), 1.0, "snapped full");
-        assert_eq!(at(&mut model, 0, 13, 0.5, &[]), 0.0, "and no line across the reset");
-        assert_eq!(at(&mut model, 100, 14, 0.5, &[]), 0.15, "a fresh line");
+        assert_eq!(at(100, None, 0.5, &[]), 0.1, "nothing known past the tick");
+        assert_eq!(at(200, Some(400), 0.0, &[]), 0.2, "on the tick, the view");
+        assert_eq!(at(200, Some(400), 0.5, &[]), 0.3, "halfway to the next");
+        assert_eq!(at(200, Some(400), 1.0, &[]), 0.4, "and no further");
+        assert_eq!(at(950, Some(0), 0.9, &[]), 0.95, "a reset next: it waits");
+        assert_eq!(at(0, Some(100), 0.0, &[UnitId(0)]), 1.0, "snapped full");
+        let other_fight = view(99, vec![unit(0, Team::Party)]);
+        let frames = HudModel::default()
+            .update(Some(&with_atb(200)), Some(&other_fight), 11, 0.5, &[], db())
+            .expect("a fight");
+        assert_eq!(frames.party[0].atb_shown, 0.2, "the next fight is not the next value");
     }
 
     // ATB stands for a unit that is not filling: casting, or down.
@@ -454,11 +415,11 @@ mod tests {
         let mut model = HudModel::default();
         let mut one = unit(0, Team::Party);
         one.atb = 100;
-        model.update(Some(&view(10, vec![one.clone()])), 10, 0.0, &[], db());
+        model.update(Some(&view(10, vec![one.clone()])), None, 10, 0.0, &[], db());
         one.atb = 200;
         one.status = UnitStatus::Dead;
         let frames = model
-            .update(Some(&view(10, vec![one])), 11, 0.5, &[], db())
+            .update(Some(&view(10, vec![one])), None, 11, 0.5, &[], db())
             .expect("a fight");
         assert_eq!(frames.party[0].atb_shown, 0.2);
     }
@@ -484,15 +445,16 @@ mod tests {
         view(started, vec![one])
     }
 
-    // A cast seen to start runs from that tick; one already going when the fight was first seen, as on a
-    // loaded save, is sized from the ability's `cast_ticks` (spec 10's change log, task 4.0.2).
+    // A cast's bar runs over the ability's `cast_ticks` to `ends_at`, whatever the model saw before, so a
+    // save loaded mid-cast draws what the game drew (spec 10's change log, task 4.0.2); a hasted cast
+    // starts part filled and still fills as it resolves.
     #[test]
-    fn a_cast_bar_runs_from_its_start_or_from_cast_ticks() {
+    fn a_cast_bar_runs_over_cast_ticks_to_its_end() {
         let length = cast_ticks();
-        assert!(length > 4, "fireball has a cast");
-        let fraction = |model: &mut HudModel, fight: &CombatView, tick| {
+        assert!(length >= 10, "fireball has a cast");
+        let fraction = |model: &mut HudModel, ends, tick, into| {
             model
-                .update(Some(fight), tick, 0.0, &[], db())
+                .update(Some(&casting(10, ends)), None, tick, into, &[], db())
                 .expect("a fight")
                 .party[0]
                 .cast
@@ -500,23 +462,20 @@ mod tests {
                 .expect("a cast")
                 .fraction
         };
-        // Seen to start at 20, in a fight on screen since 10, ending 4 ticks later: hasted.
-        let mut live = HudModel::default();
-        live.update(Some(&with_atb(0)), 19, 0.0, &[], db());
-        assert_eq!(fraction(&mut live, &casting(10, 24), 20), 0.0);
-        assert_eq!(fraction(&mut live, &casting(10, 24), 22), 0.5);
-        assert_eq!(fraction(&mut live, &casting(10, 24), 24), 1.0);
-
-        // The same cast with the fight first seen mid-cast.
-        let mut loaded = HudModel::default();
         let ends = 20 + length;
-        let half = ends - length / 2;
-        let want = (length - (ends - half)) as f32 / length as f32;
-        assert_eq!(fraction(&mut loaded, &casting(10, ends), half), want);
+        let mut seen = HudModel::default();
+        seen.update(Some(&with_atb(0)), None, 19, 0.0, &[], db());
+        assert_eq!(fraction(&mut seen, ends, 20, 0.0), 0.0);
+        let half = 20 + length / 2;
+        let want = (length / 2) as f32 / length as f32;
+        assert_eq!(fraction(&mut seen, ends, half, 0.0), want);
+        assert_eq!(fraction(&mut HudModel::default(), ends, half, 0.0), want, "loaded");
+        assert_eq!(fraction(&mut seen, ends, ends, 0.0), 1.0);
 
-        // Gone and back: a new cast, a new start.
-        live.update(Some(&with_atb(0)), 25, 0.0, &[], db());
-        assert_eq!(fraction(&mut live, &casting(10, 40), 30), 0.0);
+        // Hasted to 4 ticks: part filled at once, full at its end.
+        let hasted = fraction(&mut HudModel::default(), 24, 20, 0.0);
+        assert_eq!(hasted, (length - 4) as f32 / length as f32);
+        assert_eq!(fraction(&mut HudModel::default(), 24, 24, 0.0), 1.0);
     }
 
     // ADR-0034: an aura's sweep is its time left over its duration, and stands still while its holder is
@@ -535,7 +494,7 @@ mod tests {
         let mut model = HudModel::default();
         let left = |model: &mut HudModel, holder: &CombatUnitView, tick| {
             let frames = model
-                .update(Some(&view(10, vec![holder.clone()])), tick, 0.0, &[], db())
+                .update(Some(&view(10, vec![holder.clone()])), None, tick, 0.0, &[], db())
                 .expect("a fight");
             assert_eq!(frames.party[0].auras.len(), 1, "the hidden one has no icon");
             let aura = frames.party[0].auras[0].clone();
@@ -559,13 +518,13 @@ mod tests {
         holder.auras = vec![renew(110)];
         let mut model = HudModel::default();
         let first = model
-            .update(Some(&view(10, vec![holder.clone()])), 10, 0.0, &[], db())
+            .update(Some(&view(10, vec![holder.clone()])), None, 10, 0.0, &[], db())
             .expect("a fight")
             .party[0]
             .auras[0]
             .remaining;
         let later = model
-            .update(Some(&view(10, vec![holder])), 50, 0.7, &[], db())
+            .update(Some(&view(10, vec![holder])), None, 50, 0.7, &[], db())
             .expect("a fight")
             .party[0]
             .auras[0]
