@@ -32,7 +32,11 @@ pub struct Session {
 
 impl Session {
     pub fn new(content: Arc<ContentDb>, seed: u64) -> Self {
-        let game = Game::new(content, seed);
+        Self::resume(Game::new(content, seed))
+    }
+
+    /// A game that already exists, such as one a save decoded to (spec 11 §3.2, task 4.6.1).
+    pub fn resume(game: Game) -> Self {
         let settings = game.snapshot().settings;
         Self {
             speed: settings.speed,

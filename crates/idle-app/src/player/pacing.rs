@@ -194,6 +194,11 @@ impl Pacer {
         })
     }
 
+    /// How far the clock is into the tick after the presented one, from 0 to 1.
+    pub fn into_tick(&self) -> f32 {
+        self.into_tick_us as f32 / TICK_US as f32
+    }
+
     /// The tick of the next event waiting.
     pub fn next_tick(&self) -> Option<u64> {
         self.queue.front().map(|front| front.event.tick.0)

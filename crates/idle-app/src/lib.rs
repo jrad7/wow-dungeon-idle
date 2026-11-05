@@ -40,6 +40,7 @@ pub mod choice_ui;
 pub mod clipboard;
 pub mod config;
 pub mod diagnostics;
+pub mod hud;
 pub mod player;
 pub mod render;
 pub mod scene;
@@ -176,6 +177,8 @@ impl Plugin for GamePlugin {
             .init_resource::<RunInterior>()
             .init_resource::<CurrentWalk>()
             .init_resource::<CurrentFight>()
+            .init_resource::<hud::Hud>()
+            .init_resource::<controls::AbandonAsked>()
             .init_resource::<DungeonPaths>()
             .init_resource::<AssetFailures>()
             .insert_resource(Clipboard::for_run(self.config.headless))
@@ -204,6 +207,7 @@ impl Plugin for GamePlugin {
                 OnEnter(AppState::Run),
                 (
                     ticker::spawn_ticker,
+                    hud::spawn_hud,
                     controls::spawn_controls,
                     scene::spawn_swirl,
                 ),
@@ -217,7 +221,14 @@ impl Plugin for GamePlugin {
             .add_systems(OnExit(RunState::Loading), scene::start_walk)
             .add_systems(
                 OnExit(AppState::Run),
-                (scene::end_walk, render::unload_interior, player::forget_run).chain(),
+                (
+                    scene::end_walk,
+                    render::unload_interior,
+                    player::forget_run,
+                    hud::forget_hud,
+                    controls::forget_abandon,
+                )
+                    .chain(),
             )
             .add_systems(
                 Update,
@@ -230,7 +241,7 @@ impl Plugin for GamePlugin {
                 (
                     (
                         controls::read_keys,
-                        controls::read_skip_button,
+                        controls::read_buttons,
                         controls::show_controls,
                         choice_ui::read_answers,
                         choice_ui::read_escape.run_if(in_state(RunState::Choice)),
@@ -245,7 +256,12 @@ impl Plugin for GamePlugin {
                         screens::apply_commands.run_if(has_game()),
                     ),
                     player::advance_sim.run_if(has_game()),
-                    (scene::play_scene, scene::show_swirl, scene::fade_banner)
+                    (
+                        scene::play_scene,
+                        scene::show_swirl,
+                        scene::fade_banner,
+                        (hud::update_hud, hud::draw_hud).chain(),
+                    )
                         .run_if(in_state(AppState::Run)),
                     ticker::show_released.run_if(has_game()),
                     ticker::draw_ticker,

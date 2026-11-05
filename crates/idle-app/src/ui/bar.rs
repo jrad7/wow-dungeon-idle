@@ -64,6 +64,11 @@ impl Bar {
     pub fn shown(&self) -> f32 {
         self.shown
     }
+
+    /// Where it is going, which is what it was last told.
+    pub fn target(&self) -> f32 {
+        self.target
+    }
 }
 
 /// A fraction a bar can show. Anything else, a NaN from a zero maximum included, is empty or full.
@@ -81,12 +86,23 @@ pub struct BarFill;
 
 /// A bar across its parent, with its text on top if it has any.
 pub fn bar(fonts: &UiFonts, kind: BarKind, fraction: f32, label: Option<String>) -> impl Bundle {
+    sized_bar(fonts, kind, fraction, label, theme::BAR_HEIGHT)
+}
+
+/// A bar `height` logical pixels tall, such as a unit frame's thin ones.
+pub fn sized_bar(
+    fonts: &UiFonts,
+    kind: BarKind,
+    fraction: f32,
+    label: Option<String>,
+    height: f32,
+) -> impl Bundle {
     let state = Bar::new(fraction);
     let fonts = fonts.clone();
     (
         state,
         Node {
-            height: px(theme::BAR_HEIGHT),
+            height: px(height),
             width: percent(100),
             flex_shrink: 0.0,
             justify_content: JustifyContent::Center,

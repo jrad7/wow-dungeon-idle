@@ -62,6 +62,14 @@ pub const BAR_ATB: Color = rgb8(0x8C, 0x8C, 0x96);
 pub const BAR_CAST: Color = rgb8(0xE0, 0x9A, 0x1F);
 pub const BAR_XP: Color = rgb8(0x8A, 0x3F, 0xC4);
 
+// Unit frames (spec 10 §3.6).
+/// A frame's ground: the panel's, a little see-through, so the scene shows behind.
+pub const UNIT_FRAME: Color = rgba8(0x1C, 0x1A, 0x17, 0xD8);
+pub const AURA_BUFF: Color = rgb8(0x3F, 0x8F, 0x3F);
+pub const AURA_DEBUFF: Color = rgb8(0xB0, 0x30, 0x28);
+/// The part of an aura's icon whose time has gone.
+pub const AURA_SWEEP: Color = rgba8(0x00, 0x00, 0x00, 0xA0);
+
 // Spacing, in logical pixels: `UiScale` multiplies them all.
 pub const SPACE_XS: f32 = 2.0;
 pub const SPACE_S: f32 = 4.0;
@@ -82,6 +90,11 @@ pub const ICON_SMALL: f32 = 24.0;
 pub const ICON: f32 = 36.0;
 pub const PORTRAIT: f32 = 48.0;
 pub const BAR_HEIGHT: f32 = 16.0;
+/// A unit frame's thinner bars: its resource, and its ATB or cast.
+pub const BAR_HEIGHT_THIN: f32 = 6.0;
+pub const BAR_HEIGHT_CAST: f32 = 14.0;
+pub const UNIT_FRAME_WIDTH: f32 = 200.0;
+pub const AURA_ICON: f32 = 18.0;
 pub const LIST_ROW: f32 = 24.0;
 pub const GRID_CELL: f32 = 40.0;
 pub const CARD_WIDTH: f32 = 200.0;

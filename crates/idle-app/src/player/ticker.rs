@@ -107,16 +107,16 @@ impl Ticker {
 #[derive(Component)]
 pub struct TickerText;
 
-/// Only the ticker so far, at the foot of the run's screen. Task 4.3.3 places it among the frames.
+/// The ticker, at the foot of the run's screen between the party's frames and the enemies'.
 pub(crate) fn spawn_ticker(mut commands: Commands, fonts: Res<UiFonts>, ticker: Res<Ticker>) {
     commands.spawn((
         DespawnOnExit(AppState::Run),
         TickerText,
         Node {
             position_type: PositionType::Absolute,
-            left: px(theme::SPACE_XL),
+            left: px(theme::UNIT_FRAME_WIDTH + theme::SPACE_XL * 2.0),
+            right: px(theme::UNIT_FRAME_WIDTH + theme::SPACE_XL * 2.0),
             bottom: px(theme::SPACE_XL),
-            max_width: percent(70),
             ..default()
         },
         theme::text(&fonts, joined(&ticker), theme::FONT_SMALL, theme::TEXT_DIM),

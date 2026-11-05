@@ -26,7 +26,7 @@ mod toast;
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 
-pub use bar::{Bar, BarFill, BarKind, bar};
+pub use bar::{Bar, BarFill, BarKind, bar, sized_bar};
 use button::Activated;
 pub use button::{Disabled, UiButton, button, icon_button};
 pub use containers::{

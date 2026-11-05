@@ -78,7 +78,8 @@ fn show_app_state(
                 let heroes = session.map_or(0, |session| session.snapshot().roster.len());
                 format!("Guild hall, {heroes} heroes")
             }
-            AppState::Run => "Run".to_owned(),
+            // The HUD's frames and bar say it (spec 10 §3.6).
+            AppState::Run => return,
             AppState::OfflineReport => "Offline report".to_owned(),
             AppState::FatalError => format!(
                 "Cannot start: {}",
@@ -94,8 +95,8 @@ fn show_run_state(state: RunState) -> impl FnMut(Commands, Res<UiFonts>) {
         let text = match state {
             // `scene::spawn_loader` says it.
             RunState::Loading => return,
-            RunState::Walk => "Walking",
-            RunState::Combat => "In combat",
+            // The HUD's frames and bar say these.
+            RunState::Walk | RunState::Combat => return,
             RunState::Choice => "A choice",
             RunState::Summary => "Run summary",
         };
