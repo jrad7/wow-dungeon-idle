@@ -130,14 +130,19 @@ fn into_a_run(app: &mut App, issued: &mut Issued) {
 
 /// The same game, fed the same commands at the same ticks, with nothing on screen: `snapshot().combat`
 /// as of each tick.
-fn replay(content: Arc<idle_content::ContentDb>, issued: &Issued, to: u64) -> BTreeMap<u64, Option<CombatView>> {
+fn replay(
+    content: Arc<idle_content::ContentDb>,
+    issued: &Issued,
+    to: u64,
+) -> BTreeMap<u64, Option<CombatView>> {
     let mut game = Game::new(content, SEED);
     let mut views = BTreeMap::new();
     let mut next = issued.0.iter().peekable();
     loop {
         let now = game.now().0;
         while let Some((_, command)) = next.next_if(|(at, _)| *at == now) {
-            game.apply(command.clone()).expect("it took it the first time");
+            game.apply(command.clone())
+                .expect("it took it the first time");
         }
         let _ = game.drain_events();
         views.insert(now, game.combat_view());
@@ -164,12 +169,20 @@ fn check_frame(frame: &UnitFrame, view: &CombatView, next: Option<&CombatView>, 
         (spawn.resource, spawn.resource_now, spawn.resource_max),
         "{at}"
     );
-    assert_eq!((frame.name.as_str(), frame.level), (spawn.name.as_str(), spawn.level));
+    assert_eq!(
+        (frame.name.as_str(), frame.level),
+        (spawn.name.as_str(), spawn.level)
+    );
     assert_eq!(frame.status, unit.status, "{at}");
     assert_eq!(frame.atb, unit.atb, "{at}");
     assert_eq!(
-        frame.cast.as_ref().map(|cast| (cast.ability.as_str(), cast.ends_at)),
-        unit.cast.as_ref().map(|cast| (cast.ability.as_str(), cast.ends_at.0)),
+        frame
+            .cast
+            .as_ref()
+            .map(|cast| (cast.ability.as_str(), cast.ends_at)),
+        unit.cast
+            .as_ref()
+            .map(|cast| (cast.ability.as_str(), cast.ends_at.0)),
         "{at}"
     );
     let shown: Vec<_> = frame
@@ -181,14 +194,24 @@ fn check_frame(frame: &UnitFrame, view: &CombatView, next: Option<&CombatView>, 
         .auras
         .iter()
         .filter(|aura| aura.kind != AuraKind::Hidden)
-        .map(|aura| (aura.aura.as_str(), aura.stacks, aura.until.map(|until| until.0)))
+        .map(|aura| {
+            (
+                aura.aura.as_str(),
+                aura.stacks,
+                aura.until.map(|until| until.0),
+            )
+        })
         .collect();
     assert_eq!(shown, want, "{at}");
 
     // [PRES-040] ATB: the tick's value, on its way to the next one, or snapped full.
     let here = fraction(unit.atb as f32, view.atb_full);
     let ahead = next
-        .and_then(|next| next.units.iter().find(|other| other.spawn.unit == frame.unit))
+        .and_then(|next| {
+            next.units
+                .iter()
+                .find(|other| other.spawn.unit == frame.unit)
+        })
         .map(|other| fraction(other.atb as f32, view.atb_full));
     let snapped = frame.atb_shown == 1.0;
     let rising = ahead.is_some_and(|ahead| ahead >= here);
@@ -196,10 +219,21 @@ fn check_frame(frame: &UnitFrame, view: &CombatView, next: Option<&CombatView>, 
     if !snapped {
         if filling && rising {
             let ahead = ahead.unwrap_or(here);
-            assert!(frame.atb_shown >= here - 1e-4, "{at}: {} < {here}", frame.atb_shown);
-            assert!(frame.atb_shown <= ahead + 1e-4, "{at}: {} > {ahead}", frame.atb_shown);
+            assert!(
+                frame.atb_shown >= here - 1e-4,
+                "{at}: {} < {here}",
+                frame.atb_shown
+            );
+            assert!(
+                frame.atb_shown <= ahead + 1e-4,
+                "{at}: {} > {ahead}",
+                frame.atb_shown
+            );
         } else {
-            assert_eq!(frame.atb_shown, here, "{at}: a bar with nowhere to go stands");
+            assert_eq!(
+                frame.atb_shown, here,
+                "{at}: a bar with nowhere to go stands"
+            );
         }
     }
 }
@@ -230,7 +264,10 @@ fn check_drawn(app: &mut App) -> usize {
     want.sort();
     assert_eq!(by_unit, want, "a node per frame");
     for frame in drawn.values() {
-        let model = shown.all().find(|other| other.unit == frame.unit).expect("in the HUD");
+        let model = shown
+            .all()
+            .find(|other| other.unit == frame.unit)
+            .expect("in the HUD");
         assert_eq!(frame, model, "the node holds what the HUD worked out");
     }
 
@@ -240,7 +277,12 @@ fn check_drawn(app: &mut App) -> usize {
     let bars: Vec<_> = bars
         .iter(world)
         .map(|(kind, bar, parent, children)| {
-            (*kind, *bar, parent.parent(), children.map(|c| c.to_vec()).unwrap_or_default())
+            (
+                *kind,
+                *bar,
+                parent.parent(),
+                children.map(|c| c.to_vec()).unwrap_or_default(),
+            )
         })
         .collect();
     let mut checked = 0;
@@ -249,7 +291,10 @@ fn check_drawn(app: &mut App) -> usize {
             if let Some(frame) = drawn.get(&at) {
                 break frame;
             }
-            at = parents.get(world, at).expect("a bar inside a frame").parent();
+            at = parents
+                .get(world, at)
+                .expect("a bar inside a frame")
+                .parent();
         };
         let want = match kind {
             FrameBar::Hp => fraction(owner.hp as f32, owner.hp_max),
@@ -297,18 +342,28 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
     assert!(failures.is_empty(), "{failures:?}");
 
     let content = app.world().resource::<Content>().0.clone();
-    let last = seen.iter().map(|(tick, _)| *tick).max().expect("a fight was shown");
+    let last = seen
+        .iter()
+        .map(|(tick, _)| *tick)
+        .max()
+        .expect("a fight was shown");
     let views = replay(content, &issued, last + 1);
     let (mut casts, mut auras, mut down) = (0, 0, 0);
     for (tick, frames) in &seen {
-        let view = views[tick].as_ref().unwrap_or_else(|| panic!("no fight at tick {tick}"));
+        let view = views[tick]
+            .as_ref()
+            .unwrap_or_else(|| panic!("no fight at tick {tick}"));
         let next = views.get(&(tick + 1)).and_then(Option::as_ref);
         let active = view
             .units
             .iter()
             .filter(|unit| unit.status != UnitStatus::Inactive)
             .count();
-        assert_eq!(frames.len(), active, "tick {tick}: a frame per unit in the fight");
+        assert_eq!(
+            frames.len(),
+            active,
+            "tick {tick}: a frame per unit in the fight"
+        );
         for frame in frames {
             check_frame(frame, view, next, *tick);
             casts += usize::from(frame.cast.is_some());
@@ -348,7 +403,10 @@ fn press(app: &mut App, entity: Entity) {
 
 fn find<C: Component>(app: &mut App) -> Vec<Entity> {
     let world = app.world_mut();
-    world.query_filtered::<Entity, With<C>>().iter(world).collect()
+    world
+        .query_filtered::<Entity, With<C>>()
+        .iter(world)
+        .collect()
 }
 
 // Spec 10 §3.7: the bar's speed buttons set the speed through the sim's command, and the speed in force
@@ -399,7 +457,11 @@ fn abandon_asks_and_then_ends_the_run() {
     key(&mut app, KeyCode::Escape);
     app.update();
     assert!(find::<AbandonConfirm>(&mut app).is_empty());
-    assert_eq!(session(&app).phase(), idle_sim::Phase::InCombat, "and the fight goes on");
+    assert_eq!(
+        session(&app).phase(),
+        idle_sim::Phase::InCombat,
+        "and the fight goes on"
+    );
 
     press(&mut app, abandon);
     app.update();

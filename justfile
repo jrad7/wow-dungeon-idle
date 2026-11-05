@@ -316,6 +316,13 @@ combat-shot:
     cargo build -p idle-app --example walk_shot
     target/debug/examples/walk_shot --fight --shot-at 1.5 --shot target/gallery/combat.png
 
+# Spec 10 §3.6's HUD over the first fight, a few seconds in, at both of `[PRES-061]`'s sizes.
+hud-shot:
+    mkdir -p target/gallery
+    cargo build -p idle-app --example walk_shot
+    target/debug/examples/walk_shot --fight --shot-at 6 --width 1280 --height 720 --shot target/gallery/hud-1280x720.png
+    target/debug/examples/walk_shot --fight --shot-at 6 --width 2560 --height 1440 --shot target/gallery/hud-2560x1440.png
+
 web:
     @just _pending "Phase 4 (wasm build + serve web/)"
 

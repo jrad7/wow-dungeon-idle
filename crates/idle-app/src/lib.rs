@@ -257,8 +257,8 @@ impl Plugin for GamePlugin {
                     ),
                     player::advance_sim.run_if(has_game()),
                     (
-                        scene::play_scene,
-                        scene::show_swirl,
+                        // The swirl shows the fight scene's state as of this frame.
+                        (scene::play_scene, scene::show_swirl).chain(),
                         scene::fade_banner,
                         (hud::update_hud, hud::draw_hud).chain(),
                     )

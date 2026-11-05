@@ -18,9 +18,11 @@ for the event player that moves between them, and a script to drive it. The rest
 | `session` | `Session`, the one door to the sim. Its `Game` is private (`[PRES-050]`) |
 | `player` | Holds the timeline to the states and turns events into state changes. Task 4.2.2 adds the dispatch |
 | `player::pacing` | The sim's budget, the lead, seq spreading, beats, catch-up, speed (spec 10 §3.4). No Bevy |
-| `player::frames` | `Frames`: `snapshot().combat` as of the tick on screen (`[PRES-023]`). Task 4.3.3 draws it |
+| `player::frames` | `Frames`: `snapshot().combat` as of the tick on screen (`[PRES-023]`), and the next tick's |
 | `player::skip` | `Control`: the pause and the skip |
-| `player::controls` | `Space`, `1–4`, the skip button and the *Paused* label |
+| `player::controls` | `Space`, `1–4`, and the bar: speeds, skip, Abandon with a confirm, *Paused* |
+| `hud` | Party and enemy unit frames over a fight, drawn from `Frames` (`[PRES-040]`) |
+| `hud::model` | What each frame says, with no Bevy: pools, ATB, cast, auras |
 | `choice_ui` | `Run::Choice`'s overlay. Task 4.5.1 gives each `ChoiceKind` its cards |
 | `render` | The renderer resource, the one reader of its events (`Rendered`, `AssetFailures`), and the run's interior (`[PRES-003]`) |
 | `scene` | The run's 3D and what goes with it: the loader, the paths, the boss banner. Scoped to `AppState::Run` |
@@ -84,7 +86,7 @@ first one that moves a state, for a frame, with the sim waiting too.
 
 `Session::view` is the snapshot for anything that reads each frame: it rebuilds only once events or a
 command said something changed (`[PRES-100]`). It is as of the sim, which leads the screen, so the HUD
-decides what to do about that (task 4.3.3).
+does not read it: it draws `Frames`, the sim's view of the tick on screen.
 
 ## Dispatch and the ticker
 
@@ -99,7 +101,7 @@ out of dispatch, and `{ "expect_dispatched": [...] }` fails a script if any went
 shown, since the snapshot leads the screen and unit ids restart each fight. `idle-headless play` keeps its
 own text for now (spec 10 §7 Q2).
 
-The ticker is the main thing on the run's screen so far, 12 lines at the foot, with a `WalkProgress` replacing
+The ticker is 12 lines at the foot of the run's screen, between the two columns of frames, with a `WalkProgress` replacing
 the one before it there, and resource, threat and full-bar lines left off. `--ticker FILE` writes every line, and `just smoke` leaves `target/smoke-ticker.txt`.
 
 ## The walk
@@ -163,6 +165,28 @@ A fight stages at `path.json`'s arena for the segment, or with none, as today, a
 reached, facing its way (`[PRES-043]`). `FightScene::load` stands a fight from its view for a save loaded into one.
 `just combat-shot` saves the first fight on the stub to `target/gallery/combat.png`.
 
+## The HUD
+
+`hud::model::HudModel::update` turns `Frames::shown()` into a `UnitFrame` per unit in the fight, party and enemies
+apart, a reinforcement not yet in it left out. Every number is the view's, so frames need no `CombatStarted` and a
+save loaded into a fight draws from its first view (`Pacer::resume_at`, `Session::resume`). Three rules move
+between ticks (`[PRES-040]`, ADR-0034):
+
+- **ATB** is linear between the tick on screen's value and the next tick's, from `Frames::after`, by
+  `Pacer::into_tick`. With no next value yet, or a lower one, it stands; `AtbFilled` snaps it full.
+- **A cast bar** runs over the ability's `cast_ticks` to `ends_at`: the view keeps no start, and this is the rule
+  that draws a loaded save as the game drew it. A hasted cast's bar starts part filled.
+- **An aura's sweep** is `until` less the tick over its `duration_ticks`, and stands still from the first tick its
+  holder is seen down. Hidden auras have no icon.
+
+`hud` draws the frames, remakes them when the fight or its units change, and otherwise moves bars, words and
+sweeps in place. Each frame's node holds its `UnitFrame` (`UnitFrameNode`). `tests/hud.rs` plays a whole RFC run
+and holds every frame drawn to a separate game fed the same commands; `hud`'s own test loads 120 saves made
+mid-fight and draws each the same. `just hud-shot` saves the first fight at 1280×720 and 2560×1440.
+
+The bar at the top right has 1x, 2x and 4x, the speed in force picked out, *Skip fight*, and *Abandon*, which asks
+first and then sends `AbandonRun` (`[RUN-019]`). The run goes on while it asks.
+
 ## Skip, pause and choices
 
 **Skip** (the button, `4`, or `Settings.skip_combat` at each `CombatStarted`) lets events out at once, with
@@ -216,10 +240,9 @@ unless `--headless` or `--renderer stub`. Asking for wenilla in a build without 
 - The GPU probe in `[PRES-014]`'s default: task 4.4.1.
 - `OfflineReport` is a placeholder that a script can enter, and it simulates nothing: task 4.6.4.
   `Continue` reuses the save in memory until task 4.6.1.
-- A person cannot drive the screens: they are still lines of text, and the toolkit reaches them in task
-  4.3.3 and section 4.5.
+- A person cannot drive the screens outside a run: they are still lines of text until section 4.5.
 - `Tooltip` is task 4.5.4 and `FloatingText` task 4.3.4.
-- Nothing draws `Frames` until task 4.3.3, and no model takes a pose from it until task 4.3.2.
+- Party frames show during a fight only; the walk shows none.
 - A page has no folder to read `path.json` from, so its party stands at the origin until task 4.4.2 fetches them.
 - Nothing tells the walk a save was loaded: `start_walk` takes the run's view, and task 4.6.1 goes through it.
 - The UI scale slider: `UiScale` is honoured and `theme::clamp_ui_scale` has its range, and the Settings

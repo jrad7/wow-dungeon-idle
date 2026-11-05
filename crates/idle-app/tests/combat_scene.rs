@@ -690,7 +690,9 @@ fn the_app_swirls_into_a_fight_and_back_to_the_walk() {
     let (mut app, log) = app();
     start_a_run(&mut app);
     until(&mut app, "a fight", fighting);
-    assert_eq!(swirl_alpha(&mut app), 0.0, "it starts clear");
+    // The frame the fight starts on draws the swirl's first step, so it fades in from clear.
+    let first = swirl_alpha(&mut app);
+    assert!(first < 0.5, "it starts from clear, not covered: {first}");
     let stopped = app
         .world()
         .resource::<CurrentWalk>()

@@ -146,7 +146,11 @@ impl HudModel {
             // The same unit in the same fight a tick on, if it is still filling there.
             let ahead = next
                 .filter(|next| next.started == view.started)
-                .and_then(|next| next.units.iter().find(|other| other.spawn.unit == unit.spawn.unit))
+                .and_then(|next| {
+                    next.units
+                        .iter()
+                        .find(|other| other.spawn.unit == unit.spawn.unit)
+                })
                 .map(|other| other.atb);
             let frame = self.frame(view, unit, ahead, tick, into, filled, content);
             match unit.spawn.team {
@@ -374,13 +378,20 @@ mod tests {
             .expect("a fight");
         assert_eq!(frames.started, 10);
         assert_eq!(frames.party.len(), 1);
-        assert_eq!(frames.enemies.len(), 1, "a reinforcement waits for its frame");
+        assert_eq!(
+            frames.enemies.len(),
+            1,
+            "a reinforcement waits for its frame"
+        );
         let shown = &frames.enemies[0];
         assert_eq!((shown.hp, shown.hp_max), (7, 100));
         assert_eq!((shown.resource_now, shown.resource_max), (10, 40));
         assert_eq!(shown.resource, Some(Resource::Mana));
         assert_eq!(hp_text(shown), "7 / 100");
-        assert_eq!(HudModel::default().update(None, None, 12, 0.0, &[], db()), None);
+        assert_eq!(
+            HudModel::default().update(None, None, 12, 0.0, &[], db()),
+            None
+        );
     }
 
     // [PRES-040] ATB is linear between the tick's value and the next tick's, exact on the tick, stands
@@ -406,7 +417,10 @@ mod tests {
         let frames = HudModel::default()
             .update(Some(&with_atb(200)), Some(&other_fight), 11, 0.5, &[], db())
             .expect("a fight");
-        assert_eq!(frames.party[0].atb_shown, 0.2, "the next fight is not the next value");
+        assert_eq!(
+            frames.party[0].atb_shown, 0.2,
+            "the next fight is not the next value"
+        );
     }
 
     // ATB stands for a unit that is not filling: casting, or down.
@@ -469,7 +483,11 @@ mod tests {
         let half = 20 + length / 2;
         let want = (length / 2) as f32 / length as f32;
         assert_eq!(fraction(&mut seen, ends, half, 0.0), want);
-        assert_eq!(fraction(&mut HudModel::default(), ends, half, 0.0), want, "loaded");
+        assert_eq!(
+            fraction(&mut HudModel::default(), ends, half, 0.0),
+            want,
+            "loaded"
+        );
         assert_eq!(fraction(&mut seen, ends, ends, 0.0), 1.0);
 
         // Hasted to 4 ticks: part filled at once, full at its end.
@@ -494,7 +512,14 @@ mod tests {
         let mut model = HudModel::default();
         let left = |model: &mut HudModel, holder: &CombatUnitView, tick| {
             let frames = model
-                .update(Some(&view(10, vec![holder.clone()])), None, tick, 0.0, &[], db())
+                .update(
+                    Some(&view(10, vec![holder.clone()])),
+                    None,
+                    tick,
+                    0.0,
+                    &[],
+                    db(),
+                )
                 .expect("a fight");
             assert_eq!(frames.party[0].auras.len(), 1, "the hidden one has no icon");
             let aura = frames.party[0].auras[0].clone();
@@ -503,7 +528,11 @@ mod tests {
         assert_eq!(left(&mut model, &holder, 20), (90.0 / duration, false));
         holder.status = UnitStatus::Dead;
         assert_eq!(left(&mut model, &holder, 30), (80.0 / duration, true));
-        assert_eq!(left(&mut model, &holder, 60), (80.0 / duration, true), "still");
+        assert_eq!(
+            left(&mut model, &holder, 60),
+            (80.0 / duration, true),
+            "still"
+        );
         holder.status = UnitStatus::Active;
         holder.auras = vec![renew(140)];
         assert_eq!(left(&mut model, &holder, 61), (79.0 / duration, false));
@@ -518,7 +547,14 @@ mod tests {
         holder.auras = vec![renew(110)];
         let mut model = HudModel::default();
         let first = model
-            .update(Some(&view(10, vec![holder.clone()])), None, 10, 0.0, &[], db())
+            .update(
+                Some(&view(10, vec![holder.clone()])),
+                None,
+                10,
+                0.0,
+                &[],
+                db(),
+            )
             .expect("a fight")
             .party[0]
             .auras[0]

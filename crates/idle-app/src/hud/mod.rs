@@ -170,7 +170,12 @@ fn spawn_frame(
     let name = child(
         commands,
         root,
-        theme::text(fonts, name_line(frame), theme::FONT_SMALL, name_colour(frame)),
+        theme::text(
+            fonts,
+            name_line(frame),
+            theme::FONT_SMALL,
+            name_colour(frame),
+        ),
     );
     let hp = child(
         commands,
@@ -349,7 +354,12 @@ fn spawn_aura(commands: &mut Commands, fonts: &UiFonts, row: Entity, aura: &Aura
                     bottom: px(-theme::SPACE_XS),
                     ..default()
                 },
-                theme::text(fonts, aura.stacks.to_string(), theme::FONT_SMALL, theme::TEXT),
+                theme::text(
+                    fonts,
+                    aura.stacks.to_string(),
+                    theme::FONT_SMALL,
+                    theme::TEXT,
+                ),
                 theme::text_shadow(),
             ),
         );
@@ -391,9 +401,14 @@ pub(crate) fn update_hud(
         .collect();
     let tick = player.0.frame_tick();
     let into = into_tick(&player);
-    let shown = hud
-        .model
-        .update(frames.shown(), frames.after(tick), tick, into, &filled, &content.0);
+    let shown = hud.model.update(
+        frames.shown(),
+        frames.after(tick),
+        tick,
+        into,
+        &filled,
+        &content.0,
+    );
     hud.shown = shown;
 }
 
@@ -466,7 +481,10 @@ pub(crate) fn draw_hud(
         };
         say(parts.name, name_line(frame), Some(name_colour(frame)));
         say(parts.hp_text, hp_text(frame), None);
-        let cast_name = frame.cast.as_ref().map_or_else(String::new, |cast| cast.name.clone());
+        let cast_name = frame
+            .cast
+            .as_ref()
+            .map_or_else(String::new, |cast| cast.name.clone());
         say(parts.cast_text, cast_name, None);
 
         let mut move_bar = |entity: Entity, to: f32, snap: bool| {
