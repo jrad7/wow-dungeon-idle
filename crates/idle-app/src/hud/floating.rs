@@ -534,7 +534,7 @@ mod tests {
 
         fn frame_starts(floating: Res<Floating>, log: Res<Log>, mut watch: ResMut<Watch>) {
             watch.serial_at_start = watch.serial_at_start.max(newest(&floating));
-            watch.log_at_start = log.0.calls().len();
+            watch.log_at_start = log.0.len();
         }
 
         /// Right after the frame's texts are made: each new one is one released event, in order, with its
@@ -616,10 +616,9 @@ mod tests {
             nodes: Query<&FloatingText>,
             mut watch: ResMut<Watch>,
         ) {
-            let calls = log.0.calls();
-            let frame = calls.get(watch.log_at_start..).unwrap_or(&[]);
+            let frame = log.0.calls_since(watch.log_at_start);
             let mut moved = false;
-            for call in frame {
+            for call in &frame {
                 match call {
                     RenderCall::SetPose { .. } => moved = true,
                     RenderCall::Anchor { .. } if moved => {

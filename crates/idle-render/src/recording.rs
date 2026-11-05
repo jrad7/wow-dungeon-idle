@@ -91,6 +91,26 @@ impl RenderLog {
             .unwrap_or_else(PoisonError::into_inner)
             .clone()
     }
+
+    /// How many calls there have been, with no copy.
+    pub fn len(&self) -> usize {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).len()
+    }
+
+    /// Whether nothing has been called yet.
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// A copy of the calls from `start` on, for a test watching frame by frame without copying the whole
+    /// run's list each time.
+    pub fn calls_since(&self, start: usize) -> Vec<RenderCall> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(start..)
+            .map_or_else(Vec::new, <[RenderCall]>::to_vec)
+    }
 }
 
 /// Heights above the feet that `anchor` answers, different per socket so a test can
