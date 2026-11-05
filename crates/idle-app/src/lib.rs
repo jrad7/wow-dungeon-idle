@@ -56,7 +56,8 @@ use idle_render_stub::StubRenderer;
 
 use clipboard::Clipboard;
 pub use config::{AppConfig, ConfigError, RendererChoice};
-use player::{Moves, Player};
+use player::ticker::{self, Ticker};
+use player::{Dispatch, Moves, Player};
 use render::{ActiveRenderer, AssetFailures, Rendered, RunInterior};
 use screens::{CommandFailures, FatalReason, Intent};
 use script::{Script, ScriptRunner};
@@ -124,6 +125,15 @@ pub fn build(mut config: AppConfig) -> App {
     if let Some(script) = &script {
         config.seed = config.seed.or(script.seed);
     }
+    let ticker = match config.ticker.as_deref().map(Ticker::to_file) {
+        Some(Ok(ticker)) => ticker,
+        Some(Err(error)) => {
+            problem.get_or_insert(format!("cannot write the ticker file: {error}"));
+            Ticker::default()
+        }
+        None => Ticker::default(),
+    };
+    app.insert_resource(ticker);
     if let Some(reason) = problem {
         app.insert_resource(FatalReason(reason));
     }
@@ -151,6 +161,8 @@ impl Plugin for GamePlugin {
         app.insert_resource(self.config.clone())
             .insert_resource(Player(pacer))
             .init_resource::<Moves>()
+            .init_resource::<Dispatch>()
+            .init_resource::<Ticker>()
             .init_resource::<CommandFailures>()
             .init_resource::<RunInterior>()
             .init_resource::<AssetFailures>()
@@ -176,6 +188,7 @@ impl Plugin for GamePlugin {
         };
         app.add_systems(OnEnter(AppState::Boot), screens::boot)
             .add_systems(OnEnter(AppState::MainMenu), player::forget_game)
+            .add_systems(OnEnter(AppState::Run), ticker::spawn_ticker)
             .add_systems(OnEnter(RunState::Loading), render::load_interior)
             .add_systems(
                 OnExit(AppState::Run),
@@ -198,6 +211,8 @@ impl Plugin for GamePlugin {
                         screens::apply_commands.run_if(has_game()),
                     ),
                     player::advance_sim.run_if(has_game()),
+                    ticker::show_released.run_if(has_game()),
+                    ticker::draw_ticker,
                     player::apply_moves.run_if(has_game()),
                     (
                         render::wait_for_interior.run_if(in_state(RunState::Loading)),

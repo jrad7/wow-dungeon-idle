@@ -199,6 +199,11 @@ impl Pacer {
         }
     }
 
+    /// The events waiting, oldest first.
+    pub fn waiting(&self) -> impl Iterator<Item = &Event> {
+        self.queue.iter().map(|entry| &entry.event)
+    }
+
     /// Catch-up as of now. Cut-ins read this, as they are off when lagging (task 4.3.4).
     pub fn catchup(&self) -> Catchup {
         Catchup::for_lag(self.lag_us())

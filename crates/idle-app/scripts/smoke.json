@@ -42,6 +42,7 @@
         "run_loading", "run_walk", "run_combat", "run_choice", "run_summary"
       ]
     },
+    { "expect_dispatched": ["RunStarted", "WalkProgress", "CombatStarted", "AbilityUsed", "Damage", "CombatEnded", "RunFinished"] },
     "exit"
   ]
 }

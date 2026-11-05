@@ -8,6 +8,8 @@ use serde::Deserialize;
 use thiserror::Error;
 
 use crate::diagnostics::{Diagnostics, ToggleDiagnostics};
+use crate::player::ticker::Ticker;
+use crate::player::{Coverage, Dispatch, Player};
 use crate::screens::{CommandFailures, Intent};
 use crate::session::Session;
 use crate::states::{AppState, RunState, Stage, StateTrace};
@@ -39,6 +41,9 @@ pub enum Step {
     /// Wait for the diagnostics panel to be open, print its text, and fail unless it says each of
     /// these (spec 10 §3.10).
     ExpectDiagnostics(Vec<String>),
+    /// Wait for the timeline to drain, print the coverage counter, and fail unless every event the sim
+    /// sent was dispatched and each of these variants was among them (`[PRES-020]`, spec 10 §8).
+    ExpectDispatched(Vec<String>),
     /// Stop, successfully.
     Exit,
 }
@@ -139,6 +144,9 @@ pub(crate) fn run_script(
     run_state: Option<Res<State<RunState>>>,
     session: Option<Res<Session>>,
     diagnostics: Res<Diagnostics>,
+    player: Res<Player>,
+    dispatch: Res<Dispatch>,
+    ticker: Res<Ticker>,
     mut toggles: MessageWriter<ToggleDiagnostics>,
     mut intents: MessageWriter<Intent>,
     mut exit: MessageWriter<AppExit>,
@@ -224,6 +232,20 @@ pub(crate) fn run_script(
                 }
                 None
             }
+            Step::ExpectDispatched(wanted) => {
+                if player.0.depth() > 0 || !dispatch.out.is_empty() {
+                    return;
+                }
+                if let Some(failure) = coverage_failure(&dispatch.coverage, &wanted)
+                    .or_else(|| ticker.file_error.clone())
+                {
+                    eprintln!("script failed: {failure}");
+                    runner.failure = Some(failure);
+                    exit.write(AppExit::error());
+                    return;
+                }
+                None
+            }
             Step::Exit => {
                 exit.write(AppExit::Success);
                 None
@@ -236,6 +258,24 @@ pub(crate) fn run_script(
             return;
         }
     }
+}
+
+/// Prints the counter, and says what is wrong with it if anything is.
+fn coverage_failure(coverage: &Coverage, wanted: &[String]) -> Option<String> {
+    println!("event coverage: variant, seen, dispatched");
+    for (name, seen, dispatched) in coverage.rows() {
+        println!("  {name:<20} {seen:>6} {dispatched:>6}");
+    }
+    let lost = coverage.lost();
+    if !lost.is_empty() {
+        return Some(format!("events the sim sent went undispatched: {lost:?}"));
+    }
+    let names: Vec<_> = coverage.rows().map(|(name, ..)| name).collect();
+    let missing: Vec<_> = wanted
+        .iter()
+        .filter(|name| !names.contains(&name.as_str()))
+        .collect();
+    (!missing.is_empty()).then(|| format!("no event of {missing:?} in {names:?}"))
 }
 
 #[cfg(test)]

@@ -7,8 +7,9 @@ use std::time::Duration;
 
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use idle_app::player::Player;
 use idle_app::player::pacing::MAX_LEAD;
+use idle_app::player::ticker::{TICKER_LINES, Ticker, TickerText};
+use idle_app::player::{Dispatch, Player};
 use idle_app::script::ScriptRunner;
 use idle_app::{AppConfig, AppState, RunState, Stage, StateTrace};
 
@@ -125,6 +126,69 @@ fn the_smoke_script_also_plays_on_the_clock() {
     assert!(app.world().resource::<ScriptRunner>().finished());
     assert!(trace(&app).contains(&Stage::RunCombat));
     assert!(peak_lead > 1, "the fights never ran ahead: {peak_lead}");
+}
+
+// [PRES-020] [PRES-042] [PRES-110] A whole run at a fixed seed: every event the sim sent was dispatched,
+// the file has a line for each, in the order they came, and the screen shows the ticker while it runs.
+#[test]
+fn every_event_is_dispatched_and_the_ticker_says_so() {
+    let dir = std::env::temp_dir().join(format!("idle-app-ticker-{}", std::process::id()));
+    let path = dir.join("nested").join("ticker.txt");
+    let mut app = idle_app::build(AppConfig {
+        headless: true,
+        content: Some(content()),
+        script: Some("smoke".to_owned()),
+        ticker: Some(path.clone()),
+        ..AppConfig::default()
+    });
+    app.finish();
+    app.cleanup();
+    let (mut on_screen, mut exit) = (false, None);
+    for _ in 0..MAX_UPDATES {
+        app.update();
+        let world = app.world_mut();
+        let mut texts = world.query_filtered::<&Text, With<TickerText>>();
+        on_screen |= texts.iter(world).any(|text| text.0.contains("Fight, "));
+        exit = app.should_exit();
+        if exit.is_some() {
+            break;
+        }
+    }
+    let failure = &app.world().resource::<ScriptRunner>().failure;
+    assert_eq!(exit, Some(AppExit::Success), "{failure:?}");
+    assert!(on_screen, "no fight in the text on screen");
+
+    let coverage = &app.world().resource::<Dispatch>().coverage;
+    assert!(coverage.lost().is_empty(), "{:?}", coverage.lost());
+    let rows: Vec<_> = coverage.rows().collect();
+    assert!(rows.iter().any(|row| row.0 == "RunFinished" && row.2 == 1));
+    let dispatched: u64 = rows.iter().map(|row| row.2).sum();
+
+    let text = std::fs::read_to_string(&path).expect("the ticker file");
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(text.lines().count() as u64, dispatched, "a line an event");
+    let at = |wanted: &str| text.lines().position(|line| line.contains(wanted));
+    let (founded, fight, over) = (at("Smoke founds"), at("Fight, "), at("Run over: "));
+    assert!(
+        founded.is_some() && founded < fight && fight < over,
+        "{founded:?} {fight:?} {over:?}"
+    );
+
+    let shown = app.world().resource::<Ticker>().lines().count();
+    assert!(shown > 0 && shown <= TICKER_LINES, "{shown} lines");
+}
+
+// A ticker file that cannot be opened is a `FatalError` that says so.
+#[test]
+fn a_ticker_file_that_cannot_be_written_is_a_fatal_error() {
+    let (app, _) = run(AppConfig {
+        content: Some(content()),
+        script: Some("fatal".to_owned()),
+        ticker: Some(content()),
+        ..AppConfig::default()
+    });
+    let reason = &app.world().resource::<idle_app::screens::FatalReason>().0;
+    assert!(reason.contains("ticker"), "{reason}");
 }
 
 // [PRES-110] No content is a `FatalError` that says so, not a panic (spec 10 §3.2).

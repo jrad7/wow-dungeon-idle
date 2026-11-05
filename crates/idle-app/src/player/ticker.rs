@@ -1,0 +1,158 @@
+//! The combat log ticker (spec 10 §3.6, `[PRES-042]`), the one thing dispatch shows so far, and the file
+//! a script reads the screen from (spec 12 §3.9).
+
+use std::collections::VecDeque;
+use std::fs::File;
+use std::io::Write;
+use std::path::Path;
+
+use bevy::prelude::*;
+use idle_content::ContentDb;
+use idle_sim::{EventKind, Snapshot};
+
+use super::describe::{Cast, Names, describe};
+use crate::session::{Content, Session};
+use crate::states::AppState;
+use crate::ui::{UiFonts, theme};
+
+/// Lines on screen.
+pub const TICKER_LINES: usize = 12;
+
+/// In the file but not on screen: a tick's worth of these would push out what a person is reading.
+const fn bookkeeping(kind: &EventKind) -> bool {
+    matches!(
+        kind,
+        EventKind::ResourceChanged { .. }
+            | EventKind::ThreatChanged { .. }
+            | EventKind::AtbFilled { .. }
+    )
+}
+
+/// What the ticker has said.
+#[derive(Resource, Default)]
+pub struct Ticker {
+    lines: VecDeque<String>,
+    /// The last line is a `WalkProgress`, which the next one takes the place of on screen: ten a second
+    /// would push out everything else.
+    last_is_walk: bool,
+    cast: Cast,
+    file: Option<File>,
+    /// Why the file stopped. A script fails on it, as the file is what it was run for.
+    pub file_error: Option<String>,
+    changed: bool,
+}
+
+impl Ticker {
+    /// Writes every line to `path` as well, replacing what is there.
+    pub fn to_file(path: &Path) -> std::io::Result<Self> {
+        if let Some(parent) = path.parent().filter(|dir| !dir.as_os_str().is_empty()) {
+            std::fs::create_dir_all(parent)?;
+        }
+        Ok(Self {
+            file: Some(File::create(path)?),
+            ..Self::default()
+        })
+    }
+
+    /// The lines on screen, oldest first.
+    pub fn lines(&self) -> impl Iterator<Item = &str> {
+        self.lines.iter().map(String::as_str)
+    }
+
+    /// Adds an event's line.
+    pub fn show(&mut self, kind: &EventKind, snapshot: &Snapshot, content: &ContentDb) {
+        self.cast.note(kind);
+        let names = Names {
+            content,
+            cast: &self.cast,
+        };
+        let line = describe(kind, snapshot, &names);
+        self.write(&line);
+
+        if bookkeeping(kind) {
+            return;
+        }
+        let is_walk = matches!(kind, EventKind::WalkProgress { .. });
+        if is_walk && self.last_is_walk {
+            self.lines.pop_back();
+        }
+        self.last_is_walk = is_walk;
+        self.lines.push_back(line);
+        while self.lines.len() > TICKER_LINES {
+            self.lines.pop_front();
+        }
+        self.changed = true;
+    }
+
+    fn write(&mut self, line: &str) {
+        if let Some(file) = &mut self.file
+            && let Err(error) = writeln!(file, "{line}")
+        {
+            eprintln!("the ticker file stopped: {error}");
+            self.file_error = Some(error.to_string());
+            self.file = None;
+        }
+    }
+
+    /// Back at the menu, whatever comes next may be another game. The file goes on.
+    pub fn forget_game(&mut self) {
+        self.lines.clear();
+        self.cast = Cast::default();
+        self.last_is_walk = false;
+        self.changed = true;
+    }
+}
+
+/// The text on screen.
+#[derive(Component)]
+pub struct TickerText;
+
+/// Only the ticker so far, at the foot of the run's screen. Task 4.3.3 places it among the frames.
+pub(crate) fn spawn_ticker(mut commands: Commands, fonts: Res<UiFonts>, ticker: Res<Ticker>) {
+    commands.spawn((
+        DespawnOnExit(AppState::Run),
+        TickerText,
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(theme::SPACE_XL),
+            bottom: px(theme::SPACE_XL),
+            max_width: percent(70),
+            ..default()
+        },
+        theme::text(&fonts, joined(&ticker), theme::FONT_SMALL, theme::TEXT_DIM),
+    ));
+}
+
+fn joined(ticker: &Ticker) -> String {
+    ticker.lines().collect::<Vec<_>>().join("\n")
+}
+
+pub(crate) fn draw_ticker(
+    mut ticker: ResMut<Ticker>,
+    mut text: Query<&mut Text, With<TickerText>>,
+) {
+    if !ticker.changed {
+        return;
+    }
+    for mut text in &mut text {
+        text.0 = joined(&ticker);
+        ticker.changed = false;
+    }
+}
+
+/// What dispatch let out this frame, as text. One snapshot for all of it, however many there are
+/// (`[PRES-100]`).
+pub(crate) fn show_released(
+    content: Res<Content>,
+    mut dispatch: ResMut<super::Dispatch>,
+    mut session: ResMut<Session>,
+    mut ticker: ResMut<Ticker>,
+) {
+    if dispatch.out.is_empty() {
+        return;
+    }
+    let snapshot = session.view();
+    for event in dispatch.out.drain(..) {
+        ticker.show(&event.kind, snapshot, &content.0);
+    }
+}

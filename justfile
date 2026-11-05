@@ -135,9 +135,11 @@ golden-update name="--all":
       | awk '/"CombatEnded"/ { done = 1 } !done && /^# / { print substr($0, 3) }' > crates/idle-headless/tests/golden/rfc_seed1_fight1.explain.txt; fi
 
 # [PRES-110] [TEST-072] idle-app with no window and no GPU, on the stub: one script through every
-# state but FatalError, and one into it. A script exits non-zero if it sticks or misses a state.
+# state but FatalError, and one into it. A script exits non-zero if it sticks, misses a state, or sends
+# an event dispatch drops ([PRES-020]). The first writes the ticker to a file (spec 12 §3.9).
 smoke:
-    cargo run -q -p idle-app -- --headless --content content/base --script smoke
+    cargo run -q -p idle-app -- --headless --content content/base --script smoke --ticker target/smoke-ticker.txt
+    grep -q '^Run over: ' target/smoke-ticker.txt
     env -u IDLE_CONTENT cargo run -q -p idle-app -- --headless --script fatal
 
 # [CONTENT-022] regenerate the committed per-kind JSON Schemas; fails when

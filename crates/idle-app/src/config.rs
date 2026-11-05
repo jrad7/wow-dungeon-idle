@@ -40,7 +40,7 @@ pub enum ConfigError {
 
 /// The flags, for an error message.
 pub const USAGE: &str = "usage: idle-app [--content DIR] [--data DIR] [--renderer stub|wenilla] \
-                         [--seed N] [--script smoke|fatal|FILE] [--headless]";
+                         [--seed N] [--script smoke|fatal|FILE] [--ticker FILE] [--headless]";
 
 /// How this process was asked to run.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
@@ -55,6 +55,8 @@ pub struct AppConfig {
     pub seed: Option<u64>,
     /// A script to drive the app (`crate::script`).
     pub script: Option<String>,
+    /// Writes the ticker here as well (spec 12 §3.9).
+    pub ticker: Option<PathBuf>,
     /// No window and no GPU backend (`[PRES-110]`).
     pub headless: bool,
 }
@@ -81,7 +83,7 @@ impl AppConfig {
             }
             if !matches!(
                 flag.as_str(),
-                "--content" | "--data" | "--renderer" | "--seed" | "--script"
+                "--content" | "--data" | "--renderer" | "--seed" | "--script" | "--ticker"
             ) {
                 return Err(ConfigError::UnknownFlag(flag));
             }
@@ -91,6 +93,7 @@ impl AppConfig {
             match flag.as_str() {
                 "--content" => config.content = Some(value.into()),
                 "--data" => config.data = Some(value.into()),
+                "--ticker" => config.ticker = Some(value.into()),
                 "--renderer" => config.renderer = Some(RendererChoice::parse(&value)?),
                 "--seed" => {
                     let seed = value.parse().map_err(|_| ConfigError::BadSeed(value))?;
@@ -158,6 +161,19 @@ mod tests {
     }
 
     // [PRES-014] A flag beats its environment variable.
+    // Spec 12 §3.9: where a script's ticker goes.
+    #[test]
+    fn the_ticker_flag_takes_a_path() {
+        let args = ["--ticker", "out/ticker.txt"].map(str::to_owned);
+        let config = AppConfig::from_args(args, |_| None).expect("the flag");
+        assert_eq!(config.ticker, Some(PathBuf::from("out/ticker.txt")));
+        let bare = ["--ticker".to_owned()];
+        assert_eq!(
+            AppConfig::from_args(bare, |_| None),
+            Err(ConfigError::MissingValue("--ticker".to_owned()))
+        );
+    }
+
     #[test]
     fn flags_override_the_environment() {
         let env = |name: &str| match name {

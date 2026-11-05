@@ -78,6 +78,22 @@ first one that moves a state, for a frame, with the sim waiting too.
 command said something changed (`[PRES-100]`). It is as of the sim, which leads the screen, so the HUD
 decides what to do about that (task 4.3.3).
 
+## Dispatch and the ticker
+
+What the pacer lets out is dispatched in `player::release` (`[PRES-020]`): `Router::route` says what moves a
+state, and `player::ticker` shows the line. `route`, `describe` and `kind_name` have no wildcard, and
+`tests/describe.rs` scans their source for one, since `clippy::wildcard_enum_match_arm` was tried and stayed
+silent on `route`. `Coverage` counts each variant in from `drain_events` and
+out of dispatch, and `{ "expect_dispatched": [...] }` fails a script if any went nowhere.
+
+`player::describe::describe(&EventKind, &Snapshot, &Names)` gives every event one line (`[PRES-042]`).
+`Names` adds what the snapshot cannot say: display names from content, and `Cast`, who is in the fight being
+shown, since the snapshot leads the screen and unit ids restart each fight. `idle-headless play` keeps its
+own text for now (spec 10 §7 Q2).
+
+The ticker is the one thing on the run's screen so far, 12 lines at the foot, with a `WalkProgress` replacing
+the one before it there, and resource, threat and full-bar lines left off. `--ticker FILE` writes every line, and `just smoke` leaves `target/smoke-ticker.txt`.
+
 ## Running it
 
 ```
@@ -88,7 +104,7 @@ cargo test -p idle-app                # the same, plus what the scripts cannot s
 ```
 
 Flags: `--content DIR` (`IDLE_CONTENT`), `--data DIR` (`IDLE_DATA`), `--renderer stub|wenilla`
-(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|FILE`, `--headless`.
+(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|FILE`, `--ticker FILE`, `--headless`.
 
 **Features:** `renderer-stub` is on by default and names what is always built, since the stub is also
 the fallback (`[ARCH-031]`, `[PRES-014]`). `renderer-wenilla` adds the engine, and `just check-wenilla`

@@ -11,6 +11,8 @@ default = ["renderer-stub"]
 renderer-stub = []
 # The engine. `just check-wenilla` builds this; `just check` stays free of it (Phase 3 D3).
 renderer-wenilla = ["dep:idle-render-wenilla"]
+# `EventKind::Trace` exists only under this, and dispatch's matches have no wildcard to catch it.
+sim-trace = ["idle-sim/sim-trace"]
 
 [dependencies]
 bevy.workspace = true

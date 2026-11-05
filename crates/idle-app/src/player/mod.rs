@@ -1,20 +1,24 @@
 //! Advances the sim and moves the states by what it says (spec 10 §3.2, §3.4).
 //!
 //! The only consumer of `drain_events` (`docs/DEVELOPMENT.md` §3.2). [`pacing`] decides when the sim
-//! ticks and when each event is shown; this holds it to the app's states, and turns what comes out into
-//! state changes. Everything else an event means is dropped until task 4.2.2's exhaustive dispatch,
-//! which ends up calling [`Router::route`].
+//! ticks and when each event is shown; this holds it to the app's states, and dispatches what comes out
+//! (`[PRES-020]`): [`Router::route`] for what moves a state, and [`ticker`] for what is shown. The scenes
+//! join them in section 4.3.
 
+pub mod describe;
 pub mod pacing;
+pub mod ticker;
 
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 
 use bevy::prelude::*;
+use describe::kind_name;
 use idle_content::ContentDb;
 use idle_content::common::School;
 use idle_content::id::AbilityId;
-use idle_sim::EventKind;
+use idle_sim::{Event, EventKind};
 use pacing::{Beat, Pacer, Released};
+use ticker::Ticker;
 
 use crate::session::{Content, Session};
 use crate::states::{AppState, RunState};
@@ -94,6 +98,8 @@ pub struct Router {
 }
 
 impl Router {
+    /// No wildcard, so a new variant says here whether it moves a state (`[PRES-020]`). `tests/describe.rs`
+    /// holds that to the source.
     pub fn route(&mut self, kind: &EventKind) -> Option<Move> {
         match kind {
             EventKind::RunStarted { .. } => {
@@ -121,9 +127,125 @@ impl Router {
                 self.choice_open = false;
                 Some(Move::CloseChoice)
             }
-            _ => None,
+            // Outside a run, or after its end: nothing to open or close.
+            EventKind::ChoiceRequested { .. }
+            | EventKind::ChoiceResolved { .. }
+            | EventKind::ChoiceWithdrawn { .. } => None,
+            #[cfg(feature = "sim-trace")]
+            EventKind::Trace { .. } => None,
+            // The walk and its nodes stay in `Run::Walk`, and the rewards in whichever state comes next.
+            EventKind::SegmentEntered { .. }
+            | EventKind::WalkProgress { .. }
+            | EventKind::NodeReached { .. }
+            | EventKind::DungeonCleared { .. }
+            | EventKind::ModifierUnlocked { .. }
+            | EventKind::DungeonUnlocked { .. }
+            | EventKind::GuildXpGained { .. }
+            | EventKind::GuildLevelUp { .. }
+            | EventKind::XpGained { .. }
+            | EventKind::TalentTierUnlocked { .. }
+            | EventKind::TalentPicked { .. }
+            | EventKind::LootDropped { .. }
+            | EventKind::GoldGained { .. }
+            | EventKind::GoldSpent { .. }
+            | EventKind::BoonOffered { .. }
+            | EventKind::BoonTaken { .. }
+            | EventKind::RunAuraApplied { .. }
+            | EventKind::EventTriggered { .. }
+            | EventKind::EventResolved { .. }
+            | EventKind::PartyHpChanged { .. }
+            | EventKind::ConsumableUsed { .. }
+            | EventKind::ItemBought { .. } => None,
+            // The hub's: its screens read the snapshot.
+            EventKind::HeroCreated { .. }
+            | EventKind::HeroDismissed { .. }
+            | EventKind::GuildRenamed { .. }
+            | EventKind::OfflineSimulated { .. }
+            | EventKind::TraitGained { .. }
+            | EventKind::InviteOffered { .. }
+            | EventKind::HeroRecruited { .. }
+            | EventKind::CandidateQueued { .. }
+            | EventKind::CandidateDropped { .. }
+            | EventKind::ItemEquipped { .. }
+            | EventKind::ItemUnequipped { .. }
+            | EventKind::ItemSold { .. }
+            | EventKind::ItemDestroyed { .. }
+            | EventKind::SettingChanged { .. } => None,
+            // Inside a fight, which stays in `Run::Combat`.
+            EventKind::AtbFilled { .. }
+            | EventKind::CastStarted { .. }
+            | EventKind::AbilityUsed { .. }
+            | EventKind::HpRegen { .. }
+            | EventKind::Damage { .. }
+            | EventKind::Heal { .. }
+            | EventKind::AuraApplied { .. }
+            | EventKind::AuraRefreshed { .. }
+            | EventKind::AuraRemoved { .. }
+            | EventKind::AuraExpired { .. }
+            | EventKind::ResourceChanged { .. }
+            | EventKind::ThreatChanged { .. }
+            | EventKind::CastInterrupted { .. }
+            | EventKind::UnitDied { .. }
+            | EventKind::UnitFled { .. }
+            | EventKind::UnitResurrected { .. }
+            | EventKind::UnitActivated { .. } => None,
         }
     }
+}
+
+/// Counts each variant from the sim to the screen (`[PRES-020]`, spec 10 §8): whatever came out of
+/// `drain_events` was dispatched, or is still queued, or was forgotten with its game.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Coverage {
+    seen: BTreeMap<&'static str, u64>,
+    dispatched: BTreeMap<&'static str, u64>,
+    forgotten: BTreeMap<&'static str, u64>,
+}
+
+impl Coverage {
+    pub fn note_seen(&mut self, kind: &EventKind) {
+        *self.seen.entry(kind_name(kind)).or_default() += 1;
+    }
+
+    pub fn note_dispatched(&mut self, kind: &EventKind) {
+        *self.dispatched.entry(kind_name(kind)).or_default() += 1;
+    }
+
+    pub fn note_forgotten(&mut self, kind: &EventKind) {
+        *self.forgotten.entry(kind_name(kind)).or_default() += 1;
+    }
+
+    /// `(variant, seen, dispatched)`, in name order.
+    pub fn rows(&self) -> impl Iterator<Item = (&'static str, u64, u64)> {
+        self.seen.iter().map(|(name, seen)| {
+            (
+                *name,
+                *seen,
+                self.dispatched.get(name).copied().unwrap_or(0),
+            )
+        })
+    }
+
+    /// Variants the sim sent that went nowhere, with how many. Empty once the timeline has drained.
+    pub fn lost(&self) -> Vec<(&'static str, u64)> {
+        let count = |map: &BTreeMap<&'static str, u64>, name| map.get(name).copied().unwrap_or(0);
+        let mut lost = Vec::new();
+        for (name, seen) in &self.seen {
+            let delivered = count(&self.dispatched, name) + count(&self.forgotten, name);
+            if *seen != delivered {
+                lost.push((*name, seen.abs_diff(delivered)));
+            }
+        }
+        lost
+    }
+}
+
+/// What dispatch has done.
+#[derive(Resource, Debug, Default)]
+pub struct Dispatch {
+    pub coverage: Coverage,
+    /// Let out this frame, for [`ticker::show_released`].
+    pub(crate) out: Vec<Event>,
 }
 
 /// The state change waiting. Events stop coming out while there is one, and the sim waits with them,
@@ -136,6 +258,7 @@ pub struct Moves {
     return_to: Option<RunState>,
 }
 
+#[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(crate) fn advance_sim(
     time: Res<Time<Real>>,
     content: Res<Content>,
@@ -144,19 +267,25 @@ pub(crate) fn advance_sim(
     mut session: ResMut<Session>,
     mut player: ResMut<Player>,
     mut moves: ResMut<Moves>,
+    mut dispatch: ResMut<Dispatch>,
 ) {
     let (session, pacer, moves) = (session.as_mut(), &mut player.0, moves.as_mut());
+    let dispatch = dispatch.as_mut();
     let content = content.0.as_ref();
-    let collect = |session: &mut Session, pacer: &mut Pacer| {
+    let collect = |session: &mut Session, pacer: &mut Pacer, coverage: &mut Coverage| {
         pacer.note_sim_tick(session.now().0);
-        pacer.push(session.drain_events(), |ability| beat_of(content, ability));
+        let events = session.drain_events();
+        for event in &events {
+            coverage.note_seen(&event.kind);
+        }
+        pacer.push(events, |ability| beat_of(content, ability));
     };
 
-    collect(session, pacer);
+    collect(session, pacer, &mut dispatch.coverage);
     let app = *app_state.get();
     let run = run_state.map(|state| *state.get());
     let playback = Playback::of(app, run, pacer.is_fixed());
-    release(pacer, moves, playback);
+    release(pacer, moves, playback, dispatch);
     if !moves.queue.is_empty() || !may_tick(app, run) {
         return;
     }
@@ -166,14 +295,14 @@ pub(crate) fn advance_sim(
     pacer.earn(dt_us, speed);
     while pacer.spend_tick() {
         session.tick();
-        collect(session, pacer);
+        collect(session, pacer, &mut dispatch.coverage);
     }
     pacer.play(dt_us, speed);
-    release(pacer, moves, playback);
+    release(pacer, moves, playback, dispatch);
 }
 
-/// Lets out what is due, up to the first that moves a state.
-fn release(pacer: &mut Pacer, moves: &mut Moves, playback: Playback) {
+/// Lets out what is due, up to the first that moves a state, and dispatches it (`[PRES-020]`).
+fn release(pacer: &mut Pacer, moves: &mut Moves, playback: Playback, dispatch: &mut Dispatch) {
     if !moves.queue.is_empty() {
         return;
     }
@@ -186,7 +315,11 @@ fn release(pacer: &mut Pacer, moves: &mut Moves, playback: Playback) {
         }
     };
     while let Some(released) = next(pacer) {
-        if let Some(change) = moves.router.route(&released.event.kind) {
+        let kind = &released.event.kind;
+        dispatch.coverage.note_dispatched(kind);
+        let change = moves.router.route(kind);
+        dispatch.out.push(released.event);
+        if let Some(change) = change {
             moves.queue.push_back(change);
             return;
         }
@@ -222,9 +355,18 @@ pub(crate) fn forget_run(mut moves: ResMut<Moves>) {
 }
 
 /// Back at the menu, whatever comes next may be another game.
-pub(crate) fn forget_game(mut moves: ResMut<Moves>, mut player: ResMut<Player>) {
+pub(crate) fn forget_game(
+    mut moves: ResMut<Moves>,
+    mut player: ResMut<Player>,
+    mut dispatch: ResMut<Dispatch>,
+    mut ticker: ResMut<Ticker>,
+) {
     *moves = Moves::default();
+    for event in player.0.waiting() {
+        dispatch.coverage.note_forgotten(&event.kind);
+    }
     player.0.clear();
+    ticker.forget_game();
 }
 
 #[cfg(test)]
@@ -282,6 +424,32 @@ mod tests {
         let mut router = Router::default();
         assert_eq!(router.route(&withdrawn()), None);
         assert_eq!(router, Router::default());
+    }
+
+    // [PRES-020] The counter catches an event that went in and did not come out, and a game's forgotten
+    // ones are not that.
+    #[test]
+    fn coverage_tells_a_lost_event_from_a_delivered_one() {
+        let mut coverage = Coverage::default();
+        coverage.note_seen(&withdrawn());
+        assert_eq!(coverage.lost(), [("ChoiceWithdrawn", 1)]);
+        coverage.note_dispatched(&withdrawn());
+        assert!(coverage.lost().is_empty());
+        assert_eq!(
+            coverage.rows().collect::<Vec<_>>(),
+            [("ChoiceWithdrawn", 1, 1)]
+        );
+
+        coverage.note_seen(&withdrawn());
+        coverage.note_forgotten(&withdrawn());
+        assert!(coverage.lost().is_empty());
+
+        coverage.note_dispatched(&withdrawn());
+        assert_eq!(
+            coverage.lost(),
+            [("ChoiceWithdrawn", 1)],
+            "dispatched twice"
+        );
     }
 
     // Spec 10 §4's three ability beats come from the ability's own data.
