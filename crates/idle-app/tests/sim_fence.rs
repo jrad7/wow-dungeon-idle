@@ -67,8 +67,16 @@ fn only_the_session_holds_a_game() {
 // `docs/DEVELOPMENT.md` §3.2: the player is the only consumer of the events.
 #[test]
 fn only_the_player_drains_events() {
-    let found = hits(".drain_events()", &["player.rs", "session.rs"]);
+    let found = hits(".drain_events()", &["player/mod.rs", "session.rs"]);
     assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+// [PRES-021] Spec 10 §8's pacing tests need no app, so it may not name one.
+#[test]
+fn the_pacing_names_no_bevy() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/player/pacing.rs");
+    let text = fs::read_to_string(path).expect("read pacing");
+    assert!(!text.contains("bevy"));
 }
 
 // [ARCH-030] 3D goes through the port. `just deny` holds the dependency; this says it sooner.

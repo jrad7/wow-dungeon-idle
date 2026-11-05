@@ -3,11 +3,10 @@
 //! (spec 10 §3.7).
 //!
 //! [`Report`] is the numbers and [`Report::text`] the words, with no Bevy, so a test can read them. A
-//! row with nothing to say yet reads `n/a`, so the block keeps its shape: the player's rows are filled
-//! in by task 4.2.1, and the save's by task 4.6.1. Settings' way in is [`ToggleDiagnostics`], task 4.5.6.
+//! row with nothing to say yet reads `n/a`, so the block keeps its shape: the save's rows are filled in
+//! by task 4.6.1. Settings' way in is [`ToggleDiagnostics`], task 4.5.6.
 //!
-//! This looks and asks, and changes nothing but itself (`[ARCH-040]`). The snapshot it takes for the
-//! speed is taken only while open, a few times a second (`[PRES-100]`).
+//! This looks and asks, and changes nothing but itself (`[ARCH-040]`), and takes no snapshot (`[PRES-100]`).
 
 use std::fmt::Write as _;
 
@@ -19,6 +18,7 @@ use bevy::ui::FocusPolicy;
 use idle_render::RenderDiagnostics;
 
 use crate::clipboard::Clipboard;
+use crate::player::Player;
 use crate::render::{ActiveRenderer, AssetFailures};
 use crate::screens::FatalReason;
 use crate::session::{Content, Session};
@@ -309,10 +309,16 @@ pub(crate) struct ReportSources<'w> {
     renderer: Option<Res<'w, ActiveRenderer>>,
     failures: Option<Res<'w, AssetFailures>>,
     session: Option<Res<'w, Session>>,
+    player: Option<Res<'w, Player>>,
     content: Option<Res<'w, Content>>,
 }
 
 impl ReportSources<'_> {
+    /// The player, once there is a game for it to play.
+    fn in_game(&self) -> Option<&Player> {
+        self.session.as_ref().and(self.player.as_deref())
+    }
+
     fn stage(&self) -> Stage {
         match &self.run_state {
             Some(run) => Stage::from(*run.get()),
@@ -341,7 +347,10 @@ impl ReportSources<'_> {
             speed: self
                 .session
                 .as_ref()
-                .map(|session| format!("{:?}", session.snapshot().settings.speed)),
+                .map(|session| format!("{:?}", session.speed())),
+            presented_tick: self.in_game().map(|player| player.0.presented_tick()),
+            lead_ticks: self.in_game().map(|player| player.0.lead()),
+            timeline_depth: self.in_game().map(|player| player.0.depth()),
             packs: self.content.as_ref().map_or_else(Vec::new, |content| {
                 content
                     .0

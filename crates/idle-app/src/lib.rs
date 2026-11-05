@@ -56,7 +56,7 @@ use idle_render_stub::StubRenderer;
 
 use clipboard::Clipboard;
 pub use config::{AppConfig, ConfigError, RendererChoice};
-use player::{Moves, Pace};
+use player::{Moves, Player};
 use render::{ActiveRenderer, AssetFailures, Rendered, RunInterior};
 use screens::{CommandFailures, FatalReason, Intent};
 use script::{Script, ScriptRunner};
@@ -146,9 +146,10 @@ pub struct GamePlugin {
 impl Plugin for GamePlugin {
     fn build(&self, app: &mut App) {
         let say = self.script.is_some();
-        let pace = Pace::new(self.script.as_ref().and_then(|s| s.ticks_per_frame));
+        let pacer =
+            player::pacing::Pacer::new(self.script.as_ref().and_then(|s| s.ticks_per_frame));
         app.insert_resource(self.config.clone())
-            .insert_resource(pace)
+            .insert_resource(Player(pacer))
             .init_resource::<Moves>()
             .init_resource::<CommandFailures>()
             .init_resource::<RunInterior>()
@@ -174,6 +175,7 @@ impl Plugin for GamePlugin {
                 .or(in_state(AppState::Run))
         };
         app.add_systems(OnEnter(AppState::Boot), screens::boot)
+            .add_systems(OnEnter(AppState::MainMenu), player::forget_game)
             .add_systems(OnEnter(RunState::Loading), render::load_interior)
             .add_systems(
                 OnExit(AppState::Run),

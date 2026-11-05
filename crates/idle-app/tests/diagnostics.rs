@@ -402,4 +402,9 @@ fn it_reads_the_sim_and_the_content() {
     assert!(text.contains("state: HeroCreation"), "{text}");
     assert!(text.contains("sim tick: 0"), "{text}");
     assert!(text.contains("speed: X1"), "{text}");
+    // [PRES-021] The player's rows, which read n/a until there is a game.
+    assert!(text.contains("presented tick: 0"), "{text}");
+    assert!(text.contains("lead: 0"), "{text}");
+    assert!(text.contains("timeline depth: "), "{text}");
+    assert!(!text.contains("timeline depth: n/a"), "{text}");
 }

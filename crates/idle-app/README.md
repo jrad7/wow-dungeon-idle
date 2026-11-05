@@ -16,7 +16,8 @@ for the event player that moves between them, and a script to drive it. The rest
 | `config` | Flags, environment, and `?stub=1` (`[PRES-014]`). Pure, so tests need no process or page |
 | `states` | `AppState`, `RunState`, `Stage`, `StateTrace` (`[PRES-001]`) |
 | `session` | `Session`, the one door to the sim. Its `Game` is private (`[PRES-050]`) |
-| `player` | Runs the clock and turns events into state changes. Task 4.2 replaces its pacing and dispatch |
+| `player` | Holds the timeline to the states and turns events into state changes. Task 4.2.2 adds the dispatch |
+| `player::pacing` | The sim's budget, the lead, seq spreading, beats, catch-up, speed (spec 10 §3.4). No Bevy |
 | `render` | The renderer resource, the one reader of its events (`Rendered`, `AssetFailures`), and the run's interior (`[PRES-003]`). Task 4.3.1 builds the scene here |
 | `diagnostics` | The `F3` panel (`[PRES-080]`): `Report` and its text, *Copy diagnostics* |
 | `clipboard` | Text to the system's clipboard, with no new crate. A headless run holds it instead |
@@ -49,15 +50,33 @@ is wider, and has only been checked by eye, on the Windows build at 1280×720 an
 ## Diagnostics
 
 `F3` opens the panel in any state, and `FatalError` opens it unasked. Every field of spec 10 §3.10 has
-a row, and one with nothing to say reads `n/a`, so the block keeps its shape: presented tick, lead and
-timeline depth wait for the player (task 4.2.1), and the save slot and last autosave for task 4.6.1. Open,
-it rereads four times a second, and that is the only snapshot it takes (`[PRES-100]`). Bevy's own
+a row, and one with nothing to say reads `n/a`, so the block keeps its shape: the save slot and last
+autosave wait for task 4.6.1. Open, it rereads four times a second, and takes no snapshot (`[PRES-100]`). Bevy's own
 plugins give the frame times and, on native, RSS. A page reports wasm memory, not the JS heap, as
 `performance.memory` is Chrome's alone. The commit comes from `build.rs`.
 
 *Copy diagnostics* pipes to `clip`, `pbcopy`, `wl-copy`, `xclip`, `xsel` or `clip.exe`, whichever works,
 and uses `navigator.clipboard` in a page, with a toast either way. If none works the toast says why and the
 text goes to the log. `clip` takes the console's code page, so a non-ASCII path can come out wrong on Windows.
+
+## Pacing
+
+`player::pacing::Pacer` works in game time, and its clock runs at real time times the speed, so 4× scales
+the sim, the ticks and the padding by one multiplier, and a change reaches what is already queued. Lead
+stops at `MAX_LEAD` (`[PRES-021]`), and what the sim earns past that is gone rather than owed, so a 12 s
+frame costs 20 ticks. A beat's padding is the least time before the next event, and quiet ticks count towards
+it, so only overlapping beats fall behind. Lag is the presentation time still owed, until the last queued
+beat has played out: that is what catch-up reads, since lead alone cannot pass `MAX_LAG_TICKS`. Above it padding goes to its floor by twice
+`MAX_LAG_TICKS`, spreading collapses above that, and above three times it an event comes out marked
+`cut_animation`. Nothing reads that mark until the scenes do (task 4.3.2).
+
+Events come out on the clock in `Run::Walk`, `Combat` and `Summary`, at once in the hub and for a script's
+`ticks_per_frame`, up to the answer in `Run::Choice`, and not at all in `Run::Loading`. They stop at the
+first one that moves a state, for a frame, with the sim waiting too.
+
+`Session::view` is the snapshot for anything that reads each frame: it rebuilds only once events or a
+command said something changed (`[PRES-100]`). It is as of the sim, which leads the screen, so the HUD
+decides what to do about that (task 4.3.3).
 
 ## Running it
 

@@ -3,7 +3,12 @@
 //!
 //! Tags: ARCH-031, PRES-001, PRES-110.
 
+use std::time::Duration;
+
 use bevy::prelude::*;
+use bevy::time::TimeUpdateStrategy;
+use idle_app::player::Player;
+use idle_app::player::pacing::MAX_LEAD;
 use idle_app::script::ScriptRunner;
 use idle_app::{AppConfig, AppState, RunState, Stage, StateTrace};
 
@@ -73,6 +78,53 @@ fn the_smoke_script_walks_through_every_state() {
         AppState::Hub
     );
     assert!(app.world().get_resource::<State<RunState>>().is_none());
+}
+
+// [PRES-021] The same script on the clock, as a player has it, not at a script's fixed pace: every state
+// is still reached in order, with the lead under its cap on every frame and the screen getting to the
+// run's end. Ten frames a second, so a whole run takes a few thousand updates.
+#[test]
+fn the_smoke_script_also_plays_on_the_clock() {
+    let dir = std::env::temp_dir().join(format!("idle-app-clock-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("temp dir");
+    let path = dir.join("clock.json");
+    let mut script: serde_json::Value =
+        serde_json::from_str(idle_app::script::SMOKE).expect("the smoke script");
+    script
+        .as_object_mut()
+        .expect("an object")
+        .remove("ticks_per_frame");
+    std::fs::write(&path, script.to_string()).expect("write script");
+
+    let mut app = idle_app::build(AppConfig {
+        headless: true,
+        content: Some(content()),
+        script: Some(path.to_string_lossy().into_owned()),
+        ..AppConfig::default()
+    });
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+        100,
+    )));
+    app.finish();
+    app.cleanup();
+    let mut peak_lead = 0;
+    let mut exit = None;
+    for _ in 0..MAX_UPDATES {
+        app.update();
+        let lead = app.world().resource::<Player>().0.lead();
+        peak_lead = peak_lead.max(lead);
+        assert!(lead <= MAX_LEAD, "lead {lead}");
+        exit = app.should_exit();
+        if exit.is_some() {
+            break;
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+    let failure = &app.world().resource::<ScriptRunner>().failure;
+    assert_eq!(exit, Some(AppExit::Success), "{failure:?}");
+    assert!(app.world().resource::<ScriptRunner>().finished());
+    assert!(trace(&app).contains(&Stage::RunCombat));
+    assert!(peak_lead > 1, "the fights never ran ahead: {peak_lead}");
 }
 
 // [PRES-110] No content is a `FatalError` that says so, not a panic (spec 10 §3.2).
