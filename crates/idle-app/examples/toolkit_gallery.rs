@@ -1,7 +1,8 @@
 //! Every widget on one page. `just gallery` saves the four screenshots task 4.1.2 asks for.
 //!
 //! Flags: `--width W --height H --scale S` (the UI scale), `--modal` (opens one over the page),
-//! `--shot PATH` (saves one screenshot, then exits), `--shot-at SECS`.
+//! `--shot PATH` (saves one screenshot, then exits), `--shot-at SECS`, `--diagnostics` (the real app
+//! with no content in place of the page: the fatal screen, with its diagnostics panel open).
 //!
 //! By default it draws to an image with no window at all, which needs an adapter but no compositor;
 //! on WSL that is llvmpipe. With `--window`, `--renderer` and `--data` it opens a real window on that
@@ -21,7 +22,7 @@ use bevy::winit::WinitPlugin;
 use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::theme;
-use idle_app::{AppConfig, RendererChoice, install_renderer};
+use idle_app::{AppConfig, GamePlugin, RendererChoice, install_renderer};
 use idle_render_stub::StubRenderer;
 
 /// Frames between asking for the screenshot and exiting, so it reaches the disk.
@@ -33,6 +34,7 @@ struct Options {
     height: u32,
     scale: f32,
     modal: bool,
+    diagnostics: bool,
     shot: Option<PathBuf>,
     shot_at: f32,
     window: bool,
@@ -56,6 +58,7 @@ fn options() -> Options {
         height: 720,
         scale: 1.0,
         modal: false,
+        diagnostics: false,
         shot: None,
         shot_at: 1.0,
         window: false,
@@ -67,6 +70,7 @@ fn options() -> Options {
         match flag.as_str() {
             "--modal" => options.modal = true,
             "--window" => options.window = true,
+            "--diagnostics" => options.diagnostics = true,
             _ => {
                 let value = args.next().unwrap_or_default();
                 match flag.as_str() {
@@ -184,9 +188,18 @@ fn main() -> AppExit {
     app.insert_resource(options.clone())
         .insert_resource(UiScale(theme::clamp_ui_scale(options.scale)))
         .init_resource::<Progress>()
-        .add_plugins(GalleryPlugin {
-            modal: options.modal,
-        })
         .add_systems(Update, finish);
+    if options.diagnostics {
+        // The renderer is already in place, and with no content the app stops in `FatalError`.
+        app.add_plugins(GamePlugin {
+            config: AppConfig::default(),
+            renderer: std::sync::Mutex::new(None),
+            script: None,
+        });
+    } else {
+        app.add_plugins(GalleryPlugin {
+            modal: options.modal,
+        });
+    }
     app.run()
 }

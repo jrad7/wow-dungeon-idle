@@ -1,6 +1,8 @@
 //! The renderer as the app holds it, and the one thing a run asks of it so far: its interior
 //! (spec 10 §3.2, §3.3, `[PRES-003]`, `[ARCH-030]`). Task 4.3.1 builds the walk scene on this.
 
+use std::collections::VecDeque;
+
 use bevy::prelude::*;
 use idle_content::id::DungeonId;
 use idle_render::{InteriorHandle, InteriorRef, RenderEvent, Renderer, WmoRef};
@@ -15,6 +17,39 @@ pub struct ActiveRenderer(pub Box<dyn Renderer>);
 /// The interior of the run in progress.
 #[derive(Resource, Debug, Default)]
 pub struct RunInterior(pub Option<InteriorHandle>);
+
+/// The most failed paths kept for the diagnostics panel. The count has no limit, and the panel is no
+/// place for a list that long.
+const FAILED_PATHS_KEPT: usize = 8;
+
+/// A renderer's event, as the rest of the app hears it.
+#[derive(Message, Clone, Debug, PartialEq, Eq)]
+pub struct Rendered(pub RenderEvent);
+
+/// What failed to load, most recent last (`[PRES-013]`).
+#[derive(Resource, Debug, Default)]
+pub struct AssetFailures {
+    pub recent: VecDeque<String>,
+}
+
+/// The one reader of `poll_events`, in every state, so that a failure in the hub is on the panel and
+/// not left waiting for the next `Run::Loading`, which it would end early.
+pub(crate) fn poll_renderer(
+    mut renderer: ResMut<ActiveRenderer>,
+    mut failures: ResMut<AssetFailures>,
+    mut rendered: MessageWriter<Rendered>,
+) {
+    for event in renderer.0.poll_events() {
+        if let RenderEvent::AssetFailed { path } = &event {
+            warn!("asset failed: {path}");
+            if failures.recent.len() == FAILED_PATHS_KEPT {
+                failures.recent.pop_front();
+            }
+            failures.recent.push_back(path.clone());
+        }
+        rendered.write(Rendered(event));
+    }
+}
 
 /// `Run::Loading` starts: ask for the dungeon's interior. A dungeon content does not know cannot
 /// come from the sim, but it would mean no interior, and that degrades (`[PRES-013]`).
@@ -42,13 +77,13 @@ pub(crate) fn load_interior(
 
 /// The sim is held until the interior is up, or has failed (`[PRES-003]`).
 pub(crate) fn wait_for_interior(
-    mut renderer: ResMut<ActiveRenderer>,
+    mut rendered: MessageReader<Rendered>,
     interior: Res<RunInterior>,
     mut next: ResMut<NextState<RunState>>,
 ) {
-    for event in renderer.0.poll_events() {
+    for Rendered(event) in rendered.read() {
         let done = match event {
-            RenderEvent::InteriorReady(handle) => interior.0 == Some(handle),
+            RenderEvent::InteriorReady(handle) => interior.0 == Some(*handle),
             RenderEvent::AssetFailed { .. } => true,
             RenderEvent::ModelReady(_) => false,
         };

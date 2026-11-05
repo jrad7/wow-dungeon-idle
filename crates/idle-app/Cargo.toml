@@ -25,4 +25,4 @@ thiserror = "2"
 
 # The query string (`[PRES-014]`). Already in the graph through Bevy.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-web-sys = { version = "0.3", features = ["Location", "Window"] }
+web-sys = { version = "0.3", features = ["Clipboard", "Location", "Navigator", "Window"] }

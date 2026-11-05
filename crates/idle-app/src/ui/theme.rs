@@ -87,17 +87,22 @@ pub const GRID_CELL: f32 = 40.0;
 pub const CARD_WIDTH: f32 = 200.0;
 pub const MODAL_WIDTH: f32 = 320.0;
 pub const TOAST_WIDTH: f32 = 240.0;
+pub const DIAGNOSTICS_WIDTH: f32 = 380.0;
 
 // Behaviour that shows.
 pub const BAR_TWEEN_SECS: f32 = 0.25;
 pub const TOAST_SECS: f32 = 4.0;
 /// Past this many, the oldest goes, so a burst cannot run off the screen.
 pub const TOAST_MAX: usize = 5;
+/// How often the open diagnostics panel rereads what it shows.
+pub const DIAGNOSTICS_REFRESH_SECS: f32 = 0.25;
 /// Logical pixels per line of the wheel.
 pub const SCROLL_LINE: f32 = 24.0;
 
 // Stacking.
 pub const Z_MODAL: i32 = 100;
+/// Over a modal, as it has to work in every state (`[PRES-080]`).
+pub const Z_DIAGNOSTICS: i32 = 500;
 pub const Z_TOAST: i32 = 1000;
 
 /// `[PRES-061]` The settings slider's range.

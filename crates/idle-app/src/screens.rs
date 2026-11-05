@@ -48,6 +48,8 @@ fn line(fonts: &UiFonts, top: f32, text: String) -> impl Bundle {
             position_type: PositionType::Absolute,
             left: px(theme::SPACE_XL),
             top: px(top),
+            // `FatalError`'s reason can be long, and the diagnostics panel is open beside it.
+            max_width: percent(55),
             ..default()
         },
         theme::text(fonts, text, theme::FONT_HEADING, theme::TEXT),

@@ -290,6 +290,8 @@ gallery:
     target/debug/examples/toolkit_gallery --width 1280 --height 720 --scale 1.5 --shot target/gallery/1280x720-1.5.png
     target/debug/examples/toolkit_gallery --width 2560 --height 1440 --scale 0.75 --shot target/gallery/2560x1440-0.75.png
     target/debug/examples/toolkit_gallery --width 2560 --height 1440 --scale 1.5 --shot target/gallery/2560x1440-1.5.png
+    target/debug/examples/toolkit_gallery --width 1280 --height 720 --scale 1.5 --diagnostics --shot target/gallery/diagnostics-1280x720-1.5.png
+    target/debug/examples/toolkit_gallery --width 2560 --height 1440 --scale 0.75 --diagnostics --shot target/gallery/diagnostics-2560x1440-0.75.png
     target/debug/examples/toolkit_gallery --width 1280 --height 720 --scale 1.5 --modal --shot target/gallery/1280x720-1.5-modal.png
 
 # [PRES-011] Everything the stub draws, at both ends of the UI scale. As `gallery`: no window, and

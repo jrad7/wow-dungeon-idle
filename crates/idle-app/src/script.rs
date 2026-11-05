@@ -7,6 +7,7 @@ use idle_sim::Command;
 use serde::Deserialize;
 use thiserror::Error;
 
+use crate::diagnostics::{Diagnostics, ToggleDiagnostics};
 use crate::screens::{CommandFailures, Intent};
 use crate::session::Session;
 use crate::states::{AppState, RunState, Stage, StateTrace};
@@ -33,6 +34,11 @@ pub enum Step {
     Command(Command),
     /// Fail unless each of these has been entered.
     ExpectVisited(Vec<Stage>),
+    /// What `F3` does.
+    ToggleDiagnostics,
+    /// Wait for the diagnostics panel to be open, print its text, and fail unless it says each of
+    /// these (spec 10 §3.10).
+    ExpectDiagnostics(Vec<String>),
     /// Stop, successfully.
     Exit,
 }
@@ -132,6 +138,8 @@ pub(crate) fn run_script(
     app_state: Res<State<AppState>>,
     run_state: Option<Res<State<RunState>>>,
     session: Option<Res<Session>>,
+    diagnostics: Res<Diagnostics>,
+    mut toggles: MessageWriter<ToggleDiagnostics>,
     mut intents: MessageWriter<Intent>,
     mut exit: MessageWriter<AppExit>,
 ) {
@@ -188,6 +196,27 @@ pub(crate) fn run_script(
                 let missing: Vec<_> = stages.iter().filter(|s| !trace.0.contains(s)).collect();
                 if !missing.is_empty() {
                     let failure = format!("never entered {missing:?}; entered {:?}", trace.0);
+                    eprintln!("script failed: {failure}");
+                    runner.failure = Some(failure);
+                    exit.write(AppExit::error());
+                    return;
+                }
+                None
+            }
+            Step::ToggleDiagnostics => {
+                runner.next += 1;
+                toggles.write(ToggleDiagnostics);
+                return;
+            }
+            Step::ExpectDiagnostics(wanted) => {
+                if !diagnostics.open || diagnostics.text.is_empty() {
+                    return;
+                }
+                println!("{}", diagnostics.text);
+                let text = &diagnostics.text;
+                let missing: Vec<_> = wanted.iter().filter(|at| !text.contains(*at)).collect();
+                if !missing.is_empty() {
+                    let failure = format!("diagnostics do not say {missing:?}:\n{text}");
                     eprintln!("script failed: {failure}");
                     runner.failure = Some(failure);
                     exit.write(AppExit::error());

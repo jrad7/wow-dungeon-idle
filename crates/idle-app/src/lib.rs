@@ -36,7 +36,9 @@
 //! refuse a call to it. `tests/sim_fence.rs` refuses it in this crate's source, and [`Session`]
 //! keeps the `Game` private besides.
 
+pub mod clipboard;
 pub mod config;
+pub mod diagnostics;
 pub mod player;
 pub mod render;
 pub mod screens;
@@ -52,9 +54,10 @@ use bevy::prelude::*;
 use idle_render::Renderer;
 use idle_render_stub::StubRenderer;
 
+use clipboard::Clipboard;
 pub use config::{AppConfig, ConfigError, RendererChoice};
 use player::{Moves, Pace};
-use render::{ActiveRenderer, RunInterior};
+use render::{ActiveRenderer, AssetFailures, Rendered, RunInterior};
 use screens::{CommandFailures, FatalReason, Intent};
 use script::{Script, ScriptRunner};
 pub use session::{Content, Session};
@@ -149,7 +152,10 @@ impl Plugin for GamePlugin {
             .init_resource::<Moves>()
             .init_resource::<CommandFailures>()
             .init_resource::<RunInterior>()
-            .add_message::<Intent>();
+            .init_resource::<AssetFailures>()
+            .insert_resource(Clipboard::for_run(self.config.headless))
+            .add_message::<Intent>()
+            .add_message::<Rendered>();
         // A second `build` of a plugin Bevy holds once cannot happen, and a poisoned lock would
         // mean a panic already on its way.
         if let Ok(mut slot) = self.renderer.lock()
@@ -160,6 +166,7 @@ impl Plugin for GamePlugin {
         states::plugin(app, say);
         ui::plugin(app);
         screens::plugin(app);
+        diagnostics::plugin(app);
 
         let has_game = || {
             in_state(AppState::HeroCreation)
@@ -171,6 +178,12 @@ impl Plugin for GamePlugin {
             .add_systems(
                 OnExit(AppState::Run),
                 (render::unload_interior, player::forget_run),
+            )
+            .add_systems(
+                Update,
+                render::poll_renderer
+                    .run_if(resource_exists::<ActiveRenderer>)
+                    .before(render::wait_for_interior),
             )
             .add_systems(
                 Update,
@@ -193,7 +206,12 @@ impl Plugin for GamePlugin {
             );
         if let Some(script) = &self.script {
             app.insert_resource(ScriptRunner::new(script.clone()))
-                .add_systems(Update, script::run_script.before(screens::apply_commands));
+                .add_systems(
+                    Update,
+                    script::run_script
+                        .after(diagnostics::DiagnosticsSet)
+                        .before(screens::apply_commands),
+                );
         }
     }
 }

@@ -17,7 +17,9 @@ for the event player that moves between them, and a script to drive it. The rest
 | `states` | `AppState`, `RunState`, `Stage`, `StateTrace` (`[PRES-001]`) |
 | `session` | `Session`, the one door to the sim. Its `Game` is private (`[PRES-050]`) |
 | `player` | Runs the clock and turns events into state changes. Task 4.2 replaces its pacing and dispatch |
-| `render` | The renderer resource and the run's interior (`[PRES-003]`). Task 4.3.1 builds the scene here |
+| `render` | The renderer resource, the one reader of its events (`Rendered`, `AssetFailures`), and the run's interior (`[PRES-003]`). Task 4.3.1 builds the scene here |
+| `diagnostics` | The `F3` panel (`[PRES-080]`): `Report` and its text, *Copy diagnostics* |
+| `clipboard` | Text to the system's clipboard, with no new crate. A headless run holds it instead |
 | `screens` | `Boot`, the placeholder screens, `Intent`, and the command path (`[PRES-111]`) |
 | `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs`, `List`, `Grid`, `Bar`, `Card`, `Modal`, `Toast`, `Portrait`, and the gallery page |
 | `script` | Steps that drive the app as a player would. Built-in ones are in `scripts/` |
@@ -44,6 +46,19 @@ with no window. On wenilla it takes `--window --renderer wenilla --data DIR --fe
 `tests/toolkit.rs` measures the layout in Alegreya, as the client's font is not in the repo. Friz Quadrata
 is wider, and has only been checked by eye, on the Windows build at 1280×720 and 1.5×.
 
+## Diagnostics
+
+`F3` opens the panel in any state, and `FatalError` opens it unasked. Every field of spec 10 §3.10 has
+a row, and one with nothing to say reads `n/a`, so the block keeps its shape: presented tick, lead and
+timeline depth wait for the player (task 4.2.1), and the save slot and last autosave for task 4.6.1. Open,
+it rereads four times a second, and that is the only snapshot it takes (`[PRES-100]`). Bevy's own
+plugins give the frame times and, on native, RSS. A page reports wasm memory, not the JS heap, as
+`performance.memory` is Chrome's alone. The commit comes from `build.rs`.
+
+*Copy diagnostics* pipes to `clip`, `pbcopy`, `wl-copy`, `xclip`, `xsel` or `clip.exe`, whichever works,
+and uses `navigator.clipboard` in a page, with a toast either way. If none works the toast says why and the
+text goes to the log. `clip` takes the console's code page, so a non-ASCII path can come out wrong on Windows.
+
 ## Running it
 
 ```
@@ -63,6 +78,7 @@ unless `--headless` or `--renderer stub`. Asking for wenilla in a build without 
 
 ## Not yet
 
+- Settings' way to the diagnostics panel: task 4.5.6 sends `ToggleDiagnostics`.
 - The browser: `?stub=1` is read, but a page has no way to get content until task 4.4.2, so it stops
   in `FatalError`.
 - The GPU probe in `[PRES-014]`'s default: task 4.4.1.

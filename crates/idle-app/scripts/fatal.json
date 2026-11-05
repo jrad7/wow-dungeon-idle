@@ -3,6 +3,7 @@
   "steps": [
     { "await": "fatal_error" },
     { "expect_visited": ["boot", "fatal_error"] },
+    { "expect_diagnostics": ["state: FatalError", "reason: ", "content pack", "renderer: stub"] },
     "exit"
   ]
 }
