@@ -84,6 +84,9 @@ pub const FONT_SMALL: f32 = 12.0;
 pub const FONT_BODY: f32 = 14.0;
 pub const FONT_HEADING: f32 = 16.0;
 pub const FONT_TITLE: f32 = 20.0;
+/// Floating combat text (spec 10 §3.6): a crit is larger.
+pub const FONT_FLOAT: f32 = 18.0;
+pub const FONT_FLOAT_CRIT: f32 = 26.0;
 
 // Fixed widget sizes.
 pub const ICON_SMALL: f32 = 24.0;
@@ -95,6 +98,13 @@ pub const BAR_HEIGHT_THIN: f32 = 6.0;
 pub const BAR_HEIGHT_CAST: f32 = 14.0;
 pub const UNIT_FRAME_WIDTH: f32 = 200.0;
 pub const AURA_ICON: f32 = 18.0;
+/// A floating text's box, which its words are centred in, and how far it rises over its life.
+pub const FLOAT_WIDTH: f32 = 220.0;
+pub const FLOAT_RISE: f32 = 56.0;
+/// Successive texts on one unit start this far to either side, so they do not sit on each other.
+pub const FLOAT_STAGGER: f32 = 22.0;
+/// The run's combat log, at the foot of the party's column.
+pub const TICKER_WIDTH: f32 = 440.0;
 pub const LIST_ROW: f32 = 24.0;
 pub const GRID_CELL: f32 = 40.0;
 pub const CARD_WIDTH: f32 = 200.0;
@@ -121,6 +131,8 @@ pub const SCROLL_LINE: f32 = 24.0;
 
 // Stacking.
 /// `Run::Choice`, under any modal.
+/// Floating combat text: over the scene, under the swirl (`Z_OVERLAY - 2`) and the banner.
+pub const Z_FLOAT: i32 = Z_OVERLAY - 3;
 pub const Z_OVERLAY: i32 = 90;
 pub const Z_MODAL: i32 = 100;
 /// Over a modal, as it has to work in every state (`[PRES-080]`).
@@ -142,6 +154,13 @@ pub fn text_font(fonts: &UiFonts, size: f32) -> TextFont {
         font: fonts.body.clone(),
         font_size: size,
         ..default()
+    }
+}
+
+/// A size from this file for text already spawned, keeping its font (floating combat text's crit).
+pub fn resize(font: &mut TextFont, size: f32) {
+    if font.font_size != size {
+        font.font_size = size;
     }
 }
 

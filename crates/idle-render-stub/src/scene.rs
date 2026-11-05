@@ -273,7 +273,7 @@ impl Default for StubWorld {
 }
 
 /// The port's axes to Bevy's: a rotation, not a mirror, so both stay right-handed.
-fn to_bevy([x, y, z]: [f32; 3]) -> Vec3 {
+pub(crate) fn to_bevy([x, y, z]: [f32; 3]) -> Vec3 {
     Vec3::new(y, z, x)
 }
 

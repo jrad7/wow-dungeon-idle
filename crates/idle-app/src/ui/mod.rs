@@ -5,7 +5,7 @@
 //! `Command`** and cannot, as nothing here can reach the sim (`tests/ui_fence.rs`). It writes a
 //! [`UiEvent`], and the screen decides what that means.
 //!
-//! `Tooltip` is task 4.5.4 and `FloatingText` task 4.3.4.
+//! `Tooltip` is task 4.5.4.
 //!
 //! Tags: PRES-060, PRES-061, PRES-062.
 
@@ -16,6 +16,7 @@ mod bar;
 )]
 mod button;
 mod containers;
+mod floating;
 mod fonts;
 pub mod gallery;
 mod modal;
@@ -33,6 +34,7 @@ pub use containers::{
     CardSpec, Panel, PanelClose, ScrollArea, TabButton, Tabs, card, card_footer, grid, list,
     list_row, panel, panel_body, tabs, wrap_row,
 };
+pub use floating::{FloatingText, floating_text};
 pub use fonts::{ClientFont, UiFonts};
 pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};

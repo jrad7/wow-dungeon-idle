@@ -154,7 +154,8 @@
       "unlock_level": 16,
       "tags": [
         "heal",
-        "aoe"
+        "aoe",
+        "cutin"
       ],
       "visual": {
         "anim": "spell_cast_directed",

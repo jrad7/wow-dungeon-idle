@@ -178,6 +178,7 @@ impl Plugin for GamePlugin {
             .init_resource::<CurrentWalk>()
             .init_resource::<CurrentFight>()
             .init_resource::<hud::Hud>()
+            .init_resource::<hud::floating::Floating>()
             .init_resource::<controls::AbandonAsked>()
             .init_resource::<DungeonPaths>()
             .init_resource::<AssetFailures>()
@@ -208,6 +209,7 @@ impl Plugin for GamePlugin {
                 (
                     ticker::spawn_ticker,
                     hud::spawn_hud,
+                    hud::floating::spawn_floating,
                     controls::spawn_controls,
                     scene::spawn_swirl,
                 ),
@@ -226,6 +228,7 @@ impl Plugin for GamePlugin {
                     render::unload_interior,
                     player::forget_run,
                     hud::forget_hud,
+                    hud::floating::forget_floating,
                     controls::forget_abandon,
                 )
                     .chain(),
@@ -257,8 +260,16 @@ impl Plugin for GamePlugin {
                     ),
                     player::advance_sim.run_if(has_game()),
                     (
-                        // The swirl shows the fight scene's state as of this frame.
-                        (scene::play_scene, scene::show_swirl).chain(),
+                        // Heads are read before the frame's events move anyone; the swirl shows the fight
+                        // scene's state as of this frame.
+                        (
+                            hud::floating::anchor_floating,
+                            scene::play_scene,
+                            hud::floating::take_floating,
+                            scene::show_swirl,
+                            hud::floating::draw_floating,
+                        )
+                            .chain(),
                         scene::fade_banner,
                         (hud::update_hud, hud::draw_hud).chain(),
                     )

@@ -339,7 +339,8 @@
       "unlock_level": 1,
       "tags": [
         "spell",
-        "dot"
+        "dot",
+        "cutin"
       ],
       "visual": {
         "anim": "spell_cast_directed",

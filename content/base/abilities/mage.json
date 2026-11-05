@@ -163,7 +163,8 @@
       "unlock_level": 12,
       "tags": [
         "spell",
-        "aoe"
+        "aoe",
+        "cutin"
       ],
       "visual": {
         "anim": "spell_cast_omni",

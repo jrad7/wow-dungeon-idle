@@ -15,8 +15,8 @@ use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{UiFonts, theme};
 
-/// Lines on screen.
-pub const TICKER_LINES: usize = 12;
+/// Lines on screen: what fits under five party frames at 1280×720 (task 4.3.4).
+pub const TICKER_LINES: usize = 8;
 
 /// In the file but not on screen: a tick's worth of these would push out what a person is reading.
 const fn bookkeeping(kind: &EventKind) -> bool {
@@ -107,20 +107,37 @@ impl Ticker {
 #[derive(Component)]
 pub struct TickerText;
 
-/// The ticker, at the foot of the run's screen between the party's frames and the enemies'.
+/// The ticker's panel.
+#[derive(Component)]
+pub struct TickerPanel;
+
+/// The ticker, bottom left under the party's frames, on a see-through panel, so the middle of the screen
+/// is the fight's: its models, their floating text and the cut-ins. A long line is cut at the panel's edge
+/// rather than wrapped, so the panel keeps its height.
 pub(crate) fn spawn_ticker(mut commands: Commands, fonts: Res<UiFonts>, ticker: Res<Ticker>) {
-    commands.spawn((
-        DespawnOnExit(AppState::Run),
-        TickerText,
-        Node {
-            position_type: PositionType::Absolute,
-            left: px(theme::UNIT_FRAME_WIDTH + theme::SPACE_XL * 2.0),
-            right: px(theme::UNIT_FRAME_WIDTH + theme::SPACE_XL * 2.0),
-            bottom: px(theme::SPACE_XL),
-            ..default()
-        },
-        theme::text(&fonts, joined(&ticker), theme::FONT_SMALL, theme::TEXT_DIM),
-    ));
+    commands
+        .spawn((
+            DespawnOnExit(AppState::Run),
+            TickerPanel,
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(theme::SPACE_XL),
+                bottom: px(theme::SPACE_XL),
+                width: px(theme::TICKER_WIDTH),
+                padding: UiRect::all(px(theme::SPACE_S)),
+                overflow: Overflow::clip(),
+                ..default()
+            },
+            BackgroundColor(theme::UNIT_FRAME),
+            Pickable::IGNORE,
+        ))
+        .with_children(|panel| {
+            panel.spawn((
+                TickerText,
+                theme::text(&fonts, joined(&ticker), theme::FONT_SMALL, theme::TEXT_DIM),
+                TextLayout::new(Justify::Left, LineBreak::NoWrap),
+            ));
+        });
 }
 
 fn joined(ticker: &Ticker) -> String {

@@ -101,8 +101,9 @@ out of dispatch, and `{ "expect_dispatched": [...] }` fails a script if any went
 shown, since the snapshot leads the screen and unit ids restart each fight. `idle-headless play` keeps its
 own text for now (spec 10 §7 Q2).
 
-The ticker is 12 lines at the foot of the run's screen, between the two columns of frames, with a `WalkProgress` replacing
-the one before it there, and resource, threat and full-bar lines left off. `--ticker FILE` writes every line, and `just smoke` leaves `target/smoke-ticker.txt`.
+The ticker is 8 lines bottom left, under the party's frames, on a see-through panel that cuts a long line at its
+edge rather than wrapping it, so the middle of the screen is the fight's. A `WalkProgress` replaces the one before it
+there, and resource, threat and full-bar lines are left off. `--ticker FILE` writes every line, and `just smoke` leaves `target/smoke-ticker.txt`.
 
 ## The walk
 
@@ -142,9 +143,9 @@ then plays by event:
 
 | Event | Calls |
 |---|---|
-| `CastStarted` | The ability's hold (`tables::anim::cast_loop`), looped, if it has one |
+| `CastStarted` | The ability's hold (`tables::anim::cast_loop`), looped, if it has one. Tagged `cutin`, a cut-in, below |
 | `AbilityUsed` | Its one-shot (`one_shot`), by `visual.anim` and the unit's hands. No `anim`, nothing. A proc during somebody's cast does not break it |
-| `Damage` | `COMBAT_WOUND`, unless no HP went, it killed, the target is down, or it is casting |
+| `Damage` | `COMBAT_WOUND`, unless no HP went, it killed, the target is down, or it is casting. A crit of a quarter of the target's most HP or more, a cut-in |
 | `UnitDied` | `DEATH`, which holds |
 | `UnitResurrected` | `RISE`, back on the mark and in view if it had run |
 | `UnitFled` | `RUN`, a 1.6 s move to 13 yards behind it, then out of view |
@@ -160,6 +161,13 @@ raise, as a body does not run.
 `Dispatch::cut_animations` is catch-up's last stage or a skip: no one-shots, no swirl, no flee run, and a raise is
 a plain Stand. Death is a pose, so it is kept. So `[PRES-023]` holds model by model, and `tests/combat_scene.rs`
 checks each unit's clip and visibility against the sim's `status` at every tick of every golden.
+
+**Cut-ins** (§3.6): a `cutin` cast goes over the caster's shoulder for 0.6 s of game time, and a crit of 25% of
+its target's most HP pushes the camera a third of the way in on the target for 0.4 s; each blends in over 0.15 s
+and back to the wide shot over 0.3 s. One at a time, none under the swirl or after `CombatEnded`, which takes the
+camera back. `play_scene` turns them off at 4× and while catch-up is squeezing (`FightScene::allow_cutins`), and a
+cut has none. Seven casts carry the tag: Starfire, Aimed Shot, Flamestrike, Chain Heal, and the boss casts Fire
+Nova, Naralex's Nightmare and Molten Metal.
 
 A fight stages at `path.json`'s arena for the segment, or with none, as today, at the point the party had
 reached, facing its way (`[PRES-043]`). `FightScene::load` stands a fight from its view for a save loaded into one.
@@ -183,6 +191,17 @@ between ticks (`[PRES-040]`, ADR-0034):
 sweeps in place. Each frame's node holds its `UnitFrame` (`UnitFrameNode`). `tests/hud.rs` plays a whole RFC run
 and holds every frame drawn to a separate game fed the same commands; `hud`'s own test loads 120 saves made
 mid-fight and draws each the same. `just hud-shot` saves the first fight at 1280×720 and 2560×1440.
+
+**Floating text** (`hud::floating`, `[PRES-041]`): each `Damage` and `Heal` puts its own `amount` over the
+target's `Head`, in the school's colour and larger for a crit, with `absorbed` or `overheal` beside it in words
+(`80 (40 absorbed)`, `+300 (120 overheal)`). It rises 56 px and fades over 1.4 s of game time; texts on one unit
+take three places to the side by turns. The head is read once, on the frame after the event and before that
+frame's events reach the scene (`anchor_floating` runs ahead of `play_scene`), so no read sits beside a
+`set_pose`; a target still being staged waits, and one out of view gets none. The point goes to the screen
+through the renderer's `scene_point` and the engine's `Camera3d`, so with no window nothing shows. The nodes are a
+pool of 24 (`ui::floating_text`), made with the run; a busy fight's newest text takes the oldest's node, which
+rewrites its words into the buffer it has (`[PRES-100]`). A skip or catch-up's last stage shows none. The
+in-crate test plays a whole RFC run at 2× and checks each frame.
 
 The bar at the top right has 1x, 2x and 4x, the speed in force picked out, *Skip fight*, and *Abandon*, which asks
 first and then sends `AbandonRun` (`[RUN-019]`). The run goes on while it asks.
@@ -241,7 +260,7 @@ unless `--headless` or `--renderer stub`. Asking for wenilla in a build without 
 - `OfflineReport` is a placeholder that a script can enter, and it simulates nothing: task 4.6.4.
   `Continue` reuses the save in memory until task 4.6.1.
 - A person cannot drive the screens outside a run: they are still lines of text until section 4.5.
-- `Tooltip` is task 4.5.4 and `FloatingText` task 4.3.4.
+- `Tooltip` is task 4.5.4.
 - Party frames show during a fight only; the walk shows none.
 - A page has no folder to read `path.json` from, so its party stands at the origin until task 4.4.2 fetches them.
 - Nothing tells the walk a save was loaded: `start_walk` takes the run's view, and task 4.6.1 goes through it.

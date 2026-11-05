@@ -179,6 +179,11 @@ impl WorldRenderer for WenillaRenderer {
 
     /// A hook only in v1.
     fn set_ambience(&mut self, _zone: &str) {}
+
+    /// The engine's axes, as its camera and models take them (`engine::camera_transform`).
+    fn scene_point(&self, point: [f32; 3]) -> [f32; 3] {
+        benilla_assets::coords::wow_to_bevy(point).to_array()
+    }
 }
 
 impl ModelRenderer for WenillaRenderer {

@@ -183,6 +183,11 @@ impl WorldRenderer for StubRenderer {
 
     /// A hook only in v1: the stub has no ambience.
     fn set_ambience(&mut self, _zone: &str) {}
+
+    /// The stub's own scene's axes (`scene::to_bevy`).
+    fn scene_point(&self, point: [f32; 3]) -> [f32; 3] {
+        crate::scene::to_bevy(point).to_array()
+    }
 }
 
 impl ModelRenderer for StubRenderer {
@@ -458,6 +463,20 @@ mod tests {
         assert_eq!(
             renderer.anchor(model, Socket::HandR),
             [10.0, 20.0 - HAND_RIGHT, 30.0 + CHEST_UP]
+        );
+    }
+
+    // Spec 10 §3.6: the app projects a socket through the scene's camera, so `scene_point` is the scene's
+    // own mapping: north to Bevy's +Z, west to +X, up to +Y.
+    #[test]
+    fn scene_points_are_on_the_scenes_axes() {
+        let renderer = StubRenderer::new();
+        assert_eq!(renderer.scene_point([1.0, 0.0, 0.0]), [0.0, 0.0, 1.0]);
+        assert_eq!(renderer.scene_point([0.0, 1.0, 0.0]), [1.0, 0.0, 0.0]);
+        assert_eq!(renderer.scene_point([0.0, 0.0, 1.0]), [0.0, 1.0, 0.0]);
+        assert_eq!(
+            renderer.scene_point([10.0, 20.0, 30.0]),
+            crate::scene::to_bevy([10.0, 20.0, 30.0]).to_array()
         );
     }
 

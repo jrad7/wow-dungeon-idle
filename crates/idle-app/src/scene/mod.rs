@@ -21,10 +21,11 @@ use idle_render::{
 };
 use idle_sim::EventKind;
 use idle_sim::events::{CharacterLook, UnitVisual};
+use idle_sim::state::Speed;
 use walk::{WalkPath, WalkScene, segment_spans};
 
-use crate::player::Dispatch;
 use crate::player::pacing::factor;
+use crate::player::{Dispatch, Player};
 use crate::render::{ActiveRenderer, AssetFailures};
 use crate::session::{Content, Session};
 use crate::states::{AppState, RunState};
@@ -168,6 +169,7 @@ pub(crate) fn play_scene(
     session: Res<Session>,
     content: Res<Content>,
     dispatch: Res<Dispatch>,
+    player: Res<Player>,
     fonts: Res<UiFonts>,
     banners: Query<Entity, With<BossBanner>>,
     mut commands: Commands,
@@ -180,6 +182,10 @@ pub(crate) fn play_scene(
     };
     let renderer = renderer.0.as_mut();
     let cut = dispatch.cut_animations;
+    // §3.6: no cut-ins above 2×, nor while catch-up is squeezing the beats.
+    fight
+        .0
+        .allow_cutins(session.speed() != Speed::X4 && !player.0.catchup().engaged());
     for event in dispatch.released() {
         scene.on_event(&event.kind, renderer);
         fight

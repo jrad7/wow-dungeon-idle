@@ -281,6 +281,11 @@ pub trait WorldRenderer {
     fn camera_follow_path(&mut self, path: &[Waypoint], progress_bp: u32, offset: CameraOffset);
     /// A hook only in v1.
     fn set_ambience(&mut self, zone: &str);
+    /// Where a port point is in the engine's own world, on Bevy's axes (+y up), so the app can put UI
+    /// over the scene through the engine's camera, as floating combat text does (spec 10 §3.6). Plain
+    /// floats, so the port still names no Bevy type; the conversion is the adapter's (see *Units*). A
+    /// pure mapping, the same on every frame.
+    fn scene_point(&self, point: [f32; 3]) -> [f32; 3];
 }
 
 /// Character and creature models.

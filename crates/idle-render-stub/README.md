@@ -37,6 +37,7 @@ Met (task 4.1.3). Each port call has a visible result.
 | `icon`, `class_portrait` | Real: a letter on a colour, one per thing shown. `StubImages` maps a handle to Bevy's image |
 | `poll_events`, `diagnostics` | Real. `fx` counts what is still running; `memory_bytes` is `None`; `assets_failed` is 0, since it reads no asset |
 | `set_ambience` | Nothing: a hook only in v1 |
+| `scene_point` | The stub's axes: north to Bevy's +Z, west to +X, up to +Y |
 
 | Animation | Tween |
 |---|---|

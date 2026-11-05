@@ -222,7 +222,8 @@
       ],
       "unlock_level": 20,
       "tags": [
-        "ranged"
+        "ranged",
+        "cutin"
       ],
       "visual": {
         "anim": "attack_ranged",

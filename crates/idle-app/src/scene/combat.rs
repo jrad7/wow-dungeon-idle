@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::f32::consts::{PI, TAU};
 
 use idle_content::ContentDb;
-use idle_content::id::PackId;
+use idle_content::id::{AbilityId, PackId};
 use idle_content::run::Row;
 use idle_render::{AnimationId, ArenaOverride, CameraPose, ModelHandle, Pose, Renderer};
 use idle_sim::EventKind;
@@ -38,6 +38,24 @@ const FLEE_YARDS: f32 = 13.0;
 /// §3.6's "or fade", on a wipe: how long it takes, and how far it goes, as the summary comes up over it.
 const DEFEAT_FADE_SECS: f32 = 1.5;
 const DEFEAT_ALPHA: f32 = 0.7;
+/// §3.6's cut-ins, in game time, as the rest of the scene. A cast's is over the caster's shoulder for 0.6 s;
+/// a big crit's is a brief push in on its target. The blends are the renderer's, in its own seconds.
+pub const CUTIN_TAG: &str = "cutin";
+pub const CUTIN_CAST_SECS: f32 = 0.6;
+pub const CUTIN_CRIT_SECS: f32 = 0.4;
+const CUTIN_BLEND_IN: f32 = 0.15;
+const CUTIN_BLEND_OUT: f32 = 0.3;
+/// A crit this share of its target's most HP, or more, earns a push in.
+const CUTIN_CRIT_SHARE_BP: u64 = 2_500;
+/// Over the shoulder: behind the caster, a little to its right, looking past it at the other side.
+const SHOULDER_BACK: f32 = 3.0;
+const SHOULDER_RIGHT: f32 = 0.9;
+const SHOULDER_UP: f32 = 2.3;
+const SHOULDER_LOOK_AHEAD: f32 = 8.0;
+const SHOULDER_LOOK_UP: f32 = 1.0;
+/// How far from the wide shot towards the target a push in goes, and where it looks.
+const PUSH_SHARE: f32 = 0.35;
+const PUSH_LOOK_UP: f32 = 1.2;
 
 /// What the next cover does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,6 +70,8 @@ struct Body {
     team: Team,
     hands: Hands,
     pose: Pose,
+    /// As the spawn or the view had it, for a crit's share.
+    hp_max: u32,
     /// The ability a cast is holding for.
     casting: Option<String>,
     down: bool,
@@ -87,6 +107,10 @@ pub struct FightScene {
     defeat_clock: Option<f32>,
     /// Slots of party members left dead for the walk (`no_resurrect`): out of view, as a body does not run.
     laid_out: BTreeSet<u32>,
+    /// Whether a cut-in may start: not above 2×, nor while catch-up is on (§3.6). The app says each frame.
+    cutins_allowed: bool,
+    /// The cut-in on screen, and how long it has left.
+    cutin_left: Option<f32>,
 }
 
 impl FightScene {
@@ -94,12 +118,35 @@ impl FightScene {
         Self {
             weapons,
             arenas,
+            cutins_allowed: true,
             ..Self::default()
         }
     }
 
     pub const fn fighting(&self) -> bool {
         self.fight.is_some()
+    }
+
+    /// Whether the next cut-in may start (§3.6: off above 2× and when lagging). A cut-in already on screen
+    /// plays out.
+    pub const fn allow_cutins(&mut self, allowed: bool) {
+        self.cutins_allowed = allowed;
+    }
+
+    /// Whether a cut-in has the camera.
+    pub const fn in_cutin(&self) -> bool {
+        self.cutin_left.is_some()
+    }
+
+    /// The swirl is still on its way in, so nobody stands where the fight will show them.
+    pub const fn staging(&self) -> bool {
+        matches!(self.cover, Some(Cover::Stage))
+    }
+
+    /// The model a unit of the fight on screen has, if it is in view: not fled, not held back.
+    pub fn model_of(&self, unit: u32) -> Option<ModelHandle> {
+        let body = self.fight.as_ref()?.bodies.get(&unit)?;
+        body.visible().then_some(body.model)
     }
 
     /// How much of the screen the swirl or the wipe's fade covers, from 0 to 1.
@@ -145,6 +192,9 @@ impl FightScene {
             }
             EventKind::CastStarted { unit, ability, .. } => {
                 self.on_cast(unit.0, ability, content, renderer);
+                if !cut && has_cutin(content, ability) {
+                    self.over_the_shoulder(unit.0, renderer);
+                }
             }
             EventKind::CastInterrupted { unit } => {
                 if let Some(body) = self.body(unit.0)
@@ -158,10 +208,19 @@ impl FightScene {
                 self.on_ability(unit.0, ability, cut, content, renderer);
             }
             EventKind::Damage {
-                target, amount, hp, ..
-            } if !cut && *amount > 0 && *hp > 0 => {
+                target,
+                amount,
+                hp,
+                crit,
+                ..
+            } if !cut => {
+                if *crit {
+                    self.push_in(target.0, *amount, renderer);
+                }
                 // A cast holds through it, as the port would drop the loop for a flinch.
-                if let Some(body) = self.body(target.0)
+                if *amount > 0
+                    && *hp > 0
+                    && let Some(body) = self.body(target.0)
                     && !body.down
                     && !body.fled
                     && body.casting.is_none()
@@ -243,6 +302,12 @@ impl FightScene {
         if let Some(clock) = &mut self.defeat_clock {
             *clock += dt;
         }
+        if let Some(left) = &mut self.cutin_left {
+            *left -= dt;
+            if *left <= 0.0 {
+                self.end_cutin(renderer);
+            }
+        }
         if let Some(clock) = &mut self.swirl_clock {
             *clock += dt;
             let now = *clock;
@@ -266,6 +331,73 @@ impl FightScene {
 
     fn body(&mut self, unit: u32) -> Option<&mut Body> {
         self.fight.as_mut()?.bodies.get_mut(&unit)
+    }
+
+    /// Where a cut-in may start: a fight on screen and still going, with nothing covering it or cutting to
+    /// it already.
+    fn may_cut_in(&self) -> bool {
+        self.cutins_allowed
+            && self.cutin_left.is_none()
+            && self.cover.is_none()
+            && self.swirl_clock.is_none()
+            && self.fight.as_ref().is_some_and(|fight| !fight.ended)
+    }
+
+    /// §3.6: a `cutin` cast, over the caster's shoulder, looking at the other side.
+    fn over_the_shoulder(&mut self, unit: u32, renderer: &mut dyn Renderer) {
+        if !self.may_cut_in() {
+            return;
+        }
+        let Some(body) = self.body(unit).filter(|body| !body.down && body.visible()) else {
+            return;
+        };
+        let Pose { pos, yaw } = body.pose;
+        let [x, y, z] = offset(pos, yaw, -SHOULDER_BACK, -SHOULDER_RIGHT);
+        let [lx, ly, lz] = offset(pos, yaw, SHOULDER_LOOK_AHEAD, 0.0);
+        let pose = CameraPose {
+            pos: [x, y, z + SHOULDER_UP],
+            look_at: [lx, ly, lz + SHOULDER_LOOK_UP],
+            fov_deg: WIDE_FOV_DEG,
+        };
+        renderer.set_camera(pose, CUTIN_BLEND_IN);
+        self.cutin_left = Some(CUTIN_CAST_SECS);
+    }
+
+    /// §3.6: a crit of a quarter of its target's most HP or more, a brief push in on the target.
+    fn push_in(&mut self, unit: u32, amount: u32, renderer: &mut dyn Renderer) {
+        if !self.may_cut_in() {
+            return;
+        }
+        let Some(fight) = &self.fight else {
+            return;
+        };
+        let Some(body) = fight.bodies.get(&unit).filter(|body| body.visible()) else {
+            return;
+        };
+        if u64::from(amount) * 10_000 < u64::from(body.hp_max) * CUTIN_CRIT_SHARE_BP
+            || body.hp_max == 0
+        {
+            return;
+        }
+        let target = body.pose.pos;
+        let wide = fight.wide.pos;
+        let lerp = |i: usize| wide[i] + (target[i] - wide[i]) * PUSH_SHARE;
+        let pose = CameraPose {
+            pos: [lerp(0), lerp(1), lerp(2)],
+            look_at: [target[0], target[1], target[2] + PUSH_LOOK_UP],
+            fov_deg: WIDE_FOV_DEG,
+        };
+        renderer.set_camera(pose, CUTIN_BLEND_IN);
+        self.cutin_left = Some(CUTIN_CRIT_SECS);
+    }
+
+    /// The cut-in is over: back to the wide shot, if the fight is still on screen to show.
+    fn end_cutin(&mut self, renderer: &mut dyn Renderer) {
+        if self.cutin_left.take().is_some()
+            && let Some(fight) = &self.fight
+        {
+            renderer.set_camera(fight.wide, CUTIN_BLEND_OUT);
+        }
     }
 
     /// Whatever the last swirl still has to do, done now.
@@ -334,6 +466,7 @@ impl FightScene {
                     team: unit.team,
                     hands: self.weapons.hands(&unit.visual),
                     pose,
+                    hp_max: unit.hp_max,
                     casting: None,
                     down,
                     fled: *status == UnitStatus::Fled,
@@ -491,6 +624,8 @@ impl FightScene {
         if !victory {
             self.defeat_clock = Some(0.0);
         }
+        // The roar or the fade is seen from the wide shot.
+        self.end_cutin(renderer);
         let Some(fight) = &mut self.fight else {
             return;
         };
@@ -533,6 +668,7 @@ impl FightScene {
     }
 
     fn drop_fight(&mut self, renderer: &mut dyn Renderer) {
+        self.cutin_left = None;
         if let Some(fight) = self.fight.take() {
             for body in fight.bodies.values() {
                 if body.team == Team::Enemy {
@@ -541,6 +677,14 @@ impl FightScene {
             }
         }
     }
+}
+
+/// Whether content tags an ability for §3.6's cast cut-in.
+pub fn has_cutin(content: &ContentDb, ability: &str) -> bool {
+    AbilityId::new(ability)
+        .ok()
+        .and_then(|id| content.by_id(&id))
+        .is_some_and(|def| def.tags.iter().any(|tag| tag == CUTIN_TAG))
 }
 
 /// A unit as `CombatStarted` has it: down if it comes with no HP (ADR-0034), and held back if its pack says.
@@ -1714,5 +1858,147 @@ mod tests {
 
     fn cast_no_such() -> EventKind {
         cast(5, "not an id at all")
+    }
+
+    fn crit(target: u32, amount: u32) -> EventKind {
+        EventKind::Damage {
+            source: UnitId(2),
+            target: UnitId(target),
+            amount,
+            school: idle_content::common::School::Physical,
+            crit: true,
+            absorbed: 0,
+            overkill: 0,
+            hp: 1,
+        }
+    }
+
+    fn cameras(calls: &[RenderCall]) -> Vec<(CameraPose, f32)> {
+        calls
+            .iter()
+            .filter_map(|call| match call {
+                RenderCall::SetCamera { pose, blend_secs } => Some((*pose, *blend_secs)),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn wide(f: &Fixture) -> CameraPose {
+        f.fight.fight.as_ref().expect("a fight").wide
+    }
+
+    // §3.6: a `cutin` cast goes over its caster's shoulder for 0.6 s, looking at the other side, and then
+    // back to the wide shot. A cast with no tag does not, nor does a second cut-in on top of the first.
+    #[test]
+    fn a_tagged_cast_cuts_in_over_the_shoulder() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(1);
+        assert!(has_cutin(db(), "ability:mage.flamestrike"));
+        assert!(!has_cutin(db(), "ability:mage.fireball"));
+
+        let mark = f.mark();
+        f.send(&cast(3, "ability:mage.fireball"));
+        assert!(cameras(&f.since(mark)).is_empty(), "no tag, no cut-in");
+
+        // The mage stands at the back right, (94, -1.5), facing north.
+        let mark = f.mark();
+        f.send(&cast(3, "ability:mage.flamestrike"));
+        f.send(&crit(5, 100));
+        let shots = cameras(&f.since(mark));
+        assert_eq!(shots.len(), 1, "one cut-in at a time: {shots:?}");
+        let (pose, blend) = shots[0];
+        near(pose.pos, [91.0, -2.4, 7.3]);
+        near(pose.look_at, [102.0, -1.5, 6.0]);
+        assert!((blend - CUTIN_BLEND_IN).abs() < f32::EPSILON);
+        assert!(f.fight.in_cutin());
+
+        let mark = f.mark();
+        f.advance(CUTIN_CAST_SECS - 0.05);
+        assert!(cameras(&f.since(mark)).is_empty(), "held");
+        f.advance(0.1);
+        let back = cameras(&f.since(mark));
+        assert_eq!(back, vec![(wide(&f), CUTIN_BLEND_OUT)]);
+        assert!(!f.fight.in_cutin());
+    }
+
+    // §3.6: a crit of a quarter of its target's most HP pushes in on the target for a moment; one short of
+    // that does not.
+    #[test]
+    fn a_big_crit_pushes_in() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(1);
+        let mark = f.mark();
+        f.send(&crit(5, 24));
+        assert!(cameras(&f.since(mark)).is_empty(), "24 of 100");
+
+        f.send(&crit(5, 25));
+        let shots = cameras(&f.since(mark));
+        assert_eq!(shots.len(), 1);
+        let (pose, blend) = shots[0];
+        let target = [103.0, 0.0, 5.0];
+        near(pose.look_at, [103.0, 0.0, 6.2]);
+        let from = wide(&f).pos;
+        let wanted: Vec<f32> = (0..3)
+            .map(|i| from[i] + (target[i] - from[i]) * 0.35)
+            .collect();
+        near(pose.pos, [wanted[0], wanted[1], wanted[2]]);
+        assert!((blend - CUTIN_BLEND_IN).abs() < f32::EPSILON);
+        f.advance(CUTIN_CRIT_SECS + 0.01);
+        assert_eq!(
+            cameras(&f.since(mark)).last(),
+            Some(&(wide(&f), CUTIN_BLEND_OUT))
+        );
+    }
+
+    // §3.6: no cut-in when the app says not (above 2×, or lagging), in a cut, under the swirl, or after the
+    // fight's end; and the end of a fight takes the camera back from one at once.
+    #[test]
+    fn cut_ins_hold_off_when_they_should() {
+        let mut f = fixture(Vec::new());
+        f.start_fight(units(1));
+        let mark = f.mark();
+        f.send(&cast(3, "ability:mage.flamestrike"));
+        f.advance(SWIRL_SECS);
+        assert_eq!(
+            cameras(&f.since(mark)).len(),
+            1,
+            "only the wide shot, under the swirl"
+        );
+
+        let mark = f.mark();
+        f.fight.allow_cutins(false);
+        f.send(&cast(3, "ability:mage.flamestrike"));
+        f.send(&crit(5, 100));
+        f.fight.allow_cutins(true);
+        f.send_cut(&cast(3, "ability:mage.flamestrike"), true);
+        f.send_cut(&crit(5, 100), true);
+        assert!(cameras(&f.since(mark)).is_empty());
+
+        f.send(&crit(5, 100));
+        assert!(f.fight.in_cutin());
+        let mark = f.mark();
+        f.send(&ended(true));
+        assert_eq!(cameras(&f.since(mark)), vec![(wide(&f), CUTIN_BLEND_OUT)]);
+        assert!(!f.fight.in_cutin());
+        f.send(&crit(5, 100));
+        f.advance(1.0);
+        assert_eq!(cameras(&f.since(mark)).len(), 1, "nothing after the end");
+    }
+
+    // Floating text's look-ups: a unit's model while it is in view, and whether the swirl is still staging.
+    #[test]
+    fn a_units_model_is_found_while_in_view() {
+        let mut f = fixture(Vec::new());
+        assert!(f.fight.model_of(0).is_none(), "no fight");
+        f.start_fight(units(1));
+        assert!(f.fight.staging());
+        f.advance(SWIRL_SECS);
+        assert!(!f.fight.staging());
+        assert_eq!(f.fight.model_of(5), Some(f.model(5)));
+        f.send(&EventKind::UnitFled { unit: UnitId(5) });
+        assert!(f.fight.model_of(5).is_none(), "fled");
+        f.send(&died(0));
+        assert_eq!(f.fight.model_of(0), Some(f.model(0)), "a body is in view");
+        assert!(f.fight.model_of(42).is_none());
     }
 }

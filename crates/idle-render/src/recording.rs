@@ -200,6 +200,11 @@ impl WorldRenderer for RecordingRenderer {
     fn set_ambience(&mut self, zone: &str) {
         self.log.push(RenderCall::SetAmbience(zone.to_owned()));
     }
+
+    /// The port's axes as they are: a test reads what it sent.
+    fn scene_point(&self, point: [f32; 3]) -> [f32; 3] {
+        point
+    }
 }
 
 impl ModelRenderer for RecordingRenderer {

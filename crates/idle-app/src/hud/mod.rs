@@ -5,6 +5,7 @@
 //! place each frame after, touching a node only when what it shows has moved (`[PRES-100]`). The speed,
 //! skip and abandon bar is [`crate::player::controls`]'s.
 
+pub mod floating;
 pub mod model;
 
 use std::collections::BTreeMap;
