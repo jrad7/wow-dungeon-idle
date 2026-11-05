@@ -13,8 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// Allowed workspace edges from spec 01 §4 (crate -> crates it may depend
 /// on). A crate missing from this table is a new crate, which needs an ADR
-/// ([ARCH-001]); an edge missing from it needs review ([ARCH-082]). The
-/// other Bevy crates and tools/ are listed when their phase adds them.
+/// ([ARCH-001]); an edge missing from it needs review ([ARCH-082]).
 const ALLOWED_EDGES: &[(&str, &[&str])] = &[
     ("idle-content", &[]),
     ("idle-sim", &["idle-content"]),
@@ -22,6 +21,16 @@ const ALLOWED_EDGES: &[(&str, &[&str])] = &[
     ("idle-render-stub", &["idle-render"]),
     ("idle-render-wenilla", &["idle-render"]),
     ("idle-headless", &["idle-content", "idle-sim"]),
+    (
+        "idle-app",
+        &[
+            "idle-content",
+            "idle-sim",
+            "idle-render",
+            "idle-render-stub",
+            "idle-render-wenilla",
+        ],
+    ),
     ("vmangos-export", &["idle-content"]),
     ("asset-manifest", &[]),
 ];

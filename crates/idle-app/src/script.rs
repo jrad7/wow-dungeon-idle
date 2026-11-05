@@ -1,0 +1,224 @@
+//! A list of steps that drives the app as a player would, for `just smoke` and later tests
+//! (spec 10 §8, `[PRES-110]`): it sends the same [`Intent`]s as a screen, so it reaches the sim only
+//! through commands. `scripts/*.json` holds the built-in ones; `--script FILE` reads another.
+
+use bevy::prelude::*;
+use idle_sim::Command;
+use serde::Deserialize;
+use thiserror::Error;
+
+use crate::screens::{CommandFailures, Intent};
+use crate::session::Session;
+use crate::states::{AppState, RunState, Stage, StateTrace};
+
+/// `scripts/smoke.json`: through every state but `FatalError`.
+pub const SMOKE: &str = include_str!("../scripts/smoke.json");
+/// `scripts/fatal.json`: into `FatalError`, for a run with no content.
+pub const FATAL: &str = include_str!("../scripts/fatal.json");
+
+/// What a script says to do next.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum Step {
+    /// Wait until the app is here.
+    Await(Stage),
+    /// What a placeholder's button would do.
+    NewGame,
+    Continue {
+        away: bool,
+    },
+    QuitToMenu,
+    DismissReport,
+    /// A sim command.
+    Command(Command),
+    /// Fail unless each of these has been entered.
+    ExpectVisited(Vec<Stage>),
+    /// Stop, successfully.
+    Exit,
+}
+
+/// A whole script.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Script {
+    pub steps: Vec<Step>,
+    /// The new save's seed, if the command line gave none.
+    #[serde(default)]
+    pub seed: Option<u64>,
+    /// Ticks a frame, in place of real time.
+    #[serde(default)]
+    pub ticks_per_frame: Option<u32>,
+    /// Answer each pending choice with its first enabled option, as they come. Other steps wait
+    /// for that, so a script need not know how many a run asks.
+    #[serde(default)]
+    pub answer_choices: bool,
+    /// Give up after this many frames, so a stuck script fails rather than hanging CI.
+    pub frame_limit: u32,
+}
+
+/// A script that cannot be read.
+#[derive(Debug, Error)]
+pub enum ScriptError {
+    #[error("cannot read script {path}: {source}")]
+    Read {
+        path: String,
+        source: std::io::Error,
+    },
+    #[error("bad script {name}: {source}")]
+    Parse {
+        name: String,
+        source: serde_json::Error,
+    },
+}
+
+impl Script {
+    /// `smoke`, `fatal`, or a path.
+    pub fn named(name: &str) -> Result<Self, ScriptError> {
+        let text = match name {
+            "smoke" => SMOKE.to_owned(),
+            "fatal" => FATAL.to_owned(),
+            path => std::fs::read_to_string(path).map_err(|source| ScriptError::Read {
+                path: path.to_owned(),
+                source,
+            })?,
+        };
+        serde_json::from_str(&text).map_err(|source| ScriptError::Parse {
+            name: name.to_owned(),
+            source,
+        })
+    }
+}
+
+/// A script under way.
+#[derive(Resource, Debug)]
+pub struct ScriptRunner {
+    script: Script,
+    next: usize,
+    frames: u32,
+    /// Why it failed, if it has. The app then exits with an error.
+    pub failure: Option<String>,
+}
+
+impl ScriptRunner {
+    pub fn new(script: Script) -> Self {
+        Self {
+            script,
+            next: 0,
+            frames: 0,
+            failure: None,
+        }
+    }
+
+    /// Every step done.
+    pub fn finished(&self) -> bool {
+        self.next >= self.script.steps.len()
+    }
+
+    /// The step waited on, for a failure's message.
+    fn at(&self) -> String {
+        match self.script.steps.get(self.next) {
+            Some(step) => format!("step {} ({step:?})", self.next),
+            None => "the end".to_owned(),
+        }
+    }
+}
+
+// One system, so its order is simple: this frame's intents reach the handlers after it.
+#[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+pub(crate) fn run_script(
+    mut runner: ResMut<ScriptRunner>,
+    trace: Res<StateTrace>,
+    failures: Res<CommandFailures>,
+    app_state: Res<State<AppState>>,
+    run_state: Option<Res<State<RunState>>>,
+    session: Option<Res<Session>>,
+    mut intents: MessageWriter<Intent>,
+    mut exit: MessageWriter<AppExit>,
+) {
+    if runner.finished() || runner.failure.is_some() {
+        return;
+    }
+    runner.frames += 1;
+    let failure = if let Some(refused) = failures.0.first() {
+        Some(format!("the sim refused a command: {refused}"))
+    } else if runner.frames > runner.script.frame_limit {
+        Some(format!(
+            "stuck at {} after {} frames, in {:?}",
+            runner.at(),
+            runner.script.frame_limit,
+            app_state.get()
+        ))
+    } else {
+        None
+    };
+    if let Some(failure) = failure {
+        eprintln!("script failed: {failure}");
+        runner.failure = Some(failure);
+        exit.write(AppExit::error());
+        return;
+    }
+
+    if runner.script.answer_choices
+        && let Some(choice) = session.as_ref().and_then(|s| s.pending_choice())
+    {
+        let option = choice.options.iter().position(|option| option.enabled);
+        intents.write(Intent::Issue(Command::ResolveChoice {
+            choice: choice.id,
+            option: option.and_then(|at| u8::try_from(at).ok()).unwrap_or(0),
+            payload: None,
+        }));
+        return;
+    }
+
+    let run = run_state.map(|state| *state.get());
+    while let Some(step) = runner.script.steps.get(runner.next).cloned() {
+        let intent = match step {
+            Step::Await(stage) => {
+                if !stage.is_current(*app_state.get(), run) {
+                    return;
+                }
+                None
+            }
+            Step::NewGame => Some(Intent::NewGame),
+            Step::Continue { away } => Some(Intent::Continue { away }),
+            Step::QuitToMenu => Some(Intent::QuitToMenu),
+            Step::DismissReport => Some(Intent::DismissReport),
+            Step::Command(command) => Some(Intent::Issue(command)),
+            Step::ExpectVisited(stages) => {
+                let missing: Vec<_> = stages.iter().filter(|s| !trace.0.contains(s)).collect();
+                if !missing.is_empty() {
+                    let failure = format!("never entered {missing:?}; entered {:?}", trace.0);
+                    eprintln!("script failed: {failure}");
+                    runner.failure = Some(failure);
+                    exit.write(AppExit::error());
+                    return;
+                }
+                None
+            }
+            Step::Exit => {
+                exit.write(AppExit::Success);
+                None
+            }
+        };
+        runner.next += 1;
+        if let Some(intent) = intent {
+            // One a frame, so its handler has run before the next step looks.
+            intents.write(intent);
+            return;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // [PRES-110] The built-in scripts parse, and a typo in one is an error, not a skipped step.
+    #[test]
+    fn the_built_in_scripts_parse() {
+        assert!(Script::named("smoke").is_ok());
+        assert!(Script::named("fatal").is_ok());
+        let typo = r#"{ "steps": [{ "awiat": "hub" }], "frame_limit": 1 }"#;
+        assert!(serde_json::from_str::<Script>(typo).is_err());
+    }
+}

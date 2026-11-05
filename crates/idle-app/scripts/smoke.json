@@ -1,0 +1,47 @@
+{
+  "seed": 1,
+  "ticks_per_frame": 50,
+  "answer_choices": true,
+  "frame_limit": 20000,
+  "steps": [
+    { "await": "main_menu" },
+    "new_game",
+    { "await": "hero_creation" },
+    {
+      "command": {
+        "CreateHero": {
+          "name": "Smoke",
+          "race": "race:orc",
+          "class": "class:warrior",
+          "spec": "spec:warrior.protection",
+          "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+        }
+      }
+    },
+    { "await": "hub" },
+    "quit_to_menu",
+    { "await": "main_menu" },
+    { "continue": { "away": true } },
+    { "await": "offline_report" },
+    "dismiss_report",
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_loading" },
+    { "await": "run_walk" },
+    { "await": "run_combat" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "expect_visited": [
+        "boot", "main_menu", "hero_creation", "hub", "offline_report", "run",
+        "run_loading", "run_walk", "run_combat", "run_choice", "run_summary"
+      ]
+    },
+    "exit"
+  ]
+}

@@ -1,0 +1,28 @@
+[package]
+name = "idle-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+default = ["renderer-stub"]
+# Names what is always built: the stub is also the fallback (`[ARCH-031]`, `[PRES-014]`).
+renderer-stub = []
+# The engine. `just check-wenilla` builds this; `just check` stays free of it (Phase 3 D3).
+renderer-wenilla = ["dep:idle-render-wenilla"]
+
+[dependencies]
+bevy.workspace = true
+idle-content.workspace = true
+idle-render.workspace = true
+idle-render-stub.workspace = true
+idle-render-wenilla = { workspace = true, optional = true }
+idle-sim.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+# The query string (`[PRES-014]`). Already in the graph through Bevy.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+web-sys = { version = "0.3", features = ["Location", "Window"] }

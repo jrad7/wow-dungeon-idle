@@ -39,4 +39,3 @@ Left for Phase 4, from `[PRES-011]`:
 - Spell visuals (coloured projectiles) and aura visuals (ground circles).
 - A walk tween: `AnimationId::WALK` draws as Stand, the one row of the port's table with no family.
 - Nameplates that do not overlap: at 1.5 yards' spacing, long names run together.
-- `just smoke` and `just dev` (`[PRES-110]`), which need `idle-app`.

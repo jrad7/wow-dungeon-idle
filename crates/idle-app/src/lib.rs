@@ -1,0 +1,192 @@
+//! The game: a Bevy `App` over the deterministic sim and the renderer port.
+//!
+//! Implements spec 01 §4.5 and spec 10; the module map is spec 10 §3.7, §3.8 and §4.
+//! Tags: ARCH-030, ARCH-031, ARCH-040, ARCH-071, PRES-001, PRES-014, PRES-050, PRES-110.
+//!
+//! [`build`] makes the app from an [`AppConfig`]: the renderer first, since it brings the plugins,
+//! then [`GamePlugin`]. `main.rs` calls [`build`] and runs it, and a test calls `update` on it.
+//!
+//! # What the app may not read
+//!
+//! Presentation plays events and reads snapshots (`[ARCH-040]`, `[PRES-050]`). The sim's state is
+//! closed to it: naming `Game.state` does not compile, and neither does reading a field through
+//! the public accessor kept for saving.
+//!
+//! ```compile_fail,E0616
+//! fn peek(game: &idle_sim::Game) {
+//!     let _ = &game.state;
+//! }
+//! ```
+//!
+//! ```compile_fail,E0616
+//! fn peek(game: &idle_sim::Game) {
+//!     let _ = &game.state().guild;
+//! }
+//! ```
+//!
+//! The same shape with a view compiles, so those two fail for the reason they name.
+//!
+//! ```no_run
+//! fn peek(game: &idle_sim::Game) {
+//!     let _ = &game.snapshot().guild;
+//! }
+//! ```
+//!
+//! `Game::state` itself is public, for saving and for the sim's own tests, so a compile cannot
+//! refuse a call to it. `tests/sim_fence.rs` refuses it in this crate's source, and [`Session`]
+//! keeps the `Game` private besides.
+
+pub mod config;
+pub mod player;
+pub mod render;
+pub mod screens;
+pub mod script;
+pub mod session;
+pub mod states;
+
+use std::time::Duration;
+
+use bevy::app::ScheduleRunnerPlugin;
+use bevy::prelude::*;
+use idle_render::Renderer;
+use idle_render_stub::StubRenderer;
+
+pub use config::{AppConfig, ConfigError, RendererChoice};
+use player::{Moves, Pace};
+use render::{ActiveRenderer, RunInterior};
+use screens::{CommandFailures, FatalReason, Intent};
+use script::{Script, ScriptRunner};
+pub use session::{Content, Session};
+pub use states::{AppState, RunState, Stage, StateTrace};
+
+/// The app's window, on either renderer.
+fn window() -> Window {
+    Window {
+        title: "WoW Dungeon Idle".to_owned(),
+        ..default()
+    }
+}
+
+/// The renderer `config` picks, with the plugins it needs, and why it is not the one asked for if
+/// it cannot be (`[PRES-014]`).
+fn install_renderer(app: &mut App, config: &AppConfig) -> (Box<dyn Renderer>, Option<String>) {
+    let (choice, refused) = config.pick_renderer();
+    #[cfg(feature = "renderer-wenilla")]
+    if choice == RendererChoice::Wenilla {
+        let renderer = idle_render_wenilla::install(app, config.data.clone(), window());
+        return (Box::new(renderer), refused);
+    }
+    #[cfg(not(feature = "renderer-wenilla"))]
+    let _ = choice;
+
+    let renderer = StubRenderer::new();
+    let plugin = renderer.plugin();
+    if config.headless {
+        // [PRES-110] No winit means no runner, so this one takes its place.
+        app.add_plugins((
+            idle_render_stub::headless_plugins(),
+            ScheduleRunnerPlugin::run_loop(Duration::ZERO),
+        ));
+    } else {
+        app.add_plugins(DefaultPlugins.set(WindowPlugin {
+            primary_window: Some(window()),
+            ..default()
+        }));
+    }
+    app.add_plugins(plugin);
+    (Box::new(renderer), refused)
+}
+
+/// The whole app, from how it was started. A script that cannot be read is a `FatalError`, as is
+/// a renderer that was not built (spec 10 §3.2).
+pub fn build(mut config: AppConfig) -> App {
+    let mut app = App::new();
+    let (renderer, refused) = install_renderer(&mut app, &config);
+
+    let mut problem = refused;
+    let script = match config.script.as_deref().map(Script::named) {
+        Some(Ok(script)) => Some(script),
+        Some(Err(error)) => {
+            problem.get_or_insert(error.to_string());
+            None
+        }
+        None => None,
+    };
+    if let Some(script) = &script {
+        config.seed = config.seed.or(script.seed);
+    }
+    if let Some(reason) = problem {
+        app.insert_resource(FatalReason(reason));
+    }
+    app.add_plugins(GamePlugin {
+        config,
+        renderer: std::sync::Mutex::new(Some(renderer)),
+        script,
+    });
+    app
+}
+
+/// The states, the screens and the sim's driver, on whatever renderer is given.
+pub struct GamePlugin {
+    pub config: AppConfig,
+    /// `Plugin::build` takes `&self`, and this is moved out of it, once.
+    pub renderer: std::sync::Mutex<Option<Box<dyn Renderer>>>,
+    pub script: Option<Script>,
+}
+
+impl Plugin for GamePlugin {
+    fn build(&self, app: &mut App) {
+        let say = self.script.is_some();
+        let pace = Pace::new(self.script.as_ref().and_then(|s| s.ticks_per_frame));
+        app.insert_resource(self.config.clone())
+            .insert_resource(pace)
+            .init_resource::<Moves>()
+            .init_resource::<CommandFailures>()
+            .init_resource::<RunInterior>()
+            .add_message::<Intent>();
+        // A second `build` of a plugin Bevy holds once cannot happen, and a poisoned lock would
+        // mean a panic already on its way.
+        if let Ok(mut slot) = self.renderer.lock()
+            && let Some(renderer) = slot.take()
+        {
+            app.insert_resource(ActiveRenderer(renderer));
+        }
+        states::plugin(app, say);
+        screens::plugin(app);
+
+        let has_game = || {
+            in_state(AppState::HeroCreation)
+                .or(in_state(AppState::Hub))
+                .or(in_state(AppState::Run))
+        };
+        app.add_systems(OnEnter(AppState::Boot), screens::boot)
+            .add_systems(OnEnter(RunState::Loading), render::load_interior)
+            .add_systems(
+                OnExit(AppState::Run),
+                (render::unload_interior, player::forget_run),
+            )
+            .add_systems(
+                Update,
+                (
+                    (
+                        screens::main_menu.run_if(in_state(AppState::MainMenu)),
+                        screens::hero_creation.run_if(in_state(AppState::HeroCreation)),
+                        screens::hub.run_if(in_state(AppState::Hub)),
+                        screens::offline_report.run_if(in_state(AppState::OfflineReport)),
+                        screens::apply_commands.run_if(has_game()),
+                    ),
+                    player::advance_sim.run_if(has_game()),
+                    player::apply_moves.run_if(has_game()),
+                    (
+                        render::wait_for_interior.run_if(in_state(RunState::Loading)),
+                        screens::run_summary.run_if(in_state(RunState::Summary)),
+                    ),
+                )
+                    .chain(),
+            );
+        if let Some(script) = &self.script {
+            app.insert_resource(ScriptRunner::new(script.clone()))
+                .add_systems(Update, script::run_script.before(screens::apply_commands));
+        }
+    }
+}

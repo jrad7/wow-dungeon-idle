@@ -3409,6 +3409,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dfa686283ad6dd069f105e5ab091b04c62850d3e4cf5d67debad1933f55023df"
 
 [[package]]
+name = "idle-app"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "idle-content",
+ "idle-render",
+ "idle-render-stub",
+ "idle-render-wenilla",
+ "idle-sim",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "web-sys",
+]
+
+[[package]]
 name = "idle-content"
 version = "0.1.0"
 dependencies = [

@@ -47,7 +47,9 @@ clippy:
 # docs/DEVELOPMENT.md §10, and neither a GPU nor client data ([TEST-072]).
 check-wenilla:
     cargo clippy -p idle-render-wenilla -p asset-manifest --all-targets -- -D warnings
+    cargo clippy -p idle-app --features renderer-wenilla --all-targets -- -D warnings
     cargo test -p idle-render-wenilla -p benilla-units -p asset-manifest
+    cargo test -p idle-app --features renderer-wenilla
     cargo test -p idle-render-wenilla --example spike
     cargo clippy --target {{wasm_target}} -p idle-render-wenilla --example spike --features webgpu -- -D warnings
 
@@ -132,8 +134,11 @@ golden-update name="--all":
     @if [ "{{name}}" = "--all" ]; then cargo run -q -p idle-headless -- run --seed 1 --explain \
       | awk '/"CombatEnded"/ { done = 1 } !done && /^# / { print substr($0, 3) }' > crates/idle-headless/tests/golden/rfc_seed1_fight1.explain.txt; fi
 
+# [PRES-110] [TEST-072] idle-app with no window and no GPU, on the stub: one script through every
+# state but FatalError, and one into it. A script exits non-zero if it sticks or misses a state.
 smoke:
-    @just _pending "Phase 4 (idle-app stub-renderer smoke, [PRES-110])"
+    cargo run -q -p idle-app -- --headless --content content/base --script smoke
+    env -u IDLE_CONTENT cargo run -q -p idle-app -- --headless --script fatal
 
 # [CONTENT-022] regenerate the committed per-kind JSON Schemas; fails when
 # that changes the tree (commit the regenerated schemas/ with the type change;
@@ -272,8 +277,9 @@ size:
     @wc -c {{web_dist}}/spike_bg.wasm {{web_dist}}/spike.js
     @echo "spike_bg.wasm, gzip -6: $(gzip -6 -c {{web_dist}}/spike_bg.wasm | wc -c)"
 
-dev:
-    @just _pending "Phase 4 (native idle-app on stub renderer)"
+# The game in a window. On the stub unless built with renderer-wenilla: flags in crates/idle-app/README.md.
+dev *args:
+    XDG_RUNTIME_DIR="$({{xdg_runtime}})" cargo run -p idle-app -- --content content/base {{args}}
 
 web:
     @just _pending "Phase 4 (wasm build + serve web/)"
