@@ -65,3 +65,10 @@ Both worked first time on the RTX 4080 with hand-picked ids (`just spike-win --w
 
 The engine's world stays off (`WorldLive` false) until the first `load_interior`, so it never streams
 its default map.
+
+## The client's font
+
+`client_font(&AssetServer)` starts loading the client's `FRIZQT__.TTF` for the UI (spec 10 §3.8), and answers
+`None` when `install` found no client. The name is lower case because Bevy picks its font loader by a
+case-sensitive extension, and the MPQ reader takes any case. The owner-only `the_clients_font_is_where_the_ui_looks`
+checks it against a real client. `tools/asset-manifest/spike-files.txt` lists it for the browser.

@@ -19,7 +19,28 @@ for the event player that moves between them, and a script to drive it. The rest
 | `player` | Runs the clock and turns events into state changes. Task 4.2 replaces its pacing and dispatch |
 | `render` | The renderer resource and the run's interior (`[PRES-003]`). Task 4.3.1 builds the scene here |
 | `screens` | `Boot`, the placeholder screens, `Intent`, and the command path (`[PRES-111]`) |
+| `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs`, `List`, `Grid`, `Bar`, `Card`, `Modal`, `Toast`, `Portrait`, and the gallery page |
 | `script` | Steps that drive the app as a player would. Built-in ones are in `scripts/` |
+
+## The toolkit
+
+A widget is a bundle a screen spawns, with its own marker added: `parent.spawn((button(&fonts, "Start"),
+StartRun))`. It says what happened through a `UiEvent` message, and the screen issues any `Command`
+(spec 10 §3.8). `src/ui/` cannot name the sim, and it runs with none (`tests/ui_fence.rs`, `tests/toolkit.rs`).
+
+- **The look** is all in `ui/theme.rs` (`[PRES-060]`). `tests/ui_fence.rs` refuses a colour, a pixel size,
+  a font size or a bare `Text::new` anywhere else, examples included.
+- **Fonts:** Alegreya (OFL, `assets/fonts/`) is built into the binary. On wenilla the client's Friz
+  Quadrata takes over when it has loaded, already-spawned text included. The stub keeps Alegreya, as it
+  reads no client.
+- **Portraits** ask the port for an `ImageHandle`, and `PortImages` is the seam from each renderer's
+  registry to a Bevy image, which is the only code that knows both registries. `PortImage.crop` is applied there.
+- **Keyboard** (`[PRES-062]`): the arrows move the focus and `Enter` presses. `Tab` and `1–6` belong to
+  a `Tabs` row with `hotkeys`, except that inside a modal `Tab` moves the focus, which stays trapped. `Esc`
+  answers the top modal `false`. A screen's root needs a `TabGroup` for its buttons to be reachable.
+
+`just gallery` saves every widget at 1280×720 and 2560×1440 at the slider's two ends, in `target/gallery/`,
+with no window. On wenilla it takes `--window --renderer wenilla --data DIR --features renderer-wenilla`.
 
 ## Running it
 
@@ -45,4 +66,8 @@ unless `--headless` or `--renderer stub`. Asking for wenilla in a build without 
 - The GPU probe in `[PRES-014]`'s default: task 4.4.1.
 - `OfflineReport` is a placeholder that a script can enter, and it simulates nothing: task 4.6.4.
   `Continue` reuses the save in memory until task 4.6.1.
-- A person cannot drive the screens, as they have no buttons: task 4.1.2 onward.
+- A person cannot drive the screens: they are still lines of text, and the toolkit reaches them in task
+  4.3.3 and section 4.5.
+- `Tooltip` is task 4.5.4 and `FloatingText` task 4.3.4. Toasts for refused commands are task 4.2.3.
+- The UI scale slider: `UiScale` is honoured and `theme::clamp_ui_scale` has its range, and the Settings
+  screen sets it in section 4.5.

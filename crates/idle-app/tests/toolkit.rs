@@ -1,0 +1,668 @@
+//! The toolkit gallery with no GPU: a window that nothing draws in still lays out, takes a cursor and
+//! takes keys, so this measures and clicks what `examples/toolkit_gallery.rs` shows.
+//!
+//! Tags: PRES-060, PRES-061, PRES-062.
+
+use bevy::input::ButtonState;
+use bevy::input::keyboard::{Key, KeyboardInput};
+use bevy::input::mouse::{MouseButtonInput, MouseScrollUnit, MouseWheel};
+use bevy::input_focus::InputFocus;
+use bevy::prelude::*;
+use bevy::text::TextLayoutInfo;
+use bevy::time::TimeUpdateStrategy;
+use bevy::ui::UiGlobalTransform;
+use bevy::window::{ExitCondition, PrimaryWindow, WindowResolution};
+use idle_app::render::ActiveRenderer;
+use idle_app::ui::gallery::GalleryPlugin;
+use idle_app::ui::{
+    Bar, BarFill, ClientFont, Disabled, Modal, ModalAnswer, ModalSpec, ModalStack, PanelClose,
+    Portrait, ScrollArea, ShowToast, TabButton, Tabs, Toast, UiButton, UiEvent, UiFonts, modal,
+    theme,
+};
+use idle_render_stub::{StubRenderer, headless_plugins};
+
+const FONT: &[u8] = include_bytes!("../../../assets/fonts/Alegreya-Variable.ttf");
+
+/// Time for fonts, layout and the stub's images to settle.
+const SETTLE_FRAMES: u32 = 8;
+/// Half a pixel of rounding either way.
+const EPSILON: f32 = 1.0;
+
+fn gallery(width: u32, height: u32, scale: f32, open_modal: bool) -> App {
+    let renderer = StubRenderer::new();
+    let plugin = renderer.plugin();
+    let mut app = App::new();
+    app.add_plugins((
+        headless_plugins().set(WindowPlugin {
+            primary_window: Some(Window {
+                resolution: WindowResolution::new(width, height).with_scale_factor_override(1.0),
+                ..default()
+            }),
+            exit_condition: ExitCondition::DontExit,
+            ..default()
+        }),
+        plugin,
+    ));
+    app.insert_resource(ActiveRenderer(Box::new(renderer)))
+        .insert_resource(UiScale(scale))
+        .init_resource::<Said>()
+        .add_systems(PostUpdate, listen)
+        .add_plugins(GalleryPlugin { modal: open_modal });
+    app.finish();
+    app.cleanup();
+    settle(&mut app);
+    app
+}
+
+fn settle(app: &mut App) {
+    for _ in 0..SETTLE_FRAMES {
+        app.update();
+    }
+}
+
+/// `(min, max)` of a node, in physical pixels.
+fn bounds(node: &ComputedNode, at: &UiGlobalTransform) -> (Vec2, Vec2) {
+    let half = node.size() / 2.0;
+    (at.translation - half, at.translation + half)
+}
+
+/// Each way a node breaks the layout. The contents of a scroll area may pass its edge, which is the
+/// point of one, and everything else stays in its parent and on the screen.
+fn overflows(app: &mut App, width: u32, height: u32) -> Vec<String> {
+    let screen = Vec2::new(width as f32, height as f32);
+    let world = app.world_mut();
+    let mut nodes = world.query::<(
+        Entity,
+        &ComputedNode,
+        &UiGlobalTransform,
+        Option<&ChildOf>,
+        Option<&TextLayoutInfo>,
+        Option<&Text>,
+    )>();
+    let scrolls: Vec<Entity> = world
+        .query_filtered::<Entity, With<ScrollArea>>()
+        .iter(world)
+        .collect();
+    let mut problems = Vec::new();
+    let mut seen = 0;
+    for (entity, node, at, parent, layout, text) in nodes.iter(world) {
+        let (min, max) = bounds(node, at);
+        let name = text.map_or_else(|| format!("{entity}"), |t| format!("{:?}", t.0));
+        // The chain up from here, for whether this is inside a scroll area.
+        let mut scrolled = false;
+        let mut up = parent.map(|p| p.parent());
+        let mut parent_bounds = None;
+        while let Some(ancestor) = up {
+            if parent_bounds.is_none() {
+                parent_bounds = world
+                    .get::<ComputedNode>(ancestor)
+                    .zip(world.get::<UiGlobalTransform>(ancestor))
+                    .map(|(n, a)| bounds(n, a));
+            }
+            scrolled |= scrolls.contains(&ancestor);
+            up = world.get::<ChildOf>(ancestor).map(|p| p.parent());
+        }
+        if scrolled {
+            continue;
+        }
+        seen += 1;
+        if min.x < -EPSILON
+            || min.y < -EPSILON
+            || max.x > screen.x + EPSILON
+            || max.y > screen.y + EPSILON
+        {
+            problems.push(format!("{name} is off the screen: {min} to {max}"));
+        }
+        if let Some((parent_min, parent_max)) = parent_bounds
+            && (min.x < parent_min.x - EPSILON
+                || min.y < parent_min.y - EPSILON
+                || max.x > parent_max.x + EPSILON
+                || max.y > parent_max.y + EPSILON)
+        {
+            problems.push(format!(
+                "{name} leaves its parent: {min} to {max} in {parent_min} to {parent_max}"
+            ));
+        }
+        // A text's size is logical, and the node's physical.
+        if let Some(layout) = layout {
+            let drawn = layout.size / node.inverse_scale_factor;
+            if drawn.x > node.size().x + EPSILON || drawn.y > node.size().y + EPSILON {
+                problems.push(format!(
+                    "{name}'s text is {drawn} in a node of {}",
+                    node.size()
+                ));
+            }
+        }
+    }
+    assert!(
+        seen > 50,
+        "only {seen} nodes laid out: the test saw nothing"
+    );
+    problems
+}
+
+// [PRES-061] Both sizes at both ends of the slider, with and without a modal up, and nothing runs off.
+#[test]
+fn nothing_overflows_at_either_size_or_scale() {
+    let mut failures = Vec::new();
+    for (width, height) in [(1280, 720), (2560, 1440)] {
+        for scale in [theme::UI_SCALE_MIN, theme::UI_SCALE_MAX] {
+            for open_modal in [false, true] {
+                let mut app = gallery(width, height, scale, open_modal);
+                for problem in overflows(&mut app, width, height) {
+                    failures.push(format!(
+                        "{width}x{height} at {scale}, modal {open_modal}: {problem}"
+                    ));
+                }
+            }
+        }
+    }
+    assert!(failures.is_empty(), "\n{}", failures.join("\n"));
+}
+
+// The check above can fail: text wider than its screen is caught.
+#[test]
+fn the_overflow_check_catches_an_overflow() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    app.world_mut().spawn((Node {
+        position_type: PositionType::Absolute,
+        left: percent(90),
+        width: percent(50),
+        height: percent(10),
+        ..default()
+    },));
+    settle(&mut app);
+    let problems = overflows(&mut app, 1280, 720);
+    assert!(
+        problems.iter().any(|p| p.contains("off the screen")),
+        "{problems:?}"
+    );
+}
+
+/// Where to put the cursor to hit a node.
+fn centre_of(app: &mut App, entity: Entity) -> Vec2 {
+    app.world()
+        .get::<UiGlobalTransform>(entity)
+        .expect("a node")
+        .translation
+}
+
+fn window(app: &mut App) -> Entity {
+    let world = app.world_mut();
+    world
+        .query_filtered::<Entity, With<PrimaryWindow>>()
+        .single(world)
+        .expect("a window")
+}
+
+fn point_at(app: &mut App, at: Vec2) {
+    let entity = window(app);
+    let mut found = app.world_mut().get_mut::<Window>(entity).expect("a window");
+    found.set_physical_cursor_position(Some(at.as_dvec2()));
+}
+
+fn mouse(app: &mut App, state: ButtonState) {
+    let window = window(app);
+    app.world_mut().write_message(MouseButtonInput {
+        button: MouseButton::Left,
+        state,
+        window,
+    });
+    app.update();
+}
+
+/// Moves there, presses, lets go, and lets the frame after it see the result.
+fn click(app: &mut App, entity: Entity) {
+    let at = centre_of(app, entity);
+    point_at(app, at);
+    app.update();
+    mouse(app, ButtonState::Pressed);
+    mouse(app, ButtonState::Released);
+    app.update();
+}
+
+fn key(app: &mut App, code: KeyCode) {
+    let window = window(app);
+    for state in [ButtonState::Pressed, ButtonState::Released] {
+        app.world_mut().write_message(KeyboardInput {
+            key_code: code,
+            logical_key: Key::Unidentified(bevy::input::keyboard::NativeKey::Unidentified),
+            state,
+            text: None,
+            repeat: false,
+            window,
+        });
+        app.update();
+    }
+    app.update();
+}
+
+/// Everything the widgets have said. Bevy keeps a message for only a frame or two, so a test cannot
+/// read them back afterwards.
+#[derive(Resource, Default)]
+struct Said(Vec<UiEvent>);
+
+fn listen(mut heard: MessageReader<UiEvent>, mut said: ResMut<Said>) {
+    said.0.extend(heard.read().copied());
+}
+
+fn events(app: &App) -> Vec<UiEvent> {
+    app.world().resource::<Said>().0.clone()
+}
+
+fn entity_where<F: bevy::ecs::query::QueryFilter>(app: &mut App, pick: usize) -> Entity {
+    let world = app.world_mut();
+    let mut all: Vec<Entity> = world.query_filtered::<Entity, F>().iter(world).collect();
+    all.sort();
+    all[pick]
+}
+
+fn plain_buttons(app: &mut App) -> Vec<Entity> {
+    let world = app.world_mut();
+    let mut found: Vec<Entity> = world
+        .query_filtered::<Entity, (
+            With<UiButton>,
+            Without<TabButton>,
+            Without<PanelClose>,
+            Without<Disabled>,
+            Without<ModalAnswer>,
+            Without<Toast>,
+        )>()
+        .iter(world)
+        .collect();
+    found.sort();
+    found
+}
+
+// Spec 10 §3.8: a real click on each kind of widget comes out as a Bevy event, and there is no sim in
+// this app for one to have gone to.
+#[test]
+fn widgets_say_what_happened_and_nothing_else() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    assert!(
+        app.world().get_resource::<idle_app::Session>().is_none(),
+        "the toolkit must run with no sim"
+    );
+
+    let start = plain_buttons(&mut app)[0];
+    click(&mut app, start);
+    assert!(events(&app).contains(&UiEvent::Pressed(start)));
+
+    let close = entity_where::<With<PanelClose>>(&mut app, 0);
+    click(&mut app, close);
+    assert!(
+        events(&app)
+            .iter()
+            .any(|event| matches!(event, UiEvent::Closed(_)))
+    );
+
+    let world = app.world_mut();
+    let tab = world
+        .query::<(Entity, &TabButton)>()
+        .iter(world)
+        .find(|(_, tab)| tab.0 == 2)
+        .map(|(entity, _)| entity)
+        .expect("a third tab");
+    click(&mut app, tab);
+    assert!(
+        events(&app)
+            .iter()
+            .any(|event| matches!(event, UiEvent::TabChosen { index: 2, .. }))
+    );
+    let world = app.world_mut();
+    let selected = world
+        .query::<&Tabs>()
+        .single(world)
+        .expect("a row")
+        .selected;
+    assert_eq!(selected, 2);
+}
+
+// Spec 10 §3.8: a disabled button says nothing, by mouse or by key.
+#[test]
+fn a_disabled_button_is_silent() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let disabled = entity_where::<With<Disabled>>(&mut app, 0);
+    click(&mut app, disabled);
+    assert!(events(&app).is_empty(), "{:?}", events(&app));
+    app.world_mut().resource_mut::<InputFocus>().0 = Some(disabled);
+    key(&mut app, KeyCode::Enter);
+    assert!(events(&app).is_empty(), "{:?}", events(&app));
+}
+
+// [PRES-062] The arrows move the focus, it skips what is disabled, and `Enter` presses.
+#[test]
+fn the_keyboard_reaches_a_button() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let disabled = entity_where::<With<Disabled>>(&mut app, 0);
+    let mut seen = Vec::new();
+    for _ in 0..40 {
+        key(&mut app, KeyCode::ArrowDown);
+        seen.push(app.world().resource::<InputFocus>().0.expect("a focus"));
+    }
+    assert!(!seen.contains(&disabled));
+    let start = plain_buttons(&mut app)[0];
+    assert!(seen.contains(&start));
+
+    let at = seen.iter().position(|e| *e == start).expect("seen");
+    // Forty presses from nothing: go round to it again rather than count.
+    let mut guard = 0;
+    while app.world().resource::<InputFocus>().0 != Some(seen[at]) && guard < 80 {
+        key(&mut app, KeyCode::ArrowDown);
+        guard += 1;
+    }
+    key(&mut app, KeyCode::Enter);
+    assert!(events(&app).contains(&UiEvent::Pressed(start)));
+}
+
+// [PRES-062] `1–6` and `Tab` pick the hub's tab, from anywhere.
+#[test]
+fn the_hotkeys_pick_a_tab() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    key(&mut app, KeyCode::Digit4);
+    assert!(
+        events(&app)
+            .iter()
+            .any(|event| matches!(event, UiEvent::TabChosen { index: 3, .. }))
+    );
+    key(&mut app, KeyCode::Tab);
+    assert!(
+        events(&app)
+            .iter()
+            .any(|event| matches!(event, UiEvent::TabChosen { index: 4, .. }))
+    );
+}
+
+fn stack_top(app: &App) -> Option<Entity> {
+    app.world().resource::<ModalStack>().top()
+}
+
+// Spec 10 §3.8: a modal traps focus, `Tab` moves inside it and not the hub's tabs, and what is under it
+// cannot be clicked.
+#[test]
+fn a_modal_traps_focus_and_takes_the_clicks() {
+    let mut app = gallery(1280, 720, 1.0, true);
+    let dialog = stack_top(&app).expect("a modal");
+
+    let world = app.world_mut();
+    let answers: Vec<Entity> = world
+        .query_filtered::<Entity, With<ModalAnswer>>()
+        .iter(world)
+        .collect();
+    assert_eq!(answers.len(), 2);
+
+    let focused = app.world().resource::<InputFocus>().0.expect("a focus");
+    assert!(answers.contains(&focused), "opening takes the focus");
+    for pressing in [
+        KeyCode::Tab,
+        KeyCode::ArrowDown,
+        KeyCode::Tab,
+        KeyCode::ArrowUp,
+    ] {
+        key(&mut app, pressing);
+        let focused = app.world().resource::<InputFocus>().0.expect("a focus");
+        assert!(answers.contains(&focused), "{pressing:?} left the modal");
+    }
+    let start = plain_buttons(&mut app)[0];
+    click(&mut app, start);
+    assert!(
+        !events(&app).contains(&UiEvent::Pressed(start)),
+        "a click went through the backdrop"
+    );
+    assert_eq!(stack_top(&app), Some(dialog));
+    assert!(events(&app).is_empty(), "{:?}", events(&app));
+}
+
+// [PRES-062] `Esc` closes the topmost modal only, answers it `false`, and gives the focus back.
+#[test]
+fn escape_closes_the_topmost_modal() {
+    let mut app = gallery(1280, 720, 1.0, true);
+    let lower = stack_top(&app).expect("a modal");
+
+    let fonts = app.world().resource::<UiFonts>().clone();
+    let upper = app
+        .world_mut()
+        .spawn(modal(
+            &fonts,
+            ModalSpec {
+                title: "Really?".to_owned(),
+                confirm: "Yes".to_owned(),
+                ..ModalSpec::default()
+            },
+        ))
+        .id();
+    settle(&mut app);
+    assert_eq!(stack_top(&app), Some(upper));
+    let lower_focus = app.world().resource::<InputFocus>().0;
+
+    key(&mut app, KeyCode::Escape);
+    assert!(events(&app).contains(&UiEvent::Answered {
+        modal: upper,
+        confirmed: false
+    }));
+    assert!(app.world().get::<Modal>(upper).is_none(), "it has closed");
+    assert_eq!(stack_top(&app), Some(lower));
+    assert_ne!(app.world().resource::<InputFocus>().0, lower_focus);
+
+    key(&mut app, KeyCode::Escape);
+    assert_eq!(stack_top(&app), None);
+}
+
+// Spec 10 §3.8: the answer a button gives is the one that comes out.
+#[test]
+fn a_modal_says_which_answer() {
+    let mut app = gallery(1280, 720, 1.0, true);
+    let dialog = stack_top(&app).expect("a modal");
+    let world = app.world_mut();
+    let confirm = world
+        .query::<(Entity, &ModalAnswer)>()
+        .iter(world)
+        .find(|(_, answer)| answer.0)
+        .map(|(entity, _)| entity)
+        .expect("a confirm button");
+    click(&mut app, confirm);
+    assert!(events(&app).contains(&UiEvent::Answered {
+        modal: dialog,
+        confirmed: true
+    }));
+    assert_eq!(stack_top(&app), None);
+}
+
+fn toasts(app: &mut App) -> Vec<Toast> {
+    let world = app.world_mut();
+    world.query::<&Toast>().iter(world).copied().collect()
+}
+
+// [PRES-071] Stands until clicked; `TOAST_MAX` holds in a burst; a passing one goes by itself.
+#[test]
+fn toasts_come_stack_and_go() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    // The gallery's two: a passing one and a persistent warning.
+    assert_eq!(toasts(&mut app).len(), 2);
+
+    for index in 0..20 {
+        app.world_mut()
+            .write_message(ShowToast::info(format!("Burst {index}")));
+    }
+    app.update();
+    app.update();
+    let standing = toasts(&mut app);
+    assert_eq!(standing.len(), theme::TOAST_MAX);
+
+    // Let the time run out on all that would.
+    let world = app.world_mut();
+    for mut toast in world.query::<&mut Toast>().iter_mut(world) {
+        if toast.left.is_some() {
+            toast.left = Some(0.0);
+        }
+    }
+    settle(&mut app);
+    let standing = toasts(&mut app);
+    assert!(standing.iter().all(|toast| toast.left.is_none()));
+}
+
+// [PRES-071] A persistent toast leaves when clicked, and says nothing to a screen.
+#[test]
+fn a_click_dismisses_a_toast() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let world = app.world_mut();
+    let warning = world
+        .query::<(Entity, &Toast)>()
+        .iter(world)
+        .find(|(_, toast)| toast.left.is_none())
+        .map(|(entity, _)| entity)
+        .expect("the gallery's warning");
+    click(&mut app, warning);
+    assert!(app.world().get::<Toast>(warning).is_none());
+    assert!(events(&app).is_empty(), "{:?}", events(&app));
+}
+
+// Spec 10 §3.8: the wheel scrolls the list under the cursor, and no other.
+#[test]
+fn the_wheel_scrolls_what_it_is_over() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let world = app.world_mut();
+    let mut areas: Vec<Entity> = world
+        .query_filtered::<Entity, With<ScrollArea>>()
+        .iter(world)
+        .collect();
+    areas.sort();
+    let (over, other) = (areas[0], areas[1]);
+    let at = centre_of(&mut app, over);
+    point_at(&mut app, at);
+    app.update();
+    let window = window(&mut app);
+    app.world_mut().write_message(MouseWheel {
+        unit: MouseScrollUnit::Line,
+        x: 0.0,
+        y: -3.0,
+        window,
+    });
+    settle(&mut app);
+    let scrolled = |app: &App, entity| app.world().get::<ScrollPosition>(entity).expect("one").y;
+    assert_eq!(scrolled(&app, over), 3.0 * theme::SCROLL_LINE);
+    assert_eq!(scrolled(&app, other), 0.0);
+}
+
+fn bar_and_fill(app: &mut App) -> (Entity, Entity) {
+    let world = app.world_mut();
+    let (bar, children) = world
+        .query::<(Entity, &Bar, &Children)>()
+        .iter(world)
+        .map(|(entity, _, children)| (entity, children.to_vec()))
+        .next()
+        .expect("a bar");
+    let fill = children
+        .into_iter()
+        .find(|child| world.get::<BarFill>(*child).is_some())
+        .expect("its fill");
+    (bar, fill)
+}
+
+// Spec 10 §3.8: a bar slides to where it is told, the fill follows, and a snap goes straight there.
+#[test]
+fn bars_follow() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    // A clock the test owns.
+    let step = theme::BAR_TWEEN_SECS / 10.0;
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(
+        std::time::Duration::from_secs_f32(step),
+    ));
+    let (bar, fill) = bar_and_fill(&mut app);
+    let width = |app: &App| app.world().get::<Node>(fill).expect("a fill").width;
+
+    app.world_mut()
+        .get_mut::<Bar>(bar)
+        .expect("a bar")
+        .snap(0.25);
+    assert_eq!(app.world().get::<Bar>(bar).expect("a bar").shown(), 0.25);
+    app.update();
+    assert_eq!(width(&app), percent(25));
+
+    app.world_mut()
+        .get_mut::<Bar>(bar)
+        .expect("a bar")
+        .set(0.75);
+    app.update();
+    app.update();
+    let shown = app.world().get::<Bar>(bar).expect("a bar").shown();
+    assert!(shown > 0.25 && shown < 0.75, "{shown} is not on its way");
+    for _ in 0..20 {
+        app.update();
+    }
+    assert_eq!(app.world().get::<Bar>(bar).expect("a bar").shown(), 0.75);
+    assert_eq!(width(&app), percent(75));
+}
+
+// Spec 10 §3.8: the client's font takes over when it lands, on text already on screen and on the next.
+#[test]
+fn the_clients_font_takes_over_when_it_lands() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let client = app
+        .world_mut()
+        .resource_mut::<Assets<Font>>()
+        .add(Font::try_from_bytes(FONT.to_vec()).expect("a font"));
+    app.insert_resource(ClientFont(client.clone()));
+    settle(&mut app);
+
+    assert_eq!(app.world().resource::<UiFonts>().body, client);
+    assert!(app.world().get_resource::<ClientFont>().is_none());
+    let world = app.world_mut();
+    let others = world
+        .query::<(&TextFont, &Text)>()
+        .iter(world)
+        .filter(|(font, _)| font.font != client)
+        .count();
+    assert_eq!(others, 0);
+}
+
+// A client's font that never loads leaves the bundled one in place, and the app running.
+#[test]
+fn a_font_that_fails_changes_nothing() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let before = app.world().resource::<UiFonts>().body.clone();
+    let missing = app
+        .world()
+        .resource::<AssetServer>()
+        .load::<Font>("no/such/font.ttf");
+    app.insert_resource(ClientFont(missing));
+    for _ in 0..200 {
+        app.update();
+        if app.world().get_resource::<ClientFont>().is_none() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert!(app.world().get_resource::<ClientFont>().is_none());
+    assert_eq!(app.world().resource::<UiFonts>().body, before);
+}
+
+// Every portrait on the page reaches its image through the seam, with no client: the stub's tiles.
+#[test]
+fn the_stubs_images_reach_the_portraits() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let untouched = {
+        let world = app.world_mut();
+        world
+            .query::<(&Portrait, &ImageNode)>()
+            .iter(world)
+            .filter(|(_, node)| node.color != theme::IMAGE_UNTINTED)
+            .count()
+    };
+    assert_eq!(untouched, 0, "portraits left as empty slots");
+}
+
+// Spec 10 §7 Q5: the page is in the bundled font, not Bevy's default.
+#[test]
+fn text_is_in_the_bundled_font() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let body = app.world().resource::<UiFonts>().body.clone();
+    assert_ne!(body, Handle::default());
+    let world = app.world_mut();
+    let elsewhere = world
+        .query::<(&TextFont, &Text)>()
+        .iter(world)
+        .filter(|(font, _)| font.font != body)
+        .count();
+    assert_eq!(elsewhere, 0);
+}

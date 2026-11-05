@@ -1,0 +1,249 @@
+//! Every colour, size and font the screens use (`[PRES-060]`, spec 10 §3.8). `tests/ui_fence.rs` holds
+//! the rest of the crate to it. Flat panels for now (D8): the client's frame textures wait for Phase 5.
+//!
+//! Tags: PRES-060, PRES-061.
+
+use bevy::prelude::*;
+use idle_content::common::{Rarity, School};
+use idle_content::progression::Quality;
+
+use super::fonts::UiFonts;
+
+const fn rgb8(r: u8, g: u8, b: u8) -> Color {
+    Color::srgb(r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0)
+}
+
+const fn rgba8(r: u8, g: u8, b: u8, a: u8) -> Color {
+    Color::srgba(
+        r as f32 / 255.0,
+        g as f32 / 255.0,
+        b as f32 / 255.0,
+        a as f32 / 255.0,
+    )
+}
+
+// Surfaces.
+pub const TRANSPARENT: Color = Color::NONE;
+/// An image shown as it is.
+pub const IMAGE_UNTINTED: Color = Color::WHITE;
+pub const PANEL: Color = rgb8(0x1C, 0x1A, 0x17);
+pub const PANEL_TITLE: Color = rgb8(0x2E, 0x28, 0x20);
+pub const ROW: Color = rgb8(0x26, 0x23, 0x1F);
+pub const BORDER: Color = rgb8(0x6B, 0x5B, 0x3E);
+pub const SLOT: Color = rgb8(0x12, 0x11, 0x0F);
+pub const BACKDROP: Color = rgba8(0x00, 0x00, 0x00, 0xB0);
+pub const FOCUS: Color = rgb8(0xFF, 0xD1, 0x00);
+
+// Text.
+pub const TEXT: Color = rgb8(0xEC, 0xE4, 0xD3);
+pub const TEXT_DIM: Color = rgb8(0xA8, 0x9F, 0x8D);
+pub const TEXT_TITLE: Color = rgb8(0xFF, 0xD1, 0x00);
+pub const TEXT_DISABLED: Color = rgb8(0x6E, 0x69, 0x60);
+const TEXT_SHADOW: Color = rgb8(0x00, 0x00, 0x00);
+
+// Buttons.
+pub const BUTTON: Color = rgb8(0x4A, 0x2E, 0x1B);
+pub const BUTTON_HOVER: Color = rgb8(0x66, 0x41, 0x27);
+pub const BUTTON_PRESSED: Color = rgb8(0x33, 0x1F, 0x12);
+pub const BUTTON_DISABLED: Color = rgb8(0x2A, 0x28, 0x25);
+pub const TAB_SELECTED: Color = rgb8(0x7D, 0x56, 0x1F);
+
+// Toasts.
+pub const TOAST_INFO: Color = rgb8(0x24, 0x33, 0x40);
+pub const TOAST_WARNING: Color = rgb8(0x5A, 0x24, 0x1C);
+
+// Bars.
+pub const BAR_TRACK: Color = rgb8(0x0E, 0x0D, 0x0C);
+pub const BAR_HEALTH: Color = rgb8(0x1F, 0x9E, 0x2E);
+pub const BAR_MANA: Color = rgb8(0x2F, 0x5F, 0xD6);
+pub const BAR_RAGE: Color = rgb8(0xC0, 0x28, 0x28);
+pub const BAR_ENERGY: Color = rgb8(0xC9, 0xA6, 0x12);
+pub const BAR_ATB: Color = rgb8(0x8C, 0x8C, 0x96);
+pub const BAR_CAST: Color = rgb8(0xE0, 0x9A, 0x1F);
+pub const BAR_XP: Color = rgb8(0x8A, 0x3F, 0xC4);
+
+// Spacing, in logical pixels: `UiScale` multiplies them all.
+pub const SPACE_XS: f32 = 2.0;
+pub const SPACE_S: f32 = 4.0;
+pub const SPACE_M: f32 = 8.0;
+pub const SPACE_L: f32 = 12.0;
+pub const SPACE_XL: f32 = 16.0;
+pub const BORDER_WIDTH: f32 = 1.0;
+pub const FOCUS_WIDTH: f32 = 2.0;
+
+// Font sizes.
+pub const FONT_SMALL: f32 = 12.0;
+pub const FONT_BODY: f32 = 14.0;
+pub const FONT_HEADING: f32 = 16.0;
+pub const FONT_TITLE: f32 = 20.0;
+
+// Fixed widget sizes.
+pub const ICON_SMALL: f32 = 24.0;
+pub const ICON: f32 = 36.0;
+pub const PORTRAIT: f32 = 48.0;
+pub const BAR_HEIGHT: f32 = 16.0;
+pub const LIST_ROW: f32 = 24.0;
+pub const GRID_CELL: f32 = 40.0;
+pub const CARD_WIDTH: f32 = 200.0;
+pub const MODAL_WIDTH: f32 = 320.0;
+pub const TOAST_WIDTH: f32 = 240.0;
+
+// Behaviour that shows.
+pub const BAR_TWEEN_SECS: f32 = 0.25;
+pub const TOAST_SECS: f32 = 4.0;
+/// Past this many, the oldest goes, so a burst cannot run off the screen.
+pub const TOAST_MAX: usize = 5;
+/// Logical pixels per line of the wheel.
+pub const SCROLL_LINE: f32 = 24.0;
+
+// Stacking.
+pub const Z_MODAL: i32 = 100;
+pub const Z_TOAST: i32 = 1000;
+
+/// `[PRES-061]` The settings slider's range.
+pub const UI_SCALE_MIN: f32 = 0.75;
+pub const UI_SCALE_MAX: f32 = 1.5;
+
+/// A slider's value as `UiScale` may hold it.
+pub fn clamp_ui_scale(scale: f32) -> f32 {
+    scale.clamp(UI_SCALE_MIN, UI_SCALE_MAX)
+}
+
+/// The UI font at a size from above.
+pub fn text_font(fonts: &UiFonts, size: f32) -> TextFont {
+    TextFont {
+        font: fonts.body.clone(),
+        font_size: size,
+        ..default()
+    }
+}
+
+/// A line of text in the UI font.
+pub fn text(fonts: &UiFonts, value: impl Into<String>, size: f32, colour: Color) -> impl Bundle {
+    (Text::new(value), text_font(fonts, size), TextColor(colour))
+}
+
+/// A dark edge, for text over a fill of any colour.
+pub fn text_shadow() -> TextShadow {
+    TextShadow {
+        offset: Vec2::splat(BORDER_WIDTH),
+        color: TEXT_SHADOW,
+    }
+}
+
+/// A class's colour by content id (`class:warrior`); one content does not know is plain text.
+pub fn class_colour(class: &str) -> Color {
+    match class.strip_prefix("class:").unwrap_or(class) {
+        "warrior" => rgb8(0xC7, 0x9C, 0x6E),
+        "paladin" => rgb8(0xF5, 0x8C, 0xBA),
+        "hunter" => rgb8(0xAB, 0xD4, 0x73),
+        "rogue" => rgb8(0xFF, 0xF5, 0x69),
+        "priest" => rgb8(0xFF, 0xFF, 0xFF),
+        "shaman" => rgb8(0x00, 0x70, 0xDE),
+        "mage" => rgb8(0x69, 0xCC, 0xF0),
+        "warlock" => rgb8(0x94, 0x82, 0xC9),
+        "druid" => rgb8(0xFF, 0x7D, 0x0A),
+        _ => TEXT,
+    }
+}
+
+/// An item quality's colour. `[PRES-061]` Never alone: [`quality_label`] goes with it.
+pub fn quality_colour(quality: Quality) -> Color {
+    match quality {
+        Quality::Poor => rgb8(0x9D, 0x9D, 0x9D),
+        Quality::Common => rgb8(0xFF, 0xFF, 0xFF),
+        Quality::Uncommon => rgb8(0x1E, 0xFF, 0x00),
+        Quality::Rare => rgb8(0x00, 0x70, 0xDD),
+        Quality::Epic => rgb8(0xA3, 0x35, 0xEE),
+    }
+}
+
+/// `[PRES-061]` What the colour says, in words.
+pub fn quality_label(quality: Quality) -> &'static str {
+    match quality {
+        Quality::Poor => "Poor",
+        Quality::Common => "Common",
+        Quality::Uncommon => "Uncommon",
+        Quality::Rare => "Rare",
+        Quality::Epic => "Epic",
+    }
+}
+
+/// A hero's rarity reuses the item colours (spec 10 §3.8).
+pub fn rarity_colour(rarity: Rarity) -> Color {
+    quality_colour(rarity_quality(rarity))
+}
+
+/// `[PRES-061]` What the colour says, in words.
+pub fn rarity_label(rarity: Rarity) -> &'static str {
+    quality_label(rarity_quality(rarity))
+}
+
+fn rarity_quality(rarity: Rarity) -> Quality {
+    match rarity {
+        Rarity::Common => Quality::Common,
+        Rarity::Uncommon => Quality::Uncommon,
+        Rarity::Rare => Quality::Rare,
+        Rarity::Epic => Quality::Epic,
+    }
+}
+
+/// Combat text by school, the client's own combat-log colours.
+pub fn school_colour(school: School) -> Color {
+    match school {
+        School::Physical => rgb8(0xFF, 0xFF, 0x00),
+        School::Holy => rgb8(0xFF, 0xE6, 0x80),
+        School::Fire => rgb8(0xFF, 0x80, 0x00),
+        School::Nature => rgb8(0x4D, 0xFF, 0x4D),
+        School::Frost => rgb8(0x80, 0xFF, 0xFF),
+        School::Shadow => rgb8(0x80, 0x80, 0xFF),
+        School::Arcane => rgb8(0xFF, 0x80, 0xFF),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Spec 10 §3.8's hex values.
+    #[test]
+    fn class_colours_are_the_specs() {
+        for (class, hex) in [
+            ("class:warrior", "C79C6E"),
+            ("class:paladin", "F58CBA"),
+            ("class:hunter", "ABD473"),
+            ("class:rogue", "FFF569"),
+            ("class:priest", "FFFFFF"),
+            ("class:shaman", "0070DE"),
+            ("class:mage", "69CCF0"),
+            ("class:warlock", "9482C9"),
+            ("class:druid", "FF7D0A"),
+        ] {
+            assert_eq!(
+                class_colour(class).to_srgba().to_hex(),
+                format!("#{hex}"),
+                "{class}"
+            );
+        }
+        assert_eq!(class_colour("class:bard"), TEXT);
+    }
+
+    // [PRES-061] Each colour has its word, and a rarity says what the same quality says.
+    #[test]
+    fn quality_and_rarity_are_said_in_words() {
+        assert_eq!(quality_label(Quality::Poor), "Poor");
+        for rarity in Rarity::ALL {
+            let quality = rarity_quality(rarity);
+            assert_eq!(rarity_colour(rarity), quality_colour(quality));
+            assert_eq!(rarity_label(rarity), quality_label(quality));
+        }
+    }
+
+    // [PRES-061] The slider stops at its ends.
+    #[test]
+    fn the_ui_scale_stays_on_the_slider() {
+        assert_eq!(clamp_ui_scale(0.1), UI_SCALE_MIN);
+        assert_eq!(clamp_ui_scale(1.0), 1.0);
+        assert_eq!(clamp_ui_scale(9.0), UI_SCALE_MAX);
+    }
+}

@@ -32,6 +32,15 @@ fn the_animation_table_matches_the_clients_animation_data() {
     assert_eq!(wrong, [], "(id, our name, the client's name)");
 }
 
+// Spec 10 §3.8: the font the UI asks for is in the client, under the name it asks by.
+#[test]
+#[ignore = "owner: needs a 1.12.1 client's Data folder in IDLE_DATA"]
+fn the_clients_font_is_where_the_ui_looks() {
+    let mut chain = client();
+    let bytes = chain.read_file("fonts/frizqt__.ttf").expect("FRIZQT__.TTF");
+    bevy::text::Font::try_from_bytes(bytes).expect("a font Bevy can read");
+}
+
 /// A client path as the MPQ hash compares it, so paths can be compared as text.
 fn normal(path: &str) -> String {
     path.replace('\\', "/").to_ascii_lowercase()

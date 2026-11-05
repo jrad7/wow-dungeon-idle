@@ -10,6 +10,10 @@ const GLYPH_H: usize = 7;
 /// Pixels per glyph cell. The glyph is 40 by 56, centred in the tile.
 const SCALE: usize = 8;
 const LETTER_RGB: [u8; 3] = [245, 245, 245];
+/// On a background too light for the usual letter, such as the Priest's white.
+const DARK_LETTER_RGB: [u8; 3] = [30, 30, 30];
+/// Rec. 709 luma, 0 to 255, above which a light letter stops reading.
+const LIGHT_BACKGROUND_LUMA: u32 = 150;
 
 /// 5 by 7 glyphs, one byte a row, the low 5 bits left to right.
 const LETTERS: [[u8; GLYPH_H]; 26] = [
@@ -89,8 +93,19 @@ pub fn tile_colour(text: &str) -> [u8; 3] {
     COLOURS[hash as usize % COLOURS.len()]
 }
 
+/// The letter's colour on `rgb`, so that it always shows.
+fn letter_colour([r, g, b]: [u8; 3]) -> [u8; 3] {
+    let luma = (2126 * u32::from(r) + 7152 * u32::from(g) + 722 * u32::from(b)) / 10000;
+    if luma > LIGHT_BACKGROUND_LUMA {
+        DARK_LETTER_RGB
+    } else {
+        LETTER_RGB
+    }
+}
+
 /// A `TILE_SIZE` square of sRGB RGBA pixels, rows from the top.
 pub fn letter_tile(letter: char, rgb: [u8; 3]) -> Vec<u8> {
+    let letter_rgb = letter_colour(rgb);
     let size = TILE_SIZE as usize;
     let left = (size - GLYPH_W * SCALE) / 2;
     let top = (size - GLYPH_H * SCALE) / 2;
@@ -105,7 +120,7 @@ pub fn letter_tile(letter: char, rgb: [u8; 3]) -> Vec<u8> {
     let mut pixels = Vec::with_capacity(size * size * 4);
     for y in 0..size {
         for x in 0..size {
-            let [r, g, b] = if lit(x, y) { LETTER_RGB } else { rgb };
+            let [r, g, b] = if lit(x, y) { letter_rgb } else { rgb };
             pixels.extend_from_slice(&[r, g, b, 255]);
         }
     }
@@ -135,6 +150,18 @@ mod tests {
         assert!(is_lit(&pixels, left + 2 * SCALE, top + 6 * SCALE));
         assert!(!is_lit(&pixels, left, top + SCALE));
         assert!(!is_lit(&pixels, left - 1, top));
+    }
+
+    // [PRES-011] A tile's letter shows on every colour, the Priest's white included.
+    #[test]
+    fn a_letter_shows_on_a_light_background() {
+        assert_eq!(letter_colour([255, 255, 255]), DARK_LETTER_RGB);
+        assert_eq!(letter_colour([255, 245, 105]), DARK_LETTER_RGB);
+        assert_eq!(letter_colour([150, 60, 60]), LETTER_RGB);
+        let pixels = letter_tile('t', [255, 255, 255]);
+        assert_eq!(&pixels[..3], &[255, 255, 255]);
+        let at = (4 * TILE_SIZE as usize + 12) * 4;
+        assert_eq!(pixels[at..at + 3], DARK_LETTER_RGB);
     }
 
     // [PRES-011] Every glyph draws something and no two alphanumerics share a glyph.

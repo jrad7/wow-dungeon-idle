@@ -32,6 +32,17 @@ const CLASS_CRESTS: [(&str, Crest); 9] = [
     ("class:paladin", [0.0, 0.25, 0.5, 0.75]),
 ];
 
+/// The client's UI font, in the spelling Bevy's font loader needs: it picks a loader by a
+/// case-sensitive extension. `MPQ` paths compare in any case.
+const CLIENT_FONT: &str = "mpq://fonts/frizqt__.ttf";
+
+/// The client's font on its way (spec 10 §3.8), or `None` when `install` found no client to read. A
+/// load that fails is the caller's to notice, as the file is the client's.
+pub fn client_font(server: &AssetServer) -> Option<Handle<Font>> {
+    server.get_source("mpq").ok()?;
+    Some(server.load(CLIENT_FONT))
+}
+
 /// An icon's client file, from its stem.
 pub(crate) fn icon_file(stem: &str) -> String {
     format!("Interface/Icons/{stem}.blp")

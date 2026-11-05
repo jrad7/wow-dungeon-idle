@@ -1,0 +1,376 @@
+//! What holds other widgets: `Panel`, `Tabs`, `List`, `Grid` and `Card` (spec 10 §3.8).
+
+use bevy::ecs::relationship::RelatedSpawner;
+use bevy::ecs::spawn::SpawnWith;
+use bevy::input::mouse::{MouseScrollUnit, MouseWheel};
+use bevy::prelude::*;
+use bevy::ui::RelativeCursorPosition;
+
+use super::UiEvent;
+use super::button::{UiButton, button};
+use super::fonts::UiFonts;
+use super::modal::ModalStack;
+use super::portrait::{PortraitSource, portrait};
+use super::theme;
+
+/// A framed container with a title bar. Its children go under the bar: start with [`panel_body`].
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Panel;
+
+/// A panel's close button.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PanelClose;
+
+/// A panel as big as what it holds, sharing what room is left with its siblings. A list or grid in it
+/// asks for nothing, so it gets that room. With `closable`, its close button says
+/// [`UiEvent::Closed`], and the screen decides what closing means.
+pub fn panel(fonts: &UiFonts, title: impl Into<String>, closable: bool) -> impl Bundle {
+    let title = title.into();
+    let fonts = fonts.clone();
+    (
+        Panel,
+        Node {
+            flex_direction: FlexDirection::Column,
+            flex_grow: 1.0,
+            min_width: px(0),
+            min_height: px(0),
+            border: UiRect::all(px(theme::BORDER_WIDTH)),
+            ..default()
+        },
+        BackgroundColor(theme::PANEL),
+        BorderColor::all(theme::BORDER),
+        Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
+            parent
+                .spawn((
+                    Node {
+                        justify_content: JustifyContent::SpaceBetween,
+                        align_items: AlignItems::Center,
+                        padding: UiRect::axes(px(theme::SPACE_M), px(theme::SPACE_XS)),
+                        flex_shrink: 0.0,
+                        ..default()
+                    },
+                    BackgroundColor(theme::PANEL_TITLE),
+                ))
+                .with_children(|bar| {
+                    bar.spawn(theme::text(
+                        &fonts,
+                        title,
+                        theme::FONT_HEADING,
+                        theme::TEXT_TITLE,
+                    ));
+                    if closable {
+                        bar.spawn((button(&fonts, "X"), PanelClose));
+                    }
+                });
+        })),
+    )
+}
+
+/// What goes under a panel's title bar: a padded column that takes the room left.
+pub fn panel_body() -> impl Bundle {
+    Node {
+        flex_direction: FlexDirection::Column,
+        flex_grow: 1.0,
+        min_height: px(0),
+        row_gap: px(theme::SPACE_S),
+        padding: UiRect::all(px(theme::SPACE_M)),
+        ..default()
+    }
+}
+
+/// A row that wraps instead of running off the end.
+pub fn wrap_row() -> impl Bundle {
+    Node {
+        flex_wrap: FlexWrap::Wrap,
+        align_items: AlignItems::Center,
+        column_gap: px(theme::SPACE_S),
+        row_gap: px(theme::SPACE_S),
+        flex_shrink: 0.0,
+        ..default()
+    }
+}
+
+/// A row of tabs. It says [`UiEvent::TabChosen`], and the screen swaps what shows under it.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Tabs {
+    pub selected: usize,
+    count: usize,
+    /// Takes `1–6` and `Tab`, as the hub's do (`[PRES-062]`). One on screen at a time should.
+    pub hotkeys: bool,
+}
+
+/// One tab, in its row.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TabButton(pub usize);
+
+/// Tabs with the first selected.
+pub fn tabs(fonts: &UiFonts, labels: &[&str], hotkeys: bool) -> impl Bundle {
+    let labels: Vec<String> = labels.iter().map(|label| (*label).to_owned()).collect();
+    let count = labels.len();
+    let fonts = fonts.clone();
+    (
+        Tabs {
+            selected: 0,
+            count,
+            hotkeys,
+        },
+        wrap_row(),
+        Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
+            for (index, label) in labels.into_iter().enumerate() {
+                parent.spawn((button(&fonts, label), TabButton(index)));
+            }
+        })),
+    )
+}
+
+/// `[PRES-062]` Which tab a key asks for, from where the row stands: `1–6`, or `Tab` to cycle.
+fn tab_from_key(keys: &ButtonInput<KeyCode>, selected: usize, count: usize) -> Option<usize> {
+    const DIGITS: [KeyCode; 6] = [
+        KeyCode::Digit1,
+        KeyCode::Digit2,
+        KeyCode::Digit3,
+        KeyCode::Digit4,
+        KeyCode::Digit5,
+        KeyCode::Digit6,
+    ];
+    if let Some(index) = DIGITS.iter().position(|key| keys.just_pressed(*key)) {
+        return (index < count).then_some(index);
+    }
+    if count == 0 || !keys.just_pressed(KeyCode::Tab) {
+        return None;
+    }
+    let back = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
+    Some(if back {
+        (selected + count - 1) % count
+    } else {
+        (selected + 1) % count
+    })
+}
+
+/// The keyboard's way to a row with hotkeys. A modal on top has the keyboard to itself.
+pub(crate) fn read_tab_keys(
+    keys: Res<ButtonInput<KeyCode>>,
+    stack: Res<ModalStack>,
+    mut rows: Query<(Entity, &mut Tabs)>,
+    mut events: MessageWriter<UiEvent>,
+) {
+    if stack.any() {
+        return;
+    }
+    for (entity, mut row) in &mut rows {
+        if !row.hotkeys {
+            continue;
+        }
+        if let Some(index) = tab_from_key(&keys, row.selected, row.count)
+            && index != row.selected
+        {
+            row.selected = index;
+            events.write(UiEvent::TabChosen {
+                tabs: entity,
+                index,
+            });
+        }
+    }
+}
+
+/// Each row's tabs show which is selected. Rows that have not moved are left alone.
+pub(crate) fn mark_selected_tabs(
+    rows: Query<(&Tabs, &Children), Changed<Tabs>>,
+    mut tabs: Query<(&TabButton, &mut UiButton)>,
+) {
+    for (row, children) in &rows {
+        for child in children {
+            if let Ok((tab, mut button)) = tabs.get_mut(*child) {
+                button.selected = tab.0 == row.selected;
+            }
+        }
+    }
+}
+
+/// Something the wheel scrolls, when the cursor is over it.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ScrollArea;
+
+fn scroll_area() -> impl Bundle {
+    (
+        ScrollArea,
+        ScrollPosition::default(),
+        RelativeCursorPosition::default(),
+    )
+}
+
+/// A column of fixed-size rows that scrolls inside the room it is given. No virtualization in v1.
+pub fn list() -> impl Bundle {
+    (
+        scroll_area(),
+        Node {
+            flex_direction: FlexDirection::Column,
+            flex_grow: 1.0,
+            flex_basis: px(0),
+            min_height: px(0),
+            row_gap: px(theme::SPACE_XS),
+            overflow: Overflow::scroll_y(),
+            ..default()
+        },
+    )
+}
+
+/// A row of a [`list`], with a line of text.
+pub fn list_row(fonts: &UiFonts, label: impl Into<String>) -> impl Bundle {
+    (
+        Node {
+            height: px(theme::LIST_ROW),
+            flex_shrink: 0.0,
+            align_items: AlignItems::Center,
+            padding: UiRect::horizontal(px(theme::SPACE_S)),
+            ..default()
+        },
+        BackgroundColor(theme::ROW),
+        children![theme::text(fonts, label, theme::FONT_BODY, theme::TEXT)],
+    )
+}
+
+/// Fixed-size cells that fill the width, and scroll inside the room they are given.
+pub fn grid() -> impl Bundle {
+    (
+        scroll_area(),
+        Node {
+            display: Display::Grid,
+            grid_template_columns: vec![RepeatedGridTrack::px(
+                GridTrackRepetition::AutoFill,
+                theme::GRID_CELL,
+            )],
+            grid_auto_rows: vec![GridTrack::px(theme::GRID_CELL)],
+            column_gap: px(theme::SPACE_XS),
+            row_gap: px(theme::SPACE_XS),
+            width: percent(100),
+            flex_grow: 1.0,
+            flex_basis: px(0),
+            min_height: px(0),
+            overflow: Overflow::scroll_y(),
+            ..default()
+        },
+    )
+}
+
+/// `[PRES-100]` Reads the wheel only when it moved. Bevy clamps the result to what there is to scroll.
+pub(crate) fn scroll_with_wheel(
+    mut wheel: MessageReader<MouseWheel>,
+    mut areas: Query<(&RelativeCursorPosition, &mut ScrollPosition), With<ScrollArea>>,
+) {
+    for event in wheel.read() {
+        let lines = match event.unit {
+            MouseScrollUnit::Line => event.y * theme::SCROLL_LINE,
+            MouseScrollUnit::Pixel => event.y,
+        };
+        for (cursor, mut position) in &mut areas {
+            if cursor.cursor_over() {
+                position.y = (position.y - lines).max(0.0);
+            }
+        }
+    }
+}
+
+/// What a [`card`] shows. Its buttons go in a [`card_footer`] the screen adds.
+#[derive(Clone, Debug)]
+pub struct CardSpec {
+    pub image: Option<PortraitSource>,
+    pub title: String,
+    pub title_colour: Color,
+    pub subtitle: String,
+    pub body: String,
+}
+
+/// A boon, a candidate or a save slot: image, title, subtitle, body and, under them, the footer.
+pub fn card(fonts: &UiFonts, spec: CardSpec) -> impl Bundle {
+    let fonts = fonts.clone();
+    (
+        Node {
+            flex_direction: FlexDirection::Column,
+            width: px(theme::CARD_WIDTH),
+            flex_shrink: 0.0,
+            row_gap: px(theme::SPACE_S),
+            padding: UiRect::all(px(theme::SPACE_M)),
+            border: UiRect::all(px(theme::BORDER_WIDTH)),
+            ..default()
+        },
+        BackgroundColor(theme::ROW),
+        BorderColor::all(theme::BORDER),
+        Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
+            parent
+                .spawn(Node {
+                    column_gap: px(theme::SPACE_M),
+                    align_items: AlignItems::Center,
+                    ..default()
+                })
+                .with_children(|head| {
+                    if let Some(source) = spec.image {
+                        head.spawn(portrait(source, theme::PORTRAIT));
+                    }
+                    head.spawn(Node {
+                        flex_direction: FlexDirection::Column,
+                        flex_shrink: 1.0,
+                        min_width: px(0),
+                        ..default()
+                    })
+                    .with_children(|names| {
+                        names.spawn(theme::text(
+                            &fonts,
+                            spec.title,
+                            theme::FONT_HEADING,
+                            spec.title_colour,
+                        ));
+                        names.spawn(theme::text(
+                            &fonts,
+                            spec.subtitle,
+                            theme::FONT_SMALL,
+                            theme::TEXT_DIM,
+                        ));
+                    });
+                });
+            parent.spawn(theme::text(
+                &fonts,
+                spec.body,
+                theme::FONT_BODY,
+                theme::TEXT,
+            ));
+        })),
+    )
+}
+
+/// A card's or a modal's row of buttons.
+pub fn card_footer() -> impl Bundle {
+    (wrap_row(),)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pressing(keys: &[KeyCode]) -> ButtonInput<KeyCode> {
+        let mut input = ButtonInput::default();
+        for key in keys {
+            input.press(*key);
+        }
+        input
+    }
+
+    // [PRES-062] Digits pick, and a digit past the end picks nothing.
+    #[test]
+    fn digits_pick_a_tab() {
+        assert_eq!(tab_from_key(&pressing(&[KeyCode::Digit3]), 0, 6), Some(2));
+        assert_eq!(tab_from_key(&pressing(&[KeyCode::Digit6]), 0, 3), None);
+        assert_eq!(tab_from_key(&pressing(&[]), 0, 3), None);
+    }
+
+    // [PRES-062] `Tab` cycles the hub's tabs, both ways, and wraps.
+    #[test]
+    fn tab_cycles_and_wraps() {
+        let tab = pressing(&[KeyCode::Tab]);
+        assert_eq!(tab_from_key(&tab, 0, 3), Some(1));
+        assert_eq!(tab_from_key(&tab, 2, 3), Some(0));
+        let back = pressing(&[KeyCode::ShiftLeft, KeyCode::Tab]);
+        assert_eq!(tab_from_key(&back, 0, 3), Some(2));
+        assert_eq!(tab_from_key(&tab, 0, 0), None);
+    }
+}

@@ -8,6 +8,7 @@ use idle_sim::{Command, Phase};
 use crate::config::AppConfig;
 use crate::session::{Content, Session};
 use crate::states::{AppState, RunState};
+use crate::ui::{UiFonts, theme};
 
 /// What a placeholder screen's button would say.
 #[derive(Message, Clone, Debug, PartialEq)]
@@ -41,22 +42,23 @@ pub(crate) fn plugin(app: &mut App) {
     }
 }
 
-fn line(top: f32, text: String) -> impl Bundle {
+fn line(fonts: &UiFonts, top: f32, text: String) -> impl Bundle {
     (
         Node {
             position_type: PositionType::Absolute,
-            left: px(16),
+            left: px(theme::SPACE_XL),
             top: px(top),
             ..default()
         },
-        Text::new(text),
+        theme::text(fonts, text, theme::FONT_HEADING, theme::TEXT),
     )
 }
 
+#[allow(clippy::type_complexity, reason = "a system's parameters")]
 fn show_app_state(
     state: AppState,
-) -> impl FnMut(Commands, Option<Res<FatalReason>>, Option<Res<Session>>) {
-    move |mut commands, reason, session| {
+) -> impl FnMut(Commands, Res<UiFonts>, Option<Res<FatalReason>>, Option<Res<Session>>) {
+    move |mut commands, fonts, reason, session| {
         let text = match state {
             AppState::Boot => "Loading content".to_owned(),
             AppState::MainMenu => format!(
@@ -75,12 +77,12 @@ fn show_app_state(
                 reason.map_or_else(|| "no reason given".to_owned(), |reason| reason.0.clone())
             ),
         };
-        commands.spawn((DespawnOnExit(state), line(16.0, text)));
+        commands.spawn((DespawnOnExit(state), line(&fonts, theme::SPACE_XL, text)));
     }
 }
 
-fn show_run_state(state: RunState) -> impl FnMut(Commands) {
-    move |mut commands| {
+fn show_run_state(state: RunState) -> impl FnMut(Commands, Res<UiFonts>) {
+    move |mut commands, fonts| {
         let text = match state {
             RunState::Loading => "Loading the dungeon",
             RunState::Walk => "Walking",
@@ -88,7 +90,8 @@ fn show_run_state(state: RunState) -> impl FnMut(Commands) {
             RunState::Choice => "A choice",
             RunState::Summary => "Run summary",
         };
-        commands.spawn((DespawnOnExit(state), line(48.0, text.to_owned())));
+        let below = theme::SPACE_XL * 3.0;
+        commands.spawn((DespawnOnExit(state), line(&fonts, below, text.to_owned())));
     }
 }
 

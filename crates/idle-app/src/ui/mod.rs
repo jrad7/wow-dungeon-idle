@@ -1,0 +1,146 @@
+//! The UI toolkit (spec 10 §3.8, ADR-0002, D8): a thin layer over Bevy UI.
+//!
+//! Screens compose widgets, and a widget is a bundle a screen spawns, with its own marker added to
+//! tell it apart: `parent.spawn((button(&fonts, "Start"), StartRun))`. **A widget never issues a
+//! `Command`** and cannot, as nothing here can reach the sim (`tests/ui_fence.rs`). It writes a
+//! [`UiEvent`], and the screen decides what that means.
+//!
+//! `Tooltip` is task 4.5.4 and `FloatingText` task 4.3.4.
+//!
+//! Tags: PRES-060, PRES-061, PRES-062.
+
+mod bar;
+#[allow(
+    clippy::type_complexity,
+    reason = "a system's query, read where it is written"
+)]
+mod button;
+mod containers;
+mod fonts;
+pub mod gallery;
+mod modal;
+mod portrait;
+pub mod theme;
+mod toast;
+
+use bevy::input_focus::InputFocus;
+use bevy::prelude::*;
+
+pub use bar::{Bar, BarFill, BarKind, bar};
+use button::Activated;
+pub use button::{Disabled, UiButton, button, icon_button};
+pub use containers::{
+    CardSpec, Panel, PanelClose, ScrollArea, TabButton, Tabs, card, card_footer, grid, list,
+    list_row, panel, panel_body, tabs, wrap_row,
+};
+pub use fonts::{ClientFont, UiFonts};
+pub use modal::ModalAnswer;
+pub use modal::{Modal, ModalSpec, ModalStack, modal};
+pub use portrait::{PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, portrait};
+pub use toast::{ShowToast, Toast, ToastKind, ToastStack};
+
+use crate::render::ActiveRenderer;
+
+/// What a widget says happened. A screen reads these and issues whatever `Command` it means.
+#[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UiEvent {
+    /// A `Button` or `IconButton`, by click or by `Enter`. The screen knows it by entity or marker.
+    Pressed(Entity),
+    /// A row's selected tab changed, by click or hotkey.
+    TabChosen { tabs: Entity, index: usize },
+    /// A `Panel`'s close button.
+    Closed(Entity),
+    /// A `Modal` was answered, and has closed. `Esc` is `false`.
+    Answered { modal: Entity, confirmed: bool },
+}
+
+/// What a button's press means depends on what it is part of.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "a Bevy system takes what it reads"
+)]
+fn route(
+    mut activated: MessageReader<Activated>,
+    mut commands: Commands,
+    mut focus: ResMut<InputFocus>,
+    mut events: MessageWriter<UiEvent>,
+    closes: Query<(), With<PanelClose>>,
+    panels: Query<(), With<Panel>>,
+    tab_buttons: Query<&TabButton>,
+    mut rows: Query<&mut Tabs>,
+    answers: Query<&ModalAnswer>,
+    modals: Query<&Modal>,
+    toasts: Query<(), With<Toast>>,
+    parents: Query<&ChildOf>,
+) {
+    for Activated(entity) in activated.read().copied() {
+        let mut ancestors = parents.iter_ancestors(entity);
+        if closes.contains(entity) {
+            if let Some(found) = ancestors.find(|at| panels.contains(*at)) {
+                events.write(UiEvent::Closed(found));
+            }
+        } else if let Ok(tab) = tab_buttons.get(entity) {
+            if let Some(row) = ancestors.next()
+                && let Ok(mut row_state) = rows.get_mut(row)
+                && row_state.selected != tab.0
+            {
+                row_state.selected = tab.0;
+                events.write(UiEvent::TabChosen {
+                    tabs: row,
+                    index: tab.0,
+                });
+            }
+        } else if let Ok(ModalAnswer(confirmed)) = answers.get(entity) {
+            if let Some(found) = ancestors.find(|at| modals.contains(*at))
+                && let Ok(state) = modals.get(found)
+            {
+                modal::answer(
+                    found,
+                    state,
+                    *confirmed,
+                    &mut commands,
+                    &mut focus,
+                    &mut events,
+                );
+            }
+        } else if toasts.contains(entity) {
+            commands.entity(entity).try_despawn();
+        } else {
+            events.write(UiEvent::Pressed(entity));
+        }
+    }
+}
+
+/// The toolkit: messages, the font, and the systems that make widgets behave. Whatever the renderer,
+/// and with no sim.
+pub fn plugin(app: &mut App) {
+    let body = fonts::bundled(&mut app.world_mut().resource_mut::<Assets<Font>>());
+    app.insert_resource(UiFonts { body })
+        .init_resource::<InputFocus>()
+        .init_resource::<ModalStack>()
+        .add_message::<UiEvent>()
+        .add_message::<Activated>()
+        .add_message::<ShowToast>()
+        .add_systems(Startup, toast::spawn_toast_stack)
+        .add_systems(
+            Update,
+            (
+                fonts::adopt_client_font.run_if(resource_exists::<ClientFont>),
+                modal::track_modals,
+                modal::read_escape,
+                containers::read_tab_keys,
+                button::read_clicks,
+                button::read_focus_keys,
+                route,
+                containers::mark_selected_tabs,
+                button::style_buttons,
+                button::show_focus,
+                containers::scroll_with_wheel,
+                bar::tween_bars,
+                toast::expire_toasts,
+                toast::show_toasts,
+                portrait::drive_portraits.run_if(resource_exists::<ActiveRenderer>),
+            )
+                .chain(),
+        );
+}

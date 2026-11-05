@@ -231,6 +231,7 @@ dungeons/textures/wood/elwynnfence.blp
 environments/stars/stars.blp
 environments/stars/stars.m2
 environments/stars/stars2.blp
+fonts/frizqt__.ttf
 interface/buttons/glowstar.blp
 interface/glues/models/ui_rs_tauren/stave_2h_other_c_01gold2.blp
 item/objectcomponents/head/helm_cloth_a_01_nim.m2

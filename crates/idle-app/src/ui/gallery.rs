@@ -1,0 +1,235 @@
+//! A page with every widget on it, for `examples/toolkit_gallery.rs` to show and `tests/toolkit.rs` to
+//! measure, so they look at the same thing. It runs with no sim. Its strings are the page's own.
+
+use bevy::input_focus::tab_navigation::TabGroup;
+use bevy::prelude::*;
+use idle_content::common::{Rarity, School};
+use idle_content::progression::Quality;
+use idle_render::IconRef;
+
+use super::fonts::UiFonts;
+use super::theme;
+use super::{
+    BarKind, CardSpec, Disabled, ModalSpec, PortraitSource, ShowToast, bar, button, card,
+    card_footer, grid, icon_button, list, list_row, modal, panel, panel_body, portrait, tabs,
+    wrap_row,
+};
+
+const CLASSES: [&str; 9] = [
+    "class:warrior",
+    "class:paladin",
+    "class:hunter",
+    "class:rogue",
+    "class:priest",
+    "class:shaman",
+    "class:mage",
+    "class:warlock",
+    "class:druid",
+];
+
+/// Enough rows and cells to overflow on any screen, so both scroll.
+const LIST_ROWS: u32 = 60;
+const GRID_CELLS: u32 = 400;
+
+/// The toolkit and its page.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct GalleryPlugin {
+    /// Opens a modal over the page.
+    pub modal: bool,
+}
+
+impl Plugin for GalleryPlugin {
+    fn build(&self, app: &mut App) {
+        super::plugin(app);
+        app.add_systems(Startup, spawn_page.after(super::toast::spawn_toast_stack));
+        if self.modal {
+            app.add_systems(Startup, open_modal);
+        }
+    }
+}
+
+fn column() -> impl Bundle {
+    Node {
+        flex_direction: FlexDirection::Column,
+        flex_grow: 1.0,
+        flex_basis: px(0),
+        min_width: px(0),
+        row_gap: px(theme::SPACE_M),
+        ..default()
+    }
+}
+
+fn open_modal(mut commands: Commands, fonts: Res<UiFonts>) {
+    commands.spawn(modal(
+        &fonts,
+        ModalSpec {
+            title: "Abandon this run?".to_owned(),
+            body:
+                "You keep XP and loot, and lose the clear chest, the clear bonuses and the invite."
+                    .to_owned(),
+            confirm: "Abandon".to_owned(),
+            cancel: Some("Keep going".to_owned()),
+        },
+    ));
+}
+
+fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWriter<ShowToast>) {
+    toasts.write(ShowToast::info("Saved."));
+    toasts.write(ShowToast::warning("Autosave failed: the disk is full.").persistent());
+
+    let fonts = fonts.as_ref();
+    commands
+        .spawn((
+            TabGroup::default(),
+            Node {
+                width: percent(100),
+                height: percent(100),
+                column_gap: px(theme::SPACE_M),
+                padding: UiRect::all(px(theme::SPACE_M)),
+                ..default()
+            },
+            BackgroundColor(theme::SLOT),
+        ))
+        .with_children(|page| {
+            page.spawn(column()).with_children(|left| {
+                left.spawn(panel(fonts, "Buttons, tabs, bars", true))
+                    .with_children(|panel| {
+                        panel.spawn(panel_body()).with_children(|body| {
+                            body.spawn(tabs(
+                                fonts,
+                                &["Guild", "Hero", "Bank", "Recruits", "History", "Settings"],
+                                true,
+                            ));
+                            body.spawn(wrap_row()).with_children(|row| {
+                                row.spawn(button(fonts, "Start"));
+                                row.spawn((button(fonts, "Disabled"), Disabled));
+                                for icon in ["INV_Sword_04", "Spell_Fire_FlameBolt"] {
+                                    row.spawn(icon_button(IconRef(icon.to_owned())));
+                                }
+                            });
+                            for (kind, fraction, label) in [
+                                (BarKind::Health, 0.8, "HP 800 / 1000"),
+                                (BarKind::Mana, 0.55, "Mana 550 / 1000"),
+                                (BarKind::Rage, 0.3, "Rage 30 / 100"),
+                                (BarKind::Energy, 0.9, "Energy 90 / 100"),
+                                (BarKind::Atb, 0.4, ""),
+                                (BarKind::Cast, 0.7, "Fireball"),
+                                (BarKind::Xp, 0.15, "XP 15%"),
+                            ] {
+                                let label = (!label.is_empty()).then(|| label.to_owned());
+                                body.spawn(bar(fonts, kind, fraction, label));
+                            }
+                        });
+                    });
+                left.spawn(panel(fonts, "Colours, with words", false))
+                    .with_children(|panel| {
+                        panel.spawn(panel_body()).with_children(|body| {
+                            body.spawn(wrap_row()).with_children(|row| {
+                                for quality in [
+                                    Quality::Poor,
+                                    Quality::Common,
+                                    Quality::Uncommon,
+                                    Quality::Rare,
+                                    Quality::Epic,
+                                ] {
+                                    row.spawn(theme::text(
+                                        fonts,
+                                        theme::quality_label(quality),
+                                        theme::FONT_BODY,
+                                        theme::quality_colour(quality),
+                                    ));
+                                }
+                            });
+                            body.spawn(wrap_row()).with_children(|row| {
+                                for class in CLASSES {
+                                    row.spawn(theme::text(
+                                        fonts,
+                                        class.trim_start_matches("class:"),
+                                        theme::FONT_SMALL,
+                                        theme::class_colour(class),
+                                    ));
+                                }
+                            });
+                            body.spawn(wrap_row()).with_children(|row| {
+                                for (school, name) in [
+                                    (School::Physical, "Physical"),
+                                    (School::Holy, "Holy"),
+                                    (School::Fire, "Fire"),
+                                    (School::Nature, "Nature"),
+                                    (School::Frost, "Frost"),
+                                    (School::Shadow, "Shadow"),
+                                    (School::Arcane, "Arcane"),
+                                ] {
+                                    row.spawn(theme::text(
+                                        fonts,
+                                        name,
+                                        theme::FONT_SMALL,
+                                        theme::school_colour(school),
+                                    ));
+                                }
+                            });
+                        });
+                    });
+            });
+
+            page.spawn(column()).with_children(|middle| {
+                middle
+                    .spawn(panel(fonts, "List", false))
+                    .with_children(|panel| {
+                        panel.spawn(panel_body()).with_children(|body| {
+                            body.spawn(list()).with_children(|list| {
+                                for row in 0..LIST_ROWS {
+                                    list.spawn(list_row(fonts, format!("Row {}", row + 1)));
+                                }
+                            });
+                        });
+                    });
+                middle
+                    .spawn(panel(fonts, "Grid", false))
+                    .with_children(|panel| {
+                        panel.spawn(panel_body()).with_children(|body| {
+                            body.spawn(grid()).with_children(|grid| {
+                                for cell in 0..GRID_CELLS {
+                                    let class = CLASSES[cell as usize % CLASSES.len()];
+                                    grid.spawn(portrait(
+                                        PortraitSource::Class {
+                                            class: class.to_owned(),
+                                            race: "race:human".to_owned(),
+                                        },
+                                        theme::ICON,
+                                    ));
+                                }
+                            });
+                        });
+                    });
+            });
+
+            page.spawn(column()).with_children(|right| {
+                right
+                    .spawn(panel(fonts, "Card", false))
+                    .with_children(|panel| {
+                        panel.spawn(panel_body()).with_children(|body| {
+                            body.spawn(card(
+                                fonts,
+                                CardSpec {
+                                    image: Some(PortraitSource::Icon(IconRef(
+                                        "INV_Sword_04".to_owned(),
+                                    ))),
+                                    title: format!("Boon ({})", theme::rarity_label(Rarity::Rare)),
+                                    title_colour: theme::rarity_colour(Rarity::Rare),
+                                    subtitle: "Pick one".to_owned(),
+                                    body: "Your party deals more damage for the rest of the run."
+                                        .to_owned(),
+                                },
+                            ))
+                            .with_children(|card| {
+                                card.spawn(card_footer()).with_children(|footer| {
+                                    footer.spawn(button(fonts, "Take"));
+                                    footer.spawn(button(fonts, "Skip"));
+                                });
+                            });
+                        });
+                    });
+            });
+        });
+}

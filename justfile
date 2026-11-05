@@ -281,6 +281,17 @@ size:
 dev *args:
     XDG_RUNTIME_DIR="$({{xdg_runtime}})" cargo run -p idle-app -- --content content/base {{args}}
 
+# [PRES-061] Every widget, at both sizes and both ends of the UI scale. No window: an adapter is
+# enough, llvmpipe on WSL. Saved under target/gallery/.
+gallery:
+    mkdir -p target/gallery
+    cargo build -p idle-app --example toolkit_gallery
+    target/debug/examples/toolkit_gallery --width 1280 --height 720 --scale 0.75 --shot target/gallery/1280x720-0.75.png
+    target/debug/examples/toolkit_gallery --width 1280 --height 720 --scale 1.5 --shot target/gallery/1280x720-1.5.png
+    target/debug/examples/toolkit_gallery --width 2560 --height 1440 --scale 0.75 --shot target/gallery/2560x1440-0.75.png
+    target/debug/examples/toolkit_gallery --width 2560 --height 1440 --scale 1.5 --shot target/gallery/2560x1440-1.5.png
+    target/debug/examples/toolkit_gallery --width 1280 --height 720 --scale 1.5 --modal --shot target/gallery/1280x720-1.5-modal.png
+
 web:
     @just _pending "Phase 4 (wasm build + serve web/)"
 

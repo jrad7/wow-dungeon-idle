@@ -14,7 +14,7 @@ pub enum RendererChoice {
 }
 
 impl RendererChoice {
-    fn parse(value: &str) -> Result<Self, ConfigError> {
+    pub fn parse(value: &str) -> Result<Self, ConfigError> {
         match value {
             "stub" => Ok(Self::Stub),
             "wenilla" => Ok(Self::Wenilla),

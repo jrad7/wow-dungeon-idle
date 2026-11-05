@@ -43,6 +43,7 @@ pub mod screens;
 pub mod script;
 pub mod session;
 pub mod states;
+pub mod ui;
 
 use std::time::Duration;
 
@@ -69,11 +70,16 @@ fn window() -> Window {
 
 /// The renderer `config` picks, with the plugins it needs, and why it is not the one asked for if
 /// it cannot be (`[PRES-014]`).
-fn install_renderer(app: &mut App, config: &AppConfig) -> (Box<dyn Renderer>, Option<String>) {
+pub fn install_renderer(app: &mut App, config: &AppConfig) -> (Box<dyn Renderer>, Option<String>) {
     let (choice, refused) = config.pick_renderer();
     #[cfg(feature = "renderer-wenilla")]
     if choice == RendererChoice::Wenilla {
         let renderer = idle_render_wenilla::install(app, config.data.clone(), window());
+        // Spec 10 §3.8: Friz Quadrata when there is a client to read it from.
+        if let Some(font) = idle_render_wenilla::client_font(app.world().resource::<AssetServer>())
+        {
+            app.insert_resource(ui::ClientFont(font));
+        }
         return (Box::new(renderer), refused);
     }
     #[cfg(not(feature = "renderer-wenilla"))]
@@ -152,6 +158,7 @@ impl Plugin for GamePlugin {
             app.insert_resource(ActiveRenderer(renderer));
         }
         states::plugin(app, say);
+        ui::plugin(app);
         screens::plugin(app);
 
         let has_game = || {
