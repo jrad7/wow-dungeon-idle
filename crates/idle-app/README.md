@@ -18,6 +18,10 @@ for the event player that moves between them, and a script to drive it. The rest
 | `session` | `Session`, the one door to the sim. Its `Game` is private (`[PRES-050]`) |
 | `player` | Holds the timeline to the states and turns events into state changes. Task 4.2.2 adds the dispatch |
 | `player::pacing` | The sim's budget, the lead, seq spreading, beats, catch-up, speed (spec 10 §3.4). No Bevy |
+| `player::frames` | `Frames`: `snapshot().combat` as of the tick on screen (`[PRES-023]`). Task 4.3.3 draws it |
+| `player::skip` | `Control`: the pause and the skip |
+| `player::controls` | `Space`, `1–4`, the skip button and the *Paused* label |
+| `choice_ui` | `Run::Choice`'s overlay. Task 4.5.1 gives each `ChoiceKind` its cards |
 | `render` | The renderer resource, the one reader of its events (`Rendered`, `AssetFailures`), and the run's interior (`[PRES-003]`). Task 4.3.1 builds the scene here |
 | `diagnostics` | The `F3` panel (`[PRES-080]`): `Report` and its text, *Copy diagnostics* |
 | `clipboard` | Text to the system's clipboard, with no new crate. A headless run holds it instead |
@@ -91,8 +95,36 @@ out of dispatch, and `{ "expect_dispatched": [...] }` fails a script if any went
 shown, since the snapshot leads the screen and unit ids restart each fight. `idle-headless play` keeps its
 own text for now (spec 10 §7 Q2).
 
-The ticker is the one thing on the run's screen so far, 12 lines at the foot, with a `WalkProgress` replacing
+The ticker is the main thing on the run's screen so far, 12 lines at the foot, with a `WalkProgress` replacing
 the one before it there, and resource, threat and full-bar lines left off. `--ticker FILE` writes every line, and `just smoke` leaves `target/smoke-ticker.txt`.
+
+## Skip, pause and choices
+
+**Skip** (the button, `4`, or `Settings.skip_combat` at each `CombatStarted`) lets events out at once, with
+the sim ticking in step when the queue runs out, up to the next `CombatEnded` or `RunFinished` and on to the
+end of that tick, as a fight's restore and raises follow its `CombatEnded`. Nothing is dropped: each event goes
+through dispatch, one state change a frame, and the lead never passes `MAX_LEAD`. A toast says how it went.
+Pressed on the walk it takes the rest of the walk and the next fight, as spec 10 §3.4 says "the next", and a
+choice on the way ends it.
+
+`Frames` keeps the sim's `CombatView` for each tick the screen has not reached, so what is shown is
+`snapshot().combat` for that tick, by construction, whether skipped or not. `status` on each unit is its pose.
+`Pacer::frame_tick` says which tick: a bar must not move before its hit shows, so a tick counts from its first
+event, or the clock if it has none. `player::skip`'s tests hold every frame of a whole run to a separate run
+of the sim. That is one `CombatView` a sim tick in a fight, 10 to 40 a second, not one a frame (`[PRES-100]`).
+
+**Pause** (`Space`) stops the sim and the timeline in `Run::Walk` and `Run::Combat`, and is no sim state. `1`,
+`2` and `3` are the three speeds, through `SetSpeed`. A modal has the keyboard to itself, and none of these mean
+anything in `Run::Choice`, `Run::Summary` or `Run::Loading`.
+
+**`Run::Choice`** holds the sim and the player while the rest of the app runs, so a scene must not be scoped to
+`RunState::Walk` or `Combat`, or the overlay would end it: `DespawnOnExit(AppState::Run)`. The overlay is a title
+and a button per option for now, with the arrows and `Enter`. `Esc` cannot close it, as the sim waits for an
+answer, so it steps aside to show the scene, and `Esc` brings it back. With auto-pick on, the sim gets the
+tick that answers (`[SIM-002]`), and nothing is drawn for a choice already answered.
+
+**A refused command** is a toast with the error's own text (`[PRES-111]`). `{ "expect_refused": ... }` and
+`{ "expect_toast": "..." }` show it in `just smoke`; any other refusal still fails a script.
 
 ## Running it
 
@@ -121,6 +153,7 @@ unless `--headless` or `--renderer stub`. Asking for wenilla in a build without 
   `Continue` reuses the save in memory until task 4.6.1.
 - A person cannot drive the screens: they are still lines of text, and the toolkit reaches them in task
   4.3.3 and section 4.5.
-- `Tooltip` is task 4.5.4 and `FloatingText` task 4.3.4. Toasts for refused commands are task 4.2.3.
+- `Tooltip` is task 4.5.4 and `FloatingText` task 4.3.4.
+- Nothing draws `Frames` until task 4.3.3, and no model takes a pose from it until task 4.3.2.
 - The UI scale slider: `UiScale` is honoured and `theme::clamp_ui_scale` has its range, and the Settings
   screen sets it in section 4.5.

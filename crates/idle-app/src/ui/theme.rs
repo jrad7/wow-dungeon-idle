@@ -100,6 +100,8 @@ pub const DIAGNOSTICS_REFRESH_SECS: f32 = 0.25;
 pub const SCROLL_LINE: f32 = 24.0;
 
 // Stacking.
+/// `Run::Choice`, under any modal.
+pub const Z_OVERLAY: i32 = 90;
 pub const Z_MODAL: i32 = 100;
 /// Over a modal, as it has to work in every state (`[PRES-080]`).
 pub const Z_DIAGNOSTICS: i32 = 500;

@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use bevy::prelude::*;
 use idle_content::ContentDb;
+use idle_sim::snapshot::CombatView;
 use idle_sim::state::Speed;
 use idle_sim::{Choice, Command, CommandError, Event, Game, Phase, Snapshot, Tick};
 
@@ -20,6 +21,10 @@ pub struct Session {
     game: Game,
     /// The player reads this every frame, so it does not take a snapshot to ask (`[PRES-100]`).
     speed: Speed,
+    /// So is this, for every `CombatStarted` (`Settings.skip_combat`).
+    skip_combat: bool,
+    /// And this, for a frame in `Run::Choice` (`[SIM-002]`).
+    auto_pick: bool,
     /// Good until the sim says something changed. `None` is stale.
     view: Option<Snapshot>,
     view_builds: u64,
@@ -28,8 +33,11 @@ pub struct Session {
 impl Session {
     pub fn new(content: Arc<ContentDb>, seed: u64) -> Self {
         let game = Game::new(content, seed);
+        let settings = game.snapshot().settings;
         Self {
-            speed: game.snapshot().settings.speed,
+            speed: settings.speed,
+            skip_combat: settings.skip_combat,
+            auto_pick: settings.auto_pick,
             game,
             view: None,
             view_builds: 0,
@@ -38,11 +46,17 @@ impl Session {
 
     /// The caller shows the error (`[PRES-111]`). Never unwrap it.
     pub fn apply(&mut self, command: Command) -> Result<(), CommandError> {
-        let sets_speed = matches!(command, Command::SetSpeed { .. });
+        let sets = matches!(
+            command,
+            Command::SetSpeed { .. } | Command::SetSkipCombat { .. } | Command::SetAutoPick { .. }
+        );
         self.view = None;
         self.game.apply(command)?;
-        if sets_speed {
-            self.speed = self.game.snapshot().settings.speed;
+        if sets {
+            let settings = self.game.snapshot().settings;
+            self.speed = settings.speed;
+            self.skip_combat = settings.skip_combat;
+            self.auto_pick = settings.auto_pick;
         }
         Ok(())
     }
@@ -75,6 +89,21 @@ impl Session {
 
     pub fn speed(&self) -> Speed {
         self.speed
+    }
+
+    pub fn skip_combat(&self) -> bool {
+        self.skip_combat
+    }
+
+    /// Whether the next tick answers a pending choice by policy, not holding for the player
+    /// (`[SIM-002]`).
+    pub fn auto_pick_pending(&self) -> bool {
+        self.auto_pick && self.game.pending_choice().is_some()
+    }
+
+    /// `snapshot().combat` without the rest, for the player's one per tick (`[PRES-023]`).
+    pub(crate) fn combat_view(&self) -> Option<CombatView> {
+        self.game.combat_view()
     }
 
     /// Builds every view, so not for every frame (`[SIM-054]`, `[PRES-100]`). A system that reads

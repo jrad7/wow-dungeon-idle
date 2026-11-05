@@ -13,6 +13,7 @@ use crate::player::{Coverage, Dispatch, Player};
 use crate::screens::{CommandFailures, Intent};
 use crate::session::Session;
 use crate::states::{AppState, RunState, Stage, StateTrace};
+use crate::ui::Toast;
 
 /// `scripts/smoke.json`: through every state but `FatalError`.
 pub const SMOKE: &str = include_str!("../scripts/smoke.json");
@@ -32,8 +33,14 @@ pub enum Step {
     },
     QuitToMenu,
     DismissReport,
+    /// What the skip button does.
+    Skip,
     /// A sim command.
     Command(Command),
+    /// A sim command that must be refused. The script goes on, where any other refusal fails it.
+    ExpectRefused(Command),
+    /// Wait for a toast saying this to be on screen (`[PRES-111]`).
+    ExpectToast(String),
     /// Fail unless each of these has been entered.
     ExpectVisited(Vec<Stage>),
     /// What `F3` does.
@@ -106,6 +113,8 @@ pub struct ScriptRunner {
     script: Script,
     next: usize,
     frames: u32,
+    /// How many refusals the script asked for, which do not fail it.
+    refusals_expected: usize,
     /// Why it failed, if it has. The app then exits with an error.
     pub failure: Option<String>,
 }
@@ -116,6 +125,7 @@ impl ScriptRunner {
             script,
             next: 0,
             frames: 0,
+            refusals_expected: 0,
             failure: None,
         }
     }
@@ -147,6 +157,8 @@ pub(crate) fn run_script(
     player: Res<Player>,
     dispatch: Res<Dispatch>,
     ticker: Res<Ticker>,
+    toasts: Query<&Children, With<Toast>>,
+    texts: Query<&Text>,
     mut toggles: MessageWriter<ToggleDiagnostics>,
     mut intents: MessageWriter<Intent>,
     mut exit: MessageWriter<AppExit>,
@@ -155,7 +167,7 @@ pub(crate) fn run_script(
         return;
     }
     runner.frames += 1;
-    let failure = if let Some(refused) = failures.0.first() {
+    let failure = if let Some(refused) = failures.0.get(runner.refusals_expected) {
         Some(format!("the sim refused a command: {refused}"))
     } else if runner.frames > runner.script.frame_limit {
         Some(format!(
@@ -199,7 +211,23 @@ pub(crate) fn run_script(
             Step::Continue { away } => Some(Intent::Continue { away }),
             Step::QuitToMenu => Some(Intent::QuitToMenu),
             Step::DismissReport => Some(Intent::DismissReport),
+            Step::Skip => Some(Intent::Skip),
             Step::Command(command) => Some(Intent::Issue(command)),
+            Step::ExpectRefused(command) => {
+                runner.refusals_expected += 1;
+                Some(Intent::Issue(command))
+            }
+            Step::ExpectToast(wanted) => {
+                let shown = toasts
+                    .iter()
+                    .flatten()
+                    .filter_map(|child| texts.get(*child).ok())
+                    .any(|text| text.0.contains(&wanted));
+                if !shown {
+                    return;
+                }
+                None
+            }
             Step::ExpectVisited(stages) => {
                 let missing: Vec<_> = stages.iter().filter(|s| !trace.0.contains(s)).collect();
                 if !missing.is_empty() {

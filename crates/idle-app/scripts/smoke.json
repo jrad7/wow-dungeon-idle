@@ -25,6 +25,8 @@
     { "await": "offline_report" },
     "dismiss_report",
     { "await": "hub" },
+    { "expect_refused": "AcknowledgeSummary" },
+    { "expect_toast": "is not valid in phase" },
     {
       "command": {
         "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] }
@@ -33,6 +35,7 @@
     { "await": "run_loading" },
     { "await": "run_walk" },
     { "await": "run_combat" },
+    "skip",
     { "await": "run_summary" },
     { "command": "AcknowledgeSummary" },
     { "await": "hub" },

@@ -227,6 +227,12 @@ impl Game {
         snapshot::build(&self.content, &self.state)
     }
 
+    /// `Snapshot.combat` without building the other views, for a reader that keeps one per tick
+    /// (`[PRES-023]`).
+    pub fn combat_view(&self) -> Option<snapshot::CombatView> {
+        snapshot::current_combat(&self.content, &self.state)
+    }
+
     /// The screen the game is on (`Snapshot.phase` without building views).
     pub fn phase(&self) -> Phase {
         self.state.phase()

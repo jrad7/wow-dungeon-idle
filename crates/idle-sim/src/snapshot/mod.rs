@@ -362,15 +362,10 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
         gold_copper: r.gold_copper,
         kills: r.kills,
     });
-    let combat = state
-        .run
-        .as_ref()
-        .and_then(|r| r.combat.as_ref())
-        .filter(|c| c.result.is_none())
-        .map(|c| {
-            let party = run.as_ref().map_or(&[][..], |r| &r.party);
-            combat_view(content, c, party)
-        });
+    let combat = fight_on(state).map(|c| {
+        let party = run.as_ref().map_or(&[][..], |r| &r.party);
+        combat_view(content, c, party)
+    });
     Snapshot {
         tick: state.tick,
         phase: state.phase(),
@@ -429,6 +424,26 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
                 .collect(),
         },
     }
+}
+
+/// The fight a [`CombatView`] describes, if one is going on.
+fn fight_on(state: &GameState) -> Option<&Combat> {
+    state
+        .run
+        .as_ref()
+        .and_then(|r| r.combat.as_ref())
+        .filter(|c| c.result.is_none())
+}
+
+/// [`Snapshot::combat`] alone, for a reader that wants it every tick (`[PRES-023]`).
+pub(crate) fn current_combat(content: &ContentDb, state: &GameState) -> Option<CombatView> {
+    let combat = fight_on(state)?;
+    let party = state
+        .run
+        .as_ref()
+        .map(|r| crate::run::party_views(content, r))
+        .unwrap_or_default();
+    Some(combat_view(content, combat, &party))
 }
 
 fn combat_view(content: &ContentDb, combat: &Combat, party: &[PartyMemberView]) -> CombatView {

@@ -3,25 +3,31 @@
 //! The only consumer of `drain_events` (`docs/DEVELOPMENT.md` §3.2). [`pacing`] decides when the sim
 //! ticks and when each event is shown; this holds it to the app's states, and dispatches what comes out
 //! (`[PRES-020]`): [`Router::route`] for what moves a state, and [`ticker`] for what is shown. The scenes
-//! join them in section 4.3.
+//! join them in section 4.3. [`skip`] holds the pause and the skip, and [`controls`] what asks for them.
 
+pub mod controls;
 pub mod describe;
+pub mod frames;
 pub mod pacing;
+pub mod skip;
 pub mod ticker;
 
 use std::collections::{BTreeMap, VecDeque};
 
 use bevy::prelude::*;
 use describe::kind_name;
+use frames::Frames;
 use idle_content::ContentDb;
 use idle_content::common::School;
 use idle_content::id::AbilityId;
-use idle_sim::{Event, EventKind};
+use idle_sim::{Choice, Event, EventKind};
 use pacing::{Beat, Pacer, Released};
+use skip::{Control, Skip};
 use ticker::Ticker;
 
 use crate::session::{Content, Session};
 use crate::states::{AppState, RunState};
+use crate::ui::ShowToast;
 
 /// The pacing of the game in progress.
 #[derive(Resource, Debug, Default)]
@@ -256,6 +262,135 @@ pub struct Moves {
     router: Router,
     /// What `Run::Choice` goes back to (spec 10 §3.2).
     return_to: Option<RunState>,
+    /// The choice the overlay is for: the one on the timeline, as the sim may be past it by then.
+    open_choice: Option<Choice>,
+}
+
+impl Moves {
+    /// The choice `Run::Choice` is showing.
+    pub const fn open_choice(&self) -> Option<&Choice> {
+        self.open_choice.as_ref()
+    }
+}
+
+/// One frame's work on everything the player holds, with no Bevy, so a test can run the same code.
+pub(crate) struct Frame<'a> {
+    pub session: &'a mut Session,
+    pub pacer: &'a mut Pacer,
+    pub moves: &'a mut Moves,
+    pub dispatch: &'a mut Dispatch,
+    pub frames: &'a mut Frames,
+    pub control: &'a mut Control,
+    pub content: &'a ContentDb,
+}
+
+impl Frame<'_> {
+    /// What the sim has said since last asked. A tick with nothing to say still gets its frame, as bars
+    /// move with no event.
+    fn collect(&mut self) {
+        let now = self.session.now().0;
+        self.pacer.note_sim_tick(now);
+        let events = self.session.drain_events();
+        for event in &events {
+            self.dispatch.coverage.note_seen(&event.kind);
+        }
+        if self.frames.last_tick() != Some(now) || !events.is_empty() {
+            self.frames.record(now, self.session.combat_view());
+        }
+        let content = self.content;
+        self.pacer.push(events, |ability| beat_of(content, ability));
+    }
+
+    /// Advances by `dt_us` of real time. Hands back what a skip has to say, if it has landed.
+    pub fn advance(&mut self, app: AppState, run: Option<RunState>, dt_us: u64) -> Option<String> {
+        self.collect();
+        let result = self.step(app, run, dt_us);
+        self.frames.advance_to(self.pacer.frame_tick());
+        result
+    }
+
+    fn step(&mut self, app: AppState, run: Option<RunState>, dt_us: u64) -> Option<String> {
+        if self.control.skip() != Skip::Off && app == AppState::Run && may_tick(app, run) {
+            return self.run_skip();
+        }
+        if self.control.holds(run) {
+            return None;
+        }
+        let playback = Playback::of(app, run, self.pacer.is_fixed());
+        self.release(playback);
+        // `Run::Choice` holds the sim for the player, and auto-pick leaves no player to wait for: the
+        // policy answers on the next tick (`[SIM-002]`), and with no lead that tick is still to come.
+        if playback == Playback::AwaitAnswer && self.session.auto_pick_pending() {
+            self.session.tick();
+            self.collect();
+            self.release(playback);
+        }
+        if !self.moves.queue.is_empty() || !may_tick(app, run) {
+            return None;
+        }
+
+        let speed = self.session.speed();
+        self.pacer.earn(dt_us, speed);
+        while self.pacer.spend_tick() {
+            self.session.tick();
+            self.collect();
+        }
+        self.pacer.play(dt_us, speed);
+        self.release(playback);
+        None
+    }
+
+    /// Lets out what is due, up to the first that moves a state (`[PRES-020]`).
+    fn release(&mut self, playback: Playback) {
+        if !self.moves.queue.is_empty() {
+            return;
+        }
+        let pacer = &mut *self.pacer;
+        let mut next = move || -> Option<Released> {
+            match playback {
+                Playback::Paced => pacer.pop_due(),
+                Playback::AtOnce => pacer.pop_now(),
+                Playback::AwaitAnswer => pacer.pop_to_answer(),
+                Playback::Held => None,
+            }
+        };
+        while let Some(released) = next() {
+            if let Some(change) = dispatch_one(
+                released.event,
+                self.moves,
+                self.dispatch,
+                self.control,
+                self.session.skip_combat(),
+            ) {
+                self.moves.queue.push_back(change);
+                return;
+            }
+        }
+    }
+}
+
+/// One event, from the timeline to whatever reads it, and the state change it asks for.
+fn dispatch_one(
+    event: Event,
+    moves: &mut Moves,
+    dispatch: &mut Dispatch,
+    control: &mut Control,
+    skip_combat: bool,
+) -> Option<Move> {
+    let kind = &event.kind;
+    dispatch.coverage.note_dispatched(kind);
+    let change = moves.router.route(kind);
+    match (change, kind) {
+        (Some(Move::OpenChoice), EventKind::ChoiceRequested { choice }) => {
+            moves.open_choice = Some(choice.clone());
+        }
+        (Some(Move::CloseChoice), _) => moves.open_choice = None,
+        // `Settings.skip_combat` is the button pressed for every fight (spec 10 §3.4).
+        (Some(Move::To(RunState::Combat)), _) if skip_combat => control.arm_skip(),
+        _ => {}
+    }
+    dispatch.out.push(event);
+    change
 }
 
 #[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -268,61 +403,23 @@ pub(crate) fn advance_sim(
     mut player: ResMut<Player>,
     mut moves: ResMut<Moves>,
     mut dispatch: ResMut<Dispatch>,
+    mut frames: ResMut<Frames>,
+    mut control: ResMut<Control>,
+    mut toasts: MessageWriter<ShowToast>,
 ) {
-    let (session, pacer, moves) = (session.as_mut(), &mut player.0, moves.as_mut());
-    let dispatch = dispatch.as_mut();
-    let content = content.0.as_ref();
-    let collect = |session: &mut Session, pacer: &mut Pacer, coverage: &mut Coverage| {
-        pacer.note_sim_tick(session.now().0);
-        let events = session.drain_events();
-        for event in &events {
-            coverage.note_seen(&event.kind);
-        }
-        pacer.push(events, |ability| beat_of(content, ability));
-    };
-
-    collect(session, pacer, &mut dispatch.coverage);
-    let app = *app_state.get();
-    let run = run_state.map(|state| *state.get());
-    let playback = Playback::of(app, run, pacer.is_fixed());
-    release(pacer, moves, playback, dispatch);
-    if !moves.queue.is_empty() || !may_tick(app, run) {
-        return;
-    }
-
     let dt_us = u64::try_from(time.delta().as_micros()).unwrap_or(u64::MAX / 8);
-    let speed = session.speed();
-    pacer.earn(dt_us, speed);
-    while pacer.spend_tick() {
-        session.tick();
-        collect(session, pacer, &mut dispatch.coverage);
+    let result = Frame {
+        session: session.as_mut(),
+        pacer: &mut player.0,
+        moves: moves.as_mut(),
+        dispatch: dispatch.as_mut(),
+        frames: frames.as_mut(),
+        control: control.as_mut(),
+        content: content.0.as_ref(),
     }
-    pacer.play(dt_us, speed);
-    release(pacer, moves, playback, dispatch);
-}
-
-/// Lets out what is due, up to the first that moves a state, and dispatches it (`[PRES-020]`).
-fn release(pacer: &mut Pacer, moves: &mut Moves, playback: Playback, dispatch: &mut Dispatch) {
-    if !moves.queue.is_empty() {
-        return;
-    }
-    let next = |pacer: &mut Pacer| -> Option<Released> {
-        match playback {
-            Playback::Paced => pacer.pop_due(),
-            Playback::AtOnce => pacer.pop_now(),
-            Playback::AwaitAnswer => pacer.pop_to_answer(),
-            Playback::Held => None,
-        }
-    };
-    while let Some(released) = next(pacer) {
-        let kind = &released.event.kind;
-        dispatch.coverage.note_dispatched(kind);
-        let change = moves.router.route(kind);
-        dispatch.out.push(released.event);
-        if let Some(change) = change {
-            moves.queue.push_back(change);
-            return;
-        }
+    .advance(*app_state.get(), run_state.map(|state| *state.get()), dt_us);
+    if let Some(result) = result {
+        toasts.write(ShowToast::info(result));
     }
 }
 
@@ -350,8 +447,9 @@ pub(crate) fn apply_moves(
 }
 
 /// `AppState::Run` ended, so the next run starts clean. The timeline stays: the hub plays what is left.
-pub(crate) fn forget_run(mut moves: ResMut<Moves>) {
+pub(crate) fn forget_run(mut moves: ResMut<Moves>, mut control: ResMut<Control>) {
     *moves = Moves::default();
+    *control = Control::default();
 }
 
 /// Back at the menu, whatever comes next may be another game.
@@ -360,13 +458,23 @@ pub(crate) fn forget_game(
     mut player: ResMut<Player>,
     mut dispatch: ResMut<Dispatch>,
     mut ticker: ResMut<Ticker>,
+    mut frames: ResMut<Frames>,
+    mut control: ResMut<Control>,
 ) {
     *moves = Moves::default();
+    *control = Control::default();
+    frames.clear();
     for event in player.0.waiting() {
         dispatch.coverage.note_forgotten(&event.kind);
     }
     player.0.clear();
     ticker.forget_game();
+}
+
+/// For a test's own run of the sim, to hold the player's against, as only this file drains events.
+#[cfg(test)]
+pub(crate) fn drain_for_test(session: &mut Session) -> Vec<Event> {
+    session.drain_events()
 }
 
 #[cfg(test)]
@@ -424,6 +532,25 @@ mod tests {
         let mut router = Router::default();
         assert_eq!(router.route(&withdrawn()), None);
         assert_eq!(router, Router::default());
+    }
+
+    // [PRES-002] A choice taken back closes the overlay as an answer does (spec 10 §3.4).
+    #[test]
+    fn a_withdrawn_choice_closes_the_overlay() {
+        let mut router = Router {
+            in_run: true,
+            ..Router::default()
+        };
+        let choice = Choice {
+            id: ChoiceId(1),
+            kind: idle_content::common::ChoiceKind::BoonPick,
+            options: Vec::new(),
+            context: None,
+        };
+        let asked = EventKind::ChoiceRequested { choice };
+        assert_eq!(router.route(&asked), Some(Move::OpenChoice));
+        assert_eq!(router.route(&withdrawn()), Some(Move::CloseChoice));
+        assert_eq!(router.route(&withdrawn()), None, "it closes once");
     }
 
     // [PRES-020] The counter catches an event that went in and did not come out, and a game's forgotten

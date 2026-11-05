@@ -128,6 +128,8 @@ pub struct Pacer {
     hold_us: u64,
     /// How long until the last beat queued has played out.
     tail_us: u64,
+    /// The tick of the last event let out.
+    last_released_tick: u64,
 }
 
 const fn factor(speed: Speed) -> u64 {
@@ -177,6 +179,21 @@ impl Pacer {
     /// The tick on screen.
     pub const fn presented_tick(&self) -> u64 {
         self.presented_tick
+    }
+
+    /// The tick whose state the frames show (`[PRES-023]`). The clock can reach a tick while a beat
+    /// before it still holds, and a bar must not move before its hit shows, so a tick counts from the
+    /// moment its first event is out, or from the clock if it has none.
+    pub fn frame_tick(&self) -> u64 {
+        self.queue.front().map_or(self.presented_tick, |front| {
+            let before = front.event.tick.0.saturating_sub(1);
+            self.presented_tick.min(before.max(self.last_released_tick))
+        })
+    }
+
+    /// The tick of the next event waiting.
+    pub fn next_tick(&self) -> Option<u64> {
+        self.queue.front().map(|front| front.event.tick.0)
     }
 
     /// How far the sim is ahead of the screen.
@@ -365,6 +382,7 @@ impl Pacer {
 
     fn release(&mut self, catchup: Catchup) -> Option<Released> {
         let entry = self.queue.pop_front()?;
+        self.last_released_tick = entry.event.tick.0;
         let padding_us = catchup.padding_us(entry.padding_us);
         self.hold_us = padding_us;
         self.tail_us = self.tail_us.saturating_sub(entry.padding_us - padding_us);
@@ -386,6 +404,7 @@ impl Pacer {
             return None;
         };
         self.presented_tick = self.presented_tick.max(entry.event.tick.0);
+        self.last_released_tick = entry.event.tick.0;
         self.into_tick_us = 0;
         Some(Released {
             event: entry.event,
@@ -445,6 +464,32 @@ mod tests {
 
     fn melee(_: &str) -> Beat {
         Beat::Melee
+    }
+
+    // [PRES-023] While a beat holds, the frames wait at the tick before the next hit, though the clock
+    // has reached it, and they move with its first event.
+    #[test]
+    fn the_frames_wait_for_the_hit_that_changes_them() {
+        let mut pacer = Pacer::new(None);
+        pacer.push(
+            vec![at(1, 0, swing(1)), at(3, 0, swing(2)), at(3, 1, threat())],
+            melee,
+        );
+        pacer.note_sim_tick(3);
+        pacer.play(100 * 1000, Speed::X1);
+        pacer.play(100 * 1000, Speed::X1);
+        assert!(pacer.pop_due().is_some(), "the first swing");
+        assert_eq!(pacer.frame_tick(), 1);
+        pacer.play(300 * 1000, Speed::X1);
+        assert!(
+            pacer.pop_due().is_none(),
+            "held by the first swing's padding"
+        );
+        assert_eq!(pacer.presented_tick(), 3, "the clock is there");
+        assert_eq!(pacer.frame_tick(), 2, "the frames are not");
+        pacer.play(800 * 1000, Speed::X1);
+        assert!(pacer.pop_due().is_some(), "the second swing");
+        assert_eq!(pacer.frame_tick(), 3, "out with its first event");
     }
 
     /// What a run looks like to the pacer: `stream(tick)` is what the sim emits on a tick.

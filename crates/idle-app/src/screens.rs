@@ -8,7 +8,7 @@ use idle_sim::{Command, Phase};
 use crate::config::AppConfig;
 use crate::session::{Content, Session};
 use crate::states::{AppState, RunState};
-use crate::ui::{UiFonts, theme};
+use crate::ui::{ShowToast, UiFonts, theme};
 
 /// What a placeholder screen's button would say.
 #[derive(Message, Clone, Debug, PartialEq)]
@@ -21,6 +21,10 @@ pub enum Intent {
     QuitToMenu,
     /// `OfflineReport`: on to `Hub`.
     DismissReport,
+    /// The run: on to the fight's end (`[PRES-023]`).
+    Skip,
+    /// The run: stop or start the sim and the timeline (`[PRES-062]`).
+    TogglePause,
     /// A command for the sim, from any state with a game.
     Issue(Command),
 }
@@ -29,7 +33,7 @@ pub enum Intent {
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
 pub struct FatalReason(pub String);
 
-/// Commands the sim refused. Task 4.2.3 turns each into a toast (`[PRES-111]`).
+/// Commands the sim refused, each already shown as a toast (`[PRES-111]`). A script reads these.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
 pub struct CommandFailures(pub Vec<String>);
 
@@ -210,12 +214,14 @@ pub(crate) fn apply_commands(
     mut intents: MessageReader<Intent>,
     mut session: ResMut<Session>,
     mut failures: ResMut<CommandFailures>,
+    mut toasts: MessageWriter<ShowToast>,
 ) {
     for intent in intents.read() {
         if let Intent::Issue(command) = intent
             && let Err(error) = session.apply(command.clone())
         {
             failures.0.push(format!("{:?}: {error}", command.kind()));
+            toasts.write(ShowToast::warning(error.to_string()));
         }
     }
 }

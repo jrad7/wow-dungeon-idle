@@ -36,6 +36,7 @@
 //! refuse a call to it. `tests/sim_fence.rs` refuses it in this crate's source, and [`Session`]
 //! keeps the `Game` private besides.
 
+pub mod choice_ui;
 pub mod clipboard;
 pub mod config;
 pub mod diagnostics;
@@ -56,6 +57,9 @@ use idle_render_stub::StubRenderer;
 
 use clipboard::Clipboard;
 pub use config::{AppConfig, ConfigError, RendererChoice};
+use player::controls;
+use player::frames::Frames;
+use player::skip::Control;
 use player::ticker::{self, Ticker};
 use player::{Dispatch, Moves, Player};
 use render::{ActiveRenderer, AssetFailures, Rendered, RunInterior};
@@ -162,6 +166,8 @@ impl Plugin for GamePlugin {
             .insert_resource(Player(pacer))
             .init_resource::<Moves>()
             .init_resource::<Dispatch>()
+            .init_resource::<Frames>()
+            .init_resource::<Control>()
             .init_resource::<Ticker>()
             .init_resource::<CommandFailures>()
             .init_resource::<RunInterior>()
@@ -188,7 +194,12 @@ impl Plugin for GamePlugin {
         };
         app.add_systems(OnEnter(AppState::Boot), screens::boot)
             .add_systems(OnEnter(AppState::MainMenu), player::forget_game)
-            .add_systems(OnEnter(AppState::Run), ticker::spawn_ticker)
+            .add_systems(
+                OnEnter(AppState::Run),
+                (ticker::spawn_ticker, controls::spawn_controls),
+            )
+            .add_systems(OnEnter(RunState::Choice), choice_ui::open_overlay)
+            .add_systems(OnExit(RunState::Choice), choice_ui::close_overlay)
             .add_systems(OnEnter(RunState::Loading), render::load_interior)
             .add_systems(
                 OnExit(AppState::Run),
@@ -204,6 +215,15 @@ impl Plugin for GamePlugin {
                 Update,
                 (
                     (
+                        controls::read_keys,
+                        controls::read_skip_button,
+                        controls::show_controls,
+                        choice_ui::read_answers,
+                        choice_ui::read_escape.run_if(in_state(RunState::Choice)),
+                    )
+                        .run_if(in_state(AppState::Run)),
+                    (
+                        controls::apply_controls.run_if(in_state(AppState::Run)),
                         screens::main_menu.run_if(in_state(AppState::MainMenu)),
                         screens::hero_creation.run_if(in_state(AppState::HeroCreation)),
                         screens::hub.run_if(in_state(AppState::Hub)),
@@ -227,6 +247,7 @@ impl Plugin for GamePlugin {
                     Update,
                     script::run_script
                         .after(diagnostics::DiagnosticsSet)
+                        .before(controls::apply_controls)
                         .before(screens::apply_commands),
                 );
         }
