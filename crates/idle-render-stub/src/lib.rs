@@ -1,10 +1,9 @@
-//! The renderer port drawn with Bevy primitives and no client data: a floor, capsules,
-//! tweens, letter tiles and nameplates. The game must run end to end on this
+//! The renderer port drawn with Bevy primitives and no client data: a floor and walls, capsules,
+//! tweens, coloured balls and rings, letter tiles and nameplates. The game must run end to end on this
 //! (`[ARCH-031]`), and a second implementation keeps the port from taking wenilla's shape
 //! (ADR-0006, Phase 3 D2).
 //!
-//! Implements spec 01 §4.4 and spec 10 §3.3. Phase 3 task 3.1.3 builds the minimal version;
-//! the README lists what `[PRES-011]` still asks for.
+//! Implements spec 01 §4.4 and spec 10 §3.3.
 //! Tags: ARCH-031, PRES-010, PRES-011, PRES-013.
 //!
 //! # Use
@@ -32,5 +31,6 @@ mod scene;
 pub use idle_render::tile::TILE_SIZE;
 pub use port::StubRenderer;
 pub use scene::{
-    FloorMarker, Nameplate, StubImages, StubModel, StubPlugin, class_colour, headless_plugins,
+    AuraRing, FloorMarker, Nameplate, SpellBolt, StubImages, StubModel, StubPlugin, WallMarker,
+    class_colour, headless_plugins,
 };

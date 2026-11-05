@@ -15,9 +15,9 @@ use bevy::transform::TransformSystems;
 use bevy::ui::UiSystems;
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
-use idle_render::{CameraBlend, CameraPose, ImageHandle, InteriorHandle, ModelHandle};
+use idle_render::{CameraBlend, CameraPose, FxHandle, ImageHandle, InteriorHandle, ModelHandle};
 
-use crate::motion::{FloorArea, ModelMotion};
+use crate::motion::{Flight, FloorArea, ModelMotion, PlateBox, stack_plates};
 use crate::port::{Request, SharedHandle, lock};
 use idle_render::tile::{TILE_SIZE, letter_tile};
 
@@ -26,10 +26,23 @@ const CAPSULE_RADIUS: f32 = 0.4;
 const CAPSULE_LENGTH: f32 = 1.0;
 const BODY_CENTRE_UP: f32 = CAPSULE_RADIUS + CAPSULE_LENGTH / 2.0;
 const NAMEPLATE_UP: f32 = 2.1;
-const NAMEPLATE_WIDTH_PX: f32 = 160.0;
 const NAMEPLATE_FONT_PX: f32 = 14.0;
 
+/// A spell visual's ball, and an aura's ring: its width as a share of the radius, the radius under
+/// a model's first aura, how much wider each further one is so that all of them show, and how far off
+/// the floor it floats so that the floor does not draw through it.
+const BOLT_RADIUS: f32 = 0.25;
+const AURA_BAND: f32 = 0.15;
+const AURA_RADIUS: f32 = 0.8;
+const AURA_RADIUS_STEP: f32 = 0.25;
+const AURA_UP: f32 = 0.05;
+/// A visual's colour is its tile's, which is chosen to sit behind a letter, brighter.
+const VISUAL_BRIGHTNESS: f32 = 1.5;
+
 const FLOOR_RGB: [f32; 3] = [0.22, 0.22, 0.25];
+/// The walls ignore the light, which leaves a wall facing away from it black, like the clear colour.
+/// Two shades, so that a corner shows.
+const WALL_RGB: [[f32; 3]; 2] = [[0.34, 0.31, 0.28], [0.26, 0.24, 0.22]];
 const CLEAR_RGB: [f32; 3] = [0.05, 0.05, 0.07];
 
 /// Dimmer than Bevy's default, which washes the class colours out.
@@ -100,6 +113,24 @@ pub struct Nameplate(pub ModelHandle);
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FloorMarker(pub InteriorHandle);
 
+/// One of an interior's four walls, by its place in `FloorArea::walls`.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WallMarker {
+    pub interior: InteriorHandle,
+    pub side: usize,
+}
+
+/// A spell visual in flight.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SpellBolt(pub FxHandle);
+
+/// An aura's ring on the ground.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AuraRing {
+    pub fx: FxHandle,
+    pub model: ModelHandle,
+}
+
 /// Bevy's image for each [`ImageHandle`] the port has given out, for the UI to draw.
 #[derive(Resource, Debug, Default)]
 pub struct StubImages(BTreeMap<ImageHandle, Handle<Image>>);
@@ -135,7 +166,9 @@ impl Plugin for StubPlugin {
                 (
                     report_adapter,
                     apply_requests,
+                    fly_bolts,
                     animate_models,
+                    place_rings,
                     place_floors,
                     place_camera,
                     place_nameplates,
@@ -158,6 +191,32 @@ struct Slot {
     motion: ModelMotion,
     /// The glow its material holds, so an unchanged one is not touched.
     glow: f32,
+    /// Whether the port last said to show it.
+    shown: bool,
+}
+
+/// A live interior's entities, to despawn together.
+struct InteriorSlot {
+    floor: Entity,
+    walls: [Entity; 4],
+}
+
+/// A spell visual in flight.
+struct BoltSlot {
+    entity: Entity,
+    flight: Flight,
+}
+
+/// An aura's ring, and the model it stays under.
+struct RingSlot {
+    entity: Entity,
+    model: ModelHandle,
+}
+
+/// Made once, and shared by every visual.
+struct VisualMeshes {
+    bolt: Handle<Mesh>,
+    ring: Handle<Mesh>,
 }
 
 /// What the systems keep between frames. Models are plain state here, not components, so
@@ -165,9 +224,37 @@ struct Slot {
 #[derive(Resource)]
 struct StubWorld {
     models: BTreeMap<ModelHandle, Slot>,
-    floors: BTreeMap<InteriorHandle, Entity>,
+    floors: BTreeMap<InteriorHandle, InteriorSlot>,
     floor: FloorArea,
     camera: CameraBlend,
+    bolts: BTreeMap<FxHandle, BoltSlot>,
+    rings: BTreeMap<FxHandle, RingSlot>,
+    visual_meshes: Option<VisualMeshes>,
+    /// One material per colour, since there are few colours and many casts.
+    visual_materials: BTreeMap<[u8; 3], Handle<StandardMaterial>>,
+}
+
+impl StubWorld {
+    fn visual_parts(
+        &mut self,
+        rgb: [u8; 3],
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+    ) -> (Handle<Mesh>, Handle<Mesh>, Handle<StandardMaterial>) {
+        let parts = self.visual_meshes.get_or_insert_with(|| VisualMeshes {
+            bolt: meshes.add(Sphere::new(BOLT_RADIUS)),
+            ring: meshes.add(Annulus::new(1.0 - AURA_BAND, 1.0)),
+        });
+        let (bolt, ring) = (parts.bolt.clone(), parts.ring.clone());
+        let material = self.visual_materials.entry(rgb).or_insert_with(|| {
+            materials.add(StandardMaterial {
+                base_color: visual_colour(rgb),
+                unlit: true,
+                ..default()
+            })
+        });
+        (bolt, ring, material.clone())
+    }
 }
 
 impl Default for StubWorld {
@@ -177,6 +264,10 @@ impl Default for StubWorld {
             floors: BTreeMap::new(),
             floor: FloorArea::default(),
             camera: CameraBlend::new(OPENING_CAMERA),
+            bolts: BTreeMap::new(),
+            rings: BTreeMap::new(),
+            visual_meshes: None,
+            visual_materials: BTreeMap::new(),
         }
     }
 }
@@ -194,6 +285,20 @@ fn model_rotation(yaw: f32, fall: f32) -> Quat {
 
 fn rgb([r, g, b]: [f32; 3]) -> Color {
     Color::srgb(r, g, b)
+}
+
+fn visual_colour(tile: [u8; 3]) -> Color {
+    rgb(tile.map(|channel| (f32::from(channel) / 255.0 * VISUAL_BRIGHTNESS).min(1.0)))
+}
+
+/// A ring's mesh lies in its local XY plane; this lays it on the floor, facing up.
+fn ring_rotation() -> Quat {
+    Quat::from_rotation_x(-FRAC_PI_2)
+}
+
+/// How wide a model's ring is, by how many of its auras come before it.
+fn ring_radius(before: usize) -> f32 {
+    AURA_RADIUS + AURA_RADIUS_STEP * before as f32
 }
 
 fn spawn_camera_and_light(mut commands: Commands, world: Res<StubWorld>) {
@@ -242,11 +347,32 @@ fn apply_requests(
                         Transform::default(),
                     ))
                     .id();
-                world.floors.insert(interior, floor);
+                let mesh = meshes.add(Cuboid::new(1.0, 1.0, 1.0));
+                let shades = WALL_RGB.map(|shade| {
+                    materials.add(StandardMaterial {
+                        base_color: rgb(shade),
+                        unlit: true,
+                        ..default()
+                    })
+                });
+                let walls = [0, 1, 2, 3].map(|side| {
+                    commands
+                        .spawn((
+                            WallMarker { interior, side },
+                            Mesh3d(mesh.clone()),
+                            MeshMaterial3d(shades[side / 2].clone()),
+                            Transform::default(),
+                        ))
+                        .id()
+                });
+                world.floors.insert(interior, InteriorSlot { floor, walls });
             }
             Request::UnloadInterior(interior) => {
-                if let Some(floor) = world.floors.remove(&interior) {
-                    commands.entity(floor).despawn();
+                if let Some(slot) = world.floors.remove(&interior) {
+                    commands.entity(slot.floor).despawn();
+                    for wall in slot.walls {
+                        commands.entity(wall).despawn();
+                    }
                 }
             }
             Request::SetFloor(floor) => world.floor = floor,
@@ -272,10 +398,9 @@ fn apply_requests(
                         Nameplate(model),
                         Text::new(nameplate),
                         TextFont::from_font_size(NAMEPLATE_FONT_PX),
-                        TextLayout::new_with_justify(Justify::Center),
+                        TextLayout::new(Justify::Center, LineBreak::NoWrap),
                         Node {
                             position_type: PositionType::Absolute,
-                            width: Val::Px(NAMEPLATE_WIDTH_PX),
                             ..default()
                         },
                         Visibility::Hidden,
@@ -289,6 +414,7 @@ fn apply_requests(
                         material,
                         motion: ModelMotion::new(pose),
                         glow: 0.0,
+                        shown: true,
                     },
                 );
             }
@@ -311,7 +437,8 @@ fn apply_requests(
                 }
             }
             Request::SetVisible { model, visible } => {
-                if let Some(slot) = world.models.get(&model) {
+                if let Some(slot) = world.models.get_mut(&model) {
+                    slot.shown = visible;
                     let shown = if visible {
                         Visibility::Visible
                     } else {
@@ -325,6 +452,13 @@ fn apply_requests(
                     commands.entity(slot.root).despawn();
                     commands.entity(slot.plate).despawn();
                 }
+                world.rings.retain(|_, ring| {
+                    let stays = ring.model != model;
+                    if !stays {
+                        commands.entity(ring.entity).despawn();
+                    }
+                    stays
+                });
             }
             Request::MakeTile { image, letter, rgb } => {
                 let pixels = letter_tile(letter, rgb);
@@ -341,8 +475,72 @@ fn apply_requests(
                 );
                 images.0.insert(image, image_assets.add(tile));
             }
+            Request::SpellVisual {
+                fx,
+                rgb,
+                from,
+                to,
+                secs,
+            } => {
+                let (mesh, _, material) = world.visual_parts(rgb, &mut meshes, &mut materials);
+                let entity = commands
+                    .spawn((
+                        SpellBolt(fx),
+                        Mesh3d(mesh),
+                        MeshMaterial3d(material),
+                        Transform::from_translation(to_bevy(from)),
+                    ))
+                    .id();
+                let flight = Flight::new(from, to, secs);
+                world.bolts.insert(fx, BoltSlot { entity, flight });
+            }
+            Request::AttachAura { fx, model, rgb } => {
+                let Some(feet) = world.models.get(&model).map(|slot| slot.motion.look().pos) else {
+                    continue;
+                };
+                let (_, mesh, material) = world.visual_parts(rgb, &mut meshes, &mut materials);
+                let entity = commands
+                    .spawn((
+                        AuraRing { fx, model },
+                        Mesh3d(mesh),
+                        MeshMaterial3d(material),
+                        Transform::from_translation(to_bevy(feet)),
+                    ))
+                    .id();
+                world.rings.insert(fx, RingSlot { entity, model });
+            }
+            Request::StopFx(fx) => {
+                if let Some(bolt) = world.bolts.remove(&fx) {
+                    commands.entity(bolt.entity).despawn();
+                }
+                if let Some(ring) = world.rings.remove(&fx) {
+                    commands.entity(ring.entity).despawn();
+                }
+            }
         }
     }
+}
+
+/// Moves each spell visual on, and ends the ones that have arrived.
+fn fly_bolts(
+    mut commands: Commands,
+    time: Res<Time>,
+    inbox: Res<Inbox>,
+    mut world: ResMut<StubWorld>,
+    mut bolts: Query<&mut Transform, With<SpellBolt>>,
+) {
+    world.bolts.retain(|fx, bolt| {
+        bolt.flight.tick(time.delta_secs());
+        if bolt.flight.arrived() {
+            commands.entity(bolt.entity).despawn();
+            lock(&inbox.0).live_fx.remove(fx);
+            return false;
+        }
+        if let Ok(mut transform) = bolts.get_mut(bolt.entity) {
+            transform.translation = to_bevy(bolt.flight.pos());
+        }
+        true
+    });
 }
 
 fn animate_models(
@@ -355,7 +553,7 @@ fn animate_models(
         slot.motion.tick(time.delta_secs());
         let look = slot.motion.look();
         if let Ok(mut transform) = roots.get_mut(slot.root) {
-            transform.translation = to_bevy(look.pos);
+            transform.translation = to_bevy(look.pos) + Vec3::Y * look.lift;
             transform.rotation = model_rotation(look.yaw, look.fall);
         }
         if look.glow != slot.glow {
@@ -368,12 +566,51 @@ fn animate_models(
     }
 }
 
-fn place_floors(world: Res<StubWorld>, mut floors: Query<&mut Transform, With<FloorMarker>>) {
+/// Keeps each ring flat on the floor under its model, wherever a tween has the model, and shown when
+/// the model is. A model's rings go from the inside out in the order they came.
+fn place_rings(
+    world: Res<StubWorld>,
+    mut rings: Query<(&mut Transform, &mut Visibility), With<AuraRing>>,
+) {
+    let mut before: BTreeMap<ModelHandle, usize> = BTreeMap::new();
+    for ring in world.rings.values() {
+        let Some(slot) = world.models.get(&ring.model) else {
+            continue;
+        };
+        let Ok((mut transform, mut visibility)) = rings.get_mut(ring.entity) else {
+            continue;
+        };
+        let count = before.entry(ring.model).or_default();
+        *transform = Transform {
+            translation: to_bevy(slot.motion.look().pos) + Vec3::Y * AURA_UP,
+            rotation: ring_rotation(),
+            scale: Vec3::splat(ring_radius(*count)),
+        };
+        *count += 1;
+        visibility.set_if_neq(if slot.shown {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
+    }
+}
+
+fn place_floors(
+    world: Res<StubWorld>,
+    mut floors: Query<&mut Transform, (With<FloorMarker>, Without<WallMarker>)>,
+    mut walls: Query<(&WallMarker, &mut Transform), Without<FloorMarker>>,
+) {
     let (centre, [along_x, along_y]) = world.floor.rect();
     for mut transform in &mut floors {
         transform.translation = to_bevy(centre);
         // Bevy's x is the port's y, and Bevy's z the port's x.
         transform.scale = Vec3::new(along_y, 1.0, along_x);
+    }
+    let boxes = world.floor.walls();
+    for (wall, mut transform) in &mut walls {
+        let place = boxes[wall.side];
+        transform.translation = to_bevy(place.centre);
+        transform.scale = to_bevy(place.size);
     }
 }
 
@@ -392,34 +629,55 @@ fn place_camera(
     }
 }
 
-type PlateParts = (&'static mut Node, &'static mut Visibility);
+type PlateParts = (
+    &'static mut Node,
+    &'static mut Visibility,
+    &'static ComputedNode,
+);
 
-/// Puts each name over its model. A name goes when its model does or when the model is
-/// off screen; with no window there is no viewport, so every name stays hidden.
+/// Puts each name over its model, moving it up if it would touch another. A name goes when its model
+/// does or when the model is off screen; with no window there is no viewport, so every name stays
+/// hidden. A name is also hidden until layout has measured it, which takes a frame. In a stable order,
+/// the models' own, so that a name does not jump between frames.
 fn place_nameplates(
     world: Res<StubWorld>,
+    ui_scale: Res<UiScale>,
     camera: Query<(&Camera, &GlobalTransform), With<Camera3d>>,
-    shown: Query<&Visibility, With<StubModel>>,
     mut plates: Query<PlateParts, (With<Nameplate>, Without<StubModel>)>,
 ) {
     let camera = camera.iter().next();
+    let mut wanted: Vec<(Entity, PlateBox)> = Vec::with_capacity(world.models.len());
     for slot in world.models.values() {
-        let Ok((mut node, mut visibility)) = plates.get_mut(slot.plate) else {
+        let Ok((_, mut visibility, computed)) = plates.get_mut(slot.plate) else {
             continue;
         };
-        let model_shown = shown.get(slot.root).is_ok_and(|v| *v != Visibility::Hidden);
         let over_head = to_bevy(slot.motion.look().pos) + Vec3::Y * NAMEPLATE_UP;
         let on_screen = camera
             .and_then(|(camera, transform)| camera.world_to_viewport(transform, over_head).ok());
-        match on_screen.filter(|_| model_shown) {
-            Some(at) => {
-                node.left = Val::Px(at.x - NAMEPLATE_WIDTH_PX / 2.0);
-                node.top = Val::Px(at.y);
-                visibility.set_if_neq(Visibility::Inherited);
-            }
+        // Layout's size is in physical pixels, the viewport's in logical pixels, and `Val::Px` in
+        // logical pixels before `UiScale`.
+        let size = computed.size() * computed.inverse_scale_factor();
+        match on_screen.filter(|_| slot.shown && size.x > 0.0) {
+            Some(at) => wanted.push((
+                slot.plate,
+                PlateBox {
+                    centre_x: at.x / ui_scale.0,
+                    bottom: at.y / ui_scale.0,
+                    width: size.x,
+                    height: size.y,
+                },
+            )),
             None => {
                 visibility.set_if_neq(Visibility::Hidden);
             }
+        }
+    }
+    let boxes: Vec<PlateBox> = wanted.iter().map(|(_, plate)| *plate).collect();
+    for ((entity, plate), top) in wanted.iter().zip(stack_plates(&boxes)) {
+        if let Ok((mut node, mut visibility, _)) = plates.get_mut(*entity) {
+            node.left = Val::Px(plate.centre_x - plate.width / 2.0);
+            node.top = Val::Px(top);
+            visibility.set_if_neq(Visibility::Inherited);
         }
     }
 }
@@ -457,6 +715,23 @@ mod tests {
             let front = model_rotation(yaw, 0.0) * Vec3::Z;
             assert!(near(head, -front), "yaw {yaw}");
         }
+    }
+
+    // [PRES-011] A ring lies flat, its face up, and a model's rings do not sit on each other.
+    #[test]
+    fn rings_lie_flat_and_apart() {
+        assert!(near(ring_rotation() * Vec3::Z, Vec3::Y));
+        let (first, second) = (ring_radius(0), ring_radius(1));
+        assert!(second * (1.0 - AURA_BAND) > first, "{first} {second}");
+    }
+
+    // [PRES-011] A visual's colour is its tile's, brighter, and never past full.
+    #[test]
+    fn a_visual_is_brighter_than_its_tile() {
+        let [r, g, b, _] = visual_colour([100, 100, 100]).to_srgba().to_f32_array();
+        assert!(r > 100.0 / 255.0 && r == g && g == b);
+        let [r, ..] = visual_colour([255, 0, 0]).to_srgba().to_f32_array();
+        assert_eq!(r, 1.0, "and never past full");
     }
 
     // [PRES-011] WoW's class colours, with grey for what it does not know.

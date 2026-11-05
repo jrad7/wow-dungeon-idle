@@ -1,5 +1,6 @@
-//! What a model, the camera and the floor are doing, with no Bevy in it, so the rules are
-//! tested without an `App`. Everything here is in the port's units: WoW yards and radians.
+//! What a model, a spell visual, the floor, its walls and the nameplates are doing, with no Bevy in
+//! it, so the rules are tested without an `App`. Everything here is in the port's units, WoW yards and
+//! radians, except the nameplates, which are in UI pixels.
 
 use std::f32::consts::TAU;
 
@@ -13,14 +14,32 @@ const FLINCH_YARDS: f32 = 0.3;
 const GLOW_SECS: f32 = 0.6;
 const FALL_SECS: f32 = 0.6;
 
+/// One step of the walk and of the run: how long, how high the body rises, and for the run how far it
+/// leans into it, as a share of a quarter turn.
+const WALK_STEP_SECS: f32 = 0.7;
+const WALK_STEP_YARDS: f32 = 0.1;
+const RUN_STEP_SECS: f32 = 0.4;
+const RUN_STEP_YARDS: f32 = 0.2;
+const RUN_LEAN: f32 = 0.12;
+
+/// The least time a spell visual is on screen, so that an instant one is still seen.
+const FLIGHT_MIN_SECS: f32 = 0.2;
+
 /// How much floor shows around everything it covers, and its size before it covers anything.
 const FLOOR_MARGIN: f32 = 20.0;
 
-/// `[PRES-011]`'s tween families. Stand, Walk, Run and any id outside the port's table draw as
-/// `Idle`.
+const WALL_HEIGHT: f32 = 10.0;
+const WALL_THICKNESS: f32 = 1.0;
+
+/// UI pixels left clear between two nameplates.
+const PLATE_GAP: f32 = 2.0;
+
+/// `[PRES-011]`'s tween families. Stand and any id outside the port's table draw as `Idle`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Family {
     Idle,
+    Walk,
+    Run,
     Lunge,
     Glow,
     Flinch,
@@ -45,6 +64,8 @@ impl Family {
             | AnimationId::CHANNEL_CAST_DIRECTED
             | AnimationId::CHANNEL_CAST_OMNI
             | AnimationId::BATTLE_ROAR => Self::Glow,
+            AnimationId::WALK => Self::Walk,
+            AnimationId::RUN => Self::Run,
             AnimationId::COMBAT_WOUND => Self::Flinch,
             AnimationId::DEATH => Self::Fall,
             AnimationId::RISE => Self::Rise,
@@ -55,6 +76,8 @@ impl Family {
     fn secs(self) -> f32 {
         match self {
             Self::Idle => 0.0,
+            Self::Walk => WALK_STEP_SECS,
+            Self::Run => RUN_STEP_SECS,
             Self::Lunge => LUNGE_SECS,
             Self::Glow => GLOW_SECS,
             Self::Flinch => FLINCH_SECS,
@@ -66,10 +89,12 @@ impl Family {
 /// How a model should look this frame.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct ModelLook {
-    /// Where its feet are, tween included.
+    /// The spot on the ground under it, tween included.
     pub(crate) pos: [f32; 3],
+    /// How far its feet are off that spot, in a step.
+    pub(crate) lift: f32,
     pub(crate) yaw: f32,
-    /// 0 upright, 1 flat on its back.
+    /// 0 upright, 1 flat on its back, below 0 leaning forward.
     pub(crate) fall: f32,
     /// 0 none, 1 full.
     pub(crate) glow: f32,
@@ -153,10 +178,16 @@ impl ModelMotion {
         let (sin, cos) = yaw.sin_cos();
         ModelLook {
             pos: [pos[0] + forward * cos, pos[1] + forward * sin, pos[2]],
+            lift: match family {
+                Family::Walk => WALK_STEP_YARDS * there_and_back,
+                Family::Run => RUN_STEP_YARDS * there_and_back,
+                _ => 0.0,
+            },
             yaw,
             fall: match family {
                 Family::Fall => t,
                 Family::Rise => 1.0 - t,
+                Family::Run => -RUN_LEAN,
                 _ => 0.0,
             },
             glow: if family == Family::Glow {
@@ -181,9 +212,55 @@ impl ModelMotion {
     }
 }
 
+/// A spell visual on its way from one place to another. It arrives after `secs`, or after
+/// [`FLIGHT_MIN_SECS`] if that is longer or `secs` is broken.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Flight {
+    from: [f32; 3],
+    to: [f32; 3],
+    secs: f32,
+    clock: f32,
+}
+
+impl Flight {
+    pub(crate) fn new(from: [f32; 3], to: [f32; 3], secs: f32) -> Self {
+        Self {
+            from,
+            to,
+            secs: if secs.is_finite() {
+                secs.max(FLIGHT_MIN_SECS)
+            } else {
+                FLIGHT_MIN_SECS
+            },
+            clock: 0.0,
+        }
+    }
+
+    pub(crate) fn tick(&mut self, dt: f32) {
+        if dt.is_finite() {
+            self.clock += dt.max(0.0);
+        }
+    }
+
+    pub(crate) fn pos(&self) -> [f32; 3] {
+        lerp3(self.from, self.to, (self.clock / self.secs).min(1.0))
+    }
+
+    pub(crate) fn arrived(&self) -> bool {
+        self.clock >= self.secs
+    }
+}
+
+/// A wall of the stub's interior, in the port's axes: its centre, then its size along each axis.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct WallBox {
+    pub(crate) centre: [f32; 3],
+    pub(crate) size: [f32; 3],
+}
+
 /// The stub's interior: a plane under everything placed so far, at the height of whatever
-/// was placed last, so it stays under the walk and under the staged units. It grows with
-/// the path, which is `[PRES-011]`'s "sized from the path bounds".
+/// was placed last, so it stays under the walk and under the staged units, with four walls around
+/// its edge. It grows with the path, which is `[PRES-011]`'s "sized from the path bounds".
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct FloorArea {
     /// `(min, max)` over x and y, once anything has been placed.
@@ -217,6 +294,64 @@ impl FloorArea {
             ],
         )
     }
+
+    /// The north, south, west and east walls, standing on the floor just outside its edge, and meeting
+    /// at the corners.
+    pub(crate) fn walls(&self) -> [WallBox; 4] {
+        let ([x, y, z], [along_x, along_y]) = self.rect();
+        let up = z + WALL_HEIGHT / 2.0;
+        let reach_x = (along_x + WALL_THICKNESS) / 2.0;
+        let reach_y = (along_y + WALL_THICKNESS) / 2.0;
+        let across_x = [WALL_THICKNESS, along_y + 2.0 * WALL_THICKNESS, WALL_HEIGHT];
+        let across_y = [along_x, WALL_THICKNESS, WALL_HEIGHT];
+        [
+            ([x + reach_x, y, up], across_x),
+            ([x - reach_x, y, up], across_x),
+            ([x, y + reach_y, up], across_y),
+            ([x, y - reach_y, up], across_y),
+        ]
+        .map(|(centre, size)| WallBox { centre, size })
+    }
+}
+
+/// Where a nameplate wants to be, in UI pixels with y down.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct PlateBox {
+    pub(crate) centre_x: f32,
+    pub(crate) bottom: f32,
+    pub(crate) width: f32,
+    pub(crate) height: f32,
+}
+
+/// The top edge of each plate, in the order given, so that no two touch. The first keeps its place,
+/// and each after it moves straight up until it clears those before it. The order is what keeps a
+/// plate from jumping between frames, so give them in a stable one.
+pub(crate) fn stack_plates(plates: &[PlateBox]) -> Vec<f32> {
+    let mut tops: Vec<f32> = Vec::with_capacity(plates.len());
+    for plate in plates {
+        let mut top = plate.bottom - plate.height;
+        // Each pass clears at least one earlier plate. The bound is for a point so near the camera's
+        // plane that its coordinate is too large for a plate's height to change it.
+        for _ in 0..=tops.len() {
+            let blocker = plates
+                .iter()
+                .zip(&tops)
+                .filter(|(other, other_top)| {
+                    let apart = (other.width + plate.width) / 2.0 + PLATE_GAP;
+                    (other.centre_x - plate.centre_x).abs() < apart
+                        && top < **other_top + other.height + PLATE_GAP
+                        && top + plate.height + PLATE_GAP > **other_top
+                })
+                .map(|(_, other_top)| *other_top)
+                .reduce(f32::min);
+            match blocker {
+                Some(other_top) => top = other_top - plate.height - PLATE_GAP,
+                None => break,
+            }
+        }
+        tops.push(top);
+    }
+    tops
 }
 
 fn lerp3(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3] {
@@ -344,14 +479,15 @@ mod tests {
         assert_eq!(motion.anim, AnimationId::STAND);
     }
 
-    // [PRES-011] Every row of the port's table has its family; only Stand, Walk and Run are still.
+    // [PRES-011] Every row of the port's table has its family; only Stand is still.
     #[test]
     fn the_port_table_draws_in_its_families() {
-        let still = [AnimationId::STAND, AnimationId::WALK, AnimationId::RUN];
         for (anim, name) in AnimationId::TABLE {
             let family = Family::of(anim);
             let wanted = match name {
-                _ if still.contains(&anim) => Family::Idle,
+                "Stand" => Family::Idle,
+                "Walk" => Family::Walk,
+                "Run" => Family::Run,
                 "Death" => Family::Fall,
                 "Rise" => Family::Rise,
                 "CombatWound" => Family::Flinch,
@@ -363,6 +499,178 @@ mod tests {
             };
             assert_eq!(family, wanted, "{name}");
         }
+    }
+
+    // [PRES-011] A step lifts the body and sets it down without moving the spot under it. The run
+    // goes faster and higher than the walk, and leans.
+    #[test]
+    fn walking_and_running_step_in_place() {
+        for (anim, secs, yards, fall) in [
+            (AnimationId::WALK, WALK_STEP_SECS, WALK_STEP_YARDS, 0.0),
+            (AnimationId::RUN, RUN_STEP_SECS, RUN_STEP_YARDS, -RUN_LEAN),
+        ] {
+            let mut motion = played(anim, true);
+            assert_eq!(motion.look().lift, 0.0);
+            motion.tick(secs / 2.0);
+            assert!(near(motion.look().lift, yards), "{anim:?}");
+            assert_eq!(motion.look().pos, AT.pos);
+            assert_eq!(motion.look().fall, fall);
+            motion.tick(secs * 3.0 / 2.0);
+            assert!(near(motion.look().lift, 0.0), "{anim:?}");
+            assert_eq!(motion.anim, anim, "a loop goes on");
+        }
+    }
+
+    // [PRES-011] A walk tween moves with the pose tween under it.
+    #[test]
+    fn a_step_rides_on_a_pose_tween() {
+        let mut motion = played(AnimationId::RUN, true);
+        motion.set_pose(
+            Pose {
+                pos: [20.0, 20.0, 30.0],
+                yaw: 0.0,
+            },
+            1.0,
+        );
+        motion.tick(0.5);
+        assert!(near(motion.look().pos[0], 15.0));
+    }
+
+    // [PRES-011] A spell visual goes from one end to the other in its time, and stays at the end.
+    #[test]
+    fn a_flight_arrives_on_time() {
+        let mut flight = Flight::new([0.0, 0.0, 0.0], [10.0, 0.0, 2.0], 1.0);
+        assert_eq!(flight.pos(), [0.0, 0.0, 0.0]);
+        flight.tick(0.5);
+        assert_eq!(flight.pos(), [5.0, 0.0, 1.0]);
+        assert!(!flight.arrived());
+        flight.tick(0.5);
+        assert!(flight.arrived());
+        flight.tick(5.0);
+        assert_eq!(flight.pos(), [10.0, 0.0, 2.0]);
+    }
+
+    // [PRES-013] No time, bad time or a bad frame still draws something and still ends.
+    #[test]
+    fn a_flight_with_no_time_is_still_seen() {
+        for secs in [0.0, -1.0, f32::NAN, f32::INFINITY] {
+            let mut flight = Flight::new([0.0; 3], [1.0; 3], secs);
+            flight.tick(f32::NAN);
+            assert!(!flight.arrived(), "{secs}");
+            flight.tick(FLIGHT_MIN_SECS);
+            assert!(flight.arrived(), "{secs}");
+        }
+    }
+
+    // [PRES-011] The walls stand on the floor, just outside its edge, all the way round.
+    #[test]
+    fn the_walls_stand_around_the_floor() {
+        let mut floor = FloorArea::default();
+        floor.cover([-100.0, 50.0, 0.0]);
+        floor.stand_on([-60.0, 10.0, 55.0]);
+        let ([x, y, z], [along_x, along_y]) = floor.rect();
+        let walls = floor.walls();
+        let [north, south, west, east] = walls;
+        for wall in walls {
+            assert!(near(wall.centre[2] - wall.size[2] / 2.0, z));
+            assert_eq!(wall.size[2], WALL_HEIGHT);
+        }
+        assert!(near(
+            north.centre[0] - north.size[0] / 2.0,
+            x + along_x / 2.0
+        ));
+        assert!(near(
+            south.centre[0] + south.size[0] / 2.0,
+            x - along_x / 2.0
+        ));
+        assert!(near(west.centre[1] - west.size[1] / 2.0, y + along_y / 2.0));
+        assert!(near(east.centre[1] + east.size[1] / 2.0, y - along_y / 2.0));
+        // The north and south walls run past the other two, so the corners are shut.
+        assert!(near(north.size[1], along_y + 2.0 * WALL_THICKNESS));
+        assert!(near(west.size[0], along_x));
+    }
+
+    // [PRES-011] Everything covered is inside the walls, however far it strayed.
+    #[test]
+    fn the_walls_enclose_what_was_covered() {
+        let mut floor = FloorArea::default();
+        let points = [[0.0, 0.0, 5.0], [300.0, -40.0, 5.0], [120.0, 90.0, 5.0]];
+        for point in points {
+            floor.cover(point);
+        }
+        let [north, south, west, east] = floor.walls();
+        for [x, y, _] in points {
+            assert!(x < north.centre[0] && x > south.centre[0]);
+            assert!(y < west.centre[1] && y > east.centre[1]);
+        }
+    }
+
+    fn plate(centre_x: f32, bottom: f32, width: f32) -> PlateBox {
+        PlateBox {
+            centre_x,
+            bottom,
+            width,
+            height: 16.0,
+        }
+    }
+
+    fn touching(a: &PlateBox, a_top: f32, b: &PlateBox, b_top: f32) -> bool {
+        (a.centre_x - b.centre_x).abs() < (a.width + b.width) / 2.0
+            && a_top < b_top + b.height
+            && b_top < a_top + a.height
+    }
+
+    // [PRES-011] Plates with room stay where they want to be.
+    #[test]
+    fn plates_with_room_stay_put() {
+        let plates = [plate(100.0, 200.0, 50.0), plate(200.0, 200.0, 50.0)];
+        assert_eq!(stack_plates(&plates), [184.0, 184.0]);
+    }
+
+    // [PRES-011] Long names 1.5 yards apart, the case that ran together: none touches another, and
+    // the first keeps its place.
+    #[test]
+    fn crowded_plates_stack_without_touching() {
+        let plates: Vec<PlateBox> = (0..11)
+            .map(|i| plate(100.0 + 30.0 * i as f32, 200.0 + (i % 3) as f32, 140.0))
+            .collect();
+        let tops = stack_plates(&plates);
+        assert_eq!(tops[0], plates[0].bottom - plates[0].height);
+        for i in 0..plates.len() {
+            for j in 0..i {
+                assert!(
+                    !touching(&plates[i], tops[i], &plates[j], tops[j]),
+                    "{i} and {j}: {tops:?}"
+                );
+            }
+            assert!(tops[i] <= plates[i].bottom - plates[i].height, "never down");
+        }
+    }
+
+    // [PRES-011] A plate does not stop in a gap too small for it.
+    #[test]
+    fn a_plate_skips_a_gap_too_small_for_it() {
+        let plates = [
+            plate(100.0, 200.0, 100.0),
+            plate(100.0, 170.0, 100.0),
+            plate(100.0, 200.0, 100.0),
+        ];
+        let tops = stack_plates(&plates);
+        // Between the first (top 184) and the second (bottom 170) there are 14 pixels, less than a
+        // plate, so the third goes above the second.
+        assert_eq!(tops[2], tops[1] - 16.0 - PLATE_GAP);
+    }
+
+    // The same plates give the same answer each frame, and broken ones do not hang: not a NaN, and
+    // not a coordinate too large for a plate's height to change it.
+    #[test]
+    fn stacking_is_stable_and_always_ends() {
+        let plates = [plate(0.0, 10.0, 90.0), plate(10.0, 10.0, 90.0)];
+        assert_eq!(stack_plates(&plates), stack_plates(&plates));
+        let nan = [plate(f32::NAN, 10.0, 90.0), plate(0.0, f32::NAN, 90.0)];
+        assert_eq!(stack_plates(&nan).len(), 2);
+        let huge = [plate(0.0, 1e30, 90.0), plate(0.0, 1e30, 90.0)];
+        assert_eq!(stack_plates(&huge).len(), 2);
     }
 
     // [PRES-013] A broken frame time moves nothing.

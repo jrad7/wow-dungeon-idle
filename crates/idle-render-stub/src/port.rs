@@ -56,6 +56,19 @@ pub(crate) enum Request {
         letter: char,
         rgb: [u8; 3],
     },
+    SpellVisual {
+        fx: FxHandle,
+        rgb: [u8; 3],
+        from: [f32; 3],
+        to: [f32; 3],
+        secs: f32,
+    },
+    AttachAura {
+        fx: FxHandle,
+        model: ModelHandle,
+        rgb: [u8; 3],
+    },
+    StopFx(FxHandle),
 }
 
 /// What the port and the plugin's systems both reach.
@@ -64,6 +77,9 @@ pub(crate) struct Shared {
     pub(crate) requests: Vec<Request>,
     /// The GPU adapter, from the plugin, once the renderer has one.
     pub(crate) adapter: String,
+    /// Every visual still running. The port adds them and the plugin takes out a spell visual
+    /// that has arrived, which only it can know.
+    pub(crate) live_fx: BTreeSet<FxHandle>,
 }
 
 pub(crate) type SharedHandle = Arc<Mutex<Shared>>;
@@ -83,8 +99,8 @@ pub struct StubRenderer {
     interiors: BTreeSet<InteriorHandle>,
     /// Where each live model is going: the end of any tween, with no animation applied.
     models: BTreeMap<ModelHandle, Pose>,
-    /// Live aura visuals. A spell visual draws nothing yet and is over as soon as it starts.
-    auras: BTreeSet<FxHandle>,
+    /// Live aura visuals and whom they are on, since a model takes its auras with it.
+    auras: BTreeMap<FxHandle, ModelHandle>,
     /// Images already made, by what they show.
     images: BTreeMap<String, ImageHandle>,
     floor: FloorArea,
@@ -121,10 +137,13 @@ impl StubRenderer {
 }
 
 impl WorldRenderer for StubRenderer {
-    /// Ready at once: there is nothing to load.
+    /// Ready at once: there is nothing to load. Its walls start again around whatever is placed in
+    /// it, not around the last interior's.
     fn load_interior(&mut self, _interior: &InteriorRef) -> InteriorHandle {
         let handle = InteriorHandle(self.next_handle());
         self.interiors.insert(handle);
+        self.floor = FloorArea::default();
+        self.request(Request::SetFloor(self.floor));
         self.request(Request::LoadInterior(handle));
         self.events.push(RenderEvent::InteriorReady(handle));
         handle
@@ -136,7 +155,10 @@ impl WorldRenderer for StubRenderer {
         }
     }
 
+    /// The floor covers the camera too, so no wall stands between it and the scene.
     fn set_camera(&mut self, pose: CameraPose, blend_secs: f32) {
+        self.floor.cover(pose.pos);
+        self.request(Request::SetFloor(self.floor));
         self.request(Request::SetCamera { pose, blend_secs });
     }
 
@@ -150,6 +172,7 @@ impl WorldRenderer for StubRenderer {
         for waypoint in path {
             self.floor.cover(waypoint.pos);
         }
+        self.floor.cover(pose.pos);
         self.floor.stand_on(point);
         self.request(Request::SetFloor(self.floor));
         self.request(Request::SetCamera {
@@ -215,7 +238,15 @@ impl ModelRenderer for StubRenderer {
 
     fn despawn(&mut self, h: ModelHandle) {
         if self.models.remove(&h).is_some() {
-            self.request(Request::Despawn(h));
+            let mut shared = lock(&self.shared);
+            self.auras.retain(|fx, on| {
+                let stays = *on != h;
+                if !stays {
+                    shared.live_fx.remove(fx);
+                }
+                stays
+            });
+            shared.requests.push(Request::Despawn(h));
         }
     }
 
@@ -243,29 +274,48 @@ impl ModelRenderer for StubRenderer {
 }
 
 impl FxRenderer for StubRenderer {
-    /// Draws nothing yet (the README's list for Phase 4). It has no lifetime to track, so
-    /// the handle is spent and `diagnostics` does not count it.
+    /// A ball in the visual's colour, from `from` to `to`, gone on arrival.
     fn spawn_spell_visual(
         &mut self,
-        _fx: &SpellVisualRef,
-        _from: [f32; 3],
-        _to: [f32; 3],
-        _secs: f32,
+        fx: &SpellVisualRef,
+        from: [f32; 3],
+        to: [f32; 3],
+        secs: f32,
     ) -> FxHandle {
-        FxHandle(self.next_handle())
+        let handle = FxHandle(self.next_handle());
+        lock(&self.shared).live_fx.insert(handle);
+        self.request(Request::SpellVisual {
+            fx: handle,
+            rgb: tile_colour(&fx.0),
+            from,
+            to,
+            secs,
+        });
+        handle
     }
 
-    /// Draws nothing yet (the README's list for Phase 4). Counted until `stop_fx`.
-    fn attach_aura_visual(&mut self, h: ModelHandle, _fx: &SpellVisualRef) -> FxHandle {
-        let fx = FxHandle(self.next_handle());
+    /// A ring on the ground in the visual's colour, under the model until `stop_fx` or the model
+    /// goes. On a stale model the handle is spent and nothing is drawn.
+    fn attach_aura_visual(&mut self, h: ModelHandle, fx: &SpellVisualRef) -> FxHandle {
+        let handle = FxHandle(self.next_handle());
         if self.models.contains_key(&h) {
-            self.auras.insert(fx);
+            self.auras.insert(handle, h);
+            lock(&self.shared).live_fx.insert(handle);
+            self.request(Request::AttachAura {
+                fx: handle,
+                model: h,
+                rgb: tile_colour(&fx.0),
+            });
         }
-        fx
+        handle
     }
 
     fn stop_fx(&mut self, h: FxHandle) {
         self.auras.remove(&h);
+        let mut shared = lock(&self.shared);
+        if shared.live_fx.remove(&h) {
+            shared.requests.push(Request::StopFx(h));
+        }
     }
 }
 
@@ -297,12 +347,13 @@ impl Renderer for StubRenderer {
     }
 
     fn diagnostics(&self) -> RenderDiagnostics {
+        let shared = lock(&self.shared);
         RenderDiagnostics {
-            adapter: lock(&self.shared).adapter.clone(),
+            adapter: shared.adapter.clone(),
             memory_bytes: None,
             interiors: self.interiors.len() as u32,
             models: self.models.len() as u32,
-            fx: self.auras.len() as u32,
+            fx: shared.live_fx.len() as u32,
             images: self.images.len() as u32,
             assets_failed: 0,
         }
@@ -493,7 +544,7 @@ mod tests {
         assert_eq!(letters, ['I', 'I', 'm']);
     }
 
-    // [PRES-011] An aura counts until it is stopped; a spell visual has no lifetime yet.
+    // [PRES-011] A visual counts until it is stopped or its model goes.
     #[test]
     fn diagnostics_count_what_is_live() {
         let mut renderer = StubRenderer::new();
@@ -501,15 +552,79 @@ mod tests {
         assert_eq!(renderer.diagnostics().memory_bytes, None);
         let fx = SpellVisualRef("fx:frost".to_owned());
         let model = renderer.spawn(&hero(), "Tank", AT);
-        renderer.spawn_spell_visual(&fx, [0.0; 3], [1.0; 3], 0.5);
+        let bolt = renderer.spawn_spell_visual(&fx, [0.0; 3], [1.0; 3], 0.5);
         let aura = renderer.attach_aura_visual(model, &fx);
-        assert_eq!(renderer.diagnostics().fx, 1);
+        assert_eq!(renderer.diagnostics().fx, 2);
         renderer.stop_fx(aura);
+        assert_eq!(renderer.diagnostics().fx, 1);
+        renderer.stop_fx(bolt);
         assert_eq!(renderer.diagnostics().fx, 0);
 
+        renderer.attach_aura_visual(model, &fx);
+        renderer.attach_aura_visual(model, &fx);
+        assert_eq!(renderer.diagnostics().fx, 2);
         renderer.despawn(model);
+        assert_eq!(renderer.diagnostics().fx, 0, "they went with the model");
+
+        drained(&renderer);
         renderer.attach_aura_visual(model, &fx);
         assert_eq!(renderer.diagnostics().fx, 0, "an aura on a stale model");
+        assert!(drained(&renderer).is_empty());
+    }
+
+    // [PRES-011] What the visuals are told reaches the plugin, in the visual's colour.
+    #[test]
+    fn visuals_queue_in_their_colour() {
+        let mut renderer = StubRenderer::new();
+        let fx = SpellVisualRef("fx:frost".to_owned());
+        let model = renderer.spawn(&hero(), "Tank", AT);
+        drained(&renderer);
+        let bolt = renderer.spawn_spell_visual(&fx, [1.0; 3], [2.0; 3], 0.5);
+        let aura = renderer.attach_aura_visual(model, &fx);
+        renderer.stop_fx(aura);
+        renderer.stop_fx(aura);
+        let rgb = tile_colour("fx:frost");
+        let requests = drained(&renderer);
+        assert!(matches!(
+            requests[0],
+            Request::SpellVisual { fx, rgb: colour, from: [1.0, 1.0, 1.0], to: [2.0, 2.0, 2.0], secs: 0.5 }
+                if fx == bolt && colour == rgb
+        ));
+        assert!(matches!(
+            requests[1],
+            Request::AttachAura { fx, model: on, rgb: colour }
+                if fx == aura && on == model && colour == rgb
+        ));
+        assert!(matches!(requests[2], Request::StopFx(fx) if fx == aura));
+        assert_eq!(requests.len(), 3, "the second stop was stale");
+    }
+
+    // [PRES-011] A new interior starts its floor and walls again.
+    #[test]
+    fn a_new_interior_starts_its_bounds_again() {
+        let mut renderer = StubRenderer::new();
+        let old = renderer.load_interior(&interior());
+        renderer.spawn(&hero(), "Tank", AT);
+        renderer.unload_interior(old);
+        renderer.load_interior(&interior());
+        assert_eq!(renderer.floor, FloorArea::default());
+    }
+
+    // [PRES-011] A camera past the path is still inside the walls.
+    #[test]
+    fn the_floor_covers_the_camera() {
+        let mut renderer = StubRenderer::new();
+        renderer.set_camera(
+            CameraPose {
+                pos: [-500.0, 0.0, 5.0],
+                look_at: [0.0; 3],
+                fov_deg: 60.0,
+            },
+            0.0,
+        );
+        renderer.spawn(&hero(), "Tank", AT);
+        let [_, south, ..] = renderer.floor.walls();
+        assert!(south.centre[0] < -500.0);
     }
 
     // [PRES-013] An empty path leaves the camera and the floor alone (the port's rule).
