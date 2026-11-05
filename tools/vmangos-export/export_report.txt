@@ -7,6 +7,7 @@ Rows read, and at patch 10:
   item_display_info: 29604, 29604
   item_template: 20034, 17707
   reference_loot_template: 10231, 9976
+  spell_template: 35752, 22381
 Items exported:
   creatures/deadmines.json: 23
   creatures/ragefire_chasm.json: 11
@@ -21,6 +22,7 @@ Items exported:
   spawns/ragefire_chasm.json: 132
   spawns/wailing_caverns.json: 319
 Left out or not mapped:
+  Ability with no spell: 12
   Classification differs from vmangos rank: 25
   Creature display data dropped: 24
   Creature pickpocket or skinning table skipped: 43
@@ -40,6 +42,19 @@ Left out or not mapped:
   Loot table pruned: 2
   Spawned, no kit, not exported: 9
 
+Ability with no spell (12):
+  ability:common.flee: A creature's flight is movement, not a cast.
+  ability:creature.fire_shield_burn: The burn of ability:creature.fire_shield's aura, which has the visual; no row of its own.
+  ability:creature.heavy_strike: Invented: no spell has this name, and it is a plain weapon blow.
+  ability:creature.mimic_gnash: Invented for the Mimic: no spell has this name, and it is a bite.
+  ability:creature.oggleflint_slash: Invented for Oggleflint: no spell has this name, and it is a plain weapon blow.
+  ability:creature.repair: Invented for the Goblin Craftsman: no spell has this name.
+  ability:creature.thorns_prick: The prick of ability:creature.thorns's aura, which has the visual; no row of its own.
+  ability:creature.venom_bite: Invented for the Deviate Dreadfang: no spell has this name.
+  ability:paladin.hand_of_reckoning: Not in 1.12.1: a paladin's taunt, invented so a protection paladin can tank (spec 05).
+  ability:paladin.holy_shield_burn: The burn of ability:paladin.holy_shield's aura, which has the visual; no row of its own.
+  ability:priest.devouring_plague_heal: The healing half of ability:priest.devouring_plague, one spell in the client.
+  ability:warlock.drain_life_heal: The healing half of ability:warlock.drain_life, one spell in the client.
 Classification differs from vmangos rank (25):
   creature:bazzalan (11519): rank 1, authored boss
   creature:captain_greenskin (647): rank 1, authored boss

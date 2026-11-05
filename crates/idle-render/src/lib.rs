@@ -129,6 +129,7 @@ impl AnimationId {
     pub const STAND: Self = Self(0);
     pub const DEATH: Self = Self(1);
     pub const WALK: Self = Self(4);
+    pub const RUN: Self = Self(5);
     pub const RISE: Self = Self(7);
     pub const COMBAT_WOUND: Self = Self(9);
     pub const ATTACK_UNARMED: Self = Self(16);
@@ -141,14 +142,20 @@ impl AnimationId {
     pub const READY_SPELL_OMNI: Self = Self(52);
     pub const SPELL_CAST_DIRECTED: Self = Self(53);
     pub const SPELL_CAST_OMNI: Self = Self(54);
+    pub const BATTLE_ROAR: Self = Self(55);
+    pub const ATTACK_THROWN: Self = Self(107);
+    pub const CHANNEL_CAST_DIRECTED: Self = Self(124);
+    pub const CHANNEL_CAST_OMNI: Self = Self(125);
 
     /// Every id above, with the name `AnimationData.dbc` gives it. A renderer with its own
     /// animations covers these; a model with no clip for one plays Stand. The two `READY_SPELL` rows
-    /// are the loops a cast holds; the rest of the casts and attacks are one-shots.
-    pub const TABLE: [(Self, &'static str); 15] = [
+    /// are the loops a cast holds and the two `CHANNEL_CAST` rows the loops a channel holds; the rest
+    /// of the casts and attacks are one-shots.
+    pub const TABLE: [(Self, &'static str); 20] = [
         (Self::STAND, "Stand"),
         (Self::DEATH, "Death"),
         (Self::WALK, "Walk"),
+        (Self::RUN, "Run"),
         (Self::RISE, "Rise"),
         (Self::COMBAT_WOUND, "CombatWound"),
         (Self::ATTACK_UNARMED, "AttackUnarmed"),
@@ -161,6 +168,10 @@ impl AnimationId {
         (Self::READY_SPELL_OMNI, "ReadySpellOmni"),
         (Self::SPELL_CAST_DIRECTED, "SpellCastDirected"),
         (Self::SPELL_CAST_OMNI, "SpellCastOmni"),
+        (Self::BATTLE_ROAR, "BattleRoar"),
+        (Self::ATTACK_THROWN, "AttackThrown"),
+        (Self::CHANNEL_CAST_DIRECTED, "ChannelCastDirected"),
+        (Self::CHANNEL_CAST_OMNI, "ChannelCastOmni"),
     ];
 }
 

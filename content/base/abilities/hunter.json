@@ -49,7 +49,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 3161
       }
     },
     {
@@ -78,7 +79,8 @@
         "utility"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 3239
       },
       "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]."
     },
@@ -120,7 +122,8 @@
         "ranged"
       ],
       "visual": {
-        "anim": "attack_ranged"
+        "anim": "attack_ranged",
+        "spell_visual": 3299
       },
       "notes": "Spec 05: arcane 50% SP + 60% AP, as two damage effects (one per scaling)."
     },
@@ -151,7 +154,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "attack_ranged"
+        "anim": "attack_ranged",
+        "spell_visual": 3179
       }
     },
     {
@@ -186,7 +190,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "attack_ranged"
+        "anim": "attack_ranged",
+        "spell_visual": 567
       }
     },
     {
@@ -220,7 +225,8 @@
         "ranged"
       ],
       "visual": {
-        "anim": "attack_ranged"
+        "anim": "attack_ranged",
+        "spell_visual": 3180
       }
     }
   ]

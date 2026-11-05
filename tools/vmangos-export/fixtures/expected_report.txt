@@ -7,6 +7,7 @@ Rows read, and at patch 10:
   item_display_info: 10, 10
   item_template: 66, 64
   reference_loot_template: 81, 81
+  spell_template: 2, 1
 Items exported:
   creatures/deadmines.json: 1
   creatures/ragefire_chasm.json: 2

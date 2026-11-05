@@ -11,11 +11,13 @@
 //! - [`report`] lists what an export left out.
 //! - [`spawns`], [`creatures`], [`items`] and [`loot`] are export stages: they add their
 //!   files to the plan.
+//! - [`abilities`] holds the hand-written abilities to `spell_template`.
 //! - [`creature_stats`] is the creature stat conversion ([CONTENT-032]).
 //! - [`item_stats`] reads an item row's raw stats and equip spells (spec 08 §3.4).
 
 #![forbid(unsafe_code)]
 
+pub mod abilities;
 pub mod creature_stats;
 pub mod creatures;
 pub mod decimal;

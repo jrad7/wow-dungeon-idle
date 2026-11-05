@@ -54,7 +54,15 @@ Hand-authored inputs (ADR-0045, `[CONTENT-034]`):
 | `basic_attacks.json` | `{ "by_damage_school": { "0": "ability:creature.melee" } }`. A creature in a school with no row stops the export |
 | `equip_spell_stats.json` | `{ "by_spell": { "9395": { "notes": "...", "spell_power": 5 } } }`: what an on-equip spell adds to `raw`, any of `spell_power`, `healing`, `crit_bp`, `mp5`, `hp5`. `notes` is required, and an entry with no number is an error: leave a spell out to keep it in the report. Check an amount against the dump's `spell_template` (`SOURCE.md`): base points + 1, on the row with the highest `build` ≤ 5875 |
 | `extra_items.txt` | Items to export though no exported loot table may reach them (`[CONTENT-033]`): `<entry> <dungeon>` per line, `#` starts a comment. A malformed line, a repeated entry, an entry with no row at patch 10, or one a skip rule removes stops the export. The dungeon places the item, unless an earlier dungeon's loot table reaches it first. The gear pools of D3 are listed here under `ragefire_chasm`, since nothing else places them |
+| `ability_spells.json` | `{ "by_ability": { "ability:mage.fireball": { "spell": 133 }, "ability:creature.repair": { "notes": "..." } } }`: which client spell each hand-written ability is, or `notes` saying why it is none. `notes` beside a `spell` says why that one, where it is not the ability's own name. See below |
 | `item_tags.json` | `{ "by_item": { "2134": { "notes": "...", "tags": ["random_gear"] } } }`: tags merged into the exported item (ADR-0045). `notes` is required, and a row with no tag, or for an item the export does not write, is an error. It holds the reviewed `random_gear` pool; an item it names must also be reached by a table or listed in `extra_items.txt` |
+
+Hand-written abilities (spec 09 §6, `[ABIL-033]`): every run holds each `visual.spell_visual` in
+`<pack>/abilities/` to `spellVisual1` of the spell `ability_spells.json` names, on the row with the
+highest `build` at or below 5875, and stops on a mismatch, so `just export-check` fails too. An ability
+with no spell must show no visual, and its reason goes in the report's "Ability with no spell" list.
+A test sees a new ability with no row in `just check`, with no dump. `visual.anim` is not checked here;
+the owner-only `client_tables` test checks the names in `AnimationId::TABLE`.
 
 What a thing looks like (spec 09 §6): `ItemDef.display_id` is the row's, beside the icon
 it already picked. `CreatureDisplay.held` holds each item of the creature's

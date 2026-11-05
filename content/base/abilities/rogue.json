@@ -66,7 +66,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 253
       }
     },
     {
@@ -104,7 +105,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 671
       },
       "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]. Simplified per spec 05: 150% AP at 5 combo points, which it consumes."
     },
@@ -128,7 +130,8 @@
         "defensive"
       ],
       "visual": {
-        "anim": "battle_roar"
+        "anim": "battle_roar",
+        "spell_visual": 72
       }
     },
     {
@@ -154,7 +157,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "battle_roar"
+        "anim": "battle_roar",
+        "spell_visual": 254
       }
     },
     {
@@ -180,7 +184,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 90
       }
     },
     {
@@ -207,7 +212,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "battle_roar"
+        "anim": "battle_roar",
+        "spell_visual": 211
       }
     }
   ]

@@ -56,7 +56,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "battle_roar"
+        "anim": "battle_roar",
+        "spell_visual": 246
       }
     },
     {
@@ -94,7 +95,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 406
       }
     },
     {
@@ -116,7 +118,8 @@
         "taunt"
       ],
       "visual": {
-        "anim": "battle_roar"
+        "anim": "battle_roar",
+        "spell_visual": 34
       }
     },
     {
@@ -141,7 +144,10 @@
       "unlock_level": 10,
       "tags": [
         "defensive"
-      ]
+      ],
+      "visual": {
+        "spell_visual": 3442
+      }
     },
     {
       "id": "ability:warrior.revenge",
@@ -174,7 +180,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 342
       }
     },
     {
@@ -195,7 +202,10 @@
       "unlock_level": 20,
       "tags": [
         "defensive"
-      ]
+      ],
+      "visual": {
+        "spell_visual": 2758
+      }
     },
     {
       "id": "ability:warrior.heroic_strike",
@@ -228,7 +238,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 39
       },
       "notes": "Spec 05 lists level 1; moved to 2 so exactly one Fury kit ability unlocks at 1 [ABIL-040] (Battle Shout, shared with Protection, keeps level 1)."
     },
@@ -259,7 +270,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 372
       }
     },
     {
@@ -318,7 +330,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 219
       }
     },
     {
@@ -350,7 +363,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 250
       }
     }
   ]

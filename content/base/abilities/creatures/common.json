@@ -27,7 +27,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 39
       }
     },
     {
@@ -125,7 +126,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "attack_2h"
+        "anim": "attack_2h",
+        "spell_visual": 219
       },
       "notes": "The target plus the lowest-id other enemy (`side { max: 2 }`)."
     },
@@ -157,7 +159,10 @@
       "unlock_level": 1,
       "tags": [
         "dot"
-      ]
+      ],
+      "visual": {
+        "spell_visual": 19
+      }
     },
     {
       "id": "ability:creature.rend",
@@ -191,7 +196,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 372
       }
     },
     {
@@ -225,7 +231,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 842
       }
     },
     {
@@ -254,7 +261,8 @@
         "heal"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 58
       }
     },
     {
@@ -281,7 +289,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 87
       }
     },
     {
@@ -307,7 +316,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 736
       }
     },
     {
@@ -333,7 +343,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_unarmed"
+        "anim": "attack_unarmed",
+        "spell_visual": 714
       }
     },
     {
@@ -368,7 +379,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 13
       }
     }
   ]

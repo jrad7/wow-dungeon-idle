@@ -29,7 +29,10 @@
       "unlock_level": 1,
       "tags": [
         "dot"
-      ]
+      ],
+      "visual": {
+        "spell_visual": 2617
+      }
     },
     {
       "id": "ability:creature.acid_splash",
@@ -60,7 +63,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 712
       }
     },
     {
@@ -87,7 +91,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 87
       }
     },
     {
@@ -137,7 +142,10 @@
       "unlock_level": 1,
       "tags": [
         "buff"
-      ]
+      ],
+      "visual": {
+        "spell_visual": 201
+      }
     },
     {
       "id": "ability:creature.thorns_prick",
@@ -196,7 +204,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 842
       },
       "notes": "Spec 13 §5.3: Kresh's Tendon Rip lasts 200 ticks."
     },
@@ -230,7 +239,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 36
       },
       "notes": "Spec 13 §5.3: the primary target plus two more (`side { max: 3 }`)."
     },
@@ -266,7 +276,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 145
       }
     },
     {
@@ -301,7 +312,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 838
       },
       "notes": "Spec 13 §5.3: two targets, the picked one and the lowest-id other (`side { max: 2 }`)."
     },
@@ -330,7 +342,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 87
       }
     },
     {
@@ -360,7 +373,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 358
       }
     }
   ]

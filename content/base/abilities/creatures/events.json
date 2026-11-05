@@ -56,7 +56,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 5559
       }
     },
     {
@@ -85,7 +86,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 611
       }
     }
   ]

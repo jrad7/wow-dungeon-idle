@@ -219,6 +219,15 @@ CREATE TABLE `item_display_info` (
 -- worked examples. Fixture Bag's 999 has no row: a skipped item needs no icon.
 INSERT INTO `item_display_info` VALUES (13109,'INV_Wand_04'),(11946,'INV_Shoulder_05'),(28651,'INV_Shoulder_13'),(1,'INV_Misc_QuestionMark'),(220,'INV_Robe_02'),(222,'INV_Boots_01'),(224,''),(19610,'INV_Hammer_09'),(22805,'INV_Shield_21'),(24982,'INV_Bracer_07');
 
+CREATE TABLE `spell_template` (
+  `entry` smallint(5) unsigned NOT NULL DEFAULT '0',
+  `build` smallint(4) unsigned NOT NULL DEFAULT '5875',
+  `spellVisual1` int(4) unsigned NOT NULL DEFAULT '0'
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- Renew, with a row from a build after 1.12.1 that must not be read.
+INSERT INTO `spell_template` VALUES (139,4222,280),(139,6005,1);
+
 CREATE TABLE `creature_loot_template` (
   `entry` int(10) unsigned NOT NULL DEFAULT '0',
   `item` int(10) unsigned NOT NULL DEFAULT '0',

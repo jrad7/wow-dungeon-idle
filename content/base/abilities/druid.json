@@ -56,7 +56,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_unarmed"
+        "anim": "attack_unarmed",
+        "spell_visual": 3882
       }
     },
     {
@@ -81,7 +82,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 212
       },
       "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]. No cost (spec 05 lists none): all three Druid specs share it, and a Feral (rage) caster cannot pay a mana cost."
     },
@@ -104,7 +106,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 653
       },
       "notes": "Not in spec 05's Feral table: Feral shares the Druid base-stat table (no own armor curve), so the form supplies the tank armor and health."
     },
@@ -138,7 +141,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_unarmed"
+        "anim": "attack_unarmed",
+        "spell_visual": 166
       }
     },
     {
@@ -160,7 +164,8 @@
         "taunt"
       ],
       "visual": {
-        "anim": "battle_roar"
+        "anim": "battle_roar",
+        "spell_visual": 1563
       }
     },
     {
@@ -194,7 +199,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "attack_unarmed"
+        "anim": "attack_unarmed",
+        "spell_visual": 189
       }
     },
     {
@@ -217,7 +223,8 @@
         "defensive"
       ],
       "visual": {
-        "anim": "battle_roar"
+        "anim": "battle_roar",
+        "spell_visual": 249
       }
     },
     {
@@ -247,7 +254,8 @@
         "utility"
       ],
       "visual": {
-        "anim": "battle_roar"
+        "anim": "battle_roar",
+        "spell_visual": 249
       }
     },
     {
@@ -277,7 +285,8 @@
         "hot"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 32
       }
     },
     {
@@ -309,7 +318,8 @@
         "heal"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 58
       }
     },
     {
@@ -347,7 +357,8 @@
         "hot"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 58
       }
     },
     {
@@ -383,7 +394,8 @@
         "heal"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 3884
       },
       "notes": "Consumes the target's Rejuvenation; the gambit casts it only on a target that has one."
     },
@@ -418,7 +430,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 3860
       }
     },
     {
@@ -456,7 +469,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 1263
       }
     },
     {
@@ -489,7 +503,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 1264
       }
     },
     {
@@ -519,7 +534,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 7333
       }
     }
   ]

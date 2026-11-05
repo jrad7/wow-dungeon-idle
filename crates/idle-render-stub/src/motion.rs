@@ -16,7 +16,8 @@ const FALL_SECS: f32 = 0.6;
 /// How much floor shows around everything it covers, and its size before it covers anything.
 const FLOOR_MARGIN: f32 = 20.0;
 
-/// `[PRES-011]`'s tween families. Stand, Walk and any id outside the port's table draw as `Idle`.
+/// `[PRES-011]`'s tween families. Stand, Walk, Run and any id outside the port's table draw as
+/// `Idle`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Family {
     Idle,
@@ -35,11 +36,15 @@ impl Family {
             | AnimationId::ATTACK_2H
             | AnimationId::ATTACK_2HL
             | AnimationId::ATTACK_BOW
-            | AnimationId::ATTACK_RIFLE => Self::Lunge,
+            | AnimationId::ATTACK_RIFLE
+            | AnimationId::ATTACK_THROWN => Self::Lunge,
             AnimationId::READY_SPELL_DIRECTED
             | AnimationId::READY_SPELL_OMNI
             | AnimationId::SPELL_CAST_DIRECTED
-            | AnimationId::SPELL_CAST_OMNI => Self::Glow,
+            | AnimationId::SPELL_CAST_OMNI
+            | AnimationId::CHANNEL_CAST_DIRECTED
+            | AnimationId::CHANNEL_CAST_OMNI
+            | AnimationId::BATTLE_ROAR => Self::Glow,
             AnimationId::COMBAT_WOUND => Self::Flinch,
             AnimationId::DEATH => Self::Fall,
             AnimationId::RISE => Self::Rise,
@@ -339,10 +344,10 @@ mod tests {
         assert_eq!(motion.anim, AnimationId::STAND);
     }
 
-    // [PRES-011] Every row of the port's table has its family; only Stand and Walk are still.
+    // [PRES-011] Every row of the port's table has its family; only Stand, Walk and Run are still.
     #[test]
     fn the_port_table_draws_in_its_families() {
-        let still = [AnimationId::STAND, AnimationId::WALK];
+        let still = [AnimationId::STAND, AnimationId::WALK, AnimationId::RUN];
         for (anim, name) in AnimationId::TABLE {
             let family = Family::of(anim);
             let wanted = match name {
@@ -351,7 +356,9 @@ mod tests {
                 "Rise" => Family::Rise,
                 "CombatWound" => Family::Flinch,
                 _ if name.starts_with("Attack") => Family::Lunge,
-                _ if name.contains("Spell") => Family::Glow,
+                _ if name.contains("Spell") || name.contains("Channel") || name == "BattleRoar" => {
+                    Family::Glow
+                }
                 _ => panic!("{name} has no family"),
             };
             assert_eq!(family, wanted, "{name}");

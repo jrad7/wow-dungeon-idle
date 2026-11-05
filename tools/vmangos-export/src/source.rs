@@ -5,6 +5,9 @@
 /// Content patch of 1.12.1.
 pub const TARGET_PATCH: i64 = 10;
 
+/// The client build of 1.12.1, which is how `spell_template` versions its rows.
+pub const TARGET_BUILD: i64 = 5875;
+
 /// How a table's rows are versioned.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PatchFilter {
@@ -13,6 +16,9 @@ pub enum PatchFilter {
     /// Each `(key, patch)` row is the version added at that patch, so an entry's
     /// row is the one with the highest `patch` not above the target.
     HighestPatch { key: &'static str },
+    /// The same with `build` for `patch`: the row with the highest `build` not above
+    /// [`TARGET_BUILD`].
+    HighestBuild { key: &'static str },
     /// A row applies when `patch_min <= target <= patch_max`.
     PatchRange,
 }
@@ -23,8 +29,9 @@ pub struct TableSpec {
     pub filter: PatchFilter,
 }
 
-/// Every table the exporter reads. The reference-only tables of spec 09 §6 are
-/// for authors and are not here.
+/// Every table the exporter reads. `spell_template` writes nothing: it only checks the
+/// hand-written abilities. The other reference-only tables of spec 09 §6 are for authors
+/// and are not here.
 pub const TABLES: &[TableSpec] = &[
     TableSpec {
         name: "creature_template",
@@ -57,5 +64,9 @@ pub const TABLES: &[TableSpec] = &[
     TableSpec {
         name: "reference_loot_template",
         filter: PatchFilter::PatchRange,
+    },
+    TableSpec {
+        name: "spell_template",
+        filter: PatchFilter::HighestBuild { key: "entry" },
     },
 ];

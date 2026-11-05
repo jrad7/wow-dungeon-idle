@@ -36,6 +36,9 @@
       "tags": [
         "taunt"
       ],
+      "visual": {
+        "spell_visual": 34
+      },
       "notes": "Role-generic taunt used by trait:stalwart's gambit injection (spec 07 §4.3)."
     }
   ]

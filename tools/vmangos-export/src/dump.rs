@@ -10,7 +10,7 @@ use std::path::Path;
 use anyhow::{Context, Result, anyhow, bail, ensure};
 
 use crate::decimal;
-use crate::source::{PatchFilter, TARGET_PATCH, TableSpec};
+use crate::source::{PatchFilter, TARGET_BUILD, TARGET_PATCH, TableSpec};
 
 /// One value as the dump wrote it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -19,6 +19,9 @@ pub enum Value {
     Text(String),
     /// A plain decimal, kept as source text until a reader asks for an integer.
     Number(String),
+    /// A float with an exponent (`spell_template`'s `-1e17`). It parses so that a column nobody
+    /// reads cannot stop an export; no reader accepts it, since integers are all we take.
+    Scientific(String),
 }
 
 /// A table after the patch filter, with rows in dump order, except that
@@ -122,7 +125,7 @@ impl<'a> Row<'a> {
         match self.value(column)? {
             Value::Text(text) => Ok(Some(text)),
             Value::Null => Ok(None),
-            Value::Number(text) => {
+            Value::Number(text) | Value::Scientific(text) => {
                 bail!("`{}`.`{column}` is not a string: {text}", self.table.name)
             }
         }
@@ -222,6 +225,10 @@ fn check_filter_columns(table: &Table, filter: PatchFilter) -> Result<()> {
             table.column(key)?;
             table.column("patch")?;
         }
+        PatchFilter::HighestBuild { key } => {
+            table.column(key)?;
+            table.column("build")?;
+        }
         PatchFilter::PatchRange => {
             table.column("patch_min")?;
             table.column("patch_max")?;
@@ -230,8 +237,8 @@ fn check_filter_columns(table: &Table, filter: PatchFilter) -> Result<()> {
     Ok(())
 }
 
-/// [CONTENT-030]: a dump gives one result. Only [`PatchFilter::HighestPatch`]
-/// tables are independent of row order; the others keep the dump's.
+/// [CONTENT-030]: a dump gives one result. Only the highest-version tables are
+/// independent of row order; the others keep the dump's.
 fn apply_filter(table: &mut Table, filter: PatchFilter) -> Result<()> {
     let rows = std::mem::take(&mut table.rows);
     let mut kept = Vec::with_capacity(rows.len());
@@ -247,29 +254,43 @@ fn apply_filter(table: &mut Table, filter: PatchFilter) -> Result<()> {
             }
         }
         PatchFilter::HighestPatch { key } => {
-            let mut versions: BTreeMap<(i64, i64), Vec<Value>> = BTreeMap::new();
-            for row in rows {
-                let patch = table.int_at(&row, "patch")?;
-                if patch > TARGET_PATCH {
-                    continue;
-                }
-                let entry = table.int_at(&row, key)?;
-                ensure!(
-                    versions.insert((entry, patch), row).is_none(),
-                    "`{}` has two rows for ({entry}, {patch})",
-                    table.name
-                );
-            }
-            // Ascending, so each entry ends on its highest patch.
-            let mut best = BTreeMap::new();
-            for ((entry, _), row) in versions {
-                best.insert(entry, row);
-            }
-            kept.extend(best.into_values());
+            kept = highest_version(table, rows, key, "patch", TARGET_PATCH)?;
+        }
+        PatchFilter::HighestBuild { key } => {
+            kept = highest_version(table, rows, key, "build", TARGET_BUILD)?;
         }
     }
     table.rows = kept;
     Ok(())
+}
+
+/// Each `key`'s row with the highest `version` not above `target`, in `key` order.
+fn highest_version(
+    table: &Table,
+    rows: Vec<Vec<Value>>,
+    key: &str,
+    version: &str,
+    target: i64,
+) -> Result<Vec<Vec<Value>>> {
+    let mut versions: BTreeMap<(i64, i64), Vec<Value>> = BTreeMap::new();
+    for row in rows {
+        let at = table.int_at(&row, version)?;
+        if at > target {
+            continue;
+        }
+        let entry = table.int_at(&row, key)?;
+        ensure!(
+            versions.insert((entry, at), row).is_none(),
+            "`{}` has two rows for ({entry}, {at})",
+            table.name
+        );
+    }
+    // Ascending, so each entry ends on its highest version.
+    let mut best = BTreeMap::new();
+    for ((entry, _), row) in versions {
+        best.insert(entry, row);
+    }
+    Ok(best.into_values().collect())
 }
 
 /// Parses ` VALUES (...),(...);` into `table`.
@@ -351,7 +372,8 @@ impl<'a> Cursor<'a> {
         Ok(match &rest[..end] {
             "NULL" => Value::Null,
             token if decimal::is_plain(token) => Value::Number(token.to_owned()),
-            token => bail!("unquoted value {token:?} is neither NULL nor a plain decimal"),
+            token if decimal::is_scientific(token) => Value::Scientific(token.to_owned()),
+            token => bail!("unquoted value {token:?} is neither NULL nor a number"),
         })
     }
 
@@ -512,9 +534,31 @@ mod tests {
     }
 
     #[test]
-    fn an_unquoted_value_must_be_null_or_a_plain_decimal() {
-        for bad in ["(1,junk)", "(0xFF,'x')", "(1e5,'x')", "(,'x')", "(1, 'x')"] {
+    fn an_unquoted_value_must_be_null_or_a_number() {
+        for bad in [
+            "(1,junk)",
+            "(0xFF,'x')",
+            "(1e,'x')",
+            "(e5,'x')",
+            "(1e5e5,'x')",
+            "(,'x')",
+            "(1, 'x')",
+        ] {
             assert!(things(bad).is_err(), "{bad} should not parse");
+        }
+    }
+
+    // A float in a column nobody reads does not stop an export, and no reader takes one.
+    #[test]
+    fn a_float_with_an_exponent_parses_and_cannot_be_read() {
+        let dump = things("(-1e17,'x'),(2.5E+3,'y')").unwrap();
+        let table = dump.table("things").unwrap();
+        assert_eq!(table.len(), 2);
+        for row in table.rows() {
+            assert!(row.int("a").is_err());
+            assert!(row.scaled("a", 2).is_err());
+            assert!(row.number_text("a").is_err());
+            assert!(row.text("a").is_err());
         }
     }
 
@@ -537,6 +581,30 @@ mod tests {
             );
             assert!(Dump::parse(&text, &spec).is_err(), "{rows}");
         }
+    }
+
+    // [CONTENT-030] `spell_template`: the row 1.12.1's client has, in any order.
+    #[test]
+    fn highest_build_stops_at_the_clients_build() {
+        let spec = [TableSpec {
+            name: "things",
+            filter: PatchFilter::HighestBuild { key: "entry" },
+        }];
+        let kept = |rows: &str| {
+            let text = format!(
+                "CREATE TABLE `things` (\n  `entry` int,\n  `build` int\n) x;\n\
+                 INSERT INTO `things` VALUES {rows};\n"
+            );
+            let dump = Dump::parse(&text, &spec).unwrap();
+            let table = dump.table("things").unwrap();
+            table
+                .rows()
+                .map(|r| (r.int("entry").unwrap(), r.int("build").unwrap()))
+                .collect::<Vec<_>>()
+        };
+        let wanted = [(1, 5875), (2, 4222)];
+        assert_eq!(kept("(1,4222),(1,5875),(1,5876),(2,4222)"), wanted);
+        assert_eq!(kept("(2,4222),(1,5876),(1,5875),(1,4222)"), wanted);
     }
 
     // [CONTENT-030]

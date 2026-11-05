@@ -28,7 +28,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 516
       }
     },
     {
@@ -62,7 +63,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 17
       },
       "notes": "Spec 13 §6.2 `Frost Nova`-lite: freezes every party ATB bar for 20 ticks (`stunned` flag)."
     },
@@ -95,7 +97,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "attack_thrown"
+        "anim": "attack_thrown",
+        "spell_visual": 3819
       },
       "notes": "Spec 13 §6.2: the target plus the next enemy (`side { max: 2 }`)."
     },
@@ -159,7 +162,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 843
       }
     },
     {
@@ -188,7 +192,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 611
       }
     },
     {
@@ -219,7 +224,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 262
       },
       "notes": "Spec 13 §6.2 asks for a 30-tick channel; there is no channel primitive, so it is a 30-tick cast of the whole damage."
     },
@@ -254,7 +260,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_2h"
+        "anim": "attack_2h",
+        "spell_visual": 5559
       }
     },
     {
@@ -288,7 +295,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_2h"
+        "anim": "attack_2h",
+        "spell_visual": 205
       }
     },
     {
@@ -324,7 +332,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_2h"
+        "anim": "attack_2h",
+        "spell_visual": 39
       },
       "notes": "Spec 13 §6.3/§8.3: wipes the target's threat on the Shredder."
     },
@@ -356,7 +365,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 380
       }
     },
     {
@@ -390,7 +400,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 380
       }
     },
     {
@@ -424,7 +435,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_2h"
+        "anim": "attack_2h",
+        "spell_visual": 205
       }
     },
     {
@@ -459,7 +471,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 332
       }
     },
     {
@@ -488,7 +501,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 139
       }
     },
     {
@@ -522,7 +536,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 147
       }
     },
     {
@@ -549,7 +564,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 736
       },
       "notes": "Spec 13 §6.3: Sneed's Terrify fears for 30 ticks (Mutanus's, the shared ability, for 40)."
     }

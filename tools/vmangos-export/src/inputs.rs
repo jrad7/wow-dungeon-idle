@@ -123,6 +123,39 @@ impl ItemTags {
     }
 }
 
+/// Which client spell one ability is (`[ABIL-033]`, ADR-0047): a spell, a reason there is none,
+/// or a spell and a note where the choice is not the ability's own name.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AbilitySpell {
+    #[serde(default)]
+    pub spell: Option<i64>,
+    #[serde(default)]
+    pub notes: Option<String>,
+}
+
+/// `ability_spells.json`: every hand-written ability's row. `abilities::check_ability_visuals`
+/// holds each ability to it.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AbilitySpells {
+    pub by_ability: BTreeMap<AbilityId, AbilitySpell>,
+}
+
+impl AbilitySpells {
+    /// A row with neither a spell nor a reason says nothing, so it is an error.
+    pub fn checked(self) -> Result<Self> {
+        for (ability, row) in &self.by_ability {
+            let reason = row.notes.as_deref().is_some_and(|n| !n.trim().is_empty());
+            ensure!(
+                row.spell.is_some() || reason,
+                "{ability} has no spell and no reason"
+            );
+        }
+        Ok(self)
+    }
+}
+
 /// One line of `extra_items.txt` ([CONTENT-033]): an item to export though no loot table
 /// may reach it. It names a dungeon because no table places it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -168,12 +201,13 @@ pub struct Inputs {
     pub equip_spells: EquipSpells,
     pub extra_items: Vec<ExtraItem>,
     pub item_tags: ItemTags,
+    pub ability_spells: AbilitySpells,
     pub conversion: CreatureConversion,
 }
 
 impl Inputs {
     /// Reads `creature_kits.json`, `basic_attacks.json`, `equip_spell_stats.json`,
-    /// `extra_items.txt` and `item_tags.json` from `dir`.
+    /// `extra_items.txt`, `item_tags.json` and `ability_spells.json` from `dir`.
     pub fn read(dir: &Path, conversion: CreatureConversion) -> Result<Self> {
         let kits_path = dir.join("creature_kits.json");
         let kits = read_json::<KitsFile>(&kits_path)?;
@@ -184,6 +218,8 @@ impl Inputs {
             .with_context(|| format!("reading {}", extra_path.display()))?;
         let tags_path = dir.join("item_tags.json");
         let item_tags: ItemTags = read_json(&tags_path)?;
+        let spells_path = dir.join("ability_spells.json");
+        let ability_spells: AbilitySpells = read_json(&spells_path)?;
         Ok(Self {
             kits: kits.creatures,
             basic_attacks: read_json(&dir.join("basic_attacks.json"))?,
@@ -195,6 +231,9 @@ impl Inputs {
             item_tags: item_tags
                 .checked()
                 .with_context(|| format!("in {}", tags_path.display()))?,
+            ability_spells: ability_spells
+                .checked()
+                .with_context(|| format!("in {}", spells_path.display()))?,
             conversion,
         })
     }

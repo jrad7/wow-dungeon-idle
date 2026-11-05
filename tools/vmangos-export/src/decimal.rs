@@ -28,6 +28,15 @@ pub fn is_plain(text: &str) -> bool {
     split(text).is_ok()
 }
 
+/// True when `text` is a plain decimal with an exponent, such as `-1e17`.
+pub fn is_scientific(text: &str) -> bool {
+    text.split_once(['e', 'E'])
+        .is_some_and(|(mantissa, exponent)| {
+            let digits = exponent.strip_prefix(['-', '+']).unwrap_or(exponent);
+            is_plain(mantissa) && !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
+        })
+}
+
 /// True when `text` is a plain decimal that is also a valid JSON number.
 pub fn is_json_number(text: &str) -> bool {
     split(text).is_ok_and(|(_, whole, _)| whole == "0" || !whole.starts_with('0'))

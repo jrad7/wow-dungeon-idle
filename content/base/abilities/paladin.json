@@ -56,7 +56,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 160
       }
     },
     {
@@ -89,7 +90,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 39
       }
     },
     {
@@ -143,7 +145,8 @@
         "defensive"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 5620
       }
     },
     {
@@ -202,7 +205,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 5600
       }
     },
     {
@@ -229,7 +233,8 @@
         "heal"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 132
       },
       "notes": "Spec 05 starting approximation: Heal 100% SP x5."
     },
@@ -259,7 +264,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 5400
       },
       "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]."
     },
@@ -292,7 +298,8 @@
         "heal"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 6623
       }
     },
     {
@@ -324,7 +331,8 @@
         "heal"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 2936
       }
     },
     {
@@ -353,7 +361,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 5400
       }
     },
     {
@@ -376,7 +385,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 7424
       }
     },
     {
@@ -405,7 +415,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 152
       }
     },
     {
@@ -438,7 +449,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 5651
       }
     },
     {
@@ -464,7 +476,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 5622
       }
     },
     {
@@ -491,6 +504,9 @@
       "tags": [
         "melee"
       ],
+      "visual": {
+        "spell_visual": 39
+      },
       "notes": "Triggered by aura:paladin.seal_of_command on the unit hit."
     },
     {
@@ -523,7 +539,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 39
       }
     },
     {
@@ -556,7 +573,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 324
       }
     },
     {
@@ -589,7 +607,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 7250
       }
     }
   ]

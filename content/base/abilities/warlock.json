@@ -61,7 +61,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 64
       }
     },
     {
@@ -91,7 +92,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 381
       }
     },
     {
@@ -121,7 +123,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 824
       }
     },
     {
@@ -150,7 +153,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 346
       }
     },
     {
@@ -174,7 +178,8 @@
         "utility"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 1225
       },
       "notes": "Spec 05: also self shadow damage 10% of max HP; no effect scales with max HP, so the gambit taps only above 50% HP instead."
     },
@@ -214,7 +219,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_channel_directed"
+        "anim": "spell_channel_directed",
+        "spell_visual": 177
       },
       "notes": "Channel approximated as a cast (spec 05 §9)."
     },

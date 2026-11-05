@@ -188,6 +188,7 @@ fn with_kit(entry: i64, dungeon: &str, id: Option<&str>) -> Inputs {
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join("creature_kits.json"), kits.to_string()).unwrap();
     for file in [
+        "ability_spells.json",
         "basic_attacks.json",
         "equip_spell_stats.json",
         "extra_items.txt",

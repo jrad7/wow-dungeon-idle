@@ -56,7 +56,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 158
       },
       "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]."
     },
@@ -96,7 +97,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 67
       }
     },
     {
@@ -129,7 +131,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 143
       }
     },
     {
@@ -163,7 +166,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 33
       }
     },
     {
@@ -201,7 +205,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 945
       }
     },
     {
@@ -225,7 +230,8 @@
         "utility"
       ],
       "visual": {
-        "anim": "spell_channel_omni"
+        "anim": "spell_channel_omni",
+        "spell_visual": 2756
       }
     }
   ]

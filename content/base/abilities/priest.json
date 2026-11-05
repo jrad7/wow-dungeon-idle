@@ -56,7 +56,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 278
       },
       "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]."
     },
@@ -89,7 +90,8 @@
         "heal"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 285
       }
     },
     {
@@ -119,7 +121,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 784
       }
     },
     {
@@ -150,7 +153,7 @@
       ],
       "visual": {
         "anim": "spell_cast_omni",
-        "spell_visual": 3238
+        "spell_visual": 280
       }
     },
     {
@@ -182,7 +185,8 @@
         "heal"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 135
       }
     },
     {
@@ -214,7 +218,8 @@
         "heal"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 3077
       }
     },
     {
@@ -247,7 +252,8 @@
         "utility"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 86
       },
       "notes": "Spec 05 §6 says harmful magic; v1 has no magic type, so this takes any debuff flagged dispellable (spec 05 change log, task 1.1.15)."
     },
@@ -282,7 +288,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 128
       }
     },
     {
@@ -312,7 +319,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 71
       }
     },
     {
@@ -346,7 +354,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 3057
       }
     },
     {
@@ -377,7 +386,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 346
       }
     },
     {
@@ -424,7 +434,8 @@
         "buff"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 3582
       }
     },
     {
@@ -450,6 +461,9 @@
       "tags": [
         "heal"
       ],
+      "visual": {
+        "spell_visual": 3542
+      },
       "notes": "Triggered by aura:priest.vampiric_embrace on shadow hits, healing all allies."
     }
   ]

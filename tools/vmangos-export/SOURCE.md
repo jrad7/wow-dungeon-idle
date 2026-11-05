@@ -69,7 +69,7 @@ at that commit, for every table below except `spell_template` and `quest_templat
 | `reference_loot_template` | 10 231 | `entry, item, patch_min, patch_max` | `patch_min`, `patch_max` | loot references |
 | `creature_spells` | 2 645 | `entry` | none | reference only, for authoring kits |
 | `creature_ai_events`, `creature_ai_scripts` | 6 179, 7 331 | `id` / none | none | reference only, for authoring kits |
-| `spell_template` | 35 752 | `entry, build` | `build` | reference only, for checking `equip_spell_stats.json` |
+| `spell_template` | 35 752 | `entry, build` | `build` | read to check hand-written abilities' `spell_visual` against `ability_spells.json` (task 4.0.6), and by hand for `equip_spell_stats.json` |
 | `quest_template` | 4 727 | `entry, patch` | `patch` | reference only, for finding quest rewards |
 
 ## What the dump shows, for the exporter
@@ -86,9 +86,11 @@ at that commit, for every table below except `spell_template` and `quest_templat
   creature loot rows have `patch_max` 6).
 - `creature_classlevelstats`, `item_display_info`, `creature_spells` and the AI
   tables are not versioned.
-- `spell_template`, read only by hand: `build` is the client build that added that
-  version of the row, so the right row is the one with the **highest `build` ≤ 5875**.
-  Amounts move between rows: spell 9395 is +2 at build 4222 and +5 at 5086.
+- `spell_template`: `build` is the client build that added that version of the row, so
+  the right row is the one with the **highest `build` ≤ 5875** (22 381 of them).
+  Amounts move between rows: spell 9395 is +2 at build 4222 and +5 at 5086. Its float
+  columns print some values with an exponent (`-1e17`). The reader keeps those and refuses
+  to read them, so only the integer columns can be used.
 
 **Stats.** `creature_classlevelstats` has `health` and `mana` ("value used with
 multipliers to get total") next to `base_health` and `base_mana`, plus

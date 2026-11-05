@@ -56,7 +56,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 39
       }
     },
     {
@@ -86,7 +87,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 173
       }
     },
     {
@@ -115,7 +117,8 @@
         "heal"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 58
       }
     },
     {
@@ -146,7 +149,10 @@
       "unlock_level": 1,
       "tags": [
         "dot"
-      ]
+      ],
+      "visual": {
+        "spell_visual": 856
+      }
     },
     {
       "id": "ability:creature.fire_shield",
@@ -165,7 +171,10 @@
       "unlock_level": 1,
       "tags": [
         "buff"
-      ]
+      ],
+      "visual": {
+        "spell_visual": 289
+      }
     },
     {
       "id": "ability:creature.fire_shield_burn",
@@ -219,7 +228,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 64
       }
     },
     {
@@ -253,7 +263,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_unarmed"
+        "anim": "attack_unarmed",
+        "spell_visual": 2069
       }
     },
     {
@@ -290,7 +301,8 @@
         "dot"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 46
       }
     },
     {
@@ -321,7 +333,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "attack_2h"
+        "anim": "attack_2h",
+        "spell_visual": 219
       }
     },
     {
@@ -388,7 +401,8 @@
         "aoe"
       ],
       "visual": {
-        "anim": "spell_cast_omni"
+        "anim": "spell_cast_omni",
+        "spell_visual": 963
       }
     },
     {
@@ -422,7 +436,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_unarmed"
+        "anim": "attack_unarmed",
+        "spell_visual": 39
       }
     },
     {
@@ -448,7 +463,8 @@
         "spell"
       ],
       "visual": {
-        "anim": "spell_cast_directed"
+        "anim": "spell_cast_directed",
+        "spell_visual": 346
       }
     },
     {
@@ -479,7 +495,10 @@
       "unlock_level": 1,
       "tags": [
         "dot"
-      ]
+      ],
+      "visual": {
+        "spell_visual": 19
+      }
     },
     {
       "id": "ability:creature.bazzalan_sinister_strike",
@@ -507,7 +526,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 253
       }
     },
     {
@@ -540,7 +560,8 @@
         "melee"
       ],
       "visual": {
-        "anim": "attack_1h"
+        "anim": "attack_1h",
+        "spell_visual": 256
       }
     }
   ]

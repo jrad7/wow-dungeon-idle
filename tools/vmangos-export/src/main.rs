@@ -8,6 +8,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use anyhow::{Result, bail};
+use vmangos_export::abilities::check_ability_visuals;
 use vmangos_export::creature_stats::read_conversion;
 use vmangos_export::dump::Dump;
 use vmangos_export::inputs::Inputs;
@@ -67,7 +68,17 @@ fn run() -> Result<bool> {
     }
     let authored = check_authored_items(&dump, &args.pack)?;
     println!("hand-written items checked against the dump: {authored}");
-    let export = build_plan(&dump, &inputs)?;
+    let mut export = build_plan(&dump, &inputs)?;
+    let abilities = check_ability_visuals(
+        &dump,
+        &inputs.ability_spells,
+        &args.pack,
+        &mut export.report,
+    )?;
+    println!(
+        "hand-written abilities checked against the dump: {} with a spell, {} without",
+        abilities.with_spell, abilities.without
+    );
     let plan = export.plan;
     for (list, count) in export.report.counts() {
         println!("{list}: {count}");
