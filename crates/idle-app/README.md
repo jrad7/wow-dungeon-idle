@@ -41,6 +41,8 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
 
 `just gallery` saves every widget at 1280×720 and 2560×1440 at the slider's two ends, in `target/gallery/`,
 with no window. On wenilla it takes `--window --renderer wenilla --data DIR --features renderer-wenilla`.
+`tests/toolkit.rs` measures the layout in Alegreya, as the client's font is not in the repo. Friz Quadrata
+is wider, and has only been checked by eye, on the Windows build at 1280×720 and 1.5×.
 
 ## Running it
 
