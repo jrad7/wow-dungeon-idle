@@ -39,11 +39,21 @@ scene: everything then reaches the server, and the only 404 should be `__index` 
 ## Updating the list
 
 The list comes from what the engine really asks for, since a WMO names its groups, a group names its
-doodads, and a tiled map streams by where the camera goes. After changing what the spike loads:
+doodads, and a tiled map streams by where the camera goes. For the game (task 4.4.2), one scripted run
+covers all three dungeons, with the heroes, creatures, gear, spell visuals, icons and font it draws:
+
+```bash
+just web-build
+just asset-record                  # leave it running; serves target/web
+# open http://localhost:8766/index.html?script=check&check=1800 and let it reach `check: ... ok`
+just asset-export
+```
+
+After changing what the spike loads, the same with its page:
 
 ```bash
 just web-spike-build
-just asset-record                  # leave it running
+just asset-record target/web-spike # leave it running
 # open each of these in Chrome or Edge and let the scene reach its fight:
 #   http://localhost:8766/index.html?dungeon=deadmines
 #   http://localhost:8766/index.html?dungeon=rfc
@@ -58,9 +68,12 @@ the engine would take a different branch.
 
 ## Limits
 
-- Only the spike's default scene on its three dungeons is recorded. `?probe` and `?grid` ask for
-  armor, icons and bodies the list does not hold. Those files then count as missing and should
-  degrade as `[PRES-013]` says, with a 404 in the log for each one the asset loader asks for. Not
-  run in a browser yet.
-- Spec 01 §4.7 wants the list derived from content. A recorded list covers the spike; Phase 4,
-  whose units come from content, has to generate it.
+- What is recorded is the spike's default scene on its three dungeons and the game's `check` script
+  at seed 1 (2026-11-05: 1312 names, 107 MiB exported). Another seed, party or loot can ask for a
+  body, an item or a spell visual the list does not hold, and `?probe` and `?grid` ask for some too.
+  Those files count as missing and degrade as `[PRES-013]` says, with a 404 in the log for each one
+  the asset loader asks for.
+- Spec 01 §4.7 wants the list derived from content. Recording is the stop-gap until task 4.7.3
+  generates it.
+- The recorder takes lower-case names only, as the export spells them; a page's own files must be
+  too. The content index lists only `*.json`, so a pack's `README.md` is never asked for.

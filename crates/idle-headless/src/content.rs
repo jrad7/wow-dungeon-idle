@@ -24,7 +24,7 @@ const USAGE: &str =
 const INDEX: &str = "index.json";
 
 /// Exporter output kept for path authoring, which the loader never reads (spec 09 §7), so a page
-/// need not fetch it.
+/// need not fetch it. Neither does a page fetch what is not `.json`, such as the pack's README.
 const NOT_FETCHED: &str = "generated/spawns/";
 
 /// `content stats [PACK_DIR...]`, with later packs layered over earlier ones like
@@ -190,7 +190,8 @@ fn index(args: &[String]) -> Result<()> {
 fn fetched_files(dir: &Path) -> Result<Vec<String>> {
     let mut files = Vec::new();
     list(dir, dir, &mut files)?;
-    files.retain(|file| file != INDEX && !file.starts_with(NOT_FETCHED));
+    // [CONTENT-001] The loader reads `*.json` and nothing else, so a README stays behind.
+    files.retain(|file| file != INDEX && file.ends_with(".json") && !file.starts_with(NOT_FETCHED));
     files.sort();
     Ok(files)
 }
@@ -243,6 +244,10 @@ mod tests {
         assert!(files.iter().any(|file| file == "pack.json"));
         assert!(files.iter().any(|file| file.ends_with("/path.json")));
         assert!(!files.iter().any(|file| file.starts_with(NOT_FETCHED)));
+        assert!(
+            files.iter().all(|file| file.ends_with(".json")),
+            "{files:?}"
+        );
         let bytes: Vec<(String, Vec<u8>)> = files
             .iter()
             .map(|file| (file.clone(), std::fs::read(dir.join(file)).expect("a file")))

@@ -290,6 +290,36 @@ The real interior draws: frames copied from the canvas are in `~/wow-dungeon-idl
 
 **The owner ran it, 2026-11-04,** on all three dungeons and reports a pass (hand-off 4). The owner did not read a frame rate and says it looks very smooth in the browser, so the numbers above are still the only measured ones, and they are the agent's, from a headless window.
 
+## The game in a browser (task 4.4.2)
+
+`just web` builds `idle-app` with `renderer-wenilla,webgpu` into `target/web`, puts the content pack beside it
+with its `index.json`, and serves it as `web-spike` does. `just web-stub-build` is the same app with no
+engine, the size baseline spec 10 §3.12 names. Both pages use `web/boot.js` and `web/config.json`; the
+bundle is `game.js` and `game_bg.wasm` for the spike too now. The app's README says how a page is set up.
+
+| Built 2026-11-05, simd128, `wasm-opt -O3` | `game_bg.wasm` | `gzip -6` | `game.js` |
+|---|---|---|---|
+| `target/web-stub`, stub only | 47,178,165 | 12,726,986 | 158,533 |
+| `target/web`, wenilla | 60,942,174 | 16,158,180 | 160,522 |
+
+The cold release builds took 263 s and then 288 s more at 4 jobs. The client list was re-recorded from the
+game's `?script=check` (`just asset-record` serves `target/web` now) and now holds 1312 names, 107 MiB
+exported, up from the spike's 928 and 78 MiB.
+
+**Checked in headless Chrome on Windows, 2026-11-05,** from `python3 -m http.server`, at 1280x720 on a
+profile that had seen the page once:
+
+| Path | Result |
+|---|---|
+| `?script=check&check=1800`, wenilla | RFC, WC and the Deadmines to 3 `RunSummary`, `check: 0 fault(s), 0 asset(s) failed, exit success: ok`, 0 panics; 2126 responses, 1362 at 200 and 764 at 304, none at 400 or above; 58.8 fps over 26,048 frames, p99 17.40 ms, one frame of 3.0 s; scene up at 13.9 s |
+| `content_hash` | The page loaded the pack to `f6aad2e4…27ecc`, which `idle-headless validate content/base` also gives; another hash would have stopped it in `FatalError` |
+| `?stub=1`, no `data/` beside the page | 109 content files fetched, the hash held, main menu up at 8.3 s on a fresh profile, 115 responses all at 200, none under `/data` |
+| WebGPU off (`--disable-features=WebGPU --disable-gpu`) | "This game needs WebGPU", the wasm not fetched |
+
+**Not measured here:** these are a headless window's numbers at 1280x720, not §3.12's case. Task 4.4.3
+measures 11 models at 1440p, cold and warm. The 3.0 s frame (8.3 s on the recording run, which served the
+whole client from the MPQs) is the long frame 3.4.2 found as models first appear, and was not traced further.
+
 ## Moving the pin
 
 A pin move is one commit in each repository, within one task:

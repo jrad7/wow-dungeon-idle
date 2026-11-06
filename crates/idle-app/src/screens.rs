@@ -84,6 +84,10 @@ fn show_app_state(
                 reason.map_or_else(|| "no reason given".to_owned(), |reason| reason.0.clone())
             ),
         };
+        if state == AppState::FatalError {
+            // A page's console, or a process's stderr, says it too: no one may be looking at the screen.
+            crate::page::say_err!("{text}");
+        }
         commands.spawn((DespawnOnExit(state), line(&fonts, theme::SPACE_XL, text)));
     }
 }

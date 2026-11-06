@@ -13,7 +13,9 @@ for the event player that moves between them, and a script to drive it. The rest
 
 | Module | Holds |
 |---|---|
-| `config` | Flags, environment, and `?stub=1` (`[PRES-014]`). Pure, so tests need no process or page |
+| `config` | Flags and environment natively, one query string in a page (`[PRES-014]`, spec 10 §3.11). Pure, so tests need no process or page |
+| `boot` | `Boot`: the content pack and the paths, from a folder natively, fetched by `index.json` in a page and held to native's hash (`[ARCH-064]`) |
+| `page` | `say!` and `say_err!`, which reach the console in a page; `idle:scene-up` and `idle:fatal` for `web/boot.js`; the page's clock |
 | `states` | `AppState`, `RunState`, `Stage`, `StateTrace` (`[PRES-001]`) |
 | `session` | `Session`, the one door to the sim. Its `Game` is private (`[PRES-050]`) |
 | `player` | Holds the timeline to the states and turns events into state changes. Task 4.2.2 adds the dispatch |
@@ -32,7 +34,7 @@ for the event player that moves between them, and a script to drive it. The rest
 | `tables::fx` | Spell and aura visuals by id (`[ABIL-033]`): an ability's own `visual.spell_visual`, an aura that of the first ability applying it with one, else `school:<school>` |
 | `diagnostics` | The `F3` panel (`[PRES-080]`): `Report` and its text, *Copy diagnostics* |
 | `clipboard` | Text to the system's clipboard, with no new crate. A headless run holds it instead |
-| `screens` | `Boot`, the placeholder screens, `Intent`, and the command path (`[PRES-111]`) |
+| `screens` | The placeholder screens, `Intent`, and the command path (`[PRES-111]`) |
 | `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs`, `List`, `Grid`, `Bar`, `Card`, `Modal`, `Toast`, `Portrait`, and the gallery page |
 | `script` | Steps that drive the app as a player would. Built-in ones are in `scripts/` |
 
@@ -279,19 +281,40 @@ is what builds it, so `just check` stays free of it (Phase 3 D3). With it, wenil
 unless `--headless` or `--renderer stub`, or the GPU probe (`idle_render_wenilla::gpu_probe`, natively)
 finds no adapter, which falls back to the stub and logs why. Asking for wenilla in a build without it, or
 with no adapter, is a `FatalError` that says which. A software adapter such as llvmpipe passes the probe.
-In a page the boot page's WebGPU check stands in for the probe (task 4.4.2).
+In a page the boot page's WebGPU check stands in for the probe. `webgpu` is the browser build's feature:
+Bevy on WebGPU, and with `renderer-wenilla` the engine's reads from plain static files.
+
+## In a browser
+
+```
+just web                     # build target/web and serve it at http://localhost:8765/ (loopback only)
+just web-build               # only build it: idle-app on wenilla for wasm32, and the content pack
+just web-stub-build          # target/web-stub: the same with no engine, spec 10 §3.12's size baseline
+just size                    # what each built page weighs
+```
+
+`web/boot.js` checks for WebGPU, drives the bar from the wasm's download, and reads `config.json` beside
+the page (`dataRoot`, `renderer`, `contentRoot`), with the query string laid over it. The game gets them
+as one query string (`AppConfig::from_query`): `?stub=1`, `?renderer=stub|wenilla`, `?content=URL`,
+`?data=URL`, `?seed=N`, `?script=NAME` (a built-in one: a page has no files), `?check=SECS`. The only data
+root a page can have is `/data`, as the engine fetches every client file from `{origin}/data` whatever it
+is told, so the page is served at the root and another `dataRoot` is refused rather than ignored.
+
+Boot fetches `content/index.json`, which `idle-headless content index` writes with the hash native loads
+the pack to, then every file it names, all requests started at once and awaited across frames. A pack
+that loads to another hash stops in `FatalError` (`[ARCH-064]`). The loader stays up until the game's
+first frame past `Boot`, which it hears as `idle:scene-up` on `window`; a config the game cannot read
+reaches the page as `idle:fatal`. Every `check:`, `state:` and `script failed:` line goes to the console,
+so a headless browser's log reads as a native run's stdout.
 
 ## Not yet
 
 - Settings' way to the diagnostics panel: task 4.5.6 sends `ToggleDiagnostics`.
-- The browser: `?stub=1` is read, but a page has no way to get content until task 4.4.2, so it stops
-  in `FatalError`.
 - `OfflineReport` is a placeholder that a script can enter, and it simulates nothing: task 4.6.4.
   `Continue` reuses the save in memory until task 4.6.1.
 - A person cannot drive the screens outside a run: they are still lines of text until section 4.5.
 - `Tooltip` is task 4.5.4.
 - Party frames show during a fight only; the walk shows none.
-- A page has no folder to read `path.json` from, so its party stands at the origin until task 4.4.2 fetches them.
 - Nothing tells the walk a save was loaded: `start_walk` takes the run's view, and task 4.6.1 goes through it.
 - The UI scale slider: `UiScale` is honoured and `theme::clamp_ui_scale` has its range, and the Settings
   screen sets it in section 4.5.
