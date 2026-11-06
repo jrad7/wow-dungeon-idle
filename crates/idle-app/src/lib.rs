@@ -48,6 +48,7 @@ pub mod scene;
 pub mod screens;
 pub mod script;
 pub mod session;
+pub mod shots;
 pub mod states;
 pub mod tables;
 pub mod ui;
@@ -157,6 +158,12 @@ pub fn build(mut config: AppConfig) -> App {
         app.add_plugins(check::CheckPlugin {
             secs,
             scripted: script.is_some(),
+        });
+    }
+    if let (Some(dir), false) = (&config.shot, config.headless) {
+        app.add_plugins(shots::ShotsPlugin {
+            dir: dir.clone(),
+            every: config.shot_every,
         });
     }
     app.add_plugins(GamePlugin {

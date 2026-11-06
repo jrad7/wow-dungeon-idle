@@ -22,10 +22,10 @@
       "gambits": "gambit:creature.mimic.default",
       "loot": "loot:event.mimic",
       "display": {
-        "display_id": 0
+        "display_id": 367
       },
       "source": {
-        "notes": "Placeholder (task 1.10.2): event creature, stats hand-set near Ragefire Chasm elites; a dungeon may give the event its own pack (`pack_override`)."
+        "notes": "Placeholder (task 1.10.2): event creature, stats hand-set near Ragefire Chasm elites; a dungeon may give the event its own pack (`pack_override`). Looks borrowed from the Harvest Golem (display 367, mechanical), task 4.4.1: display 0 drew a failed capsule on wenilla."
       }
     },
     {
@@ -49,11 +49,11 @@
       "gambits": "gambit:creature.wandering_brute.default",
       "loot": "loot:event.wandering_brute",
       "display": {
-        "display_id": 0
+        "display_id": 14403
       },
       "xp_mult_bp": 20000,
       "source": {
-        "notes": "Placeholder (task 1.10.2): event creature, stats hand-set near Ragefire Chasm elites; a dungeon may give the event its own pack (`pack_override`)."
+        "notes": "Placeholder (task 1.10.2): event creature, stats hand-set near Ragefire Chasm elites; a dungeon may give the event its own pack (`pack_override`). Looks borrowed from the Mo'grosh Brute (display 14403, as Rhahk'Zor; 1124 is not in the 1.12.1 client), task 4.4.1: display 0 drew a failed capsule on wenilla."
       }
     },
     {
@@ -77,10 +77,10 @@
       "gambits": "gambit:creature.lurking_ambusher.default",
       "loot": "loot:event.ambusher",
       "display": {
-        "display_id": 0
+        "display_id": 184
       },
       "source": {
-        "notes": "Placeholder (task 1.10.2): event creature, stats hand-set near Ragefire Chasm elites; a dungeon may give the event its own pack (`pack_override`)."
+        "notes": "Placeholder (task 1.10.2): event creature, stats hand-set near Ragefire Chasm elites; a dungeon may give the event its own pack (`pack_override`). Looks borrowed from the Defias Ambusher (display 184), task 4.4.1: display 0 drew a failed capsule on wenilla."
       }
     }
   ]

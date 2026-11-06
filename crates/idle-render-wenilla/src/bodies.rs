@@ -310,7 +310,11 @@ pub(crate) fn drive_models(
             Some(BodyState::Ready(facts)) => body_sockets(facts, rig, global),
             _ => Sockets::of_pose(pose, DEFAULT_HEIGHT),
         };
-        shared.models.insert(*handle, sockets);
+        // Only a handle the port still holds: one despawned this frame, whose request has not reached
+        // `apply_requests` yet, must not come back, or it would count for ever (task 4.4.1).
+        if let Some(entry) = shared.models.get_mut(handle) {
+            *entry = sockets;
+        }
     }
 }
 
@@ -342,7 +346,11 @@ mod tests {
         world
     }
 
+    /// As the port spawns: its entry first, then the engine's slot.
     fn spawn(world: &mut World, handle: ModelHandle, visual: CharacterVisual) -> Entity {
+        lock(&world.resource::<Link>().0)
+            .models
+            .insert(handle, Sockets::of_pose(pose(), DEFAULT_HEIGHT));
         world
             .run_system_once(move |mut commands: Commands, mut models: ResMut<Models>| {
                 models.spawn(&mut commands, handle, &visual, pose());
@@ -418,6 +426,19 @@ mod tests {
         assert_eq!(events(&world), []);
         let link = lock(&world.resource::<Link>().0);
         assert_eq!(link.models[&handle].get(Socket::Feet), pose().pos);
+    }
+
+    // A model the port let go of, with its despawn still queued, stays gone when the bodies are
+    // driven before the queue is: the first wenilla run of the game counted every fight's creatures
+    // for ever this way (task 4.4.1).
+    #[test]
+    fn a_despawned_model_is_not_put_back_before_its_request_lands() {
+        let mut world = world();
+        let handle = ModelHandle(1);
+        spawn(&mut world, handle, creature());
+        lock(&world.resource::<Link>().0).models.remove(&handle);
+        world.run_system_once(drive_models).unwrap();
+        assert!(lock(&world.resource::<Link>().0).models.is_empty());
     }
 
     // [PRES-031] A character is a body like a creature's: it says nothing until it is dressed, and

@@ -34,7 +34,7 @@ pub enum ConfigError {
     BadRenderer(String),
     #[error("--seed takes an unsigned integer, not {0}")]
     BadSeed(String),
-    #[error("--check takes whole seconds, not {0}")]
+    #[error("--check and --shot-every take whole seconds, not {0}")]
     BadCheck(String),
     #[error("--headless has no window, so it runs on the stub, not on wenilla")]
     HeadlessWenilla,
@@ -43,7 +43,7 @@ pub enum ConfigError {
 /// The flags, for an error message.
 pub const USAGE: &str = "usage: idle-app [--content DIR] [--data DIR] [--renderer stub|wenilla] \
                          [--seed N] [--script NAME|FILE] [--ticker FILE] [--check SECS] \
-                         [--headless]";
+                         [--shot DIR --shot-every SECS] [--headless]";
 
 /// How this process was asked to run.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
@@ -64,6 +64,10 @@ pub struct AppConfig {
     pub headless: bool,
     /// `--check SECS`: the fault gate (`crate::check`).
     pub check: Option<u32>,
+    /// `--shot DIR`: where `crate::shots` saves the window.
+    pub shot: Option<PathBuf>,
+    /// `--shot-every SECS`: how often, 30 by default.
+    pub shot_every: Option<u32>,
 }
 
 impl AppConfig {
@@ -95,6 +99,8 @@ impl AppConfig {
                     | "--script"
                     | "--ticker"
                     | "--check"
+                    | "--shot"
+                    | "--shot-every"
             ) {
                 return Err(ConfigError::UnknownFlag(flag));
             }
@@ -113,6 +119,11 @@ impl AppConfig {
                 "--check" => {
                     let secs = value.parse().map_err(|_| ConfigError::BadCheck(value))?;
                     config.check = Some(secs);
+                }
+                "--shot" => config.shot = Some(value.into()),
+                "--shot-every" => {
+                    let secs = value.parse().map_err(|_| ConfigError::BadCheck(value))?;
+                    config.shot_every = Some(secs);
                 }
                 _ => config.script = Some(value),
             }
@@ -344,6 +355,10 @@ mod tests {
     fn the_check_flag_takes_seconds() {
         let config = AppConfig::from_args(args(&["--check", "90"]), |_| None).expect("parses");
         assert_eq!(config.check, Some(90));
+        let shots = AppConfig::from_args(args(&["--shot", "out", "--shot-every", "20"]), |_| None);
+        let shots = shots.expect("parses");
+        assert_eq!(shots.shot, Some(PathBuf::from("out")));
+        assert_eq!(shots.shot_every, Some(20));
         assert_eq!(
             AppConfig::from_args(args(&["--check", "1.5"]), |_| None),
             Err(ConfigError::BadCheck("1.5".to_owned()))

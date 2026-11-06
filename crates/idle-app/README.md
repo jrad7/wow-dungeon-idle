@@ -249,7 +249,8 @@ cargo test -p idle-app                # the same, plus what the scripts cannot s
 
 Flags: `--content DIR` (`IDLE_CONTENT`), `--data DIR` (`IDLE_DATA`), `--renderer stub|wenilla`
 (`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|FILE`, `--ticker FILE`, `--check SECS`,
-`--headless`.
+`--shot DIR` with `--shot-every SECS` (the window as `DIR/shot-NNN.png`, every 30 s by default; Bevy's
+screenshot of its own surface, so nothing else on the screen; not with `--headless`), `--headless`.
 
 **On wenilla** (task 4.4.1): `just dev --renderer wenilla` builds the engine in, under `--profile wenilla`,
 and on WSL draws on llvmpipe through WSLg. `just dev-win ...` is the same game as a Windows build started
