@@ -1,7 +1,7 @@
 //! The handlers that move between states (spec 10 §3.2), and a line of text for each state with no
 //! screen yet. A screen's widgets emit [`Intent`]s and it issues the commands (§3.8); a script sends
-//! the same ones. The main menu is `menu.rs`, hero creation `creation/`; tasks 4.5.3 to 4.5.6 bring
-//! the rest.
+//! the same ones. The main menu is `menu.rs`, hero creation `creation/`, the Guild Hall `hall/`; tasks
+//! 4.5.4 to 4.5.6 bring the hub's other tabs.
 
 use bevy::prelude::*;
 use idle_sim::{Command, Phase};
@@ -62,19 +62,12 @@ fn line(fonts: &UiFonts, top: f32, text: String) -> impl Bundle {
     )
 }
 
-#[allow(clippy::type_complexity, reason = "a system's parameters")]
-fn show_app_state(
-    state: AppState,
-) -> impl FnMut(Commands, Res<UiFonts>, Option<Res<FatalReason>>, Option<Res<Session>>) {
-    move |mut commands, fonts, reason, session| {
+fn show_app_state(state: AppState) -> impl FnMut(Commands, Res<UiFonts>, Option<Res<FatalReason>>) {
+    move |mut commands, fonts, reason| {
         let text = match state {
             AppState::Boot => "Loading content".to_owned(),
-            // Screens of their own: `menu.rs` and `creation/`.
-            AppState::MainMenu | AppState::HeroCreation => return,
-            AppState::Hub => {
-                let heroes = session.map_or(0, |session| session.snapshot().roster.len());
-                format!("Guild hall, {heroes} heroes")
-            }
+            // Screens of their own: `menu.rs`, `creation/` and `hall/`.
+            AppState::MainMenu | AppState::HeroCreation | AppState::Hub => return,
             // The HUD's frames and bar say it (spec 10 §3.6).
             AppState::Run => return,
             AppState::OfflineReport => "Offline report".to_owned(),

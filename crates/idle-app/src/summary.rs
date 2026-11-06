@@ -82,7 +82,7 @@ fn name<K: idle_content::DefOf>(
         .unwrap_or_else(|| id.rsplit(['.', ':']).next().unwrap_or(id).to_owned())
 }
 
-fn duration(ticks: u64) -> String {
+pub(crate) fn duration(ticks: u64) -> String {
     // 100 ms a tick (spec 03 §3.1).
     let secs = ticks / 10;
     format!("{}:{:02}", secs / 60, secs % 60)

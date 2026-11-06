@@ -15,11 +15,8 @@
     { "press": "Create" },
     { "await": "hub" },
     { "command": { "SetAutoPick": { "enabled": false } } },
-    {
-      "command": {
-        "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] }
-      }
-    },
+    { "press": "Ragefire Chasm" },
+    { "press": "Start" },
     { "await": "run_walk" },
     { "await": "run_summary" },
     "press_continue",

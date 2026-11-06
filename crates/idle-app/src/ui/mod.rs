@@ -34,7 +34,7 @@ pub(crate) use button::Activated;
 pub use button::{Disabled, UiButton, button, icon_button};
 pub use containers::{
     CardSpec, Panel, PanelClose, ScrollArea, TabButton, Tabs, card, card_footer, grid, list,
-    list_row, panel, panel_body, tabs, wrap_row,
+    list_row, panel, panel_body, scroll_body, tabs, wrap_row,
 };
 pub use floating::{FloatingText, FloatingWords, floating_text};
 pub use fonts::{ClientFont, UiFonts};

@@ -10,7 +10,7 @@ snapshots, and decides nothing (`[ARCH-040]`).
 
 Task 4.1.1 was the skeleton: the states of spec 10 §3.2 with a line of text as each screen, a stand-in
 for the event player that moves between them, and a script to drive it. The rest of Phase 4 fills it in;
-the hub, offline report and fatal error are still a line of text.
+the offline report and fatal error are still a line of text, and the hub has only its Guild Hall tab.
 
 | Module | Holds |
 |---|---|
@@ -40,6 +40,8 @@ the hub, offline report and fatal error are still a line of text.
 | `menu` | `MainMenu`: the slot in memory, New (asking first over a game), Continue, the version |
 | `creation` | `HeroCreation`: the pickers, the name, the dials, the preview, the starter trait's slate |
 | `creation::form` | `Form`: the picks as plain data, offering only what content allows (`[PRES-053]`). No Bevy |
+| `hall` | The Guild Hall: roster cards with join/leave party and dismiss, the dungeon list, the modifier picker, the party's five slots, Start, rename; dismiss and rename ask first. A recruit waiting in the hub opens as a choice dialog until the Candidates tab (4.5.5) |
+| `hall::model` | `Picks` (dungeon, party, modifier) kept to what the snapshot allows, Start's `StartRun` and what blocks it, and every line in words. Locks are the sim's (`ProgressView.dungeons`, `modifier_list`, `[PROG-060]`, `[PROG-061]`), shown, never hidden. No Bevy |
 | `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs`, `List`, `Grid`, `Bar`, `Card`, `Modal`, `Toast`, `Portrait`, `TextField`, and the gallery page |
 | `script` | Steps that drive the app as a player would. Built-in ones are in `scripts/` |
 
@@ -63,6 +65,7 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
   (`KeyboardInput`'s text) up to its `max_chars`, and `Backspace`; a bar shows while it has the focus. It
   says `UiEvent::Edited`, and the screen reads its `TextValue`. No caret movement, selection or paste.
 - **`UiButton::picked()`** marks a button as the current pick, as a selected tab is.
+- **`scroll_body()`** is a `panel_body` that scrolls, by the wheel too, when what it holds outgrows its room.
 
 `just gallery` saves every widget at 1280×720 and 2560×1440 at the slider's two ends, in `target/gallery/`,
 with no window. On wenilla it takes `--window --renderer wenilla --data DIR --features renderer-wenilla`.

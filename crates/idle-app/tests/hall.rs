@@ -1,0 +1,309 @@
+//! The Guild Hall on the stub, pressed as a player would (spec 10 §3.7, spec 07 §3.8, spec 08 §3.9).
+//!
+//! A locked dungeon or modifier is on screen with its reason and a disabled button, never hidden;
+//! Start sends `StartRun` from the picks; dismiss and rename ask first and send nothing on a No.
+//!
+//! Tags: PRES-050, PRES-061, PRES-111, PROG-060, PROG-061, RUN-001, RUN-002, GUILD-004.
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use bevy::input::ButtonState;
+use bevy::input::keyboard::{Key, KeyboardInput};
+use bevy::input_focus::InputFocus;
+use bevy::prelude::*;
+use bevy::time::TimeUpdateStrategy;
+use idle_app::hall::{GuildNameField, HallButton, HallPicks};
+use idle_app::screens::{CommandFailures, Intent};
+use idle_app::ui::{Disabled, ModalAnswer, TextValue};
+use idle_app::{AppConfig, AppState, Session};
+use idle_content::common::ChoiceKind;
+use idle_sim::state::Speed;
+use idle_sim::{Command, Game, Phase};
+
+const LIMIT: u32 = 20_000;
+const RFC: &str = "dungeon:ragefire_chasm";
+const WC: &str = "dungeon:wailing_caverns";
+
+fn content() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base")
+}
+
+fn command(text: &str) -> Command {
+    serde_json::from_str(text).expect("the command parses")
+}
+
+/// A guild of one on seed 6, its starter trait taken.
+fn founded() -> Game {
+    let db = Arc::new(idle_content::load_dir(content()).expect("the base pack"));
+    let mut game = Game::new(db, 6);
+    game.apply(command(
+        r#"{ "CreateHero": {
+            "name": "Hallkeep", "race": "race:orc", "class": "class:warrior",
+            "spec": "spec:warrior.protection",
+            "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+        } }"#,
+    ))
+    .expect("hero");
+    let slate = game.pending_choice().expect("the trait slate").id;
+    game.apply(Command::ResolveChoice {
+        choice: slate,
+        option: 0,
+        payload: None,
+    })
+    .expect("a trait");
+    game
+}
+
+/// The same guild after a cleared Ragefire Chasm, its invite's first card taken, back in the hub.
+fn after_a_clear() -> Game {
+    let mut game = founded();
+    game.apply(Command::SetSpeed { speed: Speed::X4 })
+        .expect("speed");
+    game.apply(Command::SetAutoPick { enabled: true })
+        .expect("auto-pick");
+    game.apply(command(
+        r#"{ "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] } }"#,
+    ))
+    .expect("a run");
+    for _ in 0..100_000 {
+        game.tick();
+        if let Some(choice) = game
+            .pending_choice()
+            .filter(|c| c.kind == ChoiceKind::Invite)
+        {
+            let id = choice.id;
+            game.apply(Command::ResolveChoice {
+                choice: id,
+                option: 0,
+                payload: None,
+            })
+            .expect("the first card");
+        }
+        if game.phase() == Phase::Finished && game.pending_choice().is_none() {
+            game.apply(Command::AcknowledgeSummary).expect("ack");
+        }
+        if game.phase() == Phase::Hub {
+            assert_eq!(game.snapshot().roster.len(), 2, "a recruit joined");
+            return game;
+        }
+    }
+    panic!("the run never ended in the hub");
+}
+
+/// The app in the hall over `game`.
+fn hall(game: Game) -> App {
+    let mut app = idle_app::build(AppConfig {
+        headless: true,
+        content: Some(content()),
+        ..AppConfig::default()
+    });
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+        50,
+    )));
+    app.finish();
+    app.cleanup();
+    until(&mut app, "the main menu", |app| {
+        state(app) == AppState::MainMenu
+    });
+    // Played already: the app would replay the run's events and go back into it.
+    let mut game = game;
+    game.drain_events();
+    app.insert_resource(Session::resume(game));
+    app.world_mut()
+        .write_message(Intent::Continue { away: false });
+    until(&mut app, "the hall", |app| state(app) == AppState::Hub);
+    for _ in 0..3 {
+        app.update();
+    }
+    app
+}
+
+fn state(app: &App) -> AppState {
+    *app.world().resource::<State<AppState>>().get()
+}
+
+fn until(app: &mut App, what: &str, done: impl Fn(&mut App) -> bool) {
+    for _ in 0..LIMIT {
+        if done(app) {
+            return;
+        }
+        app.update();
+    }
+    panic!("never: {what}");
+}
+
+/// The keyboard's press, the toolkit's own path (`[PRES-062]`): focus and `Enter`.
+fn click(app: &mut App, entity: Entity) {
+    app.world_mut().resource_mut::<InputFocus>().0 = Some(entity);
+    for state in [ButtonState::Pressed, ButtonState::Released] {
+        app.world_mut().write_message(KeyboardInput {
+            key_code: KeyCode::Enter,
+            logical_key: Key::Enter,
+            state,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+    }
+    app.update();
+}
+
+/// Every hall button with this meaning, and whether it is disabled.
+fn found(app: &mut App, wanted: &HallButton) -> Vec<(Entity, bool)> {
+    let world = app.world_mut();
+    let mut query = world.query::<(Entity, &HallButton, Has<Disabled>)>();
+    query
+        .iter(world)
+        .filter(|(_, b, _)| *b == wanted)
+        .map(|(e, _, off)| (e, off))
+        .collect()
+}
+
+/// The one button with this meaning, which must be enabled.
+fn enabled(app: &mut App, wanted: &HallButton) -> Entity {
+    let all = found(app, wanted);
+    assert_eq!(all.len(), 1, "one {wanted:?}");
+    assert!(!all[0].1, "{wanted:?} is enabled");
+    all[0].0
+}
+
+fn disabled(app: &mut App, wanted: &HallButton) -> bool {
+    let all = found(app, wanted);
+    assert_eq!(all.len(), 1, "one {wanted:?}, shown even when shut");
+    all[0].1
+}
+
+fn texts(app: &mut App) -> Vec<String> {
+    let world = app.world_mut();
+    let mut query = world.query::<&Text>();
+    query.iter(world).map(|t| t.0.clone()).collect()
+}
+
+fn modal_answer(app: &mut App, confirmed: bool) -> Entity {
+    let world = app.world_mut();
+    let mut answers = world.query::<(Entity, &ModalAnswer)>();
+    answers
+        .iter(world)
+        .find(|(_, a)| a.0 == confirmed)
+        .map(|(e, _)| e)
+        .expect("the modal's button")
+}
+
+fn snapshot(app: &App) -> idle_sim::snapshot::Snapshot {
+    app.world().resource::<Session>().snapshot()
+}
+
+fn modifier(id: &str) -> HallButton {
+    HallButton::Modifier(Some(id.to_owned()))
+}
+
+// [PROG-060] [PROG-061] [PRES-050] spec 10 §3.7, spec 08 §3.9: a fresh guild sees all three dungeons
+// and every modifier. The shut ones have a disabled button and the sim's reason under it, and a press on
+// one moves nothing; Start then sends `StartRun` for the picks, and the run begins (`[RUN-001]`).
+#[test]
+fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
+    let mut app = hall(founded());
+    assert!(!disabled(&mut app, &HallButton::Dungeon(RFC.to_owned())));
+    assert!(disabled(&mut app, &HallButton::Dungeon(WC.to_owned())));
+    assert!(disabled(
+        &mut app,
+        &HallButton::Dungeon("dungeon:deadmines".to_owned())
+    ));
+    let shown = texts(&mut app);
+    for line in [
+        "Locked: clear Ragefire Chasm first",
+        "Locked: clear Wailing Caverns first",
+        "Locked: clear Wailing Caverns once",
+        "Locked: clear Deadmines once",
+        "Not cleared yet",
+    ] {
+        assert!(shown.iter().any(|t| t == line), "{line:?} in {shown:#?}");
+    }
+    for (id, shut) in [
+        ("modifier:fortified", false),
+        ("modifier:tyrannical", false),
+        ("modifier:hasty", false),
+        ("modifier:no_resurrection", false),
+        ("modifier:bolstering", true),
+        ("modifier:venomous", true),
+        ("modifier:enraged_final_boss", true),
+    ] {
+        assert_eq!(disabled(&mut app, &modifier(id)), shut, "{id}");
+    }
+
+    // A press on a shut one moves nothing.
+    let (wc, _) = found(&mut app, &HallButton::Dungeon(WC.to_owned()))[0];
+    click(&mut app, wc);
+    let picks = app.world().resource::<HallPicks>().0.clone();
+    assert_eq!(picks.dungeon.as_deref(), Some(RFC));
+    assert_eq!(picks.modifier, None);
+
+    let fortified = enabled(&mut app, &modifier("modifier:fortified"));
+    click(&mut app, fortified);
+    assert_eq!(
+        app.world().resource::<HallPicks>().0.modifier.as_deref(),
+        Some("modifier:fortified")
+    );
+    let start = enabled(&mut app, &HallButton::Start);
+    click(&mut app, start);
+    until(&mut app, "the run", |app| state(app) == AppState::Run);
+    assert!(app.world().resource::<CommandFailures>().0.is_empty());
+    let run = snapshot(&app).run.expect("a run");
+    assert_eq!(run.dungeon, RFC);
+    assert_eq!(run.party.len(), 5, "one guild member and four randoms");
+}
+
+// [GUILD-004] [PRES-111] spec 07 §3.8: the created hero cannot be dismissed; a recruit can, after a
+// Yes, and a No sends nothing. Rename asks too, and a name the rules refuse comes back as a toast.
+// After a clear, Wailing Caverns and the modifiers Ragefire unlocks are open (`[PROG-060]`).
+#[test]
+fn dismiss_and_rename_ask_first() {
+    let mut app = hall(after_a_clear());
+    let roster = snapshot(&app).roster;
+    let (created, recruit) = (roster[0].id, roster[1].id);
+    assert!(!disabled(&mut app, &HallButton::Dungeon(WC.to_owned())));
+    assert!(!disabled(&mut app, &modifier("modifier:bolstering")));
+    assert!(
+        texts(&mut app)
+            .iter()
+            .any(|t| t.starts_with("Cleared 1 time, best ")),
+        "Ragefire's best result"
+    );
+    assert!(disabled(&mut app, &HallButton::Dismiss(created)));
+
+    let dismiss = enabled(&mut app, &HallButton::Dismiss(recruit));
+    click(&mut app, dismiss);
+    let keep = modal_answer(&mut app, false);
+    click(&mut app, keep);
+    assert_eq!(snapshot(&app).roster.len(), 2, "No sends nothing");
+    let dismiss = enabled(&mut app, &HallButton::Dismiss(recruit));
+    click(&mut app, dismiss);
+    let yes = modal_answer(&mut app, true);
+    click(&mut app, yes);
+    assert_eq!(snapshot(&app).roster.len(), 1, "Yes dismisses");
+    assert!(found(&mut app, &HallButton::Dismiss(recruit)).is_empty());
+
+    let rename = |app: &mut App, name: &str| {
+        let button = enabled(app, &HallButton::Rename);
+        click(app, button);
+        let world = app.world_mut();
+        let mut fields = world.query_filtered::<&mut TextValue, With<GuildNameField>>();
+        fields.iter_mut(world).next().expect("the name field").0 = name.to_owned();
+        let save = enabled(app, &HallButton::SaveName);
+        click(app, save);
+        let yes = modal_answer(app, true);
+        click(app, yes);
+    };
+    rename(&mut app, "Iron Hall");
+    assert_eq!(snapshot(&app).guild.expect("a guild").name, "Iron Hall");
+    assert!(app.world().resource::<CommandFailures>().0.is_empty());
+    rename(&mut app, "x");
+    assert_eq!(snapshot(&app).guild.expect("a guild").name, "Iron Hall");
+    let failures = &app.world().resource::<CommandFailures>().0;
+    assert!(
+        failures.iter().any(|f| f.starts_with("RenameGuild")),
+        "{failures:?}"
+    );
+}

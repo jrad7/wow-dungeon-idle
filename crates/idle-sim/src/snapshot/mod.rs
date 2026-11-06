@@ -53,7 +53,7 @@ pub struct ProgressView {
     /// Every modifier `StartRun` accepts now, in content order: the
     /// `unlock: none` ones and those a first clear unlocked.
     pub modifiers: Vec<String>,
-    /// Every dungeon in content, in content order, open or not, with why
+    /// Every dungeon in content, by tier then content order, open or not, with why
     /// not (spec 08 §3.9, spec 10 §3.7's dungeon list). Empty with no guild.
     pub dungeons: Vec<DungeonStatusView>,
     /// Every modifier in content, in content order, unlocked or not (spec 10
@@ -514,7 +514,7 @@ fn dungeon_statuses(
     guild: &crate::state::Guild,
     progress: &crate::state::Progress,
 ) -> Vec<DungeonStatusView> {
-    content
+    let mut list: Vec<DungeonStatusView> = content
         .table::<kind::Dungeon>()
         .iter()
         .map(|(_, d)| DungeonStatusView {
@@ -536,7 +536,10 @@ fn dungeon_statuses(
                 })
                 .collect(),
         })
-        .collect()
+        .collect();
+    // The order a player meets them in; stable, so a tier keeps content order.
+    list.sort_by_key(|d| d.tier);
+    list
 }
 
 fn modifier_statuses(

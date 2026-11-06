@@ -14,7 +14,7 @@
     { "type": "Smoke" },
     { "press": "Create" },
     { "await": "hub" },
-    "quit_to_menu",
+    { "press": "Main menu" },
     { "await": "main_menu" },
     { "continue": { "away": true } },
     { "await": "offline_report" },
@@ -22,12 +22,9 @@
     { "await": "hub" },
     { "expect_refused": "AcknowledgeSummary" },
     { "expect_toast": "is not valid in phase" },
-    {
-      "command": {
-        "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] }
-      }
-    },
-    { "await": "run_loading" },
+    { "press": "Ragefire Chasm" },
+    { "press": "No modifier" },
+    { "press": "Start" },
     { "await": "run_walk" },
     { "await": "run_combat" },
     "skip",

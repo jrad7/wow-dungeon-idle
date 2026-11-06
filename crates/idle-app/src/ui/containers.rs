@@ -78,6 +78,22 @@ pub fn panel_body() -> impl Bundle {
     }
 }
 
+/// A [`panel_body`] that scrolls, by the wheel too, when what it holds is taller than its room.
+pub fn scroll_body() -> impl Bundle {
+    (
+        Node {
+            flex_direction: FlexDirection::Column,
+            flex_grow: 1.0,
+            min_height: px(0),
+            row_gap: px(theme::SPACE_S),
+            padding: UiRect::all(px(theme::SPACE_M)),
+            overflow: Overflow::scroll_y(),
+            ..default()
+        },
+        scroll_area(),
+    )
+}
+
 /// A row that wraps instead of running off the end.
 pub fn wrap_row() -> impl Bundle {
     Node {

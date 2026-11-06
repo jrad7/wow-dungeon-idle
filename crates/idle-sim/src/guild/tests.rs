@@ -651,7 +651,11 @@ fn snapshot_shows_what_start_run_refuses() {
                 assert!(progress.modifiers.contains(&m.modifier));
             } else {
                 assert_eq!(got, Err(CommandError::ModifierLocked(m.modifier.clone())));
-                assert!(!m.unlocked_by.is_empty(), "{} says how to open it", m.modifier);
+                assert!(
+                    !m.unlocked_by.is_empty(),
+                    "{} says how to open it",
+                    m.modifier
+                );
             }
         }
         progress
@@ -683,7 +687,10 @@ fn snapshot_shows_what_start_run_refuses() {
         .find(|m| m.modifier == "modifier:fortified")
         .unwrap();
     assert!(fortified.unlocked && fortified.unlocked_by.is_empty());
-    assert!(!fortified.enemy_lines.is_empty(), "Fortified says what it does");
+    assert!(
+        !fortified.enemy_lines.is_empty(),
+        "Fortified says what it does"
+    );
 
     // After a clear of RFC, WC opens and RFC's modifiers unlock.
     let rfc_id = DungeonId::new(RFC).unwrap();
@@ -700,7 +707,14 @@ fn snapshot_shows_what_start_run_refuses() {
         game.state.progress.unlocked_modifiers.insert(m);
     }
     let after = check(&game);
-    assert!(after.dungeons.iter().find(|d| d.dungeon == "dungeon:wailing_caverns").unwrap().unlocked());
+    assert!(
+        after
+            .dungeons
+            .iter()
+            .find(|d| d.dungeon == "dungeon:wailing_caverns")
+            .unwrap()
+            .unlocked()
+    );
 }
 
 fn db_dungeon(id: &DungeonId) -> idle_content::run::DungeonDef {

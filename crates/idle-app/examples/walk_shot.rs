@@ -5,7 +5,7 @@
 //! SECS` (of the walk or the fight, on the clock), `--fight` (the first fight rather than the walk), `--choice`
 //! (the first choice's overlay) or `--summary` (the run summary, its run-end choice waiting, at 4x with fights
 //! skipped), `--menu`, `--creation` (hero creation's pickers and preview) or `--slate` (its starter trait),
-//! `--seed N`. It draws
+//! `--hall` (the Guild Hall, fresh) or `--hall-cleared` (after one run of `--dungeon`), `--seed N`. It draws
 //! to an image with no window at all, which needs an adapter but no compositor; on WSL that is llvmpipe.
 
 use std::path::PathBuf;
@@ -49,6 +49,10 @@ enum Target {
     Creation,
     /// The starter trait's slate, once the hero exists.
     Slate,
+    /// The Guild Hall, fresh or after one run of `--dungeon`, its invite's first card taken.
+    Hall {
+        cleared: bool,
+    },
     Run(RunState),
 }
 
@@ -60,6 +64,8 @@ struct Progress {
     frame: u32,
     walked_secs: f32,
     asked: Option<u32>,
+    /// A run has started, for `--hall-cleared`.
+    ran: bool,
 }
 
 fn options() -> Options {
@@ -81,6 +87,8 @@ fn options() -> Options {
             "--menu" => Some(Target::Menu),
             "--creation" => Some(Target::Creation),
             "--slate" => Some(Target::Slate),
+            "--hall" => Some(Target::Hall { cleared: false }),
+            "--hall-cleared" => Some(Target::Hall { cleared: true }),
             _ => None,
         };
         if let Some(stage) = stage {
@@ -172,7 +180,13 @@ fn play(
                 ));
             }
         }
+        AppState::Hub if matches!(options.stage, Target::Hall { cleared } if !cleared || progress.ran) =>
+            {}
         AppState::Hub => {
+            if matches!(options.stage, Target::Hall { .. }) {
+                intents.write(Intent::Issue(Command::SetSpeed { speed: Speed::X4 }));
+                intents.write(Intent::Issue(Command::SetSkipCombat { enabled: true }));
+            }
             if options.stage == Target::Run(RunState::Summary) {
                 intents.write(Intent::Issue(Command::SetSpeed { speed: Speed::X4 }));
                 intents.write(Intent::Issue(Command::SetSkipCombat { enabled: true }));
@@ -185,10 +199,18 @@ fn play(
                 serde_json::from_str(&start).expect("the command parses"),
             ));
         }
+        AppState::Run => {
+            progress.ran = true;
+            // `--hall-cleared` goes back to the hall once the run is over.
+            if options.stage == (Target::Hall { cleared: true })
+                && session.is_some_and(|s| s.phase() == idle_sim::Phase::Finished)
+            {
+                intents.write(Intent::Issue(Command::AcknowledgeSummary));
+            }
+        }
         AppState::MainMenu
         | AppState::HeroCreation
         | AppState::Boot
-        | AppState::Run
         | AppState::OfflineReport
         | AppState::FatalError => {}
     }
@@ -200,6 +222,7 @@ fn arrived(
     app: AppState,
     run: Option<RunState>,
     session: Option<&Session>,
+    ran: bool,
 ) -> bool {
     let slate = session
         .and_then(Session::pending_choice)
@@ -208,6 +231,7 @@ fn arrived(
         Target::Menu => app == AppState::MainMenu,
         Target::Creation => app == AppState::HeroCreation && !slate,
         Target::Slate => app == AppState::HeroCreation && slate,
+        Target::Hall { cleared } => app == AppState::Hub && ran == cleared,
         Target::Run(stage) => run == Some(stage),
     }
 }
@@ -229,6 +253,7 @@ fn finish(
         *app_state.get(),
         run_state.map(|state| *state.get()),
         session.as_deref(),
+        progress.ran,
     ) {
         progress.walked_secs += time.delta_secs();
         if progress.asked.is_none()

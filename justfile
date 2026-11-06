@@ -392,6 +392,15 @@ creation-shot:
     target/debug/examples/walk_shot --creation --shot-at 1 --width 2560 --height 1440 --shot target/gallery/creation-2560x1440.png
     target/debug/examples/walk_shot --slate --shot-at 0.5 --shot target/gallery/slate.png
 
+# Spec 10 §3.7's Guild Hall, fresh (two dungeons and three modifiers shut) and after a cleared Ragefire
+# Chasm with its recruit, at both of `[PRES-061]`'s sizes.
+hall-shot:
+    mkdir -p target/gallery
+    cargo build -p idle-app --example walk_shot
+    target/debug/examples/walk_shot --hall --shot-at 0.5 --shot target/gallery/hall.png
+    target/debug/examples/walk_shot --hall --shot-at 0.5 --width 2560 --height 1440 --shot target/gallery/hall-2560x1440.png
+    target/debug/examples/walk_shot --hall-cleared --seed 6 --shot-at 0.5 --shot target/gallery/hall-cleared.png
+
 # Spec 10 §3.6's HUD over the first fight, a few seconds in, at both of `[PRES-061]`'s sizes.
 hud-shot:
     mkdir -p target/gallery

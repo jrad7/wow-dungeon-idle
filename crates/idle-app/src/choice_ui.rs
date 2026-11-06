@@ -228,7 +228,11 @@ fn def<'a, K: DefOf>(db: &'a ContentDb, id: &str) -> Option<&'a K::Def> {
 }
 
 /// A content id's name, or the end of the id for one the pack does not have.
-fn name_of<K: DefOf>(db: &ContentDb, id: &str, name: impl Fn(&K::Def) -> String) -> String {
+pub(crate) fn name_of<K: DefOf>(
+    db: &ContentDb,
+    id: &str,
+    name: impl Fn(&K::Def) -> String,
+) -> String {
     def::<K>(db, id).map_or_else(
         || id.rsplit(['.', ':']).next().unwrap_or(id).to_owned(),
         name,
