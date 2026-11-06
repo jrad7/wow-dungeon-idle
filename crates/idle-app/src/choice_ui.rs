@@ -21,7 +21,7 @@ use idle_content::{ContentDb, DefOf};
 use idle_render::IconRef;
 use idle_sim::commands::ChoicePayload;
 use idle_sim::events::BoonOfferView;
-use idle_sim::snapshot::{HeroView, RunView, aura_lines};
+use idle_sim::snapshot::{CandidateView, HeroView, RunView, aura_lines};
 use idle_sim::state::{ChoiceId, OptionAction};
 use idle_sim::{Choice, ChoiceContext, Command, EventKind};
 
@@ -44,7 +44,7 @@ pub enum ChoiceScreen {
     Summary,
     /// Hero creation's trait slate (task 4.5.2).
     HeroCreation,
-    /// The hub's Candidates tab (task 4.5.5).
+    /// The hub's Candidates tab (`candidates.rs`).
     Candidates,
 }
 
@@ -138,6 +138,13 @@ pub struct Facts<'a> {
     pub roster: &'a [HeroView],
     pub run: Option<&'a RunView>,
     pub notes: &'a ChoiceNotes,
+    /// The guild's queue, oldest first: an `OfflineRecruit` is about the first (ADR-0024 (1)).
+    pub pending_invites: &'a [CandidateView],
+}
+
+/// The guild's recruit queue in `view`, oldest first, for [`Facts::pending_invites`].
+pub fn queue(view: &idle_sim::Snapshot) -> &[CandidateView] {
+    view.guild.as_ref().map_or(&[][..], |g| &g.pending_invites)
 }
 
 /// How a line of text reads.
@@ -158,7 +165,7 @@ pub struct Line {
 }
 
 impl Line {
-    fn new(text: impl Into<String>, tone: Tone) -> Self {
+    pub fn new(text: impl Into<String>, tone: Tone) -> Self {
         Self {
             text: text.into(),
             tone,
@@ -253,10 +260,7 @@ pub fn layout(choice: &Choice, facts: Facts<'_>) -> Layout {
         ChoiceKind::TalentPick => talents(choice, facts, &mut layout),
         ChoiceKind::Invite => invite(choice, facts, &mut layout),
         ChoiceKind::StarterTrait => starter_traits(choice, facts, &mut layout),
-        // The Candidates tab comes with task 4.5.5; until then, a button per option.
-        ChoiceKind::OfflineRecruit => {
-            layout.entries = options(choice).map(|(at, _)| plain(choice, at)).collect();
-        }
+        ChoiceKind::OfflineRecruit => offline_recruit(choice, facts, &mut layout),
     }
     layout
 }
@@ -490,7 +494,7 @@ fn invite(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
                 let hero = randoms.get(next);
                 next += 1;
                 match hero {
-                    Some(hero) => candidate_card(choice, at, hero, facts),
+                    Some(hero) => candidate_card(choice, at, hero, facts, "Invite"),
                     None => plain(choice, at),
                 }
             }
@@ -502,8 +506,34 @@ fn invite(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
     }
 }
 
-fn candidate_card(choice: &Choice, at: u8, hero: &HeroView, facts: Facts<'_>) -> Entry {
-    let db = facts.content;
+/// A queued recruit (spec 07 §3.7): the oldest candidate's card, answered with Accept (one button per
+/// hero it could replace when the roster is full) or Reject. A queue that does not start with the
+/// option's hero, which a save from elsewhere could hold, falls back to the options' own labels.
+fn offline_recruit(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
+    if choice.options.iter().any(|o| o.facts.requires_dismiss) {
+        layout.lines.push(Line::new(
+            "The roster is full: accepting means dismissing a hero.",
+            Tone::Normal,
+        ));
+    }
+    for (at, option) in options(choice) {
+        let entry = match option.facts.action {
+            OptionAction::Take => match facts
+                .pending_invites
+                .first()
+                .filter(|c| c.hero.name == option.label)
+            {
+                Some(candidate) => candidate_card(choice, at, &candidate.hero, facts, "Accept"),
+                None => plain(choice, at),
+            },
+            OptionAction::Decline | OptionAction::Queue => plain(choice, at),
+        };
+        layout.entries.push(entry);
+    }
+}
+
+/// A candidate's card: portrait, name in its rarity's colour, level, rarity, spec and class, traits.
+pub fn candidate_spec(db: &ContentDb, hero: &HeroView) -> CardSpec {
     let spec = name_of::<kind::Spec>(db, &hero.spec, |d| d.name.clone());
     let class = name_of::<kind::Class>(db, &hero.class, |d| d.name.clone());
     let traits: Vec<String> = hero
@@ -511,6 +541,24 @@ fn candidate_card(choice: &Choice, at: u8, hero: &HeroView, facts: Facts<'_>) ->
         .iter()
         .map(|t| name_of::<kind::Trait>(db, t, |d| d.name.clone()))
         .collect();
+    CardSpec {
+        image: Some(PortraitSource::Class {
+            class: hero.class.clone(),
+            race: hero.race.clone(),
+        }),
+        title: hero.name.clone(),
+        title_colour: theme::rarity_colour(hero.rarity),
+        subtitle: format!(
+            "Level {} {} {spec} {class}",
+            hero.level,
+            theme::rarity_label(hero.rarity)
+        ),
+        body: format!("Traits: {}", traits.join(", ")),
+    }
+}
+
+/// `verb` is the button's word: "Invite" after a run, "Accept" for a queued recruit.
+fn candidate_card(choice: &Choice, at: u8, hero: &HeroView, facts: Facts<'_>, verb: &str) -> Entry {
     let option = &choice.options[usize::from(at)];
     let answers = if option.facts.requires_dismiss {
         let mut answers: Vec<Answer> = facts
@@ -518,7 +566,7 @@ fn candidate_card(choice: &Choice, at: u8, hero: &HeroView, facts: Facts<'_>) ->
             .iter()
             .filter(|h| h.dismissable)
             .map(|h| Answer {
-                label: format!("Invite, dismissing {}", h.name),
+                label: format!("{verb}, dismissing {}", h.name),
                 enabled: option.enabled,
                 answer: ChoiceAnswer {
                     choice: choice.id,
@@ -528,29 +576,16 @@ fn candidate_card(choice: &Choice, at: u8, hero: &HeroView, facts: Facts<'_>) ->
             })
             .collect();
         if answers.is_empty() {
-            let mut none = answer(choice, at, "Invite (no one can be dismissed)");
+            let mut none = answer(choice, at, format!("{verb} (no one can be dismissed)"));
             none.enabled = false;
             answers.push(none);
         }
         answers
     } else {
-        vec![answer(choice, at, "Invite")]
+        vec![answer(choice, at, verb)]
     };
     Entry {
-        card: Some(CardSpec {
-            image: Some(PortraitSource::Class {
-                class: hero.class.clone(),
-                race: hero.race.clone(),
-            }),
-            title: hero.name.clone(),
-            title_colour: theme::rarity_colour(hero.rarity),
-            subtitle: format!(
-                "Level {} {} {spec} {class}",
-                hero.level,
-                theme::rarity_label(hero.rarity)
-            ),
-            body: format!("Traits: {}", traits.join(", ")),
-        }),
+        card: Some(candidate_spec(facts.content, hero)),
         lines: Vec::new(),
         answers,
     }
@@ -678,6 +713,7 @@ pub(crate) fn open_overlay(
             roster: &view.roster,
             run: view.run.as_ref(),
             notes: moves.notes(),
+            pending_invites: queue(view),
         },
     );
     let (root, first) = spawn_dialog(&mut commands, &fonts, &layout);
@@ -837,6 +873,7 @@ mod tests {
             roster: &snapshot.roster,
             run: snapshot.run.as_ref(),
             notes,
+            pending_invites: queue(snapshot),
         }
     }
 

@@ -1,0 +1,521 @@
+//! The guild bank, Candidates and History tabs on the stub, pressed as a player would (spec 10 §3.7,
+//! spec 08 §3.6, §3.8, spec 07 §3.7, §3.9, ADR-0024).
+//!
+//! The bank's filters narrow the list, Equip puts an item on the picked hero, Sell and Destroy ask
+//! first and send nothing on a No, and an item content no longer has reads "Unknown item" (spec 11
+//! §3.6). Candidates answers the queue oldest first by the cards' own buttons, and a `ChoiceWithdrawn`
+//! drops them. History lists the run.
+//!
+//! Tags: PRES-050, PRES-051, PRES-111, GUILD-020, GUILD-023, SIM-042, SAVE-050.
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use bevy::input::ButtonState;
+use bevy::input::keyboard::{Key, KeyboardInput};
+use bevy::input_focus::InputFocus;
+use bevy::prelude::*;
+use bevy::time::TimeUpdateStrategy;
+use idle_app::bank::BankButton;
+use idle_app::choice_ui::ChoiceAnswer;
+use idle_app::hall::HallButton;
+use idle_app::hub::{HubTab, HubTabs};
+use idle_app::screens::{CommandFailures, Intent};
+use idle_app::ui::{Disabled, ModalAnswer};
+use idle_app::{AppConfig, AppState, Session};
+use idle_content::common::ChoiceKind;
+use idle_sim::state::{HeroId, Speed};
+use idle_sim::{Command, Game, Phase};
+
+const LIMIT: u32 = 20_000;
+
+fn content() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base")
+}
+
+fn db() -> Arc<idle_content::ContentDb> {
+    Arc::new(idle_content::load_dir(content()).expect("the base pack"))
+}
+
+fn command(text: &str) -> Command {
+    serde_json::from_str(text).expect("the command parses")
+}
+
+/// A guild of one on seed 6, its starter trait taken.
+fn founded() -> Game {
+    let mut game = Game::new(db(), 6);
+    game.apply(command(
+        r#"{ "CreateHero": {
+            "name": "Hallkeep", "race": "race:orc", "class": "class:warrior",
+            "spec": "spec:warrior.protection",
+            "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+        } }"#,
+    ))
+    .expect("hero");
+    let slate = game.pending_choice().expect("the trait slate").id;
+    game.apply(Command::ResolveChoice {
+        choice: slate,
+        option: 0,
+        payload: None,
+    })
+    .expect("a trait");
+    game
+}
+
+/// The same guild after a cleared Ragefire Chasm with auto-pick on, back in the hub.
+fn after_a_clear() -> Game {
+    let mut game = founded();
+    game.apply(Command::SetSpeed { speed: Speed::X4 })
+        .expect("speed");
+    game.apply(Command::SetAutoPick { enabled: true })
+        .expect("auto-pick");
+    game.apply(command(
+        r#"{ "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] } }"#,
+    ))
+    .expect("a run");
+    for _ in 0..100_000 {
+        game.tick();
+        if game.phase() == Phase::Finished && game.pending_choice().is_none() {
+            game.apply(Command::AcknowledgeSummary).expect("ack");
+        }
+        if game.phase() == Phase::Hub && game.pending_choice().is_none() {
+            return game;
+        }
+    }
+    panic!("the run never ended in the hub");
+}
+
+/// After an offline hour of Ragefire Chasm, which queues a recruit per clear (ADR-0024 (7)), auto-pick
+/// off so the hub asks the player.
+fn with_a_queue() -> Game {
+    let mut game = after_a_clear();
+    idle_sim::offline::simulate(
+        &mut game,
+        36_000,
+        idle_sim::offline::OfflineConfig::default(),
+    );
+    game.apply(Command::SetAutoPick { enabled: false })
+        .expect("auto-pick off");
+    // The hour may end mid-run: play it out, answering its choices, until the hub asks about a recruit.
+    for _ in 0..100_000 {
+        if let Some(choice) = game.pending_choice() {
+            if choice.kind == ChoiceKind::OfflineRecruit {
+                break;
+            }
+            let option = choice.options.iter().position(|o| o.enabled).unwrap_or(0);
+            let id = choice.id;
+            game.apply(Command::ResolveChoice {
+                choice: id,
+                option: u8::try_from(option).expect("few options"),
+                payload: None,
+            })
+            .expect("an answer");
+            continue;
+        }
+        if game.phase() == Phase::Finished {
+            game.apply(Command::AcknowledgeSummary).expect("ack");
+        }
+        game.tick();
+    }
+    assert_eq!(
+        game.pending_choice().map(|c| c.kind),
+        Some(ChoiceKind::OfflineRecruit),
+        "the hub asks"
+    );
+    assert!(
+        game.snapshot()
+            .guild
+            .as_ref()
+            .is_some_and(|g| g.pending_invites.len() >= 2),
+        "an offline hour queues recruits"
+    );
+    game
+}
+
+/// The app in the hub over `game`.
+fn hub(game: Game) -> App {
+    let mut app = idle_app::build(AppConfig {
+        headless: true,
+        content: Some(content()),
+        ..AppConfig::default()
+    });
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+        50,
+    )));
+    app.finish();
+    app.cleanup();
+    until(&mut app, "the main menu", |app| {
+        state(app) == AppState::MainMenu
+    });
+    let mut game = game;
+    game.drain_events();
+    app.insert_resource(Session::resume(game));
+    app.world_mut()
+        .write_message(Intent::Continue { away: false });
+    until(&mut app, "the hub", |app| state(app) == AppState::Hub);
+    settle(&mut app);
+    app
+}
+
+fn settle(app: &mut App) {
+    for _ in 0..4 {
+        app.update();
+    }
+}
+
+fn state(app: &App) -> AppState {
+    *app.world().resource::<State<AppState>>().get()
+}
+
+fn until(app: &mut App, what: &str, done: impl Fn(&mut App) -> bool) {
+    for _ in 0..LIMIT {
+        if done(app) {
+            return;
+        }
+        app.update();
+    }
+    panic!("never: {what}");
+}
+
+/// The keyboard's press, the toolkit's own path (`[PRES-062]`): focus and `Enter`.
+fn click(app: &mut App, entity: Entity) {
+    app.world_mut().resource_mut::<InputFocus>().0 = Some(entity);
+    for state in [ButtonState::Pressed, ButtonState::Released] {
+        app.world_mut().write_message(KeyboardInput {
+            key_code: KeyCode::Enter,
+            logical_key: Key::Enter,
+            state,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+    }
+    settle(app);
+}
+
+/// The hub's tab at `index` in the row, pressed.
+fn open_tab(app: &mut App, wanted: HubTab) {
+    let index = HubTab::ALL
+        .iter()
+        .position(|t| *t == wanted)
+        .expect("a tab");
+    let tab = {
+        let world = app.world_mut();
+        let mut rows = world.query_filtered::<&Children, With<HubTabs>>();
+        rows.iter(world)
+            .next()
+            .expect("tabs")
+            .iter()
+            .nth(index)
+            .expect("the tab")
+    };
+    click(app, tab);
+    assert_eq!(*app.world().resource::<HubTab>(), wanted);
+}
+
+fn bank_buttons(
+    app: &mut App,
+    wanted: impl Fn(&BankButton) -> bool,
+) -> Vec<(Entity, BankButton, bool)> {
+    let world = app.world_mut();
+    let mut query = world.query::<(Entity, &BankButton, Has<Disabled>)>();
+    query
+        .iter(world)
+        .filter(|(_, b, _)| wanted(b))
+        .map(|(e, b, off)| (e, b.clone(), off))
+        .collect()
+}
+
+fn answers(app: &mut App) -> Vec<(Entity, ChoiceAnswer, bool)> {
+    let world = app.world_mut();
+    let mut query = world.query::<(Entity, &ChoiceAnswer, Has<Disabled>, &Children)>();
+    query
+        .iter(world)
+        .map(|(e, a, off, _)| (e, a.clone(), off))
+        .collect()
+}
+
+/// A button's own words.
+fn label(app: &mut App, button: Entity) -> String {
+    let world = app.world_mut();
+    let children: Vec<Entity> = world
+        .get::<Children>(button)
+        .map(|c| c.iter().collect())
+        .unwrap_or_default();
+    children
+        .into_iter()
+        .find_map(|c| world.get::<Text>(c).map(|t| t.0.clone()))
+        .unwrap_or_default()
+}
+
+fn texts(app: &mut App) -> Vec<String> {
+    let world = app.world_mut();
+    let mut query = world.query::<&Text>();
+    query.iter(world).map(|t| t.0.clone()).collect()
+}
+
+fn modal_answer(app: &mut App, confirmed: bool) -> Entity {
+    let world = app.world_mut();
+    let mut answers = world.query::<(Entity, &ModalAnswer)>();
+    answers
+        .iter(world)
+        .find(|(_, a)| a.0 == confirmed)
+        .map(|(e, _)| e)
+        .expect("the modal's button")
+}
+
+fn snapshot(app: &App) -> idle_sim::snapshot::Snapshot {
+    app.world().resource::<Session>().snapshot()
+}
+
+fn refused(app: &App) -> Vec<String> {
+    app.world().resource::<CommandFailures>().0.clone()
+}
+
+// [PRES-050] [PRES-111] spec 08 §3.6, §3.8, spec 10 §3.7: the bank's slot filter narrows the rows; with a
+// hero picked, Equip puts the item on them; Sell and Destroy ask, send nothing on a No, and on a Yes the
+// item goes, the sale paid and the destruction not.
+#[test]
+fn bank_filters_equip_sell_and_destroy() {
+    let mut game = after_a_clear();
+    // Something the created hero can wear, in the bank.
+    let worn = game.snapshot().roster[0].equipment[0].clone();
+    game.apply(Command::Unequip {
+        hero: HeroId(1),
+        slot: worn.slot,
+    })
+    .expect("unequip");
+    let mut app = hub(game);
+    open_tab(&mut app, HubTab::Bank);
+    let held = snapshot(&app).inventory.items.len();
+    assert!(held >= 2, "the run's loot and the worn item: {held}");
+    let sells = |app: &mut App| bank_buttons(app, |b| matches!(b, BankButton::Sell(_))).len();
+    assert_eq!(sells(&mut app), held, "a row per item");
+
+    // The slot filter: only the worn item's kind.
+    let kind = worn.item.slot_kind.expect("a slot kind");
+    let same_kind = snapshot(&app)
+        .inventory
+        .items
+        .iter()
+        .filter(|i| i.slot_kind == Some(kind))
+        .count();
+    let filter = bank_buttons(&mut app, |b| *b == BankButton::Slot(Some(kind)));
+    click(&mut app, filter[0].0);
+    assert_eq!(sells(&mut app), same_kind);
+    let all = bank_buttons(&mut app, |b| *b == BankButton::Slot(None));
+    click(&mut app, all[0].0);
+    assert_eq!(sells(&mut app), held);
+
+    // Equip, for the picked hero only.
+    assert!(bank_buttons(&mut app, |b| matches!(b, BankButton::Equip(_))).is_empty());
+    let pick = bank_buttons(&mut app, |b| *b == BankButton::Hero(Some(HeroId(1))));
+    click(&mut app, pick[0].0);
+    let equip = bank_buttons(&mut app, |b| *b == BankButton::Equip(worn.item.id));
+    assert_eq!(equip.len(), 1);
+    assert!(!equip[0].2, "the hero can wear it again");
+    click(&mut app, equip[0].0);
+    assert!(refused(&app).is_empty(), "{:?}", refused(&app));
+    let hero = snapshot(&app).roster[0].clone();
+    assert!(hero.equipment.iter().any(|e| e.item.id == worn.item.id));
+
+    // Sell: No keeps it, Yes pays for it.
+    let item = snapshot(&app).inventory.items[0].clone();
+    let gold = snapshot(&app).guild.expect("a guild").gold_copper;
+    let sell = bank_buttons(&mut app, |b| *b == BankButton::Sell(item.id));
+    click(&mut app, sell[0].0);
+    let no = modal_answer(&mut app, false);
+    click(&mut app, no);
+    assert!(
+        snapshot(&app)
+            .inventory
+            .items
+            .iter()
+            .any(|i| i.id == item.id)
+    );
+    let sell = bank_buttons(&mut app, |b| *b == BankButton::Sell(item.id));
+    click(&mut app, sell[0].0);
+    let yes = modal_answer(&mut app, true);
+    click(&mut app, yes);
+    let after = snapshot(&app);
+    assert!(!after.inventory.items.iter().any(|i| i.id == item.id));
+    assert_eq!(
+        after.guild.as_ref().expect("a guild").gold_copper,
+        gold + u64::from(item.sell_price_copper) * u64::from(item.count)
+    );
+
+    // Destroy: gone, and nothing paid.
+    let item = after.inventory.items[0].clone();
+    let gold = after.guild.expect("a guild").gold_copper;
+    let destroy = bank_buttons(&mut app, |b| *b == BankButton::Destroy(item.id));
+    click(&mut app, destroy[0].0);
+    let yes = modal_answer(&mut app, true);
+    click(&mut app, yes);
+    let after = snapshot(&app);
+    assert!(!after.inventory.items.iter().any(|i| i.id == item.id));
+    assert_eq!(after.guild.expect("a guild").gold_copper, gold);
+    assert!(refused(&app).is_empty(), "{:?}", refused(&app));
+}
+
+// [SAVE-050] [PRES-050] spec 11 §3.6: an item the content no longer has stays in the bank, reads
+// "Unknown item" and cannot be equipped.
+#[test]
+fn an_unknown_item_reads_unknown_in_the_bank() {
+    let game = after_a_clear();
+    let bytes = idle_sim::save::encode(&game, 0, 0, idle_sim::save::Style::Compact);
+    let mut save: serde_json::Value = serde_json::from_slice(&bytes).expect("json");
+    save["game"]["guild"]["bank"]["items"]
+        .as_array_mut()
+        .expect("the bank")
+        .push(serde_json::json!({
+            "id": 9999, "def": "item:gone_from_content", "count": 1,
+            "obtained": [1, 5], "bound_to": null
+        }));
+    let loaded = idle_sim::save::decode(db(), &serde_json::to_vec(&save).expect("bytes"))
+        .expect("an unknown item never fails the load");
+    let mut app = hub(loaded.game);
+    open_tab(&mut app, HubTab::Bank);
+    assert!(texts(&mut app).iter().any(|t| t == "Unknown item"));
+    let pick = bank_buttons(&mut app, |b| *b == BankButton::Hero(Some(HeroId(1))));
+    click(&mut app, pick[0].0);
+    let equip = bank_buttons(&mut app, |b| {
+        *b == BankButton::Equip(idle_sim::state::ItemInstanceId(9999))
+    });
+    assert_eq!(equip.len(), 1);
+    assert!(equip[0].2, "an unknown item cannot be equipped");
+}
+
+// [PRES-051] [GUILD-020] [GUILD-023] ADR-0024 (1), (2): the hall's line sends the player to Candidates,
+// which shows every queued recruit and asks about the oldest by its card: Reject, then Accept, each by
+// its button. An accept takes the run's other candidates with it.
+#[test]
+fn candidates_are_answered_by_their_cards() {
+    let mut app = hub(with_a_queue());
+    let link = {
+        let world = app.world_mut();
+        let mut query = world.query::<(Entity, &HallButton)>();
+        query
+            .iter(world)
+            .find(|(_, b)| **b == HallButton::Candidates)
+            .map(|(e, _)| e)
+            .expect("the hall points to Candidates")
+    };
+    assert!(
+        texts(&mut app)
+            .iter()
+            .any(|t| t.contains("answer them on the Candidates tab"))
+    );
+    click(&mut app, link);
+    assert_eq!(*app.world().resource::<HubTab>(), HubTab::Candidates);
+    until(&mut app, "the hub asks", |app| !answers(app).is_empty());
+    let queue = snapshot(&app).guild.expect("a guild").pending_invites;
+    let shown = texts(&mut app);
+    for candidate in &queue {
+        assert!(
+            shown.contains(&candidate.hero.name),
+            "{} has a card",
+            candidate.hero.name
+        );
+    }
+    assert_eq!(
+        shown.iter().filter(|t| *t == "Waits its turn").count(),
+        queue.len() - 1
+    );
+
+    // Reject the oldest.
+    let pending = app
+        .world()
+        .resource::<Session>()
+        .pending_choice()
+        .cloned()
+        .expect("an OfflineRecruit");
+    assert_eq!(pending.kind, ChoiceKind::OfflineRecruit);
+    let buttons = answers(&mut app);
+    assert!(buttons.iter().all(|(_, a, _)| a.choice == pending.id));
+    let reject = buttons
+        .iter()
+        .find(|(e, _, _)| label(&mut app, *e) == "Reject")
+        .map(|(e, _, _)| *e)
+        .expect("Reject");
+    click(&mut app, reject);
+    let left = snapshot(&app).guild.expect("a guild").pending_invites;
+    assert_eq!(left.len(), queue.len() - 1);
+    assert!(!left.iter().any(|c| c.hero.id == queue[0].hero.id));
+
+    // Accept the next, asked once the hub ticks.
+    until(&mut app, "the next question", |app| {
+        answers(app).iter().any(|(_, a, _)| a.choice != pending.id)
+    });
+    let roster = snapshot(&app).roster.len();
+    let accept = answers(&mut app)
+        .into_iter()
+        .find(|(e, _, off)| !off && label(&mut app, *e) == "Accept")
+        .map(|(e, _, _)| e)
+        .expect("Accept");
+    click(&mut app, accept);
+    let after = snapshot(&app);
+    assert_eq!(after.roster.len(), roster + 1);
+    assert!(after.roster.iter().any(|h| h.id == left[0].hero.id));
+    let gone = &left[0];
+    assert!(
+        !after
+            .guild
+            .expect("a guild")
+            .pending_invites
+            .iter()
+            .any(|c| c.source_run == gone.source_run),
+        "one accept per run"
+    );
+    assert!(refused(&app).is_empty(), "{:?}", refused(&app));
+}
+
+// [SIM-042] ADR-0025 (1c): an offline session starting withdraws the question; its buttons go with the
+// next rebuild, the candidate still in the queue, and back online the hub asks again with a new choice.
+#[test]
+fn a_withdrawn_question_drops_its_buttons() {
+    let mut app = hub(with_a_queue());
+    open_tab(&mut app, HubTab::Candidates);
+    until(&mut app, "the hub asks", |app| !answers(app).is_empty());
+    let asked = app
+        .world()
+        .resource::<Session>()
+        .pending_choice()
+        .map(|c| c.id)
+        .expect("asked");
+    let waiting = snapshot(&app).guild.expect("a guild").pending_invites.len();
+    app.world_mut()
+        .resource_mut::<Session>()
+        .simulate_offline(0);
+    assert!(
+        app.world().resource::<Session>().pending_choice().is_none(),
+        "withdrawn, not decided"
+    );
+    assert_eq!(
+        snapshot(&app).guild.expect("a guild").pending_invites.len(),
+        waiting,
+        "the candidate waits"
+    );
+    app.update();
+    app.update();
+    assert!(
+        !answers(&mut app).iter().any(|(_, a, _)| a.choice == asked),
+        "no button answers the withdrawn choice"
+    );
+    until(&mut app, "asked again", |app| {
+        answers(app).iter().any(|(_, a, _)| a.choice != asked)
+    });
+}
+
+// spec 07 §3.9, spec 10 §3.7: History has the totals and the run, by dungeon and outcome.
+#[test]
+fn history_lists_the_run() {
+    let mut app = hub(after_a_clear());
+    open_tab(&mut app, HubTab::History);
+    let shown = texts(&mut app);
+    assert!(
+        shown.iter().any(|t| t == "Ragefire Chasm: Cleared"),
+        "{shown:?}"
+    );
+    assert!(shown.iter().any(|t| t.starts_with("1 runs · 1 cleared")));
+}

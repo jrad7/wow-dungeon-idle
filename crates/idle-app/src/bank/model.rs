@@ -1,0 +1,356 @@
+//! What the guild bank says, with no Bevy (spec 10 §3.7, spec 08 §3.6, §3.8): the filters, the rows,
+//! the upgrade markers, the bulk sale and the warning over `bank_warn_count`.
+//!
+//! An upgrade and who could wear an item now are the sim's answers (`ItemView.upgrades`,
+//! `ItemView.contributions`), never worked out here (`[PRES-050]`, `[ARCH-040]`). The class filter reads
+//! content's proficiency lists as display data (ADR-0047): it narrows the list and decides nothing, and
+//! `Equip` still says whether a hero may wear the item.
+
+use idle_content::ContentDb;
+use idle_content::id::kind;
+use idle_content::progression::{ArmorType, Quality, SlotKind};
+use idle_sim::snapshot::{HeroView, InventoryView, ItemView};
+use idle_sim::state::{HeroId, ItemInstanceId};
+
+use crate::player::describe::money;
+use crate::tooltips::slot_kind_label;
+use crate::ui::theme;
+
+/// What the bank shows: a slot kind, a class, and whose upgrades are marked. `None` is every one.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Filters {
+    pub slot: Option<SlotKind>,
+    /// A class's content id.
+    pub class: Option<String>,
+    /// The hero the markers and Equip are for.
+    pub hero: Option<HeroId>,
+}
+
+/// The name a row shows: "Unknown item" for one the content no longer has (spec 11 §3.6).
+pub fn item_name(item: &ItemView) -> String {
+    if item.quarantined {
+        return "Unknown item".to_owned();
+    }
+    item.name.clone().unwrap_or_else(|| item.item.clone())
+}
+
+/// The slot kinds the bank holds, in `SlotKind`'s order, for the filter row.
+pub fn slot_kinds(inventory: &InventoryView) -> Vec<SlotKind> {
+    let mut kinds: Vec<SlotKind> = inventory.items.iter().filter_map(|i| i.slot_kind).collect();
+    kinds.sort();
+    kinds.dedup();
+    kinds
+}
+
+/// Every class in content, in content order, as id and name, for the filter row.
+pub fn classes(db: &ContentDb) -> Vec<(String, String)> {
+    db.table::<kind::Class>()
+        .iter()
+        .map(|(_, c)| (c.id.as_str().to_owned(), c.name.clone()))
+        .collect()
+}
+
+/// Whether a class is trained in the item's armour and weapon type. An item with neither (a ring, a
+/// trinket) fits every class; one content does not know fits none.
+pub fn fits_class(db: &ContentDb, item: &ItemView, class: &str) -> bool {
+    if item.quarantined {
+        return false;
+    }
+    let Some(def) = db.table::<kind::Class>().key_str(class).map(|k| db.get(k)) else {
+        return false;
+    };
+    let armour = match item.armor_type {
+        None | Some(ArmorType::None) => true,
+        Some(armour) => def.armor_proficiency.contains(&armour),
+    };
+    let weapon = item
+        .weapon_type
+        .is_none_or(|weapon| def.weapon_proficiency.contains(&weapon));
+    armour && weapon
+}
+
+/// The bank's items the filters let through, in bank order.
+pub fn shown<'a>(
+    db: &ContentDb,
+    inventory: &'a InventoryView,
+    filters: &Filters,
+) -> Vec<&'a ItemView> {
+    inventory
+        .items
+        .iter()
+        .filter(|i| filters.slot.is_none_or(|slot| i.slot_kind == Some(slot)))
+        .filter(|i| {
+            filters
+                .class
+                .as_deref()
+                .is_none_or(|class| fits_class(db, i, class))
+        })
+        .collect()
+}
+
+/// What a row says under the name: quality in words, slot, level, the stack, the sale price.
+pub fn item_line(item: &ItemView) -> String {
+    if item.quarantined {
+        return "Content no longer has it · sells for nothing".to_owned();
+    }
+    let mut parts = Vec::new();
+    let quality = item.quality.map(theme::quality_label);
+    match (quality, item.slot_kind) {
+        (Some(q), Some(slot)) => parts.push(format!("{q} {}", slot_kind_label(slot))),
+        (Some(q), None) => parts.push(q.to_owned()),
+        (None, Some(slot)) => parts.push(slot_kind_label(slot).to_owned()),
+        (None, None) => {}
+    }
+    if item.required_level > 1 {
+        parts.push(format!("level {}", item.required_level));
+    }
+    if item.count > 1 {
+        parts.push(format!("{} in the stack", item.count));
+    }
+    let price = u64::from(item.sell_price_copper) * u64::from(item.count);
+    if price > 0 {
+        parts.push(format!("sells for {}", money(price)));
+    }
+    parts.join(" · ")
+}
+
+/// The upgrade marker: the picked hero's gain, or every hero's when none is picked (spec 08 §3.6).
+pub fn upgrade_line(item: &ItemView, roster: &[HeroView], hero: Option<HeroId>) -> Option<String> {
+    let name = |id: HeroId| {
+        roster
+            .iter()
+            .find(|h| h.id == id)
+            .map_or_else(|| "someone gone".to_owned(), |h| h.name.clone())
+    };
+    let gains: Vec<String> = item
+        .upgrades
+        .iter()
+        .filter(|u| hero.is_none_or(|h| h == u.hero))
+        .map(|u| format!("{} +{}", name(u.hero), u.delta))
+        .collect();
+    if gains.is_empty() {
+        None
+    } else {
+        Some(format!("Upgrade for {}", gains.join(", ")))
+    }
+}
+
+/// Whether the picked hero could put it on now, by the sim's word.
+pub fn wearable_by(item: &ItemView, hero: HeroId) -> bool {
+    !item.quarantined && item.contributions.iter().any(|c| c.hero == hero)
+}
+
+/// What *Sell all Poor and Common* sells: one `SellItem` each (spec 08 §3.8), never an unknown item or
+/// one that is an upgrade for someone.
+pub fn bulk_sale(inventory: &InventoryView) -> Vec<ItemInstanceId> {
+    inventory
+        .items
+        .iter()
+        .filter(|i| !i.quarantined && i.upgrades.is_empty())
+        .filter(|i| matches!(i.quality, Some(Quality::Poor | Quality::Common)))
+        .map(|i| i.id)
+        .collect()
+}
+
+/// What the bulk sale brings in.
+pub fn bulk_value(inventory: &InventoryView, items: &[ItemInstanceId]) -> u64 {
+    inventory
+        .items
+        .iter()
+        .filter(|i| items.contains(&i.id))
+        .map(|i| u64::from(i.sell_price_copper) * u64::from(i.count))
+        .sum()
+}
+
+/// The warning above `bank_warn_count` (spec 08 §3.8): the bank has no cap, it only says so.
+pub fn crowded(db: &ContentDb, inventory: &InventoryView) -> Option<String> {
+    let warn = db.tuning().loot.bank_warn_count;
+    let held = u32::try_from(inventory.items.len()).unwrap_or(u32::MAX);
+    (held > warn).then(|| format!("The bank holds {held} items, more than {warn}: sell some."))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use idle_content::progression::WeaponType;
+    use idle_sim::snapshot::UpgradeView;
+
+    use super::*;
+
+    fn db() -> Arc<ContentDb> {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+        Arc::new(idle_content::load_dir(path).expect("the base pack"))
+    }
+
+    fn item(id: u64) -> ItemView {
+        ItemView {
+            id: ItemInstanceId(id),
+            item: format!("item:{id}"),
+            name: Some(format!("Item {id}")),
+            icon: None,
+            quality: Some(Quality::Common),
+            slot_kind: Some(SlotKind::Chest),
+            armor_type: Some(ArmorType::Cloth),
+            weapon_type: None,
+            raw: None,
+            required_level: 1,
+            item_level: 10,
+            count: 1,
+            sell_price_copper: 25,
+            bound_to: None,
+            quarantined: false,
+            upgrades: Vec::new(),
+            contributions: Vec::new(),
+            auras: Vec::new(),
+        }
+    }
+
+    // [PRES-050] spec 11 §3.6: an unknown item reads "Unknown item", fits no class and is never in the bulk sale.
+    #[test]
+    fn an_unknown_item_reads_unknown() {
+        let db = db();
+        let mut gone = item(1);
+        gone.quarantined = true;
+        gone.name = None;
+        assert_eq!(item_name(&gone), "Unknown item");
+        assert!(item_line(&gone).contains("sells for nothing"));
+        assert!(!fits_class(&db, &gone, "class:warrior"));
+        let inventory = InventoryView { items: vec![gone] };
+        assert!(bulk_sale(&inventory).is_empty());
+    }
+
+    // spec 10 §3.7: the filters by slot and by class, from content's proficiencies.
+    #[test]
+    fn filters_narrow_by_slot_and_class() {
+        let db = db();
+        let mut plate = item(1);
+        plate.armor_type = Some(ArmorType::Plate);
+        let mut sword = item(2);
+        sword.slot_kind = Some(SlotKind::TwoHand);
+        sword.armor_type = None;
+        sword.weapon_type = Some(WeaponType::Sword2H);
+        let mut ring = item(3);
+        ring.slot_kind = Some(SlotKind::Finger);
+        ring.armor_type = None;
+        let inventory = InventoryView {
+            items: vec![plate, sword, ring],
+        };
+        assert_eq!(
+            slot_kinds(&inventory),
+            [SlotKind::Chest, SlotKind::Finger, SlotKind::TwoHand]
+        );
+        let ids = |f: &Filters| -> Vec<u64> {
+            shown(&db, &inventory, f).iter().map(|i| i.id.0).collect()
+        };
+        assert_eq!(ids(&Filters::default()), [1, 2, 3]);
+        let rings = Filters {
+            slot: Some(SlotKind::Finger),
+            ..Filters::default()
+        };
+        assert_eq!(ids(&rings), [3]);
+        let mage = Filters {
+            class: Some("class:mage".to_owned()),
+            ..Filters::default()
+        };
+        assert_eq!(ids(&mage), [3], "no plate, no two-hand sword");
+        let warrior = Filters {
+            class: Some("class:warrior".to_owned()),
+            ..Filters::default()
+        };
+        assert_eq!(ids(&warrior), [1, 2, 3]);
+    }
+
+    // spec 08 §3.6: the marker is the sim's delta, for the picked hero or for everyone.
+    #[test]
+    fn upgrade_markers_follow_the_picked_hero() {
+        let db = db();
+        let snapshot = idle_app_roster(&db);
+        let (a, b) = (snapshot[0].id, snapshot[1].id);
+        let mut it = item(1);
+        it.upgrades = vec![
+            UpgradeView { hero: a, delta: 42 },
+            UpgradeView { hero: b, delta: 7 },
+        ];
+        let both = upgrade_line(&it, &snapshot, None).expect("a marker");
+        assert_eq!(
+            both,
+            format!(
+                "Upgrade for {} +42, {} +7",
+                snapshot[0].name, snapshot[1].name
+            )
+        );
+        assert_eq!(
+            upgrade_line(&it, &snapshot, Some(b)),
+            Some(format!("Upgrade for {} +7", snapshot[1].name))
+        );
+        it.upgrades.truncate(1);
+        assert_eq!(upgrade_line(&it, &snapshot, Some(b)), None);
+    }
+
+    // spec 08 §3.8: the bulk sale takes Poor and Common items that upgrade nobody.
+    #[test]
+    fn the_bulk_sale_keeps_upgrades_and_better_items() {
+        let poor = ItemView {
+            quality: Some(Quality::Poor),
+            count: 3,
+            ..item(1)
+        };
+        let common = item(2);
+        let green = ItemView {
+            quality: Some(Quality::Uncommon),
+            ..item(3)
+        };
+        let wanted = ItemView {
+            upgrades: vec![UpgradeView {
+                hero: HeroId(1),
+                delta: 1,
+            }],
+            ..item(4)
+        };
+        let inventory = InventoryView {
+            items: vec![poor, common, green, wanted],
+        };
+        let sale = bulk_sale(&inventory);
+        assert_eq!(sale, [ItemInstanceId(1), ItemInstanceId(2)]);
+        assert_eq!(bulk_value(&inventory, &sale), 25 * 3 + 25);
+    }
+
+    // spec 08 §3.8: the bank warns above `bank_warn_count`, and has no cap.
+    #[test]
+    fn a_crowded_bank_warns() {
+        let db = db();
+        let warn = db.tuning().loot.bank_warn_count;
+        let mut inventory = InventoryView {
+            items: (0..u64::from(warn)).map(item).collect(),
+        };
+        assert_eq!(crowded(&db, &inventory), None);
+        inventory.items.push(item(u64::from(warn)));
+        assert!(crowded(&db, &inventory).is_some());
+    }
+
+    /// Two heroes with names, from a real game's created hero.
+    fn idle_app_roster(db: &Arc<ContentDb>) -> Vec<HeroView> {
+        let hero = sample_hero(db);
+        let named = |id: u64, name: &str| HeroView {
+            id: HeroId(id),
+            name: name.to_owned(),
+            ..hero.clone()
+        };
+        vec![named(1, "Hallkeep"), named(2, "Brann")]
+    }
+
+    fn sample_hero(db: &Arc<ContentDb>) -> HeroView {
+        let mut game = crate::session::Session::new(db.clone(), 6);
+        game.apply(serde_json::from_str(
+            r#"{ "CreateHero": {
+                "name": "Hallkeep", "race": "race:orc", "class": "class:warrior",
+                "spec": "spec:warrior.protection",
+                "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+            } }"#,
+        )
+        .expect("parses"))
+        .expect("hero");
+        game.snapshot().roster.remove(0)
+    }
+}

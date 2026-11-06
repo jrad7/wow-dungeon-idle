@@ -312,6 +312,7 @@ pub(crate) fn refresh_summary(
                     roster: &view.roster,
                     run: view.run.as_ref(),
                     notes: moves.notes(),
+                    pending_invites: crate::choice_ui::queue(view),
                 },
             );
             focus.0 = spawn_layout(&mut commands, panel, &fonts, &layout);

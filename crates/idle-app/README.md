@@ -10,7 +10,7 @@ snapshots, and decides nothing (`[ARCH-040]`).
 
 Task 4.1.1 was the skeleton: the states of spec 10 §3.2 with a line of text as each screen, a stand-in
 for the event player that moves between them, and a script to drive it. The rest of Phase 4 fills it in;
-the offline report and fatal error are still a line of text, and the hub has its Guild Hall and Heroes tabs.
+the offline report and fatal error are still a line of text, and the hub has its Guild Hall, Heroes, Guild bank, Candidates and History tabs (Settings is 4.5.6).
 
 | Module | Holds |
 |---|---|
@@ -18,7 +18,7 @@ the offline report and fatal error are still a line of text, and the hub has its
 | `boot` | `Boot`: the content pack and the paths, from a folder natively, fetched by `index.json` in a page and held to native's hash (`[ARCH-064]`) |
 | `page` | `say!` and `say_err!`, which reach the console in a page; `idle:scene-up` and `idle:fatal` for `web/boot.js`; the page's clock |
 | `states` | `AppState`, `RunState`, `Stage`, `StateTrace` (`[PRES-001]`) |
-| `session` | `Session`, the one door to the sim. Its `Game` is private (`[PRES-050]`) |
+| `session` | `Session`, the one door to the sim. Its `Game` is private (`[PRES-050]`). `simulate_offline` plays the sim's offline catch-up in one go, for tests and shots until task 4.6.4's clock |
 | `player` | Holds the timeline to the states and turns events into state changes. Task 4.2.2 adds the dispatch |
 | `player::pacing` | The sim's budget, the lead, seq spreading, beats, catch-up, speed (spec 10 §3.4). No Bevy |
 | `player::frames` | `Frames`: `snapshot().combat` as of the tick on screen (`[PRES-023]`), and the next tick's |
@@ -40,9 +40,13 @@ the offline report and fatal error are still a line of text, and the hub has its
 | `menu` | `MainMenu`: the slot in memory, New (asking first over a game), Continue, the version |
 | `creation` | `HeroCreation`: the pickers, the name, the dials, the preview, the starter trait's slate |
 | `creation::form` | `Form`: the picks as plain data, offering only what content allows (`[PRES-053]`). No Bevy |
-| `hall` | The Guild Hall: roster cards with join/leave party and dismiss, the dungeon list, the modifier picker, the party's five slots, Start, rename; dismiss and rename ask first. A recruit waiting in the hub opens as a choice dialog until the Candidates tab (4.5.5) |
+| `hall` | The Guild Hall: roster cards with join/leave party and dismiss, the dungeon list, the modifier picker, the party's five slots, Start, rename; dismiss and rename ask first. While recruits wait, Start's reason says so and a button opens the Candidates tab |
 | `hall::model` | `Picks` (dungeon, party, modifier) kept to what the snapshot allows, Start's `StartRun` and what blocks it, and every line in words. Locks are the sim's (`ProgressView.dungeons`, `modifier_list`, `[PROG-060]`, `[PROG-061]`), shown, never hidden. No Bevy |
 | `hub` | The hub's frame: a tab row (`1–6`, `Tab`) over the body the tab's screen fills. `HubTab`, and `SheetHero` for whose sheet |
+| `bank` | The guild bank tab: gold, filters by slot, class and whose upgrades, a row per item (quality colour and words, the sim's upgrade marker, a tooltip) with Equip for the picked hero, Sell and Destroy, and *Sell all Poor and Common* (one `SellItem` each). Every sale and destruction asks first; a warning over `bank_warn_count` |
+| `bank::model` | The bank's filters and rows with no Bevy. "Unknown item" for a quarantined one (spec 11 §3.6); the class filter reads content's proficiencies as display data and decides nothing |
+| `candidates` | The Candidates tab: the queue as cards, oldest first, with the run each came from. The oldest, which the sim asks about as `OfflineRecruit` (ADR-0024 (1)), carries `choice_ui`'s Accept (one per hero to dismiss when full) and Reject; the screen follows the snapshot, so a `ChoiceWithdrawn` drops the buttons |
+| `history` | The History tab: `GuildView.totals`, then each `RunRecordView`, newest first. Read only |
 | `sheet` | The hero sheet, the Heroes tab: a hero picker, the `StatBlock` table, traits and lifetime stats, the slot grid with Unequip, what the bank holds that the hero can wear with Equip and upgrade marks, the talent tiers with a button per option of a waiting one (`PickTalent`), the spec's abilities. A tooltip on each |
 | `sheet::model` | The sheet's rows with no Bevy. Who can wear a bank item is the sim's `ItemView.contributions`; a tier's options are content's for the spec (ADR-0047) |
 | `tooltips` | Spec 10 §3.8's builders, `item_tooltip`, `aura_tooltip`, `ability_tooltip`, and a trait's and a talent's, from views and content's display data to `TipLine`s (`[PRES-063]`). No Bevy beyond a colour. `resource_amount` shows Rage out of 100 as the client does, though the sim keeps it out of `rage_max` (1000) |
@@ -271,7 +275,7 @@ views and content's display strings (`[PRES-050]`), and its `match` on `ChoiceKi
 | `TalentPick` | summary | *Pick a talent for NAME* and the tier, from the choice's `context`; a card per talent with its description |
 | `Invite` | summary | a card per random from `RunView.randoms` (class crest, rarity in colour and words, spec, traits) and Decline; into a full roster, one button per dismissable hero, carrying `ChoicePayload::Dismiss` |
 | `StarterTrait` | hero creation | a card per trait (its icon, name, flavour and the aura's `aura_lines`) and *Choose NAME*, in a dialog over the screen. An option names its trait by name, which content keeps unique |
-| `OfflineRecruit` | Candidates | a button per option until task 4.5.5 |
+| `OfflineRecruit` | Candidates | the oldest candidate's card with Accept (one per hero to dismiss when full) and Reject; the others wait their turn |
 
 A boon slate's `BoonOffered` comes just after its `ChoiceRequested`, where the timeline stops, so `ChoiceNotes`
 (the slate's boons, and the event an `EventDecision` or a vendor comes from, each by choice id) follows the

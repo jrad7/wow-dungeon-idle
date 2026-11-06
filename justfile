@@ -412,6 +412,17 @@ sheet-shot:
     target/debug/examples/walk_shot --sheet --seed 6 --shot-at 0.5 --shot target/gallery/sheet.png
     target/debug/examples/walk_shot --sheet --seed 6 --shot-at 0.5 --width 2560 --height 1440 --shot target/gallery/sheet-2560x1440.png
 
+# The hub's bank, Candidates (after an offline hour) and History tabs, at both of `[PRES-061]`'s sizes.
+tabs-shot:
+    mkdir -p target/gallery
+    cargo build -p idle-app --example walk_shot
+    target/debug/examples/walk_shot --bank --seed 6 --shot-at 0.5 --shot target/gallery/bank.png
+    target/debug/examples/walk_shot --bank --seed 6 --shot-at 0.5 --width 2560 --height 1440 --shot target/gallery/bank-2560x1440.png
+    target/debug/examples/walk_shot --candidates --seed 6 --shot-at 0.5 --shot target/gallery/candidates.png
+    target/debug/examples/walk_shot --candidates --seed 6 --shot-at 0.5 --width 2560 --height 1440 --shot target/gallery/candidates-2560x1440.png
+    target/debug/examples/walk_shot --history --seed 6 --shot-at 0.5 --shot target/gallery/history.png
+    target/debug/examples/walk_shot --history --seed 6 --shot-at 0.5 --width 2560 --height 1440 --shot target/gallery/history-2560x1440.png
+
 # Spec 10 §3.6's HUD over the first fight, a few seconds in, at both of `[PRES-061]`'s sizes.
 hud-shot:
     mkdir -p target/gallery

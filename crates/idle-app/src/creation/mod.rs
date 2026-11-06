@@ -494,6 +494,7 @@ fn show_slate(
             roster: &view.roster,
             run: None,
             notes: &notes,
+            pending_invites: crate::choice_ui::queue(view),
         },
     );
     let (root, first) = spawn_dialog(&mut commands, &fonts, &shown);

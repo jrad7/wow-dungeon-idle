@@ -6,8 +6,8 @@
 //! its button disabled and its reason under it, in the sim's words (`ProgressView`), never hidden. The
 //! screen is rebuilt when the snapshot is ([`Session::view_builds`]) or a pick moves.
 //!
-//! A recruit waiting in the hub (`OfflineRecruit`, ADR-0024 (1)) blocks Start; until task 4.5.5's
-//! Candidates tab, its choice opens here as a dialog of buttons (`choice_ui`).
+//! A recruit waiting in the hub (`OfflineRecruit`, ADR-0024 (1)) blocks Start, and the line saying so
+//! has a button to the Candidates tab, where it is answered (`candidates.rs`).
 
 pub mod model;
 
@@ -17,9 +17,9 @@ use bevy::prelude::*;
 use idle_content::id::kind;
 use idle_sim::Command;
 use idle_sim::snapshot::{HeroView, Snapshot};
-use idle_sim::state::{ChoiceId, HeroId};
+use idle_sim::state::HeroId;
 
-use crate::choice_ui::{ChoiceNotes, Facts, layout, name_of, spawn_dialog};
+use crate::choice_ui::name_of;
 use crate::hub::{HubBody, HubTab, SheetHero};
 use crate::player::describe::money;
 use crate::screens::Intent;
@@ -42,6 +42,8 @@ pub enum HallButton {
     Dismiss(HeroId),
     /// The hero's sheet, on the Heroes tab.
     Sheet(HeroId),
+    /// The Candidates tab, while recruits wait.
+    Candidates,
     Rename,
     SaveName,
     CancelName,
@@ -56,10 +58,6 @@ pub struct GuildNameField;
 /// The hall's root, rebuilt as a whole.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 struct HallRoot;
-
-/// A waiting recruit's dialog, for the choice it answers.
-#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-pub struct RecruitDialog(pub ChoiceId);
 
 /// The picks, kept between visits to the hall and forgotten with the game.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
@@ -90,7 +88,7 @@ pub(crate) fn plugin(app: &mut App) {
         .add_systems(OnEnter(AppState::HeroCreation), forget_picks)
         .add_systems(
             Update,
-            (read_hall, build_hall, show_recruit)
+            (read_hall, build_hall)
                 .chain()
                 .run_if(in_state(AppState::Hub)),
         );
@@ -161,6 +159,7 @@ fn read_hall(
                         sheet.0 = Some(*hero);
                         *tab = HubTab::Heroes;
                     }
+                    HallButton::Candidates => *tab = HubTab::Candidates,
                     HallButton::Rename => state.renaming = true,
                     HallButton::CancelName => state.renaming = false,
                     HallButton::SaveName => {
@@ -674,44 +673,21 @@ fn spawn_hall(
     if let Some(problem) = problem {
         commands.spawn((ChildOf(party), small(fonts, problem, theme::DOWNSIDE)));
     }
+    if snapshot
+        .guild
+        .as_ref()
+        .is_some_and(|g| !g.pending_invites.is_empty())
+    {
+        hall_button(
+            commands,
+            party,
+            fonts,
+            "Candidates",
+            HallButton::Candidates,
+            false,
+            true,
+            &mut built,
+        );
+    }
     built
-}
-
-/// A recruit waiting in the hub opens as a dialog until it is answered (ADR-0024 (1)).
-fn show_recruit(
-    mut commands: Commands,
-    fonts: Res<UiFonts>,
-    content: Res<Content>,
-    mut session: ResMut<Session>,
-    dialogs: Query<(Entity, &RecruitDialog)>,
-    mut focus: ResMut<InputFocus>,
-) {
-    let pending = session.pending_choice().cloned();
-    for (entity, dialog) in &dialogs {
-        if pending.as_ref().map(|c| c.id) != Some(dialog.0) {
-            commands.entity(entity).despawn();
-        }
-    }
-    let Some(choice) = pending else {
-        return;
-    };
-    if dialogs.iter().any(|(_, d)| d.0 == choice.id) || session.auto_pick_pending() {
-        return;
-    }
-    let notes = ChoiceNotes::default();
-    let view = session.view();
-    let shown = layout(
-        &choice,
-        Facts {
-            content: &content.0,
-            roster: &view.roster,
-            run: None,
-            notes: &notes,
-        },
-    );
-    let (root, first) = spawn_dialog(&mut commands, &fonts, &shown);
-    commands
-        .entity(root)
-        .insert((DespawnOnExit(AppState::Hub), RecruitDialog(choice.id)));
-    focus.0 = first;
 }

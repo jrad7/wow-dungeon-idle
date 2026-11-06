@@ -99,8 +99,8 @@ pub struct Script {
     #[serde(default)]
     pub answer_choices: bool,
     /// The same, but by pressing the first enabled option's button on the overlay, the summary or hero
-    /// creation, through the UI's own events, once it is on screen. `OfflineRecruit`, whose screen is
-    /// a hub tab, is still answered by command until task 4.5.5 builds it.
+    /// creation, through the UI's own events, once it is on screen. `OfflineRecruit`, on the Candidates
+    /// tab a script need not have open, is answered by command; `tests/tabs.rs` presses its buttons.
     #[serde(default)]
     pub answer_with_ui: bool,
     /// Give up after this many frames, so a stuck script fails rather than hanging CI.

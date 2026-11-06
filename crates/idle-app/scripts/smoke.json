@@ -34,6 +34,13 @@
     { "await": "run_summary" },
     { "command": "AcknowledgeSummary" },
     { "await": "hub" },
+    { "press": "Guild bank" },
+    { "press": "Warrior" },
+    { "press": "Smoke" },
+    { "press": "All classes" },
+    { "press": "Candidates" },
+    { "press": "History" },
+    { "press": "Guild Hall" },
     {
       "expect_visited": [
         "boot", "main_menu", "hero_creation", "hub", "offline_report", "run",

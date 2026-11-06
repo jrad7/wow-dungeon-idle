@@ -104,7 +104,7 @@ pub fn start_problem(snapshot: &Snapshot, picks: &Picks) -> Option<String> {
         .as_ref()
         .map_or(0, |g| g.pending_invites.len());
     if waiting > 0 || snapshot.pending_choice.is_some() {
-        return Some("Recruits are waiting: answer them first.".to_owned());
+        return Some("Recruits are waiting: answer them on the Candidates tab.".to_owned());
     }
     None
 }

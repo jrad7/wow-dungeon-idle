@@ -6,7 +6,8 @@
 //! (the first choice's overlay) or `--summary` (the run summary, its run-end choice waiting, at 4x with fights
 //! skipped), `--menu`, `--creation` (hero creation's pickers and preview) or `--slate` (its starter trait),
 //! `--hall` (the Guild Hall, fresh) or `--hall-cleared` (after one run of `--dungeon`), `--sheet` (the hero
-//! sheet after that run, a bank item's tooltip showing), `--seed N`. It draws
+//! sheet after that run, a bank item's tooltip showing), `--bank`, `--history` (those tabs after that run)
+//! or `--candidates` (that tab after an offline hour more, its queue full), `--seed N`. It draws
 //! to an image with no window at all, which needs an adapter but no compositor; on WSL that is llvmpipe.
 
 use std::path::PathBuf;
@@ -41,8 +42,10 @@ struct Options {
     shot_at: f32,
     stage: Target,
     seed: u64,
-    /// The Heroes tab rather than the hall.
-    sheet: bool,
+    /// A hub tab rather than the hall.
+    tab: Option<HubTab>,
+    /// An offline hour after the run, for a queue of candidates.
+    offline: bool,
 }
 
 /// What the shot is of.
@@ -71,6 +74,8 @@ struct Progress {
     asked: Option<u32>,
     /// A run has started, for `--hall-cleared`.
     ran: bool,
+    /// The offline hour has been played.
+    away: bool,
 }
 
 fn options() -> Options {
@@ -82,7 +87,8 @@ fn options() -> Options {
         shot_at: 4.0,
         stage: Target::Run(RunState::Walk),
         seed: 1,
-        sheet: false,
+        tab: None,
+        offline: false,
     };
     let mut args = std::env::args().skip(1);
     while let Some(flag) = args.next() {
@@ -95,8 +101,14 @@ fn options() -> Options {
             "--slate" => Some(Target::Slate),
             "--hall" => Some(Target::Hall { cleared: false }),
             "--hall-cleared" => Some(Target::Hall { cleared: true }),
-            "--sheet" => {
-                options.sheet = true;
+            "--sheet" | "--bank" | "--history" | "--candidates" => {
+                options.tab = Some(match flag.as_str() {
+                    "--sheet" => HubTab::Heroes,
+                    "--bank" => HubTab::Bank,
+                    "--history" => HubTab::History,
+                    _ => HubTab::Candidates,
+                });
+                options.offline = flag == "--candidates";
                 Some(Target::Hall { cleared: true })
             }
             _ => None,
@@ -146,7 +158,7 @@ fn aim_camera_at_image(
 fn play(
     options: Res<Options>,
     app_state: Res<State<AppState>>,
-    session: Option<Res<Session>>,
+    session: Option<ResMut<Session>>,
     mut progress: ResMut<Progress>,
     mut intents: MessageWriter<Intent>,
     mut tab: ResMut<HubTab>,
@@ -167,6 +179,10 @@ fn play(
             Target::Run(RunState::Choice) => !in_run,
             Target::Run(RunState::Summary) => screen_of(choice.kind) != ChoiceScreen::Summary,
             Target::Slate => false,
+            // `--candidates` shows the recruit question with its buttons.
+            Target::Hall { .. } if options.tab == Some(HubTab::Candidates) => {
+                choice.kind != idle_content::common::ChoiceKind::OfflineRecruit
+            }
             _ => true,
         })
     {
@@ -196,8 +212,34 @@ fn play(
         }
         AppState::Hub if matches!(options.stage, Target::Hall { cleared } if !cleared || progress.ran) =>
         {
-            if options.sheet {
-                *tab = HubTab::Heroes;
+            if options.offline {
+                let Some(mut session) = session else {
+                    return;
+                };
+                if !progress.away {
+                    progress.away = true;
+                    session.simulate_offline(36_000);
+                    return;
+                }
+                // The hour can end mid-run, which the hub cannot show until task 4.6.4: end it, so the
+                // hub asks about the oldest recruit.
+                match session.phase() {
+                    idle_sim::Phase::Hub | idle_sim::Phase::HubChoice => {}
+                    idle_sim::Phase::FinishedChoice => return,
+                    idle_sim::Phase::Finished => {
+                        intents.write(Intent::Issue(Command::AcknowledgeSummary));
+                        return;
+                    }
+                    _ => {
+                        intents.write(Intent::Issue(Command::AbandonRun));
+                        return;
+                    }
+                }
+            }
+            if let Some(wanted) = options.tab {
+                *tab = wanted;
+            }
+            if options.tab == Some(HubTab::Heroes) {
                 // An Equip button's tooltip, by the keyboard's focus.
                 if let Some((button, _)) = sheet_buttons
                     .iter()

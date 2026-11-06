@@ -36,7 +36,9 @@
 //! refuse a call to it. `tests/sim_fence.rs` refuses it in this crate's source, and [`Session`]
 //! keeps the `Game` private besides.
 
+pub mod bank;
 pub mod boot;
+pub mod candidates;
 pub mod check;
 pub mod choice_ui;
 pub mod clipboard;
@@ -44,6 +46,7 @@ pub mod config;
 pub mod creation;
 pub mod diagnostics;
 pub mod hall;
+pub mod history;
 pub mod hub;
 pub mod hud;
 pub mod menu;
@@ -241,6 +244,9 @@ impl Plugin for GamePlugin {
         hub::plugin(app);
         hall::plugin(app);
         sheet::plugin(app);
+        bank::plugin(app);
+        candidates::plugin(app);
+        history::plugin(app);
         diagnostics::plugin(app);
 
         let has_game = || {

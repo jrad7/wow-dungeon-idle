@@ -140,6 +140,18 @@ impl Session {
         })
     }
 
+    /// Plays `ticks` away from the screen, the sim's offline catch-up in one go (spec 03 §8). Task 4.6.4
+    /// gives it the clock and the report screen; a test uses it now to start an offline session, which
+    /// withdraws a recruit question left up (ADR-0025 (1c)).
+    pub fn simulate_offline(&mut self, ticks: u64) -> idle_sim::offline::OfflineReport {
+        self.view = None;
+        idle_sim::offline::simulate(
+            &mut self.game,
+            ticks,
+            idle_sim::offline::OfflineConfig::default(),
+        )
+    }
+
     /// The game as a save, for a test that loads it back.
     #[cfg(test)]
     pub(crate) fn encode_for_test(&self) -> Vec<u8> {
