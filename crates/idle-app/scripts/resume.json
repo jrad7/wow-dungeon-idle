@@ -1,0 +1,9 @@
+{
+  "answer_choices": true,
+  "frame_limit": 60000,
+  "steps": [
+    { "await": "main_menu" },
+    { "press": "Continue" },
+    { "await": "run" }
+  ]
+}

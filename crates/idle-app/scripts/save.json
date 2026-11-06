@@ -1,0 +1,21 @@
+{
+  "seed": 1,
+  "answer_choices": true,
+  "frame_limit": 60000,
+  "steps": [
+    { "await": "main_menu" },
+    { "press": "New game" },
+    { "await": "hero_creation" },
+    { "press": "Horde" },
+    { "press": "Orc" },
+    { "press": "Warrior" },
+    { "press": "Protection" },
+    { "type": "Keeper" },
+    { "press": "Create" },
+    { "await": "hub" },
+    { "press": "Ragefire Chasm" },
+    { "press": "No modifier" },
+    { "press": "Start" },
+    { "await": "run_walk" }
+  ]
+}

@@ -262,7 +262,9 @@ impl Plugin for GamePlugin {
             .add_systems(
                 Update,
                 (
-                    boot::poll_fetch.run_if(in_state(AppState::Boot)),
+                    (boot::poll_fetch, boot::await_saves)
+                        .chain()
+                        .run_if(in_state(AppState::Boot)),
                     page::signal_scene_up.run_if(not(in_state(AppState::Boot))),
                 ),
             )

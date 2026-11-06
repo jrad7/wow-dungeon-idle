@@ -1,7 +1,7 @@
 //! Spec 11 §3.2's `SaveStore` and the slots it holds: the one door to storage (`[SAVE-010]`,
 //! `[PRES-070]`). [`NativeSaveStore`] writes files, by temp file and rename (`[SAVE-012]`);
-//! [`MemorySaveStore`] keeps bytes in memory, for a headless run, a test, and the page until task 4.6.2
-//! brings `WebSaveStore`. Nothing else in the crate touches a file or a browser store for a save.
+//! [`MemorySaveStore`] keeps bytes in memory, for a headless run and a test; a page has
+//! `web::WebSaveStore`. Nothing else in the crate touches a file or a browser store for a save.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -49,7 +49,7 @@ impl SaveSlot {
         }
     }
 
-    const fn valid(self) -> bool {
+    pub(crate) const fn valid(self) -> bool {
         match self {
             SaveSlot::Manual(n) => n < MANUAL_SLOTS,
             SaveSlot::Auto | SaveSlot::AutoBackup => true,
@@ -105,6 +105,30 @@ pub trait SaveStore: Send + Sync + 'static {
     /// Where the saves are, for the diagnostics panel.
     fn location(&self) -> String;
 
+    /// Whether the slots have been read, so the menu can list them. A page's store reads them after
+    /// boot starts (`saves::web`); the others have them at once.
+    fn ready(&self) -> bool {
+        true
+    }
+
+    /// What writes that finished since the last call came to: a store that writes later (a page's)
+    /// says here what [`SaveStore::save`] could not.
+    fn poll(&mut self) -> Polled {
+        Polled::default()
+    }
+
+    /// Whether the platform can end the app with no frame to save in, so the app must keep
+    /// [`SaveStore::keep_exit_copy`] fresh: a page that hides (spec 11 §3.3).
+    fn wants_exit_copy(&self) -> bool {
+        false
+    }
+
+    /// The game as it stands between ticks, for the store to write as the autosave if the platform
+    /// ends the app with no frame to save in; `None` when there is no game to save.
+    fn keep_exit_copy(&mut self, bytes: Option<Vec<u8>>) {
+        let _ = bytes;
+    }
+
     /// The slots that hold something, in [`SaveSlot::ALL`]'s order. Reads each slot's bytes and peeks
     /// at them; no game is decoded.
     fn list(&self) -> Vec<SlotInfo> {
@@ -121,6 +145,15 @@ pub trait SaveStore: Send + Sync + 'static {
             })
             .collect()
     }
+}
+
+/// What a store's late writes came to ([`SaveStore::poll`]).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Polled {
+    /// Writes that failed after their retry (spec 11 §3.8).
+    pub failures: Vec<StoreError>,
+    /// Something to tell the player once, as a banner: saves are kept somewhere weaker.
+    pub banner: Option<String>,
 }
 
 /// Writes the autosave: the `Auto` there now moves to `AutoBackup` first (`[SAVE-013]`). A failure to

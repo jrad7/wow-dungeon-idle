@@ -38,6 +38,11 @@ pub const PERF: &str = include_str!("../scripts/perf.json");
 /// `scripts/choices.json`: Ragefire Chasm with auto-pick off, each choice answered by pressing its button
 /// on screen (task 4.5.1, `[PRES-051]`). Seed 6 asks a boon, an event, a vendor and the invite.
 pub const CHOICES: &str = include_str!("../scripts/choices.json");
+/// `scripts/save.json`: a new hero into Ragefire Chasm, then it stops on the walk, for a page to be
+/// reloaded under it (task 4.6.2's browser check, `[SAVE-011]`).
+pub const SAVE: &str = include_str!("../scripts/save.json");
+/// `scripts/resume.json`: Continue from the main menu into the run a save left, after `save`.
+pub const RESUME: &str = include_str!("../scripts/resume.json");
 
 /// What a script says to do next.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -123,7 +128,7 @@ pub enum ScriptError {
 }
 
 impl Script {
-    /// `smoke`, `fatal`, `check`, `perf`, `choices`, or a path.
+    /// `smoke`, `fatal`, `check`, `perf`, `choices`, `save`, `resume`, or a path.
     pub fn named(name: &str) -> Result<Self, ScriptError> {
         let text = match name {
             "smoke" => SMOKE.to_owned(),
@@ -131,6 +136,8 @@ impl Script {
             "check" => CHECK.to_owned(),
             "perf" => PERF.to_owned(),
             "choices" => CHOICES.to_owned(),
+            "save" => SAVE.to_owned(),
+            "resume" => RESUME.to_owned(),
             path => std::fs::read_to_string(path).map_err(|source| ScriptError::Read {
                 path: path.to_owned(),
                 source,
@@ -515,6 +522,8 @@ mod tests {
         assert!(Script::named("check").is_ok());
         assert!(Script::named("perf").is_ok());
         assert!(Script::named("choices").is_ok());
+        assert!(Script::named("save").is_ok());
+        assert!(Script::named("resume").is_ok());
         let typo = r#"{ "steps": [{ "awiat": "hub" }], "frame_limit": 1 }"#;
         assert!(serde_json::from_str::<Script>(typo).is_err());
     }

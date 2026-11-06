@@ -27,8 +27,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 
-# The page: its settings, the content pack's fetch, the console and the boot page's events (spec 10
-# §3.11, `crate::page`, `crate::boot`). All already in the graph through Bevy.
+# The page: its settings, the content pack's fetch, the console, the boot page's events and the saves'
+# IndexedDB and localStorage (spec 10 §3.11, `crate::page`, `crate::boot`, `crate::saves::web_page`). All already in the graph through Bevy.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 js-sys = "0.3"
 wasm-bindgen = "0.2"
@@ -38,8 +38,21 @@ web-sys = { version = "0.3", features = [
     "console",
     "CustomEvent",
     "CustomEventInit",
+    "Document",
+    "DomException",
+    "DomStringList",
+    "EventTarget",
+    "IdbDatabase",
+    "IdbFactory",
+    "IdbObjectStore",
+    "IdbOpenDbRequest",
+    "IdbRequest",
+    "IdbTransaction",
+    "IdbTransactionMode",
     "Location",
     "Navigator",
     "Response",
+    "Storage",
+    "VisibilityState",
     "Window",
 ] }

@@ -3,10 +3,14 @@
 //!
 //! Every trigger in spec 11 §3.3 asks for a save ([`SaveAsked`]); [`autosave`] writes it in `Last`,
 //! after the frame's ticks, so a save never lands inside one (`[SAVE-020]`). Leaving the hub or the
-//! offline report saves at once, as the next state may be the menu. Page hide is the web store's
-//! (task 4.6.2) and the catch-up's own save is task 4.6.4's; leaving the report stands for it here.
+//! offline report saves at once, as the next state may be the menu. A page that hides gets no frame to
+//! save in, so the page's store writes the copy [`keep_exit_copy`] leaves it each second (`web`). The
+//! catch-up's own save is task 4.6.4's; leaving the report stands for it here.
 
 pub mod store;
+pub mod web;
+#[cfg(target_arch = "wasm32")]
+mod web_page;
 
 use std::sync::Arc;
 
@@ -16,9 +20,10 @@ use idle_content::ContentDb;
 use idle_sim::save::{LoadError, Style};
 use idle_sim::{Game, Phase};
 pub use store::{
-    MANUAL_SLOTS, MemorySaveStore, NativeSaveStore, SaveSlot, SaveStore, SlotInfo, StoreError,
-    write_auto,
+    MANUAL_SLOTS, MemorySaveStore, NativeSaveStore, Polled, SaveSlot, SaveStore, SlotInfo,
+    StoreError, write_auto,
 };
+pub use web::WebSaveStore;
 
 use crate::config::AppConfig;
 use crate::hub::HubTab;
@@ -59,13 +64,24 @@ impl Saves {
         }
     }
 
-    /// The store `config` asks for: `--saves DIR`'s files, else in memory for a headless run or a page
-    /// (until task 4.6.2), else the platform's data folder.
+    /// The store `config` asks for: a page's IndexedDB, else `--saves DIR`'s files, else in memory for
+    /// a headless run, else the platform's data folder.
     pub fn for_config(config: &AppConfig) -> Self {
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = config;
+            Self::new(web_page::open())
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        Self::native(config)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn native(config: &AppConfig) -> Self {
         if let Some(dir) = &config.saves {
             return Self::new(NativeSaveStore::new(dir));
         }
-        if config.headless || cfg!(target_arch = "wasm32") {
+        if config.headless {
             return Self::new(MemorySaveStore::default());
         }
         match NativeSaveStore::platform() {
@@ -87,6 +103,20 @@ impl Saves {
             _ => None,
         };
         (slot, last)
+    }
+
+    /// An autosave that failed after its retry: a warning toast that stays, once per spell of failures
+    /// so a new one does not come every interval, and play goes on (`[PRES-071]`).
+    fn failed_write(&mut self, error: &StoreError, toasts: &mut MessageWriter<ShowToast>) {
+        if !self.unsaved {
+            toasts.write(
+                ShowToast::warning(format!("Autosave failed: {error}. Play goes on.")).persistent(),
+            );
+        }
+        say_err!("autosave failed: {error}");
+        self.failed += 1;
+        self.unsaved = true;
+        self.last_error = Some(error.to_string());
     }
 
     pub fn store(&self) -> &dyn SaveStore {
@@ -149,7 +179,55 @@ pub(crate) fn plugin(app: &mut App) {
             Update,
             (ask_on_tab.run_if(in_state(AppState::Hub)), ask_on_close),
         )
-        .add_systems(Last, (ask_from_sim, ask_on_exit, autosave).chain());
+        .add_systems(
+            Last,
+            (
+                poll_store,
+                ask_from_sim,
+                ask_on_exit,
+                autosave,
+                keep_exit_copy,
+            )
+                .chain(),
+        );
+}
+
+/// What the store's late writes came to (spec 11 §3.8): a failure is the autosave's, with its warning;
+/// a banner, once, says saves went somewhere weaker (`[SAVE-011]`).
+fn poll_store(mut saves: ResMut<Saves>, mut toasts: MessageWriter<ShowToast>) {
+    let polled = saves.store_mut().poll();
+    if let Some(banner) = polled.banner {
+        say_err!("saves: {banner}");
+        toasts.write(ShowToast::warning(banner).persistent());
+    }
+    for error in polled.failures {
+        saves.failed_write(&error, &mut toasts);
+    }
+}
+
+/// Leaves the page's store the game as it stands, between ticks, at most once a second and at once
+/// for a game just opened or made, so a page that hides writes where it was (spec 11 §3.3). A store
+/// that always gets a frame to save in wants none.
+fn keep_exit_copy(
+    session: Option<ResMut<Session>>,
+    mut saves: ResMut<Saves>,
+    mut kept_at: Local<Option<i64>>,
+) {
+    if !saves.store().wants_exit_copy() {
+        return;
+    }
+    let Some(mut session) = session.filter(|session| session.phase() != Phase::NoGuild) else {
+        if kept_at.take().is_some() {
+            saves.store_mut().keep_exit_copy(None);
+        }
+        return;
+    };
+    let now = now_unix();
+    if session.is_added() || *kept_at != Some(now) {
+        let bytes = session.encode(now, Style::Compact);
+        saves.store_mut().keep_exit_copy(Some(bytes));
+        *kept_at = Some(now);
+    }
 }
 
 fn ask(mut asked: ResMut<SaveAsked>) {
@@ -211,24 +289,16 @@ pub(crate) fn autosave(
         write_auto(saves.store_mut(), &bytes).or_else(|_| write_auto(saves.store_mut(), &bytes));
     match result {
         Ok(()) => {
+            // Never older than the autosave, or a page hiding within the second would write it back.
+            if saves.store().wants_exit_copy() {
+                saves.store_mut().keep_exit_copy(Some(bytes));
+            }
             session.mark_saved();
             saves.written += 1;
             saves.unsaved = false;
             saves.last_written_unix = Some(now);
         }
-        Err(error) => {
-            // Once per spell of failures, so a toast stays without a new one every interval.
-            if !saves.unsaved {
-                toasts.write(
-                    ShowToast::warning(format!("Autosave failed: {error}. Play goes on."))
-                        .persistent(),
-                );
-            }
-            say_err!("autosave failed: {error}");
-            saves.failed += 1;
-            saves.unsaved = true;
-            saves.last_error = Some(error.to_string());
-        }
+        Err(error) => saves.failed_write(&error, &mut toasts),
     }
 }
 
@@ -279,6 +349,7 @@ fn open_one(
     let bytes = store.load(slot)?;
     let outcome = idle_sim::save::decode(content.clone(), &bytes)?;
     let mut notes = Vec::new();
+    say!("save: opened {slot}, saved at {}", outcome.last_seen_unix);
     if let Some(from) = outcome.migrated_from {
         say!("save: {slot} migrated from format {from}");
     }

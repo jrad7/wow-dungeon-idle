@@ -12,6 +12,7 @@ use serde::Deserialize;
 
 use crate::config::AppConfig;
 use crate::render::AssetFailures;
+use crate::saves::Saves;
 use crate::scene::{self, DungeonPaths};
 use crate::screens::FatalReason;
 use crate::session::Content;
@@ -71,10 +72,17 @@ fn load_failed(root: &str, errors: &[idle_content::ContentError]) -> String {
     text
 }
 
-/// Where Boot goes once the pack is in: the main menu with the pack, or `FatalError` with why.
+/// The pack is in, and the page's saves are still being read: the menu waits for them, as it lists
+/// the slots once (`crate::saves::web`).
+#[derive(Resource)]
+pub struct AwaitingSaves;
+
+/// Where Boot goes once the pack is in: the main menu with the pack, or `FatalError` with why. A
+/// store that has not read its slots yet holds the menu back until [`await_saves`] sees it ready.
 fn finish(
     commands: &mut Commands,
     next: &mut NextState<AppState>,
+    saves: &Saves,
     loaded: Result<(ContentDb, DungeonPaths), String>,
 ) {
     match loaded {
@@ -82,7 +90,11 @@ fn finish(
             info!("content hash {}", db.content_hash());
             commands.insert_resource(paths);
             commands.insert_resource(Content(std::sync::Arc::new(db)));
-            next.set(AppState::MainMenu);
+            if saves.store().ready() {
+                next.set(AppState::MainMenu);
+            } else {
+                commands.insert_resource(AwaitingSaves);
+            }
         }
         Err(reason) => {
             commands.insert_resource(FatalReason(reason));
@@ -97,6 +109,7 @@ pub(crate) fn boot(
     config: Res<AppConfig>,
     reason: Option<Res<FatalReason>>,
     mut failures: ResMut<AssetFailures>,
+    saves: Res<Saves>,
     mut next: ResMut<NextState<AppState>>,
 ) {
     if reason.is_some() {
@@ -112,7 +125,7 @@ pub(crate) fn boot(
     };
     #[cfg(target_arch = "wasm32")]
     {
-        let _ = &mut failures;
+        let _ = (&mut failures, &saves);
         commands.insert_resource(web::fetch_pack(dir.to_string_lossy().into_owned()));
     }
     #[cfg(not(target_arch = "wasm32"))]
@@ -123,7 +136,7 @@ pub(crate) fn boot(
                 let paths = scene::read_paths(dir, &db, &mut failures);
                 (db, paths)
             });
-        finish(&mut commands, &mut next, loaded);
+        finish(&mut commands, &mut next, &saves, loaded);
     }
 }
 
@@ -143,6 +156,7 @@ pub(crate) fn poll_fetch(
     mut commands: Commands,
     fetching: Option<Res<Fetching>>,
     mut failures: ResMut<AssetFailures>,
+    saves: Res<Saves>,
     mut next: ResMut<NextState<AppState>>,
 ) {
     let Some(fetching) = fetching else {
@@ -165,7 +179,20 @@ pub(crate) fn poll_fetch(
         );
         open_fetched(&fetching.root, &index, &files, &mut failures)
     });
-    finish(&mut commands, &mut next, loaded);
+    finish(&mut commands, &mut next, &saves, loaded);
+}
+
+/// In `Boot`, every frame: the pack is in and the saves have been read, so on to the main menu.
+pub(crate) fn await_saves(
+    mut commands: Commands,
+    awaiting: Option<Res<AwaitingSaves>>,
+    saves: Res<Saves>,
+    mut next: ResMut<NextState<AppState>>,
+) {
+    if awaiting.is_some() && saves.store().ready() {
+        commands.remove_resource::<AwaitingSaves>();
+        next.set(AppState::MainMenu);
+    }
 }
 
 #[cfg(target_arch = "wasm32")]

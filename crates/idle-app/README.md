@@ -342,9 +342,9 @@ without it (`idle-render-wenilla`'s README); `tests/creation.rs` walks a run wit
 ## Saves
 
 Spec 11 §3.2's slots: three manual, `Auto`, and `AutoBackup`, which every autosave fills with the `Auto` it
-replaces (`[SAVE-013]`). The store is picked at startup: `--saves DIR` writes files there; otherwise a headless
-run, and a page until task 4.6.2, keep saves in memory, and a native window writes to the platform's data
-folder: `$XDG_DATA_HOME/wow-dungeon-idle/saves` or `~/.local/share/wow-dungeon-idle/saves`,
+replaces (`[SAVE-013]`). The store is picked at startup: a page has `WebSaveStore` (below); natively
+`--saves DIR` writes files there; otherwise a headless run keeps saves in memory, and a native window writes
+to the platform's data folder: `$XDG_DATA_HOME/wow-dungeon-idle/saves` or `~/.local/share/wow-dungeon-idle/saves`,
 `%APPDATA%\wow-dungeon-idle\data\saves`, `~/Library/Application Support/wow-dungeon-idle/saves`, the folders
 `directories::ProjectDirs` names, worked out from the environment rather than with a new crate. A file is
 written to `<slot>.json.tmp`, flushed, and renamed over `<slot>.json` (`[SAVE-012]`).
@@ -352,7 +352,7 @@ written to `<slot>.json.tmp`, flushed, and renamed over `<slot>.json` (`[SAVE-01
 The autosave is compact JSON, written for each of spec 11 §3.3's triggers (`[SAVE-020]`): entering the hub, a
 tab, and leaving it; `RunStarted` and `RunFinished` as the player drains them; the sim's
 `autosave_interval_ticks`; the window's close and the process's end; and leaving the offline report, which
-stands for "after catch-up" until task 4.6.4. Page hide is task 4.6.2's. A trigger sets `SaveAsked`, and
+stands for "after catch-up" until task 4.6.4; and a page's hide (below). A trigger sets `SaveAsked`, and
 `autosave` writes in `Last`, after the frame's ticks, or at once on leaving a state; the sim never ticks
 there, so no save lands inside a tick. A founded game only: hero creation is not saved. A write that fails is
 tried once more, then a toast that stays says so, once for a run of failures, and play goes on (`[PRES-071]`).
@@ -365,6 +365,34 @@ walk, the fight (its view drawn with no `CombatStarted`), the choice's overlay, 
 pacer at the saved tick and the router told where the run is (`Moves::resume`). `tests/saves.rs` opens a save
 from every phase of a run and checks the state, the snapshot and the fight's frames.
 
+### In a page
+
+`saves::WebSaveStore` (`[SAVE-011]`) keeps every slot in IndexedDB, database `wow-dungeon-idle`, object store
+`saves`, keyed by slot name (`auto`, `auto-backup`, `manual-0` to `manual-2`), each a `Uint8Array` of the save's
+JSON. IndexedDB answers later and `SaveStore` answers now, so the store holds every slot in memory: boot reads
+them all (the menu waits in `Boot` until it has, `boot::AwaitingSaves`), then a write lands in memory at once and
+goes to IndexedDB behind it, in order. `SaveStore::poll`, each frame in `Last`, reports what the writes came
+to: spec 11 §3.2's `PersistTask`.
+
+- **Fallback.** IndexedDB missing, throwing on open, blocked, or not open within 5 s: `localStorage`, keys
+  `wdi.save.<slot>`, values standard base64, and a warning toast that stays says so. A write IndexedDB refuses
+  is tried once more, then goes to `localStorage` with that slot's newest bytes, and the page stays there,
+  with the same warning (spec 11 §3.8). Both refusing is the autosave's own warning (`[PRES-071]`). Boot reads
+  both stores and takes, slot by slot, the save written later, so the newest a fallback left wins next time;
+  a write IndexedDB takes clears that slot's `localStorage` copy.
+- **Page hide.** A hidden tab gets no frame (Bevy updates on a redraw, and a hidden page has none), so a save
+  asked for then would never be written. `saves::keep_exit_copy` leaves the store the game encoded between
+  ticks, once a second and on every autosave, and the page's own `visibilitychange` (to hidden) and `pagehide`
+  handlers write it as the autosave, unless it is the autosave already. Closing or reloading the tab is a
+  `pagehide`. The sim stalls while hidden, as decision D7 expects; the return is task 4.6.4's.
+- The diagnostics panel's save row names the store, `fallback` when it is `localStorage`, and the writes in
+  flight.
+
+`tests/web_saves.rs` drives the app over a fake page. The browser itself, task 4.6.2's check: build
+`just web-stub-build`, serve `target/web-stub`, and open `?stub=1&script=save` (a hero into Ragefire Chasm,
+stopping on the walk), then go to `?stub=1&script=resume` (Continue from the menu), with IndexedDB and with
+it hidden from the page.
+
 ## Running it
 
 ```
@@ -375,7 +403,7 @@ cargo test -p idle-app                # the same, plus what the scripts cannot s
 ```
 
 Flags: `--content DIR` (`IDLE_CONTENT`), `--data DIR` (`IDLE_DATA`), `--saves DIR`, `--renderer stub|wenilla`
-(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|perf|choices|FILE`, `--ticker FILE`, `--check SECS`,
+(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|perf|choices|save|resume|FILE`, `--ticker FILE`, `--check SECS`,
 `--shot DIR` with `--shot-every SECS` (the window as `DIR/shot-NNN.png`, every 30 s by default; Bevy's
 screenshot of its own surface, so nothing else on the screen; not with `--headless`), `--headless`,
 `--window WxH` (the native window's size, as `2560x1440`), `--extra-models N` (below).
@@ -435,7 +463,8 @@ just size                    # what each built page weighs
 `web/boot.js` checks for WebGPU, drives the bar from the wasm's download, and reads `config.json` beside
 the page (`dataRoot`, `renderer`, `contentRoot`), with the query string laid over it. The game gets them
 as one query string (`AppConfig::from_query`): `?stub=1`, `?renderer=stub|wenilla`, `?content=URL`,
-`?data=URL`, `?seed=N`, `?script=NAME` (a built-in one: a page has no files), `?check=SECS`,
+`?data=URL`, `?seed=N`, `?script=NAME` (a built-in one: a page has no files; `save` and `resume` are for
+the saves' check), `?check=SECS`,
 `?extra-models=N`. The only data
 root a page can have is `/data`, as the engine fetches every client file from `{origin}/data` whatever it
 is told, so the page is served at the root and another `dataRoot` is refused rather than ignored.
@@ -456,7 +485,8 @@ so a headless browser's log reads as a native run's stdout.
 - A save opened mid-run has no timeline behind it: a pending boon slate shows the options' own labels, not
   the offers' details, and a summary opened from a save lists no XP or loot lines, as `RunTally` follows
   events the save does not hold.
-- `WebSaveStore` is task 4.6.2: a page keeps its saves in memory.
+- A page keeps the game in memory while it runs: a second tab of the same page reads the slots once at its
+  boot, and whichever tab writes last wins. Nothing locks a slot to one tab.
 - Party frames show during a fight only; the walk shows none.
 - The UI scale slider: `UiScale` is honoured and `theme::clamp_ui_scale` has its range, and the Settings
   screen sets it in section 4.5.
