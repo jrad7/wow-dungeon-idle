@@ -320,6 +320,90 @@ profile that had seen the page once:
 measures 11 models at 1440p, cold and warm. The 3.0 s frame (8.3 s on the recording run, which served the
 whole client from the MPQs) is the long frame 3.4.2 found as models first appear, and was not traced further.
 
+## Spec 10 §3.12's real case (task 4.4.3)
+
+**What ran.** `idle-app --script perf --check 2400 --extra-models 3`: a new hero, Ragefire Chasm at 1x, then
+again at 4x, seed 1, every choice answered. No v1 pack has more than 3 creatures, so a real fight shows at
+most 8 models (5 heroes and 3); `--extra-models 3` stands 3 copies of the first enemy behind its back row
+in every fight, which makes §3.12's 11 (`check:` lines show `11 models` in the fights). The HUD, floating
+text, ticker and spell visuals are all on. The canvas is **2560x1440 physical at scale 1** in every run, as
+the check's first-screen line reports: natively `--window 2560x1440`; in headless Chrome
+`--window-size=2576,1591`, as the window's own frame takes 16x151 (a 2560x1440 window gives a 2544x1289
+canvas). The CPU split is `crate::perf` (the app's README): `sim` the sim's ticks, `player` the rest of our
+`Update`, `ui` Bevy's UI layout and text, beside the adapter's `main` and `render`. GPU time is native's
+alone, as a browser has no timer.
+
+- **Native:** `idle-app.exe` from `cargo xwin build --profile wenilla` (`just dev-win`'s route), RTX 4080,
+  Vulkan, vsync on. "First launch" is the first start of a freshly built binary, "second" the next.
+- **Browser:** `just web-build` (wasm-opt `-O3`, simd128), `python3 -m http.server` on loopback, headless
+  Chrome on Windows with `--enable-unsafe-webgpu`. "Cold" is a new profile, "warm" the same profile again.
+  The sim, player, UI and render share the page's one thread.
+
+**Fights,** milliseconds, avg/p99 for the parts, 2026-11-06, each run 0 faults and 0 failed assets but
+browser cold (below):
+
+| Run | Phase | Frames | fps | Frame p99 / max | sim | player | ui | main | render | GPU |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Native, first launch | 1x fights | 27,215 | 60.0 | 20.94 / 24.92 | 0.00/0.02 | 0.23/0.58 | 0.49/1.01 | 2.48/17.19 | 1.83/2.91 | 1.09/2.02 |
+| | 4x fights | 10,560 | 60.0 | 20.86 / 26.07 | 0.00/0.04 | 0.26/0.66 | 0.52/1.04 | 2.46/16.92 | 2.03/3.65 | 1.02/1.92 |
+| Native, second launch | 1x fights | 27,180 | 60.0 | 20.89 / 27.89 | 0.00/0.02 | 0.23/0.58 | 0.49/0.98 | 2.24/16.70 | 1.85/2.94 | 1.09/1.96 |
+| | 4x fights | 10,564 | 60.0 | 20.83 / 24.43 | 0.00/0.04 | 0.26/0.63 | 0.52/1.03 | 2.30/16.36 | 2.03/3.66 | 1.01/1.79 |
+| Browser, cold | 1x fights | 27,191 | 60.0 | 17.20 / 51.00 | 0.00/0.00 | 0.22/0.50 | 0.52/1.00 | 1.65/2.60 | 1.66/2.80 | n/a |
+| | 4x fights | 10,563 | 60.0 | 17.20 / 23.30 | 0.00/0.10 | 0.25/0.60 | 0.56/1.00 | 1.76/2.80 | 2.01/4.90 | n/a |
+| Browser, warm | 1x fights | 27,201 | 60.0 | 17.10 / 22.40 | 0.00/0.00 | 0.22/0.50 | 0.53/1.00 | 1.68/2.70 | 1.67/2.80 | n/a |
+| | 4x fights | 10,564 | 60.0 | 17.20 / 22.80 | 0.00/0.10 | 0.26/0.60 | 0.57/1.10 | 1.79/2.90 | 2.02/4.90 | n/a |
+
+**Walks and boot,** the same runs:
+
+| Run | Walks, fps and max frame (1x; 4x) | Boot to the first screen | Whole run |
+|---|---|---|---|
+| Native, first launch | 60.0, 24.52 ms; 60.0, 21.60 ms | not read (the line counted from the first update then) | 52,316 frames at 60.0 fps, 0.77 GiB |
+| Native, second launch | 60.0, 23.29 ms; 60.0, 22.95 ms | **2.96 s** from the app's clock starting | 52,287 frames at 60.0 fps, 0.76 GiB |
+| Browser, cold | 58.1, **5,890 ms**; 50.5, **8,842 ms** | **36.9 s** from navigation | 52,788 frames at 58.9 fps |
+| Browser, warm | 59.2, **2,390 ms**; 56.3, **3,083 ms** | **13.9 s** from navigation | 52,379 frames at 59.6 fps |
+
+How to read them:
+
+- **The frame rate holds.** Every fight, at 1x and at 4x, natively and in the browser, cold and warm, averages
+  60.0 fps with 11 models and the HUD at 1440p; the worst fight frame is 51 ms (browser cold, once), and
+  22 to 28 ms otherwise. Native's frame p99 of about 20.9 ms against the browser's 17.2 is vsync jitter in
+  the Vulkan swapchain, not work, and so is native `main`'s p99 of about 17 ms (3.2.7 read it the same way).
+- **The game's own CPU is small.** The sim's ticks average under 5 µs a frame (one tick per 100 ms of game
+  time, four at 4x), with a p99 of 0.1 ms. The player, the scenes, the HUD's model and the ticker take about
+  0.25 ms, and Bevy's UI layout and text about 0.5 ms. The engine's own systems are what is left of `main`:
+  about 1.5 ms natively and 1.0 ms in the browser. In the browser the page's one thread is busy about 3.8 ms
+  of each 16.67 (`main` and `render`), so a 4x fight has some 12 ms of headroom on this machine.
+- **The browser's long frames are the walk's first frames, and they are reads.** Each run's walk opens with
+  one: 5.9 and 8.8 s cold, 2.4 and 3.1 s warm, and nothing like it afterwards. In the warm run, the second
+  after the walk starts holds 86 requests (doodads from `world/generic`, the party's bodies and gear,
+  dungeon textures), and the fork's web reader is a **synchronous** `XMLHttpRequest`
+  (`benilla-formats/src/web.rs`, `open_with_async(.., false)`), so each one blocks the page's only thread.
+  A cold profile adds compiling the pipelines. Native reads the MPQs from disk and never shows it.
+- **The warm boot misses §3.12's 5 s, for the same reason.** Of the 13.9 s, the wasm is running at 1.0 s;
+  then about 11 s pass before the app's first update while the engine's startup reads about 30 DBCs and
+  **about 150 liquid animation frames** (`xtextures/river`, `ocean`, `slime`, `lava`) one after another, about 17 a
+  second, each a full 200; the content pack then takes 1.7 s (108 files, fetched in parallel), and the main
+  menu is up. Natively the same boot is 2.96 s. The cold boot, 36.9 s, adds about 30 s of first-frame
+  pipeline compiling, as 3.4.3 found; §3.12 leaves a first visit out of its target.
+- **Not run:** the 8-model case without stand-ins. 3.2.7 measured 8 and 11 models 0.01 ms apart, and the
+  table above puts each fight phase within 0.5 ms of its walk in `main` and `render` together.
+- **The client list grew by 6 names** (two icons, a hatchet and its texture, Cleave's impact and its
+  texture): browser cold failed its check on the two icons (with the hatchet and Cleave's impact also
+  404ing), as `spike-files.txt` was recorded from the `check` script only. `just asset-record` ran the
+  `perf` script once, the export was redone (111 MiB), and the warm run then passed with 0 failed. Task
+  4.7.3 derives the list from content.
+
+**Recommendation.** The gate's frame rate is met: 60 fps in combat with 11 models and the HUD at 1440p,
+natively and in Chrome, cold and warm, at 1x and 4x, and the game's own share of a frame is under 1 ms. The
+phase goes on. What does not meet §3.12 is the browser's **warm boot (13.9 s against 5 s)** and the
+**long frame as each walk begins (2.4 to 3.1 s warm)**, both from the fork's synchronous reads on the
+page's one thread. The remedy belongs with 4.7.3's preload list: fetch the list's startup set (the liquid
+frames and DBCs) and each dungeon's interior closure, party bodies and gear in parallel with `fetch` during
+`Boot` and `Run::Loading`, into a cache the fork's web reader looks in before it falls back to a synchronous
+request. That is a carry in `benilla-formats/src/web.rs` and a pin move. Natively nothing needs doing.
+Hand-off 3 is still the owner's: a frame rate read from the diagnostics panel in a real, headed Chrome or
+Edge at 1440p.
+
 ## Moving the pin
 
 A pin move is one commit in each repository, within one task:

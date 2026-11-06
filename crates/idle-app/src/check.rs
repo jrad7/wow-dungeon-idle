@@ -202,7 +202,9 @@ fn note_first_screen(
     mut frames: ResMut<CheckFrames>,
 ) {
     if frames.first_screen.is_none() && *app.get() != AppState::Boot {
-        let secs = time.elapsed_secs();
+        // From the clock's creation as the app is built: `elapsed` starts at the first update, so it
+        // would leave out building the app and the first frame.
+        let secs = time.startup().elapsed().as_secs_f32();
         frames.first_screen = Some(secs);
         let size = windows.single().map_or_else(
             |_| "no window".to_owned(),

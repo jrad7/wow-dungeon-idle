@@ -378,6 +378,7 @@ interface/icons/ability_warrior_decisivestrike.blp
 interface/icons/ability_warrior_disarm.blp
 interface/icons/inv_gauntlets_04.blp
 interface/icons/inv_misc_head_dragon_01.blp
+interface/icons/inv_misc_orb_02.blp
 interface/icons/inv_potion_25.blp
 interface/icons/inv_potion_32.blp
 interface/icons/inv_potion_43.blp
@@ -391,6 +392,7 @@ interface/icons/spell_fire_flameshock.blp
 interface/icons/spell_fire_immolation.blp
 interface/icons/spell_holy_fistofjustice.blp
 interface/icons/spell_holy_magicalsentry.blp
+interface/icons/spell_holy_mindvision.blp
 interface/icons/spell_holy_powerwordshield.blp
 interface/icons/spell_holy_renew.blp
 interface/icons/spell_holy_sealofmight.blp
@@ -435,6 +437,8 @@ item/objectcomponents/shoulder/shoulder_robe_a_03purple.blp
 item/objectcomponents/shoulder/shoulder_robe_b_02gold.blp
 item/objectcomponents/shoulder/shoulder_robe_c_03purple.blp
 item/objectcomponents/weapon/armorreflect3.blp
+item/objectcomponents/weapon/axe_1h_hatchet_a_02silver.blp
+item/objectcomponents/weapon/axe_1h_hatchet_a_03.m2
 item/objectcomponents/weapon/dust1.blp
 item/objectcomponents/weapon/flamelicksmall.blp
 item/objectcomponents/weapon/flare.blp
@@ -506,6 +510,7 @@ spells/bloodspurtsmall01.blp
 spells/bloodyexplosion.m2
 spells/bone_purple.blp
 spells/butterfly.blp
+spells/cleave_impact_chest.m2
 spells/clouds8x8.blp
 spells/clouds8x8fade.blp
 spells/crystalball.blp
@@ -582,6 +587,7 @@ spells/shadowring.blp
 spells/shadowwordbefuddle_head.m2
 spells/shadowwordpain_chest.m2
 spells/shock_impact_chest.m2
+spells/shockringcrescent.blp
 spells/shockringcrescent256.blp
 spells/shockwave10.blp
 spells/shockwave10a.blp

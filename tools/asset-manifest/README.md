@@ -68,8 +68,9 @@ the engine would take a different branch.
 
 ## Limits
 
-- What is recorded is the spike's default scene on its three dungeons and the game's `check` script
-  at seed 1 (2026-11-05: 1312 names, 107 MiB exported). Another seed, party or loot can ask for a
+- What is recorded is the spike's default scene on its three dungeons and the game's `check` and
+  `perf` scripts at seed 1 (2026-11-05: 1312 names, 107 MiB exported; `perf` added 6 on 2026-11-06,
+  111 MiB). Another seed, party or loot can ask for a
   body, an item or a spell visual the list does not hold, and `?probe` and `?grid` ask for some too.
   Those files count as missing and degrade as `[PRES-013]` says, with a 404 in the log for each one
   the asset loader asks for.
