@@ -307,8 +307,8 @@ that does not read says so, and one from a newer build lists with Load off (`[SA
 to the game in memory if there is one (Main menu from the hub keeps it, and the menu's Settings act on it),
 else opens the most recently saved slot, and is greyed with neither. New asks first when it would replace an
 autosave, or a game that failed to save. A game left at hero creation by Back has no guild, and the menu
-forgets it on entry. Saving to a manual slot, deleting one and Import come with task 4.6.3; Settings opens its
-panel over the menu.
+forgets it on entry. Each card also has Export and Delete, and the row Import (see Saves below); the menu is
+built again when a slot is written or deleted. Settings opens its panel over the menu.
 
 **`HeroCreation`** is built from `creation::form::Form`, which offers the factions that have a race, that
 faction's races, the race's `allowed_classes` and the class's specs, all in content order (`[PRES-053]`). A pick
@@ -392,6 +392,36 @@ to: spec 11 §3.2's `PersistTask`.
 `just web-stub-build`, serve `target/web-stub`, and open `?stub=1&script=save` (a hero into Ragefire Chasm,
 stopping on the walk), then go to `?stub=1&script=resume` (Continue from the menu), with IndexedDB and with
 it hidden from the page.
+
+### Export, import and manual slots
+
+`transfer/` (spec 11 §3.3, §3.4, §3.8). Settings' **Saves** rows, in the hub and over the menu alike, have
+*Export* for the game in memory; for each manual slot *Save here* (the game, pretty-printed, spec 11 §3.1),
+*Export* and *Delete*; the same *Export* and *Delete* for the autosave and its backup while they hold
+something; and *Import a save*. The main menu's cards carry Export and Delete too, and its row Import.
+Saving over a slot that holds a save, deleting one, and importing over one each ask with a modal first.
+
+- **Export** opens a panel over the screen: `idle_sim::save::export_bytes` of the game or the slot's bytes
+  (`[SAVE-030]`), one `WDI1:` line, shown cut short. *Copy* puts it on the clipboard (`clipboard.rs`; a
+  headless run holds it). *Download* in a page saves a Blob as `wdi-save-<guild>-<yyyymmdd>.txt`; natively,
+  with no save dialog short of a new crate, *Save as a file* writes that name to `~/Downloads` (or
+  `%USERPROFILE%\Downloads`), else `exports/` beside the platform's saves folder, and says where. A slot that
+  does not read exports as it is (`[SAVE-070]`).
+- **Import** reads text by *Paste* (or `Ctrl+V`): natively `wl-paste`, `xclip`, `xsel`, `pbpaste` or
+  PowerShell's `Get-Clipboard`; in a page `navigator.clipboard.readText()`, which asks the player, its answer
+  arriving through `transfer::inbox` a frame later. *Open a file* opens the browser's picker in a page, and
+  natively lists the newest `wdi-save-*.txt` files in that folder. `idle_sim::save::import` migrates and
+  reconciles it, writing nothing (`[SAVE-031]`): a refusal is its typed `ImportError`, on screen as
+  "Cannot import: …" (a bad magic, bad base64 or gzip, too large, or a load error such as a newer format,
+  `[SAVE-003]`); a good one previews guild, level, heroes, time played, when it was saved, whether it was
+  migrated and how many things reconciliation will change. Imports go to a manual slot the player picks
+  (the first empty one to start), never the autosave; the main menu also offers *Save to … and play*,
+  which writes, then opens it as Load does. The bytes written are the save as exported (compact JSON).
+- **A failed autosave**'s warning toast has an *Export* button, which opens the game's export (spec 11 §3.8).
+
+`tests/transfer.rs` imports an `idle-headless export` of a format-1 save, imports the app's export as
+`idle-headless import` does and gets the same game, shows four refused texts' errors, and confirms each
+replace and delete.
 
 ## Running it
 
@@ -480,8 +510,9 @@ so a headless browser's log reads as a native run's stdout.
 
 - `OfflineReport` is a placeholder that a script can enter, and it simulates nothing: task 4.6.4. Continue
   opens a save straight into its state, whatever time has passed, until then.
-- Settings' UI scale and renderer pick live in memory, and no save carries them. The save, export and import
-  rows are a line until task 4.6.3.
+- Settings' UI scale and renderer pick live in memory, and no save carries them.
+- Native has no save or open dialog (a new crate): export files go to Downloads, and import lists what is
+  there. An export file kept elsewhere imports by pasting its text.
 - A save opened mid-run has no timeline behind it: a pending boon slate shows the options' own labels, not
   the offers' details, and a summary opened from a save lists no XP or loot lines, as `RunTally` follows
   events the save does not hold.

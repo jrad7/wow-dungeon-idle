@@ -238,7 +238,8 @@ fn close_on_state_change(
 struct Act<'w, 's> {
     commands: Commands<'w, 's>,
     fonts: Res<'w, UiFonts>,
-    content: Res<'w, Content>,
+    /// Absent in `FatalError`, where nothing imports.
+    content: Option<Res<'w, Content>>,
     session: Option<ResMut<'w, Session>>,
     saves: ResMut<'w, Saves>,
     clipboard: ResMut<'w, Clipboard>,
@@ -530,12 +531,15 @@ impl Act<'_, '_> {
     /// `[SAVE-030]` `[SAVE-031]` `[SAVE-003]` Spec 11 §3.4 steps 1–5: the text read, migrated and
     /// reconciled into a preview, or refused with its typed error. Nothing is written.
     fn read_text(&mut self, text: &str) {
+        let Some(content) = self.content.as_ref().map(|content| content.0.clone()) else {
+            return;
+        };
         let Panel::Import(import) = &mut self.transfer.panel else {
             return;
         };
         import.waiting = false;
         import.status = None;
-        import.read = Some(match idle_sim::save::import(self.content.0.clone(), text) {
+        import.read = Some(match idle_sim::save::import(content, text) {
             Ok(imported) => {
                 let preview = imported.preview();
                 say!(
