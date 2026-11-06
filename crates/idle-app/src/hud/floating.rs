@@ -30,7 +30,7 @@ use crate::scene::CurrentFight;
 use crate::scene::combat::FightScene;
 use crate::session::Session;
 use crate::states::AppState;
-use crate::ui::{FloatingText, UiFonts, floating_text, theme};
+use crate::ui::{FloatingText, FloatingWords, UiFonts, floating_text, theme};
 
 /// Texts on screen at once. A busy fight's newest takes the oldest's slot.
 pub const FLOAT_POOL: usize = 24;
@@ -317,17 +317,18 @@ pub(crate) fn draw_floating(
     renderer: Res<ActiveRenderer>,
     ui_scale: Res<UiScale>,
     cameras: Query<(&Camera, &GlobalTransform), With<Camera3d>>,
-    mut nodes: Query<(
-        &mut FloatingText,
-        &mut Node,
-        &mut Text,
-        &mut TextColor,
-        &mut TextFont,
-        &mut Visibility,
-    )>,
+    mut nodes: Query<(&mut FloatingText, &mut Node, &mut Visibility, &Children)>,
+    mut texts: Query<(&mut Text, &mut TextColor, &mut TextFont), With<FloatingWords>>,
 ) {
     let camera = cameras.iter().find(|(camera, _)| camera.is_active);
-    for (mut node, mut layout, mut words, mut colour, mut font, mut shown) in &mut nodes {
+    for (mut node, mut layout, mut shown, children) in &mut nodes {
+        let Some(mut parts) = children
+            .first()
+            .and_then(|child| texts.get_mut(*child).ok())
+        else {
+            continue;
+        };
+        let (words, colour, font) = (&mut parts.0, &mut parts.1, &mut parts.2);
         let text = floating.slots().get(node.slot).and_then(Option::as_ref);
         let at = text.and_then(|text| {
             let point = Vec3::from_array(renderer.0.scene_point(text.point?));
@@ -341,7 +342,7 @@ pub(crate) fn draw_floating(
         if node.serial != text.serial {
             node.serial = text.serial;
             text.words(&mut words.0);
-            theme::resize(&mut font, text.text_size());
+            theme::resize(font, text.text_size());
         }
         let scale = ui_scale.0.max(f32::EPSILON);
         let left = px(at.x / scale - theme::FLOAT_WIDTH / 2.0 + text.stagger());
