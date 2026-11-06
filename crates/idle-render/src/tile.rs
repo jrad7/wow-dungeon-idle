@@ -93,6 +93,21 @@ pub fn tile_colour(text: &str) -> [u8; 3] {
     COLOURS[hash as usize % COLOURS.len()]
 }
 
+/// A school's colour, as content names the school (`fire`): the client's combat-log colours, which
+/// `idle-app`'s floating text also uses. `None` for a name that is no school.
+pub fn school_rgb(school: &str) -> Option<[u8; 3]> {
+    Some(match school {
+        "physical" => [0xFF, 0xFF, 0x00],
+        "holy" => [0xFF, 0xE6, 0x80],
+        "fire" => [0xFF, 0x80, 0x00],
+        "nature" => [0x4D, 0xFF, 0x4D],
+        "frost" => [0x80, 0xFF, 0xFF],
+        "shadow" => [0x80, 0x80, 0xFF],
+        "arcane" => [0xFF, 0x80, 0xFF],
+        _ => return None,
+    })
+}
+
 /// The letter's colour on `rgb`, so that it always shows.
 fn letter_colour([r, g, b]: [u8; 3]) -> [u8; 3] {
     let luma = (2126 * u32::from(r) + 7152 * u32::from(g) + 722 * u32::from(b)) / 10000;
@@ -195,5 +210,13 @@ mod tests {
         colours.sort_unstable();
         colours.dedup();
         assert!(colours.len() >= 4, "{colours:?}");
+    }
+
+    #[test]
+    fn schools_have_their_colours_and_nothing_else_does() {
+        assert_eq!(school_rgb("fire"), Some([0xFF, 0x80, 0x00]));
+        assert_eq!(school_rgb("shadow"), Some([0x80, 0x80, 0xFF]));
+        assert_eq!(school_rgb("Fire"), None);
+        assert_eq!(school_rgb("visual:28"), None);
     }
 }

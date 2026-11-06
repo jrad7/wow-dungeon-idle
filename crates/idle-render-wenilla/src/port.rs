@@ -252,7 +252,8 @@ impl ModelRenderer for WenillaRenderer {
 impl FxRenderer for WenillaRenderer {
     /// Flies the visual's missile from `from` to `to` over `secs`, then plays its impact at `to`.
     /// `fx` is `visual:<SpellVisual.dbc id>`; anything the client has no such row for gives
-    /// `AssetFailed` and draws nothing (`[PRES-013]`).
+    /// `AssetFailed` and draws nothing (`[PRES-013]`). A `school:` reference, which content has no
+    /// visual for, draws nothing and is no failure.
     fn spawn_spell_visual(
         &mut self,
         fx: &SpellVisualRef,

@@ -2,7 +2,7 @@
 //! fights, event by event with no Bevy (spec 10 §3.6, `[PRES-023]`), then the real app. `scene::combat`'s own
 //! tests hold the rows, the swirl and the odd cases to their numbers.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -19,12 +19,15 @@ use idle_app::scene::walk::{WalkPath, WalkScene, segment_spans};
 use idle_app::scene::{CurrentFight, CurrentWalk, Swirl};
 use idle_app::screens::Intent;
 use idle_app::tables::anim::{self, Hands, Weapons};
+use idle_app::tables::fx::Visuals;
 use idle_app::{AppConfig, AppState, RunState, Session};
 use idle_content::ContentDb;
 use idle_content::id::DungeonId;
 use idle_render::{
-    AnimationId, DungeonPath, ModelHandle, RecordingRenderer, RenderCall, RenderLog, Renderer,
+    AnimationId, DungeonPath, FxHandle, ModelHandle, RecordingRenderer, RenderCall, RenderLog,
+    Renderer, SpellVisualRef,
 };
+use idle_render_stub::StubRenderer;
 use idle_sim::events::UnitSpawn;
 use idle_sim::replay::{self, Script};
 use idle_sim::snapshot::UnitStatus;
@@ -55,6 +58,14 @@ const GOLDENS: [&str; 8] = [
     "rfc_invite_seed1",
 ];
 
+/// Which renderer a run plays on: the recorder, whose calls the steps keep, or the stub's port, with no
+/// Bevy, which keeps only its own count of what is live.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum On {
+    Recording,
+    Stub,
+}
+
 /// The scene as the app would have it, for one run.
 struct Stage {
     walk: WalkScene,
@@ -64,11 +75,14 @@ struct Stage {
 }
 
 impl Stage {
-    fn new(content: &ContentDb, game: &Game) -> Option<Self> {
+    fn new(content: &ContentDb, game: &Game, on: On) -> Option<Self> {
         let run = game.snapshot().run?;
         let recording = RecordingRenderer::new();
         let log = recording.log();
-        let mut renderer: Box<dyn Renderer> = Box::new(recording);
+        let mut renderer: Box<dyn Renderer> = match on {
+            On::Recording => Box::new(recording),
+            On::Stub => Box::new(StubRenderer::new()),
+        };
         let stem = run.dungeon.strip_prefix("dungeon:").unwrap_or(&run.dungeon);
         let file = root().join(format!("../../content/base/dungeons/{stem}/path.json"));
         let file = DungeonPath::parse(&fs::read_to_string(file).expect("a path")).expect("parses");
@@ -78,7 +92,11 @@ impl Stage {
         let path = WalkPath::new(file.waypoints.clone());
         let spans = segment_spans(&path, &file.segments, dungeon.segments.len());
         let walk = WalkScene::start(path, spans, &run.party, (0, 0), renderer.as_mut());
-        let fight = FightScene::new(Weapons::of(content), file.arena_overrides);
+        let fight = FightScene::new(
+            Weapons::of(content),
+            Visuals::of(content),
+            file.arena_overrides,
+        );
         Some(Self {
             walk,
             fight,
@@ -95,11 +113,19 @@ struct Step {
     calls: Vec<RenderCall>,
     /// As the sim has each unit once this tick is out, in step with the screen as after a skip.
     status: Vec<(UnitId, UnitStatus)>,
+    /// After the step: the renderer's live visuals, as diagnostics shows them, and whether a fight is on.
+    fx: u32,
+    fighting: bool,
 }
 
 /// Every step of a golden's first run, a tick of game time between ticks, as if the sim and the screen went
 /// together. `cut` is how a skip plays it. Stops at the run's end.
 fn play(name: &str, cut: bool) -> Vec<Step> {
+    play_on(name, cut, On::Recording)
+}
+
+/// As [`play`], on either renderer. On the stub no step has calls.
+fn play_on(name: &str, cut: bool, renderer: On) -> Vec<Step> {
     let content = content();
     let mut stage: Option<Stage> = None;
     let mut steps = Vec::new();
@@ -118,7 +144,7 @@ fn play(name: &str, cut: bool) -> Vec<Step> {
         });
         for event in events {
             if stage.is_none() && matches!(event.kind, EventKind::RunStarted { .. }) {
-                stage = Stage::new(db, game);
+                stage = Stage::new(db, game, renderer);
             }
             let Some(on) = &mut stage else { continue };
             let mark = on.log.calls().len();
@@ -126,10 +152,13 @@ fn play(name: &str, cut: bool) -> Vec<Step> {
             on.fight
                 .on_event(&event.kind, cut, &mut on.walk, db, on.renderer.as_mut());
             let mut calls = on.log.calls();
+            let calls = calls.split_off(mark);
             steps.push(Step {
                 kind: Some(event.kind.clone()),
-                calls: calls.split_off(mark),
+                calls,
                 status: Vec::new(),
+                fx: on.renderer.diagnostics().fx,
+                fighting: on.fight.fighting(),
             });
             over |= matches!(event.kind, EventKind::RunFinished { .. });
         }
@@ -138,10 +167,13 @@ fn play(name: &str, cut: bool) -> Vec<Step> {
             on.walk.advance(0.1, on.renderer.as_mut());
             on.fight.advance(0.1, &mut on.walk, on.renderer.as_mut());
             let mut calls = on.log.calls();
+            let calls = calls.split_off(mark);
             steps.push(Step {
                 kind: None,
-                calls: calls.split_off(mark),
+                calls,
                 status,
+                fx: on.renderer.diagnostics().fx,
+                fighting: on.fight.fighting(),
             });
         }
     });
@@ -499,6 +531,152 @@ fn a_goldens_fight_with_a_death_and_a_raise_in_order() {
     );
 }
 
+/// Task 4.3.5: what each golden's visuals did, call by call.
+#[derive(Debug, Default)]
+struct VisualCount {
+    fights: u32,
+    flights: u32,
+    worn: u32,
+    taken_off: u32,
+    /// Spell visuals and auras with no visual in content: the stub's school colours.
+    schools: u32,
+}
+
+// [ABIL-033] Spec 10 §3.6, task 4.3.5's call sequence on every golden: a spell visual only for an
+// `AbilityUsed`, never more than its targets, and as content has it for that ability; an aura's visual put
+// on by `AuraApplied` or a first `AuraRefreshed` and taken off by its end, once each; and `fx` at 0 in
+// diagnostics whenever no fight is on screen, so at the end of every fight.
+#[test]
+fn every_goldens_visuals_follow_their_events_and_end_with_the_fight() {
+    let content = content();
+    let visuals = Visuals::of(&content);
+    let mut count = VisualCount::default();
+    for golden in GOLDENS {
+        let mut worn: BTreeSet<(UnitId, String)> = BTreeSet::new();
+        let mut wore = false;
+        let mut was_fighting = false;
+        for step in play(golden, false) {
+            // A fight can follow a fight, which drops the last one's, and unit ids start again.
+            if matches!(step.kind, Some(EventKind::CombatStarted { .. })) {
+                worn.clear();
+            }
+            let spawned: Vec<&SpellVisualRef> = step
+                .calls
+                .iter()
+                .filter_map(|call| match call {
+                    RenderCall::SpawnSpellVisual { fx, .. } => Some(fx),
+                    _ => None,
+                })
+                .collect();
+            let attached: Vec<&SpellVisualRef> = step
+                .calls
+                .iter()
+                .filter_map(|call| match call {
+                    RenderCall::AttachAuraVisual { fx, .. } => Some(fx),
+                    _ => None,
+                })
+                .collect();
+            let stopped: Vec<FxHandle> = step
+                .calls
+                .iter()
+                .filter_map(|call| match call {
+                    RenderCall::StopFx(fx) => Some(*fx),
+                    _ => None,
+                })
+                .collect();
+            count.schools += u32::try_from(
+                spawned
+                    .iter()
+                    .chain(&attached)
+                    .filter(|fx| fx.school_name().is_some())
+                    .count(),
+            )
+            .expect("few");
+            match &step.kind {
+                Some(EventKind::AbilityUsed {
+                    ability, targets, ..
+                }) => {
+                    assert!(spawned.len() <= targets.len().max(1), "{step:?}");
+                    for fx in &spawned {
+                        assert_eq!(Some(*fx), visuals.ability(ability), "{step:?}");
+                    }
+                    count.flights += u32::try_from(spawned.len()).expect("few");
+                }
+                Some(
+                    EventKind::AuraApplied { target, aura, .. }
+                    | EventKind::AuraRefreshed { target, aura, .. },
+                ) => {
+                    let key = (*target, aura.clone());
+                    let wanted = usize::from(step.fighting && !worn.contains(&key));
+                    assert_eq!(attached.len(), wanted, "{step:?}");
+                    if let Some(fx) = attached.first() {
+                        assert_eq!(Some(*fx), visuals.aura(aura));
+                        count.worn += 1;
+                        wore = true;
+                        worn.insert(key);
+                    }
+                    assert!(spawned.is_empty() && stopped.is_empty(), "{step:?}");
+                }
+                Some(
+                    EventKind::AuraRemoved { target, aura }
+                    | EventKind::AuraExpired { target, aura },
+                ) => {
+                    let had = worn.remove(&(*target, aura.clone()));
+                    assert_eq!(stopped.len(), usize::from(had), "{step:?}");
+                    count.taken_off += u32::from(had);
+                    assert!(spawned.is_empty() && attached.is_empty(), "{step:?}");
+                }
+                _ => {
+                    assert!(spawned.is_empty() && attached.is_empty(), "{step:?}");
+                }
+            }
+            if was_fighting && !step.fighting {
+                count.fights += 1;
+                worn.clear();
+            }
+            if !step.fighting {
+                assert_eq!(step.fx, 0, "{golden}: no fight, no visual: {step:?}");
+            }
+            was_fighting = step.fighting;
+        }
+        assert!(wore, "{golden} wears an aura");
+    }
+    println!("{count:?}");
+    assert!(count.fights > 100, "{count:?}");
+    assert!(
+        count.flights > 0 && count.worn > 0 && count.taken_off > 0 && count.schools > 0,
+        "{count:?}"
+    );
+}
+
+// Task 4.3.5's Done, on the stub: its own count of live visuals, which the diagnostics panel shows, is 0
+// at the end of every fight of every golden, at 1x and on a skip.
+#[test]
+fn the_stubs_fx_comes_back_to_nothing_after_every_fight() {
+    for golden in GOLDENS {
+        for cut in [false, true] {
+            let steps = play_on(golden, cut, On::Stub);
+            let (mut ends, mut most) = (0, 0);
+            let mut was_fighting = false;
+            for step in &steps {
+                most = most.max(step.fx);
+                if was_fighting && !step.fighting {
+                    ends += 1;
+                    assert_eq!(step.fx, 0, "{golden}, cut {cut}: {step:?}");
+                }
+                if !step.fighting {
+                    assert_eq!(step.fx, 0, "{golden}, cut {cut}");
+                }
+                was_fighting = step.fighting;
+            }
+            assert!(
+                ends > 0 && most > 0,
+                "{golden}, cut {cut}: {ends} ends, {most} at most"
+            );
+        }
+    }
+}
+
 /// What a model is showing, from the calls so far.
 #[derive(Clone, Copy, Debug, Default)]
 struct Shown {
@@ -743,6 +921,20 @@ fn the_app_swirls_into_a_fight_and_back_to_the_walk() {
         spawned(&log) - 5,
         "the enemy is gone, the party is not"
     );
+    // Task 4.3.5: the fight's spell and aura visuals came and went with it, as diagnostics counts them.
+    let visuals = log
+        .calls()
+        .iter()
+        .filter(|call| {
+            matches!(
+                call,
+                RenderCall::SpawnSpellVisual { .. } | RenderCall::AttachAuraVisual { .. }
+            )
+        })
+        .count();
+    assert!(visuals > 0, "the fight had visuals");
+    let live = app.world().resource::<ActiveRenderer>().0.diagnostics().fx;
+    assert_eq!(live, 0, "none outlast it");
     for _ in 0..40 {
         app.update();
     }

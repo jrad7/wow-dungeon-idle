@@ -32,7 +32,7 @@ Met (task 4.1.3). Each port call has a visible result.
 | `set_camera`, `camera_follow_path` | Real, through `idle_render::camera_on_path` and `idle_render::CameraBlend`. Also what sizes the room, below |
 | `spawn`, `despawn`, `set_pose`, `set_visible`, `anchor` | Real: a capsule by class colour, or red for a creature, and a text nameplate. `anchor` answers where the model is going, not where a tween or animation has it |
 | `play_animation` | One tween per family of the port's table, below |
-| `spawn_spell_visual` | A ball in the visual's colour, from `from` to `to` in `secs`, gone on arrival. It lasts at least 0.2 s, so an instant one is seen |
+| `spawn_spell_visual` | A ball in the visual's colour (a `school:<school>` reference's school colour, else a hash of the reference), from `from` to `to` in `secs`, gone on arrival. It lasts at least 0.2 s, so an instant one is seen |
 | `attach_aura_visual`, `stop_fx` | A ring on the floor under the model, in the visual's colour, until stopped or the model goes. Each further aura on a model is a wider ring |
 | `icon`, `class_portrait` | Real: a letter on a colour, one per thing shown. `StubImages` maps a handle to Bevy's image |
 | `poll_events`, `diagnostics` | Real. `fx` counts what is still running; `memory_bytes` is `None`; `assets_failed` is 0, since it reads no asset |

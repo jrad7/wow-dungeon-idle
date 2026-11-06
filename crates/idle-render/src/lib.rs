@@ -117,8 +117,37 @@ pub struct IconRef(pub String);
 
 /// A content id for a spell visual. The implementation maps it to client effects
 /// or a stub colour.
+///
+/// Two forms (spec 10's change log, task 4.3.5): `visual:<SpellVisual.dbc id>`, and `school:<school>`
+/// for what content has no visual for, which only says the school. On the second the stub draws the
+/// school's colour and an engine draws nothing; it is not an asset failure.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SpellVisualRef(pub String);
+
+impl SpellVisualRef {
+    const VISUAL: &'static str = "visual:";
+    const SCHOOL: &'static str = "school:";
+
+    /// A client `SpellVisual.dbc` row.
+    pub fn visual(id: u32) -> Self {
+        Self(format!("{}{id}", Self::VISUAL))
+    }
+
+    /// No client visual, only a school, as content writes it (`fire`).
+    pub fn school(school: &str) -> Self {
+        Self(format!("{}{school}", Self::SCHOOL))
+    }
+
+    /// The row a `visual:<id>` names.
+    pub fn visual_id(&self) -> Option<u32> {
+        self.0.strip_prefix(Self::VISUAL)?.parse().ok()
+    }
+
+    /// The school a `school:<school>` names.
+    pub fn school_name(&self) -> Option<&str> {
+        self.0.strip_prefix(Self::SCHOOL)
+    }
+}
 
 /// A WoW `AnimationData.dbc` id.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]

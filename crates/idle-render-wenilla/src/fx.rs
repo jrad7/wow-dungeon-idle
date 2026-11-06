@@ -23,7 +23,7 @@ const NO_VISUALS: &str = "DBFilesClient/SpellVisual.dbc";
 
 /// The id in a `visual:<id>` reference.
 fn visual_id(fx: &SpellVisualRef) -> Option<u32> {
-    fx.0.strip_prefix("visual:")?.parse().ok()
+    fx.visual_id()
 }
 
 /// A missile's journey, in the port's yards and seconds.
@@ -91,7 +91,9 @@ fn flight_transform(flight: &Flight, clock: f32) -> Transform {
 }
 
 impl Fxs {
-    /// A missile from `from` to `to`, then its impact. `Err` names what the client has no row for.
+    /// A missile from `from` to `to`, then its impact. `Err` names what the client has no row for. A
+    /// `school:` reference, which content has no visual for, or a row with neither a missile nor an
+    /// impact, draws nothing and is no failure.
     pub(crate) fn fly(
         &mut self,
         commands: &mut Commands,
@@ -100,6 +102,9 @@ impl Fxs {
         fx: &SpellVisualRef,
         flight: Flight,
     ) -> Result<(), String> {
+        if fx.school_name().is_some() {
+            return Ok(());
+        }
         let (catalog, id) = resolve(catalog, fx)?;
         let stages = catalog.stages(id).ok_or_else(|| no_row(fx))?;
         let impact: Vec<String> = kit_effects(catalog, stages.impact)
@@ -108,7 +113,7 @@ impl Fxs {
             .collect();
         let missile = missile_effect(catalog, id);
         if missile.is_none() && impact.is_empty() {
-            return Err(no_row(fx));
+            return Ok(());
         }
         let live = match missile.filter(|_| flight.secs > 0.0) {
             Some(path) => {
@@ -137,7 +142,8 @@ impl Fxs {
         Ok(())
     }
 
-    /// The visual's state kit on `wearer`, each at its attachment. `Err` as for [`Self::fly`].
+    /// The visual's state kit on `wearer`, each at its attachment. `Err` as for [`Self::fly`]; a
+    /// `school:` reference, or a row with no state kit, as a bolt's has none, draws nothing.
     pub(crate) fn attach(
         &mut self,
         commands: &mut Commands,
@@ -146,11 +152,14 @@ impl Fxs {
         wearer: Entity,
         fx: &SpellVisualRef,
     ) -> Result<(), String> {
+        if fx.school_name().is_some() {
+            return Ok(());
+        }
         let (catalog, id) = resolve(catalog, fx)?;
         let stages = catalog.stages(id).ok_or_else(|| no_row(fx))?;
         let effects = kit_effects(catalog, stages.state);
         if effects.is_empty() {
-            return Err(no_row(fx));
+            return Ok(());
         }
         let bodies = effects
             .into_iter()
@@ -410,7 +419,6 @@ mod tests {
             (None, "visual:5"),
             (Some(&catalog), "fireball"),
             (Some(&catalog), "visual:6"),
-            (Some(&catalog), "visual:5"),
         ];
         for (tables, name) in bad {
             let fx = SpellVisualRef(name.to_owned());
@@ -418,6 +426,32 @@ mod tests {
             assert!(flown.is_err(), "{name}");
             let aura = fxs.attach(&mut commands, tables, FxHandle(1), Entity::PLACEHOLDER, &fx);
             assert!(aura.is_err(), "{name}");
+        }
+        assert!(fxs.0.is_empty());
+    }
+
+    // [PRES-013] Task 4.3.5: content with no visual, or a row with nothing for this stage, as a
+    // bolt's state kit, draws nothing and says nothing.
+    #[test]
+    fn a_school_or_an_empty_row_draws_nothing_and_is_no_failure() {
+        let catalog = SpellVisualCatalog::from_tables(
+            HashMap::from([(5, VisualStages::default())]),
+            HashMap::<u32, VisualKit>::new(),
+        );
+        let world = world();
+        let mut queue = CommandQueue::default();
+        let mut commands = Commands::new(&mut queue, &world);
+        let mut fxs = Fxs::default();
+        let nothing = [
+            (None, SpellVisualRef::school("fire")),
+            (Some(&catalog), SpellVisualRef::school("fire")),
+            (Some(&catalog), SpellVisualRef::visual(5)),
+        ];
+        for (tables, fx) in nothing {
+            let flown = fxs.fly(&mut commands, tables, FxHandle(1), &fx, FLIGHT);
+            assert_eq!(flown, Ok(()), "{fx:?}");
+            let aura = fxs.attach(&mut commands, tables, FxHandle(1), Entity::PLACEHOLDER, &fx);
+            assert_eq!(aura, Ok(()), "{fx:?}");
         }
         assert!(fxs.0.is_empty());
     }

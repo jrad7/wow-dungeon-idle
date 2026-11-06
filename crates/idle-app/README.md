@@ -29,6 +29,7 @@ for the event player that moves between them, and a script to drive it. The rest
 | `scene::walk` | The walk scene, events in and port calls out, with no Bevy (spec 10 §3.5) |
 | `scene::combat` | The fight, events in and port calls out, with no Bevy (spec 10 §3.6): rows, swirl, clips |
 | `tables::anim` | An ability's `anim` and the unit's hands to an `AnimationId`, and a spec to its row (§4) |
+| `tables::fx` | Spell and aura visuals by id (`[ABIL-033]`): an ability's own `visual.spell_visual`, an aura that of the first ability applying it with one, else `school:<school>` |
 | `diagnostics` | The `F3` panel (`[PRES-080]`): `Report` and its text, *Copy diagnostics* |
 | `clipboard` | Text to the system's clipboard, with no new crate. A headless run holds it instead |
 | `screens` | `Boot`, the placeholder screens, `Intent`, and the command path (`[PRES-111]`) |
@@ -144,7 +145,9 @@ then plays by event:
 | Event | Calls |
 |---|---|
 | `CastStarted` | The ability's hold (`tables::anim::cast_loop`), looped, if it has one. Tagged `cutin`, a cut-in, below |
-| `AbilityUsed` | Its one-shot (`one_shot`), by `visual.anim` and the unit's hands. No `anim`, nothing. A proc during somebody's cast does not break it |
+| `AbilityUsed` | Its one-shot (`one_shot`), by `visual.anim` and the unit's hands. No `anim`, nothing. A proc during somebody's cast does not break it. And `spawn_spell_visual` from the caster's `HandR` to each target's `Chest` (its own with no target), at 24 yards a second of game time; not on a skip, under the staging swirl, or once the fight has ended. The scene stops each 1.5 s after it lands |
+| `AuraApplied`, `AuraRefreshed` | `attach_aura_visual` on the holder, once per aura and holder, a skip included |
+| `AuraRemoved`, `AuraExpired` | `stop_fx` on it |
 | `Damage` | `COMBAT_WOUND`, unless no HP went, it killed, the target is down, or it is casting. A crit of a quarter of the target's most HP or more, a cut-in |
 | `UnitDied` | `DEATH`, which holds |
 | `UnitResurrected` | `RISE`, back on the mark and in view if it had run |
@@ -156,7 +159,8 @@ then plays by event:
 thing the walk has to say starts another swirl, and under it the enemy goes and `WalkScene::resume` puts the column
 back where it stopped, with the chase camera. While a fight has them, the walk keeps its progress and moves
 nothing. A hero still down at that point, under `modifier:no_resurrection`, is out of view until the next fight or a
-raise, as a body does not run.
+raise, as a body does not run. Every visual the fight still holds, a run aura's or one landing, is stopped as the
+fight is let go of, so `fx` in diagnostics is 0 between fights.
 
 `Dispatch::cut_animations` is catch-up's last stage or a skip: no one-shots, no swirl, no flee run, and a raise is
 a plain Stand. Death is a pose, so it is kept. So `[PRES-023]` holds model by model, and `tests/combat_scene.rs`

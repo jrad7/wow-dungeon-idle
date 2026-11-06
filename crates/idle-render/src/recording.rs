@@ -613,6 +613,22 @@ mod tests {
         assert_eq!(r.diagnostics().fx, 1);
     }
 
+    // [PRES-013]
+    #[test]
+    fn a_visual_reference_is_a_row_or_a_school() {
+        let row = SpellVisualRef::visual(280);
+        assert_eq!(row.0, "visual:280");
+        assert_eq!((row.visual_id(), row.school_name()), (Some(280), None));
+        let school = SpellVisualRef::school("holy");
+        assert_eq!(school.0, "school:holy");
+        assert_eq!(
+            (school.visual_id(), school.school_name()),
+            (None, Some("holy"))
+        );
+        let other = SpellVisualRef("visual:fireball".to_owned());
+        assert_eq!((other.visual_id(), other.school_name()), (None, None));
+    }
+
     // [PRES-010]
     #[test]
     fn stop_fx_records_and_drops_the_count() {

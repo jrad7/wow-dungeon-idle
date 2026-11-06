@@ -292,4 +292,22 @@ mod tests {
         assert_eq!(clamp_ui_scale(1.0), 1.0);
         assert_eq!(clamp_ui_scale(9.0), UI_SCALE_MAX);
     }
+
+    // Floating text and the stub's school-coloured visuals (task 4.3.5) are one table.
+    #[test]
+    fn school_colours_are_the_renderers() {
+        use crate::tables::fx::school_name;
+        for school in [
+            School::Physical,
+            School::Holy,
+            School::Fire,
+            School::Nature,
+            School::Frost,
+            School::Shadow,
+            School::Arcane,
+        ] {
+            let [r, g, b] = idle_render::tile::school_rgb(school_name(school)).expect("a school");
+            assert_eq!(school_colour(school), rgb8(r, g, b), "{school:?}");
+        }
+    }
 }

@@ -10,15 +10,18 @@ use std::f32::consts::{PI, TAU};
 use idle_content::ContentDb;
 use idle_content::id::{AbilityId, PackId};
 use idle_content::run::Row;
-use idle_render::{AnimationId, ArenaOverride, CameraPose, ModelHandle, Pose, Renderer};
+use idle_render::{
+    AnimationId, ArenaOverride, CameraPose, FxHandle, ModelHandle, Pose, Renderer, Socket,
+};
 use idle_sim::EventKind;
 use idle_sim::events::UnitSpawn;
 use idle_sim::snapshot::{CombatView, UnitStatus};
-use idle_sim::state::Team;
+use idle_sim::state::{Team, UnitId};
 
 use super::unit_visual;
 use super::walk::WalkScene;
 use crate::tables::anim::{self, Hands, Station, Weapons};
+use crate::tables::fx::Visuals;
 
 /// Spec 10's change log, 3.1.2: front rows this far from the origin, back rows twice as far.
 const ROW_OFFSET: f32 = 3.0;
@@ -56,6 +59,11 @@ const SHOULDER_LOOK_UP: f32 = 1.0;
 /// How far from the wide shot towards the target a push in goes, and where it looks.
 const PUSH_SHARE: f32 = 0.35;
 const PUSH_LOOK_UP: f32 = 1.2;
+/// §3.6's spell visuals, in game time: how fast one flies from the caster's hand to its target's chest,
+/// about a bolt's speed in the client, and how long after it lands the scene ends it itself, which is
+/// about an impact's length on the engine. A renderer ends one sooner when it is done.
+const MISSILE_YARDS_PER_SEC: f32 = 24.0;
+const IMPACT_SECS: f32 = 1.5;
 
 /// What the next cover does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -94,12 +102,19 @@ struct Fight {
     wide: CameraPose,
     /// `CombatEnded` has gone out, and what comes next takes the party back to the walk.
     ended: bool,
+    /// Each aura's visual by its holder and its id, from `AuraApplied` to its end.
+    auras: BTreeMap<(u32, String), FxHandle>,
+    /// Spell visuals in flight or landing, and the game time each has left before the scene ends it.
+    flights: Vec<(FxHandle, f32)>,
 }
 
 /// The fight on screen, if any, and the swirl around it.
 #[derive(Debug, Default)]
 pub struct FightScene {
     weapons: Weapons,
+    visuals: Visuals,
+    /// Game seconds to the renderer's one, which runs on its own clock: the speed (§3.4).
+    pace: f32,
     arenas: Vec<ArenaOverride>,
     fight: Option<Fight>,
     cover: Option<Cover>,
@@ -114,9 +129,11 @@ pub struct FightScene {
 }
 
 impl FightScene {
-    pub fn new(weapons: Weapons, arenas: Vec<ArenaOverride>) -> Self {
+    pub fn new(weapons: Weapons, visuals: Visuals, arenas: Vec<ArenaOverride>) -> Self {
         Self {
             weapons,
+            visuals,
+            pace: 1.0,
             arenas,
             cutins_allowed: true,
             ..Self::default()
@@ -131,6 +148,21 @@ impl FightScene {
     /// plays out.
     pub const fn allow_cutins(&mut self, allowed: bool) {
         self.cutins_allowed = allowed;
+    }
+
+    /// How many game seconds pass in one of the renderer's, which the app says each frame, so that a
+    /// visual's flight keeps to the game's clock.
+    pub fn set_pace(&mut self, game_per_real: f32) {
+        if game_per_real.is_finite() && game_per_real > 0.0 {
+            self.pace = game_per_real;
+        }
+    }
+
+    /// The spell and aura visuals the scene holds, which `fx` in diagnostics also counts while they last.
+    pub fn visuals_held(&self) -> usize {
+        self.fight
+            .as_ref()
+            .map_or(0, |fight| fight.auras.len() + fight.flights.len())
     }
 
     /// Whether a cut-in has the camera.
@@ -204,8 +236,22 @@ impl FightScene {
                     renderer.play_animation(model, AnimationId::STAND, true);
                 }
             }
-            EventKind::AbilityUsed { unit, ability, .. } => {
+            EventKind::AbilityUsed {
+                unit,
+                ability,
+                targets,
+            } => {
                 self.on_ability(unit.0, ability, cut, content, renderer);
+                if !cut {
+                    self.fly(unit.0, ability, targets, renderer);
+                }
+            }
+            EventKind::AuraApplied { target, aura, .. }
+            | EventKind::AuraRefreshed { target, aura, .. } => {
+                self.wear(target.0, aura, renderer);
+            }
+            EventKind::AuraRemoved { target, aura } | EventKind::AuraExpired { target, aura } => {
+                self.take_off(target.0, aura, renderer);
             }
             EventKind::Damage {
                 target,
@@ -278,6 +324,9 @@ impl FightScene {
             if let Some(cast) = &unit.cast {
                 self.on_cast(unit.spawn.unit.0, &cast.ability, content, renderer);
             }
+            for aura in &unit.auras {
+                self.wear(unit.spawn.unit.0, &aura.aura, renderer);
+            }
         }
     }
 
@@ -289,6 +338,14 @@ impl FightScene {
             0.0
         };
         if let Some(fight) = &mut self.fight {
+            fight.flights.retain_mut(|(fx, left)| {
+                *left -= dt;
+                let landed = *left <= 0.0;
+                if landed {
+                    renderer.stop_fx(*fx);
+                }
+                !landed
+            });
             for body in fight.bodies.values_mut() {
                 if let Some(left) = &mut body.fleeing {
                     *left -= dt;
@@ -480,6 +537,8 @@ impl FightScene {
             bodies,
             wide: wide_shot(origin, yaw),
             ended: false,
+            auras: BTreeMap::new(),
+            flights: Vec::new(),
         });
         self.begin_cover(Cover::Stage, at_once, walk, renderer);
     }
@@ -562,6 +621,73 @@ impl FightScene {
             Some(clip) if !cut => renderer.play_animation(model, clip, false),
             _ if was_casting => renderer.play_animation(model, AnimationId::STAND, true),
             _ => {}
+        }
+    }
+
+    /// §3.6: `AbilityUsed`'s visual from the caster's hand to each target's chest, or its own with none.
+    /// Only on a fight in view and going on: under the swirl the models stand where they will not be.
+    fn fly(&mut self, unit: u32, ability: &str, targets: &[UnitId], renderer: &mut dyn Renderer) {
+        if self.cover.is_some() {
+            return;
+        }
+        let pace = self.pace;
+        let Some(visual) = self.visuals.ability(ability) else {
+            return;
+        };
+        let Some(fight) = &mut self.fight else {
+            return;
+        };
+        if fight.ended {
+            return;
+        }
+        let Some(caster) = fight
+            .bodies
+            .get(&unit)
+            .filter(|body| body.visible() && !body.down)
+        else {
+            return;
+        };
+        let from = renderer.anchor(caster.model, Socket::HandR);
+        let lone = [UnitId(unit)];
+        let targets = if targets.is_empty() {
+            &lone[..]
+        } else {
+            targets
+        };
+        for target in targets {
+            let Some(body) = fight.bodies.get(&target.0).filter(|body| body.visible()) else {
+                continue;
+            };
+            let to = renderer.anchor(body.model, Socket::Chest);
+            let flight = distance(from, to) / MISSILE_YARDS_PER_SEC;
+            let fx = renderer.spawn_spell_visual(visual, from, to, flight / pace);
+            fight.flights.push((fx, flight + IMPACT_SECS));
+        }
+    }
+
+    /// An aura's visual on its holder, once however often it is applied again.
+    fn wear(&mut self, unit: u32, aura: &str, renderer: &mut dyn Renderer) {
+        let Some(visual) = self.visuals.aura(aura) else {
+            return;
+        };
+        let Some(fight) = &mut self.fight else {
+            return;
+        };
+        let Some(body) = fight.bodies.get(&unit) else {
+            return;
+        };
+        let model = body.model;
+        fight
+            .auras
+            .entry((unit, aura.to_owned()))
+            .or_insert_with(|| renderer.attach_aura_visual(model, visual));
+    }
+
+    fn take_off(&mut self, unit: u32, aura: &str, renderer: &mut dyn Renderer) {
+        if let Some(fight) = &mut self.fight
+            && let Some(fx) = fight.auras.remove(&(unit, aura.to_owned()))
+        {
+            renderer.stop_fx(fx);
         }
     }
 
@@ -670,6 +796,14 @@ impl FightScene {
     fn drop_fight(&mut self, renderer: &mut dyn Renderer) {
         self.cutin_left = None;
         if let Some(fight) = self.fight.take() {
+            // `fx` back to 0 at the fight's end (task 4.3.5): an aura the fight did not end, as a run
+            // aura's, and a visual still landing.
+            for fx in fight.auras.values() {
+                renderer.stop_fx(*fx);
+            }
+            for (fx, _) in &fight.flights {
+                renderer.stop_fx(*fx);
+            }
             for body in fight.bodies.values() {
                 if body.team == Team::Enemy {
                     renderer.despawn(body.model);
@@ -713,6 +847,11 @@ fn inactive_of(content: &ContentDb, pack: &str) -> Vec<bool> {
                 .map(|unit| unit.inactive_at_start)
                 .collect()
         })
+}
+
+fn distance(a: [f32; 3], b: [f32; 3]) -> f32 {
+    let [x, y, z] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    (x * x + y * y + z * z).sqrt()
 }
 
 /// A point `forward` yards along `yaw` from `origin`, and `left` yards to the left of it.
@@ -799,7 +938,7 @@ mod tests {
 
     use idle_content::common::Rarity;
     use idle_content::run::HeldWeapons;
-    use idle_render::{RecordingRenderer, RenderCall, RenderLog, Waypoint};
+    use idle_render::{RecordingRenderer, RenderCall, RenderLog, SpellVisualRef, Waypoint};
     use idle_sim::events::{CharacterLook, PartyMemberView, UnitTotals, UnitVisual};
     use idle_sim::snapshot::{CastView, CombatUnitView};
     use idle_sim::state::{Appearance, Tick, UnitId};
@@ -919,7 +1058,7 @@ mod tests {
         let walk = WalkScene::start(path, spans, &party(), (0, 5000), renderer.as_mut());
         Fixture {
             walk,
-            fight: FightScene::new(Weapons::of(db()), arenas),
+            fight: FightScene::new(Weapons::of(db()), Visuals::of(db()), arenas),
             renderer,
             log,
         }
@@ -2000,5 +2139,277 @@ mod tests {
         f.send(&died(0));
         assert_eq!(f.fight.model_of(0), Some(f.model(0)), "a body is in view");
         assert!(f.fight.model_of(42).is_none());
+    }
+
+    // --- spell and aura visuals (task 4.3.5) ---
+
+    const FIREBALL: &str = "ability:mage.fireball";
+    const FIREBALL_DOT: &str = "aura:mage.fireball";
+
+    fn used_on(unit: u32, ability: &str, targets: &[u32]) -> EventKind {
+        EventKind::AbilityUsed {
+            unit: UnitId(unit),
+            ability: ability.to_owned(),
+            targets: targets.iter().map(|t| UnitId(*t)).collect(),
+        }
+    }
+
+    fn aura_event(on: u32, aura: &str, how: &str) -> EventKind {
+        let (target, aura) = (UnitId(on), aura.to_owned());
+        match how {
+            "applied" => EventKind::AuraApplied {
+                target,
+                aura,
+                source: None,
+                stacks: 1,
+                until: None,
+            },
+            "refreshed" => EventKind::AuraRefreshed {
+                target,
+                aura,
+                source: None,
+                stacks: 2,
+                until: None,
+            },
+            "removed" => EventKind::AuraRemoved { target, aura },
+            _ => EventKind::AuraExpired { target, aura },
+        }
+    }
+
+    type Flight = (SpellVisualRef, [f32; 3], [f32; 3], f32);
+
+    fn flights(calls: &[RenderCall]) -> Vec<Flight> {
+        calls
+            .iter()
+            .filter_map(|call| match call {
+                RenderCall::SpawnSpellVisual { fx, from, to, secs } => {
+                    Some((fx.clone(), *from, *to, *secs))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn worn(calls: &[RenderCall]) -> Vec<(ModelHandle, SpellVisualRef)> {
+        calls
+            .iter()
+            .filter_map(|call| match call {
+                RenderCall::AttachAuraVisual { model, fx } => Some((*model, fx.clone())),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn stops(calls: &[RenderCall]) -> usize {
+        calls
+            .iter()
+            .filter(|call| matches!(call, RenderCall::StopFx(_)))
+            .count()
+    }
+
+    fn fx_live(f: &Fixture) -> u32 {
+        f.renderer.diagnostics().fx
+    }
+
+    // [ABIL-033] §3.6: `AbilityUsed` flies the ability's own visual, looked up by the event's id, from the
+    // caster's hand to each target's chest, over the time it takes at a bolt's speed.
+    #[test]
+    fn an_ability_flies_from_hand_to_each_chest() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(2);
+        let hand = f.renderer.anchor(f.model(3), Socket::HandR);
+        let chests = [5, 6].map(|unit| f.renderer.anchor(f.model(unit), Socket::Chest));
+        let mark = f.mark();
+        f.send(&used_on(3, FIREBALL, &[5, 6]));
+        let flown = flights(&f.since(mark));
+        assert_eq!(flown.len(), 2, "{flown:?}");
+        for ((fx, from, to, secs), chest) in flown.into_iter().zip(chests) {
+            assert_eq!(fx, SpellVisualRef::visual(67));
+            assert_eq!((from, to), (hand, chest));
+            let wanted = distance(hand, chest) / MISSILE_YARDS_PER_SEC;
+            assert!(
+                (secs - wanted).abs() < 1e-5 && secs > 0.0,
+                "{secs} {wanted}"
+            );
+        }
+
+        // No targets: at the caster itself. No visual in content: its school, which the stub colours.
+        let mark = f.mark();
+        f.send(&used_on(2, "ability:warrior.strike", &[]));
+        let own = f.renderer.anchor(f.model(2), Socket::Chest);
+        let flown = flights(&f.since(mark));
+        assert_eq!(flown.len(), 1);
+        assert_eq!(flown[0].0, SpellVisualRef::school("physical"));
+        assert_eq!(flown[0].2, own);
+
+        // The renderer's clock: at 4× a flight takes a quarter of the real time.
+        f.fight.set_pace(4.0);
+        let mark = f.mark();
+        f.send(&used_on(3, FIREBALL, &[5]));
+        let flown = flights(&f.since(mark));
+        let wanted = distance(hand, chests[0]) / MISSILE_YARDS_PER_SEC / 4.0;
+        assert!((flown[0].3 - wanted).abs() < 1e-5);
+    }
+
+    // Nothing flies on a skip, under the staging swirl, from the dead or the gone, or at the gone, nor
+    // once the fight is over.
+    #[test]
+    fn nothing_flies_where_nobody_would_see_it() {
+        let mut f = fixture(Vec::new());
+        f.start_fight(units(3));
+        let mark = f.mark();
+        f.send(&used_on(3, FIREBALL, &[5]));
+        assert!(flights(&f.since(mark)).is_empty(), "under the swirl");
+        f.advance(SWIRL_SECS);
+
+        let mark = f.mark();
+        f.send_cut(&used_on(3, FIREBALL, &[5]), true);
+        assert!(flights(&f.since(mark)).is_empty(), "a skip");
+
+        f.send(&EventKind::UnitFled { unit: UnitId(6) });
+        f.send(&died(1));
+        let mark = f.mark();
+        f.send(&used_on(3, FIREBALL, &[6]));
+        f.send(&used_on(1, FIREBALL, &[5]));
+        f.send(&used_on(99, FIREBALL, &[5]));
+        f.send(&used_on(3, "ability:no.such", &[5]));
+        assert!(flights(&f.since(mark)).is_empty());
+
+        let mark = f.mark();
+        f.send(&used_on(3, FIREBALL, &[6, 7]));
+        assert_eq!(flights(&f.since(mark)).len(), 1, "the one still there");
+
+        f.send(&ended(true));
+        let mark = f.mark();
+        f.send(&used_on(3, FIREBALL, &[5]));
+        assert!(flights(&f.since(mark)).is_empty(), "over");
+    }
+
+    // [ABIL-033] An aura wears the visual of the ability that applies it, once however often it is
+    // applied again, and loses it when it ends either way.
+    #[test]
+    fn an_aura_wears_its_visual_until_it_ends() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(2);
+        let mark = f.mark();
+        f.send(&aura_event(5, FIREBALL_DOT, "applied"));
+        f.send(&aura_event(5, FIREBALL_DOT, "refreshed"));
+        f.send(&aura_event(6, FIREBALL_DOT, "refreshed"));
+        let calls = f.since(mark);
+        let fire = SpellVisualRef::visual(67);
+        assert_eq!(
+            worn(&calls),
+            [(f.model(5), fire.clone()), (f.model(6), fire)],
+            "a refresh it has not seen wears it too"
+        );
+        assert_eq!(fx_live(&f), 2);
+
+        let mark = f.mark();
+        f.send(&aura_event(5, FIREBALL_DOT, "expired"));
+        f.send(&aura_event(6, FIREBALL_DOT, "removed"));
+        f.send(&aura_event(6, FIREBALL_DOT, "removed"));
+        assert_eq!(stops(&f.since(mark)), 2);
+        assert_eq!(fx_live(&f), 0);
+
+        // Nothing in the pack applies it with a visual: its school.
+        let visuals = Visuals::of(db());
+        let (_, lone) = db()
+            .table::<idle_content::id::kind::Aura>()
+            .iter()
+            .find(|(_, aura)| {
+                visuals
+                    .aura(aura.id.as_str())
+                    .is_some_and(|fx| fx.school_name().is_some())
+            })
+            .expect("an aura with no visual");
+        let mark = f.mark();
+        f.send(&aura_event(0, lone.id.as_str(), "applied"));
+        f.send(&aura_event(0, "aura:no.such", "applied"));
+        let school = crate::tables::fx::school_name(lone.school);
+        assert_eq!(
+            worn(&f.since(mark)),
+            [(f.model(0), SpellVisualRef::school(school))]
+        );
+    }
+
+    // Task 4.3.5's Done: `fx` back to 0 at the end of a fight, whatever was still on, and a visual that
+    // has landed is let go of by the scene as well as the renderer.
+    #[test]
+    fn fx_comes_back_to_nothing_at_the_fights_end() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(2);
+        f.send(&used_on(3, FIREBALL, &[5, 6]));
+        assert_eq!((fx_live(&f), f.fight.visuals_held()), (2, 2));
+        let hand = f.renderer.anchor(f.model(3), Socket::HandR);
+        let longest = [5, 6]
+            .map(|unit| distance(hand, f.renderer.anchor(f.model(unit), Socket::Chest)))
+            .into_iter()
+            .fold(0.0, f32::max)
+            / MISSILE_YARDS_PER_SEC;
+        f.advance(longest + IMPACT_SECS - 0.01);
+        assert_eq!(fx_live(&f), 1, "the farther one still lands");
+        f.advance(0.02);
+        assert_eq!((fx_live(&f), f.fight.visuals_held()), (0, 0), "landed");
+
+        f.send(&aura_event(0, FIREBALL_DOT, "applied"));
+        f.send(&aura_event(5, FIREBALL_DOT, "applied"));
+        f.send(&used_on(3, FIREBALL, &[5]));
+        f.send(&ended(true));
+        assert_eq!(fx_live(&f), 3, "they see the fight out");
+        f.send(&walking());
+        f.advance(SWIRL_SECS);
+        assert!(!f.fight.fighting());
+        assert_eq!((fx_live(&f), f.fight.visuals_held()), (0, 0));
+
+        // And on the way out of the run.
+        f.in_fight(1);
+        f.send(&aura_event(5, FIREBALL_DOT, "applied"));
+        f.fight.end(f.renderer.as_mut());
+        assert_eq!(fx_live(&f), 0);
+    }
+
+    // A save loaded mid-fight wears what the view says each unit has on.
+    #[test]
+    fn a_loaded_fight_wears_its_auras() {
+        let mut f = fixture(Vec::new());
+        let aura = |id: &str| idle_sim::snapshot::AuraView {
+            aura: id.to_owned(),
+            name: "x".to_owned(),
+            icon: None,
+            kind: idle_content::abilities::AuraKind::Debuff,
+            stacks: 1,
+            until: None,
+        };
+        let views = units(1)
+            .into_iter()
+            .map(|spawn| CombatUnitView {
+                auras: if spawn.unit.0 == 5 {
+                    vec![aura(FIREBALL_DOT), aura("ability:priest.renew")]
+                } else {
+                    Vec::new()
+                },
+                spawn,
+                status: UnitStatus::Active,
+                atb: 0,
+                cast: None,
+            })
+            .collect();
+        let mark = f.mark();
+        f.fight.load(
+            &CombatView {
+                pack: None,
+                started: Tick(1),
+                atb_full: 100,
+                units: views,
+            },
+            &mut f.walk,
+            db(),
+            f.renderer.as_mut(),
+        );
+        assert_eq!(
+            worn(&f.since(mark)),
+            [(f.model(5), SpellVisualRef::visual(67))],
+            "and nothing for an id that is no aura"
+        );
     }
 }

@@ -13,7 +13,7 @@ use idle_render::{
 
 use crate::motion::FloorArea;
 use crate::scene::{StubPlugin, class_colour, enemy_colour};
-use idle_render::tile::{first_letter, tile_colour};
+use idle_render::tile::{first_letter, school_rgb, tile_colour};
 
 /// Where each socket is on the capsule: yards up from the feet, yards to the model's right.
 const HEAD_UP: f32 = 1.8;
@@ -278,6 +278,14 @@ impl ModelRenderer for StubRenderer {
     }
 }
 
+/// A visual's colour: a `school:` reference's school, as content has no visual for it, or else one
+/// that stays the same for the same reference.
+fn fx_colour(fx: &SpellVisualRef) -> [u8; 3] {
+    fx.school_name()
+        .and_then(school_rgb)
+        .unwrap_or_else(|| tile_colour(&fx.0))
+}
+
 impl FxRenderer for StubRenderer {
     /// A ball in the visual's colour, from `from` to `to`, gone on arrival.
     fn spawn_spell_visual(
@@ -291,7 +299,7 @@ impl FxRenderer for StubRenderer {
         lock(&self.shared).live_fx.insert(handle);
         self.request(Request::SpellVisual {
             fx: handle,
-            rgb: tile_colour(&fx.0),
+            rgb: fx_colour(fx),
             from,
             to,
             secs,
@@ -309,7 +317,7 @@ impl FxRenderer for StubRenderer {
             self.request(Request::AttachAura {
                 fx: handle,
                 model: h,
-                rgb: tile_colour(&fx.0),
+                rgb: fx_colour(fx),
             });
         }
         handle
@@ -616,6 +624,36 @@ mod tests {
         ));
         assert!(matches!(requests[2], Request::StopFx(fx) if fx == aura));
         assert_eq!(requests.len(), 3, "the second stop was stale");
+    }
+
+    // [PRES-011] [PRES-013] What content has no visual for comes in its school's colour.
+    #[test]
+    fn a_missing_visual_is_its_schools_colour() {
+        let mut renderer = StubRenderer::new();
+        let model = renderer.spawn(&hero(), "Tank", AT);
+        drained(&renderer);
+        let fire = SpellVisualRef::school("fire");
+        renderer.spawn_spell_visual(&fire, [1.0; 3], [2.0; 3], 0.5);
+        renderer.attach_aura_visual(model, &SpellVisualRef::school("frost"));
+        // Not a school: hashed, as any other reference.
+        renderer.attach_aura_visual(model, &SpellVisualRef::school("chaos"));
+        let requests = drained(&renderer);
+        let colours: Vec<[u8; 3]> = requests
+            .iter()
+            .filter_map(|request| match request {
+                Request::SpellVisual { rgb, .. } | Request::AttachAura { rgb, .. } => Some(*rgb),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            colours,
+            [
+                [0xFF, 0x80, 0x00],
+                [0x80, 0xFF, 0xFF],
+                tile_colour("school:chaos")
+            ]
+        );
+        assert_eq!(renderer.diagnostics().fx, 3, "the stub draws each");
     }
 
     // [PRES-011] A new interior starts its floor and walls again.

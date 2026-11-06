@@ -30,6 +30,7 @@ use crate::render::{ActiveRenderer, AssetFailures};
 use crate::session::{Content, Session};
 use crate::states::{AppState, RunState};
 use crate::tables::anim::Weapons;
+use crate::tables::fx::Visuals;
 use crate::ui::{UiFonts, theme};
 
 /// Each dungeon's `path.json`, read at boot. Presentation data, so not in `ContentDb`
@@ -154,7 +155,7 @@ pub(crate) fn start_walk(
     let renderer = renderer.0.as_mut();
     let mut walk = WalkScene::start(path, spans, &run.party, start, renderer);
     let arenas = file.map_or_else(Vec::new, |file| file.arena_overrides.clone());
-    fight.0 = FightScene::new(Weapons::of(&content.0), arenas);
+    fight.0 = FightScene::new(Weapons::of(&content.0), Visuals::of(&content.0), arenas);
     // A save that loads into a fight gets no `CombatStarted` (spec 10 §3.6).
     if let Some(view) = &snapshot.combat {
         fight.0.load(view, &mut walk, &content.0, renderer);
@@ -186,6 +187,7 @@ pub(crate) fn play_scene(
     fight
         .0
         .allow_cutins(session.speed() != Speed::X4 && !player.0.catchup().engaged());
+    fight.0.set_pace(factor(session.speed()) as f32);
     for event in dispatch.released() {
         scene.on_event(&event.kind, renderer);
         fight
