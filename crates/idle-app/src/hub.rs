@@ -1,6 +1,6 @@
 //! The hub's frame (spec 10 §3.7): a row of tabs over the body the selected tab's screen fills. The
 //! Guild Hall (`hall/`), the hero sheet (`sheet/`), the guild bank (`bank/`), Candidates
-//! (`candidates.rs`) and History (`history.rs`); task 4.5.6 adds Settings. `1–6` and `Tab` pick a tab
+//! (`candidates.rs`), History (`history.rs`) and Settings (`settings/`). `1–6` and `Tab` pick a tab
 //! (`[PRES-062]`).
 
 use bevy::prelude::*;
@@ -20,15 +20,18 @@ pub enum HubTab {
     /// The recruit queue (spec 07 §3.7, ADR-0024 (1)).
     Candidates,
     History,
+    /// Also over the main menu (`settings/`).
+    Settings,
 }
 
 impl HubTab {
-    pub const ALL: [HubTab; 5] = [
+    pub const ALL: [HubTab; 6] = [
         HubTab::Hall,
         HubTab::Heroes,
         HubTab::Bank,
         HubTab::Candidates,
         HubTab::History,
+        HubTab::Settings,
     ];
 
     pub fn label(self) -> &'static str {
@@ -38,6 +41,7 @@ impl HubTab {
             HubTab::Bank => "Guild bank",
             HubTab::Candidates => "Candidates",
             HubTab::History => "History",
+            HubTab::Settings => "Settings",
         }
     }
 

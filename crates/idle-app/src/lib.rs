@@ -58,6 +58,7 @@ pub mod scene;
 pub mod screens;
 pub mod script;
 pub mod session;
+pub mod settings;
 pub mod sheet;
 pub mod shots;
 pub mod states;
@@ -247,6 +248,7 @@ impl Plugin for GamePlugin {
         bank::plugin(app);
         candidates::plugin(app);
         history::plugin(app);
+        settings::plugin(app);
         diagnostics::plugin(app);
 
         let has_game = || {
@@ -323,7 +325,10 @@ impl Plugin for GamePlugin {
                         screens::hero_creation.run_if(in_state(AppState::HeroCreation)),
                         screens::hub.run_if(in_state(AppState::Hub)),
                         screens::offline_report.run_if(in_state(AppState::OfflineReport)),
-                        screens::apply_commands.run_if(has_game()),
+                        screens::apply_commands.run_if(
+                            has_game()
+                                .or(in_state(AppState::MainMenu).and(resource_exists::<Session>)),
+                        ),
                     ),
                     player::advance_sim.run_if(has_game()),
                     summary::note_run.run_if(has_game()),

@@ -412,6 +412,15 @@ sheet-shot:
     target/debug/examples/walk_shot --sheet --seed 6 --shot-at 0.5 --shot target/gallery/sheet.png
     target/debug/examples/walk_shot --sheet --seed 6 --shot-at 0.5 --width 2560 --height 1440 --shot target/gallery/sheet-2560x1440.png
 
+# The hub's Settings tab at both of `[PRES-061]`'s sizes, at UI scale 1 and at the slider's two ends.
+settings-shot:
+    mkdir -p target/gallery
+    cargo build -p idle-app --example walk_shot
+    target/debug/examples/walk_shot --settings --seed 6 --shot-at 0.5 --shot target/gallery/settings.png
+    target/debug/examples/walk_shot --settings --seed 6 --shot-at 0.5 --width 2560 --height 1440 --shot target/gallery/settings-2560x1440.png
+    target/debug/examples/walk_shot --settings --seed 6 --shot-at 0.5 --scale 1.5 --shot target/gallery/settings-scale150.png
+    target/debug/examples/walk_shot --settings --seed 6 --shot-at 0.5 --scale 0.75 --width 2560 --height 1440 --shot target/gallery/settings-2560x1440-scale75.png
+
 # The hub's bank, Candidates (after an offline hour) and History tabs, at both of `[PRES-061]`'s sizes.
 tabs-shot:
     mkdir -p target/gallery

@@ -2,7 +2,7 @@
 //!
 //! Until task 4.6.1 brings saves, the one slot is the game in memory, which closing the game loses, and
 //! it shows what a snapshot has: the guild, its level and heroes, and how long it has been played.
-//! Import and the settings shortcut come with tasks 4.6.3 and 4.5.6. A new game over one in memory asks
+//! Import comes with task 4.6.3; Settings opens its panel over the menu (`settings/`). A new game over one in memory asks
 //! first. A game that never got its hero (Back from hero creation) is no game, and is forgotten here.
 
 use bevy::input_focus::InputFocus;
@@ -11,6 +11,7 @@ use idle_sim::Phase;
 
 use crate::screens::Intent;
 use crate::session::Session;
+use crate::settings::MenuSettings;
 use crate::states::AppState;
 use crate::ui::{
     CardSpec, Disabled, ModalSpec, PortraitSource, UiEvent, UiFonts, button, card, modal, panel,
@@ -22,6 +23,7 @@ use crate::ui::{
 pub enum MenuButton {
     New,
     Continue,
+    Settings,
 }
 
 /// The modal asking whether to drop the game in memory, while it is open.
@@ -165,6 +167,11 @@ fn spawn_menu(
     }
     let resume = resume.id();
     commands.spawn((
+        ChildOf(row),
+        button(&fonts, "Settings"),
+        MenuButton::Settings,
+    ));
+    commands.spawn((
         ChildOf(body),
         theme::text(
             &fonts,
@@ -176,7 +183,9 @@ fn spawn_menu(
     focus.0 = Some(if founded { resume } else { new });
 }
 
-/// New starts hero creation, asking first if a game is in memory; Continue goes back to the hall.
+/// New starts hero creation, asking first if a game is in memory; Continue goes back to the hall;
+/// Settings opens its panel.
+#[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn read_menu(
     mut commands: Commands,
     fonts: Res<UiFonts>,
@@ -184,6 +193,7 @@ fn read_menu(
     buttons: Query<&MenuButton, Without<Disabled>>,
     session: Option<Res<Session>>,
     mut asked: ResMut<NewAsked>,
+    mut settings: ResMut<MenuSettings>,
     mut intents: MessageWriter<Intent>,
 ) {
     for event in events.read() {
@@ -214,6 +224,7 @@ fn read_menu(
                 Ok(MenuButton::Continue) => {
                     intents.write(Intent::Continue { away: false });
                 }
+                Ok(MenuButton::Settings) => settings.0 = true,
                 Err(_) => {}
             },
             UiEvent::Answered { modal, confirmed } if asked.0 == Some(modal) => {

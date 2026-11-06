@@ -19,6 +19,9 @@
     { "press": "Guild Hall" },
     { "press": "Main menu" },
     { "await": "main_menu" },
+    { "press": "Settings" },
+    { "press": "Highest cleared dungeon" },
+    { "press": "Repeat the last run" },
     { "continue": { "away": true } },
     { "await": "offline_report" },
     "dismiss_report",
@@ -40,6 +43,13 @@
     { "press": "All classes" },
     { "press": "Candidates" },
     { "press": "History" },
+    { "press": "Settings" },
+    { "press": "Invites" },
+    { "press": "Add a rule" },
+    { "press": "Reset to default" },
+    { "press": "2x" },
+    { "press": "125%" },
+    { "press": "100%" },
     { "press": "Guild Hall" },
     {
       "expect_visited": [

@@ -4,7 +4,7 @@
 //!
 //! [`Report`] is the numbers and [`Report::text`] the words, with no Bevy, so a test can read them. A
 //! row with nothing to say yet reads `n/a`, so the block keeps its shape: the save's rows are filled in
-//! by task 4.6.1. Settings' way in is [`ToggleDiagnostics`], task 4.5.6.
+//! by task 4.6.1. Settings' way in is [`ToggleDiagnostics`] (`settings/`).
 //!
 //! This looks and asks, and changes nothing but itself (`[ARCH-040]`), and takes no snapshot (`[PRES-100]`).
 

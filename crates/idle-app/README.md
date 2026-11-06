@@ -10,7 +10,7 @@ snapshots, and decides nothing (`[ARCH-040]`).
 
 Task 4.1.1 was the skeleton: the states of spec 10 §3.2 with a line of text as each screen, a stand-in
 for the event player that moves between them, and a script to drive it. The rest of Phase 4 fills it in;
-the offline report and fatal error are still a line of text, and the hub has its Guild Hall, Heroes, Guild bank, Candidates and History tabs (Settings is 4.5.6).
+the offline report and fatal error are still a line of text, and the hub has its Guild Hall, Heroes, Guild bank, Candidates, History and Settings tabs, Settings also over the main menu.
 
 | Module | Holds |
 |---|---|
@@ -47,6 +47,8 @@ the offline report and fatal error are still a line of text, and the hub has its
 | `bank::model` | The bank's filters and rows with no Bevy. "Unknown item" for a quarantined one (spec 11 §3.6); the class filter reads content's proficiencies as display data and decides nothing |
 | `candidates` | The Candidates tab: the queue as cards, oldest first, with the run each came from. The oldest, which the sim asks about as `OfflineRecruit` (ADR-0024 (1)), carries `choice_ui`'s Accept (one per hero to dismiss when full) and Reject; the screen follows the snapshot, so a `ChoiceWithdrawn` drops the buttons |
 | `history` | The History tab: `GuildView.totals`, then each `RunRecordView`, newest first. Read only |
+| `settings` | The Settings tab, and the same screen as a panel over the main menu: auto-pick, speed, skip combat, auto-equip, the offline cap (presets and an hour either way) and plan, each by its command and read back from `Settings`; the policy editor; UI scale in steps over 0.75x–1.5x, the renderer for the next start, the diagnostics panel. The display rows are the app's, in memory until saves (4.6.1); the menu shows the game rows only for a game in memory |
+| `settings::model` | The policy editor with no Bevy (`[PRES-052]`): a kind's rules (the player's, or content's default), an `Edit` giving back the whole `Policy` for `SetPolicy`, the preferences content's `Preference::fits` allows, and the display table, `rule_label`, an exhaustive match over each predicate field and preference |
 | `sheet` | The hero sheet, the Heroes tab: a hero picker, the `StatBlock` table, traits and lifetime stats, the slot grid with Unequip, what the bank holds that the hero can wear with Equip and upgrade marks, the talent tiers with a button per option of a waiting one (`PickTalent`), the spec's abilities. A tooltip on each |
 | `sheet::model` | The sheet's rows with no Bevy. Who can wear a bank item is the sim's `ItemView.contributions`; a tier's options are content's for the spec (ADR-0047) |
 | `tooltips` | Spec 10 §3.8's builders, `item_tooltip`, `aura_tooltip`, `ability_tooltip`, and a trait's and a talent's, from views and content's display data to `TipLine`s (`[PRES-063]`). No Bevy beyond a colour. `resource_amount` shows Rage out of 100 as the client does, though the sim keeps it out of `rage_max` (1000) |
@@ -300,7 +302,7 @@ through `UiEvent`, and `press_continue` presses Continue; `expect_answered_by_ui
 **`MainMenu`** lists the one slot there is until saves (task 4.6.1): the game in memory, as its guild, level,
 heroes and time played (ticks at 100 ms), which closing the game loses. Continue goes back to the hall and is
 greyed with no game; New asks first when there is one. A game left at hero creation by Back has no guild, and
-the menu forgets it on entry, so it is no slot. Import and the settings shortcut come with tasks 4.6.3 and 4.5.6.
+the menu forgets it on entry, so it is no slot. Import comes with task 4.6.3; Settings opens its panel over the menu.
 
 **`HeroCreation`** is built from `creation::form::Form`, which offers the factions that have a race, that
 faction's races, the race's `allowed_classes` and the class's specs, all in content order (`[PRES-053]`). A pick
@@ -415,13 +417,10 @@ so a headless browser's log reads as a native run's stdout.
 
 ## Not yet
 
-- Settings' way to the diagnostics panel: task 4.5.6 sends `ToggleDiagnostics`.
 - `OfflineReport` is a placeholder that a script can enter, and it simulates nothing: task 4.6.4.
   `Continue` reuses the save in memory until task 4.6.1.
-- A person cannot drive the screens outside a run: they are still lines of text until section 4.5. In a run,
-  the choice overlay and the summary are real (task 4.5.1).
-- Hover tooltips on a choice's options: `Tooltip` is task 4.5.4, so a card's body and an option's lines say it.
-- `Tooltip` is task 4.5.4.
+- Settings' UI scale and renderer pick live in memory, and the save, export and import rows are a line: task
+  4.6.1 keeps them, 4.6.3 brings export and import.
 - Party frames show during a fight only; the walk shows none.
 - Nothing tells the walk a save was loaded: `start_walk` takes the run's view, and task 4.6.1 goes through it.
 - The UI scale slider: `UiScale` is honoured and `theme::clamp_ui_scale` has its range, and the Settings

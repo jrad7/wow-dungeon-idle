@@ -7,7 +7,8 @@
 //! skipped), `--menu`, `--creation` (hero creation's pickers and preview) or `--slate` (its starter trait),
 //! `--hall` (the Guild Hall, fresh) or `--hall-cleared` (after one run of `--dungeon`), `--sheet` (the hero
 //! sheet after that run, a bank item's tooltip showing), `--bank`, `--history` (those tabs after that run)
-//! or `--candidates` (that tab after an offline hour more, its queue full), `--seed N`. It draws
+//! or `--candidates` (that tab after an offline hour more, its queue full), `--settings` (that tab after the
+//! run, the first boon rule's preferences open), `--scale S` (the UI scale, 0.75 to 1.5), `--seed N`. It draws
 //! to an image with no window at all, which needs an adapter but no compositor; on WSL that is llvmpipe.
 
 use std::path::PathBuf;
@@ -24,6 +25,7 @@ use idle_app::choice_ui::{ChoiceScreen, screen_of};
 use idle_app::hub::HubTab;
 use idle_app::render::ActiveRenderer;
 use idle_app::screens::Intent;
+use idle_app::settings::PolicyEditor;
 use idle_app::sheet::SheetButton;
 use idle_app::{AppConfig, AppState, GamePlugin, RunState, Session};
 use idle_render_stub::StubRenderer;
@@ -46,6 +48,8 @@ struct Options {
     tab: Option<HubTab>,
     /// An offline hour after the run, for a queue of candidates.
     offline: bool,
+    /// `UiScale`, when not 1.
+    scale: Option<f32>,
 }
 
 /// What the shot is of.
@@ -89,6 +93,7 @@ fn options() -> Options {
         seed: 1,
         tab: None,
         offline: false,
+        scale: None,
     };
     let mut args = std::env::args().skip(1);
     while let Some(flag) = args.next() {
@@ -101,11 +106,12 @@ fn options() -> Options {
             "--slate" => Some(Target::Slate),
             "--hall" => Some(Target::Hall { cleared: false }),
             "--hall-cleared" => Some(Target::Hall { cleared: true }),
-            "--sheet" | "--bank" | "--history" | "--candidates" => {
+            "--sheet" | "--bank" | "--history" | "--candidates" | "--settings" => {
                 options.tab = Some(match flag.as_str() {
                     "--sheet" => HubTab::Heroes,
                     "--bank" => HubTab::Bank,
                     "--history" => HubTab::History,
+                    "--settings" => HubTab::Settings,
                     _ => HubTab::Candidates,
                 });
                 options.offline = flag == "--candidates";
@@ -125,6 +131,7 @@ fn options() -> Options {
             "--shot" => options.shot = value.into(),
             "--shot-at" => options.shot_at = value.parse().unwrap_or(options.shot_at),
             "--seed" => options.seed = value.parse().unwrap_or(options.seed),
+            "--scale" => options.scale = value.parse().ok(),
             other => println!("walk_shot: ignoring {other}"),
         }
     }
@@ -162,6 +169,7 @@ fn play(
     mut progress: ResMut<Progress>,
     mut intents: MessageWriter<Intent>,
     mut tab: ResMut<HubTab>,
+    mut editor: ResMut<PolicyEditor>,
     mut focus: ResMut<bevy::input_focus::InputFocus>,
     sheet_buttons: Query<(Entity, &SheetButton)>,
 ) {
@@ -238,6 +246,9 @@ fn play(
             }
             if let Some(wanted) = options.tab {
                 *tab = wanted;
+            }
+            if options.tab == Some(HubTab::Settings) && editor.open.is_none() {
+                editor.open = Some(0);
             }
             if options.tab == Some(HubTab::Heroes) {
                 // An Equip button's tooltip, by the keyboard's focus.
@@ -345,6 +356,7 @@ fn finish(
 fn main() -> AppExit {
     let options = options();
     let seed = options.seed;
+    let scale = options.scale;
     let renderer = StubRenderer::new();
     let plugin = renderer.plugin();
     let mut app = App::new();
@@ -375,5 +387,8 @@ fn main() -> AppExit {
         renderer: std::sync::Mutex::new(None),
         script: None,
     });
+    if let Some(scale) = scale {
+        app.insert_resource(UiScale(idle_app::ui::theme::clamp_ui_scale(scale)));
+    }
     app.run()
 }
