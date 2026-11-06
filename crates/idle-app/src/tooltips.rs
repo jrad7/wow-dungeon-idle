@@ -1,0 +1,905 @@
+//! The three tooltip builders of spec 10 §3.8: `item_tooltip`, `aura_tooltip` and `ability_tooltip`,
+//! with a trait's and a talent's built from the last two. Each turns a view, or content's display
+//! data (ADR-0047), into [`TipLine`]s, and works nothing out (`[PRES-063]`, `[PRES-050]`): an item's
+//! converted stats, its upgrades and who can wear it are the sim's (`ItemView`), an aura's modifier lines
+//! are `snapshot::aura_lines`. No Bevy beyond a colour, so the tests need no app.
+//!
+//! The wording is ours, in the client's manner: name in its quality's colour, then what the thing is,
+//! then what it does in green.
+//!
+//! Tags: PRES-063, PRES-061, PRES-050.
+
+use idle_content::ContentDb;
+use idle_content::abilities::{AbilityDef, AuraKind, AuraScope, Cost, Effect, Scaling, Who};
+use idle_content::common::{Resource, School};
+use idle_content::id::kind;
+use idle_content::progression::{
+    ArmorType, RawWowStats, SlotKind, TalentDef, TalentGrant, WeaponType,
+};
+use idle_sim::snapshot::{AuraView, ItemAuraWhen, ItemView, aura_lines};
+use idle_sim::state::{HeroId, Tick};
+use idle_sim::stats::StatAdds;
+
+use crate::choice_ui::name_of;
+use crate::player::describe::money;
+use crate::ui::{TipLine, TipTone, theme};
+
+/// A basis-point amount as a percentage: `250` is `2.5%`.
+pub fn percent_bp(bp: i32) -> String {
+    let sign = if bp < 0 { "-" } else { "" };
+    let bp = bp.unsigned_abs();
+    let (whole, part) = (bp / 100, bp % 100);
+    if part == 0 {
+        format!("{sign}{whole}%")
+    } else {
+        let part = format!("{part:02}");
+        format!("{sign}{whole}.{}%", part.trim_end_matches('0'))
+    }
+}
+
+/// Ticks (100 ms) as seconds: `25` is `2.5 s`.
+pub fn seconds(ticks: u64) -> String {
+    if ticks % 10 == 0 {
+        format!("{} s", ticks / 10)
+    } else {
+        format!("{}.{} s", ticks / 10, ticks % 10)
+    }
+}
+
+fn signed(value: i32) -> String {
+    if value < 0 {
+        value.to_string()
+    } else {
+        format!("+{value}")
+    }
+}
+
+pub fn slot_kind_label(kind: SlotKind) -> &'static str {
+    match kind {
+        SlotKind::Head => "Head",
+        SlotKind::Shoulder => "Shoulder",
+        SlotKind::Chest => "Chest",
+        SlotKind::Wrist => "Wrist",
+        SlotKind::Hands => "Hands",
+        SlotKind::Waist => "Waist",
+        SlotKind::Legs => "Legs",
+        SlotKind::Feet => "Feet",
+        SlotKind::Neck => "Neck",
+        SlotKind::Back => "Back",
+        SlotKind::Finger => "Finger",
+        SlotKind::Trinket => "Trinket",
+        SlotKind::OneHand => "One-Hand",
+        SlotKind::MainHandOnly => "Main Hand",
+        SlotKind::TwoHand => "Two-Hand",
+        SlotKind::OffHand => "Off Hand",
+        SlotKind::Ranged => "Ranged",
+    }
+}
+
+/// `None` for an item that is not armour.
+fn armor_label(armor: ArmorType) -> Option<&'static str> {
+    match armor {
+        ArmorType::None => None,
+        ArmorType::Cloth => Some("Cloth"),
+        ArmorType::Leather => Some("Leather"),
+        ArmorType::Mail => Some("Mail"),
+        ArmorType::Plate => Some("Plate"),
+        ArmorType::Shield => Some("Shield"),
+    }
+}
+
+fn weapon_label(weapon: WeaponType) -> &'static str {
+    match weapon {
+        WeaponType::Axe | WeaponType::Axe2H => "Axe",
+        WeaponType::Bow => "Bow",
+        WeaponType::Gun => "Gun",
+        WeaponType::Mace | WeaponType::Mace2H => "Mace",
+        WeaponType::Polearm => "Polearm",
+        WeaponType::Sword | WeaponType::Sword2H => "Sword",
+        WeaponType::Staff => "Staff",
+        WeaponType::Fist => "Fist Weapon",
+        WeaponType::Dagger => "Dagger",
+        WeaponType::Thrown => "Thrown",
+        WeaponType::Crossbow => "Crossbow",
+        WeaponType::Wand => "Wand",
+        WeaponType::Misc => "Miscellaneous",
+    }
+}
+
+pub fn resource_label(resource: Resource) -> &'static str {
+    match resource {
+        Resource::Mana => "Mana",
+        Resource::Rage => "Rage",
+        Resource::Energy => "Energy",
+    }
+}
+
+fn school_label(school: School) -> &'static str {
+    match school {
+        School::Physical => "Physical",
+        School::Holy => "Holy",
+        School::Fire => "Fire",
+        School::Nature => "Nature",
+        School::Frost => "Frost",
+        School::Shadow => "Shadow",
+        School::Arcane => "Arcane",
+    }
+}
+
+/// The item's own WoW stats, a line each, as the client words them.
+fn raw_lines(raw: &RawWowStats) -> Vec<TipLine> {
+    let mut lines = Vec::new();
+    if raw.dps_x100 > 0 {
+        lines.push(TipLine::new(
+            format!(
+                "{}.{:02} damage per second",
+                raw.dps_x100 / 100,
+                raw.dps_x100 % 100
+            ),
+            TipTone::Body,
+        ));
+    }
+    if raw.speed_ms > 0 {
+        lines.push(TipLine::new(
+            format!(
+                "Speed {}.{:02}",
+                raw.speed_ms / 1000,
+                raw.speed_ms % 1000 / 10
+            ),
+            TipTone::Body,
+        ));
+    }
+    if raw.armor != 0 {
+        lines.push(TipLine::new(format!("{} Armor", raw.armor), TipTone::Body));
+    }
+    for (value, name) in [
+        (raw.str, "Strength"),
+        (raw.agi, "Agility"),
+        (raw.sta, "Stamina"),
+        (raw.intellect, "Intellect"),
+        (raw.spirit, "Spirit"),
+    ] {
+        if value != 0 {
+            lines.push(TipLine::new(
+                format!("{} {name}", signed(value)),
+                TipTone::Body,
+            ));
+        }
+    }
+    for (value, what) in [
+        (
+            raw.spell_power,
+            "Increases damage and healing done by spells by up to",
+        ),
+        (raw.healing, "Increases healing done by spells by up to"),
+    ] {
+        if value != 0 {
+            lines.push(TipLine::new(
+                format!("Equip: {what} {value}."),
+                TipTone::Good,
+            ));
+        }
+    }
+    for (bp, what) in [
+        (
+            raw.crit_bp,
+            "Improves your chance to get a critical strike by",
+        ),
+        (raw.haste_bp, "Increases your attack and casting speed by"),
+    ] {
+        if bp != 0 {
+            lines.push(TipLine::new(
+                format!("Equip: {what} {}.", percent_bp(bp)),
+                TipTone::Good,
+            ));
+        }
+    }
+    for (value, what) in [(raw.mp5, "mana"), (raw.hp5, "health")] {
+        if value != 0 {
+            lines.push(TipLine::new(
+                format!("Equip: Restores {value} {what} per 5 sec."),
+                TipTone::Good,
+            ));
+        }
+    }
+    lines
+}
+
+/// What an item converts to for one hero, in our own stats (spec 04 §3.3): "+40 Health, +12 Attack
+/// Power". Empty when it gives nothing.
+pub fn adds_line(adds: &StatAdds, resource: &str) -> String {
+    let mut parts = Vec::new();
+    for (value, name) in [
+        (adds.health, "Health"),
+        (adds.resource_max, resource),
+        (adds.attack_power, "Attack Power"),
+        (adds.spell_power, "Spell Power"),
+        (adds.armor, "Armor"),
+    ] {
+        if value != 0 {
+            parts.push(format!("{} {name}", signed(value)));
+        }
+    }
+    for (bp, name) in [
+        (adds.haste_bp, "Haste"),
+        (adds.crit_bp, "Crit"),
+        (adds.regen_bp, "regen while casting"),
+    ] {
+        if bp != 0 {
+            let sign = if bp > 0 { "+" } else { "" };
+            parts.push(format!("{sign}{} {name}", percent_bp(bp)));
+        }
+    }
+    for (value, name) in [(adds.mana_per_5s, "mana"), (adds.hp_per_5s, "health")] {
+        if value != 0 {
+            parts.push(format!("{} {name} per 5 s", signed(value)));
+        }
+    }
+    parts.join(", ")
+}
+
+/// What the item tooltip knows of the heroes it names: a name, and the word for their resource.
+pub trait HeroNames {
+    fn name(&self, hero: HeroId) -> String;
+    fn resource(&self, hero: HeroId) -> String;
+}
+
+/// `item_tooltip` (spec 10 §3.8, `[PRES-063]`): name in its quality's colour and the quality in words,
+/// slot and type, armour or damage and speed, the raw stats, what they convert to for whom, the item's
+/// auras, required level, upgrades, binding and sell price. A quarantined item says only that it is
+/// unknown (spec 11 §3.6).
+pub fn item_tooltip(item: &ItemView, heroes: &impl HeroNames) -> Vec<TipLine> {
+    use idle_content::progression::Quality;
+    if item.quarantined {
+        return vec![
+            TipLine::new(
+                "Unknown item",
+                TipTone::Title(theme::quality_colour(Quality::Poor)),
+            ),
+            TipLine::new(
+                format!("{} is not in this game's content", item.item),
+                TipTone::Dim,
+            ),
+        ];
+    }
+    let quality = item.quality.unwrap_or(Quality::Common);
+    let mut lines = vec![
+        TipLine::new(
+            item.name.clone().unwrap_or_else(|| item.item.clone()),
+            TipTone::Title(theme::quality_colour(quality)),
+        ),
+        TipLine::new(theme::quality_label(quality), TipTone::Dim),
+    ];
+    if item.count > 1 {
+        lines.push(TipLine::new(
+            format!("A stack of {}", item.count),
+            TipTone::Dim,
+        ));
+    }
+    let mut kind = Vec::new();
+    if let Some(slot) = item.slot_kind {
+        kind.push(slot_kind_label(slot));
+    }
+    if let Some(armor) = item.armor_type.and_then(armor_label) {
+        kind.push(armor);
+    }
+    if let Some(weapon) = item.weapon_type {
+        kind.push(weapon_label(weapon));
+    }
+    if !kind.is_empty() {
+        lines.push(TipLine::new(kind.join(", "), TipTone::Body));
+    }
+    if let Some(raw) = &item.raw {
+        lines.extend(raw_lines(raw));
+    }
+    for aura in &item.auras {
+        let when = match aura.when {
+            ItemAuraWhen::Equip => "Equip",
+            ItemAuraWhen::Use => "Use",
+        };
+        lines.push(TipLine::new(
+            format!("{when}: {}", aura.name),
+            TipTone::Good,
+        ));
+        for line in &aura.lines {
+            lines.push(TipLine::new(format!("  {line}"), TipTone::Good));
+        }
+    }
+    for to in &item.contributions {
+        let adds = adds_line(&to.adds, &heroes.resource(to.hero));
+        if !adds.is_empty() {
+            lines.push(TipLine::new(
+                format!("For {}: {adds}", heroes.name(to.hero)),
+                TipTone::Dim,
+            ));
+        }
+    }
+    if item.required_level > 1 {
+        lines.push(TipLine::new(
+            format!("Requires Level {}", item.required_level),
+            TipTone::Body,
+        ));
+    }
+    lines.push(TipLine::new(
+        format!("Item Level {}", item.item_level),
+        TipTone::Dim,
+    ));
+    for up in &item.upgrades {
+        lines.push(TipLine::new(
+            format!("Upgrade for {} (score +{})", heroes.name(up.hero), up.delta),
+            TipTone::Good,
+        ));
+    }
+    if let Some(hero) = item.bound_to {
+        lines.push(TipLine::new(
+            format!("Bound to {}", heroes.name(hero)),
+            TipTone::Dim,
+        ));
+    }
+    if item.sell_price_copper > 0 {
+        lines.push(TipLine::new(
+            format!("Sells for {}", money(u64::from(item.sell_price_copper))),
+            TipTone::Money,
+        ));
+    }
+    lines
+}
+
+fn kind_colour(kind: AuraKind) -> (bevy::color::Color, &'static str) {
+    match kind {
+        AuraKind::Buff => (theme::AURA_BUFF, "Buff"),
+        AuraKind::Debuff => (theme::AURA_DEBUFF, "Debuff"),
+        AuraKind::Hidden => (theme::TEXT, "Hidden"),
+    }
+}
+
+/// `aura_tooltip` (spec 10 §3.8): name, kind, stacks, time left as of `now`, and the modifier lines
+/// (`snapshot::aura_lines`, which an `AuraView` does not carry).
+pub fn aura_tooltip(aura: &AuraView, lines: &[String], now: Tick) -> Vec<TipLine> {
+    let (colour, kind) = kind_colour(aura.kind);
+    let mut out = vec![
+        TipLine::new(aura.name.clone(), TipTone::Title(colour)),
+        TipLine::new(kind, TipTone::Dim),
+    ];
+    if aura.stacks > 1 {
+        out.push(TipLine::new(
+            format!("{} stacks", aura.stacks),
+            TipTone::Body,
+        ));
+    }
+    if let Some(until) = aura.until {
+        out.push(TipLine::new(
+            format!("{} left", seconds(until.0.saturating_sub(now.0))),
+            TipTone::Dim,
+        ));
+    }
+    out.extend(lines.iter().map(|l| TipLine::new(l.clone(), TipTone::Good)));
+    out
+}
+
+/// An aura by id as content has it, for a trait or a talent: name, how long, and its lines.
+pub fn aura_def_tooltip(db: &ContentDb, aura: &str) -> Vec<TipLine> {
+    let Some(def) = idle_content::id::AuraId::new(aura)
+        .ok()
+        .and_then(|id| db.by_id(&id))
+    else {
+        return vec![TipLine::new(aura, TipTone::Dim)];
+    };
+    let (colour, kind) = kind_colour(def.kind);
+    let mut out = vec![TipLine::new(def.name.clone(), TipTone::Title(colour))];
+    let lasts = match (def.scope, def.duration_ticks) {
+        (AuraScope::Permanent, _) => "Permanent".to_owned(),
+        (_, Some(ticks)) => format!("{kind}, lasts {}", seconds(u64::from(ticks))),
+        (AuraScope::Combat, None) => format!("{kind}, for the fight"),
+        (AuraScope::Run, None) => format!("{kind}, for the run"),
+    };
+    out.push(TipLine::new(lasts, TipTone::Dim));
+    out.extend(
+        aura_lines(db, aura)
+            .into_iter()
+            .map(|l| TipLine::new(l, TipTone::Good)),
+    );
+    out
+}
+
+fn cost_line(cost: &Cost) -> Option<String> {
+    let resource = cost.resource.map_or("resource", resource_label);
+    if cost.amount > 0 {
+        Some(format!("{} {resource}", cost.amount))
+    } else if cost.percent_bp > 0 {
+        Some(format!(
+            "{} of base {resource}",
+            percent_bp(cost.percent_bp)
+        ))
+    } else {
+        None
+    }
+}
+
+fn who_words(who: Who) -> &'static str {
+    match who {
+        Who::Caster => " on themself",
+        Who::Target => "",
+        Who::Tank => " on the tank",
+        Who::LowestHpAlly => " on the most hurt ally",
+        Who::AllAllies => " on every ally",
+        Who::AllEnemies => " on every enemy",
+        Who::Attacker => " on the attacker",
+    }
+}
+
+/// "12 + 50% of Attack Power", or either half alone.
+fn amount(flat: i32, coef_bp: i32, scaling: Scaling) -> String {
+    let scaled = match scaling {
+        Scaling::None => None,
+        Scaling::AttackPower => Some("Attack Power"),
+        Scaling::SpellPower => Some("Spell Power"),
+    }
+    .filter(|_| coef_bp != 0)
+    .map(|stat| format!("{} of {stat}", percent_bp(coef_bp)));
+    match (flat, scaled) {
+        (0, Some(scaled)) => scaled,
+        (flat, Some(scaled)) => format!("{flat} + {scaled}"),
+        (flat, None) => flat.to_string(),
+    }
+}
+
+/// One line per effect, nested ones after a lead-in.
+fn effect_lines(db: &ContentDb, effect: &Effect, out: &mut Vec<String>) {
+    let ability = |id: &str| name_of::<kind::Ability>(db, id, |d| d.name.clone());
+    let aura = |id: &str| name_of::<kind::Aura>(db, id, |d| d.name.clone());
+    match effect {
+        Effect::Damage {
+            school,
+            flat,
+            coef_bp,
+            scaling,
+            ..
+        } => out.push(format!(
+            "Deals {} {} damage",
+            amount(*flat, *coef_bp, *scaling),
+            school_label(*school)
+        )),
+        Effect::Heal {
+            flat,
+            coef_bp,
+            scaling,
+            ..
+        } => out.push(format!("Heals {}", amount(*flat, *coef_bp, *scaling))),
+        Effect::ApplyAura {
+            aura: id,
+            stacks,
+            on,
+            ..
+        } => {
+            let stacks = if *stacks > 1 {
+                format!(" ({stacks} stacks)")
+            } else {
+                String::new()
+            };
+            out.push(format!(
+                "Applies {}{stacks}{}",
+                aura(id.as_str()),
+                who_words(*on)
+            ));
+            out.extend(
+                aura_lines(db, id.as_str())
+                    .into_iter()
+                    .map(|l| format!("  {l}")),
+            );
+        }
+        Effect::RemoveAura {
+            aura: id, max, on, ..
+        } => out.push(match id {
+            Some(id) => format!("Removes {}{}", aura(id.as_str()), who_words(*on)),
+            None => format!("Removes up to {max} effects{}", who_words(*on)),
+        }),
+        Effect::Taunt => out.push("Taunts the target".to_owned()),
+        Effect::ModifyResource {
+            resource,
+            flat,
+            max_bp,
+            on,
+        } => {
+            let name = resource.map_or("resource", resource_label);
+            let how = if *max_bp != 0 {
+                format!("{} of maximum", percent_bp(*max_bp))
+            } else {
+                signed(*flat)
+            };
+            out.push(format!("{how} {name}{}", who_words(*on)));
+        }
+        Effect::Interrupt => out.push("Interrupts a cast".to_owned()),
+        Effect::Flee { on } => out.push(format!("Flees{}", who_words(*on))),
+        Effect::Resurrect { hp_bp, .. } => out.push(format!(
+            "Brings a fallen ally back with {} health",
+            percent_bp(*hp_bp)
+        )),
+        Effect::Summon { creature, .. } => out.push(format!(
+            "Summons {}",
+            name_of::<kind::Creature>(db, creature.as_str(), |d| d.name.clone())
+        )),
+        Effect::TriggerAbility { ability: id, .. } => {
+            out.push(format!("Also uses {}", ability(id.as_str())));
+        }
+        Effect::Activate { .. } => out.push("Calls in the rest of the pack".to_owned()),
+        Effect::ModifyThreat { on, .. } => out.push(format!("Changes threat{}", who_words(*on))),
+        Effect::Chance { bp, then } => {
+            out.push(format!("{} chance:", percent_bp(*bp)));
+            let mut inner = Vec::new();
+            for effect in then {
+                effect_lines(db, effect, &mut inner);
+            }
+            out.extend(inner.into_iter().map(|l| format!("  {l}")));
+        }
+        Effect::Conditional {
+            then, otherwise, ..
+        } => {
+            let mut inner = Vec::new();
+            for effect in then {
+                effect_lines(db, effect, &mut inner);
+            }
+            out.push("When its condition holds:".to_owned());
+            out.extend(inner.into_iter().map(|l| format!("  {l}")));
+            if !otherwise.is_empty() {
+                let mut inner = Vec::new();
+                for effect in otherwise {
+                    effect_lines(db, effect, &mut inner);
+                }
+                out.push("Otherwise:".to_owned());
+                out.extend(inner.into_iter().map(|l| format!("  {l}")));
+            }
+        }
+    }
+}
+
+/// `ability_tooltip` (spec 10 §3.8): cost, cast, cooldown and what each effect does, from content's
+/// display data for the ability (ADR-0047). Numbers are content's, before any stat scales them.
+pub fn ability_tooltip(db: &ContentDb, ability: &AbilityDef) -> Vec<TipLine> {
+    let mut out = vec![TipLine::new(
+        ability.name.clone(),
+        TipTone::Title(theme::school_colour(ability.school)),
+    )];
+    let mut facts = Vec::new();
+    if let Some(cost) = cost_line(&ability.cost) {
+        facts.push(cost);
+    }
+    facts.push(if ability.cast_ticks == 0 {
+        "Instant".to_owned()
+    } else {
+        format!("{} cast", seconds(u64::from(ability.cast_ticks)))
+    });
+    if ability.cooldown_ticks > 0 {
+        facts.push(format!(
+            "{} cooldown",
+            seconds(u64::from(ability.cooldown_ticks))
+        ));
+    }
+    out.push(TipLine::new(facts.join(", "), TipTone::Dim));
+    if ability.unlock_level > 1 {
+        out.push(TipLine::new(
+            format!("From level {}", ability.unlock_level),
+            TipTone::Dim,
+        ));
+    }
+    let mut lines = Vec::new();
+    for effect in &ability.effects {
+        effect_lines(db, effect, &mut lines);
+    }
+    out.extend(lines.into_iter().map(|l| TipLine::new(l, TipTone::Good)));
+    out
+}
+
+/// A trait: name, flavour, and its aura's lines (spec 07 §3.4).
+pub fn trait_tooltip(db: &ContentDb, id: &str) -> Vec<TipLine> {
+    let Some(def) = idle_content::id::TraitId::new(id)
+        .ok()
+        .and_then(|i| db.by_id(&i))
+    else {
+        return vec![TipLine::new(id, TipTone::Dim)];
+    };
+    let mut out = vec![TipLine::new(
+        def.name.clone(),
+        TipTone::Title(theme::TEXT_TITLE),
+    )];
+    if !def.flavor.is_empty() {
+        out.push(TipLine::new(def.flavor.clone(), TipTone::Dim));
+    }
+    if let Some(aura) = &def.aura {
+        out.extend(
+            aura_lines(db, aura.as_str())
+                .into_iter()
+                .map(|l| TipLine::new(l, TipTone::Good)),
+        );
+    }
+    if def.gambit_inject.is_some() {
+        out.push(TipLine::new(
+            "Changes what they choose to do in a fight",
+            TipTone::Body,
+        ));
+    }
+    out
+}
+
+/// A talent: name, tier, its description, then what it grants, an aura's lines or an ability's tooltip.
+pub fn talent_tooltip(db: &ContentDb, talent: &TalentDef) -> Vec<TipLine> {
+    let mut out = vec![
+        TipLine::new(talent.name.clone(), TipTone::Title(theme::TEXT_TITLE)),
+        TipLine::new(format!("Level {} talent", talent.tier), TipTone::Dim),
+    ];
+    if !talent.description.is_empty() {
+        out.push(TipLine::new(talent.description.clone(), TipTone::Body));
+    }
+    match &talent.grant {
+        TalentGrant::Aura(aura) => out.extend(
+            aura_lines(db, aura.as_str())
+                .into_iter()
+                .map(|l| TipLine::new(l, TipTone::Good)),
+        ),
+        TalentGrant::Ability(ability) => {
+            if let Some(def) = db.by_id(ability) {
+                out.push(TipLine::new("Grants:", TipTone::Dim));
+                out.extend(ability_tooltip(db, def));
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use idle_content::progression::Quality;
+    use idle_sim::snapshot::{ContributionView, ItemAuraView, UpgradeView};
+    use idle_sim::state::ItemInstanceId;
+
+    struct Two;
+    impl HeroNames for Two {
+        fn name(&self, hero: HeroId) -> String {
+            ["Hallkeep", "Brann"][hero.0 as usize - 1].to_owned()
+        }
+        fn resource(&self, hero: HeroId) -> String {
+            ["Rage", "Mana"][hero.0 as usize - 1].to_owned()
+        }
+    }
+
+    fn text(lines: &[TipLine]) -> Vec<&str> {
+        lines.iter().map(|l| l.text.as_str()).collect()
+    }
+
+    /// A blue two-handed axe in the bank, an upgrade for one hero and wearable by both.
+    fn axe() -> ItemView {
+        ItemView {
+            id: ItemInstanceId(7),
+            item: "item:fixture_axe".to_owned(),
+            name: Some("Fixture Cleaver".to_owned()),
+            icon: Some("INV_Axe_09".to_owned()),
+            quality: Some(Quality::Rare),
+            slot_kind: Some(SlotKind::TwoHand),
+            armor_type: None,
+            weapon_type: Some(WeaponType::Axe2H),
+            raw: Some(RawWowStats {
+                str: 12,
+                sta: 7,
+                dps_x100: 1450,
+                speed_ms: 3300,
+                crit_bp: 100,
+                ..RawWowStats::default()
+            }),
+            required_level: 20,
+            item_level: 25,
+            count: 1,
+            sell_price_copper: 12_345,
+            bound_to: Some(HeroId(1)),
+            quarantined: false,
+            upgrades: vec![UpgradeView {
+                hero: HeroId(1),
+                delta: 42,
+            }],
+            contributions: vec![
+                ContributionView {
+                    hero: HeroId(1),
+                    adds: StatAdds {
+                        health: 70,
+                        attack_power: 58,
+                        crit_bp: 100,
+                        ..StatAdds::default()
+                    },
+                },
+                ContributionView {
+                    hero: HeroId(2),
+                    adds: StatAdds {
+                        health: 70,
+                        attack_power: 24,
+                        crit_bp: 100,
+                        ..StatAdds::default()
+                    },
+                },
+            ],
+            auras: vec![ItemAuraView {
+                when: ItemAuraWhen::Equip,
+                aura: "aura:fixture".to_owned(),
+                name: "Fury".to_owned(),
+                icon: None,
+                scope: AuraScope::Permanent,
+                duration_ticks: None,
+                lines: vec!["+5% Health".to_owned()],
+            }],
+        }
+    }
+
+    // [PRES-063] [PRES-061] spec 10 §8: an item's tooltip from a fixture, line for line: quality in
+    // colour and in words, the raw stats and what they convert to for each hero who could wear it.
+    #[test]
+    fn an_items_tooltip_has_raw_and_converted_stats() {
+        let lines = item_tooltip(&axe(), &Two);
+        assert_eq!(
+            text(&lines),
+            [
+                "Fixture Cleaver",
+                "Rare",
+                "Two-Hand, Axe",
+                "14.50 damage per second",
+                "Speed 3.30",
+                "+12 Strength",
+                "+7 Stamina",
+                "Equip: Improves your chance to get a critical strike by 1%.",
+                "Equip: Fury",
+                "  +5% Health",
+                "For Hallkeep: +70 Health, +58 Attack Power, +1% Crit",
+                "For Brann: +70 Health, +24 Attack Power, +1% Crit",
+                "Requires Level 20",
+                "Item Level 25",
+                "Upgrade for Hallkeep (score +42)",
+                "Bound to Hallkeep",
+                "Sells for 1g 23s 45c",
+            ]
+        );
+        assert_eq!(
+            lines[0].tone,
+            TipTone::Title(theme::quality_colour(Quality::Rare))
+        );
+        assert_eq!(lines[16].tone, TipTone::Money);
+    }
+
+    // Armour with a resource stat: plate's armour line, and the hero's own word for the pool.
+    #[test]
+    fn armour_and_a_resource_are_worded() {
+        let item = ItemView {
+            name: Some("Fixture Helm".to_owned()),
+            quality: Some(Quality::Uncommon),
+            slot_kind: Some(SlotKind::Head),
+            armor_type: Some(ArmorType::Plate),
+            weapon_type: None,
+            raw: Some(RawWowStats {
+                armor: 310,
+                intellect: 5,
+                mp5: 2,
+                ..RawWowStats::default()
+            }),
+            required_level: 1,
+            bound_to: None,
+            upgrades: vec![],
+            auras: vec![],
+            sell_price_copper: 0,
+            contributions: vec![ContributionView {
+                hero: HeroId(2),
+                adds: StatAdds {
+                    armor: 310,
+                    resource_max: 75,
+                    mana_per_5s: 2,
+                    ..StatAdds::default()
+                },
+            }],
+            ..axe()
+        };
+        assert_eq!(
+            text(&item_tooltip(&item, &Two)),
+            [
+                "Fixture Helm",
+                "Uncommon",
+                "Head, Plate",
+                "310 Armor",
+                "+5 Intellect",
+                "Equip: Restores 2 mana per 5 sec.",
+                "For Brann: +75 Mana, +310 Armor, +2 mana per 5 s",
+                "Item Level 25",
+            ]
+        );
+    }
+
+    // Spec 11 §3.6: an item content no longer has reads "Unknown item", and nothing more about it.
+    #[test]
+    fn a_quarantined_item_is_unknown() {
+        let item = ItemView {
+            quarantined: true,
+            name: None,
+            ..axe()
+        };
+        assert_eq!(
+            text(&item_tooltip(&item, &Two)),
+            [
+                "Unknown item",
+                "item:fixture_axe is not in this game's content"
+            ]
+        );
+    }
+
+    // [PRES-063] spec 10 §8: an aura's tooltip from a fixture: kind, stacks, time left, its lines.
+    #[test]
+    fn an_auras_tooltip_has_stacks_time_and_lines() {
+        let aura = AuraView {
+            aura: "aura:fixture_sunder".to_owned(),
+            name: "Sunder Armor".to_owned(),
+            icon: None,
+            kind: AuraKind::Debuff,
+            stacks: 3,
+            until: Some(Tick(1_275)),
+        };
+        let lines = aura_tooltip(&aura, &["-270 Armor".to_owned()], Tick(1_000));
+        assert_eq!(
+            text(&lines),
+            [
+                "Sunder Armor",
+                "Debuff",
+                "3 stacks",
+                "27.5 s left",
+                "-270 Armor"
+            ]
+        );
+        assert_eq!(lines[0].tone, TipTone::Title(theme::AURA_DEBUFF));
+        let lasting = AuraView {
+            stacks: 1,
+            until: None,
+            kind: AuraKind::Buff,
+            ..aura
+        };
+        assert_eq!(
+            text(&aura_tooltip(&lasting, &[], Tick(0))),
+            ["Sunder Armor", "Buff"]
+        );
+    }
+
+    #[test]
+    fn numbers_read_as_the_client_writes_them() {
+        assert_eq!(percent_bp(250), "2.5%");
+        assert_eq!(percent_bp(1000), "10%");
+        assert_eq!(percent_bp(-525), "-5.25%");
+        assert_eq!(seconds(25), "2.5 s");
+        assert_eq!(seconds(60), "6 s");
+        assert_eq!(
+            amount(12, 5000, Scaling::AttackPower),
+            "12 + 50% of Attack Power"
+        );
+        assert_eq!(
+            amount(0, 4286, Scaling::SpellPower),
+            "42.86% of Spell Power"
+        );
+        assert_eq!(amount(30, 0, Scaling::None), "30");
+    }
+
+    fn base() -> ContentDb {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+        idle_content::load_dir(dir).expect("the base pack")
+    }
+
+    // [PRES-050] Every ability, trait and talent in content has a tooltip with its name first, and every
+    // ability says its cast and at least one effect.
+    #[test]
+    fn every_ability_trait_and_talent_in_content_has_one() {
+        let db = base();
+        for (_, ability) in db.table::<kind::Ability>().iter() {
+            let lines = ability_tooltip(&db, ability);
+            assert_eq!(lines[0].text, ability.name);
+            assert!(lines.len() >= 3, "{}: {:?}", ability.id, text(&lines));
+        }
+        for (_, def) in db.table::<kind::Trait>().iter() {
+            assert_eq!(trait_tooltip(&db, def.id.as_str())[0].text, def.name);
+        }
+        for (_, talent) in db.table::<kind::Talent>().iter() {
+            let lines = talent_tooltip(&db, talent);
+            assert_eq!(lines[0].text, talent.name);
+            assert!(lines.len() >= 3, "{}: {:?}", talent.id, text(&lines));
+        }
+    }
+}

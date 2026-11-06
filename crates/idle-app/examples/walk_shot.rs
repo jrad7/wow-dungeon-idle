@@ -5,7 +5,8 @@
 //! SECS` (of the walk or the fight, on the clock), `--fight` (the first fight rather than the walk), `--choice`
 //! (the first choice's overlay) or `--summary` (the run summary, its run-end choice waiting, at 4x with fights
 //! skipped), `--menu`, `--creation` (hero creation's pickers and preview) or `--slate` (its starter trait),
-//! `--hall` (the Guild Hall, fresh) or `--hall-cleared` (after one run of `--dungeon`), `--seed N`. It draws
+//! `--hall` (the Guild Hall, fresh) or `--hall-cleared` (after one run of `--dungeon`), `--sheet` (the hero
+//! sheet after that run, a bank item's tooltip showing), `--seed N`. It draws
 //! to an image with no window at all, which needs an adapter but no compositor; on WSL that is llvmpipe.
 
 use std::path::PathBuf;
@@ -19,8 +20,10 @@ use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
 use idle_app::choice_ui::{ChoiceScreen, screen_of};
+use idle_app::hub::HubTab;
 use idle_app::render::ActiveRenderer;
 use idle_app::screens::Intent;
+use idle_app::sheet::SheetButton;
 use idle_app::{AppConfig, AppState, GamePlugin, RunState, Session};
 use idle_render_stub::StubRenderer;
 use idle_sim::Command;
@@ -38,6 +41,8 @@ struct Options {
     shot_at: f32,
     stage: Target,
     seed: u64,
+    /// The Heroes tab rather than the hall.
+    sheet: bool,
 }
 
 /// What the shot is of.
@@ -77,6 +82,7 @@ fn options() -> Options {
         shot_at: 4.0,
         stage: Target::Run(RunState::Walk),
         seed: 1,
+        sheet: false,
     };
     let mut args = std::env::args().skip(1);
     while let Some(flag) = args.next() {
@@ -89,6 +95,10 @@ fn options() -> Options {
             "--slate" => Some(Target::Slate),
             "--hall" => Some(Target::Hall { cleared: false }),
             "--hall-cleared" => Some(Target::Hall { cleared: true }),
+            "--sheet" => {
+                options.sheet = true;
+                Some(Target::Hall { cleared: true })
+            }
             _ => None,
         };
         if let Some(stage) = stage {
@@ -138,6 +148,9 @@ fn play(
     session: Option<Res<Session>>,
     mut progress: ResMut<Progress>,
     mut intents: MessageWriter<Intent>,
+    mut tab: ResMut<HubTab>,
+    mut focus: ResMut<bevy::input_focus::InputFocus>,
+    sheet_buttons: Query<(Entity, &SheetButton)>,
 ) {
     progress.frame += 1;
     // One thing every few frames, so each has reached the sim before the next is looked at.
@@ -181,7 +194,19 @@ fn play(
             }
         }
         AppState::Hub if matches!(options.stage, Target::Hall { cleared } if !cleared || progress.ran) =>
-            {}
+        {
+            if options.sheet {
+                *tab = HubTab::Heroes;
+                // An Equip button's tooltip, by the keyboard's focus.
+                if let Some((button, _)) = sheet_buttons
+                    .iter()
+                    .filter(|(_, b)| matches!(b, SheetButton::Equip(_)))
+                    .min_by_key(|(e, _)| *e)
+                {
+                    focus.0 = Some(button);
+                }
+            }
+        }
         AppState::Hub => {
             if matches!(options.stage, Target::Hall { .. }) {
                 intents.write(Intent::Issue(Command::SetSpeed { speed: Speed::X4 }));

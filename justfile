@@ -404,6 +404,14 @@ hall-shot:
     target/debug/examples/walk_shot --hall --shot-at 0.5 --width 2560 --height 1440 --shot target/gallery/hall-2560x1440.png
     target/debug/examples/walk_shot --hall-cleared --seed 6 --shot-at 0.5 --shot target/gallery/hall-cleared.png
 
+# Spec 10 §3.7's hero sheet after a cleared Ragefire Chasm, a bank item's tooltip showing (§3.8), at both
+# of `[PRES-061]`'s sizes.
+sheet-shot:
+    mkdir -p target/gallery
+    cargo build -p idle-app --example walk_shot
+    target/debug/examples/walk_shot --sheet --seed 6 --shot-at 0.5 --shot target/gallery/sheet.png
+    target/debug/examples/walk_shot --sheet --seed 6 --shot-at 0.5 --width 2560 --height 1440 --shot target/gallery/sheet-2560x1440.png
+
 # Spec 10 §3.6's HUD over the first fight, a few seconds in, at both of `[PRES-061]`'s sizes.
 hud-shot:
     mkdir -p target/gallery

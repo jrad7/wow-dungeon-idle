@@ -169,8 +169,11 @@ pub(crate) fn read_tab_keys(
     stack: Res<ModalStack>,
     mut rows: Query<(Entity, &mut Tabs)>,
     mut events: MessageWriter<UiEvent>,
+    focus: Res<bevy::input_focus::InputFocus>,
+    fields: Query<(), With<super::TextField>>,
 ) {
-    if stack.any() {
+    // A `1` typed into a name is a letter of it, not a tab.
+    if stack.any() || focus.0.is_some_and(|at| fields.contains(at)) {
         return;
     }
     for (entity, mut row) in &mut rows {

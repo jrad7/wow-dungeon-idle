@@ -5,9 +5,9 @@
 //! `Command`** and cannot, as nothing here can reach the sim (`tests/ui_fence.rs`). It writes a
 //! [`UiEvent`], and the screen decides what that means.
 //!
-//! `Tooltip` is task 4.5.4.
+//! `Tooltip` shows lines a screen built, beside what is hovered or focused (`tooltip.rs`).
 //!
-//! Tags: PRES-060, PRES-061, PRES-062.
+//! Tags: PRES-060, PRES-061, PRES-062, PRES-063.
 
 mod bar;
 #[allow(
@@ -24,6 +24,7 @@ mod portrait;
 mod text_field;
 pub mod theme;
 mod toast;
+mod tooltip;
 
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
@@ -43,6 +44,7 @@ pub use modal::{Modal, ModalSpec, ModalStack, modal};
 pub use portrait::{PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, portrait};
 pub use text_field::{TextField, TextValue, text_field};
 pub use toast::{ShowToast, Toast, ToastKind, ToastStack};
+pub use tooltip::{TipLine, TipTone, Tooltip, TooltipPanel};
 
 use crate::render::ActiveRenderer;
 
@@ -151,5 +153,10 @@ pub fn plugin(app: &mut App) {
                 portrait::drive_portraits.run_if(resource_exists::<ActiveRenderer>),
             )
                 .chain(),
+        )
+        // After layout, so an anchor's place is this frame's.
+        .add_systems(
+            PostUpdate,
+            tooltip::show_tooltips.after(bevy::ui::UiSystems::Layout),
         );
 }

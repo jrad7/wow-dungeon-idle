@@ -10,9 +10,9 @@ use idle_render::IconRef;
 use super::fonts::UiFonts;
 use super::theme;
 use super::{
-    BarKind, CardSpec, Disabled, ModalSpec, PortraitSource, ShowToast, bar, button, card,
-    card_footer, grid, icon_button, list, list_row, modal, panel, panel_body, portrait, tabs,
-    wrap_row,
+    BarKind, CardSpec, Disabled, ModalSpec, PortraitSource, ShowToast, TipLine, TipTone, Tooltip,
+    bar, button, card, card_footer, grid, icon_button, list, list_row, modal, panel, panel_body,
+    portrait, tabs, wrap_row,
 };
 
 const CLASSES: [&str; 9] = [
@@ -103,9 +103,21 @@ fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWr
                             body.spawn(wrap_row()).with_children(|row| {
                                 row.spawn(button(fonts, "Start"));
                                 row.spawn((button(fonts, "Disabled"), Disabled));
-                                for icon in ["INV_Sword_04", "Spell_Fire_FlameBolt"] {
-                                    row.spawn(icon_button(IconRef(icon.to_owned())));
-                                }
+                                row.spawn((
+                                    icon_button(IconRef("INV_Sword_04".to_owned())),
+                                    Tooltip(vec![
+                                        TipLine::new(
+                                            "Gallery Blade",
+                                            TipTone::Title(theme::quality_colour(Quality::Rare)),
+                                        ),
+                                        TipLine::new("Rare", TipTone::Dim),
+                                        TipLine::new("One-Hand, Sword", TipTone::Body),
+                                        TipLine::new("+5 Strength", TipTone::Body),
+                                        TipLine::new("For a hero: +10 Attack Power", TipTone::Good),
+                                        TipLine::new("Sells for 1s 20c", TipTone::Money),
+                                    ]),
+                                ));
+                                row.spawn(icon_button(IconRef("Spell_Fire_FlameBolt".to_owned())));
                             });
                             for (kind, fraction, label) in [
                                 (BarKind::Health, 0.8, "HP 800 / 1000"),

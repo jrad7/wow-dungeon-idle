@@ -44,6 +44,7 @@ pub mod config;
 pub mod creation;
 pub mod diagnostics;
 pub mod hall;
+pub mod hub;
 pub mod hud;
 pub mod menu;
 pub mod page;
@@ -54,10 +55,12 @@ pub mod scene;
 pub mod screens;
 pub mod script;
 pub mod session;
+pub mod sheet;
 pub mod shots;
 pub mod states;
 pub mod summary;
 pub mod tables;
+pub mod tooltips;
 pub mod ui;
 
 use std::time::Duration;
@@ -235,7 +238,9 @@ impl Plugin for GamePlugin {
         screens::plugin(app);
         menu::plugin(app);
         creation::plugin(app);
+        hub::plugin(app);
         hall::plugin(app);
+        sheet::plugin(app);
         diagnostics::plugin(app);
 
         let has_game = || {

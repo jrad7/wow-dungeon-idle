@@ -20,6 +20,7 @@ use idle_sim::snapshot::{HeroView, Snapshot};
 use idle_sim::state::{ChoiceId, HeroId};
 
 use crate::choice_ui::{ChoiceNotes, Facts, layout, name_of, spawn_dialog};
+use crate::hub::{HubBody, HubTab, SheetHero};
 use crate::player::describe::money;
 use crate::screens::Intent;
 use crate::session::{Content, Session};
@@ -39,6 +40,8 @@ pub enum HallButton {
     /// Into the party, or out of it.
     Party(HeroId),
     Dismiss(HeroId),
+    /// The hero's sheet, on the Heroes tab.
+    Sheet(HeroId),
     Rename,
     SaveName,
     CancelName,
@@ -120,6 +123,8 @@ fn read_hall(
     mut picks: ResMut<HallPicks>,
     mut state: ResMut<HallState>,
     mut intents: MessageWriter<Intent>,
+    mut tab: ResMut<HubTab>,
+    mut sheet: ResMut<SheetHero>,
 ) {
     for event in events.read() {
         match *event {
@@ -151,6 +156,10 @@ fn read_hall(
                             },
                         );
                         state.asked = Some((id, Ask::Dismiss(*hero)));
+                    }
+                    HallButton::Sheet(hero) => {
+                        sheet.0 = Some(*hero);
+                        *tab = HubTab::Heroes;
                     }
                     HallButton::Rename => state.renaming = true,
                     HallButton::CancelName => state.renaming = false,
@@ -226,7 +235,20 @@ fn build_hall(
     roots: Query<Entity, With<HallRoot>>,
     buttons: Query<&HallButton>,
     names: Query<&TextValue, With<GuildNameField>>,
+    tab: Res<HubTab>,
+    bodies: Query<Entity, With<HubBody>>,
 ) {
+    // Another tab's screen has the body.
+    if *tab != HubTab::Hall {
+        for root in &roots {
+            commands.entity(root).despawn();
+        }
+        state.built_from = None;
+        return;
+    }
+    let Some(body) = bodies.iter().next() else {
+        return;
+    };
     // Refreshed if something changed; cloned only when the hall is rebuilt.
     session.view();
     let builds = session.view_builds();
@@ -248,6 +270,7 @@ fn build_hall(
     }
     let built = spawn_hall(
         &mut commands,
+        body,
         &fonts,
         &content.0,
         &snapshot,
@@ -342,6 +365,7 @@ pub fn hero_line(db: &idle_content::ContentDb, hero: &HeroView) -> String {
 #[allow(clippy::too_many_lines, reason = "one screen, top to bottom")]
 fn spawn_hall(
     commands: &mut Commands,
+    body: Entity,
     fonts: &UiFonts,
     db: &idle_content::ContentDb,
     snapshot: &Snapshot,
@@ -356,14 +380,12 @@ fn spawn_hall(
     let root = commands
         .spawn((
             HallRoot,
+            ChildOf(body),
             DespawnOnExit(AppState::Hub),
             TabGroup::default(),
             Node {
-                position_type: PositionType::Absolute,
-                left: px(theme::SPACE_XL),
-                right: px(theme::SPACE_XL),
-                top: px(theme::SPACE_XL),
-                bottom: px(theme::SPACE_XL),
+                flex_grow: 1.0,
+                min_height: px(0),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(theme::SPACE_M),
                 ..default()
@@ -510,6 +532,16 @@ fn spawn_hall(
             HallButton::Party(hero.id),
             member,
             member || room,
+            &mut built,
+        );
+        hall_button(
+            commands,
+            footer,
+            fonts,
+            "Hero sheet",
+            HallButton::Sheet(hero.id),
+            false,
+            true,
             &mut built,
         );
         hall_button(

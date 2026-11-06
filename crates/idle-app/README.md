@@ -10,7 +10,7 @@ snapshots, and decides nothing (`[ARCH-040]`).
 
 Task 4.1.1 was the skeleton: the states of spec 10 §3.2 with a line of text as each screen, a stand-in
 for the event player that moves between them, and a script to drive it. The rest of Phase 4 fills it in;
-the offline report and fatal error are still a line of text, and the hub has only its Guild Hall tab.
+the offline report and fatal error are still a line of text, and the hub has its Guild Hall and Heroes tabs.
 
 | Module | Holds |
 |---|---|
@@ -42,7 +42,11 @@ the offline report and fatal error are still a line of text, and the hub has onl
 | `creation::form` | `Form`: the picks as plain data, offering only what content allows (`[PRES-053]`). No Bevy |
 | `hall` | The Guild Hall: roster cards with join/leave party and dismiss, the dungeon list, the modifier picker, the party's five slots, Start, rename; dismiss and rename ask first. A recruit waiting in the hub opens as a choice dialog until the Candidates tab (4.5.5) |
 | `hall::model` | `Picks` (dungeon, party, modifier) kept to what the snapshot allows, Start's `StartRun` and what blocks it, and every line in words. Locks are the sim's (`ProgressView.dungeons`, `modifier_list`, `[PROG-060]`, `[PROG-061]`), shown, never hidden. No Bevy |
-| `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs`, `List`, `Grid`, `Bar`, `Card`, `Modal`, `Toast`, `Portrait`, `TextField`, and the gallery page |
+| `hub` | The hub's frame: a tab row (`1–6`, `Tab`) over the body the tab's screen fills. `HubTab`, and `SheetHero` for whose sheet |
+| `sheet` | The hero sheet, the Heroes tab: a hero picker, the `StatBlock` table, traits and lifetime stats, the slot grid with Unequip, what the bank holds that the hero can wear with Equip and upgrade marks, the talent tiers with a button per option of a waiting one (`PickTalent`), the spec's abilities. A tooltip on each |
+| `sheet::model` | The sheet's rows with no Bevy. Who can wear a bank item is the sim's `ItemView.contributions`; a tier's options are content's for the spec (ADR-0047) |
+| `tooltips` | Spec 10 §3.8's builders, `item_tooltip`, `aura_tooltip`, `ability_tooltip`, and a trait's and a talent's, from views and content's display data to `TipLine`s (`[PRES-063]`). No Bevy beyond a colour |
+| `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs`, `List`, `Grid`, `Bar`, `Card`, `Modal`, `Toast`, `Tooltip`, `Portrait`, `TextField`, and the gallery page |
 | `script` | Steps that drive the app as a player would. Built-in ones are in `scripts/` |
 
 ## The toolkit
@@ -59,12 +63,16 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
 - **Portraits** ask the port for an `ImageHandle`, and `PortImages` is the seam from each renderer's
   registry to a Bevy image, which is the only code that knows both registries. `PortImage.crop` is applied there.
 - **Keyboard** (`[PRES-062]`): the arrows move the focus and `Enter` presses. `Tab` and `1–6` belong to
-  a `Tabs` row with `hotkeys`, except that inside a modal `Tab` moves the focus, which stays trapped. `Esc`
+  a `Tabs` row with `hotkeys`, except that inside a modal `Tab` moves the focus, which stays trapped, and a
+  focused `TextField` takes them as text. `Esc`
   answers the top modal `false`. A screen's root needs a `TabGroup` for its buttons to be reachable.
 - **`TextField`**, as Bevy 0.18 has no text input: focused like a button, it takes the characters typed
   (`KeyboardInput`'s text) up to its `max_chars`, and `Backspace`; a bar shows while it has the focus. It
   says `UiEvent::Edited`, and the screen reads its `TextValue`. No caret movement, selection or paste.
 - **`UiButton::picked()`** marks a button as the current pick, as a selected tab is.
+- **`Tooltip(lines)`** on any node shows its `TipLine`s beside it while it is hovered or has the focus, one
+  at a time, to the left where the window has no room and growing up in its lower half. It is placed after
+  layout, so it lands a frame after the anchor does. The lines come from `crate::tooltips`.
 - **`scroll_body()`** is a `panel_body` that scrolls, by the wheel too, when what it holds outgrows its room.
 
 `just gallery` saves every widget at 1280×720 and 2560×1440 at the slider's two ends, in `target/gallery/`,

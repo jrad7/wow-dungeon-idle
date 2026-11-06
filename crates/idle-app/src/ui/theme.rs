@@ -116,6 +116,10 @@ pub const DIAGNOSTICS_WIDTH: f32 = 380.0;
 pub const FIELD_WIDTH: f32 = 200.0;
 /// Hero creation's column of pickers, the preview to its right.
 pub const CREATION_WIDTH: f32 = 520.0;
+/// A tooltip's width, as the client's are about.
+pub const TOOLTIP_WIDTH: f32 = 280.0;
+/// The hero sheet's slot names, a column wide.
+pub const SHEET_LABEL_WIDTH: f32 = 96.0;
 
 /// What covers the scene as it moves to a fight and back, at `alpha`, and on a wipe.
 pub fn swirl(alpha: f32) -> Color {
@@ -142,6 +146,8 @@ pub const Z_OVERLAY: i32 = 90;
 pub const Z_MODAL: i32 = 100;
 /// Over a modal, as it has to work in every state (`[PRES-080]`).
 pub const Z_DIAGNOSTICS: i32 = 500;
+/// A tooltip, over whatever it explains, a modal included.
+pub const Z_TOOLTIP: i32 = 600;
 pub const Z_TOAST: i32 = 1000;
 
 /// `[PRES-061]` The settings slider's range.
@@ -241,6 +247,10 @@ fn rarity_quality(rarity: Rarity) -> Quality {
 
 /// A boon's downside, and anything else a choice says against itself (spec 10 §3.7).
 pub const DOWNSIDE: Color = rgb8(0xFF, 0x4D, 0x4D);
+/// A tooltip's stat bonus and effect text, the client's green.
+pub const UPSIDE: Color = rgb8(0x1E, 0xFF, 0x00);
+/// A sell price.
+pub const TEXT_MONEY: Color = rgb8(0xFF, 0xD1, 0x00);
 
 /// A boon's name by its category (spec 10 §3.7). `[PRES-061]` The card says the category in words too.
 pub fn boon_colour(category: BoonCategory) -> Color {

@@ -16,8 +16,8 @@ use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
     Bar, BarFill, ClientFont, Disabled, Modal, ModalAnswer, ModalSpec, ModalStack, PanelClose,
-    Portrait, ScrollArea, ShowToast, TabButton, Tabs, Toast, UiButton, UiEvent, UiFonts, modal,
-    theme,
+    Portrait, ScrollArea, ShowToast, TabButton, Tabs, Toast, Tooltip, TooltipPanel, UiButton,
+    UiEvent, UiFonts, modal, text_field, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -665,4 +665,85 @@ fn text_is_in_the_bundled_font() {
         .filter(|(font, _)| font.font != body)
         .count();
     assert_eq!(elsewhere, 0);
+}
+
+/// The tooltip panel on screen: its anchor, its words, and its bounds.
+fn tooltip_panel(app: &mut App) -> Option<(Entity, Vec<String>, (Vec2, Vec2))> {
+    let world = app.world_mut();
+    let mut panels = world.query::<(&TooltipPanel, &Children, &ComputedNode, &UiGlobalTransform)>();
+    let (panel, children, node, at) = panels.iter(world).next()?;
+    let (anchor, edges) = (panel.anchor, bounds(node, at));
+    let children: Vec<Entity> = children.iter().collect();
+    let mut texts = world.query::<&Text>();
+    let words = children
+        .into_iter()
+        .filter_map(|c| texts.get(world, c).ok().map(|t| t.0.clone()))
+        .collect();
+    Some((anchor, words, edges))
+}
+
+// [PRES-063] Spec 10 §3.8: a tooltip shows beside what the cursor is over, inside the window and clear
+// of its anchor, and goes when the cursor leaves.
+#[test]
+fn a_tooltip_follows_the_hover() {
+    for (width, height, scale) in [(1280, 720, 1.0), (2560, 1440, 1.5)] {
+        let mut app = gallery(width, height, scale, false);
+        let world = app.world_mut();
+        let anchor = world
+            .query_filtered::<Entity, With<Tooltip>>()
+            .single(world)
+            .expect("the gallery's tooltip");
+        assert!(tooltip_panel(&mut app).is_none());
+        let at = centre_of(&mut app, anchor);
+        point_at(&mut app, at);
+        settle(&mut app);
+        let (whose, words, (low, high)) = tooltip_panel(&mut app).expect("a tooltip");
+        assert_eq!(whose, anchor);
+        assert_eq!(words[0], "Gallery Blade");
+        assert_eq!(words.len(), 6);
+        let screen = Vec2::new(width as f32, height as f32);
+        assert!(low.x >= -EPSILON && low.y >= -EPSILON, "{low}");
+        assert!(
+            high.x <= screen.x + EPSILON && high.y <= screen.y + EPSILON,
+            "{high}"
+        );
+        let world = app.world();
+        let (node, place) = (
+            world.get::<ComputedNode>(anchor).expect("a node"),
+            world.get::<UiGlobalTransform>(anchor).expect("a node"),
+        );
+        let (anchor_low, anchor_high) = bounds(node, place);
+        assert!(
+            low.x >= anchor_high.x - EPSILON || high.x <= anchor_low.x + EPSILON,
+            "beside, not over: {low}..{high} against {anchor_low}..{anchor_high}"
+        );
+        point_at(&mut app, Vec2::new(screen.x - 2.0, screen.y - 2.0));
+        settle(&mut app);
+        assert!(tooltip_panel(&mut app).is_none(), "gone with the hover");
+    }
+}
+
+// [PRES-062] A `3` typed into a text field is a letter of it, not a tab.
+#[test]
+fn digits_typed_into_a_field_pick_no_tab() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let fonts = app.world().resource::<UiFonts>().clone();
+    let field = app.world_mut().spawn(text_field(&fonts, "", 10)).id();
+    settle(&mut app);
+    app.world_mut().resource_mut::<InputFocus>().0 = Some(field);
+    key(&mut app, KeyCode::Digit3);
+    assert!(
+        !events(&app)
+            .iter()
+            .any(|event| matches!(event, UiEvent::TabChosen { .. })),
+        "{:?}",
+        events(&app)
+    );
+    app.world_mut().resource_mut::<InputFocus>().0 = None;
+    key(&mut app, KeyCode::Digit3);
+    assert!(
+        events(&app)
+            .iter()
+            .any(|event| matches!(event, UiEvent::TabChosen { index: 2, .. }))
+    );
 }
