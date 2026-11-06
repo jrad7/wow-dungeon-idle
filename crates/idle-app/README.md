@@ -248,19 +248,43 @@ cargo test -p idle-app                # the same, plus what the scripts cannot s
 ```
 
 Flags: `--content DIR` (`IDLE_CONTENT`), `--data DIR` (`IDLE_DATA`), `--renderer stub|wenilla`
-(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|FILE`, `--ticker FILE`, `--headless`.
+(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|FILE`, `--ticker FILE`, `--check SECS`,
+`--headless`.
+
+**On wenilla** (task 4.4.1): `just dev --renderer wenilla` builds the engine in, under `--profile wenilla`,
+and on WSL draws on llvmpipe through WSLg. `just dev-win ...` is the same game as a Windows build started
+from WSL, which reaches the real GPU, by `just spike-win`'s route (`crates/idle-render-wenilla/WENILLA.md`);
+a path given to it must be a Windows one (`wslpath -w`).
+
+```
+just dev-win                                  # the game on the RTX 4080, until the window is closed
+just dev-win --script check --check 1800      # the gate: RFC, WC and Deadmines at 4x, then exits
+```
+
+**`--check SECS`** (`src/check.rs`) is the fault gate, as the spike's is. Every error a system returns,
+the engine's included, is kept and named; every 5 s a `check:` line gives the state, the renderer's models,
+effects and failed assets and, on wenilla, frame times from the adapter's `FrameStatsPlugin`. It ends when
+the app exits or after `SECS`, and exits with an error for any fault, any failed asset, a script that
+failed, or a script still running at `SECS`. The summary's last line ends `ok` or `FAILED`.
+
+**`--script check`** (`scripts/check.json`) makes a hero, sets 4x, and runs Ragefire Chasm, Wailing
+Caverns and the Deadmines in turn, answering every choice with its first option, on real time. Each
+dungeon unlocks the next, so seed 1 is one where all three clear; `tests/check.rs` runs it on the stub,
+fast-forwarded, and holds it to three summaries.
 
 **Features:** `renderer-stub` is on by default and names what is always built, since the stub is also
 the fallback (`[ARCH-031]`, `[PRES-014]`). `renderer-wenilla` adds the engine, and `just check-wenilla`
 is what builds it, so `just check` stays free of it (Phase 3 D3). With it, wenilla is the default
-unless `--headless` or `--renderer stub`. Asking for wenilla in a build without it is a `FatalError`.
+unless `--headless` or `--renderer stub`, or the GPU probe (`idle_render_wenilla::gpu_probe`, natively)
+finds no adapter, which falls back to the stub and logs why. Asking for wenilla in a build without it, or
+with no adapter, is a `FatalError` that says which. A software adapter such as llvmpipe passes the probe.
+In a page the boot page's WebGPU check stands in for the probe (task 4.4.2).
 
 ## Not yet
 
 - Settings' way to the diagnostics panel: task 4.5.6 sends `ToggleDiagnostics`.
 - The browser: `?stub=1` is read, but a page has no way to get content until task 4.4.2, so it stops
   in `FatalError`.
-- The GPU probe in `[PRES-014]`'s default: task 4.4.1.
 - `OfflineReport` is a placeholder that a script can enter, and it simulates nothing: task 4.6.4.
   `Continue` reuses the save in memory until task 4.6.1.
 - A person cannot drive the screens outside a run: they are still lines of text until section 4.5.

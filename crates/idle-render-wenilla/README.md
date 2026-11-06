@@ -28,7 +28,12 @@ client files from `/data` on the page's origin, and binds the canvas `#idle`. Se
 
 `FrameStatsPlugin` adds the frame timing that the example logs (`FrameSample`, `FrameWindow`, `Spread`,
 `gpu_spans`, task 3.2.7). It is outside the port and nothing plays differently because of it. The
-numbers are in [`WENILLA.md`](WENILLA.md), "Frame times".
+numbers are in [`WENILLA.md`](WENILLA.md), "Frame times". `idle-app --check` adds it too (task 4.4.1).
+
+`gpu_probe()`, native only, asks wgpu for an adapter the way Bevy's default `WgpuSettings` would (every
+backend unless `WGPU_BACKEND`, high performance, no surface), since Bevy panics when it finds none. It
+gives `"name (backend, device type)"` or why not, and `idle-app` reads it for `[PRES-014]`'s default.
+`wgpu` is a direct dependency for it with no features of its own, so the graph Bevy builds is unchanged.
 
 ## What the port does so far
 

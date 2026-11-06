@@ -3476,6 +3476,7 @@ dependencies = [
  "idle-render",
  "serde_json",
  "web-sys",
+ "wgpu",
 ]
 
 [[package]]

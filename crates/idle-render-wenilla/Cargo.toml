@@ -17,6 +17,9 @@ benilla-units.workspace = true
 benilla-world.workspace = true
 bevy.workspace = true
 idle-render.workspace = true
+# The GPU probe (`src/probe.rs`): the wgpu Bevy already builds, with no features of our own, so nothing
+# in the graph changes.
+wgpu = { version = "27", default-features = false }
 
 [dev-dependencies]
 idle-render = { workspace = true, features = ["spike-scene"] }

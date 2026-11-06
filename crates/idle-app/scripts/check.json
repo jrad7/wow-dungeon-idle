@@ -1,0 +1,52 @@
+{
+  "seed": 1,
+  "answer_choices": true,
+  "frame_limit": 400000,
+  "steps": [
+    { "await": "main_menu" },
+    "new_game",
+    { "await": "hero_creation" },
+    {
+      "command": {
+        "CreateHero": {
+          "name": "Check",
+          "race": "race:orc",
+          "class": "class:warrior",
+          "spec": "spec:warrior.protection",
+          "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+        }
+      }
+    },
+    { "await": "hub" },
+    { "command": { "SetSpeed": { "speed": "x4" } } },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:wailing_caverns", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:deadmines", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    { "expect_dispatched": ["RunStarted", "WalkProgress", "CombatStarted", "AbilityUsed", "AuraApplied", "Damage", "Heal", "UnitDied", "CombatEnded", "RunFinished"] },
+    "exit"
+  ]
+}

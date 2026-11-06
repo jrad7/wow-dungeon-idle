@@ -279,9 +279,18 @@ size:
     @wc -c {{web_dist}}/spike_bg.wasm {{web_dist}}/spike.js
     @echo "spike_bg.wasm, gzip -6: $(gzip -6 -c {{web_dist}}/spike_bg.wasm | wc -c)"
 
-# The game in a window. On the stub unless built with renderer-wenilla: flags in crates/idle-app/README.md.
+# The game in a window, on the stub; `--renderer wenilla` builds the engine in (`--profile wenilla`,
+# llvmpipe on WSL) and reads the client from IDLE_DATA or `--data`. Flags: crates/idle-app/README.md.
 dev *args:
-    XDG_RUNTIME_DIR="$({{xdg_runtime}})" cargo run -p idle-app -- --content content/base {{args}}
+    if [[ " {{args}} " == *" --renderer wenilla "* ]]; then engine="--profile wenilla --features renderer-wenilla"; else engine=""; fi; \
+      IDLE_DATA="${IDLE_DATA:-{{client_data}}}" XDG_RUNTIME_DIR="$({{xdg_runtime}})" cargo run $engine -p idle-app -- --content content/base {{args}}
+
+# The game on wenilla as a Windows build started from WSL: the real GPU, and no WSLg, as `spike-win`.
+# A path in `--data`, `--script FILE` or `--ticker` must be a Windows one (`wslpath -w`); IDLE_DATA
+# and the content pack are translated for you. Task 4.4.1's gate: `just dev-win --script check --check 1800`.
+dev-win *args:
+    PATH="$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH" cargo xwin build --target x86_64-pc-windows-msvc --profile wenilla -p idle-app --features renderer-wenilla
+    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" IDLE_CONTENT="$(realpath content/base)" WSLENV="IDLE_DATA/p:IDLE_CONTENT/p:$WSLENV" target/x86_64-pc-windows-msvc/wenilla/idle-app.exe --renderer wenilla {{args}}
 
 # [PRES-061] Every widget, at both sizes and both ends of the UI scale. No window: an adapter is
 # enough, llvmpipe on WSL. Saved under target/gallery/.

@@ -34,13 +34,16 @@ pub enum ConfigError {
     BadRenderer(String),
     #[error("--seed takes an unsigned integer, not {0}")]
     BadSeed(String),
+    #[error("--check takes whole seconds, not {0}")]
+    BadCheck(String),
     #[error("--headless has no window, so it runs on the stub, not on wenilla")]
     HeadlessWenilla,
 }
 
 /// The flags, for an error message.
 pub const USAGE: &str = "usage: idle-app [--content DIR] [--data DIR] [--renderer stub|wenilla] \
-                         [--seed N] [--script smoke|fatal|FILE] [--ticker FILE] [--headless]";
+                         [--seed N] [--script NAME|FILE] [--ticker FILE] [--check SECS] \
+                         [--headless]";
 
 /// How this process was asked to run.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
@@ -59,6 +62,8 @@ pub struct AppConfig {
     pub ticker: Option<PathBuf>,
     /// No window and no GPU backend (`[PRES-110]`).
     pub headless: bool,
+    /// `--check SECS`: the fault gate (`crate::check`).
+    pub check: Option<u32>,
 }
 
 impl AppConfig {
@@ -83,7 +88,13 @@ impl AppConfig {
             }
             if !matches!(
                 flag.as_str(),
-                "--content" | "--data" | "--renderer" | "--seed" | "--script" | "--ticker"
+                "--content"
+                    | "--data"
+                    | "--renderer"
+                    | "--seed"
+                    | "--script"
+                    | "--ticker"
+                    | "--check"
             ) {
                 return Err(ConfigError::UnknownFlag(flag));
             }
@@ -98,6 +109,10 @@ impl AppConfig {
                 "--seed" => {
                     let seed = value.parse().map_err(|_| ConfigError::BadSeed(value))?;
                     config.seed = Some(seed);
+                }
+                "--check" => {
+                    let secs = value.parse().map_err(|_| ConfigError::BadCheck(value))?;
+                    config.check = Some(secs);
                 }
                 _ => config.script = Some(value),
             }
@@ -137,17 +152,51 @@ impl AppConfig {
     }
 
     /// The renderer to start, and why it is not the one asked for when it cannot be
-    /// (`[PRES-014]`, `[ARCH-031]`). The GPU probe joins the default in task 4.4.1.
+    /// (`[PRES-014]`, `[ARCH-031]`). Natively the GPU is probed before wenilla is started, since Bevy
+    /// panics on finding none; in a page the boot page has already asked (task 4.4.2).
     pub fn pick_renderer(&self) -> (RendererChoice, Option<String>) {
-        let wenilla_built = cfg!(feature = "renderer-wenilla");
-        match self.renderer {
-            Some(RendererChoice::Wenilla) if !wenilla_built => (
+        #[cfg(all(feature = "renderer-wenilla", not(target_arch = "wasm32")))]
+        let probe = idle_render_wenilla::gpu_probe;
+        #[cfg(not(all(feature = "renderer-wenilla", not(target_arch = "wasm32"))))]
+        let probe = || Ok("not probed".to_owned());
+        self.pick_renderer_with(cfg!(feature = "renderer-wenilla"), probe)
+    }
+
+    /// [`Self::pick_renderer`] with what was built and the probe given, so a test can try each case.
+    /// The probe runs only when wenilla would be picked. A failed probe for the default is a fall back
+    /// to the stub, logged; for a renderer asked for, it is a refusal, which ends in `FatalError`.
+    pub fn pick_renderer_with(
+        &self,
+        wenilla_built: bool,
+        probe: impl FnOnce() -> Result<String, String>,
+    ) -> (RendererChoice, Option<String>) {
+        let asked = match self.renderer {
+            Some(RendererChoice::Wenilla) if !wenilla_built => {
+                return (
+                    RendererChoice::Stub,
+                    Some(
+                        "this build has no wenilla renderer (feature renderer-wenilla)".to_owned(),
+                    ),
+                );
+            }
+            Some(RendererChoice::Stub) => return (RendererChoice::Stub, None),
+            Some(RendererChoice::Wenilla) => true,
+            None if wenilla_built && !self.headless => false,
+            None => return (RendererChoice::Stub, None),
+        };
+        match probe() {
+            Ok(adapter) => {
+                bevy::log::info!("GPU probe: {adapter}");
+                (RendererChoice::Wenilla, None)
+            }
+            Err(why) if asked => (
                 RendererChoice::Stub,
-                Some("this build has no wenilla renderer (feature renderer-wenilla)".to_owned()),
+                Some(format!("wenilla was asked for, but {why}")),
             ),
-            Some(choice) => (choice, None),
-            None if wenilla_built && !self.headless => (RendererChoice::Wenilla, None),
-            None => (RendererChoice::Stub, None),
+            Err(why) => {
+                bevy::log::warn!("GPU probe: {why}; drawing on the stub");
+                (RendererChoice::Stub, None)
+            }
         }
     }
 }
@@ -235,6 +284,69 @@ mod tests {
         assert_eq!(
             AppConfig::default().pick_renderer(),
             (RendererChoice::Stub, None)
+        );
+    }
+
+    // [PRES-014] The default is wenilla only when it is built and the GPU probe passes; a renderer
+    // asked for and not startable is a refusal; the probe runs only when wenilla would start.
+    #[test]
+    fn the_gpu_probe_decides_the_default() {
+        let found = || Ok("RTX (Vulkan, DiscreteGpu)".to_owned());
+        let none = || Err("no GPU adapter".to_owned());
+        let never = || -> Result<String, String> { panic!("probed for nothing") };
+        let default = AppConfig::default();
+        let wenilla = AppConfig {
+            renderer: Some(RendererChoice::Wenilla),
+            ..AppConfig::default()
+        };
+        let stub = AppConfig {
+            renderer: Some(RendererChoice::Stub),
+            ..AppConfig::default()
+        };
+        assert_eq!(
+            default.pick_renderer_with(true, found),
+            (RendererChoice::Wenilla, None)
+        );
+        assert_eq!(
+            default.pick_renderer_with(true, none),
+            (RendererChoice::Stub, None)
+        );
+        assert_eq!(
+            default.pick_renderer_with(false, never),
+            (RendererChoice::Stub, None)
+        );
+        assert_eq!(
+            wenilla.pick_renderer_with(true, found),
+            (RendererChoice::Wenilla, None)
+        );
+        let (choice, refused) = wenilla.pick_renderer_with(true, none);
+        assert_eq!(choice, RendererChoice::Stub);
+        assert!(refused.is_some_and(|why| why.contains("no GPU adapter")));
+        let (choice, refused) = wenilla.pick_renderer_with(false, never);
+        assert_eq!(choice, RendererChoice::Stub);
+        assert!(refused.is_some());
+        assert_eq!(
+            stub.pick_renderer_with(true, never),
+            (RendererChoice::Stub, None)
+        );
+        let headless = AppConfig {
+            headless: true,
+            ..AppConfig::default()
+        };
+        assert_eq!(
+            headless.pick_renderer_with(true, never),
+            (RendererChoice::Stub, None)
+        );
+    }
+
+    // [PRES-014] `--check` takes whole seconds.
+    #[test]
+    fn the_check_flag_takes_seconds() {
+        let config = AppConfig::from_args(args(&["--check", "90"]), |_| None).expect("parses");
+        assert_eq!(config.check, Some(90));
+        assert_eq!(
+            AppConfig::from_args(args(&["--check", "1.5"]), |_| None),
+            Err(ConfigError::BadCheck("1.5".to_owned()))
         );
     }
 

@@ -36,6 +36,7 @@
 //! refuse a call to it. `tests/sim_fence.rs` refuses it in this crate's source, and [`Session`]
 //! keeps the `Game` private besides.
 
+pub mod check;
 pub mod choice_ui;
 pub mod clipboard;
 pub mod config;
@@ -87,6 +88,9 @@ pub fn install_renderer(app: &mut App, config: &AppConfig) -> (Box<dyn Renderer>
     #[cfg(feature = "renderer-wenilla")]
     if choice == RendererChoice::Wenilla {
         let renderer = idle_render_wenilla::install(app, config.data.clone(), window());
+        if config.check.is_some() {
+            app.add_plugins(idle_render_wenilla::FrameStatsPlugin);
+        }
         // Spec 10 §3.8: Friz Quadrata when there is a client to read it from.
         if let Some(font) = idle_render_wenilla::client_font(app.world().resource::<AssetServer>())
         {
@@ -119,6 +123,10 @@ pub fn install_renderer(app: &mut App, config: &AppConfig) -> (Box<dyn Renderer>
 /// a renderer that was not built (spec 10 §3.2).
 pub fn build(mut config: AppConfig) -> App {
     let mut app = App::new();
+    if config.check.is_some() {
+        // Before any plugin, so the engine's systems report to it as well.
+        app.set_error_handler(check::record_fault);
+    }
     let (renderer, refused) = install_renderer(&mut app, &config);
 
     let mut problem = refused;
@@ -144,6 +152,12 @@ pub fn build(mut config: AppConfig) -> App {
     app.insert_resource(ticker);
     if let Some(reason) = problem {
         app.insert_resource(FatalReason(reason));
+    }
+    if let Some(secs) = config.check {
+        app.add_plugins(check::CheckPlugin {
+            secs,
+            scripted: script.is_some(),
+        });
     }
     app.add_plugins(GamePlugin {
         config,
