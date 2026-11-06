@@ -44,6 +44,7 @@ pub mod config;
 pub mod diagnostics;
 pub mod hud;
 pub mod page;
+pub mod perf;
 pub mod player;
 pub mod render;
 pub mod scene;
@@ -76,10 +77,12 @@ use script::{Script, ScriptRunner};
 pub use session::{Content, Session};
 pub use states::{AppState, RunState, Stage, StateTrace};
 
-/// The app's window, on either renderer. In a page, the canvas `web/boot.js` makes (spec 10 §3.11).
-fn window() -> Window {
+/// The app's window, on either renderer, at `--window`'s size if given. In a page, the canvas
+/// `web/boot.js` makes (spec 10 §3.11), which fits the page.
+fn window(size: Option<(u32, u32)>) -> Window {
     Window {
         title: "WoW Dungeon Idle".to_owned(),
+        resolution: size.map_or_else(default, |(width, height)| (width, height).into()),
         #[cfg(target_arch = "wasm32")]
         canvas: Some("#idle".to_owned()),
         #[cfg(target_arch = "wasm32")]
@@ -96,7 +99,8 @@ pub fn install_renderer(app: &mut App, config: &AppConfig) -> (Box<dyn Renderer>
     let (choice, refused) = config.pick_renderer();
     #[cfg(feature = "renderer-wenilla")]
     if choice == RendererChoice::Wenilla {
-        let renderer = idle_render_wenilla::install(app, config.data.clone(), window());
+        let renderer =
+            idle_render_wenilla::install(app, config.data.clone(), window(config.window));
         if config.check.is_some() {
             app.add_plugins(idle_render_wenilla::FrameStatsPlugin);
         }
@@ -120,7 +124,7 @@ pub fn install_renderer(app: &mut App, config: &AppConfig) -> (Box<dyn Renderer>
         ));
     } else {
         app.add_plugins(DefaultPlugins.set(WindowPlugin {
-            primary_window: Some(window()),
+            primary_window: Some(window(config.window)),
             ..default()
         }));
     }

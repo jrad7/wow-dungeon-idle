@@ -137,6 +137,7 @@ pub(crate) fn start_walk(
     session: Res<Session>,
     content: Res<Content>,
     paths: Res<DungeonPaths>,
+    config: Res<crate::AppConfig>,
     mut renderer: ResMut<ActiveRenderer>,
     mut current: ResMut<CurrentWalk>,
     mut fight: ResMut<CurrentFight>,
@@ -170,6 +171,7 @@ pub(crate) fn start_walk(
     let mut walk = WalkScene::start(path, spans, &run.party, start, renderer);
     let arenas = file.map_or_else(Vec::new, |file| file.arena_overrides.clone());
     fight.0 = FightScene::new(Weapons::of(&content.0), Visuals::of(&content.0), arenas);
+    fight.0.set_extra_models(config.extra_models);
     // A save that loads into a fight gets no `CombatStarted` (spec 10 §3.6).
     if let Some(view) = &snapshot.combat {
         fight.0.load(view, &mut walk, &content.0, renderer);

@@ -250,9 +250,10 @@ cargo test -p idle-app                # the same, plus what the scripts cannot s
 ```
 
 Flags: `--content DIR` (`IDLE_CONTENT`), `--data DIR` (`IDLE_DATA`), `--renderer stub|wenilla`
-(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|FILE`, `--ticker FILE`, `--check SECS`,
+(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|perf|FILE`, `--ticker FILE`, `--check SECS`,
 `--shot DIR` with `--shot-every SECS` (the window as `DIR/shot-NNN.png`, every 30 s by default; Bevy's
-screenshot of its own surface, so nothing else on the screen; not with `--headless`), `--headless`.
+screenshot of its own surface, so nothing else on the screen; not with `--headless`), `--headless`,
+`--window WxH` (the native window's size, as `2560x1440`), `--extra-models N` (below).
 
 **On wenilla** (task 4.4.1): `just dev --renderer wenilla` builds the engine in, under `--profile wenilla`,
 and on WSL draws on llvmpipe through WSLg. `just dev-win ...` is the same game as a Windows build started
@@ -269,6 +270,19 @@ the engine's included, is kept and named; every 5 s a `check:` line gives the st
 effects and failed assets and, on wenilla, frame times from the adapter's `FrameStatsPlugin`. It ends when
 the app exits or after `SECS`, and exits with an error for any fault, any failed asset, a script that
 failed, or a script still running at `SECS`. The summary's last line ends `ok` or `FAILED`.
+
+Each line also splits the frame's CPU time (`src/perf.rs`, task 4.4.3): `sim` is the sim's ticks,
+timed inside `Session::tick`; `player` the rest of our `Update`, from `advance_sim` to the end of its
+chain (dispatch, the scenes and their renderer calls, the HUD, the ticker); `ui` Bevy's UI layout and
+text in `PostUpdate`. On wenilla the adapter's `render` and `main` stand beside them, so the engine's own
+systems are `main` less the three. The summary repeats it for the whole run and for each phase, the
+speed and the run's state (`X1 Combat`, `X4 Walk`, `Hub`, ...), and logs when the first screen came up
+and the window's size in physical pixels.
+
+**`--script perf`** (`scripts/perf.json`) runs Ragefire Chasm at 1x and again at 4x, for spec 10
+§3.12's measurement. **`--extra-models N`** stands N copies of a fight's first enemy a rank behind its
+back row, from the swirl to the fight's end: no v1 pack has more than 3 creatures, so 3 of them make
+§3.12's 11 models. They only stand, and nothing but the renderer knows of them.
 
 **`--script check`** (`scripts/check.json`) makes a hero, sets 4x, and runs Ragefire Chasm, Wailing
 Caverns and the Deadmines in turn, answering every choice with its first option, on real time. Each
@@ -296,7 +310,8 @@ just size                    # what each built page weighs
 `web/boot.js` checks for WebGPU, drives the bar from the wasm's download, and reads `config.json` beside
 the page (`dataRoot`, `renderer`, `contentRoot`), with the query string laid over it. The game gets them
 as one query string (`AppConfig::from_query`): `?stub=1`, `?renderer=stub|wenilla`, `?content=URL`,
-`?data=URL`, `?seed=N`, `?script=NAME` (a built-in one: a page has no files), `?check=SECS`. The only data
+`?data=URL`, `?seed=N`, `?script=NAME` (a built-in one: a page has no files), `?check=SECS`,
+`?extra-models=N`. The only data
 root a page can have is `/data`, as the engine fetches every client file from `{origin}/data` whatever it
 is told, so the page is served at the root and another `dataRoot` is refused rather than ignored.
 

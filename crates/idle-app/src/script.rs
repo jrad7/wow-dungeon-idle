@@ -23,6 +23,9 @@ pub const FATAL: &str = include_str!("../scripts/fatal.json");
 /// `scripts/check.json`: a run of each v1 dungeon in turn, at 4x in real time, for `--check` on a real
 /// renderer (task 4.4.1). Each dungeon unlocks the next, so its seed is one where all three clear.
 pub const CHECK: &str = include_str!("../scripts/check.json");
+/// `scripts/perf.json`: Ragefire Chasm at 1x and again at 4x, in real time, for spec 10 §3.12's
+/// measurement (task 4.4.3). With `--check`, its phases read apart by speed.
+pub const PERF: &str = include_str!("../scripts/perf.json");
 
 /// What a script says to do next.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -94,12 +97,13 @@ pub enum ScriptError {
 }
 
 impl Script {
-    /// `smoke`, `fatal`, `check`, or a path.
+    /// `smoke`, `fatal`, `check`, `perf`, or a path.
     pub fn named(name: &str) -> Result<Self, ScriptError> {
         let text = match name {
             "smoke" => SMOKE.to_owned(),
             "fatal" => FATAL.to_owned(),
             "check" => CHECK.to_owned(),
+            "perf" => PERF.to_owned(),
             path => std::fs::read_to_string(path).map_err(|source| ScriptError::Read {
                 path: path.to_owned(),
                 source,
@@ -321,6 +325,7 @@ mod tests {
         assert!(Script::named("smoke").is_ok());
         assert!(Script::named("fatal").is_ok());
         assert!(Script::named("check").is_ok());
+        assert!(Script::named("perf").is_ok());
         let typo = r#"{ "steps": [{ "awiat": "hub" }], "frame_limit": 1 }"#;
         assert!(serde_json::from_str::<Script>(typo).is_err());
     }

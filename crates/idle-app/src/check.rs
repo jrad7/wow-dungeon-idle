@@ -4,23 +4,30 @@
 //! - Every error a system returns is a **fault**, kept and named, where Bevy would only log it: an
 //!   engine system that wanted a resource only a game supplies, or one of ours.
 //! - Every few seconds a `check:` line says where the app is, the renderer's models, effects and
-//!   failed assets, and on wenilla the frame times (`FrameStatsPlugin`, an adapter item).
+//!   failed assets, and on wenilla the frame times (`FrameStatsPlugin`, an adapter item), then on
+//!   either renderer the frame's CPU split between sim, player and UI (`crate::perf`, task 4.4.3).
+//! - At the end the same for the whole run and for each phase (the speed and the run's state), and
+//!   natively when the first screen came up.
 //! - The check ends when the app exits, a script's own `exit` included, or after `SECS`. With a script
 //!   running, reaching `SECS` first is a failure, since the script has not shown what it set out to.
 //! - At the end a summary, and the exit code fails the run for any fault or any failed asset.
 //!
 //! Nothing here reaches the sim or the port's answers (`[ARCH-040]`): it reads and reports.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Mutex, PoisonError};
 
 use bevy::ecs::error::{BevyError, ErrorContext};
 use bevy::prelude::*;
 use bevy::time::Real;
+use bevy::window::PrimaryWindow;
+use idle_sim::state::Speed;
 
 use crate::page::{say, say_err};
+use crate::perf::{self, CpuSample, CpuSplitPlugin, CpuWindow};
 use crate::render::{ActiveRenderer, AssetFailures};
-use crate::states::AppState;
+use crate::session::Session;
+use crate::states::{AppState, RunState};
 
 /// Seconds between `check:` lines.
 const LINE_EVERY: f32 = 5.0;
@@ -79,43 +86,59 @@ impl Check {
     }
 }
 
-/// The frame times, on wenilla: the whole run, and the stretch since the last line.
+/// One stretch's numbers: on wenilla the adapter's frame times, and on either renderer the CPU split
+/// (`crate::perf`).
+#[derive(Clone, Debug, Default)]
+struct Stretch {
+    #[cfg(feature = "renderer-wenilla")]
+    frames: idle_render_wenilla::FrameWindow,
+    cpu: CpuWindow,
+}
+
+impl Stretch {
+    fn line(&self) -> String {
+        #[cfg(feature = "renderer-wenilla")]
+        let frames = self.frames.line();
+        #[cfg(not(feature = "renderer-wenilla"))]
+        let frames = "no frame stats (wenilla only)".to_owned();
+        format!("{frames}, {}", self.cpu.line())
+    }
+}
+
+/// The whole run, the stretch since the last line, and each phase: the speed and the run's state, or
+/// the app's state outside a run, so a fight at 1x and one at 4x read apart (spec 10 §3.12).
 #[derive(Resource, Default)]
 pub struct CheckFrames {
-    #[cfg(feature = "renderer-wenilla")]
-    run: idle_render_wenilla::FrameWindow,
-    #[cfg(feature = "renderer-wenilla")]
-    stretch: idle_render_wenilla::FrameWindow,
+    run: Stretch,
+    stretch: Stretch,
+    phases: BTreeMap<String, Stretch>,
+    /// When the app first left `Boot`, in seconds of real time from its start.
+    first_screen: Option<f32>,
 }
 
 impl CheckFrames {
-    #[cfg(feature = "renderer-wenilla")]
-    fn line(window: &idle_render_wenilla::FrameWindow) -> String {
-        window.line()
-    }
-
     fn stretch_line(&mut self) -> String {
-        #[cfg(feature = "renderer-wenilla")]
-        {
-            let line = Self::line(&self.stretch);
-            self.stretch = idle_render_wenilla::FrameWindow::default();
-            line
-        }
-        #[cfg(not(feature = "renderer-wenilla"))]
-        {
-            "no frame stats (wenilla only)".to_owned()
-        }
+        std::mem::take(&mut self.stretch).line()
     }
 
     fn run_line(&self) -> String {
-        #[cfg(feature = "renderer-wenilla")]
-        {
-            Self::line(&self.run)
-        }
-        #[cfg(not(feature = "renderer-wenilla"))]
-        {
-            "no frame stats (wenilla only)".to_owned()
-        }
+        self.run.line()
+    }
+
+    /// The phases seen, in order of their names, with each one's CPU split.
+    pub fn phases(&self) -> impl Iterator<Item = (&str, &CpuWindow)> {
+        self.phases
+            .iter()
+            .map(|(phase, window)| (phase.as_str(), &window.cpu))
+    }
+}
+
+/// The phase a frame belongs to.
+fn phase_of(app: AppState, run: Option<RunState>, speed: Option<Speed>) -> String {
+    match (app, run, speed) {
+        (AppState::Run, Some(run), Some(speed)) => format!("{speed:?} {run:?}"),
+        (AppState::Run, Some(run), None) => format!("{run:?}"),
+        _ => format!("{app:?}"),
     }
 }
 
@@ -127,24 +150,73 @@ pub struct CheckPlugin {
 
 impl Plugin for CheckPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(Check::new(self.secs, self.scripted))
+        app.add_plugins(CpuSplitPlugin)
+            .insert_resource(Check::new(self.secs, self.scripted))
             .init_resource::<CheckFrames>()
             .add_systems(Update, watch)
-            .add_systems(Last, (report, fail_exit).chain());
-        #[cfg(feature = "renderer-wenilla")]
-        app.add_systems(
-            Last,
-            sample_frames
-                .run_if(resource_exists::<idle_render_wenilla::FrameSample>)
-                .before(report),
-        );
+            .add_systems(
+                Last,
+                (
+                    sample_frames.after(perf::sample),
+                    note_first_screen,
+                    (report, fail_exit).chain(),
+                )
+                    .chain(),
+            );
     }
 }
 
-#[cfg(feature = "renderer-wenilla")]
-fn sample_frames(sample: Res<idle_render_wenilla::FrameSample>, mut frames: ResMut<CheckFrames>) {
-    frames.run.push(&sample);
-    frames.stretch.push(&sample);
+/// The frame's CPU split, and on wenilla the adapter's sample, filed under the run, the stretch and the
+/// phase.
+fn sample_frames(
+    cpu: Res<CpuSample>,
+    #[cfg(feature = "renderer-wenilla")] wenilla: Option<Res<idle_render_wenilla::FrameSample>>,
+    app: Res<State<AppState>>,
+    run: Option<Res<State<RunState>>>,
+    session: Option<Res<Session>>,
+    mut frames: ResMut<CheckFrames>,
+) {
+    let phase = phase_of(
+        *app.get(),
+        run.map(|run| *run.get()),
+        session.map(|session| session.speed()),
+    );
+    let frames = &mut *frames;
+    let phase = frames.phases.entry(phase).or_default();
+    for window in [&mut frames.run, &mut frames.stretch, phase] {
+        window.cpu.push(&cpu);
+        #[cfg(feature = "renderer-wenilla")]
+        if let Some(sample) = &wenilla {
+            window.frames.push(sample);
+        }
+    }
+}
+
+/// Spec 10 §3.12's boot target, natively: the first screen past `Boot`. A page's own clock is
+/// `web/boot.js`'s `boot: scene up` line, which counts from the navigation.
+/// With it the window's size in physical pixels, which is what §3.12's 1440p counts.
+fn note_first_screen(
+    time: Res<Time<Real>>,
+    app: Res<State<AppState>>,
+    windows: Query<&Window, With<PrimaryWindow>>,
+    mut frames: ResMut<CheckFrames>,
+) {
+    if frames.first_screen.is_none() && *app.get() != AppState::Boot {
+        let secs = time.elapsed_secs();
+        frames.first_screen = Some(secs);
+        let size = windows.single().map_or_else(
+            |_| "no window".to_owned(),
+            |window| {
+                format!(
+                    "{}x{} physical at scale {}",
+                    window.physical_width(),
+                    window.physical_height(),
+                    window.scale_factor()
+                )
+            },
+        );
+        say!("check: first screen {:?} at {secs:.2}s, {size}", app.get());
+    }
 }
 
 fn renderer_line(renderer: Option<&ActiveRenderer>) -> String {
@@ -213,6 +285,9 @@ fn report(
         .as_deref()
         .map_or(0, |renderer| renderer.0.diagnostics().assets_failed);
     say!("check: the run, {}", frames.run_line());
+    for (phase, window) in &frames.phases {
+        say!("check: phase {phase}, {}", window.line());
+    }
     say!("check: at the end, {}", renderer_line(renderer.as_deref()));
     for path in &failures.recent {
         say!("check: asset failed {path}");

@@ -36,6 +36,10 @@ pub enum ConfigError {
     BadSeed(String),
     #[error("--check and --shot-every take whole seconds, not {0}")]
     BadCheck(String),
+    #[error("--extra-models takes a count from 0 to {max}, not {0}", max = MAX_EXTRA_MODELS)]
+    BadExtraModels(String),
+    #[error("--window takes WIDTHxHEIGHT, as 2560x1440, not {0}")]
+    BadWindow(String),
     #[error("--headless has no window, so it runs on the stub, not on wenilla")]
     HeadlessWenilla,
     #[error(
@@ -43,6 +47,28 @@ pub enum ConfigError {
          serve the page at the root with its files in data/"
     )]
     DataRoot(String),
+}
+
+/// The most stand-ins `--extra-models` adds to a fight.
+pub const MAX_EXTRA_MODELS: u8 = 16;
+
+/// A count of stand-ins, within [`MAX_EXTRA_MODELS`].
+fn extra_models(value: String) -> Result<u8, ConfigError> {
+    match value.parse::<u8>() {
+        Ok(count) if count <= MAX_EXTRA_MODELS => Ok(count),
+        _ => Err(ConfigError::BadExtraModels(value)),
+    }
+}
+
+/// `WIDTHxHEIGHT`, each above 0.
+fn window_size(value: String) -> Result<(u32, u32), ConfigError> {
+    let size = value
+        .split_once('x')
+        .and_then(|(w, h)| Some((w.parse::<u32>().ok()?, h.parse::<u32>().ok()?)));
+    match size {
+        Some((width, height)) if width > 0 && height > 0 => Ok((width, height)),
+        _ => Err(ConfigError::BadWindow(value)),
+    }
 }
 
 /// A page's content pack when none is named: `content/` beside the page.
@@ -111,6 +137,13 @@ pub struct AppConfig {
     pub shot: Option<PathBuf>,
     /// `--shot-every SECS`: how often, 30 by default.
     pub shot_every: Option<u32>,
+    /// `--extra-models N`: stand-ins behind the enemy line in every fight, so spec 10 §3.12's 11
+    /// models can be measured although no v1 pack has more than 3 creatures (task 4.4.3). They only
+    /// stand; nothing reads them but the renderer.
+    pub extra_models: u8,
+    /// `--window WxH`: the native window's size in logical pixels, as spec 10 §3.12's 1440p asks
+    /// (task 4.4.3). A page's canvas fits the page instead.
+    pub window: Option<(u32, u32)>,
 }
 
 impl AppConfig {
@@ -144,6 +177,8 @@ impl AppConfig {
                     | "--check"
                     | "--shot"
                     | "--shot-every"
+                    | "--extra-models"
+                    | "--window"
             ) {
                 return Err(ConfigError::UnknownFlag(flag));
             }
@@ -168,6 +203,8 @@ impl AppConfig {
                     let secs = value.parse().map_err(|_| ConfigError::BadCheck(value))?;
                     config.shot_every = Some(secs);
                 }
+                "--extra-models" => config.extra_models = extra_models(value)?,
+                "--window" => config.window = Some(window_size(value)?),
                 _ => config.script = Some(value),
             }
         }
@@ -180,7 +217,8 @@ impl AppConfig {
     /// From a page's settings as one query string (spec 10 §3.11, `[PRES-014]`). `web/boot.js` reads
     /// `config.json` (`dataRoot`, `renderer`, `contentRoot`) into `data`, `renderer` and `content`,
     /// and lays the page's own query string over it. The keys: `stub=1` (over any `renderer`),
-    /// `renderer=stub|wenilla`, `content=URL`, `data=URL`, `seed=N`, `script=NAME`, `check=SECS`.
+    /// `renderer=stub|wenilla`, `content=URL`, `data=URL`, `seed=N`, `script=NAME`, `check=SECS`,
+    /// `extra-models=N`.
     /// Any other key is the page's, and left alone. The content pack is at `content` beside the page
     /// unless one is named.
     pub fn from_query(query: &str) -> Result<Self, ConfigError> {
@@ -212,6 +250,7 @@ impl AppConfig {
                     let secs = value.parse().map_err(|_| ConfigError::BadCheck(value))?;
                     config.check = Some(secs);
                 }
+                "extra-models" => config.extra_models = extra_models(value)?,
                 _ => {}
             }
         }
@@ -318,6 +357,34 @@ mod tests {
         assert_eq!(config.renderer, Some(RendererChoice::Stub));
         assert_eq!(config.content, Some(PathBuf::from("x")));
         assert_eq!(config.data, Some(PathBuf::from("data-env")));
+    }
+
+    // [PRES-100] Task 4.4.3's stand-ins, from either platform, with a count out of range refused.
+    #[test]
+    fn extra_models_are_counted_and_bounded() {
+        let none = |_: &str| None;
+        let config = AppConfig::from_args(args(&["--extra-models", "3"]), none).expect("parses");
+        assert_eq!(config.extra_models, 3);
+        let plain = AppConfig::from_args(args(&[]), none).expect("parses");
+        assert_eq!(plain.extra_models, 0);
+        assert_eq!(
+            AppConfig::from_args(args(&["--extra-models", "17"]), none),
+            Err(ConfigError::BadExtraModels("17".to_owned()))
+        );
+        let sized = AppConfig::from_args(args(&["--window", "2560x1440"]), none).expect("parses");
+        assert_eq!(sized.window, Some((2560, 1440)));
+        for bad in ["2560", "0x1440", "wide"] {
+            assert_eq!(
+                AppConfig::from_args(args(&["--window", bad]), none),
+                Err(ConfigError::BadWindow(bad.to_owned()))
+            );
+        }
+        let page = AppConfig::from_query("?script=perf&extra-models=3").expect("parses");
+        assert_eq!(page.extra_models, 3);
+        assert_eq!(
+            AppConfig::from_query("extra-models=-1"),
+            Err(ConfigError::BadExtraModels("-1".to_owned()))
+        );
     }
 
     // [PRES-014]

@@ -106,6 +106,8 @@ struct Fight {
     auras: BTreeMap<(u32, String), FxHandle>,
     /// Spell visuals in flight or landing, and the game time each has left before the scene ends it.
     flights: Vec<(FxHandle, f32)>,
+    /// `--extra-models`' stand-ins (task 4.4.3): no unit's, so nothing but the renderer sees them.
+    extras: Vec<ModelHandle>,
 }
 
 /// The fight on screen, if any, and the swirl around it.
@@ -126,6 +128,8 @@ pub struct FightScene {
     cutins_allowed: bool,
     /// The cut-in on screen, and how long it has left.
     cutin_left: Option<f32>,
+    /// Stand-ins each fight adds behind the enemy line, for measuring (`--extra-models`, task 4.4.3).
+    extra_models: u8,
 }
 
 impl FightScene {
@@ -138,6 +142,12 @@ impl FightScene {
             cutins_allowed: true,
             ..Self::default()
         }
+    }
+
+    /// `--extra-models`: from the next fight staged, this many stand-ins behind the enemy line. They
+    /// copy the first enemy's look, only stand, and leave with the fight; no event reaches them.
+    pub const fn set_extra_models(&mut self, count: u8) {
+        self.extra_models = count;
     }
 
     pub const fn fighting(&self) -> bool {
@@ -532,6 +542,7 @@ impl FightScene {
                 },
             );
         }
+        let extras = self.stand_ins(cast, origin, yaw, renderer);
         self.defeat_clock = None;
         self.fight = Some(Fight {
             bodies,
@@ -539,8 +550,37 @@ impl FightScene {
             ended: false,
             auras: BTreeMap::new(),
             flights: Vec::new(),
+            extras,
         });
         self.begin_cover(Cover::Stage, at_once, walk, renderer);
+    }
+
+    /// `--extra-models`' row, a rank behind the enemy's back row, hidden until the swirl's middle as the
+    /// enemies are. None when the fight has no enemy to copy.
+    fn stand_ins(
+        &self,
+        cast: &[(&UnitSpawn, UnitStatus)],
+        origin: [f32; 3],
+        yaw: f32,
+        renderer: &mut dyn Renderer,
+    ) -> Vec<ModelHandle> {
+        let Some((first, _)) = cast.iter().find(|(unit, _)| unit.team == Team::Enemy) else {
+            return Vec::new();
+        };
+        let visual = unit_visual(&first.visual);
+        let count = usize::from(self.extra_models);
+        (0..count)
+            .map(|i| {
+                let pose = Pose {
+                    pos: offset(origin, yaw, 3.0 * ROW_OFFSET, across(i, count)),
+                    yaw: (yaw + PI).rem_euclid(TAU),
+                };
+                let model = renderer.spawn(&visual, &first.name, pose);
+                renderer.set_visible(model, false);
+                renderer.play_animation(model, AnimationId::STAND, true);
+                model
+            })
+            .collect()
     }
 
     /// `[PRES-043]`: this segment's arena, or with none, as on a stand-in path, where the party is, facing
@@ -570,6 +610,9 @@ impl FightScene {
                     }
                 }
             }
+        }
+        for model in &fight.extras {
+            renderer.set_visible(*model, true);
         }
         self.laid_out.clear();
         renderer.set_camera(fight.wide, 0.0);
@@ -808,6 +851,9 @@ impl FightScene {
                 if body.team == Team::Enemy {
                     renderer.despawn(body.model);
                 }
+            }
+            for model in fight.extras {
+                renderer.despawn(model);
             }
         }
     }
@@ -1600,6 +1646,46 @@ mod tests {
                 visible: true
             }]
         );
+    }
+
+    // [PRES-100] Task 4.4.3's stand-ins: §3.12's 11 models in a 3-creature fight, standing, shown with the
+    // enemies under the swirl and gone with them.
+    #[test]
+    fn stand_ins_make_eleven_and_leave_with_the_fight() {
+        let mut f = fixture(Vec::new());
+        f.fight.set_extra_models(3);
+        let mark = f.mark();
+        f.in_fight(3);
+        assert_eq!(f.renderer.diagnostics().models, 11);
+        let calls = f.since(mark);
+        let extras: Vec<ModelHandle> = {
+            let fight = f.fight.fight.as_ref().expect("a fight");
+            fight.extras.clone()
+        };
+        assert_eq!(extras.len(), 3);
+        for model in &extras {
+            assert!(calls.contains(&RenderCall::PlayAnimation {
+                model: *model,
+                anim: AnimationId::STAND,
+                looped: true
+            }));
+            assert!(calls.contains(&RenderCall::SetVisible {
+                model: *model,
+                visible: true
+            }));
+        }
+
+        let mark = f.mark();
+        f.send(&ended(true));
+        f.advance(10.0);
+        f.send(&walking());
+        f.advance(SWIRL_SECS);
+        assert!(!f.fight.fighting());
+        let calls = f.since(mark);
+        for model in extras {
+            assert!(calls.contains(&RenderCall::Despawn(model)));
+        }
+        assert_eq!(f.renderer.diagnostics().models, 5, "the party's alone");
     }
 
     // [PRES-043] [ADR-0047] Back to the walk under the swirl, on the first thing the walk has to say: the

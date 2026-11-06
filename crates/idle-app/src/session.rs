@@ -4,7 +4,9 @@
 //! of the crate cannot reach `Game::state`. `tests/sim_fence.rs` holds that to the source.
 
 use std::sync::Arc;
+use std::time::Duration;
 
+use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use idle_content::ContentDb;
 use idle_sim::snapshot::CombatView;
@@ -28,6 +30,9 @@ pub struct Session {
     /// Good until the sim says something changed. `None` is stale.
     view: Option<Snapshot>,
     view_builds: u64,
+    /// The time spent in the sim's ticks since [`Session::take_sim_busy`] last asked, for `--check`'s
+    /// split of a frame (task 4.4.3). Read on the real clock, it never reaches the sim.
+    sim_busy: Duration,
 }
 
 impl Session {
@@ -45,6 +50,7 @@ impl Session {
             game,
             view: None,
             view_builds: 0,
+            sim_busy: Duration::ZERO,
         }
     }
 
@@ -67,7 +73,14 @@ impl Session {
 
     /// For the player alone (`docs/DEVELOPMENT.md` §3.2).
     pub(crate) fn tick(&mut self) {
+        let start = Instant::now();
         self.game.tick();
+        self.sim_busy += start.elapsed();
+    }
+
+    /// The time the sim's ticks took since the last call, and the count starts again.
+    pub fn take_sim_busy(&mut self) -> Duration {
+        std::mem::take(&mut self.sim_busy)
     }
 
     /// For the player alone (`docs/DEVELOPMENT.md` §3.2).

@@ -11,7 +11,7 @@
 use std::path::PathBuf;
 
 use bevy::prelude::*;
-use idle_app::check::Check;
+use idle_app::check::{Check, CheckFrames};
 use idle_app::script::{CHECK, Script, ScriptRunner};
 use idle_app::{AppConfig, Stage, StateTrace};
 
@@ -74,6 +74,19 @@ fn the_check_gates_a_run_on_faults_and_failed_assets() {
     let summaries = trace.iter().filter(|s| **s == Stage::RunSummary).count();
     assert_eq!(summaries, 3, "{trace:?}");
     assert!(Script::named("check").is_ok_and(|s| s.ticks_per_frame.is_none()));
+
+    // [PRES-100] Task 4.4.3: the frames are split by phase, and the sim's ticks were timed.
+    let frames = world.resource::<CheckFrames>();
+    let phases: Vec<&str> = frames.phases().map(|(phase, _)| phase).collect();
+    for phase in ["MainMenu", "Hub", "X4 Walk", "X4 Combat"] {
+        assert!(phases.contains(&phase), "{phase} in {phases:?}");
+    }
+    let (_, combat) = frames
+        .phases()
+        .find(|(phase, _)| *phase == "X4 Combat")
+        .expect("a fight");
+    assert!(combat.frames() > 0);
+    assert!(combat.sim_total_ms() > 0.0, "the sim's ticks are timed");
 
     // A script the deadline overtakes fails, though nothing faulted.
     let mut late = app(Some("check".to_owned()), 0);
