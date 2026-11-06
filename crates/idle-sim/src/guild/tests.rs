@@ -595,6 +595,126 @@ fn start_run_needs_the_modifier_unlocked() {
     );
 }
 
+// [PROG-060] spec 08 §3.9: `run::locks` names every reason, in order, and is
+// empty exactly when `unlocked` says yes; the picker shows them (task 4.5.3).
+#[test]
+fn dungeon_locks_name_every_reason() {
+    let db = content();
+    let mut def = db.get(rfc(&db)).clone();
+    let guild = Guild::new("T".into(), Faction::Horde, Tick::ZERO);
+    let progress = crate::state::Progress::default();
+    let wc = DungeonId::new("dungeon:wailing_caverns").unwrap();
+    def.factions = vec![Faction::Alliance];
+    def.unlock_min_guild_level = 3;
+    def.unlock_requires = vec![wc.clone()];
+    let locks: Vec<_> = crate::run::locks(&def, &guild, &progress).collect();
+    assert_eq!(
+        locks,
+        vec![
+            crate::run::Lock::Faction,
+            crate::run::Lock::GuildLevel(3),
+            crate::run::Lock::Clear(&wc),
+        ]
+    );
+    assert!(!crate::run::unlocked(&def, &guild, &progress));
+}
+
+// [PROG-060] [PROG-061] [SIM-054] The snapshot lists every dungeon and every
+// modifier, shut ones too, and its locks agree with what `StartRun` takes:
+// a dungeon with no locks starts, one with locks is `DungeonLocked`, and an
+// `unlocked: false` modifier is `ModifierLocked` (spec 10 §3.7, task 4.5.3).
+#[test]
+fn snapshot_shows_what_start_run_refuses() {
+    use crate::snapshot::DungeonLock;
+    let check = |game: &Game| {
+        let progress = game.snapshot().progress;
+        assert_eq!(progress.dungeons.len(), 3);
+        assert_eq!(progress.modifier_list.len(), 7);
+        for d in &progress.dungeons {
+            let mut trial = copy(game);
+            let got = trial.apply(Command::StartRun {
+                dungeon: DungeonId::new(&d.dungeon).unwrap(),
+                guild_members: vec![HeroId(1)],
+                modifiers: vec![],
+            });
+            if d.unlocked() {
+                assert_eq!(got, Ok(()), "{}", d.dungeon);
+            } else {
+                assert_eq!(got, Err(CommandError::DungeonLocked(d.dungeon.clone())));
+            }
+        }
+        for m in &progress.modifier_list {
+            let mut trial = copy(game);
+            let got = start(&mut trial, vec![HeroId(1)], vec![m.modifier.as_str()]);
+            if m.unlocked {
+                assert_eq!(got, Ok(()), "{}", m.modifier);
+                assert!(progress.modifiers.contains(&m.modifier));
+            } else {
+                assert_eq!(got, Err(CommandError::ModifierLocked(m.modifier.clone())));
+                assert!(!m.unlocked_by.is_empty(), "{} says how to open it", m.modifier);
+            }
+        }
+        progress
+    };
+    let mut game = hub();
+    let fresh = check(&game);
+    let wc = fresh
+        .dungeons
+        .iter()
+        .find(|d| d.dungeon == "dungeon:wailing_caverns")
+        .unwrap();
+    assert_eq!(
+        wc.locks,
+        vec![DungeonLock::Clear {
+            dungeon: RFC.to_owned(),
+            name: "Ragefire Chasm".to_owned(),
+        }]
+    );
+    let venomous = fresh
+        .modifier_list
+        .iter()
+        .find(|m| m.modifier == "modifier:venomous")
+        .unwrap();
+    assert!(!venomous.unlocked);
+    assert_eq!(venomous.unlocked_by, vec!["Wailing Caverns".to_owned()]);
+    let fortified = fresh
+        .modifier_list
+        .iter()
+        .find(|m| m.modifier == "modifier:fortified")
+        .unwrap();
+    assert!(fortified.unlocked && fortified.unlocked_by.is_empty());
+    assert!(!fortified.enemy_lines.is_empty(), "Fortified says what it does");
+
+    // After a clear of RFC, WC opens and RFC's modifiers unlock.
+    let rfc_id = DungeonId::new(RFC).unwrap();
+    game.state.progress.cleared.insert(
+        rfc_id.clone(),
+        crate::state::ClearRecord {
+            count: 1,
+            best_ticks: 100,
+            first_tick: Tick(100),
+        },
+    );
+    let rfc_def = db_dungeon(&rfc_id);
+    for m in rfc_def.unlocks_modifiers {
+        game.state.progress.unlocked_modifiers.insert(m);
+    }
+    let after = check(&game);
+    assert!(after.dungeons.iter().find(|d| d.dungeon == "dungeon:wailing_caverns").unwrap().unlocked());
+}
+
+fn db_dungeon(id: &DungeonId) -> idle_content::run::DungeonDef {
+    let db = content();
+    db.get(db.key(id).unwrap()).clone()
+}
+
+/// A second game in the same state, to try a command on.
+fn copy(game: &Game) -> Game {
+    let mut trial = Game::new(content(), 11);
+    trial.state = game.state.clone();
+    trial
+}
+
 // [GUILD-016] A guild member's progression on the run goes back to its
 // roster hero at run end; the randoms are not added to the guild.
 #[test]

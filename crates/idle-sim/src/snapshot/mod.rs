@@ -53,6 +53,63 @@ pub struct ProgressView {
     /// Every modifier `StartRun` accepts now, in content order: the
     /// `unlock: none` ones and those a first clear unlocked.
     pub modifiers: Vec<String>,
+    /// Every dungeon in content, in content order, open or not, with why
+    /// not (spec 08 §3.9, spec 10 §3.7's dungeon list). Empty with no guild.
+    pub dungeons: Vec<DungeonStatusView>,
+    /// Every modifier in content, in content order, unlocked or not (spec 10
+    /// §3.7's modifier picker).
+    pub modifier_list: Vec<ModifierStatusView>,
+}
+
+/// One dungeon for the picker: what it is and what keeps it shut.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct DungeonStatusView {
+    pub dungeon: String,
+    pub name: String,
+    pub tier: u8,
+    pub level_range: [u8; 2],
+    pub recommended_item_level: u16,
+    /// Why `StartRun` refuses it with `DungeonLocked`; empty when it is open.
+    /// The sim's own rule produces these (`[PROG-060]`).
+    pub locks: Vec<DungeonLock>,
+}
+
+impl DungeonStatusView {
+    pub fn unlocked(&self) -> bool {
+        self.locks.is_empty()
+    }
+}
+
+/// One reason a dungeon is shut (`[PROG-060]`).
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub enum DungeonLock {
+    /// Not for the guild's faction.
+    Faction,
+    /// The guild must reach this level.
+    GuildLevel { needs: u8 },
+    /// This dungeon must be cleared once first.
+    Clear { dungeon: String, name: String },
+}
+
+/// One run modifier for the picker (spec 06 §3.8).
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct ModifierStatusView {
+    pub modifier: String,
+    pub name: String,
+    pub icon: String,
+    /// The run's rewards, in bp of normal: 11000 is +10%.
+    pub reward_mult_bp: u32,
+    /// The party's aura, as tooltip lines ([`aura_lines`]).
+    pub party_lines: Vec<String>,
+    /// The enemies' aura, as tooltip lines, and which enemies take it.
+    pub enemy_lines: Vec<String>,
+    pub enemies: idle_content::run::ModifierEnemies,
+    /// `StartRun` takes it now; otherwise it refuses with `ModifierLocked`
+    /// (`[PROG-061]`).
+    pub unlocked: bool,
+    /// The dungeons whose first clear unlocks it, by name, in content order;
+    /// empty for an `unlock: none` modifier.
+    pub unlocked_by: Vec<String>,
 }
 
 /// One dungeon's clears ([`crate::state::ClearRecord`]).
@@ -442,8 +499,78 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
                 .filter(|m| crate::run::modifier_unlocked(m, &state.progress))
                 .map(|m| m.id.as_str().to_owned())
                 .collect(),
+            dungeons: state
+                .guild
+                .as_ref()
+                .map(|g| dungeon_statuses(content, g, &state.progress))
+                .unwrap_or_default(),
+            modifier_list: modifier_statuses(content, &state.progress),
         },
     }
+}
+
+fn dungeon_statuses(
+    content: &ContentDb,
+    guild: &crate::state::Guild,
+    progress: &crate::state::Progress,
+) -> Vec<DungeonStatusView> {
+    content
+        .table::<kind::Dungeon>()
+        .iter()
+        .map(|(_, d)| DungeonStatusView {
+            dungeon: d.id.as_str().to_owned(),
+            name: d.name.clone(),
+            tier: d.tier,
+            level_range: d.level_range,
+            recommended_item_level: d.recommended_item_level,
+            locks: crate::run::locks(d, guild, progress)
+                .map(|lock| match lock {
+                    crate::run::Lock::Faction => DungeonLock::Faction,
+                    crate::run::Lock::GuildLevel(needs) => DungeonLock::GuildLevel { needs },
+                    crate::run::Lock::Clear(id) => DungeonLock::Clear {
+                        dungeon: id.as_str().to_owned(),
+                        name: content
+                            .by_id(id)
+                            .map_or_else(|| id.as_str().to_owned(), |r| r.name.clone()),
+                    },
+                })
+                .collect(),
+        })
+        .collect()
+}
+
+fn modifier_statuses(
+    content: &ContentDb,
+    progress: &crate::state::Progress,
+) -> Vec<ModifierStatusView> {
+    let lines = |aura: &Option<idle_content::id::AuraId>| {
+        aura.as_ref()
+            .map(|a| aura_lines(content, a.as_str()))
+            .unwrap_or_default()
+    };
+    content
+        .table::<kind::Modifier>()
+        .iter()
+        .map(|(_, m)| ModifierStatusView {
+            modifier: m.id.as_str().to_owned(),
+            name: m.name.clone(),
+            icon: m.icon.clone(),
+            reward_mult_bp: m.reward_mult_bp,
+            party_lines: lines(&m.on_party),
+            enemy_lines: lines(&m.on_enemies),
+            enemies: m.enemies,
+            unlocked: crate::run::modifier_unlocked(m, progress),
+            unlocked_by: match m.unlock {
+                idle_content::run::ModifierUnlock::None => Vec::new(),
+                idle_content::run::ModifierUnlock::DungeonClear => content
+                    .table::<kind::Dungeon>()
+                    .iter()
+                    .filter(|(_, d)| d.unlocks_modifiers.contains(&m.id))
+                    .map(|(_, d)| d.name.clone())
+                    .collect(),
+            },
+        })
+        .collect()
 }
 
 /// The fight a [`CombatView`] describes, if one is going on.

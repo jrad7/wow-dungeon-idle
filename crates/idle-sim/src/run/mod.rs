@@ -156,12 +156,38 @@ pub(crate) fn unlocked(
     guild: &crate::state::Guild,
     progress: &crate::state::Progress,
 ) -> bool {
-    def.factions.contains(&guild.faction)
-        && guild.level >= def.unlock_min_guild_level
-        && def
-            .unlock_requires
+    locks(def, guild, progress).next().is_none()
+}
+
+/// One reason `guild` may not enter a dungeon yet (`[PROG-060]`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Lock<'a> {
+    /// The dungeon is not for the guild's faction.
+    Faction,
+    /// The guild level is below this.
+    GuildLevel(u8),
+    /// This `unlock_requires` dungeon has never been cleared.
+    Clear(&'a idle_content::id::DungeonId),
+}
+
+/// Every reason [`unlocked`] says no, in the order the spec lists them:
+/// faction, guild level, then each uncleared `unlock_requires` in content
+/// order. None means the dungeon is open. The dungeon picker shows these
+/// (spec 10 §3.7), so the rule and the screen cannot drift apart.
+pub(crate) fn locks<'a>(
+    def: &'a idle_content::run::DungeonDef,
+    guild: &crate::state::Guild,
+    progress: &'a crate::state::Progress,
+) -> impl Iterator<Item = Lock<'a>> {
+    let faction = (!def.factions.contains(&guild.faction)).then_some(Lock::Faction);
+    let level = (guild.level < def.unlock_min_guild_level)
+        .then_some(Lock::GuildLevel(def.unlock_min_guild_level));
+    faction.into_iter().chain(level).chain(
+        def.unlock_requires
             .iter()
-            .all(|d| progress.cleared.contains_key(d))
+            .filter(|d| !progress.cleared.contains_key(*d))
+            .map(Lock::Clear),
+    )
 }
 
 /// The dungeons `guild` may not enter yet ([`unlocked`]), in content
