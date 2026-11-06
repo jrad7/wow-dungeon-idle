@@ -383,7 +383,7 @@ fn read_menu(
                     }
                 }
                 Ok(MenuButton::Continue) => {
-                    intents.write(Intent::Continue { away: false });
+                    intents.write(Intent::Continue { away: true });
                 }
                 Ok(MenuButton::Load(slot)) => {
                     intents.write(Intent::Load(*slot));

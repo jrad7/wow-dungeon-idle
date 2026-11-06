@@ -43,6 +43,9 @@ pub const CHOICES: &str = include_str!("../scripts/choices.json");
 pub const SAVE: &str = include_str!("../scripts/save.json");
 /// `scripts/resume.json`: Continue from the main menu into the run a save left, after `save`.
 pub const RESUME: &str = include_str!("../scripts/resume.json");
+/// `scripts/offline.json`: Continue from the main menu into the offline report, and Continue again once
+/// it is in, for task 4.6.4's browser check of a save last seen hours ago (spec 11 §3.7).
+pub const OFFLINE: &str = include_str!("../scripts/offline.json");
 
 /// What a script says to do next.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -56,6 +59,11 @@ pub enum Step {
         away: bool,
     },
     QuitToMenu,
+    /// Away from the hub or a run this long, as a hidden page comes back (`[PRES-004]`).
+    Away {
+        secs: u64,
+    },
+    /// Leave the offline report, once its catch-up is done.
     DismissReport,
     /// What the skip button does.
     Skip,
@@ -128,7 +136,7 @@ pub enum ScriptError {
 }
 
 impl Script {
-    /// `smoke`, `fatal`, `check`, `perf`, `choices`, `save`, `resume`, or a path.
+    /// `smoke`, `fatal`, `check`, `perf`, `choices`, `save`, `resume`, `offline`, or a path.
     pub fn named(name: &str) -> Result<Self, ScriptError> {
         let text = match name {
             "smoke" => SMOKE.to_owned(),
@@ -138,6 +146,7 @@ impl Script {
             "choices" => CHOICES.to_owned(),
             "save" => SAVE.to_owned(),
             "resume" => RESUME.to_owned(),
+            "offline" => OFFLINE.to_owned(),
             path => std::fs::read_to_string(path).map_err(|source| ScriptError::Read {
                 path: path.to_owned(),
                 source,
@@ -284,6 +293,7 @@ pub(crate) fn run_script(
             Step::NewGame => Some(Intent::NewGame),
             Step::Continue { away } => Some(Intent::Continue { away }),
             Step::QuitToMenu => Some(Intent::QuitToMenu),
+            Step::Away { secs } => Some(Intent::Away { secs }),
             Step::DismissReport => Some(Intent::DismissReport),
             Step::Skip => Some(Intent::Skip),
             Step::Command(command) => Some(Intent::Issue(command)),
@@ -524,6 +534,7 @@ mod tests {
         assert!(Script::named("choices").is_ok());
         assert!(Script::named("save").is_ok());
         assert!(Script::named("resume").is_ok());
+        assert!(Script::named("offline").is_ok());
         let typo = r#"{ "steps": [{ "awiat": "hub" }], "frame_limit": 1 }"#;
         assert!(serde_json::from_str::<Script>(typo).is_err());
     }

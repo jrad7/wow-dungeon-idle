@@ -23,6 +23,8 @@
     { "press": "Highest cleared dungeon" },
     { "press": "Repeat the last run" },
     { "continue": { "away": true } },
+    { "await": "hub" },
+    { "away": { "secs": 60 } },
     { "await": "offline_report" },
     "dismiss_report",
     { "await": "hub" },

@@ -10,7 +10,7 @@ snapshots, and decides nothing (`[ARCH-040]`).
 
 Task 4.1.1 was the skeleton: the states of spec 10 §3.2 with a line of text as each screen, a stand-in
 for the event player that moves between them, and a script to drive it. The rest of Phase 4 fills it in;
-the offline report and fatal error are still a line of text, and the hub has its Guild Hall, Heroes, Guild bank, Candidates, History and Settings tabs, Settings also over the main menu.
+the fatal error is still a line of text, and the hub has its Guild Hall, Heroes, Guild bank, Candidates, History and Settings tabs, Settings also over the main menu.
 
 | Module | Holds |
 |---|---|
@@ -18,7 +18,8 @@ the offline report and fatal error are still a line of text, and the hub has its
 | `boot` | `Boot`: the content pack and the paths, from a folder natively, fetched by `index.json` in a page and held to native's hash (`[ARCH-064]`) |
 | `page` | `say!` and `say_err!`, which reach the console in a page; `idle:scene-up` and `idle:fatal` for `web/boot.js`; the page's clock |
 | `states` | `AppState`, `RunState`, `Stage`, `StateTrace` (`[PRES-001]`) |
-| `session` | `Session`, the one door to the sim. Its `Game` is private (`[PRES-050]`). `simulate_offline` plays the sim's offline catch-up in one go, for tests and shots until task 4.6.4's clock |
+| `session` | `Session`, the one door to the sim. Its `Game` is private (`[PRES-050]`). It keeps the game's `last_seen_unix` (the save's, then every encode's) and plays an offline catch-up over frames (`begin_catch_up`, `catch_up_chunk`, `finish_catch_up`); `simulate_offline` plays one in a go, for tests and shots |
+| `offline` | The clock check, the catch-up a slice of each frame, the offline report screen, and a page's return from hidden (`[PRES-004]`), below |
 | `player` | Holds the timeline to the states and turns events into state changes. Task 4.2.2 adds the dispatch |
 | `player::pacing` | The sim's budget, the lead, seq spreading, beats, catch-up, speed (spec 10 §3.4). No Bevy |
 | `player::frames` | `Frames`: `snapshot().combat` as of the tick on screen (`[PRES-023]`), and the next tick's |
@@ -351,8 +352,9 @@ written to `<slot>.json.tmp`, flushed, and renamed over `<slot>.json` (`[SAVE-01
 
 The autosave is compact JSON, written for each of spec 11 §3.3's triggers (`[SAVE-020]`): entering the hub, a
 tab, and leaving it; `RunStarted` and `RunFinished` as the player drains them; the sim's
-`autosave_interval_ticks`; the window's close and the process's end; and leaving the offline report, which
-stands for "after catch-up" until task 4.6.4; and a page's hide (below). A trigger sets `SaveAsked`, and
+`autosave_interval_ticks`; the window's close and the process's end; the end of an offline catch-up, and
+leaving its report; and a page's hide (below). Nothing is saved while a catch-up plays, as the game is in
+the sim's offline mode, so a page closed then opens to the same catch-up. A trigger sets `SaveAsked`, and
 `autosave` writes in `Last`, after the frame's ticks, or at once on leaving a state; the sim never ticks
 there, so no save lands inside a tick. A founded game only: hero creation is not saved. A write that fails is
 tried once more, then a toast that stays says so, once for a run of failures, and play goes on (`[PRES-071]`).
@@ -384,7 +386,7 @@ to: spec 11 §3.2's `PersistTask`.
   asked for then would never be written. `saves::keep_exit_copy` leaves the store the game encoded between
   ticks, once a second and on every autosave, and the page's own `visibilitychange` (to hidden) and `pagehide`
   handlers write it as the autosave, unless it is the autosave already. Closing or reloading the tab is a
-  `pagehide`. The sim stalls while hidden, as decision D7 expects; the return is task 4.6.4's.
+  `pagehide`. The sim stalls while hidden, as decision D7 expects, and the return is an absence (below).
 - The diagnostics panel's save row names the store, `fallback` when it is `localStorage`, and the writes in
   flight.
 
@@ -422,6 +424,40 @@ Saving over a slot that holds a save, deleting one, and importing over one each 
 `tests/transfer.rs` imports an `idle-headless export` of a format-1 save, imports the app's export as
 `idle-headless import` does and gets the same game, shows four refused texts' errors, and confirms each
 replace and delete.
+
+### The clock and the offline report
+
+`offline.rs` (spec 11 §3.7, spec 03 §8, spec 10 §3.2, §3.7). The app's clock is `saves::now_unix`, the one
+place time is read (`[ARCH-022]`). Two things count as time away:
+
+- **Opening a save** from the menu, by Continue or a slot's card: `now_unix` against the save's
+  `last_seen_unix`. Continuing the game already in memory does not: the app was open. A test that opens an
+  old fixture as it is sends `Intent::Continue { away: false }`.
+- **A page back from hidden** in the hub or a run (decision D7, `[PRES-004]`): the page's own
+  `visibilitychange` handler notes when it hid and that it showed again (`offline::PageReturns`), and the
+  next frame, in `PreUpdate`, before any tick, takes it. Elsewhere the sim was not ticking, so nothing is
+  caught up. A native window never counts: it keeps playing. A script's `{ "away": { "secs": N } }` is the
+  same return, `N` seconds long.
+
+A clock that went back, or an absence under `offline_min_seconds`, opens the game as it is, with a line in the
+log. Otherwise the sim is handed the whole absence in ticks; its session clamps that to `offline_cap_hours`
+and the report says so (`truncated`). The game goes to `OfflineReport`, where `run_catch_up` plays
+`simulate_chunk(1000)` calls for 12 ms of each frame (`[SIM-060]`, spec 10 §7 Q4) under a progress bar. At
+the end the game leaves offline mode, the autosave is written with `last_seen_unix` now, the log prints
+`offline: report after N frames: <the report as JSON>`, and the cards come up: runs, clears and wipes with
+where, XP and level-ups per hero, the loot (named from the bank and the heroes' gear; what was sold since is
+counted), gold, candidates queued and how many wait now, and the cap's warning. Continue goes where the game
+is: the hub, or the run the budget ended inside, which loads its interior again. A Continue or a script's
+`dismiss_report` pressed early leaves once the report is in. The undrained events of the timeline it
+replaced are dropped, and the player starts again at the game's tick.
+
+`tests/offline.rs`: a save last seen 8 h ago, mid-run, catches up over many frames and its report and tick
+equal `idle_sim::offline::simulate`'s for the same save and ticks, which is what `idle-headless offline`
+prints; a clock set back and a 30 s absence skip it; a 1 h cap truncates and says so; a page back from 2 h
+hidden catches up from the hub and from a run, and from the menu does not; an early dismiss waits. The
+browser half, task 4.6.4's check: build `just web-stub-build`, open `?stub=1&script=save`, leave the page, set
+the stored autosave's `last_seen_unix` back 8 h, and open `?stub=1&script=offline` (Continue into the report,
+then Continue).
 
 ## Running it
 
@@ -508,8 +544,6 @@ so a headless browser's log reads as a native run's stdout.
 
 ## Not yet
 
-- `OfflineReport` is a placeholder that a script can enter, and it simulates nothing: task 4.6.4. Continue
-  opens a save straight into its state, whatever time has passed, until then.
 - Settings' UI scale and renderer pick live in memory, and no save carries them.
 - Native has no save or open dialog (a new crate): export files go to Downloads, and import lists what is
   there. An export file kept elsewhere imports by pasting its text.

@@ -50,6 +50,7 @@ pub mod history;
 pub mod hub;
 pub mod hud;
 pub mod menu;
+pub mod offline;
 pub mod page;
 pub mod perf;
 pub mod player;
@@ -253,6 +254,7 @@ impl Plugin for GamePlugin {
         settings::plugin(app);
         diagnostics::plugin(app);
         saves::plugin(app);
+        offline::plugin(app);
         transfer::plugin(app);
 
         let has_game = || {
@@ -330,6 +332,8 @@ impl Plugin for GamePlugin {
                         screens::main_menu.run_if(in_state(AppState::MainMenu)),
                         screens::hero_creation.run_if(in_state(AppState::HeroCreation)),
                         screens::hub.run_if(in_state(AppState::Hub)),
+                        offline::read_away
+                            .run_if(in_state(AppState::Hub).or(in_state(AppState::Run))),
                         screens::offline_report.run_if(in_state(AppState::OfflineReport)),
                         screens::apply_commands.run_if(
                             has_game()

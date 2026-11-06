@@ -1,0 +1,10 @@
+{
+  "answer_choices": true,
+  "frame_limit": 600000,
+  "steps": [
+    { "await": "main_menu" },
+    { "press": "Continue" },
+    { "await": "offline_report" },
+    { "press": "Continue" }
+  ]
+}

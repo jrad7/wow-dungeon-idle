@@ -5,7 +5,8 @@
 //! after the frame's ticks, so a save never lands inside one (`[SAVE-020]`). Leaving the hub or the
 //! offline report saves at once, as the next state may be the menu. A page that hides gets no frame to
 //! save in, so the page's store writes the copy [`keep_exit_copy`] leaves it each second (`web`). The
-//! catch-up's own save is task 4.6.4's; leaving the report stands for it here.
+//! offline catch-up asks for its own save when it ends (`offline.rs`); while it plays, the game is in
+//! the sim's offline mode and nothing is saved, so a page closed then reopens to the same catch-up.
 
 pub mod store;
 pub mod web;
@@ -237,7 +238,9 @@ fn keep_exit_copy(
     if !saves.store().wants_exit_copy() {
         return;
     }
-    let Some(mut session) = session.filter(|session| session.phase() != Phase::NoGuild) else {
+    let Some(mut session) =
+        session.filter(|session| session.phase() != Phase::NoGuild && !session.catching_up())
+    else {
         if kept_at.take().is_some() {
             saves.store_mut().keep_exit_copy(None);
         }
@@ -302,6 +305,10 @@ pub(crate) fn autosave(
         return;
     };
     if session.phase() == Phase::NoGuild {
+        return;
+    }
+    if session.catching_up() {
+        // Asked again when the catch-up ends.
         return;
     }
     let now = now_unix();
@@ -387,7 +394,7 @@ fn open_one(
         ));
     }
     Ok(Opened {
-        session: Session::loaded(outcome.game, outcome.created_unix),
+        session: Session::loaded(outcome.game, outcome.created_unix, outcome.last_seen_unix),
         slot,
         notes,
     })

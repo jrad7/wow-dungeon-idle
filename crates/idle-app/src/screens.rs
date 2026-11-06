@@ -18,10 +18,16 @@ use crate::ui::{ShowToast, UiFonts, theme};
 pub enum Intent {
     /// `MainMenu`: a new save.
     NewGame,
-    /// `MainMenu`: the game in memory, else the latest save, by way of the report if time passed.
+    /// `MainMenu`: the game in memory, else the latest save. With `away`, a save goes by the clock
+    /// first (spec 11 §3.7): through the offline report if enough time has passed since it was last
+    /// seen. The menu's button sends `away`; a test that opens an old fixture as it is does not. The game
+    /// in memory never catches up: the app was open all along.
     Continue { away: bool },
-    /// `MainMenu`: open this slot's save (spec 11 §3.2).
+    /// `MainMenu`: open this slot's save (spec 11 §3.2), by the clock as `Continue { away: true }` does.
     Load(SaveSlot),
+    /// `Hub` or `Run`: `secs` away from the game, as a page hidden that long comes back (`[PRES-004]`):
+    /// the offline report, if it is over the minimum. A script's step.
+    Away { secs: u64 },
     /// `HeroCreation`: back to `MainMenu`, before any hero exists.
     LeaveCreation,
     /// `Hub`: back to `MainMenu`.
@@ -72,9 +78,8 @@ fn show_app_state(state: AppState) -> impl FnMut(Commands, Res<UiFonts>, Option<
             AppState::Boot => "Loading content".to_owned(),
             // Screens of their own: `menu.rs`, `creation/` and `hall/`.
             AppState::MainMenu | AppState::HeroCreation | AppState::Hub => return,
-            // The HUD's frames and bar say it (spec 10 §3.6).
-            AppState::Run => return,
-            AppState::OfflineReport => "Offline report".to_owned(),
+            // The HUD's frames and bar say it (spec 10 §3.6), and the report is `offline.rs`.
+            AppState::Run | AppState::OfflineReport => return,
             AppState::FatalError => format!(
                 "Cannot start: {}",
                 reason.map_or_else(|| "no reason given".to_owned(), |reason| reason.0.clone())
@@ -99,6 +104,7 @@ pub(crate) fn main_menu(
     mut moves: ResMut<Moves>,
     mut player: ResMut<Player>,
     mut tally: ResMut<crate::summary::RunTally>,
+    mut catch_up: ResMut<crate::offline::CatchUp>,
     mut toasts: MessageWriter<ShowToast>,
     mut next: ResMut<NextState<AppState>>,
 ) {
@@ -112,7 +118,7 @@ pub(crate) fn main_menu(
             }
             Intent::Continue { away } => {
                 if let Some(session) = &session {
-                    enter(session, *away, &mut moves, &mut player, &mut next);
+                    enter(session, false, &mut moves, &mut player, &mut next);
                     continue;
                 }
                 let Some(slot) = saves.latest() else {
@@ -121,7 +127,7 @@ pub(crate) fn main_menu(
                 };
                 (slot, *away)
             }
-            Intent::Load(slot) => (*slot, false),
+            Intent::Load(slot) => (*slot, true),
             _ => continue,
         };
         // [SAVE-003] A save that does not load leaves every slot as it was, and the menu up.
@@ -132,8 +138,25 @@ pub(crate) fn main_menu(
                 }
                 // Another game's run is not this one's (its tally follows events the save does not hold).
                 *tally = crate::summary::RunTally::default();
-                enter(&opened.session, away, &mut moves, &mut player, &mut next);
-                commands.insert_resource(opened.session);
+                let mut session = opened.session;
+                let ticks = if away {
+                    session.last_seen_unix().and_then(|seen| {
+                        crate::offline::ticks_away(&session, seen, crate::saves::now_unix())
+                    })
+                } else {
+                    None
+                };
+                if let Some(ticks) = ticks {
+                    crate::offline::begin(&mut session, ticks, &mut catch_up);
+                }
+                enter(
+                    &session,
+                    ticks.is_some(),
+                    &mut moves,
+                    &mut player,
+                    &mut next,
+                );
+                commands.insert_resource(session);
             }
             Err(why) => {
                 crate::page::say_err!("{why}");
@@ -189,16 +212,20 @@ pub(crate) fn hub(mut intents: MessageReader<Intent>, mut next: ResMut<NextState
     }
 }
 
-/// On to where the game is: the hub, or the run the budget ended inside (spec 10 §3.2).
+/// On to where the game is: the hub, or the run the budget ended inside (spec 10 §3.2). Asked before
+/// the catch-up is done, it goes once it is.
 pub(crate) fn offline_report(
     mut intents: MessageReader<Intent>,
     session: Option<Res<Session>>,
+    mut catch_up: ResMut<crate::offline::CatchUp>,
     mut moves: ResMut<Moves>,
     mut player: ResMut<Player>,
     mut next: ResMut<NextState<AppState>>,
 ) {
     for intent in intents.read() {
-        if *intent == Intent::DismissReport {
+        if *intent == Intent::DismissReport
+            && crate::offline::may_leave(&mut catch_up, session.as_deref())
+        {
             match &session {
                 Some(session) => enter(session, false, &mut moves, &mut player, &mut next),
                 None => next.set(AppState::MainMenu),

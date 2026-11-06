@@ -436,6 +436,7 @@ fn a_corrupt_autosave_opens_its_backup_and_a_newer_one_nothing() {
 fn the_menu_loads_the_slot_asked_for() {
     let content = content();
     let auto = founded(&content, 6);
+    let now = idle_app::saves::now_unix();
     let mut older = founded(&content, 7);
     older
         .apply(command(r#"{ "RenameGuild": { "name": "Older" } }"#))
@@ -443,11 +444,12 @@ fn the_menu_loads_the_slot_asked_for() {
     let store = MemorySaveStore::with([
         (
             SaveSlot::Auto,
-            idle_sim::save::encode(&auto, 1, 500, Style::Compact),
+            // Seen moments ago, under the offline minimum, so the slot opens as it is.
+            idle_sim::save::encode(&auto, 1, now - 10, Style::Compact),
         ),
         (
             SaveSlot::Manual(1),
-            idle_sim::save::encode(&older, 1, 300, Style::Pretty),
+            idle_sim::save::encode(&older, 1, now - 30, Style::Pretty),
         ),
     ]);
     let mut app = app_over(store, Duration::ZERO);

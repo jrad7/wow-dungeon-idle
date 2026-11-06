@@ -37,6 +37,11 @@ pub struct Session {
     created_unix: Option<i64>,
     /// The player drained a `RunStarted` or `RunFinished`, each an autosave trigger (spec 11 §3.3).
     save_asked: bool,
+    /// When the game was last stored, by the platform's clock: the save's own `last_seen_unix` for a
+    /// loaded game, moved on by every [`encode`](Self::encode) (spec 11 §3.7, `[SAVE-061]`).
+    last_seen_unix: Option<i64>,
+    /// The offline catch-up being played across frames (`[SIM-060]`), and the ticks it was given.
+    catch_up: Option<(idle_sim::offline::OfflineSession, u64)>,
 }
 
 impl Session {
@@ -44,10 +49,12 @@ impl Session {
         Self::resume(Game::new(content, seed))
     }
 
-    /// A game a save decoded to, created at `created_unix` (spec 11 §3.1).
-    pub fn loaded(game: Game, created_unix: i64) -> Self {
+    /// A game a save decoded to, created at `created_unix` and last seen at `last_seen_unix` (spec 11
+    /// §3.1).
+    pub fn loaded(game: Game, created_unix: i64, last_seen_unix: i64) -> Self {
         Self {
             created_unix: Some(created_unix),
+            last_seen_unix: Some(last_seen_unix),
             ..Self::resume(game)
         }
     }
@@ -65,6 +72,8 @@ impl Session {
             sim_busy: Duration::ZERO,
             created_unix: None,
             save_asked: false,
+            last_seen_unix: None,
+            catch_up: None,
         }
     }
 
@@ -85,8 +94,12 @@ impl Session {
         Ok(())
     }
 
-    /// For the player alone (`docs/DEVELOPMENT.md` §3.2).
+    /// For the player alone (`docs/DEVELOPMENT.md` §3.2). Nothing while a catch-up plays: the offline
+    /// session owns the game's ticks until it finishes (spec 03 §8).
     pub(crate) fn tick(&mut self) {
+        if self.catch_up.is_some() {
+            return;
+        }
         let start = Instant::now();
         self.game.tick();
         self.sim_busy += start.elapsed();
@@ -160,9 +173,8 @@ impl Session {
         })
     }
 
-    /// Plays `ticks` away from the screen, the sim's offline catch-up in one go (spec 03 §8). Task 4.6.4
-    /// gives it the clock and the report screen; a test uses it now to start an offline session, which
-    /// withdraws a recruit question left up (ADR-0025 (1c)).
+    /// Plays `ticks` away from the screen, the sim's offline catch-up in one go (spec 03 §8), for a
+    /// test or a tool. The app's own goes over frames: [`begin_catch_up`](Self::begin_catch_up).
     pub fn simulate_offline(&mut self, ticks: u64) -> idle_sim::offline::OfflineReport {
         self.view = None;
         idle_sim::offline::simulate(
@@ -173,10 +185,85 @@ impl Session {
     }
 
     /// The game as a save written at `now_unix`, between ticks (spec 11 §3.3). A game's first save
-    /// is its creation.
+    /// is its creation. It is the game's last sight too (`[SAVE-061]`).
     pub fn encode(&mut self, now_unix: i64, style: idle_sim::save::Style) -> Vec<u8> {
         let created = *self.created_unix.get_or_insert(now_unix);
+        self.last_seen_unix = Some(now_unix);
         idle_sim::save::encode(&self.game, created, now_unix, style)
+    }
+
+    /// When the game was last stored, if it has been (spec 11 §3.7).
+    pub fn last_seen_unix(&self) -> Option<i64> {
+        self.last_seen_unix
+    }
+
+    /// The ticks to catch up for a game last seen at `last_seen_unix`, now `now_unix`: 0 for a clock
+    /// that went back or under `offline_min_seconds`, by the sim's own rule (`[SAVE-060]`), else the
+    /// whole time away. The sim's session clamps that to `offline_cap_hours` and so knows to say the
+    /// report was cut short (`[SIM-061]`); handed the clamped figure, it never could.
+    pub fn catch_up_ticks(&self, last_seen_unix: i64, now_unix: i64) -> u64 {
+        if idle_sim::offline::catch_up_ticks(&self.game, last_seen_unix, now_unix) == 0 {
+            return 0;
+        }
+        u64::try_from(now_unix.saturating_sub(last_seen_unix))
+            .unwrap_or(0)
+            .saturating_mul(idle_sim::state::TICKS_PER_SEC)
+    }
+
+    /// Starts an offline catch-up of `ticks` (spec 03 §8), played by
+    /// [`catch_up_chunk`](Self::catch_up_chunk) over frames. The sim's events not yet drained are
+    /// dropped first: they belong to a timeline the report replaces, and the player starts again from
+    /// the game's tick afterwards.
+    pub fn begin_catch_up(&mut self, ticks: u64) {
+        let _ = self.game.drain_events();
+        self.view = None;
+        let budget = ticks.min(
+            u64::from(self.game.snapshot().settings.offline_cap_hours)
+                * 3600
+                * idle_sim::state::TICKS_PER_SEC,
+        );
+        let session = idle_sim::offline::OfflineSession::start(
+            &mut self.game,
+            ticks,
+            idle_sim::offline::OfflineConfig::default(),
+        );
+        self.catch_up = Some((session, budget));
+    }
+
+    /// Whether a catch-up is under way.
+    pub fn catching_up(&self) -> bool {
+        self.catch_up.is_some()
+    }
+
+    /// Plays at most `max_ticks` more of the catch-up (`[SIM-060]`), and says whether it is done.
+    /// `true` with none under way.
+    pub fn catch_up_chunk(&mut self, max_ticks: u64) -> bool {
+        let Some((session, _)) = &mut self.catch_up else {
+            return true;
+        };
+        let start = Instant::now();
+        let done = session.simulate_chunk(&mut self.game, max_ticks);
+        self.sim_busy += start.elapsed();
+        done
+    }
+
+    /// The ticks played so far and the ticks to play, for the progress bar.
+    pub fn catch_up_progress(&self) -> Option<(u64, u64)> {
+        self.catch_up
+            .as_ref()
+            .map(|(session, budget)| (session.report().simulated_ticks, *budget))
+    }
+
+    /// Ends the catch-up: the game leaves offline mode and says `OfflineSimulated` (spec 03 §8).
+    pub fn finish_catch_up(&mut self) -> Option<idle_sim::offline::OfflineReport> {
+        let (session, _) = self.catch_up.take()?;
+        self.view = None;
+        let report = session.finish(&mut self.game);
+        let settings = self.game.snapshot().settings;
+        self.speed = settings.speed;
+        self.skip_combat = settings.skip_combat;
+        self.auto_pick = settings.auto_pick;
+        Some(report)
     }
 
     /// The autosave interval has passed (spec 11 §3.3, tick step 5).
