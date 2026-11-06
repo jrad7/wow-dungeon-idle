@@ -1,0 +1,36 @@
+{
+  "seed": 6,
+  "ticks_per_frame": 50,
+  "answer_with_ui": true,
+  "frame_limit": 20000,
+  "steps": [
+    { "await": "main_menu" },
+    "new_game",
+    { "await": "hero_creation" },
+    {
+      "command": {
+        "CreateHero": {
+          "name": "Chooser",
+          "race": "race:orc",
+          "class": "class:warrior",
+          "spec": "spec:warrior.protection",
+          "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+        }
+      }
+    },
+    { "await": "hub" },
+    { "command": { "SetAutoPick": { "enabled": false } } },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    "press_continue",
+    { "await": "hub" },
+    { "expect_answered_by_ui": ["boon_pick", "event_decision", "vendor", "invite"] },
+    { "expect_visited": ["run_choice", "run_summary"] },
+    "exit"
+  ]
+}

@@ -53,6 +53,7 @@ pub mod script;
 pub mod session;
 pub mod shots;
 pub mod states;
+pub mod summary;
 pub mod tables;
 pub mod ui;
 
@@ -215,6 +216,7 @@ impl Plugin for GamePlugin {
             .init_resource::<controls::AbandonAsked>()
             .init_resource::<DungeonPaths>()
             .init_resource::<AssetFailures>()
+            .init_resource::<summary::RunTally>()
             .insert_resource(Clipboard::for_run(self.config.headless))
             .add_message::<Intent>()
             .add_message::<Rendered>();
@@ -256,6 +258,7 @@ impl Plugin for GamePlugin {
             )
             .add_systems(OnEnter(RunState::Choice), choice_ui::open_overlay)
             .add_systems(OnExit(RunState::Choice), choice_ui::close_overlay)
+            .add_systems(OnEnter(RunState::Summary), summary::spawn_summary)
             .add_systems(
                 OnEnter(RunState::Loading),
                 (render::load_interior, scene::spawn_loader),
@@ -288,6 +291,7 @@ impl Plugin for GamePlugin {
                         controls::show_controls,
                         choice_ui::read_answers,
                         choice_ui::read_escape.run_if(in_state(RunState::Choice)),
+                        summary::read_continue.run_if(in_state(RunState::Summary)),
                     )
                         .run_if(in_state(AppState::Run)),
                     (
@@ -299,6 +303,7 @@ impl Plugin for GamePlugin {
                         screens::apply_commands.run_if(has_game()),
                     ),
                     player::advance_sim.run_if(has_game()),
+                    summary::note_run.run_if(has_game()),
                     (
                         // Heads are read before the frame's events move anyone; the swirl shows the fight
                         // scene's state as of this frame.
@@ -319,7 +324,9 @@ impl Plugin for GamePlugin {
                     player::apply_moves.run_if(has_game()),
                     (
                         render::wait_for_interior.run_if(in_state(RunState::Loading)),
-                        screens::run_summary.run_if(in_state(RunState::Summary)),
+                        (summary::refresh_summary, screens::run_summary)
+                            .chain()
+                            .run_if(in_state(RunState::Summary)),
                     ),
                 )
                     .chain(),

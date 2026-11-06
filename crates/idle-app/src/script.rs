@@ -2,12 +2,18 @@
 //! (spec 10 §8, `[PRES-110]`): it sends the same [`Intent`]s as a screen, so it reaches the sim only
 //! through commands. `scripts/*.json` holds the built-in ones; `--script FILE` reads another.
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use idle_content::common::ChoiceKind;
 use idle_sim::Command;
+use idle_sim::state::ChoiceId;
 use serde::Deserialize;
 use thiserror::Error;
 
+use crate::choice_ui::{ChoiceAnswer, ChoiceScreen, screen_of};
 use crate::diagnostics::{Diagnostics, ToggleDiagnostics};
+use crate::summary::SummaryContinue;
+use crate::ui::{Disabled, UiEvent};
 use crate::page::{say, say_err};
 use crate::player::ticker::Ticker;
 use crate::player::{Coverage, Dispatch, Player};
@@ -26,6 +32,9 @@ pub const CHECK: &str = include_str!("../scripts/check.json");
 /// `scripts/perf.json`: Ragefire Chasm at 1x and again at 4x, in real time, for spec 10 §3.12's
 /// measurement (task 4.4.3). With `--check`, its phases read apart by speed.
 pub const PERF: &str = include_str!("../scripts/perf.json");
+/// `scripts/choices.json`: Ragefire Chasm with auto-pick off, each choice answered by pressing its button
+/// on screen (task 4.5.1, `[PRES-051]`). Seed 6 asks a boon, an event, a vendor and the invite.
+pub const CHOICES: &str = include_str!("../scripts/choices.json");
 
 /// What a script says to do next.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -58,6 +67,11 @@ pub enum Step {
     /// Wait for the timeline to drain, print the coverage counter, and fail unless every event the sim
     /// sent was dispatched and each of these variants was among them (`[PRES-020]`, spec 10 §8).
     ExpectDispatched(Vec<String>),
+    /// Wait for the run summary's Continue to be enabled, and press it, as a player would.
+    PressContinue,
+    /// Fail unless a choice of each of these kinds was answered by pressing its button on screen
+    /// (`answer_with_ui`, `[PRES-051]`).
+    ExpectAnsweredByUi(Vec<ChoiceKind>),
     /// Stop, successfully.
     Exit,
 }
@@ -77,6 +91,11 @@ pub struct Script {
     /// for that, so a script need not know how many a run asks.
     #[serde(default)]
     pub answer_choices: bool,
+    /// The same, but by pressing the first enabled option's button on the overlay or the summary,
+    /// through the UI's own events, once it is on screen. A kind whose screen is a hub tab or hero
+    /// creation is still answered by command until tasks 4.5.2 and 4.5.5 build those.
+    #[serde(default)]
+    pub answer_with_ui: bool,
     /// Give up after this many frames, so a stuck script fails rather than hanging CI.
     pub frame_limit: u32,
 }
@@ -97,13 +116,14 @@ pub enum ScriptError {
 }
 
 impl Script {
-    /// `smoke`, `fatal`, `check`, `perf`, or a path.
+    /// `smoke`, `fatal`, `check`, `perf`, `choices`, or a path.
     pub fn named(name: &str) -> Result<Self, ScriptError> {
         let text = match name {
             "smoke" => SMOKE.to_owned(),
             "fatal" => FATAL.to_owned(),
             "check" => CHECK.to_owned(),
             "perf" => PERF.to_owned(),
+            "choices" => CHOICES.to_owned(),
             path => std::fs::read_to_string(path).map_err(|source| ScriptError::Read {
                 path: path.to_owned(),
                 source,
@@ -124,6 +144,10 @@ pub struct ScriptRunner {
     frames: u32,
     /// How many refusals the script asked for, which do not fail it.
     refusals_expected: usize,
+    /// The choice last answered by its button, so it is pressed once.
+    pressed: Option<ChoiceId>,
+    /// The kinds answered by a button, in order.
+    pub answered_by_ui: Vec<ChoiceKind>,
     /// Why it failed, if it has. The app then exits with an error.
     pub failure: Option<String>,
 }
@@ -135,6 +159,8 @@ impl ScriptRunner {
             next: 0,
             frames: 0,
             refusals_expected: 0,
+            pressed: None,
+            answered_by_ui: Vec::new(),
             failure: None,
         }
     }
@@ -171,6 +197,7 @@ pub(crate) fn run_script(
     mut toggles: MessageWriter<ToggleDiagnostics>,
     mut intents: MessageWriter<Intent>,
     mut exit: MessageWriter<AppExit>,
+    mut ui: UiPresses,
 ) {
     if runner.finished() || runner.failure.is_some() {
         return;
@@ -195,7 +222,24 @@ pub(crate) fn run_script(
         return;
     }
 
-    if runner.script.answer_choices
+    if runner.script.answer_with_ui
+        && let Some(choice) = session.as_ref().and_then(|s| s.pending_choice())
+        && matches!(
+            screen_of(choice.kind),
+            ChoiceScreen::Overlay | ChoiceScreen::Summary
+        )
+    {
+        // Once the screen shows it; the sim waits for it meanwhile (`[SIM-002]`).
+        if runner.pressed != Some(choice.id)
+            && let Some(button) = ui.first_answer(choice.id)
+        {
+            runner.pressed = Some(choice.id);
+            runner.answered_by_ui.push(choice.kind);
+            ui.events.write(UiEvent::Pressed(button));
+        }
+        return;
+    }
+    if (runner.script.answer_choices || runner.script.answer_with_ui)
         && let Some(choice) = session.as_ref().and_then(|s| s.pending_choice())
     {
         let option = choice.options.iter().position(|option| option.enabled);
@@ -283,6 +327,27 @@ pub(crate) fn run_script(
                 }
                 None
             }
+            Step::PressContinue => {
+                let Some(button) = ui.continues.iter().next() else {
+                    return;
+                };
+                runner.next += 1;
+                ui.events.write(UiEvent::Pressed(button));
+                return;
+            }
+            Step::ExpectAnsweredByUi(kinds) => {
+                let answered = &runner.answered_by_ui;
+                let missing: Vec<_> = kinds.iter().filter(|k| !answered.contains(k)).collect();
+                say!("answered by the UI: {answered:?}");
+                if !missing.is_empty() {
+                    let failure = format!("no choice of {missing:?} answered on screen");
+                    say_err!("script failed: {failure}");
+                    runner.failure = Some(failure);
+                    exit.write(AppExit::error());
+                    return;
+                }
+                None
+            }
             Step::Exit => {
                 exit.write(AppExit::Success);
                 None
@@ -294,6 +359,25 @@ pub(crate) fn run_script(
             intents.write(intent);
             return;
         }
+    }
+}
+
+/// What a script presses on screen, as a mouse or a key would (`[PRES-051]`).
+#[derive(SystemParam)]
+pub(crate) struct UiPresses<'w, 's> {
+    answers: Query<'w, 's, (Entity, &'static ChoiceAnswer), Without<Disabled>>,
+    continues: Query<'w, 's, Entity, (With<SummaryContinue>, Without<Disabled>)>,
+    events: MessageWriter<'w, UiEvent>,
+}
+
+impl UiPresses<'_, '_> {
+    /// The enabled button of `choice`'s lowest option, if it is on screen.
+    fn first_answer(&self, choice: ChoiceId) -> Option<Entity> {
+        self.answers
+            .iter()
+            .filter(|(_, answer)| answer.choice == choice)
+            .min_by_key(|(entity, answer)| (answer.option, *entity))
+            .map(|(entity, _)| entity)
     }
 }
 
@@ -326,6 +410,7 @@ mod tests {
         assert!(Script::named("fatal").is_ok());
         assert!(Script::named("check").is_ok());
         assert!(Script::named("perf").is_ok());
+        assert!(Script::named("choices").is_ok());
         let typo = r#"{ "steps": [{ "awiat": "hub" }], "frame_limit": 1 }"#;
         assert!(serde_json::from_str::<Script>(typo).is_err());
     }

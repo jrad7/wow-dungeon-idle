@@ -126,6 +126,24 @@ fn kinds(events: &[Event]) -> Vec<&EventKind> {
     events.iter().map(|e| &e.kind).collect()
 }
 
+// [SIM-054] The snapshot shows each candidate whole, for the invite's cards (spec 10 §3.7): the
+// party's randoms in slot order, the accept options' order, with their traits.
+#[test]
+fn the_run_view_shows_the_candidates_in_option_order() {
+    let mut game = founded();
+    finish_solo(&mut game, RunOutcome::Cleared);
+    let candidates = randoms(&game);
+    let snapshot = game.snapshot();
+    let run = snapshot.run.as_ref().unwrap();
+    let shown: Vec<HeroId> = run.randoms.iter().map(|h| h.id).collect();
+    assert_eq!(shown, candidates);
+    let choice = snapshot.pending_choice.as_ref().unwrap();
+    for (option, hero) in choice.options.iter().zip(&run.randoms) {
+        assert_eq!(option.label, hero.name);
+        assert!(!hero.traits.is_empty(), "the racial at least");
+    }
+}
+
 // Done (1.6.3) [GUILD-021] [GUILD-020] [RUN-017] A cleared run with four
 // randoms offers one invite: `InviteOffered`, a choice with one option per
 // random (slot order) plus Decline, and the summary waits

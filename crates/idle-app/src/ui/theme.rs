@@ -6,6 +6,7 @@
 use bevy::prelude::*;
 use idle_content::common::{Rarity, School};
 use idle_content::progression::Quality;
+use idle_content::run::BoonCategory;
 
 use super::fonts::UiFonts;
 
@@ -231,6 +232,20 @@ fn rarity_quality(rarity: Rarity) -> Quality {
         Rarity::Uncommon => Quality::Uncommon,
         Rarity::Rare => Quality::Rare,
         Rarity::Epic => Quality::Epic,
+    }
+}
+
+/// A boon's downside, and anything else a choice says against itself (spec 10 §3.7).
+pub const DOWNSIDE: Color = rgb8(0xFF, 0x4D, 0x4D);
+
+/// A boon's name by its category (spec 10 §3.7). `[PRES-061]` The card says the category in words too.
+pub fn boon_colour(category: BoonCategory) -> Color {
+    match category {
+        BoonCategory::Offense => rgb8(0xFF, 0x80, 0x40),
+        BoonCategory::Defense => rgb8(0x8C, 0xB4, 0xFF),
+        BoonCategory::Healing => rgb8(0x5C, 0xE0, 0x6C),
+        BoonCategory::Utility => rgb8(0xFF, 0xD1, 0x00),
+        BoonCategory::Cursed => rgb8(0xB0, 0x6C, 0xE8),
     }
 }
 

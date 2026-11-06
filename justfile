@@ -143,10 +143,12 @@ golden-update name="--all":
 
 # [PRES-110] [TEST-072] idle-app with no window and no GPU, on the stub: one script through every
 # state but FatalError, and one into it. A script exits non-zero if it sticks, misses a state, or sends
-# an event dispatch drops ([PRES-020]). The first writes the ticker to a file (spec 12 §3.9).
+# an event dispatch drops ([PRES-020]). The first writes the ticker to a file (spec 12 §3.9). `choices`
+# answers a run's choices by their buttons on screen, with auto-pick off ([PRES-051]).
 smoke:
     cargo run -q -p idle-app -- --headless --content content/base --script smoke --ticker target/smoke-ticker.txt
     grep -q '^Run over: ' target/smoke-ticker.txt
+    cargo run -q -p idle-app -- --headless --content content/base --script choices
     env -u IDLE_CONTENT cargo run -q -p idle-app -- --headless --script fatal
 
 # [CONTENT-022] regenerate the committed per-kind JSON Schemas; fails when

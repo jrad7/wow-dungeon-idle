@@ -81,6 +81,30 @@ fn the_smoke_script_walks_through_every_state() {
     assert!(app.world().get_resource::<State<RunState>>().is_none());
 }
 
+// [PRES-051] Auto-pick off, and each of a run's choices answered by pressing its button on screen:
+// a boon, an event, a vendor on the overlay, then the invite on the summary, and Continue to the hall.
+#[test]
+fn the_choices_script_answers_each_kind_on_screen() {
+    let (app, exit) = run(AppConfig {
+        content: Some(content()),
+        script: Some("choices".to_owned()),
+        ..AppConfig::default()
+    });
+    let runner = app.world().resource::<ScriptRunner>();
+    assert_eq!(exit, AppExit::Success, "{:?}", runner.failure);
+    use idle_content::common::ChoiceKind;
+    let answered = &runner.answered_by_ui;
+    for kind in [
+        ChoiceKind::BoonPick,
+        ChoiceKind::EventDecision,
+        ChoiceKind::Vendor,
+        ChoiceKind::Invite,
+    ] {
+        assert!(answered.contains(&kind), "{kind:?} not in {answered:?}");
+    }
+    assert_eq!(answered.last(), Some(&ChoiceKind::Invite), "the run's last");
+}
+
 // [PRES-021] The same script on the clock, as a player has it, not at a script's fixed pace: every state
 // is still reached in order, with the lead under its cap on every frame and the screen getting to the
 // run's end. Ten frames a second, so a whole run takes a few thousand updates.

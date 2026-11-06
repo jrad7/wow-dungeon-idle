@@ -7,7 +7,7 @@ use idle_sim::{Command, Phase};
 
 use crate::config::AppConfig;
 use crate::session::{Content, Session};
-use crate::states::{AppState, RunState};
+use crate::states::AppState;
 use crate::ui::{ShowToast, UiFonts, theme};
 
 /// What a placeholder screen's button would say.
@@ -38,11 +38,10 @@ pub struct FatalReason(pub String);
 pub struct CommandFailures(pub Vec<String>);
 
 pub(crate) fn plugin(app: &mut App) {
+    // The run's sub-states speak for themselves: the loader, the HUD, the choice overlay
+    // (`choice_ui.rs`) and the summary (`summary.rs`).
     for state in AppState::ALL {
         app.add_systems(OnEnter(state), show_app_state(state));
-    }
-    for state in RunState::ALL {
-        app.add_systems(OnEnter(state), show_run_state(state));
     }
 }
 
@@ -89,21 +88,6 @@ fn show_app_state(
             crate::page::say_err!("{text}");
         }
         commands.spawn((DespawnOnExit(state), line(&fonts, theme::SPACE_XL, text)));
-    }
-}
-
-fn show_run_state(state: RunState) -> impl FnMut(Commands, Res<UiFonts>) {
-    move |mut commands, fonts| {
-        let text = match state {
-            // `scene::spawn_loader` says it.
-            RunState::Loading => return,
-            // The HUD's frames and bar say these.
-            RunState::Walk | RunState::Combat => return,
-            RunState::Choice => "A choice",
-            RunState::Summary => "Run summary",
-        };
-        let below = theme::SPACE_XL * 3.0;
-        commands.spawn((DespawnOnExit(state), line(&fonts, below, text.to_owned())));
     }
 }
 

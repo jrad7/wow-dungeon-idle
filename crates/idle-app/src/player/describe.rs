@@ -151,7 +151,8 @@ fn item(snapshot: &Snapshot, id: ItemInstanceId) -> String {
     }
 }
 
-fn money(copper: u64) -> String {
+/// Coin as the client writes it: `1g 23s 45c`.
+pub fn money(copper: u64) -> String {
     let (gold, silver, rest) = (copper / 10_000, copper / 100 % 100, copper % 100);
     match (gold, silver) {
         (0, 0) => format!("{rest}c"),

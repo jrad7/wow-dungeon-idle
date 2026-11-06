@@ -25,6 +25,7 @@ use pacing::{Beat, Pacer, Released};
 use skip::{Control, Skip};
 use ticker::Ticker;
 
+use crate::choice_ui::ChoiceNotes;
 use crate::session::{Content, Session};
 use crate::states::{AppState, RunState};
 use crate::ui::ShowToast;
@@ -273,12 +274,19 @@ pub struct Moves {
     return_to: Option<RunState>,
     /// The choice the overlay is for: the one on the timeline, as the sim may be past it by then.
     open_choice: Option<Choice>,
+    /// What the timeline said of a choice that the choice does not carry (task 4.5.1).
+    notes: ChoiceNotes,
 }
 
 impl Moves {
     /// The choice `Run::Choice` is showing.
     pub const fn open_choice(&self) -> Option<&Choice> {
         self.open_choice.as_ref()
+    }
+
+    /// The boons a slate offers and the event a choice comes from, as the timeline has shown them.
+    pub const fn notes(&self) -> &ChoiceNotes {
+        &self.notes
     }
 }
 
@@ -389,6 +397,7 @@ fn dispatch_one(
 ) -> Option<Move> {
     let kind = &event.kind;
     dispatch.coverage.note_dispatched(kind);
+    moves.notes.note(kind);
     let change = moves.router.route(kind);
     match (change, kind) {
         (Some(Move::OpenChoice), EventKind::ChoiceRequested { choice }) => {

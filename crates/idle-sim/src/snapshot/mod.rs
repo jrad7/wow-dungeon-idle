@@ -157,6 +157,10 @@ pub struct RunView {
     pub loot_bag: Vec<ItemInstanceId>,
     pub gold_copper: u64,
     pub kills: u32,
+    /// The party's randoms in slot order, whole: what an invite's cards show of each candidate,
+    /// traits included (spec 10 §3.7 Run summary, spec 07 §3.6). The `Invite` choice's accept
+    /// options are in this order.
+    pub randoms: Vec<HeroView>,
 }
 
 /// The fight in progress (spec 03 §7.1, spec 10 §3.6), what a save loaded
@@ -314,6 +318,16 @@ pub struct EquippedView {
     pub item: ItemView,
 }
 
+/// An aura's player-facing modifier lines, the same an item aura's tooltip shows (spec 10 §3.8): for
+/// a boon's card and its downside (spec 10 §3.7). Empty for an id content does not have.
+pub fn aura_lines(content: &ContentDb, aura: &str) -> Vec<String> {
+    idle_content::id::AuraId::new(aura)
+        .ok()
+        .and_then(|id| content.by_id(&id))
+        .map(|def| def.modifiers.iter().flat_map(aura_lines::lines).collect())
+        .unwrap_or_default()
+}
+
 /// Builds the views. Reads only; never touches RNG (`[SIM-054]`).
 pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
     let guild = state.guild.as_ref().map(|g| GuildView {
@@ -361,6 +375,12 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
         loot_bag: r.loot_bag.iter().map(|i| i.id).collect(),
         gold_copper: r.gold_copper,
         kills: r.kills,
+        randoms: r
+            .party
+            .iter()
+            .filter(|m| !m.is_guild)
+            .map(|m| hero_view(content, &m.hero, state.tick))
+            .collect(),
     });
     let combat = fight_on(state).map(|c| {
         let party = run.as_ref().map_or(&[][..], |r| &r.party);

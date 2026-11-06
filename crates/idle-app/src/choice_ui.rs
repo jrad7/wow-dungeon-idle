@@ -1,20 +1,65 @@
-//! `Run::Choice`: an overlay on the scene, which goes on moving under it, while the sim and the player
-//! wait (`[PRES-002]`, `[SIM-002]`). A title and a button per option, so a run can be played; task 4.5.1
-//! gives each `ChoiceKind` its cards here (`[PRES-051]`).
+//! Every `ChoiceKind` on screen (spec 10 §3.7, `[PRES-051]`).
+//!
+//! [`layout`] says what a choice looks like, as plain data with no Bevy, from the choice, the snapshot's
+//! views and display data from content (`[PRES-050]`); its `match` has no wildcard, so a new kind does not
+//! compile until it has a rendering here. [`screen_of`] says where each is shown: the overlay on the run's
+//! scene (`Run::Choice`, `[PRES-002]`), the run summary's panels (`summary.rs`), or a hub screen.
+//! [`spawn_layout`] builds a layout from the toolkit's widgets for whichever screen it is.
+//!
+//! A button's press is the answer, a `ResolveChoice` with the option's index and, for an invite into a
+//! full roster, whom to dismiss (spec 07 §3.6). The sim says what is enabled; nothing here decides it.
 
 use bevy::input_focus::InputFocus;
 use bevy::input_focus::tab_navigation::TabGroup;
 use bevy::prelude::*;
 use bevy::ui::FocusPolicy;
 use idle_content::common::ChoiceKind;
-use idle_sim::Command;
-use idle_sim::state::ChoiceId;
+use idle_content::id::kind;
+use idle_content::progression::Quality;
+use idle_content::run::{BoonCategory, Risk};
+use idle_content::{ContentDb, DefOf};
+use idle_render::IconRef;
+use idle_sim::commands::ChoicePayload;
+use idle_sim::events::BoonOfferView;
+use idle_sim::snapshot::{HeroView, RunView, aura_lines};
+use idle_sim::state::{ChoiceId, OptionAction};
+use idle_sim::{Choice, ChoiceContext, Command, EventKind};
 
 use crate::player::Moves;
+use crate::player::describe::money;
 use crate::screens::Intent;
-use crate::session::Session;
+use crate::session::{Content, Session};
 use crate::states::RunState;
-use crate::ui::{Disabled, ModalStack, ShowToast, UiEvent, UiFonts, button, theme};
+use crate::ui::{
+    CardSpec, Disabled, ModalStack, PortraitSource, ShowToast, UiEvent, UiFonts, button, card,
+    card_footer, theme, wrap_row,
+};
+
+/// Where a kind of choice is answered (`[PRES-051]`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChoiceScreen {
+    /// `Run::Choice`, over the scene.
+    Overlay,
+    /// A panel of the run summary's, as the run has ended (spec 10 §3.7 Run summary).
+    Summary,
+    /// Hero creation's trait slate (task 4.5.2).
+    HeroCreation,
+    /// The hub's Candidates tab (task 4.5.5).
+    Candidates,
+}
+
+/// No wildcard: a new kind says where it goes (`[PRES-051]`).
+pub const fn screen_of(kind: ChoiceKind) -> ChoiceScreen {
+    match kind {
+        ChoiceKind::BoonPick | ChoiceKind::EventDecision | ChoiceKind::Vendor => {
+            ChoiceScreen::Overlay
+        }
+        // Asked once the run is over, talent picks before the invite (spec 08 §3.3, spec 07 §3.6).
+        ChoiceKind::TalentPick | ChoiceKind::Invite => ChoiceScreen::Summary,
+        ChoiceKind::StarterTrait => ChoiceScreen::HeroCreation,
+        ChoiceKind::OfflineRecruit => ChoiceScreen::Candidates,
+    }
+}
 
 /// The overlay, and the button that takes the focus when it is on screen.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -22,11 +67,112 @@ pub struct ChoiceOverlay {
     first: Option<Entity>,
 }
 
-/// An option's button.
-#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+/// An option's button: what pressing it answers.
+#[derive(Component, Clone, Debug, PartialEq, Eq)]
 pub struct ChoiceAnswer {
     pub choice: ChoiceId,
     pub option: u8,
+    /// Whom an invite into a full roster dismisses (spec 07 §3.6, `[GUILD-022]`).
+    pub payload: Option<ChoicePayload>,
+}
+
+impl ChoiceAnswer {
+    pub fn command(&self) -> Command {
+        Command::ResolveChoice {
+            choice: self.choice,
+            option: self.option,
+            payload: self.payload.clone(),
+        }
+    }
+}
+
+/// What the timeline said about a choice that the choice itself does not repeat: the boons a slate
+/// offers, and the event an `EventDecision` or a vendor comes from. A save loaded mid-choice has neither,
+/// and the layout falls back to the options' own labels.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ChoiceNotes {
+    boons: Option<(ChoiceId, Vec<BoonOfferView>)>,
+    event: Option<String>,
+}
+
+impl ChoiceNotes {
+    /// Follows the log, every event in order as it is dispatched.
+    pub fn note(&mut self, event: &EventKind) {
+        match event {
+            EventKind::BoonOffered { choice, boons } => self.boons = Some((*choice, boons.clone())),
+            EventKind::EventTriggered { event } => self.event = Some(event.clone()),
+            EventKind::RunStarted { .. } => *self = Self::default(),
+            _ => {}
+        }
+    }
+
+    fn boons(&self, choice: ChoiceId) -> &[BoonOfferView] {
+        match &self.boons {
+            Some((id, boons)) if *id == choice => boons,
+            _ => &[],
+        }
+    }
+}
+
+/// What a layout reads beside the choice.
+#[derive(Clone, Copy)]
+pub struct Facts<'a> {
+    pub content: &'a ContentDb,
+    pub roster: &'a [HeroView],
+    pub run: Option<&'a RunView>,
+    pub notes: &'a ChoiceNotes,
+}
+
+/// How a line of text reads.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tone {
+    Normal,
+    Dim,
+    /// A boon's downside, in red (spec 10 §3.7).
+    Bad,
+    /// An item's quality colour. `[PRES-061]` The text says the quality too.
+    Quality(Quality),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Line {
+    pub text: String,
+    pub tone: Tone,
+}
+
+impl Line {
+    fn new(text: impl Into<String>, tone: Tone) -> Self {
+        Self {
+            text: text.into(),
+            tone,
+        }
+    }
+}
+
+/// One button.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Answer {
+    pub label: String,
+    /// As the sim says (`[RUN-012]`): a disabled option is shown greyed, and cannot be pressed.
+    pub enabled: bool,
+    pub answer: ChoiceAnswer,
+}
+
+/// One option: a card (a boon, a talent, a candidate) or a row, its lines, and its buttons. A candidate
+/// into a full roster has one button per hero it could replace.
+#[derive(Clone, Debug)]
+pub struct Entry {
+    pub card: Option<CardSpec>,
+    pub lines: Vec<Line>,
+    pub answers: Vec<Answer>,
+}
+
+/// A whole choice on screen.
+#[derive(Clone, Debug)]
+pub struct Layout {
+    pub title: String,
+    pub lines: Vec<Line>,
+    pub entries: Vec<Entry>,
 }
 
 const fn title(kind: ChoiceKind) -> &'static str {
@@ -41,20 +187,429 @@ const fn title(kind: ChoiceKind) -> &'static str {
     }
 }
 
+const fn category_label(category: BoonCategory) -> &'static str {
+    match category {
+        BoonCategory::Offense => "Offense",
+        BoonCategory::Defense => "Defense",
+        BoonCategory::Healing => "Healing",
+        BoonCategory::Utility => "Utility",
+        BoonCategory::Cursed => "Cursed",
+    }
+}
+
+const fn risk_label(risk: Risk) -> Option<&'static str> {
+    match risk {
+        Risk::None => None,
+        Risk::Low => Some("Risk: low"),
+        Risk::Medium => Some("Risk: medium"),
+        Risk::High => Some("Risk: high"),
+    }
+}
+
+fn def<'a, K: DefOf>(db: &'a ContentDb, id: &str) -> Option<&'a K::Def> {
+    db.table::<K>().key_str(id).map(|key| db.get(key))
+}
+
+/// A content id's name, or the end of the id for one the pack does not have.
+fn name_of<K: DefOf>(db: &ContentDb, id: &str, name: impl Fn(&K::Def) -> String) -> String {
+    def::<K>(db, id).map_or_else(
+        || id.rsplit(['.', ':']).next().unwrap_or(id).to_owned(),
+        name,
+    )
+}
+
+/// What a choice looks like (`[PRES-051]`). No wildcard on the kind.
+pub fn layout(choice: &Choice, facts: Facts<'_>) -> Layout {
+    let mut layout = Layout {
+        title: title(choice.kind).to_owned(),
+        lines: Vec::new(),
+        entries: Vec::new(),
+    };
+    match choice.kind {
+        ChoiceKind::BoonPick => boons(choice, facts, &mut layout),
+        ChoiceKind::EventDecision => event(choice, facts, &mut layout),
+        ChoiceKind::Vendor => vendor(choice, facts, &mut layout),
+        ChoiceKind::TalentPick => talents(choice, facts, &mut layout),
+        ChoiceKind::Invite => invite(choice, facts, &mut layout),
+        // Their own screens come with tasks 4.5.2 and 4.5.5; until then, a button per option.
+        ChoiceKind::StarterTrait | ChoiceKind::OfflineRecruit => {
+            layout.entries = options(choice).map(|(at, _)| plain(choice, at)).collect();
+        }
+    }
+    layout
+}
+
+/// The options with the index `ResolveChoice` takes.
+fn options(choice: &Choice) -> impl Iterator<Item = (u8, &idle_sim::state::ChoiceOption)> {
+    choice
+        .options
+        .iter()
+        .enumerate()
+        .filter_map(|(at, option)| u8::try_from(at).ok().map(|at| (at, option)))
+}
+
+fn answer(choice: &Choice, at: u8, label: impl Into<String>) -> Answer {
+    Answer {
+        label: label.into(),
+        enabled: choice.options[usize::from(at)].enabled,
+        answer: ChoiceAnswer {
+            choice: choice.id,
+            option: at,
+            payload: None,
+        },
+    }
+}
+
+/// An option as a button with its own label, greyed if the sim says so.
+fn plain(choice: &Choice, at: u8) -> Entry {
+    let option = &choice.options[usize::from(at)];
+    let mut lines = Vec::new();
+    if !option.enabled {
+        lines.push(Line::new("Unavailable", Tone::Dim));
+    }
+    Entry {
+        card: None,
+        lines,
+        answers: vec![answer(choice, at, option.label.clone())],
+    }
+}
+
+/// 2–3 cards and Skip: icon, name in its category's colour, what the aura does, and its downside in red.
+fn boons(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
+    let offers = facts.notes.boons(choice.id);
+    for (at, option) in options(choice) {
+        let offer = offers.get(usize::from(at));
+        let boon = offer.and_then(|o| def::<kind::Boon>(facts.content, &o.boon));
+        let entry = match (option.facts.action, boon) {
+            (OptionAction::Take, Some(boon)) => {
+                let mut lines = Vec::new();
+                if let Some(downside) = offer.and_then(|o| o.downside.as_deref()) {
+                    let name = name_of::<kind::Aura>(facts.content, downside, |d| d.name.clone());
+                    lines.push(Line::new(format!("Downside: {name}"), Tone::Bad));
+                    for line in aura_lines(facts.content, downside) {
+                        lines.push(Line::new(line, Tone::Bad));
+                    }
+                }
+                Entry {
+                    card: Some(CardSpec {
+                        image: Some(PortraitSource::Icon(IconRef(boon.icon.clone()))),
+                        title: boon.name.clone(),
+                        title_colour: theme::boon_colour(boon.category),
+                        subtitle: format!("{} boon", category_label(boon.category)),
+                        body: aura_lines(facts.content, boon.aura.as_str()).join("\n"),
+                    }),
+                    lines,
+                    answers: vec![answer(choice, at, "Take")],
+                }
+            }
+            // A save loaded mid-choice has no `BoonOffered`: the option's own label and category.
+            (OptionAction::Take, None) => match option.facts.category {
+                Some(category) => Entry {
+                    card: Some(CardSpec {
+                        image: None,
+                        title: option.label.clone(),
+                        title_colour: theme::boon_colour(category),
+                        subtitle: format!("{} boon", category_label(category)),
+                        body: String::new(),
+                    }),
+                    lines: Vec::new(),
+                    answers: vec![answer(choice, at, "Take")],
+                },
+                None => plain(choice, at),
+            },
+            (OptionAction::Decline | OptionAction::Queue, _) => plain(choice, at),
+        };
+        layout.entries.push(entry);
+    }
+}
+
+/// The event's text and a row per option, with its risk and cost.
+fn event(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
+    if let Some(event) = facts
+        .notes
+        .event
+        .as_deref()
+        .and_then(|id| def::<kind::Event>(facts.content, id))
+    {
+        layout.title.clone_from(&event.name);
+        layout.lines.push(Line::new(event.text.clone(), Tone::Normal));
+    }
+    for (at, option) in options(choice) {
+        let mut entry = plain(choice, at);
+        if let Some(risk) = option.facts.risk.and_then(risk_label) {
+            entry.lines.push(Line::new(risk, Tone::Dim));
+        }
+        if let Some(cost) = option.facts.gold_cost_copper {
+            entry
+                .lines
+                .push(Line::new(format!("Costs {}", money(cost)), Tone::Dim));
+        }
+        layout.entries.push(entry);
+    }
+}
+
+/// The stock with prices, what the run can spend, and what cannot be bought greyed (ADR-0044 changes
+/// only which, as the sim reports it).
+fn vendor(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
+    if let Some(run) = facts.run {
+        layout.lines.push(Line::new(
+            format!("The run has {}.", money(run.gold_copper)),
+            Tone::Normal,
+        ));
+    }
+    for (at, option) in options(choice) {
+        let mut entry = plain(choice, at);
+        if let Some(cost) = option.facts.gold_cost_copper {
+            entry.lines.insert(0, Line::new(money(cost), Tone::Dim));
+        }
+        layout.entries.push(entry);
+    }
+}
+
+/// Whose pick and which tier, from the choice's `context`, and a card per talent.
+fn talents(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
+    let picker = match &choice.context {
+        Some(ChoiceContext::TalentPick { hero, tier }) => {
+            let hero = facts.roster.iter().find(|h| h.id == *hero);
+            if let Some(hero) = hero {
+                layout.title = format!("Pick a talent for {}", hero.name);
+            }
+            layout
+                .lines
+                .push(Line::new(format!("Tier {tier}"), Tone::Normal));
+            hero.map(|h| (h.spec.as_str(), *tier))
+        }
+        None => None,
+    };
+    for (at, option) in options(choice) {
+        let talent = picker.and_then(|(spec, tier)| {
+            facts
+                .content
+                .table::<kind::Talent>()
+                .iter()
+                .map(|(_, d)| d)
+                .find(|d| d.spec.as_str() == spec && d.tier == tier && d.name == option.label)
+        });
+        let entry = match talent {
+            Some(talent) => Entry {
+                card: Some(CardSpec {
+                    image: Some(PortraitSource::Icon(IconRef(talent.icon.clone()))),
+                    title: talent.name.clone(),
+                    title_colour: theme::TEXT_TITLE,
+                    subtitle: format!("Tier {} talent", talent.tier),
+                    body: talent.description.clone(),
+                }),
+                lines: Vec::new(),
+                answers: vec![answer(choice, at, "Pick")],
+            },
+            None => plain(choice, at),
+        };
+        layout.entries.push(entry);
+    }
+}
+
+/// A card per random (`RunView.randoms`, the accept options' order) and Decline. Into a full roster, each
+/// card has a button per hero who may be dismissed to make room, which is the payload (spec 07 §3.6).
+fn invite(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
+    let randoms = facts.run.map_or(&[][..], |run| &run.randoms);
+    let mut next = 0;
+    if choice.options.iter().any(|o| o.facts.requires_dismiss) {
+        layout.lines.push(Line::new(
+            "The roster is full: inviting someone means dismissing a hero.",
+            Tone::Normal,
+        ));
+    }
+    for (at, option) in options(choice) {
+        let entry = match (option.facts.action, option.facts.candidate) {
+            (OptionAction::Take, Some(_)) => {
+                let hero = randoms.get(next);
+                next += 1;
+                match hero {
+                    Some(hero) => candidate_card(choice, at, hero, facts),
+                    None => plain(choice, at),
+                }
+            }
+            (OptionAction::Take | OptionAction::Queue | OptionAction::Decline, _) => {
+                plain(choice, at)
+            }
+        };
+        layout.entries.push(entry);
+    }
+}
+
+fn candidate_card(choice: &Choice, at: u8, hero: &HeroView, facts: Facts<'_>) -> Entry {
+    let db = facts.content;
+    let spec = name_of::<kind::Spec>(db, &hero.spec, |d| d.name.clone());
+    let class = name_of::<kind::Class>(db, &hero.class, |d| d.name.clone());
+    let traits: Vec<String> = hero
+        .traits
+        .iter()
+        .map(|t| name_of::<kind::Trait>(db, t, |d| d.name.clone()))
+        .collect();
+    let option = &choice.options[usize::from(at)];
+    let answers = if option.facts.requires_dismiss {
+        let mut answers: Vec<Answer> = facts
+            .roster
+            .iter()
+            .filter(|h| h.dismissable)
+            .map(|h| Answer {
+                label: format!("Invite, dismissing {}", h.name),
+                enabled: option.enabled,
+                answer: ChoiceAnswer {
+                    choice: choice.id,
+                    option: at,
+                    payload: Some(ChoicePayload::Dismiss(h.id)),
+                },
+            })
+            .collect();
+        if answers.is_empty() {
+            let mut none = answer(choice, at, "Invite (no one can be dismissed)");
+            none.enabled = false;
+            answers.push(none);
+        }
+        answers
+    } else {
+        vec![answer(choice, at, "Invite")]
+    };
+    Entry {
+        card: Some(CardSpec {
+            image: Some(PortraitSource::Class {
+                class: hero.class.clone(),
+                race: hero.race.clone(),
+            }),
+            title: hero.name.clone(),
+            title_colour: theme::rarity_colour(hero.rarity),
+            subtitle: format!(
+                "Level {} {} {spec} {class}",
+                hero.level,
+                theme::rarity_label(hero.rarity)
+            ),
+            body: format!("Traits: {}", traits.join(", ")),
+        }),
+        lines: Vec::new(),
+        answers,
+    }
+}
+
+fn tone_colour(tone: Tone) -> Color {
+    match tone {
+        Tone::Normal => theme::TEXT,
+        Tone::Dim => theme::TEXT_DIM,
+        Tone::Bad => theme::DOWNSIDE,
+        Tone::Quality(quality) => theme::quality_colour(quality),
+    }
+}
+
+pub(crate) fn spawn_lines(commands: &mut Commands, parent: Entity, fonts: &UiFonts, lines: &[Line]) {
+    for line in lines {
+        commands.spawn((
+            ChildOf(parent),
+            theme::text(
+                fonts,
+                line.text.clone(),
+                theme::FONT_BODY,
+                tone_colour(line.tone),
+            ),
+        ));
+    }
+}
+
+fn spawn_answers(
+    commands: &mut Commands,
+    parent: Entity,
+    fonts: &UiFonts,
+    answers: &[Answer],
+    first: &mut Option<Entity>,
+) {
+    for answer in answers {
+        let mut entity = commands.spawn((
+            ChildOf(parent),
+            button(fonts, answer.label.clone()),
+            answer.answer.clone(),
+        ));
+        if answer.enabled {
+            *first = first.or(Some(entity.id()));
+        } else {
+            entity.insert(Disabled);
+        }
+    }
+}
+
+/// Builds `layout` under `parent`: its title and lines, the cards in a row, the rest under them. Hands
+/// back the first enabled button, for the focus.
+pub fn spawn_layout(
+    commands: &mut Commands,
+    parent: Entity,
+    fonts: &UiFonts,
+    layout: &Layout,
+) -> Option<Entity> {
+    commands.spawn((
+        ChildOf(parent),
+        theme::text(
+            fonts,
+            layout.title.clone(),
+            theme::FONT_TITLE,
+            theme::TEXT_TITLE,
+        ),
+    ));
+    spawn_lines(commands, parent, fonts, &layout.lines);
+    let mut first = None;
+    let has_cards = layout.entries.iter().any(|e| e.card.is_some());
+    let cards = has_cards.then(|| commands.spawn((ChildOf(parent), wrap_row())).id());
+    for entry in &layout.entries {
+        match (&entry.card, cards) {
+            (Some(spec), Some(row)) => {
+                let card = commands
+                    .spawn((ChildOf(row), card(fonts, spec.clone())))
+                    .id();
+                spawn_lines(commands, card, fonts, &entry.lines);
+                let footer = commands.spawn((ChildOf(card), card_footer())).id();
+                spawn_answers(commands, footer, fonts, &entry.answers, &mut first);
+            }
+            _ => {
+                let row = commands
+                    .spawn((
+                        ChildOf(parent),
+                        Node {
+                            flex_direction: FlexDirection::Column,
+                            row_gap: px(theme::SPACE_XS),
+                            ..default()
+                        },
+                    ))
+                    .id();
+                spawn_answers(commands, row, fonts, &entry.answers, &mut first);
+                spawn_lines(commands, row, fonts, &entry.lines);
+            }
+        }
+    }
+    first
+}
+
 /// Builds nothing for a choice already answered, which is auto-pick's every choice and closes next frame.
 pub(crate) fn open_overlay(
     mut commands: Commands,
     fonts: Res<UiFonts>,
     moves: Res<Moves>,
-    session: Res<Session>,
+    content: Res<Content>,
+    mut session: ResMut<Session>,
     mut focus: ResMut<InputFocus>,
 ) {
-    let Some(choice) = moves.open_choice() else {
+    let Some(choice) = moves.open_choice().cloned() else {
         return;
     };
     if session.pending_choice().map(|pending| pending.id) != Some(choice.id) {
         return;
     }
+    let view = session.view();
+    let layout = layout(
+        &choice,
+        Facts {
+            content: &content.0,
+            roster: &view.roster,
+            run: view.run.as_ref(),
+            notes: moves.notes(),
+        },
+    );
     let root = commands
         .spawn((
             DespawnOnExit(RunState::Choice),
@@ -78,7 +633,7 @@ pub(crate) fn open_overlay(
             ChildOf(root),
             Node {
                 flex_direction: FlexDirection::Column,
-                width: px(theme::MODAL_WIDTH),
+                min_width: px(theme::MODAL_WIDTH),
                 max_width: percent(90),
                 row_gap: px(theme::SPACE_M),
                 padding: UiRect::all(px(theme::SPACE_L)),
@@ -89,34 +644,7 @@ pub(crate) fn open_overlay(
             BorderColor::all(theme::BORDER),
         ))
         .id();
-    commands.spawn((
-        ChildOf(dialog),
-        theme::text(
-            &fonts,
-            title(choice.kind),
-            theme::FONT_TITLE,
-            theme::TEXT_TITLE,
-        ),
-    ));
-    let mut first = None;
-    for (at, option) in choice.options.iter().enumerate() {
-        let Ok(index) = u8::try_from(at) else {
-            break;
-        };
-        let mut entity = commands.spawn((
-            ChildOf(dialog),
-            button(&fonts, option.label.clone()),
-            ChoiceAnswer {
-                choice: choice.id,
-                option: index,
-            },
-        ));
-        if option.enabled {
-            first = first.or(Some(entity.id()));
-        } else {
-            entity.insert(Disabled);
-        }
-    }
+    let first = spawn_layout(&mut commands, dialog, &fonts, &layout);
     commands.entity(root).insert(ChoiceOverlay { first });
     focus.0 = first;
 }
@@ -125,7 +653,8 @@ pub(crate) fn close_overlay(mut focus: ResMut<InputFocus>) {
     focus.0 = None;
 }
 
-/// A button's press is the answer. If the sim refuses it, the command path says why (`[PRES-111]`).
+/// A button's press is the answer, on the overlay or the summary. If the sim refuses it, the command path
+/// says why (`[PRES-111]`).
 pub(crate) fn read_answers(
     mut events: MessageReader<UiEvent>,
     answers: Query<&ChoiceAnswer>,
@@ -135,11 +664,7 @@ pub(crate) fn read_answers(
         if let UiEvent::Pressed(entity) = event
             && let Ok(answer) = answers.get(*entity)
         {
-            intents.write(Intent::Issue(Command::ResolveChoice {
-                choice: answer.choice,
-                option: answer.option,
-                payload: None,
-            }));
+            intents.write(Intent::Issue(answer.command()));
         }
     }
 }
@@ -165,5 +690,280 @@ pub(crate) fn read_escape(
             focus.0 = None;
             toasts.write(ShowToast::info("Esc brings the choice back."));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use idle_sim::state::{CandidateFacts, ChoiceOption, HeroId, OptionFacts};
+    use idle_sim::{Game, Snapshot};
+
+    use super::*;
+
+    fn db() -> Arc<ContentDb> {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+        Arc::new(idle_content::load_dir(path).expect("the base pack"))
+    }
+
+    /// A guild of one, its hero's starter trait taken.
+    fn founded(db: &Arc<ContentDb>) -> Game {
+        let mut game = Game::new(db.clone(), 6);
+        let create = serde_json::from_str(
+            r#"{ "CreateHero": {
+                "name": "Layout", "race": "race:orc", "class": "class:warrior",
+                "spec": "spec:warrior.protection",
+                "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+            } }"#,
+        )
+        .expect("the command parses");
+        game.apply(create).expect("hero");
+        let trait_choice = game.pending_choice().expect("the trait slate").id;
+        game.apply(Command::ResolveChoice {
+            choice: trait_choice,
+            option: 0,
+            payload: None,
+        })
+        .expect("a trait");
+        game
+    }
+
+    fn option(label: &str, facts: OptionFacts) -> ChoiceOption {
+        ChoiceOption {
+            label: label.to_owned(),
+            enabled: true,
+            facts,
+        }
+    }
+
+    fn choice(kind: ChoiceKind, options: Vec<ChoiceOption>) -> Choice {
+        Choice {
+            id: ChoiceId(7),
+            kind,
+            options,
+            context: None,
+        }
+    }
+
+    fn facts<'a>(db: &'a ContentDb, snapshot: &'a Snapshot, notes: &'a ChoiceNotes) -> Facts<'a> {
+        Facts {
+            content: db,
+            roster: &snapshot.roster,
+            run: snapshot.run.as_ref(),
+            notes,
+        }
+    }
+
+    // [PRES-051] Every kind has a screen, and the ones the run shows are the overlay's or the summary's.
+    #[test]
+    fn every_kind_has_a_screen() {
+        for kind in [
+            ChoiceKind::BoonPick,
+            ChoiceKind::EventDecision,
+            ChoiceKind::Vendor,
+            ChoiceKind::StarterTrait,
+            ChoiceKind::Invite,
+            ChoiceKind::OfflineRecruit,
+            ChoiceKind::TalentPick,
+        ] {
+            let screen = screen_of(kind);
+            let in_run = matches!(screen, ChoiceScreen::Overlay | ChoiceScreen::Summary);
+            assert_eq!(
+                in_run,
+                !matches!(kind, ChoiceKind::StarterTrait | ChoiceKind::OfflineRecruit),
+                "{kind:?}"
+            );
+            let one = choice(kind, vec![option("Only", OptionFacts::default())]);
+            let db = db();
+            let snapshot = Game::new(db.clone(), 1).snapshot();
+            let notes = ChoiceNotes::default();
+            let shown = layout(&one, facts(&db, &snapshot, &notes));
+            assert!(!shown.title.is_empty());
+            assert_eq!(shown.entries.len(), 1, "{kind:?}");
+        }
+    }
+
+    // [PRES-051] spec 10 §3.7: a boon slate is a card each, from its `BoonOffered`, name in the category's
+    // colour with the category in words (`[PRES-061]`), the aura's lines, the downside in red, and Skip.
+    #[test]
+    fn a_boon_slate_is_cards_and_skip() {
+        let db = db();
+        let snapshot = Game::new(db.clone(), 1).snapshot();
+        let (_, cursed) = db
+            .table::<kind::Boon>()
+            .iter()
+            .find(|(_, b)| b.downside.is_some())
+            .expect("a boon with a downside");
+        let (_, plain_boon) = db
+            .table::<kind::Boon>()
+            .iter()
+            .find(|(_, b)| b.downside.is_none())
+            .expect("a boon without");
+        let mut notes = ChoiceNotes::default();
+        notes.note(&EventKind::BoonOffered {
+            choice: ChoiceId(7),
+            boons: [plain_boon, cursed]
+                .iter()
+                .map(|b| BoonOfferView {
+                    boon: b.id.as_str().to_owned(),
+                    downside: b.downside.as_ref().map(|d| d.as_str().to_owned()),
+                })
+                .collect(),
+        });
+        let take = |boon: &idle_content::run::BoonDef| OptionFacts {
+            category: Some(boon.category),
+            ..OptionFacts::default()
+        };
+        let skip = OptionFacts {
+            action: OptionAction::Decline,
+            ..OptionFacts::default()
+        };
+        let slate = choice(
+            ChoiceKind::BoonPick,
+            vec![
+                option(&plain_boon.name, take(plain_boon)),
+                option(&cursed.name, take(cursed)),
+                option("Skip", skip),
+            ],
+        );
+        let shown = layout(&slate, facts(&db, &snapshot, &notes));
+        assert_eq!(shown.entries.len(), 3);
+        let card = shown.entries[0].card.as_ref().expect("a card");
+        assert_eq!(card.title, plain_boon.name);
+        assert_eq!(card.title_colour, theme::boon_colour(plain_boon.category));
+        assert!(card.subtitle.contains(category_label(plain_boon.category)));
+        assert_eq!(
+            card.body,
+            aura_lines(&db, plain_boon.aura.as_str()).join("\n")
+        );
+        assert!(!card.body.is_empty(), "what the aura does");
+        let downside = &shown.entries[1].lines;
+        assert!(downside[0].text.starts_with("Downside: "));
+        assert!(downside.iter().all(|line| line.tone == Tone::Bad));
+        assert!(shown.entries[2].card.is_none());
+        assert_eq!(shown.entries[2].answers[0].label, "Skip");
+        let options: Vec<u8> = shown
+            .entries
+            .iter()
+            .map(|e| e.answers[0].answer.option)
+            .collect();
+        assert_eq!(options, [0, 1, 2]);
+
+        // Another choice's slate is not this one's.
+        let other = Choice {
+            id: ChoiceId(8),
+            ..slate
+        };
+        assert!(
+            layout(&other, facts(&db, &snapshot, &notes)).entries[0]
+                .card
+                .as_ref()
+                .is_some_and(|c| c.image.is_none())
+        );
+    }
+
+    // [RUN-012] An option the sim disabled is greyed and says so; the vendor shows prices and the run's gold.
+    #[test]
+    fn the_vendor_greys_what_the_sim_disabled() {
+        let db = db();
+        let snapshot = Game::new(db.clone(), 1).snapshot();
+        let notes = ChoiceNotes::default();
+        let priced = |copper| OptionFacts {
+            gold_cost_copper: Some(copper),
+            ..OptionFacts::default()
+        };
+        let mut dear = option("Swiftness Potion", priced(12_345));
+        dear.enabled = false;
+        let wares = choice(
+            ChoiceKind::Vendor,
+            vec![
+                option("Elixir of Wisdom", priced(250)),
+                dear,
+                option("Leave", OptionFacts::default()),
+            ],
+        );
+        let shown = layout(&wares, facts(&db, &snapshot, &notes));
+        assert_eq!(shown.entries[0].lines[0].text, "2s 50c");
+        assert!(shown.entries[0].answers[0].enabled);
+        assert!(!shown.entries[1].answers[0].enabled);
+        assert_eq!(shown.entries[1].lines[0].text, "1g 23s 45c");
+        assert_eq!(shown.entries[1].lines[1].text, "Unavailable");
+    }
+
+    // [PRES-051] spec 07 §3.6: into a full roster, each candidate has a button per hero who may go, and
+    // its answer carries the dismissal; the created hero is never one (`[GUILD-004]`).
+    #[test]
+    fn an_invite_into_a_full_roster_names_whom_to_dismiss() {
+        let db = db();
+        let game = founded(&db);
+        let mut snapshot = game.snapshot();
+        let mut second = snapshot.roster[0].clone();
+        second.id = HeroId(9);
+        second.name = "Second".to_owned();
+        second.dismissable = true;
+        snapshot.roster.push(second);
+        let notes = ChoiceNotes::default();
+        let candidate = OptionFacts {
+            candidate: Some(CandidateFacts {
+                rarity: idle_content::common::Rarity::Rare,
+                role_needed: false,
+                level: 13,
+                trait_count: 1,
+            }),
+            requires_dismiss: true,
+            ..OptionFacts::default()
+        };
+        let decline = OptionFacts {
+            action: OptionAction::Decline,
+            ..OptionFacts::default()
+        };
+        let invite = choice(
+            ChoiceKind::Invite,
+            vec![option("Someone", candidate), option("Decline", decline)],
+        );
+        let shown = layout(&invite, facts(&db, &snapshot, &notes));
+        assert!(shown.lines[0].text.contains("roster is full"));
+        // No run, so no card to show; the option still has its buttons.
+        let answers = &shown.entries[0].answers;
+        assert_eq!(answers.len(), 1);
+        assert_eq!(answers[0].label, "Someone");
+
+        let mut run_snapshot = snapshot.clone();
+        let mut random = snapshot.roster[0].clone();
+        random.name = "Someone".to_owned();
+        run_snapshot.run = Some(RunView {
+            randoms: vec![random],
+            ..founded_run_view(&db)
+        });
+        let shown = layout(&invite, facts(&db, &run_snapshot, &notes));
+        let entry = &shown.entries[0];
+        let card = entry.card.as_ref().expect("a candidate card");
+        assert_eq!(card.title, "Someone");
+        assert!(card.body.starts_with("Traits: "), "{}", card.body);
+        assert_eq!(entry.answers.len(), 1, "the created hero cannot go");
+        assert_eq!(entry.answers[0].label, "Invite, dismissing Second");
+        assert_eq!(
+            entry.answers[0].answer.command(),
+            Command::ResolveChoice {
+                choice: ChoiceId(7),
+                option: 0,
+                payload: Some(ChoicePayload::Dismiss(HeroId(9))),
+            }
+        );
+        assert_eq!(shown.entries[1].answers[0].answer.payload, None);
+    }
+
+    /// A run view to build on, from a real run.
+    fn founded_run_view(db: &Arc<ContentDb>) -> RunView {
+        let mut game = founded(db);
+        game.apply(
+            serde_json::from_str(
+                r#"{ "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] } }"#,
+            )
+            .expect("the command parses"),
+        )
+        .expect("a run");
+        game.snapshot().run.expect("the run")
     }
 }
