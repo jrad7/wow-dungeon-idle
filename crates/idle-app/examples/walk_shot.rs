@@ -142,6 +142,7 @@ fn aim_camera_at_image(
 }
 
 /// As far as a player would go with screens: a hero, the starter trait, and the run.
+#[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn play(
     options: Res<Options>,
     app_state: Res<State<AppState>>,

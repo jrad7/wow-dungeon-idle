@@ -6,13 +6,13 @@
 //! content's display data for the hero's spec (ADR-0047); whether a pick is valid is `PickTalent`'s to say.
 
 use idle_content::ContentDb;
+use idle_content::common::Resource;
 use idle_content::id::kind;
 use idle_content::progression::{Slot, TalentDef};
 use idle_sim::snapshot::{HeroView, InventoryView, ItemView};
 use idle_sim::state::HeroId;
-use idle_sim::stats::StatBlock;
 
-use crate::tooltips::{HeroNames, percent_bp, resource_label};
+use crate::tooltips::{HeroNames, percent_bp, resource_amount, resource_label};
 
 /// Every slot, in `Slot`'s order (spec 08 §3.4).
 pub const SLOTS: [Slot; 17] = [
@@ -61,20 +61,30 @@ fn def<'a, K: idle_content::DefOf>(db: &'a ContentDb, id: &str) -> Option<&'a K:
     db.table::<K>().key_str(id).map(|key| db.get(key))
 }
 
-/// The word for a hero's pool: the spec's own resource, else the class's.
-pub fn resource_of(db: &ContentDb, hero: &HeroView) -> String {
+/// A hero's pool: the spec's own resource, else the class's.
+pub fn resource_kind(db: &ContentDb, hero: &HeroView) -> Option<Resource> {
     def::<kind::Spec>(db, &hero.spec)
         .and_then(|s| s.resource)
         .or_else(|| def::<kind::Class>(db, &hero.class).map(|c| c.resource))
+}
+
+/// The word for a hero's pool.
+pub fn resource_of(db: &ContentDb, hero: &HeroView) -> String {
+    resource_kind(db, hero)
         .map_or("Resource", resource_label)
         .to_owned()
 }
 
-/// The stat table (spec 04 §3.1): our own seven stats, then speed, as label and value.
-pub fn stat_rows(stats: &StatBlock, resource: &str) -> Vec<(String, String)> {
+/// The stat table (spec 04 §3.1): our own seven stats, then speed, as label and value. The pool reads
+/// as a player reads it, Rage out of 100 ([`resource_amount`]).
+pub fn stat_rows(db: &ContentDb, hero: &HeroView) -> Vec<(String, String)> {
+    let stats = &hero.stats;
     vec![
         ("Health".to_owned(), stats.health.to_string()),
-        (resource.to_owned(), stats.resource_max.to_string()),
+        (
+            resource_of(db, hero),
+            resource_amount(db, resource_kind(db, hero), i64::from(stats.resource_max)),
+        ),
         ("Attack Power".to_owned(), stats.attack_power.to_string()),
         ("Spell Power".to_owned(), stats.spell_power.to_string()),
         ("Armor".to_owned(), stats.armor.to_string()),
@@ -203,23 +213,5 @@ mod tests {
         let mut sorted = SLOTS;
         sorted.sort();
         assert_eq!(sorted, SLOTS);
-    }
-
-    #[test]
-    fn stats_read_in_words() {
-        let stats = StatBlock {
-            health: 900,
-            resource_max: 100,
-            attack_power: 120,
-            spell_power: 0,
-            armor: 1500,
-            haste_bp: 250,
-            crit_bp: 500,
-            speed_bp: 10_250,
-        };
-        let rows = stat_rows(&stats, "Rage");
-        assert_eq!(rows[1], ("Rage".to_owned(), "100".to_owned()));
-        assert_eq!(rows[5].1, "2.5%");
-        assert_eq!(rows[7].1, "102.5%");
     }
 }

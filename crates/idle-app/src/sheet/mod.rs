@@ -30,8 +30,8 @@ use crate::ui::{
     wrap_row,
 };
 use model::{
-    Roster, SLOTS, TierRow, lifetime_rows, options, resource_of, slot_label, stat_rows, tier_rows,
-    upgrade_mark, wearable,
+    Roster, SLOTS, TierRow, lifetime_rows, options, slot_label, stat_rows, tier_rows, upgrade_mark,
+    wearable,
 };
 
 /// What a button on the sheet does.
@@ -302,8 +302,6 @@ fn spawn_sheet(
         db,
         heroes: &snapshot.roster,
     };
-    let resource = resource_of(db, hero);
-
     let columns = commands
         .spawn((
             ChildOf(root),
@@ -336,7 +334,7 @@ fn spawn_sheet(
         small(fonts, format!("{} XP", hero.xp), theme::TEXT_DIM),
     ));
     commands.spawn((ChildOf(about), heading(fonts, "Stats")));
-    for (name, value) in stat_rows(&hero.stats, &resource) {
+    for (name, value) in stat_rows(db, hero) {
         let at = row(commands, about, None);
         label(commands, at, fonts, &name);
         commands.spawn((ChildOf(at), body_text(fonts, value, theme::TEXT)));

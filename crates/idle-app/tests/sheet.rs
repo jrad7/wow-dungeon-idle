@@ -181,8 +181,22 @@ fn talent_unequip_and_equip_from_the_sheet() {
     );
     assert_eq!(app.world().resource::<SheetHero>().0, Some(before.id));
 
-    // The talent: the first of the spec's options at tier 10.
+    // The warrior's Rage reads out of 100, though the sim holds 1000 (spec 04 §3.6's `rage_max`).
+    assert_eq!(before.stats.resource_max, 1000);
+    let shown: Vec<String> = {
+        let world = app.world_mut();
+        let mut texts = world.query::<&Text>();
+        texts.iter(world).map(|t| t.0.clone()).collect()
+    };
     let db = idle_content::load_dir(content()).expect("the base pack");
+    assert_eq!(
+        idle_app::sheet::model::stat_rows(&db, &before)[1],
+        ("Rage".to_owned(), "100".to_owned())
+    );
+    assert!(shown.iter().any(|t| t == "Rage"));
+    assert!(!shown.iter().any(|t| t == "1000"), "{shown:?}");
+
+    // The talent: the first of the spec's options at tier 10.
     let first = idle_app::sheet::model::options(&db, &before.spec, 10)[0]
         .id
         .as_str()

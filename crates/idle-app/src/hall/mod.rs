@@ -363,6 +363,10 @@ pub fn hero_line(db: &idle_content::ContentDb, hero: &HeroView) -> String {
 }
 
 #[allow(clippy::too_many_lines, reason = "one screen, top to bottom")]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "what the screen is built from, read where it is passed"
+)]
 fn spawn_hall(
     commands: &mut Commands,
     body: Entity,

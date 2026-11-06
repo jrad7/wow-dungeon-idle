@@ -39,10 +39,29 @@ pub fn percent_bp(bp: i32) -> String {
 
 /// Ticks (100 ms) as seconds: `25` is `2.5 s`.
 pub fn seconds(ticks: u64) -> String {
-    if ticks % 10 == 0 {
+    if ticks.is_multiple_of(10) {
         format!("{} s", ticks / 10)
     } else {
         format!("{}.{} s", ticks / 10, ticks % 10)
+    }
+}
+
+/// An amount of a resource as the player reads it. The sim keeps Rage out of `tuning:combat.rage_max`
+/// (1000, spec 04 §3.6) and a player reads it out of 100, as the client does, so Rage is scaled to that;
+/// Mana and Energy are shown as the sim has them. A part of a point shows as one decimal.
+pub fn resource_amount(db: &ContentDb, resource: Option<Resource>, value: i64) -> String {
+    let full = i64::from(db.tuning().combat.rage_max);
+    match resource {
+        Some(Resource::Rage) if full > 0 => {
+            let tenths = value * 1000 / full;
+            if tenths % 10 == 0 {
+                (tenths / 10).to_string()
+            } else {
+                let sign = if tenths < 0 { "-" } else { "" };
+                format!("{sign}{}.{}", (tenths / 10).abs(), (tenths % 10).abs())
+            }
+        }
+        _ => value.to_string(),
     }
 }
 
@@ -402,10 +421,13 @@ pub fn aura_def_tooltip(db: &ContentDb, aura: &str) -> Vec<TipLine> {
     out
 }
 
-fn cost_line(cost: &Cost) -> Option<String> {
+fn cost_line(db: &ContentDb, cost: &Cost) -> Option<String> {
     let resource = cost.resource.map_or("resource", resource_label);
     if cost.amount > 0 {
-        Some(format!("{} {resource}", cost.amount))
+        Some(format!(
+            "{} {resource}",
+            resource_amount(db, cost.resource, i64::from(cost.amount))
+        ))
     } else if cost.percent_bp > 0 {
         Some(format!(
             "{} of base {resource}",
@@ -505,7 +527,12 @@ fn effect_lines(db: &ContentDb, effect: &Effect, out: &mut Vec<String>) {
             let how = if *max_bp != 0 {
                 format!("{} of maximum", percent_bp(*max_bp))
             } else {
-                signed(*flat)
+                let shown = resource_amount(db, *resource, i64::from(*flat));
+                if *flat < 0 {
+                    shown
+                } else {
+                    format!("+{shown}")
+                }
             };
             out.push(format!("{how} {name}{}", who_words(*on)));
         }
@@ -561,7 +588,7 @@ pub fn ability_tooltip(db: &ContentDb, ability: &AbilityDef) -> Vec<TipLine> {
         TipTone::Title(theme::school_colour(ability.school)),
     )];
     let mut facts = Vec::new();
-    if let Some(cost) = cost_line(&ability.cost) {
+    if let Some(cost) = cost_line(db, &ability.cost) {
         facts.push(cost);
     }
     facts.push(if ability.cast_ticks == 0 {
@@ -901,5 +928,24 @@ mod tests {
             assert_eq!(lines[0].text, talent.name);
             assert!(lines.len() >= 3, "{}: {:?}", talent.id, text(&lines));
         }
+    }
+
+    // Rage reads out of 100, as in the client, though the sim keeps it out of `rage_max` (1000): Sunder
+    // Armor's 150 is 15 Rage. Mana is as the sim has it.
+    #[test]
+    fn rage_reads_out_of_a_hundred() {
+        let db = base();
+        assert_eq!(resource_amount(&db, Some(Resource::Rage), 1000), "100");
+        assert_eq!(resource_amount(&db, Some(Resource::Rage), 155), "15.5");
+        assert_eq!(resource_amount(&db, Some(Resource::Mana), 150), "150");
+        let sunder = idle_content::id::AbilityId::new("ability:warrior.sunder_armor")
+            .ok()
+            .and_then(|id| db.by_id(&id))
+            .expect("Sunder Armor");
+        assert!(
+            ability_tooltip(&db, sunder)[1].text.starts_with("15 Rage"),
+            "{:?}",
+            text(&ability_tooltip(&db, sunder))
+        );
     }
 }
