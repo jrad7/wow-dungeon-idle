@@ -53,6 +53,9 @@ const USAGE: &str = "usage: idle-headless <subcommand>
                                    its periodic effects' numbers
   content stats [PACK_DIR...]      a pack's counts by kind, load time, orphaned auras, creatures
                                    without packs, items no class can equip (default: content/base)
+  content index PACK_DIR [--out FILE]
+                                   the files a page fetches the pack by and the hash they load to,
+                                   as JSON: the browser build's index.json (spec 10 §3.11)
   coverage-tags [--specs DIR] [--repo DIR]
                                    list spec requirement tags no test names and code naming a tag
                                    no spec has; exit 1 on a gap in a Phase 1 prefix or an unknown tag

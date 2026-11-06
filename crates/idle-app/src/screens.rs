@@ -6,8 +6,6 @@ use bevy::prelude::*;
 use idle_sim::{Command, Phase};
 
 use crate::config::AppConfig;
-use crate::render::AssetFailures;
-use crate::scene;
 use crate::session::{Content, Session};
 use crate::states::{AppState, RunState};
 use crate::ui::{ShowToast, UiFonts, theme};
@@ -105,43 +103,6 @@ fn show_run_state(state: RunState) -> impl FnMut(Commands, Res<UiFonts>) {
     }
 }
 
-/// `Boot` (spec 10 §3.2): load the content, or say why not. Native reads a folder here; the browser's
-/// fetched `load_bytes` is an async step, task 4.4.2.
-pub(crate) fn boot(
-    mut commands: Commands,
-    config: Res<AppConfig>,
-    reason: Option<Res<FatalReason>>,
-    mut failures: ResMut<AssetFailures>,
-    mut next: ResMut<NextState<AppState>>,
-) {
-    if reason.is_some() {
-        next.set(AppState::FatalError);
-        return;
-    }
-    let Some(dir) = config.content.as_deref() else {
-        commands.insert_resource(FatalReason(
-            "no content pack: pass --content DIR or set IDLE_CONTENT".to_owned(),
-        ));
-        next.set(AppState::FatalError);
-        return;
-    };
-    match idle_content::load_dir(dir) {
-        Ok(db) => {
-            commands.insert_resource(scene::read_paths(dir, &db, &mut failures));
-            commands.insert_resource(Content(std::sync::Arc::new(db)));
-            next.set(AppState::MainMenu);
-        }
-        Err(errors) => {
-            let mut text = format!("content pack {} failed to load:", dir.display());
-            for error in &errors {
-                text.push_str(&format!("\n{error}"));
-            }
-            commands.insert_resource(FatalReason(text));
-            next.set(AppState::FatalError);
-        }
-    }
-}
-
 pub(crate) fn main_menu(
     mut commands: Commands,
     mut intents: MessageReader<Intent>,
@@ -169,10 +130,10 @@ pub(crate) fn main_menu(
 
 /// A new save's seed. No rule reads the clock: this is the front end's one pick (`[ARCH-022]`).
 fn seed_from_clock() -> u64 {
+    // `SystemTime` panics in a page.
     #[cfg(target_arch = "wasm32")]
     {
-        // Task 4.4.2, with the rest of the browser's boot. `SystemTime` panics in a page.
-        0
+        crate::page::now_unix()
     }
     #[cfg(not(target_arch = "wasm32"))]
     {

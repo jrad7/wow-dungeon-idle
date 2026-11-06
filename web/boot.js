@@ -1,14 +1,24 @@
 // Boots the browser build (spec 10 §3.11, [PRES-090]): plain static files, relative paths, no game
 // UI (ADR-0002). Each step also goes to the console as a `boot:` line, so a headless run can read it.
+//
+// The page's settings are `config.json` beside it, if there is one, with the query string laid over
+// it. They reach the game as one query string in `globalThis.idleConfig`, which `idle_app::config`
+// parses. The game tells the page when its first screen is up (`idle:scene-up`) and when it cannot
+// start at all (`idle:fatal`), as DOM events on `window` (`idle_app::page`).
 
-const GLUE = "./spike.js";
-const WASM = "./spike_bg.wasm";
+// wasm-bindgen's `--out-name game`, for the app and the spike alike.
+const GLUE = "./game.js";
+const WASM = "./game_bg.wasm";
+const CONFIG = "./config.json";
 const CANVAS_ID = "idle";
-// How many of the game's last `spike:` lines a panic's overlay shows, as its diagnostics.
+// How many of the game's last console lines a panic's overlay shows, as its diagnostics.
 const DIAGNOSTIC_LINES = 12;
 const MEBIBYTE = 1024 * 1024;
-// The spike's line as a phase begins. Until the first one past Loading there is no scene to show.
-const SCENE_IS_UP = /^spike: (?!Loading )\w+ at /;
+// config.json's fields, and the query keys they become.
+const CONFIG_KEYS = { dataRoot: "data", renderer: "renderer", contentRoot: "content" };
+// The spike says when its scene is up only by a console line: its first phase past Loading. It goes
+// with the spike, in task 4.9.1.
+const SPIKE_SCENE_IS_UP = /^spike: (?!Loading )\w+ at /;
 
 const loader = document.getElementById("loader");
 const bar = document.getElementById("bar");
@@ -50,17 +60,23 @@ function text(args) {
 /// console_error_panic_hook (which Bevy installs) reports a panic through console.error, then the
 /// wasm traps. Bevy's error log uses console.error too, and those are not fatal, so only the hook's
 /// wording counts.
+function sceneUp() {
+  if (!loader.hidden) {
+    log(`boot: scene up at ${Math.round(performance.now())} ms`);
+    loader.hidden = true;
+  }
+}
+
 function watchConsole() {
   console.log = (...args) => {
     log(...args);
     const line = text(args);
-    if (line.startsWith("spike:")) {
+    if (!line.startsWith("boot:")) {
       recentLines.push(line);
       recentLines.splice(0, recentLines.length - DIAGNOSTIC_LINES);
     }
-    if (!loader.hidden && SCENE_IS_UP.test(line)) {
-      log(`boot: scene up at ${Math.round(performance.now())} ms`);
-      loader.hidden = true;
+    if (SPIKE_SCENE_IS_UP.test(line)) {
+      sceneUp();
     }
   };
   console.error = (...args) => {
@@ -75,6 +91,38 @@ function watchConsole() {
 /// Browsers report this one through window.onerror though nothing went wrong.
 function isHarmless(message) {
   return String(message).includes("ResizeObserver loop");
+}
+
+function watchGame() {
+  window.addEventListener("idle:scene-up", sceneUp);
+  window.addEventListener("idle:fatal", (event) => showFatal(String(event.detail)));
+}
+
+/// config.json, if the page has one, then the query string over it, as one query string. A config
+/// that is there but is not JSON is a fault to show, not one to guess past.
+async function readConfig() {
+  const settings = new URLSearchParams();
+  const response = await fetch(CONFIG, { cache: "no-cache" });
+  if (response.ok) {
+    let config;
+    try {
+      config = await response.json();
+    } catch (error) {
+      throw new Error(`${CONFIG}: ${error}`);
+    }
+    for (const [field, key] of Object.entries(CONFIG_KEYS)) {
+      const value = config[field];
+      if (value !== undefined && value !== null && value !== "") {
+        settings.set(key, String(value));
+      }
+    }
+  } else if (response.status !== 404) {
+    throw new Error(`${CONFIG}: HTTP ${response.status}`);
+  }
+  for (const [key, value] of new URLSearchParams(location.search)) {
+    settings.set(key, value);
+  }
+  return settings.toString();
 }
 
 function watchErrors() {
@@ -150,7 +198,7 @@ async function fetchWasm() {
       },
       flush() {
         bar.removeAttribute("value");
-        setStatus("Loading the world");
+        setStatus("Starting");
       },
     }),
   );
@@ -160,12 +208,16 @@ async function fetchWasm() {
 async function boot() {
   watchConsole();
   watchErrors();
+  watchGame();
 
   const problem = await webGpuProblem();
   if (problem) {
     showNotice("This game needs WebGPU", problem);
     return;
   }
+
+  globalThis.idleConfig = await readConfig();
+  log(`boot: config ${globalThis.idleConfig || "(none)"}`);
 
   const canvas = document.createElement("canvas");
   canvas.id = CANVAS_ID;

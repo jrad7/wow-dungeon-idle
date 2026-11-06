@@ -36,12 +36,14 @@
 //! refuse a call to it. `tests/sim_fence.rs` refuses it in this crate's source, and [`Session`]
 //! keeps the `Game` private besides.
 
+pub mod boot;
 pub mod check;
 pub mod choice_ui;
 pub mod clipboard;
 pub mod config;
 pub mod diagnostics;
 pub mod hud;
+pub mod page;
 pub mod player;
 pub mod render;
 pub mod scene;
@@ -74,10 +76,16 @@ use script::{Script, ScriptRunner};
 pub use session::{Content, Session};
 pub use states::{AppState, RunState, Stage, StateTrace};
 
-/// The app's window, on either renderer.
+/// The app's window, on either renderer. In a page, the canvas `web/boot.js` makes (spec 10 §3.11).
 fn window() -> Window {
     Window {
         title: "WoW Dungeon Idle".to_owned(),
+        #[cfg(target_arch = "wasm32")]
+        canvas: Some("#idle".to_owned()),
+        #[cfg(target_arch = "wasm32")]
+        fit_canvas_to_parent: true,
+        #[cfg(target_arch = "wasm32")]
+        prevent_default_event_handling: true,
         ..default()
     }
 }
@@ -223,7 +231,14 @@ impl Plugin for GamePlugin {
                 .or(in_state(AppState::Hub))
                 .or(in_state(AppState::Run))
         };
-        app.add_systems(OnEnter(AppState::Boot), screens::boot)
+        app.add_systems(OnEnter(AppState::Boot), boot::boot)
+            .add_systems(
+                Update,
+                (
+                    boot::poll_fetch.run_if(in_state(AppState::Boot)),
+                    page::signal_scene_up.run_if(not(in_state(AppState::Boot))),
+                ),
+            )
             .add_systems(OnEnter(AppState::MainMenu), player::forget_game)
             .add_systems(
                 OnEnter(AppState::Run),

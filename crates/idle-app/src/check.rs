@@ -18,6 +18,7 @@ use bevy::ecs::error::{BevyError, ErrorContext};
 use bevy::prelude::*;
 use bevy::time::Real;
 
+use crate::page::{say, say_err};
 use crate::render::{ActiveRenderer, AssetFailures};
 use crate::states::AppState;
 
@@ -32,7 +33,7 @@ pub fn record_fault(error: BevyError, context: ErrorContext) {
     let entry = format!("{} `{}`: {error}", context.kind(), context.name());
     let mut faults = FAULTS.lock().unwrap_or_else(PoisonError::into_inner);
     if faults.insert(entry.clone()) {
-        eprintln!("check: fault {entry}");
+        say_err!("check: fault {entry}");
     }
 }
 
@@ -171,7 +172,7 @@ fn watch(
     let now = time.elapsed_secs();
     if now >= check.last_line + LINE_EVERY {
         check.last_line = now;
-        println!(
+        say!(
             "check: {now:6.1}s {:?}, {}, {}",
             state.get(),
             frames.stretch_line(),
@@ -211,20 +212,20 @@ fn report(
     let failed = renderer
         .as_deref()
         .map_or(0, |renderer| renderer.0.diagnostics().assets_failed);
-    println!("check: the run, {}", frames.run_line());
-    println!("check: at the end, {}", renderer_line(renderer.as_deref()));
+    say!("check: the run, {}", frames.run_line());
+    say!("check: at the end, {}", renderer_line(renderer.as_deref()));
     for path in &failures.recent {
-        println!("check: asset failed {path}");
+        say!("check: asset failed {path}");
     }
     for fault in &faults {
-        println!("check: fault {fault}");
+        say!("check: fault {fault}");
     }
     let errored = exiting.iter().any(AppExit::is_error);
     if let Some(failure) = &check.failure {
-        println!("check: {failure}");
+        say!("check: {failure}");
     }
     let passed = faults.is_empty() && failed == 0 && !errored && check.failure.is_none();
-    println!(
+    say!(
         "check: {} fault(s), {failed} asset(s) failed, exit {}: {}",
         faults.len(),
         if errored { "error" } else { "success" },

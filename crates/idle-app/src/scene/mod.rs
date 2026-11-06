@@ -8,6 +8,7 @@ pub mod combat;
 pub mod walk;
 
 use std::collections::BTreeMap;
+#[cfg(not(target_arch = "wasm32"))]
 use std::path::Path;
 
 use bevy::prelude::*;
@@ -39,28 +40,41 @@ use crate::ui::{UiFonts, theme};
 pub struct DungeonPaths(pub BTreeMap<String, DungeonPath>);
 
 /// Reads `dungeons/<d>/path.json` for every dungeon in the pack. One that is missing or wrong costs that
-/// walk, not the game (`[PRES-013]`), so it is reported, and the party stands at the origin. A page has no
-/// folder to read: task 4.4.2 fetches these with the rest of the pack.
+/// walk, not the game (`[PRES-013]`), so it is reported, and the party stands at the origin.
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn read_paths(
     root: &Path,
     content: &ContentDb,
     failures: &mut AssetFailures,
 ) -> DungeonPaths {
+    paths_from(content, failures, |file| {
+        let file = root.join(file);
+        let text = std::fs::read_to_string(&file).map_err(|error| error.to_string());
+        (file.display().to_string(), text)
+    })
+}
+
+/// [`read_paths`] for a pack in memory, such as a page fetched (`crate::boot`): `read` takes a file's
+/// name in the pack and gives the name to report it by, and its text.
+pub(crate) fn paths_from(
+    content: &ContentDb,
+    failures: &mut AssetFailures,
+    read: impl Fn(&str) -> (String, Result<String, String>),
+) -> DungeonPaths {
     let mut paths = BTreeMap::new();
     for (_, dungeon) in content.table::<kind::Dungeon>().iter() {
         let id = dungeon.id.as_str();
         let stem = id.strip_prefix("dungeon:").unwrap_or(id);
-        let file = root.join("dungeons").join(stem).join("path.json");
-        let read = std::fs::read_to_string(&file)
-            .map_err(|error| error.to_string())
-            .and_then(|text| DungeonPath::parse(&text).map_err(|error| error.to_string()));
+        let (shown, text) = read(&format!("dungeons/{stem}/path.json"));
+        let read =
+            text.and_then(|text| DungeonPath::parse(&text).map_err(|error| error.to_string()));
         match read {
             Ok(path) => {
                 paths.insert(id.to_owned(), path);
             }
             Err(error) => {
-                warn!("{}: {error}", file.display());
-                failures.note(file.display().to_string());
+                warn!("{shown}: {error}");
+                failures.note(shown);
             }
         }
     }

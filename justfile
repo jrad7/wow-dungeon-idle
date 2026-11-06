@@ -13,6 +13,11 @@ sim_crates := "-p idle-content -p idle-sim"
 wenilla_free := "--workspace --exclude idle-render-wenilla --exclude asset-manifest"
 wasm_target := "wasm32-unknown-unknown"
 web_dist := "target/web-spike"
+# The game's page (`just web-build`), and the same with no engine, the size baseline (`just web-stub-build`).
+app_dist := "target/web"
+stub_dist := "target/web-stub"
+# Every browser build: simd128 for frame rate, as wenilla's scripts/web-build.sh sets it.
+wasm_flags := 'CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS="-C target-feature=+simd128"'
 # The 1.12.1 client on the owner's machine (Phase 3's prereq); set IDLE_DATA to use another.
 client_data := "/mnt/h/WOW-IDLE/Data"
 vmangos_dump := "data/vmangos/mysql-dump/mangos.sql"
@@ -52,6 +57,8 @@ check-wenilla:
     cargo test -p idle-app --features renderer-wenilla
     cargo test -p idle-render-wenilla --example spike
     cargo clippy --target {{wasm_target}} -p idle-render-wenilla --example spike --features webgpu -- -D warnings
+    cargo clippy --target {{wasm_target}} -p idle-app --features webgpu -- -D warnings
+    cargo clippy --target {{wasm_target}} -p idle-app --features renderer-wenilla,webgpu -- -D warnings
 
 # Prove the sim/content lint fences fire ([ARCH-020]-[ARCH-022], [ARCH-060],
 # [ARCH-061]): every probe in tests/lint-fence/ is linted inside a throwaway
@@ -241,12 +248,50 @@ owner-checks:
 # simd128 and wasm-opt -O3 for frame rate, the name section dropped as half the file. Needs
 # wasm-bindgen-cli at the lock's exact version and binaryen (docs/DEVELOPMENT.md §10).
 web-spike-build:
-    CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS="-C target-feature=+simd128" cargo build --release --target {{wasm_target}} -p idle-render-wenilla --example spike --features webgpu
-    wasm-bindgen --target web --no-typescript --remove-name-section --remove-producers-section --out-dir {{web_dist}} target/{{wasm_target}}/release/examples/spike.wasm
-    "$HOME/wow-dungeon-idle/binaryen/bin/wasm-opt" -O3 --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue --enable-simd {{web_dist}}/spike_bg.wasm -o {{web_dist}}/spike_bg.wasm.opt
-    mv {{web_dist}}/spike_bg.wasm.opt {{web_dist}}/spike_bg.wasm
-    cp web/index.html web/boot.js {{web_dist}}/
+    {{wasm_flags}} cargo build --release --target {{wasm_target}} -p idle-render-wenilla --example spike --features webgpu
+    @just _web-bundle target/{{wasm_target}}/release/examples/spike.wasm {{web_dist}}
     @just size
+
+# A built wasm into a page in `out`: wasm-bindgen as `game`, `wasm-opt -O3`, and web/'s boot files.
+_web-bundle wasm out:
+    wasm-bindgen --target web --no-typescript --remove-name-section --remove-producers-section --out-name game --out-dir {{out}} {{wasm}}
+    "$HOME/wow-dungeon-idle/binaryen/bin/wasm-opt" -O3 --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue --enable-simd {{out}}/game_bg.wasm -o {{out}}/game_bg.wasm.opt
+    mv {{out}}/game_bg.wasm.opt {{out}}/game_bg.wasm
+    cp web/index.html web/boot.js web/config.json {{out}}/
+
+# The content pack beside a page, as a page fetches it: the files `idle-headless content index` lists,
+# and that index with the hash native loads the pack to (spec 10 §3.11, [ARCH-064]).
+_web-content out:
+    rm -rf {{out}}/content
+    cargo run -q -p idle-headless -- content index content/base --out target/web-index.json
+    mkdir -p {{out}}/content
+    python3 -c 'import json, sys; print("\n".join(json.load(open(sys.argv[1]))["files"]))' target/web-index.json | while read -r file; do mkdir -p "{{out}}/content/$(dirname "$file")"; cp "content/base/$file" "{{out}}/content/$file"; done
+    mv target/web-index.json {{out}}/content/index.json
+
+# The game for a browser, into target/web: idle-app on wenilla, flags as `web-spike-build`'s, and the
+# content pack beside it. `web/config.json` goes with it; `?stub=1` draws on the stub instead.
+web-build:
+    {{wasm_flags}} cargo build --release --target {{wasm_target}} -p idle-app --features renderer-wenilla,webgpu
+    @just _web-bundle target/{{wasm_target}}/release/idle-app.wasm {{app_dist}}
+    @just _web-content {{app_dist}}
+    @just size
+
+# The same app with no engine built in, into target/web-stub: spec 10 §3.12's size baseline, and a
+# page that needs no client at all.
+web-stub-build:
+    {{wasm_flags}} cargo build --release --target {{wasm_target}} -p idle-app --features webgpu
+    @just _web-bundle target/{{wasm_target}}/release/idle-app.wasm {{stub_dist}}
+    @just _web-content {{stub_dist}}
+    @just size
+
+# Build the game and serve it at http://localhost:<port>/ with no server but plain files ([PRES-090],
+# [ARCH-070]). Settings go in the query string over web/config.json: `?stub=1`, `?script=check`,
+# `?check=SECS`, `?seed=N` (crates/idle-app/README.md). Bound to loopback, as `web-spike`. Ctrl-C stops it.
+web port="8765": web-build
+    @test -d data/client || (echo "no data/client: run just asset-export first" >&2; exit 1)
+    @ln -sfn "$(realpath data/client)" {{app_dist}}/data
+    @echo "http://localhost:{{port}}/"
+    python3 -m http.server {{port}} --bind 127.0.0.1 --directory {{app_dist}}
 
 # Build the spike and serve it at http://localhost:<port>/ with no server but plain files ([PRES-090]):
 # open it in Chrome or Edge, flags go in the query string. Bound to loopback, since on mirrored WSL
@@ -262,22 +307,23 @@ web-spike port="8765": web-spike-build
 asset-manifest:
     cargo run -q --release -p asset-manifest -- list --data "${IDLE_DATA:-{{client_data}}}"
 
-# Add to that list from a browser's requests: run this, then open the page (`just web-spike-build`
-# built it) on each dungeon. Stop it with Ctrl-C.
-asset-record:
-    cargo run -q --release -p asset-manifest -- record --data "${IDLE_DATA:-{{client_data}}}" --page {{web_dist}}
+# Add to that list from a browser's requests: run this, then open the page on each dungeon (the
+# game's, `just web-build`, or `just asset-record target/web-spike` for the spike's). Stop it with
+# Ctrl-C. The stop-gap until the list is derived from content (task 4.7.3).
+asset-record page=app_dist:
+    cargo run -q --release -p asset-manifest -- record --data "${IDLE_DATA:-{{client_data}}}" --page {{page}}
 
-# Extract the list from the client into a git-ignored folder, and stand it beside the built page.
+# Extract the list from the client into a git-ignored folder, and stand it beside the built pages.
 asset-export out="data/client":
     cargo run -q --release -p asset-manifest -- export --data "${IDLE_DATA:-{{client_data}}}" --out {{out}}
     @du -sh {{out}}
-    @mkdir -p {{web_dist}}
+    @mkdir -p {{web_dist}} {{app_dist}}
     ln -sfn "$(realpath {{out}})" {{web_dist}}/data
+    ln -sfn "$(realpath {{out}})" {{app_dist}}/data
 
-# What `just web-spike` built, in bytes.
+# What the browser builds weigh, in bytes: the stub's page is spec 10 §3.12's baseline.
 size:
-    @wc -c {{web_dist}}/spike_bg.wasm {{web_dist}}/spike.js
-    @echo "spike_bg.wasm, gzip -6: $(gzip -6 -c {{web_dist}}/spike_bg.wasm | wc -c)"
+    @for dir in {{stub_dist}} {{app_dist}} {{web_dist}}; do if [ -f $dir/game_bg.wasm ]; then echo "$dir: game_bg.wasm $(wc -c < $dir/game_bg.wasm), gzip -6 $(gzip -6 -c $dir/game_bg.wasm | wc -c); game.js $(wc -c < $dir/game.js)"; else echo "$dir: not built"; fi; done
 
 # The game in a window, on the stub; `--renderer wenilla` builds the engine in (`--profile wenilla`,
 # llvmpipe on WSL) and reads the client from IDLE_DATA or `--data`. Flags: crates/idle-app/README.md.
@@ -331,9 +377,6 @@ hud-shot:
     cargo build -p idle-app --example walk_shot
     target/debug/examples/walk_shot --fight --shot-at 6 --width 1280 --height 720 --shot target/gallery/hud-1280x720.png
     target/debug/examples/walk_shot --fight --shot-at 6 --width 2560 --height 1440 --shot target/gallery/hud-2560x1440.png
-
-web:
-    @just _pending "Phase 4 (wasm build + serve web/)"
 
 _pending task:
     @echo "  [pending] not implemented yet: {{task}}"

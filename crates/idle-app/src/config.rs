@@ -38,6 +38,49 @@ pub enum ConfigError {
     BadCheck(String),
     #[error("--headless has no window, so it runs on the stub, not on wenilla")]
     HeadlessWenilla,
+    #[error(
+        "dataRoot {0}: the engine reads the client only from /data on the page's own origin, so \
+         serve the page at the root with its files in data/"
+    )]
+    DataRoot(String),
+}
+
+/// A page's content pack when none is named: `content/` beside the page.
+const PAGE_CONTENT: &str = "content";
+
+/// The one data root a page can have. The fork asks `{origin}/data` for every client file whatever
+/// it is told (`benilla_formats::web::data_base`), so another root would be a setting that does
+/// nothing; it is refused rather than ignored. Moving it is a pin change, which no v1 page needs.
+const PAGE_DATA: &[&str] = &["data", "./data", "/data", "data/", "./data/", "/data/"];
+
+/// `%XX` and `+` decoded, as `URLSearchParams` writes them. A malformed escape stays as it is.
+fn decode(value: &str) -> String {
+    let bytes = value.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut at = 0;
+    while at < bytes.len() {
+        let hex = |offset: usize| {
+            bytes
+                .get(at + offset)
+                .and_then(|byte| char::from(*byte).to_digit(16))
+        };
+        match bytes[at] {
+            b'+' => {
+                out.push(b' ');
+                at += 1;
+            }
+            b'%' if let (Some(high), Some(low)) = (hex(1), hex(2)) => {
+                #[expect(clippy::cast_possible_truncation, reason = "two hex digits")]
+                out.push((high * 16 + low) as u8);
+                at += 3;
+            }
+            byte => {
+                out.push(byte);
+                at += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
 }
 
 /// The flags, for an error message.
@@ -134,27 +177,55 @@ impl AppConfig {
         Ok(config)
     }
 
-    /// From a page's query string, `?stub=1` the one setting so far (`[PRES-014]`). Task 4.4.2 adds
-    /// `config.json` under it (spec 10 §3.11).
-    pub fn from_query(query: &str) -> Self {
-        let stub = query
-            .trim_start_matches('?')
-            .split('&')
-            .any(|pair| pair == "stub=1");
-        Self {
-            renderer: stub.then_some(RendererChoice::Stub),
+    /// From a page's settings as one query string (spec 10 §3.11, `[PRES-014]`). `web/boot.js` reads
+    /// `config.json` (`dataRoot`, `renderer`, `contentRoot`) into `data`, `renderer` and `content`,
+    /// and lays the page's own query string over it. The keys: `stub=1` (over any `renderer`),
+    /// `renderer=stub|wenilla`, `content=URL`, `data=URL`, `seed=N`, `script=NAME`, `check=SECS`.
+    /// Any other key is the page's, and left alone. The content pack is at `content` beside the page
+    /// unless one is named.
+    pub fn from_query(query: &str) -> Result<Self, ConfigError> {
+        let mut config = Self {
+            content: Some(PathBuf::from(PAGE_CONTENT)),
             ..Self::default()
+        };
+        let mut stub = false;
+        let pairs = query.trim_start_matches('?').split('&');
+        for pair in pairs.filter(|pair| !pair.is_empty()) {
+            let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+            let value = decode(value);
+            match key {
+                "stub" => stub = value == "1",
+                "renderer" => config.renderer = Some(RendererChoice::parse(&value)?),
+                "content" => config.content = Some(value.into()),
+                "data" => {
+                    if !PAGE_DATA.contains(&value.as_str()) {
+                        return Err(ConfigError::DataRoot(value));
+                    }
+                    config.data = Some(value.into());
+                }
+                "seed" => {
+                    let seed = value.parse().map_err(|_| ConfigError::BadSeed(value))?;
+                    config.seed = Some(seed);
+                }
+                "script" => config.script = Some(value),
+                "check" => {
+                    let secs = value.parse().map_err(|_| ConfigError::BadCheck(value))?;
+                    config.check = Some(secs);
+                }
+                _ => {}
+            }
         }
+        if stub {
+            config.renderer = Some(RendererChoice::Stub);
+        }
+        Ok(config)
     }
 
     /// What this process was started with.
     pub fn from_platform() -> Result<Self, ConfigError> {
         #[cfg(target_arch = "wasm32")]
         {
-            let query = web_sys::window()
-                .and_then(|window| window.location().search().ok())
-                .unwrap_or_default();
-            Ok(Self::from_query(&query))
+            Self::from_query(&crate::page::config_query())
         }
         #[cfg(not(target_arch = "wasm32"))]
         {
@@ -271,14 +342,55 @@ mod tests {
         );
     }
 
-    // [PRES-014] `?stub=1` picks the stub; nothing else in the query does.
+    fn query(text: &str) -> AppConfig {
+        AppConfig::from_query(text).expect("parses")
+    }
+
+    // [PRES-014] `?stub=1` picks the stub, over a `renderer` from `config.json`.
     #[test]
     fn the_query_string_picks_the_stub() {
         let stub = Some(RendererChoice::Stub);
-        assert_eq!(AppConfig::from_query("?stub=1").renderer, stub);
-        assert_eq!(AppConfig::from_query("?a=2&stub=1").renderer, stub);
-        assert_eq!(AppConfig::from_query("?stub=0").renderer, None);
-        assert_eq!(AppConfig::from_query("").renderer, None);
+        assert_eq!(query("?stub=1").renderer, stub);
+        assert_eq!(query("?a=2&stub=1").renderer, stub);
+        assert_eq!(query("renderer=wenilla&stub=1").renderer, stub);
+        assert_eq!(query("?stub=0").renderer, None);
+        assert_eq!(query("").renderer, None);
+        assert_eq!(
+            query("renderer=wenilla").renderer,
+            Some(RendererChoice::Wenilla)
+        );
+    }
+
+    // Spec 10 §3.11, [PRES-090] What `web/boot.js` hands over: config.json's roots, encoded as
+    // `URLSearchParams` writes them, and a script, seed and check from the page's query string.
+    #[test]
+    fn a_page_reads_its_settings_from_one_query_string() {
+        let config = query("content=packs%2Fbase&data=data&script=check&seed=7&check=900&walk=1");
+        assert_eq!(config.content, Some(PathBuf::from("packs/base")));
+        assert_eq!(config.data, Some(PathBuf::from("data")));
+        assert_eq!(config.script.as_deref(), Some("check"));
+        assert_eq!(config.seed, Some(7));
+        assert_eq!(config.check, Some(900));
+        assert_eq!(query("").content, Some(PathBuf::from("content")));
+        assert_eq!(decode("a+b%20c%2"), "a b c%2");
+        assert_eq!(
+            AppConfig::from_query("seed=x"),
+            Err(ConfigError::BadSeed("x".to_owned()))
+        );
+        assert_eq!(
+            AppConfig::from_query("renderer=webgl"),
+            Err(ConfigError::BadRenderer("webgl".to_owned()))
+        );
+    }
+
+    // [PRES-012] The engine reads only `/data`, so another root is refused, not quietly ignored.
+    #[test]
+    fn a_data_root_the_engine_cannot_use_is_refused() {
+        assert_eq!(query("data=%2Fdata%2F").data, Some(PathBuf::from("/data/")));
+        assert_eq!(
+            AppConfig::from_query("data=https%3A%2F%2Fcdn.example%2Fwow"),
+            Err(ConfigError::DataRoot("https://cdn.example/wow".to_owned()))
+        );
     }
 
     // [PRES-014] [ARCH-031] With no wenilla built, the stub draws and says why.

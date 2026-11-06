@@ -3,6 +3,8 @@
 use bevy::prelude::*;
 use serde::Deserialize;
 
+use crate::page::say;
+
 /// Where the application is. Every system is gated on this (`[PRES-001]`).
 #[derive(States, Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 #[states(scoped_entities)]
@@ -134,7 +136,7 @@ fn record(stage: Stage, say: bool) -> impl FnMut(ResMut<StateTrace>) {
     move |mut trace: ResMut<StateTrace>| {
         trace.0.push(stage);
         if say {
-            println!("state: {stage:?}");
+            say!("state: {stage:?}");
         }
     }
 }

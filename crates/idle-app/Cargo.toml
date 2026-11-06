@@ -13,6 +13,8 @@ renderer-stub = []
 renderer-wenilla = ["dep:idle-render-wenilla"]
 # `EventKind::Trace` exists only under this, and dispatch's matches have no wildcard to catch it.
 sim-trace = ["idle-sim/sim-trace"]
+# The browser build (`just web`): Bevy on WebGPU, and the engine's static-file reads when it is in.
+webgpu = ["bevy/webgpu", "idle-render-wenilla?/webgpu"]
 
 [dependencies]
 bevy.workspace = true
@@ -25,6 +27,19 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 
-# The query string (`[PRES-014]`). Already in the graph through Bevy.
+# The page: its settings, the content pack's fetch, the console and the boot page's events (spec 10
+# §3.11, `crate::page`, `crate::boot`). All already in the graph through Bevy.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-web-sys = { version = "0.3", features = ["Clipboard", "Location", "Navigator", "Window"] }
+js-sys = "0.3"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+    "Clipboard",
+    "console",
+    "CustomEvent",
+    "CustomEventInit",
+    "Location",
+    "Navigator",
+    "Response",
+    "Window",
+] }

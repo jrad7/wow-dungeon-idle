@@ -8,6 +8,7 @@ use serde::Deserialize;
 use thiserror::Error;
 
 use crate::diagnostics::{Diagnostics, ToggleDiagnostics};
+use crate::page::{say, say_err};
 use crate::player::ticker::Ticker;
 use crate::player::{Coverage, Dispatch, Player};
 use crate::screens::{CommandFailures, Intent};
@@ -184,7 +185,7 @@ pub(crate) fn run_script(
         None
     };
     if let Some(failure) = failure {
-        eprintln!("script failed: {failure}");
+        say_err!("script failed: {failure}");
         runner.failure = Some(failure);
         exit.write(AppExit::error());
         return;
@@ -236,7 +237,7 @@ pub(crate) fn run_script(
                 let missing: Vec<_> = stages.iter().filter(|s| !trace.0.contains(s)).collect();
                 if !missing.is_empty() {
                     let failure = format!("never entered {missing:?}; entered {:?}", trace.0);
-                    eprintln!("script failed: {failure}");
+                    say_err!("script failed: {failure}");
                     runner.failure = Some(failure);
                     exit.write(AppExit::error());
                     return;
@@ -252,12 +253,12 @@ pub(crate) fn run_script(
                 if !diagnostics.open || diagnostics.text.is_empty() {
                     return;
                 }
-                println!("{}", diagnostics.text);
+                say!("{}", diagnostics.text);
                 let text = &diagnostics.text;
                 let missing: Vec<_> = wanted.iter().filter(|at| !text.contains(*at)).collect();
                 if !missing.is_empty() {
                     let failure = format!("diagnostics do not say {missing:?}:\n{text}");
-                    eprintln!("script failed: {failure}");
+                    say_err!("script failed: {failure}");
                     runner.failure = Some(failure);
                     exit.write(AppExit::error());
                     return;
@@ -271,7 +272,7 @@ pub(crate) fn run_script(
                 if let Some(failure) = coverage_failure(&dispatch.coverage, &wanted)
                     .or_else(|| ticker.file_error.clone())
                 {
-                    eprintln!("script failed: {failure}");
+                    say_err!("script failed: {failure}");
                     runner.failure = Some(failure);
                     exit.write(AppExit::error());
                     return;
@@ -294,9 +295,9 @@ pub(crate) fn run_script(
 
 /// Prints the counter, and says what is wrong with it if anything is.
 fn coverage_failure(coverage: &Coverage, wanted: &[String]) -> Option<String> {
-    println!("event coverage: variant, seen, dispatched");
+    say!("event coverage: variant, seen, dispatched");
     for (name, seen, dispatched) in coverage.rows() {
-        println!("  {name:<20} {seen:>6} {dispatched:>6}");
+        say!("  {name:<20} {seen:>6} {dispatched:>6}");
     }
     let lost = coverage.lost();
     if !lost.is_empty() {
