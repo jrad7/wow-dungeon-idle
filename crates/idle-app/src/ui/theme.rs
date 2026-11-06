@@ -112,6 +112,10 @@ pub const CARD_WIDTH: f32 = 200.0;
 pub const MODAL_WIDTH: f32 = 320.0;
 pub const TOAST_WIDTH: f32 = 240.0;
 pub const DIAGNOSTICS_WIDTH: f32 = 380.0;
+/// A one-line text field, such as hero creation's name.
+pub const FIELD_WIDTH: f32 = 200.0;
+/// Hero creation's column of pickers, the preview to its right.
+pub const CREATION_WIDTH: f32 = 520.0;
 
 /// What covers the scene as it moves to a fight and back, at `alpha`, and on a wipe.
 pub fn swirl(alpha: f32) -> Color {

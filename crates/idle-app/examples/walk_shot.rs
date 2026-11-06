@@ -4,7 +4,8 @@
 //! Flags: `--width W --height H`, `--dungeon ID`, `--shot PATH` (one screenshot, then exits), `--shot-at
 //! SECS` (of the walk or the fight, on the clock), `--fight` (the first fight rather than the walk), `--choice`
 //! (the first choice's overlay) or `--summary` (the run summary, its run-end choice waiting, at 4x with fights
-//! skipped), `--seed N`. It draws
+//! skipped), `--menu`, `--creation` (hero creation's pickers and preview) or `--slate` (its starter trait),
+//! `--seed N`. It draws
 //! to an image with no window at all, which needs an adapter but no compositor; on WSL that is llvmpipe.
 
 use std::path::PathBuf;
@@ -35,8 +36,20 @@ struct Options {
     dungeon: String,
     shot: PathBuf,
     shot_at: f32,
-    stage: RunState,
+    stage: Target,
     seed: u64,
+}
+
+/// What the shot is of.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Target {
+    /// The main menu, with no game yet.
+    Menu,
+    /// Hero creation's pickers and the preview, before Create.
+    Creation,
+    /// The starter trait's slate, once the hero exists.
+    Slate,
+    Run(RunState),
 }
 
 #[derive(Resource)]
@@ -56,15 +69,18 @@ fn options() -> Options {
         dungeon: "dungeon:ragefire_chasm".to_owned(),
         shot: "target/gallery/walk.png".into(),
         shot_at: 4.0,
-        stage: RunState::Walk,
+        stage: Target::Run(RunState::Walk),
         seed: 1,
     };
     let mut args = std::env::args().skip(1);
     while let Some(flag) = args.next() {
         let stage = match flag.as_str() {
-            "--fight" => Some(RunState::Combat),
-            "--choice" => Some(RunState::Choice),
-            "--summary" => Some(RunState::Summary),
+            "--fight" => Some(Target::Run(RunState::Combat)),
+            "--choice" => Some(Target::Run(RunState::Choice)),
+            "--summary" => Some(Target::Run(RunState::Summary)),
+            "--menu" => Some(Target::Menu),
+            "--creation" => Some(Target::Creation),
+            "--slate" => Some(Target::Slate),
             _ => None,
         };
         if let Some(stage) = stage {
@@ -126,8 +142,9 @@ fn play(
         .as_ref()
         .and_then(|session| session.pending_choice())
         .filter(|choice| match options.stage {
-            RunState::Choice => !in_run,
-            RunState::Summary => screen_of(choice.kind) != ChoiceScreen::Summary,
+            Target::Run(RunState::Choice) => !in_run,
+            Target::Run(RunState::Summary) => screen_of(choice.kind) != ChoiceScreen::Summary,
+            Target::Slate => false,
             _ => true,
         })
     {
@@ -140,10 +157,10 @@ fn play(
         return;
     }
     match app_state.get() {
-        AppState::MainMenu => {
+        AppState::MainMenu if options.stage != Target::Menu => {
             intents.write(Intent::NewGame);
         }
-        AppState::HeroCreation => {
+        AppState::HeroCreation if options.stage != Target::Creation => {
             let hero = r#"{ "CreateHero": {
                 "name": "Column", "race": "race:orc", "class": "class:warrior",
                 "spec": "spec:warrior.protection",
@@ -156,7 +173,7 @@ fn play(
             }
         }
         AppState::Hub => {
-            if options.stage == RunState::Summary {
+            if options.stage == Target::Run(RunState::Summary) {
                 intents.write(Intent::Issue(Command::SetSpeed { speed: Speed::X4 }));
                 intents.write(Intent::Issue(Command::SetSkipCombat { enabled: true }));
             }
@@ -168,7 +185,30 @@ fn play(
                 serde_json::from_str(&start).expect("the command parses"),
             ));
         }
-        AppState::Boot | AppState::Run | AppState::OfflineReport | AppState::FatalError => {}
+        AppState::MainMenu
+        | AppState::HeroCreation
+        | AppState::Boot
+        | AppState::Run
+        | AppState::OfflineReport
+        | AppState::FatalError => {}
+    }
+}
+
+/// Whether the app is where the shot is of.
+fn arrived(
+    target: Target,
+    app: AppState,
+    run: Option<RunState>,
+    session: Option<&Session>,
+) -> bool {
+    let slate = session
+        .and_then(Session::pending_choice)
+        .is_some_and(|c| screen_of(c.kind) == ChoiceScreen::HeroCreation);
+    match target {
+        Target::Menu => app == AppState::MainMenu,
+        Target::Creation => app == AppState::HeroCreation && !slate,
+        Target::Slate => app == AppState::HeroCreation && slate,
+        Target::Run(stage) => run == Some(stage),
     }
 }
 
@@ -176,13 +216,19 @@ fn finish(
     mut commands: Commands,
     time: Res<Time<Real>>,
     options: Res<Options>,
+    app_state: Res<State<AppState>>,
     run_state: Option<Res<State<RunState>>>,
+    session: Option<Res<Session>>,
     offscreen: Option<Res<Offscreen>>,
     mut progress: ResMut<Progress>,
     mut exit: MessageWriter<AppExit>,
 ) {
-    let wanted = options.stage;
-    if run_state.is_some_and(|state| *state.get() == wanted) {
+    if arrived(
+        options.stage,
+        *app_state.get(),
+        run_state.map(|state| *state.get()),
+        session.as_deref(),
+    ) {
         progress.walked_secs += time.delta_secs();
         if progress.asked.is_none()
             && progress.walked_secs >= options.shot_at

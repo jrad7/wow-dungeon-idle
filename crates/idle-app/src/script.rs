@@ -3,6 +3,9 @@
 //! through commands. `scripts/*.json` holds the built-in ones; `--script FILE` reads another.
 
 use bevy::ecs::system::SystemParam;
+use bevy::input::ButtonState;
+use bevy::input::keyboard::{Key, KeyboardInput, NativeKeyCode};
+use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use idle_content::common::ChoiceKind;
 use idle_sim::Command;
@@ -20,7 +23,7 @@ use crate::session::Session;
 use crate::states::{AppState, RunState, Stage, StateTrace};
 use crate::summary::SummaryContinue;
 use crate::ui::Toast;
-use crate::ui::{Disabled, UiEvent};
+use crate::ui::{Disabled, TextField, TextValue, UiButton, UiEvent};
 
 /// `scripts/smoke.json`: through every state but `FatalError`.
 pub const SMOKE: &str = include_str!("../scripts/smoke.json");
@@ -69,6 +72,10 @@ pub enum Step {
     ExpectDispatched(Vec<String>),
     /// Wait for the run summary's Continue to be enabled, and press it, as a player would.
     PressContinue,
+    /// Wait for one enabled button saying exactly this, and press it. Two that say it fail the script.
+    Press(String),
+    /// Put the focus on the screen's text field and type this over what it holds, key by key.
+    Type(String),
     /// Fail unless a choice of each of these kinds was answered by pressing its button on screen
     /// (`answer_with_ui`, `[PRES-051]`).
     ExpectAnsweredByUi(Vec<ChoiceKind>),
@@ -91,9 +98,9 @@ pub struct Script {
     /// for that, so a script need not know how many a run asks.
     #[serde(default)]
     pub answer_choices: bool,
-    /// The same, but by pressing the first enabled option's button on the overlay or the summary,
-    /// through the UI's own events, once it is on screen. A kind whose screen is a hub tab or hero
-    /// creation is still answered by command until tasks 4.5.2 and 4.5.5 build those.
+    /// The same, but by pressing the first enabled option's button on the overlay, the summary or hero
+    /// creation, through the UI's own events, once it is on screen. `OfflineRecruit`, whose screen is
+    /// a hub tab, is still answered by command until task 4.5.5 builds it.
     #[serde(default)]
     pub answer_with_ui: bool,
     /// Give up after this many frames, so a stuck script fails rather than hanging CI.
@@ -146,6 +153,8 @@ pub struct ScriptRunner {
     refusals_expected: usize,
     /// The choice last answered by its button, so it is pressed once.
     pressed: Option<ChoiceId>,
+    /// Frames to wait after a press or typing, so the screen has rebuilt before the next step looks.
+    settle: u8,
     /// The kinds answered by a button, in order.
     pub answered_by_ui: Vec<ChoiceKind>,
     /// Why it failed, if it has. The app then exits with an error.
@@ -160,6 +169,7 @@ impl ScriptRunner {
             frames: 0,
             refusals_expected: 0,
             pressed: None,
+            settle: 0,
             answered_by_ui: Vec::new(),
             failure: None,
         }
@@ -226,7 +236,7 @@ pub(crate) fn run_script(
         && let Some(choice) = session.as_ref().and_then(|s| s.pending_choice())
         && matches!(
             screen_of(choice.kind),
-            ChoiceScreen::Overlay | ChoiceScreen::Summary
+            ChoiceScreen::Overlay | ChoiceScreen::Summary | ChoiceScreen::HeroCreation
         )
     {
         // Once the screen shows it; the sim waits for it meanwhile (`[SIM-002]`).
@@ -251,6 +261,10 @@ pub(crate) fn run_script(
         return;
     }
 
+    if runner.settle > 0 {
+        runner.settle -= 1;
+        return;
+    }
     let run = run_state.map(|state| *state.get());
     while let Some(step) = runner.script.steps.get(runner.next).cloned() {
         let intent = match step {
@@ -335,6 +349,31 @@ pub(crate) fn run_script(
                 ui.events.write(UiEvent::Pressed(button));
                 return;
             }
+            Step::Press(label) => {
+                let found = ui.labelled(&label);
+                if found.len() > 1 {
+                    let failure = format!("{} enabled buttons say {label:?}", found.len());
+                    say_err!("script failed: {failure}");
+                    runner.failure = Some(failure);
+                    exit.write(AppExit::error());
+                    return;
+                }
+                let Some(button) = found.first().copied() else {
+                    return;
+                };
+                runner.next += 1;
+                runner.settle = SETTLE_FRAMES;
+                ui.events.write(UiEvent::Pressed(button));
+                return;
+            }
+            Step::Type(text) => {
+                if !ui.type_over(&text) {
+                    return;
+                }
+                runner.next += 1;
+                runner.settle = SETTLE_FRAMES;
+                return;
+            }
             Step::ExpectAnsweredByUi(kinds) => {
                 let answered = &runner.answered_by_ui;
                 let missing: Vec<_> = kinds.iter().filter(|k| !answered.contains(k)).collect();
@@ -362,15 +401,74 @@ pub(crate) fn run_script(
     }
 }
 
+/// Frames a press or typing waits for, so that a screen it moved has been rebuilt: the screen reads it
+/// the frame it is sent or the next, and its new buttons are there the frame after.
+const SETTLE_FRAMES: u8 = 2;
+
 /// What a script presses on screen, as a mouse or a key would (`[PRES-051]`).
 #[derive(SystemParam)]
 pub(crate) struct UiPresses<'w, 's> {
     answers: Query<'w, 's, (Entity, &'static ChoiceAnswer), Without<Disabled>>,
     continues: Query<'w, 's, Entity, (With<SummaryContinue>, Without<Disabled>)>,
+    buttons: Query<'w, 's, (Entity, &'static Children), (With<UiButton>, Without<Disabled>)>,
+    labels: Query<'w, 's, &'static Text>,
+    fields: Query<'w, 's, (Entity, &'static TextValue), With<TextField>>,
+    focus: ResMut<'w, InputFocus>,
+    keys: MessageWriter<'w, KeyboardInput>,
     events: MessageWriter<'w, UiEvent>,
 }
 
 impl UiPresses<'_, '_> {
+    /// The enabled buttons whose label is `label`, in entity order.
+    fn labelled(&self, label: &str) -> Vec<Entity> {
+        let mut found: Vec<Entity> = self
+            .buttons
+            .iter()
+            .filter(|(_, children)| {
+                children
+                    .iter()
+                    .any(|child| self.labels.get(child).is_ok_and(|text| text.0 == label))
+            })
+            .map(|(entity, _)| entity)
+            .collect();
+        found.sort();
+        found
+    }
+
+    /// Focuses the one text field and sends the keys that replace its text with `text`: a `Backspace`
+    /// for each character there, then each character. `false` while no field is on screen.
+    fn type_over(&mut self, text: &str) -> bool {
+        let Some((field, held)) = self
+            .fields
+            .iter()
+            .next()
+            .map(|(entity, value)| (entity, value.0.chars().count()))
+        else {
+            return false;
+        };
+        self.focus.0 = Some(field);
+        // No window: the field takes keys from any.
+        let key = |logical_key: Key, text: Option<&str>| KeyboardInput {
+            key_code: KeyCode::Unidentified(NativeKeyCode::Unidentified),
+            logical_key,
+            state: ButtonState::Pressed,
+            text: text.map(Into::into),
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        };
+        for _ in 0..held {
+            self.keys.write(key(Key::Backspace, None));
+        }
+        for c in text.chars() {
+            let typed = c.to_string();
+            self.keys.write(key(
+                Key::Character(typed.as_str().into()),
+                Some(typed.as_str()),
+            ));
+        }
+        true
+    }
+
     /// The enabled button of `choice`'s lowest option, if it is on screen.
     fn first_answer(&self, choice: ChoiceId) -> Option<Entity> {
         self.answers

@@ -1,6 +1,7 @@
-//! Bare placeholder screens: a line of text per state, and the handlers that move between them
-//! (spec 10 §3.2). A screen's widgets emit [`Intent`]s and it issues the commands (§3.8); a script
-//! sends the same ones. Tasks 4.1.2 and 4.5.x put the toolkit and the real screens here.
+//! The handlers that move between states (spec 10 §3.2), and a line of text for each state with no
+//! screen yet. A screen's widgets emit [`Intent`]s and it issues the commands (§3.8); a script sends
+//! the same ones. The main menu is `menu.rs`, hero creation `creation/`; tasks 4.5.3 to 4.5.6 bring
+//! the rest.
 
 use bevy::prelude::*;
 use idle_sim::{Command, Phase};
@@ -17,6 +18,8 @@ pub enum Intent {
     NewGame,
     /// `MainMenu`: the save in memory until task 4.6.1, by way of the report if time passed.
     Continue { away: bool },
+    /// `HeroCreation`: back to `MainMenu`, before any hero exists.
+    LeaveCreation,
     /// `Hub`: back to `MainMenu`.
     QuitToMenu,
     /// `OfflineReport`: on to `Hub`.
@@ -66,11 +69,8 @@ fn show_app_state(
     move |mut commands, fonts, reason, session| {
         let text = match state {
             AppState::Boot => "Loading content".to_owned(),
-            AppState::MainMenu => format!(
-                "Main menu, version {}. No screens yet: --script smoke walks through them.",
-                env!("CARGO_PKG_VERSION")
-            ),
-            AppState::HeroCreation => "Hero creation".to_owned(),
+            // Screens of their own: `menu.rs` and `creation/`.
+            AppState::MainMenu | AppState::HeroCreation => return,
             AppState::Hub => {
                 let heroes = session.map_or(0, |session| session.snapshot().roster.len());
                 format!("Guild hall, {heroes} heroes")
@@ -131,10 +131,20 @@ fn seed_from_clock() -> u64 {
     }
 }
 
-/// `HeroCreation` ends once the hero stands in the hall, its starter trait chosen.
-pub(crate) fn hero_creation(session: Res<Session>, mut next: ResMut<NextState<AppState>>) {
+/// `HeroCreation` ends once the hero stands in the hall, its starter trait chosen, or with Back before
+/// there is a hero. The menu then forgets the game that never began (`menu.rs`).
+pub(crate) fn hero_creation(
+    mut intents: MessageReader<Intent>,
+    session: Res<Session>,
+    mut next: ResMut<NextState<AppState>>,
+) {
     if session.phase() == Phase::Hub {
         next.set(AppState::Hub);
+    }
+    for intent in intents.read() {
+        if *intent == Intent::LeaveCreation && session.phase() == Phase::NoGuild {
+            next.set(AppState::MainMenu);
+        }
     }
 }
 

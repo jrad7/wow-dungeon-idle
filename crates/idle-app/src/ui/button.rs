@@ -13,6 +13,7 @@ use idle_render::IconRef;
 use super::fonts::UiFonts;
 use super::modal::ModalStack;
 use super::portrait::{PortraitSource, portrait};
+use super::text_field::TextField;
 use super::theme;
 use super::toast::Toast;
 
@@ -23,6 +24,16 @@ pub struct UiButton {
     armed: bool,
     /// Picked out as the current one, as a selected tab is.
     pub selected: bool,
+}
+
+impl UiButton {
+    /// A button shown as the current pick, as a selected tab is. Insert it over a [`button`]'s own.
+    pub fn picked() -> Self {
+        Self {
+            armed: false,
+            selected: true,
+        }
+    }
 }
 
 /// Add this to a button to grey it out. It then says nothing and takes no focus.
@@ -168,8 +179,8 @@ pub(crate) fn style_buttons(
             &mut BackgroundColor,
             Option<&Children>,
         ),
-        // A toast is pressed like a button, and keeps its own colour.
-        Without<Toast>,
+        // A toast is pressed like a button, and keeps its own colour, as does a text field.
+        (Without<Toast>, Without<TextField>),
     >,
     mut labels: Query<&mut TextColor>,
 ) {

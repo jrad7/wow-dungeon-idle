@@ -5,19 +5,14 @@
   "frame_limit": 20000,
   "steps": [
     { "await": "main_menu" },
-    "new_game",
+    { "press": "New game" },
     { "await": "hero_creation" },
-    {
-      "command": {
-        "CreateHero": {
-          "name": "Smoke",
-          "race": "race:orc",
-          "class": "class:warrior",
-          "spec": "spec:warrior.protection",
-          "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
-        }
-      }
-    },
+    { "press": "Horde" },
+    { "press": "Orc" },
+    { "press": "Warrior" },
+    { "press": "Protection" },
+    { "type": "Smoke" },
+    { "press": "Create" },
     { "await": "hub" },
     "quit_to_menu",
     { "await": "main_menu" },

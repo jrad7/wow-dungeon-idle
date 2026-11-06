@@ -382,6 +382,16 @@ choice-shot:
     target/debug/examples/walk_shot --summary --seed 6 --shot-at 0.5 --shot target/gallery/summary.png
     target/debug/examples/walk_shot --summary --seed 6 --shot-at 0.5 --width 2560 --height 1440 --shot target/gallery/summary-2560x1440.png
 
+# Spec 10 §3.7's main menu, hero creation with its preview, and the starter trait's slate, creation at both
+# of `[PRES-061]`'s sizes.
+creation-shot:
+    mkdir -p target/gallery
+    cargo build -p idle-app --example walk_shot
+    target/debug/examples/walk_shot --menu --shot-at 0.5 --shot target/gallery/menu.png
+    target/debug/examples/walk_shot --creation --shot-at 1 --shot target/gallery/creation.png
+    target/debug/examples/walk_shot --creation --shot-at 1 --width 2560 --height 1440 --shot target/gallery/creation-2560x1440.png
+    target/debug/examples/walk_shot --slate --shot-at 0.5 --shot target/gallery/slate.png
+
 # Spec 10 §3.6's HUD over the first fight, a few seconds in, at both of `[PRES-061]`'s sizes.
 hud-shot:
     mkdir -p target/gallery

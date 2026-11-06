@@ -21,6 +21,7 @@ mod fonts;
 pub mod gallery;
 mod modal;
 mod portrait;
+mod text_field;
 pub mod theme;
 mod toast;
 
@@ -39,6 +40,7 @@ pub use fonts::{ClientFont, UiFonts};
 pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};
 pub use portrait::{PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, portrait};
+pub use text_field::{TextField, TextValue, text_field};
 pub use toast::{ShowToast, Toast, ToastKind, ToastStack};
 
 use crate::render::ActiveRenderer;
@@ -54,6 +56,8 @@ pub enum UiEvent {
     Closed(Entity),
     /// A `Modal` was answered, and has closed. `Esc` is `false`.
     Answered { modal: Entity, confirmed: bool },
+    /// A `TextField`'s text changed; its `TextValue` holds it.
+    Edited(Entity),
 }
 
 /// What a button's press means depends on what it is part of.
@@ -133,10 +137,12 @@ pub fn plugin(app: &mut App) {
                 containers::read_tab_keys,
                 button::read_clicks,
                 button::read_focus_keys,
+                text_field::type_into_fields,
                 route,
                 containers::mark_selected_tabs,
                 button::style_buttons,
                 button::show_focus,
+                text_field::show_fields,
                 containers::scroll_with_wheel,
                 bar::tween_bars,
                 toast::expire_toasts,

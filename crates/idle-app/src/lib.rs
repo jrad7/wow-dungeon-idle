@@ -41,8 +41,10 @@ pub mod check;
 pub mod choice_ui;
 pub mod clipboard;
 pub mod config;
+pub mod creation;
 pub mod diagnostics;
 pub mod hud;
+pub mod menu;
 pub mod page;
 pub mod perf;
 pub mod player;
@@ -230,6 +232,8 @@ impl Plugin for GamePlugin {
         states::plugin(app, say);
         ui::plugin(app);
         screens::plugin(app);
+        menu::plugin(app);
+        creation::plugin(app);
         diagnostics::plugin(app);
 
         let has_game = || {
@@ -289,11 +293,13 @@ impl Plugin for GamePlugin {
                         controls::read_keys,
                         controls::read_buttons,
                         controls::show_controls,
-                        choice_ui::read_answers,
                         choice_ui::read_escape.run_if(in_state(RunState::Choice)),
                         summary::read_continue.run_if(in_state(RunState::Summary)),
                     )
                         .run_if(in_state(AppState::Run)),
+                    // A choice's buttons: the run's overlay and summary, and the starter trait.
+                    choice_ui::read_answers
+                        .run_if(in_state(AppState::Run).or(in_state(AppState::HeroCreation))),
                     (
                         controls::apply_controls.run_if(in_state(AppState::Run)),
                         screens::main_menu.run_if(in_state(AppState::MainMenu)),

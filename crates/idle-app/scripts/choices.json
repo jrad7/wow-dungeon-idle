@@ -5,19 +5,14 @@
   "frame_limit": 20000,
   "steps": [
     { "await": "main_menu" },
-    "new_game",
+    { "press": "New game" },
     { "await": "hero_creation" },
-    {
-      "command": {
-        "CreateHero": {
-          "name": "Chooser",
-          "race": "race:orc",
-          "class": "class:warrior",
-          "spec": "spec:warrior.protection",
-          "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
-        }
-      }
-    },
+    { "press": "Horde" },
+    { "press": "Orc" },
+    { "press": "Warrior" },
+    { "press": "Protection" },
+    { "type": "Chooser" },
+    { "press": "Create" },
     { "await": "hub" },
     { "command": { "SetAutoPick": { "enabled": false } } },
     {
@@ -29,7 +24,18 @@
     { "await": "run_summary" },
     "press_continue",
     { "await": "hub" },
-    { "expect_answered_by_ui": ["boon_pick", "event_decision", "vendor", "invite"] },
+    "quit_to_menu",
+    { "await": "main_menu" },
+    { "press": "Continue" },
+    { "await": "hub" },
+    "quit_to_menu",
+    { "await": "main_menu" },
+    { "press": "New game" },
+    { "press": "Start over" },
+    { "await": "hero_creation" },
+    { "press": "Back" },
+    { "await": "main_menu" },
+    { "expect_answered_by_ui": ["starter_trait", "boon_pick", "event_decision", "vendor", "invite"] },
     { "expect_visited": ["run_choice", "run_summary"] },
     "exit"
   ]

@@ -248,8 +248,9 @@ pub fn layout(choice: &Choice, facts: Facts<'_>) -> Layout {
         ChoiceKind::Vendor => vendor(choice, facts, &mut layout),
         ChoiceKind::TalentPick => talents(choice, facts, &mut layout),
         ChoiceKind::Invite => invite(choice, facts, &mut layout),
-        // Their own screens come with tasks 4.5.2 and 4.5.5; until then, a button per option.
-        ChoiceKind::StarterTrait | ChoiceKind::OfflineRecruit => {
+        ChoiceKind::StarterTrait => starter_traits(choice, facts, &mut layout),
+        // The Candidates tab comes with task 4.5.5; until then, a button per option.
+        ChoiceKind::OfflineRecruit => {
             layout.entries = options(choice).map(|(at, _)| plain(choice, at)).collect();
         }
     }
@@ -335,6 +336,45 @@ fn boons(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
                 None => plain(choice, at),
             },
             (OptionAction::Decline | OptionAction::Queue, _) => plain(choice, at),
+        };
+        layout.entries.push(entry);
+    }
+}
+
+/// Hero creation's slate (spec 07 §3.2): a card per trait, with its flavour and what its aura does. An
+/// option names its trait only by the trait's name, which content keeps unique; one content no longer
+/// knows is a plain button with that label.
+fn starter_traits(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
+    layout
+        .lines
+        .push(Line::new("Your hero keeps it for life.", Tone::Dim));
+    for (at, option) in options(choice) {
+        let found = facts
+            .content
+            .table::<kind::Trait>()
+            .iter()
+            .map(|(_, t)| t)
+            .find(|t| t.name == option.label);
+        let entry = match found {
+            Some(t) => Entry {
+                card: Some(CardSpec {
+                    image: t.icon.clone().map(|icon| PortraitSource::Icon(IconRef(icon))),
+                    title: t.name.clone(),
+                    title_colour: theme::TEXT_TITLE,
+                    subtitle: "Trait".to_owned(),
+                    body: t.flavor.clone(),
+                }),
+                lines: t
+                    .aura
+                    .as_ref()
+                    .map(|aura| aura_lines(facts.content, aura.as_str()))
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|line| Line::new(line, Tone::Normal))
+                    .collect(),
+                answers: vec![answer(choice, at, format!("Choose {}", t.name))],
+            },
+            None => plain(choice, at),
         };
         layout.entries.push(entry);
     }
@@ -633,9 +673,23 @@ pub(crate) fn open_overlay(
             notes: moves.notes(),
         },
     );
+    let (root, first) = spawn_dialog(&mut commands, &fonts, &layout);
+    commands.entity(root).insert((
+        DespawnOnExit(RunState::Choice),
+        ChoiceOverlay { first },
+    ));
+    focus.0 = first;
+}
+
+/// A choice in a dialog over the whole screen, which takes every click meant for what is under it and
+/// keeps the focus inside. Hands back the root, for the caller's scope, and the first enabled button.
+pub(crate) fn spawn_dialog(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    layout: &Layout,
+) -> (Entity, Option<Entity>) {
     let root = commands
         .spawn((
-            DespawnOnExit(RunState::Choice),
             TabGroup::modal(),
             Node {
                 position_type: PositionType::Absolute,
@@ -667,9 +721,8 @@ pub(crate) fn open_overlay(
             BorderColor::all(theme::BORDER),
         ))
         .id();
-    let first = spawn_layout(&mut commands, dialog, &fonts, &layout);
-    commands.entity(root).insert(ChoiceOverlay { first });
-    focus.0 = first;
+    let first = spawn_layout(commands, dialog, fonts, layout);
+    (root, first)
 }
 
 pub(crate) fn close_overlay(mut focus: ResMut<InputFocus>) {
@@ -733,15 +786,7 @@ mod tests {
     /// A guild of one, its hero's starter trait taken.
     fn founded(db: &Arc<ContentDb>) -> Session {
         let mut game = Session::new(db.clone(), 6);
-        let create = serde_json::from_str(
-            r#"{ "CreateHero": {
-                "name": "Layout", "race": "race:orc", "class": "class:warrior",
-                "spec": "spec:warrior.protection",
-                "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
-            } }"#,
-        )
-        .expect("the command parses");
-        game.apply(create).expect("hero");
+        game.apply(founded_command()).expect("hero");
         let trait_choice = game.pending_choice().expect("the trait slate").id;
         game.apply(Command::ResolveChoice {
             choice: trait_choice,
@@ -750,6 +795,17 @@ mod tests {
         })
         .expect("a trait");
         game
+    }
+
+    fn founded_command() -> Command {
+        serde_json::from_str(
+            r#"{ "CreateHero": {
+                "name": "Layout", "race": "race:orc", "class": "class:warrior",
+                "spec": "spec:warrior.protection",
+                "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+            } }"#,
+        )
+        .expect("the command parses")
     }
 
     fn option(label: &str, facts: OptionFacts) -> ChoiceOption {
@@ -805,6 +861,39 @@ mod tests {
             assert!(!shown.title.is_empty());
             assert_eq!(shown.entries.len(), 1, "{kind:?}");
         }
+    }
+
+    // [PRES-051] spec 07 §3.2: the starter slate is a card per trait, its flavour and its aura's lines,
+    // each answered by its own option; a label content does not know is a plain button.
+    #[test]
+    fn the_starter_slate_is_a_card_per_trait() {
+        let db = db();
+        let mut game = Session::new(db.clone(), 6);
+        game.apply(founded_command()).expect("hero");
+        let slate = game.pending_choice().cloned().expect("the trait slate");
+        assert_eq!(slate.kind, ChoiceKind::StarterTrait);
+        let snapshot = game.snapshot();
+        let notes = ChoiceNotes::default();
+        let shown = layout(&slate, facts(&db, &snapshot, &notes));
+        assert_eq!(shown.entries.len(), slate.options.len());
+        for (at, (entry, option)) in shown.entries.iter().zip(&slate.options).enumerate() {
+            let card = entry.card.as_ref().expect("a card");
+            assert_eq!(card.title, option.label);
+            assert_eq!(entry.answers.len(), 1);
+            assert_eq!(usize::from(entry.answers[0].answer.option), at);
+            assert_eq!(entry.answers[0].label, format!("Choose {}", option.label));
+        }
+        assert!(
+            shown.entries.iter().any(|e| !e.lines.is_empty()),
+            "an aura says what it does"
+        );
+        let unknown = choice(
+            ChoiceKind::StarterTrait,
+            vec![option("Nonesuch", OptionFacts::default())],
+        );
+        let shown = layout(&unknown, facts(&db, &snapshot, &notes));
+        assert!(shown.entries[0].card.is_none());
+        assert_eq!(shown.entries[0].answers[0].label, "Nonesuch");
     }
 
     // [PRES-051] spec 10 §3.7: a boon slate is a card each, from its `BoonOffered`, name in the category's
