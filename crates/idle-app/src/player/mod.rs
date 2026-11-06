@@ -310,6 +310,7 @@ impl Frame<'_> {
         let events = self.session.drain_events();
         for event in &events {
             self.dispatch.coverage.note_seen(&event.kind);
+            self.moves.notes.note(&event.kind);
         }
         if self.frames.last_tick() != Some(now) || !events.is_empty() {
             self.frames.record(now, self.session.combat_view());
@@ -397,7 +398,6 @@ fn dispatch_one(
 ) -> Option<Move> {
     let kind = &event.kind;
     dispatch.coverage.note_dispatched(kind);
-    moves.notes.note(kind);
     let change = moves.router.route(kind);
     match (change, kind) {
         (Some(Move::OpenChoice), EventKind::ChoiceRequested { choice }) => {

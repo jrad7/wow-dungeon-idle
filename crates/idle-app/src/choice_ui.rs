@@ -86,31 +86,48 @@ impl ChoiceAnswer {
     }
 }
 
-/// What the timeline said about a choice that the choice itself does not repeat: the boons a slate
-/// offers, and the event an `EventDecision` or a vendor comes from. A save loaded mid-choice has neither,
-/// and the layout falls back to the options' own labels.
+/// What the log said about a choice that the choice itself does not repeat: the boons a slate offers,
+/// and the event an `EventDecision` or a vendor comes from, each by the choice's id. It follows the log
+/// as the sim sends it, not as the timeline lets it out: `BoonOffered` comes just after its
+/// `ChoiceRequested`, which the timeline stops at. A save loaded mid-choice has neither, and the layout
+/// falls back to the options' own labels.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ChoiceNotes {
-    boons: Option<(ChoiceId, Vec<BoonOfferView>)>,
-    event: Option<String>,
+    boons: Vec<(ChoiceId, Vec<BoonOfferView>)>,
+    events: Vec<(ChoiceId, String)>,
+    last_event: Option<String>,
 }
 
 impl ChoiceNotes {
-    /// Follows the log, every event in order as it is dispatched.
+    /// Follows the log, every event in order as the sim sends it.
     pub fn note(&mut self, event: &EventKind) {
         match event {
-            EventKind::BoonOffered { choice, boons } => self.boons = Some((*choice, boons.clone())),
-            EventKind::EventTriggered { event } => self.event = Some(event.clone()),
+            EventKind::BoonOffered { choice, boons } => self.boons.push((*choice, boons.clone())),
+            EventKind::EventTriggered { event } => self.last_event = Some(event.clone()),
+            EventKind::ChoiceRequested { choice }
+                if matches!(choice.kind, ChoiceKind::EventDecision | ChoiceKind::Vendor) =>
+            {
+                if let Some(event) = &self.last_event {
+                    self.events.push((choice.id, event.clone()));
+                }
+            }
             EventKind::RunStarted { .. } => *self = Self::default(),
             _ => {}
         }
     }
 
     fn boons(&self, choice: ChoiceId) -> &[BoonOfferView] {
-        match &self.boons {
-            Some((id, boons)) if *id == choice => boons,
-            _ => &[],
-        }
+        self.boons
+            .iter()
+            .find(|(id, _)| *id == choice)
+            .map_or(&[], |(_, boons)| boons)
+    }
+
+    fn event(&self, choice: ChoiceId) -> Option<&str> {
+        self.events
+            .iter()
+            .find(|(id, _)| *id == choice)
+            .map(|(_, event)| event.as_str())
     }
 }
 
@@ -327,12 +344,13 @@ fn boons(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
 fn event(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
     if let Some(event) = facts
         .notes
-        .event
-        .as_deref()
+        .event(choice.id)
         .and_then(|id| def::<kind::Event>(facts.content, id))
     {
         layout.title.clone_from(&event.name);
-        layout.lines.push(Line::new(event.text.clone(), Tone::Normal));
+        layout
+            .lines
+            .push(Line::new(event.text.clone(), Tone::Normal));
     }
     for (at, option) in options(choice) {
         let mut entry = plain(choice, at);
@@ -500,7 +518,12 @@ fn tone_colour(tone: Tone) -> Color {
     }
 }
 
-pub(crate) fn spawn_lines(commands: &mut Commands, parent: Entity, fonts: &UiFonts, lines: &[Line]) {
+pub(crate) fn spawn_lines(
+    commands: &mut Commands,
+    parent: Entity,
+    fonts: &UiFonts,
+    lines: &[Line],
+) {
     for line in lines {
         commands.spawn((
             ChildOf(parent),
@@ -697,8 +720,8 @@ pub(crate) fn read_escape(
 mod tests {
     use std::sync::Arc;
 
+    use idle_sim::Snapshot;
     use idle_sim::state::{CandidateFacts, ChoiceOption, HeroId, OptionFacts};
-    use idle_sim::{Game, Snapshot};
 
     use super::*;
 
@@ -708,8 +731,8 @@ mod tests {
     }
 
     /// A guild of one, its hero's starter trait taken.
-    fn founded(db: &Arc<ContentDb>) -> Game {
-        let mut game = Game::new(db.clone(), 6);
+    fn founded(db: &Arc<ContentDb>) -> Session {
+        let mut game = Session::new(db.clone(), 6);
         let create = serde_json::from_str(
             r#"{ "CreateHero": {
                 "name": "Layout", "race": "race:orc", "class": "class:warrior",
@@ -776,7 +799,7 @@ mod tests {
             );
             let one = choice(kind, vec![option("Only", OptionFacts::default())]);
             let db = db();
-            let snapshot = Game::new(db.clone(), 1).snapshot();
+            let snapshot = Session::new(db.clone(), 1).snapshot();
             let notes = ChoiceNotes::default();
             let shown = layout(&one, facts(&db, &snapshot, &notes));
             assert!(!shown.title.is_empty());
@@ -789,7 +812,7 @@ mod tests {
     #[test]
     fn a_boon_slate_is_cards_and_skip() {
         let db = db();
-        let snapshot = Game::new(db.clone(), 1).snapshot();
+        let snapshot = Session::new(db.clone(), 1).snapshot();
         let (_, cursed) = db
             .table::<kind::Boon>()
             .iter()
@@ -867,7 +890,7 @@ mod tests {
     #[test]
     fn the_vendor_greys_what_the_sim_disabled() {
         let db = db();
-        let snapshot = Game::new(db.clone(), 1).snapshot();
+        let snapshot = Session::new(db.clone(), 1).snapshot();
         let notes = ChoiceNotes::default();
         let priced = |copper| OptionFacts {
             gold_cost_copper: Some(copper),

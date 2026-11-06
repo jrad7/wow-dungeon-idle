@@ -25,7 +25,8 @@ for the event player that moves between them, and a script to drive it. The rest
 | `player::controls` | `Space`, `1–4`, and the bar: speeds, skip, Abandon with a confirm, *Paused* |
 | `hud` | Party and enemy unit frames over a fight, drawn from `Frames` (`[PRES-040]`) |
 | `hud::model` | What each frame says, with no Bevy: pools, ATB, cast, auras |
-| `choice_ui` | `Run::Choice`'s overlay. Task 4.5.1 gives each `ChoiceKind` its cards |
+| `choice_ui` | Every `ChoiceKind` on screen (`[PRES-051]`): `layout` with no Bevy, `screen_of`, `spawn_layout`, `Run::Choice`'s overlay |
+| `summary` | `Run::Summary`: what the run did, from `RunTally`, the run-end choice panels, Continue |
 | `render` | The renderer resource, the one reader of its events (`Rendered`, `AssetFailures`), and the run's interior (`[PRES-003]`) |
 | `scene` | The run's 3D and what goes with it: the loader, the paths, the boss banner. Scoped to `AppState::Run` |
 | `scene::walk` | The walk scene, events in and port calls out, with no Bevy (spec 10 §3.5) |
@@ -233,9 +234,43 @@ anything in `Run::Choice`, `Run::Summary` or `Run::Loading`.
 
 **`Run::Choice`** holds the sim and the player while the rest of the app runs, so a scene must not be scoped to
 `RunState::Walk` or `Combat`, or the overlay would end it: `DespawnOnExit(AppState::Run)`. The overlay is a title
-and a button per option for now, with the arrows and `Enter`. `Esc` cannot close it, as the sim waits for an
+of §3.7 (below), with the arrows and `Enter`. `Esc` cannot close it, as the sim waits for an
 answer, so it steps aside to show the scene, and `Esc` brings it back. With auto-pick on, the sim gets the
 tick that answers (`[SIM-002]`), and nothing is drawn for a choice already answered.
+
+## Choices and the summary
+
+`choice_ui::layout(&Choice, Facts)` says what a choice looks like as plain data, from the choice, the snapshot's
+views and content's display strings (`[PRES-050]`), and its `match` on `ChoiceKind` has no wildcard
+(`[PRES-051]`). `screen_of` says where each kind goes:
+
+| Kind | Screen | What it shows |
+|---|---|---|
+| `BoonPick` | overlay | a card per boon (icon, name in its category's colour, the category in words, the sim's `aura_lines`, the downside in red) and Skip |
+| `EventDecision` | overlay | the event's name and text, a button per option with its risk and cost |
+| `Vendor` | overlay | the run's gold, a button per ware with its price; what the sim disabled is greyed and says *Unavailable* (ADR-0044 changes only which) |
+| `TalentPick` | summary | *Pick a talent for NAME* and the tier, from the choice's `context`; a card per talent with its description |
+| `Invite` | summary | a card per random from `RunView.randoms` (class crest, rarity in colour and words, spec, traits) and Decline; into a full roster, one button per dismissable hero, carrying `ChoicePayload::Dismiss` |
+| `StarterTrait` | hero creation | a button per option until task 4.5.2 |
+| `OfflineRecruit` | Candidates | a button per option until task 4.5.5 |
+
+A boon slate's `BoonOffered` comes just after its `ChoiceRequested`, where the timeline stops, so `ChoiceNotes`
+(the slate's boons, and the event an `EventDecision` or a vendor comes from, each by choice id) follows the
+events as the sim sends them, in `Frame::collect`. A save loaded mid-choice has none, and the cards fall back
+to the options' labels and categories.
+
+**`Run::Summary`** shows the outcome, where a wipe happened and what ADR-0004 keeps, the duration, fights,
+kills, coin and guild XP, each slot's XP and level reached, the loot with its quality in words, and the boons.
+The numbers come from `RunTally`, which keeps the run's `XpGained`, `LootDropped` and `RunFinished` as the
+timeline lets them out. Under it, whichever run-end choice the sim waits on, talent picks before the invite,
+and Continue (`AcknowledgeSummary`), disabled while one waits. The sim asks a run-end `TalentPick` only with
+auto-pick on (spec 08's change log, task 1.7.1), so a player with it off picks tiers on the hero sheet (task
+4.5.4); `tests/summary.rs` turns auto-pick off after the policy has asked one.
+
+A script with `"answer_with_ui": true` presses the first enabled button of each overlay or summary choice
+through `UiEvent`, and `press_continue` presses Continue; `expect_answered_by_ui` checks the kinds.
+`scripts/choices.json` (seed 6, auto-pick off) answers a boon, an event, a vendor and the invite that way.
+`just choice-shot` saves its first slate and the summary to `target/gallery/`.
 
 **A refused command** is a toast with the error's own text (`[PRES-111]`). `{ "expect_refused": ... }` and
 `{ "expect_toast": "..." }` show it in `just smoke`; any other refusal still fails a script.
@@ -245,12 +280,12 @@ tick that answers (`[SIM-002]`), and nothing is drawn for a choice already answe
 ```
 just dev                              # a window on the stub; stops at the main menu
 just dev --script smoke               # walks every state, one frame each, then exits
-just smoke                            # both scripts, no window, no GPU ([PRES-110])
+just smoke                            # smoke, choices and fatal: no window, no GPU ([PRES-110])
 cargo test -p idle-app                # the same, plus what the scripts cannot show
 ```
 
 Flags: `--content DIR` (`IDLE_CONTENT`), `--data DIR` (`IDLE_DATA`), `--renderer stub|wenilla`
-(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|perf|FILE`, `--ticker FILE`, `--check SECS`,
+(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|perf|choices|FILE`, `--ticker FILE`, `--check SECS`,
 `--shot DIR` with `--shot-every SECS` (the window as `DIR/shot-NNN.png`, every 30 s by default; Bevy's
 screenshot of its own surface, so nothing else on the screen; not with `--headless`), `--headless`,
 `--window WxH` (the native window's size, as `2560x1440`), `--extra-models N` (below).
@@ -327,7 +362,9 @@ so a headless browser's log reads as a native run's stdout.
 - Settings' way to the diagnostics panel: task 4.5.6 sends `ToggleDiagnostics`.
 - `OfflineReport` is a placeholder that a script can enter, and it simulates nothing: task 4.6.4.
   `Continue` reuses the save in memory until task 4.6.1.
-- A person cannot drive the screens outside a run: they are still lines of text until section 4.5.
+- A person cannot drive the screens outside a run: they are still lines of text until section 4.5. In a run,
+  the choice overlay and the summary are real (task 4.5.1).
+- Hover tooltips on a choice's options: `Tooltip` is task 4.5.4, so a card's body and an option's lines say it.
 - `Tooltip` is task 4.5.4.
 - Party frames show during a fight only; the walk shows none.
 - Nothing tells the walk a save was loaded: `start_walk` takes the run's view, and task 4.6.1 goes through it.

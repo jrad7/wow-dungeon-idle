@@ -162,9 +162,7 @@ fn the_talent_pick_comes_before_the_invite_and_continue_waits() {
             let world = app.world_mut();
             let mut texts = world.query::<&Text>();
             assert!(
-                texts
-                    .iter(world)
-                    .any(|t| t.0 == "Pick a talent for Panels"),
+                texts.iter(world).any(|t| t.0 == "Pick a talent for Panels"),
                 "whose pick"
             );
             assert!(texts.iter(world).any(|t| t.0 == "Tier 10"), "which tier");

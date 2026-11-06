@@ -168,6 +168,10 @@ run, guild, progression, loot, policy, offline, save).
   every modifier `StartRun` accepts (task 1.5.7); whose run-end
   `TalentPick` is pending is `pending_choice.context` (task 1.7.5; the
   1.7.3 `RunView.talent_pick` is gone).
+  `run.randoms` is the party's randoms as `HeroView`, in slot order, which is
+  the `Invite` choice's accept order, for its cards' traits, and
+  `snapshot::aura_lines(content, aura)` is an aura's modifier lines, for a
+  boon's card (task 4.5.1; views only, no event moved).
 - `rng` (task 1.2.2) — `Rng` (`GameState.rng`): the seven named `Pcg32`
   streams of spec 03 §4 (`Stream`), seeded by blake3 from
   `(root, name, counter)`; `begin_run(run_seed)` reseeds the five per-run

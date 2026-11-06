@@ -12,15 +12,15 @@ use thiserror::Error;
 
 use crate::choice_ui::{ChoiceAnswer, ChoiceScreen, screen_of};
 use crate::diagnostics::{Diagnostics, ToggleDiagnostics};
-use crate::summary::SummaryContinue;
-use crate::ui::{Disabled, UiEvent};
 use crate::page::{say, say_err};
 use crate::player::ticker::Ticker;
 use crate::player::{Coverage, Dispatch, Player};
 use crate::screens::{CommandFailures, Intent};
 use crate::session::Session;
 use crate::states::{AppState, RunState, Stage, StateTrace};
+use crate::summary::SummaryContinue;
 use crate::ui::Toast;
+use crate::ui::{Disabled, UiEvent};
 
 /// `scripts/smoke.json`: through every state but `FatalError`.
 pub const SMOKE: &str = include_str!("../scripts/smoke.json");

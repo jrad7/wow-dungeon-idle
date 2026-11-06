@@ -2,7 +2,9 @@
 //! save it, which is the stub screenshot spec 10 §8's owner checklist asks of a change to a scene.
 //!
 //! Flags: `--width W --height H`, `--dungeon ID`, `--shot PATH` (one screenshot, then exits), `--shot-at
-//! SECS` (of the walk or the fight, on the clock), `--fight` (the first fight rather than the walk). It draws
+//! SECS` (of the walk or the fight, on the clock), `--fight` (the first fight rather than the walk), `--choice`
+//! (the first choice's overlay) or `--summary` (the run summary, its run-end choice waiting, at 4x with fights
+//! skipped), `--seed N`. It draws
 //! to an image with no window at all, which needs an adapter but no compositor; on WSL that is llvmpipe.
 
 use std::path::PathBuf;
@@ -15,11 +17,13 @@ use bevy::render::render_resource::TextureFormat;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
+use idle_app::choice_ui::{ChoiceScreen, screen_of};
 use idle_app::render::ActiveRenderer;
 use idle_app::screens::Intent;
 use idle_app::{AppConfig, AppState, GamePlugin, RunState, Session};
 use idle_render_stub::StubRenderer;
 use idle_sim::Command;
+use idle_sim::state::Speed;
 
 /// Frames between asking for the screenshot and exiting, so it reaches the disk.
 const FRAMES_TO_SAVE: u32 = 10;
@@ -31,7 +35,8 @@ struct Options {
     dungeon: String,
     shot: PathBuf,
     shot_at: f32,
-    fight: bool,
+    stage: RunState,
+    seed: u64,
 }
 
 #[derive(Resource)]
@@ -51,12 +56,19 @@ fn options() -> Options {
         dungeon: "dungeon:ragefire_chasm".to_owned(),
         shot: "target/gallery/walk.png".into(),
         shot_at: 4.0,
-        fight: false,
+        stage: RunState::Walk,
+        seed: 1,
     };
     let mut args = std::env::args().skip(1);
     while let Some(flag) = args.next() {
-        if flag == "--fight" {
-            options.fight = true;
+        let stage = match flag.as_str() {
+            "--fight" => Some(RunState::Combat),
+            "--choice" => Some(RunState::Choice),
+            "--summary" => Some(RunState::Summary),
+            _ => None,
+        };
+        if let Some(stage) = stage {
+            options.stage = stage;
             continue;
         }
         let value = args.next().unwrap_or_default();
@@ -66,6 +78,7 @@ fn options() -> Options {
             "--dungeon" => options.dungeon = value,
             "--shot" => options.shot = value.into(),
             "--shot-at" => options.shot_at = value.parse().unwrap_or(options.shot_at),
+            "--seed" => options.seed = value.parse().unwrap_or(options.seed),
             other => println!("walk_shot: ignoring {other}"),
         }
     }
@@ -107,9 +120,16 @@ fn play(
     if !progress.frame.is_multiple_of(4) {
         return;
     }
+    // A choice the shot is of waits for it: the first in the run, or the summary's.
+    let in_run = *app_state.get() == AppState::Run;
     if let Some(choice) = session
         .as_ref()
         .and_then(|session| session.pending_choice())
+        .filter(|choice| match options.stage {
+            RunState::Choice => !in_run,
+            RunState::Summary => screen_of(choice.kind) != ChoiceScreen::Summary,
+            _ => true,
+        })
     {
         let option = choice.options.iter().position(|option| option.enabled);
         intents.write(Intent::Issue(Command::ResolveChoice {
@@ -136,6 +156,10 @@ fn play(
             }
         }
         AppState::Hub => {
+            if options.stage == RunState::Summary {
+                intents.write(Intent::Issue(Command::SetSpeed { speed: Speed::X4 }));
+                intents.write(Intent::Issue(Command::SetSkipCombat { enabled: true }));
+            }
             let start = format!(
                 r#"{{ "StartRun": {{ "dungeon": "{}", "guild_members": [1], "modifiers": [] }} }}"#,
                 options.dungeon
@@ -157,11 +181,7 @@ fn finish(
     mut progress: ResMut<Progress>,
     mut exit: MessageWriter<AppExit>,
 ) {
-    let wanted = if options.fight {
-        RunState::Combat
-    } else {
-        RunState::Walk
-    };
+    let wanted = options.stage;
     if run_state.is_some_and(|state| *state.get() == wanted) {
         progress.walked_secs += time.delta_secs();
         if progress.asked.is_none()
@@ -184,6 +204,7 @@ fn finish(
 
 fn main() -> AppExit {
     let options = options();
+    let seed = options.seed;
     let renderer = StubRenderer::new();
     let plugin = renderer.plugin();
     let mut app = App::new();
@@ -208,7 +229,7 @@ fn main() -> AppExit {
         config: AppConfig {
             headless: true,
             content: Some("content/base".into()),
-            seed: Some(1),
+            seed: Some(seed),
             ..AppConfig::default()
         },
         renderer: std::sync::Mutex::new(None),

@@ -356,7 +356,11 @@ mod tests {
     }
 
     fn record(db: &ContentDb, outcome: RunOutcome) -> RunRecord {
-        let (_, dungeon) = db.table::<kind::Dungeon>().iter().next().expect("a dungeon");
+        let (_, dungeon) = db
+            .table::<kind::Dungeon>()
+            .iter()
+            .next()
+            .expect("a dungeon");
         let (_, boon) = db.table::<kind::Boon>().iter().next().expect("a boon");
         let (_, spec) = db.table::<kind::Spec>().iter().next().expect("a spec");
         RunRecord {

@@ -15,7 +15,7 @@ use idle_app::player::skip::Control;
 use idle_app::player::ticker::TickerText;
 use idle_app::player::{Dispatch, Player};
 use idle_app::screens::{CommandFailures, Intent};
-use idle_app::ui::Toast;
+use idle_app::ui::{Portrait, Toast};
 use idle_app::{AppConfig, AppState, RunState, Session};
 use idle_sim::Command;
 use idle_sim::state::Speed;
@@ -299,6 +299,13 @@ fn a_choice_suspends_the_player_until_answered() {
     app.update();
     assert_eq!(count::<ChoiceOverlay>(&mut app), 1);
     assert!(count::<ChoiceAnswer>(&mut app) >= 2);
+    // Seed 1's first is a boon slate: a card each with the boon's icon, though its `BoonOffered` comes
+    // after the `ChoiceRequested` the timeline stops at (task 4.5.1).
+    assert_eq!(
+        session(&app).pending_choice().map(|c| c.kind),
+        Some(idle_content::common::ChoiceKind::BoonPick)
+    );
+    let portraits_with_overlay = count::<Portrait>(&mut app);
     assert_eq!(count::<TickerText>(&mut app), 1, "the run's screen stays");
     let now = session(&app).now();
     let presented = app.world().resource::<Player>().0.presented_tick();
@@ -340,6 +347,10 @@ fn a_choice_suspends_the_player_until_answered() {
         run_state(app) == Some(RunState::Walk)
     });
     assert_eq!(count::<ChoiceOverlay>(&mut app), 0);
+    assert!(
+        portraits_with_overlay >= count::<Portrait>(&mut app) + 2,
+        "the slate's cards had their icons"
+    );
     let failures = &app.world().resource::<CommandFailures>().0;
     assert!(failures.is_empty(), "{failures:?}");
     for _ in 0..50 {

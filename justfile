@@ -373,6 +373,15 @@ combat-shot:
     cargo build -p idle-app --example walk_shot
     target/debug/examples/walk_shot --fight --shot-at 1.5 --shot target/gallery/combat.png
 
+# Spec 10 §3.7's choice overlay (seed 6's first boon slate) and the run summary with its invite
+# waiting, the summary at both of `[PRES-061]`'s sizes.
+choice-shot:
+    mkdir -p target/gallery
+    cargo build -p idle-app --example walk_shot
+    target/debug/examples/walk_shot --choice --seed 6 --shot-at 0.5 --shot target/gallery/choice.png
+    target/debug/examples/walk_shot --summary --seed 6 --shot-at 0.5 --shot target/gallery/summary.png
+    target/debug/examples/walk_shot --summary --seed 6 --shot-at 0.5 --width 2560 --height 1440 --shot target/gallery/summary-2560x1440.png
+
 # Spec 10 §3.6's HUD over the first fight, a few seconds in, at both of `[PRES-061]`'s sizes.
 hud-shot:
     mkdir -p target/gallery
