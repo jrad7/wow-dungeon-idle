@@ -8,8 +8,9 @@ snapshots, and decides nothing (`[ARCH-040]`).
   `idle-render-wenilla` behind `renderer-wenilla`. Bevy at wenilla's version and features.
 - **Must not depend on:** any `benilla-*` or `wenilla*` crate directly (`[ARCH-030]`, `just deny`).
 
-Task 4.1.1 is the skeleton: the states of spec 10 §3.2 with a line of text as each screen, a stand-in
-for the event player that moves between them, and a script to drive it. The rest of Phase 4 fills it in.
+Task 4.1.1 was the skeleton: the states of spec 10 §3.2 with a line of text as each screen, a stand-in
+for the event player that moves between them, and a script to drive it. The rest of Phase 4 fills it in;
+the hub, offline report and fatal error are still a line of text.
 
 | Module | Holds |
 |---|---|
@@ -35,8 +36,11 @@ for the event player that moves between them, and a script to drive it. The rest
 | `tables::fx` | Spell and aura visuals by id (`[ABIL-033]`): an ability's own `visual.spell_visual`, an aura that of the first ability applying it with one, else `school:<school>` |
 | `diagnostics` | The `F3` panel (`[PRES-080]`): `Report` and its text, *Copy diagnostics* |
 | `clipboard` | Text to the system's clipboard, with no new crate. A headless run holds it instead |
-| `screens` | The placeholder screens, `Intent`, and the command path (`[PRES-111]`) |
-| `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs`, `List`, `Grid`, `Bar`, `Card`, `Modal`, `Toast`, `Portrait`, and the gallery page |
+| `screens` | The handlers between states, a line of text for each state with no screen yet, `Intent`, and the command path (`[PRES-111]`) |
+| `menu` | `MainMenu`: the slot in memory, New (asking first over a game), Continue, the version |
+| `creation` | `HeroCreation`: the pickers, the name, the dials, the preview, the starter trait's slate |
+| `creation::form` | `Form`: the picks as plain data, offering only what content allows (`[PRES-053]`). No Bevy |
+| `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs`, `List`, `Grid`, `Bar`, `Card`, `Modal`, `Toast`, `Portrait`, `TextField`, and the gallery page |
 | `script` | Steps that drive the app as a player would. Built-in ones are in `scripts/` |
 
 ## The toolkit
@@ -55,6 +59,10 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
 - **Keyboard** (`[PRES-062]`): the arrows move the focus and `Enter` presses. `Tab` and `1–6` belong to
   a `Tabs` row with `hotkeys`, except that inside a modal `Tab` moves the focus, which stays trapped. `Esc`
   answers the top modal `false`. A screen's root needs a `TabGroup` for its buttons to be reachable.
+- **`TextField`**, as Bevy 0.18 has no text input: focused like a button, it takes the characters typed
+  (`KeyboardInput`'s text) up to its `max_chars`, and `Backspace`; a bar shows while it has the focus. It
+  says `UiEvent::Edited`, and the screen reads its `TextValue`. No caret movement, selection or paste.
+- **`UiButton::picked()`** marks a button as the current pick, as a selected tab is.
 
 `just gallery` saves every widget at 1280×720 and 2560×1440 at the slider's two ends, in `target/gallery/`,
 with no window. On wenilla it takes `--window --renderer wenilla --data DIR --features renderer-wenilla`.
@@ -251,7 +259,7 @@ views and content's display strings (`[PRES-050]`), and its `match` on `ChoiceKi
 | `Vendor` | overlay | the run's gold, a button per ware with its price; what the sim disabled is greyed and says *Unavailable* (ADR-0044 changes only which) |
 | `TalentPick` | summary | *Pick a talent for NAME* and the tier, from the choice's `context`; a card per talent with its description |
 | `Invite` | summary | a card per random from `RunView.randoms` (class crest, rarity in colour and words, spec, traits) and Decline; into a full roster, one button per dismissable hero, carrying `ChoicePayload::Dismiss` |
-| `StarterTrait` | hero creation | a button per option until task 4.5.2 |
+| `StarterTrait` | hero creation | a card per trait (its icon, name, flavour and the aura's `aura_lines`) and *Choose NAME*, in a dialog over the screen. An option names its trait by name, which content keeps unique |
 | `OfflineRecruit` | Candidates | a button per option until task 4.5.5 |
 
 A boon slate's `BoonOffered` comes just after its `ChoiceRequested`, where the timeline stops, so `ChoiceNotes`
@@ -271,6 +279,39 @@ A script with `"answer_with_ui": true` presses the first enabled button of each 
 through `UiEvent`, and `press_continue` presses Continue; `expect_answered_by_ui` checks the kinds.
 `scripts/choices.json` (seed 6, auto-pick off) answers a boon, an event, a vendor and the invite that way.
 `just choice-shot` saves its first slate and the summary to `target/gallery/`.
+
+## The main menu and hero creation
+
+**`MainMenu`** lists the one slot there is until saves (task 4.6.1): the game in memory, as its guild, level,
+heroes and time played (ticks at 100 ms), which closing the game loses. Continue goes back to the hall and is
+greyed with no game; New asks first when there is one. A game left at hero creation by Back has no guild, and
+the menu forgets it on entry, so it is no slot. Import and the settings shortcut come with tasks 4.6.3 and 4.5.6.
+
+**`HeroCreation`** is built from `creation::form::Form`, which offers the factions that have a race, that
+faction's races, the race's `allowed_classes` and the class's specs, all in content order (`[PRES-053]`). A pick
+the screen does not offer is refused, and a pick upstream moves the ones below to the first offered, keeping the
+class if the new race allows it and the role if the new class has it, so no state names a combination content
+forbids. The screen is rebuilt from the form on each pick, the focus kept on the same pick; typing changes only
+the Create button and the line saying what is wrong with the name (`[GUILD-002]`, from `name_rules`). Random draws
+from the race's list for the gender, and a drawn name follows a race or gender change, where a typed one stays.
+The dials step within `races.json`'s `appearance_ranges` and wrap; a race with a smaller range brings a dial back
+inside it. The sim checks it all again; nothing here decides it.
+
+**The preview** is a model spawned through the port with no interior, at the origin, with the camera set before it
+(spec 10 §3.3): the stub's class-coloured capsule, and on wenilla the character, in underwear since starter gear
+is rolled by the sim, lit by whichever map was loaded last (Eastern Kingdoms before any) or the default with no
+client. Each new look is a new spawn and the old one despawned; wenilla keeps each look's skin atlas cached.
+
+Create issues `CreateHero`. The sim then asks `StarterTrait`, shown over the screen as trait cards, and the hall
+opens once it is answered. A script's `{ "press": "Label" }` presses the one enabled button saying that (two fail
+the script) through the toolkit's own path, so a modal answers it, and `{ "type": "Name" }` types over the text
+field key by key; `smoke` and `choices` make their hero that way, and `choices` presses the slate's card and walks
+Continue, New with its question, and Back. `just creation-shot` saves the menu, creation at both sizes and the
+slate to `target/gallery/`.
+
+A saved appearance is not checked again on load. One out of range stands as the stub's capsule, and on wenilla
+an unknown skin, gender or race is an `AssetFailed` and its capsule while a face or hair without art draws
+without it (`idle-render-wenilla`'s README); `tests/creation.rs` walks a run with a saved skin of 200.
 
 **A refused command** is a toast with the error's own text (`[PRES-111]`). `{ "expect_refused": ... }` and
 `{ "expect_toast": "..." }` show it in `just smoke`; any other refusal still fails a script.

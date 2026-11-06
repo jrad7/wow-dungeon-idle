@@ -358,7 +358,10 @@ fn starter_traits(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
         let entry = match found {
             Some(t) => Entry {
                 card: Some(CardSpec {
-                    image: t.icon.clone().map(|icon| PortraitSource::Icon(IconRef(icon))),
+                    image: t
+                        .icon
+                        .clone()
+                        .map(|icon| PortraitSource::Icon(IconRef(icon))),
                     title: t.name.clone(),
                     title_colour: theme::TEXT_TITLE,
                     subtitle: "Trait".to_owned(),
@@ -674,10 +677,9 @@ pub(crate) fn open_overlay(
         },
     );
     let (root, first) = spawn_dialog(&mut commands, &fonts, &layout);
-    commands.entity(root).insert((
-        DespawnOnExit(RunState::Choice),
-        ChoiceOverlay { first },
-    ));
+    commands
+        .entity(root)
+        .insert((DespawnOnExit(RunState::Choice), ChoiceOverlay { first }));
     focus.0 = first;
 }
 

@@ -147,10 +147,25 @@ mod tests {
     #[test]
     fn a_field_takes_what_is_typed() {
         let mut text = String::new();
-        assert!(edit(&mut text, 3, &key(Key::Character("a".into()), Some("a"))));
+        assert!(edit(
+            &mut text,
+            3,
+            &key(Key::Character("a".into()), Some("a"))
+        ));
         assert!(edit(&mut text, 3, &key(Key::Character("b".into()), None)));
-        assert!(edit(&mut text, 3, &key(Key::Unidentified(bevy::input::keyboard::NativeKey::Unidentified), Some("ç"))));
-        assert!(!edit(&mut text, 3, &key(Key::Character("d".into()), Some("d"))));
+        assert!(edit(
+            &mut text,
+            3,
+            &key(
+                Key::Unidentified(bevy::input::keyboard::NativeKey::Unidentified),
+                Some("ç")
+            )
+        ));
+        assert!(!edit(
+            &mut text,
+            3,
+            &key(Key::Character("d".into()), Some("d"))
+        ));
         assert_eq!(text, "abç");
         assert!(edit(&mut text, 3, &key(Key::Backspace, None)));
         assert_eq!(text, "ab");

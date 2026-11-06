@@ -98,7 +98,11 @@ fn on_screen<T>(app: &mut App, of: impl Fn(&Pick) -> Option<T>) -> Vec<T> {
 }
 
 fn models(app: &App) -> u32 {
-    app.world().resource::<ActiveRenderer>().0.diagnostics().models
+    app.world()
+        .resource::<ActiveRenderer>()
+        .0
+        .diagnostics()
+        .models
 }
 
 /// Types into the name field as a keyboard does: focus it, clear it, type.
@@ -227,7 +231,10 @@ fn the_screen_offers_exactly_what_content_allows() {
 fn a_hero_is_made_on_screen_and_the_slate_answered() {
     let mut app = app();
     to_creation(&mut app);
-    press_pick(&mut app, Pick::Faction(idle_content::common::Faction::Horde));
+    press_pick(
+        &mut app,
+        Pick::Faction(idle_content::common::Faction::Horde),
+    );
     press_pick(
         &mut app,
         Pick::Race(idle_content::id::RaceId::new("race:tauren").expect("id")),
@@ -335,7 +342,9 @@ fn the_menu_continues_and_asks_before_a_new_game() {
         .expect("Continue")
         .0;
     press(&mut app, resume);
-    until(&mut app, "the hall again", |app| state(app) == AppState::Hub);
+    until(&mut app, "the hall again", |app| {
+        state(app) == AppState::Hub
+    });
 
     app.world_mut()
         .write_message(idle_app::screens::Intent::QuitToMenu);
@@ -348,22 +357,57 @@ fn the_menu_continues_and_asks_before_a_new_game() {
         .0;
     press(&mut app, new);
     assert_eq!(state(&app), AppState::MainMenu, "it asks first");
-    let keep = {
-        let world = app.world_mut();
-        let mut modal = world.query::<(Entity, &idle_app::ui::ModalAnswer)>();
-        modal
-            .iter(world)
-            .find(|(_, a)| !a.0)
-            .map(|(e, _)| e)
-            .expect("Keep it")
-    };
-    app.world_mut()
-        .write_message(UiEvent::Pressed(keep));
+    let keep = modal_answer(&mut app, false);
+    click(&mut app, keep);
     for _ in 0..4 {
         app.update();
     }
     assert_eq!(state(&app), AppState::MainMenu, "kept");
+    assert!(modal_open(&mut app).is_none(), "the question closed");
     assert!(app.world().get_resource::<Session>().is_some());
+
+    press(&mut app, new);
+    let start_over = modal_answer(&mut app, true);
+    click(&mut app, start_over);
+    until(&mut app, "a new hero", |app| {
+        state(app) == AppState::HeroCreation
+    });
+    let session = app.world().resource::<Session>();
+    assert!(session.snapshot().guild.is_none(), "the old game is gone");
+}
+
+fn modal_open(app: &mut App) -> Option<Entity> {
+    let world = app.world_mut();
+    let mut modals = world.query_filtered::<Entity, With<idle_app::ui::Modal>>();
+    modals.iter(world).next()
+}
+
+fn modal_answer(app: &mut App, confirmed: bool) -> Entity {
+    let world = app.world_mut();
+    let mut answers = world.query::<(Entity, &idle_app::ui::ModalAnswer)>();
+    answers
+        .iter(world)
+        .find(|(_, a)| a.0 == confirmed)
+        .map(|(e, _)| e)
+        .expect("the modal's button")
+}
+
+/// The keyboard's press: the focus on the button, and `Enter` (`[PRES-062]`). It takes the toolkit's own
+/// path, which a modal's buttons answer by, where a test's `UiEvent::Pressed` would not.
+fn click(app: &mut App, entity: Entity) {
+    app.world_mut().resource_mut::<InputFocus>().0 = Some(entity);
+    for state in [ButtonState::Pressed, ButtonState::Released] {
+        app.world_mut().write_message(KeyboardInput {
+            key_code: KeyCode::Enter,
+            logical_key: Key::Enter,
+            state,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+    }
+    app.update();
 }
 
 // Phase 3's loose end (task 3.3.3 narrowed `races.json`'s ranges, and a save is not re-checked on load): a
@@ -420,5 +464,9 @@ fn a_saved_look_out_of_range_still_stands() {
     for _ in 0..20 {
         app.update();
     }
-    assert_eq!(models(&app), 5, "the party stands, the stale look among them");
+    assert_eq!(
+        models(&app),
+        5,
+        "the party stands, the stale look among them"
+    );
 }

@@ -23,7 +23,7 @@ use crate::session::Session;
 use crate::states::{AppState, RunState, Stage, StateTrace};
 use crate::summary::SummaryContinue;
 use crate::ui::Toast;
-use crate::ui::{Disabled, TextField, TextValue, UiButton, UiEvent};
+use crate::ui::{Activated, Disabled, TextField, TextValue, UiButton, UiEvent};
 
 /// `scripts/smoke.json`: through every state but `FatalError`.
 pub const SMOKE: &str = include_str!("../scripts/smoke.json");
@@ -363,7 +363,8 @@ pub(crate) fn run_script(
                 };
                 runner.next += 1;
                 runner.settle = SETTLE_FRAMES;
-                ui.events.write(UiEvent::Pressed(button));
+                // As a click arrives, so a modal's button answers it (`route`).
+                ui.clicks.write(Activated(button));
                 return;
             }
             Step::Type(text) => {
@@ -401,20 +402,25 @@ pub(crate) fn run_script(
     }
 }
 
-/// Frames a press or typing waits for, so that a screen it moved has been rebuilt: the screen reads it
-/// the frame it is sent or the next, and its new buttons are there the frame after.
-const SETTLE_FRAMES: u8 = 2;
+/// Frames a press or typing waits for, so that a screen it moved has been rebuilt: the toolkit routes a
+/// click the frame it is sent or the next, the screen reads the press then or a frame later, and its new
+/// buttons are there the frame after.
+const SETTLE_FRAMES: u8 = 3;
+
+/// A button that can be pressed now.
+type Pressable = (With<UiButton>, Without<Disabled>);
 
 /// What a script presses on screen, as a mouse or a key would (`[PRES-051]`).
 #[derive(SystemParam)]
 pub(crate) struct UiPresses<'w, 's> {
     answers: Query<'w, 's, (Entity, &'static ChoiceAnswer), Without<Disabled>>,
     continues: Query<'w, 's, Entity, (With<SummaryContinue>, Without<Disabled>)>,
-    buttons: Query<'w, 's, (Entity, &'static Children), (With<UiButton>, Without<Disabled>)>,
+    buttons: Query<'w, 's, (Entity, &'static Children), Pressable>,
     labels: Query<'w, 's, &'static Text>,
     fields: Query<'w, 's, (Entity, &'static TextValue), With<TextField>>,
     focus: ResMut<'w, InputFocus>,
     keys: MessageWriter<'w, KeyboardInput>,
+    clicks: MessageWriter<'w, Activated>,
     events: MessageWriter<'w, UiEvent>,
 }
 

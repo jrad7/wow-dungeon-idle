@@ -212,6 +212,7 @@ fn arrived(
     }
 }
 
+#[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn finish(
     mut commands: Commands,
     time: Res<Time<Real>>,

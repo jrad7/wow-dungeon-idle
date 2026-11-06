@@ -92,6 +92,14 @@ impl RenderLog {
             .clone()
     }
 
+    /// Forgets the calls so far, so a test can look at what one stage of the app asks.
+    pub fn clear(&self) {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clear();
+    }
+
     /// How many calls there have been, with no copy.
     pub fn len(&self) -> usize {
         self.0.lock().unwrap_or_else(PoisonError::into_inner).len()

@@ -18,6 +18,10 @@ use idle_sim::Command;
 
 const LIMIT: u32 = 60_000;
 
+/// The log, for `start_a_run` to clear once the hall is reached.
+#[derive(Resource)]
+struct Log(RenderLog);
+
 fn app(renderer: RecordingRenderer) -> (App, RenderLog) {
     let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
     let log = renderer.log();
@@ -28,6 +32,7 @@ fn app(renderer: RecordingRenderer) -> (App, RenderLog) {
         ..AppConfig::default()
     });
     app.insert_resource(ActiveRenderer(Box::new(renderer)));
+    app.insert_resource(Log(log.clone()));
     app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
         50,
     )));
@@ -112,6 +117,8 @@ fn start_a_run(app: &mut App) {
     app.update();
     answer_first(app);
     until(app, "the hub", |app| app_state(app) == AppState::Hub);
+    // Hero creation's preview came and went; what follows is the run's.
+    app.world().resource::<Log>().0.clear();
     intent(
         app,
         Intent::Issue(command(

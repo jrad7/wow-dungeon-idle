@@ -29,7 +29,8 @@ use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 
 pub use bar::{Bar, BarFill, BarKind, bar, sized_bar};
-use button::Activated;
+// A script presses through it, as a click does, so a modal's buttons answer it.
+pub(crate) use button::Activated;
 pub use button::{Disabled, UiButton, button, icon_button};
 pub use containers::{
     CardSpec, Panel, PanelClose, ScrollArea, TabButton, Tabs, card, card_footer, grid, list,

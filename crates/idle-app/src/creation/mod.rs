@@ -100,7 +100,13 @@ pub(crate) fn plugin(app: &mut App) {
         .add_systems(OnExit(AppState::HeroCreation), close_creation)
         .add_systems(
             Update,
-            (read_picks, build_screen, show_name_state, show_slate, update_preview)
+            (
+                read_picks,
+                build_screen,
+                show_name_state,
+                show_slate,
+                update_preview,
+            )
                 .chain()
                 .run_if(in_state(AppState::HeroCreation)),
         );
@@ -312,25 +318,49 @@ fn spawn_pickers(commands: &mut Commands, fonts: &UiFonts, db: &ContentDb, form:
 
     let factions = Form::factions(db)
         .into_iter()
-        .map(|f| (faction_label(f).to_owned(), Pick::Faction(f), f == form.faction()))
+        .map(|f| {
+            (
+                faction_label(f).to_owned(),
+                Pick::Faction(f),
+                f == form.faction(),
+            )
+        })
         .collect();
     picker(commands, body, fonts, "Faction", factions, &mut built);
     let races = form
         .races(db)
         .into_iter()
-        .map(|r| (r.name.clone(), Pick::Race(r.id.clone()), &r.id == form.race()))
+        .map(|r| {
+            (
+                r.name.clone(),
+                Pick::Race(r.id.clone()),
+                &r.id == form.race(),
+            )
+        })
         .collect();
     picker(commands, body, fonts, "Race", races, &mut built);
     let classes = form
         .classes(db)
         .into_iter()
-        .map(|c| (c.name.clone(), Pick::Class(c.id.clone()), &c.id == form.class()))
+        .map(|c| {
+            (
+                c.name.clone(),
+                Pick::Class(c.id.clone()),
+                &c.id == form.class(),
+            )
+        })
         .collect();
     picker(commands, body, fonts, "Class", classes, &mut built);
     let specs = form
         .specs(db)
         .into_iter()
-        .map(|s| (s.name.clone(), Pick::Spec(s.id.clone()), &s.id == form.spec()))
+        .map(|s| {
+            (
+                s.name.clone(),
+                Pick::Spec(s.id.clone()),
+                &s.id == form.spec(),
+            )
+        })
         .collect();
     picker(commands, body, fonts, "Specialization", specs, &mut built);
 
@@ -519,7 +549,10 @@ mod tests {
         let [cx, cy, cz] = PREVIEW_CAMERA.pos;
         let [lx, ly, lz] = PREVIEW_CAMERA.look_at;
         assert!(cx > PREVIEW_POSE.pos[0], "the camera is in front, on +x");
-        assert!(ly < PREVIEW_POSE.pos[1], "it looks to the model's left, so the model is right");
+        assert!(
+            ly < PREVIEW_POSE.pos[1],
+            "it looks to the model's left, so the model is right"
+        );
         assert!(lz > 0.0 && lz < cz);
         let distance = ((cx - lx).powi(2) + (cy - ly).powi(2) + (cz - lz).powi(2)).sqrt();
         let height = 2.0 * distance * (PREVIEW_CAMERA.fov_deg.to_radians() / 2.0).tan();

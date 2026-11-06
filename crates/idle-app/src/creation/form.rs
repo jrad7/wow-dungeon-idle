@@ -477,7 +477,11 @@ mod tests {
     fn the_pickers_offer_exactly_what_content_allows() {
         let db = db();
         let allowed = allowed(&db);
-        assert!(allowed.len() > 20, "the base pack has many: {}", allowed.len());
+        assert!(
+            allowed.len() > 20,
+            "the base pack has many: {}",
+            allowed.len()
+        );
         assert_eq!(reachable(&db), allowed);
 
         // Every faction's race shares it, and the sim accepts every combination as the form sends it.
