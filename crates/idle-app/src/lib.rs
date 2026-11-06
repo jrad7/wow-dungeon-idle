@@ -54,6 +54,7 @@ pub mod page;
 pub mod perf;
 pub mod player;
 pub mod render;
+pub mod saves;
 pub mod scene;
 pub mod screens;
 pub mod script;
@@ -250,6 +251,7 @@ impl Plugin for GamePlugin {
         history::plugin(app);
         settings::plugin(app);
         diagnostics::plugin(app);
+        saves::plugin(app);
 
         let has_game = || {
             in_state(AppState::HeroCreation)

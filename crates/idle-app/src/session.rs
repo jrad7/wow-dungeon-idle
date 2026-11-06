@@ -11,7 +11,7 @@ use bevy::prelude::*;
 use idle_content::ContentDb;
 use idle_sim::snapshot::CombatView;
 use idle_sim::state::Speed;
-use idle_sim::{Choice, Command, CommandError, Event, Game, Phase, Snapshot, Tick};
+use idle_sim::{Choice, Command, CommandError, Event, EventKind, Game, Phase, Snapshot, Tick};
 
 /// The content pack, once `Boot` has loaded it.
 #[derive(Resource, Clone)]
@@ -33,6 +33,10 @@ pub struct Session {
     /// The time spent in the sim's ticks since [`Session::take_sim_busy`] last asked, for `--check`'s
     /// split of a frame (task 4.4.3). Read on the real clock, it never reaches the sim.
     sim_busy: Duration,
+    /// When the save was first written (spec 11 §3.1): `None` until then for a new game.
+    created_unix: Option<i64>,
+    /// The player drained a `RunStarted` or `RunFinished`, each an autosave trigger (spec 11 §3.3).
+    save_asked: bool,
 }
 
 impl Session {
@@ -40,7 +44,15 @@ impl Session {
         Self::resume(Game::new(content, seed))
     }
 
-    /// A game that already exists, such as one a save decoded to (spec 11 §3.2, task 4.6.1).
+    /// A game a save decoded to, created at `created_unix` (spec 11 §3.1).
+    pub fn loaded(game: Game, created_unix: i64) -> Self {
+        Self {
+            created_unix: Some(created_unix),
+            ..Self::resume(game)
+        }
+    }
+
+    /// A game that already exists, such as one a test played.
     pub fn resume(game: Game) -> Self {
         let settings = game.snapshot().settings;
         Self {
@@ -51,6 +63,8 @@ impl Session {
             view: None,
             view_builds: 0,
             sim_busy: Duration::ZERO,
+            created_unix: None,
+            save_asked: false,
         }
     }
 
@@ -89,6 +103,12 @@ impl Session {
         if !events.is_empty() {
             self.view = None;
         }
+        self.save_asked |= events.iter().any(|event| {
+            matches!(
+                event.kind,
+                EventKind::RunStarted { .. } | EventKind::RunFinished { .. }
+            )
+        });
         events
     }
 
@@ -150,6 +170,37 @@ impl Session {
             ticks,
             idle_sim::offline::OfflineConfig::default(),
         )
+    }
+
+    /// The game as a save written at `now_unix`, between ticks (spec 11 §3.3). A game's first save
+    /// is its creation.
+    pub fn encode(&mut self, now_unix: i64, style: idle_sim::save::Style) -> Vec<u8> {
+        let created = *self.created_unix.get_or_insert(now_unix);
+        idle_sim::save::encode(&self.game, created, now_unix, style)
+    }
+
+    /// The autosave interval has passed (spec 11 §3.3, tick step 5).
+    pub fn autosave_due(&self) -> bool {
+        self.game.autosave_due()
+    }
+
+    /// The autosave was written, so the interval starts again.
+    pub fn mark_saved(&mut self) {
+        self.game.mark_saved();
+    }
+
+    /// Whether a `RunStarted` or `RunFinished` came out since the last ask, and the ask is spent.
+    pub fn take_save_asked(&mut self) -> bool {
+        std::mem::take(&mut self.save_asked)
+    }
+
+    pub fn created_unix(&self) -> Option<i64> {
+        self.created_unix
+    }
+
+    /// Where this game opens (`crate::saves::entry`).
+    pub fn entry(&self) -> (crate::states::AppState, Option<crate::states::RunState>) {
+        crate::saves::entry(&self.game)
     }
 
     /// The game as a save, for a test that loads it back.

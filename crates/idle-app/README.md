@@ -37,7 +37,9 @@ the offline report and fatal error are still a line of text, and the hub has its
 | `diagnostics` | The `F3` panel (`[PRES-080]`): `Report` and its text, *Copy diagnostics* |
 | `clipboard` | Text to the system's clipboard, with no new crate. A headless run holds it instead |
 | `screens` | The handlers between states, a line of text for each state with no screen yet, `Intent`, and the command path (`[PRES-111]`) |
-| `menu` | `MainMenu`: the slot in memory, New (asking first over a game), Continue, the version |
+| `menu` | `MainMenu`: the store's slots by `peek`, each with Load; New (asking first over an autosave), Continue, the version |
+| `saves` | Save glue (spec 10 §3.9): `Saves` (the store the app picked, and how its writes went), spec 11 §3.3's triggers asking through `SaveAsked`, `autosave` in `Last`, `open` (a corrupt autosave falls back to its backup), and `entry`, the state a game opens into |
+| `saves::store` | Spec 11 §3.2's `SaveSlot`, `SaveStore` and `SlotInfo`; `write_auto` (Auto to AutoBackup first); `NativeSaveStore` (temp file and rename) and `MemorySaveStore`. Nothing else touches storage (`[PRES-070]`) |
 | `creation` | `HeroCreation`: the pickers, the name, the dials, the preview, the starter trait's slate |
 | `creation::form` | `Form`: the picks as plain data, offering only what content allows (`[PRES-053]`). No Bevy |
 | `hall` | The Guild Hall: roster cards with join/leave party and dismiss, the dungeon list, the modifier picker, the party's five slots, Start, rename; dismiss and rename ask first. While recruits wait, Start's reason says so and a button opens the Candidates tab |
@@ -47,7 +49,7 @@ the offline report and fatal error are still a line of text, and the hub has its
 | `bank::model` | The bank's filters and rows with no Bevy. "Unknown item" for a quarantined one (spec 11 §3.6); the class filter reads content's proficiencies as display data and decides nothing |
 | `candidates` | The Candidates tab: the queue as cards, oldest first, with the run each came from. The oldest, which the sim asks about as `OfflineRecruit` (ADR-0024 (1)), carries `choice_ui`'s Accept (one per hero to dismiss when full) and Reject; the screen follows the snapshot, so a `ChoiceWithdrawn` drops the buttons |
 | `history` | The History tab: `GuildView.totals`, then each `RunRecordView`, newest first. Read only |
-| `settings` | The Settings tab, and the same screen as a panel over the main menu: auto-pick, speed, skip combat, auto-equip, the offline cap (presets and an hour either way) and plan, each by its command and read back from `Settings`; the policy editor; UI scale in steps over 0.75x–1.5x, the renderer for the next start, the diagnostics panel. The display rows are the app's, in memory until saves (4.6.1); the menu shows the game rows only for a game in memory |
+| `settings` | The Settings tab, and the same screen as a panel over the main menu: auto-pick, speed, skip combat, auto-equip, the offline cap (presets and an hour either way) and plan, each by its command and read back from `Settings`; the policy editor; UI scale in steps over 0.75x–1.5x, the renderer for the next start, the diagnostics panel. The display rows are the app's and in memory, as no save carries them; the menu shows the game rows only for a game in memory |
 | `settings::model` | The policy editor with no Bevy (`[PRES-052]`): a kind's rules (the player's, or content's default), an `Edit` giving back the whole `Policy` for `SetPolicy`, the preferences content's `Preference::fits` allows, and the display table, `rule_label`, an exhaustive match over each predicate field and preference |
 | `sheet` | The hero sheet, the Heroes tab: a hero picker, the `StatBlock` table, traits and lifetime stats, the slot grid with Unequip, what the bank holds that the hero can wear with Equip and upgrade marks, the talent tiers with a button per option of a waiting one (`PickTalent`), the spec's abilities. A tooltip on each |
 | `sheet::model` | The sheet's rows with no Bevy. Who can wear a bank item is the sim's `ItemView.contributions`; a tier's options are content's for the spec (ADR-0047) |
@@ -89,8 +91,8 @@ is wider, and has only been checked by eye, on the Windows build at 1280×720 an
 ## Diagnostics
 
 `F3` opens the panel in any state, and `FatalError` opens it unasked. Every field of spec 10 §3.10 has
-a row, and one with nothing to say reads `n/a`, so the block keeps its shape: the save slot and last
-autosave wait for task 4.6.1. Open, it rereads four times a second, and takes no snapshot (`[PRES-100]`). Bevy's own
+a row, and one with nothing to say reads `n/a`, so the block keeps its shape. The save slot is the
+autosave and where the store keeps it, and the last autosave how long ago it was written, or why it failed. Open, it rereads four times a second, and takes no snapshot (`[PRES-100]`). Bevy's own
 plugins give the frame times and, on native, RSS. A page reports wasm memory, not the JS heap, as
 `performance.memory` is Chrome's alone. The commit comes from `build.rs`.
 
@@ -299,10 +301,14 @@ through `UiEvent`, and `press_continue` presses Continue; `expect_answered_by_ui
 
 ## The main menu and hero creation
 
-**`MainMenu`** lists the one slot there is until saves (task 4.6.1): the game in memory, as its guild, level,
-heroes and time played (ticks at 100 ms), which closing the game loses. Continue goes back to the hall and is
-greyed with no game; New asks first when there is one. A game left at hero creation by Back has no guild, and
-the menu forgets it on entry, so it is no slot. Import comes with task 4.6.3; Settings opens its panel over the menu.
+**`MainMenu`** lists the store's slots (see Saves below), each as its guild, level, heroes, time played (ticks
+at 100 ms) and how long ago it was saved, read by `peek` without loading the game, with a Load button. A slot
+that does not read says so, and one from a newer build lists with Load off (`[SAVE-003]`). Continue goes back
+to the game in memory if there is one (Main menu from the hub keeps it, and the menu's Settings act on it),
+else opens the most recently saved slot, and is greyed with neither. New asks first when it would replace an
+autosave, or a game that failed to save. A game left at hero creation by Back has no guild, and the menu
+forgets it on entry. Saving to a manual slot, deleting one and Import come with task 4.6.3; Settings opens its
+panel over the menu.
 
 **`HeroCreation`** is built from `creation::form::Form`, which offers the factions that have a race, that
 faction's races, the race's `allowed_classes` and the class's specs, all in content order (`[PRES-053]`). A pick
@@ -333,6 +339,32 @@ without it (`idle-render-wenilla`'s README); `tests/creation.rs` walks a run wit
 **A refused command** is a toast with the error's own text (`[PRES-111]`). `{ "expect_refused": ... }` and
 `{ "expect_toast": "..." }` show it in `just smoke`; any other refusal still fails a script.
 
+## Saves
+
+Spec 11 §3.2's slots: three manual, `Auto`, and `AutoBackup`, which every autosave fills with the `Auto` it
+replaces (`[SAVE-013]`). The store is picked at startup: `--saves DIR` writes files there; otherwise a headless
+run, and a page until task 4.6.2, keep saves in memory, and a native window writes to the platform's data
+folder: `$XDG_DATA_HOME/wow-dungeon-idle/saves` or `~/.local/share/wow-dungeon-idle/saves`,
+`%APPDATA%\wow-dungeon-idle\data\saves`, `~/Library/Application Support/wow-dungeon-idle/saves`, the folders
+`directories::ProjectDirs` names, worked out from the environment rather than with a new crate. A file is
+written to `<slot>.json.tmp`, flushed, and renamed over `<slot>.json` (`[SAVE-012]`).
+
+The autosave is compact JSON, written for each of spec 11 §3.3's triggers (`[SAVE-020]`): entering the hub, a
+tab, and leaving it; `RunStarted` and `RunFinished` as the player drains them; the sim's
+`autosave_interval_ticks`; the window's close and the process's end; and leaving the offline report, which
+stands for "after catch-up" until task 4.6.4. Page hide is task 4.6.2's. A trigger sets `SaveAsked`, and
+`autosave` writes in `Last`, after the frame's ticks, or at once on leaving a state; the sim never ticks
+there, so no save lands inside a tick. A founded game only: hero creation is not saved. A write that fails is
+tried once more, then a toast that stays says so, once for a run of failures, and play goes on (`[PRES-071]`).
+
+A slot opens through `saves::open`: `idle_sim::save::decode`, with the migration and reconciliation it does,
+a toast for what reconciliation changed (each warning is logged), and spec 11 §3.8's fallback to
+`AutoBackup` for an autosave that does not parse. Any other failure leaves the menu up and every slot as it
+was. The game opens into the state it was saved in (`saves::entry`): the hub, or `Run::Loading` and then the
+walk, the fight (its view drawn with no `CombatStarted`), the choice's overlay, or the summary, with the
+pacer at the saved tick and the router told where the run is (`Moves::resume`). `tests/saves.rs` opens a save
+from every phase of a run and checks the state, the snapshot and the fight's frames.
+
 ## Running it
 
 ```
@@ -342,7 +374,7 @@ just smoke                            # smoke, choices and fatal: no window, no 
 cargo test -p idle-app                # the same, plus what the scripts cannot show
 ```
 
-Flags: `--content DIR` (`IDLE_CONTENT`), `--data DIR` (`IDLE_DATA`), `--renderer stub|wenilla`
+Flags: `--content DIR` (`IDLE_CONTENT`), `--data DIR` (`IDLE_DATA`), `--saves DIR`, `--renderer stub|wenilla`
 (`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|perf|choices|FILE`, `--ticker FILE`, `--check SECS`,
 `--shot DIR` with `--shot-every SECS` (the window as `DIR/shot-NNN.png`, every 30 s by default; Bevy's
 screenshot of its own surface, so nothing else on the screen; not with `--headless`), `--headless`,
@@ -417,11 +449,14 @@ so a headless browser's log reads as a native run's stdout.
 
 ## Not yet
 
-- `OfflineReport` is a placeholder that a script can enter, and it simulates nothing: task 4.6.4.
-  `Continue` reuses the save in memory until task 4.6.1.
-- Settings' UI scale and renderer pick live in memory, and the save, export and import rows are a line: task
-  4.6.1 keeps them, 4.6.3 brings export and import.
+- `OfflineReport` is a placeholder that a script can enter, and it simulates nothing: task 4.6.4. Continue
+  opens a save straight into its state, whatever time has passed, until then.
+- Settings' UI scale and renderer pick live in memory, and no save carries them. The save, export and import
+  rows are a line until task 4.6.3.
+- A save opened mid-run has no timeline behind it: a pending boon slate shows the options' own labels, not
+  the offers' details, and a summary opened from a save lists no XP or loot lines, as `RunTally` follows
+  events the save does not hold.
+- `WebSaveStore` is task 4.6.2: a page keeps its saves in memory.
 - Party frames show during a fight only; the walk shows none.
-- Nothing tells the walk a save was loaded: `start_walk` takes the run's view, and task 4.6.1 goes through it.
 - The UI scale slider: `UiScale` is honoured and `theme::clamp_ui_scale` has its range, and the Settings
   screen sets it in section 4.5.

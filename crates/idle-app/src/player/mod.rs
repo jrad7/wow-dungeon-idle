@@ -276,9 +276,35 @@ pub struct Moves {
     open_choice: Option<Choice>,
     /// What the timeline said of a choice that the choice does not carry (task 4.5.1).
     notes: ChoiceNotes,
+    /// Where `Run::Loading` goes for a game opened mid-run, which gets no `RunStarted` (task 4.6.1).
+    resume_to: Option<RunState>,
 }
 
 impl Moves {
+    /// A game opened from a save at `entry` (`crate::saves::entry`), with `choice` pending: the router
+    /// knows it is in a run, past its end for the summary, and with the overlay's choice open.
+    pub fn resume(&mut self, entry: Option<RunState>, choice: Option<&Choice>) {
+        *self = Self::default();
+        let Some(entry) = entry else {
+            return;
+        };
+        self.router = Router {
+            in_run: true,
+            finished: entry == RunState::Summary,
+            choice_open: entry == RunState::Choice,
+        };
+        if entry == RunState::Choice {
+            self.open_choice = choice.cloned();
+            self.return_to = Some(RunState::Walk);
+        }
+        self.resume_to = Some(entry);
+    }
+
+    /// Where the loader goes: a loaded game's sub-state, once, else the walk.
+    pub fn after_loading(&mut self) -> RunState {
+        self.resume_to.take().unwrap_or(RunState::Walk)
+    }
+
     /// The choice `Run::Choice` is showing.
     pub const fn open_choice(&self) -> Option<&Choice> {
         self.open_choice.as_ref()

@@ -111,7 +111,7 @@ fn decode(value: &str) -> String {
 
 /// The flags, for an error message.
 pub const USAGE: &str = "usage: idle-app [--content DIR] [--data DIR] [--renderer stub|wenilla] \
-                         [--seed N] [--script NAME|FILE] [--ticker FILE] [--check SECS] \
+                         [--saves DIR] [--seed N] [--script NAME|FILE] [--ticker FILE] [--check SECS] \
                          [--shot DIR --shot-every SECS] [--headless]";
 
 /// How this process was asked to run.
@@ -121,6 +121,9 @@ pub struct AppConfig {
     pub content: Option<PathBuf>,
     /// The client's `Data` folder, from `--data` or `IDLE_DATA`; the wenilla renderer's alone.
     pub data: Option<PathBuf>,
+    /// `--saves DIR`: the save slots' folder, in place of the platform's data folder, or of memory for
+    /// a headless run (`crate::saves`).
+    pub saves: Option<PathBuf>,
     /// `None` takes `[PRES-014]`'s default.
     pub renderer: Option<RendererChoice>,
     /// The new save's seed. `None` takes one from the clock, a script's own before that.
@@ -170,6 +173,7 @@ impl AppConfig {
                 flag.as_str(),
                 "--content"
                     | "--data"
+                    | "--saves"
                     | "--renderer"
                     | "--seed"
                     | "--script"
@@ -188,6 +192,7 @@ impl AppConfig {
             match flag.as_str() {
                 "--content" => config.content = Some(value.into()),
                 "--data" => config.data = Some(value.into()),
+                "--saves" => config.saves = Some(value.into()),
                 "--ticker" => config.ticker = Some(value.into()),
                 "--renderer" => config.renderer = Some(RendererChoice::parse(&value)?),
                 "--seed" => {

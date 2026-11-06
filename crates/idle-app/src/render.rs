@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use idle_content::id::DungeonId;
 use idle_render::{InteriorHandle, InteriorRef, RenderEvent, Renderer, WmoRef};
 
+use crate::player::Moves;
 use crate::session::{Content, Session};
 use crate::states::RunState;
 
@@ -64,6 +65,7 @@ pub(crate) fn load_interior(
     content: Res<Content>,
     mut renderer: ResMut<ActiveRenderer>,
     mut interior: ResMut<RunInterior>,
+    mut moves: ResMut<Moves>,
     mut next: ResMut<NextState<RunState>>,
 ) {
     let dungeon = session
@@ -72,7 +74,7 @@ pub(crate) fn load_interior(
         .and_then(|run| DungeonId::new(&run.dungeon).ok())
         .and_then(|id| content.0.by_id(&id).map(|def| def.interior.clone()));
     let Some(found) = dungeon else {
-        next.set(RunState::Walk);
+        next.set(moves.after_loading());
         return;
     };
     interior.0 = Some(renderer.0.load_interior(&InteriorRef {
@@ -85,6 +87,7 @@ pub(crate) fn load_interior(
 pub(crate) fn wait_for_interior(
     mut rendered: MessageReader<Rendered>,
     interior: Res<RunInterior>,
+    mut moves: ResMut<Moves>,
     mut next: ResMut<NextState<RunState>>,
 ) {
     for Rendered(event) in rendered.read() {
@@ -93,8 +96,10 @@ pub(crate) fn wait_for_interior(
             RenderEvent::AssetFailed { .. } => true,
             RenderEvent::ModelReady(_) => false,
         };
+        // A loaded game goes on where it was saved (`Moves::resume`).
         if done {
-            next.set(RunState::Walk);
+            next.set(moves.after_loading());
+            break;
         }
     }
 }

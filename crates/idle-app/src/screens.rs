@@ -7,6 +7,8 @@ use bevy::prelude::*;
 use idle_sim::{Command, Phase};
 
 use crate::config::AppConfig;
+use crate::player::{Moves, Player};
+use crate::saves::{SaveSlot, Saves};
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{ShowToast, UiFonts, theme};
@@ -16,8 +18,10 @@ use crate::ui::{ShowToast, UiFonts, theme};
 pub enum Intent {
     /// `MainMenu`: a new save.
     NewGame,
-    /// `MainMenu`: the save in memory until task 4.6.1, by way of the report if time passed.
+    /// `MainMenu`: the game in memory, else the latest save, by way of the report if time passed.
     Continue { away: bool },
+    /// `MainMenu`: open this slot's save (spec 11 §3.2).
+    Load(SaveSlot),
     /// `HeroCreation`: back to `MainMenu`, before any hero exists.
     LeaveCreation,
     /// `Hub`: back to `MainMenu`.
@@ -84,44 +88,80 @@ fn show_app_state(state: AppState) -> impl FnMut(Commands, Res<UiFonts>, Option<
     }
 }
 
+#[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(crate) fn main_menu(
     mut commands: Commands,
     mut intents: MessageReader<Intent>,
     config: Res<AppConfig>,
     content: Res<Content>,
     session: Option<Res<Session>>,
+    saves: Res<Saves>,
+    mut moves: ResMut<Moves>,
+    mut player: ResMut<Player>,
+    mut tally: ResMut<crate::summary::RunTally>,
+    mut toasts: MessageWriter<ShowToast>,
     mut next: ResMut<NextState<AppState>>,
 ) {
     for intent in intents.read() {
-        match intent {
+        let (slot, away) = match intent {
             Intent::NewGame => {
                 let seed = config.seed.unwrap_or_else(seed_from_clock);
                 commands.insert_resource(Session::new(content.0.clone(), seed));
                 next.set(AppState::HeroCreation);
+                continue;
             }
-            Intent::Continue { away } if session.is_some() => next.set(if *away {
-                AppState::OfflineReport
-            } else {
-                AppState::Hub
-            }),
-            _ => {}
+            Intent::Continue { away } => {
+                if let Some(session) = &session {
+                    enter(session, *away, &mut moves, &mut player, &mut next);
+                    continue;
+                }
+                let Some(slot) = saves.latest() else {
+                    toasts.write(ShowToast::warning("There is no save to continue."));
+                    continue;
+                };
+                (slot, *away)
+            }
+            Intent::Load(slot) => (*slot, false),
+            _ => continue,
+        };
+        // [SAVE-003] A save that does not load leaves every slot as it was, and the menu up.
+        match crate::saves::open(saves.store(), &content.0, slot) {
+            Ok(opened) => {
+                for note in opened.notes {
+                    toasts.write(ShowToast::warning(note));
+                }
+                // Another game's run is not this one's (its tally follows events the save does not hold).
+                *tally = crate::summary::RunTally::default();
+                enter(&opened.session, away, &mut moves, &mut player, &mut next);
+                commands.insert_resource(opened.session);
+            }
+            Err(why) => {
+                crate::page::say_err!("{why}");
+                toasts.write(ShowToast::warning(why).persistent());
+            }
         }
     }
 }
 
+/// Into the state `session`'s game is in (spec 10 §3.2), mid-run and mid-fight included: the timeline
+/// starts at the game's tick and the router knows where the run is (task 4.6.1). `away` goes by the
+/// offline report first, which sends it on from there.
+fn enter(
+    session: &Session,
+    away: bool,
+    moves: &mut Moves,
+    player: &mut Player,
+    next: &mut NextState<AppState>,
+) {
+    let (state, run) = session.entry();
+    player.0.resume_at(session.now().0);
+    moves.resume(run, session.pending_choice());
+    next.set(if away { AppState::OfflineReport } else { state });
+}
+
 /// A new save's seed. No rule reads the clock: this is the front end's one pick (`[ARCH-022]`).
 fn seed_from_clock() -> u64 {
-    // `SystemTime` panics in a page.
-    #[cfg(target_arch = "wasm32")]
-    {
-        crate::page::now_unix()
-    }
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |elapsed| elapsed.as_secs())
-    }
+    u64::try_from(crate::saves::now_unix()).unwrap_or(0)
 }
 
 /// `HeroCreation` ends once the hero stands in the hall, its starter trait chosen, or with Back before
@@ -149,13 +189,20 @@ pub(crate) fn hub(mut intents: MessageReader<Intent>, mut next: ResMut<NextState
     }
 }
 
+/// On to where the game is: the hub, or the run the budget ended inside (spec 10 §3.2).
 pub(crate) fn offline_report(
     mut intents: MessageReader<Intent>,
+    session: Option<Res<Session>>,
+    mut moves: ResMut<Moves>,
+    mut player: ResMut<Player>,
     mut next: ResMut<NextState<AppState>>,
 ) {
     for intent in intents.read() {
         if *intent == Intent::DismissReport {
-            next.set(AppState::Hub);
+            match &session {
+                Some(session) => enter(session, false, &mut moves, &mut player, &mut next),
+                None => next.set(AppState::MainMenu),
+            }
         }
     }
 }

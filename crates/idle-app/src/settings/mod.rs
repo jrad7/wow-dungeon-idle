@@ -10,7 +10,8 @@
 //! can have a rule added or go back to content's default. Each edit sends the whole `Policy` as data.
 //!
 //! UI scale is a stepped slider over `[PRES-061]`'s 0.75x–1.5x. It, and the renderer pick, live in memory:
-//! nothing keeps them across a restart until saves do (task 4.6.1). So do the save and export rows.
+//! they are the app's, not the game's, so a save does not carry them, and nothing keeps them across a
+//! restart yet. The game autosaves (`crate::saves`); the slot, export and import rows wait for task 4.6.3.
 
 pub mod model;
 
@@ -84,7 +85,7 @@ impl Default for PolicyEditor {
     }
 }
 
-/// The renderer picked for the next start; `None` is the one running. In memory until task 4.6.1.
+/// The renderer picked for the next start; `None` is the one running. In memory: no save carries it.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct NextRenderer(pub Option<RendererChoice>);
 
@@ -824,7 +825,7 @@ impl Screen<'_, '_, '_> {
         self.line("F3 shows or hides it too.", theme::TEXT_DIM);
         self.heading("Saves");
         self.line(
-            "Saving, export and import come with saves. Until then the game lives in memory.",
+            "The game autosaves. Saving to a slot, export and import come later.",
             theme::TEXT_DIM,
         );
     }

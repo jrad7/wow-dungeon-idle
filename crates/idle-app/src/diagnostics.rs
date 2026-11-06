@@ -3,8 +3,8 @@
 //! (spec 10 §3.7).
 //!
 //! [`Report`] is the numbers and [`Report::text`] the words, with no Bevy, so a test can read them. A
-//! row with nothing to say yet reads `n/a`, so the block keeps its shape: the save's rows are filled in
-//! by task 4.6.1. Settings' way in is [`ToggleDiagnostics`] (`settings/`).
+//! row with nothing to say yet reads `n/a`, so the block keeps its shape. The save's rows come from
+//! `crate::saves::Saves`. Settings' way in is [`ToggleDiagnostics`] (`settings/`).
 //!
 //! This looks and asks, and changes nothing but itself (`[ARCH-040]`), and takes no snapshot (`[PRES-100]`).
 
@@ -311,6 +311,7 @@ pub(crate) struct ReportSources<'w> {
     session: Option<Res<'w, Session>>,
     player: Option<Res<'w, Player>>,
     content: Option<Res<'w, Content>>,
+    saves: Option<Res<'w, crate::saves::Saves>>,
 }
 
 impl ReportSources<'_> {
@@ -366,7 +367,14 @@ impl ReportSources<'_> {
                 .content
                 .as_ref()
                 .map(|content| content.0.content_hash().to_string()),
-            ..Report::default()
+            save_slot: self
+                .saves
+                .as_ref()
+                .map(|saves| saves.report_rows(crate::saves::now_unix()).0),
+            last_autosave: self
+                .saves
+                .as_ref()
+                .and_then(|saves| saves.report_rows(crate::saves::now_unix()).1),
         }
     }
 }
