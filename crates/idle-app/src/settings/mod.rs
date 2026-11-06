@@ -11,7 +11,8 @@
 //!
 //! UI scale is a stepped slider over `[PRES-061]`'s 0.75x–1.5x. It, and the renderer pick, live in memory:
 //! they are the app's, not the game's, so a save does not carry them, and nothing keeps them across a
-//! restart yet. The game autosaves (`crate::saves`); the slot, export and import rows wait for task 4.6.3.
+//! restart yet. The game autosaves (`crate::saves`); the Saves rows save the game to a manual slot, export
+//! the game or any slot, delete a slot, and import (`crate::transfer`), from the hub and the menu alike.
 
 pub mod model;
 
@@ -28,9 +29,11 @@ use crate::config::RendererChoice;
 use crate::diagnostics::{Diagnostics, ToggleDiagnostics};
 use crate::hub::{HubBody, HubTab};
 use crate::render::ActiveRenderer;
+use crate::saves::{SaveSlot, Saves, SlotInfo, now_unix};
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
+use crate::transfer::{SaveButton, Transfer, slot_line};
 use crate::ui::{
     Disabled, ModalStack, UiButton, UiEvent, UiFonts, button, panel, scroll_body, theme, wrap_row,
 };
@@ -67,6 +70,8 @@ pub enum SettingsButton {
     Renderer(RendererChoice),
     /// Opens or closes the diagnostics panel (`F3` does too).
     Diagnostics,
+    /// A Saves row's, which `crate::transfer` reads through the entity's `SaveButton`.
+    Saves(SaveButton),
 }
 
 /// The policy editor's place: which kind it shows, and which rule's preferences are open.
@@ -116,6 +121,8 @@ struct Key {
     next: NextRenderer,
     diagnostics: bool,
     in_menu: bool,
+    /// `Saves::slots_changed`, so the Saves rows follow a write or delete.
+    slots: u64,
 }
 
 #[derive(Resource, Debug, Default)]
@@ -211,8 +218,10 @@ fn read_settings(
     mut toggles: MessageWriter<ToggleDiagnostics>,
     mut intents: MessageWriter<Intent>,
     renderer: Option<Res<ActiveRenderer>>,
+    transfer: Res<Transfer>,
 ) {
-    if menu.0 && keys.just_pressed(KeyCode::Escape) && !modals.any() {
+    // `Esc` closes export or import's panel first.
+    if menu.0 && keys.just_pressed(KeyCode::Escape) && !modals.any() && !transfer.is_open() {
         menu.0 = false;
     }
     for event in events.read() {
@@ -232,6 +241,7 @@ fn read_settings(
             intents.write(Intent::Issue(command));
         };
         match pressed.clone() {
+            SettingsButton::Saves(_) => {}
             SettingsButton::Scale(pct) => {
                 scale.0 = theme::clamp_ui_scale(f32::from(pct) / 100.0);
             }
@@ -343,6 +353,7 @@ struct Shown<'w> {
     scale: Res<'w, UiScale>,
     diagnostics: Res<'w, Diagnostics>,
     renderer: Option<Res<'w, ActiveRenderer>>,
+    saves: Res<'w, Saves>,
 }
 
 /// The screen, built anew when what it shows has moved.
@@ -387,6 +398,7 @@ fn build_settings(
         next: *shown.next,
         diagnostics: shown.diagnostics.open,
         in_menu,
+        slots: shown.saves.slots_changed,
     };
     if state.built_from.as_ref() == Some(&key) {
         return;
@@ -472,6 +484,7 @@ fn build_settings(
         ),
     }
     screen.display(&key, running);
+    screen.saves(&shown.saves.list(), settings.is_some(), now_unix());
     let first = built.0.first().map(|(_, e)| *e);
     focus.0 = match kept {
         Some(kept) => built
@@ -823,11 +836,47 @@ impl Screen<'_, '_, '_> {
             true,
         );
         self.line("F3 shows or hides it too.", theme::TEXT_DIM);
+    }
+
+    /// A Saves row's button: `crate::transfer` reads its `SaveButton`.
+    fn save_button(&mut self, parent: Entity, text: &str, pressed: SaveButton, enabled: bool) {
+        let entity = self.button(
+            parent,
+            text,
+            SettingsButton::Saves(pressed.clone()),
+            false,
+            enabled,
+        );
+        self.commands.entity(entity).insert(pressed);
+    }
+
+    /// Spec 11 §3.3's manual saves: the game to a slot, export, delete, import. Every manual slot has a
+    /// row, and the autosaves one each while they hold something. `game` is a game in memory to save.
+    fn saves(&mut self, slots: &[SlotInfo], game: bool, now: i64) {
         self.heading("Saves");
         self.line(
-            "The game autosaves. Saving to a slot, export and import come later.",
+            "The game autosaves. A slot keeps its save until it is replaced or deleted. An export is \
+             a save as one line of text, to keep or to import elsewhere.",
             theme::TEXT_DIM,
         );
+        let row = self.row("This game");
+        self.save_button(row, "Export", SaveButton::ExportGame, game);
+        for slot in SaveSlot::ALL {
+            let info = slots.iter().find(|info| info.slot == slot);
+            let manual = matches!(slot, SaveSlot::Manual(_));
+            if info.is_none() && !manual {
+                continue;
+            }
+            let row = self.row(&slot.label());
+            if let SaveSlot::Manual(n) = slot {
+                self.save_button(row, "Save here", SaveButton::SaveTo(n), game);
+            }
+            self.save_button(row, "Export", SaveButton::ExportSlot(slot), info.is_some());
+            self.save_button(row, "Delete", SaveButton::Delete(slot), info.is_some());
+            self.text_in(row, slot_line(info, now), theme::TEXT_DIM);
+        }
+        let row = self.row("Import");
+        self.save_button(row, "Import a save", SaveButton::OpenImport, true);
     }
 }
 

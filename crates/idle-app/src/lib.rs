@@ -66,6 +66,7 @@ pub mod states;
 pub mod summary;
 pub mod tables;
 pub mod tooltips;
+pub mod transfer;
 pub mod ui;
 
 use std::time::Duration;
@@ -252,6 +253,7 @@ impl Plugin for GamePlugin {
         settings::plugin(app);
         diagnostics::plugin(app);
         saves::plugin(app);
+        transfer::plugin(app);
 
         let has_game = || {
             in_state(AppState::HeroCreation)

@@ -43,7 +43,7 @@ pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};
 pub use portrait::{PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, portrait};
 pub use text_field::{TextField, TextValue, text_field};
-pub use toast::{ShowToast, Toast, ToastKind, ToastStack};
+pub use toast::{ShowToast, Toast, ToastAction, ToastKind, ToastStack};
 pub use tooltip::{TipLine, TipTone, Tooltip, TooltipPanel};
 
 use crate::render::ActiveRenderer;

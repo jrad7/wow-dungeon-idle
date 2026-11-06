@@ -1,6 +1,8 @@
 //! `Toast`: notices that go away by themselves (spec 10 §3.8). Write a [`ShowToast`] from anywhere, and
 //! a click dismisses one. A persistent one stays until clicked, as a failed autosave's must
-//! (`[PRES-071]`).
+//! (`[PRES-071]`). A toast may carry one button of its own, a [`ToastAction`], which says
+//! [`UiEvent::Pressed`](super::UiEvent::Pressed) like any button: the failed autosave's Export (spec 11
+//! §3.8).
 
 use bevy::prelude::*;
 
@@ -20,7 +22,13 @@ pub struct ShowToast {
     pub text: String,
     pub kind: ToastKind,
     pub persistent: bool,
+    /// A button in the toast: its label, and the [`ToastAction`] it carries.
+    pub action: Option<(String, &'static str)>,
 }
+
+/// A button inside a toast, and what it is for; the screen that asked for it reads the press.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ToastAction(pub &'static str);
 
 impl ShowToast {
     pub fn info(text: impl Into<String>) -> Self {
@@ -28,6 +36,7 @@ impl ShowToast {
             text: text.into(),
             kind: ToastKind::Info,
             persistent: false,
+            action: None,
         }
     }
 
@@ -36,12 +45,19 @@ impl ShowToast {
             text: text.into(),
             kind: ToastKind::Warning,
             persistent: false,
+            action: None,
         }
     }
 
     /// Stays until clicked.
     pub fn persistent(mut self) -> Self {
         self.persistent = true;
+        self
+    }
+
+    /// With a button labelled `label`, which carries `ToastAction(tag)`.
+    pub fn with_action(mut self, label: impl Into<String>, tag: &'static str) -> Self {
+        self.action = Some((label.into(), tag));
         self
     }
 }
@@ -118,28 +134,39 @@ pub(crate) fn show_toasts(
             ToastKind::Info => theme::TOAST_INFO,
             ToastKind::Warning => theme::TOAST_WARNING,
         };
-        commands.spawn((
-            ChildOf(stack),
-            Toast {
-                left: (!toast.persistent).then_some(theme::TOAST_SECS),
-            },
-            Button,
-            super::button::UiButton::default(),
-            Node {
-                padding: UiRect::all(px(theme::SPACE_M)),
-                border: UiRect::all(px(theme::BORDER_WIDTH)),
-                ..default()
-            },
-            BackgroundColor(colour),
-            BorderColor::all(theme::BORDER),
-            Outline::new(px(0), px(0), theme::TRANSPARENT),
-            children![theme::text(
-                &fonts,
-                toast.text.clone(),
-                theme::FONT_BODY,
-                theme::TEXT
-            )],
-        ));
+        let spawned = commands
+            .spawn((
+                ChildOf(stack),
+                Toast {
+                    left: (!toast.persistent).then_some(theme::TOAST_SECS),
+                },
+                Button,
+                super::button::UiButton::default(),
+                Node {
+                    padding: UiRect::all(px(theme::SPACE_M)),
+                    border: UiRect::all(px(theme::BORDER_WIDTH)),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: px(theme::SPACE_S),
+                    ..default()
+                },
+                BackgroundColor(colour),
+                BorderColor::all(theme::BORDER),
+                Outline::new(px(0), px(0), theme::TRANSPARENT),
+                children![theme::text(
+                    &fonts,
+                    toast.text.clone(),
+                    theme::FONT_BODY,
+                    theme::TEXT
+                )],
+            ))
+            .id();
+        if let Some((label, tag)) = &toast.action {
+            commands.spawn((
+                ChildOf(spawned),
+                super::button::button(&fonts, label.clone()),
+                ToastAction(tag),
+            ));
+        }
     }
 }
 

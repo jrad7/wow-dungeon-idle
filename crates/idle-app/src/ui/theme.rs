@@ -143,6 +143,8 @@ pub const SCROLL_LINE: f32 = 24.0;
 /// Floating combat text: over the scene, under the swirl (`Z_OVERLAY - 2`) and the banner.
 pub const Z_FLOAT: i32 = Z_OVERLAY - 3;
 pub const Z_OVERLAY: i32 = 90;
+/// Export and import's panel: over Settings' panel on the main menu, under a confirm.
+pub const Z_TRANSFER: i32 = Z_OVERLAY + 5;
 pub const Z_MODAL: i32 = 100;
 /// Over a modal, as it has to work in every state (`[PRES-080]`).
 pub const Z_DIAGNOSTICS: i32 = 500;

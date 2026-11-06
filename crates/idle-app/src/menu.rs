@@ -1,11 +1,13 @@
 //! The main menu (spec 10 §3.7): the save slots, New, Continue, and the version.
 //!
 //! The slots are the store's (`crate::saves`, spec 11 §3.2), each read by `peek` without loading its
-//! game, with a Load button for one that loads. Continue goes back to the game in memory, if one is
+//! game, with a Load button for one that loads, and Export and Delete (`crate::transfer`), which work
+//! for a slot that does not load too (`[SAVE-070]`). Continue goes back to the game in memory, if one is
 //! (Main menu from the hub keeps it, and the menu's Settings change it), else opens the latest save.
-//! Saving to a manual slot, deleting one and Import come with task 4.6.3; Settings opens its panel over
-//! the menu (`settings/`). A new game over a saved one asks first. A game that never got its hero (Back
-//! from hero creation) is no game, and is forgotten here.
+//! Import opens `crate::transfer`'s panel, which can open what it imports; Settings opens its panel over
+//! the menu (`settings/`). The menu is built again when a slot is written or deleted. A new game over a
+//! saved one asks first. A game that never got its hero (Back from hero creation) is no game, and is
+//! forgotten here.
 
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
@@ -17,6 +19,7 @@ use crate::screens::Intent;
 use crate::session::Session;
 use crate::settings::MenuSettings;
 use crate::states::AppState;
+use crate::transfer::SaveButton;
 use crate::ui::{
     CardSpec, Disabled, ModalSpec, UiEvent, UiFonts, button, card, modal, panel, theme, wrap_row,
 };
@@ -31,6 +34,14 @@ pub enum MenuButton {
     Load(SaveSlot),
 }
 
+/// The menu's root, rebuilt as a whole.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MenuRoot;
+
+/// `Saves::slots_changed` when the menu was built.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct MenuBuilt(u64);
+
 /// The modal asking whether to start over, while it is open.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct NewAsked(Option<Entity>);
@@ -40,11 +51,31 @@ const TICKS_A_MINUTE: u64 = 600;
 
 pub(crate) fn plugin(app: &mut App) {
     app.init_resource::<NewAsked>()
+        .init_resource::<MenuBuilt>()
         .add_systems(
             OnEnter(AppState::MainMenu),
             (forget_unfounded, spawn_menu).chain(),
         )
-        .add_systems(Update, read_menu.run_if(in_state(AppState::MainMenu)));
+        .add_systems(
+            Update,
+            (read_menu, refresh_menu).run_if(in_state(AppState::MainMenu)),
+        );
+}
+
+/// A slot written or deleted while the menu is up: its cards are built again.
+fn refresh_menu(
+    mut commands: Commands,
+    saves: Res<Saves>,
+    built: Res<MenuBuilt>,
+    roots: Query<Entity, With<MenuRoot>>,
+) {
+    if saves.slots_changed == built.0 {
+        return;
+    }
+    for root in &roots {
+        commands.entity(root).despawn();
+    }
+    commands.run_system_cached(spawn_menu);
 }
 
 /// A game with no guild was left at hero creation; there is nothing in it to continue.
@@ -144,7 +175,9 @@ fn spawn_menu(
     session: Option<Res<Session>>,
     saves: Res<Saves>,
     mut focus: ResMut<InputFocus>,
+    mut built: ResMut<MenuBuilt>,
 ) {
+    built.0 = saves.slots_changed;
     // `forget_unfounded`'s removal lands before this runs, but read the phase anyway.
     let in_memory = session
         .as_deref()
@@ -152,6 +185,7 @@ fn spawn_menu(
     let slots = saves.list();
     let root = commands
         .spawn((
+            MenuRoot,
             DespawnOnExit(AppState::MainMenu),
             Node {
                 position_type: PositionType::Absolute,
@@ -218,14 +252,25 @@ fn spawn_menu(
             ))
             .id();
         commands.spawn((ChildOf(column), card(&fonts, spec)));
+        let actions = commands.spawn((ChildOf(column), wrap_row())).id();
         let mut load = commands.spawn((
-            ChildOf(column),
+            ChildOf(actions),
             button(&fonts, "Load"),
             MenuButton::Load(info.slot),
         ));
         if !loads {
             load.insert(Disabled);
         }
+        commands.spawn((
+            ChildOf(actions),
+            button(&fonts, "Export"),
+            SaveButton::ExportSlot(info.slot),
+        ));
+        commands.spawn((
+            ChildOf(actions),
+            button(&fonts, "Delete"),
+            SaveButton::Delete(info.slot),
+        ));
     }
     if slots.is_empty() {
         commands.spawn((
@@ -256,6 +301,11 @@ fn spawn_menu(
         resume.insert(Disabled);
     }
     let resume = resume.id();
+    commands.spawn((
+        ChildOf(row),
+        button(&fonts, "Import"),
+        SaveButton::OpenImport,
+    ));
     commands.spawn((
         ChildOf(row),
         button(&fonts, "Settings"),

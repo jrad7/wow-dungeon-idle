@@ -1,9 +1,10 @@
-//! Text to the system clipboard (spec 10 §3.10, and spec 11 §3.4's export in task 4.6.3), with no new
-//! crate: a page has `navigator.clipboard` through `web-sys`, and native pipes to the tool each system
-//! ships. A machine with none gets an error, which the caller shows.
+//! Text to and from the system clipboard (spec 10 §3.10, and spec 11 §3.4's export and import), with
+//! no new crate: a page has `navigator.clipboard` through `web-sys`, and native pipes to and from the
+//! tool each system ships. A machine with none gets an error, which the caller shows.
 //!
 //! A headless run holds the text instead, so that tests read it back and never overwrite what the
-//! person running them has copied.
+//! person running them has copied. A page reads the clipboard by a promise, so its paste comes later,
+//! through `crate::transfer`'s inbox.
 
 use bevy::prelude::Resource;
 
@@ -25,6 +26,15 @@ impl Clipboard {
         }
     }
 
+    /// The clipboard's text: at once, or in a page later, by `crate::transfer::inbox`.
+    pub fn paste(&self) -> Pasted {
+        match self {
+            Self::System => from_system(),
+            Self::Held(Some(text)) => Pasted::Text(text.clone()),
+            Self::Held(None) => Pasted::Failed("the clipboard is empty".to_owned()),
+        }
+    }
+
     pub fn copy(&mut self, text: &str) -> Result<(), String> {
         match self {
             Self::System => to_system(text),
@@ -34,6 +44,97 @@ impl Clipboard {
             }
         }
     }
+}
+
+/// What [`Clipboard::paste`] got.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Pasted {
+    Text(String),
+    Failed(String),
+    /// A page's promise: the text arrives in `crate::transfer::inbox`.
+    Later,
+}
+
+/// The browser asks the player, and answers with a promise; its text or refusal goes to the inbox.
+#[cfg(target_arch = "wasm32")]
+fn from_system() -> Pasted {
+    let Some(window) = web_sys::window() else {
+        return Pasted::Failed("no window".to_owned());
+    };
+    let promise = window.navigator().clipboard().read_text();
+    wasm_bindgen_futures::spawn_local(async move {
+        let read = wasm_bindgen_futures::JsFuture::from(promise).await;
+        crate::transfer::inbox::deliver(match read {
+            Ok(text) => text
+                .as_string()
+                .ok_or_else(|| "the clipboard holds no text".to_owned()),
+            Err(error) => Err(format!(
+                "the browser refused to read the clipboard: {error:?}"
+            )),
+        });
+    });
+    Pasted::Later
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn from_system() -> Pasted {
+    let mut last = "no clipboard tool".to_owned();
+    for tool in paste_tools() {
+        match read_from(tool) {
+            Ok(text) => return Pasted::Text(text),
+            Err(error) => last = error,
+        }
+    }
+    Pasted::Failed(last)
+}
+
+/// The commands that print the clipboard here, the likeliest first.
+#[cfg(not(target_arch = "wasm32"))]
+fn paste_tools() -> &'static [&'static [&'static str]] {
+    if cfg!(windows) {
+        &[&["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"]]
+    } else if cfg!(target_os = "macos") {
+        &[&["pbpaste"]]
+    } else {
+        &[
+            &["wl-paste", "--no-newline"],
+            &["xclip", "-selection", "clipboard", "-o"],
+            &["xsel", "--clipboard", "--output"],
+            &[
+                "powershell.exe",
+                "-NoProfile",
+                "-Command",
+                "Get-Clipboard -Raw",
+            ],
+        ]
+    }
+}
+
+/// What `tool` prints, as text.
+#[cfg(not(target_arch = "wasm32"))]
+fn read_from(tool: &[&str]) -> Result<String, String> {
+    use std::process::{Command, Stdio};
+
+    let (name, args) = tool.split_first().ok_or_else(|| "no command".to_owned())?;
+    let mut command = Command::new(name);
+    command
+        .args(args)
+        .stdin(Stdio::null())
+        .stderr(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        /// `CREATE_NO_WINDOW`, as for copying.
+        const NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(NO_WINDOW);
+    }
+    let output = command
+        .output()
+        .map_err(|error| format!("{name}: {error}"))?;
+    if !output.status.success() {
+        return Err(format!("{name}: {}", output.status));
+    }
+    String::from_utf8(output.stdout).map_err(|_| format!("{name}: the clipboard is not text"))
 }
 
 /// The browser answers with a promise. A refusal shows only in the console, and the panel's text is
@@ -124,6 +225,11 @@ mod tests {
         assert_eq!(clipboard.copy("report"), Ok(()));
         assert_eq!(clipboard, Clipboard::Held(Some("report".to_owned())));
         assert_eq!(Clipboard::for_run(false), Clipboard::System);
+        assert_eq!(clipboard.paste(), Pasted::Text("report".to_owned()));
+        assert!(matches!(
+            Clipboard::for_run(true).paste(),
+            Pasted::Failed(_)
+        ));
     }
 
     // A tool that is not there or that fails is an error to show, not a panic.
@@ -135,5 +241,10 @@ mod tests {
         let failed = pipe_to(&["false"], "x").expect_err("exits non-zero");
         assert!(failed.contains("false"), "{failed}");
         assert_eq!(pipe_to(&["cat"], "x"), Ok(()));
+        assert_eq!(
+            read_from(&["echo", "-n", "WDI1:x"]),
+            Ok("WDI1:x".to_owned())
+        );
+        assert!(read_from(&["false"]).is_err());
     }
 }

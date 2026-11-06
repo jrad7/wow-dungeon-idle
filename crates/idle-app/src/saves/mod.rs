@@ -46,6 +46,8 @@ pub struct Saves {
     pub last_error: Option<String>,
     /// When the last autosave was written, by the platform's clock.
     pub last_written_unix: Option<i64>,
+    /// Counts every write and delete, so a screen listing slots knows to list them again.
+    pub slots_changed: u64,
 }
 
 impl Saves {
@@ -61,6 +63,7 @@ impl Saves {
             unsaved: false,
             last_error: None,
             last_written_unix: None,
+            slots_changed: 0,
         }
     }
 
@@ -110,7 +113,11 @@ impl Saves {
     fn failed_write(&mut self, error: &StoreError, toasts: &mut MessageWriter<ShowToast>) {
         if !self.unsaved {
             toasts.write(
-                ShowToast::warning(format!("Autosave failed: {error}. Play goes on.")).persistent(),
+                ShowToast::warning(format!(
+                    "Autosave failed: {error}. Play goes on; Export keeps a copy of the game."
+                ))
+                .persistent()
+                .with_action("Export", crate::transfer::EXPORT_ACTION),
             );
         }
         say_err!("autosave failed: {error}");
@@ -125,6 +132,20 @@ impl Saves {
 
     pub fn store_mut(&mut self) -> &mut dyn SaveStore {
         self.store.as_mut()
+    }
+
+    /// Writes `bytes` to `slot`: a manual save or an import (spec 11 §3.3, §3.4).
+    pub fn write(&mut self, slot: SaveSlot, bytes: &[u8]) -> Result<(), StoreError> {
+        let written = self.store.save(slot, bytes);
+        self.slots_changed += 1;
+        written
+    }
+
+    /// Empties `slot`.
+    pub fn delete(&mut self, slot: SaveSlot) -> Result<(), StoreError> {
+        let deleted = self.store.delete(slot);
+        self.slots_changed += 1;
+        deleted
     }
 
     /// The slots that hold something (spec 11 §3.2).
@@ -295,6 +316,7 @@ pub(crate) fn autosave(
             }
             session.mark_saved();
             saves.written += 1;
+            saves.slots_changed += 1;
             saves.unsaved = false;
             saves.last_written_unix = Some(now);
         }
