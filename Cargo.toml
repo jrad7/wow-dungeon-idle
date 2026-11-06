@@ -57,8 +57,17 @@ bevy = { version = "0.18.1", default-features = false, features = [
 # Dependencies keep line tables only; our own crates keep full debug info. With Bevy's full debug
 # info each idle-app test binary was 1.4 GB, and linking a dozen at once (any change to idle-render
 # relinks them all) ran WSL out of memory and hung it. Backtraces keep file and line.
+#
+# Optimized, with debug assertions and overflow checks still on: unoptimized, `just test` spent ~12
+# of its 13 minutes running tests that drive Bevy frame by frame (models_freed alone 197 s) and the
+# sim's property tests. Dependencies at 3 build once; ours at 1 cost ~4 s per incremental rebuild and
+# halve the test run again (nextest, 2026-11-06: 263 s at 0/0, 132 s at 3/0, 81 s at 3/1).
+[profile.dev]
+opt-level = 1
+
 [profile.dev.package."*"]
 debug = "line-tables-only"
+opt-level = 3
 
 # Cargo reads [patch] and [profile] only from the top-level workspace, so wenilla's do not reach
 # us. wgpu-hal 27.0.4, patched so a presentation stall past wgpu-core's 1 s frame timeout is waited
@@ -66,8 +75,8 @@ debug = "line-tables-only"
 [patch.crates-io]
 wgpu-hal = { git = "https://github.com/jrad7/wenilla", rev = "ee7598820910f89152be860438e16cff78a44f17" }
 
-# wenilla's dev settings, in a profile of their own so the dev profile the sim crates build under
-# stays as it was. For running the engine: `cargo build --profile wenilla -p idle-render-wenilla`.
+# wenilla's dev settings, in a profile of their own. Its opt-levels match dev's now; what it adds is
+# one codegen unit per dependency and no LTO. For running the engine: `cargo build --profile wenilla -p idle-render-wenilla`.
 # Reasons as wenilla gives them: at opt-level 0, avian/parry collision drops a run to <1 fps and
 # Bevy's generic hot paths cost Stormwind its pinned 60 fps; most of a one-line rebuild is ThinLTO,
 # and with that off, one codegen unit keeps inlining across a dependency's units.

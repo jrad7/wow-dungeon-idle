@@ -98,8 +98,11 @@ deny:
     cargo deny check -A unused-wrapper -A license-not-encountered
 
 # sim-debug: the property tests check the spec 12 §3.2 invariants.
+# nextest runs the test binaries side by side (cargo test runs them one after another, ~12 minutes
+# warm); it skips doctests, so the second line runs those.
 test:
-    cargo test {{wenilla_free}} --features idle-sim/sim-debug,idle-render/spike-scene
+    cargo nextest run {{wenilla_free}} --features idle-sim/sim-debug,idle-render/spike-scene
+    cargo test --doc {{wenilla_free}} --features idle-sim/sim-debug,idle-render/spike-scene
     cargo test -q -p idle-sim --features sim-trace --lib -- rng a_reference_that_does_not_resolve
 
 # Purity fence: the pure crates must build for wasm ([ARCH-020]), and the renderer port
