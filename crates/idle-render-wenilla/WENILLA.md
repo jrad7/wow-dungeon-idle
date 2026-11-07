@@ -404,6 +404,36 @@ request. That is a carry in `benilla-formats/src/web.rs` and a pin move. Nativel
 Hand-off 3 is still the owner's: a frame rate read from the diagnostics panel in a real, headed Chrome or
 Edge at 1440p.
 
+## The derived asset list (task 4.7.3)
+
+`just asset-derive` writes `tools/asset-manifest/files.txt` from content and the client's tables and
+models, by the engine's own rules (the tool's README), in place of the recorded `spike-files.txt`.
+
+| | |
+|---|---|
+| Client files | 6547: startup 182, interiors 716, creatures 215, characters 3586, items 1064, spell visuals 302, interface 482 |
+| Export | 211,992,963 bytes (202 MiB), up from the recorded list's 111 MiB; far under the 1 GB the task watches for |
+| Against the recording | all 1318 recorded names (the spike's scenes, the game's `check` and `perf`) are in the derived list |
+| References the client lacks | 5: Tauren females' hair sheet for style 0 in three colours, and two region textures with no `_U` or gendered file |
+| `game_bg.wasm` at this pin | 63,019,528 bytes; 16,815,188 under `gzip -6` |
+
+**Checked in headless Chrome on Windows, 2026-11-07,** from `python3 -m http.server`, at 1280x720, against
+an export of the derived list alone:
+
+| Run | Result |
+|---|---|
+| `?script=varied&check=2400`, new profile (an Alliance party: a female gnome mage, druids, a rogue, a paladin, a priest) | RFC, WC and the Deadmines: `check: 0 fault(s), 0 asset(s) failed, exit success: ok`; 7712 responses, none failed; the server logged 1474 at 200 and 1059 at 304, none at 400 or above; preload 182 files in 9.9 s, scene up at 46.2 s; one frame of 7.1 s as the first walk began |
+| `?script=check&check=2400`, the same profile again (the Horde party) | `check: 0 fault(s), 0 asset(s) failed, exit success: ok`; 6289 responses, none failed; the server logged 144 at 200 and 1565 at 304, none at 400 or above; preloaded once more (9.7 s, the profile's first visit with the flag), scene up at 19.6 s |
+| `?script=varied&check=2400`, the same profile, `__index` moved aside | `check: 0 fault(s), 0 asset(s) failed, exit success: ok`; preload skipped, scene up at 14.1 s; the server's only 404s were `__index` and 6 region textures the composite tries as `_U` before the gendered file, none of which the client has (`just asset-manifest --manifest` on them: 6 missing), so the derived list missed nothing; one request timed out with `just check-wenilla` building beside it, and the file is in the list |
+
+**The preload does not pay here.** `web/boot.js` fetches `preload.txt`'s 182 files eight at a time on a
+browser's first visit to the list, which took about 10 s, and the engine's synchronous reads still
+revalidate each file afterwards (the 304s above), as `python3 -m http.server` sends no `Cache-Control`.
+So the cold boot went from 4.4.3's 36.9 s to 46.2 s, and only later visits, which skip it, are back at
+about 14 s. It would pay only with the reader-side cache 4.4.3 recommended (a carry in
+`benilla-formats/src/web.rs` and a pin move), or on a host that sends cache headers. Neither was done in
+4.7.3; whether to make the carry, or to drop the fetch and keep only the list, is the owner's call.
+
 ## Moving the pin
 
 A pin move is one commit in each repository, within one task:
