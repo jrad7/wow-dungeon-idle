@@ -57,7 +57,13 @@ pub struct Arena {
     pub floor: [[f32; 9]; 4],
     /// For a boss arena, how far the enemy front row's middle stands from the boss's spawn.
     pub from_spawn: Option<f32>,
+    /// Only the places §3.6's rows of up to three use (within [`CORE_YARDS`] of the middle) are clear;
+    /// the outer ones took their row's nearest clear height.
+    pub narrow: bool,
 }
+
+/// The half-width of the places v1's rows use: no pack puts more than three in a row, at 1.5 apart.
+pub const CORE_YARDS: f32 = 1.5;
 
 #[derive(Clone, Debug)]
 pub struct WalkSegment {
@@ -93,6 +99,8 @@ pub struct Tuning {
     pub slot_reach: f32,
     /// The exit leg's length when the config names no exit.
     pub exit_yards: f32,
+    /// When set, only the lattice's places within this many yards of the middle must be clear.
+    pub core: Option<f32>,
 }
 
 impl Default for Tuning {
@@ -104,6 +112,7 @@ impl Default for Tuning {
             arena_spacing: 45.0,
             slot_reach: 1.5,
             exit_yards: 12.0,
+            core: None,
         }
     }
 }
@@ -326,32 +335,50 @@ fn heading(from: V3, to: V3) -> f32 {
 }
 
 /// The lattice at `origin` facing `yaw`: every slot on open floor within reach of the origin's, each
-/// joined to the origin by a straight walk. Returns the floor heights and a score, lower better.
+/// joined to the origin by a straight walk. With `t.core`, only the places within that many yards of
+/// the middle must be, and an outer place that is not takes its row's nearest clear height. Returns the
+/// floor heights, a score (lower better) and whether any outer place was not clear.
 fn lattice(
     grid: &Grid,
     reach: &[bool],
     origin: NodeId,
     yaw: f32,
     t: Tuning,
-) -> Option<([[f32; 9]; 4], f32)> {
+) -> Option<([[f32; 9]; 4], f32, bool)> {
     let o = grid.pos(origin);
     let (s, c) = yaw.sin_cos();
     let mut floor = [[0.0f32; 9]; 4];
     let mut score = 0.0;
+    let mut narrow = false;
     for (fi, f) in SLOT_FORWARD.iter().enumerate() {
+        let mut clear = [None; 9];
         for (li, l) in SLOT_LEFT.iter().enumerate() {
             let p = [o[0] + f * c - l * s, o[1] + f * s + l * c, o[2]];
-            let n = grid.floor_near(p, t.slot_reach)?;
-            if !reach[n as usize] || !grid.walkable_line(origin, n, t.slot_reach) {
-                return None;
+            let found = grid
+                .floor_near(p, t.slot_reach)
+                .filter(|&n| reach[n as usize] && grid.walkable_line(origin, n, t.slot_reach));
+            match found {
+                Some(n) => clear[li] = Some(grid.pos(n)[2]),
+                None if t.core.is_some_and(|w| l.abs() > w) => narrow = true,
+                None => return None,
             }
-            let z = grid.pos(n)[2];
+        }
+        for li in 0..9 {
+            let z = clear[li].unwrap_or_else(|| {
+                // The nearest clear place towards the middle, which the core guarantees.
+                let mid = 4usize;
+                let mut k = li;
+                while clear[k].is_none() {
+                    k = if k < mid { k + 1 } else { k - 1 };
+                }
+                clear[k].unwrap_or(o[2])
+            });
             floor[fi][li] = z;
             score += (z - o[2]).abs();
         }
     }
     // Prefer room around it: clearance counts against the score.
-    Some((floor, score - 0.2 * grid.clearance(origin).min(6.0)))
+    Some((floor, score - 0.2 * grid.clearance(origin).min(6.0), narrow))
 }
 
 const FACINGS_DEG: [f32; 7] = [0.0, 20.0, -20.0, 45.0, -45.0, 70.0, -70.0];
@@ -389,7 +416,7 @@ fn boss_arena(
         let toward = heading(o, spawn);
         for d in FACINGS_DEG {
             let yaw = toward + d.to_radians();
-            let Some((floor, score)) = lattice(grid, reach, n, yaw, t) else {
+            let Some((floor, score, narrow)) = lattice(grid, reach, n, yaw, t) else {
                 continue;
             };
             let front = [o[0] + 3.0 * yaw.cos(), o[1] + 3.0 * yaw.sin(), o[2]];
@@ -404,13 +431,90 @@ fn boss_arena(
                         facing: yaw,
                         floor,
                         from_spawn: Some(off),
+                        narrow,
                     },
                 ));
             }
         }
     }
+    // Near on a slope (each slot stands on its baked floor) before far on the flat.
+    for (yards, slot_reach, core) in AROUND {
+        if best.is_some() {
+            break;
+        }
+        let core = core.then_some(CORE_YARDS);
+        let t = Tuning {
+            slot_reach,
+            core,
+            ..t
+        };
+        best = boss_arena_around(grid, reach, i, end, yards, t);
+    }
     best.map(|b| b.1)
 }
+
+/// When no clear lattice stands on the walk's last yards (a boss in a narrow passage or on a ledge):
+/// any open floor within `yards` of the spawn and a little above or below it, a yard apart,
+/// facing the spawn, scored as on the walk plus how far it stands from it.
+fn boss_arena_around(
+    grid: &Grid,
+    reach: &[bool],
+    i: usize,
+    end: NodeId,
+    yards: f32,
+    t: Tuning,
+) -> Option<(f32, Arena)> {
+    let spawn = grid.pos(end);
+    let r = yards as i32;
+    let mut best: Option<(f32, Arena)> = None;
+    for dy in -r..=r {
+        for dx in -r..=r {
+            let p = [spawn[0] + dx as f32, spawn[1] + dy as f32, spawn[2]];
+            let Some(n) = grid.floor_near(p, 3.0) else {
+                continue;
+            };
+            let o = grid.pos(n);
+            let to_spawn = len(sub(spawn, o));
+            if !reach[n as usize] || !(1.5..=yards).contains(&to_spawn) {
+                continue;
+            }
+            let toward = heading(o, spawn);
+            for d in FACINGS_DEG {
+                let yaw = toward + d.to_radians();
+                let Some((floor, score, narrow)) = lattice(grid, reach, n, yaw, t) else {
+                    continue;
+                };
+                let front = [o[0] + 3.0 * yaw.cos(), o[1] + 3.0 * yaw.sin(), o[2]];
+                let off = len(sub(front, spawn));
+                let total = score + off + 0.05 * d.abs();
+                if best.as_ref().is_none_or(|b| total < b.0) {
+                    best = Some((
+                        total,
+                        Arena {
+                            segment: i,
+                            origin: o,
+                            facing: yaw,
+                            floor,
+                            from_spawn: Some(off),
+                            narrow,
+                        },
+                    ));
+                }
+            }
+        }
+    }
+    best
+}
+
+/// Where [`boss_arena_around`] looks, in turn: yards from the spawn, how far a slot's floor may be above
+/// or below the origin's, and whether only [`CORE_YARDS`] must be clear. Near and narrow beats far.
+const AROUND: [(f32, f32, bool); 5] = [
+    (20.0, 1.5, false),
+    (20.0, 3.0, false),
+    (20.0, 1.5, true),
+    (20.0, 3.0, true),
+    (40.0, 1.5, false),
+];
 
 /// A trash segment's arenas: the best clear lattice in each stretch of `arena_spacing` yards, facing
 /// along the walk.
@@ -435,7 +539,7 @@ fn trash_arenas(grid: &Grid, reach: &[bool], piece: &[NodeId], i: usize, t: Tuni
         let along = heading(a, b);
         for d in FACINGS_DEG {
             let yaw = along + d.to_radians();
-            if let Some((floor, score)) = lattice(grid, reach, w[1], yaw, t) {
+            if let Some((floor, score, narrow)) = lattice(grid, reach, w[1], yaw, t) {
                 let total = score + 0.05 * d.abs();
                 if best.as_ref().is_none_or(|b| total < b.0) {
                     best = Some((
@@ -446,6 +550,7 @@ fn trash_arenas(grid: &Grid, reach: &[bool], piece: &[NodeId], i: usize, t: Tuni
                             facing: yaw,
                             floor,
                             from_spawn: None,
+                            narrow,
                         },
                     ));
                 }

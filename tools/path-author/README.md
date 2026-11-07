@@ -15,14 +15,19 @@ JSON edit (ADR-0047 D4).
   client are owner-only and `#[ignore]`d (`[TEST-081]`).
 
 ```
-just path-author [out]        # writes <out>/<dungeon>/path.json, default target/path-author,
+just path-author [out]        # writes <out>/<dungeon>/path.json, default content/base/dungeons,
                               # and tools/path-author/reports/<dungeon>.md
 just path-author-check [out]  # writes nothing; fails if a file would change, byte for byte
+just path-author-orders       # writes nothing; each dungeon's boss-order survey (spec 13 Q3)
 ```
 
-Task 4.7.2 points `out` at `content/base/dungeons`. Changing `path.json` never moves
-`content_hash`: the loader returns early on `kind: path`, so no float reaches `idle-content`
-(`[CONTENT-011]`).
+The game's files are `content/base/dungeons/<d>/path.json`: `just path-author content/base/dungeons`
+writes them, and `just path-author-check content/base/dungeons` proves they are current. Changing
+`path.json` never moves `content_hash`: the loader returns early on `kind: path`, so no float reaches
+`idle-content` (`[CONTENT-011]`). Each segment's `length_ticks` in `dungeon.json` is the report's
+`length_ticks at speed` (task 4.7.2), copied by hand; since a shared stretch is cut in proportion to
+`length_ticks`, the next run moves the cuts and the chords a little, so `yd/s now` reads 7.8 to 8.2
+rather than exactly 8.
 
 ## How it works
 
@@ -48,8 +53,19 @@ Task 4.7.2 points `out` at `content/base/dungeons`. Changing `path.json` never m
    clear arena in each 45 yards of its walk. "Clear" is the whole lattice of §3.6's rows: 4 rows at
    −6, −3, 3 and 6 yards by 9 places from 3 left to 3 right, each on open floor within 1.5 yards of
    the origin's height and joined to it by a straight walk. Each place's floor height is baked into
-   `arena_overrides[].floor`.
+   `arena_overrides[].floor`. A boss with no clear lattice on its last 14 yards looks around its
+   spawn instead, in turn: within 20 yards; there with places up to 3 yards above or below the
+   origin (each stands on its baked floor anyway); there with only the middle 1.5 yards either side
+   clear, which is all a row of three needs, and no v1 pack has a longer row (`narrow` in the
+   report, the outer places taking the nearest clear height); then within 40.
 6. **Output** (`output.rs`). Fixed decimals and layout, so a run reproduces itself byte for byte.
+
+## The boss order (`--orders`)
+
+Spec 13 Q3 asks whether a dungeon's boss order walks well. `--orders` routes every pair among the
+entrance and each boss's spawns, then scores every order with the last boss kept last (Mutanus, who
+comes once the rest are dead; Cookie after VanCleef), each boss at its best spawn for that order. It
+prints the plan's own order, its rank and the eight shortest. Results are quoted in spec 13 Q3.
 
 ## `dungeons.json`
 

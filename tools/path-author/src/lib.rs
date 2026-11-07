@@ -4,6 +4,7 @@
 pub mod author;
 pub mod math;
 pub mod nav;
+pub mod orders;
 pub mod output;
 pub mod scene;
 
@@ -204,6 +205,41 @@ pub fn generate(
     spawns: &[Spawn],
     speed: f32,
 ) -> Result<Generated> {
+    let (grid, stats) = build_grid(files, map_dir, plan, spawns)?;
+    let walk = author::author(&grid, plan, Tuning::default())?;
+    let path_json = output::path_json(plan, &walk);
+    let parsed = idle_render::DungeonPath::parse(&path_json)
+        .map_err(|e| anyhow::anyhow!("{}: the output does not read: {e}", plan.id))?;
+    if parsed.segments.len() != plan.segments.len() {
+        bail!(
+            "{}: {} spans for {} segments",
+            plan.id,
+            parsed.segments.len(),
+            plan.segments.len()
+        );
+    }
+    let report = output::report(name, plan, &walk, &stats, grid.node_count(), speed);
+    Ok(Generated { path_json, report })
+}
+
+/// The boss-order survey for spec 13 Q3 ([`orders::survey`]).
+pub fn survey_orders(
+    files: &mut dyn Files,
+    map_dir: &str,
+    plan: &Plan,
+    spawns: &[Spawn],
+) -> Result<String> {
+    let (grid, _) = build_grid(files, map_dir, plan, spawns)?;
+    orders::survey(&grid, plan)
+}
+
+/// The scene and the nav grid around the spawns and the plan's points, with the config's links.
+pub fn build_grid(
+    files: &mut dyn Files,
+    map_dir: &str,
+    plan: &Plan,
+    spawns: &[Spawn],
+) -> Result<(Grid, scene::SceneStats)> {
     let mut points: Vec<V3> = spawns.iter().map(Spawn::pos).collect();
     points.push(plan.entrance);
     for seg in &plan.segments {
@@ -226,18 +262,5 @@ pub fn generate(
         };
         grid.add_link(na, nb);
     }
-    let walk = author::author(&grid, plan, Tuning::default())?;
-    let path_json = output::path_json(plan, &walk);
-    let parsed = idle_render::DungeonPath::parse(&path_json)
-        .map_err(|e| anyhow::anyhow!("{}: the output does not read: {e}", plan.id))?;
-    if parsed.segments.len() != plan.segments.len() {
-        bail!(
-            "{}: {} spans for {} segments",
-            plan.id,
-            parsed.segments.len(),
-            plan.segments.len()
-        );
-    }
-    let report = output::report(name, plan, &walk, &scene.stats, grid.node_count(), speed);
-    Ok(Generated { path_json, report })
+    Ok((grid, scene.stats))
 }

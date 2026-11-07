@@ -22,7 +22,8 @@ fn quad(a: [f32; 3], b: [f32; 3], c: [f32; 3], d: [f32; 3]) -> [Tri; 2] {
 
 /// The room: floor, four walls, and a wall across at x = 30 from y = -15 to 15, so the gap is at
 /// y = 15..25. One extra face over the floor is `DETAIL`, which the walking gather leaves out.
-fn faces() -> Vec<(Tri, u8)> {
+/// `extra` walls are added as they are.
+fn faces(extra: &[([f32; 2], [f32; 2])]) -> Vec<(Tri, u8)> {
     let (x0, x1, y0, y1, h) = (0.0, 60.0, -15.0, 25.0, 4.0);
     let mut out = Vec::new();
     for t in quad([x0, y0, 0.0], [x1, y0, 0.0], [x1, y1, 0.0], [x0, y1, 0.0]) {
@@ -42,7 +43,10 @@ fn faces() -> Vec<(Tri, u8)> {
         ([x1, y1], [x0, y1]),
         ([x0, y1], [x0, y0]),
         ([30.0, -15.0], [30.0, 15.0]),
-    ] {
+    ]
+    .into_iter()
+    .chain(extra.iter().copied())
+    {
         for t in wall(a, b) {
             out.push((t, 0));
         }
@@ -59,9 +63,9 @@ fn faces() -> Vec<(Tri, u8)> {
     out
 }
 
-fn group_bytes() -> Vec<u8> {
+fn group_bytes(extra: &[([f32; 2], [f32; 2])]) -> Vec<u8> {
     let (mut movt, mut movi, mut mopy) = (Vec::new(), Vec::new(), Vec::new());
-    for (i, (tri, flags)) in faces().iter().enumerate() {
+    for (i, (tri, flags)) in faces(extra).iter().enumerate() {
         for v in tri {
             for c in v {
                 movt.extend(c.to_le_bytes());
@@ -105,10 +109,14 @@ fn wdt_bytes() -> Vec<u8> {
 }
 
 fn files() -> MemFiles {
+    files_with(&[])
+}
+
+fn files_with(extra: &[([f32; 2], [f32; 2])]) -> MemFiles {
     let mut f = MemFiles::default();
     f.insert("World\\Maps\\Fixture\\Fixture.wdt", wdt_bytes());
     f.insert("world\\wmo\\fixture\\room.wmo", root_bytes());
-    f.insert("world\\wmo\\fixture\\room_000.wmo", group_bytes());
+    f.insert("world\\wmo\\fixture\\room_000.wmo", group_bytes(extra));
     f
 }
 
@@ -247,4 +255,59 @@ fn an_unreachable_end_is_reported() {
         .err()
         .expect("an error");
     assert!(format!("{err:#}").contains("The Hidden"), "{err:#}");
+}
+
+// [PRES-043] A boss at the end of a corridor 7 yards wide, too narrow for the whole lattice anywhere
+// within 20 yards of it (the room's corners beside it are walled off): the arena stands in the corridor near the boss, narrow, with the middle places
+// a row of three uses on the floor and the outer ones at the nearest clear height.
+#[test]
+fn a_boss_in_a_corridor_gets_a_narrow_arena_near_it() {
+    // The corridor's walls, and the room's corners beside it closed off.
+    let corridor = [
+        ([36.0, 3.5], [60.0, 3.5]),
+        ([36.0, -3.5], [60.0, -3.5]),
+        ([36.0, 3.5], [36.0, 25.0]),
+        ([36.0, -3.5], [36.0, -15.0]),
+    ];
+    let mut plan = plan();
+    plan.segments[1].end = End::Boss {
+        name: "The Fixture".to_owned(),
+        spawns: vec![[57.0, 0.0, 0.0]],
+    };
+    plan.segments[2].end = End::Point([20.0, 20.0, 0.0]);
+    let spawns: Vec<Spawn> = Vec::new();
+    let out = generate(
+        &mut files_with(&corridor),
+        "Fixture",
+        "Fixture",
+        &plan,
+        &spawns,
+        8.0,
+    )
+    .unwrap();
+    let path = idle_render::DungeonPath::parse(&out.path_json).unwrap();
+    let boss = path
+        .arena_overrides
+        .iter()
+        .find(|a| a.segment == 1)
+        .expect("the boss's arena");
+    // In the corridor, and its front row within a few yards of the spawn.
+    assert!(
+        boss.origin[1].abs() < 1.0 && boss.origin[0] > 36.0,
+        "{:?}\n{}",
+        boss.origin,
+        out.report
+    );
+    let front = [
+        boss.origin[0] + 3.0 * boss.facing.cos(),
+        boss.origin[1] + 3.0 * boss.facing.sin(),
+    ];
+    assert!((front[0] - 57.0).hypot(front[1]) < 6.0, "{front:?}");
+    let floor = boss.floor.as_ref().expect("baked heights");
+    assert!(floor.z.iter().flatten().all(|z| z.abs() < 0.11));
+    assert!(
+        out.report.contains("| narrow |"),
+        "the report says so:\n{}",
+        out.report
+    );
 }

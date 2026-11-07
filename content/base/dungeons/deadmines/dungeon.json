@@ -132,13 +132,13 @@
         {
           "id": "mine_entrance",
           "zone": "entry",
-          "length_ticks": 150,
+          "length_ticks": 199,
           "encounters": false
         },
         {
           "id": "rhahkzor_hall",
           "zone": "mine",
-          "length_ticks": 80,
+          "length_ticks": 85,
           "encounters": false,
           "node": {
             "boss": "pack:dm.rhahkzor"
@@ -147,12 +147,12 @@
         {
           "id": "mast_room",
           "zone": "mine",
-          "length_ticks": 200
+          "length_ticks": 149
         },
         {
           "id": "sneeds_workshop",
           "zone": "mine",
-          "length_ticks": 90,
+          "length_ticks": 64,
           "encounters": false,
           "node": {
             "boss": [
@@ -164,7 +164,7 @@
         {
           "id": "goblin_foundry",
           "zone": "foundry",
-          "length_ticks": 200,
+          "length_ticks": 331,
           "node": {
             "event": null
           }
@@ -172,7 +172,7 @@
         {
           "id": "gilnid_approach",
           "zone": "foundry",
-          "length_ticks": 70,
+          "length_ticks": 97,
           "encounters": false,
           "node": {
             "boss": "pack:dm.gilnid"
@@ -181,12 +181,12 @@
         {
           "id": "cove_path",
           "zone": "cove",
-          "length_ticks": 200
+          "length_ticks": 317
         },
         {
           "id": "smite_approach",
           "zone": "cove",
-          "length_ticks": 70,
+          "length_ticks": 111,
           "encounters": false,
           "node": {
             "boss": "pack:dm.mr_smite"
@@ -195,12 +195,12 @@
         {
           "id": "ship_deck",
           "zone": "cove",
-          "length_ticks": 200
+          "length_ticks": 239
         },
         {
           "id": "greenskin_approach",
           "zone": "cove",
-          "length_ticks": 60,
+          "length_ticks": 65,
           "encounters": false,
           "node": {
             "boss": "pack:dm.greenskin"
@@ -209,7 +209,7 @@
         {
           "id": "vancleef_approach",
           "zone": "cove",
-          "length_ticks": 60,
+          "length_ticks": 32,
           "encounters": false,
           "node": {
             "boss": "pack:dm.vancleef"
@@ -218,7 +218,7 @@
         {
           "id": "cookies_galley",
           "zone": "cove",
-          "length_ticks": 60,
+          "length_ticks": 497,
           "encounters": false,
           "node": {
             "boss": "pack:dm.cookie"
@@ -227,7 +227,7 @@
         {
           "id": "exit",
           "zone": "cove",
-          "length_ticks": 30,
+          "length_ticks": 15,
           "encounters": false,
           "node": "exit"
         }

@@ -328,14 +328,18 @@ asset-export out="data/client":
 
 # Each dungeon's walk from the client's geometry, with arenas, and a report of each segment's yards and
 # length_ticks at one run speed (ADR-0047 D4-D6): tools/path-author/README.md. Needs the client, so it
-# is in neither `just check` nor `just ci`. `out` is where each <dungeon>/path.json goes; task 4.7.2
-# points it at content/base/dungeons.
-path-author out="target/path-author":
+# is in neither `just check` nor `just ci`. `out` is where each <dungeon>/path.json goes, the game's
+# own files by default.
+path-author out="content/base/dungeons":
     cargo run -q --release -p path-author -- --data "${IDLE_DATA:-{{client_data}}}" --content content/base --out {{out}} --reports tools/path-author/reports
 
 # The same, writing nothing: fails if any file it would write differs, byte for byte.
-path-author-check out="target/path-author":
+path-author-check out="content/base/dungeons":
     cargo run -q --release -p path-author -- --data "${IDLE_DATA:-{{client_data}}}" --content content/base --out {{out}} --reports tools/path-author/reports --check
+
+# Each dungeon's boss-order survey (spec 13 Q3), writing nothing.
+path-author-orders:
+    cargo run -q --release -p path-author -- --data "${IDLE_DATA:-{{client_data}}}" --content content/base --out target/path-author --reports tools/path-author/reports --orders
 
 # What the browser builds weigh, in bytes: the stub's page is spec 10 §3.12's baseline.
 size:

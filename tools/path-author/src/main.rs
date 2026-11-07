@@ -3,13 +3,14 @@
 //! Writes `<out>/<dungeon>/path.json` and `<reports>/<dungeon>.md` for every dungeon in
 //! `tools/path-author/dungeons.json`, or the one named. `--check` writes nothing and fails if a file
 //! would change, which is how `just path-author-check` proves a run reproduces itself byte for byte.
+//! `--orders` writes nothing and prints each dungeon's boss-order survey (spec 13 Q3).
 
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use benilla_formats::{Chain, load_map_catalog};
 
-use path_author::{Config, dungeon, generate, plan, read_spawns};
+use path_author::{Config, dungeon, generate, plan, read_spawns, survey_orders};
 
 struct Args {
     data: PathBuf,
@@ -19,16 +20,21 @@ struct Args {
     reports: PathBuf,
     only: Option<String>,
     check: bool,
+    orders: bool,
 }
 
 fn parse_args() -> Result<Args> {
     let mut args = std::env::args().skip(1);
     let (mut data, mut content, mut out, mut reports, mut only) = (None, None, None, None, None);
     let mut config = PathBuf::from("tools/path-author/dungeons.json");
-    let mut check = false;
+    let (mut check, mut orders) = (false, false);
     while let Some(flag) = args.next() {
         if flag == "--check" {
             check = true;
+            continue;
+        }
+        if flag == "--orders" {
+            orders = true;
             continue;
         }
         let value = args
@@ -52,6 +58,7 @@ fn parse_args() -> Result<Args> {
         reports: reports.context("--reports: where each <dungeon>.md goes")?,
         only,
         check,
+        orders,
     })
 }
 
@@ -96,6 +103,10 @@ fn main() -> Result<()> {
             .directory(def.interior.map_id)
             .with_context(|| format!("the client has no map {}", def.interior.map_id))?
             .to_owned();
+        if args.orders {
+            print!("{}", survey_orders(&mut chain, &dir, &plan, &spawns)?);
+            continue;
+        }
         let out = generate(
             &mut chain,
             &dir,

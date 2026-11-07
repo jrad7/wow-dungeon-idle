@@ -15,7 +15,7 @@ fn data() -> PathBuf {
 }
 
 // [TEST-081] Each dungeon generates twice to the same bytes, its walk reads with one span per segment,
-// and its report is the one committed.
+// and its report and the game's `path.json` are the ones committed.
 #[test]
 #[ignore = "owner: needs a 1.12.1 client's Data folder in IDLE_DATA"]
 fn every_dungeon_reproduces_its_committed_report() {
@@ -45,6 +45,15 @@ fn every_dungeon_reproduces_its_committed_report() {
         .unwrap();
         assert_eq!(
             a.report, committed,
+            "{}: run `just path-author`",
+            entry.dungeon
+        );
+        let game = std::fs::read_to_string(
+            root.join(format!("content/base/dungeons/{}/path.json", entry.dungeon)),
+        )
+        .unwrap();
+        assert_eq!(
+            a.path_json, game,
             "{}: run `just path-author`",
             entry.dungeon
         );

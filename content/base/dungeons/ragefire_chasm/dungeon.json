@@ -110,23 +110,23 @@
         {
           "id": "entrance",
           "zone": "entry",
-          "length_ticks": 150,
+          "length_ticks": 171,
           "encounters": false
         },
         {
           "id": "trogg_caves",
           "zone": "troggs",
-          "length_ticks": 200
+          "length_ticks": 250
         },
         {
           "id": "lava_bridge",
           "zone": "troggs",
-          "length_ticks": 140
+          "length_ticks": 147
         },
         {
           "id": "oggleflint_approach",
           "zone": "troggs",
-          "length_ticks": 60,
+          "length_ticks": 59,
           "encounters": false,
           "node": {
             "boss": "pack:rfc.oggleflint"
@@ -135,17 +135,17 @@
         {
           "id": "earthborer_tunnels",
           "zone": "troggs",
-          "length_ticks": 200
+          "length_ticks": 451
         },
         {
           "id": "lava_platform",
           "zone": "cultists",
-          "length_ticks": 120
+          "length_ticks": 273
         },
         {
           "id": "taragaman_approach",
           "zone": "cultists",
-          "length_ticks": 60,
+          "length_ticks": 119,
           "encounters": false,
           "node": {
             "boss": "pack:rfc.taragaman"
@@ -154,7 +154,7 @@
         {
           "id": "searing_blade_camp",
           "zone": "cultists",
-          "length_ticks": 220,
+          "length_ticks": 123,
           "node": {
             "event": null
           }
@@ -162,12 +162,12 @@
         {
           "id": "lower_cave",
           "zone": "cultists",
-          "length_ticks": 160
+          "length_ticks": 77
         },
         {
           "id": "jergosh_approach",
           "zone": "cultists",
-          "length_ticks": 60,
+          "length_ticks": 31,
           "encounters": false,
           "node": {
             "boss": "pack:rfc.jergosh"
@@ -176,12 +176,12 @@
         {
           "id": "lava_flow",
           "zone": "cultists",
-          "length_ticks": 160
+          "length_ticks": 174
         },
         {
           "id": "bazzalan_approach",
           "zone": "cultists",
-          "length_ticks": 90,
+          "length_ticks": 122,
           "encounters": false,
           "node": {
             "boss": "pack:rfc.bazzalan"
@@ -190,7 +190,7 @@
         {
           "id": "exit",
           "zone": "cultists",
-          "length_ticks": 30,
+          "length_ticks": 15,
           "encounters": false,
           "node": "exit"
         }

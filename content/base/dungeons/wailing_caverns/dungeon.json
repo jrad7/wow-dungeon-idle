@@ -140,18 +140,18 @@
         {
           "id": "entrance",
           "zone": "entry",
-          "length_ticks": 150,
+          "length_ticks": 155,
           "encounters": false
         },
         {
           "id": "winding_tunnels",
           "zone": "caverns",
-          "length_ticks": 150
+          "length_ticks": 128
         },
         {
           "id": "anacondra_approach",
           "zone": "caverns",
-          "length_ticks": 80,
+          "length_ticks": 77,
           "encounters": false,
           "node": {
             "boss": "pack:wc.anacondra"
@@ -160,12 +160,12 @@
         {
           "id": "deviate_pools",
           "zone": "pools",
-          "length_ticks": 150
+          "length_ticks": 204
         },
         {
           "id": "kresh_approach",
           "zone": "pools",
-          "length_ticks": 70,
+          "length_ticks": 83,
           "encounters": false,
           "node": {
             "boss": "pack:wc.kresh"
@@ -174,12 +174,12 @@
         {
           "id": "cobrahn_den",
           "zone": "caverns",
-          "length_ticks": 150
+          "length_ticks": 570
         },
         {
           "id": "cobrahn_approach",
           "zone": "caverns",
-          "length_ticks": 60,
+          "length_ticks": 270,
           "encounters": false,
           "node": {
             "boss": "pack:wc.cobrahn"
@@ -188,7 +188,7 @@
         {
           "id": "druid_grove",
           "zone": "druids",
-          "length_ticks": 150,
+          "length_ticks": 1532,
           "node": {
             "event": null
           }
@@ -196,7 +196,7 @@
         {
           "id": "pythas_approach",
           "zone": "druids",
-          "length_ticks": 80,
+          "length_ticks": 793,
           "encounters": false,
           "node": {
             "boss": "pack:wc.pythas"
@@ -205,12 +205,12 @@
         {
           "id": "skum_tunnel",
           "zone": "pools",
-          "length_ticks": 150
+          "length_ticks": 341
         },
         {
           "id": "skum_approach",
           "zone": "pools",
-          "length_ticks": 60,
+          "length_ticks": 135,
           "encounters": false,
           "node": {
             "boss": "pack:wc.skum"
@@ -219,12 +219,12 @@
         {
           "id": "serpentis_platform",
           "zone": "druids",
-          "length_ticks": 150
+          "length_ticks": 513
         },
         {
           "id": "serpentis_approach",
           "zone": "druids",
-          "length_ticks": 60,
+          "length_ticks": 233,
           "encounters": false,
           "node": {
             "boss": "pack:wc.serpentis"
@@ -233,7 +233,7 @@
         {
           "id": "verdan_approach",
           "zone": "druids",
-          "length_ticks": 90,
+          "length_ticks": 86,
           "encounters": false,
           "node": {
             "boss": "pack:wc.verdan"
@@ -242,13 +242,13 @@
         {
           "id": "dreamers_rock_approach",
           "zone": "nightmare",
-          "length_ticks": 150,
+          "length_ticks": 1680,
           "encounters": false
         },
         {
           "id": "dreamers_rock",
           "zone": "nightmare",
-          "length_ticks": 60,
+          "length_ticks": 772,
           "encounters": false,
           "node": {
             "boss": "pack:wc.mutanus"
@@ -257,7 +257,7 @@
         {
           "id": "exit",
           "zone": "nightmare",
-          "length_ticks": 30,
+          "length_ticks": 10,
           "encounters": false,
           "node": "exit"
         }
