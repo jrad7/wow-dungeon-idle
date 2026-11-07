@@ -89,7 +89,7 @@ it logs should already be in `files.txt`:
 ```bash
 just web-build
 just asset-record                  # leave it running; serves target/web
-# open http://localhost:8766/index.html?script=check&check=1800 and let it reach `check: ... ok`
+# open http://127.0.0.1:8766/index.html?script=check&check=1800 and let it reach `check: ... ok`
 comm -23 <(grep -v '^#' target/recorded-files.txt | sort) <(grep -v '^#' tools/asset-manifest/files.txt | sort)
 ```
 

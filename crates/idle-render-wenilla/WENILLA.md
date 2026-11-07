@@ -434,6 +434,48 @@ So the cold boot went from 4.4.3's 36.9 s to 46.2 s, and only later visits, whic
 about 14 s. It would pay only with the reader-side cache 4.4.3 recommended (a carry in
 `benilla-formats/src/web.rs` and a pin move), or on a host that sends cache headers. Neither was done in
 4.7.3; whether to make the carry, or to drop the fetch and keep only the list, is the owner's call.
+The owner chose the carry: task 4.7.4, below.
+
+## The preload read from memory (task 4.7.4)
+
+`web/boot.js` fetches `preload.txt`'s 182 files (18.3 MiB) eight at a time under the bar on **every**
+visit and keeps each body in `globalThis.__idlePreload` under the reader's index key. The fork's wasm
+`Chain::read` takes a name's bytes out of that map before it would send its synchronous request
+(`benilla_formats::web::take_preloaded`, pin `d455b2d8`), and `contains` answers from it when the host
+has no `__index`. The once-per-list `localStorage` flag is gone, since the map lives only as long as the
+page. At scene-up the page logs what is still unread: 7 files, 328 KiB (the weather textures, a water
+texture and the engine's error cube, which these runs never drew), which stay in memory.
+
+**Checked in headless Chrome on Windows, 2026-11-07,** `?script=check&check=2400` (the Horde party, RFC,
+WC and the Deadmines), from `python3 -m http.server` on loopback, at 1280x720 as in 4.7.3:
+
+| Run | Result | Preload | Boot to the first screen | Longest frame as each walk begins (RFC, WC, DM) |
+|---|---|---|---|---|
+| `localhost`, new profile | `check: 0 fault(s), 0 asset(s) failed, exit success: ok`; 6131 responses, all 200 | 182 of 182 in 9.75 s | **18.9 s** | 5.32, 5.00, 6.57 s |
+| `localhost`, the same profile again | the same; 6117 responses, all 200 | 182 of 182 in 9.66 s (each answered 304: the preload's own revalidation) | **18.8 s** | 4.90, 7.48, 4.39 s |
+| `127.0.0.1`, the same profile (a new origin, so an empty HTTP cache) | the same; 6105 responses, all 200 | 182 of 182 in **267 ms** | **2.75 s** | none over 200 ms in any walk; the run's longest frame 1.09 s, in the hub |
+
+Against earlier boots on `localhost`: 4.4.3 cold 36.9 s and warm 13.9 s (at 1440p), 4.7.3 cold 46.2 s
+(with the preload fetched and then revalidated) and warm 14.1 s (preload skipped). The server's log,
+split by run, holds **one request for each of the 182 names, the preload's own, and none after it** in
+all three runs; in 4.7.3 each name was asked again by the reader.
+
+How to read them:
+
+- **The carry does what it should.** The reader sends no request for a preloaded name, and the
+  engine's share of a warm boot after the wasm starts fell from about 12.9 s (4.4.3) to 6.7 s.
+- **`localhost` was the slow part, not the reads.** Through `localhost`, Windows tries `::1` first and
+  falls back to `127.0.0.1`, which costs about 0.2 s for each new connection (`curl.exe`: 0.217 s
+  against 1.4 ms for the same file), and `python3 -m http.server` speaks HTTP/1.0 and closes each one.
+  So every request since 3.4.1 paid it: the preload's 9.7 s against 267 ms, and most of the walks'
+  long frames. From inside WSL the 182 files take 0.83 s one at a time and 0.15 s eight at once.
+- **Through `127.0.0.1`, §3.12's 5 s boot is met** (2.75 s, on a profile whose GPU cache was warm and
+  HTTP cache empty), and the walks' long frames, which 4.4.3 put at 2.4 to 3.1 s warm, are gone without
+  preloading a run's own reads. That Phase 5 candidate is not needed on this evidence. `just web` and
+  `just web-spike` now print `http://127.0.0.1:<port>/`. A real host keeps connections open and never
+  pays this; hand-off 3 (a headed Chrome or Edge) should open `127.0.0.1`.
+- **Not measured:** a new profile through `127.0.0.1` (the first-frame pipeline compiling 4.4.3 found
+  is in neither of the last two rows), and §3.12's 1440p case at this pin.
 
 ## Moving the pin
 

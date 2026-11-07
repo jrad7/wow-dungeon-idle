@@ -289,22 +289,24 @@ web-stub-build:
     @just _web-content {{stub_dist}}
     @just size
 
-# Build the game and serve it at http://localhost:<port>/ with no server but plain files ([PRES-090],
+# Build the game and serve it at http://127.0.0.1:<port>/ with no server but plain files ([PRES-090],
 # [ARCH-070]). Settings go in the query string over web/config.json: `?stub=1`, `?script=check`,
 # `?check=SECS`, `?seed=N` (crates/idle-app/README.md). Bound to loopback, as `web-spike`. Ctrl-C stops it.
+# Open 127.0.0.1, not localhost: Windows tries ::1 first, and as this server closes each connection,
+# every request then waits about 0.2 s (task 4.7.4, WENILLA.md).
 web port="8765": web-build
     @test -d data/client || (echo "no data/client: run just asset-export first" >&2; exit 1)
     @ln -sfn "$(realpath data/client)" {{app_dist}}/data
-    @echo "http://localhost:{{port}}/"
+    @echo "http://127.0.0.1:{{port}}/"
     python3 -m http.server {{port}} --bind 127.0.0.1 --directory {{app_dist}}
 
-# Build the spike and serve it at http://localhost:<port>/ with no server but plain files ([PRES-090]):
+# Build the spike and serve it at http://127.0.0.1:<port>/ with no server but plain files ([PRES-090]):
 # open it in Chrome or Edge, flags go in the query string. Bound to loopback, since on mirrored WSL
 # networking anything else puts the client's files on the LAN. Stop it with Ctrl-C.
 web-spike port="8765": web-spike-build
     @test -d data/client || (echo "no data/client: run just asset-export first" >&2; exit 1)
     @ln -sfn "$(realpath data/client)" {{web_dist}}/data
-    @echo "http://localhost:{{port}}/"
+    @echo "http://127.0.0.1:{{port}}/"
     python3 -m http.server {{port}} --bind 127.0.0.1 --directory {{web_dist}}
 
 # The client files the game can ask for, derived from content and the client's tables, with the

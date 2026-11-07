@@ -537,7 +537,7 @@ Bevy on WebGPU, and with `renderer-wenilla` the engine's reads from plain static
 ## In a browser
 
 ```
-just web                     # build target/web and serve it at http://localhost:8765/ (loopback only)
+just web                     # build target/web and serve it at http://127.0.0.1:8765/ (loopback only)
 just web-build               # only build it: idle-app on wenilla for wasm32, and the content pack
 just web-stub-build          # target/web-stub: the same with no engine, spec 10 §3.12's size baseline
 just size                    # what each built page weighs
