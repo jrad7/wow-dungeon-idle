@@ -1267,7 +1267,9 @@ fn a_run_abandoned_for_a_removed_dungeon_falls_back() {
     let mut game = crate::save::decode(pack, &bytes).expect("loads").game;
     assert_eq!(game.state.phase(), Phase::Finished);
 
-    let report = simulate(&mut game, SPAN, OfflineConfig::default());
+    // The fallback is Wailing Caverns, whose walk at 8 yards a second (task 4.7.2) fits twice
+    // only in a longer span.
+    let report = simulate(&mut game, 2 * SPAN, OfflineConfig::default());
     assert!(report.runs > 1, "{report:?}");
     let history = &game.state.guild.as_ref().unwrap().history;
     assert_eq!(history[before].dungeon.as_str(), DEADMINES);

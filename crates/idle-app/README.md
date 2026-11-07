@@ -473,7 +473,17 @@ Flags: `--content DIR` (`IDLE_CONTENT`), `--data DIR` (`IDLE_DATA`), `--saves DI
 (`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|perf|choices|save|resume|FILE`, `--ticker FILE`, `--check SECS`,
 `--shot DIR` with `--shot-every SECS` (the window as `DIR/shot-NNN.png`, every 30 s by default; Bevy's
 screenshot of its own surface, so nothing else on the screen; not with `--headless`), `--headless`,
-`--window WxH` (the native window's size, as `2560x1440`), `--extra-models N` (below).
+`--window WxH` (the native window's size, as `2560x1440`), `--extra-models N` (below), `--arenas DUNGEON`
+(below).
+
+**`--arenas DUNGEON`** (`src/arenas.rs`, task 4.7.2) runs no game: it loads the dungeon's interior
+(`deadmines`, a folder under `dungeons/`), and at each arena of its `path.json` stands eleven models on §3.6's
+places at their baked floor heights, as a fight does (`scene::combat::arena_places`), takes the fight's wide
+shot, and saves the window as `DIR/<dungeon>-NN-<segment>.png` under `--shot DIR` (`target/arenas` by
+default). It exits when the last is saved, with an error if any asset failed. The models are the
+dungeon's first pack's creature on the party's side and its last pack's on the enemy's. From WSL on the
+Windows build, give `--shot` a folder under Windows' `%TEMP%` and copy the files back: a `\\wsl` path
+was refused on 2026-11-03.
 
 **On wenilla** (task 4.4.1): `just dev --renderer wenilla` builds the engine in, under `--profile wenilla`,
 and on WSL draws on llvmpipe through WSLg. `just dev-win ...` is the same game as a Windows build started
@@ -483,6 +493,7 @@ a path given to it must be a Windows one (`wslpath -w`).
 ```
 just dev-win                                  # the game on the RTX 4080, until the window is closed
 just dev-win --script check --check 1800      # the gate: RFC, WC and Deadmines at 4x, then exits
+just dev-win --arenas deadmines --shot 'C:\Users\me\AppData\Local\Temp\arenas'   # every arena, shot
 ```
 
 **`--check SECS`** (`src/check.rs`) is the fault gate, as the spike's is. Every error a system returns,

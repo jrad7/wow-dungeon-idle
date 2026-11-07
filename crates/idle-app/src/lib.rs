@@ -36,6 +36,8 @@
 //! refuse a call to it. `tests/sim_fence.rs` refuses it in this crate's source, and [`Session`]
 //! keeps the `Game` private besides.
 
+#[cfg(not(target_arch = "wasm32"))]
+pub mod arenas;
 pub mod bank;
 pub mod boot;
 pub mod candidates;
@@ -155,6 +157,26 @@ pub fn build(mut config: AppConfig) -> App {
         app.set_error_handler(check::record_fault);
     }
     let (renderer, refused) = install_renderer(&mut app, &config);
+
+    // Task 4.7.2's tour of a dungeon's arenas, in the game's place.
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(dungeon) = &config.arenas {
+        let dir = config
+            .shot
+            .clone()
+            .unwrap_or_else(|| "target/arenas".into());
+        let content = config.content.clone().unwrap_or_default();
+        match arenas::Tour::new(&content, dungeon, dir) {
+            Ok(tour) => arenas::plugin(&mut app, renderer, tour),
+            Err(error) => {
+                eprintln!("--arenas: {error}");
+                app.add_systems(Update, |mut exit: MessageWriter<AppExit>| {
+                    exit.write(AppExit::error());
+                });
+            }
+        }
+        return app;
+    }
 
     let mut problem = refused;
     let script = match config.script.as_deref().map(Script::named) {

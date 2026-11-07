@@ -6,7 +6,7 @@ replaces it.
 
 Scene: 12 WMO placement(s), 28872 WMO faces, 784 doodads (168 with no collision hull), 18460 hull faces, 58254 terrain faces over 4 tile(s), 4482 water faces swum 1.0 yards under the surface; 887491 nav nodes.
 
-`length_ticks` at 8.0 yards a second is what task 4.7.2 writes into `dungeon.json` (ADR-0047 D6).
+`length_ticks` at 8.0 yards a second is what `dungeon.json` holds (ADR-0047 D6), so `yd/s now` reads about that; moving a shared stretch's cut moves its chords, so it drifts by a few ticks.
 
 | # | segment | zone | ends at | waypoints | yards | swum | length_ticks now | yd/s now | length_ticks at speed | arenas |
 |---|---|---|---|---|---|---|---|---|---|---|

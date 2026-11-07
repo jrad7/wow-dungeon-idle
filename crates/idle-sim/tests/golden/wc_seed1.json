@@ -1,6 +1,6 @@
 {
   "name": "wc_seed1",
-  "content_hash": "blake3:f6aad2e4e88f264b122ebfaa34f5a06b87a7a7340df5143818e97afcb4f27ecc",
+  "content_hash": "blake3:7b197d95f870b3758ea32ceb493ee7fbf54621edc68ca89e791a034ffe01e759",
   "seed": 1,
   "commands": [
     [
@@ -43,11 +43,11 @@
       }
     ],
     [
-      3499,
+      4007,
       "AcknowledgeSummary"
     ],
     [
-      3499,
+      4007,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,10 +59,10 @@
       }
     ]
   ],
-  "ticks": 7851,
+  "ticks": 17328,
   "expect": {
-    "event_hash": "blake3:a2b080fe8b298689bbe4bdc219d1ba588740f463bc34a320586c7bb1bdd26d3d",
-    "state_hash": "blake3:93044cf5671508f8b1d6125313c977e0cda4d1d47c58929528f70336713ce0f4",
+    "event_hash": "blake3:888084f0ed131a3e7fb2f6e309bf1d2dd1d34190f4f3c64b383c37061544e7fe",
+    "state_hash": "blake3:595453cb7b53fb78bbd9f978d321802e865df523b8be32e57eb6643d28baed79",
     "outcome": "cleared"
   }
 }

@@ -192,11 +192,12 @@ fn encounter_roll_obeys_min_max_and_cap() {
     assert_eq!(quiet, before, "no draw at max_steps: the fight is certain");
 }
 
-// Done (1.5.1): encounter rate statistics within the tuning band. ADR-0009:
-// with the shipped RFC layout and `tuning/run.json` the walk averages
-// ≈12.5 trash fights (11–15); 2000 seeded runs land in 12–13 on average,
-// and every run walks exactly its 1 650 segment ticks (plus one reward
-// tick per fight).
+// Done (1.5.1): encounter rate statistics within the tuning band. ADR-0009
+// set ≈12.5 trash fights (11–15) on the old 1 650 walk ticks; ADR-0047 D6
+// (task 4.7.2) set `length_ticks` from the real path at 8 yards a second,
+// 2 012 ticks, with the encounter roll unchanged, so the band follows:
+// 2000 seeded runs average about 16. Phase 5's balance pass revisits it.
+// Every run walks exactly its segment ticks (plus one reward tick per fight).
 #[test]
 fn rfc_trash_fight_rate_within_band() {
     let walk_ticks: u32 = db()
@@ -230,11 +231,11 @@ fn rfc_trash_fight_rate_within_band() {
     }
     let mean_x100 = total * 100 / runs;
     assert!(
-        (1200..=1300).contains(&mean_x100),
+        (1550..=1700).contains(&mean_x100),
         "mean {mean_x100}/100 trash fights per RFC run"
     );
     println!("RFC trash fights: mean {mean_x100}/100, range {lo}..={hi} over {runs} runs");
-    assert!(lo >= 8 && hi <= 17, "range {lo}..={hi}");
+    assert!(lo >= 11 && hi <= 21, "range {lo}..={hi}");
 }
 
 // [RUN-003] ADR-0009: every walk tick adds exactly 1 progress; in an
@@ -247,12 +248,13 @@ fn steps_reset_in_encounter_free_segments() {
     let t = &db.tuning().run;
     for seed in 0..50 {
         let mut game = started(seed, 15);
+        let entrance = rfc_segment_len(&game, 0);
         let mut last = 0;
-        for tick in 1..=150 {
+        for tick in 1..=entrance {
             game.tick();
             let run = game.state.run.as_ref().unwrap();
             assert_eq!(run.steps_since_fight, 0);
-            if tick < 150 {
+            if tick < entrance {
                 assert_eq!(run.progress_ticks, last + 1);
                 last = run.progress_ticks;
             }
@@ -361,10 +363,11 @@ fn packs_follow_the_zone_and_segments_are_announced() {
 fn boss_node_always_fights_its_pack() {
     let mut game = started(5, 15);
     game.drain_events();
+    let len = rfc_segment_len(&game, 3); // oggleflint_approach
     {
         let run = game.state.run.as_mut().unwrap();
-        run.segment_index = 3; // oggleflint_approach, 60 ticks
-        run.progress_ticks = 59;
+        run.segment_index = 3;
+        run.progress_ticks = len - 1;
         run.steps_since_fight = 0;
     }
     game.tick();
@@ -409,6 +412,15 @@ fn boss_node_always_fights_its_pack() {
         }));
 }
 
+/// A Ragefire Chasm segment's `length_ticks`, from content (task 4.7.2 sets them from the path).
+fn rfc_segment_len(game: &Game, index: usize) -> u32 {
+    game.content
+        .by_id(&DungeonId::new(RFC).unwrap())
+        .unwrap()
+        .segments[index]
+        .length_ticks
+}
+
 /// Answers every pending choice as the policy would, through the
 /// resolver `ResolveChoice` uses (no tick passes; the test game has no
 /// guild, so the command itself is out of phase).
@@ -427,17 +439,18 @@ fn encounter_on_the_last_tick_reaches_the_node_after_the_fight() {
     let db = db();
     let t = &db.tuning().run;
     let mut game = started(5, 15);
+    let len = rfc_segment_len(&game, 7); // searing_blade_camp, event node
     {
         let run = game.state.run.as_mut().unwrap();
-        run.segment_index = 7; // searing_blade_camp, 220 ticks, event node
-        run.progress_ticks = 219;
+        run.segment_index = 7;
+        run.progress_ticks = len - 1;
         run.steps_since_fight = t.max_steps_between_fights - 1;
     }
     game.drain_events();
     game.tick();
     let run = game.state.run.as_ref().unwrap();
     assert_eq!(run.phase, RunPhase::InCombat);
-    assert_eq!((run.segment_index, run.progress_ticks), (7, 220));
+    assert_eq!((run.segment_index, run.progress_ticks), (7, len));
     assert!(
         !game
             .drain_events()

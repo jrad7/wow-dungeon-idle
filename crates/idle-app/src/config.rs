@@ -147,6 +147,9 @@ pub struct AppConfig {
     /// `--window WxH`: the native window's size in logical pixels, as spec 10 §3.12's 1440p asks
     /// (task 4.4.3). A page's canvas fits the page instead.
     pub window: Option<(u32, u32)>,
+    /// `--arenas DUNGEON`: no game, but a tour of that dungeon's arenas (`crate::arenas`, task 4.7.2),
+    /// each saved under `--shot DIR`.
+    pub arenas: Option<String>,
 }
 
 impl AppConfig {
@@ -183,6 +186,7 @@ impl AppConfig {
                     | "--shot-every"
                     | "--extra-models"
                     | "--window"
+                    | "--arenas"
             ) {
                 return Err(ConfigError::UnknownFlag(flag));
             }
@@ -210,6 +214,7 @@ impl AppConfig {
                 }
                 "--extra-models" => config.extra_models = extra_models(value)?,
                 "--window" => config.window = Some(window_size(value)?),
+                "--arenas" => config.arenas = Some(value),
                 _ => config.script = Some(value),
             }
         }
@@ -362,6 +367,20 @@ mod tests {
         assert_eq!(config.renderer, Some(RendererChoice::Stub));
         assert_eq!(config.content, Some(PathBuf::from("x")));
         assert_eq!(config.data, Some(PathBuf::from("data-env")));
+    }
+
+    // [PRES-043] Task 4.7.2's tour of a dungeon's arenas names the dungeon's folder.
+    #[test]
+    fn arenas_names_a_dungeon() {
+        let config =
+            AppConfig::from_args(args(&["--arenas", "deadmines"]), |_: &str| None).expect("parses");
+        assert_eq!(config.arenas.as_deref(), Some("deadmines"));
+        assert_eq!(
+            AppConfig::from_args(args(&[]), |_: &str| None)
+                .expect("parses")
+                .arenas,
+            None
+        );
     }
 
     // [PRES-100] Task 4.4.3's stand-ins, from either platform, with a count out of range refused.

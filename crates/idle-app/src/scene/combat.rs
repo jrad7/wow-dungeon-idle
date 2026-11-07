@@ -918,6 +918,34 @@ fn offset(origin: [f32; 3], yaw: f32, forward: f32, left: f32) -> [f32; 3] {
     ]
 }
 
+/// An arena's 11 places of §3.6's diagram, as [`staging`] fills them for a full party against six (two and
+/// three in the party's rows, three and three in the enemy's), each on its baked floor, and the wide shot
+/// over them: what `--arenas` stands its models on (`crate::arenas`, task 4.7.2).
+pub fn arena_places(arena: &ArenaOverride) -> (Vec<Pose>, CameraPose) {
+    let (origin, yaw) = (arena.origin, arena.facing);
+    let facing_party = (yaw + PI).rem_euclid(TAU);
+    let mut poses = Vec::new();
+    let mut row = |forward: f32, n: usize, centred_out: bool, facing: f32| {
+        for i in 0..n {
+            let left = if centred_out {
+                centre_out(i)
+            } else {
+                across(i, n)
+            };
+            poses.push(Pose {
+                pos: offset(origin, yaw, forward, left),
+                yaw: facing,
+            });
+        }
+    };
+    row(-ROW_OFFSET, 2, true, yaw);
+    row(-2.0 * ROW_OFFSET, 3, false, yaw);
+    row(ROW_OFFSET, 3, false, facing_party);
+    row(2.0 * ROW_OFFSET, 3, false, facing_party);
+    on_floor(&mut poses, arena);
+    (poses, wide_shot(origin, yaw))
+}
+
 /// §3.6's diagram: each unit's place, in `cast`'s order. Party rows go by role, the tank in the middle of
 /// the front; a row is otherwise centred and runs from the left.
 fn staging(

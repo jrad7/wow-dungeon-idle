@@ -320,30 +320,40 @@ mod tests {
         }
     }
 
-    // [PRES-030] Task 3.3.2's stand-in walks cover only their first segments, in order and
-    // touching, and end on the segment the scene stages at.
+    // [PRES-030] [PRES-043] Task 4.7.2's generated walks: one span for each of `dungeon.json`'s
+    // segments (RFC 13, WC 17), in order and touching, the last ending on the last waypoint, and
+    // every arena's floor baked.
     #[test]
-    fn the_stand_in_paths_read() {
-        for (json, id, stage) in [
+    fn the_generated_paths_read() {
+        for (json, id, segments) in [
             (
                 include_str!("../../../content/base/dungeons/ragefire_chasm/path.json"),
                 "path:ragefire_chasm",
-                3,
+                13u32,
             ),
             (
                 include_str!("../../../content/base/dungeons/wailing_caverns/path.json"),
                 "path:wailing_caverns",
-                2,
+                17,
             ),
         ] {
             let path = DungeonPath::parse(json).unwrap();
             assert_eq!(path.id, id);
+            assert_eq!(path.segments.len(), segments as usize, "{id}");
             assert_eq!(path.segments[0].from, 0);
             for pair in path.segments.windows(2) {
                 assert_eq!(pair[0].to, pair[1].from, "{id}");
             }
-            assert_eq!(path.segment_end(stage), Some(path.waypoints.len() - 1));
+            assert_eq!(
+                path.segment_end(segments - 1),
+                Some(path.waypoints.len() - 1)
+            );
             assert!(path.waypoints.iter().all(|point| point.yaw.is_finite()));
+            assert!(!path.arena_overrides.is_empty(), "{id}");
+            assert!(
+                path.arena_overrides.iter().all(|a| a.floor.is_some()),
+                "{id}"
+            );
         }
     }
 

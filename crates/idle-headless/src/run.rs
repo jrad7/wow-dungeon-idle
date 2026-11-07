@@ -249,8 +249,19 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
                 option: option.map_or(0, |i| u8::try_from(i).unwrap_or(0)),
                 payload: None,
             };
+            let answered = choice.id;
             record(&mut game, resolve)?;
-            // A tick follows every answer, so its events are hashed as a
+            // Another choice waiting at the same moment is answered before the
+            // tick, as a replay applies every command stamped with one tick
+            // before ticking; ticking between them would leave the script's
+            // `ticks` ahead of the game's clock.
+            if game
+                .pending_choice()
+                .is_some_and(|next| next.id != answered)
+            {
+                continue;
+            }
+            // A tick follows the answers, so their events are hashed as a
             // replay hashes them.
             t.step(&mut game, &mut out, quiet)?;
             continue;

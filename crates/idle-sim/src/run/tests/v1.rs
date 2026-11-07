@@ -96,14 +96,17 @@ fn play_boss(game: &mut Game, mut check: impl FnMut(&Unit, &crate::combat::unit:
     }
 }
 
-// [RUN-003] [RUN-004] Spec 13 §5.5 and §6.5: Wailing Caverns walks 7–9
-// trash fights per run and Deadmines 6–8, under spec 06 §3.3's encounter
+// [RUN-003] [RUN-004] Spec 13 §5.5 and §6.5 set Wailing Caverns at 7–9
+// trash fights per run and Deadmines at 6–8, under spec 06 §3.3's encounter
 // roll at the `tuning/run.json` values (ADR-0009's counter reset in
-// encounter-free segments). 2000 seeded walks each, every fight won on the
+// encounter-free segments). ADR-0047 D6 (task 4.7.2) set `length_ticks` from
+// the real paths at 8 yards a second with the roll unchanged, so the bands
+// follow the walks: WC about 37, Deadmines about 10 (RFC about 16). Phase 5's
+// balance pass revisits them. 2000 seeded walks each, every fight won on the
 // spot.
 #[test]
 fn v1_trash_fights_per_run_within_band() {
-    for (dungeon, band) in [(WC, 700..=900), (DM, 600..=800)] {
+    for (dungeon, band) in [(WC, 3500..=3800), (DM, 950..=1150)] {
         let runs = 2000u32;
         let mut total = 0;
         let (mut lo, mut hi) = (u32::MAX, 0);

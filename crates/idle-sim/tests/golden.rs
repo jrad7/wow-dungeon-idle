@@ -35,7 +35,7 @@ const GOLDENS: &[(&str, &str)] = &[
     ("rfc_seed87", include_str!("golden/rfc_seed87.json")),
     // RFC clear, then WC.
     ("wc_seed1", include_str!("golden/wc_seed1.json")),
-    ("wc_seed9", include_str!("golden/wc_seed9.json")),
+    ("wc_seed53", include_str!("golden/wc_seed53.json")),
     // RFC and WC clears, then DM.
     ("dm_seed2", include_str!("golden/dm_seed2.json")),
     ("dm_seed1", include_str!("golden/dm_seed1.json")),
@@ -69,7 +69,7 @@ const OUTCOMES: &[(&str, &str)] = &[
     ("rfc_seed6", "cleared"),
     ("rfc_seed87", "wiped"),
     ("wc_seed1", "cleared"),
-    ("wc_seed9", "wiped"),
+    ("wc_seed53", "wiped"),
     ("dm_seed2", "cleared"),
     ("dm_seed1", "wiped"),
     ("rfc_offline_seed6", "cleared"),
