@@ -320,7 +320,7 @@
     {
       "id": "ability:creature.naralexs_nightmare",
       "name": "Naralex's Nightmare",
-      "icon": "Spell_Shadow_Nightmare",
+      "icon": "Spell_Shadow_Possession",
       "school": "shadow",
       "cast_ticks": 20,
       "cooldown_ticks": 120,

@@ -138,7 +138,7 @@
       "id": "trait:steady",
       "name": "Steady",
       "flavor": "Every blow lands the same.",
-      "icon": "Spell_Nature_Stoneskin",
+      "icon": "Spell_Nature_StoneSkinTotem",
       "pool": "rare",
       "gen_weight": 50,
       "exclusive_group": "swing",

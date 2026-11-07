@@ -72,7 +72,7 @@
       "spec": "spec:paladin.protection",
       "tier": 25,
       "name": "Blessed Life",
-      "icon": "Spell_Holy_BlessedLife",
+      "icon": "Spell_Holy_Renew",
       "description": "Damage taken reduced by 5%.",
       "grant": {
         "aura": "aura:talent.paladin.blessed_life"
@@ -248,7 +248,7 @@
       "spec": "spec:paladin.retribution",
       "tier": 25,
       "name": "Crusader's Zeal",
-      "icon": "Spell_Holy_CrusaderStrike",
+      "icon": "Spell_Holy_HolySmite",
       "description": "Damage done increased by 5%.",
       "grant": {
         "aura": "aura:talent.paladin.crusaders_zeal"

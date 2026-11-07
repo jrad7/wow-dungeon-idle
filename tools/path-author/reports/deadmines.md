@@ -31,31 +31,31 @@ The walk drops off no ledge and takes no link.
 
 ## Arenas
 
-Each arena's places are §3.6's four rows by nine across, 3 yards either side of the middle; a narrow arena has only the middle 1.5 either side clear, all a row of three needs, and its outer places take the nearest clear height.
+Each arena's places are §3.6's four rows by nine across, 3 yards either side of the middle; a narrow arena has only the middle 1.5 either side clear, all a row of three needs, and its outer places take the nearest clear height. The wide shot is §3.6's camera, 16 yards behind and 7 up; `outside` means no clear lattice near had it in the room's open air, so the fight is framed from inside a wall or outside the building.
 
-| segment | origin | facing° | floor spread (yd) | front row to boss spawn (yd) | clear |
-|---|---|---|---|---|---|
-| rhahkzor_hall | [-192.37, -446.91, 54.40] | 274.4 | 1.10 | 3.5 | all |
-| mast_room | [-188.37, -482.41, 54.10] | 270.0 | 0.00 | — | all |
-| mast_room | [-188.37, -499.41, 53.20] | 225.0 | 1.10 | — | all |
-| mast_room | [-252.37, -482.41, 49.50] | 180.0 | 0.00 | — | all |
-| sneeds_workshop | [-289.37, -508.91, 49.90] | 250.0 | 1.10 | 1.6 | all |
-| goblin_foundry | [-290.37, -550.91, 49.50] | 270.0 | 0.00 | — | all |
-| goblin_foundry | [-292.87, -564.91, 49.10] | 270.0 | 0.90 | — | all |
-| goblin_foundry | [-273.37, -584.41, 50.50] | 45.0 | 1.20 | — | all |
-| goblin_foundry | [-253.37, -579.91, 51.20] | 0.0 | 0.00 | — | all |
-| gilnid_approach | [-179.37, -575.41, 19.40] | 71.6 | 0.70 | 2.1 | all |
-| cove_path | [-155.87, -579.91, 19.40] | 0.0 | 0.00 | — | all |
-| cove_path | [-127.87, -624.41, 13.10] | 270.0 | 0.80 | — | all |
-| cove_path | [-106.87, -657.41, 7.50] | 315.0 | 0.40 | — | all |
-| cove_path | [-103.87, -660.41, 7.50] | 315.0 | 0.00 | — | all |
-| cove_path | [-93.87, -702.41, 8.90] | 270.0 | 0.40 | — | all |
-| cove_path | [-50.87, -729.41, 9.30] | 0.0 | 0.50 | — | all |
-| smite_approach | [-23.87, -803.41, 19.50] | 125.5 | 0.60 | 4.6 | narrow |
-| ship_deck | [-97.37, -787.91, 17.10] | 200.0 | 0.20 | — | all |
-| ship_deck | [-86.37, -781.41, 26.70] | 250.0 | 0.90 | — | all |
-| ship_deck | [-87.87, -783.41, 26.70] | 225.0 | 0.90 | — | all |
-| ship_deck | [-66.87, -791.91, 39.70] | 0.0 | 0.70 | — | all |
-| greenskin_approach | [-66.37, -808.91, 41.10] | 158.2 | 1.20 | 0.4 | all |
-| vancleef_approach | [-76.87, -819.91, 40.10] | 180.0 | 1.00 | 7.5 | all |
-| cookies_galley | [-104.37, -847.91, 17.10] | 151.4 | 0.30 | 3.3 | all |
+| segment | origin | facing° | floor spread (yd) | front row to boss spawn (yd) | clear | wide shot |
+|---|---|---|---|---|---|---|
+| rhahkzor_hall | [-192.37, -446.91, 54.40] | 274.4 | 1.10 | 3.5 | all | in |
+| mast_room | [-188.37, -482.41, 54.10] | 270.0 | 0.00 | — | all | in |
+| mast_room | [-188.37, -499.41, 53.20] | 225.0 | 1.10 | — | all | in |
+| mast_room | [-252.37, -482.41, 49.50] | 180.0 | 0.00 | — | all | in |
+| sneeds_workshop | [-289.37, -508.91, 49.90] | 250.0 | 1.10 | 1.6 | all | in |
+| goblin_foundry | [-290.37, -549.91, 49.50] | 270.0 | 0.00 | — | all | in |
+| goblin_foundry | [-292.87, -564.91, 49.10] | 270.0 | 0.90 | — | all | in |
+| goblin_foundry | [-273.37, -584.41, 50.50] | 45.0 | 1.20 | — | all | in |
+| goblin_foundry | [-253.37, -579.91, 51.20] | 0.0 | 0.00 | — | all | in |
+| gilnid_approach | [-178.87, -574.91, 19.40] | 308.4 | 0.40 | 2.9 | all | in |
+| cove_path | [-155.87, -579.91, 19.40] | 0.0 | 0.00 | — | all | in |
+| cove_path | [-127.87, -624.41, 13.10] | 270.0 | 0.80 | — | all | in |
+| cove_path | [-106.87, -657.41, 7.50] | 315.0 | 0.40 | — | all | in |
+| cove_path | [-103.87, -660.41, 7.50] | 315.0 | 0.00 | — | all | in |
+| cove_path | [-93.87, -702.41, 8.90] | 270.0 | 0.40 | — | all | in |
+| cove_path | [-50.87, -729.41, 9.30] | 0.0 | 0.50 | — | all | in |
+| smite_approach | [-23.87, -803.41, 19.50] | 125.5 | 0.60 | 4.6 | narrow | in |
+| ship_deck | [-97.37, -787.91, 17.10] | 200.0 | 0.20 | — | all | in |
+| ship_deck | [-86.37, -781.41, 26.70] | 250.0 | 0.90 | — | all | in |
+| ship_deck | [-87.87, -783.41, 26.70] | 225.0 | 0.90 | — | all | in |
+| ship_deck | [-66.87, -791.91, 39.70] | 0.0 | 0.70 | — | all | in |
+| greenskin_approach | [-66.37, -808.91, 41.10] | 158.2 | 1.20 | 0.4 | all | in |
+| vancleef_approach | [-76.87, -819.91, 40.10] | 180.0 | 1.00 | 7.5 | all | in |
+| cookies_galley | [-104.37, -847.91, 17.10] | 151.4 | 0.30 | 3.3 | all | in |

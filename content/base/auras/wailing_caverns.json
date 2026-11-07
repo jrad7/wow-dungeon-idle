@@ -157,7 +157,7 @@
     {
       "id": "aura:creature.naralexs_nightmare",
       "name": "Naralex's Nightmare",
-      "icon": "Spell_Shadow_Nightmare",
+      "icon": "Spell_Shadow_Possession",
       "kind": "debuff",
       "school": "shadow",
       "scope": "combat",

@@ -81,7 +81,7 @@
     {
       "id": "boon:blood_pact_of_the_blade",
       "name": "Blood Pact of the Blade",
-      "icon": "Ability_Warrior_BloodFrenzy",
+      "icon": "Ability_Racial_BloodRage",
       "category": "cursed",
       "aura": "aura:boon.blood_pact_of_the_blade",
       "weight": 60,

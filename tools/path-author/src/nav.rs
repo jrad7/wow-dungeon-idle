@@ -415,6 +415,19 @@ impl Grid {
         self.dist[n as usize] >= self.erode
     }
 
+    /// Whether `p` is in the open air over some floor of its column, below the next solid above it:
+    /// inside the room rather than in a wall or outside the building, as a camera must be.
+    pub fn in_air(&self, p: V3) -> bool {
+        let Some(col) = self.col_at(p[0], p[1]) else {
+            return false;
+        };
+        let q = p[2] / self.params.quantum;
+        self.column_nodes(col).any(|n| {
+            let node = self.nodes[n as usize];
+            node.z as f32 <= q && q < node.ceil as f32
+        })
+    }
+
     /// Clearance to the nearest edge, yards.
     pub fn clearance(&self, n: NodeId) -> f32 {
         f32::from(self.dist[n as usize]) / 2.0 * self.params.cell

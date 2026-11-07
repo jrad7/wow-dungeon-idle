@@ -40,75 +40,75 @@ Every segment with fights has an arena.
 
 ## Arenas
 
-Each arena's places are §3.6's four rows by nine across, 3 yards either side of the middle; a narrow arena has only the middle 1.5 either side clear, all a row of three needs, and its outer places take the nearest clear height.
+Each arena's places are §3.6's four rows by nine across, 3 yards either side of the middle; a narrow arena has only the middle 1.5 either side clear, all a row of three needs, and its outer places take the nearest clear height. The wide shot is §3.6's camera, 16 yards behind and 7 up; `outside` means no clear lattice near had it in the room's open air, so the fight is framed from inside a wall or outside the building.
 
-| segment | origin | facing° | floor spread (yd) | front row to boss spawn (yd) | clear |
-|---|---|---|---|---|---|
-| winding_tunnels | [-75.75, 217.30, -93.80] | 335.0 | 0.60 | — | all |
-| winding_tunnels | [-68.75, 211.30, -93.40] | 295.0 | 0.50 | — | all |
-| winding_tunnels | [-43.75, 183.80, -96.30] | 270.0 | 0.00 | — | all |
-| anacondra_approach | [-65.75, 125.80, -90.00] | 236.3 | 1.20 | 0.6 | all |
-| deviate_pools | [-64.25, 128.30, -90.20] | 45.0 | 1.10 | — | all |
-| deviate_pools | [-33.25, 174.80, -96.30] | 90.0 | 0.10 | — | all |
-| deviate_pools | [-28.75, 200.80, -97.30] | 45.0 | 2.70 | — | all |
-| deviate_pools | [-19.75, 236.80, -104.40] | 90.0 | 1.30 | — | all |
-| kresh_approach | [-62.75, 318.80, -106.70] | 141.6 | 0.40 | 1.6 | all |
-| cobrahn_den | [-64.75, 319.30, -106.60] | 135.0 | 0.50 | — | all |
-| cobrahn_den | [-70.75, 374.80, -105.10] | 110.0 | 0.30 | — | all |
-| cobrahn_den | [-55.75, 424.80, -105.80] | 90.0 | 0.50 | — | all |
-| cobrahn_den | [14.75, 470.80, -88.40] | 340.0 | 1.30 | — | all |
-| cobrahn_den | [26.75, 455.80, -86.40] | 295.0 | 2.00 | — | all |
-| cobrahn_den | [-5.75, 419.30, -65.70] | 270.0 | 2.40 | — | all |
-| cobrahn_den | [-10.75, 400.30, -59.90] | 0.0 | 0.60 | — | all |
-| cobrahn_den | [18.25, 401.30, -59.70] | 0.0 | 0.70 | — | all |
-| cobrahn_den | [56.75, 441.80, -64.80] | 90.0 | 0.60 | — | all |
-| cobrahn_den | [37.75, 471.80, -66.20] | 135.0 | 0.80 | — | all |
-| cobrahn_approach | [-147.25, 416.30, -72.70] | 186.6 | 0.10 | 1.9 | all |
-| druid_grove | [-119.75, 428.80, -72.70] | 90.0 | 0.10 | — | all |
-| druid_grove | [-117.75, 434.80, -72.70] | 45.0 | 0.10 | — | all |
-| druid_grove | [-63.75, 484.30, -59.80] | 90.0 | 2.50 | — | all |
-| druid_grove | [-30.75, 487.80, -53.60] | 340.0 | 0.70 | — | all |
-| druid_grove | [-8.75, 492.30, -56.20] | 45.0 | 1.60 | — | all |
-| druid_grove | [38.25, 471.30, -66.20] | 315.0 | 0.80 | — | all |
-| druid_grove | [56.75, 441.30, -64.80] | 270.0 | 0.50 | — | all |
-| druid_grove | [15.75, 400.80, -59.60] | 180.0 | 0.70 | — | all |
-| druid_grove | [-10.25, 399.80, -59.90] | 180.0 | 0.50 | — | all |
-| druid_grove | [-6.25, 418.80, -65.60] | 90.0 | 2.10 | — | all |
-| druid_grove | [26.75, 458.30, -86.40] | 115.0 | 1.60 | — | all |
-| druid_grove | [-50.75, 431.30, -105.80] | 225.0 | 0.50 | — | all |
-| druid_grove | [-55.25, 424.30, -105.80] | 270.0 | 0.50 | — | all |
-| druid_grove | [-69.75, 375.30, -105.10] | 270.0 | 0.30 | — | all |
-| druid_grove | [-72.75, 343.30, -106.10] | 270.0 | 0.00 | — | all |
-| druid_grove | [-21.75, 273.30, -106.40] | 290.0 | 1.20 | — | all |
-| druid_grove | [-19.75, 241.30, -104.40] | 290.0 | 1.60 | — | all |
-| druid_grove | [-21.75, 180.30, -104.10] | 270.0 | 1.60 | — | all |
-| druid_grove | [-21.75, 136.30, -106.10] | 270.0 | 0.00 | — | all |
-| druid_grove | [-34.75, 119.30, -106.10] | 225.0 | 0.00 | — | all |
-| druid_grove | [-97.75, 66.80, -106.10] | 160.0 | 0.30 | — | all |
-| druid_grove | [-103.75, 66.80, -106.30] | 180.0 | 0.60 | — | all |
-| druid_grove | [-167.75, 50.80, -105.60] | 225.0 | 0.40 | — | all |
-| druid_grove | [-204.25, 23.80, -105.50] | 225.0 | 0.10 | — | all |
-| druid_grove | [-250.25, 9.80, -106.70] | 180.0 | 0.00 | — | all |
-| druid_grove | [-255.25, 9.80, -106.70] | 180.0 | 0.00 | — | all |
-| druid_grove | [-300.25, 13.80, -106.00] | 135.0 | 0.70 | — | all |
-| pythas_approach | [27.75, -232.20, -79.60] | 245.0 | 2.60 | 12.0 | all |
-| skum_tunnel | [-46.75, -232.70, -68.00] | 160.0 | 1.80 | — | all |
-| skum_tunnel | [-55.75, -226.70, -68.00] | 135.0 | 0.70 | — | all |
-| skum_tunnel | [-90.75, -206.70, -69.00] | 115.0 | 0.90 | — | all |
-| skum_tunnel | [-150.75, -220.70, -71.00] | 290.0 | 1.70 | — | all |
-| skum_tunnel | [-155.75, -225.70, -71.60] | 245.0 | 1.10 | — | all |
-| skum_tunnel | [-187.25, -244.20, -69.70] | 245.0 | 2.00 | — | all |
-| skum_approach | [-282.25, -311.20, -69.20] | 215.5 | 0.90 | 1.3 | all |
-| serpentis_platform | [-281.25, -309.20, -69.00] | 25.0 | 1.20 | — | all |
-| serpentis_platform | [-264.75, -273.20, -65.10] | 90.0 | 1.60 | — | all |
-| serpentis_platform | [-268.25, -213.20, -64.10] | 45.0 | 0.50 | — | all |
-| serpentis_platform | [-285.25, -167.20, -63.00] | 90.0 | 0.90 | — | all |
-| serpentis_platform | [-296.75, -149.20, -60.80] | 135.0 | 1.00 | — | all |
-| serpentis_platform | [-315.25, -102.20, -64.50] | 90.0 | 1.50 | — | all |
-| serpentis_platform | [-316.25, -70.20, -64.10] | 110.0 | 1.30 | — | all |
-| serpentis_platform | [-294.75, -20.20, -60.00] | 70.0 | 0.80 | — | all |
-| serpentis_platform | [-281.75, 8.30, -62.70] | 110.0 | 1.80 | — | all |
-| serpentis_platform | [-271.75, 27.30, -59.60] | 90.0 | 2.10 | — | all |
-| serpentis_approach | [-123.75, -12.70, -28.40] | 331.3 | 0.00 | 10.6 | all |
-| verdan_approach | [-82.75, 29.80, -31.00] | 68.2 | 0.00 | 0.3 | all |
-| dreamers_rock | [111.25, 239.30, -96.00] | 297.1 | 0.40 | 4.2 | all |
+| segment | origin | facing° | floor spread (yd) | front row to boss spawn (yd) | clear | wide shot |
+|---|---|---|---|---|---|---|
+| winding_tunnels | [-75.75, 217.30, -93.80] | 335.0 | 0.60 | — | all | in |
+| winding_tunnels | [-68.75, 211.30, -93.40] | 295.0 | 0.50 | — | all | in |
+| winding_tunnels | [-43.75, 183.80, -96.30] | 270.0 | 0.00 | — | all | in |
+| anacondra_approach | [-65.75, 125.80, -90.00] | 236.3 | 1.20 | 0.6 | all | in |
+| deviate_pools | [-64.25, 128.30, -90.20] | 45.0 | 1.10 | — | all | in |
+| deviate_pools | [-33.25, 174.80, -96.30] | 90.0 | 0.10 | — | all | in |
+| deviate_pools | [-28.75, 200.80, -97.30] | 45.0 | 2.70 | — | all | in |
+| deviate_pools | [-19.75, 236.80, -104.40] | 90.0 | 1.30 | — | all | in |
+| kresh_approach | [-62.75, 318.80, -106.70] | 141.6 | 0.40 | 1.6 | all | in |
+| cobrahn_den | [-64.75, 319.30, -106.60] | 135.0 | 0.50 | — | all | in |
+| cobrahn_den | [-70.75, 374.80, -105.10] | 110.0 | 0.30 | — | all | in |
+| cobrahn_den | [-55.75, 424.80, -105.80] | 90.0 | 0.50 | — | all | in |
+| cobrahn_den | [14.75, 470.80, -88.40] | 340.0 | 1.30 | — | all | in |
+| cobrahn_den | [26.75, 455.80, -86.40] | 295.0 | 2.00 | — | all | in |
+| cobrahn_den | [-6.75, 418.30, -65.50] | 295.0 | 2.10 | — | all | in |
+| cobrahn_den | [-10.75, 400.30, -59.90] | 0.0 | 0.60 | — | all | in |
+| cobrahn_den | [18.25, 401.30, -59.70] | 0.0 | 0.70 | — | all | in |
+| cobrahn_den | [57.75, 435.80, -64.80] | 135.0 | 0.70 | — | all | in |
+| cobrahn_den | [37.75, 471.80, -66.20] | 135.0 | 0.80 | — | all | in |
+| cobrahn_approach | [-147.25, 416.30, -72.70] | 186.6 | 0.10 | 1.9 | all | in |
+| druid_grove | [-119.75, 428.80, -72.70] | 90.0 | 0.10 | — | all | in |
+| druid_grove | [-117.75, 434.80, -72.70] | 45.0 | 0.10 | — | all | in |
+| druid_grove | [-85.75, 466.80, -68.70] | 65.0 | 2.90 | — | all | in |
+| druid_grove | [-29.75, 487.80, -53.60] | 70.0 | 0.70 | — | all | in |
+| druid_grove | [-8.75, 492.30, -56.20] | 45.0 | 1.60 | — | all | in |
+| druid_grove | [55.25, 454.30, -65.10] | 270.0 | 1.40 | — | all | in |
+| druid_grove | [56.75, 441.30, -64.80] | 270.0 | 0.50 | — | all | in |
+| druid_grove | [15.75, 400.80, -59.60] | 180.0 | 0.70 | — | all | outside |
+| druid_grove | [-11.25, 399.80, -59.90] | 180.0 | 0.30 | — | all | in |
+| druid_grove | [-6.25, 418.80, -65.60] | 90.0 | 2.10 | — | all | in |
+| druid_grove | [26.75, 458.30, -86.40] | 115.0 | 1.60 | — | all | in |
+| druid_grove | [-50.75, 431.30, -105.80] | 225.0 | 0.50 | — | all | in |
+| druid_grove | [-55.75, 423.30, -105.80] | 270.0 | 0.50 | — | all | in |
+| druid_grove | [-69.75, 375.30, -105.10] | 270.0 | 0.30 | — | all | in |
+| druid_grove | [-72.75, 343.30, -106.10] | 270.0 | 0.00 | — | all | in |
+| druid_grove | [-21.75, 266.30, -105.40] | 250.0 | 2.40 | — | all | in |
+| druid_grove | [-19.75, 241.30, -104.40] | 290.0 | 1.60 | — | all | in |
+| druid_grove | [-21.75, 180.30, -104.10] | 270.0 | 1.60 | — | all | in |
+| druid_grove | [-21.75, 136.30, -106.10] | 270.0 | 0.00 | — | all | in |
+| druid_grove | [-34.75, 119.30, -106.10] | 225.0 | 0.00 | — | all | in |
+| druid_grove | [-97.75, 66.80, -106.10] | 160.0 | 0.30 | — | all | in |
+| druid_grove | [-103.75, 66.80, -106.30] | 180.0 | 0.60 | — | all | in |
+| druid_grove | [-167.75, 50.80, -105.60] | 225.0 | 0.40 | — | all | in |
+| druid_grove | [-204.25, 23.80, -105.50] | 225.0 | 0.10 | — | all | in |
+| druid_grove | [-250.25, 9.80, -106.70] | 180.0 | 0.00 | — | all | in |
+| druid_grove | [-255.25, 9.80, -106.70] | 180.0 | 0.00 | — | all | in |
+| druid_grove | [-300.25, 13.80, -106.00] | 135.0 | 0.70 | — | all | in |
+| pythas_approach | [27.75, -232.20, -79.60] | 245.0 | 2.60 | 12.0 | all | outside |
+| skum_tunnel | [-46.75, -232.70, -68.00] | 160.0 | 1.80 | — | all | in |
+| skum_tunnel | [-55.75, -226.70, -68.00] | 135.0 | 0.70 | — | all | in |
+| skum_tunnel | [-90.75, -206.70, -69.00] | 115.0 | 0.90 | — | all | in |
+| skum_tunnel | [-150.75, -220.70, -71.00] | 290.0 | 1.70 | — | all | in |
+| skum_tunnel | [-155.75, -225.70, -71.60] | 245.0 | 1.10 | — | all | in |
+| skum_tunnel | [-187.25, -244.20, -69.70] | 245.0 | 2.00 | — | all | in |
+| skum_approach | [-282.25, -311.20, -69.20] | 215.5 | 0.90 | 1.3 | all | in |
+| serpentis_platform | [-281.25, -309.20, -69.00] | 25.0 | 1.20 | — | all | in |
+| serpentis_platform | [-264.75, -273.20, -65.10] | 90.0 | 1.60 | — | all | in |
+| serpentis_platform | [-268.25, -213.20, -64.10] | 45.0 | 0.50 | — | all | in |
+| serpentis_platform | [-285.25, -167.20, -63.00] | 90.0 | 0.90 | — | all | in |
+| serpentis_platform | [-296.75, -149.20, -60.80] | 135.0 | 1.00 | — | all | in |
+| serpentis_platform | [-314.75, -103.20, -64.40] | 115.0 | 1.10 | — | all | in |
+| serpentis_platform | [-316.25, -70.20, -64.10] | 110.0 | 1.30 | — | all | in |
+| serpentis_platform | [-294.75, -20.20, -60.00] | 70.0 | 0.80 | — | all | in |
+| serpentis_platform | [-281.75, 8.30, -62.70] | 110.0 | 1.80 | — | all | in |
+| serpentis_platform | [-271.75, 27.30, -59.60] | 90.0 | 2.10 | — | all | in |
+| serpentis_approach | [-123.75, -12.70, -28.40] | 331.3 | 0.00 | 10.6 | all | in |
+| verdan_approach | [-82.75, 29.80, -31.00] | 68.2 | 0.00 | 0.3 | all | in |
+| dreamers_rock | [111.25, 239.30, -96.00] | 297.1 | 0.40 | 4.2 | all | in |

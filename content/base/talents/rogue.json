@@ -50,7 +50,7 @@
       "spec": "spec:rogue.combat",
       "tier": 20,
       "name": "Weapon Expertise",
-      "icon": "Ability_Rogue_SinisterCalling",
+      "icon": "Ability_BackStab",
       "description": "Melee critical strike chance increased by 4%.",
       "grant": {
         "aura": "aura:talent.rogue.weapon_expertise"
@@ -72,7 +72,7 @@
       "spec": "spec:rogue.combat",
       "tier": 25,
       "name": "Surprise Attacks",
-      "icon": "Ability_Rogue_SurpriseAttack",
+      "icon": "Ability_Rogue_Ambush",
       "description": "Physical damage done increased by 8%.",
       "grant": {
         "aura": "aura:talent.rogue.surprise_attacks"

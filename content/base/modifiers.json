@@ -21,7 +21,7 @@
     {
       "id": "modifier:tyrannical",
       "name": "Tyrannical",
-      "icon": "Achievement_Boss_Archaedas",
+      "icon": "INV_Misc_Head_Dwarf_01",
       "on_enemies": "aura:modifier.tyrannical",
       "enemies": "bosses",
       "reward_mult_bp": 11500,

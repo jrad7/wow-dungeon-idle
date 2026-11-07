@@ -171,7 +171,7 @@
       "spec": "spec:druid.restoration",
       "tier": 25,
       "name": "Natural Perfection",
-      "icon": "Ability_Druid_NaturalPerfection",
+      "icon": "Spell_Nature_HealingTouch",
       "description": "Damage taken reduced by 3%.",
       "grant": {
         "aura": "aura:talent.druid.natural_perfection"
@@ -248,7 +248,7 @@
       "spec": "spec:druid.balance",
       "tier": 25,
       "name": "Balance of Power",
-      "icon": "Ability_Druid_BalanceofPower",
+      "icon": "Spell_Nature_StarFall",
       "description": "Spell critical strike chance increased by 4%.",
       "grant": {
         "aura": "aura:talent.druid.balance_of_power"
@@ -259,7 +259,7 @@
       "spec": "spec:druid.balance",
       "tier": 25,
       "name": "Wrath of Cenarius",
-      "icon": "Ability_Druid_TwilightsWrath",
+      "icon": "Spell_Nature_AbolishMagic",
       "description": "Spell power increased by 8%.",
       "grant": {
         "aura": "aura:talent.druid.wrath_of_cenarius"

@@ -60,7 +60,16 @@ pub struct Arena {
     /// Only the places §3.6's rows of up to three use (within [`CORE_YARDS`] of the middle) are clear;
     /// the outer ones took their row's nearest clear height.
     pub narrow: bool,
+    /// The fight's wide shot stands outside the room (in a wall, or outside the building): no clear
+    /// lattice nearby had a camera inside.
+    pub camera_out: bool,
 }
+
+/// Spec 10 §3.6's wide shot, as `idle-app` frames it: this far behind the arena's origin and this far up.
+pub const WIDE_BACK: f32 = 16.0;
+pub const WIDE_UP: f32 = 7.0;
+/// What a wide shot outside the room costs a lattice's score, against yards of floor spread and distance.
+const CAMERA_OUT_PENALTY: f32 = 40.0;
 
 /// The half-width of the places v1's rows use: no pack puts more than three in a row, at 1.5 apart.
 pub const CORE_YARDS: f32 = 1.5;
@@ -334,7 +343,7 @@ fn heading(from: V3, to: V3) -> f32 {
     (to[1] - from[1]).atan2(to[0] - from[0])
 }
 
-/// The lattice at `origin` facing `yaw`: every slot on open floor within reach of the origin's, each
+/// The lattice at `origin` facing `yaw`: every slot on open dry floor within reach of the origin's, each
 /// joined to the origin by a straight walk. With `t.core`, only the places within that many yards of
 /// the middle must be, and an outer place that is not takes its row's nearest clear height. Returns the
 /// floor heights, a score (lower better) and whether any outer place was not clear.
@@ -344,7 +353,11 @@ fn lattice(
     origin: NodeId,
     yaw: f32,
     t: Tuning,
-) -> Option<([[f32; 9]; 4], f32, bool)> {
+) -> Option<([[f32; 9]; 4], f32, bool, bool)> {
+    // Nobody fights swimming: water is floor to the walk, never to an arena.
+    if grid.wet(origin) {
+        return None;
+    }
     let o = grid.pos(origin);
     let (s, c) = yaw.sin_cos();
     let mut floor = [[0.0f32; 9]; 4];
@@ -354,9 +367,9 @@ fn lattice(
         let mut clear = [None; 9];
         for (li, l) in SLOT_LEFT.iter().enumerate() {
             let p = [o[0] + f * c - l * s, o[1] + f * s + l * c, o[2]];
-            let found = grid
-                .floor_near(p, t.slot_reach)
-                .filter(|&n| reach[n as usize] && grid.walkable_line(origin, n, t.slot_reach));
+            let found = grid.floor_near(p, t.slot_reach).filter(|&n| {
+                reach[n as usize] && !grid.wet(n) && grid.walkable_line(origin, n, t.slot_reach)
+            });
             match found {
                 Some(n) => clear[li] = Some(grid.pos(n)[2]),
                 None if t.core.is_some_and(|w| l.abs() > w) => narrow = true,
@@ -377,8 +390,17 @@ fn lattice(
             score += (z - o[2]).abs();
         }
     }
-    // Prefer room around it: clearance counts against the score.
-    Some((floor, score - 0.2 * grid.clearance(origin).min(6.0), narrow))
+    // Prefer room around it: clearance counts against the score. A wide shot from inside a wall or from
+    // outside the building shows nothing of the room, so it counts heavily, but never rules a lattice out.
+    let camera = [o[0] - WIDE_BACK * c, o[1] - WIDE_BACK * s, o[2] + WIDE_UP];
+    let camera_out = !grid.in_air(camera);
+    let penalty = if camera_out { CAMERA_OUT_PENALTY } else { 0.0 };
+    Some((
+        floor,
+        score - 0.2 * grid.clearance(origin).min(6.0) + penalty,
+        narrow,
+        camera_out,
+    ))
 }
 
 const FACINGS_DEG: [f32; 7] = [0.0, 20.0, -20.0, 45.0, -45.0, 70.0, -70.0];
@@ -416,7 +438,7 @@ fn boss_arena(
         let toward = heading(o, spawn);
         for d in FACINGS_DEG {
             let yaw = toward + d.to_radians();
-            let Some((floor, score, narrow)) = lattice(grid, reach, n, yaw, t) else {
+            let Some((floor, score, narrow, camera_out)) = lattice(grid, reach, n, yaw, t) else {
                 continue;
             };
             let front = [o[0] + 3.0 * yaw.cos(), o[1] + 3.0 * yaw.sin(), o[2]];
@@ -432,6 +454,7 @@ fn boss_arena(
                         floor,
                         from_spawn: Some(off),
                         narrow,
+                        camera_out,
                     },
                 ));
             }
@@ -481,7 +504,8 @@ fn boss_arena_around(
             let toward = heading(o, spawn);
             for d in FACINGS_DEG {
                 let yaw = toward + d.to_radians();
-                let Some((floor, score, narrow)) = lattice(grid, reach, n, yaw, t) else {
+                let Some((floor, score, narrow, camera_out)) = lattice(grid, reach, n, yaw, t)
+                else {
                     continue;
                 };
                 let front = [o[0] + 3.0 * yaw.cos(), o[1] + 3.0 * yaw.sin(), o[2]];
@@ -497,6 +521,7 @@ fn boss_arena_around(
                             floor,
                             from_spawn: Some(off),
                             narrow,
+                            camera_out,
                         },
                     ));
                 }
@@ -539,7 +564,7 @@ fn trash_arenas(grid: &Grid, reach: &[bool], piece: &[NodeId], i: usize, t: Tuni
         let along = heading(a, b);
         for d in FACINGS_DEG {
             let yaw = along + d.to_radians();
-            if let Some((floor, score, narrow)) = lattice(grid, reach, w[1], yaw, t) {
+            if let Some((floor, score, narrow, camera_out)) = lattice(grid, reach, w[1], yaw, t) {
                 let total = score + 0.05 * d.abs();
                 if best.as_ref().is_none_or(|b| total < b.0) {
                     best = Some((
@@ -551,6 +576,7 @@ fn trash_arenas(grid: &Grid, reach: &[bool], piece: &[NodeId], i: usize, t: Tuni
                             floor,
                             from_spawn: None,
                             narrow,
+                            camera_out,
                         },
                     ));
                 }

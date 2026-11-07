@@ -149,7 +149,7 @@
       "spec": "spec:warrior.fury",
       "tier": 20,
       "name": "Weapon Mastery",
-      "icon": "Ability_Warrior_WeaponMastery",
+      "icon": "Ability_MeleeDamage",
       "description": "Melee critical strike chance increased by 2%; Physical damage done increased by 2%.",
       "grant": {
         "aura": "aura:talent.warrior.weapon_mastery"

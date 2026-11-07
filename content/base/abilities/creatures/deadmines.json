@@ -134,7 +134,7 @@
     {
       "id": "ability:creature.pierce_armor",
       "name": "Pierce Armor",
-      "icon": "Spell_Shadow_Vampirism",
+      "icon": "Spell_Shadow_LifeDrain02",
       "school": "physical",
       "cooldown_ticks": 150,
       "targeting": {

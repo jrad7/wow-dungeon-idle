@@ -51,13 +51,17 @@ rather than exactly 8.
 5. **Arenas** (`author.rs`, `[PRES-043]`). A boss's origin is a few yards short of its node, facing
    it, so the enemy front row stands about where the boss spawned. A trash segment gets the best
    clear arena in each 45 yards of its walk. "Clear" is the whole lattice of §3.6's rows: 4 rows at
-   −6, −3, 3 and 6 yards by 9 places from 3 left to 3 right, each on open floor within 1.5 yards of
+   −6, −3, 3 and 6 yards by 9 places from 3 left to 3 right, each on open dry floor (never water) within 1.5 yards of
    the origin's height and joined to it by a straight walk. Each place's floor height is baked into
    `arena_overrides[].floor`. A boss with no clear lattice on its last 14 yards looks around its
    spawn instead, in turn: within 20 yards; there with places up to 3 yards above or below the
    origin (each stands on its baked floor anyway); there with only the middle 1.5 yards either side
    clear, which is all a row of three needs, and no v1 pack has a longer row (`narrow` in the
-   report, the outer places taking the nearest clear height); then within 40.
+   report, the outer places taking the nearest clear height); then within 40. Among clear
+   lattices, one whose wide shot (§3.6's camera, 16 yards behind the origin and 7 up) is not in
+   the room's open air scores 40 worse, so it is taken only when nothing near has a camera inside
+   (`outside` in the report). This tests a point, not the line to the party, so a camera that sees
+   out through a gap still passes.
 6. **Output** (`output.rs`). Fixed decimals and layout, so a run reproduces itself byte for byte.
 
 ## The boss order (`--orders`)

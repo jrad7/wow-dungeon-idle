@@ -22,7 +22,7 @@
     {
       "id": "aura:creature.pierce_armor",
       "name": "Pierce Armor",
-      "icon": "Spell_Shadow_Vampirism",
+      "icon": "Spell_Shadow_LifeDrain02",
       "kind": "debuff",
       "scope": "combat",
       "duration_ticks": 200,

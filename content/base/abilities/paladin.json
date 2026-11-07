@@ -512,7 +512,7 @@
     {
       "id": "ability:paladin.crusader_strike",
       "name": "Crusader Strike",
-      "icon": "Spell_Holy_CrusaderStrike",
+      "icon": "Spell_Holy_HolySmite",
       "school": "physical",
       "cost": {
         "resource": "mana",

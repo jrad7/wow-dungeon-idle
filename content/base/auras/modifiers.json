@@ -69,7 +69,7 @@
     {
       "id": "aura:modifier.tyrannical",
       "name": "Tyrannical",
-      "icon": "Achievement_Boss_Archaedas",
+      "icon": "INV_Misc_Head_Dwarf_01",
       "kind": "buff",
       "scope": "combat",
       "duration_ticks": 18000,

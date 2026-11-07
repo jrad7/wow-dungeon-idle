@@ -430,7 +430,7 @@
     {
       "id": "aura:talent.warrior.weapon_mastery",
       "name": "Weapon Mastery",
-      "icon": "Ability_Warrior_WeaponMastery",
+      "icon": "Ability_MeleeDamage",
       "kind": "hidden",
       "scope": "permanent",
       "modifiers": [
@@ -695,7 +695,7 @@
     {
       "id": "aura:talent.paladin.blessed_life",
       "name": "Blessed Life",
-      "icon": "Spell_Holy_BlessedLife",
+      "icon": "Spell_Holy_Renew",
       "kind": "hidden",
       "scope": "permanent",
       "modifiers": [
@@ -930,7 +930,7 @@
     {
       "id": "aura:talent.paladin.crusaders_zeal",
       "name": "Crusader's Zeal",
-      "icon": "Spell_Holy_CrusaderStrike",
+      "icon": "Spell_Holy_HolySmite",
       "kind": "hidden",
       "scope": "permanent",
       "modifiers": [
@@ -1404,7 +1404,7 @@
     {
       "id": "aura:talent.druid.natural_perfection",
       "name": "Natural Perfection",
-      "icon": "Ability_Druid_NaturalPerfection",
+      "icon": "Spell_Nature_HealingTouch",
       "kind": "hidden",
       "scope": "permanent",
       "modifiers": [
@@ -1518,7 +1518,7 @@
     {
       "id": "aura:talent.druid.balance_of_power",
       "name": "Balance of Power",
-      "icon": "Ability_Druid_BalanceofPower",
+      "icon": "Spell_Nature_StarFall",
       "kind": "hidden",
       "scope": "permanent",
       "modifiers": [
@@ -1533,7 +1533,7 @@
     {
       "id": "aura:talent.druid.wrath_of_cenarius",
       "name": "Wrath of Cenarius",
-      "icon": "Ability_Druid_TwilightsWrath",
+      "icon": "Spell_Nature_AbolishMagic",
       "kind": "hidden",
       "scope": "permanent",
       "modifiers": [
@@ -1608,7 +1608,7 @@
     {
       "id": "aura:talent.rogue.weapon_expertise",
       "name": "Weapon Expertise",
-      "icon": "Ability_Rogue_SinisterCalling",
+      "icon": "Ability_BackStab",
       "kind": "hidden",
       "scope": "permanent",
       "modifiers": [
@@ -1638,7 +1638,7 @@
     {
       "id": "aura:talent.rogue.surprise_attacks",
       "name": "Surprise Attacks",
-      "icon": "Ability_Rogue_SurpriseAttack",
+      "icon": "Ability_Rogue_Ambush",
       "kind": "hidden",
       "scope": "permanent",
       "modifiers": [

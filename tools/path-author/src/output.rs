@@ -222,20 +222,21 @@ pub fn report(
         }
         s.push('\n');
     }
-    s.push_str("## Arenas\n\nEach arena's places are §3.6's four rows by nine across, 3 yards either side of the middle; a narrow arena has only the middle 1.5 either side clear, all a row of three needs, and its outer places take the nearest clear height.\n\n| segment | origin | facing° | floor spread (yd) | front row to boss spawn (yd) | clear |\n|---|---|---|---|---|---|\n");
+    s.push_str("## Arenas\n\nEach arena's places are §3.6's four rows by nine across, 3 yards either side of the middle; a narrow arena has only the middle 1.5 either side clear, all a row of three needs, and its outer places take the nearest clear height. The wide shot is §3.6's camera, 16 yards behind and 7 up; `outside` means no clear lattice near had it in the room's open air, so the fight is framed from inside a wall or outside the building.\n\n| segment | origin | facing° | floor spread (yd) | front row to boss spawn (yd) | clear | wide shot |\n|---|---|---|---|---|---|---|\n");
     for a in &walk.arenas {
         let zs = a.floor.iter().flatten();
         let lo = zs.clone().fold(f32::MAX, |m, z| m.min(*z));
         let hi = zs.fold(f32::MIN, |m, z| m.max(*z));
         let _ = writeln!(
             s,
-            "| {} | {} | {} | {} | {} | {} |",
+            "| {} | {} | {} | {} | {} | {} | {} |",
             plan.segments[a.segment].id,
             vec3(a.origin),
             degrees(a.facing),
             num(hi - lo, 2),
             a.from_spawn.map_or_else(|| "—".to_owned(), |d| num(d, 1)),
-            if a.narrow { "narrow" } else { "all" }
+            if a.narrow { "narrow" } else { "all" },
+            if a.camera_out { "outside" } else { "in" }
         );
     }
     s
