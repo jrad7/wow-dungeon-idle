@@ -32,6 +32,10 @@ pub const FATAL: &str = include_str!("../scripts/fatal.json");
 /// `scripts/check.json`: a run of each v1 dungeon in turn, at 4x in real time, for `--check` on a real
 /// renderer (task 4.4.1). Each dungeon unlocks the next, so its seed is one where all three clear.
 pub const CHECK: &str = include_str!("../scripts/check.json");
+/// `scripts/varied.json`: `check`'s three runs with an Alliance hero, a female gnome mage with no dial at
+/// 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the browser check that
+/// the derived asset list covers what a run draws (task 4.7.3). Seed 1 clears all three.
+pub const VARIED: &str = include_str!("../scripts/varied.json");
 /// `scripts/perf.json`: Ragefire Chasm at 1x and again at 4x, in real time, for spec 10 §3.12's
 /// measurement (task 4.4.3). With `--check`, its phases read apart by speed.
 pub const PERF: &str = include_str!("../scripts/perf.json");
@@ -143,6 +147,7 @@ impl Script {
             "fatal" => FATAL.to_owned(),
             "check" => CHECK.to_owned(),
             "perf" => PERF.to_owned(),
+            "varied" => VARIED.to_owned(),
             "choices" => CHOICES.to_owned(),
             "save" => SAVE.to_owned(),
             "resume" => RESUME.to_owned(),
@@ -531,6 +536,7 @@ mod tests {
         assert!(Script::named("fatal").is_ok());
         assert!(Script::named("check").is_ok());
         assert!(Script::named("perf").is_ok());
+        assert!(Script::named("varied").is_ok());
         assert!(Script::named("choices").is_ok());
         assert!(Script::named("save").is_ok());
         assert!(Script::named("resume").is_ok());

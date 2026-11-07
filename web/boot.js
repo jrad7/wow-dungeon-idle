@@ -14,6 +14,13 @@ const CANVAS_ID = "idle";
 // How many of the game's last console lines a panic's overlay shows, as its diagnostics.
 const DIAGNOSTIC_LINES = 12;
 const MEBIBYTE = 1024 * 1024;
+// What the engine reads before any scene, as a JSON array of client names (`just asset-derive`'s
+// preload.txt, written beside the export's `__index`). Its files are read one at a time on the page's
+// thread, so a first run fetches them here first, many at once, under the bar.
+const PRELOAD = "./data/__preload";
+const PRELOAD_AT_ONCE = 8;
+// The list last preloaded, its whole text (a few KB), so a new export preloads again.
+const PRELOADED_KEY = "idle:preloaded";
 // config.json's fields, and the query keys they become.
 const CONFIG_KEYS = { dataRoot: "data", renderer: "renderer", contentRoot: "content" };
 // The spike says when its scene is up only by a console line: its first phase past Loading. It goes
@@ -205,6 +212,83 @@ async function fetchWasm() {
   return new Response(counted, { headers: { "Content-Type": "application/wasm" } });
 }
 
+/// A client name as the export serves it: lower case, real folders, each part encoded (the fork's
+/// `static-data` spelling, `benilla_formats::web::static_name`).
+function dataUrl(name) {
+  const parts = name.replace(/\\/g, "/").toLowerCase().split("/");
+  return "./data/" + parts.map(encodeURIComponent).join("/");
+}
+
+/// Whether this browser preloaded this list before: once per list, so a warm visit does not pay again.
+/// Storage that is missing or refuses reads as "not yet", and a refused write only means the next visit
+/// preloads again.
+function preloadedBefore(key) {
+  try {
+    return localStorage.getItem(PRELOADED_KEY) === key;
+  } catch {
+    return false;
+  }
+}
+
+function rememberPreloaded(key) {
+  try {
+    localStorage.setItem(PRELOADED_KEY, key);
+  } catch {}
+}
+
+/// The preload list's files into the browser's cache on a first visit, with the bar counting them. A
+/// page with no list (the stub, or an export from before it) goes straight on, and a file that fails is
+/// the engine's to report when it reads it.
+async function preload(settings) {
+  const query = new URLSearchParams(settings);
+  if (query.get("stub") === "1" || query.get("renderer") === "stub") {
+    return;
+  }
+  const response = await fetch(PRELOAD, { cache: "no-cache" });
+  if (!response.ok) {
+    log(`boot: no preload list (HTTP ${response.status})`);
+    return;
+  }
+  const listed = await response.text();
+  if (preloadedBefore(listed)) {
+    log("boot: preload skipped, done on an earlier visit");
+    return;
+  }
+  const names = JSON.parse(listed);
+  const started = performance.now();
+  bar.max = names.length;
+  let next = 0;
+  let done = 0;
+  let failed = 0;
+  async function worker() {
+    while (next < names.length) {
+      const name = names[next++];
+      try {
+        const file = await fetch(dataUrl(name));
+        if (file.ok) {
+          await file.arrayBuffer();
+        } else {
+          failed += 1;
+        }
+      } catch {
+        failed += 1;
+      }
+      done += 1;
+      bar.value = done;
+      statusLine.textContent = `Preparing game files ${done} of ${names.length}`;
+    }
+  }
+  await Promise.all(Array.from({ length: PRELOAD_AT_ONCE }, worker));
+  bar.removeAttribute("value");
+  log(
+    `boot: preloaded ${done - failed} of ${names.length} files in ` +
+      `${Math.round(performance.now() - started)} ms, ${failed} failed`,
+  );
+  if (failed === 0) {
+    rememberPreloaded(listed);
+  }
+}
+
 async function boot() {
   watchConsole();
   watchErrors();
@@ -222,6 +306,8 @@ async function boot() {
   const canvas = document.createElement("canvas");
   canvas.id = CANVAS_ID;
   document.body.prepend(canvas);
+
+  await preload(globalThis.idleConfig);
 
   setStatus("Downloading");
   const started = performance.now();

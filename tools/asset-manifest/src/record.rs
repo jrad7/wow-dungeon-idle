@@ -20,6 +20,10 @@ use benilla_formats::Chain;
 
 use crate::{INDEX_FILE, checked_name, parse_manifest, render_manifest};
 
+/// What a recording says it is: the names one browser session asked for, to set beside the derived
+/// list, never committed in its place (spec 01 §4.7).
+const RECORDED_HEADER: &str = "Client files a browser asked for while `just asset-record` served it.\nNames only, nothing from the client. Compare with files.txt; README.md says how.";
+
 /// Where a request's path leads.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Route {
@@ -96,7 +100,7 @@ impl Recording {
         let mut names = self.names.lock().unwrap_or_else(PoisonError::into_inner);
         if names.insert(name.to_owned()) {
             println!("asset-manifest: {} files, new: {name}", names.len());
-            fs::write(&self.manifest, render_manifest(&names))
+            fs::write(&self.manifest, render_manifest(RECORDED_HEADER, &names))
                 .with_context(|| format!("writing {}", self.manifest.display()))?;
         }
         Ok(())

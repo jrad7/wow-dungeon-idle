@@ -32,7 +32,7 @@ const ALLOWED_EDGES: &[(&str, &[&str])] = &[
         ],
     ),
     ("vmangos-export", &["idle-content"]),
-    ("asset-manifest", &[]),
+    ("asset-manifest", &["idle-content"]),
     // ADR-0047 D4: content for the segments and bosses, `path.json`'s own reader for its output.
     ("path-author", &["idle-content", "idle-render"]),
 ];

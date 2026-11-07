@@ -1,7 +1,9 @@
-//! The client files the browser build fetches: their committed list, and turning that list into a
-//! static `data/` export (spec 01 §4.7, `[ARCH-070]`, `[ARCH-002]`). `main.rs` is the command line and
-//! `record.rs` the server that finds the list. The README says how they fit together.
+//! The client files the browser build fetches: their list, derived from content (`derive.rs`), and
+//! turning that list into a static `data/` export (spec 01 §4.7, `[ARCH-070]`, `[ARCH-002]`). `main.rs`
+//! is the command line and `record.rs` a server that logs what a browser asks for, to check the
+//! derivation against. The README says how they fit together.
 
+pub mod derive;
 pub mod record;
 
 use std::collections::BTreeSet;
@@ -13,6 +15,9 @@ use benilla_formats::web::static_name;
 
 /// The file the engine reads for the name list (`Chain::index`).
 pub const INDEX_FILE: &str = "__index";
+/// The names the page fetches under its loader's bar before the game starts, the same JSON as the
+/// index (`web/boot.js`).
+pub const PRELOAD_FILE: &str = "__preload";
 
 /// The manifest's names, one a line in its one spelling; `#` starts a comment. A name that could
 /// leave the export's folder is refused, since `export` writes to it.
@@ -27,12 +32,14 @@ pub fn parse_manifest(text: &str) -> Result<BTreeSet<String>> {
     Ok(names)
 }
 
-/// The manifest's text: a header, then the names in order, so a re-record diffs cleanly.
-pub fn render_manifest(names: &BTreeSet<String>) -> String {
-    let mut text = String::from(
-        "# Client files the spike fetches in a browser. Names only, nothing from the client.\n\
-         # `just asset-record` adds to it; tools/asset-manifest/README.md says how.\n",
-    );
+/// The manifest's text: a header, then the names in order, so a regeneration diffs cleanly.
+pub fn render_manifest(header: &str, names: &BTreeSet<String>) -> String {
+    let mut text = String::new();
+    for line in header.lines() {
+        text.push_str("# ");
+        text.push_str(line);
+        text.push('\n');
+    }
     for name in names {
         text.push_str(name);
         text.push('\n');
@@ -47,7 +54,7 @@ pub fn checked_name(name: &str) -> Result<String> {
     let inside = path
         .components()
         .all(|part| matches!(part, Component::Normal(_)));
-    if spelled.is_empty() || !inside || spelled == INDEX_FILE {
+    if spelled.is_empty() || !inside || spelled == INDEX_FILE || spelled == PRELOAD_FILE {
         bail!("{name:?} is not a file under the data root");
     }
     Ok(spelled)
@@ -95,13 +102,18 @@ pub struct Exported {
     pub bytes: u64,
 }
 
-/// Writes each name's file under `out`, then the index. A name the client lacks fails the export
-/// rather than leaving a hole that shows up as a 404 in someone's browser.
+/// Writes each name's file under `out`, then the index and the preload list. A name the client lacks
+/// fails the export rather than leaving a hole that shows up as a 404 in someone's browser, and so
+/// does a preload name the export does not hold.
 pub fn export(
     chain: &benilla_formats::Chain,
     names: &BTreeSet<String>,
+    preload: &BTreeSet<String>,
     out: &Path,
 ) -> Result<Exported> {
+    if let Some(stray) = preload.difference(names).next() {
+        bail!("{stray}: in the preload list but not in the manifest");
+    }
     let mut bytes = 0;
     for name in names {
         let body = chain
@@ -111,6 +123,7 @@ pub fn export(
         write_under(out, name, &body)?;
     }
     write_under(out, INDEX_FILE, render_index(names).as_bytes())?;
+    write_under(out, PRELOAD_FILE, render_index(preload).as_bytes())?;
     Ok(Exported {
         files: names.len(),
         bytes,
@@ -132,7 +145,14 @@ mod tests {
     // [ARCH-002] A manifest is names, and export must not write outside its folder.
     #[test]
     fn a_name_cannot_leave_the_data_root() {
-        for bad in ["../secret", "world/../../x", "/etc/passwd", "__index", ""] {
+        for bad in [
+            "../secret",
+            "world/../../x",
+            "/etc/passwd",
+            "__index",
+            "__preload",
+            "",
+        ] {
             assert!(checked_name(bad).is_err(), "{bad:?}");
         }
         assert_eq!(checked_name(r"World\WMO\A.wmo").unwrap(), "world/wmo/a.wmo");
@@ -142,7 +162,9 @@ mod tests {
     fn a_manifest_reads_back_what_it_wrote() {
         let names = parse_manifest("# note\n\nWorld\\A.wmo\nworld/a.wmo\nb.m2\n").unwrap();
         assert_eq!(names.len(), 2);
-        assert_eq!(parse_manifest(&render_manifest(&names)).unwrap(), names);
+        let text = render_manifest("a header\nof two lines", &names);
+        assert!(text.starts_with("# a header\n# of two lines\n"));
+        assert_eq!(parse_manifest(&text).unwrap(), names);
     }
 
     // [ARCH-070] The index is what stops a static server seeing a request for a missing candidate.
@@ -158,7 +180,7 @@ mod tests {
     fn the_client_has_every_name_in_the_manifest() {
         let data = std::env::var_os("IDLE_DATA").expect("IDLE_DATA names the client's Data folder");
         let chain = benilla_formats::Chain::open(Path::new(&data)).unwrap();
-        let names = parse_manifest(include_str!("../spike-files.txt")).unwrap();
+        let names = parse_manifest(include_str!("../files.txt")).unwrap();
         assert!(!names.is_empty());
         let missing: Vec<&String> = names.iter().filter(|n| !chain.contains(n)).collect();
         assert!(missing.is_empty(), "{missing:?}");

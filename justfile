@@ -307,14 +307,23 @@ web-spike port="8765": web-spike-build
     @echo "http://localhost:{{port}}/"
     python3 -m http.server {{port}} --bind 127.0.0.1 --directory {{web_dist}}
 
-# The client files the browser build fetches, each with its size when the client is here
-# ([ARCH-070]): tools/asset-manifest/README.md.
+# The client files the game can ask for, derived from content and the client's tables, with the
+# preload list for the page's first-run bar (spec 01 §4.7, [ARCH-070], [PRES-091]):
+# tools/asset-manifest/README.md. Needs the client, so it is in neither `just check` nor `just ci`.
+asset-derive:
+    cargo run -q --release -p asset-manifest -- derive --data "${IDLE_DATA:-{{client_data}}}" --content content/base
+
+# The same, writing nothing: fails if files.txt or preload.txt is not what content derives.
+asset-derive-check:
+    cargo run -q --release -p asset-manifest -- derive --data "${IDLE_DATA:-{{client_data}}}" --content content/base --check
+
+# The derived list's files, each with its size in the client, and the total ([ARCH-070]).
 asset-manifest:
     cargo run -q --release -p asset-manifest -- list --data "${IDLE_DATA:-{{client_data}}}"
 
-# Add to that list from a browser's requests: run this, then open the page on each dungeon (the
-# game's, `just web-build`, or `just asset-record target/web-spike` for the spike's). Stop it with
-# Ctrl-C. The stop-gap until the list is derived from content (task 4.7.3).
+# Log what a browser asks for into target/recorded-files.txt, to set beside the derived list: run this,
+# then open the page (the game's, `just web-build`, or `just asset-record target/web-spike` for the
+# spike's). Stop it with Ctrl-C.
 asset-record page=app_dist:
     cargo run -q --release -p asset-manifest -- record --data "${IDLE_DATA:-{{client_data}}}" --page {{page}}
 

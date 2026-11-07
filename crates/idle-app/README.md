@@ -470,7 +470,7 @@ cargo test -p idle-app                # the same, plus what the scripts cannot s
 ```
 
 Flags: `--content DIR` (`IDLE_CONTENT`), `--data DIR` (`IDLE_DATA`), `--saves DIR`, `--renderer stub|wenilla`
-(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|perf|choices|save|resume|FILE`, `--ticker FILE`, `--check SECS`,
+(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|varied|perf|choices|save|resume|FILE`, `--ticker FILE`, `--check SECS`,
 `--shot DIR` with `--shot-every SECS` (the window as `DIR/shot-NNN.png`, every 30 s by default; Bevy's
 screenshot of its own surface, so nothing else on the screen; not with `--headless`), `--headless`,
 `--window WxH` (the native window's size, as `2560x1440`), `--extra-models N` (below), `--arenas DUNGEON`
@@ -519,6 +519,11 @@ back row, from the swirl to the fight's end: no v1 pack has more than 3 creature
 Caverns and the Deadmines in turn, answering every choice with its first option, on real time. Each
 dungeon unlocks the next, so seed 1 is one where all three clear; `tests/check.rs` runs it on the stub,
 fast-forwarded, and holds it to three summaries.
+
+**`--script varied`** (`scripts/varied.json`) is `check` with an Alliance hero, a female gnome mage with
+no dial at 0, so its bodies, gear and randoms differ from `check`'s Horde party. With `check`, it is
+the browser run that proves the derived asset list (task 4.7.3, `tools/asset-manifest/README.md`).
+Seed 1 clears all three here too.
 
 **Features:** `renderer-stub` is on by default and names what is always built, since the stub is also
 the fallback (`[ARCH-031]`, `[PRES-014]`). `renderer-wenilla` adds the engine, and `just check-wenilla`
