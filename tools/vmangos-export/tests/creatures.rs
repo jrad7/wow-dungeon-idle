@@ -181,10 +181,12 @@ fn with_kit(entry: i64, dungeon: &str, id: Option<&str>) -> Inputs {
     }
     kits["creatures"].as_array_mut().unwrap().push(kit);
 
-    // One folder per call: tests run in parallel and can ask for the same kit.
+    // One folder per call: tests run in parallel and can ask for the same kit. nextest runs each
+    // test in a process of its own, where the count starts again, so the process is in the name.
     static CALLS: AtomicU32 = AtomicU32::new(0);
     let call = CALLS.fetch_add(1, Ordering::Relaxed);
-    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("kits_{call}"));
+    let dir =
+        Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("kits_{}_{call}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join("creature_kits.json"), kits.to_string()).unwrap();
     for file in [
