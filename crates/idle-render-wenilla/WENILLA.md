@@ -13,9 +13,9 @@ repository outside this one, and it reads the client at run time.
 | Parent | [Arnesen/wenilla](https://github.com/Arnesen/wenilla), itself a fork of [samwhosung/benilla](https://github.com/samwhosung/benilla) |
 | Branch | `idle` |
 | Base revision | `ba8ab06dab11e3dc72e4ff0391dcff15211cf8de` (`Arnesen/wenilla` `main`, committed 2026-11-02) |
-| Current pin | `ee7598820910f89152be860438e16cff78a44f17` |
+| Current pin | `d455b2d8a15bf26d71aa8c7e1d225b873bc3df6c` (task 4.7.4) |
 | Local clone | `~/wow-dungeon-idle/wenilla`, with `idle` checked out |
-| Pushed | Yes, `idle` at the current pin, 2026-11-04. `Cargo.toml` and `deny.toml` name the GitHub source |
+| Pushed | **No.** `idle` was pushed at `ee759882` on 2026-11-04; `d455b2d8` (4.7.4) is local only, so `Cargo.toml` and `deny.toml` name the `file://` clone until the owner approves pushing it ("Moving the pin") |
 | Licence | `MIT OR Apache-2.0` (workspace `Cargo.toml`) |
 
 The base is the head of `main` on the day the fork was made, and the revision Phase 3's plan
@@ -58,8 +58,9 @@ the verdict (3.5.1) weighs it.
 | `benilla-units`' `composite.rs` and `CharacterDials`, with no line added outside the crate | Part of the crate | 3.2.5 | A player's body and skin. `composite.rs` is taken from `benilla-app`'s `entities/skin_composite.rs`, less its forced lane, guild emblems and distance sweep; the plan and the blits were already public in `benilla-formats` |
 | `benilla-units`' `gear.rs`, `seat.rs`, `fx.rs` and bare models in `body.rs` (450 lines net, tests included), with no line added outside the crate | Part of the crate | 3.2.6 | The armor and spell probes. Armor reached the skin through columns the crate already read; item models and effects both stand as one small seated body, with the engine's public anchors, emitters and ribbons |
 | `benilla_formats::web::data_path` and `static_name` behind a `static-data` feature (`web.rs`: 21 lines added; `Cargo.toml`: 3; a test file: 18 added, 1 changed; one call each changed in `chain.rs` and `benilla-assets/src/lib.rs`) | Upstream edit, additive and off by default | 3.4.2 | wenilla's web build asks its host for one encoded name in the caller's case, which a plain file server cannot answer. Turned on, a request names a real path in one spelling (`[ARCH-070]`) |
+| `benilla_formats::web::take_preloaded` and `is_preloaded` (`web.rs`: 42 lines added, 1 changed; `chain.rs`: 4 added, 2 changed, in `read` and `contains`) | Upstream edit, additive; wasm only, and inert without the page's map | 4.7.4 | The engine reads its startup files one at a time with a synchronous request on the page's only thread. Our page fetches them in parallel first into `globalThis.__idlePreload`, and the reader takes a name's bytes from there with no request (`[PRES-091]`, spec 10 §3.12) |
 
-**Total at the current pin, against the base (task 3.4.2):** 2191 lines added and 5 removed across 20 files. `crates/benilla-units` is 2101 of them, tests included, and `Cargo.lock` 11. Upstream's crates take the other 79 added and 5 removed, in 8 files, 3 of them new or test files: `set_data_dir`, and the static paths above. Nothing in `benilla-app`.
+**Total at the current pin, against the base (task 4.7.4):** 2240 lines added and 8 removed across 20 files (2191 and 5 at 3.4.2). `crates/benilla-units` is 2101 of them, tests included, and `Cargo.lock` 11. Upstream's crates take the other 128 added and 8 removed, in 8 files, 3 of them new or test files: `set_data_dir`, the static paths and the preload map above. Nothing in `benilla-app`.
 
 No game code goes in the fork, and `benilla-app` stays untouched.
 

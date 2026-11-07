@@ -56,11 +56,12 @@ own data) and two region textures with neither `_U` nor a gendered file.
 
 `preload.txt` is the startup family: what the engine reads before any scene, one file at a time on
 the page's thread. `web/boot.js` reads it from the export's `__preload` and fetches the files eight
-at a time under the loader's bar before the wasm starts, so a first run's network time is spent
-there. The engine still reads each file synchronously afterwards, and a server that sends no
-`Cache-Control` (as `python3 -m http.server`) answers each with a 304 rather than the cache alone;
-reading the preloaded bytes straight from memory needs the fork's reader to look first, a pin move
-left for the owner (task 4.7.3's note).
+at a time under the loader's bar before the wasm starts, on every visit, keeping each body in
+`globalThis.__idlePreload` under the reader's index key (lower case, `\` between folders). The fork's
+synchronous reader (`benilla_formats::web::take_preloaded`, task 4.7.4) takes a name's bytes out of
+that map before it would send a request, so the engine's startup reads cost no round trip and the
+page's copy is freed as they are read. A name the map lacks, or a file the preload failed to fetch,
+is requested as before.
 
 ## How static serving works
 

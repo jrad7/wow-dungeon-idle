@@ -15,12 +15,12 @@ const CANVAS_ID = "idle";
 const DIAGNOSTIC_LINES = 12;
 const MEBIBYTE = 1024 * 1024;
 // What the engine reads before any scene, as a JSON array of client names (`just asset-derive`'s
-// preload.txt, written beside the export's `__index`). Its files are read one at a time on the page's
-// thread, so a first run fetches them here first, many at once, under the bar.
+// preload.txt, written beside the export's `__index`). The engine reads its files one at a time on the
+// page's thread, so the page fetches them here first, many at once, under the bar, and leaves the bytes
+// in PRELOAD_MAP, where the fork's reader takes them with no request (`benilla_formats::web`).
 const PRELOAD = "./data/__preload";
 const PRELOAD_AT_ONCE = 8;
-// The list last preloaded, its whole text (a few KB), so a new export preloads again.
-const PRELOADED_KEY = "idle:preloaded";
+const PRELOAD_MAP = "__idlePreload";
 // config.json's fields, and the query keys they become.
 const CONFIG_KEYS = { dataRoot: "data", renderer: "renderer", contentRoot: "content" };
 // The spike says when its scene is up only by a console line: its first phase past Loading. It goes
@@ -70,6 +70,10 @@ function text(args) {
 function sceneUp() {
   if (!loader.hidden) {
     log(`boot: scene up at ${Math.round(performance.now())} ms`);
+    const unread = Object.keys(globalThis[PRELOAD_MAP] ?? {});
+    if (unread.length) {
+      log(`boot: ${unread.length} preloaded file(s) not read yet: ${unread.slice(0, 8).join(", ")}`);
+    }
     loader.hidden = true;
   }
 }
@@ -219,26 +223,14 @@ function dataUrl(name) {
   return "./data/" + parts.map(encodeURIComponent).join("/");
 }
 
-/// Whether this browser preloaded this list before: once per list, so a warm visit does not pay again.
-/// Storage that is missing or refuses reads as "not yet", and a refused write only means the next visit
-/// preloads again.
-function preloadedBefore(key) {
-  try {
-    return localStorage.getItem(PRELOADED_KEY) === key;
-  } catch {
-    return false;
-  }
+/// A client name as the fork's reader keys it (`Chain::index_key`): lower case, `\` between folders.
+function indexKey(name) {
+  return name.replace(/\//g, "\\").toLowerCase();
 }
 
-function rememberPreloaded(key) {
-  try {
-    localStorage.setItem(PRELOADED_KEY, key);
-  } catch {}
-}
-
-/// The preload list's files into the browser's cache on a first visit, with the bar counting them. A
-/// page with no list (the stub, or an export from before it) goes straight on, and a file that fails is
-/// the engine's to report when it reads it.
+/// The preload list's files into PRELOAD_MAP, with the bar counting them, on every visit: the map lives
+/// only as long as the page. A page with no list (the stub, or an export from before it) goes straight
+/// on, and a file that fails is left out, for the engine to request and report when it reads it.
 async function preload(settings) {
   const query = new URLSearchParams(settings);
   if (query.get("stub") === "1" || query.get("renderer") === "stub") {
@@ -249,12 +241,9 @@ async function preload(settings) {
     log(`boot: no preload list (HTTP ${response.status})`);
     return;
   }
-  const listed = await response.text();
-  if (preloadedBefore(listed)) {
-    log("boot: preload skipped, done on an earlier visit");
-    return;
-  }
-  const names = JSON.parse(listed);
+  const names = await response.json();
+  const preloaded = {};
+  globalThis[PRELOAD_MAP] = preloaded;
   const started = performance.now();
   bar.max = names.length;
   let next = 0;
@@ -266,7 +255,7 @@ async function preload(settings) {
       try {
         const file = await fetch(dataUrl(name));
         if (file.ok) {
-          await file.arrayBuffer();
+          preloaded[indexKey(name)] = await file.arrayBuffer();
         } else {
           failed += 1;
         }
@@ -284,9 +273,6 @@ async function preload(settings) {
     `boot: preloaded ${done - failed} of ${names.length} files in ` +
       `${Math.round(performance.now() - started)} ms, ${failed} failed`,
   );
-  if (failed === 0) {
-    rememberPreloaded(listed);
-  }
 }
 
 async function boot() {
