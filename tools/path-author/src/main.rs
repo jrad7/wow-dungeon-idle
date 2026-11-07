@@ -1,0 +1,124 @@
+//! `path-author --data DIR --content DIR --out DIR --reports DIR [--dungeon NAME] [--check]`
+//!
+//! Writes `<out>/<dungeon>/path.json` and `<reports>/<dungeon>.md` for every dungeon in
+//! `tools/path-author/dungeons.json`, or the one named. `--check` writes nothing and fails if a file
+//! would change, which is how `just path-author-check` proves a run reproduces itself byte for byte.
+
+use std::path::{Path, PathBuf};
+
+use anyhow::{Context, Result, bail};
+use benilla_formats::{Chain, load_map_catalog};
+
+use path_author::{Config, dungeon, generate, plan, read_spawns};
+
+struct Args {
+    data: PathBuf,
+    content: PathBuf,
+    config: PathBuf,
+    out: PathBuf,
+    reports: PathBuf,
+    only: Option<String>,
+    check: bool,
+}
+
+fn parse_args() -> Result<Args> {
+    let mut args = std::env::args().skip(1);
+    let (mut data, mut content, mut out, mut reports, mut only) = (None, None, None, None, None);
+    let mut config = PathBuf::from("tools/path-author/dungeons.json");
+    let mut check = false;
+    while let Some(flag) = args.next() {
+        if flag == "--check" {
+            check = true;
+            continue;
+        }
+        let value = args
+            .next()
+            .with_context(|| format!("{flag} needs a value"))?;
+        match flag.as_str() {
+            "--data" => data = Some(PathBuf::from(value)),
+            "--content" => content = Some(PathBuf::from(value)),
+            "--config" => config = PathBuf::from(value),
+            "--out" => out = Some(PathBuf::from(value)),
+            "--reports" => reports = Some(PathBuf::from(value)),
+            "--dungeon" => only = Some(value),
+            other => bail!("unknown flag {other}"),
+        }
+    }
+    Ok(Args {
+        data: data.context("--data: the client's Data folder")?,
+        content: content.context("--content: the content pack")?,
+        config,
+        out: out.context("--out: where each <dungeon>/path.json goes")?,
+        reports: reports.context("--reports: where each <dungeon>.md goes")?,
+        only,
+        check,
+    })
+}
+
+/// Write `text` to `path`, or with `check`, say whether it would change.
+fn put(path: &Path, text: &str, check: bool) -> Result<bool> {
+    if check {
+        let old = std::fs::read_to_string(path).unwrap_or_default();
+        return Ok(old == text);
+    }
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    std::fs::write(path, text).with_context(|| format!("writing {}", path.display()))?;
+    Ok(true)
+}
+
+fn main() -> Result<()> {
+    let args = parse_args()?;
+    let config = Config::read(&args.config)?;
+    let db = idle_content::load_dir(&args.content)
+        .map_err(|errors| anyhow::anyhow!("content does not load: {errors:?}"))?;
+    let mut chain =
+        Chain::open(&args.data).with_context(|| format!("opening {}", args.data.display()))?;
+    let maps = load_map_catalog(&mut chain)?;
+    let mut stale = Vec::new();
+    for entry in &config.dungeons {
+        if args
+            .only
+            .as_ref()
+            .is_some_and(|only| only != &entry.dungeon)
+        {
+            continue;
+        }
+        let def = dungeon(&db, &entry.dungeon)?;
+        let spawns = read_spawns(
+            &args
+                .content
+                .join(format!("generated/spawns/{}.json", entry.dungeon)),
+        )?;
+        let plan = plan(&db, def, entry, &spawns)?;
+        let dir = maps
+            .directory(def.interior.map_id)
+            .with_context(|| format!("the client has no map {}", def.interior.map_id))?
+            .to_owned();
+        let out = generate(
+            &mut chain,
+            &dir,
+            &def.name,
+            &plan,
+            &spawns,
+            config.run_speed_yards_per_second,
+        )?;
+        let path = args.out.join(&entry.dungeon).join("path.json");
+        let report = args.reports.join(format!("{}.md", entry.dungeon));
+        for (file, text) in [(&path, &out.path_json), (&report, &out.report)] {
+            if !put(file, text, args.check)? {
+                stale.push(file.display().to_string());
+            }
+        }
+        println!(
+            "{}: {}",
+            entry.dungeon,
+            if args.check { "checked" } else { "written" }
+        );
+    }
+    if !stale.is_empty() {
+        bail!("would change: {}", stale.join(", "));
+    }
+    Ok(())
+}

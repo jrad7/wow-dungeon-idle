@@ -15,7 +15,8 @@ renderer's stand-in for a missing icon (`[PRES-013]`).
   12 §3.8, ADR-0006, ADR-0046. Spec 10 §3.3 states this port's signatures.
 - **Depends on:** nothing, in the workspace or outside it, by default. The `path-json`
   feature adds `serde` and `serde_json` for `DungeonPath::parse`, which reads a
-  `dungeons/<d>/path.json` (spec 10 §4).
+  `dungeons/<d>/path.json` (spec 10 §4), arenas' baked floors included
+  (`ArenaOverride::floor_at`, `[PRES-043]`).
 - **Must not depend on:** Bevy (no Bevy types in signatures), wenilla/benilla,
   `idle-sim`. `dependency_rules.rs` enforces this, and `just wasm-sim` builds the
   crate for wasm.

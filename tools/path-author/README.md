@@ -1,0 +1,72 @@
+# path-author
+
+Generates each dungeon's `dungeons/<d>/path.json` from the client's geometry, with arenas for the
+fights and a report of each segment's yards and its `length_ticks` at one run speed. It places
+nothing by hand: the owner judges by watching and comments by waypoint number, and a nudge is a
+JSON edit (ADR-0047 D4).
+
+- **Specs:** 09 §7, 10 §3.5, §3.6, §4 (`[PRES-030]`, `[PRES-032]`, `[PRES-043]`), 01 §4.7
+  (`[ARCH-030]`), ADR-0047 D4–D6.
+- **Depends on:** `benilla-formats` for the client (`[ARCH-030]` allows `tools/`), `idle-content`
+  for the segments and boss packs, `idle-render` (`path-json`) to prove the output reads as the app
+  reads it. `dependency_rules.rs` holds the edges.
+- **Needs the client,** so it is in neither `just check` nor `just ci`. Its fixture tests build a
+  WMO byte by byte and need nothing (`just check-wenilla` runs them). The tests that read the real
+  client are owner-only and `#[ignore]`d (`[TEST-081]`).
+
+```
+just path-author [out]        # writes <out>/<dungeon>/path.json, default target/path-author,
+                              # and tools/path-author/reports/<dungeon>.md
+just path-author-check [out]  # writes nothing; fails if a file would change, byte for byte
+```
+
+Task 4.7.2 points `out` at `content/base/dungeons`. Changing `path.json` never moves
+`content_hash`: the loader returns early on `kind: path`, so no float reaches `idle-content`
+(`[CONTENT-011]`).
+
+## How it works
+
+1. **Scene** (`scene.rs`). The map's WDT gives one global WMO, or ADT tiles over the spawns' box.
+   Each WMO contributes every group's walking-collision faces (all but `DETAIL`, as the client
+   walks), the M2 collision hulls of doodad set 0 and its placement's set, and its water; each tile
+   its terrain (holes left out), doodads and water. Placements use wenilla's own transforms
+   (`math.rs`), taken out of Bevy space. Magma and slime are never walked.
+2. **Nav grid** (`nav.rs`), in the manner of Recast: triangles rasterize into solid spans in
+   0.5-yard columns; a walkable top with 2 yards of headroom is a node; nodes link within a 0.9-yard
+   step; a distance field erodes them by a 0.6-yard radius. Water is floor a yard under its surface,
+   and a floor under water is not walked. One-way drops join a ledge to a floor up to 8 yards below,
+   or 40 into water, where nothing else does.
+3. **Plan** (`lib.rs`). A boss segment ends at the spawn of its first pack's first creature with
+   one (nearest the walk so far, if several); `dungeons.json` may name a point for any segment, a
+   stand-in for a boss with no spawn, and off-mesh links. Segments between fixed ends share the
+   stretch in proportion to their `length_ticks`. The exit, with no point named, is a short leg on.
+4. **Walk** (`author.rs`). A* through each end, costlier near walls so it keeps to the middle of a
+   passage, then string-pulled into chords that a straight walk covers with feet within 0.6 yards
+   of the floor, as `[PRES-024]` lerps them. Each segment is its own span.
+5. **Arenas** (`author.rs`, `[PRES-043]`). A boss's origin is a few yards short of its node, facing
+   it, so the enemy front row stands about where the boss spawned. A trash segment gets the best
+   clear arena in each 45 yards of its walk. "Clear" is the whole lattice of §3.6's rows: 4 rows at
+   −6, −3, 3 and 6 yards by 9 places from 3 left to 3 right, each on open floor within 1.5 yards of
+   the origin's height and joined to it by a straight walk. Each place's floor height is baked into
+   `arena_overrides[].floor`.
+6. **Output** (`output.rs`). Fixed decimals and layout, so a run reproduces itself byte for byte.
+
+## `dungeons.json`
+
+| Field | Meaning |
+|---|---|
+| `run_speed_yards_per_second` | ADR-0047 D6's one speed, 8 to start; the report's last `length_ticks` column |
+| `dungeon` | the folder under `dungeons/` |
+| `entrance`, `entrance_source` | where a party zones in, from vmangos `areatrigger_teleport` |
+| `ends` | segment id → the point it ends at (any segment) |
+| `bosses` | boss segment id → a stand-in for a spawn the export has not got |
+| `links` | `[[from], [to]]` pairs walked both ways |
+| `notes` | where those came from |
+
+## The report
+
+`reports/<dungeon>.md` is committed: per segment, its span of waypoints, yards, yards swum,
+`length_ticks` now and the speed that gives, `length_ticks` at the run speed, and its arenas; then
+the segments with fights and no clear arena (they stage where the party is, as ADR-0047 accepts for a
+tunnel), every drop and link the walk takes, and each arena's floor spread and, for a boss, how far
+its front row stands from the spawn.

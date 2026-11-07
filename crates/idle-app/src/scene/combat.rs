@@ -504,8 +504,11 @@ impl FightScene {
         self.drop_fight(renderer);
         walk.suspend();
 
-        let (origin, yaw) = self.arena_for(walk);
-        let poses = staging(origin, yaw, cast, content);
+        let (origin, yaw, arena) = self.arena_for(walk);
+        let mut poses = staging(origin, yaw, cast, content);
+        if let Some(arena) = arena {
+            on_floor(&mut poses, arena);
+        }
         let mut bodies = BTreeMap::new();
         for ((unit, status), pose) in cast.iter().zip(poses) {
             let model = match unit.team {
@@ -583,14 +586,19 @@ impl FightScene {
             .collect()
     }
 
-    /// `[PRES-043]`: this segment's arena, or with none, as on a stand-in path, where the party is, facing
-    /// the way it was going.
-    fn arena_for(&self, walk: &WalkScene) -> ([f32; 3], f32) {
+    /// `[PRES-043]`: the arena of this segment nearest the party (a boss segment has one, at its node),
+    /// or with none, as on a stand-in path, where the party is, facing the way it was going.
+    fn arena_for(&self, walk: &WalkScene) -> ([f32; 3], f32, Option<&ArenaOverride>) {
         let segment = walk.segment_shown();
+        let (here, yaw) = walk.place_shown();
+        let flat = |p: [f32; 3]| (p[0] - here[0]).powi(2) + (p[1] - here[1]).powi(2);
         self.arenas
             .iter()
-            .find(|arena| Some(arena.segment) == segment)
-            .map_or_else(|| walk.place_shown(), |arena| (arena.origin, arena.facing))
+            .filter(|arena| Some(arena.segment) == segment)
+            .min_by(|a, b| flat(a.origin).total_cmp(&flat(b.origin)))
+            .map_or((here, yaw, None), |arena| {
+                (arena.origin, arena.facing, Some(arena))
+            })
     }
 
     /// Under the swirl: everyone to their marks, and the wide shot.
@@ -957,6 +965,17 @@ fn staging(
     poses
 }
 
+/// `[PRES-043]`: each place at the arena's baked floor height, found in the arena's own frame.
+fn on_floor(poses: &mut [Pose], arena: &ArenaOverride) {
+    let (sin, cos) = arena.facing.sin_cos();
+    for pose in poses {
+        let (dx, dy) = (pose.pos[0] - arena.origin[0], pose.pos[1] - arena.origin[1]);
+        let forward = dx * cos + dy * sin;
+        let left = -dx * sin + dy * cos;
+        pose.pos[2] = arena.floor_at(forward, left);
+    }
+}
+
 /// The middle first, then the right and the left by turns.
 fn centre_out(i: usize) -> f32 {
     let step = i.div_ceil(2) as f32 * ROW_SPACING;
@@ -1284,8 +1303,9 @@ mod tests {
             segment: 0,
             origin: [10.0, 20.0, 30.0],
             facing: PI / 2.0,
+            floor: None,
         };
-        let mut f = fixture(vec![arena]);
+        let mut f = fixture(vec![arena.clone()]);
         f.in_fight(1);
         near(f.pose(2).pos, [10.0, 17.0, 30.0]);
         near(f.pose(5).pos, [10.0, 23.0, 30.0]);
@@ -1306,6 +1326,32 @@ mod tests {
         let mut f = fixture(vec![other_segment]);
         f.in_fight(1);
         near(f.pose(2).pos, [97.0, 0.0, 5.0]);
+    }
+
+    // [PRES-043] Rows stand on the arena's baked floor, and of a segment's arenas the fight takes the one
+    // nearest the party.
+    #[test]
+    fn rows_stand_on_the_baked_floor_of_the_nearest_arena() {
+        let floor = idle_render::ArenaFloor {
+            forward: vec![-6.0, -3.0, 3.0, 6.0],
+            left: vec![1.5, 0.0, -1.5],
+            z: vec![vec![32.0; 3], vec![31.0; 3], vec![29.0; 3], vec![28.0; 3]],
+        };
+        let far = ArenaOverride {
+            segment: 0,
+            origin: [10.0, 20.0, 30.0],
+            facing: PI / 2.0,
+            floor: Some(floor.clone()),
+        };
+        let close = ArenaOverride {
+            origin: [90.0, 0.0, 30.0],
+            facing: 0.0,
+            ..far.clone()
+        };
+        let mut f = fixture(vec![far, close]);
+        f.in_fight(1);
+        near(f.pose(2).pos, [87.0, 0.0, 31.0]);
+        near(f.pose(5).pos, [93.0, 0.0, 29.0]);
     }
 
     // §3.5: the swirl hides the move. Nothing moves until it covers the screen, and it clears after.

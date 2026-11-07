@@ -33,6 +33,8 @@ const ALLOWED_EDGES: &[(&str, &[&str])] = &[
     ),
     ("vmangos-export", &["idle-content"]),
     ("asset-manifest", &[]),
+    // ADR-0047 D4: content for the segments and bosses, `path.json`'s own reader for its output.
+    ("path-author", &["idle-content", "idle-render"]),
 ];
 
 /// Crates that must stay pure Rust, and package-name prefixes they must not

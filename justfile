@@ -10,7 +10,7 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 sim_crates := "-p idle-content -p idle-sim"
 # `just check` stays free of the engine; `just check-wenilla` covers the adapter (Phase 3 D3).
-wenilla_free := "--workspace --exclude idle-render-wenilla --exclude asset-manifest"
+wenilla_free := "--workspace --exclude idle-render-wenilla --exclude asset-manifest --exclude path-author"
 wasm_target := "wasm32-unknown-unknown"
 web_dist := "target/web-spike"
 # The game's page (`just web-build`), and the same with no engine, the size baseline (`just web-stub-build`).
@@ -51,9 +51,9 @@ clippy:
 # gigabytes of target/). Not in `just check`; in `just ci`. Needs the system packages in
 # docs/DEVELOPMENT.md §10, and neither a GPU nor client data ([TEST-072]).
 check-wenilla:
-    cargo clippy -p idle-render-wenilla -p asset-manifest --all-targets -- -D warnings
+    cargo clippy -p idle-render-wenilla -p asset-manifest -p path-author --all-targets -- -D warnings
     cargo clippy -p idle-app --features renderer-wenilla --all-targets -- -D warnings
-    cargo test -p idle-render-wenilla -p benilla-units -p asset-manifest
+    cargo test -p idle-render-wenilla -p benilla-units -p asset-manifest -p path-author
     cargo test -p idle-app --features renderer-wenilla
     cargo test -p idle-render-wenilla --example spike
     cargo clippy --target {{wasm_target}} -p idle-render-wenilla --example spike --features webgpu -- -D warnings
@@ -325,6 +325,17 @@ asset-export out="data/client":
     @mkdir -p {{web_dist}} {{app_dist}}
     ln -sfn "$(realpath {{out}})" {{web_dist}}/data
     ln -sfn "$(realpath {{out}})" {{app_dist}}/data
+
+# Each dungeon's walk from the client's geometry, with arenas, and a report of each segment's yards and
+# length_ticks at one run speed (ADR-0047 D4-D6): tools/path-author/README.md. Needs the client, so it
+# is in neither `just check` nor `just ci`. `out` is where each <dungeon>/path.json goes; task 4.7.2
+# points it at content/base/dungeons.
+path-author out="target/path-author":
+    cargo run -q --release -p path-author -- --data "${IDLE_DATA:-{{client_data}}}" --content content/base --out {{out}} --reports tools/path-author/reports
+
+# The same, writing nothing: fails if any file it would write differs, byte for byte.
+path-author-check out="target/path-author":
+    cargo run -q --release -p path-author -- --data "${IDLE_DATA:-{{client_data}}}" --content content/base --out {{out}} --reports tools/path-author/reports --check
 
 # What the browser builds weigh, in bytes: the stub's page is spec 10 §3.12's baseline.
 size:

@@ -12,6 +12,7 @@ members = [
     "crates/idle-app",
     "tools/vmangos-export",
     "tools/asset-manifest",
+    "tools/path-author",
 ]
 # Everything but the Bevy crates, so a bare `cargo test` compiles neither Bevy nor the engine.
 # `--workspace` overrides this: `just check` builds the stub and excludes the wenilla adapter by

@@ -1,0 +1,28 @@
+{
+  "run_speed_yards_per_second": 8.0,
+  "dungeons": [
+    {
+      "dungeon": "ragefire_chasm",
+      "entrance": [0.80, -8.23, -15.53],
+      "entrance_source": "vmangos areatrigger_teleport 2230, Ragefire Chasm - Entrance",
+      "ends": {},
+      "bosses": {}
+    },
+    {
+      "dungeon": "wailing_caverns",
+      "entrance": [-158.44, 131.60, -74.26],
+      "entrance_source": "vmangos areatrigger_teleport 228, Wailing Caverns - Entrance",
+      "ends": {},
+      "bosses": { "dreamers_rock": [115.41, 240.02, -94.02] },
+      "links": [[[-286.75, 1.80, -64.00], [-288.75, -5.20, -58.60]]],
+      "notes": "Mutanus is summoned at the end of Naralex's awakening, so the export has no spawn for him; dreamers_rock ends at Naralex's own spawn (vmangos creature 33973, entry 3679) on the rock. The one link joins the upper caves of Serpentis and Verdan to the rest, where their floor meets the main cave 5.4 yards lower than it across 7 yards of broken slope that no walker rule reads; without it the upper caves are entered by a drop and never left."
+    },
+    {
+      "dungeon": "deadmines",
+      "entrance": [-14.57, -385.48, 62.46],
+      "entrance_source": "vmangos areatrigger_teleport 78, Deadmines - Entrance",
+      "ends": {},
+      "bosses": {}
+    }
+  ]
+}

@@ -204,8 +204,9 @@ camera back. `play_scene` turns them off at 4× and while catch-up is squeezing 
 cut has none. Seven casts carry the tag: Starfire, Aimed Shot, Flamestrike, Chain Heal, and the boss casts Fire
 Nova, Naralex's Nightmare and Molten Metal.
 
-A fight stages at `path.json`'s arena for the segment, or with none, as today, at the point the party had
-reached, facing its way (`[PRES-043]`). `FightScene::load` stands a fight from its view for a save loaded into one.
+A fight stages at `path.json`'s arena for the segment nearest the party, or with none, as today, at the point
+the party had reached, facing its way (`[PRES-043]`). An arena `tools/path-author` baked carries its floor's
+heights, and every unit stands on them (`ArenaOverride::floor_at`); a hand-placed one stands them at the origin's. `FightScene::load` stands a fight from its view for a save loaded into one.
 `just combat-shot` saves the first fight on the stub to `target/gallery/combat.png`.
 
 ## The HUD

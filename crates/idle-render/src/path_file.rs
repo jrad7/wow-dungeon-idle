@@ -27,12 +27,66 @@ pub struct PathSegment {
 }
 
 /// A fight's arena where the current waypoint would not do (spec 10 §3.6).
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct ArenaOverride {
     pub segment: u32,
     pub origin: [f32; 3],
     /// Radians, like every yaw in the port.
     pub facing: f32,
+    /// The floor's height under the rows, baked by `tools/path-author` (`[PRES-043]`); `None` on a
+    /// hand-placed arena, whose rows stand at the origin's height.
+    pub floor: Option<ArenaFloor>,
+}
+
+/// Floor heights on a lattice in the arena's own frame: `z[i][j]` is the floor `forward[i]` yards ahead
+/// of the origin (the party's rows negative) and `left[j]` yards to its left.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ArenaFloor {
+    pub forward: Vec<f32>,
+    pub left: Vec<f32>,
+    pub z: Vec<Vec<f32>>,
+}
+
+impl ArenaOverride {
+    /// The floor's height at a place in the arena's frame: the nearest row within 1.5 yards, lerped
+    /// across it, held at a row's ends for up to a yard past them. Anywhere else, or with no baked
+    /// floor, the origin's height.
+    pub fn floor_at(&self, forward: f32, left: f32) -> f32 {
+        let fallback = self.origin[2];
+        let Some(floor) = &self.floor else {
+            return fallback;
+        };
+        let Some((row, gap)) = floor
+            .forward
+            .iter()
+            .enumerate()
+            .map(|(i, f)| (i, (f - forward).abs()))
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+        else {
+            return fallback;
+        };
+        if gap > 1.5 {
+            return fallback;
+        }
+        let zs = &floor.z[row];
+        // Sorted ascending by `left`, whatever order the file lists them in.
+        let mut pts: Vec<(f32, f32)> = floor.left.iter().copied().zip(zs.iter().copied()).collect();
+        pts.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let (first, last) = (pts[0], pts[pts.len() - 1]);
+        if left < first.0 - 1.0 || left > last.0 + 1.0 {
+            return fallback;
+        }
+        if left <= first.0 {
+            return first.1;
+        }
+        if left >= last.0 {
+            return last.1;
+        }
+        let k = pts.partition_point(|p| p.0 <= left);
+        let (a, b) = (pts[k - 1], pts[k]);
+        let t = (left - a.0) / (b.0 - a.0);
+        a.1 + (b.1 - a.1) * t
+    }
 }
 
 /// Why a path file was refused.
@@ -88,6 +142,53 @@ struct RawArena {
     segment: u32,
     origin: [f32; 3],
     facing_deg: f32,
+    #[serde(default)]
+    floor: Option<RawFloor>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawFloor {
+    forward: Vec<f32>,
+    left: Vec<f32>,
+    z: Vec<Vec<f32>>,
+}
+
+fn arena(raw: &RawArena) -> Result<ArenaOverride, PathError> {
+    let floor = match &raw.floor {
+        None => None,
+        Some(f) => {
+            let shaped = !f.forward.is_empty()
+                && !f.left.is_empty()
+                && f.z.len() == f.forward.len()
+                && f.z.iter().all(|row| row.len() == f.left.len());
+            let finite = f
+                .forward
+                .iter()
+                .chain(&f.left)
+                .chain(f.z.iter().flatten())
+                .all(|v| v.is_finite());
+            if !shaped || !finite {
+                return Err(PathError(format!(
+                    "segment {}'s arena floor is not {} rows of {} finite heights",
+                    raw.segment,
+                    f.forward.len(),
+                    f.left.len()
+                )));
+            }
+            Some(ArenaFloor {
+                forward: f.forward.clone(),
+                left: f.left.clone(),
+                z: f.z.clone(),
+            })
+        }
+    };
+    Ok(ArenaOverride {
+        segment: raw.segment,
+        origin: raw.origin,
+        facing: raw.facing_deg.to_radians(),
+        floor,
+    })
 }
 
 impl DungeonPath {
@@ -119,12 +220,8 @@ impl DungeonPath {
             arena_overrides: raw
                 .arena_overrides
                 .iter()
-                .map(|arena| ArenaOverride {
-                    segment: arena.segment,
-                    origin: arena.origin,
-                    facing: arena.facing_deg.to_radians(),
-                })
-                .collect(),
+                .map(arena)
+                .collect::<Result<_, _>>()?,
         })
     }
 
@@ -182,6 +279,30 @@ mod tests {
         assert!((path.arena_overrides[0].facing - std::f32::consts::FRAC_PI_2).abs() < 1e-5);
         assert_eq!(path.segment_end(0), Some(1));
         assert_eq!(path.segment_end(5), None);
+    }
+
+    // [PRES-043] A baked floor reads, and its heights are found by row and lerped across it.
+    #[test]
+    fn a_baked_floor_reads_and_answers_by_place() {
+        let json = r#"{ "kind": "path", "items": [{ "id": "a",
+            "waypoints": [{ "pos": [0, 0, 0], "yaw_deg": 0 }],
+            "arena_overrides": [{ "segment": 0, "origin": [0, 0, 5], "facing_deg": 0,
+              "floor": { "forward": [-6, -3, 3, 6], "left": [1.5, 0, -1.5],
+                "z": [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10, 11, 12]] } }] }] }"#;
+        let path = DungeonPath::parse(json).unwrap();
+        let arena = &path.arena_overrides[0];
+        assert_eq!(arena.floor_at(-3.0, 0.0), 5.0);
+        assert_eq!(arena.floor_at(-2.6, 0.75), 4.5, "nearest row, lerped");
+        assert_eq!(arena.floor_at(6.0, -2.0), 12.0, "held past the row's end");
+        assert_eq!(arena.floor_at(6.0, -4.0), 5.0, "too far: the origin's");
+        assert_eq!(arena.floor_at(0.0, 0.0), 5.0, "between rows: the origin's");
+        let flat = ArenaOverride {
+            floor: None,
+            ..arena.clone()
+        };
+        assert_eq!(flat.floor_at(-3.0, 0.0), 5.0);
+        let ragged = json.replace("[10, 11, 12]", "[10, 11]");
+        assert!(DungeonPath::parse(&ragged).is_err());
     }
 
     // [PRES-013] A wrong file is an error to report, never a panic.

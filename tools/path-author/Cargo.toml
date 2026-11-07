@@ -1,0 +1,24 @@
+[package]
+name = "path-author"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# Generates each dungeon's `path.json` from the client's geometry (ADR-0047 D4, spec 09 §7).
+[dependencies]
+anyhow = "1"
+# The client's patch chain and its geometry: WDT, ADT, WMO, M2 collision ([ARCH-030] allows tools/).
+benilla-formats.workspace = true
+# `dungeon.json`'s segments and the boss packs, typed and validated.
+idle-content.workspace = true
+# `path.json`'s own reader, so the output is proven to parse as the app reads it.
+idle-render = { workspace = true, features = ["path-json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
