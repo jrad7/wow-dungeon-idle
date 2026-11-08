@@ -236,11 +236,13 @@ probe *args:
 
 # The same as a Windows build started from WSL: the real GPU, and no WSLg, as `dev-win`. Setup and why:
 # crates/idle-render-wenilla/WENILLA.md, "The Windows route". A path in `--data` or `--shot` must be a
-# Windows one (`wslpath -w`); IDLE_DATA is translated for you. The `.exe` starts from `/mnt/c`: started
-# from the WSL checkout, its `--shot` is refused ("Access is denied"), even into Windows' %TEMP%.
+# Windows one (`wslpath -w`); IDLE_DATA is translated for you. The flags reach the `.exe` as given
+# (`"$@"`): spliced in unquoted, bash ate a Windows path's backslashes, and `--shot` then wrote to a
+# relative name at C:\'s root, which is refused ("Access is denied").
+[positional-arguments]
 probe-win *args:
     PATH="$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH" cargo xwin build --target x86_64-pc-windows-msvc --profile wenilla -p idle-render-wenilla --example probe
-    cd /mnt/c && IDLE_DATA="${IDLE_DATA:-{{client_data}}}" WSLENV="IDLE_DATA/p:$WSLENV" "{{justfile_directory()}}/target/x86_64-pc-windows-msvc/wenilla/examples/probe.exe" {{args}}
+    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" WSLENV="IDLE_DATA/p:$WSLENV" target/x86_64-pc-windows-msvc/wenilla/examples/probe.exe "$@"
 
 owner-checks:
     cargo test --workspace -- --ignored --list 2>/dev/null | grep -i owner || echo "no owner-only tests"
@@ -346,10 +348,12 @@ dev *args:
 # The game on wenilla as a Windows build started from WSL: the real GPU, and no WSLg (WENILLA.md,
 # "The Windows route").
 # A path in `--data`, `--script FILE` or `--ticker` must be a Windows one (`wslpath -w`); IDLE_DATA
-# and the content pack are translated for you. Task 4.4.1's gate: `just dev-win --script check --check 1800`.
+# and the content pack are translated for you. Flags reach the `.exe` as given, as `probe-win`'s. Task
+# 4.4.1's gate: `just dev-win --script check --check 1800`.
+[positional-arguments]
 dev-win *args:
     PATH="$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH" cargo xwin build --target x86_64-pc-windows-msvc --profile wenilla -p idle-app --features renderer-wenilla
-    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" IDLE_CONTENT="$(realpath content/base)" WSLENV="IDLE_DATA/p:IDLE_CONTENT/p:$WSLENV" target/x86_64-pc-windows-msvc/wenilla/idle-app.exe --renderer wenilla {{args}}
+    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" IDLE_CONTENT="$(realpath content/base)" WSLENV="IDLE_DATA/p:IDLE_CONTENT/p:$WSLENV" target/x86_64-pc-windows-msvc/wenilla/idle-app.exe --renderer wenilla "$@"
 
 # [PRES-061] Every widget, at both sizes and both ends of the UI scale. No window: an adapter is
 # enough, llvmpipe on WSL. Saved under target/gallery/.

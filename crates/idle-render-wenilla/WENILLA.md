@@ -181,10 +181,10 @@ included; only `wsl --shutdown` clears it). Outside `just`, `Failed to build eve
 means `XDG_RUNTIME_DIR` names a directory that does not exist, as WSL's default `/run/user/1000` can; the
 recipes correct it. `just dev-win` and `just probe-win` need neither: they build for Windows, which reaches
 the RTX 4080 (a cold build is about 5.5 minutes), and start the `.exe` from WSL. A screenshot path must be
-a Windows one; write it under Windows' `%TEMP%` and copy it back, as a `\\wsl` path from `wslpath -w` has
-been refused from a background job. The `.exe` must also start from a folder on `/mnt/c`, or even
-`%TEMP%` is refused ("Access is denied", 2026-11-08); `just probe-win` does that, and `just dev-win` does
-not yet.
+a Windows one. Until 2026-11-08 the recipes spliced their flags in unquoted, so bash ate the path's
+backslashes and the `.exe` wrote to a relative name at `C:\`'s root, which Windows refuses ("Access is
+denied"); that, not the `\\wsl` path, is likely why a `wslpath -w` shot failed from a background job.
+Both recipes now pass flags through as given.
 
 ```bash
 just dev-win                                  # the game (crates/idle-app/README.md has its flags)
