@@ -760,6 +760,21 @@ fn catch_up_ticks_clamps() {
     assert_eq!(catch_up_ticks(&g, i64::MIN, i64::MAX), 432_000);
 }
 
+// [ARCH-063] Sim time is a `Tick` counter, 100 ms of game time each: a tick
+// moves the clock by one, and real time comes in only as the clamped elapsed
+// argument above (`catch_up_ticks`, `OfflineSession::start`).
+#[test]
+fn sim_time_is_a_tick_counter_of_100_ms() {
+    assert_eq!(crate::state::TICK_MS, 100);
+    assert_eq!(TICKS_PER_SEC * crate::state::TICK_MS, 1000);
+    let mut g = game();
+    assert!(g.pending_choice().is_none());
+    let start = g.now();
+    g.tick();
+    assert_eq!(g.now(), Tick(start.0 + 1));
+    assert_eq!(g.now().since(start), 1);
+}
+
 // [SIM-051] spec 03 §8: the session's events are not kept; only
 // `OfflineSimulated` with the report is left, after the events that were
 // already waiting.

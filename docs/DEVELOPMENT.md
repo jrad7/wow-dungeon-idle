@@ -195,11 +195,17 @@ Build order is `planning/PROJECT_PLAN.md §9`. Phase 1's scope was only
 `idle-content`, `idle-sim`, `idle-headless`, and `content/base`. Phase 3 built
 the port, a minimal stub and the wenilla adapter, and its verdict is Go: the
 renderer is wenilla's engine through our fork (`planning/adr/0046`). Phase 4
-builds `idle-app` in the order `planning/backlog/phase-4.md` gives, under
+built `idle-app` in the order `planning/backlog/phase-4.md` gives, under
 `planning/adr/0047`: first what the sim must tell presentation, then one thin run on
-the stub, then that run on wenilla and in a browser as a gate, and only then the
-screens, saves, real paths, and the rest of gear and spells. Phase 4 includes saves and
-the offline report; Phase 5 is balance, the full playthrough and polish.
+the stub, then that run on wenilla and in a browser as a gate, and then the screens,
+saves and the offline report, the real paths and arenas (`tools/path-author`), the asset
+list from content (`tools/asset-manifest`), and the rest of gear and spells. Its section
+4.9 closes it: the spike's removal, `coverage-tags` hard on `ARCH` and `PRES` as well as the seven
+sim prefixes (spec 12 §3.7), and one measured run of the whole game. Phase 5 is balance,
+the full playthrough and polish (`planning/backlog/phase-5.md`, whose full draft task 4.9.3 raises).
+
+Crate surfaces are in each crate's `README.md` (`[ARCH-080]`); `crates/idle-app/README.md`
+is the map of the game's modules, and spec 10 §3.3 is the renderer port as built.
 
 ## 9. Hand-off checklist for things an agent cannot verify
 

@@ -19,9 +19,12 @@ use crate::EXIT_USAGE;
 
 const EXIT_GAPS: u8 = 1;
 
-/// The prefixes the Phase 1 exit criterion requires; a gap in any other prefix
-/// is listed but does not fail the check.
-const REQUIRED: &[&str] = &["SIM", "COMBAT", "ABIL", "RUN", "GUILD", "PROG", "SAVE"];
+/// The prefixes the check requires: the seven of the Phase 1 exit criterion,
+/// and `ARCH` and `PRES` since task 4.9.2. A gap in any other prefix is listed
+/// but does not fail the check.
+const REQUIRED: &[&str] = &[
+    "SIM", "COMBAT", "ABIL", "RUN", "GUILD", "PROG", "SAVE", "ARCH", "PRES",
+];
 
 /// A spec tag's standing, from the markers on the lines that name it.
 #[derive(Clone, Debug, PartialEq, Eq)]

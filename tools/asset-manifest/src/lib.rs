@@ -167,7 +167,8 @@ mod tests {
         assert_eq!(parse_manifest(&text).unwrap(), names);
     }
 
-    // [ARCH-070] The index is what stops a static server seeing a request for a missing candidate.
+    // [ARCH-070] [PRES-091] The index is what stops a static server seeing a request for a missing
+    // candidate, and the engine reading a name outside the list.
     #[test]
     fn the_index_is_a_json_array_of_client_names() {
         let names = parse_manifest("world/wmo/a.wmo\n").unwrap();

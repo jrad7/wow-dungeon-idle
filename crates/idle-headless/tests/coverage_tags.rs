@@ -185,11 +185,12 @@ fn withdrawn_and_deferred_bind_to_the_tag_before_them() {
 }
 
 // [TEST-002] Unknown tags fail wherever they are, test code or not; a gap outside
-// the seven prefixes of the Phase 1 exit criterion is listed and does not fail.
+// the required prefixes is listed and does not fail.
 #[test]
 fn unknown_tags_fail_and_other_prefixes_only_report() {
     let tree = Tree::new("unknown");
-    let (a, other) = (sim(1), "[PRES-001]".to_owned());
+    // Built at run time, so this file covers no real tag of that prefix.
+    let (a, other) = (sim(1), format!("[{}-001]", "DOM"));
     tree.file("specs/a.md", &format!("`{a}` One.\n`{other}` Later.\n"))
         .file("repo/crates/x/tests/t.rs", &test_file(&[&a]));
     let out = tree.run();

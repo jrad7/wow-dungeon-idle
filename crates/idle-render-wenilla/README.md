@@ -39,7 +39,7 @@ backend unless `WGPU_BACKEND`, high performance, no surface), since Bevy panics 
 gives `"name (backend, device type)"` or why not, and `idle-app` reads it for `[PRES-014]`'s default.
 `wgpu` is a direct dependency for it with no features of its own, so the graph Bevy builds is unchanged.
 
-## What the port does so far
+## What the port does
 
 | Method | Now | Comes with |
 |---|---|---|
@@ -54,7 +54,7 @@ gives `"name (backend, device type)"` or why not, and `idle-app` reads it for `[
 | `play_animation` | Real for a `Creature` or a `Character`, through `benilla-units`' `ClipDriver`, by `AnimationData` id and over the clip's authored cross-fade: a loop runs until the next call, a one-shot returns to Stand, Death holds its last frame. The id goes through the model's own substitutes, and one with no clip plays Stand. A call for a model still loading waits, and the latest wins. A shot or a throw (`ATTACK_BOW`, `ATTACK_RIFLE`, `ATTACK_THROWN`) draws the ranged item and hides the melee pair, and a melee swing puts the pair back, as the client draws a ranged weapon only to use it; other clips leave the hands as they were (task 4.8.1). Not done: variation rolls and replay counts (the head variation plays, once), locomotion blending, masks. A failed model's capsule stands still, a degrade (`[PRES-013]`) | 3.2.4, 3.2.5 |
 | `icon` | Real: `Interface/Icons/<stem>.blp` as a UI sprite. `WenillaImages` maps a handle to a `PortImage`, once it has landed. One that will not load is a letter tile (`idle_render::tile`, the stub's) with `AssetFailed`; with no client, a tile straight away | 3.2.6 |
 | `class_portrait` | The class's crest off the character screen's sheet, the client's only class art at this version; `PortImage.crop` says which part, from the client's `CLASS_ICON_TCOORDS`. Degrade: `race` chooses nothing, since there is no art per race and class, and a class not on the sheet is a letter tile | 3.2.6 |
-| `spawn_spell_visual` | Real for `visual:<SpellVisual.dbc id>`: the row's missile from `from` to `to` over `secs` on the real clock, then its impact kit at `to`, each model one pass of its birth and then gone (task 4.8.2). No missile, or `secs` 0, plays only the impact. A `school:<school>` reference, which content has no visual for, or a row with neither a missile nor an impact, draws nothing and is no failure (task 4.3.5). Anything else gives `AssetFailed` and draws nothing (`[PRES-013]`). Not done, for Phase 4: below | 3.2.6 |
+| `spawn_spell_visual` | Real for `visual:<SpellVisual.dbc id>`: the row's missile from `from` to `to` over `secs` on the real clock, then its impact kit at `to`, each model one pass of its birth and then gone (task 4.8.2). No missile, or `secs` 0, plays only the impact. A `school:<school>` reference, which content has no visual for, or a row with neither a missile nor an impact, draws nothing and is no failure (task 4.3.5). Anything else gives `AssetFailed` and draws nothing (`[PRES-013]`). Not done: ground decals and beams, below | 3.2.6 |
 | `attach_aura_visual` | Real for the same refs: the row's state kit on the model's live bones, at the kit's attachment, else chest, then base, then the root, until `stop_fx` or the model goes. Each model plays its birth, then its `Hold` if it has one. A `school:` reference, or a row with no state kit, as a bolt's, draws nothing and is no failure | 3.2.6, 4.8.2 |
 | `cast_visual` | The same refs on the caster, seated as an aura's: `Hold` is the row's precast kit, repeating, or with none its channel kit, which settles as a state does; `Release` is its cast kit, one pass and gone. A row with no such kit draws nothing and is no failure | 4.8.2 |
 | `stop_fx` | Each kit model plays its `Decay` out if it has one, else goes at once; a missile goes at once. Emitters stop and what they have thrown ages out. A stale handle does nothing | 3.2.6, 4.8.2 |
@@ -67,7 +67,7 @@ Both worked first time on the RTX 4080 with hand-picked ids (`--probe 8` in Phas
 
 | Left to do | Cost |
 |---|---|
-| Item display ids through the exporter, and `UnitSpawn.visual` | Phase 4's own task; nothing on screen shows gear until then |
+| Item display ids through the exporter, and `UnitSpawn.visual` | Done in tasks 4.0.3 and 4.0.4 |
 | Back, off-hand, shield, ranged, ammo; a shield's and bow's attachments | Done in task 4.8.1, all but ammo: about 200 lines in `benilla-units` plus tests; the cloak rides on `Worn` and the look, not `NpcAppearance`. Creatures hold theirs too |
 | Changing gear without a new body | About 150: tearing down parts and riders. Respawning is cheap, so maybe never |
 | Sheathing, item glows, enchant trails | Sheathing about 100; glows and trails are optional for v1, and `benilla-app`'s are large |

@@ -175,6 +175,10 @@ lint-repo:
     @! grep -rnE '(^|[^A-Za-z])f(32|64)([^A-Za-z0-9_]|$)' crates/idle-sim/src crates/idle-content/src || { echo "lint-repo: float type in a pure crate [ARCH-060]"; exit 1; }
     @# [ARCH-021] the pure crates keep their unsafe ban in source
     @for c in idle-sim idle-content; do grep -q '^#!\[forbid(unsafe_code)\]' crates/$c/src/lib.rs || { echo "lint-repo: crates/$c/src/lib.rs lacks #![forbid(unsafe_code)] [ARCH-021]"; exit 1; }; done
+    @# [ARCH-081] every public module of idle-sim names its spec section in its doc comment
+    @for m in $(sed -n 's/^pub mod \([a-z_]*\);$/\1/p' crates/idle-sim/src/lib.rs); do f=crates/idle-sim/src/$m.rs; [ -f $f ] || f=crates/idle-sim/src/$m/mod.rs; grep '^//!' $f | grep -qE 'spec [0-9]+ §[0-9]' || { echo "lint-repo: $f does not name a spec section in its //! comment [ARCH-081]"; exit 1; }; done
+    @# [PRES-091] the preload list is part of the asset list, so the page preloads nothing the export lacks
+    @missing=$(grep -v '^#' tools/asset-manifest/preload.txt | grep -v '^$' | grep -vxFf <(grep -v '^#' tools/asset-manifest/files.txt) || true); test -z "$missing" || { echo "lint-repo: preload.txt names files not in files.txt [PRES-091]:"; echo "$missing"; exit 1; }
     @echo "lint-repo ok"
 
 # --- warn -------------------------------------------------------------------

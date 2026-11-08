@@ -8,9 +8,11 @@ snapshots, and decides nothing (`[ARCH-040]`).
   `idle-render-wenilla` behind `renderer-wenilla`. Bevy at wenilla's version and features.
 - **Must not depend on:** any `benilla-*` or `wenilla*` crate directly (`[ARCH-030]`, `just deny`).
 
-Task 4.1.1 was the skeleton: the states of spec 10 §3.2 with a line of text as each screen, a stand-in
-for the event player that moves between them, and a script to drive it. The rest of Phase 4 fills it in;
-the fatal error is still a line of text, and the hub has its Guild Hall, Heroes, Guild bank, Candidates, History and Settings tabs, Settings also over the main menu.
+Phase 4 built it, from task 4.1.1's skeleton (the states of spec 10 §3.2, a script to drive them) to
+task 4.9.1: boot, the main menu and hero creation, the hub's Guild Hall, Heroes, Guild bank, Candidates,
+History and Settings tabs (Settings also over the main menu), the walk and the fight on the stub and on
+wenilla, natively and in a page, choices, the run summary, saves, export and import, and the offline
+report. The fatal error is a line of text with its reason, beside the diagnostics panel.
 
 | Module | Holds |
 |---|---|
@@ -20,7 +22,7 @@ the fatal error is still a line of text, and the hub has its Guild Hall, Heroes,
 | `states` | `AppState`, `RunState`, `Stage`, `StateTrace` (`[PRES-001]`) |
 | `session` | `Session`, the one door to the sim. Its `Game` is private (`[PRES-050]`). It keeps the game's `last_seen_unix` (the save's, then every encode's) and plays an offline catch-up over frames (`begin_catch_up`, `catch_up_chunk`, `finish_catch_up`); `simulate_offline` plays one in a go, for tests and shots |
 | `offline` | The clock check, the catch-up a slice of each frame, the offline report screen, and a page's return from hidden (`[PRES-004]`), below |
-| `player` | Holds the timeline to the states and turns events into state changes. Task 4.2.2 adds the dispatch |
+| `player` | Holds the timeline to the states and turns events into state changes: the dispatch of each event the timeline releases |
 | `player::pacing` | The sim's budget, the lead, seq spreading, beats, catch-up, speed (spec 10 §3.4). No Bevy |
 | `player::frames` | `Frames`: `snapshot().combat` as of the tick on screen (`[PRES-023]`), and the next tick's |
 | `player::skip` | `Control`: the pause and the skip |
@@ -37,7 +39,7 @@ the fatal error is still a line of text, and the hub has its Guild Hall, Heroes,
 | `tables::fx` | Spell and aura visuals by id (`[ABIL-033]`): an ability's own `visual.spell_visual`, an aura that of the first ability applying it with one, else `school:<school>` |
 | `diagnostics` | The `F3` panel (`[PRES-080]`): `Report` and its text, *Copy diagnostics* |
 | `clipboard` | Text to the system's clipboard, with no new crate. A headless run holds it instead |
-| `screens` | The handlers between states, a line of text for each state with no screen yet, `Intent`, and the command path (`[PRES-111]`) |
+| `screens` | The handlers between states, the boot and fatal-error lines, `Intent`, and the command path (`[PRES-111]`) |
 | `menu` | `MainMenu`: the store's slots by `peek`, each with Load; New (asking first over an autosave), Continue, the version |
 | `saves` | Save glue (spec 10 §3.9): `Saves` (the store the app picked, and how its writes went), spec 11 §3.3's triggers asking through `SaveAsked`, `autosave` in `Last`, `open` (a corrupt autosave falls back to its backup), and `entry`, the state a game opens into |
 | `saves::store` | Spec 11 §3.2's `SaveSlot`, `SaveStore` and `SlotInfo`; `write_auto` (Auto to AutoBackup first); `NativeSaveStore` (temp file and rename) and `MemorySaveStore`. Nothing else touches storage (`[PRES-070]`) |
@@ -56,7 +58,12 @@ the fatal error is still a line of text, and the hub has its Guild Hall, Heroes,
 | `sheet::model` | The sheet's rows with no Bevy. Who can wear a bank item is the sim's `ItemView.contributions`; a tier's options are content's for the spec (ADR-0047) |
 | `tooltips` | Spec 10 §3.8's builders, `item_tooltip`, `aura_tooltip`, `ability_tooltip`, and a trait's and a talent's, from views and content's display data to `TipLine`s (`[PRES-063]`). No Bevy beyond a colour. `resource_amount` shows Rage out of 100 as the client does, though the sim keeps it out of `rage_max` (1000) |
 | `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs`, `List`, `Grid`, `Bar`, `Card`, `Modal`, `Toast`, `Tooltip`, `Portrait`, `TextField`, and the gallery page |
+| `transfer` | Export, import and the manual slots (spec 11 §3.3, §3.4, §3.8): Settings' Saves rows and the menu's slot cards, below |
 | `script` | Steps that drive the app as a player would. Built-in ones are in `scripts/` |
+| `check` | `--check SECS`, the fault gate for a run on a real renderer (spec 12 §3.9), below |
+| `perf` | Where a frame's CPU time goes, for `--check` (`[PRES-100]`) |
+| `shots` | `--shot DIR --shot-every SECS`: the window saved every so often |
+| `arenas` | `--arenas DUNGEON`: a tour of a dungeon's arenas instead of a game, below |
 
 ## The toolkit
 
@@ -148,8 +155,8 @@ where its view says.
 **Where they are** comes only from `WalkProgress` (`[PRES-024]`): a share of a segment is a distance along the
 path, and the column goes there over the one tick that event stands for, so frames fall between values the sim
 gave. A file with a span for every segment keeps them. Any other shares the path evenly among the segments
-(`[PRES-030]`), which is how RFC and WC walk until task 4.7.2, so their speed varies with each segment's
-`length_ticks`, and a boss's fight is not yet in its own room.
+(`[PRES-030]`), so speed varies with each segment's `length_ticks`. Since task 4.7.2 all three v1 dungeons
+have a span per segment, so the even share is a fallback for a hand-made file.
 
 **The column** is five along the path, 1.5 yards apart with a little to either side: the rear starts on the
 first waypoint and the leader ends on the last, so nobody leaves the path, and a path too short closes it up.
@@ -204,7 +211,7 @@ camera back. `play_scene` turns them off at 4× and while catch-up is squeezing 
 cut has none. Seven casts carry the tag: Starfire, Aimed Shot, Flamestrike, Chain Heal, and the boss casts Fire
 Nova, Naralex's Nightmare and Molten Metal.
 
-A fight stages at `path.json`'s arena for the segment nearest the party, or with none, as today, at the point
+A fight stages at `path.json`'s arena for the segment nearest the party, or with none, at the point
 the party had reached, facing its way (`[PRES-043]`). An arena `tools/path-author` baked carries its floor's
 heights, and every unit stands on them (`ArenaOverride::floor_at`); a hand-placed one stands them at the origin's. `FightScene::load` stands a fight from its view for a save loaded into one.
 `just combat-shot` saves the first fight on the stub to `target/gallery/combat.png`.
@@ -570,5 +577,3 @@ so a headless browser's log reads as a native run's stdout.
 - A page keeps the game in memory while it runs: a second tab of the same page reads the slots once at its
   boot, and whichever tab writes last wins. Nothing locks a slot to one tab.
 - Party frames show during a fight only; the walk shows none.
-- The UI scale slider: `UiScale` is honoured and `theme::clamp_ui_scale` has its range, and the Settings
-  screen sets it in section 4.5.
