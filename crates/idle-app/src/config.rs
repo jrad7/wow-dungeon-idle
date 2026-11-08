@@ -36,6 +36,8 @@ pub enum ConfigError {
     BadSeed(String),
     #[error("--check and --shot-every take whole seconds, not {0}")]
     BadCheck(String),
+    #[error("--ticks-per-frame takes a count above 0, not {0}")]
+    BadTicksPerFrame(String),
     #[error("--extra-models takes a count from 0 to {max}, not {0}", max = MAX_EXTRA_MODELS)]
     BadExtraModels(String),
     #[error("--window takes WIDTHxHEIGHT, as 2560x1440, not {0}")]
@@ -112,7 +114,7 @@ fn decode(value: &str) -> String {
 /// The flags, for an error message.
 pub const USAGE: &str = "usage: idle-app [--content DIR] [--data DIR] [--renderer stub|wenilla] \
                          [--saves DIR] [--seed N] [--script NAME|FILE] [--ticker FILE] [--check SECS] \
-                         [--shot DIR --shot-every SECS] [--headless]";
+                         [--shot DIR --shot-every SECS] [--ticks-per-frame N] [--headless]";
 
 /// How this process was asked to run.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
@@ -147,6 +149,10 @@ pub struct AppConfig {
     /// `--window WxH`: the native window's size in logical pixels, as spec 10 §3.12's 1440p asks
     /// (task 4.4.3). A page's canvas fits the page instead.
     pub window: Option<(u32, u32)>,
+    /// `--ticks-per-frame N`: the script's sim stepped this many ticks a frame, over the script's own
+    /// setting, so a script written for real time runs as fast as the stub can (`just smoke`, task
+    /// 4.9.3). Native only.
+    pub ticks_per_frame: Option<u32>,
     /// `--arenas DUNGEON`: no game, but a tour of that dungeon's arenas (`crate::arenas`, task 4.7.2),
     /// each saved under `--shot DIR`.
     pub arenas: Option<String>,
@@ -186,6 +192,7 @@ impl AppConfig {
                     | "--shot-every"
                     | "--extra-models"
                     | "--window"
+                    | "--ticks-per-frame"
                     | "--arenas"
             ) {
                 return Err(ConfigError::UnknownFlag(flag));
@@ -214,6 +221,10 @@ impl AppConfig {
                 }
                 "--extra-models" => config.extra_models = extra_models(value)?,
                 "--window" => config.window = Some(window_size(value)?),
+                "--ticks-per-frame" => match value.parse::<u32>() {
+                    Ok(ticks) if ticks > 0 => config.ticks_per_frame = Some(ticks),
+                    _ => return Err(ConfigError::BadTicksPerFrame(value)),
+                },
                 "--arenas" => config.arenas = Some(value),
                 _ => config.script = Some(value),
             }
@@ -381,6 +392,21 @@ mod tests {
                 .arenas,
             None
         );
+    }
+
+    // [PRES-110] Task 4.9.3: a script for real time, fast-forwarded for `just smoke`.
+    #[test]
+    fn ticks_per_frame_is_a_count_above_zero() {
+        let none = |_: &str| None;
+        let config =
+            AppConfig::from_args(args(&["--ticks-per-frame", "50"]), none).expect("parses");
+        assert_eq!(config.ticks_per_frame, Some(50));
+        for bad in ["0", "-1", "fast"] {
+            assert_eq!(
+                AppConfig::from_args(args(&["--ticks-per-frame", bad]), none),
+                Err(ConfigError::BadTicksPerFrame(bad.to_owned()))
+            );
+        }
     }
 
     // [PRES-100] Task 4.4.3's stand-ins, from either platform, with a count out of range refused.

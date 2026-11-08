@@ -2,8 +2,9 @@
 //! no new crate: a page has `navigator.clipboard` through `web-sys`, and native pipes to and from the
 //! tool each system ships. A machine with none gets an error, which the caller shows.
 //!
-//! A headless run holds the text instead, so that tests read it back and never overwrite what the
-//! person running them has copied. A page reads the clipboard by a promise, so its paste comes later,
+//! A headless run, and any run a script drives, holds the text instead, so that tests and scripts read
+//! it back and never overwrite what the person running them has copied, and a page's script pastes
+//! without the browser asking anyone (task 4.9.3). A page reads the clipboard by a promise, so its paste comes later,
 //! through `crate::transfer`'s inbox.
 
 use bevy::prelude::Resource;
@@ -17,13 +18,9 @@ pub enum Clipboard {
 }
 
 impl Clipboard {
-    /// The right one for how the app was started.
-    pub fn for_run(headless: bool) -> Self {
-        if headless {
-            Self::Held(None)
-        } else {
-            Self::System
-        }
+    /// The right one for how the app was started: `held` for a headless or scripted run.
+    pub fn for_run(held: bool) -> Self {
+        if held { Self::Held(None) } else { Self::System }
     }
 
     /// The clipboard's text: at once, or in a page later, by `crate::transfer::inbox`.

@@ -187,9 +187,11 @@ pub fn build(mut config: AppConfig) -> App {
         }
         None => None,
     };
-    if let Some(script) = &script {
+    let script = script.map(|mut script| {
         config.seed = config.seed.or(script.seed);
-    }
+        script.ticks_per_frame = config.ticks_per_frame.or(script.ticks_per_frame);
+        script
+    });
     let ticker = match config.ticker.as_deref().map(Ticker::to_file) {
         Some(Ok(ticker)) => ticker,
         Some(Err(error)) => {
@@ -252,7 +254,9 @@ impl Plugin for GamePlugin {
             .init_resource::<DungeonPaths>()
             .init_resource::<AssetFailures>()
             .init_resource::<summary::RunTally>()
-            .insert_resource(Clipboard::for_run(self.config.headless))
+            .insert_resource(Clipboard::for_run(
+                self.config.headless || self.script.is_some(),
+            ))
             .add_message::<Intent>()
             .add_message::<Rendered>();
         // A second `build` of a plugin Bevy holds once cannot happen, and a poisoned lock would

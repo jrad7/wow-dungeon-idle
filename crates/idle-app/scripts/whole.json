@@ -1,0 +1,72 @@
+{
+  "seed": 2,
+  "answer_choices": true,
+  "frame_limit": 600000,
+  "steps": [
+    { "await": "main_menu" },
+    { "press": "New game" },
+    { "await": "hero_creation" },
+    { "press": "Horde" },
+    { "press": "Orc" },
+    { "press": "Warrior" },
+    { "press": "Protection" },
+    { "type": "Whole" },
+    { "press": "Create" },
+    { "await": "hub" },
+    { "command": { "SetSpeed": { "speed": "x4" } } },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    { "press": "Settings" },
+    { "press_save": { "save_to": 0 } },
+    "quit_to_menu",
+    { "await": "main_menu" },
+    { "press_save": { "load": 0 } },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:wailing_caverns", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    { "press": "Settings" },
+    { "press_save": "export_game" },
+    { "press": "Copy" },
+    "quit_to_menu",
+    { "await": "main_menu" },
+    { "press": "Import" },
+    { "press": "Paste" },
+    { "press": "Save to Slot 2 and play" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:deadmines", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    { "away": { "secs": 28800 } },
+    { "await": "offline_report" },
+    "dismiss_report",
+    { "await_any": ["hub", "run"] },
+    {
+      "expect_visited": [
+        "boot", "main_menu", "hero_creation", "hub", "run", "run_loading", "run_walk", "run_combat",
+        "run_summary", "offline_report"
+      ]
+    },
+    { "expect_dispatched": ["RunStarted", "WalkProgress", "CombatStarted", "AbilityUsed", "AuraApplied", "Damage", "Heal", "UnitDied", "CombatEnded", "RunFinished"] },
+    "exit"
+  ]
+}

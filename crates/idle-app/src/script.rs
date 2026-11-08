@@ -15,13 +15,16 @@ use thiserror::Error;
 
 use crate::choice_ui::{ChoiceAnswer, ChoiceScreen, screen_of};
 use crate::diagnostics::{Diagnostics, ToggleDiagnostics};
+use crate::menu::MenuButton;
 use crate::page::{say, say_err};
 use crate::player::ticker::Ticker;
 use crate::player::{Coverage, Dispatch, Player};
+use crate::saves::SaveSlot;
 use crate::screens::{CommandFailures, Intent};
 use crate::session::Session;
 use crate::states::{AppState, RunState, Stage, StateTrace};
 use crate::summary::SummaryContinue;
+use crate::transfer::SaveButton;
 use crate::ui::Toast;
 use crate::ui::{Activated, Disabled, TextField, TextValue, UiButton, UiEvent};
 
@@ -50,6 +53,12 @@ pub const RESUME: &str = include_str!("../scripts/resume.json");
 /// `scripts/offline.json`: Continue from the main menu into the offline report, and Continue again once
 /// it is in, for task 4.6.4's browser check of a save last seen hours ago (spec 11 §3.7).
 pub const OFFLINE: &str = include_str!("../scripts/offline.json");
+/// `scripts/whole.json`: the whole game once (task 4.9.3): a hero made on screen, a run of each v1 dungeon
+/// at 4x, a save to a slot and that slot loaded from the menu, an export copied and imported into another
+/// slot and played from there, and 8 h away, into the offline report and on. Real time, for `--check` on a
+/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 2 clears all three (seed 1
+/// wipes on Rhahk'zor here).
+pub const WHOLE: &str = include_str!("../scripts/whole.json");
 
 /// What a script says to do next.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -57,6 +66,8 @@ pub const OFFLINE: &str = include_str!("../scripts/offline.json");
 pub enum Step {
     /// Wait until the app is here.
     Await(Stage),
+    /// Wait until the app is in any of these.
+    AwaitAny(Vec<Stage>),
     /// What a placeholder's button would do.
     NewGame,
     Continue {
@@ -91,6 +102,8 @@ pub enum Step {
     PressContinue,
     /// Wait for one enabled button saying exactly this, and press it. Two that say it fail the script.
     Press(String),
+    /// Wait for a save button that no label tells apart, and press it as `Press` does.
+    PressSave(SaveKey),
     /// Put the focus on the screen's text field and type this over what it holds, key by key.
     Type(String),
     /// Fail unless a choice of each of these kinds was answered by pressing its button on screen
@@ -98,6 +111,21 @@ pub enum Step {
     ExpectAnsweredByUi(Vec<ChoiceKind>),
     /// Stop, successfully.
     Exit,
+}
+
+/// A save button whose label repeats on screen: Settings' `Export` and `Save here` on each slot's row,
+/// and the main menu's `Load` on each card.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum SaveKey {
+    /// Settings' `Export` of the game in memory.
+    ExportGame,
+    /// Settings' `Save here` on manual slot N, from 0 (the menu's "Slot N+1").
+    SaveTo(u8),
+    /// The main menu's `Load` on manual slot N's card.
+    Load(u8),
+    /// The main menu's `Load` on the autosave's card.
+    LoadAuto,
 }
 
 /// A whole script.
@@ -140,7 +168,8 @@ pub enum ScriptError {
 }
 
 impl Script {
-    /// `smoke`, `fatal`, `check`, `perf`, `choices`, `save`, `resume`, `offline`, or a path.
+    /// `smoke`, `fatal`, `check`, `perf`, `varied`, `choices`, `save`, `resume`, `offline`, `whole`, or a
+    /// path.
     pub fn named(name: &str) -> Result<Self, ScriptError> {
         let text = match name {
             "smoke" => SMOKE.to_owned(),
@@ -152,6 +181,7 @@ impl Script {
             "save" => SAVE.to_owned(),
             "resume" => RESUME.to_owned(),
             "offline" => OFFLINE.to_owned(),
+            "whole" => WHOLE.to_owned(),
             path => std::fs::read_to_string(path).map_err(|source| ScriptError::Read {
                 path: path.to_owned(),
                 source,
@@ -295,6 +325,12 @@ pub(crate) fn run_script(
                 }
                 None
             }
+            Step::AwaitAny(stages) => {
+                if !stages.iter().any(|s| s.is_current(*app_state.get(), run)) {
+                    return;
+                }
+                None
+            }
             Step::NewGame => Some(Intent::NewGame),
             Step::Continue { away } => Some(Intent::Continue { away }),
             Step::QuitToMenu => Some(Intent::QuitToMenu),
@@ -389,6 +425,15 @@ pub(crate) fn run_script(
                 ui.clicks.write(Activated(button));
                 return;
             }
+            Step::PressSave(key) => {
+                let Some(button) = ui.save_button(key) else {
+                    return;
+                };
+                runner.next += 1;
+                runner.settle = SETTLE_FRAMES;
+                ui.clicks.write(Activated(button));
+                return;
+            }
             Step::Type(text) => {
                 if !ui.type_over(&text) {
                     return;
@@ -439,6 +484,8 @@ pub(crate) struct UiPresses<'w, 's> {
     continues: Query<'w, 's, Entity, (With<SummaryContinue>, Without<Disabled>)>,
     buttons: Query<'w, 's, (Entity, &'static Children), Pressable>,
     labels: Query<'w, 's, &'static Text>,
+    saves: Query<'w, 's, (Entity, &'static SaveButton), Pressable>,
+    menus: Query<'w, 's, (Entity, &'static MenuButton), Pressable>,
     fields: Query<'w, 's, (Entity, &'static TextValue), With<TextField>>,
     focus: ResMut<'w, InputFocus>,
     keys: MessageWriter<'w, KeyboardInput>,
@@ -461,6 +508,29 @@ impl UiPresses<'_, '_> {
             .collect();
         found.sort();
         found
+    }
+
+    /// The enabled button `key` names, if it is on screen.
+    fn save_button(&self, key: SaveKey) -> Option<Entity> {
+        let (save, slot) = match key {
+            SaveKey::ExportGame => (Some(SaveButton::ExportGame), None),
+            SaveKey::SaveTo(n) => (Some(SaveButton::SaveTo(n)), None),
+            SaveKey::Load(n) => (None, Some(SaveSlot::Manual(n))),
+            SaveKey::LoadAuto => (None, Some(SaveSlot::Auto)),
+        };
+        match (save, slot) {
+            (Some(save), _) => self
+                .saves
+                .iter()
+                .find(|(_, button)| **button == save)
+                .map(|(entity, _)| entity),
+            (None, Some(slot)) => self
+                .menus
+                .iter()
+                .find(|(_, button)| **button == MenuButton::Load(slot))
+                .map(|(entity, _)| entity),
+            (None, None) => None,
+        }
     }
 
     /// Focuses the one text field and sends the keys that replace its text with `text`: a `Backspace`
@@ -541,6 +611,7 @@ mod tests {
         assert!(Script::named("save").is_ok());
         assert!(Script::named("resume").is_ok());
         assert!(Script::named("offline").is_ok());
+        assert!(Script::named("whole").is_ok_and(|s| s.ticks_per_frame.is_none()));
         let typo = r#"{ "steps": [{ "awiat": "hub" }], "frame_limit": 1 }"#;
         assert!(serde_json::from_str::<Script>(typo).is_err());
     }
