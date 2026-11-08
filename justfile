@@ -236,10 +236,11 @@ probe *args:
 
 # The same as a Windows build started from WSL: the real GPU, and no WSLg, as `dev-win`. Setup and why:
 # crates/idle-render-wenilla/WENILLA.md, "The Windows route". A path in `--data` or `--shot` must be a
-# Windows one (`wslpath -w`); IDLE_DATA is translated for you.
+# Windows one (`wslpath -w`); IDLE_DATA is translated for you. The `.exe` starts from `/mnt/c`: started
+# from the WSL checkout, its `--shot` is refused ("Access is denied"), even into Windows' %TEMP%.
 probe-win *args:
     PATH="$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH" cargo xwin build --target x86_64-pc-windows-msvc --profile wenilla -p idle-render-wenilla --example probe
-    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" WSLENV="IDLE_DATA/p:$WSLENV" target/x86_64-pc-windows-msvc/wenilla/examples/probe.exe {{args}}
+    cd /mnt/c && IDLE_DATA="${IDLE_DATA:-{{client_data}}}" WSLENV="IDLE_DATA/p:$WSLENV" "{{justfile_directory()}}/target/x86_64-pc-windows-msvc/wenilla/examples/probe.exe" {{args}}
 
 owner-checks:
     cargo test --workspace -- --ignored --list 2>/dev/null | grep -i owner || echo "no owner-only tests"
