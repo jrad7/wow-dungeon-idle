@@ -201,8 +201,17 @@ the stub, then that run on wenilla and in a browser as a gate, and then the scre
 saves and the offline report, the real paths and arenas (`tools/path-author`), the asset
 list from content (`tools/asset-manifest`), and the rest of gear and spells. Its section
 4.9 closes it: the spike's removal, `coverage-tags` hard on `ARCH` and `PRES` as well as the seven
-sim prefixes (spec 12 §3.7), and one measured run of the whole game. Phase 5 is balance,
-the full playthrough and polish (`planning/backlog/phase-5.md`, whose full draft task 4.9.3 raises).
+sim prefixes (spec 12 §3.7), and one measured run of the whole game. Phase 5 completes v1
+under `planning/adr/0048` in the order `planning/backlog/phase-5.md` gives: the decisions and
+a baseline of every balance report; the walks (no encounter-free stretch over 150 ticks but an
+entrance, per-dungeon `encounter_pacing`); balance against spec 12 §3.6's targets, class kits
+first and then a per-dungeon creature scale in the exporter; a career report for progression
+pace; repeating the last run online; the presentation polish Phase 4 left; and a walk-and-record
+path tool. Balance work changes content only (`[TEST-050]`), apart from the encounter-pacing
+field, the exporter's scale input and the reports' new metrics, and every tuning commit carries
+its reports and `balance-diff` table. v1 closes on `balance-check --strict`, the career report in
+its band, the owner's playthrough and specs 04–08 and 10–12 Accepted, with a local `v1.0.0` tag
+the owner pushes.
 
 Crate surfaces are in each crate's `README.md` (`[ARCH-080]`); `crates/idle-app/README.md`
 is the map of the game's modules, and spec 10 §3.3 is the renderer port as built.
