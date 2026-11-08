@@ -21,16 +21,12 @@ mod path;
 #[cfg(feature = "path-json")]
 mod path_file;
 mod recording;
-#[cfg(feature = "spike-scene")]
-mod spike_scene;
 pub mod tile;
 
 pub use path::{CameraBlend, camera_on_path, point_on_path};
 #[cfg(feature = "path-json")]
 pub use path_file::{ArenaFloor, ArenaOverride, DungeonPath, PathError, PathSegment};
 pub use recording::{RecordingRenderer, RenderCall, RenderLog};
-#[cfg(feature = "spike-scene")]
-pub use spike_scene::{ScenePhase, SceneSetup, SceneUnit, SpikeScene};
 
 /// A loaded or loading interior.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]

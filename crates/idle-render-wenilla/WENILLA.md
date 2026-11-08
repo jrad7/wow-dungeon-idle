@@ -173,21 +173,28 @@ network that download fails with `No route to host` until IPv4 is forced for the
 route, and the client does not fall back. We used an `LD_PRELOAD` shim of `getaddrinfo` that sets
 `ai_family = AF_INET`. Once the cache is filled, the build needs no shim.
 
-## Running our spike
+## The Windows route
 
-`just spike` is the Linux build: `llvmpipe`, and a window through WSLg, whose compositor can wedge
-(every window then hangs right after Bevy's `SystemInfo` line, the plain stub included; only
-`wsl --shutdown` clears it). Outside `just`, `Failed to build event loop ... NoCompositor` means
-`XDG_RUNTIME_DIR` names a directory that does not exist, as WSL's default `/run/user/1000` can; the
-recipes correct it. `just spike-win` needs neither: it builds for Windows, which reaches the RTX 4080
-(the first build is about 5.5 minutes), and starts the `.exe` from WSL:
+`just dev --renderer wenilla` and `just probe` are the Linux builds: `llvmpipe`, and a window through WSLg,
+whose compositor can wedge (every window then hangs right after Bevy's `SystemInfo` line, the plain stub
+included; only `wsl --shutdown` clears it). Outside `just`, `Failed to build event loop ... NoCompositor`
+means `XDG_RUNTIME_DIR` names a directory that does not exist, as WSL's default `/run/user/1000` can; the
+recipes correct it. `just dev-win` and `just probe-win` need neither: they build for Windows, which reaches
+the RTX 4080 (a cold build is about 5.5 minutes), and start the `.exe` from WSL. A screenshot path must be
+a Windows one; write it under Windows' `%TEMP%` and copy it back, as a `\\wsl` path from `wslpath -w` has
+been refused from a background job.
 
 ```bash
-just spike-win                  # the scene, until you close the window
-just spike-win --check 45
-just spike-win --dungeon rfc    # or wc; Deadmines by default
-just spike-win --shot "$(wslpath -w ~/wow-dungeon-idle/spike-shots/spike.png)" --shot-at 1
+just dev-win                                  # the game (crates/idle-app/README.md has its flags)
+just probe-win --check 45                     # the adapter alone: an interior and a wide camera
+just probe-win --dungeon rfc --gear 20        # or wc; Deadmines by default
+just probe-win --grid 10 --probe 25 --shot 'C:\Users\me\AppData\Local\Temp\probe.png' --shot-at 30
 ```
+
+`examples/probe.rs` has every flag. Until task 4.9.1 these ran inside Phase 3's scene, a walk and then a
+5 v 3 on a loop, as `just spike-win`; the records below that name it, its `spike:` log lines or
+`target/web-spike` describe what was run then. The game's `--check` and the probe's log the same
+`stats.rs` numbers.
 
 Measured in task 3.2.1, with a 1280x720 window (these are not 3.2.7's frame-time numbers):
 
@@ -576,8 +583,8 @@ git diff --name-only idle..HEAD -- '*.rs' \
     | xargs grep -ln 'use std::time::.*Instant\|std::time::\(Instant\|SystemTime\)::now'
 ```
 
-Then fast-forward `idle` to the merge, move the pin as above, and run the spike in a browser
-(`just web-spike`). wenilla's `cargo test -p wenilla-realm` and
+Then fast-forward `idle` to the merge, move the pin as above, and run the game in a browser
+(`just web`, then `?script=check`). wenilla's `cargo test -p wenilla-realm` and
 `scripts/web-build.sh` test its realm and full client, which we do not ship.
 
 ### Taking benilla's changes before Arnesen does

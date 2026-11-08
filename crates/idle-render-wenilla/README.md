@@ -17,16 +17,20 @@ The system packages it needs are in `docs/DEVELOPMENT.md` §10. To run the engin
 
 `install(&mut app, data, window)` boots the engine in the caller's `App`, with our window and
 camera, and returns a `WenillaRenderer`. `data` is the client's `Data` folder; our configuration is
-`--data` or `IDLE_DATA`, never the engine's `WOW_*` variables (`[PRES-012]`). `just spike` and
-`just spike-win` run the Phase 3 scene (`examples/spike.rs`): walk, cut to staging, 5 v 3, then attack,
-hit, death and rise on repeat, the same `SpikeScene` as the stub's.
+`--data` or `IDLE_DATA`, never the engine's `WOW_*` variables (`[PRES-012]`). The game itself is
+`idle-app --renderer wenilla` (`just dev`, `just dev-win`). `just probe` and `just probe-win` run
+`examples/probe.rs`, the adapter with no game: one dungeon's interior, a wide camera on an arena, a
+stand-in enemy, and the rows its flags ask for, every race and gender (`--grid`), plate, missiles,
+auras, icons and crests (`--probe`), or held items on bodies and creatures (`--gear`), each reporting
+how many failed; `--check SECS` is its fault gate. Phase 3's scene, which these flags were first
+written into, went in task 4.9.1.
 
-The `webgpu` feature is the browser's backend, and `just web-spike` builds the same example for a
-page with it and serves that on localhost, flags as a query string. On wasm `install` ignores `data`, since the engine fetches
+The `webgpu` feature is the browser's backend, which `idle-app`'s own `webgpu` feature turns on
+(`just web-build`, `just web`). On wasm `install` ignores `data`, since the engine fetches
 client files from `/data` on the page's origin, and binds the canvas `#idle`. See
 [`WENILLA.md`](WENILLA.md), "In a browser".
 
-`FrameStatsPlugin` adds the frame timing that the example logs (`FrameSample`, `FrameWindow`, `Spread`,
+`FrameStatsPlugin` adds the frame timing that the app's `--check` and the example log (`FrameSample`, `FrameWindow`, `Spread`,
 `gpu_spans`, task 3.2.7). It is outside the port and nothing plays differently because of it. The
 numbers are in [`WENILLA.md`](WENILLA.md), "Frame times". `idle-app --check` adds it too (task 4.4.1).
 
@@ -59,7 +63,7 @@ gives `"name (backend, device type)"` or why not, and `idle-app` reads it for `[
 
 ## What the two probes cost Phase 4 (task 3.2.6, spec 10 §7 Q3)
 
-Both worked first time on the RTX 4080 with hand-picked ids (`just spike-win --walk-secs 0 --probe 8`), through about 450 lines in `benilla-units`, tests included, and no upstream edit. Rough line counts below are estimates, nothing has been written.
+Both worked first time on the RTX 4080 with hand-picked ids (`--probe 8` in Phase 3's scene, now `just probe-win --probe 8`), through about 450 lines in `benilla-units`, tests included, and no upstream edit. Rough line counts below are estimates, nothing has been written.
 
 | Left to do | Cost |
 |---|---|

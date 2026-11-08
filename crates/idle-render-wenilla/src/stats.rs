@@ -1,6 +1,7 @@
-//! Frame timing for the spike's log: spec 10 §3.12's target and Phase 3's D6 gate need frame, CPU
-//! and GPU time, memory and a model count (task 3.2.7). None of this reaches the port: a number here
-//! is for reading, and nothing plays differently because of one (`[ARCH-040]`).
+//! Frame timing for the app's `--check` and the adapter's `probe` example: spec 10 §3.12's target and
+//! Phase 3's D6 gate need frame, CPU and GPU time, memory and a model count (task 3.2.7). None of
+//! this reaches the port: a number here is for reading, and nothing plays differently because of one
+//! (`[ARCH-040]`).
 //!
 //! - `frame_ms`: the real clock between frames, so it holds the vsync wait when vsync is on.
 //! - `main_ms`: the main thread's busy time, `First` to `Last`.

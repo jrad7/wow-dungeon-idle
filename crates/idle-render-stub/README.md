@@ -18,9 +18,7 @@ recipe; the workspace's `default-members` still leave it out of a bare `cargo te
 `target/gallery/`. It opens no window. `examples/stub_gallery/stage.rs` is the scene, which
 `tests/headless.rs` also runs on `RecordingRenderer` and on the stub.
 
-`just spike-stub` runs the spike scene in a window. `--frames N` exits after N frames, and
-`--shot PATH --shot-at SECS` saves a screenshot. In a background job on WSL, a window needs
-`XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`.
+`just dev` runs the whole game on the stub in a window (`crates/idle-app/README.md`).
 
 ## Status against `[PRES-011]`
 

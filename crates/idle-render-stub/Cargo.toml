@@ -8,6 +8,3 @@ publish.workspace = true
 [dependencies]
 bevy.workspace = true
 idle-render.workspace = true
-
-[dev-dependencies]
-idle-render = { workspace = true, features = ["spike-scene"] }

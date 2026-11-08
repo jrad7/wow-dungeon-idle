@@ -9,8 +9,6 @@ publish.workspace = true
 # Reads `path.json` (spec 09 has `kind: path` typed here). Off by default, so the port on its own
 # keeps no dependencies.
 path-json = ["dep:serde", "dep:serde_json"]
-# The Phase 3 spike's one scene (task 3.1.2). Phase 4's scenes replace it, and this goes with it.
-spike-scene = ["path-json"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"], optional = true }

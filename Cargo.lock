@@ -3479,7 +3479,6 @@ dependencies = [
  "bevy",
  "idle-render",
  "serde_json",
- "web-sys",
  "wgpu",
 ]
 

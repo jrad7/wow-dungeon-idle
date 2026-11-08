@@ -24,15 +24,6 @@ renderer's stand-in for a missing icon (`[PRES-013]`).
 Positions are WoW yards on the client's axes and yaws are radians. Converting them
 belongs to each adapter (the crate docs have the details).
 
-The `spike-scene` feature adds `SpikeScene`, the Phase 3 spike's one scene, written
-only against `Renderer`: load an interior, walk the camera along a dungeon's `path.json`
-(built in, so it needs no filesystem), cut to staging, spawn 5 v 3
-in spec 10 §3.6's rows, then loop attack, hit, death and stand-up. A caller creates it
-with a `SceneSetup`, one of `deadmines`, `ragefire_chasm` or `wailing_caverns`, and calls
-`advance` every frame. RFC's and WC's walks are short stand-ins that cover only the first
-segments, up to the first boss. Phase 4's scenes replace it, and the feature goes with it.
-
-Status: port and `RecordingRenderer` populated (task 3.1.1), spike scene added
-(task 3.1.2), `idle-render-stub` draws it (task 3.1.3), `path.json` typed (task 3.2.2),
-all three dungeons (task 3.3.2).
-The wenilla adapter starts at task 3.2.1.
+Status: port and `RecordingRenderer` populated (task 3.1.1), `path.json` typed (task 3.2.2).
+Phase 3's one scene behind a `spike-scene` feature went in task 4.9.1: `idle-app`'s walk and combat
+scenes replaced it.

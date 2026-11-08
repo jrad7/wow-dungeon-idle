@@ -487,7 +487,7 @@ was refused on 2026-11-03.
 
 **On wenilla** (task 4.4.1): `just dev --renderer wenilla` builds the engine in, under `--profile wenilla`,
 and on WSL draws on llvmpipe through WSLg. `just dev-win ...` is the same game as a Windows build started
-from WSL, which reaches the real GPU, by `just spike-win`'s route (`crates/idle-render-wenilla/WENILLA.md`);
+from WSL, which reaches the real GPU, by the route in `crates/idle-render-wenilla/WENILLA.md`, "The Windows route";
 a path given to it must be a Windows one (`wslpath -w`).
 
 ```
@@ -496,7 +496,7 @@ just dev-win --script check --check 1800      # the gate: RFC, WC and Deadmines 
 just dev-win --arenas deadmines --shot 'C:\Users\me\AppData\Local\Temp\arenas'   # every arena, shot
 ```
 
-**`--check SECS`** (`src/check.rs`) is the fault gate, as the spike's is. Every error a system returns,
+**`--check SECS`** (`src/check.rs`) is the fault gate, as the adapter's `probe` example's is. Every error a system returns,
 the engine's included, is kept and named; every 5 s a `check:` line gives the state, the renderer's models,
 effects and failed assets and, on wenilla, frame times from the adapter's `FrameStatsPlugin`. It ends when
 the app exits or after `SECS`, and exits with an error for any fault, any failed asset, a script that

@@ -205,10 +205,10 @@ mod tests {
     fn a_page_request_loses_its_query_string() {
         assert_eq!(route("/"), Route::Page("index.html".into()));
         assert_eq!(
-            route("/index.html?dungeon=rfc&walk-secs=20"),
+            route("/index.html?seed=6&script=check"),
             Route::Page("index.html".into())
         );
-        assert_eq!(route("/spike.js"), Route::Page("spike.js".into()));
+        assert_eq!(route("/game.js"), Route::Page("game.js".into()));
     }
 
     #[test]

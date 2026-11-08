@@ -12,7 +12,6 @@ sim_crates := "-p idle-content -p idle-sim"
 # `just check` stays free of the engine; `just check-wenilla` covers the adapter (Phase 3 D3).
 wenilla_free := "--workspace --exclude idle-render-wenilla --exclude asset-manifest --exclude path-author"
 wasm_target := "wasm32-unknown-unknown"
-web_dist := "target/web-spike"
 # The game's page (`just web-build`), and the same with no engine, the size baseline (`just web-stub-build`).
 app_dist := "target/web"
 stub_dist := "target/web-stub"
@@ -45,7 +44,7 @@ format:
     cargo fmt --all
 
 clippy:
-    cargo clippy {{wenilla_free}} --all-targets --features idle-render/spike-scene -- -D warnings
+    cargo clippy {{wenilla_free}} --all-targets -- -D warnings
 
 # The wenilla adapter: lint and test it, compiling Bevy and the engine (cold: several minutes and
 # gigabytes of target/). Not in `just check`; in `just ci`. Needs the system packages in
@@ -55,8 +54,7 @@ check-wenilla:
     cargo clippy -p idle-app --features renderer-wenilla --all-targets -- -D warnings
     cargo test -p idle-render-wenilla -p benilla-units -p asset-manifest -p path-author
     cargo test -p idle-app --features renderer-wenilla
-    cargo test -p idle-render-wenilla --example spike
-    cargo clippy --target {{wasm_target}} -p idle-render-wenilla --example spike --features webgpu -- -D warnings
+    cargo test -p idle-render-wenilla --example probe
     cargo clippy --target {{wasm_target}} -p idle-app --features webgpu -- -D warnings
     cargo clippy --target {{wasm_target}} -p idle-app --features renderer-wenilla,webgpu -- -D warnings
 
@@ -101,14 +99,14 @@ deny:
 # nextest runs the test binaries side by side (cargo test runs them one after another, ~12 minutes
 # warm); it skips doctests, so the second line runs those.
 test:
-    cargo nextest run {{wenilla_free}} --features idle-sim/sim-debug,idle-render/spike-scene
-    cargo test --doc {{wenilla_free}} --features idle-sim/sim-debug,idle-render/spike-scene
+    cargo nextest run {{wenilla_free}} --features idle-sim/sim-debug
+    cargo test --doc {{wenilla_free}} --features idle-sim/sim-debug
     cargo test -q -p idle-sim --features sim-trace --lib -- rng a_reference_that_does_not_resolve
 
 # Purity fence: the pure crates must build for wasm ([ARCH-020]), and the renderer port
-# with them, since the browser build holds it ([PRES-010]).
+# with them, since the browser build holds it ([PRES-010]), `path.json`'s reader included.
 wasm-sim:
-    cargo build {{sim_crates}} -p idle-render --features idle-render/spike-scene --target {{wasm_target}}
+    cargo build {{sim_crates}} -p idle-render --features idle-render/path-json --target {{wasm_target}}
 
 # wasm build plus the native-vs-wasm determinism hash comparison ([ARCH-064],
 # spec 12 §3.3 item 3): idle-sim's determinism test runs natively and as
@@ -229,33 +227,22 @@ balance-verify report:
 # no compositor. WSLg's socket is here. Any directory that exists is left alone.
 xdg_runtime := 'if [ -d "$XDG_RUNTIME_DIR" ]; then echo "$XDG_RUNTIME_DIR"; else echo /mnt/wslg/runtime-dir; fi'
 
-# The Phase 3 scene on the engine, on the Linux side: llvmpipe, and a window through WSLg. The
-# client's Data folder is IDLE_DATA, by default the one on this machine, or `--data`. Flags:
-# crates/idle-render-wenilla/examples/spike.rs.
-spike *args:
-    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" XDG_RUNTIME_DIR="$({{xdg_runtime}})" cargo run --profile wenilla -p idle-render-wenilla --example spike -- {{args}}
+# The adapter's probes with no game: one dungeon's interior, a wide camera on an arena, and the rows the
+# flags ask for (`--grid`, `--probe`, `--gear`), on the Linux side: llvmpipe, and a window through WSLg.
+# The client's Data folder is IDLE_DATA, by default the one on this machine, or `--data`. Flags:
+# crates/idle-render-wenilla/examples/probe.rs.
+probe *args:
+    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" XDG_RUNTIME_DIR="$({{xdg_runtime}})" cargo run --profile wenilla -p idle-render-wenilla --example probe -- {{args}}
 
-# The same scene as a Windows build started from WSL: the real GPU, and no WSLg. Setup and why:
-# crates/idle-render-wenilla/WENILLA.md, "Running our spike". A path in `--data` or `--shot` must be
-# a Windows one (`wslpath -w`); IDLE_DATA is translated for you.
-spike-win *args:
-    PATH="$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH" cargo xwin build --target x86_64-pc-windows-msvc --profile wenilla -p idle-render-wenilla --example spike
-    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" WSLENV="IDLE_DATA/p:$WSLENV" target/x86_64-pc-windows-msvc/wenilla/examples/spike.exe {{args}}
-
-# The Phase 3 scene on the stub, in a window. Flags: crates/idle-render-stub/examples/spike_scene.rs.
-spike-stub *args:
-    XDG_RUNTIME_DIR="$({{xdg_runtime}})" cargo run -p idle-render-stub --example spike_scene -- {{args}}
+# The same as a Windows build started from WSL: the real GPU, and no WSLg, as `dev-win`. Setup and why:
+# crates/idle-render-wenilla/WENILLA.md, "The Windows route". A path in `--data` or `--shot` must be a
+# Windows one (`wslpath -w`); IDLE_DATA is translated for you.
+probe-win *args:
+    PATH="$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH" cargo xwin build --target x86_64-pc-windows-msvc --profile wenilla -p idle-render-wenilla --example probe
+    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" WSLENV="IDLE_DATA/p:$WSLENV" target/x86_64-pc-windows-msvc/wenilla/examples/probe.exe {{args}}
 
 owner-checks:
     cargo test --workspace -- --ignored --list 2>/dev/null | grep -i owner || echo "no owner-only tests"
-
-# The spike for a browser, into target/web-spike: flags as wenilla's scripts/web-build.sh sets them,
-# simd128 and wasm-opt -O3 for frame rate, the name section dropped as half the file. Needs
-# wasm-bindgen-cli at the lock's exact version and binaryen (docs/DEVELOPMENT.md §10).
-web-spike-build:
-    {{wasm_flags}} cargo build --release --target {{wasm_target}} -p idle-render-wenilla --example spike --features webgpu
-    @just _web-bundle target/{{wasm_target}}/release/examples/spike.wasm {{web_dist}}
-    @just size
 
 # A built wasm into a page in `out`: wasm-bindgen as `game`, `wasm-opt -O3`, and web/'s boot files.
 _web-bundle wasm out:
@@ -273,8 +260,10 @@ _web-content out:
     python3 -c 'import json, sys; print("\n".join(json.load(open(sys.argv[1]))["files"]))' target/web-index.json | while read -r file; do mkdir -p "{{out}}/content/$(dirname "$file")"; cp "content/base/$file" "{{out}}/content/$file"; done
     mv target/web-index.json {{out}}/content/index.json
 
-# The game for a browser, into target/web: idle-app on wenilla, flags as `web-spike-build`'s, and the
-# content pack beside it. `web/config.json` goes with it; `?stub=1` draws on the stub instead.
+# The game for a browser, into target/web: idle-app on wenilla, flags as wenilla's scripts/web-build.sh
+# sets them, simd128 and wasm-opt -O3 for frame rate, the name section dropped as half the file, and the
+# content pack beside it. Needs wasm-bindgen-cli at the lock's exact version and binaryen
+# (docs/DEVELOPMENT.md §10). `web/config.json` goes with it; `?stub=1` draws on the stub instead.
 web-build:
     {{wasm_flags}} cargo build --release --target {{wasm_target}} -p idle-app --features renderer-wenilla,webgpu
     @just _web-bundle target/{{wasm_target}}/release/idle-app.wasm {{app_dist}}
@@ -291,7 +280,8 @@ web-stub-build:
 
 # Build the game and serve it at http://127.0.0.1:<port>/ with no server but plain files ([PRES-090],
 # [ARCH-070]). Settings go in the query string over web/config.json: `?stub=1`, `?script=check`,
-# `?check=SECS`, `?seed=N` (crates/idle-app/README.md). Bound to loopback, as `web-spike`. Ctrl-C stops it.
+# `?check=SECS`, `?seed=N` (crates/idle-app/README.md). Bound to loopback, since on mirrored WSL networking anything else puts
+# the client's files on the LAN. Ctrl-C stops it.
 # Open 127.0.0.1, not localhost: Windows tries ::1 first, and as this server closes each connection,
 # every request then waits about 0.2 s (task 4.7.4, WENILLA.md).
 web port="8765": web-build
@@ -299,15 +289,6 @@ web port="8765": web-build
     @ln -sfn "$(realpath data/client)" {{app_dist}}/data
     @echo "http://127.0.0.1:{{port}}/"
     python3 -m http.server {{port}} --bind 127.0.0.1 --directory {{app_dist}}
-
-# Build the spike and serve it at http://127.0.0.1:<port>/ with no server but plain files ([PRES-090]):
-# open it in Chrome or Edge, flags go in the query string. Bound to loopback, since on mirrored WSL
-# networking anything else puts the client's files on the LAN. Stop it with Ctrl-C.
-web-spike port="8765": web-spike-build
-    @test -d data/client || (echo "no data/client: run just asset-export first" >&2; exit 1)
-    @ln -sfn "$(realpath data/client)" {{web_dist}}/data
-    @echo "http://127.0.0.1:{{port}}/"
-    python3 -m http.server {{port}} --bind 127.0.0.1 --directory {{web_dist}}
 
 # The client files the game can ask for, derived from content and the client's tables, with the
 # preload list for the page's first-run bar (spec 01 §4.7, [ARCH-070], [PRES-091]):
@@ -324,8 +305,8 @@ asset-manifest:
     cargo run -q --release -p asset-manifest -- list --data "${IDLE_DATA:-{{client_data}}}"
 
 # Log what a browser asks for into target/recorded-files.txt, to set beside the derived list: run this,
-# then open the page (the game's, `just web-build`, or `just asset-record target/web-spike` for the
-# spike's). Stop it with Ctrl-C.
+# then open the page (the game's, `just web-build`; `just asset-record target/web-stub` for the stub's).
+# Stop it with Ctrl-C.
 asset-record page=app_dist:
     cargo run -q --release -p asset-manifest -- record --data "${IDLE_DATA:-{{client_data}}}" --page {{page}}
 
@@ -333,8 +314,7 @@ asset-record page=app_dist:
 asset-export out="data/client":
     cargo run -q --release -p asset-manifest -- export --data "${IDLE_DATA:-{{client_data}}}" --out {{out}}
     @du -sh {{out}}
-    @mkdir -p {{web_dist}} {{app_dist}}
-    ln -sfn "$(realpath {{out}})" {{web_dist}}/data
+    @mkdir -p {{app_dist}}
     ln -sfn "$(realpath {{out}})" {{app_dist}}/data
 
 # Each dungeon's walk from the client's geometry, with arenas, and a report of each segment's yards and
@@ -354,7 +334,7 @@ path-author-orders:
 
 # What the browser builds weigh, in bytes: the stub's page is spec 10 §3.12's baseline.
 size:
-    @for dir in {{stub_dist}} {{app_dist}} {{web_dist}}; do if [ -f $dir/game_bg.wasm ]; then echo "$dir: game_bg.wasm $(wc -c < $dir/game_bg.wasm), gzip -6 $(gzip -6 -c $dir/game_bg.wasm | wc -c); game.js $(wc -c < $dir/game.js)"; else echo "$dir: not built"; fi; done
+    @for dir in {{stub_dist}} {{app_dist}}; do if [ -f $dir/game_bg.wasm ]; then echo "$dir: game_bg.wasm $(wc -c < $dir/game_bg.wasm), gzip -6 $(gzip -6 -c $dir/game_bg.wasm | wc -c); game.js $(wc -c < $dir/game.js)"; else echo "$dir: not built"; fi; done
 
 # The game in a window, on the stub; `--renderer wenilla` builds the engine in (`--profile wenilla`,
 # llvmpipe on WSL) and reads the client from IDLE_DATA or `--data`. Flags: crates/idle-app/README.md.
@@ -362,7 +342,8 @@ dev *args:
     if [[ " {{args}} " == *" --renderer wenilla "* ]]; then engine="--profile wenilla --features renderer-wenilla"; else engine=""; fi; \
       IDLE_DATA="${IDLE_DATA:-{{client_data}}}" XDG_RUNTIME_DIR="$({{xdg_runtime}})" cargo run $engine -p idle-app -- --content content/base {{args}}
 
-# The game on wenilla as a Windows build started from WSL: the real GPU, and no WSLg, as `spike-win`.
+# The game on wenilla as a Windows build started from WSL: the real GPU, and no WSLg (WENILLA.md,
+# "The Windows route").
 # A path in `--data`, `--script FILE` or `--ticker` must be a Windows one (`wslpath -w`); IDLE_DATA
 # and the content pack are translated for you. Task 4.4.1's gate: `just dev-win --script check --check 1800`.
 dev-win *args:

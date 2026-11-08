@@ -1,5 +1,5 @@
 //! `--check SECS`: the fault gate for a run on a real renderer (spec 12 §3.9, task 4.4.1), as the
-//! spike's `--check` is for its scene.
+//! adapter's `probe` example's `--check` is for its rows.
 //!
 //! - Every error a system returns is a **fault**, kept and named, where Bevy would only log it: an
 //!   engine system that wanted a resource only a game supplies, or one of ours.

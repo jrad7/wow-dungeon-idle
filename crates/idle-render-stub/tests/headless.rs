@@ -1,5 +1,5 @@
-//! The stub in a real Bevy `App` with no window and no GPU backend: the spike scene runs for a
-//! fixed frame count, and each port call changes the world as `[PRES-011]` says.
+//! The stub in a real Bevy `App` with no window and no GPU backend: each port call changes the world
+//! as `[PRES-011]` says, and the gallery's stage runs on it from load to unload.
 //!
 //! Tags: ARCH-031, PRES-011, PRES-013, PRES-110.
 
@@ -17,8 +17,7 @@ use bevy::window::{ExitCondition, WindowResolution};
 use idle_render::{
     AnimationId, Appearance, CameraPose, CharacterVisual, ChrRaceId, ClassRef, DisplayId,
     EquipmentVisuals, FxHandle, FxRenderer, IconProvider, IconRef, InteriorRef, ModelHandle,
-    ModelRenderer, Pose, RecordingRenderer, RenderCall, Renderer, ScenePhase, SceneSetup, Socket,
-    SpikeScene, WmoRef, WorldRenderer,
+    ModelRenderer, Pose, RecordingRenderer, RenderCall, Renderer, Socket, WmoRef, WorldRenderer,
 };
 use idle_render_stub::{
     AuraRing, FloorMarker, Nameplate, SpellBolt, StubImages, StubModel, StubRenderer, TILE_SIZE,
@@ -75,104 +74,6 @@ fn hero() -> CharacterVisual {
         appearance: Appearance::default(),
         visuals: EquipmentVisuals::default(),
     }
-}
-
-/// The scene and its renderer, as `examples/spike_scene.rs` holds them.
-#[derive(Resource)]
-struct Spike {
-    renderer: Box<dyn Renderer>,
-    scene: SpikeScene,
-}
-
-fn advance_spike(time: Res<Time>, mut spike: ResMut<Spike>) {
-    let Spike { renderer, scene } = spike.as_mut();
-    scene.advance(renderer.as_mut(), time.delta_secs());
-}
-
-// [ARCH-031] [PRES-110] The whole script runs on the stub with no GPU: 30 s at 20 fps covers
-// the 12 s walk and more than one 12.8 s cycle of attack, hit, death and stand-up.
-#[test]
-fn the_spike_scene_runs_headless_for_a_fixed_frame_count() {
-    let renderer = StubRenderer::new();
-    let mut app = app_with(&renderer, Duration::from_millis(50));
-
-    let mut boxed: Box<dyn Renderer> = Box::new(renderer);
-    let setup = SceneSetup {
-        walk_secs: 12.0,
-        ..SceneSetup::deadmines()
-    };
-    let scene = SpikeScene::new(setup, boxed.as_mut());
-    app.insert_resource(Spike {
-        renderer: boxed,
-        scene,
-    })
-    .add_systems(Update, advance_spike);
-
-    let mut saw_a_fall = false;
-    let mut phases = vec![app.world().resource::<Spike>().scene.phase()];
-    for _ in 0..600 {
-        app.update();
-        let phase = app.world().resource::<Spike>().scene.phase();
-        if phases.last() != Some(&phase) {
-            phases.push(phase);
-        }
-        let fallen = app
-            .world_mut()
-            .query_filtered::<&Transform, With<StubModel>>()
-            .iter(app.world())
-            .filter(|transform| (transform.rotation * Vec3::Y).y < 0.1)
-            .count();
-        saw_a_fall |= fallen == 3;
-    }
-
-    assert_eq!(
-        phases,
-        [
-            ScenePhase::Loading,
-            ScenePhase::Walking,
-            ScenePhase::Fighting
-        ]
-    );
-    assert_eq!(count::<FloorMarker>(&mut app), 1);
-    assert_eq!(count::<StubModel>(&mut app), 8);
-    assert_eq!(count::<Nameplate>(&mut app), 8);
-    assert!(saw_a_fall, "the three enemies never lay down together");
-
-    let names: Vec<String> = app
-        .world_mut()
-        .query_filtered::<&Text, With<Nameplate>>()
-        .iter(app.world())
-        .map(|text| text.0.clone())
-        .collect();
-    assert!(names.iter().any(|name| name == "Tank"), "{names:?}");
-    assert!(
-        names.iter().any(|name| name == "Defias Evoker"),
-        "{names:?}"
-    );
-
-    let diagnostics = app.world().resource::<Spike>().renderer.diagnostics();
-    assert_eq!(diagnostics.models, 8);
-    assert_eq!(diagnostics.interiors, 1);
-    assert_eq!(diagnostics.adapter, "", "no GPU backend here");
-
-    // Every unit stands on the floor: the floor is at the staged point's height.
-    let floor_height = app
-        .world_mut()
-        .query_filtered::<&Transform, With<FloorMarker>>()
-        .single(app.world())
-        .unwrap()
-        .translation
-        .y;
-    let feet: Vec<f32> = app
-        .world_mut()
-        .query_filtered::<&Transform, With<StubModel>>()
-        .iter(app.world())
-        .map(|transform| transform.translation.y)
-        .collect();
-    assert!(
-        feet.iter().all(|y| (y - floor_height).abs() < 1e-3),
-        "floor {floor_height}, feet {feet:?}"
-    );
 }
 
 // [PRES-011] A pose reaches the transform in Bevy's axes, and Death falls and holds until
@@ -391,7 +292,8 @@ fn the_stage_makes_every_call_on_the_port() {
     }
 }
 
-// [PRES-011] The same scene on the stub: walls, rings and balls exist, each until it should not.
+// [ARCH-031] [PRES-110] [PRES-011] The same scene on the stub, with no GPU: walls, rings and balls
+// exist, each until it should not.
 #[test]
 fn the_stage_on_the_stub_draws_each_thing() {
     let mut renderer = StubRenderer::new();

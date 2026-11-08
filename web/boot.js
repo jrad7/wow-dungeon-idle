@@ -6,7 +6,7 @@
 // parses. The game tells the page when its first screen is up (`idle:scene-up`) and when it cannot
 // start at all (`idle:fatal`), as DOM events on `window` (`idle_app::page`).
 
-// wasm-bindgen's `--out-name game`, for the app and the spike alike.
+// wasm-bindgen's `--out-name game`, for every page `just _web-bundle` makes.
 const GLUE = "./game.js";
 const WASM = "./game_bg.wasm";
 const CONFIG = "./config.json";
@@ -23,9 +23,6 @@ const PRELOAD_AT_ONCE = 8;
 const PRELOAD_MAP = "__idlePreload";
 // config.json's fields, and the query keys they become.
 const CONFIG_KEYS = { dataRoot: "data", renderer: "renderer", contentRoot: "content" };
-// The spike says when its scene is up only by a console line: its first phase past Loading. It goes
-// with the spike, in task 4.9.1.
-const SPIKE_SCENE_IS_UP = /^spike: (?!Loading )\w+ at /;
 
 const loader = document.getElementById("loader");
 const bar = document.getElementById("bar");
@@ -85,9 +82,6 @@ function watchConsole() {
     if (!line.startsWith("boot:")) {
       recentLines.push(line);
       recentLines.splice(0, recentLines.length - DIAGNOSTIC_LINES);
-    }
-    if (SPIKE_SCENE_IS_UP.test(line)) {
-      sceneUp();
     }
   };
   console.error = (...args) => {
