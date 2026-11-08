@@ -15,7 +15,7 @@ repository outside this one, and it reads the client at run time.
 | Base revision | `ba8ab06dab11e3dc72e4ff0391dcff15211cf8de` (`Arnesen/wenilla` `main`, committed 2026-11-02) |
 | Current pin | `c56743b5029ea203a34939e68cc731cbc59bef40` (task 4.8.2) |
 | Local clone | `~/wow-dungeon-idle/wenilla`, with `idle` checked out |
-| Pushed | **No.** `idle` was pushed at `ee759882` on 2026-11-04; `d455b2d8` (4.7.4), `ce8b4e3d` (4.8.1) and `c56743b5` (4.8.2) are local only, so `Cargo.toml` and `deny.toml` name the `file://` clone until the owner approves pushing it ("Moving the pin") |
+| Pushed | Yes. `idle` is on `origin` at `c56743b5` (pushed 2026-11-08 with the owner's approval), so `Cargo.toml` and `deny.toml` name `https://github.com/jrad7/wenilla` again |
 | Licence | `MIT OR Apache-2.0` (workspace `Cargo.toml`) |
 
 The base is the head of `main` on the day the fork was made, and the revision Phase 3's plan
