@@ -501,6 +501,24 @@ What the engine cannot know from a display id, and how it reads it:
 - **The sword's angle.** `benilla-app` seats a weapon at its attachment with translation only, as
   `SeatOn` does, so the angle is the model's own.
 
+## Cast kits and the effect lifecycle (task 4.8.2)
+
+`benilla-units`' `EffectLife` runs each kit model the way the client does: a one-shot (cast kit, impact)
+goes after one pass of its birth, a state (aura, channel) settles on `Hold` (158) or parks, a precast
+repeats, and `stop_fx` plays `Decay` (159) out if the model has one. The adapter logs one line per kit
+started (`fx N Cast(Hold) visual:…`, `Cast(Release)`, `Aura`, `flies`, `lands`) and per visual stopped
+or over, so a check run can be read by grep.
+
+On the RTX 4080 at pin `c56743b5`, `just dev-win --script check --check 1800` (seed 1): 52559 frames at
+60.0 fps, `check: 0 fault(s), 0 asset(s) failed, exit success: ok`, `at the end, 0 models 0 fx 0
+failed`. The trace has 433 holds (every one a precast kit, `Relive`), 809 releases, 1288 flights and 134
+auras; for example visual 3860: `Cast(Hold)` kit 3290, stopped, `Cast(Release)` kit 3291, `flies`
+with a missile, `lands` one impact model, each handle stopped. Seed 1 wipes on Rhahk'zor, so it meets
+no Defias Evoker; `--seed 5` reaches him (10 Fireballs in `idle-headless run --choices first`, which the
+script's first-option answers match). The real client has every kit model for all 112 v1 visuals
+(`every_v1_visuals_kits_are_in_the_client`): precast 59, cast 82, channel 5, impact 86, state 24, 123
+models, 28 with `Hold` and 11 with `Decay`.
+
 ## Moving the pin
 
 A pin move is one commit in each repository, within one task:
