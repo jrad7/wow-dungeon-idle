@@ -478,6 +478,28 @@ How to read them:
 - **Not measured:** a new profile through `127.0.0.1` (the first-frame pipeline compiling 4.4.3 found
   is in neither of the last two rows), and §3.12's 1440p case at this pin.
 
+## Gear and held items (task 4.8.1)
+
+`just spike-win --walk-secs 0 --gear 20 --check 60 --win 1600x900` stands a human man and a tauren
+woman each with a sword and a tower shield, a drawn bow, a cloak (turned to show it) and a two-hander,
+and seven v1 creatures holding theirs, behind the Deadmines fight. On the RTX 4080 at pin `ce8b4e3d`:
+`spike: gear 0 of 15 failed after 20s`, `assets_failed: 0`, `check found 0 fault(s)`, 60.0 fps over
+the fight with 23 models (p99 18.48 ms). Stills with `--shot` are in
+`~/wow-dungeon-idle/spike-shots/gear/`, outside git: the capes read from behind, the bow is drawn
+across the body, the shield stands edge-on along the forearm, and the Taskmaster's rifle stays
+hidden while it holds its two-hander.
+
+What the engine cannot know from a display id, and how it reads it:
+
+- **Shield or weapon.** `ItemDisplayInfo` has no inventory type, so a model named `Shield_` or
+  `Buckler_` is a shield (`benilla_units::held_folder`). `tests/client_tables.rs` holds that rule to
+  the asset list's folder for every held display v1 has (230) and checks every cloak's texture (45).
+- **Drawn or stowed.** 1.12 shows a ranged weapon only while drawn; the adapter draws it on
+  `ATTACK_BOW`, `ATTACK_RIFLE` or `ATTACK_THROWN`, and a melee swing puts the pair back. Nothing is
+  stowed on the back or hip, since an item's sheath type is not in content.
+- **The sword's angle.** `benilla-app` seats a weapon at its attachment with translation only, as
+  `SeatOn` does, so the angle is the model's own.
+
 ## Moving the pin
 
 A pin move is one commit in each repository, within one task:
