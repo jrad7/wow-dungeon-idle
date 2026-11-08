@@ -193,7 +193,7 @@ bench:
 # [TEST-051] the latest report per (dungeon, preset) vs balance/targets.json;
 # soft (exit 0 on misses) unless ARGS has --strict.
 balance-check *args:
-    cargo run -q --release -p idle-headless -- balance-check {{args}}
+    cargo run -q -p idle-headless -- balance-check {{args}}
 
 # --- manual -----------------------------------------------------------------
 
@@ -217,17 +217,19 @@ sim-smoke:
 
 # [TEST-040] mass-simulate one dungeon with a balance/presets party spec and
 # write a dated report, e.g. `just simulate dungeon:ragefire_chasm fresh_min_level`.
+# The balance recipes build the dev profile, not --release: it simulates 10 000 runs in under
+# a minute and puts no second profile in target/ (task 5.0.2).
 simulate dungeon preset runs="10000":
-    cargo run -q --release -p idle-headless -- simulate --dungeon {{dungeon}} --party-spec {{preset}} --runs {{runs}} --table \
+    cargo run -q -p idle-headless -- simulate --dungeon {{dungeon}} --party-spec {{preset}} --runs {{runs}} --table \
       --out balance/reports/$(date -u +%Y-%m-%d)-$(echo {{dungeon}} | sed 's/^dungeon://')-$(echo {{preset}} | sed 's/^party_spec://; s|.*/||; s/\.json$//').json
 
 # [TEST-053] per-metric delta of two reports with target bands.
 balance-diff a b:
-    cargo run -q --release -p idle-headless -- balance-diff {{a}} {{b}}
+    cargo run -q -p idle-headless -- balance-diff {{a}} {{b}}
 
 # [TEST-052] re-run a committed report and require identical numbers.
 balance-verify report:
-    cargo run -q --release -p idle-headless -- balance-verify {{report}}
+    cargo run -q -p idle-headless -- balance-verify {{report}}
 
 # WSL often sets XDG_RUNTIME_DIR to a /run/user directory that does not exist, and winit then finds
 # no compositor. WSLg's socket is here. Any directory that exists is left alone.

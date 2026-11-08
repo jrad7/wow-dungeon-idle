@@ -242,6 +242,9 @@ pub(crate) struct RunResult {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wipe_at: Option<String>,
     pub ticks: u64,
+    /// Ticks the party walked (one `WalkProgress` each, `[SIM-053]`); a wiped
+    /// run stops short of the whole path.
+    pub walk_ticks: u64,
     /// Per party slot: spec, role, damage, healing, deaths.
     pub members: Vec<(String, Role, u64, u64, u32)>,
     pub boons: Vec<String>,
@@ -298,6 +301,7 @@ pub(crate) fn one_run(setup: &Setup, i: u64) -> Result<RunResult> {
         let now = game.now();
         for event in game.drain_events() {
             match event.kind {
+                EventKind::WalkProgress { .. } => r.walk_ticks += 1,
                 EventKind::CombatStarted { units, .. } => {
                     fight = Some((has_boss(setup, &units), now));
                 }
@@ -413,9 +417,17 @@ pub(crate) struct Report {
     pub outcomes: BTreeMap<String, u64>,
     pub wipe_by_node: BTreeMap<String, u64>,
     pub run_ticks: Percentiles,
+    /// Ticks walked per run (fights, choices and events not counted). Absent
+    /// in reports made before task 5.0.2.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub walk_ticks: Option<Percentiles>,
     /// Absent in reports made before task 2.3.3.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fight_ticks: Option<FightTicks>,
+    /// Finished fights per run, trash and boss apart as in `fight_ticks`.
+    /// Absent in reports made before task 5.0.2.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fights_per_run: Option<FightsPerRun>,
     pub damage_share_bp: Shares,
     pub healing_share_bp: Shares,
     pub deaths_per_run: PerRole,
@@ -450,6 +462,13 @@ pub(crate) struct FightTicks {
     pub max: u64,
     /// Fights that reached `combat_max_ticks` (ADR-0040).
     pub at_cap: u64,
+}
+
+/// Fights per run, split as [`FightTicks`] splits them (ADR-0048 D1).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub(crate) struct FightsPerRun {
+    pub trash: Percentiles,
+    pub boss: Percentiles,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -541,6 +560,21 @@ fn fight_ticks(setup: &Setup, runs: &[RunResult]) -> FightTicks {
     }
 }
 
+fn fights_per_run(runs: &[RunResult]) -> FightsPerRun {
+    let count = |boss: bool| -> Vec<u64> {
+        runs.iter()
+            .map(|r| {
+                u64::try_from(r.fights.iter().filter(|(b, _)| *b == boss).count())
+                    .unwrap_or(u64::MAX)
+            })
+            .collect()
+    };
+    FightsPerRun {
+        trash: percentiles(&mut count(false)),
+        boss: percentiles(&mut count(true)),
+    }
+}
+
 /// Folds the runs into the report (`generated` and `elapsed_wall_ms` are
 /// the caller's).
 pub(crate) fn aggregate(setup: &Setup, runs: &[RunResult]) -> Report {
@@ -618,7 +652,11 @@ pub(crate) fn aggregate(setup: &Setup, runs: &[RunResult]) -> Report {
             p90: percentile(&ticks, 90),
             mean: mean(ticks_sum, n),
         },
+        walk_ticks: Some(percentiles(
+            &mut runs.iter().map(|r| r.walk_ticks).collect::<Vec<_>>(),
+        )),
         fight_ticks: Some(fight_ticks(setup, runs)),
+        fights_per_run: Some(fights_per_run(runs)),
         damage_share_bp: Shares {
             by_role: shares(dmg_role),
             by_spec: shares(dmg_spec),
@@ -789,23 +827,23 @@ pub(crate) fn render_table(r: &Report) -> String {
         "clear rate",
         format!("{} ({})", pct(r.clear_rate_bp), outcomes.join(", ")),
     );
-    line(
-        "run ticks",
+    let spread = |t: &Percentiles| {
         format!(
             "p10 {}  p50 {}  p90 {}  mean {:.1}",
-            r.run_ticks.p10, r.run_ticks.p50, r.run_ticks.p90, r.run_ticks.mean
-        ),
-    );
+            t.p10, t.p50, t.p90, t.mean
+        )
+    };
+    line("run ticks", spread(&r.run_ticks));
+    if let Some(w) = &r.walk_ticks {
+        line("walk ticks", spread(w));
+    }
+    if let Some(f) = &r.fights_per_run {
+        line("trash per run", spread(&f.trash));
+        line("bosses per run", spread(&f.boss));
+    }
     if let Some(f) = &r.fight_ticks {
-        for (label, t) in [("trash fights", &f.trash), ("boss fights", &f.boss)] {
-            line(
-                label,
-                format!(
-                    "p10 {}  p50 {}  p90 {}  mean {:.1}",
-                    t.p10, t.p50, t.p90, t.mean
-                ),
-            );
-        }
+        line("trash fights", spread(&f.trash));
+        line("boss fights", spread(&f.boss));
         line(
             "longest fight",
             format!("{} ({} at the cap)", f.max, f.at_cap),

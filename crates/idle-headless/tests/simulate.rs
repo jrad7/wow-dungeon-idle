@@ -182,6 +182,9 @@ fn table_prints_a_summary() {
     for label in [
         "clear rate",
         "run ticks",
+        "walk ticks",
+        "trash per run",
+        "bosses per run",
         "damage by role",
         "loot per run",
         "xp per run",
@@ -336,6 +339,18 @@ fn balance_verify_and_diff() {
         .unwrap()
         .to_owned();
     assert!(row.contains("+1") && row.contains("[6000, 7000]"), "{row}");
+    // Task 5.0.2: the walk and the fight counts are rows like any other.
+    for metric in [
+        "walk_ticks.p50 ",
+        "fights_per_run.trash.mean ",
+        "fights_per_run.boss.p50 ",
+    ] {
+        assert!(
+            stdout(&diff).lines().any(|l| l.starts_with(metric)),
+            "no `{metric}` row in\n{}",
+            stdout(&diff)
+        );
+    }
 }
 
 // [TEST-051] spec 12 §3.6 "composition matters": a `baseline` target pairs
@@ -913,4 +928,49 @@ fn rfc_plays_like_a_fight() {
     assert!((100..=400).contains(&trash), "median trash fight {trash}");
     assert!(fights["boss"]["p50"].as_u64().unwrap() > 0);
     assert_eq!(fights["at_cap"], 0);
+}
+
+// [TEST-041] [TEST-042] Task 5.0.2: a report counts the ticks walked and the
+// fights per run. A geared party clears RFC, so every run walks the whole path
+// (the sum of its segments' `length_ticks`) and meets every boss node once.
+#[test]
+fn reports_count_the_walk_and_the_fights_per_run() {
+    let out = tmp("walk_and_fights.json");
+    let o = cli(&[
+        "simulate",
+        "--dungeon",
+        RFC,
+        "--party-spec",
+        "geared_bracket_max",
+        "--runs",
+        "12",
+        "--out",
+        out.to_str().unwrap(),
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let report: Value = serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+    assert_eq!(report["clear_rate_bp"], 10_000, "a geared party clears");
+    let def: Value = serde_json::from_str(
+        &std::fs::read_to_string(root().join("content/base/dungeons/ragefire_chasm/dungeon.json"))
+            .unwrap(),
+    )
+    .unwrap();
+    let def = def.get("items").map_or(&def, |items| &items[0]);
+    let segments = def["segments"].as_array().unwrap();
+    let path: u64 = segments
+        .iter()
+        .map(|s| s["length_ticks"].as_u64().unwrap())
+        .sum();
+    let walk = &report["walk_ticks"];
+    assert_eq!(walk["p10"], path, "{walk}");
+    assert_eq!(walk["p90"], path, "{walk}");
+    assert!(report["run_ticks"]["p10"].as_u64().unwrap() > path);
+    let bosses = segments
+        .iter()
+        .filter(|s| s.get("node").and_then(|n| n.get("boss")).is_some())
+        .count();
+    let fights = &report["fights_per_run"];
+    assert_eq!(fights["boss"]["p10"], bosses, "{fights}");
+    assert_eq!(fights["boss"]["p90"], bosses, "{fights}");
+    assert!(fights["trash"]["mean"].as_f64().unwrap() > 0.0, "{fights}");
 }
