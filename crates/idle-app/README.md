@@ -472,12 +472,13 @@ then Continue).
 ```
 just dev                              # a window on the stub; stops at the main menu
 just dev --script smoke               # walks every state, one frame each, then exits
-just smoke                            # smoke, choices and fatal: no window, no GPU ([PRES-110])
+just smoke                            # smoke, choices, whole and fatal: no window, no GPU ([PRES-110])
 cargo test -p idle-app                # the same, plus what the scripts cannot show
 ```
 
 Flags: `--content DIR` (`IDLE_CONTENT`), `--data DIR` (`IDLE_DATA`), `--saves DIR`, `--renderer stub|wenilla`
-(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|varied|perf|choices|save|resume|FILE`, `--ticker FILE`, `--check SECS`,
+(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|varied|perf|choices|save|resume|offline|whole|FILE`, `--ticker FILE`, `--check SECS`,
+`--ticks-per-frame N` (the sim stepped N ticks a frame over the script's own setting; native only),
 `--shot DIR` with `--shot-every SECS` (the window as `DIR/shot-NNN.png`, every 30 s by default; Bevy's
 screenshot of its own surface, so nothing else on the screen; not with `--headless`), `--headless`,
 `--window WxH` (the native window's size, as `2560x1440`), `--extra-models N` (below), `--arenas DUNGEON`
@@ -526,6 +527,18 @@ back row, from the swirl to the fight's end: no v1 pack has more than 3 creature
 Caverns and the Deadmines in turn, answering every choice with its first option, on real time. Each
 dungeon unlocks the next, so seed 1 is one where all three clear; `tests/check.rs` runs it on the stub,
 fast-forwarded, and holds it to three summaries.
+
+**`--script whole`** (`scripts/whole.json`, task 4.9.3) is the whole game once: a hero made on screen, a
+run of each v1 dungeon at 4x, `Save here` on Slot 1 and that slot's `Load` from the menu, the game's
+Export copied and imported from the menu into Slot 2 with *Save to Slot 2 and play*, and 8 h away from
+the hub into the offline report and on. Seed 2 clears all three (seed 1 wipes on Rhahk'zor in it). It
+is written for real time, as a `--check` on wenilla natively or in a page; `just smoke` runs it on the
+stub with `--ticks-per-frame 50`, and `tests/whole.rs` holds it to three clears. Steps it adds:
+`{ "press_save": "export_game" | { "save_to": N } | { "load": N } | "load_auto" }` presses a save
+button whose label repeats on screen (Settings' Export and Save here per slot, the menu's Load per
+card), and `{ "await_any": [...] }` waits for any of several stages. A scripted run holds the clipboard
+as a headless one does (`clipboard.rs`), so a script never overwrites the player's and a page's
+paste asks no one. Give a native window `--saves DIR` so it does not write into your own slots.
 
 **`--script varied`** (`scripts/varied.json`) is `check` with an Alliance hero, a female gnome mage with
 no dial at 0, so its bodies, gear and randoms differ from `check`'s Horde party. With `check`, it is

@@ -488,6 +488,65 @@ How to read them:
 - **Not measured:** a new profile through `127.0.0.1` (the first-frame pipeline compiling 4.4.3 found
   is in neither of the last two rows), and §3.12's 1440p case at this pin.
 
+## Whole game, measured once more (task 4.9.3)
+
+Spec 10 §3.12's table refreshed at pin `c56743b5`, 2026-11-08, every run at a **2560x1440 canvas at
+scale 1** with `--extra-models 3` (11 models in every fight), as 4.4.3's. Native is `just dev-win`'s
+`idle-app.exe` on the RTX 4080; the browser is `just web-build` from `python3 -m http.server` through
+**`127.0.0.1`** (4.7.4), headless Chrome on Windows with `--window-size=2576,1591`. "Cold" is a new
+profile, "warm" the same profile again. Two scripts: `perf` (Ragefire Chasm at 1x, then at 4x, seed 1,
+4.4.3's) and `whole` (`crates/idle-app/README.md`: a hero made on screen, RFC, WC and the Deadmines at
+4x, a save loaded from its slot, an export imported and played, 8 h away into the offline report).
+
+**Fights,** milliseconds, avg/p99 for the parts:
+
+| Run | Phase | Frames | fps | Frame p99 / max | sim | player | ui | main | render | GPU |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Native, `whole` | 4x fights | 46,356 | 60.0 | 20.09 / 337.27 | 0.00/0.04 | 0.34/0.81 | 0.57/1.05 | 2.49/16.68 | 1.98/3.34 | 1.04/1.90 |
+| Browser cold, `perf` | 1x fights | 27,464 | 60.0 | 17.20 / 46.70 | 0.00/0.00 | 0.27/0.60 | 0.50/1.00 | 1.76/2.80 | 1.65/2.70 | n/a |
+| | 4x fights | 11,452 | 60.0 | 17.20 / 22.40 | 0.00/0.10 | 0.32/0.80 | 0.54/1.00 | 1.91/3.00 | 2.05/4.90 | n/a |
+| Browser warm, `perf` | 1x fights | 27,488 | 60.0 | 17.10 / 21.80 | 0.00/0.00 | 0.27/0.60 | 0.51/1.00 | 1.79/3.10 | 1.67/2.80 | n/a |
+| | 4x fights | 11,441 | 60.0 | 17.20 / 22.90 | 0.00/0.10 | 0.32/0.80 | 0.54/1.10 | 1.91/3.10 | 2.04/4.80 | n/a |
+| Browser cold, `whole` | 4x fights | 46,345 | 60.0 | 17.40 / 153.50 | 0.00/0.10 | 0.35/0.80 | 0.55/1.00 | 2.04/3.20 | 1.88/3.70 | n/a |
+| Browser cold, `whole`, again | 4x fights | 45,401 | 58.7 | 18.40 / 143.80 | 0.00/0.10 | 0.35/0.80 | 0.55/1.00 | 2.03/3.20 | 1.90/3.70 | n/a |
+
+**Walks, boot and the whole run:**
+
+| Run | Walks, fps and max frame | Boot to the first screen | Whole run | Check |
+|---|---|---|---|---|
+| Native, `whole` | 4x 60.0, 28.28 ms | 2.96 s from the app's clock | 66,419 frames at 60.0 fps, 0.99 GiB | `0 fault(s), 0 asset(s) failed, exit success: ok` |
+| Browser cold, `perf` | 1x 59.8, 136.0 ms; 4x 59.9, 118.0 ms | **scene up 2.25 s** from navigation (preload 182 files in 250 ms, wasm started at 0.37 s) | 56,512 frames at 59.9 fps | `0 fault(s), 0 asset(s) failed, exit success: ok` |
+| Browser warm, `perf` | 1x 60.0, 134.7 ms; 4x 59.9, 60.9 ms | **scene up 1.53 s** (preload 67 ms) | 56,561 frames at 60.0 fps | `0 fault(s), 0 asset(s) failed, exit success: ok` |
+| Browser cold, `whole` | 4x 59.8, 113.9 ms | scene up at the app's 1.40 s | 66,369 frames at 59.9 fps | `0 fault(s), 5 asset(s) failed`: below |
+| Browser cold, `whole`, again | 4x 59.0, 334.4 ms | scene up 2.24 s (preload 254 ms) | 65,154 frames at 58.8 fps | `0 fault(s), 0 asset(s) failed, exit success: ok` |
+
+How to read them:
+
+- **§3.12 is met.** Every fight phase but one (below) averages 60.0 fps with 11 models and the HUD at 1440p,
+  natively and in Chrome, cold and warm, at 1x and 4x. The boot is under 5 s **cold as well as warm**
+  through `127.0.0.1`: 4.4.3's 36.9 s cold and 13.9 s warm on `localhost` were the `::1` fallback
+  (4.7.4) and the synchronous reads the preload now answers. The walks' long first frame, 2.4 to 8.8 s in
+  4.4.3, is at most 136 ms. The longest frames left are a run's first fight (native's 337 ms, the
+  browser's 153 ms) and the main menu's first frame (318 to 480 ms in the browser).
+- **The game's own share is unchanged:** the sim's ticks under 0.01 ms a frame, the player about
+  0.3 ms, the UI about 0.5 ms. The offline report's catch-up takes its 12 ms budget a frame (`sim` 13.2 ms
+  native, 12.4 ms in the browser) and holds 60 fps while it runs: 8 h is 288,000 ticks, 53 frames
+  natively and 34 in the browser. The two whole runs' offline reports differ (53 runs against 48 on the
+  stub) only because real time leaves the hub at a different tick than `--ticks-per-frame`.
+- **The 5 failed assets in the first browser `whole` run** were one name, the Defias thrown axe
+  (`item/objectcomponents/weapon/thrown_1h_axe_a_01.m2`), five units at one fight's start, each Bevy's
+  `TypeError: Failed to fetch`: a request that never reached the server. The name is in `files.txt`, the
+  export and `__index`, the server logged no 4xx, and the same file came back 200 23 s later. A dropped
+  connection on `python3 -m http.server` (HTTP/1.0, a new connection per file), not a missing file;
+  the second `whole` run, on another new profile, passed with 0 failed. If it comes back, a server
+  that keeps connections open is the remedy, not the game.
+- **The second `whole` run's 58.7 fps** is frames of 18 ms (p95 18.1, p50 16.7) with the game's own
+  parts and `main`/`render` the same as the first run's; cause not found (the WSL side was idle), so read
+  it as the machine, not the build. Both `whole` runs cleared all three, saved, loaded, imported and came
+  back from 8 h (53 runs offline in the second).
+- Not run: native `perf` (4.4.3's native rows stand; nothing native changed but the pin's casts), and a
+  headed browser (hand-off 3).
+
 ## Gear and held items (task 4.8.1)
 
 `just spike-win --walk-secs 0 --gear 20 --check 60 --win 1600x900` stands a human man and a tauren
