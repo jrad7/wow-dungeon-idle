@@ -27,6 +27,8 @@ Scene: 1 WMO placement(s), 21900 WMO faces, 450 doodads (303 with no collision h
 
 Every segment with fights has an arena.
 
+No encounter-free segment but the entrance is over 150 ticks at speed (`[V1-011]`).
+
 The walk drops off no ledge and takes no link.
 
 ## Arenas

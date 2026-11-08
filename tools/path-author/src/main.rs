@@ -4,13 +4,17 @@
 //! `tools/path-author/dungeons.json`, or the one named. `--check` writes nothing and fails if a file
 //! would change, which is how `just path-author-check` proves a run reproduces itself byte for byte.
 //! `--orders` writes nothing and prints each dungeon's boss-order survey (spec 13 Q3).
+//!
+//! Before any walk, an encounter-free segment over 150 ticks but the entrance is split in
+//! `<content>/dungeons/<dungeon>/dungeon.json` ([`path_author::split`], ADR-0048 D2); `--check` counts a
+//! split still to make as a file that would change.
 
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use benilla_formats::{Chain, load_map_catalog};
 
-use path_author::{Config, dungeon, generate, plan, read_spawns, survey_orders};
+use path_author::{Config, dungeon, generate, plan, read_spawns, split, survey_orders};
 
 struct Args {
     data: PathBuf,
@@ -78,17 +82,58 @@ fn put(path: &Path, text: &str, check: bool) -> Result<bool> {
 fn main() -> Result<()> {
     let args = parse_args()?;
     let config = Config::read(&args.config)?;
-    let db = idle_content::load_dir(&args.content)
-        .map_err(|errors| anyhow::anyhow!("content does not load: {errors:?}"))?;
-    let mut chain =
-        Chain::open(&args.data).with_context(|| format!("opening {}", args.data.display()))?;
-    let maps = load_map_catalog(&mut chain)?;
+    let load = || {
+        idle_content::load_dir(&args.content)
+            .map_err(|errors| anyhow::anyhow!("content does not load: {errors:?}"))
+    };
+    let mut db = load()?;
     let mut stale = Vec::new();
+    let mut unsplit = Vec::new();
+    let mut wrote = false;
     for entry in &config.dungeons {
         if args
             .only
             .as_ref()
             .is_some_and(|only| only != &entry.dungeon)
+        {
+            continue;
+        }
+        let def = dungeon(&db, &entry.dungeon)?;
+        let splits = split::splits(def)?;
+        if splits.is_empty() {
+            continue;
+        }
+        let file = args
+            .content
+            .join("dungeons")
+            .join(&entry.dungeon)
+            .join("dungeon.json");
+        let old = std::fs::read_to_string(&file)
+            .with_context(|| format!("reading {}", file.display()))?;
+        let new = split::apply(&old, def, &splits)?;
+        for s in &splits {
+            println!("{}: split {s:?}", entry.dungeon);
+        }
+        if args.check || args.orders {
+            stale.push(file.display().to_string());
+            unsplit.push(entry.dungeon.clone());
+        } else {
+            put(&file, &new, false)?;
+            wrote = true;
+        }
+    }
+    if wrote {
+        db = load()?;
+    }
+    let mut chain =
+        Chain::open(&args.data).with_context(|| format!("opening {}", args.data.display()))?;
+    let maps = load_map_catalog(&mut chain)?;
+    for entry in &config.dungeons {
+        if args
+            .only
+            .as_ref()
+            .is_some_and(|only| only != &entry.dungeon)
+            || unsplit.contains(&entry.dungeon)
         {
             continue;
         }

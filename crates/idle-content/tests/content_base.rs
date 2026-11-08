@@ -532,6 +532,36 @@ fn v1_dungeons_follow_spec_13() {
     }
 }
 
+// [V1-011] [V1-005] Spec 13 §3.2, ADR-0048 D2 (task 5.1.1): no encounter-free
+// segment but the entrance is longer than 150 ticks, so a walk is never
+// minutes of corridor with nothing in it; and every zone a segment rolls
+// encounters in has packs.
+#[test]
+fn v1_walks_have_no_long_empty_stretches() {
+    let db = base();
+    for (_, d) in db.table::<idle_content::id::kind::Dungeon>().iter() {
+        let id = d.id.as_str();
+        for s in d.segments.iter().skip(1) {
+            assert!(
+                s.encounters || s.length_ticks <= 150,
+                "{id} {}: {} ticks with no fights",
+                s.id,
+                s.length_ticks
+            );
+            if s.encounters {
+                assert!(
+                    d.pack_table
+                        .iter()
+                        .any(|e| e.zones.iter().any(|z| z == &s.zone)),
+                    "{id} {}: zone {} has no packs",
+                    s.id,
+                    s.zone
+                );
+            }
+        }
+    }
+}
+
 // [V1-007] Spec 13 §4.4, §5.4, §6.4 (task 2.3.5): each clear chest rolls one guaranteed
 // item and its stated second chance from a pool holding the spec's named boss drops of
 // Uncommon or better, WC's also holding the four quest-reward stand-ins (D11). The named

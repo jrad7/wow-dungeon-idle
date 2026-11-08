@@ -31,6 +31,15 @@ rather than exactly 8.
 
 ## How it works
 
+0. **Split** (`split.rs`, ADR-0048 D2, spec 13 `[V1-011]`). Before any walk, a segment with
+   `encounters: false` and more than 150 `length_ticks`, the entrance excepted, is split in
+   `dungeon.json`: one ending at a boss becomes `<id less _approach>_passage` (fights, same zone, the
+   rest of its ticks) and the approach at 90 ticks, keeping its id and node, the two sharing the
+   stretch to the boss by `length_ticks`, so the cut is by distance; one with no node rolls whole.
+   `clear_at_node` follows. The file is edited line by line, so its layout stays, and the edit is
+   proven against the same change to the parsed JSON. Once split there is nothing to do, so a re-run
+   is a no-op; `--check` names `dungeon.json` while a split is still to make. The report says whether
+   any encounter-free segment but the entrance walks over 150 ticks at speed.
 1. **Scene** (`scene.rs`). The map's WDT gives one global WMO, or ADT tiles over the spawns' box.
    Each WMO contributes every group's walking-collision faces (all but `DETAIL`, as the client
    walks), the M2 collision hulls of doodad set 0 and its placement's set, and its water; each tile

@@ -7,6 +7,7 @@ pub mod nav;
 pub mod orders;
 pub mod output;
 pub mod scene;
+pub mod split;
 
 use std::collections::BTreeMap;
 use std::path::Path;

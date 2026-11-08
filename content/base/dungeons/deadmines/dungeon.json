@@ -216,9 +216,14 @@
           }
         },
         {
+          "id": "cookies_galley_passage",
+          "zone": "cove",
+          "length_ticks": 407
+        },
+        {
           "id": "cookies_galley",
           "zone": "cove",
-          "length_ticks": 497,
+          "length_ticks": 90,
           "encounters": false,
           "node": {
             "boss": "pack:dm.cookie"

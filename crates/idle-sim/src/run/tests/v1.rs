@@ -101,12 +101,14 @@ fn play_boss(game: &mut Game, mut check: impl FnMut(&Unit, &crate::combat::unit:
 // roll at the `tuning/run.json` values (ADR-0009's counter reset in
 // encounter-free segments). ADR-0047 D6 (task 4.7.2) set `length_ticks` from
 // the real paths at 8 yards a second with the roll unchanged, so the bands
-// follow the walks: WC about 37, Deadmines about 10 (RFC about 16). Phase 5's
-// balance pass revisits them. 2000 seeded walks each, every fight won on the
-// spot.
+// follow the walks: WC about 37, Deadmines about 10 (RFC about 16). Task
+// 5.1.1 (ADR-0048 D2) put fights on every encounter-free stretch over 150
+// ticks: WC about 75 (3388 more ticks roll), Deadmines about 15 (Cookie's
+// passage). Task 5.1.2's `encounter_pacing` brings them to D1's bands. 2000
+// seeded walks each, every fight won on the spot.
 #[test]
 fn v1_trash_fights_per_run_within_band() {
-    for (dungeon, band) in [(WC, 3500..=3800), (DM, 950..=1150)] {
+    for (dungeon, band) in [(WC, 7300..=7700), (DM, 1400..=1560)] {
         let runs = 2000u32;
         let mut total = 0;
         let (mut lo, mut hi) = (u32::MAX, 0);
@@ -230,7 +232,8 @@ fn cobrahn_serpent_form_swaps_his_gambits() {
 
 // [RUN-016] Spec 13 §6.3 (Sneed, Cookie), ADR-0021: Deadmines' clear node
 // is VanCleef; Sneed's Shredder and Sneed are one boss node fought back to
-// back; a wipe at Cookie, after the clear node, keeps the clear.
+// back; a wipe at Cookie, after the clear node and his passage, keeps the
+// clear.
 #[test]
 fn deadmines_sneed_sequence_and_cookie_epilogue() {
     let db = db();
@@ -243,7 +246,9 @@ fn deadmines_sneed_sequence_and_cookie_epilogue() {
     let clear = usize::from(super::super::finish::clear_index(dm).unwrap());
     assert_eq!(clear, boss_segment(&db, DM, "pack:dm.vancleef"));
     let cookie = boss_segment(&db, DM, "pack:dm.cookie");
-    assert_eq!((cookie, cookie + 1), (clear + 1, dm.segments.len() - 1));
+    // Cookie's passage (task 5.1.1) rolls fights between the clear and Cookie.
+    assert_eq!((cookie, cookie + 1), (clear + 2, dm.segments.len() - 1));
+    assert!(dm.segments[clear + 1].encounters);
 
     let mut game = at_boss(7, 25, DM, "pack:dm.vancleef");
     let mut events = Vec::new();

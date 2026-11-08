@@ -21,11 +21,14 @@ Scene: 12 WMO placement(s), 28872 WMO faces, 784 doodads (168 with no collision 
 | 8 | ship_deck | cove | shared | 63–78 | 191.0 | 0.0 | 239 | 8.0 | 239 | 4 |
 | 9 | greenskin_approach | cove | boss Captain Greenskin | 78–83 | 51.6 | 0.0 | 65 | 7.9 | 65 | 1 |
 | 10 | vancleef_approach | cove | boss Edwin VanCleef | 83–85 | 25.4 | 0.0 | 32 | 8.0 | 32 | 1 |
-| 11 | cookies_galley | cove | boss Cookie | 85–108 | 397.5 | 0.0 | 497 | 8.0 | 497 | 1 |
-| 12 | exit | cove | exit leg | 108–109 | 11.7 | 0.0 | 15 | 7.8 | 15 | 0 |
-| | **total** | | | 110 | 1760.6 | 0.0 | 2201 | 8.0 | 2202 | 24 |
+| 11 | cookies_galley_passage | cove | shared | 85–106 | 325.6 | 0.0 | 407 | 8.0 | 407 | 4 |
+| 12 | cookies_galley | cove | boss Cookie | 106–109 | 71.9 | 0.0 | 90 | 8.0 | 90 | 1 |
+| 13 | exit | cove | exit leg | 109–110 | 11.7 | 0.0 | 15 | 7.8 | 15 | 0 |
+| | **total** | | | 111 | 1760.7 | 0.0 | 2201 | 8.0 | 2202 | 28 |
 
 Every segment with fights has an arena.
+
+No encounter-free segment but the entrance is over 150 ticks at speed (`[V1-011]`).
 
 The walk drops off no ledge and takes no link.
 
@@ -58,4 +61,8 @@ Each arena's places are §3.6's four rows by nine across, 3 yards either side of
 | ship_deck | [-66.87, -791.91, 39.70] | 0.0 | 0.70 | — | all | in |
 | greenskin_approach | [-66.37, -808.91, 41.10] | 158.2 | 1.20 | 0.4 | all | in |
 | vancleef_approach | [-76.87, -819.91, 40.10] | 180.0 | 1.00 | 7.5 | all | in |
+| cookies_galley_passage | [-67.87, -817.41, 40.90] | 90.0 | 0.60 | — | all | in |
+| cookies_galley_passage | [-59.37, -790.91, 39.20] | 200.0 | 1.10 | — | all | in |
+| cookies_galley_passage | [-87.37, -782.91, 26.70] | 45.0 | 0.90 | — | all | in |
+| cookies_galley_passage | [-108.87, -789.41, 17.30] | 315.0 | 1.80 | — | all | in |
 | cookies_galley | [-104.37, -847.91, 17.10] | 151.4 | 0.30 | 3.3 | all | in |

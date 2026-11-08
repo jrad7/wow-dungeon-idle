@@ -321,7 +321,7 @@ mod tests {
     }
 
     // [PRES-030] [PRES-043] Task 4.7.2's generated walks: one span for each of `dungeon.json`'s
-    // segments (RFC 13, WC 17), in order and touching, the last ending on the last waypoint, and
+    // segments (RFC 13, WC 21 since task 5.1.1's split), in order and touching, the last ending on the last waypoint, and
     // every arena's floor baked.
     #[test]
     fn the_generated_paths_read() {
@@ -334,7 +334,7 @@ mod tests {
             (
                 include_str!("../../../content/base/dungeons/wailing_caverns/path.json"),
                 "path:wailing_caverns",
-                17,
+                21,
             ),
         ] {
             let path = DungeonPath::parse(json).unwrap();
@@ -357,15 +357,15 @@ mod tests {
         }
     }
 
-    // [PRES-030] [V1-003] The real Deadmines path: one span for each of `dungeon.json`'s 13
-    // segments, in order and touching, with nothing out of the mine's bounds or left as a NaN.
+    // [PRES-030] [V1-003] The real Deadmines path: one span for each of `dungeon.json`'s 14
+    // segments (Cookie's passage split off by task 5.1.1), in order and touching, with nothing out of the mine's bounds or left as a NaN.
     #[test]
     fn the_deadmines_path_covers_every_segment() {
         let path = DungeonPath::parse(DEADMINES).unwrap();
         assert_eq!(path.id, "path:deadmines");
-        assert_eq!(path.segments.len(), 13);
+        assert_eq!(path.segments.len(), 14);
         assert_eq!(path.segments[0].from, 0);
-        assert_eq!(path.segments[12].to, path.waypoints.len() - 1);
+        assert_eq!(path.segments[13].to, path.waypoints.len() - 1);
         for (i, pair) in path.segments.windows(2).enumerate() {
             assert_eq!(pair[0].index as usize, i);
             assert_eq!(pair[0].to, pair[1].from);

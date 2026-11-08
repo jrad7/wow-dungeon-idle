@@ -204,6 +204,30 @@ pub fn report(
             bare.join(", ")
         );
     }
+    let empty: Vec<String> = walk
+        .segments
+        .iter()
+        .zip(&plan.segments)
+        .skip(1)
+        .filter(|(seg, p)| {
+            !p.encounters && ticks_at(seg.yards, speed) > crate::split::LONGEST_EMPTY
+        })
+        .map(|(seg, p)| format!("{} ({})", p.id, ticks_at(seg.yards, speed)))
+        .collect();
+    if empty.is_empty() {
+        let _ = writeln!(
+            s,
+            "No encounter-free segment but the entrance is over {} ticks at speed (`[V1-011]`).\n",
+            crate::split::LONGEST_EMPTY
+        );
+    } else {
+        let _ = writeln!(
+            s,
+            "**Encounter-free segments over {} ticks at speed** (`[V1-011]`; set `length_ticks` from this report and run again to split them): {}.\n",
+            crate::split::LONGEST_EMPTY,
+            empty.join(", ")
+        );
+    }
     if walk.drops.is_empty() {
         s.push_str("The walk drops off no ledge and takes no link.\n\n");
     } else {

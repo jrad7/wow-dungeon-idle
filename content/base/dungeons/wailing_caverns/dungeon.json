@@ -85,28 +85,32 @@
           "pack": "pack:wc.fang_duo",
           "weight": 30,
           "zones": [
-            "druids"
+            "druids",
+            "nightmare"
           ]
         },
         {
           "pack": "pack:wc.fang_vipers",
           "weight": 30,
           "zones": [
-            "druids"
+            "druids",
+            "nightmare"
           ]
         },
         {
           "pack": "pack:wc.dreadfangs",
           "weight": 20,
           "zones": [
-            "druids"
+            "druids",
+            "nightmare"
           ]
         },
         {
           "pack": "pack:wc.shambler_fang",
           "weight": 20,
           "zones": [
-            "druids"
+            "druids",
+            "nightmare"
           ]
         }
       ],
@@ -177,9 +181,14 @@
           "length_ticks": 570
         },
         {
+          "id": "cobrahn_passage",
+          "zone": "caverns",
+          "length_ticks": 180
+        },
+        {
           "id": "cobrahn_approach",
           "zone": "caverns",
-          "length_ticks": 270,
+          "length_ticks": 90,
           "encounters": false,
           "node": {
             "boss": "pack:wc.cobrahn"
@@ -194,9 +203,14 @@
           }
         },
         {
+          "id": "pythas_passage",
+          "zone": "druids",
+          "length_ticks": 703
+        },
+        {
           "id": "pythas_approach",
           "zone": "druids",
-          "length_ticks": 793,
+          "length_ticks": 90,
           "encounters": false,
           "node": {
             "boss": "pack:wc.pythas"
@@ -222,9 +236,14 @@
           "length_ticks": 513
         },
         {
+          "id": "serpentis_passage",
+          "zone": "druids",
+          "length_ticks": 143
+        },
+        {
           "id": "serpentis_approach",
           "zone": "druids",
-          "length_ticks": 233,
+          "length_ticks": 90,
           "encounters": false,
           "node": {
             "boss": "pack:wc.serpentis"
@@ -242,13 +261,17 @@
         {
           "id": "dreamers_rock_approach",
           "zone": "nightmare",
-          "length_ticks": 1680,
-          "encounters": false
+          "length_ticks": 1680
+        },
+        {
+          "id": "dreamers_rock_passage",
+          "zone": "nightmare",
+          "length_ticks": 682
         },
         {
           "id": "dreamers_rock",
           "zone": "nightmare",
-          "length_ticks": 772,
+          "length_ticks": 90,
           "encounters": false,
           "node": {
             "boss": "pack:wc.mutanus"
@@ -266,7 +289,7 @@
       "clear_xp": 600,
       "clear_guild_xp": 150,
       "wipe_guild_xp": 35,
-      "clear_at_node": 15,
+      "clear_at_node": 19,
       "recommended_item_level": 20,
       "unlock_requires": [
         "dungeon:ragefire_chasm"
