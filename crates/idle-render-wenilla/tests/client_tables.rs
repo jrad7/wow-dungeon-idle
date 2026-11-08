@@ -664,3 +664,109 @@ fn every_value_in_range_builds_a_body() {
     }
     println!("{bodies} bodies composited");
 }
+
+/// Every JSON file under the pack, parsed.
+fn pack_files() -> Vec<serde_json::Value> {
+    fn walk(dir: &std::path::Path, out: &mut Vec<serde_json::Value>) {
+        for entry in std::fs::read_dir(dir).expect("a pack folder") {
+            let path = entry.expect("an entry").path();
+            if path.is_dir() {
+                walk(&path, out);
+            } else if path.extension().is_some_and(|e| e == "json") {
+                let text = std::fs::read_to_string(&path).expect("a pack file");
+                out.push(serde_json::from_str(&text).expect("pack JSON"));
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base"),
+        &mut out,
+    );
+    out
+}
+
+// [PRES-013], `[PRES-031]`, task 4.8.1: every weapon, shield and held item v1 puts in a hand is read
+// from the folder the browser's asset list fetched it from (`tools/asset-manifest`: a player's
+// off-hand by its armor type, a creature's by the folder that has the file), and is there; every
+// cloak's cape texture is there too. The engine knows a shield only by its model's name.
+#[test]
+#[ignore = "owner: needs a 1.12.1 client's Data folder in IDLE_DATA"]
+fn every_held_item_is_read_from_where_the_asset_list_found_it() {
+    let mut chain = client();
+    let items = benilla_formats::load_item_display_catalog(&mut chain).expect("ItemDisplayInfo");
+    let mut wanted: BTreeSet<(u32, Option<&str>)> = BTreeSet::new();
+    let mut capes = BTreeSet::new();
+    for file in &pack_files() {
+        let rows = file["items"].as_array().into_iter().flatten();
+        match file["kind"].as_str() {
+            Some("item") => {
+                for item in rows {
+                    // A consumable is never worn, and has none.
+                    let Some(display) = item["display_id"].as_u64() else {
+                        continue;
+                    };
+                    let display = display as u32;
+                    let shield = item["armor_type"] == "shield";
+                    match item["slot_kind"].as_str().expect("slot_kind") {
+                        "one_hand" | "main_hand_only" | "two_hand" | "ranged" => {
+                            wanted.insert((display, Some("Weapon")));
+                        }
+                        "off_hand" => {
+                            wanted
+                                .insert((display, Some(if shield { "Shield" } else { "Weapon" })));
+                        }
+                        "back" => {
+                            capes.insert(display);
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            Some("creature") => {
+                for creature in rows {
+                    let held = &creature["display"]["held"];
+                    for hand in ["main_hand", "off_hand", "ranged"] {
+                        if let Some(display) = held[hand].as_u64() {
+                            wanted.insert((display as u32, None));
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    assert!(wanted.len() > 100, "{} held displays", wanted.len());
+    let mut wrong = Vec::new();
+    for (display, listed) in &wanted {
+        let row = items.get(*display).expect("a display v1 holds");
+        let model = row.model[0].as_deref().expect("a held item's model");
+        let path = |folder: &str| format!("Item\\ObjectComponents\\{folder}\\{model}");
+        let listed = listed.unwrap_or_else(|| {
+            ["Weapon", "Shield"]
+                .into_iter()
+                .find(|f| chain.read_file(&path(f)).is_ok())
+                .unwrap_or("Weapon")
+        });
+        let engine = benilla_units::held_folder(model);
+        if engine != listed || chain.read_file(&path(engine)).is_err() {
+            wrong.push((*display, model.to_owned(), listed, engine));
+        }
+    }
+    assert_eq!(
+        wrong,
+        [],
+        "(display, model, asset list's folder, engine's folder)"
+    );
+    for display in &capes {
+        let row = items.get(*display).expect("a cloak's display");
+        let texture = row.model_texture[0].as_deref().expect("a cape texture");
+        let path = format!("Item\\ObjectComponents\\Cape\\{texture}.blp");
+        assert!(chain.read_file(&path).is_ok(), "display {display}: {path}");
+    }
+    println!(
+        "{} held displays and {} cloaks checked",
+        wanted.len(),
+        capes.len()
+    );
+}

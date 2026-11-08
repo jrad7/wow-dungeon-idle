@@ -27,7 +27,7 @@ use bevy::render::renderer::RenderAdapterInfo;
 use bevy::render::view::Hdr;
 use idle_render::{CameraBlend, CameraPose, InteriorHandle, InteriorRef, RenderEvent};
 
-use crate::bodies::{Models, drive_models};
+use crate::bodies::{Models, drive_models, report_worn_failures};
 use crate::fx::{Fxs, drive_fx};
 use crate::images::{WenillaImages, drive_images};
 use crate::load::{self, Facts, FileState, Outcome};
@@ -93,6 +93,7 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
             (
                 keep_stub_floor.after(WorldStage::Input),
                 drive_models.after(UnitsSet),
+                report_worn_failures.after(UnitsSet),
                 drive_fx.after(UnitsSet),
                 drive_images.after(WorldStage::Input),
             ),

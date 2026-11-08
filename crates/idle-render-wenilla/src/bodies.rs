@@ -6,13 +6,14 @@ use std::collections::BTreeMap;
 
 use benilla_assets::coords::{bevy_to_wow, wow_to_bevy};
 use benilla_units::{
-    BodyFacts, BodyState, CharacterDials, ClipDriver, ClipEnd, UnitBody, Worn, attachment_point,
+    BodyFacts, BodyState, CharacterDials, ClipDriver, ClipEnd, Drawn, Held, UnitBody, Worn, WornBy,
+    attachment_point,
 };
 use benilla_world::rig_anim::RigPose;
 use bevy::prelude::*;
 use idle_render::{
-    AnimationId, Appearance, CharacterVisual, ChrRaceId, DisplayId, EquipmentVisuals, ModelHandle,
-    Pose, RenderEvent,
+    AnimationId, Appearance, CharacterVisual, ChrRaceId, DisplayId, EquipmentVisuals, HeldVisuals,
+    ModelHandle, Pose, RenderEvent,
 };
 
 use crate::models::{DEFAULT_HEIGHT, PoseTween, Sockets};
@@ -73,10 +74,34 @@ fn dials(race: ChrRaceId, appearance: Appearance) -> CharacterDials {
     }
 }
 
+/// Which hands a clip uses, as the client draws a ranged weapon only to shoot it: a shot or a throw
+/// draws it, and a melee swing puts the pair back. Anything else leaves the hands as they are.
+fn drawn_by(anim: AnimationId) -> Option<Drawn> {
+    match anim {
+        AnimationId::ATTACK_BOW | AnimationId::ATTACK_RIFLE | AnimationId::ATTACK_THROWN => {
+            Some(Drawn::Ranged)
+        }
+        AnimationId::ATTACK_UNARMED
+        | AnimationId::ATTACK_1H
+        | AnimationId::ATTACK_2H
+        | AnimationId::ATTACK_2HL => Some(Drawn::Melee),
+        _ => None,
+    }
+}
+
+/// A creature's held items in the engine's terms.
+fn held(held: &HeldVisuals) -> Held {
+    Held {
+        main_hand: held.main_hand.unwrap_or(0),
+        off_hand: held.off_hand.unwrap_or(0),
+        ranged: held.ranged.unwrap_or(0),
+    }
+}
+
 /// The port's gear slots, `idle-content`'s `Slot` in order, as the engine's body-slot columns. The
-/// engine paints or stands head, shoulder, chest, belt, legs, feet, wrist, hands and the main hand;
-/// the port has no shirt or tabard, and a cloak, off-hand and ranged weapon are not drawn yet, the
-/// armor probe's cost for Phase 4 (`[PRES-013]`).
+/// engine paints or stands head, shoulder, chest, belt, legs, feet, wrist and hands, dresses the
+/// cape from the back, and holds the three weapon slots; the port has no shirt or tabard, and
+/// neck, fingers and trinkets show nothing.
 fn worn(visuals: &EquipmentVisuals) -> Worn {
     const HEAD: usize = 0;
     const SHOULDER: usize = 1;
@@ -86,7 +111,10 @@ fn worn(visuals: &EquipmentVisuals) -> Worn {
     const WAIST: usize = 5;
     const LEGS: usize = 6;
     const FEET: usize = 7;
+    const BACK: usize = 9;
     const MAIN_HAND: usize = 14;
+    const OFF_HAND: usize = 15;
+    const RANGED: usize = 16;
     let item = |slot: usize| visuals.items[slot].unwrap_or(0);
     Worn {
         equipment: [
@@ -101,7 +129,12 @@ fn worn(visuals: &EquipmentVisuals) -> Worn {
             item(HANDS),
             0,
         ],
-        main_hand: item(MAIN_HAND),
+        back: item(BACK),
+        held: Held {
+            main_hand: item(MAIN_HAND),
+            off_hand: item(OFF_HAND),
+            ranged: item(RANGED),
+        },
     }
 }
 
@@ -137,12 +170,10 @@ impl Models {
             Transform::from_translation(pose_translation(pose)).with_rotation(pose_rotation(pose));
         let root = commands.spawn((transform, Visibility::default())).id();
         commands.entity(root).insert(match visual {
-            // The engine stands riders only on a `Character` (`benilla-units`' `gear.rs`), so
-            // `held` waits for task 4.8.1 (`[PRES-013]`).
             CharacterVisual::Creature {
                 display: DisplayId(display),
-                ..
-            } => UnitBody::creature(*display),
+                held: hands,
+            } => UnitBody::creature_holding(*display, held(hands)),
             CharacterVisual::Character {
                 race,
                 appearance,
@@ -180,7 +211,8 @@ impl Models {
     }
 
     /// Through a command, because a root spawned this frame does not exist in the world yet. A
-    /// capsule keeps the driver and draws nothing from it.
+    /// capsule keeps the driver and draws nothing from it. An attack also says which hands are
+    /// drawn ([`drawn_by`]).
     pub(crate) fn play_animation(
         &self,
         commands: &mut Commands,
@@ -190,11 +222,13 @@ impl Models {
     ) {
         if let Some(slot) = self.0.get(&handle) {
             let end = clip_end(anim, looped);
-            commands
-                .entity(slot.root)
-                .entry::<ClipDriver>()
+            let mut root = commands.entity(slot.root);
+            root.entry::<ClipDriver>()
                 .or_default()
                 .and_modify(move |mut driver| driver.play(anim.0, end));
+            if let Some(drawn) = drawn_by(anim) {
+                root.insert(drawn);
+            }
         }
     }
 
@@ -266,6 +300,39 @@ fn settle(
                 .entry::<Transform>()
                 .and_modify(|mut transform| transform.scale = Vec3::ONE);
         }
+    }
+}
+
+/// A worn item whose file failed, already said.
+#[derive(Component)]
+pub(crate) struct WornFailed;
+
+/// Worn items not yet said to have failed.
+type WornUnreported = (With<WornBy>, Without<WornFailed>);
+
+/// [PRES-013] A worn or held item that will not load is left off its wearer, who stands on, and
+/// says what failed, once, as a body does.
+pub(crate) fn report_worn_failures(
+    mut commands: Commands,
+    link: Res<crate::engine::Link>,
+    items: Query<(Entity, &UnitBody), WornUnreported>,
+) {
+    let mut shared = None;
+    for (item, body) in &items {
+        if matches!(body.state(), BodyState::Failed(_)) {
+            report_worn(shared.get_or_insert_with(|| lock(&link.0)), body.state());
+            commands.entity(item).insert(WornFailed);
+        }
+    }
+}
+
+/// `AssetFailed` for a failed item, counted; nothing for one loading or dressed.
+fn report_worn(shared: &mut Shared, state: &BodyState) {
+    if let BodyState::Failed(path) = state {
+        shared.assets_failed += 1;
+        shared
+            .events
+            .push(RenderEvent::AssetFailed { path: path.clone() });
     }
 }
 
@@ -502,10 +569,118 @@ mod tests {
             worn(&visuals),
             Worn {
                 equipment: [100, 101, 0, 102, 105, 106, 107, 103, 104, 0],
-                main_hand: 114,
+                back: 109,
+                held: Held {
+                    main_hand: 114,
+                    off_hand: 115,
+                    ranged: 116,
+                },
             }
         );
         assert_eq!(worn(&EquipmentVisuals::default()), Worn::default());
+    }
+
+    // [PRES-031] A creature's held items reach its body, an empty hand as 0.
+    #[test]
+    fn a_creatures_held_items_become_the_engines() {
+        let hands = HeldVisuals {
+            main_hand: Some(7420),
+            off_hand: None,
+            ranged: Some(6593),
+        };
+        assert_eq!(
+            held(&hands),
+            Held {
+                main_hand: 7420,
+                off_hand: 0,
+                ranged: 6593,
+            }
+        );
+        assert_eq!(held(&HeldVisuals::default()), Held::default());
+    }
+
+    // A shot or a throw draws the ranged weapon, a swing the melee pair, and nothing else moves them.
+    #[test]
+    fn an_attack_says_which_hands_are_drawn() {
+        for anim in [
+            AnimationId::ATTACK_BOW,
+            AnimationId::ATTACK_RIFLE,
+            AnimationId::ATTACK_THROWN,
+        ] {
+            assert_eq!(drawn_by(anim), Some(Drawn::Ranged), "{anim:?}");
+        }
+        for anim in [
+            AnimationId::ATTACK_UNARMED,
+            AnimationId::ATTACK_1H,
+            AnimationId::ATTACK_2H,
+            AnimationId::ATTACK_2HL,
+        ] {
+            assert_eq!(drawn_by(anim), Some(Drawn::Melee), "{anim:?}");
+        }
+        for (anim, _) in AnimationId::TABLE {
+            let attack = matches!(anim.0, 16..=19 | 46 | 49 | 107);
+            assert_eq!(drawn_by(anim).is_some(), attack, "{anim:?}");
+        }
+    }
+
+    #[test]
+    fn a_shot_draws_the_ranged_weapon_on_the_root_and_a_swing_puts_it_back() {
+        let mut world = world();
+        let handle = ModelHandle(1);
+        let root = spawn(&mut world, handle, creature());
+        let play = |world: &mut World, anim| {
+            world
+                .run_system_once(move |mut commands: Commands, models: Res<Models>| {
+                    models.play_animation(&mut commands, handle, anim, false);
+                })
+                .unwrap();
+        };
+        play(&mut world, AnimationId::STAND);
+        assert_eq!(world.get::<Drawn>(root), None);
+        play(&mut world, AnimationId::ATTACK_BOW);
+        assert_eq!(world.get::<Drawn>(root), Some(&Drawn::Ranged));
+        play(&mut world, AnimationId::SPELL_CAST_DIRECTED);
+        assert_eq!(world.get::<Drawn>(root), Some(&Drawn::Ranged));
+        play(&mut world, AnimationId::ATTACK_1H);
+        assert_eq!(world.get::<Drawn>(root), Some(&Drawn::Melee));
+    }
+
+    // [PRES-013] A worn item that fails is said and counted, and one loading or dressed is not. The
+    // system marks a reported one so it is said once; nothing touches the wearer.
+    #[test]
+    fn a_failed_worn_item_is_reported_and_one_still_loading_is_not() {
+        let mut shared = Shared::default();
+        report_worn(&mut shared, &BodyState::Loading);
+        report_worn(&mut shared, &BodyState::Ready(BodyFacts::default()));
+        assert!(shared.events.is_empty());
+        report_worn(
+            &mut shared,
+            &BodyState::Failed("Item\\Shield\\No.m2".to_owned()),
+        );
+        assert_eq!(
+            shared.events,
+            [RenderEvent::AssetFailed {
+                path: "Item\\Shield\\No.m2".to_owned()
+            }]
+        );
+        assert_eq!(shared.assets_failed, 1);
+    }
+
+    // Nothing worn, nothing said, and the system runs with no item at all.
+    #[test]
+    fn with_no_worn_item_failing_nothing_is_reported() {
+        let mut world = world();
+        let wearer = spawn(&mut world, ModelHandle(1), creature());
+        world.spawn((
+            UnitBody::prop("Item\\Weapon\\Loading.m2", None),
+            WornBy {
+                wearer,
+                slot: benilla_units::WornSlot::OffHand,
+            },
+        ));
+        world.run_system_once(report_worn_failures).unwrap();
+        assert_eq!(events(&world), []);
+        assert_eq!(lock(&world.resource::<Link>().0).assets_failed, 0);
     }
 
     // [PRES-013] A race no client has must not wrap round to one it does.

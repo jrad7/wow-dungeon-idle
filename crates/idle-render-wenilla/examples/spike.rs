@@ -19,7 +19,10 @@
 //! failed, each named by a warning above it; `--probe SECS` runs task 3.2.6's probes once the fight
 //! starts, two armed heroes in plate behind the enemies, a row of icons and class crests across the
 //! window's top, missiles from the heroes at the enemies, and an aura on each hero, then stops the
-//! auras and reports that many seconds later; `--vsync off` runs as fast as it can, which is how to
+//! auras and reports that many seconds later; `--gear SECS` stands task 4.8.1's grid once the fight
+//! starts, a human man and a tauren woman each with a sword and a tower shield, a drawn bow, a cloak
+//! (turned to show it) and a two-hander, and a row of v1 creatures holding their weapons, then
+//! reports how many failed that many seconds later; `--vsync off` runs as fast as it can, which is how to
 //! read the headroom; `--stats-every SECS` sets how often it logs (5 by default). Run directly on WSL
 //! rather than through `just`, a window needs `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
 //! WAYLAND_DISPLAY=wayland-0`.
@@ -45,9 +48,9 @@ use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::time::Real;
 use bevy::window::{PresentMode, WindowResolution};
 use idle_render::{
-    Appearance, CharacterVisual, ChrRaceId, ClassRef, DisplayId, EquipmentVisuals, FxHandle,
-    IconRef, ImageHandle, ModelHandle, Pose, Renderer, ScenePhase, SceneSetup, Socket,
-    SpellVisualRef, SpikeScene,
+    AnimationId, Appearance, CharacterVisual, ChrRaceId, ClassRef, DisplayId, EquipmentVisuals,
+    FxHandle, HeldVisuals, IconRef, ImageHandle, ModelHandle, Pose, Renderer, ScenePhase,
+    SceneSetup, Socket, SpellVisualRef, SpikeScene,
 };
 use idle_render_wenilla::{FrameSample, FrameStatsPlugin, FrameWindow, WenillaImages, gpu_spans};
 
@@ -101,6 +104,59 @@ const PROBE_CLASSES: [&str; 10] = [
     "class:bard",
 ];
 const PROBE_ICON_PIXELS: f32 = 48.0;
+/// `--gear`: the bodies, as `--probe`'s, and where their rows and the creatures' stand.
+const GEAR_HEROES: [(u32, u8); 2] = [(1, 0), (6, 1)];
+const GEAR_FORWARD: [f32; 2] = [5.0, 7.5];
+const GEAR_SPACING: f32 = 2.5;
+const GEAR_CREATURE_FORWARD: f32 = 10.5;
+const GEAR_CREATURE_SPACING: f32 = 3.0;
+/// One body's gear, as (`Slot` index, `ItemDisplayInfo` id), the clip that draws its hands, and
+/// whether it turns its back. Slots: 2 chest, 9 back, 14 main hand, 15 off-hand, 16 ranged. The
+/// sword is `--probe`'s; the rest are v1 items: Tower Shield, Stiff Recurve Bow, Cape of the
+/// Brotherhood over the probe's plate, Long Bastard Sword.
+type GearSet = (&'static [(usize, u32)], Option<AnimationId>, bool);
+const GEAR_SETS: [GearSet; 4] = [
+    (&[(14, 862), (15, 2559)], None, false),
+    (
+        &[(14, 862), (16, 20668)],
+        Some(AnimationId::ATTACK_BOW),
+        false,
+    ),
+    (&[(2, 3413), (9, 22998)], None, true),
+    (&[(14, 4129)], None, false),
+];
+/// v1 creatures with their own held items (display, main hand, off-hand, ranged) and the clip that
+/// draws their hands: Edwin VanCleef's two swords, a Searing Blade Enforcer's mace and shield, a
+/// Defias Watchman's drawn bow, a Goblin Woodcarver's thrown axe, a Defias Taskmaster's two-hander
+/// (its rifle stowed), a Ragefire Trogg's flint axe on a creature model, a Druid of the Fang's claws.
+type GearCreature = (
+    u32,
+    Option<u32>,
+    Option<u32>,
+    Option<u32>,
+    Option<AnimationId>,
+);
+const GEAR_CREATURES: [GearCreature; 7] = [
+    (2029, Some(7420), Some(7419), None, None),
+    (11430, Some(7477), Some(1755), None, None),
+    (
+        184,
+        Some(6443),
+        None,
+        Some(6232),
+        Some(AnimationId::ATTACK_BOW),
+    ),
+    (
+        7111,
+        Some(7428),
+        None,
+        Some(16751),
+        Some(AnimationId::ATTACK_THROWN),
+    ),
+    (2440, Some(5175), None, Some(6593), None),
+    (11609, Some(7429), None, None, None),
+    (4211, Some(7430), Some(21462), None, None),
+];
 
 /// A `spike:` line, where someone can read it: stdout goes nowhere in a browser.
 #[cfg(not(target_arch = "wasm32"))]
@@ -182,6 +238,8 @@ struct Options {
     grid: Option<f32>,
     /// How long after starting the probes to report on them.
     probe: Option<f32>,
+    /// How long after standing the gear grid to report on it.
+    gear: Option<f32>,
     /// `--vsync off`.
     no_vsync: bool,
     /// How often to log a `spike: stats` line; `None` means the default.
@@ -207,6 +265,9 @@ struct Progress {
     /// When the grid went up, and how many assets had failed by then.
     grid_at: Option<(f32, u32)>,
     grid_reported: bool,
+    /// When the gear grid went up, and how many assets had failed by then.
+    gear_at: Option<(f32, u32)>,
+    gear_reported: bool,
     probe: Probe,
     /// Frames since the last `spike: stats` line, and when that was.
     stats: FrameWindow,
@@ -259,6 +320,7 @@ fn options() -> Options {
             "--log-bones" => options.log_bones = value.parse().ok().filter(|secs| *secs > 0.0),
             "--grid" => options.grid = value.parse().ok().filter(|secs| *secs >= 0.0),
             "--probe" => options.probe = value.parse().ok().filter(|secs| *secs >= 0.0),
+            "--gear" => options.gear = value.parse().ok().filter(|secs| *secs >= 0.0),
             "--vsync" if value == "off" => options.no_vsync = true,
             "--stats-every" => {
                 options.stats_every = value.parse().ok().filter(|secs| *secs > 0.0);
@@ -370,6 +432,7 @@ fn main() -> AppExit {
                 advance_spike,
                 spawn_also,
                 spawn_grid,
+                spawn_gear,
                 run_probe,
                 draw_probe_icons,
                 finish,
@@ -491,6 +554,88 @@ fn spawn_grid(
         say!(
             "spike: grid {} of 16 failed after {report_after}s, {diagnostics:?}",
             diagnostics.assets_failed - failed_before
+        );
+    }
+}
+
+/// `--gear`: see the file's docs.
+fn spawn_gear(
+    time: Res<Time<Real>>,
+    options: Res<Options>,
+    mut spike: ResMut<Spike>,
+    mut progress: ResMut<Progress>,
+) {
+    let Some(report_after) = options.gear else {
+        return;
+    };
+    if spike.scene.phase() != ScenePhase::Fighting {
+        return;
+    }
+    let now = time.elapsed_secs();
+    let renderer = spike.renderer.as_mut();
+    let Some((at, failed_before)) = progress.gear_at else {
+        let Some(origin) = arena_origin(&options) else {
+            return;
+        };
+        progress.gear_at = Some((now, renderer.diagnostics().assets_failed));
+        for ((race, gender), forward) in GEAR_HEROES.into_iter().zip(GEAR_FORWARD) {
+            for (i, (items, draw, turned)) in GEAR_SETS.into_iter().enumerate() {
+                let mut visuals = EquipmentVisuals::default();
+                for (slot, item) in items {
+                    visuals.items[*slot] = Some(*item);
+                }
+                let visual = CharacterVisual::Character {
+                    race: ChrRaceId(race),
+                    class: ClassRef("class:warrior".to_owned()),
+                    appearance: Appearance {
+                        gender,
+                        ..Appearance::default()
+                    },
+                    visuals,
+                };
+                let mut pose = row_pose(&origin, forward, GEAR_SPACING, i, GEAR_SETS.len());
+                if turned {
+                    pose.yaw += std::f32::consts::PI;
+                }
+                let hero = renderer.spawn(&visual, "", pose);
+                if let Some(anim) = draw {
+                    renderer.play_animation(hero, anim, true);
+                }
+            }
+        }
+        let count = GEAR_CREATURES.len();
+        for (i, (display, main_hand, off_hand, ranged, draw)) in
+            GEAR_CREATURES.into_iter().enumerate()
+        {
+            let visual = CharacterVisual::Creature {
+                display: DisplayId(display),
+                held: HeldVisuals {
+                    main_hand,
+                    off_hand,
+                    ranged,
+                },
+            };
+            let pose = row_pose(
+                &origin,
+                GEAR_CREATURE_FORWARD,
+                GEAR_CREATURE_SPACING,
+                i,
+                count,
+            );
+            let creature = renderer.spawn(&visual, "", pose);
+            if let Some(anim) = draw {
+                renderer.play_animation(creature, anim, true);
+            }
+        }
+        return;
+    };
+    if !progress.gear_reported && now >= at + report_after {
+        progress.gear_reported = true;
+        let diagnostics = renderer.diagnostics();
+        say!(
+            "spike: gear {} of {} failed after {report_after}s, {diagnostics:?}",
+            diagnostics.assets_failed - failed_before,
+            GEAR_HEROES.len() * GEAR_SETS.len() + GEAR_CREATURES.len(),
         );
     }
 }

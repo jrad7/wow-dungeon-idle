@@ -39,10 +39,10 @@ idle-render-stub = { path = "crates/idle-render-stub" }
 idle-render-wenilla = { path = "crates/idle-render-wenilla" }
 # The fork's engine and nothing above it (Phase 3 D1). The rev here and in [patch.crates-io]
 # below all move together: crates/idle-render-wenilla/WENILLA.md, "Moving the pin".
-benilla-assets = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "d455b2d8a15bf26d71aa8c7e1d225b873bc3df6c", default-features = false }
-benilla-formats = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "d455b2d8a15bf26d71aa8c7e1d225b873bc3df6c", default-features = false }
-benilla-units = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "d455b2d8a15bf26d71aa8c7e1d225b873bc3df6c" }
-benilla-world = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "d455b2d8a15bf26d71aa8c7e1d225b873bc3df6c", default-features = false }
+benilla-assets = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "ce8b4e3d5fff1fa0ce9f1ac3440b0ecccbd8d636", default-features = false }
+benilla-formats = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "ce8b4e3d5fff1fa0ce9f1ac3440b0ecccbd8d636", default-features = false }
+benilla-units = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "ce8b4e3d5fff1fa0ce9f1ac3440b0ecccbd8d636" }
+benilla-world = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "ce8b4e3d5fff1fa0ce9f1ac3440b0ecccbd8d636", default-features = false }
 # wenilla's list, feature for feature (its root Cargo.toml), or the lock holds two Bevys.
 bevy = { version = "0.18.1", default-features = false, features = [
     "default_app",
@@ -74,7 +74,7 @@ opt-level = 3
 # us. wgpu-hal 27.0.4, patched so a presentation stall past wgpu-core's 1 s frame timeout is waited
 # out and not turned into a lost device. Only the Bevy crates ever build it.
 [patch.crates-io]
-wgpu-hal = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "d455b2d8a15bf26d71aa8c7e1d225b873bc3df6c" }
+wgpu-hal = { git = "file:///home/jared/wow-dungeon-idle/wenilla", rev = "ce8b4e3d5fff1fa0ce9f1ac3440b0ecccbd8d636" }
 
 # wenilla's dev settings, in a profile of their own. Its opt-levels match dev's now; what it adds is
 # one codegen unit per dependency and no LTO. For running the engine: `cargo build --profile wenilla -p idle-render-wenilla`.
