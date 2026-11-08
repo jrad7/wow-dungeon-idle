@@ -69,7 +69,7 @@ Both worked first time on the RTX 4080 with hand-picked ids (`just spike-win --w
 | Sheathing, item glows, enchant trails | Sheathing about 100; glows and trails are optional for v1, and `benilla-app`'s are large |
 | Content's own visual ids: `Spell.dbc`'s visual through the exporter to `SpellVisualRef` | Done in tasks 4.0.6 and 4.3.5: `visual.spell_visual`, looked up by `idle-app`'s `tables::fx` |
 | Cast and precast kits; a real end to a model (birth, hold, decay) instead of a 1.5 s cut | Done in task 4.8.2: `benilla-units`' `EffectLife` (about 120 lines and tests) and `cast_visual` on the port |
-| Ground decals, beams, sounds | Decals and beams about 200 if a v1 spell wants one; sounds are outside this phase |
+| Ground decals, beams, sounds | Not built, task 4.8.3: 16 of v1's 112 visuals have a flat ground quad on the base point, which the 1.12 client draws as plain geometry, as the adapter does (draping it is `benilla_world::ground_fx`'s own deviation); 3 want a beam (Chained Bolt, Drain Life, Chain Heal), a Phase 5 candidate at about 200 lines plus a target for `cast_visual`. `client_tables`' `which_v1_visuals_want_a_decal_or_a_beam` lists them. Sounds are outside this phase |
 
 The engine's world stays off (`WorldLive` false) until the first `load_interior`, so it never streams
 its default map.

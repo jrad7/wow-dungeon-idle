@@ -4,7 +4,8 @@
 //! Task 3.2.6's probe, grown by task 4.8.2: a cast's precast (or channel) kit held on the caster, its
 //! cast kit at release, the missile, the impact kit at the target, and an aura's state kit, each model
 //! living by `benilla-units`' [`EffectLife`]: one-shots end themselves, and a stop plays a model's
-//! `Decay` out. Left out: a thrown weapon's clip, sounds and ground decals.
+//! `Decay` out. Left out: a thrown weapon's clip, sounds, and beams (task 4.8.3). A flat ground quad
+//! draws as geometry, as the 1.12 client draws it.
 
 use std::collections::BTreeMap;
 

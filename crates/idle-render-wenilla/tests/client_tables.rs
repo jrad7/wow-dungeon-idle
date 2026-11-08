@@ -848,3 +848,101 @@ fn every_v1_visuals_kits_are_in_the_client() {
         longest.1
     );
 }
+
+// Task 4.8.3 (spec 10 §3.3): which v1 visuals would want a ground decal or a beam, the two kit
+// features the port leaves out. A beam is a kit's chain CharProc (`SpellChainEffects`); a decal is
+// a flat ground quad (`RenderSubmesh::ground_quad`) in a model the kit plants in the world or seats
+// on the base point (`0x13`), the only seats `benilla-app` drapes (`spell_fx::attach_spell_fx`).
+// Elsewhere a flat quad stays geometry, which is what the adapter draws today.
+//
+// Decision (2026-11-08): neither is built. The 1.12 client draws a ground quad as an ordinary
+// depth-tested batch; draping it is `benilla_world::ground_fx`'s own deviation, so the adapter's
+// geometry is the client's look. Three beams are "a few" by the task's rule, left for Phase 5.
+// A count that moves means content changed: read the decision again.
+#[test]
+#[ignore = "owner: needs a 1.12.1 client's Data folder in IDLE_DATA"]
+fn which_v1_visuals_want_a_decal_or_a_beam() {
+    use std::collections::BTreeMap;
+
+    let mut chain = client();
+    let catalog = benilla_formats::load_spell_visual_catalog(&mut chain).expect("SpellVisual");
+    let mut users: BTreeMap<u32, Vec<String>> = BTreeMap::new();
+    for file in &pack_files() {
+        if file["kind"].as_str() != Some("ability") {
+            continue;
+        }
+        for ability in file["items"].as_array().into_iter().flatten() {
+            if let Some(id) = ability["visual"]["spell_visual"]
+                .as_u64()
+                .filter(|id| *id != 0)
+            {
+                let name = ability["id"].as_str().unwrap_or("?").to_owned();
+                users.entry(id as u32).or_default().push(name);
+            }
+        }
+    }
+    assert!(users.len() > 50, "{} visuals", users.len());
+    let mut quads: BTreeMap<String, usize> = BTreeMap::new();
+    let mut beams = Vec::new();
+    let mut decals = Vec::new();
+    let mut flat_elsewhere = 0;
+    for (id, abilities) in &users {
+        let stages = catalog.stages(*id).expect("a visual v1 names");
+        let named = [
+            ("precast", stages.precast),
+            ("cast", stages.cast),
+            ("impact", stages.impact),
+            ("state", stages.state),
+            ("channel", stages.channel),
+        ];
+        for (stage, kit) in named {
+            if let Some(proc_) = catalog.kit(kit).and_then(|k| k.chain_proc()) {
+                beams.push((*id, stage, proc_.beams, abilities.clone()));
+            }
+            for (tag, path) in benilla_units::kit_effects(&catalog, kit) {
+                let m2 = path.replace(".mdx", ".m2").replace(".mdl", ".m2");
+                let flat = *quads.entry(m2.clone()).or_insert_with(|| {
+                    let bytes = chain.read_file(&m2).expect("a kit model (4.8.2's test)");
+                    benilla_formats::parse_m2_render_submeshes(&bytes, "", &[])
+                        .expect("submeshes")
+                        .iter()
+                        .filter(|s| s.ground_quad().is_some())
+                        .count()
+                });
+                if flat == 0 {
+                    continue;
+                }
+                if tag == benilla_formats::WORLD_EFFECT_TAG || tag == 0x13 {
+                    decals.push((*id, stage, m2, flat, abilities.clone()));
+                } else {
+                    flat_elsewhere += 1;
+                }
+            }
+        }
+    }
+    for beam in &beams {
+        println!("beam  {beam:?}");
+    }
+    for decal in &decals {
+        println!("decal {decal:?}");
+    }
+    let wanting: BTreeSet<u32> = beams
+        .iter()
+        .map(|b| b.0)
+        .chain(decals.iter().map(|d| d.0))
+        .collect();
+    println!(
+        "{} visuals; {} beam kits, {} decal effects ({} visuals in all); \
+         {flat_elsewhere} flat quads seated off the ground stay geometry",
+        users.len(),
+        beams.len(),
+        decals.len(),
+        wanting.len()
+    );
+    let decal_visuals: BTreeSet<u32> = decals.iter().map(|d| d.0).collect();
+    assert_eq!(
+        (beams.len(), decal_visuals.len(), flat_elsewhere),
+        (3, 16, 0),
+        "(beam kits, visuals with a ground quad, flat quads off the ground)"
+    );
+}
