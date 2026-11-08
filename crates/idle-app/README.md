@@ -175,8 +175,8 @@ then plays by event:
 
 | Event | Calls |
 |---|---|
-| `CastStarted` | The ability's hold (`tables::anim::cast_loop`), looped, if it has one. Tagged `cutin`, a cut-in, below |
-| `AbilityUsed` | Its one-shot (`one_shot`), by `visual.anim` and the unit's hands. No `anim`, nothing. A proc during somebody's cast does not break it. And `spawn_spell_visual` from the caster's `HandR` to each target's `Chest` (its own with no target), at 24 yards a second of game time; not on a skip, under the staging swirl, or once the fight has ended. The scene stops each 1.5 s after it lands |
+| `CastStarted` | The ability's hold (`tables::anim::cast_loop`), looped, if it has one, and `cast_visual(Hold)` on the caster (task 4.8.2), stopped however the cast ends: `AbilityUsed`, `CastInterrupted`, `UnitDied`, `UnitFled`, `CombatEnded`, the fight's end. Not on a skip, under the swirl, or once the fight has ended. Tagged `cutin`, a cut-in, below |
+| `AbilityUsed` | Its one-shot (`one_shot`), by `visual.anim` and the unit's hands. No `anim`, nothing. A proc during somebody's cast does not break it. And `cast_visual(Release)` on the caster, which ends itself, then `spawn_spell_visual` from the caster's `HandR` to each target's `Chest` (its own with no target), at 24 yards a second of game time; not on a skip, under the staging swirl, or once the fight has ended. The scene stops each 1.5 s after it lands |
 | `AuraApplied`, `AuraRefreshed` | `attach_aura_visual` on the holder, once per aura and holder, a skip included |
 | `AuraRemoved`, `AuraExpired` | `stop_fx` on it |
 | `Damage` | `COMBAT_WOUND`, unless no HP went, it killed, the target is down, or it is casting. A crit of a quarter of the target's most HP or more, a cut-in |

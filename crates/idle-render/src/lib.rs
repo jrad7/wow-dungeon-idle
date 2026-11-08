@@ -149,6 +149,16 @@ impl SpellVisualRef {
     }
 }
 
+/// Which part of a spell visual plays on its caster (task 4.8.2).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum CastPart {
+    /// While the cast lasts: the client's precast kit, or a channel's with none. It holds until
+    /// `stop_fx`.
+    Hold,
+    /// The moment the spell goes: the client's cast kit, which ends itself.
+    Release,
+}
+
 /// A WoW `AnimationData.dbc` id.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct AnimationId(pub u16);
@@ -343,6 +353,9 @@ pub trait FxRenderer {
         secs: f32,
     ) -> FxHandle;
     fn attach_aura_visual(&mut self, h: ModelHandle, fx: &SpellVisualRef) -> FxHandle;
+    /// The caster's side of a visual on model `h`: a [`CastPart::Hold`] lasts until `stop_fx`, and a
+    /// [`CastPart::Release`] ends itself, though `stop_fx` on it is harmless.
+    fn cast_visual(&mut self, h: ModelHandle, fx: &SpellVisualRef, part: CastPart) -> FxHandle;
     fn stop_fx(&mut self, h: FxHandle);
 }
 

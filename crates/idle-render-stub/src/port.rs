@@ -5,10 +5,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use idle_render::{
-    AnimationId, CameraOffset, CameraPose, CharacterVisual, FxHandle, FxRenderer, IconProvider,
-    IconRef, ImageHandle, InteriorHandle, InteriorRef, ModelHandle, ModelRenderer, Pose,
-    RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef, Waypoint, WorldRenderer,
-    camera_on_path, point_on_path,
+    AnimationId, CameraOffset, CameraPose, CastPart, CharacterVisual, FxHandle, FxRenderer,
+    IconProvider, IconRef, ImageHandle, InteriorHandle, InteriorRef, ModelHandle, ModelRenderer,
+    Pose, RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef, Waypoint,
+    WorldRenderer, camera_on_path, point_on_path,
 };
 
 use crate::motion::FloorArea;
@@ -19,6 +19,9 @@ use idle_render::tile::{first_letter, school_rgb, tile_colour};
 const HEAD_UP: f32 = 1.8;
 const CHEST_UP: f32 = 1.1;
 const HAND_RIGHT: f32 = 0.5;
+/// A release's ball: how far over the head it rises, and in how long.
+const RELEASE_RISE: f32 = 0.5;
+const RELEASE_SECS: f32 = 0.3;
 
 /// One thing for the plugin's systems to do.
 #[derive(Debug)]
@@ -321,6 +324,22 @@ impl FxRenderer for StubRenderer {
             });
         }
         handle
+    }
+
+    /// A hold is an aura's ring under the caster until `stop_fx`; a release is a ball rising from
+    /// its chest to over its head, gone on arrival (task 4.8.2).
+    fn cast_visual(&mut self, h: ModelHandle, fx: &SpellVisualRef, part: CastPart) -> FxHandle {
+        match part {
+            CastPart::Hold => self.attach_aura_visual(h, fx),
+            CastPart::Release => {
+                if !self.models.contains_key(&h) {
+                    return FxHandle(self.next_handle());
+                }
+                let from = self.anchor(h, Socket::Chest);
+                let [x, y, z] = self.anchor(h, Socket::Head);
+                self.spawn_spell_visual(fx, from, [x, y, z + RELEASE_RISE], RELEASE_SECS)
+            }
+        }
     }
 
     fn stop_fx(&mut self, h: FxHandle) {
@@ -654,6 +673,37 @@ mod tests {
             ]
         );
         assert_eq!(renderer.diagnostics().fx, 3, "the stub draws each");
+    }
+
+    // [PRES-011] Task 4.8.2: a cast's hold is a ring on the caster until stopped, and its release a
+    // ball rising off the caster that ends itself; on a stale model neither draws.
+    #[test]
+    fn a_cast_holds_a_ring_and_releases_a_ball() {
+        let mut renderer = StubRenderer::new();
+        let model = renderer.spawn(&hero(), "Mage", AT);
+        drained(&renderer);
+        let fx = SpellVisualRef::visual(516);
+        let hold = renderer.cast_visual(model, &fx, CastPart::Hold);
+        let release = renderer.cast_visual(model, &fx, CastPart::Release);
+        let requests = drained(&renderer);
+        assert!(matches!(
+            requests[0],
+            Request::AttachAura { fx, model: on, .. } if fx == hold && on == model
+        ));
+        let chest = renderer.anchor(model, Socket::Chest);
+        assert!(matches!(
+            requests[1],
+            Request::SpellVisual { fx, from, to, .. } if fx == release && from == chest && to[2] > from[2]
+        ));
+        assert_eq!(renderer.diagnostics().fx, 2);
+        renderer.stop_fx(hold);
+        assert_eq!(renderer.diagnostics().fx, 1, "the ball ends on arrival");
+
+        renderer.despawn(model);
+        drained(&renderer);
+        renderer.cast_visual(model, &fx, CastPart::Hold);
+        renderer.cast_visual(model, &fx, CastPart::Release);
+        assert!(drained(&renderer).is_empty());
     }
 
     // [PRES-011] A new interior starts its floor and walls again.

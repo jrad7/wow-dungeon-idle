@@ -13,9 +13,9 @@ repository outside this one, and it reads the client at run time.
 | Parent | [Arnesen/wenilla](https://github.com/Arnesen/wenilla), itself a fork of [samwhosung/benilla](https://github.com/samwhosung/benilla) |
 | Branch | `idle` |
 | Base revision | `ba8ab06dab11e3dc72e4ff0391dcff15211cf8de` (`Arnesen/wenilla` `main`, committed 2026-11-02) |
-| Current pin | `ce8b4e3d5fff1fa0ce9f1ac3440b0ecccbd8d636` (task 4.8.1) |
+| Current pin | `c56743b5029ea203a34939e68cc731cbc59bef40` (task 4.8.2) |
 | Local clone | `~/wow-dungeon-idle/wenilla`, with `idle` checked out |
-| Pushed | **No.** `idle` was pushed at `ee759882` on 2026-11-04; `d455b2d8` (4.7.4) and `ce8b4e3d` (4.8.1) are local only, so `Cargo.toml` and `deny.toml` name the `file://` clone until the owner approves pushing it ("Moving the pin") |
+| Pushed | **No.** `idle` was pushed at `ee759882` on 2026-11-04; `d455b2d8` (4.7.4), `ce8b4e3d` (4.8.1) and `c56743b5` (4.8.2) are local only, so `Cargo.toml` and `deny.toml` name the `file://` clone until the owner approves pushing it ("Moving the pin") |
 | Licence | `MIT OR Apache-2.0` (workspace `Cargo.toml`) |
 
 The base is the head of `main` on the day the fork was made, and the revision Phase 3's plan
@@ -59,9 +59,10 @@ the verdict (3.5.1) weighs it.
 | `benilla-units`' `gear.rs`, `seat.rs`, `fx.rs` and bare models in `body.rs` (450 lines net, tests included), with no line added outside the crate | Part of the crate | 3.2.6 | The armor and spell probes. Armor reached the skin through columns the crate already read; item models and effects both stand as one small seated body, with the engine's public anchors, emitters and ribbons |
 | `benilla_formats::web::data_path` and `static_name` behind a `static-data` feature (`web.rs`: 21 lines added; `Cargo.toml`: 3; a test file: 18 added, 1 changed; one call each changed in `chain.rs` and `benilla-assets/src/lib.rs`) | Upstream edit, additive and off by default | 3.4.2 | wenilla's web build asks its host for one encoded name in the caller's case, which a plain file server cannot answer. Turned on, a request names a real path in one spelling (`[ARCH-070]`) |
 | `benilla-units`' held items, cloaks and `Drawn` (`gear.rs`, `body.rs`, `look.rs`: 494 lines added and 62 removed, tests included), with no line added outside the crate | Part of the crate | 4.8.1 | Off-hands, shields, ranged weapons and cloaks on a character, and held items on any creature, where the client draws them; a shield known by its model's name, as a display row has no inventory type. `Drawn` shows a ranged item only while drawn, as 1.12 does, and `WornBy` lets the adapter report a worn item that failed |
+| `benilla-units`' `EffectLife` in `fx.rs` (308 lines added, 2 changed in `lib.rs`, tests included), with no line added outside the crate | Part of the crate | 4.8.2 | A spell effect's birth, `Hold` and `Decay`, from `benilla-app`'s `spell_fx/lifecycle.rs`: one-shots end themselves, a state settles on `Hold`, a precast repeats, and a reap plays `Decay` out. The cast and precast kits need nothing more from the engine |
 | `benilla_formats::web::take_preloaded` and `is_preloaded` (`web.rs`: 42 lines added, 1 changed; `chain.rs`: 4 added, 2 changed, in `read` and `contains`) | Upstream edit, additive; wasm only, and inert without the page's map | 4.7.4 | The engine reads its startup files one at a time with a synchronous request on the page's only thread. Our page fetches them in parallel first into `globalThis.__idlePreload`, and the reader takes a name's bytes from there with no request (`[PRES-091]`, spec 10 §3.12) |
 
-**Total at the current pin, against the base (task 4.8.1):** 2672 lines added and 8 removed across 20 files (2240 and 8 at 4.7.4, 2191 and 5 at 3.4.2). `crates/benilla-units` is 2533 of them, tests included, and `Cargo.lock` 11. Upstream's crates take the other 128 added and 8 removed, in 8 files, 3 of them new or test files: `set_data_dir`, the static paths and the preload map above. Nothing in `benilla-app`.
+**Total at the current pin, against the base (task 4.8.2):** 2980 lines added and 8 removed across 20 files (2672 and 8 at 4.8.1, 2240 and 8 at 4.7.4, 2191 and 5 at 3.4.2). `crates/benilla-units` is 2841 of them, tests included, and `Cargo.lock` 11. Upstream's crates take the other 128 added and 8 removed, in 8 files, 3 of them new or test files: `set_data_dir`, the static paths and the preload map above. Nothing in `benilla-app`.
 
 No game code goes in the fork, and `benilla-app` stays untouched.
 

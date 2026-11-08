@@ -1,23 +1,24 @@
 //! The port's spell and aura visuals on the engine, from the client's `SpellVisual` tables. Each is
 //! one or more `benilla-units` effect bodies this moves and ends.
 //!
-//! This is task 3.2.6's probe: `SpellVisualRef` is `visual:<id>` until Phase 4 gives content its own
-//! visual ids. Left out: launch and cast kits, precast, a thrown weapon's clip, sounds, ground decals,
-//! and the birth, hold and decay stages of a model that has them, which here simply loop and are cut.
+//! Task 3.2.6's probe, grown by task 4.8.2: a cast's precast (or channel) kit held on the caster, its
+//! cast kit at release, the missile, the impact kit at the target, and an aura's state kit, each model
+//! living by `benilla-units`' [`EffectLife`]: one-shots end themselves, and a stop plays a model's
+//! `Decay` out. Left out: a thrown weapon's clip, sounds and ground decals.
 
 use std::collections::BTreeMap;
 
 use benilla_assets::coords::wow_to_bevy;
-use benilla_formats::SpellVisualCatalog;
-use benilla_units::{ATTACH_FALLBACKS, BodyState, SeatOn, UnitBody, kit_effects, missile_effect};
+use benilla_formats::{SpellVisualCatalog, VisualStages};
+use benilla_units::{
+    ATTACH_FALLBACKS, BodyState, EffectLife, EffectStage, SeatOn, UnitBody, kit_effects,
+    missile_effect,
+};
 use bevy::prelude::*;
-use idle_render::{FxHandle, RenderEvent, SpellVisualRef};
+use idle_render::{CastPart, FxHandle, RenderEvent, SpellVisualRef};
 
 use crate::engine::Link;
 use crate::port::lock;
-
-/// How long an impact plays: its models loop, and the client's own end is their decay stage.
-const IMPACT_SECS: f32 = 1.5;
 
 const NO_VISUALS: &str = "DBFilesClient/SpellVisual.dbc";
 
@@ -34,6 +35,15 @@ pub(crate) struct Flight {
     pub secs: f32,
 }
 
+/// Which kit a visual seats on a unit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Seated {
+    /// The state kit, while an aura lasts.
+    Aura,
+    /// A part of a cast, on the caster.
+    Cast(CastPart),
+}
+
 /// Where a live effect has got to.
 enum Stage {
     Flying {
@@ -41,10 +51,9 @@ enum Stage {
         clock: f32,
         impact: Vec<String>,
     },
-    Impact {
-        left: f32,
-    },
-    Aura,
+    /// Models that end themselves or are stopped: an impact, or a kit seated on a unit. Over when
+    /// they are all gone.
+    Standing,
 }
 
 /// One running visual: its stage and the bodies standing for it.
@@ -63,8 +72,30 @@ fn effect_at(commands: &mut Commands, path: &str, at: [f32; 3]) -> Entity {
             Transform::from_translation(wow_to_bevy(at)),
             Visibility::default(),
             UnitBody::effect(path),
+            EffectLife::new(EffectStage::OneShot),
         ))
         .id()
+}
+
+/// The kit a seat plays from a visual's row, and how its models live: an aura's state kit; a cast's
+/// precast, which repeats, or with none its channel kit, which settles like a state; and its cast kit,
+/// a one-shot.
+fn seated_kit(
+    stages: &VisualStages,
+    catalog: &SpellVisualCatalog,
+    seated: Seated,
+) -> (u32, EffectStage) {
+    match seated {
+        Seated::Aura => (stages.state, EffectStage::State),
+        Seated::Cast(CastPart::Release) => (stages.cast, EffectStage::OneShot),
+        Seated::Cast(CastPart::Hold) => {
+            if kit_effects(catalog, stages.precast).is_empty() {
+                (stages.channel, EffectStage::State)
+            } else {
+                (stages.precast, EffectStage::Relive)
+            }
+        }
+    }
 }
 
 fn impact_bodies(commands: &mut Commands, paths: &[String], at: [f32; 3]) -> Vec<Entity> {
@@ -115,6 +146,13 @@ impl Fxs {
         if missile.is_none() && impact.is_empty() {
             return Ok(());
         }
+        info!(
+            "fx {} flies {}: missile {}, impact {} model(s)",
+            handle.0,
+            fx.0,
+            missile.is_some(),
+            impact.len()
+        );
         let live = match missile.filter(|_| flight.secs > 0.0) {
             Some(path) => {
                 let body = commands
@@ -134,7 +172,7 @@ impl Fxs {
                 }
             }
             None => Live {
-                stage: Stage::Impact { left: IMPACT_SECS },
+                stage: Stage::Standing,
                 bodies: impact_bodies(commands, &impact, flight.to),
             },
         };
@@ -142,25 +180,35 @@ impl Fxs {
         Ok(())
     }
 
-    /// The visual's state kit on `wearer`, each at its attachment. `Err` as for [`Self::fly`]; a
-    /// `school:` reference, or a row with no state kit, as a bolt's has none, draws nothing.
-    pub(crate) fn attach(
+    /// One of the visual's kits on `wearer`, each model at its attachment (`Seated`). `Err` as for
+    /// [`Self::fly`]; a `school:` reference, or a row with no such kit, as a bolt's has no state kit,
+    /// draws nothing.
+    pub(crate) fn seat(
         &mut self,
         commands: &mut Commands,
         catalog: Option<&SpellVisualCatalog>,
         handle: FxHandle,
         wearer: Entity,
         fx: &SpellVisualRef,
+        seated: Seated,
     ) -> Result<(), String> {
         if fx.school_name().is_some() {
             return Ok(());
         }
         let (catalog, id) = resolve(catalog, fx)?;
         let stages = catalog.stages(id).ok_or_else(|| no_row(fx))?;
-        let effects = kit_effects(catalog, stages.state);
+        let (kit, stage) = seated_kit(stages, catalog, seated);
+        let effects = kit_effects(catalog, kit);
         if effects.is_empty() {
             return Ok(());
         }
+        // The trace a check run is read by (task 4.8.2): one line per kit started, and one as each visual ends.
+        info!(
+            "fx {} {seated:?} {}: kit {kit}, {} model(s), {stage:?}",
+            handle.0,
+            fx.0,
+            effects.len()
+        );
         let bodies = effects
             .into_iter()
             .map(|(tag, path)| {
@@ -171,6 +219,7 @@ impl Fxs {
                         Transform::default(),
                         Visibility::default(),
                         UnitBody::effect(path),
+                        EffectLife::new(stage),
                         SeatOn { wearer, points },
                     ))
                     .id()
@@ -179,19 +228,27 @@ impl Fxs {
         self.0.insert(
             handle,
             Live {
-                stage: Stage::Aura,
+                stage: Stage::Standing,
                 bodies,
             },
         );
         Ok(())
     }
 
-    /// A stale handle does nothing. The body may have gone with its wearer, hence `try_despawn`.
+    /// Ends a visual: each kit model plays its `Decay` out, if it has one, and goes; a missile goes
+    /// at once. A stale handle does nothing, and a body may have gone with its wearer.
     pub(crate) fn stop(&mut self, commands: &mut Commands, handle: FxHandle) {
         if let Some(live) = self.0.remove(&handle) {
+            info!("fx {} stopped", handle.0);
             for body in live.bodies {
                 commands.queue(move |world: &mut World| {
-                    world.try_despawn(body).ok();
+                    let Ok(mut entity) = world.get_entity_mut(body) else {
+                        return;
+                    };
+                    match entity.get_mut::<EffectLife>() {
+                        Some(mut life) => life.reap(),
+                        None => entity.despawn(),
+                    }
                 });
             }
         }
@@ -221,7 +278,7 @@ pub(crate) fn drive_fx(
 ) {
     let dt = time.delta_secs();
     let mut shared = lock(&link.0);
-    fxs.0.retain(|_, live| {
+    fxs.0.retain(|handle, live| {
         live.bodies.retain(|body| {
             let Ok((unit, _)) = bodies.get(*body) else {
                 return false;
@@ -238,16 +295,12 @@ pub(crate) fn drive_fx(
             false
         });
         match &mut live.stage {
-            Stage::Aura => !live.bodies.is_empty(),
-            Stage::Impact { left } => {
-                *left -= dt;
-                if *left > 0.0 {
-                    return true;
+            Stage::Standing => {
+                let going = !live.bodies.is_empty();
+                if !going {
+                    info!("fx {} over", handle.0);
                 }
-                for body in &live.bodies {
-                    commands.entity(*body).despawn();
-                }
-                false
+                going
             }
             Stage::Flying {
                 flight,
@@ -267,8 +320,13 @@ pub(crate) fn drive_fx(
                     commands.entity(*body).despawn();
                 }
                 live.bodies = impact_bodies(&mut commands, impact, flight.to);
-                live.stage = Stage::Impact { left: IMPACT_SECS };
-                true
+                live.stage = Stage::Standing;
+                info!(
+                    "fx {} lands: {} impact model(s)",
+                    handle.0,
+                    live.bodies.len()
+                );
+                !live.bodies.is_empty()
             }
         }
     });
@@ -280,12 +338,18 @@ mod tests {
     use std::collections::HashMap;
     use std::time::Duration;
 
-    use benilla_formats::{VisualKit, VisualStages};
+    use benilla_formats::VisualKit;
     use bevy::ecs::system::RunSystemOnce;
     use bevy::ecs::world::CommandQueue;
 
     use super::*;
     use crate::port::SharedHandle;
+
+    const SEATS: [Seated; 3] = [
+        Seated::Aura,
+        Seated::Cast(CastPart::Hold),
+        Seated::Cast(CastPart::Release),
+    ];
 
     const FLIGHT: Flight = Flight {
         from: [0.0, 0.0, 0.0],
@@ -350,7 +414,8 @@ mod tests {
         assert!(transform.forward().dot(along) > 0.999);
         assert_eq!(fx_count(&world), 1);
 
-        // The missile goes, its impact stands at the target, and that then ends too.
+        // The missile goes, and its impact stands at the target as a one-shot, which ends itself
+        // (`benilla-units`' lifecycle); the visual is over with it.
         advance(&mut world, 1);
         assert!(world.get_entity(body).is_err());
         let impact = world.resource::<Fxs>().0[&FxHandle(1)].bodies[0];
@@ -358,23 +423,39 @@ mod tests {
             world.get::<Transform>(impact).unwrap().translation,
             wow_to_bevy(FLIGHT.to)
         );
-        advance(&mut world, 2);
-        assert!(world.get_entity(impact).is_err());
+        let life = world.get::<EffectLife>(impact).expect("a lifecycle");
+        assert_eq!(life.stage(), EffectStage::OneShot);
+        advance(&mut world, 5);
+        assert_eq!(
+            fx_count(&world),
+            1,
+            "it stands until its model's pass is over"
+        );
+        world.despawn(impact);
+        advance(&mut world, 1);
         assert_eq!(fx_count(&world), 0);
     }
 
-    // [PRES-013] A failed model goes and says so, and a stop ends what is left.
+    // [PRES-013] A stop reaps a kit's model, which plays its `Decay` out and goes on its own, and
+    // takes a missile at once; a stale stop is ignored.
     #[test]
-    fn stop_ends_an_aura_and_a_stale_stop_is_ignored() {
+    fn stop_reaps_a_kit_and_ends_a_missile_and_a_stale_stop_is_ignored() {
         let mut world = world();
-        let body = world
-            .spawn((UnitBody::effect("a.mdx"), Transform::default()))
+        let kit = world
+            .spawn((
+                UnitBody::effect("a.mdx"),
+                EffectLife::new(EffectStage::State),
+                Transform::default(),
+            ))
+            .id();
+        let missile = world
+            .spawn((UnitBody::effect("m.mdx"), Transform::default()))
             .id();
         world.resource_mut::<Fxs>().0.insert(
             FxHandle(1),
             Live {
-                stage: Stage::Aura,
-                bodies: vec![body],
+                stage: Stage::Standing,
+                bodies: vec![kit, missile],
             },
         );
         world
@@ -383,7 +464,13 @@ mod tests {
                 fxs.stop(&mut commands, FxHandle(1));
             })
             .unwrap();
-        assert!(world.get_entity(body).is_err());
+        assert!(
+            world
+                .get::<EffectLife>(kit)
+                .expect("still decaying")
+                .reaped()
+        );
+        assert!(world.get_entity(missile).is_err());
         assert!(world.resource::<Fxs>().0.is_empty());
     }
 
@@ -396,7 +483,7 @@ mod tests {
         world.resource_mut::<Fxs>().0.insert(
             FxHandle(1),
             Live {
-                stage: Stage::Aura,
+                stage: Stage::Standing,
                 bodies: vec![gone],
             },
         );
@@ -424,8 +511,17 @@ mod tests {
             let fx = SpellVisualRef(name.to_owned());
             let flown = fxs.fly(&mut commands, tables, FxHandle(1), &fx, FLIGHT);
             assert!(flown.is_err(), "{name}");
-            let aura = fxs.attach(&mut commands, tables, FxHandle(1), Entity::PLACEHOLDER, &fx);
-            assert!(aura.is_err(), "{name}");
+            for seated in SEATS {
+                let seat = fxs.seat(
+                    &mut commands,
+                    tables,
+                    FxHandle(1),
+                    Entity::PLACEHOLDER,
+                    &fx,
+                    seated,
+                );
+                assert!(seat.is_err(), "{name} {seated:?}");
+            }
         }
         assert!(fxs.0.is_empty());
     }
@@ -450,9 +546,102 @@ mod tests {
         for (tables, fx) in nothing {
             let flown = fxs.fly(&mut commands, tables, FxHandle(1), &fx, FLIGHT);
             assert_eq!(flown, Ok(()), "{fx:?}");
-            let aura = fxs.attach(&mut commands, tables, FxHandle(1), Entity::PLACEHOLDER, &fx);
-            assert_eq!(aura, Ok(()), "{fx:?}");
+            for seated in SEATS {
+                let seat = fxs.seat(
+                    &mut commands,
+                    tables,
+                    FxHandle(1),
+                    Entity::PLACEHOLDER,
+                    &fx,
+                    seated,
+                );
+                assert_eq!(seat, Ok(()), "{fx:?} {seated:?}");
+            }
         }
         assert!(fxs.0.is_empty());
+    }
+
+    /// A kit with one model in its first slot.
+    fn one_model(effect: u32) -> VisualKit {
+        let mut kit = VisualKit::default();
+        kit.effect_slots[0] = Some(effect);
+        kit
+    }
+
+    // Task 4.8.2: each seat plays its own kit, a cast's hold the precast or, with none, the channel.
+    #[test]
+    fn each_seat_plays_its_kit_and_a_hold_falls_back_to_the_channel() {
+        let stages = VisualStages {
+            precast: 1,
+            cast: 2,
+            state: 3,
+            channel: 4,
+            ..VisualStages::default()
+        };
+        let kits = HashMap::from([
+            (1, one_model(10)),
+            (2, one_model(20)),
+            (3, one_model(30)),
+            (4, one_model(40)),
+        ]);
+        let paths = HashMap::from([10, 20, 30, 40].map(|id| (id, format!("Spells\\{id}.mdx"))));
+        let catalog = SpellVisualCatalog::from_tables_with_paths(HashMap::new(), kits, paths);
+        let hold = Seated::Cast(CastPart::Hold);
+        assert_eq!(
+            seated_kit(&stages, &catalog, Seated::Aura),
+            (3, EffectStage::State)
+        );
+        assert_eq!(
+            seated_kit(&stages, &catalog, hold),
+            (1, EffectStage::Relive)
+        );
+        assert_eq!(
+            seated_kit(&stages, &catalog, Seated::Cast(CastPart::Release)),
+            (2, EffectStage::OneShot)
+        );
+        let no_precast = VisualStages {
+            precast: 0,
+            ..stages
+        };
+        assert_eq!(
+            seated_kit(&no_precast, &catalog, hold),
+            (4, EffectStage::State)
+        );
+    }
+
+    // Task 4.8.2: a seated kit stands one lifecycle per model, on its wearer.
+    #[test]
+    fn a_seated_kit_stands_its_models_with_their_lifecycle() {
+        let stages = VisualStages {
+            precast: 1,
+            ..VisualStages::default()
+        };
+        let catalog = SpellVisualCatalog::from_tables_with_paths(
+            HashMap::from([(5, stages)]),
+            HashMap::from([(1, one_model(10))]),
+            HashMap::from([(10, "Spells\\Precast_Hand.mdx".to_owned())]),
+        );
+        let mut world = world();
+        let wearer = world.spawn_empty().id();
+        let mut queue = CommandQueue::default();
+        let mut fxs = Fxs::default();
+        let mut commands = Commands::new(&mut queue, &world);
+        let hold = Seated::Cast(CastPart::Hold);
+        let seat = fxs.seat(
+            &mut commands,
+            Some(&catalog),
+            FxHandle(1),
+            wearer,
+            &SpellVisualRef::visual(5),
+            hold,
+        );
+        assert_eq!(seat, Ok(()));
+        queue.apply(&mut world);
+        let body = fxs.0[&FxHandle(1)].bodies[0];
+        assert_eq!(
+            world.get::<EffectLife>(body).unwrap().stage(),
+            EffectStage::Relive
+        );
+        assert_eq!(world.get::<SeatOn>(body).unwrap().wearer, wearer);
     }
 }

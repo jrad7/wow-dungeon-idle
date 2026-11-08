@@ -5,9 +5,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use crate::{
-    AnimationId, CameraOffset, CameraPose, CharacterVisual, FxHandle, FxRenderer, IconProvider,
-    IconRef, ImageHandle, InteriorHandle, InteriorRef, ModelHandle, ModelRenderer, Pose,
-    RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef, Waypoint, WorldRenderer,
+    AnimationId, CameraOffset, CameraPose, CastPart, CharacterVisual, FxHandle, FxRenderer,
+    IconProvider, IconRef, ImageHandle, InteriorHandle, InteriorRef, ModelHandle, ModelRenderer,
+    Pose, RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef, Waypoint,
+    WorldRenderer,
 };
 
 /// One call on the port, with its arguments. One variant per trait method.
@@ -58,6 +59,11 @@ pub enum RenderCall {
     AttachAuraVisual {
         model: ModelHandle,
         fx: SpellVisualRef,
+    },
+    CastVisual {
+        model: ModelHandle,
+        fx: SpellVisualRef,
+        part: CastPart,
     },
     StopFx(FxHandle),
     Icon(IconRef),
@@ -311,6 +317,20 @@ impl FxRenderer for RecordingRenderer {
         });
         let h = FxHandle(self.next_id());
         self.fx.insert(h);
+        h
+    }
+
+    fn cast_visual(&mut self, h: ModelHandle, fx: &SpellVisualRef, part: CastPart) -> FxHandle {
+        self.log.push(RenderCall::CastVisual {
+            model: h,
+            fx: fx.clone(),
+            part,
+        });
+        let h = FxHandle(self.next_id());
+        // A release ends itself, so only a hold stays among the live visuals.
+        if part == CastPart::Hold {
+            self.fx.insert(h);
+        }
         h
     }
 
@@ -619,6 +639,29 @@ mod tests {
                 .contains(&RenderCall::AttachAuraVisual { model: h, fx })
         );
         assert_eq!(r.diagnostics().fx, 1);
+    }
+
+    // [PRES-010] Task 4.8.2: a hold counts until stopped; a release ends itself, so never counts.
+    #[test]
+    fn cast_visual_records_and_only_a_hold_stays() {
+        let (mut r, log) = boxed();
+        let h = r.spawn(&defias(), "Evoker", POSE);
+        let fx = SpellVisualRef::visual(516);
+        let hold = r.cast_visual(h, &fx, CastPart::Hold);
+        r.cast_visual(h, &fx, CastPart::Release);
+        assert!(log.calls().contains(&RenderCall::CastVisual {
+            model: h,
+            fx: fx.clone(),
+            part: CastPart::Hold
+        }));
+        assert!(log.calls().contains(&RenderCall::CastVisual {
+            model: h,
+            fx,
+            part: CastPart::Release
+        }));
+        assert_eq!(r.diagnostics().fx, 1);
+        r.stop_fx(hold);
+        assert_eq!(r.diagnostics().fx, 0);
     }
 
     // [PRES-013]

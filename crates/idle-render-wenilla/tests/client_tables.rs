@@ -770,3 +770,81 @@ fn every_held_item_is_read_from_where_the_asset_list_found_it() {
         capes.len()
     );
 }
+
+// [PRES-013], task 4.8.2: every v1 ability's visual names kits whose models are in the client, with
+// the count of each kit and of the models' `Hold` and `Decay`, the legs the lifecycle plays.
+#[test]
+#[ignore = "owner: needs a 1.12.1 client's Data folder in IDLE_DATA"]
+fn every_v1_visuals_kits_are_in_the_client() {
+    use std::collections::BTreeMap;
+
+    let mut chain = client();
+    let catalog = benilla_formats::load_spell_visual_catalog(&mut chain).expect("SpellVisual");
+    let mut visuals = BTreeSet::new();
+    for file in &pack_files() {
+        if file["kind"].as_str() != Some("ability") {
+            continue;
+        }
+        for ability in file["items"].as_array().into_iter().flatten() {
+            if let Some(id) = ability["visual"]["spell_visual"]
+                .as_u64()
+                .filter(|id| *id != 0)
+            {
+                visuals.insert(id as u32);
+            }
+        }
+    }
+    assert!(visuals.len() > 50, "{} visuals", visuals.len());
+    let mut kits: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut models = BTreeSet::new();
+    let (mut holds, mut decays) = (0, 0);
+    let mut longest = (0.0, String::new());
+    let mut missing = Vec::new();
+    for id in &visuals {
+        let stages = catalog.stages(*id).expect("a visual v1 names");
+        let named = [
+            ("precast", stages.precast),
+            ("cast", stages.cast),
+            ("impact", stages.impact),
+            ("state", stages.state),
+            ("channel", stages.channel),
+        ];
+        for (stage, kit) in named {
+            let effects = benilla_units::kit_effects(&catalog, kit);
+            if effects.is_empty() {
+                continue;
+            }
+            *kits.entry(stage).or_default() += 1;
+            for (_, path) in effects {
+                let m2 = path.replace(".mdx", ".m2").replace(".mdl", ".m2");
+                if !models.insert(m2.clone()) {
+                    continue;
+                }
+                let Ok(bytes) = chain.read_file(&m2) else {
+                    missing.push((*id, stage, m2));
+                    continue;
+                };
+                let anims = benilla_formats::parse_m2_animations(&bytes);
+                let has = |id| anims.iter().any(|a| a.anim_id == id);
+                holds += usize::from(has(benilla_units::ANIM_HOLD));
+                decays += usize::from(has(benilla_units::ANIM_DECAY));
+                let birth = anims.iter().find(|a| a.anim_id == 0).or(anims.first());
+                if stage == "impact"
+                    && let Some(birth) = birth
+                    && birth.duration > longest.0
+                {
+                    longest = (birth.duration, m2.clone());
+                }
+            }
+        }
+    }
+    assert_eq!(missing, [], "(visual, stage, model)");
+    println!(
+        "{} visuals; kits {kits:?}; {} models, {holds} with Hold, {decays} with Decay; \
+         longest impact birth {:.2} s ({})",
+        visuals.len(),
+        models.len(),
+        longest.0,
+        longest.1
+    );
+}

@@ -25,10 +25,13 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy::render::renderer::RenderAdapterInfo;
 use bevy::render::view::Hdr;
-use idle_render::{CameraBlend, CameraPose, InteriorHandle, InteriorRef, RenderEvent};
+use idle_render::{
+    CameraBlend, CameraPose, FxHandle, InteriorHandle, InteriorRef, ModelHandle, RenderEvent,
+    SpellVisualRef,
+};
 
 use crate::bodies::{Models, drive_models, report_worn_failures};
-use crate::fx::{Fxs, drive_fx};
+use crate::fx::{Fxs, Seated, drive_fx};
 use crate::images::{WenillaImages, drive_images};
 use crate::load::{self, Facts, FileState, Outcome};
 use crate::port::{Request, SharedHandle, WenillaRenderer, lock};
@@ -304,19 +307,37 @@ fn apply_requests(
                 }
             }
             Request::AttachAura { handle, model, fx } => {
-                let visuals = work.tables.as_ref().and_then(|t| t.visuals.as_ref());
-                let Some(wearer) = work.models.root(model) else {
-                    continue;
-                };
-                if let Err(path) = work
-                    .fxs
-                    .attach(&mut work.commands, visuals, handle, wearer, &fx)
-                {
-                    report_failed(&link, path);
-                }
+                seat(&mut work, &link, handle, model, &fx, Seated::Aura);
             }
+            Request::CastVisual {
+                handle,
+                model,
+                fx,
+                part,
+            } => seat(&mut work, &link, handle, model, &fx, Seated::Cast(part)),
             Request::StopFx(handle) => work.fxs.stop(&mut work.commands, handle),
         }
+    }
+}
+
+/// One of a visual's kits on a model (`Seated`); a model that has gone takes nothing.
+fn seat(
+    work: &mut ModelWork,
+    link: &Link,
+    handle: FxHandle,
+    model: ModelHandle,
+    fx: &SpellVisualRef,
+    seated: Seated,
+) {
+    let visuals = work.tables.as_ref().and_then(|t| t.visuals.as_ref());
+    let Some(wearer) = work.models.root(model) else {
+        return;
+    };
+    if let Err(path) = work
+        .fxs
+        .seat(&mut work.commands, visuals, handle, wearer, fx, seated)
+    {
+        report_failed(link, path);
     }
 }
 

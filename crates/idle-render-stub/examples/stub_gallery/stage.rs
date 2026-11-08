@@ -4,9 +4,9 @@
 use std::f32::consts::PI;
 
 use idle_render::{
-    AnimationId, Appearance, CameraOffset, CameraPose, CharacterVisual, ChrRaceId, ClassRef,
-    DisplayId, EquipmentVisuals, FxHandle, IconRef, InteriorHandle, InteriorRef, ModelHandle, Pose,
-    Renderer, Socket, SpellVisualRef, Waypoint, WmoRef,
+    AnimationId, Appearance, CameraOffset, CameraPose, CastPart, CharacterVisual, ChrRaceId,
+    ClassRef, DisplayId, EquipmentVisuals, FxHandle, IconRef, InteriorHandle, InteriorRef,
+    ModelHandle, Pose, Renderer, Socket, SpellVisualRef, Waypoint, WmoRef,
 };
 
 /// How far the rows stand from the middle and apart, as spec 10 §3.6 has them.
@@ -210,6 +210,14 @@ pub fn stage(renderer: &mut dyn Renderer) -> Staged {
     ];
     let stopped = bolt(renderer, party[2], enemies[2], FROST);
     renderer.stop_fx(stopped);
+
+    // A cast held and let go (task 4.8.2), so nothing of it is left in the shot.
+    let hold = renderer.cast_visual(
+        party[3],
+        &SpellVisualRef(FIREBALL.to_owned()),
+        CastPart::Hold,
+    );
+    renderer.stop_fx(hold);
 
     // One who is hidden, and one who leaves.
     let hidden = renderer.spawn(&hero("paladin"), "Hidden", place(0.0, 0, 1, 0.0));

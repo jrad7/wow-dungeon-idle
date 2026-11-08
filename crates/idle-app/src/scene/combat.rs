@@ -11,7 +11,7 @@ use idle_content::ContentDb;
 use idle_content::id::{AbilityId, PackId};
 use idle_content::run::Row;
 use idle_render::{
-    AnimationId, ArenaOverride, CameraPose, FxHandle, ModelHandle, Pose, Renderer, Socket,
+    AnimationId, ArenaOverride, CameraPose, CastPart, FxHandle, ModelHandle, Pose, Renderer, Socket,
 };
 use idle_sim::EventKind;
 use idle_sim::events::UnitSpawn;
@@ -82,6 +82,8 @@ struct Body {
     hp_max: u32,
     /// The ability a cast is holding for.
     casting: Option<String>,
+    /// The cast's visual on the caster while it holds (task 4.8.2).
+    hold: Option<FxHandle>,
     down: bool,
     fled: bool,
     /// A reinforcement not yet in the fight.
@@ -93,6 +95,14 @@ struct Body {
 impl Body {
     const fn visible(&self) -> bool {
         !self.fled && !self.inactive
+    }
+
+    /// Lets go of a cast however it ends: its ability and its visual. Whether one was held.
+    fn end_cast(&mut self, renderer: &mut dyn Renderer) -> bool {
+        if let Some(fx) = self.hold.take() {
+            renderer.stop_fx(fx);
+        }
+        self.casting.take().is_some()
     }
 }
 
@@ -233,14 +243,14 @@ impl FightScene {
                 }
             }
             EventKind::CastStarted { unit, ability, .. } => {
-                self.on_cast(unit.0, ability, content, renderer);
+                self.on_cast(unit.0, ability, cut, content, renderer);
                 if !cut && has_cutin(content, ability) {
                     self.over_the_shoulder(unit.0, renderer);
                 }
             }
             EventKind::CastInterrupted { unit } => {
                 if let Some(body) = self.body(unit.0)
-                    && body.casting.take().is_some()
+                    && body.end_cast(renderer)
                 {
                     let model = body.model;
                     renderer.play_animation(model, AnimationId::STAND, true);
@@ -288,7 +298,7 @@ impl FightScene {
             EventKind::UnitDied { unit, .. } => {
                 if let Some(body) = self.body(unit.0) {
                     body.down = true;
-                    body.casting = None;
+                    body.end_cast(renderer);
                     let model = body.model;
                     renderer.play_animation(model, AnimationId::DEATH, false);
                 }
@@ -332,7 +342,7 @@ impl FightScene {
         self.stage(&cast, true, walk, content, renderer);
         for unit in &view.units {
             if let Some(cast) = &unit.cast {
-                self.on_cast(unit.spawn.unit.0, &cast.ability, content, renderer);
+                self.on_cast(unit.spawn.unit.0, &cast.ability, false, content, renderer);
             }
             for aura in &unit.auras {
                 self.wear(unit.spawn.unit.0, &aura.aura, renderer);
@@ -538,6 +548,7 @@ impl FightScene {
                     pose,
                     hp_max: unit.hp_max,
                     casting: None,
+                    hold: None,
                     down,
                     fled: *status == UnitStatus::Fled,
                     inactive: *status == UnitStatus::Inactive,
@@ -626,18 +637,31 @@ impl FightScene {
         renderer.set_camera(fight.wide, 0.0);
     }
 
+    /// A cast's loop, and its visual on the caster while it holds: only on a fight in view and going
+    /// on, as for [`Self::fly`].
     fn on_cast(
         &mut self,
         unit: u32,
         ability: &str,
+        cut: bool,
         content: &ContentDb,
         renderer: &mut dyn Renderer,
     ) {
+        let shown =
+            !cut && self.cover.is_none() && self.fight.as_ref().is_some_and(|fight| !fight.ended);
+        let visual = self.visuals.ability(ability).filter(|_| shown).cloned();
         let Some(body) = self.body(unit) else {
             return;
         };
+        body.end_cast(renderer);
         body.casting = Some(ability.to_owned());
         let model = body.model;
+        if let Some(visual) = visual
+            && body.visible()
+            && !body.down
+        {
+            body.hold = Some(renderer.cast_visual(model, &visual, CastPart::Hold));
+        }
         let hold = anim::of_ability(content, ability).and_then(|(row, _)| anim::cast_loop(row));
         if let Some(hold) = hold {
             renderer.play_animation(model, hold, true);
@@ -664,7 +688,7 @@ impl FightScene {
             Some(_) => return,
             None => false,
         };
-        body.casting = None;
+        body.end_cast(renderer);
         let (model, hands) = (body.model, body.hands);
         let clip = anim::of_ability(content, ability)
             .and_then(|(row, school)| anim::one_shot(row, hands, school));
@@ -698,6 +722,10 @@ impl FightScene {
         else {
             return;
         };
+        // The cast kit flashes on the caster as the spell goes. It ends itself, but the scene stops it as it
+        // does a landed flight, so a renderer that is not drawing still comes back to no visuals.
+        let release = renderer.cast_visual(caster.model, visual, CastPart::Release);
+        fight.flights.push((release, IMPACT_SECS));
         let from = renderer.anchor(caster.model, Socket::HandR);
         let lone = [UnitId(unit)];
         let targets = if targets.is_empty() {
@@ -747,7 +775,7 @@ impl FightScene {
             return;
         };
         body.fled = true;
-        body.casting = None;
+        body.end_cast(renderer);
         let model = body.model;
         if cut {
             renderer.set_visible(model, false);
@@ -811,7 +839,7 @@ impl FightScene {
             if body.fleeing.take().is_some() {
                 renderer.set_visible(body.model, false);
             }
-            let held = body.casting.take().is_some();
+            let held = body.end_cast(renderer);
             if body.down || body.fled {
                 continue;
             }
@@ -854,6 +882,9 @@ impl FightScene {
             }
             for (fx, _) in &fight.flights {
                 renderer.stop_fx(*fx);
+            }
+            for fx in fight.bodies.values().filter_map(|body| body.hold) {
+                renderer.stop_fx(fx);
             }
             for body in fight.bodies.values() {
                 if body.team == Team::Enemy {
@@ -1488,6 +1519,56 @@ mod tests {
             vec![(healer, AnimationId::ATTACK_UNARMED, false)],
             "nothing in its hands here"
         );
+    }
+
+    fn cast_parts(calls: &[RenderCall]) -> Vec<(ModelHandle, CastPart)> {
+        calls
+            .iter()
+            .filter_map(|call| match call {
+                RenderCall::CastVisual { model, part, .. } => Some((*model, *part)),
+                _ => None,
+            })
+            .collect()
+    }
+
+    // Task 4.8.2, §3.6: a cast holds its visual on the caster however it ends, by its spell going,
+    // which also releases one, by an interrupt or by the caster's death.
+    #[test]
+    fn a_cast_holds_its_visual_until_it_ends() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(1);
+        let healer = f.model(0);
+        let heal = "ability:paladin.flash_of_light";
+
+        let mark = f.mark();
+        f.send(&cast(0, heal));
+        let calls = f.since(mark);
+        assert_eq!(cast_parts(&calls), vec![(healer, CastPart::Hold)]);
+        assert_eq!(stops(&calls), 0);
+        assert_eq!(fx_live(&f), 1);
+
+        let mark = f.mark();
+        f.send(&used(0, heal));
+        let calls = f.since(mark);
+        assert_eq!(cast_parts(&calls), vec![(healer, CastPart::Release)]);
+        assert_eq!(stops(&calls), 1);
+
+        for end in [EventKind::CastInterrupted { unit: UnitId(0) }, died(0)] {
+            let mark = f.mark();
+            f.send(&cast(0, heal));
+            f.send(&end);
+            let calls = f.since(mark);
+            assert_eq!(
+                cast_parts(&calls),
+                vec![(healer, CastPart::Hold)],
+                "{end:?}"
+            );
+            assert_eq!(stops(&calls), 1, "{end:?}");
+        }
+        // The dead cast nothing more.
+        let mark = f.mark();
+        f.send(&cast(0, heal));
+        assert_eq!(cast_parts(&f.since(mark)), vec![]);
     }
 
     // §3.6: a hit flinches, unless it took nothing off, or killed, or the target is already down.
@@ -2499,7 +2580,9 @@ mod tests {
         let mut f = fixture(Vec::new());
         f.in_fight(2);
         f.send(&used_on(3, FIREBALL, &[5, 6]));
-        assert_eq!((fx_live(&f), f.fight.visuals_held()), (2, 2));
+        // Two flights, and the cast's release (task 4.8.2), which the scene holds and the renderer counts
+        // no longer, as it ends itself.
+        assert_eq!((fx_live(&f), f.fight.visuals_held()), (2, 3));
         let hand = f.renderer.anchor(f.model(3), Socket::HandR);
         let longest = [5, 6]
             .map(|unit| distance(hand, f.renderer.anchor(f.model(unit), Socket::Chest)))

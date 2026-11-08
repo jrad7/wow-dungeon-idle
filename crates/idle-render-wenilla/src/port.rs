@@ -7,10 +7,10 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use idle_render::{
-    AnimationId, CameraOffset, CameraPose, CharacterVisual, FxHandle, FxRenderer, IconProvider,
-    IconRef, ImageHandle, InteriorHandle, InteriorRef, ModelHandle, ModelRenderer, Pose,
-    RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef, Waypoint, WorldRenderer,
-    camera_on_path,
+    AnimationId, CameraOffset, CameraPose, CastPart, CharacterVisual, FxHandle, FxRenderer,
+    IconProvider, IconRef, ImageHandle, InteriorHandle, InteriorRef, ModelHandle, ModelRenderer,
+    Pose, RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef, Waypoint,
+    WorldRenderer, camera_on_path,
 };
 
 use crate::images::{Crest, class_crest, icon_file};
@@ -68,6 +68,12 @@ pub(crate) enum Request {
         handle: FxHandle,
         model: ModelHandle,
         fx: SpellVisualRef,
+    },
+    CastVisual {
+        handle: FxHandle,
+        model: ModelHandle,
+        fx: SpellVisualRef,
+        part: CastPart,
     },
     StopFx(FxHandle),
 }
@@ -285,6 +291,22 @@ impl FxRenderer for WenillaRenderer {
         handle
     }
 
+    /// The visual's precast kit on the caster until `stop_fx`, or its channel kit with none, for a
+    /// `Hold`; its cast kit, which ends itself, for a `Release`. `fx` as above.
+    fn cast_visual(&mut self, h: ModelHandle, fx: &SpellVisualRef, part: CastPart) -> FxHandle {
+        let handle = FxHandle(self.next_handle());
+        if self.is_live(h) {
+            self.request(Request::CastVisual {
+                handle,
+                model: h,
+                fx: fx.clone(),
+                part,
+            });
+        }
+        handle
+    }
+
+    /// Ends a visual: each of its models plays its `Decay` out, if it has one, and goes.
     fn stop_fx(&mut self, h: FxHandle) {
         self.request(Request::StopFx(h));
     }
@@ -522,6 +544,23 @@ mod tests {
         let requests = std::mem::take(&mut lock(&renderer.shared).requests);
         assert!(matches!(requests[0], Request::AttachAura { handle, .. } if handle == aura));
         assert!(matches!(requests[1], Request::StopFx(handle) if handle == aura));
+    }
+
+    // The port's rule for a cast's visual too (task 4.8.2).
+    #[test]
+    fn a_cast_visual_on_a_stale_model_asks_for_nothing() {
+        let mut renderer = WenillaRenderer::default();
+        let fx = SpellVisualRef::visual(516);
+        renderer.cast_visual(ModelHandle(99), &fx, CastPart::Hold);
+        assert!(lock(&renderer.shared).requests.is_empty());
+        let model = renderer.spawn(&creature(), "Evoker", FEET);
+        lock(&renderer.shared).requests.clear();
+        let hold = renderer.cast_visual(model, &fx, CastPart::Hold);
+        let requests = std::mem::take(&mut lock(&renderer.shared).requests);
+        assert!(matches!(
+            requests[0],
+            Request::CastVisual { handle, model: on, part: CastPart::Hold, .. } if handle == hold && on == model
+        ));
     }
 
     // An empty path leaves the camera where it is (the trait's doc).
