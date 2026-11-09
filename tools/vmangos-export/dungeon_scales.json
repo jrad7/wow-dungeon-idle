@@ -1,0 +1,19 @@
+{
+  "by_dungeon": {
+    "ragefire_chasm": {
+      "health_scale_bp": 10000,
+      "damage_scale_bp": 10000,
+      "armor_scale_bp": 10000
+    },
+    "wailing_caverns": {
+      "health_scale_bp": 10000,
+      "damage_scale_bp": 10000,
+      "armor_scale_bp": 10000
+    },
+    "deadmines": {
+      "health_scale_bp": 10000,
+      "damage_scale_bp": 10000,
+      "armor_scale_bp": 10000
+    }
+  }
+}

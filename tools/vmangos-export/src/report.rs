@@ -5,7 +5,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::dump::Dump;
-use crate::output::Plan;
+use crate::inputs::DungeonScales;
+use crate::output::{Dungeon, Plan};
 use crate::source::TARGET_PATCH;
 
 /// Lines per list, each sorted, so a dump gives one report ([CONTENT-030]).
@@ -43,9 +44,10 @@ impl Report {
         out
     }
 
-    /// The report file: rows read, items written per file, each list's count, then the
-    /// lists. A list with no lines is left out, so a count of 0 never appears.
-    pub fn render_file(&self, dump: &Dump, plan: &Plan) -> String {
+    /// The report file: rows read, items written per file, each dungeon's creature scale
+    /// (ADR-0048 D4, unscaled ones too), each list's count, then the lists. A list with no
+    /// lines is left out, so a count of 0 never appears.
+    pub fn render_file(&self, dump: &Dump, plan: &Plan, scales: &DungeonScales) -> String {
         let mut out = format!("Rows read, and at patch {TARGET_PATCH}:\n");
         for table in dump.tables() {
             out.push_str(&format!(
@@ -58,6 +60,14 @@ impl Report {
         out.push_str("Items exported:\n");
         for (path, count) in plan.counts() {
             out.push_str(&format!("  {}: {count}\n", path.display()));
+        }
+        out.push_str("Creature scale by dungeon, over tuning:stat_conversion:\n");
+        for dungeon in Dungeon::ALL {
+            out.push_str(&format!(
+                "  {}: {}\n",
+                dungeon.slug(),
+                scales.of(dungeon).describe()
+            ));
         }
         out.push_str("Left out or not mapped:\n");
         for (list, count) in self.counts() {

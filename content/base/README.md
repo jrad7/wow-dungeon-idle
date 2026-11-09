@@ -83,9 +83,10 @@ edited by hand: `just export-check` proves it matches the dump byte for byte, an
 export report, `tools/vmangos-export/export_report.txt`, lists everything skipped or
 unmapped.
 
-- **Exporter inputs:** creature kits (`creature_kits.json`), item tags (`item_tags.json`)
-  and extra items (`extra_items.txt`) in `tools/vmangos-export/` are hand-authored and
-  merged at export time (ADR-0045). A creature def must match its kit:
+- **Exporter inputs:** creature kits (`creature_kits.json`), item tags (`item_tags.json`),
+  extra items (`extra_items.txt`) and each dungeon's creature scale (`dungeon_scales.json`,
+  ADR-0048 D4) in `tools/vmangos-export/` are hand-authored and merged at export time
+  (ADR-0045). A creature's stats are tuned per dungeon there, never in `generated/`. A creature def must match its kit:
   `tools/vmangos-export/tests/kits.rs`. Only a whole-definition replacement goes in
   `overrides/`.
 - **Authored on purpose:** creature abilities, packs and paths, the `loot:chest.*` tables,

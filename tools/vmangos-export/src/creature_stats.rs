@@ -1,19 +1,23 @@
 //! vmangos numbers to a creature's `BaseStats`: the one conversion function of spec
-//! 09 [CONTENT-032]. Its constants are `tuning:stat_conversion`'s `creature` block,
-//! so re-tuning never touches this file. One stat block per creature, read at
-//! `level_max` and never scaled (ADR-0011).
+//! 09 [CONTENT-032]. Its constants are `tuning:stat_conversion`'s `creature` block (`c`)
+//! and the creature's dungeon's row of `dungeon_scales.json` (`d`, ADR-0048 D4), so
+//! re-tuning never touches this file. One stat block per creature, read at `level_max`
+//! and never scaled by level (ADR-0011).
 //!
 //! With `base` the `creature_classlevelstats` row for `(unit_class, level_max)` and
 //! `template` the `creature_template` row:
 //!
 //! ```text
-//! health       = base.health × template.health_multiplier × health_scale_bp / 10000
+//! health       = base.health × template.health_multiplier × c.health_scale_bp × d.health_scale_bp / 10000²
 //! resource_max = base.mana   × template.mana_multiplier
-//! armor        = base.armor  × template.armor_multiplier  × armor_scale_bp  / 10000
+//! armor        = base.armor  × template.armor_multiplier  × c.armor_scale_bp  × d.armor_scale_bp  / 10000²
 //! dps          = base.melee_damage × template.damage_multiplier × 1000 / base_attack_time
-//! attack_power = dps × dps_to_ap / 100 × damage_scale_bp / 10000
-//! spell_power  = attack_power × ap_to_sp / 100
+//! attack_power = dps × c.dps_to_ap / 100 × c.damage_scale_bp × d.damage_scale_bp / 10000²
+//! spell_power  = attack_power × c.ap_to_sp / 100
 //! ```
+//!
+//! The two scales multiply into one exact product before the single rounding, so their
+//! order does not matter, and with `d` at 10000 every stat is what it was without it.
 //!
 //! Attack time goes into `attack_power`, not `haste_bp`: every unit acts once per
 //! ATB bar, so a slow hitter's bigger swing and a fast hitter's smaller one both
@@ -32,6 +36,7 @@ use idle_content::file::ContentFile;
 use idle_content::tuning::{CreatureConversion, TuningDef};
 
 use crate::dump::{Dump, Row};
+use crate::inputs::DungeonScale;
 
 /// Decimal places kept from the dump's multipliers and damage. The dump's floats
 /// print at most 6 (checked on `creature_template` and `creature_classlevelstats`).
@@ -147,7 +152,11 @@ fn stat(numerator: &[i128], denominator: i128, name: &str) -> Result<u32> {
 
 /// The conversion ([CONTENT-032]); the module comment has the formula. A creature
 /// that would have 0 health, or a 0 attack time, is an error.
-pub fn creature_stats(n: &CreatureNumbers, c: &CreatureConversion) -> Result<BaseStats> {
+pub fn creature_stats(
+    n: &CreatureNumbers,
+    c: &CreatureConversion,
+    d: &DungeonScale,
+) -> Result<BaseStats> {
     let i = i128::from;
     let attack_time = i(n.base_attack_time_ms);
     if attack_time <= 0 {
@@ -158,8 +167,9 @@ pub fn creature_stats(n: &CreatureNumbers, c: &CreatureConversion) -> Result<Bas
             i(n.health),
             i(n.health_multiplier),
             i(c.health_scale_bp.into()),
+            i(d.health_scale_bp.into()),
         ],
-        ONE * BP,
+        ONE * BP * BP,
         "health",
     )?;
     ensure!(health > 0, "health rounds to 0");
@@ -170,8 +180,9 @@ pub fn creature_stats(n: &CreatureNumbers, c: &CreatureConversion) -> Result<Bas
             MS_PER_SECOND,
             i(c.dps_to_ap.into()),
             i(c.damage_scale_bp.into()),
+            i(d.damage_scale_bp.into()),
         ],
-        ONE * ONE * attack_time * PER_100 * BP,
+        ONE * ONE * attack_time * PER_100 * BP * BP,
         "attack_power",
     )?;
     Ok(BaseStats {
@@ -188,8 +199,9 @@ pub fn creature_stats(n: &CreatureNumbers, c: &CreatureConversion) -> Result<Bas
                 i(n.armor),
                 i(n.armor_multiplier),
                 i(c.armor_scale_bp.into()),
+                i(d.armor_scale_bp.into()),
             ],
-            ONE * BP,
+            ONE * BP * BP,
             "armor",
         )?,
         haste_bp: 0,
@@ -228,7 +240,7 @@ mod tests {
     // [CONTENT-032] worked example: 25.7096 × 1.7 / 2 s = 21.85316 DPS; × 3 = 65.56.
     #[test]
     fn melee_elite_worked_example() {
-        let stats = creature_stats(&trogg(), &CONVERSION).unwrap();
+        let stats = creature_stats(&trogg(), &CONVERSION, &DungeonScale::NONE).unwrap();
         assert_eq!(
             stats,
             BaseStats {
@@ -257,7 +269,7 @@ mod tests {
             base_attack_time_ms: 3500,
             ..trogg()
         };
-        let stats = creature_stats(&verdan, &CONVERSION).unwrap();
+        let stats = creature_stats(&verdan, &CONVERSION, &DungeonScale::NONE).unwrap();
         assert_eq!(
             (stats.health, stats.attack_power, stats.armor),
             (4168, 246, 815)
@@ -277,7 +289,7 @@ mod tests {
             melee_damage: 18_967_400,
             ..trogg()
         };
-        let stats = creature_stats(&warlock, &CONVERSION).unwrap();
+        let stats = creature_stats(&warlock, &CONVERSION, &DungeonScale::NONE).unwrap();
         assert_eq!(
             stats,
             BaseStats {
@@ -295,8 +307,9 @@ mod tests {
     // [CONTENT-032] each constant moves only the stats it names.
     #[test]
     fn each_constant_moves_its_own_stats() {
-        let base = creature_stats(&trogg(), &CONVERSION).unwrap();
-        let with = |c: CreatureConversion| creature_stats(&trogg(), &c).unwrap();
+        let base = creature_stats(&trogg(), &CONVERSION, &DungeonScale::NONE).unwrap();
+        let with =
+            |c: CreatureConversion| creature_stats(&trogg(), &c, &DungeonScale::NONE).unwrap();
 
         let health = with(CreatureConversion {
             health_scale_bp: 5000,
@@ -358,6 +371,74 @@ mod tests {
         );
     }
 
+    // [CONTENT-032] ADR-0048 D4: a dungeon scale moves only the stat it names, multiplies
+    // with the global one, and rounds once on the exact product.
+    #[test]
+    fn a_dungeon_scale_multiplies_with_the_global_one() {
+        let base = creature_stats(&trogg(), &CONVERSION, &DungeonScale::NONE).unwrap();
+        let with =
+            |c: CreatureConversion, d: DungeonScale| creature_stats(&trogg(), &c, &d).unwrap();
+
+        let health = with(
+            CONVERSION,
+            DungeonScale {
+                health_scale_bp: 15000,
+                ..DungeonScale::NONE
+            },
+        );
+        assert_eq!(
+            health,
+            BaseStats {
+                health: 1476,
+                ..base.clone()
+            },
+            "984 × 1.5"
+        );
+        let damage = with(
+            CONVERSION,
+            DungeonScale {
+                damage_scale_bp: 5000,
+                ..DungeonScale::NONE
+            },
+        );
+        assert_eq!(
+            (damage.attack_power, damage.spell_power, damage.health),
+            (33, 33, base.health)
+        );
+        let armor = with(
+            CONVERSION,
+            DungeonScale {
+                armor_scale_bp: 20000,
+                ..DungeonScale::NONE
+            },
+        );
+        assert_eq!((armor.armor, armor.health), (1306, base.health));
+
+        // One exact product: the same 1.5 from the global block or the dungeon's row
+        // gives the same creature.
+        let global = with(
+            CreatureConversion {
+                health_scale_bp: 15000,
+                ..CONVERSION
+            },
+            DungeonScale::NONE,
+        );
+        assert_eq!(global, health);
+        // Rounded once: 984 × 1.0005 × 1.0005 = 984.98 is 985, where rounding after each
+        // factor would keep 984 (984.49 → 984, then 984.49 → 984).
+        let tiny = with(
+            CreatureConversion {
+                health_scale_bp: 10005,
+                ..CONVERSION
+            },
+            DungeonScale {
+                health_scale_bp: 10005,
+                ..DungeonScale::NONE
+            },
+        );
+        assert_eq!(tiny.health, 985);
+    }
+
     // [CONTENT-032] spell power reads the rounded attack power. Deviate Lasher (5055):
     // 34.2057 × 1.1 / 2 s × 3 = 56.439405 AP, which rounds to 56; 56 × 1.25 = 70, where
     // the unrounded AP would give 70.549 and so 71.
@@ -374,6 +455,7 @@ mod tests {
                 ap_to_sp: 125,
                 ..CONVERSION
             },
+            &DungeonScale::NONE,
         )
         .unwrap();
         assert_eq!((stats.attack_power, stats.spell_power), (56, 70));
@@ -391,7 +473,12 @@ mod tests {
             health_multiplier: 1_005_000,
             ..trogg()
         };
-        assert_eq!(creature_stats(&n, &CONVERSION).unwrap().health, 101);
+        assert_eq!(
+            creature_stats(&n, &CONVERSION, &DungeonScale::NONE)
+                .unwrap()
+                .health,
+            101
+        );
     }
 
     // [CONTENT-032]
@@ -401,23 +488,23 @@ mod tests {
             base_attack_time_ms: 0,
             ..trogg()
         };
-        assert!(creature_stats(&zero_time, &CONVERSION).is_err());
+        assert!(creature_stats(&zero_time, &CONVERSION, &DungeonScale::NONE).is_err());
         let no_health = CreatureNumbers {
             health_multiplier: 0,
             ..trogg()
         };
-        assert!(creature_stats(&no_health, &CONVERSION).is_err());
+        assert!(creature_stats(&no_health, &CONVERSION, &DungeonScale::NONE).is_err());
         let negative = CreatureNumbers {
             armor: -1,
             ..trogg()
         };
-        assert!(creature_stats(&negative, &CONVERSION).is_err());
+        assert!(creature_stats(&negative, &CONVERSION, &DungeonScale::NONE).is_err());
         let huge = CreatureNumbers {
             health: i64::from(u32::MAX),
             health_multiplier: 2_000_000,
             ..trogg()
         };
-        assert!(creature_stats(&huge, &CONVERSION).is_err());
+        assert!(creature_stats(&huge, &CONVERSION, &DungeonScale::NONE).is_err());
     }
 
     const SQL: &str = "\

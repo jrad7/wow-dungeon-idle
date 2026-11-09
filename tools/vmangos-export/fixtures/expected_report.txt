@@ -19,6 +19,10 @@ Items exported:
   spawns/deadmines.json: 1
   spawns/ragefire_chasm.json: 3
   spawns/wailing_caverns.json: 1
+Creature scale by dungeon, over tuning:stat_conversion:
+  ragefire_chasm: health 10000 bp, damage 10000 bp, armor 10000 bp
+  wailing_caverns: health 10000 bp, damage 10000 bp, armor 10000 bp
+  deadmines: health 10000 bp, damage 10000 bp, armor 10000 bp
 Left out or not mapped:
   Classification differs from vmangos rank: 1
   Creature display data dropped: 3

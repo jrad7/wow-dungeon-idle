@@ -156,6 +156,77 @@ impl AbilitySpells {
     }
 }
 
+/// One dungeon's creature scale in bp (ADR-0048 D4, [CONTENT-032]), applied over
+/// `tuning:stat_conversion`'s global `creature` block. A field left out is 10000.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DungeonScale {
+    #[serde(default = "unscaled")]
+    pub health_scale_bp: u32,
+    #[serde(default = "unscaled")]
+    pub damage_scale_bp: u32,
+    #[serde(default = "unscaled")]
+    pub armor_scale_bp: u32,
+}
+
+const fn unscaled() -> u32 {
+    10_000
+}
+
+impl DungeonScale {
+    /// Every factor 10000: the creature's numbers are the global conversion's.
+    pub const NONE: Self = Self {
+        health_scale_bp: unscaled(),
+        damage_scale_bp: unscaled(),
+        armor_scale_bp: unscaled(),
+    };
+
+    pub fn is_none(&self) -> bool {
+        *self == Self::NONE
+    }
+
+    /// `health 15000 bp, damage 10000 bp, armor 10000 bp`: the export report's and a
+    /// scaled creature's `source.notes` wording.
+    pub fn describe(&self) -> String {
+        format!(
+            "health {} bp, damage {} bp, armor {} bp",
+            self.health_scale_bp, self.damage_scale_bp, self.armor_scale_bp
+        )
+    }
+}
+
+/// `dungeon_scales.json` (ADR-0048 D4, [CONTENT-031]): a [`DungeonScale`] per dungeon slug.
+/// A dungeon with no row is unscaled. A scale of 0 is an error: it would export a
+/// creature with no health, or no damage or armor, which no tuning means.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DungeonScales {
+    pub by_dungeon: BTreeMap<Dungeon, DungeonScale>,
+}
+
+impl DungeonScales {
+    fn checked(self) -> Result<Self> {
+        for (dungeon, scale) in &self.by_dungeon {
+            for (name, value) in [
+                ("health_scale_bp", scale.health_scale_bp),
+                ("damage_scale_bp", scale.damage_scale_bp),
+                ("armor_scale_bp", scale.armor_scale_bp),
+            ] {
+                ensure!(value > 0, "{}: {name} is 0", dungeon.slug());
+            }
+        }
+        Ok(self)
+    }
+
+    /// The scale of one dungeon, [`DungeonScale::NONE`] if it has no row.
+    pub fn of(&self, dungeon: Dungeon) -> DungeonScale {
+        self.by_dungeon
+            .get(&dungeon)
+            .copied()
+            .unwrap_or(DungeonScale::NONE)
+    }
+}
+
 /// One line of `extra_items.txt` ([CONTENT-033]): an item to export though no loot table
 /// may reach it. It names a dungeon because no table places it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -202,12 +273,14 @@ pub struct Inputs {
     pub extra_items: Vec<ExtraItem>,
     pub item_tags: ItemTags,
     pub ability_spells: AbilitySpells,
+    pub dungeon_scales: DungeonScales,
     pub conversion: CreatureConversion,
 }
 
 impl Inputs {
     /// Reads `creature_kits.json`, `basic_attacks.json`, `equip_spell_stats.json`,
-    /// `extra_items.txt`, `item_tags.json` and `ability_spells.json` from `dir`.
+    /// `extra_items.txt`, `item_tags.json`, `ability_spells.json` and `dungeon_scales.json`
+    /// from `dir`.
     pub fn read(dir: &Path, conversion: CreatureConversion) -> Result<Self> {
         let kits_path = dir.join("creature_kits.json");
         let kits = read_json::<KitsFile>(&kits_path)?;
@@ -220,6 +293,8 @@ impl Inputs {
         let item_tags: ItemTags = read_json(&tags_path)?;
         let spells_path = dir.join("ability_spells.json");
         let ability_spells: AbilitySpells = read_json(&spells_path)?;
+        let scales_path = dir.join("dungeon_scales.json");
+        let dungeon_scales: DungeonScales = read_json(&scales_path)?;
         Ok(Self {
             kits: kits.creatures,
             basic_attacks: read_json(&dir.join("basic_attacks.json"))?,
@@ -234,6 +309,9 @@ impl Inputs {
             ability_spells: ability_spells
                 .checked()
                 .with_context(|| format!("in {}", spells_path.display()))?,
+            dungeon_scales: dungeon_scales
+                .checked()
+                .with_context(|| format!("in {}", scales_path.display()))?,
             conversion,
         })
     }
@@ -355,5 +433,40 @@ mod tests {
             "no such field"
         );
         assert!(equip(&good.replace("9395", "mantle")).is_err(), "not an id");
+    }
+
+    fn scales(text: &str) -> anyhow::Result<DungeonScales> {
+        serde_json::from_str::<DungeonScales>(text)?.checked()
+    }
+
+    // [CONTENT-031] [CONTENT-032] ADR-0048 D4: a field left out is 10000, a dungeon left out
+    // is unscaled, and a 0, an unknown field or an unknown dungeon is an error.
+    #[test]
+    fn a_dungeon_scale_defaults_to_10000_and_refuses_nonsense() {
+        let good = r#"{ "by_dungeon": { "deadmines": { "health_scale_bp": 15000 } } }"#;
+        let file = scales(good).unwrap();
+        assert_eq!(
+            file.of(Dungeon::Deadmines),
+            DungeonScale {
+                health_scale_bp: 15000,
+                ..DungeonScale::NONE
+            }
+        );
+        assert!(file.of(Dungeon::RagefireChasm).is_none());
+        assert_eq!(
+            file.of(Dungeon::Deadmines).describe(),
+            "health 15000 bp, damage 10000 bp, armor 10000 bp"
+        );
+
+        let error = scales(&good.replace("15000", "0")).unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("deadmines: health_scale_bp is 0"),
+            "{error}"
+        );
+        assert!(scales(&good.replace("health_scale_bp", "speed_bp")).is_err());
+        assert!(scales(&good.replace("deadmines", "stockades")).is_err());
+        assert!(scales(&good.replace("15000", "-1")).is_err());
     }
 }

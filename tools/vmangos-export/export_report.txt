@@ -21,6 +21,10 @@ Items exported:
   spawns/deadmines.json: 207
   spawns/ragefire_chasm.json: 132
   spawns/wailing_caverns.json: 319
+Creature scale by dungeon, over tuning:stat_conversion:
+  ragefire_chasm: health 10000 bp, damage 10000 bp, armor 10000 bp
+  wailing_caverns: health 10000 bp, damage 10000 bp, armor 10000 bp
+  deadmines: health 10000 bp, damage 10000 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 12
   Classification differs from vmangos rank: 25

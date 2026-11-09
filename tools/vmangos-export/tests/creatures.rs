@@ -12,7 +12,7 @@ use idle_content::run::{Classification, CreatureDef};
 use idle_content::tuning::CreatureConversion;
 use vmangos_export::creatures::{NO_KIT, RANK_DIFFERS};
 use vmangos_export::dump::Dump;
-use vmangos_export::inputs::Inputs;
+use vmangos_export::inputs::{DungeonScale, Inputs};
 use vmangos_export::output::{Dungeon, Section, relative_path};
 use vmangos_export::source::TABLES;
 use vmangos_export::{Export, build_plan};
@@ -192,6 +192,7 @@ fn with_kit(entry: i64, dungeon: &str, id: Option<&str>) -> Inputs {
     for file in [
         "ability_spells.json",
         "basic_attacks.json",
+        "dungeon_scales.json",
         "equip_spell_stats.json",
         "extra_items.txt",
         "item_tags.json",
@@ -366,5 +367,64 @@ fn the_shipped_input_files_parse() {
     assert!(
         inputs.item_tags.by_item.len() > 100,
         "the reviewed random_gear pool (D3)"
+    );
+    // ADR-0048 D4: every dungeon has its row, at 10000 until a 5.2.x task tunes it.
+    for dungeon in Dungeon::ALL {
+        assert!(
+            inputs.dungeon_scales.by_dungeon.contains_key(&dungeon),
+            "{} has a row",
+            dungeon.slug()
+        );
+    }
+}
+
+// [CONTENT-032] ADR-0048 D4: a dungeon scale of 15000 gives its creatures 1.5x health,
+// says so in their `source`, and leaves the other dungeons and stats alone.
+#[test]
+fn a_dungeon_scale_of_15000_gives_one_and_a_half_times_the_health() {
+    let plain = export_of(&sql(), &inputs()).unwrap();
+    let mut scaled_inputs = inputs();
+    scaled_inputs.dungeon_scales.by_dungeon.insert(
+        Dungeon::RagefireChasm,
+        DungeonScale {
+            health_scale_bp: 15000,
+            ..DungeonScale::NONE
+        },
+    );
+    let scaled = export_of(&sql(), &scaled_inputs).unwrap();
+
+    let before = creature(&plain, Dungeon::RagefireChasm, "creature:oggleflint");
+    let after = creature(&scaled, Dungeon::RagefireChasm, "creature:oggleflint");
+    assert_eq!((before.stats.health, after.stats.health), (1500, 2250));
+    assert_eq!(
+        (after.stats.attack_power, after.stats.armor),
+        (before.stats.attack_power, before.stats.armor)
+    );
+    let source = after.source.unwrap();
+    assert_eq!(source.vmangos_entry, Some(11517));
+    assert_eq!(
+        source.notes.as_deref(),
+        Some("dungeon scale: health 15000 bp, damage 10000 bp, armor 10000 bp")
+    );
+    assert_eq!(before.source.unwrap().notes, None);
+
+    let path = relative_path(Section::Creatures, Dungeon::Deadmines);
+    assert_eq!(scaled.plan.render()[&path], plain.plan.render()[&path]);
+}
+
+// [CONTENT-030] [CONTENT-032] every dungeon listed at 10000 exports exactly what no row does.
+#[test]
+fn a_dungeon_scale_of_10000_changes_no_byte() {
+    let plain = export_of(&sql(), &inputs()).unwrap();
+    let mut listed = inputs();
+    for dungeon in Dungeon::ALL {
+        listed
+            .dungeon_scales
+            .by_dungeon
+            .insert(dungeon, DungeonScale::NONE);
+    }
+    assert_eq!(
+        export_of(&sql(), &listed).unwrap().plan.render(),
+        plain.plan.render()
     );
 }

@@ -13,7 +13,7 @@ use vmangos_export::creature_stats::{
     CreatureNumbers, creature_stats, parse_conversion, read_conversion,
 };
 use vmangos_export::dump::Dump;
-use vmangos_export::inputs::Inputs;
+use vmangos_export::inputs::{DungeonScale, Inputs};
 use vmangos_export::json::Json;
 use vmangos_export::output::{Difference, Dungeon, GeneratedDir, Plan, Section, relative_path};
 use vmangos_export::source::TABLES;
@@ -451,19 +451,24 @@ fn changing_a_constant_in_the_tuning_file_changes_the_stats() {
         base_attack_time_ms: 2000,
     };
     let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
-    let shipped = creature_stats(&numbers, &read_conversion(&pack).unwrap()).unwrap();
+    let shipped = creature_stats(
+        &numbers,
+        &read_conversion(&pack).unwrap(),
+        &DungeonScale::NONE,
+    )
+    .unwrap();
     assert_eq!(
         (shipped.health, shipped.attack_power, shipped.armor),
         (984, 66, 653)
     );
 
     let conversion = retuned("\"health_scale_bp\": 10000", "\"health_scale_bp\": 15000");
-    let stats = creature_stats(&numbers, &conversion).unwrap();
+    let stats = creature_stats(&numbers, &conversion, &DungeonScale::NONE).unwrap();
     assert_eq!(stats.health, 1476);
     assert_eq!(stats.attack_power, shipped.attack_power);
 
     let conversion = retuned("\"damage_scale_bp\": 10000", "\"damage_scale_bp\": 5000");
-    let stats = creature_stats(&numbers, &conversion).unwrap();
+    let stats = creature_stats(&numbers, &conversion, &DungeonScale::NONE).unwrap();
     assert_eq!(stats.attack_power, 33);
     assert_eq!(stats.health, shipped.health);
 }

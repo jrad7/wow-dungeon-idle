@@ -83,7 +83,9 @@ fn run() -> Result<bool> {
     for (list, count) in export.report.counts() {
         println!("{list}: {count}");
     }
-    let report_text = export.report.render_file(&dump, &plan);
+    let report_text = export
+        .report
+        .render_file(&dump, &plan, &inputs.dungeon_scales);
     let mut differences = if args.check {
         generated.check(&plan)?
     } else {

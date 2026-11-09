@@ -5,6 +5,9 @@
 //! supplies the rest, and `basic_attacks.json` the `basic_attack`. `loot` names the
 //! creature's table when [`crate::loot`] kept one. `display.held` comes from
 //! `creature_equip_template`, as item display ids. The items keep spec 09 §4's key order.
+//! The stats take the kit's dungeon's row of `dungeon_scales.json` (ADR-0048 D4), and a
+//! creature whose dungeon is scaled says so in `source.notes`, so its numbers can be
+//! traced back to the dump and the inputs.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -16,7 +19,7 @@ use serde::Serialize;
 
 use crate::creature_stats::{ClassLevelStats, CreatureNumbers, creature_stats};
 use crate::dump::{Dump, Row};
-use crate::inputs::{CreatureKit, Inputs};
+use crate::inputs::{CreatureKit, DungeonScale, Inputs};
 use crate::items::read_icons;
 use crate::json::Json;
 use crate::loot::{LootTables, creature_table_id};
@@ -312,6 +315,7 @@ struct Creature {
     equipment_left_out: Vec<String>,
     xp_mult_bp: i64,
     entry: i64,
+    scale: DungeonScale,
 }
 
 impl Creature {
@@ -349,13 +353,14 @@ impl Creature {
         let (held, equipment_left_out) = equipment.held(row.int("equipment_id")?)?;
         let xp_mult_bp = row.scaled("xp_multiplier", BP_PLACES)?;
         ensure!(xp_mult_bp >= 0, "xp_multiplier is negative");
+        let scale = inputs.dungeon_scales.of(kit.dungeon);
         Ok(Self {
             id,
             name,
             level,
             rank: row.int("rank")?,
             kind: kind_of_type(row.int("type")?)?,
-            stats: creature_stats(&numbers, &inputs.conversion)?,
+            stats: creature_stats(&numbers, &inputs.conversion, &scale)?,
             basic_attack,
             display_id,
             scale_bp,
@@ -363,6 +368,7 @@ impl Creature {
             equipment_left_out,
             xp_mult_bp,
             entry: kit.entry,
+            scale,
         })
     }
 
@@ -422,13 +428,18 @@ impl Creature {
         if !held.is_empty() {
             display.push(("held".to_owned(), Json::Object(held)));
         }
+        // [CONTENT-032] an unscaled dungeon leaves `source` as it was, byte for byte.
+        let mut source = vec![("vmangos_entry".to_owned(), Json::Int(self.entry))];
+        if !self.scale.is_none() {
+            source.push((
+                "notes".to_owned(),
+                Json::str(format!("dungeon scale: {}", self.scale.describe())),
+            ));
+        }
         fields.extend([
             ("display", Json::Object(display)),
             ("xp_mult_bp", Json::Int(self.xp_mult_bp)),
-            (
-                "source",
-                Json::object([("vmangos_entry", Json::Int(self.entry))]),
-            ),
+            ("source", Json::Object(source)),
         ]);
         Ok(Json::Object(
             fields
