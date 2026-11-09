@@ -1,5 +1,5 @@
 {
-  "seed": 4,
+  "seed": 1,
   "ticks_per_frame": 50,
   "answer_with_ui": true,
   "frame_limit": 20000,

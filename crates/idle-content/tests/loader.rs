@@ -459,6 +459,43 @@ fn faction_role_coverage_needs_a_generatable_spec() {
     );
 }
 
+// [RUN-023] Spec 06 §5.1 (ADR-0048 D1, task 5.1.2): `tuning:run`'s two roll rules hold for a
+// dungeon's pacing after its `encounter_pacing` is merged over the global numbers, so a block that
+// sets only `min_steps_between_fights` is checked against the global max; a valid block loads.
+#[test]
+fn dungeon_encounter_pacing_follows_the_run_rules() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "dungeons/rfc/dungeon.json", |v| {
+        v["items"][0]["encounter_pacing"] =
+            serde_json::json!({ "min_steps_between_fights": 180, "cap_chance_bp": 10001 });
+    });
+    assert_eq!(
+        errors_of(load_files(&files)),
+        [
+            "error: dungeons/rfc/dungeon.json: dungeon:rfc: encounter_pacing.min_steps_between_fights: 180 must be < max_steps_between_fights (180), merged over tuning:run",
+            "error: dungeons/rfc/dungeon.json: dungeon:rfc: encounter_pacing.cap_chance_bp: must be <= 10000",
+        ]
+    );
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "dungeons/rfc/dungeon.json", |v| {
+        v["items"][0]["encounter_pacing"] =
+            serde_json::json!({ "min_steps_between_fights": 180, "max_steps_between_fights": 240 });
+    });
+    let db = load_files(&files).expect("a valid pacing block loads");
+    let dg = db
+        .by_id(&idle_content::id::DungeonId::new("dungeon:rfc").unwrap())
+        .unwrap();
+    let p = dg.pacing(&db.tuning().run);
+    assert_eq!(
+        (
+            p.min_steps_between_fights,
+            p.max_steps_between_fights,
+            p.base_chance_bp
+        ),
+        (180, 240, db.tuning().run.base_chance_bp)
+    );
+}
+
 // Spec 07 §3.4 step 4, [GUILD-012] (review of 1.6.1): generation clamps a
 // random's level into `level_range`, so an inverted range is rejected.
 #[test]

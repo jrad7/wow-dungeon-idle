@@ -22,6 +22,10 @@
         "troggs",
         "cultists"
       ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 75,
+        "max_steps_between_fights": 200
+      },
       "pack_table": [
         {
           "pack": "pack:rfc.trogg_duo",

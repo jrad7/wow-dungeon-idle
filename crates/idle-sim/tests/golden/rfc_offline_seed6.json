@@ -1,6 +1,6 @@
 {
   "name": "rfc_offline_seed6",
-  "content_hash": "blake3:7aef31f262c3e09c8ea058e1cfeebd05bb53d1100670f8e0ded6dc56f6e7ea98",
+  "content_hash": "blake3:33b473f7a6202521758518fde590d8a9d00dfa653f5b9c3fbf85d34cbe190ea3",
   "seed": 6,
   "commands": [
     [
@@ -43,20 +43,20 @@
       }
     ],
     [
-      5107,
+      4790,
       "AcknowledgeSummary"
     ]
   ],
   "offline": [
     [
-      5107,
+      4790,
       36000
     ]
   ],
-  "ticks": 5108,
+  "ticks": 4791,
   "expect": {
-    "event_hash": "blake3:5134bd7b1b57f229aec0da1d38ab37067e5d24ae536ac904dcb12f65c6169f78",
-    "state_hash": "blake3:fdcdf73958b0207fef46317a7435266750eb483d4b418d4beae0614ae9a2cb0b",
+    "event_hash": "blake3:1921b6ce63ae47ce65464bfe1bd828f7ea256c62ce4ff3e1f62fa8df83474500",
+    "state_hash": "blake3:f49d490a7e7f146f88544b1b0438d0c069396dd3be285a12718c3c3bb89fc2a7",
     "outcome": "cleared"
   }
 }

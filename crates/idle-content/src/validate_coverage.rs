@@ -581,6 +581,23 @@ const GUILD: &str = "tuning/guild.json";
 /// One failing edit per validator rule that `broken/` and `warn/` do not
 /// reach (spec 09 §13, 05 §7.1, 06 §5.1, 07 §5.1, 08 §4.6, 13 §7.3).
 const CASES: &[Case] = &[
+    // --- a dungeon's encounter pacing (spec 06 §5.1, ADR-0048 D1, [RUN-023]) ---
+    Case {
+        name: "encounter pacing breaks the roll rules once merged",
+        edit: |f| {
+            set(
+                f,
+                DUNGEON,
+                0,
+                &["encounter_pacing"],
+                json!({ "min_steps_between_fights": 180, "cap_chance_bp": 10001 }),
+            );
+        },
+        want: &[
+            "dungeon:rfc: encounter_pacing.min_steps_between_fights: 180 must be < max_steps_between_fights (180)",
+            "dungeon:rfc: encounter_pacing.cap_chance_bp: must be <= 10000",
+        ],
+    },
     // --- classes and kits (spec 04 §4.1, 05 §6, [ABIL-040]) -------------
     Case {
         name: "base_stats level twice",

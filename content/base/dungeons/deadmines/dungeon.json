@@ -23,6 +23,10 @@
         "foundry",
         "cove"
       ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 105,
+        "max_steps_between_fights": 240
+      },
       "pack_table": [
         {
           "pack": "pack:dm.miners",

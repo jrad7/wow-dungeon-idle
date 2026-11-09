@@ -80,6 +80,53 @@ pub struct Segment {
     pub node: Option<Node>,
 }
 
+/// A dungeon's own encounter roll numbers (spec 06 §3.3, ADR-0048 D1): each field set here
+/// replaces `tuning:run`'s value of the same name for this dungeon; a field left out keeps it.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, Default, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct EncounterPacing {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base_chance_bp: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ramp_bp: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cap_chance_bp: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_steps_between_fights: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_steps_between_fights: Option<u32>,
+}
+
+/// The five encounter roll numbers a walk uses (spec 06 §3.3): `tuning:run`'s, with the
+/// dungeon's `encounter_pacing` merged over them field by field (`[RUN-023]`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Pacing {
+    pub base_chance_bp: u32,
+    pub ramp_bp: u32,
+    pub cap_chance_bp: u32,
+    pub min_steps_between_fights: u32,
+    pub max_steps_between_fights: u32,
+}
+
+impl Pacing {
+    /// `run`'s numbers with `over`'s set fields in their place; `None` (or an empty block) gives
+    /// `run`'s numbers exactly.
+    pub fn merged(run: &crate::tuning::RunTuning, over: Option<&EncounterPacing>) -> Self {
+        let o = over.cloned().unwrap_or_default();
+        Self {
+            base_chance_bp: o.base_chance_bp.unwrap_or(run.base_chance_bp),
+            ramp_bp: o.ramp_bp.unwrap_or(run.ramp_bp),
+            cap_chance_bp: o.cap_chance_bp.unwrap_or(run.cap_chance_bp),
+            min_steps_between_fights: o
+                .min_steps_between_fights
+                .unwrap_or(run.min_steps_between_fights),
+            max_steps_between_fights: o
+                .max_steps_between_fights
+                .unwrap_or(run.max_steps_between_fights),
+        }
+    }
+}
+
 /// A dungeon (spec 06 §4.2 plus the unlock fields of spec 08 §3.9).
 /// Kind `dungeon`.
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
@@ -92,6 +139,9 @@ pub struct DungeonDef {
     pub factions: Vec<Faction>,
     pub interior: Interior,
     pub zones: Vec<String>,
+    /// Overrides `tuning:run`'s encounter roll numbers for this dungeon (ADR-0048 D1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub encounter_pacing: Option<EncounterPacing>,
     pub pack_table: Vec<PackTableEntry>,
     #[serde(default)]
     pub event_table: Vec<EventTableEntry>,
@@ -123,6 +173,13 @@ pub struct DungeonDef {
     pub source: Option<Source>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notes: Option<String>,
+}
+
+impl DungeonDef {
+    /// The encounter roll numbers this dungeon walks with (`[RUN-023]`).
+    pub fn pacing(&self, run: &crate::tuning::RunTuning) -> Pacing {
+        Pacing::merged(run, self.encounter_pacing.as_ref())
+    }
 }
 
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Copy, Debug, PartialEq, Eq, Default)]

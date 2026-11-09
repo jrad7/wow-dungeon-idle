@@ -1,7 +1,7 @@
 //! Walking and the encounter roll: spec 06 §3.3. Tags: RUN-003, RUN-004,
-//! RUN-005, RUN-021.
+//! RUN-005, RUN-021, RUN-023.
 
-use idle_content::tuning::RunTuning;
+use idle_content::run::Pacing;
 
 use crate::Ctx;
 use crate::events::EventKind;
@@ -39,8 +39,9 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
         if segment.encounters {
             run.steps_since_fight = run.steps_since_fight.saturating_add(1);
             let rate = modifiers::encounter_rate_bp(content, run);
+            // `[RUN-023]`: the dungeon's pacing, `tuning:run` where it sets none.
             if roll(
-                &content.tuning().run,
+                &def.pacing(&content.tuning().run),
                 &mut state.rng,
                 run.steps_since_fight,
                 rate,
@@ -68,8 +69,9 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
 /// `max_steps_between_fights` (`[RUN-005]`), else one `encounter` draw
 /// against `base + (steps − min) × ramp`, capped, then scaled by the run
 /// auras' `EncounterRateMod` (`rate_bp`, 10 000 = unchanged; at most
-/// 10 000 bp). All values from `tuning/run.json` (`[RUN-021]`).
-pub(crate) fn roll(t: &RunTuning, rng: &mut Rng, steps_since_fight: u32, rate_bp: u32) -> bool {
+/// 10 000 bp). All values from content: the dungeon's pacing, which is
+/// `tuning/run.json`'s merged with its `encounter_pacing` (`[RUN-021]`, `[RUN-023]`).
+pub(crate) fn roll(t: &Pacing, rng: &mut Rng, steps_since_fight: u32, rate_bp: u32) -> bool {
     if steps_since_fight < t.min_steps_between_fights {
         return false;
     }

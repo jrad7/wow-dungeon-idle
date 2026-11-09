@@ -24,6 +24,10 @@
         "druids",
         "nightmare"
       ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 245,
+        "max_steps_between_fights": 400
+      },
       "pack_table": [
         {
           "pack": "pack:wc.adders",

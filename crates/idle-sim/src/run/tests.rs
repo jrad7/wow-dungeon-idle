@@ -153,7 +153,7 @@ fn walk_only(game: &mut Game) -> (u32, u32, Vec<Event>) {
 #[test]
 fn encounter_roll_obeys_min_max_and_cap() {
     let db = db();
-    let t = &db.tuning().run;
+    let t = &idle_content::run::Pacing::merged(&db.tuning().run, None);
     let mut rng = Rng::new(11);
     rng.begin_run(11);
     let mut gaps = 0u64;
@@ -195,8 +195,9 @@ fn encounter_roll_obeys_min_max_and_cap() {
 // Done (1.5.1): encounter rate statistics within the tuning band. ADR-0009
 // set ≈12.5 trash fights (11–15) on the old 1 650 walk ticks; ADR-0047 D6
 // (task 4.7.2) set `length_ticks` from the real path at 8 yards a second,
-// 2 012 ticks, with the encounter roll unchanged, so the band follows:
-// 2000 seeded runs average about 16. Phase 5's balance pass revisits it.
+// 2 012 ticks, with the encounter roll unchanged, and 2000 seeded runs
+// averaged about 16; task 5.1.2 (ADR-0048 D1) gave RFC its own
+// `encounter_pacing`, back in the 12–15 band ([RUN-023]).
 // Every run walks exactly its segment ticks (plus one reward tick per fight).
 #[test]
 fn rfc_trash_fight_rate_within_band() {
@@ -231,7 +232,7 @@ fn rfc_trash_fight_rate_within_band() {
     }
     let mean_x100 = total * 100 / runs;
     assert!(
-        (1550..=1700).contains(&mean_x100),
+        (1200..=1500).contains(&mean_x100),
         "mean {mean_x100}/100 trash fights per RFC run"
     );
     println!("RFC trash fights: mean {mean_x100}/100, range {lo}..={hi} over {runs} runs");
@@ -245,7 +246,7 @@ fn rfc_trash_fight_rate_within_band() {
 #[test]
 fn steps_reset_in_encounter_free_segments() {
     let db = db();
-    let t = &db.tuning().run;
+    let t = &rfc_pacing(&db);
     for seed in 0..50 {
         let mut game = started(seed, 15);
         let entrance = rfc_segment_len(&game, 0);
@@ -412,6 +413,13 @@ fn boss_node_always_fights_its_pack() {
         }));
 }
 
+/// Ragefire Chasm's encounter roll numbers (`[RUN-023]`: its `encounter_pacing` over `tuning:run`).
+fn rfc_pacing(db: &ContentDb) -> idle_content::run::Pacing {
+    db.by_id(&DungeonId::new(RFC).unwrap())
+        .unwrap()
+        .pacing(&db.tuning().run)
+}
+
 /// A Ragefire Chasm segment's `length_ticks`, from content (task 4.7.2 sets them from the path).
 fn rfc_segment_len(game: &Game, index: usize) -> u32 {
     game.content
@@ -437,7 +445,7 @@ fn answer_all(game: &mut Game) {
 #[test]
 fn encounter_on_the_last_tick_reaches_the_node_after_the_fight() {
     let db = db();
-    let t = &db.tuning().run;
+    let t = &rfc_pacing(&db);
     let mut game = started(5, 15);
     let len = rfc_segment_len(&game, 7); // searing_blade_camp, event node
     {

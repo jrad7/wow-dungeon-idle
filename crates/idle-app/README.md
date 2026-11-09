@@ -305,7 +305,7 @@ auto-pick on (spec 08's change log, task 1.7.1), so a player with it off picks t
 
 A script with `"answer_with_ui": true` presses the first enabled button of each overlay or summary choice
 through `UiEvent`, and `press_continue` presses Continue; `expect_answered_by_ui` checks the kinds.
-`scripts/choices.json` (seed 6, auto-pick off) answers a boon, an event, a vendor and the invite that way.
+`scripts/choices.json` (seed 1, auto-pick off) answers a boon, an event, a vendor and the invite that way.
 `just choice-shot` saves its first slate and the summary to `target/gallery/`.
 
 ## The main menu and hero creation

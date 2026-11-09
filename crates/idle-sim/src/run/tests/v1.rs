@@ -96,19 +96,14 @@ fn play_boss(game: &mut Game, mut check: impl FnMut(&Unit, &crate::combat::unit:
     }
 }
 
-// [RUN-003] [RUN-004] Spec 13 §5.5 and §6.5 set Wailing Caverns at 7–9
-// trash fights per run and Deadmines at 6–8, under spec 06 §3.3's encounter
-// roll at the `tuning/run.json` values (ADR-0009's counter reset in
-// encounter-free segments). ADR-0047 D6 (task 4.7.2) set `length_ticks` from
-// the real paths at 8 yards a second with the roll unchanged, so the bands
-// follow the walks: WC about 37, Deadmines about 10 (RFC about 16). Task
-// 5.1.1 (ADR-0048 D2) put fights on every encounter-free stretch over 150
-// ticks: WC about 75 (3388 more ticks roll), Deadmines about 15 (Cookie's
-// passage). Task 5.1.2's `encounter_pacing` brings them to D1's bands. 2000
+// [RUN-003] [RUN-004] [RUN-023] ADR-0048 D1 (task 5.1.2): each dungeon's `encounter_pacing` sets
+// its trash fights per run, in spec 13's bands (§4.5, §5.5, §6.5): RFC 12–15, WC 18–24, Deadmines
+// 8–10. This replaces 4.7.2's bands, which followed the walks under one global roll (RFC about 16,
+// WC 37, then 75 after 5.1.1 put fights on the long empty stretches, Deadmines 10, then 15). 2000
 // seeded walks each, every fight won on the spot.
 #[test]
 fn v1_trash_fights_per_run_within_band() {
-    for (dungeon, band) in [(WC, 7300..=7700), (DM, 1400..=1560)] {
+    for (dungeon, band) in [(RFC, 1200..=1500), (WC, 1800..=2400), (DM, 800..=1000)] {
         let runs = 2000u32;
         let mut total = 0;
         let (mut lo, mut hi) = (u32::MAX, 0);
@@ -126,6 +121,72 @@ fn v1_trash_fights_per_run_within_band() {
             band.contains(&mean_x100),
             "{dungeon}: mean {mean_x100}/100 trash fights per run"
         );
+    }
+}
+
+/// The base pack with every dungeon's `encounter_pacing` replaced by `block` (`None` removes it).
+fn paced(block: Option<serde_json::Value>) -> Arc<ContentDb> {
+    crate::tests::edited_packs(&["../../content/base", "tests/packs/combat"], |path, v| {
+        if !path.ends_with("dungeon.json") {
+            return;
+        }
+        for dg in v["items"].as_array_mut().unwrap() {
+            let dg = dg.as_object_mut().unwrap();
+            match &block {
+                Some(b) => {
+                    dg.insert("encounter_pacing".into(), b.clone());
+                }
+                None => {
+                    dg.remove("encounter_pacing");
+                }
+            }
+        }
+    })
+}
+
+// [RUN-023] ADR-0048 D1: a dungeon without `encounter_pacing` walks exactly as with `tuning:run`'s
+// numbers. With the block removed, with an empty block, and with a block that repeats the five
+// global numbers, every v1 walk draws the same encounters on the same ticks; the shipped blocks walk
+// differently, so the walk does read them.
+#[test]
+fn a_dungeon_without_pacing_walks_on_the_global_roll() {
+    let none = paced(None);
+    let r = &none.tuning().run;
+    let same = serde_json::json!({
+        "base_chance_bp": r.base_chance_bp,
+        "ramp_bp": r.ramp_bp,
+        "cap_chance_bp": r.cap_chance_bp,
+        "min_steps_between_fights": r.min_steps_between_fights,
+        "max_steps_between_fights": r.max_steps_between_fights,
+    });
+    let empty = paced(Some(serde_json::json!({})));
+    let global = paced(Some(same));
+    let walk = |db: &Arc<ContentDb>, dungeon: &str, seed: u64| {
+        let mut game = Game::new(db.clone(), seed);
+        start_dungeon(&mut game, 20, dungeon);
+        walk_only(&mut game)
+    };
+    for dungeon in [RFC, WC, DM] {
+        let mut differs = false;
+        for seed in 0..20 {
+            let want = walk(&none, dungeon, seed);
+            assert_eq!(
+                walk(&empty, dungeon, seed),
+                want,
+                "{dungeon} seed {seed}: empty block"
+            );
+            assert_eq!(
+                walk(&global, dungeon, seed),
+                want,
+                "{dungeon} seed {seed}: global numbers"
+            );
+            differs |= walk(&db(), dungeon, seed).0 != want.0;
+        }
+        let shipped = db();
+        let def = shipped.by_id(&DungeonId::new(dungeon).unwrap()).unwrap();
+        if def.encounter_pacing.is_some() {
+            assert!(differs, "{dungeon}: its encounter_pacing changed no walk");
+        }
     }
 }
 

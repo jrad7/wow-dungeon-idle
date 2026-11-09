@@ -43,7 +43,7 @@ pub const VARIED: &str = include_str!("../scripts/varied.json");
 /// measurement (task 4.4.3). With `--check`, its phases read apart by speed.
 pub const PERF: &str = include_str!("../scripts/perf.json");
 /// `scripts/choices.json`: Ragefire Chasm with auto-pick off, each choice answered by pressing its button
-/// on screen (task 4.5.1, `[PRES-051]`). Seed 6 asks a boon, an event, a vendor and the invite.
+/// on screen (task 4.5.1, `[PRES-051]`). Seed 1 asks a boon, an event, a vendor and the invite (task 5.1.2).
 pub const CHOICES: &str = include_str!("../scripts/choices.json");
 /// `scripts/save.json`: a new hero into Ragefire Chasm, then it stops on the walk, for a page to be
 /// reloaded under it (task 4.6.2's browser check, `[SAVE-011]`).

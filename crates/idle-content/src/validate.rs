@@ -1844,6 +1844,29 @@ impl V<'_> {
             if r.offer_count < 2 {
                 self.err(id, f("offer_count"), "must be >= 2");
             }
+            // ADR-0048 D1: the same two roll rules for each dungeon's pacing, after its
+            // `encounter_pacing` is merged over `tuning:run` (spec 06 §5.1).
+            let t = self.t;
+            for (k, dg) in t.dungeons.iter() {
+                if dg.encounter_pacing.is_none() {
+                    continue;
+                }
+                let id = t.dungeons.id_of(k);
+                let p = dg.pacing(r);
+                if p.min_steps_between_fights >= p.max_steps_between_fights {
+                    self.err(
+                        id,
+                        f("encounter_pacing.min_steps_between_fights"),
+                        format!(
+                            "{} must be < max_steps_between_fights ({}), merged over tuning:run",
+                            p.min_steps_between_fights, p.max_steps_between_fights
+                        ),
+                    );
+                }
+                if p.cap_chance_bp > 10_000 {
+                    self.err(id, f("encounter_pacing.cap_chance_bp"), "must be <= 10000");
+                }
+            }
         }
         if let Some(gp) = &tu.gear_presets {
             // Spec 12 `[TEST-043]`: `starter` is the set fresh presets use.
