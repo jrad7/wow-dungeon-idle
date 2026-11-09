@@ -192,7 +192,8 @@
         }
       ],
       "opening_auras": [
-        "aura:boss.cobrahn.serpent_form_trigger"
+        "aura:boss.cobrahn.serpent_form_trigger",
+        "aura:boss.cobrahn.tuning"
       ]
     },
     {
@@ -233,6 +234,9 @@
         {
           "creature": "creature:verdan"
         }
+      ],
+      "opening_auras": [
+        "aura:boss.verdan.tuning"
       ]
     },
     {
@@ -244,7 +248,8 @@
         }
       ],
       "opening_auras": [
-        "aura:boss.mutanus.enrage_trigger"
+        "aura:boss.mutanus.enrage_trigger",
+        "aura:boss.mutanus.tuning"
       ]
     }
   ]

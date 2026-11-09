@@ -280,6 +280,66 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:boss.verdan.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": -2000
+          }
+        }
+      ],
+      "notes": "Task 5.2.6 (spec 13 §5.5, ADR-0048 D4): Verdan at 80 % of his exported attack power. At 100 % his Heavy Strike took 72 % of fresh wipes and the one geared wipe; the attrition fight stays, the spike goes."
+    },
+    {
+      "id": "aura:boss.cobrahn.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 15000
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": 15000
+          }
+        }
+      ],
+      "notes": "Task 5.2.6 (spec 13 §5.5, ADR-0048 D4): Cobrahn at 2.5x his exported attack and spell power, so his serpent phase is a wipe point (85 of 4624 fresh wipes before)."
+    },
+    {
+      "id": "aura:boss.mutanus.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 10000
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": 10000
+          }
+        }
+      ],
+      "notes": "Task 5.2.6 (spec 13 §5.5, ADR-0048 D4): Mutanus at 2x his exported attack and spell power, so the last boss is a wipe point for a party two levels up (3 of 4624 fresh wipes before)."
     }
   ]
 }
