@@ -36,7 +36,7 @@ plan, `equip_region_candidates`). Its module comment names the engine file behin
 | creatures | each creature's display and held weapons | the model and its `Monster` skins; a humanoid's baked body or its composite, hair, fur, helm and shoulders |
 | characters | each race's `race_id` and appearance ranges | both sexes' bodies, and every composite layer, hair and fur sheet each sex's ranges allow |
 | items | each wearable item's display and slot | region textures for both sexes; a helm for every race and sex; shoulders, weapons, shields, a cape's texture |
-| spell visuals | each ability's `visual.spell_visual` | every kit (precast, cast, impact, state, channel), the missile and the area effect |
+| spell visuals | each ability's `visual.spell_visual` | every kit (precast, cast, impact, state, channel) and its beam's texture (task 5.4.4), the missile and the area effect |
 | interface | every `icon` anywhere in the pack | the icons, the class crests and the client's font |
 
 Every model brings what its load asks for: batch and stage-1 textures, particle and ribbon textures,

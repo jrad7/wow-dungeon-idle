@@ -588,6 +588,22 @@ script's first-option answers match). The real client has every kit model for al
 (`every_v1_visuals_kits_are_in_the_client`): precast 59, cast 82, channel 5, impact 86, state 24, 123
 models, 28 with `Hold` and 11 with `Decay`.
 
+## Beams (task 5.4.4)
+
+v1's three beam kits run through `cast_visual`'s targets as `benilla-units`' `ChainBeam`: Chained Bolt
+(visual 36, cast kit 321, `lightning.blp`) and Chain Heal (3659, cast kit 3169, `healbeam.blp`) on a
+release, each burning hop by hop through up to three targets and ending itself; Drain Life (177, channel
+kit 402, `soulbeam.blp`) on a hold, until `stop_fx`. The trace adds one line per beam: `fx N beam visual:…:
+H hop(s), burns | held`.
+
+On the RTX 4080 at pin `3ae298ea`, `just probe-win --dungeon wc --beams 15 --check 30` (1920x1080): 13
+releases and the hold, then `probe: beams 0 failed, 0 fx live 8s after the stop: ok`, `check found 0
+fault(s)`, 60.0 fps (p99 19.40 ms). Shots in `spike-shots/beams/` (outside git): all three at once, each
+from the caster's hand. The first try anchored the caster's end at three quarters of the model's height,
+the client's own fallback when a model has no `$CSL` marker, and on a character that stood well over its
+head; `benilla-units` reads no markers, so the end is the right hand, then the left, then that rule. Chain
+Heal's cast-kit models outlive any beam, about 6 s, which is what the 8 s settle waits for.
+
 ## Moving the pin
 
 A pin move is one commit in each repository, within one task:

@@ -6238,6 +6238,9 @@ textures/bakednpctextures/fc0e43c965c2f03d15dc279b21dc464d.blp
 textures/moon.blp
 textures/moon02.blp
 textures/moonglare.blp
+textures/spellchaineffects/healbeam.blp
+textures/spellchaineffects/lightning.blp
+textures/spellchaineffects/soulbeam.blp
 textures/suncenter.blp
 textures/sunglare.blp
 textures/waterpoop02.blp
