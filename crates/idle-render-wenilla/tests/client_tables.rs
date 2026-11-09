@@ -540,13 +540,20 @@ fn walks_between_bosses() {
 
 const RACES: &str = include_str!("../../../content/base/races.json");
 
-/// One `races.json` entry's `display.race_id` and its ranges, without the gender.
-fn content_ranges(race: &serde_json::Value) -> (u8, DialRanges) {
+/// One `races.json` entry's `display.race_id` and its ranges for `sex`, without the gender: the
+/// per-gender form's `by_gender[sex]`, or the flat form's counts.
+fn content_ranges(race: &serde_json::Value, sex: u8) -> (u8, DialRanges) {
+    let ranges = &race["appearance_ranges"];
+    assert_eq!(ranges["gender"].as_u64(), Some(2));
+    let counts = if ranges["by_gender"].is_array() {
+        &ranges["by_gender"][usize::from(sex)]
+    } else {
+        ranges
+    };
     let count = |field: &str| {
-        let value = race["appearance_ranges"][field].as_u64().expect(field);
+        let value = counts[field].as_u64().expect(field);
         u8::try_from(value).expect("u8")
     };
-    assert_eq!(count("gender"), 2);
     let id = race["display"]["race_id"].as_u64().expect("race_id");
     (
         u8::try_from(id).expect("u8"),
@@ -560,8 +567,9 @@ fn content_ranges(race: &serde_json::Value) -> (u8, DialRanges) {
     )
 }
 
-// [V1-008] Spec 07 §3.4, §4.2: `appearance_ranges` is per race, the client's per race and gender, so
-// each count is the smaller of the two genders', and none is 0.
+// [V1-008] [GUILD-032] Spec 07 §3.4, §4.2: `appearance_ranges` is per race and gender, each count the
+// client's own for that race and gender (ADR-0048 D8), so every value the client offers is one content
+// offers, and none is 0.
 #[test]
 #[ignore = "owner: needs a 1.12.1 client's Data folder in IDLE_DATA"]
 fn every_races_ranges_are_the_clients_for_both_genders() {
@@ -571,17 +579,20 @@ fn every_races_ranges_are_the_clients_for_both_genders() {
     let races = file["items"].as_array().expect("items");
     assert_eq!(races.len(), 8);
     for entry in races {
-        let (race, ours) = content_ranges(entry);
-        let male = create.ranges(race, 0).expect("the male's ranges");
-        let female = create.ranges(race, 1).expect("the female's ranges");
-        let both = DialRanges {
-            skin: male.skin.min(female.skin),
-            face: male.face.min(female.face),
-            hair_style: male.hair_style.min(female.hair_style),
-            hair_color: male.hair_color.min(female.hair_color),
-            facial_hair: male.facial_hair.min(female.facial_hair),
-        };
-        assert_eq!(ours, both, "race {race}: male {male:?}, female {female:?}");
+        for sex in 0..2_u8 {
+            let (race, ours) = content_ranges(entry, sex);
+            let client = create.ranges(race, sex).expect("the client's ranges");
+            assert_eq!(ours, client, "race {race} sex {sex}");
+            for count in [
+                ours.skin,
+                ours.face,
+                ours.hair_style,
+                ours.hair_color,
+                ours.facial_hair,
+            ] {
+                assert!(count > 0, "race {race} sex {sex}: {ours:?}");
+            }
+        }
     }
 }
 
@@ -600,8 +611,8 @@ fn every_value_in_range_builds_a_body() {
     let file: serde_json::Value = serde_json::from_str(RACES).expect("races.json");
     let mut bodies = 0_u32;
     for entry in file["items"].as_array().expect("items") {
-        let (race, r) = content_ranges(entry);
         for sex in 0..2_u8 {
+            let (race, r) = content_ranges(entry, sex);
             let mut atlas = |skin, face, facial, style, color| {
                 let plan = sections
                     .composite_plan(

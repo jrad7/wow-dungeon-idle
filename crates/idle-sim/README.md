@@ -506,7 +506,7 @@ run, guild, progression, loot, policy, offline, save).
   `hero_gen` stream only (role fill tank → healer → `role_fill_weights_bp`,
   spec by `gen_weight`, race uniform, level base ± `level_jitter` clamped
   to the dungeon, rarity, racial + rarity traits by pool/filter/exclusive
-  group, starter gear, appearance, name with the 8-try + suffix rule (the suffix replaces trailing letters at
+  group, starter gear, appearance (gender first, then each field in that gender's ranges, `[GUILD-032]`), name with the 8-try + suffix rule (the suffix replaces trailing letters at
   `name_rules.max`, ADR-0022);
   default talents up to the level; `Origin::Random { run }`;
   `[GUILD-003]`, `[GUILD-010]`–`[GUILD-015]`). The rarity multiplier is the
@@ -520,7 +520,7 @@ run, guild, progression, loot, policy, offline, save).
 - `guild::creation`, `guild::roster` (task 1.6.2) — spec 07 §3.2, §3.3,
   §3.8. `CreateHero` validates race/class/spec (`ClassNotAllowed`,
   `SpecNotOfClass`), the name (`name_rules`, `InvalidName`) and appearance
-  (`InvalidAppearance`), then founds `"<Name>'s Company"` with the race's
+  (`InvalidAppearance`, against the ranges of the hero's gender), then founds `"<Name>'s Company"` with the race's
   faction and a `Created`, Rare hero at `starting_level` (racial, pending
   talent tiers, a Rare starter kit stamped run 0), emits `HeroCreated`,
   and asks `StarterTrait` over up to 3 `common` traits (filter, weight,

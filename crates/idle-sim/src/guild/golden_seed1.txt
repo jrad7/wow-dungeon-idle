@@ -1,9 +1,9 @@
-1 Otokan race:tauren spec:druid.feral L13 Uncommon ["trait:racial.endurance", "trait:greedy"] Appearance { gender: 0, skin: 5, face: 2, hair_style: 2, hair_color: 0, facial_feature: 1 }
-2 Brakdush race:orc spec:shaman.restoration L13 Common ["trait:racial.blood_fury", "trait:frostbound"] Appearance { gender: 0, skin: 3, face: 2, hair_style: 0, hair_color: 1, facial_feature: 4 }
-3 Ralias race:undead spec:warlock.affliction L14 Rare ["trait:racial.will_of_the_forsaken", "trait:meditative", "trait:pyromaniac"] Appearance { gender: 0, skin: 3, face: 9, hair_style: 7, hair_color: 5, facial_feature: 3 }
+1 Otokan race:tauren spec:druid.feral L13 Uncommon ["trait:racial.endurance", "trait:greedy"] Appearance { gender: 0, skin: 4, face: 4, hair_style: 1, hair_color: 0, facial_feature: 3 }
+2 Brakdush race:orc spec:shaman.restoration L13 Common ["trait:racial.blood_fury", "trait:frostbound"] Appearance { gender: 0, skin: 3, face: 2, hair_style: 0, hair_color: 1, facial_feature: 1 }
+3 Ralias race:undead spec:warlock.affliction L14 Rare ["trait:racial.will_of_the_forsaken", "trait:meditative", "trait:pyromaniac"] Appearance { gender: 0, skin: 3, face: 9, hair_style: 7, hair_color: 5, facial_feature: 9 }
 4 Wilra race:undead spec:priest.holy L13 Uncommon ["trait:racial.will_of_the_forsaken", "trait:coward"] Appearance { gender: 1, skin: 4, face: 8, hair_style: 7, hair_color: 9, facial_feature: 6 }
 5 Maiwa race:tauren spec:druid.feral L13 Uncommon ["trait:racial.endurance", "trait:reckless"] Appearance { gender: 1, skin: 0, face: 0, hair_style: 5, hair_color: 1, facial_feature: 1 }
-6 Alanis race:night_elf spec:priest.holy L14 Common ["trait:racial.shadowmeld", "trait:reckless"] Appearance { gender: 1, skin: 1, face: 2, hair_style: 4, hair_color: 7, facial_feature: 1 }
+6 Alanis race:night_elf spec:priest.holy L14 Common ["trait:racial.shadowmeld", "trait:reckless"] Appearance { gender: 1, skin: 1, face: 2, hair_style: 4, hair_color: 7, facial_feature: 3 }
 7 Shalrion race:night_elf spec:druid.balance L13 Common ["trait:racial.shadowmeld", "trait:slow_learner"] Appearance { gender: 0, skin: 4, face: 8, hair_style: 0, hair_color: 6, facial_feature: 1 }
-8 Alan race:human spec:priest.holy L15 Common ["trait:racial.diplomacy", "trait:brave"] Appearance { gender: 0, skin: 7, face: 0, hair_style: 4, hair_color: 6, facial_feature: 2 }
+8 Alan race:human spec:priest.holy L15 Common ["trait:racial.diplomacy", "trait:brave"] Appearance { gender: 0, skin: 7, face: 0, hair_style: 4, hair_color: 6, facial_feature: 7 }
 9 Tinkzle race:gnome spec:warlock.affliction L14 Common ["trait:racial.expansive_mind", "trait:coward"] Appearance { gender: 1, skin: 0, face: 3, hair_style: 1, hair_color: 2, facial_feature: 2 }

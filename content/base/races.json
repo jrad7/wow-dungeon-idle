@@ -17,16 +17,27 @@
       "names": "names:human",
       "appearance_ranges": {
         "gender": 2,
-        "skin": 10,
-        "face": 12,
-        "hair_style": 12,
-        "hair_color": 10,
-        "facial_feature": 7
+        "by_gender": [
+          {
+            "skin": 10,
+            "face": 12,
+            "hair_style": 12,
+            "hair_color": 10,
+            "facial_feature": 9
+          },
+          {
+            "skin": 10,
+            "face": 15,
+            "hair_style": 19,
+            "hair_color": 10,
+            "facial_feature": 7
+          }
+        ]
       },
       "display": {
         "race_id": 1
       },
-      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     },
     {
       "id": "race:dwarf",
@@ -43,16 +54,27 @@
       "names": "names:dwarf",
       "appearance_ranges": {
         "gender": 2,
-        "skin": 9,
-        "face": 10,
-        "hair_style": 11,
-        "hair_color": 10,
-        "facial_feature": 6
+        "by_gender": [
+          {
+            "skin": 9,
+            "face": 10,
+            "hair_style": 11,
+            "hair_color": 10,
+            "facial_feature": 11
+          },
+          {
+            "skin": 9,
+            "face": 10,
+            "hair_style": 14,
+            "hair_color": 10,
+            "facial_feature": 6
+          }
+        ]
       },
       "display": {
         "race_id": 3
       },
-      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     },
     {
       "id": "race:night_elf",
@@ -69,16 +91,27 @@
       "names": "names:night_elf",
       "appearance_ranges": {
         "gender": 2,
-        "skin": 9,
-        "face": 9,
-        "hair_style": 7,
-        "hair_color": 8,
-        "facial_feature": 6
+        "by_gender": [
+          {
+            "skin": 9,
+            "face": 9,
+            "hair_style": 7,
+            "hair_color": 8,
+            "facial_feature": 6
+          },
+          {
+            "skin": 9,
+            "face": 9,
+            "hair_style": 7,
+            "hair_color": 8,
+            "facial_feature": 10
+          }
+        ]
       },
       "display": {
         "race_id": 4
       },
-      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     },
     {
       "id": "race:gnome",
@@ -94,16 +127,27 @@
       "names": "names:gnome",
       "appearance_ranges": {
         "gender": 2,
-        "skin": 5,
-        "face": 7,
-        "hair_style": 7,
-        "hair_color": 9,
-        "facial_feature": 7
+        "by_gender": [
+          {
+            "skin": 5,
+            "face": 7,
+            "hair_style": 7,
+            "hair_color": 9,
+            "facial_feature": 8
+          },
+          {
+            "skin": 5,
+            "face": 7,
+            "hair_style": 7,
+            "hair_color": 9,
+            "facial_feature": 7
+          }
+        ]
       },
       "display": {
         "race_id": 7
       },
-      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     },
     {
       "id": "race:orc",
@@ -120,16 +164,27 @@
       "names": "names:orc",
       "appearance_ranges": {
         "gender": 2,
-        "skin": 9,
-        "face": 9,
-        "hair_style": 7,
-        "hair_color": 8,
-        "facial_feature": 7
+        "by_gender": [
+          {
+            "skin": 9,
+            "face": 9,
+            "hair_style": 7,
+            "hair_color": 8,
+            "facial_feature": 11
+          },
+          {
+            "skin": 9,
+            "face": 9,
+            "hair_style": 8,
+            "hair_color": 8,
+            "facial_feature": 7
+          }
+        ]
       },
       "display": {
         "race_id": 2
       },
-      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     },
     {
       "id": "race:undead",
@@ -146,16 +201,27 @@
       "names": "names:undead",
       "appearance_ranges": {
         "gender": 2,
-        "skin": 6,
-        "face": 10,
-        "hair_style": 10,
-        "hair_color": 10,
-        "facial_feature": 8
+        "by_gender": [
+          {
+            "skin": 6,
+            "face": 10,
+            "hair_style": 10,
+            "hair_color": 10,
+            "facial_feature": 17
+          },
+          {
+            "skin": 6,
+            "face": 10,
+            "hair_style": 10,
+            "hair_color": 10,
+            "facial_feature": 8
+          }
+        ]
       },
       "display": {
         "race_id": 5
       },
-      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     },
     {
       "id": "race:tauren",
@@ -171,16 +237,27 @@
       "names": "names:tauren",
       "appearance_ranges": {
         "gender": 2,
-        "skin": 11,
-        "face": 4,
-        "hair_style": 7,
-        "hair_color": 3,
-        "facial_feature": 5
+        "by_gender": [
+          {
+            "skin": 19,
+            "face": 5,
+            "hair_style": 8,
+            "hair_color": 3,
+            "facial_feature": 7
+          },
+          {
+            "skin": 11,
+            "face": 4,
+            "hair_style": 7,
+            "hair_color": 3,
+            "facial_feature": 5
+          }
+        ]
       },
       "display": {
         "race_id": 6
       },
-      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     },
     {
       "id": "race:troll",
@@ -198,16 +275,27 @@
       "names": "names:troll",
       "appearance_ranges": {
         "gender": 2,
-        "skin": 6,
-        "face": 5,
-        "hair_style": 5,
-        "hair_color": 10,
-        "facial_feature": 6
+        "by_gender": [
+          {
+            "skin": 6,
+            "face": 5,
+            "hair_style": 6,
+            "hair_color": 10,
+            "facial_feature": 11
+          },
+          {
+            "skin": 6,
+            "face": 6,
+            "hair_style": 5,
+            "hair_color": 10,
+            "facial_feature": 6
+          }
+        ]
       },
       "display": {
         "race_id": 8
       },
-      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, the smaller of the male and female counts, so every value is valid for both genders (spec 07 change log, 2026-11-04)."
+      "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     }
   ]
 }

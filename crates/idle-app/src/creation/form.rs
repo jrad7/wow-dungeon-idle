@@ -6,8 +6,9 @@
 //! they offer, so no state of the form names a combination content forbids. The sim checks the command
 //! again (`[GUILD-001]`); the form only keeps the screen from offering what it would refuse.
 //!
-//! Appearance dials step within the race's `appearance_ranges` (a range of `n` allows `0..n`, and 0
-//! allows only 0, as the sim reads them), and a race change brings each dial back inside its range.
+//! Appearance dials step within the race's `appearance_ranges` for the chosen gender (a range of `n`
+//! allows `0..n`, and 0 allows only 0, as the sim reads them), and a race or gender change brings each
+//! dial back inside its range.
 
 use idle_content::ContentDb;
 use idle_content::classes::{ClassDef, SpecDef};
@@ -49,15 +50,16 @@ impl Dial {
         }
     }
 
-    /// How many values the race allows; 0 and 1 both mean only 0.
-    pub const fn range(self, ranges: &AppearanceRanges) -> u8 {
+    /// How many values the race allows for `gender` (`[GUILD-032]`); 0 and 1 both mean only 0.
+    pub fn range(self, ranges: &AppearanceRanges, gender: u8) -> u8 {
+        let g = ranges.for_gender(gender);
         match self {
-            Self::Gender => ranges.gender,
-            Self::Skin => ranges.skin,
-            Self::Face => ranges.face,
-            Self::HairStyle => ranges.hair_style,
-            Self::HairColor => ranges.hair_color,
-            Self::FacialFeature => ranges.facial_feature,
+            Self::Gender => ranges.gender(),
+            Self::Skin => g.skin,
+            Self::Face => g.face,
+            Self::HairStyle => g.hair_style,
+            Self::HairColor => g.hair_color,
+            Self::FacialFeature => g.facial_feature,
         }
     }
 
@@ -226,13 +228,7 @@ impl Form {
             first.id.clone()
         };
         self.race = race;
-        if let Some(ranges) = self.ranges(db) {
-            for dial in Dial::ALL {
-                if !allows(dial.range(&ranges), dial.get(&self.appearance)) {
-                    dial.set(&mut self.appearance, 0);
-                }
-            }
-        }
+        self.keep_dials_in_range(db);
         self.take_class(db, class);
         self.redraw_name(db);
         true
@@ -278,13 +274,26 @@ impl Form {
         db.by_id(&self.race).map(|r| r.appearance_ranges.clone())
     }
 
+    /// Brings each dial back inside the race's range for the current gender, the gender first, so a
+    /// race or gender with fewer values never leaves a dial past its end.
+    fn keep_dials_in_range(&mut self, db: &ContentDb) {
+        if let Some(ranges) = self.ranges(db) {
+            for dial in Dial::ALL {
+                let range = dial.range(&ranges, self.appearance.gender);
+                if !allows(range, dial.get(&self.appearance)) {
+                    dial.set(&mut self.appearance, 0);
+                }
+            }
+        }
+    }
+
     /// Each dial as the screen shows it.
     pub fn dials(&self, db: &ContentDb) -> Vec<DialView> {
         let ranges = self.ranges(db).unwrap_or_default();
         Dial::ALL
             .into_iter()
             .map(|dial| {
-                let range = dial.range(&ranges);
+                let range = dial.range(&ranges, self.appearance.gender);
                 let value = dial.get(&self.appearance);
                 let text = match (dial, value) {
                     (Dial::Gender, 0) => "Male".to_owned(),
@@ -300,10 +309,12 @@ impl Form {
             .collect()
     }
 
-    /// Moves a dial one up (`forward`) or down, wrapping within the race's range. A gender change also
-    /// draws a name from the new gender's list, if the name is still one the button drew.
+    /// Moves a dial one up (`forward`) or down, wrapping within the race's range for the gender. A
+    /// gender change brings the other dials inside the new gender's range and draws a name from its
+    /// list, if the name is still one the button drew.
     pub fn step(&mut self, db: &ContentDb, dial: Dial, forward: bool) {
-        let range = self.ranges(db).map_or(0, |r| dial.range(&r));
+        let gender = self.appearance.gender;
+        let range = self.ranges(db).map_or(0, |r| dial.range(&r, gender));
         if range <= 1 {
             return;
         }
@@ -315,6 +326,7 @@ impl Form {
         };
         dial.set(&mut self.appearance, next);
         if dial == Dial::Gender {
+            self.keep_dials_in_range(db);
             self.redraw_name(db);
         }
     }
@@ -552,43 +564,75 @@ mod tests {
         assert!(form.set_faction(&db, Faction::Horde));
         let race = |id: &str| RaceId::new(id).expect("id");
         assert!(form.set_race(&db, &race("race:tauren")));
-        // Tauren have 11 skins: down from 0 wraps to 10.
+        // A Tauren man has 19 skins: down from 0 wraps to 18.
         form.step(&db, Dial::Skin, false);
-        assert_eq!(form.appearance().skin, 10);
+        assert_eq!(form.appearance().skin, 18);
         form.step(&db, Dial::Skin, true);
         assert_eq!(form.appearance().skin, 0);
-        for _ in 0..10 {
+        for _ in 0..18 {
             form.step(&db, Dial::Skin, false);
         }
         assert_eq!(form.appearance().skin, 1);
         form.step(&db, Dial::Skin, false);
+        form.step(&db, Dial::Skin, false);
+        assert_eq!(form.appearance().skin, 18);
+        assert_eq!(form.dials(&db)[1].text, "19 of 19");
+        // [GUILD-032] A Tauren woman has 11: the gender change brings skin 18 back inside.
+        form.step(&db, Dial::Gender, true);
+        assert_eq!(form.appearance().skin, 0);
+        assert_eq!(form.dials(&db)[1].text, "1 of 11");
         form.step(&db, Dial::Skin, false);
         assert_eq!(form.appearance().skin, 10);
         // Trolls have 6.
         assert!(form.set_race(&db, &race("race:troll")));
         assert_eq!(form.appearance().skin, 0);
         let dials = form.dials(&db);
-        assert_eq!(dials[0].text, "Male");
+        assert_eq!(dials[0].text, "Female");
         assert_eq!(dials[1].text, "1 of 6");
         form.step(&db, Dial::Gender, true);
-        assert_eq!(form.dials(&db)[0].text, "Female");
+        assert_eq!(form.dials(&db)[0].text, "Male");
+    }
 
-        // Every dial of every race, stepped all the way round both ways, makes a hero the sim takes.
+    // [GUILD-032] [PRES-053] [GUILD-001] Across all of content, for each race and gender, every dial
+    // stepped all the way round both ways reaches every value the race's counts for that gender offer
+    // (the client's own, per `races.json`), and each makes a hero the sim takes.
+    #[test]
+    fn every_value_of_each_race_and_gender_is_selectable() {
+        let db = db();
+        let mut form = Form::new(&db, 1).expect("a form");
+        let mut heroes = 0_u32;
         for (_, def) in db.table::<idle_content::id::kind::Race>().iter() {
             assert!(form.set_faction(&db, def.faction));
             assert!(form.set_race(&db, &def.id));
-            for dial in Dial::ALL {
-                for forward in [true, false] {
-                    for _ in 0..=dial.range(&def.appearance_ranges) {
-                        form.step(&db, dial, forward);
-                        let mut session = Session::new(db.clone(), 1);
-                        session
-                            .apply(form.command())
-                            .unwrap_or_else(|e| panic!("{:?} {dial:?}: {e}", def.id));
+            let ranges = &def.appearance_ranges;
+            assert_eq!(ranges.gender(), 2, "{:?}", def.id);
+            for gender in 0..ranges.gender() {
+                while form.appearance().gender != gender {
+                    form.step(&db, Dial::Gender, true);
+                }
+                for dial in Dial::ALL.into_iter().filter(|d| *d != Dial::Gender) {
+                    let range = dial.range(ranges, gender);
+                    assert!(range > 0, "{:?} {gender} {dial:?}", def.id);
+                    for forward in [true, false] {
+                        let mut seen = BTreeSet::new();
+                        for _ in 0..range {
+                            form.step(&db, dial, forward);
+                            assert_eq!(form.appearance().gender, gender);
+                            seen.insert(dial.get(&form.appearance()));
+                            let mut session = Session::new(db.clone(), 1);
+                            session
+                                .apply(form.command())
+                                .unwrap_or_else(|e| panic!("{:?} {gender} {dial:?}: {e}", def.id));
+                            heroes += 1;
+                        }
+                        let all: BTreeSet<u8> = (0..range).collect();
+                        assert_eq!(seen, all, "{:?} {gender} {dial:?}", def.id);
                     }
                 }
             }
         }
+        // 8 races, both genders, every value of five dials both ways.
+        assert!(heroes > 1000, "{heroes}");
     }
 
     // [GUILD-002] The random name comes from the race's list for the gender, and changes each press.

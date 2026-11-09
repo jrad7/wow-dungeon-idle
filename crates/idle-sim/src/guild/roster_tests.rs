@@ -289,6 +289,25 @@ fn create_hero_validation() {
                 warrior.0,
                 warrior.1,
                 Appearance {
+                    facial_feature: 11,
+                    ..ok
+                },
+            ),
+            CommandError::InvalidAppearance {
+                field: "facial_feature",
+                value: 11,
+                range: 11,
+            },
+        ),
+        // [GUILD-032] The female's own count: an orc woman has 7 where the man has 11.
+        (
+            create(
+                "Grom",
+                "race:orc",
+                warrior.0,
+                warrior.1,
+                Appearance {
+                    gender: 1,
                     facial_feature: 7,
                     ..ok
                 },
@@ -318,6 +337,50 @@ fn create_hero_validation() {
     .unwrap();
     let hero = &game.state.guild.as_ref().unwrap().heroes[&guild_hero(&game)];
     assert_eq!(hero.name, "Zul'jïn");
+}
+
+// [GUILD-032] [GUILD-001] Ranges are the hero's gender's: past the smaller of the two genders' counts
+// is fine for the gender that has more (an orc man's facial hair 10 of 11, a human woman's hair 18 of
+// 19), and every value valid under the old flat ranges (the smaller count) still is, for both.
+#[test]
+fn create_hero_checks_ranges_by_gender() {
+    let warrior = ("class:warrior", "spec:warrior.protection");
+    let man = Appearance {
+        facial_feature: 10,
+        ..Appearance::default()
+    };
+    let woman = Appearance {
+        gender: 1,
+        hair_style: 18,
+        face: 14,
+        ..Appearance::default()
+    };
+    let old_flat_max = Appearance {
+        skin: 9,
+        face: 11,
+        hair_style: 11,
+        hair_color: 9,
+        facial_feature: 6,
+        ..Appearance::default()
+    };
+    for (race, appearance) in [
+        ("race:orc", man),
+        ("race:human", woman),
+        ("race:human", old_flat_max),
+        (
+            "race:human",
+            Appearance {
+                gender: 1,
+                ..old_flat_max
+            },
+        ),
+    ] {
+        let mut game = Game::new(content(), 3);
+        game.apply(create("Grom", race, warrior.0, warrior.1, appearance))
+            .unwrap_or_else(|e| panic!("{race} {appearance:?}: {e}"));
+        let hero = &game.state.guild.as_ref().unwrap().heroes[&guild_hero(&game)];
+        assert_eq!(hero.appearance, appearance);
+    }
 }
 
 /// A recruited hero (id 50) wearing one item, added to `game`'s roster.

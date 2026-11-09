@@ -110,9 +110,10 @@ fn check_hero(db: &ContentDb, h: &Hero, faction: Faction, base: u8) {
         assert!(spec.default_talents.contains(&t.talent) && def.tier <= h.level);
         assert_eq!(t.tier, def.tier);
     }
-    let r = &race.appearance_ranges;
     let a = h.appearance;
-    assert!(a.gender < r.gender && a.skin < r.skin && a.face < r.face);
+    assert!(a.gender < race.appearance_ranges.gender());
+    let r = race.appearance_ranges.for_gender(a.gender);
+    assert!(a.skin < r.skin && a.face < r.face);
     assert!(a.hair_style < r.hair_style && a.hair_color < r.hair_color);
     assert!(a.facial_feature < r.facial_feature);
     assert!(idle_content::guild::is_valid_name(&h.name, &gt.name_rules));

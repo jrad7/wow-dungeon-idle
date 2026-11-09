@@ -27,8 +27,8 @@ use crate::state::{
 /// Rejected, with nothing changed, when the race, class or spec is not in
 /// content, the class is not in `race.allowed_classes`, the spec is not
 /// the class's (`[GUILD-001]`), the name breaks the rules (`[GUILD-002]`,
-/// `name_rules`), or an appearance value is outside the race's range (a
-/// range of `n` allows `0..n`; a range of 0 allows only 0).
+/// `name_rules`), or an appearance value is outside the race's range for
+/// the hero's gender (a range of `n` allows `0..n`; a range of 0 allows only 0).
 ///
 /// Then: the name is stored capitalized (first letter upper case, the rest
 /// lower case); the guild `"<Name>'s Company"` is founded at level 0 with
@@ -75,9 +75,11 @@ pub(crate) fn create_hero(
     if !is_valid_name(name, &gt.name_rules) || !is_valid_name(&stored, &gt.name_rules) {
         return Err(CommandError::InvalidName(name.to_owned()));
     }
-    let r = &race_def.appearance_ranges;
+    // The gender, then each field within that gender's counts (`[GUILD-032]`).
+    let ranges = &race_def.appearance_ranges;
+    let r = ranges.for_gender(appearance.gender);
     for (field, value, range) in [
-        ("gender", appearance.gender, r.gender),
+        ("gender", appearance.gender, ranges.gender()),
         ("skin", appearance.skin, r.skin),
         ("face", appearance.face, r.face),
         ("hair_style", appearance.hair_style, r.hair_style),

@@ -369,8 +369,8 @@ class if the new race allows it and the role if the new class has it, so no stat
 forbids. The screen is rebuilt from the form on each pick, the focus kept on the same pick; typing changes only
 the Create button and the line saying what is wrong with the name (`[GUILD-002]`, from `name_rules`). Random draws
 from the race's list for the gender, and a drawn name follows a race or gender change, where a typed one stays.
-The dials step within `races.json`'s `appearance_ranges` and wrap; a race with a smaller range brings a dial back
-inside it. The sim checks it all again; nothing here decides it.
+The dials step within `races.json`'s `appearance_ranges` for the chosen gender (per gender since task 5.4.3,
+`[GUILD-032]`) and wrap; a race or gender with a smaller range brings a dial back inside it. The sim checks it all again; nothing here decides it.
 
 **The preview** is a model spawned through the port with no interior, at the origin, with the camera set before it
 (spec 10 §3.3): the stub's class-coloured capsule, and on wenilla the character, in underwear since starter gear

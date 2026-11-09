@@ -772,6 +772,22 @@ const CASES: &[Case] = &[
         want: &["no Horde race can play a Healer spec; each faction needs one"],
     },
     Case {
+        name: "per-gender ranges short of a gender",
+        edit: |f| {
+            let one = json!({ "skin": 1, "face": 1, "hair_style": 1, "hair_color": 1, "facial_feature": 1 });
+            set(
+                f,
+                "races.json",
+                0,
+                &["appearance_ranges"],
+                json!({ "gender": 2, "by_gender": [one] }),
+            );
+        },
+        want: &[
+            "race:human: appearance_ranges.by_gender: 1 entries for 2 genders; needs one per gender",
+        ],
+    },
+    Case {
         name: "names with no list",
         edit: |f| set(f, "names/human.json", 0, &["by_gender"], json!([])),
         want: &["names:human: by_gender: needs at least one name list"],

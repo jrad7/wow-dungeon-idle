@@ -738,6 +738,8 @@ impl Walk<'_> {
         sex: u8,
         ranges: &AppearanceRanges,
     ) -> Result<()> {
+        // The sex's own counts (`[GUILD-032]`).
+        let ranges = ranges.for_gender(sex);
         let by = format!("race {race} sex {sex}");
         let Some(display) = tables.create.body_display(race, sex) else {
             self.note_absent(&by, "ChrRaces");
@@ -900,7 +902,7 @@ pub fn derive(chain: &mut Chain, wanted: &Wanted) -> Result<Derived> {
 
     walk.family = Family::Character;
     for (race, ranges) in &wanted.races {
-        for sex in 0..ranges.gender.min(2) {
+        for sex in 0..ranges.gender().min(2) {
             walk.character(&tables, *race, sex, ranges)?;
         }
     }
@@ -917,7 +919,7 @@ pub fn derive(chain: &mut Chain, wanted: &Wanted) -> Result<Derived> {
             match place {
                 Worn::Helm => {
                     for (race, ranges) in &wanted.races {
-                        for sex in 0..ranges.gender.min(2) {
+                        for sex in 0..ranges.gender().min(2) {
                             walk.helm(&tables, row, *race, sex, &by);
                         }
                     }

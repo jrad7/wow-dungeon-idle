@@ -34,7 +34,7 @@ plan, `equip_region_candidates`). Its module comment names the engine file behin
 | startup | nothing: the engine reads these whatever the scene | the 27 tables the world and units read, `Wow.ini`, `Azeroth.wdl`, sky, weather, liquid frames until the first missing one, water's foam, the star dome, the error cube |
 | interiors | each dungeon's map and WMO | WDT and WDL; a WMO-only map's WMO; a tiled map's every ADT with its layer textures, ground clutter, doodads and WMOs. A WMO is its root, every group, the textures its batches use, doodad set 0 and the placement's set, and its skybox |
 | creatures | each creature's display and held weapons | the model and its `Monster` skins; a humanoid's baked body or its composite, hair, fur, helm and shoulders |
-| characters | each race's `race_id` and appearance ranges | both sexes' bodies, and every composite layer, hair and fur sheet the ranges allow |
+| characters | each race's `race_id` and appearance ranges | both sexes' bodies, and every composite layer, hair and fur sheet each sex's ranges allow |
 | items | each wearable item's display and slot | region textures for both sexes; a helm for every race and sex; shoulders, weapons, shields, a cape's texture |
 | spell visuals | each ability's `visual.spell_visual` | every kit (precast, cast, impact, state, channel), the missile and the area effect |
 | interface | every `icon` anywhere in the pack | the icons, the class crests and the client's font |

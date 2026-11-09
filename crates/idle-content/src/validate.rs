@@ -21,7 +21,7 @@ use crate::gambit_rules::{
     CONDITION_DEPTH_MAX, ally_count_problems, condition_depth, depth_message, missing_message,
     not_in_kit_message,
 };
-use crate::guild::{DEFAULT_GUILD_NAME_SUFFIX, TraitPool, is_valid_name};
+use crate::guild::{AppearanceRanges, DEFAULT_GUILD_NAME_SUFFIX, TraitPool, is_valid_name};
 use crate::id::{AbilityId, AuraId};
 use crate::load::Staging;
 use crate::policy::Preference;
@@ -902,6 +902,20 @@ impl V<'_> {
             let id = t.races.id_of(k);
             if race.allowed_classes.is_empty() {
                 self.err(id, f("allowed_classes"), "a race needs at least one class");
+            }
+            // [GUILD-032] One set of counts per gender the race offers.
+            if let AppearanceRanges::PerGender(r) = &race.appearance_ranges
+                && r.by_gender.len() != usize::from(r.gender)
+            {
+                self.err(
+                    id,
+                    f("appearance_ranges.by_gender"),
+                    format!(
+                        "{} entries for {} genders; needs one per gender",
+                        r.by_gender.len(),
+                        r.gender
+                    ),
+                );
             }
             match &race.racial_trait {
                 None => self.err(

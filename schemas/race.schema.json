@@ -21,7 +21,30 @@
   ],
   "$defs": {
     "AppearanceRanges": {
-      "description": "Exclusive upper bounds of each appearance field (presentation-only ids).",
+      "description": "Exclusive upper bounds of each appearance field (presentation-only ids), spec 07 §4.2: either\nflat, the same counts for both genders, or per gender (`[GUILD-032]`).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PerGenderRanges"
+        },
+        {
+          "$ref": "#/$defs/FlatRanges"
+        }
+      ]
+    },
+    "ClassId": {
+      "type": "string",
+      "pattern": "^class:[a-z0-9_.]+$"
+    },
+    "Faction": {
+      "description": "Spec 02 §4.1.",
+      "type": "string",
+      "enum": [
+        "alliance",
+        "horde"
+      ]
+    },
+    "FlatRanges": {
+      "description": "The flat form: one set of counts for every gender.",
       "type": "object",
       "properties": {
         "face": {
@@ -71,16 +94,48 @@
         "facial_feature"
       ]
     },
-    "ClassId": {
-      "type": "string",
-      "pattern": "^class:[a-z0-9_.]+$"
-    },
-    "Faction": {
-      "description": "Spec 02 §4.1.",
-      "type": "string",
-      "enum": [
-        "alliance",
-        "horde"
+    "GenderRanges": {
+      "description": "Exclusive upper bounds of each appearance field other than gender, for one gender\n(presentation-only ids). A count `n` allows `0..n`; 0 allows only 0.",
+      "type": "object",
+      "properties": {
+        "face": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "facial_feature": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "hair_color": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "hair_style": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "skin": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "skin",
+        "face",
+        "hair_style",
+        "hair_color",
+        "facial_feature"
       ]
     },
     "Kind_race": {
@@ -90,6 +145,29 @@
     "NamesId": {
       "type": "string",
       "pattern": "^names:[a-z0-9_.]+$"
+    },
+    "PerGenderRanges": {
+      "description": "The per-gender form (ADR-0048 D8): `by_gender[g]` holds gender `g`'s counts, and the validator\nrequires one entry per gender.",
+      "type": "object",
+      "properties": {
+        "by_gender": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GenderRanges"
+          }
+        },
+        "gender": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "gender",
+        "by_gender"
+      ]
     },
     "RaceDef": {
       "description": "A playable race (spec 07 §4.2). Kind `race`.",

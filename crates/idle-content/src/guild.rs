@@ -8,16 +8,80 @@ use crate::common::{Faction, Resource, Role, Source};
 use crate::id::{AuraId, ClassId, NamesId, RaceId, TraitId};
 use crate::tuning::NameRules;
 
-/// Exclusive upper bounds of each appearance field (presentation-only ids).
+/// Exclusive upper bounds of each appearance field other than gender, for one gender
+/// (presentation-only ids). A count `n` allows `0..n`; 0 allows only 0.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[serde(deny_unknown_fields)]
+pub struct GenderRanges {
+    pub skin: u8,
+    pub face: u8,
+    pub hair_style: u8,
+    pub hair_color: u8,
+    pub facial_feature: u8,
+}
+
+/// The flat form: one set of counts for every gender.
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq, Default)]
 #[serde(deny_unknown_fields)]
-pub struct AppearanceRanges {
+pub struct FlatRanges {
     pub gender: u8,
     pub skin: u8,
     pub face: u8,
     pub hair_style: u8,
     pub hair_color: u8,
     pub facial_feature: u8,
+}
+
+/// The per-gender form (ADR-0048 D8): `by_gender[g]` holds gender `g`'s counts, and the validator
+/// requires one entry per gender.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq, Default)]
+#[serde(deny_unknown_fields)]
+pub struct PerGenderRanges {
+    pub gender: u8,
+    pub by_gender: Vec<GenderRanges>,
+}
+
+/// Exclusive upper bounds of each appearance field (presentation-only ids), spec 07 §4.2: either
+/// flat, the same counts for both genders, or per gender (`[GUILD-032]`).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(untagged)]
+pub enum AppearanceRanges {
+    PerGender(PerGenderRanges),
+    Flat(FlatRanges),
+}
+
+impl Default for AppearanceRanges {
+    fn default() -> Self {
+        Self::Flat(FlatRanges::default())
+    }
+}
+
+impl AppearanceRanges {
+    /// How many genders the race offers.
+    pub const fn gender(&self) -> u8 {
+        match self {
+            Self::PerGender(r) => r.gender,
+            Self::Flat(r) => r.gender,
+        }
+    }
+
+    /// The counts for `gender`. A gender past `by_gender` (which the validator refuses) gets all 0.
+    pub fn for_gender(&self, gender: u8) -> GenderRanges {
+        match self {
+            Self::PerGender(r) => r
+                .by_gender
+                .get(usize::from(gender))
+                .copied()
+                .unwrap_or_default(),
+            Self::Flat(r) => GenderRanges {
+                skin: r.skin,
+                face: r.face,
+                hair_style: r.hair_style,
+                hair_color: r.hair_color,
+                facial_feature: r.facial_feature,
+            },
+        }
+    }
 }
 
 /// Renderer data for a race (opaque to the sim).

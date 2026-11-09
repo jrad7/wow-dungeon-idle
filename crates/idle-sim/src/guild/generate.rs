@@ -201,13 +201,16 @@ fn one(
             rng.range(Stream::HeroGen, purpose, 0..=n - 1)
         }
     };
+    // Gender first, then each field within that gender's counts (`[GUILD-032]`).
+    let gender = draw("gender", r.gender());
+    let g = r.for_gender(gender);
     let appearance = Appearance {
-        gender: draw("gender", r.gender),
-        skin: draw("skin", r.skin),
-        face: draw("face", r.face),
-        hair_style: draw("hair_style", r.hair_style),
-        hair_color: draw("hair_color", r.hair_color),
-        facial_feature: draw("facial_feature", r.facial_feature),
+        gender,
+        skin: draw("skin", g.skin),
+        face: draw("face", g.face),
+        hair_style: draw("hair_style", g.hair_style),
+        hair_color: draw("hair_color", g.hair_color),
+        facial_feature: draw("facial_feature", g.facial_feature),
     };
     // 10. Name (`[GUILD-015]`).
     let name = name(content, rng, race, appearance.gender, &gx.taken_names);
