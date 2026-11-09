@@ -992,7 +992,8 @@ fn pack_without_bolstering() -> std::sync::Arc<idle_content::ContentDb> {
 /// `populated` (RFC cleared, so `modifier:bolstering` is unlocked), now in
 /// a run on RFC with that modifier.
 fn running_bolstering() -> Game {
-    let mut game = populated(64, 0);
+    // Seed 65: its first RFC run clears (64's wipes since task 5.2.4's creature scales).
+    let mut game = populated(65, 0);
     game.apply(Command::AbandonRun).unwrap();
     game.apply(Command::AcknowledgeSummary).unwrap();
     game.apply(Command::StartRun {

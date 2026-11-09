@@ -364,15 +364,15 @@ fn later_effects_skip_a_target_killed_earlier() {
 #[test]
 fn shields_absorb_oldest_first_by_school() {
     let mut w = world();
-    w.um(2).stats.spell_power = 0; // PW:S is its flat 40, any school
+    w.um(2).stats.spell_power = 0; // PW:S is its flat 120 (task 5.2.4), any school
     w.give(2, "aura:priest.power_word_shield");
     w.give(2, "aura:test.frost_shield"); // 30, frost only
-    // Fire skips the frost shield: PW:S takes 40 and breaks.
-    w.run(&dmg(School::Fire, DamageKind::Spell, 100, 0), 0, &[2])
+    // Fire skips the frost shield: PW:S takes 120 and breaks.
+    w.run(&dmg(School::Fire, DamageKind::Spell, 200, 0), 0, &[2])
         .unwrap();
     let events = w.drain();
     let (_, amount, absorbed, _) = damage_events(&events)[0];
-    assert_eq!(absorbed, 40);
+    assert_eq!(absorbed, 120);
     assert_eq!(w.u(2).hp, 1000 - amount);
     assert!(events.contains(&EventKind::AuraRemoved {
         target: UnitId(2),
@@ -443,9 +443,10 @@ fn shield_size_follows_the_casters_power_at_apply() {
     assert_eq!(block(0, 999), 60);
     assert_eq!(block(100, 0), 60 + 20);
     assert_eq!(block(333, 0), 60 + 66); // 66.6 truncates
-    assert_eq!(pws(999, 0), 40);
-    assert_eq!(pws(0, 100), 40 + 30);
-    assert_eq!(pws(0, 333), 40 + 99); // 99.9 truncates
+    // PW:S is 120 + 90% SP since task 5.2.4 (healers' heals and absorbs x3).
+    assert_eq!(pws(999, 0), 120);
+    assert_eq!(pws(0, 100), 120 + 90);
+    assert_eq!(pws(0, 333), 120 + 299); // 299.7 truncates
     assert_eq!(holy(999, 0), 40);
     assert_eq!(holy(0, 100), 40 + 15);
     assert_eq!(holy(0, 333), 40 + 49); // 49.95 truncates
@@ -898,7 +899,7 @@ fn threat(w: &World, enemy: u32, party: u32) -> i64 {
 }
 
 // [COMBAT-050] Spec 04 §3.7: party damage adds `amount × threat_bp ×
-// threat_mult_bp / 10000²`; the tank's role multiplier is 13000, a
+// threat_mult_bp / 10000²`; the tank's role multiplier is 30000 (13000 until task 5.2.4), a
 // `ThreatMod` aura scales it; enemy damage and friendly fire add nothing.
 #[test]
 fn damage_threat_uses_role_effect_and_aura_multipliers() {
@@ -914,7 +915,7 @@ fn damage_threat_uses_role_effect_and_aura_multipliers() {
     };
     w.run(&sunder, 0, &[2]).unwrap();
     let (_, _, a) = amounts(&w.drain())[0];
-    assert_eq!(threat(&w, 2, 0), a * 20000 * 13000 / 100_000_000);
+    assert_eq!(threat(&w, 2, 0), a * 20000 * 30000 / 100_000_000);
 
     // Healer role (10000) with no aura: threat = amount.
     w.run(&dmg(School::Holy, DamageKind::Spell, 50, 0), 1, &[3])
@@ -922,13 +923,13 @@ fn damage_threat_uses_role_effect_and_aura_multipliers() {
     let (_, _, b) = amounts(&w.drain())[0];
     assert_eq!(threat(&w, 3, 1), b);
 
-    // ThreatMod −30% on the tank: 13000 × 7000 / 10000 = 9100.
+    // ThreatMod −30% on the tank: 30000 × 7000 / 10000 = 21000 (task 5.2.4).
     w.give(0, "aura:test.calm");
     let before = threat(&w, 3, 0);
     w.run(&dmg(School::Physical, DamageKind::Melee, 50, 0), 0, &[3])
         .unwrap();
     let (_, _, c) = amounts(&w.drain())[0];
-    assert_eq!(threat(&w, 3, 0) - before, c * 9100 / 10000);
+    assert_eq!(threat(&w, 3, 0) - before, c * 21000 / 10000);
 
     // Enemy hitting the party and the party hitting itself: no rows.
     let rows = w.combat.threat.clone();

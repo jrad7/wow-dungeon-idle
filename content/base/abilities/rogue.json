@@ -16,7 +16,7 @@
           "damage": {
             "school": "physical",
             "kind": "melee",
-            "coef_bp": 10000,
+            "coef_bp": 9000,
             "scaling": "attack_power"
           }
         }
@@ -49,8 +49,8 @@
           "damage": {
             "school": "physical",
             "kind": "melee",
-            "flat": 10,
-            "coef_bp": 9000,
+            "flat": 9,
+            "coef_bp": 8100,
             "scaling": "attack_power"
           }
         },
@@ -89,7 +89,7 @@
           "damage": {
             "school": "physical",
             "kind": "melee",
-            "coef_bp": 15000,
+            "coef_bp": 13500,
             "scaling": "attack_power"
           }
         },

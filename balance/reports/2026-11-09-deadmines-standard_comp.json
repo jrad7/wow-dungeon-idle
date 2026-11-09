@@ -1,9 +1,9 @@
 {
-  "generated": "2026-11-09T02:20:13Z",
+  "generated": "2026-11-09T04:20:49Z",
   "content": {
     "pack": "base",
     "version": 4,
-    "hash": "blake3:0cb3cbc30c21652343ee1e12d0453c6c618edd2ce449656fa54a132c36a19d5a"
+    "hash": "blake3:45db5c915b1db51adc1a6adc36f6950b1d2ee5fac0651eade52b2a72fd25d143"
   },
   "dungeon": "dungeon:deadmines",
   "party_spec": "party_spec:standard_comp",
@@ -18,10 +18,10 @@
   },
   "wipe_by_node": {},
   "run_ticks": {
-    "p10": 3416,
-    "p50": 3539,
-    "p90": 3669,
-    "mean": 3541.068
+    "p10": 3730,
+    "p50": 3887,
+    "p90": 4051,
+    "mean": 3888.434
   },
   "walk_ticks": {
     "p10": 2201,
@@ -31,18 +31,18 @@
   },
   "fight_ticks": {
     "trash": {
-      "p10": 40,
-      "p50": 66,
-      "p90": 79,
-      "mean": 60.857
+      "p10": 43,
+      "p50": 75,
+      "p90": 105,
+      "mean": 78.412
     },
     "boss": {
-      "p10": 55,
-      "p50": 103,
-      "p90": 131,
-      "mean": 96.939
+      "p10": 65,
+      "p50": 126,
+      "p90": 176,
+      "mean": 120.633
     },
-    "max": 163,
+    "max": 218,
     "at_cap": 0
   },
   "fights_per_run": {
@@ -61,16 +61,16 @@
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 8036,
-      "healer": 225,
-      "tank": 1738
+      "dps": 7596,
+      "healer": 182,
+      "tank": 2220
     },
     "by_spec": {
-      "spec:hunter.marksmanship": 2373,
-      "spec:mage.fire": 2622,
-      "spec:priest.holy": 225,
-      "spec:rogue.combat": 3039,
-      "spec:warrior.protection": 1738
+      "spec:hunter.marksmanship": 1834,
+      "spec:mage.fire": 2825,
+      "spec:priest.holy": 182,
+      "spec:rogue.combat": 2936,
+      "spec:warrior.protection": 2220
     }
   },
   "healing_share_bp": {
@@ -80,7 +80,7 @@
   },
   "deaths_per_run": {
     "by_role": {
-      "dps": 0.0,
+      "dps": 0.001,
       "healer": 0.0,
       "tank": 0.0
     }
@@ -116,5 +116,5 @@
     }
   },
   "xp_per_run_mean": 106596.077,
-  "elapsed_wall_ms": 18928
+  "elapsed_wall_ms": 14604
 }

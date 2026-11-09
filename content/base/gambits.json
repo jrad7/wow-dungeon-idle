@@ -11,14 +11,25 @@
           "target": "enemy_targeting_other"
         },
         {
-          "priority": 20,
+          "priority": 12,
           "condition": {
-            "self_hp_below_bp": {
-              "bp": 3000
+            "aura_missing_on": {
+              "aura": "aura:warrior.defensive_stance",
+              "who": "self"
             }
           },
-          "ability": "ability:warrior.last_stand",
+          "ability": "ability:warrior.defensive_stance",
           "target": "self"
+        },
+        {
+          "priority": 15,
+          "condition": {
+            "enemy_count_gte": {
+              "n": 2
+            }
+          },
+          "ability": "ability:warrior.thunder_clap",
+          "target": "all_enemies"
         },
         {
           "priority": 30,
@@ -137,7 +148,8 @@
               },
               {
                 "ally_hp_below_bp": {
-                  "bp": 8000
+                  "bp": 8000,
+                  "who": "tank"
                 }
               }
             ]
@@ -157,7 +169,8 @@
               },
               {
                 "ally_hp_below_bp": {
-                  "bp": 9000
+                  "bp": 9000,
+                  "who": "tank"
                 }
               }
             ]
@@ -583,7 +596,7 @@
           "priority": 50,
           "condition": {
             "ally_hp_below_bp": {
-              "bp": 8000
+              "bp": 5000
             }
           },
           "ability": "ability:paladin.flash_of_light",
@@ -738,7 +751,7 @@
           "priority": 60,
           "condition": {
             "ally_hp_below_bp": {
-              "bp": 8000
+              "bp": 5000
             }
           },
           "ability": "ability:shaman.lesser_healing_wave",
@@ -910,7 +923,7 @@
             "all_of": [
               {
                 "ally_hp_below_bp": {
-                  "bp": 4000,
+                  "bp": 6000,
                   "who": "tank"
                 }
               },
@@ -962,7 +975,8 @@
               },
               {
                 "ally_hp_below_bp": {
-                  "bp": 9000
+                  "bp": 9000,
+                  "who": "tank"
                 }
               }
             ]
@@ -984,7 +998,7 @@
           "priority": 60,
           "condition": {
             "ally_hp_below_bp": {
-              "bp": 7500
+              "bp": 5000
             }
           },
           "ability": "ability:druid.regrowth",
@@ -1307,7 +1321,7 @@
           "priority": 50,
           "condition": {
             "self_hp_below_bp": {
-              "bp": 5000
+              "bp": 7000
             }
           },
           "ability": "ability:warlock.drain_life",

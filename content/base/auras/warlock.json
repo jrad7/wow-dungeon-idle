@@ -17,7 +17,7 @@
             "damage": {
               "school": "shadow",
               "kind": "spell",
-              "coef_bp": 5400,
+              "coef_bp": 7560,
               "scaling": "spell_power",
               "crit_bonus_bp": -100000
             }
@@ -45,7 +45,7 @@
             "damage": {
               "school": "shadow",
               "kind": "spell",
-              "coef_bp": 3600,
+              "coef_bp": 5040,
               "scaling": "spell_power",
               "crit_bonus_bp": -100000
             }

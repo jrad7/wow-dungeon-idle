@@ -11,10 +11,10 @@
       "classification": "boss",
       "kind": "humanoid",
       "stats": {
-        "health": 1513,
+        "health": 2270,
         "resource_max": 0,
-        "attack_power": 90,
-        "spell_power": 90,
+        "attack_power": 224,
+        "spell_power": 224,
         "armor": 688,
         "haste_bp": 0,
         "crit_bp": 0
@@ -36,7 +36,8 @@
       },
       "xp_mult_bp": 20000,
       "source": {
-        "vmangos_entry": 11519
+        "vmangos_entry": 11519,
+        "notes": "dungeon scale: health 15000 bp, damage 25000 bp, armor 10000 bp"
       }
     },
     {
@@ -49,10 +50,10 @@
       "classification": "elite",
       "kind": "beast",
       "stats": {
-        "health": 900,
+        "health": 1350,
         "resource_max": 0,
-        "attack_power": 53,
-        "spell_power": 53,
+        "attack_power": 133,
+        "spell_power": 133,
         "armor": 619,
         "haste_bp": 0,
         "crit_bp": 0
@@ -69,7 +70,8 @@
       },
       "xp_mult_bp": 10000,
       "source": {
-        "vmangos_entry": 11320
+        "vmangos_entry": 11320,
+        "notes": "dungeon scale: health 15000 bp, damage 25000 bp, armor 10000 bp"
       }
     },
     {
@@ -83,10 +85,10 @@
       "kind": "humanoid",
       "resource": "mana",
       "stats": {
-        "health": 1382,
+        "health": 2072,
         "resource_max": 1712,
-        "attack_power": 60,
-        "spell_power": 60,
+        "attack_power": 150,
+        "spell_power": 150,
         "armor": 360,
         "haste_bp": 0,
         "crit_bp": 0
@@ -108,7 +110,8 @@
       },
       "xp_mult_bp": 20000,
       "source": {
-        "vmangos_entry": 11518
+        "vmangos_entry": 11518,
+        "notes": "dungeon scale: health 15000 bp, damage 25000 bp, armor 10000 bp"
       }
     },
     {
@@ -121,10 +124,10 @@
       "classification": "elite",
       "kind": "elemental",
       "stats": {
-        "health": 984,
+        "health": 1476,
         "resource_max": 0,
-        "attack_power": 64,
-        "spell_power": 64,
+        "attack_power": 159,
+        "spell_power": 159,
         "armor": 784,
         "haste_bp": 0,
         "crit_bp": 0
@@ -141,7 +144,8 @@
       },
       "xp_mult_bp": 10000,
       "source": {
-        "vmangos_entry": 11321
+        "vmangos_entry": 11321,
+        "notes": "dungeon scale: health 15000 bp, damage 25000 bp, armor 10000 bp"
       }
     },
     {
@@ -154,10 +158,10 @@
       "classification": "boss",
       "kind": "humanoid",
       "stats": {
-        "health": 1424,
+        "health": 2136,
         "resource_max": 0,
-        "attack_power": 90,
-        "spell_power": 90,
+        "attack_power": 224,
+        "spell_power": 224,
         "armor": 688,
         "haste_bp": 0,
         "crit_bp": 0
@@ -178,7 +182,8 @@
       },
       "xp_mult_bp": 20000,
       "source": {
-        "vmangos_entry": 11517
+        "vmangos_entry": 11517,
+        "notes": "dungeon scale: health 15000 bp, damage 25000 bp, armor 10000 bp"
       }
     },
     {
@@ -192,10 +197,10 @@
       "kind": "humanoid",
       "resource": "mana",
       "stats": {
-        "health": 903,
+        "health": 1355,
         "resource_max": 326,
-        "attack_power": 54,
-        "spell_power": 54,
+        "attack_power": 134,
+        "spell_power": 134,
         "armor": 536,
         "haste_bp": 0,
         "crit_bp": 0
@@ -213,7 +218,8 @@
       },
       "xp_mult_bp": 10000,
       "source": {
-        "vmangos_entry": 11319
+        "vmangos_entry": 11319,
+        "notes": "dungeon scale: health 15000 bp, damage 25000 bp, armor 10000 bp"
       }
     },
     {
@@ -226,10 +232,10 @@
       "classification": "elite",
       "kind": "humanoid",
       "stats": {
-        "health": 984,
+        "health": 1476,
         "resource_max": 0,
-        "attack_power": 66,
-        "spell_power": 66,
+        "attack_power": 164,
+        "spell_power": 164,
         "armor": 653,
         "haste_bp": 0,
         "crit_bp": 0
@@ -249,7 +255,8 @@
       },
       "xp_mult_bp": 10000,
       "source": {
-        "vmangos_entry": 11318
+        "vmangos_entry": 11318,
+        "notes": "dungeon scale: health 15000 bp, damage 25000 bp, armor 10000 bp"
       }
     },
     {
@@ -263,10 +270,10 @@
       "kind": "humanoid",
       "resource": "mana",
       "stats": {
-        "health": 903,
+        "health": 1355,
         "resource_max": 489,
-        "attack_power": 61,
-        "spell_power": 61,
+        "attack_power": 152,
+        "spell_power": 152,
         "armor": 536,
         "haste_bp": 0,
         "crit_bp": 0
@@ -286,7 +293,8 @@
       },
       "xp_mult_bp": 10000,
       "source": {
-        "vmangos_entry": 11322
+        "vmangos_entry": 11322,
+        "notes": "dungeon scale: health 15000 bp, damage 25000 bp, armor 10000 bp"
       }
     },
     {
@@ -299,10 +307,10 @@
       "classification": "elite",
       "kind": "humanoid",
       "stats": {
-        "health": 984,
+        "health": 1476,
         "resource_max": 0,
-        "attack_power": 66,
-        "spell_power": 66,
+        "attack_power": 164,
+        "spell_power": 164,
         "armor": 653,
         "haste_bp": 0,
         "crit_bp": 0
@@ -323,7 +331,8 @@
       },
       "xp_mult_bp": 10000,
       "source": {
-        "vmangos_entry": 11323
+        "vmangos_entry": 11323,
+        "notes": "dungeon scale: health 15000 bp, damage 25000 bp, armor 10000 bp"
       }
     },
     {
@@ -337,10 +346,10 @@
       "kind": "humanoid",
       "resource": "mana",
       "stats": {
-        "health": 855,
+        "health": 1283,
         "resource_max": 1185,
-        "attack_power": 48,
-        "spell_power": 48,
+        "attack_power": 121,
+        "spell_power": 121,
         "armor": 340,
         "haste_bp": 0,
         "crit_bp": 0
@@ -361,7 +370,8 @@
       },
       "xp_mult_bp": 10000,
       "source": {
-        "vmangos_entry": 11324
+        "vmangos_entry": 11324,
+        "notes": "dungeon scale: health 15000 bp, damage 25000 bp, armor 10000 bp"
       }
     },
     {
@@ -374,10 +384,10 @@
       "classification": "boss",
       "kind": "humanoid",
       "stats": {
-        "health": 1869,
+        "health": 2804,
         "resource_max": 0,
-        "attack_power": 98,
-        "spell_power": 98,
+        "attack_power": 245,
+        "spell_power": 245,
         "armor": 688,
         "haste_bp": 0,
         "crit_bp": 0
@@ -398,7 +408,8 @@
       },
       "xp_mult_bp": 20000,
       "source": {
-        "vmangos_entry": 11520
+        "vmangos_entry": 11520,
+        "notes": "dungeon scale: health 15000 bp, damage 25000 bp, armor 10000 bp"
       }
     }
   ]

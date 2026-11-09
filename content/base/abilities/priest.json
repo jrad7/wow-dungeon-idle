@@ -70,7 +70,7 @@
         "resource": "mana",
         "percent_bp": 800
       },
-      "cast_ticks": 20,
+      "cast_ticks": 10,
       "targeting": {
         "single": {
           "side": "allies"
@@ -79,8 +79,8 @@
       "effects": [
         {
           "heal": {
-            "flat": 40,
-            "coef_bp": 6000,
+            "flat": 120,
+            "coef_bp": 18000,
             "scaling": "spell_power"
           }
         }
@@ -165,7 +165,7 @@
         "resource": "mana",
         "percent_bp": 1400
       },
-      "cast_ticks": 30,
+      "cast_ticks": 15,
       "targeting": {
         "single": {
           "side": "allies"
@@ -174,8 +174,8 @@
       "effects": [
         {
           "heal": {
-            "flat": 90,
-            "coef_bp": 13000,
+            "flat": 270,
+            "coef_bp": 39000,
             "scaling": "spell_power"
           }
         }
@@ -198,7 +198,7 @@
         "resource": "mana",
         "percent_bp": 1000
       },
-      "cast_ticks": 15,
+      "cast_ticks": 10,
       "targeting": {
         "single": {
           "side": "allies"
@@ -207,8 +207,8 @@
       "effects": [
         {
           "heal": {
-            "flat": 50,
-            "coef_bp": 7000,
+            "flat": 150,
+            "coef_bp": 21000,
             "scaling": "spell_power"
           }
         }
@@ -277,8 +277,8 @@
           "damage": {
             "school": "holy",
             "kind": "spell",
-            "flat": 12,
-            "coef_bp": 44000,
+            "flat": 19,
+            "coef_bp": 70400,
             "scaling": "spell_power"
           }
         }
@@ -344,7 +344,7 @@
           "damage": {
             "school": "shadow",
             "kind": "spell",
-            "coef_bp": 58000,
+            "coef_bp": 92800,
             "scaling": "spell_power"
           }
         }

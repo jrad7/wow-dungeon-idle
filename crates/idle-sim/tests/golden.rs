@@ -32,13 +32,13 @@ fn content() -> Arc<ContentDb> {
 const GOLDENS: &[(&str, &str)] = &[
     ("rfc_seed1", include_str!("golden/rfc_seed1.json")),
     ("rfc_seed6", include_str!("golden/rfc_seed6.json")),
-    ("rfc_seed729", include_str!("golden/rfc_seed729.json")),
+    ("rfc_seed5", include_str!("golden/rfc_seed5.json")),
     // RFC clear, then WC.
-    ("wc_seed1", include_str!("golden/wc_seed1.json")),
-    ("wc_seed22", include_str!("golden/wc_seed22.json")),
+    ("wc_seed3", include_str!("golden/wc_seed3.json")),
+    ("wc_seed6", include_str!("golden/wc_seed6.json")),
     // RFC and WC clears, then DM.
-    ("dm_seed4", include_str!("golden/dm_seed4.json")),
-    ("dm_seed1", include_str!("golden/dm_seed1.json")),
+    ("dm_seed9", include_str!("golden/dm_seed9.json")),
+    ("dm_seed7", include_str!("golden/dm_seed7.json")),
     // An RFC clear, then one hour offline (ten more clears, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -52,7 +52,8 @@ const GOLDENS: &[(&str, &str)] = &[
         include_str!("golden/rfc_invite_seed1.json"),
     ),
     // Auto-pick off; the game pauses at the first boon pick for the rest of
-    // the 1000 ticks.
+    // the 1500 ticks (1200 until task 5.2.4, whose slower first fights put
+    // the pick later).
     (
         "rfc_pause_seed1",
         include_str!("golden/rfc_pause_seed1.json"),
@@ -67,11 +68,11 @@ const GOLDENS: &[(&str, &str)] = &[
 const OUTCOMES: &[(&str, &str)] = &[
     ("rfc_seed1", "cleared"),
     ("rfc_seed6", "cleared"),
-    ("rfc_seed729", "wiped"),
-    ("wc_seed1", "cleared"),
-    ("wc_seed22", "wiped"),
-    ("dm_seed4", "cleared"),
-    ("dm_seed1", "wiped"),
+    ("rfc_seed5", "wiped"),
+    ("wc_seed3", "cleared"),
+    ("wc_seed6", "wiped"),
+    ("dm_seed9", "cleared"),
+    ("dm_seed7", "wiped"),
     ("rfc_offline_seed6", "cleared"),
     ("rfc_invite_seed1", "cleared"),
     ("rfc_pause_seed1", "none"),
@@ -177,7 +178,7 @@ fn a_golden_that_exercises_nothing_is_caught() {
         serde_json::from_str(text).unwrap()
     };
     let hash = replay::content_hash(&content);
-    if script("rfc_seed729").content_hash != hash
+    if script("rfc_seed5").content_hash != hash
         || script("hub_seed1").content_hash != hash
         || script("rfc_offline_seed6").content_hash != hash
     {
@@ -185,7 +186,7 @@ fn a_golden_that_exercises_nothing_is_caught() {
         return;
     }
     // RFC wipe, then a StartRun into the still-locked WC.
-    let mut wc = script("rfc_seed729");
+    let mut wc = script("rfc_seed5");
     let end = wc.ticks;
     wc.commands
         .push((idle_sim::Tick(end), idle_sim::Command::AcknowledgeSummary));

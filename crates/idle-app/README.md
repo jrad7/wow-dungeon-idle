@@ -546,14 +546,14 @@ back row, from the swirl to the fight's end: no v1 pack has more than 3 creature
 
 **`--script check`** (`scripts/check.json`) makes a hero, sets 4x, and runs Ragefire Chasm, Wailing
 Caverns and the Deadmines in turn, answering every choice with its first option, on real time. Each
-dungeon unlocks the next, so seed 1 is one where all three clear; `tests/check.rs` runs it on the stub,
+dungeon unlocks the next, so seed 19 is one where the first two clear (seed 1 wipes in Wailing Caverns since task 5.2.4); `tests/check.rs` runs it on the stub,
 fast-forwarded, and holds it to three summaries.
 
 **`--script whole`** (`scripts/whole.json`, task 4.9.3) is the whole game once: a hero made on screen, a
 run of each v1 dungeon at 4x, `Save here` on Slot 1 and that slot's `Load` from the menu, the game's
 Export copied and imported from the menu into Slot 2 with *Save to Slot 2 and play*, and 8 h away from
-the hub into the offline report and on. Seed 4 clears all three (seed 1 wipes in the Deadmines, and seed 2
-did until task 5.2.3's kits). It
+the hub into the offline report and on. Seed 5 clears all three (seed 1 wipes in the Deadmines, seed 2
+did until task 5.2.3's kits, and seed 4 wipes in Ragefire Chasm since task 5.2.4's creature scales). It
 is written for real time, as a `--check` on wenilla natively or in a page; `just smoke` runs it on the
 stub with `--ticks-per-frame 50`, and `tests/whole.rs` holds it to three clears. Steps it adds:
 `{ "press_save": "export_game" | { "save_to": N } | { "load": N } | "load_auto" }` presses a save

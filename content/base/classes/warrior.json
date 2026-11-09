@@ -292,10 +292,11 @@
           "kit": [
             "ability:warrior.battle_shout",
             "ability:warrior.sunder_armor",
+            "ability:warrior.defensive_stance",
             "ability:warrior.taunt",
+            "ability:warrior.thunder_clap",
             "ability:warrior.shield_block",
-            "ability:warrior.revenge",
-            "ability:warrior.last_stand"
+            "ability:warrior.revenge"
           ],
           "gambits": "gambit:warrior.protection.default",
           "stat_weights": {

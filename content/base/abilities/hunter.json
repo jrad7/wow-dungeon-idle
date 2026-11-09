@@ -16,7 +16,7 @@
           "damage": {
             "school": "physical",
             "kind": "ranged",
-            "coef_bp": 10000,
+            "coef_bp": 8800,
             "scaling": "attack_power"
           }
         }
@@ -104,7 +104,7 @@
           "damage": {
             "school": "arcane",
             "kind": "ranged",
-            "coef_bp": 6000,
+            "coef_bp": 5280,
             "scaling": "attack_power"
           }
         },
@@ -112,7 +112,7 @@
           "damage": {
             "school": "arcane",
             "kind": "spell",
-            "coef_bp": 5000,
+            "coef_bp": 4400,
             "scaling": "spell_power"
           }
         }
@@ -179,7 +179,7 @@
           "damage": {
             "school": "physical",
             "kind": "ranged",
-            "coef_bp": 4000,
+            "coef_bp": 3520,
             "scaling": "attack_power"
           }
         }
@@ -215,7 +215,7 @@
           "damage": {
             "school": "physical",
             "kind": "ranged",
-            "coef_bp": 18000,
+            "coef_bp": 15840,
             "scaling": "attack_power"
           }
         }

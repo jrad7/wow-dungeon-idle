@@ -39,7 +39,7 @@
         "resource": "mana",
         "percent_bp": 1200
       },
-      "cast_ticks": 25,
+      "cast_ticks": 15,
       "targeting": {
         "single": {
           "side": "allies"
@@ -48,8 +48,8 @@
       "effects": [
         {
           "heal": {
-            "flat": 60,
-            "coef_bp": 11000,
+            "flat": 180,
+            "coef_bp": 33000,
             "scaling": "spell_power"
           }
         }
@@ -102,7 +102,7 @@
         "resource": "mana",
         "percent_bp": 800
       },
-      "cast_ticks": 15,
+      "cast_ticks": 10,
       "targeting": {
         "single": {
           "side": "allies"
@@ -111,8 +111,8 @@
       "effects": [
         {
           "heal": {
-            "flat": 35,
-            "coef_bp": 6000,
+            "flat": 105,
+            "coef_bp": 18000,
             "scaling": "spell_power"
           }
         }
@@ -135,7 +135,7 @@
         "resource": "mana",
         "percent_bp": 1400
       },
-      "cast_ticks": 25,
+      "cast_ticks": 15,
       "targeting": {
         "side": {
           "side": "allies",
@@ -145,8 +145,8 @@
       "effects": [
         {
           "heal": {
-            "flat": 40,
-            "coef_bp": 7000,
+            "flat": 120,
+            "coef_bp": 21000,
             "scaling": "spell_power"
           }
         }
@@ -237,7 +237,7 @@
           "damage": {
             "school": "nature",
             "kind": "spell",
-            "coef_bp": 9000,
+            "coef_bp": 12060,
             "scaling": "spell_power"
           }
         }
@@ -271,8 +271,8 @@
           "damage": {
             "school": "nature",
             "kind": "spell",
-            "flat": 20,
-            "coef_bp": 5000,
+            "flat": 27,
+            "coef_bp": 6700,
             "scaling": "spell_power"
           }
         }
@@ -307,7 +307,7 @@
           "damage": {
             "school": "physical",
             "kind": "melee",
-            "coef_bp": 8000,
+            "coef_bp": 10720,
             "scaling": "attack_power"
           }
         },
@@ -315,7 +315,7 @@
           "damage": {
             "school": "physical",
             "kind": "melee",
-            "coef_bp": 8000,
+            "coef_bp": 10720,
             "scaling": "attack_power"
           }
         },
@@ -353,7 +353,7 @@
           "damage": {
             "school": "fire",
             "kind": "spell",
-            "coef_bp": 3000,
+            "coef_bp": 4020,
             "scaling": "spell_power"
           }
         },

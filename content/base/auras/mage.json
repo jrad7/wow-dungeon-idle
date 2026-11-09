@@ -43,7 +43,7 @@
             "damage": {
               "school": "fire",
               "kind": "spell",
-              "coef_bp": 500,
+              "coef_bp": 590,
               "scaling": "spell_power",
               "crit_bonus_bp": -100000
             }

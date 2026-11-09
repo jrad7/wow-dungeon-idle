@@ -1441,7 +1441,8 @@ fn a_history_record_keeps_ids_content_lacks() {
 // unlocked (and can start a run with it), with no `ModifierUnlocked`.
 #[test]
 fn a_content_update_unlock_on_a_cleared_dungeon_applies_on_load() {
-    let game = populated(64, 3);
+    // Seed 65: its first RFC run clears (64's wipes since task 5.2.4's creature scales).
+    let game = populated(65, 3);
     let rfc = DungeonId::new(RFC).unwrap();
     let venomous = idle_content::id::ModifierId::new("modifier:venomous").unwrap();
     assert!(game.state.progress.cleared.contains_key(&rfc));

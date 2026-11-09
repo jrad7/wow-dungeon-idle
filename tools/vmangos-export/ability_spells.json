@@ -160,6 +160,7 @@
     "ability:warrior.battle_shout": { "spell": 6673 },
     "ability:warrior.bloodrage": { "spell": 2687 },
     "ability:warrior.cleave": { "spell": 845 },
+    "ability:warrior.defensive_stance": { "spell": 71 },
     "ability:warrior.execute": { "spell": 5308 },
     "ability:warrior.heroic_strike": { "spell": 78 },
     "ability:warrior.last_stand": { "spell": 12976, "notes": "12975 is the talent's button, with no visual; 12976 is the buff it casts." },
@@ -168,6 +169,7 @@
     "ability:warrior.shield_block": { "spell": 2565 },
     "ability:warrior.strike": { "spell": 6603, "notes": "The auto attack: the client plays no spell for a white hit." },
     "ability:warrior.sunder_armor": { "spell": 7386 },
-    "ability:warrior.taunt": { "spell": 355 }
+    "ability:warrior.taunt": { "spell": 355 },
+    "ability:warrior.thunder_clap": { "spell": 6343 }
   }
 }

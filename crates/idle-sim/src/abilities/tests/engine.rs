@@ -205,7 +205,8 @@ fn periodic_scales_with_stacks() {
 }
 
 // [COMBAT-050] Spec 04 §3.7: a DoT's periodic damage is its source's, so the
-// threat lands on the source's row (the tank's role multiplier included).
+// threat lands on the source's row (the tank's role multiplier, 30000 since
+// task 5.2.4, included).
 #[test]
 fn periodic_damage_threat_goes_to_the_source() {
     let mut w = world();
@@ -222,7 +223,7 @@ fn periodic_damage_threat_goes_to_the_source() {
     assert!(dealt > 0);
     assert_eq!(
         w.combat.threat.get(UnitId(2), UnitId(0)),
-        dealt * 13000 / 10000
+        dealt * 30000 / 10000
     );
     assert_eq!(w.combat.threat.row(UnitId(2)).count(), 1);
 }
@@ -833,11 +834,11 @@ fn shield_size_is_a_snapshot_a_refresh_retakes() {
     w.um(1).stats.spell_power = 100;
     w.um(2).stats.spell_power = 1000;
     w.give_from(2, pws, 1);
-    assert_eq!(w.has(2, pws).unwrap().absorb_left, 70);
+    assert_eq!(w.has(2, pws).unwrap().absorb_left, 210); // 120 + 90% of 100 (task 5.2.4)
     w.um(1).stats.spell_power = 500;
-    assert_eq!(w.has(2, pws).unwrap().absorb_left, 70);
+    assert_eq!(w.has(2, pws).unwrap().absorb_left, 210); // 120 + 90% of 100 (task 5.2.4)
     w.give_from(2, pws, 1);
-    assert_eq!(w.has(2, pws).unwrap().absorb_left, 40 + 150);
+    assert_eq!(w.has(2, pws).unwrap().absorb_left, 120 + 450);
     w.give(2, pws);
-    assert_eq!(w.has(2, pws).unwrap().absorb_left, 40 + 300);
+    assert_eq!(w.has(2, pws).unwrap().absorb_left, 120 + 900);
 }

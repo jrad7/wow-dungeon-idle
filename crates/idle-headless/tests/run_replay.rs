@@ -89,7 +89,8 @@ fn run_options_write_scripts_that_replay_identically() {
     ];
     for (name, flags) in cases {
         let script = tmp(&format!("run_opts_{name}.json"));
-        let mut args = vec!["run", "--seed", "4", "--quiet", "--script"];
+        // Seed 3 clears RFC, so "two" can start WC (seeds 4 and 5 wipe in RFC since task 5.2.4).
+        let mut args = vec!["run", "--seed", "3", "--quiet", "--script"];
         args.push(script.to_str().unwrap());
         args.extend_from_slice(flags);
         let out = cli(&args);
@@ -123,7 +124,7 @@ fn run_options_write_scripts_that_replay_identically() {
 // expectation exits 1, other content is reported stale (exit 0, not run).
 #[test]
 fn replay_reports_golden_status() {
-    let golden = root().join("crates/idle-sim/tests/golden/rfc_seed729.json");
+    let golden = root().join("crates/idle-sim/tests/golden/rfc_seed5.json");
     let out = cli(&["replay", golden.to_str().unwrap()]);
     assert_eq!(out.status.code(), Some(0));
     assert_eq!(last_json(&out)["golden"], "match");
@@ -212,7 +213,7 @@ fn snapshot_at_prints_the_fight_in_progress() {
 // script never reached (spec 03 change log 1.9.1 reading (1)).
 #[test]
 fn replay_reports_rejected_and_unapplied_commands() {
-    let golden = root().join("crates/idle-sim/tests/golden/rfc_seed729.json");
+    let golden = root().join("crates/idle-sim/tests/golden/rfc_seed5.json");
     let mut value: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&golden).unwrap()).unwrap();
     let out = cli(&["replay", golden.to_str().unwrap()]);

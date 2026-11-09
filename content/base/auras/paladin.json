@@ -73,7 +73,8 @@
               "kind": "spell",
               "coef_bp": 1000,
               "scaling": "spell_power",
-              "crit_bonus_bp": -100000
+              "crit_bonus_bp": -100000,
+              "threat_bp": 25000
             }
           }
         ]

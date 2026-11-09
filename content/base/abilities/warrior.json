@@ -16,7 +16,7 @@
           "damage": {
             "school": "physical",
             "kind": "melee",
-            "coef_bp": 10000,
+            "coef_bp": 14500,
             "scaling": "attack_power"
           }
         }
@@ -100,6 +100,29 @@
       }
     },
     {
+      "id": "ability:warrior.defensive_stance",
+      "name": "Defensive Stance",
+      "icon": "Ability_Warrior_DefensiveStance",
+      "school": "physical",
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:warrior.defensive_stance",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 10,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 44
+      }
+    },
+    {
       "id": "ability:warrior.taunt",
       "name": "Taunt",
       "icon": "Spell_Nature_Reincarnation",
@@ -120,6 +143,39 @@
       "visual": {
         "anim": "battle_roar",
         "spell_visual": 34
+      }
+    },
+    {
+      "id": "ability:warrior.thunder_clap",
+      "name": "Thunder Clap",
+      "icon": "Spell_Nature_ThunderClap",
+      "school": "physical",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "side": {
+          "side": "enemies",
+          "max": 4
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 3000,
+            "scaling": "attack_power",
+            "threat_bp": 25000
+          }
+        }
+      ],
+      "unlock_level": 6,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 145
       }
     },
     {
@@ -226,8 +282,8 @@
           "damage": {
             "school": "physical",
             "kind": "melee",
-            "flat": 11,
-            "coef_bp": 9000,
+            "flat": 26,
+            "coef_bp": 20880,
             "scaling": "attack_power",
             "threat_bp": 12000
           }
@@ -319,7 +375,7 @@
           "damage": {
             "school": "physical",
             "kind": "melee",
-            "coef_bp": 7000,
+            "coef_bp": 16240,
             "scaling": "attack_power"
           }
         }
@@ -353,7 +409,7 @@
           "damage": {
             "school": "physical",
             "kind": "melee",
-            "coef_bp": 25000,
+            "coef_bp": 58000,
             "scaling": "attack_power"
           }
         }

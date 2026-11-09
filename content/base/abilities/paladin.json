@@ -81,7 +81,7 @@
             "kind": "melee",
             "coef_bp": 8000,
             "scaling": "attack_power",
-            "threat_bp": 15000
+            "threat_bp": 20000
           }
         }
       ],
@@ -164,9 +164,10 @@
           "damage": {
             "school": "holy",
             "kind": "spell",
-            "coef_bp": 2000,
+            "coef_bp": 4000,
             "scaling": "spell_power",
-            "crit_bonus_bp": -100000
+            "crit_bonus_bp": -100000,
+            "threat_bp": 30000
           }
         }
       ],
@@ -278,7 +279,7 @@
         "resource": "mana",
         "percent_bp": 700
       },
-      "cast_ticks": 15,
+      "cast_ticks": 10,
       "targeting": {
         "single": {
           "side": "allies"
@@ -287,8 +288,8 @@
       "effects": [
         {
           "heal": {
-            "flat": 30,
-            "coef_bp": 5000,
+            "flat": 90,
+            "coef_bp": 15000,
             "scaling": "spell_power"
           }
         }
@@ -311,7 +312,7 @@
         "resource": "mana",
         "percent_bp": 1400
       },
-      "cast_ticks": 25,
+      "cast_ticks": 15,
       "targeting": {
         "single": {
           "side": "allies"
@@ -320,8 +321,8 @@
       "effects": [
         {
           "heal": {
-            "flat": 80,
-            "coef_bp": 12000,
+            "flat": 240,
+            "coef_bp": 36000,
             "scaling": "spell_power"
           }
         }
@@ -439,7 +440,7 @@
           "damage": {
             "school": "holy",
             "kind": "spell",
-            "coef_bp": 10000,
+            "coef_bp": 8800,
             "scaling": "attack_power"
           }
         }
@@ -495,7 +496,7 @@
           "damage": {
             "school": "holy",
             "kind": "melee",
-            "coef_bp": 7000,
+            "coef_bp": 6160,
             "scaling": "attack_power"
           }
         }
@@ -529,7 +530,7 @@
           "damage": {
             "school": "physical",
             "kind": "melee",
-            "coef_bp": 11000,
+            "coef_bp": 9680,
             "scaling": "attack_power"
           }
         }
@@ -563,7 +564,7 @@
           "damage": {
             "school": "holy",
             "kind": "spell",
-            "coef_bp": 15000,
+            "coef_bp": 13200,
             "scaling": "spell_power"
           }
         }
@@ -597,7 +598,7 @@
           "damage": {
             "school": "holy",
             "kind": "spell",
-            "coef_bp": 20000,
+            "coef_bp": 17600,
             "scaling": "attack_power"
           }
         }

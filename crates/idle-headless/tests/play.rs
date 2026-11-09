@@ -121,10 +121,10 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
         // are answered "no choice is pending"; the blank lines close a summary.
         "1\n".repeat(24)
     );
-    // Seed 3: no vendor in a run the lines answer, whose first item greys out once bought, and "1"
+    // Seed 4: no vendor in a run the lines answer, whose first item greys out once bought, and "1"
     // then answers nothing (task 5.1.2's pacing sent seed 1 to one; task 5.2.3's kits sent seed 2's
-    // away to end inside a run at one).
-    let text = play(&["--seed", "3", "--instant"], &input);
+    // away to end inside a run at one); since task 5.2.4's creature scales seed 3's RFC wipes.
+    let text = play(&["--seed", "4", "--instant"], &input);
     has(&text, "Thrall [1] founds Thrall's Company");
     has(&text, "choice: pick your hero's starting trait");
     has(&text, "== Ragefire Chasm begins");
@@ -394,9 +394,10 @@ fn dungeons_marks_locked_modifiers_and_clears() {
     input += "start rfc\n";
     input += &"1\n".repeat(40);
     input += "\ndungeons\nquit\n";
-    // Seed 2: every choice's first option is open (task 5.1.2's pacing sent seed 1 to a vendor whose
-    // first item, once bought, greys out, and "1" then answers nothing).
-    let text = play(&["--seed", "2", "--instant"], &input);
+    // Seed 4: every choice's first option is open (task 5.1.2's pacing sent seed 1 to a vendor whose
+    // first item, once bought, greys out, and "1" then answers nothing) and RFC clears (seed 2's
+    // wipes since task 5.2.4's creature scales).
+    let text = play(&["--seed", "4", "--instant"], &input);
     let (before, after) = text.split_once("== Ragefire Chasm begins").unwrap();
     has(
         before,

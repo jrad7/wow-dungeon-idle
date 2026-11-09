@@ -21,6 +21,21 @@
       ]
     },
     {
+      "id": "aura:warrior.defensive_stance",
+      "name": "Defensive Stance",
+      "icon": "Ability_Warrior_DefensiveStance",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -4000
+          }
+        }
+      ],
+      "notes": "Protection's stance, as Bear Form is Feral's: Protection and Fury share the warrior base-stat table, so the stance gives the tank its edge in damage taken (task 5.2.4). Threat stays role_threat_bp's."
+    },
+    {
       "id": "aura:warrior.sunder_armor",
       "name": "Sunder Armor",
       "icon": "Ability_Warrior_Sunder",
@@ -87,7 +102,7 @@
             "damage": {
               "school": "physical",
               "kind": "melee",
-              "coef_bp": 2000,
+              "coef_bp": 4640,
               "scaling": "attack_power",
               "crit_bonus_bp": -100000
             }

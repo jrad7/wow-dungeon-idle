@@ -51,7 +51,7 @@
             "damage": {
               "school": "nature",
               "kind": "ranged",
-              "coef_bp": 2000,
+              "coef_bp": 1760,
               "scaling": "attack_power",
               "crit_bonus_bp": -100000
             }

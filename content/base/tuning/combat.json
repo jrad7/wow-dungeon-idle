@@ -21,7 +21,7 @@
       "armor_k_base": 400,
       "armor_k_per_level": 85,
       "role_threat_bp": {
-        "tank": 13000,
+        "tank": 30000,
         "healer": 10000,
         "dps": 10000
       },

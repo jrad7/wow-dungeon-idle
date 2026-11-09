@@ -104,8 +104,8 @@
         "effects": [
           {
             "heal": {
-              "flat": 12,
-              "coef_bp": 2000,
+              "flat": 36,
+              "coef_bp": 6000,
               "scaling": "spell_power",
               "crit_bonus_bp": -100000
             }
@@ -130,8 +130,8 @@
         "effects": [
           {
             "heal": {
-              "flat": 8,
-              "coef_bp": 1000,
+              "flat": 24,
+              "coef_bp": 3000,
               "scaling": "spell_power",
               "crit_bonus_bp": -100000
             }
@@ -158,7 +158,7 @@
             "damage": {
               "school": "arcane",
               "kind": "spell",
-              "coef_bp": 3600,
+              "coef_bp": 5760,
               "scaling": "spell_power",
               "crit_bonus_bp": -100000
             }
@@ -192,7 +192,7 @@
             "damage": {
               "school": "nature",
               "kind": "spell",
-              "coef_bp": 3000,
+              "coef_bp": 4800,
               "scaling": "spell_power",
               "crit_bonus_bp": -100000
             }
