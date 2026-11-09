@@ -1,6 +1,6 @@
 //! `simulate`, `balance-check`, `balance-diff`, `balance-verify` (spec 12
 //! §3.5–§3.6, §8). Tags: TEST-040, TEST-041, TEST-042, TEST-043,
-//! TEST-051, TEST-052, TEST-053.
+//! TEST-051, TEST-052, TEST-053, V1-009.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -310,6 +310,222 @@ fn balance_check_passes_warns_and_misses() {
     assert!(text.contains("skip    target:offline"), "{text}");
     assert!(text.contains("3 pass, 1 warn, 2 missing, 1 skip"), "{text}");
     assert_eq!(run(true).status.code(), Some(1));
+}
+
+// [TEST-051] ADR-0048 D3 (task 5.2.1): a duration row names one preset, so a
+// faster geared report of the same dungeon is not held to it, and a dungeon
+// whose row names a preset with no report is `missing`, not passed.
+#[test]
+fn balance_check_scopes_a_duration_row_to_its_preset() {
+    let dir = tmp("check-scoped");
+    let _ = std::fs::remove_dir_all(&dir);
+    let report = |preset: &str, p50: u64, trash: u64| {
+        format!(
+            r#"{{ "generated": "2026-02-01T00:00:00Z", "dungeon": "{RFC}", "party_spec": "party_spec:{preset}",
+                 "runs": 10, "clear_rate_bp": 6500, "run_ticks": {{ "p50": {p50} }},
+                 "fight_ticks": {{ "trash": {{ "p50": {trash} }} }} }}"#
+        )
+    };
+    write(
+        &dir.join("reports/fresh.json"),
+        &report("fresh_min_level", 5000, 180),
+    );
+    // Far under the band: would warn if the row applied to every preset.
+    write(
+        &dir.join("reports/geared.json"),
+        &report("geared_bracket_max", 2000, 60),
+    );
+    write(
+        &dir.join("targets.json"),
+        &format!(
+            r#"{{ "kind": "balance_targets", "items": [
+              {{ "id": "target:rfc_run_duration", "dungeon": "{RFC}", "preset": "party_spec:fresh_min_level", "metric": "run_ticks.p50", "min": 4200, "max": 6000 }},
+              {{ "id": "target:rfc_trash_fight", "dungeon": "{RFC}", "preset": "party_spec:fresh_min_level", "metric": "fight_ticks.trash.p50", "min": 150, "max": 250 }},
+              {{ "id": "target:dm_run_duration", "dungeon": "dungeon:deadmines", "preset": "party_spec:fresh_min_level", "metric": "run_ticks.p50", "min": 4500, "max": 6000 }}
+            ] }}"#
+        ),
+    );
+    let o = cli(&[
+        "balance-check",
+        "--reports",
+        dir.join("reports").to_str().unwrap(),
+        "--targets",
+        dir.join("targets.json").to_str().unwrap(),
+        "--strict",
+    ]);
+    let text = stdout(&o);
+    assert!(
+        text.contains("pass    target:rfc_run_duration")
+            && text.contains("party_spec:fresh_min_level run_ticks.p50 = 5000"),
+        "{text}"
+    );
+    assert!(
+        text.contains("pass    target:rfc_trash_fight") && text.contains("= 180"),
+        "{text}"
+    );
+    assert!(!text.contains("geared_bracket_max"), "{text}");
+    assert!(text.contains("missing target:dm_run_duration"), "{text}");
+    assert!(text.contains("2 pass, 0 warn, 1 missing, 0 skip"), "{text}");
+    assert_eq!(o.status.code(), Some(1), "{text}");
+}
+
+/// `balance/targets.json`'s row `id` as (dungeon, preset, metric, min, max).
+fn target_row(targets: &Value, id: &str) -> (String, String, String, Value, Value) {
+    let t = targets["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["id"] == id)
+        .unwrap_or_else(|| panic!("no {id} in balance/targets.json"));
+    let s = |k: &str| t[k].as_str().unwrap_or("").to_owned();
+    (
+        s("dungeon"),
+        s("preset"),
+        s("metric"),
+        t["min"].clone(),
+        t["max"].clone(),
+    )
+}
+
+// [V1-009] [TEST-043] spec 13 §4.5/§5.5/§6.5's bands and spec 12 §3.6's table
+// (ADR-0048 D3, D5) are what `balance/targets.json` holds, and every preset a
+// row names exists in `balance/presets/`; the fresh composition presets are
+// the max-level three at `dungeon_min` with `starter` gear.
+#[test]
+fn targets_file_holds_the_v1_bands() {
+    let read = |p: &str| -> Value {
+        serde_json::from_str(&std::fs::read_to_string(root().join(p)).unwrap()).unwrap()
+    };
+    let targets = read("balance/targets.json");
+    let fresh = "party_spec:fresh_min_level";
+    let n = |v: i64| Value::from(v);
+    for (id, dungeon, metric, min, max) in [
+        ("target:rfc_fresh_clear", RFC, "clear_rate_bp", 6000, 7000),
+        (
+            "target:wc_fresh_clear",
+            "dungeon:wailing_caverns",
+            "clear_rate_bp",
+            4000,
+            5500,
+        ),
+        (
+            "target:dm_fresh_clear",
+            "dungeon:deadmines",
+            "clear_rate_bp",
+            3500,
+            5000,
+        ),
+        ("target:rfc_run_duration", RFC, "run_ticks.p50", 4200, 6000),
+        (
+            "target:wc_run_duration",
+            "dungeon:wailing_caverns",
+            "run_ticks.p50",
+            11_000,
+            14_000,
+        ),
+        (
+            "target:dm_run_duration",
+            "dungeon:deadmines",
+            "run_ticks.p50",
+            4500,
+            6000,
+        ),
+        (
+            "target:rfc_trash_fight",
+            RFC,
+            "fight_ticks.trash.p50",
+            150,
+            250,
+        ),
+        (
+            "target:wc_trash_fight",
+            "dungeon:wailing_caverns",
+            "fight_ticks.trash.p50",
+            150,
+            250,
+        ),
+        (
+            "target:dm_trash_fight",
+            "dungeon:deadmines",
+            "fight_ticks.trash.p50",
+            150,
+            250,
+        ),
+    ] {
+        assert_eq!(
+            target_row(&targets, id),
+            (
+                dungeon.to_owned(),
+                fresh.to_owned(),
+                metric.to_owned(),
+                n(min),
+                n(max)
+            ),
+            "{id}"
+        );
+    }
+    // No duration row on every preset: geared parties may be faster.
+    for t in targets["items"].as_array().unwrap() {
+        if t["metric"] == "run_ticks.p50" || t["metric"] == "fight_ticks.trash.p50" {
+            assert_eq!(t["preset"], fresh, "{t}");
+        }
+    }
+    let spread = "damage_share_bp.by_spec.dps_spread_bp";
+    for (id, preset) in [
+        ("target:dps_parity", "party_spec:standard_comp"),
+        ("target:fresh_dps_parity", "party_spec:fresh_standard_comp"),
+    ] {
+        assert_eq!(
+            target_row(&targets, id),
+            (
+                "*".to_owned(),
+                preset.to_owned(),
+                spread.to_owned(),
+                Value::Null,
+                n(1500)
+            ),
+            "{id}"
+        );
+    }
+    for (id, preset) in [
+        ("target:healer_matters", "party_spec:fresh_no_healer"),
+        ("target:tank_matters", "party_spec:fresh_no_tank"),
+    ] {
+        let t = targets["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["id"] == id)
+            .unwrap();
+        assert_eq!(t["preset"], preset, "{id}");
+        assert_eq!(t["baseline"], "party_spec:fresh_standard_comp", "{id}");
+        assert_eq!(t["min"], 2000, "{id}");
+    }
+    // Every named preset exists, and the fresh twins differ from the
+    // max-level three only in level and gear.
+    let mut presets = std::collections::BTreeMap::new();
+    for e in std::fs::read_dir(root().join("balance/presets")).unwrap() {
+        let path = e.unwrap().path();
+        let file: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        for p in file["items"].as_array().unwrap() {
+            presets.insert(p["id"].as_str().unwrap().to_owned(), p.clone());
+        }
+    }
+    for t in targets["items"].as_array().unwrap() {
+        for k in ["preset", "baseline"] {
+            if let Some(p) = t[k].as_str().filter(|p| *p != "*") {
+                assert!(presets.contains_key(p), "{}: no preset {p}", t["id"]);
+            }
+        }
+    }
+    for name in ["standard_comp", "no_healer", "no_tank"] {
+        let max = &presets[&format!("party_spec:{name}")];
+        let twin = &presets[&format!("party_spec:fresh_{name}")];
+        assert_eq!(twin["level"], "dungeon_min", "{name}");
+        assert_eq!(twin["gear"], "starter", "{name}");
+        assert_eq!(twin["composition"], max["composition"], "{name}");
+        assert_eq!(twin["faction"], max["faction"], "{name}");
+    }
 }
 
 // [TEST-052] [TEST-053] a report re-runs to the same numbers; a doctored
@@ -783,7 +999,9 @@ fn balance_check_does_not_pair_reports_across_a_preset_edit() {
     );
 }
 
-// [TEST-043] the composition presets resolve and fix all five specs.
+// [TEST-043] the composition presets resolve and fix all five specs: the
+// max-level three and, from ADR-0048 D5 (task 5.2.1), their fresh twins at
+// the dungeon's lowest level with starter gear.
 #[test]
 fn composition_presets_run() {
     let fixed = [
@@ -799,6 +1017,17 @@ fn composition_presets_run() {
         ),
         ("no_healer", "spec:warrior.protection", "spec:priest.shadow"),
         ("no_tank", "spec:warrior.fury", "spec:priest.holy"),
+        (
+            "fresh_standard_comp",
+            "spec:warrior.protection",
+            "spec:priest.holy",
+        ),
+        (
+            "fresh_no_healer",
+            "spec:warrior.protection",
+            "spec:priest.shadow",
+        ),
+        ("fresh_no_tank", "spec:warrior.fury", "spec:priest.holy"),
     ] {
         let out = tmp(&format!("{preset}.json"));
         let o = cli(&[

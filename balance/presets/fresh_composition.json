@@ -1,0 +1,26 @@
+{
+  "kind": "party_spec",
+  "items": [
+    {
+      "id": "party_spec:fresh_standard_comp",
+      "level": "dungeon_min",
+      "gear": "starter",
+      "faction": "alliance",
+      "composition": ["spec:warrior.protection", "spec:priest.holy", "spec:mage.fire", "spec:rogue.combat", "spec:hunter.marksmanship"]
+    },
+    {
+      "id": "party_spec:fresh_no_healer",
+      "level": "dungeon_min",
+      "gear": "starter",
+      "faction": "alliance",
+      "composition": ["spec:warrior.protection", "spec:priest.shadow", "spec:mage.fire", "spec:rogue.combat", "spec:hunter.marksmanship"]
+    },
+    {
+      "id": "party_spec:fresh_no_tank",
+      "level": "dungeon_min",
+      "gear": "starter",
+      "faction": "alliance",
+      "composition": ["spec:warrior.fury", "spec:priest.holy", "spec:mage.fire", "spec:rogue.combat", "spec:hunter.marksmanship"]
+    }
+  ]
+}
