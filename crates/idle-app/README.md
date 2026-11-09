@@ -552,7 +552,8 @@ fast-forwarded, and holds it to three summaries.
 **`--script whole`** (`scripts/whole.json`, task 4.9.3) is the whole game once: a hero made on screen, a
 run of each v1 dungeon at 4x, `Save here` on Slot 1 and that slot's `Load` from the menu, the game's
 Export copied and imported from the menu into Slot 2 with *Save to Slot 2 and play*, and 8 h away from
-the hub into the offline report and on. Seed 2 clears all three (seed 1 wipes on Rhahk'zor in it). It
+the hub into the offline report and on. Seed 4 clears all three (seed 1 wipes in the Deadmines, and seed 2
+did until task 5.2.3's kits). It
 is written for real time, as a `--check` on wenilla natively or in a page; `just smoke` runs it on the
 stub with `--ticks-per-frame 50`, and `tests/whole.rs` holds it to three clears. Steps it adds:
 `{ "press_save": "export_game" | { "save_to": N } | { "load": N } | "load_auto" }` presses a save

@@ -158,7 +158,7 @@
             "damage": {
               "school": "arcane",
               "kind": "spell",
-              "coef_bp": 1200,
+              "coef_bp": 3600,
               "scaling": "spell_power",
               "crit_bonus_bp": -100000
             }
@@ -192,7 +192,7 @@
             "damage": {
               "school": "nature",
               "kind": "spell",
-              "coef_bp": 1000,
+              "coef_bp": 3000,
               "scaling": "spell_power",
               "crit_bonus_bp": -100000
             }

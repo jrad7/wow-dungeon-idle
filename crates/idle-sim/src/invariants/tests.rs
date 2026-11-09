@@ -253,8 +253,14 @@ fn party5_rows() {
         }),
         ["INV-PARTY5"]
     );
+    // Its threat rows go too, or INV-THREAT also fires once unit 4 has
+    // acted (it has by tick 30 since task 5.2.3's kit numbers).
     assert_eq!(
-        broken(|g| combat(g).units[4].team = Team::Enemy),
+        broken(|g| {
+            let c = combat(g);
+            c.threat.drop_unit(UnitId(4));
+            c.units[4].team = Team::Enemy;
+        }),
         ["INV-PARTY5"]
     );
 }

@@ -1,9 +1,9 @@
 {
-  "generated": "2026-11-09T00:56:22Z",
+  "generated": "2026-11-09T02:23:03Z",
   "content": {
     "pack": "base",
     "version": 4,
-    "hash": "blake3:33b473f7a6202521758518fde590d8a9d00dfa653f5b9c3fbf85d34cbe190ea3"
+    "hash": "blake3:0cb3cbc30c21652343ee1e12d0453c6c618edd2ce449656fa54a132c36a19d5a"
   },
   "dungeon": "dungeon:ragefire_chasm",
   "party_spec": "party_spec:fresh_standard_comp",
@@ -18,10 +18,10 @@
   },
   "wipe_by_node": {},
   "run_ticks": {
-    "p10": 3907,
-    "p50": 4132,
-    "p90": 4376,
-    "mean": 4136.971
+    "p10": 3600,
+    "p50": 3798,
+    "p90": 4041,
+    "mean": 3813.393
   },
   "walk_ticks": {
     "p10": 2012,
@@ -31,18 +31,18 @@
   },
   "fight_ticks": {
     "trash": {
-      "p10": 94,
-      "p50": 120,
-      "p90": 161,
-      "mean": 123.546
+      "p10": 73,
+      "p50": 104,
+      "p90": 135,
+      "mean": 105.275
     },
     "boss": {
-      "p10": 75,
-      "p50": 118,
-      "p90": 158,
-      "mean": 116.664
+      "p10": 66,
+      "p50": 97,
+      "p90": 123,
+      "mean": 96.417
     },
-    "max": 225,
+    "max": 224,
     "at_cap": 0
   },
   "fights_per_run": {
@@ -61,16 +61,16 @@
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 8106,
-      "healer": 101,
-      "tank": 1792
+      "dps": 8426,
+      "healer": 84,
+      "tank": 1488
     },
     "by_spec": {
-      "spec:hunter.marksmanship": 3710,
-      "spec:mage.fire": 619,
-      "spec:priest.holy": 101,
-      "spec:rogue.combat": 3776,
-      "spec:warrior.protection": 1792
+      "spec:hunter.marksmanship": 3026,
+      "spec:mage.fire": 2365,
+      "spec:priest.holy": 84,
+      "spec:rogue.combat": 3034,
+      "spec:warrior.protection": 1488
     }
   },
   "healing_share_bp": {
@@ -80,7 +80,7 @@
   },
   "deaths_per_run": {
     "by_role": {
-      "dps": 0.26,
+      "dps": 1.322,
       "healer": 0.0,
       "tank": 0.0
     }
@@ -115,5 +115,5 @@
     }
   },
   "xp_per_run_mean": 69469.038,
-  "elapsed_wall_ms": 11918
+  "elapsed_wall_ms": 18032
 }

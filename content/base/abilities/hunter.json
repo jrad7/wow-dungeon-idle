@@ -179,7 +179,7 @@
           "damage": {
             "school": "physical",
             "kind": "ranged",
-            "coef_bp": 8000,
+            "coef_bp": 4000,
             "scaling": "attack_power"
           }
         }

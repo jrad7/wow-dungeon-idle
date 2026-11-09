@@ -39,7 +39,7 @@
         "resource": "mana",
         "percent_bp": 1000
       },
-      "cast_ticks": 25,
+      "cast_ticks": 10,
       "targeting": {
         "single": {
           "side": "enemies"
@@ -51,7 +51,7 @@
             "school": "shadow",
             "kind": "spell",
             "flat": 10,
-            "coef_bp": 12000,
+            "coef_bp": 46000,
             "scaling": "spell_power"
           }
         }
@@ -203,7 +203,7 @@
           "damage": {
             "school": "shadow",
             "kind": "spell",
-            "coef_bp": 6000,
+            "coef_bp": 18000,
             "scaling": "spell_power"
           }
         },

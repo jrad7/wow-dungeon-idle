@@ -262,20 +262,25 @@
         {
           "priority": 50,
           "condition": {
-            "aura_stacks_below": {
-              "aura": "aura:mage.fire_vulnerability",
-              "who": "target",
-              "stacks": 5
-            }
+            "all_of": [
+              "is_boss_fight",
+              {
+                "aura_stacks_below": {
+                  "aura": "aura:mage.fire_vulnerability",
+                  "who": "target",
+                  "stacks": 5
+                }
+              }
+            ]
           },
           "ability": "ability:mage.scorch",
-          "target": "highest_threat_enemy"
+          "target": "boss_enemy"
         },
         {
           "priority": 60,
           "condition": "always",
           "ability": "ability:mage.fireball",
-          "target": "highest_threat_enemy"
+          "target": "highest_hp_enemy"
         },
         {
           "priority": 90,
@@ -402,17 +407,22 @@
         },
         {
           "priority": 30,
-          "condition": "always",
+          "condition": "is_boss_fight",
           "ability": "ability:priest.devouring_plague",
           "target": "highest_threat_enemy"
         },
         {
           "priority": 40,
           "condition": {
-            "aura_missing_on": {
-              "aura": "aura:priest.shadow_word_pain",
-              "who": "target"
-            }
+            "all_of": [
+              "is_boss_fight",
+              {
+                "aura_missing_on": {
+                  "aura": "aura:priest.shadow_word_pain",
+                  "who": "target"
+                }
+              }
+            ]
           },
           "ability": "ability:priest.shadow_word_pain",
           "target": "highest_threat_enemy"
@@ -427,7 +437,7 @@
           "priority": 60,
           "condition": "always",
           "ability": "ability:priest.smite",
-          "target": "highest_threat_enemy"
+          "target": "highest_hp_enemy"
         },
         {
           "priority": 90,
@@ -1009,10 +1019,15 @@
         {
           "priority": 20,
           "condition": {
-            "aura_missing_on": {
-              "aura": "aura:druid.insect_swarm",
-              "who": "target"
-            }
+            "all_of": [
+              "is_boss_fight",
+              {
+                "aura_missing_on": {
+                  "aura": "aura:druid.insect_swarm",
+                  "who": "target"
+                }
+              }
+            ]
           },
           "ability": "ability:druid.insect_swarm",
           "target": "highest_threat_enemy"
@@ -1020,10 +1035,15 @@
         {
           "priority": 30,
           "condition": {
-            "aura_missing_on": {
-              "aura": "aura:druid.moonfire",
-              "who": "target"
-            }
+            "all_of": [
+              "is_boss_fight",
+              {
+                "aura_missing_on": {
+                  "aura": "aura:druid.moonfire",
+                  "who": "target"
+                }
+              }
+            ]
           },
           "ability": "ability:druid.moonfire",
           "target": "highest_threat_enemy"
@@ -1032,7 +1052,7 @@
           "priority": 40,
           "condition": "always",
           "ability": "ability:druid.starfire",
-          "target": "highest_threat_enemy"
+          "target": "highest_hp_enemy"
         },
         {
           "priority": 50,
@@ -1070,9 +1090,14 @@
         {
           "priority": 30,
           "condition": {
-            "enemy_count_gte": {
-              "n": 2
-            }
+            "all_of": [
+              "is_boss_fight",
+              {
+                "enemy_count_gte": {
+                  "n": 2
+                }
+              }
+            ]
           },
           "ability": "ability:rogue.blade_flurry",
           "target": "self"
@@ -1080,10 +1105,15 @@
         {
           "priority": 40,
           "condition": {
-            "aura_missing_on": {
-              "aura": "aura:rogue.slice_and_dice",
-              "who": "self"
-            }
+            "all_of": [
+              "is_boss_fight",
+              {
+                "aura_missing_on": {
+                  "aura": "aura:rogue.slice_and_dice",
+                  "who": "self"
+                }
+              }
+            ]
           },
           "ability": "ability:rogue.slice_and_dice",
           "target": "self"
@@ -1095,7 +1125,7 @@
               "aura_stacks_below": {
                 "aura": "aura:rogue.combo_point",
                 "who": "self",
-                "stacks": 5
+                "stacks": 3
               }
             }
           },
@@ -1228,10 +1258,15 @@
         {
           "priority": 20,
           "condition": {
-            "aura_missing_on": {
-              "aura": "aura:warlock.corruption",
-              "who": "target"
-            }
+            "all_of": [
+              "is_boss_fight",
+              {
+                "aura_missing_on": {
+                  "aura": "aura:warlock.corruption",
+                  "who": "target"
+                }
+              }
+            ]
           },
           "ability": "ability:warlock.corruption",
           "target": "highest_threat_enemy"
@@ -1256,15 +1291,10 @@
           "priority": 40,
           "condition": {
             "all_of": [
+              "is_boss_fight",
               {
                 "aura_missing_on": {
                   "aura": "aura:warlock.curse_of_agony",
-                  "who": "target"
-                }
-              },
-              {
-                "aura_missing_on": {
-                  "aura": "aura:warlock.curse_of_weakness",
                   "who": "target"
                 }
               }
@@ -1287,7 +1317,7 @@
           "priority": 60,
           "condition": "always",
           "ability": "ability:warlock.shadow_bolt",
-          "target": "highest_threat_enemy"
+          "target": "highest_hp_enemy"
         },
         {
           "priority": 90,

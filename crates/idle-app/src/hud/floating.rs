@@ -771,7 +771,8 @@ mod tests {
                 watch.problems.first()
             );
             assert_eq!(watch.pools, vec![FLOAT_POOL], "the pool never changes size");
-            assert!(watch.texts > 500, "{} texts", watch.texts);
+            // 439 on task 5.2.3's kits (fewer, bigger hits per run); 500+ before.
+            assert!(watch.texts > 400, "{} texts", watch.texts);
             assert!(watch.anchored > 0, "heads were read");
             assert!(cutins > 0, "a run at 2× has a cut-in");
         }

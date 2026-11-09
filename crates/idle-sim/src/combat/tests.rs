@@ -483,13 +483,14 @@ fn trait_gambits_merge_by_priority_then_insertion() {
 // Spec 04 §3.8 (review of 1.4.1): a capped side ability given one target
 // keeps it, then fills up to `max` from the rest of the side in id order.
 // The cleaver picks the warrior (highest armor, slot 2) and Cleave (max 2)
-// must hit it, not just the two lowest ids.
+// must hit it, not just the two lowest ids. Two healers beside it, so the
+// warrior keeps the threat (since task 5.2.3 a level-1 Fire Mage takes it).
 #[test]
 fn capped_side_ability_keeps_its_picked_target() {
     let mut w = World::new(7);
     let db = w.db.clone();
     let party = [
-        member(&db, "spec:mage.fire", 1, &[]),
+        member(&db, "spec:priest.holy", 1, &[]),
         member(&db, "spec:priest.holy", 1, &[]),
         warrior(&db, &[]),
     ];
@@ -2732,6 +2733,11 @@ mod gambit_tests {
         );
         set_hp_bp(&mut w, 0, 1000);
         um(&mut w, 3).atb = w.db.tuning().combat.atb_full;
+        // Empty bars: no hero acts within the 15-tick cast, so the caster
+        // (100 HP) lives to finish it (task 5.2.3's mage wand would kill it).
+        for id in 0..3 {
+            um(&mut w, id).atb = 0;
+        }
         let mut started = false;
         for _ in 0..30 {
             w.run_to(w.now.0 + 1);

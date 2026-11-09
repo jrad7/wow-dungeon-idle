@@ -1,146 +1,144 @@
 {
-  "generated": "2026-11-09T00:17:10Z",
+  "generated": "2026-11-09T02:17:42Z",
   "content": {
     "pack": "base",
     "version": 4,
-    "hash": "blake3:33b473f7a6202521758518fde590d8a9d00dfa653f5b9c3fbf85d34cbe190ea3"
+    "hash": "blake3:0cb3cbc30c21652343ee1e12d0453c6c618edd2ce449656fa54a132c36a19d5a"
   },
   "dungeon": "dungeon:deadmines",
   "party_spec": "party_spec:fresh_min_level",
   "party_spec_hash": "blake3:bb686de191040de9af8b307b8aa46924d5891a36c470ecab29a4ec601c4c1e12",
   "runs": 10000,
   "seed_base": 1,
-  "clear_rate_bp": 5606,
+  "clear_rate_bp": 6729,
   "outcomes": {
     "abandoned": 0,
-    "cleared": 5606,
-    "wiped": 4394
+    "cleared": 6729,
+    "wiped": 3271
   },
   "wipe_by_node": {
-    "pack:dm.engineers": 23,
-    "pack:dm.gilnid": 110,
-    "pack:dm.greenskin": 674,
+    "pack:dm.engineers": 11,
+    "pack:dm.gilnid": 50,
+    "pack:dm.greenskin": 692,
     "pack:dm.mixed_foundry": 3,
-    "pack:dm.mr_smite": 1581,
-    "pack:dm.pirates": 279,
-    "pack:dm.rhahkzor": 1098,
+    "pack:dm.mr_smite": 1411,
+    "pack:dm.pirates": 153,
+    "pack:dm.rhahkzor": 243,
     "pack:dm.shipbuilders": 1,
-    "pack:dm.sneeds_shredder": 133,
-    "pack:dm.squallshapers": 6,
-    "pack:dm.taskmaster_crew": 1,
-    "pack:dm.vancleef": 446,
-    "pack:dm.watchman_evoker": 1,
-    "pack:dm.wizard_guard": 38
+    "pack:dm.sneeds_shredder": 88,
+    "pack:dm.squallshapers": 5,
+    "pack:dm.vancleef": 588,
+    "pack:dm.wizard_guard": 26
   },
   "run_ticks": {
-    "p10": 1212,
-    "p50": 5129,
-    "p90": 6684,
-    "mean": 4883.134
+    "p10": 3799,
+    "p50": 5002,
+    "p90": 6263,
+    "mean": 4984.662
   },
   "walk_ticks": {
-    "p10": 284,
+    "p10": 1353,
     "p50": 2201,
     "p90": 2201,
-    "mean": 1725.931
+    "mean": 1928.088
   },
   "fight_ticks": {
     "trash": {
-      "p10": 93,
-      "p50": 165,
-      "p90": 300,
-      "mean": 183.568
+      "p10": 84,
+      "p50": 143,
+      "p90": 225,
+      "mean": 152.668
     },
     "boss": {
-      "p10": 105,
-      "p50": 267,
-      "p90": 538,
-      "mean": 301.539
+      "p10": 103,
+      "p50": 247,
+      "p90": 433,
+      "mean": 264.537
     },
     "max": 12000,
-    "at_cap": 2
+    "at_cap": 3
   },
   "fights_per_run": {
     "trash": {
-      "p10": 0,
-      "p50": 8,
-      "p90": 9,
-      "mean": 6.729
+      "p10": 5,
+      "p50": 9,
+      "p90": 10,
+      "mean": 7.665
     },
     "boss": {
-      "p10": 1,
+      "p10": 5,
       "p50": 8,
       "p90": 8,
-      "mean": 6.331
+      "mean": 7.074
     }
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 4979,
-      "healer": 1069,
-      "tank": 3950
+      "dps": 5767,
+      "healer": 884,
+      "tank": 3348
     },
     "by_spec": {
-      "spec:druid.balance": 100,
-      "spec:druid.feral": 1489,
-      "spec:druid.restoration": 538,
-      "spec:hunter.marksmanship": 1164,
-      "spec:mage.fire": 191,
-      "spec:priest.holy": 40,
-      "spec:priest.shadow": 108,
-      "spec:rogue.combat": 1430,
-      "spec:shaman.enhancement": 898,
-      "spec:shaman.restoration": 490,
-      "spec:warlock.affliction": 142,
-      "spec:warrior.fury": 943,
-      "spec:warrior.protection": 2460
+      "spec:druid.balance": 643,
+      "spec:druid.feral": 1253,
+      "spec:druid.restoration": 438,
+      "spec:hunter.marksmanship": 919,
+      "spec:mage.fire": 579,
+      "spec:priest.holy": 33,
+      "spec:priest.shadow": 596,
+      "spec:rogue.combat": 1138,
+      "spec:shaman.enhancement": 781,
+      "spec:shaman.restoration": 413,
+      "spec:warlock.affliction": 337,
+      "spec:warrior.fury": 770,
+      "spec:warrior.protection": 2094
     }
   },
   "healing_share_bp": {
     "by_spec": {
-      "spec:druid.feral": 649,
-      "spec:druid.restoration": 3825,
-      "spec:priest.holy": 1987,
-      "spec:shaman.restoration": 3536
+      "spec:druid.feral": 615,
+      "spec:druid.restoration": 3734,
+      "spec:priest.holy": 2041,
+      "spec:shaman.restoration": 3608
     }
   },
   "deaths_per_run": {
     "by_role": {
-      "dps": 1.472,
-      "healer": 1.307,
-      "tank": 1.11
+      "dps": 1.928,
+      "healer": 1.021,
+      "tank": 0.962
     }
   },
   "boon_pick_bp": {
-    "boon:blessing_of_kings": 3594,
-    "boon:blessing_of_might": 7276,
-    "boon:elixir_of_healing_power": 1895,
-    "boon:elixir_of_the_mongoose": 6747,
-    "boon:flask_of_distilled_wisdom": 5512,
-    "boon:fortune_of_sayge": 223,
-    "boon:greater_arcane_elixir": 7453,
-    "boon:greater_stoneshield": 3605,
-    "boon:light_of_elune": 5444,
-    "boon:mana_spring": 3946,
-    "boon:mark_of_the_wild": 5237,
-    "boon:rallying_cry_of_the_dragonslayer": 6686,
-    "boon:shadow_protection": 558,
-    "boon:songflower_serenade": 7419,
-    "boon:spirit_of_zandalar": 1891,
-    "boon:treasure_map": 222,
-    "boon:warchiefs_blessing": 6539,
-    "boon:well_rested": 1183
+    "boon:blessing_of_kings": 4196,
+    "boon:blessing_of_might": 8305,
+    "boon:elixir_of_healing_power": 2232,
+    "boon:elixir_of_the_mongoose": 7684,
+    "boon:flask_of_distilled_wisdom": 6309,
+    "boon:fortune_of_sayge": 279,
+    "boon:greater_arcane_elixir": 8365,
+    "boon:greater_stoneshield": 4197,
+    "boon:light_of_elune": 6260,
+    "boon:mana_spring": 4555,
+    "boon:mark_of_the_wild": 6040,
+    "boon:rallying_cry_of_the_dragonslayer": 7602,
+    "boon:shadow_protection": 671,
+    "boon:songflower_serenade": 8379,
+    "boon:spirit_of_zandalar": 2215,
+    "boon:treasure_map": 276,
+    "boon:warchiefs_blessing": 7510,
+    "boon:well_rested": 1406
   },
   "loot_per_run": {
-    "items_mean": 9.414,
-    "gold_copper_mean": 11813.907,
+    "items_mean": 10.819,
+    "gold_copper_mean": 13988.92,
     "by_quality": {
-      "common": 1.703,
-      "poor": 1.522,
-      "rare": 2.229,
-      "uncommon": 3.96
+      "common": 1.879,
+      "poor": 1.749,
+      "rare": 2.607,
+      "uncommon": 4.584
     }
   },
-  "xp_per_run_mean": 79820.167,
-  "elapsed_wall_ms": 4608
+  "xp_per_run_mean": 91473.798,
+  "elapsed_wall_ms": 24802
 }

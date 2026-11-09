@@ -266,7 +266,7 @@
         "resource": "mana",
         "percent_bp": 800
       },
-      "cast_ticks": 20,
+      "cast_ticks": 10,
       "targeting": {
         "single": {
           "side": "enemies"
@@ -278,7 +278,7 @@
             "school": "holy",
             "kind": "spell",
             "flat": 12,
-            "coef_bp": 8000,
+            "coef_bp": 44000,
             "scaling": "spell_power"
           }
         }
@@ -332,7 +332,7 @@
         "resource": "mana",
         "percent_bp": 1200
       },
-      "cast_ticks": 15,
+      "cast_ticks": 10,
       "cooldown_ticks": 80,
       "targeting": {
         "single": {
@@ -344,7 +344,7 @@
           "damage": {
             "school": "shadow",
             "kind": "spell",
-            "coef_bp": 12000,
+            "coef_bp": 58000,
             "scaling": "spell_power"
           }
         }

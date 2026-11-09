@@ -50,7 +50,7 @@
             "school": "physical",
             "kind": "melee",
             "flat": 10,
-            "coef_bp": 10000,
+            "coef_bp": 9000,
             "scaling": "attack_power"
           }
         },

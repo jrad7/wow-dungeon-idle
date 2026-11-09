@@ -408,7 +408,7 @@
         "resource": "mana",
         "percent_bp": 700
       },
-      "cast_ticks": 15,
+      "cast_ticks": 10,
       "targeting": {
         "single": {
           "side": "enemies"
@@ -420,7 +420,7 @@
             "school": "nature",
             "kind": "spell",
             "flat": 10,
-            "coef_bp": 8000,
+            "coef_bp": 38000,
             "scaling": "spell_power"
           }
         }
@@ -453,7 +453,7 @@
           "damage": {
             "school": "arcane",
             "kind": "spell",
-            "coef_bp": 3000,
+            "coef_bp": 9000,
             "scaling": "spell_power"
           }
         },
@@ -482,7 +482,7 @@
         "resource": "mana",
         "percent_bp": 1200
       },
-      "cast_ticks": 30,
+      "cast_ticks": 10,
       "targeting": {
         "single": {
           "side": "enemies"
@@ -493,7 +493,7 @@
           "damage": {
             "school": "arcane",
             "kind": "spell",
-            "coef_bp": 14000,
+            "coef_bp": 62000,
             "scaling": "spell_power"
           }
         }

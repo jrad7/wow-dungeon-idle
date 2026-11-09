@@ -121,9 +121,10 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
         // are answered "no choice is pending"; the blank lines close a summary.
         "1\n".repeat(24)
     );
-    // Seed 2: no vendor in the run, whose first item greys out once bought (task 5.1.2's pacing sent
-    // seed 1 to one, and "1" then answers nothing).
-    let text = play(&["--seed", "2", "--instant"], &input);
+    // Seed 3: no vendor in a run the lines answer, whose first item greys out once bought, and "1"
+    // then answers nothing (task 5.1.2's pacing sent seed 1 to one; task 5.2.3's kits sent seed 2's
+    // away to end inside a run at one).
+    let text = play(&["--seed", "3", "--instant"], &input);
     has(&text, "Thrall [1] founds Thrall's Company");
     has(&text, "choice: pick your hero's starting trait");
     has(&text, "== Ragefire Chasm begins");
@@ -176,13 +177,13 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
 }
 
 // [SIM-040] with auto-pick on the run plays to its summary without a
-// prompt; seed 87 wipes (the first seed that does since RFC's real data, task
-// 2.3.2), which the summary reports, and `pause on` stops after
+// prompt; seed 593 wipes (the first seed that does since task 5.2.3's kits;
+// 87 did from task 2.3.2), which the summary reports, and `pause on` stops after
 // each won fight.
 #[test]
 fn auto_pick_run_wipes_and_pause_stops_after_fights() {
     let text = play(
-        &["--seed", "87", "--instant"],
+        &["--seed", "593", "--instant"],
         "auto on\ncreate Hero orc warrior protection\nstart\n\nheroes\nquit\n",
     );
     has(&text, "auto-pick on");

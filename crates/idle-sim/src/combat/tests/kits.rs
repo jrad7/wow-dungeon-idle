@@ -515,11 +515,13 @@ fn natures_grace_follows_a_crit_and_speeds_the_next_cast() {
         .expect("no cast after the crit")
         .1;
     // Nature's Grace's -3000 bp adds to the talents' CastTimeMod and the
-    // sum scales Starfire's 30 cast ticks once, rounded down (`atb`
-    // `cast_ticks`): 30 -> 21 bare, 28 -> 19 with Improved Wrath's -500,
-    // so 9 ticks either way (-3300 bp would make it 10).
+    // sum scales Starfire's 10 cast ticks once, rounded down (`atb`
+    // `cast_ticks`): 10 -> 7 bare, 9 -> 6 with Improved Wrath's -500, so 3
+    // ticks either way. (Task 5.2.3 cut Starfire from 30 ticks, where this
+    // read 9 and also told -3000 from -3300 bp; at 10 ticks that pair can
+    // differ by one tick at most.)
     assert!(casts[0].0 < crit, "the first cast already had the buff");
-    assert_eq!(base - next, 9, "{base} -> {next}");
+    assert_eq!(base - next, 3, "{base} -> {next}");
 }
 
 // ---- Task 1.10.6: healer gambit targeting ----
