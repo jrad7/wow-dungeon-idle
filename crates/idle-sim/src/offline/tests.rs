@@ -1127,7 +1127,7 @@ fn assert_falls_back(game: &Game, expected: &str) {
     assert_eq!(dungeon.as_str(), expected);
     assert!(modifiers.is_empty());
     let guild = game.state.guild.as_ref().unwrap();
-    assert_eq!(plan, highest_cleared(game, guild));
+    assert_eq!(plan, highest_cleared(&game.content, &game.state, guild));
 }
 
 /// [`in_hub`], having cleared `cleared`, whose last run was `dungeon` with
@@ -1459,4 +1459,177 @@ fn a_fallback_that_names_nothing_starts_no_run() {
     assert_eq!((report.runs, report.simulated_ticks), (0, SPAN));
     assert!(game.state.run.is_none());
     assert_eq!(game.state.settings.offline_plan, OfflinePlan::RepeatLast);
+}
+
+/// `populated`'s second run abandoned, so its summary is up with RFC and
+/// the created hero on record.
+fn on_the_summary(seed: u64) -> Game {
+    let mut g = populated(seed, 25);
+    g.apply(Command::AbandonRun).unwrap();
+    assert_eq!(g.state.phase(), Phase::Finished);
+    g
+}
+
+fn rfc_again() -> Command {
+    Command::StartRun {
+        dungeon: DungeonId::new(RFC).unwrap(),
+        guild_members: vec![HeroId(1)],
+        modifiers: vec![],
+    }
+}
+
+// [PRES-112] ADR-0048 D7 (task 5.3.3): the snapshot carries the run the
+// `repeat_last` rule names, from the summary on (the record is written at the
+// run's end), whatever the offline plan says; under `RepeatLast` it is the
+// run an offline session starts, so the rule lives in one place.
+#[test]
+fn the_snapshot_names_the_repeat_last_run() {
+    let mut g = on_the_summary(61);
+    let view = g.snapshot().repeat;
+    assert!(view.on, "auto-pick on and the setting never set");
+    assert_eq!(view.run, Some(rfc_again()));
+    assert_eq!(view.stop, None);
+    g.apply(Command::AcknowledgeSummary).unwrap();
+    assert_eq!(g.snapshot().repeat.run, plan_command(&g));
+    g.apply(Command::SetOfflinePlan {
+        plan: OfflinePlan::HighestCleared,
+    })
+    .unwrap();
+    assert_eq!(g.snapshot().repeat.run, repeat_last_command(&g));
+    assert_eq!(g.snapshot().repeat.run, Some(rfc_again()));
+    // The view's command is one `StartRun` takes as it is.
+    let run = g.snapshot().repeat.run.unwrap();
+    g.apply(run).unwrap();
+    assert_eq!(g.state.phase(), Phase::Walking);
+}
+
+// [PRES-112] ADR-0048 D7: "Repeat the last run" follows auto-pick until
+// `SetRepeatRuns` sets it; the command is silent, as `SetSpeed` is, and a
+// game that never set it saves no `repeat_runs`, so no golden's hash moves.
+#[test]
+fn repeat_follows_auto_pick_until_set() {
+    let mut g = on_the_summary(61);
+    g.drain_events();
+    let saved = serde_json::to_value(&g.state.settings).unwrap();
+    assert!(saved.get("repeat_runs").is_none(), "{saved}");
+    assert!(g.snapshot().repeat.on);
+    g.apply(Command::SetAutoPick { enabled: false }).unwrap();
+    assert!(!g.snapshot().repeat.on, "follows auto-pick off");
+    g.apply(Command::SetRepeatRuns { enabled: true }).unwrap();
+    assert!(g.snapshot().repeat.on, "set on with auto-pick off");
+    g.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    g.apply(Command::SetRepeatRuns { enabled: false }).unwrap();
+    assert!(!g.snapshot().repeat.on, "set off with auto-pick on");
+    assert!(g.drain_events().is_empty(), "settings that stay silent");
+    let saved = serde_json::to_value(&g.state.settings).unwrap();
+    assert_eq!(saved["repeat_runs"], serde_json::json!(false));
+}
+
+// [PRES-112] ADR-0024 (1): queued recruits stop the repeat, as they make
+// `StartRun` refuse online.
+#[test]
+fn candidates_waiting_stop_the_repeat() {
+    let mut g = on_the_summary(61);
+    g.state.guild.as_mut().unwrap().pending_invites = vec![candidate(500)];
+    assert_eq!(
+        g.snapshot().repeat.stop,
+        Some(crate::snapshot::RepeatStop::CandidatesWaiting)
+    );
+    g.apply(Command::AcknowledgeSummary).unwrap();
+    assert_eq!(
+        g.apply(rfc_again()),
+        Err(crate::commands::CommandError::CandidatesWaiting)
+    );
+}
+
+fn bank_item(id: u64, def: &idle_content::id::ItemId) -> crate::state::ItemInstance {
+    crate::state::ItemInstance {
+        id: ItemInstanceId(id),
+        def: def.clone(),
+        count: 1,
+        obtained: (RunId(1), Tick(1)),
+        bound_to: None,
+        quarantined: false,
+    }
+}
+
+// [PRES-112] spec 08 §3.8: the bank has no cap, so "full" is more than
+// `bank_warn_count` items, the bank's own warning.
+#[test]
+fn a_full_bank_stops_the_repeat() {
+    let mut g = on_the_summary(61);
+    let warn = g.content.tuning().loot.bank_warn_count;
+    let (_, def) = g.content.table::<kind::Item>().iter().next().unwrap();
+    let def = def.id.clone();
+    let bank = &mut g.state.guild.as_mut().unwrap().bank.items;
+    bank.clear();
+    for n in 0..u64::from(warn) {
+        bank.push(bank_item(90_000 + n, &def));
+    }
+    assert_eq!(g.snapshot().repeat.stop, None, "at the warning, not over");
+    let bank = &mut g.state.guild.as_mut().unwrap().bank.items;
+    bank.push(bank_item(90_000 + u64::from(warn), &def));
+    assert_eq!(
+        g.snapshot().repeat.stop,
+        Some(crate::snapshot::RepeatStop::BankFull {
+            held: warn + 1,
+            warn
+        })
+    );
+}
+
+// [PRES-112] A run-end talent pick with auto-pick off is the player's to
+// make, and stops the repeat while it is up; with auto-pick on the policy
+// answers it, so it is no stop. The app's summary test reaches the same pick
+// (seed 6: the created hero starts with tier 10 to pick).
+#[test]
+fn a_talent_pick_left_to_the_player_stops_the_repeat() {
+    let mut g = Game::new(crate::tests::content(), 6);
+    g.apply(Command::CreateHero {
+        name: "Panels".into(),
+        race: idle_content::id::RaceId::new("race:orc").unwrap(),
+        class: idle_content::id::ClassId::new("class:warrior").unwrap(),
+        spec: idle_content::id::SpecId::new("spec:warrior.protection").unwrap(),
+        appearance: crate::state::Appearance::default(),
+    })
+    .unwrap();
+    let slate = g.pending_choice().unwrap().id;
+    g.apply(Command::ResolveChoice {
+        choice: slate,
+        option: 0,
+        payload: None,
+    })
+    .unwrap();
+    g.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    g.apply(rfc_again()).unwrap();
+    let mut seen = false;
+    for _ in 0..100_000 {
+        g.tick();
+        g.drain_events();
+        if g.pending_choice()
+            .is_some_and(|c| c.kind == ChoiceKind::TalentPick)
+        {
+            assert_eq!(g.snapshot().repeat.stop, None, "auto-pick answers it");
+            g.apply(Command::SetAutoPick { enabled: false }).unwrap();
+            g.apply(Command::SetRepeatRuns { enabled: true }).unwrap();
+            assert_eq!(
+                g.snapshot().repeat.stop,
+                Some(crate::snapshot::RepeatStop::TalentPick)
+            );
+            seen = true;
+            break;
+        }
+    }
+    assert!(seen, "the run ended with a talent pick up");
+}
+
+// [PRES-112] With nothing on record and nothing cleared, there is no run to
+// repeat.
+#[test]
+fn nothing_to_run_stops_the_repeat() {
+    let mut fresh = game();
+    crate::tests::put_in(&mut fresh, Phase::Hub);
+    let view = fresh.snapshot().repeat;
+    assert_eq!(view.run, None);
+    assert_eq!(view.stop, Some(crate::snapshot::RepeatStop::NothingToRun));
 }

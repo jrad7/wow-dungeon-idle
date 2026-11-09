@@ -174,6 +174,13 @@ impl Pacer {
         self.ticks_per_frame.is_some()
     }
 
+    /// The game time a frame stands for at a script's fixed pace, in µs; `None` on the clock. A
+    /// presentation timer (the summary's countdown) runs on this, so a fast-forwarded script waits no
+    /// real time for it.
+    pub fn fixed_frame_us(&self) -> Option<u64> {
+        self.ticks_per_frame.map(|ticks| u64::from(ticks) * TICK_US)
+    }
+
     /// Forget the game, keeping how it was started.
     pub fn clear(&mut self) {
         *self = Self::new(self.ticks_per_frame);

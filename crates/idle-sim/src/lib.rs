@@ -121,6 +121,7 @@ impl Game {
             offline_cap_hours: content.tuning().save.offline_cap_hours_default,
             offline_plan: state::OfflinePlan::default(),
             auto_equip: true,
+            repeat_runs: None,
         };
         Self {
             content,

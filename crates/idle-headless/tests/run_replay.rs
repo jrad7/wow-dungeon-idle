@@ -241,3 +241,51 @@ fn replay_reports_rejected_and_unapplied_commands() {
     assert_eq!(line["rejected"], 1);
     assert_eq!(line["unapplied"], 1);
 }
+
+// [ARCH-050] [PRES-112] ADR-0048 D7, headless first: `run --repeat N` plays N
+// more runs after the first, each the one `Snapshot.repeat` names (the sim's
+// `repeat_last` rule: Ragefire Chasm again with the created hero), says each
+// on a `# ` line the hash line ignores, and records them, so its script replays
+// to the same hashes.
+#[test]
+fn run_repeat_plays_the_last_run_again() {
+    let script = tmp("run_repeat.json");
+    let out = cli(&[
+        "run",
+        "--seed",
+        "2",
+        "--quiet",
+        "--repeat",
+        "3",
+        "--script",
+        script.to_str().unwrap(),
+    ]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = stdout(&out);
+    for k in 1..=3 {
+        assert!(
+            text.contains(&format!("# repeat {k}/3: dungeon:ragefire_chasm")),
+            "{text}"
+        );
+    }
+    assert!(!text.contains("# repeat stopped"), "{text}");
+    let value: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&script).unwrap()).unwrap();
+    let starts: Vec<&serde_json::Value> = value["commands"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|c| c[1].get("StartRun"))
+        .collect();
+    assert_eq!(starts.len(), 4, "the first run and three repeats");
+    assert!(starts.iter().all(|s| *s == starts[0]), "{starts:?}");
+    let ran = last_json(&out);
+    let replayed = last_json(&cli(&["replay", script.to_str().unwrap()]));
+    for key in ["event_hash", "state_hash", "outcome", "events"] {
+        assert_eq!(ran[key], replayed[key], "{key}");
+    }
+}

@@ -33,13 +33,15 @@ mod tests;
 
 use std::collections::BTreeMap;
 
+use idle_content::ContentDb;
 use idle_content::id::kind;
 use serde::{Deserialize, Serialize};
 
 use crate::commands::Command;
 use crate::events::EventKind;
 use crate::state::{
-    Guild, HeroId, ItemInstanceId, OfflinePlan, Phase, RunOutcome, TICKS_PER_SEC, WipeSite,
+    GameState, Guild, HeroId, ItemInstanceId, OfflinePlan, Phase, RunOutcome, TICKS_PER_SEC,
+    WipeSite,
 };
 use crate::{Game, loot, run};
 
@@ -291,14 +293,26 @@ impl OfflineSession {
 }
 
 /// The `StartRun` that `Settings.offline_plan` asks for now, if the guild
-/// has something to run (see [`OfflinePlan`]). `apply` still validates it;
-/// the online game may use it for a "repeat" button.
+/// has something to run (see [`OfflinePlan`]). `apply` still validates it.
 pub fn plan_command(game: &Game) -> Option<Command> {
     let guild = game.state.guild.as_ref()?;
     match game.state.settings.offline_plan {
-        OfflinePlan::RepeatLast => repeat_last(game, guild),
-        OfflinePlan::HighestCleared => highest_cleared(game, guild),
+        OfflinePlan::RepeatLast => repeat_last(&game.content, &game.state, guild),
+        OfflinePlan::HighestCleared => highest_cleared(&game.content, &game.state, guild),
     }
+}
+
+/// The `StartRun` the `repeat_last` rule asks for now, whatever
+/// `Settings.offline_plan` says: what the run summary repeats online
+/// (ADR-0048 D7), through `Snapshot.repeat`, so presentation never works the
+/// rule out. The same rule [`OfflineSession`] plays under `RepeatLast`.
+pub fn repeat_last_command(game: &Game) -> Option<Command> {
+    repeat_last_in(&game.content, &game.state)
+}
+
+/// [`repeat_last_command`] on the parts, for the snapshot.
+pub(crate) fn repeat_last_in(content: &ContentDb, state: &GameState) -> Option<Command> {
+    repeat_last(content, state, state.guild.as_ref()?)
 }
 
 /// The last run again. When that run cannot be played (its dungeon is gone
@@ -306,9 +320,8 @@ pub fn plan_command(game: &Game) -> Option<Command> {
 /// of five randoms), the plan is what [`highest_cleared`] names (ADR-0037
 /// option 1, ADR-0025 (2c), ADR-0042). The setting stays, so the next run's
 /// record is what gets repeated after that.
-fn repeat_last(game: &Game, guild: &Guild) -> Option<Command> {
-    let content = &game.content;
-    let progress = &game.state.progress;
+fn repeat_last(content: &ContentDb, state: &GameState, guild: &Guild) -> Option<Command> {
+    let progress = &state.progress;
     let last = guild.history.last()?;
     let can_enter = content
         .by_id(&last.dungeon)
@@ -322,7 +335,7 @@ fn repeat_last(game: &Game, guild: &Guild) -> Option<Command> {
     // Five randoms never repeat, even when they were the last run (ADR-0042).
     let party_gone = members.is_empty();
     if !can_enter || party_gone {
-        return highest_cleared(game, guild);
+        return highest_cleared(content, state, guild);
     }
     Some(Command::StartRun {
         dungeon: last.dungeon.clone(),
@@ -347,9 +360,8 @@ fn repeat_last(game: &Game, guild: &Guild) -> Option<Command> {
 /// The highest-tier cleared dungeon the guild may enter, with the roster's
 /// best five by item score and no modifier; `None` if there is no such
 /// dungeon.
-fn highest_cleared(game: &Game, guild: &Guild) -> Option<Command> {
-    let content = &game.content;
-    let progress = &game.state.progress;
+fn highest_cleared(content: &ContentDb, state: &GameState, guild: &Guild) -> Option<Command> {
+    let progress = &state.progress;
     let cleared = |d: &idle_content::run::DungeonDef| progress.cleared.contains_key(&d.id);
     // The first in content order wins a tier tie.
     let (_, (_, dungeon)) = content

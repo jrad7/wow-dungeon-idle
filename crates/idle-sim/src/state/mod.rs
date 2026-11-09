@@ -841,6 +841,21 @@ pub struct Settings {
     pub offline_plan: OfflinePlan,
     /// Spec 08 §3.6, owner decision 1.1.5.
     pub auto_equip: bool,
+    /// Presentation hint only, like `speed`: whether the run summary counts
+    /// down and starts the run `repeat_last` names (ADR-0048 D7, spec 10
+    /// `[PRES-112]`, save format 10). `None`, the default, follows
+    /// `auto_pick`; `SetRepeatRuns` sets it. Left out of the JSON when
+    /// `None`, so a game that never set it hashes as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repeat_runs: Option<bool>,
+}
+
+impl Settings {
+    /// Whether the summary repeats the last run: the player's word, else
+    /// on exactly when auto-pick is (ADR-0048 D7).
+    pub fn repeats(&self) -> bool {
+        self.repeat_runs.unwrap_or(self.auto_pick)
+    }
 }
 
 /// Which run offline simulation starts next (spec 03 §8 "offline plan":

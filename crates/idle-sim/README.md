@@ -73,7 +73,10 @@ run, guild, progression, loot, policy, offline, save).
   the fight's `ended` and per-unit `spent` (migration 7 → 8 is a no-op:
   a carried state with no `at` mirrors unshifted). Format 9 (task 1.4.11,
   ADR-0034) adds per-unit `down_since` in the fight (migration 8 → 9 is a
-  no-op: a unit saved down by format 8 has no tick to freeze at).
+  no-op: a unit saved down by format 8 has no tick to freeze at). Format 10
+  (task 5.3.3, ADR-0048 D7) adds `Settings.repeat_runs: Option<bool>`, left out
+  when `None` (migration 9 → 10 is a no-op: absent follows auto-pick;
+  fixture `tests/saves/v10.json` sets it).
   Reconciliation (`save::reconcile`): unknown items are kept with
   `ItemInstance.quarantined` (off a roster hero into the bank), unknown
   talents dropped with their tier pending again, an unfinished run naming
@@ -129,6 +132,10 @@ run, guild, progression, loot, policy, offline, save).
   last_seen_unix, now_unix)` is the app's clamp (`[SAVE-060]`). Save
   format 2 adds `Settings.offline_plan` (migration `v1_offline_plan`,
   fixture `tests/saves/v2.json`); `Command::SetOfflinePlan` sets it.
+  `repeat_last_command(game)` (task 5.3.3) is the `repeat_last` rule alone,
+  whatever the plan says: what the snapshot's `repeat.run` carries for the
+  app's "Repeat the last run" (ADR-0048 D7), the same function the
+  `RepeatLast` plan calls.
   `Command::SetOfflineCap` sets the cap, in `idle_content::tuning::OFFLINE_CAP_HOURS`.
 - `harness` (task 1.9.3) — spec 12 §3.5. `start_run(game, dungeon,
   &HarnessParty { faction, level, specs, gear }, modifier)`: the mass-simulation
@@ -155,6 +162,12 @@ run, guild, progression, loot, policy, offline, save).
   `GuildView` has `history` and `totals`. **A snapshot allocates**: every string, every hero's
   composed stats, every bank item's lines, up to 200 history records. `idle-app` builds one when an
   event or command says something changed, not once a frame (`[PRES-100]`, task 4.2.1).
+- `snapshot`, repeat online (task 5.3.3, ADR-0048 D7, `[PRES-112]`): `Snapshot.repeat: RepeatView { on,
+  run, stop }`. `on` is `Settings::repeats()` (`repeat_runs`, else `auto_pick`; set by the silent
+  `Command::SetRepeatRuns`, a presentation hint like `SetSpeed`); `run` the `StartRun` of
+  `offline::repeat_last_command`; `stop` the first `RepeatStop` that holds: `TalentPick` (one up with
+  auto-pick off), `CandidatesWaiting` (`StartRun` would refuse), `BankFull { held, warn }` (over
+  `bank_warn_count`; the bank has no cap) or `NothingToRun`. A key is presentation's own stop.
 - `snapshot` — `Snapshot` and its views (`[SIM-054]`); `combat: CombatView
   { pack, started, atb_full, units: [CombatUnitView { spawn, status, atb, cast,
   auras }] }` is the fight in progress, `None` once `CombatEnded` has gone out

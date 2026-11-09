@@ -22,6 +22,7 @@ const FIXTURES: &[(u32, &str)] = &[
     (7, include_str!("saves/v7.json")),
     (8, include_str!("saves/v8.json")),
     (9, include_str!("saves/v9.json")),
+    (10, include_str!("saves/v10.json")),
 ];
 
 fn content() -> Arc<ContentDb> {
@@ -78,6 +79,24 @@ fn the_fixture_holds_a_unit_down() {
         .as_array()
         .unwrap();
     assert!(units.iter().any(|u| u.get("down_since").is_some()));
+}
+
+// Task 5.3.3: the current fixture sets "Repeat the last run" against its
+// auto-pick, so it holds the field format 10 added; an older save has none,
+// and follows auto-pick (ADR-0048 D7).
+#[test]
+fn the_fixture_holds_repeat_runs() {
+    let (_, json) = FIXTURES[FIXTURES.len() - 1];
+    let fixture: Value = serde_json::from_str(json).unwrap();
+    assert_eq!(fixture["game"]["settings"]["repeat_runs"], false);
+    let game = decode(content(), json.as_bytes()).unwrap().game;
+    let snapshot = game.snapshot();
+    assert!(snapshot.settings.auto_pick);
+    assert!(!snapshot.repeat.on);
+    let (_, v9) = FIXTURES[8];
+    let old = decode(content(), v9.as_bytes()).unwrap().game.snapshot();
+    assert_eq!(old.settings.repeat_runs, None);
+    assert_eq!(old.repeat.on, old.settings.auto_pick);
 }
 
 // The fixture is a game mid-fight: it plays on after loading.

@@ -1,0 +1,92 @@
+{
+  "seed": 2,
+  "ticks_per_frame": 50,
+  "answer_choices": true,
+  "frame_limit": 100000,
+  "steps": [
+    {
+      "await": "main_menu"
+    },
+    "new_game",
+    {
+      "await": "hero_creation"
+    },
+    {
+      "command": {
+        "CreateHero": {
+          "name": "Again",
+          "race": "race:orc",
+          "class": "class:warrior",
+          "spec": "spec:warrior.protection",
+          "appearance": {
+            "gender": 0,
+            "skin": 0,
+            "face": 0,
+            "hair_style": 0,
+            "hair_color": 0,
+            "facial_feature": 0
+          }
+        }
+      }
+    },
+    {
+      "await": "hub"
+    },
+    {
+      "command": {
+        "SetAutoPick": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "command": {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    },
+    {
+      "await": "run_walk"
+    },
+    {
+      "await": "run_summary"
+    },
+    {
+      "await": "run_walk"
+    },
+    {
+      "await": "run_summary"
+    },
+    {
+      "await": "run_walk"
+    },
+    {
+      "await": "run_summary"
+    },
+    {
+      "await_text": "Next run in"
+    },
+    "press_key",
+    {
+      "await_text": "Repeat stopped by a key"
+    },
+    "press_continue",
+    {
+      "await": "hub"
+    },
+    {
+      "expect_visited": [
+        "run_loading",
+        "run_walk",
+        "run_summary",
+        "hub"
+      ]
+    },
+    "exit"
+  ]
+}

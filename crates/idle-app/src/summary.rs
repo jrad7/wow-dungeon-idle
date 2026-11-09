@@ -1,7 +1,8 @@
 //! `Run::Summary` (spec 10 §3.7 Run summary): the outcome, XP and level-ups, loot, boons, kills,
 //! duration and where a wipe happened; then the run-end choices as panels, each talent pick before the
-//! invite, as the sim asks them (spec 08 §3.3, spec 07 §3.6); then Continue, which is
-//! `AcknowledgeSummary` and waits for the choices.
+//! invite, as the sim asks them (spec 08 §3.3, spec 07 §3.6); then the next run's countdown with its
+//! switch (`crate::repeat`, `[PRES-112]`); then Continue, which is `AcknowledgeSummary` and waits for the
+//! choices.
 //!
 //! The numbers come from the run's own events, which [`RunTally`] keeps as the timeline lets them out,
 //! and from the `RunRecord` that `RunFinished` carries; names from the views and content's display data
@@ -272,6 +273,9 @@ pub(crate) fn spawn_summary(
             ..default()
         },
     ));
+    // [PRES-112] The next run, and the switch for "Repeat the last run".
+    let on = session.view().repeat.on;
+    crate::repeat::spawn_repeat(&mut commands, dialog, &fonts, on);
     commands.spawn((
         ChildOf(dialog),
         button(&fonts, "Continue"),

@@ -317,10 +317,10 @@ fn migration_chain_matches_the_version() {
 #[test]
 fn v1_gains_the_default_offline_plan() {
     let mut v = json!({ "format_version": 1, "game": { "settings": { "auto_pick": true } } });
-    assert_eq!(migrate(&mut v), Ok(8));
+    assert_eq!(migrate(&mut v), Ok(9));
     assert_eq!(
         v,
-        json!({ "format_version": 9, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
+        json!({ "format_version": 10, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
     );
     let mut v = json!({ "format_version": 1, "game": {} });
     assert!(matches!(
@@ -334,10 +334,10 @@ fn v1_gains_the_default_offline_plan() {
 #[test]
 fn v2_gains_event_seq_zero() {
     let mut v = json!({ "format_version": 2, "game": {} });
-    assert_eq!(migrate(&mut v), Ok(7));
+    assert_eq!(migrate(&mut v), Ok(8));
     assert_eq!(
         v,
-        json!({ "format_version": 9, "event_seq": 0, "game": { "progress": no_progress() } })
+        json!({ "format_version": 10, "event_seq": 0, "game": { "progress": no_progress() } })
     );
 }
 
@@ -348,12 +348,12 @@ fn v2_gains_event_seq_zero() {
 fn v3_needs_no_carried_rewrite() {
     let game = json!({ "run": { "party": [ { "run_auras": [] } ] } });
     let mut v = json!({ "format_version": 3, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(6));
+    assert_eq!(migrate(&mut v), Ok(7));
     let mut want = game;
     want["progress"] = no_progress();
     assert_eq!(
         v,
-        json!({ "format_version": 9, "event_seq": 0, "game": want })
+        json!({ "format_version": 10, "event_seq": 0, "game": want })
     );
 }
 
@@ -365,10 +365,10 @@ fn v3_needs_no_carried_rewrite() {
 fn v6_needs_no_pending_kills_rewrite() {
     let game = json!({ "run": { "sequence_left": ["pack:rfc.oggleflint"] } });
     let mut v = json!({ "format_version": 6, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(3));
+    assert_eq!(migrate(&mut v), Ok(4));
     assert_eq!(
         v,
-        json!({ "format_version": 9, "event_seq": 0, "game": game })
+        json!({ "format_version": 10, "event_seq": 0, "game": game })
     );
 }
 
@@ -380,10 +380,10 @@ fn v6_needs_no_pending_kills_rewrite() {
 fn v7_needs_no_frozen_run_aura_rewrite() {
     let game = json!({ "run": { "party": [ { "carried": [ { "aura": "aura:x", "instance": null } ] } ] } });
     let mut v = json!({ "format_version": 7, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(2));
+    assert_eq!(migrate(&mut v), Ok(3));
     assert_eq!(
         v,
-        json!({ "format_version": 9, "event_seq": 0, "game": game })
+        json!({ "format_version": 10, "event_seq": 0, "game": game })
     );
 }
 
@@ -394,10 +394,10 @@ fn v7_needs_no_frozen_run_aura_rewrite() {
 fn v8_needs_no_down_since_rewrite() {
     let game = json!({ "run": { "combat": { "units": [ { "state": "dead" } ] } } });
     let mut v = json!({ "format_version": 8, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(migrate(&mut v), Ok(2));
     assert_eq!(
         v,
-        json!({ "format_version": 9, "event_seq": 0, "game": game })
+        json!({ "format_version": 10, "event_seq": 0, "game": game })
     );
 }
 
@@ -513,7 +513,7 @@ fn v4_rebuilds_progress_from_the_history() {
     let run = json!({ "dungeon": wc, "cleared": true, "started_tick": 13_000, "phase": "walking" });
     let mut v = json!({ "format_version": 4, "event_seq": 0,
         "game": { "tick": 15_000, "guild": { "history": history }, "run": run } });
-    assert_eq!(migrate(&mut v), Ok(5));
+    assert_eq!(migrate(&mut v), Ok(6));
     assert_eq!(
         v["game"]["progress"],
         json!({ "cleared": {
@@ -623,7 +623,7 @@ fn v5_other_choices_gain_no_context() {
             "pending_choice": { "id": 3, "kind": kind, "options": [] },
             "run": { "offer": offer },
         } });
-        assert_eq!(migrate(&mut v), Ok(4));
+        assert_eq!(migrate(&mut v), Ok(5));
         assert_eq!(v["game"]["pending_choice"].get("context"), None, "{kind}");
     }
     let mut v = json!({ "format_version": 5 });
@@ -1259,6 +1259,9 @@ fn print_fixture() {
                 .is_some_and(|c| c.units.iter().any(|u| u.down_since.is_some()))
     });
     game.drain_events();
+    // Format 10 (task 5.3.3): set against auto-pick, so the fixture holds it.
+    game.apply(Command::SetRepeatRuns { enabled: false })
+        .unwrap();
     let bytes = encode(&game, 1_761_868_800, 1_761_872_400, Style::Pretty);
     println!(
         "--- fixture ---\n{}\n--- end ---",

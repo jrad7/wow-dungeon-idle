@@ -31,6 +31,7 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `hud::model` | What each frame says, with no Bevy: pools, ATB, cast, auras |
 | `choice_ui` | Every `ChoiceKind` on screen (`[PRES-051]`): `layout` with no Bevy, `screen_of`, `spawn_layout`, `Run::Choice`'s overlay |
 | `summary` | `Run::Summary`: what the run did, from `RunTally`, the run-end choice panels, Continue |
+| `repeat` | "Repeat the last run" online (ADR-0048 D7, `[PRES-112]`): the summary's 5 s `Countdown` (pure, tested per stop), its line and switch, and the hub's `StartRun` of `Snapshot.repeat.run` |
 | `render` | The renderer resource, the one reader of its events (`Rendered`, `AssetFailures`), and the run's interior (`[PRES-003]`) |
 | `scene` | The run's 3D and what goes with it: the loader, the paths, the boss banner. Scoped to `AppState::Run` |
 | `scene::walk` | The walk scene, events in and port calls out, with no Bevy (spec 10 §3.5) |
@@ -328,6 +329,16 @@ A script with `"answer_with_ui": true` presses the first enabled button of each 
 through `UiEvent`, and `press_continue` presses Continue; `expect_answered_by_ui` checks the kinds.
 `scripts/choices.json` (seed 1, auto-pick off) answers a boon, an event, a vendor and the invite that way.
 `just choice-shot` saves its first slate and the summary to `target/gallery/`.
+
+**Repeat the last run** (task 5.3.3, ADR-0048 D7, `[PRES-112]`). Under the choices the summary says what comes
+next and has a switch, *Repeat the last run: on/off* (`SetRepeatRuns`; Settings has the same under Play). The
+setting follows auto-pick until set. With it on and no choice up, `repeat::Countdown` counts 5 s (real time, or
+a script's fixed frames) and sends `AcknowledgeSummary`; back in the hub, `repeat::start_queued` sends the
+`StartRun` in `Snapshot.repeat.run`, the sim's `repeat_last` rule, and the run's own `RunStarted` takes the app
+in. It does not start for `Snapshot.repeat.stop` (a talent pick left to the player, recruits waiting, a bank
+over `bank_warn_count`, nothing to run) or a key pressed during the countdown, and a stop holds for the rest of
+that summary; Continue still goes to the hall. `scripts/repeat.json` (`tests/repeat.rs`, `just smoke`) plays
+three Ragefire Chasm runs from one Start and stops the fourth with a key (`press_key`, `await_text`).
 
 ## The main menu and hero creation
 

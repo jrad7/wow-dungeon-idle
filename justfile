@@ -152,6 +152,7 @@ smoke:
     grep -q '^Run over: ' target/smoke-ticker.txt
     cargo run -q -p idle-app -- --headless --content content/base --script choices
     cargo run -q -p idle-app -- --headless --content content/base --script whole --ticks-per-frame 50
+    cargo run -q -p idle-app -- --headless --content content/base --script repeat
     env -u IDLE_CONTENT cargo run -q -p idle-app -- --headless --script fatal
 
 # [CONTENT-022] regenerate the committed per-kind JSON Schemas; fails when

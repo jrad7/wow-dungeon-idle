@@ -1,7 +1,7 @@
 //! Settings (spec 10 §3.7): a hub tab, and a panel over the main menu. The game's own settings (auto-pick
 //! and its policy editor, speed, skip combat, auto-equip, the offline cap and plan) are the sim's
 //! `Settings`, read from the snapshot and changed by command (`SetAutoPick`, `SetPolicy`, `SetSpeed`,
-//! `SetSkipCombat`, `SetAutoEquip`, `SetOfflineCap`, `SetOfflinePlan`); the main menu shows them only for
+//! `SetSkipCombat`, `SetAutoEquip`, `SetRepeatRuns`, `SetOfflineCap`, `SetOfflinePlan`); the main menu shows them only for
 //! a game in memory. The display's (UI scale, the renderer for the next start, the diagnostics panel)
 //! are the app's.
 //!
@@ -48,6 +48,8 @@ pub enum SettingsButton {
     SkipCombat,
     /// Flips `Settings.auto_equip`.
     AutoEquip,
+    /// Flips "Repeat the last run" (`Settings::repeats`, ADR-0048 D7).
+    RepeatRuns,
     Speed(Speed),
     /// The offline cap to set, in hours.
     OfflineCap(u16),
@@ -289,6 +291,12 @@ fn read_settings(
                     SettingsButton::AutoEquip => issue(
                         Command::SetAutoEquip {
                             enabled: !settings.auto_equip,
+                        },
+                        &mut intents,
+                    ),
+                    SettingsButton::RepeatRuns => issue(
+                        Command::SetRepeatRuns {
+                            enabled: !settings.repeats(),
                         },
                         &mut intents,
                     ),
@@ -609,6 +617,23 @@ impl Screen<'_, '_, '_> {
         );
         self.line(
             "While on, every choice is answered by the rules below, with no pause.",
+            theme::TEXT_DIM,
+        );
+        let row = self.row("Repeat");
+        self.button(
+            row,
+            format!("Repeat the last run: {}", on(settings.repeats())),
+            SettingsButton::RepeatRuns,
+            settings.repeats(),
+            true,
+        );
+        self.line(
+            if settings.repeat_runs.is_some() {
+                "The run summary counts down 5 s and starts the same run again; a key stops it."
+            } else {
+                "Follows auto-pick until set. The run summary counts down 5 s and starts the same run \
+                 again; a key stops it."
+            },
             theme::TEXT_DIM,
         );
         let row = self.row("Speed");

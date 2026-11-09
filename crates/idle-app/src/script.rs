@@ -60,6 +60,11 @@ pub const OFFLINE: &str = include_str!("../scripts/offline.json");
 /// wipes in Wailing Caverns since task 5.2.6).
 pub const WHOLE: &str = include_str!("../scripts/whole.json");
 
+/// `scripts/repeat.json`: "Repeat the last run" online (task 5.3.3, `[PRES-112]`): auto-pick on, which turns
+/// it on, one Start, then three Ragefire Chasm runs in a row with no press, and a key on the third
+/// summary's countdown stops it there. On the stub with `ticks_per_frame`, so a countdown is one frame.
+pub const REPEAT: &str = include_str!("../scripts/repeat.json");
+
 /// What a script says to do next.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
@@ -106,6 +111,11 @@ pub enum Step {
     PressSave(SaveKey),
     /// Put the focus on the screen's text field and type this over what it holds, key by key.
     Type(String),
+    /// A key goes down, as a player's would (one that no control takes: `Q`). The summary's countdown
+    /// stops on it (`[PRES-112]`).
+    PressKey,
+    /// Wait until some text on screen says this.
+    AwaitText(String),
     /// Fail unless a choice of each of these kinds was answered by pressing its button on screen
     /// (`answer_with_ui`, `[PRES-051]`).
     ExpectAnsweredByUi(Vec<ChoiceKind>),
@@ -168,8 +178,8 @@ pub enum ScriptError {
 }
 
 impl Script {
-    /// `smoke`, `fatal`, `check`, `perf`, `varied`, `choices`, `save`, `resume`, `offline`, `whole`, or a
-    /// path.
+    /// `smoke`, `fatal`, `check`, `perf`, `varied`, `choices`, `save`, `resume`, `offline`, `whole`,
+    /// `repeat`, or a path.
     pub fn named(name: &str) -> Result<Self, ScriptError> {
         let text = match name {
             "smoke" => SMOKE.to_owned(),
@@ -182,6 +192,7 @@ impl Script {
             "resume" => RESUME.to_owned(),
             "offline" => OFFLINE.to_owned(),
             "whole" => WHOLE.to_owned(),
+            "repeat" => REPEAT.to_owned(),
             path => std::fs::read_to_string(path).map_err(|source| ScriptError::Read {
                 path: path.to_owned(),
                 source,
@@ -442,6 +453,17 @@ pub(crate) fn run_script(
                 runner.settle = SETTLE_FRAMES;
                 return;
             }
+            Step::PressKey => {
+                runner.next += 1;
+                ui.press_key();
+                return;
+            }
+            Step::AwaitText(wanted) => {
+                if !texts.iter().any(|text| text.0.contains(&wanted)) {
+                    return;
+                }
+                None
+            }
             Step::ExpectAnsweredByUi(kinds) => {
                 let answered = &runner.answered_by_ui;
                 let missing: Vec<_> = kinds.iter().filter(|k| !answered.contains(k)).collect();
@@ -567,6 +589,18 @@ impl UiPresses<'_, '_> {
         true
     }
 
+    /// `Q` goes down, from no window, as [`type_over`](Self::type_over)'s keys do.
+    fn press_key(&mut self) {
+        self.keys.write(KeyboardInput {
+            key_code: KeyCode::KeyQ,
+            logical_key: Key::Character("q".into()),
+            state: ButtonState::Pressed,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+    }
+
     /// The enabled button of `choice`'s lowest option, if it is on screen.
     fn first_answer(&self, choice: ChoiceId) -> Option<Entity> {
         self.answers
@@ -612,6 +646,7 @@ mod tests {
         assert!(Script::named("resume").is_ok());
         assert!(Script::named("offline").is_ok());
         assert!(Script::named("whole").is_ok_and(|s| s.ticks_per_frame.is_none()));
+        assert!(Script::named("repeat").is_ok());
         let typo = r#"{ "steps": [{ "awiat": "hub" }], "frame_limit": 1 }"#;
         assert!(serde_json::from_str::<Script>(typo).is_err());
     }

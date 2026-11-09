@@ -13,6 +13,7 @@ use std::sync::Arc;
 
 use anyhow::{Context, Result, bail};
 use idle_content::ContentDb;
+use idle_content::common::ChoiceKind;
 use idle_content::id::{ClassId, DungeonId, RaceId, SpecId};
 use idle_sim::replay::{self, Script};
 use idle_sim::state::Appearance;
@@ -123,6 +124,13 @@ fn print_tick(out: &mut impl Write, game: &mut Game, events: &[Event]) -> Result
 /// exactly; with `--name` the script is a golden (spec 12 §3.4).
 /// `--snapshot-at TICK` also prints `snapshot()` as that tick ends, its
 /// `combat` included (`[ARCH-050]`, `[PRES-040]`), in a `# snapshot ` line.
+/// `--repeat N` then plays up to N more runs as the app's summary does with
+/// "Repeat the last run" on (ADR-0048 D7, `[PRES-112]`, headless first): at
+/// each summary it acknowledges and starts `Snapshot.repeat.run`, the sim's
+/// `repeat_last` rule, unless `Snapshot.repeat.stop` holds or a talent pick
+/// was answered by hand (`--choices first`). Each repeat prints a
+/// `# repeat K/N: <dungeon>` line and a stop a `# repeat stopped: <why>` one,
+/// so the hash line does not move.
 pub(crate) fn run(args: &[String]) -> Result<()> {
     let mut seed = None;
     let mut dungeons: Vec<String> = Vec::new();
@@ -138,6 +146,7 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
     let mut script_out = None;
     let mut name = String::new();
     let mut snapshot_at = None;
+    let mut repeat: u32 = 0;
     let mut it = args.iter();
     while let Some(flag) = it.next() {
         match flag.as_str() {
@@ -173,6 +182,7 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
             "--content" => content = PathBuf::from(value),
             "--script" => script_out = Some(PathBuf::from(value)),
             "--name" => name.clone_from(value),
+            "--repeat" => repeat = value.parse().context("run: bad --repeat")?,
             "--snapshot-at" => {
                 snapshot_at = Some(Tick(value.parse().context("run: bad --snapshot-at")?));
             }
@@ -234,6 +244,10 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
     };
     let mut finished = false;
     let mut ran = false;
+    let mut repeated: u32 = 0;
+    // A talent pick answered by hand since the run started: a player's pick,
+    // which stops the repeat (ADR-0048 D7).
+    let mut talent_by_hand = false;
     while t.ticks < max_ticks {
         // `wait` answers the hub's choices before the first run (the
         // starter trait) like `first`, then nothing.
@@ -250,6 +264,7 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
                 payload: None,
             };
             let answered = choice.id;
+            talent_by_hand |= choice.kind == ChoiceKind::TalentPick;
             record(&mut game, resolve)?;
             // Another choice waiting at the same moment is answered before the
             // tick, as a replay applies every command stamped with one tick
@@ -277,11 +292,37 @@ pub(crate) fn run(args: &[String]) -> Result<()> {
                 record(&mut game, start)?;
                 started = true;
                 ran = true;
+                talent_by_hand = false;
             }
             Phase::Finished if started => {
                 if runs.len() == 0 {
-                    finished = true;
-                    break;
+                    if repeated == repeat {
+                        finished = true;
+                        break;
+                    }
+                    let view = game.snapshot().repeat;
+                    let stop = if talent_by_hand {
+                        Some("TalentPick".to_owned())
+                    } else {
+                        view.stop.map(|s| format!("{s:?}"))
+                    };
+                    let next = match (stop, view.run) {
+                        (None, Some(next)) => next,
+                        (stop, _) => {
+                            let why = stop.unwrap_or_else(|| "NothingToRun".to_owned());
+                            writeln!(out, "# repeat stopped: {why}")?;
+                            finished = true;
+                            break;
+                        }
+                    };
+                    record(&mut game, Command::AcknowledgeSummary)?;
+                    repeated += 1;
+                    if let Command::StartRun { dungeon, .. } = &next {
+                        writeln!(out, "# repeat {repeated}/{repeat}: {}", dungeon.as_str())?;
+                    }
+                    record(&mut game, next)?;
+                    talent_by_hand = false;
+                    continue;
                 }
                 record(&mut game, Command::AcknowledgeSummary)?;
                 started = false;

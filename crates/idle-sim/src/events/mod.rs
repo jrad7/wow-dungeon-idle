@@ -426,7 +426,7 @@ pub enum EventKind {
         price: u64,
     },
     /// A setting changed that this event alone tells a watcher about. `SetAutoPick`,
-    /// `SetPolicy`, `SetSpeed` and `SetOfflinePlan` stay silent, so no golden moves.
+    /// `SetPolicy`, `SetSpeed`, `SetOfflinePlan` and `SetRepeatRuns` stay silent, so no golden moves.
     SettingChanged {
         setting: SettingChange,
     },

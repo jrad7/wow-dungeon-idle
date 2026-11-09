@@ -40,7 +40,7 @@ pub use export::{
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).
-pub const CURRENT_FORMAT_VERSION: u32 = 9;
+pub const CURRENT_FORMAT_VERSION: u32 = 10;
 
 /// One step of the migration chain: `MIGRATIONS[i]` turns a version
 /// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
@@ -58,6 +58,7 @@ pub static MIGRATIONS: &[Migration] = &[
     v6_pending_kills,
     v7_frozen_run_auras,
     v8_down_since,
+    v9_repeat_runs,
 ];
 
 /// 1 → 2 (task 1.8.2): `Settings.offline_plan` is new; a save from before
@@ -232,6 +233,18 @@ fn v7_frozen_run_auras(_value: &mut Value) -> Result<(), MigrationError> {
     reason = "every migration has the `Migration` signature"
 )]
 fn v8_down_since(_value: &mut Value) -> Result<(), MigrationError> {
+    Ok(())
+}
+
+/// 9 → 10 (task 5.3.3, ADR-0048 D7): `Settings.repeat_runs` is new, absent
+/// when not set. Absent is `None`, which follows `auto_pick`: D7's default,
+/// so a format-9 game repeats online exactly when its auto-pick is on. The
+/// shape is unchanged otherwise, so there is nothing to rewrite.
+#[allow(
+    clippy::unnecessary_wraps,
+    reason = "every migration has the `Migration` signature"
+)]
+fn v9_repeat_runs(_value: &mut Value) -> Result<(), MigrationError> {
     Ok(())
 }
 

@@ -104,6 +104,11 @@ pub enum Command {
     SetAutoEquip {
         enabled: bool,
     },
+    /// Presentation hint only: the run summary repeats the last run
+    /// (ADR-0048 D7, spec 10 `[PRES-112]`).
+    SetRepeatRuns {
+        enabled: bool,
+    },
 }
 
 /// Extra data some options need, e.g. which hero to dismiss when accepting
@@ -136,10 +141,11 @@ pub enum CommandKind {
     SetSkipCombat,
     SetOfflineCap,
     SetAutoEquip,
+    SetRepeatRuns,
 }
 
 impl CommandKind {
-    pub const ALL: [CommandKind; 20] = [
+    pub const ALL: [CommandKind; 21] = [
         CommandKind::CreateHero,
         CommandKind::StartRun,
         CommandKind::Equip,
@@ -160,6 +166,7 @@ impl CommandKind {
         CommandKind::SetSkipCombat,
         CommandKind::SetOfflineCap,
         CommandKind::SetAutoEquip,
+        CommandKind::SetRepeatRuns,
     ];
 }
 
@@ -186,6 +193,7 @@ impl Command {
             Command::SetSkipCombat { .. } => CommandKind::SetSkipCombat,
             Command::SetOfflineCap { .. } => CommandKind::SetOfflineCap,
             Command::SetAutoEquip { .. } => CommandKind::SetAutoEquip,
+            Command::SetRepeatRuns { .. } => CommandKind::SetRepeatRuns,
         }
     }
 }
@@ -222,7 +230,8 @@ pub const fn valid_phases(kind: CommandKind) -> &'static [Phase] {
         | CommandKind::SetOfflinePlan
         | CommandKind::SetSkipCombat
         | CommandKind::SetOfflineCap
-        | CommandKind::SetAutoEquip => &Phase::ALL,
+        | CommandKind::SetAutoEquip
+        | CommandKind::SetRepeatRuns => &Phase::ALL,
     }
 }
 
@@ -436,6 +445,11 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
         Command::SetAutoEquip { enabled } => {
             ctx.state.settings.auto_equip = enabled;
             setting_changed(ctx, SettingChange::AutoEquip { enabled });
+            Ok(())
+        }
+        // Silent, as `SetSpeed` is: the setting is for presentation.
+        Command::SetRepeatRuns { enabled } => {
+            ctx.state.settings.repeat_runs = Some(enabled);
             Ok(())
         }
     }

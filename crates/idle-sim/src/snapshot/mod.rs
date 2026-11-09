@@ -43,6 +43,74 @@ pub struct Snapshot {
     pub settings: Settings,
     /// Clears and unlocks (spec 08 §3.9): what `StartRun` accepts.
     pub progress: ProgressView,
+    /// What the run summary repeats online, and what stops it (ADR-0048 D7).
+    pub repeat: RepeatView,
+}
+
+/// The run the summary repeats with "Repeat the last run" on (ADR-0048 D7,
+/// spec 10 `[PRES-112]`): the sim's `repeat_last` rule, worked out here so
+/// presentation never copies it (ADR-0047 D2's pattern), and the stops the
+/// game's state holds. A key pressed during the countdown is presentation's
+/// own stop.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct RepeatView {
+    /// `Settings::repeats`: the player's setting, else auto-pick's.
+    pub on: bool,
+    /// The `StartRun` `repeat_last` names now (spec 03 §8), whatever the
+    /// offline plan says; `None` when the guild has nothing it may run.
+    pub run: Option<crate::Command>,
+    /// The first stop that holds now, if any.
+    pub stop: Option<RepeatStop>,
+}
+
+/// Why the summary does not start the next run by itself (ADR-0048 D7).
+#[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RepeatStop {
+    /// A `TalentPick` is up with auto-pick off: left to the player.
+    TalentPick,
+    /// Recruits are queued, so `StartRun` would refuse (`CandidatesWaiting`,
+    /// ADR-0024 (1)).
+    CandidatesWaiting,
+    /// The bank holds more than `bank_warn_count` items (spec 08 §3.8: it
+    /// has no cap, so "full" is over the warning).
+    BankFull { held: u32, warn: u32 },
+    /// `repeat_last` names no run.
+    NothingToRun,
+}
+
+/// [`RepeatView`] of `state`.
+fn repeat_view(content: &ContentDb, state: &GameState) -> RepeatView {
+    let run = crate::offline::repeat_last_in(content, state);
+    let warn = content.tuning().loot.bank_warn_count;
+    let held = state
+        .guild
+        .as_ref()
+        .map_or(0, |g| u32::try_from(g.bank.items.len()).unwrap_or(u32::MAX));
+    let talent_left = !state.auto_pick()
+        && state
+            .pending_choice
+            .as_ref()
+            .is_some_and(|c| c.kind == idle_content::common::ChoiceKind::TalentPick);
+    let waiting = state
+        .guild
+        .as_ref()
+        .is_some_and(|g| !g.pending_invites.is_empty());
+    let stop = if talent_left {
+        Some(RepeatStop::TalentPick)
+    } else if waiting {
+        Some(RepeatStop::CandidatesWaiting)
+    } else if held > warn {
+        Some(RepeatStop::BankFull { held, warn })
+    } else if run.is_none() {
+        Some(RepeatStop::NothingToRun)
+    } else {
+        None
+    };
+    RepeatView {
+        on: state.settings.repeats(),
+        run,
+        stop,
+    }
 }
 
 /// `GameState.progress` for the dungeon picker (spec 08 §3.9, spec 10).
@@ -477,6 +545,7 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
         },
         pending_choice: state.pending_choice.clone(),
         settings: state.settings.clone(),
+        repeat: repeat_view(content, state),
         progress: ProgressView {
             cleared: state
                 .progress

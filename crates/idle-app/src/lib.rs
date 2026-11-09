@@ -57,6 +57,7 @@ pub mod page;
 pub mod perf;
 pub mod player;
 pub mod render;
+pub mod repeat;
 pub mod saves;
 pub mod scene;
 pub mod screens;
@@ -254,6 +255,8 @@ impl Plugin for GamePlugin {
             .init_resource::<DungeonPaths>()
             .init_resource::<AssetFailures>()
             .init_resource::<summary::RunTally>()
+            .init_resource::<repeat::Countdown>()
+            .init_resource::<repeat::RepeatQueued>()
             .insert_resource(Clipboard::for_run(
                 self.config.headless || self.script.is_some(),
             ))
@@ -311,7 +314,10 @@ impl Plugin for GamePlugin {
             )
             .add_systems(OnEnter(RunState::Choice), choice_ui::open_overlay)
             .add_systems(OnExit(RunState::Choice), choice_ui::close_overlay)
-            .add_systems(OnEnter(RunState::Summary), summary::spawn_summary)
+            .add_systems(
+                OnEnter(RunState::Summary),
+                (repeat::reset, summary::spawn_summary),
+            )
             .add_systems(
                 OnEnter(RunState::Loading),
                 (render::load_interior, scene::spawn_loader),
@@ -343,7 +349,8 @@ impl Plugin for GamePlugin {
                         controls::read_buttons,
                         controls::show_controls,
                         choice_ui::read_escape.run_if(in_state(RunState::Choice)),
-                        summary::read_continue.run_if(in_state(RunState::Summary)),
+                        (summary::read_continue, repeat::read_toggle)
+                            .run_if(in_state(RunState::Summary)),
                     )
                         .run_if(in_state(AppState::Run)),
                     // A choice's buttons: the run's overlay and summary, the starter trait, and a
@@ -388,9 +395,14 @@ impl Plugin for GamePlugin {
                     player::apply_moves.run_if(has_game()),
                     (
                         render::wait_for_interior.run_if(in_state(RunState::Loading)),
-                        (summary::refresh_summary, screens::run_summary)
+                        (
+                            summary::refresh_summary,
+                            repeat::count_down,
+                            screens::run_summary,
+                        )
                             .chain()
                             .run_if(in_state(RunState::Summary)),
+                        repeat::start_queued.run_if(in_state(AppState::Hub)),
                     ),
                 )
                     .chain(),

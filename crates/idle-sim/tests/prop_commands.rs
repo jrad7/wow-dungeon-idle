@@ -258,6 +258,7 @@ enum Gen {
     SetSkipCombat(bool),
     SetOfflineCap(u16),
     SetAutoEquip(bool),
+    SetRepeatRuns(bool),
 }
 
 #[derive(Clone, Debug)]
@@ -391,6 +392,7 @@ fn kind_strategies() -> Vec<(u32, BoxedStrategy<Gen>)> {
         (1, any::<bool>().prop_map(Gen::SetSkipCombat).boxed()),
         (1, (0u16..400).prop_map(Gen::SetOfflineCap).boxed()),
         (1, any::<bool>().prop_map(Gen::SetAutoEquip).boxed()),
+        (1, any::<bool>().prop_map(Gen::SetRepeatRuns).boxed()),
     ]
 }
 
@@ -404,8 +406,8 @@ fn gen_strategy() -> impl Strategy<Value = Gen> {
 fn sweep_strategy() -> impl Strategy<Value = Vec<Gen>> {
     // Indices into `kind_strategies`: hub management, settings, then
     // ResolveChoice, CreateHero, StartRun, AcknowledgeSummary, AbandonRun.
-    const ORDER: [usize; 20] = [
-        2, 3, 4, 5, 6, 7, 8, 9, 13, 14, 15, 16, 17, 18, 19, 10, 0, 1, 12, 11,
+    const ORDER: [usize; 21] = [
+        2, 3, 4, 5, 6, 7, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 10, 0, 1, 12, 11,
     ];
     let mut kinds: Vec<Option<BoxedStrategy<Gen>>> = kind_strategies()
         .into_iter()
@@ -692,6 +694,7 @@ fn resolve(game: &Game, g: &Gen) -> Command {
         Gen::SetSkipCombat(enabled) => Command::SetSkipCombat { enabled: *enabled },
         Gen::SetOfflineCap(hours) => Command::SetOfflineCap { hours: *hours },
         Gen::SetAutoEquip(enabled) => Command::SetAutoEquip { enabled: *enabled },
+        Gen::SetRepeatRuns(enabled) => Command::SetRepeatRuns { enabled: *enabled },
     }
 }
 
@@ -1069,6 +1072,7 @@ fn prop_command_matrix() {
         CommandKind::SetOfflinePlan,
         CommandKind::SetSkipCombat,
         CommandKind::SetAutoEquip,
+        CommandKind::SetRepeatRuns,
     ];
     let rejectable: BTreeSet<CommandKind> = all_kinds
         .iter()
