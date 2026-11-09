@@ -36,6 +36,9 @@ const AURA_BAND: f32 = 0.15;
 const AURA_RADIUS: f32 = 0.8;
 const AURA_RADIUS_STEP: f32 = 0.25;
 const AURA_UP: f32 = 0.05;
+/// A hold's line: how thick, and how high on each model it runs (the port's chest).
+const LINE_WIDTH: f32 = 0.06;
+const LINE_UP: f32 = 1.1;
 /// A visual's colour is its tile's, which is chosen to sit behind a letter, brighter.
 const VISUAL_BRIGHTNESS: f32 = 1.5;
 
@@ -131,6 +134,13 @@ pub struct AuraRing {
     pub model: ModelHandle,
 }
 
+/// One hop of a hold's line, from model `hop` of its chain to the next.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BeamLine {
+    pub fx: FxHandle,
+    pub hop: usize,
+}
+
 /// Bevy's image for each [`ImageHandle`] the port has given out, for the UI to draw.
 #[derive(Resource, Debug, Default)]
 pub struct StubImages(BTreeMap<ImageHandle, Handle<Image>>);
@@ -169,6 +179,7 @@ impl Plugin for StubPlugin {
                     fly_bolts,
                     animate_models,
                     place_rings,
+                    place_lines,
                     place_floors,
                     place_camera,
                     place_nameplates,
@@ -213,10 +224,17 @@ struct RingSlot {
     model: ModelHandle,
 }
 
+/// A hold's line through models, one bar per hop.
+struct LineSlot {
+    models: Vec<ModelHandle>,
+    hops: Vec<Entity>,
+}
+
 /// Made once, and shared by every visual.
 struct VisualMeshes {
     bolt: Handle<Mesh>,
     ring: Handle<Mesh>,
+    line: Handle<Mesh>,
 }
 
 /// What the systems keep between frames. Models are plain state here, not components, so
@@ -229,6 +247,7 @@ struct StubWorld {
     camera: CameraBlend,
     bolts: BTreeMap<FxHandle, BoltSlot>,
     rings: BTreeMap<FxHandle, RingSlot>,
+    lines: BTreeMap<FxHandle, LineSlot>,
     visual_meshes: Option<VisualMeshes>,
     /// One material per colour, since there are few colours and many casts.
     visual_materials: BTreeMap<[u8; 3], Handle<StandardMaterial>>,
@@ -244,6 +263,7 @@ impl StubWorld {
         let parts = self.visual_meshes.get_or_insert_with(|| VisualMeshes {
             bolt: meshes.add(Sphere::new(BOLT_RADIUS)),
             ring: meshes.add(Annulus::new(1.0 - AURA_BAND, 1.0)),
+            line: meshes.add(Cuboid::new(LINE_WIDTH, LINE_WIDTH, 1.0)),
         });
         let (bolt, ring) = (parts.bolt.clone(), parts.ring.clone());
         let material = self.visual_materials.entry(rgb).or_insert_with(|| {
@@ -266,6 +286,7 @@ impl Default for StubWorld {
             camera: CameraBlend::new(OPENING_CAMERA),
             bolts: BTreeMap::new(),
             rings: BTreeMap::new(),
+            lines: BTreeMap::new(),
             visual_meshes: None,
             visual_materials: BTreeMap::new(),
         }
@@ -509,7 +530,36 @@ fn apply_requests(
                     .id();
                 world.rings.insert(fx, RingSlot { entity, model });
             }
+            Request::AttachLine { fx, models, rgb } => {
+                world.visual_parts(rgb, &mut meshes, &mut materials);
+                let (Some(parts), Some(material)) = (
+                    world.visual_meshes.as_ref(),
+                    world.visual_materials.get(&rgb),
+                ) else {
+                    continue;
+                };
+                let (mesh, material) = (parts.line.clone(), material.clone());
+                let hops = (0..models.len().saturating_sub(1))
+                    .map(|hop| {
+                        commands
+                            .spawn((
+                                BeamLine { fx, hop },
+                                Mesh3d(mesh.clone()),
+                                MeshMaterial3d(material.clone()),
+                                Transform::default(),
+                                Visibility::Hidden,
+                            ))
+                            .id()
+                    })
+                    .collect();
+                world.lines.insert(fx, LineSlot { models, hops });
+            }
             Request::StopFx(fx) => {
+                if let Some(line) = world.lines.remove(&fx) {
+                    for hop in line.hops {
+                        commands.entity(hop).despawn();
+                    }
+                }
                 if let Some(bolt) = world.bolts.remove(&fx) {
                     commands.entity(bolt.entity).despawn();
                 }
@@ -593,6 +643,56 @@ fn place_rings(
             Visibility::Hidden
         });
     }
+}
+
+/// Runs each line's bars between its models' chests, shown while both ends are; a model that has gone
+/// hides its hops until the line is stopped.
+fn place_lines(
+    world: Res<StubWorld>,
+    mut bars: Query<(&mut Transform, &mut Visibility), With<BeamLine>>,
+) {
+    for line in world.lines.values() {
+        for (hop, bar) in line.hops.iter().enumerate() {
+            let Ok((mut transform, mut visibility)) = bars.get_mut(*bar) else {
+                continue;
+            };
+            let end = |i: usize| {
+                world
+                    .models
+                    .get(&line.models[i])
+                    .filter(|slot| slot.shown)
+                    .map(|slot| to_bevy(slot.motion.look().pos) + Vec3::Y * LINE_UP)
+            };
+            let Some(placed) = end(hop)
+                .zip(end(hop + 1))
+                .and_then(|(a, b)| line_transform(a, b))
+            else {
+                visibility.set_if_neq(Visibility::Hidden);
+                continue;
+            };
+            *transform = placed;
+            visibility.set_if_neq(Visibility::Inherited);
+        }
+    }
+}
+
+/// A unit bar along z, stretched and turned to run from `a` to `b`; `None` when they meet.
+fn line_transform(a: Vec3, b: Vec3) -> Option<Transform> {
+    let length = a.distance(b);
+    if length < f32::EPSILON {
+        return None;
+    }
+    let mut transform = Transform::from_translation((a + b) / 2.0);
+    transform.look_at(
+        b,
+        if (b - a).cross(Vec3::Y).length() > 1e-4 {
+            Vec3::Y
+        } else {
+            Vec3::X
+        },
+    );
+    transform.scale = Vec3::new(1.0, 1.0, length);
+    Some(transform)
 }
 
 fn place_floors(

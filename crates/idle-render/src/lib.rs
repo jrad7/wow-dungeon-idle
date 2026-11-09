@@ -350,8 +350,16 @@ pub trait FxRenderer {
     ) -> FxHandle;
     fn attach_aura_visual(&mut self, h: ModelHandle, fx: &SpellVisualRef) -> FxHandle;
     /// The caster's side of a visual on model `h`: a [`CastPart::Hold`] lasts until `stop_fx`, and a
-    /// [`CastPart::Release`] ends itself, though `stop_fx` on it is harmless.
-    fn cast_visual(&mut self, h: ModelHandle, fx: &SpellVisualRef, part: CastPart) -> FxHandle;
+    /// [`CastPart::Release`] ends itself, though `stop_fx` on it is harmless. `targets` are the models
+    /// the spell reaches, in order, for a visual that runs a beam from the caster through each in turn
+    /// (Chain Heal, Drain Life); empty for none, and a stale one is left out.
+    fn cast_visual(
+        &mut self,
+        h: ModelHandle,
+        fx: &SpellVisualRef,
+        part: CastPart,
+        targets: &[ModelHandle],
+    ) -> FxHandle;
     fn stop_fx(&mut self, h: FxHandle);
 }
 

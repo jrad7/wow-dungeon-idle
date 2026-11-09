@@ -4,16 +4,18 @@
 //! Task 3.2.6's probe, grown by task 4.8.2: a cast's precast (or channel) kit held on the caster, its
 //! cast kit at release, the missile, the impact kit at the target, and an aura's state kit, each model
 //! living by `benilla-units`' [`EffectLife`]: one-shots end themselves, and a stop plays a model's
-//! `Decay` out. Left out: a thrown weapon's clip, sounds, and beams (task 4.8.3). A flat ground quad
-//! draws as geometry, as the 1.12 client draws it.
+//! `Decay` out. Task 5.4.4 adds a cast kit's beam ([`ChainBeam`]) from the caster through the cast's
+//! targets: a cast-stage beam burns hop by hop and ends itself, and a channel's lasts until stopped.
+//! Left out: a thrown weapon's clip and sounds. A flat ground quad draws as geometry, as the 1.12
+//! client draws it.
 
 use std::collections::BTreeMap;
 
 use benilla_assets::coords::wow_to_bevy;
 use benilla_formats::{SpellVisualCatalog, VisualStages};
 use benilla_units::{
-    ATTACH_FALLBACKS, BodyState, EffectLife, EffectStage, SeatOn, UnitBody, kit_effects,
-    missile_effect,
+    ATTACH_FALLBACKS, BodyState, ChainBeam, EffectLife, EffectStage, SeatOn, UnitBody,
+    beam_attachment, kit_beam, kit_effects, missile_effect,
 };
 use bevy::prelude::*;
 use idle_render::{CastPart, FxHandle, RenderEvent, SpellVisualRef};
@@ -57,10 +59,11 @@ enum Stage {
     Standing,
 }
 
-/// One running visual: its stage and the bodies standing for it.
+/// One running visual: its stage, the bodies standing for it and its beams.
 struct Live {
     stage: Stage,
     bodies: Vec<Entity>,
+    beams: Vec<Entity>,
 }
 
 /// Every running visual, by the port's handle.
@@ -95,6 +98,23 @@ fn seated_kit(
             } else {
                 (stages.precast, EffectStage::Relive)
             }
+        }
+    }
+}
+
+/// The beam a seat draws: a release's cast kit's, and a hold's from its kit or else its channel kit,
+/// where a channel's beam lives (Drain Life). An aura draws none.
+fn seated_beam(
+    stages: &VisualStages,
+    catalog: &SpellVisualCatalog,
+    seated: Seated,
+    kit: u32,
+) -> Option<(benilla_formats::ChainProc, benilla_formats::ChainEffect)> {
+    match seated {
+        Seated::Aura => None,
+        Seated::Cast(CastPart::Release) => kit_beam(catalog, kit),
+        Seated::Cast(CastPart::Hold) => {
+            kit_beam(catalog, kit).or_else(|| kit_beam(catalog, stages.channel))
         }
     }
 }
@@ -170,26 +190,30 @@ impl Fxs {
                         impact,
                     },
                     bodies: vec![body],
+                    beams: Vec::new(),
                 }
             }
             None => Live {
                 stage: Stage::Standing,
                 bodies: impact_bodies(commands, &impact, flight.to),
+                beams: Vec::new(),
             },
         };
         self.0.insert(handle, live);
         Ok(())
     }
 
-    /// One of the visual's kits on `wearer`, each model at its attachment (`Seated`). `Err` as for
-    /// [`Self::fly`]; a `school:` reference, or a row with no such kit, as a bolt's has no state kit,
-    /// draws nothing.
+    /// One of the visual's kits on `wearer`, each model at its attachment (`Seated`), and for a cast
+    /// with targets in `reach` the kit's beam through them. `Err` as for [`Self::fly`]; a `school:`
+    /// reference, or a row with no such kit, as a bolt's has no state kit, draws nothing.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn seat(
         &mut self,
         commands: &mut Commands,
         catalog: Option<&SpellVisualCatalog>,
         handle: FxHandle,
         wearer: Entity,
+        reach: &[Entity],
         fx: &SpellVisualRef,
         seated: Seated,
     ) -> Result<(), String> {
@@ -200,7 +224,8 @@ impl Fxs {
         let stages = catalog.stages(id).ok_or_else(|| no_row(fx))?;
         let (kit, stage) = seated_kit(stages, catalog, seated);
         let effects = kit_effects(catalog, kit);
-        if effects.is_empty() {
+        let beam = seated_beam(stages, catalog, seated, kit).filter(|_| !reach.is_empty());
+        if effects.is_empty() && beam.is_none() {
             return Ok(());
         }
         // The trace a check run is read by (task 4.8.2): one line per kit started, and one as each visual ends.
@@ -226,11 +251,28 @@ impl Fxs {
                     .id()
             })
             .collect();
+        let beams = beam
+            .map(|(proc_, effect)| {
+                info!(
+                    "fx {} beam {}: {} hop(s), {}",
+                    handle.0,
+                    fx.0,
+                    reach.len(),
+                    if proc_.flag { "held" } else { "burns" }
+                );
+                let attach = beam_attachment(catalog, id);
+                commands
+                    .spawn(ChainBeam::new(proc_, effect, wearer, reach, attach))
+                    .id()
+            })
+            .into_iter()
+            .collect();
         self.0.insert(
             handle,
             Live {
                 stage: Stage::Standing,
                 bodies,
+                beams,
             },
         );
         Ok(())
@@ -241,6 +283,9 @@ impl Fxs {
     pub(crate) fn stop(&mut self, commands: &mut Commands, handle: FxHandle) {
         if let Some(live) = self.0.remove(&handle) {
             info!("fx {} stopped", handle.0);
+            for beam in live.beams {
+                commands.entity(beam).try_despawn();
+            }
             for body in live.bodies {
                 commands.queue(move |world: &mut World| {
                     let Ok(mut entity) = world.get_entity_mut(body) else {
@@ -276,6 +321,7 @@ pub(crate) fn drive_fx(
     link: Res<Link>,
     mut fxs: ResMut<Fxs>,
     mut bodies: Query<(&UnitBody, &mut Transform)>,
+    beams: Query<(), With<ChainBeam>>,
 ) {
     let dt = time.delta_secs();
     let mut shared = lock(&link.0);
@@ -295,9 +341,11 @@ pub(crate) fn drive_fx(
             commands.entity(*body).despawn();
             false
         });
+        // A beam ends itself, or goes with its caster.
+        live.beams.retain(|beam| beams.contains(*beam));
         match &mut live.stage {
             Stage::Standing => {
-                let going = !live.bodies.is_empty();
+                let going = !live.bodies.is_empty() || !live.beams.is_empty();
                 if !going {
                     info!("fx {} over", handle.0);
                 }
@@ -391,6 +439,7 @@ mod tests {
                     impact: vec!["i.mdx".to_owned()],
                 },
                 bodies: vec![body],
+                beams: Vec::new(),
             },
         );
         body
@@ -457,6 +506,7 @@ mod tests {
             Live {
                 stage: Stage::Standing,
                 bodies: vec![kit, missile],
+                beams: Vec::new(),
             },
         );
         world
@@ -486,6 +536,7 @@ mod tests {
             Live {
                 stage: Stage::Standing,
                 bodies: vec![gone],
+                beams: Vec::new(),
             },
         );
         advance(&mut world, 1);
@@ -518,6 +569,7 @@ mod tests {
                     tables,
                     FxHandle(1),
                     Entity::PLACEHOLDER,
+                    &[],
                     &fx,
                     seated,
                 );
@@ -553,6 +605,7 @@ mod tests {
                     tables,
                     FxHandle(1),
                     Entity::PLACEHOLDER,
+                    &[],
                     &fx,
                     seated,
                 );
@@ -633,6 +686,7 @@ mod tests {
             Some(&catalog),
             FxHandle(1),
             wearer,
+            &[],
             &SpellVisualRef::visual(5),
             hold,
         );
@@ -644,5 +698,97 @@ mod tests {
             EffectStage::Relive
         );
         assert_eq!(world.get::<SeatOn>(body).unwrap().wearer, wearer);
+    }
+
+    /// A chain proc in a kit: chain effect 1, one strand, `flag` for a channel's.
+    fn beam_kit(flag: bool) -> VisualKit {
+        let mut kit = VisualKit::default();
+        kit.char_proc_slots[0] = Some(benilla_formats::CharProc {
+            ty: 0,
+            params: [1.0, 1.0, if flag { 1.0 } else { 0.0 }, 0.0],
+        });
+        kit
+    }
+
+    fn chain_effect() -> benilla_formats::ChainEffect {
+        benilla_formats::ChainEffect {
+            avg_seg_len: 2.5,
+            half_width: 0.5,
+            noise_scale: 0.01,
+            scroll_period_s: -0.5,
+            bolt_life_ms: 300,
+            bolt_stagger_ms: 100,
+            texture: "Textures\\SpellChainEffects\\Lightning.blp".to_owned(),
+        }
+    }
+
+    // [PRES-013] Task 5.4.4: a cast's beam runs from the caster through its targets. A release's is
+    // its cast kit's and burns out; a hold's is its channel kit's and is held until stopped; with no
+    // targets, or for an aura, there is none; and a beam alone keeps the visual going.
+    #[test]
+    fn a_cast_runs_its_kits_beam_through_its_targets() {
+        // Visual 5: a cast kit (1) with a cast-stage beam; a channel kit (2) with a held one.
+        let stages = VisualStages {
+            cast: 1,
+            channel: 2,
+            ..VisualStages::default()
+        };
+        let catalog = SpellVisualCatalog::from_tables(
+            HashMap::from([(5, stages)]),
+            HashMap::from([(1, beam_kit(false)), (2, beam_kit(true))]),
+        )
+        .with_chain_effect(1, chain_effect());
+        let mut world = world();
+        let caster = world.spawn_empty().id();
+        let targets = [world.spawn_empty().id(), world.spawn_empty().id()];
+        let fx = SpellVisualRef::visual(5);
+        let mut queue = CommandQueue::default();
+        let mut fxs = Fxs::default();
+        let mut commands = Commands::new(&mut queue, &world);
+        let mut seat = |fxs: &mut Fxs, handle: u32, reach: &[Entity], seated: Seated| {
+            fxs.seat(
+                &mut commands,
+                Some(&catalog),
+                FxHandle(handle),
+                caster,
+                reach,
+                &fx,
+                seated,
+            )
+        };
+        assert_eq!(
+            seat(&mut fxs, 1, &targets, Seated::Cast(CastPart::Release)),
+            Ok(())
+        );
+        assert_eq!(
+            seat(&mut fxs, 2, &targets[..1], Seated::Cast(CastPart::Hold)),
+            Ok(())
+        );
+        assert_eq!(
+            seat(&mut fxs, 3, &[], Seated::Cast(CastPart::Release)),
+            Ok(())
+        );
+        assert_eq!(seat(&mut fxs, 4, &targets, Seated::Aura), Ok(()));
+        queue.apply(&mut world);
+        assert_eq!(
+            fxs.0.keys().copied().collect::<Vec<_>>(),
+            [FxHandle(1), FxHandle(2)],
+            "no beam, no models: nothing to run"
+        );
+        let release = world
+            .get::<ChainBeam>(fxs.0[&FxHandle(1)].beams[0])
+            .unwrap();
+        assert!(!release.held());
+        assert_eq!(release.hops(), 2);
+        let held = fxs.0[&FxHandle(2)].beams[0];
+        let hold = world.get::<ChainBeam>(held).unwrap();
+        assert!(hold.held());
+        assert_eq!(hold.hops(), 1);
+
+        let mut commands = Commands::new(&mut queue, &world);
+        fxs.stop(&mut commands, FxHandle(2));
+        queue.apply(&mut world);
+        assert!(world.get_entity(held).is_err(), "a stop ends a held beam");
+        assert!(!fxs.0.contains_key(&FxHandle(2)));
     }
 }

@@ -74,6 +74,7 @@ pub(crate) enum Request {
         model: ModelHandle,
         fx: SpellVisualRef,
         part: CastPart,
+        targets: Vec<ModelHandle>,
     },
     StopFx(FxHandle),
 }
@@ -292,8 +293,15 @@ impl FxRenderer for WenillaRenderer {
     }
 
     /// The visual's precast kit on the caster until `stop_fx`, or its channel kit with none, for a
-    /// `Hold`; its cast kit, which ends itself, for a `Release`. `fx` as above.
-    fn cast_visual(&mut self, h: ModelHandle, fx: &SpellVisualRef, part: CastPart) -> FxHandle {
+    /// `Hold`; its cast kit, which ends itself, for a `Release`. With `targets`, the kit's beam, if it
+    /// has one, from the caster through each (task 5.4.4). `fx` as above.
+    fn cast_visual(
+        &mut self,
+        h: ModelHandle,
+        fx: &SpellVisualRef,
+        part: CastPart,
+        targets: &[ModelHandle],
+    ) -> FxHandle {
         let handle = FxHandle(self.next_handle());
         if self.is_live(h) {
             self.request(Request::CastVisual {
@@ -301,6 +309,11 @@ impl FxRenderer for WenillaRenderer {
                 model: h,
                 fx: fx.clone(),
                 part,
+                targets: targets
+                    .iter()
+                    .copied()
+                    .filter(|t| self.is_live(*t))
+                    .collect(),
             });
         }
         handle
@@ -551,15 +564,18 @@ mod tests {
     fn a_cast_visual_on_a_stale_model_asks_for_nothing() {
         let mut renderer = WenillaRenderer::default();
         let fx = SpellVisualRef::visual(516);
-        renderer.cast_visual(ModelHandle(99), &fx, CastPart::Hold);
+        renderer.cast_visual(ModelHandle(99), &fx, CastPart::Hold, &[]);
         assert!(lock(&renderer.shared).requests.is_empty());
         let model = renderer.spawn(&creature(), "Evoker", FEET);
+        let target = renderer.spawn(&creature(), "Target", FEET);
         lock(&renderer.shared).requests.clear();
-        let hold = renderer.cast_visual(model, &fx, CastPart::Hold);
+        // A stale target is left out (task 5.4.4).
+        let hold = renderer.cast_visual(model, &fx, CastPart::Hold, &[ModelHandle(99), target]);
         let requests = std::mem::take(&mut lock(&renderer.shared).requests);
         assert!(matches!(
-            requests[0],
-            Request::CastVisual { handle, model: on, part: CastPart::Hold, .. } if handle == hold && on == model
+            &requests[0],
+            Request::CastVisual { handle, model: on, part: CastPart::Hold, targets, .. }
+                if *handle == hold && *on == model && *targets == vec![target]
         ));
     }
 

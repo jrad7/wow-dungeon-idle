@@ -18,7 +18,10 @@
 //! and reports that many seconds later; `--gear SECS` stands task 4.8.1's grid, a human man and a tauren
 //! woman each with a sword and a tower shield, a drawn bow, a cloak (turned to show it) and a
 //! two-hander, and a row of v1 creatures holding their weapons, then reports how many failed that many
-//! seconds later; `--vsync off` runs as fast as it can, which is how to read the headroom;
+//! seconds later; `--beams SECS` stands a caster and three targets, holds Drain Life on the last and
+//! releases Chained Bolt and Chain Heal through all three in turn every second (task 5.4.4's beams),
+//! then stops the hold that many seconds later and reports the live visuals once they should all be
+//! over; `--vsync off` runs as fast as it can, which is how to read the headroom;
 //! `--stats-every SECS` sets how often it logs (5 by default). Run directly on WSL rather than through
 //! `just`, a window needs `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir WAYLAND_DISPLAY=wayland-0`.
 //!
@@ -38,7 +41,7 @@ use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::time::Real;
 use bevy::window::{PresentMode, WindowResolution};
 use idle_render::{
-    AnimationId, Appearance, CameraPose, CharacterVisual, ChrRaceId, ClassRef, DisplayId,
+    AnimationId, Appearance, CameraPose, CastPart, CharacterVisual, ChrRaceId, ClassRef, DisplayId,
     DungeonPath, EquipmentVisuals, FxHandle, HeldVisuals, IconRef, ImageHandle, InteriorHandle,
     InteriorRef, ModelHandle, Pose, RenderEvent, Renderer, Socket, SpellVisualRef, WmoRef,
 };
@@ -105,6 +108,19 @@ const PROBE_CLASSES: [&str; 10] = [
     "class:bard",
 ];
 const PROBE_ICON_PIXELS: f32 = 48.0;
+/// `--beams`: v1's three beam visuals (task 4.8.3's census), Drain Life held and the two chains let go
+/// in turn, where they stand, and how long after the hold's stop every visual should be over.
+const BEAM_HELD: &str = "visual:177";
+const BEAM_RELEASED: [&str; 2] = ["visual:36", "visual:3659"];
+const BEAM_EVERY: f32 = 1.0;
+/// The caster stands to one side and nearer the camera, so every hop, the first too, runs across
+/// the shot.
+const BEAM_FORWARD: f32 = -2.0;
+const BEAM_SIDE: f32 = 8.0;
+const BEAM_TARGETS_FORWARD: f32 = 11.0;
+const BEAM_SPACING: f32 = 4.0;
+/// Chain Heal's cast-kit models run about 6 s, longer than any beam.
+const BEAM_SETTLE: f32 = 8.0;
 /// `--gear`: the bodies, as `--probe`'s, and where their rows and the creatures' stand.
 const GEAR_HEROES: [(u32, u8); 2] = [(1, 0), (6, 1)];
 const GEAR_FORWARD: [f32; 2] = [5.0, 7.5];
@@ -276,6 +292,8 @@ struct Options {
     probe: Option<f32>,
     /// How long after standing the gear grid to report on it.
     gear: Option<f32>,
+    /// How long to run the beams before stopping them.
+    beams: Option<f32>,
     /// `--vsync off`.
     no_vsync: bool,
     /// How often to log a `probe: stats` line; `None` means the default.
@@ -296,6 +314,7 @@ struct Progress {
     gear_at: Option<(f32, u32)>,
     gear_reported: bool,
     probe: Probes,
+    beams: Beams,
     /// Frames since the last `probe: stats` line, and when that was.
     stats: FrameWindow,
     stats_at: f32,
@@ -314,6 +333,21 @@ struct Probes {
     icons_drawn: bool,
     last_shot: Option<f32>,
     shots: usize,
+    reported: bool,
+}
+
+/// Where `--beams` has got to.
+#[derive(Default)]
+struct Beams {
+    /// When it started, and how many assets had failed by then.
+    began: Option<(f32, u32)>,
+    caster: Option<ModelHandle>,
+    targets: Vec<ModelHandle>,
+    hold: Option<FxHandle>,
+    last_cast: Option<f32>,
+    casts: usize,
+    /// When the hold was stopped.
+    stopped: Option<f32>,
     reported: bool,
 }
 
@@ -344,6 +378,7 @@ fn options() -> Options {
             "--grid" => options.grid = value.parse().ok().filter(|secs| *secs >= 0.0),
             "--probe" => options.probe = value.parse().ok().filter(|secs| *secs >= 0.0),
             "--gear" => options.gear = value.parse().ok().filter(|secs| *secs >= 0.0),
+            "--beams" => options.beams = value.parse().ok().filter(|secs| *secs >= 0.0),
             "--vsync" if value == "off" => options.no_vsync = true,
             "--stats-every" => {
                 options.stats_every = value.parse().ok().filter(|secs| *secs > 0.0);
@@ -412,6 +447,7 @@ fn main() -> AppExit {
                 spawn_grid,
                 spawn_gear,
                 run_probe,
+                run_beams,
                 draw_probe_icons,
                 finish,
             )
@@ -703,6 +739,99 @@ fn run_probe(
             "probe: probe {} failed after {report_after}s, {} missiles, {during:?}",
             during.assets_failed - failed_before,
             probes.shots,
+        );
+    }
+}
+
+/// `--beams`: see the file's docs. The hold goes up once every body is ready, so its beam has ends to
+/// run between from its first frame.
+fn run_beams(
+    time: Res<Time<Real>>,
+    options: Res<Options>,
+    mut probe: ResMut<Probe>,
+    mut progress: ResMut<Progress>,
+) {
+    let Some(run_for) = options.beams else {
+        return;
+    };
+    if progress.up_at.is_none() || progress.beams.reported {
+        return;
+    }
+    let now = time.elapsed_secs();
+    let Probe {
+        renderer,
+        origin,
+        target,
+        ..
+    } = probe.as_mut();
+    let beams = &mut progress.beams;
+    let Some((began, failed_before)) = beams.began else {
+        beams.began = Some((now, renderer.diagnostics().assets_failed));
+        let hero = |race: u32, gender: u8| CharacterVisual::Character {
+            race: ChrRaceId(race),
+            class: ClassRef("class:warlock".to_owned()),
+            appearance: Appearance {
+                gender,
+                ..Appearance::default()
+            },
+            visuals: EquipmentVisuals::default(),
+        };
+        let pose = row_pose(origin, BEAM_FORWARD, BEAM_SIDE, 0, 2);
+        beams.caster = Some(renderer.spawn(&hero(5, 0), "", pose));
+        beams.targets.extend(*target);
+        for (i, (race, gender)) in PROBE_HEROES.into_iter().enumerate() {
+            let pose = row_pose(
+                origin,
+                BEAM_TARGETS_FORWARD,
+                BEAM_SPACING,
+                i,
+                PROBE_HEROES.len(),
+            );
+            beams
+                .targets
+                .push(renderer.spawn(&hero(race, gender), "", pose));
+        }
+        return;
+    };
+    let Some(caster) = beams.caster else {
+        return;
+    };
+
+    if beams.stopped.is_none() {
+        if beams.hold.is_none() && now >= began + 2.0 {
+            let held = SpellVisualRef(BEAM_HELD.to_owned());
+            // The last target, so its beam is not under the chains' first hop.
+            let last = &beams.targets[beams.targets.len().saturating_sub(1)..];
+            beams.hold = Some(renderer.cast_visual(caster, &held, CastPart::Hold, last));
+        }
+        if beams.hold.is_some() && beams.last_cast.is_none_or(|at| now >= at + BEAM_EVERY) {
+            beams.last_cast = Some(now);
+            let visual =
+                SpellVisualRef(BEAM_RELEASED[beams.casts % BEAM_RELEASED.len()].to_owned());
+            renderer.cast_visual(caster, &visual, CastPart::Release, &beams.targets);
+            beams.casts += 1;
+        }
+        if now >= began + run_for {
+            let during = renderer.diagnostics();
+            if let Some(hold) = beams.hold.take() {
+                renderer.stop_fx(hold);
+            }
+            beams.stopped = Some(now);
+            println!(
+                "probe: beams stopped after {run_for}s, {} releases, {during:?}",
+                beams.casts
+            );
+        }
+        return;
+    }
+    if beams.stopped.is_some_and(|at| now >= at + BEAM_SETTLE) {
+        beams.reported = true;
+        let after = renderer.diagnostics();
+        println!(
+            "probe: beams {} failed, {} fx live {BEAM_SETTLE}s after the stop: {}",
+            after.assets_failed - failed_before,
+            after.fx,
+            if after.fx == 0 { "ok" } else { "FAIL" }
         );
     }
 }

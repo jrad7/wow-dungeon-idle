@@ -32,7 +32,7 @@ Met (task 4.1.3). Each port call has a visible result.
 | `play_animation` | One tween per family of the port's table, below |
 | `spawn_spell_visual` | A ball in the visual's colour (a `school:<school>` reference's school colour, else a hash of the reference), from `from` to `to` in `secs`, gone on arrival. It lasts at least 0.2 s, so an instant one is seen |
 | `attach_aura_visual`, `stop_fx` | A ring on the floor under the model, in the visual's colour, until stopped or the model goes. Each further aura on a model is a wider ring |
-| `cast_visual` | `Hold`: an aura's ring, until stopped. `Release`: a ball in the visual's colour rising from the chest to half a yard over the head in 0.3 s, gone on arrival (task 4.8.2) |
+| `cast_visual` | `Hold`: an aura's ring, until stopped, and with targets a line in the same colour from the caster's chest through each target's in turn, hidden while an end is not shown (task 5.4.4). `Release`: a ball in the visual's colour rising from the chest to half a yard over the head in 0.3 s, gone on arrival (task 4.8.2) |
 | `icon`, `class_portrait` | Real: a letter on a colour, one per thing shown. `StubImages` maps a handle to Bevy's image |
 | `poll_events`, `diagnostics` | Real. `fx` counts what is still running; `memory_bytes` is `None`; `assets_failed` is 0, since it reads no asset |
 | `set_ambience` | Nothing: a hook only in v1 |

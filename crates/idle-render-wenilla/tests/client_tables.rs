@@ -868,7 +868,8 @@ fn every_v1_visuals_kits_are_in_the_client() {
 //
 // Decision (2026-11-08): neither is built. The 1.12 client draws a ground quad as an ordinary
 // depth-tested batch; draping it is `benilla_world::ground_fx`'s own deviation, so the adapter's
-// geometry is the client's look. Three beams are "a few" by the task's rule, left for Phase 5.
+// geometry is the client's look. Three beams are "a few" by the task's rule, left for Phase 5, and
+// built by task 5.4.4 (`benilla-units`' `ChainBeam`, through `cast_visual`'s targets).
 // A count that moves means content changed: read the decision again.
 #[test]
 #[ignore = "owner: needs a 1.12.1 client's Data folder in IDLE_DATA"]

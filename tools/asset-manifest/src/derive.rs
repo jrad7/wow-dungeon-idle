@@ -14,8 +14,8 @@
 //! - **Characters:** 8 races by 2 sexes, every dial content's ranges allow, through the engine's own
 //!   composite plan.
 //! - **Items:** every wearable item's models and textures, for each race and sex a helm needs.
-//! - **Spells:** every content visual's kits (precast, cast, impact, state, channel), its missile and
-//!   its area effect.
+//! - **Spells:** every content visual's kits (precast, cast, impact, state, channel) with each kit's
+//!   beam texture, its missile and its area effect.
 //! - **Interface:** content's icons, the class crests and the client's font.
 //!
 //! A name goes in only if the client has it. What a rule names and the client lacks is reported, as
@@ -794,8 +794,9 @@ impl Walk<'_> {
         Ok(())
     }
 
-    /// A spell visual: each kit's effect models, the missile and the area effect
-    /// (`benilla-units` `fx.rs`: `kit_effects`, `missile_effect`).
+    /// A spell visual: each kit's effect models and its beam's texture, the missile and the area
+    /// effect (`benilla-units` `fx.rs`: `kit_effects`, `missile_effect`; `beam.rs`: `kit_beam`, whose
+    /// rule is repeated here).
     fn visual(&mut self, tables: &Tables, id: u32) {
         let by = format!("spell visual {id}");
         let Some(stages) = tables.visuals.stages(id).copied() else {
@@ -810,6 +811,15 @@ impl Walk<'_> {
             stages.state,
             stages.channel,
         ] {
+            let beam = tables
+                .visuals
+                .kit(kit)
+                .and_then(|kit| kit.chain_proc())
+                .filter(|chain| chain.beams > 0)
+                .and_then(|chain| tables.visuals.chain_effect(chain.effect_id));
+            if let Some(beam) = beam {
+                self.texture(&beam.texture.clone(), &by);
+            }
             if let Some(kit) = tables.visuals.kit(kit) {
                 models.extend(
                     kit.effects()

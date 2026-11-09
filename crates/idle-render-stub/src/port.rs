@@ -71,6 +71,12 @@ pub(crate) enum Request {
         model: ModelHandle,
         rgb: [u8; 3],
     },
+    /// A hold's line from `models[0]` through each of the rest, under the hold's handle.
+    AttachLine {
+        fx: FxHandle,
+        models: Vec<ModelHandle>,
+        rgb: [u8; 3],
+    },
     StopFx(FxHandle),
 }
 
@@ -326,11 +332,29 @@ impl FxRenderer for StubRenderer {
         handle
     }
 
-    /// A hold is an aura's ring under the caster until `stop_fx`; a release is a ball rising from
-    /// its chest to over its head, gone on arrival (task 4.8.2).
-    fn cast_visual(&mut self, h: ModelHandle, fx: &SpellVisualRef, part: CastPart) -> FxHandle {
+    /// A hold is an aura's ring under the caster until `stop_fx`, and with targets a line in the same
+    /// colour from its chest through each of theirs (task 5.4.4, the stub's beam); a release is a
+    /// ball rising from its chest to over its head, gone on arrival (task 4.8.2).
+    fn cast_visual(
+        &mut self,
+        h: ModelHandle,
+        fx: &SpellVisualRef,
+        part: CastPart,
+        targets: &[ModelHandle],
+    ) -> FxHandle {
         match part {
-            CastPart::Hold => self.attach_aura_visual(h, fx),
+            CastPart::Hold => {
+                let handle = self.attach_aura_visual(h, fx);
+                if self.models.contains_key(&h) && !targets.is_empty() {
+                    let models = std::iter::once(h).chain(targets.iter().copied()).collect();
+                    self.request(Request::AttachLine {
+                        fx: handle,
+                        models,
+                        rgb: fx_colour(fx),
+                    });
+                }
+                handle
+            }
             CastPart::Release => {
                 if !self.models.contains_key(&h) {
                     return FxHandle(self.next_handle());
@@ -683,8 +707,8 @@ mod tests {
         let model = renderer.spawn(&hero(), "Mage", AT);
         drained(&renderer);
         let fx = SpellVisualRef::visual(516);
-        let hold = renderer.cast_visual(model, &fx, CastPart::Hold);
-        let release = renderer.cast_visual(model, &fx, CastPart::Release);
+        let hold = renderer.cast_visual(model, &fx, CastPart::Hold, &[]);
+        let release = renderer.cast_visual(model, &fx, CastPart::Release, &[]);
         let requests = drained(&renderer);
         assert!(matches!(
             requests[0],
@@ -701,9 +725,38 @@ mod tests {
 
         renderer.despawn(model);
         drained(&renderer);
-        renderer.cast_visual(model, &fx, CastPart::Hold);
-        renderer.cast_visual(model, &fx, CastPart::Release);
+        renderer.cast_visual(model, &fx, CastPart::Hold, &[model]);
+        renderer.cast_visual(model, &fx, CastPart::Release, &[model]);
         assert!(drained(&renderer).is_empty());
+    }
+
+    // [PRES-011] [PRES-013] Task 5.4.4: a hold with targets also draws a line from the caster through
+    // each, under the hold's own handle, so one stop ends ring and line; a release draws no line.
+    #[test]
+    fn a_hold_with_targets_draws_a_line_through_them() {
+        let mut renderer = StubRenderer::new();
+        let caster = renderer.spawn(&hero(), "Shaman", AT);
+        let first = renderer.spawn(&hero(), "Tank", AT);
+        let second = renderer.spawn(&hero(), "Rogue", AT);
+        drained(&renderer);
+        let fx = SpellVisualRef::visual(3659);
+        let hold = renderer.cast_visual(caster, &fx, CastPart::Hold, &[first, second]);
+        let requests = drained(&renderer);
+        assert_eq!(requests.len(), 2, "{requests:?}");
+        let colour = fx_colour(&fx);
+        assert!(matches!(
+            &requests[1],
+            Request::AttachLine { fx, models, rgb }
+                if *fx == hold && *models == vec![caster, first, second] && *rgb == colour
+        ));
+        renderer.cast_visual(caster, &fx, CastPart::Release, &[first]);
+        assert!(
+            !drained(&renderer)
+                .iter()
+                .any(|r| matches!(r, Request::AttachLine { .. }))
+        );
+        renderer.stop_fx(hold);
+        assert!(matches!(drained(&renderer)[..], [Request::StopFx(h)] if h == hold));
     }
 
     // [PRES-011] A new interior starts its floor and walls again.

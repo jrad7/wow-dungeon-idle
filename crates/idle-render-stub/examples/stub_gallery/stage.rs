@@ -211,11 +211,12 @@ pub fn stage(renderer: &mut dyn Renderer) -> Staged {
     let stopped = bolt(renderer, party[2], enemies[2], FROST);
     renderer.stop_fx(stopped);
 
-    // A cast held and let go (task 4.8.2), so nothing of it is left in the shot.
+    // A cast held at a target and let go (tasks 4.8.2, 5.4.4), so nothing of it is left in the shot.
     let hold = renderer.cast_visual(
         party[3],
         &SpellVisualRef(FIREBALL.to_owned()),
         CastPart::Hold,
+        &[enemies[1]],
     );
     renderer.stop_fx(hold);
 

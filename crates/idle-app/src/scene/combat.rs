@@ -242,8 +242,13 @@ impl FightScene {
                     self.begin_cover(Cover::Return, cut, walk, renderer);
                 }
             }
-            EventKind::CastStarted { unit, ability, .. } => {
-                self.on_cast(unit.0, ability, cut, content, renderer);
+            EventKind::CastStarted {
+                unit,
+                ability,
+                targets,
+                ..
+            } => {
+                self.on_cast(unit.0, ability, targets, cut, content, renderer);
                 if !cut && has_cutin(content, ability) {
                     self.over_the_shoulder(unit.0, renderer);
                 }
@@ -342,7 +347,14 @@ impl FightScene {
         self.stage(&cast, true, walk, content, renderer);
         for unit in &view.units {
             if let Some(cast) = &unit.cast {
-                self.on_cast(unit.spawn.unit.0, &cast.ability, false, content, renderer);
+                self.on_cast(
+                    unit.spawn.unit.0,
+                    &cast.ability,
+                    &cast.targets,
+                    false,
+                    content,
+                    renderer,
+                );
             }
             for aura in &unit.auras {
                 self.wear(unit.spawn.unit.0, &aura.aura, renderer);
@@ -404,6 +416,21 @@ impl FightScene {
         self.defeat_clock = None;
         self.laid_out.clear();
         self.drop_fight(renderer);
+    }
+
+    /// The models a spell from `caster` reaches, in the sim's order, for a beam (task 5.4.4): those
+    /// on screen, less the caster itself.
+    fn target_models(&self, caster: u32, targets: &[UnitId]) -> Vec<ModelHandle> {
+        let Some(fight) = &self.fight else {
+            return Vec::new();
+        };
+        targets
+            .iter()
+            .filter(|target| target.0 != caster)
+            .filter_map(|target| fight.bodies.get(&target.0))
+            .filter(|body| body.visible())
+            .map(|body| body.model)
+            .collect()
     }
 
     fn body(&mut self, unit: u32) -> Option<&mut Body> {
@@ -643,6 +670,7 @@ impl FightScene {
         &mut self,
         unit: u32,
         ability: &str,
+        targets: &[UnitId],
         cut: bool,
         content: &ContentDb,
         renderer: &mut dyn Renderer,
@@ -650,6 +678,7 @@ impl FightScene {
         let shown =
             !cut && self.cover.is_none() && self.fight.as_ref().is_some_and(|fight| !fight.ended);
         let visual = self.visuals.ability(ability).filter(|_| shown).cloned();
+        let reached = self.target_models(unit, targets);
         let Some(body) = self.body(unit) else {
             return;
         };
@@ -660,7 +689,7 @@ impl FightScene {
             && body.visible()
             && !body.down
         {
-            body.hold = Some(renderer.cast_visual(model, &visual, CastPart::Hold));
+            body.hold = Some(renderer.cast_visual(model, &visual, CastPart::Hold, &reached));
         }
         let hold = anim::of_ability(content, ability).and_then(|(row, _)| anim::cast_loop(row));
         if let Some(hold) = hold {
@@ -706,6 +735,7 @@ impl FightScene {
             return;
         }
         let pace = self.pace;
+        let reached = self.target_models(unit, targets);
         let Some(visual) = self.visuals.ability(ability) else {
             return;
         };
@@ -724,7 +754,7 @@ impl FightScene {
         };
         // The cast kit flashes on the caster as the spell goes. It ends itself, but the scene stops it as it
         // does a landed flight, so a renderer that is not drawing still comes back to no visuals.
-        let release = renderer.cast_visual(caster.model, visual, CastPart::Release);
+        let release = renderer.cast_visual(caster.model, visual, CastPart::Release, &reached);
         fight.flights.push((release, IMPACT_SECS));
         let from = renderer.anchor(caster.model, Socket::HandR);
         let lone = [UnitId(unit)];
@@ -1569,6 +1599,73 @@ mod tests {
         let mark = f.mark();
         f.send(&cast(0, heal));
         assert_eq!(cast_parts(&f.since(mark)), vec![]);
+    }
+
+    // [PRES-013] Task 5.4.4, §3.6: a cast names the models its spell reaches, in the sim's order, so
+    // an engine can run a beam through them: the hold from `CastStarted`'s targets, the release from
+    // `AbilityUsed`'s, the caster left out of both.
+    #[test]
+    fn a_cast_names_the_models_it_reaches() {
+        let mut f = fixture(Vec::new());
+        f.in_fight(1);
+        let shaman = f.model(0);
+        let (tank, other, enemy) = (f.model(2), f.model(1), f.model(5));
+        let heal = "ability:shaman.chain_heal";
+        let fx = Visuals::of(db()).ability(heal).cloned().expect("a visual");
+        let targets = |ids: &[u32]| ids.iter().map(|id| UnitId(*id)).collect::<Vec<_>>();
+
+        let mark = f.mark();
+        f.send(&EventKind::CastStarted {
+            unit: UnitId(0),
+            ability: heal.to_owned(),
+            targets: targets(&[2, 0, 1]),
+            ends_at: Tick(99),
+        });
+        f.send(&EventKind::AbilityUsed {
+            unit: UnitId(0),
+            ability: heal.to_owned(),
+            targets: targets(&[2, 1, 0]),
+        });
+        let calls: Vec<RenderCall> = f
+            .since(mark)
+            .into_iter()
+            .filter(|call| matches!(call, RenderCall::CastVisual { .. }))
+            .collect();
+        assert_eq!(
+            calls,
+            vec![
+                RenderCall::CastVisual {
+                    model: shaman,
+                    fx: fx.clone(),
+                    part: CastPart::Hold,
+                    targets: vec![tank, other],
+                },
+                RenderCall::CastVisual {
+                    model: shaman,
+                    fx,
+                    part: CastPart::Release,
+                    targets: vec![tank, other],
+                },
+            ]
+        );
+
+        // A bolt at the enemy names it; a spell on oneself names nobody.
+        let mark = f.mark();
+        f.send(&EventKind::AbilityUsed {
+            unit: UnitId(0),
+            ability: heal.to_owned(),
+            targets: targets(&[5]),
+        });
+        f.send(&cast(0, heal));
+        let reached: Vec<Vec<ModelHandle>> = f
+            .since(mark)
+            .into_iter()
+            .filter_map(|call| match call {
+                RenderCall::CastVisual { targets, .. } => Some(targets),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(reached, vec![vec![enemy], vec![]]);
     }
 
     // §3.6: a hit flinches, unless it took nothing off, or killed, or the target is already down.

@@ -307,20 +307,30 @@ fn apply_requests(
                 }
             }
             Request::AttachAura { handle, model, fx } => {
-                seat(&mut work, &link, handle, model, &fx, Seated::Aura);
+                seat(&mut work, &link, handle, model, &fx, Seated::Aura, &[]);
             }
             Request::CastVisual {
                 handle,
                 model,
                 fx,
                 part,
-            } => seat(&mut work, &link, handle, model, &fx, Seated::Cast(part)),
+                targets,
+            } => seat(
+                &mut work,
+                &link,
+                handle,
+                model,
+                &fx,
+                Seated::Cast(part),
+                &targets,
+            ),
             Request::StopFx(handle) => work.fxs.stop(&mut work.commands, handle),
         }
     }
 }
 
-/// One of a visual's kits on a model (`Seated`); a model that has gone takes nothing.
+/// One of a visual's kits on a model (`Seated`), and its beam through `targets`; a model that has
+/// gone takes nothing, and a target that has gone is left out.
 fn seat(
     work: &mut ModelWork,
     link: &Link,
@@ -328,15 +338,25 @@ fn seat(
     model: ModelHandle,
     fx: &SpellVisualRef,
     seated: Seated,
+    targets: &[ModelHandle],
 ) {
     let visuals = work.tables.as_ref().and_then(|t| t.visuals.as_ref());
     let Some(wearer) = work.models.root(model) else {
         return;
     };
-    if let Err(path) = work
-        .fxs
-        .seat(&mut work.commands, visuals, handle, wearer, fx, seated)
-    {
+    let reach: Vec<Entity> = targets
+        .iter()
+        .filter_map(|target| work.models.root(*target))
+        .collect();
+    if let Err(path) = work.fxs.seat(
+        &mut work.commands,
+        visuals,
+        handle,
+        wearer,
+        &reach,
+        fx,
+        seated,
+    ) {
         report_failed(link, path);
     }
 }

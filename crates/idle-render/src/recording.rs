@@ -64,6 +64,7 @@ pub enum RenderCall {
         model: ModelHandle,
         fx: SpellVisualRef,
         part: CastPart,
+        targets: Vec<ModelHandle>,
     },
     StopFx(FxHandle),
     Icon(IconRef),
@@ -320,11 +321,18 @@ impl FxRenderer for RecordingRenderer {
         h
     }
 
-    fn cast_visual(&mut self, h: ModelHandle, fx: &SpellVisualRef, part: CastPart) -> FxHandle {
+    fn cast_visual(
+        &mut self,
+        h: ModelHandle,
+        fx: &SpellVisualRef,
+        part: CastPart,
+        targets: &[ModelHandle],
+    ) -> FxHandle {
         self.log.push(RenderCall::CastVisual {
             model: h,
             fx: fx.clone(),
             part,
+            targets: targets.to_vec(),
         });
         let h = FxHandle(self.next_id());
         // A release ends itself, so only a hold stays among the live visuals.
@@ -647,17 +655,19 @@ mod tests {
         let (mut r, log) = boxed();
         let h = r.spawn(&defias(), "Evoker", POSE);
         let fx = SpellVisualRef::visual(516);
-        let hold = r.cast_visual(h, &fx, CastPart::Hold);
-        r.cast_visual(h, &fx, CastPart::Release);
+        let hold = r.cast_visual(h, &fx, CastPart::Hold, &[]);
+        r.cast_visual(h, &fx, CastPart::Release, &[h]);
         assert!(log.calls().contains(&RenderCall::CastVisual {
             model: h,
             fx: fx.clone(),
-            part: CastPart::Hold
+            part: CastPart::Hold,
+            targets: vec![]
         }));
         assert!(log.calls().contains(&RenderCall::CastVisual {
             model: h,
             fx,
-            part: CastPart::Release
+            part: CastPart::Release,
+            targets: vec![h]
         }));
         assert_eq!(r.diagnostics().fx, 1);
         r.stop_fx(hold);
