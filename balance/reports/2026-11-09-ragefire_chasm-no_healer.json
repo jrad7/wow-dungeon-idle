@@ -1,9 +1,9 @@
 {
-  "generated": "2026-11-09T04:15:10Z",
+  "generated": "2026-11-09T05:00:18Z",
   "content": {
     "pack": "base",
     "version": 4,
-    "hash": "blake3:45db5c915b1db51adc1a6adc36f6950b1d2ee5fac0651eade52b2a72fd25d143"
+    "hash": "blake3:1249f6ecb208ff4c23751e624ecc6ca355172bd79d8dff7ed2b608d4ed3f6bfd"
   },
   "dungeon": "dungeon:ragefire_chasm",
   "party_spec": "party_spec:no_healer",
@@ -18,10 +18,10 @@
   },
   "wipe_by_node": {},
   "run_ticks": {
-    "p10": 2994,
-    "p50": 3100,
-    "p90": 3206,
-    "mean": 3099.855
+    "p10": 3221,
+    "p50": 3360,
+    "p90": 3513,
+    "mean": 3364.875
   },
   "walk_ticks": {
     "p10": 2012,
@@ -31,18 +31,18 @@
   },
   "fight_ticks": {
     "trash": {
-      "p10": 44,
-      "p50": 62,
-      "p90": 74,
-      "mean": 61.179
+      "p10": 53,
+      "p50": 73,
+      "p90": 103,
+      "mean": 76.707
     },
     "boss": {
-      "p10": 45,
-      "p50": 59,
-      "p90": 87,
-      "mean": 64.409
+      "p10": 53,
+      "p50": 82,
+      "p90": 103,
+      "mean": 79.118
     },
-    "max": 105,
+    "max": 142,
     "at_cap": 0
   },
   "fights_per_run": {
@@ -61,15 +61,15 @@
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 8545,
-      "tank": 1454
+      "dps": 8745,
+      "tank": 1254
     },
     "by_spec": {
-      "spec:hunter.marksmanship": 2295,
-      "spec:mage.fire": 1949,
-      "spec:priest.shadow": 2311,
-      "spec:rogue.combat": 1988,
-      "spec:warrior.protection": 1454
+      "spec:hunter.marksmanship": 1978,
+      "spec:mage.fire": 2171,
+      "spec:priest.shadow": 2800,
+      "spec:rogue.combat": 1794,
+      "spec:warrior.protection": 1254
     }
   },
   "healing_share_bp": {
@@ -77,7 +77,7 @@
   },
   "deaths_per_run": {
     "by_role": {
-      "dps": 0.033,
+      "dps": 0.0,
       "healer": 0.0,
       "tank": 0.0
     }
@@ -112,5 +112,5 @@
     }
   },
   "xp_per_run_mean": 69195.006,
-  "elapsed_wall_ms": 9385
+  "elapsed_wall_ms": 3402
 }

@@ -52,7 +52,7 @@ const GOLDENS: [&str; 8] = [
     "dm_seed9",
     "rfc_seed1",
     "rfc_seed6",
-    "rfc_seed5",
+    "rfc_seed4",
     "wc_seed3",
     "wc_seed6",
     "rfc_invite_seed1",

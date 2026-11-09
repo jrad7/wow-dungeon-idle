@@ -1,9 +1,9 @@
 {
-  "generated": "2026-11-09T04:15:01Z",
+  "generated": "2026-11-09T05:00:14Z",
   "content": {
     "pack": "base",
     "version": 4,
-    "hash": "blake3:45db5c915b1db51adc1a6adc36f6950b1d2ee5fac0651eade52b2a72fd25d143"
+    "hash": "blake3:1249f6ecb208ff4c23751e624ecc6ca355172bd79d8dff7ed2b608d4ed3f6bfd"
   },
   "dungeon": "dungeon:ragefire_chasm",
   "party_spec": "party_spec:standard_comp",
@@ -18,10 +18,10 @@
   },
   "wipe_by_node": {},
   "run_ticks": {
-    "p10": 3099,
-    "p50": 3233,
-    "p90": 3377,
-    "mean": 3235.958
+    "p10": 3460,
+    "p50": 3637,
+    "p90": 3823,
+    "mean": 3639.768
   },
   "walk_ticks": {
     "p10": 2012,
@@ -31,18 +31,18 @@
   },
   "fight_ticks": {
     "trash": {
-      "p10": 47,
-      "p50": 69,
-      "p90": 100,
-      "mean": 69.234
+      "p10": 68,
+      "p50": 94,
+      "p90": 130,
+      "mean": 94.419
     },
     "boss": {
-      "p10": 50,
-      "p50": 74,
-      "p90": 96,
-      "mean": 71.696
+      "p10": 61,
+      "p50": 91,
+      "p90": 112,
+      "mean": 89.047
     },
-    "max": 142,
+    "max": 199,
     "at_cap": 0
   },
   "fights_per_run": {
@@ -61,16 +61,16 @@
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 8125,
-      "healer": 197,
-      "tank": 1677
+      "dps": 8052,
+      "healer": 176,
+      "tank": 1770
     },
     "by_spec": {
-      "spec:hunter.marksmanship": 2727,
-      "spec:mage.fire": 2936,
-      "spec:priest.holy": 197,
-      "spec:rogue.combat": 2460,
-      "spec:warrior.protection": 1677
+      "spec:hunter.marksmanship": 2716,
+      "spec:mage.fire": 2742,
+      "spec:priest.holy": 176,
+      "spec:rogue.combat": 2593,
+      "spec:warrior.protection": 1770
     }
   },
   "healing_share_bp": {
@@ -80,8 +80,8 @@
   },
   "deaths_per_run": {
     "by_role": {
-      "dps": 0.017,
-      "healer": 0.009,
+      "dps": 0.001,
+      "healer": 0.0,
       "tank": 0.0
     }
   },
@@ -115,5 +115,5 @@
     }
   },
   "xp_per_run_mean": 69469.038,
-  "elapsed_wall_ms": 10512
+  "elapsed_wall_ms": 4001
 }

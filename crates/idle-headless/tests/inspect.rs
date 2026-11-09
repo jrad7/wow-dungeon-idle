@@ -22,8 +22,8 @@ fn stdout(args: &[&str]) -> String {
 }
 
 // [ABIL-051] `ability:creature.strike` is 130% AP physical melee. The trogg as
-// both ends: AP 164 (RFC's creature scale since task 5.2.4: damage 25000 bp, health
-// 15000 bp) so raw 213; variance ±10% gives 191, 213, 234; K = 400 + 85 * 13 = 1505
+// both ends: AP 121 (RFC's creature scale since task 5.2.5: damage 18500 bp, health
+// 22000 bp) so raw 157; variance ±10% gives 141, 157, 173; K = 400 + 85 * 13 = 1505
 // against armor 653 keeps 1505/2158; a crit doubles before armor.
 #[test]
 fn ability_prints_resolved_numbers_against_the_creature() {
@@ -34,10 +34,10 @@ fn ability_prints_resolved_numbers_against_the_creature() {
         "creature:ragefire_trogg",
     ]);
     assert!(
-        text.contains("damage (Physical, Melee): 133..163 (mid 148), crit 266..326 at 0 bp"),
+        text.contains("damage (Physical, Melee): 98..119 (mid 109), crit 196..239 at 0 bp"),
         "{text}"
     );
-    assert!(text.contains("target creature:ragefire_trogg level 13: health 1476,"));
+    assert!(text.contains("target creature:ragefire_trogg level 13: health 2165,"));
 }
 
 // [ABIL-051] A class ability takes its caster from the id, or `--class`, and the

@@ -32,7 +32,7 @@ fn content() -> Arc<ContentDb> {
 const GOLDENS: &[(&str, &str)] = &[
     ("rfc_seed1", include_str!("golden/rfc_seed1.json")),
     ("rfc_seed6", include_str!("golden/rfc_seed6.json")),
-    ("rfc_seed5", include_str!("golden/rfc_seed5.json")),
+    ("rfc_seed4", include_str!("golden/rfc_seed4.json")),
     // RFC clear, then WC.
     ("wc_seed3", include_str!("golden/wc_seed3.json")),
     ("wc_seed6", include_str!("golden/wc_seed6.json")),
@@ -68,7 +68,7 @@ const GOLDENS: &[(&str, &str)] = &[
 const OUTCOMES: &[(&str, &str)] = &[
     ("rfc_seed1", "cleared"),
     ("rfc_seed6", "cleared"),
-    ("rfc_seed5", "wiped"),
+    ("rfc_seed4", "wiped"),
     ("wc_seed3", "cleared"),
     ("wc_seed6", "wiped"),
     ("dm_seed9", "cleared"),
@@ -178,7 +178,7 @@ fn a_golden_that_exercises_nothing_is_caught() {
         serde_json::from_str(text).unwrap()
     };
     let hash = replay::content_hash(&content);
-    if script("rfc_seed5").content_hash != hash
+    if script("rfc_seed4").content_hash != hash
         || script("hub_seed1").content_hash != hash
         || script("rfc_offline_seed6").content_hash != hash
     {
@@ -186,7 +186,7 @@ fn a_golden_that_exercises_nothing_is_caught() {
         return;
     }
     // RFC wipe, then a StartRun into the still-locked WC.
-    let mut wc = script("rfc_seed5");
+    let mut wc = script("rfc_seed4");
     let end = wc.ticks;
     wc.commands
         .push((idle_sim::Tick(end), idle_sim::Command::AcknowledgeSummary));

@@ -22,7 +22,7 @@ Items exported:
   spawns/ragefire_chasm.json: 132
   spawns/wailing_caverns.json: 319
 Creature scale by dungeon, over tuning:stat_conversion:
-  ragefire_chasm: health 15000 bp, damage 25000 bp, armor 10000 bp
+  ragefire_chasm: health 22000 bp, damage 18500 bp, armor 10000 bp
   wailing_caverns: health 22000 bp, damage 22000 bp, armor 10000 bp
   deadmines: health 15000 bp, damage 20000 bp, armor 10000 bp
 Left out or not mapped:
