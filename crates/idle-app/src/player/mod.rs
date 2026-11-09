@@ -339,7 +339,15 @@ impl Frame<'_> {
             self.moves.notes.note(&event.kind);
         }
         if self.frames.last_tick() != Some(now) || !events.is_empty() {
-            self.frames.record(now, self.session.combat_view());
+            let fight = self.session.combat_view();
+            // Between fights only: in one, the fight's view has every member.
+            let walk = if fight.is_none() {
+                self.session.party_vitals()
+            } else {
+                None
+            };
+            self.frames.record(now, fight);
+            self.frames.record_walk(now, walk);
         }
         let content = self.content;
         self.pacer.push(events, |ability| beat_of(content, ability));

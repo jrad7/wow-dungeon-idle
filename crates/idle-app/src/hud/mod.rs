@@ -1,7 +1,8 @@
 //! The run's HUD: party frames on the left, enemy frames on the right (spec 10 §3.6, `[PRES-040]`).
 //!
 //! [`model`] says what each frame shows, from [`Frames::shown`], the sim's own view of the tick on
-//! screen. This draws it: a frame per unit in the fight, made when the fight's units change and moved in
+//! screen, and between fights the party's from [`Frames::walk`] (D10 of Phase 5). An aura icon carries
+//! a `Tooltip` that is `aura_tooltip` of its aura as of that tick (`[PRES-063]`). This draws it: a frame per unit in the fight, made when the fight's units change and moved in
 //! place each frame after, touching a node only when what it shows has moved (`[PRES-100]`). The speed,
 //! skip and abandon bar is [`crate::player::controls`]'s.
 
@@ -15,24 +16,30 @@ use idle_content::abilities::AuraKind;
 use idle_content::common::Resource;
 use idle_render::IconRef;
 use idle_sim::EventKind;
-use idle_sim::snapshot::UnitStatus;
-use idle_sim::state::{Team, UnitId};
-use model::{AuraFrame, HudFrames, HudModel, UnitFrame, fraction, hp_text};
+use idle_sim::snapshot::{AuraView, UnitStatus, aura_lines};
+use idle_sim::state::{Team, Tick, UnitId};
+use model::{AuraFrame, HudFrames, HudModel, UnitFrame, fraction, hp_text, walk_frames};
 
 use crate::player::frames::Frames;
 use crate::player::{Dispatch, Player};
 use crate::session::Content;
-use crate::states::AppState;
-use crate::ui::{Bar, BarKind, PortraitSource, UiFonts, portrait, sized_bar, theme};
+use crate::states::{AppState, RunState};
+use crate::tooltips::aura_tooltip;
+use crate::ui::{
+    Bar, BarKind, PortraitSource, TipLine, Tooltip, UiFonts, portrait, sized_bar, theme,
+};
 
 /// The frames as last drawn, and what the model keeps between frames.
 #[derive(Resource, Debug, Default)]
 pub struct Hud {
     model: HudModel,
     shown: Option<HudFrames>,
-    /// The fight's start and the units with a frame, in order, for the frames that stand now.
-    layout: Option<(u64, Vec<UnitId>, Vec<UnitId>)>,
+    /// The fight's start (or the walk) and the units with a frame, in order, for the frames that stand
+    /// now.
+    layout: Option<(u64, bool, Vec<UnitId>, Vec<UnitId>)>,
     parts: BTreeMap<UnitId, Parts>,
+    /// Each aura's modifier lines, by id: content's, so worked out once.
+    aura_lines: BTreeMap<String, Vec<String>>,
 }
 
 impl Hud {
@@ -62,7 +69,8 @@ struct Parts {
     auras: Entity,
     /// What the aura row was built for: each aura's id and stacks.
     aura_key: Vec<(String, u8)>,
-    sweeps: Vec<Entity>,
+    /// Each aura icon and its sweep, in the row's order.
+    icons: Vec<(Entity, Entity)>,
 }
 
 /// A column of frames, by side.
@@ -85,6 +93,27 @@ pub enum FrameBar {
 /// An aura icon's sweep.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AuraSweep;
+
+/// An aura icon: whose, and which aura, for a test to read its `Tooltip` against the sim.
+#[derive(Component, Clone, Debug, PartialEq, Eq)]
+pub struct AuraIcon {
+    pub unit: UnitId,
+    pub aura: String,
+}
+
+/// An aura icon's tooltip: `aura_tooltip` of the aura as the frame has it, its time left as of its
+/// clock, which stands still while its holder is down as the sweep does (`[PRES-063]`, ADR-0034).
+pub fn aura_tip(aura: &AuraFrame, lines: &[String]) -> Vec<TipLine> {
+    let view = AuraView {
+        aura: aura.aura.clone(),
+        name: aura.name.clone(),
+        icon: aura.icon.clone(),
+        kind: aura.kind,
+        stacks: aura.stacks,
+        until: aura.until.map(Tick),
+    };
+    aura_tooltip(&view, lines, Tick(aura.clock))
+}
 
 pub(crate) fn spawn_hud(mut commands: Commands, mut hud: ResMut<Hud>) {
     hud.clear();
@@ -144,12 +173,16 @@ fn child(commands: &mut Commands, parent: Entity, bundle: impl Bundle) -> Entity
     id
 }
 
+/// One frame's nodes. A walk frame has no ATB and cast slot or aura row (`display: none`), so it is
+/// only as tall as its name and bars; frames are made again when the walk gives way to a fight.
 fn spawn_frame(
     commands: &mut Commands,
     fonts: &UiFonts,
     column: Entity,
     frame: &UnitFrame,
+    walk: bool,
 ) -> Parts {
+    let display = if walk { Display::None } else { Display::Flex };
     let root = child(
         commands,
         column,
@@ -221,6 +254,7 @@ fn spawn_frame(
         commands,
         root,
         Node {
+            display,
             height: px(theme::BAR_HEIGHT_CAST),
             width: percent(100),
             align_items: AlignItems::Center,
@@ -274,6 +308,7 @@ fn spawn_frame(
         commands,
         root,
         Node {
+            display,
             min_height: px(theme::AURA_ICON),
             column_gap: px(theme::SPACE_XS),
             row_gap: px(theme::SPACE_XS),
@@ -293,12 +328,19 @@ fn spawn_frame(
         cast_text,
         auras,
         aura_key: Vec::new(),
-        sweeps: Vec::new(),
+        icons: Vec::new(),
     }
 }
 
-/// One aura's icon, its stacks and its sweep; hands back the sweep.
-fn spawn_aura(commands: &mut Commands, fonts: &UiFonts, row: Entity, aura: &AuraFrame) -> Entity {
+/// One aura's icon, its stacks, its sweep and its tooltip; hands back the icon and the sweep.
+fn spawn_aura(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    row: Entity,
+    unit: UnitId,
+    aura: &AuraFrame,
+    tip: Vec<TipLine>,
+) -> (Entity, Entity) {
     let border = match aura.kind {
         AuraKind::Debuff => theme::AURA_DEBUFF,
         AuraKind::Buff | AuraKind::Hidden => theme::AURA_BUFF,
@@ -316,6 +358,11 @@ fn spawn_aura(commands: &mut Commands, fonts: &UiFonts, row: Entity, aura: &Aura
             },
             BorderColor::all(border),
             BackgroundColor(theme::SLOT),
+            AuraIcon {
+                unit,
+                aura: aura.aura.clone(),
+            },
+            Tooltip(tip),
         ),
     );
     if let Some(name) = &aura.icon {
@@ -365,7 +412,7 @@ fn spawn_aura(commands: &mut Commands, fonts: &UiFonts, row: Entity, aura: &Aura
             ),
         );
     }
-    sweep
+    (icon, sweep)
 }
 
 /// How much of the icon is covered: the time gone.
@@ -384,12 +431,22 @@ fn into_tick(player: &Player) -> f32 {
     }
 }
 
+/// Whether the party's frames stand between fights in `run`: on the walk, and through a choice or a
+/// fight's last beats, not while loading or on the summary.
+fn walk_shows(run: Option<RunState>) -> bool {
+    matches!(
+        run,
+        Some(RunState::Walk | RunState::Combat | RunState::Choice)
+    )
+}
+
 /// Works out the frames for the tick on screen. After the player, before the ticker takes its events.
 pub(crate) fn update_hud(
     content: Res<Content>,
     frames: Res<Frames>,
     player: Res<Player>,
     dispatch: Res<Dispatch>,
+    run: Option<Res<State<RunState>>>,
     mut hud: ResMut<Hud>,
 ) {
     let filled: Vec<UnitId> = dispatch
@@ -410,7 +467,13 @@ pub(crate) fn update_hud(
         &filled,
         &content.0,
     );
-    hud.shown = shown;
+    let run = run.map(|state| *state.get());
+    hud.shown = shown.or_else(|| {
+        frames
+            .walk()
+            .filter(|_| walk_shows(run))
+            .map(|vitals| walk_frames(vitals, tick))
+    });
 }
 
 #[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -418,6 +481,7 @@ pub(crate) fn update_hud(
 pub(crate) fn draw_hud(
     mut commands: Commands,
     fonts: Res<UiFonts>,
+    content: Res<Content>,
     mut hud: ResMut<Hud>,
     mut columns: Query<(Entity, &HudColumn, &mut Visibility), Without<UnitFrameNode>>,
     mut nodes: Query<&mut UnitFrameNode>,
@@ -425,11 +489,17 @@ pub(crate) fn draw_hud(
     mut texts: Query<(&mut Text, &mut TextColor)>,
     mut visibility: Query<&mut Visibility, (Without<HudColumn>, Without<UnitFrameNode>)>,
     mut sweeps: Query<&mut Node, With<AuraSweep>>,
+    mut tips: Query<&mut Tooltip, With<AuraIcon>>,
 ) {
     let hud = hud.as_mut();
     let layout = hud.shown.as_ref().map(|shown| {
         let ids = |side: &[UnitFrame]| side.iter().map(|frame| frame.unit).collect::<Vec<_>>();
-        (shown.started, ids(&shown.party), ids(&shown.enemies))
+        (
+            shown.started,
+            shown.walk,
+            ids(&shown.party),
+            ids(&shown.enemies),
+        )
     });
     for (_, _, mut shown) in &mut columns {
         shown.set_if_neq(if layout.is_some() {
@@ -451,7 +521,7 @@ pub(crate) fn draw_hud(
                     Team::Enemy => &shown.enemies,
                 };
                 for frame in frames {
-                    let parts = spawn_frame(&mut commands, &fonts, column, frame);
+                    let parts = spawn_frame(&mut commands, &fonts, column, frame, shown.walk);
                     hud.parts.insert(frame.unit, parts);
                 }
             }
@@ -460,6 +530,13 @@ pub(crate) fn draw_hud(
     }
     let Some(shown) = &hud.shown else {
         return;
+    };
+    let lines_of = &mut hud.aura_lines;
+    let mut tip = |aura: &AuraFrame| {
+        let lines = lines_of
+            .entry(aura.aura.clone())
+            .or_insert_with(|| aura_lines(&content.0, &aura.aura));
+        aura_tip(aura, lines)
     };
     for frame in shown.all() {
         let Some(parts) = hud.parts.get_mut(&frame.unit) else {
@@ -529,19 +606,28 @@ pub(crate) fn draw_hud(
             .collect();
         if key != parts.aura_key {
             commands.entity(parts.auras).despawn_related::<Children>();
-            parts.sweeps = frame
+            parts.icons = frame
                 .auras
                 .iter()
-                .map(|aura| spawn_aura(&mut commands, &fonts, parts.auras, aura))
+                .map(|aura| {
+                    let lines = tip(aura);
+                    spawn_aura(&mut commands, &fonts, parts.auras, frame.unit, aura, lines)
+                })
                 .collect();
             parts.aura_key = key;
         } else {
-            for (sweep, aura) in parts.sweeps.iter().zip(&frame.auras) {
+            for ((icon, sweep), aura) in parts.icons.iter().zip(&frame.auras) {
                 let height = percent(sweep_percent(aura));
                 if let Ok(mut node) = sweeps.get_mut(*sweep)
                     && node.height != height
                 {
                     node.height = height;
+                }
+                let lines = tip(aura);
+                if let Ok(mut on) = tips.get_mut(*icon)
+                    && on.0 != lines
+                {
+                    on.0 = lines;
                 }
             }
         }

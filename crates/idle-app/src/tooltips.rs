@@ -47,21 +47,25 @@ pub fn seconds(ticks: u64) -> String {
 }
 
 /// An amount of a resource as the player reads it. The sim keeps Rage out of `tuning:combat.rage_max`
-/// (1000, spec 04 §3.6) and a player reads it out of 100, as the client does, so Rage is scaled to that;
-/// Mana and Energy are shown as the sim has them. A part of a point shows as one decimal.
+/// and Energy out of `energy_max` (1000 each, spec 04 §3.6), and a player reads both out of 100, as the
+/// client does, so they are scaled to that (D10 of Phase 5); Mana is shown as the sim has it. A part of
+/// a point shows as one decimal.
 pub fn resource_amount(db: &ContentDb, resource: Option<Resource>, value: i64) -> String {
-    let full = i64::from(db.tuning().combat.rage_max);
-    match resource {
-        Some(Resource::Rage) if full > 0 => {
-            let tenths = value * 1000 / full;
-            if tenths % 10 == 0 {
-                (tenths / 10).to_string()
-            } else {
-                let sign = if tenths < 0 { "-" } else { "" };
-                format!("{sign}{}.{}", (tenths / 10).abs(), (tenths % 10).abs())
-            }
-        }
-        _ => value.to_string(),
+    let combat = &db.tuning().combat;
+    let full = match resource {
+        Some(Resource::Rage) => i64::from(combat.rage_max),
+        Some(Resource::Energy) => i64::from(combat.energy_max),
+        Some(Resource::Mana) | None => 0,
+    };
+    if full <= 0 {
+        return value.to_string();
+    }
+    let tenths = value * 1000 / full;
+    if tenths % 10 == 0 {
+        (tenths / 10).to_string()
+    } else {
+        let sign = if tenths < 0 { "-" } else { "" };
+        format!("{sign}{}.{}", (tenths / 10).abs(), (tenths % 10).abs())
     }
 }
 
@@ -393,6 +397,45 @@ pub fn aura_tooltip(aura: &AuraView, lines: &[String], now: Tick) -> Vec<TipLine
         ));
     }
     out.extend(lines.iter().map(|l| TipLine::new(l.clone(), TipTone::Good)));
+    out
+}
+
+/// A boon card's tooltip (spec 10 §3.8, from Phase 5): the boon's name in its category's colour, what
+/// kind it is and whether it stacks, its aura as content has it ([`aura_def_tooltip`] after the name),
+/// and the downside the offer drew, in red.
+pub fn boon_tooltip(
+    db: &ContentDb,
+    boon: &idle_content::run::BoonDef,
+    downside: Option<&str>,
+) -> Vec<TipLine> {
+    let mut out = vec![TipLine::new(
+        boon.name.clone(),
+        TipTone::Title(theme::boon_colour(boon.category)),
+    )];
+    let category = crate::choice_ui::category_label(boon.category);
+    out.push(TipLine::new(
+        if boon.stackable && boon.max_stacks > 1 {
+            format!("{category} boon, stacks to {}", boon.max_stacks)
+        } else {
+            format!("{category} boon")
+        },
+        TipTone::Dim,
+    ));
+    out.extend(aura_def_tooltip(db, boon.aura.as_str()).into_iter().skip(1));
+    if let Some(downside) = downside {
+        let mut lines = aura_def_tooltip(db, downside).into_iter();
+        if let Some(name) = lines.next() {
+            out.push(TipLine::new(
+                format!("Downside: {}", name.text),
+                TipTone::Bad,
+            ));
+        }
+        out.extend(
+            aura_lines(db, downside)
+                .into_iter()
+                .map(|l| TipLine::new(l, TipTone::Bad)),
+        );
+    }
     out
 }
 
@@ -946,6 +989,27 @@ mod tests {
             ability_tooltip(&db, sunder)[1].text.starts_with("15 Rage"),
             "{:?}",
             text(&ability_tooltip(&db, sunder))
+        );
+    }
+
+    // [PRES-063] D10 of Phase 5: Energy reads out of 100 like Rage, though the sim keeps it out of
+    // `energy_max` (1000): Sinister Strike's 450 is 45 Energy, and a full bar of 1000 is 100.
+    #[test]
+    fn energy_reads_out_of_a_hundred() {
+        let db = base();
+        assert_eq!(resource_amount(&db, Some(Resource::Energy), 1000), "100");
+        assert_eq!(resource_amount(&db, Some(Resource::Energy), 455), "45.5");
+        assert_eq!(resource_amount(&db, None, 70), "70");
+        let strike = idle_content::id::AbilityId::new("ability:rogue.sinister_strike")
+            .ok()
+            .and_then(|id| db.by_id(&id))
+            .expect("Sinister Strike");
+        assert!(
+            ability_tooltip(&db, strike)[1]
+                .text
+                .starts_with("45 Energy"),
+            "{:?}",
+            text(&ability_tooltip(&db, strike))
         );
     }
 }

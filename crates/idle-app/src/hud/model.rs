@@ -25,7 +25,7 @@ use idle_content::abilities::AuraKind;
 use idle_content::common::Resource;
 use idle_content::id::{AbilityId, AuraId};
 use idle_sim::events::UnitVisual;
-use idle_sim::snapshot::{CombatUnitView, CombatView, UnitStatus};
+use idle_sim::snapshot::{CombatUnitView, CombatView, MemberVitalsView, UnitStatus};
 use idle_sim::state::{Team, UnitId};
 
 /// One unit's frame.
@@ -77,13 +77,19 @@ pub struct AuraFrame {
     pub remaining: Option<f32>,
     /// The holder is down, so the sweep stands still (ADR-0034).
     pub still: bool,
+    /// The tick its time left is read at: the tick on screen, or for a timed aura on a holder that is
+    /// down, the tick it was first seen down.
+    pub clock: u64,
 }
 
-/// Both sides' frames, in the view's order. A reinforcement not yet in the fight has none.
+/// Both sides' frames, in the view's order. A reinforcement not yet in the fight has none. Between
+/// fights, the party's alone ([`walk_frames`]).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct HudFrames {
-    /// The fight's first tick, which tells one fight from the next.
+    /// The fight's first tick, which tells one fight from the next; 0 on the walk.
     pub started: u64,
+    /// The walk's frames: no fight, so no ATB, cast or aura.
+    pub walk: bool,
     pub tick: u64,
     pub party: Vec<UnitFrame>,
     pub enemies: Vec<UnitFrame>,
@@ -244,6 +250,9 @@ impl HudModel {
                     until: aura.until.map(|until| until.0),
                     remaining,
                     still: down,
+                    // Only a timed aura reads it: one with no clock says the tick, so a save loaded on a
+                    // down holder draws what the game drew.
+                    clock: if aura.until.is_some() { clock } else { tick },
                 }
             })
             .collect();
@@ -269,6 +278,43 @@ impl HudModel {
             cast,
             auras,
         }
+    }
+}
+
+/// The party between fights, from `RunView.vitals` as of the tick on screen (spec 10 §3.6, D10 of
+/// Phase 5): each member's name, level, HP and resource, with the unit id the next fight gives it (its
+/// slot, `[COMBAT-020]`). No ATB, cast or aura: the walk has none to show.
+pub fn walk_frames(vitals: &[MemberVitalsView], tick: u64) -> HudFrames {
+    HudFrames {
+        started: 0,
+        walk: true,
+        tick,
+        party: vitals
+            .iter()
+            .map(|member| UnitFrame {
+                unit: UnitId(u32::from(member.slot)),
+                team: Team::Party,
+                name: member.name.clone(),
+                level: member.level,
+                class: Some(member.class.clone()),
+                status: if member.dead {
+                    UnitStatus::Dead
+                } else {
+                    UnitStatus::Active
+                },
+                hp: member.hp,
+                hp_max: member.hp_max,
+                resource: member.resource,
+                resource_now: member.resource_now,
+                resource_max: member.resource_max,
+                atb: 0,
+                atb_full: 0,
+                atb_shown: 0.0,
+                cast: None,
+                auras: Vec::new(),
+            })
+            .collect(),
+        enemies: Vec::new(),
     }
 }
 
@@ -392,6 +438,39 @@ mod tests {
             HudModel::default().update(None, None, 12, 0.0, &[], db()),
             None
         );
+    }
+
+    // [PRES-040] D10 of Phase 5: on the walk the party's frames say what the vitals view says, a member
+    // carried dead reads Dead, and the frame has no ATB, cast or aura.
+    #[test]
+    fn the_walks_frames_say_what_the_vitals_say() {
+        let member = |slot: u8, hp: u32, dead: bool| MemberVitalsView {
+            slot,
+            name: format!("Member {slot}"),
+            level: 14,
+            class: "class:rogue".to_owned(),
+            hp,
+            hp_max: 300,
+            resource: Some(Resource::Energy),
+            resource_now: 640,
+            resource_max: 1000,
+            dead,
+        };
+        let frames = walk_frames(&[member(0, 210, false), member(3, 0, true)], 77);
+        assert!(frames.walk);
+        assert_eq!((frames.tick, frames.enemies.len()), (77, 0));
+        let ids: Vec<_> = frames.party.iter().map(|f| f.unit).collect();
+        assert_eq!(ids, [UnitId(0), UnitId(3)]);
+        let first = &frames.party[0];
+        assert_eq!((first.hp, first.hp_max), (210, 300));
+        assert_eq!(
+            (first.resource, first.resource_now, first.resource_max),
+            (Some(Resource::Energy), 640, 1000)
+        );
+        assert_eq!(first.class.as_deref(), Some("class:rogue"));
+        assert_eq!(hp_text(first), "210 / 300");
+        assert_eq!(hp_text(&frames.party[1]), "Dead");
+        assert!(first.cast.is_none() && first.auras.is_empty() && first.atb_shown == 0.0);
     }
 
     // [PRES-040] ATB is linear between the tick's value and the next tick's, exact on the tick, stands

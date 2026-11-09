@@ -28,7 +28,7 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `player::skip` | `Control`: the pause and the skip |
 | `player::controls` | `Space`, `1–4`, and the bar: speeds, skip, Abandon with a confirm, *Paused* |
 | `hud` | Party and enemy unit frames over a fight, drawn from `Frames` (`[PRES-040]`) |
-| `hud::model` | What each frame says, with no Bevy: pools, ATB, cast, auras |
+| `hud::model` | What each frame says, with no Bevy: pools, ATB, cast, auras; the walk's party frames (`walk_frames`) |
 | `choice_ui` | Every `ChoiceKind` on screen (`[PRES-051]`): `layout` with no Bevy, `screen_of`, `spawn_layout`, `Run::Choice`'s overlay |
 | `summary` | `Run::Summary`: what the run did, from `RunTally`, the run-end choice panels, Continue |
 | `repeat` | "Repeat the last run" online (ADR-0048 D7, `[PRES-112]`): the summary's 5 s `Countdown` (pure, tested per stop), its line and switch, and the hub's `StartRun` of `Snapshot.repeat.run` |
@@ -57,7 +57,7 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `settings::model` | The policy editor with no Bevy (`[PRES-052]`): a kind's rules (the player's, or content's default), an `Edit` giving back the whole `Policy` for `SetPolicy`, the preferences content's `Preference::fits` allows, and the display table, `rule_label`, an exhaustive match over each predicate field and preference |
 | `sheet` | The hero sheet, the Heroes tab: a hero picker, the `StatBlock` table, traits and lifetime stats, the slot grid with Unequip, what the bank holds that the hero can wear with Equip and upgrade marks, the talent tiers with a button per option of a waiting one (`PickTalent`), the spec's abilities. A tooltip on each |
 | `sheet::model` | The sheet's rows with no Bevy. Who can wear a bank item is the sim's `ItemView.contributions`; a tier's options are content's for the spec (ADR-0047) |
-| `tooltips` | Spec 10 §3.8's builders, `item_tooltip`, `aura_tooltip`, `ability_tooltip`, and a trait's and a talent's, from views and content's display data to `TipLine`s (`[PRES-063]`). No Bevy beyond a colour. `resource_amount` shows Rage out of 100 as the client does, though the sim keeps it out of `rage_max` (1000) |
+| `tooltips` | Spec 10 §3.8's builders, `item_tooltip`, `aura_tooltip`, `ability_tooltip`, and a trait's and a talent's, from views and content's display data to `TipLine`s (`[PRES-063]`). No Bevy beyond a colour. `resource_amount` shows Rage and Energy out of 100 as the client does, though the sim keeps them out of `rage_max` and `energy_max` (1000 each). `boon_tooltip` for a boon card |
 | `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs`, `List`, `Grid`, `Bar`, `Card`, `Modal`, `Toast`, `Tooltip`, `Portrait`, `TextField`, and the gallery page |
 | `transfer` | Export, import and the manual slots (spec 11 §3.3, §3.4, §3.8): Settings' Saves rows and the menu's slot cards, below |
 | `script` | Steps that drive the app as a player would. Built-in ones are in `scripts/` |
@@ -252,9 +252,20 @@ between ticks (`[PRES-040]`, ADR-0034):
 - **An aura's sweep** is `until` less the tick over its `duration_ticks`, and stands still from the first tick its
   holder is seen down. Hidden auras have no icon.
 
+Each aura icon carries a `Tooltip`, `hud::aura_tip`: `aura_tooltip` of the aura as its frame has it, with
+content's `aura_lines`, time left as of the tick on screen, or as of the tick its holder went down (`AuraFrame.clock`),
+so it stands with the sweep (`[PRES-063]`).
+
+**Between fights** (task 5.4.1, D10 of Phase 5) the party keeps its frames: `Frames::walk` holds the sim's
+`run.vitals` (`Game::party_vitals`) as of the tick on screen, kept only where it changed, and `walk_frames` turns
+each member into a frame with name, level, HP and resource and no ATB, cast or aura (`HudFrames.walk`; the
+slot and the aura row take no room, so a walk frame is name and bars). They show on the walk, through a choice and a fight's last beats, not while loading or on the
+summary. A member carried dead reads Dead.
+
 `hud` draws the frames, remakes them when the fight or its units change, and otherwise moves bars, words and
 sweeps in place. Each frame's node holds its `UnitFrame` (`UnitFrameNode`). `tests/hud.rs` plays a whole RFC run
-and holds every frame drawn to a separate game fed the same commands; `hud`'s own test loads 120 saves made
+and holds every frame drawn, the walk's too, and every aura icon's tooltip, to a separate game fed the same
+commands; `hud`'s own test loads 120 saves made
 mid-fight and draws each the same. `just hud-shot` saves the first fight at 1280×720 and 2560×1440.
 
 **Floating text** (`hud::floating`, `[PRES-041]`): each `Damage` and `Heal` puts its own `amount` over the
@@ -304,7 +315,7 @@ views and content's display strings (`[PRES-050]`), and its `match` on `ChoiceKi
 
 | Kind | Screen | What it shows |
 |---|---|---|
-| `BoonPick` | overlay | a card per boon (icon, name in its category's colour, the category in words, the sim's `aura_lines`, the downside in red) and Skip |
+| `BoonPick` | overlay | a card per boon (icon, name in its category's colour, the category in words, the sim's `aura_lines`, the downside in red, and a `Tooltip` from `boon_tooltip`) and Skip |
 | `EventDecision` | overlay | the event's name and text, a button per option with its risk and cost |
 | `Vendor` | overlay | the run's gold, a button per ware with its price; what the sim disabled is greyed and says *Unavailable* (ADR-0044 changes only which) |
 | `TalentPick` | summary | *Pick a talent for NAME* and the tier, from the choice's `context`; a card per talent with its description |
@@ -622,4 +633,3 @@ so a headless browser's log reads as a native run's stdout.
   events the save does not hold.
 - A page keeps the game in memory while it runs: a second tab of the same page reads the slots once at its
   boot, and whichever tab writes last wins. Nothing locks a slot to one tab.
-- Party frames show during a fight only; the walk shows none.

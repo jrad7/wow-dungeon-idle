@@ -9,7 +9,7 @@ use std::time::Duration;
 use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use idle_content::ContentDb;
-use idle_sim::snapshot::CombatView;
+use idle_sim::snapshot::{CombatView, MemberVitalsView};
 use idle_sim::state::Speed;
 use idle_sim::{Choice, Command, CommandError, Event, EventKind, Game, Phase, Snapshot, Tick};
 
@@ -154,6 +154,11 @@ impl Session {
     /// `snapshot().combat` without the rest, for the player's one per tick (`[PRES-023]`).
     pub(crate) fn combat_view(&self) -> Option<CombatView> {
         self.game.combat_view()
+    }
+
+    /// `snapshot().run.vitals` without the rest, for the walk's frames (`[PRES-040]`).
+    pub(crate) fn party_vitals(&self) -> Option<Vec<MemberVitalsView>> {
+        self.game.party_vitals()
     }
 
     /// Builds every view, so not for every frame (`[SIM-054]`, `[PRES-100]`). A system that reads

@@ -459,12 +459,15 @@ tabs-shot:
     target/debug/examples/walk_shot --history --seed 6 --shot-at 0.5 --shot target/gallery/history.png
     target/debug/examples/walk_shot --history --seed 6 --shot-at 0.5 --width 2560 --height 1440 --shot target/gallery/history-2560x1440.png
 
-# Spec 10 §3.6's HUD over the first fight, a few seconds in, at both of `[PRES-061]`'s sizes.
+# Spec 10 §3.6's HUD over the first fight, a few seconds in, an aura icon's tooltip showing, and the party's
+# frames on the walk after it, at both of `[PRES-061]`'s sizes.
 hud-shot:
     mkdir -p target/gallery
     cargo build -p idle-app --example walk_shot
     target/debug/examples/walk_shot --fight --shot-at 6 --width 1280 --height 720 --shot target/gallery/hud-1280x720.png
     target/debug/examples/walk_shot --fight --shot-at 6 --width 2560 --height 1440 --shot target/gallery/hud-2560x1440.png
+    target/debug/examples/walk_shot --shot-at 90 --width 1280 --height 720 --shot target/gallery/hud-walk-1280x720.png
+    target/debug/examples/walk_shot --shot-at 90 --width 2560 --height 1440 --shot target/gallery/hud-walk-2560x1440.png
 
 _pending task:
     @echo "  [pending] not implemented yet: {{task}}"

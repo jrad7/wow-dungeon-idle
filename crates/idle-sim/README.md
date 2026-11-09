@@ -175,7 +175,13 @@ run, guild, progression, loot, policy, offline, save).
   `run.party` is `RunStarted`'s party, for a save loaded mid-run, and a spawn's
   `name` and `visual` (`UnitVisual`, `CharacterLook` in `events`) are the sim's
   form of the port's `CharacterVisual`, which `idle-app` copies across (task
-  4.0.4, ADR-0047; `tests/party_view.rs`);
+  4.0.4, ADR-0047; `tests/party_view.rs`); `run.vitals: [MemberVitalsView { slot,
+  name, level, class, hp, hp_max, resource, resource_now, resource_max, dead }]`
+  is each member as the next fight would start it (`combat::setup::between_fights`,
+  an ended fight's units until the rewards step stores them), for the walk's
+  party frames, and `Game::party_vitals` builds it alone for a reader that keeps
+  one per tick (task 5.4.1; `tests/party_vitals.rs` holds it to every
+  `CombatStarted`);
   `progress:
   ProgressView { cleared: [ClearView], modifiers }` lists the clears and
   every modifier `StartRun` accepts (task 1.5.7); whose run-end

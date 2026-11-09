@@ -23,10 +23,12 @@ use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
 use idle_app::choice_ui::{ChoiceScreen, screen_of};
 use idle_app::hub::HubTab;
+use idle_app::hud::AuraIcon;
 use idle_app::render::ActiveRenderer;
 use idle_app::screens::Intent;
 use idle_app::settings::PolicyEditor;
 use idle_app::sheet::SheetButton;
+use idle_app::ui::Tooltip;
 use idle_app::{AppConfig, AppState, GamePlugin, RunState, Session};
 use idle_render_stub::StubRenderer;
 use idle_sim::Command;
@@ -172,6 +174,9 @@ fn play(
     mut editor: ResMut<PolicyEditor>,
     mut focus: ResMut<bevy::input_focus::InputFocus>,
     sheet_buttons: Query<(Entity, &SheetButton)>,
+    run_state: Option<Res<State<RunState>>>,
+    aura_icons: Query<Entity, With<AuraIcon>>,
+    tipped: Query<Entity, (With<Tooltip>, Without<AuraIcon>)>,
 ) {
     progress.frame += 1;
     // One thing every few frames, so each has reached the sim before the next is looked at.
@@ -280,6 +285,22 @@ fn play(
         }
         AppState::Run => {
             progress.ran = true;
+            // A fight's shot shows an aura icon's tooltip, a choice's a boon card's, by the keyboard's focus.
+            let run = run_state.map(|state| *state.get());
+            let held = |entity: Option<Entity>| entity.is_some_and(|e| aura_icons.contains(e));
+            match (options.stage, run) {
+                (Target::Run(RunState::Combat), Some(RunState::Combat)) if !held(focus.0) => {
+                    focus.0 = aura_icons.iter().min();
+                }
+                (Target::Run(RunState::Choice), Some(RunState::Choice)) => {
+                    if let Some(card) = tipped.iter().min()
+                        && focus.0 != Some(card)
+                    {
+                        focus.0 = Some(card);
+                    }
+                }
+                _ => {}
+            }
             // `--hall-cleared` goes back to the hall once the run is over.
             if options.stage == (Target::Hall { cleared: true })
                 && session.is_some_and(|s| s.phase() == idle_sim::Phase::Finished)

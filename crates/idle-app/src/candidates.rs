@@ -117,6 +117,7 @@ pub fn candidates_layout(
             _ => lines.push(Line::new("Waits its turn", Tone::Dim)),
         }
         shown.entries.push(Entry {
+            tooltip: None,
             card: Some(candidate_spec(db, &candidate.hero)),
             lines,
             answers,

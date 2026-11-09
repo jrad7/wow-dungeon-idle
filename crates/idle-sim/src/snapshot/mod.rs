@@ -286,6 +286,27 @@ pub struct RunView {
     /// traits included (spec 10 §3.7 Run summary, spec 07 §3.6). The `Invite` choice's accept
     /// options are in this order.
     pub randoms: Vec<HeroView>,
+    /// Each member as the next fight would start it, in slot order: what the walk's party frames show
+    /// (spec 10 §3.6, D10 of Phase 5). During a fight, the state it started from.
+    pub vitals: Vec<MemberVitalsView>,
+}
+
+/// One party member between fights (spec 04 §3.11 step 5): HP and resource carried from the last
+/// fight over its maxima as the next fight would compose them. Rage reads what a fight starts with.
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct MemberVitalsView {
+    pub slot: u8,
+    pub name: String,
+    pub level: u8,
+    /// The class content id, for its colour.
+    pub class: String,
+    pub hp: u32,
+    pub hp_max: u32,
+    pub resource: Option<idle_content::common::Resource>,
+    pub resource_now: u32,
+    pub resource_max: u32,
+    /// Carried dead into the next fight (a `NoResurrect` hero, spec 06 §3.8).
+    pub dead: bool,
 }
 
 /// The fight in progress (spec 03 §7.1, spec 10 §3.6), what a save loaded
@@ -506,6 +527,7 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
             .filter(|m| !m.is_guild)
             .map(|m| hero_view(content, &m.hero, state.tick))
             .collect(),
+        vitals: party_vitals(content, r, state.tick),
     });
     let combat = fight_on(state).map(|c| {
         let party = run.as_ref().map_or(&[][..], |r| &r.party);
@@ -663,6 +685,59 @@ pub(crate) fn current_combat(content: &ContentDb, state: &GameState) -> Option<C
         .map(|r| crate::run::party_views(content, r))
         .unwrap_or_default();
     Some(combat_view(content, combat, &party))
+}
+
+/// [`RunView::vitals`] alone, for a reader that wants it every tick of the walk (`[PRES-040]`).
+pub(crate) fn current_vitals(
+    content: &ContentDb,
+    state: &GameState,
+) -> Option<Vec<MemberVitalsView>> {
+    state
+        .run
+        .as_ref()
+        .map(|run| party_vitals(content, run, state.tick))
+}
+
+/// Each member's unit as the next fight would start it (`setup::between_fights`). On the tick a fight
+/// has ended and the run has not yet stored what it left (the rewards step, a tick on), the fight's
+/// units say it, as `rewards::carry` will. A member whose spec left the pack is left out rather than a
+/// panic, as for [`crate::run::character_look`].
+fn party_vitals(content: &ContentDb, run: &crate::state::Run, now: Tick) -> Vec<MemberVitalsView> {
+    use crate::run::{encounter, modifiers};
+    let ended = run.combat.as_ref().filter(|c| c.result.is_some());
+    run.party
+        .iter()
+        .enumerate()
+        .filter_map(|(slot, m)| {
+            let left = ended
+                .and_then(|c| c.units.get(slot))
+                .map(|unit| crate::state::Vitals {
+                    hp: unit.hp,
+                    hp_max: unit.hp_max(),
+                    resource: unit.resource,
+                    dead: unit.state == UnitState::Dead,
+                });
+            let member = setup::Member {
+                run_auras: modifiers::member(content, run, m),
+                carried: modifiers::carried(content, m, now),
+                vitals: left.or(m.vitals),
+                ..encounter::hero_member(content, &m.hero)?
+            };
+            let unit = setup::between_fights(content, &member, now);
+            Some(MemberVitalsView {
+                slot: u8::try_from(slot).unwrap_or(u8::MAX),
+                name: m.hero.name.clone(),
+                level: m.hero.level,
+                class: m.hero.class.as_str().to_owned(),
+                hp: unit.hp,
+                hp_max: unit.hp_max(),
+                resource: unit.resource_kind,
+                resource_now: unit.resource,
+                resource_max: unit.stats.resource_max,
+                dead: unit.state == UnitState::Dead,
+            })
+        })
+        .collect()
 }
 
 fn combat_view(content: &ContentDb, combat: &Combat, party: &[PartyMemberView]) -> CombatView {

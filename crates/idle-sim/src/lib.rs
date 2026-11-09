@@ -234,6 +234,12 @@ impl Game {
         snapshot::current_combat(&self.content, &self.state)
     }
 
+    /// `Snapshot.run.vitals` without building the other views, for a reader that keeps one per tick
+    /// of the walk (`[PRES-040]`). `None` with no run.
+    pub fn party_vitals(&self) -> Option<Vec<snapshot::MemberVitalsView>> {
+        snapshot::current_vitals(&self.content, &self.state)
+    }
+
     /// The screen the game is on (`Snapshot.phase` without building views).
     pub fn phase(&self) -> Phase {
         self.state.phase()

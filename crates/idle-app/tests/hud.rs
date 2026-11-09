@@ -1,6 +1,7 @@
 //! The run's HUD in the real app on the stub (spec 10 §3.6, `[PRES-040]`, `[RUN-019]`): the frames on
 //! screen are the sim's at every presented tick, held to a separate game fed the same commands at the same
-//! ticks, and the bar's speed and Abandon buttons do what they say.
+//! ticks, the walk's party frames too (D10 of Phase 5), each aura icon's tooltip is `aura_tooltip` of
+//! its aura (`[PRES-063]`), and the bar's speed and Abandon buttons do what they say.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -12,15 +13,16 @@ use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::hud::model::{UnitFrame, fraction, hp_text};
-use idle_app::hud::{FrameBar, Hud, HudColumn, UnitFrameNode};
+use idle_app::hud::{AuraIcon, FrameBar, Hud, HudColumn, UnitFrameNode};
 use idle_app::player::controls::{AbandonButton, AbandonConfirm, SpeedButton};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::session::Content;
-use idle_app::ui::{Bar, ModalAnswer, UiButton};
+use idle_app::tooltips::aura_tooltip;
+use idle_app::ui::{Bar, ModalAnswer, Tooltip, UiButton};
 use idle_app::{AppConfig, AppState, RunState, Session};
 use idle_content::abilities::AuraKind;
-use idle_sim::snapshot::{CombatView, UnitStatus};
-use idle_sim::state::Speed;
+use idle_sim::snapshot::{AuraView, CombatView, MemberVitalsView, UnitStatus, aura_lines};
+use idle_sim::state::{Speed, Tick};
 use idle_sim::{Command, Game};
 
 const LIMIT: u32 = 40_000;
@@ -128,13 +130,12 @@ fn into_a_run(app: &mut App, issued: &mut Issued) {
     });
 }
 
+/// What the sim says of one tick: the fight, and the party between fights.
+type Views = (Option<CombatView>, Option<Vec<MemberVitalsView>>);
+
 /// The same game, fed the same commands at the same ticks, with nothing on screen: `snapshot().combat`
-/// as of each tick.
-fn replay(
-    content: Arc<idle_content::ContentDb>,
-    issued: &Issued,
-    to: u64,
-) -> BTreeMap<u64, Option<CombatView>> {
+/// and `snapshot().run.vitals` as of each tick.
+fn replay(content: Arc<idle_content::ContentDb>, issued: &Issued, to: u64) -> BTreeMap<u64, Views> {
     let mut game = Game::new(content, SEED);
     let mut views = BTreeMap::new();
     let mut next = issued.0.iter().peekable();
@@ -145,7 +146,7 @@ fn replay(
                 .expect("it took it the first time");
         }
         let _ = game.drain_events();
-        views.insert(now, game.combat_view());
+        views.insert(now, (game.combat_view(), game.party_vitals()));
         if now >= to {
             return views;
         }
@@ -238,6 +239,68 @@ fn check_frame(frame: &UnitFrame, view: &CombatView, next: Option<&CombatView>, 
     }
 }
 
+/// A walk frame drawn at `tick` says what the vitals view of that tick says.
+fn check_walk_frame(frame: &UnitFrame, vitals: &[MemberVitalsView], tick: u64) {
+    let member = vitals
+        .iter()
+        .find(|member| u32::from(member.slot) == frame.unit.0)
+        .unwrap_or_else(|| panic!("tick {tick}: no member {:?}", frame.unit));
+    let at = format!("tick {tick}, {}", member.name);
+    assert_eq!(
+        (frame.name.as_str(), frame.level),
+        (member.name.as_str(), member.level),
+        "{at}"
+    );
+    assert_eq!((frame.hp, frame.hp_max), (member.hp, member.hp_max), "{at}");
+    assert_eq!(
+        (frame.resource, frame.resource_now, frame.resource_max),
+        (member.resource, member.resource_now, member.resource_max),
+        "{at}"
+    );
+    assert_eq!(frame.status == UnitStatus::Dead, member.dead, "{at}");
+    assert!(frame.cast.is_none() && frame.auras.is_empty(), "{at}");
+}
+
+/// [PRES-063] Every aura icon on screen carries `aura_tooltip` of its aura as the frame has it, with
+/// content's lines, as of the tick on screen (or, while its holder is down, the tick it went down).
+/// Hands back how many it checked.
+fn check_aura_tips(app: &mut App) -> usize {
+    let content = app.world().resource::<Content>().0.clone();
+    let world = app.world_mut();
+    let Some(shown) = world.resource::<Hud>().shown().cloned() else {
+        return 0;
+    };
+    let mut icons = world.query::<(&AuraIcon, &Tooltip)>();
+    let mut checked = 0;
+    for (icon, tip) in icons.iter(world) {
+        let frame = shown
+            .all()
+            .find(|frame| frame.unit == icon.unit)
+            .expect("an icon's frame is on screen");
+        let aura = frame
+            .auras
+            .iter()
+            .find(|aura| aura.aura == icon.aura)
+            .expect("an icon's aura is on its frame");
+        let down = matches!(frame.status, UnitStatus::Dead | UnitStatus::Fled);
+        if !down {
+            assert_eq!(aura.clock, shown.tick, "{}", aura.name);
+        }
+        let view = AuraView {
+            aura: aura.aura.clone(),
+            name: aura.name.clone(),
+            icon: aura.icon.clone(),
+            kind: aura.kind,
+            stacks: aura.stacks,
+            until: aura.until.map(Tick),
+        };
+        let want = aura_tooltip(&view, &aura_lines(&content, &aura.aura), Tick(aura.clock));
+        assert_eq!(tip.0, want, "{} on {}", aura.name, frame.name);
+        checked += 1;
+    }
+    checked
+}
+
 /// The nodes on screen say what the HUD says: every frame has its node, its bars' targets and its words.
 fn check_drawn(app: &mut App) -> usize {
     let world = app.world_mut();
@@ -325,13 +388,20 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
     into_a_run(&mut app, &mut issued);
 
     let mut seen: Vec<(u64, Vec<UnitFrame>)> = Vec::new();
-    let (mut bars, mut fights) = (0, std::collections::BTreeSet::new());
+    let mut walked: Vec<(u64, Vec<UnitFrame>)> = Vec::new();
+    let (mut bars, mut tips, mut fights) = (0, 0, std::collections::BTreeSet::new());
     for _ in 0..LIMIT {
         app.update();
         bars += check_drawn(&mut app);
+        tips += check_aura_tips(&mut app);
         if let Some(shown) = app.world().resource::<Hud>().shown() {
-            fights.insert(shown.started);
-            seen.push((shown.tick, shown.all().cloned().collect()));
+            if shown.walk {
+                assert!(shown.enemies.is_empty());
+                walked.push((shown.tick, shown.party.clone()));
+            } else {
+                fights.insert(shown.started);
+                seen.push((shown.tick, shown.all().cloned().collect()));
+            }
         }
         if run_state(&app) == Some(RunState::Summary) {
             break;
@@ -344,6 +414,7 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
     let content = app.world().resource::<Content>().0.clone();
     let last = seen
         .iter()
+        .chain(&walked)
         .map(|(tick, _)| *tick)
         .max()
         .expect("a fight was shown");
@@ -351,9 +422,10 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
     let (mut casts, mut auras, mut down) = (0, 0, 0);
     for (tick, frames) in &seen {
         let view = views[tick]
+            .0
             .as_ref()
             .unwrap_or_else(|| panic!("no fight at tick {tick}"));
-        let next = views.get(&(tick + 1)).and_then(Option::as_ref);
+        let next = views.get(&(tick + 1)).and_then(|next| next.0.as_ref());
         let active = view
             .units
             .iter()
@@ -371,12 +443,33 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
             down += usize::from(frame.status == UnitStatus::Dead);
         }
     }
+    // D10 of Phase 5: between fights the party's frames are the vitals view of the tick on screen.
+    let mut hurt = 0;
+    for (tick, frames) in &walked {
+        let (fight, vitals) = &views[tick];
+        assert!(fight.is_none(), "tick {tick}: walk frames during a fight");
+        let vitals = vitals
+            .as_ref()
+            .unwrap_or_else(|| panic!("tick {tick}: no run"));
+        assert_eq!(
+            frames.len(),
+            vitals.len(),
+            "tick {tick}: a frame per member"
+        );
+        for frame in frames {
+            check_walk_frame(frame, vitals, *tick);
+            hurt += usize::from(frame.hp < frame.hp_max);
+        }
+    }
     eprintln!(
-        "{} frames with a fight over {} fights; {bars} bars checked; {casts} casts, {auras} aura icons, {down} down",
+        "{} frames with a fight over {} fights, {} on the walk ({hurt} hurt); {bars} bars and {tips} aura tooltips checked; {casts} casts, {auras} aura icons, {down} down",
         seen.len(),
-        fights.len()
+        fights.len(),
+        walked.len()
     );
     assert!(seen.len() > 1000, "{} frames", seen.len());
+    assert!(walked.len() > 1000, "{} walk frames", walked.len());
+    assert!(hurt > 0 && tips > 0, "{hurt} hurt, {tips} tooltips");
     assert!(fights.len() >= 3);
     assert!(casts > 0 && auras > 0 && down > 0);
 }

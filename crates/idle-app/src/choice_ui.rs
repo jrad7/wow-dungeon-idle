@@ -30,9 +30,10 @@ use crate::player::describe::money;
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::RunState;
+use crate::tooltips::boon_tooltip;
 use crate::ui::{
-    CardSpec, Disabled, ModalStack, PortraitSource, ShowToast, UiEvent, UiFonts, button, card,
-    card_footer, theme, wrap_row,
+    CardSpec, Disabled, ModalStack, PortraitSource, ShowToast, TipLine, Tooltip, UiEvent, UiFonts,
+    button, card, card_footer, theme, wrap_row,
 };
 
 /// Where a kind of choice is answered (`[PRES-051]`).
@@ -186,6 +187,8 @@ pub struct Answer {
 /// into a full roster has one button per hero it could replace.
 #[derive(Clone, Debug)]
 pub struct Entry {
+    /// What the card shows on hover (a boon's, spec 10 §3.8, from Phase 5).
+    pub tooltip: Option<Vec<TipLine>>,
     pub card: Option<CardSpec>,
     pub lines: Vec<Line>,
     pub answers: Vec<Answer>,
@@ -211,7 +214,7 @@ const fn title(kind: ChoiceKind) -> &'static str {
     }
 }
 
-const fn category_label(category: BoonCategory) -> &'static str {
+pub(crate) const fn category_label(category: BoonCategory) -> &'static str {
     match category {
         BoonCategory::Offense => "Offense",
         BoonCategory::Defense => "Defense",
@@ -294,6 +297,7 @@ fn plain(choice: &Choice, at: u8) -> Entry {
         lines.push(Line::new("Unavailable", Tone::Dim));
     }
     Entry {
+        tooltip: None,
         card: None,
         lines,
         answers: vec![answer(choice, at, option.label.clone())],
@@ -316,7 +320,9 @@ fn boons(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
                         lines.push(Line::new(line, Tone::Bad));
                     }
                 }
+                let downside = offer.and_then(|o| o.downside.as_deref());
                 Entry {
+                    tooltip: Some(boon_tooltip(facts.content, boon, downside)),
                     card: Some(CardSpec {
                         image: Some(PortraitSource::Icon(IconRef(boon.icon.clone()))),
                         title: boon.name.clone(),
@@ -331,6 +337,7 @@ fn boons(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
             // A save loaded mid-choice has no `BoonOffered`: the option's own label and category.
             (OptionAction::Take, None) => match option.facts.category {
                 Some(category) => Entry {
+                    tooltip: None,
                     card: Some(CardSpec {
                         image: None,
                         title: option.label.clone(),
@@ -365,6 +372,7 @@ fn starter_traits(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
             .find(|t| t.name == option.label);
         let entry = match found {
             Some(t) => Entry {
+                tooltip: None,
                 card: Some(CardSpec {
                     image: t
                         .icon
@@ -461,6 +469,7 @@ fn talents(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
         });
         let entry = match talent {
             Some(talent) => Entry {
+                tooltip: None,
                 card: Some(CardSpec {
                     image: Some(PortraitSource::Icon(IconRef(talent.icon.clone()))),
                     title: talent.name.clone(),
@@ -585,6 +594,7 @@ fn candidate_card(choice: &Choice, at: u8, hero: &HeroView, facts: Facts<'_>, ve
         vec![answer(choice, at, verb)]
     };
     Entry {
+        tooltip: None,
         card: Some(candidate_spec(facts.content, hero)),
         lines: Vec::new(),
         answers,
@@ -667,6 +677,9 @@ pub fn spawn_layout(
                 let card = commands
                     .spawn((ChildOf(row), card(fonts, spec.clone())))
                     .id();
+                if let Some(tip) = &entry.tooltip {
+                    commands.entity(card).insert(Tooltip(tip.clone()));
+                }
                 spawn_lines(commands, card, fonts, &entry.lines);
                 let footer = commands.spawn((ChildOf(card), card_footer())).id();
                 spawn_answers(commands, footer, fonts, &entry.answers, &mut first);
@@ -819,6 +832,7 @@ mod tests {
     use idle_sim::state::{CandidateFacts, ChoiceOption, HeroId, OptionFacts};
 
     use super::*;
+    use crate::ui::TipTone;
 
     fn db() -> Arc<ContentDb> {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
@@ -998,6 +1012,25 @@ mod tests {
         assert!(downside.iter().all(|line| line.tone == Tone::Bad));
         assert!(shown.entries[2].card.is_none());
         assert_eq!(shown.entries[2].answers[0].label, "Skip");
+
+        // [PRES-063] Spec 10 §3.8, from Phase 5: each card's tooltip is `boon_tooltip` of the boon and the
+        // downside its offer drew; Skip has none.
+        let tip = |at: usize| shown.entries[at].tooltip.clone().expect("a tooltip");
+        assert_eq!(tip(0), boon_tooltip(&db, plain_boon, None));
+        let cursed_tip = tip(1);
+        assert_eq!(
+            cursed_tip,
+            boon_tooltip(&db, cursed, cursed.downside.as_ref().map(|d| d.as_str()))
+        );
+        assert_eq!(cursed_tip[0].text, cursed.name);
+        assert!(
+            cursed_tip
+                .iter()
+                .any(|line| line.text.starts_with("Downside: ") && line.tone == TipTone::Bad),
+            "{cursed_tip:?}"
+        );
+        assert!(tip(0).iter().any(|line| line.tone == TipTone::Good));
+        assert!(shown.entries[2].tooltip.is_none());
         let options: Vec<u8> = shown
             .entries
             .iter()

@@ -487,6 +487,16 @@ pub(crate) fn start(
     first
 }
 
+/// A member's hero unit as the next fight would start it: [`preview`] with step 5's carried vitals
+/// over it. No events, no RNG. What the walk's party frames read (`snapshot::party_vitals`).
+pub(crate) fn between_fights(content: &ContentDb, m: &Member, now: Tick) -> Unit {
+    let mut unit = preview(content, m, now);
+    if let Some(v) = m.vitals {
+        carry(&mut unit, v, now);
+    }
+    unit
+}
+
 /// Step 5: a member's state from the last fight, between fights in a run.
 fn carry(unit: &mut crate::combat::unit::Unit, v: Vitals, now: Tick) {
     if v.dead {
