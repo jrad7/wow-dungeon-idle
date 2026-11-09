@@ -157,6 +157,8 @@ pub fn build(mut config: AppConfig) -> App {
         // Before any plugin, so the engine's systems report to it as well.
         app.set_error_handler(check::record_fault);
     }
+    // Task 5.4.2: the record may name the renderer, so it is read first.
+    saves::prefs::install(&mut app, &mut config);
     let (renderer, refused) = install_renderer(&mut app, &config);
 
     // Task 4.7.2's tour of a dungeon's arenas, in the game's place.

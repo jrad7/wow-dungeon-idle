@@ -102,6 +102,16 @@ fn write(done: Done, op: impl FnOnce(&IdbObjectStore) -> Result<(), JsValue>) {
     tx.set_onabort(Some(on_abort.unchecked_ref()));
 }
 
+/// A text value from `localStorage`, for the preference record (`super::prefs`).
+pub(super) fn local_get(key: &str) -> Result<Option<String>, String> {
+    local()?.get_item(key).map_err(shown)
+}
+
+/// A text value into `localStorage`, for the preference record (`super::prefs`).
+pub(super) fn local_set_text(key: &str, text: &str) -> Result<(), String> {
+    local()?.set_item(key, text).map_err(shown)
+}
+
 fn local() -> Result<Storage, String> {
     web_sys::window()
         .ok_or_else(|| "no window".to_owned())?

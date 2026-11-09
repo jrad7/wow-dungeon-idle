@@ -53,7 +53,7 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `bank::model` | The bank's filters and rows with no Bevy. "Unknown item" for a quarantined one (spec 11 §3.6); the class filter reads content's proficiencies as display data and decides nothing |
 | `candidates` | The Candidates tab: the queue as cards, oldest first, with the run each came from. The oldest, which the sim asks about as `OfflineRecruit` (ADR-0024 (1)), carries `choice_ui`'s Accept (one per hero to dismiss when full) and Reject; the screen follows the snapshot, so a `ChoiceWithdrawn` drops the buttons |
 | `history` | The History tab: `GuildView.totals`, then each `RunRecordView`, newest first. Read only |
-| `settings` | The Settings tab, and the same screen as a panel over the main menu: auto-pick, speed, skip combat, auto-equip, the offline cap (presets and an hour either way) and plan, each by its command and read back from `Settings`; the policy editor; UI scale in steps over 0.75x–1.5x, the renderer for the next start, the diagnostics panel. The display rows are the app's and in memory, as no save carries them; the menu shows the game rows only for a game in memory |
+| `settings` | The Settings tab, and the same screen as a panel over the main menu: auto-pick, speed, skip combat, auto-equip, the offline cap (presets and an hour either way) and plan, each by its command and read back from `Settings`; the policy editor; UI scale in steps over 0.75x–1.5x, the renderer for the next start, the diagnostics panel. The UI scale and renderer rows are the app's, kept in the preference record beside the slots (below), not in a save; the menu shows the game rows only for a game in memory |
 | `settings::model` | The policy editor with no Bevy (`[PRES-052]`): a kind's rules (the player's, or content's default), an `Edit` giving back the whole `Policy` for `SetPolicy`, the preferences content's `Preference::fits` allows, and the display table, `rule_label`, an exhaustive match over each predicate field and preference |
 | `sheet` | The hero sheet, the Heroes tab: a hero picker, the `StatBlock` table, traits and lifetime stats, the slot grid with Unequip, what the bank holds that the hero can wear with Equip and upgrade marks, the talent tiers with a button per option of a waiting one (`PickTalent`), the spec's abilities. A tooltip on each |
 | `sheet::model` | The sheet's rows with no Bevy. Who can wear a bank item is the sim's `ItemView.contributions`; a tier's options are content's for the spec (ADR-0047) |
@@ -401,6 +401,18 @@ to the platform's data folder: `$XDG_DATA_HOME/wow-dungeon-idle/saves` or `~/.lo
 `directories::ProjectDirs` names, worked out from the environment rather than with a new crate. A file is
 written to `<slot>.json.tmp`, flushed, and renamed over `<slot>.json` (`[SAVE-012]`).
 
+**Preferences** (`saves::prefs`, task 5.4.2): the UI scale and the renderer Settings picked are the app's, not
+the game's, so they sit in their own small record beside the slots and the save format does not move:
+`prefs.json` in the slots' folder natively (temp file and rename, as a slot), `localStorage`'s `wdi.prefs` in
+a page, memory for a headless run with no `--saves`. It is read before the renderer is picked: a renderer
+named by `--renderer`, `IDLE_RENDERER` or the page's query wins, else the record's, else `[PRES-014]`'s default;
+a preferred wenilla this build or machine cannot start is the stub with no refusal. `web/boot.js` reads the
+record too, and skips the client preload when it prefers the stub and the page names no renderer. A record
+that cannot be read (not JSON, another version, a scale outside 75–150 %) is the defaults with a warning
+toast; the next press writes a good one. `tests/prefs.rs` restarts the app over one `--saves` folder; the
+browser check: `just web-stub-build`, serve `target/web-stub`, open `?script=prefs`, then reload
+`?script=prefs-check`; with `wdi.prefs` set to something unreadable, `?script=prefs-reset`.
+
 The autosave is compact JSON, written for each of spec 11 §3.3's triggers (`[SAVE-020]`): entering the hub, a
 tab, and leaving it; `RunStarted` and `RunFinished` as the player drains them; the sim's
 `autosave_interval_ticks`; the window's close and the process's end; the end of an offline catch-up, and
@@ -520,7 +532,7 @@ cargo test -p idle-app                # the same, plus what the scripts cannot s
 ```
 
 Flags: `--content DIR` (`IDLE_CONTENT`), `--data DIR` (`IDLE_DATA`), `--saves DIR`, `--renderer stub|wenilla`
-(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|varied|perf|choices|save|resume|offline|whole|FILE`, `--ticker FILE`, `--check SECS`,
+(`IDLE_RENDERER`), `--seed N`, `--script smoke|fatal|check|varied|perf|choices|save|resume|offline|whole|repeat|prefs|prefs-check|prefs-reset|FILE`, `--ticker FILE`, `--check SECS`,
 `--ticks-per-frame N` (the sim stepped N ticks a frame over the script's own setting; native only),
 `--shot DIR` with `--shot-every SECS` (the window as `DIR/shot-NNN.png`, every 30 s by default; Bevy's
 screenshot of its own surface, so nothing else on the screen; not with `--headless`), `--headless`,
@@ -625,7 +637,6 @@ so a headless browser's log reads as a native run's stdout.
 
 ## Not yet
 
-- Settings' UI scale and renderer pick live in memory, and no save carries them.
 - Native has no save or open dialog (a new crate): export files go to Downloads, and import lists what is
   there. An export file kept elsewhere imports by pasting its text.
 - A save opened mid-run has no timeline behind it: a pending boon slate shows the options' own labels, not

@@ -9,9 +9,9 @@
 //! `model`'s display table; a rule moves up or down, goes, or takes another preference, and the kind
 //! can have a rule added or go back to content's default. Each edit sends the whole `Policy` as data.
 //!
-//! UI scale is a stepped slider over `[PRES-061]`'s 0.75x–1.5x. It, and the renderer pick, live in memory:
-//! they are the app's, not the game's, so a save does not carry them, and nothing keeps them across a
-//! restart yet. The game autosaves (`crate::saves`); the Saves rows save the game to a manual slot, export
+//! UI scale is a stepped slider over `[PRES-061]`'s 0.75x–1.5x. It, and the renderer pick, are the app's,
+//! not the game's, so a save does not carry them: each press writes them to the preference record beside
+//! the slots (`crate::saves::prefs`, task 5.4.2), which the next start reads. The game autosaves (`crate::saves`); the Saves rows save the game to a manual slot, export
 //! the game or any slot, delete a slot, and import (`crate::transfer`), from the hub and the menu alike.
 
 pub mod model;
@@ -29,13 +29,15 @@ use crate::config::RendererChoice;
 use crate::diagnostics::{Diagnostics, ToggleDiagnostics};
 use crate::hub::{HubBody, HubTab};
 use crate::render::ActiveRenderer;
+use crate::saves::prefs::{self, Prefs, PrefsStore};
 use crate::saves::{SaveSlot, Saves, SlotInfo, now_unix};
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::transfer::{SaveButton, Transfer, slot_line};
 use crate::ui::{
-    Disabled, ModalStack, UiButton, UiEvent, UiFonts, button, panel, scroll_body, theme, wrap_row,
+    Disabled, ModalStack, ShowToast, UiButton, UiEvent, UiFonts, button, panel, scroll_body, theme,
+    wrap_row,
 };
 use model::{Edit, KINDS, kind_label, preference_choices, preference_label, rule_label, rules};
 
@@ -92,7 +94,8 @@ impl Default for PolicyEditor {
     }
 }
 
-/// The renderer picked for the next start; `None` is the one running. In memory: no save carries it.
+/// The renderer picked for the next start; `None` is the one running. The preference record keeps the
+/// pick itself (`Prefs::renderer`).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct NextRenderer(pub Option<RendererChoice>);
 
@@ -214,8 +217,7 @@ fn read_settings(
     content: Res<Content>,
     mut session: Option<ResMut<Session>>,
     mut editor: ResMut<PolicyEditor>,
-    mut next: ResMut<NextRenderer>,
-    mut scale: ResMut<UiScale>,
+    mut display: Display,
     mut menu: ResMut<MenuSettings>,
     mut toggles: MessageWriter<ToggleDiagnostics>,
     mut intents: MessageWriter<Intent>,
@@ -244,21 +246,23 @@ fn read_settings(
         };
         match pressed.clone() {
             SettingsButton::Saves(_) => {}
-            SettingsButton::Scale(pct) => {
-                scale.0 = theme::clamp_ui_scale(f32::from(pct) / 100.0);
-            }
+            SettingsButton::Scale(pct) => display.set_scale(pct),
             SettingsButton::ScaleDown | SettingsButton::ScaleUp => {
-                let (down, up) = scale_neighbours(scale_percent(&scale));
+                let (down, up) = scale_neighbours(scale_percent(&display.scale));
                 let pct = if pressed == SettingsButton::ScaleUp {
                     up
                 } else {
                     down
                 };
-                scale.0 = theme::clamp_ui_scale(f32::from(pct) / 100.0);
+                display.set_scale(pct);
             }
             SettingsButton::Renderer(choice) => {
                 let running = renderer.as_ref().map(|r| r.0.name());
-                next.0 = (running != Some(choice_name(choice))).then_some(choice);
+                display.next.0 = (running != Some(choice_name(choice))).then_some(choice);
+                // Kept even when it is the one running, so a restart starts it again rather than
+                // the default (task 5.4.2).
+                display.prefs.renderer = Some(choice);
+                display.write();
             }
             SettingsButton::Diagnostics => {
                 toggles.write(ToggleDiagnostics);
@@ -340,6 +344,29 @@ fn read_settings(
                 }
             }
         }
+    }
+}
+
+/// The Display rows' state: the scale, the renderer for the next start, and the preference record
+/// that keeps both across a restart (`crate::saves::prefs`, task 5.4.2).
+#[derive(SystemParam)]
+struct Display<'w> {
+    next: ResMut<'w, NextRenderer>,
+    scale: ResMut<'w, UiScale>,
+    prefs: ResMut<'w, Prefs>,
+    store: Res<'w, PrefsStore>,
+    toasts: MessageWriter<'w, ShowToast>,
+}
+
+impl Display<'_> {
+    fn set_scale(&mut self, pct: u16) {
+        self.scale.0 = theme::clamp_ui_scale(f32::from(pct) / 100.0);
+        self.prefs.ui_scale_percent = scale_percent(&self.scale);
+        self.write();
+    }
+
+    fn write(&mut self) {
+        prefs::write(&self.store, &self.prefs, &mut self.toasts);
     }
 }
 
@@ -841,7 +868,7 @@ impl Screen<'_, '_, '_> {
         self.line(
             match key.next.0 {
                 Some(next) => format!(
-                    "In use: {running}. {} from the next start; not kept across a restart until saves come.",
+                    "In use: {running}. {} from the next start.",
                     renderer_label(next)
                 ),
                 None => format!("In use: {running}."),

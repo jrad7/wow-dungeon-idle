@@ -14,12 +14,15 @@ use serde::Deserialize;
 use thiserror::Error;
 
 use crate::choice_ui::{ChoiceAnswer, ChoiceScreen, screen_of};
+use crate::config::RendererChoice;
 use crate::diagnostics::{Diagnostics, ToggleDiagnostics};
 use crate::menu::MenuButton;
 use crate::page::{say, say_err};
 use crate::player::ticker::Ticker;
 use crate::player::{Coverage, Dispatch, Player};
+use crate::render::ActiveRenderer;
 use crate::saves::SaveSlot;
+use crate::saves::prefs::Prefs;
 use crate::screens::{CommandFailures, Intent};
 use crate::session::Session;
 use crate::states::{AppState, RunState, Stage, StateTrace};
@@ -64,6 +67,14 @@ pub const WHOLE: &str = include_str!("../scripts/whole.json");
 /// it on, one Start, then three Ragefire Chasm runs in a row with no press, and a key on the third
 /// summary's countdown stops it there. On the stub with `ticks_per_frame`, so a countdown is one frame.
 pub const REPEAT: &str = include_str!("../scripts/repeat.json");
+
+/// `scripts/prefs.json`: from the main menu's Settings, the UI scale to 125% and the stub as the
+/// renderer, then checks the record says so (task 5.4.2). A restart or reload runs `prefs-check`.
+pub const PREFS: &str = include_str!("../scripts/prefs.json");
+/// `scripts/prefs-check.json`: the record `prefs` left is the one in use after a restart or a reload.
+pub const PREFS_CHECK: &str = include_str!("../scripts/prefs-check.json");
+/// `scripts/prefs-reset.json`: a record that cannot be read is the defaults, with a warning toast.
+pub const PREFS_RESET: &str = include_str!("../scripts/prefs-reset.json");
 
 /// What a script says to do next.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -119,6 +130,13 @@ pub enum Step {
     /// Fail unless a choice of each of these kinds was answered by pressing its button on screen
     /// (`answer_with_ui`, `[PRES-051]`).
     ExpectAnsweredByUi(Vec<ChoiceKind>),
+    /// Print the UI scale and the preference record, and fail unless the scale shown and the record's
+    /// are `scale` percent and the record's renderer is `renderer` (task 5.4.2's restart and reload
+    /// checks).
+    ExpectPrefs {
+        scale: u16,
+        renderer: Option<RendererChoice>,
+    },
     /// Stop, successfully.
     Exit,
 }
@@ -193,6 +211,9 @@ impl Script {
             "offline" => OFFLINE.to_owned(),
             "whole" => WHOLE.to_owned(),
             "repeat" => REPEAT.to_owned(),
+            "prefs" => PREFS.to_owned(),
+            "prefs-check" => PREFS_CHECK.to_owned(),
+            "prefs-reset" => PREFS_RESET.to_owned(),
             path => std::fs::read_to_string(path).map_err(|source| ScriptError::Read {
                 path: path.to_owned(),
                 source,
@@ -260,7 +281,12 @@ pub(crate) fn run_script(
     app_state: Res<State<AppState>>,
     run_state: Option<Res<State<RunState>>>,
     session: Option<Res<Session>>,
-    diagnostics: Res<Diagnostics>,
+    (diagnostics, scale, prefs, renderer): (
+        Res<Diagnostics>,
+        Res<UiScale>,
+        Res<Prefs>,
+        Option<Res<ActiveRenderer>>,
+    ),
     player: Res<Player>,
     dispatch: Res<Dispatch>,
     ticker: Res<Ticker>,
@@ -477,6 +503,32 @@ pub(crate) fn run_script(
                 }
                 None
             }
+            Step::ExpectPrefs {
+                scale: want_scale,
+                renderer: want_renderer,
+            } => {
+                let shown = crate::settings::scale_percent(&scale);
+                let running = renderer.as_ref().map_or("none", |r| r.0.name());
+                say!(
+                    "prefs: UI scale {shown}% (record {}%), renderer {:?}, running {running}",
+                    prefs.ui_scale_percent,
+                    prefs.renderer
+                );
+                if shown != want_scale
+                    || prefs.ui_scale_percent != want_scale
+                    || prefs.renderer != want_renderer
+                {
+                    let failure = format!(
+                        "prefs are {shown}% and {:?}, not {want_scale}% and {want_renderer:?}",
+                        prefs.renderer
+                    );
+                    say_err!("script failed: {failure}");
+                    runner.failure = Some(failure);
+                    exit.write(AppExit::error());
+                    return;
+                }
+                None
+            }
             Step::Exit => {
                 exit.write(AppExit::Success);
                 None
@@ -647,6 +699,9 @@ mod tests {
         assert!(Script::named("offline").is_ok());
         assert!(Script::named("whole").is_ok_and(|s| s.ticks_per_frame.is_none()));
         assert!(Script::named("repeat").is_ok());
+        for name in ["prefs", "prefs-check", "prefs-reset"] {
+            assert!(Script::named(name).is_ok(), "{name}");
+        }
         let typo = r#"{ "steps": [{ "awiat": "hub" }], "frame_limit": 1 }"#;
         assert!(serde_json::from_str::<Script>(typo).is_err());
     }

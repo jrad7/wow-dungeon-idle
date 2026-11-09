@@ -23,6 +23,9 @@ const PRELOAD_AT_ONCE = 8;
 const PRELOAD_MAP = "__idlePreload";
 // config.json's fields, and the query keys they become.
 const CONFIG_KEYS = { dataRoot: "data", renderer: "renderer", contentRoot: "content" };
+// The game's preference record in localStorage (`idle_app::saves::prefs::PREFS_KEY`): the renderer
+// Settings last picked, which the game starts when the page names none (task 5.4.2).
+const PREFS_KEY = "wdi.prefs";
 
 const loader = document.getElementById("loader");
 const bar = document.getElementById("bar");
@@ -222,12 +225,26 @@ function indexKey(name) {
   return name.replace(/\//g, "\\").toLowerCase();
 }
 
+/// The renderer the game's preference record names, or null. A record that is not there or cannot be
+/// read is null here; the game says why it could not read it.
+function preferredRenderer() {
+  try {
+    return JSON.parse(localStorage.getItem(PREFS_KEY) ?? "null")?.renderer ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /// The preload list's files into PRELOAD_MAP, with the bar counting them, on every visit: the map lives
 /// only as long as the page. A page with no list (the stub, or an export from before it) goes straight
 /// on, and a file that fails is left out, for the engine to request and report when it reads it.
 async function preload(settings) {
   const query = new URLSearchParams(settings);
   if (query.get("stub") === "1" || query.get("renderer") === "stub") {
+    return;
+  }
+  if (!query.has("renderer") && preferredRenderer() === "stub") {
+    log("boot: the stub is preferred (Settings), so no preload");
     return;
   }
   const response = await fetch(PRELOAD, { cache: "no-cache" });

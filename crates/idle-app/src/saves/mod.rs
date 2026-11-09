@@ -8,6 +8,7 @@
 //! offline catch-up asks for its own save when it ends (`offline.rs`); while it plays, the game is in
 //! the sim's offline mode and nothing is saved, so a page closed then reopens to the same catch-up.
 
+pub mod prefs;
 pub mod store;
 pub mod web;
 #[cfg(target_arch = "wasm32")]
@@ -194,6 +195,14 @@ pub(crate) fn plugin(app: &mut App) {
     let saves = Saves::for_config(app.world().resource::<AppConfig>());
     app.insert_resource(saves)
         .init_resource::<SaveAsked>()
+        // `prefs::install`'s, or the defaults in memory for an app built without it.
+        .init_resource::<prefs::Prefs>()
+        .init_resource::<prefs::PrefsStore>()
+        .init_resource::<prefs::PrefsNotice>()
+        .add_systems(
+            Update,
+            prefs::show_notice.run_if(not(in_state(AppState::Boot))),
+        )
         .add_systems(OnEnter(AppState::Hub), ask)
         .add_systems(OnExit(AppState::Hub), (ask, autosave).chain())
         .add_systems(OnExit(AppState::OfflineReport), (ask, autosave).chain())

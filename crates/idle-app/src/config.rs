@@ -6,8 +6,9 @@ use std::path::PathBuf;
 use bevy::prelude::Resource;
 use thiserror::Error;
 
-/// Which renderer draws (`[PRES-014]`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Which renderer draws (`[PRES-014]`). Lower case in the preference record (`crate::saves::prefs`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum RendererChoice {
     Stub,
     Wenilla,
@@ -126,8 +127,12 @@ pub struct AppConfig {
     /// `--saves DIR`: the save slots' folder, in place of the platform's data folder, or of memory for
     /// a headless run (`crate::saves`).
     pub saves: Option<PathBuf>,
-    /// `None` takes `[PRES-014]`'s default.
+    /// `None` takes the preference record's, else `[PRES-014]`'s default.
     pub renderer: Option<RendererChoice>,
+    /// The renderer Settings last picked, from the preference record (`crate::saves::prefs`, task
+    /// 5.4.2), never from a flag. Used when `renderer` is `None`, and softer than it: one this build or
+    /// this machine cannot start falls back to the stub, as the default does, with no refusal.
+    pub preferred: Option<RendererChoice>,
     /// The new save's seed. `None` takes one from the clock, a script's own before that.
     pub seed: Option<u64>,
     /// A script to drive the app (`crate::script`).
@@ -323,6 +328,9 @@ impl AppConfig {
             }
             Some(RendererChoice::Stub) => return (RendererChoice::Stub, None),
             Some(RendererChoice::Wenilla) => true,
+            None if self.preferred == Some(RendererChoice::Stub) => {
+                return (RendererChoice::Stub, None);
+            }
             None if wenilla_built && !self.headless => false,
             None => return (RendererChoice::Stub, None),
         };
@@ -576,6 +584,44 @@ mod tests {
         assert_eq!(
             headless.pick_renderer_with(true, never),
             (RendererChoice::Stub, None)
+        );
+    }
+
+    // [PRES-014] Task 5.4.2: the renderer the preference record names is taken when the command line
+    // names none, and is softer than a flag: wenilla preferred and not startable is the stub, with no
+    // refusal; a flag wins over it.
+    #[test]
+    fn the_preferred_renderer_is_taken_when_none_is_asked_for() {
+        let found = || Ok("RTX (Vulkan, DiscreteGpu)".to_owned());
+        let none = || Err("no GPU adapter".to_owned());
+        let never = || -> Result<String, String> { panic!("probed for nothing") };
+        let prefers = |choice| AppConfig {
+            preferred: Some(choice),
+            ..AppConfig::default()
+        };
+        assert_eq!(
+            prefers(RendererChoice::Stub).pick_renderer_with(true, never),
+            (RendererChoice::Stub, None)
+        );
+        assert_eq!(
+            prefers(RendererChoice::Wenilla).pick_renderer_with(true, found),
+            (RendererChoice::Wenilla, None)
+        );
+        assert_eq!(
+            prefers(RendererChoice::Wenilla).pick_renderer_with(true, none),
+            (RendererChoice::Stub, None)
+        );
+        assert_eq!(
+            prefers(RendererChoice::Wenilla).pick_renderer_with(false, never),
+            (RendererChoice::Stub, None)
+        );
+        let flag = AppConfig {
+            renderer: Some(RendererChoice::Wenilla),
+            ..prefers(RendererChoice::Stub)
+        };
+        assert_eq!(
+            flag.pick_renderer_with(true, found),
+            (RendererChoice::Wenilla, None)
         );
     }
 

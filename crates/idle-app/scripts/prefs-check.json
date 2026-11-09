@@ -1,0 +1,8 @@
+{
+  "frame_limit": 6000,
+  "steps": [
+    { "await": "main_menu" },
+    { "expect_prefs": { "scale": 125, "renderer": "stub" } },
+    "exit"
+  ]
+}

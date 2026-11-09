@@ -1,0 +1,9 @@
+{
+  "frame_limit": 6000,
+  "steps": [
+    { "await": "main_menu" },
+    { "expect_toast": "Display preferences could not be read" },
+    { "expect_prefs": { "scale": 100, "renderer": null } },
+    "exit"
+  ]
+}
