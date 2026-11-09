@@ -1355,12 +1355,17 @@ fn base_packs_fight_without_panics() {
             // `EffectError` has one variant, `Unsupported`: tolerated.
             let _: Result<(), EffectError> = tick(&mut w.ctx());
         }
-        let acted = w
-            .drain()
+        let events = w.drain();
+        let acted = events
             .iter()
             .filter(|e| matches!(e.kind, EventKind::AbilityUsed { .. }))
             .count();
-        assert!(acted > 10, "{p}: {acted} actions");
+        // A boss can end the fight before 10 actions (task 5.2.6: Mutanus at 2x
+        // power wipes this level-13 party of three); a fight that ended ran.
+        let ended = events
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::CombatEnded { .. }));
+        assert!(acted > 10 || (ended && acted > 0), "{p}: {acted} actions");
     }
 }
 

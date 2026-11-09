@@ -38,7 +38,7 @@ const GOLDENS: &[(&str, &str)] = &[
     ("wc_seed6", include_str!("golden/wc_seed6.json")),
     // RFC and WC clears, then DM.
     ("dm_seed9", include_str!("golden/dm_seed9.json")),
-    ("dm_seed7", include_str!("golden/dm_seed7.json")),
+    ("dm_seed1", include_str!("golden/dm_seed1.json")),
     // An RFC clear, then one hour offline (ten more clears, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -72,7 +72,7 @@ const OUTCOMES: &[(&str, &str)] = &[
     ("wc_seed3", "wiped"),
     ("wc_seed6", "cleared"),
     ("dm_seed9", "cleared"),
-    ("dm_seed7", "wiped"),
+    ("dm_seed1", "wiped"),
     ("rfc_offline_seed6", "cleared"),
     ("rfc_invite_seed1", "cleared"),
     ("rfc_pause_seed1", "none"),

@@ -546,14 +546,14 @@ back row, from the swirl to the fight's end: no v1 pack has more than 3 creature
 
 **`--script check`** (`scripts/check.json`) makes a hero, sets 4x, and runs Ragefire Chasm, Wailing
 Caverns and the Deadmines in turn, answering every choice with its first option, on real time. Each
-dungeon unlocks the next, so seed 19 is one where the first two clear (seed 1 wipes in Wailing Caverns since task 5.2.4); `tests/check.rs` runs it on the stub,
+dungeon unlocks the next, so seed 12 is one where the first two clear (seed 1 wipes in Wailing Caverns since task 5.2.4, seed 19 since task 5.2.6); `tests/check.rs` runs it on the stub,
 fast-forwarded, and holds it to three summaries.
 
 **`--script whole`** (`scripts/whole.json`, task 4.9.3) is the whole game once: a hero made on screen, a
 run of each v1 dungeon at 4x, `Save here` on Slot 1 and that slot's `Load` from the menu, the game's
 Export copied and imported from the menu into Slot 2 with *Save to Slot 2 and play*, and 8 h away from
-the hub into the offline report and on. Seed 5 clears all three (seed 1 wipes in the Deadmines, seed 2
-did until task 5.2.3's kits, and seed 4 wipes in Ragefire Chasm since task 5.2.4's creature scales). It
+the hub into the offline report and on. Seed 18 clears all three (seed 1 wipes in the Deadmines, seed 2 there too, seed 4 in Ragefire Chasm since task
+5.2.4's creature scales, and seed 5, used from 5.2.4 to 5.2.5, in Wailing Caverns since task 5.2.6). It
 is written for real time, as a `--check` on wenilla natively or in a page; `just smoke` runs it on the
 stub with `--ticks-per-frame 50`, and `tests/whole.rs` holds it to three clears. Steps it adds:
 `{ "press_save": "export_game" | { "save_to": N } | { "load": N } | "load_auto" }` presses a save
@@ -565,7 +565,7 @@ paste asks no one. Give a native window `--saves DIR` so it does not write into 
 **`--script varied`** (`scripts/varied.json`) is `check` with an Alliance hero, a female gnome mage with
 no dial at 0, so its bodies, gear and randoms differ from `check`'s Horde party. With `check`, it is
 the browser run that proves the derived asset list (task 4.7.3, `tools/asset-manifest/README.md`).
-Seed 1 clears all three here too.
+Seed 22 clears all three here (seed 1 wipes in Ragefire Chasm since task 5.2.5).
 
 **Features:** `renderer-stub` is on by default and names what is always built, since the stub is also
 the fallback (`[ARCH-031]`, `[PRES-014]`). `renderer-wenilla` adds the engine, and `just check-wenilla`

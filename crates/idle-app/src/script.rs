@@ -37,7 +37,7 @@ pub const FATAL: &str = include_str!("../scripts/fatal.json");
 pub const CHECK: &str = include_str!("../scripts/check.json");
 /// `scripts/varied.json`: `check`'s three runs with an Alliance hero, a female gnome mage with no dial at
 /// 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the browser check that
-/// the derived asset list covers what a run draws (task 4.7.3). Seed 1 clears all three.
+/// the derived asset list covers what a run draws (task 4.7.3). Seed 22 clears all three.
 pub const VARIED: &str = include_str!("../scripts/varied.json");
 /// `scripts/perf.json`: Ragefire Chasm at 1x and again at 4x, in real time, for spec 10 §3.12's
 /// measurement (task 4.4.3). With `--check`, its phases read apart by speed.
@@ -56,8 +56,8 @@ pub const OFFLINE: &str = include_str!("../scripts/offline.json");
 /// `scripts/whole.json`: the whole game once (task 4.9.3): a hero made on screen, a run of each v1 dungeon
 /// at 4x, a save to a slot and that slot loaded from the menu, an export copied and imported into another
 /// slot and played from there, and 8 h away, into the offline report and on. Real time, for `--check` on a
-/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 2 clears all three (seed 1
-/// wipes on Rhahk'zor here).
+/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 18 clears all three (seed 5
+/// wipes in Wailing Caverns since task 5.2.6).
 pub const WHOLE: &str = include_str!("../scripts/whole.json");
 
 /// What a script says to do next.
