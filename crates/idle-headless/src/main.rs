@@ -1,7 +1,8 @@
 //! Headless CLI over the simulation: play, run, replay, simulate, validate,
 //! schema. Implements spec 01 §4.6; subcommands arrive with Phase 1 tasks
 //! 1.1–1.9 (`../planning/backlog/phase-1.md`). Tag: ARCH-050.
-//! `run` and `replay` live in [`run`]; `simulate` in [`simulate`]; the
+//! `run` and `replay` live in [`run`]; `simulate` in [`simulate`]; `career`
+//! in [`career`]; the
 //! balance tools in [`balance`]; `coverage-tags` in [`coverage`].
 
 use std::path::{Path, PathBuf};
@@ -10,6 +11,7 @@ use std::process::ExitCode;
 use anyhow::{Context, Result, bail};
 
 mod balance;
+mod career;
 mod content;
 mod coverage;
 mod inspect;
@@ -36,8 +38,15 @@ const USAGE: &str = "usage: idle-headless <subcommand>
       [--jobs N] [--out FILE] [--table] [--dump-runs FILE] [--presets DIR] [--content DIR]
                                    mass-simulate runs of a party preset, print (or write) the
                                    aggregate balance report; --table prints it as text
-  balance-check [--reports DIR] [--targets FILE] [--content DIR] [--presets DIR] [--strict]
-                                   compare the latest report per dungeon and preset to the
+  career --hours H --seeds N [--seed-base N] [--jobs N] [--out FILE] [--table]
+      [--race ID --class ID --spec ID] [--content DIR]
+                                   play a fresh guild H game hours per seed (auto-pick, the
+                                   highest open dungeon, the offline rest between runs) and
+                                   print (or write) the aggregate career report
+  balance-check [--reports DIR] [--career DIR] [--targets FILE] [--content DIR] [--presets DIR]
+      [--strict]
+                                   compare the latest report per dungeon and preset (and the
+                                   latest career report, for `career_*` metrics) to the
                                    targets; exit 1 only with --strict and a miss
   balance-diff A B [--targets FILE] [--content DIR]
                                    per-metric delta of two reports with target bands
@@ -88,6 +97,7 @@ fn main() -> ExitCode {
         Some("run") => run::run(&args[1..]),
         Some("replay") => return run::replay(&args[1..]),
         Some("simulate") => simulate::simulate(&args[1..]),
+        Some("career") => career::career(&args[1..]),
         Some("balance-check") => return balance::check(&args[1..]),
         Some("balance-diff") => balance::diff(&args[1..]),
         Some("balance-verify") => return balance::verify(&args[1..]),

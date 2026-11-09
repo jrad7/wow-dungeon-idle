@@ -1,0 +1,20 @@
+{
+  "kind": "career_report",
+  "generated": "2026-11-09T00:00:00Z",
+  "content": { "pack": "base", "version": 1, "hash": "blake3:fixture" },
+  "hours": 8,
+  "seeds": 10,
+  "seed_base": 1,
+  "hero": { "race": "race:human", "class": "class:warrior", "spec": "spec:warrior.arms" },
+  "rest_ticks": 600,
+  "dungeons": {
+    "dungeon:deadmines": { "reached_bp": 3000, "first_clear_hours": { "p10": 4.5 }, "first_clear_runs": { "p10": 3.0 }, "runs_mean": 4.0, "clears_mean": 0.3, "wipes_mean": 3.7 },
+    "dungeon:ragefire_chasm": { "reached_bp": 10000, "first_clear_hours": { "p10": 0.2, "p50": 0.4, "p90": 1.1 }, "first_clear_runs": { "p10": 1.0, "p50": 2.0, "p90": 4.0 }, "runs_mean": 10.0, "clears_mean": 7.0, "wipes_mean": 3.0 }
+  },
+  "level_cap": { "level": 25, "reached_bp": 0, "hours": {} },
+  "at_hours": {
+    "2": { "hero_level": { "p10": 14.0, "p50": 15.0, "p90": 16.0, "mean": 15.0 }, "roster_level_mean": 14.5, "roster": { "p10": 1.0, "p50": 2.0, "p90": 3.0, "mean": 2.0 }, "rare_heroes": { "p10": 1.0, "p50": 1.0, "p90": 1.0, "mean": 1.0 }, "guild_level": { "p10": 1.0, "p50": 2.0, "p90": 2.0, "mean": 1.8 }, "gold_copper": { "p10": 100.0, "p50": 200.0, "p90": 300.0, "mean": 200.0 }, "runs_mean": 5.0, "clears_mean": 3.0, "wipes_mean": 2.0, "items_mean": { "uncommon": 4.0 } }
+  },
+  "stalled": 0,
+  "elapsed_wall_ms": 1
+}

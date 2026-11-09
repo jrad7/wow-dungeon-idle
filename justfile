@@ -223,6 +223,12 @@ simulate dungeon preset runs="10000":
     cargo run -q -p idle-headless -- simulate --dungeon {{dungeon}} --party-spec {{preset}} --runs {{runs}} --table \
       --out balance/reports/$(date -u +%Y-%m-%d)-$(echo {{dungeon}} | sed 's/^dungeon://')-$(echo {{preset}} | sed 's/^party_spec://; s|.*/||; s/\.json$//').json
 
+# [TEST-044] play a fresh guild for HOURS of game time over SEEDS seeds (ADR-0048 D6) and write a
+# dated career report, e.g. `just career 24 200`; `balance-check` reads the latest for `career_*`.
+career hours="24" seeds="200":
+    cargo run -q -p idle-headless -- career --hours {{hours}} --seeds {{seeds}} --table \
+      --out balance/career/$(date -u +%Y-%m-%d)-career-{{hours}}h.json
+
 # [TEST-053] per-metric delta of two reports with target bands.
 balance-diff a b:
     cargo run -q -p idle-headless -- balance-diff {{a}} {{b}}

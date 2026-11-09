@@ -16,6 +16,10 @@
     { "id": "target:healer_matters", "dungeon": "*", "preset": "party_spec:fresh_no_healer", "baseline": "party_spec:fresh_standard_comp", "metric": "clear_rate_delta_bp", "min": 2000 },
     { "id": "target:tank_matters", "dungeon": "*", "preset": "party_spec:fresh_no_tank", "baseline": "party_spec:fresh_standard_comp", "metric": "clear_rate_delta_bp", "min": 2000 },
     { "id": "target:wipe_spread", "dungeon": "*", "preset": "party_spec:geared_bracket_max", "metric": "wipe_by_node.max_share_bp", "max": 6000 },
+    { "id": "target:career_rfc_first_clear", "dungeon": "dungeon:ragefire_chasm", "metric": "career_first_clear_runs.p50", "max": 2 },
+    { "id": "target:career_wc_first_clear", "dungeon": "dungeon:wailing_caverns", "metric": "career_first_clear_hours.p50", "max": 2 },
+    { "id": "target:career_dm_first_clear", "dungeon": "dungeon:deadmines", "metric": "career_first_clear_hours.p50", "min": 3, "max": 5 },
+    { "id": "target:career_level_cap", "metric": "career_level_cap.hours.p50", "min": 8, "max": 12 },
     { "id": "target:offline_equals_online", "metric": "offline_equivalence", "exact": true }
   ]
 }

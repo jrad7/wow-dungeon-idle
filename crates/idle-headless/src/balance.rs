@@ -20,6 +20,16 @@
 //! is now (`party_spec_hash` equal to the preset's hash in `--presets`),
 //! else the line is `missing`, "preset differs", and names the preset(s) to
 //! re-simulate; a report with no `party_spec_hash` never matches.
+//!
+//! A `career_*` metric (ADR-0048 D6, task 5.3.1) is read from the latest
+//! career report (`kind: career_report`, by `generated` then file name) in
+//! `--career` (default `balance/career`), not from a dungeon report: the
+//! path after `career_` is resolved in that report, under
+//! `dungeons.<dungeon>` when the target names a dungeon (`*`: each dungeon
+//! in the report), else from its top. Such a target names no `preset` or
+//! `baseline`. A report made with other content is still read, and the line
+//! says so. E.g. `career_first_clear_runs.p50` with `dungeon:ragefire_chasm`,
+//! `career_at_hours.8.hero_level.p50`, `career_level_cap.hours.p50`.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -76,6 +86,13 @@ fn read_targets(file: &Path) -> Result<Vec<Target>> {
         );
     }
     for t in &parsed.items {
+        if t.metric.starts_with(CAREER) && (t.preset.is_some() || t.baseline.is_some()) {
+            bail!(
+                "{}: {}: a `{CAREER}*` metric reads the career report and names no `preset` or `baseline`",
+                file.display(),
+                t.id
+            );
+        }
         let delta = t.metric.ends_with(DELTA);
         if delta != t.baseline.is_some() {
             bail!(
@@ -114,6 +131,121 @@ fn read_targets(file: &Path) -> Result<Vec<Target>> {
 
 /// The ending of a metric that compares a preset with its `baseline`.
 const DELTA: &str = "_delta_bp";
+
+/// The start of a metric read from the career report.
+const CAREER: &str = "career_";
+
+/// The latest career report in `dir` (by `generated`, then file name), if
+/// `dir` exists and has one.
+fn latest_career(dir: &Path) -> Result<Option<(PathBuf, Value)>> {
+    if !dir.is_dir() {
+        return Ok(None);
+    }
+    let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
+        .with_context(|| format!("reading {}", dir.display()))?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "json"))
+        .collect();
+    files.sort();
+    let mut latest: Option<(PathBuf, Value)> = None;
+    for file in files {
+        let report = read_report(&file)?;
+        if report["kind"].as_str() != Some("career_report") {
+            continue;
+        }
+        let g = report["generated"].as_str().unwrap_or("");
+        if latest
+            .as_ref()
+            .is_none_or(|(_, old)| old["generated"].as_str().unwrap_or("") <= g)
+        {
+            latest = Some((file, report));
+        }
+    }
+    Ok(latest)
+}
+
+/// One `career_*` target's lines against the latest career report.
+/// Returns (pass, warn, missing).
+fn check_career(
+    t: &Target,
+    career: Option<&(PathBuf, Value)>,
+    current: &str,
+    db: &ContentDb,
+) -> (u32, u32, u32) {
+    let path = t.metric.strip_prefix(CAREER).unwrap_or(&t.metric);
+    let Some((file, report)) = career else {
+        println!("missing {:<28} {}: no career report", t.id, t.metric);
+        return (0, 0, 1);
+    };
+    let note = if report["content"]["hash"].as_str() == Some(current) {
+        String::new()
+    } else {
+        format!(
+            " (content differs: {} vs {}; re-run `career`)",
+            short_hash(report),
+            short(Some(current))
+        )
+    };
+    let scopes: Vec<(String, &Value)> = match t.dungeon.as_deref() {
+        None => vec![("career".to_owned(), report)],
+        Some("*") => report["dungeons"]
+            .as_object()
+            .map(|m| m.iter().map(|(d, v)| (d.clone(), v)).collect())
+            .unwrap_or_default(),
+        Some(d) => vec![(d.to_owned(), &report["dungeons"][d])],
+    };
+    if scopes.is_empty() {
+        println!(
+            "missing {:<28} {}: {} has no dungeons",
+            t.id,
+            t.metric,
+            file.display()
+        );
+        return (0, 0, 1);
+    }
+    let (mut pass, mut warn, mut missing) = (0, 0, 0);
+    for (scope, node) in scopes {
+        match metric(node, path, db) {
+            Some(v) if in_band(t, v) => {
+                println!(
+                    "pass    {:<28} {scope} {} = {v} {}{note}",
+                    t.id,
+                    t.metric,
+                    band(t)
+                );
+                pass += 1;
+            }
+            Some(v) => {
+                println!(
+                    "warn    {:<28} {scope} {} = {v} {}{note}",
+                    t.id,
+                    t.metric,
+                    band(t)
+                );
+                warn += 1;
+            }
+            None => {
+                // A percentile of a goal too few seeds reached is left out
+                // of the report: say how many did.
+                let reached = node["reached_bp"]
+                    .as_u64()
+                    .or_else(|| {
+                        path.split('.')
+                            .next()
+                            .and_then(|head| node[head]["reached_bp"].as_u64())
+                    })
+                    .map(|bp| format!(" (reached by {bp} bp of seeds)"))
+                    .unwrap_or_default();
+                println!(
+                    "missing {:<28} {scope} {}: not in the career report{reached}{note}",
+                    t.id, t.metric
+                );
+                missing += 1;
+            }
+        }
+    }
+    (pass, warn, missing)
+}
 
 /// A `baseline` target's value for one dungeon: the baseline report's
 /// `<stem>_bp` minus the compared preset's.
@@ -300,6 +432,7 @@ fn check_inner(args: &[String]) -> Result<bool> {
     let mut targets = PathBuf::from("balance/targets.json");
     let mut content = PathBuf::from("content/base");
     let mut presets = PathBuf::from("balance/presets");
+    let mut career = PathBuf::from("balance/career");
     let mut strict = false;
     let mut it = args.iter();
     while let Some(flag) = it.next() {
@@ -315,12 +448,14 @@ fn check_inner(args: &[String]) -> Result<bool> {
             "--targets" => targets = PathBuf::from(value),
             "--content" => content = PathBuf::from(value),
             "--presets" => presets = PathBuf::from(value),
+            "--career" => career = PathBuf::from(value),
             _ => bail!("balance-check: unknown flag `{flag}`\n{USAGE}"),
         }
     }
     let db = load_content(&content)?;
     let targets = read_targets(&targets)?;
     let latest = latest_reports(&reports)?;
+    let latest_career = latest_career(&career)?;
     let current = idle_sim::replay::content_hash(&db);
     let mut preset_hashes = PresetHashes {
         dir: &presets,
@@ -334,6 +469,13 @@ fn check_inner(args: &[String]) -> Result<bool> {
                 t.id, t.metric
             );
             skip += 1;
+            continue;
+        }
+        if t.metric.starts_with(CAREER) {
+            let (p, w, m) = check_career(t, latest_career.as_ref(), &current, &db);
+            pass += p;
+            warn += w;
+            missing += m;
             continue;
         }
         let hits: Vec<_> = latest

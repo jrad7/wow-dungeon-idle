@@ -690,7 +690,7 @@ pub(crate) fn simulate_report(setup: &Setup, jobs: usize) -> Result<(Report, Vec
 }
 
 /// `YYYY-MM-DDTHH:MM:SSZ` now.
-fn utc_now() -> String {
+pub(crate) fn utc_now() -> String {
     let secs = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
