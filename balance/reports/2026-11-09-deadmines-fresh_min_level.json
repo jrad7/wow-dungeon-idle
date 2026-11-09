@@ -1,144 +1,147 @@
 {
-  "generated": "2026-11-09T04:20:16Z",
+  "generated": "2026-11-09T15:05:58Z",
   "content": {
     "pack": "base",
     "version": 4,
-    "hash": "blake3:45db5c915b1db51adc1a6adc36f6950b1d2ee5fac0651eade52b2a72fd25d143"
+    "hash": "blake3:20b0bbf3f9f42d21e5127845da0167a93c89f64940ed205a76377e24cff353ff"
   },
   "dungeon": "dungeon:deadmines",
   "party_spec": "party_spec:fresh_min_level",
   "party_spec_hash": "blake3:bb686de191040de9af8b307b8aa46924d5891a36c470ecab29a4ec601c4c1e12",
   "runs": 10000,
   "seed_base": 1,
-  "clear_rate_bp": 3648,
+  "clear_rate_bp": 4065,
   "outcomes": {
     "abandoned": 0,
-    "cleared": 3648,
-    "wiped": 6352
+    "cleared": 4065,
+    "wiped": 5935
   },
   "wipe_by_node": {
-    "pack:dm.engineers": 58,
-    "pack:dm.gilnid": 190,
-    "pack:dm.greenskin": 796,
-    "pack:dm.mixed_foundry": 13,
-    "pack:dm.mr_smite": 1576,
+    "pack:dm.engineers": 77,
+    "pack:dm.gilnid": 508,
+    "pack:dm.greenskin": 522,
+    "pack:dm.mixed_foundry": 21,
+    "pack:dm.mr_smite": 2023,
     "pack:dm.overseer_strip": 2,
-    "pack:dm.pirates": 539,
-    "pack:dm.rhahkzor": 2558,
-    "pack:dm.sneeds_shredder": 207,
-    "pack:dm.squallshapers": 3,
-    "pack:dm.vancleef": 350,
-    "pack:dm.wizard_guard": 60
+    "pack:dm.pirates": 798,
+    "pack:dm.rhahkzor": 181,
+    "pack:dm.shipbuilders": 3,
+    "pack:dm.sneeds_shredder": 54,
+    "pack:dm.squallshapers": 10,
+    "pack:dm.taskmaster_crew": 1,
+    "pack:dm.vancleef": 1656,
+    "pack:dm.wizard_guard": 78,
+    "pack:dm.woodcarvers": 1
   },
   "run_ticks": {
-    "p10": 612,
-    "p50": 4160,
-    "p90": 6290,
-    "mean": 3796.575
+    "p10": 3375,
+    "p50": 5521,
+    "p90": 7566,
+    "mean": 5471.062
   },
   "walk_ticks": {
-    "p10": 284,
-    "p50": 1353,
+    "p10": 1046,
+    "p50": 1689,
     "p90": 2201,
-    "mean": 1386.822
+    "mean": 1702.159
   },
   "fight_ticks": {
     "trash": {
-      "p10": 102,
-      "p50": 169,
-      "p90": 254,
-      "mean": 174.205
+      "p10": 130,
+      "p50": 209,
+      "p90": 318,
+      "mean": 219.975
     },
     "boss": {
-      "p10": 111,
-      "p50": 282,
-      "p90": 483,
-      "mean": 294.899
+      "p10": 148,
+      "p50": 343,
+      "p90": 583,
+      "mean": 361.616
     },
-    "max": 2360,
-    "at_cap": 0
+    "max": 12000,
+    "at_cap": 1
   },
   "fights_per_run": {
     "trash": {
-      "p10": 0,
-      "p50": 5,
+      "p10": 4,
+      "p50": 6,
       "p90": 9,
-      "mean": 5.149
+      "mean": 6.59
     },
     "boss": {
-      "p10": 1,
-      "p50": 5,
+      "p10": 4,
+      "p50": 7,
       "p90": 8,
-      "mean": 5.096
+      "mean": 6.378
     }
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 5585,
-      "healer": 1416,
-      "tank": 2998
+      "dps": 5650,
+      "healer": 1456,
+      "tank": 2893
     },
     "by_spec": {
-      "spec:druid.balance": 730,
-      "spec:druid.feral": 637,
-      "spec:druid.restoration": 698,
-      "spec:hunter.marksmanship": 686,
-      "spec:mage.fire": 543,
-      "spec:priest.holy": 40,
-      "spec:priest.shadow": 627,
-      "spec:rogue.combat": 951,
-      "spec:shaman.enhancement": 740,
-      "spec:shaman.restoration": 677,
-      "spec:warlock.affliction": 347,
-      "spec:warrior.fury": 958,
-      "spec:warrior.protection": 2361
+      "spec:druid.balance": 723,
+      "spec:druid.feral": 833,
+      "spec:druid.restoration": 697,
+      "spec:hunter.marksmanship": 718,
+      "spec:mage.fire": 587,
+      "spec:priest.holy": 44,
+      "spec:priest.shadow": 670,
+      "spec:rogue.combat": 884,
+      "spec:shaman.enhancement": 725,
+      "spec:shaman.restoration": 714,
+      "spec:warlock.affliction": 385,
+      "spec:warrior.fury": 954,
+      "spec:warrior.protection": 2060
     }
   },
   "healing_share_bp": {
     "by_spec": {
-      "spec:druid.feral": 248,
-      "spec:druid.restoration": 4134,
-      "spec:priest.holy": 2646,
-      "spec:shaman.restoration": 2971
+      "spec:druid.feral": 321,
+      "spec:druid.restoration": 3922,
+      "spec:priest.holy": 2760,
+      "spec:shaman.restoration": 2994
     }
   },
   "deaths_per_run": {
     "by_role": {
-      "dps": 1.832,
-      "healer": 1.191,
-      "tank": 1.664
+      "dps": 1.792,
+      "healer": 1.071,
+      "tank": 1.498
     }
   },
   "boon_pick_bp": {
-    "boon:blessing_of_kings": 2602,
-    "boon:blessing_of_might": 5770,
-    "boon:elixir_of_healing_power": 1335,
-    "boon:elixir_of_the_mongoose": 5279,
-    "boon:flask_of_distilled_wisdom": 4079,
-    "boon:fortune_of_sayge": 153,
-    "boon:greater_arcane_elixir": 5853,
-    "boon:greater_stoneshield": 2569,
-    "boon:light_of_elune": 4056,
-    "boon:mana_spring": 2845,
-    "boon:mark_of_the_wild": 3894,
-    "boon:rallying_cry_of_the_dragonslayer": 5120,
-    "boon:shadow_protection": 382,
-    "boon:songflower_serenade": 5840,
-    "boon:spirit_of_zandalar": 1333,
-    "boon:treasure_map": 140,
-    "boon:warchiefs_blessing": 5027,
-    "boon:well_rested": 879
+    "boon:blessing_of_kings": 3219,
+    "boon:blessing_of_might": 7598,
+    "boon:elixir_of_healing_power": 1674,
+    "boon:elixir_of_the_mongoose": 6766,
+    "boon:flask_of_distilled_wisdom": 5213,
+    "boon:fortune_of_sayge": 199,
+    "boon:greater_arcane_elixir": 7600,
+    "boon:greater_stoneshield": 3223,
+    "boon:light_of_elune": 5199,
+    "boon:mana_spring": 3606,
+    "boon:mark_of_the_wild": 4957,
+    "boon:rallying_cry_of_the_dragonslayer": 6745,
+    "boon:shadow_protection": 482,
+    "boon:songflower_serenade": 7577,
+    "boon:spirit_of_zandalar": 1614,
+    "boon:treasure_map": 184,
+    "boon:warchiefs_blessing": 6559,
+    "boon:well_rested": 1047
   },
   "loot_per_run": {
-    "items_mean": 7.052,
-    "gold_copper_mean": 8008.097,
+    "items_mean": 9.023,
+    "gold_copper_mean": 9344.711,
     "by_quality": {
-      "common": 1.413,
-      "poor": 1.129,
-      "rare": 1.592,
-      "uncommon": 2.918
+      "common": 1.875,
+      "poor": 1.45,
+      "rare": 1.954,
+      "uncommon": 3.744
     }
   },
-  "xp_per_run_mean": 60290.887,
-  "elapsed_wall_ms": 12926
+  "xp_per_run_mean": 77533.027,
+  "elapsed_wall_ms": 5559
 }

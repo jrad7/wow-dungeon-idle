@@ -294,6 +294,70 @@
         }
       ],
       "notes": "Spec 13 §6.3/§8.1: the Blackguards wake at 50 % HP. `Activate` wakes every inactive ally at once (spec 05 §3: no per-unit pick), so both join at 50 % and VanCleef enrages at 25 % instead of calling a second add."
+    },
+    {
+      "id": "aura:boss.rhahkzor.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": -3000
+          }
+        }
+      ],
+      "notes": "Task 5.2.7 (spec 13 §6.5, ADR-0048 D4): Rhahk'Zor at 70 % of his exported attack power. At 100 % the first boss took 40 % of fresh wipes and ended runs before half the walk; he stays the tutorial boss that tests a tank's health."
+    },
+    {
+      "id": "aura:boss.shredder.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": -2500
+          }
+        }
+      ],
+      "notes": "Task 5.2.7 (spec 13 §6.5, ADR-0048 D4): Sneed's Shredder at 75 % of its exported attack power, so the sequence's first pack is not an early wipe point ahead of Mr. Smite."
+    },
+    {
+      "id": "aura:boss.greenskin.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": -2500
+          }
+        }
+      ],
+      "notes": "Task 5.2.7 (spec 13 §6.5, ADR-0048 D4): Captain Greenskin at 75 % of his exported attack power (Cleave and Poison Cloud scale on it). At 100 % he took the one geared wipe in 10 000 and more fresh wipes than VanCleef."
+    },
+    {
+      "id": "aura:boss.vancleef.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 4500
+          }
+        }
+      ],
+      "notes": "Task 5.2.7 (spec 13 §6.5, ADR-0048 D4): Edwin VanCleef at 1.45x his exported attack power, so the last boss and his Blackguards at 50 % are the second wipe point after Mr. Smite. Much past 1.5x a geared party starts to wipe on him alone (wipe_spread)."
     }
   ]
 }

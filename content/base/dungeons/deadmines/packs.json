@@ -176,6 +176,9 @@
         {
           "creature": "creature:defias_watchman"
         }
+      ],
+      "opening_auras": [
+        "aura:boss.rhahkzor.tuning"
       ]
     },
     {
@@ -185,6 +188,9 @@
         {
           "creature": "creature:sneeds_shredder"
         }
+      ],
+      "opening_auras": [
+        "aura:boss.shredder.tuning"
       ]
     },
     {
@@ -242,6 +248,9 @@
         {
           "creature": "creature:defias_pirate"
         }
+      ],
+      "opening_auras": [
+        "aura:boss.greenskin.tuning"
       ]
     },
     {
@@ -263,7 +272,8 @@
         }
       ],
       "opening_auras": [
-        "aura:boss.vancleef.reinforcements"
+        "aura:boss.vancleef.reinforcements",
+        "aura:boss.vancleef.tuning"
       ],
       "notes": "The Blackguards wait inactive until VanCleef drops below 50 % (spec 13 §8.1); `optional` so a VanCleef killed from above 50 % ends the fight (ADR-0017)."
     },
