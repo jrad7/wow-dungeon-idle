@@ -98,7 +98,7 @@ fn multi_level_gain_carries_and_queues_tiers() {
 fn cap_discards_xp_and_still_reports() {
     let t = tuning();
     assert_eq!(t.level_cap, 25);
-    let mut m = member(24, 31_000);
+    let mut m = member(24, u64::from(t.xp_to_next[23]) - 700);
     let g = gain(&t, &mut m.hero, 5_000);
     assert_eq!((m.hero.level, m.hero.xp), (25, 0));
     assert_eq!(g.levels, vec![25]);
@@ -168,12 +168,12 @@ fn award_emits_one_event_per_level() {
 }
 
 // [PROG-002] Reaching the cap part-way through a gain reports only the XP
-// that counted: 24 with 31000/31700 gains 1000, 700 of it reaches 25 and
+// that counted: 24 at 700 short of 25 gains 1000, 700 of it reaches 25 and
 // the other 300 is discarded.
 #[test]
 fn reaching_the_cap_reports_only_counted_xp() {
     let t = tuning();
-    let mut m = member(24, 31_000);
+    let mut m = member(24, u64::from(t.xp_to_next[23]) - 700);
     let g = gain(&t, &mut m.hero, 1_000);
     assert_eq!((m.hero.level, m.hero.xp), (25, 0));
     assert_eq!(g.amount, 700);

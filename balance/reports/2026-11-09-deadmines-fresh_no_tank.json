@@ -1,9 +1,9 @@
 {
-  "generated": "2026-11-09T15:06:30Z",
+  "generated": "2026-11-09T17:27:02Z",
   "content": {
     "pack": "base",
     "version": 4,
-    "hash": "blake3:20b0bbf3f9f42d21e5127845da0167a93c89f64940ed205a76377e24cff353ff"
+    "hash": "blake3:c61092e4077e16970e98770e3891d307e67e5730cd14dd1eb016bab6703fae74"
   },
   "dungeon": "dungeon:deadmines",
   "party_spec": "party_spec:fresh_no_tank",
@@ -38,7 +38,7 @@
     "p10": 2397,
     "p50": 3541,
     "p90": 4152,
-    "mean": 3384.853
+    "mean": 3384.808
   },
   "walk_ticks": {
     "p10": 783,
@@ -51,13 +51,13 @@
       "p10": 125,
       "p50": 207,
       "p90": 281,
-      "mean": 198.712
+      "mean": 198.716
     },
     "boss": {
       "p10": 157,
       "p50": 265,
       "p90": 373,
-      "mean": 265.46
+      "mean": 265.446
     },
     "max": 8987,
     "at_cap": 0
@@ -132,5 +132,5 @@
     }
   },
   "xp_per_run_mean": 48572.525,
-  "elapsed_wall_ms": 2859
+  "elapsed_wall_ms": 10607
 }

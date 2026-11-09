@@ -204,7 +204,7 @@ fn career_target_with_a_preset_is_refused() {
     assert!(!ok, "{text}");
 }
 
-// [TEST-044] ADR-0048 D6's starting band is in `balance/targets.json`.
+// [TEST-044] ADR-0048 D6's band, as task 5.3.2 left it, is in `balance/targets.json`.
 #[test]
 fn targets_file_holds_the_career_band() {
     let targets: Value = serde_json::from_str(
@@ -229,7 +229,10 @@ fn targets_file_holds_the_career_band() {
     assert_eq!(wc["max"], 2);
     let dm = row("target:career_dm_first_clear");
     assert_eq!(dm["metric"], "career_first_clear_hours.p50");
-    assert_eq!((dm["min"].clone(), dm["max"].clone()), (3.into(), 5.into()));
+    // D6 started DM at 3–5 h; the owner re-banded it to ≤ 1.5 h in task 5.3.2, as only a
+    // guild-level gate reached 3–5 h and it would lengthen every RFC → WC → DM script.
+    assert_eq!(dm["min"], Value::Null);
+    assert_eq!(dm["max"], 1.5);
     let cap = row("target:career_level_cap");
     assert_eq!(cap["metric"], "career_level_cap.hours.p50");
     assert_eq!(

@@ -1,20 +1,20 @@
 {
-  "generated": "2026-11-09T15:06:25Z",
+  "generated": "2026-11-09T17:26:47Z",
   "content": {
     "pack": "base",
     "version": 4,
-    "hash": "blake3:20b0bbf3f9f42d21e5127845da0167a93c89f64940ed205a76377e24cff353ff"
+    "hash": "blake3:c61092e4077e16970e98770e3891d307e67e5730cd14dd1eb016bab6703fae74"
   },
   "dungeon": "dungeon:deadmines",
   "party_spec": "party_spec:fresh_standard_comp",
   "party_spec_hash": "blake3:4f477348694f832bb770e2c665b50eeaac9773f1a7d55db29dd60c5050182398",
   "runs": 10000,
   "seed_base": 1,
-  "clear_rate_bp": 6870,
+  "clear_rate_bp": 6858,
   "outcomes": {
     "abandoned": 0,
-    "cleared": 6870,
-    "wiped": 3130
+    "cleared": 6858,
+    "wiped": 3142
   },
   "wipe_by_node": {
     "pack:dm.engineers": 20,
@@ -22,36 +22,36 @@
     "pack:dm.greenskin": 286,
     "pack:dm.mixed_foundry": 5,
     "pack:dm.mr_smite": 1049,
-    "pack:dm.pirates": 202,
+    "pack:dm.pirates": 210,
     "pack:dm.shipbuilders": 4,
-    "pack:dm.squallshapers": 3,
-    "pack:dm.vancleef": 1429,
-    "pack:dm.wizard_guard": 33
+    "pack:dm.squallshapers": 4,
+    "pack:dm.vancleef": 1431,
+    "pack:dm.wizard_guard": 34
   },
   "run_ticks": {
     "p10": 3867,
-    "p50": 5840,
-    "p90": 6300,
-    "mean": 5483.438
+    "p50": 5841,
+    "p90": 6298,
+    "mean": 5482.529
   },
   "walk_ticks": {
     "p10": 1353,
     "p50": 2201,
     "p90": 2201,
-    "mean": 1985.378
+    "mean": 1985.02
   },
   "fight_ticks": {
     "trash": {
-      "p10": 124,
+      "p10": 123,
       "p50": 193,
       "p90": 244,
-      "mean": 185.579
+      "mean": 185.978
     },
     "boss": {
-      "p10": 129,
+      "p10": 127,
       "p50": 298,
       "p90": 391,
-      "mean": 274.04
+      "mean": 273.616
     },
     "max": 1110,
     "at_cap": 0
@@ -61,27 +61,27 @@
       "p10": 5,
       "p50": 9,
       "p90": 10,
-      "mean": 7.912
+      "mean": 7.91
     },
     "boss": {
       "p10": 5,
       "p50": 8,
       "p90": 8,
-      "mean": 7.351
+      "mean": 7.35
     }
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 8125,
-      "healer": 53,
-      "tank": 1820
+      "dps": 8136,
+      "healer": 54,
+      "tank": 1808
     },
     "by_spec": {
-      "spec:hunter.marksmanship": 2593,
-      "spec:mage.fire": 2465,
-      "spec:priest.holy": 53,
-      "spec:rogue.combat": 3067,
-      "spec:warrior.protection": 1820
+      "spec:hunter.marksmanship": 2598,
+      "spec:mage.fire": 2480,
+      "spec:priest.holy": 54,
+      "spec:rogue.combat": 3056,
+      "spec:warrior.protection": 1808
     }
   },
   "healing_share_bp": {
@@ -91,41 +91,41 @@
   },
   "deaths_per_run": {
     "by_role": {
-      "dps": 1.512,
-      "healer": 0.416,
-      "tank": 0.552
+      "dps": 1.468,
+      "healer": 0.418,
+      "tank": 0.554
     }
   },
   "boon_pick_bp": {
     "boon:blessing_of_kings": 4368,
-    "boon:blessing_of_might": 8610,
-    "boon:elixir_of_healing_power": 2352,
+    "boon:blessing_of_might": 8609,
+    "boon:elixir_of_healing_power": 2351,
     "boon:elixir_of_the_mongoose": 8040,
-    "boon:flask_of_distilled_wisdom": 6609,
-    "boon:fortune_of_sayge": 291,
+    "boon:flask_of_distilled_wisdom": 6608,
+    "boon:fortune_of_sayge": 290,
     "boon:greater_arcane_elixir": 8722,
-    "boon:greater_stoneshield": 4364,
-    "boon:light_of_elune": 6579,
-    "boon:mana_spring": 4849,
-    "boon:mark_of_the_wild": 6100,
-    "boon:rallying_cry_of_the_dragonslayer": 7935,
+    "boon:greater_stoneshield": 4363,
+    "boon:light_of_elune": 6576,
+    "boon:mana_spring": 4846,
+    "boon:mark_of_the_wild": 6102,
+    "boon:rallying_cry_of_the_dragonslayer": 7934,
     "boon:shadow_protection": 688,
-    "boon:songflower_serenade": 8782,
-    "boon:spirit_of_zandalar": 2287,
-    "boon:treasure_map": 286,
-    "boon:warchiefs_blessing": 7645,
-    "boon:well_rested": 1449
+    "boon:songflower_serenade": 8781,
+    "boon:spirit_of_zandalar": 2284,
+    "boon:treasure_map": 285,
+    "boon:warchiefs_blessing": 7644,
+    "boon:well_rested": 1447
   },
   "loot_per_run": {
-    "items_mean": 11.274,
-    "gold_copper_mean": 14807.179,
+    "items_mean": 11.271,
+    "gold_copper_mean": 14802.37,
     "by_quality": {
       "common": 1.933,
-      "poor": 1.823,
-      "rare": 2.716,
-      "uncommon": 4.802
+      "poor": 1.822,
+      "rare": 2.715,
+      "uncommon": 4.801
     }
   },
-  "xp_per_run_mean": 95132.411,
-  "elapsed_wall_ms": 5615
+  "xp_per_run_mean": 95109.917,
+  "elapsed_wall_ms": 20588
 }
