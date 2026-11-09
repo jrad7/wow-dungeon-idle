@@ -127,6 +127,27 @@ first one that moves a state, for a frame, with the sim waiting too.
 command said something changed (`[PRES-100]`). It is as of the sim, which leads the screen, so the HUD
 does not read it: it draws `Frames`, the sim's view of the tick on screen.
 
+### Watch time
+
+Run durations are sim ticks; watching one takes longer, because a beat's padding stretches each fight. Task
+5.1.3 measured one seeded run of each dungeon at 1x on simulated 60 fps frames
+(`tests/pacing.rs`, `watch_time_per_dungeon`, `cargo test -p idle-app --test pacing -- --nocapture` prints
+the table): a fresh party as spec 12's run-duration rows measure it (`fresh_min_level`: the dungeon's lowest
+level, starter gear, Horde, auto-pick, through `idle_sim::harness`), seed 1, at `c02279e`'s content. A fight
+runs from `CombatStarted` to `CombatEnded` in the sim, and on screen until `CombatEnded`'s `FightEnd` beat
+has played; everything else, choices and events included, is the walk.
+
+| Dungeon | Outcome | Fights | Run: ticks / watched | Factor | Walk: ticks / watched | Factor | Fights: ticks / watched | Factor |
+|---|---|---|---|---|---|---|---|---|
+| RFC | cleared | 18 | 6176 / 1164 s | 1.88x | 2032 / 202 s | 0.99x | 4144 / 962 s | 2.32x |
+| WC | cleared | 29 | 13 971 / 2152 s | 1.54x | 7611 / 760 s | 0.99x | 6360 / 1392 s | 2.18x |
+| DM | cleared | 17 | 8919 / 1711 s | 1.91x | 2219 / 224 s | 1.00x | 6700 / 1487 s | 2.21x |
+
+The walk plays at the sim's pace; fights take 2.2 to 2.3 times their ticks, so a dungeon's factor is how
+much of it is fighting: WC, the most walking, 1.54x, RFC and DM about 1.9x. `BEAT_PADDING` and the
+`FightEnd` beat are where it would move, and they stay unless the owner asks. The test's guard is 2.5x, a
+factor running away, not a target.
+
 ## Dispatch and the ticker
 
 What the pacer lets out is dispatched in `player::release` (`[PRES-020]`): `Router::route` says what moves a
