@@ -148,12 +148,15 @@ golden-update name="--all":
 # an event dispatch drops ([PRES-020]). The first writes the ticker to a file (spec 12 §3.9). `choices`
 # answers a run's choices by their buttons on screen, with auto-pick off ([PRES-051]). `whole` is the
 # whole game once (task 4.9.3), fast-forwarded here; on a real renderer it is a `--check` in real time.
+# `career` is a fresh guild through all three dungeons and an absence, to a Deadmines clear (task 5.6.2).
 smoke:
     cargo run -q -p idle-app -- --headless --content content/base --script smoke --ticker target/smoke-ticker.txt
     grep -q '^Run over: ' target/smoke-ticker.txt
     cargo run -q -p idle-app -- --headless --content content/base --script choices
     cargo run -q -p idle-app -- --headless --content content/base --script whole --ticks-per-frame 50
     cargo run -q -p idle-app -- --headless --content content/base --script repeat
+    cargo run -q -p idle-app -- --headless --content content/base --script crates/idle-app/scripts/career.json --ticker target/career-ticker.txt
+    grep -q '^Run over: Deadmines cleared, ' target/career-ticker.txt
     env -u IDLE_CONTENT cargo run -q -p idle-app -- --headless --script fatal
 
 # [CONTENT-022] regenerate the committed per-kind JSON Schemas; fails when

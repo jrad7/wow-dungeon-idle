@@ -616,6 +616,42 @@ client's 60 % dialog fill lost the creation panel's dim labels against the sky, 
 files) from `python3 -m http.server` on `127.0.0.1`, `?script=check&check=300`: `0 fault(s), 0 asset(s)
 failed`; 886 requests, none at 400 or above, the eight frame files each at 200.
 
+## v1's numbers, the whole game (task 5.6.2)
+
+Spec 10 §3.12's table refreshed on v1's content (`content_hash` `c61092e4077e`, everything Phase 5 tuned)
+at pin `3ae298ea`, 2026-11-10, the `whole` script as 4.9.3 ran it: a **2560x1440 canvas at scale 1**,
+`--extra-models 3` (11 models in every fight), a hero made on screen, RFC, WC and the Deadmines at 4x,
+a save loaded from its slot, an export imported and played, 8 h away into the offline report. Native is
+`just dev-win --script whole --check 2400 --window 2560x1440 --extra-models 3 --saves <a Temp folder>`
+on the RTX 4080; the browser is `just web-build` from `python3 -m http.server` on **`127.0.0.1`**, headless
+Chrome on Windows with `--window-size=2576,1591` and a new profile (cold),
+`?script=whole&check=2400&extra-models=3`.
+
+| Run | Phase | Frames | fps | Frame p99 / max | sim | player | ui | main | render | GPU |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Native, `whole` | 4x fights | 54,834 | 60.0 | 18.91 / 34.88 | 0.01/0.04 | 0.42/1.01 | 0.67/1.31 | 2.93/4.82 | 2.17/3.88 | 1.21/4.67 |
+| | 4x walks | 19,292 | 60.0 | 19.30 / 28.74 | 0.01/0.03 | 0.48/1.09 | 0.57/1.14 | 2.84/5.53 | 2.04/3.23 | 1.14/4.16 |
+| Browser cold, `whole` | 4x fights | 54,801 | 60.0 | 17.40 / 201.90 | 0.00/0.10 | 0.37/0.90 | 0.33/0.70 | 2.08/3.20 | 1.86/4.60 | n/a |
+| | 4x walks | 19,195 | 59.7 | 17.40 / 270.40 | 0.00/0.10 | 0.42/1.00 | 0.28/0.60 | 1.99/3.40 | 1.69/3.10 | n/a |
+
+| Run | Boot to the first screen | Whole run | Offline report (8 h) | Check |
+|---|---|---|---|---|
+| Native, `whole` | 3.26 s from the app's clock | 74,380 frames at 60.0 fps, 0.79 GiB at the end (1.00 at most) | 288,000 ticks in 54 frames, `sim` 13.3 ms a frame; 44 runs, 43 clears | `0 fault(s), 0 asset(s) failed, exit success: ok` |
+| Browser cold, `whole` | 2.25 s (`MainMenu`) | 74,256 frames at 59.8 fps | 288,000 ticks in 32 frames, `sim` 12.7 ms a frame; 44 runs, 43 clears | `0 fault(s), 0 asset(s) failed, exit success: ok`; 1,605 requests, none at 400 or above |
+
+How to read them:
+
+- **§3.12 still holds on v1's numbers.** Fights average 60.0 fps with 11 models and the HUD at 1440p on
+  both, and the boot is under 5 s cold. v1's runs are longer than 4.9.3's (74k frames against 66k: D1's
+  denser pacing and D3's durations), and the game's own share stayed under 1.5 ms a frame.
+- **Native's 337 ms first fight from 4.9.3 is gone:** its worst fight frame is 34.88 ms.
+- **The browser's long frames** are the main menu's first frame (1,133 ms, against 318 to 480 ms in
+  4.9.3, on a cold profile: first pipelines), one fight frame of 202 ms and one walk frame of 270 ms, each
+  once, as a new run's reads start. None missed a fetch this time.
+- Not run: `perf`, a warm browser profile, a headed browser (Phase 4 hand-off 3). Nothing in the engine
+  or the pin has changed since 4.9.3's `perf` rows but 5.4.4's beams and 5.4.5's frames, both checked on
+  the GPU in their own tasks.
+
 ## Moving the pin
 
 A pin move is one commit in each repository, within one task:

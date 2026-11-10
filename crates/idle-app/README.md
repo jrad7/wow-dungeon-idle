@@ -606,6 +606,16 @@ card), and `{ "await_any": [...] }` waits for any of several stages. A scripted 
 as a headless one does (`clipboard.rs`), so a script never overwrites the player's and a page's
 paste asks no one. Give a native window `--saves DIR` so it does not write into your own slots.
 
+**`crates/idle-app/scripts/career.json`** (task 5.6.2, by path: no page runs it) is a fresh guild's
+first sittings on the stub, as a player would play them: a Protection Warrior made on screen, auto-pick on
+(so Repeat is too), Ragefire Chasm started once and repeated to three runs, a key on the countdown, Wailing
+Caverns the same (a wipe does not stop Repeat, so seed 3 takes four runs there, two of them clears), 8 h
+away into the offline report, and back to the Deadmines with Repeat off, three runs each started from the
+hub. The absence ends inside a run that Repeat started offline and leaves recruits queued, which stop
+Repeat (`CandidatesWaiting`), so the script waits for that run's summary and starts the Deadmines itself.
+Seed 3 clears all three Deadmines runs. `just smoke` runs it with a ticker and fails without a Deadmines
+clear; it takes about 20 s.
+
 **`--script varied`** (`scripts/varied.json`) is `check` with an Alliance hero, a female gnome mage with
 no dial at 0, so its bodies, gear and randoms differ from `check`'s Horde party. With `check`, it is
 the browser run that proves the derived asset list (task 4.7.3, `tools/asset-manifest/README.md`).
