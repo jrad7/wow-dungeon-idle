@@ -235,6 +235,117 @@ impl DungeonPath {
     }
 }
 
+/// A number to `places` decimals, never "-0.00".
+fn num(v: f32, places: usize) -> String {
+    let s = format!("{v:.places$}");
+    if s.trim_start_matches('-')
+        .chars()
+        .all(|c| c == '0' || c == '.')
+    {
+        s.trim_start_matches('-').to_owned()
+    } else {
+        s
+    }
+}
+
+fn vec3(v: [f32; 3]) -> String {
+    format!("[{}, {}, {}]", num(v[0], 2), num(v[1], 2), num(v[2], 2))
+}
+
+/// Radians to the file's degrees, one decimal, in `0.0..360.0`.
+fn degrees(radians: f32) -> String {
+    let s = num(radians.to_degrees().rem_euclid(360.0), 1);
+    // 359.96 rounds to 360.0; keep it in range.
+    if s == "360.0" { "0.0".to_owned() } else { s }
+}
+
+fn list(xs: &[f32]) -> String {
+    xs.iter().map(|x| num(*x, 2)).collect::<Vec<_>>().join(", ")
+}
+
+impl DungeonPath {
+    /// The file, in the one layout every writer uses: two decimals for yards, one for degrees, one
+    /// waypoint, span and arena a line. `tools/path-author` and `idle-render-wenilla`'s `record`
+    /// example both write through this, so a file read and written back is the same bytes
+    /// (spec 09 §7, task 5.5.1).
+    pub fn to_json(&self) -> String {
+        let mut s = String::new();
+        s.push_str("{\n  \"kind\": \"path\",\n  \"items\": [\n    {\n");
+        s.push_str(&format!("      \"id\": \"{}\",\n", self.id));
+        s.push_str("      \"waypoints\": [\n");
+        let lines: Vec<String> = self
+            .waypoints
+            .iter()
+            .map(|w| {
+                let camera = w.camera.map_or_else(
+                    || "null".to_owned(),
+                    |c| {
+                        format!(
+                            "{{ \"pos\": {}, \"look_at\": {}, \"fov_deg\": {} }}",
+                            vec3(c.pos),
+                            vec3(c.look_at),
+                            num(c.fov_deg, 1)
+                        )
+                    },
+                );
+                format!(
+                    "        {{ \"pos\": {}, \"yaw_deg\": {}, \"camera\": {camera} }}",
+                    vec3(w.pos),
+                    degrees(w.yaw)
+                )
+            })
+            .collect();
+        s.push_str(&lines.join(",\n"));
+        s.push_str("\n      ],\n      \"segments\": [\n");
+        let lines: Vec<String> = self
+            .segments
+            .iter()
+            .map(|seg| {
+                format!(
+                    "        {{ \"index\": {}, \"from\": {}, \"to\": {} }}",
+                    seg.index, seg.from, seg.to
+                )
+            })
+            .collect();
+        s.push_str(&lines.join(",\n"));
+        s.push_str("\n      ],\n      \"arena_overrides\": [\n");
+        let lines: Vec<String> = self
+            .arena_overrides
+            .iter()
+            .map(|a| {
+                let head = format!(
+                    "        {{ \"segment\": {}, \"origin\": {}, \"facing_deg\": {}",
+                    a.segment,
+                    vec3(a.origin),
+                    degrees(a.facing)
+                );
+                match &a.floor {
+                    None => format!("{head} }}"),
+                    Some(f) => {
+                        let rows = f
+                            .z
+                            .iter()
+                            .map(|row| format!("[{}]", list(row)))
+                            .collect::<Vec<_>>()
+                            .join(", ");
+                        format!(
+                            "{head},\n          \"floor\": {{ \"forward\": [{}], \"left\": [{}],\n            \"z\": [{rows}] }} }}",
+                            list(&f.forward),
+                            list(&f.left)
+                        )
+                    }
+                }
+            })
+            .collect();
+        s.push_str(&lines.join(",\n"));
+        if !lines.is_empty() {
+            s.push('\n');
+        }
+        s.push_str("      ]\n    }\n  ]\n}\n");
+        s
+    }
+}
+
 fn waypoint(raw: &RawWaypoint) -> Waypoint {
     Waypoint {
         pos: raw.pos,
@@ -355,6 +466,27 @@ mod tests {
                 "{id}"
             );
         }
+    }
+
+    // [PRES-030] Spec 09 §7 (task 5.5.1): one writer, and every game path written back is the same
+    // bytes, so a recorder or `path-author --from-recorded` changes only what was changed.
+    #[test]
+    fn every_game_path_writes_back_byte_for_byte() {
+        for json in [
+            DEADMINES,
+            include_str!("../../../content/base/dungeons/ragefire_chasm/path.json"),
+            include_str!("../../../content/base/dungeons/wailing_caverns/path.json"),
+        ] {
+            let path = DungeonPath::parse(json).unwrap();
+            assert_eq!(path.to_json(), json, "{}", path.id);
+        }
+        // A camera and a hand-placed arena, which no game path has, read back as written.
+        let mut path = DungeonPath::parse(EXAMPLE).unwrap();
+        path.segments[0].to = 1;
+        let again = DungeonPath::parse(&path.to_json()).unwrap();
+        assert_eq!(again.to_json(), path.to_json());
+        assert_eq!(again.waypoints[1].camera, path.waypoints[1].camera);
+        assert_eq!(again.arena_overrides[0].floor, None);
     }
 
     // [PRES-030] [V1-003] The real Deadmines path: one span for each of `dungeon.json`'s 14

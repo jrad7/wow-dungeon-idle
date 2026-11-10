@@ -1,9 +1,16 @@
-//! `path-author --data DIR --content DIR --out DIR --reports DIR [--dungeon NAME] [--check]`
+//! `path-author --data DIR --content DIR --out DIR --reports DIR [--dungeon NAME] [--check]
+//! [--from-recorded FILE]`
 //!
 //! Writes `<out>/<dungeon>/path.json` and `<reports>/<dungeon>.md` for every dungeon in
 //! `tools/path-author/dungeons.json`, or the one named. `--check` writes nothing and fails if a file
 //! would change, which is how `just path-author-check` proves a run reproduces itself byte for byte.
 //! `--orders` writes nothing and prints each dungeon's boss-order survey (spec 13 Q3).
+//!
+//! `--from-recorded FILE` (with `--dungeon`) re-bakes a recorded walk in `path.json`'s format instead of
+//! walking the grid ([`path_author::from_recorded`], ADR-0048 D9): its waypoints kept, arenas kept or
+//! placed, the report and `length_ticks` as for a generated walk. A dungeon `dungeons.json` marks
+//! `recorded` is re-baked from its own `<out>/<dungeon>/path.json` on every run, so `--check` proves a
+//! recorded path as it proves a generated one.
 //!
 //! Before any walk, an encounter-free segment over 150 ticks but the entrance is split in
 //! `<content>/dungeons/<dungeon>/dungeon.json` ([`path_author::split`], ADR-0048 D2); `--check` counts a
@@ -14,7 +21,9 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use benilla_formats::{Chain, load_map_catalog};
 
-use path_author::{Config, dungeon, generate, plan, read_spawns, split, survey_orders};
+use path_author::{
+    Config, dungeon, from_recorded, generate, plan, read_spawns, split, survey_orders,
+};
 
 struct Args {
     data: PathBuf,
@@ -25,11 +34,13 @@ struct Args {
     only: Option<String>,
     check: bool,
     orders: bool,
+    from_recorded: Option<PathBuf>,
 }
 
 fn parse_args() -> Result<Args> {
     let mut args = std::env::args().skip(1);
     let (mut data, mut content, mut out, mut reports, mut only) = (None, None, None, None, None);
+    let mut from_recorded = None;
     let mut config = PathBuf::from("tools/path-author/dungeons.json");
     let (mut check, mut orders) = (false, false);
     while let Some(flag) = args.next() {
@@ -51,10 +62,15 @@ fn parse_args() -> Result<Args> {
             "--out" => out = Some(PathBuf::from(value)),
             "--reports" => reports = Some(PathBuf::from(value)),
             "--dungeon" => only = Some(value),
+            "--from-recorded" => from_recorded = Some(PathBuf::from(value)),
             other => bail!("unknown flag {other}"),
         }
     }
+    if from_recorded.is_some() && only.is_none() {
+        bail!("--from-recorded needs --dungeon: the folder the recording is for");
+    }
     Ok(Args {
+        from_recorded,
         data: data.context("--data: the client's Data folder")?,
         content: content.context("--content: the content pack")?,
         config,
@@ -152,15 +168,25 @@ fn main() -> Result<()> {
             print!("{}", survey_orders(&mut chain, &dir, &plan, &spawns)?);
             continue;
         }
-        let out = generate(
-            &mut chain,
-            &dir,
-            &def.name,
-            &plan,
-            &spawns,
-            config.run_speed_yards_per_second,
-        )?;
         let path = args.out.join(&entry.dungeon).join("path.json");
+        let speed = config.run_speed_yards_per_second;
+        let recording = match &args.from_recorded {
+            Some(file) => Some(file.clone()),
+            None if entry.recorded => Some(path.clone()),
+            None => None,
+        };
+        let out = match recording {
+            Some(file) => {
+                let text = std::fs::read_to_string(&file)
+                    .with_context(|| format!("reading {}", file.display()))?;
+                let recorded = idle_render::DungeonPath::parse(&text)
+                    .map_err(|e| anyhow::anyhow!("{}: {e}", file.display()))?;
+                from_recorded(
+                    &mut chain, &dir, &def.name, &plan, &spawns, speed, &recorded,
+                )?
+            }
+            None => generate(&mut chain, &dir, &def.name, &plan, &spawns, speed)?,
+        };
         let report = args.reports.join(format!("{}.md", entry.dungeon));
         for (file, text) in [(&path, &out.path_json), (&report, &out.report)] {
             if !put(file, text, args.check)? {
@@ -168,9 +194,14 @@ fn main() -> Result<()> {
             }
         }
         println!(
-            "{}: {}",
+            "{}: {}{}",
             entry.dungeon,
-            if args.check { "checked" } else { "written" }
+            if args.check { "checked" } else { "written" },
+            if args.from_recorded.is_some() && !entry.recorded {
+                "; set `\"recorded\": true` for it in dungeons.json so later runs keep these waypoints"
+            } else {
+                ""
+            }
         );
     }
     if !stale.is_empty() {

@@ -1,10 +1,12 @@
 //! `path.json` and the report, written by hand so the bytes are fixed: two decimals for yards, one for
-//! degrees, and the file's layout as task 3.2.2 left it.
+//! degrees, and the file's layout as task 3.2.2 left it. `path.json` goes through `idle-render`'s
+//! `DungeonPath::to_json`, which the `record` example shares (task 5.5.1).
 
 use std::fmt::Write as _;
 
 use crate::author::{Arena, End, Plan, SLOT_FORWARD, SLOT_LEFT, Walk};
 use crate::scene::SceneStats;
+use idle_render::{ArenaFloor, ArenaOverride, DungeonPath, PathSegment, Waypoint};
 
 /// Simulation ticks a second (spec 03's 100 ms tick).
 pub const TICKS_PER_SECOND: f32 = 10.0;
@@ -44,64 +46,51 @@ fn yaws(walk: &Walk) -> Vec<f32> {
     out
 }
 
-fn arena_json(a: &Arena) -> String {
-    let list = |xs: &[f32]| xs.iter().map(|x| num(*x, 2)).collect::<Vec<_>>().join(", ");
-    let rows = a
-        .floor
-        .iter()
-        .map(|row| format!("[{}]", list(row)))
-        .collect::<Vec<_>>()
-        .join(", ");
-    format!(
-        "        {{ \"segment\": {}, \"origin\": {}, \"facing_deg\": {},\n          \"floor\": {{ \"forward\": [{}], \"left\": [{}],\n            \"z\": [{rows}] }} }}",
-        a.segment,
-        vec3(a.origin),
-        degrees(a.facing),
-        list(&SLOT_FORWARD),
-        list(&SLOT_LEFT),
-    )
+/// The walk as the app reads it: yaws and facings in radians, every arena's floor baked.
+pub fn dungeon_path(plan: &Plan, walk: &Walk) -> DungeonPath {
+    let yaws = walk.yaws.clone().unwrap_or_else(|| yaws(walk));
+    DungeonPath {
+        id: plan.id.clone(),
+        waypoints: walk
+            .waypoints
+            .iter()
+            .zip(&yaws)
+            .map(|(p, y)| Waypoint {
+                pos: *p,
+                yaw: *y,
+                camera: None,
+            })
+            .collect(),
+        segments: walk
+            .segments
+            .iter()
+            .enumerate()
+            .map(|(i, seg)| PathSegment {
+                index: i as u32,
+                from: seg.from,
+                to: seg.to,
+            })
+            .collect(),
+        arena_overrides: walk.arenas.iter().map(arena_override).collect(),
+    }
 }
 
-pub fn path_json(plan: &Plan, walk: &Walk) -> String {
-    let mut s = String::new();
-    s.push_str("{\n  \"kind\": \"path\",\n  \"items\": [\n    {\n");
-    let _ = writeln!(s, "      \"id\": \"{}\",", plan.id);
-    s.push_str("      \"waypoints\": [\n");
-    let yaws = yaws(walk);
-    let lines: Vec<String> = walk
-        .waypoints
-        .iter()
-        .zip(&yaws)
-        .map(|(p, y)| {
-            format!(
-                "        {{ \"pos\": {}, \"yaw_deg\": {}, \"camera\": null }}",
-                vec3(*p),
-                degrees(*y)
-            )
-        })
-        .collect();
-    s.push_str(&lines.join(",\n"));
-    s.push_str("\n      ],\n      \"segments\": [\n");
-    let lines: Vec<String> = walk
-        .segments
-        .iter()
-        .enumerate()
-        .map(|(i, seg)| {
-            format!(
-                "        {{ \"index\": {i}, \"from\": {}, \"to\": {} }}",
-                seg.from, seg.to
-            )
-        })
-        .collect();
-    s.push_str(&lines.join(",\n"));
-    s.push_str("\n      ],\n      \"arena_overrides\": [\n");
-    let lines: Vec<String> = walk.arenas.iter().map(arena_json).collect();
-    s.push_str(&lines.join(",\n"));
-    if !lines.is_empty() {
-        s.push('\n');
+fn arena_override(a: &Arena) -> ArenaOverride {
+    ArenaOverride {
+        segment: a.segment as u32,
+        origin: a.origin,
+        facing: a.facing,
+        floor: Some(ArenaFloor {
+            forward: SLOT_FORWARD.to_vec(),
+            left: SLOT_LEFT.to_vec(),
+            z: a.floor.iter().map(|row| row.to_vec()).collect(),
+        }),
     }
-    s.push_str("      ]\n    }\n  ]\n}\n");
-    s
+}
+
+/// `path.json`, through `idle-render`'s one writer.
+pub fn path_json(plan: &Plan, walk: &Walk) -> String {
+    dungeon_path(plan, walk).to_json()
 }
 
 /// `length_ticks` for `yards` at `speed` yards a second.
@@ -119,12 +108,21 @@ pub fn report(
 ) -> String {
     let mut s = String::new();
     let _ = writeln!(s, "# {name}: path report\n");
-    let _ = writeln!(
-        s,
-        "Written by `just path-author` from the client's geometry (ADR-0047 D4). Do not edit: change the tool or\n\
-         `tools/path-author/dungeons.json` and run it again. A nudge to `path.json` by hand is fine, but the next run\n\
-         replaces it.\n"
-    );
+    if walk.yaws.is_some() {
+        let _ = writeln!(
+            s,
+            "Baked by `path-author --from-recorded` over a recorded walk (ADR-0048 D9): the waypoints are the\n\
+             recording's, arenas the file had are kept (`kept`), the rest placed as for a generated walk. Do not edit:\n\
+             re-record, or edit `path.json` (by hand or with `just record-win --edit`), and run it again.\n"
+        );
+    } else {
+        let _ = writeln!(
+            s,
+            "Written by `just path-author` from the client's geometry (ADR-0047 D4). Do not edit: change the tool or\n\
+             `tools/path-author/dungeons.json` and run it again. A nudge to `path.json` by hand is fine, but the next run\n\
+             replaces it.\n"
+        );
+    }
     let _ = writeln!(
         s,
         "Scene: {} WMO placement(s), {} WMO faces, {} doodads ({} with no collision hull), {} hull faces, {} terrain faces over {} tile(s), {} water faces swum {} yards under the surface; {} nav nodes.\n",
@@ -228,6 +226,27 @@ pub fn report(
             empty.join(", ")
         );
     }
+    if walk.yaws.is_some() {
+        if walk.off_floor.is_empty() {
+            let _ = writeln!(
+                s,
+                "Every recorded waypoint stands within {} yards of open floor.\n",
+                num(crate::recorded::OFF_FLOOR_YARDS, 1)
+            );
+        } else {
+            let list: Vec<String> = walk
+                .off_floor
+                .iter()
+                .map(|&k| format!("{k} {}", vec3(walk.waypoints[k])))
+                .collect();
+            let _ = writeln!(
+                s,
+                "**Recorded waypoints off the floor** (no open floor within {} yards; the party walks through the air or a wall there): {}.\n",
+                num(crate::recorded::OFF_FLOOR_YARDS, 1),
+                list.join(", ")
+            );
+        }
+    }
     if walk.drops.is_empty() {
         s.push_str("The walk drops off no ledge and takes no link.\n\n");
     } else {
@@ -259,7 +278,13 @@ pub fn report(
             degrees(a.facing),
             num(hi - lo, 2),
             a.from_spawn.map_or_else(|| "—".to_owned(), |d| num(d, 1)),
-            if a.narrow { "narrow" } else { "all" },
+            if a.kept {
+                "kept"
+            } else if a.narrow {
+                "narrow"
+            } else {
+                "all"
+            },
             if a.camera_out { "outside" } else { "in" }
         );
     }

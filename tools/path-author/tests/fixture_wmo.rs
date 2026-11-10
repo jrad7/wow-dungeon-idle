@@ -2,9 +2,10 @@
 //! A 60 × 40 yard room on a WMO-only map, with a wall across it that leaves a gap at one end.
 //! Spec 09 §7, ADR-0047 D4–D6, spec 10 §3.6, §4.
 
+use idle_render::{ArenaOverride, DungeonPath, PathSegment, Waypoint};
 use path_author::author::{End, Plan, SLOT_FORWARD, SLOT_LEFT, SegmentPlan};
 use path_author::scene::MemFiles;
-use path_author::{Spawn, generate};
+use path_author::{Spawn, from_recorded, generate};
 
 fn chunk(tag: &[u8; 4], payload: &[u8]) -> Vec<u8> {
     // Tags are stored reversed on disk.
@@ -310,4 +311,174 @@ fn a_boss_in_a_corridor_gets_a_narrow_arena_near_it() {
         "the report says so:\n{}",
         out.report
     );
+}
+
+/// A walk as `record` writes one: round the wall's end by the gap, then to the boss and on to the
+/// exit, three segments, no arenas, each waypoint facing along its chord.
+fn recording() -> DungeonPath {
+    let pos = [
+        [5.0, 0.0, 0.0],
+        [20.0, 20.0, 0.0],
+        [40.0, 20.0, 0.0],
+        [55.0, 0.0, 0.0],
+        [55.0, 20.0, 0.0],
+    ];
+    let mut waypoints: Vec<Waypoint> = pos
+        .windows(2)
+        .map(|w: &[[f32; 3]]| Waypoint {
+            pos: w[0],
+            yaw: (w[1][1] - w[0][1]).atan2(w[1][0] - w[0][0]),
+            camera: None,
+        })
+        .collect();
+    waypoints.push(Waypoint {
+        pos: pos[4],
+        yaw: waypoints[3].yaw,
+        camera: None,
+    });
+    let span = |index, from, to| PathSegment { index, from, to };
+    DungeonPath {
+        id: "path:fixture".to_owned(),
+        waypoints,
+        segments: vec![span(0, 0, 2), span(1, 2, 3), span(2, 3, 4)],
+        arena_overrides: Vec::new(),
+    }
+}
+
+// [PRES-030] [PRES-043] Spec 09 §7 (task 5.5.1): a recorded walk keeps its waypoints and yaws, gets a
+// trash arena on the segment with fights and the boss's arena at the boss's spot, the segment's last
+// waypoint, reads as the app reads it, and baked again comes back the same bytes, which is what
+// `just path-author-check` asks of a recorded dungeon.
+#[test]
+fn a_recording_is_baked_and_reproduces_itself() {
+    let spawns: Vec<Spawn> = Vec::new();
+    let recorded = recording();
+    let out = from_recorded(
+        &mut files(),
+        "Fixture",
+        "Fixture",
+        &plan(),
+        &spawns,
+        8.0,
+        &recorded,
+    )
+    .unwrap();
+    let path = DungeonPath::parse(&out.path_json).unwrap();
+    assert_eq!(path.segments, recorded.segments);
+    for (a, b) in path.waypoints.iter().zip(&recorded.waypoints) {
+        assert_eq!(a.pos, b.pos);
+        let turn = (a.yaw - b.yaw).rem_euclid(std::f32::consts::TAU);
+        assert!(turn.min(std::f32::consts::TAU - turn) < 1e-3);
+    }
+    let boss = path
+        .arena_overrides
+        .iter()
+        .find(|a| a.segment == 1)
+        .expect("the boss's arena");
+    let front = [
+        boss.origin[0] + 3.0 * boss.facing.cos(),
+        boss.origin[1] + 3.0 * boss.facing.sin(),
+    ];
+    assert!((front[0] - 55.0).hypot(front[1]) < 2.0, "{front:?}");
+    assert!(boss.floor.is_some());
+    assert!(path.arena_overrides.iter().any(|a| a.segment == 0));
+    assert!(
+        out.report
+            .contains("Baked by `path-author --from-recorded`")
+    );
+    assert!(
+        out.report
+            .contains("Every recorded waypoint stands within 1.5 yards of open floor.")
+    );
+    // The hall's yards are the recording's chords: 25 + 20.
+    assert!(
+        out.report
+            .contains("| 0 | hall | room | shared | 0–2 | 45.0 |"),
+        "{}",
+        out.report
+    );
+
+    let again = from_recorded(
+        &mut files(),
+        "Fixture",
+        "Fixture",
+        &plan(),
+        &spawns,
+        8.0,
+        &path,
+    )
+    .unwrap();
+    assert_eq!(again.path_json, out.path_json);
+    assert!(again.report.contains("| kept |"));
+}
+
+// [PRES-030] Spec 09 §7: a generated walk taken through `--from-recorded` unchanged is the same file, so
+// `record --edit` on a generated path, saved with no change, bakes back to what the generator wrote.
+#[test]
+fn a_generated_walk_through_from_recorded_is_the_same_file() {
+    let spawns: Vec<Spawn> = Vec::new();
+    let generated = generate(&mut files(), "Fixture", "Fixture", &plan(), &spawns, 8.0).unwrap();
+    let path = DungeonPath::parse(&generated.path_json).unwrap();
+    assert_eq!(path.to_json(), generated.path_json);
+    let baked = from_recorded(
+        &mut files(),
+        "Fixture",
+        "Fixture",
+        &plan(),
+        &spawns,
+        8.0,
+        &path,
+    )
+    .unwrap();
+    assert_eq!(baked.path_json, generated.path_json);
+}
+
+// A recording that does not fit `dungeon.json`, or wanders off the floor, is told plainly: segments that
+// do not touch are an error naming the segment; a waypoint in the wall is named in the report; an arena
+// in the file with no floor is baked where it stands.
+#[test]
+fn a_recording_is_checked() {
+    let spawns: Vec<Spawn> = Vec::new();
+    let bake = |r: &DungeonPath| {
+        from_recorded(&mut files(), "Fixture", "Fixture", &plan(), &spawns, 8.0, r)
+    };
+    let mut gap = recording();
+    gap.segments[1].from = 1;
+    let err = bake(&gap).err().expect("an error");
+    assert!(format!("{err:#}").contains("segment 1 (boss)"), "{err:#}");
+
+    let mut short = recording();
+    short.segments.pop();
+    assert!(bake(&short).is_err());
+
+    let mut wall = recording();
+    wall.waypoints[2].pos = [30.0, 0.0, 10.0];
+    let out = bake(&wall).unwrap();
+    assert!(
+        out.report.contains("**Recorded waypoints off the floor**"),
+        "{}",
+        out.report
+    );
+    assert!(
+        out.report.contains("2 [30.00, 0.00, 10.00]"),
+        "{}",
+        out.report
+    );
+
+    let mut placed = recording();
+    placed.arena_overrides.push(ArenaOverride {
+        segment: 0,
+        origin: [15.0, -5.0, 0.0],
+        facing: 0.0,
+        floor: None,
+    });
+    let path = DungeonPath::parse(&bake(&placed).unwrap().path_json).unwrap();
+    let hall: Vec<_> = path
+        .arena_overrides
+        .iter()
+        .filter(|a| a.segment == 0)
+        .collect();
+    assert_eq!(hall.len(), 1, "kept, none placed beside it");
+    assert_eq!(hall[0].origin, [15.0, -5.0, 0.0]);
+    assert!(hall[0].floor.is_some(), "baked");
 }

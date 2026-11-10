@@ -6,6 +6,7 @@ pub mod math;
 pub mod nav;
 pub mod orders;
 pub mod output;
+pub mod recorded;
 pub mod scene;
 pub mod split;
 
@@ -80,6 +81,10 @@ pub struct DungeonConfig {
     /// Where each point above came from.
     #[serde(default)]
     pub notes: Option<String>,
+    /// The game's `path.json` is a recorded walk (ADR-0048 D9): a run re-bakes it
+    /// ([`from_recorded`]) instead of walking the grid, so the owner's waypoints stay.
+    #[serde(default)]
+    pub recorded: bool,
 }
 
 impl Config {
@@ -206,9 +211,49 @@ pub fn generate(
     spawns: &[Spawn],
     speed: f32,
 ) -> Result<Generated> {
-    let (grid, stats) = build_grid(files, map_dir, plan, spawns)?;
+    let (grid, stats) = build_grid(files, map_dir, plan, spawns, &[])?;
     let walk = author::author(&grid, plan, Tuning::default())?;
-    let path_json = output::path_json(plan, &walk);
+    finish(name, plan, &walk, &stats, &grid, speed)
+}
+
+/// A recorded walk re-baked over the same grid ([`recorded::rebake`]): its waypoints kept, its arenas
+/// kept or placed, floors baked, and the same report and checks as a generated walk (ADR-0048 D9).
+pub fn from_recorded(
+    files: &mut dyn Files,
+    map_dir: &str,
+    name: &str,
+    plan: &Plan,
+    spawns: &[Spawn],
+    speed: f32,
+    recorded: &idle_render::DungeonPath,
+) -> Result<Generated> {
+    if recorded.id != plan.id {
+        bail!("the recording is {}, not {}", recorded.id, plan.id);
+    }
+    if recorded.waypoints.is_empty() {
+        bail!("{}: the recording has no waypoints", plan.id);
+    }
+    let extra: Vec<V3> = recorded
+        .waypoints
+        .iter()
+        .map(|w| w.pos)
+        .chain(recorded.arena_overrides.iter().map(|a| a.origin))
+        .collect();
+    let (grid, stats) = build_grid(files, map_dir, plan, spawns, &extra)?;
+    let walk = recorded::rebake(&grid, plan, recorded, Tuning::default())?;
+    finish(name, plan, &walk, &stats, &grid, speed)
+}
+
+/// The file and the report for a walk, the file proven to read as the app reads it.
+fn finish(
+    name: &str,
+    plan: &Plan,
+    walk: &author::Walk,
+    stats: &scene::SceneStats,
+    grid: &Grid,
+    speed: f32,
+) -> Result<Generated> {
+    let path_json = output::path_json(plan, walk);
     let parsed = idle_render::DungeonPath::parse(&path_json)
         .map_err(|e| anyhow::anyhow!("{}: the output does not read: {e}", plan.id))?;
     if parsed.segments.len() != plan.segments.len() {
@@ -219,7 +264,7 @@ pub fn generate(
             plan.segments.len()
         );
     }
-    let report = output::report(name, plan, &walk, &stats, grid.node_count(), speed);
+    let report = output::report(name, plan, walk, stats, grid.node_count(), speed);
     Ok(Generated { path_json, report })
 }
 
@@ -230,18 +275,21 @@ pub fn survey_orders(
     plan: &Plan,
     spawns: &[Spawn],
 ) -> Result<String> {
-    let (grid, _) = build_grid(files, map_dir, plan, spawns)?;
+    let (grid, _) = build_grid(files, map_dir, plan, spawns, &[])?;
     orders::survey(&grid, plan)
 }
 
-/// The scene and the nav grid around the spawns and the plan's points, with the config's links.
+/// The scene and the nav grid around the spawns, the plan's points and `extra` (a recording's), with the
+/// config's links.
 pub fn build_grid(
     files: &mut dyn Files,
     map_dir: &str,
     plan: &Plan,
     spawns: &[Spawn],
+    extra: &[V3],
 ) -> Result<(Grid, scene::SceneStats)> {
     let mut points: Vec<V3> = spawns.iter().map(Spawn::pos).collect();
+    points.extend_from_slice(extra);
     points.push(plan.entrance);
     for seg in &plan.segments {
         match &seg.end {

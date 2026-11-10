@@ -63,6 +63,8 @@ pub struct Arena {
     /// The fight's wide shot stands outside the room (in a wall, or outside the building): no clear
     /// lattice nearby had a camera inside.
     pub camera_out: bool,
+    /// Kept as a recorded file had it (`--from-recorded`), not placed here.
+    pub kept: bool,
 }
 
 /// Spec 10 §3.6's wide shot, as `idle-app` frames it: this far behind the arena's origin and this far up.
@@ -91,6 +93,11 @@ pub struct Walk {
     /// Ledges the walk drops off and the config's links it takes, `(segment, from, to, link)`: where
     /// the party slides rather than walks, for the owner to look at.
     pub drops: Vec<(usize, V3, V3, bool)>,
+    /// Each waypoint's yaw as a recorded file had it; `None` for a generated walk, whose yaws are its
+    /// chords' headings.
+    pub yaws: Option<Vec<f32>>,
+    /// Recorded waypoints with no open floor of the grid within 1.5 yards (`--from-recorded`).
+    pub off_floor: Vec<usize>,
 }
 
 /// Tunables, with their reasons.
@@ -238,6 +245,8 @@ pub fn author(grid: &Grid, plan: &Plan, tuning: Tuning) -> Result<Walk> {
         segments,
         arenas,
         drops,
+        yaws: None,
+        off_floor: Vec::new(),
     })
 }
 
@@ -347,7 +356,7 @@ fn heading(from: V3, to: V3) -> f32 {
 /// joined to the origin by a straight walk. With `t.core`, only the places within that many yards of
 /// the middle must be, and an outer place that is not takes its row's nearest clear height. Returns the
 /// floor heights, a score (lower better) and whether any outer place was not clear.
-fn lattice(
+pub(crate) fn lattice(
     grid: &Grid,
     reach: &[bool],
     origin: NodeId,
@@ -407,7 +416,7 @@ const FACINGS_DEG: [f32; 7] = [0.0, 20.0, -20.0, 45.0, -45.0, 70.0, -70.0];
 
 /// A boss's arena: the origin a few yards short of the boss's node, facing it, so the enemy front row
 /// stands about where the boss spawned.
-fn boss_arena(
+pub(crate) fn boss_arena(
     grid: &Grid,
     reach: &[bool],
     pieces: &[Vec<NodeId>],
@@ -455,6 +464,7 @@ fn boss_arena(
                         from_spawn: Some(off),
                         narrow,
                         camera_out,
+                        kept: false,
                     },
                 ));
             }
@@ -522,6 +532,7 @@ fn boss_arena_around(
                             from_spawn: Some(off),
                             narrow,
                             camera_out,
+                            kept: false,
                         },
                     ));
                 }
@@ -533,7 +544,7 @@ fn boss_arena_around(
 
 /// Where [`boss_arena_around`] looks, in turn: yards from the spawn, how far a slot's floor may be above
 /// or below the origin's, and whether only [`CORE_YARDS`] must be clear. Near and narrow beats far.
-const AROUND: [(f32, f32, bool); 5] = [
+pub(crate) const AROUND: [(f32, f32, bool); 5] = [
     (20.0, 1.5, false),
     (20.0, 3.0, false),
     (20.0, 1.5, true),
@@ -543,7 +554,13 @@ const AROUND: [(f32, f32, bool); 5] = [
 
 /// A trash segment's arenas: the best clear lattice in each stretch of `arena_spacing` yards, facing
 /// along the walk.
-fn trash_arenas(grid: &Grid, reach: &[bool], piece: &[NodeId], i: usize, t: Tuning) -> Vec<Arena> {
+pub(crate) fn trash_arenas(
+    grid: &Grid,
+    reach: &[bool],
+    piece: &[NodeId],
+    i: usize,
+    t: Tuning,
+) -> Vec<Arena> {
     let mut out = Vec::new();
     let mut walked = 0.0;
     let mut window_end = t.arena_spacing;
@@ -577,6 +594,7 @@ fn trash_arenas(grid: &Grid, reach: &[bool], piece: &[NodeId], i: usize, t: Tuni
                             from_spawn: None,
                             narrow,
                             camera_out,
+                            kept: false,
                         },
                     ));
                 }
