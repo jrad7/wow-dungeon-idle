@@ -234,7 +234,7 @@ impl Models {
 
     pub(crate) fn set_visible(&self, commands: &mut Commands, handle: ModelHandle, visible: bool) {
         if let Some(slot) = self.0.get(&handle) {
-            commands.entity(slot.root).insert(if visible {
+            commands.entity(slot.root).try_insert(if visible {
                 Visibility::Inherited
             } else {
                 Visibility::Hidden
@@ -321,7 +321,7 @@ pub(crate) fn report_worn_failures(
     for (item, body) in &items {
         if matches!(body.state(), BodyState::Failed(_)) {
             report_worn(shared.get_or_insert_with(|| lock(&link.0)), body.state());
-            commands.entity(item).insert(WornFailed);
+            commands.entity(item).try_insert(WornFailed);
         }
     }
 }

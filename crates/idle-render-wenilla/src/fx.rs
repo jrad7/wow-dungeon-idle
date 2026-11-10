@@ -338,7 +338,7 @@ pub(crate) fn drive_fx(
             shared
                 .events
                 .push(RenderEvent::AssetFailed { path: path.clone() });
-            commands.entity(*body).despawn();
+            commands.entity(*body).try_despawn();
             false
         });
         // A beam ends itself, or goes with its caster.
@@ -366,7 +366,7 @@ pub(crate) fn drive_fx(
                     return true;
                 }
                 for body in &live.bodies {
-                    commands.entity(*body).despawn();
+                    commands.entity(*body).try_despawn();
                 }
                 live.bodies = impact_bodies(&mut commands, impact, flight.to);
                 live.stage = Stage::Standing;

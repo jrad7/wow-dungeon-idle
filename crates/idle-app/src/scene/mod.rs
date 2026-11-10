@@ -215,7 +215,7 @@ pub(crate) fn play_scene(
         } = &event.kind
         {
             for banner in &banners {
-                commands.entity(banner).despawn();
+                commands.entity(banner).try_despawn();
             }
             spawn_banner(&mut commands, &fonts, boss_name(boss, &content.0));
         }
@@ -326,7 +326,7 @@ pub(crate) fn fade_banner(
     for (entity, mut banner) in &mut banners {
         banner.left_secs -= time.delta_secs();
         if banner.left_secs <= 0.0 {
-            commands.entity(entity).despawn();
+            commands.entity(entity).try_despawn();
         }
     }
 }
