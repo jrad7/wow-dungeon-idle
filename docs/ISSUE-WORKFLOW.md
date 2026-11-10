@@ -109,12 +109,14 @@ builds need this machine's toolchain, client data and GPU route.
 
 It runs as the systemd service `wdi-issue-loop`, enabled at boot, from
 `tools/issue-loop/wdi-issue-loop.service` (linked from the main checkout, so it
-runs `main`'s copy; restart it after merging a change to the poller):
+runs `main`'s copy; a merge that changes `issue_loop.py` is picked up between runs,
+so a restart is needed only for the unit or the env file):
 
 ```bash
 sudo systemctl enable --now ~/wow-dungeon-idle/repo/tools/issue-loop/wdi-issue-loop.service
 journalctl -u wdi-issue-loop -f        # follow it
-sudo systemctl restart wdi-issue-loop  # after a change, or to ~/.config/wdi-issue-loop.env
+just issues tail -f                    # follow the current Claude run, step by step
+sudo systemctl restart wdi-issue-loop  # after editing ~/.config/wdi-issue-loop.env (kills a run)
 sudo systemctl disable --now wdi-issue-loop
 just issues once                       # one poll by hand, then exit
 just issues status                     # what it would do next, without doing it
@@ -138,7 +140,8 @@ already there as seen. A `flock` keeps to one run at a time across ticks.
 Before any `/approve` or `/continue` run it checks C: has
 `WDI_MIN_FREE_GB` (150) free, and replies instead of starting if not. Runs use
 `--permission-mode bypassPermissions`, so the repo must stay private and the
-owner list short. Logs: `~/.local/state/wdi-issue-loop/logs/`.
+owner list short. Logs: `~/.local/state/wdi-issue-loop/logs/`, one stream-json file
+per run written as it goes (`just issues tail [-f] [file]` prints one readably).
 
 Environment (for the service, in `~/.config/wdi-issue-loop.env`): `WDI_OWNER`, `WDI_INTERVAL` (seconds, 120), `WDI_AUTO_PLAN`,
 `WDI_MAX_RESUMES`, `WDI_MIN_FREE_GB`, `WDI_MODEL`, `WDI_MAX_BUDGET_USD`,

@@ -12,6 +12,7 @@ docs/ISSUE-WORKFLOW.md. Stdlib only; talks to GitHub through `gh api`.
     just issues labels              create the claude:* labels
     just issues status              plans, labels, and the poller's next action (dry run)
     just issues once | watch        poll once / forever
+    just issues tail [-f] [FILE]    the newest run's stream log, readable (-f follows it)
 """
 
 from __future__ import annotations
@@ -374,8 +375,10 @@ HEADLESS_NOTE = (
 def run_claude(n: int, kind: str, prompt: str, trigger: dict | None) -> int:
     logs = STATE_DIR / "logs"
     logs.mkdir(parents=True, exist_ok=True)
-    log = logs / f"{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}-issue{n}-{kind}.log"
+    log = logs / f"{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}-issue{n}-{kind}.jsonl"
+    # stream-json writes every step as it happens; `just issues tail` reads it back.
     cmd = [os.environ.get("WDI_CLAUDE", "claude"), "-p", prompt,
+           "--output-format", "stream-json", "--verbose",
            "--permission-mode", "bypassPermissions", "--append-system-prompt", HEADLESS_NOTE]
     if os.environ.get("WDI_MODEL"):
         cmd += ["--model", os.environ["WDI_MODEL"]]
@@ -540,6 +543,59 @@ def tick() -> bool:
     return bool(with_lock(body))
 
 
+def _clip(s: str, width: int = 160) -> str:
+    s = " ".join(str(s).split())
+    return s if len(s) <= width else s[: width - 1] + "…"
+
+
+def describe_event(line: str) -> list[str]:
+    """Readable lines for one stream-json event (empty for events not worth showing)."""
+    try:
+        ev = json.loads(line)
+    except json.JSONDecodeError:
+        return [_clip(line)] if line.strip() else []
+    kind = ev.get("type")
+    if kind == "system" and ev.get("subtype") == "init":
+        return [f"start   model {ev.get('model', '?')}, session {ev.get('session_id', '?')}"]
+    if kind == "assistant":
+        out = []
+        for part in ev.get("message", {}).get("content", []):
+            if part.get("type") == "text" and part.get("text", "").strip():
+                out.append("say     " + _clip(part["text"]))
+            elif part.get("type") == "tool_use":
+                inp = part.get("input", {})
+                arg = next((inp[k] for k in ("description", "command", "file_path", "pattern", "prompt",
+                                             "skill", "query") if k in inp), "")
+                out.append(f"tool    {part.get('name')}: {_clip(arg, 140)}")
+        return out
+    if kind == "result":
+        cost = ev.get("total_cost_usd")
+        extra = f", ${cost:.2f}" if isinstance(cost, (int, float)) else ""
+        return [f"end     {ev.get('subtype', '')} after {ev.get('num_turns', '?')} turns{extra}",
+                "result  " + _clip(ev.get("result", ""), 600)]
+    return []
+
+
+def cmd_tail(follow: bool, path: Path | None) -> None:
+    logs = STATE_DIR / "logs"
+    if path is None:
+        found = sorted(logs.glob("*.jsonl"), key=lambda p: p.stat().st_mtime)
+        if not found:
+            sys.exit(f"issue-loop: no stream logs in {logs} yet")
+        path = found[-1]
+    print(f"== {path}", flush=True)
+    with path.open() as fh:
+        while True:
+            line = fh.readline()
+            if line:
+                for text in describe_event(line):
+                    print(text, flush=True)
+                continue
+            if not follow:
+                return
+            time.sleep(1)
+
+
 def cmd_status() -> None:
     print(f"repo {SLUG}, owner {OWNER}, plans {PLAN_DIR}, state {STATE_DIR}")
     print(f"C: free {free_gb()} GB; local main {ahead_of_origin()} ahead of origin/main")
@@ -572,6 +628,9 @@ def main() -> None:
     sub.add_parser("status")
     sub.add_parser("once")
     sub.add_parser("watch")
+    p = sub.add_parser("tail", help="the latest run's log, readable; -f to follow it")
+    p.add_argument("-f", "--follow", action="store_true")
+    p.add_argument("log", type=Path, nargs="?", help="a log file (default: the newest)")
     a = ap.parse_args()
 
     if a.cmd == "issue":
@@ -594,12 +653,20 @@ def main() -> None:
         ensure_labels()
     elif a.cmd == "status":
         cmd_status()
+    elif a.cmd == "tail":
+        cmd_tail(a.follow, a.log)
     elif a.cmd == "once":
         tick()
     elif a.cmd == "watch":
         interval = env_int("WDI_INTERVAL", 120)
         print(f"issue-loop: watching {SLUG} every {interval}s as owner {OWNER}", flush=True)
+        me = Path(__file__).resolve()
+        born = me.stat().st_mtime
         while True:
+            # A merge that changes this file takes effect between runs, never killing one.
+            if me.stat().st_mtime != born:
+                print(f"[{now_iso()}] issue-loop: {me.name} changed; restarting", flush=True)
+                os.execv(sys.executable, [sys.executable, str(me), *sys.argv[1:]])
             try:
                 while tick():  # after a run, look again at once
                     pass

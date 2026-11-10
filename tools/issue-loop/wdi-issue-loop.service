@@ -1,6 +1,6 @@
 # The issue-workflow poller (docs/ISSUE-WORKFLOW.md §6) as a system service running as jared.
 # A system unit, not a user one: this WSL has no lingering user manager. Runs the main
-# checkout's copy, so a merge to main changes what runs after `systemctl restart`.
+# checkout's copy; the poller re-executes itself between runs when issue_loop.py changes.
 #
 #   sudo systemctl enable --now /home/jared/wow-dungeon-idle/repo/tools/issue-loop/wdi-issue-loop.service
 #   journalctl -u wdi-issue-loop -f          # follow it
