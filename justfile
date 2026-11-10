@@ -342,8 +342,7 @@ web-stub-build:
 # the client's files on the LAN. Ctrl-C stops it.
 # Open 127.0.0.1, not localhost: Windows tries ::1 first, and as this server closes each connection,
 # every request then waits about 0.2 s (task 4.7.4, WENILLA.md).
-web port="8765": web-build
-    @test -d data/client || (echo "no data/client: run just asset-export first" >&2; exit 1)
+web port="8765": asset-export-check web-build
     @ln -sfn "$(realpath data/client)" {{app_dist}}/data
     @echo "http://127.0.0.1:{{port}}/"
     python3 -m http.server {{port}} --bind 127.0.0.1 --directory {{app_dist}}
@@ -374,6 +373,14 @@ asset-export out="data/client":
     @du -sh {{out}}
     @mkdir -p {{app_dist}}
     ln -sfn "$(realpath {{out}})" {{app_dist}}/data
+
+# Fails if the export is missing any file the list names, as it is after a task widens files.txt and
+# nobody re-runs `just asset-export`: the game asks for a file the server lacks, and a hero whose
+# looks need it stands as a capsule ([PRES-013], [PRES-091]). `just web` runs this before building.
+asset-export-check out="data/client":
+    @test -d {{out}} || { echo "no {{out}}: run just asset-export first" >&2; exit 1; }
+    @missing=$(grep -v '^#' tools/asset-manifest/files.txt | grep -v '^$' | while read -r f; do [ -e "{{out}}/$f" ] || echo "$f"; done); test -z "$missing" || { echo "{{out}} lacks $(grep -c . <<<"$missing") file(s) of tools/asset-manifest/files.txt: run just asset-export" >&2; head -n 10 <<<"$missing" >&2; exit 1; }
+    @echo "asset-export-check ok: {{out}} has every listed file"
 
 # Each dungeon's walk from the client's geometry, with arenas, and a report of each segment's yards and
 # length_ticks at one run speed (ADR-0047 D4-D6): tools/path-author/README.md. Needs the client, so it

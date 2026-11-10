@@ -17,6 +17,7 @@ goes in git-ignored `data/client/`.
 | `just asset-derive-check` | The same, writing nothing: fails if either file is not what content derives. Run it after changing content that shows something |
 | `just asset-manifest` | Prints each name in `files.txt` with its size in the client, then the total. Fails if the client lacks one |
 | `just asset-export` | Extracts them to `data/client/` with `__index` and `__preload`, and links the built pages' `data` to it. `just asset-export <dir>` writes elsewhere |
+| `just asset-export-check` | Fails, naming the first ten, if `data/client/` lacks any file `files.txt` lists: re-run `just asset-export` after anything widens the list. `just web` runs it before building |
 | `just asset-record` | Serves a built page and the client's whole patch chain on 127.0.0.1:8766, writing each name a browser asks for to `target/recorded-files.txt`, to set beside `files.txt` |
 
 The client's `Data` folder is `IDLE_DATA`, by default the one on this machine. Both lists need the
