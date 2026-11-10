@@ -434,14 +434,34 @@ impl V<'_> {
             if !(0..BP_ONE).contains(&a.atb_reset_bp) {
                 self.err(id, f("atb_reset_bp"), "must be in 0..10000");
             }
-            self.effects(id, "effects", &a.effects, nesting);
+            self.effects(id, "effects", &a.effects, nesting, false);
         }
     }
 
     /// Nesting depth (`[ABIL-013]`), `Chance` bounds, and conditions.
-    fn effects(&mut self, owner: &str, field: &str, effects: &[Effect], nesting: u8) {
+    /// `attacker`: the list runs in an `on_hit`/`on_damaged` trigger, the
+    /// only place `Who::Attacker` names a unit (`[ABIL-061]`).
+    fn effects(
+        &mut self,
+        owner: &str,
+        field: &str,
+        effects: &[Effect],
+        nesting: u8,
+        attacker: bool,
+    ) {
         for (i, e) in effects.iter().enumerate() {
             let path = idx("", field, i);
+            let mut names_attacker = false;
+            visit_effects(std::slice::from_ref(e), &mut |inner| {
+                names_attacker |= whos(inner).contains(&Who::Attacker);
+            });
+            if names_attacker && !attacker {
+                self.err(
+                    owner,
+                    f(path.clone()),
+                    "`attacker` names a unit only in an on_hit or on_damaged trigger [ABIL-061]",
+                );
+            }
             if effect_depth(e) > usize::from(nesting) {
                 self.err(
                     owner,
@@ -609,7 +629,7 @@ impl V<'_> {
                         ),
                     );
                 }
-                self.effects(id, "periodic.effects", &p.effects, nesting);
+                self.effects(id, "periodic.effects", &p.effects, nesting, false);
             }
             // ADR-0028: a `Permanent` instance is never removed, so a group
             // shared with a non-permanent aura could not keep `[ABIL-022]`'s
@@ -704,7 +724,11 @@ impl V<'_> {
                         "must be in 1..10000",
                     );
                 }
-                self.effects(id, &at(&path, "effects"), &tr.effects, nesting);
+                let attacker = matches!(
+                    tr.on,
+                    TriggerEvent::OnHit { .. } | TriggerEvent::OnDamaged { .. }
+                );
+                self.effects(id, &at(&path, "effects"), &tr.effects, nesting, attacker);
             }
         }
         self.party_buff_groups();
@@ -2065,6 +2089,27 @@ fn effect_depth(e: &Effect) -> usize {
                 .unwrap_or(0)
         }
         _ => 0,
+    }
+}
+
+/// The units an effect names, not counting those inside `Chance`/`Conditional`.
+fn whos(e: &Effect) -> Vec<Who> {
+    match e {
+        Effect::ApplyAura { on, .. }
+        | Effect::RemoveAura { on, .. }
+        | Effect::ModifyResource { on, .. }
+        | Effect::Flee { on }
+        | Effect::Activate { on }
+        | Effect::ModifyThreat { on, .. } => vec![*on],
+        Effect::TriggerAbility { on, as_caster, .. } => vec![*on, *as_caster],
+        Effect::Damage { .. }
+        | Effect::Heal { .. }
+        | Effect::Taunt
+        | Effect::Interrupt
+        | Effect::Resurrect { .. }
+        | Effect::Summon { .. }
+        | Effect::Chance { .. }
+        | Effect::Conditional { .. } => Vec::new(),
     }
 }
 

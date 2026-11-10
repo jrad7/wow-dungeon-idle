@@ -141,8 +141,8 @@ Tiers and tools are in spec 12. Minimum per change:
 | Renderer port | stub implementation updated; stub smoke passes |
 
 Test names or an adjacent comment carry the tag: `// [RUN-021]`.
-`just coverage-tags` lists spec tags with no test reference and fails on one in a
-required prefix unless the owning spec defers it (spec 12 §3.7).
+`just coverage-tags` lists spec tags with no test reference and fails on any one
+unless the owning spec defers it: every prefix is required since task 5.6.1 (spec 12 §3.7).
 
 ## 5. Determinism checklist (run mentally before committing sim code)
 

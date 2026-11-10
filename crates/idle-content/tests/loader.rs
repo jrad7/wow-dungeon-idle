@@ -87,6 +87,57 @@ fn valid_pack_loads_strict_clean() {
     assert_eq!(db.packs()[0].id, "valid");
 }
 
+// [ABIL-061] `attacker` names a unit only in an on_hit or on_damaged trigger: there
+// it loads, under a Chance as well; in an ability or another trigger it is an error.
+#[test]
+fn attacker_is_only_for_hit_and_damaged_triggers() {
+    const RULE: &str = "`attacker` names a unit only in an on_hit or on_damaged trigger [ABIL-061]";
+    let attacker_errors = |on: serde_json::Value, ability: bool| {
+        let mut files = read_pack("valid");
+        with_edit(&mut files, "auras/classes.json", |v| {
+            v["items"][0]["triggers"] = serde_json::json!([{
+                "on": on,
+                "effects": [{ "chance": { "bp": 5000, "then": [{
+                    "apply_aura": { "aura": "aura:warrior.battle_shout", "on": "attacker" }
+                }] } }]
+            }]);
+        });
+        if ability {
+            with_edit(&mut files, "abilities/warrior.json", |v| {
+                v["items"][3]["effects"][0]["apply_aura"]["on"] = serde_json::json!("attacker");
+            });
+        }
+        match load_files(&files) {
+            Ok(_) => Vec::new(),
+            Err(list) => lines(&list)
+                .into_iter()
+                .filter(|l| l.ends_with(RULE))
+                .collect(),
+        }
+    };
+    let damaged = serde_json::json!({ "on_damaged": {} });
+    assert_eq!(
+        attacker_errors(damaged.clone(), false),
+        Vec::<String>::new()
+    );
+    assert_eq!(
+        attacker_errors(serde_json::json!({ "on_hit": {} }), false),
+        Vec::<String>::new()
+    );
+    assert_eq!(
+        attacker_errors(serde_json::json!("on_kill"), false),
+        vec![format!(
+            "error: auras/classes.json: aura:warrior.shield_block: triggers[0].effects[0]: {RULE}"
+        )]
+    );
+    assert_eq!(
+        attacker_errors(damaged, true),
+        vec![format!(
+            "error: abilities/warrior.json: ability:warrior.shield_block: effects[0]: {RULE}"
+        )]
+    );
+}
+
 // [PROG-050] spec 08 §3.7: an exported creature with no table is what the data says (the real
 // Remote-Controlled Golem has no rows and no coin); an authored one forgot its table.
 #[test]

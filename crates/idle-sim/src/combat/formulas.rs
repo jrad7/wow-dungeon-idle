@@ -196,7 +196,8 @@ mod tests {
             ..Inputs::default()
         };
         let before = damage(&hit, &base).amount;
-        let edits: [(&str, fn(&mut CombatTuning)); 5] = [
+        type Edit = (&'static str, fn(&mut CombatTuning));
+        let edits: [Edit; 5] = [
             ("variance_bp", |t| t.variance_bp = 0),
             ("crit_cap_bp", |t| t.crit_cap_bp = 0),
             ("crit_mult_bp.melee", |t| t.crit_mult_bp.melee = 30000),

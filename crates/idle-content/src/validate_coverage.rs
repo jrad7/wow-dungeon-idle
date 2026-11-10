@@ -640,6 +640,21 @@ const CASES: &[Case] = &[
     },
     // --- abilities and effects (spec 05 §7.1) ---------------------------
     Case {
+        name: "attacker outside an on_hit or on_damaged trigger",
+        edit: |f| {
+            set(
+                f,
+                WARRIOR_ABILITIES,
+                3,
+                &["effects"],
+                json!([{ "apply_aura": { "aura": "aura:warrior.shield_block", "on": "attacker" } }]),
+            )
+        },
+        want: &[
+            "ability:warrior.shield_block: effects[0]: `attacker` names a unit only in an on_hit or on_damaged trigger [ABIL-061]",
+        ],
+    },
+    Case {
         name: "ability bounds",
         edit: |f| {
             set(f, WARRIOR_ABILITIES, 1, &["cooldown_ticks"], json!(18_001));
