@@ -604,6 +604,18 @@ the client's own fallback when a model has no `$CSL` marker, and on a character 
 head; `benilla-units` reads no markers, so the end is the right hand, then the left, then that rule. Chain
 Heal's cast-kit models outlive any beam, about 6 s, which is what the 8 s settle waits for.
 
+## Client frame textures (task 5.4.5)
+
+No pin move: `client_image` loads eight of the client's UI files as sprites through the `mpq` source,
+and `idle-app`'s `ui/skin.rs` dresses its frames in them (spec 10 §3.8). **Checked on the RTX 4080,
+2026-11-10,** through `just dev-win` with scripts that hold hero creation, the hub, and a run with the
+Abandon confirm open, at `--window 1280x720` and `2560x1440`, and `--script check` for two minutes: every
+run `0 fault(s), 0 asset(s) failed`, 60 fps in the run. Shots in `spike-shots/frames/` (outside git). The
+client's 60 % dialog fill lost the creation panel's dim labels against the sky, so the theme's is 82 %.
+**In headless Chrome on Windows,** the game's page (`just web-build`, `data/client` re-exported, 6973
+files) from `python3 -m http.server` on `127.0.0.1`, `?script=check&check=300`: `0 fault(s), 0 asset(s)
+failed`; 886 requests, none at 400 or above, the eight frame files each at 200.
+
 ## Moving the pin
 
 A pin move is one commit in each repository, within one task:
