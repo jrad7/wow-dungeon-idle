@@ -107,12 +107,22 @@ headless Claude Code (`claude -p`) for each owner command, one run at a time.
 GitHub-hosted runners cannot do this job: `../planning/` is not in git, and
 builds need this machine's toolchain, client data and GPU route.
 
+It runs as the systemd service `wdi-issue-loop`, enabled at boot, from
+`tools/issue-loop/wdi-issue-loop.service` (linked from the main checkout, so it
+runs `main`'s copy; restart it after merging a change to the poller):
+
 ```bash
-tmux new -d -s issues 'cd ~/wow-dungeon-idle/repo && just issues watch'
-tmux attach -t issues          # watch it; detach with C-b d
-just issues once               # one poll, then exit
-just issues status             # what it would do next, without doing it
+sudo systemctl enable --now ~/wow-dungeon-idle/repo/tools/issue-loop/wdi-issue-loop.service
+journalctl -u wdi-issue-loop -f        # follow it
+sudo systemctl restart wdi-issue-loop  # after a change, or to ~/.config/wdi-issue-loop.env
+sudo systemctl disable --now wdi-issue-loop
+just issues once                       # one poll by hand, then exit
+just issues status                     # what it would do next, without doing it
 ```
+
+"Boot" is the WSL distro starting: WSL does not start with Windows on its own,
+so to have the poller run after a reboot without opening a terminal, add a Windows
+Task Scheduler task at logon that runs `wsl.exe --exec /bin/true`.
 
 Each tick, in order, does at most one Claude run:
 
@@ -130,7 +140,7 @@ Before any `/approve` or `/continue` run it checks C: has
 `--permission-mode bypassPermissions`, so the repo must stay private and the
 owner list short. Logs: `~/.local/state/wdi-issue-loop/logs/`.
 
-Environment: `WDI_OWNER`, `WDI_INTERVAL` (seconds, 120), `WDI_AUTO_PLAN`,
+Environment (for the service, in `~/.config/wdi-issue-loop.env`): `WDI_OWNER`, `WDI_INTERVAL` (seconds, 120), `WDI_AUTO_PLAN`,
 `WDI_MAX_RESUMES`, `WDI_MIN_FREE_GB`, `WDI_MODEL`, `WDI_MAX_BUDGET_USD`,
 `WDI_CLAUDE` (path to the `claude` binary).
 
