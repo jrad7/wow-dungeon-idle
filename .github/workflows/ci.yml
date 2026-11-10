@@ -17,15 +17,38 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     steps:
-      # `just check-wenilla` takes `target/` to about 14 GB, more than a hosted runner has free.
+      # `just ci` builds the workspace twice over (the stub half, then `check-wenilla` with the engine),
+      # and each of idle-app's test binaries links Bevy: on 2026-11-10 `target/` outgrew the 37 GB the
+      # root disk had free. Three remedies, all CI only.
+      # 1. Room on the root disk: the preinstalled toolchains this job never uses.
       - name: Free disk space
         run: |
-          df -h /
-          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h / /mnt || true
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache \
+            /usr/local/share/boost /usr/share/swift /usr/lib/jvm /usr/local/share/powershell /usr/local/share/chromium \
+            /opt/microsoft /opt/google /opt/az
+          sudo docker image prune --all --force > /dev/null || true
           df -h /
       - uses: actions/checkout@v4
+      # 2. `target/` on the runner's second disk, when it has one with room: a bind mount, so every
+      #    tool and the cache below see the usual path.
+      - name: Put target on the second disk
+        run: |
+          avail=$(df --output=avail -BG /mnt 2>/dev/null | tail -n 1 | tr -dc 0-9)
+          if [ "$(df --output=source / | tail -n 1)" != "$(df --output=source /mnt 2>/dev/null | tail -n 1)" ] && [ "${avail:-0}" -ge 40 ]; then
+            sudo mkdir -p /mnt/target && sudo chown "$(id -u):$(id -g)" /mnt/target
+            mkdir -p target && sudo mount --bind /mnt/target target
+            echo "target/ on /mnt, ${avail} GB free there"
+          else
+            echo "no second disk with 40 GB free; target/ stays on the root disk"
+          fi
       - name: Install pinned toolchain
         run: rustup show active-toolchain || rustup toolchain install
+      # 3. No debug info in dependencies. CARGO_PROFILE_DEV_DEBUG above reaches only our crates:
+      #    Cargo.toml's [profile.dev.package."*"] (line tables, kept for local builds) is more specific,
+      #    and only a config file overrides it.
+      - name: No debug info in dependencies
+        run: printf '[profile.dev.package."*"]\ndebug = false\n' >> "$HOME/.cargo/config.toml"
       - uses: Swatinem/rust-cache@v2
       # `just test-wasm` runs the determinism test as wasm under Node's WASI.
       - uses: actions/setup-node@v4
@@ -38,3 +61,6 @@ jobs:
         with:
           tool: just,cargo-deny,cargo-nextest
       - run: just ci
+      - name: Disk left
+        if: always()
+        run: df -h / /mnt || true
