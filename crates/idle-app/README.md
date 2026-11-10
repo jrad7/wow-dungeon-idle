@@ -212,7 +212,8 @@ the party just stands through a fight.
 swirl (`Swirl`, a full-screen `theme::swirl` panel) with the enemy already spawned, out of view. Half way through
 it, under cover, everyone goes to their marks and the camera to the wide shot at the client's 44.1°. The marks
 are spec 10 §3.6's (issue #2, `[PRES-044]`): the tank alone in front of the enemy front row's middle, melee
-beside its ends, healer and ranged on an arc behind with a clear line to it, all facing it; an arena clear less
+beside its ends, the healer behind the tank (issue #2 rev 2), ranged on the arc's sides with a clear line to
+it, all facing it; an arena clear less
 than 4.5 yards either side (`ArenaOverride::clear_left`) squeezes the party's laterals into it. The places are
 the constants at the top of `scene/combat.rs`. The fight
 then plays by event:

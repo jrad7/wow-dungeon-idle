@@ -33,11 +33,15 @@ const ROW_SPACING: f32 = 1.5;
 const TANK_PLACE: (f32, f32) = (-2.0, 0.0);
 /// Melee, in order, beside the enemy front row's ends: the right first, as the old rows' `centre_out`.
 const MELEE_PLACES: [(f32, f32); 4] = [(1.5, -3.75), (1.5, 3.75), (3.5, -4.5), (3.5, 4.5)];
-/// Healer, then ranged, on an arc of this radius about the origin behind the tank, at these laterals in
-/// order, none on the centre line (the tank's lane).
+/// The back stands on an arc of this radius about the origin, behind the tank.
 const ARC_RADIUS: f32 = 7.0;
-const ARC_LATERAL: [f32; 4] = [2.5, -2.5, 4.5, -4.5];
-/// A fifth back unit (a party with no tank and no melee), inside the arc's widest place, with its own
+/// Spec 10 §3.6 (issue #2 rev 2, `[PRES-044]`): the first healer on the arc's middle, directly behind
+/// the tank, with a clear line to it.
+const HEALER_PLACE: (f32, f32) = (-ARC_RADIUS, 0.0);
+/// Ranged, then a second healer, then melee past four, on the arc's sides at these laterals in order,
+/// none on the centre line (the tank's and the healer's lane).
+const ARC_LATERAL: [f32; 4] = [3.0, -3.0, 4.5, -4.5];
+/// A fifth back unit, when no healer stands in the middle, inside the arc's widest place, with its own
 /// clear line past it.
 const FIFTH_BACK: (f32, f32) = (-1.5, 4.5);
 /// How far either side the party's places reach; an arena clear less wide squeezes them into it
@@ -1028,17 +1032,23 @@ pub fn arena_places(arena: &ArenaOverride) -> (Vec<Pose>, CameraPose) {
 
 /// Spec 10 §3.6 (issue #2, `[PRES-044]`): each party member's `(forward, left)` place, by station in the
 /// order given. The first tank takes [`TANK_PLACE`]; a second tanks as melee. Melee take
-/// [`MELEE_PLACES`] in order, and any past them join the back. Healers and ranged take the arc in order.
-/// With the arena clear only `clear` yards either side, every lateral is scaled down into it.
+/// [`MELEE_PLACES`] in order, and any past them join the back. The first healer takes [`HEALER_PLACE`],
+/// behind the tank; every other healer and ranged, then the melee overflow, take the arc's sides in
+/// order, then [`FIFTH_BACK`]. With the arena clear only `clear` yards either side, every lateral is scaled down into it.
 fn party_places(stations: &[Station], clear: Option<f32>) -> Vec<(f32, f32)> {
     let mut places = vec![TANK_PLACE; stations.len()];
     let mut tank_taken = false;
+    let mut healer_taken = false;
     let mut melee = Vec::new();
     let mut back = Vec::new();
     for (i, station) in stations.iter().enumerate() {
         match station {
             Station::Tank if !tank_taken => tank_taken = true,
             Station::Tank | Station::Melee => melee.push(i),
+            Station::Healer if !healer_taken => {
+                healer_taken = true;
+                places[i] = HEALER_PLACE;
+            }
             Station::Healer | Station::Ranged => back.push(i),
         }
     }
@@ -1417,8 +1427,8 @@ mod tests {
     }
 
     // [PRES-044] [PRES-043] Spec 10 §3.6's diagram (issue #2) on a party walking north at y = 0, so left
-    // is +y: the tank alone on the centre line, the melee beside the enemy front row, healer and ranged
-    // on the arc behind, the enemy's rows ahead, each side facing the other. The party's order in the
+    // is +y: the tank on the centre line, the melee beside the enemy front row, the healer behind the
+    // tank on the arc's middle and the ranged on its sides, the enemy's rows ahead, each side facing the other. The party's order in the
     // view is not its order on the floor.
     #[test]
     fn units_stand_in_the_specs_rows() {
@@ -1428,9 +1438,9 @@ mod tests {
         let arc = |left: f32| 100.0 - (49.0 - left * left).sqrt();
         near(f.pose(2).pos, [98.0, 0.0, z]); // the tank, alone in front
         near(f.pose(4).pos, [101.5, -3.75, z]); // the rogue, beside the enemy front row
-        near(f.pose(0).pos, [arc(2.5), 2.5, z]); // the healer, on the arc
-        near(f.pose(1).pos, [arc(2.5), -2.5, z]); // the hunter
-        near(f.pose(3).pos, [arc(4.5), 4.5, z]); // the mage
+        near(f.pose(0).pos, [93.0, 0.0, z]); // the healer, behind the tank
+        near(f.pose(1).pos, [arc(3.0), 3.0, z]); // the hunter, on the arc's side
+        near(f.pose(3).pos, [arc(3.0), -3.0, z]); // the mage
         near(f.pose(5).pos, [103.0, 0.75, z]);
         near(f.pose(6).pos, [103.0, -0.75, z]);
         near(f.pose(7).pos, [106.0, 0.75, z]);
@@ -1485,11 +1495,11 @@ mod tests {
         (a.0 + t * dx - p.0).hypot(a.1 + t * dy - p.1)
     }
 
-    // [PRES-044] Every party of 1 to 5 in every mix of stations: from each unit in the back of the
-    // formation, the line to the enemy front row's middle passes every other party place at a yard or
-    // more, so missiles fly clear of the party.
+    // [PRES-044] Every party of 1 to 5 in every mix of stations: from each unit on the arc, the line to
+    // the enemy front row's middle passes every other party place at a yard or more, so missiles fly
+    // clear of the party; and the healer behind the tank has as clear a line to it.
     #[test]
-    fn back_row_has_a_clear_line_to_the_enemy() {
+    fn the_arc_has_clear_lines_and_the_healer_sees_the_tank() {
         let target = (ROW_OFFSET, 0.0);
         let parties = every_party();
         assert_eq!(parties.len(), 125, "mixes of 1 to 5 from 4 stations");
@@ -1498,6 +1508,21 @@ mod tests {
             for (i, &from) in places.iter().enumerate() {
                 // The tank and the melee, at the enemy's sides, are not the back.
                 if from == TANK_PLACE || from.0 > 0.0 {
+                    continue;
+                }
+                // The healer behind the tank: its line is to the tank (D3), when there is one.
+                if from == HEALER_PLACE {
+                    if stations.contains(&Station::Tank) {
+                        for (j, &other) in places.iter().enumerate() {
+                            if i != j && other != TANK_PLACE {
+                                let gap = pass(from, TANK_PLACE, other);
+                                assert!(
+                                    gap >= 1.0,
+                                    "{stations:?}: the healer's line passes {other:?} at {gap}"
+                                );
+                            }
+                        }
+                    }
                     continue;
                 }
                 for (j, &other) in places.iter().enumerate() {
@@ -1513,16 +1538,18 @@ mod tests {
         }
     }
 
-    // [PRES-044] Only the tank stands on the centre line, and with no tank, nobody does.
+    // [PRES-044] Only the first tank and the first healer stand on the centre line; a party with
+    // neither has nobody on it.
     #[test]
-    fn only_the_tank_stands_on_the_centre_line() {
+    fn only_the_tank_and_the_healer_stand_on_the_centre_line() {
         for stations in every_party() {
             let places = party_places(&stations, None);
+            let first_healer = stations.iter().position(|s| *s == Station::Healer);
             for (i, place) in places.iter().enumerate() {
                 let first_tank = i == 0 && stations[0] == Station::Tank;
                 assert_eq!(
                     place.1.abs() < 0.5,
-                    first_tank,
+                    first_tank || first_healer == Some(i),
                     "{stations:?}: {i} at {place:?}"
                 );
             }
@@ -1602,12 +1629,9 @@ mod tests {
             let forward = -(ARC_RADIUS * ARC_RADIUS - left * left).sqrt();
             places.push(offset(arena.origin, arena.facing, forward, left));
         }
-        places.push(offset(
-            arena.origin,
-            arena.facing,
-            FIFTH_BACK.0,
-            FIFTH_BACK.1,
-        ));
+        for (forward, left) in [FIFTH_BACK, HEALER_PLACE] {
+            places.push(offset(arena.origin, arena.facing, forward, left));
+        }
         for feet in places {
             for p in [feet, [feet[0], feet[1], feet[2] + 2.0]] {
                 let v = sub(p, camera.pos);
