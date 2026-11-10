@@ -74,8 +74,9 @@ pub const AURA_SWEEP: Color = rgba8(0x00, 0x00, 0x00, 0xA0);
 
 // The client's frame textures (`skin.rs`, task 5.4.5), where a renderer reads them. The flat colours
 // above are what a frame shows without them.
-/// Inside a dialog border: `UI-DialogBox-Background` is black at 60 %.
-pub const SKIN_DIALOG_FILL: Color = rgba8(0x00, 0x00, 0x00, 0x99);
+/// Inside a dialog border: `UI-DialogBox-Background` is black at 60 %, but at that the hero
+/// creation panel's dim labels were lost against the sky on the RTX 4080, so 82 % here.
+pub const SKIN_DIALOG_FILL: Color = rgba8(0x00, 0x00, 0x00, 0xD0);
 /// Inside a tooltip border: `UI-Tooltip-Background` (grey 138 at 73 %) under the client's
 /// `TOOLTIP_DEFAULT_BACKGROUND_COLOR` (0.09, 0.09, 0.19).
 pub const SKIN_TOOLTIP_FILL: Color = rgba8(0x0C, 0x0C, 0x1A, 0xBB);
