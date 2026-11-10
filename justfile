@@ -183,6 +183,23 @@ lint-repo:
     @for m in $(sed -n 's/^pub mod \([a-z_]*\);$/\1/p' crates/idle-sim/src/lib.rs); do f=crates/idle-sim/src/$m.rs; [ -f $f ] || f=crates/idle-sim/src/$m/mod.rs; grep '^//!' $f | grep -qE 'spec [0-9]+ §[0-9]' || { echo "lint-repo: $f does not name a spec section in its //! comment [ARCH-081]"; exit 1; }; done
     @# [PRES-091] the preload list is part of the asset list, so the page preloads nothing the export lacks
     @missing=$(grep -v '^#' tools/asset-manifest/preload.txt | grep -v '^$' | grep -vxFf <(grep -v '^#' tools/asset-manifest/files.txt) || true); test -z "$missing" || { echo "lint-repo: preload.txt names files not in files.txt [PRES-091]:"; echo "$missing"; exit 1; }
+    @# [TEST-001] every crate has tests, and nothing is ignored but owner-only tests and fixture generators
+    @for d in crates/*/ tools/*/; do if [ -f "$d/Cargo.toml" ] && ! grep -rqE '#\[test\]|proptest!' --include=*.rs "$d"; then echo "lint-repo: $d has no tests [TEST-001]"; exit 1; fi; done
+    @bad=$(grep -rn '#\[ignore' --include=*.rs crates tools tests | grep -vE '#\[ignore = "(owner: |generates )' || true); test -z "$bad" || { echo "lint-repo: #[ignore] without an owner: or generates reason [TEST-001]:"; echo "$bad"; exit 1; }
+    @# [TEST-070] CI runs `just ci` and nothing else of its own
+    @test "$(grep -cE '^\s*-?\s*run: just ci$' .github/workflows/ci.yml)" = 1 || { echo "lint-repo: ci.yml must run \`just ci\` once [TEST-070]"; exit 1; }
+    @! grep -nE '^\s*-?\s*run: .*(cargo|just) ' .github/workflows/ci.yml | grep -v 'run: just ci$' || { echo "lint-repo: ci.yml runs cargo or just outside \`just ci\` [TEST-070]"; exit 1; }
+    @# [TEST-021] every pull request runs CI with no path filter, and `ci` holds the native-vs-wasm job
+    @grep -qE '^\s*pull_request:\s*$' .github/workflows/ci.yml && ! grep -qE '^\s*paths(-ignore)?:' .github/workflows/ci.yml || { echo "lint-repo: ci.yml must run on every pull request [TEST-021]"; exit 1; }
+    @grep -qE '^ci:.* test-wasm( |$)' justfile || { echo "lint-repo: \`just ci\` lacks test-wasm [TEST-021]"; exit 1; }
+    @# [TEST-071] the toolchain pin and the lock file are committed
+    @git ls-files --error-unmatch rust-toolchain.toml Cargo.lock >/dev/null || { echo "lint-repo: rust-toolchain.toml and Cargo.lock must be committed [TEST-071]"; exit 1; }
+    @# [TEST-072] `just ci` names only hard and warn recipes, never a manual or owner one (client data, a GPU)
+    @gated=$(sed -n '/^# --- hard/,/^# --- manual/p' justfile | sed -n 's/^\([a-z][a-z0-9-]*\)[^:=]*:.*/\1/p'); for r in $(sed -n 's/^ci: //p' justfile) $(sed -n '/^ci:/,/^$/s/^    -just \([a-z0-9-]*\).*/\1/p' justfile); do grep -qx "$r" <<<"$gated" || { echo "lint-repo: \`just ci\` runs $r, which is not a hard or warn recipe [TEST-072]"; exit 1; }; done
+    @# [TEST-080] the pull request template asks for the owner verification checklist
+    @grep -q '^## Owner verification checklist' .github/pull_request_template.md || { echo "lint-repo: .github/pull_request_template.md lacks the owner verification checklist [TEST-080]"; exit 1; }
+    @# [TEST-091] no retries of failing tests in CI or the test runner
+    @! grep -rniE 'retr[i]es|retry' .github justfile $(ls -d .config 2>/dev/null) | grep -v '^justfile:.*\[TEST-091\]' || { echo "lint-repo: a test retry is configured [TEST-091]"; exit 1; }
     @echo "lint-repo ok"
 
 # --- warn -------------------------------------------------------------------

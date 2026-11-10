@@ -233,7 +233,7 @@ fn detail_faces_do_not_block_and_walls_do() {
     );
 }
 
-// [TEST-070] The same inputs give the same bytes.
+// ADR-0047 D4: the same inputs give the same bytes.
 #[test]
 fn a_run_reproduces_itself_byte_for_byte() {
     let spawns: Vec<Spawn> = Vec::new();

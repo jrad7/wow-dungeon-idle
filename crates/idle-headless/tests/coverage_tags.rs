@@ -184,10 +184,10 @@ fn withdrawn_and_deferred_bind_to_the_tag_before_them() {
     );
 }
 
-// [TEST-002] Unknown tags fail wherever they are, test code or not; a gap outside
-// the required prefixes is listed and does not fail.
+// [TEST-002] Unknown tags fail wherever they are, test code or not; a gap in
+// any prefix fails too (every prefix is required since task 5.6.1).
 #[test]
-fn unknown_tags_fail_and_other_prefixes_only_report() {
+fn unknown_tags_and_gaps_in_any_prefix_fail() {
     let tree = Tree::new("unknown");
     // Built at run time, so this file covers no real tag of that prefix.
     let (a, other) = (sim(1), format!("[{}-001]", "DOM"));
@@ -195,12 +195,17 @@ fn unknown_tags_fail_and_other_prefixes_only_report() {
         .file("repo/crates/x/tests/t.rs", &test_file(&[&a]));
     let out = tree.run();
     let text = stdout(&out);
-    assert_eq!(out.status.code(), Some(0), "{text}");
+    assert_eq!(out.status.code(), Some(1), "{text}");
     assert!(
-        text.contains(&format!("not required by the check (1):\n  {other}")),
+        text.contains(&format!("GAPS: no test, not deferred (1):\n  {other}")),
+        "{text}"
+    );
+    assert!(
+        text.contains("coverage-tags: 2 required tags, 1 gaps, 0 unknown"),
         "{text}"
     );
 
+    tree.file("specs/a.md", &format!("`{a}` One.\n"));
     tree.file("repo/crates/x/src/lib.rs", &format!("//! {}\n", sim(99)));
     let out = tree.run();
     assert_eq!(out.status.code(), Some(1));

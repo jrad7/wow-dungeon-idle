@@ -8,6 +8,7 @@
 //! `#[cfg(test)]` modules inline or in their own file, and the `lint-repo` and
 //! `lint-fence` recipes of the justfile ([TEST-061]). A mention in other code
 //! covers nothing, but a tag no spec has is reported wherever it appears.
+//! Every prefix is required since task 5.6.1: a gap in any of them fails.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -18,13 +19,6 @@ use anyhow::{Context, Result, bail};
 use crate::EXIT_USAGE;
 
 const EXIT_GAPS: u8 = 1;
-
-/// The prefixes the check requires: the seven of the Phase 1 exit criterion,
-/// and `ARCH` and `PRES` since task 4.9.2. A gap in any other prefix is listed
-/// but does not fail the check.
-const REQUIRED: &[&str] = &[
-    "SIM", "COMBAT", "ABIL", "RUN", "GUILD", "PROG", "SAVE", "ARCH", "PRES",
-];
 
 /// A spec tag's standing, from the markers on the lines that name it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -346,14 +340,12 @@ fn report(specs: &BTreeMap<String, SpecTag>, refs: &Refs) -> bool {
         gaps: u32,
     }
     let mut rows: BTreeMap<&str, Row> = BTreeMap::new();
-    let (mut gaps, mut other_gaps, mut deferred, mut stale) =
-        (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    let (mut gaps, mut deferred, mut stale) = (Vec::new(), Vec::new(), Vec::new());
     for (tag, spec) in specs {
         if spec.standing == Standing::Withdrawn {
             continue;
         }
         let row = rows.entry(prefix(tag)).or_default();
-        let required = REQUIRED.contains(&prefix(tag));
         match (&spec.standing, refs.tested.contains_key(tag)) {
             (Standing::Deferred(why), test) => {
                 row.deferred += 1;
@@ -365,8 +357,7 @@ fn report(specs: &BTreeMap<String, SpecTag>, refs: &Refs) -> bool {
             (_, true) => row.tested += 1,
             (_, false) => {
                 row.gaps += 1;
-                let line = format!("  [{tag}] {}", spec.site);
-                if required { &mut gaps } else { &mut other_gaps }.push(line);
+                gaps.push(format!("  [{tag}] {}", spec.site));
             }
         }
     }
@@ -389,29 +380,21 @@ fn report(specs: &BTreeMap<String, SpecTag>, refs: &Refs) -> bool {
     };
     section("deferred in the spec", &deferred);
     section("deferred, with a test on the part that exists", &stale);
-    section("no test, not required by the check", &other_gaps);
     section("GAPS: no test, not deferred", &gaps);
     section("UNKNOWN: code names a tag no spec has", &unknown);
     println!("prefix  tags  tested  deferred  gaps  covered");
     let (mut total_tags, mut total_gaps) = (0, 0);
     for (name, row) in &rows {
         let tags = row.tested + row.deferred + row.gaps;
-        let required = if REQUIRED.contains(name) {
-            ""
-        } else {
-            "  (not required)"
-        };
         println!(
-            "{name:<7} {tags:>4}  {:>6}  {:>8}  {:>4}  {:>6}%{required}",
+            "{name:<7} {tags:>4}  {:>6}  {:>8}  {:>4}  {:>6}%",
             row.tested,
             row.deferred,
             row.gaps,
             (row.tested + row.deferred) * 100 / tags.max(1),
         );
-        if REQUIRED.contains(name) {
-            total_tags += tags;
-            total_gaps += row.gaps;
-        }
+        total_tags += tags;
+        total_gaps += row.gaps;
     }
     println!(
         "coverage-tags: {total_tags} required tags, {total_gaps} gaps, {} unknown",

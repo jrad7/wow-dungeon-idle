@@ -180,6 +180,36 @@ mod tests {
         assert_eq!((t.armor_k_base, t.armor_k_per_level), (400, 85));
     }
 
+    // [TEST-050] Balance is tuned in content: every constant the pipeline
+    // uses is a `tuning:combat` field read through `ContentDb`, so changing
+    // the record alone moves the result, with no Rust constant to edit.
+    #[test]
+    fn each_pipeline_constant_is_a_tuning_field() {
+        let base = tuning();
+        let hit = Inputs {
+            flat: 1000,
+            variance_roll: 0,
+            crit_roll: 0,
+            crit_chance_bp: 10000,
+            armor: Some(1000),
+            source_level: 10,
+            ..Inputs::default()
+        };
+        let before = damage(&hit, &base).amount;
+        let edits: [(&str, fn(&mut CombatTuning)); 5] = [
+            ("variance_bp", |t| t.variance_bp = 0),
+            ("crit_cap_bp", |t| t.crit_cap_bp = 0),
+            ("crit_mult_bp.melee", |t| t.crit_mult_bp.melee = 30000),
+            ("armor_k_base", |t| t.armor_k_base = 4000),
+            ("armor_k_per_level", |t| t.armor_k_per_level = 850),
+        ];
+        for (field, edit) in edits {
+            let mut t = base.clone();
+            edit(&mut t);
+            assert_ne!(damage(&hit, &t).amount, before, "{field} is not read");
+        }
+    }
+
     /// Spec 05 §5.1 Heroic Strike (11 + 90% AP) at 100 AP, level 10, mid
     /// variance, no crit, no armor: 101.
     fn heroic_strike() -> Inputs {

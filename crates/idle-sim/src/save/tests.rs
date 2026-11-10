@@ -138,6 +138,47 @@ fn round_trip_keeps_the_whole_state() {
     );
 }
 
+// [DOM-004] A save names content by id string, never by key: every `race`,
+// `class`, `spec` and `traits` entry anywhere in a populated mid-fight save is
+// a string carrying its kind's prefix, and no such field holds a number.
+#[test]
+fn a_save_names_content_by_id_string() {
+    fn walk(v: &Value, found: &mut u32) {
+        match v {
+            Value::Object(map) => {
+                for (key, value) in map {
+                    let prefix = match key.as_str() {
+                        "race" => Some("race:"),
+                        "class" => Some("class:"),
+                        "spec" => Some("spec:"),
+                        "traits" => Some("trait:"),
+                        _ => None,
+                    };
+                    if let Some(prefix) = prefix {
+                        let ids: Vec<&Value> = match value {
+                            Value::Array(list) => list.iter().collect(),
+                            one => vec![one],
+                        };
+                        for id in ids {
+                            let id = id
+                                .as_str()
+                                .unwrap_or_else(|| panic!("`{key}` holds {id}, not an id string"));
+                            assert!(id.starts_with(prefix), "`{key}` holds `{id}`");
+                            *found += 1;
+                        }
+                    }
+                    walk(value, found);
+                }
+            }
+            Value::Array(list) => list.iter().for_each(|v| walk(v, found)),
+            _ => {}
+        }
+    }
+    let mut found = 0;
+    walk(&value(&populated(11, 25)), &mut found);
+    assert!(found >= 4, "only {found} content ids seen");
+}
+
 // [SAVE-001] [SIM-001] A game saved between ticks of a fight and loaded
 // plays on exactly like the original: same events, same state.
 #[test]
