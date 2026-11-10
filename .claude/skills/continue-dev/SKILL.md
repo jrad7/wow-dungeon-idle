@@ -1,7 +1,7 @@
 ---
 name: continue-dev
-description: Resume wow-dungeon-idle development exactly where the last session stopped — find interrupted or blocked work, otherwise pick the next unchecked backlog task from ../planning/backlog/, implement it per its spec, commit with task trailers, merge to main, and tick the backlog. Use when asked to "continue", "keep building", "pick up where we left off", "next task", or /continue-dev.
-argument-hint: "[task-id | N tasks | all]"
+description: Resume wow-dungeon-idle development exactly where the last session stopped — find interrupted or blocked work, otherwise work the oldest owner-approved GitHub-issue plan in ../planning/issues/ through all its tasks, otherwise pick the next unchecked backlog task from ../planning/backlog/; implement per spec, commit with task trailers, merge to main, and tick the plan. Use when asked to "continue", "keep building", "pick up where we left off", "next task", "work issue N", or /continue-dev.
+argument-hint: "[task-id | issue N | N tasks | all]"
 ---
 
 # Continue development
@@ -14,13 +14,22 @@ Progress lives in two places and you keep them in sync:
 2. **The backlog** in `~/wow-dungeon-idle/planning/backlog/phase-N.md`
    (not in git): `- [x]` checkboxes with date and commit hash. Closed
    phases move to `backlog/completed/phase-N.md`; a file there is done.
+3. **Issue plans** in `~/wow-dungeon-idle/planning/issues/issue-N.md`, written
+   by `/triage-issue` from GitHub issues, with task ids `I<N>.<k>`. Protocol:
+   `docs/ISSUE-WORKFLOW.md`. Only a plan that passes `just issues approval N` is
+   ever worked on. See "Issue plans" below.
 
-Paths: `REPO=~/wow-dungeon-idle/repo`, `PLAN=~/wow-dungeon-idle/planning`.
+Paths: `REPO=~/wow-dungeon-idle/repo`, `PLAN=~/wow-dungeon-idle/planning`,
+`ISSUES=$PLAN/issues`.
 
 ## Arguments
 
 - none: complete **one** task (or finish the interrupted one), then report.
 - a task id like `1.2.3`: do that task. Check its prerequisites first.
+- `issue N` (or `#N`): work the approved plan for issue N, every remaining task
+  in order, to completion. An issue task id like `I12.2` does that one task.
+- none, when Step 2 lands on an approved issue plan: the whole plan, as for
+  `issue N`. The owner approved the plan as a unit.
 - a number `N`: complete up to N tasks in sequence.
 - `all`: keep going until the phase ends, you are blocked, or the context
   gets tight. Stop between tasks, never in the middle of one.
@@ -50,6 +59,10 @@ Co-Authored-By: <the attribution line from the system reminder>
   `partial` or `blocked` commit it is the previous done task.
 - A commit that belongs to no backlog task (tooling, docs) uses
   `Task: none` and still carries `Last-Completed-Task`.
+- An issue task uses its `I<N>.<k>` id in the subject and trailers, names
+  `planning/issues/issue-N.md` in the first body line, and adds `Refs #N` to the
+  body. The plan's last task ends its prose with `Closes #N` instead, so the push
+  closes the issue.
 - Area prefixes follow `docs/DEVELOPMENT.md` §7 (`sim:`, `content:`, `build:`, ...).
 
 Read state back with:
@@ -64,7 +77,9 @@ git -C "$REPO" log main --format='%h %(trailers:key=Task,valueonly,separator=) %
 1. Read `$REPO/CLAUDE.md`, then `$PLAN/README.md`. If `$PLAN` is missing,
    stop: `needs input: ../planning/ is missing`.
 2. Read `$PLAN/backlog/README.md` and the phase files that exist (active ones
-   in `backlog/`, closed ones in `backlog/completed/`).
+   in `backlog/`, closed ones in `backlog/completed/`). Read
+   `$REPO/docs/ISSUE-WORKFLOW.md` and `$ISSUES/README.md` if it exists, and list
+   the issue plans by Status (`grep -H '^\*\*Status:\*\*' $ISSUES/issue-*.md`).
 3. Read the owner's standing notes in
    `~/.claude/projects/-home-jared-wow-dungeon-idle/memory/`: start at
    `MEMORY.md`, and read at least `merge-when-done`, `ask-before-push`,
@@ -116,6 +131,11 @@ Decide in this order. The first match wins:
    - `partial`: resume that branch and finish the task.
    - The work looks complete but is not merged: verify it (Step 4) and
      merge it (Step 5).
+   - A branch whose commits carry `Task: I<N>.<k>` belongs to issue plan N:
+     re-check `just issues approval N` before resuming (a revision since voids the
+     approval: stop and report it), then carry on with "Issue plans". A `blocked`
+     issue task is answered by owner comments on the issue after the blocked
+     comment, and resumed by the owner's `/continue`.
 2. **Main is ahead of the backlog.** A commit on main has
    `Task-Status: done` for a task that is still `- [ ]`. Tick it now with
    the date and hash. Git wins over the backlog.
@@ -123,7 +143,16 @@ Decide in this order. The first match wins:
    claims it, and its "Done" check fails. Untick it, add a note, and treat
    it as the next task. (Pre-convention commits such as `eb429c4` for
    1.0.1 have no trailers. Trust the hash recorded in the backlog for those.)
-4. Otherwise, find the **current phase**: the lowest-numbered phase, counting up
+4. **An approved issue plan with open tasks.** Among `$ISSUES/issue-*.md` with
+   Status `approved…` or `in-progress`, take the one named by the argument, else
+   the one already `in-progress`, else the oldest approval. Run
+   `just issues approval N`; it must exit 0, or the plan is not approved, whatever
+   its Status line says: set Status back to `awaiting-approval`, say why, and move
+   on. Plans `awaiting-approval` or `needs-info` are **never** started: list them
+   in the report as waiting on the owner. An argument `issue N` for an unapproved
+   plan stops with `needs input:` asking for `/approve` on the issue. A found plan
+   goes to "Issue plans" below.
+5. Otherwise, find the **current phase**: the lowest-numbered phase, counting up
    from 1, that has an open `- [ ]`, an unmet exit criterion an agent can fix, or
    no file at all. A phase whose file is in `backlog/completed/` is done; skip it
    (phases 1–5, v1, are there). A missing number counts: `phase-7.md` existing
@@ -158,6 +187,45 @@ Say in one line what you found and what you will do, e.g. "Last completed
   `needs input:` and the open decisions, unless the owner has answered in this
   conversation. If so, record that on the Status line and carry on. Older files
   with no Status line have been reviewed.
+
+## Issue plans
+
+An approved plan runs through Steps 3-5 with these differences. The plan file
+replaces the phase file; its task blocks are the task specs.
+
+1. **Start.** Set the plan's Status to `in-progress YYYY-MM-DD`, move its line in
+   `$ISSUES/README.md` to **In progress**, and `just issues label N claude:in-progress`.
+   Read the approval comment's notes: they override the plan's recommended owner
+   decisions, so write what they decided into the plan's Owner decisions section.
+2. **One branch for the whole plan**: the plan's `**Branch:**`, in one worktree.
+   Every task commits on it with `Task-Status: done` when finished; the merge to
+   `main` (Step 5.3) happens once, after the last task. Keep `just check` green
+   at every task's commit anyway.
+3. **Each task** is its plan block: do it yourself, or hand it to a subagent
+   with the block verbatim, the repo rules (CLAUDE.md, never push, merge only
+   by you, no new ADRs or tasks) and the worktree path, then review its diff and
+   run the Done check yourself. Tasks are in order; never skip one.
+4. **After each task**: tick it in the plan file
+   (`- [x] ... *(Done YYYY-MM-DD, <short-hash> on <branch>; <note>)*`) and post a
+   short progress comment: `just issues comment N <file>` with
+   `I<N>.<k> <title> done (<hash>), <done>/<total>; next I<N>.<k+1>.` Then the next
+   task, without stopping, until the plan is finished, blocked, or the context is
+   tight. If you stop for context, leave the label `claude:in-progress` and say in
+   the report and on the issue where it stopped; the poller resumes it.
+5. **Blocked**: commit `blocked` as Step 3.5 says, but the question goes to the
+   issue (comment with options and your recommendation, label
+   `claude:blocked`) and into the plan's revision log. Do not write an ADR for it.
+   A blocker that changes the plan's scope means the plan needs a revision: say so
+   on the issue and recommend `/revise`.
+6. **Finish**: after the last task, Step 4 across the whole plan, including its
+   Verification section, then Step 5.2-5.4 (merge, re-check main, clean up). Set
+   Status `done YYYY-MM-DD, merged <hash>`, move the plan file to
+   `$ISSUES/completed/` and its README line to **Completed**, post a summary comment
+   (what changed, the commits, how each Done was proven, hand-off items, and that
+   `main` is K commits ahead of `origin`: reply `/push` to push and close the
+   issue), and `just issues label N claude:awaiting-push`. Do not push.
+7. Scope creep you find goes in the plan's notes and the summary comment, never
+   into new tasks: a new need is a new issue, which the owner opens.
 
 ## Step 3: Do the task
 
@@ -243,5 +311,7 @@ End with:
 - commits on main not yet on `origin`, and the question of whether to push, the
   fork's `idle` first if its pin moved
 - owner hand-off items, if any
+- issue plans waiting on the owner (`awaiting-approval`, `needs-info`,
+  `blocked`, `awaiting-push`), with their issue links
 - then the `result:` line, e.g.
   `result: Completed task 1.1.1 Content types + ids (merged a1b2c3d); next up 1.1.2 Loader + validator.`

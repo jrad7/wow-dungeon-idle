@@ -52,7 +52,10 @@ git -C "$REPO" log main --format='%H %(trailers:key=Task,valueonly,separator=) %
 ## Step 3: Review
 
 Read the task's backlog entry (title, Spec, tags, **Done:**) and the owning
-spec sections in full. Then check each item and write down the findings with
+spec sections in full. An issue task (`I<N>.<k>`) has its entry in
+`$PLAN/issues/issue-N.md` or `$PLAN/issues/completed/issue-N.md`, where its notes
+also go; the issue (`just issues issue N`) and the owner's approval notes are
+part of its spec. Then check each item and write down the findings with
 `file:line`:
 
 1. **Acceptance.** Is the "Done:" criterion actually demonstrated by a test

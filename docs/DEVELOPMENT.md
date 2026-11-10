@@ -16,6 +16,7 @@ crates/idle-app          the Bevy game (states, scenes, UI)    Bevy
 crates/idle-headless     CLI: play / run / replay / simulate / validate / schema
 tools/vmangos-export     vmangos DB → content JSON
 tools/asset-manifest     content → list of client files to export
+tools/issue-loop         GitHub issue workflow helper + poller (ISSUE-WORKFLOW.md)
 content/base             the shipped content pack
 schemas/                 generated JSON Schemas (committed)
 web/                     static boot page for the wasm build
@@ -51,6 +52,10 @@ enforces the rest.
    comments.
 7. **Commit**: small, one logical change. Message: imperative summary, body
    lists tags and any golden regenerated with the reason.
+
+Work that arrives as a GitHub issue goes through `docs/ISSUE-WORKFLOW.md`
+first: `/triage-issue` writes a tasked plan, the owner approves it on the
+issue, and `/continue-dev issue N` runs this loop for each of its tasks.
 
 ## 3. Coding rules
 

@@ -1,0 +1,150 @@
+# Issue workflow
+
+Work after v1 arrives as GitHub issues on `jrad7/wow-dungeon-idle`. Claude
+triages each issue into a tasked plan, posts the plan's overview to the issue,
+and waits. Only a plan the owner has approved is worked on. The owner can drive
+all of it from GitHub, with comment commands that a poller on the dev machine
+picks up (§6), or from a Claude Code session with the two skills.
+
+| Step | Skill | Writes |
+|------|-------|--------|
+| Triage and plan | `/triage-issue [N]` | `../planning/issues/issue-N.md`, plan comment, label |
+| Implement an approved plan | `/continue-dev issue N` | branch, commits, merge to local `main`, progress comments |
+| Push | owner only (`/push` comment, or by hand) | `origin/main`; `Closes #N` closes the issue |
+
+Plans live in `../planning/issues/` (not in git), next to the phase backlog.
+`../planning/issues/README.md` is their index.
+
+## 1. Lifecycle
+
+```
+open issue ──/plan or auto──▶ claude:planning ──▶ claude:awaiting-approval ──/approve──▶ claude:approved
+                                   │                   ▲   │                                   │
+                                   ▼                   │   └──/revise <feedback>──▶ (new rev)   ▼
+                            claude:needs-info ──owner reply──┘                         claude:in-progress
+                                                                                       │        │
+                                                              claude:blocked ◀─────────┘        ▼
+                                                                  └──owner reply + /continue   claude:awaiting-push ──/push──▶ closed
+```
+
+- **Triage never changes code.** It reads the issue, the specs and the code,
+  may run read-only commands (headless sim, existing tests), and writes only the
+  plan file, a comment and a label.
+- **Nothing starts on its own.** A plan is worked only after an owner `/approve`
+  that is newer than the plan's latest revision (§4). Revising a plan voids
+  earlier approvals.
+- **Nothing is pushed by Claude.** Finished work is merged to local `main` and
+  the issue waits on `claude:awaiting-push`. Each push is the owner's call.
+
+## 2. Owner commands
+
+Post these as an issue comment from the owner account. The command is the first
+word of the comment's first line. Text after it, and later lines, are notes the
+run reads.
+
+| Command | Effect |
+|---------|--------|
+| `/plan` | Triage and plan this issue. Needed only for issues the poller does not auto-plan (opened by someone else, or labelled `claude:skip`). |
+| `/revise <feedback>` | Rework the plan with this feedback. Posts a new revision and voids earlier approvals. |
+| `/approve [notes]` | Approve the latest plan revision; owner decisions go as recommended unless the notes say otherwise. Work starts. |
+| `/continue [answer]` | Resume an approved plan, after answering a `claude:blocked` question or after a stop. |
+| `/push` | Push local `main` to `origin` (refused if the main checkout is dirty, or `Cargo.toml` names a `file://` wenilla). A `Closes #N` commit closes the issue. |
+| `/cancel` | Drop the plan: status `cancelled`, labels cleared. The issue stays open; close it yourself if you want. |
+| `/status` | Reply with the plan's status, its tasks, and what `main` is ahead of `origin` by. |
+
+A plain reply (no command) on a `claude:needs-info` issue counts as the answer
+and re-runs triage. On a `claude:blocked` issue it is read by the next
+`/continue`.
+
+## 3. Labels
+
+Exactly one `claude:*` status label at a time, set with
+`just issues label N <label>` (which creates missing labels):
+
+| Label | Meaning |
+|-------|---------|
+| `claude:planning` | triage is running |
+| `claude:needs-info` | triage posted questions or a recommendation to close; waiting on the owner |
+| `claude:awaiting-approval` | plan posted; waiting on `/approve` or `/revise` |
+| `claude:approved` | approval verified; work queued |
+| `claude:in-progress` | tasks are being done; the poller resumes it if a run stops early |
+| `claude:blocked` | a task hit a question only the owner can answer |
+| `claude:awaiting-push` | merged to local `main`; waiting on `/push` |
+| `claude:cancelled` | owner cancelled the plan |
+| `claude:skip` | owner-set: never auto-plan this issue |
+
+## 4. Approval rule
+
+Every comment Claude or the poller posts contains the marker `<!-- wdi-bot -->`
+and never starts with `/`. A plan overview also carries
+`<!-- wdi-plan issue=N rev=R -->`.
+
+A plan revision R is **approved** when an issue comment exists that:
+
+1. is by the owner (`WDI_OWNER`, default the repo owner `jrad7`),
+2. does not contain `<!-- wdi-bot`,
+3. has a first line starting with `/approve`, and
+4. was created after the comment carrying `<!-- wdi-plan issue=N rev=R -->`
+   for the plan file's current revision.
+
+`just issues approval N` checks this and exits 0 only when it holds. Both skills
+and the poller use it; nothing else counts, not a label and not a plan file's
+Status line on its own.
+
+## 5. Plan files
+
+`../planning/issues/issue-N.md`, moved to `../planning/issues/completed/` once
+merged. The template is in `.claude/skills/triage-issue/SKILL.md`. Task ids are
+`I<N>.<k>` (issue 12's tasks: `I12.1`, `I12.2`, ...), used in commit subjects and
+in the `Task:` trailer like phase task ids (§7 of `DEVELOPMENT.md`). One branch per
+plan; every task commits on it; it merges to `main` after the last task. The last
+task's commit body ends its prose with `Closes #N`.
+
+## 6. Running it from GitHub: the poller
+
+`just issues watch` polls the repo every two minutes from this machine and runs
+headless Claude Code (`claude -p`) for each owner command, one run at a time.
+GitHub-hosted runners cannot do this job: `../planning/` is not in git, and
+builds need this machine's toolchain, client data and GPU route.
+
+```bash
+tmux new -d -s issues 'cd ~/wow-dungeon-idle/repo && just issues watch'
+tmux attach -t issues          # watch it; detach with C-b d
+just issues once               # one poll, then exit
+just issues status             # what it would do next, without doing it
+```
+
+Each tick, in order, does at most one Claude run:
+
+1. the oldest unhandled owner command (§2);
+2. resume a `claude:in-progress` issue whose last run stopped early, at most
+   `WDI_MAX_RESUMES` (3) times between owner commands;
+3. auto-plan the oldest open issue opened by the owner that has no `claude:*`
+   label and no plan file (off with `WDI_AUTO_PLAN=0`).
+
+Safety: only the owner's comments are commands; comments are marked seen in
+`~/.local/state/wdi-issue-loop/state.json`, and the first run marks everything
+already there as seen. A `flock` keeps to one run at a time across ticks.
+Before any `/approve` or `/continue` run it checks C: has
+`WDI_MIN_FREE_GB` (150) free, and replies instead of starting if not. Runs use
+`--permission-mode bypassPermissions`, so the repo must stay private and the
+owner list short. Logs: `~/.local/state/wdi-issue-loop/logs/`.
+
+Environment: `WDI_OWNER`, `WDI_INTERVAL` (seconds, 120), `WDI_AUTO_PLAN`,
+`WDI_MAX_RESUMES`, `WDI_MIN_FREE_GB`, `WDI_MODEL`, `WDI_MAX_BUDGET_USD`,
+`WDI_CLAUDE` (path to the `claude` binary).
+
+**Notifications.** GitHub never notifies you about your own activity. While `gh`
+is logged in as the owner, Claude's plan comments arrive silently. To get
+notified, log the poller's `gh` in as a second (machine) account with write
+access, by `GH_TOKEN` in its environment; owner commands still come only from
+`WDI_OWNER`.
+
+## 7. Running it from Claude Code
+
+- `/triage-issue` plans the oldest eligible open issue; `/triage-issue 12` plans
+  issue 12; `/triage-issue 12 revise` reworks it from the latest `/revise`.
+- `/continue-dev issue 12` works approved plan 12 to the end. Plain
+  `/continue-dev` takes an approved issue plan before phase backlog work.
+- An approval typed in the Claude Code conversation does not count. Post
+  `/approve` on the issue, so the record lives with the issue.

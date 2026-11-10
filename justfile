@@ -234,6 +234,11 @@ export-check dump=vmangos_dump: (_dump-pinned dump)
 _dump-pinned dump:
     @echo "{{vmangos_dump_sha256}}  {{dump}}" | sha256sum --check --quiet
 
+# GitHub issue workflow (docs/ISSUE-WORKFLOW.md): `just issues watch` polls for owner commands;
+# `issue N`, `oldest`, `approval N`, `label N L`, `comment N FILE`, `status` serve the skills.
+issues *args:
+    @python3 tools/issue-loop/issue_loop.py {{args}}
+
 # Headless runs to eyeball sim behavior (docs/DEVELOPMENT.md §2).
 sim-smoke:
     cargo run -q -p idle-headless -- run --seed 1 --quiet
