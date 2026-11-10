@@ -99,5 +99,5 @@ unmapped.
 - **Still unverified:** the WMO paths in each `dungeon.json`, confirmed in Phase 3
   (`[V1-008]`).
 - **Numbers still to tune:** no real value was retuned, so the targets in
-  `balance/targets.json` are unmet until Phase 5 (`backlog/phase-5.md`). Class base stats
+  `balance/targets.json` are unmet until Phase 5 (`backlog/completed/phase-5.md`). Class base stats
   remain placeholder curves, and so do the event creatures' stats.

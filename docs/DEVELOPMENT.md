@@ -201,14 +201,14 @@ Build order is `planning/PROJECT_PLAN.md §9`. Phase 1's scope was only
 `idle-content`, `idle-sim`, `idle-headless`, and `content/base`. Phase 3 built
 the port, a minimal stub and the wenilla adapter, and its verdict is Go: the
 renderer is wenilla's engine through our fork (`planning/adr/0046`). Phase 4
-built `idle-app` in the order `planning/backlog/phase-4.md` gives, under
+built `idle-app` in the order `planning/backlog/completed/phase-4.md` gives, under
 `planning/adr/0047`: first what the sim must tell presentation, then one thin run on
 the stub, then that run on wenilla and in a browser as a gate, and then the screens,
 saves and the offline report, the real paths and arenas (`tools/path-author`), the asset
 list from content (`tools/asset-manifest`), and the rest of gear and spells. Its section
 4.9 closes it: the spike's removal, `coverage-tags` hard on `ARCH` and `PRES` as well as the seven
 sim prefixes (spec 12 §3.7), and one measured run of the whole game. Phase 5 completes v1
-under `planning/adr/0048` in the order `planning/backlog/phase-5.md` gives: the decisions and
+under `planning/adr/0048` in the order `planning/backlog/completed/phase-5.md` gives: the decisions and
 a baseline of every balance report; the walks (no encounter-free stretch over 150 ticks but an
 entrance, per-dungeon `encounter_pacing`); balance against spec 12 §3.6's targets, class kits
 first and then a per-dungeon creature scale in the exporter; a career report for progression

@@ -12,7 +12,8 @@ Progress lives in two places and you keep them in sync:
 1. **Git history on `main`** in `~/wow-dungeon-idle/repo`: every commit
    carries task trailers (format below). This is the source of truth.
 2. **The backlog** in `~/wow-dungeon-idle/planning/backlog/phase-N.md`
-   (not in git): `- [x]` checkboxes with date and commit hash.
+   (not in git): `- [x]` checkboxes with date and commit hash. Closed
+   phases move to `backlog/completed/phase-N.md`; a file there is done.
 
 Paths: `REPO=~/wow-dungeon-idle/repo`, `PLAN=~/wow-dungeon-idle/planning`.
 
@@ -62,7 +63,8 @@ git -C "$REPO" log main --format='%h %(trailers:key=Task,valueonly,separator=) %
 
 1. Read `$REPO/CLAUDE.md`, then `$PLAN/README.md`. If `$PLAN` is missing,
    stop: `needs input: ../planning/ is missing`.
-2. Read `$PLAN/backlog/README.md` and the phase files that exist.
+2. Read `$PLAN/backlog/README.md` and the phase files that exist (active ones
+   in `backlog/`, closed ones in `backlog/completed/`).
 3. Read the owner's standing notes in
    `~/.claude/projects/-home-jared-wow-dungeon-idle/memory/`: start at
    `MEMORY.md`, and read at least `merge-when-done`, `ask-before-push`,
@@ -123,8 +125,10 @@ Decide in this order. The first match wins:
    1.0.1 have no trailers. Trust the hash recorded in the backlog for those.)
 4. Otherwise, find the **current phase**: the lowest-numbered phase, counting up
    from 1, that has an open `- [ ]`, an unmet exit criterion an agent can fix, or
-   no file at all. A missing number counts: `phase-5.md` existing does not skip a
-   missing `phase-4.md`, and tasks parked in a later file wait their turn. Then
+   no file at all. A phase whose file is in `backlog/completed/` is done; skip it
+   (phases 1–5, v1, are there). A missing number counts: `phase-7.md` existing
+   does not skip a missing `phase-6.md`, and tasks parked in a later file wait
+   their turn. Then
    apply "Phase boundaries" below. If those allow work, pick the first `- [ ]` there
    whose prerequisites are all ticked. Tasks are ordered and dependencies are
    explicit; respect stated prerequisites over file order. If an argument named a
@@ -141,13 +145,13 @@ Say in one line what you found and what you will do, e.g. "Last completed
   a task. Criteria that need the owner (for example "owner has played RFC…") go
   in the report.
 - If the current phase's file does not exist, draft it, using the previous
-  phase's file as the model (`phase-3.md` is the fullest): a `**Status:**` line
+  phase's file as the model (`completed/phase-3.md` is the fullest): a `**Status:**` line
   saying it is a draft; goal, owning specs and prereq; "What changes from the
   specs", read from the code and not only from the specs; owner decisions with a
   recommendation each; sized tasks with owning spec + tags and a "Done:" check;
   "Not in Phase N"; the owner hand-off; exit criteria. Start from
   `$PLAN/PROJECT_PLAN.md` §9, the specs, and any "known prerequisites" the last
-  phase listed. Link it from `backlog/README.md`. Then stop and ask the owner to
+  phase listed. Link it from `backlog/README.md` under Active. Then stop and ask the owner to
   review it.
 - **Do not start an unreviewed phase.** Read the phase file's `**Status:**` line
   before picking a task from it. If it says draft or not reviewed, stop with

@@ -1,6 +1,6 @@
 //! Headless CLI over the simulation: play, run, replay, simulate, validate,
 //! schema. Implements spec 01 §4.6; subcommands arrive with Phase 1 tasks
-//! 1.1–1.9 (`../planning/backlog/phase-1.md`). Tag: ARCH-050.
+//! 1.1–1.9 (`../planning/backlog/completed/phase-1.md`). Tag: ARCH-050.
 //! `run` and `replay` live in [`run`]; `simulate` in [`simulate`]; `career`
 //! in [`career`]; the
 //! balance tools in [`balance`]; `coverage-tags` in [`coverage`].
