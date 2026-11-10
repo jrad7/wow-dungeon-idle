@@ -240,8 +240,17 @@ pub fn from_recorded(
         .chain(recorded.arena_overrides.iter().map(|a| a.origin))
         .collect();
     let (grid, stats) = build_grid(files, map_dir, plan, spawns, &extra)?;
-    let walk = recorded::rebake(&grid, plan, recorded, Tuning::default())?;
-    finish(name, plan, &walk, &stats, &grid, speed)
+    let first = recorded::rebake(&grid, plan, recorded, Tuning::default())?;
+    // Baked once more over its own output, which keeps every arena, so the report reads the file's
+    // own (rounded) numbers and a re-run is the same bytes, as `--check` asks of a recorded dungeon.
+    let written = idle_render::DungeonPath::parse(&output::path_json(plan, &first))
+        .map_err(|e| anyhow::anyhow!("{}: the output does not read: {e}", plan.id))?;
+    let walk = recorded::rebake(&grid, plan, &written, Tuning::default())?;
+    let out = finish(name, plan, &walk, &stats, &grid, speed)?;
+    if out.path_json != written.to_json() {
+        bail!("{}: baking the recording twice does not settle", plan.id);
+    }
+    Ok(out)
 }
 
 /// The file and the report for a walk, the file proven to read as the app reads it.

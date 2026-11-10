@@ -409,7 +409,7 @@ fn a_recording_is_baked_and_reproduces_itself() {
     )
     .unwrap();
     assert_eq!(again.path_json, out.path_json);
-    assert!(again.report.contains("| kept |"));
+    assert_eq!(again.report, out.report);
 }
 
 // [PRES-030] Spec 09 §7: a generated walk taken through `--from-recorded` unchanged is the same file, so

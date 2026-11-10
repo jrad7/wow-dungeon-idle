@@ -112,7 +112,7 @@ pub fn report(
         let _ = writeln!(
             s,
             "Baked by `path-author --from-recorded` over a recorded walk (ADR-0048 D9): the waypoints are the\n\
-             recording's, arenas the file had are kept (`kept`), the rest placed as for a generated walk. Do not edit:\n\
+             recording's, arenas the file had are kept, the rest placed as for a generated walk. Do not edit:\n\
              re-record, or edit `path.json` (by hand or with `just record-win --edit`), and run it again.\n"
         );
     } else {
@@ -278,13 +278,7 @@ pub fn report(
             degrees(a.facing),
             num(hi - lo, 2),
             a.from_spawn.map_or_else(|| "—".to_owned(), |d| num(d, 1)),
-            if a.kept {
-                "kept"
-            } else if a.narrow {
-                "narrow"
-            } else {
-                "all"
-            },
+            if a.narrow { "narrow" } else { "all" },
             if a.camera_out { "outside" } else { "in" }
         );
     }

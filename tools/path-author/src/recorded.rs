@@ -114,7 +114,8 @@ pub fn rebake(grid: &Grid, plan: &Plan, recorded: &DungeonPath, tuning: Tuning) 
             .iter()
             .filter(|a| a.segment as usize == i)
             .collect();
-        let boss_spot = matches!(segment.end, End::Boss { .. }).then(|| wps[segments[i].to]);
+        let boss_spot = matches!(segment.end, End::Boss { .. })
+            .then(|| grid.pos(*pieces[i].last().unwrap_or(&start)));
         if !kept.is_empty() {
             for a in kept {
                 arenas.push(keep_arena(grid, &reach, plan, i, a, boss_spot, tuning)?);
@@ -176,7 +177,19 @@ fn keep_arena(
             && f.z.len() == 4
             && f.z.iter().all(|row| row.len() == 9)
     });
-    let mut narrow = false;
+    // The lattice where it stands, near before narrow as for a boss: its floor when the file has none,
+    // and whether it is narrow, for the report, either way.
+    let found = grid.snap(o, 2.0, 3.0, Some(reach)).and_then(|node| {
+        AROUND.iter().find_map(|&(_, slot_reach, core)| {
+            let t = Tuning {
+                slot_reach,
+                core: core.then_some(CORE_YARDS),
+                ..t
+            };
+            lattice(grid, reach, node, a.facing, t)
+        })
+    });
+    let narrow = found.as_ref().is_some_and(|f| f.2);
     let floor = if let Some(f) = lattice_shaped {
         let mut floor = [[0.0f32; 9]; 4];
         for (row, zs) in floor.iter_mut().zip(&f.z) {
@@ -184,30 +197,14 @@ fn keep_arena(
         }
         floor
     } else {
-        let Some(node) = grid.snap(o, 2.0, 3.0, Some(reach)) else {
+        let Some((floor, ..)) = found else {
             bail!(
-                "{}: segment {}'s arena at {o:?} is on no open floor",
-                plan.id,
-                plan.segments[i].id
-            );
-        };
-        let found = AROUND.iter().find_map(|&(_, slot_reach, core)| {
-            let t = Tuning {
-                slot_reach,
-                core: core.then_some(CORE_YARDS),
-                ..t
-            };
-            lattice(grid, reach, node, a.facing, t)
-        });
-        let Some((floor, _, n, _)) = found else {
-            bail!(
-                "{}: segment {}'s arena at {o:?} has no clear rows facing {:.1}°; move it, or delete it to have one placed",
+                "{}: segment {}'s arena at {o:?} has no clear rows on open floor facing {:.1}°; move it, or delete it to have one placed",
                 plan.id,
                 plan.segments[i].id,
                 a.facing.to_degrees()
             );
         };
-        narrow = n;
         floor
     };
     Ok(Arena {
@@ -218,6 +215,5 @@ fn keep_arena(
         from_spawn,
         narrow,
         camera_out: !grid.in_air(camera),
-        kept: true,
     })
 }

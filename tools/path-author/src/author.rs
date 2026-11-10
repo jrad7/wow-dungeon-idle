@@ -63,8 +63,6 @@ pub struct Arena {
     /// The fight's wide shot stands outside the room (in a wall, or outside the building): no clear
     /// lattice nearby had a camera inside.
     pub camera_out: bool,
-    /// Kept as a recorded file had it (`--from-recorded`), not placed here.
-    pub kept: bool,
 }
 
 /// Spec 10 §3.6's wide shot, as `idle-app` frames it: this far behind the arena's origin and this far up.
@@ -464,7 +462,6 @@ pub(crate) fn boss_arena(
                         from_spawn: Some(off),
                         narrow,
                         camera_out,
-                        kept: false,
                     },
                 ));
             }
@@ -532,7 +529,6 @@ fn boss_arena_around(
                             from_spawn: Some(off),
                             narrow,
                             camera_out,
-                            kept: false,
                         },
                     ));
                 }
@@ -594,7 +590,6 @@ pub(crate) fn trash_arenas(
                             from_spawn: None,
                             narrow,
                             camera_out,
-                            kept: false,
                         },
                     ));
                 }
