@@ -1,5 +1,6 @@
 //! Every colour, size and font the screens use (`[PRES-060]`, spec 10 §3.8). `tests/ui_fence.rs` holds
-//! the rest of the crate to it. Flat panels for now (D8): the client's frame textures wait for Phase 5.
+//! the rest of the crate to it. Panels are flat in these colours, and wear the client's frame textures
+//! over them where a renderer reads the client (`skin.rs`, task 5.4.5).
 //!
 //! Tags: PRES-060, PRES-061.
 
@@ -71,6 +72,17 @@ pub const AURA_DEBUFF: Color = rgb8(0xB0, 0x30, 0x28);
 /// The part of an aura's icon whose time has gone.
 pub const AURA_SWEEP: Color = rgba8(0x00, 0x00, 0x00, 0xA0);
 
+// The client's frame textures (`skin.rs`, task 5.4.5), where a renderer reads them. The flat colours
+// above are what a frame shows without them.
+/// Inside a dialog border: `UI-DialogBox-Background` is black at 60 %.
+pub const SKIN_DIALOG_FILL: Color = rgba8(0x00, 0x00, 0x00, 0x99);
+/// Inside a tooltip border: `UI-Tooltip-Background` (grey 138 at 73 %) under the client's
+/// `TOOLTIP_DEFAULT_BACKGROUND_COLOR` (0.09, 0.09, 0.19).
+pub const SKIN_TOOLTIP_FILL: Color = rgba8(0x0C, 0x0C, 0x1A, 0xBB);
+/// A client button's face, a little under full so the pointer's can brighten it.
+pub const SKIN_FACE: Color = rgb8(0xD0, 0xD0, 0xD0);
+pub const SKIN_FACE_HOVER: Color = Color::WHITE;
+
 // Spacing, in logical pixels: `UiScale` multiplies them all.
 pub const SPACE_XS: f32 = 2.0;
 pub const SPACE_S: f32 = 4.0;
@@ -79,6 +91,10 @@ pub const SPACE_L: f32 = 12.0;
 pub const SPACE_XL: f32 = 16.0;
 pub const BORDER_WIDTH: f32 = 1.0;
 pub const FOCUS_WIDTH: f32 = 2.0;
+/// How wide a client border's cell is drawn: the dialog's 32-pixel cells at half, the tooltip's
+/// 16-pixel ones as they are (`skin.rs`).
+pub const SKIN_DIALOG_EDGE: f32 = 16.0;
+pub const SKIN_TOOLTIP_EDGE: f32 = 16.0;
 
 // Font sizes.
 pub const FONT_SMALL: f32 = 12.0;

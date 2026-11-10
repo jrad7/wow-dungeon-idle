@@ -4264,7 +4264,11 @@ environments/stars/stars.m2
 environments/stars/stars2.blp
 fonts/frizqt__.ttf
 interface/buttons/glowstar.blp
+interface/buttons/ui-panel-button-disabled.blp
+interface/buttons/ui-panel-button-down.blp
+interface/buttons/ui-panel-button-up.blp
 interface/buttons/white8x8.blp
+interface/dialogframe/ui-dialogbox-border.blp
 interface/glues/charactercreate/ui-charactercreate-classes.blp
 interface/glues/models/ui_nightelf/genericglow2_32.blp
 interface/glues/models/ui_rs_tauren/stave_2h_other_c_01gold2.blp
@@ -4748,6 +4752,10 @@ interface/icons/spell_shadow_unholyfrenzy.blp
 interface/icons/spell_shadow_unholystrength.blp
 interface/icons/spell_shadow_unsummonbuilding.blp
 interface/icons/trade_engineering.blp
+interface/paperdollinfoframe/ui-character-activetab.blp
+interface/paperdollinfoframe/ui-character-inactivetab.blp
+interface/targetingframe/ui-statusbar.blp
+interface/tooltips/ui-tooltip-border.blp
 item/objectcomponents/ammo/blue_glow2.blp
 item/objectcomponents/cape/cape_cloth_a_02black.blp
 item/objectcomponents/cape/cape_cloth_a_02blue.blp

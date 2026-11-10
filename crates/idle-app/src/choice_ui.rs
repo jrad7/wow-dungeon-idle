@@ -774,6 +774,7 @@ pub(crate) fn spawn_dialog(
             },
             BackgroundColor(theme::PANEL),
             BorderColor::all(theme::BORDER),
+            crate::ui::Skin::Dialog,
         ))
         .id();
     let first = spawn_layout(commands, dialog, fonts, layout);

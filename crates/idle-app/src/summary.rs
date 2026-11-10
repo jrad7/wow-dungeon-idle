@@ -249,6 +249,7 @@ pub(crate) fn spawn_summary(
             },
             BackgroundColor(theme::PANEL),
             BorderColor::all(theme::BORDER),
+            crate::ui::Skin::Dialog,
         ))
         .id();
     let banner_colour = match text.banner_tone {

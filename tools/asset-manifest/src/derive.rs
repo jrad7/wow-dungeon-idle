@@ -118,6 +118,19 @@ const INTERFACE_FILES: &[&str] = &[
     "Fonts\\FRIZQT__.TTF",
 ];
 
+/// What `idle-app` asks the adapter for: the client's frame textures (task 5.4.5, `ui/skin.rs`'s
+/// `Part::file`; `idle-app`'s `tests/skin.rs` holds them to `files.txt`).
+const FRAME_FILES: &[&str] = &[
+    "Interface\\DialogFrame\\UI-DialogBox-Border.blp",
+    "Interface\\Tooltips\\UI-Tooltip-Border.blp",
+    "Interface\\Buttons\\UI-Panel-Button-Up.blp",
+    "Interface\\Buttons\\UI-Panel-Button-Down.blp",
+    "Interface\\Buttons\\UI-Panel-Button-Disabled.blp",
+    "Interface\\PaperDollInfoFrame\\UI-Character-ActiveTab.blp",
+    "Interface\\PaperDollInfoFrame\\UI-Character-InActiveTab.blp",
+    "Interface\\TargetingFrame\\UI-StatusBar.blp",
+];
+
 /// `CreatureDisplayInfoExtra`'s worn columns that stand models (`benilla-units` `gear.rs`).
 const COLUMN_HELM: usize = 0;
 const COLUMN_SHOULDER: usize = 1;
@@ -966,6 +979,9 @@ pub fn derive(chain: &mut Chain, wanted: &Wanted) -> Result<Derived> {
     }
     for name in INTERFACE_FILES {
         walk.require(name, "idle-render-wenilla");
+    }
+    for name in FRAME_FILES {
+        walk.require(name, "idle-app frame textures");
     }
 
     Ok(walk.out)

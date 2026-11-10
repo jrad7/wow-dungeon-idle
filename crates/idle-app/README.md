@@ -77,6 +77,16 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
 - **Fonts:** Alegreya (OFL, `assets/fonts/`) is built into the binary. On wenilla the client's Friz
   Quadrata takes over when it has loaded, already-spawned text included. The stub keeps Alegreya, as it
   reads no client.
+- **Frame textures** (task 5.4.5, `ui/skin.rs`): a frame carries a `Skin` (`Dialog` on panels, modals and
+  the summary, offline and choice dialogs; `Tooltip` on tooltips, cards, the HUD's unit frames and the
+  ticker; `Button` on labelled buttons and tabs; `StatusBar` on a bar's fill). On wenilla `install_renderer`
+  puts in a `UiSkin`, which asks `idle_render_wenilla::client_image` for the client's eight files
+  (`UI-DialogBox-Border`, `UI-Tooltip-Border`, `UI-Panel-Button-Up`/`Down`/`Disabled`, the character sheet's
+  two tabs, `UI-StatusBar`). As each arrives every frame wearing it is dressed: its flat colours go and a
+  nine-sliced `ImageNode` comes, which sizes nothing, so the layout is the flat one's (`tests/skin.rs`). A
+  border strip is composed into a nine-slice the frame it arrives, as the engine's sprites lose their pixels
+  on upload. The stub, and any file that fails, keep the flat theme. Icon buttons, toasts and text fields
+  stay flat.
 - **Portraits** ask the port for an `ImageHandle`, and `PortImages` is the seam from each renderer's
   registry to a Bevy image, which is the only code that knows both registries. `PortImage.crop` is applied there.
 - **Keyboard** (`[PRES-062]`): the arrows move the focus and `Enter` presses. `Tab` and `1–6` belong to

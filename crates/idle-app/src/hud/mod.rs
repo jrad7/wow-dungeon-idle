@@ -198,6 +198,7 @@ fn spawn_frame(
             },
             BackgroundColor(theme::UNIT_FRAME),
             BorderColor::all(theme::BORDER),
+            crate::ui::Skin::Tooltip,
             Pickable::IGNORE,
         ),
     );

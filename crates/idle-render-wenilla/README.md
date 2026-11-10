@@ -90,3 +90,7 @@ its default map.
 `None` when `install` found no client. The name is lower case because Bevy picks its font loader by a
 case-sensitive extension, and the MPQ reader takes any case. The owner-only `the_clients_font_is_where_the_ui_looks`
 checks it against a real client. `tools/asset-manifest/files.txt`, derived from content, lists it for the browser.
+
+`client_image(&AssetServer, file)` does the same for one of the client's UI images, as a sprite: the app's frame
+textures (`idle-app`'s `ui/skin.rs`, task 5.4.5). The image is the render world's alone, as every sprite here is,
+so the app reads its pixels in the frame it arrives. The asset list names the files (`INTERFACE_FILES`).

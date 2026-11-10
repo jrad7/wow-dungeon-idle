@@ -126,6 +126,12 @@ pub fn install_renderer(app: &mut App, config: &AppConfig) -> (Box<dyn Renderer>
         {
             app.insert_resource(ui::ClientFont(font));
         }
+        // And its frame textures (task 5.4.5); with no client to read, the flat theme stays.
+        let server = app.world().resource::<AssetServer>().clone();
+        let skin = ui::UiSkin::load(|file| idle_render_wenilla::client_image(&server, file));
+        if !skin.settled() {
+            app.insert_resource(skin);
+        }
         return (Box::new(renderer), refused);
     }
     #[cfg(not(feature = "renderer-wenilla"))]

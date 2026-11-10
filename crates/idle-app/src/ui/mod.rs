@@ -7,6 +7,9 @@
 //!
 //! `Tooltip` shows lines a screen built, beside what is hovered or focused (`tooltip.rs`).
 //!
+//! Frames are flat theme colours, and wear the client's frame textures where a renderer reads the
+//! client: a frame says which with a [`Skin`] (`skin.rs`).
+//!
 //! Tags: PRES-060, PRES-061, PRES-062, PRES-063.
 
 mod bar;
@@ -21,6 +24,7 @@ mod fonts;
 pub mod gallery;
 mod modal;
 mod portrait;
+mod skin;
 mod text_field;
 pub mod theme;
 mod toast;
@@ -42,6 +46,7 @@ pub use fonts::{ClientFont, UiFonts};
 pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};
 pub use portrait::{PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, portrait};
+pub use skin::{Composed, Dressed, Part, Pixels, Skin, UiSkin, compose_backdrop};
 pub use text_field::{TextField, TextValue, text_field};
 pub use toast::{ShowToast, Toast, ToastAction, ToastKind, ToastStack};
 pub use tooltip::{TipLine, TipTone, Tooltip, TooltipPanel};
@@ -144,6 +149,13 @@ pub fn plugin(app: &mut App) {
                 route,
                 containers::mark_selected_tabs,
                 button::style_buttons,
+                (
+                    skin::prepare_skin,
+                    skin::dress_frames,
+                    skin::style_dressed_buttons,
+                )
+                    .chain()
+                    .run_if(resource_exists::<UiSkin>),
                 button::show_focus,
                 text_field::show_fields,
                 containers::scroll_with_wheel,
@@ -157,6 +169,13 @@ pub fn plugin(app: &mut App) {
         // After layout, so an anchor's place is this frame's.
         .add_systems(
             PostUpdate,
-            tooltip::show_tooltips.after(bevy::ui::UiSystems::Layout),
+            (
+                tooltip::show_tooltips.after(bevy::ui::UiSystems::Layout),
+                // Again, so that what was spawned since `Update`'s pass, a tooltip included, never
+                // shows a flat frame first.
+                skin::dress_frames
+                    .after(tooltip::show_tooltips)
+                    .run_if(resource_exists::<UiSkin>),
+            ),
         );
 }

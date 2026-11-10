@@ -11,6 +11,7 @@ use super::button::{UiButton, button};
 use super::fonts::UiFonts;
 use super::modal::ModalStack;
 use super::portrait::{PortraitSource, portrait};
+use super::skin::Skin;
 use super::theme;
 
 /// A framed container with a title bar. Its children go under the bar: start with [`panel_body`].
@@ -39,6 +40,7 @@ pub fn panel(fonts: &UiFonts, title: impl Into<String>, closable: bool) -> impl 
         },
         BackgroundColor(theme::PANEL),
         BorderColor::all(theme::BORDER),
+        Skin::Dialog,
         Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
             parent
                 .spawn((
@@ -315,6 +317,7 @@ pub fn card(fonts: &UiFonts, spec: CardSpec) -> impl Bundle {
         },
         BackgroundColor(theme::ROW),
         BorderColor::all(theme::BORDER),
+        Skin::Tooltip,
         Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
             parent
                 .spawn(Node {

@@ -1,0 +1,663 @@
+//! The client's frame textures over the flat theme (spec 10 §3.8, task 5.4.5, Phase 4's D8).
+//!
+//! A frame says what it would wear with a [`Skin`]: a panel the dialog border, a tooltip or a unit
+//! frame the tooltip border, a button the panel button, a bar's fill the status bar. It is spawned in
+//! the flat theme's colours, which it keeps when nothing better comes: on the stub, which reads no
+//! client, and for any file the client or the page's export lacks. Where a renderer can read the
+//! client, `UiSkin` asks it for [`FILES`]; as each arrives, every frame that wears it is dressed,
+//! including those already on screen. Dressing clears the flat colours and adds an [`ImageNode`],
+//! which neither moves nor sizes anything, so a screen's layout is the same with and without it.
+//!
+//! The client draws a frame's border from an eight-cell strip (`Backdrop` with an `edgeFile`): left,
+//! right, top, bottom, then the four corners, the top and bottom stored a quarter turn anticlockwise.
+//! [`compose_backdrop`] turns one into an image Bevy can nine-slice. The strip is read the frame it
+//! arrives, as the engine's UI images are the render world's alone, and Bevy takes their pixels away
+//! when it uploads them at the end of that frame.
+//!
+//! `ui/theme.rs` keeps the sizes and colours (`[PRES-060]`); this file knows the client's files and
+//! the layout of what is in them.
+//!
+//! Tags: PRES-060, PRES-091.
+
+use std::collections::BTreeMap;
+
+use bevy::asset::RenderAssetUsages;
+use bevy::prelude::*;
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+
+use super::button::{Disabled, UiButton};
+use super::containers::TabButton;
+use super::theme;
+
+/// What a frame wears once the client's textures are in.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Skin {
+    /// `UI-DialogBox-Border`: panels and modals.
+    Dialog,
+    /// `UI-Tooltip-Border`: tooltips, cards and the HUD's frames.
+    Tooltip,
+    /// `UI-Panel-Button-*`, or the character sheet's tabs on a tab. Its face follows its state.
+    Button,
+    /// `UI-StatusBar`, in the colour the bar was given.
+    StatusBar,
+}
+
+/// One of the client files a skin is made of.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Part {
+    DialogBorder,
+    TooltipBorder,
+    ButtonUp,
+    ButtonDown,
+    ButtonDisabled,
+    TabActive,
+    TabInactive,
+    StatusBar,
+}
+
+impl Part {
+    pub const ALL: [Part; 8] = [
+        Part::DialogBorder,
+        Part::TooltipBorder,
+        Part::ButtonUp,
+        Part::ButtonDown,
+        Part::ButtonDisabled,
+        Part::TabActive,
+        Part::TabInactive,
+        Part::StatusBar,
+    ];
+
+    /// The client's file, as the asset list names it (`[PRES-091]`).
+    pub fn file(self) -> &'static str {
+        match self {
+            Part::DialogBorder => "Interface/DialogFrame/UI-DialogBox-Border.blp",
+            Part::TooltipBorder => "Interface/Tooltips/UI-Tooltip-Border.blp",
+            Part::ButtonUp => "Interface/Buttons/UI-Panel-Button-Up.blp",
+            Part::ButtonDown => "Interface/Buttons/UI-Panel-Button-Down.blp",
+            Part::ButtonDisabled => "Interface/Buttons/UI-Panel-Button-Disabled.blp",
+            Part::TabActive => "Interface/PaperDollInfoFrame/UI-Character-ActiveTab.blp",
+            Part::TabInactive => "Interface/PaperDollInfoFrame/UI-Character-InActiveTab.blp",
+            Part::StatusBar => "Interface/TargetingFrame/UI-StatusBar.blp",
+        }
+    }
+
+    /// How the file is drawn once it is in.
+    fn cut(self) -> Cut {
+        match self {
+            // `UIPanelButtonTemplate`: the button is the file's top-left 80 by 22, its ends 12 wide
+            // (the `Left`, `Middle`, `Right` texture coordinates).
+            Part::ButtonUp | Part::ButtonDown | Part::ButtonDisabled => Cut::Ends {
+                rect: Rect::new(0.0, 0.0, 80.0, 22.0),
+                left: 12.0,
+                right: 12.0,
+            },
+            // `CharacterFrameTabButtonTemplate`, its ends at 0.15625 and 0.84375 of 128, less the
+            // transparent columns either side. The art hangs from a frame above it, and the hub's tabs
+            // stand on what is under them, so it is turned over.
+            Part::TabActive | Part::TabInactive => Cut::Ends {
+                rect: Rect::new(6.0, 0.0, 119.0, 32.0),
+                left: 14.0,
+                right: 11.0,
+            },
+            Part::StatusBar => Cut::Whole,
+            Part::DialogBorder => Cut::Backdrop {
+                edge: theme::SKIN_DIALOG_EDGE,
+                fill: theme::SKIN_DIALOG_FILL,
+            },
+            Part::TooltipBorder => Cut::Backdrop {
+                edge: theme::SKIN_TOOLTIP_EDGE,
+                fill: theme::SKIN_TOOLTIP_FILL,
+            },
+        }
+    }
+
+    fn flipped(self) -> bool {
+        matches!(self, Part::TabActive | Part::TabInactive)
+    }
+}
+
+/// How a part becomes an [`ImageNode`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Cut {
+    /// A piece of the file, its ends kept and its middle stretched.
+    Ends { rect: Rect, left: f32, right: f32 },
+    /// All of the file, stretched.
+    Whole,
+    /// An eight-cell border strip, `edge` logical pixels wide on screen, around `fill`.
+    Backdrop { edge: f32, fill: Color },
+}
+
+/// Where a part stands.
+#[derive(Clone, Debug)]
+enum State {
+    Loading(Handle<Image>),
+    /// The image to draw, and for a backdrop its cell in the file's pixels and how far that is
+    /// scaled on screen.
+    Ready {
+        image: Handle<Image>,
+        cell: f32,
+        scale: f32,
+    },
+    /// The flat theme stays.
+    Missing,
+}
+
+/// The client's frame textures, as far as they have come. Only a renderer that reads the client puts
+/// one in; without it every frame keeps the flat theme.
+#[derive(Resource, Debug)]
+pub struct UiSkin {
+    parts: BTreeMap<Part, State>,
+}
+
+impl UiSkin {
+    /// Asks `load` for each part's file; a part it has no handle for stays flat.
+    pub fn load(mut load: impl FnMut(&str) -> Option<Handle<Image>>) -> Self {
+        let parts = Part::ALL
+            .into_iter()
+            .map(|part| {
+                let state = load(part.file()).map_or(State::Missing, State::Loading);
+                (part, state)
+            })
+            .collect();
+        Self { parts }
+    }
+
+    /// Every part has arrived or failed.
+    pub fn settled(&self) -> bool {
+        !self
+            .parts
+            .values()
+            .any(|state| matches!(state, State::Loading(_)))
+    }
+
+    /// The parts that will be drawn, for a test and the diagnostics.
+    pub fn ready(&self) -> Vec<Part> {
+        self.parts
+            .iter()
+            .filter(|(_, state)| matches!(state, State::Ready { .. }))
+            .map(|(part, _)| *part)
+            .collect()
+    }
+
+    fn image(&self, part: Part) -> Option<ImageNode> {
+        let State::Ready { image, cell, scale } = self.parts.get(&part)? else {
+            return None;
+        };
+        let mut node = ImageNode::new(image.clone());
+        node.flip_y = part.flipped();
+        match part.cut() {
+            Cut::Ends { rect, left, right } => {
+                node.rect = Some(rect);
+                node.image_mode = NodeImageMode::Sliced(TextureSlicer {
+                    border: BorderRect {
+                        min_inset: Vec2::new(left, 0.0),
+                        max_inset: Vec2::new(right, 0.0),
+                    },
+                    center_scale_mode: SliceScaleMode::Stretch,
+                    sides_scale_mode: SliceScaleMode::Stretch,
+                    max_corner_scale: 1.0,
+                });
+            }
+            Cut::Whole => node.image_mode = NodeImageMode::Stretch,
+            Cut::Backdrop { .. } => {
+                node.image_mode = NodeImageMode::Sliced(TextureSlicer {
+                    border: BorderRect::all(*cell),
+                    center_scale_mode: SliceScaleMode::Stretch,
+                    sides_scale_mode: SliceScaleMode::Stretch,
+                    max_corner_scale: *scale,
+                });
+            }
+        }
+        Some(node)
+    }
+}
+
+/// Marks a frame [`dress_frames`] has dressed.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Dressed;
+
+/// Takes each part as it arrives: a backdrop strip is composed, anything else drawn as it is. Reads
+/// the pixels the frame they arrive (the module's comment says why).
+pub(crate) fn prepare_skin(
+    mut skin: ResMut<UiSkin>,
+    server: Res<AssetServer>,
+    mut images: ResMut<Assets<Image>>,
+) {
+    if skin.settled() {
+        return;
+    }
+    for (part, state) in &mut skin.parts {
+        let State::Loading(handle) = state else {
+            continue;
+        };
+        if server
+            .get_load_state(handle.id())
+            .is_some_and(|load| load.is_failed())
+        {
+            warn!(
+                "{} failed to load; its frames keep the flat theme",
+                part.file()
+            );
+            *state = State::Missing;
+            continue;
+        }
+        let Some(image) = images.get(handle.id()) else {
+            continue;
+        };
+        let strip = strip_of(image);
+        *state = match part.cut() {
+            Cut::Backdrop { edge, fill } => match strip {
+                Some(strip) => {
+                    let composed = compose_backdrop(&strip, fill.to_srgba().to_u8_array());
+                    let cell = composed.edge as f32;
+                    State::Ready {
+                        image: images.add(composed.into_image()),
+                        cell,
+                        scale: edge / cell,
+                    }
+                }
+                None => {
+                    warn!(
+                        "{} is not an eight-cell border strip; its frames keep the flat theme",
+                        part.file()
+                    );
+                    State::Missing
+                }
+            },
+            _ => State::Ready {
+                image: handle.clone(),
+                cell: 0.0,
+                scale: 1.0,
+            },
+        };
+    }
+}
+
+/// Dresses each frame whose part is ready, and only once.
+#[allow(
+    clippy::type_complexity,
+    reason = "a system's query, read where it is written"
+)]
+pub(crate) fn dress_frames(
+    mut commands: Commands,
+    skin: Res<UiSkin>,
+    mut frames: Query<
+        (
+            Entity,
+            &Skin,
+            Option<&mut BackgroundColor>,
+            Option<&mut BorderColor>,
+        ),
+        Without<Dressed>,
+    >,
+) {
+    for (entity, worn, background, border) in &mut frames {
+        let part = match worn {
+            Skin::Dialog => Part::DialogBorder,
+            Skin::Tooltip => Part::TooltipBorder,
+            Skin::Button => Part::ButtonUp,
+            Skin::StatusBar => Part::StatusBar,
+        };
+        let Some(mut image) = skin.image(part) else {
+            continue;
+        };
+        if let Some(mut background) = background {
+            // A bar's colour is what its fill is tinted.
+            if *worn == Skin::StatusBar {
+                image.color = background.0;
+            }
+            background.0 = theme::TRANSPARENT;
+        }
+        if let Some(mut border) = border {
+            *border = BorderColor::all(theme::TRANSPARENT);
+        }
+        commands.entity(entity).insert((image, Dressed));
+    }
+}
+
+/// A dressed button's face for how it stands: the part, and its tint. `None` keeps what it has.
+pub(crate) fn button_face(
+    skin: &UiSkin,
+    interaction: Interaction,
+    disabled: bool,
+    selected: bool,
+    tab: bool,
+) -> Option<ImageNode> {
+    let hovered = interaction == Interaction::Hovered && !disabled;
+    let part = match (tab, disabled, interaction, selected) {
+        (true, _, _, true) => Part::TabActive,
+        (true, _, _, false) => Part::TabInactive,
+        (false, true, _, _) => Part::ButtonDisabled,
+        (false, false, Interaction::Pressed, _) | (false, false, _, true) => Part::ButtonDown,
+        (false, false, _, false) => Part::ButtonUp,
+    };
+    let mut image = skin.image(part)?;
+    image.color = if hovered {
+        theme::SKIN_FACE_HOVER
+    } else {
+        theme::SKIN_FACE
+    };
+    Some(image)
+}
+
+/// Dressed buttons follow their state with a face, as flat ones do with a colour (`style_buttons`).
+#[allow(
+    clippy::type_complexity,
+    reason = "a system's query, read where it is written"
+)]
+pub(crate) fn style_dressed_buttons(
+    skin: Res<UiSkin>,
+    mut buttons: Query<
+        (
+            &Interaction,
+            Has<Disabled>,
+            &UiButton,
+            Has<TabButton>,
+            &mut ImageNode,
+            &mut BackgroundColor,
+        ),
+        (With<Dressed>, With<Skin>),
+    >,
+) {
+    for (interaction, disabled, button, tab, mut image, mut background) in &mut buttons {
+        background.set_if_neq(BackgroundColor(theme::TRANSPARENT));
+        let Some(face) = button_face(&skin, *interaction, disabled, button.selected, tab) else {
+            continue;
+        };
+        if image.image != face.image
+            || image.color != face.color
+            || image.rect != face.rect
+            || image.flip_y != face.flip_y
+        {
+            *image = face;
+        }
+    }
+}
+
+/// An image's pixels as straight sRGB bytes, a row at a time.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Pixels {
+    pub width: u32,
+    pub height: u32,
+    pub rgba: Vec<u8>,
+}
+
+impl Pixels {
+    fn at(&self, x: u32, y: u32) -> [u8; 4] {
+        let at = ((y * self.width + x) * 4) as usize;
+        [
+            self.rgba[at],
+            self.rgba[at + 1],
+            self.rgba[at + 2],
+            self.rgba[at + 3],
+        ]
+    }
+}
+
+/// The strip's pixels, if it is one: eight square cells side by side, in four bytes a pixel.
+fn strip_of(image: &Image) -> Option<Pixels> {
+    let size = image.size();
+    let rgba = image.data.as_ref()?;
+    let four = matches!(
+        image.texture_descriptor.format,
+        TextureFormat::Rgba8UnormSrgb | TextureFormat::Rgba8Unorm
+    );
+    (four && size.y > 0 && size.x == size.y * 8 && rgba.len() == (size.x * size.y * 4) as usize)
+        .then(|| Pixels {
+            width: size.x,
+            height: size.y,
+            rgba: rgba.clone(),
+        })
+}
+
+/// A border strip made into a nine-slice image: corners `edge` square, sides and centre one pixel.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Composed {
+    pub edge: u32,
+    pub pixels: Pixels,
+}
+
+impl Composed {
+    fn into_image(self) -> Image {
+        let size = self.pixels.width;
+        Image::new(
+            Extent3d {
+                width: size,
+                height: size,
+                depth_or_array_layers: 1,
+            },
+            TextureDimension::D2,
+            self.pixels.rgba,
+            TextureFormat::Rgba8UnormSrgb,
+            RenderAssetUsages::RENDER_WORLD,
+        )
+    }
+}
+
+/// Cells of a backdrop strip, in the client's order.
+const LEFT: u32 = 0;
+const RIGHT: u32 = 1;
+const TOP: u32 = 2;
+const BOTTOM: u32 = 3;
+const TOP_LEFT: u32 = 4;
+const TOP_RIGHT: u32 = 5;
+const BOTTOM_LEFT: u32 = 6;
+const BOTTOM_RIGHT: u32 = 7;
+
+/// `strip`'s border around a centre of `fill`, `2 * edge + 1` pixels square, where `edge` is the
+/// strip's height. The client's edges do not change along their length, so a one-pixel side
+/// stretches to any length as the client's tiling would draw it. The fill reaches the frame's outer
+/// edge under the border, which the client insets a little; the border's dark outer rim covers that.
+pub fn compose_backdrop(strip: &Pixels, fill: [u8; 4]) -> Composed {
+    let edge = strip.height;
+    let size = 2 * edge + 1;
+    let mut rgba = Vec::with_capacity((size * size * 4) as usize);
+    for y in 0..size {
+        for x in 0..size {
+            let over = border_pixel(strip, edge, x, y);
+            rgba.extend_from_slice(&over_fill(over, fill, x, y, edge, size));
+        }
+    }
+    Composed {
+        edge,
+        pixels: Pixels {
+            width: size,
+            height: size,
+            rgba,
+        },
+    }
+}
+
+/// The fill shows only inside the border's outer rim: the client's backdrops are inset from it.
+fn over_fill(
+    over: Option<[u8; 4]>,
+    fill: [u8; 4],
+    x: u32,
+    y: u32,
+    edge: u32,
+    size: u32,
+) -> [u8; 4] {
+    let inset = edge / 4;
+    let inside = x >= inset && y >= inset && x < size - inset && y < size - inset;
+    let under = if inside { fill } else { [0, 0, 0, 0] };
+    match over {
+        Some(top) => blend(top, under),
+        None => under,
+    }
+}
+
+/// `top` over `under`, straight alpha.
+fn blend(top: [u8; 4], under: [u8; 4]) -> [u8; 4] {
+    let ta = u32::from(top[3]);
+    let ua = u32::from(under[3]) * (255 - ta) / 255;
+    let alpha = ta + ua;
+    if alpha == 0 {
+        return [0, 0, 0, 0];
+    }
+    let mix = |t: u8, u: u8| ((u32::from(t) * ta + u32::from(u) * ua) / alpha) as u8;
+    [
+        mix(top[0], under[0]),
+        mix(top[1], under[1]),
+        mix(top[2], under[2]),
+        alpha as u8,
+    ]
+}
+
+/// The border's pixel at `(x, y)` of the composed image, or `None` in the centre.
+fn border_pixel(strip: &Pixels, edge: u32, x: u32, y: u32) -> Option<[u8; 4]> {
+    let far = edge + 1;
+    let column = if x < edge {
+        0
+    } else if x < far {
+        1
+    } else {
+        2
+    };
+    let row = if y < edge {
+        0
+    } else if y < far {
+        1
+    } else {
+        2
+    };
+    // Within a corner or edge cell.
+    let cx = if column == 2 {
+        x - far
+    } else {
+        x.min(edge - 1)
+    };
+    let cy = if row == 2 { y - far } else { y.min(edge - 1) };
+    let cell = |index: u32, sx: u32, sy: u32| strip.at(index * edge + sx, sy);
+    match (column, row) {
+        (0, 0) => Some(cell(TOP_LEFT, cx, cy)),
+        (2, 0) => Some(cell(TOP_RIGHT, cx, cy)),
+        (0, 2) => Some(cell(BOTTOM_LEFT, cx, cy)),
+        (2, 2) => Some(cell(BOTTOM_RIGHT, cx, cy)),
+        // The sides are one pixel long: the middle row of their cells.
+        (0, 1) => Some(cell(LEFT, cx, edge / 2)),
+        (2, 1) => Some(cell(RIGHT, cx, edge / 2)),
+        // Stored a quarter turn anticlockwise: the cell's left column is the edge's top row.
+        (1, 0) => Some(cell(TOP, cy, edge / 2)),
+        (1, 2) => Some(cell(BOTTOM, cy, edge / 2)),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A strip whose every cell is its own colour, with an opaque line on the outer side of each edge
+    /// cell, as the client's are drawn: left on the left, right on the right, and top and bottom on
+    /// the left and right of theirs, being turned.
+    fn strip(edge: u32) -> Pixels {
+        let mut rgba = Vec::new();
+        for y in 0..edge {
+            for x in 0..edge * 8 {
+                let (cell, cx) = (x / edge, x % edge);
+                let line = match cell {
+                    LEFT | TOP => cx == 0,
+                    RIGHT | BOTTOM => cx == edge - 1,
+                    _ => false,
+                };
+                let shade = (cell * 30) as u8;
+                rgba.extend_from_slice(&[shade, if line { 255 } else { 0 }, y as u8, 255]);
+            }
+        }
+        Pixels {
+            width: edge * 8,
+            height: edge,
+            rgba,
+        }
+    }
+
+    // The composed image is the strip's cells in their places, the turned ones turned back.
+    #[test]
+    fn a_strip_composes_into_a_nine_slice() {
+        let edge = 4;
+        let composed = compose_backdrop(&strip(edge), [9, 9, 9, 255]);
+        let size = 2 * edge + 1;
+        assert_eq!(composed.edge, edge);
+        assert_eq!(
+            (composed.pixels.width, composed.pixels.height),
+            (size, size)
+        );
+        let at = |x, y| composed.pixels.at(x, y);
+        // Corners, each its own cell.
+        assert_eq!(at(0, 0)[0], (TOP_LEFT * 30) as u8);
+        assert_eq!(at(size - 1, 0)[0], (TOP_RIGHT * 30) as u8);
+        assert_eq!(at(0, size - 1)[0], (BOTTOM_LEFT * 30) as u8);
+        assert_eq!(at(size - 1, size - 1)[0], (BOTTOM_RIGHT * 30) as u8);
+        // Each edge's line is on the frame's outside.
+        assert_eq!(at(0, edge)[..2], [(LEFT * 30) as u8, 255]);
+        assert_eq!(at(size - 1, edge)[..2], [(RIGHT * 30) as u8, 255]);
+        assert_eq!(at(edge, 0)[..2], [(TOP * 30) as u8, 255]);
+        assert_eq!(at(edge, size - 1)[..2], [(BOTTOM * 30) as u8, 255]);
+        assert_eq!(at(edge, 1)[1], 0, "the top's line is one row");
+        // The middle is the fill.
+        assert_eq!(at(edge, edge), [9, 9, 9, 255]);
+    }
+
+    // The fill shows through a see-through border, and not outside its rim.
+    #[test]
+    fn the_fill_sits_under_the_border() {
+        let edge = 8;
+        let mut clear = strip(edge);
+        for alpha in clear.rgba.iter_mut().skip(3).step_by(4) {
+            *alpha = 0;
+        }
+        let composed = compose_backdrop(&clear, [10, 20, 30, 200]);
+        assert_eq!(composed.pixels.at(0, 0), [0, 0, 0, 0]);
+        assert_eq!(composed.pixels.at(edge / 4, edge / 4), [10, 20, 30, 200]);
+        assert_eq!(composed.pixels.at(edge, edge), [10, 20, 30, 200]);
+    }
+
+    #[test]
+    fn opaque_over_anything_is_itself() {
+        assert_eq!(blend([1, 2, 3, 255], [9, 9, 9, 255]), [1, 2, 3, 255]);
+        assert_eq!(blend([1, 2, 3, 0], [9, 9, 9, 255]), [9, 9, 9, 255]);
+        assert_eq!(blend([0, 0, 0, 0], [0, 0, 0, 0]), [0, 0, 0, 0]);
+    }
+
+    // A tab is a tab's face, by whether it is the selected one; a button's by its state.
+    #[test]
+    fn a_dressed_button_shows_how_it_stands() {
+        let mut skin = UiSkin {
+            parts: BTreeMap::new(),
+        };
+        for part in Part::ALL {
+            let image = Handle::<Image>::Uuid(
+                bevy::asset::uuid::Uuid::from_u128(part as u128 + 1),
+                default(),
+            );
+            skin.parts.insert(
+                part,
+                State::Ready {
+                    image,
+                    cell: 0.0,
+                    scale: 1.0,
+                },
+            );
+        }
+        let face = |interaction, disabled, selected, tab| {
+            let node = button_face(&skin, interaction, disabled, selected, tab).expect("ready");
+            Part::ALL
+                .into_iter()
+                .find(|part| skin.image(*part).expect("ready").image == node.image)
+                .expect("a part")
+        };
+        use Interaction::{Hovered, None as Idle, Pressed};
+        assert_eq!(face(Idle, false, false, false), Part::ButtonUp);
+        assert_eq!(face(Hovered, false, false, false), Part::ButtonUp);
+        assert_eq!(face(Pressed, false, false, false), Part::ButtonDown);
+        assert_eq!(face(Idle, true, false, false), Part::ButtonDisabled);
+        assert_eq!(face(Idle, false, true, false), Part::ButtonDown);
+        assert_eq!(face(Idle, false, true, true), Part::TabActive);
+        assert_eq!(face(Hovered, false, false, true), Part::TabInactive);
+        let hovered = button_face(&skin, Hovered, false, false, false).expect("ready");
+        assert_eq!(hovered.color, theme::SKIN_FACE_HOVER);
+        // A part not in yet keeps the face the button has.
+        skin.parts.insert(Part::ButtonDown, State::Missing);
+        assert!(button_face(&skin, Pressed, false, false, false).is_none());
+    }
+}

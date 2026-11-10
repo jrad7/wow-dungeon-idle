@@ -129,6 +129,7 @@ pub(crate) fn spawn_ticker(mut commands: Commands, fonts: Res<UiFonts>, ticker: 
                 ..default()
             },
             BackgroundColor(theme::UNIT_FRAME),
+            crate::ui::Skin::Tooltip,
             Pickable::IGNORE,
         ))
         .with_children(|panel| {

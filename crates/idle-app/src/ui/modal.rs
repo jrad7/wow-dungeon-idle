@@ -80,6 +80,7 @@ pub fn modal(fonts: &UiFonts, spec: ModalSpec) -> impl Bundle {
                     },
                     BackgroundColor(theme::PANEL),
                     BorderColor::all(theme::BORDER),
+                    super::Skin::Dialog,
                 ))
                 .with_children(|dialog| {
                     dialog.spawn(theme::text(

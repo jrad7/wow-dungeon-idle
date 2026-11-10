@@ -123,6 +123,8 @@ pub fn sized_bar(
                     ..default()
                 },
                 BackgroundColor(kind.colour()),
+                // The client's bar texture, in this colour, where there is one.
+                super::Skin::StatusBar,
             ));
             // Empty text still has a line's height, more than a bar's at some scales.
             if let Some(label) = label {

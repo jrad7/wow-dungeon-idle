@@ -252,6 +252,7 @@ fn spawn_report(mut commands: Commands, fonts: Res<UiFonts>) {
             },
             BackgroundColor(theme::PANEL),
             BorderColor::all(theme::BORDER),
+            crate::ui::Skin::Dialog,
         ))
         .id();
     commands.spawn((

@@ -13,6 +13,7 @@ use idle_render::IconRef;
 use super::fonts::UiFonts;
 use super::modal::ModalStack;
 use super::portrait::{PortraitSource, portrait};
+use super::skin::{Dressed, Skin};
 use super::text_field::TextField;
 use super::theme;
 use super::toast::Toast;
@@ -62,10 +63,11 @@ fn frame(colour: Color) -> impl Bundle {
     )
 }
 
-/// A button with a label.
+/// A button with a label. It wears the client's panel button where there is one (`skin.rs`).
 pub fn button(fonts: &UiFonts, label: impl Into<String>) -> impl Bundle {
     (
         frame(theme::BUTTON),
+        Skin::Button,
         children![theme::text(fonts, label, theme::FONT_BODY, theme::TEXT)],
     )
 }
@@ -178,18 +180,22 @@ pub(crate) fn style_buttons(
             &UiButton,
             &mut BackgroundColor,
             Option<&Children>,
+            Has<Dressed>,
         ),
         // A toast is pressed like a button, and keeps its own colour, as does a text field.
         (Without<Toast>, Without<TextField>),
     >,
     mut labels: Query<&mut TextColor>,
 ) {
-    for (interaction, disabled, button, mut background, children) in &mut buttons {
-        background.set_if_neq(BackgroundColor(button_colour(
-            *interaction,
-            disabled,
-            button.selected,
-        )));
+    for (interaction, disabled, button, mut background, children, dressed) in &mut buttons {
+        // A client face shows the state instead (`skin::style_dressed_buttons`).
+        if !dressed {
+            background.set_if_neq(BackgroundColor(button_colour(
+                *interaction,
+                disabled,
+                button.selected,
+            )));
+        }
         let colour = if disabled {
             theme::TEXT_DISABLED
         } else {

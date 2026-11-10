@@ -43,6 +43,20 @@ pub fn client_font(server: &AssetServer) -> Option<Handle<Font>> {
     Some(server.load(CLIENT_FONT))
 }
 
+/// One of the client's UI images on its way, as a sprite (sRGB, clamped, one mip), for the app's
+/// frame textures (spec 10 §3.8, task 5.4.5); `None` when `install` found no client to read. `file` is
+/// the client's path, in either slash. As with the font, a load that fails is the caller's to notice:
+/// the app then keeps its flat theme for that frame. The image is the render world's alone, so its
+/// pixels can be read only in the frame it arrives.
+pub fn client_image(server: &AssetServer, file: &str) -> Option<Handle<Image>> {
+    server.get_source("mpq").ok()?;
+    let file = file.replace('\\', "/");
+    Some(server.load_with_settings(
+        format!("mpq://{file}"),
+        |settings: &mut BlpLoaderSettings| settings.variant = BlpVariant::Sprite,
+    ))
+}
+
 /// An icon's client file, from its stem.
 pub(crate) fn icon_file(stem: &str) -> String {
     format!("Interface/Icons/{stem}.blp")

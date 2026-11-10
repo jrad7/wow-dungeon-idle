@@ -30,7 +30,7 @@ mod probe;
 mod stats;
 
 pub use engine::install;
-pub use images::{PortImage, WenillaImages, client_font};
+pub use images::{PortImage, WenillaImages, client_font, client_image};
 pub use port::WenillaRenderer;
 #[cfg(not(target_arch = "wasm32"))]
 pub use probe::gpu_probe;

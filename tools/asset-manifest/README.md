@@ -38,7 +38,7 @@ plan, `equip_region_candidates`). Its module comment names the engine file behin
 | characters | each race's `race_id` and appearance ranges | both sexes' bodies, and every composite layer, hair and fur sheet each sex's ranges allow |
 | items | each wearable item's display and slot | region textures for both sexes; a helm for every race and sex; shoulders, weapons, shields, a cape's texture |
 | spell visuals | each ability's `visual.spell_visual` | every kit (precast, cast, impact, state, channel) and its beam's texture (task 5.4.4), the missile and the area effect |
-| interface | every `icon` anywhere in the pack | the icons, the class crests and the client's font |
+| interface | every `icon` anywhere in the pack | the icons, the class crests, the client's font, and the frame textures `idle-app` dresses its panels, buttons, tabs, tooltips and bars in (task 5.4.5) |
 
 Every model brings what its load asks for: batch and stage-1 textures, particle and ribbon textures,
 and its emitters' child models. A texture is its first candidate the client has, `.blp` then `.tga`
