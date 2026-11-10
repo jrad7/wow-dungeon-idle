@@ -10,6 +10,9 @@ use std::f32::consts::{PI, TAU};
 use idle_content::ContentDb;
 use idle_content::id::{AbilityId, PackId};
 use idle_content::run::Row;
+use idle_render::arena::{
+    ROW_OFFSET, WIDE_FOV_DEG, across, offset, on_floor, party_places, party_pose, wide_shot,
+};
 use idle_render::{
     AnimationId, ArenaOverride, CameraPose, CastPart, FxHandle, ModelHandle, Pose, Renderer, Socket,
 };
@@ -23,36 +26,6 @@ use super::walk::WalkScene;
 use crate::tables::anim::{self, Hands, Station, Weapons};
 use crate::tables::fx::Visuals;
 
-/// Spec 10's change log, 3.1.2: the enemy's front row this far from the origin, its back row twice as far.
-const ROW_OFFSET: f32 = 3.0;
-/// Between neighbours in an enemy row.
-const ROW_SPACING: f32 = 1.5;
-/// Spec 10 §3.6 (issue #2, `[PRES-044]`): the party's places, `(forward, left)` in yards in the arena's
-/// frame, party side negative. Starting values, for the owner to judge by eye. The tank alone on the
-/// centre line, in front of the enemy front row's middle.
-const TANK_PLACE: (f32, f32) = (-2.0, 0.0);
-/// Melee, in order, beside the enemy front row's ends: the right first, as the old rows' `centre_out`.
-const MELEE_PLACES: [(f32, f32); 4] = [(1.5, -3.75), (1.5, 3.75), (3.5, -4.5), (3.5, 4.5)];
-/// The back stands on an arc of this radius about the origin, behind the tank.
-const ARC_RADIUS: f32 = 7.0;
-/// Spec 10 §3.6 (issue #2 rev 2, `[PRES-044]`): the first healer on the arc's middle, directly behind
-/// the tank, with a clear line to it.
-const HEALER_PLACE: (f32, f32) = (-ARC_RADIUS, 0.0);
-/// Ranged, then a second healer, then melee past four, on the arc's sides at these laterals in order,
-/// none on the centre line (the tank's and the healer's lane).
-const ARC_LATERAL: [f32; 4] = [3.0, -3.0, 4.5, -4.5];
-/// A fifth back unit, when no healer stands in the middle, inside the arc's widest place, with its own
-/// clear line past it.
-const FIFTH_BACK: (f32, f32) = (-1.5, 4.5);
-/// How far either side the party's places reach; an arena clear less wide squeezes them into it
-/// (`[PRES-043]`, `ArenaOverride::clear_left`).
-const FORMATION_HALF_WIDTH: f32 = 4.5;
-/// §3.6's wide shot, from the party's side: back and up from the origin, looking just above it, through
-/// the client's lens (spec 10's change log, 3.2.7).
-const WIDE_BACK: f32 = 16.0;
-const WIDE_UP: f32 = 7.0;
-const WIDE_LOOK_UP: f32 = 1.0;
-const WIDE_FOV_DEG: f32 = 44.1;
 /// §3.5's swirl, there and back.
 pub const SWIRL_SECS: f32 = 0.4;
 /// How long a unit runs before it is taken from view, and how far it would get: about the party's speed.
@@ -990,100 +963,6 @@ fn distance(a: [f32; 3], b: [f32; 3]) -> f32 {
     (x * x + y * y + z * z).sqrt()
 }
 
-/// A point `forward` yards along `yaw` from `origin`, and `left` yards to the left of it.
-fn offset(origin: [f32; 3], yaw: f32, forward: f32, left: f32) -> [f32; 3] {
-    let (sin, cos) = yaw.sin_cos();
-    [
-        origin[0] + forward * cos - left * sin,
-        origin[1] + forward * sin + left * cos,
-        origin[2],
-    ]
-}
-
-/// An arena's 11 places of §3.6's diagram, as [`staging`] fills them for the widest v1 party (a tank, two
-/// melee, a healer and a ranged) against six (three and three in the enemy's rows), squeezed into the
-/// arena's clear width, each on its baked floor, and the wide shot over them: what `--arenas` stands its
-/// models on (`crate::arenas`, task 4.7.2), the party's five first.
-pub fn arena_places(arena: &ArenaOverride) -> (Vec<Pose>, CameraPose) {
-    let (origin, yaw) = (arena.origin, arena.facing);
-    let facing_party = (yaw + PI).rem_euclid(TAU);
-    let stations = [
-        Station::Tank,
-        Station::Melee,
-        Station::Melee,
-        Station::Healer,
-        Station::Ranged,
-    ];
-    let mut poses: Vec<Pose> = party_places(&stations, arena.clear_left)
-        .into_iter()
-        .map(|place| party_pose(origin, yaw, place))
-        .collect();
-    for forward in [ROW_OFFSET, 2.0 * ROW_OFFSET] {
-        for i in 0..3 {
-            poses.push(Pose {
-                pos: offset(origin, yaw, forward, across(i, 3)),
-                yaw: facing_party,
-            });
-        }
-    }
-    on_floor(&mut poses, arena);
-    (poses, wide_shot(origin, yaw))
-}
-
-/// Spec 10 §3.6 (issue #2, `[PRES-044]`): each party member's `(forward, left)` place, by station in the
-/// order given. The first tank takes [`TANK_PLACE`]; a second tanks as melee. Melee take
-/// [`MELEE_PLACES`] in order, and any past them join the back. The first healer takes [`HEALER_PLACE`],
-/// behind the tank; every other healer and ranged, then the melee overflow, take the arc's sides in
-/// order, then [`FIFTH_BACK`]. With the arena clear only `clear` yards either side, every lateral is scaled down into it.
-fn party_places(stations: &[Station], clear: Option<f32>) -> Vec<(f32, f32)> {
-    let mut places = vec![TANK_PLACE; stations.len()];
-    let mut tank_taken = false;
-    let mut healer_taken = false;
-    let mut melee = Vec::new();
-    let mut back = Vec::new();
-    for (i, station) in stations.iter().enumerate() {
-        match station {
-            Station::Tank if !tank_taken => tank_taken = true,
-            Station::Tank | Station::Melee => melee.push(i),
-            Station::Healer if !healer_taken => {
-                healer_taken = true;
-                places[i] = HEALER_PLACE;
-            }
-            Station::Healer | Station::Ranged => back.push(i),
-        }
-    }
-    let overflow = melee.split_off(melee.len().min(MELEE_PLACES.len()));
-    // The melee who did not fit stand behind, after the healer and ranged.
-    back.extend(overflow);
-    for (i, at) in melee.into_iter().enumerate() {
-        places[at] = MELEE_PLACES[i];
-    }
-    for (i, at) in back.into_iter().enumerate() {
-        places[at] = match ARC_LATERAL.get(i) {
-            Some(&left) => (-(ARC_RADIUS * ARC_RADIUS - left * left).sqrt(), left),
-            None => FIFTH_BACK,
-        };
-    }
-    let squeeze = clear.map_or(1.0, |c| (c / FORMATION_HALF_WIDTH).min(1.0));
-    for place in &mut places {
-        place.1 *= squeeze;
-    }
-    places
-}
-
-/// A party place in the world, facing the enemy front row's middle, so the melee beside it turn in.
-fn party_pose(origin: [f32; 3], yaw: f32, (forward, left): (f32, f32)) -> Pose {
-    let pos = offset(origin, yaw, forward, left);
-    let target = offset(origin, yaw, ROW_OFFSET, 0.0);
-    let (dx, dy) = (target[0] - pos[0], target[1] - pos[1]);
-    let facing = if dx.hypot(dy) > 1e-3 {
-        dy.atan2(dx).rem_euclid(TAU)
-    } else {
-        yaw
-    };
-    Pose { pos, yaw: facing }
-}
-
 /// §3.6's diagram: each unit's place, in `cast`'s order. The party goes by station ([`party_places`]),
 /// squeezed into an arena clear `clear` yards either side; an enemy row is centred and runs from the left.
 fn staging(
@@ -1127,31 +1006,6 @@ fn staging(
     poses
 }
 
-/// `[PRES-043]`: each place at the arena's baked floor height, found in the arena's own frame.
-fn on_floor(poses: &mut [Pose], arena: &ArenaOverride) {
-    let (sin, cos) = arena.facing.sin_cos();
-    for pose in poses {
-        let (dx, dy) = (pose.pos[0] - arena.origin[0], pose.pos[1] - arena.origin[1]);
-        let forward = dx * cos + dy * sin;
-        let left = -dx * sin + dy * cos;
-        pose.pos[2] = arena.floor_at(forward, left);
-    }
-}
-
-/// Place `i` of `n` in a centred row, from the left.
-fn across(i: usize, n: usize) -> f32 {
-    ((n as f32 - 1.0) / 2.0 - i as f32) * ROW_SPACING
-}
-
-fn wide_shot(origin: [f32; 3], yaw: f32) -> CameraPose {
-    let [x, y, z] = offset(origin, yaw, -WIDE_BACK, 0.0);
-    CameraPose {
-        pos: [x, y, z + WIDE_UP],
-        look_at: [origin[0], origin[1], origin[2] + WIDE_LOOK_UP],
-        fov_deg: WIDE_FOV_DEG,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use std::path::Path;
@@ -1159,6 +1013,9 @@ mod tests {
 
     use idle_content::common::Rarity;
     use idle_content::run::HeldWeapons;
+    use idle_render::arena::{
+        ARC_LATERAL, ARC_RADIUS, FIFTH_BACK, HEALER_PLACE, MELEE_PLACES, TANK_PLACE, arena_places,
+    };
     use idle_render::{RecordingRenderer, RenderCall, RenderLog, SpellVisualRef, Waypoint};
     use idle_sim::events::{CharacterLook, PartyMemberView, UnitTotals, UnitVisual};
     use idle_sim::snapshot::{CastView, CombatUnitView};

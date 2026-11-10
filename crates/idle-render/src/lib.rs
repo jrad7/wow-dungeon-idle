@@ -17,6 +17,8 @@
 //! (`poll_events`). A stale or unknown handle is ignored rather than a panic
 //! (`[PRES-013]`), and `anchor` then answers the origin.
 
+#[cfg(feature = "path-json")]
+pub mod arena;
 mod path;
 #[cfg(feature = "path-json")]
 mod path_file;

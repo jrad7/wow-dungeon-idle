@@ -23,9 +23,18 @@
 //! saved file, so `path-author` places them again; unchanged segments keep theirs, and a file saved
 //! with no change is the same bytes.
 //!
+//! Arenas (`[PRES-043]`): `,` and `.` step through the file's arenas, putting the character on each
+//! one's origin facing its way; `V` locks the camera to the game's wide shot (`idle_render::arena`) over
+//! the selected arena, or with none selected over an arena where the character stands, with stand-ins
+//! on the fight's eleven places; `R` moves the selected arena to where the character stands and faces,
+//! or with none selected adds one there to the nearest segment with fights; `X` deletes the selected
+//! one. `Shift` with `,` or `.` steps through the bosses only: to a boss's arena, or with none to the
+//! boss's spot, where `R` adds one to that boss's segment. An arena placed or moved here is saved with no floor, for `path-author --from-recorded` to bake.
+//!
 //! Script commands, one a line, `#` for a comment: `wait SECS`, `walk X Y` (walk there through the
 //! same movement as the keys), `drop`, `boss`, `end`, `undo`, `select N`, `goto` (to the selected),
-//! `move`, `insert`, `delete`, `save`, `shot PATH`, `quit`.
+//! `move`, `insert`, `delete`, `next_arena`, `prev_arena`, `next_boss`, `prev_boss`, `view`, `place_arena`, `delete_arena`,
+//! `save`, `shot PATH`, `quit`.
 
 use std::collections::{BTreeSet, VecDeque};
 use std::path::PathBuf;
@@ -40,6 +49,7 @@ use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::time::Real;
 use bevy::window::WindowResolution;
+use idle_render::arena::arena_places;
 use idle_render::{
     AnimationId, ArenaOverride, CameraPose, CharacterVisual, DisplayId, DungeonPath,
     InteriorHandle, InteriorRef, ModelHandle, PathSegment, Pose, RenderEvent, Renderer, Waypoint,
@@ -63,8 +73,14 @@ const CAMERA_BACK: (f32, f32, f32) = (12.0, 3.0, 40.0);
 const CAMERA_PITCH: (f32, f32, f32) = (0.45, -0.3, 1.4);
 const LOOK_UP: f32 = 1.5;
 const FOV_DEG: f32 = 60.0;
-/// A Defias Watchman walks for the party.
+/// A Defias Watchman walks for the party, and stands for it in an arena's preview.
 const WALKER_DISPLAY: u32 = 184;
+/// Bazzalan stands for the enemy in an arena's preview.
+const ENEMY_DISPLAY: u32 = 2007;
+/// An arena's preview: the party's five places, then the enemy's six ([`arena_places`]).
+const PARTY_PLACES: usize = 5;
+/// A stand-in on an arena with no baked floor is dropped onto the floor from this far above its place.
+const STAND_IN_DROP: f32 = 3.0;
 /// Labels within this many yards are drawn.
 const LABEL_YARDS: f32 = 90.0;
 /// A waypoint closer than this to the last is not dropped.
@@ -128,11 +144,15 @@ impl Dungeon {
             .as_array()
             .map(|segs| {
                 segs.iter()
-                    .map(|s| SegmentInfo {
-                        id: s["id"].as_str().unwrap_or("?").to_owned(),
-                        boss: s["node"]
+                    .map(|s| {
+                        let boss = s["node"]
                             .get("boss")
-                            .map(|b| b.as_str().unwrap_or("a boss").to_owned()),
+                            .map(|b| b.as_str().unwrap_or("a boss").to_owned());
+                        SegmentInfo {
+                            id: s["id"].as_str().unwrap_or("?").to_owned(),
+                            fights: boss.is_some() || s["encounters"].as_bool() != Some(false),
+                            boss,
+                        }
                     })
                     .collect()
             })
@@ -145,6 +165,16 @@ struct SegmentInfo {
     id: String,
     /// The boss pack, for a segment that ends at one.
     boss: Option<String>,
+    /// Whether the party fights on it (trash, or a boss at its end): only those take arenas.
+    fights: bool,
+}
+
+/// One of the file's arenas. `hand` once placed or moved here: it is saved whatever happens to its
+/// segment's waypoints, with no floor, for `path-author` to bake.
+#[derive(Clone, Debug)]
+struct Arena {
+    at: ArenaOverride,
+    hand: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -163,7 +193,8 @@ struct Recording {
     segments: Vec<SegmentInfo>,
     /// The loaded file's segments as they were, to tell which ones changed.
     original: Vec<Vec<Point>>,
-    original_arenas: Vec<ArenaOverride>,
+    /// The file's arenas, and any placed here, in the file's order (by segment).
+    arenas: Vec<Arena>,
     /// The loaded file's last waypoint, whose yaw stays while the last segment does.
     original_last: Option<Point>,
 }
@@ -174,6 +205,19 @@ fn heading(from: [f32; 3], to: [f32; 3]) -> f32 {
 
 fn distance(a: [f32; 3], b: [f32; 3]) -> f32 {
     ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
+}
+
+/// How far `p` is from the chord `a`–`b`.
+fn to_chord(p: [f32; 3], a: [f32; 3], b: [f32; 3]) -> f32 {
+    let ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    let ap = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
+    let len2 = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2];
+    let t = if len2 > 0.0 {
+        ((ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / len2).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    distance(p, [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t])
 }
 
 impl Recording {
@@ -188,7 +232,7 @@ impl Recording {
             ends: Vec::new(),
             segments,
             original: Vec::new(),
-            original_arenas: Vec::new(),
+            arenas: Vec::new(),
             original_last: None,
         }
     }
@@ -230,7 +274,14 @@ impl Recording {
             ends,
             segments,
             original,
-            original_arenas: path.arena_overrides.clone(),
+            arenas: path
+                .arena_overrides
+                .iter()
+                .map(|at| Arena {
+                    at: at.clone(),
+                    hand: false,
+                })
+                .collect(),
         })
     }
 
@@ -410,12 +461,135 @@ impl Recording {
             waypoints: out,
             segments,
             arena_overrides: self
-                .original_arenas
+                .arenas
                 .iter()
-                .filter(|a| kept.contains(&a.segment))
-                .cloned()
+                .filter(|a| {
+                    (a.hand && (a.at.segment as usize) < self.ends.len())
+                        || kept.contains(&a.at.segment)
+                })
+                .map(|a| a.at.clone())
                 .collect(),
         }
+    }
+
+    /// The ended segment with fights whose walk passes nearest `pos`: where an arena placed there goes.
+    fn segment_near(&self, pos: [f32; 3]) -> Option<usize> {
+        let mut best: Option<(f32, usize)> = None;
+        for (s, &to) in self.ends.iter().enumerate() {
+            if !self.segments.get(s).is_some_and(|i| i.fights) {
+                continue;
+            }
+            let from = if s == 0 { 0 } else { self.ends[s - 1] };
+            for w in self.points[from..=to].windows(2) {
+                let d = to_chord(pos, w[0].pos, w[1].pos);
+                if best.is_none_or(|(b, _)| d < b) {
+                    best = Some((d, s));
+                }
+            }
+        }
+        best.map(|(_, s)| s)
+    }
+
+    /// Arena `i` stands here facing `facing`: the selected one moved, or with none selected a new one
+    /// on the segment with fights nearest. Either way its floor is left for `path-author` to bake.
+    fn place_arena(
+        &mut self,
+        selected: Option<usize>,
+        target: Option<usize>,
+        pos: [f32; 3],
+        facing: f32,
+    ) -> Result<(usize, String), String> {
+        let facing = facing.rem_euclid(std::f32::consts::TAU);
+        if let Some(i) = selected {
+            let arena = self.arenas.get_mut(i).ok_or("no such arena")?;
+            arena.at.origin = pos;
+            arena.at.facing = facing;
+            arena.at.floor = None;
+            arena.at.clear_left = None;
+            arena.hand = true;
+            return Ok((i, format!("moved {}", self.arena_label(i))));
+        }
+        let s = target
+            .filter(|&s| s < self.ends.len())
+            .or_else(|| self.segment_near(pos))
+            .ok_or("no ended segment with fights to put an arena on")?;
+        let at = self
+            .arenas
+            .iter()
+            .position(|a| a.at.segment as usize > s)
+            .unwrap_or(self.arenas.len());
+        self.arenas.insert(
+            at,
+            Arena {
+                at: ArenaOverride {
+                    segment: s as u32,
+                    origin: pos,
+                    facing,
+                    floor: None,
+                    clear_left: None,
+                },
+                hand: true,
+            },
+        );
+        Ok((at, format!("added {}", self.arena_label(at))))
+    }
+
+    fn delete_arena(&mut self, i: usize) -> Result<String, String> {
+        if i >= self.arenas.len() {
+            return Err("no such arena".to_owned());
+        }
+        let label = self.arena_label(i);
+        let s = self.arenas.remove(i).at.segment;
+        let left = self.arenas.iter().filter(|a| a.at.segment == s).count();
+        Ok(if left == 0 {
+            format!(
+                "deleted {label}; segment {s} has none now, so path-author will pick one again (likely the same spot): R places yours"
+            )
+        } else {
+            format!("deleted {label}; segment {s} keeps {left}")
+        })
+    }
+
+    /// The boss segment after (or before) `from`, wrapping, among those ended: its number, and its first
+    /// arena if it has one.
+    fn step_boss(&self, from: Option<usize>, next: bool) -> Option<(usize, Option<usize>)> {
+        let bosses: Vec<usize> = (0..self.ends.len())
+            .filter(|&s| self.segments.get(s).is_some_and(|i| i.boss.is_some()))
+            .collect();
+        let n = bosses.len();
+        if n == 0 {
+            return None;
+        }
+        let at = from.and_then(|s| bosses.iter().position(|&b| b == s));
+        let k = match (at, next) {
+            (None, true) => 0,
+            (None, false) => n - 1,
+            (Some(k), true) => (k + 1) % n,
+            (Some(k), false) => (k + n - 1) % n,
+        };
+        let s = bosses[k];
+        let arena = self.arenas.iter().position(|a| a.at.segment as usize == s);
+        Some((s, arena))
+    }
+
+    /// What an arena's label says: its place in the file and its segment.
+    fn arena_label(&self, i: usize) -> String {
+        let Some(a) = self.arenas.get(i) else {
+            return format!("arena {i}?");
+        };
+        let s = a.at.segment as usize;
+        let id = self.segments.get(s).map_or("?", |info| info.id.as_str());
+        let boss = self
+            .segments
+            .get(s)
+            .and_then(|info| info.boss.as_deref())
+            .map_or(String::new(), |b| format!(", boss {b}"));
+        format!(
+            "arena {} of {} (segment {s}, {id}{boss}{})",
+            i + 1,
+            self.arenas.len(),
+            if a.hand { ", placed here" } else { "" }
+        )
     }
 
     /// What a waypoint's label says: its number, and the segment it ends.
@@ -441,6 +615,13 @@ enum Command {
     Move,
     Insert,
     Delete,
+    /// `.` (true) or `,`: the next or previous arena, and there.
+    ArenaStep(bool),
+    /// `Shift` with `.` (true) or `,`: the next or previous boss, at its arena or its spot.
+    BossStep(bool),
+    View,
+    ArenaPlace,
+    ArenaDelete,
     Save,
     Shot(PathBuf),
     Quit,
@@ -472,6 +653,13 @@ fn parse_script(text: &str) -> Result<Vec<Command>, String> {
             "move" => Command::Move,
             "insert" => Command::Insert,
             "delete" => Command::Delete,
+            "next_arena" => Command::ArenaStep(true),
+            "prev_arena" => Command::ArenaStep(false),
+            "next_boss" => Command::BossStep(true),
+            "prev_boss" => Command::BossStep(false),
+            "view" => Command::View,
+            "place_arena" => Command::ArenaPlace,
+            "delete_arena" => Command::ArenaDelete,
             "save" => Command::Save,
             "shot" => Command::Shot(PathBuf::from(words.get(1).copied().unwrap_or("shot.png"))),
             "quit" => Command::Quit,
@@ -550,6 +738,15 @@ struct Recorder {
     fly: bool,
     moving: bool,
     selected: Option<usize>,
+    /// The arena selected with `,` and `.`.
+    arena: Option<usize>,
+    /// The segment `R` adds an arena to when none is selected: a boss's, once stepped to with `Shift`;
+    /// else the nearest with fights.
+    target: Option<usize>,
+    /// `V`: the game's wide shot over the arena previewed, instead of the follow camera.
+    view: bool,
+    /// The preview's eleven models, once spawned.
+    stand_ins: Vec<ModelHandle>,
     typed: String,
     message: String,
     dirty: bool,
@@ -570,8 +767,12 @@ struct Progress {
 
 #[derive(Component)]
 struct Hud;
-#[derive(Component)]
-struct Label(usize);
+/// A number over a waypoint, or an arena's over its origin.
+#[derive(Component, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Label {
+    Waypoint(usize),
+    Arena(usize),
+}
 
 fn main() -> AppExit {
     let options = options();
@@ -673,8 +874,13 @@ fn main() -> AppExit {
             fly: false,
             moving: false,
             selected: None,
+            arena: None,
+            target: None,
+            view: false,
+            stand_ins: Vec::new(),
             typed: String::new(),
-            message: "F drop, B boss's spot, N end segment, Ctrl+S save, F1 help".to_owned(),
+            message: "F drop, B boss's spot, N end segment, , . arenas, V game camera, Ctrl+S save, F1 help"
+                .to_owned(),
             dirty: false,
             help: true,
         })
@@ -830,6 +1036,8 @@ fn steer(
         recorder.typed.clear();
     } else if pressed(KeyCode::Escape) {
         recorder.selected = None;
+        recorder.arena = None;
+        recorder.target = None;
         recorder.typed.clear();
     } else if ctrl && pressed(KeyCode::KeyS) {
         command = Some(Command::Save);
@@ -857,6 +1065,19 @@ fn steer(
             (Some(k), false) => k.saturating_sub(1),
         };
         command = Some(Command::Select(k));
+    } else if pressed(KeyCode::Period) || pressed(KeyCode::Comma) {
+        let next = pressed(KeyCode::Period);
+        command = Some(if intent.fast {
+            Command::BossStep(next)
+        } else {
+            Command::ArenaStep(next)
+        });
+    } else if pressed(KeyCode::KeyV) {
+        command = Some(Command::View);
+    } else if pressed(KeyCode::KeyR) {
+        command = Some(Command::ArenaPlace);
+    } else if pressed(KeyCode::KeyX) {
+        command = Some(Command::ArenaDelete);
     } else if pressed(KeyCode::KeyG) {
         recorder.fly = !recorder.fly;
         recorder.message = format!("flying {}", if recorder.fly { "on" } else { "off" });
@@ -1012,6 +1233,81 @@ fn apply(
             recorder.selected = Some(k.min(recorder.recording.points.len() - 1));
             m
         }
+        Command::ArenaStep(next) => {
+            let n = recorder.recording.arenas.len();
+            if n == 0 {
+                return Err("no arenas yet: R places one here".to_owned());
+            }
+            let i = match (recorder.arena, *next) {
+                (None, true) => 0,
+                (None, false) => n - 1,
+                (Some(i), true) => (i + 1) % n,
+                (Some(i), false) => (i + n - 1) % n,
+            };
+            recorder.arena = Some(i);
+            recorder.target = None;
+            let at = &recorder.recording.arenas[i].at;
+            (recorder.pos, recorder.facing) = (at.origin, at.facing);
+            recorder.recording.arena_label(i)
+        }
+        Command::BossStep(next) => {
+            let r = &recorder.recording;
+            let from = recorder
+                .arena
+                .and_then(|i| r.arenas.get(i))
+                .map(|a| a.at.segment as usize)
+                .or(recorder.target);
+            let (s, arena) = r
+                .step_boss(from, *next)
+                .ok_or("no boss segment is ended yet")?;
+            recorder.arena = arena;
+            recorder.target = Some(s);
+            match arena {
+                Some(i) => {
+                    let at = &r.arenas[i].at;
+                    (recorder.pos, recorder.facing) = (at.origin, at.facing);
+                    r.arena_label(i)
+                }
+                None => {
+                    let spot = r.points[r.ends[s]];
+                    let boss = r.segments[s].boss.clone().unwrap_or_default();
+                    (recorder.pos, recorder.facing) = (spot.pos, spot.yaw);
+                    format!(
+                        "segment {s} ({boss}) has no arena: at the boss's spot, R places one where you stand"
+                    )
+                }
+            }
+        }
+        Command::View => {
+            recorder.view = !recorder.view;
+            if recorder.view {
+                "the game's camera: V again to walk".to_owned()
+            } else {
+                "the follow camera".to_owned()
+            }
+        }
+        Command::ArenaPlace => {
+            let (facing, selected) = (recorder.facing, recorder.arena);
+            let target = recorder.target;
+            let (i, m) = recorder
+                .recording
+                .place_arena(selected, target, here, facing)?;
+            recorder.arena = Some(i);
+            m
+        }
+        Command::ArenaDelete => {
+            let i = recorder.arena.ok_or("select an arena first (, or .)")?;
+            let segment = recorder
+                .recording
+                .arenas
+                .get(i)
+                .map(|a| a.at.segment as usize);
+            let m = recorder.recording.delete_arena(i)?;
+            recorder.arena = None;
+            // R next puts a replacement on the same segment.
+            recorder.target = segment;
+            m
+        }
         Command::Save => {
             let path = recorder.recording.to_path();
             if let Some(dir) = recorder.out.parent().filter(|d| !d.as_os_str().is_empty()) {
@@ -1046,6 +1342,8 @@ fn apply(
             | Command::Move
             | Command::Insert
             | Command::Delete
+            | Command::ArenaPlace
+            | Command::ArenaDelete
     ) {
         recorder.dirty = true;
     }
@@ -1126,11 +1424,15 @@ fn walk(
     }
 }
 
-/// The walker and the follow camera where the walk left them.
-fn place(mut recorder: ResMut<Recorder>, mut was_moving: Local<bool>) {
+/// The walker and the follow camera where the walk left them; with `V`, the arena's stand-ins and the
+/// game's wide shot instead.
+fn place(mut recorder: ResMut<Recorder>, collision: WorldCollision, mut was_moving: Local<bool>) {
     let Some(walker) = recorder.walker else {
         return;
     };
+    if preview(&mut recorder, &collision, walker) {
+        return;
+    }
     let (pos, facing, back, pitch, moving) = (
         recorder.pos,
         recorder.facing,
@@ -1139,6 +1441,7 @@ fn place(mut recorder: ResMut<Recorder>, mut was_moving: Local<bool>) {
         recorder.moving,
     );
     let renderer = &mut recorder.renderer;
+    renderer.set_visible(walker, true);
     renderer.set_pose(walker, Pose { pos, yaw: facing }, 0.0);
     if moving != *was_moving {
         let anim = if moving {
@@ -1163,6 +1466,63 @@ fn place(mut recorder: ResMut<Recorder>, mut was_moving: Local<bool>) {
         },
         0.0,
     );
+}
+
+/// With `V` on: the selected arena, or one where the character stands and faces, as a fight stands in it
+/// (the party's five Watchmen, the enemy's six Bazzalans) under the game's wide shot. A stand-in on an
+/// arena with no baked floor drops to the floor the walker would. False with `V` off, the stand-ins
+/// hidden.
+fn preview(
+    recorder: &mut Recorder,
+    collision: &WorldCollision<'_, '_>,
+    walker: ModelHandle,
+) -> bool {
+    let r = recorder;
+    if !r.view {
+        for model in &r.stand_ins {
+            r.renderer.set_visible(*model, false);
+        }
+        return false;
+    }
+    let arena = match r.arena.and_then(|i| r.recording.arenas.get(i)) {
+        Some(a) => a.at.clone(),
+        None => ArenaOverride {
+            segment: 0,
+            origin: r.pos,
+            facing: r.facing,
+            floor: None,
+            clear_left: None,
+        },
+    };
+    let (mut poses, camera) = arena_places(&arena);
+    if arena.floor.is_none() {
+        for pose in &mut poses {
+            let top = wow_to_bevy([pose.pos[0], pose.pos[1], pose.pos[2] + STAND_IN_DROP]);
+            if let Some(hit) = collision.ray_body(top, Dir3::NEG_Y, 2.0 * STAND_IN_DROP) {
+                pose.pos = bevy_to_wow(top - Vec3::Y * hit.distance);
+            }
+        }
+    }
+    if r.stand_ins.is_empty() {
+        for (k, pose) in poses.iter().enumerate() {
+            let display = if k < PARTY_PLACES {
+                WALKER_DISPLAY
+            } else {
+                ENEMY_DISPLAY
+            };
+            let visual = CharacterVisual::creature(DisplayId(display));
+            let model = r.renderer.spawn(&visual, "", *pose);
+            r.renderer.play_animation(model, AnimationId::STAND, true);
+            r.stand_ins.push(model);
+        }
+    }
+    r.renderer.set_visible(walker, false);
+    for (model, pose) in r.stand_ins.iter().zip(&poses) {
+        r.renderer.set_pose(*model, *pose, 0.0);
+        r.renderer.set_visible(*model, true);
+    }
+    r.renderer.set_camera(camera, 0.0);
+    true
 }
 
 /// The HUD's text, and a number over every waypoint near enough to see.
@@ -1191,8 +1551,36 @@ fn draw_hud(
             r.segments.len()
         ),
     };
+    let near = |pos: [f32; 3]| {
+        recorder.target.or_else(|| r.segment_near(pos)).map_or_else(
+            || "no segment yet (end one first)".to_owned(),
+            |s| format!("segment {s} ({})", r.segments[s].id),
+        )
+    };
+    let arena_line = match (recorder.view, recorder.arena) {
+        (true, Some(i)) => format!(
+            "\nGAME CAMERA on {}: R moves it to you, X deletes, V walks",
+            r.arena_label(i)
+        ),
+        (true, None) => format!(
+            "\nGAME CAMERA on an arena here: R adds it to {}, V walks",
+            near(recorder.pos)
+        ),
+        (false, None) if recorder.target.is_some() => format!(
+            "\nno arena selected: R adds one here to {}, V game camera here",
+            near(recorder.pos)
+        ),
+        (false, Some(i)) => format!(
+            "\nselected {}: V game camera, R move it here, X delete, Esc clear",
+            r.arena_label(i)
+        ),
+        (false, None) => format!(
+            "\n{} arenas: , . step through them, V game camera here",
+            r.arenas.len()
+        ),
+    };
     let mut text = format!(
-        "{}  {}\n{segment}\nwaypoints {} (this segment from {}), at [{:.1}, {:.1}, {:.1}] facing {:.0}°{}{}\n{}",
+        "{}  {}\n{segment}{arena_line}\nwaypoints {} (this segment from {}), at [{:.1}, {:.1}, {:.1}] facing {:.0}°{}{}\n{}",
         r.id,
         if recorder.dirty { "unsaved" } else { "saved" },
         r.points.len(),
@@ -1215,7 +1603,8 @@ fn draw_hud(
         text.push_str(
             "\nWASD walk, Q/E strafe, Shift fast, right mouse look, wheel zoom, G fly (PgUp/PgDn)\
              \nF drop waypoint, B boss's spot (ends segment), N end segment, Backspace undo, Ctrl+S save\
-             \nnumber+Enter or [ ] select, T go to it, M move it here, I insert after it, Del delete, Esc clear; F1 hides this",
+             \nnumber+Enter or [ ] select, T go to it, M move it here, I insert after it, Del delete, Esc clear\
+             \n, . step through arenas (Shift: bosses only), V the game's camera, R arena here (moves the selected one), X delete arena; F1 hides this",
         );
     }
     if let Ok(mut hud) = hud.single_mut() {
@@ -1227,41 +1616,63 @@ fn draw_hud(
     };
     let mut shown = BTreeSet::new();
     let mut spare: Vec<Entity> = Vec::new();
+    let selected = Color::srgb(1.0, 0.9, 0.2);
     for (entity, label, mut node, mut text, mut color) in &mut labels {
-        let k = label.0;
-        let Some(point) = r.points.get(k) else {
-            spare.push(entity);
-            continue;
-        };
-        let place = wow_to_bevy([point.pos[0], point.pos[1], point.pos[2] + 1.0]);
-        let near = distance(point.pos, recorder.pos) <= LABEL_YARDS;
-        match camera.world_to_viewport(at, place) {
-            Ok(screen) if near => {
-                node.display = Display::Flex;
-                node.left = Val::Px(screen.x);
-                node.top = Val::Px(screen.y);
-                **text = r.label(k);
-                color.0 = if recorder.selected == Some(k) {
-                    Color::srgb(1.0, 0.9, 0.2)
+        let (spot, words, tint) = match *label {
+            Label::Waypoint(k) => {
+                let Some(point) = r.points.get(k) else {
+                    spare.push(entity);
+                    continue;
+                };
+                let tint = if recorder.selected == Some(k) {
+                    selected
                 } else if r.ends.contains(&k) {
                     Color::srgb(0.4, 1.0, 0.4)
                 } else {
                     Color::WHITE
                 };
+                (point.pos, r.label(k), tint)
+            }
+            Label::Arena(i) => {
+                let Some(a) = r.arenas.get(i) else {
+                    spare.push(entity);
+                    continue;
+                };
+                let tint = if recorder.arena == Some(i) {
+                    selected
+                } else {
+                    Color::srgb(1.0, 0.55, 0.2)
+                };
+                let words = format!("arena {} | seg {}", i + 1, a.at.segment);
+                (a.at.origin, words, tint)
+            }
+        };
+        let place = wow_to_bevy([spot[0], spot[1], spot[2] + 1.0]);
+        let near = !recorder.view && distance(spot, recorder.pos) <= LABEL_YARDS;
+        match camera.world_to_viewport(at, place) {
+            Ok(screen) if near => {
+                node.display = Display::Flex;
+                node.left = Val::Px(screen.x);
+                node.top = Val::Px(screen.y);
+                **text = words;
+                color.0 = tint;
             }
             _ => node.display = Display::None,
         }
-        shown.insert(k);
+        shown.insert(*label);
     }
     for entity in spare {
         commands.entity(entity).despawn();
     }
     let font = idle_render_wenilla::client_font(&server).unwrap_or_default();
-    for k in 0..r.points.len() {
-        if !shown.contains(&k) {
+    let wanted = (0..r.points.len())
+        .map(Label::Waypoint)
+        .chain((0..r.arenas.len()).map(Label::Arena));
+    for label in wanted {
+        if !shown.contains(&label) {
             commands.spawn((
-                Label(k),
-                Text::new(r.label(k)),
+                label,
+                Text::new(""),
                 TextFont {
                     font: font.clone(),
                     font_size: 14.0,
@@ -1416,6 +1827,91 @@ mod tests {
         }
     }
 
+    // [PRES-043] Arenas by hand: a moved one keeps its place in the file with no floor (for path-author
+    // to bake); a new one goes to the nearest segment with fights, or the boss segment stepped to, in
+    // segment order; a deleted one is gone; a hand arena survives its segment's waypoints changing; the
+    // app's reader takes the file.
+    #[test]
+    fn arenas_move_add_and_delete() {
+        let (d, game) = rfc();
+        let mut r = Recording::load(&game, d.segments()).unwrap();
+        let n = game.arena_overrides.len();
+        assert!(n > 2);
+        let a0 = game.arena_overrides[0].clone();
+        let here = [a0.origin[0] + 1.0, a0.origin[1], a0.origin[2]];
+        let (i, m) = r.place_arena(Some(0), None, here, 1.0).unwrap();
+        assert_eq!(i, 0);
+        assert!(m.starts_with("moved arena 1"), "{m}");
+        let out = r.to_path();
+        assert_eq!(out.arena_overrides.len(), n);
+        assert_eq!(out.arena_overrides[0].origin, here);
+        assert!(out.arena_overrides[0].floor.is_none());
+        assert_eq!(out.arena_overrides[1], game.arena_overrides[1]);
+
+        r.delete_arena(1).unwrap();
+        assert_eq!(r.to_path().arena_overrides.len(), n - 1);
+
+        // Waypoint 1 stands in the entrance, which has no fights: a new arena goes elsewhere.
+        assert!(!r.segments[0].fights);
+        let at = r.points[1].pos;
+        assert_ne!(r.segment_near(at), Some(0));
+        let (i, _) = r.place_arena(None, None, at, 0.0).unwrap();
+        let s = r.arenas[i].at.segment;
+        assert_eq!(Some(s as usize), r.segment_near(at));
+
+        let boss = (0..r.segments.len())
+            .rev()
+            .find(|&s| r.segments[s].boss.is_some())
+            .unwrap();
+        let (i, _) = r.place_arena(None, Some(boss), at, 0.0).unwrap();
+        assert_eq!(r.arenas[i].at.segment as usize, boss);
+
+        let out = r.to_path();
+        assert_eq!(out.arena_overrides.len(), n + 1);
+        let order: Vec<u32> = out.arena_overrides.iter().map(|a| a.segment).collect();
+        assert!(order.windows(2).all(|w| w[0] <= w[1]), "{order:?}");
+
+        // Moving a waypoint in segment 0 drops the file's arenas there, never a hand-placed one.
+        r.arenas[0].at.segment = 0;
+        let p = r.points[1].pos;
+        r.move_to(1, [p[0] + 2.0, p[1], p[2]]).unwrap();
+        let out = r.to_path();
+        assert_eq!(out.arena_overrides[0].segment, 0);
+        let again = DungeonPath::parse(&out.to_json()).unwrap();
+        assert_eq!(again.arena_overrides.len(), out.arena_overrides.len());
+        assert!(r.delete_arena(99).is_err());
+    }
+
+    // [PRES-043] Stepping through the bosses: every ended boss segment in turn, wrapping both ways, with
+    // its arena when it has one.
+    #[test]
+    fn boss_steps_wrap_and_find_their_arenas() {
+        let (d, game) = rfc();
+        let mut r = Recording::load(&game, d.segments()).unwrap();
+        let bosses: Vec<usize> = (0..r.segments.len())
+            .filter(|&s| r.segments[s].boss.is_some())
+            .collect();
+        let mut seen = Vec::new();
+        let mut at = None;
+        for _ in 0..bosses.len() {
+            let (s, arena) = r.step_boss(at, true).unwrap();
+            if let Some(i) = arena {
+                assert_eq!(r.arenas[i].at.segment as usize, s);
+            }
+            seen.push(s);
+            at = Some(s);
+        }
+        assert_eq!(seen, bosses);
+        assert_eq!(r.step_boss(at, true).unwrap().0, bosses[0]);
+        assert_eq!(r.step_boss(None, false).unwrap().0, *bosses.last().unwrap());
+        // A boss with its arena deleted steps to no arena.
+        let s = bosses[0];
+        while let Some(i) = r.arenas.iter().position(|a| a.at.segment as usize == s) {
+            r.delete_arena(i).unwrap();
+        }
+        assert_eq!(r.step_boss(None, true).unwrap(), (s, None));
+    }
+
     // Script lines parse, and a wrong one is named by its line.
     #[test]
     fn a_script_parses() {
@@ -1424,6 +1920,18 @@ mod tests {
         assert_eq!(commands[1], Command::Walk(-10.5, 20.0));
         assert_eq!(commands[3], Command::Select(3));
         assert_eq!(commands.len(), 7);
+        let arenas =
+            parse_script("next_arena\nprev_boss\nview\nplace_arena\ndelete_arena\n").unwrap();
+        assert_eq!(
+            arenas,
+            vec![
+                Command::ArenaStep(true),
+                Command::BossStep(false),
+                Command::View,
+                Command::ArenaPlace,
+                Command::ArenaDelete
+            ]
+        );
         let err = parse_script("drop\nfly 3\n").unwrap_err();
         assert!(err.contains("line 2"), "{err}");
         assert!(parse_script("walk 1\n").is_err());

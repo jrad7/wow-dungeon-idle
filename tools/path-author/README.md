@@ -118,6 +118,13 @@ game's format, through the same writer as this tool (`idle-render`'s `DungeonPat
    `[` and `]`), then `T` to go there, `M` to move it to where you stand, `I` to insert one after it here,
    `Delete` to remove it. A segment you change loses its arenas in the saved file, so this tool places
    them again; the others keep theirs, and a file saved with no change is the same bytes.
+   Arenas alone (to keep a walk and its bosses and move only the fights, start with `--edit game`):
+   `,` and `.` step through the file's arenas and `Shift` with them through the bosses only (a boss
+   with no arena puts you at its spot); `V` locks the camera to the game's wide shot with stand-ins on
+   the fight's places (`idle_render::arena`), over the selected arena or, with none, one where you
+   stand; `R` moves the selected arena to where you stand and face, or with none adds one to the
+   nearest segment with fights (or the boss stepped to); `X` deletes it. A placed or moved arena is
+   saved with no floor, and the bake below measures it, refusing a spot with no clear rows.
 4. `Ctrl+S` saves to `target/recorded/<dungeon>.json` (`--out` elsewhere). Save often; a partial walk
    loads again with `--edit recorded`.
 5. `just path-author-recorded ragefire_chasm` bakes it into `content/base/dungeons/<d>/path.json` and

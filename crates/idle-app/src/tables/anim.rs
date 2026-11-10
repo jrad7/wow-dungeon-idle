@@ -127,14 +127,8 @@ pub fn of_ability<'a>(content: &'a ContentDb, ability: &str) -> Option<(&'a str,
     Some((def.visual.anim.as_deref()?, def.school))
 }
 
-/// Where a party member stands (spec 10 §3.6).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub enum Station {
-    Tank,
-    Melee,
-    Healer,
-    Ranged,
-}
+/// Where a party member stands (spec 10 §3.6): `idle-render`'s, beside the places it gives each.
+pub use idle_render::arena::Station;
 
 /// A spec's place, from its data: a `Dps` is melee if its kit swings anything. A spec content does not
 /// know cannot come from the sim, and stands in front.

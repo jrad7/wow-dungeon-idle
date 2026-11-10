@@ -1,6 +1,6 @@
 //! `--arenas DUNGEON --shot DIR` (task 4.7.2): no game, a tour of one dungeon's arenas instead. The interior
 //! loads; at each arena of its `path.json` eleven models stand on §3.6's places at their baked floor heights,
-//! as a fight stands them ([`crate::scene::combat::arena_places`]); the camera takes the fight's wide shot,
+//! as a fight stands them ([`idle_render::arena::arena_places`]); the camera takes the fight's wide shot,
 //! and the window is saved as `DIR/<dungeon>-NN-<segment>.png`. It exits when the last is saved, with an
 //! error if any asset failed. `DUNGEON` is a folder under `dungeons/`, such as `deadmines`.
 //!
@@ -20,7 +20,7 @@ use idle_render::{
 };
 
 use crate::render::ActiveRenderer;
-use crate::scene::combat::arena_places;
+use idle_render::arena::arena_places;
 
 /// From posing the models to the shot: long enough for models to load and settle into their stand.
 const SETTLE_SECS: f32 = 4.0;
