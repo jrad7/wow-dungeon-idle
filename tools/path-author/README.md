@@ -19,6 +19,7 @@ just path-author [out]        # writes <out>/<dungeon>/path.json, default conten
                               # and tools/path-author/reports/<dungeon>.md
 just path-author-check [out]  # writes nothing; fails if a file would change, byte for byte
 just path-author-orders       # writes nothing; each dungeon's boss-order survey (spec 13 Q3)
+just path-author-recorded D   # bakes target/recorded/D.json, a recorded walk ("Recording a path")
 ```
 
 The game's files are `content/base/dungeons/<d>/path.json`: `just path-author content/base/dungeons`
@@ -91,6 +92,42 @@ prints the plan's own order, its rank and the eight shortest. Results are quoted
 | `bosses` | boss segment id → a stand-in for a spawn the export has not got |
 | `links` | `[[from], [to]]` pairs walked both ways |
 | `notes` | where those came from |
+| `recorded` | `true` once the game's `path.json` is a recorded walk: a run re-bakes that file (`--from-recorded`) instead of walking the grid, so the owner's waypoints stay |
+
+## Recording a path (`--from-recorded`, task 5.5.1)
+
+ADR-0048 D9: where a generated walk is not the route you want, walk it yourself. The recorder is
+`idle-render-wenilla`'s `record` example on the Windows build (the GPU); it writes `path.json` in the
+game's format, through the same writer as this tool (`idle-render`'s `DungeonPath::to_json`), and
+`--from-recorded` bakes over it what a generated walk gets: arenas, their floors, the report and
+`length_ticks`. One format and one `--check` serve both routes.
+
+1. `just record-win --dungeon rfc` starts a new walk at the entrance (`wc`, `deadmines` likewise). To
+   start from the game's walk instead and change only some of it: `--edit game`; to carry on from your
+   last save: `--edit recorded`.
+2. Walk with `WASD` (`Shift` runs, the right mouse button looks, the wheel zooms, `G` flies if the floor
+   is wrong). The top-left says which `dungeon.json` segment you are on and whether it ends at a boss.
+   `F` drops a waypoint where you stand, `N` ends the segment at the last waypoint, and on a boss's
+   segment walk to where the boss stands and press `B`, which drops the waypoint there and ends the
+   segment (the fight's arena is placed just short of it, facing it). `Backspace` undoes the last.
+3. To change a walk by waypoint number, as you would comment on one: type the number and `Enter` (or
+   `[` and `]`), then `T` to go there, `M` to move it to where you stand, `I` to insert one after it here,
+   `Delete` to remove it. A segment you change loses its arenas in the saved file, so this tool places
+   them again; the others keep theirs, and a file saved with no change is the same bytes.
+4. `Ctrl+S` saves to `target/recorded/<dungeon>.json` (`--out` elsewhere). Save often; a partial walk
+   loads again with `--edit recorded`.
+5. `just path-author-recorded ragefire_chasm` bakes it into `content/base/dungeons/<d>/path.json` and
+   the report. Read the report: the segment table's `length_ticks at speed` column, `kept` arenas,
+   any segment with fights and no arena, and **recorded waypoints off the floor**.
+6. Set `"recorded": true` for that dungeon in `dungeons.json`, so `just path-author` and `just
+   path-author-check` keep your walk (they re-bake it rather than generate a new one), and copy the
+   report's `length_ticks at speed` into `dungeon.json` as for a generated walk (task 5.5.2 does the rest:
+   arenas, goldens, the balance reports).
+
+`--from-recorded` keeps every waypoint and yaw as recorded and each arena the file has (baking a
+floor for one that has none). A boss segment's last waypoint is the boss's spot. It refuses a file
+whose segments do not match `dungeon.json` (one span a segment, each starting where the last ended),
+naming the segment.
 
 ## The report
 

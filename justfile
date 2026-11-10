@@ -55,6 +55,7 @@ check-wenilla:
     cargo test -p idle-render-wenilla -p benilla-units -p asset-manifest -p path-author
     cargo test -p idle-app --features renderer-wenilla
     cargo test -p idle-render-wenilla --example probe
+    cargo test -p idle-render-wenilla --example record
     cargo clippy --target {{wasm_target}} -p idle-app --features webgpu -- -D warnings
     cargo clippy --target {{wasm_target}} -p idle-app --features renderer-wenilla,webgpu -- -D warnings
 
@@ -258,6 +259,28 @@ probe *args:
 probe-win *args:
     PATH="$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH" cargo xwin build --target x86_64-pc-windows-msvc --profile wenilla -p idle-render-wenilla --example probe
     IDLE_DATA="${IDLE_DATA:-{{client_data}}}" WSLENV="IDLE_DATA/p:$WSLENV" target/x86_64-pc-windows-msvc/wenilla/examples/probe.exe "$@"
+
+# The walk-and-record tool (task 5.5.1, ADR-0048 D9): walk a character through one dungeon's interior
+# and save `path.json` in the game's format to target/recorded/<folder>.json, for `just path-author`'s
+# `--from-recorded` to bake. Keys, flags and the owner's steps: tools/path-author/README.md, "Recording a
+# path", and crates/idle-render-wenilla/examples/record.rs. `record` is the Linux side (llvmpipe);
+# `record-win` the Windows build, the real GPU. A path in `--edit`, `--out`, `--script` or `--shot` must
+# be a Windows one there (`wslpath -w`); `--edit game` and `--edit recorded` need none.
+record *args:
+    mkdir -p target/recorded
+    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" RECORD_DIR="$(realpath target/recorded)" XDG_RUNTIME_DIR="$({{xdg_runtime}})" cargo run --profile wenilla -p idle-render-wenilla --example record -- {{args}}
+
+[positional-arguments]
+record-win *args:
+    PATH="$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH" cargo xwin build --target x86_64-pc-windows-msvc --profile wenilla -p idle-render-wenilla --example record
+    mkdir -p target/recorded
+    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" RECORD_DIR="$(realpath target/recorded)" WSLENV="IDLE_DATA/p:RECORD_DIR/p:$WSLENV" target/x86_64-pc-windows-msvc/wenilla/examples/record.exe "$@"
+
+# Bake a recording (task 5.5.1): `just path-author-recorded ragefire_chasm` reads target/recorded/<d>.json
+# and writes the game's path.json and the report, as `just path-author` does for a generated walk; then
+# set `"recorded": true` for the dungeon in tools/path-author/dungeons.json so later runs keep it.
+path-author-recorded dungeon file="" out="content/base/dungeons":
+    cargo run -q --release -p path-author -- --data "${IDLE_DATA:-{{client_data}}}" --content content/base --out {{out}} --reports tools/path-author/reports --dungeon {{dungeon}} --from-recorded "{{ if file == "" { "target/recorded/" + dungeon + ".json" } else { file } }}"
 
 owner-checks:
     cargo test --workspace -- --ignored --list 2>/dev/null | grep -i owner || echo "no owner-only tests"

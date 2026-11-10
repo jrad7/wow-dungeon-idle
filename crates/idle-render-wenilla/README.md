@@ -23,7 +23,12 @@ camera, and returns a `WenillaRenderer`. `data` is the client's `Data` folder; o
 stand-in enemy, and the rows its flags ask for, every race and gender (`--grid`), plate, missiles,
 auras, icons and crests (`--probe`), or held items on bodies and creatures (`--gear`), each reporting
 how many failed; `--check SECS` is its fault gate. Phase 3's scene, which these flags were first
-written into, went in task 4.9.1.
+written into, went in task 4.9.1. `just record` and `just record-win` run `examples/record.rs`, the
+walk-and-record tool (task 5.5.1, ADR-0048 D9): a character walked over the engine's floor
+(`benilla_world::collision::WorldCollision`'s rays) through one dungeon, keys to drop waypoints, mark
+a boss's spot, end segments and edit by number, saved in `path.json`'s format through
+`DungeonPath::to_json` for `path-author --from-recorded`; `--script` plays the same commands for a
+check run. The owner's steps are in `tools/path-author/README.md`, "Recording a path".
 
 The `webgpu` feature is the browser's backend, which `idle-app`'s own `webgpu` feature turns on
 (`just web-build`, `just web`). On wasm `install` ignores `data`, since the engine fetches
