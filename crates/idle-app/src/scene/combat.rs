@@ -23,10 +23,26 @@ use super::walk::WalkScene;
 use crate::tables::anim::{self, Hands, Station, Weapons};
 use crate::tables::fx::Visuals;
 
-/// Spec 10's change log, 3.1.2: front rows this far from the origin, back rows twice as far.
+/// Spec 10's change log, 3.1.2: the enemy's front row this far from the origin, its back row twice as far.
 const ROW_OFFSET: f32 = 3.0;
-/// Between neighbours in a row.
+/// Between neighbours in an enemy row.
 const ROW_SPACING: f32 = 1.5;
+/// Spec 10 §3.6 (issue #2, `[PRES-044]`): the party's places, `(forward, left)` in yards in the arena's
+/// frame, party side negative. Starting values, for the owner to judge by eye. The tank alone on the
+/// centre line, in front of the enemy front row's middle.
+const TANK_PLACE: (f32, f32) = (-2.0, 0.0);
+/// Melee, in order, beside the enemy front row's ends: the right first, as the old rows' `centre_out`.
+const MELEE_PLACES: [(f32, f32); 4] = [(1.5, -3.75), (1.5, 3.75), (3.5, -4.5), (3.5, 4.5)];
+/// Healer, then ranged, on an arc of this radius about the origin behind the tank, at these laterals in
+/// order, none on the centre line (the tank's lane).
+const ARC_RADIUS: f32 = 7.0;
+const ARC_LATERAL: [f32; 4] = [2.5, -2.5, 4.5, -4.5];
+/// A fifth back unit (a party with no tank and no melee), inside the arc's widest place, with its own
+/// clear line past it.
+const FIFTH_BACK: (f32, f32) = (-1.5, 4.5);
+/// How far either side the party's places reach; an arena clear less wide squeezes them into it
+/// (`[PRES-043]`, `ArenaOverride::clear_left`).
+const FORMATION_HALF_WIDTH: f32 = 4.5;
 /// §3.6's wide shot, from the party's side: back and up from the origin, looking just above it, through
 /// the client's lens (spec 10's change log, 3.2.7).
 const WIDE_BACK: f32 = 16.0;
@@ -542,7 +558,8 @@ impl FightScene {
         walk.suspend();
 
         let (origin, yaw, arena) = self.arena_for(walk);
-        let mut poses = staging(origin, yaw, cast, content);
+        let clear = arena.and_then(|a| a.clear_left);
+        let mut poses = staging(origin, yaw, clear, cast, content);
         if let Some(arena) = arena {
             on_floor(&mut poses, arena);
         }
@@ -979,39 +996,90 @@ fn offset(origin: [f32; 3], yaw: f32, forward: f32, left: f32) -> [f32; 3] {
     ]
 }
 
-/// An arena's 11 places of §3.6's diagram, as [`staging`] fills them for a full party against six (two and
-/// three in the party's rows, three and three in the enemy's), each on its baked floor, and the wide shot
-/// over them: what `--arenas` stands its models on (`crate::arenas`, task 4.7.2).
+/// An arena's 11 places of §3.6's diagram, as [`staging`] fills them for the widest v1 party (a tank, two
+/// melee, a healer and a ranged) against six (three and three in the enemy's rows), squeezed into the
+/// arena's clear width, each on its baked floor, and the wide shot over them: what `--arenas` stands its
+/// models on (`crate::arenas`, task 4.7.2), the party's five first.
 pub fn arena_places(arena: &ArenaOverride) -> (Vec<Pose>, CameraPose) {
     let (origin, yaw) = (arena.origin, arena.facing);
     let facing_party = (yaw + PI).rem_euclid(TAU);
-    let mut poses = Vec::new();
-    let mut row = |forward: f32, n: usize, centred_out: bool, facing: f32| {
-        for i in 0..n {
-            let left = if centred_out {
-                centre_out(i)
-            } else {
-                across(i, n)
-            };
+    let stations = [
+        Station::Tank,
+        Station::Melee,
+        Station::Melee,
+        Station::Healer,
+        Station::Ranged,
+    ];
+    let mut poses: Vec<Pose> = party_places(&stations, arena.clear_left)
+        .into_iter()
+        .map(|place| party_pose(origin, yaw, place))
+        .collect();
+    for forward in [ROW_OFFSET, 2.0 * ROW_OFFSET] {
+        for i in 0..3 {
             poses.push(Pose {
-                pos: offset(origin, yaw, forward, left),
-                yaw: facing,
+                pos: offset(origin, yaw, forward, across(i, 3)),
+                yaw: facing_party,
             });
         }
-    };
-    row(-ROW_OFFSET, 2, true, yaw);
-    row(-2.0 * ROW_OFFSET, 3, false, yaw);
-    row(ROW_OFFSET, 3, false, facing_party);
-    row(2.0 * ROW_OFFSET, 3, false, facing_party);
+    }
     on_floor(&mut poses, arena);
     (poses, wide_shot(origin, yaw))
 }
 
-/// §3.6's diagram: each unit's place, in `cast`'s order. Party rows go by role, the tank in the middle of
-/// the front; a row is otherwise centred and runs from the left.
+/// Spec 10 §3.6 (issue #2, `[PRES-044]`): each party member's `(forward, left)` place, by station in the
+/// order given. The first tank takes [`TANK_PLACE`]; a second tanks as melee. Melee take
+/// [`MELEE_PLACES`] in order, and any past them join the back. Healers and ranged take the arc in order.
+/// With the arena clear only `clear` yards either side, every lateral is scaled down into it.
+fn party_places(stations: &[Station], clear: Option<f32>) -> Vec<(f32, f32)> {
+    let mut places = vec![TANK_PLACE; stations.len()];
+    let mut tank_taken = false;
+    let mut melee = Vec::new();
+    let mut back = Vec::new();
+    for (i, station) in stations.iter().enumerate() {
+        match station {
+            Station::Tank if !tank_taken => tank_taken = true,
+            Station::Tank | Station::Melee => melee.push(i),
+            Station::Healer | Station::Ranged => back.push(i),
+        }
+    }
+    let overflow = melee.split_off(melee.len().min(MELEE_PLACES.len()));
+    // The melee who did not fit stand behind, after the healer and ranged.
+    back.extend(overflow);
+    for (i, at) in melee.into_iter().enumerate() {
+        places[at] = MELEE_PLACES[i];
+    }
+    for (i, at) in back.into_iter().enumerate() {
+        places[at] = match ARC_LATERAL.get(i) {
+            Some(&left) => (-(ARC_RADIUS * ARC_RADIUS - left * left).sqrt(), left),
+            None => FIFTH_BACK,
+        };
+    }
+    let squeeze = clear.map_or(1.0, |c| (c / FORMATION_HALF_WIDTH).min(1.0));
+    for place in &mut places {
+        place.1 *= squeeze;
+    }
+    places
+}
+
+/// A party place in the world, facing the enemy front row's middle, so the melee beside it turn in.
+fn party_pose(origin: [f32; 3], yaw: f32, (forward, left): (f32, f32)) -> Pose {
+    let pos = offset(origin, yaw, forward, left);
+    let target = offset(origin, yaw, ROW_OFFSET, 0.0);
+    let (dx, dy) = (target[0] - pos[0], target[1] - pos[1]);
+    let facing = if dx.hypot(dy) > 1e-3 {
+        dy.atan2(dx).rem_euclid(TAU)
+    } else {
+        yaw
+    };
+    Pose { pos, yaw: facing }
+}
+
+/// §3.6's diagram: each unit's place, in `cast`'s order. The party goes by station ([`party_places`]),
+/// squeezed into an arena clear `clear` yards either side; an enemy row is centred and runs from the left.
 fn staging(
     origin: [f32; 3],
     yaw: f32,
+    clear: Option<f32>,
     cast: &[(&UnitSpawn, UnitStatus)],
     content: &ContentDb,
 ) -> Vec<Pose> {
@@ -1028,9 +1096,10 @@ fn staging(
         }
     }
     party.sort_unstable();
-    let (front, back): (Vec<_>, Vec<_>) = party
-        .into_iter()
-        .partition(|(station, _)| matches!(station, Station::Tank | Station::Melee));
+    let stations: Vec<Station> = party.iter().map(|(station, _)| *station).collect();
+    for ((_, at), place) in party.iter().zip(party_places(&stations, clear)) {
+        poses[*at] = party_pose(origin, yaw, place);
+    }
 
     let mut place = |at: usize, forward: f32, left: f32, facing: f32| {
         poses[at] = Pose {
@@ -1038,12 +1107,6 @@ fn staging(
             yaw: facing,
         };
     };
-    for (i, (_, at)) in front.iter().enumerate() {
-        place(*at, -ROW_OFFSET, centre_out(i), yaw);
-    }
-    for (i, (_, at)) in back.iter().enumerate() {
-        place(*at, -2.0 * ROW_OFFSET, across(i, back.len()), yaw);
-    }
     for (i, at) in enemy_front.iter().enumerate() {
         place(*at, ROW_OFFSET, across(i, enemy_front.len()), facing_party);
     }
@@ -1063,12 +1126,6 @@ fn on_floor(poses: &mut [Pose], arena: &ArenaOverride) {
         let left = -dx * sin + dy * cos;
         pose.pos[2] = arena.floor_at(forward, left);
     }
-}
-
-/// The middle first, then the right and the left by turns.
-fn centre_out(i: usize) -> f32 {
-    let step = i.div_ceil(2) as f32 * ROW_SPACING;
-    if i.is_multiple_of(2) { step } else { -step }
 }
 
 /// Place `i` of `n` in a centred row, from the left.
@@ -1359,28 +1416,209 @@ mod tests {
         assert!(off < 1e-4, "{actual:?} is not {wanted:?}");
     }
 
-    // Spec 10 §3.6's diagram on a party walking north at y = 0, so left is +y: the tank in the middle of
-    // the front with melee beside it, healer and ranged behind, the enemy's rows ahead, each side facing the
-    // other. The party's order in the view is not its order on the floor.
+    // [PRES-044] [PRES-043] Spec 10 §3.6's diagram (issue #2) on a party walking north at y = 0, so left
+    // is +y: the tank alone on the centre line, the melee beside the enemy front row, healer and ranged
+    // on the arc behind, the enemy's rows ahead, each side facing the other. The party's order in the
+    // view is not its order on the floor.
     #[test]
     fn units_stand_in_the_specs_rows() {
         let mut f = fixture(Vec::new());
         f.in_fight(4);
         let z = 5.0;
-        near(f.pose(2).pos, [97.0, 0.0, z]); // the tank, front centre
-        near(f.pose(4).pos, [97.0, -1.5, z]); // the rogue, front
-        near(f.pose(0).pos, [94.0, 1.5, z]); // the healer, back
-        near(f.pose(1).pos, [94.0, 0.0, z]); // the hunter, back
-        near(f.pose(3).pos, [94.0, -1.5, z]); // the mage, back
+        let arc = |left: f32| 100.0 - (49.0 - left * left).sqrt();
+        near(f.pose(2).pos, [98.0, 0.0, z]); // the tank, alone in front
+        near(f.pose(4).pos, [101.5, -3.75, z]); // the rogue, beside the enemy front row
+        near(f.pose(0).pos, [arc(2.5), 2.5, z]); // the healer, on the arc
+        near(f.pose(1).pos, [arc(2.5), -2.5, z]); // the hunter
+        near(f.pose(3).pos, [arc(4.5), 4.5, z]); // the mage
         near(f.pose(5).pos, [103.0, 0.75, z]);
         near(f.pose(6).pos, [103.0, -0.75, z]);
         near(f.pose(7).pos, [106.0, 0.75, z]);
         near(f.pose(8).pos, [106.0, -0.75, z]);
+        // The party faces the enemy front row's middle; the enemy faces the party.
         for party in 0..5 {
-            assert!(f.pose(party).yaw.abs() < 1e-4);
+            let pose = f.pose(party);
+            let toward = (0.0 - pose.pos[1])
+                .atan2(103.0 - pose.pos[0])
+                .rem_euclid(TAU);
+            assert!((pose.yaw - toward).abs() < 1e-4, "{party}: {pose:?}");
         }
+        assert!(f.pose(2).yaw.abs() < 1e-4);
         for enemy in 5..9 {
             assert!((f.pose(enemy).yaw - PI).abs() < 1e-4);
+        }
+    }
+
+    /// Every party of 1 to 5 by station, in staging's sorted order.
+    fn every_party() -> Vec<Vec<Station>> {
+        let all = [
+            Station::Tank,
+            Station::Melee,
+            Station::Healer,
+            Station::Ranged,
+        ];
+        let mut parties: Vec<Vec<Station>> = Vec::new();
+        let mut grow: Vec<Vec<Station>> = vec![Vec::new()];
+        for _ in 0..5 {
+            grow = grow
+                .iter()
+                .flat_map(|p| {
+                    // Non-decreasing, so each mix comes once, sorted as staging sorts it.
+                    all.iter()
+                        .filter(move |s| p.last().is_none_or(|last| last <= *s))
+                        .map(move |s| {
+                            let mut q = p.clone();
+                            q.push(*s);
+                            q
+                        })
+                })
+                .collect();
+            parties.extend(grow.iter().cloned());
+        }
+        parties
+    }
+
+    /// How near the segment from `a` to `b` passes `p`, on the floor.
+    fn pass(a: (f32, f32), b: (f32, f32), p: (f32, f32)) -> f32 {
+        let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+        let t = (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / (dx * dx + dy * dy)).clamp(0.0, 1.0);
+        (a.0 + t * dx - p.0).hypot(a.1 + t * dy - p.1)
+    }
+
+    // [PRES-044] Every party of 1 to 5 in every mix of stations: from each unit in the back of the
+    // formation, the line to the enemy front row's middle passes every other party place at a yard or
+    // more, so missiles fly clear of the party.
+    #[test]
+    fn back_row_has_a_clear_line_to_the_enemy() {
+        let target = (ROW_OFFSET, 0.0);
+        let parties = every_party();
+        assert_eq!(parties.len(), 125, "mixes of 1 to 5 from 4 stations");
+        for stations in parties {
+            let places = party_places(&stations, None);
+            for (i, &from) in places.iter().enumerate() {
+                // The tank and the melee, at the enemy's sides, are not the back.
+                if from == TANK_PLACE || from.0 > 0.0 {
+                    continue;
+                }
+                for (j, &other) in places.iter().enumerate() {
+                    if i != j {
+                        let gap = pass(from, target, other);
+                        assert!(
+                            gap >= 1.0,
+                            "{stations:?}: {from:?}'s line passes {other:?} at {gap}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    // [PRES-044] Only the tank stands on the centre line, and with no tank, nobody does.
+    #[test]
+    fn only_the_tank_stands_on_the_centre_line() {
+        for stations in every_party() {
+            let places = party_places(&stations, None);
+            for (i, place) in places.iter().enumerate() {
+                let first_tank = i == 0 && stations[0] == Station::Tank;
+                assert_eq!(
+                    place.1.abs() < 0.5,
+                    first_tank,
+                    "{stations:?}: {i} at {place:?}"
+                );
+            }
+        }
+    }
+
+    /// A lattice as `path-author` bakes it (13 across), each row at its own height.
+    fn lattice(heights: [f32; 4]) -> idle_render::ArenaFloor {
+        idle_render::ArenaFloor {
+            forward: vec![-6.0, -3.0, 3.0, 6.0],
+            left: (0..13u8).map(|j| 4.5 - 0.75 * f32::from(j)).collect(),
+            z: heights.iter().map(|z| vec![*z; 13]).collect(),
+        }
+    }
+
+    // [PRES-043] An arena clear only 1.5 yards either side squeezes every party lateral by 1.5 / 4.5, so
+    // nobody stands past it, and every place stands on the baked lattice, none at the origin's height.
+    #[test]
+    fn a_narrow_arena_squeezes_the_formation() {
+        let arena = ArenaOverride {
+            segment: 0,
+            origin: [100.0, 0.0, 30.0],
+            facing: 0.0,
+            floor: Some(lattice([32.0, 31.0, 29.0, 28.0])),
+            clear_left: Some(1.5),
+        };
+        let mut f = fixture(vec![arena]);
+        f.in_fight(4);
+        let wide = party_places(&[Station::Melee], None)[0].1;
+        let squeezed = party_places(&[Station::Melee], Some(1.5))[0].1;
+        assert!((squeezed - wide * 1.5 / 4.5).abs() < 1e-5);
+        for party in 0..5 {
+            let pos = f.pose(party).pos;
+            assert!(pos[1].abs() <= 1.5 + 1e-4, "{party}: {pos:?}");
+            assert!(
+                (pos[2] - 30.0).abs() > 0.5,
+                "{party} on the lattice: {pos:?}"
+            );
+        }
+        near(f.pose(2).pos, [98.0, 0.0, 31.0]);
+        near(f.pose(4).pos, [101.5, -1.25, 29.0]);
+    }
+
+    // [PRES-043] The widest places, feet and heads, are inside the wide shot's 16:9 frame through the
+    // client's 44.1° lens, on a full arena.
+    #[test]
+    fn formation_fits_the_wide_shot() {
+        let arena = ArenaOverride {
+            segment: 0,
+            origin: [0.0, 0.0, 0.0],
+            facing: 0.7,
+            floor: None,
+            clear_left: None,
+        };
+        let (poses, camera) = arena_places(&arena);
+        let sub = |a: [f32; 3], b: [f32; 3]| [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+        let dot = |a: [f32; 3], b: [f32; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        let unit = |a: [f32; 3]| {
+            let l = dot(a, a).sqrt();
+            [a[0] / l, a[1] / l, a[2] / l]
+        };
+        let ahead = unit(sub(camera.look_at, camera.pos));
+        let side = unit([ahead[1], -ahead[0], 0.0]);
+        let up = [
+            side[1] * ahead[2] - side[2] * ahead[1],
+            side[2] * ahead[0] - side[0] * ahead[2],
+            side[0] * ahead[1] - side[1] * ahead[0],
+        ];
+        let half_v = (camera.fov_deg / 2.0).to_radians();
+        let half_h = (half_v.tan() * 16.0 / 9.0).atan();
+        // The tour's party, and the widest places any party takes.
+        let mut places: Vec<[f32; 3]> = poses[..5].iter().map(|p| p.pos).collect();
+        for &(forward, left) in &MELEE_PLACES {
+            places.push(offset(arena.origin, arena.facing, forward, left));
+        }
+        for left in ARC_LATERAL {
+            let forward = -(ARC_RADIUS * ARC_RADIUS - left * left).sqrt();
+            places.push(offset(arena.origin, arena.facing, forward, left));
+        }
+        places.push(offset(
+            arena.origin,
+            arena.facing,
+            FIFTH_BACK.0,
+            FIFTH_BACK.1,
+        ));
+        for feet in places {
+            for p in [feet, [feet[0], feet[1], feet[2] + 2.0]] {
+                let v = sub(p, camera.pos);
+                let depth = dot(v, ahead);
+                let h = dot(v, side).atan2(depth).abs();
+                let vert = dot(v, up).atan2(depth).abs();
+                assert!(
+                    h < half_h && vert < half_v,
+                    "{p:?}: {h} of {half_h}, {vert} of {half_v}"
+                );
+            }
         }
     }
 
@@ -1397,7 +1635,7 @@ mod tests {
         };
         let mut f = fixture(vec![arena.clone()]);
         f.in_fight(1);
-        near(f.pose(2).pos, [10.0, 17.0, 30.0]);
+        near(f.pose(2).pos, [10.0, 18.0, 30.0]);
         near(f.pose(5).pos, [10.0, 23.0, 30.0]);
         let camera = f.log.calls().into_iter().rev().find_map(|call| match call {
             RenderCall::SetCamera { pose, blend_secs } => Some((pose, blend_secs)),
@@ -1415,7 +1653,7 @@ mod tests {
         };
         let mut f = fixture(vec![other_segment]);
         f.in_fight(1);
-        near(f.pose(2).pos, [97.0, 0.0, 5.0]);
+        near(f.pose(2).pos, [98.0, 0.0, 5.0]);
     }
 
     // [PRES-043] Rows stand on the arena's baked floor, and of a segment's arenas the fight takes the one
@@ -1441,7 +1679,7 @@ mod tests {
         };
         let mut f = fixture(vec![far, close]);
         f.in_fight(1);
-        near(f.pose(2).pos, [87.0, 0.0, 31.0]);
+        near(f.pose(2).pos, [88.0, 0.0, 31.0]);
         near(f.pose(5).pos, [93.0, 0.0, 29.0]);
     }
 
@@ -2379,15 +2617,22 @@ mod tests {
         f.send(&cast(3, "ability:mage.fireball"));
         assert!(cameras(&f.since(mark)).is_empty(), "no tag, no cut-in");
 
-        // The mage stands at the back right, (94, -1.5), facing north.
+        // The mage stands on the arc's wide left place, facing the enemy front row's middle; the
+        // camera is behind and to the right of its shoulder, looking where it faces.
+        let mage = f.pose(3);
         let mark = f.mark();
         f.send(&cast(3, "ability:mage.flamestrike"));
         f.send(&crit(5, 100));
         let shots = cameras(&f.since(mark));
         assert_eq!(shots.len(), 1, "one cut-in at a time: {shots:?}");
         let (pose, blend) = shots[0];
-        near(pose.pos, [91.0, -2.4, 7.3]);
-        near(pose.look_at, [102.0, -1.5, 6.0]);
+        let [x, y, z] = offset(mage.pos, mage.yaw, -SHOULDER_BACK, -SHOULDER_RIGHT);
+        near(pose.pos, [x, y, z + SHOULDER_UP]);
+        let [lx, ly, lz] = offset(mage.pos, mage.yaw, SHOULDER_LOOK_AHEAD, 0.0);
+        near(pose.look_at, [lx, ly, lz + SHOULDER_LOOK_UP]);
+        // Facing the enemy, the look-at lies on the line to the enemy front row's middle.
+        let toward = (0.0 - mage.pos[1]).atan2(103.0 - mage.pos[0]);
+        assert!((ly - mage.pos[1] - (lx - mage.pos[0]) * toward.tan()).abs() < 1e-3);
         assert!((blend - CUTIN_BLEND_IN).abs() < f32::EPSILON);
         assert!(f.fight.in_cutin());
 
