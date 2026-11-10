@@ -31,9 +31,10 @@ import urllib.parse
 from pathlib import Path
 
 BOT_MARK = "<!-- wdi-bot -->"
-PLAN_MARK_RE = re.compile(r"<!-- wdi-plan issue=(\d+) rev=(\d+) -->")
+# `fix=<comment id>`: this revision answers that owner /fix comment, which is its approval.
+PLAN_MARK_RE = re.compile(r"<!-- wdi-plan issue=(\d+) rev=(\d+)(?: fix=(\d+))? -->")
 COMMAND_RE = re.compile(r"^/([a-z]+)\b[ \t]*(.*)$")
-COMMANDS = {"plan", "revise", "approve", "continue", "push", "cancel", "status"}
+COMMANDS = {"plan", "revise", "fix", "approve", "continue", "push", "cancel", "status"}
 
 STATUS_LABELS = {
     "claude:planning": ("fbca04", "Claude is triaging and planning this issue"),
@@ -224,18 +225,27 @@ def approval(n: int) -> dict:
         result["reason"] = f"no plan file with a **Revision:** line for #{n} in {PLAN_DIR}"
         return result
     comments = issue_comments(n)
-    markers = [
-        c for c in comments
-        if is_bot(c.get("body")) and any(
-            int(a) == n and int(b) == rev for a, b in PLAN_MARK_RE.findall(c.get("body") or "")
-        )
-    ]
+    markers = []  # (comment, fix comment id or None)
+    for c in comments:
+        if not is_bot(c.get("body")):
+            continue
+        for a, b, fix in PLAN_MARK_RE.findall(c.get("body") or ""):
+            if int(a) == n and int(b) == rev:
+                markers.append((c, int(fix) if fix else None))
     if not markers:
         result["reason"] = f"revision {rev} has not been posted to the issue"
         return result
-    posted = markers[-1]
+    posted, fix_id = markers[-1]
     result["plan_comment"] = posted["html_url"]
     result["posted_at"] = posted["created_at"]
+    if fix_id is not None:
+        fix = next((c for c in comments if c["id"] == fix_id), None)
+        if fix and fix["created_at"] <= posted["created_at"] and (command_of(fix) or ("",))[0] == "fix":
+            result.update(approved=True, approved_at=fix["created_at"], approve_comment=fix["html_url"],
+                          approve_notes=(fix.get("body") or "").strip(), via="fix")
+            return result
+        result["reason"] = f"revision {rev} names /fix comment {fix_id}, which is not an owner /fix before it"
+        return result
     approves = [
         c for c in comments
         if c["created_at"] > posted["created_at"] and (command_of(c) or ("",))[0] == "approve"
@@ -402,7 +412,8 @@ def run_claude(n: int, kind: str, prompt: str, trigger: dict | None) -> int:
 
 
 HELP = (
-    "issue-loop: commands (first word of the comment): `/plan`, `/revise <feedback>`, `/approve [notes]`, "
+    "issue-loop: commands (first word of the comment): `/plan`, `/revise <feedback>`, `/fix <correction>`, "
+    "`/approve [notes]`, "
     "`/continue [answer]`, `/push`, `/cancel`, `/status`. See `docs/ISSUE-WORKFLOW.md`."
 )
 
@@ -491,7 +502,7 @@ def execute(action: tuple[str, int, str, dict | None], state: dict) -> None:
         if not a["approved"]:
             refuse(f"{a.get('reason')}.")
             return
-        if kind == "approve":
+        if kind in ("approve", "fix"):
             set_status_label(n, "claude:approved")
         run_claude(n, kind, f"/continue-dev issue {n}", trigger)
 
@@ -502,6 +513,11 @@ def execute(action: tuple[str, int, str, dict | None], state: dict) -> None:
         run_claude(n, kind, f"/triage-issue {n}", trigger)
     elif kind == "revise":
         run_claude(n, kind, f"/triage-issue {n} revise", trigger)
+    elif kind == "fix":
+        # Plan the correction; if triage posted it as a /fix round (not as questions or as a
+        # revision that needs /approve), the owner's /fix is the approval: work it now.
+        if run_claude(n, "fix-plan", f"/triage-issue {n} fix", trigger) == 0 and approval(n)["approved"]:
+            work()
     elif kind in ("approve", "continue"):
         work()
     elif kind == "resume":

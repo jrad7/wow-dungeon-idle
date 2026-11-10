@@ -25,6 +25,8 @@ open issue ──/plan or auto──▶ claude:planning ──▶ claude:awaitin
                                                                                        │        │
                                                               claude:blocked ◀─────────┘        ▼
                                                                   └──owner reply + /continue   claude:awaiting-push ──/push──▶ closed
+                                                                                                     │
+                                                       test it, then /fix (starts at once) or /revise (waits for /approve): a new round
 ```
 
 - **Triage never changes code.** It reads the issue, the specs and the code,
@@ -45,7 +47,8 @@ run reads.
 | Command | Effect |
 |---------|--------|
 | `/plan` | Triage and plan this issue. Needed only for issues the poller does not auto-plan (opened by someone else, or labelled `claude:skip`). |
-| `/revise <feedback>` | Rework the plan with this feedback. Posts a new revision and voids earlier approvals. |
+| `/revise <feedback>` | Rework the plan with this feedback. Posts a new revision and voids earlier approvals. On a plan with work already done, it adds a new round (§2.1) that waits for `/approve`. |
+| `/fix <correction>` | A small correction while you test (§2.1): planned as a round and started straight away; the `/fix` is its approval. |
 | `/approve [notes]` | Approve the latest plan revision; owner decisions go as recommended unless the notes say otherwise. Work starts. |
 | `/continue [answer]` | Resume an approved plan, after answering a `claude:blocked` question or after a stop. |
 | `/push` | Push local `main` to `origin` (refused if the main checkout is dirty, or `Cargo.toml` names a `file://` wenilla). A `Closes #N` commit closes the issue. |
@@ -55,6 +58,23 @@ run reads.
 A plain reply (no command) on a `claude:needs-info` issue counts as the answer
 and re-runs triage. On a `claude:blocked` issue it is read by the next
 `/continue`.
+
+### 2.1 Iterating: rounds
+
+Once a plan's work is merged (`claude:awaiting-push`), test it and comment
+corrections on the same issue. Each correction becomes a **round**: new tasks
+(`I2.6`, `I2.7`, ...) appended to the same plan, on a fresh branch from `main`,
+merged when done, with a summary of what to test next. Earlier rounds' work stays.
+Push whenever you are happy (`/push`); unpushed rounds just pile up on local `main`.
+
+- `/fix <correction>` is the fast path: for a tweak (move the healer back a step,
+  a colour, a number) the round is at most two tasks and starts at once, with no
+  `/approve`. If the correction turns out bigger, or needs a decision from you, it
+  is posted as an ordinary round instead and says why it waits for `/approve`.
+- `/revise <feedback>` always posts the round for `/approve` first. Use it for
+  changes of direction.
+
+A `/fix` round's plan comment carries `fix=<comment id>` in its marker (§4).
 
 ## 3. Labels
 
@@ -86,6 +106,11 @@ A plan revision R is **approved** when an issue comment exists that:
 3. has a first line starting with `/approve`, and
 4. was created after the comment carrying `<!-- wdi-plan issue=N rev=R -->`
    for the plan file's current revision.
+
+A `/fix` round is approved instead by the owner `/fix` comment that its
+marker names: `<!-- wdi-plan issue=N rev=R fix=<comment id> -->` holds only if
+that comment is the owner's (rules 1-2), starts with `/fix`, and is older than the
+marker. Triage writes `fix=` only for a round small enough to need no decision.
 
 `just issues approval N` checks this and exits 0 only when it holds. Both skills
 and the poller use it; nothing else counts, not a label and not a plan file's

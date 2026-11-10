@@ -1,7 +1,7 @@
 ---
 name: triage-issue
-description: Triage a wow-dungeon-idle GitHub issue (a given number, or the oldest open issue that has no plan yet), investigate it against the specs and the code, write a tasked implementation plan to ../planning/issues/issue-N.md that agents can execute task by task, post the plan's overview to the issue, and wait for the owner's /approve. Never changes code. Use when asked to "triage issue N", "plan issue N", "plan the next issue", "revise the plan for #N", or /triage-issue.
-argument-hint: "[issue-number] [revise]"
+description: Triage a wow-dungeon-idle GitHub issue (a given number, or the oldest open issue that has no plan yet), investigate it against the specs and the code, write a tasked implementation plan to ../planning/issues/issue-N.md that agents can execute task by task, post the plan's overview to the issue, and wait for the owner's /approve. Also plans the owner's corrections to a finished plan as new rounds (/revise, /fix). Never changes code. Use when asked to "triage issue N", "plan issue N", "plan the next issue", "revise the plan for #N", or /triage-issue.
+argument-hint: "[issue-number] [revise | fix]"
 ---
 
 # Triage an issue into an approved-to-be plan
@@ -49,7 +49,39 @@ Paths: `REPO=~/wow-dungeon-idle/repo`, `PLAN=~/wow-dungeon-idle/planning`,
   has commented since the plan was posted (then treat it as `revise`);
   `needs-info` → re-triage with the owner's answers; anything later → report and stop.
 - `N revise`: rework the existing plan from the owner's feedback (the latest
-  `/revise` comment and any owner comments after the last plan comment).
+  `/revise` comment and any owner comments after the last plan comment). If the
+  plan already has done tasks, this is a new **round** (below).
+- `N fix`: the owner's latest `/fix <correction>` comment, planned as a small
+  round that the `/fix` itself approves (below).
+
+## Rounds: corrections while the owner tests
+
+The owner iterates on a feature by testing it and commenting corrections. Each
+correction becomes a **round**: new tasks appended to the same plan, never a
+rewrite of work that is done.
+
+- **Where:** if the plan is in `$ISSUES/completed/`, move it back to `$ISSUES/`
+  and its README line out of **Completed**. Ticked tasks stay ticked and
+  untouched; they record what is already on `main`.
+- **What:** bump `**Revision:**`; append tasks numbered after the last one
+  (`I2.6`, `I2.7`, ...) under a `### Round R (rev R): <the correction in a few words>`
+  heading; a round's tasks build on `main` as it is now, so read the merged code,
+  not the plan's earlier steps. Set `**Branch:**` to a fresh name for the round
+  (`<branch>-r<R>`). Revision log line: the owner's words, and what the round changes.
+- **Status:** `awaiting-approval (rev 1..R-1 done, merged <hash>; rev R adds I<N>.a-I<N>.b)`.
+- **Overview comment:** only the new round: its tasks, decisions and Done checks,
+  plus one line on what earlier rounds already merged.
+- **`/fix` rounds** skip the separate approval: the owner's `/fix` is the go-ahead,
+  and the poller starts the work as soon as the round is posted. So a `/fix` round
+  must be small and unambiguous: at most two tasks, no owner decisions, no spec
+  contradiction, nothing from CLAUDE.md's "requires an ADR or the owner" list. Then
+  the plan marker is `<!-- wdi-plan issue=N rev=R fix=<the /fix comment's id> -->`,
+  Status `approved (via /fix <id>)`, label `claude:approved`, and the comment says
+  "Working on it now." If the correction is bigger than that, or needs a decision,
+  post it as an ordinary round (marker without `fix=`, label
+  `claude:awaiting-approval`) and say in the comment's first line why it needs
+  `/approve`. If it is unclear, ask (needs-info). Never put `fix=` on anything but
+  the owner's own `/fix` comment.
 
 ## Step 1: Orient
 
@@ -155,7 +187,9 @@ Reply **`/approve`** to start (add notes to change a decision), **`/revise <what
 ```
 
 Record the comment's id and time on the plan file's `**Posted:**` line, then
-`just issues label N claude:awaiting-approval`. Stop. Do not start work.
+`just issues label N claude:awaiting-approval` (`claude:approved` for a `/fix`
+round, Rounds above). Stop. Do not start work, even for a `/fix` round: the poller
+or the owner starts `/continue-dev`.
 
 ## Report
 

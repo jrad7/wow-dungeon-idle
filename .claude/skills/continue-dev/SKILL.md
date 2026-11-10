@@ -145,7 +145,9 @@ Decide in this order. The first match wins:
    1.0.1 have no trailers. Trust the hash recorded in the backlog for those.)
 4. **An approved issue plan with open tasks.** Among `$ISSUES/issue-*.md` with
    Status `approved…` or `in-progress`, take the one named by the argument, else
-   the one already `in-progress`, else the oldest approval. Run
+   the one already `in-progress`, else the oldest approval. A plan named by the
+   argument is a candidate whatever its Status line says (a round posted as
+   `awaiting-approval` and then `/approve`d is still marked so). Run
    `just issues approval N`; it must exit 0, or the plan is not approved, whatever
    its Status line says: set Status back to `awaiting-approval`, say why, and move
    on. Plans `awaiting-approval` or `needs-info` are **never** started: list them
@@ -226,6 +228,15 @@ replaces the phase file; its task blocks are the task specs.
    issue), and `just issues label N claude:awaiting-push`. Do not push.
 7. Scope creep you find goes in the plan's notes and the summary comment, never
    into new tasks: a new need is a new issue, which the owner opens.
+8. **Rounds.** After the owner tests, `/revise` or `/fix` adds a round: new
+   unticked tasks after the ticked ones (`### Round R` in the Plan section). Work
+   only the unticked tasks, on the round's `**Branch:**`, created fresh from current
+   `main` (earlier rounds are merged). Never redo or revert a ticked task unless the
+   round's task says to. Finish as item 6, with the summary comment covering this
+   round: what changed since the last round and what to test. Every round's last
+   commit ends its prose with `Closes #N`, so whichever round is pushed closes it.
+   An approval that came through `/fix` (`just issues approval N` reports
+   `"via": "fix"`) is as good as `/approve`.
 
 ## Step 3: Do the task
 
