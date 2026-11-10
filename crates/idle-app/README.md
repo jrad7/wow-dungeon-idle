@@ -190,12 +190,13 @@ gave. A file with a span for every segment keeps them. Any other shares the path
 (`[PRES-030]`), so speed varies with each segment's `length_ticks`. Since task 4.7.2 all three v1 dungeons
 have a span per segment, so the even share is a fallback for a hand-made file.
 
-**The column** is five along the path, 1.5 yards apart with a little to either side: the rear starts on the
+**The column** is five along the path, 2 yards apart and up to 1.2 to either side (issue #2): the rear starts on the
 first waypoint and the leader ends on the last, so nobody leaves the path, and a path too short closes it up.
 Models turn at bends at a limited rate. Run plays while progress changes, and Stand once it has not for three
 ticks, or at once on `CombatStarted` or `RunFinished` (`[PRES-032]`).
 
-**The camera** is chase, at the numbers the owner chose (spec 10 §7 Q1), behind the middle of the column. It is
+**The camera** is chase (spec 10 §7 Q1), 8 yards behind the middle of the column and 5 up (issue #2's starting
+values; `walk::CHASE`), so the rear stays about 6 yards from the lens. It is
 handed the whole path once, for the stub's walls, then only the chord it is on, as a whole path's basis points are
 half a yard apart on Wailing Caverns. A node holds it for half a second of game time while the party goes on, and
 it then closes the gap.
@@ -209,7 +210,11 @@ the party just stands through a fight.
 
 `scene::combat` borrows the party's models from the walk and spawns the enemy's. `CombatStarted` starts a 0.4 s
 swirl (`Swirl`, a full-screen `theme::swirl` panel) with the enemy already spawned, out of view. Half way through
-it, under cover, everyone goes to their marks and the camera to the wide shot at the client's 44.1°. The fight
+it, under cover, everyone goes to their marks and the camera to the wide shot at the client's 44.1°. The marks
+are spec 10 §3.6's (issue #2, `[PRES-044]`): the tank alone in front of the enemy front row's middle, melee
+beside its ends, healer and ranged on an arc behind with a clear line to it, all facing it; an arena clear less
+than 4.5 yards either side (`ArenaOverride::clear_left`) squeezes the party's laterals into it. The places are
+the constants at the top of `scene/combat.rs`. The fight
 then plays by event:
 
 | Event | Calls |

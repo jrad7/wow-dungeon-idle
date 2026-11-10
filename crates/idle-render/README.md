@@ -16,7 +16,8 @@ renderer's stand-in for a missing icon (`[PRES-013]`).
 - **Depends on:** nothing, in the workspace or outside it, by default. The `path-json`
   feature adds `serde` and `serde_json` for `DungeonPath::parse`, which reads a
   `dungeons/<d>/path.json` (spec 10 §4), arenas' baked floors included
-  (`ArenaOverride::floor_at`, `[PRES-043]`).
+  (`ArenaOverride::floor_at`, `[PRES-043]`) and how wide each is clear
+  (`ArenaOverride::clear_left`, issue #2; `None` is the whole 13-place lattice).
 - **Must not depend on:** Bevy (no Bevy types in signatures), wenilla/benilla,
   `idle-sim`. `dependency_rules.rs` enforces this, and `just wasm-sim` builds the
   crate for wasm.
