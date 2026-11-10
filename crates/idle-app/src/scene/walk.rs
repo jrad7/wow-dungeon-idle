@@ -13,18 +13,20 @@ use idle_sim::events::PartyMemberView;
 use super::character_visual;
 use crate::player::pacing::TICK_MS;
 
-/// Spec 10 §7 Q1: the chase camera the owner chose by watching Deadmines at these numbers, with no party
-/// on screen at the time. Whether `up` and the look-at height hold with one is hand-off 2.
+/// Spec 10 §7 Q1: the chase camera, by default. The owner chose 6 back and 3 up watching Deadmines with
+/// no party on screen; with one, it sat too low on close-up backs, and issue #2 (the answer to Phase 4's
+/// hand-off 2) raised and pulled it back to these starting values, to be judged by eye.
 pub const CHASE: CameraOffset = CameraOffset {
-    back: 6.0,
-    up: 3.0,
+    back: 8.0,
+    up: 5.0,
     fov_deg: 60.0,
 };
 
-/// Yards between neighbours in the column, along the path.
-const COLUMN_SPACING: f32 = 1.5;
-/// What makes it loose: yards to the left of the path, by place in the column.
-const LATERAL: [f32; 5] = [0.0, 0.7, -0.7, 0.35, -0.35];
+/// Yards between neighbours in the column, along the path (issue #2; was 1.5).
+const COLUMN_SPACING: f32 = 2.0;
+/// What makes it loose: yards to the left of the path, by place in the column (issue #2; was 0, ±0.7,
+/// ±0.35).
+const LATERAL: [f32; 5] = [0.0, 1.2, -1.2, 0.6, -0.6];
 /// One `WalkProgress` stands for this much game time.
 const TWEEN_SECS: f32 = TICK_MS as f32 / 1000.0;
 /// Progress that has not moved for this long of game time is a party that has stopped. Three ticks, as
@@ -827,7 +829,8 @@ mod tests {
         // Half way round the bend's first leg: the middle of the column is at 3 + 50/200 of the rest.
         scene.on_event(&progress(0, 2_500), renderer.as_mut());
         scene.advance(TWEEN_SECS, renderer.as_mut());
-        let middle = 50.0 / 200.0 * (200.0 - 6.0) + 3.0;
+        let column = 4.0 * COLUMN_SPACING;
+        let middle = 50.0 / 200.0 * (200.0 - column) + column / 2.0;
         let camera = last_camera(&log);
         assert!(
             near(camera.pos, [middle - CHASE.back, 0.0, CHASE.up]),
@@ -867,7 +870,8 @@ mod tests {
             scene.advance(0.1, renderer.as_mut());
         }
         assert_eq!(scene.camera_lag, 0.0);
-        let middle = 110.0 / 200.0 * (200.0 - 6.0) + 3.0;
+        let column = 4.0 * COLUMN_SPACING;
+        let middle = 110.0 / 200.0 * (200.0 - column) + column / 2.0;
         let on_the_second_leg = middle - 100.0;
         assert!(
             near(last_camera(&log).look_at, [100.0, on_the_second_leg, 1.0]),
@@ -883,7 +887,10 @@ mod tests {
         assert_eq!(scene.shown(), 150.0);
         let middle = poses(&log, &scene)[2];
         // Near enough where the progress says: the middle of the column gives up a yard or two at the ends.
-        assert!(near(middle.pos, [100.7, 48.5, 0.0]), "{:?}", middle.pos);
+        let column = 4.0 * COLUMN_SPACING;
+        let along = 150.0 / 200.0 * (200.0 - column) + column / 2.0 - 100.0;
+        let want = [100.0 - LATERAL[2], along, 0.0];
+        assert!(near(middle.pos, want), "{:?} for {want:?}", middle.pos);
     }
 
     // A column longer than its path closes up rather than leaving it, and a path of one point has no
@@ -907,6 +914,24 @@ mod tests {
         assert_eq!(scene.shown(), 0.0);
         for pose in poses(&log, &scene) {
             assert!(pose.pos.iter().all(|v| v.is_finite()), "{:?}", pose.pos);
+        }
+    }
+
+    // [PRES-031] Issue #2: with the looser column and the chase camera following its middle, the rear
+    // member still stands well in front of the lens, on a straight leg and at its start.
+    #[test]
+    fn the_rear_of_the_column_stays_in_front_of_the_lens() {
+        for at in [(0, 0), (0, 2_500), (0, 9_000)] {
+            let (mut scene, mut renderer, log) = start(bent(), 1, at);
+            scene.on_event(&progress(0, at.1.max(1)), renderer.as_mut());
+            scene.advance(TWEEN_SECS, renderer.as_mut());
+            let camera = last_camera(&log);
+            let rear = poses(&log, &scene)[4].pos;
+            let gap = distance(camera.pos, rear);
+            assert!(
+                gap >= 3.0,
+                "the rear is {gap} yards from the lens at {at:?}"
+            );
         }
     }
 
