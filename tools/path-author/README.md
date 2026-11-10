@@ -60,13 +60,17 @@ rather than exactly 8.
    of the floor, as `[PRES-024]` lerps them. Each segment is its own span.
 5. **Arenas** (`author.rs`, `[PRES-043]`). A boss's origin is a few yards short of its node, facing
    it, so the enemy front row stands about where the boss spawned. A trash segment gets the best
-   clear arena in each 45 yards of its walk. "Clear" is the whole lattice of §3.6's rows: 4 rows at
-   −6, −3, 3 and 6 yards by 9 places from 3 left to 3 right, each on open dry floor (never water) within 1.5 yards of
-   the origin's height and joined to it by a straight walk. Each place's floor height is baked into
-   `arena_overrides[].floor`. A boss with no clear lattice on its last 14 yards looks around its
-   spawn instead, in turn: within 20 yards; there with places up to 3 yards above or below the
-   origin (each stands on its baked floor anyway); there with only the middle 1.5 yards either side
-   clear, which is all a row of three needs, and no v1 pack has a longer row (`narrow` in the
+   clear arena in each 45 yards of its walk. The lattice is §3.6's places (issue #2): 4 rows at
+   −6, −3, 3 and 6 yards by 13 places from 4.5 left to 4.5 right, 0.75 apart. "Clear" places are on
+   open dry floor (never water) within 1.5 yards of the origin's height and joined to it by a
+   straight walk. A walk's arena must be clear 3 yards either side; one clear all 4.5 is preferred,
+   each yard short costing 15 in its score, and one clear only to 3 says so in the file
+   (`clear_left`), its outer places taking the nearest clear height, and the app squeezes the
+   formation into it. Each place's floor height is baked into `arena_overrides[].floor`. A boss
+   with no clear lattice on its last 14 yards looks around its spawn instead, in turn: within 20
+   yards; there with places up to 3 yards above or below the origin (each stands on its baked floor
+   anyway); there with only the middle 1.5 yards either side clear, which is all an enemy row of
+   three needs, and no v1 pack has a longer row (`clear` 1.5 in the
    report, the outer places taking the nearest clear height); then within 40. Among clear
    lattices, one whose wide shot (§3.6's camera, 16 yards behind the origin and 7 up) is not in
    the room's open air scores 40 worse, so it is taken only when nothing near has a camera inside

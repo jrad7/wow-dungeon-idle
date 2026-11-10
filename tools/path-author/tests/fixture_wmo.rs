@@ -189,6 +189,10 @@ fn the_fixture_room_gets_a_walk_round_the_wall_and_an_arena() {
     assert_eq!(floor.forward, SLOT_FORWARD.to_vec());
     assert_eq!(floor.left, SLOT_LEFT.to_vec());
     assert!(floor.z.iter().flatten().all(|z| z.abs() < 0.11));
+    assert_eq!(
+        boss.clear_left, None,
+        "the whole lattice is clear in the open room"
+    );
     // The enemy front row stands about where the boss spawned.
     let front = [
         boss.origin[0] + 3.0 * boss.facing.cos(),
@@ -306,11 +310,56 @@ fn a_boss_in_a_corridor_gets_a_narrow_arena_near_it() {
     assert!((front[0] - 57.0).hypot(front[1]) < 6.0, "{front:?}");
     let floor = boss.floor.as_ref().expect("baked heights");
     assert!(floor.z.iter().flatten().all(|z| z.abs() < 0.11));
+    assert_eq!(
+        boss.clear_left,
+        Some(1.5),
+        "the file says how wide it is clear"
+    );
     assert!(
-        out.report.contains("| narrow |"),
+        out.report.contains("| 1.5 | in |") || out.report.contains("| 1.5 | outside |"),
         "the report says so:\n{}",
         out.report
     );
+}
+
+// [PRES-043] Issue #2: a boss in a corridor 9.5 yards wide, clear for the lattice 3 yards either side
+// of the middle but not 4.5: the arena says it is clear to 3, and its outer places stand at the
+// nearest clear height (the corridor's floor).
+#[test]
+fn a_corridor_clear_to_three_yards_says_so() {
+    let corridor = [
+        ([36.0, 4.75], [60.0, 4.75]),
+        ([36.0, -4.75], [60.0, -4.75]),
+        ([36.0, 4.75], [36.0, 25.0]),
+        ([36.0, -4.75], [36.0, -15.0]),
+    ];
+    let mut plan = plan();
+    plan.segments[1].end = End::Boss {
+        name: "The Fixture".to_owned(),
+        spawns: vec![[57.0, 0.0, 0.0]],
+    };
+    plan.segments[2].end = End::Point([20.0, 20.0, 0.0]);
+    let spawns: Vec<Spawn> = Vec::new();
+    let out = generate(
+        &mut files_with(&corridor),
+        "Fixture",
+        "Fixture",
+        &plan,
+        &spawns,
+        8.0,
+    )
+    .unwrap();
+    let path = idle_render::DungeonPath::parse(&out.path_json).unwrap();
+    let boss = path
+        .arena_overrides
+        .iter()
+        .find(|a| a.segment == 1)
+        .expect("the boss's arena");
+    assert_eq!(boss.clear_left, Some(3.0), "{}", out.report);
+    let floor = boss.floor.as_ref().expect("baked heights");
+    assert_eq!(floor.left.len(), 13);
+    assert!(floor.z.iter().flatten().all(|z| z.abs() < 0.11));
+    assert!(out.report.contains("| 3.0 |"), "{}", out.report);
 }
 
 /// A walk as `record` writes one: round the wall's end by the gap, then to the boss and on to the
@@ -471,6 +520,7 @@ fn a_recording_is_checked() {
         origin: [15.0, -5.0, 0.0],
         facing: 0.0,
         floor: None,
+        clear_left: None,
     });
     let path = DungeonPath::parse(&bake(&placed).unwrap().path_json).unwrap();
     let hall: Vec<_> = path

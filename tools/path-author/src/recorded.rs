@@ -9,8 +9,8 @@ use anyhow::{Result, bail};
 use idle_render::{ArenaOverride, DungeonPath};
 
 use crate::author::{
-    AROUND, Arena, CORE_YARDS, End, Plan, SLOT_FORWARD, SLOT_LEFT, Tuning, WIDE_BACK, WIDE_UP,
-    Walk, WalkSegment, boss_arena, lattice, trash_arenas,
+    AROUND, Arena, CORE_YARDS, End, Plan, SLOT_ACROSS, SLOT_FORWARD, SLOT_LEFT, Tuning, WALK_CLEAR,
+    WIDE_BACK, WIDE_UP, Walk, WalkSegment, boss_arena, lattice, trash_arenas,
 };
 use crate::math::{V3, len, sub};
 use crate::nav::{Grid, NodeId};
@@ -175,23 +175,24 @@ fn keep_arena(
         f.forward == SLOT_FORWARD
             && f.left == SLOT_LEFT
             && f.z.len() == 4
-            && f.z.iter().all(|row| row.len() == 9)
+            && f.z.iter().all(|row| row.len() == SLOT_ACROSS)
     });
-    // The lattice where it stands, near before narrow as for a boss: its floor when the file has none,
-    // and whether it is narrow, for the report, either way.
+    // The lattice where it stands, near before narrow as for a boss: its floor when the file has none
+    // (or the old 9-wide one, which is re-baked), and how wide it is clear, for the file and the
+    // report, either way.
     let found = grid.snap(o, 2.0, 3.0, Some(reach)).and_then(|node| {
         AROUND.iter().find_map(|&(_, slot_reach, core)| {
             let t = Tuning {
                 slot_reach,
-                core: core.then_some(CORE_YARDS),
+                core: if core { CORE_YARDS } else { WALK_CLEAR },
                 ..t
             };
             lattice(grid, reach, node, a.facing, t)
         })
     });
-    let narrow = found.as_ref().is_some_and(|f| f.2);
+    let clear_left = found.as_ref().map_or(CORE_YARDS, |f| f.2);
     let floor = if let Some(f) = lattice_shaped {
-        let mut floor = [[0.0f32; 9]; 4];
+        let mut floor = [[0.0f32; SLOT_ACROSS]; 4];
         for (row, zs) in floor.iter_mut().zip(&f.z) {
             row.copy_from_slice(zs);
         }
@@ -213,7 +214,7 @@ fn keep_arena(
         facing: a.facing,
         floor,
         from_spawn,
-        narrow,
+        clear_left,
         camera_out: !grid.in_air(camera),
     })
 }

@@ -42,10 +42,27 @@ pub struct Plan {
 }
 
 /// §3.6's rows, forward of the origin (the party's side negative), and the places across a row
-/// (left positive) that any row of up to five can stand on: the whole lattice must be clear, and
-/// each place's floor height is baked.
+/// (left positive), 4.5 yards either side, that the formation stands on (`[PRES-043]`, issue #2):
+/// each place's floor height is baked, and the arena records how far out it is clear.
 pub const SLOT_FORWARD: [f32; 4] = [-6.0, -3.0, 3.0, 6.0];
-pub const SLOT_LEFT: [f32; 9] = [3.0, 2.25, 1.5, 0.75, 0.0, -0.75, -1.5, -2.25, -3.0];
+pub const SLOT_LEFT: [f32; 13] = [
+    4.5, 3.75, 3.0, 2.25, 1.5, 0.75, 0.0, -0.75, -1.5, -2.25, -3.0, -3.75, -4.5,
+];
+/// How many places across a row.
+pub const SLOT_ACROSS: usize = SLOT_LEFT.len();
+
+/// The half-widths an arena may be clear to, widest first: the whole lattice, then the 3 yards
+/// §3.6's rows reached before issue #2, then the [`CORE_YARDS`] core. An arena records the widest it
+/// is clear to, and the app squeezes the formation into it.
+pub const CLEAR_WIDTHS: [f32; 3] = [4.5, 3.0, CORE_YARDS];
+/// The whole lattice's half-width.
+pub const FULL_CLEAR: f32 = CLEAR_WIDTHS[0];
+/// The half-width a walk's arena must be clear to, as the whole lattice had to be before issue #2.
+pub const WALK_CLEAR: f32 = CLEAR_WIDTHS[1];
+/// What each yard short of [`FULL_CLEAR`] costs a lattice's score, so a whole lattice nearby wins. Tried on
+/// v1's 187 arenas (issue #2): at 2, 47% were narrow; at 15, 32%, with no more wide shots outside the
+/// room; from 30 up, it starts trading the wide shot's [`CAMERA_OUT_PENALTY`] for width.
+const NARROW_PENALTY: f32 = 15.0;
 
 #[derive(Clone, Debug)]
 pub struct Arena {
@@ -54,12 +71,12 @@ pub struct Arena {
     /// Radians, WoW's: 0 faces +x, turning towards +y.
     pub facing: f32,
     /// Floor heights, `[forward][left]` as [`SLOT_FORWARD`] and [`SLOT_LEFT`] order them.
-    pub floor: [[f32; 9]; 4],
+    pub floor: [[f32; SLOT_ACROSS]; 4],
     /// For a boss arena, how far the enemy front row's middle stands from the boss's spawn.
     pub from_spawn: Option<f32>,
-    /// Only the places §3.6's rows of up to three use (within [`CORE_YARDS`] of the middle) are clear;
-    /// the outer ones took their row's nearest clear height.
-    pub narrow: bool,
+    /// How far either side of the middle every place is clear, one of [`CLEAR_WIDTHS`]; the places
+    /// beyond took their row's nearest clear height.
+    pub clear_left: f32,
     /// The fight's wide shot stands outside the room (in a wall, or outside the building): no clear
     /// lattice nearby had a camera inside.
     pub camera_out: bool,
@@ -71,7 +88,8 @@ pub const WIDE_UP: f32 = 7.0;
 /// What a wide shot outside the room costs a lattice's score, against yards of floor spread and distance.
 const CAMERA_OUT_PENALTY: f32 = 40.0;
 
-/// The half-width of the places v1's rows use: no pack puts more than three in a row, at 1.5 apart.
+/// The narrowest arena: the half-width of the places v1's enemy rows use (no pack puts more than
+/// three in a row, at 1.5 apart).
 pub const CORE_YARDS: f32 = 1.5;
 
 #[derive(Clone, Debug)]
@@ -113,8 +131,9 @@ pub struct Tuning {
     pub slot_reach: f32,
     /// The exit leg's length when the config names no exit.
     pub exit_yards: f32,
-    /// When set, only the lattice's places within this many yards of the middle must be clear.
-    pub core: Option<f32>,
+    /// Only the lattice's places within this many yards of the middle must be clear (one of
+    /// [`CLEAR_WIDTHS`]).
+    pub core: f32,
 }
 
 impl Default for Tuning {
@@ -126,7 +145,7 @@ impl Default for Tuning {
             arena_spacing: 45.0,
             slot_reach: 1.5,
             exit_yards: 12.0,
-            core: None,
+            core: WALK_CLEAR,
         }
     }
 }
@@ -350,28 +369,30 @@ fn heading(from: V3, to: V3) -> f32 {
     (to[1] - from[1]).atan2(to[0] - from[0])
 }
 
-/// The lattice at `origin` facing `yaw`: every slot on open dry floor within reach of the origin's, each
-/// joined to the origin by a straight walk. With `t.core`, only the places within that many yards of
-/// the middle must be, and an outer place that is not takes its row's nearest clear height. Returns the
-/// floor heights, a score (lower better) and whether any outer place was not clear.
+/// The lattice at `origin` facing `yaw`: every slot within `t.core` yards of the middle on open dry
+/// floor within reach of the origin's, each joined to the origin by a straight walk; an outer place
+/// that is not takes its row's nearest clear height. Returns the floor heights, a score (lower
+/// better), the widest of [`CLEAR_WIDTHS`] every place within is clear to, and whether the wide shot
+/// stands outside the room.
 pub(crate) fn lattice(
     grid: &Grid,
     reach: &[bool],
     origin: NodeId,
     yaw: f32,
     t: Tuning,
-) -> Option<([[f32; 9]; 4], f32, bool, bool)> {
+) -> Option<([[f32; SLOT_ACROSS]; 4], f32, f32, bool)> {
     // Nobody fights swimming: water is floor to the walk, never to an arena.
     if grid.wet(origin) {
         return None;
     }
     let o = grid.pos(origin);
     let (s, c) = yaw.sin_cos();
-    let mut floor = [[0.0f32; 9]; 4];
+    let mut floor = [[0.0f32; SLOT_ACROSS]; 4];
     let mut score = 0.0;
-    let mut narrow = false;
+    // The narrowest blocked place so far: everything nearer the middle is clear.
+    let mut blocked = f32::INFINITY;
     for (fi, f) in SLOT_FORWARD.iter().enumerate() {
-        let mut clear = [None; 9];
+        let mut clear = [None; SLOT_ACROSS];
         for (li, l) in SLOT_LEFT.iter().enumerate() {
             let p = [o[0] + f * c - l * s, o[1] + f * s + l * c, o[2]];
             let found = grid.floor_near(p, t.slot_reach).filter(|&n| {
@@ -379,14 +400,14 @@ pub(crate) fn lattice(
             });
             match found {
                 Some(n) => clear[li] = Some(grid.pos(n)[2]),
-                None if t.core.is_some_and(|w| l.abs() > w) => narrow = true,
+                None if l.abs() > t.core => blocked = blocked.min(l.abs()),
                 None => return None,
             }
         }
-        for li in 0..9 {
+        for li in 0..SLOT_ACROSS {
             let z = clear[li].unwrap_or_else(|| {
                 // The nearest clear place towards the middle, which the core guarantees.
-                let mid = 4usize;
+                let mid = SLOT_ACROSS / 2;
                 let mut k = li;
                 while clear[k].is_none() {
                     k = if k < mid { k + 1 } else { k - 1 };
@@ -402,12 +423,24 @@ pub(crate) fn lattice(
     let camera = [o[0] - WIDE_BACK * c, o[1] - WIDE_BACK * s, o[2] + WIDE_UP];
     let camera_out = !grid.in_air(camera);
     let penalty = if camera_out { CAMERA_OUT_PENALTY } else { 0.0 };
+    let clear_left = clear_width(blocked);
     Some((
         floor,
-        score - 0.2 * grid.clearance(origin).min(6.0) + penalty,
-        narrow,
+        score - 0.2 * grid.clearance(origin).min(6.0)
+            + penalty
+            + NARROW_PENALTY * (FULL_CLEAR - clear_left),
+        clear_left,
         camera_out,
     ))
+}
+
+/// The widest of [`CLEAR_WIDTHS`] clear when the narrowest blocked place is `blocked` yards from the
+/// middle (infinite when none is).
+pub(crate) fn clear_width(blocked: f32) -> f32 {
+    CLEAR_WIDTHS
+        .into_iter()
+        .find(|&w| w < blocked)
+        .unwrap_or(CORE_YARDS)
 }
 
 const FACINGS_DEG: [f32; 7] = [0.0, 20.0, -20.0, 45.0, -45.0, 70.0, -70.0];
@@ -445,7 +478,8 @@ pub(crate) fn boss_arena(
         let toward = heading(o, spawn);
         for d in FACINGS_DEG {
             let yaw = toward + d.to_radians();
-            let Some((floor, score, narrow, camera_out)) = lattice(grid, reach, n, yaw, t) else {
+            let Some((floor, score, clear_left, camera_out)) = lattice(grid, reach, n, yaw, t)
+            else {
                 continue;
             };
             let front = [o[0] + 3.0 * yaw.cos(), o[1] + 3.0 * yaw.sin(), o[2]];
@@ -460,7 +494,7 @@ pub(crate) fn boss_arena(
                         facing: yaw,
                         floor,
                         from_spawn: Some(off),
-                        narrow,
+                        clear_left,
                         camera_out,
                     },
                 ));
@@ -472,7 +506,7 @@ pub(crate) fn boss_arena(
         if best.is_some() {
             break;
         }
-        let core = core.then_some(CORE_YARDS);
+        let core = if core { CORE_YARDS } else { WALK_CLEAR };
         let t = Tuning {
             slot_reach,
             core,
@@ -511,7 +545,7 @@ fn boss_arena_around(
             let toward = heading(o, spawn);
             for d in FACINGS_DEG {
                 let yaw = toward + d.to_radians();
-                let Some((floor, score, narrow, camera_out)) = lattice(grid, reach, n, yaw, t)
+                let Some((floor, score, clear_left, camera_out)) = lattice(grid, reach, n, yaw, t)
                 else {
                     continue;
                 };
@@ -527,7 +561,7 @@ fn boss_arena_around(
                             facing: yaw,
                             floor,
                             from_spawn: Some(off),
-                            narrow,
+                            clear_left,
                             camera_out,
                         },
                     ));
@@ -539,7 +573,8 @@ fn boss_arena_around(
 }
 
 /// Where [`boss_arena_around`] looks, in turn: yards from the spawn, how far a slot's floor may be above
-/// or below the origin's, and whether only [`CORE_YARDS`] must be clear. Near and narrow beats far.
+/// or below the origin's, and whether only [`CORE_YARDS`] must be clear (else [`WALK_CLEAR`]). Near
+/// and narrow beats far.
 pub(crate) const AROUND: [(f32, f32, bool); 5] = [
     (20.0, 1.5, false),
     (20.0, 3.0, false),
@@ -577,7 +612,8 @@ pub(crate) fn trash_arenas(
         let along = heading(a, b);
         for d in FACINGS_DEG {
             let yaw = along + d.to_radians();
-            if let Some((floor, score, narrow, camera_out)) = lattice(grid, reach, w[1], yaw, t) {
+            if let Some((floor, score, clear_left, camera_out)) = lattice(grid, reach, w[1], yaw, t)
+            {
                 let total = score + 0.05 * d.abs();
                 if best.as_ref().is_none_or(|b| total < b.0) {
                     best = Some((
@@ -588,7 +624,7 @@ pub(crate) fn trash_arenas(
                             facing: yaw,
                             floor,
                             from_spawn: None,
-                            narrow,
+                            clear_left,
                             camera_out,
                         },
                     ));

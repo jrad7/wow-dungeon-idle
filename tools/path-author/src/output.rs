@@ -4,7 +4,7 @@
 
 use std::fmt::Write as _;
 
-use crate::author::{Arena, End, Plan, SLOT_FORWARD, SLOT_LEFT, Walk};
+use crate::author::{Arena, End, FULL_CLEAR, Plan, SLOT_FORWARD, SLOT_LEFT, Walk};
 use crate::scene::SceneStats;
 use idle_render::{ArenaFloor, ArenaOverride, DungeonPath, PathSegment, Waypoint};
 
@@ -85,6 +85,7 @@ fn arena_override(a: &Arena) -> ArenaOverride {
             left: SLOT_LEFT.to_vec(),
             z: a.floor.iter().map(|row| row.to_vec()).collect(),
         }),
+        clear_left: (a.clear_left < FULL_CLEAR).then_some(a.clear_left),
     }
 }
 
@@ -265,7 +266,7 @@ pub fn report(
         }
         s.push('\n');
     }
-    s.push_str("## Arenas\n\nEach arena's places are §3.6's four rows by nine across, 3 yards either side of the middle; a narrow arena has only the middle 1.5 either side clear, all a row of three needs, and its outer places take the nearest clear height. The wide shot is §3.6's camera, 16 yards behind and 7 up; `outside` means no clear lattice near had it in the room's open air, so the fight is framed from inside a wall or outside the building.\n\n| segment | origin | facing° | floor spread (yd) | front row to boss spawn (yd) | clear | wide shot |\n|---|---|---|---|---|---|---|\n");
+    s.push_str("## Arenas\n\nEach arena's places are §3.6's four rows by thirteen across, 4.5 yards either side of the middle (issue #2). `clear` is how far either side every place is clear: 4.5 is the whole lattice; 3.0 or 1.5 means only the middle that wide is, the file says so (`clear_left`), its outer places take the nearest clear height, and the app squeezes the party's formation into it. The wide shot is §3.6's camera, 16 yards behind and 7 up; `outside` means no clear lattice near had it in the room's open air, so the fight is framed from inside a wall or outside the building.\n\n| segment | origin | facing° | floor spread (yd) | front row to boss spawn (yd) | clear | wide shot |\n|---|---|---|---|---|---|---|\n");
     for a in &walk.arenas {
         let zs = a.floor.iter().flatten();
         let lo = zs.clone().fold(f32::MAX, |m, z| m.min(*z));
@@ -278,7 +279,7 @@ pub fn report(
             degrees(a.facing),
             num(hi - lo, 2),
             a.from_spawn.map_or_else(|| "—".to_owned(), |d| num(d, 1)),
-            if a.narrow { "narrow" } else { "all" },
+            num(a.clear_left, 1),
             if a.camera_out { "outside" } else { "in" }
         );
     }

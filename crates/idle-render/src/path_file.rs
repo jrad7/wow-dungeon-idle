@@ -36,6 +36,10 @@ pub struct ArenaOverride {
     /// The floor's height under the rows, baked by `tools/path-author` (`[PRES-043]`); `None` on a
     /// hand-placed arena, whose rows stand at the origin's height.
     pub floor: Option<ArenaFloor>,
+    /// How far either side of the centre line the baked lattice is clear, in yards, when that is
+    /// less than the whole lattice (`[PRES-043]`, issue #2); `None` means the whole lattice is
+    /// clear. The combat scene squeezes the party's places into it.
+    pub clear_left: Option<f32>,
 }
 
 /// Floor heights on a lattice in the arena's own frame: `z[i][j]` is the floor `forward[i]` yards ahead
@@ -143,6 +147,8 @@ struct RawArena {
     origin: [f32; 3],
     facing_deg: f32,
     #[serde(default)]
+    clear_left: Option<f32>,
+    #[serde(default)]
     floor: Option<RawFloor>,
 }
 
@@ -183,11 +189,20 @@ fn arena(raw: &RawArena) -> Result<ArenaOverride, PathError> {
             })
         }
     };
+    if let Some(clear) = raw.clear_left
+        && !(clear.is_finite() && clear > 0.0)
+    {
+        return Err(PathError(format!(
+            "segment {}'s arena clear_left {clear} is not a positive width",
+            raw.segment
+        )));
+    }
     Ok(ArenaOverride {
         segment: raw.segment,
         origin: raw.origin,
         facing: raw.facing_deg.to_radians(),
         floor,
+        clear_left: raw.clear_left,
     })
 }
 
@@ -313,12 +328,15 @@ impl DungeonPath {
             .arena_overrides
             .iter()
             .map(|a| {
-                let head = format!(
+                let mut head = format!(
                     "        {{ \"segment\": {}, \"origin\": {}, \"facing_deg\": {}",
                     a.segment,
                     vec3(a.origin),
                     degrees(a.facing)
                 );
+                if let Some(clear) = a.clear_left {
+                    head.push_str(&format!(", \"clear_left\": {}", num(clear, 2)));
+                }
                 match &a.floor {
                     None => format!("{head} }}"),
                     Some(f) => {
@@ -487,6 +505,26 @@ mod tests {
         assert_eq!(again.to_json(), path.to_json());
         assert_eq!(again.waypoints[1].camera, path.waypoints[1].camera);
         assert_eq!(again.arena_overrides[0].floor, None);
+    }
+
+    // [PRES-043] Issue #2: an arena clear only part of the lattice carries `clear_left`, which
+    // reads and writes back; one with none writes none, and a non-positive width is refused.
+    #[test]
+    fn clear_left_round_trips() {
+        let mut path = DungeonPath::parse(EXAMPLE).unwrap();
+        assert_eq!(path.arena_overrides[0].clear_left, None);
+        assert!(!path.to_json().contains("clear_left"));
+        path.arena_overrides[0].clear_left = Some(3.0);
+        let json = path.to_json();
+        assert!(
+            json.contains("\"facing_deg\": 90.0, \"clear_left\": 3.00"),
+            "{json}"
+        );
+        let again = DungeonPath::parse(&json).unwrap();
+        assert_eq!(again.arena_overrides[0].clear_left, Some(3.0));
+        assert_eq!(again.to_json(), json);
+        let bad = json.replace("\"clear_left\": 3.00", "\"clear_left\": 0");
+        assert!(DungeonPath::parse(&bad).is_err());
     }
 
     // [PRES-030] [V1-003] The real Deadmines path: one span for each of `dungeon.json`'s 14

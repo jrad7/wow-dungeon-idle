@@ -33,35 +33,35 @@ The walk drops off no ledge and takes no link.
 
 ## Arenas
 
-Each arena's places are §3.6's four rows by nine across, 3 yards either side of the middle; a narrow arena has only the middle 1.5 either side clear, all a row of three needs, and its outer places take the nearest clear height. The wide shot is §3.6's camera, 16 yards behind and 7 up; `outside` means no clear lattice near had it in the room's open air, so the fight is framed from inside a wall or outside the building.
+Each arena's places are §3.6's four rows by thirteen across, 4.5 yards either side of the middle (issue #2). `clear` is how far either side every place is clear: 4.5 is the whole lattice; 3.0 or 1.5 means only the middle that wide is, the file says so (`clear_left`), its outer places take the nearest clear height, and the app squeezes the party's formation into it. The wide shot is §3.6's camera, 16 yards behind and 7 up; `outside` means no clear lattice near had it in the room's open air, so the fight is framed from inside a wall or outside the building.
 
 | segment | origin | facing° | floor spread (yd) | front row to boss spawn (yd) | clear | wide shot |
 |---|---|---|---|---|---|---|
-| trogg_caves | [-133.11, -32.14, -33.00] | 180.0 | 0.80 | — | all | in |
-| trogg_caves | [-186.11, -32.14, -44.80] | 250.0 | 1.10 | — | all | in |
-| trogg_caves | [-229.11, -32.64, -56.10] | 180.0 | 1.50 | — | all | in |
-| trogg_caves | [-255.11, -28.64, -59.80] | 135.0 | 1.50 | — | all | in |
-| lava_bridge | [-213.11, -6.14, -61.80] | 0.0 | 0.30 | — | all | in |
-| oggleflint_approach | [-148.61, 35.86, -38.80] | 71.6 | 0.20 | 0.2 | all | in |
-| earthborer_tunnels | [-148.61, 33.36, -38.80] | 270.0 | 0.30 | — | all | in |
-| earthborer_tunnels | [-214.11, -6.14, -61.80] | 180.0 | 0.20 | — | all | in |
-| earthborer_tunnels | [-297.11, -41.14, -60.80] | 135.0 | 0.70 | — | all | in |
-| earthborer_tunnels | [-289.61, 5.36, -46.30] | 0.0 | 2.20 | — | all | in |
-| earthborer_tunnels | [-231.61, 7.36, -44.40] | 0.0 | 0.90 | — | all | in |
-| lava_platform | [-188.61, 9.36, -33.00] | 45.0 | 1.90 | — | all | in |
-| lava_platform | [-140.61, 11.36, -21.20] | 0.0 | 1.80 | — | all | in |
-| lava_platform | [-115.61, 32.36, -17.70] | 110.0 | 1.00 | — | all | in |
-| lava_platform | [-163.61, 74.86, -21.00] | 180.0 | 0.70 | — | all | in |
-| lava_platform | [-193.61, 97.86, -24.60] | 90.0 | 1.00 | — | all | in |
-| lava_platform | [-196.61, 103.86, -24.70] | 115.0 | 1.00 | — | all | in |
-| taragaman_approach | [-241.61, 150.36, -18.70] | 189.5 | 0.20 | 0.0 | all | in |
-| searing_blade_camp | [-247.11, 149.86, -18.70] | 180.0 | 0.10 | — | all | in |
-| searing_blade_camp | [-287.11, 153.86, -25.30] | 115.0 | 1.10 | — | all | in |
-| searing_blade_camp | [-297.61, 197.36, -25.00] | 110.0 | 0.70 | — | all | in |
-| lower_cave | [-300.61, 204.86, -25.00] | 135.0 | 0.80 | — | all | in |
-| lower_cave | [-351.61, 211.36, -21.70] | 180.0 | 0.70 | — | all | in |
-| jergosh_approach | [-374.11, 210.36, -21.80] | 201.8 | 0.00 | 0.3 | all | in |
-| lava_flow | [-369.11, 210.36, -21.80] | 45.0 | 0.10 | — | all | in |
-| lava_flow | [-363.11, 249.86, -5.10] | 180.0 | 1.90 | — | all | in |
-| lava_flow | [-381.11, 237.86, -4.60] | 205.0 | 1.20 | — | all | in |
-| bazzalan_approach | [-386.11, 148.36, 7.80] | 291.8 | 0.00 | 0.3 | all | in |
+| trogg_caves | [-107.11, -32.14, -30.10] | 180.0 | 2.30 | — | 4.5 | in |
+| trogg_caves | [-184.11, -32.14, -44.60] | 225.0 | 1.70 | — | 4.5 | in |
+| trogg_caves | [-229.11, -32.64, -56.10] | 180.0 | 1.90 | — | 3.0 | in |
+| trogg_caves | [-255.11, -28.64, -59.80] | 135.0 | 1.70 | — | 3.0 | in |
+| lava_bridge | [-217.11, -6.14, -61.80] | 45.0 | 0.10 | — | 4.5 | in |
+| oggleflint_approach | [-148.61, 35.86, -38.80] | 71.6 | 0.30 | 0.2 | 4.5 | in |
+| earthborer_tunnels | [-148.61, 33.36, -38.80] | 270.0 | 0.30 | — | 4.5 | in |
+| earthborer_tunnels | [-215.11, -6.14, -61.80] | 160.0 | 0.20 | — | 4.5 | in |
+| earthborer_tunnels | [-295.11, -42.14, -60.70] | 180.0 | 0.70 | — | 4.5 | in |
+| earthborer_tunnels | [-288.61, 5.36, -46.20] | 0.0 | 2.50 | — | 3.0 | in |
+| earthborer_tunnels | [-232.61, 7.36, -44.40] | 0.0 | 1.30 | — | 4.5 | in |
+| lava_platform | [-187.61, 9.36, -32.90] | 20.0 | 1.80 | — | 4.5 | in |
+| lava_platform | [-140.61, 11.36, -21.20] | 0.0 | 1.90 | — | 3.0 | in |
+| lava_platform | [-127.61, 62.36, -21.60] | 155.0 | 2.20 | — | 4.5 | in |
+| lava_platform | [-142.61, 73.86, -21.60] | 180.0 | 1.30 | — | 4.5 | in |
+| lava_platform | [-194.11, 98.86, -24.70] | 90.0 | 1.50 | — | 4.5 | in |
+| lava_platform | [-197.11, 104.86, -24.70] | 135.0 | 1.50 | — | 4.5 | in |
+| taragaman_approach | [-241.61, 150.36, -18.70] | 189.5 | 0.30 | 0.0 | 4.5 | in |
+| searing_blade_camp | [-247.11, 149.86, -18.70] | 180.0 | 0.10 | — | 4.5 | in |
+| searing_blade_camp | [-291.11, 156.86, -25.30] | 180.0 | 2.50 | — | 4.5 | in |
+| searing_blade_camp | [-297.61, 197.36, -25.00] | 110.0 | 1.50 | — | 4.5 | in |
+| lower_cave | [-331.61, 217.86, -20.40] | 200.0 | 1.00 | — | 4.5 | in |
+| lower_cave | [-351.61, 211.36, -21.70] | 180.0 | 0.90 | — | 4.5 | in |
+| jergosh_approach | [-374.11, 210.36, -21.80] | 201.8 | 0.00 | 0.3 | 4.5 | in |
+| lava_flow | [-369.11, 210.36, -21.80] | 45.0 | 0.10 | — | 4.5 | in |
+| lava_flow | [-362.11, 249.86, -5.10] | 205.0 | 2.20 | — | 4.5 | in |
+| lava_flow | [-381.11, 237.86, -4.60] | 205.0 | 1.20 | — | 3.0 | in |
+| bazzalan_approach | [-386.11, 148.36, 7.80] | 291.8 | 0.00 | 0.3 | 4.5 | in |

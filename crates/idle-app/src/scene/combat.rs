@@ -1393,6 +1393,7 @@ mod tests {
             origin: [10.0, 20.0, 30.0],
             facing: PI / 2.0,
             floor: None,
+            clear_left: None,
         };
         let mut f = fixture(vec![arena.clone()]);
         f.in_fight(1);
@@ -1431,6 +1432,7 @@ mod tests {
             origin: [10.0, 20.0, 30.0],
             facing: PI / 2.0,
             floor: Some(floor.clone()),
+            clear_left: None,
         };
         let close = ArenaOverride {
             origin: [90.0, 0.0, 30.0],
