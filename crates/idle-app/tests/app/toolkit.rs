@@ -21,7 +21,7 @@ use idle_app::ui::{
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
-const FONT: &[u8] = include_bytes!("../../../assets/fonts/Alegreya-Variable.ttf");
+const FONT: &[u8] = include_bytes!("../../../../assets/fonts/Alegreya-Variable.ttf");
 
 /// Time for fonts, layout and the stub's images to settle.
 const SETTLE_FRAMES: u32 = 8;

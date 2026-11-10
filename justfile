@@ -203,6 +203,8 @@ lint-repo:
     @grep -q '^## Owner verification checklist' .github/pull_request_template.md || { echo "lint-repo: .github/pull_request_template.md lacks the owner verification checklist [TEST-080]"; exit 1; }
     @# [TEST-091] no retries of failing tests in CI or the test runner
     @! grep -rniE 'retr[i]es|retry' .github justfile $(ls -d .config 2>/dev/null) | grep -v '^justfile:.*\[TEST-091\]' || { echo "lint-repo: a test retry is configured [TEST-091]"; exit 1; }
+    @# idle-app's integration tests are one binary (docs/DEVELOPMENT.md §4): a file straight under tests/ is another 1 GB link
+    @! ls crates/idle-app/tests/*.rs 2>/dev/null | grep . || { echo "lint-repo: put idle-app tests in crates/idle-app/tests/app/ with a mod line in its main.rs"; exit 1; }
     @echo "lint-repo ok"
 
 # --- warn -------------------------------------------------------------------

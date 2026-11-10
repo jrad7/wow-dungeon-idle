@@ -70,9 +70,9 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 
 A widget is a bundle a screen spawns, with its own marker added: `parent.spawn((button(&fonts, "Start"),
 StartRun))`. It says what happened through a `UiEvent` message, and the screen issues any `Command`
-(spec 10 §3.8). `src/ui/` cannot name the sim, and it runs with none (`tests/ui_fence.rs`, `tests/toolkit.rs`).
+(spec 10 §3.8). `src/ui/` cannot name the sim, and it runs with none (`tests/app/ui_fence.rs`, `tests/app/toolkit.rs`).
 
-- **The look** is all in `ui/theme.rs` (`[PRES-060]`). `tests/ui_fence.rs` refuses a colour, a pixel size,
+- **The look** is all in `ui/theme.rs` (`[PRES-060]`). `tests/app/ui_fence.rs` refuses a colour, a pixel size,
   a font size or a bare `Text::new` anywhere else, examples included.
 - **Fonts:** Alegreya (OFL, `assets/fonts/`) is built into the binary. On wenilla the client's Friz
   Quadrata takes over when it has loaded, already-spawned text included. The stub keeps Alegreya, as it
@@ -83,7 +83,7 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
   puts in a `UiSkin`, which asks `idle_render_wenilla::client_image` for the client's eight files
   (`UI-DialogBox-Border`, `UI-Tooltip-Border`, `UI-Panel-Button-Up`/`Down`/`Disabled`, the character sheet's
   two tabs, `UI-StatusBar`). As each arrives every frame wearing it is dressed: its flat colours go and a
-  nine-sliced `ImageNode` comes, which sizes nothing, so the layout is the flat one's (`tests/skin.rs`). A
+  nine-sliced `ImageNode` comes, which sizes nothing, so the layout is the flat one's (`tests/app/skin.rs`). A
   border strip is composed into a nine-slice the frame it arrives, as the engine's sprites lose their pixels
   on upload. The stub, and any file that fails, keep the flat theme. Icon buttons, toasts and text fields
   stay flat.
@@ -104,7 +104,7 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
 
 `just gallery` saves every widget at 1280×720 and 2560×1440 at the slider's two ends, in `target/gallery/`,
 with no window. On wenilla it takes `--window --renderer wenilla --data DIR --features renderer-wenilla`.
-`tests/toolkit.rs` measures the layout in Alegreya, as the client's font is not in the repo. Friz Quadrata
+`tests/app/toolkit.rs` measures the layout in Alegreya, as the client's font is not in the repo. Friz Quadrata
 is wider, and has only been checked by eye, on the Windows build at 1280×720 and 1.5×.
 
 ## Diagnostics
@@ -142,7 +142,7 @@ does not read it: it draws `Frames`, the sim's view of the tick on screen.
 
 Run durations are sim ticks; watching one takes longer, because a beat's padding stretches each fight. Task
 5.1.3 measured one seeded run of each dungeon at 1x on simulated 60 fps frames
-(`tests/pacing.rs`, `watch_time_per_dungeon`, `cargo test -p idle-app --test pacing -- --nocapture` prints
+(`tests/app/pacing.rs`, `watch_time_per_dungeon`, `cargo test -p idle-app --test app pacing -- --nocapture` prints
 the table): a fresh party as spec 12's run-duration rows measure it (`fresh_min_level`: the dungeon's lowest
 level, starter gear, Horde, auto-pick, through `idle_sim::harness`), seed 1, at `c02279e`'s content. A fight
 runs from `CombatStarted` to `CombatEnded` in the sim, and on screen until `CombatEnded`'s `FightEnd` beat
@@ -163,7 +163,7 @@ factor running away, not a target.
 
 What the pacer lets out is dispatched in `player::release` (`[PRES-020]`): `Router::route` says what moves a
 state, and `player::ticker` shows the line. `route`, `describe` and `kind_name` have no wildcard, and
-`tests/describe.rs` scans their source for one, since `clippy::wildcard_enum_match_arm` was tried and stayed
+`tests/app/describe.rs` scans their source for one, since `clippy::wildcard_enum_match_arm` was tried and stayed
 silent on `route`. `Coverage` counts each variant in from `drain_events` and
 out of dispatch, and `{ "expect_dispatched": [...] }` fails a script if any went nowhere.
 
@@ -233,7 +233,7 @@ raise, as a body does not run. Every visual the fight still holds, a run aura's 
 fight is let go of, so `fx` in diagnostics is 0 between fights.
 
 `Dispatch::cut_animations` is catch-up's last stage or a skip: no one-shots, no swirl, no flee run, and a raise is
-a plain Stand. Death is a pose, so it is kept. So `[PRES-023]` holds model by model, and `tests/combat_scene.rs`
+a plain Stand. Death is a pose, so it is kept. So `[PRES-023]` holds model by model, and `tests/app/combat_scene.rs`
 checks each unit's clip and visibility against the sim's `status` at every tick of every golden.
 
 **Cut-ins** (§3.6): a `cutin` cast goes over the caster's shoulder for 0.6 s of game time, and a crit of 25% of
@@ -273,7 +273,7 @@ slot and the aura row take no room, so a walk frame is name and bars). They show
 summary. A member carried dead reads Dead.
 
 `hud` draws the frames, remakes them when the fight or its units change, and otherwise moves bars, words and
-sweeps in place. Each frame's node holds its `UnitFrame` (`UnitFrameNode`). `tests/hud.rs` plays a whole RFC run
+sweeps in place. Each frame's node holds its `UnitFrame` (`UnitFrameNode`). `tests/app/hud.rs` plays a whole RFC run
 and holds every frame drawn, the walk's too, and every aura icon's tooltip, to a separate game fed the same
 commands; `hud`'s own test loads 120 saves made
 mid-fight and draws each the same. `just hud-shot` saves the first fight at 1280×720 and 2560×1440.
@@ -344,7 +344,7 @@ The numbers come from `RunTally`, which keeps the run's `XpGained`, `LootDropped
 timeline lets them out. Under it, whichever run-end choice the sim waits on, talent picks before the invite,
 and Continue (`AcknowledgeSummary`), disabled while one waits. The sim asks a run-end `TalentPick` only with
 auto-pick on (spec 08's change log, task 1.7.1), so a player with it off picks tiers on the hero sheet (task
-4.5.4); `tests/summary.rs` turns auto-pick off after the policy has asked one.
+4.5.4); `tests/app/summary.rs` turns auto-pick off after the policy has asked one.
 
 A script with `"answer_with_ui": true` presses the first enabled button of each overlay or summary choice
 through `UiEvent`, and `press_continue` presses Continue; `expect_answered_by_ui` checks the kinds.
@@ -358,7 +358,7 @@ a script's fixed frames) and sends `AcknowledgeSummary`; back in the hub, `repea
 `StartRun` in `Snapshot.repeat.run`, the sim's `repeat_last` rule, and the run's own `RunStarted` takes the app
 in. It does not start for `Snapshot.repeat.stop` (a talent pick left to the player, recruits waiting, a bank
 over `bank_warn_count`, nothing to run) or a key pressed during the countdown, and a stop holds for the rest of
-that summary; Continue still goes to the hall. `scripts/repeat.json` (`tests/repeat.rs`, `just smoke`) plays
+that summary; Continue still goes to the hall. `scripts/repeat.json` (`tests/app/repeat.rs`, `just smoke`) plays
 three Ragefire Chasm runs from one Start and stops the fourth with a key (`press_key`, `await_text`).
 
 ## The main menu and hero creation
@@ -396,7 +396,7 @@ slate to `target/gallery/`.
 
 A saved appearance is not checked again on load. One out of range stands as the stub's capsule, and on wenilla
 an unknown skin, gender or race is an `AssetFailed` and its capsule while a face or hair without art draws
-without it (`idle-render-wenilla`'s README); `tests/creation.rs` walks a run with a saved skin of 200.
+without it (`idle-render-wenilla`'s README); `tests/app/creation.rs` walks a run with a saved skin of 200.
 
 **A refused command** is a toast with the error's own text (`[PRES-111]`). `{ "expect_refused": ... }` and
 `{ "expect_toast": "..." }` show it in `just smoke`; any other refusal still fails a script.
@@ -419,7 +419,7 @@ named by `--renderer`, `IDLE_RENDERER` or the page's query wins, else the record
 a preferred wenilla this build or machine cannot start is the stub with no refusal. `web/boot.js` reads the
 record too, and skips the client preload when it prefers the stub and the page names no renderer. A record
 that cannot be read (not JSON, another version, a scale outside 75–150 %) is the defaults with a warning
-toast; the next press writes a good one. `tests/prefs.rs` restarts the app over one `--saves` folder; the
+toast; the next press writes a good one. `tests/app/prefs.rs` restarts the app over one `--saves` folder; the
 browser check: `just web-stub-build`, serve `target/web-stub`, open `?script=prefs`, then reload
 `?script=prefs-check`; with `wdi.prefs` set to something unreadable, `?script=prefs-reset`.
 
@@ -437,7 +437,7 @@ a toast for what reconciliation changed (each warning is logged), and spec 11 §
 `AutoBackup` for an autosave that does not parse. Any other failure leaves the menu up and every slot as it
 was. The game opens into the state it was saved in (`saves::entry`): the hub, or `Run::Loading` and then the
 walk, the fight (its view drawn with no `CombatStarted`), the choice's overlay, or the summary, with the
-pacer at the saved tick and the router told where the run is (`Moves::resume`). `tests/saves.rs` opens a save
+pacer at the saved tick and the router told where the run is (`Moves::resume`). `tests/app/saves.rs` opens a save
 from every phase of a run and checks the state, the snapshot and the fight's frames.
 
 ### In a page
@@ -463,7 +463,7 @@ to: spec 11 §3.2's `PersistTask`.
 - The diagnostics panel's save row names the store, `fallback` when it is `localStorage`, and the writes in
   flight.
 
-`tests/web_saves.rs` drives the app over a fake page. The browser itself, task 4.6.2's check: build
+`tests/app/web_saves.rs` drives the app over a fake page. The browser itself, task 4.6.2's check: build
 `just web-stub-build`, serve `target/web-stub`, and open `?stub=1&script=save` (a hero into Ragefire Chasm,
 stopping on the walk), then go to `?stub=1&script=resume` (Continue from the menu), with IndexedDB and with
 it hidden from the page.
@@ -494,7 +494,7 @@ Saving over a slot that holds a save, deleting one, and importing over one each 
   which writes, then opens it as Load does. The bytes written are the save as exported (compact JSON).
 - **A failed autosave**'s warning toast has an *Export* button, which opens the game's export (spec 11 §3.8).
 
-`tests/transfer.rs` imports an `idle-headless export` of a format-1 save, imports the app's export as
+`tests/app/transfer.rs` imports an `idle-headless export` of a format-1 save, imports the app's export as
 `idle-headless import` does and gets the same game, shows four refused texts' errors, and confirms each
 replace and delete.
 
@@ -524,7 +524,7 @@ is: the hub, or the run the budget ended inside, which loads its interior again.
 `dismiss_report` pressed early leaves once the report is in. The undrained events of the timeline it
 replaced are dropped, and the player starts again at the game's tick.
 
-`tests/offline.rs`: a save last seen 8 h ago, mid-run, catches up over many frames and its report and tick
+`tests/app/offline.rs`: a save last seen 8 h ago, mid-run, catches up over many frames and its report and tick
 equal `idle_sim::offline::simulate`'s for the same save and ticks, which is what `idle-headless offline`
 prints; a clock set back and a 30 s absence skip it; a 1 h cap truncates and says so; a page back from 2 h
 hidden catches up from the hub and from a run, and from the menu does not; an early dismiss waits. The
@@ -590,7 +590,7 @@ back row, from the swirl to the fight's end: no v1 pack has more than 3 creature
 
 **`--script check`** (`scripts/check.json`) makes a hero, sets 4x, and runs Ragefire Chasm, Wailing
 Caverns and the Deadmines in turn, answering every choice with its first option, on real time. Each
-dungeon unlocks the next, so seed 12 is one where the first two clear (seed 1 wipes in Wailing Caverns since task 5.2.4, seed 19 since task 5.2.6); `tests/check.rs` runs it on the stub,
+dungeon unlocks the next, so seed 12 is one where the first two clear (seed 1 wipes in Wailing Caverns since task 5.2.4, seed 19 since task 5.2.6); `tests/app/check.rs` runs it on the stub,
 fast-forwarded, and holds it to three summaries.
 
 **`--script whole`** (`scripts/whole.json`, task 4.9.3) is the whole game once: a hero made on screen, a
@@ -599,7 +599,7 @@ Export copied and imported from the menu into Slot 2 with *Save to Slot 2 and pl
 the hub into the offline report and on. Seed 18 clears all three (seed 1 wipes in the Deadmines, seed 2 there too, seed 4 in Ragefire Chasm since task
 5.2.4's creature scales, and seed 5, used from 5.2.4 to 5.2.5, in Wailing Caverns since task 5.2.6). It
 is written for real time, as a `--check` on wenilla natively or in a page; `just smoke` runs it on the
-stub with `--ticks-per-frame 50`, and `tests/whole.rs` holds it to three clears. Steps it adds:
+stub with `--ticks-per-frame 50`, and `tests/app/whole.rs` holds it to three clears. Steps it adds:
 `{ "press_save": "export_game" | { "save_to": N } | { "load": N } | "load_auto" }` presses a save
 button whose label repeats on screen (Settings' Export and Save here per slot, the menu's Load per
 card), and `{ "await_any": [...] }` waits for any of several stages. A scripted run holds the clipboard

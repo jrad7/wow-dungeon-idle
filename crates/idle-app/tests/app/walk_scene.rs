@@ -355,7 +355,7 @@ fn a_whole_run_makes_its_calls_in_order() {
 
     // Every WalkProgress the sim sent reached the scene, up to the exit's own waypoint.
     let dungeon_end = idle_render::DungeonPath::parse(include_str!(
-        "../../../content/base/dungeons/ragefire_chasm/path.json"
+        "../../../../content/base/dungeons/ragefire_chasm/path.json"
     ))
     .expect("the path")
     .waypoints

@@ -144,6 +144,12 @@ Test names or an adjacent comment carry the tag: `// [RUN-021]`.
 `just coverage-tags` lists spec tags with no test reference and fails on any one
 unless the owning spec defers it: every prefix is required since task 5.6.1 (spec 12 §3.7).
 
+**idle-app's integration tests are one binary**, `crates/idle-app/tests/app/` (`--test app`): a new
+test file goes there with a `mod` line in its `main.rs`, never straight under `tests/`. Every file in
+`tests/` is its own executable, and each one that links Bevy and the engine is about 1 GB, built once
+for the stub and once more by `check-wenilla`; 27 of them took one `just ci` to about 55 GB and GitHub's
+runner past its disk (2026-11-10). The same holds for any crate whose tests link Bevy.
+
 ## 5. Determinism checklist (run mentally before committing sim code)
 
 - Did I add a float? A HashMap? A `SystemTime`? A thread?
