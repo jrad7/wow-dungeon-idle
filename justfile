@@ -47,10 +47,10 @@ check:
     if [ $was_clean = 1 ] && clean && [ "$(git rev-parse 'HEAD^{tree}')" = "$tree" ]; then echo "$tree" >> "$stamp"; fi
 
 # What `just check` runs, every time.
-check-all: fmt clippy lint-fence deny test wasm-sim validate golden lint-repo
+check-all: fmt clippy lint-fence deny test wasm-sim validate golden lint-repo tools-test
 
 # Everything CI runs: hard recipes in order, then warn-only recipes.
-ci: fmt clippy lint-fence deny test test-wasm validate golden smoke schema coverage-tags lint-repo check-wenilla
+ci: fmt clippy lint-fence deny test test-wasm validate golden smoke schema coverage-tags lint-repo tools-test check-wenilla
     -just bench
     -just balance-check
 
@@ -190,6 +190,10 @@ schema:
 # §3.7). ../planning/ is outside git, so a checkout without it (CI) skips and says so.
 coverage-tags:
     @if [ -d ../planning/specs ]; then cargo run -q -p idle-headless -- coverage-tags --specs ../planning/specs --repo .; else echo "coverage-tags: skipped, ../planning/specs is not here (outside git)"; fi
+
+# The Python tools' unit tests (tools/issue-loop: the poller and its dashboard, issue #16).
+tools-test:
+    python3 -m unittest discover -s tools/issue-loop/tests
 
 # Repo hygiene checks that are not unit-testable ([TEST-061]).
 lint-repo:

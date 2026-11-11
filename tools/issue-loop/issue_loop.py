@@ -13,6 +13,9 @@ docs/ISSUE-WORKFLOW.md. Stdlib only; talks to GitHub through `gh api`.
     just issues status              plans, labels, and the poller's next action (dry run)
     just issues once | watch        poll once / forever
     just issues tail [-f] [FILE]    the newest run's stream log, readable (-f follows it)
+
+The poller publishes what it is doing in STATE_DIR/status.json (`write_status`), and
+`kill -USR1 <its pid>` ends its sleep between polls early ("Poll now" in the dashboard).
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 import urllib.parse
 from pathlib import Path
@@ -368,6 +372,48 @@ def now_iso() -> str:
     return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _iso_in(seconds: float) -> str:
+    t = dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=seconds)
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def write_status(**fields: object) -> None:
+    """Merge FIELDS into STATE_DIR/status.json (atomically) and stamp `updated`. The poller's
+    own account of what it is doing, read by the dashboard: `pid`, `phase` (starting |
+    polling | running | sleeping | error, or idle after `once`), `interval`, `last_tick`,
+    `next_tick`, `last_error`, `run` (the Claude run going now, or null) and `last_run`."""
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    path = STATE_DIR / "status.json"
+    try:
+        status = json.loads(path.read_text())
+        if not isinstance(status, dict):
+            status = {}
+    except (OSError, json.JSONDecodeError):
+        status = {}
+    status.update(fields)
+    status["updated"] = now_iso()
+    tmp = STATE_DIR / f"status.json.{os.getpid()}.tmp"
+    tmp.write_text(json.dumps(status, indent=1))
+    tmp.replace(path)
+
+
+# Set by SIGUSR1 (`kill -USR1 <poller pid>`, the dashboard's "Poll now"): end the sleep early.
+WAKE = threading.Event()
+
+
+def sleep_or_wake(seconds: float, step: float = 1.0) -> bool:
+    """Sleep SECONDS in short steps; return True (and clear the flag) as soon as WAKE is set.
+    A wake that arrives during a run stays set, so the sleep after that tick ends at once."""
+    end = time.monotonic() + seconds
+    while not WAKE.is_set():
+        left = end - time.monotonic()
+        if left <= 0:
+            return False
+        time.sleep(min(step, left))
+    WAKE.clear()
+    return True
+
+
 def recent_comments() -> list[dict]:
     since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
     items = api_list(f"repos/{SLUG}/issues/comments?sort=created&direction=asc&since={since}")
@@ -508,8 +554,13 @@ def run_claude(n: int, kind: str, prompt: str, trigger: dict | None) -> int:
     with log.open("w") as fh:
         proc = subprocess.Popen(cmd, cwd=WORKSPACE, env=env, stdout=fh, stderr=subprocess.STDOUT,
                                 start_new_session=True)
+        started = now_iso()
+        write_status(phase="running", run={"issue": n, "kind": kind, "prompt": prompt, "log": str(log),
+                                           "claude_pid": proc.pid, "started": started})
         rc = wait_for_run(proc, log, f"#{n} {kind}")
     print(f"[{now_iso()}] #{n} {kind}: exit {rc}", flush=True)
+    write_status(phase="polling", run=None, last_run={"issue": n, "kind": kind, "log": str(log),
+                                                       "started": started, "ended": now_iso(), "rc": rc})
     if trigger:
         react(trigger["id"], "rocket" if rc == 0 else "confused")
     if rc:
@@ -785,10 +836,14 @@ def main() -> None:
     elif a.cmd == "tail":
         cmd_tail(a.follow, a.log)
     elif a.cmd == "once":
+        write_status(pid=os.getpid(), phase="polling", run=None, next_tick=None)
         tick()
+        write_status(phase="idle", last_tick=now_iso())
     elif a.cmd == "watch":
         interval = env_int("WDI_INTERVAL", 120)
         print(f"issue-loop: watching {SLUG} every {interval}s as owner {OWNER}", flush=True)
+        signal.signal(signal.SIGUSR1, lambda *_: WAKE.set())
+        write_status(pid=os.getpid(), phase="starting", interval=interval, run=None, next_tick=None)
         me = Path(__file__).resolve()
         born = me.stat().st_mtime
         while True:
@@ -796,12 +851,19 @@ def main() -> None:
             if me.stat().st_mtime != born:
                 print(f"[{now_iso()}] issue-loop: {me.name} changed; restarting", flush=True)
                 os.execv(sys.executable, [sys.executable, str(me), *sys.argv[1:]])
+            write_status(phase="polling", next_tick=None)
+            phase = "sleeping"
             try:
                 while tick():  # after a run, look again at once
                     pass
+                write_status(last_tick=now_iso(), last_error=None)
             except (GhError, subprocess.CalledProcessError) as e:
                 print(f"[{now_iso()}] issue-loop: {e}", file=sys.stderr, flush=True)
-            time.sleep(interval)
+                phase = "error"  # kept through the sleep, so the dashboard shows it
+                write_status(last_tick=now_iso(), last_error=str(e), run=None)
+            write_status(phase=phase, next_tick=_iso_in(interval))
+            if sleep_or_wake(interval):
+                print(f"[{now_iso()}] issue-loop: woken by SIGUSR1; polling now", flush=True)
 
 
 if __name__ == "__main__":
