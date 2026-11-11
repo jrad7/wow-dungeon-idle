@@ -513,7 +513,9 @@ pub(crate) fn forget_game(
     mut ticker: ResMut<Ticker>,
     mut frames: ResMut<Frames>,
     mut control: ResMut<Control>,
+    mut meter: ResMut<crate::hud::meter::DamageMeter>,
 ) {
+    meter.clear();
     *moves = Moves::default();
     *control = Control::default();
     frames.clear();

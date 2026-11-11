@@ -255,6 +255,7 @@ impl Plugin for GamePlugin {
             .init_resource::<Frames>()
             .init_resource::<Control>()
             .init_resource::<Ticker>()
+            .init_resource::<hud::meter::DamageMeter>()
             .init_resource::<CommandFailures>()
             .init_resource::<RunInterior>()
             .init_resource::<CurrentWalk>()

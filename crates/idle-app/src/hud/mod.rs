@@ -7,6 +7,7 @@
 //! skip and abandon bar is [`crate::player::controls`]'s.
 
 pub mod floating;
+pub mod meter;
 pub mod model;
 
 use std::collections::BTreeMap;

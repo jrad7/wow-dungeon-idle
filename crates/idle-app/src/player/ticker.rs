@@ -11,6 +11,7 @@ use idle_content::ContentDb;
 use idle_sim::{EventKind, Snapshot};
 
 use super::describe::{Cast, Names, describe};
+use crate::hud::meter::DamageMeter;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{UiFonts, theme};
@@ -158,13 +159,14 @@ pub(crate) fn draw_ticker(
     }
 }
 
-/// What dispatch let out this frame, as text. One snapshot for all of it, however many there are
+/// What dispatch let out this frame, as text, and into the damage meter (`[PRES-045]`). One snapshot for all of it, however many there are
 /// (`[PRES-100]`).
 pub(crate) fn show_released(
     content: Res<Content>,
     mut dispatch: ResMut<super::Dispatch>,
     mut session: ResMut<Session>,
     mut ticker: ResMut<Ticker>,
+    mut meter: ResMut<DamageMeter>,
 ) {
     dispatch.cut_animations = false;
     if dispatch.out.is_empty() {
@@ -172,6 +174,7 @@ pub(crate) fn show_released(
     }
     let snapshot = session.view();
     for event in dispatch.out.drain(..) {
+        meter.note(&event, &content.0);
         ticker.show(&event.kind, snapshot, &content.0);
     }
 }
