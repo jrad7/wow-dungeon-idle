@@ -33,8 +33,8 @@ use crate::session::Content;
 use crate::states::{AppState, RunState};
 use crate::tooltips::aura_tooltip;
 use crate::ui::{
-    Bar, BarFill, Portrait, PortraitSource, TipLine, Tooltip, UiFonts, empty_portrait, hud_frame,
-    hud_text, portrait, smooth_bar, theme, tint_fill,
+    Bar, BarFill, Portrait, PortraitSource, TipLine, TipTone, Tooltip, UiFonts, empty_portrait,
+    hud_frame, hud_text, portrait, smooth_bar, theme, tint_fill,
 };
 
 /// The frames as last drawn, and what the model keeps between frames.
@@ -114,6 +114,10 @@ pub enum FrameBar {
 /// An aura icon's sweep.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AuraSweep;
+
+/// The last icon of an aura area that has more auras than fit: `+N`, its tooltip naming the auras it hides.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AuraMore;
 
 /// An aura icon: whose, and which aura, for a test to read its `Tooltip` against the sim.
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
@@ -267,6 +271,24 @@ fn aura_order(frame: &UnitFrame) -> Vec<&AuraFrame> {
         .iter()
         .partition(|aura| aura.kind == AuraKind::Debuff);
     debuffs.into_iter().chain(rest).collect()
+}
+
+/// The auras a frame shows as icons and the ones folded into its `+N` icon, in [`aura_order`]: all of
+/// them while they fit in [`theme::HUD_AURA_ROWS`] rows, otherwise one slot fewer, the last slot the `+N`.
+fn shown_auras(frame: &UnitFrame) -> (Vec<&AuraFrame>, Vec<&AuraFrame>) {
+    let mut shown = aura_order(frame);
+    let cap = theme::HUD_AURAS_PER_ROW * theme::HUD_AURA_ROWS;
+    if shown.len() <= cap {
+        return (shown, Vec::new());
+    }
+    let folded = shown.split_off(cap - 1);
+    (shown, folded)
+}
+
+/// The aura area's height at most: [`theme::HUD_AURA_ROWS`] rows of icons and the gaps between.
+fn aura_area_height() -> f32 {
+    let rows = theme::HUD_AURA_ROWS as f32;
+    rows * theme::HUD_AURA_ICON + (rows - 1.0) * theme::HUD_AURA_GAP
 }
 
 /// Spawns `child` under `parent` and hands back its id.
@@ -480,6 +502,8 @@ fn spawn_frame(
                 column_gap: px(theme::HUD_AURA_GAP),
                 row_gap: px(theme::HUD_AURA_GAP),
                 width: px(aura_area_width()),
+                max_height: px(aura_area_height()),
+                overflow: Overflow::clip(),
                 flex_shrink: 0.0,
                 ..default()
             },
@@ -620,6 +644,52 @@ fn spawn_aura(
         );
     }
     AuraParts { icon, sweep, secs }
+}
+
+/// The `+N` icon after the shown auras: an aura icon's size and edge, `+N` in its middle, and a tooltip
+/// naming the folded auras, debuffs (first, as [`aura_order`] has them) in red.
+fn spawn_more(commands: &mut Commands, fonts: &UiFonts, row: Entity, folded: &[&AuraFrame]) {
+    let mut tip = vec![TipLine::new(
+        format!("{} more", folded.len()),
+        TipTone::Title(theme::HUD_TEXT),
+    )];
+    tip.extend(folded.iter().map(|aura| {
+        let tone = match aura.kind {
+            AuraKind::Debuff => TipTone::Bad,
+            AuraKind::Buff | AuraKind::Hidden => TipTone::Body,
+        };
+        TipLine::new(aura.name.clone(), tone)
+    }));
+    let icon = child(
+        commands,
+        row,
+        (
+            Node {
+                width: px(theme::HUD_AURA_ICON),
+                height: px(theme::HUD_AURA_ICON),
+                border: UiRect::all(px(theme::HUD_EDGE_WIDTH)),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                overflow: Overflow::clip(),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            BorderColor::all(theme::HUD_AURA_BUFF_EDGE),
+            BackgroundColor(theme::SLOT),
+            AuraMore,
+            Tooltip(tip),
+        ),
+    );
+    child(
+        commands,
+        icon,
+        hud_text(
+            fonts,
+            format!("+{}", folded.len()),
+            theme::FONT_HUD_SMALL,
+            theme::HUD_TEXT,
+        ),
+    );
 }
 
 /// How much of the icon is covered: the time gone.
@@ -828,23 +898,28 @@ pub(crate) fn draw_hud(
             icon.set_source(PortraitSource::Icon(IconRef(cast.icon.clone())));
         }
 
-        let ordered = aura_order(frame);
-        let key: Vec<(String, u8)> = ordered
+        // The key is every aura, folded ones too, so a change to a folded aura rebuilds the `+N`.
+        let key: Vec<(String, u8)> = aura_order(frame)
             .iter()
             .map(|aura| (aura.aura.clone(), aura.stacks))
             .collect();
+        let (shown, folded) = shown_auras(frame);
         if key != parts.aura_key {
             commands.entity(parts.auras).despawn_related::<Children>();
-            parts.icons = ordered
+            parts.icons = shown
                 .iter()
                 .map(|aura| {
                     let lines = tip(aura);
                     spawn_aura(&mut commands, &fonts, parts.auras, frame.unit, aura, lines)
                 })
                 .collect();
+            if !folded.is_empty() {
+                spawn_more(&mut commands, &fonts, parts.auras, &folded);
+            }
             parts.aura_key = key;
         } else {
-            for (icon, aura) in parts.icons.iter().zip(&ordered) {
+            // The icons are the shown auras alone: zip them, not the whole order.
+            for (icon, aura) in parts.icons.iter().zip(&shown) {
                 let height = percent(sweep_percent(aura));
                 if let Ok(mut node) = sweeps.get_mut(icon.sweep)
                     && node.height != height
@@ -987,5 +1062,74 @@ mod tests {
         assert!(saves >= 60, "{saves} saves");
         assert!(casts > 0 && auras > 0, "{casts} casts, {auras} auras");
         eprintln!("{saves} saves, {casts} casts, {auras} auras, {down} down");
+    }
+    fn aura(id: usize, kind: AuraKind) -> AuraFrame {
+        AuraFrame {
+            aura: format!("aura:{id}"),
+            name: format!("Aura {id}"),
+            icon: None,
+            kind,
+            stacks: 1,
+            until: None,
+            remaining: None,
+            still: false,
+            clock: 0,
+        }
+    }
+
+    fn holding(debuffs: usize, buffs: usize) -> UnitFrame {
+        // Buffs listed first, so the test sees debuffs moved to the front.
+        let mut auras: Vec<_> = (0..buffs).map(|id| aura(id, AuraKind::Buff)).collect();
+        auras.extend((buffs..buffs + debuffs).map(|id| aura(id, AuraKind::Debuff)));
+        UnitFrame {
+            unit: UnitId(0),
+            team: Team::Enemy,
+            name: "Taragaman".to_owned(),
+            level: 16,
+            class: None,
+            status: UnitStatus::Active,
+            hp: 1,
+            hp_max: 1,
+            resource: None,
+            resource_now: 0,
+            resource_max: 0,
+            xp: None,
+            cast: None,
+            auras,
+        }
+    }
+
+    // [PRES-047] Two rows of six at most: more auras fold into a last `+N` icon, debuffs kept first.
+    #[test]
+    fn many_auras_fold_into_a_more_icon() {
+        let crowded = holding(3, 17);
+        let (shown, folded) = shown_auras(&crowded);
+        assert_eq!((shown.len(), folded.len()), (11, 9));
+        assert!(shown[..3].iter().all(|a| a.kind == AuraKind::Debuff));
+        assert!(shown[3..].iter().all(|a| a.kind == AuraKind::Buff));
+        assert!(folded.iter().all(|a| a.kind == AuraKind::Buff));
+
+        let full = holding(2, 10);
+        let (shown, folded) = shown_auras(&full);
+        assert_eq!((shown.len(), folded.len()), (12, 0));
+
+        let bare = holding(0, 0);
+        let (shown, folded) = shown_auras(&bare);
+        assert!(shown.is_empty() && folded.is_empty());
+    }
+
+    // [PRES-047] The capped aura area is no taller than an enemy frame block beside it.
+    #[test]
+    fn two_aura_rows_fit_beside_a_frame() {
+        let block = theme::HUD_HEALTH_HEIGHT
+            + theme::HUD_POWER_HEIGHT
+            + 2.0 * theme::HUD_EDGE_WIDTH
+            + theme::HUD_CAST_GAP
+            + theme::HUD_CAST_HEIGHT;
+        assert!(
+            aura_area_height() <= block,
+            "{} > {block}",
+            aura_area_height()
+        );
     }
 }

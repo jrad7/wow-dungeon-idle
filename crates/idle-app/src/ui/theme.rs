@@ -168,6 +168,8 @@ pub const HUD_AURA_ICON: f32 = 22.0;
 pub const HUD_AURA_ZOOM: f32 = 2.0;
 /// Aura icons in a row before the next row.
 pub const HUD_AURAS_PER_ROW: usize = 6;
+/// The rows of aura icons beside a frame; more auras than fit fold into a `+N` icon.
+pub const HUD_AURA_ROWS: usize = 2;
 /// Inside a bar: the room between its text and its ends.
 pub const HUD_TEXT_INSET: f32 = 4.0;
 /// An aura's seconds and stacks.

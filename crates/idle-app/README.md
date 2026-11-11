@@ -303,7 +303,9 @@ class colour (an enemy's hostile red, grey once down) with the level and name at
 frame's 2 px XP strip; under it, 2 px apart, the cast bar's 16 px slot, which keeps its room between casts: the
 ability's icon, its name and `hud::model::cast_time_text` of `CastFrame.secs_left`. Auras show debuffs first
 (red edge) then buffs (black edge), the picture zoomed past its baked border, seconds left at the foot under a
-minute (`aura_secs_text`), stacks top right. Nothing under a `HudColumn` carries a `Skin`.
+minute (`aura_secs_text`), stacks top right. At most `theme::HUD_AURA_ROWS` (2) rows show: past twelve
+auras, `hud::shown_auras` keeps the first eleven and folds the rest into a last `+N` icon (`AuraMore`, not an
+`AuraIcon`) whose tooltip names them, debuffs in red. Nothing under a `HudColumn` carries a `Skin`.
 
 `hud` draws the frames, remakes them when the fight or its units change, and otherwise moves bars, words and
 sweeps in place. Each frame's node holds its `UnitFrame` (`UnitFrameNode`). `tests/app/hud.rs` plays a whole RFC run
