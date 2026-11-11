@@ -29,8 +29,8 @@ use idle_content::progression::Quality;
 use idle_content::run::{BossNode, Node as DungeonNode};
 use idle_render::IconRef;
 use idle_sim::events::{LootRollEntry, PartyMemberView};
-use idle_sim::snapshot::RunView;
-use idle_sim::state::{ChoiceId, ItemInstanceId};
+use idle_sim::snapshot::{LootRollView, RollerView, RunView};
+use idle_sim::state::{ChoiceId, HeroId, ItemInstanceId};
 use idle_sim::{Choice, ChoiceContext, Command, EventKind};
 
 use crate::choice_ui::ChoiceOverlay;
@@ -39,8 +39,11 @@ use crate::player::{Dispatch, Moves};
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::RunState;
-use crate::tooltips::item_icon;
-use crate::ui::{Disabled, PortraitSource, UiButton, UiEvent, UiFonts, button, portrait, theme};
+use crate::tooltips::{HeroNames, item_icon, item_tooltip, worn_tooltip};
+use crate::ui::{
+    Disabled, PortraitSource, TipCompare, TipIcon, TipLine, TipPanel, Tooltip, UiButton, UiEvent,
+    UiFonts, button, portrait, theme,
+};
 
 /// One held item's card.
 #[derive(Clone, Debug, PartialEq)]
@@ -57,6 +60,37 @@ pub struct LootCard {
     pub rollers: Vec<RollerLine>,
     /// The sim enabled Roll: some guild hero may roll on it.
     pub can_roll: bool,
+    /// The item's tooltip (`item_tooltip`), on its icon, name and toggle (issue #11).
+    pub tip: Vec<TipLine>,
+    /// Beside it, a "Currently equipped" panel per guild roller and slot the item would fill or
+    /// empty, guild rollers in the card's order (`RollerView.worn`, `[PRES-115]`, D1).
+    pub compare: Vec<TipPanel>,
+}
+
+/// The rollers' names, for the tooltips' upgrade and binding lines.
+struct RollerNames<'a>(&'a [RollerView]);
+
+impl HeroNames for RollerNames<'_> {
+    fn name(&self, hero: HeroId) -> String {
+        self.0
+            .iter()
+            .find(|r| r.hero == Some(hero))
+            .map_or_else(|| "a hero".to_owned(), |r| r.name.clone())
+    }
+}
+
+/// The comparison panels for one held item: each guild roller's worn slots, in roller order.
+fn compare_panels(rollers: &[RollerView]) -> Vec<TipPanel> {
+    let names = RollerNames(rollers);
+    rollers
+        .iter()
+        .filter(|r| r.is_guild)
+        .flat_map(|r| {
+            r.worn.iter().enumerate().map(|(i, w)| {
+                worn_tooltip(&r.name, w.slot, w.item.as_ref(), r.upgrade, i == 0, &names)
+            })
+        })
+        .collect()
 }
 
 /// A name on a card's "may roll" list; randoms are shown dimmed.
@@ -81,48 +115,48 @@ pub const NO_HERO_CAN_USE: &str = "None of your heroes can use this";
 pub fn model(content: &ContentDb, run: &RunView) -> LootPopup {
     let title = boss_name(content, run)
         .map_or_else(|| "Boss defeated!".to_owned(), |b| format!("{b} defeated!"));
-    let cards = run
-        .loot_rolls
+    let cards = run.loot_rolls.iter().map(card_of).collect();
+    LootPopup { title, cards }
+}
+
+/// One held item's card (`[PRES-113]`): its words, its tooltip and the comparison panels.
+pub fn card_of(held: &LootRollView) -> LootCard {
+    let item = &held.item;
+    let quality = item.quality;
+    let mut kind_line = quality.map_or_else(String::new, |q| theme::quality_label(q).to_owned());
+    if let Some(kind) = item.slot_kind {
+        if !kind_line.is_empty() {
+            kind_line += " ";
+        }
+        kind_line += crate::tooltips::slot_kind_label(kind);
+    }
+    let mut rollers: Vec<RollerLine> = held
+        .rollers
         .iter()
-        .map(|held| {
-            let item = &held.item;
-            let quality = item.quality;
-            let mut kind_line =
-                quality.map_or_else(String::new, |q| theme::quality_label(q).to_owned());
-            if let Some(kind) = item.slot_kind {
-                if !kind_line.is_empty() {
-                    kind_line += " ";
-                }
-                kind_line += crate::tooltips::slot_kind_label(kind);
-            }
-            let mut rollers: Vec<RollerLine> = held
-                .rollers
-                .iter()
-                .map(|r| RollerLine {
-                    name: r.name.clone(),
-                    class: r.class.clone(),
-                    is_guild: r.is_guild,
-                })
-                .collect();
-            rollers.sort_by_key(|r| !r.is_guild);
-            LootCard {
-                item: item.id,
-                name: item.name.clone().unwrap_or_else(|| item.item.clone()),
-                icon: item_icon(item),
-                quality,
-                kind_line,
-                upgrades: held
-                    .rollers
-                    .iter()
-                    .filter(|r| r.upgrade.is_some())
-                    .map(|r| format!("Upgrade for {}", r.name))
-                    .collect(),
-                rollers,
-                can_roll: held.guild_can_roll,
-            }
+        .map(|r| RollerLine {
+            name: r.name.clone(),
+            class: r.class.clone(),
+            is_guild: r.is_guild,
         })
         .collect();
-    LootPopup { title, cards }
+    rollers.sort_by_key(|r| !r.is_guild);
+    LootCard {
+        item: item.id,
+        name: item.name.clone().unwrap_or_else(|| item.item.clone()),
+        icon: item_icon(item),
+        quality,
+        kind_line,
+        upgrades: held
+            .rollers
+            .iter()
+            .filter(|r| r.upgrade.is_some())
+            .map(|r| format!("Upgrade for {}", r.name))
+            .collect(),
+        rollers,
+        can_roll: held.guild_can_roll,
+        tip: item_tooltip(item, &RollerNames(&held.rollers)),
+        compare: compare_panels(&held.rollers),
+    }
 }
 
 /// The boss whose node the run is at: the last pack of its node, by name, else its first creature's.
@@ -143,9 +177,11 @@ fn boss_name(content: &ContentDb, run: &RunView) -> Option<String> {
 
 /// The player's Roll or Pass per held item, and whether the batch is confirmed. Once it is, each
 /// `LootRoll` of the batch is answered from it, once per choice.
-#[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct LootPicks {
     picks: Vec<(ItemInstanceId, bool)>,
+    /// Each card's item tooltip, kept for the results' icons (D3 of issue #11).
+    tips: Vec<(ItemInstanceId, Vec<TipLine>)>,
     confirmed: bool,
     sent: Option<ChoiceId>,
 }
@@ -155,9 +191,22 @@ impl LootPicks {
     pub fn start(popup: &LootPopup) -> Self {
         Self {
             picks: popup.cards.iter().map(|c| (c.item, c.can_roll)).collect(),
+            tips: popup
+                .cards
+                .iter()
+                .map(|c| (c.item, c.tip.clone()))
+                .collect(),
             confirmed: false,
             sent: None,
         }
+    }
+
+    /// The item tooltip of `item`'s card, as the pop-up showed it.
+    pub fn tip(&self, item: ItemInstanceId) -> Option<&[TipLine]> {
+        self.tips
+            .iter()
+            .find(|(i, _)| *i == item)
+            .map(|(_, tip)| tip.as_slice())
     }
 
     /// Roll on `item`, as picked so far.
@@ -410,10 +459,16 @@ fn spawn_card(commands: &mut Commands, row: Entity, fonts: &UiFonts, card: &Loot
         PortraitSource::Icon,
     );
     commands.spawn((ChildOf(ring), portrait(source, theme::LOOT_ICON)));
-    commands.spawn((
-        ChildOf(node),
-        theme::text(fonts, card.name.clone(), theme::FONT_HEADING, colour),
-    ));
+    let name = commands
+        .spawn((
+            ChildOf(node),
+            theme::text(fonts, card.name.clone(), theme::FONT_HEADING, colour),
+        ))
+        .id();
+    // D2 of issue #11: the icon, the name and the toggle (for keyboard focus) show the tooltip.
+    for anchor in [ring, name] {
+        add_card_tooltip(commands, anchor, card);
+    }
     if !card.kind_line.is_empty() {
         commands.spawn((
             ChildOf(node),
@@ -466,6 +521,7 @@ fn spawn_card(commands: &mut Commands, row: Entity, fonts: &UiFonts, card: &Loot
         .entity(toggle)
         .entry::<Node>()
         .and_modify(|mut node| node.padding = UiRect::all(px(theme::LOOT_BUTTON_PAD)));
+    add_card_tooltip(commands, toggle, card);
     if card.can_roll {
         if roll {
             commands.entity(toggle).insert(UiButton::picked());
@@ -476,6 +532,16 @@ fn spawn_card(commands: &mut Commands, row: Entity, fonts: &UiFonts, card: &Loot
             ChildOf(node),
             theme::text(fonts, NO_HERO_CAN_USE, theme::FONT_SMALL, theme::TEXT_DIM),
         ));
+    }
+}
+
+/// The card's item tooltip, its icon and its comparison panels, on `anchor` (`[PRES-113]`,
+/// `[PRES-115]`).
+fn add_card_tooltip(commands: &mut Commands, anchor: Entity, card: &LootCard) {
+    let mut entity = commands.entity(anchor);
+    entity.insert((Tooltip(card.tip.clone()), TipCompare(card.compare.clone())));
+    if let Some(icon) = &card.icon {
+        entity.insert(TipIcon(icon.clone()));
     }
 }
 
@@ -612,6 +678,8 @@ pub struct ResultItem {
     pub outcome: String,
     /// A guild hero won it: the celebration.
     pub guild_win: bool,
+    /// The item's tooltip on its icon, without comparison (D3 of issue #11); empty if unknown.
+    pub tip: Vec<TipLine>,
 }
 
 /// The results for a batch's `LootRolled` events, in the order they came (`[PRES-114]`): the rolls high
@@ -663,6 +731,7 @@ pub fn results_model(
                 guild_win: won.is_some_and(|w| w.is_guild),
                 rolls,
                 outcome,
+                tip: Vec::new(),
             }
         })
         .collect()
@@ -787,7 +856,13 @@ pub(crate) fn collect_results(
         .as_ref()
         .map(|r| r.party.clone())
         .unwrap_or_default();
-    let items = results_model(&content.0, &party, &results.rolled);
+    let mut items = results_model(&content.0, &party, &results.rolled);
+    for item in &mut items {
+        item.tip = picks
+            .tip(item.item)
+            .map(<[TipLine]>::to_vec)
+            .unwrap_or_default();
+    }
     let (_, first) = spawn_results(&mut commands, &fonts, &items);
     results.open = true;
     control.set_held(true);
@@ -908,6 +983,13 @@ fn spawn_result(
             BorderColor::all(colour),
         ))
         .id();
+    // D3 of issue #11: the item's tooltip, without comparison: the roll is decided.
+    if !item.tip.is_empty() {
+        commands.entity(ring).insert(Tooltip(item.tip.clone()));
+        if let Some(icon) = &item.icon {
+            commands.entity(ring).insert(TipIcon(icon.clone()));
+        }
+    }
     if item.guild_win {
         commands.spawn((
             ChildOf(ring),
@@ -1064,9 +1146,114 @@ pub(crate) fn close_results(
 
 #[cfg(test)]
 mod tests {
+    use idle_content::progression::{Slot, SlotKind};
+    use idle_sim::snapshot::{ItemView, WornView};
     use idle_sim::state::{ChoiceOption, OptionFacts};
 
     use super::*;
+
+    fn ring(id: u64, name: &str) -> ItemView {
+        ItemView {
+            id: ItemInstanceId(id),
+            item: format!("item:{id}"),
+            name: Some(name.to_owned()),
+            icon: Some("INV_Jewelry_Ring_01".to_owned()),
+            quality: Some(Quality::Uncommon),
+            slot_kind: Some(SlotKind::Finger),
+            armor_type: None,
+            weapon_type: None,
+            raw: None,
+            required_level: 1,
+            item_level: 20,
+            count: 1,
+            sell_price_copper: 0,
+            bound_to: None,
+            quarantined: false,
+            upgrades: Vec::new(),
+            contributions: Vec::new(),
+            auras: Vec::new(),
+        }
+    }
+
+    fn roller(slot: u8, name: &str, guild: bool, upgrade: Option<i64>) -> RollerView {
+        RollerView {
+            slot,
+            hero: guild.then_some(HeroId(u64::from(slot) + 1)),
+            name: name.to_owned(),
+            class: "class:warrior".to_owned(),
+            is_guild: guild,
+            upgrade,
+            worn: Vec::new(),
+        }
+    }
+
+    // [PRES-113] [PRES-115] issue #11: a card's tooltip is the held item's, and beside it a panel per
+    // guild roller and slot it would fill, with what is worn there; none for a random.
+    #[test]
+    fn a_card_compares_with_what_guild_rollers_wear() {
+        let mut first = roller(0, "Brann", true, Some(12));
+        first.worn = vec![
+            WornView {
+                slot: Slot::Finger1,
+                item: Some(ring(2, "Worn Band")),
+            },
+            WornView {
+                slot: Slot::Finger2,
+                item: None,
+            },
+        ];
+        let mut second = roller(2, "Hallkeep", true, None);
+        second.worn = vec![
+            WornView {
+                slot: Slot::Finger1,
+                item: None,
+            },
+            WornView {
+                slot: Slot::Finger2,
+                item: None,
+            },
+        ];
+        let held = LootRollView {
+            item: ring(1, "Held Band"),
+            rollers: vec![first, roller(1, "Random", false, None), second],
+            guild_can_roll: true,
+        };
+        let card = card_of(&held);
+        assert_eq!(card.tip.first().map(|l| l.text.as_str()), Some("Held Band"));
+        let text = |panel: &TipPanel| -> Vec<String> {
+            panel.lines.iter().map(|l| l.text.clone()).collect()
+        };
+        assert_eq!(card.compare.len(), 4, "two guild rollers, two slots each");
+        let brann = text(&card.compare[0]);
+        assert_eq!(brann[0], "Currently equipped: Brann");
+        assert_eq!(brann[1], "Worn Band");
+        assert_eq!(
+            brann.last().map(String::as_str),
+            Some("Upgrade for Brann (score +12)")
+        );
+        assert_eq!(
+            card.compare[0].icon,
+            Some(IconRef("INV_Jewelry_Ring_01".to_owned()))
+        );
+        assert_eq!(
+            text(&card.compare[1]),
+            ["Currently equipped: Brann", "Nothing in Finger"]
+        );
+        assert_eq!(
+            text(&card.compare[2]),
+            [
+                "Currently equipped: Hallkeep",
+                "Nothing in Finger",
+                "Not an upgrade for Hallkeep"
+            ]
+        );
+        assert!(
+            card.compare
+                .iter()
+                .all(|p| !text(p).iter().any(|l| l.contains("Random"))),
+            "no panel for a random"
+        );
+    }
 
     // [PRES-113] Confirmed picks answer each `LootRoll` of the batch once: Roll where picked and enabled,
     // else Pass; Pass all passes on everything; nothing is answered before the confirm.
@@ -1081,6 +1268,8 @@ mod tests {
             upgrades: Vec::new(),
             rollers: Vec::new(),
             can_roll,
+            tip: Vec::new(),
+            compare: Vec::new(),
         };
         let popup = LootPopup {
             title: String::new(),

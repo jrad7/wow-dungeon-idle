@@ -10,6 +10,7 @@ use std::time::Duration;
 
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
+use bevy::ui::UiGlobalTransform;
 use idle_app::choice_ui::ChoiceAnswer;
 use idle_app::loot_rolls::{
     LootConfirm, LootPicks, LootPopupRoot, LootResultsContinue, LootResultsRoot, LootToggle,
@@ -17,7 +18,7 @@ use idle_app::loot_rolls::{
 };
 use idle_app::player::ticker::Ticker;
 use idle_app::screens::CommandFailures;
-use idle_app::ui::{Disabled, UiEvent};
+use idle_app::ui::{Disabled, TipCompare, TipIcon, Tooltip, TooltipPanel, UiEvent};
 use idle_app::{AppConfig, AppState, RunState, Session};
 use idle_content::common::ChoiceKind;
 use idle_content::common::Rarity;
@@ -416,4 +417,177 @@ fn results_name_the_winner_and_sort_the_rolls() {
     assert_eq!(ticker_value(0.6, 0.6, 90), Some(1));
     assert_eq!(ticker_value(5.0, 0.6, 90), Some(90));
     assert_eq!(ticker_value(5.0, 0.0, 1), Some(1));
+}
+
+/// The app on a 1280x720 window nothing draws in, so it lays out and takes the cursor, with the base
+/// pack.
+fn app_on_a_window() -> App {
+    use bevy::window::{ExitCondition, WindowResolution};
+    let renderer = idle_render_stub::StubRenderer::new();
+    let plugin = renderer.plugin();
+    let mut app = App::new();
+    app.add_plugins(idle_render_stub::headless_plugins().set(WindowPlugin {
+        primary_window: Some(Window {
+            resolution: WindowResolution::new(1280, 720).with_scale_factor_override(1.0),
+            ..default()
+        }),
+        exit_condition: ExitCondition::DontExit,
+        ..default()
+    }));
+    app.add_plugins(plugin);
+    app.add_plugins(idle_app::GamePlugin {
+        config: AppConfig {
+            headless: true,
+            content: Some(content()),
+            ..AppConfig::default()
+        },
+        renderer: std::sync::Mutex::new(Some(Box::new(renderer))),
+        script: None,
+    });
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+        50,
+    )));
+    app.finish();
+    app.cleanup();
+    app
+}
+
+fn point_at(app: &mut App, at: Vec2) {
+    let world = app.world_mut();
+    let window = world
+        .query_filtered::<Entity, With<bevy::window::PrimaryWindow>>()
+        .single(world)
+        .expect("a window");
+    world
+        .get_mut::<Window>(window)
+        .expect("a window")
+        .set_physical_cursor_position(Some(at.as_dvec2()));
+}
+
+fn settle(app: &mut App) {
+    for _ in 0..8 {
+        app.update();
+    }
+}
+
+/// Every entity below `entity`, depth first.
+fn under(world: &World, entity: Entity) -> Vec<Entity> {
+    let mut found = Vec::new();
+    if let Some(children) = world.get::<Children>(entity) {
+        for child in children.iter() {
+            found.push(child);
+            found.extend(under(world, child));
+        }
+    }
+    found
+}
+
+fn words(world: &World, entity: Entity) -> Vec<String> {
+    under(world, entity)
+        .iter()
+        .filter_map(|e| world.get::<Text>(*e).map(|t| t.0.clone()))
+        .collect()
+}
+
+// [PRES-113] [PRES-115] issue #11: hovering a held item's icon on the loot pop-up shows its stats and,
+// beside them, a "Currently equipped" panel for the guild hero who may roll, all inside the window;
+// after the rolls each result's icon carries the item's tooltip with no comparison (D3).
+#[test]
+fn hovering_a_held_item_shows_its_stats_and_the_worn_gear() {
+    let game = game_at_a_loot_roll();
+    let snap = game.snapshot();
+    let run = snap.run.as_ref().expect("a run");
+    let first = model(&game.content().clone(), run).cards[0].clone();
+    assert!(
+        run.loot_rolls[0].rollers.iter().any(|r| r.is_guild),
+        "the fixture has a guild roller"
+    );
+    let held = run.loot_rolls.len();
+    let mut app = app_on_a_window();
+    until(&mut app, "the main menu", |app| {
+        *app.world().resource::<State<AppState>>().get() == AppState::MainMenu
+    });
+    app.world_mut().insert_resource(Session::resume(game));
+    app.world_mut()
+        .resource_mut::<NextState<AppState>>()
+        .set(AppState::Hub);
+    until(&mut app, "the loot pop-up", |app| popups(app) == 1);
+    settle(&mut app);
+
+    // The first card's icon ring: a node with the card's tooltip and comparisons, neither text nor
+    // toggle.
+    let world = app.world_mut();
+    let ring = world
+        .query_filtered::<(Entity, &Tooltip), (With<TipCompare>, Without<Text>, Without<LootToggle>)>()
+        .iter(world)
+        .find(|(_, tip)| tip.text().first() == Some(&first.name))
+        .map(|(e, _)| e)
+        .expect("the first card's icon ring");
+    assert!(world.get::<TipIcon>(ring).is_some(), "the item's icon");
+    let at = world
+        .get::<UiGlobalTransform>(ring)
+        .expect("laid out")
+        .translation;
+    point_at(&mut app, at);
+    settle(&mut app);
+
+    let world = app.world_mut();
+    let panels: Vec<(Entity, bool, (Vec2, Vec2))> = world
+        .query::<(Entity, &TooltipPanel, &ComputedNode, &UiGlobalTransform)>()
+        .iter(world)
+        .filter(|(_, p, ..)| p.anchor == ring)
+        .map(|(e, p, node, at)| {
+            let half = node.size() / 2.0;
+            (e, p.compare, (at.translation - half, at.translation + half))
+        })
+        .collect();
+    let main: Vec<_> = panels.iter().filter(|p| !p.1).collect();
+    assert_eq!(main.len(), 1, "one main panel");
+    assert!(
+        words(world, main[0].0).contains(&first.name),
+        "the held item's stats"
+    );
+    let compares: Vec<Vec<String>> = panels
+        .iter()
+        .filter(|p| p.1)
+        .map(|p| words(world, p.0))
+        .collect();
+    assert!(
+        compares.iter().any(|w| w
+            .first()
+            .is_some_and(|l| l.starts_with("Currently equipped:"))),
+        "a worn-gear panel: {compares:?}"
+    );
+    for (_, _, (low, high)) in &panels {
+        assert!(low.x >= -1.0 && low.y >= -1.0, "{low}");
+        assert!(high.x <= 1281.0 && high.y <= 721.0, "{high}");
+    }
+
+    // D3: the results' icons carry the item tooltip, no comparison.
+    point_at(&mut app, Vec2::new(2.0, 2.0));
+    let roll = find::<LootConfirm>(&mut app, |c| !c.pass_all);
+    app.world_mut().write_message(UiEvent::Pressed(roll[0].0));
+    until(&mut app, "the loot results", |app| {
+        !find::<LootResultsRoot>(app, |_| true).is_empty()
+    });
+    let world = app.world_mut();
+    let root = world
+        .query_filtered::<Entity, With<LootResultsRoot>>()
+        .single(world)
+        .expect("the results");
+    let tips: Vec<(Vec<String>, bool)> = under(world, root)
+        .iter()
+        .filter_map(|e| {
+            world
+                .get::<Tooltip>(*e)
+                .map(|t| (t.text(), world.get::<TipCompare>(*e).is_some()))
+        })
+        .collect();
+    assert_eq!(tips.len(), held, "a tooltip per result: {tips:?}");
+    assert!(tips.iter().all(|(_, compare)| !compare), "no comparison");
+    assert!(
+        tips.iter()
+            .any(|(lines, _)| lines.first() == Some(&first.name)),
+        "the item's name first: {tips:?}"
+    );
 }
