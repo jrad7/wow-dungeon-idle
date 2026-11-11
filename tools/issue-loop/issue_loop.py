@@ -24,6 +24,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -390,6 +391,79 @@ HEADLESS_NOTE = (
 )
 
 
+def _descendants(pid: int) -> list[int]:
+    """Every live process under `pid`, children first found, read from /proc."""
+    children: dict[int, list[int]] = {}
+    for stat in Path("/proc").glob("[0-9]*/stat"):
+        try:
+            text = stat.read_text()
+        except OSError:
+            continue
+        # The comm field may hold spaces or ')': the ppid is the 2nd field after the last ')'.
+        fields = text[text.rfind(")") + 2:].split()
+        children.setdefault(int(fields[1]), []).append(int(stat.parent.name))
+    out, todo = [], [pid]
+    while todo:
+        for c in children.get(todo.pop(), []):
+            out.append(c)
+            todo.append(c)
+    return out
+
+
+def _kill_tree(proc: subprocess.Popen) -> None:
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        for pid in [proc.pid, *_descendants(proc.pid)]:
+            try:
+                os.kill(pid, sig)
+            except ProcessLookupError:
+                pass
+        try:
+            proc.wait(timeout=10)
+            return
+        except subprocess.TimeoutExpired:
+            continue
+
+
+def _final_result(log: Path, pos: int) -> tuple[int, dict | None]:
+    """Scan the stream log from `pos` for the `result` event; returns (new pos, event)."""
+    with log.open() as fh:
+        fh.seek(pos)
+        found = None
+        while True:
+            line = fh.readline()
+            if not line.endswith("\n"):  # a partly written line: read it next time
+                return pos, found
+            pos = fh.tell()
+            if '"type":"result"' in line.replace(" ", ""):
+                try:
+                    ev = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if ev.get("type") == "result":
+                    found = ev
+
+
+def wait_for_run(proc: subprocess.Popen, log: Path, what: str) -> int:
+    """Wait for a headless run. A run that has written its final `result` event but is still
+    alive after WDI_EXIT_GRACE seconds is stuck on a background process it left behind (such
+    as a `pgrep -f` wait loop that matches itself), so end it and everything under it."""
+    grace = env_int("WDI_EXIT_GRACE", 120)
+    pos, result, since = 0, None, 0.0
+    while True:
+        try:
+            return proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+        if result is None:
+            pos, result = _final_result(log, pos)
+            since = time.monotonic()
+        elif time.monotonic() - since >= grace:
+            print(f"[{now_iso()}] {what}: result written {grace}s ago but the run is still alive; "
+                  f"ending it and its leftover processes: {_descendants(proc.pid)}", flush=True)
+            _kill_tree(proc)
+            return 1 if result.get("is_error") else 0
+
+
 def run_claude(n: int, kind: str, prompt: str, trigger: dict | None) -> int:
     logs = STATE_DIR / "logs"
     logs.mkdir(parents=True, exist_ok=True)
@@ -409,7 +483,9 @@ def run_claude(n: int, kind: str, prompt: str, trigger: dict | None) -> int:
         react(trigger["id"], "eyes")
     print(f"[{now_iso()}] #{n} {kind}: {prompt!r} -> {log}", flush=True)
     with log.open("w") as fh:
-        rc = subprocess.run(cmd, cwd=WORKSPACE, env=env, stdout=fh, stderr=subprocess.STDOUT).returncode
+        proc = subprocess.Popen(cmd, cwd=WORKSPACE, env=env, stdout=fh, stderr=subprocess.STDOUT,
+                                start_new_session=True)
+        rc = wait_for_run(proc, log, f"#{n} {kind}")
     print(f"[{now_iso()}] #{n} {kind}: exit {rc}", flush=True)
     if trigger:
         react(trigger["id"], "rocket" if rc == 0 else "confused")

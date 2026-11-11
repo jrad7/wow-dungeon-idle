@@ -169,9 +169,12 @@ Before any `/approve` or `/continue` run it checks C: has
 `--permission-mode bypassPermissions`, so the repo must stay private and the
 owner list short. Logs: `~/.local/state/wdi-issue-loop/logs/`, one stream-json file
 per run written as it goes (`just issues tail [-f] [file]` prints one readably).
+A run that has written its final `result` event but has not exited after
+`WDI_EXIT_GRACE` seconds (120) is ended along with every process under it. It is
+stuck on something it left in the background, which would otherwise stall the queue.
 
 Environment (for the service, in `~/.config/wdi-issue-loop.env`): `WDI_OWNER`, `WDI_INTERVAL` (seconds, 120), `WDI_AUTO_PLAN`,
-`WDI_MAX_RESUMES`, `WDI_MIN_FREE_GB`, `WDI_MODEL`, `WDI_MAX_BUDGET_USD`,
+`WDI_MAX_RESUMES`, `WDI_MIN_FREE_GB`, `WDI_EXIT_GRACE`, `WDI_MODEL`, `WDI_MAX_BUDGET_USD`,
 `WDI_CLAUDE` (path to the `claude` binary).
 
 **Notifications.** GitHub never notifies you about your own activity. While `gh`

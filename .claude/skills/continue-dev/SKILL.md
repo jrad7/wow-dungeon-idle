@@ -105,6 +105,14 @@ use one plain command per call with literal paths. `$REPO` below is shorthand.
 `cargo` and `just` may not be on `PATH` in a background job: export
 `PATH=$HOME/.cargo/bin:$PATH` first.
 
+**Waiting on a background command:** run it with `run_in_background` and wait for its
+completion notice, or `wait <pid>`. Never poll with `pgrep -f "<path>"`: the polling
+shell's own command line contains the path, so it matches itself and the loop never
+ends. A shell left running that way keeps a headless `claude -p` alive after its work is
+done and stalls the issue poller. If you must match by name, bracket a character
+(`pgrep -f "[/]tmp/x/test.sh"`) so the pattern cannot match its own text. Before your
+final report, make sure no background command you started is still running.
+
 ## Step 2: Find where the last session stopped
 
 Run these and reason about them together:
