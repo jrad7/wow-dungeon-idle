@@ -16,8 +16,13 @@
 //! ([`results_model`], [`spawn_results`]) and holds the timeline (`Control::set_held`) until the player
 //! presses Continue, so the scene does not walk on and the boon pick waits behind it. Each item's rolls
 //! tick up in turn, then the winner's row pops in the item's quality colour, a guild win with a burst; a
-//! tap skips to the end. Only a batch the player confirmed shows them: with auto-pick on (or offline) no
-//! loot pop-up opens and the rolls are log lines only.
+//! tap skips to the end.
+//!
+//! With auto-pick on (issue #15) the policy answers the rolls and no pick pop-up opens, but the results
+//! still do: the sim's `LootRollsHeld` names the batch, [`collect_results`] *watches* it
+//! ([`LootPicks::watch`]), and when its last `LootRolled` is out the same results open, then close by
+//! themselves `theme::LOOT_AUTO_CLOSE_SECS` after the animation ends ([`AutoClose`]) unless Continue
+//! comes first. An offline catch-up's events never reach the timeline, so it shows no results.
 
 use bevy::input_focus::InputFocus;
 use bevy::input_focus::tab_navigation::TabGroup;
@@ -183,6 +188,8 @@ pub struct LootPicks {
     /// Each card's item tooltip, kept for the results' icons (D3 of issue #11).
     tips: Vec<(ItemInstanceId, Vec<TipLine>)>,
     confirmed: bool,
+    /// The policy answers this batch (auto-pick on): the app only watches it for the results.
+    watched: bool,
     sent: Option<ChoiceId>,
 }
 
@@ -208,8 +215,32 @@ impl LootPicks {
                 .map(|c| (c.item, c.tip.clone()))
                 .collect(),
             confirmed: false,
+            watched: false,
             sent: None,
         }
+    }
+
+    /// A batch the policy answers (issue #15): `items` as `LootRollsHeld` named them, in drop order, with
+    /// each one's tooltip where it is known. It answers nothing (`[ARCH-040]`) and covers no choice, so
+    /// if auto-pick is turned off mid-batch the pick pop-up opens for what is left and replaces it.
+    pub fn watch(items: &[ItemInstanceId], tips: Vec<(ItemInstanceId, Vec<TipLine>)>) -> Self {
+        Self {
+            picks: items.iter().map(|i| (*i, LootRollChoice::Pass)).collect(),
+            tips,
+            confirmed: true,
+            watched: true,
+            sent: None,
+        }
+    }
+
+    /// Whether the policy answers this batch and the app only watches it.
+    pub const fn watched(&self) -> bool {
+        self.watched
+    }
+
+    /// Whether `item` is in this batch, picked or watched.
+    pub fn holds(&self, item: ItemInstanceId) -> bool {
+        self.picks.iter().any(|(i, _)| *i == item)
     }
 
     /// The item tooltip of `item`'s card, as the pop-up showed it.
@@ -220,8 +251,11 @@ impl LootPicks {
             .map(|(_, tip)| tip.as_slice())
     }
 
-    /// The answer picked for `item` so far, if it is in this batch.
+    /// The answer picked for `item` so far, if it is in this batch and the player picks it.
     pub fn choice(&self, item: ItemInstanceId) -> Option<LootRollChoice> {
+        if self.watched {
+            return None;
+        }
         self.picks.iter().find(|(i, _)| *i == item).map(|(_, c)| *c)
     }
 
@@ -255,7 +289,11 @@ impl LootPicks {
     /// answered yet. The picked answer's option (Need 0, Greed 1, Pass 2) where the sim enabled it,
     /// else Pass.
     pub fn answer(&self, choice: &Choice) -> Option<u8> {
-        if choice.kind != ChoiceKind::LootRoll || !self.confirmed || self.sent == Some(choice.id) {
+        if choice.kind != ChoiceKind::LootRoll
+            || !self.confirmed
+            || self.watched
+            || self.sent == Some(choice.id)
+        {
             return None;
         }
         let Some(ChoiceContext::LootRoll { item_instance, .. }) = &choice.context else {
@@ -276,6 +314,7 @@ impl LootPicks {
     /// Whether `choice` is one this confirmed batch answers, so the pop-up stays closed for it.
     fn covers(&self, choice: &Choice) -> bool {
         self.confirmed
+            && !self.watched
             && matches!(&choice.context, Some(ChoiceContext::LootRoll { item_instance, .. })
                 if self.choice(*item_instance).is_some())
     }
@@ -868,15 +907,17 @@ pub fn ticker_value(t: f32, start: f32, target: u8) -> Option<u8> {
     Some(n.min(target))
 }
 
-/// Keeps the timeline's `LootRolled` events for a confirmed batch and, when the batch's last is out,
-/// opens the results and holds the timeline (`[PRES-114]`).
+/// Keeps the timeline's `LootRolled` events for a confirmed or watched batch and, when the batch's last
+/// is out, opens the results and holds the timeline (`[PRES-114]`). A `LootRollsHeld` starts a watched
+/// batch unless the player's confirmed batch is under way (issue #15); with auto-pick off the pick
+/// pop-up replaces it as soon as the batch's first `LootRoll` is shown.
 #[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(crate) fn collect_results(
     mut commands: Commands,
     fonts: Res<UiFonts>,
     content: Res<Content>,
     dispatch: Res<Dispatch>,
-    picks: Res<LootPicks>,
+    mut picks: ResMut<LootPicks>,
     mut results: ResMut<LootResults>,
     mut control: ResMut<Control>,
     mut session: ResMut<Session>,
@@ -886,9 +927,17 @@ pub(crate) fn collect_results(
         return;
     }
     for event in dispatch.released() {
+        if let EventKind::LootRollsHeld { items } = &event.kind
+            && (!picks.confirmed() || picks.watched())
+        {
+            let tips = watched_tips(&mut session, items);
+            *picks = LootPicks::watch(items, tips);
+            results.rolled.clear();
+            continue;
+        }
         if let Some(rolled) = Rolled::of(&event.kind)
             && picks.confirmed()
-            && picks.choice(rolled.item_instance).is_some()
+            && picks.holds(rolled.item_instance)
             && !results
                 .rolled
                 .iter()
@@ -918,17 +967,63 @@ pub(crate) fn collect_results(
             .map(<[TipLine]>::to_vec)
             .unwrap_or_default();
     }
-    let (_, first) = spawn_results(&mut commands, &fonts, &items);
+    let (_, first) = spawn_results(&mut commands, &fonts, &items, picks.watched());
     results.open = true;
     control.set_held(true);
     focus.0 = first;
 }
 
-/// Builds the results over the whole screen; hands back the root and its Continue button.
+/// Each watched item's tooltip, from the run's held items as the view has them now: best effort, as the
+/// sim may have rolled some already (an item with no view gets no tooltip).
+fn watched_tips(
+    session: &mut Session,
+    items: &[ItemInstanceId],
+) -> Vec<(ItemInstanceId, Vec<TipLine>)> {
+    let Some(run) = session.view().run.as_ref() else {
+        return Vec::new();
+    };
+    run.loot_rolls
+        .iter()
+        .filter(|held| items.contains(&held.item.id))
+        .map(|held| {
+            (
+                held.item.id,
+                item_tooltip(&held.item, &RollerNames(&held.rollers)),
+            )
+        })
+        .collect()
+}
+
+/// A watched batch's results (auto-pick on, issue #15) close by themselves once `left` has run out
+/// after the animation ends (`[PRES-114]`).
+#[derive(Component, Debug)]
+pub struct AutoClose {
+    pub left: f32,
+}
+
+/// The dim "Going on in N s" line of a watched batch's results.
+#[derive(Component, Debug)]
+pub struct AutoCloseLine;
+
+/// What the auto-close line says with `secs` to go.
+pub fn going_on_in(secs: f32) -> String {
+    // A display count in whole seconds, never a game number.
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a few seconds"
+    )]
+    let n = secs.max(0.0).ceil() as u32;
+    format!("Going on in {n} s")
+}
+
+/// Builds the results over the whole screen; hands back the root and its Continue button. `auto_close`
+/// (a watched batch) adds the "Going on in N s" line and the [`AutoClose`] countdown.
 pub fn spawn_results(
     commands: &mut Commands,
     fonts: &UiFonts,
     items: &[ResultItem],
+    auto_close: bool,
 ) -> (Entity, Option<Entity>) {
     let end = turn(items.len().saturating_sub(1)).1 + theme::LOOT_BURST_SECS;
     let root = commands
@@ -989,6 +1084,21 @@ pub fn spawn_results(
         .id();
     for (index, item) in items.iter().enumerate() {
         spawn_result(commands, row, fonts, item, turn(index));
+    }
+    if auto_close {
+        commands.entity(root).insert(AutoClose {
+            left: theme::LOOT_AUTO_CLOSE_SECS,
+        });
+        commands.spawn((
+            ChildOf(dialog),
+            AutoCloseLine,
+            theme::text(
+                fonts,
+                going_on_in(end + theme::LOOT_AUTO_CLOSE_SECS),
+                theme::FONT_SMALL,
+                theme::TEXT_DIM,
+            ),
+        ));
     }
     let next = commands
         .spawn((
@@ -1173,19 +1283,38 @@ fn spawn_roll_mark(
 #[allow(clippy::type_complexity, reason = "a system's queries")]
 pub fn animate_results(
     time: Res<Time>,
-    mut clocks: Query<(&mut ResultsClock, Ref<Interaction>)>,
+    mut clocks: Query<(&mut ResultsClock, Ref<Interaction>, Option<&mut AutoClose>)>,
+    mut lines: Query<&mut Text, (With<AutoCloseLine>, Without<RollTicker>)>,
     mut tickers: Query<(&RollTicker, &mut Text)>,
     mut winners: Query<(&WinnerRow, &mut BackgroundColor, &mut UiTransform), Without<Burst>>,
     mut reveals: Query<(&RevealAt, &mut Visibility)>,
     mut bursts: Query<(&Burst, &mut BorderColor, &mut UiTransform), Without<WinnerRow>>,
 ) {
-    let Some(t) = clocks.iter_mut().next().map(|(mut clock, interaction)| {
-        if interaction.is_changed() && *interaction == Interaction::Pressed {
-            clock.t = clock.end;
-        }
-        clock.t = (clock.t + time.delta_secs()).min(clock.end);
-        clock.t
-    }) else {
+    let Some(t) = clocks
+        .iter_mut()
+        .next()
+        .map(|(mut clock, interaction, auto)| {
+            if interaction.is_changed() && *interaction == Interaction::Pressed {
+                clock.t = clock.end;
+            }
+            let before = clock.t;
+            clock.t = (clock.t + time.delta_secs()).min(clock.end);
+            // The countdown runs once the animation has ended, with whatever of the frame is past it.
+            if let Some(mut auto) = auto {
+                let past = time.delta_secs() - (clock.t - before);
+                if clock.t >= clock.end && past > 0.0 {
+                    auto.left -= past;
+                }
+                let shown = going_on_in(clock.end - clock.t + auto.left);
+                for mut text in &mut lines {
+                    if text.0 != shown {
+                        text.0.clone_from(&shown);
+                    }
+                }
+            }
+            clock.t
+        })
+    else {
         return;
     };
     for (ticker, mut text) in &mut tickers {
@@ -1224,12 +1353,13 @@ pub fn animate_results(
     }
 }
 
-/// Continue closes the results and gives the timeline back; the boon pick (if any) opens next.
+/// Continue closes the results and gives the timeline back; the boon pick (if any) opens next. A
+/// watched batch's results also close when their [`AutoClose`] runs out (issue #15).
 pub(crate) fn close_results(
     mut commands: Commands,
     mut events: MessageReader<UiEvent>,
     continues: Query<(), With<LootResultsContinue>>,
-    roots: Query<Entity, With<LootResultsRoot>>,
+    roots: Query<(Entity, Option<&AutoClose>), With<LootResultsRoot>>,
     mut results: ResMut<LootResults>,
     mut picks: ResMut<LootPicks>,
     mut control: ResMut<Control>,
@@ -1237,10 +1367,13 @@ pub(crate) fn close_results(
     let pressed = events
         .read()
         .any(|e| matches!(e, UiEvent::Pressed(entity) if continues.contains(*entity)));
-    if !pressed {
+    let timed_out = roots
+        .iter()
+        .any(|(_, auto)| auto.is_some_and(|a| a.left <= 0.0));
+    if !pressed && !timed_out {
         return;
     }
-    for root in &roots {
+    for (root, _) in &roots {
         commands.entity(root).despawn();
     }
     *results = LootResults::default();
@@ -1429,5 +1562,41 @@ mod tests {
         let mut all = LootPicks::start(&popup);
         all.confirm(true);
         assert_eq!(all.answer(&roll(5, 1, true)), Some(2));
+    }
+
+    // [ARCH-040] [PRES-114] Issue #15: a watched batch (auto-pick on) holds its items for the results but
+    // answers no `LootRoll` and covers none, so the policy answers them, and turning auto-pick off
+    // mid-batch opens the pick pop-up for what is left.
+    #[test]
+    fn a_watched_batch_answers_nothing() {
+        let roll = Choice {
+            id: ChoiceId(5),
+            kind: ChoiceKind::LootRoll,
+            options: ["Need", "Greed", "Pass"]
+                .into_iter()
+                .map(|label| ChoiceOption {
+                    label: label.into(),
+                    enabled: true,
+                    facts: OptionFacts::default(),
+                })
+                .collect(),
+            context: Some(ChoiceContext::LootRoll {
+                item_instance: ItemInstanceId(1),
+                item: idle_content::id::ItemId::new("item:x").expect("id"),
+            }),
+        };
+        let picks = LootPicks::watch(&[ItemInstanceId(1), ItemInstanceId(2)], Vec::new());
+        assert!(picks.watched() && picks.confirmed());
+        assert!(picks.holds(ItemInstanceId(1)) && picks.holds(ItemInstanceId(2)));
+        assert!(!picks.holds(ItemInstanceId(3)));
+        assert_eq!(picks.choice(ItemInstanceId(1)), None, "nothing picked");
+        assert_eq!(picks.answer(&roll), None);
+        assert!(!picks.covers(&roll));
+        assert_eq!(
+            picks.items().collect::<Vec<_>>(),
+            [ItemInstanceId(1), ItemInstanceId(2)]
+        );
+        assert_eq!(going_on_in(4.2), "Going on in 5 s");
+        assert_eq!(going_on_in(-1.0), "Going on in 0 s");
     }
 }

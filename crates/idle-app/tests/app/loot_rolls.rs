@@ -1,8 +1,8 @@
 //! The boss loot pop-ups on the stub (issue #7, spec 10 §3.7 "Boss loot", `[PRES-113]`, `[PRES-114]`):
 //! auto-pick off, a boss's held drops open one pop-up with Need, Greed and Pass per item (issue #12),
 //! and its "Roll!" answers every `LootRoll` of the batch; then the results show who won what and hold
-//! the run until Continue, after which the boss's boon pick opens. With auto-pick on, neither opens
-//! and the rolls are log lines.
+//! the run until Continue, after which the boss's boon pick opens. With auto-pick on (issue #15) no
+//! pick pop-up opens, but the results do, and close by themselves.
 //!
 //! Tags: PRES-113, PRES-114, PRES-051, PRES-020.
 
@@ -14,9 +14,10 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use idle_app::choice_ui::ChoiceAnswer;
 use idle_app::loot_rolls::{
-    LootConfirm, LootPick, LootPicks, LootPopupRoot, LootResultsContinue, LootResultsRoot, Rolled,
-    model, results_model, ticker_value,
+    AutoClose, LootConfirm, LootPick, LootPicks, LootPopupRoot, LootResultsContinue,
+    LootResultsRoot, Rolled, model, results_model, ticker_value,
 };
+use idle_app::player::skip::Control;
 use idle_app::player::ticker::Ticker;
 use idle_app::screens::CommandFailures;
 use idle_app::ui::{Disabled, TipCompare, TipIcon, Tooltip, TooltipPanel, UiButton, UiEvent};
@@ -40,6 +41,22 @@ fn command(text: &str) -> Command {
 /// Ragefire Chasm on seed 1 with auto-pick off, every choice before the first boss `LootRoll` answered
 /// with its first enabled option, and paused at that roll.
 fn game_at_a_loot_roll() -> Game {
+    game_until(None)
+}
+
+/// The same game stopped `LEAD` ticks before that roll is asked (the boss still up, the batch not yet
+/// held), with auto-pick on: the policy will answer the rolls (issue #15).
+fn game_before_a_loot_roll() -> Game {
+    const LEAD: u64 = 40;
+    let at = game_at_a_loot_roll().now().0;
+    let mut game = game_until(Some(at - LEAD));
+    game.apply(Command::SetAutoPick { enabled: true })
+        .expect("auto-pick on");
+    game
+}
+
+/// [`game_at_a_loot_roll`], or with `stop_at` the same game stopped at that tick.
+fn game_until(stop_at: Option<u64>) -> Game {
     let db = Arc::new(idle_content::load_dir(content()).expect("the base pack"));
     let mut game = Game::new(db, 1);
     game.apply(command(
@@ -56,6 +73,7 @@ fn game_at_a_loot_roll() -> Game {
     for _ in 0..500_000 {
         if let Some(c) = game.pending_choice().cloned() {
             if c.kind == ChoiceKind::LootRoll {
+                assert!(stop_at.is_none(), "stopped before the roll");
                 return game;
             }
             let option = c.options.iter().position(|o| o.enabled).expect("enabled");
@@ -66,6 +84,9 @@ fn game_at_a_loot_roll() -> Game {
             })
             .expect("answer");
             continue;
+        }
+        if stop_at.is_some_and(|at| game.now().0 >= at) {
+            return game;
         }
         if !started && game.phase() == idle_sim::Phase::Hub {
             started = true;
@@ -356,13 +377,8 @@ fn a_card_per_held_item_names_the_boss() {
     );
 }
 
-// [PRES-114] [PRES-020] With auto-pick on, a boss's loot rolls open no loot pop-up of either kind; the
-// policy answers them and the log says each roll.
-#[test]
-fn auto_pick_rolls_in_the_log_only() {
-    let mut game = game_at_a_loot_roll();
-    game.apply(Command::SetAutoPick { enabled: true })
-        .expect("auto-pick on");
+/// The app on `game`, from the main menu into it.
+fn app_on(game: Game) -> App {
     let mut app = app();
     until(&mut app, "the main menu", |app| {
         *app.world().resource::<State<AppState>>().get() == AppState::MainMenu
@@ -371,28 +387,129 @@ fn auto_pick_rolls_in_the_log_only() {
     app.world_mut()
         .resource_mut::<NextState<AppState>>()
         .set(AppState::Hub);
-    let logged = |app: &App| {
-        app.world()
-            .resource::<Ticker>()
-            .lines()
-            .any(|l| l.starts_with("Loot roll for "))
-    };
+    app
+}
+
+fn results_open(app: &mut App) -> bool {
+    !find::<LootResultsRoot>(app, |_| true).is_empty()
+}
+
+/// Every text under the results.
+fn results_words(app: &mut App) -> Vec<String> {
+    let world = app.world_mut();
+    let root = world
+        .query_filtered::<Entity, With<LootResultsRoot>>()
+        .single(world)
+        .expect("the results");
+    words(world, root)
+}
+
+fn is_outcome(t: &str) -> bool {
+    t.starts_with("Won by ") || t.ends_with(" takes it") || t == "To the guild bank"
+}
+
+// [PRES-114] [PRES-020] Issue #15: with auto-pick on, the policy answers a boss's loot rolls and no
+// pick pop-up opens, but the results do, once, with every held item; the log still says each roll; with
+// no input they say "Going on in N s", close by themselves after the animation and the pause, and the
+// run goes on, the timeline no longer held.
+#[test]
+fn auto_pick_shows_the_results_and_goes_on() {
+    let mut app = app_on(game_before_a_loot_roll());
     for _ in 0..LIMIT {
-        if logged(&app) {
+        if results_open(&mut app) {
             break;
         }
         assert_eq!(popups(&mut app), 0, "no pick pop-up");
-        assert!(
-            find::<LootResultsRoot>(&mut app, |_| true).is_empty(),
-            "no results"
-        );
         app.update();
     }
-    assert!(logged(&app), "the roll is a log line");
+    assert!(results_open(&mut app), "the results open");
+    assert!(app.world().resource::<Control>().held());
+    let picks = app.world().resource::<LootPicks>().clone();
+    assert!(picks.watched(), "the batch was watched, not picked");
+    let held = picks.items().count();
+    assert!(held >= 1);
+    let rolls_logged = app
+        .world()
+        .resource::<Ticker>()
+        .lines()
+        .filter(|l| l.starts_with("Loot roll for "))
+        .count();
+    assert_eq!(rolls_logged, held, "the log says each roll");
+    let said = results_words(&mut app);
+    assert!(
+        said.iter().any(|t| t.starts_with("Going on in ")),
+        "the auto-close line: {said:?}"
+    );
+    // The animation (at least one turn and the burst) and the 4 s pause: 50 ms frames.
+    for _ in 0..80 {
+        app.update();
+        assert!(results_open(&mut app), "still showing the rolls");
+    }
+    let said = results_words(&mut app);
+    assert_eq!(
+        said.iter().filter(|t| is_outcome(t)).count(),
+        held,
+        "an outcome per held item: {said:?}"
+    );
+    until(&mut app, "the results close by themselves", |app| {
+        !results_open(app)
+    });
+    assert!(!app.world().resource::<Control>().held());
+    assert_eq!(popups(&mut app), 0);
     for _ in 0..100 {
         app.update();
-        assert!(find::<LootResultsRoot>(&mut app, |_| true).is_empty());
+        assert!(!results_open(&mut app), "the results open once");
     }
+    assert!(
+        app.world()
+            .resource::<Session>()
+            .snapshot()
+            .run
+            .is_none_or(|r| r.loot_rolls.is_empty()),
+        "the run went past the rolls"
+    );
+    let failures = &app.world().resource::<CommandFailures>().0;
+    assert!(failures.is_empty(), "{failures:?}");
+}
+
+// [PRES-114] Issue #15: Continue closes the auto-pick results at once, before their own deadline.
+#[test]
+fn continue_closes_auto_pick_results_early() {
+    let mut app = app_on(game_before_a_loot_roll());
+    until(&mut app, "the loot results", results_open);
+    let left = {
+        let world = app.world_mut();
+        world
+            .query::<&AutoClose>()
+            .single(world)
+            .expect("an auto-close")
+            .left
+    };
+    assert!(left > 0.0);
+    let next = find::<LootResultsContinue>(&mut app, |_| true);
+    app.world_mut().write_message(UiEvent::Pressed(next[0].0));
+    for _ in 0..3 {
+        app.update();
+    }
+    assert!(!results_open(&mut app), "Continue closed them");
+    assert!(!app.world().resource::<Control>().held());
+}
+
+// [PRES-113] The player's own batch is never auto-closed: its results have no countdown.
+#[test]
+fn the_players_results_wait_for_continue() {
+    let mut app = app_on(game_at_a_loot_roll());
+    until(&mut app, "the loot pop-up", |app| popups(app) == 1);
+    let roll = find::<LootConfirm>(&mut app, |c| !c.pass_all);
+    app.world_mut().write_message(UiEvent::Pressed(roll[0].0));
+    until(&mut app, "the loot results", results_open);
+    assert!(find::<AutoClose>(&mut app, |_| true).is_empty());
+    assert!(
+        !results_words(&mut app)
+            .iter()
+            .any(|t| t.starts_with("Going on in ")),
+        "no countdown"
+    );
 }
 
 // [PRES-114] The results model: per item in the order rolled, each roller marked Need or Greed, the

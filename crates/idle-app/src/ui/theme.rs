@@ -263,6 +263,9 @@ pub const LOOT_WIN_SCALE: f32 = 1.12;
 pub const LOOT_WIN_TINT: f32 = 0.35;
 /// A guild win's ring grows and fades over this.
 pub const LOOT_BURST_SECS: f32 = 0.5;
+/// With auto-pick on, the loot results close by themselves this long after their animation ends
+/// (issue #15, `[PRES-114]`).
+pub const LOOT_AUTO_CLOSE_SECS: f32 = 4.0;
 pub const TOAST_SECS: f32 = 4.0;
 /// How long a boss's name stays over the scene.
 pub const BANNER_SECS: f32 = 3.0;

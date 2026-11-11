@@ -318,7 +318,7 @@ fn open_loot_results(mut commands: Commands, fonts: Res<idle_app::ui::UiFonts>) 
             false,
         ),
     ];
-    let (root, _) = spawn_results(&mut commands, &fonts, &items);
+    let (root, _) = spawn_results(&mut commands, &fonts, &items, false);
     // Every roll shown, as after a tap; the guild win's pop and burst are caught partway.
     commands
         .entity(root)
