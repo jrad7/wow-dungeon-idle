@@ -120,6 +120,10 @@ pub const FLOAT_WIDTH: f32 = 220.0;
 pub const FLOAT_RISE: f32 = 56.0;
 /// Successive texts on one unit start this far to either side, so they do not sit on each other.
 pub const FLOAT_STAGGER: f32 = 22.0;
+/// The ability flash's resting size over a party unit's body (`[PRES-046]`), and the multiple of it that
+/// it pops in at, as a crit's punch.
+pub const ICON_FLASH: f32 = 36.0;
+pub const FLASH_POP: f32 = 1.6;
 /// The run's combat log, at the foot of the party's column.
 pub const TICKER_WIDTH: f32 = 440.0;
 /// Under the ticker panel's tabs: the height its 8 lines of small text took before the damage meter
@@ -163,6 +167,8 @@ pub const SCROLL_LINE: f32 = 24.0;
 /// `Run::Choice`, under any modal.
 /// Floating combat text: over the scene, under the swirl (`Z_OVERLAY - 2`) and the banner.
 pub const Z_FLOAT: i32 = Z_OVERLAY - 3;
+/// The ability flash on a body: just under floating text, so a number over it stays readable.
+pub const Z_FLASH: i32 = Z_FLOAT - 1;
 pub const Z_OVERLAY: i32 = 90;
 /// Export and import's panel: over Settings' panel on the main menu, under a confirm.
 pub const Z_TRANSFER: i32 = Z_OVERLAY + 5;
