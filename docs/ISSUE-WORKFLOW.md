@@ -169,12 +169,16 @@ Before any `/approve` or `/continue` run it checks C: has
 `--permission-mode bypassPermissions`, so the repo must stay private and the
 owner list short. Logs: `~/.local/state/wdi-issue-loop/logs/`, one stream-json file
 per run written as it goes (`just issues tail [-f] [file]` prints one readably).
-A run that has written its final `result` event but has not exited after
-`WDI_EXIT_GRACE` seconds (120) is ended along with every process under it. It is
-stuck on something it left in the background, which would otherwise stall the queue.
+A run that has written a `result` event, reports no pending background task, and has
+not exited after `WDI_EXIT_GRACE` seconds (120) is ended along with every process under
+it. It is stuck on something it left behind, which would otherwise stall the queue. A
+`result` written while background tasks are pending (the stream's
+`background_tasks_changed` event) is a "waiting for the gate" turn: the session goes on
+when the task reports, so the poller waits, up to `WDI_BG_MAX` seconds (5400) after that
+result. Every new `result` or task change restarts the clock.
 
 Environment (for the service, in `~/.config/wdi-issue-loop.env`): `WDI_OWNER`, `WDI_INTERVAL` (seconds, 120), `WDI_AUTO_PLAN`,
-`WDI_MAX_RESUMES`, `WDI_MIN_FREE_GB`, `WDI_EXIT_GRACE`, `WDI_MODEL`, `WDI_MAX_BUDGET_USD`,
+`WDI_MAX_RESUMES`, `WDI_MIN_FREE_GB`, `WDI_EXIT_GRACE`, `WDI_BG_MAX`, `WDI_MODEL`, `WDI_MAX_BUDGET_USD`,
 `WDI_CLAUDE` (path to the `claude` binary).
 
 **Notifications.** GitHub never notifies you about your own activity. While `gh`

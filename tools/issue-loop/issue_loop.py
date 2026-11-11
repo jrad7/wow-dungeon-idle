@@ -424,44 +424,67 @@ def _kill_tree(proc: subprocess.Popen) -> None:
             continue
 
 
-def _final_result(log: Path, pos: int) -> tuple[int, dict | None]:
-    """Scan the stream log from `pos` for the `result` event; returns (new pos, event)."""
-    with log.open() as fh:
-        fh.seek(pos)
-        found = None
-        while True:
-            line = fh.readline()
-            if not line.endswith("\n"):  # a partly written line: read it next time
-                return pos, found
-            pos = fh.tell()
-            if '"type":"result"' in line.replace(" ", ""):
+class _RunLog:
+    """Follows a headless run's stream log: its latest `result` event and the background
+    tasks the session last reported as pending (`system`/`background_tasks_changed`)."""
+
+    def __init__(self, log: Path):
+        self.log, self.pos = log, 0
+        self.result: dict | None = None
+        self.pending = 0
+
+    def scan(self) -> bool:
+        """Read new complete lines; True when a new `result` or task-list change was read."""
+        changed = False
+        with self.log.open() as fh:
+            fh.seek(self.pos)
+            while True:
+                line = fh.readline()
+                if not line.endswith("\n"):  # a partly written line: read it next time
+                    return changed
+                self.pos = fh.tell()
+                compact = line.replace(" ", "")
+                if '"type":"result"' not in compact and '"background_tasks_changed"' not in compact:
+                    continue
                 try:
                     ev = json.loads(line)
                 except json.JSONDecodeError:
                     continue
                 if ev.get("type") == "result":
-                    found = ev
+                    self.result, changed = ev, True
+                elif ev.get("subtype") == "background_tasks_changed":
+                    self.pending, changed = len(ev.get("tasks") or []), True
 
 
 def wait_for_run(proc: subprocess.Popen, log: Path, what: str) -> int:
-    """Wait for a headless run. A run that has written its final `result` event but is still
-    alive after WDI_EXIT_GRACE seconds is stuck on a background process it left behind (such
-    as a `pgrep -f` wait loop that matches itself), so end it and everything under it."""
+    """Wait for a headless run. A run that has written a `result` event, has no background
+    task pending, and is still alive WDI_EXIT_GRACE seconds later is stuck on something it
+    left behind (such as a `pgrep -f` wait loop that matches itself), so end it and
+    everything under it. A `result` written while background tasks are pending is a
+    "waiting for the gate" turn: the session resumes when the task reports, so wait for it,
+    but no longer than WDI_BG_MAX seconds after that result."""
     grace = env_int("WDI_EXIT_GRACE", 120)
-    pos, result, since = 0, None, 0.0
+    bg_max = env_int("WDI_BG_MAX", 5400)
+    run = _RunLog(log)
+    since = 0.0
     while True:
         try:
             return proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             pass
-        if result is None:
-            pos, result = _final_result(log, pos)
-            since = time.monotonic()
-        elif time.monotonic() - since >= grace:
-            print(f"[{now_iso()}] {what}: result written {grace}s ago but the run is still alive; "
+        if run.scan():
+            since = time.monotonic()  # any new result or task change restarts the clock
+        if run.result is None:
+            continue
+        idle = time.monotonic() - since
+        limit = bg_max if run.pending else grace
+        if idle >= limit:
+            why = (f"{run.pending} background task(s) still pending {limit}s after its last result"
+                   if run.pending else f"result written {limit}s ago but the run is still alive")
+            print(f"[{now_iso()}] {what}: {why}; "
                   f"ending it and its leftover processes: {_descendants(proc.pid)}", flush=True)
             _kill_tree(proc)
-            return 1 if result.get("is_error") else 0
+            return 1 if run.result.get("is_error") else 0
 
 
 def run_claude(n: int, kind: str, prompt: str, trigger: dict | None) -> int:
