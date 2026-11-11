@@ -51,6 +51,7 @@ pub mod hall;
 pub mod history;
 pub mod hub;
 pub mod hud;
+pub mod loot_rolls;
 pub mod menu;
 pub mod offline;
 pub mod page;
@@ -251,6 +252,7 @@ impl Plugin for GamePlugin {
         app.insert_resource(self.config.clone())
             .insert_resource(Player(pacer))
             .init_resource::<Moves>()
+            .init_resource::<loot_rolls::LootPicks>()
             .init_resource::<Dispatch>()
             .init_resource::<Frames>()
             .init_resource::<Control>()
@@ -332,7 +334,20 @@ impl Plugin for GamePlugin {
                     .chain()
                     .run_if(in_state(AppState::Run)),
             )
-            .add_systems(OnEnter(RunState::Choice), choice_ui::open_overlay)
+            .add_systems(
+                OnEnter(RunState::Choice),
+                (choice_ui::open_overlay, loot_rolls::open_popup),
+            )
+            .add_systems(
+                Update,
+                (
+                    loot_rolls::read_loot_buttons,
+                    loot_rolls::answer_loot_rolls,
+                    loot_rolls::pop_in,
+                )
+                    .chain()
+                    .run_if(in_state(AppState::Run)),
+            )
             .add_systems(OnExit(RunState::Choice), choice_ui::close_overlay)
             .add_systems(
                 OnEnter(RunState::Summary),
@@ -349,6 +364,7 @@ impl Plugin for GamePlugin {
                     scene::end_walk,
                     render::unload_interior,
                     player::forget_run,
+                    loot_rolls::forget_picks,
                     hud::forget_hud,
                     hud::floating::forget_floating,
                     hud::flash::forget_flash,

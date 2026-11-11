@@ -16,6 +16,7 @@ use thiserror::Error;
 use crate::choice_ui::{ChoiceAnswer, ChoiceScreen, screen_of};
 use crate::config::RendererChoice;
 use crate::diagnostics::{Diagnostics, ToggleDiagnostics};
+use crate::loot_rolls::LootConfirm;
 use crate::menu::MenuButton;
 use crate::page::{say, say_err};
 use crate::player::ticker::Ticker;
@@ -322,6 +323,21 @@ pub(crate) fn run_script(
 
     if runner.script.answer_with_ui
         && let Some(choice) = session.as_ref().and_then(|s| s.pending_choice())
+        && screen_of(choice.kind) == ChoiceScreen::LootRolls
+    {
+        // The loot pop-up's "Roll!" confirms the batch, and the app answers each `LootRoll` of it; the
+        // script waits while it does (`[PRES-113]`).
+        if runner.pressed != Some(choice.id)
+            && let Some(button) = ui.loot_confirm()
+        {
+            runner.pressed = Some(choice.id);
+            runner.answered_by_ui.push(choice.kind);
+            ui.events.write(UiEvent::Pressed(button));
+        }
+        return;
+    }
+    if runner.script.answer_with_ui
+        && let Some(choice) = session.as_ref().and_then(|s| s.pending_choice())
         && matches!(
             screen_of(choice.kind),
             ChoiceScreen::Overlay | ChoiceScreen::Summary | ChoiceScreen::HeroCreation
@@ -555,6 +571,7 @@ type Pressable = (With<UiButton>, Without<Disabled>);
 #[derive(SystemParam)]
 pub(crate) struct UiPresses<'w, 's> {
     answers: Query<'w, 's, (Entity, &'static ChoiceAnswer), Without<Disabled>>,
+    loot: Query<'w, 's, (Entity, &'static LootConfirm, &'static InheritedVisibility)>,
     continues: Query<'w, 's, Entity, (With<SummaryContinue>, Without<Disabled>)>,
     buttons: Query<'w, 's, (Entity, &'static Children), Pressable>,
     labels: Query<'w, 's, &'static Text>,
@@ -651,6 +668,14 @@ impl UiPresses<'_, '_> {
             repeat: false,
             window: Entity::PLACEHOLDER,
         });
+    }
+
+    /// The loot pop-up's "Roll!", if it is on screen.
+    fn loot_confirm(&self) -> Option<Entity> {
+        self.loot
+            .iter()
+            .find(|(_, c, shown)| !c.pass_all && shown.get())
+            .map(|(entity, ..)| entity)
     }
 
     /// The enabled button of `choice`'s lowest option, if it is on screen.

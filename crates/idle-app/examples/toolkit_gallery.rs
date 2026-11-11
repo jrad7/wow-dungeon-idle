@@ -1,7 +1,8 @@
 //! Every widget on one page. `just gallery` saves the four screenshots task 4.1.2 asks for.
 //!
 //! Flags: `--width W --height H --scale S` (the UI scale), `--modal` (opens one over the page),
-//! `--shot PATH` (saves one screenshot, then exits), `--shot-at SECS`, `--diagnostics` (the real app
+//! `--shot PATH` (saves one screenshot, then exits), `--shot-at SECS`, `--loot` (the boss loot pop-up
+//! over the page, from a sample of three items, issue #7), `--diagnostics` (the real app
 //! with no content in place of the page: the fatal screen, with its diagnostics panel open).
 //!
 //! By default it draws to an image with no window at all, which needs an adapter but no compositor;
@@ -34,6 +35,7 @@ struct Options {
     height: u32,
     scale: f32,
     modal: bool,
+    loot: bool,
     diagnostics: bool,
     shot: Option<PathBuf>,
     shot_at: f32,
@@ -58,6 +60,7 @@ fn options() -> Options {
         height: 720,
         scale: 1.0,
         modal: false,
+        loot: false,
         diagnostics: false,
         shot: None,
         shot_at: 1.0,
@@ -69,6 +72,7 @@ fn options() -> Options {
     while let Some(flag) = args.next() {
         match flag.as_str() {
             "--modal" => options.modal = true,
+            "--loot" => options.loot = true,
             "--window" => options.window = true,
             "--diagnostics" => options.diagnostics = true,
             _ => {
@@ -177,6 +181,72 @@ fn finish(
     }
 }
 
+/// The loot pop-up as a boss with three wearable drops would open it: one only randoms can use.
+fn open_loot(mut commands: Commands, fonts: Res<idle_app::ui::UiFonts>) {
+    use idle_app::loot_rolls::{LootCard, LootPicks, LootPopup, RollerLine, spawn_popup};
+    use idle_content::progression::Quality;
+    use idle_render::IconRef;
+    use idle_sim::state::ItemInstanceId;
+    let roller = |name: &str, class: &str, is_guild| RollerLine {
+        name: name.to_owned(),
+        class: class.to_owned(),
+        is_guild,
+    };
+    let card =
+        |id, name: &str, icon: &str, quality, kind: &str, can_roll, upgrades: Vec<&str>| LootCard {
+            item: ItemInstanceId(id),
+            name: name.to_owned(),
+            icon: Some(IconRef(icon.to_owned())),
+            quality: Some(quality),
+            kind_line: kind.to_owned(),
+            upgrades: upgrades.into_iter().map(str::to_owned).collect(),
+            rollers: if can_roll {
+                vec![
+                    roller("Grom", "class:warrior", true),
+                    roller("Shawa", "class:druid", false),
+                    roller("Edric", "class:rogue", false),
+                ]
+            } else {
+                vec![roller("Yanawa", "class:druid", false)]
+            },
+            can_roll,
+        };
+    let popup = LootPopup {
+        title: "Taragaman the Hungerer defeated!".to_owned(),
+        cards: vec![
+            card(
+                1,
+                "Crystalline Cuffs",
+                "INV_Bracer_09",
+                Quality::Uncommon,
+                "Uncommon Wrist",
+                true,
+                vec!["Upgrade for Grom"],
+            ),
+            card(
+                2,
+                "Chanting Blade",
+                "INV_Weapon_ShortBlade_25",
+                Quality::Rare,
+                "Rare One-Hand",
+                true,
+                vec![],
+            ),
+            card(
+                3,
+                "Cuffs of the Moon",
+                "INV_Bracer_02",
+                Quality::Uncommon,
+                "Uncommon Wrist",
+                false,
+                vec![],
+            ),
+        ],
+    };
+    let picks = LootPicks::start(&popup);
+    spawn_popup(&mut commands, &fonts, &popup, &picks);
+}
+
 fn main() -> AppExit {
     let options = options();
     let mut app = App::new();
@@ -200,6 +270,10 @@ fn main() -> AppExit {
         app.add_plugins(GalleryPlugin {
             modal: options.modal,
         });
+        if options.loot {
+            app.add_systems(PostStartup, open_loot)
+                .add_systems(Update, idle_app::loot_rolls::pop_in);
+        }
     }
     app.run()
 }

@@ -378,7 +378,7 @@ views and content's display strings (`[PRES-050]`), and its `match` on `ChoiceKi
 | `TalentPick` | summary | *Pick a talent for NAME* and the tier, from the choice's `context`; a card per talent with its description |
 | `Invite` | summary | a card per random from `RunView.randoms` (class crest, rarity in colour and words, spec, traits) and Decline; into a full roster, one button per dismissable hero, carrying `ChoicePayload::Dismiss` |
 | `StarterTrait` | hero creation | a card per trait (its icon, name, flavour and the aura's `aura_lines`) and *Choose NAME*, in a dialog over the screen. An option names its trait by name, which content keeps unique |
-| `LootRoll` | overlay | *Boss loot*, the held item's name, and Roll and Pass as plain buttons (issue #7: I7.3 gives it its own pop-up) |
+| `LootRoll` | loot pop-up | `loot_rolls.rs` (issue #7, `[PRES-113]`): *BOSS defeated!* and a card per held item from `RunView.loot_rolls` (64 px icon in a quality-coloured ring, name, quality and slot in words, *Upgrade for NAME*, who may roll with randoms dimmed) with a Roll/Pass toggle, Pass only where the sim disabled Roll; *Roll!* or *Pass all* confirms. `LootPicks` keeps the picks by item and `answer_loot_rolls` answers each `LootRoll` of the batch with them, once per choice, so the pop-up opens once per boss. It scales in (`pop_in`). `layout` still has a plain Roll/Pass rendering |
 | `OfflineRecruit` | Candidates | the oldest candidate's card with Accept (one per hero to dismiss when full) and Reject; the others wait their turn |
 
 A boon slate's `BoonOffered` comes just after its `ChoiceRequested`, where the timeline stops, so `ChoiceNotes`

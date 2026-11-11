@@ -47,15 +47,17 @@ pub enum ChoiceScreen {
     HeroCreation,
     /// The hub's Candidates tab (`candidates.rs`).
     Candidates,
+    /// The boss loot pop-up over the run's scene (`loot_rolls.rs`, issue #7): every held item at once.
+    LootRolls,
 }
 
 /// No wildcard: a new kind says where it goes (`[PRES-051]`).
 pub const fn screen_of(kind: ChoiceKind) -> ChoiceScreen {
     match kind {
-        ChoiceKind::BoonPick
-        | ChoiceKind::EventDecision
-        | ChoiceKind::Vendor
-        | ChoiceKind::LootRoll => ChoiceScreen::Overlay,
+        ChoiceKind::BoonPick | ChoiceKind::EventDecision | ChoiceKind::Vendor => {
+            ChoiceScreen::Overlay
+        }
+        ChoiceKind::LootRoll => ChoiceScreen::LootRolls,
         // Asked once the run is over, talent picks before the invite (spec 08 §3.3, spec 07 §3.6).
         ChoiceKind::TalentPick | ChoiceKind::Invite => ChoiceScreen::Summary,
         ChoiceKind::StarterTrait => ChoiceScreen::HeroCreation,
@@ -67,6 +69,13 @@ pub const fn screen_of(kind: ChoiceKind) -> ChoiceScreen {
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ChoiceOverlay {
     first: Option<Entity>,
+}
+
+impl ChoiceOverlay {
+    /// An overlay whose `first` button takes the focus back after `Esc` (the loot pop-up's too).
+    pub const fn new(first: Option<Entity>) -> Self {
+        Self { first }
+    }
 }
 
 /// An option's button: what pressing it answers.
@@ -732,7 +741,10 @@ pub(crate) fn open_overlay(
     let Some(choice) = moves.open_choice().cloned() else {
         return;
     };
-    if session.pending_choice().map(|pending| pending.id) != Some(choice.id) {
+    if session.pending_choice().map(|pending| pending.id) != Some(choice.id)
+        || screen_of(choice.kind) != ChoiceScreen::Overlay
+    {
+        // A `LootRoll` is the loot pop-up's (`loot_rolls::open_popup`).
         return;
     }
     let view = session.view();
@@ -920,9 +932,13 @@ mod tests {
             ChoiceKind::Invite,
             ChoiceKind::OfflineRecruit,
             ChoiceKind::TalentPick,
+            ChoiceKind::LootRoll,
         ] {
             let screen = screen_of(kind);
-            let in_run = matches!(screen, ChoiceScreen::Overlay | ChoiceScreen::Summary);
+            let in_run = matches!(
+                screen,
+                ChoiceScreen::Overlay | ChoiceScreen::Summary | ChoiceScreen::LootRolls
+            );
             assert_eq!(
                 in_run,
                 !matches!(kind, ChoiceKind::StarterTrait | ChoiceKind::OfflineRecruit),

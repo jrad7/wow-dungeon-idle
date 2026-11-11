@@ -10,6 +10,7 @@ mod describe;
 mod diagnostics;
 mod hall;
 mod hud;
+mod loot_rolls;
 mod meter;
 mod models_freed;
 mod offline;
