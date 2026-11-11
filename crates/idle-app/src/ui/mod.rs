@@ -55,7 +55,9 @@ pub use portrait::{
 pub use skin::{Composed, Dressed, Part, Pixels, Skin, UiSkin, compose_backdrop};
 pub use text_field::{TextField, TextValue, text_field};
 pub use toast::{ShowToast, Toast, ToastAction, ToastKind, ToastStack};
-pub use tooltip::{TipIcon, TipLine, TipTone, Tooltip, TooltipPanel};
+pub use tooltip::{
+    TipCompare, TipIcon, TipLine, TipPanel, TipTone, Tooltip, TooltipColumn, TooltipPanel,
+};
 
 use crate::render::ActiveRenderer;
 

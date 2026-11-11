@@ -59,7 +59,7 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `sheet` | The hero sheet, the Heroes tab: a hero picker, the `StatBlock` table, traits and lifetime stats, the slot grid with Unequip, what the bank holds that the hero can wear with Equip and upgrade marks, the talent tiers with a button per option of a waiting one (`PickTalent`), the spec's abilities. A tooltip on each |
 | `sheet::model` | The sheet's rows with no Bevy. Who can wear a bank item is the sim's `ItemView.contributions`; a tier's options are content's for the spec (ADR-0047) |
 | `tooltips` | Spec 10 §3.8's builders, `item_tooltip`, `aura_tooltip`, `ability_tooltip`, and a trait's and a talent's, from views and content's display data to `TipLine`s (`[PRES-063]`). No Bevy beyond a colour. `resource_amount` shows Rage and Energy out of 100 as the client does, though the sim keeps them out of `rage_max` and `energy_max` (1000 each). `boon_tooltip` for a boon card. `item_icon` is the icon an item's tooltip shows (none when quarantined) |
-| `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs` (and the HUD's `flat_tabs`), `List`, `Grid`, `Bar` (and the HUD's `smooth_bar`, `hud_frame`, `hud_text`), `Card`, `Modal`, `Toast`, `Tooltip` (and `TipIcon`), `Portrait`, `TextField`, and the gallery page |
+| `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs` (and the HUD's `flat_tabs`), `List`, `Grid`, `Bar` (and the HUD's `smooth_bar`, `hud_frame`, `hud_text`), `Card`, `Modal`, `Toast`, `Tooltip` (and `TipIcon`, `TipCompare`), `Portrait`, `TextField`, and the gallery page |
 | `transfer` | Export, import and the manual slots (spec 11 §3.3, §3.4, §3.8): Settings' Saves rows and the menu's slot cards, below |
 | `script` | Steps that drive the app as a player would. Built-in ones are in `scripts/` |
 | `check` | `--check SECS`, the fault gate for a run on a real renderer (spec 12 §3.9), below |
@@ -107,6 +107,10 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
   at a time, to the left where the window has no room and growing up in its lower half. It is placed after
   layout, so it lands a frame after the anchor does. The lines come from `crate::tooltips`. A `TipIcon` beside
   it puts that icon in the panel's top-left corner, the lines in a column to its right (item tooltips, issue #9).
+  A `TipCompare(Vec<TipPanel>)` adds comparison panels beside the main one, as the client's Currently
+  Equipped tooltips (issue #11, `[PRES-115]`): columns of two on the main panel's far side, then on the
+  anchor's other side, kept inside the window; what finds no room is counted in a dim "+N more not shown"
+  line on the main panel. Each panel is a `TooltipPanel { anchor, compare: true }` in a `TooltipColumn`.
 - **`scroll_body()`** is a `panel_body` that scrolls, by the wheel too, when what it holds outgrows its room.
 
 `just gallery` saves every widget at 1280×720 and 2560×1440 at the slider's two ends, in `target/gallery/`,

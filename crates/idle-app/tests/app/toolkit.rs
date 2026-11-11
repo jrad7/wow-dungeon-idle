@@ -16,8 +16,8 @@ use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
     Bar, BarFill, ClientFont, Disabled, Modal, ModalAnswer, ModalSpec, ModalStack, PanelClose,
-    Portrait, PortraitSource, ScrollArea, ShowToast, TabButton, Tabs, TipIcon, Toast, Tooltip,
-    TooltipPanel, UiButton, UiEvent, UiFonts, modal, text_field, theme,
+    Portrait, PortraitSource, ScrollArea, ShowToast, TabButton, Tabs, TipCompare, TipIcon, Toast,
+    Tooltip, TooltipColumn, TooltipPanel, UiButton, UiEvent, UiFonts, modal, text_field, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -671,7 +671,7 @@ fn text_is_in_the_bundled_font() {
 fn tooltip_panel(app: &mut App) -> Option<(Entity, Vec<String>, (Vec2, Vec2))> {
     let world = app.world_mut();
     let mut panels = world.query::<(Entity, &TooltipPanel, &ComputedNode, &UiGlobalTransform)>();
-    let (entity, panel, node, at) = panels.iter(world).next()?;
+    let (entity, panel, node, at) = panels.iter(world).find(|(_, panel, ..)| !panel.compare)?;
     let (anchor, edges) = (panel.anchor, bounds(node, at));
     let mut words = Vec::new();
     for below in under(world, entity) {
@@ -680,6 +680,18 @@ fn tooltip_panel(app: &mut App) -> Option<(Entity, Vec<String>, (Vec2, Vec2))> {
         }
     }
     Some((anchor, words, edges))
+}
+
+/// The anchor's own panel, of the one tooltip on screen.
+fn main_panel(world: &mut World) -> Entity {
+    let mains: Vec<Entity> = world
+        .query::<(Entity, &TooltipPanel)>()
+        .iter(world)
+        .filter(|(_, panel)| !panel.compare)
+        .map(|(entity, _)| entity)
+        .collect();
+    assert_eq!(mains.len(), 1, "one main panel");
+    mains[0]
 }
 
 /// Every node below `entity`, depth first, so a panel's lines read in order however they nest.
@@ -724,10 +736,7 @@ fn a_tooltip_with_an_icon_shows_it_top_left() {
         );
 
         let world = app.world_mut();
-        let panel = world
-            .query_filtered::<Entity, With<TooltipPanel>>()
-            .single(world)
-            .expect("one panel");
+        let panel = main_panel(world);
         let below = under(world, panel);
         let pictures: Vec<Entity> = below
             .iter()
@@ -769,10 +778,7 @@ fn a_tooltip_with_an_icon_shows_it_top_left() {
         settle(&mut app);
         assert!(tooltip_panel(&mut app).is_some(), "shown again");
         let world = app.world_mut();
-        let panel = world
-            .query_filtered::<Entity, With<TooltipPanel>>()
-            .single(world)
-            .expect("one panel");
+        let panel = main_panel(world);
         assert!(
             under(world, panel)
                 .iter()
@@ -800,7 +806,7 @@ fn a_tooltip_follows_the_hover() {
         let (whose, words, (low, high)) = tooltip_panel(&mut app).expect("a tooltip");
         assert_eq!(whose, anchor);
         assert_eq!(words[0], "Gallery Blade");
-        assert_eq!(words.len(), 6);
+        assert_eq!(words.len(), 6, "{words:?}");
         let screen = Vec2::new(width as f32, height as f32);
         assert!(low.x >= -EPSILON && low.y >= -EPSILON, "{low}");
         assert!(
@@ -821,6 +827,126 @@ fn a_tooltip_follows_the_hover() {
         settle(&mut app);
         assert!(tooltip_panel(&mut app).is_none(), "gone with the hover");
     }
+}
+
+// [PRES-060] [PRES-115] issue #11: a tooltip with comparisons shows them beside it, in their own
+// panels with their own icons, inside the window, and they go with it. Without a `TipCompare` the
+// tooltip is one panel.
+#[test]
+fn a_tooltip_with_comparisons_shows_them_beside_it() {
+    for (width, height, scale) in [(1280, 720, 1.0), (2560, 1440, 1.5)] {
+        let mut app = gallery(width, height, scale, false);
+        let world = app.world_mut();
+        let anchor = world
+            .query_filtered::<Entity, With<Tooltip>>()
+            .single(world)
+            .expect("the gallery's tooltip");
+        let compare = world
+            .get::<TipCompare>(anchor)
+            .expect("the gallery's comparisons")
+            .clone();
+        assert_eq!(compare.0.len(), 2);
+        let at = centre_of(&mut app, anchor);
+        point_at(&mut app, at);
+        settle(&mut app);
+
+        let screen = Vec2::new(width as f32, height as f32);
+        let world = app.world_mut();
+        let mut found: Vec<(Entity, bool, (Vec2, Vec2))> = world
+            .query::<(Entity, &TooltipPanel, &ComputedNode, &UiGlobalTransform)>()
+            .iter(world)
+            .map(|(entity, panel, node, at)| {
+                assert_eq!(panel.anchor, anchor);
+                (entity, panel.compare, bounds(node, at))
+            })
+            .collect();
+        assert_eq!(found.len(), 3, "the tooltip and two comparisons");
+        found.sort_by(|a, b| a.1.cmp(&b.1).then((a.2).0.y.total_cmp(&(b.2).0.y)));
+        let (_, _, main) = found[0];
+        for (_, _, (low, high)) in &found {
+            assert!(low.x >= -EPSILON && low.y >= -EPSILON, "{low}");
+            assert!(
+                high.x <= screen.x + EPSILON && high.y <= screen.y + EPSILON,
+                "{high}"
+            );
+        }
+        for (i, (panel, is_compare, (low, high))) in found[1..].iter().enumerate() {
+            assert!(is_compare);
+            assert!(
+                low.x >= main.1.x - EPSILON || high.x <= main.0.x + EPSILON,
+                "beside the main panel, not over it"
+            );
+            let words: Vec<String> = under(world, *panel)
+                .iter()
+                .filter_map(|e| world.get::<Text>(*e).map(|t| t.0.clone()))
+                .collect();
+            let want: Vec<String> = compare.0[i].lines.iter().map(|l| l.text.clone()).collect();
+            assert_eq!(words, want, "panel {i} in order");
+            let pictures: Vec<PortraitSource> = under(world, *panel)
+                .iter()
+                .filter_map(|e| world.get::<Portrait>(*e).map(|p| p.source.clone()))
+                .collect();
+            assert_eq!(
+                pictures,
+                vec![PortraitSource::Icon(
+                    compare.0[i].icon.clone().expect("an icon")
+                )]
+            );
+        }
+
+        point_at(&mut app, Vec2::new(screen.x - 2.0, screen.y - 2.0));
+        settle(&mut app);
+        let world = app.world_mut();
+        assert_eq!(
+            world.query::<&TooltipPanel>().iter(world).count(),
+            0,
+            "all gone with the hover"
+        );
+        assert_eq!(world.query::<&TooltipColumn>().iter(world).count(), 0);
+
+        // Without comparisons, one panel.
+        app.world_mut().entity_mut(anchor).remove::<TipCompare>();
+        point_at(&mut app, at);
+        settle(&mut app);
+        let world = app.world_mut();
+        assert_eq!(world.query::<&TooltipPanel>().iter(world).count(), 1);
+    }
+}
+
+// [PRES-115] issue #11: comparisons that find no room are counted at the end of the main panel.
+#[test]
+fn comparisons_with_no_room_are_counted() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let world = app.world_mut();
+    let anchor = world
+        .query_filtered::<Entity, With<Tooltip>>()
+        .single(world)
+        .expect("the gallery's tooltip");
+    let mut compare = world
+        .get::<TipCompare>(anchor)
+        .expect("comparisons")
+        .clone();
+    let more = compare.0.clone();
+    for _ in 0..20 {
+        compare.0.extend(more.iter().cloned());
+    }
+    let count = compare.0.len();
+    world.entity_mut(anchor).insert(compare);
+    let at = centre_of(&mut app, anchor);
+    point_at(&mut app, at);
+    settle(&mut app);
+    let (_, words, _) = tooltip_panel(&mut app).expect("a tooltip");
+    let world = app.world_mut();
+    let shown = world
+        .query::<&TooltipPanel>()
+        .iter(world)
+        .filter(|panel| panel.compare)
+        .count();
+    assert!(shown > 0 && shown < count);
+    assert_eq!(
+        words.last().map(String::as_str),
+        Some(format!("+{} more not shown", count - shown).as_str())
+    );
 }
 
 // [PRES-062] A `3` typed into a text field is a letter of it, not a tab.

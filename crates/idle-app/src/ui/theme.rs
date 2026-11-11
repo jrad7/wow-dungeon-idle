@@ -202,6 +202,8 @@ pub const FIELD_WIDTH: f32 = 200.0;
 pub const CREATION_WIDTH: f32 = 520.0;
 /// A tooltip's width, as the client's are about.
 pub const TOOLTIP_WIDTH: f32 = 280.0;
+/// How many comparison panels stack in one column beside a tooltip (`[PRES-115]`).
+pub const TOOLTIP_COMPARE_PER_COLUMN: usize = 2;
 /// The hero sheet's slot names, a column wide.
 pub const SHEET_LABEL_WIDTH: f32 = 96.0;
 

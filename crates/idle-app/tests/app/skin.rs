@@ -281,10 +281,15 @@ fn a_hovered_tooltip_is_opaque_on_the_client() {
     settle(&mut app);
 
     let world = app.world_mut();
-    let (panel, on) = world
+    let mains: Vec<(Entity, TooltipPanel)> = world
         .query::<(Entity, &TooltipPanel)>()
-        .single(world)
-        .expect("the hover window");
+        .iter(world)
+        .filter(|(_, on)| !on.compare)
+        .map(|(entity, on)| (entity, *on))
+        .collect();
+    let [(panel, on)] = mains[..] else {
+        panic!("one hover window: {mains:?}");
+    };
     assert_eq!(on.anchor, anchor);
     assert_eq!(world.get::<Skin>(panel), Some(&Skin::Tip));
     assert!(world.get::<Dressed>(panel).is_some(), "dressed");
