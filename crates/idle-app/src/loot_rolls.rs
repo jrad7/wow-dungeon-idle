@@ -10,6 +10,14 @@
 //!
 //! [`model`] is plain data with no Bevy, as `hud/model.rs` is; [`spawn_popup`] builds it from the
 //! toolkit's widgets.
+//!
+//! The results (`[PRES-114]`): as the timeline lets out the batch's `LootRolled` events,
+//! [`collect_results`] keeps them, and when the last is out it opens the results pop-up
+//! ([`results_model`], [`spawn_results`]) and holds the timeline (`Control::set_held`) until the player
+//! presses Continue, so the scene does not walk on and the boon pick waits behind it. Each item's rolls
+//! tick up in turn, then the winner's row pops in the item's quality colour, a guild win with a burst; a
+//! tap skips to the end. Only a batch the player confirmed shows them: with auto-pick on (or offline) no
+//! loot pop-up opens and the rolls are log lines only.
 
 use bevy::input_focus::InputFocus;
 use bevy::input_focus::tab_navigation::TabGroup;
@@ -20,12 +28,14 @@ use idle_content::common::ChoiceKind;
 use idle_content::progression::Quality;
 use idle_content::run::{BossNode, Node as DungeonNode};
 use idle_render::IconRef;
+use idle_sim::events::{LootRollEntry, PartyMemberView};
 use idle_sim::snapshot::RunView;
 use idle_sim::state::{ChoiceId, ItemInstanceId};
-use idle_sim::{Choice, ChoiceContext, Command};
+use idle_sim::{Choice, ChoiceContext, Command, EventKind};
 
 use crate::choice_ui::ChoiceOverlay;
-use crate::player::Moves;
+use crate::player::skip::Control;
+use crate::player::{Dispatch, Moves};
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::RunState;
@@ -174,6 +184,11 @@ impl LootPicks {
 
     pub const fn confirmed(&self) -> bool {
         self.confirmed
+    }
+
+    /// The batch's items, in drop order.
+    pub fn items(&self) -> impl Iterator<Item = ItemInstanceId> + '_ {
+        self.picks.iter().map(|(item, _)| *item)
     }
 
     /// The option to answer `choice` with: a `LootRoll` about an item of this confirmed batch, not
@@ -536,9 +551,515 @@ pub fn pop_in(time: Res<Time>, mut popups: Query<(&mut PopIn, &mut UiTransform)>
     }
 }
 
-/// A run's end (or a new run) forgets the last batch.
-pub(crate) fn forget_picks(mut picks: ResMut<LootPicks>) {
+/// A run's end (or a new run) forgets the last batch and its results.
+pub(crate) fn forget_picks(mut picks: ResMut<LootPicks>, mut results: ResMut<LootResults>) {
     *picks = LootPicks::default();
+    *results = LootResults::default();
+}
+
+/// One `LootRolled`, as the results read it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Rolled {
+    pub item_instance: ItemInstanceId,
+    /// The item's content id.
+    pub item: String,
+    pub rolls: Vec<LootRollEntry>,
+    pub winner: Option<u8>,
+    pub to_bag: bool,
+}
+
+impl Rolled {
+    /// The event's fields, if it is a `LootRolled`.
+    pub fn of(event: &EventKind) -> Option<Self> {
+        match event {
+            EventKind::LootRolled {
+                item_instance,
+                item,
+                rolls,
+                winner,
+                to_bag,
+                ..
+            } => Some(Self {
+                item_instance: *item_instance,
+                item: item.clone(),
+                rolls: rolls.clone(),
+                winner: *winner,
+                to_bag: *to_bag,
+            }),
+            _ => None,
+        }
+    }
+}
+
+/// One roll on the results, highest first.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ResultRoll {
+    pub name: String,
+    pub roll: u8,
+    pub is_guild: bool,
+    pub winner: bool,
+}
+
+/// One item on the results.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ResultItem {
+    pub item: ItemInstanceId,
+    pub name: String,
+    pub icon: Option<IconRef>,
+    pub quality: Option<Quality>,
+    pub rolls: Vec<ResultRoll>,
+    /// "Won by NAME!", "NAME takes it", or "To the guild bank".
+    pub outcome: String,
+    /// A guild hero won it: the celebration.
+    pub guild_win: bool,
+}
+
+/// The results for a batch's `LootRolled` events, in the order they came (`[PRES-114]`): the rolls high
+/// to low (a tie in slot order, as the sim breaks it), the winner marked, and what became of the item.
+/// Names come from the run's party by slot.
+pub fn results_model(
+    content: &ContentDb,
+    party: &[PartyMemberView],
+    rolled: &[Rolled],
+) -> Vec<ResultItem> {
+    let name_of = |slot: u8| {
+        party
+            .iter()
+            .find(|m| m.slot == slot)
+            .map_or_else(|| format!("Slot {}", slot + 1), |m| m.name.clone())
+    };
+    rolled
+        .iter()
+        .map(|r| {
+            let def = idle_content::id::ItemId::new(&r.item)
+                .ok()
+                .and_then(|id| content.by_id(&id));
+            let mut rolls: Vec<ResultRoll> = r
+                .rolls
+                .iter()
+                .map(|e| ResultRoll {
+                    name: name_of(e.slot),
+                    roll: e.roll,
+                    is_guild: e.hero.is_some(),
+                    winner: Some(e.slot) == r.winner,
+                })
+                .collect();
+            // Stable: equal rolls keep slot order, so the winner of a tie stays first.
+            rolls.sort_by_key(|x| std::cmp::Reverse(x.roll));
+            let won = rolls.iter().find(|x| x.winner);
+            let outcome = match won {
+                Some(w) if w.is_guild => format!("Won by {}!", w.name),
+                Some(w) => format!("{} takes it", w.name),
+                None => "To the guild bank".to_owned(),
+            };
+            ResultItem {
+                item: r.item_instance,
+                name: def.map_or_else(|| r.item.clone(), |d| d.name.clone()),
+                icon: def
+                    .map(|d| d.icon.clone())
+                    .filter(|i| !i.is_empty())
+                    .map(IconRef),
+                quality: def.map(|d| d.quality),
+                guild_win: won.is_some_and(|w| w.is_guild),
+                rolls,
+                outcome,
+            }
+        })
+        .collect()
+}
+
+/// The confirmed batch's `LootRolled` events so far, and whether the results are open.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
+pub struct LootResults {
+    rolled: Vec<Rolled>,
+    open: bool,
+}
+
+impl LootResults {
+    pub const fn is_open(&self) -> bool {
+        self.open
+    }
+}
+
+/// The results pop-up's root.
+#[derive(Component, Debug)]
+pub struct LootResultsRoot;
+
+/// Its Continue button.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct LootResultsContinue;
+
+/// Seconds since the results opened; at `end` everything is shown.
+#[derive(Component, Debug, Default)]
+pub struct ResultsClock {
+    pub t: f32,
+    pub end: f32,
+}
+
+/// A roll's number, ticking up from 1 while its item's turn runs.
+#[derive(Component, Debug)]
+pub struct RollTicker {
+    start: f32,
+    target: u8,
+}
+
+/// The winner's row: pops in the item's colour when its item's turn ends.
+#[derive(Component, Debug)]
+pub struct WinnerRow {
+    at: f32,
+    colour: Color,
+}
+
+/// Shown from this time on: the item's outcome line.
+#[derive(Component, Debug)]
+pub struct RevealAt(f32);
+
+/// A guild win's ring, growing and fading from `at`.
+#[derive(Component, Debug)]
+pub struct Burst {
+    at: f32,
+    colour: Color,
+}
+
+/// When item `index`'s rolls start and end ticking.
+fn turn(index: usize) -> (f32, f32) {
+    let start = theme::LOOT_ROLL_SECS * f32::from(u16::try_from(index).unwrap_or(u16::MAX));
+    (start, start + theme::LOOT_ROLL_SECS)
+}
+
+/// A roll's number at `t`: none before its turn, then 1 up to `target` across it.
+pub fn ticker_value(t: f32, start: f32, target: u8) -> Option<u8> {
+    if t < start {
+        return None;
+    }
+    let p = ((t - start) / theme::LOOT_ROLL_SECS).min(1.0);
+    let span = f32::from(target.saturating_sub(1));
+    // A display tween in 0..=span, never a game number.
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "0..=99"
+    )]
+    let n = 1 + (span * p) as u8;
+    Some(n.min(target))
+}
+
+/// Keeps the timeline's `LootRolled` events for a confirmed batch and, when the batch's last is out,
+/// opens the results and holds the timeline (`[PRES-114]`).
+#[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+pub(crate) fn collect_results(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    content: Res<Content>,
+    dispatch: Res<Dispatch>,
+    picks: Res<LootPicks>,
+    mut results: ResMut<LootResults>,
+    mut control: ResMut<Control>,
+    mut session: ResMut<Session>,
+    mut focus: ResMut<InputFocus>,
+) {
+    if results.open {
+        return;
+    }
+    for event in dispatch.released() {
+        if let Some(rolled) = Rolled::of(&event.kind)
+            && picks.confirmed()
+            && picks.roll(rolled.item_instance).is_some()
+            && !results
+                .rolled
+                .iter()
+                .any(|r| r.item_instance == rolled.item_instance)
+        {
+            results.rolled.push(rolled);
+        }
+    }
+    let done = picks.confirmed()
+        && picks.items().next().is_some()
+        && picks
+            .items()
+            .all(|item| results.rolled.iter().any(|r| r.item_instance == item));
+    if !done {
+        return;
+    }
+    let party = session
+        .view()
+        .run
+        .as_ref()
+        .map(|r| r.party.clone())
+        .unwrap_or_default();
+    let items = results_model(&content.0, &party, &results.rolled);
+    let (_, first) = spawn_results(&mut commands, &fonts, &items);
+    results.open = true;
+    control.set_held(true);
+    focus.0 = first;
+}
+
+/// Builds the results over the whole screen; hands back the root and its Continue button.
+pub fn spawn_results(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    items: &[ResultItem],
+) -> (Entity, Option<Entity>) {
+    let end = turn(items.len().saturating_sub(1)).1 + theme::LOOT_BURST_SECS;
+    let root = commands
+        .spawn((
+            LootResultsRoot,
+            ResultsClock { t: 0.0, end },
+            TabGroup::modal(),
+            Node {
+                position_type: PositionType::Absolute,
+                width: percent(100),
+                height: percent(100),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            BackgroundColor(theme::BACKDROP),
+            FocusPolicy::Block,
+            Interaction::default(),
+            GlobalZIndex(theme::Z_OVERLAY),
+        ))
+        .id();
+    let dialog = commands
+        .spawn((
+            ChildOf(root),
+            PopIn::default(),
+            UiTransform::from_scale(Vec2::splat(theme::LOOT_POP_FROM)),
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                min_width: px(theme::MODAL_WIDTH),
+                max_width: percent(92),
+                row_gap: px(theme::SPACE_L),
+                padding: UiRect::all(px(theme::SPACE_XL)),
+                border: UiRect::all(px(theme::BORDER_WIDTH)),
+                ..default()
+            },
+            BackgroundColor(theme::PANEL),
+            BorderColor::all(theme::BORDER),
+            crate::ui::Skin::Dialog,
+        ))
+        .id();
+    commands.spawn((
+        ChildOf(dialog),
+        theme::text(fonts, "The rolls", theme::FONT_TITLE, theme::TEXT_TITLE),
+    ));
+    let row = commands
+        .spawn((
+            ChildOf(dialog),
+            Node {
+                flex_wrap: FlexWrap::Wrap,
+                align_items: AlignItems::FlexStart,
+                justify_content: JustifyContent::Center,
+                column_gap: px(theme::SPACE_L),
+                row_gap: px(theme::SPACE_S),
+                ..default()
+            },
+        ))
+        .id();
+    for (index, item) in items.iter().enumerate() {
+        spawn_result(commands, row, fonts, item, turn(index));
+    }
+    let next = commands
+        .spawn((
+            ChildOf(dialog),
+            button(fonts, "Continue"),
+            LootResultsContinue,
+        ))
+        .id();
+    commands
+        .entity(next)
+        .entry::<Node>()
+        .and_modify(|mut node| node.padding = UiRect::all(px(theme::LOOT_BUTTON_PAD)));
+    (root, Some(next))
+}
+
+fn spawn_result(
+    commands: &mut Commands,
+    row: Entity,
+    fonts: &UiFonts,
+    item: &ResultItem,
+    (start, end): (f32, f32),
+) {
+    let colour = item.quality.map_or(theme::TEXT, theme::quality_colour);
+    let card = commands
+        .spawn((
+            ChildOf(row),
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                width: px(theme::LOOT_CARD_WIDTH),
+                row_gap: px(theme::SPACE_S),
+                padding: UiRect::all(px(theme::SPACE_M)),
+                border: UiRect::all(px(theme::BORDER_WIDTH)),
+                ..default()
+            },
+            BackgroundColor(theme::ROW),
+            BorderColor::all(colour),
+        ))
+        .id();
+    let ring = commands
+        .spawn((
+            ChildOf(card),
+            Node {
+                border: UiRect::all(px(theme::LOOT_ICON_RING)),
+                ..default()
+            },
+            BorderColor::all(colour),
+        ))
+        .id();
+    if item.guild_win {
+        commands.spawn((
+            ChildOf(ring),
+            Burst { at: end, colour },
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(-theme::LOOT_ICON_RING),
+                top: px(-theme::LOOT_ICON_RING),
+                width: px(theme::LOOT_ICON + 2.0 * theme::LOOT_ICON_RING),
+                height: px(theme::LOOT_ICON + 2.0 * theme::LOOT_ICON_RING),
+                border: UiRect::all(px(theme::LOOT_ICON_RING)),
+                ..default()
+            },
+            BorderColor::all(colour.with_alpha(0.0)),
+            UiTransform::default(),
+        ));
+    }
+    let source = item.icon.clone().map_or_else(
+        || PortraitSource::Icon(IconRef(String::new())),
+        PortraitSource::Icon,
+    );
+    commands.spawn((ChildOf(ring), portrait(source, theme::LOOT_ICON)));
+    commands.spawn((
+        ChildOf(card),
+        theme::text(fonts, item.name.clone(), theme::FONT_HEADING, colour),
+    ));
+    for roll in &item.rolls {
+        let line = commands
+            .spawn((
+                ChildOf(card),
+                Node {
+                    width: percent(100),
+                    justify_content: JustifyContent::SpaceBetween,
+                    padding: UiRect::horizontal(px(theme::SPACE_S)),
+                    ..default()
+                },
+                BackgroundColor(theme::TRANSPARENT),
+                UiTransform::default(),
+            ))
+            .id();
+        if roll.winner {
+            commands.entity(line).insert(WinnerRow { at: end, colour });
+        }
+        let tone = if roll.is_guild {
+            theme::TEXT
+        } else {
+            theme::TEXT_DIM
+        };
+        commands.spawn((
+            ChildOf(line),
+            theme::text(fonts, roll.name.clone(), theme::FONT_BODY, tone),
+        ));
+        commands.spawn((
+            ChildOf(line),
+            RollTicker {
+                start,
+                target: roll.roll,
+            },
+            theme::text(fonts, "...", theme::FONT_BODY, theme::TEXT),
+        ));
+    }
+    let outcome = if item.guild_win {
+        theme::TEXT_TITLE
+    } else {
+        theme::TEXT_DIM
+    };
+    commands.spawn((
+        ChildOf(card),
+        RevealAt(end),
+        Visibility::Hidden,
+        theme::text(fonts, item.outcome.clone(), theme::FONT_BODY, outcome),
+    ));
+}
+
+/// Runs the results' clock and shows what it has reached: the rolls ticking up, the winner's pop, the
+/// burst, the outcome lines. A tap on the pop-up skips to the end.
+#[allow(clippy::type_complexity, reason = "a system's queries")]
+pub fn animate_results(
+    time: Res<Time>,
+    mut clocks: Query<(&mut ResultsClock, Ref<Interaction>)>,
+    mut tickers: Query<(&RollTicker, &mut Text)>,
+    mut winners: Query<(&WinnerRow, &mut BackgroundColor, &mut UiTransform), Without<Burst>>,
+    mut reveals: Query<(&RevealAt, &mut Visibility)>,
+    mut bursts: Query<(&Burst, &mut BorderColor, &mut UiTransform), Without<WinnerRow>>,
+) {
+    let Some(t) = clocks.iter_mut().next().map(|(mut clock, interaction)| {
+        if interaction.is_changed() && *interaction == Interaction::Pressed {
+            clock.t = clock.end;
+        }
+        clock.t = (clock.t + time.delta_secs()).min(clock.end);
+        clock.t
+    }) else {
+        return;
+    };
+    for (ticker, mut text) in &mut tickers {
+        let shown = ticker_value(t, ticker.start, ticker.target)
+            .map_or_else(|| "...".to_owned(), |n| n.to_string());
+        if text.0 != shown {
+            text.0 = shown;
+        }
+    }
+    for (row, mut background, mut transform) in &mut winners {
+        if t >= row.at {
+            background.0 = row.colour.with_alpha(theme::LOOT_WIN_TINT);
+            let p = ((t - row.at) / theme::LOOT_POP_SECS).min(1.0);
+            // Up to LOOT_WIN_SCALE and back.
+            let bump = 1.0 - (2.0 * p - 1.0).powi(2);
+            transform.scale = Vec2::splat(1.0 + (theme::LOOT_WIN_SCALE - 1.0) * bump);
+        }
+    }
+    for (reveal, mut visibility) in &mut reveals {
+        let want = if t >= reveal.0 {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
+    for (burst, mut border, mut transform) in &mut bursts {
+        if t < burst.at {
+            continue;
+        }
+        let p = ((t - burst.at) / theme::LOOT_BURST_SECS).min(1.0);
+        transform.scale = Vec2::splat(1.0 + p);
+        *border = BorderColor::all(burst.colour.with_alpha(1.0 - p));
+    }
+}
+
+/// Continue closes the results and gives the timeline back; the boon pick (if any) opens next.
+pub(crate) fn close_results(
+    mut commands: Commands,
+    mut events: MessageReader<UiEvent>,
+    continues: Query<(), With<LootResultsContinue>>,
+    roots: Query<Entity, With<LootResultsRoot>>,
+    mut results: ResMut<LootResults>,
+    mut picks: ResMut<LootPicks>,
+    mut control: ResMut<Control>,
+) {
+    let pressed = events
+        .read()
+        .any(|e| matches!(e, UiEvent::Pressed(entity) if continues.contains(*entity)));
+    if !pressed {
+        return;
+    }
+    for root in &roots {
+        commands.entity(root).despawn();
+    }
+    *results = LootResults::default();
+    *picks = LootPicks::default();
+    control.set_held(false);
 }
 
 #[cfg(test)]

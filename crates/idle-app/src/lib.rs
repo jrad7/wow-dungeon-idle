@@ -253,6 +253,7 @@ impl Plugin for GamePlugin {
             .insert_resource(Player(pacer))
             .init_resource::<Moves>()
             .init_resource::<loot_rolls::LootPicks>()
+            .init_resource::<loot_rolls::LootResults>()
             .init_resource::<Dispatch>()
             .init_resource::<Frames>()
             .init_resource::<Control>()
@@ -343,6 +344,8 @@ impl Plugin for GamePlugin {
                 (
                     loot_rolls::read_loot_buttons,
                     loot_rolls::answer_loot_rolls,
+                    loot_rolls::close_results,
+                    loot_rolls::animate_results,
                     loot_rolls::pop_in,
                 )
                     .chain()
@@ -412,6 +415,7 @@ impl Plugin for GamePlugin {
                     ),
                     player::advance_sim.run_if(has_game()),
                     summary::note_run.run_if(has_game()),
+                    loot_rolls::collect_results.run_if(in_state(AppState::Run)),
                     (
                         // Heads and chests are read before the frame's events move anyone; the swirl shows the fight
                         // scene's state as of this frame.

@@ -527,17 +527,29 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
             winner,
             ..
         } => {
-            let mut parts: Vec<String> = rolls
+            // `[PRES-114]` The rolls, then who wins: a guild hero keeps it for the bank, a random takes it
+            // away, and with no roll it goes to the bank.
+            let item = names.of(id);
+            let said: Vec<String> = rolls
                 .iter()
                 .map(|r| format!("{} rolls {}", slot(snapshot, r.slot, r.hero), r.roll))
                 .collect();
-            let item = names.of(id);
-            let rolls = rolls.iter().find(|r| Some(r.slot) == *winner);
-            parts.push(match rolls {
-                Some(r) => format!("{} wins {item}", slot(snapshot, r.slot, r.hero)),
-                None => format!("{item} goes to the guild bank"),
-            });
-            parts.join(", ")
+            let won = rolls.iter().find(|r| Some(r.slot) == *winner);
+            let end = match won {
+                Some(r) if r.hero.is_some() => {
+                    format!("{} wins it", slot(snapshot, r.slot, r.hero))
+                }
+                Some(r) => format!(
+                    "{} wins it and takes it away",
+                    slot(snapshot, r.slot, r.hero)
+                ),
+                None => "nobody rolls; to the guild bank".to_owned(),
+            };
+            if said.is_empty() {
+                format!("Loot roll for {item}: {end}")
+            } else {
+                format!("Loot roll for {item}: {}; {end}", said.join(", "))
+            }
         }
         EventKind::GoldGained { amount } => format!("+{}", money(*amount)),
         EventKind::GoldSpent { amount } => format!("Spent {}", money(*amount)),

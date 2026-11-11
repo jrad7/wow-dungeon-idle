@@ -239,6 +239,14 @@ pub const BAR_TWEEN_SECS: f32 = 0.25;
 /// The loot pop-up scales in from [`LOOT_POP_FROM`] to full size over this long, easing out.
 pub const LOOT_POP_SECS: f32 = 0.2;
 pub const LOOT_POP_FROM: f32 = 0.8;
+/// Each item's rolls tick up for this long, one item after another (`[PRES-114]`).
+pub const LOOT_ROLL_SECS: f32 = 0.6;
+/// The winner's row grows to this and back as it pops.
+pub const LOOT_WIN_SCALE: f32 = 1.12;
+/// How strongly the winner's row is tinted in its item's quality colour.
+pub const LOOT_WIN_TINT: f32 = 0.35;
+/// A guild win's ring grows and fades over this.
+pub const LOOT_BURST_SECS: f32 = 0.5;
 pub const TOAST_SECS: f32 = 4.0;
 /// How long a boss's name stays over the scene.
 pub const BANNER_SECS: f32 = 3.0;

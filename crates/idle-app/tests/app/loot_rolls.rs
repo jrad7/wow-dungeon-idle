@@ -1,21 +1,28 @@
-//! The boss loot pop-up on the stub (issue #7, spec 10 §3.7 "Boss loot", `[PRES-113]`): auto-pick off,
-//! a boss's held drops open one pop-up, and its "Roll!" answers every `LootRoll` of the batch, after
-//! which the run reaches the boss's boon pick.
+//! The boss loot pop-ups on the stub (issue #7, spec 10 §3.7 "Boss loot", `[PRES-113]`, `[PRES-114]`):
+//! auto-pick off, a boss's held drops open one pop-up, and its "Roll!" answers every `LootRoll` of the
+//! batch; then the results show who won what and hold the run until Continue, after which the boss's
+//! boon pick opens. With auto-pick on, neither opens and the rolls are log lines.
 //!
-//! Tags: PRES-113, PRES-051.
+//! Tags: PRES-113, PRES-114, PRES-051, PRES-020.
 
 use std::sync::Arc;
 use std::time::Duration;
 
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
+use idle_app::choice_ui::ChoiceAnswer;
 use idle_app::loot_rolls::{
-    LootConfirm, LootPicks, LootPopupRoot, LootToggle, model, toggle_label,
+    LootConfirm, LootPicks, LootPopupRoot, LootResultsContinue, LootResultsRoot, LootToggle,
+    Rolled, model, results_model, ticker_value, toggle_label,
 };
+use idle_app::player::ticker::Ticker;
 use idle_app::screens::CommandFailures;
 use idle_app::ui::{Disabled, UiEvent};
 use idle_app::{AppConfig, AppState, RunState, Session};
 use idle_content::common::ChoiceKind;
+use idle_content::common::Rarity;
+use idle_sim::events::{CharacterLook, LootRollEntry, PartyMemberView};
+use idle_sim::state::{HeroId, ItemInstanceId};
 use idle_sim::{Command, Game};
 
 const LIMIT: u32 = 40_000;
@@ -159,10 +166,43 @@ fn roll_answers_the_whole_batch_and_the_run_reaches_the_boon_pick() {
     let roll = find::<LootConfirm>(&mut app, |c| !c.pass_all);
     assert_eq!(roll.len(), 1);
     app.world_mut().write_message(UiEvent::Pressed(roll[0].0));
-    until(&mut app, "the boon pick", |app| {
-        pending_kind(app) == Some(ChoiceKind::BoonPick)
+    // [PRES-114] The results come once the batch is rolled, and hold the run: the sim is at the boon
+    // pick, but its overlay does not open behind them.
+    until(&mut app, "the loot results", |app| {
+        !find::<LootResultsContinue>(app, |_| true).is_empty()
     });
-    until(&mut app, "the boon overlay", |app| popups(app) == 0);
+    assert_eq!(pending_kind(&app), Some(ChoiceKind::BoonPick));
+    for _ in 0..200 {
+        app.update();
+    }
+    assert!(
+        find::<ChoiceAnswer>(&mut app, |_| true).is_empty(),
+        "the boon pick waits behind the results"
+    );
+    assert_eq!(
+        find::<LootResultsRoot>(&mut app, |_| true).len(),
+        1,
+        "the results stay until Continue"
+    );
+    {
+        let world = app.world_mut();
+        let mut texts = world.query::<&Text>();
+        let all: Vec<String> = texts.iter(world).map(|t| t.0.clone()).collect();
+        assert!(
+            all.iter().any(|t| t.starts_with("Won by ")
+                || t.ends_with(" takes it")
+                || t == "To the guild bank"),
+            "an outcome line: {all:?}"
+        );
+    }
+    let next = find::<LootResultsContinue>(&mut app, |_| true);
+    app.world_mut().write_message(UiEvent::Pressed(next[0].0));
+    until(&mut app, "the boon overlay", |app| {
+        pending_kind(app) == Some(ChoiceKind::BoonPick)
+            && !find::<ChoiceAnswer>(app, |_| true).is_empty()
+    });
+    assert!(find::<LootResultsRoot>(&mut app, |_| true).is_empty());
+    assert_eq!(popups(&mut app), 0);
     let failures = &app.world().resource::<CommandFailures>().0;
     assert!(failures.is_empty(), "{failures:?}");
     let session = app.world().resource::<Session>();
@@ -207,4 +247,124 @@ fn a_card_per_held_item_names_the_boss() {
     assert!(!popup.cards[0].can_roll && popup.cards[0].upgrades.is_empty());
     assert_eq!(toggle_label(false, true), "Pass");
     assert_eq!(LootPicks::start(&popup).roll(items[0]), Some(false));
+}
+
+// [PRES-114] [PRES-020] With auto-pick on, a boss's loot rolls open no loot pop-up of either kind; the
+// policy answers them and the log says each roll.
+#[test]
+fn auto_pick_rolls_in_the_log_only() {
+    let mut game = game_at_a_loot_roll();
+    game.apply(Command::SetAutoPick { enabled: true })
+        .expect("auto-pick on");
+    let mut app = app();
+    until(&mut app, "the main menu", |app| {
+        *app.world().resource::<State<AppState>>().get() == AppState::MainMenu
+    });
+    app.world_mut().insert_resource(Session::resume(game));
+    app.world_mut()
+        .resource_mut::<NextState<AppState>>()
+        .set(AppState::Hub);
+    let logged = |app: &App| {
+        app.world()
+            .resource::<Ticker>()
+            .lines()
+            .any(|l| l.starts_with("Loot roll for "))
+    };
+    for _ in 0..LIMIT {
+        if logged(&app) {
+            break;
+        }
+        assert_eq!(popups(&mut app), 0, "no pick pop-up");
+        assert!(
+            find::<LootResultsRoot>(&mut app, |_| true).is_empty(),
+            "no results"
+        );
+        app.update();
+    }
+    assert!(logged(&app), "the roll is a log line");
+    for _ in 0..100 {
+        app.update();
+        assert!(find::<LootResultsRoot>(&mut app, |_| true).is_empty());
+    }
+}
+
+// [PRES-114] The results model: per item in the order rolled, the rolls high to low with names by slot
+// (a tie in slot order), the winner marked, and one of the three outcome lines.
+#[test]
+fn results_name_the_winner_and_sort_the_rolls() {
+    let db = Arc::new(idle_content::load_dir(content()).expect("the base pack"));
+    let party: Vec<PartyMemberView> = ["Grom", "Shawa", "Edric", "Yanawa", "Gorzug"]
+        .iter()
+        .zip(0u8..)
+        .map(|(name, slot)| PartyMemberView {
+            slot,
+            hero: None,
+            name: (*name).to_owned(),
+            race: "race:orc".to_owned(),
+            spec: "spec:warrior.protection".to_owned(),
+            level: 15,
+            rarity: Rarity::Common,
+            look: CharacterLook::default(),
+        })
+        .collect();
+    let entry = |slot, hero: Option<u64>, roll| LootRollEntry {
+        slot,
+        hero: hero.map(HeroId),
+        roll,
+    };
+    let rolled = vec![
+        Rolled {
+            item_instance: ItemInstanceId(1),
+            item: "item:chanting_blade".into(),
+            rolls: vec![
+                entry(0, Some(1), 40),
+                entry(2, None, 90),
+                entry(3, None, 90),
+            ],
+            winner: Some(2),
+            to_bag: false,
+        },
+        Rolled {
+            item_instance: ItemInstanceId(2),
+            item: "item:crystalline_cuffs".into(),
+            rolls: vec![entry(0, Some(1), 77), entry(4, None, 12)],
+            winner: Some(0),
+            to_bag: true,
+        },
+        Rolled {
+            item_instance: ItemInstanceId(3),
+            item: "item:crystalline_cuffs".into(),
+            rolls: Vec::new(),
+            winner: None,
+            to_bag: true,
+        },
+    ];
+    let items = results_model(&db, &party, &rolled);
+    assert_eq!(items.len(), 3);
+    assert_eq!(items[0].name, "Chanting Blade");
+    assert!(items[0].icon.is_some() && items[0].quality.is_some());
+    let order: Vec<(&str, u8, bool)> = items[0]
+        .rolls
+        .iter()
+        .map(|r| (r.name.as_str(), r.roll, r.winner))
+        .collect();
+    assert_eq!(
+        order,
+        [
+            ("Edric", 90, true),
+            ("Yanawa", 90, false),
+            ("Grom", 40, false)
+        ]
+    );
+    assert_eq!(items[0].outcome, "Edric takes it");
+    assert!(!items[0].guild_win);
+    assert_eq!(items[1].outcome, "Won by Grom!");
+    assert!(items[1].guild_win && items[1].rolls[0].is_guild);
+    assert_eq!(items[2].outcome, "To the guild bank");
+    assert!(items[2].rolls.is_empty() && !items[2].guild_win);
+    // The numbers tick up across an item's turn and land on the roll.
+    assert_eq!(ticker_value(0.0, 0.6, 90), None);
+    assert_eq!(ticker_value(0.6, 0.6, 90), Some(1));
+    assert_eq!(ticker_value(5.0, 0.6, 90), Some(90));
+    assert_eq!(ticker_value(5.0, 0.0, 1), Some(1));
 }

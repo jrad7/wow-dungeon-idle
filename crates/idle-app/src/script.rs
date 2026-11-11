@@ -16,7 +16,7 @@ use thiserror::Error;
 use crate::choice_ui::{ChoiceAnswer, ChoiceScreen, screen_of};
 use crate::config::RendererChoice;
 use crate::diagnostics::{Diagnostics, ToggleDiagnostics};
-use crate::loot_rolls::LootConfirm;
+use crate::loot_rolls::{LootConfirm, LootResultsContinue};
 use crate::menu::MenuButton;
 use crate::page::{say, say_err};
 use crate::player::ticker::Ticker;
@@ -241,6 +241,10 @@ pub struct ScriptRunner {
     settle: u8,
     /// The kinds answered by a button, in order.
     pub answered_by_ui: Vec<ChoiceKind>,
+    /// The loot results' Continue last pressed, so it is pressed once.
+    pressed_results: Option<Entity>,
+    /// How many loot results the script went on from (`[PRES-114]`).
+    pub loot_results_seen: u32,
     /// Why it failed, if it has. The app then exits with an error.
     pub failure: Option<String>,
 }
@@ -255,6 +259,8 @@ impl ScriptRunner {
             pressed: None,
             settle: 0,
             answered_by_ui: Vec::new(),
+            pressed_results: None,
+            loot_results_seen: 0,
             failure: None,
         }
     }
@@ -321,6 +327,16 @@ pub(crate) fn run_script(
         return;
     }
 
+    // The loot results hold the timeline until Continue (`[PRES-114]`); the sim is already at what comes
+    // next, so this goes before any choice.
+    if let Some(button) = ui.loot_continue() {
+        if runner.pressed_results != Some(button) {
+            runner.pressed_results = Some(button);
+            runner.loot_results_seen += 1;
+            ui.events.write(UiEvent::Pressed(button));
+        }
+        return;
+    }
     if runner.script.answer_with_ui
         && let Some(choice) = session.as_ref().and_then(|s| s.pending_choice())
         && screen_of(choice.kind) == ChoiceScreen::LootRolls
@@ -510,6 +526,7 @@ pub(crate) fn run_script(
                 let answered = &runner.answered_by_ui;
                 let missing: Vec<_> = kinds.iter().filter(|k| !answered.contains(k)).collect();
                 say!("answered by the UI: {answered:?}");
+                say!("loot results shown: {}", runner.loot_results_seen);
                 if !missing.is_empty() {
                     let failure = format!("no choice of {missing:?} answered on screen");
                     say_err!("script failed: {failure}");
@@ -572,6 +589,7 @@ type Pressable = (With<UiButton>, Without<Disabled>);
 pub(crate) struct UiPresses<'w, 's> {
     answers: Query<'w, 's, (Entity, &'static ChoiceAnswer), Without<Disabled>>,
     loot: Query<'w, 's, (Entity, &'static LootConfirm, &'static InheritedVisibility)>,
+    loot_results: Query<'w, 's, Entity, With<LootResultsContinue>>,
     continues: Query<'w, 's, Entity, (With<SummaryContinue>, Without<Disabled>)>,
     buttons: Query<'w, 's, (Entity, &'static Children), Pressable>,
     labels: Query<'w, 's, &'static Text>,
@@ -668,6 +686,11 @@ impl UiPresses<'_, '_> {
             repeat: false,
             window: Entity::PLACEHOLDER,
         });
+    }
+
+    /// The loot results' Continue, if they are on screen.
+    fn loot_continue(&self) -> Option<Entity> {
+        self.loot_results.iter().next()
     }
 
     /// The loot pop-up's "Roll!", if it is on screen.
