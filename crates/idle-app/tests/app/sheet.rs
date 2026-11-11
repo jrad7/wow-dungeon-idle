@@ -15,8 +15,9 @@ use idle_app::hall::HallButton;
 use idle_app::hub::{HubTab, HubTabs, SheetHero};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::sheet::SheetButton;
-use idle_app::ui::{Disabled, TabButton, Tooltip, TooltipPanel};
+use idle_app::ui::{Disabled, Portrait, PortraitSource, TabButton, Tooltip, TooltipPanel};
 use idle_app::{AppConfig, AppState, Session};
+use idle_render::IconRef;
 use idle_sim::snapshot::{HeroView, Snapshot};
 use idle_sim::{Command, Game};
 
@@ -150,17 +151,25 @@ fn heroes_tab(app: &mut App) -> Entity {
 /// The words of the tooltip on screen, and whose it is.
 fn tooltip_shown(app: &mut App) -> Option<(Entity, Vec<String>)> {
     let world = app.world_mut();
-    let mut panels = world.query::<(&TooltipPanel, &Children)>();
-    let (panel, children) = panels.iter(world).next()?;
-    let (anchor, children): (Entity, Vec<Entity>) = (panel.anchor, children.iter().collect());
-    let mut texts = world.query::<&Text>();
-    Some((
-        anchor,
-        children
-            .into_iter()
-            .filter_map(|c| texts.get(world, c).ok().map(|t| t.0.clone()))
-            .collect(),
-    ))
+    let mut panels = world.query::<(Entity, &TooltipPanel)>();
+    let (entity, panel) = panels.iter(world).next()?;
+    let anchor = panel.anchor;
+    let mut words = Vec::new();
+    texts_under(world, entity, &mut words);
+    Some((anchor, words))
+}
+
+/// Every `Text` below `entity`, depth first, so a panel's lines read in order however they nest.
+fn texts_under(world: &World, entity: Entity, out: &mut Vec<String>) {
+    let Some(children) = world.get::<Children>(entity) else {
+        return;
+    };
+    for child in children.iter() {
+        if let Some(text) = world.get::<Text>(child) {
+            out.push(text.0.clone());
+        }
+        texts_under(world, child, out);
+    }
 }
 
 // [PROG-040] [PROG-021] [PRES-111] spec 08 §3.3, §3.4: on the Heroes tab, a waiting tier's talent is
@@ -263,6 +272,24 @@ fn the_focused_item_shows_its_tooltip() {
         .expect("the button's tooltip")
         .text();
     assert_eq!(words, held);
+    // [PRES-063] issue #9: the item's icon first in the panel, the lines beside it.
+    {
+        let icon = worn.item.icon.clone().expect("starting gear has an icon");
+        let world = app.world_mut();
+        let panel = world
+            .query_filtered::<Entity, With<TooltipPanel>>()
+            .single(world)
+            .expect("one panel");
+        let children: Vec<Entity> = world
+            .get::<Children>(panel)
+            .expect("the panel's children")
+            .iter()
+            .collect();
+        let first = world
+            .get::<Portrait>(children[0])
+            .expect("the icon comes first");
+        assert_eq!(first.source, PortraitSource::Icon(IconRef(icon)));
+    }
     // [PRES-063] issue #9: no line per hero for what the stats convert to.
     assert!(
         !words.iter().any(|w| w.starts_with("For ")),

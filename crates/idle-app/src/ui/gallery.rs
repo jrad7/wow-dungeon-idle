@@ -10,9 +10,9 @@ use idle_render::IconRef;
 use super::fonts::UiFonts;
 use super::theme;
 use super::{
-    BarKind, CardSpec, Disabled, ModalSpec, PortraitSource, ShowToast, TipLine, TipTone, Tooltip,
-    bar, button, card, card_footer, grid, icon_button, list, list_row, modal, panel, panel_body,
-    portrait, tabs, wrap_row,
+    BarKind, CardSpec, Disabled, ModalSpec, PortraitSource, ShowToast, TipIcon, TipLine, TipTone,
+    Tooltip, bar, button, card, card_footer, grid, icon_button, list, list_row, modal, panel,
+    panel_body, portrait, tabs, wrap_row,
 };
 
 const CLASSES: [&str; 9] = [
@@ -105,6 +105,7 @@ fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWr
                                 row.spawn((button(fonts, "Disabled"), Disabled));
                                 row.spawn((
                                     icon_button(IconRef("INV_Sword_04".to_owned())),
+                                    TipIcon(IconRef("INV_Sword_04".to_owned())),
                                     Tooltip(vec![
                                         TipLine::new(
                                             "Gallery Blade",

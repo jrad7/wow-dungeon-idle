@@ -23,10 +23,10 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::sheet::model::Roster;
 use crate::states::AppState;
-use crate::tooltips::{item_tooltip, slot_kind_label};
+use crate::tooltips::{item_icon, item_tooltip, slot_kind_label};
 use crate::ui::{
-    Disabled, ModalSpec, Tooltip, UiButton, UiEvent, UiFonts, button, modal, panel, scroll_body,
-    theme, wrap_row,
+    Disabled, ModalSpec, TipIcon, Tooltip, UiButton, UiEvent, UiFonts, button, modal, panel,
+    scroll_body, theme, wrap_row,
 };
 use model::{
     Filters, SALE_QUALITIES, bulk_sale, bulk_value, classes, crowded, item_line, item_name, shown,
@@ -523,6 +523,9 @@ fn spawn_bank(
                 },
             ))
             .id();
+        if let Some(icon) = item_icon(item) {
+            commands.entity(row).insert(TipIcon(icon));
+        }
         let words = commands
             .spawn((
                 ChildOf(row),

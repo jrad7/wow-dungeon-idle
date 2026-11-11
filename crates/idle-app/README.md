@@ -58,8 +58,8 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `settings::model` | The policy editor with no Bevy (`[PRES-052]`): a kind's rules (the player's, or content's default), an `Edit` giving back the whole `Policy` for `SetPolicy`, the preferences content's `Preference::fits` allows, and the display table, `rule_label`, an exhaustive match over each predicate field and preference |
 | `sheet` | The hero sheet, the Heroes tab: a hero picker, the `StatBlock` table, traits and lifetime stats, the slot grid with Unequip, what the bank holds that the hero can wear with Equip and upgrade marks, the talent tiers with a button per option of a waiting one (`PickTalent`), the spec's abilities. A tooltip on each |
 | `sheet::model` | The sheet's rows with no Bevy. Who can wear a bank item is the sim's `ItemView.contributions`; a tier's options are content's for the spec (ADR-0047) |
-| `tooltips` | Spec 10 §3.8's builders, `item_tooltip`, `aura_tooltip`, `ability_tooltip`, and a trait's and a talent's, from views and content's display data to `TipLine`s (`[PRES-063]`). No Bevy beyond a colour. `resource_amount` shows Rage and Energy out of 100 as the client does, though the sim keeps them out of `rage_max` and `energy_max` (1000 each). `boon_tooltip` for a boon card |
-| `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs` (and the HUD's `flat_tabs`), `List`, `Grid`, `Bar` (and the HUD's `smooth_bar`, `hud_frame`, `hud_text`), `Card`, `Modal`, `Toast`, `Tooltip`, `Portrait`, `TextField`, and the gallery page |
+| `tooltips` | Spec 10 §3.8's builders, `item_tooltip`, `aura_tooltip`, `ability_tooltip`, and a trait's and a talent's, from views and content's display data to `TipLine`s (`[PRES-063]`). No Bevy beyond a colour. `resource_amount` shows Rage and Energy out of 100 as the client does, though the sim keeps them out of `rage_max` and `energy_max` (1000 each). `boon_tooltip` for a boon card. `item_icon` is the icon an item's tooltip shows (none when quarantined) |
+| `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs` (and the HUD's `flat_tabs`), `List`, `Grid`, `Bar` (and the HUD's `smooth_bar`, `hud_frame`, `hud_text`), `Card`, `Modal`, `Toast`, `Tooltip` (and `TipIcon`), `Portrait`, `TextField`, and the gallery page |
 | `transfer` | Export, import and the manual slots (spec 11 §3.3, §3.4, §3.8): Settings' Saves rows and the menu's slot cards, below |
 | `script` | Steps that drive the app as a player would. Built-in ones are in `scripts/` |
 | `check` | `--check SECS`, the fault gate for a run on a real renderer (spec 12 §3.9), below |
@@ -106,7 +106,8 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
 - **`UiButton::picked()`** marks a button as the current pick, as a selected tab is.
 - **`Tooltip(lines)`** on any node shows its `TipLine`s beside it while it is hovered or has the focus, one
   at a time, to the left where the window has no room and growing up in its lower half. It is placed after
-  layout, so it lands a frame after the anchor does. The lines come from `crate::tooltips`.
+  layout, so it lands a frame after the anchor does. The lines come from `crate::tooltips`. A `TipIcon` beside
+  it puts that icon in the panel's top-left corner, the lines in a column to its right (item tooltips, issue #9).
 - **`scroll_body()`** is a `panel_body` that scrolls, by the wheel too, when what it holds outgrows its room.
 
 `just gallery` saves every widget at 1280×720 and 2560×1440 at the slider's two ends, in `target/gallery/`,

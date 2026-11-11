@@ -15,7 +15,7 @@ use idle_content::ContentDb;
 use idle_content::id::{TalentId, kind};
 use idle_content::progression::Slot;
 use idle_sim::Command;
-use idle_sim::snapshot::Snapshot;
+use idle_sim::snapshot::{ItemView, Snapshot};
 use idle_sim::state::{HeroId, ItemInstanceId};
 
 use crate::choice_ui::name_of;
@@ -24,10 +24,10 @@ use crate::hub::{HubBody, HubTab, SheetHero};
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
-use crate::tooltips::{ability_tooltip, item_tooltip, talent_tooltip, trait_tooltip};
+use crate::tooltips::{ability_tooltip, item_icon, item_tooltip, talent_tooltip, trait_tooltip};
 use crate::ui::{
-    Disabled, TipLine, Tooltip, UiButton, UiEvent, UiFonts, button, panel, scroll_body, theme,
-    wrap_row,
+    Disabled, TipIcon, TipLine, Tooltip, UiButton, UiEvent, UiFonts, button, panel, scroll_body,
+    theme, wrap_row,
 };
 use model::{
     Roster, SLOTS, TierRow, lifetime_rows, options, slot_label, stat_rows, tier_rows, upgrade_mark,
@@ -207,6 +207,13 @@ fn row(commands: &mut Commands, parent: Entity, tip: Option<Vec<TipLine>>) -> En
     entity.id()
 }
 
+/// Gives an item's tooltip anchor the item's icon, for the panel's top-left corner (issue #9).
+fn tip_icon(commands: &mut Commands, at: Entity, item: &ItemView) {
+    if let Some(icon) = item_icon(item) {
+        commands.entity(at).insert(TipIcon(icon));
+    }
+}
+
 fn label(commands: &mut Commands, parent: Entity, fonts: &UiFonts, text: &str) {
     commands.spawn((
         ChildOf(parent),
@@ -365,6 +372,7 @@ fn spawn_sheet(
         label(commands, at, fonts, slot_label(slot));
         match worn {
             Some(worn) => {
+                tip_icon(commands, at, &worn.item);
                 let quality = worn
                     .item
                     .quality
@@ -384,7 +392,7 @@ fn spawn_sheet(
                         theme::quality_colour(quality),
                     )],
                 ));
-                sheet_button(
+                let off = sheet_button(
                     commands,
                     at,
                     fonts,
@@ -394,6 +402,7 @@ fn spawn_sheet(
                     Some(item_tooltip(&worn.item, &names)),
                     &mut built,
                 );
+                tip_icon(commands, off, &worn.item);
             }
             None => {
                 commands.spawn((ChildOf(at), body_text(fonts, "Empty", theme::TEXT_DISABLED)));
@@ -413,6 +422,7 @@ fn spawn_sheet(
     for item in items {
         let tip = item_tooltip(item, &names);
         let at = row(commands, bank, Some(tip.clone()));
+        tip_icon(commands, at, item);
         let quality = item
             .quality
             .unwrap_or(idle_content::progression::Quality::Common);
@@ -437,7 +447,7 @@ fn spawn_sheet(
         if let Some(mark) = upgrade_mark(item, hero.id) {
             commands.spawn((ChildOf(words), small(fonts, mark, theme::UPSIDE)));
         }
-        sheet_button(
+        let on = sheet_button(
             commands,
             at,
             fonts,
@@ -447,6 +457,7 @@ fn spawn_sheet(
             Some(tip),
             &mut built,
         );
+        tip_icon(commands, on, item);
     }
 
     // Talents, then the spec's abilities.

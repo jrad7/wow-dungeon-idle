@@ -16,6 +16,7 @@ use idle_content::id::kind;
 use idle_content::progression::{
     ArmorType, RawWowStats, SlotKind, TalentDef, TalentGrant, WeaponType,
 };
+use idle_render::IconRef;
 use idle_sim::snapshot::{AuraView, ItemAuraWhen, ItemView, aura_lines};
 use idle_sim::state::{HeroId, Tick};
 
@@ -225,6 +226,18 @@ fn raw_lines(raw: &RawWowStats) -> Vec<TipLine> {
         }
     }
     lines
+}
+
+/// The icon an item's tooltip shows top-left (issue #9, `[PRES-063]`): content's icon name from the
+/// view, or `None` for a quarantined item or one without an icon.
+pub fn item_icon(item: &ItemView) -> Option<IconRef> {
+    if item.quarantined {
+        return None;
+    }
+    item.icon
+        .as_ref()
+        .filter(|name| !name.is_empty())
+        .map(|name| IconRef(name.clone()))
 }
 
 /// What the item tooltip knows of the heroes it names: a name, for its upgrade lines.
@@ -829,6 +842,21 @@ mod tests {
                 "Item Level 25",
             ]
         );
+    }
+
+    // [PRES-063] issue #9: the icon an item's tooltip shows is the view's, and none for a quarantined
+    // item or one without an icon.
+    #[test]
+    fn an_items_icon_is_its_views() {
+        assert_eq!(item_icon(&axe()), Some(IconRef("INV_Axe_09".to_owned())));
+        let gone = ItemView {
+            quarantined: true,
+            ..axe()
+        };
+        assert_eq!(item_icon(&gone), None);
+        for icon in [None, Some(String::new())] {
+            assert_eq!(item_icon(&ItemView { icon, ..axe() }), None);
+        }
     }
 
     // Spec 11 §3.6: an item content no longer has reads "Unknown item", and nothing more about it.

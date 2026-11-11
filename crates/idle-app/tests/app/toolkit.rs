@@ -16,8 +16,8 @@ use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
     Bar, BarFill, ClientFont, Disabled, Modal, ModalAnswer, ModalSpec, ModalStack, PanelClose,
-    Portrait, ScrollArea, ShowToast, TabButton, Tabs, Toast, Tooltip, TooltipPanel, UiButton,
-    UiEvent, UiFonts, modal, text_field, theme,
+    Portrait, PortraitSource, ScrollArea, ShowToast, TabButton, Tabs, TipIcon, Toast, Tooltip,
+    TooltipPanel, UiButton, UiEvent, UiFonts, modal, text_field, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -670,16 +670,116 @@ fn text_is_in_the_bundled_font() {
 /// The tooltip panel on screen: its anchor, its words, and its bounds.
 fn tooltip_panel(app: &mut App) -> Option<(Entity, Vec<String>, (Vec2, Vec2))> {
     let world = app.world_mut();
-    let mut panels = world.query::<(&TooltipPanel, &Children, &ComputedNode, &UiGlobalTransform)>();
-    let (panel, children, node, at) = panels.iter(world).next()?;
+    let mut panels = world.query::<(Entity, &TooltipPanel, &ComputedNode, &UiGlobalTransform)>();
+    let (entity, panel, node, at) = panels.iter(world).next()?;
     let (anchor, edges) = (panel.anchor, bounds(node, at));
-    let children: Vec<Entity> = children.iter().collect();
-    let mut texts = world.query::<&Text>();
-    let words = children
-        .into_iter()
-        .filter_map(|c| texts.get(world, c).ok().map(|t| t.0.clone()))
-        .collect();
+    let mut words = Vec::new();
+    for below in under(world, entity) {
+        if let Some(text) = world.get::<Text>(below) {
+            words.push(text.0.clone());
+        }
+    }
     Some((anchor, words, edges))
+}
+
+/// Every node below `entity`, depth first, so a panel's lines read in order however they nest.
+fn under(world: &World, entity: Entity) -> Vec<Entity> {
+    let mut found = Vec::new();
+    if let Some(children) = world.get::<Children>(entity) {
+        for child in children.iter() {
+            found.push(child);
+            found.extend(under(world, child));
+        }
+    }
+    found
+}
+
+// [PRES-060] [PRES-061] issue #9: an anchor with a `TipIcon` shows the icon in the panel's top-left
+// corner, the lines in a column to its right; without one the panel has no picture. Inside the window
+// at both sizes.
+#[test]
+fn a_tooltip_with_an_icon_shows_it_top_left() {
+    for (width, height, scale) in [(1280, 720, 1.0), (2560, 1440, 1.5)] {
+        let mut app = gallery(width, height, scale, false);
+        let world = app.world_mut();
+        let anchor = world
+            .query_filtered::<Entity, With<Tooltip>>()
+            .single(world)
+            .expect("the gallery's tooltip");
+        let icon = world
+            .get::<TipIcon>(anchor)
+            .expect("the gallery's icon")
+            .0
+            .clone();
+        let at = centre_of(&mut app, anchor);
+        point_at(&mut app, at);
+        settle(&mut app);
+        let (whose, words, (low, high)) = tooltip_panel(&mut app).expect("a tooltip");
+        assert_eq!(whose, anchor);
+        let screen = Vec2::new(width as f32, height as f32);
+        assert!(low.x >= -EPSILON && low.y >= -EPSILON, "{low}");
+        assert!(
+            high.x <= screen.x + EPSILON && high.y <= screen.y + EPSILON,
+            "{high}"
+        );
+
+        let world = app.world_mut();
+        let panel = world
+            .query_filtered::<Entity, With<TooltipPanel>>()
+            .single(world)
+            .expect("one panel");
+        let below = under(world, panel);
+        let pictures: Vec<Entity> = below
+            .iter()
+            .copied()
+            .filter(|e| world.get::<Portrait>(*e).is_some())
+            .collect();
+        assert_eq!(pictures.len(), 1, "one picture");
+        let picture = pictures[0];
+        assert_eq!(
+            world.get::<Portrait>(picture).expect("a portrait").source,
+            PortraitSource::Icon(icon)
+        );
+        let place = |e: Entity| {
+            bounds(
+                world.get::<ComputedNode>(e).expect("a node"),
+                world.get::<UiGlobalTransform>(e).expect("a node"),
+            )
+        };
+        let (icon_low, icon_high) = place(picture);
+        let inset = (theme::SPACE_M + theme::BORDER_WIDTH) * scale + EPSILON;
+        assert!(icon_low.x - low.x <= inset, "left: {icon_low} in {low}");
+        assert!(icon_low.y - low.y <= inset, "top: {icon_low} in {low}");
+        let title = below
+            .iter()
+            .copied()
+            .find(|e| world.get::<Text>(*e).is_some_and(|t| t.0 == words[0]))
+            .expect("the title");
+        let (title_low, _) = place(title);
+        assert!(
+            title_low.x >= icon_high.x - EPSILON,
+            "the title right of the icon"
+        );
+
+        // Without an icon, no picture.
+        app.world_mut().entity_mut(anchor).remove::<TipIcon>();
+        point_at(&mut app, Vec2::new(screen.x - 2.0, screen.y - 2.0));
+        settle(&mut app);
+        point_at(&mut app, at);
+        settle(&mut app);
+        assert!(tooltip_panel(&mut app).is_some(), "shown again");
+        let world = app.world_mut();
+        let panel = world
+            .query_filtered::<Entity, With<TooltipPanel>>()
+            .single(world)
+            .expect("one panel");
+        assert!(
+            under(world, panel)
+                .iter()
+                .all(|e| world.get::<Portrait>(*e).is_none()),
+            "no picture without a TipIcon"
+        );
+    }
 }
 
 // [PRES-063] Spec 10 §3.8: a tooltip shows beside what the cursor is over, inside the window and clear

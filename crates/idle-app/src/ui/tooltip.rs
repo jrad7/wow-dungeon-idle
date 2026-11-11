@@ -2,6 +2,9 @@
 //! keyboard's focus. The lines are plain data, built by the screens from view structs
 //! (`crate::tooltips`, `[PRES-063]`); this widget only draws them, and knows no sim.
 //!
+//! An anchor may also carry a [`TipIcon`], which the panel shows in its top-left corner with the
+//! lines in a column to its right (an item's icon, issue #9).
+//!
 //! One tooltip shows at a time. It stands to the right of its anchor, or to the left where the window
 //! has no room, and grows up from the anchor's foot in the window's lower half.
 //!
@@ -12,7 +15,10 @@ use bevy::prelude::*;
 use bevy::ui::FocusPolicy;
 use bevy::window::PrimaryWindow;
 
+use idle_render::IconRef;
+
 use super::fonts::UiFonts;
+use super::portrait::{PortraitSource, portrait};
 use super::theme;
 
 /// What a line is, which says its colour and size.
@@ -58,6 +64,10 @@ impl Tooltip {
     }
 }
 
+/// Beside a [`Tooltip`], the picture its panel shows in its top-left corner (an item's icon).
+#[derive(Component, Clone, Debug, PartialEq)]
+pub struct TipIcon(pub IconRef);
+
 /// The tooltip on screen, and whose it is.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TooltipPanel {
@@ -93,8 +103,9 @@ fn place(anchor: &ComputedNode, at: &UiGlobalTransform, window: Option<Vec2>) ->
         position_type: PositionType::Absolute,
         left: px(left),
         width: px(theme::TOOLTIP_WIDTH),
-        flex_direction: FlexDirection::Column,
-        row_gap: px(theme::SPACE_XS),
+        flex_direction: FlexDirection::Row,
+        column_gap: px(theme::SPACE_M),
+        align_items: AlignItems::FlexStart,
         padding: UiRect::all(px(theme::SPACE_M)),
         border: UiRect::all(px(theme::BORDER_WIDTH)),
         ..default()
@@ -120,6 +131,7 @@ pub(crate) fn show_tooltips(
     anchors: Query<(
         Entity,
         Ref<Tooltip>,
+        Option<Ref<TipIcon>>,
         &Interaction,
         &ComputedNode,
         &UiGlobalTransform,
@@ -136,16 +148,16 @@ pub(crate) fn show_tooltips(
     let hovered = anchors
         .iter()
         .filter(|(.., visible)| visible.get())
-        .filter(|(_, _, interaction, ..)| **interaction != Interaction::None)
+        .filter(|(_, _, _, interaction, ..)| **interaction != Interaction::None)
         .map(|(entity, ..)| entity)
         .min();
     let wanted = hovered.or_else(|| focus.0.filter(shown));
     let mut kept = false;
     for (panel, on) in &panels {
         let same = Some(on.anchor) == wanted
-            && anchors
-                .get(on.anchor)
-                .is_ok_and(|(_, tip, ..)| !tip.is_changed());
+            && anchors.get(on.anchor).is_ok_and(|(_, tip, icon, ..)| {
+                !tip.is_changed() && !icon.is_some_and(|icon| icon.is_changed())
+            });
         if same && !kept {
             kept = true;
         } else {
@@ -155,7 +167,7 @@ pub(crate) fn show_tooltips(
     let Some(anchor) = wanted.filter(|_| !kept) else {
         return;
     };
-    let Ok((_, tip, _, node, at, _)) = anchors.get(anchor) else {
+    let Ok((_, tip, icon, _, node, at, _)) = anchors.get(anchor) else {
         return;
     };
     if tip.0.is_empty() {
@@ -177,10 +189,30 @@ pub(crate) fn show_tooltips(
             Pickable::IGNORE,
         ))
         .id();
+    if let Some(icon) = icon {
+        commands.spawn((
+            ChildOf(panel),
+            portrait(PortraitSource::Icon(icon.0.clone()), theme::ICON),
+            Pickable::IGNORE,
+        ));
+    }
+    let body = commands
+        .spawn((
+            ChildOf(panel),
+            Node {
+                flex_direction: FlexDirection::Column,
+                row_gap: px(theme::SPACE_XS),
+                flex_grow: 1.0,
+                min_width: px(0),
+                ..default()
+            },
+            Pickable::IGNORE,
+        ))
+        .id();
     for line in &tip.0 {
         let (colour, size) = tone_look(line.tone);
         commands.spawn((
-            ChildOf(panel),
+            ChildOf(body),
             theme::text(&fonts, line.text.clone(), size, colour),
             Pickable::IGNORE,
         ));
