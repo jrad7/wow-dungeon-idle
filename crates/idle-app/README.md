@@ -29,7 +29,7 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `player::controls` | `Space`, `1–4`, and the bar: speeds, skip, Abandon with a confirm, *Paused* |
 | `hud` | Party and enemy unit frames over a fight, drawn from `Frames` (`[PRES-040]`) in the HUD style (`[PRES-047]`, issue #6) |
 | `hud::model` | What each frame says, with no Bevy: pools, XP, cast, auras; the walk's party frames (`walk_frames`) |
-| `hud::meter` | The damage meter (`[PRES-045]`, issue #4): `DamageMeter` sums the party's damage from released events, ranked `rows()`; the ticker panel's `LogTab` and the meter's bars |
+| `hud::meter` | The damage meter (`[PRES-045]`, issue #4): `DamageMeter` sums the party's damage from released events, ranked `rows()`; the ticker panel's `LogTab`, the meter's smooth bars and the header strip's clock (`[PRES-047]`) |
 | `choice_ui` | Every `ChoiceKind` on screen (`[PRES-051]`): `layout` with no Bevy, `screen_of`, `spawn_layout`, `Run::Choice`'s overlay |
 | `summary` | `Run::Summary`: what the run did, from `RunTally`, the run-end choice panels, Continue |
 | `repeat` | "Repeat the last run" online (ADR-0048 D7, `[PRES-112]`): the summary's 5 s `Countdown` (pure, tested per stop), its line and switch, and the hub's `StartRun` of `Snapshot.repeat.run` |
@@ -59,7 +59,7 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `sheet` | The hero sheet, the Heroes tab: a hero picker, the `StatBlock` table, traits and lifetime stats, the slot grid with Unequip, what the bank holds that the hero can wear with Equip and upgrade marks, the talent tiers with a button per option of a waiting one (`PickTalent`), the spec's abilities. A tooltip on each |
 | `sheet::model` | The sheet's rows with no Bevy. Who can wear a bank item is the sim's `ItemView.contributions`; a tier's options are content's for the spec (ADR-0047) |
 | `tooltips` | Spec 10 §3.8's builders, `item_tooltip`, `aura_tooltip`, `ability_tooltip`, and a trait's and a talent's, from views and content's display data to `TipLine`s (`[PRES-063]`). No Bevy beyond a colour. `resource_amount` shows Rage and Energy out of 100 as the client does, though the sim keeps them out of `rage_max` and `energy_max` (1000 each). `boon_tooltip` for a boon card |
-| `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs`, `List`, `Grid`, `Bar`, `Card`, `Modal`, `Toast`, `Tooltip`, `Portrait`, `TextField`, and the gallery page |
+| `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs` (and the HUD's `flat_tabs`), `List`, `Grid`, `Bar` (and the HUD's `smooth_bar`, `hud_frame`, `hud_text`), `Card`, `Modal`, `Toast`, `Tooltip`, `Portrait`, `TextField`, and the gallery page |
 | `transfer` | Export, import and the manual slots (spec 11 §3.3, §3.4, §3.8): Settings' Saves rows and the menu's slot cards, below |
 | `script` | Steps that drive the app as a player would. Built-in ones are in `scripts/` |
 | `check` | `--check SECS`, the fault gate for a run on a real renderer (spec 12 §3.9), below |
@@ -79,8 +79,8 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
   Quadrata takes over when it has loaded, already-spawned text included. The stub keeps Alegreya, as it
   reads no client.
 - **Frame textures** (task 5.4.5, `ui/skin.rs`): a frame carries a `Skin` (`Dialog` on panels, modals and
-  the summary, offline and choice dialogs; `Tooltip` on tooltips, cards, the HUD's unit frames and the
-  ticker; `Button` on labelled buttons and tabs; `StatusBar` on a bar's fill). On wenilla `install_renderer`
+  the summary, offline and choice dialogs; `Tooltip` on tooltips and cards (before issue #6 the HUD's unit frames and the
+  ticker too); `Button` on labelled buttons and tabs; `StatusBar` on a bar's fill). On wenilla `install_renderer`
   puts in a `UiSkin`, which asks `idle_render_wenilla::client_image` for the client's eight files
   (`UI-DialogBox-Border`, `UI-Tooltip-Border`, `UI-Panel-Button-Up`/`Down`/`Disabled`, the character sheet's
   two tabs, `UI-StatusBar`). As each arrives every frame wearing it is dressed: its flat colours go and a
@@ -183,14 +183,16 @@ The ticker is 8 lines bottom left, under the party's frames, on a see-through pa
 edge rather than wrapping it, so the middle of the screen is the fight's. A `WalkProgress` replaces the one before it
 there, and resource, threat and full-bar lines are left off. `--ticker FILE` writes every line, and `just smoke` leaves `target/smoke-ticker.txt`.
 
-The panel has two tabs, *Damage Meter* (shown on entering a run) and *Combat Log*, over a body of fixed height
+The panel (300 px, a flat `ui::hud_frame` in the HUD style, issue #6, `[PRES-047]`) has two flat text tabs
+(`ui::flat_tabs`: the chosen one white and underlined in gold), *Damage* (shown on entering a run) and *Log*, in an
+18 px header strip with the fight's clock at its right end, over a body of fixed height
 (`theme::TICKER_BODY_HEIGHT`, what the 8 lines took), so switching moves nothing. Which shows is `hud::meter::LogTab`,
 kept for the app session; the hidden body stays spawned and up to date, so `TickerText` is always there to read. The
 HUD's tabs take no keys (`1–4` are speed and skip). `show_released` feeds `DamageMeter` each released event before the
 ticker: a party unit's `amount - overkill`, never to itself, so at `CombatEnded` it equals `UnitTotals.damage`
 (`[PRES-045]`). The last fight stays up until the next `CombatStarted`; `RunStarted` and the menu clear it. Its five
-bars are `ui::tinted_bar`s in the class colour, `1. Name` left and `12.3K (215.4, 45%)` right (total, DPS over game
-ticks, share), under `Damage Done — m:ss`.
+bars are 18 px `ui::smooth_bar`s re-tinted to the class colour, `1. Name` left and `12.3K (215.4, 45%)` right (total,
+DPS over game ticks, share). Nothing under `TickerPanel` carries a `Skin`.
 
 ## The walk
 

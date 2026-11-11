@@ -3,6 +3,7 @@
 use bevy::ecs::relationship::RelatedSpawner;
 use bevy::ecs::spawn::SpawnWith;
 use bevy::input::mouse::{MouseScrollUnit, MouseWheel};
+use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::prelude::*;
 use bevy::ui::RelativeCursorPosition;
 
@@ -139,6 +140,120 @@ pub fn tabs(fonts: &UiFonts, labels: &[&str], hotkeys: bool) -> impl Bundle {
             }
         })),
     )
+}
+
+/// A flat text tab (issue #6, `[PRES-047]`): no face and no client texture, its label dim, or white with
+/// an underline while it is the chosen one. It is a [`TabButton`], pressed and focused as any button is.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FlatTab;
+
+/// A flat tab's underline, shown while its tab is chosen.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct TabUnderline;
+
+/// The run HUD's tabs (issue #6): text tabs with the first chosen, in the same [`Tabs`] row as [`tabs`],
+/// so clicks, focus and [`UiEvent::TabChosen`] work as they do there. No hotkeys: in a run `1`–`4` are
+/// speed and skip (`[PRES-062]`).
+pub fn flat_tabs(fonts: &UiFonts, labels: &[&str]) -> impl Bundle {
+    let labels: Vec<String> = labels.iter().map(|label| (*label).to_owned()).collect();
+    let count = labels.len();
+    let fonts = fonts.clone();
+    (
+        Tabs {
+            selected: 0,
+            count,
+            hotkeys: false,
+        },
+        Node {
+            height: percent(100),
+            column_gap: px(theme::SPACE_M),
+            align_items: AlignItems::Stretch,
+            flex_shrink: 0.0,
+            ..default()
+        },
+        Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
+            for (index, label) in labels.into_iter().enumerate() {
+                parent.spawn((
+                    Button,
+                    if index == 0 {
+                        UiButton::picked()
+                    } else {
+                        UiButton::default()
+                    },
+                    TabIndex(0),
+                    FlatTab,
+                    TabButton(index),
+                    Node {
+                        padding: UiRect::horizontal(px(theme::SPACE_XS)),
+                        align_items: AlignItems::Center,
+                        ..default()
+                    },
+                    Outline::new(px(0), px(0), theme::TRANSPARENT),
+                    children![
+                        (
+                            theme::text(
+                                &fonts,
+                                label,
+                                theme::FONT_SMALL,
+                                if index == 0 {
+                                    theme::HUD_TEXT
+                                } else {
+                                    theme::HUD_TEXT_DIM
+                                },
+                            ),
+                            theme::text_shadow(),
+                        ),
+                        (
+                            TabUnderline,
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: px(0),
+                                right: px(0),
+                                bottom: px(0),
+                                height: px(theme::HUD_TAB_UNDERLINE_HEIGHT),
+                                ..default()
+                            },
+                            BackgroundColor(theme::HUD_TAB_UNDERLINE),
+                            if index == 0 {
+                                Visibility::Inherited
+                            } else {
+                                Visibility::Hidden
+                            },
+                        ),
+                    ],
+                ));
+            }
+        })),
+    )
+}
+
+/// A flat tab shows how it stands: white and underlined while chosen, white while the pointer is on
+/// it, dim otherwise.
+#[allow(clippy::type_complexity, reason = "a system's queries")]
+pub(crate) fn style_flat_tabs(
+    tabs: Query<(&UiButton, &Interaction, &Children), With<FlatTab>>,
+    mut labels: Query<&mut TextColor>,
+    mut underlines: Query<&mut Visibility, With<TabUnderline>>,
+) {
+    for (button, interaction, children) in &tabs {
+        let lit = button.selected || *interaction != Interaction::None;
+        for child in children {
+            if let Ok(mut label) = labels.get_mut(*child) {
+                label.set_if_neq(TextColor(if lit {
+                    theme::HUD_TEXT
+                } else {
+                    theme::HUD_TEXT_DIM
+                }));
+            }
+            if let Ok(mut line) = underlines.get_mut(*child) {
+                line.set_if_neq(if button.selected {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                });
+            }
+        }
+    }
 }
 
 /// `[PRES-062]` Which tab a key asks for, from where the row stands: `1–6`, or `Tab` to cycle.

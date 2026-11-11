@@ -42,8 +42,8 @@ pub use hud_frame::{hud_frame, hud_text};
 pub(crate) use button::Activated;
 pub use button::{Disabled, UiButton, button, icon_button};
 pub use containers::{
-    CardSpec, Panel, PanelClose, ScrollArea, TabButton, Tabs, card, card_footer, grid, list,
-    list_row, panel, panel_body, scroll_body, tabs, wrap_row,
+    CardSpec, FlatTab, Panel, PanelClose, ScrollArea, TabButton, TabUnderline, Tabs, card,
+    card_footer, flat_tabs, grid, list, list_row, panel, panel_body, scroll_body, tabs, wrap_row,
 };
 pub use floating::{FloatingText, FloatingWords, floating_text};
 pub use fonts::{ClientFont, UiFonts};
@@ -155,6 +155,7 @@ pub fn plugin(app: &mut App) {
                 route,
                 containers::mark_selected_tabs,
                 button::style_buttons,
+                containers::style_flat_tabs,
                 (
                     skin::prepare_skin,
                     skin::dress_frames,

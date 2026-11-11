@@ -183,7 +183,12 @@ pub(crate) fn style_buttons(
             Has<Dressed>,
         ),
         // A toast is pressed like a button, and keeps its own colour, as does a text field.
-        (Without<Toast>, Without<TextField>),
+        // A flat tab has no face (`containers::style_flat_tabs`).
+        (
+            Without<Toast>,
+            Without<TextField>,
+            Without<super::containers::FlatTab>,
+        ),
     >,
     mut labels: Query<&mut TextColor>,
 ) {

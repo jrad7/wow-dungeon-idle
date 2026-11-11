@@ -11,10 +11,12 @@ use idle_content::ContentDb;
 use idle_sim::{EventKind, Snapshot};
 
 use super::describe::{Cast, Names, describe};
-use crate::hud::meter::{DamageMeter, LogTab, TickerBody, TickerTabs, spawn_meter_body};
+use crate::hud::meter::{
+    DamageMeter, LogTab, MeterHeader, TickerBody, TickerTabs, header, spawn_meter_body,
+};
 use crate::session::{Content, Session};
 use crate::states::AppState;
-use crate::ui::{UiFonts, tabs, theme};
+use crate::ui::{UiFonts, flat_tabs, hud_frame, hud_text, theme};
 
 /// Lines on screen: what fits under five party frames at 1280×720 (task 4.3.4).
 pub const TICKER_LINES: usize = 8;
@@ -119,6 +121,9 @@ pub struct TickerPanel;
 /// The panel has two tabs (issue #4, `[PRES-045]`): the damage meter, shown first, and the log. Both
 /// bodies stay spawned in a body of one fixed height, so switching moves nothing; [`LogTab`] says which
 /// shows. The HUD's tabs take no keys: `1`–`4` are speed and skip in a run (`[PRES-062]`).
+///
+/// It is drawn in the HUD style (issue #6, design A, `[PRES-047]`): a flat `hud_frame`, a header strip of
+/// flat text tabs with the fight's clock at its right end, and no client texture.
 pub(crate) fn spawn_ticker(
     mut commands: Commands,
     fonts: Res<UiFonts>,
@@ -130,28 +135,48 @@ pub(crate) fn spawn_ticker(
         .spawn((
             DespawnOnExit(AppState::Run),
             TickerPanel,
-            Node {
+            hud_frame(Node {
                 position_type: PositionType::Absolute,
                 left: px(theme::SPACE_XL),
                 bottom: px(theme::SPACE_XL),
-                width: px(theme::TICKER_WIDTH),
-                padding: UiRect::all(px(theme::SPACE_S)),
+                width: px(theme::HUD_PANEL_WIDTH),
                 flex_direction: FlexDirection::Column,
-                row_gap: px(theme::SPACE_S),
                 overflow: Overflow::clip(),
                 ..default()
-            },
-            BackgroundColor(theme::UNIT_FRAME),
-            crate::ui::Skin::Tooltip,
-            Pickable::IGNORE,
+            }),
         ))
         .with_children(|panel| {
-            panel.spawn((TickerTabs, tabs(&fonts, &LogTab::LABELS, false)));
+            panel
+                .spawn((
+                    Node {
+                        height: px(theme::HUD_PANEL_HEADER),
+                        flex_shrink: 0.0,
+                        justify_content: JustifyContent::SpaceBetween,
+                        align_items: AlignItems::Stretch,
+                        padding: UiRect::horizontal(px(theme::SPACE_S)),
+                        border: UiRect::bottom(px(theme::HUD_EDGE_WIDTH)),
+                        ..default()
+                    },
+                    BorderColor::all(theme::HUD_EDGE),
+                    Pickable::IGNORE,
+                ))
+                .with_children(|strip| {
+                    strip.spawn((TickerTabs, flat_tabs(&fonts, &LogTab::LABELS)));
+                    strip.spawn((
+                        MeterHeader,
+                        hud_text(&fonts, header(None), theme::FONT_SMALL, theme::HUD_TEXT_DIM),
+                        Node {
+                            align_self: AlignSelf::Center,
+                            ..default()
+                        },
+                    ));
+                });
             panel
                 .spawn(Node {
                     height: px(theme::TICKER_BODY_HEIGHT),
                     flex_shrink: 0.0,
                     flex_direction: FlexDirection::Column,
+                    padding: UiRect::all(px(theme::SPACE_XS)),
                     overflow: Overflow::clip(),
                     ..default()
                 })

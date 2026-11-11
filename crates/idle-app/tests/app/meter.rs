@@ -1,16 +1,19 @@
 //! The damage meter on the ticker panel in the real app, on the stub (`[PRES-045]`, `[PRES-062]`,
-//! issue #4). `hud::meter`'s own tests hold its numbers to the sim's.
+//! issue #4), drawn in the HUD style (`[PRES-047]`, issue #6). `hud::meter`'s own tests hold its numbers to the sim's.
 
 use std::time::Duration;
 
+use bevy::input::ButtonState;
+use bevy::input::keyboard::{Key, KeyboardInput, NativeKey};
+use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::hud::meter::{
     DamageMeter, LogTab, MeterBody, MeterLabel, MeterSlot, TickerTabs, row_figures,
 };
-use idle_app::player::ticker::TickerText;
+use idle_app::player::ticker::{TickerPanel, TickerText};
 use idle_app::screens::{CommandFailures, Intent};
-use idle_app::ui::{Bar, UiEvent};
+use idle_app::ui::{Bar, FlatTab, Skin, SmoothBar, TabButton, TabUnderline, UiButton, UiEvent};
 use idle_app::{AppConfig, AppState, RunState, Session};
 use idle_sim::Command;
 
@@ -230,4 +233,80 @@ fn the_meter_bars_follow_the_model() {
         };
         assert_eq!(text, want);
     }
+}
+
+// [PRES-045] [PRES-047] The panel wears none of the client's textures: no node under it has a `Skin`,
+// its tabs are flat text tabs with the chosen one underlined, and the meter's bars are smooth.
+#[test]
+fn the_panel_wears_no_client_texture() {
+    let mut app = app();
+    into_a_run(&mut app);
+    app.update();
+    let world = app.world_mut();
+    let panel = world
+        .query_filtered::<Entity, With<TickerPanel>>()
+        .single(world)
+        .expect("one panel");
+    let mut skinned = world.query_filtered::<Entity, With<Skin>>();
+    let skinned: Vec<Entity> = skinned.iter(world).collect();
+    for entity in skinned {
+        let mut up = Some(entity);
+        while let Some(at) = up {
+            assert_ne!(at, panel, "{entity} under the ticker panel wears a skin");
+            up = world.get::<ChildOf>(at).map(ChildOf::parent);
+        }
+    }
+    let mut tabs = world.query_filtered::<(&UiButton, &Children), With<FlatTab>>();
+    let tabs: Vec<(bool, Vec<Entity>)> = tabs
+        .iter(world)
+        .map(|(button, children)| (button.selected, children.to_vec()))
+        .collect();
+    assert_eq!(tabs.len(), 2, "two flat tabs");
+    for (selected, children) in tabs {
+        let line = children
+            .iter()
+            .find(|child| world.get::<TabUnderline>(**child).is_some())
+            .expect("an underline");
+        let shown = world.get::<Visibility>(*line) != Some(&Visibility::Hidden);
+        assert_eq!(shown, selected, "only the chosen tab is underlined");
+    }
+    let mut smooth = world.query_filtered::<(), (With<MeterSlot>, With<SmoothBar>)>();
+    assert_eq!(smooth.iter(world).count(), 5, "five smooth bars");
+}
+
+// [PRES-047] [PRES-062] A flat tab is a button: `Enter` on the focused one, as a click, swaps the bodies.
+#[test]
+fn a_flat_tab_takes_a_press() {
+    let mut app = app();
+    into_a_run(&mut app);
+    let log_tab = {
+        let world = app.world_mut();
+        world
+            .query::<(Entity, &TabButton)>()
+            .iter(world)
+            .find(|(_, tab)| tab.0 == 1)
+            .map(|(entity, _)| entity)
+            .expect("the log tab")
+    };
+    app.world_mut().resource_mut::<InputFocus>().0 = Some(log_tab);
+    for state in [ButtonState::Pressed, ButtonState::Released] {
+        app.world_mut().write_message(KeyboardInput {
+            key_code: KeyCode::Enter,
+            logical_key: Key::Unidentified(NativeKey::Unidentified),
+            state,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+    }
+    app.update();
+    assert_eq!(displays(&mut app), (Display::None, Display::Flex));
+    assert_eq!(*app.world().resource::<LogTab>(), LogTab::Log);
+    let selected = app
+        .world()
+        .get::<UiButton>(log_tab)
+        .expect("a button")
+        .selected;
+    assert!(selected, "the pressed tab is the chosen one");
 }

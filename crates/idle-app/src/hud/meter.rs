@@ -236,7 +236,7 @@ pub enum LogTab {
 
 impl LogTab {
     pub const ALL: [LogTab; 2] = [LogTab::Meter, LogTab::Log];
-    pub const LABELS: [&'static str; 2] = ["Damage Meter", "Combat Log"];
+    pub const LABELS: [&'static str; 2] = ["Damage", "Log"];
 
     pub fn index(self) -> usize {
         match self {
@@ -258,7 +258,7 @@ pub struct TickerBody(pub LogTab);
 #[derive(Component, Clone, Copy, Debug)]
 pub struct MeterBody;
 
-/// The meter's header: `Damage Done` and the fight's time.
+/// The fight's time, at the right end of the panel's header strip.
 #[derive(Component, Clone, Copy, Debug)]
 pub struct MeterHeader;
 
@@ -273,30 +273,26 @@ pub struct MeterLabel {
     pub right: bool,
 }
 
-/// The meter's body, as a child of the panel's body: the header, then the bars, empty until drawn.
+/// The meter's body, as a child of the panel's body: the bars, empty until drawn, smooth and in the HUD
+/// style (issue #6, `[PRES-047]`). The fight's time is in the panel's header strip.
 pub(crate) fn spawn_meter_body(body: &mut ChildSpawnerCommands, fonts: &crate::ui::UiFonts) {
-    use crate::ui::{theme, tinted_bar};
+    use crate::ui::{hud_text, smooth_bar, theme};
     body.spawn((
         MeterBody,
         TickerBody(LogTab::Meter),
         Node {
             flex_direction: FlexDirection::Column,
-            row_gap: px(theme::SPACE_XS),
+            row_gap: px(theme::HUD_EDGE_WIDTH),
             width: percent(100),
             ..default()
         },
     ))
     .with_children(|meter| {
-        meter.spawn((
-            MeterHeader,
-            theme::text(fonts, header(None), theme::FONT_SMALL, theme::TEXT_DIM),
-            TextLayout::new(Justify::Left, LineBreak::NoWrap),
-        ));
         for rank in 0..METER_SLOTS {
             meter
                 .spawn((
                     MeterSlot(rank),
-                    tinted_bar(fonts, theme::TEXT, 0.0, theme::METER_BAR_HEIGHT),
+                    smooth_bar(theme::HUD_TEXT, 0.0, theme::HUD_METER_BAR_HEIGHT),
                     Visibility::Hidden,
                 ))
                 .with_children(|bar| {
@@ -315,9 +311,12 @@ pub(crate) fn spawn_meter_body(body: &mut ChildSpawnerCommands, fonts: &crate::u
                         for right in [false, true] {
                             label.spawn((
                                 MeterLabel { rank, right },
-                                theme::text(fonts, "", theme::FONT_SMALL, theme::TEXT),
-                                theme::text_shadow(),
-                                TextLayout::new(Justify::Left, LineBreak::NoWrap),
+                                hud_text(fonts, "", theme::FONT_SMALL, theme::HUD_TEXT),
+                                Node {
+                                    flex_shrink: if right { 0.0 } else { 1.0 },
+                                    min_width: px(0),
+                                    ..default()
+                                },
                             ));
                         }
                     });
@@ -326,11 +325,9 @@ pub(crate) fn spawn_meter_body(body: &mut ChildSpawnerCommands, fonts: &crate::u
     });
 }
 
-fn header(secs: Option<u64>) -> String {
-    match secs {
-        Some(secs) => format!("Damage Done \u{2014} {}", clock(secs)),
-        None => "Damage Done".to_owned(),
-    }
+/// The header strip's clock: the fight's time, `m:ss`, or nothing before the first fight.
+pub(crate) fn header(secs: Option<u64>) -> String {
+    secs.map(clock).unwrap_or_default()
 }
 
 /// Writes the meter into its bars when it has moved (`[PRES-045]`, `[PRES-100]`). A bar slides to its

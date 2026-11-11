@@ -64,9 +64,7 @@ pub const BAR_ENERGY: Color = rgb8(0xC9, 0xA6, 0x12);
 pub const BAR_CAST: Color = rgb8(0xE0, 0x9A, 0x1F);
 pub const BAR_XP: Color = rgb8(0x8A, 0x3F, 0xC4);
 
-// Unit frames (spec 10 §3.6).
-/// A frame's ground: the panel's, a little see-through, so the scene shows behind.
-pub const UNIT_FRAME: Color = rgba8(0x1C, 0x1A, 0x17, 0xD8);
+// Aura kinds (tooltips), and an aura icon's sweep.
 pub const AURA_BUFF: Color = rgb8(0x3F, 0x8F, 0x3F);
 pub const AURA_DEBUFF: Color = rgb8(0xB0, 0x30, 0x28);
 /// The part of an aura's icon whose time has gone.
@@ -138,11 +136,6 @@ pub const ICON_SMALL: f32 = 24.0;
 pub const ICON: f32 = 36.0;
 pub const PORTRAIT: f32 = 48.0;
 pub const BAR_HEIGHT: f32 = 16.0;
-/// A unit frame's thinner bars: its resource and its XP.
-pub const BAR_HEIGHT_THIN: f32 = 6.0;
-pub const BAR_HEIGHT_CAST: f32 = 14.0;
-pub const UNIT_FRAME_WIDTH: f32 = 200.0;
-pub const AURA_ICON: f32 = 18.0;
 /// A floating text's box, which its words are centred in, and how far it rises over its life.
 pub const FLOAT_WIDTH: f32 = 220.0;
 pub const FLOAT_RISE: f32 = 56.0;
@@ -152,13 +145,9 @@ pub const FLOAT_STAGGER: f32 = 22.0;
 pub const ICON_FLASH: f32 = 36.0;
 /// How far the ability flash slides down the screen while it fades, in UI px (two thirds of its size).
 pub const FLASH_SLIDE: f32 = 24.0;
-/// The run's combat log, at the foot of the party's column.
-pub const TICKER_WIDTH: f32 = 440.0;
 /// Under the ticker panel's tabs: the height its 8 lines of small text took before the damage meter
 /// shared the panel, so either tab is the same size (`[PRES-045]`).
 pub const TICKER_BODY_HEIGHT: f32 = 8.0 * FONT_SMALL * 1.2;
-/// One damage meter bar: a line of small text and a little room.
-pub const METER_BAR_HEIGHT: f32 = FONT_SMALL + 4.0;
 // The run's HUD's sizes (issue #6, `[PRES-047]`).
 pub const HUD_EDGE_WIDTH: f32 = 1.0;
 pub const HUD_FRAME_WIDTH: f32 = 220.0;
