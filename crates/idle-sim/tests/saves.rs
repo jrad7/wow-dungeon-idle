@@ -123,6 +123,81 @@ fn a_v10_game_mid_dungeon_finishes_its_run() {
     assert!(done(&game), "{:?}", game.snapshot().phase);
 }
 
+// [SAVE-002] [PROG-054] Issue #12, no format bump: a save paused on a
+// `LootRoll` from before Need/Greed/Pass (its options Roll, Pass) loads with
+// `LootRollRenewed`, and the same held item is asked again as Need, Greed,
+// Pass, so the old Pass (option 1) can never be answered as Greed. Re-saved,
+// it loads unchanged with no warning.
+#[test]
+fn an_old_roll_or_pass_loot_roll_is_asked_again() {
+    use idle_content::common::ChoiceKind;
+    use idle_sim::save::LoadWarning;
+    use idle_sim::state::ChoiceContext;
+    use idle_sim::{Command, Phase};
+
+    let (_, v10) = FIXTURES[9];
+    let mut game = decode(content(), v10.as_bytes()).unwrap().game;
+    game.apply(Command::SetAutoPick { enabled: false }).unwrap();
+    let mut found = false;
+    for _ in 0..50_000 {
+        match game.pending_choice().cloned() {
+            Some(c) if c.kind == ChoiceKind::LootRoll => {
+                found = true;
+                break;
+            }
+            Some(c) => {
+                let option = c.options.iter().position(|o| o.enabled).unwrap();
+                game.apply(Command::ResolveChoice {
+                    choice: c.id,
+                    option: u8::try_from(option).unwrap(),
+                    payload: None,
+                })
+                .unwrap();
+            }
+            None if matches!(game.phase(), Phase::Finished | Phase::Hub) => break,
+            None => game.tick(),
+        }
+        game.drain_events();
+    }
+    assert!(found, "the fixture's run reaches a boss loot roll");
+    let choice = game.pending_choice().cloned().unwrap();
+    let item = match &choice.context {
+        Some(ChoiceContext::LootRoll { item_instance, .. }) => *item_instance,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(labels(&choice), ["Need", "Greed", "Pass"]);
+
+    // The same save as issue #7 wrote it: Roll (take), Pass (decline).
+    let mut saved: Value = serde_json::from_slice(&encode(&game, 1, 2, Style::Compact)).unwrap();
+    let options = saved["game"]["pending_choice"]["options"]
+        .as_array_mut()
+        .unwrap();
+    options.remove(1);
+    options[0]["label"] = "Roll".into();
+    let bytes = serde_json::to_vec(&saved).unwrap();
+    let out = decode(content(), &bytes).expect("loads");
+    assert!(
+        matches!(&out.warnings[..], [LoadWarning::LootRollRenewed { saved, .. }]
+            if saved == &["Roll", "Pass"]),
+        "{:?}",
+        out.warnings
+    );
+    let again = out.game.pending_choice().cloned().expect("asked again");
+    assert_eq!(again.kind, ChoiceKind::LootRoll);
+    assert_eq!(labels(&again), ["Need", "Greed", "Pass"]);
+    assert_ne!(again.id, choice.id);
+    assert!(matches!(
+        &again.context,
+        Some(ChoiceContext::LootRoll { item_instance, .. }) if *item_instance == item
+    ));
+
+    // Re-saved now, the options match: the load changes nothing.
+    let bytes = encode(&out.game, 1, 2, Style::Compact);
+    let back = decode(content(), &bytes).expect("loads");
+    assert!(back.warnings.is_empty(), "{:?}", back.warnings);
+    assert_eq!(back.game.pending_choice(), Some(&again));
+}
+
 // The fixture is a game mid-fight: it plays on after loading.
 #[test]
 fn the_fixture_plays_on() {

@@ -298,9 +298,10 @@ pub struct RunView {
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct LootRollView {
     pub item: ItemView,
-    /// The members who may roll, in slot order: randoms always roll, guild heroes on Roll.
+    /// The members who may roll, in slot order: randoms Need or Greed by their own rule, guild
+    /// heroes by the player's answer.
     pub rollers: Vec<RollerView>,
-    /// Some guild hero may roll: the `LootRoll`'s Roll option is enabled.
+    /// Some guild hero may roll: the `LootRoll`'s Need and Greed options are enabled.
     pub guild_can_roll: bool,
 }
 

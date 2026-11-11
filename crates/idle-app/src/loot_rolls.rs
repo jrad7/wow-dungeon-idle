@@ -241,7 +241,7 @@ impl LootPicks {
     }
 
     /// The option to answer `choice` with: a `LootRoll` about an item of this confirmed batch, not
-    /// answered yet. Roll (0) where picked and the sim enabled it, else Pass (1).
+    /// answered yet. Need (0) where picked and the sim enabled it, else Pass (2).
     pub fn answer(&self, choice: &Choice) -> Option<u8> {
         if choice.kind != ChoiceKind::LootRoll || !self.confirmed || self.sent == Some(choice.id) {
             return None;
@@ -251,7 +251,7 @@ impl LootPicks {
         };
         let roll = self.roll(*item_instance)?;
         let enabled = choice.options.first().is_some_and(|o| o.enabled);
-        Some(if roll && enabled { 0 } else { 1 })
+        Some(if roll && enabled { 0 } else { 2 })
     }
 
     /// Whether `choice` is one this confirmed batch answers, so the pop-up stays closed for it.
@@ -702,14 +702,17 @@ pub fn results_model(
             let def = idle_content::id::ItemId::new(&r.item)
                 .ok()
                 .and_then(|id| content.by_id(&id));
+            // A Greed beaten by a Need drew no number (`[PROG-057]`).
             let mut rolls: Vec<ResultRoll> = r
                 .rolls
                 .iter()
-                .map(|e| ResultRoll {
-                    name: name_of(e.slot),
-                    roll: e.roll,
-                    is_guild: e.hero.is_some(),
-                    winner: Some(e.slot) == r.winner,
+                .filter_map(|e| {
+                    Some(ResultRoll {
+                        name: name_of(e.slot),
+                        roll: e.roll?,
+                        is_guild: e.hero.is_some(),
+                        winner: Some(e.slot) == r.winner,
+                    })
                 })
                 .collect();
             // Stable: equal rolls keep slot order, so the winner of a tie stays first.
@@ -1255,8 +1258,8 @@ mod tests {
         );
     }
 
-    // [PRES-113] Confirmed picks answer each `LootRoll` of the batch once: Roll where picked and enabled,
-    // else Pass; Pass all passes on everything; nothing is answered before the confirm.
+    // [PRES-113] Confirmed picks answer each `LootRoll` of the batch once: Need (0) where picked and
+    // enabled, else Pass (2); Pass all passes on everything; nothing is answered before the confirm.
     #[test]
     fn picks_answer_each_loot_roll_once() {
         let card = |item, can_roll| LootCard {
@@ -1280,7 +1283,12 @@ mod tests {
             kind: ChoiceKind::LootRoll,
             options: vec![
                 ChoiceOption {
-                    label: "Roll".into(),
+                    label: "Need".into(),
+                    enabled,
+                    facts: OptionFacts::default(),
+                },
+                ChoiceOption {
+                    label: "Greed".into(),
                     enabled,
                     facts: OptionFacts::default(),
                 },
@@ -1300,13 +1308,13 @@ mod tests {
         picks.toggle(ItemInstanceId(2));
         picks.confirm(false);
         assert_eq!(picks.answer(&roll(5, 1, true)), Some(0));
-        assert_eq!(picks.answer(&roll(6, 2, true)), Some(1), "toggled to Pass");
-        assert_eq!(picks.answer(&roll(7, 3, false)), Some(1));
+        assert_eq!(picks.answer(&roll(6, 2, true)), Some(2), "toggled to Pass");
+        assert_eq!(picks.answer(&roll(7, 3, false)), Some(2));
         assert_eq!(picks.answer(&roll(8, 9, true)), None, "another batch's");
         picks.sent = Some(ChoiceId(5));
         assert_eq!(picks.answer(&roll(5, 1, true)), None, "answered once");
         let mut all = LootPicks::start(&popup);
         all.confirm(true);
-        assert_eq!(all.answer(&roll(5, 1, true)), Some(1));
+        assert_eq!(all.answer(&roll(5, 1, true)), Some(2));
     }
 }

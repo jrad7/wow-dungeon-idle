@@ -77,8 +77,8 @@
   ],
   "ticks": 27522,
   "expect": {
-    "event_hash": "blake3:148f5be4dfdc1a06f28f05570b85591e0efdfd92327ab65e7afd0b30e38f6872",
-    "state_hash": "blake3:bd45ad4db7e7dfd1aa4db23eafbe4564270c1997f41bd05d3ed6a733ca554a63",
+    "event_hash": "blake3:b9560f4efa629a9354d52abebc080008e803dd7c56d003056859b5c0cf313fc7",
+    "state_hash": "blake3:4aac84d203a8e52ffe169d7514e564d68592b751de7cc396a2d35718f246be48",
     "outcome": "wiped"
   }
 }

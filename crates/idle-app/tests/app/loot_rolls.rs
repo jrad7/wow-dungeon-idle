@@ -360,7 +360,8 @@ fn results_name_the_winner_and_sort_the_rolls() {
     let entry = |slot, hero: Option<u64>, roll| LootRollEntry {
         slot,
         hero: hero.map(HeroId),
-        roll,
+        choice: idle_sim::events::LootRollChoice::Need,
+        roll: Some(roll),
     };
     let rolled = vec![
         Rolled {

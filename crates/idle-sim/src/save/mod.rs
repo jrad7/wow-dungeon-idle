@@ -502,7 +502,7 @@ pub fn decode(content: Arc<ContentDb>, bytes: &[u8]) -> Result<LoadOutcome, Load
     let talent_gone = reconcile::settled_talent_offer(&content, &mut state);
     let gone = reconcile::run_fight(&content, &mut state, fight.as_ref());
     // At most one: the run's single offer is an event or a vendor.
-    let roll_stale = gone.is_none() && reconcile::pending_roll(&mut state);
+    let roll_stale = gone.is_none() && reconcile::pending_roll(&mut state, &mut warnings);
     let event_stale = if gone.is_none() {
         warnings.extend(reconcile::queued_vendors(&content, &mut state));
         reconcile::pending_event(&content, &mut state)
@@ -526,7 +526,8 @@ pub fn decode(content: Arc<ContentDb>, bytes: &[u8]) -> Result<LoadOutcome, Load
         warnings.push(w);
     }
     if roll_stale {
-        // The next held item's roll, or the offer step after the last.
+        // The next held item's roll (the same item, re-asked with today's
+        // answers), or the offer step after the last.
         run::rolls::ask_again(&mut game.ctx());
     }
     if let Some(w) = talent_gone {

@@ -593,7 +593,7 @@ mod tests {
             item_instance: ItemInstanceId(1),
             item: "item:test".into(),
             rolls: Vec::new(),
-            passed: true,
+            guild: idle_sim::events::LootRollChoice::Pass,
             winner: None,
             to_bag: false,
         };

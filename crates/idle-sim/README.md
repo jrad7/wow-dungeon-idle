@@ -81,7 +81,9 @@ run, guild, progression, loot, policy, offline, save).
   `Run.loot_rolls`, `ChoiceContext::LootRoll` and the per-run `loot_roll` RNG
   stream (migration `v10_loot_roll_stream` seeds it as `begin_run` would;
   fixture `tests/saves/v11.json`); a held item content lost goes to the bag
-  quarantined and its `LootRoll` is asked again (`reconcile::pending_roll`).
+  quarantined and its `LootRoll` is asked again (`reconcile::pending_roll`);
+  a pending Roll/Pass `LootRoll` from before issue #12 is asked again as
+  Need/Greed/Pass for the same item (`LoadWarning::LootRollRenewed`).
   Reconciliation (`save::reconcile`): unknown items are kept with
   `ItemInstance.quarantined` (off a roster hero into the bank), unknown
   talents dropped with their tier pending again, an unfinished run naming
@@ -407,13 +409,17 @@ run, guild, progression, loot, policy, offline, save).
   use a consumable instead of bagging it (`ConsumableUsed`, then
   `RunAuraApplied` per item, ADR-0036),
   and put its coin in `Run.gold_copper` (`GoldGained`); the clear chest uses
-  them too. `rolls` (issue #7, spec 08 §3.7 "Boss loot rolls",
-  `[PROG-053]`–`[PROG-056]`): after a boss reward phase `hold` moves the drops
+  them too. `rolls` (issues #7, #12, spec 08 §3.7 "Boss loot rolls",
+  `[PROG-053]`–`[PROG-057]`): after a boss reward phase `hold` moves the drops
   some member can wear (`eligible`: `check_equip` in the home slot) from the
-  bag to `Run.loot_rolls`; `ask_next` asks one `LootRoll` per item (Roll,
-  enabled only if a guild hero may roll; Pass); `resolve` draws `1..=100` per
-  roller on the `loot_roll` stream (randoms always, guild heroes on Roll),
-  `winner` takes the highest (a tie the earlier slot), emits `LootRolled`, bags
+  bag to `Run.loot_rolls`; `ask_next` asks one `LootRoll` per item (Need and
+  Greed, enabled only if a guild hero may roll; Pass); `resolve` lists each
+  eligible random's `random_choice` (Need if `upgrade_delta` says the item is
+  an upgrade for it, else Greed) and the guild heroes' answer (none on Pass),
+  draws `1..=100` on the `loot_roll` stream for the Need rollers, or the Greed
+  rollers if nobody Needs (`LootRollEntry.roll` is `None` for a beaten Greed),
+  `winner` takes the highest (a tie the earlier slot), emits `LootRolled`
+  (with the guild's `LootRollChoice`), bags
   a guild win or an unrolled item (a random's win leaves the run), then the
   next roll or the boss's offer step; `release` bags what is still held at
   run end. Task 1.5.4, `finish` (spec 06 §3.4, §3.9, ADR-0004,
