@@ -120,10 +120,10 @@ pub const FLOAT_WIDTH: f32 = 220.0;
 pub const FLOAT_RISE: f32 = 56.0;
 /// Successive texts on one unit start this far to either side, so they do not sit on each other.
 pub const FLOAT_STAGGER: f32 = 22.0;
-/// The ability flash's resting size over a party unit's body (`[PRES-046]`), and the multiple of it that
-/// it pops in at, as a crit's punch.
+/// The ability flash's size over a party unit's body (`[PRES-046]`).
 pub const ICON_FLASH: f32 = 36.0;
-pub const FLASH_POP: f32 = 1.6;
+/// How far the ability flash slides down the screen while it fades, in UI px (two thirds of its size).
+pub const FLASH_SLIDE: f32 = 24.0;
 /// The run's combat log, at the foot of the party's column.
 pub const TICKER_WIDTH: f32 = 440.0;
 /// Under the ticker panel's tabs: the height its 8 lines of small text took before the damage meter

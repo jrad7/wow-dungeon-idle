@@ -1,15 +1,18 @@
 //! The ability flash (spec 10 §3.6, `[PRES-046]`, issue #5): when a party unit starts a cast or uses an
-//! instant, its ability's icon pops in over the centre of its body, then fades.
+//! instant, its ability's icon shows over the centre of its body, then slides down as it fades.
 //!
 //! [`AbilityFlash`] is the model, with no drawing, built as [`super::floating`]'s is: at most one
 //! [`Flash`] per party unit, the one of its latest `CastStarted` or `AbilityUsed`, so a unit's next use
 //! replaces its icon at once. The icon is the ability's `AbilityDef.icon` from content.
 //!
-//! **How it shows.** A flash pops in at [`theme::FLASH_POP`] times its size and eases down to it over
-//! [`FLASH_POP_SECS`], like a crit's punch, at full strength. It then holds for [`FLASH_HOLD_SECS`]
-//! (counted from its start, so the pop is inside it) and fades over [`FLASH_FADE_SECS`]. A cast's icon
-//! pops in at `CastStarted` and holds while the cast runs; its `AbilityUsed` or `CastInterrupted` starts
-//! the hold-and-fade clock again, without a second pop. All in game time.
+//! **How it shows.** A flash appears at [`theme::ICON_FLASH`], solid and still, and holds for
+//! [`FLASH_HOLD_SECS`]. It then fades over [`FLASH_FADE_SECS`] while sliding [`theme::FLASH_SLIDE`] down
+//! the screen. A cast's icon appears at `CastStarted` and stays solid and still while the cast runs; its
+//! `AbilityUsed` or `CastInterrupted` starts the hold-and-fade clock. All in game time.
+//!
+//! **One node per hero.** Each party unit draws in its own node of the pool, by its place in the party
+//! ([`AbilityFlash::slot_of`]), for the whole fight, so a party-mate's flash coming or going never moves
+//! an icon to another node (which would hide it while the new node loads its picture: a blink).
 //!
 //! **Where.** The unit's `Chest` socket, its body's middle, read **every frame**, so the icon stays on a
 //! hero who moves during a cast. [`anchor_flash`] runs ahead of `scene::play_scene`, as
@@ -38,13 +41,11 @@ use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{Portrait, PortraitSource, empty_portrait, theme};
 
-/// How long the pop takes to ease down to the icon's size, in game time.
-pub const FLASH_POP_SECS: f32 = 0.15;
-/// How long a flash holds at full strength from its start (or a cast's end), the pop included.
-pub const FLASH_HOLD_SECS: f32 = 0.35;
-/// How long it then takes to fade. Hold and fade together are under the fastest gap between a hero's
-/// actions (about 1 s at the ATB's top speed); a quicker next use replaces it anyway.
-pub const FLASH_FADE_SECS: f32 = 0.45;
+/// How long a flash holds at full strength from its start (or a cast's end), in game time.
+pub const FLASH_HOLD_SECS: f32 = 1.05;
+/// How long it then takes to fade and slide down. Hold and fade together (2.4 s) are under the ~3 s a
+/// hero takes between actions at base ATB; a quicker next use replaces it (`[PRES-046]`).
+pub const FLASH_FADE_SECS: f32 = 1.35;
 
 /// One unit's icon.
 #[derive(Clone, Debug, PartialEq)]
@@ -57,8 +58,6 @@ pub struct Flash {
     pub casting: bool,
     /// The unit's `Chest`, in the port's yards, as of the last read.
     pub point: Option<[f32; 3]>,
-    /// Game time since it first had a point, for the pop.
-    pub age: f32,
     /// Game time since it started, or since its cast ended, for the hold and the fade.
     pub since_resolve: f32,
     /// Which flash this is, in the order they came, so a node knows when its unit has a new one.
@@ -68,19 +67,21 @@ pub struct Flash {
 impl Flash {
     /// How opaque it is: whole while casting and through the hold, then to nothing over the fade.
     pub fn alpha(&self) -> f32 {
-        if self.casting || self.since_resolve < FLASH_HOLD_SECS {
-            return 1.0;
-        }
-        let fade = (self.since_resolve - FLASH_HOLD_SECS) / FLASH_FADE_SECS;
-        1.0 - fade.clamp(0.0, 1.0)
+        1.0 - self.fade()
     }
 
-    /// Its size as a multiple of [`theme::ICON_FLASH`]: [`theme::FLASH_POP`] when it appears, easing out
-    /// (`1 - (1 - t)²`) to 1 over [`FLASH_POP_SECS`].
-    pub fn scale(&self) -> f32 {
-        let t = (self.age / FLASH_POP_SECS).clamp(0.0, 1.0);
-        let eased = 1.0 - (1.0 - t) * (1.0 - t);
-        theme::FLASH_POP + (1.0 - theme::FLASH_POP) * eased
+    /// How far down it has slid, in UI px: none while casting and through the hold, then down to
+    /// [`theme::FLASH_SLIDE`] over the fade.
+    pub fn drop_px(&self) -> f32 {
+        theme::FLASH_SLIDE * self.fade()
+    }
+
+    /// The fade's progress, 0 to 1 (linear): 0 while casting and through the hold.
+    fn fade(&self) -> f32 {
+        if self.casting || self.since_resolve < FLASH_HOLD_SECS {
+            return 0.0;
+        }
+        ((self.since_resolve - FLASH_HOLD_SECS) / FLASH_FADE_SECS).clamp(0.0, 1.0)
     }
 
     /// Faded out, with no cast holding it.
@@ -102,6 +103,15 @@ impl AbilityFlash {
     /// The flashes there are, in unit order.
     pub fn flashes(&self) -> impl Iterator<Item = &Flash> {
         self.flashes.values()
+    }
+
+    /// The pool node a unit draws in: its place in this fight's party, fixed for the fight. `None` for
+    /// a unit that is not the party's, or past [`FLASH_POOL`].
+    pub fn slot_of(&self, unit: u32) -> Option<usize> {
+        self.party
+            .iter()
+            .position(|&one| one == unit)
+            .filter(|&slot| slot < FLASH_POOL)
     }
 
     /// An event dispatch let out. `cut` is catch-up's last stage or a skip: it shows nothing and takes
@@ -174,7 +184,6 @@ impl AbilityFlash {
                 icon,
                 casting,
                 point: None,
-                age: 0.0,
                 since_resolve: 0.0,
                 serial: self.serial,
             },
@@ -205,11 +214,8 @@ impl AbilityFlash {
             0.0
         };
         self.flashes.retain(|_, flash| {
-            if flash.point.is_some() {
-                flash.age += dt;
-                if !flash.casting {
-                    flash.since_resolve += dt;
-                }
+            if flash.point.is_some() && !flash.casting {
+                flash.since_resolve += dt;
             }
             !flash.gone()
         });
@@ -224,8 +230,8 @@ impl AbilityFlash {
 /// Icons on screen at once: one per party unit, and a party is always 5 (spec 06).
 pub const FLASH_POOL: usize = 5;
 
-/// One node of the pool: it draws the `slot`-th flash in unit order, and `serial` is the flash it last
-/// showed (0 is none yet).
+/// One node of the pool: it draws the `slot`-th party unit's flash ([`AbilityFlash::slot_of`]), and
+/// `serial` is the flash it last showed (0 is none yet).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FlashSlot {
     pub slot: usize,
@@ -281,8 +287,8 @@ pub(crate) fn take_flash(
     flash.advance(time.delta_secs() * factor(session.speed()) as f32);
 }
 
-/// Each node centred on its flash's body through the engine's camera, at the pop's size and the fade's
-/// strength. A node waits hidden until its picture is ready, so it never shows a dark slot or the last
+/// Each node centred on its unit's body through the engine's camera, slid down and faded as far as the
+/// fade has got. A node waits hidden until its picture is ready, so it never shows a dark slot or the last
 /// flash's icon. With no window there is no viewport, so every node stays hidden, as floating text does.
 #[allow(clippy::type_complexity, reason = "a system's queries")]
 pub(crate) fn draw_flash(
@@ -300,7 +306,9 @@ pub(crate) fn draw_flash(
 ) {
     let camera = cameras.iter().find(|(camera, _)| camera.is_active);
     for (mut slot, mut portrait, mut layout, mut image, mut shown) in &mut nodes {
-        let one = flash.flashes().nth(slot.slot);
+        let one = flash
+            .flashes()
+            .find(|one| flash.slot_of(one.unit) == Some(slot.slot));
         let at = one.and_then(|one| {
             let point = Vec3::from_array(renderer.0.scene_point(one.point?));
             let (camera, transform) = camera?;
@@ -319,20 +327,15 @@ pub(crate) fn draw_flash(
             continue;
         }
         let scale = ui_scale.0.max(f32::EPSILON);
-        let size = theme::ICON_FLASH * one.scale();
-        // From the body's middle, so the pop grows out of it.
+        let size = theme::ICON_FLASH;
+        // Centred on the body's middle; screen y grows downward, so the fade's slide adds to it.
         let left = px(at.x / scale - size / 2.0);
-        let top = px(at.y / scale - size / 2.0);
-        let side = px(size);
+        let top = px(at.y / scale - size / 2.0 + one.drop_px());
         if layout.left != left {
             layout.left = left;
         }
         if layout.top != top {
             layout.top = top;
-        }
-        if layout.width != side {
-            layout.width = side;
-            layout.height = side;
         }
         let colour = image.color.with_alpha(one.alpha());
         if image.color != colour {
@@ -455,8 +458,11 @@ mod tests {
         let one = only(&flash);
         assert_eq!(one.icon, icon_of(STRIKE));
         assert!(!one.icon.is_empty());
-        flash.advance(1.0);
-        assert!(only(&flash).age.abs() < f32::EPSILON, "no point, no age");
+        flash.advance(FLASH_HOLD_SECS + FLASH_FADE_SECS + 1.0);
+        assert!(
+            only(&flash).since_resolve.abs() < f32::EPSILON,
+            "no point, no age"
+        );
         place(&mut flash);
         flash.advance(FLASH_HOLD_SECS * 0.9);
         assert!((only(&flash).alpha() - 1.0).abs() < f32::EPSILON);
@@ -467,28 +473,64 @@ mod tests {
         assert_eq!(flash.flashes().count(), 0, "gone after hold and fade");
     }
 
-    // [PRES-046] It pops in like a crit: `FLASH_POP` times its size at first, falling to its size over
-    // `FLASH_POP_SECS`, at full strength throughout.
+    // [PRES-046] Issue #5 round 3: no pop; it stays still through the hold, then slides down to
+    // `FLASH_SLIDE` while it fades. A cast's icon stays still and solid however long the cast runs.
     #[test]
-    fn it_pops_in_like_a_crit() {
+    fn it_slides_down_as_it_fades() {
         let mut flash = flashing(&[used(1, STRIKE)]);
         place(&mut flash);
-        assert!((only(&flash).scale() - theme::FLASH_POP).abs() < f32::EPSILON);
-        let mut last = only(&flash).scale();
         for _ in 0..10 {
-            flash.advance(FLASH_POP_SECS / 10.0);
-            let one = only(&flash);
-            assert!(one.scale() < last, "{} then {}", last, one.scale());
-            assert!((one.alpha() - 1.0).abs() < f32::EPSILON);
-            last = one.scale();
+            assert!(only(&flash).drop_px().abs() < f32::EPSILON);
+            assert!((only(&flash).alpha() - 1.0).abs() < f32::EPSILON);
+            flash.advance(FLASH_HOLD_SECS / 10.0 * 0.99);
         }
-        assert!((last - 1.0).abs() < 1e-4, "{last}");
-        flash.advance(0.05);
-        assert!((only(&flash).scale() - 1.0).abs() < f32::EPSILON);
+        flash.advance(FLASH_HOLD_SECS * 0.011);
+        let (mut drop, mut alpha) = (only(&flash).drop_px(), only(&flash).alpha());
+        for _ in 0..9 {
+            flash.advance(FLASH_FADE_SECS / 10.0);
+            let one = only(&flash);
+            assert!(one.drop_px() > drop, "{drop} then {}", one.drop_px());
+            assert!(one.alpha() < alpha, "{alpha} then {}", one.alpha());
+            (drop, alpha) = (one.drop_px(), one.alpha());
+        }
+        let one = flash.flashes.values_mut().next().expect("a flash");
+        one.since_resolve = FLASH_HOLD_SECS + FLASH_FADE_SECS;
+        assert!((one.drop_px() - theme::FLASH_SLIDE).abs() < 1e-4);
+        assert!(one.alpha().abs() < 1e-6);
+
+        let mut flash = flashing(&[cast(2, FIREBALL)]);
+        place(&mut flash);
+        for _ in 0..20 {
+            flash.advance(1.0);
+        }
+        let one = only(&flash);
+        assert!(one.drop_px().abs() < f32::EPSILON);
+        assert!((one.alpha() - 1.0).abs() < f32::EPSILON);
+    }
+
+    // [PRES-046] Issue #5 round 3: a party unit keeps its node for the fight, whoever else flashes, so a
+    // cast's icon never moves node (and blinks) when a party-mate acts.
+    #[test]
+    fn a_unit_keeps_its_slot() {
+        let mut flash = flashing(&[cast(2, FIREBALL)]);
+        place(&mut flash);
+        assert_eq!(flash.slot_of(2), Some(1));
+        flash.on_event(&used(1, STRIKE), db(), false);
+        place(&mut flash);
+        assert_eq!(flash.slot_of(1), Some(0));
+        assert_eq!(flash.slot_of(2), Some(1));
+        for _ in 0..30 {
+            flash.advance((FLASH_HOLD_SECS + FLASH_FADE_SECS) / 20.0);
+            assert_eq!(flash.slot_of(2), Some(1));
+        }
+        let units: Vec<u32> = flash.flashes().map(|one| one.unit).collect();
+        assert_eq!(units, vec![2], "unit 1's faded, unit 2's cast holds");
+        assert_eq!(flash.slot_of(2), Some(1));
+        assert_eq!(flash.slot_of(7), None, "an enemy has no node");
     }
 
     // [PRES-046] A cast's icon holds at full strength as long as the cast runs; its `AbilityUsed` starts
-    // the fade, without a second pop.
+    // the fade.
     #[test]
     fn a_cast_holds_until_it_resolves() {
         let mut flash = flashing(&[cast(1, FIREBALL)]);
@@ -503,7 +545,6 @@ mod tests {
         let one = only(&flash);
         assert_eq!(one.serial, serial, "the same flash, not a new one");
         assert!(!one.casting);
-        assert!((one.scale() - 1.0).abs() < f32::EPSILON, "no second pop");
         flash.advance(FLASH_HOLD_SECS * 0.5);
         assert!((only(&flash).alpha() - 1.0).abs() < f32::EPSILON, "holds");
         flash.advance(FLASH_HOLD_SECS * 0.5 + FLASH_FADE_SECS + 0.01);
@@ -522,18 +563,18 @@ mod tests {
         assert_eq!(flash.flashes().count(), 0);
     }
 
-    // [PRES-046] A unit's next use replaces its icon at once: one flash, the new one's, popping again.
+    // [PRES-046] A unit's next use replaces its icon at once: one flash, the new one's.
     #[test]
     fn the_next_use_replaces_the_last() {
         let mut flash = flashing(&[used(1, STRIKE)]);
         place(&mut flash);
-        flash.advance(FLASH_POP_SECS * 2.0);
+        flash.advance(FLASH_HOLD_SECS * 0.5);
         let first = only(&flash).serial;
         flash.on_event(&cast(1, FIREBALL), db(), false);
         let one = only(&flash);
         assert_eq!(one.icon, icon_of(FIREBALL));
         assert!(one.serial > first);
-        assert!((one.scale() - theme::FLASH_POP).abs() < f32::EPSILON);
+        assert!(one.since_resolve.abs() < f32::EPSILON, "a fresh clock");
         // Another unit's use is its own flash.
         flash.on_event(&used(2, STRIKE), db(), false);
         let units: Vec<u32> = flash.flashes().map(|one| one.unit).collect();
@@ -614,6 +655,8 @@ mod tests {
             latest: BTreeMap<u32, String>,
             newest: u64,
             made: u64,
+            /// Each flash seen so far and the node it first drew in.
+            slots: BTreeMap<u64, Option<usize>>,
             by_enemies: u64,
             cut_frames: u64,
             pools: Vec<usize>,
@@ -672,6 +715,14 @@ mod tests {
                 }
                 if one.serial > watch.newest {
                     watch.made += 1;
+                }
+                let slot = flash.slot_of(one.unit);
+                let first = *watch.slots.entry(one.serial).or_insert(slot);
+                if first != slot {
+                    watch.problems.push(format!(
+                        "flash {} moved from node {first:?} to {slot:?}",
+                        one.serial
+                    ));
                 }
             }
             watch.newest = flash

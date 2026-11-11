@@ -306,15 +306,17 @@ rewrites its words into the buffer it has (`[PRES-100]`). A skip or catch-up's l
 in-crate test plays a whole RFC run at 2× and checks each frame.
 
 **Ability flash** (`hud::flash`, `[PRES-046]`, issue #5): when a party unit starts a cast (`CastStarted`) or
-uses an instant (`AbilityUsed`), its ability's icon (`AbilityDef.icon`) pops in over the centre of its body,
-its `Chest` socket. It appears at 1.6× its 36 px and eases down to its size over 0.15 s, like a crit's punch,
-holds to 0.35 s and fades over 0.45 s, all game time; a cast's icon holds while the cast runs and fades from its
-`AbilityUsed` or `CastInterrupted`. A unit has one at most: its next use replaces it. Enemies show none; basic
+uses an instant (`AbilityUsed`), its ability's icon (`AbilityDef.icon`, 36 px) shows over the centre of its
+body, its `Chest` socket. It holds solid and still for 1.05 s, then fades over 1.35 s while sliding 24 px down
+(`theme::FLASH_SLIDE`), all game time; a cast's icon stays solid and still while the cast runs and fades from its
+`AbilityUsed` or `CastInterrupted`. No pop (issue #5 round 3). A unit has one at most: its next use replaces it. Enemies show none; basic
 attacks do. The chest is read every frame ahead of `play_scene` (`anchor_flash`), so the icon stays on a hero
 who moves. The nodes are a pool of 5 (`ui::empty_portrait`, which asks the renderer for nothing until it has a
-picture), made with the run; a node gets a new icon through `Portrait::set_source` and stays hidden until that
+picture), made with the run; each party unit has its own node for the fight, by its place in the party
+(`AbilityFlash::slot_of`), so its icon never moves between nodes (which blinked a cast's icon when a party-mate
+acted). A node gets a new icon through `Portrait::set_source` and stays hidden until that
 picture is ready. A skip or catch-up's last stage shows none and takes down what is up. The in-crate test plays
-a whole RFC run at 2× and checks each frame that every flash is a party unit's latest use.
+a whole RFC run at 2× and checks each frame that every flash is a party unit's latest use and keeps its node.
 
 The bar at the top right has 1x, 2x and 4x, the speed in force picked out, *Skip fight*, and *Abandon*, which asks
 first and then sends `AbandonRun` (`[RUN-019]`). The run goes on while it asks.
