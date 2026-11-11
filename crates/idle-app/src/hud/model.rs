@@ -343,7 +343,7 @@ mod tests {
 
     use idle_content::run::{HeldWeapons, Row};
     use idle_sim::events::UnitSpawn;
-    use idle_sim::snapshot::{AuraView, CastView};
+    use idle_sim::snapshot::{AuraView, CastView, XpView};
     use idle_sim::state::Tick;
 
     use super::*;
@@ -381,6 +381,7 @@ mod tests {
             status: UnitStatus::Active,
             atb: 0,
             cast: None,
+            xp: None,
             auras: Vec::new(),
         }
     }
@@ -455,6 +456,7 @@ mod tests {
             resource_now: 640,
             resource_max: 1000,
             dead,
+            xp: XpView { xp: 30, next: 120 },
         };
         let frames = walk_frames(&[member(0, 210, false), member(3, 0, true)], 77);
         assert!(frames.walk);

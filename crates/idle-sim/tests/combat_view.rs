@@ -411,3 +411,83 @@ fn a_mid_fight_snapshot_changes_nothing() {
     assert_eq!(game.snapshot(), first);
     assert!(first.combat.expect("in a fight").units.len() >= 6);
 }
+
+// [PRES-040] party units carry their hero's XP from the run, enemies none, and the walk's vitals
+// agree with the fight for the same slot. Checked in the second fight, after the first's XP.
+#[test]
+fn party_units_carry_their_xp() {
+    let content = content();
+    let progression = content.tuning().progression.clone();
+    let mut game = Game::new(content, 7);
+    game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    let party = HarnessParty {
+        faction: Faction::Horde,
+        level: 12,
+        specs: Vec::new(),
+        gear: "starter".into(),
+    };
+    let rfc = DungeonId::new(DUNGEONS[0]).unwrap();
+    start_run(&mut game, &rfc, &party, None).unwrap();
+    let mut fights = 0;
+    let mut in_fight = false;
+    let mut checked = 0;
+    let mut gained = false;
+    for _ in 0..200_000 {
+        game.tick();
+        let snap = game.snapshot();
+        let now = snap.combat.is_some();
+        if now && !in_fight {
+            fights += 1;
+        }
+        in_fight = now;
+        let (Some(combat), Some(run)) = (snap.combat.as_ref(), snap.run.as_ref()) else {
+            continue;
+        };
+        if fights < 2 {
+            continue;
+        }
+        // Each slot's hero, (level, xp): a guild hero from the roster, a random from `randoms`.
+        let mut randoms = run.randoms.iter();
+        let members: Vec<(u8, u64)> = run
+            .party
+            .iter()
+            .map(|m| match m.hero {
+                Some(id) => snap
+                    .roster
+                    .iter()
+                    .find(|h| h.id == id)
+                    .map(|h| (h.level, h.xp))
+                    .expect("a guild hero is on the roster"),
+                None => randoms.next().map(|h| (h.level, h.xp)).expect("a random"),
+            })
+            .collect();
+        let mut party_units = 0;
+        for u in &combat.units {
+            if u.spawn.team != idle_sim::state::Team::Party {
+                assert_eq!(u.xp, None, "enemy {:?}", u.spawn.unit);
+                continue;
+            }
+            party_units += 1;
+            let slot = usize::from(u.spawn.index);
+            let (level, hero_xp) = members[slot];
+            let xp = u.xp.expect("a party unit has XP");
+            let next = if level >= progression.level_cap {
+                0
+            } else {
+                u64::from(progression.xp_to_next[usize::from(level - 1)])
+            };
+            assert_eq!(xp.next, next);
+            assert_eq!(xp.xp, if next == 0 { 0 } else { hero_xp });
+            gained |= hero_xp > 0;
+            let vitals = run.vitals.iter().find(|v| usize::from(v.slot) == slot);
+            assert_eq!(vitals.map(|v| v.xp), Some(xp), "slot {slot}");
+        }
+        assert_eq!(party_units, members.len());
+        checked += 1;
+        if checked > 50 {
+            break;
+        }
+    }
+    assert!(checked > 0, "never reached a second fight");
+    assert!(gained, "the first fight gave XP");
+}

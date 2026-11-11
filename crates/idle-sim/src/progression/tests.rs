@@ -217,3 +217,13 @@ fn kill_xp_saturates_on_huge_tuning() {
     let xp = kill_xp(&t, 60, kill(60, Boss, u32::MAX, u32::MAX), u32::MAX);
     assert!(xp > 0);
 }
+
+// [PROG-002] a capped hero needs nothing: no XP bar to fill.
+#[test]
+fn xp_next_is_zero_at_the_cap() {
+    let t = tuning();
+    assert_eq!(super::xp_next(&t, t.level_cap), 0);
+    assert_eq!(super::xp_next(&t, t.level_cap + 1), 0);
+    assert_eq!(super::xp_next(&t, 13), u64::from(t.xp_to_next[12]));
+    assert_eq!(super::xp_next(&t, 1), u64::from(t.xp_to_next[0]));
+}

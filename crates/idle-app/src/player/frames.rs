@@ -110,6 +110,7 @@ impl Frames {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use idle_sim::snapshot::XpView;
 
     fn view(started: u64) -> Option<CombatView> {
         Some(CombatView {
@@ -171,6 +172,7 @@ mod tests {
             resource_now: 0,
             resource_max: 0,
             dead: false,
+            xp: XpView { xp: 0, next: 100 },
         }])
     }
 

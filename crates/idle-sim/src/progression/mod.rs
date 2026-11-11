@@ -111,6 +111,17 @@ pub(crate) struct Gained {
     pub tiers: Vec<u8>,
 }
 
+/// The XP a hero at `level` needs to reach the next one: `xp_to_next[level - 1]`, 0 at or past
+/// `level_cap` or past the table (`[PROG-002]`: a capped hero gains none).
+pub(crate) fn xp_next(t: &ProgressionTuning, level: u8) -> u64 {
+    if level >= t.level_cap {
+        return 0;
+    }
+    t.xp_to_next
+        .get(usize::from(level.saturating_sub(1)))
+        .map_or(0, |&need| u64::from(need))
+}
+
 /// Adds `amount` XP to `m` (spec 08 §3.2): each `xp_to_next[level - 1]`
 /// reached raises the level and carries the rest; a level in
 /// `talent_tiers` queues that tier. XP at or reaching `level_cap` is

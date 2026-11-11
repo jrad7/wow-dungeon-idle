@@ -170,18 +170,21 @@ run, guild, progression, loot, policy, offline, save).
   `bank_warn_count`; the bank has no cap) or `NothingToRun`. A key is presentation's own stop.
 - `snapshot` — `Snapshot` and its views (`[SIM-054]`); `combat: CombatView
   { pack, started, atb_full, units: [CombatUnitView { spawn, status, atb, cast,
-  auras }] }` is the fight in progress, `None` once `CombatEnded` has gone out
+  xp, auras }] }` is the fight in progress, `None` once `CombatEnded` has gone out
   (task 4.0.2; `tests/combat_view.rs` folds the log against it at every tick);
   `run.party` is `RunStarted`'s party, for a save loaded mid-run, and a spawn's
   `name` and `visual` (`UnitVisual`, `CharacterLook` in `events`) are the sim's
   form of the port's `CharacterVisual`, which `idle-app` copies across (task
   4.0.4, ADR-0047; `tests/party_view.rs`); `run.vitals: [MemberVitalsView { slot,
-  name, level, class, hp, hp_max, resource, resource_now, resource_max, dead }]`
+  name, level, class, hp, hp_max, resource, resource_now, resource_max, dead, xp }]`
   is each member as the next fight would start it (`combat::setup::between_fights`,
   an ended fight's units until the rewards step stores them), for the walk's
   party frames, and `Game::party_vitals` builds it alone for a reader that keeps
   one per tick (task 5.4.1; `tests/party_vitals.rs` holds it to every
-  `CombatStarted`);
+  `CombatStarted`); `xp: XpView { xp, next }` is a party hero's XP into its
+  level over what the level needs (0 at the cap), `None` on an enemy unit, for
+  the party frames' XP bar (issue #3; `tests/combat_view.rs`
+  `party_units_carry_their_xp`);
   `progress:
   ProgressView { cleared: [ClearView], modifiers }` lists the clears and
   every modifier `StartRun` accepts (task 1.5.7); whose run-end

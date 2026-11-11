@@ -25,7 +25,7 @@ use crate::combat::unit::{AuraInstance, Combat, Unit, UnitState};
 use crate::events::{PartyMemberView, UnitSpawn};
 use crate::state::{
     Appearance, Choice, GameState, GuildTotals, Hero, HeroId, HeroStats, ItemInstance,
-    ItemInstanceId, Origin, Phase, RunId, RunPhase, RunRecord, Settings, Tick, UnitId,
+    ItemInstanceId, Origin, Phase, RunId, RunPhase, RunRecord, Settings, Team, Tick, UnitId,
 };
 use crate::stats::{self, StatAdds, StatBlock};
 
@@ -307,6 +307,28 @@ pub struct MemberVitalsView {
     pub resource_max: u32,
     /// Carried dead into the next fight (a `NoResurrect` hero, spec 06 §3.8).
     pub dead: bool,
+    /// The hero's XP into its level (spec 08 §3.2), for the walk's XP bar.
+    pub xp: XpView,
+}
+
+/// A hero's XP into its current level over what that level needs (spec 08 §3.2), for a party
+/// frame's XP bar (spec 10 §3.6). XP only changes in the rewards step after a fight and at the
+/// clear chest, so the value a fight starts with holds for the whole fight. `next` is 0 at the
+/// level cap, where `xp` is 0 too (`[PROG-002]`).
+#[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct XpView {
+    pub xp: u64,
+    pub next: u64,
+}
+
+impl XpView {
+    fn of(content: &ContentDb, hero: &Hero) -> Self {
+        let next = crate::progression::xp_next(&content.tuning().progression, hero.level);
+        Self {
+            xp: if next == 0 { 0 } else { hero.xp },
+            next,
+        }
+    }
 }
 
 /// The fight in progress (spec 03 §7.1, spec 10 §3.6), what a save loaded
@@ -335,6 +357,10 @@ pub struct CombatUnitView {
     /// No event carries the bar's value (only `AtbFilled`); 0 while casting.
     pub atb: u32,
     pub cast: Option<CastView>,
+    /// A party unit's hero XP, read from the run (`None` for an enemy, or a bare test fight with
+    /// no run). XP moves only in the rewards step, so this holds for the whole fight.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub xp: Option<XpView>,
     /// In application order. Permanent auras (talents, traits, items) are in
     /// no event (`[ABIL-023]`) and so not here: a frame shows what the log
     /// announces.
@@ -531,7 +557,8 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
     });
     let combat = fight_on(state).map(|c| {
         let party = run.as_ref().map_or(&[][..], |r| &r.party);
-        combat_view(content, c, party)
+        let members = state.run.as_ref().map_or(&[][..], |r| &r.party[..]);
+        combat_view(content, c, party, members)
     });
     Snapshot {
         tick: state.tick,
@@ -684,7 +711,8 @@ pub(crate) fn current_combat(content: &ContentDb, state: &GameState) -> Option<C
         .as_ref()
         .map(|r| crate::run::party_views(content, r))
         .unwrap_or_default();
-    Some(combat_view(content, combat, &party))
+    let members = state.run.as_ref().map_or(&[][..], |r| &r.party[..]);
+    Some(combat_view(content, combat, &party, members))
 }
 
 /// [`RunView::vitals`] alone, for a reader that wants it every tick of the walk (`[PRES-040]`).
@@ -735,12 +763,19 @@ fn party_vitals(content: &ContentDb, run: &crate::state::Run, now: Tick) -> Vec<
                 resource_now: unit.resource,
                 resource_max: unit.stats.resource_max,
                 dead: unit.state == UnitState::Dead,
+                xp: XpView::of(content, &m.hero),
             })
         })
         .collect()
 }
 
-fn combat_view(content: &ContentDb, combat: &Combat, party: &[PartyMemberView]) -> CombatView {
+/// `party` names and dresses the party's units; `members` (the run's, in slot order) gives their XP.
+fn combat_view(
+    content: &ContentDb,
+    combat: &Combat,
+    party: &[PartyMemberView],
+    members: &[crate::state::PartyMember],
+) -> CombatView {
     CombatView {
         pack: combat.pack.map(|p| content.table().id_of(p).to_owned()),
         started: combat.started,
@@ -748,12 +783,17 @@ fn combat_view(content: &ContentDb, combat: &Combat, party: &[PartyMemberView]) 
         units: combat
             .units
             .iter()
-            .map(|u| combat_unit_view(content, u, party))
+            .map(|u| combat_unit_view(content, u, party, members))
             .collect(),
     }
 }
 
-fn combat_unit_view(content: &ContentDb, u: &Unit, party: &[PartyMemberView]) -> CombatUnitView {
+fn combat_unit_view(
+    content: &ContentDb,
+    u: &Unit,
+    party: &[PartyMemberView],
+    members: &[crate::state::PartyMember],
+) -> CombatUnitView {
     let status = match u.state {
         UnitState::Dead => UnitStatus::Dead,
         UnitState::Fled => UnitStatus::Fled,
@@ -773,15 +813,21 @@ fn combat_unit_view(content: &ContentDb, u: &Unit, party: &[PartyMemberView]) ->
         }
         _ => None,
     };
+    let spawn = setup::spawn(content, u, |slot| {
+        party
+            .get(usize::from(slot))
+            .map(|m| (m.name.as_str(), &m.look))
+    });
+    let xp = (spawn.team == Team::Party)
+        .then(|| members.get(usize::from(spawn.index)))
+        .flatten()
+        .map(|m| XpView::of(content, &m.hero));
     CombatUnitView {
-        spawn: setup::spawn(content, u, |slot| {
-            party
-                .get(usize::from(slot))
-                .map(|m| (m.name.as_str(), &m.look))
-        }),
+        spawn,
         status,
         atb: u.atb,
         cast,
+        xp,
         auras: u
             .auras
             .iter()

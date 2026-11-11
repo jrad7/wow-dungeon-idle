@@ -1988,6 +1988,7 @@ mod tests {
             status,
             atb: 0,
             cast: None,
+            xp: None,
             auras: Vec::new(),
         };
         let mut views: Vec<_> = cast.iter().map(|s| view(s, UnitStatus::Active)).collect();
@@ -2384,6 +2385,7 @@ mod tests {
                     targets: Vec::new(),
                     ends_at: Tick(9),
                 }),
+                xp: None,
                 auras: Vec::new(),
             })
             .collect();
@@ -2860,6 +2862,7 @@ mod tests {
                 status: UnitStatus::Active,
                 atb: 0,
                 cast: None,
+                xp: None,
             })
             .collect();
         let mark = f.mark();
