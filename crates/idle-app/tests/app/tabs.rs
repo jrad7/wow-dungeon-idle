@@ -2,7 +2,7 @@
 //! spec 08 §3.6, §3.8, spec 07 §3.7, §3.9, ADR-0024).
 //!
 //! The bank's filters narrow the list, Equip puts an item on the picked hero, Sell and Destroy ask
-//! first and send nothing on a No, and an item content no longer has reads "Unknown item" (spec 11
+//! first and send nothing on a No, *Sell all* sells one quality but its upgrades, and an item content no longer has reads "Unknown item" (spec 11
 //! §3.6). Candidates answers the queue oldest first by the cards' own buttons, and a `ChoiceWithdrawn`
 //! drops them. History lists the run.
 //!
@@ -24,6 +24,7 @@ use idle_app::screens::{CommandFailures, Intent};
 use idle_app::ui::{Disabled, ModalAnswer};
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
+use idle_content::progression::Quality;
 use idle_sim::state::{HeroId, Speed};
 use idle_sim::{Command, Game, Phase};
 
@@ -356,6 +357,127 @@ fn bank_filters_equip_sell_and_destroy() {
     assert!(!after.inventory.items.iter().any(|i| i.id == item.id));
     assert_eq!(after.guild.expect("a guild").gold_copper, gold);
     assert!(refused(&app).is_empty(), "{:?}", refused(&app));
+}
+
+// [PRES-050] [PRES-111] spec 08 §3.8, spec 10 §3.7: the *Sell all* row has a button per quality,
+// counting what it would sell and off when that is nothing; a press asks, No keeps everything, and Yes
+// sells every item of that quality that upgrades nobody, whatever the filters show, and nothing else.
+#[test]
+fn bank_sells_all_of_one_quality() {
+    let mut game = after_a_clear();
+    // Something more in the bank: the created hero's worn item.
+    let worn = game.snapshot().roster[0].equipment[0].clone();
+    game.apply(Command::Unequip {
+        hero: HeroId(1),
+        slot: worn.slot,
+    })
+    .expect("unequip");
+    let mut app = hub(game);
+    open_tab(&mut app, HubTab::Bank);
+
+    let for_sale = |app: &App, quality: Quality| -> Vec<idle_sim::state::ItemInstanceId> {
+        snapshot(app)
+            .inventory
+            .items
+            .iter()
+            .filter(|i| i.quality == Some(quality) && i.upgrades.is_empty() && !i.quarantined)
+            .map(|i| i.id)
+            .collect()
+    };
+    let row = bank_buttons(&mut app, |b| matches!(b, BankButton::SellAll(_)));
+    let mut qualities: Vec<Quality> = row
+        .iter()
+        .map(|(_, b, _)| match b {
+            BankButton::SellAll(q) => *q,
+            _ => unreachable!(),
+        })
+        .collect();
+    qualities.sort();
+    assert_eq!(
+        qualities,
+        [
+            Quality::Poor,
+            Quality::Common,
+            Quality::Uncommon,
+            Quality::Rare,
+            Quality::Epic
+        ],
+        "a button per quality"
+    );
+    for (button, which, off) in &row {
+        let BankButton::SellAll(quality) = which else {
+            unreachable!()
+        };
+        let n = for_sale(&app, *quality).len();
+        assert_eq!(
+            *off,
+            n == 0,
+            "{quality:?} is off only when it sells nothing"
+        );
+        assert!(
+            label(&mut app, *button).ends_with(&format!("({n})")),
+            "{quality:?} counts {n}"
+        );
+    }
+    assert!(
+        row.iter().any(|(_, _, off)| *off),
+        "some quality has nothing to sell"
+    );
+
+    let quality = *qualities
+        .iter()
+        .find(|q| !for_sale(&app, **q).is_empty())
+        .expect("the clear leaves a sellable item");
+    let sold = for_sale(&app, quality);
+    let before = snapshot(&app).inventory.items.clone();
+    let kept: Vec<_> = before
+        .iter()
+        .filter(|i| !sold.contains(&i.id))
+        .map(|i| i.id)
+        .collect();
+    let value: u64 = before
+        .iter()
+        .filter(|i| sold.contains(&i.id))
+        .map(|i| u64::from(i.sell_price_copper) * u64::from(i.count))
+        .sum();
+    let gold = snapshot(&app).guild.expect("a guild").gold_copper;
+
+    // A filter that hides the items does not change the sale.
+    let class = bank_buttons(&mut app, |b| matches!(b, BankButton::Class(Some(_))));
+    click(&mut app, class[0].0);
+
+    let press = |app: &mut App| {
+        let button = bank_buttons(app, |b| *b == BankButton::SellAll(quality));
+        click(app, button[0].0);
+    };
+    press(&mut app);
+    let no = modal_answer(&mut app, false);
+    click(&mut app, no);
+    assert_eq!(
+        snapshot(&app).inventory.items.len(),
+        before.len(),
+        "No keeps everything"
+    );
+
+    press(&mut app);
+    assert!(
+        texts(&mut app)
+            .iter()
+            .any(|t| t.starts_with(&format!("Sell {} {quality:?} item", sold.len()))),
+        "the modal names the quality"
+    );
+    let yes = modal_answer(&mut app, true);
+    click(&mut app, yes);
+    let after = snapshot(&app);
+    let left: Vec<_> = after.inventory.items.iter().map(|i| i.id).collect();
+    assert_eq!(
+        left, kept,
+        "that quality's non-upgrades are gone, the rest stays"
+    );
+    assert_eq!(after.guild.expect("a guild").gold_copper, gold + value);
+    assert!(refused(&app).is_empty(), "{:?}", refused(&app));
+    let button = bank_buttons(&mut app, |b| *b == BankButton::SellAll(quality));
+    assert!(button[0].2, "nothing of that quality is left to sell");
 }
 
 // [SAVE-050] [PRES-050] spec 11 §3.6: an item the content no longer has stays in the bank, reads

@@ -140,14 +140,23 @@ pub fn wearable_by(item: &ItemView, hero: HeroId) -> bool {
     !item.quarantined && item.contributions.iter().any(|c| c.hero == hero)
 }
 
-/// What *Sell all Poor and Common* sells: one `SellItem` each (spec 08 §3.8), never an unknown item or
-/// one that is an upgrade for someone.
-pub fn bulk_sale(inventory: &InventoryView) -> Vec<ItemInstanceId> {
+/// The qualities the bank's *Sell all* row offers, in `Quality` order.
+pub const SALE_QUALITIES: [Quality; 5] = [
+    Quality::Poor,
+    Quality::Common,
+    Quality::Uncommon,
+    Quality::Rare,
+    Quality::Epic,
+];
+
+/// What *Sell all* of one quality sells: one `SellItem` each (spec 08 §3.8), the whole bank whatever
+/// the filters show, never an unknown item or one that is an upgrade for someone.
+pub fn bulk_sale(inventory: &InventoryView, quality: Quality) -> Vec<ItemInstanceId> {
     inventory
         .items
         .iter()
         .filter(|i| !i.quarantined && i.upgrades.is_empty())
-        .filter(|i| matches!(i.quality, Some(Quality::Poor | Quality::Common)))
+        .filter(|i| i.quality == Some(quality))
         .map(|i| i.id)
         .collect()
 }
@@ -217,7 +226,9 @@ mod tests {
         assert!(item_line(&gone).contains("sells for nothing"));
         assert!(!fits_class(&db, &gone, "class:warrior"));
         let inventory = InventoryView { items: vec![gone] };
-        assert!(bulk_sale(&inventory).is_empty());
+        for quality in SALE_QUALITIES {
+            assert!(bulk_sale(&inventory, quality).is_empty());
+        }
     }
 
     // spec 10 §3.7: the filters by slot and by class, from content's proficiencies.
@@ -288,9 +299,9 @@ mod tests {
         assert_eq!(upgrade_line(&it, &snapshot, Some(b)), None);
     }
 
-    // spec 08 §3.8: the bulk sale takes Poor and Common items that upgrade nobody.
+    // [PRES-050] spec 08 §3.8: a bulk sale takes one quality, never an upgrade or an unknown item.
     #[test]
-    fn the_bulk_sale_keeps_upgrades_and_better_items() {
+    fn the_bulk_sale_takes_one_quality_and_keeps_upgrades() {
         let poor = ItemView {
             quality: Some(Quality::Poor),
             count: 3,
@@ -301,19 +312,40 @@ mod tests {
             quality: Some(Quality::Uncommon),
             ..item(3)
         };
-        let wanted = ItemView {
+        let epic = ItemView {
+            quality: Some(Quality::Epic),
+            count: 2,
+            sell_price_copper: 1000,
+            ..item(4)
+        };
+        let wanted_epic = ItemView {
+            quality: Some(Quality::Epic),
             upgrades: vec![UpgradeView {
                 hero: HeroId(1),
                 delta: 1,
             }],
-            ..item(4)
+            ..item(5)
+        };
+        let gone = ItemView {
+            quality: Some(Quality::Epic),
+            quarantined: true,
+            ..item(6)
         };
         let inventory = InventoryView {
-            items: vec![poor, common, green, wanted],
+            items: vec![poor, common, green, epic, wanted_epic, gone],
         };
-        let sale = bulk_sale(&inventory);
-        assert_eq!(sale, [ItemInstanceId(1), ItemInstanceId(2)]);
-        assert_eq!(bulk_value(&inventory, &sale), 25 * 3 + 25);
+        let epics = bulk_sale(&inventory, Quality::Epic);
+        assert_eq!(epics, [ItemInstanceId(4)]);
+        assert_eq!(bulk_value(&inventory, &epics), 1000 * 2);
+        let poor = bulk_sale(&inventory, Quality::Poor);
+        assert_eq!(poor, [ItemInstanceId(1)]);
+        assert_eq!(bulk_value(&inventory, &poor), 25 * 3);
+        assert_eq!(bulk_sale(&inventory, Quality::Common), [ItemInstanceId(2)]);
+        assert_eq!(
+            bulk_sale(&inventory, Quality::Uncommon),
+            [ItemInstanceId(3)]
+        );
+        assert!(bulk_sale(&inventory, Quality::Rare).is_empty());
     }
 
     // spec 08 §3.8: the bank warns above `bank_warn_count`, and has no cap.

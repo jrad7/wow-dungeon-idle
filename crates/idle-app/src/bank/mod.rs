@@ -1,7 +1,7 @@
 //! The guild bank, a hub tab (spec 10 §3.7, spec 08 §3.6, §3.8): the gold, filters by slot and class,
 //! whose upgrades are marked, then a row per item with its quality colour and words, its upgrade
 //! marker, and Equip (for the picked hero), Sell and Destroy. Selling and destroying ask first, and so
-//! does *Sell all Poor and Common*, which sends one `SellItem` per item. Over `bank_warn_count` it warns.
+//! does *Sell all* by quality, which sends one `SellItem` per item and keeps upgrades. Over `bank_warn_count` it warns.
 //!
 //! Built from the snapshot alone (`[PRES-050]`) and rebuilt when it is or a filter moves, as the hall is.
 //! A refusal is a toast (`[PRES-111]`).
@@ -29,8 +29,8 @@ use crate::ui::{
     theme, wrap_row,
 };
 use model::{
-    Filters, bulk_sale, bulk_value, classes, crowded, item_line, item_name, shown, slot_kinds,
-    upgrade_line, wearable_by,
+    Filters, SALE_QUALITIES, bulk_sale, bulk_value, classes, crowded, item_line, item_name, shown,
+    slot_kinds, upgrade_line, wearable_by,
 };
 
 /// What a button in the bank does.
@@ -45,7 +45,8 @@ pub enum BankButton {
     Equip(ItemInstanceId),
     Sell(ItemInstanceId),
     Destroy(ItemInstanceId),
-    SellAll,
+    /// Every item of this quality that upgrades nobody, whatever the filters show.
+    SellAll(Quality),
 }
 
 /// The filters, kept between visits to the tab and forgotten with the game.
@@ -167,17 +168,22 @@ fn read_bank(
                         );
                         state.asked = Some((id, Ask::Destroy(*item)));
                     }
-                    BankButton::SellAll => {
+                    BankButton::SellAll(quality) => {
                         let view = session.view();
-                        let items = bulk_sale(&view.inventory);
+                        let items = bulk_sale(&view.inventory, *quality);
                         let value = bulk_value(&view.inventory, &items);
                         let id = ask(
                             &mut commands,
                             &fonts,
                             ModalSpec {
-                                title: format!("Sell {} Poor and Common items?", items.len()),
+                                title: format!(
+                                    "Sell {} {} {}?",
+                                    items.len(),
+                                    theme::quality_label(*quality),
+                                    if items.len() == 1 { "item" } else { "items" }
+                                ),
                                 body: format!(
-                                    "The guild gets {}. Upgrades are kept.",
+                                    "The guild gets {}. Upgrades are kept, whatever the filters show.",
                                     money(value)
                                 ),
                                 confirm: "Sell them".to_owned(),
@@ -462,18 +468,20 @@ fn spawn_bank(
             &mut built,
         );
     }
-    let sale = bulk_sale(inventory);
-    let actions = filter_row(commands, root, fonts, "");
-    bank_button(
-        commands,
-        actions,
-        fonts,
-        format!("Sell all Poor and Common ({})", sale.len()),
-        BankButton::SellAll,
-        false,
-        !sale.is_empty(),
-        &mut built,
-    );
+    let actions = filter_row(commands, root, fonts, "Sell all");
+    for quality in SALE_QUALITIES {
+        let sale = bulk_sale(inventory, quality);
+        bank_button(
+            commands,
+            actions,
+            fonts,
+            format!("{} ({})", theme::quality_label(quality), sale.len()),
+            BankButton::SellAll(quality),
+            false,
+            !sale.is_empty(),
+            &mut built,
+        );
+    }
 
     let holder = commands
         .spawn((
