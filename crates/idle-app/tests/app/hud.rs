@@ -686,7 +686,14 @@ const EPSILON: f32 = 1.0;
 
 /// Each way the HUD breaks `[PRES-047]`'s layout rule now: a part off the screen, or two parts on each
 /// other. Hands back the problems and how many frames it measured.
-fn hud_layout_problems(app: &mut App, width: u32, height: u32) -> (Vec<String>, usize) {
+/// `allowed` lists pairs of named parts that may overlap; each still has to start above the other's
+/// top, as the party buff row reaching down into the ticker panel's top edge does (issue #13).
+fn hud_layout_problems(
+    app: &mut App,
+    width: u32,
+    height: u32,
+    allowed: &[(&str, &str)],
+) -> (Vec<String>, usize) {
     let screen = Vec2::new(width as f32, height as f32);
     let world = app.world_mut();
     let named = |world: &mut World| -> Vec<(String, Entity)> {
@@ -747,7 +754,19 @@ fn hud_layout_problems(app: &mut App, width: u32, height: u32) -> (Vec<String>, 
                 || b_max.x <= a_min.x + EPSILON
                 || a_max.y <= b_min.y + EPSILON
                 || b_max.y <= a_min.y + EPSILON;
-            if !apart {
+            let pair = |x: &str, y: &str| a == x && b == y || a == y && b == x;
+            let over_the_top = |upper: &str| {
+                let (top, under) = if a == upper {
+                    (a_min.y, b_min.y)
+                } else {
+                    (b_min.y, a_min.y)
+                };
+                top < under
+            };
+            let excused = allowed
+                .iter()
+                .any(|(upper, lower)| pair(upper, lower) && over_the_top(upper));
+            if !apart && !excused {
                 problems.push(format!(
                     "{a} ({a_min} to {a_max}) and {b} ({b_min} to {b_max}) overlap"
                 ));
@@ -757,15 +776,19 @@ fn hud_layout_problems(app: &mut App, width: u32, height: u32) -> (Vec<String>, 
     (problems, frames)
 }
 
-// [PRES-047] [PRES-061] Into the first fight of the seeded Ragefire Chasm run, at the small window and
-// the largest UI scale and at the large window and the smallest, every frame, aura icon, the ticker
-// panel and the run controls are on the screen, and no two of the frames, the panel and the controls
-// overlap. Measured through the fight's first seconds, as auras come and go.
+// [PRES-047] [PRES-061] [PRES-117] Into the first fight of the seeded Ragefire Chasm run, at the small
+// window and the largest UI scale and at the large window and the smallest, every frame, aura icon, the
+// ticker panel and the run controls are on the screen, and no two of the frames, the party buff row, the
+// panel and the controls overlap, except the row over the panel's top edge at the small window. Measured through the fight's first seconds, as auras come and go.
 #[test]
 fn the_hud_fits_and_nothing_overlaps() {
-    for (width, height, scale) in [
-        (1280, 720, theme::UI_SCALE_MAX),
-        (2560, 1440, theme::UI_SCALE_MIN),
+    // At the small window and the largest scale the party buff row reaches into the ticker panel's top
+    // edge and is drawn over it; the owner allowed that one overlap (answer C on issue #13). The row
+    // must still start above the panel.
+    let row_over_panel: &[(&str, &str)] = &[("the party buff row", "the ticker panel")];
+    for (width, height, scale, allowed) in [
+        (1280, 720, theme::UI_SCALE_MAX, row_over_panel),
+        (2560, 1440, theme::UI_SCALE_MIN, &[]),
     ] {
         let mut app = on_a_window(width, height, scale);
         let mut issued = Issued::default();
@@ -790,7 +813,7 @@ fn the_hud_fits_and_nothing_overlaps() {
             if !fight {
                 break;
             }
-            let (problems, frames) = hud_layout_problems(&mut app, width, height);
+            let (problems, frames) = hud_layout_problems(&mut app, width, height, allowed);
             assert!(
                 problems.is_empty(),
                 "{width}x{height} at {scale}:\n{}",
@@ -807,7 +830,8 @@ fn the_hud_fits_and_nothing_overlaps() {
 
 // [PRES-117] [PRES-047] issue #13 In the seeded Ragefire Chasm run's first fight, the party's shared
 // untimed buffs (the priest's Power Word: Fortitude) show once, in the party buff row under the party
-// frames: one row icon per row aura, none of them on a party frame, the row under the last party frame.
+// frames: one row icon per row aura, none of them on a party frame, the row under the last party frame
+// and drawn over the ticker panel.
 #[test]
 fn party_buffs_show_once_under_the_party_frames() {
     let mut app = app();
@@ -883,6 +907,20 @@ fn party_buffs_show_once_under_the_party_frames() {
         row_min.y >= bottom - EPSILON,
         "the row's top {} is under the last party frame's bottom {bottom}",
         row_min.y
+    );
+    // Drawn over the ticker panel, where a small window brings the two together (answer C on #13).
+    let stack = |world: &mut World, entity: Entity| {
+        world
+            .get::<ComputedNode>(entity)
+            .expect("laid out")
+            .stack_index()
+    };
+    let mut panels = world.query_filtered::<Entity, With<TickerPanel>>();
+    let panel = panels.single(world).expect("one ticker panel");
+    let (row_stack, panel_stack) = (stack(world, row_node), stack(world, panel));
+    assert!(
+        row_stack > panel_stack,
+        "the row ({row_stack}) is drawn over the ticker panel ({panel_stack})"
     );
     eprintln!("party buff row: {row:?}, top {} under {bottom}", row_min.y);
 }

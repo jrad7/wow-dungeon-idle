@@ -157,10 +157,13 @@ pub(crate) fn spawn_hud(mut commands: Commands, mut hud: ResMut<Hud>) {
         row_gap: px(theme::HUD_FRAME_GAP),
         ..default()
     };
-    // The party's side: its frames, and under them the party buff row (issue #13).
+    // The party's side: its frames, and under them the party buff row (issue #13). Over the other HUD
+    // roots: at the smallest window and largest UI scale the row reaches into the top edge of the
+    // ticker panel and is drawn over it (owner's answer C on issue #13).
     let party = commands
         .spawn((
             DespawnOnExit(AppState::Run),
+            ZIndex(1),
             Node {
                 position_type: PositionType::Absolute,
                 top: px(theme::SPACE_XL),
