@@ -90,8 +90,8 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
   stay flat.
 - **The HUD style** (issue #6, `[PRES-047]`): the run's HUD wears no client texture and looks the same on
   every renderer. `ui::hud_frame` is a flat `theme::HUD_GROUND` with a 1 px `HUD_EDGE` border and no
-  `Skin`; `ui::hud_text` is outlined, unwrapped text; `ui::smooth_bar` is a flat fill under a
-  `BackgroundGradient` sheen (`BarSheen`) over a backdrop of its own colour dimmed (`theme::hud_backdrop`),
+  `Skin`; `ui::hud_text` is outlined, unwrapped text; `ui::smooth_bar` is a flat fill (the HUD passes
+  `theme::hud_fill`, its colour a shade deeper) under a faint `BackgroundGradient` sheen (`BarSheen`) over a backdrop of its own colour dimmed (`theme::hud_backdrop`),
   which `bar::follow_backdrops` keeps in step when `tint_fill` recolours the fill. Bevy's UI gradients need
   nothing WebGL2 lacks (their pipeline binds the view uniform and a vertex buffer, as the plain UI one does).
 - **Portraits** ask the port for an `ImageHandle`, and `PortImages` is the seam from each renderer's

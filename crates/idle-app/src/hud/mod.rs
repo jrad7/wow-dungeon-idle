@@ -167,11 +167,11 @@ pub(crate) fn spawn_hud(mut commands: Commands, mut hud: ResMut<Hud>) {
 
 /// The resource bar's colour.
 fn resource_colour(resource: Resource) -> Color {
-    match resource {
+    theme::hud_fill(match resource {
         Resource::Mana => theme::BAR_MANA,
         Resource::Rage => theme::BAR_RAGE,
         Resource::Energy => theme::BAR_ENERGY,
-    }
+    })
 }
 
 fn gone(frame: &UnitFrame) -> bool {
@@ -180,16 +180,17 @@ fn gone(frame: &UnitFrame) -> bool {
 
 /// The health bar's fill: a hero's class colour, an enemy's hostile red, grey once down.
 fn health_colour(frame: &UnitFrame) -> Color {
-    if gone(frame) {
-        return theme::HUD_GONE;
-    }
-    match frame.team {
-        Team::Party => frame
-            .class
-            .as_deref()
-            .map_or(theme::HUD_TEXT, theme::class_colour),
-        Team::Enemy => theme::HUD_HOSTILE,
-    }
+    theme::hud_fill(if gone(frame) {
+        theme::HUD_GONE
+    } else {
+        match frame.team {
+            Team::Party => frame
+                .class
+                .as_deref()
+                .map_or(theme::HUD_TEXT, theme::class_colour),
+            Team::Enemy => theme::HUD_HOSTILE,
+        }
+    })
 }
 
 fn name_colour(frame: &UnitFrame) -> Color {
@@ -390,7 +391,11 @@ fn spawn_frame(
             body,
             (
                 FrameBar::Xp,
-                smooth_bar(theme::BAR_XP, frame.xp.unwrap_or(0.0), theme::HUD_XP_HEIGHT),
+                smooth_bar(
+                    theme::hud_fill(theme::BAR_XP),
+                    frame.xp.unwrap_or(0.0),
+                    theme::HUD_XP_HEIGHT,
+                ),
                 if frame.xp.is_some() {
                     Visibility::Inherited
                 } else {
@@ -444,7 +449,10 @@ fn spawn_frame(
     let cast = child(
         commands,
         track,
-        (FrameBar::Cast, smooth_bar(theme::BAR_CAST, 0.0, inner)),
+        (
+            FrameBar::Cast,
+            smooth_bar(theme::hud_fill(theme::BAR_CAST), 0.0, inner),
+        ),
     );
     let cast_words = child(commands, cast, bar_words(direction));
     let cast_label = child(commands, cast_words, clipping(direction));

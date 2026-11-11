@@ -292,7 +292,11 @@ pub(crate) fn spawn_meter_body(body: &mut ChildSpawnerCommands, fonts: &crate::u
             meter
                 .spawn((
                     MeterSlot(rank),
-                    smooth_bar(theme::HUD_TEXT, 0.0, theme::HUD_METER_BAR_HEIGHT),
+                    smooth_bar(
+                        theme::hud_fill(theme::HUD_TEXT),
+                        0.0,
+                        theme::HUD_METER_BAR_HEIGHT,
+                    ),
                     Visibility::Hidden,
                 ))
                 .with_children(|bar| {
@@ -364,10 +368,11 @@ pub(crate) fn draw_meter(
         if bar.target() != row.fraction {
             bar.set(row.fraction);
         }
-        let colour = row
-            .class
-            .as_deref()
-            .map_or(crate::ui::theme::TEXT, crate::ui::theme::class_colour);
+        let colour = crate::ui::theme::hud_fill(
+            row.class
+                .as_deref()
+                .map_or(crate::ui::theme::TEXT, crate::ui::theme::class_colour),
+        );
         for child in children {
             if let Ok((image, background)) = fills.get_mut(*child) {
                 crate::ui::tint_fill(image, background, colour);

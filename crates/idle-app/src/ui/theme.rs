@@ -85,10 +85,13 @@ pub const HUD_TEXT: Color = rgb8(0xFF, 0xFF, 0xFF);
 pub const HUD_TEXT_DIM: Color = rgb8(0xA0, 0xA0, 0xA0);
 /// A dead or fled unit's bar and text.
 pub const HUD_GONE: Color = rgb8(0x5A, 0x5A, 0x5A);
-/// A smooth bar's sheen, top to foot, laid over its flat fill.
-pub const HUD_SHEEN_TOP: Color = rgba8(0xFF, 0xFF, 0xFF, 0x48);
+/// A smooth bar's sheen, top to foot, laid over its flat fill: a faint shade, not a gloss (a trace of
+/// light at the top, a darker foot; issue #6 round 2).
+pub const HUD_SHEEN_TOP: Color = rgba8(0xFF, 0xFF, 0xFF, 0x10);
 pub const HUD_SHEEN_MID: Color = rgba8(0xFF, 0xFF, 0xFF, 0x00);
-pub const HUD_SHEEN_FOOT: Color = rgba8(0x00, 0x00, 0x00, 0x50);
+pub const HUD_SHEEN_FOOT: Color = rgba8(0x00, 0x00, 0x00, 0x40);
+/// How much of a colour's sRGB brightness a HUD bar's fill keeps (see [`hud_fill`]).
+const HUD_FILL_DEPTH: f32 = 0.7;
 /// How much of a bar's own colour its empty part keeps, over the ground.
 const HUD_BACKDROP_MIX: f32 = 0.2;
 /// An aura icon's edge: a debuff's red, a buff's black.
@@ -193,6 +196,18 @@ pub const SHEET_LABEL_WIDTH: f32 = 96.0;
 /// What covers the scene as it moves to a fight and back, at `alpha`, and on a wipe.
 pub fn swirl(alpha: f32) -> Color {
     Color::srgba(0.0, 0.0, 0.0, alpha)
+}
+
+/// A HUD bar's fill: its colour a shade deeper, so the HUD does not glare (issue #6 round 2,
+/// `[PRES-047]`). Scales sRGB red, green and blue by [`HUD_FILL_DEPTH`] and keeps alpha.
+pub fn hud_fill(colour: Color) -> Color {
+    let c = colour.to_srgba();
+    Color::srgba(
+        c.red * HUD_FILL_DEPTH,
+        c.green * HUD_FILL_DEPTH,
+        c.blue * HUD_FILL_DEPTH,
+        c.alpha,
+    )
 }
 
 /// The empty part of a smooth HUD bar of `fill`: that colour at [`HUD_BACKDROP_MIX`] over the ground,
@@ -425,6 +440,30 @@ mod tests {
             );
             assert!(back_hsv.value < fill_hsv.value, "{fill:?} {back:?}");
             assert_eq!(back.alpha(), 1.0);
+        }
+    }
+
+    // [PRES-047] A HUD bar's fill is its colour a shade deeper: the same hue, darker, alpha kept.
+    #[test]
+    fn a_hud_fill_is_the_same_hue_deeper() {
+        for colour in [
+            HUD_HOSTILE,
+            class_colour("class:rogue"),
+            class_colour("class:priest"),
+            BAR_MANA,
+        ] {
+            let (c, d) = (colour.to_srgba(), hud_fill(colour).to_srgba());
+            let (cs, ds) = ([c.red, c.green, c.blue], [d.red, d.green, d.blue]);
+            for i in 0..3 {
+                assert!(ds[i] <= cs[i], "{c:?} {d:?}");
+                for j in 0..3 {
+                    // The same channel order: the same hue.
+                    assert_eq!(cs[i] < cs[j], ds[i] < ds[j], "{c:?} {d:?}");
+                }
+            }
+            let luma = |s: [f32; 3]| 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2];
+            assert!(luma(ds) < luma(cs), "{c:?} {d:?}");
+            assert_eq!(d.alpha, c.alpha);
         }
     }
 
