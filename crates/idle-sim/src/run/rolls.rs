@@ -47,22 +47,30 @@ pub(crate) fn guild_can_roll(content: &ContentDb, party: &[PartyMember], item: &
 
 /// `[PROG-053]`: moves the items the reward phase added to the bag from
 /// index `from` on, that some member may roll on, into `Run.loot_rolls`, in
-/// drop order. The rest stay in the bag, in order.
+/// drop order. The rest stay in the bag, in order. The items it held are
+/// announced in one `LootRollsHeld`; nothing is emitted when none is.
 pub(crate) fn hold(ctx: &mut Ctx<'_>, from: usize) {
     let content = ctx.content;
+    let now = ctx.state.tick;
     let Some(run) = ctx.state.run.as_mut() else {
         return;
     };
     let tail = run.loot_bag.split_off(from.min(run.loot_bag.len()));
+    let mut held = Vec::new();
     for item in tail {
         let rolled = content
             .by_id(&item.def)
             .is_some_and(|def| !eligible(content, &run.party, def).is_empty());
         if rolled {
+            held.push(item.id);
             run.loot_rolls.push(item);
         } else {
             run.loot_bag.push(item);
         }
+    }
+    if !held.is_empty() {
+        ctx.events
+            .emit(now, EventKind::LootRollsHeld { items: held });
     }
 }
 

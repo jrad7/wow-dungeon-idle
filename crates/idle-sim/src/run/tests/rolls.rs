@@ -479,3 +479,56 @@ fn rolls_are_deterministic() {
     assert!(!a.is_empty());
     assert_eq!(a, run());
 }
+
+/// The items of every `LootRollsHeld` in `events`, one entry per event.
+fn announced(events: &[Event]) -> Vec<Vec<ItemInstanceId>> {
+    events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::LootRollsHeld { items } => Some(items.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+// [PROG-053] The held batch is announced once, in drop order, before the
+// first `LootRoll` is asked, and every `LootRolled` that follows names an
+// item from it (issue #15).
+#[test]
+fn held_batch_is_announced_before_the_first_roll() {
+    let (mut game, events) = boss_killed(7, 15, &[0]);
+    let held: Vec<ItemInstanceId> = game
+        .state
+        .run
+        .as_ref()
+        .unwrap()
+        .loot_rolls
+        .iter()
+        .map(|i| i.id)
+        .collect();
+    assert!(!held.is_empty());
+    assert_eq!(announced(&events), std::slice::from_ref(&held));
+    let at = |pred: &dyn Fn(&EventKind) -> bool| events.iter().position(|e| pred(&e.kind));
+    let heard = at(&|k| matches!(k, EventKind::LootRollsHeld { .. })).unwrap();
+    let asked = at(&|k| {
+        matches!(k, EventKind::ChoiceRequested { choice } if choice.kind == ChoiceKind::LootRoll)
+    })
+    .unwrap();
+    assert!(heard < asked, "announced before the first LootRoll");
+    let rolled = roll_all(&mut game, NEED);
+    assert_eq!(
+        rolled.iter().map(|r| r.0).collect::<Vec<_>>(),
+        held,
+        "every roll names a held item, in drop order"
+    );
+}
+
+// [PROG-053] A boss whose drops no member can wear (the whole party below the
+// blade's level 13) holds nothing and announces nothing.
+#[test]
+fn nothing_held_announces_nothing() {
+    let (game, events) = boss_killed(7, 5, &[0]);
+    assert!(game.state.run.as_ref().unwrap().loot_rolls.is_empty());
+    assert_ne!(pending_kind(&game), Some(ChoiceKind::LootRoll));
+    assert!(announced(&events).is_empty());
+}

@@ -412,7 +412,8 @@ run, guild, progression, loot, policy, offline, save).
   them too. `rolls` (issues #7, #12, spec 08 §3.7 "Boss loot rolls",
   `[PROG-053]`–`[PROG-057]`): after a boss reward phase `hold` moves the drops
   some member can wear (`eligible`: `check_equip` in the home slot) from the
-  bag to `Run.loot_rolls`; `ask_next` asks one `LootRoll` per item (Need and
+  bag to `Run.loot_rolls` and announces them in one `LootRollsHeld` (drop
+  order, none when nothing is held; issue #15); `ask_next` asks one `LootRoll` per item (Need and
   Greed, enabled only if a guild hero may roll; Pass); `resolve` lists each
   eligible random's `random_choice` (Need if `upgrade_delta` says the item is
   an upgrade for it, else Greed) and the guild heroes' answer (none on Pass),

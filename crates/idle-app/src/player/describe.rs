@@ -521,6 +521,10 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
                 from_where(names, from)
             )
         }
+        EventKind::LootRollsHeld { items } => match items.len() {
+            1 => "1 item held for loot rolls".to_owned(),
+            n => format!("{n} items held for loot rolls"),
+        },
         EventKind::LootRolled {
             item: id,
             rolls,
@@ -705,6 +709,7 @@ pub const fn kind_name(event: &EventKind) -> &'static str {
         EventKind::TalentTierUnlocked { .. } => "TalentTierUnlocked",
         EventKind::TalentPicked { .. } => "TalentPicked",
         EventKind::LootDropped { .. } => "LootDropped",
+        EventKind::LootRollsHeld { .. } => "LootRollsHeld",
         EventKind::LootRolled { .. } => "LootRolled",
         EventKind::GoldGained { .. } => "GoldGained",
         EventKind::GoldSpent { .. } => "GoldSpent",

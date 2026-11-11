@@ -332,6 +332,14 @@ pub enum EventKind {
         count: u16,
         from: LootSource,
     },
+    /// A boss's loot roll batch (spec 08 §3.7 "Boss loot rolls",
+    /// `[PROG-053]`): the items the reward phase held for rolls, in drop
+    /// order, announced before the first `LootRoll` is asked. None when
+    /// nothing is held. Lets a watcher tell one boss's `LootRolled` events
+    /// apart without the player's picks (issue #15).
+    LootRollsHeld {
+        items: Vec<ItemInstanceId>,
+    },
     /// A held boss item was rolled for (spec 08 §3.7 "Boss loot rolls",
     /// `[PROG-054]`, `[PROG-055]`, `[PROG-057]`): every Need or Greed in slot
     /// order (a Greed beaten by a Need has no roll), the guild's answer, the

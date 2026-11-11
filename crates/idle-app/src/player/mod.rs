@@ -153,6 +153,7 @@ impl Router {
             | EventKind::TalentTierUnlocked { .. }
             | EventKind::TalentPicked { .. }
             | EventKind::LootDropped { .. }
+            | EventKind::LootRollsHeld { .. }
             | EventKind::LootRolled { .. }
             | EventKind::GoldGained { .. }
             | EventKind::GoldSpent { .. }

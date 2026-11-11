@@ -645,6 +645,7 @@ fn refs(kind: &EventKind) -> Refs {
                 r.units.push(*unit);
             }
         }
+        EventKind::LootRollsHeld { items } => r.items.extend(items),
         EventKind::LootRolled {
             item_instance,
             rolls,

@@ -1467,6 +1467,11 @@ impl<W: Write> Session<W> {
                 hero.0,
                 self.name(talent)
             )),
+            EventKind::LootRollsHeld { items } if full => Some(format!(
+                "  held for loot rolls: {} item{}",
+                items.len(),
+                if items.len() == 1 { "" } else { "s" }
+            )),
             EventKind::LootRolled {
                 item,
                 rolls,
