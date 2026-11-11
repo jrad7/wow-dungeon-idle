@@ -95,6 +95,41 @@ pub fn sized_bar(
     label: Option<String>,
     height: f32,
 ) -> impl Bundle {
+    coloured_bar(fonts, kind.colour(), fraction, label, height)
+}
+
+/// A bar `height` tall in a colour of its own, not a [`BarKind`]'s, such as the damage meter's class
+/// colours (`[PRES-045]`). It has no label: put its text on it as children.
+pub fn tinted_bar(fonts: &UiFonts, colour: Color, fraction: f32, height: f32) -> impl Bundle {
+    coloured_bar(fonts, colour, fraction, None, height)
+}
+
+/// Gives a bar's fill another colour: the client's texture's tint once the skin has dressed it, else
+/// the fill's own colour, which the skin takes when it does.
+pub fn tint_fill(
+    image: Option<Mut<ImageNode>>,
+    mut background: Mut<BackgroundColor>,
+    colour: Color,
+) {
+    match image {
+        Some(mut image) => {
+            if image.color != colour {
+                image.color = colour;
+            }
+        }
+        None => {
+            background.set_if_neq(BackgroundColor(colour));
+        }
+    }
+}
+
+fn coloured_bar(
+    fonts: &UiFonts,
+    colour: Color,
+    fraction: f32,
+    label: Option<String>,
+    height: f32,
+) -> impl Bundle {
     let state = Bar::new(fraction);
     let fonts = fonts.clone();
     (
@@ -120,7 +155,7 @@ pub fn sized_bar(
                     width: percent(state.shown * 100.0),
                     ..default()
                 },
-                BackgroundColor(kind.colour()),
+                BackgroundColor(colour),
                 // The client's bar texture, in this colour, where there is one.
                 super::Skin::StatusBar,
             ));

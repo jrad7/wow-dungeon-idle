@@ -29,6 +29,7 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `player::controls` | `Space`, `1–4`, and the bar: speeds, skip, Abandon with a confirm, *Paused* |
 | `hud` | Party and enemy unit frames over a fight, drawn from `Frames` (`[PRES-040]`) |
 | `hud::model` | What each frame says, with no Bevy: pools, XP, cast, auras; the walk's party frames (`walk_frames`) |
+| `hud::meter` | The damage meter (`[PRES-045]`, issue #4): `DamageMeter` sums the party's damage from released events, ranked `rows()`; the ticker panel's `LogTab` and the meter's bars |
 | `choice_ui` | Every `ChoiceKind` on screen (`[PRES-051]`): `layout` with no Bevy, `screen_of`, `spawn_layout`, `Run::Choice`'s overlay |
 | `summary` | `Run::Summary`: what the run did, from `RunTally`, the run-end choice panels, Continue |
 | `repeat` | "Repeat the last run" online (ADR-0048 D7, `[PRES-112]`): the summary's 5 s `Countdown` (pure, tested per stop), its line and switch, and the hub's `StartRun` of `Snapshot.repeat.run` |
@@ -175,6 +176,15 @@ own text for now (spec 10 §7 Q2).
 The ticker is 8 lines bottom left, under the party's frames, on a see-through panel that cuts a long line at its
 edge rather than wrapping it, so the middle of the screen is the fight's. A `WalkProgress` replaces the one before it
 there, and resource, threat and full-bar lines are left off. `--ticker FILE` writes every line, and `just smoke` leaves `target/smoke-ticker.txt`.
+
+The panel has two tabs, *Damage Meter* (shown on entering a run) and *Combat Log*, over a body of fixed height
+(`theme::TICKER_BODY_HEIGHT`, what the 8 lines took), so switching moves nothing. Which shows is `hud::meter::LogTab`,
+kept for the app session; the hidden body stays spawned and up to date, so `TickerText` is always there to read. The
+HUD's tabs take no keys (`1–4` are speed and skip). `show_released` feeds `DamageMeter` each released event before the
+ticker: a party unit's `amount - overkill`, never to itself, so at `CombatEnded` it equals `UnitTotals.damage`
+(`[PRES-045]`). The last fight stays up until the next `CombatStarted`; `RunStarted` and the menu clear it. Its five
+bars are `ui::tinted_bar`s in the class colour, `1. Name` left and `12.3K (215.4, 45%)` right (total, DPS over game
+ticks, share), under `Damage Done — m:ss`.
 
 ## The walk
 

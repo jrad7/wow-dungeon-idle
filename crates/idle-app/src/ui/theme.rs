@@ -122,6 +122,11 @@ pub const FLOAT_RISE: f32 = 56.0;
 pub const FLOAT_STAGGER: f32 = 22.0;
 /// The run's combat log, at the foot of the party's column.
 pub const TICKER_WIDTH: f32 = 440.0;
+/// Under the ticker panel's tabs: the height its 8 lines of small text took before the damage meter
+/// shared the panel, so either tab is the same size (`[PRES-045]`).
+pub const TICKER_BODY_HEIGHT: f32 = 8.0 * FONT_SMALL * 1.2;
+/// One damage meter bar: a line of small text and a little room.
+pub const METER_BAR_HEIGHT: f32 = FONT_SMALL + 4.0;
 pub const LIST_ROW: f32 = 24.0;
 pub const GRID_CELL: f32 = 40.0;
 pub const CARD_WIDTH: f32 = 200.0;

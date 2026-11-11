@@ -10,6 +10,7 @@ mod describe;
 mod diagnostics;
 mod hall;
 mod hud;
+mod meter;
 mod models_freed;
 mod offline;
 mod pacing;

@@ -4,9 +4,11 @@
 //! own `UnitTotals.damage`, so at `CombatEnded` the two agree (`[ARCH-040]`: it sums what events carry,
 //! and decides nothing).
 //!
-//! This is the model, with no Bevy beyond the resource; the panel draws [`DamageMeter::rows`].
+//! [`DamageMeter`] is the model, which knows nothing of the screen. Below it, the panel's half: the
+//! meter's body under the ticker panel's tabs ([`crate::player::ticker::spawn_ticker`]), [`LogTab`]
+//! for which tab shows, and [`draw_meter`], which writes [`DamageMeter::rows`] into five bars.
 
-use bevy::prelude::Resource;
+use bevy::prelude::*;
 use idle_content::ContentDb;
 use idle_content::id::kind;
 use idle_sim::events::{Event, EventKind, UnitSpawn, UnitVisual};
@@ -218,6 +220,213 @@ pub fn row_figures(row: &MeterRow) -> String {
 /// The header's fight time, `m:ss`.
 pub fn clock(secs: u64) -> String {
     format!("{}:{:02}", secs / 60, secs % 60)
+}
+
+/// How many bars the meter has: a party is always 5.
+pub const METER_SLOTS: usize = 5;
+
+/// Which of the ticker panel's tabs shows: the meter on entering the first run, then whichever was
+/// picked, for the rest of the app's session (not the save, and not reset at the menu).
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LogTab {
+    #[default]
+    Meter,
+    Log,
+}
+
+impl LogTab {
+    pub const ALL: [LogTab; 2] = [LogTab::Meter, LogTab::Log];
+    pub const LABELS: [&'static str; 2] = ["Damage Meter", "Combat Log"];
+
+    pub fn index(self) -> usize {
+        match self {
+            LogTab::Meter => 0,
+            LogTab::Log => 1,
+        }
+    }
+}
+
+/// The ticker panel's tab row.
+#[derive(Component, Clone, Copy, Debug)]
+pub struct TickerTabs;
+
+/// What shows under one tab of the ticker panel.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TickerBody(pub LogTab);
+
+/// The meter tab's body.
+#[derive(Component, Clone, Copy, Debug)]
+pub struct MeterBody;
+
+/// The meter's header: `Damage Done` and the fight's time.
+#[derive(Component, Clone, Copy, Debug)]
+pub struct MeterHeader;
+
+/// The bar for rank `0` (the top) to `METER_SLOTS - 1`.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MeterSlot(pub usize);
+
+/// A bar's text: `1. Name` on the left, or `12.3K (215.4, 45%)` on the right.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MeterLabel {
+    pub rank: usize,
+    pub right: bool,
+}
+
+/// The meter's body, as a child of the panel's body: the header, then the bars, empty until drawn.
+pub(crate) fn spawn_meter_body(body: &mut ChildSpawnerCommands, fonts: &crate::ui::UiFonts) {
+    use crate::ui::{theme, tinted_bar};
+    body.spawn((
+        MeterBody,
+        TickerBody(LogTab::Meter),
+        Node {
+            flex_direction: FlexDirection::Column,
+            row_gap: px(theme::SPACE_XS),
+            width: percent(100),
+            ..default()
+        },
+    ))
+    .with_children(|meter| {
+        meter.spawn((
+            MeterHeader,
+            theme::text(fonts, header(None), theme::FONT_SMALL, theme::TEXT_DIM),
+            TextLayout::new(Justify::Left, LineBreak::NoWrap),
+        ));
+        for rank in 0..METER_SLOTS {
+            meter
+                .spawn((
+                    MeterSlot(rank),
+                    tinted_bar(fonts, theme::TEXT, 0.0, theme::METER_BAR_HEIGHT),
+                    Visibility::Hidden,
+                ))
+                .with_children(|bar| {
+                    bar.spawn(Node {
+                        position_type: PositionType::Absolute,
+                        left: px(0),
+                        right: px(0),
+                        top: px(0),
+                        bottom: px(0),
+                        justify_content: JustifyContent::SpaceBetween,
+                        align_items: AlignItems::Center,
+                        padding: UiRect::horizontal(px(theme::SPACE_S)),
+                        ..default()
+                    })
+                    .with_children(|label| {
+                        for right in [false, true] {
+                            label.spawn((
+                                MeterLabel { rank, right },
+                                theme::text(fonts, "", theme::FONT_SMALL, theme::TEXT),
+                                theme::text_shadow(),
+                                TextLayout::new(Justify::Left, LineBreak::NoWrap),
+                            ));
+                        }
+                    });
+                });
+        }
+    });
+}
+
+fn header(secs: Option<u64>) -> String {
+    match secs {
+        Some(secs) => format!("Damage Done \u{2014} {}", clock(secs)),
+        None => "Damage Done".to_owned(),
+    }
+}
+
+/// Writes the meter into its bars when it has moved (`[PRES-045]`, `[PRES-100]`). A bar slides to its
+/// fraction; one past the party's size, and all of them before the first fight, are hidden.
+#[allow(
+    clippy::type_complexity,
+    reason = "a system's queries, read where they are written"
+)]
+pub(crate) fn draw_meter(
+    mut meter: ResMut<DamageMeter>,
+    mut header_text: Query<&mut Text, (With<MeterHeader>, Without<MeterLabel>)>,
+    mut slots: Query<(&MeterSlot, &mut crate::ui::Bar, &mut Visibility, &Children)>,
+    mut fills: Query<(Option<&mut ImageNode>, &mut BackgroundColor), With<crate::ui::BarFill>>,
+    mut labels: Query<(&MeterLabel, &mut Text), Without<MeterHeader>>,
+) {
+    if !meter.changed || slots.is_empty() {
+        return;
+    }
+    meter.changed = false;
+    let rows = meter.rows();
+    let secs = meter.has_fight().then(|| meter.fight_secs());
+    for mut text in &mut header_text {
+        let line = header(secs);
+        if text.0 != line {
+            text.0 = line;
+        }
+    }
+    for (slot, mut bar, mut visibility, children) in &mut slots {
+        let Some(row) = rows.get(slot.0) else {
+            visibility.set_if_neq(Visibility::Hidden);
+            continue;
+        };
+        visibility.set_if_neq(Visibility::Inherited);
+        if bar.target() != row.fraction {
+            bar.set(row.fraction);
+        }
+        let colour = row
+            .class
+            .as_deref()
+            .map_or(crate::ui::theme::TEXT, crate::ui::theme::class_colour);
+        for child in children {
+            if let Ok((image, background)) = fills.get_mut(*child) {
+                crate::ui::tint_fill(image, background, colour);
+            }
+        }
+    }
+    for (label, mut text) in &mut labels {
+        let line = match rows.get(label.rank) {
+            Some(row) if label.right => row_figures(row),
+            Some(row) => format!("{}. {}", label.rank + 1, row.name),
+            None => String::new(),
+        };
+        if text.0 != line {
+            text.0 = line;
+        }
+    }
+}
+
+/// A tab picked on the ticker panel, by click.
+pub(crate) fn read_log_tabs(
+    mut events: MessageReader<crate::ui::UiEvent>,
+    rows: Query<(), With<TickerTabs>>,
+    mut tab: ResMut<LogTab>,
+) {
+    for event in events.read() {
+        if let crate::ui::UiEvent::TabChosen { tabs, index } = *event
+            && rows.contains(tabs)
+            && let Some(chosen) = LogTab::ALL.get(index)
+        {
+            tab.set_if_neq(*chosen);
+        }
+    }
+}
+
+/// The panel shows [`LogTab`]'s body and hides the other, which stays spawned and up to date (the log's
+/// text is what a script reads, `[PRES-042]`); the row marks it.
+pub(crate) fn show_log_tab(
+    tab: Res<LogTab>,
+    mut rows: Query<&mut crate::ui::Tabs, With<TickerTabs>>,
+    mut bodies: Query<(&TickerBody, &mut Node)>,
+) {
+    for mut row in &mut rows {
+        if row.selected != tab.index() {
+            row.selected = tab.index();
+        }
+    }
+    for (body, mut node) in &mut bodies {
+        let display = if body.0 == *tab {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+    }
 }
 
 #[cfg(test)]

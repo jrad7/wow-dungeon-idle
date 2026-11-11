@@ -11,10 +11,10 @@ use idle_content::ContentDb;
 use idle_sim::{EventKind, Snapshot};
 
 use super::describe::{Cast, Names, describe};
-use crate::hud::meter::DamageMeter;
+use crate::hud::meter::{DamageMeter, LogTab, TickerBody, TickerTabs, spawn_meter_body};
 use crate::session::{Content, Session};
 use crate::states::AppState;
-use crate::ui::{UiFonts, theme};
+use crate::ui::{UiFonts, tabs, theme};
 
 /// Lines on screen: what fits under five party frames at 1280×720 (task 4.3.4).
 pub const TICKER_LINES: usize = 8;
@@ -115,7 +115,17 @@ pub struct TickerPanel;
 /// The ticker, bottom left under the party's frames, on a see-through panel, so the middle of the screen
 /// is the fight's: its models, their floating text and the cut-ins. A long line is cut at the panel's edge
 /// rather than wrapped, so the panel keeps its height.
-pub(crate) fn spawn_ticker(mut commands: Commands, fonts: Res<UiFonts>, ticker: Res<Ticker>) {
+///
+/// The panel has two tabs (issue #4, `[PRES-045]`): the damage meter, shown first, and the log. Both
+/// bodies stay spawned in a body of one fixed height, so switching moves nothing; [`LogTab`] says which
+/// shows. The HUD's tabs take no keys: `1`–`4` are speed and skip in a run (`[PRES-062]`).
+pub(crate) fn spawn_ticker(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    ticker: Res<Ticker>,
+    mut meter: ResMut<DamageMeter>,
+) {
+    meter.changed = true;
     commands
         .spawn((
             DespawnOnExit(AppState::Run),
@@ -126,6 +136,8 @@ pub(crate) fn spawn_ticker(mut commands: Commands, fonts: Res<UiFonts>, ticker: 
                 bottom: px(theme::SPACE_XL),
                 width: px(theme::TICKER_WIDTH),
                 padding: UiRect::all(px(theme::SPACE_S)),
+                flex_direction: FlexDirection::Column,
+                row_gap: px(theme::SPACE_S),
                 overflow: Overflow::clip(),
                 ..default()
             },
@@ -134,11 +146,25 @@ pub(crate) fn spawn_ticker(mut commands: Commands, fonts: Res<UiFonts>, ticker: 
             Pickable::IGNORE,
         ))
         .with_children(|panel| {
-            panel.spawn((
-                TickerText,
-                theme::text(&fonts, joined(&ticker), theme::FONT_SMALL, theme::TEXT_DIM),
-                TextLayout::new(Justify::Left, LineBreak::NoWrap),
-            ));
+            panel.spawn((TickerTabs, tabs(&fonts, &LogTab::LABELS, false)));
+            panel
+                .spawn(Node {
+                    height: px(theme::TICKER_BODY_HEIGHT),
+                    flex_shrink: 0.0,
+                    flex_direction: FlexDirection::Column,
+                    overflow: Overflow::clip(),
+                    ..default()
+                })
+                .with_children(|body| {
+                    spawn_meter_body(body, &fonts);
+                    body.spawn((
+                        TickerText,
+                        TickerBody(LogTab::Log),
+                        Node::default(),
+                        theme::text(&fonts, joined(&ticker), theme::FONT_SMALL, theme::TEXT_DIM),
+                        TextLayout::new(Justify::Left, LineBreak::NoWrap),
+                    ));
+                });
         });
 }
 

@@ -256,6 +256,7 @@ impl Plugin for GamePlugin {
             .init_resource::<Control>()
             .init_resource::<Ticker>()
             .init_resource::<hud::meter::DamageMeter>()
+            .init_resource::<hud::meter::LogTab>()
             .init_resource::<CommandFailures>()
             .init_resource::<RunInterior>()
             .init_resource::<CurrentWalk>()
@@ -322,6 +323,12 @@ impl Plugin for GamePlugin {
                     controls::spawn_controls,
                     scene::spawn_swirl,
                 ),
+            )
+            .add_systems(
+                Update,
+                (hud::meter::read_log_tabs, hud::meter::show_log_tab)
+                    .chain()
+                    .run_if(in_state(AppState::Run)),
             )
             .add_systems(OnEnter(RunState::Choice), choice_ui::open_overlay)
             .add_systems(OnExit(RunState::Choice), choice_ui::close_overlay)
@@ -402,7 +409,7 @@ impl Plugin for GamePlugin {
                     )
                         .run_if(in_state(AppState::Run)),
                     ticker::show_released.run_if(has_game()),
-                    ticker::draw_ticker,
+                    (ticker::draw_ticker, hud::meter::draw_meter),
                     player::apply_moves.run_if(has_game()),
                     (
                         render::wait_for_interior.run_if(in_state(RunState::Loading)),
