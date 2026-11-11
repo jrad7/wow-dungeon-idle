@@ -15,13 +15,12 @@ use bevy::prelude::*;
 use idle_content::abilities::AuraKind;
 use idle_content::common::Resource;
 use idle_render::IconRef;
-use idle_sim::EventKind;
 use idle_sim::snapshot::{AuraView, UnitStatus, aura_lines};
 use idle_sim::state::{Team, Tick, UnitId};
 use model::{AuraFrame, HudFrames, HudModel, UnitFrame, fraction, hp_text, walk_frames};
 
+use crate::player::Player;
 use crate::player::frames::Frames;
-use crate::player::{Dispatch, Player};
 use crate::session::Content;
 use crate::states::{AppState, RunState};
 use crate::tooltips::aura_tooltip;
@@ -62,7 +61,8 @@ struct Parts {
     hp: Entity,
     hp_text: Entity,
     resource: Option<Entity>,
-    atb: Entity,
+    /// A party frame's XP bar; an enemy frame has none.
+    xp: Option<Entity>,
     cast_slot: Entity,
     cast: Entity,
     cast_text: Entity,
@@ -86,7 +86,7 @@ pub struct UnitFrameNode(pub UnitFrame);
 pub enum FrameBar {
     Hp,
     Resource,
-    Atb,
+    Xp,
     Cast,
 }
 
@@ -173,8 +173,10 @@ fn child(commands: &mut Commands, parent: Entity, bundle: impl Bundle) -> Entity
     id
 }
 
-/// One frame's nodes. A walk frame has no ATB and cast slot or aura row (`display: none`), so it is
-/// only as tall as its name and bars; frames are made again when the walk gives way to a fight.
+/// One frame's nodes. Under the resource bar is a slot the cast bar shows in while the unit casts; on
+/// a party frame it holds the XP bar (issue #3), on an enemy's it is empty between casts, so frames keep
+/// their height. A walk frame has no aura row (`display: none`); frames are made again when the walk
+/// gives way to a fight.
 fn spawn_frame(
     commands: &mut Commands,
     fonts: &UiFonts,
@@ -250,32 +252,38 @@ fn spawn_frame(
             ),
         )
     });
-    // The ATB bar and the cast bar share a slot: the bar is empty while casting.
+    // The XP bar and the cast bar share a slot: the cast covers the XP bar while it runs.
     let slot = child(
         commands,
         root,
         Node {
-            display,
             height: px(theme::BAR_HEIGHT_CAST),
             width: percent(100),
             align_items: AlignItems::Center,
             ..default()
         },
     );
-    let atb = child(
-        commands,
-        slot,
-        (
-            FrameBar::Atb,
-            sized_bar(
-                fonts,
-                BarKind::Atb,
-                frame.atb_shown,
-                None,
-                theme::BAR_HEIGHT_THIN,
+    let xp = (frame.team == Team::Party).then(|| {
+        child(
+            commands,
+            slot,
+            (
+                FrameBar::Xp,
+                sized_bar(
+                    fonts,
+                    BarKind::Xp,
+                    frame.xp.unwrap_or(0.0),
+                    None,
+                    theme::BAR_HEIGHT_THIN,
+                ),
+                if frame.xp.is_some() {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                },
             ),
-        ),
-    );
+        )
+    });
     let cast_slot = child(
         commands,
         slot,
@@ -323,7 +331,7 @@ fn spawn_frame(
         hp,
         hp_text,
         resource,
-        atb,
+        xp,
         cast_slot,
         cast,
         cast_text,
@@ -421,7 +429,7 @@ fn sweep_percent(aura: &AuraFrame) -> f32 {
     aura.remaining.map_or(0.0, |left| (1.0 - left) * 100.0)
 }
 
-/// How far into the next tick the screen is, for the ATB's line. A frame held behind the clock for a
+/// How far into the next tick the screen is, for the cast bars and aura sweeps. A frame held behind the clock for a
 /// beat stays on its tick.
 fn into_tick(player: &Player) -> f32 {
     let pacer = &player.0;
@@ -446,28 +454,12 @@ pub(crate) fn update_hud(
     content: Res<Content>,
     frames: Res<Frames>,
     player: Res<Player>,
-    dispatch: Res<Dispatch>,
     run: Option<Res<State<RunState>>>,
     mut hud: ResMut<Hud>,
 ) {
-    let filled: Vec<UnitId> = dispatch
-        .released()
-        .iter()
-        .filter_map(|event| match event.kind {
-            EventKind::AtbFilled { unit } => Some(unit),
-            _ => None,
-        })
-        .collect();
     let tick = player.0.frame_tick();
     let into = into_tick(&player);
-    let shown = hud.model.update(
-        frames.shown(),
-        frames.after(tick),
-        tick,
-        into,
-        &filled,
-        &content.0,
-    );
+    let shown = hud.model.update(frames.shown(), tick, into, &content.0);
     let run = run.map(|state| *state.get());
     hud.shown = shown.or_else(|| {
         frames
@@ -585,8 +577,18 @@ pub(crate) fn draw_hud(
                 false,
             );
         }
-        // These two move on their own clock already, so a tween would only lag them.
-        move_bar(parts.atb, frame.atb_shown, true);
+        // XP jumps after a fight: the tween shows it fill.
+        if let Some(xp) = parts.xp {
+            move_bar(xp, frame.xp.unwrap_or(0.0), false);
+            if let Ok(mut shown) = visibility.get_mut(xp) {
+                shown.set_if_neq(if frame.xp.is_some() {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                });
+            }
+        }
+        // The cast moves on its own clock already, so a tween would only lag it.
         move_bar(
             parts.cast,
             frame.cast.as_ref().map_or(0.0, |cast| cast.fraction),
@@ -646,7 +648,7 @@ mod tests {
     use std::sync::Arc;
 
     use idle_content::ContentDb;
-    use idle_sim::{Command, Phase};
+    use idle_sim::{Command, EventKind, Phase};
 
     use super::*;
     use crate::player::Frame;
@@ -704,7 +706,7 @@ mod tests {
             let _ = crate::player::drain_for_test(&mut live);
             let tick = live.now().0;
             let view = live.combat_view();
-            let Some(drawn) = model.update(view.as_ref(), None, tick, 0.0, &[], &content) else {
+            let Some(drawn) = model.update(view.as_ref(), tick, 0.0, &content) else {
                 continue;
             };
             if until_next > 0 {
@@ -741,7 +743,7 @@ mod tests {
             );
             assert_eq!(frames.shown(), view.as_ref(), "tick {tick}");
             let again = HudModel::default()
-                .update(frames.shown(), None, pacer.frame_tick(), 0.0, &[], &content)
+                .update(frames.shown(), pacer.frame_tick(), 0.0, &content)
                 .expect("a fight");
             assert_eq!(again, drawn, "tick {tick}");
 

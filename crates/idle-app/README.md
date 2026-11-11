@@ -28,7 +28,7 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `player::skip` | `Control`: the pause and the skip |
 | `player::controls` | `Space`, `1–4`, and the bar: speeds, skip, Abandon with a confirm, *Paused* |
 | `hud` | Party and enemy unit frames over a fight, drawn from `Frames` (`[PRES-040]`) |
-| `hud::model` | What each frame says, with no Bevy: pools, ATB, cast, auras; the walk's party frames (`walk_frames`) |
+| `hud::model` | What each frame says, with no Bevy: pools, XP, cast, auras; the walk's party frames (`walk_frames`) |
 | `choice_ui` | Every `ChoiceKind` on screen (`[PRES-051]`): `layout` with no Bevy, `screen_of`, `spawn_layout`, `Run::Choice`'s overlay |
 | `summary` | `Run::Summary`: what the run did, from `RunTally`, the run-end choice panels, Continue |
 | `repeat` | "Repeat the last run" online (ADR-0048 D7, `[PRES-112]`): the summary's 5 s `Countdown` (pure, tested per stop), its line and switch, and the hub's `StartRun` of `Snapshot.repeat.run` |
@@ -258,11 +258,11 @@ heights, and every unit stands on them (`ArenaOverride::floor_at`); a hand-place
 
 `hud::model::HudModel::update` turns `Frames::shown()` into a `UnitFrame` per unit in the fight, party and enemies
 apart, a reinforcement not yet in it left out. Every number is the view's, so frames need no `CombatStarted` and a
-save loaded into a fight draws from its first view (`Pacer::resume_at`, `Session::resume`). Three rules move
-between ticks (`[PRES-040]`, ADR-0034):
+save loaded into a fight draws from its first view (`Pacer::resume_at`, `Session::resume`). A party frame's XP
+bar is the view's `xp` over `next` (`hud::model::xp_fraction`), none at the level cap; the ATB is not drawn
+(issue #3), and an enemy frame keeps the XP bar's slot empty for its cast bar. Two rules move between ticks,
+by `Pacer::into_tick` (`[PRES-040]`, ADR-0034):
 
-- **ATB** is linear between the tick on screen's value and the next tick's, from `Frames::after`, by
-  `Pacer::into_tick`. With no next value yet, or a lower one, it stands; `AtbFilled` snaps it full.
 - **A cast bar** runs over the ability's `cast_ticks` to `ends_at`: the view keeps no start, and this is the rule
   that draws a loaded save as the game drew it. A hasted cast's bar starts part filled.
 - **An aura's sweep** is `until` less the tick over its `duration_ticks`, and stands still from the first tick its
@@ -274,8 +274,8 @@ so it stands with the sweep (`[PRES-063]`).
 
 **Between fights** (task 5.4.1, D10 of Phase 5) the party keeps its frames: `Frames::walk` holds the sim's
 `run.vitals` (`Game::party_vitals`) as of the tick on screen, kept only where it changed, and `walk_frames` turns
-each member into a frame with name, level, HP and resource and no ATB, cast or aura (`HudFrames.walk`; the
-slot and the aura row take no room, so a walk frame is name and bars). They show on the walk, through a choice and a fight's last beats, not while loading or on the
+each member into a frame with name, level, HP, resource and XP and no cast or aura (`HudFrames.walk`; the
+aura row takes no room, so a walk frame is name, bars and the XP slot). They show on the walk, through a choice and a fight's last beats, not while loading or on the
 summary. A member carried dead reads Dead.
 
 `hud` draws the frames, remakes them when the fight or its units change, and otherwise moves bars, words and

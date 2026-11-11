@@ -3,13 +3,10 @@
 //!
 //! Every number is the view's: [`Frames::shown`](crate::player::frames::Frames::shown) is
 //! `snapshot().combat` for the presented tick, so a frame needs no event to stand up, and a save loaded
-//! into a fight draws from its first view. Three things move between ticks or need a tick the view does
-//! not keep, and each has one rule here:
+//! into a fight draws from its first view. A party frame's XP bar is the view's `xp` over `next`, and
+//! none at the level cap (issue #3: the ATB bar is no longer drawn; the mechanic is unchanged). Two
+//! things move between ticks or need a tick the view does not keep, and each has one rule here:
 //!
-//! - **ATB** is linear between the two values it knows, the tick on screen's and the next tick's,
-//!   which the player already holds as the sim leads the screen, by the fraction of the tick the screen
-//!   has played. With no next value yet, or a lower one (the reset), it stands, and `AtbFilled` snaps it
-//!   full, so no line runs across a reset and none guesses past what the sim said (`[PRES-040]`).
 //! - **A cast's bar** runs from `ends_at` less the ability's `cast_ticks` to `ends_at`. The view keeps
 //!   no start (spec 10's change log, task 4.0.2), and a rule from the tick a cast was first seen would
 //!   draw a save loaded mid-cast differently from the game that made it. Under a `cast_time_mod` the
@@ -25,7 +22,7 @@ use idle_content::abilities::AuraKind;
 use idle_content::common::Resource;
 use idle_content::id::{AbilityId, AuraId};
 use idle_sim::events::UnitVisual;
-use idle_sim::snapshot::{CombatUnitView, CombatView, MemberVitalsView, UnitStatus};
+use idle_sim::snapshot::{CombatUnitView, CombatView, MemberVitalsView, UnitStatus, XpView};
 use idle_sim::state::{Team, UnitId};
 
 /// One unit's frame.
@@ -43,11 +40,8 @@ pub struct UnitFrame {
     pub resource: Option<Resource>,
     pub resource_now: u32,
     pub resource_max: u32,
-    /// The view's bar value, out of `atb_full`.
-    pub atb: u32,
-    pub atb_full: u32,
-    /// What the ATB bar shows, as a fraction: `atb` at the tick, or on its way to the next.
-    pub atb_shown: f32,
+    /// The XP bar's fraction, a party frame's alone; `None` for an enemy and a hero at the level cap.
+    pub xp: Option<f32>,
     pub cast: Option<CastFrame>,
     /// Shown auras, in the view's order; hidden ones are left out.
     pub auras: Vec<AuraFrame>,
@@ -88,7 +82,7 @@ pub struct AuraFrame {
 pub struct HudFrames {
     /// The fight's first tick, which tells one fight from the next; 0 on the walk.
     pub started: u64,
-    /// The walk's frames: no fight, so no ATB, cast or aura.
+    /// The walk's frames: no fight, so no cast or aura.
     pub walk: bool,
     pub tick: u64,
     pub party: Vec<UnitFrame>,
@@ -112,16 +106,12 @@ pub struct HudModel {
 
 impl HudModel {
     /// The frames for `view` at `tick`, with the screen `into` (0 to 1) of the way to the next tick,
-    /// whose view is `next` if the sim has reached it. `filled` are the units whose `AtbFilled` came out
-    /// this frame. `None` with no fight.
-    #[allow(clippy::too_many_arguments, reason = "what a frame is made from")]
+    /// for the cast bars and aura sweeps. `None` with no fight.
     pub fn update(
         &mut self,
         view: Option<&CombatView>,
-        next: Option<&CombatView>,
         tick: u64,
         into: f32,
-        filled: &[UnitId],
         content: &ContentDb,
     ) -> Option<HudFrames> {
         let Some(view) = view else {
@@ -149,16 +139,7 @@ impl HudModel {
             if unit.status == UnitStatus::Inactive {
                 continue;
             }
-            // The same unit in the same fight a tick on, if it is still filling there.
-            let ahead = next
-                .filter(|next| next.started == view.started)
-                .and_then(|next| {
-                    next.units
-                        .iter()
-                        .find(|other| other.spawn.unit == unit.spawn.unit)
-                })
-                .map(|other| other.atb);
-            let frame = self.frame(view, unit, ahead, tick, into, filled, content);
+            let frame = self.frame(unit, tick, into, content);
             match unit.spawn.team {
                 Team::Party => frames.party.push(frame),
                 Team::Enemy => frames.enemies.push(frame),
@@ -167,15 +148,11 @@ impl HudModel {
         Some(frames)
     }
 
-    #[allow(clippy::too_many_arguments, reason = "one unit's share of `update`")]
     fn frame(
         &mut self,
-        view: &CombatView,
         unit: &CombatUnitView,
-        ahead: Option<u32>,
         tick: u64,
         into: f32,
-        filled: &[UnitId],
         content: &ContentDb,
     ) -> UnitFrame {
         let spawn = &unit.spawn;
@@ -186,22 +163,6 @@ impl HudModel {
         } else {
             self.down_since.remove(&id);
             tick
-        };
-
-        let full = view.atb_full;
-        let filling = unit.status == UnitStatus::Active && unit.cast.is_none();
-        let atb_shown = if filled.contains(&id) {
-            1.0
-        } else {
-            let here = unit.atb as f32;
-            let value = match ahead {
-                // A reset or a cast comes next: the bar waits for its `AtbFilled`.
-                Some(ahead) if filling && ahead >= unit.atb => {
-                    here + (ahead - unit.atb) as f32 * into
-                }
-                _ => here,
-            };
-            fraction(value, full)
         };
 
         let cast = unit.cast.as_ref().map(|cast| {
@@ -272,9 +233,7 @@ impl HudModel {
             resource: spawn.resource,
             resource_now: spawn.resource_now,
             resource_max: spawn.resource_max,
-            atb: unit.atb,
-            atb_full: full,
-            atb_shown,
+            xp: unit.xp.and_then(xp_fraction),
             cast,
             auras,
         }
@@ -283,7 +242,7 @@ impl HudModel {
 
 /// The party between fights, from `RunView.vitals` as of the tick on screen (spec 10 §3.6, D10 of
 /// Phase 5): each member's name, level, HP and resource, with the unit id the next fight gives it (its
-/// slot, `[COMBAT-020]`). No ATB, cast or aura: the walk has none to show.
+/// slot, `[COMBAT-020]`), and its XP bar. No cast or aura: the walk has none to show.
 pub fn walk_frames(vitals: &[MemberVitalsView], tick: u64) -> HudFrames {
     HudFrames {
         started: 0,
@@ -307,9 +266,7 @@ pub fn walk_frames(vitals: &[MemberVitalsView], tick: u64) -> HudFrames {
                 resource: member.resource,
                 resource_now: member.resource_now,
                 resource_max: member.resource_max,
-                atb: 0,
-                atb_full: 0,
-                atb_shown: 0.0,
+                xp: xp_fraction(member.xp),
                 cast: None,
                 auras: Vec::new(),
             })
@@ -325,6 +282,12 @@ pub fn fraction(value: f32, of: u32) -> f32 {
     } else {
         (value / of as f32).clamp(0.0, 1.0)
     }
+}
+
+/// The XP bar's fraction: XP into the level over what it needs. `None` at the level cap, where the
+/// view says it needs nothing (issue #3 D4: no bar rather than a full one).
+pub fn xp_fraction(xp: XpView) -> Option<f32> {
+    (xp.next > 0).then(|| (xp.xp as f32 / xp.next as f32).clamp(0.0, 1.0))
 }
 
 /// The HP bar's words.
@@ -395,12 +358,6 @@ mod tests {
         }
     }
 
-    fn with_atb(atb: u32) -> CombatView {
-        let mut one = unit(0, Team::Party);
-        one.atb = atb;
-        view(10, vec![one])
-    }
-
     fn renew(until: u64) -> AuraView {
         AuraView {
             aura: "aura:priest.renew".to_owned(),
@@ -421,7 +378,7 @@ mod tests {
         later.status = UnitStatus::Inactive;
         let fight = view(10, vec![unit(0, Team::Party), enemy, later]);
         let frames = HudModel::default()
-            .update(Some(&fight), None, 12, 0.0, &[], db())
+            .update(Some(&fight), 12, 0.0, db())
             .expect("a fight");
         assert_eq!(frames.started, 10);
         assert_eq!(frames.party.len(), 1);
@@ -435,14 +392,11 @@ mod tests {
         assert_eq!((shown.resource_now, shown.resource_max), (10, 40));
         assert_eq!(shown.resource, Some(Resource::Mana));
         assert_eq!(hp_text(shown), "7 / 100");
-        assert_eq!(
-            HudModel::default().update(None, None, 12, 0.0, &[], db()),
-            None
-        );
+        assert_eq!(HudModel::default().update(None, 12, 0.0, db()), None);
     }
 
     // [PRES-040] D10 of Phase 5: on the walk the party's frames say what the vitals view says, a member
-    // carried dead reads Dead, and the frame has no ATB, cast or aura.
+    // carried dead reads Dead, the XP bar is the view's, and the frame has no cast or aura.
     #[test]
     fn the_walks_frames_say_what_the_vitals_say() {
         let member = |slot: u8, hp: u32, dead: bool| MemberVitalsView {
@@ -472,51 +426,31 @@ mod tests {
         assert_eq!(first.class.as_deref(), Some("class:rogue"));
         assert_eq!(hp_text(first), "210 / 300");
         assert_eq!(hp_text(&frames.party[1]), "Dead");
-        assert!(first.cast.is_none() && first.auras.is_empty() && first.atb_shown == 0.0);
+        assert!(first.cast.is_none() && first.auras.is_empty());
+        assert_eq!(first.xp, Some(0.25), "30 of 120");
     }
 
-    // [PRES-040] ATB is linear between the tick's value and the next tick's, exact on the tick, stands
-    // with no next value or before a reset, and snaps full on `AtbFilled`.
+    // [PRES-040] issue #3: a party frame's XP bar is the view's XP over the level's need, an enemy has
+    // none, and a hero at the level cap (next 0) has none rather than a full bar (D4).
     #[test]
-    fn atb_runs_between_known_values_and_snaps_on_filled() {
-        let mut model = HudModel::default();
-        let mut at = |atb, next: Option<u32>, into, filled: &[UnitId]| {
-            let ahead = next.map(with_atb);
-            model
-                .update(Some(&with_atb(atb)), ahead.as_ref(), 11, into, filled, db())
-                .expect("a fight")
-                .party[0]
-                .atb_shown
-        };
-        assert_eq!(at(100, None, 0.5, &[]), 0.1, "nothing known past the tick");
-        assert_eq!(at(200, Some(400), 0.0, &[]), 0.2, "on the tick, the view");
-        assert_eq!(at(200, Some(400), 0.5, &[]), 0.3, "halfway to the next");
-        assert_eq!(at(200, Some(400), 1.0, &[]), 0.4, "and no further");
-        assert_eq!(at(950, Some(0), 0.9, &[]), 0.95, "a reset next: it waits");
-        assert_eq!(at(0, Some(100), 0.0, &[UnitId(0)]), 1.0, "snapped full");
-        let other_fight = view(99, vec![unit(0, Team::Party)]);
+    fn a_capped_hero_has_no_xp_bar() {
+        let mut hero = unit(0, Team::Party);
+        hero.xp = Some(XpView { xp: 45, next: 60 });
+        let mut capped = unit(1, Team::Party);
+        capped.xp = Some(XpView { xp: 0, next: 0 });
         let frames = HudModel::default()
-            .update(Some(&with_atb(200)), Some(&other_fight), 11, 0.5, &[], db())
+            .update(
+                Some(&view(10, vec![hero, capped, unit(5, Team::Enemy)])),
+                12,
+                0.0,
+                db(),
+            )
             .expect("a fight");
-        assert_eq!(
-            frames.party[0].atb_shown, 0.2,
-            "the next fight is not the next value"
-        );
-    }
-
-    // ATB stands for a unit that is not filling: casting, or down.
-    #[test]
-    fn atb_stands_while_casting_or_down() {
-        let mut model = HudModel::default();
-        let mut one = unit(0, Team::Party);
-        one.atb = 100;
-        model.update(Some(&view(10, vec![one.clone()])), None, 10, 0.0, &[], db());
-        one.atb = 200;
-        one.status = UnitStatus::Dead;
-        let frames = model
-            .update(Some(&view(10, vec![one])), None, 11, 0.5, &[], db())
-            .expect("a fight");
-        assert_eq!(frames.party[0].atb_shown, 0.2);
+        assert_eq!(frames.party[0].xp, Some(0.75));
+        assert_eq!(frames.party[1].xp, None, "capped");
+        assert_eq!(frames.enemies[0].xp, None, "an enemy");
+        assert_eq!(xp_fraction(XpView { xp: 0, next: 0 }), None);
+        assert_eq!(xp_fraction(XpView { xp: 0, next: 10 }), Some(0.0));
     }
 
     fn fireball(ends_at: u64) -> CastView {
@@ -549,7 +483,7 @@ mod tests {
         assert!(length >= 10, "fireball has a cast");
         let fraction = |model: &mut HudModel, ends, tick, into| {
             model
-                .update(Some(&casting(10, ends)), None, tick, into, &[], db())
+                .update(Some(&casting(10, ends)), tick, into, db())
                 .expect("a fight")
                 .party[0]
                 .cast
@@ -559,7 +493,7 @@ mod tests {
         };
         let ends = 20 + length;
         let mut seen = HudModel::default();
-        seen.update(Some(&with_atb(0)), None, 19, 0.0, &[], db());
+        seen.update(Some(&view(10, vec![unit(0, Team::Party)])), 19, 0.0, db());
         assert_eq!(fraction(&mut seen, ends, 20, 0.0), 0.0);
         let half = 20 + length / 2;
         let want = (length / 2) as f32 / length as f32;
@@ -593,14 +527,7 @@ mod tests {
         let mut model = HudModel::default();
         let left = |model: &mut HudModel, holder: &CombatUnitView, tick| {
             let frames = model
-                .update(
-                    Some(&view(10, vec![holder.clone()])),
-                    None,
-                    tick,
-                    0.0,
-                    &[],
-                    db(),
-                )
+                .update(Some(&view(10, vec![holder.clone()])), tick, 0.0, db())
                 .expect("a fight");
             assert_eq!(frames.party[0].auras.len(), 1, "the hidden one has no icon");
             let aura = frames.party[0].auras[0].clone();
@@ -628,20 +555,13 @@ mod tests {
         holder.auras = vec![renew(110)];
         let mut model = HudModel::default();
         let first = model
-            .update(
-                Some(&view(10, vec![holder.clone()])),
-                None,
-                10,
-                0.0,
-                &[],
-                db(),
-            )
+            .update(Some(&view(10, vec![holder.clone()])), 10, 0.0, db())
             .expect("a fight")
             .party[0]
             .auras[0]
             .remaining;
         let later = model
-            .update(Some(&view(10, vec![holder])), None, 50, 0.7, &[], db())
+            .update(Some(&view(10, vec![holder])), 50, 0.7, db())
             .expect("a fight")
             .party[0]
             .auras[0]

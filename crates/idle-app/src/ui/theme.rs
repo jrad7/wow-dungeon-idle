@@ -60,7 +60,6 @@ pub const BAR_HEALTH: Color = rgb8(0x1F, 0x9E, 0x2E);
 pub const BAR_MANA: Color = rgb8(0x2F, 0x5F, 0xD6);
 pub const BAR_RAGE: Color = rgb8(0xC0, 0x28, 0x28);
 pub const BAR_ENERGY: Color = rgb8(0xC9, 0xA6, 0x12);
-pub const BAR_ATB: Color = rgb8(0x8C, 0x8C, 0x96);
 pub const BAR_CAST: Color = rgb8(0xE0, 0x9A, 0x1F);
 pub const BAR_XP: Color = rgb8(0x8A, 0x3F, 0xC4);
 
@@ -111,7 +110,7 @@ pub const ICON_SMALL: f32 = 24.0;
 pub const ICON: f32 = 36.0;
 pub const PORTRAIT: f32 = 48.0;
 pub const BAR_HEIGHT: f32 = 16.0;
-/// A unit frame's thinner bars: its resource, and its ATB or cast.
+/// A unit frame's thinner bars: its resource and its XP.
 pub const BAR_HEIGHT_THIN: f32 = 6.0;
 pub const BAR_HEIGHT_CAST: f32 = 14.0;
 pub const UNIT_FRAME_WIDTH: f32 = 200.0;

@@ -12,7 +12,7 @@ use bevy::input::keyboard::{Key, KeyboardInput, NativeKey};
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use idle_app::hud::model::{UnitFrame, fraction, hp_text};
+use idle_app::hud::model::{UnitFrame, fraction, hp_text, xp_fraction};
 use idle_app::hud::{AuraIcon, FrameBar, Hud, HudColumn, UnitFrameNode};
 use idle_app::player::controls::{AbandonButton, AbandonConfirm, SpeedButton};
 use idle_app::screens::{CommandFailures, Intent};
@@ -22,7 +22,7 @@ use idle_app::ui::{Bar, ModalAnswer, Tooltip, UiButton};
 use idle_app::{AppConfig, AppState, RunState, Session};
 use idle_content::abilities::AuraKind;
 use idle_sim::snapshot::{AuraView, CombatView, MemberVitalsView, UnitStatus, aura_lines};
-use idle_sim::state::{Speed, Tick};
+use idle_sim::state::{Speed, Team, Tick};
 use idle_sim::{Command, Game};
 
 const LIMIT: u32 = 40_000;
@@ -154,8 +154,8 @@ fn replay(content: Arc<idle_content::ContentDb>, issued: &Issued, to: u64) -> BT
     }
 }
 
-/// What a frame drawn at `tick` must say, from the sim's view of that tick and the next.
-fn check_frame(frame: &UnitFrame, view: &CombatView, next: Option<&CombatView>, tick: u64) {
+/// What a frame drawn at `tick` must say, from the sim's view of that tick.
+fn check_frame(frame: &UnitFrame, view: &CombatView, tick: u64) {
     let unit = view
         .units
         .iter()
@@ -175,7 +175,16 @@ fn check_frame(frame: &UnitFrame, view: &CombatView, next: Option<&CombatView>, 
         (spawn.name.as_str(), spawn.level)
     );
     assert_eq!(frame.status, unit.status, "{at}");
-    assert_eq!(frame.atb, unit.atb, "{at}");
+    // [PRES-040] issue #3: a party frame's XP bar is the view's XP, none at the cap; an enemy has none.
+    match spawn.team {
+        Team::Party => {
+            let xp = unit
+                .xp
+                .unwrap_or_else(|| panic!("{at}: a party unit has XP"));
+            assert_eq!(frame.xp, xp_fraction(xp), "{at}");
+        }
+        Team::Enemy => assert_eq!((frame.xp, unit.xp), (None, None), "{at}"),
+    }
     assert_eq!(
         frame
             .cast
@@ -204,39 +213,6 @@ fn check_frame(frame: &UnitFrame, view: &CombatView, next: Option<&CombatView>, 
         })
         .collect();
     assert_eq!(shown, want, "{at}");
-
-    // [PRES-040] ATB: the tick's value, on its way to the next one, or snapped full.
-    let here = fraction(unit.atb as f32, view.atb_full);
-    let ahead = next
-        .and_then(|next| {
-            next.units
-                .iter()
-                .find(|other| other.spawn.unit == frame.unit)
-        })
-        .map(|other| fraction(other.atb as f32, view.atb_full));
-    let snapped = frame.atb_shown == 1.0;
-    let rising = ahead.is_some_and(|ahead| ahead >= here);
-    let filling = unit.status == UnitStatus::Active && unit.cast.is_none();
-    if !snapped {
-        if filling && rising {
-            let ahead = ahead.unwrap_or(here);
-            assert!(
-                frame.atb_shown >= here - 1e-4,
-                "{at}: {} < {here}",
-                frame.atb_shown
-            );
-            assert!(
-                frame.atb_shown <= ahead + 1e-4,
-                "{at}: {} > {ahead}",
-                frame.atb_shown
-            );
-        } else {
-            assert_eq!(
-                frame.atb_shown, here,
-                "{at}: a bar with nowhere to go stands"
-            );
-        }
-    }
 }
 
 /// A walk frame drawn at `tick` says what the vitals view of that tick says.
@@ -259,6 +235,7 @@ fn check_walk_frame(frame: &UnitFrame, vitals: &[MemberVitalsView], tick: u64) {
     );
     assert_eq!(frame.status == UnitStatus::Dead, member.dead, "{at}");
     assert!(frame.cast.is_none() && frame.auras.is_empty(), "{at}");
+    assert_eq!(frame.xp, xp_fraction(member.xp), "{at}: the walk's XP bar");
 }
 
 /// [PRES-063] Every aura icon on screen carries `aura_tooltip` of its aura as the frame has it, with
@@ -362,7 +339,15 @@ fn check_drawn(app: &mut App) -> usize {
         let want = match kind {
             FrameBar::Hp => fraction(owner.hp as f32, owner.hp_max),
             FrameBar::Resource => fraction(owner.resource_now as f32, owner.resource_max),
-            FrameBar::Atb => owner.atb_shown,
+            FrameBar::Xp => {
+                assert_eq!(
+                    owner.team,
+                    Team::Party,
+                    "{}: only a party frame has XP",
+                    owner.name
+                );
+                owner.xp.unwrap_or(0.0)
+            }
             FrameBar::Cast => owner.cast.as_ref().map_or(0.0, |cast| cast.fraction),
         };
         assert_eq!(bar.target(), want, "{kind:?} of {}", owner.name);
@@ -419,13 +404,12 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
         .max()
         .expect("a fight was shown");
     let views = replay(content, &issued, last + 1);
-    let (mut casts, mut auras, mut down) = (0, 0, 0);
+    let (mut casts, mut auras, mut down, mut xp_bars) = (0, 0, 0, 0);
     for (tick, frames) in &seen {
         let view = views[tick]
             .0
             .as_ref()
             .unwrap_or_else(|| panic!("no fight at tick {tick}"));
-        let next = views.get(&(tick + 1)).and_then(|next| next.0.as_ref());
         let active = view
             .units
             .iter()
@@ -437,10 +421,11 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
             "tick {tick}: a frame per unit in the fight"
         );
         for frame in frames {
-            check_frame(frame, view, next, *tick);
+            check_frame(frame, view, *tick);
             casts += usize::from(frame.cast.is_some());
             auras += frame.auras.len();
             down += usize::from(frame.status == UnitStatus::Dead);
+            xp_bars += usize::from(frame.xp.is_some_and(|xp| xp > 0.0));
         }
     }
     // D10 of Phase 5: between fights the party's frames are the vitals view of the tick on screen.
@@ -462,7 +447,7 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
         }
     }
     eprintln!(
-        "{} frames with a fight over {} fights, {} on the walk ({hurt} hurt); {bars} bars and {tips} aura tooltips checked; {casts} casts, {auras} aura icons, {down} down",
+        "{} frames with a fight over {} fights, {} on the walk ({hurt} hurt); {bars} bars and {tips} aura tooltips checked; {casts} casts, {auras} aura icons, {down} down, {xp_bars} part-filled XP bars",
         seen.len(),
         fights.len(),
         walked.len()
@@ -472,6 +457,7 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
     assert!(hurt > 0 && tips > 0, "{hurt} hurt, {tips} tooltips");
     assert!(fights.len() >= 3);
     assert!(casts > 0 && auras > 0 && down > 0);
+    assert!(xp_bars > 0, "the party's XP shows after its first fight");
 }
 
 fn key(app: &mut App, code: KeyCode) {

@@ -124,7 +124,6 @@ fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWr
                                 (BarKind::Mana, 0.55, "Mana 550 / 1000"),
                                 (BarKind::Rage, 0.3, "Rage 30 / 100"),
                                 (BarKind::Energy, 0.9, "Energy 90 / 100"),
-                                (BarKind::Atb, 0.4, ""),
                                 (BarKind::Cast, 0.7, "Fireball"),
                                 (BarKind::Xp, 0.15, "XP 15%"),
                             ] {

@@ -1,4 +1,4 @@
-//! `Bar`: HP, resource, ATB, cast (spec 10 §3.8). A plain `f32` fraction: a screen works out what to
+//! `Bar`: HP, resource, XP, cast (spec 10 §3.8). A plain `f32` fraction: a screen works out what to
 //! show from a view, and this only draws it.
 
 use bevy::ecs::relationship::RelatedSpawner;
@@ -15,7 +15,6 @@ pub enum BarKind {
     Mana,
     Rage,
     Energy,
-    Atb,
     Cast,
     Xp,
 }
@@ -27,7 +26,6 @@ impl BarKind {
             BarKind::Mana => theme::BAR_MANA,
             BarKind::Rage => theme::BAR_RAGE,
             BarKind::Energy => theme::BAR_ENERGY,
-            BarKind::Atb => theme::BAR_ATB,
             BarKind::Cast => theme::BAR_CAST,
             BarKind::Xp => theme::BAR_XP,
         }
