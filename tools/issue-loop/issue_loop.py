@@ -209,6 +209,14 @@ def plan_field(path: Path, field: str) -> str | None:
     return m.group(1).strip() if m else None
 
 
+def ticked_tasks(n: int) -> int:
+    """How many plan tasks are ticked; a resume that raises it made progress."""
+    path = plan_file(n)
+    if path is None:
+        return 0
+    return sum(1 for line in path.read_text().splitlines() if line.lstrip().startswith("- [x]"))
+
+
 def plan_revision(n: int) -> int | None:
     p = plan_file(n)
     if not p:
@@ -521,9 +529,15 @@ def execute(action: tuple[str, int, str, dict | None], state: dict) -> None:
     elif kind in ("approve", "continue"):
         work()
     elif kind == "resume":
+        # /continue-dev does one task per session, so a plan resumes once per task. Count
+        # only resumes that tick nothing: a run that finishes a task resets the budget.
+        before = ticked_tasks(n)
         state["resumes"][str(n)] = state["resumes"].get(str(n), 0) + 1
         save_state(state)
         work()
+        if ticked_tasks(n) > before:
+            state["resumes"][str(n)] = 0
+            save_state(state)
     elif kind == "push":
         reply("issue-loop: " + do_push())
     elif kind == "cancel":

@@ -87,7 +87,7 @@ Exactly one `claude:*` status label at a time, set with
 | `claude:needs-info` | triage posted questions or a recommendation to close; waiting on the owner |
 | `claude:awaiting-approval` | plan posted; waiting on `/approve` or `/revise` |
 | `claude:approved` | approval verified; work queued |
-| `claude:in-progress` | tasks are being done; the poller resumes it if a run stops early |
+| `claude:in-progress` | tasks are being done, one per run; the poller starts the next run |
 | `claude:blocked` | a task hit a question only the owner can answer |
 | `claude:awaiting-push` | merged to local `main`; waiting on `/push` |
 | `claude:cancelled` | owner cancelled the plan |
@@ -154,8 +154,10 @@ Task Scheduler task at logon that runs `wsl.exe --exec /bin/true`.
 Each tick, in order, does at most one Claude run:
 
 1. the oldest unhandled owner command (§2);
-2. resume a `claude:in-progress` issue whose last run stopped early, at most
-   `WDI_MAX_RESUMES` (3) times between owner commands;
+2. resume a `claude:in-progress` issue for its next task (`/continue-dev` does one
+   task per run, in a fresh session, to keep each run's context small). A run that
+   ticks a task resets the count; `WDI_MAX_RESUMES` (3) runs in a row that tick
+   nothing stop the resumes until the next owner command;
 3. auto-plan the oldest open issue opened by the owner that has no `claude:*`
    label and no plan file (off with `WDI_AUTO_PLAN=0`).
 

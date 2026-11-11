@@ -1,7 +1,7 @@
 ---
 name: continue-dev
-description: Resume wow-dungeon-idle development exactly where the last session stopped — find interrupted or blocked work, otherwise work the oldest owner-approved GitHub-issue plan in ../planning/issues/ through all its tasks, otherwise pick the next unchecked backlog task from ../planning/backlog/; implement per spec, commit with task trailers, merge to main, and tick the plan. Use when asked to "continue", "keep building", "pick up where we left off", "next task", "work issue N", or /continue-dev.
-argument-hint: "[task-id | issue N | N tasks | all]"
+description: Resume wow-dungeon-idle development exactly where the last session stopped — find interrupted or blocked work, otherwise work the next task of the oldest owner-approved GitHub-issue plan in ../planning/issues/, otherwise pick the next unchecked backlog task from ../planning/backlog/; implement per spec, commit with task trailers, merge to main, tick the plan, and stop. One task per session. Use when asked to "continue", "keep building", "pick up where we left off", "next task", "work issue N", or /continue-dev.
+argument-hint: "[task-id | issue N]"
 ---
 
 # Continue development
@@ -24,15 +24,19 @@ Paths: `REPO=~/wow-dungeon-idle/repo`, `PLAN=~/wow-dungeon-idle/planning`,
 
 ## Arguments
 
-- none: complete **one** task (or finish the interrupted one), then report.
-- a task id like `1.2.3`: do that task. Check its prerequisites first.
-- `issue N` (or `#N`): work the approved plan for issue N, every remaining task
-  in order, to completion. An issue task id like `I12.2` does that one task.
-- none, when Step 2 lands on an approved issue plan: the whole plan, as for
-  `issue N`. The owner approved the plan as a unit.
-- a number `N`: complete up to N tasks in sequence.
-- `all`: keep going until the phase ends, you are blocked, or the context
-  gets tight. Stop between tasks, never in the middle of one.
+**One task per session, always.** Finish one task (or the interrupted one),
+report, and stop. Never start a second task in the same session, whatever the
+argument says: every call re-sends the whole conversation, so a session that
+runs several tasks pays for all the earlier ones on each call (issue 7 ran
+three tasks in one session and re-read 77M tokens of context in about an
+hour). The next `/continue-dev`, or the issue poller, picks up the next task in
+a fresh session.
+
+- none: the next task, from Step 2.
+- a task id like `1.2.3` or `I12.2`: do that task. Check its prerequisites first.
+- `issue N` (or `#N`): the next unticked task of the approved plan for issue N.
+  The plan was approved as a unit, but it is still worked one task per session.
+- an old `N` or `all` argument: treat it as none, and say so in the report.
 - anything else (for example "write the phase 4 plan"): do what it asks, after
   Steps 1 and 2. It does not lift a stop below, such as an unreviewed phase.
 
@@ -130,7 +134,8 @@ Decide in this order. The first match wins:
      owner said to.
    - `partial`: resume that branch and finish the task.
    - The work looks complete but is not merged: verify it (Step 4) and
-     merge it (Step 5).
+     merge it (Step 5). An issue plan's branch with unticked plan tasks is
+     not complete: its next task is the next unticked one.
    - A branch whose commits carry `Task: I<N>.<k>` belongs to issue plan N:
      re-check `just issues approval N` before resuming (a revision since voids the
      approval: stop and report it), then carry on with "Issue plans". A `blocked`
@@ -203,17 +208,20 @@ replaces the phase file; its task blocks are the task specs.
    Every task commits on it with `Task-Status: done` when finished; the merge to
    `main` (Step 5.3) happens once, after the last task. Keep `just check` green
    at every task's commit anyway.
-3. **Each task** is its plan block: do it yourself, or hand it to a subagent
-   with the block verbatim, the repo rules (CLAUDE.md, never push, merge only
-   by you, no new ADRs or tasks) and the worktree path, then review its diff and
+3. **Each task** is its plan block: do it yourself, or hand it to a fresh
+   subagent (never a fork: a fork copies this whole conversation) with the
+   block verbatim, the repo rules (CLAUDE.md, never push, merge only by you,
+   no new ADRs or tasks) and the worktree path, then review its diff and
    run the Done check yourself. Tasks are in order; never skip one.
 4. **After each task**: tick it in the plan file
    (`- [x] ... *(Done YYYY-MM-DD, <short-hash> on <branch>; <note>)*`) and post a
    short progress comment: `just issues comment N <file>` with
-   `I<N>.<k> <title> done (<hash>), <done>/<total>; next I<N>.<k+1>.` Then the next
-   task, without stopping, until the plan is finished, blocked, or the context is
-   tight. If you stop for context, leave the label `claude:in-progress` and say in
-   the report and on the issue where it stopped; the poller resumes it.
+   `I<N>.<k> <title> done (<hash>), <done>/<total>; next I<N>.<k+1>.` Then, unless
+   that was the plan's last task, **stop**: leave the worktree with `ExitWorktree`
+   and `keep`, do not merge, leave the label `claude:in-progress`, and report. The
+   next session finds the unmerged plan branch (Step 2, case 1) and does the next
+   task; the poller starts that session itself. The last task goes straight on to
+   Finish (item 6) in the same session.
 5. **Blocked**: commit `blocked` as Step 3.5 says, but the question goes to the
    issue (comment with options and your recommendation, label
    `claude:blocked`) and into the plan's revision log. Do not write an ADR for it.
@@ -309,7 +317,7 @@ replaces the phase file; its task blocks are the task specs.
    `*(Done YYYY-MM-DD, merged to main, <short-hash>; <one-line note>)*`.
    What you found along the way goes in that note, not in a new task, unless a stated
    exit criterion needs it (Phase boundaries). List leftovers in the report.
-6. If more tasks were requested (argument `N` or `all`), go back to Step 2.
+6. Stop. Do not go back to Step 2 for another task (see Arguments).
 
 ## Report
 
