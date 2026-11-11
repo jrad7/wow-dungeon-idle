@@ -14,8 +14,13 @@
 //! - **An aura's sweep** is `until` less the tick, over the aura's `duration_ticks`. While its holder is
 //!   down the sweep stands still, from the first tick the model saw it `Dead` or `Fled` (ADR-0034); a
 //!   spawn with `hp: 0` is down from the start.
+//!
+//! An untimed buff that every party member not down carries with the same stacks (a boon, a party buff
+//! such as Power Word: Fortitude) is taken off every party frame and shown once, in
+//! [`HudFrames::party_auras`] (issue #13, [`party_auras`]); timed buffs, debuffs and one hero's own
+//! untimed buffs stay on their frames.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use idle_content::ContentDb;
 use idle_content::abilities::AuraKind;
@@ -89,6 +94,9 @@ pub struct HudFrames {
     pub tick: u64,
     pub party: Vec<UnitFrame>,
     pub enemies: Vec<UnitFrame>,
+    /// The party's shared untimed buffs (issue #13), shown once under the party frames and on no party
+    /// frame ([`party_auras`]); none on the walk.
+    pub party_auras: Vec<AuraFrame>,
 }
 
 impl HudFrames {
@@ -147,6 +155,7 @@ impl HudModel {
                 Team::Enemy => frames.enemies.push(frame),
             }
         }
+        frames.party_auras = party_auras(&mut frames.party);
         Some(frames)
     }
 
@@ -243,6 +252,42 @@ impl HudModel {
     }
 }
 
+/// The party's shared untimed buffs (issue #13, D1 (a)): an aura with no clock (`until` is `None`) that
+/// is a buff, carried with the same id and stacks by every party frame whose unit is not `Dead` or
+/// `Fled`. They are returned in the order the first such frame lists them, and every aura with one of
+/// their ids is taken off every party frame, a down one's too. With no living holder, none and no
+/// change.
+pub fn party_auras(party: &mut [UnitFrame]) -> Vec<AuraFrame> {
+    let mut holders = party
+        .iter()
+        .filter(|frame| !matches!(frame.status, UnitStatus::Dead | UnitStatus::Fled));
+    let Some(first) = holders.next() else {
+        return Vec::new();
+    };
+    let others: Vec<&UnitFrame> = holders.collect();
+    let shared: Vec<AuraFrame> = first
+        .auras
+        .iter()
+        .filter(|aura| aura.until.is_none() && aura.kind == AuraKind::Buff)
+        .filter(|aura| {
+            others.iter().all(|frame| {
+                frame
+                    .auras
+                    .iter()
+                    .any(|held| held.aura == aura.aura && held.stacks == aura.stacks)
+            })
+        })
+        .cloned()
+        .collect();
+    let ids: BTreeSet<&str> = shared.iter().map(|aura| aura.aura.as_str()).collect();
+    if !ids.is_empty() {
+        for frame in party.iter_mut() {
+            frame.auras.retain(|aura| !ids.contains(aura.aura.as_str()));
+        }
+    }
+    shared
+}
+
 /// The party between fights, from `RunView.vitals` as of the tick on screen (spec 10 §3.6, D10 of
 /// Phase 5): each member's name, level, HP and resource, with the unit id the next fight gives it (its
 /// slot, `[COMBAT-020]`), and its XP bar. No cast or aura: the walk has none to show.
@@ -275,6 +320,7 @@ pub fn walk_frames(vitals: &[MemberVitalsView], tick: u64) -> HudFrames {
             })
             .collect(),
         enemies: Vec::new(),
+        party_auras: Vec::new(),
     }
 }
 
@@ -410,6 +456,115 @@ mod tests {
             stacks: 1,
             until: Some(Tick(until)),
         }
+    }
+
+    fn untimed(id: &str, kind: AuraKind, stacks: u8) -> AuraView {
+        AuraView {
+            aura: id.to_owned(),
+            name: id.to_owned(),
+            icon: None,
+            kind,
+            stacks,
+            until: None,
+        }
+    }
+
+    fn ids(auras: &[AuraFrame]) -> Vec<&str> {
+        auras.iter().map(|aura| aura.aura.as_str()).collect()
+    }
+
+    fn shown(units: Vec<CombatUnitView>) -> HudFrames {
+        HudModel::default()
+            .update(Some(&view(10, units)), 20, 0.0, db())
+            .expect("a fight")
+    }
+
+    // [PRES-047] issue #13: an untimed buff every living hero carries leaves every frame for the row;
+    // one only some carry, a timed buff and an untimed debuff stay where they are.
+    #[test]
+    fn shared_untimed_buffs_leave_the_frames() {
+        let (a, b, d) = ("aura:a", "aura:b", "aura:d");
+        let party: Vec<_> = (0..3)
+            .map(|id| {
+                let mut hero = unit(id, Team::Party);
+                hero.auras = vec![
+                    untimed(a, AuraKind::Buff, 1),
+                    renew(500),
+                    untimed(d, AuraKind::Debuff, 1),
+                ];
+                if id > 0 {
+                    hero.auras.insert(1, untimed(b, AuraKind::Buff, 1));
+                }
+                hero
+            })
+            .collect();
+        let frames = shown(party);
+        assert_eq!(ids(&frames.party_auras), [a]);
+        assert_eq!(ids(&frames.party[0].auras), ["aura:priest.renew", d]);
+        for frame in &frames.party[1..] {
+            assert_eq!(ids(&frame.auras), [b, "aura:priest.renew", d]);
+        }
+    }
+
+    // [PRES-047] issue #13: a down hero neither holds the row back nor keeps a shared buff on its frame.
+    #[test]
+    fn a_down_hero_does_not_hold_back_the_row() {
+        let a = "aura:a";
+        let mut living = unit(0, Team::Party);
+        living.auras = vec![untimed(a, AuraKind::Buff, 1)];
+        let mut other = living.clone();
+        other.spawn.unit = UnitId(1);
+        let mut dead_without = unit(2, Team::Party);
+        dead_without.status = UnitStatus::Dead;
+        let mut dead_with = living.clone();
+        dead_with.spawn.unit = UnitId(3);
+        dead_with.status = UnitStatus::Dead;
+        let mut fled_with = dead_with.clone();
+        fled_with.spawn.unit = UnitId(4);
+        fled_with.status = UnitStatus::Fled;
+        let frames = shown(vec![living, other, dead_without, dead_with, fled_with]);
+        assert_eq!(ids(&frames.party_auras), [a]);
+        assert!(frames.party.iter().all(|frame| frame.auras.is_empty()));
+    }
+
+    // [PRES-047] issue #13: the same buff at different stacks is not shared.
+    #[test]
+    fn different_stacks_stay_on_the_frames() {
+        let a = "aura:a";
+        let mut one = unit(0, Team::Party);
+        one.auras = vec![untimed(a, AuraKind::Buff, 2)];
+        let mut two = unit(1, Team::Party);
+        two.auras = vec![untimed(a, AuraKind::Buff, 1)];
+        let frames = shown(vec![one, two]);
+        assert!(frames.party_auras.is_empty());
+        assert_eq!(ids(&frames.party[0].auras), [a]);
+        assert_eq!(ids(&frames.party[1].auras), [a]);
+    }
+
+    // [PRES-047] issue #13: with every hero down there is no row, and the frames keep their auras.
+    #[test]
+    fn no_living_holder_no_row() {
+        let mut dead = unit(0, Team::Party);
+        dead.status = UnitStatus::Dead;
+        dead.auras = vec![untimed("aura:a", AuraKind::Buff, 1)];
+        let frames = shown(vec![dead]);
+        assert!(frames.party_auras.is_empty());
+        assert_eq!(ids(&frames.party[0].auras), ["aura:a"]);
+        assert!(walk_frames(&[], 5).party_auras.is_empty());
+    }
+
+    // [PRES-047] issue #13: enemies keep their auras, even one every hero also carries.
+    #[test]
+    fn enemies_keep_their_auras() {
+        let a = "aura:a";
+        let mut hero = unit(0, Team::Party);
+        hero.auras = vec![untimed(a, AuraKind::Buff, 1)];
+        let mut enemy = unit(5, Team::Enemy);
+        enemy.auras = vec![untimed(a, AuraKind::Buff, 1)];
+        let frames = shown(vec![hero, enemy]);
+        assert_eq!(ids(&frames.party_auras), [a]);
+        assert!(frames.party[0].auras.is_empty());
+        assert_eq!(ids(&frames.enemies[0].auras), [a]);
     }
 
     // [PRES-040] Every number on a frame is the view's, and each side gets its own column.

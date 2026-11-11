@@ -1050,7 +1050,8 @@ mod tests {
 
             saves += 1;
             casts += drawn.all().filter(|frame| frame.cast.is_some()).count();
-            auras += drawn.all().map(|frame| frame.auras.len()).sum::<usize>();
+            auras +=
+                drawn.all().map(|frame| frame.auras.len()).sum::<usize>() + drawn.party_auras.len();
             down += drawn
                 .all()
                 .filter(|frame| frame.status == UnitStatus::Dead)

@@ -15,7 +15,7 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, WindowResolution};
-use idle_app::hud::model::{UnitFrame, fraction, hp_text, xp_fraction};
+use idle_app::hud::model::{AuraFrame, UnitFrame, fraction, hp_text, xp_fraction};
 use idle_app::hud::{AuraIcon, FrameBar, Hud, HudColumn, UnitFrameNode};
 use idle_app::player::controls::{AbandonButton, AbandonConfirm, RunControls, SpeedButton};
 use idle_app::player::ticker::TickerPanel;
@@ -159,8 +159,42 @@ fn replay(content: Arc<idle_content::ContentDb>, issued: &Issued, to: u64) -> BT
     }
 }
 
-/// What a frame drawn at `tick` must say, from the sim's view of that tick.
-fn check_frame(frame: &UnitFrame, view: &CombatView, tick: u64) {
+/// What the party buff row drawn at `tick` must hold (issue #13, `[PRES-047]`): only untimed buffs that
+/// every party unit of the view not down carries with the same stacks.
+fn check_party_row(row: &[AuraFrame], view: &CombatView, tick: u64) {
+    let living: Vec<_> = view
+        .units
+        .iter()
+        .filter(|unit| {
+            unit.spawn.team == Team::Party
+                && !matches!(
+                    unit.status,
+                    UnitStatus::Dead | UnitStatus::Fled | UnitStatus::Inactive
+                )
+        })
+        .collect();
+    for aura in row {
+        assert!(
+            aura.until.is_none() && aura.kind == AuraKind::Buff,
+            "tick {tick}: {} is an untimed buff",
+            aura.aura
+        );
+        for unit in &living {
+            assert!(
+                unit.auras.iter().any(|held| held.aura == aura.aura
+                    && held.stacks == aura.stacks
+                    && held.until.is_none()),
+                "tick {tick}: {} carries {}",
+                unit.spawn.name,
+                aura.aura
+            );
+        }
+    }
+}
+
+/// What a frame drawn at `tick` must say, from the sim's view of that tick; a party frame leaves out the
+/// auras shown once in the party buff row (`row`, issue #13).
+fn check_frame(frame: &UnitFrame, view: &CombatView, row: &[AuraFrame], tick: u64) {
     let unit = view
         .units
         .iter()
@@ -209,6 +243,9 @@ fn check_frame(frame: &UnitFrame, view: &CombatView, tick: u64) {
         .auras
         .iter()
         .filter(|aura| aura.kind != AuraKind::Hidden)
+        .filter(|aura| {
+            spawn.team == Team::Enemy || !row.iter().any(|shared| shared.aura == aura.aura)
+        })
         .map(|aura| {
             (
                 aura.aura.as_str(),
@@ -387,7 +424,7 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
     let mut issued = Issued::default();
     into_a_run(&mut app, &mut issued);
 
-    let mut seen: Vec<(u64, Vec<UnitFrame>)> = Vec::new();
+    let mut seen: Vec<(u64, Vec<UnitFrame>, Vec<AuraFrame>)> = Vec::new();
     let mut walked: Vec<(u64, Vec<UnitFrame>)> = Vec::new();
     let (mut bars, mut tips, mut fights) = (0, 0, std::collections::BTreeSet::new());
     for _ in 0..LIMIT {
@@ -400,7 +437,11 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
                 walked.push((shown.tick, shown.party.clone()));
             } else {
                 fights.insert(shown.started);
-                seen.push((shown.tick, shown.all().cloned().collect()));
+                seen.push((
+                    shown.tick,
+                    shown.all().cloned().collect(),
+                    shown.party_auras.clone(),
+                ));
             }
         }
         if run_state(&app) == Some(RunState::Summary) {
@@ -414,13 +455,14 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
     let content = app.world().resource::<Content>().0.clone();
     let last = seen
         .iter()
-        .chain(&walked)
-        .map(|(tick, _)| *tick)
+        .map(|(tick, ..)| *tick)
+        .chain(walked.iter().map(|(tick, _)| *tick))
         .max()
         .expect("a fight was shown");
     let views = replay(content, &issued, last + 1);
     let (mut casts, mut auras, mut down, mut xp_bars) = (0, 0, 0, 0);
-    for (tick, frames) in &seen {
+    let mut row_auras = 0;
+    for (tick, frames, row) in &seen {
         let view = views[tick]
             .0
             .as_ref()
@@ -435,8 +477,10 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
             active,
             "tick {tick}: a frame per unit in the fight"
         );
+        check_party_row(row, view, *tick);
+        row_auras += row.len();
         for frame in frames {
-            check_frame(frame, view, *tick);
+            check_frame(frame, view, row, *tick);
             casts += usize::from(frame.cast.is_some());
             auras += frame.auras.len();
             down += usize::from(frame.status == UnitStatus::Dead);
@@ -472,6 +516,8 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
     assert!(hurt > 0 && tips > 0, "{hurt} hurt, {tips} tooltips");
     assert!(fights.len() >= 3);
     assert!(casts > 0 && auras > 0 && down > 0);
+    // Issue #13: the seeded party (a priest's Power Word: Fortitude) fills the party buff row.
+    assert!(row_auras > 0, "the party buff row was never filled");
     assert!(xp_bars > 0, "the party's XP shows after its first fight");
 }
 
