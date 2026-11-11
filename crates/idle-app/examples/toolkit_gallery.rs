@@ -214,6 +214,11 @@ fn open_loot(mut commands: Commands, fonts: Res<idle_app::ui::UiFonts>) {
                 vec![roller("Yanawa", "class:druid", false)]
             },
             can_roll,
+            tip: vec![idle_app::ui::TipLine::new(
+                name.to_owned(),
+                idle_app::ui::TipTone::Title(idle_app::ui::theme::quality_colour(quality)),
+            )],
+            compare: Vec::new(),
         };
     let popup = LootPopup {
         title: "Taragaman the Hungerer defeated!".to_owned(),
@@ -271,6 +276,7 @@ fn open_loot_results(mut commands: Commands, fonts: Res<idle_app::ui::UiFonts>) 
         rolls,
         outcome: outcome.to_owned(),
         guild_win,
+        tip: Vec::new(),
     };
     let items = vec![
         item(

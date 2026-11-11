@@ -1848,6 +1848,21 @@ fn loot_roll_lines(held: &[LootRollView]) -> Vec<String> {
         })
         .collect();
     lines.push(format!("may roll: {}", list_or_none(&rollers)));
+    // Issue #11: what each guild roller wears in the slots the item would fill or empty.
+    for r in first.rollers.iter().filter(|r| !r.worn.is_empty()) {
+        let worn: Vec<String> = r
+            .worn
+            .iter()
+            .map(|w| {
+                let item = w
+                    .item
+                    .as_ref()
+                    .map_or_else(|| "nothing".to_owned(), item_text);
+                format!("{:?} {item}", w.slot)
+            })
+            .collect();
+        lines.push(format!("{} wears: {}", r.name, worn.join(", ")));
+    }
     if !first.guild_can_roll {
         lines.push("none of your heroes can use it: pass".to_owned());
     }
@@ -1903,8 +1918,8 @@ mod tests {
     // flagged, with an upgrade marker), and what follows; a `LootRolled` each roll and the outcome.
     #[test]
     fn loot_roll_lines_and_rolled_line() {
-        use idle_content::progression::{ArmorType, Quality, SlotKind};
-        use idle_sim::snapshot::RollerView;
+        use idle_content::progression::{ArmorType, Quality, Slot, SlotKind};
+        use idle_sim::snapshot::{RollerView, WornView};
         let item = ItemView {
             id: ItemInstanceId(7),
             item: "item:chanting_blade".into(),
@@ -1932,14 +1947,30 @@ mod tests {
             class: "class:rogue".into(),
             is_guild: guild,
             upgrade,
+            worn: Vec::new(),
         };
+        // [PRES-113] issue #11: a guild roller's worn slots get their own line.
+        let mut grom = roller(0, "Grom", true, Some(42));
+        grom.worn = vec![
+            WornView {
+                slot: Slot::MainHand,
+                item: Some(ItemView {
+                    name: Some("Worn Axe".into()),
+                    quality: Some(Quality::Common),
+                    required_level: 1,
+                    item_level: 5,
+                    ..item.clone()
+                }),
+            },
+            WornView {
+                slot: Slot::OffHand,
+                item: None,
+            },
+        ];
         let held = vec![
             LootRollView {
                 item: item.clone(),
-                rollers: vec![
-                    roller(0, "Grom", true, Some(42)),
-                    roller(3, "Edric", false, None),
-                ],
+                rollers: vec![grom, roller(3, "Edric", false, None)],
                 guild_can_roll: true,
             },
             LootRollView {
@@ -1953,6 +1984,7 @@ mod tests {
             [
                 "item: Chanting Blade (Uncommon, ilvl 18), req 13, OneHand",
                 "may roll: Grom (guild, upgrade +42), Edric",
+                "Grom wears: MainHand Worn Axe (Common, ilvl 5), OffHand nothing",
                 "1 more item(s) to roll on after this",
             ]
         );

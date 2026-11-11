@@ -10,9 +10,9 @@ use idle_render::IconRef;
 use super::fonts::UiFonts;
 use super::theme;
 use super::{
-    BarKind, CardSpec, Disabled, ModalSpec, PortraitSource, ShowToast, TipIcon, TipLine, TipTone,
-    Tooltip, bar, button, card, card_footer, grid, icon_button, list, list_row, modal, panel,
-    panel_body, portrait, tabs, wrap_row,
+    BarKind, CardSpec, Disabled, ModalSpec, PortraitSource, ShowToast, TipCompare, TipIcon,
+    TipLine, TipPanel, TipTone, Tooltip, bar, button, card, card_footer, grid, icon_button, list,
+    list_row, modal, panel, panel_body, portrait, tabs, wrap_row,
 };
 
 const CLASSES: [&str; 9] = [
@@ -116,6 +116,15 @@ fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWr
                                         TipLine::new("+5 Strength", TipTone::Body),
                                         TipLine::new("Equip: +10 Attack Power", TipTone::Good),
                                         TipLine::new("Sells for 1s 20c", TipTone::Money),
+                                    ]),
+                                    // What two heroes wear, as the loot pop-up compares (issue #11).
+                                    TipCompare(vec![
+                                        gallery_worn("Aldric", "Worn Shortsword", "INV_Sword_04"),
+                                        gallery_worn(
+                                            "Brena",
+                                            "Tarnished Dagger",
+                                            "INV_Weapon_ShortBlade_01",
+                                        ),
                                     ]),
                                 ));
                                 row.spawn(icon_button(IconRef("Spell_Fire_FlameBolt".to_owned())));
@@ -244,4 +253,17 @@ fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWr
                     });
             });
         });
+}
+
+/// A comparison panel for the gallery's tooltip: what a hero wears.
+fn gallery_worn(hero: &str, item: &str, icon: &str) -> TipPanel {
+    TipPanel {
+        lines: vec![
+            TipLine::new(format!("Currently equipped: {hero}"), TipTone::Dim),
+            TipLine::new(item, TipTone::Title(theme::quality_colour(Quality::Common))),
+            TipLine::new("One-Hand, Sword", TipTone::Body),
+            TipLine::new("+2 Strength", TipTone::Body),
+        ],
+        icon: Some(IconRef(icon.to_owned())),
+    }
 }

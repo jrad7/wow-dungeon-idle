@@ -14,7 +14,7 @@ use idle_content::abilities::{AbilityDef, AuraKind, AuraScope, Cost, Effect, Sca
 use idle_content::common::{Resource, School};
 use idle_content::id::kind;
 use idle_content::progression::{
-    ArmorType, RawWowStats, SlotKind, TalentDef, TalentGrant, WeaponType,
+    ArmorType, RawWowStats, Slot, SlotKind, TalentDef, TalentGrant, WeaponType,
 };
 use idle_render::IconRef;
 use idle_sim::snapshot::{AuraView, ItemAuraWhen, ItemView, aura_lines};
@@ -22,7 +22,7 @@ use idle_sim::state::{HeroId, Tick};
 
 use crate::choice_ui::name_of;
 use crate::player::describe::money;
-use crate::ui::{TipLine, TipTone, theme};
+use crate::ui::{TipLine, TipPanel, TipTone, theme};
 
 /// A basis-point amount as a percentage: `250` is `2.5%`.
 pub fn percent_bp(bp: i32) -> String {
@@ -336,6 +336,45 @@ pub fn item_tooltip(item: &ItemView, heroes: &impl HeroNames) -> Vec<TipLine> {
         ));
     }
     lines
+}
+
+/// A "Currently equipped" panel beside a held loot item's tooltip (issue #11, `[PRES-063]`
+/// `[PRES-115]`): whose it is, then what `hero` wears in `slot` (`item_tooltip` of the worn item), or
+/// that the slot is empty. A hero's first panel (`first_of_hero`) ends with whether the held item is an
+/// upgrade for them, from the sim's score (`RollerView.upgrade`); the hero's other panels do not
+/// repeat it.
+pub fn worn_tooltip(
+    hero: &str,
+    slot: Slot,
+    worn: Option<&ItemView>,
+    upgrade: Option<i64>,
+    first_of_hero: bool,
+    heroes: &impl HeroNames,
+) -> TipPanel {
+    let mut lines = vec![TipLine::new(
+        format!("Currently equipped: {hero}"),
+        TipTone::Dim,
+    )];
+    match worn {
+        Some(item) => lines.extend(item_tooltip(item, heroes)),
+        None => lines.push(TipLine::new(
+            format!("Nothing in {}", crate::sheet::model::slot_label(slot)),
+            TipTone::Dim,
+        )),
+    }
+    if first_of_hero {
+        lines.push(match upgrade {
+            Some(delta) => TipLine::new(
+                format!("Upgrade for {hero} (score +{delta})"),
+                TipTone::Good,
+            ),
+            None => TipLine::new(format!("Not an upgrade for {hero}"), TipTone::Dim),
+        });
+    }
+    TipPanel {
+        lines,
+        icon: worn.and_then(item_icon),
+    }
 }
 
 fn kind_colour(kind: AuraKind) -> (bevy::color::Color, &'static str) {
@@ -764,6 +803,37 @@ mod tests {
                 lines: vec!["+5% Health".to_owned()],
             }],
         }
+    }
+
+    // [PRES-063] [PRES-115] issue #11: a worn-gear panel names the hero, then the worn item's own
+    // tooltip and its icon; the hero's first panel says whether the held item is an upgrade; an empty
+    // slot says so.
+    #[test]
+    fn a_worn_tooltip_names_the_hero_and_the_item() {
+        let axe = axe();
+        let panel = worn_tooltip("Brann", Slot::MainHand, Some(&axe), Some(9), true, &Two);
+        let words = text(&panel.lines);
+        assert_eq!(words.first(), Some(&"Currently equipped: Brann"));
+        assert_eq!(words.get(1), Some(&"Fixture Cleaver"));
+        assert_eq!(words.last(), Some(&"Upgrade for Brann (score +9)"));
+        assert_eq!(panel.icon, Some(IconRef("INV_Axe_09".to_owned())));
+
+        let empty = worn_tooltip("Brann", Slot::OffHand, None, None, true, &Two);
+        assert_eq!(
+            text(&empty.lines),
+            [
+                "Currently equipped: Brann",
+                "Nothing in Off Hand",
+                "Not an upgrade for Brann"
+            ]
+        );
+        assert_eq!(empty.icon, None);
+
+        let later = worn_tooltip("Brann", Slot::OffHand, None, Some(9), false, &Two);
+        assert_eq!(
+            text(&later.lines),
+            ["Currently equipped: Brann", "Nothing in Off Hand"]
+        );
     }
 
     // [PRES-063] [PRES-061] spec 10 §8, issue #9: an item's tooltip from a fixture, line for line:
