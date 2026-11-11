@@ -1,7 +1,9 @@
 //! The guild bank, a hub tab (spec 10 §3.7, spec 08 §3.6, §3.8): the gold, filters by slot and class,
 //! whose upgrades are marked, then a row per item with its quality colour and words, its upgrade
 //! marker, and Equip (for the picked hero), Sell and Destroy. Selling and destroying ask first, and so
-//! does *Sell all* by quality, which sends one `SellItem` per item and keeps upgrades. Over `bank_warn_count` it warns.
+//! does *Sell all* by quality, which sends one `SellItem` per item, upgrades included, and its confirm
+//! counts them; the *Keep upgrades* box holds upgrades back, and the buttons then say how many. Over
+//! `bank_warn_count` it warns.
 //!
 //! Built from the snapshot alone (`[PRES-050]`) and rebuilt when it is or a filter moves, as the hall is.
 //! A refusal is a toast (`[PRES-111]`).
@@ -29,8 +31,8 @@ use crate::ui::{
     scroll_body, theme, wrap_row,
 };
 use model::{
-    Filters, SALE_QUALITIES, bulk_sale, bulk_value, classes, crowded, item_line, item_name, shown,
-    slot_kinds, upgrade_line, wearable_by,
+    Filters, SALE_QUALITIES, bulk_kept, bulk_sale, bulk_upgrades, bulk_value, classes, crowded,
+    item_line, item_name, shown, slot_kinds, upgrade_line, wearable_by,
 };
 
 /// What a button in the bank does.
@@ -45,8 +47,10 @@ pub enum BankButton {
     Equip(ItemInstanceId),
     Sell(ItemInstanceId),
     Destroy(ItemInstanceId),
-    /// Every item of this quality that upgrades nobody, whatever the filters show.
+    /// Every item of this quality, whatever the filters show; upgrades too unless *Keep upgrades*.
     SellAll(Quality),
+    /// The *Keep upgrades* box: on, *Sell all* holds back upgrades for a hero.
+    KeepUpgrades,
 }
 
 /// The filters, kept between visits to the tab and forgotten with the game.
@@ -114,6 +118,9 @@ fn read_bank(
                     BankButton::Slot(slot) => filters.0.slot = *slot,
                     BankButton::Class(class) => filters.0.class.clone_from(class),
                     BankButton::Hero(hero) => filters.0.hero = *hero,
+                    BankButton::KeepUpgrades => {
+                        filters.0.keep_upgrades = !filters.0.keep_upgrades;
+                    }
                     BankButton::Equip(item) => {
                         if let Some(hero) = filters.0.hero {
                             intents.write(Intent::Issue(Command::Equip { hero, item: *item }));
@@ -170,8 +177,20 @@ fn read_bank(
                     }
                     BankButton::SellAll(quality) => {
                         let view = session.view();
-                        let items = bulk_sale(&view.inventory, *quality);
+                        let keep = filters.0.keep_upgrades;
+                        let items = bulk_sale(&view.inventory, *quality, keep);
                         let value = bulk_value(&view.inventory, &items);
+                        let upgrades = match bulk_upgrades(&view.inventory, &items) {
+                            0 => String::new(),
+                            1 => " 1 of them is an upgrade for a hero.".to_owned(),
+                            k => format!(" {k} of them are upgrades for a hero."),
+                        };
+                        let kept = match bulk_kept(&view.inventory, *quality) {
+                            0 => String::new(),
+                            _ if !keep => String::new(),
+                            1 => " 1 upgrade is kept.".to_owned(),
+                            k => format!(" {k} upgrades are kept."),
+                        };
                         let id = ask(
                             &mut commands,
                             &fonts,
@@ -183,7 +202,8 @@ fn read_bank(
                                     if items.len() == 1 { "item" } else { "items" }
                                 ),
                                 body: format!(
-                                    "The guild gets {}. Upgrades are kept, whatever the filters show.",
+                                    "The guild gets {}.{upgrades}{kept} It sells from the whole bank, \
+                                     whatever the filters show.",
                                     money(value)
                                 ),
                                 confirm: "Sell them".to_owned(),
@@ -469,19 +489,45 @@ fn spawn_bank(
         );
     }
     let actions = filter_row(commands, root, fonts, "Sell all");
+    let keep = filters.keep_upgrades;
     for quality in SALE_QUALITIES {
-        let sale = bulk_sale(inventory, quality);
+        let sale = bulk_sale(inventory, quality, keep);
+        let kept = if keep {
+            bulk_kept(inventory, quality)
+        } else {
+            0
+        };
+        let count = if kept == 0 {
+            format!("{}", sale.len())
+        } else {
+            format!("{}, {kept} kept", sale.len())
+        };
         bank_button(
             commands,
             actions,
             fonts,
-            format!("{} ({})", theme::quality_label(quality), sale.len()),
+            format!("{} ({count})", theme::quality_label(quality)),
             BankButton::SellAll(quality),
             false,
             !sale.is_empty(),
             &mut built,
         );
     }
+    // A checkbox: the box ticks and the button is picked while it is on.
+    bank_button(
+        commands,
+        actions,
+        fonts,
+        if keep {
+            "[x] Keep upgrades"
+        } else {
+            "[ ] Keep upgrades"
+        },
+        BankButton::KeepUpgrades,
+        keep,
+        true,
+        &mut built,
+    );
 
     let holder = commands
         .spawn((

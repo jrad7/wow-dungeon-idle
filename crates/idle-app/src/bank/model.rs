@@ -24,6 +24,9 @@ pub struct Filters {
     pub class: Option<String>,
     /// The hero the markers and Equip are for.
     pub hero: Option<HeroId>,
+    /// *Keep upgrades*: *Sell all* holds back items that are an upgrade for a hero. It filters the
+    /// bulk sale only, never the list.
+    pub keep_upgrades: bool,
 }
 
 /// The name a row shows: "Unknown item" for one the content no longer has (spec 11 §3.6).
@@ -150,15 +153,37 @@ pub const SALE_QUALITIES: [Quality; 5] = [
 ];
 
 /// What *Sell all* of one quality sells: one `SellItem` each (spec 08 §3.8), the whole bank whatever
-/// the filters show, never an unknown item or one that is an upgrade for someone.
-pub fn bulk_sale(inventory: &InventoryView, quality: Quality) -> Vec<ItemInstanceId> {
+/// the filters show, never an unknown item. Upgrades for a hero are sold too, unless `keep_upgrades`.
+pub fn bulk_sale(
+    inventory: &InventoryView,
+    quality: Quality,
+    keep_upgrades: bool,
+) -> Vec<ItemInstanceId> {
     inventory
         .items
         .iter()
-        .filter(|i| !i.quarantined && i.upgrades.is_empty())
-        .filter(|i| i.quality == Some(quality))
+        .filter(|i| !i.quarantined && i.quality == Some(quality))
+        .filter(|i| !keep_upgrades || i.upgrades.is_empty())
         .map(|i| i.id)
         .collect()
+}
+
+/// How many of `items` are an upgrade for some hero: what the *Sell all* confirm warns of.
+pub fn bulk_upgrades(inventory: &InventoryView, items: &[ItemInstanceId]) -> usize {
+    inventory
+        .items
+        .iter()
+        .filter(|i| items.contains(&i.id) && !i.upgrades.is_empty())
+        .count()
+}
+
+/// How many items of this quality *Keep upgrades* holds back from its *Sell all*.
+pub fn bulk_kept(inventory: &InventoryView, quality: Quality) -> usize {
+    inventory
+        .items
+        .iter()
+        .filter(|i| !i.quarantined && i.quality == Some(quality) && !i.upgrades.is_empty())
+        .count()
 }
 
 /// What the bulk sale brings in.
@@ -227,7 +252,10 @@ mod tests {
         assert!(!fits_class(&db, &gone, "class:warrior"));
         let inventory = InventoryView { items: vec![gone] };
         for quality in SALE_QUALITIES {
-            assert!(bulk_sale(&inventory, quality).is_empty());
+            for keep in [false, true] {
+                assert!(bulk_sale(&inventory, quality, keep).is_empty());
+            }
+            assert_eq!(bulk_kept(&inventory, quality), 0);
         }
     }
 
@@ -299,9 +327,10 @@ mod tests {
         assert_eq!(upgrade_line(&it, &snapshot, Some(b)), None);
     }
 
-    // [PRES-050] spec 08 §3.8: a bulk sale takes one quality, never an upgrade or an unknown item.
+    // [PRES-050] spec 08 §3.8: a bulk sale takes every item of one quality, upgrades included, never an
+    // unknown item; *Keep upgrades* holds the upgrades back and counts them.
     #[test]
-    fn the_bulk_sale_takes_one_quality_and_keeps_upgrades() {
+    fn the_bulk_sale_takes_every_item_of_one_quality() {
         let poor = ItemView {
             quality: Some(Quality::Poor),
             count: 3,
@@ -334,18 +363,34 @@ mod tests {
         let inventory = InventoryView {
             items: vec![poor, common, green, epic, wanted_epic, gone],
         };
-        let epics = bulk_sale(&inventory, Quality::Epic);
-        assert_eq!(epics, [ItemInstanceId(4)]);
-        assert_eq!(bulk_value(&inventory, &epics), 1000 * 2);
-        let poor = bulk_sale(&inventory, Quality::Poor);
+        let epics = bulk_sale(&inventory, Quality::Epic, false);
+        assert_eq!(epics, [ItemInstanceId(4), ItemInstanceId(5)]);
+        assert_eq!(bulk_value(&inventory, &epics), 1000 * 2 + 25);
+        assert_eq!(bulk_upgrades(&inventory, &epics), 1);
+        let poor = bulk_sale(&inventory, Quality::Poor, false);
         assert_eq!(poor, [ItemInstanceId(1)]);
         assert_eq!(bulk_value(&inventory, &poor), 25 * 3);
-        assert_eq!(bulk_sale(&inventory, Quality::Common), [ItemInstanceId(2)]);
+        assert_eq!(bulk_upgrades(&inventory, &poor), 0);
         assert_eq!(
-            bulk_sale(&inventory, Quality::Uncommon),
+            bulk_sale(&inventory, Quality::Common, false),
+            [ItemInstanceId(2)]
+        );
+        assert_eq!(
+            bulk_sale(&inventory, Quality::Uncommon, false),
             [ItemInstanceId(3)]
         );
-        assert!(bulk_sale(&inventory, Quality::Rare).is_empty());
+        assert!(bulk_sale(&inventory, Quality::Rare, false).is_empty());
+
+        // Keep upgrades: the wanted Epic stays, and is counted as kept.
+        let epics = bulk_sale(&inventory, Quality::Epic, true);
+        assert_eq!(epics, [ItemInstanceId(4)]);
+        assert_eq!(bulk_upgrades(&inventory, &epics), 0);
+        assert_eq!(bulk_kept(&inventory, Quality::Epic), 1);
+        assert_eq!(bulk_kept(&inventory, Quality::Poor), 0);
+        assert_eq!(
+            bulk_sale(&inventory, Quality::Poor, true),
+            [ItemInstanceId(1)]
+        );
     }
 
     // spec 08 §3.8: the bank warns above `bank_warn_count`, and has no cap.
