@@ -348,7 +348,7 @@ fn spawn_frame(
                 fonts,
                 frame.level.to_string(),
                 theme::FONT_SMALL,
-                theme::HUD_TEXT_DIM,
+                name_colour(frame),
             ),
             fixed(),
         ),
@@ -751,7 +751,11 @@ pub(crate) fn draw_hud(
             }
         };
         say(parts.name, frame.name.clone(), Some(name_colour(frame)));
-        say(parts.level, frame.level.to_string(), None);
+        say(
+            parts.level,
+            frame.level.to_string(),
+            Some(name_colour(frame)),
+        );
         say(parts.hp_text, hp_text(frame), None);
         let (cast_name, cast_time) = frame.cast.as_ref().map_or_else(
             || (String::new(), String::new()),

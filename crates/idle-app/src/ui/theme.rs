@@ -85,13 +85,9 @@ pub const HUD_TEXT: Color = rgb8(0xFF, 0xFF, 0xFF);
 pub const HUD_TEXT_DIM: Color = rgb8(0xA0, 0xA0, 0xA0);
 /// A dead or fled unit's bar and text.
 pub const HUD_GONE: Color = rgb8(0x5A, 0x5A, 0x5A);
-/// A smooth bar's sheen, top to foot, laid over its flat fill: a faint shade, not a gloss (a trace of
-/// light at the top, a darker foot; issue #6 round 2).
-pub const HUD_SHEEN_TOP: Color = rgba8(0xFF, 0xFF, 0xFF, 0x10);
-pub const HUD_SHEEN_MID: Color = rgba8(0xFF, 0xFF, 0xFF, 0x00);
-pub const HUD_SHEEN_FOOT: Color = rgba8(0x00, 0x00, 0x00, 0x40);
-/// How much of a colour's sRGB brightness a HUD bar's fill keeps (see [`hud_fill`]).
-const HUD_FILL_DEPTH: f32 = 0.7;
+/// How much of a colour's sRGB brightness a HUD bar's flat fill keeps (see [`hud_fill`]; issue #6
+/// round 3 took it from 0.7 to 0.55).
+const HUD_FILL_DEPTH: f32 = 0.55;
 /// How much of a bar's own colour its empty part keeps, over the ground.
 const HUD_BACKDROP_MIX: f32 = 0.2;
 /// An aura icon's edge: a debuff's red, a buff's black.
@@ -209,7 +205,7 @@ pub fn swirl(alpha: f32) -> Color {
     Color::srgba(0.0, 0.0, 0.0, alpha)
 }
 
-/// A HUD bar's fill: its colour a shade deeper, so the HUD does not glare (issue #6 round 2,
+/// A HUD bar's flat fill: its colour a shade deeper, so the HUD does not glare (issue #6 rounds 2-3,
 /// `[PRES-047]`). Scales sRGB red, green and blue by [`HUD_FILL_DEPTH`] and keeps alpha.
 pub fn hud_fill(colour: Color) -> Color {
     let c = colour.to_srgba();
@@ -487,6 +483,14 @@ mod tests {
             assert!(luma(ds) < luma(cs), "{c:?} {d:?}");
             assert_eq!(d.alpha, c.alpha);
         }
+    }
+
+    // [PRES-047] Round 3: another shade deeper than round 2's 0.7.
+    #[test]
+    fn the_hud_fill_is_deeper_than_round_two() {
+        let rogue = class_colour("class:rogue").to_srgba();
+        let deep = hud_fill(class_colour("class:rogue")).to_srgba();
+        assert!(deep.green <= 0.6 * rogue.green, "{rogue:?} {deep:?}");
     }
 
     // Floating text and the stub's school-coloured visuals (task 4.3.5) are one table.

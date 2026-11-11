@@ -35,7 +35,7 @@ use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 
 pub use bar::{
-    Bar, BarFill, BarKind, BarSheen, SmoothBar, bar, sized_bar, smooth_bar, tint_fill, tinted_bar,
+    Bar, BarFill, BarKind, SmoothBar, bar, sized_bar, smooth_bar, tint_fill, tinted_bar,
 };
 pub use hud_frame::{hud_frame, hud_text};
 // A script presses through it, as a click does, so a modal's buttons answer it.

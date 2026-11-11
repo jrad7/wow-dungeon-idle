@@ -105,8 +105,8 @@ pub fn tinted_bar(fonts: &UiFonts, colour: Color, fraction: f32, height: f32) ->
     coloured_bar(fonts, colour, fraction, None, height)
 }
 
-/// A smooth HUD bar `height` tall in `colour` (issue #6, `[PRES-047]`): a flat fill under a sheen, light
-/// at the top and darker at the foot, over a backdrop of the same colour dimmed ([`theme::hud_backdrop`],
+/// A smooth HUD bar `height` tall in `colour` (issue #6, `[PRES-047]`): a flat solid fill over a
+/// backdrop of the same colour dimmed ([`theme::hud_backdrop`],
 /// which follows the fill when [`tint_fill`] moves it). It wears no client texture, so it looks the same
 /// on every renderer. It has no label: put its text on it as children.
 pub fn smooth_bar(colour: Color, fraction: f32, height: f32) -> impl Bundle {
@@ -136,40 +136,13 @@ pub fn smooth_bar(colour: Color, fraction: f32, height: f32) -> impl Bundle {
             },
             BackgroundColor(colour),
             Pickable::IGNORE,
-            children![(
-                BarSheen,
-                Node {
-                    position_type: PositionType::Absolute,
-                    left: px(0),
-                    right: px(0),
-                    top: px(0),
-                    bottom: px(0),
-                    ..default()
-                },
-                sheen(),
-                Pickable::IGNORE,
-            )],
         )],
     )
-}
-
-/// The sheen over a smooth bar's fill. Bevy's UI gradients draw on WebGL2 as on native: their pipeline
-/// binds only the view uniform and a vertex buffer, as the plain UI pipeline does.
-fn sheen() -> BackgroundGradient {
-    BackgroundGradient::from(LinearGradient::to_bottom(vec![
-        ColorStop::percent(theme::HUD_SHEEN_TOP, 0.0),
-        ColorStop::percent(theme::HUD_SHEEN_MID, 45.0),
-        ColorStop::percent(theme::HUD_SHEEN_FOOT, 100.0),
-    ]))
 }
 
 /// A smooth HUD bar, whose backdrop follows its fill's colour.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SmoothBar;
-
-/// A smooth bar's sheen, over its fill.
-#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct BarSheen;
 
 /// Keeps each smooth bar's backdrop the dimmed colour of its fill, so a fill [`tint_fill`] moved takes
 /// its backdrop with it. Touches the backdrop only when a fill changed (`[PRES-100]`).
@@ -339,10 +312,14 @@ mod tests {
             world.get::<BackgroundColor>(bar).map(|c| c.0),
             Some(theme::hud_backdrop(theme::HUD_HOSTILE))
         );
-        let sheen = world.entity(fill).get::<Children>().expect("the sheen")[0];
-        assert!(world.get::<BarSheen>(sheen).is_some());
-        assert!(world.get::<BackgroundGradient>(sheen).is_some());
-        assert!(world.get::<super::super::Skin>(sheen).is_none());
+        // A flat solid fill: no child over it, no gradient on it.
+        assert!(
+            world
+                .entity(fill)
+                .get::<Children>()
+                .is_none_or(|c| c.is_empty())
+        );
+        assert!(world.get::<BackgroundGradient>(fill).is_none());
     }
 
     // [PRES-047] `tint_fill` on a smooth bar moves its fill, and its backdrop follows.
