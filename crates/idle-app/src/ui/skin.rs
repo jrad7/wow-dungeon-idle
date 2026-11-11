@@ -311,7 +311,8 @@ pub(crate) fn dress_frames(
         if let Some(mut border) = border {
             *border = BorderColor::all(theme::TRANSPARENT);
         }
-        commands.entity(entity).insert((image, Dressed));
+        // A frame can go the same frame it is dressed (the HUD remakes an aura's icon).
+        commands.entity(entity).try_insert((image, Dressed));
     }
 }
 

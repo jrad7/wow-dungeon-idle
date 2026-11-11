@@ -159,10 +159,12 @@ pub fn install_renderer(app: &mut App, config: &AppConfig) -> (Box<dyn Renderer>
 /// a renderer that was not built (spec 10 §3.2).
 pub fn build(mut config: AppConfig) -> App {
     let mut app = App::new();
-    if config.check.is_some() {
-        // Before any plugin, so the engine's systems report to it as well.
-        app.set_error_handler(check::record_fault);
-    }
+    // Before any plugin, so the engine's systems report to it as well.
+    app.set_error_handler(if config.check.is_some() {
+        check::record_fault
+    } else {
+        check::log_fault
+    });
     // Task 5.4.2: the record may name the renderer, so it is read first.
     saves::prefs::install(&mut app, &mut config);
     let (renderer, refused) = install_renderer(&mut app, &config);

@@ -37,11 +37,36 @@ static FAULTS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
 /// The error handler a check installs, before any plugin, so the engine's systems report to it too.
 pub fn record_fault(error: BevyError, context: ErrorContext) {
-    let entry = format!("{} `{}`: {error}", context.kind(), context.name());
-    let mut faults = FAULTS.lock().unwrap_or_else(PoisonError::into_inner);
-    if faults.insert(entry.clone()) {
+    if let Some(entry) = first_seen(&error, &context) {
         say_err!("check: fault {entry}");
     }
+}
+
+/// The error handler outside a check: a fault is logged, once, and the game plays on. Bevy's default
+/// panics, and the commonest fault is harmless: a command for an entity another system despawned
+/// the same frame (an effect's body, an aura icon), which can only find nothing to change.
+/// `[PRES-013]`: presentation degrades, it does not stop the game.
+pub fn log_fault(error: BevyError, context: ErrorContext) {
+    let entry = format!("{} `{}`: {error}", context.kind(), context.name());
+    // Keyed without its numbers, so the same fault on each new entity is still said once.
+    let key: String = entry
+        .chars()
+        .map(|c| if c.is_ascii_digit() { '#' } else { c })
+        .collect();
+    let mut seen = LOGGED.lock().unwrap_or_else(PoisonError::into_inner);
+    if seen.insert(key) {
+        warn!("fault {entry}");
+    }
+}
+
+/// The faults [`log_fault`] has said, numbers masked.
+static LOGGED: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+
+/// The fault's line, if it has not been seen before.
+fn first_seen(error: &BevyError, context: &ErrorContext) -> Option<String> {
+    let entry = format!("{} `{}`: {error}", context.kind(), context.name());
+    let mut faults = FAULTS.lock().unwrap_or_else(PoisonError::into_inner);
+    faults.insert(entry.clone()).then_some(entry)
 }
 
 /// The faults seen so far, for a test.
@@ -317,5 +342,29 @@ fn fail_exit(mut check: ResMut<Check>, mut exit: MessageWriter<AppExit>) {
     if check.fail_exit {
         check.fail_exit = false;
         exit.write(AppExit::error());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(Component)]
+    struct Mark;
+
+    // [PRES-013] A command for an entity despawned the same frame (an effect's body that landed, an
+    // aura icon remade) is said, not a panic that stops the game.
+    #[test]
+    fn a_command_for_a_despawned_entity_does_not_stop_the_game() {
+        let mut app = App::new();
+        app.set_error_handler(log_fault);
+        let gone = app.world_mut().spawn_empty().id();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands.entity(gone).despawn();
+            commands.entity(gone).insert(Mark);
+        });
+        app.update();
+        app.update();
+        assert!(app.world().get_entity(gone).is_err());
     }
 }
