@@ -128,6 +128,14 @@ pub struct AuraMore;
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PartyAuraRow;
 
+/// The party buff row's frame: its heading, "Party Buffs", over the row (issue #13 round 2,
+/// `[PRES-117]`). It shows and hides as one, so the heading never stands alone.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PartyBuffFrame;
+
+/// The party buff row's heading (issue #13 round 2, the owner's wording).
+pub const PARTY_BUFFS_LABEL: &str = "Party Buffs";
+
 /// An aura icon: whose (`None` for the party buff row's), and which aura, for a test to read its
 /// `Tooltip` against the sim.
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
@@ -150,14 +158,15 @@ pub fn aura_tip(aura: &AuraFrame, lines: &[String]) -> Vec<TipLine> {
     aura_tooltip(&view, lines, Tick(aura.clock))
 }
 
-pub(crate) fn spawn_hud(mut commands: Commands, mut hud: ResMut<Hud>) {
+pub(crate) fn spawn_hud(mut commands: Commands, fonts: Res<UiFonts>, mut hud: ResMut<Hud>) {
     hud.clear();
     let column = || Node {
         flex_direction: FlexDirection::Column,
         row_gap: px(theme::HUD_FRAME_GAP),
         ..default()
     };
-    // The party's side: its frames, and under them the party buff row (issue #13). Over the other HUD
+    // The party's side: its frames, and under them the party buff row headed "Party Buffs" (issue
+    // #13). Over the other HUD
     // roots: at the smallest window and largest UI scale the row reaches into the top edge of the
     // ticker panel and is drawn over it (owner's answer C on issue #13).
     let party = commands
@@ -187,13 +196,38 @@ pub(crate) fn spawn_hud(mut commands: Commands, mut hud: ResMut<Hud>) {
             Pickable::IGNORE,
         ),
     );
-    child(
+    let buffs = child(
         &mut commands,
         party,
         (
-            PartyAuraRow,
+            PartyBuffFrame,
             Node {
                 display: Display::None,
+                flex_direction: FlexDirection::Column,
+                row_gap: px(theme::HUD_AURA_GAP),
+                align_items: AlignItems::FlexStart,
+                flex_shrink: 0.0,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ),
+    );
+    child(
+        &mut commands,
+        buffs,
+        hud_text(
+            &fonts,
+            PARTY_BUFFS_LABEL,
+            theme::FONT_HUD_SMALL,
+            theme::HUD_TEXT_DIM,
+        ),
+    );
+    child(
+        &mut commands,
+        buffs,
+        (
+            PartyAuraRow,
+            Node {
                 flex_direction: FlexDirection::Row,
                 flex_wrap: FlexWrap::Wrap,
                 column_gap: px(theme::HUD_AURA_GAP),
@@ -854,7 +888,8 @@ pub(crate) fn draw_hud(
     mut sweeps: Query<&mut Node, With<AuraSweep>>,
     mut tips: Query<&mut Tooltip, With<AuraIcon>>,
     mut portraits: Query<&mut Portrait>,
-    mut party_row: Query<(Entity, &mut Node), (With<PartyAuraRow>, Without<AuraSweep>)>,
+    party_row: Query<Entity, With<PartyAuraRow>>,
+    mut party_frame: Query<&mut Node, (With<PartyBuffFrame>, Without<AuraSweep>)>,
 ) {
     let hud = hud.as_mut();
     let layout = hud.shown.as_ref().map(|shown| {
@@ -897,7 +932,8 @@ pub(crate) fn draw_hud(
         .shown
         .as_ref()
         .map_or(&[][..], |shown| &shown.party_auras[..]);
-    for (_, mut node) in &mut party_row {
+    // Heading and row show and hide together (issue #13 round 2).
+    for mut node in &mut party_frame {
         let display = if row.is_empty() {
             Display::None
         } else {
@@ -1039,7 +1075,7 @@ pub(crate) fn draw_hud(
     }
 
     // The party buff row (issue #13): built and refreshed as a frame's aura area is.
-    let Ok((area, _)) = party_row.single() else {
+    let Ok(area) = party_row.single() else {
         return;
     };
     let key = aura_key(&shown.party_auras);

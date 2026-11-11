@@ -16,7 +16,10 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::hud::model::{AuraFrame, UnitFrame, fraction, hp_text, xp_fraction};
-use idle_app::hud::{AuraIcon, FrameBar, Hud, HudColumn, PartyAuraRow, UnitFrameNode};
+use idle_app::hud::{
+    AuraIcon, FrameBar, Hud, HudColumn, PARTY_BUFFS_LABEL, PartyAuraRow, PartyBuffFrame,
+    UnitFrameNode,
+};
 use idle_app::player::controls::{AbandonButton, AbandonConfirm, RunControls, SpeedButton};
 use idle_app::player::ticker::TickerPanel;
 use idle_app::screens::{CommandFailures, Intent};
@@ -714,12 +717,20 @@ fn hud_layout_problems(
                 .iter(world)
                 .map(|e| ("the run controls".to_owned(), e)),
         );
-        // The party buff row, while it holds icons (issue #13); laid out to nothing when empty.
-        let mut rows = world.query_filtered::<(Entity, Option<&Children>), With<PartyAuraRow>>();
+        // The party buff row with its "Party Buffs" heading, while the row holds icons (issue #13);
+        // laid out to nothing when empty.
+        let mut rows = world.query_filtered::<(&ChildOf, Option<&Children>), With<PartyAuraRow>>();
+        let filled: Vec<Entity> = rows
+            .iter(world)
+            .filter(|(_, children)| children.is_some_and(|c| !c.is_empty()))
+            .map(|(parent, _)| parent.parent())
+            .collect();
+        let mut buff_frames = world.query_filtered::<Entity, With<PartyBuffFrame>>();
         out.extend(
-            rows.iter(world)
-                .filter(|(_, children)| children.is_some_and(|c| !c.is_empty()))
-                .map(|(e, _)| ("the party buff row".to_owned(), e)),
+            buff_frames
+                .iter(world)
+                .filter(|e| filled.contains(e))
+                .map(|e| ("the party buff row".to_owned(), e)),
         );
         out
     };
@@ -830,8 +841,8 @@ fn the_hud_fits_and_nothing_overlaps() {
 
 // [PRES-117] [PRES-047] issue #13 In the seeded Ragefire Chasm run's first fight, the party's shared
 // untimed buffs (the priest's Power Word: Fortitude) show once, in the party buff row under the party
-// frames: one row icon per row aura, none of them on a party frame, the row under the last party frame
-// and drawn over the ticker panel.
+// frames, headed Party Buffs: one row icon per row aura, none of them on a party frame, the heading
+// over the row, heading and row under the last party frame and drawn over the ticker panel.
 #[test]
 fn party_buffs_show_once_under_the_party_frames() {
     let mut app = app();
@@ -892,9 +903,47 @@ fn party_buffs_show_once_under_the_party_frames() {
         }
     }
 
-    let mut rows = world.query_filtered::<Entity, With<PartyAuraRow>>();
-    let row_node = rows.single(world).expect("one party buff row");
-    let (row_min, _) = bounds_of(world, row_node).expect("the row is laid out");
+    let mut rows = world.query_filtered::<(Entity, &ChildOf, &Children), With<PartyAuraRow>>();
+    let (row_node, row_parent, row_children) = rows.single(world).expect("one party buff row");
+    let row_parent = row_parent.parent();
+    let row_children: Vec<Entity> = row_children.iter().collect();
+    let mut buff_frames = world.query_filtered::<(Entity, &Children), With<PartyBuffFrame>>();
+    let (frame_node, frame_children) = buff_frames.single(world).expect("one party buff frame");
+    let frame_children: Vec<Entity> = frame_children.iter().collect();
+    assert_eq!(
+        row_parent, frame_node,
+        "the row sits in the party buff frame"
+    );
+    // The row holds the icons.
+    let mut row_icons = world.query::<(Entity, &AuraIcon)>();
+    let row_icons: Vec<Entity> = row_icons
+        .iter(world)
+        .filter(|(_, icon)| icon.unit.is_none())
+        .map(|(entity, _)| entity)
+        .collect();
+    assert!(
+        row_icons.iter().all(|icon| row_children.contains(icon)),
+        "the row icons are the row's children"
+    );
+    // The heading reads "Party Buffs" and is laid out above the row.
+    let heading = frame_children
+        .iter()
+        .copied()
+        .find(|&child| {
+            world
+                .get::<Text>(child)
+                .is_some_and(|text| text.0 == PARTY_BUFFS_LABEL)
+        })
+        .expect("the party buff frame holds its heading");
+    let (_, heading_max) = bounds_of(world, heading).expect("the heading is laid out");
+    let (row_top, _) = bounds_of(world, row_node).expect("the row is laid out");
+    assert!(
+        heading_max.y <= row_top.y + EPSILON,
+        "the heading's bottom {} is above the row's top {}",
+        heading_max.y,
+        row_top.y
+    );
+    let (row_min, _) = bounds_of(world, frame_node).expect("the party buff frame is laid out");
     let mut party_frames = world.query::<(Entity, &UnitFrameNode)>();
     let bottom = party_frames
         .iter(world)
@@ -917,7 +966,7 @@ fn party_buffs_show_once_under_the_party_frames() {
     };
     let mut panels = world.query_filtered::<Entity, With<TickerPanel>>();
     let panel = panels.single(world).expect("one ticker panel");
-    let (row_stack, panel_stack) = (stack(world, row_node), stack(world, panel));
+    let (row_stack, panel_stack) = (stack(world, frame_node), stack(world, panel));
     assert!(
         row_stack > panel_stack,
         "the row ({row_stack}) is drawn over the ticker panel ({panel_stack})"
