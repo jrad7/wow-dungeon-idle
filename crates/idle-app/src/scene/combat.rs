@@ -1170,11 +1170,11 @@ mod tests {
         }
 
         fn mark(&self) -> usize {
-            self.log.calls().len()
+            self.log.len()
         }
 
         fn since(&self, mark: usize) -> Vec<RenderCall> {
-            self.log.calls().split_off(mark)
+            self.log.calls_since(mark)
         }
 
         fn model(&self, unit: u32) -> ModelHandle {

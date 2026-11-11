@@ -23,11 +23,31 @@ vmangos_dump := "data/vmangos/mysql-dump/mangos.sql"
 # The world dump's pin, from tools/vmangos-export/SOURCE.md.
 vmangos_dump_sha256 := "b93a49c17904bd544e325fd9556e4e24da2ba7e9b052bce886bcf1d63ed69556"
 
+# Compile through sccache when it is installed, so a fresh worktree's `target/` gets the dependencies
+# another checkout already built (docs/DEVELOPMENT.md §4). Empty, which cargo reads as no wrapper,
+# where it is not (CI). Cargo leaves the wrapper out of its fingerprints: plain `cargo` reuses the build.
+export RUSTC_WRAPPER := env("RUSTC_WRAPPER", `command -v sccache || true`)
+export SCCACHE_CACHE_SIZE := env("SCCACHE_CACHE_SIZE", "40G")
+
 default:
     @just --list
 
-# Local pre-commit loop: fmt, clippy, deny, test, wasm build, content, goldens.
-check: fmt clippy lint-fence deny test wasm-sim validate golden lint-repo
+# Local pre-commit loop: fmt, clippy, deny, test, wasm build, content, goldens. A clean tree that
+# already passed here or in any worktree of this repo is not checked again (a fast-forward merge
+# lands the tree its branch checked); `FORCE=1 just check` runs it anyway.
+# (Not a shebang recipe: those are written under $XDG_RUNTIME_DIR, which background shells here lack.)
+check:
+    @stamp="$(git rev-parse --git-common-dir)/just-check-green"; tree=$(git rev-parse 'HEAD^{tree}'); \
+    clean() { [ -z "$(git status --porcelain)" ]; }; \
+    if [ -z "${FORCE:-}" ] && clean && grep -qx "$tree" "$stamp" 2>/dev/null; then \
+      echo "just check: tree ${tree:0:12} already passed (FORCE=1 just check to run it again)"; exit 0; \
+    fi; \
+    was_clean=0; clean && was_clean=1; \
+    just check-all; \
+    if [ $was_clean = 1 ] && clean && [ "$(git rev-parse 'HEAD^{tree}')" = "$tree" ]; then echo "$tree" >> "$stamp"; fi
+
+# What `just check` runs, every time.
+check-all: fmt clippy lint-fence deny test wasm-sim validate golden lint-repo
 
 # Everything CI runs: hard recipes in order, then warn-only recipes.
 ci: fmt clippy lint-fence deny test test-wasm validate golden smoke schema coverage-tags lint-repo check-wenilla

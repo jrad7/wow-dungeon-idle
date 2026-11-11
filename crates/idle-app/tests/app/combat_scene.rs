@@ -147,12 +147,13 @@ fn play_on(name: &str, cut: bool, renderer: On) -> Vec<Step> {
                 stage = Stage::new(db, game, renderer);
             }
             let Some(on) = &mut stage else { continue };
-            let mark = on.log.calls().len();
+            // `len` and `calls_since`, not `calls()`: a copy of the whole log every step was most of the
+            // time these tests took (quadratic in a run's length).
+            let mark = on.log.len();
             on.walk.on_event(&event.kind, on.renderer.as_mut());
             on.fight
                 .on_event(&event.kind, cut, &mut on.walk, db, on.renderer.as_mut());
-            let mut calls = on.log.calls();
-            let calls = calls.split_off(mark);
+            let calls = on.log.calls_since(mark);
             steps.push(Step {
                 kind: Some(event.kind.clone()),
                 calls,
@@ -163,11 +164,10 @@ fn play_on(name: &str, cut: bool, renderer: On) -> Vec<Step> {
             over |= matches!(event.kind, EventKind::RunFinished { .. });
         }
         if let Some(on) = &mut stage {
-            let mark = on.log.calls().len();
+            let mark = on.log.len();
             on.walk.advance(0.1, on.renderer.as_mut());
             on.fight.advance(0.1, &mut on.walk, on.renderer.as_mut());
-            let mut calls = on.log.calls();
-            let calls = calls.split_off(mark);
+            let calls = on.log.calls_since(mark);
             steps.push(Step {
                 kind: None,
                 calls,
@@ -371,18 +371,114 @@ fn party_models() -> Vec<ModelHandle> {
 
 // Spec 10 §3.6: every fight in every golden makes the calls its events ask for, in step with them, and
 // between them the set shows every clip the task names: casts, swings, flinches, deaths and raises.
+// [ABIL-033] Spec 10 §3.6, task 4.3.5's call sequence on every golden: a spell visual only for an
+// `AbilityUsed`, never more than its targets, and as content has it for that ability; an aura's visual put
+// on by `AuraApplied` or a first `AuraRefreshed` and taken off by its end, once each; and `fx` at 0 in
+// diagnostics whenever no fight is on screen, so at the end of every fight.
+//
+// One test, each golden played once for both: the play is most of the time.
 #[test]
-fn every_goldens_fights_play_by_their_events() {
+fn every_goldens_fights_and_visuals_follow_their_events() {
     let content = content();
+    let visuals = Visuals::of(&content);
+    let party = party_models();
     let mut watcher = Watcher::default();
+    let mut count = VisualCount::default();
     for golden in GOLDENS {
         let steps = play(golden, false);
-        let party = party_models();
         for step in &steps {
             if let Some(kind) = &step.kind {
                 watcher.check(kind, &step.calls, &content, &party);
             }
         }
+        let mut worn: BTreeSet<(UnitId, String)> = BTreeSet::new();
+        let mut wore = false;
+        let mut was_fighting = false;
+        for step in &steps {
+            // A fight can follow a fight, which drops the last one's, and unit ids start again.
+            if matches!(step.kind, Some(EventKind::CombatStarted { .. })) {
+                worn.clear();
+            }
+            let spawned: Vec<&SpellVisualRef> = step
+                .calls
+                .iter()
+                .filter_map(|call| match call {
+                    RenderCall::SpawnSpellVisual { fx, .. } => Some(fx),
+                    _ => None,
+                })
+                .collect();
+            let attached: Vec<&SpellVisualRef> = step
+                .calls
+                .iter()
+                .filter_map(|call| match call {
+                    RenderCall::AttachAuraVisual { fx, .. } => Some(fx),
+                    _ => None,
+                })
+                .collect();
+            let stopped: Vec<FxHandle> = step
+                .calls
+                .iter()
+                .filter_map(|call| match call {
+                    RenderCall::StopFx(fx) => Some(*fx),
+                    _ => None,
+                })
+                .collect();
+            count.schools += u32::try_from(
+                spawned
+                    .iter()
+                    .chain(&attached)
+                    .filter(|fx| fx.school_name().is_some())
+                    .count(),
+            )
+            .expect("few");
+            match &step.kind {
+                Some(EventKind::AbilityUsed {
+                    ability, targets, ..
+                }) => {
+                    assert!(spawned.len() <= targets.len().max(1), "{step:?}");
+                    for fx in &spawned {
+                        assert_eq!(Some(*fx), visuals.ability(ability), "{step:?}");
+                    }
+                    count.flights += u32::try_from(spawned.len()).expect("few");
+                }
+                Some(
+                    EventKind::AuraApplied { target, aura, .. }
+                    | EventKind::AuraRefreshed { target, aura, .. },
+                ) => {
+                    let key = (*target, aura.clone());
+                    let wanted = usize::from(step.fighting && !worn.contains(&key));
+                    assert_eq!(attached.len(), wanted, "{step:?}");
+                    if let Some(fx) = attached.first() {
+                        assert_eq!(Some(*fx), visuals.aura(aura));
+                        count.worn += 1;
+                        wore = true;
+                        worn.insert(key);
+                    }
+                    assert!(spawned.is_empty() && stopped.is_empty(), "{step:?}");
+                }
+                Some(
+                    EventKind::AuraRemoved { target, aura }
+                    | EventKind::AuraExpired { target, aura },
+                ) => {
+                    let had = worn.remove(&(*target, aura.clone()));
+                    assert_eq!(stopped.len(), usize::from(had), "{step:?}");
+                    count.taken_off += u32::from(had);
+                    assert!(spawned.is_empty() && attached.is_empty(), "{step:?}");
+                }
+                _ => {
+                    assert!(spawned.is_empty() && attached.is_empty(), "{step:?}");
+                }
+            }
+            if was_fighting && !step.fighting {
+                count.fights += 1;
+                worn.clear();
+            }
+            if !step.fighting {
+                assert_eq!(step.fx, 0, "{golden}: no fight, no visual: {step:?}");
+            }
+            was_fighting = step.fighting;
+        }
+        assert!(wore, "{golden} wears an aura");
     }
     println!("{watcher:?}");
     assert!(watcher.fights > 100, "{watcher:?}");
@@ -391,6 +487,12 @@ fn every_goldens_fights_play_by_their_events() {
         "{watcher:?}"
     );
     assert!(watcher.deaths > 0 && watcher.raises > 0, "{watcher:?}");
+    println!("{count:?}");
+    assert!(count.fights > 100, "{count:?}");
+    assert!(
+        count.flights > 0 && count.worn > 0 && count.taken_off > 0 && count.schools > 0,
+        "{count:?}"
+    );
 }
 
 // The Done criterion: one golden's fight with a death and a raise, whole, in order. The swirl, the enemy,
@@ -540,113 +642,6 @@ struct VisualCount {
     taken_off: u32,
     /// Spell visuals and auras with no visual in content: the stub's school colours.
     schools: u32,
-}
-
-// [ABIL-033] Spec 10 §3.6, task 4.3.5's call sequence on every golden: a spell visual only for an
-// `AbilityUsed`, never more than its targets, and as content has it for that ability; an aura's visual put
-// on by `AuraApplied` or a first `AuraRefreshed` and taken off by its end, once each; and `fx` at 0 in
-// diagnostics whenever no fight is on screen, so at the end of every fight.
-#[test]
-fn every_goldens_visuals_follow_their_events_and_end_with_the_fight() {
-    let content = content();
-    let visuals = Visuals::of(&content);
-    let mut count = VisualCount::default();
-    for golden in GOLDENS {
-        let mut worn: BTreeSet<(UnitId, String)> = BTreeSet::new();
-        let mut wore = false;
-        let mut was_fighting = false;
-        for step in play(golden, false) {
-            // A fight can follow a fight, which drops the last one's, and unit ids start again.
-            if matches!(step.kind, Some(EventKind::CombatStarted { .. })) {
-                worn.clear();
-            }
-            let spawned: Vec<&SpellVisualRef> = step
-                .calls
-                .iter()
-                .filter_map(|call| match call {
-                    RenderCall::SpawnSpellVisual { fx, .. } => Some(fx),
-                    _ => None,
-                })
-                .collect();
-            let attached: Vec<&SpellVisualRef> = step
-                .calls
-                .iter()
-                .filter_map(|call| match call {
-                    RenderCall::AttachAuraVisual { fx, .. } => Some(fx),
-                    _ => None,
-                })
-                .collect();
-            let stopped: Vec<FxHandle> = step
-                .calls
-                .iter()
-                .filter_map(|call| match call {
-                    RenderCall::StopFx(fx) => Some(*fx),
-                    _ => None,
-                })
-                .collect();
-            count.schools += u32::try_from(
-                spawned
-                    .iter()
-                    .chain(&attached)
-                    .filter(|fx| fx.school_name().is_some())
-                    .count(),
-            )
-            .expect("few");
-            match &step.kind {
-                Some(EventKind::AbilityUsed {
-                    ability, targets, ..
-                }) => {
-                    assert!(spawned.len() <= targets.len().max(1), "{step:?}");
-                    for fx in &spawned {
-                        assert_eq!(Some(*fx), visuals.ability(ability), "{step:?}");
-                    }
-                    count.flights += u32::try_from(spawned.len()).expect("few");
-                }
-                Some(
-                    EventKind::AuraApplied { target, aura, .. }
-                    | EventKind::AuraRefreshed { target, aura, .. },
-                ) => {
-                    let key = (*target, aura.clone());
-                    let wanted = usize::from(step.fighting && !worn.contains(&key));
-                    assert_eq!(attached.len(), wanted, "{step:?}");
-                    if let Some(fx) = attached.first() {
-                        assert_eq!(Some(*fx), visuals.aura(aura));
-                        count.worn += 1;
-                        wore = true;
-                        worn.insert(key);
-                    }
-                    assert!(spawned.is_empty() && stopped.is_empty(), "{step:?}");
-                }
-                Some(
-                    EventKind::AuraRemoved { target, aura }
-                    | EventKind::AuraExpired { target, aura },
-                ) => {
-                    let had = worn.remove(&(*target, aura.clone()));
-                    assert_eq!(stopped.len(), usize::from(had), "{step:?}");
-                    count.taken_off += u32::from(had);
-                    assert!(spawned.is_empty() && attached.is_empty(), "{step:?}");
-                }
-                _ => {
-                    assert!(spawned.is_empty() && attached.is_empty(), "{step:?}");
-                }
-            }
-            if was_fighting && !step.fighting {
-                count.fights += 1;
-                worn.clear();
-            }
-            if !step.fighting {
-                assert_eq!(step.fx, 0, "{golden}: no fight, no visual: {step:?}");
-            }
-            was_fighting = step.fighting;
-        }
-        assert!(wore, "{golden} wears an aura");
-    }
-    println!("{count:?}");
-    assert!(count.fights > 100, "{count:?}");
-    assert!(
-        count.flights > 0 && count.worn > 0 && count.taken_off > 0 && count.schools > 0,
-        "{count:?}"
-    );
 }
 
 // Task 4.3.5's Done, on the stub: its own count of live visuals, which the diagnostics panel shows, is 0

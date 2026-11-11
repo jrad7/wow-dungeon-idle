@@ -1,27 +1,66 @@
 //! The `check` script played as a window plays it, 60 frames a second of game clock, on the stub with
 //! no window: every model a run spawned is gone by the Hub after it (task 4.4.1, `[PRES-024]`, spec 10
 //! §3.5–§3.6). The first run on wenilla left a fight's creatures behind, which a fast-forwarded script
-//! never showed.
+//! never showed, so the run each test watches is in real time.
+//!
+//! One test per dungeon of the script, so the three play side by side: in a row, all in real time, they
+//! were `just check`'s longest test by minutes. A dungeon unlocks by clearing the one before it, so a
+//! test plays the script up to its dungeon, the runs before it fast-forwarded and its own on the clock.
 //!
 //! Tags: PRES-024, PRES-110.
 
+use std::path::PathBuf;
 use std::time::Duration;
 
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
+use idle_app::player::Player;
 use idle_app::render::ActiveRenderer;
-use idle_app::script::ScriptRunner;
+use idle_app::script::{CHECK, ScriptRunner};
 use idle_app::{AppConfig, AppState};
+use serde_json::Value;
 
 const MAX_UPDATES: u32 = 400_000;
 
-// [PRES-024] [PRES-110]
-#[test]
-fn every_run_leaves_no_model_behind() {
+/// The pace of the runs before the watched one, as `check.rs` plays the script.
+const FAST_TICKS_PER_FRAME: u32 = 50;
+
+/// The `check` script up to `dungeon`'s run and the Hub after it, then the exit; and how many runs
+/// come before that one.
+fn script_through(dungeon: &str) -> (PathBuf, usize) {
+    let mut script: Value = serde_json::from_str(CHECK).expect("the built-in parses");
+    let steps = script["steps"].as_array().expect("steps").clone();
+    let starts = |step: &Value| {
+        step["command"]["StartRun"]["dungeon"]
+            .as_str()
+            .map(str::to_owned)
+    };
+    let at = steps
+        .iter()
+        .position(|s| starts(s).as_deref() == Some(dungeon))
+        .expect("the script runs this dungeon");
+    let before = steps[..at].iter().filter(|s| starts(s).is_some()).count();
+    let hub = at
+        + steps[at..]
+            .iter()
+            .position(|s| *s == serde_json::json!({ "await": "hub" }))
+            .expect("the run comes back to the Hub");
+    let mut kept = steps[..=hub].to_vec();
+    kept.push("exit".into());
+    script["steps"] = kept.into();
+    let stem = dungeon.strip_prefix("dungeon:").unwrap_or(dungeon);
+    let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("check-to-{stem}.json"));
+    std::fs::write(&path, script.to_string()).expect("a temp file");
+    (path, before)
+}
+
+fn the_run_leaves_no_model_behind(dungeon: &str) {
+    let (script, before) = script_through(dungeon);
     let mut app = idle_app::build(AppConfig {
         headless: true,
         content: Some(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base")),
-        script: Some("check".to_owned()),
+        script: Some(script.display().to_string()),
+        ticks_per_frame: (before > 0).then_some(FAST_TICKS_PER_FRAME),
         ..AppConfig::default()
     });
     app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_micros(
@@ -45,15 +84,44 @@ fn every_run_leaves_no_model_behind() {
         most = most.max(models);
         if was_run && !in_run {
             hubs.push(models);
+            if hubs.len() == before {
+                // Back at the Hub before the watched run: the clock from here.
+                app.world_mut()
+                    .resource_mut::<Player>()
+                    .0
+                    .set_ticks_per_frame(None);
+            }
         }
         was_run = in_run;
         if let Some(exit) = app.should_exit() {
             let failure = &app.world().resource::<ScriptRunner>().failure;
             assert_eq!(exit, AppExit::Success, "{failure:?}");
-            assert_eq!(hubs, [0, 0, 0], "models alive on leaving each run");
+            assert_eq!(
+                hubs,
+                vec![0; before + 1],
+                "models alive on leaving each run"
+            );
             assert!(most > 5, "a fight was staged");
             return;
         }
     }
     panic!("the script never ended");
+}
+
+// [PRES-024] [PRES-110]
+#[test]
+fn ragefire_chasm_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:ragefire_chasm");
+}
+
+// [PRES-024] [PRES-110]
+#[test]
+fn wailing_caverns_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:wailing_caverns");
+}
+
+// [PRES-024] [PRES-110]
+#[test]
+fn deadmines_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:deadmines");
 }

@@ -174,6 +174,12 @@ impl Pacer {
         self.ticks_per_frame.is_some()
     }
 
+    /// A new pace from the next frame, keeping the game: a test fast-forwards the runs before the one it
+    /// watches in real time (`tests/app/models_freed.rs`).
+    pub const fn set_ticks_per_frame(&mut self, ticks_per_frame: Option<u32>) {
+        self.ticks_per_frame = ticks_per_frame;
+    }
+
     /// The game time a frame stands for at a script's fixed pace, in µs; `None` on the clock. A
     /// presentation timer (the summary's countdown) runs on this, so a fast-forwarded script waits no
     /// real time for it.

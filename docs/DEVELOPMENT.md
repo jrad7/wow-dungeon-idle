@@ -155,6 +155,23 @@ test file goes there with a `mod` line in its `main.rs`, never straight under `t
 for the stub and once more by `check-wenilla`; 27 of them took one `just ci` to about 55 GB and GitHub's
 runner past its disk (2026-11-10). The same holds for any crate whose tests link Bevy.
 
+**`just check`'s time is its slowest test**: nextest runs tests side by side, so one test that walks
+every golden or plays three runs in a row holds the whole check for minutes while the other cores
+idle (2026-11-10: one such test was 308 s of a 466 s check). Give each golden, dungeon or run its own
+`#[test]` over a shared helper, and keep any test past ~60 s under review (`cargo nextest run` prints
+`SLOW` for them).
+
+**`just check` passes a tree once**: on success with a clean worktree it writes the tree id to
+`just-check-green` in git's common dir, and a later `just check` on the same clean tree, in any worktree
+or on `main` after a fast-forward merge, says so and stops. `FORCE=1 just check` runs it anyway;
+`just check-all` is the check with no skip.
+
+**sccache, when installed, is the compiler wrapper** (the justfile exports `RUSTC_WRAPPER`): each
+worktree has its own `target/`, and without it a new worktree's first check rebuilt every dependency.
+Install a release binary into `~/.cargo/bin`; `sccache --show-stats` shows the hit rate. The cache
+holds up to `SCCACHE_CACHE_SIZE` (40G here) in `~/.cache/sccache`. Do not share one `CARGO_TARGET_DIR`
+across worktrees instead: a test binary built in one keeps that checkout's `CARGO_MANIFEST_DIR`.
+
 **GitHub CI runs once a day, not on every push** (owner, 2026-11-10): at 09:00 UTC (3 AM Central), and
 skips itself when `main` has not moved since its last green run; also on every pull request, and from
 the Actions tab's "Run workflow" button (`gh workflow run ci --ref main`) for a run now. Local `just
