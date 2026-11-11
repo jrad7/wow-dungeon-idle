@@ -698,3 +698,70 @@ fn event_ref_before_combat_started() {
     assert_eq!(step(&mut g, |_| vec![aura, a]), ["INV-EVENT-REF"]);
     assert_eq!(step(&mut g, |_| vec![stray, announced]), ["INV-EVENT-REF"]);
 }
+
+// [TEST-010] [PROG-057] INV-ROLL: the Need rollers draw if any Need, else the
+// Greed rollers; nobody passes inside a `LootRolled`; the winner is the
+// earliest top roll.
+#[test]
+fn roll_rows() {
+    use crate::events::{LootRollChoice as C, LootRollEntry};
+    let e = |slot, choice, roll| LootRollEntry {
+        slot,
+        hero: None,
+        choice,
+        roll,
+    };
+    let fired = |rolls: Vec<LootRollEntry>, winner: Option<u8>| {
+        let mut out = Out::default();
+        let ev = Event {
+            tick: Tick::ZERO,
+            seq: 0,
+            kind: EventKind::LootRolled {
+                item_instance: ItemInstanceId(1),
+                item: "item:x".into(),
+                rolls,
+                guild: C::Need,
+                winner,
+                to_bag: false,
+            },
+        };
+        loot_rolls(&[ev], &mut out);
+        rows(out)
+    };
+    let none = Vec::<&str>::new();
+    // a Need beats a Greed that drew nothing
+    assert_eq!(
+        fired(vec![e(0, C::Greed, None), e(1, C::Need, Some(3))], Some(1)),
+        none
+    );
+    // no Need: the Greed rollers draw; a tie goes to the earlier slot
+    assert_eq!(
+        fired(
+            vec![e(0, C::Greed, Some(50)), e(2, C::Greed, Some(50))],
+            Some(0)
+        ),
+        none
+    );
+    for (rolls, winner) in [
+        // a Greed drew next to a Need
+        (
+            vec![e(0, C::Greed, Some(99)), e(1, C::Need, Some(3))],
+            Some(1),
+        ),
+        // a Need without a number
+        (vec![e(0, C::Need, None), e(1, C::Need, Some(3))], Some(1)),
+        // a Pass in the list
+        (vec![e(0, C::Pass, None), e(1, C::Need, Some(3))], Some(1)),
+        // out of range
+        (vec![e(0, C::Need, Some(0))], Some(0)),
+        // the later slot of a tie
+        (
+            vec![e(0, C::Need, Some(7)), e(1, C::Need, Some(7))],
+            Some(1),
+        ),
+        // nobody named while someone drew
+        (vec![e(0, C::Greed, Some(7))], None),
+    ] {
+        assert!(fired(rolls, winner).contains(&"INV-ROLL"));
+    }
+}
