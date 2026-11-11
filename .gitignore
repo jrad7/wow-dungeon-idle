@@ -43,3 +43,6 @@ Thumbs.db
 
 # Claude Code agent worktrees
 /.claude/worktrees/
+
+# Python bytecode (tools/issue-loop)
+__pycache__/
