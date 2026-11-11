@@ -358,10 +358,10 @@ fn migration_chain_matches_the_version() {
 #[test]
 fn v1_gains_the_default_offline_plan() {
     let mut v = json!({ "format_version": 1, "game": { "settings": { "auto_pick": true } } });
-    assert_eq!(migrate(&mut v), Ok(9));
+    assert_eq!(migrate(&mut v), Ok(10));
     assert_eq!(
         v,
-        json!({ "format_version": 10, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
+        json!({ "format_version": 11, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
     );
     let mut v = json!({ "format_version": 1, "game": {} });
     assert!(matches!(
@@ -375,10 +375,10 @@ fn v1_gains_the_default_offline_plan() {
 #[test]
 fn v2_gains_event_seq_zero() {
     let mut v = json!({ "format_version": 2, "game": {} });
-    assert_eq!(migrate(&mut v), Ok(8));
+    assert_eq!(migrate(&mut v), Ok(9));
     assert_eq!(
         v,
-        json!({ "format_version": 10, "event_seq": 0, "game": { "progress": no_progress() } })
+        json!({ "format_version": 11, "event_seq": 0, "game": { "progress": no_progress() } })
     );
 }
 
@@ -389,12 +389,12 @@ fn v2_gains_event_seq_zero() {
 fn v3_needs_no_carried_rewrite() {
     let game = json!({ "run": { "party": [ { "run_auras": [] } ] } });
     let mut v = json!({ "format_version": 3, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(7));
+    assert_eq!(migrate(&mut v), Ok(8));
     let mut want = game;
     want["progress"] = no_progress();
     assert_eq!(
         v,
-        json!({ "format_version": 10, "event_seq": 0, "game": want })
+        json!({ "format_version": 11, "event_seq": 0, "game": want })
     );
 }
 
@@ -406,10 +406,10 @@ fn v3_needs_no_carried_rewrite() {
 fn v6_needs_no_pending_kills_rewrite() {
     let game = json!({ "run": { "sequence_left": ["pack:rfc.oggleflint"] } });
     let mut v = json!({ "format_version": 6, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(4));
+    assert_eq!(migrate(&mut v), Ok(5));
     assert_eq!(
         v,
-        json!({ "format_version": 10, "event_seq": 0, "game": game })
+        json!({ "format_version": 11, "event_seq": 0, "game": game })
     );
 }
 
@@ -421,10 +421,10 @@ fn v6_needs_no_pending_kills_rewrite() {
 fn v7_needs_no_frozen_run_aura_rewrite() {
     let game = json!({ "run": { "party": [ { "carried": [ { "aura": "aura:x", "instance": null } ] } ] } });
     let mut v = json!({ "format_version": 7, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(3));
+    assert_eq!(migrate(&mut v), Ok(4));
     assert_eq!(
         v,
-        json!({ "format_version": 10, "event_seq": 0, "game": game })
+        json!({ "format_version": 11, "event_seq": 0, "game": game })
     );
 }
 
@@ -435,11 +435,135 @@ fn v7_needs_no_frozen_run_aura_rewrite() {
 fn v8_needs_no_down_since_rewrite() {
     let game = json!({ "run": { "combat": { "units": [ { "state": "dead" } ] } } });
     let mut v = json!({ "format_version": 8, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(2));
+    assert_eq!(migrate(&mut v), Ok(3));
     assert_eq!(
         v,
-        json!({ "format_version": 10, "event_seq": 0, "game": game })
+        json!({ "format_version": 11, "event_seq": 0, "game": game })
     );
+}
+
+/// A game paused on its first boss `LootRoll` (auto-pick off from the start
+/// of the run).
+fn paused_on_a_loot_roll(seed: u64) -> Game {
+    use idle_content::common::ChoiceKind;
+    let mut game = populated(seed, 0);
+    game.apply(Command::SetAutoPick { enabled: false })
+        .expect("SetAutoPick");
+    for _ in 0..200_000 {
+        if let Some(c) = game.pending_choice() {
+            if c.kind == ChoiceKind::LootRoll {
+                return game;
+            }
+            // Another choice first (an event, a boon, the summary's): the
+            // policy's answer.
+            let id = c.id;
+            let option = crate::policy::decision(&game.content, &game.state).expect("resolvable");
+            game.apply(Command::ResolveChoice {
+                choice: id,
+                option,
+                payload: None,
+            })
+            .expect("ResolveChoice");
+            continue;
+        }
+        match game.state.phase() {
+            Phase::Finished => {
+                game.apply(Command::AcknowledgeSummary).expect("ack");
+            }
+            Phase::Hub => start_rfc(&mut game),
+            _ => game.tick(),
+        }
+        game.drain_events();
+    }
+    panic!("no boss loot roll");
+}
+
+// [SAVE-002] Format 11 (issue #7): a game paused on a `LootRoll` saves its held
+// items and the choice, loads back equal, and plays on the same.
+#[test]
+fn a_save_paused_on_a_loot_roll_round_trips() {
+    let mut game = paused_on_a_loot_roll(3);
+    let held = game.state.run.as_ref().unwrap().loot_rolls.len();
+    assert!(held > 0);
+    let bytes = encode(&game, 100, 200, Style::Pretty);
+    let v: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(
+        v["game"]["run"]["loot_rolls"].as_array().map(Vec::len),
+        Some(held)
+    );
+    assert_eq!(v["game"]["pending_choice"]["kind"], "loot_roll");
+    let mut out = decode(content(), &bytes).expect("loads");
+    assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+    assert_eq!(out.game.state, game.state);
+    for g in [&mut game, &mut out.game] {
+        let id = g.pending_choice().unwrap().id;
+        g.apply(Command::ResolveChoice {
+            choice: id,
+            option: 1,
+            payload: None,
+        })
+        .unwrap();
+    }
+    assert_eq!(out.game.drain_events().last(), game.drain_events().last());
+    assert_eq!(out.game.state, game.state);
+}
+
+// [SAVE-050] A held boss item whose def content lost is quarantined into the
+// bag, and the `LootRoll` about it is asked again for the next held item (or
+// the run goes on to its offer).
+#[test]
+fn a_held_item_content_lost_is_quarantined_and_the_roll_asked_again() {
+    let game = paused_on_a_loot_roll(3);
+    let mut v = value(&game);
+    let first = v["game"]["run"]["loot_rolls"][0]["id"].clone();
+    v["game"]["run"]["loot_rolls"][0]["def"] = json!("item:gone_since");
+    let out = load(&v).expect("loads");
+    assert!(out.warnings.iter().any(|w| matches!(w,
+        LoadWarning::ItemQuarantined { def, .. } if def == "item:gone_since")));
+    let run = out.game.state.run.as_ref().unwrap();
+    let bag: Vec<Value> = run.loot_bag.iter().map(|i| json!(i.id)).collect();
+    assert!(bag.contains(&first), "into the bag");
+    assert!(run.loot_rolls.iter().all(|i| json!(i.id) != first));
+    let next = out.game.pending_choice().expect("asked again");
+    match &next.context {
+        Some(crate::state::ChoiceContext::LootRoll { item_instance, .. }) => {
+            assert_ne!(json!(item_instance), first);
+        }
+        _ => assert_ne!(next.kind, idle_content::common::ChoiceKind::LootRoll),
+    }
+}
+
+// [SAVE-040] 10 → 11 (issue #7): the per-run stream `loot_roll` is added,
+// seeded as `begin_run` seeds it from the run under way (else from the master
+// seed, as `Rng::new`); a stream map already holding it is left alone, and a
+// save with no stream map gets nothing.
+#[test]
+fn v10_gains_the_loot_roll_stream() {
+    use crate::rng::{Rng, Stream};
+    let rng = serde_json::to_value(Rng::new(5)).unwrap();
+    let mut without = rng.clone();
+    without.as_object_mut().unwrap().remove("loot_roll");
+    let mut v =
+        json!({ "format_version": 10, "game": { "master_seed": 5, "rng": without, "run": null } });
+    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(v["game"]["rng"], rng, "as Rng::new(master_seed)");
+
+    let mut in_run = Rng::new(5);
+    in_run.begin_run(77);
+    let in_run = serde_json::to_value(in_run).unwrap();
+    let mut without = in_run.clone();
+    without.as_object_mut().unwrap().remove("loot_roll");
+    let mut v = json!({ "format_version": 10, "game": { "master_seed": 5, "rng": without, "run": { "seed": 77 } } });
+    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(v["game"]["rng"], in_run, "as begin_run(run.seed)");
+    assert_eq!(
+        v["game"]["rng"][Stream::LootRoll.name()],
+        serde_json::to_value(crate::rng::fresh_saved(77, Stream::LootRoll)).unwrap()
+    );
+
+    let mut v = json!({ "format_version": 10, "game": {} });
+    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(v, json!({ "format_version": 11, "game": {} }));
 }
 
 // [SAVE-001] Task 1.4.11 (ADR-0034): the tick a unit went down is saved with
@@ -554,7 +678,7 @@ fn v4_rebuilds_progress_from_the_history() {
     let run = json!({ "dungeon": wc, "cleared": true, "started_tick": 13_000, "phase": "walking" });
     let mut v = json!({ "format_version": 4, "event_seq": 0,
         "game": { "tick": 15_000, "guild": { "history": history }, "run": run } });
-    assert_eq!(migrate(&mut v), Ok(6));
+    assert_eq!(migrate(&mut v), Ok(7));
     assert_eq!(
         v["game"]["progress"],
         json!({ "cleared": {
@@ -664,7 +788,7 @@ fn v5_other_choices_gain_no_context() {
             "pending_choice": { "id": 3, "kind": kind, "options": [] },
             "run": { "offer": offer },
         } });
-        assert_eq!(migrate(&mut v), Ok(5));
+        assert_eq!(migrate(&mut v), Ok(6));
         assert_eq!(v["game"]["pending_choice"].get("context"), None, "{kind}");
     }
     let mut v = json!({ "format_version": 5 });

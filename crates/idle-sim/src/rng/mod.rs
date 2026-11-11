@@ -42,10 +42,12 @@ pub enum Stream {
     Boon,
     Event,
     Misc,
+    /// Boss loot rolls (spec 08 §3.7, issue #7, save format 11): per run.
+    LootRoll,
 }
 
 impl Stream {
-    pub const ALL: [Stream; 7] = [
+    pub const ALL: [Stream; 8] = [
         Stream::HeroGen,
         Stream::Encounter,
         Stream::Combat,
@@ -53,6 +55,7 @@ impl Stream {
         Stream::Boon,
         Stream::Event,
         Stream::Misc,
+        Stream::LootRoll,
     ];
 
     /// The name in spec 03 §4; also the seed input and the save key.
@@ -65,6 +68,7 @@ impl Stream {
             Stream::Boon => "boon",
             Stream::Event => "event",
             Stream::Misc => "misc",
+            Stream::LootRoll => "loot_roll",
         }
     }
 
@@ -72,7 +76,12 @@ impl Stream {
     pub fn per_run(self) -> bool {
         matches!(
             self,
-            Stream::Encounter | Stream::Combat | Stream::Loot | Stream::Boon | Stream::Event
+            Stream::Encounter
+                | Stream::Combat
+                | Stream::Loot
+                | Stream::Boon
+                | Stream::Event
+                | Stream::LootRoll
         )
     }
 }
@@ -95,6 +104,16 @@ fn seed_stream(root: u64, stream: Stream, counter: u64) -> Pcg32 {
     let out = h.finalize();
     let b = out.as_bytes();
     Pcg32::new(le_u64(&b[0..8]), le_u64(&b[8..16]))
+}
+
+/// `stream`'s saved form as freshly seeded from `root` (counter 0), for a
+/// save migration that adds a stream (spec 11 format 11).
+pub fn fresh_saved(root: u64, stream: Stream) -> SavedStream {
+    let g = seed_stream(root, stream, 0);
+    SavedStream {
+        state: g.state(),
+        increment: (g.stream() << 1) | 1,
+    }
 }
 
 /// `run_seed = hash(master_seed, run_id)` (spec 03 §4); stored on the run

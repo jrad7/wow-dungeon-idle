@@ -1,6 +1,6 @@
 {
   "name": "rfc_invite_seed1",
-  "content_hash": "blake3:4fb721b3f49e4f9f3275bd38cd9c1d29ef7d7e8c3e639e09e947c8bd53b29845",
+  "content_hash": "blake3:a0b4df680cd4a066bdc8c1e10f89c89e74b88ad716ad18262d9e54a2a272bb37",
   "seed": 1,
   "commands": [
     [
@@ -124,7 +124,7 @@
       }
     ],
     [
-      3772,
+      3518,
       {
         "ResolveChoice": {
           "choice": 10,
@@ -146,7 +146,7 @@
       {
         "ResolveChoice": {
           "choice": 12,
-          "option": 2
+          "option": 0
         }
       }
     ],
@@ -155,6 +155,15 @@
       {
         "ResolveChoice": {
           "choice": 13,
+          "option": 2
+        }
+      }
+    ],
+    [
+      3772,
+      {
+        "ResolveChoice": {
+          "choice": 14,
           "option": 4
         }
       }
@@ -163,22 +172,13 @@
       4145,
       {
         "ResolveChoice": {
-          "choice": 14,
-          "option": 0
-        }
-      }
-    ],
-    [
-      4368,
-      {
-        "ResolveChoice": {
           "choice": 15,
           "option": 0
         }
       }
     ],
     [
-      4787,
+      4145,
       {
         "ResolveChoice": {
           "choice": 16,
@@ -187,10 +187,28 @@
       }
     ],
     [
-      4802,
+      4368,
       {
         "ResolveChoice": {
           "choice": 17,
+          "option": 0
+        }
+      }
+    ],
+    [
+      4787,
+      {
+        "ResolveChoice": {
+          "choice": 18,
+          "option": 0
+        }
+      }
+    ],
+    [
+      4802,
+      {
+        "ResolveChoice": {
+          "choice": 19,
           "option": 0
         }
       }
@@ -198,8 +216,8 @@
   ],
   "ticks": 4803,
   "expect": {
-    "event_hash": "blake3:16122f28fa636b9fe4ad0ea3d6622d5699cee32446ca888eb7af2190a2eb461e",
-    "state_hash": "blake3:d6984cb0862b2fb9c3a00b34a84ca0ae29a18e8735a8dfbbaa5a4cbb717a106a",
+    "event_hash": "blake3:09eafda58bae6f4655bafbdb18d36132c4ca6e04be7ac7fd0b4ff0b695ec0699",
+    "state_hash": "blake3:7f9e087c0ebbcff02e0a0e36e9f8bc5a526aa80bbee1ffa69025570a5b665a3d",
     "outcome": "cleared"
   }
 }

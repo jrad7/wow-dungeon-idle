@@ -31,6 +31,9 @@ pub enum Skip {
 pub struct Control {
     paused: bool,
     skip: Skip,
+    /// A pop-up holds the timeline and the sim until it is closed: the boss loot results (issue #7,
+    /// `[PRES-114]`).
+    held: bool,
 }
 
 impl Control {
@@ -45,6 +48,16 @@ impl Control {
 
     pub const fn paused(&self) -> bool {
         self.paused
+    }
+
+    /// Whether a pop-up holds the run's timeline (`[PRES-114]`).
+    pub const fn held(&self) -> bool {
+        self.held
+    }
+
+    /// A pop-up takes the timeline (`true`) or gives it back.
+    pub const fn set_held(&mut self, held: bool) {
+        self.held = held;
     }
 
     /// Whether the pause is what stops the player here. It stands through a choice, and only means

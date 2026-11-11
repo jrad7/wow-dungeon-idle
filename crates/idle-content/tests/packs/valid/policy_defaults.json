@@ -63,6 +63,15 @@
           "prefer": "first_option"
         }
       ]
+    },
+    {
+      "id": "policy:loot_roll",
+      "choice": "loot_roll",
+      "rules": [
+        {
+          "prefer": "first_option"
+        }
+      ]
     }
   ]
 }

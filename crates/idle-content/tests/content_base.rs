@@ -188,7 +188,7 @@ fn faction_class_split() {
 #[test]
 fn base_pack_covers_policies_dungeon_and_races() {
     let db = base();
-    assert_eq!(db.table::<kind::Policy>().len(), 7);
+    assert_eq!(db.table::<kind::Policy>().len(), 8);
     let dungeons: Vec<&str> = db.table::<kind::Dungeon>().ids().collect();
     assert_eq!(
         dungeons,

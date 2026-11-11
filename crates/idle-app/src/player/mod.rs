@@ -153,6 +153,7 @@ impl Router {
             | EventKind::TalentTierUnlocked { .. }
             | EventKind::TalentPicked { .. }
             | EventKind::LootDropped { .. }
+            | EventKind::LootRolled { .. }
             | EventKind::GoldGained { .. }
             | EventKind::GoldSpent { .. }
             | EventKind::BoonOffered { .. }
@@ -362,6 +363,10 @@ impl Frame<'_> {
     }
 
     fn step(&mut self, app: AppState, run: Option<RunState>, dt_us: u64) -> Option<String> {
+        // The loot results hold the timeline and the sim until the player goes on (`[PRES-114]`).
+        if self.control.held() && app == AppState::Run {
+            return None;
+        }
         if self.control.skip() != Skip::Off && app == AppState::Run && may_tick(app, run) {
             return self.run_skip();
         }
@@ -408,6 +413,9 @@ impl Frame<'_> {
         };
         while let Some(released) = next() {
             self.dispatch.cut_animations |= released.cut_animation;
+            // A boss loot roll ends the frame's release, so the loot results (`loot_rolls`) can hold the
+            // timeline before what follows it comes out (`[PRES-114]`).
+            let rolled = matches!(released.event.kind, EventKind::LootRolled { .. });
             if let Some(change) = dispatch_one(
                 released.event,
                 self.moves,
@@ -416,6 +424,9 @@ impl Frame<'_> {
                 self.session.skip_combat(),
             ) {
                 self.moves.queue.push_back(change);
+                return;
+            }
+            if rolled {
                 return;
             }
         }

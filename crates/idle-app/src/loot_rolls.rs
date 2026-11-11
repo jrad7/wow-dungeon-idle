@@ -1,0 +1,1123 @@
+//! The boss loot pop-up (issue #7, spec 10 §3.7 "Boss loot", `[PRES-113]`): with auto-pick off, a
+//! boss's held drops (`RunView.loot_rolls`, spec 08 §3.7) are shown together, a card each, and the
+//! player picks Roll or Pass per item, then confirms once.
+//!
+//! The sim asks one `LootRoll` per item, in drop order. [`LootPicks`] keeps the player's answers by
+//! item, so once the batch is confirmed [`answer_loot_rolls`] answers each `LootRoll` the sim asks in
+//! turn with a `ResolveChoice`, and the pop-up is not shown again for the batch's later items. Who may
+//! roll, what Roll can do and who wins are all the sim's (`[ARCH-040]`): Roll is offered only where the
+//! sim enabled it.
+//!
+//! [`model`] is plain data with no Bevy, as `hud/model.rs` is; [`spawn_popup`] builds it from the
+//! toolkit's widgets.
+//!
+//! The results (`[PRES-114]`): as the timeline lets out the batch's `LootRolled` events,
+//! [`collect_results`] keeps them, and when the last is out it opens the results pop-up
+//! ([`results_model`], [`spawn_results`]) and holds the timeline (`Control::set_held`) until the player
+//! presses Continue, so the scene does not walk on and the boon pick waits behind it. Each item's rolls
+//! tick up in turn, then the winner's row pops in the item's quality colour, a guild win with a burst; a
+//! tap skips to the end. Only a batch the player confirmed shows them: with auto-pick on (or offline) no
+//! loot pop-up opens and the rolls are log lines only.
+
+use bevy::input_focus::InputFocus;
+use bevy::input_focus::tab_navigation::TabGroup;
+use bevy::prelude::*;
+use bevy::ui::FocusPolicy;
+use idle_content::ContentDb;
+use idle_content::common::ChoiceKind;
+use idle_content::progression::Quality;
+use idle_content::run::{BossNode, Node as DungeonNode};
+use idle_render::IconRef;
+use idle_sim::events::{LootRollEntry, PartyMemberView};
+use idle_sim::snapshot::RunView;
+use idle_sim::state::{ChoiceId, ItemInstanceId};
+use idle_sim::{Choice, ChoiceContext, Command, EventKind};
+
+use crate::choice_ui::ChoiceOverlay;
+use crate::player::skip::Control;
+use crate::player::{Dispatch, Moves};
+use crate::screens::Intent;
+use crate::session::{Content, Session};
+use crate::states::RunState;
+use crate::tooltips::item_icon;
+use crate::ui::{Disabled, PortraitSource, UiButton, UiEvent, UiFonts, button, portrait, theme};
+
+/// One held item's card.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LootCard {
+    pub item: ItemInstanceId,
+    pub name: String,
+    pub icon: Option<IconRef>,
+    pub quality: Option<Quality>,
+    /// Quality in words and the slot (`[PRES-061]`: the colour never alone).
+    pub kind_line: String,
+    /// "Upgrade for NAME" for each guild hero it would improve.
+    pub upgrades: Vec<String>,
+    /// Who may roll, guild heroes first, then randoms.
+    pub rollers: Vec<RollerLine>,
+    /// The sim enabled Roll: some guild hero may roll on it.
+    pub can_roll: bool,
+}
+
+/// A name on a card's "may roll" list; randoms are shown dimmed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RollerLine {
+    pub name: String,
+    pub class: String,
+    pub is_guild: bool,
+}
+
+/// The whole pop-up.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LootPopup {
+    pub title: String,
+    pub cards: Vec<LootCard>,
+}
+
+/// What the cards say when a guild hero can do nothing with the item.
+pub const NO_HERO_CAN_USE: &str = "None of your heroes can use this";
+
+/// The pop-up for the held items, in drop order (`[PRES-113]`).
+pub fn model(content: &ContentDb, run: &RunView) -> LootPopup {
+    let title = boss_name(content, run)
+        .map_or_else(|| "Boss defeated!".to_owned(), |b| format!("{b} defeated!"));
+    let cards = run
+        .loot_rolls
+        .iter()
+        .map(|held| {
+            let item = &held.item;
+            let quality = item.quality;
+            let mut kind_line =
+                quality.map_or_else(String::new, |q| theme::quality_label(q).to_owned());
+            if let Some(kind) = item.slot_kind {
+                if !kind_line.is_empty() {
+                    kind_line += " ";
+                }
+                kind_line += crate::tooltips::slot_kind_label(kind);
+            }
+            let mut rollers: Vec<RollerLine> = held
+                .rollers
+                .iter()
+                .map(|r| RollerLine {
+                    name: r.name.clone(),
+                    class: r.class.clone(),
+                    is_guild: r.is_guild,
+                })
+                .collect();
+            rollers.sort_by_key(|r| !r.is_guild);
+            LootCard {
+                item: item.id,
+                name: item.name.clone().unwrap_or_else(|| item.item.clone()),
+                icon: item_icon(item),
+                quality,
+                kind_line,
+                upgrades: held
+                    .rollers
+                    .iter()
+                    .filter(|r| r.upgrade.is_some())
+                    .map(|r| format!("Upgrade for {}", r.name))
+                    .collect(),
+                rollers,
+                can_roll: held.guild_can_roll,
+            }
+        })
+        .collect();
+    LootPopup { title, cards }
+}
+
+/// The boss whose node the run is at: the last pack of its node, by name, else its first creature's.
+fn boss_name(content: &ContentDb, run: &RunView) -> Option<String> {
+    let dungeon = content.by_id(&idle_content::id::DungeonId::new(&run.dungeon).ok()?)?;
+    let segment = dungeon.segments.get(usize::from(run.segment_index))?;
+    let pack = match segment.node.as_ref()? {
+        DungeonNode::Boss(BossNode::Single(pack)) => pack,
+        DungeonNode::Boss(BossNode::Sequence(packs)) => packs.last()?,
+        _ => return None,
+    };
+    let pack = content.by_id(pack)?;
+    pack.name.clone().or_else(|| {
+        let unit = pack.units.first()?;
+        content.by_id(&unit.creature).map(|c| c.name.clone())
+    })
+}
+
+/// The player's Roll or Pass per held item, and whether the batch is confirmed. Once it is, each
+/// `LootRoll` of the batch is answered from it, once per choice.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
+pub struct LootPicks {
+    picks: Vec<(ItemInstanceId, bool)>,
+    confirmed: bool,
+    sent: Option<ChoiceId>,
+}
+
+impl LootPicks {
+    /// A new batch: Roll on everything a guild hero may roll on.
+    pub fn start(popup: &LootPopup) -> Self {
+        Self {
+            picks: popup.cards.iter().map(|c| (c.item, c.can_roll)).collect(),
+            confirmed: false,
+            sent: None,
+        }
+    }
+
+    /// Roll on `item`, as picked so far.
+    pub fn roll(&self, item: ItemInstanceId) -> Option<bool> {
+        self.picks.iter().find(|(i, _)| *i == item).map(|(_, r)| *r)
+    }
+
+    /// Flips `item` between Roll and Pass.
+    pub fn toggle(&mut self, item: ItemInstanceId) {
+        if let Some((_, roll)) = self.picks.iter_mut().find(|(i, _)| *i == item) {
+            *roll = !*roll;
+        }
+    }
+
+    /// The player confirmed: Pass on everything with `pass_all`.
+    pub fn confirm(&mut self, pass_all: bool) {
+        if pass_all {
+            for (_, roll) in &mut self.picks {
+                *roll = false;
+            }
+        }
+        self.confirmed = true;
+    }
+
+    pub const fn confirmed(&self) -> bool {
+        self.confirmed
+    }
+
+    /// The batch's items, in drop order.
+    pub fn items(&self) -> impl Iterator<Item = ItemInstanceId> + '_ {
+        self.picks.iter().map(|(item, _)| *item)
+    }
+
+    /// The option to answer `choice` with: a `LootRoll` about an item of this confirmed batch, not
+    /// answered yet. Roll (0) where picked and the sim enabled it, else Pass (1).
+    pub fn answer(&self, choice: &Choice) -> Option<u8> {
+        if choice.kind != ChoiceKind::LootRoll || !self.confirmed || self.sent == Some(choice.id) {
+            return None;
+        }
+        let Some(ChoiceContext::LootRoll { item_instance, .. }) = &choice.context else {
+            return None;
+        };
+        let roll = self.roll(*item_instance)?;
+        let enabled = choice.options.first().is_some_and(|o| o.enabled);
+        Some(if roll && enabled { 0 } else { 1 })
+    }
+
+    /// Whether `choice` is one this confirmed batch answers, so the pop-up stays closed for it.
+    fn covers(&self, choice: &Choice) -> bool {
+        self.confirmed
+            && matches!(&choice.context, Some(ChoiceContext::LootRoll { item_instance, .. })
+                if self.roll(*item_instance).is_some())
+    }
+}
+
+/// The pop-up's root.
+#[derive(Component, Debug)]
+pub struct LootPopupRoot;
+
+/// A card's Roll/Pass toggle.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LootToggle(pub ItemInstanceId);
+
+/// "Roll!" (as picked) or "Pass all".
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LootConfirm {
+    pub pass_all: bool,
+}
+
+/// Scales the pop-up in when it opens.
+#[derive(Component, Debug, Default)]
+pub struct PopIn(f32);
+
+/// `OnEnter(Run::Choice)`: a `LootRoll` the timeline shows opens the pop-up, unless the batch it
+/// belongs to is already confirmed (then [`answer_loot_rolls`] answers it).
+pub(crate) fn open_popup(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    moves: Res<Moves>,
+    content: Res<Content>,
+    mut session: ResMut<Session>,
+    mut picks: ResMut<LootPicks>,
+    mut focus: ResMut<InputFocus>,
+) {
+    let Some(choice) = moves.open_choice().cloned() else {
+        return;
+    };
+    if choice.kind != ChoiceKind::LootRoll
+        || session.pending_choice().map(|p| p.id) != Some(choice.id)
+        || picks.covers(&choice)
+    {
+        return;
+    }
+    let Some(run) = session.view().run.clone() else {
+        return;
+    };
+    let popup = model(&content.0, &run);
+    *picks = LootPicks::start(&popup);
+    let (root, first) = spawn_popup(&mut commands, &fonts, &popup, &picks);
+    commands
+        .entity(root)
+        .insert((DespawnOnExit(RunState::Choice), ChoiceOverlay::new(first)));
+    focus.0 = first;
+}
+
+/// Builds the pop-up over the whole screen; hands back the root and the "Roll!" button.
+pub fn spawn_popup(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    popup: &LootPopup,
+    picks: &LootPicks,
+) -> (Entity, Option<Entity>) {
+    let root = commands
+        .spawn((
+            LootPopupRoot,
+            TabGroup::modal(),
+            Node {
+                position_type: PositionType::Absolute,
+                width: percent(100),
+                height: percent(100),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            BackgroundColor(theme::BACKDROP),
+            FocusPolicy::Block,
+            Interaction::default(),
+            GlobalZIndex(theme::Z_OVERLAY),
+        ))
+        .id();
+    let dialog = commands
+        .spawn((
+            ChildOf(root),
+            PopIn::default(),
+            UiTransform::from_scale(Vec2::splat(theme::LOOT_POP_FROM)),
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                min_width: px(theme::MODAL_WIDTH),
+                max_width: percent(92),
+                row_gap: px(theme::SPACE_L),
+                padding: UiRect::all(px(theme::SPACE_XL)),
+                border: UiRect::all(px(theme::BORDER_WIDTH)),
+                ..default()
+            },
+            BackgroundColor(theme::PANEL),
+            BorderColor::all(theme::BORDER),
+            crate::ui::Skin::Dialog,
+        ))
+        .id();
+    commands.spawn((
+        ChildOf(dialog),
+        theme::text(
+            fonts,
+            popup.title.clone(),
+            theme::FONT_TITLE,
+            theme::TEXT_TITLE,
+        ),
+    ));
+    commands.spawn((
+        ChildOf(dialog),
+        theme::text(
+            fonts,
+            "Roll or pass on each item, then Roll!",
+            theme::FONT_BODY,
+            theme::TEXT_DIM,
+        ),
+    ));
+    let row = commands
+        .spawn((
+            ChildOf(dialog),
+            Node {
+                flex_wrap: FlexWrap::Wrap,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                column_gap: px(theme::SPACE_L),
+                row_gap: px(theme::SPACE_S),
+                ..default()
+            },
+        ))
+        .id();
+    for card in &popup.cards {
+        spawn_card(
+            commands,
+            row,
+            fonts,
+            card,
+            picks.roll(card.item).unwrap_or(false),
+        );
+    }
+    let buttons = commands
+        .spawn((
+            ChildOf(dialog),
+            Node {
+                column_gap: px(theme::SPACE_L),
+                align_items: AlignItems::Center,
+                ..default()
+            },
+        ))
+        .id();
+    let roll = commands
+        .spawn((
+            ChildOf(buttons),
+            button(fonts, "Roll!"),
+            LootConfirm { pass_all: false },
+        ))
+        .id();
+    commands
+        .entity(roll)
+        .entry::<Node>()
+        .and_modify(|mut node| node.padding = UiRect::all(px(theme::LOOT_BUTTON_PAD)));
+    commands.spawn((
+        ChildOf(buttons),
+        button(fonts, "Pass all"),
+        LootConfirm { pass_all: true },
+    ));
+    (root, Some(roll))
+}
+
+fn spawn_card(commands: &mut Commands, row: Entity, fonts: &UiFonts, card: &LootCard, roll: bool) {
+    let colour = card.quality.map_or(theme::TEXT, theme::quality_colour);
+    let node = commands
+        .spawn((
+            ChildOf(row),
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                width: px(theme::LOOT_CARD_WIDTH),
+                row_gap: px(theme::SPACE_S),
+                padding: UiRect::all(px(theme::SPACE_M)),
+                border: UiRect::all(px(theme::BORDER_WIDTH)),
+                ..default()
+            },
+            BackgroundColor(theme::ROW),
+            BorderColor::all(colour),
+        ))
+        .id();
+    let ring = commands
+        .spawn((
+            ChildOf(node),
+            Node {
+                border: UiRect::all(px(theme::LOOT_ICON_RING)),
+                ..default()
+            },
+            BorderColor::all(colour),
+        ))
+        .id();
+    let source = card.icon.clone().map_or_else(
+        || PortraitSource::Icon(IconRef(String::new())),
+        PortraitSource::Icon,
+    );
+    commands.spawn((ChildOf(ring), portrait(source, theme::LOOT_ICON)));
+    commands.spawn((
+        ChildOf(node),
+        theme::text(fonts, card.name.clone(), theme::FONT_HEADING, colour),
+    ));
+    if !card.kind_line.is_empty() {
+        commands.spawn((
+            ChildOf(node),
+            theme::text(
+                fonts,
+                card.kind_line.clone(),
+                theme::FONT_SMALL,
+                theme::TEXT_DIM,
+            ),
+        ));
+    }
+    for upgrade in &card.upgrades {
+        commands.spawn((
+            ChildOf(node),
+            theme::text(fonts, upgrade.clone(), theme::FONT_SMALL, theme::TEXT_TITLE),
+        ));
+    }
+    let names = commands
+        .spawn((
+            ChildOf(node),
+            Node {
+                flex_wrap: FlexWrap::Wrap,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                column_gap: px(theme::SPACE_L),
+                row_gap: px(theme::SPACE_S),
+                ..default()
+            },
+        ))
+        .id();
+    for r in &card.rollers {
+        let tone = if r.is_guild {
+            theme::class_colour(&r.class)
+        } else {
+            theme::TEXT_DISABLED
+        };
+        commands.spawn((
+            ChildOf(names),
+            theme::text(fonts, r.name.clone(), theme::FONT_SMALL, tone),
+        ));
+    }
+    let toggle = commands
+        .spawn((
+            ChildOf(node),
+            button(fonts, toggle_label(card.can_roll, roll)),
+            LootToggle(card.item),
+        ))
+        .id();
+    commands
+        .entity(toggle)
+        .entry::<Node>()
+        .and_modify(|mut node| node.padding = UiRect::all(px(theme::LOOT_BUTTON_PAD)));
+    if card.can_roll {
+        if roll {
+            commands.entity(toggle).insert(UiButton::picked());
+        }
+    } else {
+        commands.entity(toggle).insert(Disabled);
+        commands.spawn((
+            ChildOf(node),
+            theme::text(fonts, NO_HERO_CAN_USE, theme::FONT_SMALL, theme::TEXT_DIM),
+        ));
+    }
+}
+
+/// A toggle's face: what pressing Roll! will do with the item.
+pub fn toggle_label(can_roll: bool, roll: bool) -> &'static str {
+    if can_roll && roll { "Roll" } else { "Pass" }
+}
+
+/// A toggle flips its item; "Roll!" or "Pass all" confirms the batch, which closes nothing by itself:
+/// the answers do, as the sim takes them.
+pub(crate) fn read_loot_buttons(
+    mut events: MessageReader<UiEvent>,
+    toggles: Query<(&LootToggle, &Children)>,
+    confirms: Query<&LootConfirm>,
+    mut buttons: Query<&mut UiButton>,
+    mut labels: Query<&mut Text>,
+    mut picks: ResMut<LootPicks>,
+    mut popups: Query<&mut Visibility, With<LootPopupRoot>>,
+) {
+    for event in events.read() {
+        let UiEvent::Pressed(entity) = event else {
+            continue;
+        };
+        if let Ok((toggle, children)) = toggles.get(*entity) {
+            picks.toggle(toggle.0);
+            let roll = picks.roll(toggle.0).unwrap_or(false);
+            if let Ok(mut b) = buttons.get_mut(*entity) {
+                b.selected = roll;
+            }
+            for child in children {
+                if let Ok(mut text) = labels.get_mut(*child) {
+                    text.0 = toggle_label(true, roll).to_owned();
+                }
+            }
+        } else if let Ok(confirm) = confirms.get(*entity) {
+            picks.confirm(confirm.pass_all);
+            for mut visibility in &mut popups {
+                *visibility = Visibility::Hidden;
+            }
+        }
+    }
+}
+
+/// Answers the pending `LootRoll` from the confirmed batch, once per choice (`[PRES-113]`).
+pub(crate) fn answer_loot_rolls(
+    session: Res<Session>,
+    mut picks: ResMut<LootPicks>,
+    mut intents: MessageWriter<Intent>,
+) {
+    let Some(choice) = session.pending_choice() else {
+        return;
+    };
+    if let Some(option) = picks.answer(choice) {
+        picks.sent = Some(choice.id);
+        intents.write(Intent::Issue(Command::ResolveChoice {
+            choice: choice.id,
+            option,
+            payload: None,
+        }));
+    }
+}
+
+/// Eases the pop-up in.
+pub fn pop_in(time: Res<Time>, mut popups: Query<(&mut PopIn, &mut UiTransform)>) {
+    for (mut pop, mut transform) in &mut popups {
+        if pop.0 >= 1.0 {
+            continue;
+        }
+        pop.0 = (pop.0 + time.delta_secs() / theme::LOOT_POP_SECS).min(1.0);
+        let eased = 1.0 - (1.0 - pop.0).powi(3);
+        let scale = theme::LOOT_POP_FROM + (1.0 - theme::LOOT_POP_FROM) * eased;
+        transform.scale = Vec2::splat(scale);
+    }
+}
+
+/// A run's end (or a new run) forgets the last batch and its results.
+pub(crate) fn forget_picks(mut picks: ResMut<LootPicks>, mut results: ResMut<LootResults>) {
+    *picks = LootPicks::default();
+    *results = LootResults::default();
+}
+
+/// One `LootRolled`, as the results read it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Rolled {
+    pub item_instance: ItemInstanceId,
+    /// The item's content id.
+    pub item: String,
+    pub rolls: Vec<LootRollEntry>,
+    pub winner: Option<u8>,
+    pub to_bag: bool,
+}
+
+impl Rolled {
+    /// The event's fields, if it is a `LootRolled`.
+    pub fn of(event: &EventKind) -> Option<Self> {
+        match event {
+            EventKind::LootRolled {
+                item_instance,
+                item,
+                rolls,
+                winner,
+                to_bag,
+                ..
+            } => Some(Self {
+                item_instance: *item_instance,
+                item: item.clone(),
+                rolls: rolls.clone(),
+                winner: *winner,
+                to_bag: *to_bag,
+            }),
+            _ => None,
+        }
+    }
+}
+
+/// One roll on the results, highest first.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ResultRoll {
+    pub name: String,
+    pub roll: u8,
+    pub is_guild: bool,
+    pub winner: bool,
+}
+
+/// One item on the results.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ResultItem {
+    pub item: ItemInstanceId,
+    pub name: String,
+    pub icon: Option<IconRef>,
+    pub quality: Option<Quality>,
+    pub rolls: Vec<ResultRoll>,
+    /// "Won by NAME!", "NAME takes it", or "To the guild bank".
+    pub outcome: String,
+    /// A guild hero won it: the celebration.
+    pub guild_win: bool,
+}
+
+/// The results for a batch's `LootRolled` events, in the order they came (`[PRES-114]`): the rolls high
+/// to low (a tie in slot order, as the sim breaks it), the winner marked, and what became of the item.
+/// Names come from the run's party by slot.
+pub fn results_model(
+    content: &ContentDb,
+    party: &[PartyMemberView],
+    rolled: &[Rolled],
+) -> Vec<ResultItem> {
+    let name_of = |slot: u8| {
+        party
+            .iter()
+            .find(|m| m.slot == slot)
+            .map_or_else(|| format!("Slot {}", slot + 1), |m| m.name.clone())
+    };
+    rolled
+        .iter()
+        .map(|r| {
+            let def = idle_content::id::ItemId::new(&r.item)
+                .ok()
+                .and_then(|id| content.by_id(&id));
+            let mut rolls: Vec<ResultRoll> = r
+                .rolls
+                .iter()
+                .map(|e| ResultRoll {
+                    name: name_of(e.slot),
+                    roll: e.roll,
+                    is_guild: e.hero.is_some(),
+                    winner: Some(e.slot) == r.winner,
+                })
+                .collect();
+            // Stable: equal rolls keep slot order, so the winner of a tie stays first.
+            rolls.sort_by_key(|x| std::cmp::Reverse(x.roll));
+            let won = rolls.iter().find(|x| x.winner);
+            let outcome = match won {
+                Some(w) if w.is_guild => format!("Won by {}!", w.name),
+                Some(w) => format!("{} takes it", w.name),
+                None => "To the guild bank".to_owned(),
+            };
+            ResultItem {
+                item: r.item_instance,
+                name: def.map_or_else(|| r.item.clone(), |d| d.name.clone()),
+                icon: def
+                    .map(|d| d.icon.clone())
+                    .filter(|i| !i.is_empty())
+                    .map(IconRef),
+                quality: def.map(|d| d.quality),
+                guild_win: won.is_some_and(|w| w.is_guild),
+                rolls,
+                outcome,
+            }
+        })
+        .collect()
+}
+
+/// The confirmed batch's `LootRolled` events so far, and whether the results are open.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
+pub struct LootResults {
+    rolled: Vec<Rolled>,
+    open: bool,
+}
+
+impl LootResults {
+    pub const fn is_open(&self) -> bool {
+        self.open
+    }
+}
+
+/// The results pop-up's root.
+#[derive(Component, Debug)]
+pub struct LootResultsRoot;
+
+/// Its Continue button.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct LootResultsContinue;
+
+/// Seconds since the results opened; at `end` everything is shown.
+#[derive(Component, Debug, Default)]
+pub struct ResultsClock {
+    pub t: f32,
+    pub end: f32,
+}
+
+/// A roll's number, ticking up from 1 while its item's turn runs.
+#[derive(Component, Debug)]
+pub struct RollTicker {
+    start: f32,
+    target: u8,
+}
+
+/// The winner's row: pops in the item's colour when its item's turn ends.
+#[derive(Component, Debug)]
+pub struct WinnerRow {
+    at: f32,
+    colour: Color,
+}
+
+/// Shown from this time on: the item's outcome line.
+#[derive(Component, Debug)]
+pub struct RevealAt(f32);
+
+/// A guild win's ring, growing and fading from `at`.
+#[derive(Component, Debug)]
+pub struct Burst {
+    at: f32,
+    colour: Color,
+}
+
+/// When item `index`'s rolls start and end ticking.
+fn turn(index: usize) -> (f32, f32) {
+    let start = theme::LOOT_ROLL_SECS * f32::from(u16::try_from(index).unwrap_or(u16::MAX));
+    (start, start + theme::LOOT_ROLL_SECS)
+}
+
+/// A roll's number at `t`: none before its turn, then 1 up to `target` across it.
+pub fn ticker_value(t: f32, start: f32, target: u8) -> Option<u8> {
+    if t < start {
+        return None;
+    }
+    let p = ((t - start) / theme::LOOT_ROLL_SECS).min(1.0);
+    let span = f32::from(target.saturating_sub(1));
+    // A display tween in 0..=span, never a game number.
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "0..=99"
+    )]
+    let n = 1 + (span * p) as u8;
+    Some(n.min(target))
+}
+
+/// Keeps the timeline's `LootRolled` events for a confirmed batch and, when the batch's last is out,
+/// opens the results and holds the timeline (`[PRES-114]`).
+#[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+pub(crate) fn collect_results(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    content: Res<Content>,
+    dispatch: Res<Dispatch>,
+    picks: Res<LootPicks>,
+    mut results: ResMut<LootResults>,
+    mut control: ResMut<Control>,
+    mut session: ResMut<Session>,
+    mut focus: ResMut<InputFocus>,
+) {
+    if results.open {
+        return;
+    }
+    for event in dispatch.released() {
+        if let Some(rolled) = Rolled::of(&event.kind)
+            && picks.confirmed()
+            && picks.roll(rolled.item_instance).is_some()
+            && !results
+                .rolled
+                .iter()
+                .any(|r| r.item_instance == rolled.item_instance)
+        {
+            results.rolled.push(rolled);
+        }
+    }
+    let done = picks.confirmed()
+        && picks.items().next().is_some()
+        && picks
+            .items()
+            .all(|item| results.rolled.iter().any(|r| r.item_instance == item));
+    if !done {
+        return;
+    }
+    let party = session
+        .view()
+        .run
+        .as_ref()
+        .map(|r| r.party.clone())
+        .unwrap_or_default();
+    let items = results_model(&content.0, &party, &results.rolled);
+    let (_, first) = spawn_results(&mut commands, &fonts, &items);
+    results.open = true;
+    control.set_held(true);
+    focus.0 = first;
+}
+
+/// Builds the results over the whole screen; hands back the root and its Continue button.
+pub fn spawn_results(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    items: &[ResultItem],
+) -> (Entity, Option<Entity>) {
+    let end = turn(items.len().saturating_sub(1)).1 + theme::LOOT_BURST_SECS;
+    let root = commands
+        .spawn((
+            LootResultsRoot,
+            ResultsClock { t: 0.0, end },
+            TabGroup::modal(),
+            Node {
+                position_type: PositionType::Absolute,
+                width: percent(100),
+                height: percent(100),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            BackgroundColor(theme::BACKDROP),
+            FocusPolicy::Block,
+            Interaction::default(),
+            GlobalZIndex(theme::Z_OVERLAY),
+        ))
+        .id();
+    let dialog = commands
+        .spawn((
+            ChildOf(root),
+            PopIn::default(),
+            UiTransform::from_scale(Vec2::splat(theme::LOOT_POP_FROM)),
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                min_width: px(theme::MODAL_WIDTH),
+                max_width: percent(92),
+                row_gap: px(theme::SPACE_L),
+                padding: UiRect::all(px(theme::SPACE_XL)),
+                border: UiRect::all(px(theme::BORDER_WIDTH)),
+                ..default()
+            },
+            BackgroundColor(theme::PANEL),
+            BorderColor::all(theme::BORDER),
+            crate::ui::Skin::Dialog,
+        ))
+        .id();
+    commands.spawn((
+        ChildOf(dialog),
+        theme::text(fonts, "The rolls", theme::FONT_TITLE, theme::TEXT_TITLE),
+    ));
+    let row = commands
+        .spawn((
+            ChildOf(dialog),
+            Node {
+                flex_wrap: FlexWrap::Wrap,
+                align_items: AlignItems::FlexStart,
+                justify_content: JustifyContent::Center,
+                column_gap: px(theme::SPACE_L),
+                row_gap: px(theme::SPACE_S),
+                ..default()
+            },
+        ))
+        .id();
+    for (index, item) in items.iter().enumerate() {
+        spawn_result(commands, row, fonts, item, turn(index));
+    }
+    let next = commands
+        .spawn((
+            ChildOf(dialog),
+            button(fonts, "Continue"),
+            LootResultsContinue,
+        ))
+        .id();
+    commands
+        .entity(next)
+        .entry::<Node>()
+        .and_modify(|mut node| node.padding = UiRect::all(px(theme::LOOT_BUTTON_PAD)));
+    (root, Some(next))
+}
+
+fn spawn_result(
+    commands: &mut Commands,
+    row: Entity,
+    fonts: &UiFonts,
+    item: &ResultItem,
+    (start, end): (f32, f32),
+) {
+    let colour = item.quality.map_or(theme::TEXT, theme::quality_colour);
+    let card = commands
+        .spawn((
+            ChildOf(row),
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                width: px(theme::LOOT_CARD_WIDTH),
+                row_gap: px(theme::SPACE_S),
+                padding: UiRect::all(px(theme::SPACE_M)),
+                border: UiRect::all(px(theme::BORDER_WIDTH)),
+                ..default()
+            },
+            BackgroundColor(theme::ROW),
+            BorderColor::all(colour),
+        ))
+        .id();
+    let ring = commands
+        .spawn((
+            ChildOf(card),
+            Node {
+                border: UiRect::all(px(theme::LOOT_ICON_RING)),
+                ..default()
+            },
+            BorderColor::all(colour),
+        ))
+        .id();
+    if item.guild_win {
+        commands.spawn((
+            ChildOf(ring),
+            Burst { at: end, colour },
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(-theme::LOOT_ICON_RING),
+                top: px(-theme::LOOT_ICON_RING),
+                width: px(theme::LOOT_ICON + 2.0 * theme::LOOT_ICON_RING),
+                height: px(theme::LOOT_ICON + 2.0 * theme::LOOT_ICON_RING),
+                border: UiRect::all(px(theme::LOOT_ICON_RING)),
+                ..default()
+            },
+            BorderColor::all(colour.with_alpha(0.0)),
+            UiTransform::default(),
+        ));
+    }
+    let source = item.icon.clone().map_or_else(
+        || PortraitSource::Icon(IconRef(String::new())),
+        PortraitSource::Icon,
+    );
+    commands.spawn((ChildOf(ring), portrait(source, theme::LOOT_ICON)));
+    commands.spawn((
+        ChildOf(card),
+        theme::text(fonts, item.name.clone(), theme::FONT_HEADING, colour),
+    ));
+    for roll in &item.rolls {
+        let line = commands
+            .spawn((
+                ChildOf(card),
+                Node {
+                    width: percent(100),
+                    justify_content: JustifyContent::SpaceBetween,
+                    padding: UiRect::horizontal(px(theme::SPACE_S)),
+                    ..default()
+                },
+                BackgroundColor(theme::TRANSPARENT),
+                UiTransform::default(),
+            ))
+            .id();
+        if roll.winner {
+            commands.entity(line).insert(WinnerRow { at: end, colour });
+        }
+        let tone = if roll.is_guild {
+            theme::TEXT
+        } else {
+            theme::TEXT_DIM
+        };
+        commands.spawn((
+            ChildOf(line),
+            theme::text(fonts, roll.name.clone(), theme::FONT_BODY, tone),
+        ));
+        commands.spawn((
+            ChildOf(line),
+            RollTicker {
+                start,
+                target: roll.roll,
+            },
+            theme::text(fonts, "...", theme::FONT_BODY, theme::TEXT),
+        ));
+    }
+    let outcome = if item.guild_win {
+        theme::TEXT_TITLE
+    } else {
+        theme::TEXT_DIM
+    };
+    commands.spawn((
+        ChildOf(card),
+        RevealAt(end),
+        Visibility::Hidden,
+        theme::text(fonts, item.outcome.clone(), theme::FONT_BODY, outcome),
+    ));
+}
+
+/// Runs the results' clock and shows what it has reached: the rolls ticking up, the winner's pop, the
+/// burst, the outcome lines. A tap on the pop-up skips to the end.
+#[allow(clippy::type_complexity, reason = "a system's queries")]
+pub fn animate_results(
+    time: Res<Time>,
+    mut clocks: Query<(&mut ResultsClock, Ref<Interaction>)>,
+    mut tickers: Query<(&RollTicker, &mut Text)>,
+    mut winners: Query<(&WinnerRow, &mut BackgroundColor, &mut UiTransform), Without<Burst>>,
+    mut reveals: Query<(&RevealAt, &mut Visibility)>,
+    mut bursts: Query<(&Burst, &mut BorderColor, &mut UiTransform), Without<WinnerRow>>,
+) {
+    let Some(t) = clocks.iter_mut().next().map(|(mut clock, interaction)| {
+        if interaction.is_changed() && *interaction == Interaction::Pressed {
+            clock.t = clock.end;
+        }
+        clock.t = (clock.t + time.delta_secs()).min(clock.end);
+        clock.t
+    }) else {
+        return;
+    };
+    for (ticker, mut text) in &mut tickers {
+        let shown = ticker_value(t, ticker.start, ticker.target)
+            .map_or_else(|| "...".to_owned(), |n| n.to_string());
+        if text.0 != shown {
+            text.0 = shown;
+        }
+    }
+    for (row, mut background, mut transform) in &mut winners {
+        if t >= row.at {
+            background.0 = row.colour.with_alpha(theme::LOOT_WIN_TINT);
+            let p = ((t - row.at) / theme::LOOT_POP_SECS).min(1.0);
+            // Up to LOOT_WIN_SCALE and back.
+            let bump = 1.0 - (2.0 * p - 1.0).powi(2);
+            transform.scale = Vec2::splat(1.0 + (theme::LOOT_WIN_SCALE - 1.0) * bump);
+        }
+    }
+    for (reveal, mut visibility) in &mut reveals {
+        let want = if t >= reveal.0 {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
+    for (burst, mut border, mut transform) in &mut bursts {
+        if t < burst.at {
+            continue;
+        }
+        let p = ((t - burst.at) / theme::LOOT_BURST_SECS).min(1.0);
+        transform.scale = Vec2::splat(1.0 + p);
+        *border = BorderColor::all(burst.colour.with_alpha(1.0 - p));
+    }
+}
+
+/// Continue closes the results and gives the timeline back; the boon pick (if any) opens next.
+pub(crate) fn close_results(
+    mut commands: Commands,
+    mut events: MessageReader<UiEvent>,
+    continues: Query<(), With<LootResultsContinue>>,
+    roots: Query<Entity, With<LootResultsRoot>>,
+    mut results: ResMut<LootResults>,
+    mut picks: ResMut<LootPicks>,
+    mut control: ResMut<Control>,
+) {
+    let pressed = events
+        .read()
+        .any(|e| matches!(e, UiEvent::Pressed(entity) if continues.contains(*entity)));
+    if !pressed {
+        return;
+    }
+    for root in &roots {
+        commands.entity(root).despawn();
+    }
+    *results = LootResults::default();
+    *picks = LootPicks::default();
+    control.set_held(false);
+}
+
+#[cfg(test)]
+mod tests {
+    use idle_sim::state::{ChoiceOption, OptionFacts};
+
+    use super::*;
+
+    // [PRES-113] Confirmed picks answer each `LootRoll` of the batch once: Roll where picked and enabled,
+    // else Pass; Pass all passes on everything; nothing is answered before the confirm.
+    #[test]
+    fn picks_answer_each_loot_roll_once() {
+        let card = |item, can_roll| LootCard {
+            item: ItemInstanceId(item),
+            name: String::new(),
+            icon: None,
+            quality: None,
+            kind_line: String::new(),
+            upgrades: Vec::new(),
+            rollers: Vec::new(),
+            can_roll,
+        };
+        let popup = LootPopup {
+            title: String::new(),
+            cards: vec![card(1, true), card(2, true), card(3, false)],
+        };
+        let roll = |id, item, enabled| Choice {
+            id: ChoiceId(id),
+            kind: ChoiceKind::LootRoll,
+            options: vec![
+                ChoiceOption {
+                    label: "Roll".into(),
+                    enabled,
+                    facts: OptionFacts::default(),
+                },
+                ChoiceOption {
+                    label: "Pass".into(),
+                    enabled: true,
+                    facts: OptionFacts::default(),
+                },
+            ],
+            context: Some(ChoiceContext::LootRoll {
+                item_instance: ItemInstanceId(item),
+                item: idle_content::id::ItemId::new("item:x").expect("id"),
+            }),
+        };
+        let mut picks = LootPicks::start(&popup);
+        assert_eq!(picks.answer(&roll(5, 1, true)), None, "not confirmed");
+        picks.toggle(ItemInstanceId(2));
+        picks.confirm(false);
+        assert_eq!(picks.answer(&roll(5, 1, true)), Some(0));
+        assert_eq!(picks.answer(&roll(6, 2, true)), Some(1), "toggled to Pass");
+        assert_eq!(picks.answer(&roll(7, 3, false)), Some(1));
+        assert_eq!(picks.answer(&roll(8, 9, true)), None, "another batch's");
+        picks.sent = Some(ChoiceId(5));
+        assert_eq!(picks.answer(&roll(5, 1, true)), None, "answered once");
+        let mut all = LootPicks::start(&popup);
+        all.confirm(true);
+        assert_eq!(all.answer(&roll(5, 1, true)), Some(1));
+    }
+}

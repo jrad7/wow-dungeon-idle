@@ -12,7 +12,7 @@ use crate::events::{EventKind, LootSource};
 use crate::loot;
 use crate::progression::{self, XpKill};
 use crate::rng::Stream;
-use crate::run::{boons, encounter, events, finish, modifiers};
+use crate::run::{boons, encounter, events, finish, modifiers, rolls};
 use crate::state::{FightSite, ItemInstance, PartyMember, PendingKill, Vitals};
 
 /// Basis points for 100%.
@@ -24,7 +24,8 @@ pub(crate) const BP: u32 = 10_000;
 /// keeps each pack's kills and starts its next pack; the kills of every
 /// pack are paid in one reward phase after the last one (spec 06 §3.4,
 /// ADR-0019), so the heroes fight every pack at their pre-sequence level.
-/// Then the offer step (spec 06 §3.5 step 3): a boon slate
+/// After a boss, its wearable drops are held and rolled for first, one
+/// `LootRoll` each (step 2b, `run::rolls`). Then the offer step (spec 06 §3.5 step 3): a boon slate
 /// after a boss (`[RUN-010]`) or on a `boon` roll below
 /// `offer_chance_bp`, else an event from the dungeon's table on an `event`
 /// roll below `event_after_fight_chance_bp`. Then the run goes on
@@ -46,8 +47,15 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
     // Before the loot: a consumable in it acts on what this stores
     // (ADR-0036, `modifiers::add_run`).
     modifiers::store(ctx.content, run, &combat, ctx.state.tick);
+    let boss = combat.site == FightSite::Boss;
     if run.sequence_left.is_empty() {
+        let from = run.loot_bag.len();
         pay(ctx, won);
+        if boss {
+            // Step 2b: this phase's wearable drops are rolled for
+            // (`[PROG-053]`); an event's `bonus_loot` is not.
+            rolls::hold(ctx, from);
+        }
     }
     bonus(ctx);
     let Some(run) = ctx.state.run.as_mut() else {
@@ -61,7 +69,11 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
         encounter::fight(ctx, pack, encounter::Kind::BossNext);
         return;
     }
-    if offer_step(ctx, combat.site == FightSite::Boss) {
+    if boss && rolls::ask_next(ctx) {
+        // `rolls::resolve` goes on to the offer step after the last roll.
+        return;
+    }
+    if offer_step(ctx, boss) {
         return;
     }
     super::proceed(ctx);
@@ -70,7 +82,7 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
 /// Spec 06 §3.5 step 3; `true` if a choice is now pending. The boon roll
 /// is skipped after a boss (the offer is certain), the event roll when a
 /// slate was drawn; a slate with no candidate boon offers nothing.
-fn offer_step(ctx: &mut Ctx<'_>, after_boss: bool) -> bool {
+pub(crate) fn offer_step(ctx: &mut Ctx<'_>, after_boss: bool) -> bool {
     let t = &ctx.content.tuning().run;
     let boon = after_boss || ctx.state.rng.roll_bp(Stream::Boon, "boon_offer") < t.offer_chance_bp;
     if boon {

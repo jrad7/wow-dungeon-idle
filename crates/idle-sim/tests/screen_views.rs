@@ -387,3 +387,90 @@ fn auto_equip_off_leaves_gear_alone() {
         .collect();
     assert_eq!(now, start);
 }
+
+// [PRES-050] [PROG-053] Paused on a boss `LootRoll`, the snapshot lists every held item in drop order
+// (the pending choice's first) with who may roll: slot order, guild flags, an upgrade marker only for
+// a guild hero, and `guild_can_roll` matching the Roll option.
+#[test]
+fn a_loot_roll_pause_lists_the_held_items_and_their_rollers() {
+    use idle_content::common::ChoiceKind;
+    use idle_sim::state::ChoiceContext;
+    let content = content();
+    let mut game = guild(&content, "class:warrior", "spec:warrior.protection");
+    game.apply(Command::SetAutoPick { enabled: false }).unwrap();
+    let hero = game.snapshot().roster[0].id;
+    let mut found = false;
+    let mut runs = 0;
+    for _ in 0..2_000_000 {
+        if game.phase() == Phase::Hub {
+            // Runs until one reaches a boss with a drop someone can wear.
+            runs += 1;
+            assert!(runs <= 10, "no boss loot roll in 10 runs");
+            game.apply(Command::StartRun {
+                dungeon: DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+                guild_members: vec![hero],
+                modifiers: Vec::new(),
+            })
+            .unwrap();
+            continue;
+        }
+        match game.pending_choice().cloned() {
+            Some(c) if c.kind == ChoiceKind::LootRoll => {
+                found = true;
+                break;
+            }
+            Some(c) => {
+                let option = c.options.iter().position(|o| o.enabled).unwrap();
+                game.apply(Command::ResolveChoice {
+                    choice: c.id,
+                    option: u8::try_from(option).unwrap(),
+                    payload: None,
+                })
+                .unwrap();
+            }
+            None if game.phase() == Phase::Finished => {
+                game.apply(Command::AcknowledgeSummary).unwrap();
+            }
+            None => game.tick(),
+        }
+    }
+    assert!(found, "the run reached a boss loot roll");
+    let snap = game.snapshot();
+    let choice = snap.pending_choice.clone().unwrap();
+    let run = snap.run.as_ref().unwrap();
+    assert!(!run.loot_rolls.is_empty());
+    let Some(ChoiceContext::LootRoll {
+        item_instance,
+        item,
+    }) = &choice.context
+    else {
+        panic!("a LootRoll has its context");
+    };
+    let first = &run.loot_rolls[0];
+    assert_eq!(
+        (first.item.id, first.item.item.as_str()),
+        (*item_instance, item.as_str())
+    );
+    assert!(first.item.name.is_some() && first.item.icon.is_some());
+    assert_eq!(first.guild_can_roll, choice.options[0].enabled);
+    for held in &run.loot_rolls {
+        assert!(
+            !held.rollers.is_empty(),
+            "only items someone may roll on are held"
+        );
+        let slots: Vec<u8> = held.rollers.iter().map(|r| r.slot).collect();
+        let mut sorted = slots.clone();
+        sorted.sort_unstable();
+        sorted.dedup();
+        assert_eq!(slots, sorted, "slot order");
+        for r in &held.rollers {
+            let member = &run.party[usize::from(r.slot)];
+            assert_eq!(r.is_guild, member.hero.is_some());
+            assert_eq!(r.hero, member.hero);
+            assert_eq!(r.name, member.name);
+            assert!(r.is_guild || r.upgrade.is_none());
+            assert!(r.upgrade.is_none_or(|u| u > 0));
+        }
+        assert_eq!(held.guild_can_roll, held.rollers.iter().any(|r| r.is_guild));
+    }
+}

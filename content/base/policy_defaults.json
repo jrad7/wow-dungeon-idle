@@ -164,6 +164,16 @@
           "prefer": "first_option"
         }
       ]
+    },
+    {
+      "id": "policy:loot_roll",
+      "choice": "loot_roll",
+      "rules": [
+        {
+          "prefer": "first_option"
+        }
+      ],
+      "notes": "Roll on every boss item one of your heroes can wear (Roll is disabled otherwise, so it passes)."
     }
   ]
 }

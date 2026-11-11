@@ -185,6 +185,14 @@ pub const LIST_ROW: f32 = 24.0;
 pub const GRID_CELL: f32 = 40.0;
 pub const CARD_WIDTH: f32 = 200.0;
 pub const MODAL_WIDTH: f32 = 320.0;
+/// A boss loot pop-up's item icon (issue #7, `[PRES-113]`): big enough to read on a phone at 100 %.
+pub const LOOT_ICON: f32 = 64.0;
+/// A boss loot card's width: an icon, a name in two lines, and a toggle a thumb can hit.
+pub const LOOT_CARD_WIDTH: f32 = 184.0;
+/// The quality-coloured ring round a loot icon.
+pub const LOOT_ICON_RING: f32 = 3.0;
+/// The loot pop-up's big buttons: padding round the label, so the target is finger-sized.
+pub const LOOT_BUTTON_PAD: f32 = 14.0;
 pub const TOAST_WIDTH: f32 = 240.0;
 pub const DIAGNOSTICS_WIDTH: f32 = 380.0;
 /// A one-line text field, such as hero creation's name.
@@ -228,6 +236,17 @@ pub fn hud_backdrop(fill: Color) -> Color {
 
 // Behaviour that shows.
 pub const BAR_TWEEN_SECS: f32 = 0.25;
+/// The loot pop-up scales in from [`LOOT_POP_FROM`] to full size over this long, easing out.
+pub const LOOT_POP_SECS: f32 = 0.2;
+pub const LOOT_POP_FROM: f32 = 0.8;
+/// Each item's rolls tick up for this long, one item after another (`[PRES-114]`).
+pub const LOOT_ROLL_SECS: f32 = 0.6;
+/// The winner's row grows to this and back as it pops.
+pub const LOOT_WIN_SCALE: f32 = 1.12;
+/// How strongly the winner's row is tinted in its item's quality colour.
+pub const LOOT_WIN_TINT: f32 = 0.35;
+/// A guild win's ring grows and fades over this.
+pub const LOOT_BURST_SECS: f32 = 0.5;
 pub const TOAST_SECS: f32 = 4.0;
 /// How long a boss's name stays over the scene.
 pub const BANNER_SECS: f32 = 3.0;

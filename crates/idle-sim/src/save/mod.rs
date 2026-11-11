@@ -40,7 +40,7 @@ pub use export::{
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).
-pub const CURRENT_FORMAT_VERSION: u32 = 10;
+pub const CURRENT_FORMAT_VERSION: u32 = 11;
 
 /// One step of the migration chain: `MIGRATIONS[i]` turns a version
 /// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
@@ -59,6 +59,7 @@ pub static MIGRATIONS: &[Migration] = &[
     v7_frozen_run_auras,
     v8_down_since,
     v9_repeat_runs,
+    v10_loot_roll_stream,
 ];
 
 /// 1 → 2 (task 1.8.2): `Settings.offline_plan` is new; a save from before
@@ -245,6 +246,38 @@ fn v8_down_since(_value: &mut Value) -> Result<(), MigrationError> {
     reason = "every migration has the `Migration` signature"
 )]
 fn v9_repeat_runs(_value: &mut Value) -> Result<(), MigrationError> {
+    Ok(())
+}
+
+/// 10 → 11 (issue #7, spec 08 §3.7 "Boss loot rolls"): the per-run RNG
+/// stream `loot_roll` is new, and loading needs every stream. It is seeded
+/// as `begin_run` would have seeded it for the run under way (from
+/// `game.run.seed`, counter 0), or, with no run, from `master_seed` as
+/// `Rng::new` does (the next `begin_run` reseeds it anyway).
+/// `Run.loot_rolls` (absent = empty), `ChoiceContext::LootRoll` and the
+/// `loot_roll` choice kind are new too, and need nothing: a format-10 game
+/// has none of them.
+fn v10_loot_roll_stream(value: &mut Value) -> Result<(), MigrationError> {
+    let game = value
+        .get_mut("game")
+        .and_then(Value::as_object_mut)
+        .ok_or_else(|| MigrationError("no game".to_owned()))?;
+    // No stream map: nothing to add to (loading rejects it anyway,
+    // `RngLoadError::MissingStream`).
+    if !game.get("rng").is_some_and(Value::is_object) {
+        return Ok(());
+    }
+    let root = match game.get("run").filter(|r| !r.is_null()) {
+        Some(run) => run.get("seed").and_then(Value::as_u64),
+        None => game.get("master_seed").and_then(Value::as_u64),
+    }
+    .ok_or_else(|| MigrationError("no run seed or master_seed to seed loot_roll".to_owned()))?;
+    let stream = crate::rng::Stream::LootRoll;
+    let saved = serde_json::to_value(crate::rng::fresh_saved(root, stream))
+        .map_err(|e| MigrationError(e.to_string()))?;
+    if let Some(rng) = game.get_mut("rng").and_then(Value::as_object_mut) {
+        rng.entry(stream.name()).or_insert(saved);
+    }
     Ok(())
 }
 
@@ -469,6 +502,7 @@ pub fn decode(content: Arc<ContentDb>, bytes: &[u8]) -> Result<LoadOutcome, Load
     let talent_gone = reconcile::settled_talent_offer(&content, &mut state);
     let gone = reconcile::run_fight(&content, &mut state, fight.as_ref());
     // At most one: the run's single offer is an event or a vendor.
+    let roll_stale = gone.is_none() && reconcile::pending_roll(&mut state);
     let event_stale = if gone.is_none() {
         warnings.extend(reconcile::queued_vendors(&content, &mut state));
         reconcile::pending_event(&content, &mut state)
@@ -490,6 +524,10 @@ pub fn decode(content: Arc<ContentDb>, bytes: &[u8]) -> Result<LoadOutcome, Load
         // vendor from its trimmed stock.
         run::events::ask_again(&mut game.ctx());
         warnings.push(w);
+    }
+    if roll_stale {
+        // The next held item's roll, or the offer step after the last.
+        run::rolls::ask_again(&mut game.ctx());
     }
     if let Some(w) = talent_gone {
         // The pick is asked again from the content as it is now.

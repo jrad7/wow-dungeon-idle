@@ -280,17 +280,21 @@ fn refused(app: &App) -> Vec<String> {
 #[test]
 fn bank_filters_equip_sell_and_destroy() {
     let mut game = after_a_clear();
-    // Something the created hero can wear, in the bank.
+    // Something the created hero can wear, in the bank, and a second worn item, so the bank keeps
+    // rows to sell and destroy even when the boss loot went to randoms (issue #7, [PROG-055]).
     let worn = game.snapshot().roster[0].equipment[0].clone();
-    game.apply(Command::Unequip {
-        hero: HeroId(1),
-        slot: worn.slot,
-    })
-    .expect("unequip");
+    let spare = game.snapshot().roster[0].equipment[1].clone();
+    for slot in [worn.slot, spare.slot] {
+        game.apply(Command::Unequip {
+            hero: HeroId(1),
+            slot,
+        })
+        .expect("unequip");
+    }
     let mut app = hub(game);
     open_tab(&mut app, HubTab::Bank);
     let held = snapshot(&app).inventory.items.len();
-    assert!(held >= 2, "the run's loot and the worn item: {held}");
+    assert!(held >= 3, "the run's loot and the two worn items: {held}");
     let sells = |app: &mut App| bank_buttons(app, |b| matches!(b, BankButton::Sell(_))).len();
     assert_eq!(sells(&mut app), held, "a row per item");
 

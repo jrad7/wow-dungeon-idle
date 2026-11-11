@@ -247,6 +247,8 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
     // the hub); it goes with the run.
     ctx.state.pending_choice = None;
 
+    // Held boss items not yet rolled for are kept (`[PROG-056]`).
+    super::rolls::release(run);
     let items = std::mem::take(&mut run.loot_bag);
     let coin = std::mem::take(&mut run.gold_copper);
     let def = content.by_id(&run.dungeon);

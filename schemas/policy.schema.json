@@ -33,15 +33,24 @@
     },
     "ChoiceKind": {
       "description": "Choice kinds as content names them (spec 02 §4.12); the sim's runtime\nchoice carries the per-kind payload.",
-      "type": "string",
-      "enum": [
-        "boon_pick",
-        "event_decision",
-        "vendor",
-        "starter_trait",
-        "invite",
-        "offline_recruit",
-        "talent_pick"
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "boon_pick",
+            "event_decision",
+            "vendor",
+            "starter_trait",
+            "invite",
+            "offline_recruit",
+            "talent_pick"
+          ]
+        },
+        {
+          "description": "Roll or Pass on one boss drop (spec 08 §3.7 \"Boss loot rolls\").",
+          "type": "string",
+          "const": "loot_roll"
+        }
       ]
     },
     "Kind_policy": {

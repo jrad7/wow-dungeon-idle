@@ -19,11 +19,12 @@ use idle_sim::state::{KindPolicy, Policy};
 use crate::ui::theme;
 
 /// The kinds the editor lists, in its order.
-pub const KINDS: [ChoiceKind; 7] = [
+pub const KINDS: [ChoiceKind; 8] = [
     ChoiceKind::BoonPick,
     ChoiceKind::EventDecision,
     ChoiceKind::Vendor,
     ChoiceKind::TalentPick,
+    ChoiceKind::LootRoll,
     ChoiceKind::Invite,
     ChoiceKind::OfflineRecruit,
     ChoiceKind::StarterTrait,
@@ -46,6 +47,7 @@ pub fn kind_label(kind: ChoiceKind) -> &'static str {
         ChoiceKind::Invite => "Invites",
         ChoiceKind::OfflineRecruit => "Queued recruits",
         ChoiceKind::TalentPick => "Talents",
+        ChoiceKind::LootRoll => "Boss loot",
     }
 }
 

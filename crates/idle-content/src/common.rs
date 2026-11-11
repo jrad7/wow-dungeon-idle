@@ -127,6 +127,8 @@ pub enum ChoiceKind {
     Invite,
     OfflineRecruit,
     TalentPick,
+    /// Roll or Pass on one boss drop (spec 08 §3.7 "Boss loot rolls").
+    LootRoll,
 }
 
 /// The base stats of a class row or a creature (spec 04 §3.1, without the

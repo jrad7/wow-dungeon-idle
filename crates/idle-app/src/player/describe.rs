@@ -210,7 +210,13 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
                     Some(ChoiceContext::TalentPick { hero: id, tier }) => {
                         format!("{} picks a tier {tier} talent", hero(snapshot, *id))
                     }
-                    None => "Pick a talent".to_owned(),
+                    Some(ChoiceContext::LootRoll { .. }) | None => "Pick a talent".to_owned(),
+                },
+                ChoiceKind::LootRoll => match &choice.context {
+                    Some(ChoiceContext::LootRoll { item, .. }) => {
+                        format!("Roll for {}?", names.of(item.as_str()))
+                    }
+                    Some(ChoiceContext::TalentPick { .. }) | None => "Roll for loot?".to_owned(),
                 },
             };
             let options: Vec<_> = choice.options.iter().map(|o| o.label.as_str()).collect();
@@ -515,6 +521,36 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
                 from_where(names, from)
             )
         }
+        EventKind::LootRolled {
+            item: id,
+            rolls,
+            winner,
+            ..
+        } => {
+            // `[PRES-114]` The rolls, then who wins: a guild hero keeps it for the bank, a random takes it
+            // away, and with no roll it goes to the bank.
+            let item = names.of(id);
+            let said: Vec<String> = rolls
+                .iter()
+                .map(|r| format!("{} rolls {}", slot(snapshot, r.slot, r.hero), r.roll))
+                .collect();
+            let won = rolls.iter().find(|r| Some(r.slot) == *winner);
+            let end = match won {
+                Some(r) if r.hero.is_some() => {
+                    format!("{} wins it", slot(snapshot, r.slot, r.hero))
+                }
+                Some(r) => format!(
+                    "{} wins it and takes it away",
+                    slot(snapshot, r.slot, r.hero)
+                ),
+                None => "nobody rolls; to the guild bank".to_owned(),
+            };
+            if said.is_empty() {
+                format!("Loot roll for {item}: {end}")
+            } else {
+                format!("Loot roll for {item}: {}; {end}", said.join(", "))
+            }
+        }
         EventKind::GoldGained { amount } => format!("+{}", money(*amount)),
         EventKind::GoldSpent { amount } => format!("Spent {}", money(*amount)),
         EventKind::ItemEquipped {
@@ -660,6 +696,7 @@ pub const fn kind_name(event: &EventKind) -> &'static str {
         EventKind::TalentTierUnlocked { .. } => "TalentTierUnlocked",
         EventKind::TalentPicked { .. } => "TalentPicked",
         EventKind::LootDropped { .. } => "LootDropped",
+        EventKind::LootRolled { .. } => "LootRolled",
         EventKind::GoldGained { .. } => "GoldGained",
         EventKind::GoldSpent { .. } => "GoldSpent",
         EventKind::ItemEquipped { .. } => "ItemEquipped",

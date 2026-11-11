@@ -242,6 +242,7 @@ fn held(state: &GameState) -> Held {
             }
         }
         items.extend(run.loot_bag.iter().map(|i| i.id));
+        items.extend(run.loot_rolls.iter().map(|i| i.id));
     }
     heroes.sort_unstable();
     items.sort_unstable();
@@ -510,6 +511,9 @@ fn refs(kind: &EventKind) -> Refs {
             r.choices.push(choice.id);
             match &choice.context {
                 Some(ChoiceContext::TalentPick { hero, .. }) => r.heroes.push(*hero),
+                Some(ChoiceContext::LootRoll { item_instance, .. }) => {
+                    r.items.push(*item_instance);
+                }
                 None => {}
             }
         }
@@ -583,6 +587,14 @@ fn refs(kind: &EventKind) -> Refs {
             if let LootSource::Kill { unit, .. } = from {
                 r.units.push(*unit);
             }
+        }
+        EventKind::LootRolled {
+            item_instance,
+            rolls,
+            ..
+        } => {
+            r.items.push(*item_instance);
+            r.heroes.extend(rolls.iter().filter_map(|x| x.hero));
         }
         EventKind::ConsumableUsed { from, .. } => {
             if let LootSource::Kill { unit, .. } = from {
