@@ -289,6 +289,34 @@ pub struct RunView {
     /// Each member as the next fight would start it, in slot order: what the walk's party frames show
     /// (spec 10 §3.6, D10 of Phase 5). During a fight, the state it started from.
     pub vitals: Vec<MemberVitalsView>,
+    /// The boss items still to roll on, in drop order, the pending `LootRoll`'s first (spec 08 §3.7
+    /// "Boss loot rolls", `[PROG-053]`); empty outside a boss's reward step.
+    pub loot_rolls: Vec<LootRollView>,
+}
+
+/// One held boss item and who may roll on it (spec 08 §3.7, `[PROG-054]`), for the loot pop-up.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct LootRollView {
+    pub item: ItemView,
+    /// The members who may roll, in slot order: randoms always roll, guild heroes on Roll.
+    pub rollers: Vec<RollerView>,
+    /// Some guild hero may roll: the `LootRoll`'s Roll option is enabled.
+    pub guild_can_roll: bool,
+}
+
+/// A party member who may roll on a held item.
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct RollerView {
+    pub slot: u8,
+    /// The roster hero; `None` for a random.
+    pub hero: Option<HeroId>,
+    pub name: String,
+    /// The class content id, for its colour.
+    pub class: String,
+    pub is_guild: bool,
+    /// A guild hero's item score gain if it wore the item (spec 08 §3.6 upgrade markers); `None`
+    /// for a random or no upgrade.
+    pub upgrade: Option<i64>,
 }
 
 /// One party member between fights (spec 04 §3.11 step 5): HP and resource carried from the last
@@ -554,6 +582,11 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
             .map(|m| hero_view(content, &m.hero, state.tick))
             .collect(),
         vitals: party_vitals(content, r, state.tick),
+        loot_rolls: r
+            .loot_rolls
+            .iter()
+            .map(|i| loot_roll_view(content, r, i))
+            .collect(),
     });
     let combat = fight_on(state).map(|c| {
         let party = run.as_ref().map_or(&[][..], |r| &r.party);
@@ -925,6 +958,33 @@ fn item_auras(content: &ContentDb, def: &ItemDef) -> Vec<ItemAuraView> {
         })
     })
     .collect()
+}
+
+/// A held item and its rollers (`run::rolls::eligible`).
+fn loot_roll_view(content: &ContentDb, run: &crate::state::Run, i: &ItemInstance) -> LootRollView {
+    let def = content.by_id(&i.def);
+    let slots = def.map_or_else(Vec::new, |d| {
+        crate::run::rolls::eligible(content, &run.party, d)
+    });
+    let rollers: Vec<RollerView> = slots
+        .iter()
+        .filter_map(|&s| run.party.get(usize::from(s)).map(|m| (s, m)))
+        .map(|(slot, m)| RollerView {
+            slot,
+            hero: m.guild_hero(),
+            name: m.hero.name.clone(),
+            class: m.hero.class.as_str().to_owned(),
+            is_guild: m.is_guild,
+            upgrade: def
+                .filter(|_| m.is_guild)
+                .and_then(|d| crate::loot::equip::upgrade_delta(content, &m.hero, d)),
+        })
+        .collect();
+    LootRollView {
+        item: item_view(content, i),
+        guild_can_roll: rollers.iter().any(|r| r.is_guild),
+        rollers,
+    }
 }
 
 fn item_view(content: &ContentDb, i: &ItemInstance) -> ItemView {

@@ -199,7 +199,10 @@ run, guild, progression, loot, policy, offline, save).
   the `Invite` choice's accept order, for its cards' traits, and
   `snapshot::aura_lines(content, aura)` is an aura's modifier lines, for a
   boon's card (task 4.5.1; views only, no event moved).
-- `rng` (task 1.2.2) — `Rng` (`GameState.rng`): the seven named `Pcg32`
+  `run.loot_rolls` (issue #7) is the held boss items in drop order as
+  `LootRollView { item: ItemView, rollers: Vec<RollerView { slot, hero, name,
+  class, is_guild, upgrade }>, guild_can_roll }`, for the loot pop-up.
+- `rng` (task 1.2.2) — `Rng` (`GameState.rng`): the eight named `Pcg32`
   streams of spec 03 §4 (`Stream`), seeded by blake3 from
   `(root, name, counter)`; `begin_run(run_seed)` reseeds the five per-run
   streams, and `run_seed(master_seed, run_id)` is stored as `Run.seed`

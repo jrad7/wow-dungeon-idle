@@ -30,7 +30,7 @@ use idle_content::{ContentDb, DefOf};
 use idle_sim::commands::ChoicePayload;
 use idle_sim::events::{LootSource, ResolvedBy, SettingChange};
 use idle_sim::offline::{self, OfflineReport};
-use idle_sim::snapshot::{HeroView, ItemView};
+use idle_sim::snapshot::{HeroView, ItemView, LootRollView};
 use idle_sim::state::{
     Appearance, Choice, ChoiceContext, HeroId, ItemInstanceId, OfflinePlan, RunOutcome, Speed,
     TICKS_PER_SEC, Team, UnitId, WipeSite,
@@ -359,6 +359,13 @@ impl<W: Write> Session<W> {
     fn print_choice(&mut self, choice: &Choice) -> Result<()> {
         let title = self.choice_heading(choice);
         writeln!(self.out, "choice: {title}")?;
+        if choice.kind == idle_content::common::ChoiceKind::LootRoll {
+            let snap = self.game.snapshot();
+            let held = snap.run.as_ref().map_or(&[][..], |r| &r.loot_rolls[..]);
+            for line in loot_roll_lines(held) {
+                writeln!(self.out, "  {line}")?;
+            }
+        }
         for (i, option) in choice.options.iter().enumerate() {
             let mut line = format!("  {}. {}", i + 1, option.label);
             if let Some(c) = &option.facts.candidate {
@@ -1460,6 +1467,23 @@ impl<W: Write> Session<W> {
                 hero.0,
                 self.name(talent)
             )),
+            EventKind::LootRolled {
+                item,
+                rolls,
+                winner,
+                ..
+            } => {
+                let won = rolls
+                    .iter()
+                    .find(|r| Some(r.slot) == *winner)
+                    .map(|r| (self.slot_name(r.slot, r.hero), r.hero.is_some()));
+                let rolls: Vec<(String, u8)> = rolls
+                    .iter()
+                    .map(|r| (self.slot_name(r.slot, r.hero), r.roll))
+                    .collect();
+                let winner = won;
+                Some(rolled_line(&self.name(item), &rolls, winner))
+            }
             EventKind::LootDropped {
                 item, count, from, ..
             } => Some(format!(
@@ -1796,6 +1820,61 @@ fn item_text(item: &ItemView) -> String {
     text
 }
 
+/// A pending `LootRoll` batch (spec 08 §3.7): the item up now, who may roll on it (guild heroes
+/// with an upgrade marker), and how many items follow. Roll is option 1, Pass option 2.
+fn loot_roll_lines(held: &[LootRollView]) -> Vec<String> {
+    let Some(first) = held.first() else {
+        return Vec::new();
+    };
+    let mut lines = Vec::new();
+    let mut item = item_text(&first.item);
+    if let Some(kind) = first.item.slot_kind {
+        item += &format!(", {kind:?}");
+    }
+    lines.push(format!("item: {item}"));
+    let rollers: Vec<String> = first
+        .rollers
+        .iter()
+        .map(|r| {
+            let mut who = r.name.clone();
+            if r.is_guild {
+                who += " (guild";
+                if let Some(up) = r.upgrade {
+                    who += &format!(", upgrade +{up}");
+                }
+                who += ")";
+            }
+            who
+        })
+        .collect();
+    lines.push(format!("may roll: {}", list_or_none(&rollers)));
+    if !first.guild_can_roll {
+        lines.push("none of your heroes can use it: pass".to_owned());
+    }
+    if held.len() > 1 {
+        lines.push(format!(
+            "{} more item(s) to roll on after this",
+            held.len() - 1
+        ));
+    }
+    lines
+}
+
+/// A `LootRolled`: each roll, then who wins (a guild hero, or a random who takes it away) or that
+/// it goes to the guild bank.
+fn rolled_line(item: &str, rolls: &[(String, u8)], winner: Option<(String, bool)>) -> String {
+    let mut parts: Vec<String> = rolls
+        .iter()
+        .map(|(n, r)| format!("{n} rolls {r}"))
+        .collect();
+    parts.push(match winner {
+        Some((name, true)) => format!("{name} wins {item}"),
+        Some((name, false)) => format!("{name} wins {item} and takes it away"),
+        None => format!("{item} goes to the guild bank"),
+    });
+    format!("loot roll: {}", parts.join(", "))
+}
+
 /// Copper as `1g 2s 3c`.
 fn money(copper: u64) -> String {
     let (g, s, c) = (copper / 10_000, copper / 100 % 100, copper % 100);
@@ -1819,6 +1898,83 @@ fn clock(ticks: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // [PRES-050] [PROG-054] A pending `LootRoll` prints the item up now, who may roll (guild heroes
+    // flagged, with an upgrade marker), and what follows; a `LootRolled` each roll and the outcome.
+    #[test]
+    fn loot_roll_lines_and_rolled_line() {
+        use idle_content::progression::{ArmorType, Quality, SlotKind};
+        use idle_sim::snapshot::RollerView;
+        let item = ItemView {
+            id: ItemInstanceId(7),
+            item: "item:chanting_blade".into(),
+            name: Some("Chanting Blade".into()),
+            icon: None,
+            quality: Some(Quality::Uncommon),
+            slot_kind: Some(SlotKind::OneHand),
+            armor_type: Some(ArmorType::None),
+            weapon_type: None,
+            raw: None,
+            required_level: 13,
+            item_level: 18,
+            count: 1,
+            sell_price_copper: 0,
+            bound_to: None,
+            quarantined: false,
+            upgrades: Vec::new(),
+            contributions: Vec::new(),
+            auras: Vec::new(),
+        };
+        let roller = |slot, name: &str, guild: bool, upgrade| RollerView {
+            slot,
+            hero: guild.then_some(HeroId(1)),
+            name: name.into(),
+            class: "class:rogue".into(),
+            is_guild: guild,
+            upgrade,
+        };
+        let held = vec![
+            LootRollView {
+                item: item.clone(),
+                rollers: vec![
+                    roller(0, "Grom", true, Some(42)),
+                    roller(3, "Edric", false, None),
+                ],
+                guild_can_roll: true,
+            },
+            LootRollView {
+                item,
+                rollers: vec![roller(3, "Edric", false, None)],
+                guild_can_roll: false,
+            },
+        ];
+        assert_eq!(
+            loot_roll_lines(&held),
+            [
+                "item: Chanting Blade (Uncommon, ilvl 18), req 13, OneHand",
+                "may roll: Grom (guild, upgrade +42), Edric",
+                "1 more item(s) to roll on after this",
+            ]
+        );
+        assert_eq!(
+            loot_roll_lines(&held[1..])[1..],
+            ["may roll: Edric", "none of your heroes can use it: pass"]
+        );
+        assert!(loot_roll_lines(&[]).is_empty());
+        let rolls = [("Grom".to_owned(), 74), ("Edric".to_owned(), 88)];
+        assert_eq!(
+            rolled_line("Chanting Blade", &rolls, Some(("Edric".into(), false))),
+            "loot roll: Grom rolls 74, Edric rolls 88, Edric wins Chanting Blade and takes it away"
+        );
+        assert_eq!(
+            rolled_line("Chanting Blade", &rolls[..1], Some(("Grom".into(), true))),
+            "loot roll: Grom rolls 74, Grom wins Chanting Blade"
+        );
+        assert_eq!(
+            rolled_line("Chanting Blade", &[], None),
+            "loot roll: Chanting Blade goes to the guild bank"
+        );
+    }
 
     #[test]
     fn money_and_clock_format() {
