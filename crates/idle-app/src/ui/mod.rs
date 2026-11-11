@@ -22,6 +22,7 @@ mod containers;
 mod floating;
 mod fonts;
 pub mod gallery;
+mod hud_frame;
 mod modal;
 mod portrait;
 mod skin;
@@ -33,7 +34,10 @@ mod tooltip;
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 
-pub use bar::{Bar, BarFill, BarKind, bar, sized_bar, tint_fill, tinted_bar};
+pub use bar::{
+    Bar, BarFill, BarKind, BarSheen, SmoothBar, bar, sized_bar, smooth_bar, tint_fill, tinted_bar,
+};
+pub use hud_frame::{hud_frame, hud_text};
 // A script presses through it, as a click does, so a modal's buttons answer it.
 pub(crate) use button::Activated;
 pub use button::{Disabled, UiButton, button, icon_button};
@@ -167,6 +171,11 @@ pub fn plugin(app: &mut App) {
                 portrait::drive_portraits.run_if(resource_exists::<ActiveRenderer>),
             )
                 .chain(),
+        )
+        // After every screen has tinted its bars this frame.
+        .add_systems(
+            PostUpdate,
+            bar::follow_backdrops.before(bevy::ui::UiSystems::Layout),
         )
         // After layout, so an anchor's place is this frame's.
         .add_systems(

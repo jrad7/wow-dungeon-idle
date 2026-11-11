@@ -1,4 +1,5 @@
-//! `Bar`: HP, resource, XP, cast (spec 10 §3.8). A plain `f32` fraction: a screen works out what to
+//! `Bar`: HP, resource, XP, cast (spec 10 §3.8), in the client's style or the HUD's smooth one
+//! (issue #6, `[PRES-047]`). A plain `f32` fraction: a screen works out what to
 //! show from a view, and this only draws it.
 
 use bevy::ecs::relationship::RelatedSpawner;
@@ -104,6 +105,86 @@ pub fn tinted_bar(fonts: &UiFonts, colour: Color, fraction: f32, height: f32) ->
     coloured_bar(fonts, colour, fraction, None, height)
 }
 
+/// A smooth HUD bar `height` tall in `colour` (issue #6, `[PRES-047]`): a flat fill under a sheen, light
+/// at the top and darker at the foot, over a backdrop of the same colour dimmed ([`theme::hud_backdrop`],
+/// which follows the fill when [`tint_fill`] moves it). It wears no client texture, so it looks the same
+/// on every renderer. It has no label: put its text on it as children.
+pub fn smooth_bar(colour: Color, fraction: f32, height: f32) -> impl Bundle {
+    let state = Bar::new(fraction);
+    (
+        state,
+        SmoothBar,
+        Node {
+            height: px(height),
+            width: percent(100),
+            flex_shrink: 0.0,
+            align_items: AlignItems::Center,
+            overflow: Overflow::clip(),
+            ..default()
+        },
+        BackgroundColor(theme::hud_backdrop(colour)),
+        Pickable::IGNORE,
+        children![(
+            BarFill,
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                top: px(0),
+                bottom: px(0),
+                width: percent(state.shown * 100.0),
+                ..default()
+            },
+            BackgroundColor(colour),
+            Pickable::IGNORE,
+            children![(
+                BarSheen,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: px(0),
+                    right: px(0),
+                    top: px(0),
+                    bottom: px(0),
+                    ..default()
+                },
+                sheen(),
+                Pickable::IGNORE,
+            )],
+        )],
+    )
+}
+
+/// The sheen over a smooth bar's fill. Bevy's UI gradients draw on WebGL2 as on native: their pipeline
+/// binds only the view uniform and a vertex buffer, as the plain UI pipeline does.
+fn sheen() -> BackgroundGradient {
+    BackgroundGradient::from(LinearGradient::to_bottom(vec![
+        ColorStop::percent(theme::HUD_SHEEN_TOP, 0.0),
+        ColorStop::percent(theme::HUD_SHEEN_MID, 45.0),
+        ColorStop::percent(theme::HUD_SHEEN_FOOT, 100.0),
+    ]))
+}
+
+/// A smooth HUD bar, whose backdrop follows its fill's colour.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SmoothBar;
+
+/// A smooth bar's sheen, over its fill.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct BarSheen;
+
+/// Keeps each smooth bar's backdrop the dimmed colour of its fill, so a fill [`tint_fill`] moved takes
+/// its backdrop with it. Touches the backdrop only when a fill changed (`[PRES-100]`).
+#[allow(clippy::type_complexity, reason = "a system's queries")]
+pub(crate) fn follow_backdrops(
+    fills: Query<(&ChildOf, &BackgroundColor), (With<BarFill>, Changed<BackgroundColor>)>,
+    mut tracks: Query<&mut BackgroundColor, (With<SmoothBar>, Without<BarFill>)>,
+) {
+    for (parent, fill) in &fills {
+        if let Ok(mut track) = tracks.get_mut(parent.parent()) {
+            track.set_if_neq(BackgroundColor(theme::hud_backdrop(fill.0)));
+        }
+    }
+}
+
 /// Gives a bar's fill another colour: the client's texture's tint once the skin has dressed it, else
 /// the fill's own colour, which the skin takes when it does.
 pub fn tint_fill(
@@ -201,6 +282,8 @@ pub(crate) fn tween_bars(
 
 #[cfg(test)]
 mod tests {
+    use bevy::ecs::system::RunSystemOnce;
+
     use super::*;
 
     #[test]
@@ -220,6 +303,75 @@ mod tests {
         assert_eq!(bar.shown(), 0.0);
         bar.snap(0.5);
         assert_eq!(bar.shown(), 0.5);
+    }
+
+    fn smooth_app() -> App {
+        let mut app = App::new();
+        app.add_systems(Update, follow_backdrops);
+        app
+    }
+
+    /// The smooth bar's track and its fill.
+    fn smooth_parts(app: &mut App) -> (Entity, Entity) {
+        let bar = app
+            .world_mut()
+            .spawn(smooth_bar(theme::HUD_HOSTILE, 0.5, 24.0))
+            .id();
+        app.update();
+        let fill = app.world().entity(bar).get::<Children>().expect("children")[0];
+        (bar, fill)
+    }
+
+    // [PRES-047] A smooth bar wears no client texture, and its empty part is its fill dimmed.
+    #[test]
+    fn a_smooth_bar_wears_no_skin_and_its_track_is_its_backdrop() {
+        let mut app = smooth_app();
+        let (bar, fill) = smooth_parts(&mut app);
+        let world = app.world();
+        assert!(world.get::<super::super::Skin>(bar).is_none());
+        assert!(world.get::<super::super::Skin>(fill).is_none());
+        assert!(world.get::<BarFill>(fill).is_some());
+        assert_eq!(
+            world.get::<BackgroundColor>(fill).map(|c| c.0),
+            Some(theme::HUD_HOSTILE)
+        );
+        assert_eq!(
+            world.get::<BackgroundColor>(bar).map(|c| c.0),
+            Some(theme::hud_backdrop(theme::HUD_HOSTILE))
+        );
+        let sheen = world.entity(fill).get::<Children>().expect("the sheen")[0];
+        assert!(world.get::<BarSheen>(sheen).is_some());
+        assert!(world.get::<BackgroundGradient>(sheen).is_some());
+        assert!(world.get::<super::super::Skin>(sheen).is_none());
+    }
+
+    // [PRES-047] `tint_fill` on a smooth bar moves its fill, and its backdrop follows.
+    #[test]
+    fn tinting_a_smooth_bar_moves_fill_and_backdrop() {
+        let mut app = smooth_app();
+        let (bar, fill) = smooth_parts(&mut app);
+        let colour = theme::class_colour("class:mage");
+        app.world_mut()
+            .run_system_once(
+                move |mut fills: Query<
+                    (Option<&mut ImageNode>, &mut BackgroundColor),
+                    With<BarFill>,
+                >| {
+                    let (image, background) = fills.get_mut(fill).expect("the fill");
+                    tint_fill(image, background, colour);
+                },
+            )
+            .expect("tints");
+        app.update();
+        let world = app.world();
+        assert_eq!(
+            world.get::<BackgroundColor>(fill).map(|c| c.0),
+            Some(colour)
+        );
+        assert_eq!(
+            world.get::<BackgroundColor>(bar).map(|c| c.0),
+            Some(theme::hud_backdrop(colour))
+        );
     }
 
     // A zero maximum divides to NaN, and that must still draw.

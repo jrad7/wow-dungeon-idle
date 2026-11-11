@@ -1,8 +1,9 @@
 //! Every colour, size and font the screens use (`[PRES-060]`, spec 10 §3.8). `tests/ui_fence.rs` holds
 //! the rest of the crate to it. Panels are flat in these colours, and wear the client's frame textures
-//! over them where a renderer reads the client (`skin.rs`, task 5.4.5).
+//! over them where a renderer reads the client (`skin.rs`, task 5.4.5). The run's HUD has a flat style
+//! of its own, the `HUD_*` tokens, and wears no client texture (issue #6).
 //!
-//! Tags: PRES-060, PRES-061.
+//! Tags: PRES-047, PRES-060, PRES-061.
 
 use bevy::prelude::*;
 use idle_content::common::{Rarity, School};
@@ -71,6 +72,33 @@ pub const AURA_DEBUFF: Color = rgb8(0xB0, 0x30, 0x28);
 /// The part of an aura's icon whose time has gone.
 pub const AURA_SWEEP: Color = rgba8(0x00, 0x00, 0x00, 0xA0);
 
+// The run's HUD (issue #6, design A "Clean", `[PRES-047]`): flat frames with a 1 px black edge, smooth
+// bars, outlined text, the same on every renderer. It wears none of the client's frame textures.
+/// A HUD frame's ground: near black, a little see-through.
+pub const HUD_GROUND: Color = rgba8(0x10, 0x10, 0x10, 0xE6);
+/// What [`hud_backdrop`] mixes a bar's colour into: the ground, opaque.
+const HUD_GROUND_SOLID: Color = rgb8(0x10, 0x10, 0x10);
+/// A HUD frame's edge, and the lines between its bars.
+pub const HUD_EDGE: Color = rgb8(0x00, 0x00, 0x00);
+/// An enemy's health.
+pub const HUD_HOSTILE: Color = rgb8(0xC7, 0x26, 0x26);
+/// Text on the HUD: white, and dim for a level or a tab not chosen.
+pub const HUD_TEXT: Color = rgb8(0xFF, 0xFF, 0xFF);
+pub const HUD_TEXT_DIM: Color = rgb8(0xA0, 0xA0, 0xA0);
+/// A dead or fled unit's bar and text.
+pub const HUD_GONE: Color = rgb8(0x5A, 0x5A, 0x5A);
+/// A smooth bar's sheen, top to foot, laid over its flat fill.
+pub const HUD_SHEEN_TOP: Color = rgba8(0xFF, 0xFF, 0xFF, 0x48);
+pub const HUD_SHEEN_MID: Color = rgba8(0xFF, 0xFF, 0xFF, 0x00);
+pub const HUD_SHEEN_FOOT: Color = rgba8(0x00, 0x00, 0x00, 0x50);
+/// How much of a bar's own colour its empty part keeps, over the ground.
+const HUD_BACKDROP_MIX: f32 = 0.2;
+/// An aura icon's edge: a debuff's red, a buff's black.
+pub const HUD_AURA_DEBUFF_EDGE: Color = rgb8(0xCC, 0x1A, 0x1A);
+pub const HUD_AURA_BUFF_EDGE: Color = rgb8(0x00, 0x00, 0x00);
+/// The meter/log panel's chosen tab's underline.
+pub const HUD_TAB_UNDERLINE: Color = rgb8(0xFF, 0xD1, 0x00);
+
 // The client's frame textures (`skin.rs`, task 5.4.5), where a renderer reads them. The flat colours
 // above are what a frame shows without them.
 /// Inside a dialog border: `UI-DialogBox-Background` is black at 60 %, but at that the hero
@@ -131,6 +159,33 @@ pub const TICKER_WIDTH: f32 = 440.0;
 pub const TICKER_BODY_HEIGHT: f32 = 8.0 * FONT_SMALL * 1.2;
 /// One damage meter bar: a line of small text and a little room.
 pub const METER_BAR_HEIGHT: f32 = FONT_SMALL + 4.0;
+// The run's HUD's sizes (issue #6, `[PRES-047]`).
+pub const HUD_EDGE_WIDTH: f32 = 1.0;
+pub const HUD_FRAME_WIDTH: f32 = 220.0;
+pub const HUD_HEALTH_HEIGHT: f32 = 24.0;
+pub const HUD_POWER_HEIGHT: f32 = 6.0;
+pub const HUD_XP_HEIGHT: f32 = 2.0;
+/// The cast bar, detached under its frame by [`HUD_CAST_GAP`], its icon a square of its height.
+pub const HUD_CAST_HEIGHT: f32 = 16.0;
+pub const HUD_CAST_GAP: f32 = 2.0;
+/// Between frames in a column.
+pub const HUD_FRAME_GAP: f32 = 6.0;
+/// Between a frame and its auras, and between aura icons.
+pub const HUD_AURA_GAP: f32 = 2.0;
+pub const HUD_AURA_ICON: f32 = 22.0;
+/// How far an aura's picture reaches past its box on each side, hiding the icon's baked border.
+pub const HUD_AURA_ZOOM: f32 = 2.0;
+/// Aura icons in a row before the next row.
+pub const HUD_AURAS_PER_ROW: usize = 6;
+/// Inside a bar: the room between its text and its ends.
+pub const HUD_TEXT_INSET: f32 = 4.0;
+/// An aura's seconds and stacks, and a frame's level.
+pub const FONT_HUD_SMALL: f32 = 10.0;
+/// The meter/log panel.
+pub const HUD_PANEL_WIDTH: f32 = 300.0;
+pub const HUD_PANEL_HEADER: f32 = 18.0;
+pub const HUD_TAB_UNDERLINE_HEIGHT: f32 = 2.0;
+pub const HUD_METER_BAR_HEIGHT: f32 = 18.0;
 pub const LIST_ROW: f32 = 24.0;
 pub const GRID_CELL: f32 = 40.0;
 pub const CARD_WIDTH: f32 = 200.0;
@@ -149,6 +204,19 @@ pub const SHEET_LABEL_WIDTH: f32 = 96.0;
 /// What covers the scene as it moves to a fight and back, at `alpha`, and on a wipe.
 pub fn swirl(alpha: f32) -> Color {
     Color::srgba(0.0, 0.0, 0.0, alpha)
+}
+
+/// The empty part of a smooth HUD bar of `fill`: that colour at [`HUD_BACKDROP_MIX`] over the ground,
+/// so missing health still reads as the unit's (`[PRES-047]`).
+pub fn hud_backdrop(fill: Color) -> Color {
+    let fill = fill.to_srgba();
+    let ground = HUD_GROUND_SOLID.to_srgba();
+    let mix = |a: f32, b: f32| b + (a - b) * HUD_BACKDROP_MIX;
+    Color::srgb(
+        mix(fill.red, ground.red),
+        mix(fill.green, ground.green),
+        mix(fill.blue, ground.blue),
+    )
 }
 
 // Behaviour that shows.
@@ -349,6 +417,26 @@ mod tests {
         assert_eq!(clamp_ui_scale(0.1), UI_SCALE_MIN);
         assert_eq!(clamp_ui_scale(1.0), 1.0);
         assert_eq!(clamp_ui_scale(9.0), UI_SCALE_MAX);
+    }
+
+    // [PRES-047] A bar's empty part is its own colour, dimmed: the same hue, darker.
+    #[test]
+    fn a_hud_backdrop_keeps_the_hue_and_is_darker() {
+        for fill in [
+            HUD_HOSTILE,
+            class_colour("class:warrior"),
+            BAR_MANA,
+            BAR_ENERGY,
+        ] {
+            let back = hud_backdrop(fill);
+            let (fill_hsv, back_hsv) = (Hsva::from(fill), Hsva::from(back));
+            assert!(
+                (fill_hsv.hue - back_hsv.hue).abs() < 1.0,
+                "{fill:?} {back:?}"
+            );
+            assert!(back_hsv.value < fill_hsv.value, "{fill:?} {back:?}");
+            assert_eq!(back.alpha(), 1.0);
+        }
     }
 
     // Floating text and the stub's school-coloured visuals (task 4.3.5) are one table.
