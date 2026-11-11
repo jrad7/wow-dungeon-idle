@@ -170,6 +170,9 @@ pub const HUD_AURA_ZOOM: f32 = 2.0;
 pub const HUD_AURAS_PER_ROW: usize = 6;
 /// The rows of aura icons beside a frame; more auras than fit fold into a `+N` icon.
 pub const HUD_AURA_ROWS: usize = 2;
+/// Aura icons in a row of the party buff row under the party frames (issue #13), which is
+/// [`HUD_FRAME_WIDTH`] wide: as many icons and their gaps as fit it. It has [`HUD_AURA_ROWS`] rows.
+pub const HUD_PARTY_AURAS_PER_ROW: usize = 9;
 /// Inside a bar: the room between its text and its ends.
 pub const HUD_TEXT_INSET: f32 = 4.0;
 /// An aura's seconds and stacks.
@@ -433,6 +436,16 @@ mod tests {
             assert_eq!(rarity_colour(rarity), quality_colour(quality));
             assert_eq!(rarity_label(rarity), quality_label(quality));
         }
+    }
+
+    // [PRES-047] issue #13 A row of the party buff row's icons and their gaps fits a frame's width.
+    #[test]
+    fn nine_party_auras_fit_a_frame_width() {
+        let icons = HUD_PARTY_AURAS_PER_ROW as f32;
+        let row = icons * HUD_AURA_ICON + (icons - 1.0) * HUD_AURA_GAP;
+        assert!(row <= HUD_FRAME_WIDTH, "{row} > {HUD_FRAME_WIDTH}");
+        let more = row + HUD_AURA_GAP + HUD_AURA_ICON;
+        assert!(more > HUD_FRAME_WIDTH, "a tenth icon would fit too: {more}");
     }
 
     // [PRES-061] The slider stops at its ends.

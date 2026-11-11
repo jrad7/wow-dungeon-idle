@@ -48,6 +48,10 @@ pub struct Hud {
     parts: BTreeMap<UnitId, Parts>,
     /// Each aura's modifier lines, by id: content's, so worked out once.
     aura_lines: BTreeMap<String, Vec<String>>,
+    /// What the party buff row was built for: each aura's id and stacks, in order (issue #13).
+    party_key: Vec<(String, u8)>,
+    /// The party buff row's icons, in the order shown.
+    party_icons: Vec<AuraParts>,
 }
 
 impl Hud {
@@ -119,10 +123,16 @@ pub struct AuraSweep;
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AuraMore;
 
-/// An aura icon: whose, and which aura, for a test to read its `Tooltip` against the sim.
+/// The party buff row under the party frames: the party's shared untimed buffs, shown once (issue #13,
+/// `[PRES-117]`).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PartyAuraRow;
+
+/// An aura icon: whose (`None` for the party buff row's), and which aura, for a test to read its
+/// `Tooltip` against the sim.
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
 pub struct AuraIcon {
-    pub unit: UnitId,
+    pub unit: Option<UnitId>,
     pub aura: String,
 }
 
@@ -142,31 +152,75 @@ pub fn aura_tip(aura: &AuraFrame, lines: &[String]) -> Vec<TipLine> {
 
 pub(crate) fn spawn_hud(mut commands: Commands, mut hud: ResMut<Hud>) {
     hud.clear();
-    for (team, left) in [(Team::Party, true), (Team::Enemy, false)] {
-        let mut node = Node {
-            position_type: PositionType::Absolute,
-            top: px(theme::SPACE_XL),
-            flex_direction: FlexDirection::Column,
-            row_gap: px(theme::HUD_FRAME_GAP),
-            ..default()
-        };
-        if left {
-            node.left = px(theme::SPACE_XL);
-            node.align_items = AlignItems::FlexStart;
-        } else {
-            node.right = px(theme::SPACE_XL);
-            node.align_items = AlignItems::FlexEnd;
-            // Under the speed and skip bar.
-            node.top = px(theme::SPACE_XL * 2.0 + theme::BAR_HEIGHT * 2.0);
-        }
-        commands.spawn((
+    let column = || Node {
+        flex_direction: FlexDirection::Column,
+        row_gap: px(theme::HUD_FRAME_GAP),
+        ..default()
+    };
+    // The party's side: its frames, and under them the party buff row (issue #13). Over the other HUD
+    // roots: at the smallest window and largest UI scale the row reaches into the top edge of the
+    // ticker panel and is drawn over it (owner's answer C on issue #13).
+    let party = commands
+        .spawn((
             DespawnOnExit(AppState::Run),
-            HudColumn(team),
-            node,
+            ZIndex(1),
+            Node {
+                position_type: PositionType::Absolute,
+                top: px(theme::SPACE_XL),
+                left: px(theme::SPACE_XL),
+                align_items: AlignItems::FlexStart,
+                ..column()
+            },
+            Pickable::IGNORE,
+        ))
+        .id();
+    child(
+        &mut commands,
+        party,
+        (
+            HudColumn(Team::Party),
+            Node {
+                align_items: AlignItems::FlexStart,
+                ..column()
+            },
             Visibility::Hidden,
             Pickable::IGNORE,
-        ));
-    }
+        ),
+    );
+    child(
+        &mut commands,
+        party,
+        (
+            PartyAuraRow,
+            Node {
+                display: Display::None,
+                flex_direction: FlexDirection::Row,
+                flex_wrap: FlexWrap::Wrap,
+                column_gap: px(theme::HUD_AURA_GAP),
+                row_gap: px(theme::HUD_AURA_GAP),
+                width: px(theme::HUD_FRAME_WIDTH),
+                max_height: px(aura_area_height()),
+                overflow: Overflow::clip(),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ),
+    );
+    commands.spawn((
+        DespawnOnExit(AppState::Run),
+        HudColumn(Team::Enemy),
+        Node {
+            position_type: PositionType::Absolute,
+            right: px(theme::SPACE_XL),
+            // Under the speed and skip bar.
+            top: px(theme::SPACE_XL * 2.0 + theme::BAR_HEIGHT * 2.0),
+            align_items: AlignItems::FlexEnd,
+            ..column()
+        },
+        Visibility::Hidden,
+        Pickable::IGNORE,
+    ));
 }
 
 /// The resource bar's colour.
@@ -276,13 +330,60 @@ fn aura_order(frame: &UnitFrame) -> Vec<&AuraFrame> {
 /// The auras a frame shows as icons and the ones folded into its `+N` icon, in [`aura_order`]: all of
 /// them while they fit in [`theme::HUD_AURA_ROWS`] rows, otherwise one slot fewer, the last slot the `+N`.
 fn shown_auras(frame: &UnitFrame) -> (Vec<&AuraFrame>, Vec<&AuraFrame>) {
-    let mut shown = aura_order(frame);
-    let cap = theme::HUD_AURAS_PER_ROW * theme::HUD_AURA_ROWS;
-    if shown.len() <= cap {
-        return (shown, Vec::new());
+    fold(
+        aura_order(frame),
+        theme::HUD_AURAS_PER_ROW * theme::HUD_AURA_ROWS,
+    )
+}
+
+/// The party buff row's icons and its `+N`'s auras: [`theme::HUD_AURA_ROWS`] rows of
+/// [`theme::HUD_PARTY_AURAS_PER_ROW`], folded as a frame's aura area is (issue #13).
+fn shown_party_auras(row: &[AuraFrame]) -> (Vec<&AuraFrame>, Vec<&AuraFrame>) {
+    fold(
+        row.iter().collect(),
+        theme::HUD_PARTY_AURAS_PER_ROW * theme::HUD_AURA_ROWS,
+    )
+}
+
+/// `auras` while there are `cap` or fewer; otherwise the first `cap - 1` and, for the `+N`, the rest.
+fn fold(mut auras: Vec<&AuraFrame>, cap: usize) -> (Vec<&AuraFrame>, Vec<&AuraFrame>) {
+    if auras.len() <= cap {
+        return (auras, Vec::new());
     }
-    let folded = shown.split_off(cap - 1);
-    (shown, folded)
+    let folded = auras.split_off(cap - 1);
+    (auras, folded)
+}
+
+/// What an aura area was built for: each aura's id and stacks, folded ones too, so a change to a folded
+/// aura rebuilds the `+N`.
+fn aura_key<'a>(auras: impl IntoIterator<Item = &'a AuraFrame>) -> Vec<(String, u8)> {
+    auras
+        .into_iter()
+        .map(|aura| (aura.aura.clone(), aura.stacks))
+        .collect()
+}
+
+/// Makes an aura area's icons again: `shown`'s, then the `+N` for `folded`.
+fn build_auras(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    area: Entity,
+    unit: Option<UnitId>,
+    (shown, folded): (&[&AuraFrame], &[&AuraFrame]),
+    tip: &mut impl FnMut(&AuraFrame) -> Vec<TipLine>,
+) -> Vec<AuraParts> {
+    commands.entity(area).despawn_related::<Children>();
+    let icons = shown
+        .iter()
+        .map(|aura| {
+            let lines = tip(aura);
+            spawn_aura(commands, fonts, area, unit, aura, lines)
+        })
+        .collect();
+    if !folded.is_empty() {
+        spawn_more(commands, fonts, area, folded);
+    }
+    icons
 }
 
 /// The aura area's height at most: [`theme::HUD_AURA_ROWS`] rows of icons and the gaps between.
@@ -536,7 +637,7 @@ fn spawn_aura(
     commands: &mut Commands,
     fonts: &UiFonts,
     row: Entity,
-    unit: UnitId,
+    unit: Option<UnitId>,
     aura: &AuraFrame,
     tip: Vec<TipLine>,
 ) -> AuraParts {
@@ -753,6 +854,7 @@ pub(crate) fn draw_hud(
     mut sweeps: Query<&mut Node, With<AuraSweep>>,
     mut tips: Query<&mut Tooltip, With<AuraIcon>>,
     mut portraits: Query<&mut Portrait>,
+    mut party_row: Query<(Entity, &mut Node), (With<PartyAuraRow>, Without<AuraSweep>)>,
 ) {
     let hud = hud.as_mut();
     let layout = hud.shown.as_ref().map(|shown| {
@@ -790,6 +892,20 @@ pub(crate) fn draw_hud(
             }
         }
         hud.layout = layout;
+    }
+    let row = hud
+        .shown
+        .as_ref()
+        .map_or(&[][..], |shown| &shown.party_auras[..]);
+    for (_, mut node) in &mut party_row {
+        let display = if row.is_empty() {
+            Display::None
+        } else {
+            Display::Flex
+        };
+        if node.display != display {
+            node.display = display;
+        }
     }
     let Some(shown) = &hud.shown else {
         return;
@@ -898,42 +1014,86 @@ pub(crate) fn draw_hud(
             icon.set_source(PortraitSource::Icon(IconRef(cast.icon.clone())));
         }
 
-        // The key is every aura, folded ones too, so a change to a folded aura rebuilds the `+N`.
-        let key: Vec<(String, u8)> = aura_order(frame)
-            .iter()
-            .map(|aura| (aura.aura.clone(), aura.stacks))
-            .collect();
+        let key = aura_key(aura_order(frame));
         let (shown, folded) = shown_auras(frame);
         if key != parts.aura_key {
-            commands.entity(parts.auras).despawn_related::<Children>();
-            parts.icons = shown
-                .iter()
-                .map(|aura| {
-                    let lines = tip(aura);
-                    spawn_aura(&mut commands, &fonts, parts.auras, frame.unit, aura, lines)
-                })
-                .collect();
-            if !folded.is_empty() {
-                spawn_more(&mut commands, &fonts, parts.auras, &folded);
-            }
+            parts.icons = build_auras(
+                &mut commands,
+                &fonts,
+                parts.auras,
+                Some(frame.unit),
+                (&shown, &folded),
+                &mut tip,
+            );
             parts.aura_key = key;
         } else {
-            // The icons are the shown auras alone: zip them, not the whole order.
-            for (icon, aura) in parts.icons.iter().zip(&shown) {
-                let height = percent(sweep_percent(aura));
-                if let Ok(mut node) = sweeps.get_mut(icon.sweep)
-                    && node.height != height
-                {
-                    node.height = height;
-                }
-                say(icon.secs, aura_secs_text(aura).unwrap_or_default(), None);
-                let lines = tip(aura);
-                if let Ok(mut on) = tips.get_mut(icon.icon)
-                    && on.0 != lines
-                {
-                    on.0 = lines;
-                }
-            }
+            refresh_auras(
+                &parts.icons,
+                &shown,
+                &mut sweeps,
+                &mut texts,
+                &mut tips,
+                &mut tip,
+            );
+        }
+    }
+
+    // The party buff row (issue #13): built and refreshed as a frame's aura area is.
+    let Ok((area, _)) = party_row.single() else {
+        return;
+    };
+    let key = aura_key(&shown.party_auras);
+    let (row_shown, row_folded) = shown_party_auras(&shown.party_auras);
+    if key != hud.party_key {
+        hud.party_icons = build_auras(
+            &mut commands,
+            &fonts,
+            area,
+            None,
+            (&row_shown, &row_folded),
+            &mut tip,
+        );
+        hud.party_key = key;
+    } else {
+        refresh_auras(
+            &hud.party_icons,
+            &row_shown,
+            &mut sweeps,
+            &mut texts,
+            &mut tips,
+            &mut tip,
+        );
+    }
+}
+
+/// Moves an aura area's icons on in place: each one's sweep, seconds and tooltip. The icons are the shown
+/// auras alone: zip them, not the whole order.
+fn refresh_auras(
+    icons: &[AuraParts],
+    shown: &[&AuraFrame],
+    sweeps: &mut Query<&mut Node, With<AuraSweep>>,
+    texts: &mut Query<(&mut Text, &mut TextColor)>,
+    tips: &mut Query<&mut Tooltip, With<AuraIcon>>,
+    tip: &mut impl FnMut(&AuraFrame) -> Vec<TipLine>,
+) {
+    for (icon, aura) in icons.iter().zip(shown) {
+        let height = percent(sweep_percent(aura));
+        if let Ok(mut node) = sweeps.get_mut(icon.sweep)
+            && node.height != height
+        {
+            node.height = height;
+        }
+        let secs = aura_secs_text(aura).unwrap_or_default();
+        if let Ok((mut text, _)) = texts.get_mut(icon.secs)
+            && text.0 != secs
+        {
+            text.0 = secs;
+        }
+        let lines = tip(aura);
+        if let Ok(mut on) = tips.get_mut(icon.icon)
+            && on.0 != lines
+        {
+            on.0 = lines;
         }
     }
 }
@@ -1050,7 +1210,8 @@ mod tests {
 
             saves += 1;
             casts += drawn.all().filter(|frame| frame.cast.is_some()).count();
-            auras += drawn.all().map(|frame| frame.auras.len()).sum::<usize>();
+            auras +=
+                drawn.all().map(|frame| frame.auras.len()).sum::<usize>() + drawn.party_auras.len();
             down += drawn
                 .all()
                 .filter(|frame| frame.status == UnitStatus::Dead)

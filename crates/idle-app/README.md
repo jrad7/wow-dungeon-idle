@@ -27,8 +27,8 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `player::frames` | `Frames`: `snapshot().combat` as of the tick on screen (`[PRES-023]`), and the next tick's |
 | `player::skip` | `Control`: the pause and the skip |
 | `player::controls` | `Space`, `1–4`, and the bar: speeds, skip, Abandon with a confirm, *Paused* |
-| `hud` | Party and enemy unit frames over a fight, drawn from `Frames` (`[PRES-040]`) in the HUD style (`[PRES-047]`, issue #6) |
-| `hud::model` | What each frame says, with no Bevy: pools, XP, cast, auras; the walk's party frames (`walk_frames`) |
+| `hud` | Party and enemy unit frames over a fight, drawn from `Frames` (`[PRES-040]`) in the HUD style (`[PRES-047]`, issue #6), and the party buff row under the party frames (`PartyAuraRow`, `[PRES-117]`, issue #13) |
+| `hud::model` | What each frame says, with no Bevy: pools, XP, cast, auras; the party's shared untimed buffs lifted off the frames into `HudFrames.party_auras`; the walk's party frames (`walk_frames`) |
 | `hud::meter` | The damage meter (`[PRES-045]`, issue #4): `DamageMeter` sums the party's damage from released events, ranked `rows()`; the ticker panel's `LogTab`, the meter's smooth bars and the header strip's clock (`[PRES-047]`) |
 | `choice_ui` | Every `ChoiceKind` on screen (`[PRES-051]`): `layout` with no Bevy, `screen_of`, `spawn_layout`, `Run::Choice`'s overlay |
 | `summary` | `Run::Summary`: what the run did, from `RunTally`, the run-end choice panels, Continue |
@@ -306,6 +306,13 @@ ability's icon, its name and `hud::model::cast_time_text` of `CastFrame.secs_lef
 minute (`aura_secs_text`), stacks top right. At most `theme::HUD_AURA_ROWS` (2) rows show: past twelve
 auras, `hud::shown_auras` keeps the first eleven and folds the rest into a last `+N` icon (`AuraMore`, not an
 `AuraIcon`) whose tooltip names them, debuffs in red. Nothing under a `HudColumn` carries a `Skin`.
+
+An untimed buff that every party unit not down carries at the same stacks (a boon, Power Word: Fortitude, a
+blessing) is on no party frame: `hud::model::party_auras` lifts it into `HudFrames.party_auras`, and `hud` draws
+it once in the party buff row (`PartyAuraRow`, its icons' `AuraIcon.unit` `None`) under the party frames, a
+frame wide, two rows of `theme::HUD_PARTY_AURAS_PER_ROW` (9) with the same `+N` fold, hidden when empty and on
+the walk (`[PRES-117]`, issue #13). The party side is a root `ZIndex(1)` over the meter/log panel: at 1280×720
+× 1.5 the row reaches into the panel's top edge, which the layout test allows for that pair alone.
 
 `hud` draws the frames, remakes them when the fight or its units change, and otherwise moves bars, words and
 sweeps in place. Each frame's node holds its `UnitFrame` (`UnitFrameNode`). `tests/app/hud.rs` plays a whole RFC run

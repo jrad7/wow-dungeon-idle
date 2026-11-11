@@ -15,8 +15,8 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, WindowResolution};
-use idle_app::hud::model::{UnitFrame, fraction, hp_text, xp_fraction};
-use idle_app::hud::{AuraIcon, FrameBar, Hud, HudColumn, UnitFrameNode};
+use idle_app::hud::model::{AuraFrame, UnitFrame, fraction, hp_text, xp_fraction};
+use idle_app::hud::{AuraIcon, FrameBar, Hud, HudColumn, PartyAuraRow, UnitFrameNode};
 use idle_app::player::controls::{AbandonButton, AbandonConfirm, RunControls, SpeedButton};
 use idle_app::player::ticker::TickerPanel;
 use idle_app::screens::{CommandFailures, Intent};
@@ -159,8 +159,42 @@ fn replay(content: Arc<idle_content::ContentDb>, issued: &Issued, to: u64) -> BT
     }
 }
 
-/// What a frame drawn at `tick` must say, from the sim's view of that tick.
-fn check_frame(frame: &UnitFrame, view: &CombatView, tick: u64) {
+/// What the party buff row drawn at `tick` must hold (issue #13, `[PRES-047]`): only untimed buffs that
+/// every party unit of the view not down carries with the same stacks.
+fn check_party_row(row: &[AuraFrame], view: &CombatView, tick: u64) {
+    let living: Vec<_> = view
+        .units
+        .iter()
+        .filter(|unit| {
+            unit.spawn.team == Team::Party
+                && !matches!(
+                    unit.status,
+                    UnitStatus::Dead | UnitStatus::Fled | UnitStatus::Inactive
+                )
+        })
+        .collect();
+    for aura in row {
+        assert!(
+            aura.until.is_none() && aura.kind == AuraKind::Buff,
+            "tick {tick}: {} is an untimed buff",
+            aura.aura
+        );
+        for unit in &living {
+            assert!(
+                unit.auras.iter().any(|held| held.aura == aura.aura
+                    && held.stacks == aura.stacks
+                    && held.until.is_none()),
+                "tick {tick}: {} carries {}",
+                unit.spawn.name,
+                aura.aura
+            );
+        }
+    }
+}
+
+/// What a frame drawn at `tick` must say, from the sim's view of that tick; a party frame leaves out the
+/// auras shown once in the party buff row (`row`, issue #13).
+fn check_frame(frame: &UnitFrame, view: &CombatView, row: &[AuraFrame], tick: u64) {
     let unit = view
         .units
         .iter()
@@ -209,6 +243,9 @@ fn check_frame(frame: &UnitFrame, view: &CombatView, tick: u64) {
         .auras
         .iter()
         .filter(|aura| aura.kind != AuraKind::Hidden)
+        .filter(|aura| {
+            spawn.team == Team::Enemy || !row.iter().any(|shared| shared.aura == aura.aura)
+        })
         .map(|aura| {
             (
                 aura.aura.as_str(),
@@ -255,16 +292,30 @@ fn check_aura_tips(app: &mut App) -> usize {
     let mut icons = world.query::<(&AuraIcon, &Tooltip)>();
     let mut checked = 0;
     for (icon, tip) in icons.iter(world) {
-        let frame = shown
-            .all()
-            .find(|frame| frame.unit == icon.unit)
-            .expect("an icon's frame is on screen");
-        let aura = frame
-            .auras
-            .iter()
-            .find(|aura| aura.aura == icon.aura)
-            .expect("an icon's aura is on its frame");
-        let down = matches!(frame.status, UnitStatus::Dead | UnitStatus::Fled);
+        // An icon of the party buff row (issue #13) is the row's aura, held by the living.
+        let (aura, holder, down) = match icon.unit {
+            Some(unit) => {
+                let frame = shown
+                    .all()
+                    .find(|frame| frame.unit == unit)
+                    .expect("an icon's frame is on screen");
+                let aura = frame
+                    .auras
+                    .iter()
+                    .find(|aura| aura.aura == icon.aura)
+                    .expect("an icon's aura is on its frame");
+                let down = matches!(frame.status, UnitStatus::Dead | UnitStatus::Fled);
+                (aura, frame.name.as_str(), down)
+            }
+            None => {
+                let aura = shown
+                    .party_auras
+                    .iter()
+                    .find(|aura| aura.aura == icon.aura)
+                    .expect("a row icon's aura is in the party buff row");
+                (aura, "the party buff row", false)
+            }
+        };
         if !down {
             assert_eq!(aura.clock, shown.tick, "{}", aura.name);
         }
@@ -277,7 +328,7 @@ fn check_aura_tips(app: &mut App) -> usize {
             until: aura.until.map(Tick),
         };
         let want = aura_tooltip(&view, &aura_lines(&content, &aura.aura), Tick(aura.clock));
-        assert_eq!(tip.0, want, "{} on {}", aura.name, frame.name);
+        assert_eq!(tip.0, want, "{} on {holder}", aura.name);
         checked += 1;
     }
     checked
@@ -387,7 +438,7 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
     let mut issued = Issued::default();
     into_a_run(&mut app, &mut issued);
 
-    let mut seen: Vec<(u64, Vec<UnitFrame>)> = Vec::new();
+    let mut seen: Vec<(u64, Vec<UnitFrame>, Vec<AuraFrame>)> = Vec::new();
     let mut walked: Vec<(u64, Vec<UnitFrame>)> = Vec::new();
     let (mut bars, mut tips, mut fights) = (0, 0, std::collections::BTreeSet::new());
     for _ in 0..LIMIT {
@@ -400,7 +451,11 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
                 walked.push((shown.tick, shown.party.clone()));
             } else {
                 fights.insert(shown.started);
-                seen.push((shown.tick, shown.all().cloned().collect()));
+                seen.push((
+                    shown.tick,
+                    shown.all().cloned().collect(),
+                    shown.party_auras.clone(),
+                ));
             }
         }
         if run_state(&app) == Some(RunState::Summary) {
@@ -414,13 +469,14 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
     let content = app.world().resource::<Content>().0.clone();
     let last = seen
         .iter()
-        .chain(&walked)
-        .map(|(tick, _)| *tick)
+        .map(|(tick, ..)| *tick)
+        .chain(walked.iter().map(|(tick, _)| *tick))
         .max()
         .expect("a fight was shown");
     let views = replay(content, &issued, last + 1);
     let (mut casts, mut auras, mut down, mut xp_bars) = (0, 0, 0, 0);
-    for (tick, frames) in &seen {
+    let mut row_auras = 0;
+    for (tick, frames, row) in &seen {
         let view = views[tick]
             .0
             .as_ref()
@@ -435,8 +491,10 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
             active,
             "tick {tick}: a frame per unit in the fight"
         );
+        check_party_row(row, view, *tick);
+        row_auras += row.len();
         for frame in frames {
-            check_frame(frame, view, *tick);
+            check_frame(frame, view, row, *tick);
             casts += usize::from(frame.cast.is_some());
             auras += frame.auras.len();
             down += usize::from(frame.status == UnitStatus::Dead);
@@ -472,6 +530,8 @@ fn the_frames_are_the_sims_at_every_presented_tick() {
     assert!(hurt > 0 && tips > 0, "{hurt} hurt, {tips} tooltips");
     assert!(fights.len() >= 3);
     assert!(casts > 0 && auras > 0 && down > 0);
+    // Issue #13: the seeded party (a priest's Power Word: Fortitude) fills the party buff row.
+    assert!(row_auras > 0, "the party buff row was never filled");
     assert!(xp_bars > 0, "the party's XP shows after its first fight");
 }
 
@@ -626,7 +686,14 @@ const EPSILON: f32 = 1.0;
 
 /// Each way the HUD breaks `[PRES-047]`'s layout rule now: a part off the screen, or two parts on each
 /// other. Hands back the problems and how many frames it measured.
-fn hud_layout_problems(app: &mut App, width: u32, height: u32) -> (Vec<String>, usize) {
+/// `allowed` lists pairs of named parts that may overlap; each still has to start above the other's
+/// top, as the party buff row reaching down into the ticker panel's top edge does (issue #13).
+fn hud_layout_problems(
+    app: &mut App,
+    width: u32,
+    height: u32,
+    allowed: &[(&str, &str)],
+) -> (Vec<String>, usize) {
     let screen = Vec2::new(width as f32, height as f32);
     let world = app.world_mut();
     let named = |world: &mut World| -> Vec<(String, Entity)> {
@@ -646,6 +713,13 @@ fn hud_layout_problems(app: &mut App, width: u32, height: u32) -> (Vec<String>, 
             controls
                 .iter(world)
                 .map(|e| ("the run controls".to_owned(), e)),
+        );
+        // The party buff row, while it holds icons (issue #13); laid out to nothing when empty.
+        let mut rows = world.query_filtered::<(Entity, Option<&Children>), With<PartyAuraRow>>();
+        out.extend(
+            rows.iter(world)
+                .filter(|(_, children)| children.is_some_and(|c| !c.is_empty()))
+                .map(|(e, _)| ("the party buff row".to_owned(), e)),
         );
         out
     };
@@ -680,7 +754,19 @@ fn hud_layout_problems(app: &mut App, width: u32, height: u32) -> (Vec<String>, 
                 || b_max.x <= a_min.x + EPSILON
                 || a_max.y <= b_min.y + EPSILON
                 || b_max.y <= a_min.y + EPSILON;
-            if !apart {
+            let pair = |x: &str, y: &str| a == x && b == y || a == y && b == x;
+            let over_the_top = |upper: &str| {
+                let (top, under) = if a == upper {
+                    (a_min.y, b_min.y)
+                } else {
+                    (b_min.y, a_min.y)
+                };
+                top < under
+            };
+            let excused = allowed
+                .iter()
+                .any(|(upper, lower)| pair(upper, lower) && over_the_top(upper));
+            if !apart && !excused {
                 problems.push(format!(
                     "{a} ({a_min} to {a_max}) and {b} ({b_min} to {b_max}) overlap"
                 ));
@@ -690,15 +776,19 @@ fn hud_layout_problems(app: &mut App, width: u32, height: u32) -> (Vec<String>, 
     (problems, frames)
 }
 
-// [PRES-047] [PRES-061] Into the first fight of the seeded Ragefire Chasm run, at the small window and
-// the largest UI scale and at the large window and the smallest, every frame, aura icon, the ticker
-// panel and the run controls are on the screen, and no two of the frames, the panel and the controls
-// overlap. Measured through the fight's first seconds, as auras come and go.
+// [PRES-047] [PRES-061] [PRES-117] Into the first fight of the seeded Ragefire Chasm run, at the small
+// window and the largest UI scale and at the large window and the smallest, every frame, aura icon, the
+// ticker panel and the run controls are on the screen, and no two of the frames, the party buff row, the
+// panel and the controls overlap, except the row over the panel's top edge at the small window. Measured through the fight's first seconds, as auras come and go.
 #[test]
 fn the_hud_fits_and_nothing_overlaps() {
-    for (width, height, scale) in [
-        (1280, 720, theme::UI_SCALE_MAX),
-        (2560, 1440, theme::UI_SCALE_MIN),
+    // At the small window and the largest scale the party buff row reaches into the ticker panel's top
+    // edge and is drawn over it; the owner allowed that one overlap (answer C on issue #13). The row
+    // must still start above the panel.
+    let row_over_panel: &[(&str, &str)] = &[("the party buff row", "the ticker panel")];
+    for (width, height, scale, allowed) in [
+        (1280, 720, theme::UI_SCALE_MAX, row_over_panel),
+        (2560, 1440, theme::UI_SCALE_MIN, &[]),
     ] {
         let mut app = on_a_window(width, height, scale);
         let mut issued = Issued::default();
@@ -723,7 +813,7 @@ fn the_hud_fits_and_nothing_overlaps() {
             if !fight {
                 break;
             }
-            let (problems, frames) = hud_layout_problems(&mut app, width, height);
+            let (problems, frames) = hud_layout_problems(&mut app, width, height, allowed);
             assert!(
                 problems.is_empty(),
                 "{width}x{height} at {scale}:\n{}",
@@ -736,6 +826,103 @@ fn the_hud_fits_and_nothing_overlaps() {
         assert!(measured >= 5, "{width}x{height}: {measured} measures");
         eprintln!("{width}x{height} at {scale}: {measured} measures, {icons} aura icons seen");
     }
+}
+
+// [PRES-117] [PRES-047] issue #13 In the seeded Ragefire Chasm run's first fight, the party's shared
+// untimed buffs (the priest's Power Word: Fortitude) show once, in the party buff row under the party
+// frames: one row icon per row aura, none of them on a party frame, the row under the last party frame
+// and drawn over the ticker panel.
+#[test]
+fn party_buffs_show_once_under_the_party_frames() {
+    let mut app = app();
+    let mut issued = Issued::default();
+    into_a_run(&mut app, &mut issued);
+    until(&mut app, "the party buff row filled in a fight", |app| {
+        app.world()
+            .resource::<Hud>()
+            .shown()
+            .is_some_and(|shown| !shown.walk && !shown.party_auras.is_empty())
+    });
+    // A frame for the icons to be made and laid out.
+    app.update();
+    app.update();
+    let world = app.world_mut();
+    let shown = world.resource::<Hud>().shown().cloned().expect("a fight");
+    assert!(!shown.walk, "still in the fight");
+    let row: Vec<String> = shown
+        .party_auras
+        .iter()
+        .map(|aura| aura.aura.clone())
+        .collect();
+    assert!(
+        row.len() < theme::HUD_PARTY_AURAS_PER_ROW * theme::HUD_AURA_ROWS,
+        "no fold in the seeded run: {row:?}"
+    );
+
+    let mut icons = world.query::<&AuraIcon>();
+    let mut in_row: Vec<String> = icons
+        .iter(world)
+        .filter(|icon| icon.unit.is_none())
+        .map(|icon| icon.aura.clone())
+        .collect();
+    in_row.sort();
+    let mut want = row.clone();
+    want.sort();
+    assert_eq!(in_row, want, "one row icon per party buff");
+    let party: Vec<_> = shown.party.iter().map(|frame| frame.unit).collect();
+    for icon in icons.iter(world) {
+        if let Some(unit) = icon.unit
+            && party.contains(&unit)
+        {
+            assert!(
+                !row.contains(&icon.aura),
+                "{} also beside {unit:?}'s frame",
+                icon.aura
+            );
+        }
+    }
+    let mut frames = world.query::<&UnitFrameNode>();
+    for frame in frames.iter(world) {
+        if frame.0.team == Team::Party {
+            assert!(
+                frame.0.auras.iter().all(|aura| !row.contains(&aura.aura)),
+                "{} still holds a row aura",
+                frame.0.name
+            );
+        }
+    }
+
+    let mut rows = world.query_filtered::<Entity, With<PartyAuraRow>>();
+    let row_node = rows.single(world).expect("one party buff row");
+    let (row_min, _) = bounds_of(world, row_node).expect("the row is laid out");
+    let mut party_frames = world.query::<(Entity, &UnitFrameNode)>();
+    let bottom = party_frames
+        .iter(world)
+        .filter(|(_, frame)| frame.0.team == Team::Party)
+        .filter_map(|(entity, _)| bounds_of(world, entity))
+        .map(|(_, max)| max.y)
+        .fold(f32::MIN, f32::max);
+    assert!(bottom > f32::MIN, "party frames laid out");
+    assert!(
+        row_min.y >= bottom - EPSILON,
+        "the row's top {} is under the last party frame's bottom {bottom}",
+        row_min.y
+    );
+    // Drawn over the ticker panel, where a small window brings the two together (answer C on #13).
+    let stack = |world: &mut World, entity: Entity| {
+        world
+            .get::<ComputedNode>(entity)
+            .expect("laid out")
+            .stack_index()
+    };
+    let mut panels = world.query_filtered::<Entity, With<TickerPanel>>();
+    let panel = panels.single(world).expect("one ticker panel");
+    let (row_stack, panel_stack) = (stack(world, row_node), stack(world, panel));
+    assert!(
+        row_stack > panel_stack,
+        "the row ({row_stack}) is drawn over the ticker panel ({panel_stack})"
+    );
+    eprintln!("party buff row: {row:?}, top {} under {bottom}", row_min.y);
 }
 
 // [PRES-047] The HUD wears none of the client's frame textures: no node under a column has a `Skin`.
