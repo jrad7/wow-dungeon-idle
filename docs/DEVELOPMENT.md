@@ -155,6 +155,11 @@ test file goes there with a `mod` line in its `main.rs`, never straight under `t
 for the stub and once more by `check-wenilla`; 27 of them took one `just ci` to about 55 GB and GitHub's
 runner past its disk (2026-11-10). The same holds for any crate whose tests link Bevy.
 
+**GitHub CI runs once a day, not on every push** (owner, 2026-11-10): at 09:00 UTC (3 AM Central), and
+skips itself when `main` has not moved since its last green run; also on every pull request, and from
+the Actions tab's "Run workflow" button (`gh workflow run ci --ref main`) for a run now. Local `just
+check` remains the gate for each change; a nightly failure means a commit since the last green run.
+
 ## 5. Determinism checklist (run mentally before committing sim code)
 
 - Did I add a float? A HashMap? A `SystemTime`? A thread?
