@@ -25,12 +25,18 @@ use std::collections::{BTreeMap, BTreeSet};
 use bevy::prelude::*;
 use idle_content::ContentDb;
 use idle_content::id::AbilityId;
-use idle_render::{Renderer, Socket};
+use idle_render::{IconRef, Renderer, Socket};
 use idle_sim::EventKind;
 use idle_sim::state::Team;
 
+use crate::player::Dispatch;
+use crate::player::pacing::factor;
+use crate::render::ActiveRenderer;
+use crate::scene::CurrentFight;
 use crate::scene::combat::FightScene;
-use crate::ui::theme;
+use crate::session::{Content, Session};
+use crate::states::AppState;
+use crate::ui::{Portrait, PortraitSource, empty_portrait, theme};
 
 /// How long the pop takes to ease down to the icon's size, in game time.
 pub const FLASH_POP_SECS: f32 = 0.15;
@@ -213,6 +219,132 @@ impl AbilityFlash {
         self.flashes.clear();
         self.party.clear();
     }
+}
+
+/// Icons on screen at once: one per party unit, and a party is always 5 (spec 06).
+pub const FLASH_POOL: usize = 5;
+
+/// One node of the pool: it draws the `slot`-th flash in unit order, and `serial` is the flash it last
+/// showed (0 is none yet).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FlashSlot {
+    pub slot: usize,
+    pub serial: u64,
+}
+
+/// The pool's nodes, with the run (`[PRES-100]`): hidden icons, placed over the scene, that ask the
+/// renderer for nothing until a flash gives them a picture.
+pub(crate) fn spawn_flash(mut commands: Commands, mut flash: ResMut<AbilityFlash>) {
+    flash.clear();
+    for slot in 0..FLASH_POOL {
+        commands
+            .spawn((
+                DespawnOnExit(AppState::Run),
+                FlashSlot { slot, serial: 0 },
+                empty_portrait(theme::ICON_FLASH),
+                Visibility::Hidden,
+                GlobalZIndex(theme::Z_FLASH),
+                Pickable::IGNORE,
+            ))
+            .insert(Node {
+                position_type: PositionType::Absolute,
+                width: px(theme::ICON_FLASH),
+                height: px(theme::ICON_FLASH),
+                ..default()
+            });
+    }
+}
+
+/// Each flash's `Chest`, every frame. Ahead of `scene::play_scene`.
+pub(crate) fn anchor_flash(
+    fight: Res<CurrentFight>,
+    renderer: Res<ActiveRenderer>,
+    mut flash: ResMut<AbilityFlash>,
+) {
+    flash.anchor(&fight.0, renderer.0.as_ref());
+}
+
+/// What dispatch let out this frame, then the frame's game time. After `scene::play_scene`.
+pub(crate) fn take_flash(
+    time: Res<Time<Real>>,
+    session: Res<Session>,
+    dispatch: Res<Dispatch>,
+    content: Option<Res<Content>>,
+    mut flash: ResMut<AbilityFlash>,
+) {
+    if let Some(content) = content {
+        let cut = dispatch.cut_animations;
+        for event in dispatch.released() {
+            flash.on_event(&event.kind, &content.0, cut);
+        }
+    }
+    flash.advance(time.delta_secs() * factor(session.speed()) as f32);
+}
+
+/// Each node centred on its flash's body through the engine's camera, at the pop's size and the fade's
+/// strength. A node waits hidden until its picture is ready, so it never shows a dark slot or the last
+/// flash's icon. With no window there is no viewport, so every node stays hidden, as floating text does.
+#[allow(clippy::type_complexity, reason = "a system's queries")]
+pub(crate) fn draw_flash(
+    flash: Res<AbilityFlash>,
+    renderer: Res<ActiveRenderer>,
+    ui_scale: Res<UiScale>,
+    cameras: Query<(&Camera, &GlobalTransform), With<Camera3d>>,
+    mut nodes: Query<(
+        &mut FlashSlot,
+        &mut Portrait,
+        &mut Node,
+        &mut ImageNode,
+        &mut Visibility,
+    )>,
+) {
+    let camera = cameras.iter().find(|(camera, _)| camera.is_active);
+    for (mut slot, mut portrait, mut layout, mut image, mut shown) in &mut nodes {
+        let one = flash.flashes().nth(slot.slot);
+        let at = one.and_then(|one| {
+            let point = Vec3::from_array(renderer.0.scene_point(one.point?));
+            let (camera, transform) = camera?;
+            camera.world_to_viewport(transform, point).ok()
+        });
+        let (Some(one), Some(at)) = (one, at) else {
+            shown.set_if_neq(Visibility::Hidden);
+            continue;
+        };
+        if slot.serial != one.serial {
+            slot.serial = one.serial;
+            portrait.set_source(PortraitSource::Icon(IconRef(one.icon.clone())));
+        }
+        if !portrait.ready() {
+            shown.set_if_neq(Visibility::Hidden);
+            continue;
+        }
+        let scale = ui_scale.0.max(f32::EPSILON);
+        let size = theme::ICON_FLASH * one.scale();
+        // From the body's middle, so the pop grows out of it.
+        let left = px(at.x / scale - size / 2.0);
+        let top = px(at.y / scale - size / 2.0);
+        let side = px(size);
+        if layout.left != left {
+            layout.left = left;
+        }
+        if layout.top != top {
+            layout.top = top;
+        }
+        if layout.width != side {
+            layout.width = side;
+            layout.height = side;
+        }
+        let colour = image.color.with_alpha(one.alpha());
+        if image.color != colour {
+            image.color = colour;
+        }
+        shown.set_if_neq(Visibility::Inherited);
+    }
+}
+
+/// `AppState::Run` ended.
+pub(crate) fn forget_flash(mut flash: ResMut<AbilityFlash>) {
+    flash.clear();
 }
 
 #[cfg(test)]
@@ -456,5 +588,224 @@ mod tests {
         );
         flash.on_event(&used(7, STRIKE), db(), false);
         assert_eq!(only(&flash).unit, 7);
+    }
+
+    /// A whole run in the real app, watched frame by frame.
+    mod in_the_app {
+        use std::path::Path;
+        use std::time::Duration;
+
+        use bevy::time::TimeUpdateStrategy;
+        use idle_sim::Command;
+        use idle_sim::state::Speed;
+
+        use super::super::*;
+        use crate::player::Dispatch;
+        use crate::screens::Intent;
+        use crate::session::Session;
+        use crate::states::{AppState, RunState};
+        use crate::{AppConfig, build};
+
+        /// What the watch saw, over the run.
+        #[derive(Resource, Default)]
+        struct Watch {
+            /// This fight's party, and each unit's latest `CastStarted` or `AbilityUsed` let out.
+            party: BTreeSet<u32>,
+            latest: BTreeMap<u32, String>,
+            newest: u64,
+            made: u64,
+            by_enemies: u64,
+            cut_frames: u64,
+            pools: Vec<usize>,
+            problems: Vec<String>,
+        }
+
+        /// Right after the frame's flashes are taken: at most one per unit, a party unit's, showing its
+        /// latest use; none after a cut.
+        fn flashes_taken(
+            dispatch: Res<Dispatch>,
+            flash: Res<AbilityFlash>,
+            mut watch: ResMut<Watch>,
+        ) {
+            for event in dispatch.released() {
+                match &event.kind {
+                    EventKind::CombatStarted { units, .. } => {
+                        watch.latest.clear();
+                        watch.party = units
+                            .iter()
+                            .filter(|spawn| spawn.team == Team::Party)
+                            .map(|spawn| spawn.unit.0)
+                            .collect();
+                    }
+                    EventKind::CastStarted { unit, ability, .. }
+                    | EventKind::AbilityUsed { unit, ability, .. } => {
+                        if !watch.party.contains(&unit.0) {
+                            watch.by_enemies += 1;
+                        }
+                        watch.latest.insert(unit.0, ability.clone());
+                    }
+                    _ => {}
+                }
+            }
+            if dispatch.cut_animations {
+                watch.cut_frames += 1;
+                if flash.flashes().next().is_some() {
+                    watch.problems.push("a flash after a cut".to_owned());
+                }
+            }
+            let mut units = BTreeSet::new();
+            for one in flash.flashes() {
+                if !units.insert(one.unit) {
+                    watch.problems.push(format!("unit {} has two", one.unit));
+                }
+                if !watch.party.contains(&one.unit) {
+                    watch
+                        .problems
+                        .push(format!("unit {} is no party unit", one.unit));
+                }
+                let latest = watch.latest.get(&one.unit).cloned();
+                if latest.as_ref() != Some(&one.ability) {
+                    watch.problems.push(format!(
+                        "unit {} shows {} after {latest:?}",
+                        one.unit, one.ability
+                    ));
+                }
+                if one.serial > watch.newest {
+                    watch.made += 1;
+                }
+            }
+            watch.newest = flash
+                .flashes()
+                .map(|one| one.serial)
+                .max()
+                .unwrap_or(0)
+                .max(watch.newest);
+        }
+
+        fn pool_size(
+            state: Option<Res<State<AppState>>>,
+            nodes: Query<&FlashSlot>,
+            mut watch: ResMut<Watch>,
+        ) {
+            if state.is_some_and(|state| *state.get() == AppState::Run) {
+                let pool = nodes.iter().count();
+                if watch.pools.last() != Some(&pool) {
+                    watch.pools.push(pool);
+                }
+            }
+        }
+
+        fn command(text: &str) -> Command {
+            serde_json::from_str(text).expect("the command parses")
+        }
+
+        fn issue(app: &mut App, command: Command) {
+            app.world_mut().write_message(Intent::Issue(command));
+            app.update();
+            app.update();
+        }
+
+        fn until(app: &mut App, what: &str, done: impl Fn(&App) -> bool) {
+            for _ in 0..40_000 {
+                if done(app) {
+                    return;
+                }
+                app.update();
+            }
+            panic!("never: {what}");
+        }
+
+        fn app_state(app: &App) -> AppState {
+            *app.world().resource::<State<AppState>>().get()
+        }
+
+        fn run_state(app: &App) -> Option<RunState> {
+            app.world()
+                .get_resource::<State<RunState>>()
+                .map(|state| *state.get())
+        }
+
+        // [PRES-046] [PRES-100] A whole Ragefire Chasm run at 2× on the stub, watched every frame: each
+        // party unit has at most one flash, the ability of its latest `CastStarted` or `AbilityUsed` let
+        // out so far; no enemy ever has one; a cut leaves none; and the pool of nodes is the same size
+        // from the run's start to its end.
+        #[test]
+        fn a_whole_run_flashes_each_heros_latest_ability() {
+            let mut app = build(AppConfig {
+                headless: true,
+                content: Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base")),
+                seed: Some(1),
+                ..AppConfig::default()
+            });
+            app.init_resource::<Watch>()
+                .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                    50,
+                )))
+                .add_systems(Update, flashes_taken.after(take_flash).before(draw_flash))
+                .add_systems(Last, pool_size);
+            app.finish();
+            app.cleanup();
+
+            until(&mut app, "the main menu", |app| {
+                app_state(app) == AppState::MainMenu
+            });
+            app.world_mut().write_message(Intent::NewGame);
+            app.update();
+            app.update();
+            until(&mut app, "hero creation", |app| {
+                app_state(app) == AppState::HeroCreation
+            });
+            issue(
+                &mut app,
+                command(
+                    r#"{ "CreateHero": {
+                        "name": "Flasher", "race": "race:undead", "class": "class:priest",
+                        "spec": "spec:priest.holy",
+                        "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+                    } }"#,
+                ),
+            );
+            issue(&mut app, Command::SetAutoPick { enabled: true });
+            let starter = app
+                .world()
+                .resource::<Session>()
+                .pending_choice()
+                .expect("the starter trait")
+                .id;
+            issue(
+                &mut app,
+                Command::ResolveChoice {
+                    choice: starter,
+                    option: 0,
+                    payload: None,
+                },
+            );
+            until(&mut app, "the hub", |app| app_state(app) == AppState::Hub);
+            issue(&mut app, Command::SetSpeed { speed: Speed::X2 });
+            issue(
+                &mut app,
+                command(
+                    r#"{ "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] } }"#,
+                ),
+            );
+            until(&mut app, "the run's end", |app| {
+                run_state(app) == Some(RunState::Summary)
+            });
+
+            let watch = app.world().resource::<Watch>();
+            eprintln!(
+                "{} flashes made, {} enemy uses not flashed, {} cut frames, pool {:?}",
+                watch.made, watch.by_enemies, watch.cut_frames, watch.pools
+            );
+            assert!(
+                watch.problems.is_empty(),
+                "{} problems, first {:?}",
+                watch.problems.len(),
+                watch.problems.first()
+            );
+            assert_eq!(watch.pools, vec![FLASH_POOL], "the pool never changes size");
+            assert!(watch.made > 100, "{} flashes", watch.made);
+            assert!(watch.by_enemies > 0, "enemies acted");
+        }
     }
 }

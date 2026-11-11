@@ -49,6 +49,42 @@ pub fn portrait(source: PortraitSource, size: f32) -> impl Bundle {
     )
 }
 
+/// A portrait that asks for nothing until [`Portrait::set_source`] gives it a picture: a pooled node made
+/// before it has one, such as the ability flash's (`hud::flash`).
+pub fn empty_portrait(size: f32) -> impl Bundle {
+    (
+        Portrait {
+            source: PortraitSource::Icon(IconRef(String::new())),
+            asked: None,
+            shown: true,
+        },
+        Node {
+            width: px(size),
+            height: px(size),
+            flex_shrink: 0.0,
+            ..default()
+        },
+        ImageNode::solid_color(theme::SLOT),
+    )
+}
+
+impl Portrait {
+    /// Shows `source` instead: when it differs, [`drive_portraits`] asks for it again. The node keeps its
+    /// last picture until the new one is ready ([`Self::ready`] says when).
+    pub fn set_source(&mut self, source: PortraitSource) {
+        if self.source != source {
+            self.source = source;
+            self.asked = None;
+            self.shown = false;
+        }
+    }
+
+    /// Its source's picture is on the node.
+    pub const fn ready(&self) -> bool {
+        self.shown
+    }
+}
+
 /// A renderer's image: the Bevy image, and which part of it, in fractions of its size.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SeenImage {
@@ -127,6 +163,24 @@ pub(crate) fn drive_portraits(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // A new source asks again; the same one keeps what it has.
+    #[test]
+    fn set_source_asks_again_only_for_a_new_picture() {
+        let icon = |name: &str| PortraitSource::Icon(IconRef(name.to_owned()));
+        let mut portrait = Portrait {
+            source: icon("A"),
+            asked: Some(ImageHandle(3)),
+            shown: true,
+        };
+        portrait.set_source(icon("A"));
+        assert!(portrait.ready());
+        assert_eq!(portrait.asked, Some(ImageHandle(3)));
+        portrait.set_source(icon("B"));
+        assert!(!portrait.ready());
+        assert_eq!(portrait.asked, None);
+        assert_eq!(portrait.source, icon("B"));
+    }
 
     // The Warrior's crest on the client's class sheet, as the adapter gives it.
     #[test]

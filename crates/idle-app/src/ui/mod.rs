@@ -45,7 +45,9 @@ pub use floating::{FloatingText, FloatingWords, floating_text};
 pub use fonts::{ClientFont, UiFonts};
 pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};
-pub use portrait::{PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, portrait};
+pub use portrait::{
+    PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, empty_portrait, portrait,
+};
 pub use skin::{Composed, Dressed, Part, Pixels, Skin, UiSkin, compose_backdrop};
 pub use text_field::{TextField, TextValue, text_field};
 pub use toast::{ShowToast, Toast, ToastAction, ToastKind, ToastStack};

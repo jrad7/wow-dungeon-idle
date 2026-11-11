@@ -263,6 +263,7 @@ impl Plugin for GamePlugin {
             .init_resource::<CurrentFight>()
             .init_resource::<hud::Hud>()
             .init_resource::<hud::floating::Floating>()
+            .init_resource::<hud::flash::AbilityFlash>()
             .init_resource::<controls::AbandonAsked>()
             .init_resource::<DungeonPaths>()
             .init_resource::<AssetFailures>()
@@ -320,6 +321,7 @@ impl Plugin for GamePlugin {
                     ticker::spawn_ticker,
                     hud::spawn_hud,
                     hud::floating::spawn_floating,
+                    hud::flash::spawn_flash,
                     controls::spawn_controls,
                     scene::spawn_swirl,
                 ),
@@ -349,6 +351,7 @@ impl Plugin for GamePlugin {
                     player::forget_run,
                     hud::forget_hud,
                     hud::floating::forget_floating,
+                    hud::flash::forget_flash,
                     controls::forget_abandon,
                 )
                     .chain(),
@@ -394,14 +397,14 @@ impl Plugin for GamePlugin {
                     player::advance_sim.run_if(has_game()),
                     summary::note_run.run_if(has_game()),
                     (
-                        // Heads are read before the frame's events move anyone; the swirl shows the fight
+                        // Heads and chests are read before the frame's events move anyone; the swirl shows the fight
                         // scene's state as of this frame.
                         (
-                            hud::floating::anchor_floating,
+                            (hud::floating::anchor_floating, hud::flash::anchor_flash),
                             scene::play_scene,
-                            hud::floating::take_floating,
+                            (hud::floating::take_floating, hud::flash::take_flash),
                             scene::show_swirl,
-                            hud::floating::draw_floating,
+                            (hud::floating::draw_floating, hud::flash::draw_flash),
                         )
                             .chain(),
                         scene::fade_banner,
