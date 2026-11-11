@@ -110,6 +110,12 @@ pub const SKIN_TIP_FILL: Color = rgba8(0x0C, 0x0C, 0x1A, 0xFF);
 /// A client button's face, a little under full so the pointer's can brighten it.
 pub const SKIN_FACE: Color = rgb8(0xD0, 0xD0, 0xD0);
 pub const SKIN_FACE_HOVER: Color = Color::WHITE;
+/// A client picture button as the client draws it, untinted: the roll buttons (issue #12).
+pub const SKIN_PICTURE: Color = rgb8(0xFF, 0xFF, 0xFF);
+/// A client picture button that cannot be pressed: the roll buttons' up face, greyed (issue #12).
+pub const SKIN_FACE_DISABLED: Color = rgb8(0x5A, 0x5A, 0x5A);
+/// The flat roll button's edge when it is the picked answer; the client shows its down face instead.
+pub const ROLL_PICKED: Color = rgb8(0xFF, 0xD1, 0x00);
 
 // Spacing, in logical pixels: `UiScale` multiplies them all.
 pub const SPACE_XS: f32 = 2.0;
@@ -194,6 +200,13 @@ pub const LOOT_CARD_WIDTH: f32 = 184.0;
 pub const LOOT_ICON_RING: f32 = 3.0;
 /// The loot pop-up's big buttons: padding round the label, so the target is finger-sized.
 pub const LOOT_BUTTON_PAD: f32 = 14.0;
+/// A Need, Greed or Pass button's picture (issue #12): the client draws its group-loot buttons at
+/// 32, a little larger here for a thumb.
+pub const LOOT_ROLL_BUTTON: f32 = 40.0;
+/// The flat roll button's edge, which turns [`ROLL_PICKED`] on the picked answer.
+pub const LOOT_ROLL_EDGE: f32 = 2.0;
+/// The small dice or coin beside a roll on the loot results (issue #12).
+pub const LOOT_ROLL_MARK: f32 = 18.0;
 pub const TOAST_WIDTH: f32 = 240.0;
 pub const DIAGNOSTICS_WIDTH: f32 = 380.0;
 /// A one-line text field, such as hero creation's name.

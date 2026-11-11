@@ -98,6 +98,10 @@ pub enum LoadWarning {
         saved: Vec<String>,
         now: Vec<String>,
     },
+    /// The unfinished run's pending `LootRoll` offered other answers than a
+    /// loot roll has now (`saved` labels, e.g. issue #7's Roll/Pass; spec 08
+    /// §3.7 `[PROG-054]`): it is asked again for the same held item.
+    LootRollRenewed { run: RunId, saved: Vec<String> },
     /// A vendor stock the unfinished run saved, open or queued, broke the
     /// content stock rule: the `removed` items are off sale, `kept` stays.
     VendorStockTrimmed {
@@ -561,9 +565,11 @@ pub(crate) fn pending_event(content: &ContentDb, state: &mut GameState) -> Optio
 /// An unfinished run's pending `LootRoll` is about the first held item. When
 /// reconcile took that item out (content lost its def), the stale choice is
 /// dropped and the caller asks for the next held item, or goes on
-/// (`run::rolls::ask_again`); the item's quarantine is the warning. `true`
-/// when it did.
-pub(crate) fn pending_roll(state: &mut GameState) -> bool {
+/// (`run::rolls::ask_again`); the item's quarantine is the warning. A choice
+/// still about that item whose answers are not Need, Greed, Pass (a save
+/// from before issue #12) is dropped too, with [`LoadWarning::LootRollRenewed`],
+/// and the same item is asked again. `true` when it dropped the choice.
+pub(crate) fn pending_roll(state: &mut GameState, warnings: &mut Vec<LoadWarning>) -> bool {
     let Some(run) = state.run.as_ref() else {
         return false;
     };
@@ -573,6 +579,7 @@ pub(crate) fn pending_roll(state: &mut GameState) -> bool {
     let Some(Choice {
         kind: ChoiceKind::LootRoll,
         context,
+        options,
         ..
     }) = state.pending_choice.as_ref()
     else {
@@ -584,7 +591,15 @@ pub(crate) fn pending_roll(state: &mut GameState) -> bool {
         _ => None,
     };
     if about.is_some() && about == held {
-        return false;
+        let saved: Vec<String> = options.iter().map(|o| o.label.clone()).collect();
+        if saved
+            .iter()
+            .map(String::as_str)
+            .eq(crate::run::rolls::OPTION_LABELS)
+        {
+            return false;
+        }
+        warnings.push(LoadWarning::LootRollRenewed { run: run.id, saved });
     }
     state.pending_choice = None;
     true

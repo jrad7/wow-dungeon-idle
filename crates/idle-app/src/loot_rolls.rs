@@ -1,12 +1,12 @@
 //! The boss loot pop-up (issue #7, spec 10 §3.7 "Boss loot", `[PRES-113]`): with auto-pick off, a
 //! boss's held drops (`RunView.loot_rolls`, spec 08 §3.7) are shown together, a card each, and the
-//! player picks Roll or Pass per item, then confirms once.
+//! player picks Need, Greed or Pass per item (issue #12), then confirms once.
 //!
 //! The sim asks one `LootRoll` per item, in drop order. [`LootPicks`] keeps the player's answers by
 //! item, so once the batch is confirmed [`answer_loot_rolls`] answers each `LootRoll` the sim asks in
 //! turn with a `ResolveChoice`, and the pop-up is not shown again for the batch's later items. Who may
-//! roll, what Roll can do and who wins are all the sim's (`[ARCH-040]`): Roll is offered only where the
-//! sim enabled it.
+//! roll, what randoms pick and who wins are all the sim's (`[ARCH-040]`): Need and Greed are offered
+//! only where the sim enabled them.
 //!
 //! [`model`] is plain data with no Bevy, as `hud/model.rs` is; [`spawn_popup`] builds it from the
 //! toolkit's widgets.
@@ -28,7 +28,7 @@ use idle_content::common::ChoiceKind;
 use idle_content::progression::Quality;
 use idle_content::run::{BossNode, Node as DungeonNode};
 use idle_render::IconRef;
-use idle_sim::events::{LootRollEntry, PartyMemberView};
+use idle_sim::events::{LootRollChoice, LootRollEntry, PartyMemberView};
 use idle_sim::snapshot::{LootRollView, RollerView, RunView};
 use idle_sim::state::{ChoiceId, HeroId, ItemInstanceId};
 use idle_sim::{Choice, ChoiceContext, Command, EventKind};
@@ -41,8 +41,8 @@ use crate::session::{Content, Session};
 use crate::states::RunState;
 use crate::tooltips::{HeroNames, item_icon, item_tooltip, worn_tooltip};
 use crate::ui::{
-    Disabled, PortraitSource, TipCompare, TipIcon, TipLine, TipPanel, Tooltip, UiButton, UiEvent,
-    UiFonts, button, portrait, theme,
+    Disabled, PortraitSource, RollFace, Skin, TipCompare, TipIcon, TipLine, TipPanel, Tooltip,
+    UiButton, UiEvent, UiFonts, button, portrait, roll_button, theme,
 };
 
 /// One held item's card.
@@ -58,9 +58,9 @@ pub struct LootCard {
     pub upgrades: Vec<String>,
     /// Who may roll, guild heroes first, then randoms.
     pub rollers: Vec<RollerLine>,
-    /// The sim enabled Roll: some guild hero may roll on it.
+    /// The sim enabled Need and Greed: some guild hero may roll on it.
     pub can_roll: bool,
-    /// The item's tooltip (`item_tooltip`), on its icon, name and toggle (issue #11).
+    /// The item's tooltip (`item_tooltip`), on its icon, name and Need/Greed/Pass buttons (issue #11).
     pub tip: Vec<TipLine>,
     /// Beside it, a "Currently equipped" panel per guild roller and slot the item would fill or
     /// empty, guild rollers in the card's order (`RollerView.worn`, `[PRES-115]`, D1).
@@ -175,11 +175,11 @@ fn boss_name(content: &ContentDb, run: &RunView) -> Option<String> {
     })
 }
 
-/// The player's Roll or Pass per held item, and whether the batch is confirmed. Once it is, each
-/// `LootRoll` of the batch is answered from it, once per choice.
+/// The player's Need, Greed or Pass per held item, and whether the batch is confirmed. Once it is,
+/// each `LootRoll` of the batch is answered from it, once per choice.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct LootPicks {
-    picks: Vec<(ItemInstanceId, bool)>,
+    picks: Vec<(ItemInstanceId, LootRollChoice)>,
     /// Each card's item tooltip, kept for the results' icons (D3 of issue #11).
     tips: Vec<(ItemInstanceId, Vec<TipLine>)>,
     confirmed: bool,
@@ -187,10 +187,21 @@ pub struct LootPicks {
 }
 
 impl LootPicks {
-    /// A new batch: Roll on everything a guild hero may roll on.
+    /// A new batch: Need on everything a guild hero may roll on, else Pass (D2 of issue #12).
     pub fn start(popup: &LootPopup) -> Self {
         Self {
-            picks: popup.cards.iter().map(|c| (c.item, c.can_roll)).collect(),
+            picks: popup
+                .cards
+                .iter()
+                .map(|c| {
+                    let pick = if c.can_roll {
+                        LootRollChoice::Need
+                    } else {
+                        LootRollChoice::Pass
+                    };
+                    (c.item, pick)
+                })
+                .collect(),
             tips: popup
                 .cards
                 .iter()
@@ -209,23 +220,23 @@ impl LootPicks {
             .map(|(_, tip)| tip.as_slice())
     }
 
-    /// Roll on `item`, as picked so far.
-    pub fn roll(&self, item: ItemInstanceId) -> Option<bool> {
-        self.picks.iter().find(|(i, _)| *i == item).map(|(_, r)| *r)
+    /// The answer picked for `item` so far, if it is in this batch.
+    pub fn choice(&self, item: ItemInstanceId) -> Option<LootRollChoice> {
+        self.picks.iter().find(|(i, _)| *i == item).map(|(_, c)| *c)
     }
 
-    /// Flips `item` between Roll and Pass.
-    pub fn toggle(&mut self, item: ItemInstanceId) {
-        if let Some((_, roll)) = self.picks.iter_mut().find(|(i, _)| *i == item) {
-            *roll = !*roll;
+    /// Picks `choice` for `item`.
+    pub fn pick(&mut self, item: ItemInstanceId, choice: LootRollChoice) {
+        if let Some((_, picked)) = self.picks.iter_mut().find(|(i, _)| *i == item) {
+            *picked = choice;
         }
     }
 
     /// The player confirmed: Pass on everything with `pass_all`.
     pub fn confirm(&mut self, pass_all: bool) {
         if pass_all {
-            for (_, roll) in &mut self.picks {
-                *roll = false;
+            for (_, picked) in &mut self.picks {
+                *picked = LootRollChoice::Pass;
             }
         }
         self.confirmed = true;
@@ -241,7 +252,8 @@ impl LootPicks {
     }
 
     /// The option to answer `choice` with: a `LootRoll` about an item of this confirmed batch, not
-    /// answered yet. Roll (0) where picked and the sim enabled it, else Pass (1).
+    /// answered yet. The picked answer's option (Need 0, Greed 1, Pass 2) where the sim enabled it,
+    /// else Pass.
     pub fn answer(&self, choice: &Choice) -> Option<u8> {
         if choice.kind != ChoiceKind::LootRoll || !self.confirmed || self.sent == Some(choice.id) {
             return None;
@@ -249,16 +261,32 @@ impl LootPicks {
         let Some(ChoiceContext::LootRoll { item_instance, .. }) = &choice.context else {
             return None;
         };
-        let roll = self.roll(*item_instance)?;
-        let enabled = choice.options.first().is_some_and(|o| o.enabled);
-        Some(if roll && enabled { 0 } else { 1 })
+        let option = self.choice(*item_instance)?.option();
+        let enabled = choice
+            .options
+            .get(usize::from(option))
+            .is_some_and(|o| o.enabled);
+        Some(if enabled {
+            option
+        } else {
+            LootRollChoice::Pass.option()
+        })
     }
 
     /// Whether `choice` is one this confirmed batch answers, so the pop-up stays closed for it.
     fn covers(&self, choice: &Choice) -> bool {
         self.confirmed
             && matches!(&choice.context, Some(ChoiceContext::LootRoll { item_instance, .. })
-                if self.roll(*item_instance).is_some())
+                if self.choice(*item_instance).is_some())
+    }
+}
+
+/// The button face of an answer.
+pub const fn face_of(choice: LootRollChoice) -> RollFace {
+    match choice {
+        LootRollChoice::Need => RollFace::Need,
+        LootRollChoice::Greed => RollFace::Greed,
+        LootRollChoice::Pass => RollFace::Pass,
     }
 }
 
@@ -266,9 +294,12 @@ impl LootPicks {
 #[derive(Component, Debug)]
 pub struct LootPopupRoot;
 
-/// A card's Roll/Pass toggle.
+/// One of a card's Need, Greed and Pass buttons.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-pub struct LootToggle(pub ItemInstanceId);
+pub struct LootPick {
+    pub item: ItemInstanceId,
+    pub choice: LootRollChoice,
+}
 
 /// "Roll!" (as picked) or "Pass all".
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -370,7 +401,7 @@ pub fn spawn_popup(
         ChildOf(dialog),
         theme::text(
             fonts,
-            "Roll or pass on each item, then Roll!",
+            "Need, greed or pass on each item, then Roll!",
             theme::FONT_BODY,
             theme::TEXT_DIM,
         ),
@@ -394,7 +425,7 @@ pub fn spawn_popup(
             row,
             fonts,
             card,
-            picks.roll(card.item).unwrap_or(false),
+            picks.choice(card.item).unwrap_or(LootRollChoice::Pass),
         );
     }
     let buttons = commands
@@ -426,7 +457,13 @@ pub fn spawn_popup(
     (root, Some(roll))
 }
 
-fn spawn_card(commands: &mut Commands, row: Entity, fonts: &UiFonts, card: &LootCard, roll: bool) {
+fn spawn_card(
+    commands: &mut Commands,
+    row: Entity,
+    fonts: &UiFonts,
+    card: &LootCard,
+    picked: LootRollChoice,
+) {
     let colour = card.quality.map_or(theme::TEXT, theme::quality_colour);
     let node = commands
         .spawn((
@@ -465,7 +502,7 @@ fn spawn_card(commands: &mut Commands, row: Entity, fonts: &UiFonts, card: &Loot
             theme::text(fonts, card.name.clone(), theme::FONT_HEADING, colour),
         ))
         .id();
-    // D2 of issue #11: the icon, the name and the toggle (for keyboard focus) show the tooltip.
+    // D2 of issue #11: the icon, the name and the buttons (for keyboard focus) show the tooltip.
     for anchor in [ring, name] {
         add_card_tooltip(commands, anchor, card);
     }
@@ -510,24 +547,42 @@ fn spawn_card(commands: &mut Commands, row: Entity, fonts: &UiFonts, card: &Loot
             theme::text(fonts, r.name.clone(), theme::FONT_SMALL, tone),
         ));
     }
-    let toggle = commands
+    // `[PRES-113]` Need · Greed · Pass, the picked one selected; Need and Greed only where the sim
+    // enabled them.
+    let choices = commands
         .spawn((
             ChildOf(node),
-            button(fonts, toggle_label(card.can_roll, roll)),
-            LootToggle(card.item),
+            Node {
+                column_gap: px(theme::SPACE_M),
+                justify_content: JustifyContent::Center,
+                ..default()
+            },
         ))
         .id();
-    commands
-        .entity(toggle)
-        .entry::<Node>()
-        .and_modify(|mut node| node.padding = UiRect::all(px(theme::LOOT_BUTTON_PAD)));
-    add_card_tooltip(commands, toggle, card);
-    if card.can_roll {
-        if roll {
-            commands.entity(toggle).insert(UiButton::picked());
+    for choice in [
+        LootRollChoice::Need,
+        LootRollChoice::Greed,
+        LootRollChoice::Pass,
+    ] {
+        let pick = commands
+            .spawn((
+                ChildOf(choices),
+                roll_button(fonts, face_of(choice)),
+                LootPick {
+                    item: card.item,
+                    choice,
+                },
+            ))
+            .id();
+        add_card_tooltip(commands, pick, card);
+        if !card.can_roll && choice != LootRollChoice::Pass {
+            commands.entity(pick).insert(Disabled);
+        } else if choice == picked {
+            // The bundle holds a `UiButton` already: a second in its tuple would panic.
+            commands.entity(pick).insert(UiButton::picked());
         }
-    } else {
-        commands.entity(toggle).insert(Disabled);
+    }
+    if !card.can_roll {
         commands.spawn((
             ChildOf(node),
             theme::text(fonts, NO_HERO_CAN_USE, theme::FONT_SMALL, theme::TEXT_DIM),
@@ -545,19 +600,13 @@ fn add_card_tooltip(commands: &mut Commands, anchor: Entity, card: &LootCard) {
     }
 }
 
-/// A toggle's face: what pressing Roll! will do with the item.
-pub fn toggle_label(can_roll: bool, roll: bool) -> &'static str {
-    if can_roll && roll { "Roll" } else { "Pass" }
-}
-
-/// A toggle flips its item; "Roll!" or "Pass all" confirms the batch, which closes nothing by itself:
-/// the answers do, as the sim takes them.
+/// A Need, Greed or Pass button picks its answer for the item and marks it on the card; "Roll!" or
+/// "Pass all" confirms the batch, which closes nothing by itself: the answers do, as the sim takes
+/// them. A disabled button sends no press.
 pub(crate) fn read_loot_buttons(
     mut events: MessageReader<UiEvent>,
-    toggles: Query<(&LootToggle, &Children)>,
     confirms: Query<&LootConfirm>,
-    mut buttons: Query<&mut UiButton>,
-    mut labels: Query<&mut Text>,
+    mut buttons: Query<(Entity, &LootPick, &mut UiButton)>,
     mut picks: ResMut<LootPicks>,
     mut popups: Query<&mut Visibility, With<LootPopupRoot>>,
 ) {
@@ -565,15 +614,15 @@ pub(crate) fn read_loot_buttons(
         let UiEvent::Pressed(entity) = event else {
             continue;
         };
-        if let Ok((toggle, children)) = toggles.get(*entity) {
-            picks.toggle(toggle.0);
-            let roll = picks.roll(toggle.0).unwrap_or(false);
-            if let Ok(mut b) = buttons.get_mut(*entity) {
-                b.selected = roll;
-            }
-            for child in children {
-                if let Ok(mut text) = labels.get_mut(*child) {
-                    text.0 = toggle_label(true, roll).to_owned();
+        if let Ok((_, pressed, _)) = buttons.get(*entity) {
+            let pressed = *pressed;
+            picks.pick(pressed.item, pressed.choice);
+            for (_, pick, mut button) in &mut buttons {
+                if pick.item == pressed.item {
+                    let selected = pick.choice == pressed.choice;
+                    if button.selected != selected {
+                        button.selected = selected;
+                    }
                 }
             }
         } else if let Ok(confirm) = confirms.get(*entity) {
@@ -657,11 +706,14 @@ impl Rolled {
     }
 }
 
-/// One roll on the results, highest first.
+/// One roller on the results: the rolls highest first, then the Greeds a Need left unrolled.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ResultRoll {
     pub name: String,
-    pub roll: u8,
+    /// Need or Greed.
+    pub choice: LootRollChoice,
+    /// `None`: a Greed beaten by a Need, which drew no number (`[PROG-057]`).
+    pub roll: Option<u8>,
     pub is_guild: bool,
     pub winner: bool,
 }
@@ -682,8 +734,9 @@ pub struct ResultItem {
     pub tip: Vec<TipLine>,
 }
 
-/// The results for a batch's `LootRolled` events, in the order they came (`[PRES-114]`): the rolls high
-/// to low (a tie in slot order, as the sim breaks it), the winner marked, and what became of the item.
+/// The results for a batch's `LootRolled` events, in the order they came (`[PRES-114]`): each roller
+/// marked Need or Greed, the rolls high to low (a tie in slot order, as the sim breaks it) and then the
+/// Greeds a Need left unrolled, the winner marked, and what became of the item.
 /// Names come from the run's party by slot.
 pub fn results_model(
     content: &ContentDb,
@@ -707,12 +760,14 @@ pub fn results_model(
                 .iter()
                 .map(|e| ResultRoll {
                     name: name_of(e.slot),
+                    choice: e.choice,
                     roll: e.roll,
                     is_guild: e.hero.is_some(),
                     winner: Some(e.slot) == r.winner,
                 })
                 .collect();
-            // Stable: equal rolls keep slot order, so the winner of a tie stays first.
+            // Stable: equal rolls keep slot order, so the winner of a tie stays first; `None` (a
+            // Greed beaten by a Need) sorts after every number.
             rolls.sort_by_key(|x| std::cmp::Reverse(x.roll));
             let won = rolls.iter().find(|x| x.winner);
             let outcome = match won {
@@ -833,7 +888,7 @@ pub(crate) fn collect_results(
     for event in dispatch.released() {
         if let Some(rolled) = Rolled::of(&event.kind)
             && picks.confirmed()
-            && picks.roll(rolled.item_instance).is_some()
+            && picks.choice(rolled.item_instance).is_some()
             && !results
                 .rolled
                 .iter()
@@ -1042,14 +1097,7 @@ fn spawn_result(
             ChildOf(line),
             theme::text(fonts, roll.name.clone(), theme::FONT_BODY, tone),
         ));
-        commands.spawn((
-            ChildOf(line),
-            RollTicker {
-                start,
-                target: roll.roll,
-            },
-            theme::text(fonts, "...", theme::FONT_BODY, theme::TEXT),
-        ));
+        spawn_roll_mark(commands, line, fonts, roll, start);
     }
     let outcome = if item.guild_win {
         theme::TEXT_TITLE
@@ -1062,6 +1110,62 @@ fn spawn_result(
         Visibility::Hidden,
         theme::text(fonts, item.outcome.clone(), theme::FONT_BODY, outcome),
     ));
+}
+
+/// A result row's right side (`[PRES-114]`): the answer's small client face (the dice or the coin;
+/// nothing drawn on the stub), its word, and the number ticking up, or "-" for a Greed a Need left
+/// unrolled.
+fn spawn_roll_mark(
+    commands: &mut Commands,
+    line: Entity,
+    fonts: &UiFonts,
+    roll: &ResultRoll,
+    start: f32,
+) {
+    let mark = commands
+        .spawn((
+            ChildOf(line),
+            Node {
+                align_items: AlignItems::Center,
+                column_gap: px(theme::SPACE_XS),
+                ..default()
+            },
+        ))
+        .id();
+    commands.spawn((
+        ChildOf(mark),
+        Skin::Roll(face_of(roll.choice)),
+        Node {
+            width: px(theme::LOOT_ROLL_MARK),
+            height: px(theme::LOOT_ROLL_MARK),
+            ..default()
+        },
+        BackgroundColor(theme::TRANSPARENT),
+    ));
+    commands.spawn((
+        ChildOf(mark),
+        theme::text(
+            fonts,
+            roll.choice.label(),
+            theme::FONT_SMALL,
+            theme::TEXT_DIM,
+        ),
+    ));
+    match roll.roll {
+        Some(target) => {
+            commands.spawn((
+                ChildOf(mark),
+                RollTicker { start, target },
+                theme::text(fonts, "...", theme::FONT_BODY, theme::TEXT),
+            ));
+        }
+        None => {
+            commands.spawn((
+                ChildOf(mark),
+                theme::text(fonts, "-", theme::FONT_BODY, theme::TEXT_DIM),
+            ));
+        }
+    }
 }
 
 /// Runs the results' clock and shows what it has reached: the rolls ticking up, the winner's pop, the
@@ -1255,8 +1359,9 @@ mod tests {
         );
     }
 
-    // [PRES-113] Confirmed picks answer each `LootRoll` of the batch once: Roll where picked and enabled,
-    // else Pass; Pass all passes on everything; nothing is answered before the confirm.
+    // [PRES-113] Picks start Need where the sim enabled it, else Pass. Confirmed picks answer each
+    // `LootRoll` of the batch once: Need 0, Greed 1, Pass 2, and Pass for a Need or Greed the sim did
+    // not enable; Pass all passes on everything; nothing is answered before the confirm.
     #[test]
     fn picks_answer_each_loot_roll_once() {
         let card = |item, can_roll| LootCard {
@@ -1280,7 +1385,12 @@ mod tests {
             kind: ChoiceKind::LootRoll,
             options: vec![
                 ChoiceOption {
-                    label: "Roll".into(),
+                    label: "Need".into(),
+                    enabled,
+                    facts: OptionFacts::default(),
+                },
+                ChoiceOption {
+                    label: "Greed".into(),
                     enabled,
                     facts: OptionFacts::default(),
                 },
@@ -1297,16 +1407,27 @@ mod tests {
         };
         let mut picks = LootPicks::start(&popup);
         assert_eq!(picks.answer(&roll(5, 1, true)), None, "not confirmed");
-        picks.toggle(ItemInstanceId(2));
+        assert_eq!(picks.choice(ItemInstanceId(1)), Some(LootRollChoice::Need));
+        assert_eq!(picks.choice(ItemInstanceId(3)), Some(LootRollChoice::Pass));
+        picks.pick(ItemInstanceId(2), LootRollChoice::Greed);
         picks.confirm(false);
         assert_eq!(picks.answer(&roll(5, 1, true)), Some(0));
-        assert_eq!(picks.answer(&roll(6, 2, true)), Some(1), "toggled to Pass");
-        assert_eq!(picks.answer(&roll(7, 3, false)), Some(1));
+        assert_eq!(picks.answer(&roll(6, 2, true)), Some(1), "picked Greed");
+        assert_eq!(picks.answer(&roll(7, 3, false)), Some(2));
+        let mut pass = LootPicks::start(&popup);
+        pass.pick(ItemInstanceId(1), LootRollChoice::Pass);
+        pass.confirm(false);
+        assert_eq!(pass.answer(&roll(5, 1, true)), Some(2), "picked Pass");
+        // A Need or Greed the sim did not enable is never sent.
+        let mut stale = LootPicks::start(&popup);
+        stale.pick(ItemInstanceId(3), LootRollChoice::Greed);
+        stale.confirm(false);
+        assert_eq!(stale.answer(&roll(7, 3, false)), Some(2));
         assert_eq!(picks.answer(&roll(8, 9, true)), None, "another batch's");
         picks.sent = Some(ChoiceId(5));
         assert_eq!(picks.answer(&roll(5, 1, true)), None, "answered once");
         let mut all = LootPicks::start(&popup);
         all.confirm(true);
-        assert_eq!(all.answer(&roll(5, 1, true)), Some(1));
+        assert_eq!(all.answer(&roll(5, 1, true)), Some(2));
     }
 }

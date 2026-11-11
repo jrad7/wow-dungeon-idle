@@ -10,9 +10,9 @@ use idle_render::IconRef;
 use super::fonts::UiFonts;
 use super::theme;
 use super::{
-    BarKind, CardSpec, Disabled, ModalSpec, PortraitSource, ShowToast, TipCompare, TipIcon,
-    TipLine, TipPanel, TipTone, Tooltip, bar, button, card, card_footer, grid, icon_button, list,
-    list_row, modal, panel, panel_body, portrait, tabs, wrap_row,
+    BarKind, CardSpec, Disabled, ModalSpec, PortraitSource, RollFace, ShowToast, TipCompare,
+    TipIcon, TipLine, TipPanel, TipTone, Tooltip, UiButton, bar, button, card, card_footer, grid,
+    icon_button, list, list_row, modal, panel, panel_body, portrait, roll_button, tabs, wrap_row,
 };
 
 const CLASSES: [&str; 9] = [
@@ -128,6 +128,13 @@ fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWr
                                     ]),
                                 ));
                                 row.spawn(icon_button(IconRef("Spell_Fire_FlameBolt".to_owned())));
+                            });
+                            // The loot pop-up's answers (issue #12): Need picked, Greed greyed.
+                            body.spawn(wrap_row()).with_children(|row| {
+                                row.spawn(roll_button(fonts, RollFace::Need))
+                                    .insert(UiButton::picked());
+                                row.spawn((roll_button(fonts, RollFace::Greed), Disabled));
+                                row.spawn(roll_button(fonts, RollFace::Pass));
                             });
                             for (kind, fraction, label) in [
                                 (BarKind::Health, 0.8, "HP 800 / 1000"),

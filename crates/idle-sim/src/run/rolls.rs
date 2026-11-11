@@ -1,18 +1,19 @@
 //! Boss loot rolls: spec 08 §3.7 "Boss loot rolls", spec 06 §3.5 step 2b
-//! (issue #7). Tags: PROG-053, PROG-054, PROG-055, PROG-056.
+//! (issues #7, #12). Tags: PROG-053, PROG-054, PROG-055, PROG-056, PROG-057.
 //!
 //! After a boss reward phase, [`hold`] takes the equipment some party
 //! member can wear out of the loot bag into `Run.loot_rolls`; [`ask_next`]
-//! asks one `LootRoll` (Roll or Pass) per held item, in drop order;
-//! [`resolve`] rolls it on the `loot_roll` stream and places the item, then
-//! asks the next or goes on to the offer step.
+//! asks one `LootRoll` (Need, Greed or Pass) per held item, in drop order;
+//! [`resolve`] rolls it on the `loot_roll` stream, Need before Greed, and
+//! places the item, then asks the next or goes on to the offer step.
 
 use idle_content::ContentDb;
 use idle_content::common::ChoiceKind;
 use idle_content::progression::ItemDef;
 
 use crate::Ctx;
-use crate::events::{EventKind, LootRollEntry};
+use crate::events::{EventKind, LootRollChoice, LootRollEntry};
+use crate::loot::equip::upgrade_delta;
 use crate::loot::gear::{check_equip, home_slot};
 use crate::policy;
 use crate::rng::Stream;
@@ -36,7 +37,8 @@ pub(crate) fn eligible(content: &ContentDb, party: &[PartyMember], item: &ItemDe
         .collect()
 }
 
-/// Whether some guild hero in `party` may roll on `item`: Roll is enabled.
+/// Whether some guild hero in `party` may roll on `item`: Need and Greed
+/// are enabled.
 pub(crate) fn guild_can_roll(content: &ContentDb, party: &[PartyMember], item: &ItemDef) -> bool {
     eligible(content, party, item)
         .iter()
@@ -64,9 +66,26 @@ pub(crate) fn hold(ctx: &mut Ctx<'_>, from: usize) {
     }
 }
 
+/// The `LootRoll`'s option labels, in option order (`[PROG-054]`).
+pub(crate) const OPTION_LABELS: [&str; 3] = ["Need", "Greed", "Pass"];
+
+/// What a random party member answers on `item` (`[PROG-057]`): Need when
+/// the item is an upgrade for its own gear (`upgrade_delta`), else Greed.
+pub(crate) fn random_choice(
+    content: &ContentDb,
+    member: &PartyMember,
+    item: &ItemDef,
+) -> LootRollChoice {
+    if upgrade_delta(content, &member.hero, item).is_some() {
+        LootRollChoice::Need
+    } else {
+        LootRollChoice::Greed
+    }
+}
+
 /// Asks the `LootRoll` for the first held item; `true` if a choice is now
-/// pending. Option 0 is Roll (`take`, enabled only if a guild hero may
-/// roll), option 1 Pass (`decline`). A held item content no longer has
+/// pending. Options 0 Need and 1 Greed (`take`, enabled only if a guild
+/// hero may roll), option 2 Pass (`decline`). A held item content no longer has
 /// (a load's reconcile already quarantined it into the bag) is skipped.
 pub(crate) fn ask_next(ctx: &mut Ctx<'_>) -> bool {
     let content = ctx.content;
@@ -90,35 +109,40 @@ pub(crate) fn ask_next(ctx: &mut Ctx<'_>) -> bool {
         item_instance: item.id,
         item: item.def.clone(),
     };
-    let options = vec![
+    let options = [
+        LootRollChoice::Need,
+        LootRollChoice::Greed,
+        LootRollChoice::Pass,
+    ]
+    .into_iter()
+    .map(|c| {
+        let pass = c == LootRollChoice::Pass;
         ChoiceOption {
-            label: "Roll".to_owned(),
-            enabled: roll,
+            label: c.label().to_owned(),
+            enabled: pass || roll,
             facts: OptionFacts {
-                action: OptionAction::Take,
+                action: if pass {
+                    OptionAction::Decline
+                } else {
+                    OptionAction::Take
+                },
                 ..OptionFacts::default()
             },
-        },
-        ChoiceOption {
-            label: "Pass".to_owned(),
-            enabled: true,
-            facts: OptionFacts {
-                action: OptionAction::Decline,
-                ..OptionFacts::default()
-            },
-        },
-    ];
+        }
+    })
+    .collect();
     policy::request(ctx, ChoiceKind::LootRoll, options, Some(context));
     true
 }
 
 /// Applies a `LootRoll` answer to the first held item (`[PROG-054]`,
-/// `[PROG-055]`): every eligible random rolls, and every eligible guild
-/// hero too when `roll`; each draws `1..=100` on the `loot_roll` stream in
-/// slot order; the highest wins, a tie the earlier slot. A guild win or an
-/// item no one rolled on goes into the bag; a random's win leaves the run.
-/// `LootRolled`, then [`next`].
-pub(crate) fn resolve(ctx: &mut Ctx<'_>, roll: bool) {
+/// `[PROG-055]`, `[PROG-057]`): every eligible random Needs or Greeds by
+/// [`random_choice`], every eligible guild hero gives `guild` (none on a
+/// Pass). If anyone Needs, only the Need rollers draw `1..=100` on the
+/// `loot_roll` stream, in slot order; else the Greed rollers do. The highest
+/// wins, a tie the earlier slot. A guild win or an item no one rolled on goes
+/// into the bag; a random's win leaves the run. `LootRolled`, then [`next`].
+pub(crate) fn resolve(ctx: &mut Ctx<'_>, guild: LootRollChoice) {
     let content = ctx.content;
     let now = ctx.state.tick;
     let state = &mut *ctx.state;
@@ -130,8 +154,8 @@ pub(crate) fn resolve(ctx: &mut Ctx<'_>, roll: bool) {
         return;
     }
     let item = run.loot_rolls.remove(0);
-    let slots = content
-        .by_id(&item.def)
+    let def = content.by_id(&item.def);
+    let slots = def
         .map(|def| eligible(content, &run.party, def))
         .unwrap_or_default();
     let mut rolls = Vec::new();
@@ -139,15 +163,28 @@ pub(crate) fn resolve(ctx: &mut Ctx<'_>, roll: bool) {
         let Some(m) = run.party.get(usize::from(slot)) else {
             continue;
         };
-        if m.is_guild && !roll {
+        let choice = match (m.is_guild, def) {
+            (true, _) => guild,
+            (false, Some(def)) => random_choice(content, m, def),
+            (false, None) => continue,
+        };
+        if choice == LootRollChoice::Pass {
             continue;
         }
-        let n = state.rng.range(Stream::LootRoll, "loot_roll", 1u8..=100);
         rolls.push(LootRollEntry {
             slot,
             hero: m.guild_hero(),
-            roll: n,
+            choice,
+            roll: None,
         });
+    }
+    let group = if rolls.iter().any(|r| r.choice == LootRollChoice::Need) {
+        LootRollChoice::Need
+    } else {
+        LootRollChoice::Greed
+    };
+    for r in rolls.iter_mut().filter(|r| r.choice == group) {
+        r.roll = Some(state.rng.range(Stream::LootRoll, "loot_roll", 1u8..=100));
     }
     let winner = winner(&rolls);
     let to_bag = winner.is_none_or(|w| w.hero.is_some());
@@ -158,7 +195,7 @@ pub(crate) fn resolve(ctx: &mut Ctx<'_>, roll: bool) {
             item_instance: item.id,
             item: item.def.as_str().to_owned(),
             rolls,
-            passed: !roll,
+            guild,
             winner,
             to_bag,
         },
@@ -170,15 +207,19 @@ pub(crate) fn resolve(ctx: &mut Ctx<'_>, roll: bool) {
 }
 
 /// The highest roll; on a tie the earliest in `rolls`, which is slot order
-/// (`[PROG-054]`). `None` when no one rolled.
+/// (`[PROG-054]`). Entries with no roll (a Greed beaten by a Need,
+/// `[PROG-057]`) never win. `None` when no one rolled.
 pub(crate) fn winner(rolls: &[LootRollEntry]) -> Option<&LootRollEntry> {
-    let mut best: Option<&LootRollEntry> = None;
+    let mut best: Option<(&LootRollEntry, u8)> = None;
     for r in rolls {
-        if best.is_none_or(|w| r.roll > w.roll) {
-            best = Some(r);
+        let Some(n) = r.roll else {
+            continue;
+        };
+        if best.is_none_or(|(_, b)| n > b) {
+            best = Some((r, n));
         }
     }
-    best
+    best.map(|(r, _)| r)
 }
 
 /// A load dropped a stale `LootRoll` (`save::reconcile::pending_roll`):

@@ -3,7 +3,7 @@
 //!
 //! Tags: PRES-060, PRES-061, PRES-091.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
@@ -14,8 +14,8 @@ use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
-    BarFill, Dressed, Panel, Part, Skin, TabButton, Tabs, Tooltip, TooltipPanel, UiButton, UiSkin,
-    theme,
+    BarFill, Disabled, Dressed, Panel, Part, RollButton, RollFace, RollHighlight, RollPicture,
+    Skin, TabButton, Tabs, Tooltip, TooltipPanel, UiButton, UiSkin, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -77,14 +77,23 @@ fn stand_in(part: Part) -> Image {
 
 /// A skin whose files are all the stand-ins.
 fn skin(app: &mut App) -> UiSkin {
+    skin_and_handles(app).0
+}
+
+/// The same, and which image each part's file got.
+fn skin_and_handles(app: &mut App) -> (UiSkin, BTreeMap<Part, Handle<Image>>) {
     let mut images = app.world_mut().resource_mut::<Assets<Image>>();
-    UiSkin::load(|file| {
+    let mut handles = BTreeMap::new();
+    let skin = UiSkin::load(|file| {
         let part = Part::ALL
             .into_iter()
             .find(|part| part.file() == file)
             .expect("a part's file");
-        Some(images.add(stand_in(part)))
-    })
+        let handle = images.add(stand_in(part));
+        handles.insert(part, handle.clone());
+        Some(handle)
+    });
+    (skin, handles)
 }
 
 /// Every node's place and size, in entity order.
@@ -134,7 +143,15 @@ fn the_clients_frames_dress_every_frame_and_move_nothing() {
         until_settled(&mut app);
 
         assert_eq!(app.world().resource::<UiSkin>().ready(), Part::ALL.to_vec());
-        for kind in [Skin::Dialog, Skin::Tooltip, Skin::Button, Skin::StatusBar] {
+        for kind in [
+            Skin::Dialog,
+            Skin::Tooltip,
+            Skin::Button,
+            Skin::StatusBar,
+            Skin::Roll(RollFace::Need),
+            Skin::Roll(RollFace::Greed),
+            Skin::Roll(RollFace::Pass),
+        ] {
             let frames = worn(&mut app, kind);
             assert!(!frames.is_empty(), "the gallery shows a {kind:?}");
             for frame in frames {
@@ -303,6 +320,121 @@ fn a_hovered_tooltip_is_opaque_on_the_client() {
         !worn(&mut app, Skin::Tooltip).is_empty(),
         "cards still Tooltip"
     );
+}
+
+/// Each roll button in the gallery: its face, whether it is picked and disabled, its picture's entity,
+/// and its caption.
+fn roll_buttons(app: &mut App) -> Vec<(RollFace, bool, bool, Entity, String)> {
+    let world = app.world_mut();
+    let found: Vec<(RollFace, bool, bool, Vec<Entity>)> = world
+        .query::<(&RollButton, &UiButton, Has<Disabled>, &Children)>()
+        .iter(world)
+        .map(|(RollButton(face), button, disabled, children)| {
+            (*face, button.selected, disabled, children.to_vec())
+        })
+        .collect();
+    let mut out = Vec::new();
+    for (face, selected, disabled, children) in found {
+        let picture = *children
+            .iter()
+            .find(|child| world.get::<RollPicture>(**child).is_some())
+            .expect("a picture");
+        let caption = children
+            .iter()
+            .find_map(|child| world.get::<Text>(*child))
+            .expect("a caption")
+            .0
+            .clone();
+        out.push((face, selected, disabled, picture, caption));
+    }
+    out.sort_by_key(|(face, ..)| *face);
+    out
+}
+
+// [PRES-060] issue #12: on the client a roll button wears its group-loot picture, the down face on the
+// picked answer and the up face otherwise (greyed when disabled), its caption still under it; the
+// highlight is drawn over it only under the pointer.
+#[test]
+fn a_roll_button_wears_the_clients_picture() {
+    let mut app = gallery(1280, 720);
+    let (skin, handles) = skin_and_handles(&mut app);
+    app.insert_resource(skin);
+    until_settled(&mut app);
+
+    let buttons = roll_buttons(&mut app);
+    let faces: Vec<_> = buttons.iter().map(|(face, ..)| *face).collect();
+    assert_eq!(faces, RollFace::ALL.to_vec(), "the gallery shows all three");
+    for (face, selected, disabled, picture, caption) in &buttons {
+        let [up, down, _] = face.parts();
+        let world = app.world();
+        assert!(world.get::<Dressed>(*picture).is_some(), "{face:?} dressed");
+        let image = world.get::<ImageNode>(*picture).expect("an image");
+        let want = if *selected && !*disabled { down } else { up };
+        assert_eq!(image.image, handles[&want], "{face:?}'s face");
+        let tint = if *disabled {
+            theme::SKIN_FACE_DISABLED
+        } else {
+            theme::SKIN_PICTURE
+        };
+        assert_eq!(image.color, tint, "{face:?}'s tint");
+        assert_eq!(caption, face.caption());
+    }
+    assert!(buttons[0].1, "the gallery picks Need");
+    assert!(!buttons[2].1 && !buttons[2].2, "Pass is a plain one");
+
+    // Nothing is under the pointer: no highlight shows.
+    let world = app.world_mut();
+    let shown = world
+        .query_filtered::<&Visibility, With<RollHighlight>>()
+        .iter(world)
+        .filter(|visibility| **visibility != Visibility::Hidden)
+        .count();
+    assert_eq!(shown, 0);
+
+    // Picking Pass instead turns its picture down and Need's up.
+    let world = app.world_mut();
+    let mut rows: Vec<(Entity, RollFace)> = world
+        .query::<(Entity, &RollButton)>()
+        .iter(world)
+        .map(|(entity, RollButton(face))| (entity, *face))
+        .collect();
+    rows.sort_by_key(|(_, face)| *face);
+    world.get_mut::<UiButton>(rows[0].0).expect("Need").selected = false;
+    world.get_mut::<UiButton>(rows[2].0).expect("Pass").selected = true;
+    settle(&mut app);
+    let buttons = roll_buttons(&mut app);
+    let face_of = |at: usize| {
+        app.world()
+            .get::<ImageNode>(buttons[at].3)
+            .expect("an image")
+            .image
+            .clone()
+    };
+    assert_eq!(face_of(0), handles[&Part::NeedUp]);
+    assert_eq!(face_of(2), handles[&Part::PassDown]);
+}
+
+// [PRES-060] issue #12: without a client a roll button is a flat square with its caption under it,
+// and the picked answer has a gold edge.
+#[test]
+fn without_a_client_a_roll_button_is_flat_and_captioned() {
+    let mut app = gallery(1280, 720);
+    let buttons = roll_buttons(&mut app);
+    assert_eq!(buttons.len(), 3);
+    for (face, selected, disabled, picture, caption) in buttons {
+        let world = app.world();
+        assert!(world.get::<Dressed>(picture).is_none());
+        assert!(world.get::<ImageNode>(picture).is_none(), "no picture");
+        assert_eq!(caption, face.caption());
+        let node = world.get::<ComputedNode>(picture).expect("laid out");
+        assert_eq!(node.size(), Vec2::splat(theme::LOOT_ROLL_BUTTON), "square");
+        let edge = world.get::<BorderColor>(picture).expect("an edge").top;
+        if selected && !disabled {
+            assert_eq!(edge, theme::ROLL_PICKED, "{face:?} picked");
+        } else {
+            assert_eq!(edge, theme::BORDER, "{face:?}");
+        }
+    }
 }
 
 // With no skin, the stub's case, nothing is dressed: the flat theme as it was.

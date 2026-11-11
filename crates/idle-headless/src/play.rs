@@ -28,7 +28,7 @@ use idle_content::progression::Slot;
 use idle_content::run::Node;
 use idle_content::{ContentDb, DefOf};
 use idle_sim::commands::ChoicePayload;
-use idle_sim::events::{LootSource, ResolvedBy, SettingChange};
+use idle_sim::events::{LootRollChoice, LootSource, ResolvedBy, SettingChange};
 use idle_sim::offline::{self, OfflineReport};
 use idle_sim::snapshot::{HeroView, ItemView, LootRollView};
 use idle_sim::state::{
@@ -1477,9 +1477,9 @@ impl<W: Write> Session<W> {
                     .iter()
                     .find(|r| Some(r.slot) == *winner)
                     .map(|r| (self.slot_name(r.slot, r.hero), r.hero.is_some()));
-                let rolls: Vec<(String, u8)> = rolls
+                let rolls: Vec<(String, LootRollChoice, Option<u8>)> = rolls
                     .iter()
-                    .map(|r| (self.slot_name(r.slot, r.hero), r.roll))
+                    .map(|r| (self.slot_name(r.slot, r.hero), r.choice, r.roll))
                     .collect();
                 let winner = won;
                 Some(rolled_line(&self.name(item), &rolls, winner))
@@ -1721,7 +1721,7 @@ fn choice_title(choice: &Choice) -> &'static str {
         K::Invite => "invite one of the party to the guild",
         K::OfflineRecruit => "a recruit waits from your time away",
         K::TalentPick => "pick a talent",
-        K::LootRoll => "boss loot: roll or pass?",
+        K::LootRoll => "boss loot: need, greed or pass?",
     }
 }
 
@@ -1821,7 +1821,7 @@ fn item_text(item: &ItemView) -> String {
 }
 
 /// A pending `LootRoll` batch (spec 08 §3.7): the item up now, who may roll on it (guild heroes
-/// with an upgrade marker), and how many items follow. Roll is option 1, Pass option 2.
+/// with an upgrade marker), and how many items follow. Need is option 1, Greed 2, Pass 3.
 fn loot_roll_lines(held: &[LootRollView]) -> Vec<String> {
     let Some(first) = held.first() else {
         return Vec::new();
@@ -1875,12 +1875,24 @@ fn loot_roll_lines(held: &[LootRollView]) -> Vec<String> {
     lines
 }
 
-/// A `LootRolled`: each roll, then who wins (a guild hero, or a random who takes it away) or that
-/// it goes to the guild bank.
-fn rolled_line(item: &str, rolls: &[(String, u8)], winner: Option<(String, bool)>) -> String {
+/// A `LootRolled`: each Need or Greed and its roll ("-" for a Greed beaten by a Need), then who
+/// wins (a guild hero, or a random who takes it away) or that it goes to the guild bank.
+fn rolled_line(
+    item: &str,
+    rolls: &[(String, LootRollChoice, Option<u8>)],
+    winner: Option<(String, bool)>,
+) -> String {
     let mut parts: Vec<String> = rolls
         .iter()
-        .map(|(n, r)| format!("{n} rolls {r}"))
+        .map(|(n, c, r)| {
+            let verb = match c {
+                LootRollChoice::Need => "needs",
+                LootRollChoice::Greed => "greeds",
+                LootRollChoice::Pass => "passes",
+            };
+            let roll = r.map_or_else(|| "-".to_owned(), |r| r.to_string());
+            format!("{n} {verb} {roll}")
+        })
         .collect();
     parts.push(match winner {
         Some((name, true)) => format!("{name} wins {item}"),
@@ -1993,14 +2005,19 @@ mod tests {
             ["may roll: Edric", "none of your heroes can use it: pass"]
         );
         assert!(loot_roll_lines(&[]).is_empty());
-        let rolls = [("Grom".to_owned(), 74), ("Edric".to_owned(), 88)];
+        let rolls = [
+            ("Grom".to_owned(), LootRollChoice::Need, Some(74)),
+            ("Gar".to_owned(), LootRollChoice::Greed, None),
+            ("Edric".to_owned(), LootRollChoice::Need, Some(88)),
+        ];
         assert_eq!(
             rolled_line("Chanting Blade", &rolls, Some(("Edric".into(), false))),
-            "loot roll: Grom rolls 74, Edric rolls 88, Edric wins Chanting Blade and takes it away"
+            "loot roll: Grom needs 74, Gar greeds -, Edric needs 88, Edric wins Chanting Blade and \
+             takes it away"
         );
         assert_eq!(
             rolled_line("Chanting Blade", &rolls[..1], Some(("Grom".into(), true))),
-            "loot roll: Grom rolls 74, Grom wins Chanting Blade"
+            "loot roll: Grom needs 74, Grom wins Chanting Blade"
         );
         assert_eq!(
             rolled_line("Chanting Blade", &[], None),

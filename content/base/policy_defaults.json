@@ -173,7 +173,7 @@
           "prefer": "first_option"
         }
       ],
-      "notes": "Roll on every boss item one of your heroes can wear (Roll is disabled otherwise, so it passes)."
+      "notes": "Need on every boss item one of your heroes can wear (Need and Greed are disabled otherwise, so it passes)."
     }
   ]
 }

@@ -4264,6 +4264,15 @@ environments/stars/stars.m2
 environments/stars/stars2.blp
 fonts/frizqt__.ttf
 interface/buttons/glowstar.blp
+interface/buttons/ui-grouploot-coin-down.blp
+interface/buttons/ui-grouploot-coin-highlight.blp
+interface/buttons/ui-grouploot-coin-up.blp
+interface/buttons/ui-grouploot-dice-down.blp
+interface/buttons/ui-grouploot-dice-highlight.blp
+interface/buttons/ui-grouploot-dice-up.blp
+interface/buttons/ui-grouploot-pass-down.blp
+interface/buttons/ui-grouploot-pass-highlight.blp
+interface/buttons/ui-grouploot-pass-up.blp
 interface/buttons/ui-panel-button-disabled.blp
 interface/buttons/ui-panel-button-down.blp
 interface/buttons/ui-panel-button-up.blp

@@ -10,7 +10,7 @@
 use idle_content::id::kind;
 use idle_content::run::Node;
 use idle_content::{ContentDb, DefOf};
-use idle_sim::events::{DropReason, LootSource, ResolvedBy, SettingChange};
+use idle_sim::events::{DropReason, LootRollChoice, LootSource, ResolvedBy, SettingChange};
 use idle_sim::state::{ChoiceContext, HeroId, ItemInstanceId, RunOutcome, Team, UnitId, WipeSite};
 use idle_sim::{EventKind, Snapshot};
 
@@ -527,12 +527,21 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
             winner,
             ..
         } => {
-            // `[PRES-114]` The rolls, then who wins: a guild hero keeps it for the bank, a random takes it
+            // `[PRES-114]` The Needs and Greeds with their rolls ("-" for a Greed beaten by a
+            // Need), then who wins: a guild hero keeps it for the bank, a random takes it
             // away, and with no roll it goes to the bank.
             let item = names.of(id);
             let said: Vec<String> = rolls
                 .iter()
-                .map(|r| format!("{} rolls {}", slot(snapshot, r.slot, r.hero), r.roll))
+                .map(|r| {
+                    let verb = match r.choice {
+                        LootRollChoice::Need => "needs",
+                        LootRollChoice::Greed => "greeds",
+                        LootRollChoice::Pass => "passes",
+                    };
+                    let roll = r.roll.map_or_else(|| "-".to_owned(), |n| n.to_string());
+                    format!("{} {verb} {roll}", slot(snapshot, r.slot, r.hero))
+                })
                 .collect();
             let won = rolls.iter().find(|r| Some(r.slot) == *winner);
             let end = match won {

@@ -81,7 +81,7 @@ pub fn icon_button(icon: IconRef) -> impl Bundle {
 }
 
 /// The face a button shows for how it stands now.
-fn button_colour(interaction: Interaction, disabled: bool, selected: bool) -> Color {
+pub(crate) fn button_colour(interaction: Interaction, disabled: bool, selected: bool) -> Color {
     match (disabled, interaction, selected) {
         (true, _, _) => theme::BUTTON_DISABLED,
         (false, Interaction::Pressed, _) => theme::BUTTON_PRESSED,
@@ -183,11 +183,13 @@ pub(crate) fn style_buttons(
             Has<Dressed>,
         ),
         // A toast is pressed like a button, and keeps its own colour, as does a text field.
-        // A flat tab has no face (`containers::style_flat_tabs`).
+        // A flat tab has no face (`containers::style_flat_tabs`); a roll button's is its picture
+        // (`roll_button::style_roll_buttons`).
         (
             Without<Toast>,
             Without<TextField>,
             Without<super::containers::FlatTab>,
+            Without<super::roll_button::RollButton>,
         ),
     >,
     mut labels: Query<&mut TextColor>,

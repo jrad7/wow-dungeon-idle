@@ -256,14 +256,17 @@ fn open_loot(mut commands: Commands, fonts: Res<idle_app::ui::UiFonts>) {
     spawn_popup(&mut commands, &fonts, &popup, &picks);
 }
 
-/// The results of those three items' rolls: a random takes one, the guild wins one, one goes to the bank.
+/// The results of those three items' rolls: the guild's Need wins one over a Greed left unrolled, a
+/// random's Greed takes one, one goes to the bank.
 fn open_loot_results(mut commands: Commands, fonts: Res<idle_app::ui::UiFonts>) {
     use idle_app::loot_rolls::{ResultItem, ResultRoll, ResultsClock, spawn_results};
     use idle_content::progression::Quality;
     use idle_render::IconRef;
+    use idle_sim::events::LootRollChoice::{Greed, Need};
     use idle_sim::state::ItemInstanceId;
-    let roll = |name: &str, roll, is_guild, winner| ResultRoll {
+    let roll = |name: &str, choice, roll, is_guild, winner| ResultRoll {
         name: name.to_owned(),
+        choice,
         roll,
         is_guild,
         winner,
@@ -285,9 +288,9 @@ fn open_loot_results(mut commands: Commands, fonts: Res<idle_app::ui::UiFonts>) 
             "INV_Bracer_09",
             Quality::Uncommon,
             vec![
-                roll("Grom", 92, true, true),
-                roll("Edric", 86, false, false),
-                roll("Shawa", 46, false, false),
+                roll("Grom", Need, Some(92), true, true),
+                roll("Edric", Need, Some(86), false, false),
+                roll("Shawa", Greed, None, false, false),
             ],
             "Won by Grom!",
             true,
@@ -298,9 +301,9 @@ fn open_loot_results(mut commands: Commands, fonts: Res<idle_app::ui::UiFonts>) 
             "INV_Weapon_ShortBlade_25",
             Quality::Rare,
             vec![
-                roll("Gorzug", 88, false, true),
-                roll("Grom", 74, true, false),
-                roll("Yanawa", 9, false, false),
+                roll("Gorzug", Greed, Some(88), false, true),
+                roll("Grom", Greed, Some(74), true, false),
+                roll("Yanawa", Greed, Some(9), false, false),
             ],
             "Gorzug takes it",
             false,

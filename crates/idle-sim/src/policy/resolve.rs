@@ -99,13 +99,13 @@ fn talent_pick(ctx: &mut Ctx<'_>, _: &Choice, option: u8, _: Option<ChoicePayloa
     crate::progression::talents::resolve(ctx, option);
 }
 
-/// `LootRoll` (spec 08 §3.7): option 0 Rolls, option 1 Passes; then the
+/// `LootRoll` (spec 08 §3.7): option 0 Needs, 1 Greeds, 2 Passes; then the
 /// next roll, the offer step, or the walk (`run::rolls::resolve`).
 fn loot_roll(ctx: &mut Ctx<'_>, choice: &Choice, option: u8, _: Option<ChoicePayload>) {
     if !paused_by(ctx, choice) {
         return;
     }
-    run::rolls::resolve(ctx, option == 0);
+    run::rolls::resolve(ctx, crate::events::LootRollChoice::from_option(option));
 }
 
 /// Whether `choice` is the one pausing the run (a test may ask a run kind

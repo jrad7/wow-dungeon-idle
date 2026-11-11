@@ -455,7 +455,7 @@ fn vendor(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
     }
 }
 
-/// The held item's name, then Roll and Pass as plain buttons.
+/// The held item's name, then Need, Greed and Pass as plain buttons.
 fn loot_roll(choice: &Choice, facts: Facts<'_>, layout: &mut Layout) {
     if let Some(ChoiceContext::LootRoll { item, .. }) = &choice.context {
         let name = facts

@@ -1,7 +1,8 @@
 //! The boss loot pop-ups on the stub (issue #7, spec 10 §3.7 "Boss loot", `[PRES-113]`, `[PRES-114]`):
-//! auto-pick off, a boss's held drops open one pop-up, and its "Roll!" answers every `LootRoll` of the
-//! batch; then the results show who won what and hold the run until Continue, after which the boss's
-//! boon pick opens. With auto-pick on, neither opens and the rolls are log lines.
+//! auto-pick off, a boss's held drops open one pop-up with Need, Greed and Pass per item (issue #12),
+//! and its "Roll!" answers every `LootRoll` of the batch; then the results show who won what and hold
+//! the run until Continue, after which the boss's boon pick opens. With auto-pick on, neither opens
+//! and the rolls are log lines.
 //!
 //! Tags: PRES-113, PRES-114, PRES-051, PRES-020.
 
@@ -13,16 +14,16 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use idle_app::choice_ui::ChoiceAnswer;
 use idle_app::loot_rolls::{
-    LootConfirm, LootPicks, LootPopupRoot, LootResultsContinue, LootResultsRoot, LootToggle,
-    Rolled, model, results_model, ticker_value, toggle_label,
+    LootConfirm, LootPick, LootPicks, LootPopupRoot, LootResultsContinue, LootResultsRoot, Rolled,
+    model, results_model, ticker_value,
 };
 use idle_app::player::ticker::Ticker;
 use idle_app::screens::CommandFailures;
-use idle_app::ui::{Disabled, TipCompare, TipIcon, Tooltip, TooltipPanel, UiEvent};
+use idle_app::ui::{Disabled, TipCompare, TipIcon, Tooltip, TooltipPanel, UiButton, UiEvent};
 use idle_app::{AppConfig, AppState, RunState, Session};
 use idle_content::common::ChoiceKind;
 use idle_content::common::Rarity;
-use idle_sim::events::{CharacterLook, LootRollEntry, PartyMemberView};
+use idle_sim::events::{CharacterLook, LootRollChoice, LootRollEntry, PartyMemberView};
 use idle_sim::state::{HeroId, ItemInstanceId};
 use idle_sim::{Command, Game};
 
@@ -131,9 +132,10 @@ fn find<T: Component>(app: &mut App, keep: impl Fn(&T) -> bool) -> Vec<(Entity, 
         .collect()
 }
 
-// [PRES-113] [PRES-051] With auto-pick off, the boss's held drops open the loot pop-up, a card and a
-// toggle per item; "Roll!" answers every `LootRoll` of the batch (Roll where a guild hero may roll) with
-// no second pop-up, and the run goes on to the boss's boon pick.
+// [PRES-113] [PRES-051] With auto-pick off, the boss's held drops open the loot pop-up, a card and
+// Need, Greed and Pass buttons per item, Need picked where a guild hero may roll; picking Greed on the
+// first item and pressing "Roll!" answers its `LootRoll` with Greed and every other of the batch as
+// picked, with no second pop-up, and the run goes on to the boss's boon pick.
 #[test]
 fn roll_answers_the_whole_batch_and_the_run_reaches_the_boon_pick() {
     let game = game_at_a_loot_roll();
@@ -155,10 +157,42 @@ fn roll_answers_the_whole_batch_and_the_run_reaches_the_boon_pick() {
         Some(RunState::Choice)
     );
     assert_eq!(
-        find::<LootToggle>(&mut app, |_| true).len(),
-        held,
-        "a toggle per held item"
+        find::<LootPick>(&mut app, |_| true).len(),
+        3 * held,
+        "Need, Greed and Pass per held item"
     );
+    let first = app
+        .world()
+        .resource::<LootPicks>()
+        .items()
+        .next()
+        .expect("an item");
+    assert_eq!(
+        app.world().resource::<LootPicks>().choice(first),
+        Some(LootRollChoice::Need),
+        "Need is picked where a guild hero may roll"
+    );
+    let greed = find::<LootPick>(&mut app, |p| {
+        p.item == first && p.choice == LootRollChoice::Greed
+    });
+    assert_eq!(greed.len(), 1);
+    assert!(!greed[0].1, "Greed is offered on the first item");
+    app.world_mut().write_message(UiEvent::Pressed(greed[0].0));
+    app.update();
+    assert_eq!(
+        app.world().resource::<LootPicks>().choice(first),
+        Some(LootRollChoice::Greed)
+    );
+    {
+        let world = app.world_mut();
+        let mut q = world.query::<(&LootPick, &UiButton)>();
+        let selected: Vec<LootRollChoice> = q
+            .iter(world)
+            .filter(|(p, b)| p.item == first && b.selected)
+            .map(|(p, _)| p.choice)
+            .collect();
+        assert_eq!(selected, [LootRollChoice::Greed], "one picked answer");
+    }
     {
         let world = app.world_mut();
         let mut texts = world.query::<&Text>();
@@ -197,6 +231,27 @@ fn roll_answers_the_whole_batch_and_the_run_reaches_the_boon_pick() {
                 || t.ends_with(" takes it")
                 || t == "To the guild bank"),
             "an outcome line: {all:?}"
+        );
+    }
+    // [PRES-114] The first item's roll was answered with Greed (option 1): the log names the
+    // guild hero's Greed, and the results mark each roll Need or Greed.
+    assert!(
+        app.world()
+            .resource::<Ticker>()
+            .lines()
+            .any(|l| l.starts_with("Loot roll for ") && l.contains("Looter greeds")),
+        "the guild hero greeded the first item"
+    );
+    {
+        let world = app.world_mut();
+        let root = world
+            .query_filtered::<Entity, With<LootResultsRoot>>()
+            .single(world)
+            .expect("the results");
+        let said = words(world, root);
+        assert!(
+            said.iter().any(|t| t == "Greed"),
+            "a Greed mark on the results: {said:?}"
         );
     }
     let next = find::<LootResultsContinue>(&mut app, |_| true);
@@ -262,9 +317,9 @@ fn long_frames_never_open_the_boon_pick_over_the_results() {
     assert!(failures.is_empty(), "{failures:?}");
 }
 
-// [PRES-113] A card per held item in drop order, its name, icon and quality in words, Roll offered
-// only where the sim enabled it, an upgrade badge from the snapshot, guild rollers first; the title
-// names the boss.
+// [PRES-113] A card per held item in drop order, its name, icon and quality in words, Need and Greed
+// offered only where the sim enabled them (else Pass is picked), an upgrade badge from the snapshot,
+// guild rollers first; the title names the boss.
 #[test]
 fn a_card_per_held_item_names_the_boss() {
     let game = game_at_a_loot_roll();
@@ -286,7 +341,7 @@ fn a_card_per_held_item_names_the_boss() {
     assert_eq!(card.upgrades, ["Upgrade for Looter"]);
     assert!(card.rollers[0].is_guild && !card.rollers[1].is_guild);
 
-    // An item no guild hero may roll on: Roll is not offered.
+    // An item no guild hero may roll on: Need and Greed are not offered, Pass is picked.
     let mut view = run.clone();
     for r in &mut view.loot_rolls[0].rollers {
         r.is_guild = false;
@@ -295,8 +350,10 @@ fn a_card_per_held_item_names_the_boss() {
     view.loot_rolls[0].guild_can_roll = false;
     let popup = model(&db, &view);
     assert!(!popup.cards[0].can_roll && popup.cards[0].upgrades.is_empty());
-    assert_eq!(toggle_label(false, true), "Pass");
-    assert_eq!(LootPicks::start(&popup).roll(items[0]), Some(false));
+    assert_eq!(
+        LootPicks::start(&popup).choice(items[0]),
+        Some(LootRollChoice::Pass)
+    );
 }
 
 // [PRES-114] [PRES-020] With auto-pick on, a boss's loot rolls open no loot pop-up of either kind; the
@@ -338,8 +395,9 @@ fn auto_pick_rolls_in_the_log_only() {
     }
 }
 
-// [PRES-114] The results model: per item in the order rolled, the rolls high to low with names by slot
-// (a tie in slot order), the winner marked, and one of the three outcome lines.
+// [PRES-114] The results model: per item in the order rolled, each roller marked Need or Greed, the
+// rolls high to low with names by slot (a tie in slot order), then the Greeds a Need left unrolled,
+// the winner marked, and one of the three outcome lines.
 #[test]
 fn results_name_the_winner_and_sort_the_rolls() {
     let db = Arc::new(idle_content::load_dir(content()).expect("the base pack"));
@@ -360,6 +418,13 @@ fn results_name_the_winner_and_sort_the_rolls() {
     let entry = |slot, hero: Option<u64>, roll| LootRollEntry {
         slot,
         hero: hero.map(HeroId),
+        choice: LootRollChoice::Need,
+        roll: Some(roll),
+    };
+    let greed = |slot, hero: Option<u64>, roll| LootRollEntry {
+        slot,
+        hero: hero.map(HeroId),
+        choice: LootRollChoice::Greed,
         roll,
     };
     let rolled = vec![
@@ -367,7 +432,8 @@ fn results_name_the_winner_and_sort_the_rolls() {
             item_instance: ItemInstanceId(1),
             item: "item:chanting_blade".into(),
             rolls: vec![
-                entry(0, Some(1), 40),
+                greed(0, Some(1), None),
+                entry(1, None, 40),
                 entry(2, None, 90),
                 entry(3, None, 90),
             ],
@@ -377,7 +443,7 @@ fn results_name_the_winner_and_sort_the_rolls() {
         Rolled {
             item_instance: ItemInstanceId(2),
             item: "item:crystalline_cuffs".into(),
-            rolls: vec![entry(0, Some(1), 77), entry(4, None, 12)],
+            rolls: vec![greed(0, Some(1), Some(77)), greed(4, None, Some(12))],
             winner: Some(0),
             to_bag: true,
         },
@@ -393,23 +459,32 @@ fn results_name_the_winner_and_sort_the_rolls() {
     assert_eq!(items.len(), 3);
     assert_eq!(items[0].name, "Chanting Blade");
     assert!(items[0].icon.is_some() && items[0].quality.is_some());
-    let order: Vec<(&str, u8, bool)> = items[0]
+    let order: Vec<(&str, LootRollChoice, Option<u8>, bool)> = items[0]
         .rolls
         .iter()
-        .map(|r| (r.name.as_str(), r.roll, r.winner))
+        .map(|r| (r.name.as_str(), r.choice, r.roll, r.winner))
         .collect();
     assert_eq!(
         order,
         [
-            ("Edric", 90, true),
-            ("Yanawa", 90, false),
-            ("Grom", 40, false)
-        ]
+            ("Edric", LootRollChoice::Need, Some(90), true),
+            ("Yanawa", LootRollChoice::Need, Some(90), false),
+            ("Shawa", LootRollChoice::Need, Some(40), false),
+            ("Grom", LootRollChoice::Greed, None, false),
+        ],
+        "rolled before unrolled"
     );
     assert_eq!(items[0].outcome, "Edric takes it");
     assert!(!items[0].guild_win);
     assert_eq!(items[1].outcome, "Won by Grom!");
     assert!(items[1].guild_win && items[1].rolls[0].is_guild);
+    assert!(
+        items[1]
+            .rolls
+            .iter()
+            .all(|r| r.choice == LootRollChoice::Greed && r.roll.is_some()),
+        "with no Need the Greeds roll"
+    );
     assert_eq!(items[2].outcome, "To the guild bank");
     assert!(items[2].rolls.is_empty() && !items[2].guild_win);
     // The numbers tick up across an item's turn and land on the roll.
@@ -514,11 +589,12 @@ fn hovering_a_held_item_shows_its_stats_and_the_worn_gear() {
     until(&mut app, "the loot pop-up", |app| popups(app) == 1);
     settle(&mut app);
 
-    // The first card's icon ring: a node with the card's tooltip and comparisons, neither text nor
-    // toggle.
+    // The first card's icon ring: a node with the card's tooltip and comparisons, neither text nor a
+    // Need/Greed/Pass button.
     let world = app.world_mut();
     let ring = world
-        .query_filtered::<(Entity, &Tooltip), (With<TipCompare>, Without<Text>, Without<LootToggle>)>()
+        .query_filtered::<(Entity, &Tooltip), (With<TipCompare>, Without<Text>, Without<LootPick>)>(
+        )
         .iter(world)
         .find(|(_, tip)| tip.text().first() == Some(&first.name))
         .map(|(e, _)| e)

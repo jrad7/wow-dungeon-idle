@@ -333,14 +333,15 @@ pub enum EventKind {
         from: LootSource,
     },
     /// A held boss item was rolled for (spec 08 §3.7 "Boss loot rolls",
-    /// `[PROG-054]`, `[PROG-055]`): every roll in slot order, whether the
-    /// guild passed, the winning party slot, and whether the item went into
-    /// the bag (a guild win, or no roller). A random's win leaves the run.
+    /// `[PROG-054]`, `[PROG-055]`, `[PROG-057]`): every Need or Greed in slot
+    /// order (a Greed beaten by a Need has no roll), the guild's answer, the
+    /// winning party slot, and whether the item went into the bag (a guild
+    /// win, or no roller). A random's win leaves the run.
     LootRolled {
         item_instance: ItemInstanceId,
         item: String,
         rolls: Vec<LootRollEntry>,
-        passed: bool,
+        guild: LootRollChoice,
         winner: Option<u8>,
         to_bag: bool,
     },
@@ -460,13 +461,57 @@ pub struct BoonOfferView {
     pub downside: Option<String>,
 }
 
-/// One party member's roll in a `LootRolled`: its slot, its roster hero
-/// (`None` for a random), and `1..=100`.
+/// One party member's entry in a `LootRolled`: its slot, its roster hero
+/// (`None` for a random), its choice (Need or Greed), and its `1..=100`,
+/// `None` for a Greed beaten by a Need (`[PROG-057]`).
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct LootRollEntry {
     pub slot: u8,
     pub hero: Option<HeroId>,
-    pub roll: u8,
+    pub choice: LootRollChoice,
+    pub roll: Option<u8>,
+}
+
+/// An answer to a boss loot roll (spec 08 §3.7, `[PROG-054]`): the
+/// `LootRoll`'s options 0, 1 and 2.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum LootRollChoice {
+    Need,
+    Greed,
+    Pass,
+}
+
+impl LootRollChoice {
+    /// The `LootRoll` option index's answer; anything past Greed is Pass.
+    #[must_use]
+    pub fn from_option(option: u8) -> Self {
+        match option {
+            0 => Self::Need,
+            1 => Self::Greed,
+            _ => Self::Pass,
+        }
+    }
+
+    /// The answer's `LootRoll` option index.
+    #[must_use]
+    pub fn option(self) -> u8 {
+        match self {
+            Self::Need => 0,
+            Self::Greed => 1,
+            Self::Pass => 2,
+        }
+    }
+
+    /// The option label: "Need", "Greed" or "Pass".
+    #[must_use]
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Need => "Need",
+            Self::Greed => "Greed",
+            Self::Pass => "Pass",
+        }
+    }
 }
 
 /// Where a `LootDropped` or `ConsumableUsed` came from.

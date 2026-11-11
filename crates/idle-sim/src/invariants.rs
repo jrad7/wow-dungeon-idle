@@ -8,8 +8,9 @@
 //! below their counters, no item or hero held twice), INV-AURA and
 //! INV-CHOICE. [`check_step`] covers the rows that need the step: INV-IDS
 //! across it (counters never go back, an id that leaves the state never
-//! comes back, a new run or pending choice has a new id) and INV-EVENT-REF (every id in the step's events). INV-PAUSE
-//! is asserted by `tests/prop_commands.rs`; INV-NOFLOAT is the static lint
+//! comes back, a new run or pending choice has a new id), INV-EVENT-REF
+//! (every id in the step's events) and INV-ROLL (each `LootRolled`).
+//! INV-PAUSE is asserted by `tests/prop_commands.rs`; INV-NOFLOAT is the static lint
 //! fence (`just lint-fence`).
 
 use std::collections::BTreeSet;
@@ -20,7 +21,7 @@ use idle_content::id::AuraId;
 
 use crate::combat::threat::ThreatTable;
 use crate::combat::unit::{Combat, Team, UnitState};
-use crate::events::{Event, EventKind, LootSource};
+use crate::events::{Event, EventKind, LootRollChoice, LootSource};
 use crate::state::{
     ChoiceContext, ChoiceId, GameState, Hero, HeroId, HubOffer, IdCounters, ItemInstanceId, RunId,
     RunOffer, RunPhase,
@@ -441,7 +442,63 @@ pub(crate) fn check_step(start: &StepStart, state: &GameState, events: &[Event])
     let now = held(state);
     ids_step(start, state, &now, &mut out);
     event_refs(start, state, &now, events, &mut out);
+    loot_rolls(events, &mut out);
     out
+}
+
+/// INV-ROLL (spec 08 §3.7, `[PROG-054]`, `[PROG-057]`): a `LootRolled`
+/// lists only Needs and Greeds; the Need rollers drew if there were any,
+/// else the Greed rollers, each `1..=100`, and nobody else drew; the winner
+/// is the earliest top roll.
+fn loot_rolls(events: &[Event], out: &mut Out) {
+    for e in events {
+        let EventKind::LootRolled {
+            item_instance,
+            rolls,
+            winner,
+            ..
+        } = &e.kind
+        else {
+            continue;
+        };
+        let group = if rolls.iter().any(|r| r.choice == LootRollChoice::Need) {
+            LootRollChoice::Need
+        } else {
+            LootRollChoice::Greed
+        };
+        for r in rolls {
+            let ok = match (r.choice, r.roll) {
+                (LootRollChoice::Pass, _) => false,
+                (c, Some(n)) => c == group && (1..=100).contains(&n),
+                (c, None) => c != group,
+            };
+            if !ok {
+                push(
+                    out,
+                    "INV-ROLL",
+                    format!(
+                        "item {item_instance:?}: slot {} {:?} rolled {:?}",
+                        r.slot, r.choice, r.roll
+                    ),
+                );
+            }
+        }
+        let top = rolls
+            .iter()
+            .filter_map(|r| r.roll.map(|n| (n, r.slot)))
+            .fold(None::<(u8, u8)>, |b, x| match b {
+                Some(b) if b.0 >= x.0 => Some(b),
+                _ => Some(x),
+            })
+            .map(|(_, slot)| slot);
+        if *winner != top {
+            push(
+                out,
+                "INV-ROLL",
+                format!("item {item_instance:?}: winner {winner:?}, top roll {top:?}"),
+            );
+        }
+    }
 }
 
 /// INV-IDS across a step: the counters only go up, and an id held now and
