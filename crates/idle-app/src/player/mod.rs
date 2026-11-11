@@ -374,13 +374,17 @@ impl Frame<'_> {
             return None;
         }
         let playback = Playback::of(app, run, self.pacer.is_fixed());
-        self.release(playback);
+        if self.release(playback) {
+            return None;
+        }
         // `Run::Choice` holds the sim for the player, and auto-pick leaves no player to wait for: the
         // policy answers on the next tick (`[SIM-002]`), and with no lead that tick is still to come.
         if playback == Playback::AwaitAnswer && self.session.auto_pick_pending() {
             self.session.tick();
             self.collect();
-            self.release(playback);
+            if self.release(playback) {
+                return None;
+            }
         }
         if !self.moves.queue.is_empty() || !may_tick(app, run) {
             return None;
@@ -397,10 +401,11 @@ impl Frame<'_> {
         None
     }
 
-    /// Lets out what is due, up to the first that moves a state (`[PRES-020]`).
-    fn release(&mut self, playback: Playback) {
+    /// Lets out what is due, up to the first that moves a state (`[PRES-020]`). True when it stopped at
+    /// a boss loot roll: the caller then ends the frame.
+    fn release(&mut self, playback: Playback) -> bool {
         if !self.moves.queue.is_empty() {
-            return;
+            return false;
         }
         let pacer = &mut *self.pacer;
         let mut next = move || -> Option<Released> {
@@ -413,8 +418,10 @@ impl Frame<'_> {
         };
         while let Some(released) = next() {
             self.dispatch.cut_animations |= released.cut_animation;
-            // A boss loot roll ends the frame's release, so the loot results (`loot_rolls`) can hold the
-            // timeline before what follows it comes out (`[PRES-114]`).
+            // A boss loot roll ends the frame, not just this release: nothing more ticks or comes out
+            // until the next frame, so the loot results (`loot_rolls::collect_results`, after this
+            // system) hold the timeline before what follows the roll, such as the boss's boon pick
+            // asked for in the same tick, comes out (`[PRES-114]`, issue #10).
             let rolled = matches!(released.event.kind, EventKind::LootRolled { .. });
             if let Some(change) = dispatch_one(
                 released.event,
@@ -424,12 +431,13 @@ impl Frame<'_> {
                 self.session.skip_combat(),
             ) {
                 self.moves.queue.push_back(change);
-                return;
+                return false;
             }
             if rolled {
-                return;
+                return true;
             }
         }
+        false
     }
 }
 
@@ -489,6 +497,7 @@ pub(crate) fn advance_sim(
 
 pub(crate) fn apply_moves(
     run_state: Option<Res<State<RunState>>>,
+    control: Res<Control>,
     mut moves: ResMut<Moves>,
     mut next_app: ResMut<NextState<AppState>>,
     mut next_run: ResMut<NextState<RunState>>,
@@ -496,6 +505,11 @@ pub(crate) fn apply_moves(
     let current = run_state.map(|state| *state.get());
     // The interior comes first (`[PRES-003]`).
     if current == Some(RunState::Loading) {
+        return;
+    }
+    // While the loot results are up, a move waits: a choice that came out with the batch's last roll
+    // opens after the results' Continue (`[PRES-114]`, issue #10).
+    if control.held() {
         return;
     }
     match moves.queue.pop_front() {
@@ -545,9 +559,119 @@ pub(crate) fn drain_for_test(session: &mut Session) -> Vec<Event> {
 
 #[cfg(test)]
 mod tests {
-    use idle_sim::state::ChoiceId;
+    use std::path::Path;
+    use std::sync::Arc;
+
+    use bevy::ecs::system::RunSystemOnce;
+    use idle_sim::state::{ChoiceId, ItemInstanceId};
 
     use super::*;
+
+    fn boon_pick() -> Choice {
+        Choice {
+            id: ChoiceId(7),
+            kind: idle_content::common::ChoiceKind::BoonPick,
+            options: Vec::new(),
+            context: None,
+        }
+    }
+
+    // [PRES-114] [PRES-020] Issue #10: the batch's last roll and the boss's boon pick share a tick. A
+    // long frame lets out the roll and ends there: the boon pick stays on the timeline and no move is
+    // queued, so the loot results can hold the run before it comes out.
+    #[test]
+    fn a_loot_roll_ends_the_frames_release() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+        let content = Arc::new(idle_content::load_dir(path).expect("the base pack"));
+        let mut session = Session::new(content.clone(), 1);
+        let (mut pacer, mut moves, mut dispatch) =
+            (Pacer::new(None), Moves::default(), Dispatch::default());
+        let (mut frames, mut control) = (Frames::default(), Control::default());
+        moves.router.in_run = true;
+        let tick = session.now();
+        let rolled = EventKind::LootRolled {
+            item_instance: ItemInstanceId(1),
+            item: "item:test".into(),
+            rolls: Vec::new(),
+            passed: true,
+            winner: None,
+            to_bag: false,
+        };
+        let asked = EventKind::ChoiceRequested {
+            choice: boon_pick(),
+        };
+        let events = vec![
+            Event {
+                tick,
+                seq: 0,
+                kind: rolled,
+            },
+            Event {
+                tick,
+                seq: 1,
+                kind: asked,
+            },
+        ];
+        pacer.note_sim_tick(tick.0);
+        pacer.push(events, |ability| beat_of(&content, ability));
+        Frame {
+            session: &mut session,
+            pacer: &mut pacer,
+            moves: &mut moves,
+            dispatch: &mut dispatch,
+            frames: &mut frames,
+            control: &mut control,
+            content: content.as_ref(),
+        }
+        .advance(AppState::Run, Some(RunState::Walk), 5_000_000);
+        assert!(
+            matches!(
+                dispatch.released().last().map(|e| &e.kind),
+                Some(EventKind::LootRolled { .. })
+            ),
+            "the frame ends at the roll: {:?}",
+            dispatch.released()
+        );
+        assert!(
+            !dispatch
+                .released()
+                .iter()
+                .any(|e| matches!(e.kind, EventKind::ChoiceRequested { .. })),
+            "the boon pick waits"
+        );
+        assert!(moves.queue.is_empty(), "no move this frame");
+        assert_eq!(moves.open_choice, None);
+    }
+
+    // [PRES-114] A move queued while the loot results hold the run waits for their Continue.
+    #[test]
+    fn a_held_run_applies_no_move_until_released() {
+        let mut world = World::new();
+        world.insert_resource(State::new(RunState::Walk));
+        world.init_resource::<NextState<RunState>>();
+        world.init_resource::<NextState<AppState>>();
+        let mut moves = Moves::default();
+        moves.queue.push_back(Move::OpenChoice);
+        moves.open_choice = Some(boon_pick());
+        world.insert_resource(moves);
+        let mut control = Control::default();
+        control.set_held(true);
+        world.insert_resource(control);
+        world.run_system_once(apply_moves).expect("runs");
+        assert_eq!(world.resource::<Moves>().queue.len(), 1, "the move waits");
+        assert!(matches!(
+            world.resource::<NextState<RunState>>(),
+            NextState::Unchanged
+        ));
+        world.resource_mut::<Control>().set_held(false);
+        world.run_system_once(apply_moves).expect("runs");
+        assert!(world.resource::<Moves>().queue.is_empty());
+        assert!(matches!(
+            world.resource::<NextState<RunState>>(),
+            NextState::Pending(RunState::Choice)
+        ));
+        assert_eq!(world.resource::<Moves>().return_to, Some(RunState::Walk));
+    }
 
     fn withdrawn() -> EventKind {
         EventKind::ChoiceWithdrawn {

@@ -79,14 +79,17 @@ fn game_at_a_loot_roll() -> Game {
 }
 
 fn app() -> App {
+    app_with_frame(Duration::from_millis(50))
+}
+
+/// The app with every frame `frame` long.
+fn app_with_frame(frame: Duration) -> App {
     let mut app = idle_app::build(AppConfig {
         headless: true,
         content: Some(content()),
         ..AppConfig::default()
     });
-    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
-        50,
-    )));
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(frame));
     app.finish();
     app.cleanup();
     app
@@ -210,6 +213,52 @@ fn roll_answers_the_whole_batch_and_the_run_reaches_the_boon_pick() {
         session.snapshot().run.expect("a run").loot_rolls.is_empty(),
         "every held item was rolled for"
     );
+}
+
+// [PRES-114] Issue #10: with long frames the boon pick, which the sim asks for in the same tick as the
+// batch's last roll, could come out in the frame the results opened and open its overlay over them.
+// The results come first and alone; Continue opens the boon pick; nothing fails.
+#[test]
+fn long_frames_never_open_the_boon_pick_over_the_results() {
+    let game = game_at_a_loot_roll();
+    let mut app = app_with_frame(Duration::from_millis(2000));
+    until(&mut app, "the main menu", |app| {
+        *app.world().resource::<State<AppState>>().get() == AppState::MainMenu
+    });
+    app.world_mut().insert_resource(Session::resume(game));
+    app.world_mut()
+        .resource_mut::<NextState<AppState>>()
+        .set(AppState::Hub);
+    until(&mut app, "the loot pop-up", |app| popups(app) == 1);
+    let roll = find::<LootConfirm>(&mut app, |c| !c.pass_all);
+    app.world_mut().write_message(UiEvent::Pressed(roll[0].0));
+    until(&mut app, "the loot results", |app| {
+        !find::<LootResultsRoot>(app, |_| true).is_empty()
+    });
+    for _ in 0..50 {
+        assert!(
+            find::<ChoiceAnswer>(&mut app, |_| true).is_empty(),
+            "no boon overlay over the results"
+        );
+        assert_ne!(
+            app.world()
+                .get_resource::<State<RunState>>()
+                .map(|s| *s.get()),
+            Some(RunState::Choice),
+            "the run is not in a choice behind the results"
+        );
+        assert_eq!(find::<LootResultsRoot>(&mut app, |_| true).len(), 1);
+        app.update();
+    }
+    let next = find::<LootResultsContinue>(&mut app, |_| true);
+    app.world_mut().write_message(UiEvent::Pressed(next[0].0));
+    until(&mut app, "the boon overlay", |app| {
+        pending_kind(app) == Some(ChoiceKind::BoonPick)
+            && !find::<ChoiceAnswer>(app, |_| true).is_empty()
+    });
+    assert!(find::<LootResultsRoot>(&mut app, |_| true).is_empty());
+    let failures = &app.world().resource::<CommandFailures>().0;
+    assert!(failures.is_empty(), "{failures:?}");
 }
 
 // [PRES-113] A card per held item in drop order, its name, icon and quality in words, Roll offered
