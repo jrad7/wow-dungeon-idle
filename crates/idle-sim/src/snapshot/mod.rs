@@ -305,7 +305,7 @@ pub struct LootRollView {
 }
 
 /// A party member who may roll on a held item.
-#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+#[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct RollerView {
     pub slot: u8,
     /// The roster hero; `None` for a random.
@@ -317,6 +317,19 @@ pub struct RollerView {
     /// A guild hero's item score gain if it wore the item (spec 08 §3.6 upgrade markers); `None`
     /// for a random or no upgrade.
     pub upgrade: Option<i64>,
+    /// For a guild hero, each slot the item would fill or empty and what the hero wears there now,
+    /// in slot order (spec 08 §3.4, the slots the upgrade marker weighs); empty for a random
+    /// (issue #11).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub worn: Vec<WornView>,
+}
+
+/// A slot a held loot item would go into or empty for one hero, and what is in it now (issue #11).
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct WornView {
+    pub slot: Slot,
+    /// The item worn there now; `None` = nothing.
+    pub item: Option<ItemView>,
 }
 
 /// One party member between fights (spec 04 §3.11 step 5): HP and resource carried from the last
@@ -978,6 +991,15 @@ fn loot_roll_view(content: &ContentDb, run: &crate::state::Run, i: &ItemInstance
             upgrade: def
                 .filter(|_| m.is_guild)
                 .and_then(|d| crate::loot::equip::upgrade_delta(content, &m.hero, d)),
+            worn: def.filter(|_| m.is_guild).map_or_else(Vec::new, |d| {
+                crate::loot::equip::replaced_slots(content, &m.hero, d)
+                    .into_iter()
+                    .map(|slot| WornView {
+                        slot,
+                        item: m.hero.equipment.get(&slot).map(|i| item_view(content, i)),
+                    })
+                    .collect()
+            }),
         })
         .collect();
     LootRollView {

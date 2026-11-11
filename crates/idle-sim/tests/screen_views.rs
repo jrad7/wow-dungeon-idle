@@ -470,6 +470,22 @@ fn a_loot_roll_pause_lists_the_held_items_and_their_rollers() {
             assert_eq!(r.name, member.name);
             assert!(r.is_guild || r.upgrade.is_none());
             assert!(r.upgrade.is_none_or(|u| u > 0));
+            // [PRES-113] issue #11: a guild roller names the slots the item would fill or
+            // empty and what it wears there; a random names none. Gear does not change during
+            // a run, so the roster's view shows what the run's copy wears.
+            assert_eq!(r.is_guild, !r.worn.is_empty(), "{}", r.name);
+            if let Some(id) = r.hero {
+                let roster = snap.roster.iter().find(|h| h.id == id).unwrap();
+                for w in &r.worn {
+                    let wears = roster.equipment.iter().find(|e| e.slot == w.slot);
+                    assert_eq!(
+                        w.item.as_ref().map(|i| i.id),
+                        wears.map(|e| e.item.id),
+                        "{:?}",
+                        w.slot
+                    );
+                }
+            }
         }
         assert_eq!(held.guild_can_roll, held.rollers.iter().any(|r| r.is_guild));
     }

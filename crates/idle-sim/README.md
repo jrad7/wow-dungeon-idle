@@ -201,7 +201,11 @@ run, guild, progression, loot, policy, offline, save).
   boon's card (task 4.5.1; views only, no event moved).
   `run.loot_rolls` (issue #7) is the held boss items in drop order as
   `LootRollView { item: ItemView, rollers: Vec<RollerView { slot, hero, name,
-  class, is_guild, upgrade }>, guild_can_roll }`, for the loot pop-up.
+  class, is_guild, upgrade, worn }>, guild_can_roll }`, for the loot pop-up.
+  `worn: Vec<WornView { slot, item: Option<ItemView> }>` (issue #11) is, for
+  a guild roller, each slot the item would fill or empty and what the hero
+  wears there (`loot::equip::replaced_slots`, the slots the upgrade marker
+  weighs); empty for a random.
 - `rng` (task 1.2.2) — `Rng` (`GameState.rng`): the eight named `Pcg32`
   streams of spec 03 §4 (`Stream`), seeded by blake3 from
   `(root, name, counter)`; `begin_run(run_seed)` reseeds the five per-run

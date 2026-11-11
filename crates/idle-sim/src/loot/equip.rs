@@ -484,6 +484,29 @@ pub(crate) fn upgrade_delta(content: &ContentDb, hero: &Hero, item: &ItemDef) ->
         .filter(|&d| d > 0)
 }
 
+/// The slots `item` would go into, or empty, on `hero`: the slot set that
+/// `upgrade_delta` weighs (spec 08 §3.4 slot table, §3.6 upgrade markers).
+/// The class's slots for the item's kind, without the off hand while the hero
+/// holds a two-hander, plus the off hand for a two-handed item (it empties
+/// it). Slot enum order, no duplicates; empty if the class is not in content.
+/// The loot roll view uses it to show what each guild roller wears there
+/// (`[ARCH-040]`, issue #11).
+pub(crate) fn replaced_slots(content: &ContentDb, hero: &Hero, item: &ItemDef) -> Vec<Slot> {
+    let Some(class) = content.by_id(&hero.class) else {
+        return Vec::new();
+    };
+    let two = holds_two_hander(content, hero);
+    let mut slots: Vec<Slot> = slots_for(item.slot_kind, class)
+        .filter(|&slot| !(slot == Slot::OffHand && two))
+        .collect();
+    if item.slot_kind == SlotKind::TwoHand {
+        slots.push(Slot::OffHand);
+    }
+    slots.sort();
+    slots.dedup();
+    slots
+}
+
 #[cfg(test)]
 #[path = "equip_tests.rs"]
 mod tests;

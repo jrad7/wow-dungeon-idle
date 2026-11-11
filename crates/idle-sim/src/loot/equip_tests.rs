@@ -796,3 +796,41 @@ fn extreme_weights_and_stats_never_panic() {
         }
     }
 }
+
+// [PROG-054] [ARCH-040] issue #11: the slots a held loot item would fill
+// or empty, per hero, follow spec 08 §3.4. The gear pack has no ring, so
+// the trinket stands for the two-slot kinds (the same `fits` rule).
+#[test]
+fn replaced_slots_follow_the_slot_table() {
+    use super::replaced_slots;
+    let (mut game, grom) = founded();
+    let db = game.content().clone();
+    let slots = |game: &Game, h: HeroId, id: &str| replaced_slots(&db, hero(game, h), def(&db, id));
+    assert_eq!(
+        slots(&game, grom, "tonic"),
+        vec![Slot::Trinket1, Slot::Trinket2]
+    );
+    // The warrior dual-wields; the mage does not.
+    assert_eq!(
+        slots(&game, grom, "axe"),
+        vec![Slot::MainHand, Slot::OffHand]
+    );
+    assert_eq!(slots(&game, MAGE, "dagger"), vec![Slot::MainHand]);
+    // A two-hander fills the main hand and empties the off hand.
+    assert_eq!(
+        slots(&game, grom, "great_axe"),
+        vec![Slot::MainHand, Slot::OffHand]
+    );
+    assert_eq!(
+        slots(&game, MAGE, "staff"),
+        vec![Slot::MainHand, Slot::OffHand]
+    );
+    // Holding a two-hander closes the off hand to a one-hander.
+    let great = bank(&mut game, "great_axe");
+    equip(&mut game, grom, great).unwrap();
+    assert_eq!(slots(&game, grom, "axe"), vec![Slot::MainHand]);
+    assert_eq!(
+        slots(&game, grom, "great_axe"),
+        vec![Slot::MainHand, Slot::OffHand]
+    );
+}
