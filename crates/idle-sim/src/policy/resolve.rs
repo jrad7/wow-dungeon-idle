@@ -70,6 +70,12 @@ pub(crate) fn resolver(kind: ChoiceKind) -> Resolver {
             apply: talent_pick,
             withdraw: None,
         },
+        // run/rolls (spec 08 §3.7 "Boss loot rolls", issue #7).
+        ChoiceKind::LootRoll => Resolver {
+            validate: no_payload,
+            apply: loot_roll,
+            withdraw: None,
+        },
     }
 }
 
@@ -91,6 +97,15 @@ fn no_payload(
 /// tier, then the next pick or the invite.
 fn talent_pick(ctx: &mut Ctx<'_>, _: &Choice, option: u8, _: Option<ChoicePayload>) {
     crate::progression::talents::resolve(ctx, option);
+}
+
+/// `LootRoll` (spec 08 §3.7): option 0 Rolls, option 1 Passes; then the
+/// next roll, the offer step, or the walk (`run::rolls::resolve`).
+fn loot_roll(ctx: &mut Ctx<'_>, choice: &Choice, option: u8, _: Option<ChoicePayload>) {
+    if !paused_by(ctx, choice) {
+        return;
+    }
+    run::rolls::resolve(ctx, option == 0);
 }
 
 /// Whether `choice` is the one pausing the run (a test may ask a run kind

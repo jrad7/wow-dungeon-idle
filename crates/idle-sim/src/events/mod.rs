@@ -332,6 +332,18 @@ pub enum EventKind {
         count: u16,
         from: LootSource,
     },
+    /// A held boss item was rolled for (spec 08 §3.7 "Boss loot rolls",
+    /// `[PROG-054]`, `[PROG-055]`): every roll in slot order, whether the
+    /// guild passed, the winning party slot, and whether the item went into
+    /// the bag (a guild win, or no roller). A random's win leaves the run.
+    LootRolled {
+        item_instance: ItemInstanceId,
+        item: String,
+        rolls: Vec<LootRollEntry>,
+        passed: bool,
+        winner: Option<u8>,
+        to_bag: bool,
+    },
     /// Coin added to the run's tally: once per won fight with any coin,
     /// once per chest (spec 08 §3.7); in the hub, a `SellItem`'s coin
     /// added to the guild's gold (after `ItemSold`, spec 08 §3.8).
@@ -446,6 +458,15 @@ pub enum SettingChange {
 pub struct BoonOfferView {
     pub boon: String,
     pub downside: Option<String>,
+}
+
+/// One party member's roll in a `LootRolled`: its slot, its roster hero
+/// (`None` for a random), and `1..=100`.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct LootRollEntry {
+    pub slot: u8,
+    pub hero: Option<HeroId>,
+    pub roll: u8,
 }
 
 /// Where a `LootDropped` or `ConsumableUsed` came from.

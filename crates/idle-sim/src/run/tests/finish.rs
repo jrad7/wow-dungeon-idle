@@ -47,16 +47,6 @@ fn finished(events: &[Event]) -> Vec<&crate::state::RunRecord> {
         .collect()
 }
 
-fn dropped(events: &[Event]) -> Vec<crate::state::ItemInstanceId> {
-    events
-        .iter()
-        .filter_map(|e| match e.kind {
-            EventKind::LootDropped { item_instance, .. } => Some(item_instance),
-            _ => None,
-        })
-        .collect()
-}
-
 fn rfc_def(game: &Game) -> &idle_content::run::DungeonDef {
     game.content.by_id(&DungeonId::new(RFC).unwrap()).unwrap()
 }
@@ -225,8 +215,11 @@ fn clear_rolls_chest_and_pays_clear_bonuses() {
     let guild = game.state.guild.as_ref().unwrap();
     assert_eq!(guild.xp, u64::from(def.clear_guild_xp));
     assert_eq!(guild.streaks[&rfc], 3);
-    let bank: Vec<_> = guild.bank.items.iter().map(|i| i.id).collect();
-    assert_eq!(bank, dropped(&events));
+    let mut bank: Vec<_> = guild.bank.items.iter().map(|i| i.id).collect();
+    let mut kept = kept_drops(&events);
+    bank.sort_unstable();
+    kept.sort_unstable();
+    assert_eq!(bank, kept);
     let r = &guild.history[0];
     assert!(r.cleared && r.outcome == RunOutcome::Cleared);
     assert_eq!(finished(&events), vec![r]);

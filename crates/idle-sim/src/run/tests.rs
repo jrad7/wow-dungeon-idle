@@ -21,6 +21,7 @@ use crate::state::{FightSite, PartyMember, RunOutcome, RunPhase, Tick, Vitals};
 const RFC: &str = "dungeon:ragefire_chasm";
 
 mod finish;
+mod rolls;
 mod stalemate;
 mod v1;
 
@@ -929,6 +930,30 @@ fn the_fight_kind_sets_the_wipe_site() {
     }
 }
 
+/// Every `LootDropped` item but those a random won in a boss loot roll,
+/// which leave the run (`[PROG-055]`): what reaches the bank.
+fn kept_drops(events: &[Event]) -> Vec<crate::state::ItemInstanceId> {
+    let gone: Vec<_> = events
+        .iter()
+        .filter_map(|e| match e.kind {
+            EventKind::LootRolled {
+                item_instance,
+                to_bag: false,
+                ..
+            } => Some(item_instance),
+            _ => None,
+        })
+        .collect();
+    events
+        .iter()
+        .filter_map(|e| match e.kind {
+            EventKind::LootDropped { item_instance, .. } => Some(item_instance),
+            _ => None,
+        })
+        .filter(|i| !gone.contains(i))
+        .collect()
+}
+
 /// Ends the fight in progress as a victory with every creature dead.
 fn win_killing_all(game: &mut Game) {
     use crate::combat::unit::Team;
@@ -1054,11 +1079,21 @@ fn won_fight_awards_xp_then_loot_then_gold() {
                 _ => None,
             })
             .collect();
-        let bag: Vec<_> = run.loot_bag.iter().map(|i| i.id).collect();
+        // A boss's wearable drops are held for the rolls (`[PROG-053]`).
+        let mut bag: Vec<_> = run
+            .loot_bag
+            .iter()
+            .chain(&run.loot_rolls)
+            .map(|i| i.id)
+            .collect();
+        let mut dropped = dropped;
+        bag.sort_unstable();
+        dropped.sort_unstable();
         assert_eq!(dropped, bag);
         assert!(
             run.loot_bag
                 .iter()
+                .chain(&run.loot_rolls)
                 .all(|i| i.obtained == (run.id, game.now()))
         );
         let gold: u64 = events
@@ -1124,17 +1159,13 @@ fn rewards_match_the_run_over_real_runs() {
                 "seed {seed} slot {slot}"
             );
         }
-        let dropped: Vec<_> = events
-            .iter()
-            .filter_map(|e| match e.kind {
-                EventKind::LootDropped { item_instance, .. } => Some(item_instance),
-                _ => None,
-            })
-            .collect();
+        let mut dropped = kept_drops(&events);
         // [PROG-051] The bag went to the bank at run end.
         assert!(run.loot_bag.is_empty());
         let guild = game.state.guild.as_ref().unwrap();
-        let bag: Vec<_> = guild.bank.items.iter().map(|i| i.id).collect();
+        let mut bag: Vec<_> = guild.bank.items.iter().map(|i| i.id).collect();
+        dropped.sort_unstable();
+        bag.sort_unstable();
         assert_eq!(dropped, bag, "seed {seed}");
         any_loot |= !bag.is_empty();
         let gold: i64 = events

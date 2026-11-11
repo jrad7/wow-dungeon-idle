@@ -146,7 +146,7 @@ impl Preference {
     /// preference picks by (spec 03 §6, spec 06 §3.10, spec 07 §3.7):
     /// categories are boons'; tags are boons' and event options'; a Decline
     /// option (Skip, Leave, Reject, Decline) exists on boon picks, vendors,
-    /// and both recruit kinds; candidates are recruits', and only an
+    /// both recruit kinds, and loot rolls (Pass); candidates are recruits', and only an
     /// `Invite` can queue one. `avoid`, `first_option`, and
     /// `highest_weight` fit every kind.
     pub fn fits(&self, kind: ChoiceKind) -> bool {
@@ -156,7 +156,7 @@ impl Preference {
             Preference::OptionTag(_) => matches!(kind, K::BoonPick | K::EventDecision),
             Preference::Decline => matches!(
                 kind,
-                K::BoonPick | K::Vendor | K::Invite | K::OfflineRecruit
+                K::BoonPick | K::Vendor | K::Invite | K::OfflineRecruit | K::LootRoll
             ),
             Preference::AcceptBest => matches!(kind, K::Invite | K::OfflineRecruit),
             Preference::QueueBest => kind == K::Invite,

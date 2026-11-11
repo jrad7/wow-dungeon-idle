@@ -23,6 +23,7 @@ const FIXTURES: &[(u32, &str)] = &[
     (8, include_str!("saves/v8.json")),
     (9, include_str!("saves/v9.json")),
     (10, include_str!("saves/v10.json")),
+    (11, include_str!("saves/v11.json")),
 ];
 
 fn content() -> Arc<ContentDb> {
@@ -97,6 +98,29 @@ fn the_fixture_holds_repeat_runs() {
     let old = decode(content(), v9.as_bytes()).unwrap().game.snapshot();
     assert_eq!(old.settings.repeat_runs, None);
     assert_eq!(old.repeat.on, old.settings.auto_pick);
+}
+
+// [SAVE-002] Format 11 (issue #7): a format-10 game mid-dungeon gains the
+// `loot_roll` stream and plays its run to the end, boss loot rolls and all.
+#[test]
+fn a_v10_game_mid_dungeon_finishes_its_run() {
+    let (_, v10) = FIXTURES[9];
+    let mut game = decode(content(), v10.as_bytes()).unwrap().game;
+    assert_eq!(game.snapshot().phase, idle_sim::Phase::InCombat);
+    let done = |g: &idle_sim::Game| {
+        matches!(
+            g.snapshot().phase,
+            idle_sim::Phase::Finished | idle_sim::Phase::FinishedChoice
+        )
+    };
+    for _ in 0..50_000 {
+        if done(&game) {
+            break;
+        }
+        game.tick();
+        game.drain_events();
+    }
+    assert!(done(&game), "{:?}", game.snapshot().phase);
 }
 
 // The fixture is a game mid-fight: it plays on after loading.

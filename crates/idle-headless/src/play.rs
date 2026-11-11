@@ -1697,6 +1697,7 @@ fn choice_title(choice: &Choice) -> &'static str {
         K::Invite => "invite one of the party to the guild",
         K::OfflineRecruit => "a recruit waits from your time away",
         K::TalentPick => "pick a talent",
+        K::LootRoll => "boss loot: roll or pass?",
     }
 }
 

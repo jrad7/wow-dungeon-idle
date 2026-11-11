@@ -25,6 +25,7 @@
     { "id": "policy:vendor", "choice": "vendor", "rules": [ { "prefer": "first_option" } ] },
     { "id": "policy:starter_trait", "choice": "starter_trait", "rules": [ { "prefer": "first_option" } ] },
     { "id": "policy:offline_recruit", "choice": "offline_recruit", "rules": [ { "prefer": "decline" } ] },
-    { "id": "policy:talent_pick", "choice": "talent_pick", "rules": [ { "prefer": "first_option" } ] }
+    { "id": "policy:talent_pick", "choice": "talent_pick", "rules": [ { "prefer": "first_option" } ] },
+    { "id": "policy:loot_roll", "choice": "loot_roll", "rules": [ { "prefer": "first_option" } ] }
   ]
 }

@@ -55,8 +55,8 @@ use super::LoadError;
 use super::combat::SavedCombat;
 use crate::combat::unit::{Combat, GambitSource, UnitSource};
 use crate::state::{
-    GameState, Hero, HeroId, InviteOption, ItemInstance, ItemInstanceId, Run, RunId, RunOffer,
-    RunPhase, WipeSite,
+    Choice, ChoiceContext, GameState, Hero, HeroId, InviteOption, ItemInstance, ItemInstanceId,
+    Run, RunId, RunOffer, RunPhase, WipeSite,
 };
 
 /// Something reconciliation changed, to show the player once (§3.6).
@@ -232,6 +232,18 @@ pub(crate) fn reconcile(
             if flag(content, i) {
                 warnings.push(quarantined(i, None));
             }
+        }
+        // A held boss item content lost is not rolled for: into the bag,
+        // quarantined (`[PROG-056]`'s keep-the-loot rule); [`pending_roll`]
+        // re-asks a `LootRoll` that was about it.
+        let (keep, gone): (Vec<_>, Vec<_>) = std::mem::take(&mut run.loot_rolls)
+            .into_iter()
+            .partition(|i| has(content, &i.def));
+        run.loot_rolls = keep;
+        for mut i in gone {
+            flag(content, &mut i);
+            warnings.push(quarantined(&i, None));
+            run.loot_bag.push(i);
         }
         for m in &mut run.party {
             // A guild member's run copy loses what its roster hero lost.
@@ -544,6 +556,38 @@ pub(crate) fn pending_event(content: &ContentDb, state: &mut GameState) -> Optio
     };
     state.pending_choice = None;
     Some(w)
+}
+
+/// An unfinished run's pending `LootRoll` is about the first held item. When
+/// reconcile took that item out (content lost its def), the stale choice is
+/// dropped and the caller asks for the next held item, or goes on
+/// (`run::rolls::ask_again`); the item's quarantine is the warning. `true`
+/// when it did.
+pub(crate) fn pending_roll(state: &mut GameState) -> bool {
+    let Some(run) = state.run.as_ref() else {
+        return false;
+    };
+    if matches!(run.phase, RunPhase::Finished(_)) {
+        return false;
+    }
+    let Some(Choice {
+        kind: ChoiceKind::LootRoll,
+        context,
+        ..
+    }) = state.pending_choice.as_ref()
+    else {
+        return false;
+    };
+    let held = run.loot_rolls.first().map(|i| i.id);
+    let about = match context {
+        Some(ChoiceContext::LootRoll { item_instance, .. }) => Some(*item_instance),
+        _ => None,
+    };
+    if about.is_some() && about == held {
+        return false;
+    }
+    state.pending_choice = None;
+    true
 }
 
 /// Holds `stock` to the content stock rule: an item that clashes with one

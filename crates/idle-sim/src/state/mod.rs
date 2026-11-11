@@ -316,6 +316,12 @@ pub struct Run {
     /// Items dropped this run (spec 06 §4.1); they move to the guild bank
     /// at run end, cleared or wiped (`[PROG-051]`, task 1.5.4).
     pub(crate) loot_bag: Vec<ItemInstance>,
+    /// A boss reward phase's items still to roll on, in drop order, the
+    /// pending `LootRoll`'s first (spec 08 §3.7 "Boss loot rolls",
+    /// `[PROG-053]`); into the bag if the run ends first (`[PROG-056]`).
+    /// Since format 11.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) loot_rolls: Vec<ItemInstance>,
     /// Coin dropped this run, after the reward multiplier (spec 08 §3.7).
     pub(crate) gold_copper: u64,
     /// Creatures killed in won fights (spec 06 §4.1 `kills`).
@@ -399,6 +405,7 @@ impl Run {
             pending_kills: Vec::new(),
             started_tick,
             loot_bag: Vec::new(),
+            loot_rolls: Vec::new(),
             gold_copper: 0,
             kills: 0,
             boons_taken: Vec::new(),
@@ -757,6 +764,12 @@ pub enum ChoiceContext {
     /// A run-end `TalentPick` (spec 08 §3.3): the roster hero who picks
     /// and the pending tier the pick spends.
     TalentPick { hero: HeroId, tier: u8 },
+    /// A boss drop to Roll or Pass on (spec 08 §3.7, `[PROG-053]`): the
+    /// held item and its content id.
+    LootRoll {
+        item_instance: ItemInstanceId,
+        item: ItemId,
+    },
 }
 
 /// One option of a choice. `enabled: false` options are listed for display

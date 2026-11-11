@@ -65,7 +65,7 @@ const GEAR_SET_STARTER: &str = "starter";
 /// The tag that marks random-starter-gear items (spec 08 §3.6).
 const RANDOM_GEAR_TAG: &str = "random_gear";
 
-const ALL_CHOICE_KINDS: [ChoiceKind; 7] = [
+const ALL_CHOICE_KINDS: [ChoiceKind; 8] = [
     ChoiceKind::BoonPick,
     ChoiceKind::EventDecision,
     ChoiceKind::Vendor,
@@ -73,6 +73,7 @@ const ALL_CHOICE_KINDS: [ChoiceKind; 7] = [
     ChoiceKind::Invite,
     ChoiceKind::OfflineRecruit,
     ChoiceKind::TalentPick,
+    ChoiceKind::LootRoll,
 ];
 
 pub(crate) fn check(t: &Tables, tuning: &PartialTuning, staging: &Staging, d: &mut Diagnostics) {

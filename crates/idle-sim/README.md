@@ -46,7 +46,8 @@ run, guild, progression, loot, policy, offline, save).
   `IdCounters` (`[DOM-003]`), `Phase` (the 9 phases the command matrix and
   the snapshot use), `RunPhase`, `RunOutcome`, `Choice` (with
   `context: Option<ChoiceContext>`, `TalentPick { hero, tier }` for a
-  run-end talent pick, task 1.7.5), `Settings`,
+  run-end talent pick, task 1.7.5, `LootRoll { item_instance, item }` for a
+  boss drop, issue #7), `Settings`,
   `Policy`, `Speed`, `Appearance`. All serde; content ids are strings
   (`[DOM-031]`).
 - `save` (task 1.8.1) — spec 11 §3.1, §3.5, §3.6. `SaveFile` (envelope +
@@ -76,7 +77,11 @@ run, guild, progression, loot, policy, offline, save).
   no-op: a unit saved down by format 8 has no tick to freeze at). Format 10
   (task 5.3.3, ADR-0048 D7) adds `Settings.repeat_runs: Option<bool>`, left out
   when `None` (migration 9 → 10 is a no-op: absent follows auto-pick;
-  fixture `tests/saves/v10.json` sets it).
+  fixture `tests/saves/v10.json` sets it). Format 11 (issue #7) adds
+  `Run.loot_rolls`, `ChoiceContext::LootRoll` and the per-run `loot_roll` RNG
+  stream (migration `v10_loot_roll_stream` seeds it as `begin_run` would;
+  fixture `tests/saves/v11.json`); a held item content lost goes to the bag
+  quarantined and its `LootRoll` is asked again (`reconcile::pending_roll`).
   Reconciliation (`save::reconcile`): unknown items are kept with
   `ItemInstance.quarantined` (off a roster hero into the bank), unknown
   talents dropped with their tier pending again, an unfinished run naming
@@ -395,7 +400,16 @@ run, guild, progression, loot, policy, offline, save).
   use a consumable instead of bagging it (`ConsumableUsed`, then
   `RunAuraApplied` per item, ADR-0036),
   and put its coin in `Run.gold_copper` (`GoldGained`); the clear chest uses
-  them too. Task 1.5.4, `finish` (spec 06 §3.4, §3.9, ADR-0004,
+  them too. `rolls` (issue #7, spec 08 §3.7 "Boss loot rolls",
+  `[PROG-053]`–`[PROG-056]`): after a boss reward phase `hold` moves the drops
+  some member can wear (`eligible`: `check_equip` in the home slot) from the
+  bag to `Run.loot_rolls`; `ask_next` asks one `LootRoll` per item (Roll,
+  enabled only if a guild hero may roll; Pass); `resolve` draws `1..=100` per
+  roller on the `loot_roll` stream (randoms always, guild heroes on Roll),
+  `winner` takes the highest (a tie the earlier slot), emits `LootRolled`, bags
+  a guild win or an unrolled item (a random's win leaves the run), then the
+  next roll or the boss's offer step; `release` bags what is still held at
+  run end. Task 1.5.4, `finish` (spec 06 §3.4, §3.9, ADR-0004,
   ADR-0021): `clear_index` (`clear_at_node`, else the last boss node);
   `clear` once (`Run.cleared`, `DungeonCleared`, `record_clear` into
   `GameState.progress` (`ClearRecord { count, best_ticks` to the clear

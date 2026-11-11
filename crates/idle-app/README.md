@@ -378,6 +378,7 @@ views and content's display strings (`[PRES-050]`), and its `match` on `ChoiceKi
 | `TalentPick` | summary | *Pick a talent for NAME* and the tier, from the choice's `context`; a card per talent with its description |
 | `Invite` | summary | a card per random from `RunView.randoms` (class crest, rarity in colour and words, spec, traits) and Decline; into a full roster, one button per dismissable hero, carrying `ChoicePayload::Dismiss` |
 | `StarterTrait` | hero creation | a card per trait (its icon, name, flavour and the aura's `aura_lines`) and *Choose NAME*, in a dialog over the screen. An option names its trait by name, which content keeps unique |
+| `LootRoll` | overlay | *Boss loot*, the held item's name, and Roll and Pass as plain buttons (issue #7: I7.3 gives it its own pop-up) |
 | `OfflineRecruit` | Candidates | the oldest candidate's card with Accept (one per hero to dismiss when full) and Reject; the others wait their turn |
 
 A boon slate's `BoonOffered` comes just after its `ChoiceRequested`, where the timeline stops, so `ChoiceNotes`

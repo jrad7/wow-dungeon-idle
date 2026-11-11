@@ -536,7 +536,7 @@ fn content_default_policies_pass_the_set_policy_check() {
             rules: def.rules.clone(),
         })
         .collect();
-    assert_eq!(kinds.len(), 7);
+    assert_eq!(kinds.len(), 8);
     game()
         .apply(Command::SetPolicy {
             policy: Policy { kinds },

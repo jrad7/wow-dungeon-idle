@@ -17,6 +17,7 @@ pub(crate) mod finish;
 pub(crate) mod modifiers;
 mod nodes;
 mod rewards;
+pub(crate) mod rolls;
 mod walk;
 
 #[cfg(test)]
