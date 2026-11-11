@@ -59,7 +59,7 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `sheet` | The hero sheet, the Heroes tab: a hero picker, the `StatBlock` table, traits and lifetime stats, the slot grid with Unequip, what the bank holds that the hero can wear with Equip and upgrade marks, the talent tiers with a button per option of a waiting one (`PickTalent`), the spec's abilities. A tooltip on each |
 | `sheet::model` | The sheet's rows with no Bevy. Who can wear a bank item is the sim's `ItemView.contributions`; a tier's options are content's for the spec (ADR-0047) |
 | `tooltips` | Spec 10 §3.8's builders, `item_tooltip`, `aura_tooltip`, `ability_tooltip`, and a trait's and a talent's, from views and content's display data to `TipLine`s (`[PRES-063]`). No Bevy beyond a colour. `resource_amount` shows Rage and Energy out of 100 as the client does, though the sim keeps them out of `rage_max` and `energy_max` (1000 each). `boon_tooltip` for a boon card. `item_icon` is the icon an item's tooltip shows (none when quarantined). `worn_tooltip` is a *Currently equipped: NAME* comparison panel (`TipPanel`) for what a hero wears in a slot, its first ending in whether the held item is an upgrade (issue #11, `[PRES-115]`) |
-| `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `Tabs` (and the HUD's `flat_tabs`), `List`, `Grid`, `Bar` (and the HUD's `smooth_bar`, `hud_frame`, `hud_text`), `Card`, `Modal`, `Toast`, `Tooltip` (and `TipIcon`, `TipCompare`), `Portrait`, `TextField`, and the gallery page |
+| `ui` | The toolkit (`[PRES-060]`–`[PRES-062]`): `theme`, the fonts, `Panel`, `Button`, `IconButton`, `roll_button` (Need, Greed, Pass), `Tabs` (and the HUD's `flat_tabs`), `List`, `Grid`, `Bar` (and the HUD's `smooth_bar`, `hud_frame`, `hud_text`), `Card`, `Modal`, `Toast`, `Tooltip` (and `TipIcon`, `TipCompare`), `Portrait`, `TextField`, and the gallery page |
 | `transfer` | Export, import and the manual slots (spec 11 §3.3, §3.4, §3.8): Settings' Saves rows and the menu's slot cards, below |
 | `script` | Steps that drive the app as a player would. Built-in ones are in `scripts/` |
 | `check` | `--check SECS`, the fault gate for a run on a real renderer (spec 12 §3.9), below |
@@ -88,6 +88,11 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
   border strip is composed into a nine-slice the frame it arrives, as the engine's sprites lose their pixels
   on upload. The stub, and any file that fails, keep the flat theme. Icon buttons, toasts and text fields
   stay flat.
+- **Roll buttons** (issue #12, `ui/roll_button.rs`): `roll_button(fonts, RollFace)` is a square picture with
+  its caption under it. The picture wears `Skin::Roll`, the client's `UI-GroupLoot-{Dice,Coin,Pass}` up face,
+  down while pressed or picked (`UiButton::selected`), greyed (`theme::SKIN_FACE_DISABLED`) when disabled,
+  with the `-Highlight` file over it under the pointer (`style_roll_buttons`). Flat, it is a square in the
+  button colours with a `theme::ROLL_PICKED` edge when picked. The skin asks for the nine files too.
 - **The HUD style** (issue #6, `[PRES-047]`): the run's HUD wears no client texture and looks the same on
   every renderer. `ui::hud_frame` is a flat `theme::HUD_GROUND` with a 1 px `HUD_EDGE` border and no
   `Skin`; `ui::hud_text` is outlined, unwrapped text; `ui::smooth_bar` is a flat solid fill (the HUD passes

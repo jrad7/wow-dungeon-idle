@@ -43,6 +43,42 @@ pub enum Skin {
     Button,
     /// `UI-StatusBar`, in the colour the bar was given.
     StatusBar,
+    /// `UI-GroupLoot-{Dice,Coin,Pass}-*`: a roll button's picture (issue #12). Its face follows the
+    /// button's state (`roll_button.rs`).
+    Roll(RollFace),
+}
+
+/// One of the boss loot pop-up's answers, and the client's group-loot picture for it (issue #12).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum RollFace {
+    /// The white dice.
+    Need,
+    /// The gold coin.
+    Greed,
+    /// The red cross.
+    Pass,
+}
+
+impl RollFace {
+    pub const ALL: [RollFace; 3] = [RollFace::Need, RollFace::Greed, RollFace::Pass];
+
+    /// The word under the picture, and all the stub shows.
+    pub fn caption(self) -> &'static str {
+        match self {
+            RollFace::Need => "Need",
+            RollFace::Greed => "Greed",
+            RollFace::Pass => "Pass",
+        }
+    }
+
+    /// Its parts: up, down, and the highlight drawn over either on hover.
+    pub fn parts(self) -> [Part; 3] {
+        match self {
+            RollFace::Need => [Part::NeedUp, Part::NeedDown, Part::NeedHighlight],
+            RollFace::Greed => [Part::GreedUp, Part::GreedDown, Part::GreedHighlight],
+            RollFace::Pass => [Part::PassUp, Part::PassDown, Part::PassHighlight],
+        }
+    }
 }
 
 /// One of the client files a skin is made of.
@@ -58,10 +94,19 @@ pub enum Part {
     TabActive,
     TabInactive,
     StatusBar,
+    NeedUp,
+    NeedDown,
+    NeedHighlight,
+    GreedUp,
+    GreedDown,
+    GreedHighlight,
+    PassUp,
+    PassDown,
+    PassHighlight,
 }
 
 impl Part {
-    pub const ALL: [Part; 9] = [
+    pub const ALL: [Part; 18] = [
         Part::DialogBorder,
         Part::TooltipBorder,
         Part::TipBorder,
@@ -71,6 +116,15 @@ impl Part {
         Part::TabActive,
         Part::TabInactive,
         Part::StatusBar,
+        Part::NeedUp,
+        Part::NeedDown,
+        Part::NeedHighlight,
+        Part::GreedUp,
+        Part::GreedDown,
+        Part::GreedHighlight,
+        Part::PassUp,
+        Part::PassDown,
+        Part::PassHighlight,
     ];
 
     /// The client's file, as the asset list names it (`[PRES-091]`).
@@ -84,6 +138,15 @@ impl Part {
             Part::TabActive => "Interface/PaperDollInfoFrame/UI-Character-ActiveTab.blp",
             Part::TabInactive => "Interface/PaperDollInfoFrame/UI-Character-InActiveTab.blp",
             Part::StatusBar => "Interface/TargetingFrame/UI-StatusBar.blp",
+            Part::NeedUp => "Interface/Buttons/UI-GroupLoot-Dice-Up.blp",
+            Part::NeedDown => "Interface/Buttons/UI-GroupLoot-Dice-Down.blp",
+            Part::NeedHighlight => "Interface/Buttons/UI-GroupLoot-Dice-Highlight.blp",
+            Part::GreedUp => "Interface/Buttons/UI-GroupLoot-Coin-Up.blp",
+            Part::GreedDown => "Interface/Buttons/UI-GroupLoot-Coin-Down.blp",
+            Part::GreedHighlight => "Interface/Buttons/UI-GroupLoot-Coin-Highlight.blp",
+            Part::PassUp => "Interface/Buttons/UI-GroupLoot-Pass-Up.blp",
+            Part::PassDown => "Interface/Buttons/UI-GroupLoot-Pass-Down.blp",
+            Part::PassHighlight => "Interface/Buttons/UI-GroupLoot-Pass-Highlight.blp",
         }
     }
 
@@ -105,7 +168,17 @@ impl Part {
                 left: 14.0,
                 right: 11.0,
             },
-            Part::StatusBar => Cut::Whole,
+            // The group-loot pictures are a whole square each (`GroupLootFrameTemplate`'s 32 by 32).
+            Part::StatusBar
+            | Part::NeedUp
+            | Part::NeedDown
+            | Part::NeedHighlight
+            | Part::GreedUp
+            | Part::GreedDown
+            | Part::GreedHighlight
+            | Part::PassUp
+            | Part::PassDown
+            | Part::PassHighlight => Cut::Whole,
             Part::DialogBorder => Cut::Backdrop {
                 edge: theme::SKIN_DIALOG_EDGE,
                 fill: theme::SKIN_DIALOG_FILL,
@@ -308,6 +381,7 @@ pub(crate) fn dress_frames(
             Skin::Tip => Part::TipBorder,
             Skin::Button => Part::ButtonUp,
             Skin::StatusBar => Part::StatusBar,
+            Skin::Roll(face) => face.parts()[0],
         };
         let Some(mut image) = skin.image(part) else {
             continue;
@@ -350,6 +424,34 @@ pub(crate) fn button_face(
         theme::SKIN_FACE
     };
     Some(image)
+}
+
+/// A dressed roll button's picture for how it stands, and the highlight over it while the pointer is
+/// on it, as the client draws them: down while pressed and while it is the picked answer, up
+/// otherwise, greyed when disabled. `None` keeps what it has; a highlight not in yet is left off.
+pub(crate) fn roll_face(
+    skin: &UiSkin,
+    face: RollFace,
+    interaction: Interaction,
+    disabled: bool,
+    selected: bool,
+) -> Option<(ImageNode, Option<ImageNode>)> {
+    let [up, down, highlight] = face.parts();
+    let part = match (disabled, interaction, selected) {
+        (true, _, _) => up,
+        (false, Interaction::Pressed, _) | (false, _, true) => down,
+        (false, _, false) => up,
+    };
+    let mut image = skin.image(part)?;
+    image.color = if disabled {
+        theme::SKIN_FACE_DISABLED
+    } else {
+        theme::SKIN_PICTURE
+    };
+    let lit = (interaction == Interaction::Hovered && !disabled)
+        .then(|| skin.image(highlight))
+        .flatten();
+    Some((image, lit))
 }
 
 /// Dressed buttons follow their state with a face, as flat ones do with a colour (`style_buttons`).
@@ -685,5 +787,79 @@ mod tests {
         // A part not in yet keeps the face the button has.
         skin.parts.insert(Part::ButtonDown, State::Missing);
         assert!(button_face(&skin, Pressed, false, false, false).is_none());
+    }
+
+    fn all_ready() -> UiSkin {
+        let mut skin = UiSkin {
+            parts: BTreeMap::new(),
+        };
+        for part in Part::ALL {
+            let image = Handle::<Image>::Uuid(
+                bevy::asset::uuid::Uuid::from_u128(part as u128 + 1),
+                default(),
+            );
+            skin.parts.insert(
+                part,
+                State::Ready {
+                    image,
+                    cell: 0.0,
+                    scale: 1.0,
+                },
+            );
+        }
+        skin
+    }
+
+    // [PRES-060] issue #12: a roll button is down when pressed or picked, up otherwise, greyed when
+    // disabled, and lit by its highlight under the pointer.
+    #[test]
+    fn a_roll_button_shows_how_it_stands() {
+        let mut skin = all_ready();
+        let part_of = |skin: &UiSkin, node: &ImageNode| {
+            Part::ALL
+                .into_iter()
+                .find(|part| skin.image(*part).expect("ready").image == node.image)
+                .expect("a part")
+        };
+        use Interaction::{Hovered, None as Idle, Pressed};
+        for face in RollFace::ALL {
+            let [up, down, highlight] = face.parts();
+            let at = |skin: &UiSkin, interaction, disabled, selected| {
+                let (image, lit) =
+                    roll_face(skin, face, interaction, disabled, selected).expect("ready");
+                (
+                    part_of(skin, &image),
+                    image.color,
+                    lit.map(|lit| part_of(skin, &lit)),
+                )
+            };
+            assert_eq!(
+                at(&skin, Idle, false, false),
+                (up, theme::SKIN_PICTURE, None)
+            );
+            assert_eq!(
+                at(&skin, Idle, false, true),
+                (down, theme::SKIN_PICTURE, None)
+            );
+            assert_eq!(at(&skin, Pressed, false, false).0, down);
+            assert_eq!(
+                at(&skin, Hovered, false, false),
+                (up, theme::SKIN_PICTURE, Some(highlight))
+            );
+            assert_eq!(
+                at(&skin, Hovered, true, true),
+                (up, theme::SKIN_FACE_DISABLED, None)
+            );
+        }
+        // Each face is its own file, and a highlight not in yet leaves the picture lit by nothing.
+        let files: std::collections::BTreeSet<_> = RollFace::ALL
+            .into_iter()
+            .flat_map(RollFace::parts)
+            .map(Part::file)
+            .collect();
+        assert_eq!(files.len(), 9);
+        skin.parts.insert(Part::NeedHighlight, State::Missing);
+        let (_, lit) = roll_face(&skin, RollFace::Need, Hovered, false, false).expect("ready");
+        assert!(lit.is_none());
     }
 }

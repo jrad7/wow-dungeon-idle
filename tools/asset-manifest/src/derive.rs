@@ -129,6 +129,16 @@ const FRAME_FILES: &[&str] = &[
     "Interface\\PaperDollInfoFrame\\UI-Character-ActiveTab.blp",
     "Interface\\PaperDollInfoFrame\\UI-Character-InActiveTab.blp",
     "Interface\\TargetingFrame\\UI-StatusBar.blp",
+    // The boss loot pop-up's Need, Greed and Pass (issue #12).
+    "Interface\\Buttons\\UI-GroupLoot-Dice-Up.blp",
+    "Interface\\Buttons\\UI-GroupLoot-Dice-Down.blp",
+    "Interface\\Buttons\\UI-GroupLoot-Dice-Highlight.blp",
+    "Interface\\Buttons\\UI-GroupLoot-Coin-Up.blp",
+    "Interface\\Buttons\\UI-GroupLoot-Coin-Down.blp",
+    "Interface\\Buttons\\UI-GroupLoot-Coin-Highlight.blp",
+    "Interface\\Buttons\\UI-GroupLoot-Pass-Up.blp",
+    "Interface\\Buttons\\UI-GroupLoot-Pass-Down.blp",
+    "Interface\\Buttons\\UI-GroupLoot-Pass-Highlight.blp",
 ];
 
 /// `CreatureDisplayInfoExtra`'s worn columns that stand models (`benilla-units` `gear.rs`).

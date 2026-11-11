@@ -25,6 +25,7 @@ pub mod gallery;
 mod hud_frame;
 mod modal;
 mod portrait;
+mod roll_button;
 mod skin;
 mod text_field;
 pub mod theme;
@@ -52,7 +53,8 @@ pub use modal::{Modal, ModalSpec, ModalStack, modal};
 pub use portrait::{
     PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, empty_portrait, portrait,
 };
-pub use skin::{Composed, Dressed, Part, Pixels, Skin, UiSkin, compose_backdrop};
+pub use roll_button::{RollButton, RollHighlight, RollPicture, roll_button};
+pub use skin::{Composed, Dressed, Part, Pixels, RollFace, Skin, UiSkin, compose_backdrop};
 pub use text_field::{TextField, TextValue, text_field};
 pub use toast::{ShowToast, Toast, ToastAction, ToastKind, ToastStack};
 pub use tooltip::{
@@ -165,6 +167,7 @@ pub fn plugin(app: &mut App) {
                 )
                     .chain()
                     .run_if(resource_exists::<UiSkin>),
+                roll_button::style_roll_buttons,
                 button::show_focus,
                 text_field::show_fields,
                 containers::scroll_with_wheel,
