@@ -205,6 +205,8 @@ pub const LOOT_BUTTON_PAD: f32 = 14.0;
 pub const LOOT_ROLL_BUTTON: f32 = 40.0;
 /// The flat roll button's edge, which turns [`ROLL_PICKED`] on the picked answer.
 pub const LOOT_ROLL_EDGE: f32 = 2.0;
+/// The small dice or coin beside a roll on the loot results (issue #12).
+pub const LOOT_ROLL_MARK: f32 = 18.0;
 pub const TOAST_WIDTH: f32 = 240.0;
 pub const DIAGNOSTICS_WIDTH: f32 = 380.0;
 /// A one-line text field, such as hero creation's name.
