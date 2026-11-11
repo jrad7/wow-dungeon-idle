@@ -1,7 +1,7 @@
 //! The three tooltip builders of spec 10 §3.8: `item_tooltip`, `aura_tooltip` and `ability_tooltip`,
 //! with a trait's and a talent's built from the last two. Each turns a view, or content's display
 //! data (ADR-0047), into [`TipLine`]s, and works nothing out (`[PRES-063]`, `[PRES-050]`): an item's
-//! converted stats, its upgrades and who can wear it are the sim's (`ItemView`), an aura's modifier lines
+//! upgrades and who can wear it are the sim's (`ItemView`), an aura's modifier lines
 //! are `snapshot::aura_lines`. No Bevy beyond a colour, so the tests need no app.
 //!
 //! The wording is ours, in the client's manner: name in its quality's colour, then what the thing is,
@@ -18,7 +18,6 @@ use idle_content::progression::{
 };
 use idle_sim::snapshot::{AuraView, ItemAuraWhen, ItemView, aura_lines};
 use idle_sim::state::{HeroId, Tick};
-use idle_sim::stats::StatAdds;
 
 use crate::choice_ui::name_of;
 use crate::player::describe::money;
@@ -228,48 +227,15 @@ fn raw_lines(raw: &RawWowStats) -> Vec<TipLine> {
     lines
 }
 
-/// What an item converts to for one hero, in our own stats (spec 04 §3.3): "+40 Health, +12 Attack
-/// Power". Empty when it gives nothing.
-pub fn adds_line(adds: &StatAdds, resource: &str) -> String {
-    let mut parts = Vec::new();
-    for (value, name) in [
-        (adds.health, "Health"),
-        (adds.resource_max, resource),
-        (adds.attack_power, "Attack Power"),
-        (adds.spell_power, "Spell Power"),
-        (adds.armor, "Armor"),
-    ] {
-        if value != 0 {
-            parts.push(format!("{} {name}", signed(value)));
-        }
-    }
-    for (bp, name) in [
-        (adds.haste_bp, "Haste"),
-        (adds.crit_bp, "Crit"),
-        (adds.regen_bp, "regen while casting"),
-    ] {
-        if bp != 0 {
-            let sign = if bp > 0 { "+" } else { "" };
-            parts.push(format!("{sign}{} {name}", percent_bp(bp)));
-        }
-    }
-    for (value, name) in [(adds.mana_per_5s, "mana"), (adds.hp_per_5s, "health")] {
-        if value != 0 {
-            parts.push(format!("{} {name} per 5 s", signed(value)));
-        }
-    }
-    parts.join(", ")
-}
-
-/// What the item tooltip knows of the heroes it names: a name, and the word for their resource.
+/// What the item tooltip knows of the heroes it names: a name, for its upgrade lines.
 pub trait HeroNames {
     fn name(&self, hero: HeroId) -> String;
-    fn resource(&self, hero: HeroId) -> String;
 }
 
 /// `item_tooltip` (spec 10 §3.8, `[PRES-063]`): name in its quality's colour and the quality in words,
-/// slot and type, armour or damage and speed, the raw stats, what they convert to for whom, the item's
-/// auras, required level, upgrades, binding and sell price. A quarantined item says only that it is
+/// slot and type, armour or damage and speed, the raw stats, the item's auras, required level,
+/// upgrades, binding and sell price. What the stats convert to for each hero stays in `ItemView`, not
+/// here (issue #9). A quarantined item says only that it is
 /// unknown (spec 11 §3.6).
 pub fn item_tooltip(item: &ItemView, heroes: &impl HeroNames) -> Vec<TipLine> {
     use idle_content::progression::Quality;
@@ -326,15 +292,6 @@ pub fn item_tooltip(item: &ItemView, heroes: &impl HeroNames) -> Vec<TipLine> {
         ));
         for line in &aura.lines {
             lines.push(TipLine::new(format!("  {line}"), TipTone::Good));
-        }
-    }
-    for to in &item.contributions {
-        let adds = adds_line(&to.adds, &heroes.resource(to.hero));
-        if !adds.is_empty() {
-            lines.push(TipLine::new(
-                format!("For {}: {adds}", heroes.name(to.hero)),
-                TipTone::Dim,
-            ));
         }
     }
     if item.required_level > 1 {
@@ -722,14 +679,12 @@ mod tests {
     use idle_content::progression::Quality;
     use idle_sim::snapshot::{ContributionView, ItemAuraView, UpgradeView};
     use idle_sim::state::ItemInstanceId;
+    use idle_sim::stats::StatAdds;
 
     struct Two;
     impl HeroNames for Two {
         fn name(&self, hero: HeroId) -> String {
             ["Hallkeep", "Brann"][hero.0 as usize - 1].to_owned()
-        }
-        fn resource(&self, hero: HeroId) -> String {
-            ["Rage", "Mana"][hero.0 as usize - 1].to_owned()
         }
     }
 
@@ -798,10 +753,10 @@ mod tests {
         }
     }
 
-    // [PRES-063] [PRES-061] spec 10 §8: an item's tooltip from a fixture, line for line: quality in
-    // colour and in words, the raw stats and what they convert to for each hero who could wear it.
+    // [PRES-063] [PRES-061] spec 10 §8, issue #9: an item's tooltip from a fixture, line for line:
+    // quality in colour and in words, the raw stats, and no line per hero for what they convert to.
     #[test]
-    fn an_items_tooltip_has_raw_and_converted_stats() {
+    fn an_items_tooltip_has_raw_stats_and_no_per_hero_lines() {
         let lines = item_tooltip(&axe(), &Two);
         assert_eq!(
             text(&lines),
@@ -816,8 +771,6 @@ mod tests {
                 "Equip: Improves your chance to get a critical strike by 1%.",
                 "Equip: Fury",
                 "  +5% Health",
-                "For Hallkeep: +70 Health, +58 Attack Power, +1% Crit",
-                "For Brann: +70 Health, +24 Attack Power, +1% Crit",
                 "Requires Level 20",
                 "Item Level 25",
                 "Upgrade for Hallkeep (score +42)",
@@ -829,10 +782,11 @@ mod tests {
             lines[0].tone,
             TipTone::Title(theme::quality_colour(Quality::Rare))
         );
-        assert_eq!(lines[16].tone, TipTone::Money);
+        assert_eq!(lines[14].tone, TipTone::Money);
+        assert!(!text(&lines).iter().any(|l| l.starts_with("For ")));
     }
 
-    // Armour with a resource stat: plate's armour line, and the hero's own word for the pool.
+    // Armour with a resource stat: plate's armour line and the raw stats, nothing per hero (issue #9).
     #[test]
     fn armour_and_a_resource_are_worded() {
         let item = ItemView {
@@ -872,7 +826,6 @@ mod tests {
                 "310 Armor",
                 "+5 Intellect",
                 "Equip: Restores 2 mana per 5 sec.",
-                "For Brann: +75 Mana, +310 Armor, +2 mana per 5 s",
                 "Item Level 25",
             ]
         );

@@ -79,8 +79,8 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
   Quadrata takes over when it has loaded, already-spawned text included. The stub keeps Alegreya, as it
   reads no client.
 - **Frame textures** (task 5.4.5, `ui/skin.rs`): a frame carries a `Skin` (`Dialog` on panels, modals and
-  the summary, offline and choice dialogs; `Tooltip` on tooltips and cards (before issue #6 the HUD's unit frames and the
-  ticker too); `Button` on labelled buttons and tabs; `StatusBar` on a bar's fill). On wenilla `install_renderer`
+  the summary, offline and choice dialogs; `Tooltip` on cards (before issue #6 the HUD's unit frames and the
+  ticker too); `Tip` on the hover window, the same border filled opaque (`theme::SKIN_TIP_FILL`, issue #9); `Button` on labelled buttons and tabs; `StatusBar` on a bar's fill). On wenilla `install_renderer`
   puts in a `UiSkin`, which asks `idle_render_wenilla::client_image` for the client's eight files
   (`UI-DialogBox-Border`, `UI-Tooltip-Border`, `UI-Panel-Button-Up`/`Down`/`Disabled`, the character sheet's
   two tabs, `UI-StatusBar`). As each arrives every frame wearing it is dressed: its flat colours go and a

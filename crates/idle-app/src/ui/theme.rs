@@ -108,6 +108,9 @@ pub const SKIN_DIALOG_FILL: Color = rgba8(0x00, 0x00, 0x00, 0xD0);
 /// Inside a tooltip border: `UI-Tooltip-Background` (grey 138 at 73 %) under the client's
 /// `TOOLTIP_DEFAULT_BACKGROUND_COLOR` (0.09, 0.09, 0.19).
 pub const SKIN_TOOLTIP_FILL: Color = rgba8(0x0C, 0x0C, 0x1A, 0xBB);
+/// Inside the hover window's tooltip border: the client's colour, opaque, so its lines read over
+/// the scene (issue #9). Cards keep [`SKIN_TOOLTIP_FILL`].
+pub const SKIN_TIP_FILL: Color = rgba8(0x0C, 0x0C, 0x1A, 0xFF);
 /// A client button's face, a little under full so the pointer's can brighten it.
 pub const SKIN_FACE: Color = rgb8(0xD0, 0xD0, 0xD0);
 pub const SKIN_FACE_HOVER: Color = Color::WHITE;

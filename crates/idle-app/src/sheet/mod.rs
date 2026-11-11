@@ -299,7 +299,6 @@ fn spawn_sheet(
         return built;
     };
     let names = Roster {
-        db,
         heroes: &snapshot.roster,
     };
     let columns = commands

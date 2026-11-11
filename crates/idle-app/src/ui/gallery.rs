@@ -113,7 +113,7 @@ fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWr
                                         TipLine::new("Rare", TipTone::Dim),
                                         TipLine::new("One-Hand, Sword", TipTone::Body),
                                         TipLine::new("+5 Strength", TipTone::Body),
-                                        TipLine::new("For a hero: +10 Attack Power", TipTone::Good),
+                                        TipLine::new("Equip: +10 Attack Power", TipTone::Good),
                                         TipLine::new("Sells for 1s 20c", TipTone::Money),
                                     ]),
                                 ));

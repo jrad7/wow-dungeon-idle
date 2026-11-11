@@ -182,9 +182,8 @@ pub fn upgrade_mark(item: &ItemView, hero: HeroId) -> Option<String> {
         .map(|u| format!("Upgrade +{}", u.delta))
 }
 
-/// The roster, for the item tooltip's names and resources.
+/// The roster, for the item tooltip's names.
 pub struct Roster<'a> {
-    pub db: &'a ContentDb,
     pub heroes: &'a [HeroView],
 }
 
@@ -194,13 +193,6 @@ impl HeroNames for Roster<'_> {
             .iter()
             .find(|h| h.id == hero)
             .map_or_else(|| "someone gone".to_owned(), |h| h.name.clone())
-    }
-
-    fn resource(&self, hero: HeroId) -> String {
-        self.heroes
-            .iter()
-            .find(|h| h.id == hero)
-            .map_or_else(|| "Resource".to_owned(), |h| resource_of(self.db, h))
     }
 }
 

@@ -263,9 +263,10 @@ fn the_focused_item_shows_its_tooltip() {
         .expect("the button's tooltip")
         .text();
     assert_eq!(words, held);
+    // [PRES-063] issue #9: no line per hero for what the stats convert to.
     assert!(
-        words.iter().any(|w| w.starts_with("For Hallkeep: ")),
-        "the converted stats: {words:?}"
+        !words.iter().any(|w| w.starts_with("For ")),
+        "no per-hero lines: {words:?}"
     );
 
     // Back to the hall, and the tooltip goes with its anchor.

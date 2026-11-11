@@ -508,7 +508,6 @@ fn spawn_bank(
         commands.spawn((ChildOf(list), small(fonts, empty, theme::TEXT_DIM)));
     }
     let names = Roster {
-        db,
         heroes: &snapshot.roster,
     };
     for item in items {

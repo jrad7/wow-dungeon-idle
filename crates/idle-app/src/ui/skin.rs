@@ -1,12 +1,13 @@
 //! The client's frame textures over the flat theme (spec 10 §3.8, task 5.4.5, Phase 4's D8).
 //!
-//! A frame says what it would wear with a [`Skin`]: a panel the dialog border, a tooltip or a unit
-//! frame the tooltip border, a button the panel button, a bar's fill the status bar. It is spawned in
-//! the flat theme's colours, which it keeps when nothing better comes: on the stub, which reads no
-//! client, and for any file the client or the page's export lacks. Where a renderer can read the
-//! client, `UiSkin` asks it for [`FILES`]; as each arrives, every frame that wears it is dressed,
-//! including those already on screen. Dressing clears the flat colours and adds an [`ImageNode`],
-//! which neither moves nor sizes anything, so a screen's layout is the same with and without it.
+//! A frame says what it would wear with a [`Skin`]: a panel the dialog border, a card or a unit
+//! frame the tooltip border, the hover window the same border filled opaque, a button the panel
+//! button, a bar's fill the status bar. It is spawned in the flat theme's colours, which it keeps
+//! when nothing better comes: on the stub, which reads no client, and for any file the client or
+//! the page's export lacks. Where a renderer can read the client, `UiSkin` asks it for each
+//! [`Part`]'s file; as each arrives, every frame that wears it is dressed, including those already
+//! on screen. Dressing clears the flat colours and adds an [`ImageNode`], which neither moves nor
+//! sizes anything, so a screen's layout is the same with and without it.
 //!
 //! The client draws a frame's border from an eight-cell strip (`Backdrop` with an `edgeFile`): left,
 //! right, top, bottom, then the four corners, the top and bottom stored a quarter turn anticlockwise.
@@ -34,8 +35,10 @@ use super::theme;
 pub enum Skin {
     /// `UI-DialogBox-Border`: panels and modals.
     Dialog,
-    /// `UI-Tooltip-Border`: tooltips, cards and the HUD's frames.
+    /// `UI-Tooltip-Border`: cards and the HUD's frames, at the client's see-through fill.
     Tooltip,
+    /// `UI-Tooltip-Border` with an opaque fill: the hover window (issue #9).
+    Tip,
     /// `UI-Panel-Button-*`, or the character sheet's tabs on a tab. Its face follows its state.
     Button,
     /// `UI-StatusBar`, in the colour the bar was given.
@@ -47,6 +50,8 @@ pub enum Skin {
 pub enum Part {
     DialogBorder,
     TooltipBorder,
+    /// The tooltip border's file again, around [`theme::SKIN_TIP_FILL`].
+    TipBorder,
     ButtonUp,
     ButtonDown,
     ButtonDisabled,
@@ -56,9 +61,10 @@ pub enum Part {
 }
 
 impl Part {
-    pub const ALL: [Part; 8] = [
+    pub const ALL: [Part; 9] = [
         Part::DialogBorder,
         Part::TooltipBorder,
+        Part::TipBorder,
         Part::ButtonUp,
         Part::ButtonDown,
         Part::ButtonDisabled,
@@ -71,7 +77,7 @@ impl Part {
     pub fn file(self) -> &'static str {
         match self {
             Part::DialogBorder => "Interface/DialogFrame/UI-DialogBox-Border.blp",
-            Part::TooltipBorder => "Interface/Tooltips/UI-Tooltip-Border.blp",
+            Part::TooltipBorder | Part::TipBorder => "Interface/Tooltips/UI-Tooltip-Border.blp",
             Part::ButtonUp => "Interface/Buttons/UI-Panel-Button-Up.blp",
             Part::ButtonDown => "Interface/Buttons/UI-Panel-Button-Down.blp",
             Part::ButtonDisabled => "Interface/Buttons/UI-Panel-Button-Disabled.blp",
@@ -107,6 +113,10 @@ impl Part {
             Part::TooltipBorder => Cut::Backdrop {
                 edge: theme::SKIN_TOOLTIP_EDGE,
                 fill: theme::SKIN_TOOLTIP_FILL,
+            },
+            Part::TipBorder => Cut::Backdrop {
+                edge: theme::SKIN_TOOLTIP_EDGE,
+                fill: theme::SKIN_TIP_FILL,
             },
         }
     }
@@ -295,6 +305,7 @@ pub(crate) fn dress_frames(
         let part = match worn {
             Skin::Dialog => Part::DialogBorder,
             Skin::Tooltip => Part::TooltipBorder,
+            Skin::Tip => Part::TipBorder,
             Skin::Button => Part::ButtonUp,
             Skin::StatusBar => Part::StatusBar,
         };
@@ -611,6 +622,20 @@ mod tests {
         assert_eq!(composed.pixels.at(0, 0), [0, 0, 0, 0]);
         assert_eq!(composed.pixels.at(edge / 4, edge / 4), [10, 20, 30, 200]);
         assert_eq!(composed.pixels.at(edge, edge), [10, 20, 30, 200]);
+    }
+
+    // [PRES-060] issue #9: the hover window's border is filled opaque; cards keep the client's fill.
+    #[test]
+    fn the_hover_windows_fill_is_opaque() {
+        let Cut::Backdrop { fill, .. } = Part::TipBorder.cut() else {
+            panic!("a backdrop");
+        };
+        assert_eq!(fill.alpha(), 1.0);
+        assert_eq!(Part::TipBorder.file(), Part::TooltipBorder.file());
+        let Cut::Backdrop { fill, .. } = Part::TooltipBorder.cut() else {
+            panic!("a backdrop");
+        };
+        assert!(fill.alpha() < 1.0);
     }
 
     #[test]

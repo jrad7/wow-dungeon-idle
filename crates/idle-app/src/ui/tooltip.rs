@@ -171,7 +171,7 @@ pub(crate) fn show_tooltips(
             place(node, at, window),
             BackgroundColor(theme::PANEL),
             BorderColor::all(theme::BORDER),
-            super::Skin::Tooltip,
+            super::Skin::Tip,
             GlobalZIndex(theme::Z_TOOLTIP),
             FocusPolicy::Pass,
             Pickable::IGNORE,

@@ -9,10 +9,14 @@ use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::ui::UiGlobalTransform;
+use bevy::window::PrimaryWindow;
 use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
-use idle_app::ui::{BarFill, Dressed, Panel, Part, Skin, TabButton, Tabs, UiButton, UiSkin, theme};
+use idle_app::ui::{
+    BarFill, Dressed, Panel, Part, Skin, TabButton, Tabs, Tooltip, TooltipPanel, UiButton, UiSkin,
+    theme,
+};
 use idle_render_stub::{StubRenderer, headless_plugins};
 
 const SETTLE_FRAMES: u32 = 8;
@@ -240,6 +244,60 @@ fn a_missing_file_keeps_the_flat_theme() {
     for button in worn(&mut app, Skin::Button) {
         assert!(app.world().get::<Dressed>(button).is_some());
     }
+}
+
+// [PRES-060] issue #9: the hover window wears the tooltip border filled opaque, so it reads over the
+// scene; it is dressed like any other frame, and the cards keep the client's see-through fill.
+#[test]
+fn a_hovered_tooltip_is_opaque_on_the_client() {
+    let mut app = gallery(1280, 720);
+    let skin = skin(&mut app);
+    app.insert_resource(skin);
+    until_settled(&mut app);
+    assert!(
+        app.world()
+            .resource::<UiSkin>()
+            .ready()
+            .contains(&Part::TipBorder)
+    );
+
+    let world = app.world_mut();
+    let anchor = world
+        .query_filtered::<Entity, With<Tooltip>>()
+        .single(world)
+        .expect("the gallery's tooltip");
+    let at = world
+        .get::<UiGlobalTransform>(anchor)
+        .expect("a node")
+        .translation;
+    let window = world
+        .query_filtered::<Entity, With<PrimaryWindow>>()
+        .single(world)
+        .expect("a window");
+    world
+        .get_mut::<Window>(window)
+        .expect("a window")
+        .set_physical_cursor_position(Some(at.as_dvec2()));
+    settle(&mut app);
+
+    let world = app.world_mut();
+    let (panel, on) = world
+        .query::<(Entity, &TooltipPanel)>()
+        .single(world)
+        .expect("the hover window");
+    assert_eq!(on.anchor, anchor);
+    assert_eq!(world.get::<Skin>(panel), Some(&Skin::Tip));
+    assert!(world.get::<Dressed>(panel).is_some(), "dressed");
+    assert_eq!(
+        world.get::<BackgroundColor>(panel).expect("a background").0,
+        theme::TRANSPARENT
+    );
+    assert_eq!(theme::SKIN_TIP_FILL.alpha(), 1.0, "opaque");
+    assert!(theme::SKIN_TOOLTIP_FILL.alpha() < 1.0, "cards see-through");
+    assert!(
+        !worn(&mut app, Skin::Tooltip).is_empty(),
+        "cards still Tooltip"
+    );
 }
 
 // With no skin, the stub's case, nothing is dressed: the flat theme as it was.
