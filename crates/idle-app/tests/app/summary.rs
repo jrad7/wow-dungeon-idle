@@ -5,7 +5,7 @@
 //! it off a tier waits for the hero sheet. So this game has the policy ask it, then turns auto-pick off,
 //! which leaves it to the player, and plays the whole run in the app before the summary waits.
 //!
-//! Tags: PRES-051, PRES-111.
+//! Tags: PRES-001, PRES-051, PRES-111.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -13,12 +13,15 @@ use std::time::Duration;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::choice_ui::ChoiceAnswer;
-use idle_app::screens::CommandFailures;
+use idle_app::hub::HubTab;
+use idle_app::saves::{MemorySaveStore, SaveSlot, Saves};
+use idle_app::screens::{CommandFailures, Intent};
 use idle_app::summary::{SummaryChoice, SummaryContinue};
 use idle_app::ui::{Disabled, UiEvent};
 use idle_app::{AppConfig, AppState, RunState, Session};
 use idle_content::common::ChoiceKind;
-use idle_sim::state::Speed;
+use idle_sim::save::Style;
+use idle_sim::state::{OptionAction, Phase, Speed};
 use idle_sim::{Command, Game};
 
 const LIMIT: u32 = 40_000;
@@ -195,4 +198,158 @@ fn the_talent_pick_comes_before_the_invite_and_continue_waits() {
     assert!(failures.is_empty(), "{failures:?}");
     let roster = &app.world().resource::<Session>().snapshot().roster;
     assert_eq!(roster.len(), 2, "the invite's first card joined");
+}
+
+/// A guild back from an offline catch-up that queued recruits (spec 07 §3.7), its last run played out
+/// online to the summary: the run-end panels wait and `Guild.pending_invites` holds a candidate.
+fn game_over_with_a_recruit_queued() -> Game {
+    let db = Arc::new(idle_content::load_dir(content()).expect("the base pack"));
+    let mut game = Game::new(db, 6);
+    game.apply(command(
+        r#"{ "CreateHero": {
+            "name": "Queued", "race": "race:orc", "class": "class:warrior",
+            "spec": "spec:warrior.protection",
+            "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+        } }"#,
+    ))
+    .expect("hero");
+    let slate = game.pending_choice().expect("the trait slate").id;
+    game.apply(Command::ResolveChoice {
+        choice: slate,
+        option: 0,
+        payload: None,
+    })
+    .expect("a trait");
+    game.apply(command(
+        r#"{ "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] } }"#,
+    ))
+    .expect("a run");
+    // Six hours away, at 10 ticks a second.
+    idle_sim::offline::simulate(&mut game, 6 * 3600 * 10, Default::default());
+    game.apply(Command::SetSpeed { speed: Speed::X4 })
+        .expect("speed");
+    let queued = |game: &Game| {
+        !game
+            .snapshot()
+            .guild
+            .expect("a guild")
+            .pending_invites
+            .is_empty()
+    };
+    assert!(queued(&game), "the catch-up queued a recruit");
+    // The catch-up ends inside a run (an offline session keeps starting runs with candidates queued;
+    // online, `StartRun` refuses them), and that run plays on online. Auto-pick answers its boons; the
+    // run-end panels wait for the app.
+    assert!(game.snapshot().run.is_some(), "the catch-up ends in a run");
+    game.apply(Command::SetAutoPick { enabled: true })
+        .expect("auto-pick");
+    for _ in 0..100_000 {
+        if matches!(game.phase(), Phase::Finished | Phase::FinishedChoice) {
+            assert!(queued(&game), "still queued at the summary");
+            game.apply(Command::SetAutoPick { enabled: false })
+                .expect("auto-pick off");
+            game.drain_events();
+            return game;
+        }
+        game.tick();
+    }
+    panic!("the run never ended: {:?}", game.phase());
+}
+
+/// The enabled button of the pending choice's Decline option, else its lowest one.
+fn decline_button(app: &mut App) -> Option<Entity> {
+    let choice = app.world().resource::<Session>().pending_choice()?.clone();
+    let decline = choice
+        .options
+        .iter()
+        .position(|o| o.facts.action == OptionAction::Decline);
+    let world = app.world_mut();
+    let mut answers = world.query_filtered::<(Entity, &ChoiceAnswer), Without<Disabled>>();
+    answers
+        .iter(world)
+        .filter(|(_, a)| a.choice == choice.id)
+        .min_by_key(|(_, a)| (Some(usize::from(a.option)) != decline, a.option))
+        .map(|(entity, _)| entity)
+}
+
+// [PRES-001] [PRES-051] Issue #14: a recruit queued offline comes up as `OfflineRecruit` in the tick
+// after `AcknowledgeSummary` (the phase is `HubChoice`, not `Hub`). The summary still leaves for the
+// hall, which shows the recruit; it does not sit on a greyed-out Continue.
+#[test]
+fn continue_reaches_the_hall_with_a_recruit_waiting() {
+    let mut app = app();
+    // Long frames, so the sim ticks in the frame that takes Continue.
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+        250,
+    )));
+    // Opened from a save made at the summary, with no time away: the app enters `Run::Summary`.
+    let save = idle_sim::save::encode(
+        &game_over_with_a_recruit_queued(),
+        100,
+        idle_app::saves::now_unix(),
+        Style::Compact,
+    );
+    app.insert_resource(Saves::new(MemorySaveStore::with([(SaveSlot::Auto, save)])));
+    until(&mut app, "the main menu", |app| {
+        *app.world().resource::<State<AppState>>().get() == AppState::MainMenu
+    });
+    app.world_mut()
+        .write_message(Intent::Continue { away: false });
+    until(&mut app, "the summary", |app| {
+        app.world()
+            .get_resource::<State<RunState>>()
+            .is_some_and(|s| *s.get() == RunState::Summary)
+    });
+    while let Some(kind) = pending_kind(&app) {
+        assert_ne!(kind, ChoiceKind::OfflineRecruit, "not before Continue");
+        until(&mut app, "a panel's button", |app| {
+            decline_button(app).is_some()
+        });
+        let button = decline_button(&mut app).expect("the button");
+        press(&mut app, button);
+    }
+    until(&mut app, "Continue", continue_enabled);
+    let button = {
+        let world = app.world_mut();
+        let mut buttons = world.query_filtered::<Entity, With<SummaryContinue>>();
+        buttons.iter(world).next().expect("Continue")
+    };
+    let before = app.world().resource::<Session>().now();
+    app.world_mut().write_message(UiEvent::Pressed(button));
+    app.update();
+    assert!(
+        app.world().resource::<Session>().now() > before,
+        "the sim ticked in the Continue frame"
+    );
+    assert_eq!(
+        pending_kind(&app),
+        Some(ChoiceKind::OfflineRecruit),
+        "the queued recruit is up"
+    );
+    until(&mut app, "the hall", |app| {
+        *app.world().resource::<State<AppState>>().get() == AppState::Hub
+    });
+    // The hall's Candidates tab holds the recruit, as after an offline report.
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Candidates;
+    until(&mut app, "the recruit's button", |app| {
+        decline_button(app).is_some()
+    });
+    assert_eq!(pending_kind(&app), Some(ChoiceKind::OfflineRecruit));
+    let failures = &app.world().resource::<CommandFailures>().0;
+    assert!(failures.is_empty(), "{failures:?}");
+    let waiting = |app: &App| {
+        app.world()
+            .resource::<Session>()
+            .snapshot()
+            .guild
+            .expect("a guild")
+            .pending_invites
+            .len()
+    };
+    let before = waiting(&app);
+    let reject = decline_button(&mut app).expect("Reject");
+    press(&mut app, reject);
+    assert_eq!(waiting(&app), before - 1, "Reject answered the recruit");
+    let failures = &app.world().resource::<CommandFailures>().0;
+    assert!(failures.is_empty(), "{failures:?}");
 }
