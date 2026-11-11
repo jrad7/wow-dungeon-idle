@@ -27,7 +27,7 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `player::frames` | `Frames`: `snapshot().combat` as of the tick on screen (`[PRES-023]`), and the next tick's |
 | `player::skip` | `Control`: the pause and the skip |
 | `player::controls` | `Space`, `1–4`, and the bar: speeds, skip, Abandon with a confirm, *Paused* |
-| `hud` | Party and enemy unit frames over a fight, drawn from `Frames` (`[PRES-040]`) |
+| `hud` | Party and enemy unit frames over a fight, drawn from `Frames` (`[PRES-040]`) in the HUD style (`[PRES-047]`, issue #6) |
 | `hud::model` | What each frame says, with no Bevy: pools, XP, cast, auras; the walk's party frames (`walk_frames`) |
 | `hud::meter` | The damage meter (`[PRES-045]`, issue #4): `DamageMeter` sums the party's damage from released events, ranked `rows()`; the ticker panel's `LogTab` and the meter's bars |
 | `choice_ui` | Every `ChoiceKind` on screen (`[PRES-051]`): `layout` with no Bevy, `screen_of`, `spawn_layout`, `Run::Choice`'s overlay |
@@ -291,8 +291,17 @@ so it stands with the sweep (`[PRES-063]`).
 **Between fights** (task 5.4.1, D10 of Phase 5) the party keeps its frames: `Frames::walk` holds the sim's
 `run.vitals` (`Game::party_vitals`) as of the tick on screen, kept only where it changed, and `walk_frames` turns
 each member into a frame with name, level, HP, resource and XP and no cast or aura (`HudFrames.walk`; the
-aura row takes no room, so a walk frame is name, bars and the XP slot). They show on the walk, through a choice and a fight's last beats, not while loading or on the
+aura area takes no room, so a walk frame is its block alone). They show on the walk, through a choice and a fight's last beats, not while loading or on the
 summary. A member carried dead reads Dead.
+
+**The look** (issue #6, design A, `[PRES-047]`): a frame is a row of a 220 px flat `ui::hud_frame` block and,
+on the screen's inner side, an aura area six 22 px icons wide. The block holds a 24 px `ui::smooth_bar` in the
+class colour (an enemy's hostile red, grey once down) with the level and name at its outer end and
+`hud::model::hp_text`'s `4.2K | 87%` at its inner one (enemy frames mirror it), a 6 px resource bar and a party
+frame's 2 px XP strip; under it, 2 px apart, the cast bar's 16 px slot, which keeps its room between casts: the
+ability's icon, its name and `hud::model::cast_time_text` of `CastFrame.secs_left`. Auras show debuffs first
+(red edge) then buffs (black edge), the picture zoomed past its baked border, seconds left at the foot under a
+minute (`aura_secs_text`), stacks top right. Nothing under a `HudColumn` carries a `Skin`.
 
 `hud` draws the frames, remakes them when the fight or its units change, and otherwise moves bars, words and
 sweeps in place. Each frame's node holds its `UnitFrame` (`UnitFrameNode`). `tests/app/hud.rs` plays a whole RFC run

@@ -1,7 +1,8 @@
 //! The run's HUD in the real app on the stub (spec 10 §3.6, `[PRES-040]`, `[RUN-019]`): the frames on
 //! screen are the sim's at every presented tick, held to a separate game fed the same commands at the same
 //! ticks, the walk's party frames too (D10 of Phase 5), each aura icon's tooltip is `aura_tooltip` of
-//! its aura (`[PRES-063]`), and the bar's speed and Abandon buttons do what they say.
+//! its aura (`[PRES-063]`), the bar's speed and Abandon buttons do what they say, and the HUD fits the
+//! screen in its own style (`[PRES-047]`, issue #6).
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -12,15 +13,19 @@ use bevy::input::keyboard::{Key, KeyboardInput, NativeKey};
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
+use bevy::ui::UiGlobalTransform;
+use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::hud::model::{UnitFrame, fraction, hp_text, xp_fraction};
 use idle_app::hud::{AuraIcon, FrameBar, Hud, HudColumn, UnitFrameNode};
-use idle_app::player::controls::{AbandonButton, AbandonConfirm, SpeedButton};
+use idle_app::player::controls::{AbandonButton, AbandonConfirm, RunControls, SpeedButton};
+use idle_app::player::ticker::TickerPanel;
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::session::Content;
 use idle_app::tooltips::aura_tooltip;
-use idle_app::ui::{Bar, ModalAnswer, Tooltip, UiButton};
-use idle_app::{AppConfig, AppState, RunState, Session};
+use idle_app::ui::{Bar, ModalAnswer, Skin, Tooltip, UiButton, theme};
+use idle_app::{AppConfig, AppState, GamePlugin, RunState, Session};
 use idle_content::abilities::AuraKind;
+use idle_render_stub::{StubRenderer, headless_plugins};
 use idle_sim::snapshot::{AuraView, CombatView, MemberVitalsView, UnitStatus, aura_lines};
 use idle_sim::state::{Speed, Team, Tick};
 use idle_sim::{Command, Game};
@@ -352,11 +357,21 @@ fn check_drawn(app: &mut App) -> usize {
         };
         assert_eq!(bar.target(), want, "{kind:?} of {}", owner.name);
         if kind == FrameBar::Hp {
-            let words: Vec<String> = children
-                .iter()
-                .filter_map(|child| texts.get(world, *child).ok().map(|text| text.0.clone()))
-                .collect();
-            assert_eq!(words, [hp_text(owner)], "{}", owner.name);
+            // Design A: the level, the name and the figures, on the bar (issue #6).
+            let mut words = Vec::new();
+            let mut under = children.clone();
+            while let Some(at) = under.pop() {
+                if let Ok(text) = texts.get(world, at) {
+                    words.push(text.0.clone());
+                }
+                if let Some(more) = world.get::<Children>(at) {
+                    under.extend(more.iter());
+                }
+            }
+            words.sort();
+            let mut want = vec![hp_text(owner), owner.level.to_string(), owner.name.clone()];
+            want.sort();
+            assert_eq!(words, want, "{}", owner.name);
         }
         checked += 1;
     }
@@ -562,4 +577,201 @@ fn abandon_asks_and_then_ends_the_run() {
     let guild = session(&app).snapshot().guild.expect("a guild");
     let record = &guild.history.last().expect("a record of the run").record;
     assert_eq!(record.outcome, idle_sim::state::RunOutcome::Abandoned);
+}
+
+/// The app on a window nothing draws in, `width` × `height` at `scale`, so the HUD lays out.
+fn on_a_window(width: u32, height: u32, scale: f32) -> App {
+    let renderer = StubRenderer::new();
+    let plugin = renderer.plugin();
+    let mut app = App::new();
+    app.add_plugins(headless_plugins().set(WindowPlugin {
+        primary_window: Some(Window {
+            resolution: WindowResolution::new(width, height).with_scale_factor_override(1.0),
+            ..default()
+        }),
+        exit_condition: ExitCondition::DontExit,
+        ..default()
+    }));
+    app.add_plugins(plugin);
+    let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+    app.insert_resource(UiScale(scale)).add_plugins(GamePlugin {
+        config: AppConfig {
+            headless: true,
+            content: Some(content),
+            seed: Some(SEED),
+            ..AppConfig::default()
+        },
+        renderer: std::sync::Mutex::new(Some(Box::new(renderer))),
+        script: None,
+    });
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+        50,
+    )));
+    app.finish();
+    app.cleanup();
+    app
+}
+
+/// `(min, max)` of a node on the screen, in physical pixels; `None` for one laid out to nothing.
+fn bounds_of(world: &World, entity: Entity) -> Option<(Vec2, Vec2)> {
+    let node = world.get::<ComputedNode>(entity)?;
+    let at = world.get::<UiGlobalTransform>(entity)?;
+    let half = node.size() / 2.0;
+    (node.size().x > 0.0 && node.size().y > 0.0)
+        .then(|| (at.translation - half, at.translation + half))
+}
+
+/// Half a pixel of rounding either way.
+const EPSILON: f32 = 1.0;
+
+/// Each way the HUD breaks `[PRES-047]`'s layout rule now: a part off the screen, or two parts on each
+/// other. Hands back the problems and how many frames it measured.
+fn hud_layout_problems(app: &mut App, width: u32, height: u32) -> (Vec<String>, usize) {
+    let screen = Vec2::new(width as f32, height as f32);
+    let world = app.world_mut();
+    let named = |world: &mut World| -> Vec<(String, Entity)> {
+        let mut out = Vec::new();
+        let mut frames = world.query::<(Entity, &UnitFrameNode)>();
+        for (entity, frame) in frames.iter(world) {
+            out.push((format!("{}'s frame", frame.0.name), entity));
+        }
+        let mut panels = world.query_filtered::<Entity, With<TickerPanel>>();
+        out.extend(
+            panels
+                .iter(world)
+                .map(|e| ("the ticker panel".to_owned(), e)),
+        );
+        let mut controls = world.query_filtered::<Entity, With<RunControls>>();
+        out.extend(
+            controls
+                .iter(world)
+                .map(|e| ("the run controls".to_owned(), e)),
+        );
+        out
+    };
+    let parts = named(world);
+    let mut icons = world.query::<(Entity, &AuraIcon)>();
+    let icons: Vec<(String, Entity)> = icons
+        .iter(world)
+        .map(|(entity, icon)| (format!("{} on {:?}", icon.aura, icon.unit), entity))
+        .collect();
+    let mut problems = Vec::new();
+    let mut placed = Vec::new();
+    let mut frames = 0;
+    for (name, entity) in parts.iter().chain(&icons) {
+        let Some((min, max)) = bounds_of(world, *entity) else {
+            continue;
+        };
+        if min.x < -EPSILON
+            || min.y < -EPSILON
+            || max.x > screen.x + EPSILON
+            || max.y > screen.y + EPSILON
+        {
+            problems.push(format!("{name} is off the screen: {min} to {max}"));
+        }
+        if parts.iter().any(|(_, part)| part == entity) {
+            frames += usize::from(name.ends_with("frame"));
+            placed.push((name.clone(), min, max));
+        }
+    }
+    for (at, (a, a_min, a_max)) in placed.iter().enumerate() {
+        for (b, b_min, b_max) in &placed[at + 1..] {
+            let apart = a_max.x <= b_min.x + EPSILON
+                || b_max.x <= a_min.x + EPSILON
+                || a_max.y <= b_min.y + EPSILON
+                || b_max.y <= a_min.y + EPSILON;
+            if !apart {
+                problems.push(format!(
+                    "{a} ({a_min} to {a_max}) and {b} ({b_min} to {b_max}) overlap"
+                ));
+            }
+        }
+    }
+    (problems, frames)
+}
+
+// [PRES-047] [PRES-061] Into the first fight of the seeded Ragefire Chasm run, at the small window and
+// the largest UI scale and at the large window and the smallest, every frame, aura icon, the ticker
+// panel and the run controls are on the screen, and no two of the frames, the panel and the controls
+// overlap. Measured through the fight's first seconds, as auras come and go.
+#[test]
+fn the_hud_fits_and_nothing_overlaps() {
+    for (width, height, scale) in [
+        (1280, 720, theme::UI_SCALE_MAX),
+        (2560, 1440, theme::UI_SCALE_MIN),
+    ] {
+        let mut app = on_a_window(width, height, scale);
+        let mut issued = Issued::default();
+        into_a_run(&mut app, &mut issued);
+        until(&mut app, "a fight's frames", |app| {
+            app.world()
+                .resource::<Hud>()
+                .shown()
+                .is_some_and(|shown| !shown.walk && !shown.enemies.is_empty())
+        });
+        let (mut measured, mut icons) = (0, 0);
+        for step in 0..400 {
+            app.update();
+            if step % 10 != 0 {
+                continue;
+            }
+            let fight = app
+                .world()
+                .resource::<Hud>()
+                .shown()
+                .is_some_and(|shown| !shown.walk);
+            if !fight {
+                break;
+            }
+            let (problems, frames) = hud_layout_problems(&mut app, width, height);
+            assert!(
+                problems.is_empty(),
+                "{width}x{height} at {scale}:\n{}",
+                problems.join("\n")
+            );
+            assert!(frames >= 2, "{width}x{height}: {frames} frames laid out");
+            icons += find::<AuraIcon>(&mut app).len();
+            measured += 1;
+        }
+        assert!(measured >= 5, "{width}x{height}: {measured} measures");
+        eprintln!("{width}x{height} at {scale}: {measured} measures, {icons} aura icons seen");
+    }
+}
+
+// [PRES-047] The HUD wears none of the client's frame textures: no node under a column has a `Skin`.
+#[test]
+fn no_hud_node_wears_a_skin() {
+    let mut app = app();
+    let mut issued = Issued::default();
+    into_a_run(&mut app, &mut issued);
+    until(&mut app, "a fight's frames", |app| {
+        app.world()
+            .resource::<Hud>()
+            .shown()
+            .is_some_and(|shown| !shown.walk && !shown.enemies.is_empty())
+    });
+    for _ in 0..40 {
+        app.update();
+    }
+    let world = app.world_mut();
+    let columns: Vec<Entity> = world
+        .query_filtered::<Entity, With<HudColumn>>()
+        .iter(world)
+        .collect();
+    let mut skinned = world.query::<(Entity, &Skin)>();
+    let mut under = 0;
+    for (entity, skin) in skinned.iter(world) {
+        let mut up = Some(entity);
+        while let Some(at) = up {
+            assert!(
+                !columns.contains(&at),
+                "{entity} under a HUD column wears {skin:?}"
+            );
+            up = world.get::<ChildOf>(at).map(ChildOf::parent);
+        }
+        under += 1;
+    }
+    let mut frames = world.query::<&UnitFrameNode>();
+    assert!(frames.iter(world).count() >= 2, "frames to look under");
+    eprintln!("{under} skinned nodes elsewhere");
 }

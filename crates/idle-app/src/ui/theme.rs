@@ -179,7 +179,7 @@ pub const HUD_AURA_ZOOM: f32 = 2.0;
 pub const HUD_AURAS_PER_ROW: usize = 6;
 /// Inside a bar: the room between its text and its ends.
 pub const HUD_TEXT_INSET: f32 = 4.0;
-/// An aura's seconds and stacks, and a frame's level.
+/// An aura's seconds and stacks.
 pub const FONT_HUD_SMALL: f32 = 10.0;
 /// The meter/log panel.
 pub const HUD_PANEL_WIDTH: f32 = 300.0;

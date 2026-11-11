@@ -23,7 +23,7 @@ use idle_content::common::Resource;
 use idle_content::id::{AbilityId, AuraId};
 use idle_sim::events::UnitVisual;
 use idle_sim::snapshot::{CombatUnitView, CombatView, MemberVitalsView, UnitStatus, XpView};
-use idle_sim::state::{Team, UnitId};
+use idle_sim::state::{TICKS_PER_SEC, Team, UnitId};
 
 /// One unit's frame.
 #[derive(Clone, Debug, PartialEq)]
@@ -56,6 +56,8 @@ pub struct CastFrame {
     pub ends_at: u64,
     /// How far the bar has filled.
     pub fraction: f32,
+    /// Seconds to go, as of the screen ([`cast_secs_left`]).
+    pub secs_left: f32,
 }
 
 /// One aura icon.
@@ -177,6 +179,7 @@ impl HudModel {
                 name: cast.name.clone(),
                 icon: cast.icon.clone(),
                 ends_at: cast.ends_at.0,
+                secs_left: cast_secs_left(cast.ends_at.0, tick, into),
                 fraction: if length == 0 {
                     1.0
                 } else {
@@ -290,13 +293,53 @@ pub fn xp_fraction(xp: XpView) -> Option<f32> {
     (xp.next > 0).then(|| (xp.xp as f32 / xp.next as f32).clamp(0.0, 1.0))
 }
 
-/// The HP bar's words.
+/// The HP bar's figures (issue #6, design A): `4.2K | 87%`, HP shortened as the damage meter does and
+/// its percent of the maximum, rounded; "Dead" or "Fled" in their place.
 pub fn hp_text(frame: &UnitFrame) -> String {
     match frame.status {
         UnitStatus::Dead => "Dead".to_owned(),
         UnitStatus::Fled => "Fled".to_owned(),
-        UnitStatus::Active | UnitStatus::Inactive => format!("{} / {}", frame.hp, frame.hp_max),
+        UnitStatus::Active | UnitStatus::Inactive => format!(
+            "{} | {}%",
+            crate::hud::meter::format_amount(u64::from(frame.hp)),
+            hp_percent(frame.hp, frame.hp_max)
+        ),
     }
+}
+
+/// `hp` of `max` as a whole percent, rounded half up; 0 of a zero maximum. Never 0 while any HP is left,
+/// nor 100 while any is gone, so a frame never says a living unit is dead or a hurt one whole.
+pub fn hp_percent(hp: u32, max: u32) -> u32 {
+    if max == 0 {
+        return 0;
+    }
+    let (hp, max) = (u64::from(hp.min(max)), u64::from(max));
+    let rounded = ((hp * 100 + max / 2) / max) as u32;
+    if hp > 0 && hp < max {
+        rounded.clamp(1, 99)
+    } else {
+        rounded
+    }
+}
+
+/// A cast's seconds left, at `tick` with the screen `into` of the way to the next: `ends_at` less both,
+/// in seconds, never below 0.
+pub fn cast_secs_left(ends_at: u64, tick: u64, into: f32) -> f32 {
+    let left = ends_at as f32 - tick as f32 - into;
+    (left / TICKS_PER_SEC as f32).max(0.0)
+}
+
+/// A cast bar's time text: its seconds left to one decimal, `1.4`.
+pub fn cast_time_text(secs_left: f32) -> String {
+    format!("{:.1}", secs_left.max(0.0))
+}
+
+/// The seconds under an aura's icon (issue #6, design A): whole seconds left as of its clock, rounded up,
+/// shown only under a minute; none for an aura with no clock or none left.
+pub fn aura_secs_text(aura: &AuraFrame) -> Option<String> {
+    let left = aura.until?.saturating_sub(aura.clock);
+    let secs = left.div_ceil(TICKS_PER_SEC);
+    (secs > 0 && secs < 60).then(|| secs.to_string())
 }
 
 #[cfg(test)]
@@ -391,7 +434,7 @@ mod tests {
         assert_eq!((shown.hp, shown.hp_max), (7, 100));
         assert_eq!((shown.resource_now, shown.resource_max), (10, 40));
         assert_eq!(shown.resource, Some(Resource::Mana));
-        assert_eq!(hp_text(shown), "7 / 100");
+        assert_eq!(hp_text(shown), "7 | 7%");
         assert_eq!(HudModel::default().update(None, 12, 0.0, db()), None);
     }
 
@@ -424,7 +467,7 @@ mod tests {
             (Some(Resource::Energy), 640, 1000)
         );
         assert_eq!(first.class.as_deref(), Some("class:rogue"));
-        assert_eq!(hp_text(first), "210 / 300");
+        assert_eq!(hp_text(first), "210 | 70%");
         assert_eq!(hp_text(&frames.party[1]), "Dead");
         assert!(first.cast.is_none() && first.auras.is_empty());
         assert_eq!(first.xp, Some(0.25), "30 of 120");
@@ -567,5 +610,99 @@ mod tests {
             .auras[0]
             .remaining;
         assert_eq!(first, later);
+    }
+
+    fn sample(hp: u32, hp_max: u32, status: UnitStatus) -> UnitFrame {
+        UnitFrame {
+            unit: UnitId(0),
+            team: Team::Party,
+            name: "Brakka".to_owned(),
+            level: 60,
+            class: Some("class:warrior".to_owned()),
+            status,
+            hp,
+            hp_max,
+            resource: None,
+            resource_now: 0,
+            resource_max: 0,
+            xp: None,
+            cast: None,
+            auras: Vec::new(),
+        }
+    }
+
+    // [PRES-040] [PRES-047] Design A's figures: HP shortened as the meter does, and its percent.
+    #[test]
+    fn the_health_text_is_amount_and_percent() {
+        assert_eq!(
+            hp_text(&sample(4850, 4850, UnitStatus::Active)),
+            "4.8K | 100%"
+        );
+        assert_eq!(
+            hp_text(&sample(4213, 4850, UnitStatus::Active)),
+            "4.2K | 87%"
+        );
+        assert_eq!(hp_text(&sample(0, 4850, UnitStatus::Dead)), "Dead");
+        assert_eq!(hp_text(&sample(900, 4850, UnitStatus::Fled)), "Fled");
+        assert_eq!(
+            hp_text(&sample(1_234_567, 2_000_000, UnitStatus::Active)),
+            "1.2M | 62%"
+        );
+        // Nearly whole is not whole, and a sliver is not nothing.
+        assert_eq!(hp_percent(9_999, 10_000), 99);
+        assert_eq!(hp_percent(1, 10_000), 1);
+        assert_eq!(hp_percent(0, 10_000), 0);
+        assert_eq!(hp_percent(5, 0), 0);
+    }
+
+    // [PRES-040] [PRES-047] A cast's seconds left come from its end and the screen's tick, never below 0.
+    #[test]
+    fn a_cast_counts_down_to_nothing() {
+        let tps = TICKS_PER_SEC;
+        let start = 100;
+        let ends_at = start + 3 * tps;
+        assert_eq!(cast_secs_left(ends_at, start, 0.0), 3.0);
+        assert_eq!(cast_time_text(cast_secs_left(ends_at, start, 0.0)), "3.0");
+        let middle = cast_secs_left(ends_at, start + tps + tps / 2, 0.0);
+        assert!((middle - 1.5).abs() < 1e-4, "{middle}");
+        assert_eq!(cast_time_text(middle), "1.5");
+        assert_eq!(cast_secs_left(ends_at, ends_at + 2, 0.5), 0.0);
+        assert_eq!(cast_time_text(0.0), "0.0");
+        // The screen's way into a tick counts.
+        assert!(cast_secs_left(ends_at, start, 0.5) < 3.0);
+    }
+
+    // [PRES-040] [PRES-047] An aura says its seconds only under a minute, rounded up.
+    #[test]
+    fn an_auras_seconds_show_under_a_minute() {
+        let tps = TICKS_PER_SEC;
+        let aura = |until: Option<u64>, clock: u64| AuraFrame {
+            aura: "aura:renew".to_owned(),
+            name: "Renew".to_owned(),
+            icon: None,
+            kind: AuraKind::Buff,
+            stacks: 1,
+            until,
+            remaining: None,
+            still: false,
+            clock,
+        };
+        assert_eq!(aura_secs_text(&aura(Some(1000 + 60 * tps), 1000)), None);
+        assert_eq!(aura_secs_text(&aura(Some(1000 + 90 * tps), 1000)), None);
+        assert_eq!(
+            aura_secs_text(&aura(Some(1000 + 59 * tps), 1000)).as_deref(),
+            Some("59")
+        );
+        assert_eq!(
+            aura_secs_text(&aura(Some(1000 + 59 * tps + 1), 1000)),
+            None,
+            "59 s and a tick rounds up to a minute, which is hidden"
+        );
+        assert_eq!(
+            aura_secs_text(&aura(Some(1001), 1000)).as_deref(),
+            Some("1")
+        );
+        assert_eq!(aura_secs_text(&aura(Some(1000), 1000)), None);
+        assert_eq!(aura_secs_text(&aura(None, 1000)), None);
     }
 }

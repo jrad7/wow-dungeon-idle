@@ -1,4 +1,7 @@
-//! The run's HUD: party frames on the left, enemy frames on the right (spec 10 §3.6, `[PRES-040]`).
+//! The run's HUD: party frames on the left, enemy frames on the right (spec 10 §3.6, `[PRES-040]`), in
+//! the HUD style of issue #6's design A (`[PRES-047]`): a flat frame per unit with a class-coloured (or,
+//! for an enemy, hostile red) health bar carrying level, name and `4.2K | 87%`, a resource bar and a party
+//! frame's XP strip; a detached cast bar under it; aura icons beside it on the screen's inner side.
 //!
 //! [`model`] says what each frame shows, from [`Frames::shown`], the sim's own view of the tick on
 //! screen, and between fights the party's from [`Frames::walk`] (D10 of Phase 5). An aura icon carries
@@ -19,7 +22,10 @@ use idle_content::common::Resource;
 use idle_render::IconRef;
 use idle_sim::snapshot::{AuraView, UnitStatus, aura_lines};
 use idle_sim::state::{Team, Tick, UnitId};
-use model::{AuraFrame, HudFrames, HudModel, UnitFrame, fraction, hp_text, walk_frames};
+use model::{
+    AuraFrame, HudFrames, HudModel, UnitFrame, aura_secs_text, cast_time_text, fraction, hp_text,
+    walk_frames,
+};
 
 use crate::player::Player;
 use crate::player::frames::Frames;
@@ -27,7 +33,8 @@ use crate::session::Content;
 use crate::states::{AppState, RunState};
 use crate::tooltips::aura_tooltip;
 use crate::ui::{
-    Bar, BarKind, PortraitSource, TipLine, Tooltip, UiFonts, portrait, sized_bar, theme,
+    Bar, BarFill, Portrait, PortraitSource, TipLine, Tooltip, UiFonts, empty_portrait, hud_frame,
+    hud_text, portrait, smooth_bar, theme, tint_fill,
 };
 
 /// The frames as last drawn, and what the model keeps between frames.
@@ -60,19 +67,31 @@ impl Hud {
 struct Parts {
     frame: Entity,
     name: Entity,
+    level: Entity,
     hp: Entity,
     hp_text: Entity,
     resource: Option<Entity>,
-    /// A party frame's XP bar; an enemy frame has none.
+    /// A party frame's XP strip; an enemy frame has none.
     xp: Option<Entity>,
-    cast_slot: Entity,
+    /// The detached cast bar's frame, hidden between casts; its slot keeps its room.
+    cast_frame: Entity,
+    cast_icon: Entity,
     cast: Entity,
     cast_text: Entity,
+    cast_time: Entity,
     auras: Entity,
-    /// What the aura row was built for: each aura's id and stacks.
+    /// What the aura area was built for: each aura's id and stacks, in the order shown.
     aura_key: Vec<(String, u8)>,
-    /// Each aura icon and its sweep, in the row's order.
-    icons: Vec<(Entity, Entity)>,
+    /// Each aura icon's nodes, in the order shown.
+    icons: Vec<AuraParts>,
+}
+
+/// One aura icon's nodes.
+#[derive(Clone, Copy, Debug)]
+struct AuraParts {
+    icon: Entity,
+    sweep: Entity,
+    secs: Entity,
 }
 
 /// A column of frames, by side.
@@ -124,14 +143,15 @@ pub(crate) fn spawn_hud(mut commands: Commands, mut hud: ResMut<Hud>) {
             position_type: PositionType::Absolute,
             top: px(theme::SPACE_XL),
             flex_direction: FlexDirection::Column,
-            row_gap: px(theme::SPACE_S),
-            width: px(theme::UNIT_FRAME_WIDTH),
+            row_gap: px(theme::HUD_FRAME_GAP),
             ..default()
         };
         if left {
             node.left = px(theme::SPACE_XL);
+            node.align_items = AlignItems::FlexStart;
         } else {
             node.right = px(theme::SPACE_XL);
+            node.align_items = AlignItems::FlexEnd;
             // Under the speed and skip bar.
             node.top = px(theme::SPACE_XL * 2.0 + theme::BAR_HEIGHT * 2.0);
         }
@@ -146,26 +166,106 @@ pub(crate) fn spawn_hud(mut commands: Commands, mut hud: ResMut<Hud>) {
 }
 
 /// The resource bar's colour.
-fn resource_kind(resource: Resource) -> BarKind {
+fn resource_colour(resource: Resource) -> Color {
     match resource {
-        Resource::Mana => BarKind::Mana,
-        Resource::Rage => BarKind::Rage,
-        Resource::Energy => BarKind::Energy,
+        Resource::Mana => theme::BAR_MANA,
+        Resource::Rage => theme::BAR_RAGE,
+        Resource::Energy => theme::BAR_ENERGY,
+    }
+}
+
+fn gone(frame: &UnitFrame) -> bool {
+    matches!(frame.status, UnitStatus::Dead | UnitStatus::Fled)
+}
+
+/// The health bar's fill: a hero's class colour, an enemy's hostile red, grey once down.
+fn health_colour(frame: &UnitFrame) -> Color {
+    if gone(frame) {
+        return theme::HUD_GONE;
+    }
+    match frame.team {
+        Team::Party => frame
+            .class
+            .as_deref()
+            .map_or(theme::HUD_TEXT, theme::class_colour),
+        Team::Enemy => theme::HUD_HOSTILE,
     }
 }
 
 fn name_colour(frame: &UnitFrame) -> Color {
-    if matches!(frame.status, UnitStatus::Dead | UnitStatus::Fled) {
-        return theme::TEXT_DISABLED;
+    if gone(frame) {
+        theme::HUD_TEXT_DIM
+    } else {
+        theme::HUD_TEXT
     }
-    frame
-        .class
-        .as_deref()
-        .map_or(theme::TEXT, theme::class_colour)
 }
 
-fn name_line(frame: &UnitFrame) -> String {
-    format!("{}  {}", frame.level, frame.name)
+/// A row that reads from the frame's outer edge in: left to right on the party's side, right to left on
+/// the enemies'.
+fn inward(team: Team) -> FlexDirection {
+    match team {
+        Team::Party => FlexDirection::Row,
+        Team::Enemy => FlexDirection::RowReverse,
+    }
+}
+
+/// A bar's words: a row over the whole bar, inset from its ends, its two ends' text apart.
+fn bar_words(direction: FlexDirection) -> impl Bundle {
+    (
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(0),
+            right: px(0),
+            top: px(0),
+            bottom: px(0),
+            padding: UiRect::horizontal(px(theme::HUD_TEXT_INSET)),
+            flex_direction: direction,
+            justify_content: JustifyContent::SpaceBetween,
+            align_items: AlignItems::Center,
+            column_gap: px(theme::HUD_TEXT_INSET),
+            ..default()
+        },
+        Pickable::IGNORE,
+    )
+}
+
+/// Room for text that gives way: it shrinks, and clips what does not fit, so a long name never wraps.
+fn clipping(direction: FlexDirection) -> impl Bundle {
+    (
+        Node {
+            flex_direction: direction,
+            align_items: AlignItems::Center,
+            column_gap: px(theme::HUD_TEXT_INSET),
+            flex_shrink: 1.0,
+            min_width: px(0),
+            overflow: Overflow::clip(),
+            ..default()
+        },
+        Pickable::IGNORE,
+    )
+}
+
+/// Text that keeps its size.
+fn fixed() -> Node {
+    Node {
+        flex_shrink: 0.0,
+        ..default()
+    }
+}
+
+/// The aura area's width: [`theme::HUD_AURAS_PER_ROW`] icons and the gaps between.
+fn aura_area_width() -> f32 {
+    let icons = theme::HUD_AURAS_PER_ROW as f32;
+    icons * theme::HUD_AURA_ICON + (icons - 1.0) * theme::HUD_AURA_GAP
+}
+
+/// The order a frame's auras show in: debuffs first, then the rest, each as the view has them.
+fn aura_order(frame: &UnitFrame) -> Vec<&AuraFrame> {
+    let (debuffs, rest): (Vec<_>, Vec<_>) = frame
+        .auras
+        .iter()
+        .partition(|aura| aura.kind == AuraKind::Debuff);
+    debuffs.into_iter().chain(rest).collect()
 }
 
 /// Spawns `child` under `parent` and hands back its id.
@@ -175,10 +275,10 @@ fn child(commands: &mut Commands, parent: Entity, bundle: impl Bundle) -> Entity
     id
 }
 
-/// One frame's nodes. Under the resource bar is a slot the cast bar shows in while the unit casts; on
-/// a party frame it holds the XP bar (issue #3), on an enemy's it is empty between casts, so frames keep
-/// their height. A walk frame has no aura row (`display: none`); frames are made again when the walk
-/// gives way to a fight.
+/// One frame's nodes (design A): a row of the frame block and, on the screen's inner side, its auras.
+/// The block is the flat frame (health with its words, resource, a party frame's XP strip) over the
+/// detached cast bar's slot, which keeps its room between casts so frames never jump. A walk frame has
+/// no aura area (`display: none`); frames are made again when the walk gives way to a fight.
 fn spawn_frame(
     commands: &mut Commands,
     fonts: &UiFonts,
@@ -186,98 +286,111 @@ fn spawn_frame(
     frame: &UnitFrame,
     walk: bool,
 ) -> Parts {
-    let display = if walk { Display::None } else { Display::Flex };
+    let direction = inward(frame.team);
     let root = child(
         commands,
         column,
         (
             UnitFrameNode(frame.clone()),
             Node {
-                flex_direction: FlexDirection::Column,
-                row_gap: px(theme::SPACE_XS),
-                padding: UiRect::all(px(theme::SPACE_S)),
-                border: UiRect::all(px(theme::BORDER_WIDTH)),
-                width: percent(100),
+                flex_direction: direction,
+                align_items: AlignItems::FlexStart,
+                column_gap: px(theme::HUD_AURA_GAP),
                 ..default()
             },
-            BackgroundColor(theme::UNIT_FRAME),
-            BorderColor::all(theme::BORDER),
-            crate::ui::Skin::Tooltip,
             Pickable::IGNORE,
+        ),
+    );
+    let block = child(
+        commands,
+        root,
+        (
+            Node {
+                flex_direction: FlexDirection::Column,
+                row_gap: px(theme::HUD_CAST_GAP),
+                width: px(theme::HUD_FRAME_WIDTH),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ),
+    );
+    let body = child(
+        commands,
+        block,
+        hud_frame(Node {
+            flex_direction: FlexDirection::Column,
+            row_gap: px(theme::HUD_EDGE_WIDTH),
+            width: percent(100),
+            ..default()
+        }),
+    );
+    let hp = child(
+        commands,
+        body,
+        (
+            FrameBar::Hp,
+            smooth_bar(
+                health_colour(frame),
+                fraction(frame.hp as f32, frame.hp_max),
+                theme::HUD_HEALTH_HEIGHT,
+            ),
+        ),
+    );
+    let words = child(commands, hp, bar_words(direction));
+    let label = child(commands, words, clipping(direction));
+    let level = child(
+        commands,
+        label,
+        (
+            hud_text(
+                fonts,
+                frame.level.to_string(),
+                theme::FONT_SMALL,
+                theme::HUD_TEXT_DIM,
+            ),
+            fixed(),
         ),
     );
     let name = child(
         commands,
-        root,
-        theme::text(
+        label,
+        hud_text(
             fonts,
-            name_line(frame),
+            frame.name.clone(),
             theme::FONT_SMALL,
             name_colour(frame),
         ),
     );
-    let hp = child(
-        commands,
-        root,
-        (
-            FrameBar::Hp,
-            sized_bar(
-                fonts,
-                BarKind::Health,
-                fraction(frame.hp as f32, frame.hp_max),
-                None,
-                theme::BAR_HEIGHT_CAST,
-            ),
-        ),
-    );
     let hp_text = child(
         commands,
-        hp,
+        words,
         (
-            theme::text(fonts, hp_text(frame), theme::FONT_SMALL, theme::TEXT),
-            theme::text_shadow(),
+            hud_text(fonts, hp_text(frame), theme::FONT_SMALL, theme::HUD_TEXT),
+            fixed(),
         ),
     );
     let resource = frame.resource.map(|resource| {
         child(
             commands,
-            root,
+            body,
             (
                 FrameBar::Resource,
-                sized_bar(
-                    fonts,
-                    resource_kind(resource),
+                smooth_bar(
+                    resource_colour(resource),
                     fraction(frame.resource_now as f32, frame.resource_max),
-                    None,
-                    theme::BAR_HEIGHT_THIN,
+                    theme::HUD_POWER_HEIGHT,
                 ),
             ),
         )
     });
-    // The XP bar and the cast bar share a slot: the cast covers the XP bar while it runs.
-    let slot = child(
-        commands,
-        root,
-        Node {
-            height: px(theme::BAR_HEIGHT_CAST),
-            width: percent(100),
-            align_items: AlignItems::Center,
-            ..default()
-        },
-    );
     let xp = (frame.team == Team::Party).then(|| {
         child(
             commands,
-            slot,
+            body,
             (
                 FrameBar::Xp,
-                sized_bar(
-                    fonts,
-                    BarKind::Xp,
-                    frame.xp.unwrap_or(0.0),
-                    None,
-                    theme::BAR_HEIGHT_THIN,
-                ),
+                smooth_bar(theme::BAR_XP, frame.xp.unwrap_or(0.0), theme::HUD_XP_HEIGHT),
                 if frame.xp.is_some() {
                     Visibility::Inherited
                 } else {
@@ -286,64 +399,107 @@ fn spawn_frame(
             ),
         )
     });
-    let cast_slot = child(
+    // The cast bar's slot: always its height, the bar in it only while the unit casts.
+    let slot = child(
+        commands,
+        block,
+        (
+            Node {
+                height: px(theme::HUD_CAST_HEIGHT),
+                width: percent(100),
+                ..default()
+            },
+            Pickable::IGNORE,
+        ),
+    );
+    let cast_frame = child(
         commands,
         slot,
         (
-            Node {
-                position_type: PositionType::Absolute,
+            hud_frame(Node {
+                flex_direction: direction,
+                column_gap: px(theme::HUD_EDGE_WIDTH),
                 width: percent(100),
                 height: percent(100),
                 ..default()
-            },
+            }),
             Visibility::Hidden,
+        ),
+    );
+    let inner = theme::HUD_CAST_HEIGHT - 2.0 * theme::HUD_EDGE_WIDTH;
+    let cast_icon = child(commands, cast_frame, empty_portrait(inner));
+    let track = child(
+        commands,
+        cast_frame,
+        (
+            Node {
+                flex_grow: 1.0,
+                min_width: px(0),
+                height: percent(100),
+                ..default()
+            },
+            Pickable::IGNORE,
         ),
     );
     let cast = child(
         commands,
-        cast_slot,
-        (
-            FrameBar::Cast,
-            sized_bar(fonts, BarKind::Cast, 0.0, None, theme::BAR_HEIGHT_CAST),
-        ),
+        track,
+        (FrameBar::Cast, smooth_bar(theme::BAR_CAST, 0.0, inner)),
     );
+    let cast_words = child(commands, cast, bar_words(direction));
+    let cast_label = child(commands, cast_words, clipping(direction));
     let cast_text = child(
         commands,
-        cast,
+        cast_label,
+        hud_text(fonts, "", theme::FONT_SMALL, theme::HUD_TEXT),
+    );
+    let cast_time = child(
+        commands,
+        cast_words,
         (
-            theme::text(fonts, "", theme::FONT_SMALL, theme::TEXT),
-            theme::text_shadow(),
+            hud_text(fonts, "", theme::FONT_SMALL, theme::HUD_TEXT),
+            fixed(),
         ),
     );
     let auras = child(
         commands,
         root,
-        Node {
-            display,
-            min_height: px(theme::AURA_ICON),
-            column_gap: px(theme::SPACE_XS),
-            row_gap: px(theme::SPACE_XS),
-            flex_wrap: FlexWrap::Wrap,
-            ..default()
-        },
+        (
+            Node {
+                display: if walk { Display::None } else { Display::Flex },
+                flex_direction: direction,
+                flex_wrap: FlexWrap::Wrap,
+                column_gap: px(theme::HUD_AURA_GAP),
+                row_gap: px(theme::HUD_AURA_GAP),
+                width: px(aura_area_width()),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ),
     );
     Parts {
         frame: root,
         name,
+        level,
         hp,
         hp_text,
         resource,
         xp,
-        cast_slot,
+        cast_frame,
+        cast_icon,
         cast,
         cast_text,
+        cast_time,
         auras,
         aura_key: Vec::new(),
         icons: Vec::new(),
     }
 }
 
-/// One aura's icon, its stacks, its sweep and its tooltip; hands back the icon and the sweep.
+/// One aura's icon (design A): a 1 px edge, red for a debuff and black for a buff, the picture zoomed past
+/// the edge to hide its baked border, the sweep, its seconds at its foot under a minute, its stacks at
+/// the top right, and its tooltip.
 fn spawn_aura(
     commands: &mut Commands,
     fonts: &UiFonts,
@@ -351,23 +507,24 @@ fn spawn_aura(
     unit: UnitId,
     aura: &AuraFrame,
     tip: Vec<TipLine>,
-) -> (Entity, Entity) {
-    let border = match aura.kind {
-        AuraKind::Debuff => theme::AURA_DEBUFF,
-        AuraKind::Buff | AuraKind::Hidden => theme::AURA_BUFF,
+) -> AuraParts {
+    let edge = match aura.kind {
+        AuraKind::Debuff => theme::HUD_AURA_DEBUFF_EDGE,
+        AuraKind::Buff | AuraKind::Hidden => theme::HUD_AURA_BUFF_EDGE,
     };
     let icon = child(
         commands,
         row,
         (
             Node {
-                width: px(theme::AURA_ICON),
-                height: px(theme::AURA_ICON),
-                border: UiRect::all(px(theme::BORDER_WIDTH)),
+                width: px(theme::HUD_AURA_ICON),
+                height: px(theme::HUD_AURA_ICON),
+                border: UiRect::all(px(theme::HUD_EDGE_WIDTH)),
                 overflow: Overflow::clip(),
+                flex_shrink: 0.0,
                 ..default()
             },
-            BorderColor::all(border),
+            BorderColor::all(edge),
             BackgroundColor(theme::SLOT),
             AuraIcon {
                 unit,
@@ -377,12 +534,22 @@ fn spawn_aura(
         ),
     );
     if let Some(name) = &aura.icon {
-        child(
+        let zoom = child(
             commands,
             icon,
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(-theme::HUD_AURA_ZOOM),
+                top: px(-theme::HUD_AURA_ZOOM),
+                ..default()
+            },
+        );
+        child(
+            commands,
+            zoom,
             portrait(
                 PortraitSource::Icon(IconRef(name.clone())),
-                theme::AURA_ICON - 2.0 * theme::BORDER_WIDTH,
+                theme::HUD_AURA_ICON - 2.0 * theme::HUD_EDGE_WIDTH + 2.0 * theme::HUD_AURA_ZOOM,
             ),
         );
     }
@@ -402,28 +569,49 @@ fn spawn_aura(
             BackgroundColor(theme::AURA_SWEEP),
         ),
     );
+    let foot = child(
+        commands,
+        icon,
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(0),
+            right: px(0),
+            bottom: px(0),
+            justify_content: JustifyContent::Center,
+            ..default()
+        },
+    );
+    let secs = child(
+        commands,
+        foot,
+        hud_text(
+            fonts,
+            aura_secs_text(aura).unwrap_or_default(),
+            theme::FONT_HUD_SMALL,
+            theme::HUD_TEXT,
+        ),
+    );
     if aura.stacks > 1 {
         child(
             commands,
             icon,
             (
+                hud_text(
+                    fonts,
+                    aura.stacks.to_string(),
+                    theme::FONT_HUD_SMALL,
+                    theme::HUD_TEXT,
+                ),
                 Node {
                     position_type: PositionType::Absolute,
                     right: px(0),
-                    bottom: px(-theme::SPACE_XS),
+                    top: px(0),
                     ..default()
                 },
-                theme::text(
-                    fonts,
-                    aura.stacks.to_string(),
-                    theme::FONT_SMALL,
-                    theme::TEXT,
-                ),
-                theme::text_shadow(),
             ),
         );
     }
-    (icon, sweep)
+    AuraParts { icon, sweep, secs }
 }
 
 /// How much of the icon is covered: the time gone.
@@ -480,11 +668,13 @@ pub(crate) fn draw_hud(
     mut hud: ResMut<Hud>,
     mut columns: Query<(Entity, &HudColumn, &mut Visibility), Without<UnitFrameNode>>,
     mut nodes: Query<&mut UnitFrameNode>,
-    mut bars: Query<&mut Bar>,
+    mut bars: Query<(&mut Bar, &Children)>,
+    mut fills: Query<&mut BackgroundColor, With<BarFill>>,
     mut texts: Query<(&mut Text, &mut TextColor)>,
     mut visibility: Query<&mut Visibility, (Without<HudColumn>, Without<UnitFrameNode>)>,
     mut sweeps: Query<&mut Node, With<AuraSweep>>,
     mut tips: Query<&mut Tooltip, With<AuraIcon>>,
+    mut portraits: Query<&mut Portrait>,
 ) {
     let hud = hud.as_mut();
     let layout = hud.shown.as_ref().map(|shown| {
@@ -552,36 +742,52 @@ pub(crate) fn draw_hud(
                 }
             }
         };
-        say(parts.name, name_line(frame), Some(name_colour(frame)));
+        say(parts.name, frame.name.clone(), Some(name_colour(frame)));
+        say(parts.level, frame.level.to_string(), None);
         say(parts.hp_text, hp_text(frame), None);
-        let cast_name = frame
-            .cast
-            .as_ref()
-            .map_or_else(String::new, |cast| cast.name.clone());
+        let (cast_name, cast_time) = frame.cast.as_ref().map_or_else(
+            || (String::new(), String::new()),
+            |cast| (cast.name.clone(), cast_time_text(cast.secs_left)),
+        );
         say(parts.cast_text, cast_name, None);
+        say(parts.cast_time, cast_time, None);
 
-        let mut move_bar = |entity: Entity, to: f32, snap: bool| {
-            if let Ok(mut bar) = bars.get_mut(entity)
-                && bar.target() != to
-            {
+        let mut move_bar = |entity: Entity, to: f32, snap: bool, colour: Option<Color>| {
+            let Ok((mut bar, children)) = bars.get_mut(entity) else {
+                return;
+            };
+            if bar.target() != to {
                 if snap {
                     bar.snap(to);
                 } else {
                     bar.set(to);
                 }
             }
+            if let Some(colour) = colour {
+                for child in children {
+                    if let Ok(fill) = fills.get_mut(*child) {
+                        tint_fill(None, fill, colour);
+                    }
+                }
+            }
         };
-        move_bar(parts.hp, fraction(frame.hp as f32, frame.hp_max), false);
+        move_bar(
+            parts.hp,
+            fraction(frame.hp as f32, frame.hp_max),
+            false,
+            Some(health_colour(frame)),
+        );
         if let Some(resource) = parts.resource {
             move_bar(
                 resource,
                 fraction(frame.resource_now as f32, frame.resource_max),
                 false,
+                None,
             );
         }
         // XP jumps after a fight: the tween shows it fill.
         if let Some(xp) = parts.xp {
-            move_bar(xp, frame.xp.unwrap_or(0.0), false);
+            move_bar(xp, frame.xp.unwrap_or(0.0), false, None);
             if let Ok(mut shown) = visibility.get_mut(xp) {
                 shown.set_if_neq(if frame.xp.is_some() {
                     Visibility::Inherited
@@ -595,24 +801,29 @@ pub(crate) fn draw_hud(
             parts.cast,
             frame.cast.as_ref().map_or(0.0, |cast| cast.fraction),
             true,
+            None,
         );
-        if let Ok(mut slot) = visibility.get_mut(parts.cast_slot) {
+        if let Ok(mut slot) = visibility.get_mut(parts.cast_frame) {
             slot.set_if_neq(if frame.cast.is_some() {
                 Visibility::Inherited
             } else {
                 Visibility::Hidden
             });
         }
+        if let Some(cast) = &frame.cast
+            && let Ok(mut icon) = portraits.get_mut(parts.cast_icon)
+        {
+            icon.set_source(PortraitSource::Icon(IconRef(cast.icon.clone())));
+        }
 
-        let key: Vec<(String, u8)> = frame
-            .auras
+        let ordered = aura_order(frame);
+        let key: Vec<(String, u8)> = ordered
             .iter()
             .map(|aura| (aura.aura.clone(), aura.stacks))
             .collect();
         if key != parts.aura_key {
             commands.entity(parts.auras).despawn_related::<Children>();
-            parts.icons = frame
-                .auras
+            parts.icons = ordered
                 .iter()
                 .map(|aura| {
                     let lines = tip(aura);
@@ -621,15 +832,16 @@ pub(crate) fn draw_hud(
                 .collect();
             parts.aura_key = key;
         } else {
-            for ((icon, sweep), aura) in parts.icons.iter().zip(&frame.auras) {
+            for (icon, aura) in parts.icons.iter().zip(&ordered) {
                 let height = percent(sweep_percent(aura));
-                if let Ok(mut node) = sweeps.get_mut(*sweep)
+                if let Ok(mut node) = sweeps.get_mut(icon.sweep)
                     && node.height != height
                 {
                     node.height = height;
                 }
+                say(icon.secs, aura_secs_text(aura).unwrap_or_default(), None);
                 let lines = tip(aura);
-                if let Ok(mut on) = tips.get_mut(*icon)
+                if let Ok(mut on) = tips.get_mut(icon.icon)
                     && on.0 != lines
                 {
                     on.0 = lines;
