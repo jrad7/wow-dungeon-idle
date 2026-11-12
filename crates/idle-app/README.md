@@ -100,6 +100,11 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
   its `UiButton::selected` is set, which the screen flips); `selectable_row(fonts, label, portrait)` (the
   client's list highlight on the picked row, fainter under the pointer); `big_button(fonts, label)`
   (`Glues-BigButton-*`, its glow pulsing while enabled). Each draws its own face (`OwnFace`), flat on the stub.
+  The window's banner grows with its title (issue #20). The big button's `BigGlow` and `BigHighlight` are the
+  client's whole files on `Outset` layers that reach past the button, so their face lines up with it (the
+  layout's overflow check leaves `Outset` out); flat, the pulse is `FlatGlow` over the button. The client's
+  additive highlights and glow (`Part::additive`) are composed when they arrive (`compose_additive`): their
+  brightness becomes their alpha, as Bevy UI cannot add.
   The skin asks for their fifteen files and the panel button's highlight. `coins(fonts, amounts, size)` is a
   sum as counts and `CoinIcon`s (`Skin::Coin`, a quarter of `UI-MoneyIcons` each; flat, the coin's letter in
   its metal's colour, in the same room); `bottom_tabs` is `tabs` for under a window, its `BottomTab`s wearing

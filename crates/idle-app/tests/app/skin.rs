@@ -14,10 +14,10 @@ use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
-    BarFill, BigButton, BigGlow, BottomTab, CheckBox, CheckMark, Coin, CoinIcon, Disabled, Dressed,
-    FlatMark, ListRow, Panel, Part, RollButton, RollFace, RollHighlight, RollPicture, RowHighlight,
-    Skin, TabButton, Tabs, Tooltip, TooltipPanel, UiButton, UiFonts, UiSkin, UiWindow, WindowTitle,
-    bottom_tabs, coins, theme,
+    BarFill, BigButton, BigGlow, BigHighlight, BottomTab, CheckBox, CheckMark, Coin, CoinIcon,
+    Disabled, Dressed, FlatGlow, FlatMark, ListRow, Panel, Part, RollButton, RollFace,
+    RollHighlight, RollPicture, RowHighlight, Skin, TabButton, Tabs, Tooltip, TooltipPanel,
+    UiButton, UiFonts, UiSkin, UiWindow, WindowTitle, bottom_tabs, coins, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -552,10 +552,12 @@ fn a_picked_row_shows_the_list_highlight() {
             "highlight only on the picked row"
         );
         if picked {
-            assert_eq!(
-                app.world().get::<ImageNode>(light).expect("an image").image,
-                handles[&Part::ListHighlight]
-            );
+            // The client's additive highlight, composed to be drawn over (issue #20).
+            let drawn = &app.world().get::<ImageNode>(light).expect("an image").image;
+            assert_ne!(*drawn, handles[&Part::ListHighlight]);
+            let images = app.world().resource::<Assets<Image>>();
+            let pixels = images.get(drawn).expect("the composed highlight");
+            assert_eq!(pixels.data.as_ref().expect("its pixels")[3], 90);
         }
         assert_eq!(
             app.world().get::<BackgroundColor>(row).expect("a colour").0,
@@ -582,9 +584,21 @@ fn the_big_button_glows_only_while_enabled() {
     );
     let glow = child_with::<BigGlow>(&app, big);
     assert!(shown(&app, glow), "glows while enabled");
+    assert!(!shown(&app, child_with::<FlatGlow>(&app, big)));
+    // Issue #20: the glow is the client's additive art made into art drawn over, not the file as
+    // it came: the stand-in's (90,10,10) opaque becomes alpha 90.
+    let drawn = app
+        .world()
+        .get::<ImageNode>(glow)
+        .expect("a glow")
+        .image
+        .clone();
+    assert_ne!(drawn, handles[&Part::BigGlow]);
+    let images = app.world().resource::<Assets<Image>>();
+    let pixels = images.get(&drawn).expect("the composed glow");
     assert_eq!(
-        app.world().get::<ImageNode>(glow).expect("a glow").image,
-        handles[&Part::BigGlow]
+        pixels.data.as_ref().expect("its pixels")[..4],
+        [255, 28, 28, 90]
     );
     app.world_mut().entity_mut(big).insert(Disabled);
     settle(&mut app);
@@ -593,6 +607,49 @@ fn the_big_button_glows_only_while_enabled() {
         app.world().get::<ImageNode>(big).expect("a face").color,
         theme::SKIN_FACE_DISABLED
     );
+}
+
+// [PRES-060] issue #20: a big button is the theme's size, the client face's shape, and its glow and
+// highlight reach past it, so the whole file is drawn and its face lies on the button.
+#[test]
+fn the_big_buttons_glow_reaches_past_its_face() {
+    let mut app = gallery(1280, 720);
+    let [big] = all_with::<BigButton>(&mut app)[..] else {
+        panic!("one big button");
+    };
+    let size = app
+        .world()
+        .get::<ComputedNode>(big)
+        .expect("laid out")
+        .size();
+    assert_eq!(
+        size,
+        Vec2::new(theme::BIG_BUTTON_WIDTH, theme::BIG_BUTTON_HEIGHT)
+    );
+    for layer in [
+        child_with::<BigGlow>(&app, big),
+        child_with::<BigHighlight>(&app, big),
+    ] {
+        let outset = app
+            .world()
+            .get::<ComputedNode>(layer)
+            .expect("laid out")
+            .size();
+        assert!(
+            outset.x > size.x * 1.5 && outset.y > size.y * 1.8,
+            "{outset} round {size}"
+        );
+        // The file's 256 by 64, at the button's scale.
+        assert!(
+            (outset.x / outset.y - 256.0 / 64.0 * (170.0 / 156.0) / (36.0 / 33.0)).abs() < 0.05
+        );
+    }
+    let flat = app
+        .world()
+        .get::<ComputedNode>(child_with::<FlatGlow>(&app, big))
+        .expect("laid out")
+        .size();
+    assert!((flat - size).abs().max_element() <= 2.0 * theme::BORDER_WIDTH);
 }
 
 // [PRES-060] [ARCH-031] issue #19: with no client every new piece is flat in the theme's colours, and
@@ -654,7 +711,11 @@ fn without_a_client_the_hub_pieces_are_flat_and_keep_their_text() {
         app.world().get::<BackgroundColor>(big).expect("flat").0,
         theme::BUTTON
     );
-    assert!(shown(&app, child_with::<BigGlow>(&app, big)), "a flat glow");
+    assert!(
+        shown(&app, child_with::<FlatGlow>(&app, big)),
+        "a flat glow"
+    );
+    assert!(!shown(&app, child_with::<BigGlow>(&app, big)));
 }
 
 // [PRES-060] [PRES-119] issue #19: a sum's coins wear their quarter of `UI-MoneyIcons` and drop their

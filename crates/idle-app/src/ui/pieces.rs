@@ -24,7 +24,7 @@ use bevy::ui::FocusPolicy;
 use super::button::{Disabled, UiButton, button_colour, layer, layer_seen};
 use super::fonts::UiFonts;
 use super::portrait::{PortraitSource, portrait};
-use super::skin::{Coin, Dressed, Part, Skin, UiSkin, big_face, check_face};
+use super::skin::{BIG_FACE, BIG_FILE, Coin, Dressed, Part, Skin, UiSkin, big_face, check_face};
 use super::theme;
 
 /// A widget here that draws its own face, which `style_buttons` leaves alone.
@@ -82,9 +82,20 @@ pub struct RowHighlight;
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct BigButton;
 
-/// A big button's glow, pulsing while it can be pressed.
+/// A big button's glow, pulsing while it can be pressed: the client's glow, drawn whole round the
+/// button's face once it is dressed.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct BigGlow;
+
+/// A layer drawn past its parent's edges on purpose: a big button's glow and highlight, which are
+/// the client's whole file round the button's face. The layout's overflow check leaves it out.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Outset;
+
+/// A flat big button's glow, a faint gold over the button itself, until it is dressed. A layer of its
+/// own, so the client's larger [`BigGlow`] takes no room from it and dressing moves nothing.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FlatGlow;
 
 /// A big button's highlight under the pointer.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -238,14 +249,19 @@ pub fn window(fonts: &UiFonts, title: impl Into<String>, crest: Option<Part>) ->
                     Pickable::IGNORE,
                 ))
                 .with_children(|row| {
+                    // As wide as its title and the art's ends need, from the art's own width, and
+                    // never past the window: a longer title is cut there.
                     row.spawn((
                         Node {
-                            width: px(theme::WINDOW_HEADER_WIDTH),
+                            min_width: px(theme::WINDOW_HEADER_WIDTH),
                             max_width: percent(100),
                             height: percent(100),
+                            flex_shrink: 0.0,
                             justify_content: JustifyContent::Center,
                             align_items: AlignItems::Center,
+                            padding: UiRect::horizontal(px(theme::WINDOW_HEADER_PAD)),
                             border: UiRect::all(px(theme::BORDER_WIDTH)),
+                            overflow: Overflow::clip_x(),
                             ..default()
                         },
                         BackgroundColor(theme::PANEL_TITLE),
@@ -256,6 +272,11 @@ pub fn window(fonts: &UiFonts, title: impl Into<String>, crest: Option<Part>) ->
                         banner.spawn((
                             WindowTitle,
                             theme::text(&fonts, title, theme::FONT_HEADING, theme::WINDOW_TITLE),
+                            TextLayout::new_with_no_wrap(),
+                            Node {
+                                flex_shrink: 0.0,
+                                ..default()
+                            },
                         ));
                     });
                 });
@@ -399,10 +420,39 @@ pub fn big_button(fonts: &UiFonts, label: impl Into<String>) -> impl Bundle {
         Outline::new(px(0), px(0), theme::TRANSPARENT),
         Skin::BigButton,
         children![
-            (BigGlow, layer()),
-            (BigHighlight, layer()),
+            (FlatGlow, layer()),
+            (BigGlow, outset_layer()),
+            (BigHighlight, outset_layer()),
             theme::text(fonts, label, theme::FONT_HEADING, theme::WINDOW_TITLE),
         ],
+    )
+}
+
+/// A big button's glow or highlight layer, hidden until styled: the whole 256 by 64 file, placed so
+/// its face region lies on the button (issue #20). It reaches past the button by the file's margins
+/// round the face, at the button's scale, and past the button's border, which an absolute child is
+/// placed inside of.
+fn outset_layer() -> impl Bundle {
+    let kx = theme::BIG_BUTTON_WIDTH / BIG_FACE.width();
+    let ky = theme::BIG_BUTTON_HEIGHT / BIG_FACE.height();
+    let edge = theme::BORDER_WIDTH;
+    (
+        Outset,
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(-BIG_FACE.min.x * kx - edge),
+            right: px(-(BIG_FILE.x - BIG_FACE.max.x) * kx - edge),
+            top: px(-BIG_FACE.min.y * ky - edge),
+            bottom: px(-(BIG_FILE.y - BIG_FACE.max.y) * ky - edge),
+            ..default()
+        },
+        ImageNode {
+            image_mode: NodeImageMode::Stretch,
+            ..default()
+        },
+        Visibility::Hidden,
+        FocusPolicy::Pass,
+        Pickable::IGNORE,
     )
 }
 
@@ -559,12 +609,21 @@ pub(crate) fn style_big_buttons(
         With<BigButton>,
     >,
     mut glows: Query<
-        (&mut ImageNode, &mut Visibility),
-        (With<BigGlow>, Without<BigButton>, Without<BigHighlight>),
+        (&mut ImageNode, &mut Visibility, Has<FlatGlow>),
+        (
+            Or<(With<BigGlow>, With<FlatGlow>)>,
+            Without<BigButton>,
+            Without<BigHighlight>,
+        ),
     >,
     mut lights: Query<
         (&mut ImageNode, &mut Visibility),
-        (With<BigHighlight>, Without<BigButton>, Without<BigGlow>),
+        (
+            With<BigHighlight>,
+            Without<BigButton>,
+            Without<BigGlow>,
+            Without<FlatGlow>,
+        ),
     >,
     mut labels: Query<&mut TextColor>,
 ) {
@@ -599,8 +658,9 @@ pub(crate) fn style_big_buttons(
             }
         };
         for child in children {
-            if let Ok((mut image, mut visibility)) = glows.get_mut(*child) {
-                match &glow {
+            if let Ok((mut image, mut visibility, flat_layer)) = glows.get_mut(*child) {
+                // The flat glow's layer while flat, the client's once dressed.
+                match glow.as_ref().filter(|_| flat_layer == face.is_none()) {
                     Some(glow) => {
                         let mut want = glow.clone();
                         let scale = if face.is_some() {

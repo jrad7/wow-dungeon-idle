@@ -16,9 +16,9 @@ use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
     ArtImages, Bar, BarFill, ClientFont, Disabled, Modal, ModalAnswer, ModalSpec, ModalStack,
-    OwnFace, PanelClose, Portrait, PortraitSource, PressFlash, ScrollArea, ShowToast, TabButton,
-    Tabs, TipCompare, TipIcon, Toast, Tooltip, TooltipColumn, TooltipPanel, UiButton, UiEvent,
-    UiFonts, modal, portrait, text_field, theme,
+    Outset, OwnFace, PanelClose, Portrait, PortraitSource, PressFlash, ScrollArea, ShowToast,
+    TabButton, Tabs, TipCompare, TipIcon, Toast, Tooltip, TooltipColumn, TooltipPanel, UiButton,
+    UiEvent, UiFonts, WindowTitle, modal, portrait, text_field, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -84,6 +84,11 @@ pub(crate) fn overflows(app: &mut App, width: u32, height: u32) -> Vec<String> {
         .query_filtered::<Entity, With<ScrollArea>>()
         .iter(world)
         .collect();
+    // Layers drawn past their parent on purpose (issue #20's big button glow).
+    let outsets: Vec<Entity> = world
+        .query_filtered::<Entity, With<Outset>>()
+        .iter(world)
+        .collect();
     let mut problems = Vec::new();
     let mut seen = 0;
     for (entity, node, at, parent, layout, text) in nodes.iter(world) {
@@ -103,7 +108,7 @@ pub(crate) fn overflows(app: &mut App, width: u32, height: u32) -> Vec<String> {
             scrolled |= scrolls.contains(&ancestor);
             up = world.get::<ChildOf>(ancestor).map(|p| p.parent());
         }
-        if scrolled {
+        if scrolled || outsets.contains(&entity) {
             continue;
         }
         seen += 1;
@@ -1101,6 +1106,56 @@ fn a_disabled_button_neither_moves_nor_flashes() {
     mouse(&mut app, ButtonState::Released);
     app.update();
     assert!(flashes(&mut app).is_empty());
+}
+
+// [PRES-061] issue #20: a window's banner grows with its title, from the art's own width, and keeps
+// the title inside it; renamed short, it goes back to that width.
+#[test]
+fn a_windows_banner_fits_its_title() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let fonts = app.world().resource::<UiFonts>().clone();
+    let long = "A".repeat(30) + &" b".repeat(15);
+    assert_eq!(long.chars().count(), 60);
+    app.world_mut()
+        .spawn(Node {
+            position_type: PositionType::Absolute,
+            width: px(1000),
+            height: px(200),
+            ..default()
+        })
+        .with_children(|root| {
+            root.spawn(idle_app::ui::window(&fonts, long.clone(), None));
+        });
+    settle(&mut app);
+    let world = app.world_mut();
+    let title = world
+        .query::<(Entity, &Text, &WindowTitle)>()
+        .iter(world)
+        .find(|(_, text, _)| text.0 == long)
+        .map(|(entity, ..)| entity)
+        .expect("the long title");
+    let banner = world.get::<ChildOf>(title).expect("in its banner").parent();
+    let width = |world: &World, entity: Entity| {
+        world
+            .get::<ComputedNode>(entity)
+            .expect("laid out")
+            .size()
+            .x
+    };
+    let (wide, text) = (width(world, banner), width(world, title));
+    assert!(wide > theme::WINDOW_HEADER_WIDTH, "{wide}");
+    assert!(
+        text + 2.0 * theme::WINDOW_HEADER_PAD <= wide + EPSILON,
+        "{text} in {wide}"
+    );
+    // The banner follows a title changed in place, as the hub's is.
+    world.get_mut::<Text>(title).expect("text").0 = "Bank".into();
+    settle(&mut app);
+    let short = width(app.world(), banner);
+    assert!(
+        (short - theme::WINDOW_HEADER_WIDTH).abs() <= EPSILON,
+        "{short}"
+    );
 }
 
 const ART: &str = "Interface/CharacterFrame/TemporaryPortrait-Male-Orc.blp";

@@ -246,16 +246,16 @@ impl Part {
                     right: 12.0,
                 }
             }
-            // `GlueButtonTemplate`'s faces: the file's top-left 148 by 48 (0.578125 by 0.75 of 256 by
-            // 64), drawn whole on a button of that shape.
-            Part::BigUp | Part::BigDown | Part::BigHighlight | Part::BigGlow => Cut::Piece {
-                rect: Rect::new(0.0, 0.0, 148.0, 48.0),
-            },
-            // The header's banner is the top 40 of its 256 by 64, its scrolled ends kept.
+            // The glue button's stone face, measured in the files (issue #20): (50,16)-(205,48) in
+            // the up file and (51,17)-(206,49) in the down one, both 256 by 64. One rect holds both,
+            // so the down face's pixel of offset still shows as the press.
+            Part::BigUp | Part::BigDown => Cut::Piece { rect: BIG_FACE },
+            // The header's banner, measured (issue #20): only (58,0)-(197,40) of its 256 by 64 is
+            // drawn, and its first and last 14 columns are the ornamented ends.
             Part::DialogHeader => Cut::Ends {
-                rect: Rect::new(0.0, 0.0, 256.0, 40.0),
-                left: 64.0,
-                right: 64.0,
+                rect: HEADER_ART,
+                left: HEADER_END,
+                right: HEADER_END,
             },
             // `CharacterFrameTabButtonTemplate`, its ends at 0.15625 and 0.84375 of 128, less the
             // transparent columns either side. The art hangs from a frame above it, and the hub's tabs
@@ -284,7 +284,11 @@ impl Part {
             | Part::ListHighlight
             | Part::CrestHorde
             | Part::CrestAlliance
-            | Part::Coins => Cut::Whole,
+            | Part::Coins
+            // The glow and highlight are drawn whole, on a layer that reaches past the button so
+            // the file's face lines up with it (`pieces::outset`).
+            | Part::BigHighlight
+            | Part::BigGlow => Cut::Whole,
             Part::DialogBorder => Cut::Backdrop {
                 edge: theme::SKIN_DIALOG_EDGE,
                 fill: theme::SKIN_DIALOG_FILL,
@@ -304,10 +308,43 @@ impl Part {
         }
     }
 
+    /// The client draws it added to what is under it (`alphaMode="ADD"`): black where nothing
+    /// lights, and opaque. Bevy's UI only blends over, so [`compose_additive`] turns its brightness
+    /// into its alpha when it arrives.
+    pub fn additive(self) -> bool {
+        matches!(
+            self,
+            Part::ButtonHighlight
+                | Part::CheckHighlight
+                | Part::ListHighlight
+                | Part::NeedHighlight
+                | Part::GreedHighlight
+                | Part::PassHighlight
+                | Part::BigHighlight
+                | Part::BigGlow
+        )
+    }
+
     fn flipped(self) -> bool {
         matches!(self, Part::TabActive | Part::TabInactive)
     }
 }
+
+/// The glue big button's face in its 256 by 64 files: the union of the up and down faces.
+pub const BIG_FACE: Rect = Rect {
+    min: Vec2::new(50.0, 16.0),
+    max: Vec2::new(206.0, 49.0),
+};
+
+/// The size of the glue big button's files, which its glow and highlight are drawn whole from.
+pub const BIG_FILE: Vec2 = Vec2::new(256.0, 64.0);
+
+/// The drawn part of `UI-DialogBox-Header`'s 256 by 64, and the width of each ornamented end.
+pub const HEADER_ART: Rect = Rect {
+    min: Vec2::new(58.0, 0.0),
+    max: Vec2::new(197.0, 40.0),
+};
+pub const HEADER_END: f32 = 14.0;
 
 /// How a part becomes an [`ImageNode`].
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -478,6 +515,21 @@ pub(crate) fn prepare_skin(
                 None => {
                     warn!(
                         "{} is not an eight-cell border strip; its frames keep the flat theme",
+                        part.file()
+                    );
+                    State::Missing
+                }
+            },
+            _ if part.additive() => match pixels_of(image) {
+                Some(pixels) => State::Ready {
+                    image: images.add(image_of(compose_additive(&pixels))),
+                    cell: 0.0,
+                    scale: 1.0,
+                    size,
+                },
+                None => {
+                    warn!(
+                        "{} is not in four bytes a pixel; its frames keep the flat theme",
                         part.file()
                     );
                     State::Missing
@@ -731,6 +783,61 @@ impl Pixels {
     }
 }
 
+/// An image's pixels, if they are four bytes each.
+fn pixels_of(image: &Image) -> Option<Pixels> {
+    let size = image.size();
+    let rgba = image.data.as_ref()?;
+    let four = matches!(
+        image.texture_descriptor.format,
+        TextureFormat::Rgba8UnormSrgb | TextureFormat::Rgba8Unorm
+    );
+    (four && rgba.len() == (size.x * size.y * 4) as usize).then(|| Pixels {
+        width: size.x,
+        height: size.y,
+        rgba: rgba.clone(),
+    })
+}
+
+/// Additive art made into art drawn over: each pixel's brightest channel becomes its alpha (times
+/// the alpha it had), and its colour is brightened to match, so black goes and a glow keeps its hue.
+/// Over a dark frame it looks much as the client's added light does.
+pub fn compose_additive(art: &Pixels) -> Pixels {
+    let rgba = art
+        .rgba
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .flat_map(|px| {
+            let peak = u32::from(px[0].max(px[1]).max(px[2]));
+            if peak == 0 {
+                return [0, 0, 0, 0];
+            }
+            let lift = |c: u8| (u32::from(c) * 255 / peak) as u8;
+            let alpha = (peak * u32::from(px[3]) / 255) as u8;
+            [lift(px[0]), lift(px[1]), lift(px[2]), alpha]
+        })
+        .collect();
+    Pixels {
+        width: art.width,
+        height: art.height,
+        rgba,
+    }
+}
+
+fn image_of(pixels: Pixels) -> Image {
+    Image::new(
+        Extent3d {
+            width: pixels.width,
+            height: pixels.height,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        pixels.rgba,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::RENDER_WORLD,
+    )
+}
+
 /// The strip's pixels, if it is one: eight square cells side by side, in four bytes a pixel.
 fn strip_of(image: &Image) -> Option<Pixels> {
     let size = image.size();
@@ -756,18 +863,7 @@ pub struct Composed {
 
 impl Composed {
     fn into_image(self) -> Image {
-        let size = self.pixels.width;
-        Image::new(
-            Extent3d {
-                width: size,
-                height: size,
-                depth_or_array_layers: 1,
-            },
-            TextureDimension::D2,
-            self.pixels.rgba,
-            TextureFormat::Rgba8UnormSrgb,
-            RenderAssetUsages::RENDER_WORLD,
-        )
+        image_of(self.pixels)
     }
 }
 
@@ -961,6 +1057,47 @@ mod tests {
             panic!("a backdrop");
         };
         assert!(fill.alpha() < 1.0);
+    }
+
+    // [PRES-060] issue #20: additive art loses its black, and keeps its hue as its brightness.
+    #[test]
+    fn additive_art_turns_its_brightness_into_alpha() {
+        let art = Pixels {
+            width: 2,
+            height: 1,
+            rgba: vec![0, 0, 0, 255, 200, 100, 0, 255],
+        };
+        let over = compose_additive(&art);
+        assert_eq!(over.at(0, 0)[3], 0);
+        assert_eq!(over.at(1, 0), [255, 127, 0, 200]);
+        assert!(Part::BigGlow.additive() && Part::ButtonHighlight.additive());
+        assert!(!Part::BigUp.additive() && !Part::DialogHeader.additive());
+    }
+
+    // [PRES-060] issue #20: the cuts are the art's measured extents, inside the 256 by 64 files.
+    // Measured from the exported files' alpha: the header draws (58,0)-(197,40), its ends 14 wide
+    // (the stone starts at column 72 and ends at 183); the big button's up face (50,16)-(205,48),
+    // its down face (51,17)-(206,49).
+    #[test]
+    fn the_header_and_big_button_cut_their_measured_art() {
+        let Cut::Ends { rect, left, right } = Part::DialogHeader.cut() else {
+            panic!("a banner with ends");
+        };
+        assert_eq!(rect, Rect::new(58.0, 0.0, 197.0, 40.0));
+        assert_eq!((left, right), (14.0, 14.0));
+        for part in [Part::BigUp, Part::BigDown] {
+            assert_eq!(
+                part.cut(),
+                Cut::Piece {
+                    rect: Rect::new(50.0, 16.0, 206.0, 49.0)
+                }
+            );
+        }
+        let file = Rect::from_corners(Vec2::ZERO, BIG_FILE);
+        for rect in [HEADER_ART, BIG_FACE] {
+            assert_eq!(file.intersect(rect), rect);
+        }
+        assert_eq!(Part::BigGlow.cut(), Cut::Whole);
     }
 
     #[test]

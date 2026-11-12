@@ -232,9 +232,12 @@ pub const LOOT_ROLL_EDGE: f32 = 2.0;
 pub const LOOT_ROLL_MARK: f32 = 18.0;
 pub const TOAST_WIDTH: f32 = 240.0;
 /// A window (issue #19): the header banner over its top edge, the crest in its top-left corner, and
-/// the room round its body. The banner is the client's 256 by 64 header at three quarters.
-pub const WINDOW_HEADER_WIDTH: f32 = 192.0;
+/// the room round its body. The banner is the client's header art, 40 tall, at three quarters. It
+/// grows with its title (issue #20) from [`WINDOW_HEADER_WIDTH`], the art's own width at that scale,
+/// and keeps [`WINDOW_HEADER_PAD`] either side of the title: the art's ornamented end and a gap.
+pub const WINDOW_HEADER_WIDTH: f32 = 104.0;
 pub const WINDOW_HEADER_HEIGHT: f32 = 30.0;
+pub const WINDOW_HEADER_PAD: f32 = 14.0 + SPACE_M;
 pub const WINDOW_CREST: f32 = 40.0;
 pub const WINDOW_PAD: f32 = 14.0;
 /// How far the selected bottom tab stands up into its window (`[PRES-119]`).
@@ -275,9 +278,9 @@ pub const QUEST_DEADLY: Color = rgb8(0xFF, 0x20, 0x20);
 /// where five do not fit.
 pub const PLATE_WIDTH: f32 = 88.0;
 pub const PLATE_PORTRAIT: f32 = 40.0;
-/// The glue big button: the client's 148 by 48 face, a little smaller.
-pub const BIG_BUTTON_WIDTH: f32 = 148.0;
-pub const BIG_BUTTON_HEIGHT: f32 = 40.0;
+/// The glue big button: the client's 156 by 33 stone face (issue #20), a little larger.
+pub const BIG_BUTTON_WIDTH: f32 = 170.0;
+pub const BIG_BUTTON_HEIGHT: f32 = 36.0;
 /// The big button's glow pulses between these alphas, once every [`BIG_GLOW_PERIOD`] seconds.
 pub const BIG_GLOW_MIN: f32 = 0.25;
 pub const BIG_GLOW_MAX: f32 = 0.9;

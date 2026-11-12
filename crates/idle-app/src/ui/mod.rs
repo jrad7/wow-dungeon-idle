@@ -57,9 +57,10 @@ pub use fonts::{ClientFont, UiFonts};
 pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};
 pub use pieces::{
-    BigButton, BigGlow, BigHighlight, CheckBox, CheckHighlight, CheckMark, CoinIcon, FlatMark,
-    ListRow, OwnFace, RowHighlight, SeeThrough, UiWindow, WindowFill, WindowTitle, big_button,
-    check_box, coins, see_through_hole, selectable_row, selectable_row_frame, window,
+    BigButton, BigGlow, BigHighlight, CheckBox, CheckHighlight, CheckMark, CoinIcon, FlatGlow,
+    FlatMark, ListRow, Outset, OwnFace, RowHighlight, SeeThrough, UiWindow, WindowFill,
+    WindowTitle, big_button, check_box, coins, see_through_hole, selectable_row,
+    selectable_row_frame, window,
 };
 pub use portrait::{
     PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, empty_portrait, portrait,
