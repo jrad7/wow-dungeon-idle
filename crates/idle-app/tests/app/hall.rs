@@ -15,11 +15,16 @@ use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::hall::stage::PartyModels;
-use idle_app::hall::{DungeonText, DungeonTick, HallButton, HallPicks, PartyStage, SlotPlate};
+use idle_app::hall::{
+    DungeonText, DungeonTick, HallButton, HallPicks, PartyStage, PartyTick, SelectedHero, SlotPlate,
+};
 use idle_app::hub::{GuildNameField, HubButton, HubTab};
 use idle_app::render::ActiveRenderer;
 use idle_app::screens::{CommandFailures, Intent};
-use idle_app::ui::{Disabled, ModalAnswer, TextValue, Tooltip, UiButton};
+use idle_app::ui::{
+    CancelBox, CancelLabel, Disabled, Divider, ModalAnswer, TextValue, Tooltip, UiButton,
+    WindowTitle,
+};
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
 use idle_render::{RecordingRenderer, RenderCall, RenderLog};
@@ -301,7 +306,7 @@ fn roots(app: &mut App) -> Vec<Entity> {
     let mut rows = world.query::<(Entity, &HallButton)>();
     let mut ids: Vec<Entity> = rows
         .iter(world)
-        .filter(|(_, b)| matches!(b, HallButton::Select(_)))
+        .filter(|(_, b)| matches!(b, HallButton::Hero(_)))
         .map(|(e, _)| e)
         .collect();
     let mut stage = world.query_filtered::<Entity, With<PartyStage>>();
@@ -410,7 +415,7 @@ fn dismiss_and_rename_ask_first() {
     );
     // Hero sheet and Dismiss act on the selected row, the first hero until another is picked.
     assert!(disabled(&mut app, &HallButton::Dismiss(created)));
-    let row = enabled(&mut app, &HallButton::Select(recruit));
+    let row = enabled(&mut app, &HallButton::Hero(recruit));
     click(&mut app, row);
     assert!(found(&mut app, &HallButton::Dismiss(created)).is_empty());
 
@@ -453,9 +458,23 @@ fn dismiss_and_rename_ask_first() {
     );
 }
 
-// [PRES-120] spec 10 §3.7: a pick shows the same frame and respawns nothing. A roster row's check box
-// puts the hero on the next slot plate and takes them off it; the hall's root, its stage and every row
-// keep their entities. A press on a filled plate takes its hero out.
+/// The heroes whose roster check box is ticked: the mirror of the party.
+fn party_ticks(app: &mut App) -> Vec<idle_sim::state::HeroId> {
+    let world = app.world_mut();
+    let mut query = world.query::<(&PartyTick, &UiButton)>();
+    let mut ids: Vec<_> = query
+        .iter(world)
+        .filter(|(_, b)| b.selected)
+        .map(|(t, _)| t.0)
+        .collect();
+    ids.sort();
+    ids
+}
+
+// [PRES-120] [PRES-050] spec 10 §3.7 (issue #20, D1 (a)): a pick shows the same frame and respawns
+// nothing. A press on a roster row (not on its check box, a mirror that is not pressed) takes the hero
+// off their slot plate and puts them back, selects them, and ticks or unticks the mirror; the hall's
+// root, its stage and every row keep their entities. A press on a filled plate takes its hero out.
 #[test]
 fn a_pick_shows_at_once_and_respawns_nothing() {
     let mut app = hall(after_a_clear());
@@ -465,9 +484,19 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
     assert_eq!(plate_name(&mut app, 0), created.name);
     assert_eq!(plate_name(&mut app, 1), recruit.name);
     assert_eq!(plate_name(&mut app, 2), "Random");
+    assert_eq!(party_ticks(&mut app), [created.id, recruit.id]);
     let before = roots(&mut app);
+    {
+        // The check box is a mirror: no pointer, no focus, no meaning of its own.
+        let world = app.world_mut();
+        let mut ticks = world.query_filtered::<(&Pickable, Has<HallButton>), With<PartyTick>>();
+        for (pick, meaning) in ticks.iter(world) {
+            assert!(!pick.should_block_lower && !pick.is_hoverable);
+            assert!(!meaning);
+        }
+    }
 
-    let tick = enabled(&mut app, &HallButton::Party(recruit.id));
+    let tick = enabled(&mut app, &HallButton::Hero(recruit.id));
     app.world_mut().resource_mut::<InputFocus>().0 = Some(tick);
     for state in [ButtonState::Pressed, ButtonState::Released] {
         app.world_mut().write_message(KeyboardInput {
@@ -486,10 +515,18 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
         app.world().resource::<HallPicks>().0.party,
         vec![created.id]
     );
+    assert_eq!(party_ticks(&mut app), [created.id], "the mirror follows");
+    assert_eq!(
+        app.world().resource::<SelectedHero>().0,
+        Some(recruit.id),
+        "the pressed hero is selected"
+    );
     assert_eq!(roots(&mut app), before, "nothing respawned");
 
     click(&mut app, tick);
     assert_eq!(plate_name(&mut app, 1), recruit.name, "back in");
+    assert_eq!(party_ticks(&mut app), [created.id, recruit.id]);
+    assert_eq!(app.world().resource::<SelectedHero>().0, Some(recruit.id));
     assert_eq!(roots(&mut app), before, "nothing respawned");
 
     // A filled plate's press takes its hero out.
@@ -538,14 +575,92 @@ fn the_dungeons_window_picks_in_place() {
     );
     assert_eq!(ticked(&mut app), [WC]);
     assert!(dungeon_text(&mut app, &DungeonText::Levels).starts_with("Levels "));
-    assert!(dungeon_text(&mut app, &DungeonText::Bosses).starts_with("Bosses: "));
-    assert!(dungeon_text(&mut app, &DungeonText::ItemLevel).starts_with("Recommended item level "));
+    // Issue #20: no bosses and no item level any more.
+    assert!(
+        !texts(&mut app)
+            .iter()
+            .any(|t| t.starts_with("Bosses") || t.starts_with("Recommended item level")),
+        "the boss list and item level are gone"
+    );
     assert_eq!(
         (roots(&mut app), dungeon_rows(&mut app)),
         before,
         "nothing respawned"
     );
     assert!(!disabled(&mut app, &HallButton::Start));
+}
+
+/// `entity`'s place among its parent's children, and the parent.
+fn place(world: &World, entity: Entity) -> (Entity, usize) {
+    let parent = world.get::<ChildOf>(entity).expect("a parent").parent();
+    let at = world
+        .get::<Children>(parent)
+        .expect("children")
+        .iter()
+        .position(|c| c == entity)
+        .expect("among them");
+    (parent, at)
+}
+
+// [PRES-121] [PRES-060] spec 10 §3.7 (issue #20): in the Dungeons window a divider sits after the
+// last dungeon row and before the modifiers; "No modifier" is the red cancel box, first in the icon
+// row, still pressed by its label, and picking it shows it picked. The Roster and Party columns are
+// windows with their titles on a banner, as the hub and Dungeons are.
+#[test]
+fn the_dungeons_window_divides_and_the_columns_are_titled() {
+    let mut app = hall(after_a_clear());
+    let rows = dungeon_rows(&mut app);
+    let none = enabled(&mut app, &HallButton::Modifier(None));
+    {
+        let world = app.world_mut();
+        let mut dividers = world.query_filtered::<Entity, With<Divider>>();
+        let dividers: Vec<Entity> = dividers.iter(world).collect();
+        assert_eq!(dividers.len(), 1, "one divider in the hall");
+        let (body, line) = place(world, dividers[0]);
+        for row in &rows {
+            let (parent, at) = place(world, *row);
+            assert_eq!(parent, body, "the rows and the divider share the list");
+            assert!(at < line, "the divider comes after every dungeon row");
+        }
+        let (icons, first) = place(world, none);
+        assert_eq!(first, 0, "the cancel box comes first among the icons");
+        let (parent, at) = place(world, icons);
+        assert_eq!(parent, body);
+        assert!(at > line, "the modifiers come after the divider");
+        assert!(world.get::<CancelBox>(none).is_some(), "a red cancel box");
+        let mut labels = world.query_filtered::<(&Text, &ChildOf), With<CancelLabel>>();
+        assert!(
+            labels
+                .iter(world)
+                .any(|(t, c)| c.parent() == none && t.0 == "No modifier"),
+            "pressed by its label"
+        );
+
+        let mut titles = world.query_filtered::<&Text, With<WindowTitle>>();
+        let titles: Vec<String> = titles.iter(world).map(|t| t.0.clone()).collect();
+        for title in ["Roster", "Party", "Dungeons"] {
+            assert!(
+                titles.iter().any(|t| t == title),
+                "{title} on a banner: {titles:?}"
+            );
+        }
+    }
+    let bolstering = enabled(&mut app, &modifier("modifier:bolstering"));
+    click(&mut app, bolstering);
+    click(&mut app, none);
+    assert_eq!(app.world().resource::<HallPicks>().0.modifier, None);
+    assert!(
+        app.world()
+            .get::<UiButton>(none)
+            .expect("a button")
+            .selected
+    );
+    assert!(
+        !app.world()
+            .get::<UiButton>(bolstering)
+            .expect("a button")
+            .selected
+    );
 }
 
 // [PRES-121] [GUILD-004] ADR-0024 (1): while recruits wait, Start is disabled and the line under it
@@ -612,8 +727,8 @@ fn the_party_stands_on_the_stage() {
 
     // The last hero out: one model goes, and nothing else moves.
     let since = log.len();
-    let tick = enabled(&mut app, &HallButton::Party(roster[2].id));
-    click(&mut app, tick);
+    let row = enabled(&mut app, &HallButton::Hero(roster[2].id));
+    click(&mut app, row);
     assert_eq!(app.world().resource::<HallPicks>().0.party.len(), 2);
     assert_eq!(
         stage_calls(&log, since),

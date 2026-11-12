@@ -7,7 +7,7 @@
 use idle_content::ContentDb;
 use idle_content::common::Rarity;
 use idle_content::id::{DungeonId, ModifierId, kind};
-use idle_content::run::{BossNode, ModifierEnemies, Node};
+use idle_content::run::ModifierEnemies;
 use idle_sim::Command;
 use idle_sim::snapshot::{
     ClearView, DungeonLock, DungeonStatusView, HeroView, ModifierStatusView, Snapshot,
@@ -226,60 +226,13 @@ pub fn clear_line(clear: Option<&ClearView>) -> String {
     }
 }
 
-/// What the Dungeons window shows of the picked dungeon beyond its status (`[PRES-121]`): display
-/// data read from content, deciding nothing (`[ARCH-040]`).
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct DungeonDetail {
-    /// The client picture content names for it (`DungeonDef.art`), its loading screen.
-    pub art: Option<String>,
-    /// Its boss fights in the order they are met: a pack's name, else its first creature's.
-    pub bosses: Vec<String>,
-}
-
-/// `view`'s dungeon's art and boss names, from its def's `segments[*].node` boss fights.
-pub fn dungeon_detail(db: &ContentDb, view: &DungeonStatusView) -> DungeonDetail {
-    let Some(def) = db
-        .table::<kind::Dungeon>()
+/// The picture the Dungeons window's banner shows for `view`'s dungeon (`[PRES-121]`): the client
+/// picture content names for it (`DungeonDef.art`), its loading screen. Display data read from
+/// content, deciding nothing (`[ARCH-040]`).
+pub fn dungeon_art(db: &ContentDb, view: &DungeonStatusView) -> Option<String> {
+    db.table::<kind::Dungeon>()
         .key_str(&view.dungeon)
-        .map(|key| db.get(key))
-    else {
-        return DungeonDetail::default();
-    };
-    let mut bosses = Vec::new();
-    for segment in &def.segments {
-        let Some(Node::Boss(boss)) = &segment.node else {
-            continue;
-        };
-        let packs = match boss {
-            BossNode::Single(pack) => std::slice::from_ref(pack),
-            BossNode::Sequence(packs) => packs.as_slice(),
-        };
-        for pack in packs {
-            let Some(pack) = db.by_id::<kind::Pack>(pack) else {
-                continue;
-            };
-            let name = pack.name.clone().or_else(|| {
-                pack.units
-                    .first()
-                    .and_then(|u| db.by_id::<kind::Creature>(&u.creature))
-                    .map(|c| c.name.clone())
-            });
-            bosses.extend(name);
-        }
-    }
-    DungeonDetail {
-        art: def.art.clone(),
-        bosses,
-    }
-}
-
-/// "Bosses: Oggleflint, Taragaman the Hungerer", or nothing when the detail names none.
-pub fn bosses_line(detail: &DungeonDetail) -> String {
-    if detail.bosses.is_empty() {
-        String::new()
-    } else {
-        format!("Bosses: {}", detail.bosses.join(", "))
-    }
+        .and_then(|key| db.get(key).art.clone())
 }
 
 /// "13-18": a dungeon's level range, as the list shows it beside the name.
@@ -560,28 +513,17 @@ mod tests {
         assert_eq!(trait_lines(&db, hero).len(), hero.traits.len());
     }
 
-    // [PRES-121] The Dungeons window's detail for Ragefire Chasm: its loading screen and its four
-    // bosses in the order they are met, by their packs' names.
+    // [PRES-121] The Dungeons window's banner for Ragefire Chasm is its loading screen; its row
+    // shows its level range.
     #[test]
-    fn ragefire_detail_names_its_bosses_and_art() {
+    fn ragefire_banner_is_its_loading_screen() {
         let db = db();
         let snapshot = hall().snapshot();
         let rfc = &snapshot.progress.dungeons[0];
-        let detail = dungeon_detail(&db, rfc);
         assert_eq!(
-            detail.art.as_deref(),
+            dungeon_art(&db, rfc).as_deref(),
             Some("Interface/Glues/LoadingScreens/LoadScreenRagefireChasm.blp")
         );
-        assert_eq!(
-            detail.bosses,
-            [
-                "Oggleflint",
-                "Taragaman the Hungerer",
-                "Jergosh the Invoker",
-                "Bazzalan"
-            ]
-        );
-        assert!(bosses_line(&detail).starts_with("Bosses: Oggleflint, "));
         assert_eq!(
             level_range(rfc),
             format!("{}-{}", rfc.level_range[0], rfc.level_range[1])

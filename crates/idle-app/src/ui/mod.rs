@@ -50,9 +50,9 @@ pub use button::{
     Disabled, FocusFromKeys, HoverHighlight, PressFlash, UiButton, button, icon_button,
 };
 pub use containers::{
-    BottomTab, CardSpec, FlatTab, Panel, PanelClose, ScrollArea, TabButton, TabUnderline, Tabs,
-    bottom_tabs, card, card_footer, flat_tabs, grid, list, list_row, panel, panel_body,
-    scroll_body, tabs, wrap_row,
+    BottomTab, CardSpec, Divider, FlatTab, Panel, PanelClose, ScrollArea, TabButton, TabUnderline,
+    Tabs, bottom_tabs, card, card_footer, divider, flat_tabs, grid, list, list_row, panel,
+    panel_body, scroll_body, tabs, wrap_row,
 };
 pub use floating::{FloatingText, FloatingWords, floating_text};
 pub use fonts::{ClientFont, UiFonts};

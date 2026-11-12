@@ -97,6 +97,27 @@ pub fn scroll_body() -> impl Bundle {
     )
 }
 
+/// A line across its parent, between two parts of a column: flat, in the divider's gold, with a
+/// little room above and below.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Divider;
+
+/// A [`Divider`]: the full width of its column.
+pub fn divider() -> impl Bundle {
+    (
+        Divider,
+        Node {
+            width: percent(100),
+            height: px(theme::DIVIDER_WIDTH),
+            flex_shrink: 0.0,
+            margin: UiRect::vertical(px(theme::SPACE_S)),
+            ..default()
+        },
+        BackgroundColor(theme::DIVIDER),
+        Pickable::IGNORE,
+    )
+}
+
 /// A row that wraps instead of running off the end.
 pub fn wrap_row() -> impl Bundle {
     Node {

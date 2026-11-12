@@ -1,7 +1,8 @@
 //! The Guild Hall (spec 10 §3.7, spec 07 §3.8, spec 08 §3.9): the roster as a list with portraits, the
 //! party's five slot plates under the stage its models stand on, and the Dungeons window, after the
 //! client's group finder (`[PRES-121]`): the picked dungeon's art, the dungeon list with its locks and
-//! best results, the bosses, the run modifier's icons, and Start. Dismiss asks first. The guild's
+//! best results, a divider, the run modifier's cancel box and icons, and Start. A click on a roster
+//! row puts the hero in the party or takes them out, and selects them. Dismiss asks first. The guild's
 //! name, gold and rename are the hub's header (`hub.rs`).
 //!
 //! Everything shown comes from the snapshot (`[PRES-050]`): a locked dungeon or modifier is listed,
@@ -32,14 +33,13 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    Disabled, ModalSpec, Portrait, PortraitSource, SeeThrough, Skin, TipLine, TipTone, Tooltip,
-    UiButton, UiEvent, UiFonts, big_button, button, check_box, empty_portrait, icon_button, modal,
-    panel, portrait, scroll_body, selectable_row_frame, theme, window,
+    Disabled, ModalSpec, Portrait, PortraitSource, SeeThrough, TipLine, TipTone, Tooltip, UiButton,
+    UiEvent, UiFonts, big_button, button, cancel_box, check_box, divider, empty_portrait,
+    icon_button, modal, portrait, scroll_body, selectable_row_frame, theme, window,
 };
 use model::{
-    Difficulty, PARTY_SLOTS, Picks, Plate, Tone, bosses_line, clear_line, difficulty,
-    dungeon_detail, level_range, lock_line, modifier_tip, party_level, plate, race_portrait,
-    start_problem, trait_lines,
+    Difficulty, PARTY_SLOTS, Picks, Plate, Tone, clear_line, difficulty, dungeon_art, level_range,
+    lock_line, modifier_tip, party_level, plate, race_portrait, start_problem, trait_lines,
 };
 
 /// What a button in the hall does.
@@ -48,10 +48,9 @@ pub enum HallButton {
     Dungeon(String),
     /// `None` is no modifier.
     Modifier(Option<String>),
-    /// Into the party, or out of it: a roster row's check box.
-    Party(HeroId),
-    /// A roster row: picks the hero whose sheet and dismiss the buttons under the list are.
-    Select(HeroId),
+    /// A roster row: into the party or out of it, and the hero whose sheet and dismiss the buttons
+    /// under the list are. With the party full, a hero out of it is only selected.
+    Hero(HeroId),
     /// A party slot plate: takes its hero out of the party.
     Slot(usize),
     Dismiss(HeroId),
@@ -95,10 +94,6 @@ pub enum DungeonText {
     Title,
     /// "Levels 13-18", on the banner.
     Levels,
-    /// "Bosses: …".
-    Bosses,
-    /// "Recommended item level N".
-    ItemLevel,
     /// A list row's level range, coloured against the party's level.
     Range(String),
 }
@@ -110,6 +105,10 @@ pub struct DungeonBanner;
 /// A dungeon row's radio check: it mirrors the pick and is not pressed itself (the row is).
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
 pub struct DungeonTick(pub String);
+
+/// A roster row's check box: it mirrors party membership and is not pressed itself (the row is).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PartyTick(pub HeroId);
 
 /// Why Start cannot be pressed, under it.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -204,8 +203,11 @@ fn read_hall(
                 match pressed {
                     HallButton::Dungeon(id) => picks.0.dungeon = Some(id.clone()),
                     HallButton::Modifier(id) => picks.0.modifier.clone_from(id),
-                    HallButton::Party(hero) => picks.0.toggle(*hero),
-                    HallButton::Select(hero) => selected.0 = Some(*hero),
+                    // In or out (a full party takes no one more), and selected either way.
+                    HallButton::Hero(hero) => {
+                        picks.0.toggle(*hero);
+                        selected.0 = Some(*hero);
+                    }
                     HallButton::Slot(slot) => {
                         if let Some(hero) = picks.0.party.get(*slot).copied() {
                             picks.0.toggle(hero);
@@ -406,7 +408,16 @@ fn sync_picks(
     )>,
     mut seen: Query<&mut Visibility, (With<StartProblem>, Without<Portrait>)>,
     lines: Query<Entity, Or<(With<DungeonText>, With<StartProblem>)>>,
-    mut ticks: Query<(&DungeonTick, &mut UiButton), Without<HallButton>>,
+    mut ticks: Query<
+        (
+            Entity,
+            Option<&DungeonTick>,
+            Option<&PartyTick>,
+            &mut UiButton,
+            Has<Disabled>,
+        ),
+        Without<HallButton>,
+    >,
     banners: Query<Entity, With<DungeonBanner>>,
 ) {
     if state.synced && !picks.is_changed() && !selected.is_changed() {
@@ -456,12 +467,7 @@ fn sync_picks(
                 select(&mut button, picks.dungeon.as_deref() == Some(id.as_str()));
             }
             HallButton::Modifier(id) => select(&mut button, picks.modifier == *id),
-            HallButton::Party(hero) => {
-                let member = picks.in_party(*hero);
-                select(&mut button, member);
-                able(&mut commands, entity, disabled, member || !full);
-            }
-            HallButton::Select(hero) => select(&mut button, chosen == Some(*hero)),
+            HallButton::Hero(hero) => select(&mut button, chosen == Some(*hero)),
             HallButton::Start => able(&mut commands, entity, disabled, problem.is_none()),
             HallButton::Slot(_)
             | HallButton::Dismiss(_)
@@ -514,22 +520,32 @@ fn sync_picks(
         }
     }
 
-    // The Dungeons window: the radio checks, the banner and detail of the one picked, and each range
-    // coloured against the party's level.
-    for (tick, mut button) in &mut ticks {
-        select(
-            &mut button,
-            picks.dungeon.as_deref() == Some(tick.0.as_str()),
-        );
+    // The mirrors: a roster row's check box shows party membership, greyed while the party is full
+    // and the hero out of it; a dungeon row's radio check shows the pick.
+    for (entity, dungeon, hero, mut button, disabled) in &mut ticks {
+        if let Some(tick) = dungeon {
+            select(
+                &mut button,
+                picks.dungeon.as_deref() == Some(tick.0.as_str()),
+            );
+        }
+        if let Some(tick) = hero {
+            let member = picks.in_party(tick.0);
+            select(&mut button, member);
+            able(&mut commands, entity, disabled, member || !full);
+        }
     }
+
+    // The Dungeons window: the banner of the one picked, and each range coloured against the party's
+    // level.
     let picked = picks
         .dungeon
         .as_deref()
         .and_then(|d| snapshot.progress.dungeons.iter().find(|v| v.dungeon == d));
-    let detail = picked.map(|d| dungeon_detail(db, d)).unwrap_or_default();
+    let art = picked.and_then(|d| dungeon_art(db, d));
     for entity in &banners {
         if let Ok((mut picture, mut node, mut visible)) = portraits.get_mut(entity) {
-            match &detail.art {
+            match &art {
                 Some(art) => {
                     show_portrait(&mut picture, &mut node, PortraitSource::Art(art.clone()));
                     visible.set_if_neq(Visibility::Inherited);
@@ -549,13 +565,7 @@ fn sync_picks(
             (Some(DungeonText::Title), Some(d)) => d.name.clone(),
             (Some(DungeonText::Title), None) => "No dungeon picked".to_owned(),
             (Some(DungeonText::Levels), Some(d)) => format!("Levels {}", level_range(d)),
-            (Some(DungeonText::Bosses), Some(_)) => bosses_line(&detail),
-            (Some(DungeonText::ItemLevel), Some(d)) => {
-                format!("Recommended item level {}", d.recommended_item_level)
-            }
-            (Some(DungeonText::Levels | DungeonText::Bosses | DungeonText::ItemLevel), None) => {
-                String::new()
-            }
+            (Some(DungeonText::Levels), None) => String::new(),
             (Some(DungeonText::Range(id)), _) => {
                 if let Some(d) = snapshot.progress.dungeons.iter().find(|d| d.dungeon == *id) {
                     let colour = if d.unlocked() {
@@ -587,11 +597,8 @@ fn small(fonts: &UiFonts, text: impl Into<String>, colour: Color) -> impl Bundle
     theme::text(fonts, text, theme::FONT_SMALL, colour)
 }
 
-fn heading(fonts: &UiFonts, text: &str) -> impl Bundle {
-    theme::text(fonts, text, theme::FONT_HEADING, theme::TEXT_DIM)
-}
-
-/// A column of the hall: a panel, `share` percent of the width or else the room left; its panel.
+/// A column of the hall: a window with `title` on its banner, `share` percent of the width or else
+/// the room left; its window, whose children go under the banner.
 fn column(
     commands: &mut Commands,
     parent: Entity,
@@ -614,7 +621,7 @@ fn column(
         ))
         .id();
     commands
-        .spawn((ChildOf(holder), panel(fonts, title, false)))
+        .spawn((ChildOf(holder), window(fonts, title, None)))
         .id()
 }
 
@@ -706,8 +713,9 @@ fn crested_portrait(
     (shown, badge)
 }
 
-/// A roster row: the party check box, the race portrait with its crest, the name in its rarity's
-/// colour over the hero's line, and a talent badge; its traits on hover.
+/// A roster row: the party check box (a mirror: the row is pressed), the race portrait with its
+/// crest, the name in its rarity's colour over the hero's line, and a talent badge; its traits on
+/// hover.
 fn roster_row(
     commands: &mut Commands,
     list: Entity,
@@ -731,21 +739,27 @@ fn roster_row(
     if pending {
         tip.push(TipLine::new("A talent to pick", TipTone::Money));
     }
-    let select = HallButton::Select(hero.id);
+    let meaning = HallButton::Hero(hero.id);
     let row = commands
         .spawn((
             ChildOf(list),
             selectable_row_frame(theme::ROSTER_ROW),
-            select.clone(),
+            meaning.clone(),
             Tooltip(tip),
         ))
         .id();
-    built.push((select, row));
-    let party = HallButton::Party(hero.id);
+    built.push((meaning, row));
     let tick = commands
-        .spawn((ChildOf(row), check_box(false), party.clone()))
+        .spawn((
+            ChildOf(row),
+            check_box(false),
+            PartyTick(hero.id),
+            Pickable::IGNORE,
+        ))
         .id();
-    built.push((party, tick));
+    commands
+        .entity(tick)
+        .remove::<bevy::input_focus::tab_navigation::TabIndex>();
     let crest = PortraitSource::Class {
         class: hero.class.clone(),
         race: hero.race.clone(),
@@ -933,12 +947,9 @@ fn spawn_hall(
         commands.entity(at).insert(which);
     }
 
-    // The party: the stage its models stand on, then the five plates. The panel draws its edge and
-    // no fill, so the world shows through the stage (`[PRES-122]`).
+    // The party: the stage its models stand on, then the five plates. The window's fill (and the hub
+    // window's) goes around the stage, so the world shows through it (`[PRES-122]`).
     let party = column(commands, root, fonts, "Party", None);
-    commands
-        .entity(party)
-        .insert((BackgroundColor(theme::TRANSPARENT), Skin::Window));
     commands.spawn((
         ChildOf(party),
         PartyStage,
@@ -984,8 +995,8 @@ fn banner_text(fonts: &UiFonts, part: DungeonText, size: f32, colour: Color) -> 
 
 /// `[PRES-121]` The Dungeons window, as the client's group finder: the picked dungeon's art as a
 /// banner with its name and levels, every dungeon in a list (open or not, its range against the
-/// party's level, its best clear, a shut one's reasons), the picked one's bosses and item level,
-/// the modifier icons, and Start with why it is refused. [`sync_picks`] fills what follows the picks.
+/// party's level, its best clear, a shut one's reasons), a divider, the run modifiers (a red cancel
+/// box for none, then their icons), and Start with why it is refused. [`sync_picks`] fills what follows the picks.
 #[allow(clippy::too_many_lines, reason = "one window, top to bottom")]
 fn spawn_dungeons(
     commands: &mut Commands,
@@ -1077,17 +1088,17 @@ fn spawn_dungeons(
             .find(|c| c.dungeon == dungeon.dungeon);
         dungeon_row(commands, body, fonts, dungeon, clear, built);
     }
+    // A line between the list and the modifiers, under their own heading.
+    commands.spawn((ChildOf(body), divider()));
     commands.spawn((
         ChildOf(body),
-        DungeonText::Bosses,
-        small(fonts, String::new(), theme::TEXT),
+        theme::text(
+            fonts,
+            "Run modifier",
+            theme::FONT_HEADING,
+            theme::WINDOW_TITLE,
+        ),
     ));
-    commands.spawn((
-        ChildOf(body),
-        DungeonText::ItemLevel,
-        small(fonts, String::new(), theme::TEXT_DIM),
-    ));
-    commands.spawn((ChildOf(body), heading(fonts, "Run modifier")));
     let icons = commands
         .spawn((
             ChildOf(body),
@@ -1101,15 +1112,20 @@ fn spawn_dungeons(
             },
         ))
         .id();
-    hall_button(
-        commands,
-        icons,
-        fonts,
-        "No modifier",
-        HallButton::Modifier(None),
-        true,
-        built,
-    );
+    // No modifier: the red cancel box, first; scripts press it by its label.
+    let none = HallButton::Modifier(None);
+    let cancel = commands
+        .spawn((
+            ChildOf(icons),
+            cancel_box(fonts, "No modifier"),
+            none.clone(),
+            Tooltip(vec![
+                TipLine::new("No modifier", TipTone::Title(theme::TEXT_TITLE)),
+                TipLine::new("Run the dungeon as it is", TipTone::Body),
+            ]),
+        ))
+        .id();
+    built.push((none, cancel));
     for modifier in &snapshot.progress.modifier_list {
         let meaning = HallButton::Modifier(Some(modifier.modifier.clone()));
         let mut tip = vec![TipLine::new(

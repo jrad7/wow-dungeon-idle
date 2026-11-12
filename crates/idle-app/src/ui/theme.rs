@@ -33,6 +33,10 @@ pub const PANEL: Color = rgb8(0x1C, 0x1A, 0x17);
 pub const PANEL_TITLE: Color = rgb8(0x2E, 0x28, 0x20);
 pub const ROW: Color = rgb8(0x26, 0x23, 0x1F);
 pub const BORDER: Color = rgb8(0x6B, 0x5B, 0x3E);
+/// A [`super::containers::divider`]'s line: the border's gold, a little lighter.
+pub const DIVIDER: Color = rgb8(0x8C, 0x76, 0x4E);
+/// A divider's thickness.
+pub const DIVIDER_WIDTH: f32 = 2.0;
 pub const SLOT: Color = rgb8(0x12, 0x11, 0x0F);
 pub const BACKDROP: Color = rgba8(0x00, 0x00, 0x00, 0xB0);
 pub const FOCUS: Color = rgb8(0xFF, 0xD1, 0x00);

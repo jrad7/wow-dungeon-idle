@@ -206,8 +206,14 @@ fn the_hub_is_one_window_with_its_tabs_below() {
             .collect()
     };
     titles.sort();
-    // The hub's window, and the Guild Hall's Dungeons window inside it (`[PRES-121]`).
-    let mut want = vec![name, "Dungeons".to_owned()];
+    // The hub's window, and the Guild Hall's Roster, Party and Dungeons windows inside it
+    // (`[PRES-121]`, issue #20).
+    let mut want = vec![
+        name,
+        "Dungeons".to_owned(),
+        "Party".to_owned(),
+        "Roster".to_owned(),
+    ];
     want.sort();
     assert_eq!(titles, want, "the guild's name is the hub window's title");
     let header = texts_under::<HubHeader>(&mut app);
