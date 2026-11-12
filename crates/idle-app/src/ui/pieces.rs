@@ -35,6 +35,21 @@ pub struct OwnFace;
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct UiWindow;
 
+/// A node the world shows through: its window's fill goes around it, not under it (`[PRES-122]`).
+/// The window's fill is moved to four [`WindowFill`] pieces around the node while it has a size.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SeeThrough;
+
+/// One of the four pieces of a window's fill around a [`SeeThrough`] node: above, below, left and
+/// right of it. Hidden while the window has no such node, when the window draws its own fill.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WindowFill {
+    Above,
+    Below,
+    Left,
+    Right,
+}
+
 /// A window's title, on its banner: a screen may change its text.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct WindowTitle;
@@ -185,6 +200,26 @@ pub fn window(fonts: &UiFonts, title: impl Into<String>, crest: Option<Part>) ->
         BorderColor::all(theme::BORDER),
         Skin::WindowBackground,
         Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
+            // The fill around a see-through node, first so the window's children draw over it.
+            for piece in [
+                WindowFill::Above,
+                WindowFill::Below,
+                WindowFill::Left,
+                WindowFill::Right,
+            ] {
+                parent.spawn((
+                    piece,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        display: Display::None,
+                        ..default()
+                    },
+                    FocusPolicy::Pass,
+                    Pickable::IGNORE,
+                    BackgroundColor(theme::WINDOW),
+                    Skin::WindowBackground,
+                ));
+            }
             // The edge over the fill: on a child, as a node's own picture is drawn under its children.
             parent.spawn((overlay(1), Skin::Window));
             parent
@@ -666,6 +701,122 @@ pub(crate) fn style_list_rows(
             }
         }
     }
+}
+
+/// The hole a [`SeeThrough`] node cuts in its window, in the window's own pixels from the inside
+/// of its border: `(left, top, right, bottom)`. `None` when either has no size yet.
+pub fn see_through_hole(
+    window: (&ComputedNode, &UiGlobalTransform),
+    hole: (&ComputedNode, &UiGlobalTransform),
+) -> Option<Rect> {
+    let (frame, frame_at) = window;
+    let (node, node_at) = hole;
+    if frame.size().min_element() <= 0.0 || node.size().min_element() <= 0.0 {
+        return None;
+    }
+    let scale = frame.inverse_scale_factor();
+    let inside = frame_at.translation - frame.size() / 2.0 + frame.border.min_inset;
+    let low = node_at.translation - node.size() / 2.0 - inside;
+    Some(Rect::from_corners(low * scale, (low + node.size()) * scale))
+}
+
+/// Each window with a shown [`SeeThrough`] node draws its fill as the four pieces around it, and
+/// its own fill is cleared; a window without one draws its own fill again.
+#[allow(
+    clippy::type_complexity,
+    reason = "a system's query, read where it is written"
+)]
+pub(crate) fn cut_see_through(
+    mut windows: Query<
+        (
+            Entity,
+            &ComputedNode,
+            &UiGlobalTransform,
+            &mut BackgroundColor,
+            Option<&mut ImageNode>,
+            Has<Dressed>,
+        ),
+        (With<UiWindow>, Without<WindowFill>),
+    >,
+    holes: Query<(&ComputedNode, &UiGlobalTransform, &InheritedVisibility), With<SeeThrough>>,
+    mut pieces: Query<(&WindowFill, &mut Node)>,
+    children: Query<&Children>,
+) {
+    for (window, frame, frame_at, mut fill, image, dressed) in &mut windows {
+        let hole = children
+            .iter_descendants(window)
+            .filter_map(|at| holes.get(at).ok())
+            .filter(|(_, _, seen)| seen.get())
+            .find_map(|(node, at, _)| see_through_hole((frame, frame_at), (node, at)));
+        let own = if dressed {
+            theme::TRANSPARENT
+        } else {
+            theme::WINDOW
+        };
+        let (want_fill, want_image) = match hole {
+            Some(_) => (theme::TRANSPARENT, theme::TRANSPARENT),
+            None => (own, theme::SKIN_PICTURE),
+        };
+        if fill.0 != want_fill {
+            fill.0 = want_fill;
+        }
+        if let Some(mut image) = image
+            && image.color != want_image
+        {
+            image.color = want_image;
+        }
+        for child in children.get(window).into_iter().flatten() {
+            let Ok((piece, mut node)) = pieces.get_mut(*child) else {
+                continue;
+            };
+            let want = hole.map_or_else(
+                || Node {
+                    position_type: PositionType::Absolute,
+                    display: Display::None,
+                    ..default()
+                },
+                |hole| fill_piece(*piece, hole),
+            );
+            if *node != want {
+                *node = want;
+            }
+        }
+    }
+}
+
+/// Where one piece of a window's fill goes around `hole`.
+fn fill_piece(piece: WindowFill, hole: Rect) -> Node {
+    let mut node = Node {
+        position_type: PositionType::Absolute,
+        ..default()
+    };
+    match piece {
+        WindowFill::Above => {
+            node.left = px(0);
+            node.right = px(0);
+            node.top = px(0);
+            node.height = px(hole.min.y.max(0.0));
+        }
+        WindowFill::Below => {
+            node.left = px(0);
+            node.right = px(0);
+            node.top = px(hole.max.y);
+            node.bottom = px(0);
+        }
+        WindowFill::Left => {
+            node.left = px(0);
+            node.top = px(hole.min.y);
+            node.width = px(hole.min.x.max(0.0));
+            node.height = px(hole.height());
+        }
+        WindowFill::Right => {
+            node.left = px(hole.max.x);
+            node.right = px(0);
+            node.top = px(hole.min.y);
+            node.height = px(hole.height());
+        }
+    }
+    node
 }
 
 #[cfg(test)]

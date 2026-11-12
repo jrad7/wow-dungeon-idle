@@ -1,7 +1,7 @@
 //! The hub's window on the stub (spec 10 §3.7, issue #19): one window, the guild in its header, its
 //! tabs along its bottom, laid out on a window nothing draws in.
 //!
-//! Tags: PRES-119, PRES-061, PRES-062.
+//! Tags: PRES-119, PRES-061, PRES-062, PRES-122.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -12,9 +12,10 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, PrimaryWindow, WindowResolution};
+use idle_app::hall::PartyStage;
 use idle_app::hub::{HubBody, HubHeader, HubTab, HubTabs, HubWindow};
 use idle_app::screens::Intent;
-use idle_app::ui::{UiWindow, WindowTitle, theme};
+use idle_app::ui::{UiWindow, WindowFill, WindowTitle, theme};
 use idle_app::{AppConfig, AppState, Session};
 use idle_sim::{Command, Game};
 
@@ -218,8 +219,39 @@ fn the_hub_is_one_window_with_its_tabs_below() {
     assert!(header.iter().any(|t| t == "Rename"), "{header:?}");
     assert!(header.iter().any(|t| t == "Main menu"), "{header:?}");
 
+    // [PRES-122] The window's fill goes around the party's stage, so the world shows through it.
+    let fill = |app: &mut App| {
+        let world = app.world_mut();
+        let window = world
+            .query_filtered::<&BackgroundColor, With<HubWindow>>()
+            .single(world)
+            .expect("the hub window")
+            .0;
+        let shown = world
+            .query::<(&WindowFill, &ComputedNode, &Node)>()
+            .iter(world)
+            .filter(|(_, size, node)| node.display != Display::None && size.size().y > 0.0)
+            .count();
+        (window, shown)
+    };
+    let (window, pieces) = fill(&mut app);
+    assert_eq!(
+        window,
+        theme::TRANSPARENT,
+        "the hole's window draws no fill of its own"
+    );
+    assert!(pieces >= 3, "the fill is around the stage: {pieces} pieces");
+    let stage = span::<PartyStage>(&mut app);
+    assert!(stage.1 > stage.0, "the stage has room: {stage:?}");
+
     key(&mut app, KeyCode::Digit3);
     assert_eq!(*app.world().resource::<HubTab>(), HubTab::Bank);
+    app.update();
+    assert_eq!(
+        fill(&mut app),
+        (theme::WINDOW, 0),
+        "no stage, the whole fill again"
+    );
     // The header stays on every tab.
     assert!(
         texts_under::<HubHeader>(&mut app)

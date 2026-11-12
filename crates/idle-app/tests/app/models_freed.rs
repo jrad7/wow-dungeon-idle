@@ -7,7 +7,7 @@
 //! were `just check`'s longest test by minutes. A dungeon unlocks by clearing the one before it, so a
 //! test plays the script up to its dungeon, the runs before it fast-forwarded and its own on the clock.
 //!
-//! Tags: PRES-024, PRES-110.
+//! Tags: PRES-024, PRES-110, PRES-122.
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -83,7 +83,12 @@ fn the_run_leaves_no_model_behind(dungeon: &str) {
             .models;
         most = most.max(models);
         if was_run && !in_run {
-            hubs.push(models);
+            // The hall's party stage stands its own models (`[PRES-122]`); the run's must all be gone.
+            let stage = app
+                .world()
+                .resource::<idle_app::hall::stage::PartyModels>()
+                .count();
+            hubs.push(models - u32::try_from(stage).expect("five at most"));
             if hubs.len() == before {
                 // Back at the Hub before the watched run: the clock from here.
                 app.world_mut()

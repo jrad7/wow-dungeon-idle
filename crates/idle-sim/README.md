@@ -166,6 +166,8 @@ run, guild, progression, loot, policy, offline, save).
   `weapon_type`, `raw` (`dps_x100`, `speed_ms`), `contributions` (spec-dependent: the wearer, or
   each roster hero who could equip a bank item) and `auras` (`lines` from `snapshot/aura_lines.rs`).
   `HeroView.stats` is the `StatBlock` the next fight starts with, by way of `combat::setup::preview`.
+  `HeroView.look` is the hero's `CharacterLook` (race display id, class, appearance, worn gear's display ids),
+  built by `run::character_look` as `PartyMemberView.look` is: the hub's party stage draws it (issue #19).
   `GuildView` has `history` and `totals`. **A snapshot allocates**: every string, every hero's
   composed stats, every bank item's lines, up to 200 history records. `idle-app` builds one when an
   event or command says something changed, not once a frame (`[PRES-100]`, task 4.2.1).

@@ -117,7 +117,11 @@ fn start_a_run(app: &mut App) {
     app.update();
     answer_first(app);
     until(app, "the hub", |app| app_state(app) == AppState::Hub);
-    // Hero creation's preview came and went; what follows is the run's.
+    // The hall's party stage (`[PRES-122]`) goes with another tab, so leaving the hub despawns nothing.
+    *app.world_mut().resource_mut::<idle_app::hub::HubTab>() = idle_app::hub::HubTab::Bank;
+    app.update();
+    app.update();
+    // Hero creation's preview and the stage came and went; what follows is the run's.
     app.world().resource::<Log>().0.clear();
     intent(
         app,

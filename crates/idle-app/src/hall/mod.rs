@@ -15,6 +15,7 @@
 //! has a button to the Candidates tab, where it is answered (`candidates.rs`).
 
 pub mod model;
+pub mod stage;
 
 use bevy::input_focus::InputFocus;
 use bevy::input_focus::tab_navigation::TabGroup;
@@ -31,9 +32,9 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    Disabled, ModalSpec, Portrait, PortraitSource, TipLine, TipTone, Tooltip, UiButton, UiEvent,
-    UiFonts, big_button, button, check_box, empty_portrait, icon_button, modal, panel, portrait,
-    scroll_body, selectable_row_frame, theme, window,
+    Disabled, ModalSpec, Portrait, PortraitSource, SeeThrough, Skin, TipLine, TipTone, Tooltip,
+    UiButton, UiEvent, UiFonts, big_button, button, check_box, empty_portrait, icon_button, modal,
+    panel, portrait, scroll_body, selectable_row_frame, theme, window,
 };
 use model::{
     Difficulty, PARTY_SLOTS, Picks, Plate, Tone, bosses_line, clear_line, difficulty,
@@ -65,7 +66,8 @@ pub enum HallButton {
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 struct HallRoot;
 
-/// Where the party's models stand, over the slot plates (I19.6 fills it).
+/// Where the party's models stand, over the slot plates: a hole in the hub window the world shows
+/// through (`[PRES-122]`, `stage.rs`).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PartyStage;
 
@@ -148,10 +150,17 @@ pub(crate) fn plugin(app: &mut App) {
         .add_systems(OnEnter(AppState::HeroCreation), forget_picks)
         .add_systems(
             Update,
-            (read_hall, build_hall, sync_picks, crop_banner)
+            (
+                read_hall,
+                build_hall,
+                sync_picks,
+                crop_banner,
+                stage::stand_party,
+            )
                 .chain()
                 .run_if(in_state(AppState::Hub)),
         );
+    stage::plugin(app);
 }
 
 fn forget_picks(mut picks: ResMut<HallPicks>, mut selected: ResMut<SelectedHero>) {
@@ -924,11 +933,16 @@ fn spawn_hall(
         commands.entity(at).insert(which);
     }
 
-    // The party: the stage its models stand on, the five plates, then Start.
+    // The party: the stage its models stand on, then the five plates. The panel draws its edge and
+    // no fill, so the world shows through the stage (`[PRES-122]`).
     let party = column(commands, root, fonts, "Party", None);
+    commands
+        .entity(party)
+        .insert((BackgroundColor(theme::TRANSPARENT), Skin::Window));
     commands.spawn((
         ChildOf(party),
         PartyStage,
+        SeeThrough,
         Node {
             flex_grow: 1.0,
             min_height: px(0),

@@ -58,8 +58,8 @@ pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};
 pub use pieces::{
     BigButton, BigGlow, BigHighlight, CheckBox, CheckHighlight, CheckMark, CoinIcon, FlatMark,
-    ListRow, OwnFace, RowHighlight, UiWindow, WindowTitle, big_button, check_box, coins,
-    selectable_row, selectable_row_frame, window,
+    ListRow, OwnFace, RowHighlight, SeeThrough, UiWindow, WindowFill, WindowTitle, big_button,
+    check_box, coins, see_through_hole, selectable_row, selectable_row_frame, window,
 };
 pub use portrait::{
     PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, empty_portrait, portrait,
@@ -189,6 +189,7 @@ pub fn plugin(app: &mut App) {
                     pieces::style_big_buttons,
                     pieces::style_list_rows,
                     pieces::hide_coin_letters,
+                    pieces::cut_see_through,
                     button::show_highlights,
                     button::press_feel,
                     button::fade_flashes,

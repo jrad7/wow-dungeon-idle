@@ -107,7 +107,7 @@ pub(crate) fn unit_visual(visual: &UnitVisual) -> CharacterVisual {
 
 /// The sim's look, in the port's own types, which name nothing of the sim's (`[PRES-031]`, spec 02 §8).
 /// `gear` is sparse by `Slot`, and `EquipmentVisuals` is in `Slot`'s order.
-pub(crate) fn character_visual(look: &CharacterLook) -> CharacterVisual {
+pub fn character_visual(look: &CharacterLook) -> CharacterVisual {
     let mut visuals = EquipmentVisuals::default();
     for (slot, display) in &look.gear {
         if let Some(item) = visuals.items.get_mut(*slot as usize) {

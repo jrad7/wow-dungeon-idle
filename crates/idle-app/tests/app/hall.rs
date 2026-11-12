@@ -3,7 +3,7 @@
 //! A locked dungeon or modifier is on screen with its reason and a disabled button, never hidden;
 //! Start sends `StartRun` from the picks; dismiss and rename ask first and send nothing on a No.
 //!
-//! Tags: PRES-050, PRES-061, PRES-111, PRES-120, PRES-121, PROG-060, PROG-061, RUN-001, RUN-002,
+//! Tags: PRES-031, PRES-050, PRES-061, PRES-111, PRES-120, PRES-121, PRES-122, PROG-060, PROG-061, RUN-001, RUN-002,
 //! GUILD-004.
 
 use std::sync::Arc;
@@ -14,12 +14,15 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
+use idle_app::hall::stage::PartyModels;
 use idle_app::hall::{DungeonText, DungeonTick, HallButton, HallPicks, PartyStage, SlotPlate};
-use idle_app::hub::{GuildNameField, HubButton};
+use idle_app::hub::{GuildNameField, HubButton, HubTab};
+use idle_app::render::ActiveRenderer;
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::ui::{Disabled, ModalAnswer, TextValue, Tooltip, UiButton};
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
+use idle_render::{RecordingRenderer, RenderCall, RenderLog};
 use idle_sim::state::Speed;
 use idle_sim::{Command, Game, Phase};
 
@@ -93,13 +96,54 @@ fn after_a_clear() -> Game {
     panic!("the run never ended in the hub");
 }
 
+/// The guild after two Ragefire Chasm clears with the whole roster, each invite's first card taken:
+/// three heroes.
+fn after_two_clears() -> Game {
+    let mut game = after_a_clear();
+    game.apply(command(
+        r#"{ "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1, 2], "modifiers": [] } }"#,
+    ))
+    .expect("a second run");
+    for _ in 0..100_000 {
+        game.tick();
+        if let Some(choice) = game
+            .pending_choice()
+            .filter(|c| c.kind == ChoiceKind::Invite)
+        {
+            let id = choice.id;
+            game.apply(Command::ResolveChoice {
+                choice: id,
+                option: 0,
+                payload: None,
+            })
+            .expect("the first card");
+        }
+        if game.phase() == Phase::Finished && game.pending_choice().is_none() {
+            game.apply(Command::AcknowledgeSummary).expect("ack");
+        }
+        if game.phase() == Phase::Hub {
+            assert_eq!(game.snapshot().roster.len(), 3, "a second recruit joined");
+            return game;
+        }
+    }
+    panic!("the second run never ended in the hub");
+}
+
 /// The app in the hall over `game`.
 fn hall(game: Game) -> App {
+    hall_drawn_by(game, None)
+}
+
+/// The app in the hall over `game`, drawn by `renderer` when one is given.
+fn hall_drawn_by(game: Game, renderer: Option<RecordingRenderer>) -> App {
     let mut app = idle_app::build(AppConfig {
         headless: true,
         content: Some(content()),
         ..AppConfig::default()
     });
+    if let Some(renderer) = renderer {
+        app.insert_resource(ActiveRenderer(Box::new(renderer)));
+    }
     app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
         50,
     )));
@@ -517,4 +561,83 @@ fn start_is_refused_while_recruits_wait() {
         "the problem line"
     );
     enabled(&mut app, &HallButton::Candidates);
+}
+
+/// The spawns and despawns the renderer was asked for since `since`: the spawned visuals, and how
+/// many despawns.
+fn stage_calls(log: &RenderLog, since: usize) -> (Vec<idle_render::CharacterVisual>, usize) {
+    let calls = log.calls_since(since);
+    let spawned = calls
+        .iter()
+        .filter_map(|c| match c {
+            RenderCall::Spawn { visual, .. } => Some(visual.clone()),
+            _ => None,
+        })
+        .collect();
+    let despawned = calls
+        .iter()
+        .filter(|c| matches!(c, RenderCall::Despawn(_)))
+        .count();
+    (spawned, despawned)
+}
+
+fn standing(app: &App) -> usize {
+    app.world().resource::<PartyModels>().count()
+}
+
+fn settle(app: &mut App) {
+    for _ in 0..3 {
+        app.update();
+    }
+}
+
+// [PRES-122] [PRES-031] spec 10 §3.7: the hall with a party of three guild heroes stands three
+// models built from their looks; taking one out despawns exactly one; another tab takes them all, and
+// back on the Guild Hall they stand again; the main menu has none.
+#[test]
+fn the_party_stands_on_the_stage() {
+    let renderer = RecordingRenderer::new();
+    let log = renderer.log();
+    let mut app = hall_drawn_by(after_two_clears(), Some(renderer));
+    let roster = snapshot(&app).roster;
+    assert_eq!(app.world().resource::<HallPicks>().0.party.len(), 3);
+    let looks: Vec<_> = roster
+        .iter()
+        .map(|h| idle_app::scene::character_visual(&h.look))
+        .collect();
+    let (spawned, despawned) = stage_calls(&log, 0);
+    assert_eq!(spawned, looks, "one per hero, in slot order, as it looks");
+    assert_eq!(despawned, 0);
+    assert_eq!(standing(&app), 3);
+
+    // The last hero out: one model goes, and nothing else moves.
+    let since = log.len();
+    let tick = enabled(&mut app, &HallButton::Party(roster[2].id));
+    click(&mut app, tick);
+    assert_eq!(app.world().resource::<HallPicks>().0.party.len(), 2);
+    assert_eq!(
+        stage_calls(&log, since),
+        (Vec::new(), 1),
+        "exactly one despawned"
+    );
+    assert_eq!(standing(&app), 2);
+
+    let since = log.len();
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Bank;
+    settle(&mut app);
+    assert_eq!(standing(&app), 0, "the bank has no stage");
+    assert_eq!(stage_calls(&log, since).1, 2);
+    let since = log.len();
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Hall;
+    settle(&mut app);
+    assert_eq!(standing(&app), 2, "back on the hall, back on the stage");
+    assert_eq!(stage_calls(&log, since).0, looks[..2]);
+
+    let since = log.len();
+    app.world_mut().write_message(Intent::QuitToMenu);
+    until(&mut app, "the main menu", |app| {
+        state(app) == AppState::MainMenu
+    });
+    assert_eq!(standing(&app), 0, "the main menu has none");
+    assert_eq!(stage_calls(&log, since).1, 2);
 }

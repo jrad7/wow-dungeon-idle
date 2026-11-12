@@ -22,7 +22,7 @@ use serde::Serialize;
 
 use crate::combat::setup;
 use crate::combat::unit::{AuraInstance, Combat, Unit, UnitState};
-use crate::events::{PartyMemberView, UnitSpawn};
+use crate::events::{CharacterLook, PartyMemberView, UnitSpawn};
 use crate::state::{
     Appearance, Choice, GameState, GuildTotals, Hero, HeroId, HeroStats, ItemInstance,
     ItemInstanceId, Origin, Phase, RunId, RunPhase, RunRecord, Settings, Team, Tick, UnitId,
@@ -245,6 +245,9 @@ pub struct HeroView {
     pub stats: StatBlock,
     /// What hero creation and the hero sheet draw (`[PRES-031]`).
     pub appearance: Appearance,
+    /// The body with its worn gear, as a run's `PartyMemberView` gives it: what the Guild
+    /// Hall's party stage builds a model from (`[PRES-031]`, `[PRES-122]`).
+    pub look: CharacterLook,
     /// The racial first.
     pub traits: Vec<String>,
     /// Picked talents in pick order (spec 08 §3.3).
@@ -1050,6 +1053,7 @@ fn hero_view(content: &ContentDb, h: &Hero, now: Tick) -> HeroView {
                 setup::preview(content, &m, now).stats
             }),
         appearance: h.appearance,
+        look: crate::run::character_look(content, h),
         traits: h.traits.iter().map(|t| t.as_str().to_owned()).collect(),
         talents: h
             .talents
@@ -1100,6 +1104,26 @@ mod tests {
             bound_to: None,
             quarantined: false,
         }
+    }
+
+    // [PRES-031] A roster hero's view carries the same look a run's party slot gives it,
+    // gear and all, so the hub can stand it as a model (`[PRES-122]`).
+    #[test]
+    fn a_hero_view_carries_its_character_look() {
+        let content = base();
+        let shown = content
+            .table::<kind::Item>()
+            .iter()
+            .map(|(_, i)| i)
+            .find(|i| i.display_id != 0)
+            .expect("content has a worn item");
+        let mut hero = Hero::stand_in("spec:warrior.protection", 15);
+        hero.equipment
+            .insert(Slot::Chest, instance(shown.id.as_str()));
+        let view = hero_view(&content, &hero, Tick(0));
+        assert_eq!(view.look, crate::run::character_look(&content, &hero));
+        assert_eq!(view.look.gear.get(&Slot::Chest), Some(&shown.display_id));
+        assert_eq!(view.look.appearance, view.appearance);
     }
 
     // [PRES-063] A fixture item to the lines it shows: a stand-in with stats of every
