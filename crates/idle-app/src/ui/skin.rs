@@ -27,7 +27,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 use super::button::{Disabled, UiButton};
-use super::containers::TabButton;
+use super::containers::{BottomTab, TabButton};
 use super::theme;
 
 /// What a frame wears once the client's textures are in.
@@ -58,6 +58,28 @@ pub enum Skin {
     BigButton,
     /// Any part drawn whole, as it is: a crest.
     Art(Part),
+    /// One coin of `UI-MoneyIcons`: gold, silver or copper (issue #19).
+    Coin(Coin),
+}
+
+/// A coin in `UI-MoneyIcons`, which holds gold, silver and copper side by side, a quarter of its width
+/// each, as the client's `MoneyFrame` crops them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Coin {
+    Gold,
+    Silver,
+    Copper,
+}
+
+impl Coin {
+    /// Its share of the file's width, left to right.
+    fn span(self) -> (f32, f32) {
+        match self {
+            Coin::Gold => (0.0, 0.25),
+            Coin::Silver => (0.25, 0.5),
+            Coin::Copper => (0.5, 0.75),
+        }
+    }
 }
 
 /// One of the boss loot pop-up's answers, and the client's group-loot picture for it (issue #12).
@@ -310,6 +332,8 @@ enum State {
         image: Handle<Image>,
         cell: f32,
         scale: f32,
+        /// The file's size in pixels, for a crop by share ([`Coin`]).
+        size: Vec2,
     },
     /// The flat theme stays.
     Missing,
@@ -354,7 +378,10 @@ impl UiSkin {
 
     /// The part as an image to draw, once it is in.
     pub(crate) fn image(&self, part: Part) -> Option<ImageNode> {
-        let State::Ready { image, cell, scale } = self.parts.get(&part)? else {
+        let State::Ready {
+            image, cell, scale, ..
+        } = self.parts.get(&part)?
+        else {
             return None;
         };
         let mut node = ImageNode::new(image.clone());
@@ -386,6 +413,18 @@ impl UiSkin {
                 });
             }
         }
+        Some(node)
+    }
+
+    /// One coin, cropped from `UI-MoneyIcons` once it is in.
+    pub(crate) fn coin(&self, coin: Coin) -> Option<ImageNode> {
+        let State::Ready { image, size, .. } = self.parts.get(&Part::Coins)? else {
+            return None;
+        };
+        let (from, to) = coin.span();
+        let mut node = ImageNode::new(image.clone());
+        node.rect = Some(Rect::new(size.x * from, 0.0, size.x * to, size.y));
+        node.image_mode = NodeImageMode::Stretch;
         Some(node)
     }
 }
@@ -423,6 +462,7 @@ pub(crate) fn prepare_skin(
             continue;
         };
         let strip = strip_of(image);
+        let size = image.size_f32();
         *state = match part.cut() {
             Cut::Backdrop { edge, fill } => match strip {
                 Some(strip) => {
@@ -432,6 +472,7 @@ pub(crate) fn prepare_skin(
                         image: images.add(composed.into_image()),
                         cell,
                         scale: edge / cell,
+                        size,
                     }
                 }
                 None => {
@@ -446,6 +487,7 @@ pub(crate) fn prepare_skin(
                 image: handle.clone(),
                 cell: 0.0,
                 scale: 1.0,
+                size,
             },
         };
     }
@@ -471,6 +513,12 @@ pub(crate) fn dress_frames(
 ) {
     for (entity, worn, background, border) in &mut frames {
         let part = match worn {
+            Skin::Coin(coin) => {
+                if let Some(image) = skin.coin(*coin) {
+                    commands.entity(entity).try_insert((image, Dressed));
+                }
+                continue;
+            }
             Skin::Dialog => Part::DialogBorder,
             Skin::Tooltip => Part::TooltipBorder,
             Skin::Tip => Part::TipBorder,
@@ -629,6 +677,7 @@ pub(crate) fn style_dressed_buttons(
             Has<Disabled>,
             &UiButton,
             Has<TabButton>,
+            Has<BottomTab>,
             &mut ImageNode,
             &mut BackgroundColor,
             &Skin,
@@ -636,16 +685,22 @@ pub(crate) fn style_dressed_buttons(
         With<Dressed>,
     >,
 ) {
-    for (interaction, disabled, button, tab, mut image, mut background, worn) in &mut buttons {
+    for (interaction, disabled, button, tab, bottom, mut image, mut background, worn) in
+        &mut buttons
+    {
         // A check box and a big button have their own faces (`pieces.rs`).
         if *worn != Skin::Button {
             continue;
         }
         background.set_if_neq(BackgroundColor(theme::TRANSPARENT));
         let interaction = button.shown(*interaction);
-        let Some(face) = button_face(&skin, interaction, disabled, button.selected, tab) else {
+        let Some(mut face) = button_face(&skin, interaction, disabled, button.selected, tab) else {
             continue;
         };
+        // The character frame's tab art hangs down as drawn; it is turned over for a row on top.
+        if bottom {
+            face.flip_y = false;
+        }
         if image.image != face.image
             || image.color != face.color
             || image.rect != face.rect
@@ -932,6 +987,7 @@ mod tests {
                     image,
                     cell: 0.0,
                     scale: 1.0,
+                    size: Vec2::new(64.0, 16.0),
                 },
             );
         }
@@ -957,6 +1013,28 @@ mod tests {
         assert!(button_face(&skin, Pressed, false, false, false).is_none());
     }
 
+    // [PRES-060] Each coin is its quarter of `UI-MoneyIcons`, by the file's size; not in yet, none.
+    #[test]
+    fn a_coin_is_its_quarter_of_the_money_icons() {
+        let mut skin = UiSkin {
+            parts: BTreeMap::new(),
+        };
+        assert!(skin.coin(Coin::Gold).is_none());
+        skin.parts.insert(
+            Part::Coins,
+            State::Ready {
+                image: Handle::default(),
+                cell: 0.0,
+                scale: 1.0,
+                size: Vec2::new(64.0, 16.0),
+            },
+        );
+        let rect = |coin| skin.coin(coin).expect("ready").rect.expect("a crop");
+        assert_eq!(rect(Coin::Gold), Rect::new(0.0, 0.0, 16.0, 16.0));
+        assert_eq!(rect(Coin::Silver), Rect::new(16.0, 0.0, 32.0, 16.0));
+        assert_eq!(rect(Coin::Copper), Rect::new(32.0, 0.0, 48.0, 16.0));
+    }
+
     fn all_ready() -> UiSkin {
         let mut skin = UiSkin {
             parts: BTreeMap::new(),
@@ -972,6 +1050,7 @@ mod tests {
                     image,
                     cell: 0.0,
                     scale: 1.0,
+                    size: Vec2::new(64.0, 16.0),
                 },
             );
         }

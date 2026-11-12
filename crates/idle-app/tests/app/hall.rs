@@ -13,7 +13,8 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use idle_app::hall::{GuildNameField, HallButton, HallPicks};
+use idle_app::hall::{HallButton, HallPicks};
+use idle_app::hub::{GuildNameField, HubButton};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::ui::{Disabled, ModalAnswer, TextValue};
 use idle_app::{AppConfig, AppState, Session};
@@ -169,6 +170,19 @@ fn enabled(app: &mut App, wanted: &HallButton) -> Entity {
     all[0].0
 }
 
+/// The hub header's one button with this meaning (`[PRES-119]`).
+fn header(app: &mut App, wanted: HubButton) -> Entity {
+    let world = app.world_mut();
+    let mut query = world.query::<(Entity, &HubButton)>();
+    let all: Vec<Entity> = query
+        .iter(world)
+        .filter(|(_, b)| **b == wanted)
+        .map(|(e, _)| e)
+        .collect();
+    assert_eq!(all.len(), 1, "one {wanted:?}");
+    all[0]
+}
+
 fn disabled(app: &mut App, wanted: &HallButton) -> bool {
     let all = found(app, wanted);
     assert_eq!(all.len(), 1, "one {wanted:?}, shown even when shut");
@@ -286,12 +300,12 @@ fn dismiss_and_rename_ask_first() {
     assert!(found(&mut app, &HallButton::Dismiss(recruit)).is_empty());
 
     let rename = |app: &mut App, name: &str| {
-        let button = enabled(app, &HallButton::Rename);
+        let button = header(app, HubButton::Rename);
         click(app, button);
         let world = app.world_mut();
         let mut fields = world.query_filtered::<&mut TextValue, With<GuildNameField>>();
         fields.iter_mut(world).next().expect("the name field").0 = name.to_owned();
-        let save = enabled(app, &HallButton::SaveName);
+        let save = header(app, HubButton::SaveName);
         click(app, save);
         let yes = modal_answer(app, true);
         click(app, yes);

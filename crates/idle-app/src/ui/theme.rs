@@ -122,6 +122,10 @@ pub const ROLL_PICKED: Color = rgb8(0xFF, 0xD1, 0x00);
 pub const WINDOW: Color = rgb8(0x1C, 0x1A, 0x17);
 /// A window's title, on its header banner: the client's `GameFontNormal` gold.
 pub const WINDOW_TITLE: Color = rgb8(0xFF, 0xD1, 0x00);
+/// A flat coin's letter (issue #19), in the colour of its metal.
+pub const COIN_GOLD: Color = rgb8(0xFF, 0xD7, 0x00);
+pub const COIN_SILVER: Color = rgb8(0xC7, 0xC7, 0xCF);
+pub const COIN_COPPER: Color = rgb8(0xC8, 0x7F, 0x4A);
 /// The client's dialog background, untinted, and the banner over the window's top edge.
 pub const SKIN_WINDOW_ART: Color = Color::WHITE;
 /// A list row under the pointer and the picked one, flat.
@@ -233,6 +237,15 @@ pub const WINDOW_HEADER_WIDTH: f32 = 192.0;
 pub const WINDOW_HEADER_HEIGHT: f32 = 30.0;
 pub const WINDOW_CREST: f32 = 40.0;
 pub const WINDOW_PAD: f32 = 14.0;
+/// How far the selected bottom tab stands up into its window (`[PRES-119]`).
+pub const TAB_RAISE: f32 = 3.0;
+/// A coin beside a sum of money (issue #19): the client's 16-pixel coin, a little smaller for a line of
+/// body text. Flat, it holds the coin's letter in the coin's colour.
+pub const COIN: f32 = 13.0;
+/// Between a count and its coin.
+pub const COIN_GAP: f32 = 1.0;
+/// The hub window's header row: its left edge clears the crest.
+pub const HUB_HEADER_INDENT: f32 = WINDOW_CREST - WINDOW_PAD + SPACE_S;
 /// A check box, drawn at the client's 32 less its glow; a flat one's mark is inset this far.
 pub const CHECK_BOX: f32 = 22.0;
 pub const CHECK_MARK_INSET: f32 = 5.0;

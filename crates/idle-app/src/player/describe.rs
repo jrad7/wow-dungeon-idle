@@ -7,6 +7,7 @@
 //! No `_` arm in [`describe`] or [`kind_name`], so a new variant does not compile until it has a line.
 //! `tests/describe.rs` holds that to the source.
 
+use crate::ui::Coin;
 use idle_content::id::kind;
 use idle_content::run::Node;
 use idle_content::{ContentDb, DefOf};
@@ -153,12 +154,33 @@ fn item(snapshot: &Snapshot, id: ItemInstanceId) -> String {
 
 /// Coin as the client writes it: `1g 23s 45c`.
 pub fn money(copper: u64) -> String {
+    let words: Vec<String> = money_coins(copper)
+        .into_iter()
+        .map(|(count, coin)| {
+            let letter = match coin {
+                Coin::Gold => 'g',
+                Coin::Silver => 's',
+                Coin::Copper => 'c',
+            };
+            format!("{count}{letter}")
+        })
+        .collect();
+    words.join(" ")
+}
+
+/// The same sum as [`money`], as coins (issue #19): gold and silver only once there are any, copper
+/// always. `ui::coins` draws it with the client's coin icons.
+pub fn money_coins(copper: u64) -> Vec<(u64, Coin)> {
     let (gold, silver, rest) = (copper / 10_000, copper / 100 % 100, copper % 100);
-    match (gold, silver) {
-        (0, 0) => format!("{rest}c"),
-        (0, _) => format!("{silver}s {rest}c"),
-        _ => format!("{gold}g {silver}s {rest}c"),
+    let mut coins = Vec::with_capacity(3);
+    if gold > 0 {
+        coins.push((gold, Coin::Gold));
     }
+    if gold > 0 || silver > 0 {
+        coins.push((silver, Coin::Silver));
+    }
+    coins.push((rest, Coin::Copper));
+    coins
 }
 
 fn counted(name: &str, count: u16) -> String {

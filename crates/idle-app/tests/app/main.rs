@@ -9,6 +9,7 @@ mod creation;
 mod describe;
 mod diagnostics;
 mod hall;
+mod hub;
 mod hud;
 mod loot_rolls;
 mod meter;

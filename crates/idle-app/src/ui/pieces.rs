@@ -24,7 +24,7 @@ use bevy::ui::FocusPolicy;
 use super::button::{Disabled, UiButton, button_colour, layer, layer_seen};
 use super::fonts::UiFonts;
 use super::portrait::{PortraitSource, portrait};
-use super::skin::{Dressed, Part, Skin, UiSkin, big_face, check_face};
+use super::skin::{Coin, Dressed, Part, Skin, UiSkin, big_face, check_face};
 use super::theme;
 
 /// A widget here that draws its own face, which `style_buttons` leaves alone.
@@ -74,6 +74,72 @@ pub struct BigGlow;
 /// A big button's highlight under the pointer.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct BigHighlight;
+
+/// A coin beside a count (issue #19): the client's coin once `UI-MoneyIcons` is in, its letter in its
+/// metal's colour until then. The same size either way.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CoinIcon(pub Coin);
+
+/// A sum of money as counts and coins, "12 [gold] 4 [silver] 3 [copper]", in `size` text: `amounts`
+/// is `player::describe::money_coins`.
+pub fn coins(fonts: &UiFonts, amounts: &[(u64, Coin)], size: f32) -> impl Bundle {
+    let amounts = amounts.to_vec();
+    let fonts = fonts.clone();
+    (
+        Node {
+            align_items: AlignItems::Center,
+            column_gap: px(theme::SPACE_XS),
+            flex_shrink: 0.0,
+            ..default()
+        },
+        Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
+            for (count, coin) in amounts {
+                let (letter, colour) = match coin {
+                    Coin::Gold => ("g", theme::COIN_GOLD),
+                    Coin::Silver => ("s", theme::COIN_SILVER),
+                    Coin::Copper => ("c", theme::COIN_COPPER),
+                };
+                parent
+                    .spawn(Node {
+                        align_items: AlignItems::Center,
+                        column_gap: px(theme::COIN_GAP),
+                        ..default()
+                    })
+                    .with_children(|pair| {
+                        pair.spawn(theme::text(&fonts, count.to_string(), size, theme::TEXT));
+                        pair.spawn((
+                            CoinIcon(coin),
+                            Skin::Coin(coin),
+                            Node {
+                                // At least a coin, and as tall as its letter's line: the letter
+                                // keeps its room when hidden, so dressing moves nothing.
+                                min_width: px(theme::COIN),
+                                min_height: px(theme::COIN),
+                                justify_content: JustifyContent::Center,
+                                align_items: AlignItems::Center,
+                                ..default()
+                            },
+                            children![theme::text(&fonts, letter, size, colour)],
+                        ));
+                    });
+            }
+        })),
+    )
+}
+
+/// A coin's letter goes once the client's coin is drawn in its place.
+pub(crate) fn hide_coin_letters(
+    coins: Query<&Children, (With<CoinIcon>, Added<Dressed>)>,
+    mut letters: Query<&mut Visibility, With<Text>>,
+) {
+    for children in &coins {
+        for child in children {
+            if let Ok(mut seen) = letters.get_mut(*child) {
+                *seen = Visibility::Hidden;
+            }
+        }
+    }
+}
 
 /// Over the whole of its parent, drawn above its siblings when `z` is, and never in the pointer's way.
 fn overlay(z: i32) -> impl Bundle {

@@ -14,9 +14,10 @@ use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
-    BarFill, BigButton, BigGlow, CheckBox, CheckMark, Disabled, Dressed, FlatMark, ListRow, Panel,
-    Part, RollButton, RollFace, RollHighlight, RollPicture, RowHighlight, Skin, TabButton, Tabs,
-    Tooltip, TooltipPanel, UiButton, UiSkin, UiWindow, WindowTitle, theme,
+    BarFill, BigButton, BigGlow, BottomTab, CheckBox, CheckMark, Coin, CoinIcon, Disabled, Dressed,
+    FlatMark, ListRow, Panel, Part, RollButton, RollFace, RollHighlight, RollPicture, RowHighlight,
+    Skin, TabButton, Tabs, Tooltip, TooltipPanel, UiButton, UiFonts, UiSkin, UiWindow, WindowTitle,
+    bottom_tabs, coins, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -654,4 +655,80 @@ fn without_a_client_the_hub_pieces_are_flat_and_keep_their_text() {
         theme::BUTTON
     );
     assert!(shown(&app, child_with::<BigGlow>(&app, big)), "a flat glow");
+}
+
+// [PRES-060] [PRES-119] issue #19: a sum's coins wear their quarter of `UI-MoneyIcons` and drop their
+// letters, in the same room as before; a bottom tab wears the character-frame tab as the client draws
+// it, hanging down, where a row on top turns it over.
+#[test]
+fn coins_and_bottom_tabs_wear_the_clients_art() {
+    let mut app = gallery(1280, 720);
+    let fonts = app.world().resource::<UiFonts>().clone();
+    let sum = app
+        .world_mut()
+        .spawn(coins(
+            &fonts,
+            &[(12, Coin::Gold), (4, Coin::Silver), (3, Coin::Copper)],
+            theme::FONT_BODY,
+        ))
+        .id();
+    app.world_mut()
+        .spawn((ChildOf(sum), bottom_tabs(&fonts, &["One", "Two"], false)));
+    settle(&mut app);
+    let icons = all_with::<CoinIcon>(&mut app);
+    assert_eq!(icons.len(), 3);
+    let sizes = |app: &App| -> Vec<Vec2> {
+        icons
+            .iter()
+            .map(|e| {
+                app.world()
+                    .get::<ComputedNode>(*e)
+                    .expect("laid out")
+                    .size()
+            })
+            .collect()
+    };
+    let flat = sizes(&app);
+    for icon in &icons {
+        let letter = child_with::<Text>(&app, *icon);
+        assert!(shown(&app, letter), "flat, the letter shows");
+    }
+
+    let (skin, handles) = skin_and_handles(&mut app);
+    app.insert_resource(skin);
+    until_settled(&mut app);
+    // The stand-in is 128 wide: a coin is 32 of it.
+    for icon in &icons {
+        let world = app.world();
+        let coin = world.get::<CoinIcon>(*icon).expect("a coin").0;
+        let face = world.get::<ImageNode>(*icon).expect("dressed");
+        assert_eq!(face.image, handles[&Part::Coins]);
+        let from = match coin {
+            Coin::Gold => 0.0,
+            Coin::Silver => 32.0,
+            Coin::Copper => 64.0,
+        };
+        assert_eq!(face.rect, Some(Rect::new(from, 0.0, from + 32.0, 32.0)));
+        let letter = child_with::<Text>(&app, *icon);
+        assert!(!shown(&app, letter), "dressed, the letter goes");
+    }
+    assert_eq!(sizes(&app), flat, "dressing moves nothing");
+
+    let flips = |app: &mut App, bottom: bool| -> Vec<bool> {
+        let world = app.world_mut();
+        world
+            .query::<(&TabButton, Has<BottomTab>, &ImageNode)>()
+            .iter(world)
+            .filter(|(_, b, _)| *b == bottom)
+            .map(|(_, _, image)| image.flip_y)
+            .collect()
+    };
+    let below = flips(&mut app, true);
+    assert_eq!(below.len(), 2);
+    assert!(
+        below.iter().all(|flipped| !flipped),
+        "hanging down: {below:?}"
+    );
+    let above = flips(&mut app, false);
+    assert!(!above.is_empty() && above.iter().all(|flipped| *flipped));
 }

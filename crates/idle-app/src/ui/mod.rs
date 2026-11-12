@@ -48,22 +48,24 @@ pub use hud_frame::{hud_frame, hud_text};
 pub(crate) use button::Activated;
 pub use button::{Disabled, HoverHighlight, PressFlash, UiButton, button, icon_button};
 pub use containers::{
-    CardSpec, FlatTab, Panel, PanelClose, ScrollArea, TabButton, TabUnderline, Tabs, card,
-    card_footer, flat_tabs, grid, list, list_row, panel, panel_body, scroll_body, tabs, wrap_row,
+    BottomTab, CardSpec, FlatTab, Panel, PanelClose, ScrollArea, TabButton, TabUnderline, Tabs,
+    bottom_tabs, card, card_footer, flat_tabs, grid, list, list_row, panel, panel_body,
+    scroll_body, tabs, wrap_row,
 };
 pub use floating::{FloatingText, FloatingWords, floating_text};
 pub use fonts::{ClientFont, UiFonts};
 pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};
 pub use pieces::{
-    BigButton, BigGlow, BigHighlight, CheckBox, CheckHighlight, CheckMark, FlatMark, ListRow,
-    OwnFace, RowHighlight, UiWindow, WindowTitle, big_button, check_box, selectable_row, window,
+    BigButton, BigGlow, BigHighlight, CheckBox, CheckHighlight, CheckMark, CoinIcon, FlatMark,
+    ListRow, OwnFace, RowHighlight, UiWindow, WindowTitle, big_button, check_box, coins,
+    selectable_row, window,
 };
 pub use portrait::{
     PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, empty_portrait, portrait,
 };
 pub use roll_button::{RollButton, RollHighlight, RollPicture, roll_button};
-pub use skin::{Composed, Dressed, Part, Pixels, RollFace, Skin, UiSkin, compose_backdrop};
+pub use skin::{Coin, Composed, Dressed, Part, Pixels, RollFace, Skin, UiSkin, compose_backdrop};
 pub use text_field::{TextField, TextValue, text_field};
 pub use toast::{ShowToast, Toast, ToastAction, ToastKind, ToastStack};
 pub use tooltip::{
@@ -173,7 +175,7 @@ pub fn plugin(app: &mut App) {
                 route,
                 containers::mark_selected_tabs,
                 button::style_buttons,
-                containers::style_flat_tabs,
+                (containers::style_flat_tabs, containers::raise_bottom_tabs),
                 (
                     skin::prepare_skin,
                     skin::dress_frames,
@@ -186,6 +188,7 @@ pub fn plugin(app: &mut App) {
                     pieces::style_check_boxes,
                     pieces::style_big_buttons,
                     pieces::style_list_rows,
+                    pieces::hide_coin_letters,
                     button::show_highlights,
                     button::press_feel,
                     button::fade_flashes,

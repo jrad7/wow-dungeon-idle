@@ -142,6 +142,62 @@ pub fn tabs(fonts: &UiFonts, labels: &[&str], hotkeys: bool) -> impl Bundle {
     )
 }
 
+/// A tab of a row along the bottom of a window (issue #19, `[PRES-119]`): the client's character-frame
+/// tab, hanging down as the client draws it. The selected one is raised into the window's edge.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct BottomTab;
+
+/// Tabs with the first selected, for the bottom of a window: put the row just under it. The row
+/// reaches up over the window's edge by `theme::TAB_RAISE` and a border, so that the selected tab,
+/// lifted that far, joins the window and every tab stays inside the row.
+pub fn bottom_tabs(fonts: &UiFonts, labels: &[&str], hotkeys: bool) -> impl Bundle {
+    let labels: Vec<String> = labels.iter().map(|label| (*label).to_owned()).collect();
+    let count = labels.len();
+    let fonts = fonts.clone();
+    (
+        Tabs {
+            selected: 0,
+            count,
+            hotkeys,
+        },
+        Node {
+            flex_wrap: FlexWrap::Wrap,
+            align_items: AlignItems::FlexStart,
+            column_gap: px(theme::SPACE_XS),
+            row_gap: px(theme::SPACE_XS),
+            flex_shrink: 0.0,
+            padding: UiRect {
+                left: px(theme::SPACE_L),
+                right: px(theme::SPACE_L),
+                top: px(theme::TAB_RAISE),
+                bottom: px(0),
+            },
+            margin: UiRect::top(px(-(theme::TAB_RAISE + theme::BORDER_WIDTH))),
+            ..default()
+        },
+        Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
+            for (index, label) in labels.into_iter().enumerate() {
+                parent.spawn((button(&fonts, label), TabButton(index), BottomTab));
+            }
+        })),
+    )
+}
+
+/// `[PRES-119]` The selected bottom tab stands `theme::TAB_RAISE` higher, into its window. An offset,
+/// so the row's layout does not move.
+pub(crate) fn raise_bottom_tabs(mut tabs: Query<(&UiButton, &mut Node), With<BottomTab>>) {
+    for (button, mut node) in &mut tabs {
+        let top = if button.selected {
+            px(-theme::TAB_RAISE)
+        } else {
+            Val::Auto
+        };
+        if node.top != top {
+            node.top = top;
+        }
+    }
+}
+
 /// A flat text tab (issue #6, `[PRES-047]`): no face and no client texture, its label dim, or white with
 /// an underline while it is the chosen one. It is a [`TabButton`], pressed and focused as any button is.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]

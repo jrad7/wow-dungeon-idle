@@ -1,6 +1,6 @@
 //! The Guild Hall (spec 10 §3.7, spec 07 §3.8, spec 08 §3.9): the roster, the dungeon list with its
 //! locks and best results, the party's five slots with randoms after the guild members, the run
-//! modifier, and Start. Dismiss and rename ask first.
+//! modifier, and Start. Dismiss asks first. The guild's name, gold and rename are the hub's header (`hub.rs`).
 //!
 //! Everything shown comes from the snapshot (`[PRES-050]`): a locked dungeon or modifier is listed,
 //! its button disabled and its reason under it, in the sim's words (`ProgressView`), never hidden. The
@@ -21,13 +21,12 @@ use idle_sim::state::HeroId;
 
 use crate::choice_ui::name_of;
 use crate::hub::{HubBody, HubTab, SheetHero};
-use crate::player::describe::money;
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    CardSpec, Disabled, ModalSpec, PortraitSource, TextValue, UiButton, UiEvent, UiFonts, button,
-    card, card_footer, modal, panel, scroll_body, text_field, theme, wrap_row,
+    CardSpec, Disabled, ModalSpec, PortraitSource, UiButton, UiEvent, UiFonts, button, card,
+    card_footer, modal, panel, scroll_body, theme, wrap_row,
 };
 use model::{PARTY_SLOTS, Picks, Tone, dungeon_lines, modifier_lines, start_problem};
 
@@ -44,16 +43,8 @@ pub enum HallButton {
     Sheet(HeroId),
     /// The Candidates tab, while recruits wait.
     Candidates,
-    Rename,
-    SaveName,
-    CancelName,
     Start,
-    Menu,
 }
-
-/// The guild name's field, while renaming.
-#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-pub struct GuildNameField;
 
 /// The hall's root, rebuilt as a whole.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -67,12 +58,10 @@ pub struct HallPicks(pub Picks);
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Ask {
     Dismiss(HeroId),
-    Rename(String),
 }
 
 #[derive(Resource, Debug, Default)]
 struct HallState {
-    renaming: bool,
     asked: Option<(Entity, Ask)>,
     /// The snapshot the screen was built from.
     built_from: Option<u64>,
@@ -116,7 +105,6 @@ fn read_hall(
     fonts: Res<UiFonts>,
     mut events: MessageReader<UiEvent>,
     buttons: Query<&HallButton, Without<Disabled>>,
-    fields: Query<&TextValue, With<GuildNameField>>,
     mut session: ResMut<Session>,
     mut picks: ResMut<HallPicks>,
     mut state: ResMut<HallState>,
@@ -160,33 +148,10 @@ fn read_hall(
                         *tab = HubTab::Heroes;
                     }
                     HallButton::Candidates => *tab = HubTab::Candidates,
-                    HallButton::Rename => state.renaming = true,
-                    HallButton::CancelName => state.renaming = false,
-                    HallButton::SaveName => {
-                        let name = fields
-                            .iter()
-                            .next()
-                            .map(|v| v.0.clone())
-                            .unwrap_or_default();
-                        let id = ask(
-                            &mut commands,
-                            &fonts,
-                            ModalSpec {
-                                title: "Rename the guild?".to_owned(),
-                                body: format!("The guild will be called {name}."),
-                                confirm: "Rename".to_owned(),
-                                cancel: Some("Cancel".to_owned()),
-                            },
-                        );
-                        state.asked = Some((id, Ask::Rename(name)));
-                    }
                     HallButton::Start => {
                         if let Some(command) = picks.0.command() {
                             intents.write(Intent::Issue(command));
                         }
-                    }
-                    HallButton::Menu => {
-                        intents.write(Intent::QuitToMenu);
                     }
                 }
                 state.stale = true;
@@ -202,10 +167,6 @@ fn read_hall(
                 if confirmed {
                     intents.write(Intent::Issue(match what {
                         Ask::Dismiss(hero) => Command::DismissHero { hero },
-                        Ask::Rename(name) => {
-                            state.renaming = false;
-                            Command::RenameGuild { name }
-                        }
                     }));
                 }
                 state.stale = true;
@@ -233,7 +194,7 @@ fn build_hall(
     mut focus: ResMut<InputFocus>,
     roots: Query<Entity, With<HallRoot>>,
     buttons: Query<&HallButton>,
-    names: Query<&TextValue, With<GuildNameField>>,
+    nodes: Query<(), With<Node>>,
     tab: Res<HubTab>,
     bodies: Query<Entity, With<HubBody>>,
 ) {
@@ -259,24 +220,20 @@ fn build_hall(
         return;
     }
     let snapshot = session.view().clone();
+    let rebuilt = state.built_from.is_some();
     state.stale = false;
     state.built_from = Some(builds);
     picks.0.settle(&snapshot);
     let kept = focus.0.and_then(|at| buttons.get(at).ok().cloned());
-    let typed = names.iter().next().map(|v| v.0.clone());
+    // A rebuild leaves the focus on something on screen not the hall's (the hub's header) alone.
+    let elsewhere = rebuilt && kept.is_none() && focus.0.is_some_and(|at| nodes.contains(at));
     for root in &roots {
         commands.entity(root).despawn();
     }
-    let built = spawn_hall(
-        &mut commands,
-        body,
-        &fonts,
-        &content.0,
-        &snapshot,
-        &picks.0,
-        state.renaming.then_some(typed).flatten(),
-        state.renaming,
-    );
+    let built = spawn_hall(&mut commands, body, &fonts, &content.0, &snapshot, &picks.0);
+    if elsewhere {
+        return;
+    }
     focus.0 = kept
         .and_then(|k| built.iter().find(|(b, _)| *b == k).map(|(_, e)| *e))
         .or_else(|| {
@@ -373,11 +330,9 @@ fn spawn_hall(
     db: &idle_content::ContentDb,
     snapshot: &Snapshot,
     picks: &Picks,
-    typed: Option<String>,
-    renaming: bool,
 ) -> Built {
     let mut built = Built::new();
-    let Some(guild) = snapshot.guild.as_ref() else {
+    if snapshot.guild.is_none() {
         return built;
     };
     let root = commands
@@ -395,95 +350,6 @@ fn spawn_hall(
             },
         ))
         .id();
-
-    // The guild: name, level, gold, roster; rename and the way out.
-    let header = commands
-        .spawn((
-            ChildOf(root),
-            Node {
-                flex_shrink: 0.0,
-                flex_direction: FlexDirection::Column,
-                ..default()
-            },
-        ))
-        .id();
-    let frame = commands
-        .spawn((ChildOf(header), panel(fonts, guild.name.clone(), false)))
-        .id();
-    let padded = commands
-        .spawn((
-            ChildOf(frame),
-            Node {
-                padding: UiRect::all(px(theme::SPACE_M)),
-                ..default()
-            },
-        ))
-        .id();
-    let row = commands.spawn((ChildOf(padded), wrap_row())).id();
-    commands.spawn((
-        ChildOf(row),
-        theme::text(
-            fonts,
-            format!(
-                "Guild level {}, {}, roster {} of {}",
-                guild.level,
-                money(guild.gold_copper),
-                snapshot.roster.len(),
-                guild.roster_cap
-            ),
-            theme::FONT_BODY,
-            theme::TEXT,
-        ),
-    ));
-    if renaming {
-        let max = usize::from(db.tuning().guild.guild_name_rules.max);
-        commands.spawn((
-            ChildOf(row),
-            text_field(fonts, typed.unwrap_or_else(|| guild.name.clone()), max),
-            GuildNameField,
-        ));
-        hall_button(
-            commands,
-            row,
-            fonts,
-            "Save name",
-            HallButton::SaveName,
-            false,
-            true,
-            &mut built,
-        );
-        hall_button(
-            commands,
-            row,
-            fonts,
-            "Cancel",
-            HallButton::CancelName,
-            false,
-            true,
-            &mut built,
-        );
-    } else {
-        hall_button(
-            commands,
-            row,
-            fonts,
-            "Rename",
-            HallButton::Rename,
-            false,
-            true,
-            &mut built,
-        );
-    }
-    hall_button(
-        commands,
-        row,
-        fonts,
-        "Main menu",
-        HallButton::Menu,
-        false,
-        true,
-        &mut built,
-    );
 
     let columns = commands
         .spawn((

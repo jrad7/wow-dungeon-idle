@@ -47,9 +47,9 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `saves::store` | Spec 11 §3.2's `SaveSlot`, `SaveStore` and `SlotInfo`; `write_auto` (Auto to AutoBackup first); `NativeSaveStore` (temp file and rename) and `MemorySaveStore`. Nothing else touches storage (`[PRES-070]`) |
 | `creation` | `HeroCreation`: the pickers, the name, the dials, the preview, the starter trait's slate |
 | `creation::form` | `Form`: the picks as plain data, offering only what content allows (`[PRES-053]`). No Bevy |
-| `hall` | The Guild Hall: roster cards with join/leave party and dismiss, the dungeon list, the modifier picker, the party's five slots, Start, rename; dismiss and rename ask first. While recruits wait, Start's reason says so and a button opens the Candidates tab |
+| `hall` | The Guild Hall: roster cards with join/leave party and dismiss, the dungeon list, the modifier picker, the party's five slots, Start; dismiss asks first. While recruits wait, Start's reason says so and a button opens the Candidates tab |
 | `hall::model` | `Picks` (dungeon, party, modifier) kept to what the snapshot allows, Start's `StartRun` and what blocks it, and every line in words. Locks are the sim's (`ProgressView.dungeons`, `modifier_list`, `[PROG-060]`, `[PROG-061]`), shown, never hidden. No Bevy |
-| `hub` | The hub's frame: a tab row (`1–6`, `Tab`) over the body the tab's screen fills. `HubTab`, and `SheetHero` for whose sheet |
+| `hub` | The hub's frame (issue #19, `[PRES-119]`): one `window`, the guild's faction crest and name on it, a header with level, gold as `coins`, roster count, Rename (asks first) and Main menu, refreshed from the snapshot apart from the body; the tab's screen in the body, and `bottom_tabs` (`1–6`, `Tab`) hanging from its bottom edge. `HubTab`, `HubButton`, `GuildNameField`, and `SheetHero` for whose sheet |
 | `bank` | The guild bank tab: gold, filters by slot, class and whose upgrades, a row per item (quality colour and words, the sim's upgrade marker, a tooltip) with Equip for the picked hero, Sell and Destroy, and *Sell all* by quality, Poor to Epic (one `SellItem` each, upgrades included and counted in the confirm; a *Keep upgrades* box holds them back and the buttons count the kept ones). Every sale and destruction asks first; a warning over `bank_warn_count` |
 | `bank::model` | The bank's filters and rows with no Bevy. "Unknown item" for a quarantined one (spec 11 §3.6); the class filter reads content's proficiencies as display data and decides nothing |
 | `candidates` | The Candidates tab: the queue as cards, oldest first, with the run each came from. The oldest, which the sim asks about as `OfflineRecruit` (ADR-0024 (1)), carries `choice_ui`'s Accept (one per hero to dismiss when full) and Reject; the screen follows the snapshot, so a `ChoiceWithdrawn` drops the buttons |
@@ -99,7 +99,10 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
   its `UiButton::selected` is set, which the screen flips); `selectable_row(fonts, label, portrait)` (the
   client's list highlight on the picked row, fainter under the pointer); `big_button(fonts, label)`
   (`Glues-BigButton-*`, its glow pulsing while enabled). Each draws its own face (`OwnFace`), flat on the stub.
-  The skin asks for their fifteen files and the panel button's highlight.
+  The skin asks for their fifteen files and the panel button's highlight. `coins(fonts, amounts, size)` is a
+  sum as counts and `CoinIcon`s (`Skin::Coin`, a quarter of `UI-MoneyIcons` each; flat, the coin's letter in
+  its metal's colour, in the same room); `bottom_tabs` is `tabs` for under a window, its `BottomTab`s wearing
+  the character-frame tab unflipped, the selected one raised.
 - **Client art by path** (issue #19, `ui/art.rs`): `PortraitSource::Art(path)` shows a client texture content
   names (a race's portrait, a dungeon's loading screen) through `ArtImages`, which wenilla's
   `install_renderer` puts in. Each path is asked for once, on first use; on the stub there is no `ArtImages`

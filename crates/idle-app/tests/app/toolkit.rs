@@ -69,7 +69,7 @@ fn bounds(node: &ComputedNode, at: &UiGlobalTransform) -> (Vec2, Vec2) {
 
 /// Each way a node breaks the layout. The contents of a scroll area may pass its edge, which is the
 /// point of one, and everything else stays in its parent and on the screen.
-fn overflows(app: &mut App, width: u32, height: u32) -> Vec<String> {
+pub(crate) fn overflows(app: &mut App, width: u32, height: u32) -> Vec<String> {
     let screen = Vec2::new(width as f32, height as f32);
     let world = app.world_mut();
     let mut nodes = world.query::<(
