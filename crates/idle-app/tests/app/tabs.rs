@@ -88,7 +88,7 @@ fn after_a_clear() -> Game {
 
 /// After an offline hour of Ragefire Chasm, which queues a recruit per clear (ADR-0024 (7)), auto-pick
 /// off so the hub asks the player.
-fn with_a_queue() -> Game {
+pub(crate) fn with_a_queue() -> Game {
     let mut game = after_a_clear();
     idle_sim::offline::simulate(
         &mut game,

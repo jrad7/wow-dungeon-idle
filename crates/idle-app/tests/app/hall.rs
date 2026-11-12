@@ -3,7 +3,8 @@
 //! A locked dungeon or modifier is on screen with its reason and a disabled button, never hidden;
 //! Start sends `StartRun` from the picks; dismiss and rename ask first and send nothing on a No.
 //!
-//! Tags: PRES-050, PRES-061, PRES-111, PROG-060, PROG-061, RUN-001, RUN-002, GUILD-004.
+//! Tags: PRES-050, PRES-061, PRES-111, PRES-120, PRES-121, PROG-060, PROG-061, RUN-001, RUN-002,
+//! GUILD-004.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -13,10 +14,10 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use idle_app::hall::{HallButton, HallPicks, PartyStage, SlotPlate};
+use idle_app::hall::{DungeonText, DungeonTick, HallButton, HallPicks, PartyStage, SlotPlate};
 use idle_app::hub::{GuildNameField, HubButton};
 use idle_app::screens::{CommandFailures, Intent};
-use idle_app::ui::{Disabled, ModalAnswer, TextValue};
+use idle_app::ui::{Disabled, ModalAnswer, TextValue, Tooltip, UiButton};
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
 use idle_sim::state::Speed;
@@ -195,6 +196,51 @@ fn texts(app: &mut App) -> Vec<String> {
     query.iter(world).map(|t| t.0.clone()).collect()
 }
 
+/// Every tooltip line on screen.
+fn tips(app: &mut App) -> Vec<String> {
+    let world = app.world_mut();
+    let mut query = world.query::<&Tooltip>();
+    query
+        .iter(world)
+        .flat_map(|t| t.0.iter().map(|l| l.text.clone()))
+        .collect()
+}
+
+/// The Dungeons window's text that follows the picks.
+fn dungeon_text(app: &mut App, part: &DungeonText) -> String {
+    let world = app.world_mut();
+    let mut query = world.query::<(&DungeonText, &Text)>();
+    query
+        .iter(world)
+        .find(|(p, _)| *p == part)
+        .map(|(_, t)| t.0.clone())
+        .expect("the window's text")
+}
+
+/// The dungeon whose radio check is checked.
+fn ticked(app: &mut App) -> Vec<String> {
+    let world = app.world_mut();
+    let mut query = world.query::<(&DungeonTick, &UiButton)>();
+    query
+        .iter(world)
+        .filter(|(_, b)| b.selected)
+        .map(|(t, _)| t.0.clone())
+        .collect()
+}
+
+/// The Dungeons window's list rows, by entity.
+fn dungeon_rows(app: &mut App) -> Vec<Entity> {
+    let world = app.world_mut();
+    let mut rows = world.query::<(Entity, &HallButton)>();
+    let mut ids: Vec<Entity> = rows
+        .iter(world)
+        .filter(|(_, b)| matches!(b, HallButton::Dungeon(_)))
+        .map(|(e, _)| e)
+        .collect();
+    ids.sort();
+    ids
+}
+
 fn modal_answer(app: &mut App, confirmed: bool) -> Entity {
     let world = app.world_mut();
     let mut answers = world.query::<(Entity, &ModalAnswer)>();
@@ -256,11 +302,17 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
     for line in [
         "Locked: clear Ragefire Chasm first",
         "Locked: clear Wailing Caverns first",
-        "Locked: clear Wailing Caverns once",
-        "Locked: clear Deadmines once",
         "Not cleared yet",
     ] {
         assert!(shown.iter().any(|t| t == line), "{line:?} in {shown:#?}");
+    }
+    // A locked modifier's icon says what opens it on hover.
+    let tips = tips(&mut app);
+    for line in [
+        "Unlocked by clearing Wailing Caverns",
+        "Unlocked by clearing Deadmines",
+    ] {
+        assert!(tips.iter().any(|t| t == line), "{line:?} in {tips:#?}");
     }
     for (id, shut) in [
         ("modifier:fortified", false),
@@ -405,4 +457,64 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
         vec![recruit.id]
     );
     assert_eq!(roots(&mut app), before, "nothing respawned");
+}
+
+// [PRES-121] spec 10 §3.7: the Dungeons window lists every dungeon, the shut one disabled with its
+// reason; picking Wailing Caverns moves the banner's title and the radio check to it in place, the
+// rows keeping their entities, and the detail names its bosses.
+#[test]
+fn the_dungeons_window_picks_in_place() {
+    let mut app = hall(after_a_clear());
+    let rows = dungeon_rows(&mut app);
+    assert_eq!(rows.len(), 3, "every dungeon, open or not");
+    assert!(disabled(
+        &mut app,
+        &HallButton::Dungeon("dungeon:deadmines".to_owned())
+    ));
+    assert!(
+        texts(&mut app)
+            .iter()
+            .any(|t| t == "Locked: clear Wailing Caverns first")
+    );
+    // Ragefire is cleared, so Wailing Caverns is the open one not yet cleared, picked first.
+    let rfc = enabled(&mut app, &HallButton::Dungeon(RFC.to_owned()));
+    click(&mut app, rfc);
+    assert_eq!(
+        dungeon_text(&mut app, &DungeonText::Title),
+        "Ragefire Chasm"
+    );
+    assert_eq!(ticked(&mut app), [RFC]);
+    let before = (roots(&mut app), rows.clone());
+
+    let wc = enabled(&mut app, &HallButton::Dungeon(WC.to_owned()));
+    click(&mut app, wc);
+    assert_eq!(
+        dungeon_text(&mut app, &DungeonText::Title),
+        "Wailing Caverns"
+    );
+    assert_eq!(ticked(&mut app), [WC]);
+    assert!(dungeon_text(&mut app, &DungeonText::Levels).starts_with("Levels "));
+    assert!(dungeon_text(&mut app, &DungeonText::Bosses).starts_with("Bosses: "));
+    assert!(dungeon_text(&mut app, &DungeonText::ItemLevel).starts_with("Recommended item level "));
+    assert_eq!(
+        (roots(&mut app), dungeon_rows(&mut app)),
+        before,
+        "nothing respawned"
+    );
+    assert!(!disabled(&mut app, &HallButton::Start));
+}
+
+// [PRES-121] [GUILD-004] ADR-0024 (1): while recruits wait, Start is disabled and the line under it
+// says why, with the way to the Candidates tab.
+#[test]
+fn start_is_refused_while_recruits_wait() {
+    let mut app = hall(crate::tabs::with_a_queue());
+    assert!(disabled(&mut app, &HallButton::Start));
+    assert!(
+        texts(&mut app)
+            .iter()
+            .any(|t| t == "Recruits are waiting: answer them on the Candidates tab."),
+        "the problem line"
+    );
+    enabled(&mut app, &HallButton::Candidates);
 }

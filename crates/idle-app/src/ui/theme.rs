@@ -257,9 +257,20 @@ pub const ROSTER_ROW: f32 = 40.0;
 pub const ROSTER_PORTRAIT: f32 = 34.0;
 /// The class crest in a portrait's corner.
 pub const CREST_BADGE: f32 = 14.0;
-/// The roster's share of the Guild Hall's width, and the Dungeons window's until I19.5 (percent).
+/// The roster's share of the Guild Hall's width, and the Dungeons window's (percent).
 pub const HALL_ROSTER_SHARE: f32 = 30.0;
 pub const HALL_DUNGEONS_SHARE: f32 = 30.0;
+/// The Dungeons window's banner (`[PRES-121]`): the picked dungeon's loading screen, cropped to a wide
+/// band, its name and levels over it.
+pub const DUNGEON_BANNER: f32 = 64.0;
+/// A dungeon's row in the Dungeons window: its name and range over its best result.
+pub const DUNGEON_ROW: f32 = 40.0;
+/// A level range against the party's level, in the client's quest colours.
+pub const QUEST_TRIVIAL: Color = rgb8(0x80, 0x80, 0x80);
+pub const QUEST_EASY: Color = rgb8(0x40, 0xC0, 0x40);
+pub const QUEST_FAIR: Color = rgb8(0xFF, 0xFF, 0x00);
+pub const QUEST_HARD: Color = rgb8(0xFF, 0x80, 0x40);
+pub const QUEST_DEADLY: Color = rgb8(0xFF, 0x20, 0x20);
 /// A party slot plate: a portrait over a name and what the hero does. Plates wrap onto a second row
 /// where five do not fit.
 pub const PLATE_WIDTH: f32 = 88.0;

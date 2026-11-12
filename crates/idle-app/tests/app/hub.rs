@@ -196,16 +196,19 @@ fn the_hub_is_one_window_with_its_tabs_below() {
         .guild
         .expect("a guild")
         .name;
-    let title = {
+    let mut titles: Vec<String> = {
         let world = app.world_mut();
         world
             .query_filtered::<&Text, With<WindowTitle>>()
-            .single(world)
-            .expect("one title")
-            .0
-            .clone()
+            .iter(world)
+            .map(|t| t.0.clone())
+            .collect()
     };
-    assert_eq!(title, name, "the guild's name is the window's title");
+    titles.sort();
+    // The hub's window, and the Guild Hall's Dungeons window inside it (`[PRES-121]`).
+    let mut want = vec![name, "Dungeons".to_owned()];
+    want.sort();
+    assert_eq!(titles, want, "the guild's name is the hub window's title");
     let header = texts_under::<HubHeader>(&mut app);
     assert!(
         header.iter().any(|t| t.starts_with("· Roster 1 of")),

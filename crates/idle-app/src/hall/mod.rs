@@ -1,7 +1,8 @@
 //! The Guild Hall (spec 10 §3.7, spec 07 §3.8, spec 08 §3.9): the roster as a list with portraits, the
-//! party's five slot plates under the stage its models stand on, the dungeon list with its locks and
-//! best results, the run modifier, and Start. Dismiss asks first. The guild's name, gold and rename are
-//! the hub's header (`hub.rs`).
+//! party's five slot plates under the stage its models stand on, and the Dungeons window, after the
+//! client's group finder (`[PRES-121]`): the picked dungeon's art, the dungeon list with its locks and
+//! best results, the bosses, the run modifier's icons, and Start. Dismiss asks first. The guild's
+//! name, gold and rename are the hub's header (`hub.rs`).
 //!
 //! Everything shown comes from the snapshot (`[PRES-050]`): a locked dungeon or modifier is listed,
 //! its button disabled and its reason under it, in the sim's words (`ProgressView`), never hidden.
@@ -19,8 +20,9 @@ use bevy::input_focus::InputFocus;
 use bevy::input_focus::tab_navigation::TabGroup;
 use bevy::prelude::*;
 use idle_content::id::kind;
+use idle_render::IconRef;
 use idle_sim::Command;
-use idle_sim::snapshot::{HeroView, Snapshot};
+use idle_sim::snapshot::{ClearView, DungeonStatusView, HeroView, Snapshot};
 use idle_sim::state::HeroId;
 
 use crate::choice_ui::name_of;
@@ -30,11 +32,12 @@ use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
     Disabled, ModalSpec, Portrait, PortraitSource, TipLine, TipTone, Tooltip, UiButton, UiEvent,
-    UiFonts, button, check_box, empty_portrait, modal, panel, portrait, scroll_body,
-    selectable_row_frame, theme,
+    UiFonts, big_button, button, check_box, empty_portrait, icon_button, modal, panel, portrait,
+    scroll_body, selectable_row_frame, theme, window,
 };
 use model::{
-    PARTY_SLOTS, Picks, Plate, Tone, dungeon_lines, modifier_lines, plate, race_portrait,
+    Difficulty, PARTY_SLOTS, Picks, Plate, Tone, bosses_line, clear_line, difficulty,
+    dungeon_detail, level_range, lock_line, modifier_tip, party_level, plate, race_portrait,
     start_problem, trait_lines,
 };
 
@@ -83,9 +86,28 @@ enum ForSelected {
     Dismiss,
 }
 
-/// The line naming the picked dungeon and modifier.
+/// A text of the Dungeons window that follows the picks (`[PRES-121]`).
+#[derive(Component, Clone, Debug, PartialEq, Eq)]
+pub enum DungeonText {
+    /// The picked dungeon's name, on the banner.
+    Title,
+    /// "Levels 13-18", on the banner.
+    Levels,
+    /// "Bosses: …".
+    Bosses,
+    /// "Recommended item level N".
+    ItemLevel,
+    /// A list row's level range, coloured against the party's level.
+    Range(String),
+}
+
+/// The banner's picture: the picked dungeon's art, cropped to the banner's shape.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-struct PickedLine;
+pub struct DungeonBanner;
+
+/// A dungeon row's radio check: it mirrors the pick and is not pressed itself (the row is).
+#[derive(Component, Clone, Debug, PartialEq, Eq)]
+pub struct DungeonTick(pub String);
 
 /// Why Start cannot be pressed, under it.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -126,7 +148,7 @@ pub(crate) fn plugin(app: &mut App) {
         .add_systems(OnEnter(AppState::HeroCreation), forget_picks)
         .add_systems(
             Update,
-            (read_hall, build_hall, sync_picks)
+            (read_hall, build_hall, sync_picks, crop_banner)
                 .chain()
                 .run_if(in_state(AppState::Hub)),
         );
@@ -370,11 +392,13 @@ fn sync_picks(
     mut texts: Query<(
         &mut Text,
         &mut TextColor,
-        Has<PickedLine>,
+        Option<&DungeonText>,
         Has<StartProblem>,
     )>,
     mut seen: Query<&mut Visibility, (With<StartProblem>, Without<Portrait>)>,
-    lines: Query<Entity, Or<(With<PickedLine>, With<StartProblem>)>>,
+    lines: Query<Entity, Or<(With<DungeonText>, With<StartProblem>)>>,
+    mut ticks: Query<(&DungeonTick, &mut UiButton), Without<HallButton>>,
+    banners: Query<Entity, With<DungeonBanner>>,
 ) {
     if state.synced && !picks.is_changed() && !selected.is_changed() {
         return;
@@ -481,33 +505,61 @@ fn sync_picks(
         }
     }
 
+    // The Dungeons window: the radio checks, the banner and detail of the one picked, and each range
+    // coloured against the party's level.
+    for (tick, mut button) in &mut ticks {
+        select(
+            &mut button,
+            picks.dungeon.as_deref() == Some(tick.0.as_str()),
+        );
+    }
     let picked = picks
         .dungeon
         .as_deref()
-        .and_then(|d| snapshot.progress.dungeons.iter().find(|v| v.dungeon == d))
-        .map_or_else(|| "No dungeon picked".to_owned(), |d| d.name.clone());
-    let modifier = picks
-        .modifier
-        .as_deref()
-        .and_then(|m| {
-            snapshot
-                .progress
-                .modifier_list
-                .iter()
-                .find(|v| v.modifier == m)
-        })
-        .map_or_else(|| "no modifier".to_owned(), |m| m.name.clone());
-    let summary = format!("{picked}, {modifier}");
+        .and_then(|d| snapshot.progress.dungeons.iter().find(|v| v.dungeon == d));
+    let detail = picked.map(|d| dungeon_detail(db, d)).unwrap_or_default();
+    for entity in &banners {
+        if let Ok((mut picture, mut node, mut visible)) = portraits.get_mut(entity) {
+            match &detail.art {
+                Some(art) => {
+                    show_portrait(&mut picture, &mut node, PortraitSource::Art(art.clone()));
+                    visible.set_if_neq(Visibility::Inherited);
+                }
+                None => {
+                    visible.set_if_neq(Visibility::Hidden);
+                }
+            }
+        }
+    }
+    let level = party_level(snapshot, picks);
     for entity in &lines {
-        let Ok((mut text, _, is_summary, is_problem)) = texts.get_mut(entity) else {
+        let Ok((mut text, mut tint, part, is_problem)) = texts.get_mut(entity) else {
             continue;
         };
-        let want = if is_summary {
-            summary.clone()
-        } else if is_problem {
-            problem.clone().unwrap_or_default()
-        } else {
-            continue;
+        let want = match (part, picked) {
+            (Some(DungeonText::Title), Some(d)) => d.name.clone(),
+            (Some(DungeonText::Title), None) => "No dungeon picked".to_owned(),
+            (Some(DungeonText::Levels), Some(d)) => format!("Levels {}", level_range(d)),
+            (Some(DungeonText::Bosses), Some(_)) => bosses_line(&detail),
+            (Some(DungeonText::ItemLevel), Some(d)) => {
+                format!("Recommended item level {}", d.recommended_item_level)
+            }
+            (Some(DungeonText::Levels | DungeonText::Bosses | DungeonText::ItemLevel), None) => {
+                String::new()
+            }
+            (Some(DungeonText::Range(id)), _) => {
+                if let Some(d) = snapshot.progress.dungeons.iter().find(|d| d.dungeon == *id) {
+                    let colour = if d.unlocked() {
+                        quest_colour(difficulty(level, d.level_range))
+                    } else {
+                        theme::TEXT_DISABLED
+                    };
+                    tint.set_if_neq(TextColor(colour));
+                }
+                continue;
+            }
+            (None, _) if is_problem => problem.clone().unwrap_or_default(),
+            (None, _) => continue,
         };
         if text.0 != want {
             text.0 = want;
@@ -902,33 +954,192 @@ fn spawn_hall(
     for slot in 0..PARTY_SLOTS {
         slot_plate(commands, plates, fonts, slot, &mut built);
     }
-    let foot = commands
+    spawn_dungeons(commands, root, fonts, snapshot, &mut built);
+    built
+}
+
+/// Text over the banner's picture, legible on any part of it.
+fn banner_text(fonts: &UiFonts, part: DungeonText, size: f32, colour: Color) -> impl Bundle {
+    (
+        part,
+        theme::text(fonts, String::new(), size, colour),
+        theme::text_shadow(),
+        Pickable::IGNORE,
+    )
+}
+
+/// `[PRES-121]` The Dungeons window, as the client's group finder: the picked dungeon's art as a
+/// banner with its name and levels, every dungeon in a list (open or not, its range against the
+/// party's level, its best clear, a shut one's reasons), the picked one's bosses and item level,
+/// the modifier icons, and Start with why it is refused. [`sync_picks`] fills what follows the picks.
+#[allow(clippy::too_many_lines, reason = "one window, top to bottom")]
+fn spawn_dungeons(
+    commands: &mut Commands,
+    root: Entity,
+    fonts: &UiFonts,
+    snapshot: &Snapshot,
+    built: &mut Built,
+) {
+    let holder = commands
         .spawn((
-            ChildOf(party),
+            ChildOf(root),
             Node {
+                width: percent(theme::HALL_DUNGEONS_SHARE),
                 flex_shrink: 0.0,
+                min_width: px(0),
+                min_height: px(0),
                 flex_direction: FlexDirection::Column,
-                align_items: AlignItems::Center,
-                row_gap: px(theme::SPACE_S),
-                padding: UiRect::all(px(theme::SPACE_S)),
                 ..default()
             },
         ))
         .id();
+    let frame = commands
+        .spawn((ChildOf(holder), window(fonts, "Dungeons", None)))
+        .id();
+
+    // The banner: the art under the name and levels; the panel's colour where there is no art.
+    let banner = commands
+        .spawn((
+            ChildOf(frame),
+            Node {
+                height: px(theme::DUNGEON_BANNER),
+                flex_shrink: 0.0,
+                flex_direction: FlexDirection::Column,
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                overflow: Overflow::clip(),
+                border: UiRect::all(px(theme::BORDER_WIDTH)),
+                ..default()
+            },
+            BackgroundColor(theme::PANEL),
+            BorderColor::all(theme::BORDER),
+        ))
+        .id();
+    let art = commands
+        .spawn((
+            ChildOf(banner),
+            empty_portrait(theme::DUNGEON_BANNER),
+            DungeonBanner,
+            Pickable::IGNORE,
+        ))
+        .id();
+    commands.entity(art).insert(Node {
+        position_type: PositionType::Absolute,
+        left: px(0),
+        right: px(0),
+        top: px(0),
+        bottom: px(0),
+        ..default()
+    });
     commands.spawn((
-        ChildOf(foot),
-        PickedLine,
-        theme::text(fonts, String::new(), theme::FONT_HEADING, theme::TEXT_TITLE),
+        ChildOf(banner),
+        banner_text(
+            fonts,
+            DungeonText::Title,
+            theme::FONT_TITLE,
+            theme::WINDOW_TITLE,
+        ),
     ));
+    commands.spawn((
+        ChildOf(banner),
+        banner_text(fonts, DungeonText::Levels, theme::FONT_BODY, theme::TEXT),
+    ));
+
+    // The list, the detail and the modifiers scroll; Start stays in sight under them.
+    let body = commands.spawn((ChildOf(frame), scroll_body())).id();
+    commands.entity(body).insert(Node {
+        flex_direction: FlexDirection::Column,
+        flex_grow: 1.0,
+        min_height: px(0),
+        row_gap: px(theme::SPACE_XS),
+        overflow: Overflow::scroll_y(),
+        ..default()
+    });
+    for dungeon in &snapshot.progress.dungeons {
+        let clear = snapshot
+            .progress
+            .cleared
+            .iter()
+            .find(|c| c.dungeon == dungeon.dungeon);
+        dungeon_row(commands, body, fonts, dungeon, clear, built);
+    }
+    commands.spawn((
+        ChildOf(body),
+        DungeonText::Bosses,
+        small(fonts, String::new(), theme::TEXT),
+    ));
+    commands.spawn((
+        ChildOf(body),
+        DungeonText::ItemLevel,
+        small(fonts, String::new(), theme::TEXT_DIM),
+    ));
+    commands.spawn((ChildOf(body), heading(fonts, "Run modifier")));
+    let icons = commands
+        .spawn((
+            ChildOf(body),
+            Node {
+                flex_shrink: 0.0,
+                flex_wrap: FlexWrap::Wrap,
+                align_items: AlignItems::Center,
+                column_gap: px(theme::SPACE_XS),
+                row_gap: px(theme::SPACE_XS),
+                ..default()
+            },
+        ))
+        .id();
     hall_button(
         commands,
-        foot,
+        icons,
         fonts,
-        "Start",
-        HallButton::Start,
+        "No modifier",
+        HallButton::Modifier(None),
         true,
-        &mut built,
+        built,
     );
+    for modifier in &snapshot.progress.modifier_list {
+        let meaning = HallButton::Modifier(Some(modifier.modifier.clone()));
+        let mut tip = vec![TipLine::new(
+            modifier.name.clone(),
+            TipTone::Title(theme::TEXT_TITLE),
+        )];
+        tip.extend(modifier_tip(modifier).into_iter().map(|(line, tone)| {
+            TipLine::new(
+                line,
+                match tone {
+                    Tone::Normal => TipTone::Body,
+                    Tone::Locked => TipTone::Bad,
+                },
+            )
+        }));
+        let mut icon = commands.spawn((
+            ChildOf(icons),
+            icon_button(IconRef(modifier.icon.clone())),
+            meaning.clone(),
+            Tooltip(tip),
+        ));
+        if !modifier.unlocked {
+            icon.insert(Disabled);
+        }
+        built.push((meaning, icon.id()));
+    }
+
+    // Start, why it cannot be pressed, and the way to the recruits that stop it.
+    let foot = commands
+        .spawn((
+            ChildOf(frame),
+            Node {
+                flex_shrink: 0.0,
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                row_gap: px(theme::SPACE_XS),
+                ..default()
+            },
+        ))
+        .id();
+    let start = commands
+        .spawn((ChildOf(foot), big_button(fonts, "Start"), HallButton::Start))
+        .id();
+    built.push((HallButton::Start, start));
     commands.spawn((
         ChildOf(foot),
         StartProblem,
@@ -947,73 +1158,133 @@ fn spawn_hall(
             "Candidates",
             HallButton::Candidates,
             true,
-            &mut built,
+            built,
         );
     }
+}
 
-    // The dungeons, open or not, and the modifiers: the Dungeons window's place (I19.5).
-    let dungeons_frame = column(
-        commands,
-        root,
-        fonts,
-        "Dungeons",
-        Some(theme::HALL_DUNGEONS_SHARE),
-    );
-    let dungeons = commands
-        .spawn((ChildOf(dungeons_frame), scroll_body()))
+/// A dungeon's row: its radio check, its name (the label a script presses) and level range, its best
+/// clear under them; a shut one disabled, its reasons in red under the row (`[PROG-060]`).
+fn dungeon_row(
+    commands: &mut Commands,
+    list: Entity,
+    fonts: &UiFonts,
+    dungeon: &DungeonStatusView,
+    clear: Option<&ClearView>,
+    built: &mut Built,
+) {
+    let meaning = HallButton::Dungeon(dungeon.dungeon.clone());
+    let row = commands
+        .spawn((
+            ChildOf(list),
+            selectable_row_frame(theme::DUNGEON_ROW),
+            meaning.clone(),
+        ))
         .id();
-    for dungeon in &snapshot.progress.dungeons {
-        let clear = snapshot
-            .progress
-            .cleared
-            .iter()
-            .find(|c| c.dungeon == dungeon.dungeon);
-        hall_button(
-            commands,
-            dungeons,
-            fonts,
-            dungeon.name.clone(),
-            HallButton::Dungeon(dungeon.dungeon.clone()),
-            dungeon.unlocked(),
-            &mut built,
-        );
-        for (at, line) in dungeon_lines(dungeon, clear).into_iter().enumerate() {
-            // The first two say what it is; any after them are its locks.
-            let colour = if at < 2 {
-                theme::TEXT_DIM
-            } else {
-                theme::DOWNSIDE
-            };
-            commands.spawn((ChildOf(dungeons), small(fonts, line, colour)));
+    if !dungeon.unlocked() {
+        commands.entity(row).insert(Disabled);
+    }
+    built.push((meaning, row));
+    // Two lines: the check, name and range, then the best clear under the name.
+    commands.entity(row).insert(Node {
+        height: px(theme::DUNGEON_ROW),
+        flex_shrink: 0.0,
+        flex_wrap: FlexWrap::Wrap,
+        align_items: AlignItems::Center,
+        align_content: AlignContent::Center,
+        column_gap: px(theme::SPACE_S),
+        padding: UiRect::horizontal(px(theme::SPACE_S)),
+        ..default()
+    });
+    let tick = commands
+        .spawn((
+            ChildOf(row),
+            check_box(false),
+            DungeonTick(dungeon.dungeon.clone()),
+            Pickable::IGNORE,
+        ))
+        .id();
+    commands
+        .entity(tick)
+        .remove::<bevy::input_focus::tab_navigation::TabIndex>();
+    if !dungeon.unlocked() {
+        commands.entity(tick).insert(Disabled);
+    }
+    commands.spawn((
+        ChildOf(row),
+        theme::text(fonts, dungeon.name.clone(), theme::FONT_BODY, theme::TEXT),
+        Node {
+            flex_grow: 1.0,
+            min_width: px(0),
+            ..default()
+        },
+        Pickable::IGNORE,
+    ));
+    commands.spawn((
+        ChildOf(row),
+        Node::default(),
+        Pickable::IGNORE,
+        children![(
+            DungeonText::Range(dungeon.dungeon.clone()),
+            small(fonts, level_range(dungeon), theme::TEXT_DIM),
+        )],
+    ));
+    commands.spawn((
+        ChildOf(row),
+        Node {
+            width: percent(100),
+            padding: UiRect::left(px(theme::CHECK_BOX + theme::SPACE_S)),
+            ..default()
+        },
+        Pickable::IGNORE,
+        children![small(fonts, clear_line(clear), theme::TEXT_DIM)],
+    ));
+    for lock in &dungeon.locks {
+        commands.spawn((
+            ChildOf(list),
+            Node {
+                padding: UiRect::left(px(theme::CHECK_BOX + theme::SPACE_M)),
+                ..default()
+            },
+            children![small(fonts, lock_line(lock), theme::DOWNSIDE)],
+        ));
+    }
+}
+
+/// A level range's colour for how hard it is.
+const fn quest_colour(difficulty: Difficulty) -> Color {
+    match difficulty {
+        Difficulty::Trivial => theme::QUEST_TRIVIAL,
+        Difficulty::Easy => theme::QUEST_EASY,
+        Difficulty::Fair => theme::QUEST_FAIR,
+        Difficulty::Hard => theme::QUEST_HARD,
+        Difficulty::Deadly => theme::QUEST_DEADLY,
+    }
+}
+
+/// `[PRES-121]` The banner's picture cut to the banner's shape: the full width of the art, a band
+/// from its middle, never stretched. Once the art is in and whenever the banner's size moves.
+pub(crate) fn crop_banner(
+    mut banners: Query<(&mut ImageNode, &ComputedNode, &Portrait), With<DungeonBanner>>,
+    images: Res<Assets<Image>>,
+) {
+    for (mut node, computed, portrait) in &mut banners {
+        if !matches!(portrait.source, PortraitSource::Art(_)) {
+            continue;
+        }
+        let Some(image) = images.get(&node.image) else {
+            continue;
+        };
+        let size = image.size_f32();
+        let shape = computed.size();
+        if size.x <= 0.0 || size.y <= 0.0 || shape.x <= 0.0 || shape.y <= 0.0 {
+            continue;
+        }
+        let band = (size.x * shape.y / shape.x).min(size.y);
+        let top = (size.y - band) / 2.0;
+        let want = Some(Rect::new(0.0, top, size.x, top + band));
+        if node.rect != want {
+            node.rect = want;
         }
     }
-    commands.spawn((ChildOf(dungeons), heading(fonts, "Run modifier")));
-    hall_button(
-        commands,
-        dungeons,
-        fonts,
-        "No modifier",
-        HallButton::Modifier(None),
-        true,
-        &mut built,
-    );
-    for modifier in &snapshot.progress.modifier_list {
-        hall_button(
-            commands,
-            dungeons,
-            fonts,
-            modifier.name.clone(),
-            HallButton::Modifier(Some(modifier.modifier.clone())),
-            modifier.unlocked,
-            &mut built,
-        );
-        for (line, tone) in modifier_lines(modifier) {
-            let colour = match tone {
-                Tone::Normal => theme::TEXT_DIM,
-                Tone::Locked => theme::DOWNSIDE,
-            };
-            commands.spawn((ChildOf(dungeons), small(fonts, line, colour)));
-        }
-    }
-    built
 }

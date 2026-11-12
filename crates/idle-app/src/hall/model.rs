@@ -7,7 +7,7 @@
 use idle_content::ContentDb;
 use idle_content::common::Rarity;
 use idle_content::id::{DungeonId, ModifierId, kind};
-use idle_content::run::ModifierEnemies;
+use idle_content::run::{BossNode, ModifierEnemies, Node};
 use idle_sim::Command;
 use idle_sim::snapshot::{
     ClearView, DungeonLock, DungeonStatusView, HeroView, ModifierStatusView, Snapshot,
@@ -208,7 +208,14 @@ pub fn dungeon_lines(dungeon: &DungeonStatusView, clear: Option<&ClearView>) -> 
         "Levels {low}-{high}, item level {}",
         dungeon.recommended_item_level
     )];
-    lines.push(match clear {
+    lines.push(clear_line(clear));
+    lines.extend(dungeon.locks.iter().map(lock_line));
+    lines
+}
+
+/// A dungeon's best result, or that it has none: the line under its name in the list.
+pub fn clear_line(clear: Option<&ClearView>) -> String {
+    match clear {
         Some(clear) => format!(
             "Cleared {} {}, best {}",
             clear.count,
@@ -216,8 +223,131 @@ pub fn dungeon_lines(dungeon: &DungeonStatusView, clear: Option<&ClearView>) -> 
             crate::summary::duration(clear.best_ticks)
         ),
         None => "Not cleared yet".to_owned(),
-    });
-    lines.extend(dungeon.locks.iter().map(lock_line));
+    }
+}
+
+/// What the Dungeons window shows of the picked dungeon beyond its status (`[PRES-121]`): display
+/// data read from content, deciding nothing (`[ARCH-040]`).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct DungeonDetail {
+    /// The client picture content names for it (`DungeonDef.art`), its loading screen.
+    pub art: Option<String>,
+    /// Its boss fights in the order they are met: a pack's name, else its first creature's.
+    pub bosses: Vec<String>,
+}
+
+/// `view`'s dungeon's art and boss names, from its def's `segments[*].node` boss fights.
+pub fn dungeon_detail(db: &ContentDb, view: &DungeonStatusView) -> DungeonDetail {
+    let Some(def) = db
+        .table::<kind::Dungeon>()
+        .key_str(&view.dungeon)
+        .map(|key| db.get(key))
+    else {
+        return DungeonDetail::default();
+    };
+    let mut bosses = Vec::new();
+    for segment in &def.segments {
+        let Some(Node::Boss(boss)) = &segment.node else {
+            continue;
+        };
+        let packs = match boss {
+            BossNode::Single(pack) => std::slice::from_ref(pack),
+            BossNode::Sequence(packs) => packs.as_slice(),
+        };
+        for pack in packs {
+            let Some(pack) = db.by_id::<kind::Pack>(pack) else {
+                continue;
+            };
+            let name = pack.name.clone().or_else(|| {
+                pack.units
+                    .first()
+                    .and_then(|u| db.by_id::<kind::Creature>(&u.creature))
+                    .map(|c| c.name.clone())
+            });
+            bosses.extend(name);
+        }
+    }
+    DungeonDetail {
+        art: def.art.clone(),
+        bosses,
+    }
+}
+
+/// "Bosses: Oggleflint, Taragaman the Hungerer", or nothing when the detail names none.
+pub fn bosses_line(detail: &DungeonDetail) -> String {
+    if detail.bosses.is_empty() {
+        String::new()
+    } else {
+        format!("Bosses: {}", detail.bosses.join(", "))
+    }
+}
+
+/// "13-18": a dungeon's level range, as the list shows it beside the name.
+pub fn level_range(dungeon: &DungeonStatusView) -> String {
+    let [low, high] = dungeon.level_range;
+    format!("{low}-{high}")
+}
+
+/// How hard a level range is for a party, in the client's quest colours.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Difficulty {
+    /// Grey: far below the party.
+    Trivial,
+    Easy,
+    Fair,
+    Hard,
+    /// Red: five levels or more above the party.
+    Deadly,
+}
+
+/// How `range` stands to a party of `level`, as the client colours a quest of the range's middle
+/// level: red five or more above, orange three or four, yellow within two, green down to the grey
+/// level (`level - 5 - level/10` under 40, `level - 1 - level/5` from 40), grey at or below it.
+pub fn difficulty(level: u8, range: [u8; 2]) -> Difficulty {
+    let mid = (i32::from(range[0]) + i32::from(range[1])) / 2;
+    let level = i32::from(level);
+    let grey = if level < 40 {
+        level - 5 - level / 10
+    } else {
+        level - 1 - level / 5
+    };
+    match mid - level {
+        d if d >= 5 => Difficulty::Deadly,
+        3 | 4 => Difficulty::Hard,
+        d if d >= -2 => Difficulty::Fair,
+        _ if mid > grey => Difficulty::Easy,
+        _ => Difficulty::Trivial,
+    }
+}
+
+/// The level the Dungeons window colours ranges against: the picked guild members' average, else
+/// the roster's, else 1.
+pub fn party_level(snapshot: &Snapshot, picks: &Picks) -> u8 {
+    let average = |levels: &[u8]| -> Option<u8> {
+        let count = u32::try_from(levels.len()).ok().filter(|n| *n > 0)?;
+        let sum: u32 = levels.iter().map(|l| u32::from(*l)).sum();
+        u8::try_from(sum / count).ok()
+    };
+    let picked: Vec<u8> = snapshot
+        .roster
+        .iter()
+        .filter(|h| picks.in_party(h.id))
+        .map(|h| h.level)
+        .collect();
+    let all: Vec<u8> = snapshot.roster.iter().map(|h| h.level).collect();
+    average(&picked).or_else(|| average(&all)).unwrap_or(1)
+}
+
+/// A modifier icon's tooltip under its name: the reward, what it does to whom and, while it is
+/// locked, what opens it.
+pub fn modifier_tip(modifier: &ModifierStatusView) -> Vec<(String, Tone)> {
+    let mut lines = modifier_lines(modifier);
+    if let Some(last) = lines.last_mut()
+        && last.1 == Tone::Locked
+        && !modifier.unlocked_by.is_empty()
+    {
+        last.0 = format!("Unlocked by clearing {}", modifier.unlocked_by.join(" or "));
+    }
     lines
 }
 
@@ -428,6 +558,49 @@ mod tests {
         assert_eq!(random.hover, "Found when the run starts");
         assert_eq!(random.rarity, None);
         assert_eq!(trait_lines(&db, hero).len(), hero.traits.len());
+    }
+
+    // [PRES-121] The Dungeons window's detail for Ragefire Chasm: its loading screen and its four
+    // bosses in the order they are met, by their packs' names.
+    #[test]
+    fn ragefire_detail_names_its_bosses_and_art() {
+        let db = db();
+        let snapshot = hall().snapshot();
+        let rfc = &snapshot.progress.dungeons[0];
+        let detail = dungeon_detail(&db, rfc);
+        assert_eq!(
+            detail.art.as_deref(),
+            Some("Interface/Glues/LoadingScreens/LoadScreenRagefireChasm.blp")
+        );
+        assert_eq!(
+            detail.bosses,
+            [
+                "Oggleflint",
+                "Taragaman the Hungerer",
+                "Jergosh the Invoker",
+                "Bazzalan"
+            ]
+        );
+        assert!(bosses_line(&detail).starts_with("Bosses: Oggleflint, "));
+        assert_eq!(
+            level_range(rfc),
+            format!("{}-{}", rfc.level_range[0], rfc.level_range[1])
+        );
+    }
+
+    // [PRES-121] Level ranges in the client's quest colours, against the party's level.
+    #[test]
+    fn ranges_take_the_quest_colours() {
+        assert_eq!(difficulty(10, [13, 18]), Difficulty::Deadly);
+        assert_eq!(difficulty(12, [13, 18]), Difficulty::Hard);
+        assert_eq!(difficulty(15, [13, 18]), Difficulty::Fair);
+        assert_eq!(difficulty(20, [13, 18]), Difficulty::Easy);
+        assert_eq!(difficulty(25, [13, 18]), Difficulty::Trivial);
+        assert_eq!(difficulty(60, [50, 54]), Difficulty::Easy);
+        assert_eq!(difficulty(60, [45, 49]), Difficulty::Trivial);
+        let snapshot = hall().snapshot();
+        let picks = Picks::default();
+        assert_eq!(party_level(&snapshot, &picks), snapshot.roster[0].level);
     }
 
     // [RUN-002] The party takes guild members in slot order up to five; the rest are randoms.
