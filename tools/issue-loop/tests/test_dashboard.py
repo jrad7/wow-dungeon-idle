@@ -9,6 +9,7 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -462,6 +463,52 @@ class SessionsTest(unittest.TestCase):
         self.assertEqual(dashboard.journal_argv(5000),
                          ["journalctl", "-u", "wdi-issue-loop", "-n", "2000", "--no-pager", "-o", "short-iso"])
         self.assertEqual(dashboard.journal_argv(0, follow=True)[-1], "-f")
+
+
+PAGE_FILES = {"index.html": "text/html", "app.css": "text/css", "app.js": "text/javascript"}
+
+
+class PageTest(HttpEnv):
+    # issue-16
+    def test_index_and_assets_served(self) -> None:
+        status, headers, body = self.get("/")
+        self.assertEqual(status, 200)
+        self.assertTrue(headers["Content-Type"].startswith("text/html"))
+        self.assertEqual(body.count(b'src="app.js"'), 1)
+        for name, ctype in PAGE_FILES.items():
+            status, headers, body = self.get(f"/{name}")
+            self.assertEqual(status, 200, name)
+            self.assertTrue(headers["Content-Type"].startswith(ctype), (name, headers["Content-Type"]))
+            self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
+            self.assertGreater(len(body), 500, name)
+
+    # issue-16
+    def test_page_has_no_external_urls(self) -> None:
+        # No CDN, font or script from elsewhere: the only absolute URLs the page shows are
+        # built at runtime from API data (GitHub issue links, the 127.0.0.1 `just web` URL).
+        allowed = re.compile(r"https?://(127\.0\.0\.1|github\.com)\b")
+        for name in PAGE_FILES:
+            text = (dashboard.STATIC_DIR / name).read_text()
+            for m in re.finditer(r"https?://[^\s\"'`)]*", text):
+                self.assertRegex(m.group(0), allowed, f"{name}: {m.group(0)}")
+            self.assertNotIn("@import", text, name)
+        html = (dashboard.STATIC_DIR / "index.html").read_text()
+        self.assertIn("Content-Security-Policy", html)
+        self.assertIn("default-src 'self'", html)
+
+    # issue-16
+    def test_page_posts_send_header(self) -> None:
+        js = (dashboard.STATIC_DIR / "app.js").read_text()
+        # One POST helper, and it sends the guard header and a JSON body type.
+        self.assertEqual(js.count('method: "POST"'), 1)
+        helper = js[js.index("async function post("):]
+        helper = helper[:helper.index("\n}\n")]
+        self.assertIn('"X-WDI-Dashboard": "1"', helper)
+        self.assertIn('"Content-Type": "application/json"', helper)
+        # Untrusted text never goes in as HTML.
+        self.assertNotIn("innerHTML", js)
+        self.assertNotIn("insertAdjacentHTML", js)
+        self.assertNotIn("document.write", js)
 
 
 if __name__ == "__main__":

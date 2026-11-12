@@ -252,7 +252,7 @@ def run_summary(path: Path, live_log: str | None = None) -> dict:
         d, t, n, kind = m.groups()
         data = {"name": path.name, "issue": int(n), "kind": kind,
                 "started": f"{d[:4]}-{d[4:6]}-{d[6:]}T{t[:2]}:{t[2:4]}:{t[4:]}",
-                "size": st.st_size, "mtime": int(st.st_mtime)}
+                "size": st.st_size, "mtime": int(st.st_mtime), "path": str(path)}
         ev = run_result(path) or {}
         for k in ("subtype", "is_error", "num_turns", "total_cost_usd", "duration_ms"):
             data[k] = ev.get(k)
