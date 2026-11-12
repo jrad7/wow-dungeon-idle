@@ -1140,12 +1140,17 @@ mod tests {
 
     /// 200 yards north in one segment, the party half way up it.
     fn fixture(arenas: Vec<ArenaOverride>) -> Fixture {
+        fixture_at(arenas, (0, 5000))
+    }
+
+    /// As [`fixture`], the party at `progress` (segment index, basis points).
+    fn fixture_at(arenas: Vec<ArenaOverride>, progress: (u16, u16)) -> Fixture {
         let recording = RecordingRenderer::new();
         let log = recording.log();
         let mut renderer: Box<dyn Renderer> = Box::new(recording);
         let path = WalkPath::new(vec![point([0.0, 0.0, 5.0]), point([200.0, 0.0, 5.0])]);
         let spans = segment_spans(&path, &[], 1);
-        let walk = WalkScene::start(path, spans, &party(), (0, 5000), renderer.as_mut());
+        let walk = WalkScene::start(path, spans, &party(), progress, renderer.as_mut());
         Fixture {
             walk,
             fight: FightScene::new(Weapons::of(db()), Visuals::of(db()), arenas),
@@ -1548,6 +1553,42 @@ mod tests {
         let mut f = fixture(vec![other_segment]);
         f.in_fight(1);
         near(f.pose(2).pos, [98.0, 0.0, 5.0]);
+    }
+
+    // [PRES-118] [PRES-043] A run's preparation stages at the muster point, the entrance segment's arena,
+    // facing its way, however far it is from the path start; with none, at the path start.
+    #[test]
+    fn a_preparation_stages_at_the_muster_point() {
+        let preparation = EventKind::CombatStarted {
+            pack: String::new(),
+            units: units(0),
+            prepare: true,
+        };
+        let muster = ArenaOverride {
+            segment: 0,
+            origin: [10.0, 20.0, 30.0],
+            facing: PI / 2.0,
+            floor: None,
+            clear_left: None,
+        };
+        let mut f = fixture_at(vec![muster], (0, 0));
+        f.send(&preparation);
+        f.advance(SWIRL_SECS);
+        assert!(f.fight.fight.as_ref().is_some_and(|fight| fight.prepare));
+        near(f.pose(2).pos, [10.0, 18.0, 30.0]);
+        for unit in 0..5 {
+            let at = f.pose(unit).pos;
+            let off = (at[0] - 10.0).hypot(at[1] - 20.0);
+            assert!(
+                off < 10.0,
+                "unit {unit} stands at the muster point, not {at:?}"
+            );
+        }
+
+        let mut f = fixture_at(Vec::new(), (0, 0));
+        f.send(&preparation);
+        f.advance(SWIRL_SECS);
+        near(f.pose(2).pos, [-2.0, 0.0, 5.0]);
     }
 
     // [PRES-043] Rows stand on the arena's baked floor, and of a segment's arenas the fight takes the one
