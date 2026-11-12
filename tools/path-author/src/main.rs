@@ -15,6 +15,10 @@
 //! Before any walk, an encounter-free segment over 150 ticks but the entrance is split in
 //! `<content>/dungeons/<dungeon>/dungeon.json` ([`path_author::split`], ADR-0048 D2); `--check` counts a
 //! split still to make as a file that would change.
+//!
+//! `path-author --content DIR --dungeon NAME --hall-view FILE` does only this: writes the view
+//! `record --view` kept (`K`) into `<content>/dungeons/<NAME>/dungeon.json` as the item's `hall_view`
+//! ([`path_author::hall_view`], issue #21 round 2), and nothing else; no client is read.
 
 use std::path::{Path, PathBuf};
 
@@ -95,7 +99,52 @@ fn put(path: &Path, text: &str, check: bool) -> Result<bool> {
     Ok(true)
 }
 
+/// `--content DIR --dungeon NAME --hall-view FILE`: the view into the dungeon's file, alone.
+fn hall_view_only() -> Result<bool> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let Some(at) = args.iter().position(|a| a == "--hall-view") else {
+        return Ok(false);
+    };
+    let value = |flag: &str| {
+        args.iter()
+            .position(|a| a == flag)
+            .and_then(|i| args.get(i + 1))
+            .with_context(|| format!("--hall-view needs {flag}"))
+    };
+    let file = PathBuf::from(
+        args.get(at + 1)
+            .context("--hall-view needs the kept view's file")?,
+    );
+    let content = PathBuf::from(value("--content")?);
+    let dungeon = value("--dungeon")?;
+    let kept =
+        std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?;
+    let view = path_author::hall_view::read(&kept)?;
+    let target = content.join("dungeons").join(dungeon).join("dungeon.json");
+    let old = std::fs::read_to_string(&target)
+        .with_context(|| format!("reading {}", target.display()))?;
+    let new = path_author::hall_view::apply(&old, &view)?;
+    put(&target, &new, false)?;
+    if let Err(errors) = idle_content::load_dir(&content) {
+        put(&target, &old, false)?;
+        bail!(
+            "content refuses the view, so {} is left as it was: {errors:?}",
+            target.display()
+        );
+    }
+    println!(
+        "{dungeon}: hall_view written to {} (map {}, {}); then just asset-derive and just golden-update --all",
+        target.display(),
+        view.map_id,
+        view.wmo
+    );
+    Ok(true)
+}
+
 fn main() -> Result<()> {
+    if hall_view_only()? {
+        return Ok(());
+    }
     let args = parse_args()?;
     let config = Config::read(&args.config)?;
     let load = || {

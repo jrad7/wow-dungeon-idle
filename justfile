@@ -314,14 +314,15 @@ probe *args:
 [positional-arguments]
 probe-win *args:
     PATH="$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH" cargo xwin build --target x86_64-pc-windows-msvc --profile wenilla -p idle-render-wenilla --example probe
-    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" WSLENV="IDLE_DATA/p:$WSLENV" target/x86_64-pc-windows-msvc/wenilla/examples/probe.exe "$@"
+    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" WSLENV="IDLE_DATA/p:${WSLENV:-}" target/x86_64-pc-windows-msvc/wenilla/examples/probe.exe "$@"
 
 # The walk-and-record tool (task 5.5.1, ADR-0048 D9): walk a character through one dungeon's interior
 # and save `path.json` in the game's format to target/recorded/<folder>.json, for `just path-author`'s
 # `--from-recorded` to bake. Keys, flags and the owner's steps: tools/path-author/README.md, "Recording a
 # path", and crates/idle-render-wenilla/examples/record.rs. `record` is the Linux side (llvmpipe);
 # `record-win` the Windows build, the real GPU. A path in `--edit`, `--out`, `--script` or `--shot` must
-# be a Windows one there (`wslpath -w`); `--edit game` and `--edit recorded` need none.
+# be a Windows one there (`wslpath -w`); `--edit game` and `--edit recorded` need none. `--view --dungeon D`
+# frames D's hall view from outside its portal instead (issue #21 round 2; `K` keeps it, `just hall-view`).
 record *args:
     mkdir -p target/recorded
     IDLE_DATA="${IDLE_DATA:-{{client_data}}}" RECORD_DIR="$(realpath target/recorded)" XDG_RUNTIME_DIR="$({{xdg_runtime}})" cargo run --profile wenilla -p idle-render-wenilla --example record -- {{args}}
@@ -330,7 +331,13 @@ record *args:
 record-win *args:
     PATH="$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH" cargo xwin build --target x86_64-pc-windows-msvc --profile wenilla -p idle-render-wenilla --example record
     mkdir -p target/recorded
-    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" RECORD_DIR="$(realpath target/recorded)" WSLENV="IDLE_DATA/p:RECORD_DIR/p:$WSLENV" target/x86_64-pc-windows-msvc/wenilla/examples/record.exe "$@"
+    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" RECORD_DIR="$(realpath target/recorded)" WSLENV="IDLE_DATA/p:RECORD_DIR/p:${WSLENV:-}" target/x86_64-pc-windows-msvc/wenilla/examples/record.exe "$@"
+
+# Write a hall view kept with `just record-win --view --dungeon D` (`K`) into D's dungeon.json as its
+# `hall_view` (issue #21 round 2): `just hall-view ragefire_chasm` reads
+# target/recorded/<d>.view.json, or the file given. Then `just asset-derive` and `just golden-update`.
+hall-view dungeon file="":
+    cargo run -q --release -p path-author -- --content content/base --dungeon {{dungeon}} --hall-view "{{ if file == "" { "target/recorded/" + dungeon + ".view.json" } else { file } }}"
 
 # Bake a recording (task 5.5.1): `just path-author-recorded ragefire_chasm` reads target/recorded/<d>.json
 # and writes the game's path.json and the report, as `just path-author` does for a generated walk; then
@@ -454,7 +461,7 @@ dev *args:
 [positional-arguments]
 dev-win *args:
     PATH="$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH" cargo xwin build --target x86_64-pc-windows-msvc --profile wenilla -p idle-app --features renderer-wenilla
-    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" IDLE_CONTENT="$(realpath content/base)" WSLENV="IDLE_DATA/p:IDLE_CONTENT/p:$WSLENV" target/x86_64-pc-windows-msvc/wenilla/idle-app.exe --renderer wenilla "$@"
+    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" IDLE_CONTENT="$(realpath content/base)" WSLENV="IDLE_DATA/p:IDLE_CONTENT/p:${WSLENV:-}" target/x86_64-pc-windows-msvc/wenilla/idle-app.exe --renderer wenilla "$@"
 
 # [PRES-061] Every widget, at both sizes and both ends of the UI scale. No window: an adapter is
 # enough, llvmpipe on WSL. Saved under target/gallery/.

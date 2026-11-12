@@ -38,13 +38,27 @@
 //! Script commands, one a line, `#` for a comment: `wait SECS`, `walk X Y` (walk there through the
 //! same movement as the keys), `drop`, `boss`, `end`, `undo`, `select N`, `goto` (to the selected),
 //! `move`, `insert`, `delete`, `next_arena`, `prev_arena`, `next_boss`, `prev_boss`, `view`, `place_arena`, `delete_arena`, `muster`,
-//! `save`, `shot PATH`, `quit`.
+//! `save`, `shot PATH`, `keep`, `quit`.
+//!
+//! View mode (issue #21 round 2, spec 09 §7): `--view --dungeon D` loads the continent around D's
+//! portal instead of its interior, standing the character at the outside end of D's
+//! `areatrigger_teleport` (its `AreaTrigger.dbc` row, on that row's map); `--view --map ID --at X,Y,Z`
+//! stands it anywhere on any map. It starts flying (`G` walks). The path keys are off; moving, the mouse
+//! look and the wheel stay, and `K` (script `keep`) keeps the follow camera as the dungeon's hall view,
+//! `{"map_id", "wmo", "camera": {"pos_milli", "look_at_milli", "fov_deg"}}` (WoW world milli-yards, the
+//! building placed nearest the start), to `--out` or `$RECORD_DIR/<folder>.view.json` (`map<ID>` with no
+//! dungeon). `just hall-view D` writes it into D's `dungeon.json` as `hall_view`.
 
 use std::collections::{BTreeSet, VecDeque};
-use std::path::PathBuf;
+use std::io::Cursor;
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
 use benilla_assets::coords::{bevy_to_wow, wow_to_bevy};
+use benilla_formats::{
+    WdtReader, WowVersion, load_area_trigger_catalog, load_map_catalog, load_tile_mesh,
+    world_to_tile,
+};
 use benilla_world::collision::WorldCollision;
 use benilla_world::schedule::WorldStage;
 use bevy::ecs::error::{BevyError, ErrorContext};
@@ -96,9 +110,11 @@ const STUCK_SECS: f32 = 3.0;
 const SETTLE_SECS: f32 = 2.0;
 const SECS_TO_SAVE: f32 = 2.0;
 
-/// One dungeon: its interior, built-in `path.json` and `dungeon.json`.
+/// One dungeon: its interior, built-in `path.json` and `dungeon.json`, and the `AreaTrigger.dbc` row
+/// of its portal outside (vmangos `areatrigger_teleport`, `tools/path-author/dungeons.json`).
 struct Dungeon {
     folder: &'static str,
+    entrance_trigger: u32,
     map_id: u32,
     wmo: &'static str,
     path: &'static str,
@@ -108,6 +124,7 @@ struct Dungeon {
 const DUNGEONS: [Dungeon; 3] = [
     Dungeon {
         folder: "ragefire_chasm",
+        entrance_trigger: 2230,
         map_id: 389,
         wmo: "world/wmo/dungeon/kl_orgrimmarlavadungeon/lavadungeon.wmo",
         path: include_str!("../../../content/base/dungeons/ragefire_chasm/path.json"),
@@ -115,6 +132,7 @@ const DUNGEONS: [Dungeon; 3] = [
     },
     Dungeon {
         folder: "wailing_caverns",
+        entrance_trigger: 228,
         map_id: 43,
         wmo: "world/wmo/dungeon/kl_wailing/wailingcaverns_instance.wmo",
         path: include_str!("../../../content/base/dungeons/wailing_caverns/path.json"),
@@ -122,6 +140,7 @@ const DUNGEONS: [Dungeon; 3] = [
     },
     Dungeon {
         folder: "deadmines",
+        entrance_trigger: 78,
         map_id: 36,
         wmo: "world/wmo/dungeon/az_deadmines/az_deadmines_b.wmo",
         path: include_str!("../../../content/base/dungeons/deadmines/path.json"),
@@ -676,6 +695,8 @@ enum Command {
     Muster,
     Save,
     Shot(PathBuf),
+    /// `K`, view mode: the follow camera kept as the hall view.
+    Keep,
     Quit,
 }
 
@@ -714,6 +735,7 @@ fn parse_script(text: &str) -> Result<Vec<Command>, String> {
             "delete_arena" => Command::ArenaDelete,
             "muster" => Command::Muster,
             "save" => Command::Save,
+            "keep" => Command::Keep,
             "shot" => Command::Shot(PathBuf::from(words.get(1).copied().unwrap_or("shot.png"))),
             "quit" => Command::Quit,
             other => return Err(format!("line {}: no command `{other}`", n + 1)),
@@ -734,7 +756,7 @@ fn record_fault(error: BevyError, context: ErrorContext) {
         .insert(entry);
 }
 
-#[derive(Resource, Default)]
+#[derive(Resource, Default, Debug, PartialEq)]
 struct Options {
     data: Option<PathBuf>,
     dungeon: Option<String>,
@@ -745,15 +767,35 @@ struct Options {
     check: Option<f32>,
     shot: Option<PathBuf>,
     shot_at: f32,
+    /// `--view`: frame a hall view instead of recording a path.
+    view: bool,
+    /// `--map ID --at X,Y,Z`: where view mode stands, in place of the dungeon's portal.
+    map: Option<u32>,
+    at: Option<[f32; 3]>,
 }
 
-fn options() -> Options {
+fn options() -> Result<Options, String> {
+    parse_options(
+        std::env::args().skip(1),
+        std::env::var_os("IDLE_DATA").map(PathBuf::from),
+    )
+}
+
+/// The flags, each with a value but `--view`; an unknown flag is skipped with its value.
+fn parse_options(
+    args: impl IntoIterator<Item = String>,
+    data: Option<PathBuf>,
+) -> Result<Options, String> {
     let mut options = Options {
-        data: std::env::var_os("IDLE_DATA").map(PathBuf::from),
+        data,
         ..Options::default()
     };
-    let mut args = std::env::args().skip(1);
+    let mut args = args.into_iter();
     while let Some(flag) = args.next() {
+        if flag == "--view" {
+            options.view = true;
+            continue;
+        }
         let value = args.next().unwrap_or_default();
         match flag.as_str() {
             "--data" => options.data = Some(value.into()),
@@ -769,10 +811,158 @@ fn options() -> Options {
             "--check" => options.check = value.parse().ok(),
             "--shot" => options.shot = Some(value.into()),
             "--shot-at" => options.shot_at = value.parse().unwrap_or(0.0),
+            "--map" => {
+                options.map = Some(
+                    value
+                        .parse()
+                        .map_err(|_| format!("--map {value}: a Map.dbc id"))?,
+                );
+            }
+            "--at" => {
+                let xyz: Vec<f32> = value
+                    .split(',')
+                    .map(|c| c.trim().parse::<f32>())
+                    .collect::<Result<_, _>>()
+                    .map_err(|_| format!("--at {value}: X,Y,Z in yards"))?;
+                let [x, y, z] = xyz[..] else {
+                    return Err(format!("--at {value}: X,Y,Z in yards"));
+                };
+                options.at = Some([x, y, z]);
+            }
             other => println!("record: ignoring {other} {value}"),
         }
     }
-    options
+    if options.map.is_some() != options.at.is_some() {
+        return Err("--map and --at go together".to_owned());
+    }
+    if options.map.is_some() && !options.view {
+        return Err("--map and --at stand a hall view: add --view".to_owned());
+    }
+    if options.view && options.edit.is_some() {
+        return Err("--edit is for a path, not --view".to_owned());
+    }
+    if options.view && options.dungeon.is_none() && options.map.is_none() {
+        return Err("--view needs --dungeon D, or --map ID --at X,Y,Z".to_owned());
+    }
+    Ok(options)
+}
+
+/// View mode's map, building and start, and the file `K` writes.
+#[derive(Clone, Debug)]
+struct Framing {
+    map_id: u32,
+    wmo: String,
+    start: [f32; 3],
+    out: PathBuf,
+}
+
+/// A client path as content writes one: slashes, lower case.
+fn content_path(path: &str) -> String {
+    path.replace('\\', "/").to_ascii_lowercase()
+}
+
+/// The building placed nearest `at`, among `(path, position)`, in content's spelling.
+fn nearest_wmo(at: [f32; 3], placed: &[(String, [f32; 3])]) -> Option<String> {
+    placed
+        .iter()
+        .min_by(|a, b| distance(at, a.1).total_cmp(&distance(at, b.1)))
+        .map(|(path, _)| content_path(path))
+}
+
+/// Where view mode stands, read from the client: the dungeon's portal trigger or `--map`/`--at`, and
+/// the building nearest it (a WMO-only map's own, else the nearest the tiles around it place).
+fn framing(options: &Options, dungeon: Option<&Dungeon>) -> Result<Framing, String> {
+    let data = options
+        .data
+        .as_deref()
+        .ok_or("--view reads the client: --data DIR or IDLE_DATA")?;
+    let mut chain = benilla_formats::open_chain(data).map_err(|e| format!("{e:#}"))?;
+    let (map_id, start) = match (options.map, options.at, dungeon) {
+        (Some(map), Some(at), _) => (map, at),
+        (_, _, Some(d)) => {
+            let triggers = load_area_trigger_catalog(&mut chain).map_err(|e| format!("{e:#}"))?;
+            let row = triggers
+                .get(d.entrance_trigger)
+                .ok_or_else(|| format!("AreaTrigger.dbc has no row {}", d.entrance_trigger))?;
+            (row.map_id, row.position)
+        }
+        _ => return Err("--view needs --dungeon D, or --map ID --at X,Y,Z".to_owned()),
+    };
+    let maps = load_map_catalog(&mut chain).map_err(|e| format!("{e:#}"))?;
+    let dir = maps
+        .directory(map_id)
+        .ok_or_else(|| format!("the client has no map {map_id}"))?
+        .to_owned();
+    let wdt_bytes = chain
+        .read_file(&format!("World\\Maps\\{dir}\\{dir}.wdt"))
+        .map_err(|e| format!("map {map_id}'s WDT: {e:#}"))?;
+    let wdt = WdtReader::new(Cursor::new(wdt_bytes), WowVersion::Classic)
+        .read()
+        .map_err(|e| format!("map {map_id}'s WDT: {e:#}"))?;
+    let wmo = match wdt.global_wmo() {
+        Some(global) => content_path(&global.model),
+        None => {
+            let (tx, ty) = world_to_tile(start[0], start[1]);
+            let mut placed = Vec::new();
+            for y in ty.saturating_sub(1)..=(ty + 1).min(63) {
+                for x in tx.saturating_sub(1)..=(tx + 1).min(63) {
+                    if wdt
+                        .get_tile(x as usize, y as usize)
+                        .is_some_and(|t| t.has_adt)
+                        && let Ok(tile) = load_tile_mesh(&mut chain, &dir, x, y)
+                    {
+                        placed.extend(tile.wmos.iter().map(|w| (w.model.clone(), w.position)));
+                    }
+                }
+            }
+            nearest_wmo(start, &placed)
+                .ok_or_else(|| format!("no building is placed near {start:?} on map {map_id}"))?
+        }
+    };
+    let name = dungeon.map_or_else(|| format!("map{map_id}"), |d| d.folder.to_owned());
+    let out = options.out.clone().unwrap_or_else(|| {
+        let file = format!("{name}.view.json");
+        std::env::var_os("RECORD_DIR")
+            .map_or_else(|| PathBuf::from(&file), |dir| Path::new(&dir).join(&file))
+    });
+    Ok(Framing {
+        map_id,
+        wmo,
+        start,
+        out,
+    })
+}
+
+/// The follow camera behind and above `pos`, looking at the head.
+fn follow_camera(pos: [f32; 3], facing: f32, back: f32, pitch: f32) -> CameraPose {
+    let (s, c) = facing.sin_cos();
+    let flat = back * pitch.cos();
+    CameraPose {
+        pos: [
+            pos[0] - c * flat,
+            pos[1] - s * flat,
+            pos[2] + LOOK_UP + back * pitch.sin(),
+        ],
+        look_at: [pos[0], pos[1], pos[2] + LOOK_UP],
+        fov_deg: FOV_DEG,
+    }
+}
+
+/// A kept view as `dungeon.json`'s `hall_view` holds it: integers, since content has no floats.
+fn view_json(map_id: u32, wmo: &str, camera: &CameraPose) -> String {
+    let milli = |p: [f32; 3]| p.map(|c| (c * 1000.0).round() as i32);
+    let view = serde_json::json!({
+        "map_id": map_id,
+        "wmo": wmo,
+        "camera": {
+            "pos_milli": milli(camera.pos),
+            "look_at_milli": milli(camera.look_at),
+            "fov_deg": camera.fov_deg.round() as u32,
+        },
+    });
+    let mut text = serde_json::to_string_pretty(&view).expect("a JSON value");
+    text.push('\n');
+    text
 }
 
 /// The walker, the camera and the recording.
@@ -804,6 +994,8 @@ struct Recorder {
     message: String,
     dirty: bool,
     help: bool,
+    /// View mode's map and building, and where `K` writes.
+    framing: Option<Framing>,
 }
 
 #[derive(Resource, Default)]
@@ -827,13 +1019,8 @@ enum Label {
     Arena(usize),
 }
 
-fn main() -> AppExit {
-    let options = options();
-    let name = options.dungeon.clone().unwrap_or_else(|| "rfc".to_owned());
-    let Some(dungeon) = Dungeon::named(&name) else {
-        println!("record: no dungeon {name}; rfc, wc or deadmines");
-        return AppExit::error();
-    };
+/// A path's recording, where it saves, and the entrance's facing: a new walk, or `--edit`'s file.
+fn path_mode(options: &Options, dungeon: &Dungeon) -> Result<(Recording, PathBuf, f32), String> {
     let segments = dungeon.segments();
     let id = format!("path:{}", dungeon.folder);
     let out = options.out.clone().unwrap_or_else(|| {
@@ -851,18 +1038,75 @@ fn main() -> AppExit {
                 "recorded" => std::fs::read_to_string(&out),
                 file => std::fs::read_to_string(file),
             };
-            let loaded = text
-                .map_err(|e| e.to_string())
+            text.map_err(|e| e.to_string())
                 .and_then(|t| DungeonPath::parse(&t).map_err(|e| e.to_string()))
-                .and_then(|p| Recording::load(&p, segments));
-            match loaded {
-                Ok(r) => r,
-                Err(e) => {
-                    println!("record: --edit {which}: {e}");
-                    return AppExit::error();
-                }
+                .and_then(|p| Recording::load(&p, segments))
+                .map_err(|e| format!("--edit {which}: {e}"))?
+        }
+    };
+    Ok((recording, out, game.waypoints[0].yaw))
+}
+
+fn main() -> AppExit {
+    let options = match options() {
+        Ok(options) => options,
+        Err(e) => {
+            println!("record: {e}");
+            return AppExit::error();
+        }
+    };
+    let name = options.dungeon.clone().unwrap_or_else(|| "rfc".to_owned());
+    let dungeon = match (&options.dungeon, options.view) {
+        (None, true) => None,
+        _ => match Dungeon::named(&name) {
+            Some(d) => Some(d),
+            None => {
+                println!("record: no dungeon {name}; rfc, wc or deadmines");
+                return AppExit::error();
+            }
+        },
+    };
+    let framing = if options.view {
+        match framing(&options, dungeon) {
+            Ok(f) => Some(f),
+            Err(e) => {
+                println!("record: --view: {e}");
+                return AppExit::error();
             }
         }
+    } else {
+        None
+    };
+    let (start, recording, out, facing, interior_ref, title) = match (&framing, dungeon) {
+        (Some(f), _) => (
+            f.start,
+            Recording::new("view".to_owned(), f.start, Vec::new()),
+            f.out.clone(),
+            0.0,
+            InteriorRef {
+                map_id: f.map_id,
+                wmo: WmoRef(f.wmo.clone()),
+            },
+            format!("view on map {}", f.map_id),
+        ),
+        (None, Some(dungeon)) => match path_mode(&options, dungeon) {
+            Ok((recording, out, facing)) => (
+                recording.points[0].pos,
+                recording,
+                out,
+                facing,
+                InteriorRef {
+                    map_id: dungeon.map_id,
+                    wmo: WmoRef(dungeon.wmo.to_owned()),
+                },
+                dungeon.folder.to_owned(),
+            ),
+            Err(e) => {
+                println!("record: {e}");
+                return AppExit::error();
+            }
+        },
+        (None, None) => unreachable!("a dungeon unless --view"),
     };
     let mut progress = Progress::default();
     if let Some(file) = &options.script {
@@ -888,7 +1132,7 @@ fn main() -> AppExit {
     }
     let (width, height) = options.window.unwrap_or((1600, 900));
     let window = Window {
-        title: format!("wow-dungeon-idle record: {}", dungeon.folder),
+        title: format!("wow-dungeon-idle record: {title}"),
         resolution: WindowResolution::new(width, height),
         ..default()
     };
@@ -897,20 +1141,29 @@ fn main() -> AppExit {
         options.data.clone(),
         window,
     ));
-    let interior = renderer.load_interior(&InteriorRef {
-        map_id: dungeon.map_id,
-        wmo: WmoRef(dungeon.wmo.to_owned()),
-    });
-    let start = recording.points[0].pos;
-    let facing = game.waypoints[0].yaw;
-    println!(
-        "record: {} with {} waypoints, {} of {} segments ended; saves to {}",
-        dungeon.folder,
-        recording.points.len(),
-        recording.ends.len(),
-        recording.segments.len(),
-        out.display()
+    // The camera first, so a tiled map's streamer starts around it.
+    renderer.set_camera(
+        follow_camera(start, facing, CAMERA_BACK.0, CAMERA_PITCH.0),
+        0.0,
     );
+    let interior = renderer.load_interior(&interior_ref);
+    match &framing {
+        Some(f) => println!(
+            "record: view on map {} at {:?}, building {}; K keeps it to {}",
+            f.map_id,
+            f.start,
+            f.wmo,
+            out.display()
+        ),
+        None => println!(
+            "record: {title} with {} waypoints, {} of {} segments ended; saves to {}",
+            recording.points.len(),
+            recording.ends.len(),
+            recording.segments.len(),
+            out.display()
+        ),
+    }
+    let viewing = framing.is_some();
     let exit = app
         .insert_resource(options)
         .insert_resource(progress)
@@ -924,7 +1177,7 @@ fn main() -> AppExit {
             facing,
             camera_back: CAMERA_BACK.0,
             camera_pitch: CAMERA_PITCH.0,
-            fly: false,
+            fly: viewing,
             moving: false,
             selected: None,
             arena: None,
@@ -932,10 +1185,15 @@ fn main() -> AppExit {
             view: false,
             stand_ins: Vec::new(),
             typed: String::new(),
-            message: "F drop, B boss's spot, N end segment, , . arenas, P muster point, V game camera, Ctrl+S save, F1 help"
-                .to_owned(),
+            message: if viewing {
+                "flying (G walks); frame the portal, then K keeps the view; F1 help"
+            } else {
+                "F drop, B boss's spot, N end segment, , . arenas, P muster point, V game camera, Ctrl+S save, F1 help"
+            }
+            .to_owned(),
             dirty: false,
             help: true,
+            framing,
         })
         .add_systems(Startup, spawn_hud)
         .add_systems(
@@ -1133,6 +1391,8 @@ fn steer(
         command = Some(Command::ArenaDelete);
     } else if pressed(KeyCode::KeyP) {
         command = Some(Command::Muster);
+    } else if pressed(KeyCode::KeyK) {
+        command = Some(Command::Keep);
     } else if pressed(KeyCode::KeyG) {
         recorder.fly = !recorder.fly;
         recorder.message = format!("flying {}", if recorder.fly { "on" } else { "off" });
@@ -1246,7 +1506,33 @@ fn apply(
     recorder: &mut Recorder,
 ) -> Result<(), String> {
     let here = recorder.pos;
+    let path_key = !matches!(
+        command,
+        Command::Keep | Command::Shot(_) | Command::Quit | Command::Wait(_) | Command::Walk(..)
+    );
+    if recorder.framing.is_some() && path_key {
+        return Err("view mode: the path keys are off; K keeps the view".to_owned());
+    }
     let message = match command {
+        Command::Keep => {
+            let framing = recorder
+                .framing
+                .as_ref()
+                .ok_or("K keeps a hall view: start with --view")?;
+            let camera = follow_camera(
+                recorder.pos,
+                recorder.facing,
+                recorder.camera_back,
+                recorder.camera_pitch,
+            );
+            let out = &framing.out;
+            if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
+                std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+            }
+            std::fs::write(out, view_json(framing.map_id, &framing.wmo, &camera))
+                .map_err(|e| format!("keeping {}: {e}", out.display()))?;
+            format!("View kept: {}", out.display())
+        }
         Command::Drop => recorder.recording.drop_at(here)?,
         Command::Boss => recorder.recording.boss_at(here)?,
         Command::End => recorder.recording.end_segment()?,
@@ -1515,20 +1801,7 @@ fn place(mut recorder: ResMut<Recorder>, collision: WorldCollision, mut was_movi
         renderer.play_animation(walker, anim, true);
         *was_moving = moving;
     }
-    let (s, c) = facing.sin_cos();
-    let flat = back * pitch.cos();
-    renderer.set_camera(
-        CameraPose {
-            pos: [
-                pos[0] - c * flat,
-                pos[1] - s * flat,
-                pos[2] + LOOK_UP + back * pitch.sin(),
-            ],
-            look_at: [pos[0], pos[1], pos[2] + LOOK_UP],
-            fov_deg: FOV_DEG,
-        },
-        0.0,
-    );
+    renderer.set_camera(follow_camera(pos, facing, back, pitch), 0.0);
 }
 
 /// With `V` on: the selected arena, or one where the character stands and faces, as a fight stands in it
@@ -1598,6 +1871,42 @@ fn draw_hud(
     mut labels: Query<(Entity, &Label, &mut Node, &mut Text, &mut TextColor), Without<Hud>>,
     cameras: Query<(&Camera, &GlobalTransform), With<Camera3d>>,
 ) {
+    if let Some(f) = &recorder.framing {
+        let camera = follow_camera(
+            recorder.pos,
+            recorder.facing,
+            recorder.camera_back,
+            recorder.camera_pitch,
+        );
+        let mut text = format!(
+            "VIEW on map {}, building {}\nat [{:.1}, {:.1}, {:.1}] facing {:.0}°, {}; camera at [{:.1}, {:.1}, {:.1}]\n{}",
+            f.map_id,
+            f.wmo,
+            recorder.pos[0],
+            recorder.pos[1],
+            recorder.pos[2],
+            recorder.facing.to_degrees().rem_euclid(360.0),
+            if recorder.fly { "flying" } else { "walking" },
+            camera.pos[0],
+            camera.pos[1],
+            camera.pos[2],
+            recorder.message,
+        );
+        if recorder.help {
+            text.push_str(&format!(
+                "\nWASD move, Q/E strafe, Shift fast, right mouse look, wheel zoom, G fly (PgUp/PgDn)\
+                 \nK keeps this camera as the hall view, to {}; F1 hides this",
+                f.out.display()
+            ));
+        }
+        if let Ok(mut hud) = hud.single_mut() {
+            **hud = text;
+        }
+        for (entity, ..) in &labels {
+            commands.entity(entity).despawn();
+        }
+        return;
+    }
     let r = &recorder.recording;
     let i = r.current();
     let segment = match r.segments.get(i) {
@@ -2065,5 +2374,105 @@ mod tests {
         let err = parse_script("drop\nfly 3\n").unwrap_err();
         assert!(err.contains("line 2"), "{err}");
         assert!(parse_script("walk 1\n").is_err());
+    }
+
+    fn parsed(line: &str) -> Result<Options, String> {
+        parse_options(line.split_whitespace().map(str::to_owned), None)
+    }
+
+    // [CONTENT-022] View mode's flags (issue #21 round 2): `--view` with a dungeon, or with a map and a
+    // point; `--view` alone, half of `--map`/`--at`, those without `--view`, and `--edit` with it are
+    // refused.
+    #[test]
+    fn the_view_flags_parse() {
+        let wc = parsed("--view --dungeon wc").unwrap();
+        assert!(wc.view);
+        assert_eq!(wc.dungeon.as_deref(), Some("wc"));
+        assert_eq!(wc.map, None);
+        let any = parsed("--view --map 1 --at 1,2.5,-3").unwrap();
+        assert_eq!((any.map, any.at), (Some(1), Some([1.0, 2.5, -3.0])));
+        assert!(parsed("--view").is_err());
+        assert!(parsed("--view --map 1").is_err());
+        assert!(parsed("--map 1 --at 1,2,3").is_err());
+        assert!(parsed("--view --map 1 --at 1,2").is_err());
+        assert!(parsed("--view --map x --at 1,2,3").is_err());
+        assert!(parsed("--view --dungeon rfc --edit game").is_err());
+        // The path flags are as they were.
+        let path = parsed("--dungeon deadmines --edit game --check 30").unwrap();
+        assert!(!path.view);
+        assert_eq!(path.check, Some(30.0));
+    }
+
+    // [CONTENT-022] `K`'s script command, and each dungeon's portal trigger is the one
+    // `tools/path-author/dungeons.json` names as its entrance's source.
+    #[test]
+    fn keep_parses_and_the_portal_triggers_match_the_entrances() {
+        assert_eq!(
+            parse_script("wait 8\nkeep\nshot x.png\nquit\n").unwrap()[1],
+            Command::Keep
+        );
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../../../tools/path-author/dungeons.json")).unwrap();
+        for d in &DUNGEONS {
+            let entry = config["dungeons"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|e| e["dungeon"] == d.folder)
+                .unwrap();
+            let source = entry["entrance_source"].as_str().unwrap();
+            assert!(
+                source.contains(&format!("areatrigger_teleport {},", d.entrance_trigger)),
+                "{}: {source}",
+                d.folder
+            );
+        }
+    }
+
+    // [CONTENT-022] A kept view is `hall_view`'s shape: the map, the building, and the camera in whole
+    // milli-yards and degrees (content has no floats); the building is the nearest, in content's
+    // spelling.
+    #[test]
+    fn a_kept_view_is_a_hall_view() {
+        let camera = follow_camera([1.0, -2.0, 30.5], 0.0, CAMERA_BACK.0, CAMERA_PITCH.0);
+        let text = view_json(1, "world/wmo/x.wmo", &camera);
+        let json: serde_json::Value = serde_json::from_str(&text).unwrap();
+        let keys: Vec<&String> = json.as_object().unwrap().keys().collect();
+        assert_eq!(keys, ["camera", "map_id", "wmo"]);
+        assert_eq!(json["map_id"], 1);
+        assert_eq!(json["wmo"], "world/wmo/x.wmo");
+        let cam = &json["camera"];
+        assert_eq!(cam.as_object().unwrap().len(), 3);
+        assert_eq!(cam["fov_deg"], 60);
+        for (key, want) in [("pos_milli", camera.pos), ("look_at_milli", camera.look_at)] {
+            let got: Vec<i64> = cam[key]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_i64().unwrap())
+                .collect();
+            for (g, w) in got.iter().zip(want) {
+                assert!(
+                    (*g as f32 / 1000.0 - w).abs() < 0.001,
+                    "{key}: {got:?} {want:?}"
+                );
+            }
+        }
+        assert_eq!(
+            cam["look_at_milli"],
+            serde_json::json!([1000, -2000, 32000])
+        );
+        // The eye is behind and above what it looks at, more than a yard away.
+        assert!(distance(camera.pos, camera.look_at) > 1.0);
+
+        let placed = [
+            ("World\\wmo\\Far.wmo".to_owned(), [100.0, 0.0, 0.0]),
+            ("World\\WMO\\Kalimdor\\Near.wmo".to_owned(), [5.0, 5.0, 0.0]),
+        ];
+        assert_eq!(
+            nearest_wmo([0.0, 0.0, 0.0], &placed).as_deref(),
+            Some("world/wmo/kalimdor/near.wmo")
+        );
+        assert_eq!(nearest_wmo([0.0; 3], &[]), None);
     }
 }

@@ -2,6 +2,7 @@
 //! and a report (ADR-0047 D4–D6, spec 09 §7, spec 10 §3.5, §3.6, §4). See this crate's README.
 
 pub mod author;
+pub mod hall_view;
 pub mod math;
 pub mod nav;
 pub mod orders;

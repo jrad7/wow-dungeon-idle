@@ -20,6 +20,7 @@ just path-author [out]        # writes <out>/<dungeon>/path.json, default conten
 just path-author-check [out]  # writes nothing; fails if a file would change, byte for byte
 just path-author-orders       # writes nothing; each dungeon's boss-order survey (spec 13 Q3)
 just path-author-recorded D   # bakes target/recorded/D.json, a recorded walk ("Recording a path")
+just hall-view D              # writes target/recorded/D.view.json into D's dungeon.json ("Framing a hall view")
 ```
 
 The game's files are `content/base/dungeons/<d>/path.json`: `just path-author content/base/dungeons`
@@ -144,6 +145,29 @@ game's format, through the same writer as this tool (`idle-render`'s `DungeonPat
 floor for one that has none). A boss segment's last waypoint is the boss's spot. It refuses a file
 whose segments do not match `dungeon.json` (one span a segment, each starting where the last ended),
 naming the segment.
+
+## Framing a hall view (`--hall-view`, issue #21 round 2)
+
+The Guild Hall shows the picked dungeon's portal from outside, through the camera in its
+`dungeon.json` `hall_view` (spec 09). The recorder's view mode frames one on the real client:
+
+1. `just record-win --view --dungeon rfc` (`wc`, `deadmines`) loads the continent around the portal
+   and stands the character at the outside end of the dungeon's `areatrigger_teleport` (its
+   `AreaTrigger.dbc` row: 2230, 228, 78, the ids `dungeons.json` names). `--view --map ID --at X,Y,Z`
+   stands it anywhere on any map instead ("load any zone"); with `--dungeon` too, the file is still
+   that dungeon's.
+2. It starts flying: `WASD`, `Q`/`E`, `PageUp`/`PageDown`, `Shift`, the right mouse button and the
+   wheel move the follow camera, and `G` walks on the ground. The path keys are off. The top-left
+   says the map, the building and where the camera is.
+3. `K` keeps the camera (`View kept`), written to `target/recorded/<dungeon>.view.json` (`--out`
+   elsewhere) as `{"map_id", "wmo", "camera": {"pos_milli", "look_at_milli", "fov_deg"}}`: WoW world
+   coordinates in thousandths of a yard and whole degrees, since content has no floats, and the
+   building placed nearest the start. Press it again to overwrite. A script's `keep` does the same.
+4. `just hall-view ragefire_chasm` writes it into `content/base/dungeons/<d>/dungeon.json` as the
+   item's `hall_view`: added last in the item, or replaced where it stands, with no other line
+   changed; it refuses a view content would not load, leaving the file as it was.
+5. `just asset-derive` puts the tiles around the camera on the web list, and `just golden-update`
+   refreshes the goldens' content hash (no event hash moves).
 
 ## The report
 
