@@ -35,11 +35,11 @@ use crate::states::AppState;
 use crate::ui::{
     Disabled, GoldEdge, ModalSpec, Part, Portrait, PortraitSource, SeeThrough, Skin, TipLine,
     TipTone, Tooltip, UiButton, UiEvent, UiFonts, big_button, button, cancel_box, check_box,
-    divider, empty_portrait, gold_edge, icon_button, modal, portrait, scroll_body,
-    selectable_row_frame, slot_frame, theme, window,
+    divider, empty_portrait, gold_edge, icon_button, modal, scroll_body, selectable_row_frame,
+    slot_frame, theme, window,
 };
 use model::{
-    Difficulty, PARTY_SLOTS, Picks, Plate, Tone, blocked_line, clear_line, difficulty, dungeon_art,
+    Difficulty, PARTY_SLOTS, Picks, Tone, blocked_line, clear_line, difficulty, dungeon_art,
     level_range, lock_line, modifier_tip, party_level, plate, race_portrait, spec_icon,
     start_problem, trait_lines,
 };
@@ -67,21 +67,30 @@ pub enum HallButton {
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 struct HallRoot;
 
-/// Where the party's models stand, over the slot plates: a hole in the hub window the world shows
-/// through (`[PRES-122]`, `stage.rs`).
+/// Where the party's places stand, in a star: a hole in the hub window the world shows through
+/// (`[PRES-122]`, `stage.rs`).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PartyStage;
 
-/// A party slot plate's parts, so a pick updates them in place.
+/// A place's container on the stage, by place (`model::PLACES` order): its frame over its plate,
+/// placed on the star by `stage::place_star`.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct StarPlace(pub usize);
+
+/// A container's frame, whose open middle the place's model stands in (`stage::stand_party`).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct StarOpening(pub usize);
+
+/// A party place's name plate's parts, so a pick updates them in place.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SlotPlate {
     pub slot: usize,
     /// The painting behind the plate: the hero's spec art, hidden on an empty plate.
     pub art: Entity,
-    pub picture: Entity,
-    pub crest: Entity,
     pub name: Entity,
     pub line: Entity,
+    /// The role's word over the frame's open middle, shown while the place is empty.
+    pub empty: Entity,
 }
 
 /// The buttons under the roster that act on the selected hero: their meaning follows the selection.
@@ -176,6 +185,7 @@ pub(crate) fn plugin(app: &mut App) {
                 build_hall,
                 sync_picks,
                 crop_to_fill,
+                stage::place_star,
                 stage::stand_party,
             )
                 .chain()
@@ -390,17 +400,6 @@ fn show_portrait(portrait: &mut Mut<Portrait>, node: &mut Mut<ImageNode>, source
     }
 }
 
-fn plate_source(plate: &Plate) -> PortraitSource {
-    match (&plate.portrait, &plate.crest) {
-        (Some(path), _) => PortraitSource::Art(path.clone()),
-        (None, Some((class, race))) => PortraitSource::Class {
-            class: class.clone(),
-            race: race.clone(),
-        },
-        (None, None) => PortraitSource::Art(model::RANDOM_PORTRAIT.to_owned()),
-    }
-}
-
 /// `[PRES-120]` The picks onto the hall's entities, the frame they move: check boxes and rows picked
 /// or not, each slot plate's hero, the dungeon and modifier picked, Start and its problem. Nothing is
 /// spawned; what has not moved is not touched.
@@ -527,25 +526,14 @@ fn sync_picks(
                 }
             }
         }
-        if let Ok((mut picture, mut node, _)) = portraits.get_mut(parts.picture) {
-            show_portrait(&mut picture, &mut node, plate_source(&shown));
-        }
-        if let Ok((mut crest, mut node, mut visible)) = portraits.get_mut(parts.crest) {
-            match &shown.crest {
-                Some((class, race)) => {
-                    show_portrait(
-                        &mut crest,
-                        &mut node,
-                        PortraitSource::Class {
-                            class: class.clone(),
-                            race: race.clone(),
-                        },
-                    );
-                    visible.set_if_neq(Visibility::Inherited);
-                }
-                None => {
-                    visible.set_if_neq(Visibility::Hidden);
-                }
+        if let Ok((mut text, _, _, _)) = texts.get_mut(parts.empty) {
+            let word = if shown.hero.is_none() {
+                shown.line.as_str()
+            } else {
+                ""
+            };
+            if text.0 != word {
+                text.0 = word.to_owned();
             }
         }
         let colour = shown.rarity.map_or(theme::TEXT_DIM, theme::rarity_colour);
@@ -705,59 +693,6 @@ pub fn hero_line(db: &idle_content::ContentDb, hero: &HeroView) -> String {
     )
 }
 
-/// A portrait `size` square with the class crest as a badge in its lower-right corner; the crest,
-/// whole, where content names no race portrait. Returns the picture and the badge.
-fn crested_portrait(
-    commands: &mut Commands,
-    parent: Entity,
-    picture: PortraitSource,
-    crest: Option<PortraitSource>,
-    size: f32,
-) -> (Entity, Entity) {
-    let holder = commands
-        .spawn((
-            ChildOf(parent),
-            Node {
-                width: px(size),
-                height: px(size),
-                flex_shrink: 0.0,
-                ..default()
-            },
-            Pickable::IGNORE,
-        ))
-        .id();
-    let shown = commands
-        .spawn((ChildOf(holder), portrait(picture, size), Pickable::IGNORE))
-        .id();
-    let seen = if crest.is_some() {
-        Visibility::Inherited
-    } else {
-        Visibility::Hidden
-    };
-    let badge = match crest {
-        // No crest yet asks for nothing until it is given one.
-        Some(crest) => commands
-            .spawn((ChildOf(holder), portrait(crest, theme::CREST_BADGE)))
-            .id(),
-        None => commands
-            .spawn((ChildOf(holder), empty_portrait(theme::CREST_BADGE)))
-            .id(),
-    };
-    commands.entity(badge).insert((
-        Node {
-            position_type: PositionType::Absolute,
-            right: px(0),
-            bottom: px(0),
-            width: px(theme::CREST_BADGE),
-            height: px(theme::CREST_BADGE),
-            ..default()
-        },
-        seen,
-        Pickable::IGNORE,
-    ));
-    (shown, badge)
-}
-
 /// A roster row (issue #21): the face, the class crest and the spec icon, one size, each in the
 /// action button's slot frame, then the name in its rarity's colour, the only text. A gold dot sits on
 /// the spec icon while a talent waits; the hero's line, traits and the waiting talent show on hover. A
@@ -873,43 +808,17 @@ fn roster_row(
     ));
 }
 
-/// A party slot plate (issue #21): a fifth of the stage's foot, the hero's spec painting behind a
-/// portrait, a name and what the hero does; an empty plate shows the gold dialog fill. [`sync_picks`]
-/// fills it.
-fn slot_plate(
+/// A party place's container (issue #21, round 2): the action button's slot frame with an open
+/// middle, where the place's model stands and an empty place shows its role's word, over a name plate:
+/// the name in its rarity's colour and the spec's line, on the hero's spec painting (the gold dialog
+/// fill while empty). `stage::place_star` sizes and places it on the star; [`sync_picks`] fills it.
+fn star_place(
     commands: &mut Commands,
-    parent: Entity,
+    stage: Entity,
     fonts: &UiFonts,
     slot: usize,
     built: &mut Built,
 ) {
-    let meaning = HallButton::Slot(slot);
-    let at = commands
-        .spawn((
-            ChildOf(parent),
-            selectable_row_frame(theme::PLATE_HEIGHT),
-            meaning.clone(),
-            Tooltip(Vec::new()),
-        ))
-        .id();
-    built.push((meaning, at));
-    // The five share the row's width exactly, whatever their text.
-    commands.entity(at).insert(Node {
-        height: px(theme::PLATE_HEIGHT),
-        flex_grow: 1.0,
-        flex_shrink: 1.0,
-        flex_basis: px(0),
-        min_width: px(0),
-        flex_direction: FlexDirection::Column,
-        justify_content: JustifyContent::Center,
-        align_items: AlignItems::Center,
-        row_gap: px(theme::SPACE_XS),
-        padding: UiRect::all(px(theme::SPACE_S)),
-        overflow: Overflow::clip(),
-        ..default()
-    });
-    // Under everything on the plate, its highlight included: the gold fill, the painting over it,
-    // then a wash so the text reads.
     let fill = || Node {
         position_type: PositionType::Absolute,
         left: px(0),
@@ -918,6 +827,77 @@ fn slot_plate(
         bottom: px(0),
         ..default()
     };
+    let container = commands
+        .spawn((
+            ChildOf(stage),
+            StarPlace(slot),
+            Node {
+                position_type: PositionType::Absolute,
+                flex_direction: FlexDirection::Column,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ))
+        .id();
+    // The frame: its rim only, so the model behind shows through the middle (the stage is the
+    // window's hole).
+    let opening = commands
+        .spawn((
+            ChildOf(container),
+            StarOpening(slot),
+            Node {
+                width: percent(100),
+                flex_shrink: 0.0,
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ))
+        .id();
+    commands.spawn((
+        ChildOf(opening),
+        Node {
+            border: UiRect::all(px(theme::BORDER_WIDTH)),
+            ..fill()
+        },
+        BorderColor::all(theme::BORDER),
+        Skin::Art(Part::SlotFrame),
+        Pickable::IGNORE,
+    ));
+    let empty = commands
+        .spawn((
+            ChildOf(opening),
+            small(fonts, String::new(), theme::TEXT_DIM),
+            TextLayout::new_with_no_wrap(),
+            theme::text_shadow(),
+            Pickable::IGNORE,
+        ))
+        .id();
+
+    let meaning = HallButton::Slot(slot);
+    let at = commands
+        .spawn((
+            ChildOf(container),
+            selectable_row_frame(theme::PLATE_MIN_HEIGHT),
+            meaning.clone(),
+            Tooltip(Vec::new()),
+        ))
+        .id();
+    built.push((meaning, at));
+    // The plate takes the container's height under the frame, whatever its text.
+    commands.entity(at).insert(Node {
+        flex_grow: 1.0,
+        min_height: px(0),
+        flex_direction: FlexDirection::Column,
+        justify_content: JustifyContent::Center,
+        align_items: AlignItems::Center,
+        padding: UiRect::axes(px(theme::SPACE_XS), px(0)),
+        overflow: Overflow::clip(),
+        ..default()
+    });
+    // Under everything on the plate, its highlight included: the gold fill, the painting over it,
+    // then a wash so the text reads.
     commands.spawn((
         ChildOf(at),
         fill(),
@@ -929,7 +909,7 @@ fn slot_plate(
     let art = commands
         .spawn((
             ChildOf(at),
-            empty_portrait(theme::PLATE_PORTRAIT),
+            empty_portrait(theme::PLATE_MIN_HEIGHT),
             CropToFill,
             Visibility::Hidden,
             ZIndex(-1),
@@ -944,8 +924,6 @@ fn slot_plate(
         ZIndex(-1),
         Pickable::IGNORE,
     ));
-    let random = PortraitSource::Art(model::RANDOM_PORTRAIT.to_owned());
-    let (picture, crest) = crested_portrait(commands, at, random, None, theme::PLATE_PORTRAIT);
     let words = commands
         .spawn((
             ChildOf(at),
@@ -972,8 +950,7 @@ fn slot_plate(
         .spawn((
             ChildOf(words),
             small(fonts, String::new(), theme::TEXT_DIM),
-            // "Protection Warrior" goes on two lines where a plate is narrow.
-            TextLayout::new_with_justify(Justify::Center),
+            TextLayout::new_with_no_wrap(),
             theme::text_shadow(),
             Pickable::IGNORE,
         ))
@@ -981,10 +958,9 @@ fn slot_plate(
     commands.entity(at).insert(SlotPlate {
         slot,
         art,
-        picture,
-        crest,
         name,
         line,
+        empty,
     });
 }
 
@@ -1060,9 +1036,9 @@ fn spawn_hall(
         commands.entity(at).insert(which);
     }
 
-    // The party: a stage filling the window, its models standing over five plates along its foot,
-    // each a fifth of the width under its model. The window's fill (and the hub window's) goes around
-    // the stage, so the world shows through it (`[PRES-122]`); the plates draw over the hole.
+    // The party: a stage filling the window, its five places in a star (issue #21, round 2), each
+    // model standing in its place's frame. The window's fill (and the hub window's) goes around the
+    // stage, so the world shows through it (`[PRES-122]`); the frames and plates draw over the hole.
     let party = column(commands, root, fonts, "Party", None);
     let stage = commands
         .spawn((
@@ -1077,23 +1053,8 @@ fn spawn_hall(
             Pickable::IGNORE,
         ))
         .id();
-    let plates = commands
-        .spawn((
-            ChildOf(stage),
-            Node {
-                position_type: PositionType::Absolute,
-                left: px(0),
-                right: px(0),
-                bottom: px(0),
-                height: px(theme::PLATE_HEIGHT),
-                column_gap: px(theme::SPACE_XS),
-                ..default()
-            },
-            Pickable::IGNORE,
-        ))
-        .id();
     for slot in 0..PARTY_SLOTS {
-        slot_plate(commands, plates, fonts, slot, &mut built);
+        star_place(commands, stage, fonts, slot, &mut built);
     }
     spawn_dungeons(commands, root, fonts, snapshot, &mut built);
     built

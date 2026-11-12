@@ -1,15 +1,18 @@
-//! The party stage (`[PRES-122]`, spec 10 §3.7): on the Guild Hall tab the party's guild heroes stand
-//! as models, in their gear, in a shallow arc over their slot plates. The stage's node is a
+//! The party stage (`[PRES-122]`, spec 10 §3.7): on the Guild Hall tab the party's places stand as
+//! five containers in a star (issue #21, round 2, D8 (a)): the tank at the top, damage at the upper
+//! left, upper right and lower right, the healer at the lower left. Each container is the action
+//! button's slot frame with an open middle over a name plate. The stage's node is a
 //! [`SeeThrough`](crate::ui::SeeThrough), so the world view shows through the hub window there, and
-//! the camera is aimed so the line stands in that hole at any window shape: each model over the middle
-//! of its plate, a fifth of the stage's width, its feet just above the plates (issue #21).
+//! each place's hero stands as a model, in their gear, inside their frame's opening: placed in front of
+//! whatever camera the stage has, at the distance where they fill the opening ([`place_pose`]).
 //!
-//! A slot is respawned only when its hero or that hero's look changed. Leaving the tab or the hub
-//! despawns them all, so hero creation, a run and the main menu start with no hub models.
+//! A slot is respawned only when its hero or that hero's look changed, and moved with `set_pose` when
+//! its frame or the camera moves. Leaving the tab or the hub despawns them all, so hero creation, a run
+//! and the main menu start with no hub models.
 //!
-//! With a dungeon picked, the line stands at the start of its walk path inside its interior (issue #21,
-//! D3 (a)): the interior is loaded while the Guild Hall shows and let go when it is left, and until it
-//! is ready, or if it fails (`[PRES-013]`), the line stands where it always did, at the origin.
+//! With a dungeon picked, the camera stands at the start of its walk path inside its interior (issue
+//! #21, D3 (a)): the interior is loaded while the Guild Hall shows and let go when it is left, and
+//! until it is ready, or if it fails (`[PRES-013]`), the camera looks at the origin.
 
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
@@ -21,36 +24,48 @@ use idle_sim::events::CharacterLook;
 use idle_sim::state::HeroId;
 
 use super::model::PARTY_SLOTS;
-use super::{HallPicks, PartyStage};
+use super::{HallPicks, PartyStage, StarOpening, StarPlace};
 use crate::hub::HubTab;
 use crate::render::{ActiveRenderer, Rendered};
 use crate::scene::walk::WalkPath;
 use crate::scene::{DungeonPaths, character_visual};
 use crate::session::{Content, Session};
 
-/// Across the line, yards between two slots' feet.
-pub const SLOT_SPACING: f32 = 1.3;
-/// How far behind the middle slot the outer ones stand, per slot out squared: the arc.
-const ARC_DEPTH: f32 = 0.12;
-/// The line's width, one spacing per slot, so the outer models' middles are at 10 % and 90 % of it,
-/// as the plates' are of the stage; and a tauren's height with a little room.
-#[allow(clippy::cast_precision_loss, reason = "five slots")]
-const LINE_WIDTH: f32 = SLOT_SPACING * PARTY_SLOTS as f32;
-const LINE_HEIGHT: f32 = 2.6;
-/// Screen pixels between the models' feet and the plates' top, at UI scale 1.
-pub const FOOT_GAP: f32 = 6.0;
+/// Each place's centre, as a share of the stage's width and height, in `model::PLACES` order (Tank,
+/// Healer, three Damage): D8 (a), the tank at the top, the healer at the lower left, damage at the
+/// upper left, upper right and lower right.
+pub const STAR: [(f32, f32); PARTY_SLOTS] = [
+    (0.5, 0.2),
+    (0.32, 0.8),
+    (0.15, 0.42),
+    (0.85, 0.42),
+    (0.68, 0.8),
+];
+/// A container's width as a share of the stage's smaller side.
+pub const CONTAINER: f32 = 0.26;
+/// The name plate under a container's frame, as a share of its width: the container is the frame's
+/// square and this, `1 + PLATE_SHARE` times as tall as it is wide.
+pub const PLATE_SHARE: f32 = 0.35;
+/// A model's height, a tauren's with a little room, and the share of a frame's opening it fills.
+pub const MODEL_HEIGHT: f32 = 2.6;
+const MODEL_FILL: f32 = 0.9;
 /// The vertical field of view, as hero creation's.
 const FOV_DEG: f32 = 40.0;
-/// The camera's distance limits, so a tiny or huge stage still frames something sane.
+/// How far a model may stand from the camera, so a tiny or huge frame still places something sane.
 const NEAR: f32 = 4.0;
 const FAR: f32 = 40.0;
-/// The default origin: where the line stands with no dungeon picked, before its interior is ready, or
+/// The home camera: this far in front of the origin, at this height, looking level back at it.
+const CAMERA_BACK: f32 = 12.0;
+const EYE: f32 = 1.3;
+/// The screen [`place_pose`] assumes before the window is known.
+const DEFAULT_SCREEN: Vec2 = Vec2::new(1280.0, 720.0);
+/// The default origin: where the camera looks with no dungeon picked, before its interior is ready, or
 /// when that failed.
 pub const HOME: Pose = Pose {
     pos: [0.0; 3],
     yaw: 0.0,
 };
-/// Yards along the walk path the line stands, so it is on the floor and not in a doorway.
+/// Yards along the walk path the origin is, so it is on the floor and not in a doorway.
 const START_IN: f32 = 4.0;
 
 /// `local`, in the frame of `origin`: +x its facing, +y to its right as seen from in front, +z up.
@@ -63,8 +78,8 @@ fn place(origin: Pose, local: [f32; 3]) -> [f32; 3] {
     ]
 }
 
-/// Where the line stands in `path`: `START_IN` yards along it, facing back the way the path came, so
-/// the camera in front of the line looks into the dungeon.
+/// Where the origin is in `path`: `START_IN` yards along it, facing back the way the path came, so
+/// the camera in front of it looks into the dungeon.
 pub fn path_origin(path: &WalkPath) -> Pose {
     let (pos, heading) = path.locate(START_IN.min(path.length()));
     Pose {
@@ -73,73 +88,73 @@ pub fn path_origin(path: &WalkPath) -> Pose {
     }
 }
 
-/// The pose on the stage of `slot` (0..5), left to right on the screen, facing the camera along
-/// `origin`'s facing (+x for the default origin), the middle slot on `origin`.
-pub fn slot_pose(origin: Pose, slot: usize) -> Pose {
-    #[allow(clippy::cast_precision_loss, reason = "a slot index, 0 to 4")]
-    let out = slot as f32 - (PARTY_SLOTS as f32 - 1.0) / 2.0;
-    Pose {
-        // The port's +y is the screen's right, seen from +x.
-        pos: place(origin, [-ARC_DEPTH * out * out, out * SLOT_SPACING, 0.0]),
-        // Turned a little in, toward the middle.
-        yaw: origin.yaw - out * 0.08,
-    }
-}
-
-/// The camera that puts the line over the plates of `stage`, a rectangle `(centre, size)` in the
-/// screen's pixels of a `screen` that size, whose lower `foot` pixels the plates cover: the line as wide
-/// as the stage, so each model stands over its fifth, and its feet `foot` above the stage's bottom.
-/// The width wins: on a stage far wider than it is tall the heads can rise past its top, which the
-/// hub's layout never makes. The default framing, the whole screen, when either rectangle is unknown.
-/// The camera stands in front of the line, on `origin`'s facing, looks straight back along it, and is
-/// moved across and up, not turned, so the line keeps its shape wherever the stage is.
-pub fn stage_camera(
-    origin: Pose,
-    stage: Option<(Vec2, Vec2)>,
-    screen: Vec2,
-    foot: f32,
-) -> CameraPose {
-    let half_fov = (FOV_DEG / 2.0).to_radians().tan();
-    let (centre, size, foot) = match stage {
-        Some((centre, size)) if size.min_element() > 1.0 && screen.min_element() > 1.0 => {
-            (centre, size, foot.clamp(0.0, size.y / 2.0))
-        }
-        _ => (screen / 2.0, screen.max(Vec2::ONE), 0.0),
-    };
-    let screen_h = screen.y.max(1.0);
-    // World yards per screen pixel at distance d is 2·d·tan(fov/2)/screen_h; fit the width. With no
-    // stage, fit the height too, so the line is whole.
-    let fit = if stage.is_some() && foot > 0.0 {
-        LINE_WIDTH / size.x
-    } else {
-        (LINE_WIDTH / size.x).max(LINE_HEIGHT / size.y)
-    };
-    let distance = (fit * screen_h / (2.0 * half_fov)).clamp(NEAR, FAR);
-    let yards_per_px = 2.0 * distance * half_fov / screen_h;
-    // From the screen's centre to the stage's middle, right, and to the feet's line, up, in pixels.
-    let right = centre.x - screen.x / 2.0;
-    let feet_up = screen.y / 2.0 - (centre.y + size.y / 2.0 - foot);
-    // The line's middle shows `right` px right, and its feet `feet_up` px up, when the camera is moved
-    // the other way.
-    let across = -right * yards_per_px;
-    let height = -feet_up * yards_per_px;
+/// The camera with no view of its own: `CAMERA_BACK` yards in front of `origin` on its facing, at eye
+/// height, looking level back at it. For [`HOME`], that looks down -x with +y to the screen's right.
+pub fn home_camera(origin: Pose) -> CameraPose {
     CameraPose {
-        pos: place(origin, [distance, across, height]),
-        look_at: place(origin, [0.0, across, height]),
+        pos: place(origin, [CAMERA_BACK, 0.0, EYE]),
+        look_at: place(origin, [0.0, 0.0, EYE]),
         fov_deg: FOV_DEG,
     }
 }
 
-/// One slot's model and what it was spawned for.
+/// The containers in a stage `size` (logical pixels): each one's top-left corner and size, in
+/// `PLACES` order, centred on its [`STAR`] point and moved in where it would leave the stage.
+pub fn star_layout(size: Vec2) -> [(Vec2, Vec2); PARTY_SLOTS] {
+    let width = CONTAINER * size.min_element().max(0.0);
+    let container = Vec2::new(width, width * (1.0 + PLATE_SHARE));
+    STAR.map(|(x, y)| {
+        let centre = Vec2::new(x, y) * size;
+        let corner =
+            (centre - container / 2.0).clamp(Vec2::ZERO, (size - container).max(Vec2::ZERO));
+        (corner, container)
+    })
+}
+
+/// The camera's right, up and forward, as unit vectors: +z is the world's up.
+fn camera_frame(camera: &CameraPose) -> (Vec3, Vec3, Vec3) {
+    let forward = (Vec3::from(camera.look_at) - Vec3::from(camera.pos)).normalize_or(Vec3::NEG_X);
+    let right = forward.cross(Vec3::Z).normalize_or(Vec3::Y);
+    let up = right.cross(forward);
+    (right, up, forward)
+}
+
+/// `[PRES-122]` Where place `slot`'s model stands so it fills its frame's opening `rect` (`(centre,
+/// size)` in the screen's pixels, of a `screen` that size) seen from `camera`: at the distance where
+/// [`MODEL_HEIGHT`] is 90 % of the opening's height (within `NEAR..FAR`), its feet on the opening's
+/// bottom-middle, facing the camera. An unknown screen or opening takes the default screen and the
+/// place's [`star_layout`] over it.
+pub fn place_pose(camera: &CameraPose, rect: (Vec2, Vec2), screen: Vec2, slot: usize) -> Pose {
+    let (screen, (centre, size)) = if screen.min_element() > 1.0 && rect.1.min_element() > 1.0 {
+        (screen, rect)
+    } else {
+        let (corner, container) = star_layout(DEFAULT_SCREEN)[slot % PARTY_SLOTS];
+        let opening = Vec2::splat(container.x);
+        (DEFAULT_SCREEN, (corner + opening / 2.0, opening))
+    };
+    let focal = screen.y / (2.0 * (camera.fov_deg / 2.0).to_radians().tan());
+    let depth = (MODEL_HEIGHT * focal / (MODEL_FILL * size.y)).clamp(NEAR, FAR);
+    let (right, up, forward) = camera_frame(camera);
+    let feet = Vec2::new(centre.x, centre.y + size.y / 2.0) - screen / 2.0;
+    let at = Vec3::from(camera.pos) + forward * depth + right * (feet.x * depth / focal)
+        - up * (feet.y * depth / focal);
+    Pose {
+        pos: at.to_array(),
+        yaw: (camera.pos[1] - at.y).atan2(camera.pos[0] - at.x),
+    }
+}
+
+/// One slot's model, what it was spawned for, and where it stands.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Stood {
     pub hero: HeroId,
     pub look: CharacterLook,
     pub handle: ModelHandle,
+    pub pose: Pose,
 }
 
-/// The models on the stage, per slot, the camera they were framed with, the picked dungeon's interior
-/// they stand in, and where in it.
+/// The models on the stage, per slot, the camera the stage last set, the picked dungeon's interior,
+/// and the origin the camera looks at.
 #[derive(Resource, Debug)]
 pub struct PartyModels {
     pub slots: [Option<Stood>; PARTY_SLOTS],
@@ -165,37 +180,27 @@ impl PartyModels {
         self.slots.iter().flatten().count()
     }
 
+    /// The camera the stage last set, while the Guild Hall shows.
+    pub const fn camera(&self) -> Option<CameraPose> {
+        self.camera
+    }
+
     /// The dungeon whose interior is loaded for the stage, and its handle.
     pub fn interior(&self) -> Option<(&str, InteriorHandle)> {
         self.interior.as_ref().map(|(id, h)| (id.as_str(), *h))
     }
 
-    /// Where the line's middle stands: the default origin, or the picked dungeon's entrance.
+    /// Where the camera looks: the default origin, or the picked dungeon's entrance.
     pub const fn origin(&self) -> Pose {
         self.origin
     }
 
-    /// Lets the interior go, and the line goes back to the default origin.
+    /// Lets the interior go, and the camera goes back to the default origin.
     fn let_interior_go(&mut self, renderer: &mut ActiveRenderer) {
         if let Some((_, handle)) = self.interior.take() {
             renderer.0.unload_interior(handle);
         }
         self.origin = HOME;
-    }
-
-    /// Moves the standing models to `origin`, where they were spawned somewhere else.
-    fn move_to(&mut self, origin: Pose, renderer: &mut ActiveRenderer) {
-        if self.origin == origin {
-            return;
-        }
-        self.origin = origin;
-        for (slot, stood) in self.slots.iter().enumerate() {
-            if let Some(stood) = stood {
-                renderer
-                    .0
-                    .set_pose(stood.handle, slot_pose(origin, slot), 0.0);
-            }
-        }
     }
 }
 
@@ -205,8 +210,8 @@ pub(crate) fn plugin(app: &mut App) {
 }
 
 /// `[PRES-122]` The models follow the party: on the Guild Hall tab, one per guild hero picked, in
-/// slot order; none on any other tab. They stand at the picked dungeon's entrance once its interior is
-/// ready (issue #21).
+/// their place's frame; none on any other tab. The stage's camera is set whenever the tab shows, an
+/// empty party too, and looks at the picked dungeon's entrance once its interior is ready (issue #21).
 #[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(crate) fn stand_party(
     tab: Res<HubTab>,
@@ -217,20 +222,19 @@ pub(crate) fn stand_party(
     mut session: ResMut<Session>,
     mut renderer: ResMut<ActiveRenderer>,
     mut models: ResMut<PartyModels>,
-    stages: Query<(&ComputedNode, &UiGlobalTransform), With<PartyStage>>,
+    openings: Query<(&StarOpening, &ComputedNode, &UiGlobalTransform)>,
     screens: Query<&Window, With<PrimaryWindow>>,
 ) {
     place_interior(&tab, &picks, &content, &mut renderer, &mut models);
     for Rendered(event) in rendered.read() {
-        // An `AssetFailed` leaves the line where it is (`[PRES-013]`).
+        // An `AssetFailed` leaves the camera where it is (`[PRES-013]`).
         if let RenderEvent::InteriorReady(handle) = event
             && let Some((id, loaded)) = &models.interior
             && loaded == handle
         {
-            let origin = paths.0.get(id).map_or(HOME, |file| {
+            models.origin = paths.0.get(id).map_or(HOME, |file| {
                 path_origin(&WalkPath::new(file.waypoints.clone()))
             });
-            models.move_to(origin, &mut renderer);
         }
     }
     let mut wanted: [Option<(HeroId, CharacterLook)>; PARTY_SLOTS] = Default::default();
@@ -243,53 +247,102 @@ pub(crate) fn stand_party(
             }
         }
     }
-    let mut spawned = false;
-    for (slot, want) in wanted.into_iter().enumerate() {
-        let same = match (&models.slots[slot], &want) {
+    for (slot, want) in wanted.iter().enumerate() {
+        let same = match (&models.slots[slot], want) {
             (Some(stood), Some((hero, look))) => stood.hero == *hero && stood.look == *look,
             (None, None) => true,
             _ => false,
         };
-        if same {
-            continue;
-        }
-        if let Some(stood) = models.slots[slot].take() {
+        if !same && let Some(stood) = models.slots[slot].take() {
             renderer.0.despawn(stood.handle);
         }
-        if let Some((hero, look)) = want {
-            let handle =
-                renderer
-                    .0
-                    .spawn(&character_visual(&look), "", slot_pose(models.origin, slot));
-            renderer.0.play_animation(handle, AnimationId::STAND, true);
-            models.slots[slot] = Some(Stood { hero, look, handle });
-            spawned = true;
-        }
     }
-    if models.count() == 0 {
+    if *tab != HubTab::Hall {
         models.camera = None;
         return;
+    }
+    let camera = home_camera(models.origin);
+    if models.camera != Some(camera) {
+        renderer.0.set_camera(camera, 0.0);
+        models.camera = Some(camera);
     }
     let screen = screens
         .iter()
         .next()
         .map_or(Vec2::ZERO, |w| w.physical_size().as_vec2());
-    let found = stages.iter().next();
-    let stage = found.map(|(node, at)| (at.translation, node.size()));
-    // The plates' height in the screen's pixels: the layout's are physical, the theme's logical.
-    let foot = found.map_or(0.0, |(node, _)| {
-        (crate::ui::theme::PLATE_HEIGHT + FOOT_GAP) / node.inverse_scale_factor()
-    });
-    let camera = stage_camera(models.origin, stage, screen, foot);
-    // Set when the line first stands, and again only when the stage moves.
-    if spawned || models.camera != Some(camera) {
-        renderer.0.set_camera(camera, 0.0);
-        models.camera = Some(camera);
+    let mut rects = [(Vec2::ZERO, Vec2::ZERO); PARTY_SLOTS];
+    for (opening, node, at) in &openings {
+        if let Some(rect) = rects.get_mut(opening.0) {
+            // The model stands inside the frame's rim.
+            let inset = node.size() * crate::ui::theme::SLOT_FRAME_PAD;
+            *rect = (at.translation, node.size() - 2.0 * inset);
+        }
+    }
+    for (slot, want) in wanted.into_iter().enumerate() {
+        let pose = place_pose(&camera, rects[slot], screen, slot);
+        match (&mut models.slots[slot], want) {
+            (Some(stood), _) => {
+                if stood.pose != pose {
+                    renderer.0.set_pose(stood.handle, pose, 0.0);
+                    stood.pose = pose;
+                }
+            }
+            (None, Some((hero, look))) => {
+                let handle = renderer.0.spawn(&character_visual(&look), "", pose);
+                renderer.0.play_animation(handle, AnimationId::STAND, true);
+                models.slots[slot] = Some(Stood {
+                    hero,
+                    look,
+                    handle,
+                    pose,
+                });
+            }
+            (None, None) => {}
+        }
+    }
+}
+
+/// `[PRES-122]` The star's containers follow the stage's size: each placed and sized by
+/// [`star_layout`], in the stage's logical pixels. Until the stage is laid out they keep what they had.
+pub(crate) fn place_star(
+    stages: Query<&ComputedNode, With<PartyStage>>,
+    mut places: Query<(&StarPlace, &mut Node), Without<StarOpening>>,
+    mut openings: Query<(&StarOpening, &mut Node), Without<StarPlace>>,
+) {
+    let Some(stage) = stages.iter().next() else {
+        return;
+    };
+    let size = stage.size() * stage.inverse_scale_factor();
+    if size.min_element() <= 1.0 {
+        return;
+    }
+    let layout = star_layout(size);
+    for (place, mut node) in &mut places {
+        let Some((corner, container)) = layout.get(place.0) else {
+            continue;
+        };
+        let (left, top) = (px(corner.x.round()), px(corner.y.round()));
+        let (width, height) = (px(container.x.round()), px(container.y.round()));
+        if node.left != left || node.top != top || node.width != width || node.height != height {
+            node.left = left;
+            node.top = top;
+            node.width = width;
+            node.height = height;
+        }
+    }
+    for (opening, mut node) in &mut openings {
+        let Some((_, container)) = layout.get(opening.0) else {
+            continue;
+        };
+        let side = px(container.x.round());
+        if node.height != side {
+            node.height = side;
+        }
     }
 }
 
 /// The interior the stage wants: the picked dungeon's on the Guild Hall tab, none elsewhere. A change
-/// lets the old one go and asks for the new; the line stands at the default origin until it is ready.
+/// lets the old one go and asks for the new; the camera looks at the default origin until it is ready.
 fn place_interior(
     tab: &HubTab,
     picks: &HallPicks,
@@ -301,7 +354,6 @@ fn place_interior(
     if models.interior.as_ref().map(|(id, _)| id.as_str()) == wanted {
         return;
     }
-    models.move_to(HOME, renderer);
     models.let_interior_go(renderer);
     let found = wanted.and_then(|id| {
         let def = content.0.by_id(&DungeonId::new(id).ok()?)?;
@@ -329,145 +381,155 @@ fn clear_stage(mut renderer: ResMut<ActiveRenderer>, mut models: ResMut<PartyMod
 mod tests {
     use super::*;
 
-    // [PRES-122] The line is centred on the middle slot, left to right on the screen, the outer slots
-    // a little behind.
-    #[test]
-    fn the_slots_stand_in_a_shallow_arc() {
-        let poses: Vec<Pose> = (0..PARTY_SLOTS).map(|slot| slot_pose(HOME, slot)).collect();
-        assert_eq!(poses[2].pos, [0.0, 0.0, 0.0]);
-        assert!(poses.windows(2).all(|p| p[0].pos[1] < p[1].pos[1]));
-        assert!(poses[0].pos[0] < poses[1].pos[0] && poses[1].pos[0] < 0.0);
-        assert!((poses[0].pos[0] - poses[4].pos[0]).abs() < f32::EPSILON);
-    }
-
-    // [PRES-122] A stage in the screen's middle is looked at straight on; one to the right moves the
-    // camera left (-y), so the line shows to the right; a smaller stage puts the camera further back.
-    #[test]
-    fn the_camera_frames_the_line_in_the_stage() {
-        let screen = Vec2::new(1280.0, 720.0);
-        let middle = stage_camera(
-            HOME,
-            Some((screen / 2.0, Vec2::new(400.0, 400.0))),
-            screen,
-            0.0,
-        );
-        assert!(middle.pos[1].abs() < 1e-4);
-        assert_eq!(middle.pos[1], middle.look_at[1]);
-        assert_eq!(middle.pos[2], middle.look_at[2]);
-        let right = stage_camera(
-            HOME,
-            Some((Vec2::new(900.0, 360.0), Vec2::new(400.0, 400.0))),
-            screen,
-            0.0,
-        );
-        assert!(right.pos[1] < 0.0);
-        let small = stage_camera(
-            HOME,
-            Some((screen / 2.0, Vec2::new(200.0, 200.0))),
-            screen,
-            0.0,
-        );
-        assert!(small.pos[0] > middle.pos[0]);
-        // The whole line fits across the stage.
-        let half_fov = (FOV_DEG / 2.0).to_radians().tan();
-        let shown = 400.0 * 2.0 * middle.pos[0] * half_fov / screen.y;
-        assert!(shown >= LINE_WIDTH - 1e-3, "{shown} yards across");
-    }
-
-    // [PRES-122] With no layout yet (a headless screen), the camera still frames the line.
-    #[test]
-    fn no_layout_keeps_a_sane_camera() {
-        let pose = stage_camera(HOME, None, Vec2::ZERO, 0.0);
-        assert!(pose.pos[0] >= NEAR && pose.pos[0] <= FAR);
-        assert!(pose.pos.iter().all(|v| v.is_finite()));
-    }
-
-    /// Where `at` shows on a `screen` seen from `camera`: the pinhole `stage_camera` assumes, looking
-    /// down -x, +y to the screen's right, +z up.
-    fn project(at: [f32; 3], camera: &CameraPose, screen: Vec2) -> Vec2 {
+    /// Where `at` shows on a `screen` seen from `camera`, and its depth: a pinhole camera of any yaw
+    /// and pitch, +z the world's up.
+    fn project(at: Vec3, camera: &CameraPose, screen: Vec2) -> (Vec2, f32) {
         let focal = screen.y / (2.0 * (camera.fov_deg / 2.0).to_radians().tan());
-        let depth = camera.pos[0] - at[0];
-        Vec2::new(
-            screen.x / 2.0 + (at[1] - camera.pos[1]) * focal / depth,
-            screen.y / 2.0 - (at[2] - camera.pos[2]) * focal / depth,
+        let (right, up, forward) = camera_frame(camera);
+        let off = at - Vec3::from(camera.pos);
+        let depth = off.dot(forward);
+        (
+            Vec2::new(
+                screen.x / 2.0 + off.dot(right) * focal / depth,
+                screen.y / 2.0 - off.dot(up) * focal / depth,
+            ),
+            depth,
         )
     }
 
-    // [PRES-122] issue #21: each model stands over its plate, a fifth of the stage's width, with its
-    // feet above the plates along the stage's foot; on a wide stage, a tall one, and one off the
-    // screen's middle. The hub's shapes (the last two) keep the line's head inside the stage.
+    // [PRES-122] D8 (a): the tank at the top, the healer at the lower left, damage at the upper left,
+    // upper right and lower right; on a wide, a tall and a hub-shaped stage the containers stay inside
+    // it and do not overlap.
     #[test]
-    fn each_model_stands_over_its_plate() {
-        let screen = Vec2::new(1280.0, 720.0);
-        let plates = crate::ui::theme::PLATE_HEIGHT + FOOT_GAP;
-        for (centre, size) in [
-            (Vec2::new(640.0, 400.0), Vec2::new(1000.0, 400.0)),
-            (Vec2::new(640.0, 360.0), Vec2::new(470.0, 560.0)),
-            (Vec2::new(900.0, 330.0), Vec2::new(420.0, 520.0)),
+    fn the_places_make_a_star() {
+        assert!(
+            STAR[0].1 < STAR[2].1 && STAR[0].1 < STAR[3].1,
+            "the tank on top"
+        );
+        assert!(STAR[1].0 < 0.5 && STAR[1].1 > 0.5, "the healer lower left");
+        assert!(STAR[2].0 < 0.5 && STAR[3].0 > 0.5 && STAR[4].0 > 0.5 && STAR[4].1 > 0.5);
+        for size in [
+            Vec2::new(1000.0, 400.0),
+            Vec2::new(470.0, 560.0),
+            Vec2::new(330.0, 380.0),
         ] {
-            let camera = stage_camera(HOME, Some((centre, size)), screen, plates);
-            let left = centre.x - size.x / 2.0;
-            let bottom = centre.y + size.y / 2.0;
-            let fifth = size.x / 5.0;
-            for slot in 0..PARTY_SLOTS {
-                let feet = project(slot_pose(HOME, slot).pos, &camera, screen);
-                #[allow(clippy::cast_precision_loss, reason = "a slot index")]
-                let (low, high) = (
-                    left + fifth * slot as f32,
-                    left + fifth * (slot as f32 + 1.0),
-                );
+            let rects: Vec<Rect> = star_layout(size)
+                .iter()
+                .map(|(corner, container)| Rect::from_corners(*corner, *corner + *container))
+                .collect();
+            for (i, a) in rects.iter().enumerate() {
                 assert!(
-                    (low..=high).contains(&feet.x),
-                    "{size}: slot {slot} at {} is not in [{low}, {high}]",
-                    feet.x
+                    a.min.x >= 0.0 && a.min.y >= 0.0 && a.max.x <= size.x && a.max.y <= size.y,
+                    "{size}: place {i} {a:?} leaves the stage"
                 );
-                assert!(
-                    feet.y <= bottom - plates + 0.5,
-                    "{size}: slot {slot}'s feet at {} are over the plates from {}",
-                    feet.y,
-                    bottom - plates
-                );
-            }
-            if size.y > size.x {
-                let head = project([0.0, 0.0, LINE_HEIGHT], &camera, screen);
-                assert!(head.y >= centre.y - size.y / 2.0 - 0.5, "{size}: heads cut");
+                for (j, b) in rects.iter().enumerate().skip(i + 1) {
+                    assert!(
+                        a.intersect(*b).is_empty(),
+                        "{size}: places {i} and {j} overlap: {a:?} {b:?}"
+                    );
+                }
             }
         }
     }
-    // [PRES-122] issue #21: at an origin, the middle slot stands on it, the outer two two spacings to
-    // either side across its facing, and the camera stands in front of the line, on its facing.
+
+    // [PRES-122] issue #21 round 2: each model stands in its frame, its feet on the opening's bottom
+    // and its head inside its top, in front of the camera; for the home camera and a turned, pitched
+    // one, on a wide stage, a tall one, and one off the screen's middle.
     #[test]
-    fn the_line_stands_at_its_origin() {
+    fn each_model_stands_in_its_frame() {
+        let screen = Vec2::new(1280.0, 720.0);
+        let turned = {
+            let pos = Vec3::new(10.0, -4.0, 3.0);
+            let (yaw, pitch) = (1.1_f32, -0.3_f32);
+            let ahead = Vec3::new(
+                yaw.cos() * pitch.cos(),
+                yaw.sin() * pitch.cos(),
+                pitch.sin(),
+            );
+            CameraPose {
+                pos: pos.to_array(),
+                look_at: (pos + ahead * 5.0).to_array(),
+                fov_deg: FOV_DEG,
+            }
+        };
+        for camera in [home_camera(HOME), turned] {
+            for (centre, size) in [
+                (Vec2::new(640.0, 400.0), Vec2::new(1000.0, 400.0)),
+                (Vec2::new(640.0, 360.0), Vec2::new(470.0, 560.0)),
+                (Vec2::new(900.0, 330.0), Vec2::new(420.0, 520.0)),
+            ] {
+                let stage_corner = centre - size / 2.0;
+                for (slot, (corner, container)) in star_layout(size).into_iter().enumerate() {
+                    let opening = Vec2::splat(container.x);
+                    let rect = (stage_corner + corner + opening / 2.0, opening);
+                    let pose = place_pose(&camera, rect, screen, slot);
+                    let feet = Vec3::from(pose.pos);
+                    let (low, depth) = project(feet, &camera, screen);
+                    let (high, _) = project(feet + Vec3::Z * MODEL_HEIGHT, &camera, screen);
+                    let (top, bottom) = (rect.0.y - opening.y / 2.0, rect.0.y + opening.y / 2.0);
+                    assert!(depth > 0.0, "{size} slot {slot}: behind the camera");
+                    assert!(
+                        (low.y - bottom).abs() < 0.5 && (low.x - rect.0.x).abs() < 0.5,
+                        "{size} slot {slot}: feet at {low}, the opening's foot at ({}, {bottom})",
+                        rect.0.x
+                    );
+                    assert!(
+                        high.y > top && high.y < bottom,
+                        "{size} slot {slot}: head at {}, the opening from {top} to {bottom}",
+                        high.y
+                    );
+                }
+            }
+        }
+    }
+
+    // [PRES-122] With no layout yet (a headless screen), a place still gets a finite pose in front of
+    // the camera, and the home camera is finite.
+    #[test]
+    fn no_layout_keeps_a_sane_camera() {
+        let camera = home_camera(HOME);
+        assert!(
+            camera
+                .pos
+                .iter()
+                .chain(&camera.look_at)
+                .all(|v| v.is_finite())
+        );
+        for slot in 0..PARTY_SLOTS {
+            let pose = place_pose(&camera, (Vec2::ZERO, Vec2::ZERO), Vec2::ZERO, slot);
+            assert!(pose.pos.iter().all(|v| v.is_finite()) && pose.yaw.is_finite());
+            let (_, depth) = project(Vec3::from(pose.pos), &camera, DEFAULT_SCREEN);
+            assert!((NEAR - 1e-3..=FAR + 1e-3).contains(&depth), "{depth}");
+        }
+    }
+
+    // [PRES-122] issue #21: the home camera stands in front of its origin, on its facing, and looks
+    // back at it; a model faces the camera.
+    #[test]
+    fn the_home_camera_looks_at_its_origin() {
         let origin = Pose {
             pos: [10.0, -4.0, 2.0],
             yaw: 1.1,
         };
-        let near = |a: [f32; 3], b: [f32; 3]| a.iter().zip(b).all(|(a, b)| (a - b).abs() < 1e-4);
-        assert!(near(slot_pose(origin, 2).pos, origin.pos));
-        let facing = [origin.yaw.cos(), origin.yaw.sin()];
-        let right = [-facing[1], facing[0]];
-        for (slot, side) in [(0, -2.0), (4, 2.0)] {
-            let pos = slot_pose(origin, slot).pos;
-            let off = [pos[0] - origin.pos[0], pos[1] - origin.pos[1]];
-            let across = off[0] * right[0] + off[1] * right[1];
-            assert!(
-                (across - side * SLOT_SPACING).abs() < 1e-4,
-                "slot {slot}: {across}"
-            );
-            assert!((pos[2] - origin.pos[2]).abs() < 1e-4);
-        }
-        let screen = Vec2::new(1280.0, 720.0);
-        let camera = stage_camera(
-            origin,
-            Some((screen / 2.0, Vec2::new(500.0, 500.0))),
-            screen,
-            60.0,
+        let camera = home_camera(origin);
+        let facing = Vec3::new(origin.yaw.cos(), origin.yaw.sin(), 0.0);
+        let ahead = (Vec3::from(camera.pos) - Vec3::from(origin.pos)).dot(facing);
+        assert!((ahead - CAMERA_BACK).abs() < 1e-4, "in front: {ahead}");
+        let looks = Vec3::from(camera.look_at) - Vec3::from(origin.pos);
+        assert!(looks.truncate().length() < 1e-4, "at the origin: {looks}");
+        let pose = place_pose(
+            &camera,
+            (Vec2::new(640.0, 360.0), Vec2::splat(120.0)),
+            DEFAULT_SCREEN,
+            0,
         );
-        let ahead = (camera.pos[0] - origin.pos[0]) * facing[0]
-            + (camera.pos[1] - origin.pos[1]) * facing[1];
-        assert!(ahead > 0.0, "the camera is in front of the line: {ahead}");
-        // The default origin gives what the stage always had.
-        assert_eq!(slot_pose(HOME, 0).pos[1], -2.0 * SLOT_SPACING);
+        let to_camera = (Vec3::from(camera.pos) - Vec3::from(pose.pos))
+            .truncate()
+            .normalize();
+        assert!(
+            Vec2::from_angle(pose.yaw).dot(to_camera) > 0.999,
+            "faces the camera"
+        );
     }
 
     // [PRES-122] issue #21: a path's origin is a few yards in, facing back the way it came.

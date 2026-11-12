@@ -14,7 +14,7 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, PrimaryWindow, WindowResolution};
-use idle_app::hall::{PartyStage, SlotPlate};
+use idle_app::hall::{PartyStage, StarOpening, StarPlace};
 use idle_app::hub::{
     GuildNameField, HubBody, HubButton, HubGold, HubHeader, HubLevelBadge, HubLevelText, HubTab,
     HubTabs, HubWindow,
@@ -393,8 +393,8 @@ fn the_edit_icon_renames_from_the_keyboard() {
 // [PRES-061] The hub at both sizes, at both ends of the UI scale: nothing leaves the screen or its
 // parent, the window and its tabs included. With the longest name the rules allow, the edit icon is
 // still whole on the banner, after the title, and the gold clears the last tab (issue #21). The
-// party's five plates share the stage's foot: one row, equal widths that with their gaps make the
-// stage's width (issue #21).
+// party's five containers stand in a star inside the stage, none over another, each frame square
+// (issue #21, round 2).
 #[test]
 fn the_hub_fits_at_either_size_or_scale() {
     let long = "W".repeat(24);
@@ -445,16 +445,21 @@ fn the_hub_fits_at_either_size_or_scale() {
     assert!(failures.is_empty(), "\n{}", failures.join("\n"));
 }
 
-/// What is wrong with the party's plates: not five, not on one row, not of one width, not the theme's
-/// gap apart, or not spanning the stage.
-fn plate_problems(app: &mut App, scale: f32) -> Vec<String> {
+/// What is wrong with the party's star (issue #21, round 2): not five containers, one leaving the
+/// stage, two overlapping, or a frame's opening not square.
+fn plate_problems(app: &mut App, _scale: f32) -> Vec<String> {
     let world = app.world_mut();
-    let mut plates: Vec<(usize, Rect)> = world
-        .query::<(&SlotPlate, &ComputedNode, &UiGlobalTransform)>()
+    let mut places: Vec<(usize, Rect)> = world
+        .query::<(&StarPlace, &ComputedNode, &UiGlobalTransform)>()
         .iter(world)
-        .map(|(p, node, at)| (p.slot, Rect::from_center_size(at.translation, node.size())))
+        .map(|(p, node, at)| (p.0, Rect::from_center_size(at.translation, node.size())))
         .collect();
-    plates.sort_by_key(|(slot, _)| *slot);
+    places.sort_by_key(|(slot, _)| *slot);
+    let openings: Vec<(usize, Vec2)> = world
+        .query::<(&StarOpening, &ComputedNode)>()
+        .iter(world)
+        .map(|(o, node)| (o.0, node.size()))
+        .collect();
     let stage = world
         .query_filtered::<(&ComputedNode, &UiGlobalTransform), With<PartyStage>>()
         .iter(world)
@@ -463,42 +468,50 @@ fn plate_problems(app: &mut App, scale: f32) -> Vec<String> {
     let Some(stage) = stage else {
         return vec!["no stage".to_owned()];
     };
-    if plates.len() != 5 {
-        return vec![format!("{} plates", plates.len())];
+    if places.len() != 5 {
+        return vec![format!("{} containers", places.len())];
     }
     let mut problems = Vec::new();
-    let width = plates[0].1.width();
-    let gap = theme::SPACE_XS * scale;
-    for (slot, plate) in &plates {
-        if (plate.width() - width).abs() > 1.0 {
+    for (slot, place) in &places {
+        if place.width() < 10.0 {
+            problems.push(format!("container {slot} has no size: {place:?}"));
+        }
+        if place.min.x < stage.min.x - 0.5
+            || place.min.y < stage.min.y - 0.5
+            || place.max.x > stage.max.x + 0.5
+            || place.max.y > stage.max.y + 0.5
+        {
             problems.push(format!(
-                "plate {slot} is {} wide, plate 0 {width}",
-                plate.width()
-            ));
-        }
-        if (plate.min.y - plates[0].1.min.y).abs() > 0.5 {
-            problems.push(format!("plate {slot} is on another row: {plate:?}"));
-        }
-        if plate.max.y > stage.max.y + 0.5 || plate.min.x < stage.min.x - 0.5 {
-            problems.push(format!("plate {slot} {plate:?} leaves the stage {stage:?}"));
-        }
-    }
-    // Laid out on whole pixels: each gap the theme's within one.
-    for pair in plates.windows(2) {
-        let between = pair[1].1.min.x - pair[0].1.max.x;
-        if (between - gap).abs() > 1.0 {
-            problems.push(format!(
-                "plates {} and {} are {between} apart, not {gap}",
-                pair[0].0, pair[1].0
+                "container {slot} {place:?} leaves the stage {stage:?}"
             ));
         }
     }
-    let (first, last) = (plates[0].1, plates[4].1);
-    if (first.min.x - stage.min.x).abs() > 1.0 || (last.max.x - stage.max.x).abs() > 1.0 {
-        problems.push(format!(
-            "the plates from {} to {} do not span the stage {stage:?}",
-            first.min.x, last.max.x
-        ));
+    for (i, (a, first)) in places.iter().enumerate() {
+        for (b, second) in places.iter().skip(i + 1) {
+            let shared = first.intersect(*second);
+            if shared.width() > 0.5 && shared.height() > 0.5 {
+                problems.push(format!(
+                    "containers {a} and {b} overlap: {first:?} {second:?}"
+                ));
+            }
+        }
+    }
+    // D8 (a): the tank on top, the healer lower left, damage upper left, upper right and lower right.
+    let c: Vec<Vec2> = places.iter().map(|(_, r)| r.center()).collect();
+    if !(c.iter().skip(1).all(|p| p.y > c[0].y)
+        && c[1].x < c[0].x
+        && c[1].y > c[2].y
+        && c[2].x < c[0].x
+        && c[3].x > c[0].x
+        && c[4].x > c[0].x
+        && c[4].y > c[3].y)
+    {
+        problems.push(format!("the containers are not in the star's order: {c:?}"));
+    }
+    for (slot, size) in openings {
+        if (size.x - size.y).abs() > 1.0 {
+            problems.push(format!("frame {slot} is not square: {size}"));
+        }
     }
     problems
 }

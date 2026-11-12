@@ -17,7 +17,7 @@ use bevy::time::TimeUpdateStrategy;
 use idle_app::hall::stage::{HOME, PartyModels};
 use idle_app::hall::{
     DungeonText, DungeonTick, HallButton, HallPicks, PartyEdge, PartyStage, SelectedHero,
-    SlotPlate, TalentDot,
+    SlotPlate, StarPlace, TalentDot,
 };
 use idle_app::hub::{GuildNameField, HubButton, HubTab};
 use idle_app::render::{ActiveRenderer, Rendered};
@@ -811,6 +811,18 @@ fn stage_calls(log: &RenderLog, since: usize) -> (Vec<idle_render::CharacterVisu
     (spawned, despawned)
 }
 
+/// The star's containers' centres on screen, by place.
+fn star_centres(app: &mut App) -> Vec<Vec2> {
+    let world = app.world_mut();
+    let mut places: Vec<(usize, Vec2)> = world
+        .query::<(&StarPlace, &UiGlobalTransform)>()
+        .iter(world)
+        .map(|(p, at)| (p.0, at.translation))
+        .collect();
+    places.sort_by_key(|(slot, _)| *slot);
+    places.into_iter().map(|(_, c)| c).collect()
+}
+
 fn standing(app: &App) -> usize {
     app.world().resource::<PartyModels>().count()
 }
@@ -835,8 +847,35 @@ fn the_party_stands_on_the_stage() {
         0,
         "the party starts empty (issue #21 round 2)"
     );
+    // The camera is set on an empty party too, looking at the picked dungeon's entrance.
+    let models = app.world().resource::<PartyModels>();
+    let camera = models.camera();
+    assert_eq!(
+        camera,
+        Some(idle_app::hall::stage::home_camera(models.origin()))
+    );
+    assert!(
+        log.calls_since(0)
+            .iter()
+            .any(|c| matches!(c, RenderCall::SetCamera { pose, .. } if Some(*pose) == camera)),
+        "the stage's camera was set"
+    );
+    // Five containers, one per place (their star is checked laid out, in the hub's fit test).
+    assert_eq!(star_centres(&mut app).len(), 5);
     // A tank, a healer and a damage dealer: places 0, 1 and 2.
     join_all(&mut app);
+    let filled: Vec<bool> = app
+        .world()
+        .resource::<PartyModels>()
+        .slots
+        .iter()
+        .map(Option::is_some)
+        .collect();
+    assert_eq!(
+        filled,
+        [true, true, true, false, false],
+        "a model only in a filled place"
+    );
     let looks: Vec<_> = roster
         .iter()
         .map(|h| idle_app::scene::character_visual(&h.look))
