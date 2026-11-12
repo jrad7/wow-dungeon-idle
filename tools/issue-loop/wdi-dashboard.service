@@ -1,0 +1,33 @@
+# The issue-loop dashboard (docs/ISSUE-WORKFLOW.md §6.1) as a system service running as jared,
+# serving http://127.0.0.1:8770/ (WDI_DASH_PORT to change it). Runs the main checkout's copy;
+# restart it after a merge that changes dashboard.py.
+#
+#   sudo systemctl enable --now /home/jared/wow-dungeon-idle/repo/tools/issue-loop/wdi-dashboard.service
+#   journalctl -u wdi-dashboard -f           # follow it (every control action is logged)
+#   sudo systemctl stop wdi-dashboard        # a `just web` it started keeps running
+#
+# Shares ~/.config/wdi-issue-loop.env with the poller (WDI_STATE_DIR, WDI_MIN_FREE_GB, ...).
+
+[Unit]
+Description=wow-dungeon-idle issue-loop dashboard (local web page)
+Documentation=file:///home/jared/wow-dungeon-idle/repo/docs/ISSUE-WORKFLOW.md
+After=network.target
+
+[Service]
+Type=simple
+User=jared
+Group=jared
+WorkingDirectory=/home/jared/wow-dungeon-idle/repo
+Environment=HOME=/home/jared
+Environment=PATH=/home/jared/.local/bin:/home/jared/.cargo/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/home/jared/.config/wdi-issue-loop.env
+ExecStart=/usr/bin/python3 /home/jared/wow-dungeon-idle/repo/tools/issue-loop/dashboard.py
+Restart=on-failure
+RestartSec=10
+Nice=10
+# Stop only the dashboard: a `just web` it started runs in its own session and must outlive it.
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target

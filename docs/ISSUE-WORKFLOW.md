@@ -187,6 +187,61 @@ notified, log the poller's `gh` in as a second (machine) account with write
 access, by `GH_TOKEN` in its environment; owner commands still come only from
 `WDI_OWNER`.
 
+### 6.1 The dashboard
+
+`tools/issue-loop/dashboard.py` is a local web page over the poller: open
+`http://127.0.0.1:8770/` (`WDI_DASH_PORT` or `just issues-ui <port>` to move it).
+Stdlib Python and one plain HTML/CSS/JS page, no build step, nothing loaded from
+the internet. It shows:
+
+- **Overview:** the `wdi-issue-loop` service (state, uptime, restarts), what the
+  poller is doing now (from `~/.local/state/wdi-issue-loop/status.json`, which the
+  poller writes; a warning when it is stale), the current Claude run with its last
+  lines live, the countdown to the next poll, the last run's result (exit code,
+  turns, cost), C: free space against `WDI_MIN_FREE_GB`, how far `main` is ahead of
+  `origin`, and the `just web` card.
+- **Issues:** open issues with their `claude:*` label and plan status, task
+  progress by round, the plan's branch, its runs, and the raw plan file. Finished
+  plans of closed issues can be shown too. Read-only: links open GitHub.
+- **Runs:** every run log, filterable, readable or raw, followed live.
+- **Sessions:** every `claude` process on the machine, grouped (the poller's run,
+  headless, interactive, daemon, background, helper).
+- **Service log:** the poller's journal, followed live.
+- **Web build:** `just web` state and its build/serve log.
+
+Start it by hand with `just issues-ui`, or at boot with its own unit:
+
+```bash
+sudo systemctl enable --now ~/wow-dungeon-idle/repo/tools/issue-loop/wdi-dashboard.service
+journalctl -u wdi-dashboard -f   # every control action is logged here
+```
+
+Controls, each asking first when it ends something:
+
+- **Start / Stop / Restart** the poller service (`sudo -n systemctl`, so it needs
+  the NOPASSWD sudoers rule). Stop and restart also end a Claude run in progress.
+- **Poll now** sends the poller `SIGUSR1`, which ends its sleep early. It refuses a
+  poller too old to handle the signal (restart that one once).
+- **Stop this run** ends the poller's current Claude run and every process under
+  it. The poller sees the failed exit, posts its usual "the run exited with code N"
+  comment on the issue, and moves on.
+- **Start / Stop / Restart `just web`** (the browser build and its server on
+  127.0.0.1:8765). It runs detached, with its pid and logs in
+  `~/.local/state/wdi-issue-loop/web/`, so it outlives a dashboard restart (the
+  unit uses `KillMode=process`); a `just web` started from a terminal is found and
+  can be stopped too. Start refuses when C: has less than `WDI_MIN_FREE_GB` free,
+  builds with `CARGO_BUILD_JOBS=4`, and the page warns when a poller run is going
+  at the same time (two builds at once can exhaust memory).
+
+Security: the poller runs Claude with `bypassPermissions`, so the dashboard is
+treated as a target for any web page open in your browser. It binds 127.0.0.1
+only; every request needs a `Host` of `127.0.0.1:<port>` or `localhost:<port>`
+(against DNS rebinding); every POST also needs the header `X-WDI-Dashboard: 1`, a
+same-host `Origin` when one is sent, and a JSON body type, which a cross-site page
+cannot send without a CORS preflight that is never granted. Commands run from fixed
+argument lists. It cannot post comments: an approval must stay a comment you wrote
+on GitHub (§4), so `/approve`, `/push` and the rest are typed on the issue.
+
 ## 7. Running it from Claude Code
 
 - `/triage-issue` plans the oldest eligible open issue; `/triage-issue 12` plans

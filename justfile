@@ -263,6 +263,10 @@ _dump-pinned dump:
 issues *args:
     @python3 tools/issue-loop/issue_loop.py {{args}}
 
+# The poller's local dashboard (docs/ISSUE-WORKFLOW.md §6.1) on http://127.0.0.1:<port>/.
+issues-ui port="8770":
+    @python3 tools/issue-loop/dashboard.py --port {{port}}
+
 # Headless runs to eyeball sim behavior (docs/DEVELOPMENT.md §2).
 sim-smoke:
     cargo run -q -p idle-headless -- run --seed 1 --quiet
