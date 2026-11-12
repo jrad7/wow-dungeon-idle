@@ -1008,3 +1008,80 @@ fn a_player_rule_with_an_impossible_ally_count_is_a_problem() {
             .is_empty()
     );
 }
+
+// [CONTENT-022] A dungeon's `hall_view` (issue #21 round 2) is display-only: none or a good one
+// loads, and a bad field of view, building path or camera is refused.
+#[test]
+fn a_hall_view_loads_and_a_bad_one_is_refused() {
+    let mut files = read_pack("valid");
+    let none = match load_files(&files) {
+        Ok(db) => db,
+        Err(errors) => panic!("{}", lines(&errors).join("\n")),
+    };
+    let rfc = none
+        .table::<idle_content::id::kind::Dungeon>()
+        .iter()
+        .next();
+    assert_eq!(rfc.unwrap().1.hall_view, None);
+
+    let good = serde_json::json!({
+        "map_id": 1,
+        "wmo": "world/wmo/kalimdor/orgrimmar/orgrimmar.wmo",
+        "camera": {
+            "pos_milli": [1_811_000, -4_410_000, -12_000],
+            "look_at_milli": [1_814_000, -4_420_000, -14_000],
+            "fov_deg": 55
+        }
+    });
+    with_edit(&mut files, "dungeons/rfc/dungeon.json", |v| {
+        v["items"][0]["hall_view"] = good.clone();
+    });
+    let db = match load_files(&files) {
+        Ok(db) => db,
+        Err(errors) => panic!("{}", lines(&errors).join("\n")),
+    };
+    let view = db
+        .table::<idle_content::id::kind::Dungeon>()
+        .iter()
+        .next()
+        .unwrap()
+        .1
+        .hall_view
+        .clone()
+        .expect("the view loads");
+    assert_eq!(view.map_id, 1);
+    assert_eq!(view.camera.fov_deg, 55);
+    assert_eq!(view.camera.pos_milli, [1_811_000, -4_410_000, -12_000]);
+
+    with_edit(&mut files, "dungeons/rfc/dungeon.json", |v| {
+        let view = &mut v["items"][0]["hall_view"];
+        view["wmo"] = serde_json::json!("orgrimmar.m2");
+        view["camera"]["fov_deg"] = serde_json::json!(120);
+        view["camera"]["look_at_milli"] = serde_json::json!([1_811_500, -4_410_000, -12_000]);
+        view["camera"]["pos_milli"] = serde_json::json!([1_811_000, -4_410_000, 20_000_000]);
+    });
+    let errs = errors_of(load_files(&files));
+    for want in [
+        "dungeon:rfc: hall_view.wmo: `orgrimmar.m2` is not a client building path ending in `.wmo`",
+        "dungeon:rfc: hall_view.camera.fov_deg: 120 is outside 20..=90 degrees",
+        "dungeon:rfc: hall_view.camera.pos_milli: [1811000, -4410000, 20000000] is off the map",
+    ] {
+        assert!(errs.iter().any(|e| e.contains(want)), "{want}\n{errs:?}");
+    }
+    assert_eq!(errs.len(), 3, "{errs:?}");
+
+    // An eye half a yard from what it looks at is refused.
+    with_edit(&mut files, "dungeons/rfc/dungeon.json", |v| {
+        v["items"][0]["hall_view"] = good.clone();
+        v["items"][0]["hall_view"]["camera"]["look_at_milli"] =
+            serde_json::json!([1_811_300, -4_410_400, -12_000]);
+    });
+    let errs = errors_of(load_files(&files));
+    assert_eq!(errs.len(), 1, "{errs:?}");
+    assert!(
+        errs[0].contains(
+            "dungeon:rfc: hall_view.camera: `pos_milli` and `look_at_milli` are less than a yard apart"
+        ),
+        "{errs:?}"
+    );
+}

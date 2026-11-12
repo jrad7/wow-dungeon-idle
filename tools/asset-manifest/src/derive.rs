@@ -29,10 +29,11 @@ use anyhow::{Context, Result, bail};
 use benilla_formats::{
     BlpMipChain, Chain, CharCreateCatalog, CharSections, ChrRaces, CreatureCatalog,
     GroundEffectCatalog, ItemDisplay, ItemDisplayCatalog, NpcAppearance, SpellVisualCatalog,
-    WdtReader, WowVersion, adt_to_tile_mesh, blp_bytes_to_mip_chain, equip_region_candidates,
-    load_chr_races, load_creature_catalog, load_ground_effect_catalog, load_item_display_catalog,
-    load_map_catalog, load_spell_visual_catalog, m2_file_name, parse_m2_particle_emitters,
-    parse_m2_render_submeshes, parse_m2_ribbon_emitters, parse_wmo_root, wmo_group_submeshes,
+    WdtFile, WdtReader, WowVersion, adt_to_tile_mesh, blp_bytes_to_mip_chain,
+    equip_region_candidates, load_chr_races, load_creature_catalog, load_ground_effect_catalog,
+    load_item_display_catalog, load_map_catalog, load_spell_visual_catalog, m2_file_name,
+    parse_m2_particle_emitters, parse_m2_render_submeshes, parse_m2_ribbon_emitters,
+    parse_wmo_root, wmo_group_submeshes, world_to_tile,
 };
 use idle_content::ContentDb;
 use idle_content::guild::AppearanceRanges;
@@ -213,6 +214,9 @@ impl Family {
 pub struct Wanted {
     /// Each dungeon's map and main WMO.
     pub interiors: BTreeSet<(u32, String)>,
+    /// Each dungeon's Guild Hall view: its map, its building, and the ADT tile `[x, y]` under its
+    /// camera (issue #21 round 2).
+    pub views: BTreeSet<(u32, String, [u32; 2])>,
     pub creature_displays: BTreeSet<u32>,
     /// Item displays creatures hold.
     pub held: BTreeSet<u32>,
@@ -268,6 +272,13 @@ impl Wanted {
             wanted
                 .interiors
                 .insert((dungeon.interior.map_id, dungeon.interior.wmo.clone()));
+            if let Some(view) = &dungeon.hall_view {
+                wanted.views.insert((
+                    view.map_id,
+                    view.wmo.clone(),
+                    view_tile(view.camera.pos_milli),
+                ));
+            }
         }
         for (_, creature) in db.table::<kind::Creature>().iter() {
             let display = &creature.display;
@@ -303,6 +314,18 @@ impl Wanted {
         collect_icons(pack, &mut wanted.icons, &mut wanted.art)?;
         Ok(wanted)
     }
+}
+
+/// How many tiles around a hall view's camera the list takes on each axis: the engine's stream
+/// window is about 1.5 tiles at the default far clip (`benilla-world` `terrain_stream/window.rs`).
+pub const VIEW_TILES: u32 = 2;
+
+/// The ADT tile `[x, y]` (the file name's order) under a camera at `pos_milli`, WoW world
+/// coordinates in milli-yards, by the fork's own `world_to_tile`.
+pub fn view_tile(pos_milli: [i32; 3]) -> [u32; 2] {
+    let yards = |c: i32| c as f32 / 1000.0;
+    let (x, y) = world_to_tile(yards(pos_milli[0]), yards(pos_milli[1]));
+    [x, y]
 }
 
 /// Every string under an `icon` key in the pack's JSON, recursively, and the display art
@@ -574,10 +597,10 @@ impl Walk<'_> {
         Ok(())
     }
 
-    /// A dungeon's map: its WDT and WDL, then its one WMO, or on a tiled map every tile with an ADT.
-    fn interior(&mut self, tables: &Tables, dir: &str, wmo: &str) -> Result<()> {
+    /// A map's WDT and WDL, the WDT parsed; an error when the client has no WDT (noted against `by`).
+    fn map(&mut self, dir: &str, by: &str) -> Result<(String, WdtFile)> {
         let wdt_name = format!("World\\Maps\\{dir}\\{dir}.wdt");
-        if !self.require(&wdt_name, wmo) {
+        if !self.require(&wdt_name, by) {
             bail!("{wdt_name}: not in the client");
         }
         self.add(&format!("World\\Maps\\{dir}\\{dir}.wdl"));
@@ -587,47 +610,85 @@ impl Walk<'_> {
         )
         .read()
         .map_err(|e| anyhow::anyhow!("parsing {wdt_name}: {e}"))?;
+        Ok((wdt_name, wdt))
+    }
+
+    /// A dungeon's map: its WDT and WDL, then its one WMO, or on a tiled map every tile with an ADT.
+    fn interior(&mut self, tables: &Tables, dir: &str, wmo: &str) -> Result<()> {
+        let (wdt_name, wdt) = self.map(dir, wmo)?;
         if let Some(global) = wdt.global_wmo() {
             return self.wmo(&global.model, global.doodad_set, &wdt_name);
         }
         let mut wmos_seen = BTreeSet::new();
         for ty in 0..64 {
             for tx in 0..64 {
-                if !wdt.get_tile(tx, ty).is_some_and(|t| t.has_adt) {
-                    continue;
-                }
-                let adt = format!("World\\Maps\\{dir}\\{dir}_{tx}_{ty}.adt");
-                if !self.require(&adt, &wdt_name) {
-                    continue;
-                }
-                let tile =
-                    adt_to_tile_mesh(&self.chain.read(&adt)?).with_context(|| adt.clone())?;
-                let mut effects = BTreeSet::new();
-                for chunk in &tile.chunks {
-                    for texture in &chunk.layer_textures {
-                        self.terrain_texture(texture, &adt);
-                    }
-                    effects.extend(chunk.layer_effect_ids.iter().copied().filter(|e| *e != 0));
-                }
-                for effect in effects {
-                    let models: Vec<String> = tables
-                        .ground
-                        .effect(effect)
-                        .map(|e| e.models().into_iter().map(str::to_owned).collect())
-                        .unwrap_or_default();
-                    for model in models {
-                        self.model(&model, &adt);
-                    }
-                }
-                for w in &tile.wmos {
-                    if wmos_seen.insert(w.unique_id) {
-                        self.wmo(&w.model, w.doodad_set, &adt)?;
-                    }
-                }
-                for d in &tile.doodads {
-                    self.model(&d.model, &adt);
+                if wdt.get_tile(tx, ty).is_some_and(|t| t.has_adt) {
+                    self.tile(tables, dir, &wdt_name, [tx, ty], &mut wmos_seen)?;
                 }
             }
+        }
+        Ok(())
+    }
+
+    /// A hall view's map: its WDT and WDL, then every tile with an ADT within [`VIEW_TILES`] of
+    /// the camera's `tile`, or a WMO-only map's one WMO (issue #21 round 2, `[PRES-091]`).
+    fn view(&mut self, tables: &Tables, dir: &str, wmo: &str, tile: [u32; 2]) -> Result<()> {
+        let (wdt_name, wdt) = self.map(dir, wmo)?;
+        if let Some(global) = wdt.global_wmo() {
+            return self.wmo(&global.model, global.doodad_set, &wdt_name);
+        }
+        let near = |c: u32| c.saturating_sub(VIEW_TILES)..=(c + VIEW_TILES).min(63);
+        let mut wmos_seen = BTreeSet::new();
+        for ty in near(tile[1]) {
+            for tx in near(tile[0]) {
+                let (tx, ty) = (tx as usize, ty as usize);
+                if wdt.get_tile(tx, ty).is_some_and(|t| t.has_adt) {
+                    self.tile(tables, dir, &wdt_name, [tx, ty], &mut wmos_seen)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// One ADT tile of a tiled map and what it needs: its terrain textures, ground clutter, WMOs
+    /// (each placement once, by `unique_id` in `wmos_seen`) and doodads.
+    fn tile(
+        &mut self,
+        tables: &Tables,
+        dir: &str,
+        wdt_name: &str,
+        [tx, ty]: [usize; 2],
+        wmos_seen: &mut BTreeSet<u32>,
+    ) -> Result<()> {
+        let adt = format!("World\\Maps\\{dir}\\{dir}_{tx}_{ty}.adt");
+        if !self.require(&adt, wdt_name) {
+            return Ok(());
+        }
+        let tile = adt_to_tile_mesh(&self.chain.read(&adt)?).with_context(|| adt.clone())?;
+        let mut effects = BTreeSet::new();
+        for chunk in &tile.chunks {
+            for texture in &chunk.layer_textures {
+                self.terrain_texture(texture, &adt);
+            }
+            effects.extend(chunk.layer_effect_ids.iter().copied().filter(|e| *e != 0));
+        }
+        for effect in effects {
+            let models: Vec<String> = tables
+                .ground
+                .effect(effect)
+                .map(|e| e.models().into_iter().map(str::to_owned).collect())
+                .unwrap_or_default();
+            for model in models {
+                self.model(&model, &adt);
+            }
+        }
+        for w in &tile.wmos {
+            if wmos_seen.insert(w.unique_id) {
+                self.wmo(&w.model, w.doodad_set, &adt)?;
+            }
+        }
+        for d in &tile.doodads {
+            self.model(&d.model, &adt);
         }
         Ok(())
     }
@@ -970,6 +1031,13 @@ pub fn derive(chain: &mut Chain, wanted: &Wanted) -> Result<Derived> {
             .to_owned();
         walk.interior(&tables, &dir, wmo)?;
     }
+    for (map_id, wmo, tile) in &wanted.views {
+        let dir = maps
+            .directory(*map_id)
+            .with_context(|| format!("map {map_id}: not in Map.dbc"))?
+            .to_owned();
+        walk.view(&tables, &dir, wmo, *tile)?;
+    }
 
     walk.family = Family::Creature;
     for display in &wanted.creature_displays {
@@ -1136,6 +1204,73 @@ mod tests {
             icons.into_iter().collect::<Vec<_>>(),
             ["INV_Axe_09", "Spell_Holy_Renew"]
         );
+    }
+
+    // [PRES-091] A hall view's tile (issue #21 round 2) is the fork's `world_to_tile`: tile 32 at
+    // the map's centre, lower toward positive world coordinates, higher toward negative, and the
+    // file name's x comes from world y.
+    #[test]
+    fn a_view_tile_follows_the_forks_tile_maths() {
+        assert_eq!(view_tile([0, 0, 0]), [32, 32]);
+        // 1000 yards north (world +x) is tile y 30; 1000 yards west (world +y) is tile x 30.
+        assert_eq!(view_tile([1_000_000, 0, 0]), [32, 30]);
+        assert_eq!(view_tile([0, 1_000_000, 5_000]), [30, 32]);
+        assert_eq!(view_tile([-1_000_000, -1_000_000, 0]), [33, 33]);
+    }
+
+    // [PRES-091] A dungeon's `hall_view` reaches `Wanted.views` with its map, building and the
+    // tile under its camera; a dungeon with none adds nothing.
+    #[test]
+    fn a_hall_view_reaches_the_wanted_views() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../crates/idle-content/tests/packs/valid");
+        let mut files = BTreeMap::new();
+        read_tree(&root, &root, &mut files);
+        let db = idle_content::load_bytes(&listed(&files)).expect("the valid pack loads");
+        let wanted = Wanted::from_content(&db, &root.join("dungeons")).unwrap();
+        assert!(wanted.views.is_empty(), "{:?}", wanted.views);
+
+        let name = "dungeons/rfc/dungeon.json";
+        let mut value: serde_json::Value = serde_json::from_slice(&files[name]).unwrap();
+        value["items"][0]["hall_view"] = serde_json::json!({
+            "map_id": 1,
+            "wmo": "world/wmo/kalimdor/orgrimmar/orgrimmar.wmo",
+            "camera": {
+                "pos_milli": [-1_000_000, 1_000_000, 0],
+                "look_at_milli": [-1_010_000, 1_000_000, 0],
+                "fov_deg": 55
+            }
+        });
+        files.insert(name.to_owned(), serde_json::to_vec(&value).unwrap());
+        let db = idle_content::load_bytes(&listed(&files)).expect("the view is valid");
+        let wanted = Wanted::from_content(&db, &root.join("dungeons")).unwrap();
+        assert_eq!(
+            wanted.views.into_iter().collect::<Vec<_>>(),
+            [(
+                1,
+                "world/wmo/kalimdor/orgrimmar/orgrimmar.wmo".to_owned(),
+                [30, 33]
+            )]
+        );
+    }
+
+    fn read_tree(root: &Path, dir: &Path, out: &mut BTreeMap<String, Vec<u8>>) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                read_tree(root, &path, out);
+            } else {
+                let rel = path.strip_prefix(root).unwrap().to_string_lossy();
+                out.insert(rel.replace('\\', "/"), std::fs::read(&path).unwrap());
+            }
+        }
+    }
+
+    fn listed(files: &BTreeMap<String, Vec<u8>>) -> Vec<(&str, &[u8])> {
+        files
+            .iter()
+            .map(|(p, b)| (p.as_str(), b.as_slice()))
+            .collect()
     }
 
     // [PRES-091] A spec's `art` (issue #21), inline in its class file's `specs` array, reaches the

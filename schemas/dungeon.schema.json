@@ -96,6 +96,17 @@
             "$ref": "#/$defs/Faction"
           }
         },
+        "hall_view": {
+          "description": "The Guild Hall's view of the dungeon's portal from outside (presentation only; issue #21).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HallView"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "id": {
           "$ref": "#/$defs/DungeonId"
         },
@@ -321,6 +332,31 @@
         "horde"
       ]
     },
+    "HallView": {
+      "description": "Where the Guild Hall looks at a dungeon from: its instance portal seen from outside, on the map\nthat holds the entrance (issue #21 round 2, spec 10 `[PRES-122]`). Presentation only, opaque to\nthe sim like `art`; recorded with the route tool's view mode.",
+      "type": "object",
+      "properties": {
+        "camera": {
+          "$ref": "#/$defs/ViewCamera"
+        },
+        "map_id": {
+          "description": "The map the entrance is on (a continent for the v1 dungeons), a `Map.dbc` id.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "wmo": {
+          "description": "The building nearest the view among those the map's tiles place, as `Interior.wmo`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "map_id",
+        "wmo",
+        "camera"
+      ]
+    },
     "Interior": {
       "description": "The WMO interior a dungeon is played in (presentation; spec 10).",
       "type": "object",
@@ -519,6 +555,44 @@
     },
     "True": {
       "const": true
+    },
+    "ViewCamera": {
+      "description": "A camera in WoW world coordinates, as `path.json`'s cameras, held in thousandths of a yard\nbecause content has no floats (`[ARCH-060]`).",
+      "type": "object",
+      "properties": {
+        "fov_deg": {
+          "description": "The vertical field of view, whole degrees, 20..=90.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "look_at_milli": {
+          "description": "The point looked at, `[x, y, z]` in milli-yards.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "pos_milli": {
+          "description": "The eye, `[x, y, z]` in milli-yards.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "pos_milli",
+        "look_at_milli",
+        "fov_deg"
+      ]
     }
   }
 }

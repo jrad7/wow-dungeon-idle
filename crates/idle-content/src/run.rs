@@ -24,6 +24,32 @@ pub struct Interior {
     pub map_id: u32,
 }
 
+/// Where the Guild Hall looks at a dungeon from: its instance portal seen from outside, on the map
+/// that holds the entrance (issue #21 round 2, spec 10 `[PRES-122]`). Presentation only, opaque to
+/// the sim like `art`; recorded with the route tool's view mode.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct HallView {
+    /// The map the entrance is on (a continent for the v1 dungeons), a `Map.dbc` id.
+    pub map_id: u32,
+    /// The building nearest the view among those the map's tiles place, as `Interior.wmo`.
+    pub wmo: String,
+    pub camera: ViewCamera,
+}
+
+/// A camera in WoW world coordinates, as `path.json`'s cameras, held in thousandths of a yard
+/// because content has no floats (`[ARCH-060]`).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct ViewCamera {
+    /// The eye, `[x, y, z]` in milli-yards.
+    pub pos_milli: [i32; 3],
+    /// The point looked at, `[x, y, z]` in milli-yards.
+    pub look_at_milli: [i32; 3],
+    /// The vertical field of view, whole degrees, 20..=90.
+    pub fov_deg: u32,
+}
+
 /// A weighted pack for random encounters in the listed zones.
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -176,6 +202,9 @@ pub struct DungeonDef {
     /// only, opaque to the sim; issue #19, the Dungeons window).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub art: Option<String>,
+    /// The Guild Hall's view of the dungeon's portal from outside (presentation only; issue #21).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hall_view: Option<HallView>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

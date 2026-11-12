@@ -49,5 +49,7 @@ pub use key::*;
 pub use load::{MANIFEST, PackSource, SIM_VERSION, load_bytes, load_dir, load_dirs, load_layers};
 pub use policy::PolicyDef;
 pub use progression::{ItemDef, LootTableDef, TalentDef};
-pub use run::{BoonDef, CreatureDef, DungeonDef, EventDef, ModifierDef, PackDef};
+pub use run::{
+    BoonDef, CreatureDef, DungeonDef, EventDef, HallView, ModifierDef, PackDef, ViewCamera,
+};
 pub use tuning::TuningDef;

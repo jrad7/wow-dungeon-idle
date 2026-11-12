@@ -991,6 +991,33 @@ const CASES: &[Case] = &[
         want: &["dungeon:rfc: segments: needs at least one segment"],
     },
     Case {
+        name: "hall view with a bad building, field of view and camera",
+        edit: |f| {
+            set(
+                f,
+                DUNGEON,
+                0,
+                &["hall_view"],
+                json!({
+                    "map_id": 1,
+                    "wmo": "orgrimmar.m2",
+                    "camera": {
+                        "pos_milli": [0, 0, 20_000_000],
+                        "look_at_milli": [0, 0, 20_000_500],
+                        "fov_deg": 120
+                    }
+                }),
+            )
+        },
+        want: &[
+            "dungeon:rfc: hall_view.wmo: `orgrimmar.m2` is not a client building path ending in `.wmo`",
+            "dungeon:rfc: hall_view.camera.fov_deg: 120 is outside 20..=90 degrees",
+            "dungeon:rfc: hall_view.camera.pos_milli: [0, 0, 20000000] is off the map",
+            "dungeon:rfc: hall_view.camera.look_at_milli: [0, 0, 20000500] is off the map",
+            "dungeon:rfc: hall_view.camera: `pos_milli` and `look_at_milli` are less than a yard apart",
+        ],
+    },
+    Case {
         name: "inverted level range",
         edit: |f| set(f, DUNGEON, 0, &["level_range"], json!([3, 1])),
         want: &["dungeon:rfc: level_range: the low end exceeds the high end"],

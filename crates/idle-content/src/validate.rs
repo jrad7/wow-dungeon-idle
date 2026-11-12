@@ -1113,6 +1113,53 @@ impl V<'_> {
         }
     }
 
+    /// [CONTENT-022] A dungeon's Guild Hall view: a building path ending in `.wmo`, a field of
+    /// view of 20..=90 degrees, and a camera on the map (within 32 tiles of its centre) whose eye
+    /// is at least a yard from the point it looks at.
+    fn hall_view(&mut self, id: &str, view: &crate::run::HallView) {
+        if view.wmo.is_empty() || !view.wmo.to_ascii_lowercase().ends_with(".wmo") {
+            self.err(
+                id,
+                f("hall_view.wmo"),
+                format!(
+                    "`{}` is not a client building path ending in `.wmo`",
+                    view.wmo
+                ),
+            );
+        }
+        let camera = &view.camera;
+        if !(20..=90).contains(&camera.fov_deg) {
+            self.err(
+                id,
+                f("hall_view.camera.fov_deg"),
+                format!("{} is outside 20..=90 degrees", camera.fov_deg),
+            );
+        }
+        // 32 tiles of 1600/3 yards from the map's centre, in milli-yards.
+        const MAP_EDGE_MILLI: i64 = 32 * 1_600_000 / 3;
+        for (field, point) in [
+            ("hall_view.camera.pos_milli", camera.pos_milli),
+            ("hall_view.camera.look_at_milli", camera.look_at_milli),
+        ] {
+            if point.iter().any(|c| i64::from(*c).abs() > MAP_EDGE_MILLI) {
+                self.err(id, f(field), format!("{point:?} is off the map"));
+            }
+        }
+        let apart: i64 = (0..3)
+            .map(|i| {
+                let d = i64::from(camera.pos_milli[i]) - i64::from(camera.look_at_milli[i]);
+                d * d
+            })
+            .sum();
+        if apart < 1_000 * 1_000 {
+            self.err(
+                id,
+                f("hall_view.camera"),
+                "`pos_milli` and `look_at_milli` are less than a yard apart",
+            );
+        }
+    }
+
     fn modifiers(&mut self) {
         let t = self.t;
         for (k, m) in t.modifiers.iter() {
@@ -1138,6 +1185,9 @@ impl V<'_> {
             }
             if let Some(art) = &dg.art {
                 self.client_texture(id, "art", art);
+            }
+            if let Some(view) = &dg.hall_view {
+                self.hall_view(id, view);
             }
             // Hero generation clamps levels into this range (spec 07 §3.4
             // step 4); an inverted range has no level in it.
