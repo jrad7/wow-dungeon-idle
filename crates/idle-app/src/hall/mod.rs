@@ -39,9 +39,9 @@ use crate::ui::{
     selectable_row_frame, slot_frame, theme, window,
 };
 use model::{
-    Difficulty, PARTY_SLOTS, Picks, Plate, Tone, clear_line, difficulty, dungeon_art, level_range,
-    lock_line, modifier_tip, party_level, plate, race_portrait, spec_icon, start_problem,
-    trait_lines,
+    Difficulty, PARTY_SLOTS, Picks, Plate, Tone, blocked_line, clear_line, difficulty, dungeon_art,
+    level_range, lock_line, modifier_tip, party_level, plate, race_portrait, spec_icon,
+    start_problem, trait_lines,
 };
 
 /// What a button in the hall does.
@@ -119,6 +119,14 @@ pub struct DungeonTick(pub String);
 /// itself (the row is).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PartyEdge(pub HeroId);
+
+/// A roster row's hover as built, without the line [`sync_picks`] adds while the hero's role is full
+/// (issue #21 round 2, D9 (a)).
+#[derive(Component, Clone, Debug, PartialEq)]
+pub struct RosterTip {
+    pub hero: HeroId,
+    pub base: Vec<TipLine>,
+}
 
 /// The gold dot on a roster row's spec icon: a talent waits to be picked (issue #21, D5 (b)).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -198,6 +206,7 @@ fn close_hall(mut focus: ResMut<InputFocus>) {
 fn read_hall(
     mut commands: Commands,
     fonts: Res<UiFonts>,
+    content: Res<Content>,
     mut events: MessageReader<UiEvent>,
     buttons: Query<&HallButton, Without<Disabled>>,
     mut session: ResMut<Session>,
@@ -217,14 +226,16 @@ fn read_hall(
                 match pressed {
                     HallButton::Dungeon(id) => picks.0.dungeon = Some(id.clone()),
                     HallButton::Modifier(id) => picks.0.modifier.clone_from(id),
-                    // In or out (a full party takes no one more), and selected either way.
+                    // In or out (a full role takes no one more, D9 (a)), and selected either way.
                     HallButton::Hero(hero) => {
-                        picks.0.toggle(*hero);
+                        if let Some(view) = session.view().roster.iter().find(|h| h.id == *hero) {
+                            picks.0.toggle(&content.0, view);
+                        }
                         selected.0 = Some(*hero);
                     }
                     HallButton::Slot(slot) => {
-                        if let Some(hero) = picks.0.party.get(*slot).copied() {
-                            picks.0.toggle(hero);
+                        if let Some(hero) = picks.0.party.get(*slot).copied().flatten() {
+                            picks.0.take_out(hero);
                         }
                     }
                     HallButton::Dismiss(hero) => {
@@ -331,7 +342,7 @@ fn build_hall(
     state.stale = false;
     state.synced = false;
     state.built_from = Some(builds);
-    picks.0.settle(&snapshot);
+    picks.0.settle(&content.0, &snapshot);
     let kept = focus.0.and_then(|at| buttons.get(at).ok().cloned());
     // A rebuild leaves the focus on something on screen not the hall's (the hub's header) alone.
     let elsewhere = rebuilt && kept.is_none() && focus.0.is_some_and(|at| nodes.contains(at));
@@ -412,7 +423,10 @@ fn sync_picks(
         ),
         Without<SlotPlate>,
     >,
-    mut plates: Query<(&SlotPlate, &mut Tooltip)>,
+    mut tips: Query<
+        (Option<&SlotPlate>, Option<&RosterTip>, &mut Tooltip),
+        Or<(With<SlotPlate>, With<RosterTip>)>,
+    >,
     mut portraits: Query<(&mut Portrait, &mut ImageNode, &mut Visibility)>,
     mut texts: Query<(
         &mut Text,
@@ -481,7 +495,26 @@ fn sync_picks(
         }
     }
 
-    for (parts, mut tip) in &mut plates {
+    for (parts, row, mut tip) in &mut tips {
+        // A roster row's hover says when the hero's role is full (D9 (a)).
+        if let Some(row) = row {
+            let blocked = snapshot
+                .roster
+                .iter()
+                .find(|h| h.id == row.hero)
+                .and_then(|hero| picks.blocked(db, hero));
+            let mut want = row.base.clone();
+            if let Some(role) = blocked {
+                want.push(TipLine::new(blocked_line(role), TipTone::Bad));
+            }
+            if tip.0 != want {
+                tip.0 = want;
+            }
+            continue;
+        }
+        let Some(parts) = parts else {
+            continue;
+        };
         let shown = plate(db, snapshot, picks, parts.slot);
         if let Ok((mut picture, mut node, mut visible)) = portraits.get_mut(parts.art) {
             match &shown.art {
@@ -757,6 +790,10 @@ fn roster_row(
             ChildOf(list),
             selectable_row_frame(theme::ROSTER_ROW),
             meaning.clone(),
+            RosterTip {
+                hero: hero.id,
+                base: tip.clone(),
+            },
             Tooltip(tip),
         ))
         .id();

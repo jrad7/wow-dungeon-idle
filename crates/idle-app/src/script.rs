@@ -593,6 +593,7 @@ pub(crate) struct UiPresses<'w, 's> {
     continues: Query<'w, 's, Entity, (With<SummaryContinue>, Without<Disabled>)>,
     buttons: Query<'w, 's, (Entity, &'static Children), Pressable>,
     labels: Query<'w, 's, &'static Text>,
+    nested: Query<'w, 's, &'static Children>,
     saves: Query<'w, 's, (Entity, &'static SaveButton), Pressable>,
     menus: Query<'w, 's, (Entity, &'static MenuButton), Pressable>,
     fields: Query<'w, 's, (Entity, &'static TextValue), With<TextField>>,
@@ -603,18 +604,31 @@ pub(crate) struct UiPresses<'w, 's> {
 }
 
 impl UiPresses<'_, '_> {
-    /// The enabled buttons whose label is `label`, in entity order.
+    /// The enabled buttons whose label is `label`, in entity order. A button's label is a text child;
+    /// with no button labelled so, a text one level further down counts, as a roster row's name sits
+    /// in its words column (issue #21 round 2: a script clicks a hero into the party).
     fn labelled(&self, label: &str) -> Vec<Entity> {
+        let says = |entity: Entity| self.labels.get(entity).is_ok_and(|text| text.0 == label);
         let mut found: Vec<Entity> = self
             .buttons
             .iter()
-            .filter(|(_, children)| {
-                children
-                    .iter()
-                    .any(|child| self.labels.get(child).is_ok_and(|text| text.0 == label))
-            })
+            .filter(|(_, children)| children.iter().any(says))
             .map(|(entity, _)| entity)
             .collect();
+        if found.is_empty() {
+            found = self
+                .buttons
+                .iter()
+                .filter(|(_, children)| {
+                    children.iter().any(|child| {
+                        self.nested
+                            .get(child)
+                            .is_ok_and(|grand| grand.iter().any(says))
+                    })
+                })
+                .map(|(entity, _)| entity)
+                .collect();
+        }
         found.sort();
         found
     }

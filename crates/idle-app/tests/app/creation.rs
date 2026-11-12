@@ -290,15 +290,15 @@ fn a_hero_is_made_on_screen_and_the_slate_answered() {
         ("race:tauren", "class:druid")
     );
     assert_eq!(hero.traits.len(), 2, "the racial and the one picked");
-    // The preview went with the screen; the one model is the new hero on the hall's stage
-    // (`[PRES-122]`).
+    // The preview went with the screen, and the hall's stage stands no one: the party starts empty
+    // (`[PRES-122]`, issue #21 round 2, D10 (a)).
     assert_eq!(
         app.world()
             .resource::<idle_app::hall::stage::PartyModels>()
             .count(),
-        1
+        0
     );
-    assert_eq!(models(&app), 1, "the preview went with the screen");
+    assert_eq!(models(&app), 0, "the preview went with the screen");
     assert!(app.world().resource::<CommandFailures>().0.is_empty());
 }
 

@@ -16,6 +16,7 @@
     { "await": "hub" },
     { "command": { "SetAutoPick": { "enabled": false } } },
     { "press": "Ragefire Chasm" },
+    { "press": "Chooser" },
     { "press": "Start" },
     { "await": "run_walk" },
     { "await": "run_summary" },

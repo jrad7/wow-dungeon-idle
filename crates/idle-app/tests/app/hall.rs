@@ -416,6 +416,12 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         app.world().resource::<HallPicks>().0.modifier.as_deref(),
         Some("modifier:fortified")
     );
+    // The party starts empty (issue #21 round 2, D10 (a)); the guild's one hero is clicked in.
+    let created = snapshot(&app).roster[0].id;
+    assert_eq!(app.world().resource::<HallPicks>().0.members().count(), 0);
+    let row = enabled(&mut app, &HallButton::Hero(created));
+    click(&mut app, row);
+    assert!(app.world().resource::<HallPicks>().0.in_party(created));
     let start = enabled(&mut app, &HallButton::Start);
     click(&mut app, start);
     until(&mut app, "the run", |app| state(app) == AppState::Run);
@@ -486,6 +492,25 @@ fn dismiss_and_rename_ask_first() {
     );
 }
 
+/// The party place `hero` holds, if any (issue #21 round 2: one per role container).
+fn place_of(app: &App, hero: idle_sim::state::HeroId) -> Option<usize> {
+    app.world()
+        .resource::<HallPicks>()
+        .0
+        .party
+        .iter()
+        .position(|p| *p == Some(hero))
+}
+
+/// Clicks every roster hero into the party, in roster order; each takes a place of their role.
+fn join_all(app: &mut App) {
+    for hero in snapshot(app).roster {
+        let row = enabled(app, &HallButton::Hero(hero.id));
+        click(app, row);
+        assert!(place_of(app, hero.id).is_some(), "{} joined", hero.name);
+    }
+}
+
 /// The heroes whose roster row shows its gold edge: the mirror of the party.
 fn party_edges(app: &mut App) -> Vec<idle_sim::state::HeroId> {
     let world = app.world_mut();
@@ -500,21 +525,52 @@ fn party_edges(app: &mut App) -> Vec<idle_sim::state::HeroId> {
 }
 
 // [PRES-120] [PRES-050] spec 10 §3.7 (issue #20, D1 (a); issue #21, D1): a pick shows the same frame
-// and respawns nothing. A press on a roster row takes the hero off their slot plate and puts them
-// back, selects them, and hides or shows the row's gold edge (a mirror that is not pressed); the
-// hall's root, its stage and every row keep their entities. A press on a filled plate takes its hero
-// out, and the plate's spec painting is re-pointed in place to the hero moving up (issue #21, D4 (a)).
+// and respawns nothing. A press on a roster row puts the hero on the plate of their role's place
+// (issue #21 round 2) and takes them off it, selects them, and hides or shows the row's gold edge (a
+// mirror that is not pressed); the hall's root, its stage and every row keep their entities. A press
+// on a filled plate takes its hero out, and the plate's spec painting is re-pointed in place
+// (issue #21, D4 (a)).
 #[test]
 fn a_pick_shows_at_once_and_respawns_nothing() {
     let mut app = hall(after_a_clear());
     let roster = snapshot(&app).roster;
     let (created, recruit) = (&roster[0], &roster[1]);
-    // The first visit fills the party from the roster in order.
-    assert_eq!(plate_name(&mut app, 0), created.name);
-    assert_eq!(plate_name(&mut app, 1), recruit.name);
-    assert_eq!(plate_name(&mut app, 2), "Random");
-    assert_eq!(party_edges(&mut app), [created.id, recruit.id]);
+    // The party starts empty (D10 (a)).
+    for place in 0..5 {
+        assert_eq!(plate_name(&mut app, place), "Random");
+    }
+    assert!(party_edges(&mut app).is_empty());
     let before = roots(&mut app);
+    // D9 (a): with the Tank place held by someone else, the created hero (a tank) cannot join, and
+    // their row's hover says why; a click moves nothing but still selects them.
+    let full = "The party's Tank place is taken: click the Tank to take them out first.";
+    assert!(!tips(&mut app).iter().any(|t| t == full));
+    let mut held = app.world().resource::<HallPicks>().0.clone();
+    assert!(held.put_in(
+        idle_sim::state::HeroId(9_999),
+        idle_content::common::Role::Tank
+    ));
+    app.world_mut().resource_mut::<HallPicks>().0 = held.clone();
+    app.update();
+    assert!(
+        tips(&mut app).iter().any(|t| t == full),
+        "the hover says why"
+    );
+    let row = enabled(&mut app, &HallButton::Hero(created.id));
+    click(&mut app, row);
+    assert_eq!(app.world().resource::<HallPicks>().0, held, "nothing moved");
+    assert_eq!(app.world().resource::<SelectedHero>().0, Some(created.id));
+    app.world_mut()
+        .resource_mut::<HallPicks>()
+        .0
+        .take_out(idle_sim::state::HeroId(9_999));
+    app.update();
+    assert!(!tips(&mut app).iter().any(|t| t == full), "room again");
+    click(&mut app, row);
+    let ours = place_of(&app, created.id).expect("a place of the created hero's role");
+    assert_eq!(plate_name(&mut app, ours), created.name);
+    assert_eq!(party_edges(&mut app), [created.id]);
+    assert_eq!(roots(&mut app), before, "nothing respawned");
     {
         // The gold edge is a mirror: no pointer, no focus, no meaning of its own.
         let world = app.world_mut();
@@ -539,12 +595,14 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
         app.update();
     }
     // The update that read the press shows it.
-    assert_eq!(plate_name(&mut app, 1), "Random", "out of the party");
+    let theirs = place_of(&app, recruit.id).expect("a place of the recruit's role");
+    assert_ne!(theirs, ours);
+    assert_eq!(plate_name(&mut app, theirs), recruit.name, "in the party");
     assert_eq!(
-        app.world().resource::<HallPicks>().0.party,
-        vec![created.id]
+        party_edges(&mut app),
+        [created.id, recruit.id],
+        "the mirror follows"
     );
-    assert_eq!(party_edges(&mut app), [created.id], "the mirror follows");
     assert_eq!(
         app.world().resource::<SelectedHero>().0,
         Some(recruit.id),
@@ -553,31 +611,47 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
     assert_eq!(roots(&mut app), before, "nothing respawned");
 
     click(&mut app, tick);
-    assert_eq!(plate_name(&mut app, 1), recruit.name, "back in");
-    assert_eq!(party_edges(&mut app), [created.id, recruit.id]);
+    assert_eq!(plate_name(&mut app, theirs), "Random", "out of the party");
+    assert_eq!(party_edges(&mut app), [created.id]);
     assert_eq!(app.world().resource::<SelectedHero>().0, Some(recruit.id));
     assert_eq!(roots(&mut app), before, "nothing respawned");
+    click(&mut app, tick);
+    assert_eq!(
+        place_of(&app, recruit.id),
+        Some(theirs),
+        "back in the same place"
+    );
 
-    // A filled plate's press takes its hero out.
-    let art = plate_art(&mut app, 0);
+    // A filled plate's press takes its hero out; the other places stay where they are.
+    let art = plate_art(&mut app, ours);
     assert_eq!(
         art.0.as_deref(),
         Some(spec_art(&app, created)),
         "the spec's painting"
     );
-    let plate = enabled(&mut app, &HallButton::Slot(0));
+    let plate = enabled(&mut app, &HallButton::Slot(ours));
     click(&mut app, plate);
-    assert_eq!(plate_name(&mut app, 0), recruit.name, "the rest move up");
-    // The painting is re-pointed in place: the same node shows the next hero's spec.
-    let moved = plate_art(&mut app, 0);
-    assert_eq!(moved.1, art.1, "the same painting node");
-    assert_eq!(moved.0.as_deref(), Some(spec_art(&app, recruit)));
-    // An empty plate hides it, and shows the gold dialog fill under it.
-    assert_eq!(plate_art(&mut app, 1).0, None, "an empty plate");
+    assert_eq!(plate_name(&mut app, ours), "Random", "out of the party");
     assert_eq!(
-        app.world().resource::<HallPicks>().0.party,
-        vec![recruit.id]
+        plate_name(&mut app, theirs),
+        recruit.name,
+        "nobody moves up"
     );
+    // An empty plate hides the painting, and shows the gold dialog fill under it.
+    assert_eq!(plate_art(&mut app, ours).0, None, "an empty plate");
+    assert_eq!(
+        app.world()
+            .resource::<HallPicks>()
+            .0
+            .members()
+            .collect::<Vec<_>>(),
+        [recruit.id]
+    );
+    // Back in, the painting is re-pointed in place: the same node shows the spec again.
+    click(&mut app, row);
+    let back = plate_art(&mut app, ours);
+    assert_eq!(back.1, art.1, "the same painting node");
+    assert_eq!(back.0.as_deref(), Some(spec_art(&app, created)));
     assert_eq!(roots(&mut app), before, "nothing respawned");
 }
 
@@ -756,13 +830,19 @@ fn the_party_stands_on_the_stage() {
     let log = renderer.log();
     let mut app = hall_drawn_by(after_two_clears(), Some(renderer));
     let roster = snapshot(&app).roster;
-    assert_eq!(app.world().resource::<HallPicks>().0.party.len(), 3);
+    assert_eq!(
+        standing(&app),
+        0,
+        "the party starts empty (issue #21 round 2)"
+    );
+    // A tank, a healer and a damage dealer: places 0, 1 and 2.
+    join_all(&mut app);
     let looks: Vec<_> = roster
         .iter()
         .map(|h| idle_app::scene::character_visual(&h.look))
         .collect();
     let (spawned, despawned) = stage_calls(&log, 0);
-    assert_eq!(spawned, looks, "one per hero, in slot order, as it looks");
+    assert_eq!(spawned, looks, "one per hero, in place order, as it looks");
     assert_eq!(despawned, 0);
     assert_eq!(standing(&app), 3);
 
@@ -770,7 +850,7 @@ fn the_party_stands_on_the_stage() {
     let since = log.len();
     let row = enabled(&mut app, &HallButton::Hero(roster[2].id));
     click(&mut app, row);
-    assert_eq!(app.world().resource::<HallPicks>().0.party.len(), 2);
+    assert_eq!(app.world().resource::<HallPicks>().0.members().count(), 2);
     assert_eq!(
         stage_calls(&log, since),
         (Vec::new(), 1),
@@ -976,6 +1056,7 @@ fn the_party_stands_at_the_picked_dungeons_entrance() {
     );
     assert_eq!(interior_calls(&log, 0), [Some(WC_MAP)]);
     assert_eq!(interiors(&app), 1);
+    join_all(&mut app);
     let models = app.world().resource::<PartyModels>();
     assert_eq!(models.interior().map(|(id, _)| id), Some(WC));
     assert_ne!(models.origin(), HOME, "the line stands in Wailing Caverns");
@@ -1020,6 +1101,7 @@ fn the_party_stands_at_the_picked_dungeons_entrance() {
 #[test]
 fn a_failed_hall_interior_leaves_the_line_at_home() {
     let mut app = hall_drawn_by(founded(), Some(RecordingRenderer::holding_interiors()));
+    join_all(&mut app);
     let (id, handle) = {
         let models = app.world().resource::<PartyModels>();
         let (id, handle) = models.interior().expect("Ragefire's interior asked for");

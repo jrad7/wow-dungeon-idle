@@ -236,8 +236,9 @@ pub(crate) fn stand_party(
     let mut wanted: [Option<(HeroId, CharacterLook)>; PARTY_SLOTS] = Default::default();
     if *tab == HubTab::Hall {
         let view = session.view();
-        for (slot, id) in picks.0.party.iter().take(PARTY_SLOTS).enumerate() {
-            if let Some(hero) = view.roster.iter().find(|h| h.id == *id) {
+        // Place k's hero stands in slot k; an empty place has no model.
+        for (slot, id) in picks.0.party.iter().enumerate() {
+            if let Some(hero) = id.and_then(|id| view.roster.iter().find(|h| h.id == id)) {
                 wanted[slot] = Some((hero.id, hero.look.clone()));
             }
         }

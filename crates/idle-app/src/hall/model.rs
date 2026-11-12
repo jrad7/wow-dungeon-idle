@@ -5,7 +5,7 @@
 //! hall only puts it in words, so nothing here decides an outcome (`[ARCH-040]`).
 
 use idle_content::ContentDb;
-use idle_content::common::Rarity;
+use idle_content::common::{Rarity, Role};
 use idle_content::id::{DungeonId, ModifierId, kind};
 use idle_content::run::ModifierEnemies;
 use idle_render::IconRef;
@@ -20,28 +20,38 @@ use crate::choice_ui::name_of;
 /// A party's slots (spec 06 §3.1, `[DOM-010]`).
 pub const PARTY_SLOTS: usize = 5;
 
+/// The party's places, one per container, in order (issue #21 round 2): one tank, one healer and
+/// three damage dealers. A guild member takes a place of their spec's role; an empty place is a random
+/// at Start (spec 07 §3.2 fills it, `[RUN-002]`).
+pub const PLACES: [Role; PARTY_SLOTS] = [Role::Tank, Role::Healer, Role::Dps, Role::Dps, Role::Dps];
+
 /// The hall's picks, kept between visits.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Picks {
     pub dungeon: Option<String>,
-    /// Guild members in slot order; the slots after them go to randoms.
-    pub party: Vec<HeroId>,
+    /// The guild member in each of [`PLACES`]; `None` goes to a random.
+    pub party: [Option<HeroId>; PARTY_SLOTS],
     pub modifier: Option<String>,
-    /// The party has been filled from the roster once.
-    seeded: bool,
 }
 
 impl Picks {
-    /// Keeps the picks to what `snapshot` allows: heroes no longer in the roster leave the party, a
-    /// locked or unknown dungeon or modifier is let go, and with no dungeon the first open one not yet
-    /// cleared is taken, else the last open one. The first time, the roster fills the party in order.
-    pub fn settle(&mut self, snapshot: &Snapshot) {
-        let roster: Vec<HeroId> = snapshot.roster.iter().map(|h| h.id).collect();
-        if !self.seeded && !roster.is_empty() {
-            self.party = roster.iter().copied().take(PARTY_SLOTS).collect();
-            self.seeded = true;
+    /// Keeps the picks to what `snapshot` allows: a hero no longer in the roster, or whose role no
+    /// longer fits their place (a respec), leaves the party; a locked or unknown dungeon or modifier is
+    /// let go, and with no dungeon the first open one not yet cleared is taken, else the last open
+    /// one. The party starts empty (D10).
+    pub fn settle(&mut self, db: &ContentDb, snapshot: &Snapshot) {
+        for (place, slot) in self.party.iter_mut().enumerate() {
+            let fits = slot.is_some_and(|id| {
+                snapshot
+                    .roster
+                    .iter()
+                    .find(|h| h.id == id)
+                    .is_some_and(|h| role_of(db, h) == Some(PLACES[place]))
+            });
+            if !fits {
+                *slot = None;
+            }
         }
-        self.party.retain(|id| roster.contains(id));
         let progress = &snapshot.progress;
         let open = |id: &str| {
             progress
@@ -71,17 +81,67 @@ impl Picks {
         }
     }
 
-    /// Puts a hero in the party's next slot, or takes it out. Nothing happens to a full party.
-    pub fn toggle(&mut self, hero: HeroId) {
-        if let Some(at) = self.party.iter().position(|id| *id == hero) {
-            self.party.remove(at);
-        } else if self.party.len() < PARTY_SLOTS {
-            self.party.push(hero);
+    /// Takes `hero` out of the party, or puts them in the first empty place of their spec's role.
+    /// With that role full, nothing changes (D9 (a)): [`Picks::blocked`] says why.
+    pub fn toggle(&mut self, db: &ContentDb, hero: &HeroView) {
+        if self.in_party(hero.id) {
+            self.take_out(hero.id);
+        } else if let Some(role) = role_of(db, hero) {
+            self.put_in(hero.id, role);
         }
     }
 
+    /// Puts `hero` in the first empty place of `role`; `false`, and nothing changes, if there is none
+    /// or they are in already.
+    pub fn put_in(&mut self, hero: HeroId, role: Role) -> bool {
+        if self.in_party(hero) {
+            return false;
+        }
+        let free = PLACES
+            .iter()
+            .zip(self.party.iter_mut())
+            .find(|(place, slot)| **place == role && slot.is_none());
+        match free {
+            Some((_, slot)) => {
+                *slot = Some(hero);
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Empties `hero`'s place, if they have one.
+    pub fn take_out(&mut self, hero: HeroId) {
+        for slot in &mut self.party {
+            if *slot == Some(hero) {
+                *slot = None;
+            }
+        }
+    }
+
+    /// The role whose places are all taken, if `hero` is out of the party and cannot join for it.
+    pub fn blocked(&self, db: &ContentDb, hero: &HeroView) -> Option<Role> {
+        if self.in_party(hero.id) {
+            return None;
+        }
+        role_of(db, hero).filter(|role| self.role_full(*role))
+    }
+
+    /// Every place of `role` holds a guild member.
+    pub fn role_full(&self, role: Role) -> bool {
+        PLACES
+            .iter()
+            .zip(&self.party)
+            .all(|(place, slot)| *place != role || slot.is_some())
+    }
+
     pub fn in_party(&self, hero: HeroId) -> bool {
-        self.party.contains(&hero)
+        self.party.contains(&Some(hero))
+    }
+
+    /// The guild members in place order, empty places skipped.
+    pub fn members(&self) -> impl Iterator<Item = HeroId> + '_ {
+        self.party.iter().flatten().copied()
     }
 
     /// `StartRun` for the picks, if a dungeon is picked. The sim still says yes or no.
@@ -89,7 +149,7 @@ impl Picks {
         let dungeon = DungeonId::new(self.dungeon.as_deref()?).ok()?;
         Some(Command::StartRun {
             dungeon,
-            guild_members: self.party.clone(),
+            guild_members: self.members().collect(),
             modifiers: self
                 .modifier
                 .as_deref()
@@ -97,6 +157,37 @@ impl Picks {
                 .into_iter()
                 .collect(),
         })
+    }
+}
+
+/// A hero's role, from their spec (`SpecDef.role`); `None` where content does not know the spec.
+pub fn role_of(db: &ContentDb, hero: &HeroView) -> Option<Role> {
+    db.table::<kind::Spec>()
+        .key_str(&hero.spec)
+        .map(|key| db.get(key).role)
+}
+
+/// A role in words, as a container names it: "Tank", "Healer", "Damage".
+pub const fn role_word(role: Role) -> &'static str {
+    match role {
+        Role::Tank => "Tank",
+        Role::Healer => "Healer",
+        Role::Dps => "Damage",
+    }
+}
+
+/// The roster row's hover line for a hero whose role is full (D9 (a)).
+pub fn blocked_line(role: Role) -> String {
+    let word = role_word(role);
+    match role {
+        Role::Dps => {
+            format!(
+                "The party's {word} places are taken: click one of them to take them out first."
+            )
+        }
+        Role::Tank | Role::Healer => {
+            format!("The party's {word} place is taken: click the {word} to take them out first.")
+        }
     }
 }
 
@@ -162,12 +253,14 @@ pub struct Plate {
     pub hover: String,
 }
 
-/// Slot `slot`'s plate, from the picks and the snapshot.
+/// Place `slot`'s plate, from the picks and the snapshot.
 pub fn plate(db: &ContentDb, snapshot: &Snapshot, picks: &Picks, slot: usize) -> Plate {
     let hero = picks
         .party
         .get(slot)
-        .and_then(|id| snapshot.roster.iter().find(|h| h.id == *id));
+        .copied()
+        .flatten()
+        .and_then(|id| snapshot.roster.iter().find(|h| h.id == id));
     match hero {
         Some(hero) => Plate {
             hero: Some(hero.id),
@@ -186,7 +279,7 @@ pub fn plate(db: &ContentDb, snapshot: &Snapshot, picks: &Picks, slot: usize) ->
             art: None,
             name: "Random".to_owned(),
             rarity: None,
-            line: format!("Slot {}", slot + 1),
+            line: PLACES.get(slot).map_or("", |r| role_word(*r)).to_owned(),
             hover: "Found when the run starts".to_owned(),
         },
     }
@@ -418,9 +511,8 @@ mod tests {
         let session = hall();
         let snapshot = session.snapshot();
         let mut picks = Picks::default();
-        picks.settle(&snapshot);
+        picks.settle(&db(), &snapshot);
         assert_eq!(picks.dungeon.as_deref(), Some("dungeon:ragefire_chasm"));
-        assert_eq!(picks.party, vec![snapshot.roster[0].id]);
         let order: Vec<&str> = snapshot
             .progress
             .dungeons
@@ -478,13 +570,13 @@ mod tests {
             modifier: Some("modifier:venomous".to_owned()),
             ..Picks::default()
         };
-        picks.settle(&snapshot);
+        picks.settle(&db(), &snapshot);
         assert_eq!(picks.modifier, None);
         let mut picks = Picks {
             modifier: Some("modifier:fortified".to_owned()),
             ..Picks::default()
         };
-        picks.settle(&snapshot);
+        picks.settle(&db(), &snapshot);
         assert_eq!(picks.modifier.as_deref(), Some("modifier:fortified"));
     }
 
@@ -511,9 +603,20 @@ mod tests {
         let db = db();
         let snapshot = hall().snapshot();
         let mut picks = Picks::default();
-        picks.settle(&snapshot);
+        picks.settle(&db, &snapshot);
         let hero = &snapshot.roster[0];
-        let first = plate(&db, &snapshot, &picks, 0);
+        picks.toggle(&db, hero);
+        let place = picks
+            .party
+            .iter()
+            .position(|p| *p == Some(hero.id))
+            .expect("the hero took a place");
+        assert_eq!(
+            Some(PLACES[place]),
+            role_of(&db, hero),
+            "a place of their role"
+        );
+        let first = plate(&db, &snapshot, &picks, place);
         assert_eq!(first.hero, Some(hero.id));
         assert_eq!(first.name, hero.name);
         assert_eq!(first.rarity, Some(hero.rarity));
@@ -527,11 +630,13 @@ mod tests {
         assert!(portrait.contains(sex), "{portrait}");
         assert!(!first.line.is_empty() && !first.line.starts_with("Slot"));
 
-        let random = plate(&db, &snapshot, &picks, 1);
+        // The healer's place, unless the hero took it; then the tank's.
+        let empty = if place == 1 { 0 } else { 1 };
+        let random = plate(&db, &snapshot, &picks, empty);
         assert_eq!(random.hero, None);
         assert_eq!(random.portrait.as_deref(), Some(RANDOM_PORTRAIT));
         assert_eq!(random.name, "Random");
-        assert_eq!(random.line, "Slot 2");
+        assert_eq!(random.line, role_word(PLACES[empty]));
         assert_eq!(random.hover, "Found when the run starts");
         assert_eq!(random.rarity, None);
         assert_eq!(trait_lines(&db, hero).len(), hero.traits.len());
@@ -569,24 +674,123 @@ mod tests {
         assert_eq!(party_level(&snapshot, &picks), snapshot.roster[0].level);
     }
 
-    // [RUN-002] The party takes guild members in slot order up to five; the rest are randoms.
+    // [RUN-002] The party holds five places at most; Start sends its guild members in place order,
+    // and the empty places are randoms.
     #[test]
     fn the_party_toggles_and_stops_at_five() {
         let mut picks = Picks::default();
-        for id in 1..=6 {
-            picks.toggle(HeroId(id));
-        }
-        assert_eq!(picks.party.len(), PARTY_SLOTS);
+        let roles = [
+            Role::Dps,
+            Role::Tank,
+            Role::Dps,
+            Role::Healer,
+            Role::Dps,
+            Role::Dps,
+        ];
+        let joined: Vec<bool> = (1..=6)
+            .zip(roles)
+            .map(|(id, role)| picks.put_in(HeroId(id), role))
+            .collect();
+        assert_eq!(joined, [true, true, true, true, true, false]);
+        assert_eq!(picks.members().count(), PARTY_SLOTS);
         assert!(!picks.in_party(HeroId(6)));
-        picks.toggle(HeroId(2));
+        picks.take_out(HeroId(3));
         assert_eq!(
             picks.party,
-            vec![HeroId(1), HeroId(3), HeroId(4), HeroId(5)]
+            [
+                Some(HeroId(2)),
+                Some(HeroId(4)),
+                Some(HeroId(1)),
+                None,
+                Some(HeroId(5))
+            ]
         );
         picks.dungeon = Some("dungeon:ragefire_chasm".to_owned());
         let Some(Command::StartRun { guild_members, .. }) = picks.command() else {
             panic!("a StartRun");
         };
-        assert_eq!(guild_members.len(), 4);
+        assert_eq!(guild_members, [HeroId(2), HeroId(4), HeroId(1), HeroId(5)]);
+    }
+
+    // [PRES-122] Issue #21 round 2: a tank takes place 0, a healer place 1, damage dealers 2 to 4,
+    // whatever order they come in.
+    #[test]
+    fn a_hero_takes_the_first_empty_place_of_their_role() {
+        let mut picks = Picks::default();
+        assert!(picks.put_in(HeroId(1), Role::Dps));
+        assert!(picks.put_in(HeroId(2), Role::Healer));
+        assert!(picks.put_in(HeroId(3), Role::Dps));
+        assert!(picks.put_in(HeroId(4), Role::Tank));
+        assert!(picks.put_in(HeroId(5), Role::Dps));
+        assert_eq!(
+            picks.party,
+            [
+                Some(HeroId(4)),
+                Some(HeroId(2)),
+                Some(HeroId(1)),
+                Some(HeroId(3)),
+                Some(HeroId(5))
+            ]
+        );
+        // A freed damage place is the next damage dealer's.
+        picks.take_out(HeroId(3));
+        assert!(picks.put_in(HeroId(6), Role::Dps));
+        assert_eq!(picks.party[3], Some(HeroId(6)));
+        assert!(!picks.put_in(HeroId(6), Role::Dps), "in already");
+    }
+
+    // [PRES-122] D9 (a): a hero whose role is full stays out, and `blocked` names the role.
+    #[test]
+    fn a_full_role_refuses_and_says_why() {
+        let db = db();
+        let snapshot = hall().snapshot();
+        let hero = &snapshot.roster[0];
+        let role = role_of(&db, hero).expect("the hero's spec has a role");
+        let mut picks = Picks::default();
+        assert_eq!(picks.blocked(&db, hero), None, "room for them");
+        for (id, place) in (100..).zip(PLACES) {
+            if place == role {
+                assert!(picks.put_in(HeroId(id), role));
+            }
+        }
+        let before = picks.clone();
+        picks.toggle(&db, hero);
+        assert_eq!(picks, before, "a full role takes no one more");
+        assert_eq!(picks.blocked(&db, hero), Some(role));
+        assert!(blocked_line(role).contains(role_word(role)));
+        assert_eq!(
+            blocked_line(Role::Tank),
+            "The party's Tank place is taken: click the Tank to take them out first."
+        );
+    }
+
+    // [PRES-122] D10 (a): the party starts empty; a hero who leaves the roster, or whose role no
+    // longer fits their place, is let go.
+    #[test]
+    fn the_party_starts_empty() {
+        let db = db();
+        let snapshot = hall().snapshot();
+        let mut picks = Picks::default();
+        picks.settle(&db, &snapshot);
+        assert_eq!(picks.party, [None; PARTY_SLOTS]);
+        assert_eq!(picks.members().count(), 0);
+        let hero = &snapshot.roster[0];
+        picks.toggle(&db, hero);
+        assert!(picks.in_party(hero.id));
+        picks.settle(&db, &snapshot);
+        assert!(picks.in_party(hero.id), "still on the roster, same role");
+        // Moved into a place of another role, as after a respec.
+        let role = role_of(&db, hero).expect("a role");
+        let other = PLACES
+            .iter()
+            .position(|p| *p != role)
+            .expect("another role");
+        picks.party = [None; PARTY_SLOTS];
+        picks.party[other] = Some(hero.id);
+        picks.settle(&db, &snapshot);
+        assert_eq!(picks.party, [None; PARTY_SLOTS]);
+        picks.party[0] = Some(HeroId(9_999));
+        picks.settle(&db, &snapshot);
+        assert_eq!(picks.party, [None; PARTY_SLOTS], "not on the roster");
     }
 }
