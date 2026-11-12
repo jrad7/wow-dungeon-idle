@@ -331,6 +331,23 @@
       "art": "Interface/Glues/LoadingScreens/LoadScreenWailingCaverns.blp",
       "source": {
         "notes": "The vanilla loop is linearized in spec 13 §5.1's boss order; Mutanus follows Verdan with no escort."
+      },
+      "hall_view": {
+        "map_id": 1,
+        "wmo": "world/wmo/dungeon/kl_wailing/wailingcaverns_teeth.wmo",
+        "camera": {
+          "pos_milli": [
+            -759361,
+            -2205593,
+            23872
+          ],
+          "look_at_milli": [
+            -750000,
+            -2209000,
+            23000
+          ],
+          "fov_deg": 60
+        }
       }
     }
   ]

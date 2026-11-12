@@ -38,7 +38,8 @@
 //! Script commands, one a line, `#` for a comment: `wait SECS`, `walk X Y` (walk there through the
 //! same movement as the keys), `drop`, `boss`, `end`, `undo`, `select N`, `goto` (to the selected),
 //! `move`, `insert`, `delete`, `next_arena`, `prev_arena`, `next_boss`, `prev_boss`, `view`, `place_arena`, `delete_arena`, `muster`,
-//! `save`, `shot PATH`, `keep`, `quit`.
+//! `save`, `shot PATH`, `keep`, `quit`; and, to frame a view from a script, `face DEG` (0 is +x, 90 is
+//! +y), `zoom YARDS` (the camera that far back), `pitch DEG` (above level) and `at X Y Z`.
 //!
 //! View mode (issue #21 round 2, spec 09 §7): `--view --dungeon D` loads the continent around D's
 //! portal instead of its interior, standing the character at the outside end of D's
@@ -697,6 +698,14 @@ enum Command {
     Shot(PathBuf),
     /// `K`, view mode: the follow camera kept as the hall view.
     Keep,
+    /// `face DEG`: turn to face that way (0 is +x, 90 is +y), as `A`/`D` would.
+    Face(f32),
+    /// `zoom YARDS`: the camera that far back, as the wheel would.
+    Zoom(f32),
+    /// `pitch DEG`: the camera tilted that far above level, as the right mouse button would.
+    Pitch(f32),
+    /// `at X Y Z`: stand there at once, as a fly would get there.
+    At(f32, f32, f32),
     Quit,
 }
 
@@ -736,6 +745,10 @@ fn parse_script(text: &str) -> Result<Vec<Command>, String> {
             "muster" => Command::Muster,
             "save" => Command::Save,
             "keep" => Command::Keep,
+            "face" => Command::Face(num(1)?),
+            "zoom" => Command::Zoom(num(1)?),
+            "pitch" => Command::Pitch(num(1)?),
+            "at" => Command::At(num(1)?, num(2)?, num(3)?),
             "shot" => Command::Shot(PathBuf::from(words.get(1).copied().unwrap_or("shot.png"))),
             "quit" => Command::Quit,
             other => return Err(format!("line {}: no command `{other}`", n + 1)),
@@ -1508,7 +1521,15 @@ fn apply(
     let here = recorder.pos;
     let path_key = !matches!(
         command,
-        Command::Keep | Command::Shot(_) | Command::Quit | Command::Wait(_) | Command::Walk(..)
+        Command::Keep
+            | Command::Shot(_)
+            | Command::Quit
+            | Command::Wait(_)
+            | Command::Walk(..)
+            | Command::Face(_)
+            | Command::Zoom(_)
+            | Command::Pitch(_)
+            | Command::At(..)
     );
     if recorder.framing.is_some() && path_key {
         return Err("view mode: the path keys are off; K keeps the view".to_owned());
@@ -1678,6 +1699,22 @@ fn apply(
                 .spawn(Screenshot::primary_window())
                 .observe(save_to_disk(path.clone()));
             format!("screenshot to {}", path.display())
+        }
+        Command::Face(deg) => {
+            recorder.facing = deg.to_radians();
+            format!("facing {deg}°")
+        }
+        Command::Zoom(back) => {
+            recorder.camera_back = back.clamp(CAMERA_BACK.1, CAMERA_BACK.2);
+            format!("camera {:.1} yards back", recorder.camera_back)
+        }
+        Command::Pitch(deg) => {
+            recorder.camera_pitch = deg.to_radians().clamp(CAMERA_PITCH.1, CAMERA_PITCH.2);
+            format!("camera pitched {deg}°")
+        }
+        Command::At(x, y, z) => {
+            recorder.pos = [*x, *y, *z];
+            format!("at [{x}, {y}, {z}]")
         }
         Command::Quit | Command::Wait(_) | Command::Walk(..) => return Ok(()),
     };
@@ -2358,6 +2395,16 @@ mod tests {
         assert_eq!(commands[1], Command::Walk(-10.5, 20.0));
         assert_eq!(commands[3], Command::Select(3));
         assert_eq!(commands.len(), 7);
+        let framing = parse_script("face 90\nzoom 8\npitch -5\nat 1 -2 3.5\n").unwrap();
+        assert_eq!(
+            framing,
+            vec![
+                Command::Face(90.0),
+                Command::Zoom(8.0),
+                Command::Pitch(-5.0),
+                Command::At(1.0, -2.0, 3.5)
+            ]
+        );
         let arenas =
             parse_script("next_arena\nprev_boss\nview\nplace_arena\ndelete_arena\n").unwrap();
         assert_eq!(

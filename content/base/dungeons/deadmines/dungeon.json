@@ -283,6 +283,23 @@
       "art": "Interface/Glues/LoadingScreens/LoadScreenDeadmines.blp",
       "source": {
         "notes": "Cookie is the optional epilogue after the clear node (VanCleef)."
+      },
+      "hall_view": {
+        "map_id": 0,
+        "wmo": "world/wmo/dungeon/az_deadmines/az_deadmines_c.wmo",
+        "camera": {
+          "pos_milli": [
+            -11208500,
+            1688962,
+            28172
+          ],
+          "look_at_milli": [
+            -11208500,
+            1679000,
+            27300
+          ],
+          "fov_deg": 60
+        }
       }
     }
   ]

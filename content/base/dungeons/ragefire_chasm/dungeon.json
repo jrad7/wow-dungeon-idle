@@ -235,7 +235,24 @@
         "modifier:bolstering"
       ],
       "path": "path.json",
-      "art": "Interface/Glues/LoadingScreens/LoadScreenRagefireChasm.blp"
+      "art": "Interface/Glues/LoadingScreens/LoadScreenRagefireChasm.blp",
+      "hall_view": {
+        "map_id": 1,
+        "wmo": "world/wmo/kalimdor/ogrimmar/ogrimmar.wmo",
+        "camera": {
+          "pos_milli": [
+            1807595,
+            -4427260,
+            -3728
+          ],
+          "look_at_milli": [
+            1818400,
+            -4427260,
+            -8948
+          ],
+          "fov_deg": 60
+        }
+      }
     }
   ]
 }
