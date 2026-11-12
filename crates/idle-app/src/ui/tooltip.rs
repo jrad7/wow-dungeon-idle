@@ -312,16 +312,19 @@ fn spawn_spacer(commands: &mut Commands, column: Entity, height: f32) {
     ));
 }
 
-/// A hovered anchor wins over the focused one; the panel follows whichever, and goes with it. Its
+/// A hovered anchor wins over the focused one, which shows only while the keyboard moved the focus
+/// (`FocusFromKeys`); the panel follows whichever, and goes with it. Its
 /// comparison panels come and go with it.
 #[allow(
     clippy::type_complexity,
-    reason = "a system's query, read where it is written"
+    clippy::too_many_arguments,
+    reason = "a system's query, read where it is written; a Bevy system takes what it reads"
 )]
 pub(crate) fn show_tooltips(
     mut commands: Commands,
     fonts: Res<UiFonts>,
     focus: Res<InputFocus>,
+    from_keys: Res<super::button::FocusFromKeys>,
     anchors: Query<(
         Entity,
         Ref<Tooltip>,
@@ -347,7 +350,8 @@ pub(crate) fn show_tooltips(
         .filter(|(_, _, _, _, interaction, ..)| **interaction != Interaction::None)
         .map(|(entity, ..)| entity)
         .min();
-    let wanted = hovered.or_else(|| focus.0.filter(shown));
+    // The focused anchor's tooltip is the keyboard's: after a click it goes with the pointer.
+    let wanted = hovered.or_else(|| focus.0.filter(shown).filter(|_| from_keys.0));
     let unchanged = wanted.filter(|anchor| {
         anchors
             .get(*anchor)

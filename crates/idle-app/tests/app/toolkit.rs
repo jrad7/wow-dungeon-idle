@@ -108,7 +108,11 @@ pub(crate) fn overflows(app: &mut App, width: u32, height: u32) -> Vec<String> {
             scrolled |= scrolls.contains(&ancestor);
             up = world.get::<ChildOf>(ancestor).map(|p| p.parent());
         }
-        if scrolled || outsets.contains(&entity) {
+        // A node out of the layout is never drawn: a cancel box's label (issue #20).
+        let out_of_layout = world
+            .get::<Node>(entity)
+            .is_some_and(|found| found.display == Display::None);
+        if scrolled || out_of_layout || outsets.contains(&entity) {
             continue;
         }
         seen += 1;
@@ -835,6 +839,37 @@ fn a_tooltip_follows_the_hover() {
         settle(&mut app);
         assert!(tooltip_panel(&mut app).is_none(), "gone with the hover");
     }
+}
+
+// [PRES-062] issue #20: a click focuses its button but does not keep its tooltip up: once the
+// pointer leaves, the panel goes. Moving the focus back to it with the arrow keys shows it again.
+#[test]
+fn a_clicked_buttons_tooltip_goes_with_the_pointer() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let world = app.world_mut();
+    let anchor = world
+        .query_filtered::<Entity, With<Tooltip>>()
+        .single(world)
+        .expect("the gallery's tooltip");
+    settle(&mut app);
+    click(&mut app, anchor);
+    assert_eq!(app.world().resource::<InputFocus>().0, Some(anchor));
+    assert!(tooltip_panel(&mut app).is_some(), "shown while hovered");
+    point_at(&mut app, Vec2::new(1278.0, 718.0));
+    settle(&mut app);
+    assert_eq!(
+        app.world().resource::<InputFocus>().0,
+        Some(anchor),
+        "still focused"
+    );
+    assert!(tooltip_panel(&mut app).is_none(), "gone with the pointer");
+    key(&mut app, KeyCode::ArrowRight);
+    assert_ne!(app.world().resource::<InputFocus>().0, Some(anchor));
+    key(&mut app, KeyCode::ArrowLeft);
+    assert_eq!(app.world().resource::<InputFocus>().0, Some(anchor));
+    settle(&mut app);
+    let (whose, ..) = tooltip_panel(&mut app).expect("the keyboard's tooltip");
+    assert_eq!(whose, anchor);
 }
 
 // [PRES-060] [PRES-115] issue #11: a tooltip with comparisons shows them beside it, in their own

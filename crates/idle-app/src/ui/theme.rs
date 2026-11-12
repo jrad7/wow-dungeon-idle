@@ -116,6 +116,13 @@ pub const SKIN_PICTURE: Color = rgb8(0xFF, 0xFF, 0xFF);
 pub const SKIN_FACE_DISABLED: Color = rgb8(0x5A, 0x5A, 0x5A);
 /// The flat roll button's edge when it is the picked answer; the client shows its down face instead.
 pub const ROLL_PICKED: Color = rgb8(0xFF, 0xD1, 0x00);
+/// The flat cancel box (issue #20): a red square with a gold X, darker while pressed, lighter under
+/// the pointer.
+pub const CANCEL_RED: Color = rgb8(0x8C, 0x14, 0x10);
+pub const CANCEL_RED_HOVER: Color = rgb8(0xB0, 0x1E, 0x18);
+pub const CANCEL_RED_PRESSED: Color = rgb8(0x5A, 0x0C, 0x0A);
+/// A cancel box's side: as tall as an [`ICON_SMALL`] icon button, its padding and edge included.
+pub const CANCEL_BOX: f32 = ICON_SMALL + 2.0 * SPACE_S + 2.0 * BORDER_WIDTH;
 
 // The hub's WoW pieces (issue #19, `[PRES-060]`, `[PRES-120]`).
 /// A window's flat fill, under the client's `UI-DialogBox-Background` where it is in.

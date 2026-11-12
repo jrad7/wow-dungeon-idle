@@ -56,6 +56,9 @@ pub enum Skin {
     CheckBox,
     /// `Glues-BigButton-*`: the log-in screen's big button. Its face and glow follow its state.
     BigButton,
+    /// `UI-GroupLoot-Pass-*`, the red "no" sign: a cancel box (issue #20). Its face follows its state
+    /// (`pieces.rs`).
+    CancelBox,
     /// Any part drawn whole, as it is: a crest.
     Art(Part),
     /// One coin of `UI-MoneyIcons`: gold, silver or copper (issue #19).
@@ -582,6 +585,7 @@ pub(crate) fn dress_frames(
             Skin::WindowHeader => Part::DialogHeader,
             Skin::CheckBox => Part::CheckUp,
             Skin::BigButton => Part::BigUp,
+            Skin::CancelBox => Part::PassUp,
             Skin::Art(part) => *part,
         };
         let Some(mut image) = skin.image(part) else {

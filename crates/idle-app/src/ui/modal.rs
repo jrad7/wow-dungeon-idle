@@ -113,6 +113,7 @@ pub(crate) fn track_modals(
     open: Query<(), With<Modal>>,
     navigation: TabNavigation,
     mut focus: ResMut<InputFocus>,
+    mut from_keys: ResMut<super::button::FocusFromKeys>,
 ) {
     stack.0.retain(|entity| open.contains(*entity));
     for (entity, mut modal, mut depth) in &mut opened {
@@ -122,6 +123,8 @@ pub(crate) fn track_modals(
         // A dialog with nothing to focus keeps `Esc`, so a failure here strands nobody.
         if let Ok(first) = navigation.initialize(entity, NavAction::First) {
             focus.0 = Some(first);
+            // A dialog opens for the keyboard: its first button's tooltip shows (`[PRES-062]`).
+            from_keys.set_if_neq(super::button::FocusFromKeys(true));
         }
     }
 }

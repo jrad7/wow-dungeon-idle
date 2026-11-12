@@ -92,6 +92,19 @@ pub(crate) fn layer_seen(visibility: Visibility) -> impl Bundle {
     )
 }
 
+/// Whether the focus was last moved by the keyboard (`[PRES-062]`, issue #20). A focused anchor's
+/// tooltip shows only then: the arrow keys, `Tab` in a modal, `Enter`, and a modal's opening focus set
+/// it; a pointer press that takes the focus clears it, so a clicked button's tooltip goes with the
+/// pointer. It starts set, so a screen's opening focus shows its tooltip as it always has.
+#[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FocusFromKeys(pub bool);
+
+impl Default for FocusFromKeys {
+    fn default() -> Self {
+        Self(true)
+    }
+}
+
 /// Add this to a button to grey it out. It then says nothing and takes no focus.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Disabled;
@@ -163,6 +176,7 @@ pub(crate) fn read_clicks(
         Changed<Interaction>,
     >,
     mut focus: ResMut<InputFocus>,
+    mut keys: ResMut<FocusFromKeys>,
     mut activated: MessageWriter<Activated>,
 ) {
     for (entity, interaction, mut button, disabled, focusable) in &mut buttons {
@@ -170,6 +184,7 @@ pub(crate) fn read_clicks(
         // The press shows the frame it lands (`press_feel`); the release over it activates.
         if pressed && focusable && !disabled {
             focus.0 = Some(entity);
+            keys.set_if_neq(FocusFromKeys(false));
         }
         if button.armed && *interaction == Interaction::Hovered && !disabled {
             activated.write(Activated(entity));
@@ -194,6 +209,10 @@ fn nav_action(keys: &ButtonInput<KeyCode>, tab_moves_focus: bool) -> Option<NavA
 }
 
 /// `[PRES-062]` The keyboard: move the focus, and `Enter` presses what has it.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "a Bevy system takes what it reads"
+)]
 pub(crate) fn read_focus_keys(
     keys: Res<ButtonInput<KeyCode>>,
     stack: Res<ModalStack>,
@@ -201,9 +220,11 @@ pub(crate) fn read_focus_keys(
     disabled: Query<(), With<Disabled>>,
     buttons: Query<(), With<UiButton>>,
     mut focus: ResMut<InputFocus>,
+    mut from_keys: ResMut<FocusFromKeys>,
     mut activated: MessageWriter<Activated>,
 ) {
     if let Some(action) = nav_action(&keys, stack.any()) {
+        from_keys.set_if_neq(FocusFromKeys(true));
         // Walks past what is greyed out; a whole group of it stops at the next focusable or ends.
         let mut at = InputFocus(focus.0);
         for _ in 0..MAX_DISABLED_SKIPPED {
@@ -222,6 +243,7 @@ pub(crate) fn read_focus_keys(
         && buttons.contains(entity)
         && !disabled.contains(entity)
     {
+        from_keys.set_if_neq(FocusFromKeys(true));
         activated.write(Activated(entity));
     }
 }

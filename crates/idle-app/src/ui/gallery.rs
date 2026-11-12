@@ -11,9 +11,9 @@ use super::fonts::UiFonts;
 use super::theme;
 use super::{
     BarKind, CardSpec, Disabled, ModalSpec, Part, PortraitSource, RollFace, ShowToast, TipCompare,
-    TipIcon, TipLine, TipPanel, TipTone, Tooltip, UiButton, bar, big_button, button, card,
-    card_footer, check_box, grid, icon_button, list, list_row, modal, panel, panel_body, portrait,
-    roll_button, selectable_row, tabs, window, wrap_row,
+    TipIcon, TipLine, TipPanel, TipTone, Tooltip, UiButton, bar, big_button, button, cancel_box,
+    card, card_footer, check_box, grid, icon_button, list, list_row, modal, panel, panel_body,
+    portrait, roll_button, selectable_row, tabs, window, wrap_row,
 };
 
 const CLASSES: [&str; 9] = [
@@ -270,6 +270,10 @@ fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWr
                             row.spawn(check_box(false));
                             row.spawn(theme::text(fonts, "Hard", theme::FONT_SMALL, theme::TEXT));
                             row.spawn((check_box(false), Disabled));
+                            // Issue #20: the cancel box, then the same picked.
+                            row.spawn(cancel_box(fonts, "No modifier"));
+                            row.spawn(cancel_box(fonts, "None"))
+                                .insert(UiButton::picked());
                         });
                         body.spawn(list()).with_children(|list| {
                             for (index, (name, class)) in [

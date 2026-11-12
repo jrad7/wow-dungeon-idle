@@ -46,7 +46,9 @@ pub use bar::{
 pub use hud_frame::{hud_frame, hud_text};
 // A script presses through it, as a click does, so a modal's buttons answer it.
 pub(crate) use button::Activated;
-pub use button::{Disabled, HoverHighlight, PressFlash, UiButton, button, icon_button};
+pub use button::{
+    Disabled, FocusFromKeys, HoverHighlight, PressFlash, UiButton, button, icon_button,
+};
 pub use containers::{
     BottomTab, CardSpec, FlatTab, Panel, PanelClose, ScrollArea, TabButton, TabUnderline, Tabs,
     bottom_tabs, card, card_footer, flat_tabs, grid, list, list_row, panel, panel_body,
@@ -57,10 +59,10 @@ pub use fonts::{ClientFont, UiFonts};
 pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};
 pub use pieces::{
-    BigButton, BigGlow, BigHighlight, CheckBox, CheckHighlight, CheckMark, CoinIcon, FlatGlow,
-    FlatMark, ListRow, Outset, OwnFace, RowHighlight, SeeThrough, UiWindow, WindowFill,
-    WindowTitle, big_button, check_box, coins, see_through_hole, selectable_row,
-    selectable_row_frame, window,
+    BigButton, BigGlow, BigHighlight, CancelBox, CancelHighlight, CancelLabel, CancelMark,
+    CheckBox, CheckHighlight, CheckMark, CoinIcon, FlatGlow, FlatMark, ListRow, Outset, OwnFace,
+    RowHighlight, SeeThrough, UiWindow, WindowFill, WindowTitle, big_button, cancel_box, check_box,
+    coins, see_through_hole, selectable_row, selectable_row_frame, window,
 };
 pub use portrait::{
     PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, empty_portrait, portrait,
@@ -153,6 +155,7 @@ pub fn plugin(app: &mut App) {
     let body = fonts::bundled(&mut app.world_mut().resource_mut::<Assets<Font>>());
     app.insert_resource(UiFonts { body })
         .init_resource::<InputFocus>()
+        .init_resource::<button::FocusFromKeys>()
         .init_resource::<ModalStack>()
         .add_message::<UiEvent>()
         .add_message::<Activated>()
@@ -187,6 +190,7 @@ pub fn plugin(app: &mut App) {
                 roll_button::style_roll_buttons,
                 (
                     pieces::style_check_boxes,
+                    pieces::style_cancel_boxes,
                     pieces::style_big_buttons,
                     pieces::style_list_rows,
                     pieces::hide_coin_letters,

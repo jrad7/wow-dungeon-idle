@@ -14,10 +14,11 @@ use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
-    BarFill, BigButton, BigGlow, BigHighlight, BottomTab, CheckBox, CheckMark, Coin, CoinIcon,
-    Disabled, Dressed, FlatGlow, FlatMark, ListRow, Panel, Part, RollButton, RollFace,
-    RollHighlight, RollPicture, RowHighlight, Skin, TabButton, Tabs, Tooltip, TooltipPanel,
-    UiButton, UiFonts, UiSkin, UiWindow, WindowTitle, bottom_tabs, coins, theme,
+    BarFill, BigButton, BigGlow, BigHighlight, BottomTab, CancelBox, CancelLabel, CancelMark,
+    CheckBox, CheckMark, Coin, CoinIcon, Disabled, Dressed, FlatGlow, FlatMark, ListRow, Panel,
+    Part, RollButton, RollFace, RollHighlight, RollPicture, RowHighlight, Skin, TabButton, Tabs,
+    Tooltip, TooltipPanel, UiButton, UiFonts, UiSkin, UiWindow, WindowTitle, bottom_tabs, coins,
+    theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -792,4 +793,93 @@ fn coins_and_bottom_tabs_wear_the_clients_art() {
     );
     let above = flips(&mut app, false);
     assert!(!above.is_empty() && above.iter().all(|flipped| *flipped));
+}
+
+/// The gallery's cancel boxes: the plain one, then the picked one.
+fn cancel_boxes(app: &mut App) -> (Entity, Entity) {
+    let boxes = all_with::<CancelBox>(app);
+    let picked: Vec<bool> = boxes
+        .iter()
+        .map(|found| {
+            app.world()
+                .get::<UiButton>(*found)
+                .expect("a button")
+                .selected
+        })
+        .collect();
+    let plain = boxes[picked.iter().position(|p| !p).expect("a plain box")];
+    let chosen = boxes[picked.iter().position(|p| *p).expect("a picked box")];
+    (plain, chosen)
+}
+
+fn label_of(app: &App, found: Entity) -> String {
+    let label = child_with::<CancelLabel>(app, found);
+    assert!(!shown(app, label), "the label is never shown");
+    app.world().get::<Text>(label).expect("text").0.clone()
+}
+
+// [PRES-060] issue #20: without a client a cancel box is a red square with its X, its label hidden
+// but there for the scripts; the picked one has a gold edge.
+#[test]
+fn without_a_client_a_cancel_box_is_red_with_its_x() {
+    let mut app = gallery(1280, 720);
+    let (plain, chosen) = cancel_boxes(&mut app);
+    for found in [plain, chosen] {
+        assert!(app.world().get::<Dressed>(found).is_none());
+        assert_eq!(
+            app.world().get::<BackgroundColor>(found).expect("flat").0,
+            theme::CANCEL_RED
+        );
+        let mark = child_with::<CancelMark>(&app, found);
+        assert!(shown(&app, mark), "the X shows");
+        assert_eq!(app.world().get::<Text>(mark).expect("text").0, "X");
+        let node = app.world().get::<ComputedNode>(found).expect("a node");
+        assert!(
+            (node.size().x - theme::CANCEL_BOX).abs() < 0.5,
+            "{}",
+            node.size()
+        );
+        assert!(
+            (node.size().y - theme::CANCEL_BOX).abs() < 0.5,
+            "{}",
+            node.size()
+        );
+    }
+    assert_eq!(label_of(&app, plain), "No modifier");
+    assert_eq!(label_of(&app, chosen), "None");
+    assert_eq!(
+        app.world().get::<BorderColor>(chosen).expect("an edge").top,
+        theme::ROLL_PICKED
+    );
+    assert_eq!(
+        app.world().get::<BorderColor>(plain).expect("an edge").top,
+        theme::BORDER
+    );
+}
+
+// [PRES-060] [PRES-091] issue #20 (D2 (b)): on the client a cancel box wears the group-loot Pass
+// picture, down while picked, and its X goes; its label stays for the scripts.
+#[test]
+fn a_dressed_cancel_box_wears_the_pass_picture() {
+    let mut app = gallery(1280, 720);
+    let (skin, handles) = skin_and_handles(&mut app);
+    app.insert_resource(skin);
+    until_settled(&mut app);
+    let (plain, chosen) = cancel_boxes(&mut app);
+    for (found, part) in [(plain, Part::PassUp), (chosen, Part::PassDown)] {
+        assert!(app.world().get::<Dressed>(found).is_some());
+        assert_eq!(
+            app.world().get::<ImageNode>(found).expect("a face").image,
+            handles[&part]
+        );
+        assert!(
+            !shown(&app, child_with::<CancelMark>(&app, found)),
+            "the X goes"
+        );
+    }
+    assert_eq!(label_of(&app, plain), "No modifier");
+    assert_eq!(
+        app.world().get::<BorderColor>(chosen).expect("an edge").top,
+        theme::ROLL_PICKED
+    );
 }

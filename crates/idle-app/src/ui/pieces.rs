@@ -11,6 +11,10 @@
 //!   hears the press, as it does a roll button's pick.
 //! - A selectable row is a list row that can be pressed and picked: the client's list highlight shows
 //!   on the picked one, and fainter under the pointer. It may lead with a portrait.
+//! - A cancel box is a square the size of an icon button that means "none of these" (issue #20). It
+//!   wears the group-loot Pass art, the red "no" sign, where the client is read, and is a red square
+//!   with a gold X where it is not. Its label is a hidden text, for the scripts and the tooltip's
+//!   caller; the gold edge marks it while it is the pick.
 //! - A big button is the log-in screen's `Glues-BigButton-*`, its glow pulsing while it can be pressed.
 //!
 //! Tags: PRES-060, PRES-061, PRES-120.
@@ -24,7 +28,10 @@ use bevy::ui::FocusPolicy;
 use super::button::{Disabled, UiButton, button_colour, layer, layer_seen};
 use super::fonts::UiFonts;
 use super::portrait::{PortraitSource, portrait};
-use super::skin::{BIG_FACE, BIG_FILE, Coin, Dressed, Part, Skin, UiSkin, big_face, check_face};
+use super::skin::{
+    BIG_FACE, BIG_FILE, Coin, Dressed, Part, RollFace, Skin, UiSkin, big_face, check_face,
+    roll_face,
+};
 use super::theme;
 
 /// A widget here that draws its own face, which `style_buttons` leaves alone.
@@ -151,6 +158,146 @@ pub fn coins(fonts: &UiFonts, amounts: &[(u64, Coin)], size: f32) -> impl Bundle
             }
         })),
     )
+}
+
+/// A cancel box: pressed for "none of these" (issue #20). Picked while its `UiButton` is selected.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CancelBox;
+
+/// A cancel box's flat X, hidden once the client's picture is drawn.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CancelMark;
+
+/// A cancel box's label: never shown, but a script presses the box by it.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CancelLabel;
+
+/// The client's highlight over a cancel box under the pointer.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CancelHighlight;
+
+/// A cancel box labelled `label` ("No modifier"). Give it a [`super::tooltip::Tooltip`] where it is
+/// built; add [`Disabled`] to grey it out.
+pub fn cancel_box(fonts: &UiFonts, label: impl Into<String>) -> impl Bundle {
+    (
+        Button,
+        UiButton::default(),
+        TabIndex(0),
+        CancelBox,
+        OwnFace,
+        Node {
+            width: px(theme::CANCEL_BOX),
+            height: px(theme::CANCEL_BOX),
+            flex_shrink: 0.0,
+            border: UiRect::all(px(theme::BORDER_WIDTH)),
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            ..default()
+        },
+        BackgroundColor(theme::CANCEL_RED),
+        BorderColor::all(theme::BORDER),
+        Outline::new(px(0), px(0), theme::TRANSPARENT),
+        Skin::CancelBox,
+        children![
+            (CancelHighlight, layer()),
+            (
+                CancelMark,
+                theme::text(fonts, "X", theme::FONT_BODY, theme::WINDOW_TITLE),
+            ),
+            (
+                CancelLabel,
+                theme::text(fonts, label, theme::FONT_BODY, theme::TEXT),
+                Node {
+                    display: Display::None,
+                    ..default()
+                },
+                Visibility::Hidden,
+            ),
+        ],
+    )
+}
+
+/// Cancel boxes follow their state: the Pass picture where the box is dressed (down while pressed or
+/// picked, its highlight under the pointer), the flat reds where it is not. The picked one has a gold
+/// edge either way. Its X goes once it is dressed.
+#[allow(
+    clippy::type_complexity,
+    reason = "a system's queries, read where they are written"
+)]
+pub(crate) fn style_cancel_boxes(
+    skin: Option<Res<UiSkin>>,
+    mut boxes: Query<
+        (
+            &Interaction,
+            &UiButton,
+            Has<Disabled>,
+            Has<Dressed>,
+            &mut BackgroundColor,
+            &mut BorderColor,
+            Option<&mut ImageNode>,
+            &Children,
+        ),
+        With<CancelBox>,
+    >,
+    mut lights: Query<
+        (&mut ImageNode, &mut Visibility),
+        (With<CancelHighlight>, Without<CancelBox>),
+    >,
+    mut marks: Query<&mut Visibility, (With<CancelMark>, Without<CancelHighlight>)>,
+) {
+    for (interaction, button, disabled, dressed, mut background, mut border, image, children) in
+        &mut boxes
+    {
+        let shown = button.shown(*interaction);
+        let picked = button.selected && !disabled;
+        let mut lit = None;
+        if dressed {
+            if let (Some(skin), Some(mut image)) = (skin.as_deref(), image)
+                && let Some((face, highlight)) =
+                    roll_face(skin, RollFace::Pass, shown, disabled, button.selected)
+            {
+                if image.image != face.image || image.color != face.color {
+                    *image = face;
+                }
+                lit = highlight;
+            }
+        } else {
+            background.set_if_neq(BackgroundColor(match (disabled, shown) {
+                (true, _) => theme::BUTTON_DISABLED,
+                (false, Interaction::Pressed) => theme::CANCEL_RED_PRESSED,
+                (false, Interaction::Hovered) => theme::CANCEL_RED_HOVER,
+                (false, Interaction::None) => theme::CANCEL_RED,
+            }));
+        }
+        let edge = match (picked, dressed) {
+            (true, _) => theme::ROLL_PICKED,
+            (false, true) => theme::TRANSPARENT,
+            (false, false) => theme::BORDER,
+        };
+        border.set_if_neq(BorderColor::all(edge));
+        for child in children {
+            if let Ok((mut image, mut visibility)) = lights.get_mut(*child) {
+                match &lit {
+                    Some(highlight) => {
+                        if image.image != highlight.image {
+                            *image = highlight.clone();
+                        }
+                        visibility.set_if_neq(Visibility::Inherited);
+                    }
+                    None => {
+                        visibility.set_if_neq(Visibility::Hidden);
+                    }
+                }
+            }
+            if let Ok(mut seen) = marks.get_mut(*child) {
+                seen.set_if_neq(if dressed {
+                    Visibility::Hidden
+                } else {
+                    Visibility::Inherited
+                });
+            }
+        }
+    }
 }
 
 /// A coin's letter goes once the client's coin is drawn in its place.
