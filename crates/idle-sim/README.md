@@ -415,8 +415,9 @@ run, guild, progression, loot, policy, offline, save).
   bag to `Run.loot_rolls` and announces them in one `LootRollsHeld` (drop
   order, none when nothing is held; issue #15); `ask_next` asks one `LootRoll` per item (Need and
   Greed, enabled only if a guild hero may roll; Pass); `resolve` lists each
-  eligible random's `random_choice` (Need if `upgrade_delta` says the item is
-  an upgrade for it, else Greed) and the guild heroes' answer (none on Pass),
+  eligible random's `upgrade_choice` (Need if `upgrade_delta` says the item is
+  an upgrade for it, else Greed) and the guild heroes' answer: on Need each
+  guild hero's own `upgrade_choice` (issue #18), on Greed Greed, none on Pass,
   draws `1..=100` on the `loot_roll` stream for the Need rollers, or the Greed
   rollers if nobody Needs (`LootRollEntry.roll` is `None` for a beaten Greed),
   `winner` takes the highest (a tie the earlier slot), emits `LootRolled`

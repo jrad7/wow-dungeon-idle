@@ -299,7 +299,7 @@ pub struct RunView {
 pub struct LootRollView {
     pub item: ItemView,
     /// The members who may roll, in slot order: randoms Need or Greed by their own rule, guild
-    /// heroes by the player's answer.
+    /// heroes by the player's answer, a Need only where the item is an upgrade for them.
     pub rollers: Vec<RollerView>,
     /// Some guild hero may roll: the `LootRoll`'s Need and Greed options are enabled.
     pub guild_can_roll: bool,

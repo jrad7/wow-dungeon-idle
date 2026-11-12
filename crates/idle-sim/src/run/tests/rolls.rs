@@ -137,10 +137,10 @@ fn bare_hands(game: &mut Game, slot: usize) {
 }
 
 /// What party slot `slot` answers on the blade as a random.
-fn random_choice_of(game: &Game, slot: usize) -> LootRollChoice {
+fn upgrade_choice_of(game: &Game, slot: usize) -> LootRollChoice {
     let def = game.content.by_id(&blade_id()).unwrap();
     let m = &game.state.run.as_ref().unwrap().party[slot];
-    crate::run::rolls::random_choice(&game.content, m, def)
+    crate::run::rolls::upgrade_choice(&game.content, m, def)
 }
 
 fn bag(game: &Game) -> Vec<ItemInstanceId> {
@@ -228,8 +228,9 @@ fn a_boss_kill_asks_loot_rolls_before_the_boon_pick() {
 
 // [PROG-054] Only members passing `check_equip` take part (a level-5 hero
 // cannot use the level-13 blade); a Pass leaves the guild heroes out while
-// randoms still take part; Need or Greed brings every eligible guild hero in
-// with that answer; every roll is 1..=100 and the highest wins. With no
+// randoms still take part; Greed brings every eligible guild hero in as a
+// Greed, Need brings each in by its own gear (Need on an upgrade, else Greed,
+// issue #18); every roll is 1..=100 and the highest wins. With no
 // guild hero able to use it, Need and Greed are disabled and only Pass is
 // left.
 #[test]
@@ -244,6 +245,7 @@ fn who_rolls_follows_check_equip_and_the_answer() {
         // Slot 4, a random, at level 5: the blade needs 13.
         game.state.run.as_mut().unwrap().party[4].hero.level = 5;
         let blade = held_blade(&game);
+        let own = [upgrade_choice_of(&game, 0), upgrade_choice_of(&game, 1)];
         let rolled = roll_all(&mut game, option);
         let (_, rolls, guild, winner, _) = rolled.iter().find(|r| r.0 == blade).unwrap();
         assert_eq!(*guild, LootRollChoice::from_option(option));
@@ -252,7 +254,12 @@ fn who_rolls_follows_check_equip_and_the_answer() {
             assert_eq!(r.hero.is_some(), r.slot < 2, "slot {}", r.slot);
             assert_ne!(r.choice, LootRollChoice::Pass);
             if r.hero.is_some() {
-                assert_eq!(r.choice, *guild);
+                let expect = if *guild == LootRollChoice::Need {
+                    own[usize::from(r.slot)]
+                } else {
+                    *guild
+                };
+                assert_eq!(r.choice, expect, "slot {}", r.slot);
             }
             assert!(r.roll.is_none_or(|n| (1..=100).contains(&n)));
         }
@@ -276,12 +283,12 @@ fn a_random_needs_an_upgrade_and_greeds_the_rest() {
     let mut needs = 0;
     for slot in 1..5 {
         bare_hands(&mut game, slot);
-        if random_choice_of(&game, slot) == LootRollChoice::Need {
+        if upgrade_choice_of(&game, slot) == LootRollChoice::Need {
             needs += 1;
         }
         wield_blades(&mut game, slot);
         assert_eq!(
-            random_choice_of(&game, slot),
+            upgrade_choice_of(&game, slot),
             LootRollChoice::Greed,
             "slot {slot}"
         );
@@ -298,8 +305,13 @@ fn a_random_needs_an_upgrade_and_greeds_the_rest() {
 #[test]
 fn need_rolls_before_greed() {
     for seed in [3, 11, 21, 40] {
-        // The guild Needs; the randoms hold blades, so they Greed.
+        // The guild Needs with empty hands, so the blade is an upgrade for
+        // it; the randoms hold blades, so they Greed.
         let (mut game, _) = boss_killed(seed, 15, &[0, 1]);
+        for slot in 0..2 {
+            bare_hands(&mut game, slot);
+            assert_eq!(upgrade_choice_of(&game, slot), LootRollChoice::Need);
+        }
         for slot in 2..5 {
             wield_blades(&mut game, slot);
         }
@@ -335,7 +347,7 @@ fn need_rolls_before_greed() {
     let needer = (2..5)
         .find(|&s| {
             bare_hands(&mut game, s);
-            random_choice_of(&game, s) == LootRollChoice::Need
+            upgrade_choice_of(&game, s) == LootRollChoice::Need
         })
         .expect("an empty-handed random Needs the blade");
     let blade = held_blade(&game);
@@ -354,6 +366,65 @@ fn need_rolls_before_greed() {
             .iter()
             .any(|r| usize::from(r.slot) == needer && r.roll.is_some())
     );
+}
+
+// [PROG-054] [PROG-057] On a Need answer a guild hero Needs only an item
+// that is an upgrade for it and Greeds otherwise (issue #18): the empty-handed
+// hero Needs and wins, the one already wielding blades Greeds and draws
+// nothing.
+#[test]
+fn a_guild_need_is_greed_for_heroes_it_does_not_upgrade() {
+    let (mut game, _) = boss_killed(11, 15, &[0, 1]);
+    bare_hands(&mut game, 0);
+    wield_blades(&mut game, 1);
+    for slot in 2..5 {
+        wield_blades(&mut game, slot);
+    }
+    assert_eq!(upgrade_choice_of(&game, 0), LootRollChoice::Need);
+    let blade = held_blade(&game);
+    let rolled = roll_all(&mut game, NEED);
+    let (_, rolls, guild, winner, to_bag) = rolled.iter().find(|r| r.0 == blade).unwrap();
+    assert_eq!(*guild, LootRollChoice::Need);
+    let entry = |slot: u8| rolls.iter().find(|r| r.slot == slot).unwrap();
+    assert_eq!(entry(0).choice, LootRollChoice::Need);
+    assert!(entry(0).roll.is_some());
+    assert_eq!(entry(1).choice, LootRollChoice::Greed);
+    assert!(entry(1).roll.is_none());
+    assert_eq!(
+        rolls
+            .iter()
+            .filter(|r| r.choice == LootRollChoice::Need)
+            .count(),
+        1
+    );
+    assert_eq!(*winner, Some(0));
+    assert!(*to_bag);
+}
+
+// [PROG-057] Owner decision D1 (a) of issue #18: a Need answer on an item
+// that is an upgrade for no eligible guild hero makes them all Greed.
+#[test]
+fn a_guild_need_on_no_upgrade_is_all_greed() {
+    let (mut game, _) = boss_killed(11, 15, &[0, 1]);
+    for slot in 0..5 {
+        wield_blades(&mut game, slot);
+    }
+    let blade = held_blade(&game);
+    let rolled = roll_all(&mut game, NEED);
+    let (_, rolls, guild, winner, to_bag) = rolled.iter().find(|r| r.0 == blade).unwrap();
+    assert_eq!(*guild, LootRollChoice::Need);
+    let guild_rolls: Vec<_> = rolls.iter().filter(|r| r.hero.is_some()).collect();
+    assert_eq!(guild_rolls.len(), 2);
+    assert!(
+        guild_rolls
+            .iter()
+            .all(|r| r.choice == LootRollChoice::Greed)
+    );
+    // No Need anywhere, so every Greed rolls.
+    assert!(rolls.iter().all(|r| r.roll.is_some()));
+    assert!(winner.is_some());
+    let w = rolls.iter().find(|r| Some(r.slot) == *winner).unwrap();
+    assert_eq!(*to_bag, w.hero.is_some());
 }
 
 // [PROG-054] A tie goes to the earlier party slot; an entry with no roll

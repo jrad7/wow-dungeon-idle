@@ -5,7 +5,9 @@
 //! member can wear out of the loot bag into `Run.loot_rolls`; [`ask_next`]
 //! asks one `LootRoll` (Need, Greed or Pass) per held item, in drop order;
 //! [`resolve`] rolls it on the `loot_roll` stream, Need before Greed, and
-//! places the item, then asks the next or goes on to the offer step.
+//! places the item, then asks the next or goes on to the offer step. A Need
+//! answer is per guild hero (issue #18): each Needs only where the item is
+//! an upgrade for it, as randoms always do.
 
 use idle_content::ContentDb;
 use idle_content::common::ChoiceKind;
@@ -22,7 +24,7 @@ use crate::state::{ChoiceContext, ChoiceOption, OptionAction, OptionFacts, Party
 /// The party slots that may roll on `item` (`[PROG-054]`): `check_equip`
 /// passes for the member's class at its current level in the item's home
 /// slot, the `Command::Equip` rule. Guild heroes and randoms alike; whether
-/// a guild hero rolls is the answer's.
+/// and how a guild hero rolls follows the answer ([`resolve`]).
 pub(crate) fn eligible(content: &ContentDb, party: &[PartyMember], item: &ItemDef) -> Vec<u8> {
     let slot = home_slot(item.slot_kind);
     party
@@ -77,9 +79,10 @@ pub(crate) fn hold(ctx: &mut Ctx<'_>, from: usize) {
 /// The `LootRoll`'s option labels, in option order (`[PROG-054]`).
 pub(crate) const OPTION_LABELS: [&str; 3] = ["Need", "Greed", "Pass"];
 
-/// What a random party member answers on `item` (`[PROG-057]`): Need when
-/// the item is an upgrade for its own gear (`upgrade_delta`), else Greed.
-pub(crate) fn random_choice(
+/// How a member who rolls by its own gear answers on `item` (`[PROG-057]`):
+/// Need on an upgrade (`upgrade_delta`), else Greed. Randoms always roll so;
+/// guild heroes do when the player answers Need (`[PROG-054]`).
+pub(crate) fn upgrade_choice(
     content: &ContentDb,
     member: &PartyMember,
     item: &ItemDef,
@@ -145,8 +148,8 @@ pub(crate) fn ask_next(ctx: &mut Ctx<'_>) -> bool {
 
 /// Applies a `LootRoll` answer to the first held item (`[PROG-054]`,
 /// `[PROG-055]`, `[PROG-057]`): every eligible random Needs or Greeds by
-/// [`random_choice`], every eligible guild hero gives `guild` (none on a
-/// Pass). If anyone Needs, only the Need rollers draw `1..=100` on the
+/// [`upgrade_choice`]; every eligible guild hero does too when `guild` is
+/// Need, and gives `guild` otherwise (Greed, or none on a Pass). If anyone Needs, only the Need rollers draw `1..=100` on the
 /// `loot_roll` stream, in slot order; else the Greed rollers do. The highest
 /// wins, a tie the earlier slot. A guild win or an item no one rolled on goes
 /// into the bag; a random's win leaves the run. `LootRolled`, then [`next`].
@@ -171,10 +174,12 @@ pub(crate) fn resolve(ctx: &mut Ctx<'_>, guild: LootRollChoice) {
         let Some(m) = run.party.get(usize::from(slot)) else {
             continue;
         };
-        let choice = match (m.is_guild, def) {
-            (true, _) => guild,
-            (false, Some(def)) => random_choice(content, m, def),
-            (false, None) => continue,
+        let choice = match (m.is_guild, guild, def) {
+            (true, LootRollChoice::Need, Some(def)) | (false, _, Some(def)) => {
+                upgrade_choice(content, m, def)
+            }
+            (true, answer, _) => answer,
+            (false, _, None) => continue,
         };
         if choice == LootRollChoice::Pass {
             continue;
