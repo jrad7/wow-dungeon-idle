@@ -125,6 +125,10 @@ game's format, through the same writer as this tool (`idle-render`'s `DungeonPat
    stand; `R` moves the selected arena to where you stand and face, or with none adds one to the
    nearest segment with fights (or the boss stepped to); `X` deletes it. A placed or moved arena is
    saved with no floor, and the bake below measures it, refusing a spot with no clear rows.
+   `P` places the muster point, where the party stands to buff before the run (the preparation, issue
+   #17), at your position and facing; press it again to move it. It is the entrance segment's arena,
+   so the bake measures its floor and keeps it, and editing the entrance's waypoints does not drop it.
+   Place it near the first waypoint: the walk itself still starts there.
 4. `Ctrl+S` saves to `target/recorded/<dungeon>.json` (`--out` elsewhere). Save often; a partial walk
    loads again with `--edit recorded`.
 5. `just path-author-recorded ragefire_chasm` bakes it into `content/base/dungeons/<d>/path.json` and
@@ -133,7 +137,8 @@ game's format, through the same writer as this tool (`idle-render`'s `DungeonPat
 6. Set `"recorded": true` for that dungeon in `dungeons.json`, so `just path-author` and `just
    path-author-check` keep your walk (they re-bake it rather than generate a new one), and copy the
    report's `length_ticks at speed` into `dungeon.json` as for a generated walk (task 5.5.2 does the rest:
-   arenas, goldens, the balance reports).
+   arenas, goldens, the balance reports). A dungeon whose game file has a muster point must be
+   `recorded: true`, or `just path-author` regenerates the walk without it.
 
 `--from-recorded` keeps every waypoint and yaw as recorded and each arena the file has (baking a
 floor for one that has none). A boss segment's last waypoint is the boss's spot. It refuses a file

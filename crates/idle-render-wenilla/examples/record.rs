@@ -29,11 +29,15 @@
 //! on the fight's eleven places; `R` moves the selected arena to where the character stands and faces,
 //! or with none selected adds one there to the nearest segment with fights; `X` deletes the selected
 //! one. `Shift` with `,` or `.` steps through the bosses only: to a boss's arena, or with none to the
-//! boss's spot, where `R` adds one to that boss's segment. An arena placed or moved here is saved with no floor, for `path-author --from-recorded` to bake.
+//! boss's spot, where `R` adds one to that boss's segment. `P` places the muster point, where the party
+//! stands to buff before the run (`[PRES-118]`, issue #17), at the character's position and facing, or
+//! moves it there: it is segment 0's arena (the entrance has no fights), kept whatever the entrance's
+//! waypoints do, and `,` `.` `V` `X` treat it as any arena. An arena placed or moved here is saved with
+//! no floor, for `path-author --from-recorded` to bake.
 //!
 //! Script commands, one a line, `#` for a comment: `wait SECS`, `walk X Y` (walk there through the
 //! same movement as the keys), `drop`, `boss`, `end`, `undo`, `select N`, `goto` (to the selected),
-//! `move`, `insert`, `delete`, `next_arena`, `prev_arena`, `next_boss`, `prev_boss`, `view`, `place_arena`, `delete_arena`,
+//! `move`, `insert`, `delete`, `next_arena`, `prev_arena`, `next_boss`, `prev_boss`, `view`, `place_arena`, `delete_arena`, `muster`,
 //! `save`, `shot PATH`, `quit`.
 
 use std::collections::{BTreeSet, VecDeque};
@@ -464,7 +468,10 @@ impl Recording {
                 .arenas
                 .iter()
                 .filter(|a| {
-                    (a.hand && (a.at.segment as usize) < self.ends.len())
+                    // Segment 0's arena is the muster point (issue #17): the bake places no other
+                    // there, so it is kept whatever the entrance's waypoints did.
+                    (a.at.segment == 0 && !self.ends.is_empty())
+                        || (a.hand && (a.at.segment as usize) < self.ends.len())
                         || kept.contains(&a.at.segment)
                 })
                 .map(|a| a.at.clone())
@@ -534,6 +541,44 @@ impl Recording {
         Ok((at, format!("added {}", self.arena_label(at))))
     }
 
+    /// The muster point stands here facing `facing` (`[PRES-118]`): where the party buffs before the
+    /// run. It is segment 0's arena (the entrance has no fights), moved if there is one, else added
+    /// first in the list. Its floor is left for `path-author --from-recorded` to bake.
+    fn place_muster(&mut self, pos: [f32; 3], facing: f32) -> Result<(usize, String), String> {
+        if self.ends.is_empty() {
+            return Err("end the entrance segment first (N) to place the muster point".to_owned());
+        }
+        let facing = facing.rem_euclid(std::f32::consts::TAU);
+        if let Some(i) = self.arenas.iter().position(|a| a.at.segment == 0) {
+            let arena = &mut self.arenas[i];
+            arena.at.origin = pos;
+            arena.at.facing = facing;
+            arena.at.floor = None;
+            arena.at.clear_left = None;
+            arena.hand = true;
+            return Ok((i, format!("moved the {}", self.arena_label(i))));
+        }
+        self.arenas.insert(
+            0,
+            Arena {
+                at: ArenaOverride {
+                    segment: 0,
+                    origin: pos,
+                    facing,
+                    floor: None,
+                    clear_left: None,
+                },
+                hand: true,
+            },
+        );
+        Ok((0, format!("placed the {}", self.arena_label(0))))
+    }
+
+    /// Whether the file has a muster point (segment 0's arena).
+    fn has_muster(&self) -> bool {
+        self.arenas.iter().any(|a| a.at.segment == 0)
+    }
+
     fn delete_arena(&mut self, i: usize) -> Result<String, String> {
         if i >= self.arenas.len() {
             return Err("no such arena".to_owned());
@@ -541,7 +586,9 @@ impl Recording {
         let label = self.arena_label(i);
         let s = self.arenas.remove(i).at.segment;
         let left = self.arenas.iter().filter(|a| a.at.segment == s).count();
-        Ok(if left == 0 {
+        Ok(if s == 0 {
+            format!("deleted the {label}: the preparation stands at the path start; P places one")
+        } else if left == 0 {
             format!(
                 "deleted {label}; segment {s} has none now, so path-author will pick one again (likely the same spot): R places yours"
             )
@@ -579,16 +626,19 @@ impl Recording {
         };
         let s = a.at.segment as usize;
         let id = self.segments.get(s).map_or("?", |info| info.id.as_str());
+        let here = if a.hand { ", placed here" } else { "" };
+        if s == 0 {
+            return format!("muster point (segment 0, {id}{here})");
+        }
         let boss = self
             .segments
             .get(s)
             .and_then(|info| info.boss.as_deref())
             .map_or(String::new(), |b| format!(", boss {b}"));
         format!(
-            "arena {} of {} (segment {s}, {id}{boss}{})",
+            "arena {} of {} (segment {s}, {id}{boss}{here})",
             i + 1,
             self.arenas.len(),
-            if a.hand { ", placed here" } else { "" }
         )
     }
 
@@ -622,6 +672,8 @@ enum Command {
     View,
     ArenaPlace,
     ArenaDelete,
+    /// `P`: the muster point here.
+    Muster,
     Save,
     Shot(PathBuf),
     Quit,
@@ -660,6 +712,7 @@ fn parse_script(text: &str) -> Result<Vec<Command>, String> {
             "view" => Command::View,
             "place_arena" => Command::ArenaPlace,
             "delete_arena" => Command::ArenaDelete,
+            "muster" => Command::Muster,
             "save" => Command::Save,
             "shot" => Command::Shot(PathBuf::from(words.get(1).copied().unwrap_or("shot.png"))),
             "quit" => Command::Quit,
@@ -879,7 +932,7 @@ fn main() -> AppExit {
             view: false,
             stand_ins: Vec::new(),
             typed: String::new(),
-            message: "F drop, B boss's spot, N end segment, , . arenas, V game camera, Ctrl+S save, F1 help"
+            message: "F drop, B boss's spot, N end segment, , . arenas, P muster point, V game camera, Ctrl+S save, F1 help"
                 .to_owned(),
             dirty: false,
             help: true,
@@ -1078,6 +1131,8 @@ fn steer(
         command = Some(Command::ArenaPlace);
     } else if pressed(KeyCode::KeyX) {
         command = Some(Command::ArenaDelete);
+    } else if pressed(KeyCode::KeyP) {
+        command = Some(Command::Muster);
     } else if pressed(KeyCode::KeyG) {
         recorder.fly = !recorder.fly;
         recorder.message = format!("flying {}", if recorder.fly { "on" } else { "off" });
@@ -1295,6 +1350,13 @@ fn apply(
             recorder.arena = Some(i);
             m
         }
+        Command::Muster => {
+            let facing = recorder.facing;
+            let (i, m) = recorder.recording.place_muster(here, facing)?;
+            recorder.arena = Some(i);
+            recorder.target = None;
+            m
+        }
         Command::ArenaDelete => {
             let i = recorder.arena.ok_or("select an arena first (, or .)")?;
             let segment = recorder
@@ -1344,6 +1406,7 @@ fn apply(
             | Command::Delete
             | Command::ArenaPlace
             | Command::ArenaDelete
+            | Command::Muster
     ) {
         recorder.dirty = true;
     }
@@ -1579,8 +1642,13 @@ fn draw_hud(
             r.arenas.len()
         ),
     };
+    let muster = if r.has_muster() {
+        "muster: set"
+    } else {
+        "muster: none, P to place"
+    };
     let mut text = format!(
-        "{}  {}\n{segment}{arena_line}\nwaypoints {} (this segment from {}), at [{:.1}, {:.1}, {:.1}] facing {:.0}°{}{}\n{}",
+        "{}  {}  {muster}\n{segment}{arena_line}\nwaypoints {} (this segment from {}), at [{:.1}, {:.1}, {:.1}] facing {:.0}°{}{}\n{}",
         r.id,
         if recorder.dirty { "unsaved" } else { "saved" },
         r.points.len(),
@@ -1604,7 +1672,8 @@ fn draw_hud(
             "\nWASD walk, Q/E strafe, Shift fast, right mouse look, wheel zoom, G fly (PgUp/PgDn)\
              \nF drop waypoint, B boss's spot (ends segment), N end segment, Backspace undo, Ctrl+S save\
              \nnumber+Enter or [ ] select, T go to it, M move it here, I insert after it, Del delete, Esc clear\
-             \n, . step through arenas (Shift: bosses only), V the game's camera, R arena here (moves the selected one), X delete arena; F1 hides this",
+             \n, . step through arenas (Shift: bosses only), V the game's camera, R arena here (moves the selected one), X delete arena\
+             \nP muster point here (where the party buffs before the run); F1 hides this",
         );
     }
     if let Ok(mut hud) = hud.single_mut() {
@@ -1827,6 +1896,66 @@ mod tests {
         }
     }
 
+    // [PRES-118] [PRES-043] The muster point (issue #17) is segment 0's arena: placed first, moved by a
+    // second press, kept through edits to the entrance, saved and read back, deleted like any arena.
+    #[test]
+    fn the_muster_point_is_placed_moved_and_kept() {
+        let (d, game) = rfc();
+        let mut r = Recording::load(&game, d.segments()).unwrap();
+        let n = game.arena_overrides.len();
+        assert!(!r.has_muster());
+        let p1 = r.points[1].pos;
+        let here = [p1[0] + 1.0, p1[1], p1[2]];
+        let (i, m) = r.place_muster(here, -1.0).unwrap();
+        assert_eq!(i, 0);
+        assert!(m.contains("muster point (segment 0"), "{m}");
+        assert!(r.has_muster());
+        let out = r.to_path();
+        assert_eq!(out.arena_overrides.len(), n + 1);
+        let muster = &out.arena_overrides[0];
+        assert_eq!((muster.segment, muster.origin), (0, here));
+        assert!((0.0..std::f32::consts::TAU).contains(&muster.facing));
+        assert!(muster.floor.is_none());
+
+        // Pressed again it moves, and there is still one.
+        let there = [p1[0] - 1.0, p1[1], p1[2]];
+        let (i, m) = r.place_muster(there, 0.5).unwrap();
+        assert_eq!(i, 0);
+        assert!(m.starts_with("moved the muster point"), "{m}");
+        assert_eq!(r.to_path().arena_overrides.len(), n + 1);
+
+        // Editing the entrance's waypoints keeps it, even once saved and loaded (no longer "hand").
+        r.move_to(1, [p1[0] + 2.0, p1[1], p1[2]]).unwrap();
+        let out = r.to_path();
+        assert_eq!(out.arena_overrides[0].segment, 0);
+        assert_eq!(out.arena_overrides[0].origin, there);
+        let again = DungeonPath::parse(&out.to_json()).unwrap();
+        // The writer rounds, so compare what was read back.
+        assert_eq!(again.arena_overrides.len(), out.arena_overrides.len());
+        let read = again.arena_overrides[0].clone();
+        assert_eq!(read.segment, 0);
+        let mut reloaded = Recording::load(&again, d.segments()).unwrap();
+        assert!(reloaded.has_muster() && !reloaded.arenas[0].hand);
+        let q = reloaded.points[1].pos;
+        reloaded.move_to(1, [q[0] + 1.0, q[1], q[2]]).unwrap();
+        assert_eq!(reloaded.to_path().arena_overrides[0], read);
+
+        let m = r.delete_arena(0).unwrap();
+        assert!(m.contains("muster point"), "{m}");
+        assert!(!r.has_muster());
+        assert_eq!(r.to_path().arena_overrides.len(), n);
+    }
+
+    // [PRES-118]
+    #[test]
+    fn the_muster_point_needs_the_entrance_ended() {
+        let (d, _) = rfc();
+        let mut r = Recording::new("path:ragefire_chasm".into(), [0.0, 0.0, 0.0], d.segments());
+        let err = r.place_muster([1.0, 0.0, 0.0], 0.0).unwrap_err();
+        assert!(err.contains("end the entrance segment first"), "{err}");
+        assert!(r.arenas.is_empty());
+    }
+
     // [PRES-043] Arenas by hand: a moved one keeps its place in the file with no floor (for path-author
     // to bake); a new one goes to the nearest segment with fights, or the boss segment stepped to, in
     // segment order; a deleted one is gone; a hand arena survives its segment's waypoints changing; the
@@ -1932,6 +2061,7 @@ mod tests {
                 Command::ArenaDelete
             ]
         );
+        assert_eq!(parse_script("muster\n").unwrap(), vec![Command::Muster]);
         let err = parse_script("drop\nfly 3\n").unwrap_err();
         assert!(err.contains("line 2"), "{err}");
         assert!(parse_script("walk 1\n").is_err());
