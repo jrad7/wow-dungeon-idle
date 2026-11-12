@@ -1,0 +1,375 @@
+{
+  "kind": "career_report",
+  "generated": "2026-11-12T02:58:01Z",
+  "content": {
+    "pack": "base",
+    "version": 4,
+    "hash": "blake3:6f529a5585b0a940bce11e480adfc4151f9cc101f82063f59d846f991797d2dd"
+  },
+  "hours": 24,
+  "seeds": 200,
+  "seed_base": 1,
+  "hero": {
+    "race": "race:dwarf",
+    "class": "class:warrior",
+    "spec": "spec:warrior.protection"
+  },
+  "rest_ticks": 600,
+  "dungeons": {
+    "dungeon:deadmines": {
+      "reached_bp": 10000,
+      "first_clear_hours": {
+        "p10": 0.72,
+        "p50": 0.86,
+        "p90": 1.25
+      },
+      "first_clear_runs": {
+        "p10": 1.0,
+        "p50": 1.0,
+        "p90": 2.0
+      },
+      "runs_mean": 158.51,
+      "clears_mean": 157.07,
+      "wipes_mean": 0.575
+    },
+    "dungeon:ragefire_chasm": {
+      "reached_bp": 10000,
+      "first_clear_hours": {
+        "p10": 0.15,
+        "p50": 0.17,
+        "p90": 0.21
+      },
+      "first_clear_runs": {
+        "p10": 1.0,
+        "p50": 1.0,
+        "p90": 1.0
+      },
+      "runs_mean": 1.03,
+      "clears_mean": 1.0,
+      "wipes_mean": 0.03
+    },
+    "dungeon:wailing_caverns": {
+      "reached_bp": 10000,
+      "first_clear_hours": {
+        "p10": 0.52,
+        "p50": 0.58,
+        "p90": 1.02
+      },
+      "first_clear_runs": {
+        "p10": 1.0,
+        "p50": 1.0,
+        "p90": 3.0
+      },
+      "runs_mean": 1.54,
+      "clears_mean": 1.0,
+      "wipes_mean": 0.54
+    }
+  },
+  "level_cap": {
+    "level": 25,
+    "reached_bp": 10000,
+    "hours": {
+      "p10": 8.64,
+      "p50": 9.31,
+      "p90": 10.62
+    }
+  },
+  "at_hours": {
+    "1": {
+      "hero_level": {
+        "p10": 16.0,
+        "p50": 17.0,
+        "p90": 17.0,
+        "mean": 16.555
+      },
+      "roster_level_mean": 16.61,
+      "roster": {
+        "p10": 1.0,
+        "p50": 2.0,
+        "p90": 3.0,
+        "mean": 2.04
+      },
+      "rare_heroes": {
+        "p10": 1.0,
+        "p50": 2.0,
+        "p90": 3.0,
+        "mean": 2.04
+      },
+      "guild_level": {
+        "p10": 0.0,
+        "p50": 2.0,
+        "p90": 2.0,
+        "mean": 1.44
+      },
+      "gold_copper": {
+        "p10": 10291.0,
+        "p50": 41600.0,
+        "p90": 63689.0,
+        "mean": 40915.945
+      },
+      "runs_mean": 4.66,
+      "clears_mean": 2.93,
+      "wipes_mean": 0.82,
+      "items_mean": {
+        "common": 7.595,
+        "poor": 8.635,
+        "rare": 10.105,
+        "uncommon": 17.8
+      }
+    },
+    "2": {
+      "hero_level": {
+        "p10": 18.0,
+        "p50": 18.0,
+        "p90": 18.0,
+        "mean": 18.0
+      },
+      "roster_level_mean": 18.026,
+      "roster": {
+        "p10": 2.0,
+        "p50": 3.0,
+        "p90": 5.0,
+        "mean": 3.36
+      },
+      "rare_heroes": {
+        "p10": 2.0,
+        "p50": 3.0,
+        "p90": 5.0,
+        "mean": 3.36
+      },
+      "guild_level": {
+        "p10": 3.0,
+        "p50": 4.0,
+        "p90": 4.0,
+        "mean": 3.66
+      },
+      "gold_copper": {
+        "p10": 95659.0,
+        "p50": 144440.0,
+        "p90": 180472.0,
+        "mean": 141824.275
+      },
+      "runs_mean": 10.03,
+      "clears_mean": 8.035,
+      "wipes_mean": 1.08,
+      "items_mean": {
+        "common": 18.02,
+        "poor": 19.795,
+        "rare": 28.05,
+        "uncommon": 47.405
+      }
+    },
+    "4": {
+      "hero_level": {
+        "p10": 20.0,
+        "p50": 20.0,
+        "p90": 21.0,
+        "mean": 20.07
+      },
+      "roster_level_mean": 19.977,
+      "roster": {
+        "p10": 4.0,
+        "p50": 5.0,
+        "p90": 5.0,
+        "mean": 4.585
+      },
+      "rare_heroes": {
+        "p10": 4.0,
+        "p50": 5.0,
+        "p90": 5.0,
+        "mean": 4.585
+      },
+      "guild_level": {
+        "p10": 6.0,
+        "p50": 7.0,
+        "p90": 7.0,
+        "mean": 6.63
+      },
+      "gold_copper": {
+        "p10": 315669.0,
+        "p50": 387353.0,
+        "p90": 452572.0,
+        "mean": 383472.585
+      },
+      "runs_mean": 22.36,
+      "clears_mean": 20.32,
+      "wipes_mean": 1.145,
+      "items_mean": {
+        "common": 42.125,
+        "poor": 45.53,
+        "rare": 70.265,
+        "uncommon": 117.29
+      }
+    },
+    "8": {
+      "hero_level": {
+        "p10": 23.0,
+        "p50": 24.0,
+        "p90": 24.0,
+        "mean": 23.45
+      },
+      "roster_level_mean": 23.307,
+      "roster": {
+        "p10": 5.0,
+        "p50": 5.0,
+        "p90": 5.0,
+        "mean": 4.985
+      },
+      "rare_heroes": {
+        "p10": 5.0,
+        "p50": 5.0,
+        "p90": 5.0,
+        "mean": 4.985
+      },
+      "guild_level": {
+        "p10": 9.0,
+        "p50": 10.0,
+        "p90": 11.0,
+        "mean": 10.045
+      },
+      "gold_copper": {
+        "p10": 776202.0,
+        "p50": 913570.0,
+        "p90": 1028842.0,
+        "mean": 906647.975
+      },
+      "runs_mean": 48.965,
+      "clears_mean": 46.94,
+      "wipes_mean": 1.145,
+      "items_mean": {
+        "common": 94.305,
+        "poor": 101.12,
+        "rare": 162.49,
+        "uncommon": 266.98
+      }
+    },
+    "12": {
+      "hero_level": {
+        "p10": 25.0,
+        "p50": 25.0,
+        "p90": 25.0,
+        "mean": 24.97
+      },
+      "roster_level_mean": 24.952,
+      "roster": {
+        "p10": 5.0,
+        "p50": 5.0,
+        "p90": 5.0,
+        "mean": 5.0
+      },
+      "rare_heroes": {
+        "p10": 5.0,
+        "p50": 5.0,
+        "p90": 5.0,
+        "mean": 5.0
+      },
+      "guild_level": {
+        "p10": 12.0,
+        "p50": 12.0,
+        "p90": 13.0,
+        "mean": 12.425
+      },
+      "gold_copper": {
+        "p10": 1264953.0,
+        "p50": 1473656.0,
+        "p90": 1620083.0,
+        "mean": 1452095.995
+      },
+      "runs_mean": 76.695,
+      "clears_mean": 74.675,
+      "wipes_mean": 1.145,
+      "items_mean": {
+        "common": 148.685,
+        "poor": 159.28,
+        "rare": 257.96,
+        "uncommon": 423.67
+      }
+    },
+    "16": {
+      "hero_level": {
+        "p10": 25.0,
+        "p50": 25.0,
+        "p90": 25.0,
+        "mean": 25.0
+      },
+      "roster_level_mean": 25.0,
+      "roster": {
+        "p10": 5.0,
+        "p50": 5.0,
+        "p90": 5.0,
+        "mean": 5.0
+      },
+      "rare_heroes": {
+        "p10": 5.0,
+        "p50": 5.0,
+        "p90": 5.0,
+        "mean": 5.0
+      },
+      "guild_level": {
+        "p10": 13.0,
+        "p50": 14.0,
+        "p90": 15.0,
+        "mean": 14.17
+      },
+      "gold_copper": {
+        "p10": 1766522.0,
+        "p50": 2025344.0,
+        "p90": 2227163.0,
+        "mean": 2004318.88
+      },
+      "runs_mean": 104.81,
+      "clears_mean": 102.785,
+      "wipes_mean": 1.145,
+      "items_mean": {
+        "common": 203.84,
+        "poor": 218.05,
+        "rare": 355.185,
+        "uncommon": 581.69
+      }
+    },
+    "24": {
+      "hero_level": {
+        "p10": 25.0,
+        "p50": 25.0,
+        "p90": 25.0,
+        "mean": 25.0
+      },
+      "roster_level_mean": 25.0,
+      "roster": {
+        "p10": 5.0,
+        "p50": 5.0,
+        "p90": 5.0,
+        "mean": 5.0
+      },
+      "rare_heroes": {
+        "p10": 5.0,
+        "p50": 5.0,
+        "p90": 5.0,
+        "mean": 5.0
+      },
+      "guild_level": {
+        "p10": 16.0,
+        "p50": 17.0,
+        "p90": 18.0,
+        "mean": 16.965
+      },
+      "gold_copper": {
+        "p10": 2765715.0,
+        "p50": 3140200.0,
+        "p90": 3419663.0,
+        "mean": 3110833.24
+      },
+      "runs_mean": 161.08,
+      "clears_mean": 159.07,
+      "wipes_mean": 1.145,
+      "items_mean": {
+        "common": 313.835,
+        "poor": 335.105,
+        "rare": 550.03,
+        "uncommon": 899.565
+      }
+    }
+  },
+  "stalled": 0,
+  "elapsed_wall_ms": 49271
+}
