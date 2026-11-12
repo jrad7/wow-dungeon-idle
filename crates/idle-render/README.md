@@ -10,6 +10,10 @@ load unfinished, for a test of what waits on one.
 `camera_follow_path` and `set_camera`, so every implementation moves the camera the same
 way. `tile` holds `[PRES-011]`'s letter tiles as plain pixels, shared by the stub and by any
 renderer's stand-in for a missing icon (`[PRES-013]`).
+`ModelRenderer::set_in_front` asks for a model drawn over the world, never hidden or dimmed by it,
+as the Guild Hall's party floats in front of its portal view (`[PRES-122]`, issue #21 round 3). Its
+default body does nothing, for a renderer with nothing in front of its models; the
+`RecordingRenderer` logs it as `RenderCall::SetInFront`.
 
 - **Specs:** 01 §4.3 (`[ARCH-030]`), 10 §3.3 and §4 (`[PRES-010]`, `[PRES-013]`),
   12 §3.8, ADR-0006, ADR-0046. Spec 10 §3.3 states this port's signatures.

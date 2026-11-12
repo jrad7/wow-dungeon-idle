@@ -45,6 +45,10 @@ pub enum RenderCall {
         model: ModelHandle,
         visible: bool,
     },
+    SetInFront {
+        model: ModelHandle,
+        in_front: bool,
+    },
     Despawn(ModelHandle),
     Anchor {
         model: ModelHandle,
@@ -276,6 +280,10 @@ impl ModelRenderer for RecordingRenderer {
 
     fn set_visible(&mut self, h: ModelHandle, visible: bool) {
         self.log.push(RenderCall::SetVisible { model: h, visible });
+    }
+
+    fn set_in_front(&mut self, h: ModelHandle, in_front: bool) {
+        self.log.push(RenderCall::SetInFront { model: h, in_front });
     }
 
     fn despawn(&mut self, h: ModelHandle) {
@@ -576,6 +584,24 @@ mod tests {
         assert!(log.calls().contains(&RenderCall::SetVisible {
             model: h,
             visible: false
+        }));
+    }
+
+    // [PRES-122] spec 10 §3.3
+    #[test]
+    fn set_in_front_records() {
+        let (mut r, log) = boxed();
+        let h = r.spawn(&defias(), "Overseer", POSE);
+        r.set_in_front(h, true);
+        r.set_in_front(h, false);
+        let calls = log.calls();
+        assert!(calls.contains(&RenderCall::SetInFront {
+            model: h,
+            in_front: true
+        }));
+        assert!(calls.contains(&RenderCall::SetInFront {
+            model: h,
+            in_front: false
         }));
     }
 

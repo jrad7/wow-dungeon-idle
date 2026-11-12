@@ -223,6 +223,9 @@ pub fn stage(renderer: &mut dyn Renderer) -> Staged {
     // One who is hidden, and one who leaves.
     let hidden = renderer.spawn(&hero("paladin"), "Hidden", place(0.0, 0, 1, 0.0));
     renderer.set_visible(hidden, false);
+    // In front of the world, as the Guild Hall's party is (`[PRES-122]`); the stub draws no world in
+    // front of a capsule, so the shot is the same.
+    renderer.set_in_front(tank, true);
     let gone = renderer.spawn(&hero("warlock"), "Gone", place(0.0, 0, 1, 0.0));
     renderer.attach_aura_visual(gone, &SpellVisualRef(FROST.to_owned()));
     renderer.despawn(gone);

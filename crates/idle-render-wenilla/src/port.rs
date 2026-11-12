@@ -48,6 +48,10 @@ pub(crate) enum Request {
         handle: ModelHandle,
         visible: bool,
     },
+    SetInFront {
+        handle: ModelHandle,
+        in_front: bool,
+    },
     DespawnModel(ModelHandle),
     /// An image from the client, or with no file a letter tile straight away.
     LoadImage {
@@ -236,6 +240,17 @@ impl ModelRenderer for WenillaRenderer {
     fn set_visible(&mut self, h: ModelHandle, visible: bool) {
         if self.is_live(h) {
             self.request(Request::SetVisible { handle: h, visible });
+        }
+    }
+
+    /// The model's whole tree goes on the front layer, which a second camera draws over the world
+    /// and under the UI (`engine::spawn_camera`), so nothing in the scene hides it (`[PRES-122]`).
+    fn set_in_front(&mut self, h: ModelHandle, in_front: bool) {
+        if self.is_live(h) {
+            self.request(Request::SetInFront {
+                handle: h,
+                in_front,
+            });
         }
     }
 
@@ -468,6 +483,7 @@ mod tests {
         renderer.set_pose(model, FEET, 1.0);
         renderer.play_animation(model, AnimationId::DEATH, false);
         renderer.set_visible(model, false);
+        renderer.set_in_front(model, true);
         assert!(lock(&renderer.shared).requests.is_empty());
         assert_eq!(renderer.anchor(model, Socket::Feet), [0.0; 3]);
         assert_eq!(renderer.diagnostics().models, 0);
@@ -481,7 +497,13 @@ mod tests {
         renderer.set_pose(model, FEET, 1.5);
         renderer.set_visible(model, false);
         renderer.play_animation(model, AnimationId::ATTACK_1H, true);
+        renderer.set_in_front(model, true);
         let requests = std::mem::take(&mut lock(&renderer.shared).requests);
+        // [PRES-122]
+        assert!(matches!(
+            requests[3],
+            Request::SetInFront { in_front: true, .. }
+        ));
         assert!(matches!(
             requests[0],
             Request::SetPose { tween_secs, .. } if tween_secs == 1.5

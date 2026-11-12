@@ -21,6 +21,7 @@
 
 mod bodies;
 mod engine;
+mod front;
 mod fx;
 mod images;
 mod load;

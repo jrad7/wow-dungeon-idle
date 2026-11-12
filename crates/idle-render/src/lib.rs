@@ -337,6 +337,12 @@ pub trait ModelRenderer {
     /// until the next call.
     fn play_animation(&mut self, h: ModelHandle, anim: AnimationId, looped: bool);
     fn set_visible(&mut self, h: ModelHandle, visible: bool);
+    /// Draws the model over the world, so no ground, wall, fog or swirl hides or dims it, as the
+    /// Guild Hall's party floats in front of its portal view (`[PRES-122]`). `false` puts it back in
+    /// the world. A renderer with nothing in front of its models may ignore this, as the default does.
+    fn set_in_front(&mut self, h: ModelHandle, in_front: bool) {
+        let _ = (h, in_front);
+    }
     fn despawn(&mut self, h: ModelHandle);
     fn anchor(&self, h: ModelHandle, socket: Socket) -> [f32; 3];
 }

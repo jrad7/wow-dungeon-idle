@@ -10,12 +10,14 @@ use benilla_units::{
     attachment_point,
 };
 use benilla_world::rig_anim::RigPose;
+use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
 use idle_render::{
     AnimationId, Appearance, CharacterVisual, ChrRaceId, DisplayId, EquipmentVisuals, HeldVisuals,
     ModelHandle, Pose, RenderEvent,
 };
 
+use crate::front::FRONT_LAYER;
 use crate::models::{DEFAULT_HEIGHT, PoseTween, Sockets};
 use crate::port::{Shared, lock};
 
@@ -34,6 +36,10 @@ struct Slot {
     tween: PoseTween,
     /// `ModelReady` or `AssetFailed` has been said.
     settled: bool,
+    /// Drawn over the world (`set_in_front`, `[PRES-122]`).
+    in_front: bool,
+    /// Its tree carries the front layer, which `layer_front_models` takes off once `in_front` clears.
+    layered: bool,
 }
 
 /// Every live model, by the port's handle.
@@ -187,6 +193,8 @@ impl Models {
                 root,
                 tween: PoseTween::new(pose),
                 settled: false,
+                in_front: false,
+                layered: false,
             },
         );
     }
@@ -242,10 +250,50 @@ impl Models {
         }
     }
 
+    /// Only a flag: [`layer_front_models`] puts the tree on the layer, parts that load later included.
+    pub(crate) fn set_in_front(&mut self, handle: ModelHandle, in_front: bool) {
+        if let Some(slot) = self.0.get_mut(&handle) {
+            slot.in_front = in_front;
+        }
+    }
+
+    /// Whether any model is drawn over the world, which is when the front camera runs.
+    pub(crate) fn any_in_front(&self) -> bool {
+        self.0.values().any(|slot| slot.in_front)
+    }
+
     pub(crate) fn despawn(&mut self, commands: &mut Commands, handle: ModelHandle) {
         if let Some(slot) = self.0.remove(&handle) {
             commands.entity(slot.root).despawn();
         }
+    }
+}
+
+/// [PRES-122] Puts every entity under an in-front model's root on the front layer, each frame, so a
+/// part, item, emitter or aura that lands later goes there too, and takes it off when the model
+/// leaves the front. Before the visibility check, so a part built this frame draws on its layer at
+/// once.
+pub(crate) fn layer_front_models(
+    mut commands: Commands,
+    mut models: ResMut<Models>,
+    children: Query<&Children>,
+    layers: Query<Option<&RenderLayers>>,
+) {
+    let front = RenderLayers::layer(FRONT_LAYER);
+    for slot in models.0.values_mut() {
+        if !slot.in_front && !slot.layered {
+            continue;
+        }
+        let tree = std::iter::once(slot.root).chain(children.iter_descendants(slot.root));
+        for entity in tree {
+            let on = layers.get(entity).ok().flatten() == Some(&front);
+            if slot.in_front && !on {
+                commands.entity(entity).try_insert(front.clone());
+            } else if !slot.in_front && on {
+                commands.entity(entity).try_remove::<RenderLayers>();
+            }
+        }
+        slot.layered = slot.in_front;
     }
 }
 
@@ -771,6 +819,63 @@ mod tests {
                 models.despawn(&mut commands, handle);
             })
             .unwrap();
+    }
+
+    // [PRES-122] spec 10 §3.3 A model in front has its whole tree on the front layer, a part that
+    // lands later too, and leaving the front takes the layer off everywhere.
+    #[test]
+    fn a_model_in_front_puts_its_whole_tree_on_the_front_layer() {
+        let mut world = world();
+        let handle = ModelHandle(1);
+        let root = spawn(&mut world, handle, creature());
+        let part = world.spawn(ChildOf(root)).id();
+        let bone = world.spawn(ChildOf(part)).id();
+        let front = RenderLayers::layer(FRONT_LAYER);
+        let on = |world: &World, entity| world.get::<RenderLayers>(entity) == Some(&front);
+
+        world.resource_mut::<Models>().set_in_front(handle, true);
+        world.run_system_once(layer_front_models).unwrap();
+        assert!([root, part, bone].iter().all(|&e| on(&world, e)));
+
+        let later = world.spawn(ChildOf(bone)).id();
+        world.run_system_once(layer_front_models).unwrap();
+        assert!(on(&world, later), "a part that lands later");
+
+        world.resource_mut::<Models>().set_in_front(handle, false);
+        world.run_system_once(layer_front_models).unwrap();
+        assert!(
+            [root, part, bone, later]
+                .iter()
+                .all(|&e| world.get::<RenderLayers>(e).is_none())
+        );
+        // Off and taken off: the next frame walks nothing.
+        let stray = world.spawn(ChildOf(root)).id();
+        world.run_system_once(layer_front_models).unwrap();
+        assert!(world.get::<RenderLayers>(stray).is_none());
+    }
+
+    // [PRES-122] Spawned and put in front in one frame, as the hall does: the flag waits for the root.
+    #[test]
+    fn a_model_spawned_and_put_in_front_at_once_ends_on_the_layer() {
+        let mut world = world();
+        let handle = ModelHandle(1);
+        world
+            .run_system_once(move |mut commands: Commands, mut models: ResMut<Models>| {
+                let pose = Pose {
+                    pos: [0.0; 3],
+                    yaw: 0.0,
+                };
+                models.spawn(&mut commands, handle, &creature(), pose);
+                models.set_in_front(handle, true);
+            })
+            .unwrap();
+        world.run_system_once(layer_front_models).unwrap();
+        let root = world.resource::<Models>().0[&handle].root;
+        assert_eq!(
+            world.get::<RenderLayers>(root),
+            Some(&RenderLayers::layer(FRONT_LAYER))
+        );
+        assert!(world.resource::<Models>().any_in_front());
     }
 
     #[test]

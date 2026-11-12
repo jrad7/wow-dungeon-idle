@@ -19,7 +19,8 @@ use benilla_world::view::{
 use benilla_world::world_map::CurrentMap;
 use bevy::app::PluginGroupBuilder;
 use bevy::asset::LoadState;
-use bevy::camera::{PerspectiveProjection, Projection};
+use bevy::camera::visibility::VisibilitySystems;
+use bevy::camera::{CameraUpdateSystems, PerspectiveProjection, Projection};
 use bevy::core_pipeline::tonemapping::Tonemapping;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
@@ -30,7 +31,8 @@ use idle_render::{
     SpellVisualRef,
 };
 
-use crate::bodies::{Models, drive_models, report_worn_failures};
+use crate::bodies::{Models, drive_models, layer_front_models, report_worn_failures};
+use crate::front;
 use crate::fx::{Fxs, Seated, drive_fx};
 use crate::images::{WenillaImages, drive_images};
 use crate::load::{self, Facts, FileState, Outcome};
@@ -99,6 +101,13 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
                 report_worn_failures.after(UnitsSet),
                 drive_fx.after(UnitsSet),
                 drive_images.after(WorldStage::Input),
+            ),
+        )
+        .add_systems(
+            PostUpdate,
+            (
+                front::sync_front.before(CameraUpdateSystems),
+                layer_front_models.before(VisibilitySystems::CheckVisibility),
             ),
         );
     renderer
@@ -171,23 +180,27 @@ fn report_adapter(link: Res<Link>, info: Option<Res<RenderAdapterInfo>>) {
     }
 }
 
-fn spawn_camera(mut commands: Commands, msaa: Res<MsaaSetting>) {
-    commands.spawn((
-        Camera3d::default(),
-        WorldCamera,
-        msaa.level(),
-        Projection::from(PerspectiveProjection {
-            far: CAM_FAR,
-            near: NEARCLIP_DEFAULT,
-            // The engine's own optic, which `view::stamp_world_fov` keeps current.
-            fov: world_fovy(16.0 / 9.0),
-            ..default()
-        }),
-        Hdr,
-        Tonemapping::None,
-        benilla_world::ffx_glow::FfxGlow::WORLD,
-        Transform::default(),
-    ));
+fn spawn_camera(mut commands: Commands, msaa: Res<MsaaSetting>, mut images: ResMut<Assets<Image>>) {
+    let world_camera = commands
+        .spawn((
+            Camera3d::default(),
+            WorldCamera,
+            msaa.level(),
+            Projection::from(PerspectiveProjection {
+                far: CAM_FAR,
+                near: NEARCLIP_DEFAULT,
+                // The engine's own optic, which `view::stamp_world_fov` keeps current.
+                fov: world_fovy(16.0 / 9.0),
+                ..default()
+            }),
+            Hdr,
+            Tonemapping::None,
+            benilla_world::ffx_glow::FfxGlow::WORLD,
+            Transform::default(),
+        ))
+        .id();
+    // [PRES-122] The models `set_in_front` asks for, drawn over the world (`front`).
+    front::spawn_front(&mut commands, &mut images, world_camera);
 }
 
 /// The port's yards and axes in Bevy's. Conversion belongs to the adapter (`idle-render`'s docs).
@@ -274,6 +287,7 @@ fn apply_requests(
             Request::SetVisible { handle, visible } => {
                 work.models.set_visible(&mut work.commands, handle, visible);
             }
+            Request::SetInFront { handle, in_front } => work.models.set_in_front(handle, in_front),
             Request::DespawnModel(handle) => work.models.despawn(&mut work.commands, handle),
             Request::LoadImage {
                 handle,
