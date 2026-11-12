@@ -16,6 +16,12 @@
 //!   with a gold X where it is not. Its label is a hidden text, for the scripts and the tooltip's
 //!   caller; the gold edge marks it while it is the pick.
 //! - A big button is the log-in screen's `Glues-BigButton-*`, its glow pulsing while it can be pressed.
+//! - A gold edge is `UI-DialogBox-Gold-Border` laid over a row while a screen sets it: the mark on a
+//!   picked row (issue #21). Flat, a gold line.
+//! - A slot frame is a picture in the action button's slot, `UI-Quickslot2` (issue #21). Flat, a thin
+//!   edge.
+//! - An edit button is the guild roster's note button, `UI-GuildButton-PublicNote-*` (issue #21). Its
+//!   label is hidden, as a cancel box's is; flat, it shows an "E".
 //!
 //! Tags: PRES-060, PRES-061, PRES-120.
 
@@ -25,12 +31,12 @@ use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::prelude::*;
 use bevy::ui::FocusPolicy;
 
-use super::button::{Disabled, UiButton, button_colour, layer, layer_seen};
+use super::button::{Disabled, HoverHighlight, UiButton, button_colour, layer, layer_seen};
 use super::fonts::UiFonts;
 use super::portrait::{PortraitSource, portrait};
 use super::skin::{
     BIG_FACE, BIG_FILE, Coin, Dressed, Part, RollFace, Skin, UiSkin, big_face, check_face,
-    roll_face,
+    edit_face, roll_face,
 };
 use super::theme;
 
@@ -309,6 +315,217 @@ pub(crate) fn hide_coin_letters(
         for child in children {
             if let Ok(mut seen) = letters.get_mut(*child) {
                 *seen = Visibility::Hidden;
+            }
+        }
+    }
+}
+
+/// A frame's flat look, kept as a child: hidden once its parent wears the client's art (issue #21).
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FlatLook;
+
+/// A flat look goes once the client's picture is drawn in its place.
+pub(crate) fn hide_flat_looks(
+    dressed: Query<&Children, Added<Dressed>>,
+    mut flats: Query<&mut Visibility, With<FlatLook>>,
+) {
+    for children in &dressed {
+        for child in children {
+            if let Ok(mut seen) = flats.get_mut(*child) {
+                *seen = Visibility::Hidden;
+            }
+        }
+    }
+}
+
+/// A gold edge over its parent, shown while it holds `true`: the mark on a picked row (issue #21).
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct GoldEdge(pub bool);
+
+/// A [`GoldEdge`] over the whole of its parent, hidden until a screen sets it. It wears the client's
+/// gold dialog border where the client is read, and is a [`theme::PARTY_GOLD`] line
+/// [`theme::GOLD_EDGE_WIDTH`] wide where it is not. It is never in the pointer's way.
+pub fn gold_edge() -> impl Bundle {
+    (
+        GoldEdge(false),
+        overlay(1),
+        Visibility::Hidden,
+        Skin::Art(Part::GoldBorder),
+        children![(
+            FlatLook,
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                top: px(0),
+                right: px(0),
+                bottom: px(0),
+                border: UiRect::all(px(theme::GOLD_EDGE_WIDTH)),
+                ..default()
+            },
+            BorderColor::all(theme::PARTY_GOLD),
+            Pickable::IGNORE,
+        )],
+    )
+}
+
+/// A gold edge shows while it is set.
+pub(crate) fn show_gold_edges(mut edges: Query<(&GoldEdge, &mut Visibility), Changed<GoldEdge>>) {
+    for (edge, mut seen) in &mut edges {
+        seen.set_if_neq(if edge.0 {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
+    }
+}
+
+/// A picture in the action button's slot (issue #21).
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SlotFrame;
+
+/// The picture inside a [`SlotFrame`], which a screen can re-point by its `Portrait`.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SlotPicture;
+
+/// The rim drawn over a [`SlotFrame`]'s picture.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SlotRim;
+
+/// `source` in a slot `size` square: inset by the client's `UI-Quickslot2` rim and framed by it where
+/// the client is read, framed by a thin flat edge where it is not. The picture is the
+/// [`SlotPicture`] child.
+pub fn slot_frame(source: PortraitSource, size: f32) -> impl Bundle {
+    let inset = (size * theme::SLOT_FRAME_PAD).round();
+    (
+        SlotFrame,
+        Node {
+            width: px(size),
+            height: px(size),
+            flex_shrink: 0.0,
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            ..default()
+        },
+        Pickable::IGNORE,
+        children![
+            (SlotPicture, portrait(source, size - 2.0 * inset)),
+            (
+                SlotRim,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: px(0),
+                    top: px(0),
+                    right: px(0),
+                    bottom: px(0),
+                    border: UiRect::all(px(theme::BORDER_WIDTH)),
+                    ..default()
+                },
+                ZIndex(1),
+                FocusPolicy::Pass,
+                Pickable::IGNORE,
+                BorderColor::all(theme::BORDER),
+                Skin::Art(Part::SlotFrame),
+            ),
+        ],
+    )
+}
+
+/// An edit button: a small square pressed to change something, such as a name (issue #21).
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct EditButton;
+
+/// An edit button's flat mark, hidden once the client's picture is drawn.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct EditGlyph;
+
+/// An edit button's label: never shown, but a script presses the button by it.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct EditLabel;
+
+/// An edit button labelled `label` ("Rename"). It wears the client guild roster's note button where
+/// the client is read, and is a flat button with an "E" where it is not (the bundled font has no
+/// pencil). Give it a [`super::tooltip::Tooltip`] where it is built; add [`Disabled`] to grey it out.
+pub fn edit_button(fonts: &UiFonts, label: impl Into<String>) -> impl Bundle {
+    (
+        Button,
+        UiButton::default(),
+        TabIndex(0),
+        EditButton,
+        OwnFace,
+        Node {
+            width: px(theme::EDIT_BUTTON),
+            height: px(theme::EDIT_BUTTON),
+            flex_shrink: 0.0,
+            border: UiRect::all(px(theme::BORDER_WIDTH)),
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            ..default()
+        },
+        BackgroundColor(theme::BUTTON),
+        BorderColor::all(theme::BORDER),
+        Outline::new(px(0), px(0), theme::TRANSPARENT),
+        Skin::EditButton,
+        children![
+            (HoverHighlight, layer()),
+            (
+                EditGlyph,
+                theme::text(fonts, "E", theme::FONT_SMALL, theme::WINDOW_TITLE),
+            ),
+            (
+                EditLabel,
+                theme::text(fonts, label, theme::FONT_BODY, theme::TEXT),
+                Node {
+                    display: Display::None,
+                    ..default()
+                },
+                Visibility::Hidden,
+            ),
+        ],
+    )
+}
+
+/// Edit buttons follow their state: the note button's picture where the button is dressed (darker
+/// while pressed, its disabled file when it cannot be pressed), the flat button colours where it is
+/// not. Its "E" goes once it is dressed; `button::show_highlights` lights it under the pointer.
+#[allow(
+    clippy::type_complexity,
+    reason = "a system's queries, read where they are written"
+)]
+pub(crate) fn style_edit_buttons(
+    skin: Option<Res<UiSkin>>,
+    mut buttons: Query<
+        (
+            &Interaction,
+            &UiButton,
+            Has<Disabled>,
+            Has<Dressed>,
+            &mut BackgroundColor,
+            Option<&mut ImageNode>,
+            &Children,
+        ),
+        With<EditButton>,
+    >,
+    mut glyphs: Query<(&mut Visibility, &mut TextColor), With<EditGlyph>>,
+) {
+    for (interaction, button, disabled, dressed, mut background, image, children) in &mut buttons {
+        let shown = button.shown(*interaction);
+        if dressed {
+            if let (Some(skin), Some(mut image)) = (skin.as_deref(), image)
+                && let Some(face) = edit_face(skin, shown == Interaction::Pressed, disabled)
+            {
+                show(&mut image, &face);
+            }
+        } else {
+            background.set_if_neq(BackgroundColor(button_colour(shown, disabled, false)));
+        }
+        for child in children {
+            if let Ok((mut seen, mut colour)) = glyphs.get_mut(*child) {
+                seen.set_if_neq(if dressed {
+                    Visibility::Hidden
+                } else {
+                    Visibility::Inherited
+                });
+                colour.set_if_neq(TextColor(label_colour(disabled, theme::WINDOW_TITLE)));
             }
         }
     }

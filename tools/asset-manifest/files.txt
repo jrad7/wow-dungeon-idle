@@ -4277,11 +4277,14 @@ interface/buttons/ui-grouploot-dice-up.blp
 interface/buttons/ui-grouploot-pass-down.blp
 interface/buttons/ui-grouploot-pass-highlight.blp
 interface/buttons/ui-grouploot-pass-up.blp
+interface/buttons/ui-guildbutton-publicnote-disabled.blp
+interface/buttons/ui-guildbutton-publicnote-up.blp
 interface/buttons/ui-listbox-highlight.blp
 interface/buttons/ui-panel-button-disabled.blp
 interface/buttons/ui-panel-button-down.blp
 interface/buttons/ui-panel-button-highlight.blp
 interface/buttons/ui-panel-button-up.blp
+interface/buttons/ui-quickslot2.blp
 interface/buttons/white8x8.blp
 interface/characterframe/temporaryportrait-female-dwarf.blp
 interface/characterframe/temporaryportrait-female-gnome.blp
@@ -4302,6 +4305,8 @@ interface/characterframe/temporaryportrait-male-troll.blp
 interface/characterframe/temporaryportrait.blp
 interface/dialogframe/ui-dialogbox-background.blp
 interface/dialogframe/ui-dialogbox-border.blp
+interface/dialogframe/ui-dialogbox-divider.blp
+interface/dialogframe/ui-dialogbox-gold-border.blp
 interface/dialogframe/ui-dialogbox-header.blp
 interface/glues/charactercreate/ui-charactercreate-classes.blp
 interface/glues/common/glues-bigbutton-down.blp

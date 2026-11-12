@@ -10,10 +10,11 @@ use idle_render::IconRef;
 use super::fonts::UiFonts;
 use super::theme;
 use super::{
-    BarKind, CardSpec, Disabled, ModalSpec, Part, PortraitSource, RollFace, ShowToast, TipCompare,
-    TipIcon, TipLine, TipPanel, TipTone, Tooltip, UiButton, bar, big_button, button, cancel_box,
-    card, card_footer, check_box, grid, icon_button, list, list_row, modal, panel, panel_body,
-    portrait, roll_button, selectable_row, tabs, window, wrap_row,
+    BarKind, CardSpec, Disabled, GoldEdge, ModalSpec, Part, PortraitSource, RollFace, ShowToast,
+    TipCompare, TipIcon, TipLine, TipPanel, TipTone, Tooltip, UiButton, bar, big_button, button,
+    cancel_box, card, card_footer, check_box, divider, edit_button, gold_edge, grid, icon_button,
+    list, list_row, modal, panel, panel_body, portrait, roll_button, selectable_row, slot_frame,
+    tabs, window, wrap_row,
 };
 
 const CLASSES: [&str; 9] = [
@@ -274,7 +275,15 @@ fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWr
                             row.spawn(cancel_box(fonts, "No modifier"));
                             row.spawn(cancel_box(fonts, "None"))
                                 .insert(UiButton::picked());
+                            // Issue #21: the edit button, and a picture in its slot frame.
+                            row.spawn(edit_button(fonts, "Rename"));
+                            row.spawn(slot_frame(
+                                PortraitSource::Icon(IconRef("INV_Sword_04".to_owned())),
+                                theme::ICON_SMALL + 2.0 * theme::SPACE_S,
+                            ));
                         });
+                        // Issue #21: the client's divider between the row and the list.
+                        body.spawn(divider());
                         body.spawn(list()).with_children(|list| {
                             for (index, (name, class)) in [
                                 ("Ragefire Chasm", "class:warrior"),
@@ -294,6 +303,12 @@ fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWr
                                 ));
                                 if index == 1 {
                                     row.insert(UiButton::picked());
+                                }
+                                // Issue #21: the gold edge marks the last row.
+                                if index == 2 {
+                                    row.with_children(|row| {
+                                        row.spawn(gold_edge()).insert(GoldEdge(true));
+                                    });
                                 }
                             }
                         });

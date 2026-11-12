@@ -158,6 +158,13 @@ const FRAME_FILES: &[&str] = &[
     "Interface\\TargetingFrame\\UI-PVP-Horde.blp",
     "Interface\\TargetingFrame\\UI-PVP-Alliance.blp",
     "Interface\\MoneyFrame\\UI-MoneyIcons.blp",
+    // The Guild Hall's design pass (issue #21): the divider, the gold edge on a party member's row,
+    // the action button's slot frame, and the guild roster's note button as the edit button.
+    "Interface\\DialogFrame\\UI-DialogBox-Divider.blp",
+    "Interface\\DialogFrame\\UI-DialogBox-Gold-Border.blp",
+    "Interface\\Buttons\\UI-Quickslot2.blp",
+    "Interface\\Buttons\\UI-GuildButton-PublicNote-Up.blp",
+    "Interface\\Buttons\\UI-GuildButton-PublicNote-Disabled.blp",
 ];
 
 /// `CreatureDisplayInfoExtra`'s worn columns that stand models (`benilla-units` `gear.rs`).

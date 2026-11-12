@@ -63,6 +63,9 @@ pub enum Skin {
     Art(Part),
     /// One coin of `UI-MoneyIcons`: gold, silver or copper (issue #19).
     Coin(Coin),
+    /// `UI-GuildButton-PublicNote-*`, the guild roster's note button: an edit button (issue #21). Its
+    /// face follows its state (`pieces.rs`).
+    EditButton,
 }
 
 /// A coin in `UI-MoneyIcons`, which holds gold, silver and copper side by side, a quarter of its width
@@ -157,10 +160,19 @@ pub enum Part {
     CrestHorde,
     CrestAlliance,
     Coins,
+    /// `UI-DialogBox-Divider`: a line between two parts of a column (issue #21).
+    DialogDivider,
+    /// `UI-DialogBox-Gold-Border`, around nothing: the gold edge on a picked row (issue #21).
+    GoldBorder,
+    /// `UI-Quickslot2`, the action button's slot: a frame around a picture (issue #21).
+    SlotFrame,
+    /// `UI-GuildButton-PublicNote-Up` / `-Disabled`: the edit button (issue #21).
+    EditUp,
+    EditDisabled,
 }
 
 impl Part {
-    pub const ALL: [Part; 34] = [
+    pub const ALL: [Part; 39] = [
         Part::DialogBorder,
         Part::TooltipBorder,
         Part::TipBorder,
@@ -195,6 +207,11 @@ impl Part {
         Part::CrestHorde,
         Part::CrestAlliance,
         Part::Coins,
+        Part::DialogDivider,
+        Part::GoldBorder,
+        Part::SlotFrame,
+        Part::EditUp,
+        Part::EditDisabled,
     ];
 
     /// The client's file, as the asset list names it (`[PRES-091]`).
@@ -218,6 +235,11 @@ impl Part {
             Part::CrestHorde => "Interface/TargetingFrame/UI-PVP-Horde.blp",
             Part::CrestAlliance => "Interface/TargetingFrame/UI-PVP-Alliance.blp",
             Part::Coins => "Interface/MoneyFrame/UI-MoneyIcons.blp",
+            Part::DialogDivider => "Interface/DialogFrame/UI-DialogBox-Divider.blp",
+            Part::GoldBorder => "Interface/DialogFrame/UI-DialogBox-Gold-Border.blp",
+            Part::SlotFrame => "Interface/Buttons/UI-Quickslot2.blp",
+            Part::EditUp => "Interface/Buttons/UI-GuildButton-PublicNote-Up.blp",
+            Part::EditDisabled => "Interface/Buttons/UI-GuildButton-PublicNote-Disabled.blp",
             Part::TooltipBorder | Part::TipBorder => "Interface/Tooltips/UI-Tooltip-Border.blp",
             Part::ButtonUp => "Interface/Buttons/UI-Panel-Button-Up.blp",
             Part::ButtonDown => "Interface/Buttons/UI-Panel-Button-Down.blp",
@@ -288,6 +310,9 @@ impl Part {
             | Part::CrestHorde
             | Part::CrestAlliance
             | Part::Coins
+            // The note button's 16 by 16 is drawn whole, as the guild roster does (issue #21).
+            | Part::EditUp
+            | Part::EditDisabled
             // The glow and highlight are drawn whole, on a layer that reaches past the button so
             // the file's face lines up with it (`pieces::outset`).
             | Part::BigHighlight
@@ -308,6 +333,22 @@ impl Part {
                 edge: theme::SKIN_DIALOG_EDGE,
                 fill: theme::TRANSPARENT,
             },
+            // The gold strip is laid out as the dialog border's, its rim in the outer 13 of each
+            // 32-pixel cell (measured, issue #21); drawn thinner, as a row is not a dialog.
+            Part::GoldBorder => Cut::Backdrop {
+                edge: theme::GOLD_EDGE_SKIN,
+                fill: theme::TRANSPARENT,
+            },
+            // The divider's bar, measured (issue #21): (0,0)-(193,16) of its 256 by 32, its first and
+            // last 5 columns the taller end caps.
+            Part::DialogDivider => Cut::Ends {
+                rect: DIVIDER_ART,
+                left: DIVIDER_END,
+                right: DIVIDER_END,
+            },
+            // The slot frame, measured (issue #21): (12,12)-(51,51) of its 64 by 64, a 4-pixel rim
+            // round an open middle.
+            Part::SlotFrame => Cut::Piece { rect: SLOT_ART },
         }
     }
 
@@ -348,6 +389,28 @@ pub const HEADER_ART: Rect = Rect {
     max: Vec2::new(197.0, 40.0),
 };
 pub const HEADER_END: f32 = 14.0;
+
+/// The drawn bar of `UI-DialogBox-Divider`'s 256 by 32, and the width of each end cap (issue #21).
+pub const DIVIDER_ART: Rect = Rect {
+    min: Vec2::new(0.0, 0.0),
+    max: Vec2::new(193.0, 16.0),
+};
+pub const DIVIDER_END: f32 = 5.0;
+/// The size of `UI-DialogBox-Divider`.
+#[cfg(test)]
+pub const DIVIDER_FILE: Vec2 = Vec2::new(256.0, 32.0);
+
+/// The frame in `UI-Quickslot2`'s 64 by 64: its rim is [`SLOT_RIM`] of its 39 pixels (issue #21).
+pub const SLOT_ART: Rect = Rect {
+    min: Vec2::new(12.0, 12.0),
+    max: Vec2::new(51.0, 51.0),
+};
+/// The size of `UI-Quickslot2`.
+#[cfg(test)]
+pub const SLOT_FILE: Vec2 = Vec2::new(64.0, 64.0);
+/// The slot frame's rim, in the file's pixels.
+#[cfg(test)]
+pub const SLOT_RIM: f32 = 4.0;
 
 /// How a part becomes an [`ImageNode`].
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -586,6 +649,7 @@ pub(crate) fn dress_frames(
             Skin::CheckBox => Part::CheckUp,
             Skin::BigButton => Part::BigUp,
             Skin::CancelBox => Part::PassUp,
+            Skin::EditButton => Part::EditUp,
             Skin::Art(part) => *part,
         };
         let Some(mut image) = skin.image(part) else {
@@ -692,6 +756,20 @@ pub(crate) fn check_face(
         .then(|| skin.image(Part::CheckHighlight))
         .flatten();
     Some((image, mark, lit))
+}
+
+/// A dressed edit button's face for how it stands (issue #21): the note button's up file, darker
+/// while pressed, or its disabled file when it cannot be pressed. `None` keeps what it has.
+pub(crate) fn edit_face(skin: &UiSkin, pressed: bool, disabled: bool) -> Option<ImageNode> {
+    // Without its disabled file, the up file greyed.
+    let (mut image, tint) = match (disabled, skin.image(Part::EditDisabled)) {
+        (true, Some(image)) => (image, theme::SKIN_PICTURE),
+        (true, None) => (skin.image(Part::EditUp)?, theme::SKIN_FACE_DISABLED),
+        (false, _) if pressed => (skin.image(Part::EditUp)?, theme::SKIN_FACE),
+        (false, _) => (skin.image(Part::EditUp)?, theme::SKIN_PICTURE),
+    };
+    image.color = tint;
+    Some(image)
 }
 
 /// A dressed big button's look for how it stands: up or down, greyed when disabled, its highlight
@@ -1102,6 +1180,43 @@ mod tests {
             assert_eq!(file.intersect(rect), rect);
         }
         assert_eq!(Part::BigGlow.cut(), Cut::Whole);
+    }
+
+    // [PRES-060] issue #21: the divider, slot frame and note button cut what was measured in the
+    // client's files: the divider 256 by 32 (its bar 193 by 16, end caps 5 wide), Quickslot2 64 by
+    // 64 (its frame (12,12)-(51,51), a 4-pixel rim), PublicNote 16 by 16 drawn whole. The gold border
+    // is an eight-cell strip like the dialog border's, 256 by 32.
+    #[test]
+    fn the_issue_21_parts_cut_their_measured_art() {
+        let Cut::Ends { rect, left, right } = Part::DialogDivider.cut() else {
+            panic!("a bar with ends");
+        };
+        assert_eq!(rect, Rect::new(0.0, 0.0, 193.0, 16.0));
+        assert_eq!((left, right), (5.0, 5.0));
+        assert!(left + right < rect.width());
+        let divider = Rect::from_corners(Vec2::ZERO, DIVIDER_FILE);
+        assert_eq!(divider.intersect(DIVIDER_ART), DIVIDER_ART);
+        assert_eq!(Part::SlotFrame.cut(), Cut::Piece { rect: SLOT_ART });
+        let slot = Rect::from_corners(Vec2::ZERO, SLOT_FILE);
+        assert_eq!(slot.intersect(SLOT_ART), SLOT_ART);
+        assert!(2.0 * SLOT_RIM < SLOT_ART.width());
+        assert_eq!(theme::SLOT_FRAME_PAD, SLOT_RIM / SLOT_ART.width());
+        assert_eq!(Part::EditUp.cut(), Cut::Whole);
+        assert_eq!(Part::EditDisabled.cut(), Cut::Whole);
+        assert!(matches!(
+            Part::GoldBorder.cut(),
+            Cut::Backdrop { fill, .. } if fill == theme::TRANSPARENT
+        ));
+        for part in [
+            Part::DialogDivider,
+            Part::GoldBorder,
+            Part::SlotFrame,
+            Part::EditUp,
+            Part::EditDisabled,
+        ] {
+            assert!(Part::ALL.contains(&part));
+            assert!(!part.additive());
+        }
     }
 
     #[test]

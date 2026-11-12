@@ -15,10 +15,11 @@ use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
     BarFill, BigButton, BigGlow, BigHighlight, BottomTab, CancelBox, CancelLabel, CancelMark,
-    CheckBox, CheckMark, Coin, CoinIcon, Disabled, Dressed, FlatGlow, FlatMark, ListRow, Panel,
-    Part, RollButton, RollFace, RollHighlight, RollPicture, RowHighlight, Skin, TabButton, Tabs,
-    Tooltip, TooltipPanel, UiButton, UiFonts, UiSkin, UiWindow, WindowTitle, bottom_tabs, coins,
-    theme,
+    CheckBox, CheckMark, Coin, CoinIcon, Disabled, Divider, Dressed, EditButton, EditGlyph,
+    FlatGlow, FlatLook, FlatMark, GoldEdge, ListRow, Panel, Part, RollButton, RollFace,
+    RollHighlight, RollPicture, RowHighlight, Skin, SlotFrame, SlotPicture, SlotRim, TabButton,
+    Tabs, Tooltip, TooltipPanel, UiButton, UiFonts, UiSkin, UiWindow, WindowTitle, bottom_tabs,
+    coins, gold_edge, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -73,6 +74,7 @@ fn stand_in(part: Part) -> Image {
     match part {
         Part::DialogBorder => image(32 * 8, 32, [200, 200, 200, 255]),
         Part::TooltipBorder => image(16 * 8, 16, [200, 200, 200, 255]),
+        Part::GoldBorder => image(32 * 8, 32, [220, 180, 40, 255]),
         Part::StatusBar => image(64, 8, [144, 144, 144, 255]),
         _ => image(128, 32, [90, 10, 10, 255]),
     }
@@ -881,5 +883,139 @@ fn a_dressed_cancel_box_wears_the_pass_picture() {
     assert_eq!(
         app.world().get::<BorderColor>(chosen).expect("an edge").top,
         theme::ROLL_PICKED
+    );
+}
+
+// [PRES-060] issue #21: without a client the new pieces keep their flat looks: the divider a gold
+// line in the middle of the art's height, the gold edge hidden until set and then a gold line, the
+// slot frame a thin edge, the edit button a flat button with its "E".
+#[test]
+fn without_a_client_the_issue_21_pieces_are_flat() {
+    let mut app = gallery(1280, 720);
+
+    let fresh = app.world_mut().spawn(gold_edge()).id();
+    settle(&mut app);
+    assert!(!shown(&app, fresh), "a gold edge is hidden by default");
+
+    let edges = all_with::<GoldEdge>(&mut app);
+    let set = *edges
+        .iter()
+        .find(|edge| app.world().get::<GoldEdge>(**edge) == Some(&GoldEdge(true)))
+        .expect("the gallery's set edge");
+    assert!(shown(&app, set), "a set gold edge shows");
+    assert!(app.world().get::<Dressed>(set).is_none());
+    let flat = child_with::<FlatLook>(&app, set);
+    assert!(shown(&app, flat));
+    assert_eq!(
+        app.world().get::<BorderColor>(flat).expect("an edge").top,
+        theme::PARTY_GOLD
+    );
+    let node = app.world().get::<Node>(flat).expect("a node");
+    assert_eq!(node.border.top, Val::Px(theme::GOLD_EDGE_WIDTH));
+
+    app.world_mut().entity_mut(set).insert(GoldEdge(false));
+    settle(&mut app);
+    assert!(!shown(&app, set), "unset, it goes");
+
+    let dividers = all_with::<Divider>(&mut app);
+    assert!(!dividers.is_empty(), "the gallery shows a divider");
+    for divider in dividers {
+        let line = child_with::<FlatLook>(&app, divider);
+        assert!(shown(&app, line));
+        assert_eq!(
+            app.world().get::<BackgroundColor>(line).expect("flat").0,
+            theme::DIVIDER
+        );
+        let size = app
+            .world()
+            .get::<ComputedNode>(divider)
+            .expect("a node")
+            .size();
+        assert!((size.y - theme::DIVIDER_ART_HEIGHT).abs() < 0.5, "{size}");
+    }
+
+    let slots = all_with::<SlotFrame>(&mut app);
+    assert!(!slots.is_empty(), "the gallery shows a slot frame");
+    for slot in slots {
+        let rim = child_with::<SlotRim>(&app, slot);
+        assert_eq!(
+            app.world().get::<BorderColor>(rim).expect("an edge").top,
+            theme::BORDER
+        );
+        let outer = app
+            .world()
+            .get::<ComputedNode>(slot)
+            .expect("a node")
+            .size();
+        let picture = child_with::<SlotPicture>(&app, slot);
+        let inner = app
+            .world()
+            .get::<ComputedNode>(picture)
+            .expect("a node")
+            .size();
+        assert!(inner.x < outer.x, "the picture sits inside the rim");
+    }
+
+    let edit = all_with::<EditButton>(&mut app)[0];
+    assert_eq!(
+        app.world().get::<BackgroundColor>(edit).expect("flat").0,
+        theme::BUTTON
+    );
+    let glyph = child_with::<EditGlyph>(&app, edit);
+    assert!(shown(&app, glyph));
+    assert_eq!(app.world().get::<Text>(glyph).expect("text").0, "E");
+}
+
+// [PRES-060] [PRES-091] issue #21: on the client the divider wears `UI-DialogBox-Divider`, the gold
+// edge the gold dialog border, the slot frame `UI-Quickslot2`, and the edit button the note button's
+// up file; each flat look goes.
+#[test]
+fn on_the_client_the_issue_21_pieces_wear_their_art() {
+    let mut app = gallery(1280, 720);
+    let (skin, handles) = skin_and_handles(&mut app);
+    app.insert_resource(skin);
+    until_settled(&mut app);
+
+    for divider in all_with::<Divider>(&mut app) {
+        assert!(app.world().get::<Dressed>(divider).is_some());
+        assert_eq!(
+            app.world().get::<ImageNode>(divider).expect("art").image,
+            handles[&Part::DialogDivider]
+        );
+        assert!(!shown(&app, child_with::<FlatLook>(&app, divider)));
+    }
+    for edge in all_with::<GoldEdge>(&mut app) {
+        assert!(
+            app.world().get::<Dressed>(edge).is_some(),
+            "the gold border"
+        );
+        assert!(!shown(&app, child_with::<FlatLook>(&app, edge)));
+    }
+    for slot in all_with::<SlotFrame>(&mut app) {
+        let rim = child_with::<SlotRim>(&app, slot);
+        assert_eq!(
+            app.world().get::<ImageNode>(rim).expect("art").image,
+            handles[&Part::SlotFrame]
+        );
+        assert_eq!(
+            app.world().get::<BorderColor>(rim).expect("an edge").top,
+            theme::TRANSPARENT
+        );
+    }
+    let edit = all_with::<EditButton>(&mut app)[0];
+    assert_eq!(
+        app.world().get::<ImageNode>(edit).expect("a face").image,
+        handles[&Part::EditUp]
+    );
+    assert!(
+        !shown(&app, child_with::<EditGlyph>(&app, edit)),
+        "the E goes"
+    );
+
+    app.world_mut().entity_mut(edit).insert(Disabled);
+    settle(&mut app);
+    assert_eq!(
+        app.world().get::<ImageNode>(edit).expect("a face").image,
+        handles[&Part::EditDisabled]
     );
 }

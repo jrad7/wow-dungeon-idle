@@ -11,8 +11,9 @@ use super::UiEvent;
 use super::button::{UiButton, button};
 use super::fonts::UiFonts;
 use super::modal::ModalStack;
+use super::pieces::FlatLook;
 use super::portrait::{PortraitSource, portrait};
-use super::skin::Skin;
+use super::skin::{Part, Skin};
 use super::theme;
 
 /// A framed container with a title bar. Its children go under the bar: start with [`panel_body`].
@@ -97,8 +98,9 @@ pub fn scroll_body() -> impl Bundle {
     )
 }
 
-/// A line across its parent, between two parts of a column: flat, in the divider's gold, with a
-/// little room above and below.
+/// A line across its parent, between two parts of a column. It wears the client's
+/// `UI-DialogBox-Divider` where the client is read (issue #21), and is a flat line in the divider's
+/// gold where it is not, in the middle of the same height.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Divider;
 
@@ -108,13 +110,23 @@ pub fn divider() -> impl Bundle {
         Divider,
         Node {
             width: percent(100),
-            height: px(theme::DIVIDER_WIDTH),
+            height: px(theme::DIVIDER_ART_HEIGHT),
             flex_shrink: 0.0,
-            margin: UiRect::vertical(px(theme::SPACE_S)),
+            align_items: AlignItems::Center,
             ..default()
         },
-        BackgroundColor(theme::DIVIDER),
+        Skin::Art(Part::DialogDivider),
         Pickable::IGNORE,
+        children![(
+            FlatLook,
+            Node {
+                width: percent(100),
+                height: px(theme::DIVIDER_WIDTH),
+                ..default()
+            },
+            BackgroundColor(theme::DIVIDER),
+            Pickable::IGNORE,
+        )],
     )
 }
 

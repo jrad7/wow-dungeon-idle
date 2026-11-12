@@ -15,10 +15,10 @@ use bevy::window::{ExitCondition, PrimaryWindow, WindowResolution};
 use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
-    ArtImages, Bar, BarFill, ClientFont, Disabled, Modal, ModalAnswer, ModalSpec, ModalStack,
-    Outset, OwnFace, PanelClose, Portrait, PortraitSource, PressFlash, ScrollArea, ShowToast,
-    TabButton, Tabs, TipCompare, TipIcon, Toast, Tooltip, TooltipColumn, TooltipPanel, UiButton,
-    UiEvent, UiFonts, WindowTitle, modal, portrait, text_field, theme,
+    ArtImages, Bar, BarFill, ClientFont, Disabled, EditButton, EditLabel, Modal, ModalAnswer,
+    ModalSpec, ModalStack, Outset, OwnFace, PanelClose, Portrait, PortraitSource, PressFlash,
+    ScrollArea, ShowToast, TabButton, Tabs, TipCompare, TipIcon, Toast, Tooltip, TooltipColumn,
+    TooltipPanel, UiButton, UiEvent, UiFonts, WindowTitle, modal, portrait, text_field, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -1269,4 +1269,33 @@ fn client_art_is_asked_for_once_a_path() {
         vec![ART.to_owned(), "Interface/No/Such.blp".to_owned()]
     );
     assert_eq!(app.world().resource::<ArtImages>().asked(), 2);
+}
+
+// [PRES-060] issue #21: an edit button's label is hidden but there, so a script presses it by
+// "Rename"; a click on it says it was pressed, as any button's does.
+#[test]
+fn an_edit_button_is_pressed_by_its_hidden_label() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let edit = labelled(&mut app, "Rename");
+    assert!(app.world().get::<EditButton>(edit).is_some());
+    let label = app
+        .world()
+        .get::<Children>(edit)
+        .expect("children")
+        .iter()
+        .find(|child| app.world().get::<EditLabel>(*child).is_some())
+        .expect("its label");
+    assert_eq!(
+        app.world().get::<Visibility>(label),
+        Some(&Visibility::Hidden),
+        "the label is never shown"
+    );
+    let size = app
+        .world()
+        .get::<ComputedNode>(edit)
+        .expect("a node")
+        .size();
+    assert!((size.x - theme::EDIT_BUTTON).abs() < 0.5, "{size}");
+    click(&mut app, edit);
+    assert!(events(&app).contains(&UiEvent::Pressed(edit)));
 }

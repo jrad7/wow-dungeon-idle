@@ -9,8 +9,9 @@
 //!
 //! Frames are flat theme colours, and wear the client's frame textures where a renderer reads the
 //! client: a frame says which with a [`Skin`] (`skin.rs`). The hub's WoW pieces, the window, check
-//! box, selectable row and big button, are in `pieces.rs`; client art content names by path comes
-//! through [`ArtImages`] (`art.rs`). Every button has the press feel (`button.rs`, `[PRES-120]`).
+//! box, selectable row, big button, cancel box, gold edge, slot frame and edit button, are in
+//! `pieces.rs`; client art content names by path comes through [`ArtImages`] (`art.rs`). Every
+//! button has the press feel (`button.rs`, `[PRES-120]`).
 //!
 //! Tags: PRES-060, PRES-061, PRES-062, PRES-063, PRES-120.
 
@@ -60,9 +61,11 @@ pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};
 pub use pieces::{
     BigButton, BigGlow, BigHighlight, CancelBox, CancelHighlight, CancelLabel, CancelMark,
-    CheckBox, CheckHighlight, CheckMark, CoinIcon, FlatGlow, FlatMark, ListRow, Outset, OwnFace,
-    RowHighlight, SeeThrough, UiWindow, WindowFill, WindowTitle, big_button, cancel_box, check_box,
-    coins, see_through_hole, selectable_row, selectable_row_frame, window,
+    CheckBox, CheckHighlight, CheckMark, CoinIcon, EditButton, EditGlyph, EditLabel, FlatGlow,
+    FlatLook, FlatMark, GoldEdge, ListRow, Outset, OwnFace, RowHighlight, SeeThrough, SlotFrame,
+    SlotPicture, SlotRim, UiWindow, WindowFill, WindowTitle, big_button, cancel_box, check_box,
+    coins, edit_button, gold_edge, see_through_hole, selectable_row, selectable_row_frame,
+    slot_frame, window,
 };
 pub use portrait::{
     PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, empty_portrait, portrait,
@@ -191,9 +194,12 @@ pub fn plugin(app: &mut App) {
                 (
                     pieces::style_check_boxes,
                     pieces::style_cancel_boxes,
+                    pieces::style_edit_buttons,
+                    pieces::show_gold_edges,
                     pieces::style_big_buttons,
                     pieces::style_list_rows,
                     pieces::hide_coin_letters,
+                    pieces::hide_flat_looks,
                     pieces::cut_see_through,
                     button::show_highlights,
                     button::press_feel,

@@ -128,6 +128,22 @@ pub const CANCEL_RED_PRESSED: Color = rgb8(0x5A, 0x0C, 0x0A);
 /// A cancel box's side: as tall as an [`ICON_SMALL`] icon button, its padding and edge included.
 pub const CANCEL_BOX: f32 = ICON_SMALL + 2.0 * SPACE_S + 2.0 * BORDER_WIDTH;
 
+// The client pieces of issue #21 (`[PRES-060]`).
+/// The divider's height: its client bar at 100 % (`UI-DialogBox-Divider`'s 16 rows). The flat line,
+/// [`DIVIDER_WIDTH`] thick, sits in its middle, so the layout is the same either way.
+pub const DIVIDER_ART_HEIGHT: f32 = 16.0;
+/// The gold that marks a picked row, flat: the client's `GameFontNormal` gold.
+pub const PARTY_GOLD: Color = rgb8(0xFF, 0xD1, 0x00);
+/// The flat gold edge's width.
+pub const GOLD_EDGE_WIDTH: f32 = 2.0;
+/// The client's gold border's cell on screen: half its file's 32, so its rim is about 6 wide.
+pub const GOLD_EDGE_SKIN: f32 = 12.0;
+/// The slot frame's rim as a share of its side: 4 of `UI-Quickslot2`'s 39 (`skin::SLOT_RIM`). The
+/// picture inside is inset this far on each side.
+pub const SLOT_FRAME_PAD: f32 = 4.0 / 39.0;
+/// An edit button's side: the client's note button is 16, drawn a little larger to be pressed.
+pub const EDIT_BUTTON: f32 = 20.0;
+
 // The hub's WoW pieces (issue #19, `[PRES-060]`, `[PRES-120]`).
 /// A window's flat fill, under the client's `UI-DialogBox-Background` where it is in.
 pub const WINDOW: Color = rgb8(0x1C, 0x1A, 0x17);
