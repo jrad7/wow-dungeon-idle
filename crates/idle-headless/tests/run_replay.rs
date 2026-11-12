@@ -149,7 +149,9 @@ fn replay_reports_golden_status() {
 }
 
 // [COMBAT-092] `run --explain` prints each selection's trace before the
-// tick's events; the first fight of RFC seed 1 is golden-tested against
+// tick's events; the first pack fight of RFC seed 1 (the one after the run's
+// preparation fight, spec 06 §3.11, so between the first and second
+// `CombatEnded`) is golden-tested against
 // tests/golden/rfc_seed1_fight1.explain.txt (regenerate with
 // `just golden-update --all`; the test reads no environment, [TEST-090]).
 #[test]
@@ -158,9 +160,17 @@ fn explain_trace_of_one_fight_is_golden() {
     assert!(out.status.success());
     let text = stdout(&out);
     let mut trace = String::new();
+    let mut ended = 0;
     for line in text.lines() {
         if line.contains("\"CombatEnded\"") {
-            break;
+            ended += 1;
+            if ended == 2 {
+                break;
+            }
+            continue;
+        }
+        if ended != 1 {
+            continue;
         }
         if let Some(rest) = line.strip_prefix("# ") {
             trace.push_str(rest);
@@ -169,7 +179,7 @@ fn explain_trace_of_one_fight_is_golden() {
     }
     assert!(
         trace.contains(" selects\n"),
-        "no trace before the first CombatEnded"
+        "no trace in the first pack fight"
     );
     let file =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/rfc_seed1_fight1.explain.txt");
@@ -189,15 +199,16 @@ fn explain_trace_of_one_fight_is_golden() {
 // snapshot in a `# ` line that leaves the hashes alone, with `--quiet` too.
 #[test]
 fn snapshot_at_prints_the_fight_in_progress() {
-    // RFC seed 1's first fight is under way well before this.
-    let out = cli(&["run", "--seed", "1", "--quiet", "--snapshot-at", "300"]);
+    // RFC seed 1's first pack fight (ticks 336-561, after the preparation)
+    // is under way.
+    let out = cli(&["run", "--seed", "1", "--quiet", "--snapshot-at", "400"]);
     let text = stdout(&out);
     let line = text
         .lines()
         .find_map(|l| l.strip_prefix("# snapshot "))
         .expect("a snapshot line");
     let snap: serde_json::Value = serde_json::from_str(line).unwrap();
-    assert_eq!(snap["tick"], 300);
+    assert_eq!(snap["tick"], 400);
     let units = snap["combat"]["units"].as_array().expect("a fight");
     assert!(units.len() >= 6, "{units:?}");
     for field in ["unit", "hp", "hp_max", "status", "atb", "cast", "auras"] {

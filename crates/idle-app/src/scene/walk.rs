@@ -767,6 +767,7 @@ mod tests {
         let fight = EventKind::CombatStarted {
             pack: "pack:any".to_owned(),
             units: Vec::new(),
+            prepare: false,
         };
         scene.on_event(&fight, renderer.as_mut());
         assert!(!scene.running());

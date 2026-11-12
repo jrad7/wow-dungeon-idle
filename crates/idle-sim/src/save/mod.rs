@@ -40,7 +40,7 @@ pub use export::{
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).
-pub const CURRENT_FORMAT_VERSION: u32 = 11;
+pub const CURRENT_FORMAT_VERSION: u32 = 12;
 
 /// One step of the migration chain: `MIGRATIONS[i]` turns a version
 /// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
@@ -60,6 +60,7 @@ pub static MIGRATIONS: &[Migration] = &[
     v8_down_since,
     v9_repeat_runs,
     v10_loot_roll_stream,
+    v11_preparation,
 ];
 
 /// 1 → 2 (task 1.8.2): `Settings.offline_plan` is new; a save from before
@@ -278,6 +279,19 @@ fn v10_loot_roll_stream(value: &mut Value) -> Result<(), MigrationError> {
     if let Some(rng) = game.get_mut("rng").and_then(Value::as_object_mut) {
         rng.entry(stream.name()).or_insert(saved);
     }
+    Ok(())
+}
+
+/// 11 → 12 (issue #17, spec 06 §3.11): `RunPhase::Preparing`,
+/// `FightSite::Prepare` and the preparation fight are new. A format-11 game
+/// has no preparing run and no preparation fight: a run under way goes on
+/// as it was, and the next run starts with its preparation. The shape is
+/// unchanged otherwise, so there is nothing to rewrite.
+#[allow(
+    clippy::unnecessary_wraps,
+    reason = "every migration has the `Migration` signature"
+)]
+fn v11_preparation(_value: &mut Value) -> Result<(), MigrationError> {
     Ok(())
 }
 

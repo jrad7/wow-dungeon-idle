@@ -1,6 +1,6 @@
 {
   "name": "rfc_invite_seed1",
-  "content_hash": "blake3:a0b4df680cd4a066bdc8c1e10f89c89e74b88ad716ad18262d9e54a2a272bb37",
+  "content_hash": "blake3:1f62e4ce3ea4331e77acf44ed2d9249674946b08379fcd7c4a71e1fdf3910705",
   "seed": 1,
   "commands": [
     [
@@ -52,7 +52,7 @@
       }
     ],
     [
-      832,
+      818,
       {
         "ResolveChoice": {
           "choice": 2,
@@ -61,7 +61,7 @@
       }
     ],
     [
-      1045,
+      1030,
       {
         "ResolveChoice": {
           "choice": 3,
@@ -70,7 +70,7 @@
       }
     ],
     [
-      1409,
+      1394,
       {
         "ResolveChoice": {
           "choice": 4,
@@ -79,7 +79,7 @@
       }
     ],
     [
-      1728,
+      1714,
       {
         "ResolveChoice": {
           "choice": 5,
@@ -88,7 +88,7 @@
       }
     ],
     [
-      1948,
+      1939,
       {
         "ResolveChoice": {
           "choice": 6,
@@ -97,7 +97,7 @@
       }
     ],
     [
-      2142,
+      2157,
       {
         "ResolveChoice": {
           "choice": 7,
@@ -106,7 +106,7 @@
       }
     ],
     [
-      3241,
+      3224,
       {
         "ResolveChoice": {
           "choice": 8,
@@ -115,7 +115,7 @@
       }
     ],
     [
-      3518,
+      3517,
       {
         "ResolveChoice": {
           "choice": 9,
@@ -124,7 +124,7 @@
       }
     ],
     [
-      3518,
+      3517,
       {
         "ResolveChoice": {
           "choice": 10,
@@ -133,7 +133,7 @@
       }
     ],
     [
-      3772,
+      3770,
       {
         "ResolveChoice": {
           "choice": 11,
@@ -142,7 +142,7 @@
       }
     ],
     [
-      3772,
+      3770,
       {
         "ResolveChoice": {
           "choice": 12,
@@ -151,7 +151,7 @@
       }
     ],
     [
-      3772,
+      3770,
       {
         "ResolveChoice": {
           "choice": 13,
@@ -160,7 +160,7 @@
       }
     ],
     [
-      3772,
+      3770,
       {
         "ResolveChoice": {
           "choice": 14,
@@ -169,7 +169,7 @@
       }
     ],
     [
-      4145,
+      4142,
       {
         "ResolveChoice": {
           "choice": 15,
@@ -178,7 +178,7 @@
       }
     ],
     [
-      4145,
+      4142,
       {
         "ResolveChoice": {
           "choice": 16,
@@ -187,7 +187,7 @@
       }
     ],
     [
-      4368,
+      4360,
       {
         "ResolveChoice": {
           "choice": 17,
@@ -196,7 +196,7 @@
       }
     ],
     [
-      4787,
+      4755,
       {
         "ResolveChoice": {
           "choice": 18,
@@ -205,7 +205,7 @@
       }
     ],
     [
-      4802,
+      4770,
       {
         "ResolveChoice": {
           "choice": 19,
@@ -214,10 +214,10 @@
       }
     ]
   ],
-  "ticks": 4803,
+  "ticks": 4771,
   "expect": {
-    "event_hash": "blake3:5b8d37f49dab5cd690535911eb9b0adb3d97456ff4cbbcc1a16027f420e8072b",
-    "state_hash": "blake3:70eba9be0a903d7885a35e9e14432386382623d0a8d5353e51fb367e93643a9a",
+    "event_hash": "blake3:fa254048ed3047f3ed2490150611469285e8750bc80775e7c601fa3e2d40e57a",
+    "state_hash": "blake3:cd30a00e8ef053c30fcd074a3d5f0a1797c3414c72ff9b4e4848ec52bc728b44",
     "outcome": "cleared"
   }
 }

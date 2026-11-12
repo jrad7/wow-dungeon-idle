@@ -413,7 +413,7 @@ fn setup_builds_party_then_pack() {
     let spawns = events
         .iter()
         .find_map(|e| match &e.kind {
-            EventKind::CombatStarted { pack, units } => Some((pack.clone(), units.clone())),
+            EventKind::CombatStarted { pack, units, .. } => Some((pack.clone(), units.clone())),
             _ => None,
         })
         .expect("CombatStarted");

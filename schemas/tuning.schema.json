@@ -510,6 +510,12 @@
               "format": "uint32",
               "minimum": 0
             },
+            "prepare_max_ticks": {
+              "description": "A run's preparation fight (spec 06 §3.11, `[RUN-025]`) ends as a\nvictory after this many ticks if the party is still casting.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
             "rage_level_norm": {
               "type": "integer",
               "format": "uint32",
@@ -618,7 +624,8 @@
             "effect_nesting_max",
             "aura_instance_cap_per_unit",
             "periodic_min_every_ticks",
-            "combat_max_ticks"
+            "combat_max_ticks",
+            "prepare_max_ticks"
           ]
         },
         {

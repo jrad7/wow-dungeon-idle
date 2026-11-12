@@ -504,6 +504,7 @@ mod tests {
         at(
             tick,
             EventKind::CombatStarted {
+                prepare: false,
                 pack: "pack:test".to_owned(),
                 units: vec![
                     spawn(1, Team::Party, 0, "spec:warrior.protection"),

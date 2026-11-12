@@ -137,17 +137,19 @@ impl Fold {
 
     fn apply(&mut self, content: &ContentDb, event: &Event) {
         match &event.kind {
-            EventKind::CombatStarted { pack, units } => {
+            EventKind::CombatStarted { pack, units, .. } => {
                 self.tally.fights += 1;
                 self.fighting = true;
-                self.pack = Some(pack.clone());
+                // A preparation fight's view names no pack (spec 06 §3.11).
+                self.pack = (!pack.is_empty()).then(|| pack.clone());
                 self.started = event.tick;
                 let def = content
                     .table::<kind::Pack>()
                     .iter()
                     .map(|(_, p)| p)
-                    .find(|p| p.id.as_str() == pack)
-                    .expect("the pack is in content");
+                    .find(|p| p.id.as_str() == pack);
+                // A preparation fight (spec 06 §3.11) has no pack and no enemy.
+                assert!(def.is_some() || pack.is_empty(), "the pack is in content");
                 self.frames = units
                     .iter()
                     .map(|s| Frame {
@@ -158,7 +160,7 @@ impl Fold {
                         status: if s.hp == 0 {
                             UnitStatus::Dead
                         } else if s.team == idle_sim::state::Team::Enemy
-                            && def.units[usize::from(s.index)].inactive_at_start
+                            && def.is_some_and(|d| d.units[usize::from(s.index)].inactive_at_start)
                         {
                             UnitStatus::Inactive
                         } else {
@@ -402,7 +404,8 @@ fn a_mid_fight_snapshot_changes_nothing() {
     };
     let rfc = DungeonId::new(DUNGEONS[0]).unwrap();
     start_run(&mut game, &rfc, &party, None).unwrap();
-    while game.snapshot().combat.is_none() {
+    // A pack fight, not the run's preparation (spec 06 §3.11).
+    while game.snapshot().combat.is_none_or(|c| c.pack.is_none()) {
         game.tick();
     }
     let before = game.state_hash();
@@ -435,7 +438,8 @@ fn party_units_carry_their_xp() {
     for _ in 0..200_000 {
         game.tick();
         let snap = game.snapshot();
-        let now = snap.combat.is_some();
+        // Pack fights: the run's preparation (spec 06 §3.11) gains no XP.
+        let now = snap.combat.as_ref().is_some_and(|c| c.pack.is_some());
         if now && !in_fight {
             fights += 1;
         }

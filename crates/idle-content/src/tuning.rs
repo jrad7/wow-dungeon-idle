@@ -61,6 +61,9 @@ pub struct CombatTuning {
     /// A fight still going after this many ticks ends as a wipe (ADR-0040,
     /// `[COMBAT-082]`). Must stay below `tuning:run.max_run_ticks`.
     pub combat_max_ticks: u32,
+    /// A run's preparation fight (spec 06 §3.11, `[RUN-025]`) ends as a
+    /// victory after this many ticks if the party is still casting.
+    pub prepare_max_ticks: u32,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

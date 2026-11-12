@@ -14,7 +14,7 @@ use crate::abilities::{self, EffectCtx, EffectError, auras, modifiers};
 use crate::combat::formulas::BP;
 use crate::combat::unit::{Combat, FightResult, Team, Unit, UnitState};
 use crate::events::EventKind;
-use crate::state::{Tick, UnitId};
+use crate::state::{FightSite, Tick, UnitId};
 
 /// `death.resolve`: every unit at 0 HP that is not yet `Dead` (or `Fled`)
 /// dies, in `UnitId` order; deaths that its triggers cause resolve in the
@@ -96,7 +96,21 @@ fn die(ctx: &mut EffectCtx<'_>, id: UnitId) -> Result<(), EffectError> {
 /// else a fight `combat_max_ticks` old → wipe, with the party still standing
 /// (`[COMBAT-082]`, ADR-0040); a fight a save or a content update left older
 /// than the cap ends on its next tick.
+///
+/// A preparation fight (spec 06 §3.11, `[RUN-025]`) has no enemy and never
+/// wipes: it is won once every standing party unit is `Ready` on a full bar
+/// (nothing left to cast), or at `prepare_max_ticks`.
 pub(crate) fn check(content: &ContentDb, combat: &Combat, now: Tick) -> Option<FightResult> {
+    if combat.site == FightSite::Prepare {
+        let tuning = &content.tuning().combat;
+        let done = combat
+            .units
+            .iter()
+            .filter(|u| u.team == Team::Party && u.standing())
+            .all(|u| u.state == UnitState::Ready && u.atb >= tuning.atb_full);
+        let capped = now.since(combat.started) >= u64::from(tuning.prepare_max_ticks);
+        return (done || capped).then_some(FightResult::Victory);
+    }
     let enemies = combat
         .units
         .iter()

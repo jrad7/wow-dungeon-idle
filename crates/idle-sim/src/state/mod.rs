@@ -115,7 +115,7 @@ impl GameState {
             (Some(_), None) if choice => Phase::HubChoice,
             (Some(_), None) => Phase::Hub,
             (Some(_), Some(run)) => match run.phase {
-                RunPhase::Walking => Phase::Walking,
+                RunPhase::Preparing | RunPhase::Walking => Phase::Walking,
                 RunPhase::InCombat => Phase::InCombat,
                 RunPhase::Rewarding => Phase::Rewarding,
                 RunPhase::AwaitingChoice(_) => Phase::AwaitingChoice,
@@ -598,6 +598,9 @@ pub struct Vitals {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum RunPhase {
+    /// A started run, before its preparation fight (spec 06 §3.11,
+    /// `[RUN-024]`): the next tick starts it. Shown as `Phase::Walking`.
+    Preparing,
     Walking,
     InCombat,
     Rewarding,
@@ -640,6 +643,8 @@ pub enum FightSite {
     #[default]
     Random,
     Event,
+    /// A run's preparation fight (spec 06 §3.11): no enemy, no rewards.
+    Prepare,
 }
 
 /// What the guild has cleared and unlocked (spec 08 §3.9, §4): read by

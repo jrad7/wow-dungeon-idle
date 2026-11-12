@@ -316,6 +316,26 @@ pub(crate) fn start(
     pack: PackKey,
     enemy_auras: &[(AuraKey, u8, ModifierEnemies)],
 ) -> Result<(), EffectError> {
+    build(ctx, party, Some(pack), enemy_auras)
+}
+
+/// A run's preparation fight (spec 06 §3.11, `[RUN-024]`): [`start`] with
+/// the party alone, no pack and no enemy, `Combat.site = Prepare`, announced
+/// as `CombatStarted { pack: "", prepare: true }`.
+pub(crate) fn start_preparation(
+    ctx: &mut EffectCtx<'_>,
+    party: &[Member],
+) -> Result<(), EffectError> {
+    build(ctx, party, None, &[])
+}
+
+/// [`start`] and [`start_preparation`]: `pack: None` is a preparation fight.
+fn build(
+    ctx: &mut EffectCtx<'_>,
+    party: &[Member],
+    pack: Option<PackKey>,
+    enemy_auras: &[(AuraKey, u8, ModifierEnemies)],
+) -> Result<(), EffectError> {
     let content = ctx.content;
     let now = ctx.now;
     let mut units = Vec::new();
@@ -329,8 +349,9 @@ pub(crate) fn start(
             now,
         ));
     }
-    let pack_def = content.get(pack);
-    for (index, entry) in pack_def.units.iter().enumerate() {
+    let pack_def = pack.map(|p| content.get(p));
+    let entries = pack_def.map_or(&[][..], |p| p.units.as_slice());
+    for (index, entry) in entries.iter().enumerate() {
         let key = content
             .key(&entry.creature)
             .expect("validated: pack creature");
@@ -375,14 +396,16 @@ pub(crate) fn start(
         threat: ThreatTable::default(),
         // A trace someone asked for stays on across fights.
         explain: ctx.combat.explain.take(),
-        site: if boss {
+        site: if pack.is_none() {
+            FightSite::Prepare
+        } else if boss {
             FightSite::Boss
         } else {
             FightSite::Random
         },
         result: None,
         no_restore: false,
-        pack: Some(pack),
+        pack,
         ended: None,
     };
 
@@ -432,7 +455,9 @@ pub(crate) fn start(
             }
         }
     }
-    if ctx.combat.unit(first_enemy).is_some() {
+    if let Some(pack_def) = pack_def
+        && ctx.combat.unit(first_enemy).is_some()
+    {
         for a in &pack_def.opening_auras {
             let aura = content.key(a).expect("validated: opening aura");
             held(ctx, first_enemy, aura, 1);
@@ -473,8 +498,9 @@ pub(crate) fn start(
         announce_at,
         now,
         EventKind::CombatStarted {
-            pack: content.table().id_of(pack).to_owned(),
+            pack: pack.map_or_else(String::new, |p| content.table().id_of(p).to_owned()),
             units: spawns,
+            prepare: pack.is_none(),
         },
     );
     for (id, aura) in at_max {

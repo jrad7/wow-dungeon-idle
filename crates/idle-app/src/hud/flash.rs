@@ -402,6 +402,7 @@ mod tests {
     /// Units 1 and 2 the party's, 7 an enemy.
     fn fight() -> EventKind {
         EventKind::CombatStarted {
+            prepare: false,
             pack: "pack:x".to_owned(),
             units: vec![
                 spawn(1, Team::Party),
@@ -614,6 +615,7 @@ mod tests {
         assert_eq!(only(&flash).unit, 1);
         flash.on_event(
             &EventKind::CombatStarted {
+                prepare: false,
                 pack: "pack:y".to_owned(),
                 units: vec![spawn(7, Team::Party)],
             },

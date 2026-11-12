@@ -35,6 +35,16 @@ fn start_rfc(game: &mut Game) {
     .expect("StartRun");
 }
 
+/// In a fight with a pack, not a run's preparation (spec 06 §3.11).
+fn in_pack_fight(g: &Game) -> bool {
+    g.state.phase() == Phase::InCombat
+        && g.state
+            .run
+            .as_ref()
+            .and_then(|r| r.combat.as_ref())
+            .is_some_and(|c| c.site != crate::state::FightSite::Prepare)
+}
+
 /// A guild whose hero ran RFC once (history, bank, gold), then a second
 /// run stopped `fight_ticks` into a fight.
 pub(crate) fn populated(seed: u64, fight_ticks: u32) -> Game {
@@ -64,7 +74,7 @@ pub(crate) fn populated(seed: u64, fight_ticks: u32) -> Game {
     tick_until(&mut game, |g| g.state.phase() == Phase::Finished);
     game.apply(Command::AcknowledgeSummary).expect("ack");
     start_rfc(&mut game);
-    tick_until(&mut game, |g| g.state.phase() == Phase::InCombat);
+    tick_until(&mut game, in_pack_fight);
     for _ in 0..fight_ticks {
         game.tick();
     }
@@ -83,9 +93,7 @@ fn populated_carrying(seed: u64, fight_ticks: u32) -> Game {
             .as_ref()
             .is_some_and(|r| r.party.iter().any(|m| !m.carried.is_empty()))
     };
-    tick_until(&mut game, |g| {
-        carrying(g) && g.state.phase() == Phase::InCombat
-    });
+    tick_until(&mut game, |g| carrying(g) && in_pack_fight(g));
     for _ in 0..fight_ticks {
         game.tick();
     }
@@ -358,10 +366,10 @@ fn migration_chain_matches_the_version() {
 #[test]
 fn v1_gains_the_default_offline_plan() {
     let mut v = json!({ "format_version": 1, "game": { "settings": { "auto_pick": true } } });
-    assert_eq!(migrate(&mut v), Ok(10));
+    assert_eq!(migrate(&mut v), Ok(11));
     assert_eq!(
         v,
-        json!({ "format_version": 11, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
+        json!({ "format_version": 12, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last" }, "progress": no_progress() } })
     );
     let mut v = json!({ "format_version": 1, "game": {} });
     assert!(matches!(
@@ -375,10 +383,10 @@ fn v1_gains_the_default_offline_plan() {
 #[test]
 fn v2_gains_event_seq_zero() {
     let mut v = json!({ "format_version": 2, "game": {} });
-    assert_eq!(migrate(&mut v), Ok(9));
+    assert_eq!(migrate(&mut v), Ok(10));
     assert_eq!(
         v,
-        json!({ "format_version": 11, "event_seq": 0, "game": { "progress": no_progress() } })
+        json!({ "format_version": 12, "event_seq": 0, "game": { "progress": no_progress() } })
     );
 }
 
@@ -389,12 +397,12 @@ fn v2_gains_event_seq_zero() {
 fn v3_needs_no_carried_rewrite() {
     let game = json!({ "run": { "party": [ { "run_auras": [] } ] } });
     let mut v = json!({ "format_version": 3, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(8));
+    assert_eq!(migrate(&mut v), Ok(9));
     let mut want = game;
     want["progress"] = no_progress();
     assert_eq!(
         v,
-        json!({ "format_version": 11, "event_seq": 0, "game": want })
+        json!({ "format_version": 12, "event_seq": 0, "game": want })
     );
 }
 
@@ -406,10 +414,10 @@ fn v3_needs_no_carried_rewrite() {
 fn v6_needs_no_pending_kills_rewrite() {
     let game = json!({ "run": { "sequence_left": ["pack:rfc.oggleflint"] } });
     let mut v = json!({ "format_version": 6, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(5));
+    assert_eq!(migrate(&mut v), Ok(6));
     assert_eq!(
         v,
-        json!({ "format_version": 11, "event_seq": 0, "game": game })
+        json!({ "format_version": 12, "event_seq": 0, "game": game })
     );
 }
 
@@ -421,10 +429,10 @@ fn v6_needs_no_pending_kills_rewrite() {
 fn v7_needs_no_frozen_run_aura_rewrite() {
     let game = json!({ "run": { "party": [ { "carried": [ { "aura": "aura:x", "instance": null } ] } ] } });
     let mut v = json!({ "format_version": 7, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(4));
+    assert_eq!(migrate(&mut v), Ok(5));
     assert_eq!(
         v,
-        json!({ "format_version": 11, "event_seq": 0, "game": game })
+        json!({ "format_version": 12, "event_seq": 0, "game": game })
     );
 }
 
@@ -435,10 +443,10 @@ fn v7_needs_no_frozen_run_aura_rewrite() {
 fn v8_needs_no_down_since_rewrite() {
     let game = json!({ "run": { "combat": { "units": [ { "state": "dead" } ] } } });
     let mut v = json!({ "format_version": 8, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(3));
+    assert_eq!(migrate(&mut v), Ok(4));
     assert_eq!(
         v,
-        json!({ "format_version": 11, "event_seq": 0, "game": game })
+        json!({ "format_version": 12, "event_seq": 0, "game": game })
     );
 }
 
@@ -476,6 +484,59 @@ fn paused_on_a_loot_roll(seed: u64) -> Game {
         game.drain_events();
     }
     panic!("no boss loot roll");
+}
+
+// [SAVE-040] 11 → 12 (issue #17): `RunPhase::Preparing` and
+// `FightSite::Prepare` are new values a format-11 game cannot hold, so the
+// step only bumps the version.
+#[test]
+fn v11_needs_no_preparation_rewrite() {
+    let game = json!({ "run": { "phase": "walking", "combat": { "site": "random" } } });
+    let mut v = json!({ "format_version": 11, "event_seq": 0, "game": game.clone() });
+    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(
+        v,
+        json!({ "format_version": 12, "event_seq": 0, "game": game })
+    );
+}
+
+// [SAVE-002] [RUN-024] Format 12 (issue #17): a game saved while `Preparing`
+// or in the preparation fight loads back equal and plays on the same.
+#[test]
+fn a_save_in_preparation_round_trips() {
+    let mut game = populated(5, 0);
+    tick_until(&mut game, |g| g.state.phase() == Phase::Finished);
+    game.apply(Command::AcknowledgeSummary).expect("ack");
+    start_rfc(&mut game);
+    game.drain_events();
+    let preparing = |g: &Game| {
+        g.state
+            .run
+            .as_ref()
+            .is_some_and(|r| r.phase == crate::state::RunPhase::Preparing)
+    };
+    assert!(preparing(&game));
+    let reload = |g: &Game| {
+        let out = decode(content(), &encode(g, 0, 0, Style::Compact)).expect("loads");
+        assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+        out.game
+    };
+    assert_eq!(value(&game)["game"]["run"]["phase"], "preparing");
+    let mut b = reload(&game);
+    assert_eq!(b.state(), game.state());
+    game.tick();
+    b.tick();
+    assert_eq!(b.drain_events(), game.drain_events());
+    // Now in the preparation fight.
+    assert_eq!(value(&game)["game"]["run"]["combat"]["site"], "prepare");
+    let mut b = reload(&game);
+    assert_eq!(b.state(), game.state());
+    for _ in 0..200 {
+        game.tick();
+        b.tick();
+        assert_eq!(b.drain_events(), game.drain_events());
+    }
+    assert_eq!(b.state(), game.state());
 }
 
 // [SAVE-002] Format 11 (issue #7): a game paused on a `LootRoll` saves its held
@@ -545,7 +606,7 @@ fn v10_gains_the_loot_roll_stream() {
     without.as_object_mut().unwrap().remove("loot_roll");
     let mut v =
         json!({ "format_version": 10, "game": { "master_seed": 5, "rng": without, "run": null } });
-    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(migrate(&mut v), Ok(2));
     assert_eq!(v["game"]["rng"], rng, "as Rng::new(master_seed)");
 
     let mut in_run = Rng::new(5);
@@ -554,7 +615,7 @@ fn v10_gains_the_loot_roll_stream() {
     let mut without = in_run.clone();
     without.as_object_mut().unwrap().remove("loot_roll");
     let mut v = json!({ "format_version": 10, "game": { "master_seed": 5, "rng": without, "run": { "seed": 77 } } });
-    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(migrate(&mut v), Ok(2));
     assert_eq!(v["game"]["rng"], in_run, "as begin_run(run.seed)");
     assert_eq!(
         v["game"]["rng"][Stream::LootRoll.name()],
@@ -562,8 +623,8 @@ fn v10_gains_the_loot_roll_stream() {
     );
 
     let mut v = json!({ "format_version": 10, "game": {} });
-    assert_eq!(migrate(&mut v), Ok(1));
-    assert_eq!(v, json!({ "format_version": 11, "game": {} }));
+    assert_eq!(migrate(&mut v), Ok(2));
+    assert_eq!(v, json!({ "format_version": 12, "game": {} }));
 }
 
 // [SAVE-001] Task 1.4.11 (ADR-0034): the tick a unit went down is saved with
@@ -678,7 +739,7 @@ fn v4_rebuilds_progress_from_the_history() {
     let run = json!({ "dungeon": wc, "cleared": true, "started_tick": 13_000, "phase": "walking" });
     let mut v = json!({ "format_version": 4, "event_seq": 0,
         "game": { "tick": 15_000, "guild": { "history": history }, "run": run } });
-    assert_eq!(migrate(&mut v), Ok(7));
+    assert_eq!(migrate(&mut v), Ok(8));
     assert_eq!(
         v["game"]["progress"],
         json!({ "cleared": {
@@ -788,7 +849,7 @@ fn v5_other_choices_gain_no_context() {
             "pending_choice": { "id": 3, "kind": kind, "options": [] },
             "run": { "offer": offer },
         } });
-        assert_eq!(migrate(&mut v), Ok(6));
+        assert_eq!(migrate(&mut v), Ok(7));
         assert_eq!(v["game"]["pending_choice"].get("context"), None, "{kind}");
     }
     let mut v = json!({ "format_version": 5 });

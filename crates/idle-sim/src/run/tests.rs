@@ -21,6 +21,7 @@ use crate::state::{FightSite, PartyMember, RunOutcome, RunPhase, Tick, Vitals};
 const RFC: &str = "dungeon:ragefire_chasm";
 
 mod finish;
+mod prepare;
 mod rolls;
 mod stalemate;
 mod v1;
@@ -86,6 +87,13 @@ fn start_in(game: &mut Game, level: u8) {
 /// Starts a run of `dungeon` with [`party`] at `level`, auto-pick on and
 /// a Horde guild to settle into.
 fn start_dungeon(game: &mut Game, level: u8, dungeon: &str) {
+    start_unprepared(game, level, dungeon);
+    prepare(game);
+}
+
+/// [`start_dungeon`] up to `start` alone: the run is `Preparing` and its
+/// start events are still in the buffer.
+fn start_unprepared(game: &mut Game, level: u8, dungeon: &str) {
     // Boon slates and events pause the run; the default policy answers.
     game.state.settings.auto_pick = true;
     // Run end settles into the guild.
@@ -101,6 +109,26 @@ fn start_dungeon(game: &mut Game, level: u8, dungeon: &str) {
         .key(&DungeonId::new(dungeon).unwrap())
         .expect("dungeon");
     super::start(&mut game.ctx(), dungeon, party(level), None);
+}
+
+/// Plays a just-started run through its preparation (spec 06 §3.11) to the
+/// walk's first tick, so a test of the walk starts where the walk does. The
+/// preparation's events are dropped.
+fn prepare(game: &mut Game) {
+    for _ in 0..1_000 {
+        let run = game.state.run.as_ref().unwrap();
+        let preparing = run.phase == RunPhase::Preparing
+            || run
+                .combat
+                .as_ref()
+                .is_some_and(|c| c.site == FightSite::Prepare);
+        if !preparing {
+            game.drain_events();
+            return;
+        }
+        game.tick();
+    }
+    panic!("preparation never ended");
 }
 
 fn phase(game: &Game) -> RunPhase {
@@ -312,7 +340,8 @@ fn packs_follow_the_zone_and_segments_are_announced() {
     let db = db();
     let def = db.by_id(&DungeonId::new(RFC).unwrap()).unwrap();
     for seed in 0..40 {
-        let mut game = started(seed, 15);
+        let mut game = Game::new(db.clone(), seed);
+        start_unprepared(&mut game, 15, RFC);
         let mut events = game.drain_events();
         assert!(matches!(events[0].kind, EventKind::RunStarted { .. }));
         let (_, _, rest) = walk_only(&mut game);

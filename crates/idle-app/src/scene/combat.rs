@@ -217,7 +217,7 @@ impl FightScene {
         renderer: &mut dyn Renderer,
     ) {
         match kind {
-            EventKind::CombatStarted { pack, units } => {
+            EventKind::CombatStarted { pack, units, .. } => {
                 let inactive = inactive_of(content, pack);
                 let cast: Vec<_> = units
                     .iter()
@@ -1206,6 +1206,7 @@ mod tests {
         EventKind::CombatStarted {
             pack: "pack:no_such".to_owned(),
             units,
+            prepare: false,
         }
     }
 
@@ -2189,6 +2190,7 @@ mod tests {
         f.send(&EventKind::CombatStarted {
             pack,
             units: units(held + 1),
+            prepare: false,
         });
         f.advance(SWIRL_SECS);
         let model = f.model(5 + held);

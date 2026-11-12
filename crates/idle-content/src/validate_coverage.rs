@@ -1280,6 +1280,7 @@ const CASES: &[Case] = &[
             set(f, COMBAT, 0, &["atb_base_fill"], json!(0));
             set(f, COMBAT, 0, &["atb_speed_min_bp"], json!(0));
             set(f, COMBAT, 0, &["combat_max_ticks"], json!(0));
+            set(f, COMBAT, 0, &["prepare_max_ticks"], json!(0));
         },
         want: &[
             "tuning:combat: crit_mult_bp: every crit multiplier must be >= 10000",
@@ -1287,6 +1288,7 @@ const CASES: &[Case] = &[
             "tuning:combat: atb_base_fill: must be > 0",
             "tuning:combat: atb_speed_min_bp: must be >= 1",
             "tuning:combat: combat_max_ticks: must be > 0",
+            "tuning:combat: prepare_max_ticks: must be > 0",
         ],
     },
     Case {

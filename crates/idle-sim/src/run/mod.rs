@@ -16,6 +16,7 @@ pub(crate) mod events;
 pub(crate) mod finish;
 pub(crate) mod modifiers;
 mod nodes;
+pub(crate) mod prepare;
 mod rewards;
 pub(crate) mod rolls;
 mod walk;
@@ -46,6 +47,8 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
         return;
     };
     match run.phase {
+        // `[RUN-024]`: the tick after `StartRun`.
+        RunPhase::Preparing => prepare::begin(ctx),
         RunPhase::Walking => walk::system(ctx),
         RunPhase::InCombat => {
             crate::combat::system(ctx);
@@ -82,7 +85,8 @@ pub(crate) fn proceed(ctx: &mut Ctx<'_>) {
 /// caller fills randoms): a new `RunId`, `Run.seed = run_seed(master_seed,
 /// id)` and the per-run streams reseeded from it (`[SIM-020]`), so a run's
 /// draws do not depend on anything before it. Emits `RunStarted` and
-/// `SegmentEntered` for segment 0. `StartRun`'s checks (`[RUN-001]`) and
+/// `SegmentEntered` for segment 0, and leaves the run `Preparing`: the next
+/// tick starts its preparation fight (spec 06 §3.11, `[RUN-024]`). `StartRun`'s checks (`[RUN-001]`) and
 /// the randoms are [`start_command`]'s.
 pub(crate) fn start(
     ctx: &mut Ctx<'_>,
@@ -111,6 +115,9 @@ pub(crate) fn start(
     );
     ctx.state.run = Some(run);
     nodes::enter_segment(ctx, 0);
+    if let Some(run) = ctx.state.run.as_mut() {
+        run.phase = RunPhase::Preparing;
+    }
 }
 
 /// The party as `RunStarted` says it and `RunView` keeps saying it (`[PRES-031]`).

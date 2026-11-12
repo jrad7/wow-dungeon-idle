@@ -656,7 +656,7 @@ back row, from the swirl to the fight's end: no v1 pack has more than 3 creature
 
 **`--script check`** (`scripts/check.json`) makes a hero, sets 4x, and runs Ragefire Chasm, Wailing
 Caverns and the Deadmines in turn, answering every choice with its first option, on real time. Each
-dungeon unlocks the next, so seed 12 is one where the first two clear (seed 1 wipes in Wailing Caverns since task 5.2.4, seed 19 since task 5.2.6); `tests/app/check.rs` runs it on the stub,
+dungeon unlocks the next, so seed 8 is one where the first two clear (seed 1 wipes in Wailing Caverns since task 5.2.4, seed 19 since task 5.2.6, seed 12 since issue #17's preparation fight); `tests/app/check.rs` runs it on the stub,
 fast-forwarded, and holds it to three summaries.
 
 **`--script whole`** (`scripts/whole.json`, task 4.9.3) is the whole game once: a hero made on screen, a

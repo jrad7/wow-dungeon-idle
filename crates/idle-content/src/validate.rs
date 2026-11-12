@@ -1760,6 +1760,10 @@ impl V<'_> {
             if c.combat_max_ticks == 0 {
                 self.err(id, f("combat_max_ticks"), "must be > 0");
             }
+            // [RUN-025] the preparation fight's backstop.
+            if c.prepare_max_ticks == 0 {
+                self.err(id, f("prepare_max_ticks"), "must be > 0");
+            }
             // [COMBAT-082] The cap sits below INV-TERMINATE's bound. The room that
             // leaves the rest of the run is a tuning judgment (spec 04 change log).
             if let Some(r) = &tu.run

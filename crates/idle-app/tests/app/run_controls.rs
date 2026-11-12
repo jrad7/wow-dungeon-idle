@@ -364,6 +364,14 @@ fn a_choice_suspends_the_player_until_answered() {
 fn a_refused_command_shows_a_toast() {
     let mut app = app();
     into_a_run(&mut app);
+    // Past the run's preparation fight (spec 06 §3.11): the sim walks.
+    until(&mut app, "the sim walking", |app| {
+        session(app)
+            .snapshot()
+            .run
+            .is_some_and(|r| r.phase == idle_sim::state::RunPhase::Walking)
+            && run_state(app) == Some(RunState::Walk)
+    });
     intent(&mut app, Intent::Issue(Command::AcknowledgeSummary));
     app.update();
     let shown = toasts(&mut app);

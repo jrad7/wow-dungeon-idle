@@ -440,6 +440,7 @@ mod tests {
         floating.on_event(&damage(1, 5, false, 0), false);
         floating.on_event(
             &EventKind::CombatStarted {
+                prepare: false,
                 pack: "pack:x".to_owned(),
                 units: Vec::new(),
             },

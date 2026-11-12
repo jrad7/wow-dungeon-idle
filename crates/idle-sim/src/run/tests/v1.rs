@@ -380,7 +380,9 @@ fn deadmines_sneed_sequence_and_cookie_epilogue() {
 }
 
 /// The target lists of each Oggleflint Cleave in the fight in progress,
-/// each with the unit that was his default target the tick before and the
+/// each with his default target as he acts, read before and after its tick
+/// (none unless the two agree: a hero acting first in the tick, or a death
+/// at its start, can move it) and the
 /// heroes alive then, primary first and the rest in id order, wrapping.
 /// `force` holds him on one hero, renewed every tick since a tank's Taunt
 /// would replace it.
@@ -404,8 +406,40 @@ fn oggleflint_cleaves(
         }
         let boss = boss.id;
         let before = combat.clone();
-        let top = crate::combat::targeting::default_enemy(&db, &before, boss, game.state.tick);
+        // His target as he acts, on the next tick: a Taunt's forced target
+        // may run out on it.
+        let acts = game.state.tick.next();
+        let top = crate::combat::targeting::default_enemy(&db, &before, boss, acts);
         game.tick();
+        // Who held his threat the whole tick: a hero acting before him in
+        // the tick (a heal) can take it, so a leader that changed is none.
+        let after = game
+            .state
+            .run
+            .as_ref()
+            .and_then(|r| r.combat.as_ref())
+            .and_then(|c| crate::combat::targeting::default_enemy(&db, c, boss, acts));
+        let top = top.filter(|t| after == Some(*t));
+        // Heroes dead after the tick: one the Cleave did not hit was at 0 HP
+        // before he acted (a periodic at the tick's start; death resolves at
+        // its end).
+        // A tick that ended the run (a wipe drops the fight) says nothing.
+        let Some(dead_after) = game
+            .state
+            .run
+            .as_ref()
+            .and_then(|r| r.combat.as_ref())
+            .map(|c| {
+                c.units
+                    .iter()
+                    .filter(|u| u.hp == 0)
+                    .map(|u| u.id)
+                    .collect::<Vec<_>>()
+            })
+        else {
+            game.drain_events();
+            continue;
+        };
         for event in game.drain_events() {
             if let EventKind::AbilityUsed {
                 unit,
@@ -419,6 +453,7 @@ fn oggleflint_cleaves(
                     .units
                     .iter()
                     .filter(|u| u.team == Team::Party && u.alive())
+                    .filter(|u| !dead_after.contains(&u.id) || targets.contains(&u.id))
                     .map(|u| u.id)
                     .collect();
                 let at = party.iter().position(|id| *id == targets[0]).unwrap();

@@ -29,7 +29,7 @@ use crate::combat::formulas::BP;
 use crate::combat::unit::{Combat, Unit, UnitState};
 use crate::events::{EventBuffer, EventKind};
 use crate::rng::Rng;
-use crate::state::{Tick, UnitId};
+use crate::state::{FightSite, Tick, UnitId};
 
 pub(crate) use effects::{EffectError, Scope};
 
@@ -68,6 +68,16 @@ pub(crate) fn cost(content: &ContentDb, unit: &Unit, ability: AbilityKey) -> u32
     let m = modifiers::cost_mod(content, unit, &def.tags);
     let v = raw.saturating_mul((BP + m).max(0)) / BP;
     u32::try_from(v.max(0)).unwrap_or(u32::MAX)
+}
+
+/// [`cost`] in `combat`: nothing in a preparation fight (`[RUN-025]`,
+/// owner decision D2 (a)), so a warrior on 0 rage still shouts.
+fn price_in(content: &ContentDb, combat: &Combat, unit: &Unit, ability: AbilityKey) -> u32 {
+    if combat.site == FightSite::Prepare {
+        0
+    } else {
+        cost(content, unit, ability)
+    }
 }
 
 fn usable_state(state: UnitState) -> UsableState {
@@ -194,7 +204,7 @@ pub(crate) fn ready_in(
     {
         return Err(ExecuteError::OnCooldown);
     }
-    let price = cost(content, unit, ability);
+    let price = price_in(content, combat, unit, ability);
     if price > 0 {
         let pays = def
             .cost
@@ -212,10 +222,13 @@ pub(crate) fn ready_in(
 pub(crate) fn pay(ctx: &mut EffectCtx<'_>, caster: UnitId, ability: AbilityKey) {
     let content = ctx.content;
     let def = content.get(ability);
+    let price = match ctx.combat.unit(caster) {
+        Some(unit) => price_in(content, ctx.combat, unit, ability),
+        None => return,
+    };
     let Some(unit) = ctx.combat.unit_mut(caster) else {
         return;
     };
-    let price = cost(content, unit, ability);
     let cd = i64::from(def.cooldown_ticks)
         .saturating_mul((BP + modifiers::cooldown_mod(content, unit, &def.tags)).max(0))
         / BP;

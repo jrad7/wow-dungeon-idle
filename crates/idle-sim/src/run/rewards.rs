@@ -35,6 +35,10 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
         super::proceed(ctx);
         return;
     };
+    if combat.site == FightSite::Prepare {
+        prepared(ctx, &combat);
+        return;
+    }
     let kills = kills_of(ctx.content, &combat);
     let Some(run) = ctx.state.run.as_mut() else {
         return;
@@ -76,6 +80,19 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
     if offer_step(ctx, boss) {
         return;
     }
+    super::proceed(ctx);
+}
+
+/// After a run's preparation fight (spec 06 §3.11, `[RUN-024]`): its run
+/// buffs are kept and HP and resource carried as after any won fight, and
+/// nothing is paid (no kills, XP, loot, coin, offer or event roll). Then the
+/// run walks.
+fn prepared(ctx: &mut Ctx<'_>, combat: &Combat) {
+    let Some(run) = ctx.state.run.as_mut() else {
+        return;
+    };
+    modifiers::store(ctx.content, run, combat, ctx.state.tick);
+    carry(&mut run.party, combat);
     super::proceed(ctx);
 }
 
