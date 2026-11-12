@@ -3,12 +3,16 @@
 //! `IconProvider` hands out an `ImageHandle`, and `idle-render` cannot name Bevy, so each renderer keeps
 //! its own registry from that to a Bevy image. [`PortImages`] is the seam: the one place that knows the
 //! registries, so a screen only ever says what it wants to show.
+//!
+//! A picture content names by its client path ([`PortraitSource::Art`], issue #19) comes through
+//! [`ArtImages`] instead, and stays a flat slot where there is none (`[ARCH-031]`).
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use idle_render::{IconRef, ImageHandle};
 use idle_render_stub::StubImages;
 
+use super::art::ArtImages;
 use super::theme;
 use crate::render::ActiveRenderer;
 
@@ -21,6 +25,8 @@ pub enum PortraitSource {
         class: String,
         race: String,
     },
+    /// A client texture content names by its path: a race's portrait, a dungeon's loading screen.
+    Art(String),
 }
 
 /// A picture on its way to an [`ImageNode`], a dark slot until it comes.
@@ -130,9 +136,24 @@ pub(crate) fn drive_portraits(
     mut renderer: ResMut<ActiveRenderer>,
     registry: PortImages,
     images: Res<Assets<Image>>,
+    mut art: Option<ResMut<ArtImages>>,
+    server: Res<AssetServer>,
 ) {
     for (mut portrait, mut node) in &mut portraits {
         if portrait.shown {
+            continue;
+        }
+        if let PortraitSource::Art(path) = &portrait.source {
+            // Not the port's: the client's file by path, where a renderer reads the client.
+            if let Some(image) = art
+                .as_deref_mut()
+                .and_then(|art| art.image(path, &server, &images))
+            {
+                node.rect = None;
+                node.image = image;
+                node.color = theme::IMAGE_UNTINTED;
+                portrait.shown = true;
+            }
             continue;
         }
         let asked = match portrait.asked {
@@ -141,6 +162,7 @@ pub(crate) fn drive_portraits(
                 let asked = match &portrait.source {
                     PortraitSource::Icon(icon) => renderer.0.icon(icon),
                     PortraitSource::Class { class, race } => renderer.0.class_portrait(class, race),
+                    PortraitSource::Art(_) => continue,
                 };
                 portrait.asked = Some(asked);
                 asked

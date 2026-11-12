@@ -14,8 +14,9 @@ use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
-    BarFill, Disabled, Dressed, Panel, Part, RollButton, RollFace, RollHighlight, RollPicture,
-    Skin, TabButton, Tabs, Tooltip, TooltipPanel, UiButton, UiSkin, theme,
+    BarFill, BigButton, BigGlow, CheckBox, CheckMark, Disabled, Dressed, FlatMark, ListRow, Panel,
+    Part, RollButton, RollFace, RollHighlight, RollPicture, RowHighlight, Skin, TabButton, Tabs,
+    Tooltip, TooltipPanel, UiButton, UiSkin, UiWindow, WindowTitle, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -151,6 +152,12 @@ fn the_clients_frames_dress_every_frame_and_move_nothing() {
             Skin::Roll(RollFace::Need),
             Skin::Roll(RollFace::Greed),
             Skin::Roll(RollFace::Pass),
+            Skin::Window,
+            Skin::WindowBackground,
+            Skin::WindowHeader,
+            Skin::CheckBox,
+            Skin::BigButton,
+            Skin::Art(Part::CrestHorde),
         ] {
             let frames = worn(&mut app, kind);
             assert!(!frames.is_empty(), "the gallery shows a {kind:?}");
@@ -162,12 +169,14 @@ fn the_clients_frames_dress_every_frame_and_move_nothing() {
                     !matches!(image.image_mode, NodeImageMode::Auto),
                     "{kind:?} sizes nothing"
                 );
-                let background = world.get::<BackgroundColor>(frame).expect("a background");
-                assert_eq!(
-                    background.0,
-                    theme::TRANSPARENT,
-                    "{kind:?}'s flat colour goes"
-                );
+                // An overlay that was never coloured has no flat colour to lose.
+                if let Some(background) = world.get::<BackgroundColor>(frame) {
+                    assert_eq!(
+                        background.0,
+                        theme::TRANSPARENT,
+                        "{kind:?}'s flat colour goes"
+                    );
+                }
             }
         }
         assert_eq!(layout(&mut app), flat, "{width}x{height}: the layout moved");
@@ -459,4 +468,190 @@ fn every_frame_texture_is_on_the_asset_list() {
         let name = part.file().to_lowercase();
         assert!(names.contains(name.as_str()), "{name} is not in files.txt");
     }
+}
+
+/// Each child of `parent` that has `C`.
+fn child_with<C: Component>(app: &App, parent: Entity) -> Entity {
+    app.world()
+        .get::<Children>(parent)
+        .expect("children")
+        .iter()
+        .find(|child| app.world().get::<C>(*child).is_some())
+        .expect("the child")
+}
+
+fn all_with<C: Component>(app: &mut App) -> Vec<Entity> {
+    let world = app.world_mut();
+    let mut found: Vec<Entity> = world
+        .query_filtered::<Entity, With<C>>()
+        .iter(world)
+        .collect();
+    found.sort();
+    found
+}
+
+fn shown(app: &App, entity: Entity) -> bool {
+    app.world().get::<Visibility>(entity) != Some(&Visibility::Hidden)
+}
+
+// [PRES-060] issue #19: a dressed check box wears the client's box, and the client's check shows over
+// it only while it is checked; checking another moves it.
+#[test]
+fn a_dressed_check_box_shows_its_check_only_when_checked() {
+    let mut app = gallery(1280, 720);
+    let (skin, handles) = skin_and_handles(&mut app);
+    app.insert_resource(skin);
+    until_settled(&mut app);
+
+    let boxes = all_with::<CheckBox>(&mut app);
+    assert_eq!(boxes.len(), 3, "the gallery shows three");
+    for check in &boxes {
+        let world = app.world();
+        let checked = world.get::<UiButton>(*check).expect("a button").selected;
+        assert!(world.get::<Dressed>(*check).is_some());
+        assert_eq!(
+            world.get::<ImageNode>(*check).expect("a face").image,
+            handles[&Part::CheckUp]
+        );
+        let mark = child_with::<CheckMark>(&app, *check);
+        assert_eq!(shown(&app, mark), checked, "the check shows while checked");
+        if checked {
+            assert_eq!(
+                app.world().get::<ImageNode>(mark).expect("a mark").image,
+                handles[&Part::CheckMark]
+            );
+        }
+    }
+    let unchecked = boxes[1];
+    app.world_mut()
+        .get_mut::<UiButton>(unchecked)
+        .expect("a button")
+        .selected = true;
+    settle(&mut app);
+    let mark = child_with::<CheckMark>(&app, unchecked);
+    assert!(shown(&app, mark));
+}
+
+// [PRES-060] issue #19: the picked row shows the client's list highlight, and the rest none.
+#[test]
+fn a_picked_row_shows_the_list_highlight() {
+    let mut app = gallery(1280, 720);
+    let (skin, handles) = skin_and_handles(&mut app);
+    app.insert_resource(skin);
+    until_settled(&mut app);
+
+    let rows = all_with::<ListRow>(&mut app);
+    assert_eq!(rows.len(), 3);
+    for row in rows {
+        let picked = app.world().get::<UiButton>(row).expect("a button").selected;
+        let light = child_with::<RowHighlight>(&app, row);
+        assert_eq!(
+            shown(&app, light),
+            picked,
+            "highlight only on the picked row"
+        );
+        if picked {
+            assert_eq!(
+                app.world().get::<ImageNode>(light).expect("an image").image,
+                handles[&Part::ListHighlight]
+            );
+        }
+        assert_eq!(
+            app.world().get::<BackgroundColor>(row).expect("a colour").0,
+            theme::TRANSPARENT
+        );
+    }
+}
+
+// [PRES-060] issue #19: the big button wears the client's face with its glow over it while it can be
+// pressed, and no glow once disabled.
+#[test]
+fn the_big_button_glows_only_while_enabled() {
+    let mut app = gallery(1280, 720);
+    let (skin, handles) = skin_and_handles(&mut app);
+    app.insert_resource(skin);
+    until_settled(&mut app);
+
+    let [big] = all_with::<BigButton>(&mut app)[..] else {
+        panic!("one big button");
+    };
+    assert_eq!(
+        app.world().get::<ImageNode>(big).expect("a face").image,
+        handles[&Part::BigUp]
+    );
+    let glow = child_with::<BigGlow>(&app, big);
+    assert!(shown(&app, glow), "glows while enabled");
+    assert_eq!(
+        app.world().get::<ImageNode>(glow).expect("a glow").image,
+        handles[&Part::BigGlow]
+    );
+    app.world_mut().entity_mut(big).insert(Disabled);
+    settle(&mut app);
+    assert!(!shown(&app, glow), "no glow while disabled");
+    assert_eq!(
+        app.world().get::<ImageNode>(big).expect("a face").color,
+        theme::SKIN_FACE_DISABLED
+    );
+}
+
+// [PRES-060] [ARCH-031] issue #19: with no client every new piece is flat in the theme's colours, and
+// keeps its words: the window its title, the big button its label.
+#[test]
+fn without_a_client_the_hub_pieces_are_flat_and_keep_their_text() {
+    let mut app = gallery(1280, 720);
+    let [frame] = all_with::<UiWindow>(&mut app)[..] else {
+        panic!("one window");
+    };
+    assert_eq!(
+        app.world().get::<BackgroundColor>(frame).expect("flat").0,
+        theme::WINDOW
+    );
+    let [title] = all_with::<WindowTitle>(&mut app)[..] else {
+        panic!("one title");
+    };
+    assert_eq!(app.world().get::<Text>(title).expect("text").0, "Dungeons");
+    for check in all_with::<CheckBox>(&mut app) {
+        assert!(app.world().get::<Dressed>(check).is_none());
+        let mark = child_with::<CheckMark>(&app, check);
+        let checked = app
+            .world()
+            .get::<UiButton>(check)
+            .expect("a button")
+            .selected;
+        assert_eq!(shown(&app, mark), checked);
+        if checked {
+            let square = child_with::<FlatMark>(&app, mark);
+            assert!(shown(&app, square));
+            assert_eq!(
+                app.world()
+                    .get::<BackgroundColor>(square)
+                    .expect("a square")
+                    .0,
+                theme::CHECK_MARK
+            );
+        }
+    }
+    for row in all_with::<ListRow>(&mut app) {
+        let picked = app.world().get::<UiButton>(row).expect("a button").selected;
+        let want = if picked {
+            theme::ROW_SELECTED
+        } else {
+            theme::ROW
+        };
+        assert_eq!(
+            app.world().get::<BackgroundColor>(row).expect("a colour").0,
+            want
+        );
+        assert!(!shown(&app, child_with::<RowHighlight>(&app, row)));
+    }
+    let [big] = all_with::<BigButton>(&mut app)[..] else {
+        panic!("one big button");
+    };
+    let label = child_with::<Text>(&app, big);
+    assert_eq!(app.world().get::<Text>(label).expect("text").0, "Enter");
+    assert_eq!(
+        app.world().get::<BackgroundColor>(big).expect("flat").0,
+        theme::BUTTON
+    );
+    assert!(shown(&app, child_with::<BigGlow>(&app, big)), "a flat glow");
 }

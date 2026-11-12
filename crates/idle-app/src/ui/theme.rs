@@ -117,6 +117,25 @@ pub const SKIN_FACE_DISABLED: Color = rgb8(0x5A, 0x5A, 0x5A);
 /// The flat roll button's edge when it is the picked answer; the client shows its down face instead.
 pub const ROLL_PICKED: Color = rgb8(0xFF, 0xD1, 0x00);
 
+// The hub's WoW pieces (issue #19, `[PRES-060]`, `[PRES-120]`).
+/// A window's flat fill, under the client's `UI-DialogBox-Background` where it is in.
+pub const WINDOW: Color = rgb8(0x1C, 0x1A, 0x17);
+/// A window's title, on its header banner: the client's `GameFontNormal` gold.
+pub const WINDOW_TITLE: Color = rgb8(0xFF, 0xD1, 0x00);
+/// The client's dialog background, untinted, and the banner over the window's top edge.
+pub const SKIN_WINDOW_ART: Color = Color::WHITE;
+/// A list row under the pointer and the picked one, flat.
+pub const ROW_HOVER: Color = rgb8(0x33, 0x2E, 0x27);
+pub const ROW_SELECTED: Color = rgb8(0x4A, 0x3C, 0x22);
+/// How strongly the client's list highlight shows under the pointer; the picked row shows it whole.
+pub const LIST_HOVER_ALPHA: f32 = 0.5;
+/// A flat check box's mark, and the flat big button's edge and glow.
+pub const CHECK_MARK: Color = rgb8(0xFF, 0xD1, 0x00);
+pub const BIG_BUTTON_EDGE: Color = rgb8(0xFF, 0xD1, 0x00);
+pub const BIG_BUTTON_GLOW: Color = rgb8(0xFF, 0xD1, 0x00);
+/// The flash over a button the frame it is activated, fading to nothing.
+pub const PRESS_FLASH: Color = rgba8(0xFF, 0xF4, 0xC0, 0x70);
+
 // Spacing, in logical pixels: `UiScale` multiplies them all.
 pub const SPACE_XS: f32 = 2.0;
 pub const SPACE_S: f32 = 4.0;
@@ -208,6 +227,30 @@ pub const LOOT_ROLL_EDGE: f32 = 2.0;
 /// The small dice or coin beside a roll on the loot results (issue #12).
 pub const LOOT_ROLL_MARK: f32 = 18.0;
 pub const TOAST_WIDTH: f32 = 240.0;
+/// A window (issue #19): the header banner over its top edge, the crest in its top-left corner, and
+/// the room round its body. The banner is the client's 256 by 64 header at three quarters.
+pub const WINDOW_HEADER_WIDTH: f32 = 192.0;
+pub const WINDOW_HEADER_HEIGHT: f32 = 30.0;
+pub const WINDOW_CREST: f32 = 40.0;
+pub const WINDOW_PAD: f32 = 14.0;
+/// A check box, drawn at the client's 32 less its glow; a flat one's mark is inset this far.
+pub const CHECK_BOX: f32 = 22.0;
+pub const CHECK_MARK_INSET: f32 = 5.0;
+/// A selectable list row's leading portrait.
+pub const LIST_PORTRAIT: f32 = 20.0;
+/// The glue big button: the client's 148 by 48 face, a little smaller.
+pub const BIG_BUTTON_WIDTH: f32 = 148.0;
+pub const BIG_BUTTON_HEIGHT: f32 = 40.0;
+/// The big button's glow pulses between these alphas, once every [`BIG_GLOW_PERIOD`] seconds.
+pub const BIG_GLOW_MIN: f32 = 0.25;
+pub const BIG_GLOW_MAX: f32 = 0.9;
+pub const BIG_GLOW_PERIOD: f32 = 1.6;
+/// Flat, the glow is a gold wash over the face: this share of the client glow's alpha, so the label reads.
+pub const BIG_GLOW_FLAT_SCALE: f32 = 0.3;
+/// The press feel (`[PRES-120]`): a pressed button's text moves this far right and down, as the
+/// client's `PushedTextOffset` does, and an activated one flashes for this long.
+pub const PRESS_OFFSET: f32 = 1.5;
+pub const PRESS_FLASH_SECS: f32 = 0.15;
 pub const DIAGNOSTICS_WIDTH: f32 = 380.0;
 /// A one-line text field, such as hero creation's name.
 pub const FIELD_WIDTH: f32 = 200.0;

@@ -3,6 +3,11 @@
 //! A click is a press and a release on the same button, and `Enter` on the focused one is the same
 //! thing. The arrow keys move the focus, and so does `Tab` inside a modal; outside one, `Tab` belongs
 //! to the hub's tabs (`[PRES-062]`).
+//!
+//! The press feel (issue #19, `[PRES-120]`): a button held down, by the mouse or by `Enter`, shows
+//! its pressed face the frame it lands, its text pushed [`theme::PRESS_OFFSET`] right and down as the
+//! client's `PushedTextOffset` does; an activated one flashes ([`PressFlash`]); a dressed one under
+//! the pointer wears the client's highlight. All of it is presentation: none of it decides anything.
 
 use bevy::ecs::query::Has;
 use bevy::input_focus::InputFocus;
@@ -25,6 +30,8 @@ pub struct UiButton {
     armed: bool,
     /// Picked out as the current one, as a selected tab is.
     pub selected: bool,
+    /// `Enter` is held on it while it has the focus: pressed, as a held mouse button is.
+    held: bool,
 }
 
 impl UiButton {
@@ -33,8 +40,56 @@ impl UiButton {
         Self {
             armed: false,
             selected: true,
+            held: false,
         }
     }
+
+    /// How it shows: pressed while `Enter` holds it, otherwise as the pointer has it.
+    pub fn shown(&self, interaction: Interaction) -> Interaction {
+        if self.held {
+            Interaction::Pressed
+        } else {
+            interaction
+        }
+    }
+}
+
+/// The light over a button the moment it is activated, fading out over
+/// [`theme::PRESS_FLASH_SECS`] (`[PRES-120]`).
+#[derive(Component, Clone, Copy, Debug, PartialEq)]
+pub struct PressFlash {
+    /// Seconds left.
+    pub left: f32,
+}
+
+/// The client's highlight over a dressed button under the pointer.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct HoverHighlight;
+
+/// A layer over the whole of its button, under its text: a highlight or a glow. Hidden until a
+/// style system shows it.
+pub(crate) fn layer() -> impl Bundle {
+    layer_seen(Visibility::Hidden)
+}
+
+/// A [`layer`], seen or not from the start.
+pub(crate) fn layer_seen(visibility: Visibility) -> impl Bundle {
+    (
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(0),
+            top: px(0),
+            right: px(0),
+            bottom: px(0),
+            ..default()
+        },
+        ImageNode {
+            image_mode: NodeImageMode::Stretch,
+            ..default()
+        },
+        visibility,
+        Pickable::IGNORE,
+    )
 }
 
 /// Add this to a button to grey it out. It then says nothing and takes no focus.
@@ -68,7 +123,10 @@ pub fn button(fonts: &UiFonts, label: impl Into<String>) -> impl Bundle {
     (
         frame(theme::BUTTON),
         Skin::Button,
-        children![theme::text(fonts, label, theme::FONT_BODY, theme::TEXT)],
+        children![
+            (HoverHighlight, layer()),
+            theme::text(fonts, label, theme::FONT_BODY, theme::TEXT)
+        ],
     )
 }
 
@@ -109,6 +167,7 @@ pub(crate) fn read_clicks(
 ) {
     for (entity, interaction, mut button, disabled, focusable) in &mut buttons {
         let pressed = *interaction == Interaction::Pressed;
+        // The press shows the frame it lands (`press_feel`); the release over it activates.
         if pressed && focusable && !disabled {
             focus.0 = Some(entity);
         }
@@ -190,6 +249,7 @@ pub(crate) fn style_buttons(
             Without<TextField>,
             Without<super::containers::FlatTab>,
             Without<super::roll_button::RollButton>,
+            Without<super::pieces::OwnFace>,
         ),
     >,
     mut labels: Query<&mut TextColor>,
@@ -198,7 +258,7 @@ pub(crate) fn style_buttons(
         // A client face shows the state instead (`skin::style_dressed_buttons`).
         if !dressed {
             background.set_if_neq(BackgroundColor(button_colour(
-                *interaction,
+                button.shown(*interaction),
                 disabled,
                 button.selected,
             )));
@@ -211,6 +271,147 @@ pub(crate) fn style_buttons(
         for child in children.into_iter().flatten() {
             if let Ok(mut label) = labels.get_mut(*child) {
                 label.set_if_neq(TextColor(colour));
+            }
+        }
+    }
+}
+
+/// `[PRES-120]` `Enter` held on the focused button holds it down, as the mouse does.
+pub(crate) fn hold_with_enter(
+    keys: Res<ButtonInput<KeyCode>>,
+    focus: Res<InputFocus>,
+    mut buttons: Query<(Entity, &mut UiButton, Has<Disabled>)>,
+) {
+    let enter = keys.pressed(KeyCode::Enter);
+    for (entity, mut button, disabled) in &mut buttons {
+        let held = enter && !disabled && focus.0 == Some(entity);
+        if button.held != held {
+            button.held = held;
+        }
+    }
+}
+
+/// `[PRES-120]` A button held down has its text pushed right and down, the frame it is pressed, and
+/// back the frame it is let go. The text moves by its own offset, so nothing else does.
+#[allow(clippy::type_complexity, reason = "a system's queries")]
+pub(crate) fn press_feel(
+    buttons: Query<
+        (&Interaction, &UiButton, Has<Disabled>, &Children),
+        (Without<super::containers::FlatTab>, Without<TextField>),
+    >,
+    mut texts: Query<&mut Node, With<Text>>,
+) {
+    for (interaction, button, disabled, children) in &buttons {
+        let down = !disabled && button.shown(*interaction) == Interaction::Pressed;
+        let offset = if down {
+            px(theme::PRESS_OFFSET)
+        } else {
+            Val::Auto
+        };
+        for child in children {
+            if let Ok(mut node) = texts.get_mut(*child)
+                && (node.left != offset || node.top != offset)
+            {
+                node.left = offset;
+                node.top = offset;
+            }
+        }
+    }
+}
+
+/// `[PRES-120]` An activated button flashes. Runs before `route`, so a press that closes what the
+/// button is on takes its flash with it.
+pub(crate) fn flash_on_activation(
+    mut activated: MessageReader<Activated>,
+    mut commands: Commands,
+    buttons: Query<
+        (),
+        (
+            With<UiButton>,
+            Without<Toast>,
+            Without<TextField>,
+            Without<super::containers::FlatTab>,
+        ),
+    >,
+) {
+    for Activated(entity) in activated.read().copied() {
+        if !buttons.contains(entity) {
+            continue;
+        }
+        commands.spawn((
+            PressFlash {
+                left: theme::PRESS_FLASH_SECS,
+            },
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                top: px(0),
+                right: px(0),
+                bottom: px(0),
+                ..default()
+            },
+            BackgroundColor(theme::PRESS_FLASH),
+            Pickable::IGNORE,
+            ChildOf(entity),
+        ));
+    }
+}
+
+/// A flash fades to nothing, then goes.
+pub(crate) fn fade_flashes(
+    time: Res<Time>,
+    mut commands: Commands,
+    mut flashes: Query<(Entity, &mut PressFlash, &mut BackgroundColor)>,
+) {
+    for (entity, mut flash, mut colour) in &mut flashes {
+        flash.left -= time.delta_secs();
+        if flash.left <= 0.0 {
+            commands.entity(entity).try_despawn();
+            continue;
+        }
+        let share = flash.left / theme::PRESS_FLASH_SECS;
+        colour.0 = theme::PRESS_FLASH.with_alpha(theme::PRESS_FLASH.alpha() * share);
+    }
+}
+
+/// A dressed panel button under the pointer wears the client's highlight over its face; a flat one
+/// shows the theme's hover colour instead (`style_buttons`).
+#[allow(clippy::type_complexity, reason = "a system's queries")]
+pub(crate) fn show_highlights(
+    skin: Option<Res<super::skin::UiSkin>>,
+    buttons: Query<
+        (
+            &Interaction,
+            &UiButton,
+            Has<Disabled>,
+            Has<Dressed>,
+            &Children,
+        ),
+        Without<super::containers::TabButton>,
+    >,
+    mut layers: Query<(&mut Visibility, &mut ImageNode), With<HoverHighlight>>,
+) {
+    for (interaction, button, disabled, dressed, children) in &buttons {
+        let lit = (dressed && !disabled && button.shown(*interaction) == Interaction::Hovered)
+            .then(|| {
+                skin.as_deref()
+                    .and_then(|skin| skin.image(super::skin::Part::ButtonHighlight))
+            })
+            .flatten();
+        for child in children {
+            let Ok((mut visibility, mut image)) = layers.get_mut(*child) else {
+                continue;
+            };
+            match &lit {
+                Some(highlight) => {
+                    if image.image != highlight.image || image.rect != highlight.rect {
+                        *image = highlight.clone();
+                    }
+                    visibility.set_if_neq(Visibility::Inherited);
+                }
+                None => {
+                    visibility.set_if_neq(Visibility::Hidden);
+                }
             }
         }
     }

@@ -133,6 +133,11 @@ pub fn install_renderer(app: &mut App, config: &AppConfig) -> (Box<dyn Renderer>
         if !skin.settled() {
             app.insert_resource(skin);
         }
+        // And any client texture content names by path (issue #19), asked for on first use.
+        let art_server = server.clone();
+        app.insert_resource(ui::ArtImages::new(move |file| {
+            idle_render_wenilla::client_image(&art_server, file)
+        }));
         return (Box::new(renderer), refused);
     }
     #[cfg(not(feature = "renderer-wenilla"))]

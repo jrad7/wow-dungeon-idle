@@ -46,6 +46,18 @@ pub enum Skin {
     /// `UI-GroupLoot-{Dice,Coin,Pass}-*`: a roll button's picture (issue #12). Its face follows the
     /// button's state (`roll_button.rs`).
     Roll(RollFace),
+    /// `UI-DialogBox-Border` with nothing inside it: a window's edge, over its background (issue #19).
+    Window,
+    /// `UI-DialogBox-Background`: a window's fill.
+    WindowBackground,
+    /// `UI-DialogBox-Header`: the banner over a window's top edge that its title sits on.
+    WindowHeader,
+    /// `UI-CheckBox-*`: a check box. Its face, mark and highlight follow its state (`pieces.rs`).
+    CheckBox,
+    /// `Glues-BigButton-*`: the log-in screen's big button. Its face and glow follow its state.
+    BigButton,
+    /// Any part drawn whole, as it is: a crest.
+    Art(Part),
 }
 
 /// One of the boss loot pop-up's answers, and the client's group-loot picture for it (issue #12).
@@ -103,10 +115,27 @@ pub enum Part {
     PassUp,
     PassDown,
     PassHighlight,
+    /// The dialog border's file again, around nothing: a window's edge over its background.
+    WindowBorder,
+    DialogBackground,
+    DialogHeader,
+    ButtonHighlight,
+    CheckUp,
+    CheckDown,
+    CheckMark,
+    CheckHighlight,
+    ListHighlight,
+    BigUp,
+    BigDown,
+    BigHighlight,
+    BigGlow,
+    CrestHorde,
+    CrestAlliance,
+    Coins,
 }
 
 impl Part {
-    pub const ALL: [Part; 18] = [
+    pub const ALL: [Part; 34] = [
         Part::DialogBorder,
         Part::TooltipBorder,
         Part::TipBorder,
@@ -125,12 +154,45 @@ impl Part {
         Part::PassUp,
         Part::PassDown,
         Part::PassHighlight,
+        Part::WindowBorder,
+        Part::DialogBackground,
+        Part::DialogHeader,
+        Part::ButtonHighlight,
+        Part::CheckUp,
+        Part::CheckDown,
+        Part::CheckMark,
+        Part::CheckHighlight,
+        Part::ListHighlight,
+        Part::BigUp,
+        Part::BigDown,
+        Part::BigHighlight,
+        Part::BigGlow,
+        Part::CrestHorde,
+        Part::CrestAlliance,
+        Part::Coins,
     ];
 
     /// The client's file, as the asset list names it (`[PRES-091]`).
     pub fn file(self) -> &'static str {
         match self {
-            Part::DialogBorder => "Interface/DialogFrame/UI-DialogBox-Border.blp",
+            Part::DialogBorder | Part::WindowBorder => {
+                "Interface/DialogFrame/UI-DialogBox-Border.blp"
+            }
+            Part::DialogBackground => "Interface/DialogFrame/UI-DialogBox-Background.blp",
+            Part::DialogHeader => "Interface/DialogFrame/UI-DialogBox-Header.blp",
+            Part::ButtonHighlight => "Interface/Buttons/UI-Panel-Button-Highlight.blp",
+            Part::CheckUp => "Interface/Buttons/UI-CheckBox-Up.blp",
+            Part::CheckDown => "Interface/Buttons/UI-CheckBox-Down.blp",
+            Part::CheckMark => "Interface/Buttons/UI-CheckBox-Check.blp",
+            Part::CheckHighlight => "Interface/Buttons/UI-CheckBox-Highlight.blp",
+            Part::ListHighlight => "Interface/Buttons/UI-Listbox-Highlight.blp",
+            Part::BigUp => "Interface/Glues/Common/Glues-BigButton-Up.blp",
+            Part::BigDown => "Interface/Glues/Common/Glues-BigButton-Down.blp",
+            Part::BigHighlight => "Interface/Glues/Common/Glues-BigButton-Highlight.blp",
+            Part::BigGlow => "Interface/Glues/Common/Glues-BigButton-Glow.blp",
+            Part::CrestHorde => "Interface/TargetingFrame/UI-PVP-Horde.blp",
+            Part::CrestAlliance => "Interface/TargetingFrame/UI-PVP-Alliance.blp",
+            Part::Coins => "Interface/MoneyFrame/UI-MoneyIcons.blp",
             Part::TooltipBorder | Part::TipBorder => "Interface/Tooltips/UI-Tooltip-Border.blp",
             Part::ButtonUp => "Interface/Buttons/UI-Panel-Button-Up.blp",
             Part::ButtonDown => "Interface/Buttons/UI-Panel-Button-Down.blp",
@@ -155,10 +217,23 @@ impl Part {
         match self {
             // `UIPanelButtonTemplate`: the button is the file's top-left 80 by 22, its ends 12 wide
             // (the `Left`, `Middle`, `Right` texture coordinates).
-            Part::ButtonUp | Part::ButtonDown | Part::ButtonDisabled => Cut::Ends {
-                rect: Rect::new(0.0, 0.0, 80.0, 22.0),
-                left: 12.0,
-                right: 12.0,
+            Part::ButtonUp | Part::ButtonDown | Part::ButtonDisabled | Part::ButtonHighlight => {
+                Cut::Ends {
+                    rect: Rect::new(0.0, 0.0, 80.0, 22.0),
+                    left: 12.0,
+                    right: 12.0,
+                }
+            }
+            // `GlueButtonTemplate`'s faces: the file's top-left 148 by 48 (0.578125 by 0.75 of 256 by
+            // 64), drawn whole on a button of that shape.
+            Part::BigUp | Part::BigDown | Part::BigHighlight | Part::BigGlow => Cut::Piece {
+                rect: Rect::new(0.0, 0.0, 148.0, 48.0),
+            },
+            // The header's banner is the top 40 of its 256 by 64, its scrolled ends kept.
+            Part::DialogHeader => Cut::Ends {
+                rect: Rect::new(0.0, 0.0, 256.0, 40.0),
+                left: 64.0,
+                right: 64.0,
             },
             // `CharacterFrameTabButtonTemplate`, its ends at 0.15625 and 0.84375 of 128, less the
             // transparent columns either side. The art hangs from a frame above it, and the hub's tabs
@@ -178,7 +253,16 @@ impl Part {
             | Part::GreedHighlight
             | Part::PassUp
             | Part::PassDown
-            | Part::PassHighlight => Cut::Whole,
+            | Part::PassHighlight
+            | Part::DialogBackground
+            | Part::CheckUp
+            | Part::CheckDown
+            | Part::CheckMark
+            | Part::CheckHighlight
+            | Part::ListHighlight
+            | Part::CrestHorde
+            | Part::CrestAlliance
+            | Part::Coins => Cut::Whole,
             Part::DialogBorder => Cut::Backdrop {
                 edge: theme::SKIN_DIALOG_EDGE,
                 fill: theme::SKIN_DIALOG_FILL,
@@ -190,6 +274,10 @@ impl Part {
             Part::TipBorder => Cut::Backdrop {
                 edge: theme::SKIN_TOOLTIP_EDGE,
                 fill: theme::SKIN_TIP_FILL,
+            },
+            Part::WindowBorder => Cut::Backdrop {
+                edge: theme::SKIN_DIALOG_EDGE,
+                fill: theme::TRANSPARENT,
             },
         }
     }
@@ -206,6 +294,8 @@ enum Cut {
     Ends { rect: Rect, left: f32, right: f32 },
     /// All of the file, stretched.
     Whole,
+    /// A piece of the file, stretched.
+    Piece { rect: Rect },
     /// An eight-cell border strip, `edge` logical pixels wide on screen, around `fill`.
     Backdrop { edge: f32, fill: Color },
 }
@@ -262,7 +352,8 @@ impl UiSkin {
             .collect()
     }
 
-    fn image(&self, part: Part) -> Option<ImageNode> {
+    /// The part as an image to draw, once it is in.
+    pub(crate) fn image(&self, part: Part) -> Option<ImageNode> {
         let State::Ready { image, cell, scale } = self.parts.get(&part)? else {
             return None;
         };
@@ -282,6 +373,10 @@ impl UiSkin {
                 });
             }
             Cut::Whole => node.image_mode = NodeImageMode::Stretch,
+            Cut::Piece { rect } => {
+                node.rect = Some(rect);
+                node.image_mode = NodeImageMode::Stretch;
+            }
             Cut::Backdrop { .. } => {
                 node.image_mode = NodeImageMode::Sliced(TextureSlicer {
                     border: BorderRect::all(*cell),
@@ -382,6 +477,12 @@ pub(crate) fn dress_frames(
             Skin::Button => Part::ButtonUp,
             Skin::StatusBar => Part::StatusBar,
             Skin::Roll(face) => face.parts()[0],
+            Skin::Window => Part::WindowBorder,
+            Skin::WindowBackground => Part::DialogBackground,
+            Skin::WindowHeader => Part::DialogHeader,
+            Skin::CheckBox => Part::CheckUp,
+            Skin::BigButton => Part::BigUp,
+            Skin::Art(part) => *part,
         };
         let Some(mut image) = skin.image(part) else {
             continue;
@@ -454,6 +555,67 @@ pub(crate) fn roll_face(
     Some((image, lit))
 }
 
+/// A dressed check box's look for how it stands: its box, down while pressed and greyed when
+/// disabled; the client's check over it while checked; its highlight under the pointer. `None` keeps
+/// what it has; a mark or highlight not in yet is left off.
+pub(crate) fn check_face(
+    skin: &UiSkin,
+    down: bool,
+    hovered: bool,
+    disabled: bool,
+    checked: bool,
+) -> Option<(ImageNode, Option<ImageNode>, Option<ImageNode>)> {
+    let part = if down && !disabled {
+        Part::CheckDown
+    } else {
+        Part::CheckUp
+    };
+    let tint = if disabled {
+        theme::SKIN_FACE_DISABLED
+    } else {
+        theme::SKIN_PICTURE
+    };
+    let mut image = skin.image(part)?;
+    image.color = tint;
+    let mark = checked
+        .then(|| skin.image(Part::CheckMark))
+        .flatten()
+        .map(|mut mark| {
+            mark.color = tint;
+            mark
+        });
+    let lit = (hovered && !disabled)
+        .then(|| skin.image(Part::CheckHighlight))
+        .flatten();
+    Some((image, mark, lit))
+}
+
+/// A dressed big button's look for how it stands: up or down, greyed when disabled, its highlight
+/// under the pointer, and its glow while it can be pressed (the caller pulses the glow's alpha).
+pub(crate) fn big_face(
+    skin: &UiSkin,
+    down: bool,
+    hovered: bool,
+    disabled: bool,
+) -> Option<(ImageNode, Option<ImageNode>, Option<ImageNode>)> {
+    let part = if down && !disabled {
+        Part::BigDown
+    } else {
+        Part::BigUp
+    };
+    let mut image = skin.image(part)?;
+    image.color = if disabled {
+        theme::SKIN_FACE_DISABLED
+    } else {
+        theme::SKIN_PICTURE
+    };
+    let lit = (hovered && !disabled)
+        .then(|| skin.image(Part::BigHighlight))
+        .flatten();
+    let glow = (!disabled).then(|| skin.image(Part::BigGlow)).flatten();
+    Some((image, lit, glow))
+}
+
 /// Dressed buttons follow their state with a face, as flat ones do with a colour (`style_buttons`).
 #[allow(
     clippy::type_complexity,
@@ -469,13 +631,19 @@ pub(crate) fn style_dressed_buttons(
             Has<TabButton>,
             &mut ImageNode,
             &mut BackgroundColor,
+            &Skin,
         ),
-        (With<Dressed>, With<Skin>),
+        With<Dressed>,
     >,
 ) {
-    for (interaction, disabled, button, tab, mut image, mut background) in &mut buttons {
+    for (interaction, disabled, button, tab, mut image, mut background, worn) in &mut buttons {
+        // A check box and a big button have their own faces (`pieces.rs`).
+        if *worn != Skin::Button {
+            continue;
+        }
         background.set_if_neq(BackgroundColor(theme::TRANSPARENT));
-        let Some(face) = button_face(&skin, *interaction, disabled, button.selected, tab) else {
+        let interaction = button.shown(*interaction);
+        let Some(face) = button_face(&skin, interaction, disabled, button.selected, tab) else {
             continue;
         };
         if image.image != face.image

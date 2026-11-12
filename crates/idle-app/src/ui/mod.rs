@@ -8,10 +8,13 @@
 //! `Tooltip` shows lines a screen built, beside what is hovered or focused (`tooltip.rs`).
 //!
 //! Frames are flat theme colours, and wear the client's frame textures where a renderer reads the
-//! client: a frame says which with a [`Skin`] (`skin.rs`).
+//! client: a frame says which with a [`Skin`] (`skin.rs`). The hub's WoW pieces, the window, check
+//! box, selectable row and big button, are in `pieces.rs`; client art content names by path comes
+//! through [`ArtImages`] (`art.rs`). Every button has the press feel (`button.rs`, `[PRES-120]`).
 //!
-//! Tags: PRES-060, PRES-061, PRES-062, PRES-063.
+//! Tags: PRES-060, PRES-061, PRES-062, PRES-063, PRES-120.
 
+mod art;
 mod bar;
 #[allow(
     clippy::type_complexity,
@@ -24,6 +27,7 @@ mod fonts;
 pub mod gallery;
 mod hud_frame;
 mod modal;
+mod pieces;
 mod portrait;
 mod roll_button;
 mod skin;
@@ -35,13 +39,14 @@ mod tooltip;
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 
+pub use art::ArtImages;
 pub use bar::{
     Bar, BarFill, BarKind, SmoothBar, bar, sized_bar, smooth_bar, tint_fill, tinted_bar,
 };
 pub use hud_frame::{hud_frame, hud_text};
 // A script presses through it, as a click does, so a modal's buttons answer it.
 pub(crate) use button::Activated;
-pub use button::{Disabled, UiButton, button, icon_button};
+pub use button::{Disabled, HoverHighlight, PressFlash, UiButton, button, icon_button};
 pub use containers::{
     CardSpec, FlatTab, Panel, PanelClose, ScrollArea, TabButton, TabUnderline, Tabs, card,
     card_footer, flat_tabs, grid, list, list_row, panel, panel_body, scroll_body, tabs, wrap_row,
@@ -50,6 +55,10 @@ pub use floating::{FloatingText, FloatingWords, floating_text};
 pub use fonts::{ClientFont, UiFonts};
 pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};
+pub use pieces::{
+    BigButton, BigGlow, BigHighlight, CheckBox, CheckHighlight, CheckMark, FlatMark, ListRow,
+    OwnFace, RowHighlight, UiWindow, WindowTitle, big_button, check_box, selectable_row, window,
+};
 pub use portrait::{
     PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, empty_portrait, portrait,
 };
@@ -153,8 +162,13 @@ pub fn plugin(app: &mut App) {
                 modal::track_modals,
                 modal::read_escape,
                 containers::read_tab_keys,
-                button::read_clicks,
-                button::read_focus_keys,
+                (
+                    button::read_clicks,
+                    button::read_focus_keys,
+                    button::hold_with_enter,
+                    button::flash_on_activation,
+                )
+                    .chain(),
                 text_field::type_into_fields,
                 route,
                 containers::mark_selected_tabs,
@@ -168,6 +182,15 @@ pub fn plugin(app: &mut App) {
                     .chain()
                     .run_if(resource_exists::<UiSkin>),
                 roll_button::style_roll_buttons,
+                (
+                    pieces::style_check_boxes,
+                    pieces::style_big_buttons,
+                    pieces::style_list_rows,
+                    button::show_highlights,
+                    button::press_feel,
+                    button::fade_flashes,
+                )
+                    .chain(),
                 button::show_focus,
                 text_field::show_fields,
                 containers::scroll_with_wheel,

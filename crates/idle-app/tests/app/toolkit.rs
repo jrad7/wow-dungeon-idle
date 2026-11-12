@@ -15,9 +15,10 @@ use bevy::window::{ExitCondition, PrimaryWindow, WindowResolution};
 use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
-    Bar, BarFill, ClientFont, Disabled, Modal, ModalAnswer, ModalSpec, ModalStack, PanelClose,
-    Portrait, PortraitSource, ScrollArea, ShowToast, TabButton, Tabs, TipCompare, TipIcon, Toast,
-    Tooltip, TooltipColumn, TooltipPanel, UiButton, UiEvent, UiFonts, modal, text_field, theme,
+    ArtImages, Bar, BarFill, ClientFont, Disabled, Modal, ModalAnswer, ModalSpec, ModalStack,
+    OwnFace, PanelClose, Portrait, PortraitSource, PressFlash, ScrollArea, ShowToast, TabButton,
+    Tabs, TipCompare, TipIcon, Toast, Tooltip, TooltipColumn, TooltipPanel, UiButton, UiEvent,
+    UiFonts, modal, portrait, text_field, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -267,6 +268,8 @@ fn plain_buttons(app: &mut App) -> Vec<Entity> {
             Without<Disabled>,
             Without<ModalAnswer>,
             Without<Toast>,
+            // The window's pieces draw their own faces; the big one sits under the toasts.
+            Without<OwnFace>,
         )>()
         .iter(world)
         .collect();
@@ -972,4 +975,208 @@ fn digits_typed_into_a_field_pick_no_tab() {
             .iter()
             .any(|event| matches!(event, UiEvent::TabChosen { index: 2, .. }))
     );
+}
+
+/// The button whose label reads `label`.
+fn labelled(app: &mut App, label: &str) -> Entity {
+    let world = app.world_mut();
+    let buttons: Vec<(Entity, Vec<Entity>)> = world
+        .query_filtered::<(Entity, &Children), With<UiButton>>()
+        .iter(world)
+        .map(|(entity, children)| (entity, children.to_vec()))
+        .collect();
+    buttons
+        .into_iter()
+        .find(|(_, children)| {
+            children.iter().any(|child| {
+                world
+                    .get::<Text>(*child)
+                    .is_some_and(|text| text.0 == label)
+            })
+        })
+        .map(|(entity, _)| entity)
+        .expect("a button with that label")
+}
+
+/// A button's label's offset, as its node has it.
+fn label_offset(app: &App, button: Entity) -> (Val, Val) {
+    let world = app.world();
+    let label = world
+        .get::<Children>(button)
+        .expect("children")
+        .iter()
+        .find(|child| world.get::<Text>(*child).is_some())
+        .expect("a label");
+    let node = world.get::<Node>(label).expect("a node");
+    (node.left, node.top)
+}
+
+fn flashes(app: &mut App) -> Vec<Entity> {
+    let world = app.world_mut();
+    world
+        .query_filtered::<Entity, With<PressFlash>>()
+        .iter(world)
+        .collect()
+}
+
+// [PRES-120] issue #19: a press shows the frame it lands: the label is pushed right and down while
+// the button is held, and back after the release.
+#[test]
+fn a_held_button_pushes_its_text_down() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let start = labelled(&mut app, "Start");
+    assert_eq!(label_offset(&app, start), (Val::Auto, Val::Auto));
+    let at = centre_of(&mut app, start);
+    point_at(&mut app, at);
+    app.update();
+    mouse(&mut app, ButtonState::Pressed);
+    let pushed = px(theme::PRESS_OFFSET);
+    assert_eq!(
+        label_offset(&app, start),
+        (pushed, pushed),
+        "the frame it lands"
+    );
+    mouse(&mut app, ButtonState::Released);
+    assert_eq!(label_offset(&app, start), (Val::Auto, Val::Auto));
+
+    // A window's overlays (its edge, banner and crest) are never in the pointer's way: a row in one
+    // is pressed through them.
+    let row = labelled(&mut app, "The Deadmines");
+    click(&mut app, row);
+    assert!(events(&app).contains(&UiEvent::Pressed(row)));
+
+    // `Enter` held on the focused button holds it down too.
+    app.world_mut().resource_mut::<InputFocus>().0 = Some(start);
+    let window = window(&mut app);
+    app.world_mut().write_message(KeyboardInput {
+        key_code: KeyCode::Enter,
+        logical_key: Key::Enter,
+        state: ButtonState::Pressed,
+        text: None,
+        repeat: false,
+        window,
+    });
+    app.update();
+    assert_eq!(label_offset(&app, start), (pushed, pushed), "held by Enter");
+}
+
+// [PRES-120] issue #19: activation flashes once, and the flash is gone after its time.
+#[test]
+fn activation_flashes_once_and_fades() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let step = theme::PRESS_FLASH_SECS / 6.0;
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(
+        std::time::Duration::from_secs_f32(step),
+    ));
+    let start = labelled(&mut app, "Start");
+    let at = centre_of(&mut app, start);
+    point_at(&mut app, at);
+    app.update();
+    mouse(&mut app, ButtonState::Pressed);
+    assert!(flashes(&mut app).is_empty(), "no flash before the release");
+    mouse(&mut app, ButtonState::Released);
+    let found = flashes(&mut app);
+    assert_eq!(found.len(), 1, "one flash");
+    assert_eq!(
+        app.world().get::<ChildOf>(found[0]).map(ChildOf::parent),
+        Some(start),
+        "over the button"
+    );
+    for _ in 0..8 {
+        app.update();
+    }
+    assert!(flashes(&mut app).is_empty(), "gone after PRESS_FLASH_SECS");
+}
+
+// [PRES-120] issue #19: a disabled button neither moves its text nor flashes.
+#[test]
+fn a_disabled_button_neither_moves_nor_flashes() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let disabled = labelled(&mut app, "Disabled");
+    let at = centre_of(&mut app, disabled);
+    point_at(&mut app, at);
+    app.update();
+    mouse(&mut app, ButtonState::Pressed);
+    assert_eq!(label_offset(&app, disabled), (Val::Auto, Val::Auto));
+    mouse(&mut app, ButtonState::Released);
+    app.update();
+    assert!(flashes(&mut app).is_empty());
+}
+
+const ART: &str = "Interface/CharacterFrame/TemporaryPortrait-Male-Orc.blp";
+
+// [ARCH-031] issue #19: on the stub a portrait of client art stays a flat slot and asks nothing.
+#[test]
+fn client_art_on_the_stub_stays_flat_and_asks_nothing() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let art = app
+        .world_mut()
+        .spawn(portrait(
+            PortraitSource::Art(ART.to_owned()),
+            theme::PORTRAIT,
+        ))
+        .id();
+    settle(&mut app);
+    assert!(app.world().get_resource::<ArtImages>().is_none());
+    let world = app.world();
+    assert!(!world.get::<Portrait>(art).expect("a portrait").ready());
+    assert_eq!(
+        world.get::<ImageNode>(art).expect("an image").color,
+        theme::SLOT
+    );
+}
+
+// [PRES-060] issue #19: where the client is read, each path is asked for once, however many pictures
+// want it, and each shows it when it is in; a path the client lacks stays flat.
+#[test]
+fn client_art_is_asked_for_once_a_path() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let image = app
+        .world_mut()
+        .resource_mut::<Assets<Image>>()
+        .add(Image::default());
+    let asked = std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+    let log = asked.clone();
+    app.insert_resource(ArtImages::new(move |path| {
+        log.lock().expect("a log").push(path.to_owned());
+        (path == ART).then(|| image.clone())
+    }));
+    let pictures: Vec<Entity> = (0..2)
+        .map(|_| {
+            app.world_mut()
+                .spawn(portrait(
+                    PortraitSource::Art(ART.to_owned()),
+                    theme::PORTRAIT,
+                ))
+                .id()
+        })
+        .collect();
+    let missing = app
+        .world_mut()
+        .spawn(portrait(
+            PortraitSource::Art("Interface/No/Such.blp".to_owned()),
+            theme::PORTRAIT,
+        ))
+        .id();
+    settle(&mut app);
+    for picture in pictures {
+        let world = app.world();
+        assert!(world.get::<Portrait>(picture).expect("a portrait").ready());
+        assert_eq!(
+            world.get::<ImageNode>(picture).expect("an image").color,
+            theme::IMAGE_UNTINTED
+        );
+    }
+    assert!(
+        !app.world()
+            .get::<Portrait>(missing)
+            .expect("a portrait")
+            .ready()
+    );
+    let asked = asked.lock().expect("a log").clone();
+    assert_eq!(
+        asked,
+        vec![ART.to_owned(), "Interface/No/Such.blp".to_owned()]
+    );
+    assert_eq!(app.world().resource::<ArtImages>().asked(), 2);
 }

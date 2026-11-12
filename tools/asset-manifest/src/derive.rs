@@ -141,6 +141,23 @@ const FRAME_FILES: &[&str] = &[
     "Interface\\Buttons\\UI-GroupLoot-Pass-Highlight.blp",
     // A random's party slot in the Guild Hall (issue #19).
     "Interface\\CharacterFrame\\TemporaryPortrait.blp",
+    // The hub's WoW pieces (issue #19): the dialog window, check box, list highlight, the log-in
+    // screen's big button, the faction crests and the coins.
+    "Interface\\DialogFrame\\UI-DialogBox-Background.blp",
+    "Interface\\DialogFrame\\UI-DialogBox-Header.blp",
+    "Interface\\Buttons\\UI-Panel-Button-Highlight.blp",
+    "Interface\\Buttons\\UI-CheckBox-Up.blp",
+    "Interface\\Buttons\\UI-CheckBox-Down.blp",
+    "Interface\\Buttons\\UI-CheckBox-Check.blp",
+    "Interface\\Buttons\\UI-CheckBox-Highlight.blp",
+    "Interface\\Buttons\\UI-Listbox-Highlight.blp",
+    "Interface\\Glues\\Common\\Glues-BigButton-Up.blp",
+    "Interface\\Glues\\Common\\Glues-BigButton-Down.blp",
+    "Interface\\Glues\\Common\\Glues-BigButton-Highlight.blp",
+    "Interface\\Glues\\Common\\Glues-BigButton-Glow.blp",
+    "Interface\\TargetingFrame\\UI-PVP-Horde.blp",
+    "Interface\\TargetingFrame\\UI-PVP-Alliance.blp",
+    "Interface\\MoneyFrame\\UI-MoneyIcons.blp",
 ];
 
 /// `CreatureDisplayInfoExtra`'s worn columns that stand models (`benilla-units` `gear.rs`).

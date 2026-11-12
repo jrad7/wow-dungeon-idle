@@ -10,9 +10,10 @@ use idle_render::IconRef;
 use super::fonts::UiFonts;
 use super::theme;
 use super::{
-    BarKind, CardSpec, Disabled, ModalSpec, PortraitSource, RollFace, ShowToast, TipCompare,
-    TipIcon, TipLine, TipPanel, TipTone, Tooltip, UiButton, bar, button, card, card_footer, grid,
-    icon_button, list, list_row, modal, panel, panel_body, portrait, roll_button, tabs, wrap_row,
+    BarKind, CardSpec, Disabled, ModalSpec, Part, PortraitSource, RollFace, ShowToast, TipCompare,
+    TipIcon, TipLine, TipPanel, TipTone, Tooltip, UiButton, bar, big_button, button, card,
+    card_footer, check_box, grid, icon_button, list, list_row, modal, panel, panel_body, portrait,
+    roll_button, selectable_row, tabs, window, wrap_row,
 };
 
 const CLASSES: [&str; 9] = [
@@ -256,6 +257,49 @@ fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWr
                                     footer.spawn(button(fonts, "Skip"));
                                 });
                             });
+                        });
+                    });
+                // The hub's WoW pieces (issue #19): a window with its crest, check boxes (checked,
+                // not, greyed), rows with portraits (the second picked) and the big button.
+                right
+                    .spawn(window(fonts, "Dungeons", Some(Part::CrestHorde)))
+                    .with_children(|body| {
+                        body.spawn(wrap_row()).with_children(|row| {
+                            row.spawn(check_box(true));
+                            row.spawn(theme::text(fonts, "Heroic", theme::FONT_SMALL, theme::TEXT));
+                            row.spawn(check_box(false));
+                            row.spawn(theme::text(fonts, "Hard", theme::FONT_SMALL, theme::TEXT));
+                            row.spawn((check_box(false), Disabled));
+                        });
+                        body.spawn(list()).with_children(|list| {
+                            for (index, (name, class)) in [
+                                ("Ragefire Chasm", "class:warrior"),
+                                ("Wailing Caverns", "class:druid"),
+                                ("The Deadmines", "class:rogue"),
+                            ]
+                            .into_iter()
+                            .enumerate()
+                            {
+                                let mut row = list.spawn(selectable_row(
+                                    fonts,
+                                    name,
+                                    Some(PortraitSource::Class {
+                                        class: class.to_owned(),
+                                        race: "race:human".to_owned(),
+                                    }),
+                                ));
+                                if index == 1 {
+                                    row.insert(UiButton::picked());
+                                }
+                            }
+                        });
+                        // At the left, clear of the toasts in the corner.
+                        body.spawn(Node {
+                            flex_shrink: 0.0,
+                            ..default()
+                        })
+                        .with_children(|row| {
+                            row.spawn(big_button(fonts, "Enter"));
                         });
                     });
             });

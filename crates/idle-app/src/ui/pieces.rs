@@ -1,0 +1,610 @@
+//! The hub's WoW pieces (spec 10 §3.8, issue #19): `window`, `check_box`, `selectable_row` and
+//! `big_button`, built from the client's own frame art where a renderer reads it, and flat in the
+//! theme's colours where it does not (the stub, a file the export lacks). Either way the layout is the
+//! same: the client's pictures are layers that size nothing.
+//!
+//! - A window is the client's dialog: `UI-DialogBox-Background` for its fill, the dialog border round
+//!   it with nothing inside, the header banner over its top edge with the title on it, and an optional
+//!   crest in its top-left corner.
+//! - A check box is `UI-CheckBox-*`: up or down, the check over it while checked, the highlight under
+//!   the pointer. It is checked while its [`UiButton::selected`] is set; the screen flips that when it
+//!   hears the press, as it does a roll button's pick.
+//! - A selectable row is a list row that can be pressed and picked: the client's list highlight shows
+//!   on the picked one, and fainter under the pointer. It may lead with a portrait.
+//! - A big button is the log-in screen's `Glues-BigButton-*`, its glow pulsing while it can be pressed.
+//!
+//! Tags: PRES-060, PRES-061, PRES-120.
+
+use bevy::ecs::relationship::RelatedSpawner;
+use bevy::ecs::spawn::SpawnWith;
+use bevy::input_focus::tab_navigation::TabIndex;
+use bevy::prelude::*;
+use bevy::ui::FocusPolicy;
+
+use super::button::{Disabled, UiButton, button_colour, layer, layer_seen};
+use super::fonts::UiFonts;
+use super::portrait::{PortraitSource, portrait};
+use super::skin::{Dressed, Part, Skin, UiSkin, big_face, check_face};
+use super::theme;
+
+/// A widget here that draws its own face, which `style_buttons` leaves alone.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct OwnFace;
+
+/// A window: the frame the hub's screens stand in.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct UiWindow;
+
+/// A window's title, on its banner: a screen may change its text.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct WindowTitle;
+
+/// A check box: checked while its `UiButton` is selected.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CheckBox;
+
+/// A check box's mark, shown while it is checked.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CheckMark;
+
+/// A flat check box's mark: a square inside [`CheckMark`], shown where the client's check is not.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FlatMark;
+
+/// The client's highlight over a check box under the pointer.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CheckHighlight;
+
+/// A list row that can be pressed and picked.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ListRow;
+
+/// A selectable row's highlight: whole on the picked row, fainter under the pointer.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RowHighlight;
+
+/// The log-in screen's big button.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct BigButton;
+
+/// A big button's glow, pulsing while it can be pressed.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct BigGlow;
+
+/// A big button's highlight under the pointer.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct BigHighlight;
+
+/// Over the whole of its parent, drawn above its siblings when `z` is, and never in the pointer's way.
+fn overlay(z: i32) -> impl Bundle {
+    (
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(0),
+            top: px(0),
+            right: px(0),
+            bottom: px(0),
+            ..default()
+        },
+        ZIndex(z),
+        FocusPolicy::Pass,
+        Pickable::IGNORE,
+    )
+}
+
+/// A window titled `title`, with `crest` (a whole picture, such as [`Part::CrestHorde`]) in its
+/// top-left corner. It takes the room its parent gives it; its children go under the banner, in a
+/// column.
+pub fn window(fonts: &UiFonts, title: impl Into<String>, crest: Option<Part>) -> impl Bundle {
+    let title = title.into();
+    let fonts = fonts.clone();
+    (
+        UiWindow,
+        Node {
+            flex_direction: FlexDirection::Column,
+            flex_grow: 1.0,
+            min_width: px(0),
+            min_height: px(0),
+            row_gap: px(theme::SPACE_S),
+            border: UiRect::all(px(theme::BORDER_WIDTH)),
+            padding: UiRect {
+                left: px(theme::WINDOW_PAD),
+                right: px(theme::WINDOW_PAD),
+                top: px(theme::WINDOW_HEADER_HEIGHT + theme::SPACE_S),
+                bottom: px(theme::WINDOW_PAD),
+            },
+            ..default()
+        },
+        BackgroundColor(theme::WINDOW),
+        BorderColor::all(theme::BORDER),
+        Skin::WindowBackground,
+        Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
+            // The edge over the fill: on a child, as a node's own picture is drawn under its children.
+            parent.spawn((overlay(1), Skin::Window));
+            parent
+                .spawn((
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: px(0),
+                        right: px(0),
+                        top: px(0),
+                        height: px(theme::WINDOW_HEADER_HEIGHT),
+                        justify_content: JustifyContent::Center,
+                        ..default()
+                    },
+                    ZIndex(2),
+                    FocusPolicy::Pass,
+                    Pickable::IGNORE,
+                ))
+                .with_children(|row| {
+                    row.spawn((
+                        Node {
+                            width: px(theme::WINDOW_HEADER_WIDTH),
+                            max_width: percent(100),
+                            height: percent(100),
+                            justify_content: JustifyContent::Center,
+                            align_items: AlignItems::Center,
+                            border: UiRect::all(px(theme::BORDER_WIDTH)),
+                            ..default()
+                        },
+                        BackgroundColor(theme::PANEL_TITLE),
+                        BorderColor::all(theme::BORDER),
+                        Skin::WindowHeader,
+                    ))
+                    .with_children(|banner| {
+                        banner.spawn((
+                            WindowTitle,
+                            theme::text(&fonts, title, theme::FONT_HEADING, theme::WINDOW_TITLE),
+                        ));
+                    });
+                });
+            if let Some(part) = crest {
+                parent.spawn((
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: px(0),
+                        top: px(0),
+                        width: px(theme::WINDOW_CREST),
+                        height: px(theme::WINDOW_CREST),
+                        ..default()
+                    },
+                    ZIndex(3),
+                    FocusPolicy::Pass,
+                    Pickable::IGNORE,
+                    Skin::Art(part),
+                ));
+            }
+        })),
+    )
+}
+
+/// A check box, checked or not. Add [`Disabled`] to grey it out.
+pub fn check_box(checked: bool) -> impl Bundle {
+    (
+        Button,
+        if checked {
+            UiButton::picked()
+        } else {
+            UiButton::default()
+        },
+        TabIndex(0),
+        CheckBox,
+        OwnFace,
+        Node {
+            width: px(theme::CHECK_BOX),
+            height: px(theme::CHECK_BOX),
+            flex_shrink: 0.0,
+            border: UiRect::all(px(theme::BORDER_WIDTH)),
+            ..default()
+        },
+        BackgroundColor(theme::BUTTON),
+        BorderColor::all(theme::BORDER),
+        Outline::new(px(0), px(0), theme::TRANSPARENT),
+        Skin::CheckBox,
+        children![
+            (
+                CheckMark,
+                layer_seen(if checked {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                }),
+                children![(
+                    FlatMark,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: px(theme::CHECK_MARK_INSET),
+                        top: px(theme::CHECK_MARK_INSET),
+                        right: px(theme::CHECK_MARK_INSET),
+                        bottom: px(theme::CHECK_MARK_INSET),
+                        ..default()
+                    },
+                    BackgroundColor(theme::CHECK_MARK),
+                    Pickable::IGNORE,
+                )],
+            ),
+            (CheckHighlight, layer()),
+        ],
+    )
+}
+
+/// A row of a [`super::list`] that can be pressed and picked: insert [`UiButton::picked`] on the
+/// picked one. It leads with `image`, if there is one.
+pub fn selectable_row(
+    fonts: &UiFonts,
+    label: impl Into<String>,
+    image: Option<PortraitSource>,
+) -> impl Bundle {
+    let label = label.into();
+    let fonts = fonts.clone();
+    (
+        Button,
+        UiButton::default(),
+        TabIndex(0),
+        ListRow,
+        OwnFace,
+        Node {
+            height: px(theme::LIST_ROW),
+            flex_shrink: 0.0,
+            align_items: AlignItems::Center,
+            column_gap: px(theme::SPACE_S),
+            padding: UiRect::horizontal(px(theme::SPACE_S)),
+            ..default()
+        },
+        BackgroundColor(theme::ROW),
+        Outline::new(px(0), px(0), theme::TRANSPARENT),
+        Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
+            parent.spawn((RowHighlight, layer()));
+            if let Some(source) = image {
+                parent.spawn(portrait(source, theme::LIST_PORTRAIT));
+            }
+            parent.spawn(theme::text(&fonts, label, theme::FONT_BODY, theme::TEXT));
+        })),
+    )
+}
+
+/// The log-in screen's big button, with `label` on it.
+pub fn big_button(fonts: &UiFonts, label: impl Into<String>) -> impl Bundle {
+    (
+        Button,
+        UiButton::default(),
+        TabIndex(0),
+        BigButton,
+        OwnFace,
+        Node {
+            width: px(theme::BIG_BUTTON_WIDTH),
+            height: px(theme::BIG_BUTTON_HEIGHT),
+            flex_shrink: 0.0,
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            border: UiRect::all(px(theme::BORDER_WIDTH)),
+            ..default()
+        },
+        BackgroundColor(theme::BUTTON),
+        BorderColor::all(theme::BIG_BUTTON_EDGE),
+        Outline::new(px(0), px(0), theme::TRANSPARENT),
+        Skin::BigButton,
+        children![
+            (BigGlow, layer()),
+            (BigHighlight, layer()),
+            theme::text(fonts, label, theme::FONT_HEADING, theme::WINDOW_TITLE),
+        ],
+    )
+}
+
+/// The glow's alpha at `seconds`: a sine between the theme's bounds.
+pub(crate) fn glow_alpha(seconds: f32) -> f32 {
+    let wave = 0.5 + 0.5 * (seconds * std::f32::consts::TAU / theme::BIG_GLOW_PERIOD).sin();
+    theme::BIG_GLOW_MIN + (theme::BIG_GLOW_MAX - theme::BIG_GLOW_MIN) * wave
+}
+
+/// Puts `want` on `image` if it is not there already, so a still widget is left untouched.
+fn show(image: &mut Mut<ImageNode>, want: &ImageNode) {
+    if image.image != want.image || image.rect != want.rect || image.color != want.color {
+        **image = want.clone();
+    }
+}
+
+fn label_colour(disabled: bool, colour: Color) -> Color {
+    if disabled {
+        theme::TEXT_DISABLED
+    } else {
+        colour
+    }
+}
+
+/// Check boxes follow their state: the client's faces where the box is dressed, the flat colours
+/// where it is not.
+#[allow(
+    clippy::type_complexity,
+    reason = "a system's queries, read where they are written"
+)]
+pub(crate) fn style_check_boxes(
+    skin: Option<Res<UiSkin>>,
+    mut boxes: Query<
+        (
+            &Interaction,
+            &UiButton,
+            Has<Disabled>,
+            Has<Dressed>,
+            &mut BackgroundColor,
+            Option<&mut ImageNode>,
+            &Children,
+        ),
+        With<CheckBox>,
+    >,
+    mut marks: Query<
+        (&mut ImageNode, &mut Visibility, &Children),
+        (With<CheckMark>, Without<CheckBox>),
+    >,
+    mut flat_marks: Query<
+        (&mut BackgroundColor, &mut Visibility),
+        (
+            With<FlatMark>,
+            Without<CheckBox>,
+            Without<CheckMark>,
+            Without<CheckHighlight>,
+        ),
+    >,
+    mut lights: Query<
+        (&mut ImageNode, &mut Visibility),
+        (
+            With<CheckHighlight>,
+            Without<CheckBox>,
+            Without<CheckMark>,
+            Without<FlatMark>,
+        ),
+    >,
+) {
+    for (interaction, button, disabled, dressed, mut background, image, children) in &mut boxes {
+        let shown = button.shown(*interaction);
+        let checked = button.selected;
+        let face = dressed
+            .then(|| {
+                skin.as_deref().and_then(|skin| {
+                    check_face(
+                        skin,
+                        shown == Interaction::Pressed,
+                        shown == Interaction::Hovered,
+                        disabled,
+                        checked,
+                    )
+                })
+            })
+            .flatten();
+        let (mark, lit) = match (&face, image) {
+            (Some((face, mark, lit)), Some(mut image)) => {
+                show(&mut image, face);
+                (mark.clone(), lit.clone())
+            }
+            _ => {
+                if !dressed {
+                    background.set_if_neq(BackgroundColor(button_colour(shown, disabled, false)));
+                }
+                (None, None)
+            }
+        };
+        for child in children {
+            if let Ok((mut image, mut visibility, inside)) = marks.get_mut(*child) {
+                // The client's check over the whole box, or nothing and the flat square inside.
+                let want = mark
+                    .clone()
+                    .unwrap_or_else(|| ImageNode::solid_color(theme::TRANSPARENT));
+                show(&mut image, &want);
+                visibility.set_if_neq(if checked {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                });
+                for square in inside {
+                    if let Ok((mut colour, mut seen)) = flat_marks.get_mut(*square) {
+                        colour
+                            .set_if_neq(BackgroundColor(label_colour(disabled, theme::CHECK_MARK)));
+                        seen.set_if_neq(if mark.is_some() {
+                            Visibility::Hidden
+                        } else {
+                            Visibility::Inherited
+                        });
+                    }
+                }
+            }
+            if let Ok((mut image, mut visibility)) = lights.get_mut(*child) {
+                match &lit {
+                    Some(lit) => {
+                        show(&mut image, lit);
+                        visibility.set_if_neq(Visibility::Inherited);
+                    }
+                    None => {
+                        visibility.set_if_neq(Visibility::Hidden);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Big buttons follow their state, and their glow pulses while they can be pressed: the client's
+/// glow where the button is dressed, a faint gold where it is not.
+#[allow(
+    clippy::type_complexity,
+    reason = "a system's queries, read where they are written"
+)]
+pub(crate) fn style_big_buttons(
+    skin: Option<Res<UiSkin>>,
+    time: Res<Time>,
+    mut buttons: Query<
+        (
+            &Interaction,
+            &UiButton,
+            Has<Disabled>,
+            Has<Dressed>,
+            &mut BackgroundColor,
+            Option<&mut ImageNode>,
+            &Children,
+        ),
+        With<BigButton>,
+    >,
+    mut glows: Query<
+        (&mut ImageNode, &mut Visibility),
+        (With<BigGlow>, Without<BigButton>, Without<BigHighlight>),
+    >,
+    mut lights: Query<
+        (&mut ImageNode, &mut Visibility),
+        (With<BigHighlight>, Without<BigButton>, Without<BigGlow>),
+    >,
+    mut labels: Query<&mut TextColor>,
+) {
+    let alpha = glow_alpha(time.elapsed_secs());
+    for (interaction, button, disabled, dressed, mut background, image, children) in &mut buttons {
+        let shown = button.shown(*interaction);
+        let face = dressed
+            .then(|| {
+                skin.as_deref().and_then(|skin| {
+                    big_face(
+                        skin,
+                        shown == Interaction::Pressed,
+                        shown == Interaction::Hovered,
+                        disabled,
+                    )
+                })
+            })
+            .flatten();
+        let (lit, glow) = match (&face, image) {
+            (Some((face, lit, glow)), Some(mut image)) => {
+                show(&mut image, face);
+                (lit.clone(), glow.clone())
+            }
+            _ => {
+                if !dressed {
+                    background.set_if_neq(BackgroundColor(button_colour(shown, disabled, false)));
+                }
+                let flat = (!disabled).then(|| {
+                    ImageNode::solid_color(theme::BIG_BUTTON_GLOW.with_alpha(theme::BIG_GLOW_MIN))
+                });
+                (None, flat)
+            }
+        };
+        for child in children {
+            if let Ok((mut image, mut visibility)) = glows.get_mut(*child) {
+                match &glow {
+                    Some(glow) => {
+                        let mut want = glow.clone();
+                        let scale = if face.is_some() {
+                            1.0
+                        } else {
+                            theme::BIG_GLOW_FLAT_SCALE
+                        };
+                        want.color = want.color.with_alpha(alpha * scale);
+                        show(&mut image, &want);
+                        visibility.set_if_neq(Visibility::Inherited);
+                    }
+                    None => {
+                        visibility.set_if_neq(Visibility::Hidden);
+                    }
+                }
+            }
+            if let Ok((mut image, mut visibility)) = lights.get_mut(*child) {
+                match &lit {
+                    Some(lit) => {
+                        show(&mut image, lit);
+                        visibility.set_if_neq(Visibility::Inherited);
+                    }
+                    None => {
+                        visibility.set_if_neq(Visibility::Hidden);
+                    }
+                }
+            }
+            if let Ok(mut label) = labels.get_mut(*child) {
+                label.set_if_neq(TextColor(label_colour(disabled, theme::WINDOW_TITLE)));
+            }
+        }
+    }
+}
+
+/// Selectable rows follow their state: the client's list highlight on the picked row and, fainter,
+/// under the pointer, where it is in; the theme's row colours where it is not.
+#[allow(
+    clippy::type_complexity,
+    reason = "a system's queries, read where they are written"
+)]
+pub(crate) fn style_list_rows(
+    skin: Option<Res<UiSkin>>,
+    mut rows: Query<
+        (
+            &Interaction,
+            &UiButton,
+            Has<Disabled>,
+            &mut BackgroundColor,
+            &Children,
+        ),
+        With<ListRow>,
+    >,
+    mut lights: Query<(&mut ImageNode, &mut Visibility), With<RowHighlight>>,
+    mut labels: Query<&mut TextColor>,
+) {
+    let highlight = skin
+        .as_deref()
+        .and_then(|skin| skin.image(Part::ListHighlight));
+    for (interaction, button, disabled, mut background, children) in &mut rows {
+        let shown = button.shown(*interaction);
+        let hovered = !disabled && shown != Interaction::None;
+        let picked = button.selected;
+        let lit = match &highlight {
+            Some(image) => {
+                background.set_if_neq(BackgroundColor(theme::TRANSPARENT));
+                (picked || hovered).then(|| {
+                    let mut image = image.clone();
+                    image.color =
+                        image
+                            .color
+                            .with_alpha(if picked { 1.0 } else { theme::LIST_HOVER_ALPHA });
+                    image
+                })
+            }
+            None => {
+                background.set_if_neq(BackgroundColor(match (picked, hovered) {
+                    (true, _) => theme::ROW_SELECTED,
+                    (false, true) => theme::ROW_HOVER,
+                    (false, false) => theme::ROW,
+                }));
+                None
+            }
+        };
+        for child in children {
+            if let Ok((mut image, mut visibility)) = lights.get_mut(*child) {
+                match &lit {
+                    Some(lit) => {
+                        show(&mut image, lit);
+                        visibility.set_if_neq(Visibility::Inherited);
+                    }
+                    None => {
+                        visibility.set_if_neq(Visibility::Hidden);
+                    }
+                }
+            }
+            if let Ok(mut label) = labels.get_mut(*child) {
+                label.set_if_neq(TextColor(label_colour(disabled, theme::TEXT)));
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // [PRES-120] The glow stays between its bounds and comes back once a period.
+    #[test]
+    fn the_glow_pulses_between_its_bounds() {
+        let mut low = f32::MAX;
+        let mut high = f32::MIN;
+        for step in 0..160 {
+            let alpha = glow_alpha(step as f32 * theme::BIG_GLOW_PERIOD / 40.0);
+            low = low.min(alpha);
+            high = high.max(alpha);
+        }
+        assert!((theme::BIG_GLOW_MIN - 1e-4..theme::BIG_GLOW_MIN + 0.01).contains(&low));
+        assert!((theme::BIG_GLOW_MAX - 0.01..theme::BIG_GLOW_MAX + 1e-4).contains(&high));
+        assert!((glow_alpha(0.3) - glow_alpha(0.3 + theme::BIG_GLOW_PERIOD)).abs() < 1e-3);
+    }
+}
