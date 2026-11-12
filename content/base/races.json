@@ -35,7 +35,11 @@
         ]
       },
       "display": {
-        "race_id": 1
+        "race_id": 1,
+        "portraits": [
+          "Interface/CharacterFrame/TemporaryPortrait-Male-Human.blp",
+          "Interface/CharacterFrame/TemporaryPortrait-Female-Human.blp"
+        ]
       },
       "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     },
@@ -72,7 +76,11 @@
         ]
       },
       "display": {
-        "race_id": 3
+        "race_id": 3,
+        "portraits": [
+          "Interface/CharacterFrame/TemporaryPortrait-Male-Dwarf.blp",
+          "Interface/CharacterFrame/TemporaryPortrait-Female-Dwarf.blp"
+        ]
       },
       "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     },
@@ -109,7 +117,11 @@
         ]
       },
       "display": {
-        "race_id": 4
+        "race_id": 4,
+        "portraits": [
+          "Interface/CharacterFrame/TemporaryPortrait-Male-NightElf.blp",
+          "Interface/CharacterFrame/TemporaryPortrait-Female-NightElf.blp"
+        ]
       },
       "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     },
@@ -145,7 +157,11 @@
         ]
       },
       "display": {
-        "race_id": 7
+        "race_id": 7,
+        "portraits": [
+          "Interface/CharacterFrame/TemporaryPortrait-Male-Gnome.blp",
+          "Interface/CharacterFrame/TemporaryPortrait-Female-Gnome.blp"
+        ]
       },
       "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     },
@@ -182,7 +198,11 @@
         ]
       },
       "display": {
-        "race_id": 2
+        "race_id": 2,
+        "portraits": [
+          "Interface/CharacterFrame/TemporaryPortrait-Male-Orc.blp",
+          "Interface/CharacterFrame/TemporaryPortrait-Female-Orc.blp"
+        ]
       },
       "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     },
@@ -219,7 +239,11 @@
         ]
       },
       "display": {
-        "race_id": 5
+        "race_id": 5,
+        "portraits": [
+          "Interface/CharacterFrame/TemporaryPortrait-Male-Scourge.blp",
+          "Interface/CharacterFrame/TemporaryPortrait-Female-Scourge.blp"
+        ]
       },
       "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     },
@@ -255,7 +279,11 @@
         ]
       },
       "display": {
-        "race_id": 6
+        "race_id": 6,
+        "portraits": [
+          "Interface/CharacterFrame/TemporaryPortrait-Male-Tauren.blp",
+          "Interface/CharacterFrame/TemporaryPortrait-Female-Tauren.blp"
+        ]
       },
       "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     },
@@ -293,7 +321,11 @@
         ]
       },
       "display": {
-        "race_id": 8
+        "race_id": 8,
+        "portraits": [
+          "Interface/CharacterFrame/TemporaryPortrait-Male-Troll.blp",
+          "Interface/CharacterFrame/TemporaryPortrait-Female-Troll.blp"
+        ]
       },
       "notes": "appearance_ranges come from the client's CharSections.dbc and CharacterFacialHairStyles.dbc, per gender (by_gender[0] male, [1] female), each the client's own count (ADR-0048 D8, task 5.4.3)."
     }

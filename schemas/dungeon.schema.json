@@ -38,6 +38,13 @@
       "description": "A dungeon (spec 06 §4.2 plus the unlock fields of spec 08 §3.9).\nKind `dungeon`.",
       "type": "object",
       "properties": {
+        "art": {
+          "description": "The dungeon's picture, a client texture path such as its loading screen (presentation\nonly, opaque to the sim; issue #19, the Dungeons window).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "clear_at_node": {
           "description": "Segment index whose node counts as the clear; default: last boss.",
           "type": [

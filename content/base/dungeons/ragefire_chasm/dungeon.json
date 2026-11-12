@@ -234,7 +234,8 @@
       "unlocks_modifiers": [
         "modifier:bolstering"
       ],
-      "path": "path.json"
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenRagefireChasm.blp"
     }
   ]
 }

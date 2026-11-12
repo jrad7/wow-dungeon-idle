@@ -328,6 +328,7 @@
         "modifier:venomous"
       ],
       "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenWailingCaverns.blp",
       "source": {
         "notes": "The vanilla loop is linearized in spec 13 §5.1's boss order; Mutanus follows Verdan with no escort."
       }

@@ -246,6 +246,13 @@
       "description": "Renderer data for a race (opaque to the sim).",
       "type": "object",
       "properties": {
+        "portraits": {
+          "description": "The race's portrait per gender, a client texture path each: `[0]` male, `[1]` female\n(presentation only; issue #19, the Guild Hall roster). Empty, or one per gender.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "race_id": {
           "type": "integer",
           "format": "uint32",

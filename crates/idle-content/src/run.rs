@@ -172,6 +172,10 @@ pub struct DungeonDef {
     /// Waypoint file relative to the dungeon folder (presentation).
     #[serde(default)]
     pub path: Option<String>,
+    /// The dungeon's picture, a client texture path such as its loading screen (presentation
+    /// only, opaque to the sim; issue #19, the Dungeons window).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub art: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

@@ -16,7 +16,7 @@
 //! - **Items:** every wearable item's models and textures, for each race and sex a helm needs.
 //! - **Spells:** every content visual's kits (precast, cast, impact, state, channel) with each kit's
 //!   beam texture, its missile and its area effect.
-//! - **Interface:** content's icons, the class crests and the client's font.
+//! - **Interface:** content's icons and display art, the class crests and the client's font.
 //!
 //! A name goes in only if the client has it. What a rule names and the client lacks is reported, as
 //! the engine's request for it will fail ([`Derived::absent`]).
@@ -139,6 +139,8 @@ const FRAME_FILES: &[&str] = &[
     "Interface\\Buttons\\UI-GroupLoot-Pass-Up.blp",
     "Interface\\Buttons\\UI-GroupLoot-Pass-Down.blp",
     "Interface\\Buttons\\UI-GroupLoot-Pass-Highlight.blp",
+    // A random's party slot in the Guild Hall (issue #19).
+    "Interface\\CharacterFrame\\TemporaryPortrait.blp",
 ];
 
 /// `CreatureDisplayInfoExtra`'s worn columns that stand models (`benilla-units` `gear.rs`).
@@ -195,6 +197,8 @@ pub struct Wanted {
     pub races: BTreeMap<u8, AppearanceRanges>,
     pub visuals: BTreeSet<u32>,
     pub icons: BTreeSet<String>,
+    /// Content's display art: client texture paths under an `art` key or in a `portraits` array.
+    pub art: BTreeSet<String>,
 }
 
 /// Where an item stands on a body, which picks its models' folder.
@@ -271,13 +275,18 @@ impl Wanted {
                 wanted.visuals.insert(ability.visual.spell_visual);
             }
         }
-        collect_icons(pack, &mut wanted.icons)?;
+        collect_icons(pack, &mut wanted.icons, &mut wanted.art)?;
         Ok(wanted)
     }
 }
 
-/// Every string under an `icon` key in the pack's JSON, recursively.
-fn collect_icons(dir: &Path, into: &mut BTreeSet<String>) -> Result<()> {
+/// Every string under an `icon` key in the pack's JSON, recursively, and the display art
+/// ([`art_in`]).
+fn collect_icons(
+    dir: &Path,
+    into: &mut BTreeSet<String>,
+    art: &mut BTreeSet<String>,
+) -> Result<()> {
     let mut entries: Vec<_> = std::fs::read_dir(dir)
         .with_context(|| format!("reading {}", dir.display()))?
         .collect::<std::io::Result<_>>()?;
@@ -285,16 +294,43 @@ fn collect_icons(dir: &Path, into: &mut BTreeSet<String>) -> Result<()> {
     for entry in entries {
         let path = entry.path();
         if path.is_dir() {
-            collect_icons(&path, into)?;
+            collect_icons(&path, into, art)?;
         } else if path.extension().is_some_and(|e| e == "json") {
             let text = std::fs::read_to_string(&path)
                 .with_context(|| format!("reading {}", path.display()))?;
             let value: serde_json::Value = serde_json::from_str(&text)
                 .with_context(|| format!("parsing {}", path.display()))?;
             icons_in(&value, into);
+            art_in(&value, art);
         }
     }
     Ok(())
+}
+
+/// Every client texture path under an `art` key, or in a `portraits` array (issue #19: a
+/// dungeon's picture, a race's portraits).
+fn art_in(value: &serde_json::Value, into: &mut BTreeSet<String>) {
+    match value {
+        serde_json::Value::Object(map) => {
+            for (key, inner) in map {
+                match (key.as_str(), inner) {
+                    ("art", serde_json::Value::String(path)) if !path.is_empty() => {
+                        into.insert(path.clone());
+                    }
+                    ("portraits", serde_json::Value::Array(paths)) => {
+                        for path in paths.iter().filter_map(serde_json::Value::as_str) {
+                            if !path.is_empty() {
+                                into.insert(path.to_owned());
+                            }
+                        }
+                    }
+                    _ => art_in(inner, into),
+                }
+            }
+        }
+        serde_json::Value::Array(items) => items.iter().for_each(|v| art_in(v, into)),
+        _ => {}
+    }
 }
 
 fn icons_in(value: &serde_json::Value, into: &mut BTreeSet<String>) {
@@ -987,6 +1023,9 @@ pub fn derive(chain: &mut Chain, wanted: &Wanted) -> Result<Derived> {
     for icon in &wanted.icons {
         walk.texture(&format!("Interface\\Icons\\{icon}"), "content icon");
     }
+    for path in &wanted.art {
+        walk.require(&path.replace('/', "\\"), "content art");
+    }
     for name in INTERFACE_FILES {
         walk.require(name, "idle-render-wenilla");
     }
@@ -1071,6 +1110,28 @@ mod tests {
         assert_eq!(
             icons.into_iter().collect::<Vec<_>>(),
             ["INV_Axe_09", "Spell_Holy_Renew"]
+        );
+    }
+
+    // [PRES-091] Content's display art (a dungeon's `art`, a race's `portraits`) reaches the list.
+    #[test]
+    fn art_and_portraits_are_found_by_key() {
+        let value = serde_json::json!({
+            "items": [
+                { "art": "Interface/Glues/LoadingScreens/LoadScreenDeadmines.blp", "icon": "X" },
+                { "display": { "race_id": 2, "portraits": ["A.blp", "B.blp", ""] } },
+                { "art": "" }
+            ]
+        });
+        let mut art = BTreeSet::new();
+        art_in(&value, &mut art);
+        assert_eq!(
+            art.into_iter().collect::<Vec<_>>(),
+            [
+                "A.blp",
+                "B.blp",
+                "Interface/Glues/LoadingScreens/LoadScreenDeadmines.blp"
+            ]
         );
     }
 }

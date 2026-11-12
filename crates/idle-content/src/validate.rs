@@ -942,6 +942,24 @@ impl V<'_> {
                     ),
                 );
             }
+            // [CONTENT-022] Display art: empty, or one client texture per gender.
+            let portraits = &race.display.portraits;
+            if !portraits.is_empty()
+                && portraits.len() != usize::from(race.appearance_ranges.gender())
+            {
+                self.err(
+                    id,
+                    f("display.portraits"),
+                    format!(
+                        "{} portraits for {} genders; needs none or one per gender",
+                        portraits.len(),
+                        race.appearance_ranges.gender()
+                    ),
+                );
+            }
+            for (i, path) in portraits.iter().enumerate() {
+                self.client_texture(id, &idx("display", "portraits", i), path);
+            }
             match &race.racial_trait {
                 None => self.err(
                     id,
@@ -1080,6 +1098,18 @@ impl V<'_> {
         }
     }
 
+    /// [CONTENT-022] A display-only client texture path: non-empty, a `.blp` file. Whether the
+    /// client has it is `asset-manifest derive`'s check, since the validator has no client.
+    fn client_texture(&mut self, id: &str, field: &str, path: &str) {
+        if path.is_empty() || !path.to_ascii_lowercase().ends_with(".blp") {
+            self.err(
+                id,
+                f(field),
+                format!("`{path}` is not a client texture path ending in `.blp`"),
+            );
+        }
+    }
+
     fn modifiers(&mut self) {
         let t = self.t;
         for (k, m) in t.modifiers.iter() {
@@ -1102,6 +1132,9 @@ impl V<'_> {
             let id = t.dungeons.id_of(k);
             if dg.segments.is_empty() {
                 self.err(id, f("segments"), "needs at least one segment");
+            }
+            if let Some(art) = &dg.art {
+                self.client_texture(id, "art", art);
             }
             // Hero generation clamps levels into this range (spec 07 §3.4
             // step 4); an inverted range has no level in it.

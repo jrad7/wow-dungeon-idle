@@ -280,6 +280,7 @@
         "modifier:enraged_final_boss"
       ],
       "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenDeadmines.blp",
       "source": {
         "notes": "Cookie is the optional epilogue after the clear node (VanCleef)."
       }

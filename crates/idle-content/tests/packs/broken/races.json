@@ -16,7 +16,8 @@
         "facial_feature": 1
       },
       "display": {
-        "race_id": 0
+        "race_id": 0,
+        "portraits": ["a.png", "b.png"]
       }
     }
   ]

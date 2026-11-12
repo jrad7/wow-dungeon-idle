@@ -89,6 +89,10 @@ impl AppearanceRanges {
 #[serde(deny_unknown_fields)]
 pub struct RaceDisplay {
     pub race_id: u32,
+    /// The race's portrait per gender, a client texture path each: `[0]` male, `[1]` female
+    /// (presentation only; issue #19, the Guild Hall roster). Empty, or one per gender.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub portraits: Vec<String>,
 }
 
 /// A playable race (spec 07 §4.2). Kind `race`.

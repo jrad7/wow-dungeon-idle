@@ -326,6 +326,9 @@ const BROKEN: &[&str] = &[
     "error: broken/gambits.json: gambit:broken.list: gambits[3].condition.not.ally_hp_below_bp.count: count 0 always holds; use `always`",
     "error: broken/gambits.json: gambit:broken.list: gambits[4].condition.ally_hp_below_bp.count: count 3 can never hold: `who: tank` names one unit",
     "error: broken/races.json: race:broken: allowed_classes: a race needs at least one class",
+    "error: broken/races.json: race:broken: display.portraits: 2 portraits for 1 genders; needs none or one per gender",
+    "error: broken/races.json: race:broken: display.portraits[0]: `a.png` is not a client texture path ending in `.blp`",
+    "error: broken/races.json: race:broken: display.portraits[1]: `b.png` is not a client texture path ending in `.blp`",
     "error: broken/races.json: race:broken: racial_trait: every race has exactly one racial trait (spec 07 §5.1)",
     "error: broken/names.json: names:broken: by_gender[0]: 2 names; each list needs at least 40",
     "error: broken/names.json: names:broken: by_gender[0][1]: `Bad1` is not a valid hero name (spec 07 §3.2)",
@@ -559,6 +562,63 @@ fn dungeon_level_range_is_ordered() {
     assert_eq!(errs.len(), 1, "{errs:?}");
     assert!(
         errs[0].contains("level_range: the low end exceeds the high end"),
+        "{errs:?}"
+    );
+}
+
+// [CONTENT-022] A dungeon's `art` and a race's `portraits` (issue #19) are display-only client
+// texture paths: they load as written, and a race gives none or one per gender.
+#[test]
+fn display_art_loads_and_portraits_match_the_genders() {
+    let mut files = read_pack("valid");
+    let rfc_art = "Interface/Glues/LoadingScreens/LoadScreenRagefireChasm.blp";
+    with_edit(&mut files, "dungeons/rfc/dungeon.json", |v| {
+        v["items"][0]["art"] = serde_json::json!(rfc_art);
+    });
+    let orc = [
+        "Interface/CharacterFrame/TemporaryPortrait-Male-Orc.blp",
+        "Interface/CharacterFrame/TemporaryPortrait-Female-Orc.blp",
+    ];
+    with_edit(&mut files, "races.json", |v| {
+        v["items"][1]["display"]["portraits"] = serde_json::json!(orc);
+    });
+    let db = match load_files(&files) {
+        Ok(db) => db,
+        Err(errors) => panic!("{}", lines(&errors).join("\n")),
+    };
+    let rfc = db
+        .table::<idle_content::id::kind::Dungeon>()
+        .iter()
+        .next()
+        .unwrap()
+        .1;
+    assert_eq!(rfc.art.as_deref(), Some(rfc_art));
+    let races: Vec<_> = db
+        .table::<idle_content::id::kind::Race>()
+        .iter()
+        .map(|(_, r)| r.display.portraits.clone())
+        .collect();
+    assert!(races.contains(&orc.map(String::from).to_vec()), "{races:?}");
+    assert!(races.iter().any(Vec::is_empty), "a race may give none");
+
+    // One portrait for two genders, and art that is not a client texture, are refused.
+    with_edit(&mut files, "races.json", |v| {
+        v["items"][1]["display"]["portraits"] = serde_json::json!([orc[0]]);
+    });
+    with_edit(&mut files, "dungeons/rfc/dungeon.json", |v| {
+        v["items"][0]["art"] = serde_json::json!("rfc.png");
+    });
+    let errs = errors_of(load_files(&files));
+    assert_eq!(errs.len(), 2, "{errs:?}");
+    assert!(
+        errs.iter().any(|e| e.contains(
+            "race:orc: display.portraits: 1 portraits for 2 genders; needs none or one per gender"
+        )),
+        "{errs:?}"
+    );
+    assert!(
+        errs.iter().any(|e| e
+            .contains("dungeon:rfc: art: `rfc.png` is not a client texture path ending in `.blp`")),
         "{errs:?}"
     );
 }
