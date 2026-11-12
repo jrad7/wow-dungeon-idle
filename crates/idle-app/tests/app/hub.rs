@@ -21,8 +21,8 @@ use idle_app::hub::{
 };
 use idle_app::screens::Intent;
 use idle_app::ui::{
-    BottomTab, CoinIcon, EditButton, EditLabel, Tooltip, UiWindow, WindowCrest, WindowFill,
-    WindowTitle, WindowTitleTail, theme,
+    BottomTab, CoinIcon, EditButton, EditLabel, SlotFrame, Tooltip, UiWindow, WindowCrest,
+    WindowFill, WindowTitle, WindowTitleTail, theme,
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_sim::{Command, Game};
@@ -413,6 +413,15 @@ fn the_hub_fits_at_either_size_or_scale() {
                         "{at}: the edit icon {edit:?} is not after the title {title:?} in {window:?}"
                     ));
                 }
+                // The roster rows scroll, so `overflows` skips them: their three pictures must
+                // still sit inside the row (issue #21).
+                for (frame, row) in roster_frames(&mut app) {
+                    if frame.min.x < row.min.x - 0.5 || frame.max.x > row.max.x + 0.5 {
+                        failures.push(format!(
+                            "{at}: a roster picture {frame:?} leaves its row {row:?}"
+                        ));
+                    }
+                }
                 let gold = rect::<HubGold>(&mut app);
                 let last = last_tab(&mut app);
                 if gold.min.x < last.max.x - 0.5
@@ -427,6 +436,28 @@ fn the_hub_fits_at_either_size_or_scale() {
         }
     }
     assert!(failures.is_empty(), "\n{}", failures.join("\n"));
+}
+
+/// Each roster picture's slot frame on screen, with its row's.
+fn roster_frames(app: &mut App) -> Vec<(Rect, Rect)> {
+    let world = app.world_mut();
+    let frames: Vec<Entity> = world
+        .query_filtered::<Entity, With<SlotFrame>>()
+        .iter(world)
+        .collect();
+    assert!(!frames.is_empty(), "the roster's pictures");
+    let on_screen = |e: Entity| {
+        let node = world.get::<ComputedNode>(e).expect("laid out");
+        let at = world.get::<UiGlobalTransform>(e).expect("placed");
+        Rect::from_center_size(at.translation, node.size())
+    };
+    frames
+        .into_iter()
+        .map(|frame| {
+            let row = world.get::<ChildOf>(frame).expect("in a row").parent();
+            (on_screen(frame), on_screen(row))
+        })
+        .collect()
 }
 
 /// The one `T`'s rectangle on screen.

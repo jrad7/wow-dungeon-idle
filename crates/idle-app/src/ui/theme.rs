@@ -284,10 +284,12 @@ pub const CHECK_BOX: f32 = 22.0;
 pub const CHECK_MARK_INSET: f32 = 5.0;
 /// A selectable list row's leading portrait.
 pub const LIST_PORTRAIT: f32 = 20.0;
-/// The Guild Hall's roster row (issue #19, `[PRES-120]`): a check box, a race portrait with the class
-/// crest as a badge in its corner, and two lines, the name and "Level N <Rarity> <Race> <Spec> <Class>".
-pub const ROSTER_ROW: f32 = 40.0;
-pub const ROSTER_PORTRAIT: f32 = 34.0;
+/// The Guild Hall's roster row (issue #21, `[PRES-120]`): three pictures of one size, each in the
+/// action button's slot frame (the face, the class crest, the spec icon), and the name.
+pub const ROSTER_ROW: f32 = 48.0;
+pub const ROSTER_ICON: f32 = 40.0;
+/// The gold dot on a roster row's spec icon while a talent waits to be picked (issue #21, D5 (b)).
+pub const TALENT_DOT: f32 = 10.0;
 /// The class crest in a portrait's corner.
 pub const CREST_BADGE: f32 = 14.0;
 /// The roster's share of the Guild Hall's width, and the Dungeons window's (percent).

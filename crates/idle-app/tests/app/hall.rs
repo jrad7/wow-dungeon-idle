@@ -16,14 +16,15 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::hall::stage::PartyModels;
 use idle_app::hall::{
-    DungeonText, DungeonTick, HallButton, HallPicks, PartyStage, PartyTick, SelectedHero, SlotPlate,
+    DungeonText, DungeonTick, HallButton, HallPicks, PartyEdge, PartyStage, SelectedHero,
+    SlotPlate, TalentDot,
 };
 use idle_app::hub::{GuildNameField, HubButton, HubTab};
 use idle_app::render::ActiveRenderer;
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::ui::{
-    CancelBox, CancelLabel, Disabled, Divider, ModalAnswer, TextValue, Tooltip, UiButton,
-    WindowTitle,
+    CancelBox, CancelLabel, Disabled, Divider, GoldEdge, ModalAnswer, Portrait, PortraitSource,
+    SlotFrame, SlotPicture, TextValue, Tooltip, UiButton, WindowTitle,
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
@@ -458,23 +459,24 @@ fn dismiss_and_rename_ask_first() {
     );
 }
 
-/// The heroes whose roster check box is ticked: the mirror of the party.
-fn party_ticks(app: &mut App) -> Vec<idle_sim::state::HeroId> {
+/// The heroes whose roster row shows its gold edge: the mirror of the party.
+fn party_edges(app: &mut App) -> Vec<idle_sim::state::HeroId> {
     let world = app.world_mut();
-    let mut query = world.query::<(&PartyTick, &UiButton)>();
+    let mut query = world.query::<(&PartyEdge, &GoldEdge, &Visibility)>();
     let mut ids: Vec<_> = query
         .iter(world)
-        .filter(|(_, b)| b.selected)
-        .map(|(t, _)| t.0)
+        .filter(|(_, edge, seen)| edge.0 && **seen != Visibility::Hidden)
+        .map(|(e, _, _)| e.0)
         .collect();
     ids.sort();
     ids
 }
 
-// [PRES-120] [PRES-050] spec 10 §3.7 (issue #20, D1 (a)): a pick shows the same frame and respawns
-// nothing. A press on a roster row (not on its check box, a mirror that is not pressed) takes the hero
-// off their slot plate and puts them back, selects them, and ticks or unticks the mirror; the hall's
-// root, its stage and every row keep their entities. A press on a filled plate takes its hero out.
+// [PRES-120] [PRES-050] spec 10 §3.7 (issue #20, D1 (a); issue #21, D1): a pick shows the same frame
+// and respawns nothing. A press on a roster row takes the hero off their slot plate and puts them
+// back, selects them, and hides or shows the row's gold edge (a mirror that is not pressed); the
+// hall's root, its stage and every row keep their entities. A press on a filled plate takes its hero
+// out.
 #[test]
 fn a_pick_shows_at_once_and_respawns_nothing() {
     let mut app = hall(after_a_clear());
@@ -484,13 +486,13 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
     assert_eq!(plate_name(&mut app, 0), created.name);
     assert_eq!(plate_name(&mut app, 1), recruit.name);
     assert_eq!(plate_name(&mut app, 2), "Random");
-    assert_eq!(party_ticks(&mut app), [created.id, recruit.id]);
+    assert_eq!(party_edges(&mut app), [created.id, recruit.id]);
     let before = roots(&mut app);
     {
-        // The check box is a mirror: no pointer, no focus, no meaning of its own.
+        // The gold edge is a mirror: no pointer, no focus, no meaning of its own.
         let world = app.world_mut();
-        let mut ticks = world.query_filtered::<(&Pickable, Has<HallButton>), With<PartyTick>>();
-        for (pick, meaning) in ticks.iter(world) {
+        let mut edges = world.query_filtered::<(&Pickable, Has<HallButton>), With<PartyEdge>>();
+        for (pick, meaning) in edges.iter(world) {
             assert!(!pick.should_block_lower && !pick.is_hoverable);
             assert!(!meaning);
         }
@@ -515,7 +517,7 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
         app.world().resource::<HallPicks>().0.party,
         vec![created.id]
     );
-    assert_eq!(party_ticks(&mut app), [created.id], "the mirror follows");
+    assert_eq!(party_edges(&mut app), [created.id], "the mirror follows");
     assert_eq!(
         app.world().resource::<SelectedHero>().0,
         Some(recruit.id),
@@ -525,7 +527,7 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
 
     click(&mut app, tick);
     assert_eq!(plate_name(&mut app, 1), recruit.name, "back in");
-    assert_eq!(party_ticks(&mut app), [created.id, recruit.id]);
+    assert_eq!(party_edges(&mut app), [created.id, recruit.id]);
     assert_eq!(app.world().resource::<SelectedHero>().0, Some(recruit.id));
     assert_eq!(roots(&mut app), before, "nothing respawned");
 
@@ -755,4 +757,145 @@ fn the_party_stands_on_the_stage() {
     });
     assert_eq!(standing(&app), 0, "the main menu has none");
     assert_eq!(stage_calls(&log, since).1, 2);
+}
+
+/// `root` and everything under it, depth first.
+fn under(world: &World, root: Entity) -> Vec<Entity> {
+    let mut found = vec![root];
+    let mut at = 0;
+    while at < found.len() {
+        if let Some(children) = world.get::<Children>(found[at]) {
+            found.extend(children.iter());
+        }
+        at += 1;
+    }
+    found
+}
+
+// [PRES-050] [PRES-061] spec 10 §3.7 (issue #21, D4 (a)): a roster row shows three pictures of one size,
+// each in the slot frame (the race portrait, the class crest, the spec's icon), and the hero's name as
+// its only text; "Level N <Rarity> <Race> <Spec> <Class>" is in its tooltip.
+#[test]
+fn a_roster_row_is_three_pictures_and_a_name() {
+    let mut app = hall(founded());
+    let hero = snapshot(&app).roster[0].clone();
+    let row = enabled(&mut app, &HallButton::Hero(hero.id));
+    let db = idle_content::load_dir(content()).expect("the base pack");
+    let world = app.world_mut();
+    let all = under(world, row);
+    let pictures: Vec<PortraitSource> = all
+        .iter()
+        .filter(|e| world.get::<SlotFrame>(**e).is_some())
+        .map(|frame| {
+            let picture = under(world, *frame)
+                .into_iter()
+                .find(|e| world.get::<SlotPicture>(*e).is_some())
+                .expect("a picture in the frame");
+            world
+                .get::<Portrait>(picture)
+                .expect("a portrait")
+                .source
+                .clone()
+        })
+        .collect();
+    assert_eq!(pictures.len(), 3, "{pictures:?}");
+    assert!(
+        matches!(&pictures[0], PortraitSource::Art(path) if path.contains("Orc")),
+        "the race portrait first: {pictures:?}"
+    );
+    assert_eq!(
+        pictures[1],
+        PortraitSource::Class {
+            class: "class:warrior".to_owned(),
+            race: "race:orc".to_owned(),
+        }
+    );
+    assert_eq!(
+        pictures[2],
+        PortraitSource::Icon(idle_render::IconRef("INV_Shield_06".to_owned())),
+        "the spec's icon"
+    );
+    let sizes: Vec<f32> = all
+        .iter()
+        .filter(|e| world.get::<SlotFrame>(**e).is_some())
+        .map(|e| world.get::<ComputedNode>(*e).expect("laid out").size().x)
+        .collect();
+    assert!(
+        sizes.iter().all(|s| (s - sizes[0]).abs() < 0.5 && *s > 0.0),
+        "one size: {sizes:?}"
+    );
+    let words: Vec<String> = all
+        .iter()
+        .filter_map(|e| world.get::<Text>(*e))
+        .map(|t| t.0.clone())
+        .collect();
+    assert_eq!(
+        words,
+        std::slice::from_ref(&hero.name),
+        "the name is the only text"
+    );
+    let tip = world.get::<Tooltip>(row).expect("a tooltip");
+    let line = idle_app::hall::hero_line(&db, &hero);
+    assert!(
+        tip.0.iter().any(|l| l.text == line),
+        "the hero's line on hover: {:?}",
+        tip.0
+    );
+}
+
+// [PRES-050] spec 10 §3.7 (issue #21, D5 (b)): a hero with a talent to pick shows a gold dot on their
+// spec icon and says so on hover; once it is picked, the dot and the line are gone.
+#[test]
+fn a_waiting_talent_shows_a_dot() {
+    let dots = |app: &mut App| {
+        let world = app.world_mut();
+        world.query::<&TalentDot>().iter(world).count()
+    };
+    let waits = |app: &mut App, row: Entity| {
+        app.world()
+            .get::<Tooltip>(row)
+            .expect("a tooltip")
+            .0
+            .iter()
+            .any(|l| l.text == "A talent to pick")
+    };
+    let game = founded();
+    assert_eq!(game.snapshot().roster[0].pending_talent_tiers, [10]);
+    let mut app = hall(game);
+    let id = snapshot(&app).roster[0].id;
+    let row = enabled(&mut app, &HallButton::Hero(id));
+    assert_eq!(dots(&mut app), 1);
+    assert!(waits(&mut app, row));
+    {
+        // The dot sits on the spec icon, the row's third picture.
+        let world = app.world_mut();
+        let dot = world
+            .query_filtered::<Entity, With<TalentDot>>()
+            .single(world)
+            .expect("one dot");
+        let holder = world.get::<ChildOf>(dot).expect("a parent").parent();
+        let frames: Vec<Entity> = under(world, row)
+            .into_iter()
+            .filter(|e| world.get::<SlotFrame>(*e).is_some())
+            .collect();
+        assert_eq!(holder, frames[2]);
+    }
+
+    // The first of the spec's options at tier 10, picked before the hall opens.
+    let db = idle_content::load_dir(content()).expect("the base pack");
+    let first = idle_app::sheet::model::options(&db, "spec:warrior.protection", 10)[0]
+        .id
+        .as_str()
+        .to_owned();
+    let mut game = founded();
+    game.apply(Command::PickTalent {
+        hero: id,
+        talent: idle_content::id::TalentId::new(&first).expect("an id"),
+    })
+    .expect("the talent");
+    assert!(game.snapshot().roster[0].pending_talent_tiers.is_empty());
+    let mut app = hall(game);
+    let row = enabled(&mut app, &HallButton::Hero(id));
+    assert_eq!(dots(&mut app), 0);
+    assert!(!waits(&mut app, row));
 }

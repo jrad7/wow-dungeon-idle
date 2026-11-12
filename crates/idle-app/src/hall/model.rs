@@ -8,6 +8,7 @@ use idle_content::ContentDb;
 use idle_content::common::Rarity;
 use idle_content::id::{DungeonId, ModifierId, kind};
 use idle_content::run::ModifierEnemies;
+use idle_render::IconRef;
 use idle_sim::Command;
 use idle_sim::snapshot::{
     ClearView, DungeonLock, DungeonStatusView, HeroView, ModifierStatusView, Snapshot,
@@ -114,6 +115,15 @@ pub fn race_portrait(db: &ContentDb, hero: &HeroView) -> Option<String> {
         .get(usize::from(hero.appearance.gender))
         .or_else(|| portraits.first())
         .cloned()
+}
+
+/// A hero's spec icon, as content names it (`SpecDef.icon`); `None` where content gives none.
+pub fn spec_icon(db: &ContentDb, hero: &HeroView) -> Option<IconRef> {
+    let spec = db
+        .table::<kind::Spec>()
+        .key_str(&hero.spec)
+        .map(|key| db.get(key))?;
+    spec.icon.clone().map(IconRef)
 }
 
 /// "Protection Warrior": what a hero does, for a slot plate.

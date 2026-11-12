@@ -33,13 +33,15 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    Disabled, ModalSpec, Portrait, PortraitSource, SeeThrough, TipLine, TipTone, Tooltip, UiButton,
-    UiEvent, UiFonts, big_button, button, cancel_box, check_box, divider, empty_portrait,
-    icon_button, modal, portrait, scroll_body, selectable_row_frame, theme, window,
+    Disabled, GoldEdge, ModalSpec, Portrait, PortraitSource, SeeThrough, TipLine, TipTone, Tooltip,
+    UiButton, UiEvent, UiFonts, big_button, button, cancel_box, check_box, divider, empty_portrait,
+    gold_edge, icon_button, modal, portrait, scroll_body, selectable_row_frame, slot_frame, theme,
+    window,
 };
 use model::{
     Difficulty, PARTY_SLOTS, Picks, Plate, Tone, clear_line, difficulty, dungeon_art, level_range,
-    lock_line, modifier_tip, party_level, plate, race_portrait, start_problem, trait_lines,
+    lock_line, modifier_tip, party_level, plate, race_portrait, spec_icon, start_problem,
+    trait_lines,
 };
 
 /// What a button in the hall does.
@@ -106,9 +108,14 @@ pub struct DungeonBanner;
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
 pub struct DungeonTick(pub String);
 
-/// A roster row's check box: it mirrors party membership and is not pressed itself (the row is).
+/// A roster row's gold edge: shown while the hero is in the party (issue #21, D1). It is not pressed
+/// itself (the row is).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-pub struct PartyTick(pub HeroId);
+pub struct PartyEdge(pub HeroId);
+
+/// The gold dot on a roster row's spec icon: a talent waits to be picked (issue #21, D5 (b)).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TalentDot;
 
 /// Why Start cannot be pressed, under it.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -408,16 +415,8 @@ fn sync_picks(
     )>,
     mut seen: Query<&mut Visibility, (With<StartProblem>, Without<Portrait>)>,
     lines: Query<Entity, Or<(With<DungeonText>, With<StartProblem>)>>,
-    mut ticks: Query<
-        (
-            Entity,
-            Option<&DungeonTick>,
-            Option<&PartyTick>,
-            &mut UiButton,
-            Has<Disabled>,
-        ),
-        Without<HallButton>,
-    >,
+    mut ticks: Query<(&DungeonTick, &mut UiButton), Without<HallButton>>,
+    mut edges: Query<(&PartyEdge, &mut GoldEdge)>,
     banners: Query<Entity, With<DungeonBanner>>,
 ) {
     if state.synced && !picks.is_changed() && !selected.is_changed() {
@@ -439,7 +438,6 @@ fn sync_picks(
         selected.0 = chosen;
     }
     let chosen_hero = chosen.and_then(|id| snapshot.roster.iter().find(|h| h.id == id));
-    let full = picks.party.len() >= PARTY_SLOTS;
     let problem = start_problem(snapshot, picks);
 
     for (entity, mut meaning, mut button, disabled, for_selected) in &mut buttons {
@@ -520,20 +518,16 @@ fn sync_picks(
         }
     }
 
-    // The mirrors: a roster row's check box shows party membership, greyed while the party is full
-    // and the hero out of it; a dungeon row's radio check shows the pick.
-    for (entity, dungeon, hero, mut button, disabled) in &mut ticks {
-        if let Some(tick) = dungeon {
-            select(
-                &mut button,
-                picks.dungeon.as_deref() == Some(tick.0.as_str()),
-            );
-        }
-        if let Some(tick) = hero {
-            let member = picks.in_party(tick.0);
-            select(&mut button, member);
-            able(&mut commands, entity, disabled, member || !full);
-        }
+    // The mirrors: a roster row's gold edge shows party membership; a dungeon row's radio check
+    // shows the pick.
+    for (tick, mut button) in &mut ticks {
+        select(
+            &mut button,
+            picks.dungeon.as_deref() == Some(tick.0.as_str()),
+        );
+    }
+    for (edge, mut gold) in &mut edges {
+        gold.set_if_neq(GoldEdge(picks.in_party(edge.0)));
     }
 
     // The Dungeons window: the banner of the one picked, and each range coloured against the party's
@@ -713,9 +707,10 @@ fn crested_portrait(
     (shown, badge)
 }
 
-/// A roster row: the party check box (a mirror: the row is pressed), the race portrait with its
-/// crest, the name in its rarity's colour over the hero's line, and a talent badge; its traits on
-/// hover.
+/// A roster row (issue #21): the face, the class crest and the spec icon, one size, each in the
+/// action button's slot frame, then the name in its rarity's colour, the only text. A gold dot sits on
+/// the spec icon while a talent waits; the hero's line, traits and the waiting talent show on hover. A
+/// gold edge, hidden here, marks a hero in the party ([`sync_picks`] shows it).
 fn roster_row(
     commands: &mut Commands,
     list: Entity,
@@ -725,10 +720,9 @@ fn roster_row(
     built: &mut Built,
 ) {
     let colour = theme::rarity_colour(hero.rarity);
-    let line = hero_line(db, hero);
     let mut tip = vec![
         TipLine::new(hero.name.clone(), TipTone::Title(colour)),
-        TipLine::new(line.clone(), TipTone::Body),
+        TipLine::new(hero_line(db, hero), TipTone::Body),
     ];
     let traits = trait_lines(db, hero);
     if !traits.is_empty() {
@@ -749,40 +743,65 @@ fn roster_row(
         ))
         .id();
     built.push((meaning, row));
-    let tick = commands
-        .spawn((
-            ChildOf(row),
-            check_box(false),
-            PartyTick(hero.id),
-            Pickable::IGNORE,
-        ))
-        .id();
-    commands
-        .entity(tick)
-        .remove::<bevy::input_focus::tab_navigation::TabIndex>();
+    commands.spawn((ChildOf(row), gold_edge(), PartyEdge(hero.id)));
     let crest = PortraitSource::Class {
         class: hero.class.clone(),
         race: hero.race.clone(),
     };
-    match race_portrait(db, hero) {
-        Some(path) => {
-            crested_portrait(
-                commands,
-                row,
-                PortraitSource::Art(path),
-                Some(crest),
-                theme::ROSTER_PORTRAIT,
-            );
-        }
+    let face = race_portrait(db, hero).map_or_else(|| crest.clone(), PortraitSource::Art);
+    commands.spawn((ChildOf(row), slot_frame(face, theme::ROSTER_ICON)));
+    commands.spawn((ChildOf(row), slot_frame(crest, theme::ROSTER_ICON)));
+    let spec = match spec_icon(db, hero) {
+        Some(icon) => commands
+            .spawn((
+                ChildOf(row),
+                slot_frame(PortraitSource::Icon(icon), theme::ROSTER_ICON),
+            ))
+            .id(),
         None => {
-            crested_portrait(commands, row, crest, None, theme::ROSTER_PORTRAIT);
+            // An empty slot: the frame with nothing asked for in it.
+            let at = commands
+                .spawn((
+                    ChildOf(row),
+                    Node {
+                        width: px(theme::ROSTER_ICON),
+                        height: px(theme::ROSTER_ICON),
+                        flex_shrink: 0.0,
+                        ..default()
+                    },
+                    Pickable::IGNORE,
+                ))
+                .id();
+            commands.spawn((
+                ChildOf(at),
+                empty_portrait(theme::ROSTER_ICON),
+                Pickable::IGNORE,
+            ));
+            at
         }
+    };
+    if pending {
+        commands.spawn((
+            ChildOf(spec),
+            TalentDot,
+            Node {
+                position_type: PositionType::Absolute,
+                right: px(0),
+                top: px(0),
+                width: px(theme::TALENT_DOT),
+                height: px(theme::TALENT_DOT),
+                border_radius: BorderRadius::MAX,
+                ..default()
+            },
+            BackgroundColor(theme::PARTY_GOLD),
+            ZIndex(2),
+            Pickable::IGNORE,
+        ));
     }
     let words = commands
         .spawn((
             ChildOf(row),
             Node {
-                flex_direction: FlexDirection::Column,
                 flex_grow: 1.0,
                 min_width: px(0),
                 overflow: Overflow::clip(),
@@ -794,21 +813,9 @@ fn roster_row(
     commands.spawn((
         ChildOf(words),
         theme::text(fonts, hero.name.clone(), theme::FONT_BODY, colour),
+        TextLayout::new_with_no_wrap(),
         Pickable::IGNORE,
     ));
-    commands.spawn((
-        ChildOf(words),
-        small(fonts, line, theme::TEXT_DIM),
-        Pickable::IGNORE,
-    ));
-    if pending {
-        commands.spawn((
-            ChildOf(row),
-            Node::default(),
-            Pickable::IGNORE,
-            children![small(fonts, "Talent", theme::TEXT_TITLE)],
-        ));
-    }
 }
 
 /// A party slot plate: a portrait over a name and what the hero does. [`sync_picks`] fills it.
