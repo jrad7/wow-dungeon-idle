@@ -59,7 +59,9 @@ pub(crate) fn poll_renderer(
 }
 
 /// `Run::Loading` starts: ask for the dungeon's interior. A dungeon content does not know cannot
-/// come from the sim, but it would mean no interior, and that degrades (`[PRES-013]`).
+/// come from the sim, but it would mean no interior, and that degrades (`[PRES-013]`). The camera is
+/// already at the walk's start (`scene::aim_at_start`, chained before this), as the engine loads around
+/// the camera (issue #22).
 pub(crate) fn load_interior(
     session: Res<Session>,
     content: Res<Content>,

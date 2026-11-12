@@ -284,7 +284,8 @@ fn the_column_is_the_partys_view() {
     assert!(worn > 0, "somebody in a party is wearing something");
 }
 
-// [PRES-024] [PRES-030] [PRES-031] [PRES-032] A whole run, in order: the interior, the party standing in
+// [PRES-024] [PRES-030] [PRES-031] [PRES-032] A whole run, in order: the camera on the walk's start
+// (issue #22), the interior, the party standing in
 // it with the whole path behind them, the zone, Run, Stand at the first fight, and at the end the models
 // before the interior. Then a boss's banner by name, and the leader on the path's last point.
 #[test]
@@ -330,10 +331,16 @@ fn a_whole_run_makes_its_calls_in_order() {
             .position(|line| line.starts_with(wanted))
             .unwrap_or_else(|| panic!("no {wanted}"))
     };
-    assert_eq!(outline[0], "load 389", "the interior first");
-    assert_eq!(at("camera whole path"), 1, "then the walls");
+    // Issue #22: the camera is aimed at the walk's start before the interior is asked for, as the
+    // engine loads around the camera.
     assert_eq!(
-        outline[2..12]
+        outline[0], "camera whole path",
+        "the camera at the walk first"
+    );
+    assert_eq!(outline[1], "load 389", "then the interior");
+    assert_eq!(outline[2], "camera whole path", "then the walls");
+    assert_eq!(
+        outline[3..13]
             .iter()
             .filter(|l| l.starts_with("spawn"))
             .count(),
@@ -343,11 +350,11 @@ fn a_whole_run_makes_its_calls_in_order() {
     let stand = format!("anim {}", AnimationId::STAND.0);
     let run = format!("anim {}", AnimationId::RUN.0);
     assert_eq!(
-        outline[2..12].iter().filter(|line| **line == stand).count(),
+        outline[3..13].iter().filter(|line| **line == stand).count(),
         5,
         "standing"
     );
-    assert_eq!(outline[12], "zone entry");
+    assert_eq!(outline[13], "zone entry");
     assert!(at(&run) > at("zone entry"), "they run once the walk starts");
     assert_eq!(
         count(&log, |call| matches!(call, RenderCall::LoadInterior(_))),

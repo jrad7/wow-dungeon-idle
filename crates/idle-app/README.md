@@ -34,7 +34,7 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `summary` | `Run::Summary`: what the run did, from `RunTally`, the run-end choice panels, Continue |
 | `repeat` | "Repeat the last run" online (ADR-0048 D7, `[PRES-112]`): the summary's 5 s `Countdown` (pure, tested per stop), its line and switch, and the hub's `StartRun` of `Snapshot.repeat.run` |
 | `render` | The renderer resource, the one reader of its events (`Rendered`, `AssetFailures`), and the run's interior (`[PRES-003]`) |
-| `scene` | The run's 3D and what goes with it: the loader, the paths, the boss banner. Scoped to `AppState::Run` |
+| `scene` | The run's 3D and what goes with it: the loader, the paths, the boss banner. Scoped to `AppState::Run`. `Run::Loading` aims the camera at the walk's start before the interior is asked for, as the engine loads around the camera (issue #22) |
 | `scene::walk` | The walk scene, events in and port calls out, with no Bevy (spec 10 §3.5) |
 | `scene::combat` | The fight, events in and port calls out, with no Bevy (spec 10 §3.6): rows, swirl, clips |
 | `tables::anim` | An ability's `anim` and the unit's hands to an `AnimationId`, and a spec to its row (§4) |

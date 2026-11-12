@@ -179,6 +179,22 @@ pub struct WalkScene {
     suspended: bool,
 }
 
+/// Yards along the path of `bp` basis points through `segment` of `spans`, if there is that segment.
+fn along(spans: &[(f32, f32)], segment: u16, bp: u16) -> Option<f32> {
+    let (from, to) = *spans.get(usize::from(segment))?;
+    Some(from + (to - from) * f32::from(bp).min(FULL_BP) / FULL_BP)
+}
+
+/// Where a walk starting at `start` (segment, basis points) stands: yards along `path`, and the same
+/// place as basis points of the whole path, which is what the walk's first `camera_follow_path` takes.
+/// One function for [`WalkScene::start`] and `Run::Loading`'s camera (`scene::aim_at_start`), so a
+/// resumed save loads around the spot its walk then starts from (issue #22).
+pub fn start_at(path: &WalkPath, spans: &[(f32, f32)], start: (u16, u16)) -> (f32, u32) {
+    let at = along(spans, start.0, start.1).unwrap_or(0.0);
+    let bp = (at / path.length().max(f32::MIN_POSITIVE) * FULL_BP).round() as u32;
+    (at, bp)
+}
+
 impl WalkScene {
     /// The party's models, standing in their column, and the camera behind them. `start` is the segment
     /// and basis points to stand at: `(0, 0)` for a new run, and wherever the run's view says for a save
@@ -208,9 +224,8 @@ impl WalkScene {
             running: false,
             suspended: false,
         };
-        let at = scene.along_segment(start.0, start.1).unwrap_or(0.0);
+        let (at, bp) = start_at(&scene.path, &scene.spans, start);
         (scene.from, scene.to, scene.shown) = (at, at, at);
-        let bp = (at / scene.path.length().max(f32::MIN_POSITIVE) * FULL_BP).round() as u32;
         renderer.camera_follow_path(scene.path.points(), bp, CHASE);
 
         let n = party.len();
@@ -279,8 +294,7 @@ impl WalkScene {
 
     /// Yards along the path of `bp` basis points through `segment`, if the run has that segment.
     fn along_segment(&self, segment: u16, bp: u16) -> Option<f32> {
-        let (from, to) = *self.spans.get(usize::from(segment))?;
-        Some(from + (to - from) * f32::from(bp).min(FULL_BP) / FULL_BP)
+        along(&self.spans, segment, bp)
     }
 
     /// What this scene does with an event dispatch let out. The dispatch's own match is the exhaustive
@@ -524,6 +538,29 @@ mod tests {
         let spans = segment_spans(&path, &[], segments);
         let scene = WalkScene::start(path, spans, &party(), at, renderer.as_mut());
         (scene, renderer, log)
+    }
+
+    // [PRES-003] issue #22: `Run::Loading`'s camera and the walk's first frame start from one place:
+    // the path's start for a new run, and the saved spot for a run resumed mid-path.
+    #[test]
+    fn the_start_is_shared_with_loading() {
+        let path = bent();
+        let spans = segment_spans(&path, &[], 2);
+        assert_eq!(start_at(&path, &spans, (0, 0)), (0.0, 0));
+        // Halfway through the second of two segments: three quarters of the 200 yards.
+        let (at, bp) = start_at(&path, &spans, (1, 5_000));
+        assert!((at - 150.0).abs() < 1e-3, "{at}");
+        assert_eq!(bp, 7_500);
+        let (_, _, log) = start(bent(), 2, (1, 5_000));
+        let first = log
+            .calls()
+            .into_iter()
+            .find_map(|call| match call {
+                RenderCall::CameraFollowPath { progress_bp, .. } => Some(progress_bp),
+                _ => None,
+            })
+            .expect("the walk's camera");
+        assert_eq!(first, bp);
     }
 
     /// The last pose set for each model, or the one it spawned with.

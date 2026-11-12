@@ -130,6 +130,63 @@ pub fn character_visual(look: &CharacterLook) -> CharacterVisual {
     }
 }
 
+/// The walk a run will start: its path, the path's span for each segment, and the `(segment, bp)` to
+/// stand at, as the sim's own `WalkProgress` works it out (`(0, 0)` for a new run, the saved spot for a
+/// resumed one). Shared by [`aim_at_start`] and [`start_walk`], so the two cannot drift apart.
+fn planned_walk(
+    run: &idle_sim::snapshot::RunView,
+    content: &ContentDb,
+    paths: &DungeonPaths,
+) -> (WalkPath, Vec<(f32, f32)>, (u16, u16)) {
+    let dungeon = DungeonId::new(&run.dungeon)
+        .ok()
+        .and_then(|id| content.by_id(&id));
+    let lengths: Vec<u32> = dungeon.map_or_else(Vec::new, |dungeon| {
+        dungeon.segments.iter().map(|s| s.length_ticks).collect()
+    });
+    let file = paths.0.get(&run.dungeon);
+    let path = WalkPath::new(file.map_or_else(Vec::new, |file| file.waypoints.clone()));
+    let spans = segment_spans(
+        &path,
+        file.map_or(&[], |file| file.segments.as_slice()),
+        lengths.len(),
+    );
+    let length = lengths
+        .get(usize::from(run.segment_index))
+        .copied()
+        .unwrap_or(1)
+        .max(1);
+    let bp = u64::from(run.progress_ticks) * 10_000 / u64::from(length);
+    let start = (run.segment_index, u16::try_from(bp).unwrap_or(10_000));
+    (path, spans, start)
+}
+
+/// `Run::Loading` starts: point the camera where the walk will start, before
+/// [`crate::render::load_interior`] asks for the interior. The engine streams the world, and judges a
+/// load complete, around the camera; the Guild Hall leaves it at a dungeon's portal on another map, so a
+/// tiled interior such as Deadmines' never came ready and the run never started (issue #22,
+/// `[PRES-003]`). The same call and offset the walk's first frame makes (`WalkScene::start`). With no
+/// run or no path, nothing: the stub floor stays as it is (`[PRES-013]`).
+pub(crate) fn aim_at_start(
+    session: Res<Session>,
+    content: Res<Content>,
+    paths: Res<DungeonPaths>,
+    mut renderer: ResMut<ActiveRenderer>,
+) {
+    let snapshot = session.snapshot();
+    let Some(run) = snapshot.run.as_ref() else {
+        return;
+    };
+    let (path, spans, start) = planned_walk(run, &content.0, &paths);
+    if path.points().is_empty() {
+        return;
+    }
+    let (_, bp) = walk::start_at(&path, &spans, start);
+    renderer
+        .0
+        .camera_follow_path(path.points(), bp, walk::CHASE);
+}
+
 /// The interior has come or failed: the party stands in it. Here, not at `RunStarted`, so that a model's
 /// failure cannot be taken for the interior's, and on leaving `Run::Loading` rather than entering
 /// `Run::Walk`, as a fight or a choice comes back to the walk and a save may load into either.
@@ -143,30 +200,11 @@ pub(crate) fn start_walk(
     mut fight: ResMut<CurrentFight>,
 ) {
     let snapshot = session.snapshot();
-    let Some(run) = snapshot.run else {
+    let Some(run) = snapshot.run.as_ref() else {
         return;
     };
-    let dungeon = DungeonId::new(&run.dungeon)
-        .ok()
-        .and_then(|id| content.0.by_id(&id));
-    let lengths: Vec<u32> = dungeon.map_or_else(Vec::new, |dungeon| {
-        dungeon.segments.iter().map(|s| s.length_ticks).collect()
-    });
+    let (path, spans, start) = planned_walk(run, &content.0, &paths);
     let file = paths.0.get(&run.dungeon);
-    let path = WalkPath::new(file.map_or_else(Vec::new, |file| file.waypoints.clone()));
-    let spans = segment_spans(
-        &path,
-        file.map_or(&[], |file| file.segments.as_slice()),
-        lengths.len(),
-    );
-    // As the sim's own `WalkProgress` works it out.
-    let length = lengths
-        .get(usize::from(run.segment_index))
-        .copied()
-        .unwrap_or(1)
-        .max(1);
-    let bp = u64::from(run.progress_ticks) * 10_000 / u64::from(length);
-    let start = (run.segment_index, u16::try_from(bp).unwrap_or(10_000));
     let renderer = renderer.0.as_mut();
     let mut walk = WalkScene::start(path, spans, &run.party, start, renderer);
     let arenas = file.map_or_else(Vec::new, |file| file.arena_overrides.clone());

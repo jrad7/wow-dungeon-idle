@@ -363,7 +363,10 @@ impl Plugin for GamePlugin {
             )
             .add_systems(
                 OnEnter(RunState::Loading),
-                (render::load_interior, scene::spawn_loader),
+                (
+                    (scene::aim_at_start, render::load_interior).chain(),
+                    scene::spawn_loader,
+                ),
             )
             .add_systems(OnExit(RunState::Loading), scene::start_walk)
             .add_systems(

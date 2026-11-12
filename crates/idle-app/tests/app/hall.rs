@@ -1316,3 +1316,62 @@ fn a_failed_hall_view_leaves_the_models_alone() {
     );
     assert!(interior_calls(&log, since).is_empty());
 }
+
+/// Wailing Caverns' own interior, which a run loads.
+const WC_MAP: u32 = 43;
+
+// [PRES-003] [PRES-122] issue #22: a run from the hall aims the camera at its walk before asking for
+// its interior. The engine streams, and judges a load complete, around the camera, and the hall left it
+// at the picked dungeon's portal view on another map (Kalimdor here), so Deadmines' tiled map never
+// came ready. WC stands in for Deadmines: it is the pick open to this guild, and Deadmines needs a WC
+// clear first; what is checked is the order of the calls, which is the same for every dungeon.
+#[test]
+fn a_run_from_the_hall_aims_at_its_walk_first() {
+    let renderer = RecordingRenderer::new();
+    let log = renderer.log();
+    let mut app = hall_drawn_by(after_a_clear(), Some(renderer));
+    assert_eq!(
+        app.world().resource::<HallPicks>().0.dungeon.as_deref(),
+        Some(WC)
+    );
+    let wc_view = hall_view_camera(WC);
+    assert_eq!(cameras_set(&log, 0).last(), Some(&wc_view));
+    join_all(&mut app);
+    let first = app
+        .world()
+        .resource::<idle_app::scene::DungeonPaths>()
+        .0
+        .get(WC)
+        .expect("WC's path")
+        .waypoints[0]
+        .pos;
+
+    let since = log.len();
+    let start = enabled(&mut app, &HallButton::Start);
+    click(&mut app, start);
+    until(&mut app, "the run", |app| state(app) == AppState::Run);
+    settle(&mut app);
+    assert!(app.world().resource::<CommandFailures>().0.is_empty());
+    let calls = log.calls_since(since);
+    let aimed = calls
+        .iter()
+        .position(|c| {
+            matches!(c, RenderCall::CameraFollowPath { path, progress_bp: 0, .. }
+                if path.first().map(|p| p.pos) == Some(first))
+        })
+        .expect("the camera aimed at the walk's first waypoint");
+    let load = calls
+        .iter()
+        .position(|c| matches!(c, RenderCall::LoadInterior(i) if i.map_id == WC_MAP))
+        .expect("the run's interior asked for");
+    assert!(
+        aimed < load,
+        "the camera is on the walk before the interior is asked for"
+    );
+    assert!(
+        !calls[aimed..]
+            .iter()
+            .any(|c| matches!(c, RenderCall::SetCamera { pose, .. } if *pose == wc_view)),
+        "the hall's view is not set again after the aim"
+    );
+}
