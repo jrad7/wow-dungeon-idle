@@ -510,6 +510,21 @@ class PageTest(HttpEnv):
         self.assertNotIn("insertAdjacentHTML", js)
         self.assertNotIn("document.write", js)
 
+    # issue-16 (rev 2): the Overview re-inserts the current-run log on every refresh,
+    # which resets its scrollTop; the pane must re-pin itself afterwards.
+    def test_overview_run_log_repins_after_render(self) -> None:
+        js = (dashboard.STATIC_DIR / "app.js").read_text()
+        pane = js[js.index("class LogPane {"):]
+        pane = pane[:pane.index("\n}\n")]
+        self.assertIn("pin() {", pane)
+        self.assertIn("this.stick = true", pane)
+        self.assertIn("if (this.stick)", pane)
+        self.assertNotIn("const stick = this.atBottom()", pane)
+        render = js[js.index("  render(ov) {"):]
+        render = render[:render.index("\n  },\n")]
+        reinsert = render.index("this.runLog.node,")
+        self.assertGreater(render.find("this.runLog.pin();", reinsert), reinsert)
+
 
 if __name__ == "__main__":
     unittest.main()

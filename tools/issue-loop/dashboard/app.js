@@ -211,15 +211,25 @@ class LogPane {
     this.node = el("div", { class: `log ${cls}`, role: "log" });
     this.max = MAX_LOG_LINES;
     this.filter = "";
+    // The user's intent, kept as state: a pane taken out of the page and put back
+    // (Overview re-renders its card) loses its scrollTop, so it cannot be read off the DOM.
+    this.stick = true;
+    this.top = 0;
+    this.node.addEventListener("scroll", () => {
+      if (!this.node.isConnected) return;
+      this.stick = this.atBottom();
+      this.top = this.node.scrollTop;
+    });
   }
   atBottom() {
     const n = this.node;
     return n.scrollHeight - n.scrollTop - n.clientHeight < 24;
   }
-  clear() { this.node.replaceChildren(); }
+  clear() { this.node.replaceChildren(); this.stick = true; this.top = 0; }
+  // Restore the scroll position after the pane was re-inserted into the page.
+  pin() { this.node.scrollTop = this.stick ? this.node.scrollHeight : this.top; }
   add(lines) {
     if (!lines.length) return;
-    const stick = this.atBottom();
     const frag = document.createDocumentFragment();
     for (const line of lines) {
       const text = typeof line === "string" ? line : line.text;
@@ -230,7 +240,7 @@ class LogPane {
     }
     this.node.append(frag);
     while (this.node.childElementCount > this.max) this.node.firstElementChild.remove();
-    if (stick) this.node.scrollTop = this.node.scrollHeight;
+    if (this.stick) this.node.scrollTop = this.node.scrollHeight;
   }
   setFilter(f) {
     this.filter = f.toLowerCase();
@@ -415,6 +425,7 @@ const Overview = {
             confirm: ["Stop this Claude run?", `Ends the run for #${run.issue} and its process tree. The poller then posts its usual failed-run comment on the issue and moves on.`],
             ok: (r) => `Stopping run pid ${r.pid} (${r.processes} processes)` })),
       );
+      this.runLog.pin();
       if (name !== this.runName) this.followRun(name);
     }
 
@@ -484,6 +495,7 @@ const Overview = {
       ...(w.log ? [this.webTail] : []),
       el("div", { class: "actions" }, ...webButtons(w, running)),
     );
+    this.webTail.scrollTop = this.webTail.scrollHeight;
     if (w.log) {
       try {
         const url = "/api/web/log";
@@ -493,6 +505,7 @@ const Overview = {
           const r = await api(`${url}?from=${Math.max(0, size - 4096)}`);
           const lines = (size > 4096 ? r.lines.slice(1) : r.lines).slice(-8);
           this.webTail.replaceChildren(...lines.map((t) => el("div", { class: "k-raw", text: t })));
+          this.webTail.scrollTop = this.webTail.scrollHeight;
         }
       } catch { /* the card still shows the state */ }
     }
