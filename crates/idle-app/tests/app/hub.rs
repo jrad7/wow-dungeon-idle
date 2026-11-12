@@ -14,7 +14,7 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, PrimaryWindow, WindowResolution};
-use idle_app::hall::PartyStage;
+use idle_app::hall::{PartyStage, SlotPlate};
 use idle_app::hub::{
     GuildNameField, HubBody, HubButton, HubGold, HubHeader, HubLevelBadge, HubLevelText, HubTab,
     HubTabs, HubWindow,
@@ -392,7 +392,9 @@ fn the_edit_icon_renames_from_the_keyboard() {
 
 // [PRES-061] The hub at both sizes, at both ends of the UI scale: nothing leaves the screen or its
 // parent, the window and its tabs included. With the longest name the rules allow, the edit icon is
-// still whole on the banner, after the title, and the gold clears the last tab (issue #21).
+// still whole on the banner, after the title, and the gold clears the last tab (issue #21). The
+// party's five plates share the stage's foot: one row, equal widths that with their gaps make the
+// stage's width (issue #21).
 #[test]
 fn the_hub_fits_at_either_size_or_scale() {
     let long = "W".repeat(24);
@@ -422,6 +424,11 @@ fn the_hub_fits_at_either_size_or_scale() {
                         ));
                     }
                 }
+                failures.extend(
+                    plate_problems(&mut app, scale)
+                        .into_iter()
+                        .map(|p| format!("{at}: {p}")),
+                );
                 let gold = rect::<HubGold>(&mut app);
                 let last = last_tab(&mut app);
                 if gold.min.x < last.max.x - 0.5
@@ -436,6 +443,64 @@ fn the_hub_fits_at_either_size_or_scale() {
         }
     }
     assert!(failures.is_empty(), "\n{}", failures.join("\n"));
+}
+
+/// What is wrong with the party's plates: not five, not on one row, not of one width, not the theme's
+/// gap apart, or not spanning the stage.
+fn plate_problems(app: &mut App, scale: f32) -> Vec<String> {
+    let world = app.world_mut();
+    let mut plates: Vec<(usize, Rect)> = world
+        .query::<(&SlotPlate, &ComputedNode, &UiGlobalTransform)>()
+        .iter(world)
+        .map(|(p, node, at)| (p.slot, Rect::from_center_size(at.translation, node.size())))
+        .collect();
+    plates.sort_by_key(|(slot, _)| *slot);
+    let stage = world
+        .query_filtered::<(&ComputedNode, &UiGlobalTransform), With<PartyStage>>()
+        .iter(world)
+        .map(|(node, at)| Rect::from_center_size(at.translation, node.size()))
+        .next();
+    let Some(stage) = stage else {
+        return vec!["no stage".to_owned()];
+    };
+    if plates.len() != 5 {
+        return vec![format!("{} plates", plates.len())];
+    }
+    let mut problems = Vec::new();
+    let width = plates[0].1.width();
+    let gap = theme::SPACE_XS * scale;
+    for (slot, plate) in &plates {
+        if (plate.width() - width).abs() > 1.0 {
+            problems.push(format!(
+                "plate {slot} is {} wide, plate 0 {width}",
+                plate.width()
+            ));
+        }
+        if (plate.min.y - plates[0].1.min.y).abs() > 0.5 {
+            problems.push(format!("plate {slot} is on another row: {plate:?}"));
+        }
+        if plate.max.y > stage.max.y + 0.5 || plate.min.x < stage.min.x - 0.5 {
+            problems.push(format!("plate {slot} {plate:?} leaves the stage {stage:?}"));
+        }
+    }
+    // Laid out on whole pixels: each gap the theme's within one.
+    for pair in plates.windows(2) {
+        let between = pair[1].1.min.x - pair[0].1.max.x;
+        if (between - gap).abs() > 1.0 {
+            problems.push(format!(
+                "plates {} and {} are {between} apart, not {gap}",
+                pair[0].0, pair[1].0
+            ));
+        }
+    }
+    let (first, last) = (plates[0].1, plates[4].1);
+    if (first.min.x - stage.min.x).abs() > 1.0 || (last.max.x - stage.max.x).abs() > 1.0 {
+        problems.push(format!(
+            "the plates from {} to {} do not span the stage {stage:?}",
+            first.min.x, last.max.x
+        ));
+    }
+    problems
 }
 
 /// Each roster picture's slot frame on screen, with its row's.

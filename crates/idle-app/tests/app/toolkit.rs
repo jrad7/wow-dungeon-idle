@@ -68,7 +68,8 @@ fn bounds(node: &ComputedNode, at: &UiGlobalTransform) -> (Vec2, Vec2) {
 }
 
 /// Each way a node breaks the layout. The contents of a scroll area may pass its edge, which is the
-/// point of one, and everything else stays in its parent and on the screen.
+/// point of one, and so may a node's past a parent that clips it that way (a party plate's text,
+/// issue #21); everything else stays in its parent and on the screen.
 pub(crate) fn overflows(app: &mut App, width: u32, height: u32) -> Vec<String> {
     let screen = Vec2::new(width as f32, height as f32);
     let world = app.world_mut();
@@ -123,11 +124,19 @@ pub(crate) fn overflows(app: &mut App, width: u32, height: u32) -> Vec<String> {
         {
             problems.push(format!("{name} is off the screen: {min} to {max}"));
         }
+        // The parent cuts what passes its edge off, on either axis.
+        let clips =
+            parent
+                .and_then(|p| world.get::<Node>(p.parent()))
+                .map_or((false, false), |n| {
+                    (
+                        n.overflow.x != OverflowAxis::Visible,
+                        n.overflow.y != OverflowAxis::Visible,
+                    )
+                });
         if let Some((parent_min, parent_max)) = parent_bounds
-            && (min.x < parent_min.x - EPSILON
-                || min.y < parent_min.y - EPSILON
-                || max.x > parent_max.x + EPSILON
-                || max.y > parent_max.y + EPSILON)
+            && ((!clips.0 && (min.x < parent_min.x - EPSILON || max.x > parent_max.x + EPSILON))
+                || (!clips.1 && (min.y < parent_min.y - EPSILON || max.y > parent_max.y + EPSILON)))
         {
             problems.push(format!(
                 "{name} leaves its parent: {min} to {max} in {parent_min} to {parent_max}"

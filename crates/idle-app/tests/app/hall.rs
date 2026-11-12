@@ -316,6 +316,33 @@ fn roots(app: &mut App) -> Vec<Entity> {
     ids
 }
 
+/// Slot `slot`'s plate's painting, as shown (`None` while hidden), and its node.
+fn plate_art(app: &mut App, slot: usize) -> (Option<String>, Entity) {
+    let world = app.world_mut();
+    let mut plates = world.query::<&SlotPlate>();
+    let art = plates
+        .iter(world)
+        .find(|p| p.slot == slot)
+        .expect("the plate")
+        .art;
+    let seen = world.get::<Visibility>(art).expect("its visibility");
+    let shown = match &world.get::<Portrait>(art).expect("a picture").source {
+        PortraitSource::Art(path) if *seen != Visibility::Hidden => Some(path.clone()),
+        _ => None,
+    };
+    (shown, art)
+}
+
+/// A hero's spec painting, as content names it.
+fn spec_art<'a>(app: &'a App, hero: &idle_sim::snapshot::HeroView) -> &'a str {
+    let db = &app.world().resource::<idle_app::session::Content>().0;
+    let key = db
+        .table::<idle_content::id::kind::Spec>()
+        .key_str(&hero.spec)
+        .expect("the spec");
+    db.get(key).art.as_deref().expect("every spec has art")
+}
+
 /// Slot `slot`'s plate's name, as shown.
 fn plate_name(app: &mut App, slot: usize) -> String {
     let world = app.world_mut();
@@ -476,7 +503,7 @@ fn party_edges(app: &mut App) -> Vec<idle_sim::state::HeroId> {
 // and respawns nothing. A press on a roster row takes the hero off their slot plate and puts them
 // back, selects them, and hides or shows the row's gold edge (a mirror that is not pressed); the
 // hall's root, its stage and every row keep their entities. A press on a filled plate takes its hero
-// out.
+// out, and the plate's spec painting is re-pointed in place to the hero moving up (issue #21, D4 (a)).
 #[test]
 fn a_pick_shows_at_once_and_respawns_nothing() {
     let mut app = hall(after_a_clear());
@@ -532,9 +559,21 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
     assert_eq!(roots(&mut app), before, "nothing respawned");
 
     // A filled plate's press takes its hero out.
+    let art = plate_art(&mut app, 0);
+    assert_eq!(
+        art.0.as_deref(),
+        Some(spec_art(&app, created)),
+        "the spec's painting"
+    );
     let plate = enabled(&mut app, &HallButton::Slot(0));
     click(&mut app, plate);
     assert_eq!(plate_name(&mut app, 0), recruit.name, "the rest move up");
+    // The painting is re-pointed in place: the same node shows the next hero's spec.
+    let moved = plate_art(&mut app, 0);
+    assert_eq!(moved.1, art.1, "the same painting node");
+    assert_eq!(moved.0.as_deref(), Some(spec_art(&app, recruit)));
+    // An empty plate hides it, and shows the gold dialog fill under it.
+    assert_eq!(plate_art(&mut app, 1).0, None, "an empty plate");
     assert_eq!(
         app.world().resource::<HallPicks>().0.party,
         vec![recruit.id]

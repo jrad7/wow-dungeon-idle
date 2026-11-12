@@ -4306,6 +4306,7 @@ interface/characterframe/temporaryportrait.blp
 interface/dialogframe/ui-dialogbox-background.blp
 interface/dialogframe/ui-dialogbox-border.blp
 interface/dialogframe/ui-dialogbox-divider.blp
+interface/dialogframe/ui-dialogbox-gold-background.blp
 interface/dialogframe/ui-dialogbox-gold-border.blp
 interface/dialogframe/ui-dialogbox-header.blp
 interface/glues/charactercreate/ui-charactercreate-classes.blp

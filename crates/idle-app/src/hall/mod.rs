@@ -33,10 +33,10 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    Disabled, GoldEdge, ModalSpec, Portrait, PortraitSource, SeeThrough, TipLine, TipTone, Tooltip,
-    UiButton, UiEvent, UiFonts, big_button, button, cancel_box, check_box, divider, empty_portrait,
-    gold_edge, icon_button, modal, portrait, scroll_body, selectable_row_frame, slot_frame, theme,
-    window,
+    Disabled, GoldEdge, ModalSpec, Part, Portrait, PortraitSource, SeeThrough, Skin, TipLine,
+    TipTone, Tooltip, UiButton, UiEvent, UiFonts, big_button, button, cancel_box, check_box,
+    divider, empty_portrait, gold_edge, icon_button, modal, portrait, scroll_body,
+    selectable_row_frame, slot_frame, theme, window,
 };
 use model::{
     Difficulty, PARTY_SLOTS, Picks, Plate, Tone, clear_line, difficulty, dungeon_art, level_range,
@@ -76,6 +76,8 @@ pub struct PartyStage;
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SlotPlate {
     pub slot: usize,
+    /// The painting behind the plate: the hero's spec art, hidden on an empty plate.
+    pub art: Entity,
     pub picture: Entity,
     pub crest: Entity,
     pub name: Entity,
@@ -103,6 +105,11 @@ pub enum DungeonText {
 /// The banner's picture: the picked dungeon's art, cropped to the banner's shape.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DungeonBanner;
+
+/// A picture cut to its node's shape, never stretched: the dungeon banner, a plate's painting
+/// ([`crop_to_fill`]).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CropToFill;
 
 /// A dungeon row's radio check: it mirrors the pick and is not pressed itself (the row is).
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
@@ -160,7 +167,7 @@ pub(crate) fn plugin(app: &mut App) {
                 read_hall,
                 build_hall,
                 sync_picks,
-                crop_banner,
+                crop_to_fill,
                 stage::stand_party,
             )
                 .chain()
@@ -476,6 +483,17 @@ fn sync_picks(
 
     for (parts, mut tip) in &mut plates {
         let shown = plate(db, snapshot, picks, parts.slot);
+        if let Ok((mut picture, mut node, mut visible)) = portraits.get_mut(parts.art) {
+            match &shown.art {
+                Some(art) => {
+                    show_portrait(&mut picture, &mut node, PortraitSource::Art(art.clone()));
+                    visible.set_if_neq(Visibility::Inherited);
+                }
+                None => {
+                    visible.set_if_neq(Visibility::Hidden);
+                }
+            }
+        }
         if let Ok((mut picture, mut node, _)) = portraits.get_mut(parts.picture) {
             show_portrait(&mut picture, &mut node, plate_source(&shown));
         }
@@ -818,7 +836,9 @@ fn roster_row(
     ));
 }
 
-/// A party slot plate: a portrait over a name and what the hero does. [`sync_picks`] fills it.
+/// A party slot plate (issue #21): a fifth of the stage's foot, the hero's spec painting behind a
+/// portrait, a name and what the hero does; an empty plate shows the gold dialog fill. [`sync_picks`]
+/// fills it.
 fn slot_plate(
     commands: &mut Commands,
     parent: Entity,
@@ -830,21 +850,63 @@ fn slot_plate(
     let at = commands
         .spawn((
             ChildOf(parent),
-            selectable_row_frame(theme::PLATE_PORTRAIT),
+            selectable_row_frame(theme::PLATE_HEIGHT),
             meaning.clone(),
             Tooltip(Vec::new()),
         ))
         .id();
     built.push((meaning, at));
+    // The five share the row's width exactly, whatever their text.
     commands.entity(at).insert(Node {
-        width: px(theme::PLATE_WIDTH),
-        flex_shrink: 0.0,
+        height: px(theme::PLATE_HEIGHT),
+        flex_grow: 1.0,
+        flex_shrink: 1.0,
+        flex_basis: px(0),
+        min_width: px(0),
         flex_direction: FlexDirection::Column,
+        justify_content: JustifyContent::Center,
         align_items: AlignItems::Center,
         row_gap: px(theme::SPACE_XS),
         padding: UiRect::all(px(theme::SPACE_S)),
+        overflow: Overflow::clip(),
         ..default()
     });
+    // Under everything on the plate, its highlight included: the gold fill, the painting over it,
+    // then a wash so the text reads.
+    let fill = || Node {
+        position_type: PositionType::Absolute,
+        left: px(0),
+        right: px(0),
+        top: px(0),
+        bottom: px(0),
+        ..default()
+    };
+    commands.spawn((
+        ChildOf(at),
+        fill(),
+        BackgroundColor(theme::PANEL),
+        Skin::Art(Part::GoldBackground),
+        ZIndex(-1),
+        Pickable::IGNORE,
+    ));
+    let art = commands
+        .spawn((
+            ChildOf(at),
+            empty_portrait(theme::PLATE_PORTRAIT),
+            CropToFill,
+            Visibility::Hidden,
+            ZIndex(-1),
+            Pickable::IGNORE,
+        ))
+        .id();
+    commands.entity(art).insert(fill());
+    commands.spawn((
+        ChildOf(at),
+        fill(),
+        BackgroundColor(theme::PLATE_SHADE),
+        ZIndex(-1),
+        Pickable::IGNORE,
+    ));
     let random = PortraitSource::Art(model::RANDOM_PORTRAIT.to_owned());
     let (picture, crest) = crested_portrait(commands, at, random, None, theme::PLATE_PORTRAIT);
     let words = commands
@@ -864,6 +926,8 @@ fn slot_plate(
         .spawn((
             ChildOf(words),
             small(fonts, "Random", theme::TEXT_DIM),
+            TextLayout::new_with_no_wrap(),
+            theme::text_shadow(),
             Pickable::IGNORE,
         ))
         .id();
@@ -871,11 +935,15 @@ fn slot_plate(
         .spawn((
             ChildOf(words),
             small(fonts, String::new(), theme::TEXT_DIM),
+            // "Protection Warrior" goes on two lines where a plate is narrow.
+            TextLayout::new_with_justify(Justify::Center),
+            theme::text_shadow(),
             Pickable::IGNORE,
         ))
         .id();
     commands.entity(at).insert(SlotPlate {
         slot,
+        art,
         picture,
         crest,
         name,
@@ -955,33 +1023,36 @@ fn spawn_hall(
         commands.entity(at).insert(which);
     }
 
-    // The party: the stage its models stand on, then the five plates. The window's fill (and the hub
-    // window's) goes around the stage, so the world shows through it (`[PRES-122]`).
+    // The party: a stage filling the window, its models standing over five plates along its foot,
+    // each a fifth of the width under its model. The window's fill (and the hub window's) goes around
+    // the stage, so the world shows through it (`[PRES-122]`); the plates draw over the hole.
     let party = column(commands, root, fonts, "Party", None);
-    commands.spawn((
-        ChildOf(party),
-        PartyStage,
-        SeeThrough,
-        Node {
-            flex_grow: 1.0,
-            min_height: px(0),
-            ..default()
-        },
-        Pickable::IGNORE,
-    ));
-    let plates = commands
+    let stage = commands
         .spawn((
             ChildOf(party),
-            // Five in a row where there is room, else on two.
+            PartyStage,
+            SeeThrough,
             Node {
-                flex_shrink: 0.0,
-                flex_wrap: FlexWrap::Wrap,
-                justify_content: JustifyContent::Center,
-                column_gap: px(theme::SPACE_XS),
-                row_gap: px(theme::SPACE_XS),
-                padding: UiRect::horizontal(px(theme::SPACE_S)),
+                flex_grow: 1.0,
+                min_height: px(0),
                 ..default()
             },
+            Pickable::IGNORE,
+        ))
+        .id();
+    let plates = commands
+        .spawn((
+            ChildOf(stage),
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                right: px(0),
+                bottom: px(0),
+                height: px(theme::PLATE_HEIGHT),
+                column_gap: px(theme::SPACE_XS),
+                ..default()
+            },
+            Pickable::IGNORE,
         ))
         .id();
     for slot in 0..PARTY_SLOTS {
@@ -1053,6 +1124,7 @@ fn spawn_dungeons(
             ChildOf(banner),
             empty_portrait(theme::DUNGEON_BANNER),
             DungeonBanner,
+            CropToFill,
             Pickable::IGNORE,
         ))
         .id();
@@ -1300,29 +1372,59 @@ const fn quest_colour(difficulty: Difficulty) -> Color {
     }
 }
 
-/// `[PRES-121]` The banner's picture cut to the banner's shape: the full width of the art, a band
-/// from its middle, never stretched. Once the art is in and whenever the banner's size moves.
-pub(crate) fn crop_banner(
-    mut banners: Query<(&mut ImageNode, &ComputedNode, &Portrait), With<DungeonBanner>>,
+/// `[PRES-121]` A [`CropToFill`] picture cut to its node's shape, never stretched: the middle of the
+/// art, its full width for a node wider than the art (the dungeon banner's band), its full height for
+/// one narrower (a plate's painting). Once the art is in and whenever the node's size moves.
+pub(crate) fn crop_to_fill(
+    mut pictures: Query<(&mut ImageNode, &ComputedNode, &Portrait), With<CropToFill>>,
     images: Res<Assets<Image>>,
 ) {
-    for (mut node, computed, portrait) in &mut banners {
-        if !matches!(portrait.source, PortraitSource::Art(_)) {
+    for (mut node, computed, portrait) in &mut pictures {
+        if !matches!(portrait.source, PortraitSource::Art(_)) || !portrait.ready() {
             continue;
         }
         let Some(image) = images.get(&node.image) else {
             continue;
         };
-        let size = image.size_f32();
-        let shape = computed.size();
-        if size.x <= 0.0 || size.y <= 0.0 || shape.x <= 0.0 || shape.y <= 0.0 {
-            continue;
-        }
-        let band = (size.x * shape.y / shape.x).min(size.y);
-        let top = (size.y - band) / 2.0;
-        let want = Some(Rect::new(0.0, top, size.x, top + band));
-        if node.rect != want {
+        let want = Some(fill_crop(image.size_f32(), computed.size()));
+        if want.is_some_and(|r| r.width() > 0.0 && r.height() > 0.0) && node.rect != want {
             node.rect = want;
         }
+    }
+}
+
+/// The middle of an `art`-sized picture with `shape`'s proportions, as large as fits.
+fn fill_crop(art: Vec2, shape: Vec2) -> Rect {
+    if art.x <= 0.0 || art.y <= 0.0 || shape.x <= 0.0 || shape.y <= 0.0 {
+        return Rect::default();
+    }
+    let width = (art.y * shape.x / shape.y).min(art.x);
+    let height = (art.x * shape.y / shape.x).min(art.y);
+    let corner = (art - Vec2::new(width, height)) / 2.0;
+    Rect::from_corners(corner, corner + Vec2::new(width, height))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // [PRES-121] [PRES-061] issue #21: a wide node takes a band from the art's middle, its full
+    // width; a tall one a column, its full height; a node of the art's shape all of it.
+    #[test]
+    fn a_crop_fills_the_node_from_the_middle() {
+        let art = Vec2::new(256.0, 256.0);
+        assert_eq!(
+            fill_crop(art, Vec2::new(400.0, 100.0)),
+            Rect::new(0.0, 96.0, 256.0, 160.0)
+        );
+        assert_eq!(
+            fill_crop(art, Vec2::new(100.0, 200.0)),
+            Rect::new(64.0, 0.0, 192.0, 256.0)
+        );
+        assert_eq!(
+            fill_crop(art, Vec2::new(50.0, 50.0)),
+            Rect::new(0.0, 0.0, 256.0, 256.0)
+        );
+        assert_eq!(fill_crop(art, Vec2::ZERO), Rect::default());
     }
 }

@@ -164,6 +164,8 @@ pub enum Part {
     DialogDivider,
     /// `UI-DialogBox-Gold-Border`, around nothing: the gold edge on a picked row (issue #21).
     GoldBorder,
+    /// `UI-DialogBox-Gold-Background`: an empty party plate's fill (issue #21).
+    GoldBackground,
     /// `UI-Quickslot2`, the action button's slot: a frame around a picture (issue #21).
     SlotFrame,
     /// `UI-GuildButton-PublicNote-Up` / `-Disabled`: the edit button (issue #21).
@@ -172,7 +174,7 @@ pub enum Part {
 }
 
 impl Part {
-    pub const ALL: [Part; 39] = [
+    pub const ALL: [Part; 40] = [
         Part::DialogBorder,
         Part::TooltipBorder,
         Part::TipBorder,
@@ -209,6 +211,7 @@ impl Part {
         Part::Coins,
         Part::DialogDivider,
         Part::GoldBorder,
+        Part::GoldBackground,
         Part::SlotFrame,
         Part::EditUp,
         Part::EditDisabled,
@@ -237,6 +240,7 @@ impl Part {
             Part::Coins => "Interface/MoneyFrame/UI-MoneyIcons.blp",
             Part::DialogDivider => "Interface/DialogFrame/UI-DialogBox-Divider.blp",
             Part::GoldBorder => "Interface/DialogFrame/UI-DialogBox-Gold-Border.blp",
+            Part::GoldBackground => "Interface/DialogFrame/UI-DialogBox-Gold-Background.blp",
             Part::SlotFrame => "Interface/Buttons/UI-Quickslot2.blp",
             Part::EditUp => "Interface/Buttons/UI-GuildButton-PublicNote-Up.blp",
             Part::EditDisabled => "Interface/Buttons/UI-GuildButton-PublicNote-Disabled.blp",
@@ -313,6 +317,9 @@ impl Part {
             // The note button's 16 by 16 is drawn whole, as the guild roster does (issue #21).
             | Part::EditUp
             | Part::EditDisabled
+            // The gold dialog fill is stretched over an empty plate, as the client stretches it over
+            // a dialog (issue #21).
+            | Part::GoldBackground
             // The glow and highlight are drawn whole, on a layer that reaches past the button so
             // the file's face lines up with it (`pieces::outset`).
             | Part::BigHighlight
@@ -1207,9 +1214,11 @@ mod tests {
             Part::GoldBorder.cut(),
             Cut::Backdrop { fill, .. } if fill == theme::TRANSPARENT
         ));
+        assert_eq!(Part::GoldBackground.cut(), Cut::Whole);
         for part in [
             Part::DialogDivider,
             Part::GoldBorder,
+            Part::GoldBackground,
             Part::SlotFrame,
             Part::EditUp,
             Part::EditDisabled,

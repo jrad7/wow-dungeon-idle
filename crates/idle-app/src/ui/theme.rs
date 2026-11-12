@@ -306,10 +306,12 @@ pub const QUEST_EASY: Color = rgb8(0x40, 0xC0, 0x40);
 pub const QUEST_FAIR: Color = rgb8(0xFF, 0xFF, 0x00);
 pub const QUEST_HARD: Color = rgb8(0xFF, 0x80, 0x40);
 pub const QUEST_DEADLY: Color = rgb8(0xFF, 0x20, 0x20);
-/// A party slot plate: a portrait over a name and what the hero does. Plates wrap onto a second row
-/// where five do not fit.
-pub const PLATE_WIDTH: f32 = 88.0;
+/// A party slot plate (issue #21): a fifth of the stage's width along its foot, this tall, a portrait
+/// over a name and what the hero does, over the hero's spec painting.
+pub const PLATE_HEIGHT: f32 = 92.0;
 pub const PLATE_PORTRAIT: f32 = 40.0;
+/// The dark wash over a plate's painting, so its text reads on any part of it.
+pub const PLATE_SHADE: Color = rgba8(0x00, 0x00, 0x00, 0x8C);
 /// The glue big button: the client's 156 by 33 stone face (issue #20), a little larger.
 pub const BIG_BUTTON_WIDTH: f32 = 170.0;
 pub const BIG_BUTTON_HEIGHT: f32 = 36.0;

@@ -1,7 +1,8 @@
 //! The party stage (`[PRES-122]`, spec 10 §3.7): on the Guild Hall tab the party's guild heroes stand
 //! as models, in their gear, in a shallow arc over their slot plates. The stage's node is a
 //! [`SeeThrough`](crate::ui::SeeThrough), so the world view shows through the hub window there, and
-//! the camera is aimed so the line stands in that hole at any window shape.
+//! the camera is aimed so the line stands in that hole at any window shape: each model over the middle
+//! of its plate, a fifth of the stage's width, its feet just above the plates (issue #21).
 //!
 //! A slot is respawned only when its hero or that hero's look changed. Leaving the tab or the hub
 //! despawns them all, so hero creation, a run and the main menu start with no hub models.
@@ -23,9 +24,13 @@ use crate::session::Session;
 pub const SLOT_SPACING: f32 = 1.3;
 /// How far behind the middle slot the outer ones stand, per slot out squared: the arc.
 const ARC_DEPTH: f32 = 0.12;
-/// How much room the line needs: five spacings' width plus a body, and a tauren's height with room.
-const LINE_WIDTH: f32 = SLOT_SPACING * 4.0 + 1.4;
-const LINE_HEIGHT: f32 = 2.8;
+/// The line's width, one spacing per slot, so the outer models' middles are at 10 % and 90 % of it,
+/// as the plates' are of the stage; and a tauren's height with a little room.
+#[allow(clippy::cast_precision_loss, reason = "five slots")]
+const LINE_WIDTH: f32 = SLOT_SPACING * PARTY_SLOTS as f32;
+const LINE_HEIGHT: f32 = 2.6;
+/// Screen pixels between the models' feet and the plates' top, at UI scale 1.
+pub const FOOT_GAP: f32 = 6.0;
 /// The vertical field of view, as hero creation's.
 const FOV_DEG: f32 = 40.0;
 /// The camera's distance limits, so a tiny or huge stage still frames something sane.
@@ -44,29 +49,37 @@ pub fn slot_pose(slot: usize) -> Pose {
     }
 }
 
-/// The camera that puts the line in the middle of `stage`, a rectangle `(centre, size)` in the
-/// screen's pixels of a `screen` that size; the default framing, centred, when either is unknown.
-/// The camera looks straight down -x and is moved across and up, not turned, so the line keeps its
-/// shape wherever the stage is.
-pub fn stage_camera(stage: Option<(Vec2, Vec2)>, screen: Vec2) -> CameraPose {
+/// The camera that puts the line over the plates of `stage`, a rectangle `(centre, size)` in the
+/// screen's pixels of a `screen` that size, whose lower `foot` pixels the plates cover: the line as wide
+/// as the stage, so each model stands over its fifth, and its feet `foot` above the stage's bottom.
+/// The width wins: on a stage far wider than it is tall the heads can rise past its top, which the
+/// hub's layout never makes. The default framing, the whole screen, when either rectangle is unknown. The camera looks straight down -x and
+/// is moved across and up, not turned, so the line keeps its shape wherever the stage is.
+pub fn stage_camera(stage: Option<(Vec2, Vec2)>, screen: Vec2, foot: f32) -> CameraPose {
     let half_fov = (FOV_DEG / 2.0).to_radians().tan();
-    let (centre, size) = match stage {
+    let (centre, size, foot) = match stage {
         Some((centre, size)) if size.min_element() > 1.0 && screen.min_element() > 1.0 => {
-            (centre, size)
+            (centre, size, foot.clamp(0.0, size.y / 2.0))
         }
-        _ => (screen / 2.0, screen.max(Vec2::ONE)),
+        _ => (screen / 2.0, screen.max(Vec2::ONE), 0.0),
     };
     let screen_h = screen.y.max(1.0);
-    // World yards per screen pixel at distance d is 2·d·tan(fov/2)/screen_h; fit both ways.
-    let fit = (LINE_WIDTH / size.x).max(LINE_HEIGHT / size.y);
+    // World yards per screen pixel at distance d is 2·d·tan(fov/2)/screen_h; fit the width. With no
+    // stage, fit the height too, so the line is whole.
+    let fit = if stage.is_some() && foot > 0.0 {
+        LINE_WIDTH / size.x
+    } else {
+        (LINE_WIDTH / size.x).max(LINE_HEIGHT / size.y)
+    };
     let distance = (fit * screen_h / (2.0 * half_fov)).clamp(NEAR, FAR);
     let yards_per_px = 2.0 * distance * half_fov / screen_h;
-    // From the screen's centre to the stage's, in pixels, right and up.
+    // From the screen's centre to the stage's middle, right, and to the feet's line, up, in pixels.
     let right = centre.x - screen.x / 2.0;
-    let up = screen.y / 2.0 - centre.y;
-    // The line's middle shows `right` px right and `up` px up when the camera is moved the other way.
+    let feet_up = screen.y / 2.0 - (centre.y + size.y / 2.0 - foot);
+    // The line's middle shows `right` px right, and its feet `feet_up` px up, when the camera is moved
+    // the other way.
     let across = -right * yards_per_px;
-    let height = LINE_HEIGHT / 2.0 - up * yards_per_px;
+    let height = -feet_up * yards_per_px;
     CameraPose {
         pos: [distance, across, height],
         look_at: [0.0, across, height],
@@ -152,11 +165,13 @@ pub(crate) fn stand_party(
         .iter()
         .next()
         .map_or(Vec2::ZERO, |w| w.physical_size().as_vec2());
-    let stage = stages
-        .iter()
-        .next()
-        .map(|(node, at)| (at.translation, node.size()));
-    let camera = stage_camera(stage, screen);
+    let found = stages.iter().next();
+    let stage = found.map(|(node, at)| (at.translation, node.size()));
+    // The plates' height in the screen's pixels: the layout's are physical, the theme's logical.
+    let foot = found.map_or(0.0, |(node, _)| {
+        (crate::ui::theme::PLATE_HEIGHT + FOOT_GAP) / node.inverse_scale_factor()
+    });
+    let camera = stage_camera(stage, screen, foot);
     // Set when the line first stands, and again only when the stage moves.
     if spawned || models.camera != Some(camera) {
         renderer.0.set_camera(camera, 0.0);
@@ -192,16 +207,17 @@ mod tests {
     #[test]
     fn the_camera_frames_the_line_in_the_stage() {
         let screen = Vec2::new(1280.0, 720.0);
-        let middle = stage_camera(Some((screen / 2.0, Vec2::new(400.0, 400.0))), screen);
+        let middle = stage_camera(Some((screen / 2.0, Vec2::new(400.0, 400.0))), screen, 0.0);
         assert!(middle.pos[1].abs() < 1e-4);
-        assert!((middle.pos[2] - LINE_HEIGHT / 2.0).abs() < 1e-4);
         assert_eq!(middle.pos[1], middle.look_at[1]);
+        assert_eq!(middle.pos[2], middle.look_at[2]);
         let right = stage_camera(
             Some((Vec2::new(900.0, 360.0), Vec2::new(400.0, 400.0))),
             screen,
+            0.0,
         );
         assert!(right.pos[1] < 0.0);
-        let small = stage_camera(Some((screen / 2.0, Vec2::new(200.0, 200.0))), screen);
+        let small = stage_camera(Some((screen / 2.0, Vec2::new(200.0, 200.0))), screen, 0.0);
         assert!(small.pos[0] > middle.pos[0]);
         // The whole line fits across the stage.
         let half_fov = (FOV_DEG / 2.0).to_radians().tan();
@@ -212,8 +228,61 @@ mod tests {
     // [PRES-122] With no layout yet (a headless screen), the camera still frames the line.
     #[test]
     fn no_layout_keeps_a_sane_camera() {
-        let pose = stage_camera(None, Vec2::ZERO);
+        let pose = stage_camera(None, Vec2::ZERO, 0.0);
         assert!(pose.pos[0] >= NEAR && pose.pos[0] <= FAR);
         assert!(pose.pos.iter().all(|v| v.is_finite()));
+    }
+
+    /// Where `at` shows on a `screen` seen from `camera`: the pinhole `stage_camera` assumes, looking
+    /// down -x, +y to the screen's right, +z up.
+    fn project(at: [f32; 3], camera: &CameraPose, screen: Vec2) -> Vec2 {
+        let focal = screen.y / (2.0 * (camera.fov_deg / 2.0).to_radians().tan());
+        let depth = camera.pos[0] - at[0];
+        Vec2::new(
+            screen.x / 2.0 + (at[1] - camera.pos[1]) * focal / depth,
+            screen.y / 2.0 - (at[2] - camera.pos[2]) * focal / depth,
+        )
+    }
+
+    // [PRES-122] issue #21: each model stands over its plate, a fifth of the stage's width, with its
+    // feet above the plates along the stage's foot; on a wide stage, a tall one, and one off the
+    // screen's middle. The hub's shapes (the last two) keep the line's head inside the stage.
+    #[test]
+    fn each_model_stands_over_its_plate() {
+        let screen = Vec2::new(1280.0, 720.0);
+        let plates = crate::ui::theme::PLATE_HEIGHT + FOOT_GAP;
+        for (centre, size) in [
+            (Vec2::new(640.0, 400.0), Vec2::new(1000.0, 400.0)),
+            (Vec2::new(640.0, 360.0), Vec2::new(470.0, 560.0)),
+            (Vec2::new(900.0, 330.0), Vec2::new(420.0, 520.0)),
+        ] {
+            let camera = stage_camera(Some((centre, size)), screen, plates);
+            let left = centre.x - size.x / 2.0;
+            let bottom = centre.y + size.y / 2.0;
+            let fifth = size.x / 5.0;
+            for slot in 0..PARTY_SLOTS {
+                let feet = project(slot_pose(slot).pos, &camera, screen);
+                #[allow(clippy::cast_precision_loss, reason = "a slot index")]
+                let (low, high) = (
+                    left + fifth * slot as f32,
+                    left + fifth * (slot as f32 + 1.0),
+                );
+                assert!(
+                    (low..=high).contains(&feet.x),
+                    "{size}: slot {slot} at {} is not in [{low}, {high}]",
+                    feet.x
+                );
+                assert!(
+                    feet.y <= bottom - plates + 0.5,
+                    "{size}: slot {slot}'s feet at {} are over the plates from {}",
+                    feet.y,
+                    bottom - plates
+                );
+            }
+            if size.y > size.x {
+                let head = project([0.0, 0.0, LINE_HEIGHT], &camera, screen);
+                assert!(head.y >= centre.y - size.y / 2.0 - 0.5, "{size}: heads cut");
+            }
+        }
     }
 }
