@@ -4,11 +4,17 @@
 //! What is locked and why comes from the sim (`ProgressView`'s lists, `[PROG-060]`, `[PROG-061]`): the
 //! hall only puts it in words, so nothing here decides an outcome (`[ARCH-040]`).
 
-use idle_content::id::{DungeonId, ModifierId};
+use idle_content::ContentDb;
+use idle_content::common::Rarity;
+use idle_content::id::{DungeonId, ModifierId, kind};
 use idle_content::run::ModifierEnemies;
 use idle_sim::Command;
-use idle_sim::snapshot::{ClearView, DungeonLock, DungeonStatusView, ModifierStatusView, Snapshot};
+use idle_sim::snapshot::{
+    ClearView, DungeonLock, DungeonStatusView, HeroView, ModifierStatusView, Snapshot,
+};
 use idle_sim::state::HeroId;
+
+use crate::choice_ui::name_of;
 
 /// A party's slots (spec 06 §3.1, `[DOM-010]`).
 pub const PARTY_SLOTS: usize = 5;
@@ -91,6 +97,83 @@ impl Picks {
                 .collect(),
         })
     }
+}
+
+/// The client's portrait for a slot no guild member fills: a random, found when the run starts.
+pub const RANDOM_PORTRAIT: &str = "Interface/CharacterFrame/TemporaryPortrait.blp";
+
+/// A hero's race portrait for their gender, as content names it (`RaceDisplay.portraits`, `[0]` male,
+/// `[1]` female); `None` where content gives none, and the class crest stands in.
+pub fn race_portrait(db: &ContentDb, hero: &HeroView) -> Option<String> {
+    let race = db
+        .table::<kind::Race>()
+        .key_str(&hero.race)
+        .map(|key| db.get(key))?;
+    let portraits = &race.display.portraits;
+    portraits
+        .get(usize::from(hero.appearance.gender))
+        .or_else(|| portraits.first())
+        .cloned()
+}
+
+/// "Protection Warrior": what a hero does, for a slot plate.
+pub fn spec_line(db: &ContentDb, hero: &HeroView) -> String {
+    let class = name_of::<kind::Class>(db, &hero.class, |d| d.name.clone());
+    let spec = name_of::<kind::Spec>(db, &hero.spec, |d| d.name.clone());
+    format!("{spec} {class}")
+}
+
+/// What one of the party panel's five plates shows (`[PRES-050]`): a guild member, or a random.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Plate {
+    /// The guild member in the slot; `None` is a random.
+    pub hero: Option<HeroId>,
+    /// The client texture to show; `None` shows the class crest.
+    pub portrait: Option<String>,
+    /// The class and race, for the crest.
+    pub crest: Option<(String, String)>,
+    pub name: String,
+    /// The name's colour, in words beside it on the roster (`[PRES-061]`); `None` for a random.
+    pub rarity: Option<Rarity>,
+    pub line: String,
+    /// The plate's hover line.
+    pub hover: String,
+}
+
+/// Slot `slot`'s plate, from the picks and the snapshot.
+pub fn plate(db: &ContentDb, snapshot: &Snapshot, picks: &Picks, slot: usize) -> Plate {
+    let hero = picks
+        .party
+        .get(slot)
+        .and_then(|id| snapshot.roster.iter().find(|h| h.id == *id));
+    match hero {
+        Some(hero) => Plate {
+            hero: Some(hero.id),
+            portrait: race_portrait(db, hero),
+            crest: Some((hero.class.clone(), hero.race.clone())),
+            name: hero.name.clone(),
+            rarity: Some(hero.rarity),
+            line: spec_line(db, hero),
+            hover: "Click to take them out of the party".to_owned(),
+        },
+        None => Plate {
+            hero: None,
+            portrait: Some(RANDOM_PORTRAIT.to_owned()),
+            crest: None,
+            name: "Random".to_owned(),
+            rarity: None,
+            line: format!("Slot {}", slot + 1),
+            hover: "Found when the run starts".to_owned(),
+        },
+    }
+}
+
+/// The traits a roster row's hover shows, by name.
+pub fn trait_lines(db: &ContentDb, hero: &HeroView) -> Vec<String> {
+    hero.traits
+        .iter()
+        .map(|t| name_of::<kind::Trait>(db, t, |d| d.name.clone()))
+        .collect()
 }
 
 /// Why Start cannot be pressed now, if it cannot.
@@ -312,6 +395,39 @@ mod tests {
             lock_line(&DungeonLock::Faction),
             "Locked: not open to your faction"
         );
+    }
+
+    // [PRES-050] A slot plate shows the guild member in it, with their race's portrait for their
+    // gender; past them, a random with the client's generic portrait.
+    #[test]
+    fn a_plate_shows_its_hero_or_a_random() {
+        let db = db();
+        let snapshot = hall().snapshot();
+        let mut picks = Picks::default();
+        picks.settle(&snapshot);
+        let hero = &snapshot.roster[0];
+        let first = plate(&db, &snapshot, &picks, 0);
+        assert_eq!(first.hero, Some(hero.id));
+        assert_eq!(first.name, hero.name);
+        assert_eq!(first.rarity, Some(hero.rarity));
+        let portrait = first.portrait.expect("content names the race's portrait");
+        assert!(portrait.starts_with("Interface/CharacterFrame/TemporaryPortrait-"));
+        let sex = if hero.appearance.gender == 0 {
+            "-Male-"
+        } else {
+            "-Female-"
+        };
+        assert!(portrait.contains(sex), "{portrait}");
+        assert!(!first.line.is_empty() && !first.line.starts_with("Slot"));
+
+        let random = plate(&db, &snapshot, &picks, 1);
+        assert_eq!(random.hero, None);
+        assert_eq!(random.portrait.as_deref(), Some(RANDOM_PORTRAIT));
+        assert_eq!(random.name, "Random");
+        assert_eq!(random.line, "Slot 2");
+        assert_eq!(random.hover, "Found when the run starts");
+        assert_eq!(random.rarity, None);
+        assert_eq!(trait_lines(&db, hero).len(), hero.traits.len());
     }
 
     // [RUN-002] The party takes guild members in slot order up to five; the rest are randoms.

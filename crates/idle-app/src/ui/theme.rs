@@ -251,6 +251,19 @@ pub const CHECK_BOX: f32 = 22.0;
 pub const CHECK_MARK_INSET: f32 = 5.0;
 /// A selectable list row's leading portrait.
 pub const LIST_PORTRAIT: f32 = 20.0;
+/// The Guild Hall's roster row (issue #19, `[PRES-120]`): a check box, a race portrait with the class
+/// crest as a badge in its corner, and two lines, the name and "Level N <Rarity> <Race> <Spec> <Class>".
+pub const ROSTER_ROW: f32 = 40.0;
+pub const ROSTER_PORTRAIT: f32 = 34.0;
+/// The class crest in a portrait's corner.
+pub const CREST_BADGE: f32 = 14.0;
+/// The roster's share of the Guild Hall's width, and the Dungeons window's until I19.5 (percent).
+pub const HALL_ROSTER_SHARE: f32 = 30.0;
+pub const HALL_DUNGEONS_SHARE: f32 = 30.0;
+/// A party slot plate: a portrait over a name and what the hero does. Plates wrap onto a second row
+/// where five do not fit.
+pub const PLATE_WIDTH: f32 = 88.0;
+pub const PLATE_PORTRAIT: f32 = 40.0;
 /// The glue big button: the client's 148 by 48 face, a little smaller.
 pub const BIG_BUTTON_WIDTH: f32 = 148.0;
 pub const BIG_BUTTON_HEIGHT: f32 = 40.0;

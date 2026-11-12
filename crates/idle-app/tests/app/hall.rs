@@ -13,7 +13,7 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use idle_app::hall::{HallButton, HallPicks};
+use idle_app::hall::{HallButton, HallPicks, PartyStage, SlotPlate};
 use idle_app::hub::{GuildNameField, HubButton};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::ui::{Disabled, ModalAnswer, TextValue};
@@ -205,6 +205,33 @@ fn modal_answer(app: &mut App, confirmed: bool) -> Entity {
         .expect("the modal's button")
 }
 
+/// The hall's root and every roster row, by entity: the same ids mean nothing was respawned.
+fn roots(app: &mut App) -> Vec<Entity> {
+    let world = app.world_mut();
+    let mut rows = world.query::<(Entity, &HallButton)>();
+    let mut ids: Vec<Entity> = rows
+        .iter(world)
+        .filter(|(_, b)| matches!(b, HallButton::Select(_)))
+        .map(|(e, _)| e)
+        .collect();
+    let mut stage = world.query_filtered::<Entity, With<PartyStage>>();
+    ids.extend(stage.iter(world));
+    ids.sort();
+    ids
+}
+
+/// Slot `slot`'s plate's name, as shown.
+fn plate_name(app: &mut App, slot: usize) -> String {
+    let world = app.world_mut();
+    let mut plates = world.query::<&SlotPlate>();
+    let name = plates
+        .iter(world)
+        .find(|p| p.slot == slot)
+        .expect("the plate")
+        .name;
+    world.get::<Text>(name).expect("the plate's name").0.clone()
+}
+
 fn snapshot(app: &App) -> idle_sim::snapshot::Snapshot {
     app.world().resource::<Session>().snapshot()
 }
@@ -285,7 +312,11 @@ fn dismiss_and_rename_ask_first() {
             .any(|t| t.starts_with("Cleared 1 time, best ")),
         "Ragefire's best result"
     );
+    // Hero sheet and Dismiss act on the selected row, the first hero until another is picked.
     assert!(disabled(&mut app, &HallButton::Dismiss(created)));
+    let row = enabled(&mut app, &HallButton::Select(recruit));
+    click(&mut app, row);
+    assert!(found(&mut app, &HallButton::Dismiss(created)).is_empty());
 
     let dismiss = enabled(&mut app, &HallButton::Dismiss(recruit));
     click(&mut app, dismiss);
@@ -294,10 +325,14 @@ fn dismiss_and_rename_ask_first() {
     assert_eq!(snapshot(&app).roster.len(), 2, "No sends nothing");
     let dismiss = enabled(&mut app, &HallButton::Dismiss(recruit));
     click(&mut app, dismiss);
+    let rows_before = roots(&mut app);
     let yes = modal_answer(&mut app, true);
     click(&mut app, yes);
     assert_eq!(snapshot(&app).roster.len(), 1, "Yes dismisses");
     assert!(found(&mut app, &HallButton::Dismiss(recruit)).is_empty());
+    // [PRES-120] A snapshot change does rebuild: a new root, and the selection back on the first hero.
+    assert_ne!(roots(&mut app), rows_before, "the hall was rebuilt");
+    assert!(disabled(&mut app, &HallButton::Dismiss(created)));
 
     let rename = |app: &mut App, name: &str| {
         let button = header(app, HubButton::Rename);
@@ -320,4 +355,54 @@ fn dismiss_and_rename_ask_first() {
         failures.iter().any(|f| f.starts_with("RenameGuild")),
         "{failures:?}"
     );
+}
+
+// [PRES-120] spec 10 §3.7: a pick shows the same frame and respawns nothing. A roster row's check box
+// puts the hero on the next slot plate and takes them off it; the hall's root, its stage and every row
+// keep their entities. A press on a filled plate takes its hero out.
+#[test]
+fn a_pick_shows_at_once_and_respawns_nothing() {
+    let mut app = hall(after_a_clear());
+    let roster = snapshot(&app).roster;
+    let (created, recruit) = (&roster[0], &roster[1]);
+    // The first visit fills the party from the roster in order.
+    assert_eq!(plate_name(&mut app, 0), created.name);
+    assert_eq!(plate_name(&mut app, 1), recruit.name);
+    assert_eq!(plate_name(&mut app, 2), "Random");
+    let before = roots(&mut app);
+
+    let tick = enabled(&mut app, &HallButton::Party(recruit.id));
+    app.world_mut().resource_mut::<InputFocus>().0 = Some(tick);
+    for state in [ButtonState::Pressed, ButtonState::Released] {
+        app.world_mut().write_message(KeyboardInput {
+            key_code: KeyCode::Enter,
+            logical_key: Key::Enter,
+            state,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+    }
+    // The update that read the press shows it.
+    assert_eq!(plate_name(&mut app, 1), "Random", "out of the party");
+    assert_eq!(
+        app.world().resource::<HallPicks>().0.party,
+        vec![created.id]
+    );
+    assert_eq!(roots(&mut app), before, "nothing respawned");
+
+    click(&mut app, tick);
+    assert_eq!(plate_name(&mut app, 1), recruit.name, "back in");
+    assert_eq!(roots(&mut app), before, "nothing respawned");
+
+    // A filled plate's press takes its hero out.
+    let plate = enabled(&mut app, &HallButton::Slot(0));
+    click(&mut app, plate);
+    assert_eq!(plate_name(&mut app, 0), recruit.name, "the rest move up");
+    assert_eq!(
+        app.world().resource::<HallPicks>().0.party,
+        vec![recruit.id]
+    );
+    assert_eq!(roots(&mut app), before, "nothing respawned");
 }

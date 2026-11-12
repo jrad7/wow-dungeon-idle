@@ -304,13 +304,33 @@ pub fn selectable_row(
     let label = label.into();
     let fonts = fonts.clone();
     (
+        row_face(theme::LIST_ROW),
+        Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
+            parent.spawn((RowHighlight, layer()));
+            if let Some(source) = image {
+                parent.spawn(portrait(source, theme::LIST_PORTRAIT));
+            }
+            parent.spawn(theme::text(&fonts, label, theme::FONT_BODY, theme::TEXT));
+        })),
+    )
+}
+
+/// A selectable row's face, `height` tall, with no content: its highlight is spawned, and the screen
+/// adds what the row holds after it. A direct child's text takes the row's label colour, so text in
+/// its own colour goes inside a child node.
+pub fn selectable_row_frame(height: f32) -> impl Bundle {
+    (row_face(height), children![(RowHighlight, layer())])
+}
+
+fn row_face(height: f32) -> impl Bundle {
+    (
         Button,
         UiButton::default(),
         TabIndex(0),
         ListRow,
         OwnFace,
         Node {
-            height: px(theme::LIST_ROW),
+            height: px(height),
             flex_shrink: 0.0,
             align_items: AlignItems::Center,
             column_gap: px(theme::SPACE_S),
@@ -319,13 +339,6 @@ pub fn selectable_row(
         },
         BackgroundColor(theme::ROW),
         Outline::new(px(0), px(0), theme::TRANSPARENT),
-        Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
-            parent.spawn((RowHighlight, layer()));
-            if let Some(source) = image {
-                parent.spawn(portrait(source, theme::LIST_PORTRAIT));
-            }
-            parent.spawn(theme::text(&fonts, label, theme::FONT_BODY, theme::TEXT));
-        })),
     )
 }
 
