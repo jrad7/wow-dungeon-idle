@@ -111,6 +111,8 @@ struct Fight {
     flights: Vec<(FxHandle, f32)>,
     /// `--extra-models`' stand-ins (task 4.4.3): no unit's, so nothing but the renderer sees them.
     extras: Vec<ModelHandle>,
+    /// A run's preparation fight (`[PRES-118]`): the party alone, and no roar at its end.
+    prepare: bool,
 }
 
 /// The fight on screen, if any, and the swirl around it.
@@ -217,13 +219,17 @@ impl FightScene {
         renderer: &mut dyn Renderer,
     ) {
         match kind {
-            EventKind::CombatStarted { pack, units, .. } => {
+            EventKind::CombatStarted {
+                pack,
+                units,
+                prepare,
+            } => {
                 let inactive = inactive_of(content, pack);
                 let cast: Vec<_> = units
                     .iter()
                     .map(|unit| (unit, status_at_start(unit, &inactive)))
                     .collect();
-                self.stage(&cast, cut, walk, content, renderer);
+                self.stage(&cast, *prepare, cut, walk, content, renderer);
             }
             EventKind::SegmentEntered { .. }
             | EventKind::WalkProgress { .. }
@@ -337,7 +343,9 @@ impl FightScene {
             .iter()
             .map(|unit| (&unit.spawn, unit.status))
             .collect();
-        self.stage(&cast, true, walk, content, renderer);
+        // Only a preparation fight has no enemy (spec 06 §3.11); the view does not say otherwise.
+        let prepare = view.units.iter().all(|unit| unit.spawn.team == Team::Party);
+        self.stage(&cast, prepare, true, walk, content, renderer);
         for unit in &view.units {
             if let Some(cast) = &unit.cast {
                 self.on_cast(
@@ -525,6 +533,7 @@ impl FightScene {
     fn stage(
         &mut self,
         cast: &[(&UnitSpawn, UnitStatus)],
+        prepare: bool,
         at_once: bool,
         walk: &mut WalkScene,
         content: &ContentDb,
@@ -586,6 +595,7 @@ impl FightScene {
             auras: BTreeMap::new(),
             flights: Vec::new(),
             extras,
+            prepare,
         });
         self.begin_cover(Cover::Stage, at_once, walk, renderer);
     }
@@ -859,6 +869,8 @@ impl FightScene {
             return;
         };
         fight.ended = true;
+        // Nobody was beaten in a preparation (`[PRES-118]`).
+        let roar = victory && !cut && !fight.prepare;
         for body in fight.bodies.values_mut() {
             if body.fleeing.take().is_some() {
                 renderer.set_visible(body.model, false);
@@ -867,7 +879,7 @@ impl FightScene {
             if body.down || body.fled {
                 continue;
             }
-            if victory && !cut && body.team == Team::Party {
+            if roar && body.team == Team::Party {
                 renderer.play_animation(body.model, AnimationId::BATTLE_ROAR, false);
             } else if held {
                 renderer.play_animation(body.model, AnimationId::STAND, true);

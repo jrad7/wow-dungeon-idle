@@ -34,6 +34,8 @@ pub struct DamageMeter {
     start: Option<Tick>,
     end: Option<Tick>,
     last: Tick,
+    /// In a run's preparation fight, which the meter neither resets for nor counts (`[PRES-118]`).
+    preparing: bool,
     /// Something shown has moved since the panel last drew it.
     pub changed: bool,
 }
@@ -63,6 +65,9 @@ impl DamageMeter {
         }
         self.last = event.tick;
         match &event.kind {
+            EventKind::CombatStarted { prepare: true, .. } => self.preparing = true,
+            EventKind::CombatEnded { .. } if self.preparing => self.preparing = false,
+            EventKind::Damage { .. } | EventKind::Heal { .. } if self.preparing => {}
             EventKind::CombatStarted { units, .. } => {
                 self.members = units
                     .iter()
@@ -581,11 +586,18 @@ mod tests {
         let mut meter = DamageMeter::default();
         let mut checked = 0;
         let mut ran = false;
+        // The run's preparation fight is not the meter's (`[PRES-118]`).
+        let mut preparing = false;
         for _ in 0..200_000 {
             session.tick();
             for event in crate::player::drain_for_test(&mut session) {
                 meter.note(&event, &content);
-                if let EventKind::CombatEnded { totals, .. } = &event.kind {
+                if let EventKind::CombatStarted { prepare, .. } = &event.kind {
+                    preparing = *prepare;
+                }
+                if let EventKind::CombatEnded { totals, .. } = &event.kind
+                    && !preparing
+                {
                     let shown = meter.rows();
                     assert!(!shown.is_empty(), "a fight with no party on the meter");
                     for row in &shown {
@@ -611,6 +623,55 @@ mod tests {
         }
         assert!(ran, "the run started");
         assert!(checked >= 3, "only {checked} fights checked");
+    }
+
+    // [PRES-118] A run's preparation fight neither resets the meter nor feeds it: after it nothing is
+    // on the meter, and the first pack fight's bars and clock are that fight's alone.
+    #[test]
+    fn meter_ignores_preparation() {
+        let mut meter = DamageMeter::default();
+        let prepare = at(
+            1,
+            EventKind::CombatStarted {
+                prepare: true,
+                pack: String::new(),
+                units: vec![
+                    spawn(1, Team::Party, 0, "spec:warrior.protection"),
+                    spawn(2, Team::Party, 1, "spec:mage.fire"),
+                ],
+            },
+        );
+        let mended = at(
+            5,
+            EventKind::Heal {
+                source: UnitId(2),
+                target: UnitId(1),
+                amount: 40,
+                school: School::Holy,
+                overheal: 0,
+                crit: false,
+                hp: 100,
+            },
+        );
+        feed(
+            &mut meter,
+            &[prepare, hit(4, 2, 1, 30, 0), mended, ended(70)],
+        );
+        assert!(
+            !meter.has_fight(),
+            "the preparation is no fight of the meter's"
+        );
+        assert!(meter.rows().is_empty(), "{:?}", meter.rows());
+        assert_eq!(meter.healing(UnitId(2)), None);
+
+        feed(
+            &mut meter,
+            &[started(100), hit(105, 1, 9, 25, 0), ended(120)],
+        );
+        assert!(meter.has_fight());
+        assert_eq!(damage_by_unit(&meter), vec![(1, 25), (2, 0), (3, 0)]);
+        assert_eq!(meter.healing(UnitId(2)), Some(0));
+        assert_eq!(meter.fight_secs(), 2, "the pack fight's 20 ticks");
     }
 
     // [PRES-045] Overkill and a unit's damage to itself do not count.

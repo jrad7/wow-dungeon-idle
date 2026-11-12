@@ -453,6 +453,9 @@ fn dispatch_one(
     let kind = &event.kind;
     dispatch.coverage.note_dispatched(kind);
     let change = moves.router.route(kind);
+    if let EventKind::CombatStarted { prepare, .. } = kind {
+        control.note_fight(*prepare);
+    }
     match (change, kind) {
         (Some(Move::OpenChoice), EventKind::ChoiceRequested { choice }) => {
             moves.open_choice = Some(choice.clone());

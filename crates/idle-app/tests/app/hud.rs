@@ -604,8 +604,14 @@ fn abandon_asks_and_then_ends_the_run() {
     let mut app = app();
     let mut issued = Issued::default();
     into_a_run(&mut app, &mut issued);
+    // A pack fight, past the run's preparation (`[PRES-118]`).
     until(&mut app, "a fight", |app| {
         run_state(app) == Some(RunState::Combat)
+            && app
+                .world()
+                .resource::<Hud>()
+                .shown()
+                .is_some_and(|shown| !shown.walk && !shown.enemies.is_empty())
     });
     let abandon = find::<AbandonButton>(&mut app)[0];
     press(&mut app, abandon);

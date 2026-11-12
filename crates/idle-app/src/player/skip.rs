@@ -34,6 +34,8 @@ pub struct Control {
     /// A pop-up holds the timeline and the sim until it is closed: the boss loot results (issue #7,
     /// `[PRES-114]`).
     held: bool,
+    /// The fight let out last is a run's preparation (`[PRES-118]`), for the skip's line.
+    preparing: bool,
 }
 
 impl Control {
@@ -73,6 +75,11 @@ impl Control {
         }
     }
 
+    /// A fight has been let out: whether it is a run's preparation.
+    pub(crate) const fn note_fight(&mut self, prepare: bool) {
+        self.preparing = prepare;
+    }
+
     /// A fight has come out with `Settings.skip_combat` on. Pass through a skip already on its way.
     pub(crate) fn arm_skip(&mut self) {
         if self.skip == Skip::Off {
@@ -88,9 +95,11 @@ impl Control {
     }
 }
 
-/// A skip's one line (spec 10 §3.4), if this event is where it lands.
-fn landing(kind: &EventKind) -> Option<&'static str> {
+/// A skip's one line (spec 10 §3.4), if this event is where it lands. `preparing`: the fight it ends
+/// is a run's preparation (`[PRES-118]`).
+fn landing(kind: &EventKind, preparing: bool) -> Option<&'static str> {
     match kind {
+        EventKind::CombatEnded { .. } if preparing => Some("Preparation skipped."),
         EventKind::CombatEnded { victory: true, .. } => Some("Fight skipped: victory."),
         EventKind::CombatEnded { victory: false, .. } => Some("Fight skipped: defeat."),
         EventKind::RunFinished { .. } => Some("Skipped to the end of the run."),
@@ -128,7 +137,7 @@ impl Frame<'_> {
                 continue;
             };
             if self.control.skip == Skip::ToFightEnd
-                && let Some(line) = landing(&released.event.kind)
+                && let Some(line) = landing(&released.event.kind, self.control.preparing)
             {
                 self.control.skip = Skip::FinishTick(released.event.tick.0);
                 result = Some(line.to_owned());

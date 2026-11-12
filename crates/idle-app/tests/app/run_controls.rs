@@ -9,6 +9,7 @@ use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::choice_ui::{ChoiceAnswer, ChoiceOverlay};
+use idle_app::hud::Hud;
 use idle_app::player::controls::{PausedLabel, SkipButton};
 use idle_app::player::frames::Frames;
 use idle_app::player::skip::Control;
@@ -17,6 +18,7 @@ use idle_app::player::{Dispatch, Player};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::ui::{Portrait, Toast};
 use idle_app::{AppConfig, AppState, RunState, Session};
+use idle_content::common::ChoiceKind;
 use idle_sim::Command;
 use idle_sim::state::Speed;
 
@@ -95,6 +97,13 @@ fn answer_first(app: &mut App) {
 
 /// From the menu to a run of Ragefire Chasm, past its entrance event.
 fn into_a_run(app: &mut App) {
+    to_the_hub(app);
+    start_the_run(app);
+    past_the_entrance(app);
+}
+
+/// From the menu to the hub with one hero, a protection warrior, and auto-pick off.
+fn to_the_hub(app: &mut App) {
     until(app, "the main menu", |app| {
         app_state(app) == AppState::MainMenu
     });
@@ -115,6 +124,10 @@ fn into_a_run(app: &mut App) {
     app.update();
     answer_first(app);
     until(app, "the hub", |app| app_state(app) == AppState::Hub);
+}
+
+/// Ragefire Chasm from the hub, into the run's screen.
+fn start_the_run(app: &mut App) {
     intent(
         app,
         Intent::Issue(command(
@@ -124,7 +137,6 @@ fn into_a_run(app: &mut App) {
     until(app, "the walk", |app| {
         run_state(app) == Some(RunState::Walk)
     });
-    past_the_entrance(app);
 }
 
 /// Past the run's entrance (spec 06 §3.11): its preparation fight plays, the entrance event waits with
@@ -401,4 +413,97 @@ fn a_refused_command_shows_a_toast() {
     );
     assert_eq!(app.world().resource::<CommandFailures>().0.len(), 1);
     assert_eq!(run_state(&app), Some(RunState::Walk));
+}
+
+/// How many of a variant dispatch has let out so far.
+fn dispatched(app: &App, variant: &str) -> u64 {
+    app.world()
+        .resource::<Dispatch>()
+        .coverage
+        .rows()
+        .find(|row| row.0 == variant)
+        .map_or(0, |row| row.2)
+}
+
+// [PRES-118] A run opens on its preparation: the combat scene with the party's frames and no enemy's,
+// buffs cast and nobody walking, then the entrance event's overlay, then the walk.
+#[test]
+fn run_starts_with_preparation_scene() {
+    let mut app = app();
+    to_the_hub(&mut app);
+    start_the_run(&mut app);
+    until(&mut app, "the preparation's frames", |app| {
+        run_state(app) == Some(RunState::Combat)
+            && app
+                .world()
+                .resource::<Hud>()
+                .shown()
+                .is_some_and(|shown| !shown.walk)
+    });
+    let (party, enemies) = app
+        .world()
+        .resource::<Hud>()
+        .shown()
+        .map(|shown| (shown.party.len(), shown.enemies.len()))
+        .expect("the frames");
+    assert!(party >= 1, "the party's frames");
+    assert_eq!(enemies, 0, "no enemy in a preparation");
+    assert_eq!(dispatched(&app, "WalkProgress"), 0, "nobody walked first");
+
+    until(&mut app, "the entrance event", |app| {
+        run_state(app) == Some(RunState::Choice)
+    });
+    app.update();
+    assert_eq!(count::<ChoiceOverlay>(&mut app), 1);
+    assert_eq!(
+        session(&app).pending_choice().map(|choice| choice.kind),
+        Some(ChoiceKind::EventDecision)
+    );
+    assert!(dispatched(&app, "AbilityUsed") > 0, "the buffs went up");
+    assert_eq!(dispatched(&app, "CombatEnded"), 1, "the preparation ended");
+    assert_eq!(dispatched(&app, "WalkProgress"), 0, "and the walk waits");
+
+    past_the_entrance(&mut app);
+    until(&mut app, "the walk", |app| {
+        dispatched(app, "WalkProgress") > 0
+    });
+}
+
+// [PRES-118] With skip combat on, the run goes from its start to the entrance event at once, and the
+// toast says the preparation was skipped, not a fight.
+#[test]
+fn preparation_skips_with_skip_combat() {
+    let mut app = app();
+    to_the_hub(&mut app);
+    intent(
+        &mut app,
+        Intent::Issue(Command::SetSkipCombat { enabled: true }),
+    );
+    start_the_run(&mut app);
+    let mut longest = 0;
+    let mut current = 0;
+    for _ in 0..LIMIT {
+        if run_state(&app) == Some(RunState::Choice) {
+            break;
+        }
+        app.update();
+        if run_state(&app) == Some(RunState::Combat) {
+            current += 1;
+            longest = longest.max(current);
+        } else {
+            current = 0;
+        }
+    }
+    assert_eq!(run_state(&app), Some(RunState::Choice));
+    assert!(longest <= 3, "{longest} frames in the preparation");
+    app.update();
+    let lines = toasts(&mut app);
+    assert!(
+        lines.iter().any(|line| line == "Preparation skipped."),
+        "{lines:?}"
+    );
+    assert!(
+        !lines.iter().any(|line| line.starts_with("Fight skipped")),
+        "{lines:?}"
+    );
 }

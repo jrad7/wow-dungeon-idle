@@ -334,6 +334,7 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
             };
             format!("{} is no longer waiting: {why}", hero(snapshot, *id))
         }
+        EventKind::CombatStarted { prepare: true, .. } => "The party prepares.".to_owned(),
         EventKind::CombatStarted { pack, units, .. } => {
             let foes: Vec<_> = units
                 .iter()

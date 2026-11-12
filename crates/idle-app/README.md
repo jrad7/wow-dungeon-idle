@@ -199,7 +199,8 @@ The panel (300 px, a flat `ui::hud_frame` in the HUD style, issue #6, `[PRES-047
 kept for the app session; the hidden body stays spawned and up to date, so `TickerText` is always there to read. The
 HUD's tabs take no keys (`1–4` are speed and skip). `show_released` feeds `DamageMeter` each released event before the
 ticker: a party unit's `amount - overkill`, never to itself, so at `CombatEnded` it equals `UnitTotals.damage`
-(`[PRES-045]`). The last fight stays up until the next `CombatStarted`; `RunStarted` and the menu clear it. Its five
+(`[PRES-045]`). The last fight stays up until the next `CombatStarted`; `RunStarted` and the menu clear it. A run's
+preparation fight (`CombatStarted { prepare: true }`) neither resets nor feeds it (`[PRES-118]`). Its five
 bars are 18 px `ui::smooth_bar`s re-tinted to the class colour, `1. Name` left and `12.3K (215.4, 45%)` right (total,
 DPS over game ticks, share). Nothing under `TickerPanel` carries a `Skin`.
 
@@ -245,6 +246,11 @@ than 4.5 yards either side (`ArenaOverride::clear_left`) squeezes the party's la
 the constants at the top of `scene/combat.rs`. The fight
 then plays by event:
 
+A run opens on its preparation fight (`CombatStarted { prepare: true }`, spec 06 §3.11, `[PRES-118]`): the
+same staging with the party alone where the walk shows it at the path start, the ticker's "The party prepares.",
+no roar at its end, and the entrance event's pop-up over the arena until the walk takes the party back. Skip
+combat skips it like any fight, toasting "Preparation skipped." (`Control::note_fight`).
+
 | Event | Calls |
 |---|---|
 | `CastStarted` | The ability's hold (`tables::anim::cast_loop`), looped, if it has one, and `cast_visual(Hold)` on the caster with the event's targets on screen, less the caster, for a beam (tasks 4.8.2, 5.4.4), stopped however the cast ends: `AbilityUsed`, `CastInterrupted`, `UnitDied`, `UnitFled`, `CombatEnded`, the fight's end. Not on a skip, under the swirl, or once the fight has ended. Tagged `cutin`, a cut-in, below |
@@ -256,7 +262,7 @@ then plays by event:
 | `UnitResurrected` | `RISE`, back on the mark and in view if it had run |
 | `UnitFled` | `RUN`, a 1.6 s move to 13 yards behind it, then out of view |
 | `UnitActivated` | Into view |
-| `CombatEnded` | `BATTLE_ROAR` from the standing party on a win, and a fade to 70% on a wipe, which stays for the summary |
+| `CombatEnded` | `BATTLE_ROAR` from the standing party on a win (not after a run's preparation, `[PRES-118]`), and a fade to 70% on a wipe, which stays for the summary |
 
 `Beat::FightEnd`'s 1.5 s holds the timeline after `CombatEnded`, so the roar and the last fall show. The next
 thing the walk has to say starts another swirl, and under it the enemy goes and `WalkScene::resume` puts the column
