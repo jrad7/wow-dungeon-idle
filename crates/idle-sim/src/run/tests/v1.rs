@@ -46,7 +46,7 @@ fn boss_segment(db: &ContentDb, dungeon: &str, pack: &str) -> usize {
 /// A run of `dungeon` at `level`, standing on the boss node of `pack` and
 /// already fighting it.
 fn at_boss(seed: u64, level: u8, dungeon: &str, pack: &str) -> Game {
-    let db = db();
+    let db = full_db();
     let mut game = Game::new(db.clone(), seed);
     start_dungeon(&mut game, level, dungeon);
     let index = boss_segment(&db, dungeon, pack);
@@ -108,7 +108,7 @@ fn v1_trash_fights_per_run_within_band() {
         let mut total = 0;
         let (mut lo, mut hi) = (u32::MAX, 0);
         for seed in 0..u64::from(runs) {
-            let mut game = Game::new(db(), seed);
+            let mut game = Game::new(full_db(), seed);
             start_dungeon(&mut game, 20, dungeon);
             let (random, _, _) = walk_only(&mut game);
             total += random;
@@ -180,9 +180,9 @@ fn a_dungeon_without_pacing_walks_on_the_global_roll() {
                 want,
                 "{dungeon} seed {seed}: global numbers"
             );
-            differs |= walk(&db(), dungeon, seed).0 != want.0;
+            differs |= walk(&full_db(), dungeon, seed).0 != want.0;
         }
-        let shipped = db();
+        let shipped = full_db();
         let def = shipped.by_id(&DungeonId::new(dungeon).unwrap()).unwrap();
         if def.encounter_pacing.is_some() {
             assert!(differs, "{dungeon}: its encounter_pacing changed no walk");
@@ -195,7 +195,7 @@ fn a_dungeon_without_pacing_walks_on_the_global_roll() {
 // phase 2) below 33 %; never before, one stack each.
 #[test]
 fn smite_phases_fire_once_at_their_thresholds() {
-    let db = db();
+    let db = full_db();
     let (p2, p3) = (
         aura(&db, "aura:boss.smite.phase_2"),
         aura(&db, "aura:boss.smite.phase_3"),
@@ -233,7 +233,7 @@ fn smite_phases_fire_once_at_their_thresholds() {
 // enrages below 25 %.
 #[test]
 fn vancleef_adds_wake_at_half_hp() {
-    let db = db();
+    let db = full_db();
     let enrage = aura(&db, "aura:generic.enraged_30");
     let mut woke = 0;
     for seed in 0..5 {
@@ -267,7 +267,7 @@ fn vancleef_adds_wake_at_half_hp() {
 // Bolt); above it he uses his default list.
 #[test]
 fn cobrahn_serpent_form_swaps_his_gambits() {
-    let db = db();
+    let db = full_db();
     let serpent = aura(&db, "aura:boss.cobrahn.serpent_form");
     let mut swapped = 0;
     for seed in 0..5 {
@@ -297,7 +297,7 @@ fn cobrahn_serpent_form_swaps_his_gambits() {
 // clear.
 #[test]
 fn deadmines_sneed_sequence_and_cookie_epilogue() {
-    let db = db();
+    let db = full_db();
     let dm = db.by_id(&DungeonId::new(DM).unwrap()).unwrap();
     let sneed = boss_segment(&db, DM, "pack:dm.sneeds_shredder");
     assert!(matches!(

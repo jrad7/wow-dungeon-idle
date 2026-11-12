@@ -29,12 +29,17 @@ const RFC: &str = "dungeon:ragefire_chasm";
 
 fn db() -> Arc<ContentDb> {
     static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
+    // No entrance events (`crate::tests::no_preludes`): these tests start at
+    // the walk.
     DB.get_or_init(|| {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let base = root.join("../../content/base");
-        let combat = root.join("tests/packs/combat");
-        let run = root.join("tests/packs/run");
-        Arc::new(idle_content::load_dirs(&[&base, &combat, &run]).expect("base + test layers load"))
+        crate::tests::edited_packs(
+            &[
+                "../../content/base",
+                "tests/packs/combat",
+                "tests/packs/run",
+            ],
+            crate::tests::no_preludes,
+        )
     })
     .clone()
 }

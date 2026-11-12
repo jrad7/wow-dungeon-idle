@@ -1025,6 +1025,66 @@ const CASES: &[Case] = &[
         edit: |f| set(f, DUNGEON, 0, &["event_table", "0", "weight"], json!(0)),
         want: &["dungeon:rfc: event_table[0].weight: must be > 0"],
     },
+    // [RUN-027]
+    Case {
+        name: "prelude_events weight 0",
+        edit: |f| {
+            set(
+                f,
+                DUNGEON,
+                0,
+                &["prelude_events"],
+                json!([{ "event": "event:shrine", "weight": 0 }]),
+            )
+        },
+        want: &["dungeon:rfc: prelude_events[0].weight: must be > 0"],
+    },
+    // [RUN-027]
+    Case {
+        name: "prelude event option costs gold",
+        edit: |f| {
+            set(
+                f,
+                DUNGEON,
+                0,
+                &["prelude_events"],
+                json!([{ "event": "event:shrine", "weight": 1 }]),
+            );
+            set(
+                f,
+                "events.json",
+                0,
+                &["options", "0", "cost"],
+                json!({ "gold_copper": 100 }),
+            );
+        },
+        want: &[
+            "dungeon:rfc: prelude_events[0].event: option `Pray` of `event:shrine` costs gold; run gold is 0 at the entrance (spec 06 §5.1, [RUN-027])",
+        ],
+    },
+    // [RUN-027]
+    Case {
+        name: "prelude event option starts a fight",
+        edit: |f| {
+            set(
+                f,
+                DUNGEON,
+                0,
+                &["prelude_events"],
+                json!([{ "event": "event:shrine", "weight": 1 }]),
+            );
+            set(
+                f,
+                "events.json",
+                0,
+                &["options", "1", "outcomes", "0", "do"],
+                json!([{ "fight": { "pack": "pack:rfc.troggs" } }]),
+            );
+        },
+        want: &[
+            "dungeon:rfc: prelude_events[0].event: option `Leave` of `event:shrine` has a `fight` outcome; an entrance event starts no fight (spec 06 §5.1, [RUN-027])",
+        ],
+    },
     Case {
         name: "unlock_requires cycle, no root dungeon",
         edit: |f| set(f, DUNGEON, 0, &["unlock_requires"], json!(["dungeon:rfc"])),

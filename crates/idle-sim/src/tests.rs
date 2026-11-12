@@ -51,6 +51,22 @@ fn read_pack(root: &std::path::Path, dir: &std::path::Path, out: &mut PackFiles)
     }
 }
 
+/// An [`edited_packs`] edit that empties every dungeon's `prelude_events`, for
+/// unit tests that start at the walk: with auto-pick off the entrance event
+/// (spec 06 §3.11, `[RUN-026]`) would wait as a choice, and its aura would
+/// change what they measure. `run/tests/prepare.rs` tests the entrance event
+/// on the shipped tables.
+pub(crate) fn no_preludes(_: &str, v: &mut serde_json::Value) {
+    if v["kind"] != "dungeon" {
+        return;
+    }
+    for d in v["items"].as_array_mut().into_iter().flatten() {
+        if let Some(d) = d.as_object_mut() {
+            d.remove("prelude_events");
+        }
+    }
+}
+
 /// The packs at `dirs` (relative to the crate root), layered in order,
 /// with `edit(path, json)` applied to every `.json` file first.
 pub(crate) fn edited_packs(

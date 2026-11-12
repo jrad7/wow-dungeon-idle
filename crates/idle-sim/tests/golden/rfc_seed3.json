@@ -1,6 +1,6 @@
 {
-  "name": "wc_seed3",
-  "content_hash": "blake3:1f62e4ce3ea4331e77acf44ed2d9249674946b08379fcd7c4a71e1fdf3910705",
+  "name": "rfc_seed3",
+  "content_hash": "blake3:6f529a5585b0a940bce11e480adfc4151f9cc101f82063f59d846f991797d2dd",
   "seed": 3,
   "commands": [
     [
@@ -41,28 +41,12 @@
           "modifiers": []
         }
       }
-    ],
-    [
-      5536,
-      "AcknowledgeSummary"
-    ],
-    [
-      5536,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:wailing_caverns",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
     ]
   ],
-  "ticks": 19187,
+  "ticks": 4266,
   "expect": {
-    "event_hash": "blake3:330641fbea4eddc7d9d3cf691c4e45dfb3dd6204e14921f82c4d7db533dd2710",
-    "state_hash": "blake3:77feed4a4d9c52479b3fac1b06bef375ca87639928653698168e75fbd48b6ab0",
-    "outcome": "cleared"
+    "event_hash": "blake3:b415825a287e7246ab9b0497d3fb5289df074c0dce69f9e4fbd427ba87fc03bf",
+    "state_hash": "blake3:b03f4d69a4f52d4f00e383bf21088bc44e41023148b1043a67e3b7b56b770c74",
+    "outcome": "wiped"
   }
 }

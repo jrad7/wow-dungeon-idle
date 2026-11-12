@@ -741,6 +741,7 @@ const WISDOM_AURA: &str = "aura:consumable.elixir_of_wisdom";
 /// `content/base` with `tables` dropping only Elixir of Wisdom, always.
 fn always_elixir(tables: &'static [&'static str]) -> Arc<ContentDb> {
     crate::tests::edited_packs(&["../../content/base"], move |path, v| {
+        crate::tests::no_preludes(path, v);
         if !path.contains("loot/") {
             return;
         }

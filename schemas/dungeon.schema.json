@@ -129,6 +129,13 @@
           ],
           "default": null
         },
+        "prelude_events": {
+          "description": "The entrance events: one is drawn by weight after the run's\npreparation fight (spec 06 §3.11, `[RUN-026]`); empty walks on.\n`pack_override` is unused here (`[RUN-027]`: no `Fight` outcome).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EventTableEntry"
+          }
+        },
         "recommended_item_level": {
           "type": "integer",
           "format": "uint16",

@@ -365,7 +365,10 @@ run, guild, progression, loot, policy, offline, save).
   nothing, and `death::check` wins once every standing hero is `Ready` on a
   full bar or at `tuning:combat.prepare_max_ticks`, never a wipe;
   `rewards::prepared` keeps its run buffs (`modifiers::store`) and carries
-  vitals, pays nothing, and walks on (`[RUN-024]`, `[RUN-025]`); `walk::system`
+  vitals, pays nothing, then triggers the dungeon's entrance event
+  (`events::draw_prelude`, one `prelude_draw` from `prelude_events`, asked as
+  any event; an empty table walks on at once) whose answer walks on through
+  `run::proceed` (`[RUN-024]`-`[RUN-026]`); `walk::system`
   (one progress tick and its `WalkProgress { index, progress_bp }`,
   `[SIM-053]`, `steps_since_fight` +1 or reset to 0 in an
   `encounters: false` segment, at most one `walk::roll`: min/max/ramp/cap

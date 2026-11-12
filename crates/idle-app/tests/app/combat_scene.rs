@@ -49,11 +49,11 @@ fn script(name: &str) -> Script {
 
 const GOLDENS: [&str; 8] = [
     "dm_seed2",
-    "dm_seed3",
+    "dm_seed4",
     "rfc_seed1",
     "rfc_seed6",
-    "rfc_seed4",
-    "wc_seed3",
+    "rfc_seed3",
+    "wc_seed2",
     "wc_seed1",
     "rfc_invite_seed1",
 ];

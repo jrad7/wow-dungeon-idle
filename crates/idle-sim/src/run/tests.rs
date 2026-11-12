@@ -26,13 +26,27 @@ mod rolls;
 mod stalemate;
 mod v1;
 
-fn db() -> Arc<ContentDb> {
+/// The base pack and the combat test layer, as shipped: entrance events and all.
+fn full_db() -> Arc<ContentDb> {
     static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
     DB.get_or_init(|| {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let base = root.join("../../content/base");
         let layer = root.join("tests/packs/combat");
         Arc::new(idle_content::load_dirs(&[&base, &layer]).expect("base + combat layer loads"))
+    })
+    .clone()
+}
+
+/// [`full_db`] with no entrance events (`crate::tests::no_preludes`): these
+/// tests start at the walk.
+fn db() -> Arc<ContentDb> {
+    static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
+    DB.get_or_init(|| {
+        crate::tests::edited_packs(
+            &["../../content/base", "tests/packs/combat"],
+            crate::tests::no_preludes,
+        )
     })
     .clone()
 }
@@ -111,8 +125,8 @@ fn start_unprepared(game: &mut Game, level: u8, dungeon: &str) {
     super::start(&mut game.ctx(), dungeon, party(level), None);
 }
 
-/// Plays a just-started run through its preparation (spec 06 §3.11) to the
-/// walk's first tick, so a test of the walk starts where the walk does. The
+/// Plays a just-started run through its preparation (spec 06 §3.11) and,
+/// with auto-pick on, its entrance event to the walk's first tick, so a test of the walk starts where the walk does. The
 /// preparation's events are dropped.
 fn prepare(game: &mut Game) {
     for _ in 0..1_000 {
@@ -122,7 +136,9 @@ fn prepare(game: &mut Game) {
                 .combat
                 .as_ref()
                 .is_some_and(|c| c.site == FightSite::Prepare);
-        if !preparing {
+        // With auto-pick on, the entrance event is answered on the next tick.
+        let answering = game.state.settings.auto_pick && game.pending_choice().is_some();
+        if !preparing && !answering {
             game.drain_events();
             return;
         }

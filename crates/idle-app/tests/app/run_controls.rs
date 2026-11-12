@@ -93,7 +93,7 @@ fn answer_first(app: &mut App) {
     );
 }
 
-/// From the menu to a run of Ragefire Chasm.
+/// From the menu to a run of Ragefire Chasm, past its entrance event.
 fn into_a_run(app: &mut App) {
     until(app, "the main menu", |app| {
         app_state(app) == AppState::MainMenu
@@ -123,6 +123,33 @@ fn into_a_run(app: &mut App) {
     );
     until(app, "the walk", |app| {
         run_state(app) == Some(RunState::Walk)
+    });
+    past_the_entrance(app);
+}
+
+/// Past the run's entrance (spec 06 §3.11): its preparation fight plays, the entrance event waits with
+/// auto-pick off and is answered by its first open option, and the sim walks segment 0.
+fn past_the_entrance(app: &mut App) {
+    until(app, "the entrance event", |app| {
+        session(app)
+            .pending_choice()
+            .is_some_and(|c| c.kind == idle_content::common::ChoiceKind::EventDecision)
+    });
+    let answered = session(app).now().0;
+    answer_first(app);
+    // The player shows the event after the sim has it, so wait for the screen to be past the answer too.
+    until(app, "the walk after the entrance", |app| {
+        session(app)
+            .snapshot()
+            .run
+            .is_some_and(|r| r.phase == idle_sim::state::RunPhase::Walking)
+            && app
+                .world()
+                .resource::<idle_app::player::Player>()
+                .0
+                .presented_tick()
+                > answered
+            && run_state(app) == Some(RunState::Walk)
     });
 }
 
@@ -364,14 +391,6 @@ fn a_choice_suspends_the_player_until_answered() {
 fn a_refused_command_shows_a_toast() {
     let mut app = app();
     into_a_run(&mut app);
-    // Past the run's preparation fight (spec 06 §3.11): the sim walks.
-    until(&mut app, "the sim walking", |app| {
-        session(app)
-            .snapshot()
-            .run
-            .is_some_and(|r| r.phase == idle_sim::state::RunPhase::Walking)
-            && run_state(app) == Some(RunState::Walk)
-    });
     intent(&mut app, Intent::Issue(Command::AcknowledgeSummary));
     app.update();
     let shown = toasts(&mut app);
