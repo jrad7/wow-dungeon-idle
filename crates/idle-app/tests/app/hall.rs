@@ -28,7 +28,7 @@ use idle_app::ui::{
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
-use idle_render::{RecordingRenderer, RenderCall, RenderEvent, RenderLog};
+use idle_render::{ModelHandle, RecordingRenderer, RenderCall, RenderEvent, RenderLog};
 use idle_sim::state::Speed;
 use idle_sim::{Command, Game, Phase};
 
@@ -822,6 +822,27 @@ fn stage_calls(log: &RenderLog, since: usize) -> (Vec<idle_render::CharacterVisu
     (spawned, despawned)
 }
 
+/// `[PRES-122]` The `in_front` flag set on each model spawned since `since`, in spawn order: `None`
+/// for a spawn with no `SetInFront` before the next spawn. The flag's handle is returned with it.
+fn in_front_after_spawns(log: &RenderLog, since: usize) -> Vec<Option<(ModelHandle, bool)>> {
+    let calls = log.calls_since(since);
+    let mut flags = Vec::new();
+    for (at, call) in calls.iter().enumerate() {
+        if !matches!(call, RenderCall::Spawn { .. }) {
+            continue;
+        }
+        let flag = calls[at + 1..]
+            .iter()
+            .take_while(|c| !matches!(c, RenderCall::Spawn { .. }))
+            .find_map(|c| match c {
+                RenderCall::SetInFront { model, in_front } => Some((*model, *in_front)),
+                _ => None,
+            });
+        flags.push(flag);
+    }
+    flags
+}
+
 /// The star's containers' centres on screen, by place.
 fn star_centres(app: &mut App) -> Vec<Vec2> {
     let world = app.world_mut();
@@ -892,6 +913,21 @@ fn the_party_stands_on_the_stage() {
     assert_eq!(spawned, looks, "one per hero, in place order, as it looks");
     assert_eq!(despawned, 0);
     assert_eq!(standing(&app), 3);
+    // [PRES-122] spec 10 §3.8 (issue #21 round 3): every place's model is drawn over the view's map,
+    // its spawn followed by `set_in_front(handle, true)` for that very handle.
+    let handles: Vec<_> = app
+        .world()
+        .resource::<PartyModels>()
+        .slots
+        .iter()
+        .flatten()
+        .map(|stood| Some((stood.handle, true)))
+        .collect();
+    assert_eq!(
+        in_front_after_spawns(&log, 0),
+        handles,
+        "each model in front"
+    );
 
     // The last hero out: one model goes, and nothing else moves.
     let since = log.len();
@@ -915,6 +951,12 @@ fn the_party_stands_on_the_stage() {
     settle(&mut app);
     assert_eq!(standing(&app), 2, "back on the hall, back on the stage");
     assert_eq!(stage_calls(&log, since).0, looks[..2]);
+    assert!(
+        in_front_after_spawns(&log, since)
+            .iter()
+            .all(|flag| matches!(flag, Some((_, true)))),
+        "stood again, in front again"
+    );
 
     let since = log.len();
     app.world_mut().write_message(Intent::QuitToMenu);
@@ -1221,6 +1263,17 @@ fn the_hall_looks_through_the_picked_dungeons_view() {
     settle(&mut app);
     assert_eq!(interior_calls(&log, since), [None, Some(RFC_MAP)]);
     assert_eq!(interiors(&app), 1, "the run's interior, and only that one");
+    // [PRES-122] issue #21 round 3: only the hall draws its models over the world; a run's stand in it.
+    let run = log.calls_since(since);
+    assert!(
+        run.iter().any(|c| matches!(c, RenderCall::Spawn { .. })),
+        "the run spawned its models"
+    );
+    assert!(
+        !run.iter()
+            .any(|c| matches!(c, RenderCall::SetInFront { .. })),
+        "no run model is set in front"
+    );
 }
 
 // [PRES-013] [PRES-122] issue #21 round 2: a hall view whose map fails leaves the models standing alone

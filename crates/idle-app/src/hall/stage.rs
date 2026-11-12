@@ -3,8 +3,10 @@
 //! left, upper right and lower right, the healer at the lower left. Each container is the action
 //! button's slot frame with an open middle over a name plate. The stage's node is a
 //! [`SeeThrough`](crate::ui::SeeThrough), so the world view shows through the hub window there, and
-//! each place's hero stands as a model, in their gear, inside their frame's opening: placed in front of
-//! whatever camera the stage has, at the distance where they fill the opening ([`place_pose`]).
+//! each place's hero stands as a model, in their gear, inside their frame's opening: posed in front of
+//! whatever camera the stage has, at the distance where they fill the opening ([`place_pose`]), and drawn
+//! over the world (`ModelRenderer::set_in_front`, issue #21 round 3), so nothing in the view's map, its
+//! ground, walls, fog or portal, hides or dims them.
 //!
 //! A slot is respawned only when its hero or that hero's look changed, and moved with `set_pose` when
 //! its frame or the camera moves. Leaving the tab or the hub despawns them all, so hero creation, a run
@@ -134,7 +136,8 @@ fn camera_frame(camera: &CameraPose) -> (Vec3, Vec3, Vec3) {
 /// `[PRES-122]` Where place `slot`'s model stands so it fills its frame's opening `rect` (`(centre,
 /// size)` in the screen's pixels, of a `screen` that size) seen from `camera`: at the distance where
 /// [`MODEL_HEIGHT`] is 90 % of the opening's height (within `NEAR..FAR`), its feet on the opening's
-/// bottom-middle, facing the camera. An unknown screen or opening takes the default screen and the
+/// bottom-middle, facing the camera. The depth sets the model's size in the frame only: the hall draws
+/// its models over the map, so whatever the map has at that depth does not hide them. An unknown screen or opening takes the default screen and the
 /// place's [`star_layout`] over it.
 pub fn place_pose(camera: &CameraPose, rect: (Vec2, Vec2), screen: Vec2, slot: usize) -> Pose {
     let (screen, (centre, size)) = if screen.min_element() > 1.0 && rect.1.min_element() > 1.0 {
@@ -288,6 +291,9 @@ pub(crate) fn stand_party(
             }
             (None, Some((hero, look))) => {
                 let handle = renderer.0.spawn(&character_visual(&look), "", pose);
+                // Drawn over the view's map, so no ground, wall, fog or portal hides or dims it
+                // (issue #21 round 3). A run's models never ask for this.
+                renderer.0.set_in_front(handle, true);
                 renderer.0.play_animation(handle, AnimationId::STAND, true);
                 models.slots[slot] = Some(Stood {
                     hero,
