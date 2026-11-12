@@ -217,16 +217,6 @@ pub fn spec_icon(db: &ContentDb, hero: &HeroView) -> Option<IconRef> {
     spec.icon.clone().map(IconRef)
 }
 
-/// A hero's spec painting, the talent tree's background (`SpecDef.art`, issue #21); `None` where
-/// content gives none.
-pub fn spec_art(db: &ContentDb, hero: &HeroView) -> Option<String> {
-    let spec = db
-        .table::<kind::Spec>()
-        .key_str(&hero.spec)
-        .map(|key| db.get(key))?;
-    spec.art.clone()
-}
-
 /// "Protection Warrior": what a hero does, for a slot plate.
 pub fn spec_line(db: &ContentDb, hero: &HeroView) -> String {
     let class = name_of::<kind::Class>(db, &hero.class, |d| d.name.clone());

@@ -16,7 +16,7 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::hall::stage::{PartyModels, home_camera, view_camera};
 use idle_app::hall::{
-    CropToFill, DungeonText, DungeonTick, HallButton, HallPicks, PartyEdge, PartyStage, RosterArt,
+    CropToFill, DungeonText, DungeonTick, HallButton, HallPicks, PartyEdge, PartyStage,
     SelectedHero, SlotPlate, StarPlace, TalentDot,
 };
 use idle_app::hub::{GuildNameField, HubButton, HubTab};
@@ -338,18 +338,6 @@ fn plate_backing(app: &mut App, slot: usize) -> (Vec<Color>, usize) {
         .filter(|e| world.get::<CropToFill>(*e).is_some())
         .count();
     (fills, paintings)
-}
-
-/// A hero's spec painting, as content names it.
-fn spec_art_of<'a>(
-    db: &'a idle_content::ContentDb,
-    hero: &idle_sim::snapshot::HeroView,
-) -> &'a str {
-    let key = db
-        .table::<idle_content::id::kind::Spec>()
-        .key_str(&hero.spec)
-        .expect("the spec");
-    db.get(key).art.as_deref().expect("every spec has art")
 }
 
 /// Slot `slot`'s plate's name, as shown.
@@ -983,8 +971,8 @@ fn under(world: &World, root: Entity) -> Vec<Entity> {
 // [PRES-050] [PRES-061] spec 10 §3.7 (issue #21, D4 (a)): a roster row shows three pictures of one size,
 // each in the slot frame (the race portrait, the class crest, the spec's icon), and the hero's name as
 // its only text; "Level N <Rarity> <Race> <Spec> <Class>" is in its tooltip.
-// [PRES-120] spec 10 §3.7 (issue #21 round 3): every row lies on its hero's spec painting, under the
-// row's pictures.
+// [PRES-120] spec 10 §3.7 (issue #21 round 4): every row lies on solid black, as the party plates,
+// under the row's pictures.
 #[test]
 fn a_roster_row_is_three_pictures_and_a_name() {
     let mut app = hall(founded());
@@ -1046,26 +1034,18 @@ fn a_roster_row_is_three_pictures_and_a_name() {
     );
     let tip = world.get::<Tooltip>(row).expect("a tooltip");
     let line = idle_app::hall::hero_line(&db, &hero);
-    let painting: Vec<Entity> = all
+    // [PRES-120] spec 10 §3.7 (issue #21 round 4): a row lies on solid black, no painting
+    let fills: Vec<Color> = world
+        .get::<Children>(row)
+        .expect("the row's parts")
         .iter()
-        .copied()
-        .filter(|e| world.get::<RosterArt>(*e) == Some(&RosterArt(hero.id)))
+        .filter(|e| world.get::<ZIndex>(*e) == Some(&ZIndex(-1)))
+        .filter_map(|e| world.get::<BackgroundColor>(e).map(|c| c.0))
         .collect();
-    assert_eq!(painting.len(), 1, "one painting");
-    let painting = painting[0];
+    assert_eq!(fills, vec![theme::PLATE_FILL], "solid black under the row");
     assert!(
-        world.get::<CropToFill>(painting).is_some(),
-        "cut, not stretched"
-    );
-    assert_eq!(
-        world.get::<Portrait>(painting).expect("a picture").source,
-        PortraitSource::Art(spec_art_of(&db, &hero).to_owned()),
-        "the spec's painting"
-    );
-    assert_eq!(
-        world.get::<ZIndex>(painting),
-        Some(&ZIndex(-1)),
-        "under the row's pictures"
+        all.iter().all(|e| world.get::<CropToFill>(*e).is_none()),
+        "no painting under the row"
     );
     assert!(
         world

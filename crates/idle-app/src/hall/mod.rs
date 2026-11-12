@@ -35,12 +35,12 @@ use crate::states::AppState;
 use crate::ui::{
     Disabled, GoldEdge, ModalSpec, Part, Portrait, PortraitSource, SeeThrough, Skin, TipLine,
     TipTone, Tooltip, UiButton, UiEvent, UiFonts, big_button, button, cancel_box, check_box,
-    divider, empty_portrait, gold_edge, icon_button, modal, portrait, scroll_body,
-    selectable_row_frame, slot_frame, theme, window,
+    divider, empty_portrait, gold_edge, icon_button, modal, scroll_body, selectable_row_frame,
+    slot_frame, theme, window,
 };
 use model::{
     Difficulty, PARTY_SLOTS, Picks, Tone, blocked_line, clear_line, difficulty, dungeon_art,
-    level_range, lock_line, modifier_tip, party_level, plate, race_portrait, spec_art, spec_icon,
+    level_range, lock_line, modifier_tip, party_level, plate, race_portrait, spec_icon,
     start_problem, trait_lines,
 };
 
@@ -113,8 +113,7 @@ pub enum DungeonText {
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DungeonBanner;
 
-/// A picture cut to its node's shape, never stretched: the dungeon banner, a roster row's painting
-/// ([`crop_to_fill`]).
+/// A picture cut to its node's shape, never stretched: the dungeon banner ([`crop_to_fill`]).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CropToFill;
 
@@ -126,11 +125,6 @@ pub struct DungeonTick(pub String);
 /// itself (the row is).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PartyEdge(pub HeroId);
-
-/// A roster row's painting: the hero's spec art under a wash, behind the row's pictures and name
-/// (issue #21 round 3).
-#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-pub struct RosterArt(pub HeroId);
 
 /// A roster row's hover as built, without the line [`sync_picks`] adds while the hero's role is full
 /// (issue #21 round 2, D9 (a)).
@@ -688,9 +682,8 @@ pub fn hero_line(db: &idle_content::ContentDb, hero: &HeroView) -> String {
 /// A roster row (issue #21): the face, the class crest and the spec icon, one size, each in the
 /// action button's slot frame, then the name in its rarity's colour, the only text. A gold dot sits on
 /// the spec icon while a talent waits; the hero's line, traits and the waiting talent show on hover. A
-/// gold edge, hidden here, marks a hero in the party ([`sync_picks`] shows it). The row lies on the
-/// hero's spec painting ([`RosterArt`]) under a wash (issue #21 round 3); a snapshot change rebuilds
-/// the hall, so a new spec repaints it.
+/// gold edge, hidden here, marks a hero in the party ([`sync_picks`] shows it). The row lies on solid
+/// black, as the party plates (issue #21 round 4).
 fn roster_row(
     commands: &mut Commands,
     list: Entity,
@@ -728,36 +721,22 @@ fn roster_row(
         .id();
     built.push((meaning, row));
     commands.spawn((ChildOf(row), gold_edge(), PartyEdge(hero.id)));
-    // Under everything on the row, its highlight and gold edge included: the hero's spec painting,
-    // then a wash so the name reads (issue #21 round 3).
-    if let Some(art) = spec_art(db, hero) {
-        let fill = || Node {
+    // Under everything on the row, its highlight and gold edge included: solid black, as the party
+    // plates (issue #21 round 4).
+    commands.spawn((
+        ChildOf(row),
+        Node {
             position_type: PositionType::Absolute,
             left: px(0),
             right: px(0),
             top: px(0),
             bottom: px(0),
             ..default()
-        };
-        let painting = commands
-            .spawn((
-                ChildOf(row),
-                portrait(PortraitSource::Art(art), theme::ROSTER_ROW),
-                CropToFill,
-                RosterArt(hero.id),
-                ZIndex(-1),
-                Pickable::IGNORE,
-            ))
-            .id();
-        commands.entity(painting).insert(fill());
-        commands.spawn((
-            ChildOf(row),
-            fill(),
-            BackgroundColor(theme::PLATE_SHADE),
-            ZIndex(-1),
-            Pickable::IGNORE,
-        ));
-    }
+        },
+        BackgroundColor(theme::PLATE_FILL),
+        ZIndex(-1),
+        Pickable::IGNORE,
+    ));
     let crest = PortraitSource::Class {
         class: hero.class.clone(),
         race: hero.race.clone(),
