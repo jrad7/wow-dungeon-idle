@@ -309,7 +309,9 @@ pub const QUEST_DEADLY: Color = rgb8(0xFF, 0x20, 0x20);
 /// A party place's name plate (issue #21, round 2) is sized by the star (`hall::stage::star_layout`);
 /// this is only its frame's starting height, before the star places it.
 pub const PLATE_MIN_HEIGHT: f32 = 24.0;
-/// The dark wash over a plate's painting, so its text reads on any part of it.
+/// A party plate's solid black, under its name and line (issue #21 round 3).
+pub const PLATE_FILL: Color = rgb8(0x00, 0x00, 0x00);
+/// The dark wash over a roster row's spec painting, so its name reads on any part of it.
 pub const PLATE_SHADE: Color = rgba8(0x00, 0x00, 0x00, 0x8C);
 /// The glue big button: the client's 156 by 33 stone face (issue #20), a little larger.
 pub const BIG_BUTTON_WIDTH: f32 = 170.0;

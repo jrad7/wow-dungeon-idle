@@ -243,8 +243,6 @@ pub struct Plate {
     pub portrait: Option<String>,
     /// The class and race, for the crest.
     pub crest: Option<(String, String)>,
-    /// The painting behind the plate: the hero's spec art; `None` shows the gold dialog fill.
-    pub art: Option<String>,
     pub name: String,
     /// The name's colour, in words beside it on the roster (`[PRES-061]`); `None` for a random.
     pub rarity: Option<Rarity>,
@@ -266,7 +264,6 @@ pub fn plate(db: &ContentDb, snapshot: &Snapshot, picks: &Picks, slot: usize) ->
             hero: Some(hero.id),
             portrait: race_portrait(db, hero),
             crest: Some((hero.class.clone(), hero.race.clone())),
-            art: spec_art(db, hero),
             name: hero.name.clone(),
             rarity: Some(hero.rarity),
             line: spec_line(db, hero),
@@ -276,7 +273,6 @@ pub fn plate(db: &ContentDb, snapshot: &Snapshot, picks: &Picks, slot: usize) ->
             hero: None,
             portrait: Some(RANDOM_PORTRAIT.to_owned()),
             crest: None,
-            art: None,
             name: "Random".to_owned(),
             rarity: None,
             line: PLACES.get(slot).map_or("", |r| role_word(*r)).to_owned(),

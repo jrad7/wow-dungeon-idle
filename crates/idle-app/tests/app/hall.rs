@@ -16,15 +16,15 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::hall::stage::{PartyModels, home_camera, view_camera};
 use idle_app::hall::{
-    DungeonText, DungeonTick, HallButton, HallPicks, PartyEdge, PartyStage, SelectedHero,
-    SlotPlate, StarPlace, TalentDot,
+    CropToFill, DungeonText, DungeonTick, HallButton, HallPicks, PartyEdge, PartyStage, RosterArt,
+    SelectedHero, SlotPlate, StarPlace, TalentDot,
 };
 use idle_app::hub::{GuildNameField, HubButton, HubTab};
 use idle_app::render::{ActiveRenderer, Rendered};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::ui::{
     CancelBox, CancelLabel, Disabled, Divider, GoldEdge, ModalAnswer, Portrait, PortraitSource,
-    SlotFrame, SlotPicture, TextValue, Tooltip, UiButton, WindowTitle,
+    SlotFrame, SlotPicture, TextValue, Tooltip, UiButton, WindowTitle, theme,
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
@@ -316,26 +316,35 @@ fn roots(app: &mut App) -> Vec<Entity> {
     ids
 }
 
-/// Slot `slot`'s plate's painting, as shown (`None` while hidden), and its node.
-fn plate_art(app: &mut App, slot: usize) -> (Option<String>, Entity) {
+/// Slot `slot`'s plate's backing: the colours of the fills under everything on it (`ZIndex(-1)`),
+/// and how many cropped paintings it holds.
+fn plate_backing(app: &mut App, slot: usize) -> (Vec<Color>, usize) {
     let world = app.world_mut();
-    let mut plates = world.query::<&SlotPlate>();
-    let art = plates
+    let mut plates = world.query::<(Entity, &SlotPlate)>();
+    let plate = plates
         .iter(world)
-        .find(|p| p.slot == slot)
+        .find(|(_, p)| p.slot == slot)
         .expect("the plate")
-        .art;
-    let seen = world.get::<Visibility>(art).expect("its visibility");
-    let shown = match &world.get::<Portrait>(art).expect("a picture").source {
-        PortraitSource::Art(path) if *seen != Visibility::Hidden => Some(path.clone()),
-        _ => None,
-    };
-    (shown, art)
+        .0;
+    let fills = world
+        .get::<Children>(plate)
+        .expect("the plate's parts")
+        .iter()
+        .filter(|e| world.get::<ZIndex>(*e) == Some(&ZIndex(-1)))
+        .filter_map(|e| world.get::<BackgroundColor>(e).map(|c| c.0))
+        .collect();
+    let paintings = under(world, plate)
+        .into_iter()
+        .filter(|e| world.get::<CropToFill>(*e).is_some())
+        .count();
+    (fills, paintings)
 }
 
 /// A hero's spec painting, as content names it.
-fn spec_art<'a>(app: &'a App, hero: &idle_sim::snapshot::HeroView) -> &'a str {
-    let db = &app.world().resource::<idle_app::session::Content>().0;
+fn spec_art_of<'a>(
+    db: &'a idle_content::ContentDb,
+    hero: &idle_sim::snapshot::HeroView,
+) -> &'a str {
     let key = db
         .table::<idle_content::id::kind::Spec>()
         .key_str(&hero.spec)
@@ -528,8 +537,9 @@ fn party_edges(app: &mut App) -> Vec<idle_sim::state::HeroId> {
 // and respawns nothing. A press on a roster row puts the hero on the plate of their role's place
 // (issue #21 round 2) and takes them off it, selects them, and hides or shows the row's gold edge (a
 // mirror that is not pressed); the hall's root, its stage and every row keep their entities. A press
-// on a filled plate takes its hero out, and the plate's spec painting is re-pointed in place
-// (issue #21, D4 (a)).
+// on a filled plate takes its hero out (issue #21, D4 (a)).
+// [PRES-122] spec 10 §3.7 (issue #21 round 3): a plate, filled or empty, lies on solid black, with
+// no painting under it.
 #[test]
 fn a_pick_shows_at_once_and_respawns_nothing() {
     let mut app = hall(after_a_clear());
@@ -623,11 +633,11 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
     );
 
     // A filled plate's press takes its hero out; the other places stay where they are.
-    let art = plate_art(&mut app, ours);
+    let black = (vec![theme::PLATE_FILL], 0);
     assert_eq!(
-        art.0.as_deref(),
-        Some(spec_art(&app, created)),
-        "the spec's painting"
+        plate_backing(&mut app, ours),
+        black,
+        "a filled plate on black"
     );
     let plate = enabled(&mut app, &HallButton::Slot(ours));
     click(&mut app, plate);
@@ -637,8 +647,11 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
         recruit.name,
         "nobody moves up"
     );
-    // An empty plate hides the painting, and shows the gold dialog fill under it.
-    assert_eq!(plate_art(&mut app, ours).0, None, "an empty plate");
+    assert_eq!(
+        plate_backing(&mut app, ours),
+        black,
+        "an empty plate on black"
+    );
     assert_eq!(
         app.world()
             .resource::<HallPicks>()
@@ -647,11 +660,9 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
             .collect::<Vec<_>>(),
         [recruit.id]
     );
-    // Back in, the painting is re-pointed in place: the same node shows the spec again.
     click(&mut app, row);
-    let back = plate_art(&mut app, ours);
-    assert_eq!(back.1, art.1, "the same painting node");
-    assert_eq!(back.0.as_deref(), Some(spec_art(&app, created)));
+    assert_eq!(plate_name(&mut app, ours), created.name, "back in");
+    assert_eq!(plate_backing(&mut app, ours), black);
     assert_eq!(roots(&mut app), before, "nothing respawned");
 }
 
@@ -930,6 +941,8 @@ fn under(world: &World, root: Entity) -> Vec<Entity> {
 // [PRES-050] [PRES-061] spec 10 §3.7 (issue #21, D4 (a)): a roster row shows three pictures of one size,
 // each in the slot frame (the race portrait, the class crest, the spec's icon), and the hero's name as
 // its only text; "Level N <Rarity> <Race> <Spec> <Class>" is in its tooltip.
+// [PRES-120] spec 10 §3.7 (issue #21 round 3): every row lies on its hero's spec painting, under the
+// row's pictures.
 #[test]
 fn a_roster_row_is_three_pictures_and_a_name() {
     let mut app = hall(founded());
@@ -991,6 +1004,36 @@ fn a_roster_row_is_three_pictures_and_a_name() {
     );
     let tip = world.get::<Tooltip>(row).expect("a tooltip");
     let line = idle_app::hall::hero_line(&db, &hero);
+    let painting: Vec<Entity> = all
+        .iter()
+        .copied()
+        .filter(|e| world.get::<RosterArt>(*e) == Some(&RosterArt(hero.id)))
+        .collect();
+    assert_eq!(painting.len(), 1, "one painting");
+    let painting = painting[0];
+    assert!(
+        world.get::<CropToFill>(painting).is_some(),
+        "cut, not stretched"
+    );
+    assert_eq!(
+        world.get::<Portrait>(painting).expect("a picture").source,
+        PortraitSource::Art(spec_art_of(&db, &hero).to_owned()),
+        "the spec's painting"
+    );
+    assert_eq!(
+        world.get::<ZIndex>(painting),
+        Some(&ZIndex(-1)),
+        "under the row's pictures"
+    );
+    assert!(
+        world
+            .get::<Children>(row)
+            .expect("the row's parts")
+            .iter()
+            .filter(|e| world.get::<SlotFrame>(*e).is_some())
+            .all(|e| world.get::<ZIndex>(e).is_none_or(|z| z.0 > -1)),
+        "the pictures over it"
+    );
     assert!(
         tip.0.iter().any(|l| l.text == line),
         "the hero's line on hover: {:?}",

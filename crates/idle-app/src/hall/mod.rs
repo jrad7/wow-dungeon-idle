@@ -35,12 +35,12 @@ use crate::states::AppState;
 use crate::ui::{
     Disabled, GoldEdge, ModalSpec, Part, Portrait, PortraitSource, SeeThrough, Skin, TipLine,
     TipTone, Tooltip, UiButton, UiEvent, UiFonts, big_button, button, cancel_box, check_box,
-    divider, empty_portrait, gold_edge, icon_button, modal, scroll_body, selectable_row_frame,
-    slot_frame, theme, window,
+    divider, empty_portrait, gold_edge, icon_button, modal, portrait, scroll_body,
+    selectable_row_frame, slot_frame, theme, window,
 };
 use model::{
     Difficulty, PARTY_SLOTS, Picks, Tone, blocked_line, clear_line, difficulty, dungeon_art,
-    level_range, lock_line, modifier_tip, party_level, plate, race_portrait, spec_icon,
+    level_range, lock_line, modifier_tip, party_level, plate, race_portrait, spec_art, spec_icon,
     start_problem, trait_lines,
 };
 
@@ -85,8 +85,6 @@ pub struct StarOpening(pub usize);
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SlotPlate {
     pub slot: usize,
-    /// The painting behind the plate: the hero's spec art, hidden on an empty plate.
-    pub art: Entity,
     pub name: Entity,
     pub line: Entity,
     /// The role's word over the frame's open middle, shown while the place is empty.
@@ -115,7 +113,7 @@ pub enum DungeonText {
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DungeonBanner;
 
-/// A picture cut to its node's shape, never stretched: the dungeon banner, a plate's painting
+/// A picture cut to its node's shape, never stretched: the dungeon banner, a roster row's painting
 /// ([`crop_to_fill`]).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CropToFill;
@@ -128,6 +126,11 @@ pub struct DungeonTick(pub String);
 /// itself (the row is).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PartyEdge(pub HeroId);
+
+/// A roster row's painting: the hero's spec art under a wash, behind the row's pictures and name
+/// (issue #21 round 3).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RosterArt(pub HeroId);
 
 /// A roster row's hover as built, without the line [`sync_picks`] adds while the hero's role is full
 /// (issue #21 round 2, D9 (a)).
@@ -515,17 +518,6 @@ fn sync_picks(
             continue;
         };
         let shown = plate(db, snapshot, picks, parts.slot);
-        if let Ok((mut picture, mut node, mut visible)) = portraits.get_mut(parts.art) {
-            match &shown.art {
-                Some(art) => {
-                    show_portrait(&mut picture, &mut node, PortraitSource::Art(art.clone()));
-                    visible.set_if_neq(Visibility::Inherited);
-                }
-                None => {
-                    visible.set_if_neq(Visibility::Hidden);
-                }
-            }
-        }
         if let Ok((mut text, _, _, _)) = texts.get_mut(parts.empty) {
             let word = if shown.hero.is_none() {
                 shown.line.as_str()
@@ -696,7 +688,9 @@ pub fn hero_line(db: &idle_content::ContentDb, hero: &HeroView) -> String {
 /// A roster row (issue #21): the face, the class crest and the spec icon, one size, each in the
 /// action button's slot frame, then the name in its rarity's colour, the only text. A gold dot sits on
 /// the spec icon while a talent waits; the hero's line, traits and the waiting talent show on hover. A
-/// gold edge, hidden here, marks a hero in the party ([`sync_picks`] shows it).
+/// gold edge, hidden here, marks a hero in the party ([`sync_picks`] shows it). The row lies on the
+/// hero's spec painting ([`RosterArt`]) under a wash (issue #21 round 3); a snapshot change rebuilds
+/// the hall, so a new spec repaints it.
 fn roster_row(
     commands: &mut Commands,
     list: Entity,
@@ -734,6 +728,36 @@ fn roster_row(
         .id();
     built.push((meaning, row));
     commands.spawn((ChildOf(row), gold_edge(), PartyEdge(hero.id)));
+    // Under everything on the row, its highlight and gold edge included: the hero's spec painting,
+    // then a wash so the name reads (issue #21 round 3).
+    if let Some(art) = spec_art(db, hero) {
+        let fill = || Node {
+            position_type: PositionType::Absolute,
+            left: px(0),
+            right: px(0),
+            top: px(0),
+            bottom: px(0),
+            ..default()
+        };
+        let painting = commands
+            .spawn((
+                ChildOf(row),
+                portrait(PortraitSource::Art(art), theme::ROSTER_ROW),
+                CropToFill,
+                RosterArt(hero.id),
+                ZIndex(-1),
+                Pickable::IGNORE,
+            ))
+            .id();
+        commands.entity(painting).insert(fill());
+        commands.spawn((
+            ChildOf(row),
+            fill(),
+            BackgroundColor(theme::PLATE_SHADE),
+            ZIndex(-1),
+            Pickable::IGNORE,
+        ));
+    }
     let crest = PortraitSource::Class {
         class: hero.class.clone(),
         race: hero.race.clone(),
@@ -810,8 +834,7 @@ fn roster_row(
 
 /// A party place's container (issue #21, round 2): the action button's slot frame with an open
 /// middle, where the place's model stands and an empty place shows its role's word, over a name plate:
-/// the name in its rarity's colour and the spec's line, on the hero's spec painting (the gold dialog
-/// fill while empty). `stage::place_star` sizes and places it on the star; [`sync_picks`] fills it.
+/// the name in its rarity's colour and the spec's line, on solid black (issue #21 round 3). `stage::place_star` sizes and places it on the star; [`sync_picks`] fills it.
 fn star_place(
     commands: &mut Commands,
     stage: Entity,
@@ -896,31 +919,11 @@ fn star_place(
         overflow: Overflow::clip(),
         ..default()
     });
-    // Under everything on the plate, its highlight included: the gold fill, the painting over it,
-    // then a wash so the text reads.
+    // Under everything on the plate, its highlight included: solid black (issue #21 round 3).
     commands.spawn((
         ChildOf(at),
         fill(),
-        BackgroundColor(theme::PANEL),
-        Skin::Art(Part::GoldBackground),
-        ZIndex(-1),
-        Pickable::IGNORE,
-    ));
-    let art = commands
-        .spawn((
-            ChildOf(at),
-            empty_portrait(theme::PLATE_MIN_HEIGHT),
-            CropToFill,
-            Visibility::Hidden,
-            ZIndex(-1),
-            Pickable::IGNORE,
-        ))
-        .id();
-    commands.entity(art).insert(fill());
-    commands.spawn((
-        ChildOf(at),
-        fill(),
-        BackgroundColor(theme::PLATE_SHADE),
+        BackgroundColor(theme::PLATE_FILL),
         ZIndex(-1),
         Pickable::IGNORE,
     ));
@@ -957,7 +960,6 @@ fn star_place(
         .id();
     commands.entity(at).insert(SlotPlate {
         slot,
-        art,
         name,
         line,
         empty,
@@ -1372,7 +1374,7 @@ const fn quest_colour(difficulty: Difficulty) -> Color {
 
 /// `[PRES-121]` A [`CropToFill`] picture cut to its node's shape, never stretched: the middle of the
 /// art, its full width for a node wider than the art (the dungeon banner's band), its full height for
-/// one narrower (a plate's painting). Once the art is in and whenever the node's size moves.
+/// one narrower. Once the art is in and whenever the node's size moves.
 pub(crate) fn crop_to_fill(
     mut pictures: Query<(&mut ImageNode, &ComputedNode, &Portrait), With<CropToFill>>,
     images: Res<Assets<Image>>,
