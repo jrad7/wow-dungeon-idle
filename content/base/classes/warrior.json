@@ -289,6 +289,7 @@
           "name": "Protection",
           "role": "tank",
           "icon": "INV_Shield_06",
+          "art": "Interface/TalentFrame/WarriorProtection-TopLeft.blp",
           "kit": [
             "ability:warrior.battle_shout",
             "ability:warrior.sunder_armor",
@@ -323,6 +324,7 @@
           "name": "Fury",
           "role": "dps",
           "icon": "Ability_Warrior_InnerRage",
+          "art": "Interface/TalentFrame/WarriorFury-TopLeft.blp",
           "kit": [
             "ability:warrior.battle_shout",
             "ability:warrior.heroic_strike",

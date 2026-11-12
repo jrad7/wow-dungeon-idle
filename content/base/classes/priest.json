@@ -299,6 +299,7 @@
           "name": "Holy",
           "role": "healer",
           "icon": "Spell_Holy_HolyBolt",
+          "art": "Interface/TalentFrame/PriestHoly-TopLeft.blp",
           "kit": [
             "ability:priest.power_word_fortitude",
             "ability:priest.lesser_heal",
@@ -333,6 +334,7 @@
           "name": "Shadow",
           "role": "dps",
           "icon": "Spell_Shadow_ShadowWordPain",
+          "art": "Interface/TalentFrame/PriestShadow-TopLeft.blp",
           "kit": [
             "ability:priest.power_word_fortitude",
             "ability:priest.smite",

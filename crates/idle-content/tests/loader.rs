@@ -623,6 +623,36 @@ fn display_art_loads_and_portraits_match_the_genders() {
     );
 }
 
+// [CONTENT-022] A spec's `art` (issue #21, its talent-tree painting) is a display-only client
+// texture path: it loads as written, and one that is not a `.blp` is refused.
+#[test]
+fn spec_art_loads_and_must_be_a_client_texture() {
+    let mut files = read_pack("valid");
+    let art = "Interface/TalentFrame/WarriorProtection-TopLeft.blp";
+    with_edit(&mut files, "classes/warrior.json", |v| {
+        v["items"][0]["specs"][0]["art"] = serde_json::json!(art);
+    });
+    let db = match load_files(&files) {
+        Ok(db) => db,
+        Err(errors) => panic!("{}", lines(&errors).join("\n")),
+    };
+    let id: SpecId = "spec:warrior.protection".parse().unwrap();
+    let spec = db.by_id(&id).expect("spec:warrior.protection");
+    assert_eq!(spec.art.as_deref(), Some(art));
+
+    with_edit(&mut files, "classes/warrior.json", |v| {
+        v["items"][0]["specs"][0]["art"] = serde_json::json!("x.png");
+    });
+    let errs = errors_of(load_files(&files));
+    assert_eq!(errs.len(), 1, "{errs:?}");
+    assert!(
+        errs[0].contains(
+            "spec:warrior.protection: art: `x.png` is not a client texture path ending in `.blp`"
+        ),
+        "{errs:?}"
+    );
+}
+
 // Spec 07 §5.1: trait pool sizes.
 #[test]
 fn trait_pools_need_enough_traits() {

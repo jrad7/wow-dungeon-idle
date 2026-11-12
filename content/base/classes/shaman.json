@@ -304,6 +304,7 @@
           "name": "Restoration",
           "role": "healer",
           "icon": "Spell_Nature_MagicImmunity",
+          "art": "Interface/TalentFrame/ShamanRestoration-TopLeft.blp",
           "kit": [
             "ability:shaman.healing_wave",
             "ability:shaman.mana_spring_totem",
@@ -336,6 +337,7 @@
           "name": "Enhancement",
           "role": "dps",
           "icon": "Spell_Nature_LightningShield",
+          "art": "Interface/TalentFrame/ShamanEnhancement-TopLeft.blp",
           "kit": [
             "ability:shaman.strength_of_earth_totem",
             "ability:shaman.lightning_bolt",

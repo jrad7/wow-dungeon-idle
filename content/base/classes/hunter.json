@@ -310,6 +310,7 @@
           "name": "Marksmanship",
           "role": "dps",
           "icon": "Ability_Marksmanship",
+          "art": "Interface/TalentFrame/HunterMarksmanship-TopLeft.blp",
           "kit": [
             "ability:hunter.aspect_of_the_hawk",
             "ability:hunter.hunters_mark",

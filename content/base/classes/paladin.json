@@ -306,6 +306,7 @@
           "name": "Protection",
           "role": "tank",
           "icon": "Spell_Holy_DevotionAura",
+          "art": "Interface/TalentFrame/PaladinProtection-TopLeft.blp",
           "kit": [
             "ability:paladin.devotion_aura",
             "ability:paladin.holy_strike",
@@ -339,6 +340,7 @@
           "name": "Holy",
           "role": "healer",
           "icon": "Spell_Holy_HolyBolt",
+          "art": "Interface/TalentFrame/PaladinHoly-TopLeft.blp",
           "kit": [
             "ability:paladin.blessing_of_kings",
             "ability:paladin.flash_of_light",
@@ -371,6 +373,7 @@
           "name": "Retribution",
           "role": "dps",
           "icon": "Spell_Holy_AuraOfLight",
+          "art": "Interface/TalentFrame/PaladinCombat-TopLeft.blp",
           "kit": [
             "ability:paladin.blessing_of_might",
             "ability:paladin.judgement",

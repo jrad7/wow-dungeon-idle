@@ -49,6 +49,11 @@ pub struct SpecDef {
     pub role: Role,
     #[serde(default)]
     pub icon: Option<String>,
+    /// Display only (issue #21): the client texture of this spec's talent-tree painting
+    /// (`Interface/TalentFrame/<Tree>-TopLeft.blp`), shown behind the hero's Guild Hall plate.
+    /// Opaque to the simulation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub art: Option<String>,
     /// Overrides the class resource (Feral Druid uses Rage).
     #[serde(default)]
     pub resource: Option<Resource>,

@@ -273,6 +273,13 @@
       "description": "A class's role variant (spec 02 §4.1). Lives inside its `ClassDef`.",
       "type": "object",
       "properties": {
+        "art": {
+          "description": "Display only (issue #21): the client texture of this spec's talent-tree painting\n(`Interface/TalentFrame/<Tree>-TopLeft.blp`), shown behind the hero's Guild Hall plate.\nOpaque to the simulation.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "basic_attack": {
           "description": "Overrides the class basic attack (Feral Druid claws).",
           "anyOf": [

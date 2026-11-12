@@ -299,6 +299,7 @@
           "name": "Fire",
           "role": "dps",
           "icon": "Spell_Fire_FireBolt02",
+          "art": "Interface/TalentFrame/MageFire-TopLeft.blp",
           "kit": [
             "ability:mage.arcane_intellect",
             "ability:mage.fireball",

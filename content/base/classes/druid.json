@@ -301,6 +301,7 @@
           "name": "Feral",
           "role": "tank",
           "icon": "Ability_Racial_BearForm",
+          "art": "Interface/TalentFrame/DruidFeralCombat-TopLeft.blp",
           "resource": "rage",
           "basic_attack": "ability:druid.claw",
           "kit": [
@@ -337,6 +338,7 @@
           "name": "Restoration",
           "role": "healer",
           "icon": "Spell_Nature_HealingTouch",
+          "art": "Interface/TalentFrame/DruidRestoration-TopLeft.blp",
           "kit": [
             "ability:druid.mark_of_the_wild",
             "ability:druid.rejuvenation",
@@ -369,6 +371,7 @@
           "name": "Balance",
           "role": "dps",
           "icon": "Spell_Nature_StarFall",
+          "art": "Interface/TalentFrame/DruidBalance-TopLeft.blp",
           "kit": [
             "ability:druid.mark_of_the_wild",
             "ability:druid.wrath",

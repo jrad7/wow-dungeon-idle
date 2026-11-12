@@ -299,6 +299,7 @@
           "name": "Affliction",
           "role": "dps",
           "icon": "Spell_Shadow_DeathCoil",
+          "art": "Interface/TalentFrame/WarlockCurses-TopLeft.blp",
           "kit": [
             "ability:warlock.shadow_bolt",
             "ability:warlock.corruption",

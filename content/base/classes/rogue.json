@@ -280,6 +280,7 @@
           "name": "Combat",
           "role": "dps",
           "icon": "Ability_BackStab",
+          "art": "Interface/TalentFrame/RogueCombat-TopLeft.blp",
           "kit": [
             "ability:rogue.sinister_strike",
             "ability:rogue.eviscerate",

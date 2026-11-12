@@ -1130,6 +1130,28 @@ mod tests {
         );
     }
 
+    // [PRES-091] A spec's `art` (issue #21), inline in its class file's `specs` array, reaches the
+    // list.
+    #[test]
+    fn spec_art_inside_a_class_file_is_found() {
+        let value = serde_json::json!({
+            "items": [{
+                "id": "class:warrior",
+                "specs": [
+                    { "id": "spec:warrior.protection", "icon": "INV_Shield_06",
+                      "art": "Interface/TalentFrame/WarriorProtection-TopLeft.blp" },
+                    { "id": "spec:warrior.fury" }
+                ]
+            }]
+        });
+        let mut art = BTreeSet::new();
+        art_in(&value, &mut art);
+        assert_eq!(
+            art.into_iter().collect::<Vec<_>>(),
+            ["Interface/TalentFrame/WarriorProtection-TopLeft.blp"]
+        );
+    }
+
     // [PRES-091] Content's display art (a dungeon's `art`, a race's `portraits`) reaches the list.
     #[test]
     fn art_and_portraits_are_found_by_key() {

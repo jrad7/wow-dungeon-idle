@@ -249,6 +249,9 @@ impl V<'_> {
             if let Some(ba) = &spec.basic_attack {
                 self.basic_attack(sid, "basic_attack", ba);
             }
+            if let Some(art) = &spec.art {
+                self.client_texture(sid, "art", art);
+            }
             let basic = spec.basic_attack.as_ref().unwrap_or(&class.basic_attack);
             // [COMBAT-010] exactly one stat_conversion group.
             if let Some(sc) = &self.tuning.stat_conversion {
