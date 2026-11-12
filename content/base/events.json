@@ -304,6 +304,392 @@
           ]
         }
       ]
+    },
+    {
+      "id": "event:prelude.meeting_stone",
+      "name": "The Meeting Stone",
+      "text": "Three of you stand at the meeting stone. The other two are still on the road, and the summoning portal is slow.",
+      "options": [
+        {
+          "label": "Wait for the summons",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.full_group",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Pull without them",
+          "risk": "low",
+          "tags": [
+            "greedy"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.eager_pull",
+                    "scope": "run"
+                  }
+                },
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.short_handed",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event:prelude.pull_plan",
+      "name": "The Pull Plan",
+      "text": "The tank turns around before the first pull. \"Right. Here's the plan.\"",
+      "options": [
+        {
+          "label": "Mark skull, kill in order",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.marked_targets",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Chain pull, go go go",
+          "risk": "medium",
+          "tags": [
+            "greedy"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.chain_pull",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event:prelude.loot_rules",
+      "name": "Loot Rules",
+      "text": "Someone asks the question nobody wants to answer: \"So... what are the loot rules?\"",
+      "options": [
+        {
+          "label": "Need before greed",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.need_before_greed",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Free for all",
+          "risk": "low",
+          "tags": [
+            "greedy"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.free_for_all",
+                    "scope": "run"
+                  }
+                },
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.bickering",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event:prelude.refreshment_table",
+      "name": "Refreshment Table",
+      "text": "\"Anyone need water before we go in?\"",
+      "options": [
+        {
+          "label": "Grab food and water",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "requirement": {
+            "party_has_class": "class:mage"
+          },
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.conjured_refreshment",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Drink your own",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                "nothing"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event:prelude.entrance_quest",
+      "name": "A Quest at the Entrance",
+      "text": "Someone at the entrance is offering a quest. It's for something inside, of course.",
+      "options": [
+        {
+          "label": "Take the quest",
+          "risk": "none",
+          "tags": [
+            "greedy"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.entrance_quest",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "No time",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.focused",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event:prelude.neeru_fireblade",
+      "name": "Neeru Fireblade's Warning",
+      "text": "Neeru Fireblade catches you at the cleft. \"The Searing Blade hide below, and the troggs breed in the dark. Which do you want to hear about?\"",
+      "options": [
+        {
+          "label": "Ask about the Searing Blade",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.searing_blade_warning",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Ask about the troggs",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.trogg_warning",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event:prelude.disciple_of_naralex",
+      "name": "The Disciple of Naralex",
+      "text": "A tauren in green robes waits at the mouth of the caverns. \"Naralex dreams, and his dream has turned to nightmare. Will you help me wake him?\"",
+      "options": [
+        {
+          "label": "Promise to wake Naralex",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.naralex_promise",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Slip past the Druids of the Fang",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.past_the_fang",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event:prelude.red_bandana",
+      "name": "Gryan Stoutmantle's Request",
+      "text": "Gryan Stoutmantle looks up from his maps at Sentinel Hill. \"The Defias wear red bandanas. Bring me some back and the People's Militia will make it worth your while.\"",
+      "options": [
+        {
+          "label": "Take the Red Bandana job",
+          "risk": "none",
+          "tags": [
+            "greedy"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.red_bandana",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Sneak in through Moonbrook",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.moonbrook_path",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

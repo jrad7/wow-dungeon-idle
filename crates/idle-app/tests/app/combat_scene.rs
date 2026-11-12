@@ -48,12 +48,12 @@ fn script(name: &str) -> Script {
 }
 
 const GOLDENS: [&str; 8] = [
-    "dm_seed11",
-    "dm_seed9",
+    "dm_seed2",
+    "dm_seed4",
     "rfc_seed1",
     "rfc_seed6",
-    "rfc_seed4",
-    "wc_seed3",
+    "rfc_seed3",
+    "wc_seed2",
     "wc_seed1",
     "rfc_invite_seed1",
 ];
@@ -212,6 +212,8 @@ struct Watcher {
     fled: Vec<UnitId>,
     casting: BTreeMap<UnitId, String>,
     fights: u32,
+    /// The fight on screen is a run's preparation, which ends with no roar (`[PRES-118]`).
+    preparing: bool,
     deaths: u32,
     raises: u32,
     casts: u32,
@@ -230,8 +232,9 @@ impl Watcher {
     ) {
         let played = clips(calls);
         match kind {
-            EventKind::CombatStarted { units, .. } => {
+            EventKind::CombatStarted { units, prepare, .. } => {
                 self.fights += 1;
+                self.preparing = *prepare;
                 self.models.clear();
                 self.hands.clear();
                 self.down.clear();
@@ -340,7 +343,9 @@ impl Watcher {
                     .iter()
                     .filter(|c| c.1 == AnimationId::BATTLE_ROAR)
                     .count();
-                if *victory {
+                if *victory && self.preparing {
+                    assert_eq!(roars, 0, "no roar after a preparation: {played:?}");
+                } else if *victory {
                     let standing = (0u32..5)
                         .filter(|slot| {
                             let unit = UnitId(*slot);
@@ -369,7 +374,8 @@ fn party_models() -> Vec<ModelHandle> {
     (1..=5).map(ModelHandle).collect()
 }
 
-// Spec 10 §3.6: every fight in every golden makes the calls its events ask for, in step with them, and
+// [PRES-118] Spec 10 §3.6: every fight in every golden makes the calls its events ask for, in step with
+// them (no roar after a run's preparation), and
 // between them the set shows every clip the task names: casts, swings, flinches, deaths and raises.
 // [ABIL-033] Spec 10 §3.6, task 4.3.5's call sequence on every golden: a spell visual only for an
 // `AbilityUsed`, never more than its targets, and as content has it for that ability; an aura's visual put

@@ -170,10 +170,12 @@ pub(crate) fn wipe_site(content: &ContentDb, run: &Run) -> Option<WipeSite> {
     }
     let combat = run.combat.as_ref()?;
     let pack = content.get(combat.pack?).id.clone();
-    Some(match combat.site {
-        FightSite::Boss => WipeSite::Boss { pack },
-        FightSite::Random | FightSite::Event => WipeSite::Random { pack },
-    })
+    match combat.site {
+        FightSite::Boss => Some(WipeSite::Boss { pack }),
+        FightSite::Random | FightSite::Event => Some(WipeSite::Random { pack }),
+        // No enemy, no wipe site: an abandon settles `Abandoned` (`[RUN-024]`).
+        FightSite::Prepare => None,
+    }
 }
 
 /// `AbandonRun` (`[RUN-019]`): a fight in progress ends at once as a wipe

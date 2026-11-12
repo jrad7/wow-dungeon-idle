@@ -66,7 +66,14 @@ fn start(g: &mut Game, dungeon: &str) {
 fn in_fight() -> Game {
     let mut g = hub(3);
     start(&mut g, RFC);
-    while g.phase() != Phase::InCombat {
+    // A pack fight, after the run's preparation (spec 06 §3.11).
+    while g.phase() != Phase::InCombat
+        || g.state
+            .run
+            .as_ref()
+            .and_then(|r| r.combat.as_ref())
+            .is_some_and(|c| c.pack.is_none())
+    {
         g.tick();
     }
     for _ in 0..30 {

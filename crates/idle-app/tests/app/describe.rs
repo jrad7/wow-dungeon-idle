@@ -276,3 +276,22 @@ fn a_line_names_the_fight_on_screen_not_the_snapshots() {
     };
     assert!(describe(&event, &snapshot, &names).starts_with("unit "));
 }
+
+// [PRES-118] A run's preparation fight is told as the party preparing, with no pack name, in every
+// golden that reaches one.
+#[test]
+fn the_preparation_says_the_party_prepares() {
+    let content = content();
+    let mut seen = 0;
+    for path in goldens() {
+        let text = fs::read_to_string(&path).expect("a golden");
+        let script: Script = serde_json::from_str(&text).expect("a script");
+        every_line(&content, &script, |kind, line, _| {
+            if let EventKind::CombatStarted { prepare: true, .. } = kind {
+                assert_eq!(line, "The party prepares.", "{}", path.display());
+                seen += 1;
+            }
+        });
+    }
+    assert!(seen > 0, "no golden has a preparation fight");
+}

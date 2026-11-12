@@ -29,12 +29,17 @@ const RFC: &str = "dungeon:ragefire_chasm";
 
 fn db() -> Arc<ContentDb> {
     static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
+    // No entrance events (`crate::tests::no_preludes`): these tests start at
+    // the walk.
     DB.get_or_init(|| {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let base = root.join("../../content/base");
-        let combat = root.join("tests/packs/combat");
-        let run = root.join("tests/packs/run");
-        Arc::new(idle_content::load_dirs(&[&base, &combat, &run]).expect("base + test layers load"))
+        crate::tests::edited_packs(
+            &[
+                "../../content/base",
+                "tests/packs/combat",
+                "tests/packs/run",
+            ],
+            crate::tests::no_preludes,
+        )
     })
     .clone()
 }
@@ -57,6 +62,19 @@ fn started_with(seed: u64, party: Vec<PartyMember>) -> Game {
     let mut game = Game::new(db(), seed);
     let dungeon = game.content.key(&DungeonId::new(RFC).unwrap()).unwrap();
     super::start(&mut game.ctx(), dungeon, party, None);
+    // Through the run's preparation (spec 06 §3.11) to the walk.
+    for _ in 0..1_000 {
+        let run = game.state.run.as_ref().unwrap();
+        if run.phase != RunPhase::Preparing
+            && run
+                .combat
+                .as_ref()
+                .is_none_or(|c| c.site != FightSite::Prepare)
+        {
+            break;
+        }
+        game.tick();
+    }
     game.drain_events();
     game
 }
@@ -589,6 +607,16 @@ fn bleed_option_costs_hp_curses_one_member_and_chains_a_slate() {
             dead: false,
         });
     }
+    // What each member holds from the run's preparation (spec 06 §3.11).
+    let had: Vec<usize> = game
+        .state
+        .run
+        .as_ref()
+        .unwrap()
+        .party
+        .iter()
+        .map(|m| m.run_auras.len())
+        .collect();
     trigger(&mut game, "event:test.everything");
     answer(&mut game, 1);
     let events = game.drain_events();
@@ -602,12 +630,16 @@ fn bleed_option_costs_hp_curses_one_member_and_chains_a_slate() {
     assert_eq!(hp.len(), 4, "slot 1 is at 1 HP already: {hp:?}");
     assert!(hp.iter().all(|&(s, d)| s != 1 && d < 0));
     let run = game.state.run.as_ref().unwrap();
-    assert_eq!(run.party[1].run_auras.len(), 1, "the lowest-HP member");
+    assert_eq!(
+        run.party[1].run_auras.len(),
+        had[1] + 1,
+        "the lowest-HP member"
+    );
     assert!(
         run.party
             .iter()
             .enumerate()
-            .all(|(i, m)| i == 1 || m.run_auras.is_empty())
+            .all(|(i, m)| i == 1 || m.run_auras.len() == had[i])
     );
     assert!(matches!(run.phase, RunPhase::AwaitingChoice(_)));
     assert_eq!(run.outcome_left.len(), 1, "gold waits for the slate");
@@ -2999,8 +3031,9 @@ fn an_aura_on_both_lists_follows_its_stack_rule() {
 }
 
 // Task 1.4.7, spec 05 §6 ("one cast covers the run"), `[ABIL-023]`: a
-// druid's Mark of the Wild cast in the first real fight is on every hero
-// when the second starts, mirrored, and no one casts it again there.
+// druid's Mark of the Wild, cast in the run's preparation since issue #17
+// (spec 06 §3.11 `[RUN-025]`), is on every hero when the first and second
+// fights start, mirrored, and no one casts it again in either.
 #[test]
 fn a_party_buff_cast_in_a_fight_covers_the_next() {
     let member = |spec| PartyMember::new(crate::state::Hero::stand_in(spec, 20), false);
@@ -3013,6 +3046,20 @@ fn a_party_buff_cast_in_a_fight_covers_the_next() {
     ];
     let mut game = started_with(3, party);
     game.state.settings.auto_pick = true;
+    let held: Vec<bool> = game
+        .state
+        .run
+        .as_ref()
+        .unwrap()
+        .party
+        .iter()
+        .map(|m| {
+            m.run_auras
+                .iter()
+                .any(|a| a.aura.as_str() == "aura:druid.mark_of_the_wild")
+        })
+        .collect();
+    assert_eq!(held, [true; 5], "the preparation cast Mark on everyone");
     let mark = game
         .content
         .key(&AuraId::new("aura:druid.mark_of_the_wild").unwrap())
@@ -3037,12 +3084,12 @@ fn a_party_buff_cast_in_a_fight_covers_the_next() {
         if !before && phase(&game) == RunPhase::InCombat {
             fights += 1;
             per_fight.push(Vec::new());
-            if fights == 2 {
+            {
                 let combat = game.state.run.as_ref().unwrap().combat.as_ref().unwrap();
                 for u in combat.units.iter().filter(|u| u.team == Team::Party) {
                     assert!(
                         u.auras.iter().any(|a| a.def == mark && a.source.is_none()),
-                        "unit {:?} has the carried Mark at fight 2's start",
+                        "unit {:?} has the carried Mark at fight {fights}'s start",
                         u.id
                     );
                 }
@@ -3056,7 +3103,7 @@ fn a_party_buff_cast_in_a_fight_covers_the_next() {
             "the run ended before fight 2 was over"
         );
     }
-    assert!(cast(&per_fight[0]) >= 1, "the druid casts Mark in fight 1");
+    assert_eq!(cast(&per_fight[0]), 0, "no recast in fight 1");
     assert_eq!(cast(&per_fight[1]), 0, "no recast in fight 2");
 }
 

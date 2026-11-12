@@ -107,6 +107,17 @@ fn tick_until(game: &mut Game, stop: impl Fn(&Game) -> bool) -> Vec<Event> {
     events
 }
 
+/// In a pack fight, not the run's preparation (spec 06 §3.11).
+fn in_pack_fight(game: &Game) -> bool {
+    game.state.phase() == Phase::InCombat
+        && game
+            .state
+            .run
+            .as_ref()
+            .and_then(|r| r.combat.as_ref())
+            .is_some_and(|c| c.site != FightSite::Prepare)
+}
+
 fn is_over(game: &Game) -> bool {
     game.state.phase() == Phase::Finished
 }
@@ -170,14 +181,16 @@ fn a_fight_where_nobody_deals_damage_ends_as_a_wipe() {
 
     let events = tick_until(&mut game, is_over);
 
-    // One fight, `cap` ticks long, with no damage and no death in it.
+    // One fight after the preparation, `cap` ticks long, with no damage and
+    // no death in it.
     let started: Vec<_> = events
         .iter()
-        .filter(|e| matches!(e.kind, EventKind::CombatStarted { .. }))
+        .filter(|e| matches!(e.kind, EventKind::CombatStarted { prepare: false, .. }))
         .collect();
     let ended: Vec<_> = events
         .iter()
         .filter(|e| matches!(e.kind, EventKind::CombatEnded { .. }))
+        .filter(|e| started.first().is_some_and(|s| e.tick > s.tick))
         .collect();
     assert_eq!((started.len(), ended.len()), (1, 1));
     assert_eq!(ended[0].tick.since(started[0].tick), cap);
@@ -229,8 +242,8 @@ fn a_fight_where_nobody_deals_damage_ends_as_a_wipe() {
 fn a_saved_stalemate_ends_where_it_would_have() {
     let mut whole = pacified(5);
     let mut other = pacified(5);
-    tick_until(&mut whole, |g| g.state.phase() == Phase::InCombat);
-    tick_until(&mut other, |g| g.state.phase() == Phase::InCombat);
+    tick_until(&mut whole, in_pack_fight);
+    tick_until(&mut other, in_pack_fight);
     for _ in 0..500 {
         whole.tick();
         other.tick();
@@ -434,8 +447,8 @@ fn a_capped_epilogue_fight_keeps_the_clear() {
 fn a_save_on_the_last_tick_before_the_cap_plays_the_same_ending() {
     let mut whole = pacified(5);
     let mut other = pacified(5);
-    tick_until(&mut whole, |g| g.state.phase() == Phase::InCombat);
-    tick_until(&mut other, |g| g.state.phase() == Phase::InCombat);
+    tick_until(&mut whole, in_pack_fight);
+    tick_until(&mut other, in_pack_fight);
     let started = whole
         .state
         .run
@@ -485,7 +498,7 @@ fn a_save_loaded_under_a_lower_cap_ends_on_its_next_tick() {
         3,
     );
     start(&mut game, RFC, &[]);
-    tick_until(&mut game, |g| g.state.phase() == Phase::InCombat);
+    tick_until(&mut game, in_pack_fight);
     for _ in 0..u64::from(SHORT_CAP) + 3 {
         game.tick();
     }

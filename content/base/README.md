@@ -36,6 +36,12 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Wandering Brute, Lurking Ambushers, placeholder stats near RFC elites);
   the Goblin Merchant sells the four elixirs of `items/consumables.json`, and
   a chest or bonus table that drops one uses it at once (ADR-0036).
+- **Entrance events** (issue #17, I17.2, spec 06 §3.11): eight
+  `event:prelude.*` in `events.json`, drawn once per run after the
+  preparation fight from each dungeon's `prelude_events` (five shared at
+  weight 10, the dungeon's own at 15). Each option applies run auras from
+  `auras/run.json` (`aura:prelude.*`; a downside is its own `cursed` debuff).
+  No gold costs and no fights: run gold is 0 at the entrance (`[RUN-027]`).
 - **Run modifiers** (task 1.10.2): Bolstering, Fortified (`enemies:
   non_bosses`), Tyrannical (`bosses`), Hasty, No Resurrection (`unlock:
   none`), Venomous and Enraged (`final_boss`), unlocked by WC and DM.

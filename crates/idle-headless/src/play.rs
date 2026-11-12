@@ -119,6 +119,7 @@ pub(crate) fn play(args: &[String]) -> Result<()> {
         pause_fights: false,
         hold: false,
         units: Vec::new(),
+        preparing: false,
         party: Vec::new(),
         shown: None,
         input: read_lines(stdin),
@@ -178,6 +179,8 @@ struct Session<W: Write> {
     typed: Option<String>,
     /// Display names of the current fight's units, by `UnitId`.
     units: Vec<String>,
+    /// The current fight is the run's preparation (spec 06 §3.11).
+    preparing: bool,
     /// The run's party names, by slot (from `RunStarted`).
     party: Vec<String>,
     /// What the last prompt announced (a choice, the summary, a pause), so
@@ -1330,7 +1333,12 @@ impl<W: Write> Session<W> {
                 Node::Chest(_) => "-- a chest".to_owned(),
                 Node::Exit => "-- the exit".to_owned(),
             }),
-            EventKind::CombatStarted { pack, units } => {
+            EventKind::CombatStarted {
+                pack,
+                units,
+                prepare,
+            } => {
+                self.preparing = *prepare;
                 self.units = units
                     .iter()
                     .map(|u| match u.team {
@@ -1354,7 +1362,14 @@ impl<W: Write> Session<W> {
                         )
                     })
                     .collect();
-                fights.then(|| format!("fight: {} — {}", self.name(pack), foes.join(", ")))
+                // Spec 06 §3.11: the party alone, buffing up.
+                fights.then(|| {
+                    if *prepare {
+                        "-- the party prepares".to_owned()
+                    } else {
+                        format!("fight: {} — {}", self.name(pack), foes.join(", "))
+                    }
+                })
             }
             EventKind::AbilityUsed {
                 unit,
@@ -1427,11 +1442,15 @@ impl<W: Write> Session<W> {
                 self.unit(*unit)
             )),
             EventKind::CombatEnded { victory, .. } => {
-                if *victory && self.pause_fights {
+                // The preparation is no fight: no `pause on` stop after it.
+                let preparing = std::mem::take(&mut self.preparing);
+                if *victory && self.pause_fights && !preparing {
                     self.hold = true;
                 }
                 (fights || !*victory).then(|| {
-                    if *victory {
+                    if preparing {
+                        "-- the party is ready".to_owned()
+                    } else if *victory {
                         "fight won".to_owned()
                     } else {
                         "the party falls".to_owned()

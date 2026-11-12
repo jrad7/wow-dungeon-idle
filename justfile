@@ -156,12 +156,13 @@ golden:
     cargo test -q -p idle-sim --test golden -- --nocapture
 
 # Re-record one golden's (or every golden's) content_hash and expected hashes,
-# plus the `run --explain` trace golden with --all. State why in the commit.
+# plus the `run --explain` trace golden with --all: the first pack fight's, after the run's
+# preparation fight (spec 06 §3.11). State why in the commit.
 golden-update name="--all":
     @if [ "{{name}}" = "--all" ]; then files=$(ls crates/idle-sim/tests/golden/*.json); else files=crates/idle-sim/tests/golden/{{name}}.json; fi; \
       cargo run -q -p idle-headless -- replay --update $files
     @if [ "{{name}}" = "--all" ]; then cargo run -q -p idle-headless -- run --seed 1 --explain \
-      | awk '/"CombatEnded"/ { done = 1 } !done && /^# / { print substr($0, 3) }' > crates/idle-headless/tests/golden/rfc_seed1_fight1.explain.txt; fi
+      | awk '/"CombatEnded"/ { ended++ } ended == 1 && /^# / { print substr($0, 3) }' > crates/idle-headless/tests/golden/rfc_seed1_fight1.explain.txt; fi
 
 # [PRES-110] [TEST-072] idle-app with no window and no GPU, on the stub: one script through every
 # state but FatalError, and one into it. A script exits non-zero if it sticks, misses a state, or sends

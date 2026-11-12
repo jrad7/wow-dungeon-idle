@@ -32,13 +32,13 @@ fn content() -> Arc<ContentDb> {
 const GOLDENS: &[(&str, &str)] = &[
     ("rfc_seed1", include_str!("golden/rfc_seed1.json")),
     ("rfc_seed6", include_str!("golden/rfc_seed6.json")),
-    ("rfc_seed4", include_str!("golden/rfc_seed4.json")),
+    ("rfc_seed3", include_str!("golden/rfc_seed3.json")),
     // RFC clear, then WC.
-    ("wc_seed3", include_str!("golden/wc_seed3.json")),
+    ("wc_seed2", include_str!("golden/wc_seed2.json")),
     ("wc_seed1", include_str!("golden/wc_seed1.json")),
     // RFC and WC clears, then DM.
-    ("dm_seed9", include_str!("golden/dm_seed9.json")),
-    ("dm_seed11", include_str!("golden/dm_seed11.json")),
+    ("dm_seed4", include_str!("golden/dm_seed4.json")),
+    ("dm_seed2", include_str!("golden/dm_seed2.json")),
     // An RFC clear, then one hour offline (ten more clears, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -51,9 +51,9 @@ const GOLDENS: &[(&str, &str)] = &[
         "rfc_invite_seed1",
         include_str!("golden/rfc_invite_seed1.json"),
     ),
-    // Auto-pick off; the game pauses at the first boon pick for the rest of
-    // the 1500 ticks (1200 until task 5.2.4, whose slower first fights put
-    // the pick later).
+    // Auto-pick off; the game pauses at its first choice for the rest of
+    // the 1500 ticks: the entrance event after the preparation fight since
+    // issue #17 (the first boon pick before).
     (
         "rfc_pause_seed1",
         include_str!("golden/rfc_pause_seed1.json"),
@@ -63,16 +63,19 @@ const GOLDENS: &[(&str, &str)] = &[
 ];
 
 /// The expected outcome of each `[TEST-032]` golden, so a re-record that
-/// turns a clear into a wipe is caught (lost offline runs, rejected
-/// commands: `every_golden_exercises_its_promise`).
+/// turns a clear into a wipe is caught. Issue #17's entrance events (I17.2)
+/// moved the outcomes again, so the pairs are now the first seeds that keep
+/// each promise: RFC's wipe `rfc_seed3`, WC's clear `wc_seed2` and wipe
+/// `wc_seed1`, DM's clear `dm_seed4` and wipe `dm_seed2` (lost offline runs,
+/// rejected commands: `every_golden_exercises_its_promise`).
 const OUTCOMES: &[(&str, &str)] = &[
     ("rfc_seed1", "cleared"),
     ("rfc_seed6", "cleared"),
-    ("rfc_seed4", "wiped"),
-    ("wc_seed3", "wiped"),
-    ("wc_seed1", "cleared"),
-    ("dm_seed9", "cleared"),
-    ("dm_seed11", "wiped"),
+    ("rfc_seed3", "wiped"),
+    ("wc_seed2", "cleared"),
+    ("wc_seed1", "wiped"),
+    ("dm_seed4", "cleared"),
+    ("dm_seed2", "wiped"),
     ("rfc_offline_seed6", "cleared"),
     ("rfc_invite_seed1", "cleared"),
     ("rfc_pause_seed1", "none"),
@@ -178,7 +181,7 @@ fn a_golden_that_exercises_nothing_is_caught() {
         serde_json::from_str(text).unwrap()
     };
     let hash = replay::content_hash(&content);
-    if script("rfc_seed4").content_hash != hash
+    if script("rfc_seed3").content_hash != hash
         || script("hub_seed1").content_hash != hash
         || script("rfc_offline_seed6").content_hash != hash
     {
@@ -186,7 +189,7 @@ fn a_golden_that_exercises_nothing_is_caught() {
         return;
     }
     // RFC wipe, then a StartRun into the still-locked WC.
-    let mut wc = script("rfc_seed4");
+    let mut wc = script("rfc_seed3");
     let end = wc.ticks;
     wc.commands
         .push((idle_sim::Tick(end), idle_sim::Command::AcknowledgeSummary));
@@ -280,7 +283,8 @@ fn golden_set_covers_test_032() {
         }
     });
     assert!(recruited && !by_policy);
-    // Paused: from the boon pick on, no tick moves time or emits an event.
+    // Paused: from the first choice on (the entrance event since issue #17,
+    // spec 06 §3.11), no tick moves time or emits an event.
     let mut quiet_ticks = 0;
     let mut waiting_at = None;
     replay::run(&content, &script("rfc_pause_seed1"), |game, events| {
@@ -290,7 +294,7 @@ fn golden_set_covers_test_032() {
             if events.is_empty() {
                 quiet_ticks += 1;
             }
-            assert_eq!(choice.kind, idle_content::common::ChoiceKind::BoonPick);
+            assert_eq!(choice.kind, idle_content::common::ChoiceKind::EventDecision);
         }
     });
     assert!(quiet_ticks >= 500, "{quiet_ticks}");

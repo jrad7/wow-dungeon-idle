@@ -46,6 +46,21 @@ pub(crate) fn draw(ctx: &mut Ctx<'_>) -> Option<(EventKey, Option<PackId>)> {
     Some((content.key(&entry.event)?, entry.pack_override.clone()))
 }
 
+/// The run's entrance event (spec 06 §3.11, `[RUN-026]`): one `event` draw
+/// by weight from the dungeon's `prelude_events`, after the preparation
+/// fight. `None` for an empty table, and then the run walks on.
+pub(crate) fn draw_prelude(ctx: &mut Ctx<'_>) -> Option<EventKey> {
+    let content = ctx.content;
+    let run = ctx.state.run.as_ref()?;
+    let def = content.by_id(&run.dungeon)?;
+    let weights: Vec<u32> = def.prelude_events.iter().map(|e| e.weight).collect();
+    let i = ctx
+        .state
+        .rng
+        .weighted(Stream::Event, "prelude_draw", &weights)?;
+    content.key(&def.prelude_events[i].event)
+}
+
 /// Whether the run meets an option's requirement.
 fn meets(content: &ContentDb, run: &Run, r: &Requirement) -> bool {
     match r {

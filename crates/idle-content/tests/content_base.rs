@@ -360,7 +360,11 @@ fn base_pack_has_the_v1_boon_set() {
 #[test]
 fn base_pack_has_the_v1_events() {
     let db = base();
-    let events: BTreeSet<&str> = db.table::<kind::Event>().ids().collect();
+    let events: BTreeSet<&str> = db
+        .table::<kind::Event>()
+        .ids()
+        .filter(|id| !id.starts_with("event:prelude."))
+        .collect();
     let want: BTreeSet<&str> = [
         "event:goblin_vendor",
         "event:suspicious_chest",
@@ -397,6 +401,51 @@ fn base_pack_has_the_v1_events() {
         .unwrap();
     let labels: Vec<&str> = shrine.options.iter().map(|o| o.label.as_str()).collect();
     assert_eq!(labels, ["Kneel and pray", "Move on"]);
+}
+
+// [RUN-026] [RUN-027] Spec 06 §3.11 (issue #17, I17.2, D4): every v1
+// dungeon has an entrance table of the five shared events at weight 10 and
+// its own at 15; each listed event exists, has a free option, and starts no
+// fight and costs no gold.
+#[test]
+fn every_dungeon_has_prelude_events() {
+    let db = base();
+    let shared = [
+        "event:prelude.meeting_stone",
+        "event:prelude.pull_plan",
+        "event:prelude.loot_rules",
+        "event:prelude.refreshment_table",
+        "event:prelude.entrance_quest",
+    ];
+    for (dungeon, own) in [
+        ("dungeon:ragefire_chasm", "event:prelude.neeru_fireblade"),
+        (
+            "dungeon:wailing_caverns",
+            "event:prelude.disciple_of_naralex",
+        ),
+        ("dungeon:deadmines", "event:prelude.red_bandana"),
+    ] {
+        let def = db.by_id(&DungeonId::new(dungeon).unwrap()).unwrap();
+        let table: Vec<(&str, u32)> = def
+            .prelude_events
+            .iter()
+            .map(|e| (e.event.as_str(), e.weight))
+            .collect();
+        let mut want: Vec<(&str, u32)> = shared.iter().map(|&e| (e, 10)).collect();
+        want.push((own, 15));
+        assert_eq!(table, want, "{dungeon}");
+        for e in &def.prelude_events {
+            let ev = db.by_id(&e.event).expect("listed prelude event exists");
+            assert!(
+                ev.options
+                    .iter()
+                    .any(|o| o.requirement.is_none() && o.cost.is_none()),
+                "{} has no free option",
+                ev.id
+            );
+            assert_eq!(ev.options.len(), 2, "{}", ev.id);
+        }
+    }
 }
 
 // [RUN-014] Spec 06 §3.8, spec 13 §3.1 (task 1.10.2): the v1 run modifiers,

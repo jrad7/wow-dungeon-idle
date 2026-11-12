@@ -19,7 +19,7 @@ use crate::abilities::{self, EffectCtx, ExecuteError};
 use crate::combat::gambits::{self, View};
 use crate::combat::targeting;
 use crate::combat::unit::{GambitSource, Unit};
-use crate::state::{Tick, UnitId};
+use crate::state::{FightSite, Tick, UnitId};
 
 /// What a unit does when its bar fills.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -41,6 +41,8 @@ pub(crate) enum Skip {
     NoTargets,
     /// The selector's units do not fit the ability's targeting.
     BadTargets,
+    /// A preparation fight casts only run buffs (`[RUN-025]`).
+    NotPreparation,
 }
 
 /// One rule's outcome in a [`Trace`]; `skip: None` is the rule that won.
@@ -91,6 +93,7 @@ impl Trace {
                 }
                 Some(Skip::NoTargets) => s.push_str(" skip: no targets"),
                 Some(Skip::BadTargets) => s.push_str(" skip: targets do not fit"),
+                Some(Skip::NotPreparation) => s.push_str(" skip: not for preparation"),
             }
             if step.skip.is_none()
                 && let Some(a) = &self.action
@@ -190,10 +193,13 @@ fn walk(
     };
     let me = combat.unit(unit)?;
     let target = view.default_enemy(unit);
+    let preparing = combat.site == FightSite::Prepare;
     for rule in gambits::active(content, me) {
         let ability = rule.ability.unwrap_or(me.basic_attack);
         let def = content.get(ability);
-        let skip = if !gambits::holds(view, me, target, &rule.rule.condition) {
+        let skip = if preparing && !crate::run::prepare::castable(content, ability) {
+            Some(Skip::NotPreparation)
+        } else if !gambits::holds(view, me, target, &rule.rule.condition) {
             Some(Skip::Condition)
         } else if def.unlock_level > me.level {
             Some(Skip::Locked)
@@ -230,8 +236,12 @@ fn step(rule: &gambits::Rule<'_>, ability: AbilityKey, skip: Option<Skip>) -> St
     }
 }
 
-/// The basic attack on the default enemy (`[COMBAT-073]`).
+/// The basic attack on the default enemy (`[COMBAT-073]`); none in a
+/// preparation fight (`[RUN-025]`).
 fn fallback(ctx: &EffectCtx<'_>, unit: UnitId) -> Option<Action> {
+    if ctx.combat.site == FightSite::Prepare {
+        return None;
+    }
     let view = View::of(ctx);
     let me = ctx.combat.unit(unit)?;
     let target = view.default_enemy(unit)?;

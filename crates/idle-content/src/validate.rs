@@ -1229,6 +1229,35 @@ impl V<'_> {
                     );
                 }
             }
+            // [RUN-027]: the entrance events run before the walk, with run
+            // gold 0 and no fight of the run yet.
+            for (i, e) in dg.prelude_events.iter().enumerate() {
+                let path = idx("", "prelude_events", i);
+                if e.weight == 0 {
+                    self.err(id, f(at(&path, "weight")), "must be > 0");
+                }
+                let Some(ev) = t.by_id(&e.event) else {
+                    continue;
+                };
+                for o in &ev.options {
+                    if matches!(o.cost, Some(EventCost::GoldCopper(_))) {
+                        self.err(id, f(at(&path, "event")), format!(
+                            "option `{}` of `{}` costs gold; run gold is 0 at the entrance (spec 06 §5.1, [RUN-027])",
+                            o.label, e.event
+                        ));
+                    }
+                    if o.outcomes
+                        .iter()
+                        .flat_map(|w| &w.actions)
+                        .any(|a| matches!(a, Outcome::Fight { .. }))
+                    {
+                        self.err(id, f(at(&path, "event")), format!(
+                            "option `{}` of `{}` has a `fight` outcome; an entrance event starts no fight (spec 06 §5.1, [RUN-027])",
+                            o.label, e.event
+                        ));
+                    }
+                }
+            }
             for seg in dg.segments.iter().filter(|s| s.encounters) {
                 if !dg.pack_table.iter().any(|e| e.zones.contains(&seg.zone)) {
                     self.err(
@@ -1759,6 +1788,10 @@ impl V<'_> {
             }
             if c.combat_max_ticks == 0 {
                 self.err(id, f("combat_max_ticks"), "must be > 0");
+            }
+            // [RUN-025] the preparation fight's backstop.
+            if c.prepare_max_ticks == 0 {
+                self.err(id, f("prepare_max_ticks"), "must be > 0");
             }
             // [COMBAT-082] The cap sits below INV-TERMINATE's bound. The room that
             // leaves the rest of the run is a tuning judgment (spec 04 change log).

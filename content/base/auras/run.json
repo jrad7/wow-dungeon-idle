@@ -33,6 +33,269 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:prelude.full_group",
+      "name": "Full Group",
+      "icon": "Spell_Nature_UnyeildingStamina",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.eager_pull",
+      "name": "Eager Pull",
+      "icon": "Ability_Rogue_Sprint",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "reward_mod": {
+            "xp_bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.short_handed",
+      "name": "Short-Handed",
+      "icon": "Spell_Shadow_CurseOfMannoroth",
+      "kind": "debuff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": 500
+          }
+        }
+      ],
+      "tags": [
+        "cursed"
+      ]
+    },
+    {
+      "id": "aura:prelude.marked_targets",
+      "name": "Marked Targets",
+      "icon": "Ability_Marksmanship",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "crit_add": {
+            "bp": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.chain_pull",
+      "name": "Chain Pulling",
+      "icon": "Racial_Troll_Berserk",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "encounter_rate_mod": {
+            "bp": 2500
+          }
+        },
+        {
+          "reward_mod": {
+            "xp_bp": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.need_before_greed",
+      "name": "Need Before Greed",
+      "icon": "Spell_Holy_Heal",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.free_for_all",
+      "name": "Free for All",
+      "icon": "INV_Misc_Coin_02",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "reward_mod": {
+            "loot_bp": 1500,
+            "gold_bp": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.bickering",
+      "name": "Bickering",
+      "icon": "Spell_Shadow_CurseOfAchimonde",
+      "kind": "debuff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -500
+          }
+        }
+      ],
+      "tags": [
+        "cursed"
+      ]
+    },
+    {
+      "id": "aura:prelude.conjured_refreshment",
+      "name": "Conjured Refreshment",
+      "icon": "INV_Drink_04",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "resource_regen": {
+            "resource": "mana",
+            "per_tick": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.entrance_quest",
+      "name": "Entrance Quest",
+      "icon": "INV_Misc_Note_02",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "reward_mod": {
+            "xp_bp": 1000,
+            "gold_bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.focused",
+      "name": "Focused",
+      "icon": "Spell_Nature_BloodLust",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 300
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": 300
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.searing_blade_warning",
+      "name": "Warned of the Searing Blade",
+      "icon": "Spell_Fire_FireArmor",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "fire",
+            "bp": -1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.trogg_warning",
+      "name": "Warned of the Troggs",
+      "icon": "Ability_Defend",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.naralex_promise",
+      "name": "Promise to Naralex",
+      "icon": "Spell_Nature_Tranquility",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "healing_taken": {
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.past_the_fang",
+      "name": "Past the Fang",
+      "icon": "Spell_Nature_Invisibilty",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "encounter_rate_mod": {
+            "bp": -1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.red_bandana",
+      "name": "The Red Bandana Job",
+      "icon": "INV_Misc_Bandana_03",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "reward_mod": {
+            "xp_bp": 1000,
+            "gold_bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.moonbrook_path",
+      "name": "Through Moonbrook",
+      "icon": "Ability_Ambush",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "encounter_rate_mod": {
+            "bp": -1500
+          }
+        }
+      ]
     }
   ]
 }

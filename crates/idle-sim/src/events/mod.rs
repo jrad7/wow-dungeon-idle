@@ -181,6 +181,10 @@ pub enum EventKind {
     CombatStarted {
         pack: String,
         units: Vec<UnitSpawn>,
+        /// A run's preparation fight (spec 06 §3.11): no enemy, `pack` is
+        /// empty. Left out of the JSON when false.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        prepare: bool,
     },
     AtbFilled {
         unit: UnitId,

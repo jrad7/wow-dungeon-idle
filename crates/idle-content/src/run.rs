@@ -145,6 +145,11 @@ pub struct DungeonDef {
     pub pack_table: Vec<PackTableEntry>,
     #[serde(default)]
     pub event_table: Vec<EventTableEntry>,
+    /// The entrance events: one is drawn by weight after the run's
+    /// preparation fight (spec 06 §3.11, `[RUN-026]`); empty walks on.
+    /// `pack_override` is unused here (`[RUN-027]`: no `Fight` outcome).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub prelude_events: Vec<EventTableEntry>,
     pub segments: Vec<Segment>,
     /// The clear chest, rolled only on a Cleared run (ADR-0004).
     pub clear_loot: LootId,

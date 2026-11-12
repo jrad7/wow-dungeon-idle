@@ -319,6 +319,11 @@ impl HasRefs for DungeonDef {
             r.id(at(&b, "event"), &e.event);
             r.opt(at(&b, "pack_override"), &e.pack_override);
         }
+        for (i, e) in self.prelude_events.iter().enumerate() {
+            let b = idx(base, "prelude_events", i);
+            r.id(at(&b, "event"), &e.event);
+            r.opt(at(&b, "pack_override"), &e.pack_override);
+        }
         for (i, seg) in self.segments.iter().enumerate() {
             let b = at(&idx(base, "segments", i), "node");
             match &seg.node {

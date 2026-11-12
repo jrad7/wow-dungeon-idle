@@ -89,8 +89,9 @@ fn run_options_write_scripts_that_replay_identically() {
     ];
     for (name, flags) in cases {
         let script = tmp(&format!("run_opts_{name}.json"));
-        // Seed 3 clears RFC, so "two" can start WC (seeds 4 and 5 wipe in RFC since task 5.2.4).
-        let mut args = vec!["run", "--seed", "3", "--quiet", "--script"];
+        // Seed 2 clears RFC, so "two" can start WC (seed 3 wipes in RFC since issue #17's entrance
+        // events).
+        let mut args = vec!["run", "--seed", "2", "--quiet", "--script"];
         args.push(script.to_str().unwrap());
         args.extend_from_slice(flags);
         let out = cli(&args);
@@ -124,7 +125,7 @@ fn run_options_write_scripts_that_replay_identically() {
 // expectation exits 1, other content is reported stale (exit 0, not run).
 #[test]
 fn replay_reports_golden_status() {
-    let golden = root().join("crates/idle-sim/tests/golden/rfc_seed4.json");
+    let golden = root().join("crates/idle-sim/tests/golden/rfc_seed3.json");
     let out = cli(&["replay", golden.to_str().unwrap()]);
     assert_eq!(out.status.code(), Some(0));
     assert_eq!(last_json(&out)["golden"], "match");
@@ -149,7 +150,9 @@ fn replay_reports_golden_status() {
 }
 
 // [COMBAT-092] `run --explain` prints each selection's trace before the
-// tick's events; the first fight of RFC seed 1 is golden-tested against
+// tick's events; the first pack fight of RFC seed 1 (the one after the run's
+// preparation fight, spec 06 §3.11, so between the first and second
+// `CombatEnded`) is golden-tested against
 // tests/golden/rfc_seed1_fight1.explain.txt (regenerate with
 // `just golden-update --all`; the test reads no environment, [TEST-090]).
 #[test]
@@ -158,9 +161,17 @@ fn explain_trace_of_one_fight_is_golden() {
     assert!(out.status.success());
     let text = stdout(&out);
     let mut trace = String::new();
+    let mut ended = 0;
     for line in text.lines() {
         if line.contains("\"CombatEnded\"") {
-            break;
+            ended += 1;
+            if ended == 2 {
+                break;
+            }
+            continue;
+        }
+        if ended != 1 {
+            continue;
         }
         if let Some(rest) = line.strip_prefix("# ") {
             trace.push_str(rest);
@@ -169,7 +180,7 @@ fn explain_trace_of_one_fight_is_golden() {
     }
     assert!(
         trace.contains(" selects\n"),
-        "no trace before the first CombatEnded"
+        "no trace in the first pack fight"
     );
     let file =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/rfc_seed1_fight1.explain.txt");
@@ -189,15 +200,16 @@ fn explain_trace_of_one_fight_is_golden() {
 // snapshot in a `# ` line that leaves the hashes alone, with `--quiet` too.
 #[test]
 fn snapshot_at_prints_the_fight_in_progress() {
-    // RFC seed 1's first fight is under way well before this.
-    let out = cli(&["run", "--seed", "1", "--quiet", "--snapshot-at", "300"]);
+    // RFC seed 1's first pack fight (ticks 336-561, after the preparation)
+    // is under way.
+    let out = cli(&["run", "--seed", "1", "--quiet", "--snapshot-at", "400"]);
     let text = stdout(&out);
     let line = text
         .lines()
         .find_map(|l| l.strip_prefix("# snapshot "))
         .expect("a snapshot line");
     let snap: serde_json::Value = serde_json::from_str(line).unwrap();
-    assert_eq!(snap["tick"], 300);
+    assert_eq!(snap["tick"], 400);
     let units = snap["combat"]["units"].as_array().expect("a fight");
     assert!(units.len() >= 6, "{units:?}");
     for field in ["unit", "hp", "hp_max", "status", "atb", "cast", "auras"] {
@@ -213,7 +225,7 @@ fn snapshot_at_prints_the_fight_in_progress() {
 // script never reached (spec 03 change log 1.9.1 reading (1)).
 #[test]
 fn replay_reports_rejected_and_unapplied_commands() {
-    let golden = root().join("crates/idle-sim/tests/golden/rfc_seed4.json");
+    let golden = root().join("crates/idle-sim/tests/golden/rfc_seed3.json");
     let mut value: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&golden).unwrap()).unwrap();
     let out = cli(&["replay", golden.to_str().unwrap()]);

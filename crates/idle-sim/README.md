@@ -356,7 +356,19 @@ run, guild, progression, loot, policy, offline, save).
   `Progress.unlocked_modifiers`, else `CommandError::ModifierLocked`,
   `[PROG-061]`, task 1.5.7), the named
   roster heroes first, `guild::generate::generate_heroes` for the rest
-  (`[RUN-002]`), task 1.6.1); `walk::system`
+  (`[RUN-002]`), task 1.6.1), leaving the run `RunPhase::Preparing`;
+  `prepare` (issue #17, spec 06 §3.11): on the next tick `begin` starts a
+  fight of the party alone (`setup::start_preparation`, `FightSite::Prepare`,
+  `CombatStarted { pack: "", prepare: true }`, not in `Run.fights`), in which
+  `select` takes only `castable` rules (every effect `ApplyAura` of a
+  `scope: run` aura) with no basic-attack fallback, `abilities::pay` charges
+  nothing, and `death::check` wins once every standing hero is `Ready` on a
+  full bar or at `tuning:combat.prepare_max_ticks`, never a wipe;
+  `rewards::prepared` keeps its run buffs (`modifiers::store`) and carries
+  vitals, pays nothing, then triggers the dungeon's entrance event
+  (`events::draw_prelude`, one `prelude_draw` from `prelude_events`, asked as
+  any event; an empty table walks on at once) whose answer walks on through
+  `run::proceed` (`[RUN-024]`-`[RUN-026]`); `walk::system`
   (one progress tick and its `WalkProgress { index, progress_bp }`,
   `[SIM-053]`, `steps_since_fight` +1 or reset to 0 in an
   `encounters: false` segment, at most one `walk::roll`: min/max/ramp/cap

@@ -20,7 +20,7 @@ InviteOffered { run: RunId, candidates: Vec<HeroId> }
 HeroRecruited { hero: HeroId, name: String, from_run: RunId }
 CandidateQueued { hero: HeroId, run: RunId }
 CandidateDropped { hero: HeroId, reason: DropReason }
-CombatStarted { pack: String, units: Vec<UnitSpawn> }
+CombatStarted { pack: String, units: Vec<UnitSpawn>, prepare: bool }
 AtbFilled { unit: UnitId }
 CastStarted { unit: UnitId, ability: String, targets: Vec<UnitId>, ends_at: Tick }
 AbilityUsed { unit: UnitId, ability: String, targets: Vec<UnitId> }

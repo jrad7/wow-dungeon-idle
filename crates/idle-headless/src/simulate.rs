@@ -302,6 +302,9 @@ pub(crate) fn one_run(setup: &Setup, i: u64) -> Result<RunResult> {
         for event in game.drain_events() {
             match event.kind {
                 EventKind::WalkProgress { .. } => r.walk_ticks += 1,
+                // Spec 12 §3.6: a run's preparation fight (spec 06 §3.11) is
+                // not a fight here; its ticks stay in the run's duration.
+                EventKind::CombatStarted { prepare: true, .. } => fight = None,
                 EventKind::CombatStarted { units, .. } => {
                     fight = Some((has_boss(setup, &units), now));
                 }
