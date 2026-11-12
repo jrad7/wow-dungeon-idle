@@ -14,7 +14,7 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use idle_app::hall::stage::{HOME, PartyModels};
+use idle_app::hall::stage::{PartyModels, home_camera, view_camera};
 use idle_app::hall::{
     DungeonText, DungeonTick, HallButton, HallPicks, PartyEdge, PartyStage, SelectedHero,
     SlotPlate, StarPlace, TalentDot,
@@ -847,13 +847,10 @@ fn the_party_stands_on_the_stage() {
         0,
         "the party starts empty (issue #21 round 2)"
     );
-    // The camera is set on an empty party too, looking at the picked dungeon's entrance.
+    // The camera is set on an empty party too, looking through the picked dungeon's hall view.
     let models = app.world().resource::<PartyModels>();
     let camera = models.camera();
-    assert_eq!(
-        camera,
-        Some(idle_app::hall::stage::home_camera(models.origin()))
-    );
+    assert_eq!(camera, Some(models.stage_camera()));
     assert!(
         log.calls_since(0)
             .iter()
@@ -1078,14 +1075,36 @@ fn interiors(app: &App) -> u32 {
         .interiors
 }
 
+/// Ragefire Chasm's own interior, which a run loads.
 const RFC_MAP: u32 = 389;
-const WC_MAP: u32 = 43;
+/// Kalimdor, where the RFC and WC portals are, and their hall views.
+const KALIMDOR: u32 = 1;
 
-// [PRES-122] issue #21, D3 (a): the hall loads the picked dungeon's interior and the line stands at its
-// entrance; another pick lets it go and loads the new one; another tab lets it go and the line goes
-// home; a run started from the hall has its own, and only that one.
+/// `dungeon`'s hall view in the base content, as the stage's camera.
+fn hall_view_camera(dungeon: &str) -> idle_render::CameraPose {
+    let db = idle_content::load_dir(content()).expect("the base pack");
+    let id = idle_content::id::DungeonId::new(dungeon).expect("an id");
+    let def = db.by_id(&id).expect("the dungeon");
+    view_camera(def.hall_view.as_ref().expect("a hall view"))
+}
+
+/// The cameras set since `since`, in order.
+fn cameras_set(log: &RenderLog, since: usize) -> Vec<idle_render::CameraPose> {
+    log.calls_since(since)
+        .iter()
+        .filter_map(|c| match c {
+            RenderCall::SetCamera { pose, .. } => Some(*pose),
+            _ => None,
+        })
+        .collect()
+}
+
+// [PRES-122] issue #21 round 2: the hall loads the picked dungeon's hall view's map, its camera set
+// first so the engine streams around it, and looks through it, the party floating in front; another
+// pick lets it go and loads the new one, moving the models and not respawning them; another tab lets
+// it go and the home camera comes back; a run started from the hall has its own interior, and only it.
 #[test]
-fn the_party_stands_at_the_picked_dungeons_entrance() {
+fn the_hall_looks_through_the_picked_dungeons_view() {
     let renderer = RecordingRenderer::new();
     let log = renderer.log();
     let mut app = hall_drawn_by(after_a_clear(), Some(renderer));
@@ -1093,21 +1112,44 @@ fn the_party_stands_at_the_picked_dungeons_entrance() {
         app.world().resource::<HallPicks>().0.dungeon.as_deref(),
         Some(WC)
     );
-    assert_eq!(interior_calls(&log, 0), [Some(WC_MAP)]);
+    assert_eq!(interior_calls(&log, 0), [Some(KALIMDOR)]);
     assert_eq!(interiors(&app), 1);
+    let wc_view = hall_view_camera(WC);
+    let calls = log.calls_since(0);
+    let set = calls
+        .iter()
+        .position(|c| matches!(c, RenderCall::SetCamera { pose, .. } if *pose == wc_view))
+        .expect("WC's view camera set");
+    let load = calls
+        .iter()
+        .position(|c| matches!(c, RenderCall::LoadInterior(_)))
+        .expect("the map loaded");
+    assert!(set < load, "the camera is set before the map loads");
     join_all(&mut app);
     let models = app.world().resource::<PartyModels>();
     assert_eq!(models.interior().map(|(id, _)| id), Some(WC));
-    assert_ne!(models.origin(), HOME, "the line stands in Wailing Caverns");
+    assert_eq!(models.stage_camera(), wc_view);
+    assert_eq!(cameras_set(&log, 0).last(), Some(&wc_view));
     assert!(standing(&app) > 0);
+    // Every model stands in front of the view's camera, between it and what it looks at.
+    let eye = Vec3::from(wc_view.pos);
+    let ahead = (Vec3::from(wc_view.look_at) - eye).normalize();
+    for stood in models.slots.iter().flatten() {
+        let along = (Vec3::from(stood.pose.pos) - eye).dot(ahead);
+        assert!(along > 1.0, "in front of the camera: {along}");
+    }
 
     let since = log.len();
     let rfc = enabled(&mut app, &HallButton::Dungeon(RFC.to_owned()));
     click(&mut app, rfc);
     settle(&mut app);
-    assert_eq!(interior_calls(&log, since), [None, Some(RFC_MAP)]);
+    assert_eq!(interior_calls(&log, since), [None, Some(KALIMDOR)]);
     assert_eq!(interiors(&app), 1);
-    // The line moved, and was not respawned.
+    assert_eq!(
+        cameras_set(&log, since).last(),
+        Some(&hall_view_camera(RFC))
+    );
+    // The models moved, and were not respawned.
     let calls = log.calls_since(since);
     assert!(
         calls
@@ -1121,7 +1163,10 @@ fn the_party_stands_at_the_picked_dungeons_entrance() {
     settle(&mut app);
     assert_eq!(interior_calls(&log, since), [None]);
     assert_eq!(interiors(&app), 0);
-    assert_eq!(app.world().resource::<PartyModels>().origin(), HOME);
+    assert_eq!(
+        app.world().resource::<PartyModels>().stage_camera(),
+        home_camera()
+    );
 
     *app.world_mut().resource_mut::<HubTab>() = HubTab::Hall;
     settle(&mut app);
@@ -1135,28 +1180,43 @@ fn the_party_stands_at_the_picked_dungeons_entrance() {
     assert_eq!(interiors(&app), 1, "the run's interior, and only that one");
 }
 
-// [PRES-013] [PRES-122] issue #21: a hall interior that fails leaves the line standing at home, and
-// one that comes late moves it then.
+// [PRES-013] [PRES-122] issue #21 round 2: a hall view whose map fails leaves the models standing alone
+// in front of its camera, and asks for nothing more; one that comes late changes nothing either.
 #[test]
-fn a_failed_hall_interior_leaves_the_line_at_home() {
-    let mut app = hall_drawn_by(founded(), Some(RecordingRenderer::holding_interiors()));
+fn a_failed_hall_view_leaves_the_models_alone() {
+    let renderer = RecordingRenderer::holding_interiors();
+    let log = renderer.log();
+    let mut app = hall_drawn_by(founded(), Some(renderer));
     join_all(&mut app);
-    let (id, handle) = {
+    let handle = {
         let models = app.world().resource::<PartyModels>();
-        let (id, handle) = models.interior().expect("Ragefire's interior asked for");
-        (id.to_owned(), handle)
+        let (id, handle) = models.interior().expect("Ragefire's hall view asked for");
+        assert_eq!(id, RFC);
+        handle
     };
-    assert_eq!(id, RFC);
-    assert_eq!(app.world().resource::<PartyModels>().origin(), HOME);
+    let rfc_view = hall_view_camera(RFC);
+    assert_eq!(
+        app.world().resource::<PartyModels>().stage_camera(),
+        rfc_view
+    );
+    let since = log.len();
     app.world_mut()
         .write_message(Rendered(RenderEvent::AssetFailed {
-            path: "lavadungeon.wmo".to_owned(),
+            path: "ogrimmar.wmo".to_owned(),
         }));
     settle(&mut app);
-    assert_eq!(app.world().resource::<PartyModels>().origin(), HOME);
-    assert!(standing(&app) > 0, "the line still stands");
+    assert_eq!(
+        app.world().resource::<PartyModels>().stage_camera(),
+        rfc_view
+    );
+    assert!(standing(&app) > 0, "the models still stand");
+    assert!(interior_calls(&log, since).is_empty(), "no reload");
     app.world_mut()
         .write_message(Rendered(RenderEvent::InteriorReady(handle)));
     settle(&mut app);
-    assert_ne!(app.world().resource::<PartyModels>().origin(), HOME);
+    assert_eq!(
+        app.world().resource::<PartyModels>().stage_camera(),
+        rfc_view
+    );
+    assert!(interior_calls(&log, since).is_empty());
 }

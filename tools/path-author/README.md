@@ -162,7 +162,13 @@ The Guild Hall shows the picked dungeon's portal from outside, through the camer
 3. `K` keeps the camera (`View kept`), written to `target/recorded/<dungeon>.view.json` (`--out`
    elsewhere) as `{"map_id", "wmo", "camera": {"pos_milli", "look_at_milli", "fov_deg"}}`: WoW world
    coordinates in thousandths of a yard and whole degrees, since content has no floats, and the
-   building placed nearest the start. Press it again to overwrite. A script's `keep` does the same.
+   building placed nearest the start. Press it again to overwrite. A script's `keep` does the same;
+   a script frames with `at X Y Z` (stand there), `face DEG` (0 is +x, 90 is +y), `zoom YARDS` and
+   `pitch DEG`, the follow camera looking at the character from that far back and that high. A
+   `shot` lands a frame later, so put a `wait 1` after it before the next move. The three views in
+   content were framed so (issue #21 I21.11): WC is `at -750 -2209 21.5`, `face -20`, `zoom 10`,
+   `pitch 5`; Deadmines `at -11208.5 1679 25.8`, `face 270`, `zoom 10`, `pitch 5`; RFC the start as
+   it is.
 4. `just hall-view ragefire_chasm` writes it into `content/base/dungeons/<d>/dungeon.json` as the
    item's `hall_view`: added last in the item, or replaced where it stands, with no other line
    changed; it refuses a view content would not load, leaving the file as it was.

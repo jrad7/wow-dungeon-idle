@@ -10,15 +10,19 @@
 //! its frame or the camera moves. Leaving the tab or the hub despawns them all, so hero creation, a run
 //! and the main menu start with no hub models.
 //!
-//! With a dungeon picked, the camera stands at the start of its walk path inside its interior (issue
-//! #21, D3 (a)): the interior is loaded while the Guild Hall shows and let go when it is left, and
-//! until it is ready, or if it fails (`[PRES-013]`), the camera looks at the origin.
+//! With a dungeon picked that has a `hall_view`, its map is loaded around that view while the Guild Hall
+//! shows and let go when it is left, and the stage looks through the view's camera at the dungeon's
+//! portal from outside (issue #21 round 2). The camera is set before the load, so the engine streams
+//! the tiles around the view and not around wherever the camera was. Until the map is ready, or if it
+//! fails (`[PRES-013]`), the stage shows the models alone in front of that camera; a dungeon with no view
+//! keeps the home camera.
 
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 use idle_content::id::DungeonId;
+use idle_content::run::HallView;
 use idle_render::{
-    AnimationId, CameraPose, InteriorHandle, InteriorRef, ModelHandle, Pose, RenderEvent, WmoRef,
+    AnimationId, CameraPose, InteriorHandle, InteriorRef, ModelHandle, Pose, WmoRef,
 };
 use idle_sim::events::CharacterLook;
 use idle_sim::state::HeroId;
@@ -26,9 +30,8 @@ use idle_sim::state::HeroId;
 use super::model::PARTY_SLOTS;
 use super::{HallPicks, PartyStage, StarOpening, StarPlace};
 use crate::hub::HubTab;
-use crate::render::{ActiveRenderer, Rendered};
-use crate::scene::walk::WalkPath;
-use crate::scene::{DungeonPaths, character_visual};
+use crate::render::ActiveRenderer;
+use crate::scene::character_visual;
 use crate::session::{Content, Session};
 
 /// Each place's centre, as a share of the stage's width and height, in `model::PLACES` order (Tank,
@@ -54,19 +57,17 @@ const FOV_DEG: f32 = 40.0;
 /// How far a model may stand from the camera, so a tiny or huge frame still places something sane.
 const NEAR: f32 = 4.0;
 const FAR: f32 = 40.0;
-/// The home camera: this far in front of the origin, at this height, looking level back at it.
+/// The home camera: this far in front of [`HOME`], at this height, looking level back at it.
 const CAMERA_BACK: f32 = 12.0;
 const EYE: f32 = 1.3;
 /// The screen [`place_pose`] assumes before the window is known.
 const DEFAULT_SCREEN: Vec2 = Vec2::new(1280.0, 720.0);
-/// The default origin: where the camera looks with no dungeon picked, before its interior is ready, or
-/// when that failed.
+/// Where the home camera looks: with no dungeon picked, one with no `hall_view`, before its map is
+/// ready, or when that failed.
 pub const HOME: Pose = Pose {
     pos: [0.0; 3],
     yaw: 0.0,
 };
-/// Yards along the walk path the origin is, so it is on the floor and not in a doorway.
-const START_IN: f32 = 4.0;
 
 /// `local`, in the frame of `origin`: +x its facing, +y to its right as seen from in front, +z up.
 fn place(origin: Pose, local: [f32; 3]) -> [f32; 3] {
@@ -78,23 +79,34 @@ fn place(origin: Pose, local: [f32; 3]) -> [f32; 3] {
     ]
 }
 
-/// Where the origin is in `path`: `START_IN` yards along it, facing back the way the path came, so
-/// the camera in front of it looks into the dungeon.
-pub fn path_origin(path: &WalkPath) -> Pose {
-    let (pos, heading) = path.locate(START_IN.min(path.length()));
-    Pose {
-        pos,
-        yaw: heading + std::f32::consts::PI,
+/// The camera with no view of its own: `CAMERA_BACK` yards in front of [`HOME`] on its facing, at eye
+/// height, looking level back at it: down -x, with +y to the screen's right.
+pub fn home_camera() -> CameraPose {
+    CameraPose {
+        pos: place(HOME, [CAMERA_BACK, 0.0, EYE]),
+        look_at: place(HOME, [0.0, 0.0, EYE]),
+        fov_deg: FOV_DEG,
     }
 }
 
-/// The camera with no view of its own: `CAMERA_BACK` yards in front of `origin` on its facing, at eye
-/// height, looking level back at it. For [`HOME`], that looks down -x with +y to the screen's right.
-pub fn home_camera(origin: Pose) -> CameraPose {
+/// `[PRES-122]` A dungeon's hall view as the stage's camera: content keeps it in WoW world
+/// milli-yards and whole degrees (it has no floats); the port takes WoW world yards, as `path.json`'s
+/// cameras.
+pub fn view_camera(view: &HallView) -> CameraPose {
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "milli-yards within a map, and degrees"
+    )]
+    let yards = |milli: [i32; 3]| milli.map(|m| m as f32 / 1000.0);
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "a field of view in whole degrees"
+    )]
+    let fov_deg = view.camera.fov_deg as f32;
     CameraPose {
-        pos: place(origin, [CAMERA_BACK, 0.0, EYE]),
-        look_at: place(origin, [0.0, 0.0, EYE]),
-        fov_deg: FOV_DEG,
+        pos: yards(view.camera.pos_milli),
+        look_at: yards(view.camera.look_at_milli),
+        fov_deg,
     }
 }
 
@@ -153,25 +165,21 @@ pub struct Stood {
     pub pose: Pose,
 }
 
-/// The models on the stage, per slot, the camera the stage last set, the picked dungeon's interior,
-/// and the origin the camera looks at.
-#[derive(Resource, Debug)]
+/// The map a hall view loads, and the camera it looks through.
+#[derive(Debug)]
+struct Loaded {
+    dungeon: String,
+    handle: InteriorHandle,
+    camera: CameraPose,
+}
+
+/// The models on the stage, per slot, the camera the stage last set, and the picked dungeon's hall
+/// view's map.
+#[derive(Resource, Debug, Default)]
 pub struct PartyModels {
     pub slots: [Option<Stood>; PARTY_SLOTS],
     camera: Option<CameraPose>,
-    interior: Option<(String, InteriorHandle)>,
-    origin: Pose,
-}
-
-impl Default for PartyModels {
-    fn default() -> Self {
-        Self {
-            slots: Default::default(),
-            camera: None,
-            interior: None,
-            origin: HOME,
-        }
-    }
+    interior: Option<Loaded>,
 }
 
 impl PartyModels {
@@ -185,22 +193,26 @@ impl PartyModels {
         self.camera
     }
 
-    /// The dungeon whose interior is loaded for the stage, and its handle.
+    /// The dungeon whose hall view's map is loaded for the stage, and its handle.
     pub fn interior(&self) -> Option<(&str, InteriorHandle)> {
-        self.interior.as_ref().map(|(id, h)| (id.as_str(), *h))
+        self.interior
+            .as_ref()
+            .map(|loaded| (loaded.dungeon.as_str(), loaded.handle))
     }
 
-    /// Where the camera looks: the default origin, or the picked dungeon's entrance.
-    pub const fn origin(&self) -> Pose {
-        self.origin
+    /// The camera the stage looks through: the picked dungeon's hall view's from its load on, ready
+    /// or failed, else the home one.
+    pub fn stage_camera(&self) -> CameraPose {
+        self.interior
+            .as_ref()
+            .map_or_else(home_camera, |loaded| loaded.camera)
     }
 
-    /// Lets the interior go, and the camera goes back to the default origin.
+    /// Lets the map go, and the stage goes back to the home camera.
     fn let_interior_go(&mut self, renderer: &mut ActiveRenderer) {
-        if let Some((_, handle)) = self.interior.take() {
-            renderer.0.unload_interior(handle);
+        if let Some(loaded) = self.interior.take() {
+            renderer.0.unload_interior(loaded.handle);
         }
-        self.origin = HOME;
     }
 }
 
@@ -211,14 +223,12 @@ pub(crate) fn plugin(app: &mut App) {
 
 /// `[PRES-122]` The models follow the party: on the Guild Hall tab, one per guild hero picked, in
 /// their place's frame; none on any other tab. The stage's camera is set whenever the tab shows, an
-/// empty party too, and looks at the picked dungeon's entrance once its interior is ready (issue #21).
+/// empty party too, and looks through the picked dungeon's hall view (issue #21 round 2).
 #[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(crate) fn stand_party(
     tab: Res<HubTab>,
     picks: Res<HallPicks>,
     content: Res<Content>,
-    paths: Res<DungeonPaths>,
-    mut rendered: MessageReader<Rendered>,
     mut session: ResMut<Session>,
     mut renderer: ResMut<ActiveRenderer>,
     mut models: ResMut<PartyModels>,
@@ -226,17 +236,6 @@ pub(crate) fn stand_party(
     screens: Query<&Window, With<PrimaryWindow>>,
 ) {
     place_interior(&tab, &picks, &content, &mut renderer, &mut models);
-    for Rendered(event) in rendered.read() {
-        // An `AssetFailed` leaves the camera where it is (`[PRES-013]`).
-        if let RenderEvent::InteriorReady(handle) = event
-            && let Some((id, loaded)) = &models.interior
-            && loaded == handle
-        {
-            models.origin = paths.0.get(id).map_or(HOME, |file| {
-                path_origin(&WalkPath::new(file.waypoints.clone()))
-            });
-        }
-    }
     let mut wanted: [Option<(HeroId, CharacterLook)>; PARTY_SLOTS] = Default::default();
     if *tab == HubTab::Hall {
         let view = session.view();
@@ -261,7 +260,7 @@ pub(crate) fn stand_party(
         models.camera = None;
         return;
     }
-    let camera = home_camera(models.origin);
+    let camera = models.stage_camera();
     if models.camera != Some(camera) {
         renderer.0.set_camera(camera, 0.0);
         models.camera = Some(camera);
@@ -341,8 +340,9 @@ pub(crate) fn place_star(
     }
 }
 
-/// The interior the stage wants: the picked dungeon's on the Guild Hall tab, none elsewhere. A change
-/// lets the old one go and asks for the new; the camera looks at the default origin until it is ready.
+/// The map the stage wants: the picked dungeon's hall view's on the Guild Hall tab, none elsewhere or
+/// for a dungeon with no view. A change lets the old one go and asks for the new, its camera set first
+/// so the engine streams the tiles around it.
 fn place_interior(
     tab: &HubTab,
     picks: &HallPicks,
@@ -351,20 +351,32 @@ fn place_interior(
     models: &mut PartyModels,
 ) {
     let wanted = picks.0.dungeon.as_deref().filter(|_| *tab == HubTab::Hall);
-    if models.interior.as_ref().map(|(id, _)| id.as_str()) == wanted {
+    if models
+        .interior
+        .as_ref()
+        .map(|loaded| loaded.dungeon.as_str())
+        == wanted
+    {
         return;
     }
     models.let_interior_go(renderer);
     let found = wanted.and_then(|id| {
         let def = content.0.by_id(&DungeonId::new(id).ok()?)?;
-        Some((id, def.interior.clone()))
+        Some((id, def.hall_view.clone()?))
     });
-    if let Some((id, interior)) = found {
+    if let Some((id, view)) = found {
+        let camera = view_camera(&view);
+        renderer.0.set_camera(camera, 0.0);
+        models.camera = Some(camera);
         let handle = renderer.0.load_interior(&InteriorRef {
-            map_id: interior.map_id,
-            wmo: WmoRef(interior.wmo),
+            map_id: view.map_id,
+            wmo: WmoRef(view.wmo),
         });
-        models.interior = Some((id.to_owned(), handle));
+        models.interior = Some(Loaded {
+            dungeon: id.to_owned(),
+            handle,
+            camera,
+        });
     }
 }
 
@@ -433,8 +445,8 @@ mod tests {
     }
 
     // [PRES-122] issue #21 round 2: each model stands in its frame, its feet on the opening's bottom
-    // and its head inside its top, in front of the camera; for the home camera and a turned, pitched
-    // one, on a wide stage, a tall one, and one off the screen's middle.
+    // and its head inside its top, in front of the camera; for the home camera, a turned, pitched one
+    // and a hall view's, on a wide stage, a tall one, and one off the screen's middle.
     #[test]
     fn each_model_stands_in_its_frame() {
         let screen = Vec2::new(1280.0, 720.0);
@@ -452,7 +464,13 @@ mod tests {
                 fov_deg: FOV_DEG,
             }
         };
-        for camera in [home_camera(HOME), turned] {
+        // WC's hall view: far from the world's origin, with the route tool's wider field of view.
+        let view = CameraPose {
+            pos: [-759.361, -2205.593, 23.872],
+            look_at: [-750.0, -2209.0, 23.0],
+            fov_deg: 60.0,
+        };
+        for camera in [home_camera(), turned, view] {
             for (centre, size) in [
                 (Vec2::new(640.0, 400.0), Vec2::new(1000.0, 400.0)),
                 (Vec2::new(640.0, 360.0), Vec2::new(470.0, 560.0)),
@@ -487,7 +505,7 @@ mod tests {
     // the camera, and the home camera is finite.
     #[test]
     fn no_layout_keeps_a_sane_camera() {
-        let camera = home_camera(HOME);
+        let camera = home_camera();
         assert!(
             camera
                 .pos
@@ -503,19 +521,15 @@ mod tests {
         }
     }
 
-    // [PRES-122] issue #21: the home camera stands in front of its origin, on its facing, and looks
-    // back at it; a model faces the camera.
+    // [PRES-122] issue #21: the home camera stands in front of `HOME`, on its facing, and looks back
+    // at it; a model faces the camera.
     #[test]
     fn the_home_camera_looks_at_its_origin() {
-        let origin = Pose {
-            pos: [10.0, -4.0, 2.0],
-            yaw: 1.1,
-        };
-        let camera = home_camera(origin);
-        let facing = Vec3::new(origin.yaw.cos(), origin.yaw.sin(), 0.0);
-        let ahead = (Vec3::from(camera.pos) - Vec3::from(origin.pos)).dot(facing);
+        let camera = home_camera();
+        let facing = Vec3::new(HOME.yaw.cos(), HOME.yaw.sin(), 0.0);
+        let ahead = (Vec3::from(camera.pos) - Vec3::from(HOME.pos)).dot(facing);
         assert!((ahead - CAMERA_BACK).abs() < 1e-4, "in front: {ahead}");
-        let looks = Vec3::from(camera.look_at) - Vec3::from(origin.pos);
+        let looks = Vec3::from(camera.look_at) - Vec3::from(HOME.pos);
         assert!(looks.truncate().length() < 1e-4, "at the origin: {looks}");
         let pose = place_pose(
             &camera,
@@ -532,23 +546,31 @@ mod tests {
         );
     }
 
-    // [PRES-122] issue #21: a path's origin is a few yards in, facing back the way it came.
+    // [PRES-122] issue #21 round 2: a hall view's milli-yards become the port's yards (WoW world
+    // coordinates, as the walk paths' cameras), and its whole degrees the field of view.
     #[test]
-    fn a_path_origin_faces_back_along_it() {
-        let point = |x: f32| idle_render::Waypoint {
-            pos: [x, 0.0, 1.0],
-            yaw: 0.0,
-            camera: None,
+    fn a_hall_view_becomes_the_stage_camera() {
+        let view = HallView {
+            map_id: 1,
+            wmo: "world/wmo/kalimdor/ogrimmar/ogrimmar.wmo".to_owned(),
+            camera: idle_content::run::ViewCamera {
+                pos_milli: [1_807_595, -4_427_260, -3_728],
+                look_at_milli: [1_818_400, -4_427_260, -8_948],
+                fov_deg: 60,
+            },
         };
-        let origin = path_origin(&WalkPath::new(vec![point(0.0), point(20.0)]));
-        assert!((origin.pos[0] - START_IN).abs() < 1e-4);
+        let camera = view_camera(&view);
+        let near = |a: [f32; 3], b: [f32; 3]| (Vec3::from(a) - Vec3::from(b)).length() < 1e-3;
+        assert!(near(camera.pos, [1807.595, -4427.26, -3.728]), "{camera:?}");
         assert!(
-            (origin.yaw.cos() + 1.0).abs() < 1e-4,
-            "faces -x: {}",
-            origin.yaw
+            near(camera.look_at, [1818.4, -4427.26, -8.948]),
+            "{camera:?}"
         );
-        // A path shorter than `START_IN` stands at its end.
-        let short = path_origin(&WalkPath::new(vec![point(0.0), point(1.0)]));
-        assert!((short.pos[0] - 1.0).abs() < 1e-4);
+        assert!((camera.fov_deg - 60.0).abs() < f32::EPSILON);
+        // A model placed in front of it stands between the camera and what it looks at.
+        let pose = place_pose(&camera, (Vec2::ZERO, Vec2::ZERO), Vec2::ZERO, 0);
+        let along = (Vec3::from(pose.pos) - Vec3::from(camera.pos))
+            .dot((Vec3::from(camera.look_at) - Vec3::from(camera.pos)).normalize());
+        assert!((NEAR..=FAR).contains(&along), "{along}");
     }
 }
