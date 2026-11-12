@@ -158,8 +158,11 @@ pub const SKIN_WINDOW_ART: Color = Color::WHITE;
 /// A list row under the pointer and the picked one, flat.
 pub const ROW_HOVER: Color = rgb8(0x33, 0x2E, 0x27);
 pub const ROW_SELECTED: Color = rgb8(0x4A, 0x3C, 0x22);
-/// How strongly the client's list highlight shows under the pointer; the picked row shows it whole.
-pub const LIST_HOVER_ALPHA: f32 = 0.5;
+/// How strongly the client's list highlight shows on the picked row and, fainter, under the
+/// pointer. The client adds that texture; Bevy UI blends it, so drawn whole it is a bright bar that
+/// hides the row's text (issue #23). First guesses, for the owner to judge on the client.
+pub const LIST_PICKED_ALPHA: f32 = 0.4;
+pub const LIST_HOVER_ALPHA: f32 = 0.2;
 /// A flat check box's mark, and the flat big button's edge and glow.
 pub const CHECK_MARK: Color = rgb8(0xFF, 0xD1, 0x00);
 pub const BIG_BUTTON_EDGE: Color = rgb8(0xFF, 0xD1, 0x00);
@@ -179,6 +182,12 @@ pub const FOCUS_WIDTH: f32 = 2.0;
 /// 16-pixel ones as they are (`skin.rs`).
 pub const SKIN_DIALOG_EDGE: f32 = 16.0;
 pub const SKIN_TOOLTIP_EDGE: f32 = 16.0;
+/// A rounded card's rim (issue #23, `pieces::round_rim`): how far in the drawn edge reaches, the
+/// client's own tooltip inset for its 16-pixel border cells, so a picture inside sits clear of it;
+/// the corners' radius; and the flat rim's line, where the client is not read.
+pub const RIM_WIDTH: f32 = 5.0;
+pub const ROUND_RADIUS: f32 = 8.0;
+pub const ROUND_LINE: f32 = 2.0;
 
 // Font sizes.
 pub const FONT_SMALL: f32 = 12.0;

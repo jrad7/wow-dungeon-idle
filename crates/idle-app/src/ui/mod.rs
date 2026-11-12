@@ -64,7 +64,7 @@ pub use pieces::{
     CheckBox, CheckHighlight, CheckMark, CoinIcon, EditButton, EditGlyph, EditLabel, FlatGlow,
     FlatLook, FlatMark, GoldEdge, ListRow, Outset, OwnFace, RowHighlight, SeeThrough, SlotFrame,
     SlotPicture, SlotRim, UiWindow, WindowCrest, WindowFill, WindowTitle, WindowTitleTail,
-    big_button, cancel_box, check_box, coins, edit_button, gold_edge, see_through_hole,
+    big_button, cancel_box, check_box, coins, edit_button, gold_edge, round_rim, see_through_hole,
     selectable_row, selectable_row_frame, slot_frame, window,
 };
 pub use portrait::{

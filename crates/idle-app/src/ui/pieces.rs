@@ -377,6 +377,32 @@ pub fn gold_edge() -> impl Bundle {
     )
 }
 
+/// A rounded rim over the whole of its parent (issue #23): the client's tooltip border, nine-sliced
+/// round nothing, where the client is read, so it stays sharp at any size; a thin rounded
+/// [`theme::BORDER`] line where it is not. It reaches [`theme::RIM_WIDTH`] in, so a picture under it
+/// is inset by that much. It is never in the pointer's way.
+pub fn round_rim() -> impl Bundle {
+    (
+        overlay(1),
+        Skin::Art(Part::RoundRim),
+        children![(
+            FlatLook,
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                top: px(0),
+                right: px(0),
+                bottom: px(0),
+                border: UiRect::all(px(theme::ROUND_LINE)),
+                border_radius: BorderRadius::all(px(theme::ROUND_RADIUS)),
+                ..default()
+            },
+            BorderColor::all(theme::BORDER),
+            Pickable::IGNORE,
+        )],
+    )
+}
+
 /// A gold edge shows while it is set.
 pub(crate) fn show_gold_edges(mut edges: Query<(&GoldEdge, &mut Visibility), Changed<GoldEdge>>) {
     for (edge, mut seen) in &mut edges {
@@ -1079,8 +1105,21 @@ pub(crate) fn style_big_buttons(
     }
 }
 
+/// How strongly the client's list highlight shows on a row: [`theme::LIST_PICKED_ALPHA`] when it is
+/// picked, the fainter [`theme::LIST_HOVER_ALPHA`] under the pointer, not at all otherwise. Never
+/// whole: the client adds that texture and Bevy UI blends it, so drawn whole it is a bright bar that
+/// hides the row's text (issue #23).
+pub(crate) fn highlight_alpha(picked: bool, hovered: bool) -> Option<f32> {
+    match (picked, hovered) {
+        (true, _) => Some(theme::LIST_PICKED_ALPHA),
+        (false, true) => Some(theme::LIST_HOVER_ALPHA),
+        (false, false) => None,
+    }
+}
+
 /// Selectable rows follow their state: the client's list highlight on the picked row and, fainter,
-/// under the pointer, where it is in; the theme's row colours where it is not.
+/// under the pointer, where it is in (faint even when picked, [`highlight_alpha`]); the theme's row
+/// colours where it is not.
 #[allow(
     clippy::type_complexity,
     reason = "a system's queries, read where they are written"
@@ -1110,12 +1149,9 @@ pub(crate) fn style_list_rows(
         let lit = match &highlight {
             Some(image) => {
                 background.set_if_neq(BackgroundColor(theme::TRANSPARENT));
-                (picked || hovered).then(|| {
+                highlight_alpha(picked, hovered).map(|alpha| {
                     let mut image = image.clone();
-                    image.color =
-                        image
-                            .color
-                            .with_alpha(if picked { 1.0 } else { theme::LIST_HOVER_ALPHA });
+                    image.color = image.color.with_alpha(alpha);
                     image
                 })
             }
@@ -1280,5 +1316,18 @@ mod tests {
         assert!((theme::BIG_GLOW_MIN - 1e-4..theme::BIG_GLOW_MIN + 0.01).contains(&low));
         assert!((theme::BIG_GLOW_MAX - 0.01..theme::BIG_GLOW_MAX + 1e-4).contains(&high));
         assert!((glow_alpha(0.3) - glow_alpha(0.3 + theme::BIG_GLOW_PERIOD)).abs() < 1e-3);
+    }
+
+    // [PRES-120] issue #23: the picked row's highlight is faint, so its text reads, and still
+    // brighter than a hovered row's; a row neither picked nor hovered has none.
+    #[test]
+    fn a_picked_rows_highlight_is_faint_and_brighter_than_hover() {
+        assert_eq!(highlight_alpha(true, false), Some(theme::LIST_PICKED_ALPHA));
+        assert_eq!(highlight_alpha(true, true), Some(theme::LIST_PICKED_ALPHA));
+        assert_eq!(highlight_alpha(false, true), Some(theme::LIST_HOVER_ALPHA));
+        assert_eq!(highlight_alpha(false, false), None);
+        let picked = highlight_alpha(true, false).expect("lit");
+        let hovered = highlight_alpha(false, true).expect("lit");
+        assert!(hovered < picked && picked < 1.0);
     }
 }

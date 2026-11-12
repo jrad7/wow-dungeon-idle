@@ -168,13 +168,15 @@ pub enum Part {
     GoldBackground,
     /// `UI-Quickslot2`, the action button's slot: a frame around a picture (issue #21).
     SlotFrame,
+    /// The tooltip border's file again, around nothing: a rounded card's rim (issue #23).
+    RoundRim,
     /// `UI-GuildButton-PublicNote-Up` / `-Disabled`: the edit button (issue #21).
     EditUp,
     EditDisabled,
 }
 
 impl Part {
-    pub const ALL: [Part; 40] = [
+    pub const ALL: [Part; 41] = [
         Part::DialogBorder,
         Part::TooltipBorder,
         Part::TipBorder,
@@ -213,6 +215,7 @@ impl Part {
         Part::GoldBorder,
         Part::GoldBackground,
         Part::SlotFrame,
+        Part::RoundRim,
         Part::EditUp,
         Part::EditDisabled,
     ];
@@ -244,7 +247,9 @@ impl Part {
             Part::SlotFrame => "Interface/Buttons/UI-Quickslot2.blp",
             Part::EditUp => "Interface/Buttons/UI-GuildButton-PublicNote-Up.blp",
             Part::EditDisabled => "Interface/Buttons/UI-GuildButton-PublicNote-Disabled.blp",
-            Part::TooltipBorder | Part::TipBorder => "Interface/Tooltips/UI-Tooltip-Border.blp",
+            Part::TooltipBorder | Part::TipBorder | Part::RoundRim => {
+                "Interface/Tooltips/UI-Tooltip-Border.blp"
+            }
             Part::ButtonUp => "Interface/Buttons/UI-Panel-Button-Up.blp",
             Part::ButtonDown => "Interface/Buttons/UI-Panel-Button-Down.blp",
             Part::ButtonDisabled => "Interface/Buttons/UI-Panel-Button-Disabled.blp",
@@ -338,6 +343,11 @@ impl Part {
             },
             Part::WindowBorder => Cut::Backdrop {
                 edge: theme::SKIN_DIALOG_EDGE,
+                fill: theme::TRANSPARENT,
+            },
+            // The tooltip's rounded edge round nothing: it lies over a card (issue #23).
+            Part::RoundRim => Cut::Backdrop {
+                edge: theme::SKIN_TOOLTIP_EDGE,
                 fill: theme::TRANSPARENT,
             },
             // The gold strip is laid out as the dialog border's, its rim in the outer 13 of each
@@ -1146,6 +1156,19 @@ mod tests {
             panic!("a backdrop");
         };
         assert!(fill.alpha() < 1.0);
+    }
+
+    // [PRES-060] issue #23: the rounded rim is the tooltip's edge, nine-sliced round nothing, so it
+    // stays sharp at any size and covers nothing it lies over.
+    #[test]
+    fn round_rim_is_the_tooltip_edge_around_nothing() {
+        assert_eq!(Part::RoundRim.file(), Part::TooltipBorder.file());
+        assert!(matches!(
+            Part::RoundRim.cut(),
+            Cut::Backdrop { edge, fill } if fill == theme::TRANSPARENT && edge == theme::SKIN_TOOLTIP_EDGE
+        ));
+        assert!(Part::ALL.contains(&Part::RoundRim));
+        assert!(!Part::RoundRim.additive());
     }
 
     // [PRES-060] issue #20: additive art loses its black, and keeps its hue as its brightness.
