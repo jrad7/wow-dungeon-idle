@@ -8,14 +8,22 @@ use std::time::Duration;
 
 use bevy::input::ButtonState;
 use bevy::input::keyboard::{Key, KeyboardInput, NativeKey};
+use bevy::input_focus::InputFocus;
+use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, PrimaryWindow, WindowResolution};
 use idle_app::hall::PartyStage;
-use idle_app::hub::{HubBody, HubHeader, HubTab, HubTabs, HubWindow};
+use idle_app::hub::{
+    GuildNameField, HubBody, HubButton, HubGold, HubHeader, HubLevelBadge, HubLevelText, HubTab,
+    HubTabs, HubWindow,
+};
 use idle_app::screens::Intent;
-use idle_app::ui::{UiWindow, WindowFill, WindowTitle, theme};
+use idle_app::ui::{
+    BottomTab, CoinIcon, EditButton, EditLabel, Tooltip, UiWindow, WindowCrest, WindowFill,
+    WindowTitle, WindowTitleTail, theme,
+};
 use idle_app::{AppConfig, AppState, Session};
 use idle_sim::{Command, Game};
 
@@ -52,6 +60,11 @@ fn founded() -> Game {
 
 /// The app in the hub over a new guild, on a `width` by `height` window at UI scale `scale`.
 fn hub(width: u32, height: u32, scale: f32) -> App {
+    hub_named(width, height, scale, None)
+}
+
+/// [`hub`], the guild renamed `name` first.
+fn hub_named(width: u32, height: u32, scale: f32, name: Option<&str>) -> App {
     let renderer = idle_render_stub::StubRenderer::new();
     let plugin = renderer.plugin();
     let mut app = App::new();
@@ -82,6 +95,12 @@ fn hub(width: u32, height: u32, scale: f32) -> App {
         state(app) == AppState::MainMenu
     });
     let mut game = founded();
+    if let Some(name) = name {
+        game.apply(Command::RenameGuild {
+            name: name.to_owned(),
+        })
+        .expect("the name");
+    }
     game.drain_events();
     app.insert_resource(Session::resume(game));
     app.insert_resource(UiScale(scale));
@@ -143,6 +162,27 @@ fn texts_under<T: Component>(app: &mut App) -> Vec<String> {
     found
 }
 
+/// Every text after a banner's title: the hall's windows have empty tails, the hub's holds its edit
+/// icon.
+fn tail_texts(app: &mut App) -> Vec<String> {
+    let world = app.world_mut();
+    let tails: Vec<Entity> = world
+        .query_filtered::<Entity, With<WindowTitleTail>>()
+        .iter(world)
+        .collect();
+    let mut found = Vec::new();
+    let mut stack = tails;
+    while let Some(at) = stack.pop() {
+        if let Some(text) = world.get::<Text>(at) {
+            found.push(text.0.clone());
+        }
+        if let Some(children) = world.get::<Children>(at) {
+            stack.extend(children.iter());
+        }
+    }
+    found
+}
+
 fn key(app: &mut App, code: KeyCode) {
     let world = app.world_mut();
     let window = world
@@ -163,8 +203,9 @@ fn key(app: &mut App, code: KeyCode) {
     app.update();
 }
 
-// [PRES-119] The hub is one window: the guild's name on its banner, its level, gold and roster in the
-// header, the tabs below the body. `3` picks the guild bank (`[PRES-062]`).
+// [PRES-119] The hub is one window: the guild's name on its banner with an edit icon beside it, its
+// level on the crest, its gold at the tab row's end, the roster's size on the Roster window, Main menu
+// in the header, the tabs below the body (issue #21). `3` picks the guild bank (`[PRES-062]`).
 #[test]
 fn the_hub_is_one_window_with_its_tabs_below() {
     let mut app = hub(1280, 720, 1.0);
@@ -190,13 +231,13 @@ fn the_hub_is_one_window_with_its_tabs_below() {
         "the tabs are below the body: {tabs_top} under {body_bottom}"
     );
 
-    let name = app
+    let guild = app
         .world()
         .resource::<Session>()
         .snapshot()
         .guild
-        .expect("a guild")
-        .name;
+        .expect("a guild");
+    let name = guild.name.clone();
     let mut titles: Vec<String> = {
         let world = app.world_mut();
         world
@@ -212,18 +253,68 @@ fn the_hub_is_one_window_with_its_tabs_below() {
         name,
         "Dungeons".to_owned(),
         "Party".to_owned(),
-        "Roster".to_owned(),
+        format!("Roster 1/{}", guild.roster_cap),
     ];
     want.sort();
-    assert_eq!(titles, want, "the guild's name is the hub window's title");
-    let header = texts_under::<HubHeader>(&mut app);
-    assert!(
-        header.iter().any(|t| t.starts_with("· Roster 1 of")),
-        "{header:?}"
+    assert_eq!(
+        titles, want,
+        "the guild's name is the hub window's title, the roster's size the Roster window's"
     );
-    assert!(header.iter().any(|t| t.starts_with("Level ")), "{header:?}");
-    assert!(header.iter().any(|t| t == "Rename"), "{header:?}");
-    assert!(header.iter().any(|t| t == "Main menu"), "{header:?}");
+    let header = texts_under::<HubHeader>(&mut app);
+    assert_eq!(header, vec!["Main menu".to_owned()], "only Main menu");
+    // The edit icon in the banner, after the title, labelled "Rename" (its flat mark an "E").
+    let tail = tail_texts(&mut app);
+    assert!(tail.contains(&"Rename".to_owned()), "{tail:?}");
+    // The level badge on the crest, "Guild level N" on hover.
+    {
+        let world = app.world_mut();
+        let (badge, on, tip) = world
+            .query_filtered::<(Entity, &ChildOf, &Tooltip), With<HubLevelBadge>>()
+            .single(world)
+            .expect("one level badge");
+        let (on, tip) = (on.parent(), tip.text());
+        assert!(world.get::<WindowCrest>(on).is_some(), "on the crest");
+        assert_eq!(tip, vec![format!("Guild level {}", guild.level)]);
+        assert!(
+            world.get::<Pickable>(badge).is_none_or(|p| p.is_hoverable),
+            "hovered, for its tooltip"
+        );
+        let level = world
+            .query_filtered::<&Text, With<HubLevelText>>()
+            .single(world)
+            .expect("the level")
+            .0
+            .clone();
+        assert_eq!(level, guild.level.to_string());
+    }
+    // The gold at the tab row's end, in coins.
+    {
+        let world = app.world_mut();
+        let (gold, on) = world
+            .query::<(Entity, &ChildOf, &HubGold)>()
+            .single(world)
+            .map(|(e, c, _)| (e, c.parent()))
+            .expect("one gold");
+        assert!(world.get::<HubTabs>(on).is_some(), "in the tab row");
+        let last = world.get::<Children>(on).and_then(|c| c.last().copied());
+        assert_eq!(last, Some(gold), "after the tabs");
+        let mut coins = world.query::<(&CoinIcon, &ChildOf)>();
+        let mut stack = vec![gold];
+        let mut found = 0;
+        while let Some(at) = stack.pop() {
+            found += coins.iter(world).filter(|(_, c)| c.parent() == at).count();
+            if let Some(children) = world.get::<Children>(at) {
+                stack.extend(children.iter());
+            }
+        }
+        assert!(found > 0, "the gold shows coins");
+    }
+    for text in texts_under::<HubWindow>(&mut app) {
+        assert!(
+            !(text.starts_with("Level ") && text.ends_with('·')) && !text.starts_with("· Roster"),
+            "the old header line: {text}"
+        );
+    }
 
     // [PRES-122] The window's fill goes around the party's stage, so the world shows through it.
     let fill = |app: &mut App| {
@@ -258,26 +349,125 @@ fn the_hub_is_one_window_with_its_tabs_below() {
         (theme::WINDOW, 0),
         "no stage, the whole fill again"
     );
-    // The header stays on every tab.
+    // The header and the marks stay on every tab.
+    assert_eq!(texts_under::<HubHeader>(&mut app), vec!["Main menu"]);
+    assert!(tail_texts(&mut app).contains(&"Rename".to_owned()));
+}
+
+// [PRES-062] [PRES-119] The edit icon takes the keyboard's focus, and `Enter` on it starts the rename
+// with the caret in the name's field.
+#[test]
+fn the_edit_icon_renames_from_the_keyboard() {
+    let mut app = hub(1280, 720, 1.0);
+    let edit = {
+        let world = app.world_mut();
+        let (edit, button) = world
+            .query_filtered::<(Entity, &HubButton), With<EditButton>>()
+            .single(world)
+            .expect("one edit icon");
+        assert_eq!(*button, HubButton::Rename);
+        assert!(world.get::<TabIndex>(edit).is_some(), "focusable");
+        let labels: Vec<String> = world
+            .query_filtered::<(&Text, &ChildOf), With<EditLabel>>()
+            .iter(world)
+            .filter(|(_, c)| c.parent() == edit)
+            .map(|(t, _)| t.0.clone())
+            .collect();
+        assert_eq!(labels, vec!["Rename"], "pressed by its label");
+        edit
+    };
+    app.world_mut().resource_mut::<InputFocus>().0 = Some(edit);
+    key(&mut app, KeyCode::Enter);
+    let world = app.world_mut();
+    let field = world
+        .query_filtered::<Entity, With<GuildNameField>>()
+        .single(world)
+        .expect("the name's field");
+    assert_eq!(world.resource::<InputFocus>().0, Some(field), "the caret");
     assert!(
-        texts_under::<HubHeader>(&mut app)
-            .iter()
-            .any(|t| t.starts_with("· Roster 1 of"))
+        world.get_entity(edit).is_ok(),
+        "the edit icon stays while renaming"
     );
 }
 
 // [PRES-061] The hub at both sizes, at both ends of the UI scale: nothing leaves the screen or its
-// parent, the window and its tabs included.
+// parent, the window and its tabs included. With the longest name the rules allow, the edit icon is
+// still whole on the banner, after the title, and the gold clears the last tab (issue #21).
 #[test]
 fn the_hub_fits_at_either_size_or_scale() {
+    let long = "W".repeat(24);
     let mut failures = Vec::new();
     for (width, height) in [(1280, 720), (2560, 1440)] {
         for scale in [theme::UI_SCALE_MIN, theme::UI_SCALE_MAX] {
-            let mut app = hub(width, height, scale);
-            for problem in crate::toolkit::overflows(&mut app, width, height) {
-                failures.push(format!("{width}x{height} at {scale}: {problem}"));
+            for name in [None, Some(long.as_str())] {
+                let mut app = hub_named(width, height, scale, name);
+                let at = format!("{width}x{height} at {scale}, name {name:?}");
+                for problem in crate::toolkit::overflows(&mut app, width, height) {
+                    failures.push(format!("{at}: {problem}"));
+                }
+                let edit = rect::<EditButton>(&mut app);
+                let title = hub_title(&mut app);
+                let window = rect::<HubWindow>(&mut app);
+                if edit.min.x < title.max.x - 0.5 || edit.max.x > window.max.x + 0.5 {
+                    failures.push(format!(
+                        "{at}: the edit icon {edit:?} is not after the title {title:?} in {window:?}"
+                    ));
+                }
+                let gold = rect::<HubGold>(&mut app);
+                let last = last_tab(&mut app);
+                if gold.min.x < last.max.x - 0.5
+                    && gold.min.y < last.max.y
+                    && gold.max.y > last.min.y
+                {
+                    failures.push(format!(
+                        "{at}: the gold {gold:?} is over the last tab {last:?}"
+                    ));
+                }
             }
         }
     }
     assert!(failures.is_empty(), "\n{}", failures.join("\n"));
+}
+
+/// The one `T`'s rectangle on screen.
+fn rect<T: Component>(app: &mut App) -> Rect {
+    let world = app.world_mut();
+    let found: Vec<Rect> = world
+        .query_filtered::<(&ComputedNode, &UiGlobalTransform), With<T>>()
+        .iter(world)
+        .map(|(node, at)| Rect::from_center_size(at.translation, node.size()))
+        .collect();
+    assert_eq!(found.len(), 1, "one {}", std::any::type_name::<T>());
+    found[0]
+}
+
+/// The hub window's title on screen: the one on the edit icon's banner.
+fn hub_title(app: &mut App) -> Rect {
+    let world = app.world_mut();
+    let edit = world
+        .query_filtered::<Entity, With<EditButton>>()
+        .single(world)
+        .expect("one edit icon");
+    let tail = world.get::<ChildOf>(edit).expect("in the tail").parent();
+    let banner = world.get::<ChildOf>(tail).expect("on the banner").parent();
+    let title = world
+        .get::<Children>(banner)
+        .expect("the banner's children")
+        .iter()
+        .find(|c| world.get::<WindowTitle>(*c).is_some())
+        .expect("the title");
+    let node = world.get::<ComputedNode>(title).expect("laid out");
+    let at = world.get::<UiGlobalTransform>(title).expect("placed");
+    Rect::from_center_size(at.translation, node.size())
+}
+
+/// The tab row's last tab on screen.
+fn last_tab(app: &mut App) -> Rect {
+    let world = app.world_mut();
+    world
+        .query_filtered::<(&ComputedNode, &UiGlobalTransform), With<BottomTab>>()
+        .iter(world)
+        .map(|(node, at)| Rect::from_center_size(at.translation, node.size()))
+        .max_by(|a, b| a.max.x.total_cmp(&b.max.x))
+        .expect("a tab")
 }

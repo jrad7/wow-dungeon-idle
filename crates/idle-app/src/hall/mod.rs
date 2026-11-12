@@ -885,7 +885,7 @@ fn spawn_hall(
     snapshot: &Snapshot,
 ) -> Built {
     let mut built = Built::new();
-    if snapshot.guild.is_none() {
+    let Some(guild) = snapshot.guild.as_ref() else {
         return built;
     };
     let root = commands
@@ -903,12 +903,13 @@ fn spawn_hall(
         ))
         .id();
 
-    // The roster: a row per hero, then what acts on the selected one.
+    // The roster: its size on the banner (`[PRES-119]`), a row per hero, then what acts on the
+    // selected one.
     let roster = column(
         commands,
         root,
         fonts,
-        "Roster",
+        &format!("Roster {}/{}", snapshot.roster.len(), guild.roster_cap),
         Some(theme::HALL_ROSTER_SHARE),
     );
     let rows = commands.spawn((ChildOf(roster), scroll_body())).id();

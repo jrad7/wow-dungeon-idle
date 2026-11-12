@@ -638,9 +638,9 @@ fn the_dungeons_window_divides_and_the_columns_are_titled() {
 
         let mut titles = world.query_filtered::<&Text, With<WindowTitle>>();
         let titles: Vec<String> = titles.iter(world).map(|t| t.0.clone()).collect();
-        for title in ["Roster", "Party", "Dungeons"] {
+        for title in ["Roster ", "Party", "Dungeons"] {
             assert!(
-                titles.iter().any(|t| t == title),
+                titles.iter().any(|t| t.starts_with(title)),
                 "{title} on a banner: {titles:?}"
             );
         }

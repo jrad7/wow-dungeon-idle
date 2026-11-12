@@ -276,6 +276,9 @@ pub const COIN: f32 = 13.0;
 pub const COIN_GAP: f32 = 1.0;
 /// The hub window's header row: its left edge clears the crest.
 pub const HUB_HEADER_INDENT: f32 = WINDOW_CREST - WINDOW_PAD + SPACE_S;
+/// The guild's level, a round badge on the hub's crest (issue #21, `[PRES-119]`), like the level
+/// circle on the client's unit frames.
+pub const LEVEL_BADGE: f32 = 18.0;
 /// A check box, drawn at the client's 32 less its glow; a flat one's mark is inset this far.
 pub const CHECK_BOX: f32 = 22.0;
 pub const CHECK_MARK_INSET: f32 = 5.0;

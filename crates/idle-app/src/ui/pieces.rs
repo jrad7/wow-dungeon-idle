@@ -67,6 +67,15 @@ pub enum WindowFill {
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct WindowTitle;
 
+/// A window's banner, after its title: a screen may put something pressable there, such as the hub's
+/// edit icon (issue #21).
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct WindowTitleTail;
+
+/// A window's crest, in its top-left corner: a screen may add a badge to it (issue #21).
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct WindowCrest;
+
 /// A check box: checked while its `UiButton` is selected.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CheckBox;
@@ -623,6 +632,7 @@ pub fn window(fonts: &UiFonts, title: impl Into<String>, crest: Option<Part>) ->
                             flex_shrink: 0.0,
                             justify_content: JustifyContent::Center,
                             align_items: AlignItems::Center,
+                            column_gap: px(theme::SPACE_XS),
                             padding: UiRect::horizontal(px(theme::WINDOW_HEADER_PAD)),
                             border: UiRect::all(px(theme::BORDER_WIDTH)),
                             overflow: Overflow::clip_x(),
@@ -642,10 +652,20 @@ pub fn window(fonts: &UiFonts, title: impl Into<String>, crest: Option<Part>) ->
                                 ..default()
                             },
                         ));
+                        banner.spawn((
+                            WindowTitleTail,
+                            Node {
+                                flex_shrink: 0.0,
+                                align_items: AlignItems::Center,
+                                column_gap: px(theme::SPACE_XS),
+                                ..default()
+                            },
+                        ));
                     });
                 });
             if let Some(part) = crest {
                 parent.spawn((
+                    WindowCrest,
                     Node {
                         position_type: PositionType::Absolute,
                         left: px(0),

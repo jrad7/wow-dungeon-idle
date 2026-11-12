@@ -1,9 +1,11 @@
 //! The hub's frame (spec 10 §3.7, issue #19): one WoW window, its tabs along its bottom.
 //!
-//! - The window's banner holds the guild's name and its corner the guild's faction crest; the header
-//!   under it reads "Level N · <coins> · Roster x of y", with Rename and Main menu on its right. It
-//!   is refreshed from the snapshot when [`Session::view_builds`] moves, not with the body, and shows
-//!   on every tab (`[PRES-119]`).
+//! - The window's banner holds the guild's name, with an edit icon beside it that renames; its corner
+//!   holds the guild's faction crest, with the guild's level as a round badge on it; its gold sits at
+//!   the right end of the tab row (issue #21, D2). The header row under the banner holds only Main
+//!   menu, at its right, and the rename field while renaming. The roster's size is on the Guild Hall's
+//!   Roster window. All of it is refreshed from the snapshot when [`Session::view_builds`] moves, not
+//!   with the body, and shows on every tab (`[PRES-119]`).
 //! - The body is the selected tab's screen: the Guild Hall (`hall/`), the hero sheet (`sheet/`), the
 //!   guild bank (`bank/`), Candidates (`candidates.rs`), History (`history.rs`) and Settings
 //!   (`settings/`).
@@ -23,8 +25,9 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    ModalSpec, Part, Tabs, TextValue, UiEvent, UiFonts, WindowTitle, bottom_tabs, button, coins,
-    modal, text_field, theme, window,
+    ModalSpec, Part, Tabs, TextValue, TipLine, TipTone, Tooltip, UiEvent, UiFonts, UiWindow,
+    WindowCrest, WindowTitle, WindowTitleTail, bottom_tabs, button, coins, edit_button, modal,
+    text_field, theme, window,
 };
 
 /// The hub's tabs, in the row's order.
@@ -84,11 +87,23 @@ pub struct HubBody;
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct HubWindow;
 
-/// The window's header row: the guild's level, gold and roster, then Rename and Main menu.
+/// The window's header row: Main menu at its right, and the rename field at its left while renaming.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct HubHeader;
 
-/// What a button in the header does.
+/// The guild's level: a round badge on the window's crest, "Guild level N" on hover (issue #21).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HubLevelBadge;
+
+/// The level badge's number.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HubLevelText;
+
+/// The guild's gold, at the right end of the tab row (issue #21): the sum its coins show.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct HubGold(pub Option<u64>);
+
+/// What a button in the header (or the banner's edit icon, `Rename`) does.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HubButton {
     Rename,
@@ -119,7 +134,13 @@ pub(crate) fn plugin(app: &mut App) {
         .add_systems(OnEnter(AppState::HeroCreation), forget_tab)
         .add_systems(
             Update,
-            (read_tabs, follow_tab, read_header, build_header)
+            (
+                read_tabs,
+                follow_tab,
+                read_header,
+                build_header,
+                build_marks,
+            )
                 .chain()
                 .run_if(in_state(AppState::Hub)),
         );
@@ -189,8 +210,21 @@ fn open_hub(
             ..default()
         },
     ));
-    // The row is spawned on its first tab; `follow_tab` moves it to the resource's.
-    commands.spawn((ChildOf(root), HubTabs, bottom_tabs(&fonts, &labels, true)));
+    // The row is spawned on its first tab; `follow_tab` moves it to the resource's. The gold goes at
+    // its right end, after the tabs, like the money at the foot of the client's bags.
+    let tabs = commands
+        .spawn((ChildOf(root), HubTabs, bottom_tabs(&fonts, &labels, true)))
+        .id();
+    commands.spawn((
+        ChildOf(tabs),
+        HubGold::default(),
+        Node {
+            margin: UiRect::left(Val::Auto),
+            align_self: AlignSelf::Center,
+            flex_shrink: 0.0,
+            ..default()
+        },
+    ));
 }
 
 /// A tab pressed, or picked by key.
@@ -299,6 +333,8 @@ fn build_header(
     headers: Query<(Entity, Option<&Children>), With<HubHeader>>,
     windows: Query<Entity, With<HubWindow>>,
     children: Query<&Children>,
+    parents: Query<&ChildOf>,
+    inner: Query<(), With<UiWindow>>,
     mut titles: Query<&mut Text, With<WindowTitle>>,
     buttons: Query<&HubButton>,
     names: Query<&TextValue, With<GuildNameField>>,
@@ -318,13 +354,13 @@ fn build_header(
     let Some(guild) = session.view().guild.clone() else {
         return;
     };
-    let roster = session.view().roster.len();
     state.stale = false;
     state.built_from = Some(builds);
-    // The banner's title, found under the window.
+    // The banner's title, found under the window: its own, not the hall's windows'.
     for frame in &windows {
         for below in children.iter_descendants(frame) {
             if let Ok(mut title) = titles.get_mut(below)
+                && in_own_window(&parents, &inner, below, frame)
                 && title.0 != guild.name
             {
                 title.0.clone_from(&guild.name);
@@ -345,23 +381,13 @@ fn build_header(
         row_gap: px(theme::SPACE_XS),
         ..default()
     };
-    let info = commands.spawn((ChildOf(header), row())).id();
-    let line = |text: String| theme::text(&fonts, text, theme::FONT_BODY, theme::TEXT);
-    commands.spawn((ChildOf(info), line(format!("Level {} ·", guild.level))));
-    commands.spawn((
-        ChildOf(info),
-        coins(&fonts, &money_coins(guild.gold_copper), theme::FONT_BODY),
-    ));
-    commands.spawn((
-        ChildOf(info),
-        line(format!("· Roster {roster} of {}", guild.roster_cap)),
-    ));
-
+    // The rename at the left, while it is under way; Main menu at the right, always.
+    let renaming = commands.spawn((ChildOf(header), row())).id();
     let controls = commands.spawn((ChildOf(header), row())).id();
     let mut built: Vec<(HubButton, Entity)> = Vec::new();
-    let mut add = |commands: &mut Commands, label: &str, meaning: HubButton| {
+    let mut add = |commands: &mut Commands, at: Entity, label: &str, meaning: HubButton| {
         let id = commands
-            .spawn((ChildOf(controls), button(&fonts, label), meaning))
+            .spawn((ChildOf(at), button(&fonts, label), meaning))
             .id();
         built.push((meaning, id));
     };
@@ -371,22 +397,148 @@ fn build_header(
         field = Some(
             commands
                 .spawn((
-                    ChildOf(controls),
+                    ChildOf(renaming),
                     text_field(&fonts, typed.unwrap_or_else(|| guild.name.clone()), max),
                     GuildNameField,
                 ))
                 .id(),
         );
-        add(&mut commands, "Save name", HubButton::SaveName);
-        add(&mut commands, "Cancel", HubButton::CancelName);
-    } else {
-        add(&mut commands, "Rename", HubButton::Rename);
+        add(&mut commands, renaming, "Save name", HubButton::SaveName);
+        add(&mut commands, renaming, "Cancel", HubButton::CancelName);
     }
-    add(&mut commands, "Main menu", HubButton::Menu);
-    // Rename puts the caret in the field; anything else keeps its button.
+    add(&mut commands, controls, "Main menu", HubButton::Menu);
+    // Rename puts the caret in the field; a button of the header keeps its focus on the new one. The
+    // edit icon is not rebuilt, so a focus on it stays where it is.
     if let (true, Some(field)) = (kept == Some(HubButton::Rename) || field_focused, field) {
         focus.0 = Some(field);
-    } else if let Some(kept) = kept {
+    } else if let Some(kept) = kept
+        && kept != HubButton::Rename
+    {
         focus.0 = built.iter().find(|(b, _)| *b == kept).map(|(_, e)| *e);
     }
+}
+
+/// The window's marks, each kept in place rather than rebuilt (so a focus on the edit icon holds):
+/// the edit icon in the banner, the level badge on the crest, and the gold at the tab row's end.
+#[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+#[allow(
+    clippy::type_complexity,
+    reason = "a system's queries, read where they are written"
+)]
+fn build_marks(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    mut session: ResMut<Session>,
+    windows: Query<Entity, With<HubWindow>>,
+    children: Query<&Children>,
+    parents: Query<&ChildOf>,
+    inner: Query<(), With<UiWindow>>,
+    tails: Query<Option<&Children>, With<WindowTitleTail>>,
+    crests: Query<(), With<WindowCrest>>,
+    mut badges: Query<(Entity, &ChildOf, &mut Tooltip), With<HubLevelBadge>>,
+    mut levels: Query<&mut Text, With<HubLevelText>>,
+    mut golds: Query<(Entity, &mut HubGold, Option<&Children>)>,
+) {
+    let Some(guild) = session.view().guild.clone() else {
+        return;
+    };
+    for frame in &windows {
+        for below in children.iter_descendants(frame) {
+            // The hub window's own banner and crest, not those of the windows in its body.
+            if !in_own_window(&parents, &inner, below, frame) {
+                continue;
+            }
+            if let Ok(None) = tails.get(below) {
+                commands.spawn((
+                    ChildOf(below),
+                    edit_button(&fonts, "Rename"),
+                    HubButton::Rename,
+                    Tooltip(vec![TipLine::new("Rename the guild", TipTone::Body)]),
+                ));
+            }
+            if crests.contains(below) && !badges.iter().any(|(_, on, _)| on.parent() == below) {
+                commands.spawn((ChildOf(below), level_badge(&fonts, guild.level)));
+            }
+        }
+    }
+    let tip = Tooltip(vec![TipLine::new(
+        format!("Guild level {}", guild.level),
+        TipTone::Body,
+    )]);
+    let number = guild.level.to_string();
+    for (badge, _, mut shown) in &mut badges {
+        if *shown != tip {
+            *shown = tip.clone();
+        }
+        for below in children.iter_descendants(badge) {
+            if let Ok(mut text) = levels.get_mut(below)
+                && text.0 != number
+            {
+                text.0.clone_from(&number);
+            }
+        }
+    }
+    for (holder, mut gold, old) in &mut golds {
+        if gold.0 == Some(guild.gold_copper) {
+            continue;
+        }
+        gold.0 = Some(guild.gold_copper);
+        for child in old.into_iter().flatten() {
+            commands.entity(*child).despawn();
+        }
+        commands.spawn((
+            ChildOf(holder),
+            coins(&fonts, &money_coins(guild.gold_copper), theme::FONT_BODY),
+        ));
+    }
+}
+
+/// Whether `at` belongs to `frame` itself rather than to a window inside it: the nearest window
+/// above it is `frame`.
+fn in_own_window(
+    parents: &Query<&ChildOf>,
+    windows: &Query<(), With<UiWindow>>,
+    at: Entity,
+    frame: Entity,
+) -> bool {
+    parents
+        .iter_ancestors(at)
+        .find(|up| windows.contains(*up))
+        .is_some_and(|up| up == frame)
+}
+
+/// The guild's level as a round badge at the crest's lower right. Unlike the crest, it is hovered, so
+/// its tooltip shows.
+fn level_badge(fonts: &UiFonts, level: impl std::fmt::Display) -> impl Bundle {
+    (
+        HubLevelBadge,
+        Node {
+            position_type: PositionType::Absolute,
+            right: px(0),
+            bottom: px(0),
+            width: px(theme::LEVEL_BADGE),
+            height: px(theme::LEVEL_BADGE),
+            border: UiRect::all(px(theme::BORDER_WIDTH)),
+            border_radius: BorderRadius::MAX,
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            ..default()
+        },
+        BackgroundColor(theme::PANEL),
+        BorderColor::all(theme::BORDER),
+        Tooltip(vec![TipLine::new(
+            format!("Guild level {level}"),
+            TipTone::Body,
+        )]),
+        children![(
+            HubLevelText,
+            Pickable::IGNORE,
+            theme::text(
+                fonts,
+                level.to_string(),
+                theme::FONT_SMALL,
+                theme::WINDOW_TITLE
+            ),
+        )],
+    )
 }
