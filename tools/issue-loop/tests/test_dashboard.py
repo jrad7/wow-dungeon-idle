@@ -8,9 +8,13 @@ from __future__ import annotations
 
 import http.client
 import json
+import os
+import signal
+import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -100,6 +104,33 @@ class HttpEnv(Env):
         body = r.read()
         conn.close()
         return r.status, dict(r.getheaders()), body
+
+
+    def post(self, path: str, headers: dict | None = None, body: bytes = b"{}") -> tuple[int, dict]:
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        conn.putrequest("POST", path, skip_host=True)
+        hdrs = {"Host": f"127.0.0.1:{self.port}", "X-WDI-Dashboard": "1",
+                "Content-Type": "application/json", "Content-Length": str(len(body))}
+        hdrs.update(headers or {})
+        for k, v in hdrs.items():
+            if v is not None:
+                conn.putheader(k, v)
+        conn.endheaders()
+        conn.send(body)
+        r = conn.getresponse()
+        data = json.loads(r.read() or b"null")
+        conn.close()
+        return r.status, data
+
+
+def spawn(code: str, *extra: str) -> subprocess.Popen:
+    """A python child with argv extras, so its /proc cmdline can look like something else."""
+    return subprocess.Popen([sys.executable, "-c", code, *extra], stdout=subprocess.DEVNULL)
+
+
+def reap(proc: subprocess.Popen) -> None:
+    proc.kill()
+    proc.wait()
 
 
 class GuardTest(HttpEnv):
@@ -202,6 +233,173 @@ class RunsTest(HttpEnv):
         text = body.decode()
         self.assertIn("say     hello", text)
         self.assertIn("event: end", text)
+
+
+class ControlsTest(HttpEnv):
+    def setUp(self) -> None:
+        super().setUp()
+        quiet = mock.patch.object(dashboard, "log_action", lambda *a: None)
+        quiet.start()
+        self.addCleanup(quiet.stop)
+
+    # issue-16
+    def test_post_requires_custom_header_and_json(self) -> None:
+        with mock.patch.object(dashboard.subprocess, "run") as run:
+            self.assertEqual(self.post("/api/service/start", {"X-WDI-Dashboard": None})[0], 403)
+            self.assertEqual(self.post("/api/service/start", {"X-WDI-Dashboard": "0"})[0], 403)
+            for ctype in (None, "text/plain", "application/x-www-form-urlencoded", "multipart/form-data"):
+                self.assertEqual(self.post("/api/service/start", {"Content-Type": ctype})[0], 403, ctype)
+            self.assertEqual(self.post("/api/service/start", {"Host": f"evil.example:{self.port}"})[0], 403)
+            self.assertEqual(self.post("/api/service/start", body=b"not json")[0], 400)
+            run.assert_not_called()
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        conn.request("OPTIONS", "/api/service/start", headers={"Host": f"127.0.0.1:{self.port}"})
+        r = conn.getresponse()
+        r.read()
+        conn.close()
+        self.assertEqual(r.status, 405)
+        self.assertFalse(any(k.lower().startswith("access-control-") for k, _ in r.getheaders()))
+
+    # issue-16
+    def test_post_rejects_foreign_origin(self) -> None:
+        with mock.patch.object(dashboard.subprocess, "run") as run:
+            for origin in ("http://evil.example", f"http://evil.example:{self.port}", "null",
+                           f"https://127.0.0.1:{self.port}", "http://127.0.0.1:1"):
+                self.assertEqual(self.post("/api/service/start", {"Origin": origin})[0], 403, origin)
+            run.assert_not_called()
+            run.return_value = subprocess.CompletedProcess([], 0, "", "")
+            self.assertEqual(self.post("/api/service/start", {"Origin": f"http://localhost:{self.port}"})[0], 200)
+
+    # issue-16
+    def test_service_action_argv_is_fixed(self) -> None:
+        with mock.patch.object(dashboard.subprocess, "run",
+                               return_value=subprocess.CompletedProcess([], 0, "", "")) as run:
+            for verb in ("start", "stop", "restart"):
+                status, data = self.post(f"/api/service/{verb}")
+                self.assertEqual((status, data["ok"]), (200, True))
+                self.assertEqual(run.call_args.args[0], ["sudo", "-n", "systemctl", verb, "wdi-issue-loop"])
+            self.assertEqual(run.call_count, 3)
+            self.assertEqual(self.post("/api/service/enable")[0], 404)
+            self.assertEqual(self.post("/api/service/start;reboot")[0], 404)
+            self.assertEqual(run.call_count, 3)
+            run.return_value = subprocess.CompletedProcess([], 1, "", "sudo: a password is required\n")
+            status, data = self.post("/api/service/stop")
+            self.assertFalse(data["ok"])
+            self.assertIn("sudoers", data["output"])
+
+    # issue-16
+    def test_poll_now_signals_only_a_watch_poller_that_catches_usr1(self) -> None:
+        catcher = ("import signal, sys, time\n"
+                   "signal.signal(signal.SIGUSR1, lambda *a: (print('woke', flush=True), sys.exit(7)))\n"
+                   "time.sleep(30)")
+        bare = spawn("import time; time.sleep(30)", "issue_loop.py", "watch")
+        self.addCleanup(reap, bare)
+        state = {"ActiveState": "active", "MainPID": bare.pid}
+        with mock.patch.object(dashboard, "service_state", return_value=state):
+            time.sleep(0.3)
+            status, data = self.post("/api/poller/poll-now")
+            self.assertEqual(status, 409)  # no SIGUSR1 handler: signalling would kill it
+            self.assertIn("predates", data["error"])
+            self.assertIsNone(bare.poll())
+            good = spawn(catcher, "/x/issue_loop.py", "watch")
+            self.addCleanup(reap, good)
+            other = spawn(catcher, "/x/issue_loop.py", "once")
+            self.addCleanup(reap, other)
+            time.sleep(0.5)
+            state["MainPID"] = other.pid
+            self.assertEqual(self.post("/api/poller/poll-now")[0], 409)
+            state["MainPID"] = good.pid
+            status, data = self.post("/api/poller/poll-now")
+            self.assertEqual((status, data["pid"]), (200, good.pid))
+            self.assertEqual(good.wait(timeout=5), 7)
+            state["ActiveState"] = "inactive"
+            self.assertEqual(self.post("/api/poller/poll-now")[0], 409)
+
+    # issue-16
+    def test_stop_run_refuses_pid_mismatch(self) -> None:
+        self.assertEqual(self.post("/api/poller/stop-run")[0], 409)  # no status.json
+        log = self.state / "logs" / "20261111-100000-issue9-resume.jsonl"
+        other = self.state / "logs" / "20261111-090000-issue9-plan.jsonl"
+        fake_claude = self.state / "claude"
+        fake_claude.symlink_to(sys.executable)
+        with log.open("w") as fh, other.open("w") as fh2:
+            run = subprocess.Popen([str(fake_claude), "-c", "import time; time.sleep(60)", "-p", "x"], stdout=fh)
+            wrong = subprocess.Popen([str(fake_claude), "-c", "import time; time.sleep(60)", "-p", "x"], stdout=fh2)
+            notp = subprocess.Popen([str(fake_claude), "-c", "import time; time.sleep(60)"], stdout=fh)
+        for p in (run, wrong, notp):
+            self.addCleanup(reap, p)
+
+        def status(pid: int) -> None:
+            (self.state / "status.json").write_text(json.dumps(
+                {"run": {"claude_pid": pid, "log": str(log), "issue": 9}}))
+
+        with mock.patch.dict(os.environ, {"WDI_CLAUDE": str(fake_claude)}):
+            for pid in (wrong.pid, notp.pid, 999999999):
+                status(pid)
+                self.assertEqual(self.post("/api/poller/stop-run")[0], 409, pid)
+            self.assertIsNone(wrong.poll())
+            self.assertIsNone(notp.poll())
+            status(run.pid)
+            code, data = self.post("/api/poller/stop-run")
+            self.assertEqual((code, data["pid"]), (200, run.pid))
+            self.assertEqual(run.wait(timeout=15), -signal.SIGTERM)
+            self.assertIsNone(wrong.poll())
+
+
+class WebManagerTest(Env):
+    CMD = [sys.executable, "-c",
+           "import time; print('http://127.0.0.1:0/', flush=True); time.sleep(60)"]
+
+    def manager(self) -> dashboard.WebManager:
+        # adopt=False: never find the owner's real `just web`; port 9 is never served.
+        return dashboard.WebManager(state_dir=self.state, repo=self.state, cmd=self.CMD, port=9, adopt=False)
+
+    # issue-16
+    def test_web_manager_start_stop(self) -> None:
+        web = self.manager()
+        self.assertEqual(web.state()["state"], "stopped")
+        with mock.patch.object(issue_loop, "free_gb", return_value=1000):
+            started = web.start()
+            with self.assertRaises(dashboard.ActionError):
+                web.start()  # already running
+        pid = started["pid"]
+        st = web.state()
+        self.assertIn(st["state"], ("building", "serving"))
+        self.assertEqual(st["pid"], pid)
+        self.assertEqual(os.getpgid(pid), pid)  # its own session: outlives the dashboard
+        # A second manager (a restarted dashboard) finds it through web.pid.
+        self.assertIn(self.manager().state()["state"], ("building", "serving"))
+        deadline = time.monotonic() + 5
+        while "http://127.0.0.1" not in Path(started["log"]).read_text() and time.monotonic() < deadline:
+            time.sleep(0.1)
+        self.assertEqual(web.stop()["pid"], pid)
+        self.assertEqual(web.state()["state"], "stopped")
+        self.assertFalse(Path(f"/proc/{pid}").exists())
+        self.assertFalse((self.state / "web" / "web.pid").exists())
+        with self.assertRaises(dashboard.ActionError):
+            web.stop()
+
+    # issue-16
+    def test_web_failed_when_build_dies(self) -> None:
+        web = dashboard.WebManager(state_dir=self.state, repo=self.state, port=9, adopt=False,
+                                   cmd=[sys.executable, "-c", "print('error: could not compile')"])
+        with mock.patch.object(issue_loop, "free_gb", return_value=1000):
+            web.start()
+        assert web.proc is not None
+        web.proc.wait(timeout=10)
+        self.assertEqual(web.state()["state"], "failed")
+
+    # issue-16
+    def test_web_start_refused_on_low_disk(self) -> None:
+        web = self.manager()
+        with mock.patch.object(issue_loop, "free_gb", return_value=10), \
+                mock.patch.dict(os.environ, {"WDI_MIN_FREE_GB": "150"}):
+            with self.assertRaises(dashboard.ActionError) as e:
+                web.start()
+        self.assertEqual(e.exception.code, 409)
+        self.assertIn("150", str(e.exception))
+        self.assertIsNone(web.proc)
+        self.assertEqual(web.state()["state"], "stopped")
 
 
 class PlanTest(Env):

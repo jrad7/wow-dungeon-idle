@@ -11,6 +11,17 @@ the service journal, plus the static page in dashboard/ beside this file.
 Every request must carry a loopback Host header naming this port (403 otherwise), so a page
 on another site cannot reach the API through DNS rebinding. Issue text, plan text and logs
 are untrusted data: the API returns them as JSON strings or text/plain, never as HTML.
+
+Controls are POSTs, which also need the header `X-WDI-Dashboard: 1`, a same-host `Origin`
+when one is sent, and `Content-Type: application/json` (a cross-site page cannot send that
+without a CORS preflight, and OPTIONS is always refused):
+
+    /api/service/{start,stop,restart}   sudo -n systemctl <verb> wdi-issue-loop
+    /api/poller/poll-now                SIGUSR1 to the poller (only one that handles it)
+    /api/poller/stop-run                end the poller's current Claude run and its tree
+    /api/web/{start,stop,restart}       `just web`, detached, state and logs in STATE_DIR/web/
+
+Every action is logged to stdout. Commands run from fixed argv lists.
 """
 
 from __future__ import annotations
@@ -21,12 +32,13 @@ import mimetypes
 import os
 import re
 import select
+import signal
+import socket
 import subprocess
 import sys
 import threading
 import time
 import urllib.parse
-from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -65,6 +77,10 @@ class Cache:
         with self._lock:
             self._data[key] = (time.monotonic(), value)
         return value, 0.0
+
+    def drop(self, key: str) -> None:
+        with self._lock:
+            self._data.pop(key, None)
 
 
 CACHE = Cache()
@@ -446,11 +462,335 @@ def overview() -> dict:
     return value  # type: ignore[return-value]
 
 
+# --- controls (POST) -------------------------------------------------------------------------
+
+
+SERVICE_VERBS = ("start", "stop", "restart")
+SUDOERS_HINT = ("sudo needs a password: add a NOPASSWD sudoers rule for "
+                f"`systemctl start|stop|restart {SERVICE}` (the dashboard runs `sudo -n`)")
+
+
+class ActionError(Exception):
+    """An action that cannot run now: `code` is the HTTP status to answer with."""
+
+    def __init__(self, code: int, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def log_action(name: str, result: object) -> None:
+    print(f"[{il.now_iso()}] action {name}: {result}", flush=True)
+
+
+def service_argv(verb: str) -> list[str]:
+    if verb not in SERVICE_VERBS:
+        raise ActionError(404, "no such action")
+    return ["sudo", "-n", "systemctl", verb, SERVICE]
+
+
+def service_action(verb: str) -> dict:
+    """Start, stop or restart the poller unit. Stop waits for the unit's TimeoutStopSec (60 s)."""
+    try:
+        r = subprocess.run(service_argv(verb), capture_output=True, text=True, timeout=90)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "output": f"systemctl {verb} took over 90 s"}
+    except OSError as e:
+        return {"ok": False, "output": str(e)}
+    output = (r.stdout + r.stderr).strip()
+    if r.returncode and "password" in r.stderr.lower():
+        output = f"{SUDOERS_HINT}\n{output}"
+    CACHE.drop("overview")
+    return {"ok": r.returncode == 0, "output": output}
+
+
+def proc_argv(pid: int) -> list[str]:
+    try:
+        raw = Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        return []
+    return raw.rstrip(b"\0").decode("utf-8", "replace").split("\0") if raw else []
+
+
+def catches_signal(pid: int, sig: int) -> bool:
+    """Whether PID has a handler for SIG (`SigCgt` in /proc/<pid>/status). The poller from
+    before issue #16 has no SIGUSR1 handler, and SIGUSR1's default action ends the process."""
+    try:
+        m = re.search(r"^SigCgt:\s*([0-9a-fA-F]+)", Path(f"/proc/{pid}/status").read_text(), re.M)
+    except OSError:
+        return False
+    return bool(m and int(m.group(1), 16) >> (sig - 1) & 1)
+
+
+def poll_now() -> dict:
+    """Wake the poller's sleep with SIGUSR1 (it runs as this user, so no sudo)."""
+    service = service_state()
+    pid = service.get("MainPID") or 0
+    argv = proc_argv(pid) if pid else []
+    if service.get("ActiveState") != "active" or not pid:
+        raise ActionError(409, "the poller service is not running")
+    if not any(a.endswith("issue_loop.py") for a in argv) or "watch" not in argv:
+        raise ActionError(409, f"pid {pid} is not `issue_loop.py watch`")
+    if not catches_signal(pid, signal.SIGUSR1):
+        raise ActionError(409, "the running poller predates SIGUSR1 support: restart it once")
+    os.kill(pid, signal.SIGUSR1)
+    return {"ok": True, "pid": pid}
+
+
+def _alive(pid: int) -> bool:
+    """Running and not a zombie."""
+    try:
+        text = Path(f"/proc/{pid}/stat").read_text()
+    except OSError:
+        return False
+    return text[text.rfind(")") + 2:].split()[0] != "Z"
+
+
+def kill_tree(pids: list[int], wait: float = 10.0, group: int | None = None) -> None:
+    """SIGTERM every pid (and GROUP's process group), then SIGKILL what is left after WAIT s."""
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        if group:
+            try:
+                os.killpg(group, sig)
+            except OSError:
+                pass
+        for pid in pids:
+            try:
+                os.kill(pid, sig)
+            except OSError:
+                pass
+        if sig == signal.SIGKILL:
+            return
+        deadline = time.monotonic() + wait
+        while time.monotonic() < deadline and any(_alive(p) for p in pids):
+            time.sleep(0.2)
+        if not any(_alive(p) for p in pids):
+            return
+
+
+def stop_run() -> dict:
+    """End the poller's current Claude run and everything under it. The poller's wait_for_run
+    sees the exit and posts its usual failed-run comment."""
+    run = (read_status() or {}).get("run")
+    if not isinstance(run, dict) or not run.get("claude_pid") or not run.get("log"):
+        raise ActionError(409, "no poller run is going")
+    pid = int(run["claude_pid"])
+    argv = proc_argv(pid)
+    if not argv or not _alive(pid):
+        raise ActionError(409, f"run pid {pid} is gone")
+    if "-p" not in argv[1:] or os.path.basename(argv[0]) != os.path.basename(
+            os.environ.get("WDI_CLAUDE", "claude")):
+        raise ActionError(409, f"pid {pid} is not a headless claude run")
+    try:
+        out = os.readlink(f"/proc/{pid}/fd/1")
+    except OSError:
+        out = None
+    if out != str(run["log"]):
+        raise ActionError(409, f"pid {pid} does not write {Path(str(run['log'])).name}")
+    pids = [pid] + il._descendants(pid)
+    threading.Thread(target=kill_tree, args=(pids,), daemon=True).start()
+    return {"ok": True, "pid": pid, "processes": len(pids), "log": Path(str(run["log"])).name}
+
+
+class WebManager:
+    """`just web` (release wasm build, then a static server on 127.0.0.1:8765), run detached in
+    its own session so it outlives a dashboard restart (D6). Its pid, start time and log live in
+    STATE_DIR/web/. A `just web` started from a terminal is found in /proc and can be stopped."""
+
+    def __init__(self, state_dir: Path | None = None, repo: Path | None = None,
+                 cmd: list[str] | None = None, port: int = 8765, adopt: bool = True) -> None:
+        self.dir = (state_dir or il.STATE_DIR) / "web"
+        self.repo = repo or il.MAIN_REPO
+        self.cmd = cmd or ["just", "web"]
+        self.port = port
+        self.adopt = adopt
+        self.lock = threading.RLock()
+        self.proc: subprocess.Popen | None = None  # when started by this dashboard process
+
+    @property
+    def meta_path(self) -> Path:
+        return self.dir / "web.pid"
+
+    def meta(self) -> dict | None:
+        try:
+            data = json.loads(self.meta_path.read_text())
+        except (OSError, json.JSONDecodeError):
+            return None
+        return data if isinstance(data, dict) and isinstance(data.get("pid"), int) else None
+
+    def _start_ticks(self, pid: int) -> int | None:
+        try:
+            text = Path(f"/proc/{pid}/stat").read_text()
+        except OSError:
+            return None
+        return int(text[text.rfind(")") + 2:].split()[19])
+
+    def _owned_alive(self, meta: dict) -> bool:
+        if self.proc is not None and self.proc.pid == meta["pid"]:
+            return self.proc.poll() is None  # reaps our own child once it exits
+        return _alive(meta["pid"]) and self._start_ticks(meta["pid"]) == meta.get("ticks")
+
+    def external(self) -> dict | None:
+        """A `just web` (cwd the main checkout) or its `http.server <port>` not started here."""
+        if not self.adopt:
+            return None
+        server = None
+        for cmdline in Path("/proc").glob("[0-9]*/cmdline"):
+            pid = int(cmdline.parent.name)
+            argv = proc_argv(pid)
+            if len(argv) < 2 or not _alive(pid):
+                continue
+            if os.path.basename(argv[0]) == "just" and argv[1] == "web":
+                try:
+                    cwd = os.readlink(f"/proc/{pid}/cwd")
+                except OSError:
+                    continue
+                if Path(cwd) == self.repo:
+                    return {"pid": pid, "argv": argv}
+            elif ("http.server" in argv and str(self.port) in argv
+                  and any(a.endswith("target/web") for a in argv)):
+                server = {"pid": pid, "argv": argv}
+        return server
+
+    def serving(self) -> bool:
+        try:
+            with socket.create_connection(("127.0.0.1", self.port), timeout=0.3):
+                return True
+        except OSError:
+            return False
+
+    def log_path(self) -> Path | None:
+        meta = self.meta()
+        if meta and meta.get("log"):
+            return Path(meta["log"])
+        logs = sorted(self.dir.glob("*.log")) if self.dir.is_dir() else []
+        return logs[-1] if logs else None
+
+    def _log_failed(self, log: Path | None) -> bool:
+        try:
+            text = log.read_text(errors="replace") if log else ""
+        except OSError:
+            return True
+        last = next((x for x in reversed(text.splitlines()) if x.strip()), "")
+        return "http://127.0.0.1" not in text or "error" in last.lower()
+
+    def state(self) -> dict:
+        with self.lock:
+            meta = self.meta()
+            out: dict = {"state": "stopped", "url": f"http://127.0.0.1:{self.port}/", "pid": None,
+                         "started": None, "log": None, "external": False}
+            if meta:
+                out.update(pid=meta["pid"], started=meta.get("started"), log=meta.get("log"))
+                if self._owned_alive(meta):
+                    out["state"] = "serving" if self.serving() else "building"
+                elif self._log_failed(Path(meta["log"]) if meta.get("log") else None):
+                    out["state"] = "failed"
+                else:
+                    out["pid"] = None
+            if out["state"] in ("stopped", "failed"):
+                ext = self.external()
+                if ext:
+                    out.update(state="serving" if self.serving() else "building", pid=ext["pid"],
+                               external=True, started=None, log=None)
+            run = (read_status() or {}).get("run")
+            out["poller_running"] = isinstance(run, dict)
+            out["min_free_gb"] = il.env_int("WDI_MIN_FREE_GB", 150)
+            return out
+
+    def start(self) -> dict:
+        with self.lock:
+            st = self.state()
+            if st["state"] in ("building", "serving"):
+                raise ActionError(409, f"`just web` is already {st['state']} (pid {st['pid']})")
+            free, need = il.free_gb(), il.env_int("WDI_MIN_FREE_GB", 150)
+            if free < need:
+                raise ActionError(409, f"C: has {free} GB free, under WDI_MIN_FREE_GB={need}")
+            self.dir.mkdir(parents=True, exist_ok=True)
+            log = self.dir / f"{time.strftime('%Y%m%d-%H%M%S')}.log"
+            env = dict(os.environ)
+            env["PATH"] = f"{Path.home() / '.cargo/bin'}:{env.get('PATH', '')}"
+            env.setdefault("CARGO_BUILD_JOBS", "4")
+            with log.open("wb") as fh:
+                self.proc = subprocess.Popen(self.cmd, cwd=self.repo, env=env, stdin=subprocess.DEVNULL,
+                                             stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
+            meta = {"pid": self.proc.pid, "ticks": self._start_ticks(self.proc.pid),
+                    "started": il.now_iso(), "log": str(log)}
+            tmp = self.meta_path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(meta))
+            tmp.replace(self.meta_path)
+            return {"ok": True, "pid": self.proc.pid, "log": str(log)}
+
+    def stop(self) -> dict:
+        with self.lock:
+            meta = self.meta()
+            stopped = None
+            if meta and self._owned_alive(meta):
+                pid = meta["pid"]
+                kill_tree([pid] + il._descendants(pid), group=pid)
+                stopped = pid
+            else:
+                ext = self.external()
+                if ext:
+                    pid = ext["pid"]
+                    kill_tree(il._descendants(pid) + [pid])
+                    stopped = pid
+            if self.proc is not None:
+                try:
+                    self.proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    pass
+                self.proc = None
+            self.meta_path.unlink(missing_ok=True)
+            if stopped is None:
+                raise ActionError(409, "`just web` is not running")
+            return {"ok": True, "pid": stopped}
+
+    def restart(self) -> dict:
+        with self.lock:
+            try:
+                self.stop()
+            except ActionError:
+                pass
+            return self.start()
+
+
+WEB = WebManager()
+
+
+def read_text_lines(path: Path, start: int) -> dict:
+    """Complete text lines from byte offset START (at most MAX_CHUNK bytes)."""
+    size = path.stat().st_size
+    start = max(0, min(start, size))
+    with path.open("rb") as fh:
+        fh.seek(start)
+        data = fh.read(MAX_CHUNK)
+    end = data.rfind(b"\n") + 1
+    if end == 0 and len(data) >= MAX_CHUNK:
+        end = len(data)
+    lines = data[:end].decode("utf-8", "replace").splitlines()
+    return {"lines": lines, "next": start + end, "size": size, "more": start + end < size}
+
+
 # --- request guard and static files --------------------------------------------------------
 
 
 def host_ok(host: str | None, port: int) -> bool:
     return host in (f"127.0.0.1:{port}", f"localhost:{port}")
+
+
+def post_refusal(headers, port: int) -> str | None:
+    """Why a POST is refused, or None. On top of the Host check: the custom header (a
+    cross-site page cannot send it without a CORS preflight, which is never granted), a
+    same-host Origin when one is sent, and a JSON body type (no simple-form posts)."""
+    if not host_ok(headers.get("Host"), port):
+        return "forbidden host"
+    if headers.get("X-WDI-Dashboard") != "1":
+        return "missing X-WDI-Dashboard header"
+    origin = headers.get("Origin")
+    if origin is not None and origin not in (f"http://127.0.0.1:{port}", f"http://localhost:{port}"):
+        return "forbidden origin"
+    if (headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
+        return "Content-Type must be application/json"
+    return None
 
 
 def static_path(url_path: str, root: Path = STATIC_DIR) -> Path | None:
@@ -545,11 +885,47 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
 
+    def do_OPTIONS(self) -> None:  # no CORS preflight is ever granted
+        self.send_error_json(405, "method not allowed")
+
     def do_POST(self) -> None:
-        if not host_ok(self.headers.get("Host"), self.port):
-            self.send_error_json(403, "forbidden host")
+        reason = post_refusal(self.headers, self.port)
+        if reason:
+            self.send_error_json(403, reason)
             return
-        self.send_error_json(404, "no such action")
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = -1
+        if not 0 <= length <= 65536:
+            self.send_error_json(400, "bad Content-Length")
+            return
+        body = self.rfile.read(length) if length else b""
+        try:
+            json.loads(body or b"{}")
+        except json.JSONDecodeError:
+            self.send_error_json(400, "body is not JSON")
+            return
+        path = urllib.parse.urlsplit(self.path).path
+        try:
+            if m := re.fullmatch(r"/api/service/([a-z]+)", path):
+                result = service_action(m.group(1)) if m.group(1) in SERVICE_VERBS else None
+                if result is None:
+                    raise ActionError(404, "no such action")
+            elif path == "/api/poller/poll-now":
+                result = poll_now()
+            elif path == "/api/poller/stop-run":
+                result = stop_run()
+            elif m := re.fullmatch(r"/api/web/(start|stop|restart)", path):
+                result = getattr(WEB, m.group(1))()
+            else:
+                raise ActionError(404, "no such action")
+        except ActionError as e:
+            log_action(path, f"refused {e.code}: {e}")
+            self.send_error_json(e.code, str(e))
+            return
+        log_action(path, result)
+        self.send_json(result)
 
     def route_static(self, path: str) -> None:
         p = static_path(path)
@@ -598,6 +974,18 @@ class Handler(BaseHTTPRequestHandler):
             self.journal(int(n) if n.isdigit() else 200)
         elif path == "/api/journal/stream":
             self.stream_journal()
+        elif path == "/api/web":
+            self.send_json(WEB.state())
+        elif path == "/api/web/log":
+            log = WEB.log_path()
+            start = arg("from", "0")
+            if log is None or not log.is_file():
+                self.send_json({"lines": [], "next": 0, "size": 0, "more": False, "log": None})
+            else:
+                data = read_text_lines(log, int(start) if start.isdigit() else 0)
+                self.send_json({**data, "log": str(log)})
+        elif path == "/api/web/log/stream":
+            self.stream_web_log(arg("from", "0"))
         else:
             self.send_error_json(404, "no such endpoint")
 
@@ -636,6 +1024,31 @@ class Handler(BaseHTTPRequestHandler):
             quiet += 1
             if quiet >= 15:
                 self.sse_ping()  # finds a closed client
+                quiet = 0.0
+
+    def stream_web_log(self, start: str) -> None:
+        log = WEB.log_path()
+        if log is None or not log.is_file():
+            self.send_error_json(404, "no web log")
+            return
+        pos = int(start) if start.isdigit() else 0
+        self.sse_start()
+        quiet = 0.0
+        while True:
+            chunk = read_text_lines(log, pos)
+            if chunk["lines"]:
+                self.sse({"lines": chunk["lines"], "next": chunk["next"]}, id_=chunk["next"])
+                quiet = 0.0
+            pos = chunk["next"]
+            if chunk["more"]:
+                continue
+            if WEB.log_path() != log or WEB.state()["state"] not in ("building", "serving"):
+                self.sse({"next": pos}, event="end")
+                return
+            time.sleep(1)
+            quiet += 1
+            if quiet >= 15:
+                self.sse_ping()
                 quiet = 0.0
 
     def stream_journal(self) -> None:
