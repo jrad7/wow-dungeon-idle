@@ -101,7 +101,7 @@ impl WalkPath {
 
     /// The point `distance` yards along, and the way a walker faces there: its chord's direction, or the
     /// file's yaw for a chord with no flat length.
-    fn locate(&self, distance: f32) -> ([f32; 3], f32) {
+    pub(crate) fn locate(&self, distance: f32) -> ([f32; 3], f32) {
         let (at, t) = self.chord(distance);
         let from = self.points[at];
         let Some(to) = self.points.get(at + 1) else {

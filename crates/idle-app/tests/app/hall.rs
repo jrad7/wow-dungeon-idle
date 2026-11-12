@@ -3,7 +3,7 @@
 //! A locked dungeon or modifier is on screen with its reason and a disabled button, never hidden;
 //! Start sends `StartRun` from the picks; dismiss and rename ask first and send nothing on a No.
 //!
-//! Tags: PRES-031, PRES-050, PRES-061, PRES-111, PRES-120, PRES-121, PRES-122, PROG-060, PROG-061, RUN-001, RUN-002,
+//! Tags: PRES-013, PRES-031, PRES-050, PRES-061, PRES-111, PRES-120, PRES-121, PRES-122, PROG-060, PROG-061, RUN-001, RUN-002,
 //! GUILD-004.
 
 use std::sync::Arc;
@@ -14,13 +14,13 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use idle_app::hall::stage::PartyModels;
+use idle_app::hall::stage::{HOME, PartyModels};
 use idle_app::hall::{
     DungeonText, DungeonTick, HallButton, HallPicks, PartyEdge, PartyStage, SelectedHero,
     SlotPlate, TalentDot,
 };
 use idle_app::hub::{GuildNameField, HubButton, HubTab};
-use idle_app::render::ActiveRenderer;
+use idle_app::render::{ActiveRenderer, Rendered};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::ui::{
     CancelBox, CancelLabel, Disabled, Divider, GoldEdge, ModalAnswer, Portrait, PortraitSource,
@@ -28,7 +28,7 @@ use idle_app::ui::{
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
-use idle_render::{RecordingRenderer, RenderCall, RenderLog};
+use idle_render::{RecordingRenderer, RenderCall, RenderEvent, RenderLog};
 use idle_sim::state::Speed;
 use idle_sim::{Command, Game, Phase};
 
@@ -937,4 +937,105 @@ fn a_waiting_talent_shows_a_dot() {
     let row = enabled(&mut app, &HallButton::Hero(id));
     assert_eq!(dots(&mut app), 0);
     assert!(!waits(&mut app, row));
+}
+
+/// The interiors loaded (by map id) and unloaded since `since`, in order.
+fn interior_calls(log: &RenderLog, since: usize) -> Vec<Option<u32>> {
+    log.calls_since(since)
+        .iter()
+        .filter_map(|c| match c {
+            RenderCall::LoadInterior(interior) => Some(Some(interior.map_id)),
+            RenderCall::UnloadInterior(_) => Some(None),
+            _ => None,
+        })
+        .collect()
+}
+
+fn interiors(app: &App) -> u32 {
+    app.world()
+        .resource::<ActiveRenderer>()
+        .0
+        .diagnostics()
+        .interiors
+}
+
+const RFC_MAP: u32 = 389;
+const WC_MAP: u32 = 43;
+
+// [PRES-122] issue #21, D3 (a): the hall loads the picked dungeon's interior and the line stands at its
+// entrance; another pick lets it go and loads the new one; another tab lets it go and the line goes
+// home; a run started from the hall has its own, and only that one.
+#[test]
+fn the_party_stands_at_the_picked_dungeons_entrance() {
+    let renderer = RecordingRenderer::new();
+    let log = renderer.log();
+    let mut app = hall_drawn_by(after_a_clear(), Some(renderer));
+    assert_eq!(
+        app.world().resource::<HallPicks>().0.dungeon.as_deref(),
+        Some(WC)
+    );
+    assert_eq!(interior_calls(&log, 0), [Some(WC_MAP)]);
+    assert_eq!(interiors(&app), 1);
+    let models = app.world().resource::<PartyModels>();
+    assert_eq!(models.interior().map(|(id, _)| id), Some(WC));
+    assert_ne!(models.origin(), HOME, "the line stands in Wailing Caverns");
+    assert!(standing(&app) > 0);
+
+    let since = log.len();
+    let rfc = enabled(&mut app, &HallButton::Dungeon(RFC.to_owned()));
+    click(&mut app, rfc);
+    settle(&mut app);
+    assert_eq!(interior_calls(&log, since), [None, Some(RFC_MAP)]);
+    assert_eq!(interiors(&app), 1);
+    // The line moved, and was not respawned.
+    let calls = log.calls_since(since);
+    assert!(
+        calls
+            .iter()
+            .any(|c| matches!(c, RenderCall::SetPose { .. }))
+    );
+    assert_eq!(stage_calls(&log, since), (Vec::new(), 0));
+
+    let since = log.len();
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Bank;
+    settle(&mut app);
+    assert_eq!(interior_calls(&log, since), [None]);
+    assert_eq!(interiors(&app), 0);
+    assert_eq!(app.world().resource::<PartyModels>().origin(), HOME);
+
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Hall;
+    settle(&mut app);
+    assert_eq!(interiors(&app), 1);
+    let since = log.len();
+    let start = enabled(&mut app, &HallButton::Start);
+    click(&mut app, start);
+    until(&mut app, "the run", |app| state(app) == AppState::Run);
+    settle(&mut app);
+    assert_eq!(interior_calls(&log, since), [None, Some(RFC_MAP)]);
+    assert_eq!(interiors(&app), 1, "the run's interior, and only that one");
+}
+
+// [PRES-013] [PRES-122] issue #21: a hall interior that fails leaves the line standing at home, and
+// one that comes late moves it then.
+#[test]
+fn a_failed_hall_interior_leaves_the_line_at_home() {
+    let mut app = hall_drawn_by(founded(), Some(RecordingRenderer::holding_interiors()));
+    let (id, handle) = {
+        let models = app.world().resource::<PartyModels>();
+        let (id, handle) = models.interior().expect("Ragefire's interior asked for");
+        (id.to_owned(), handle)
+    };
+    assert_eq!(id, RFC);
+    assert_eq!(app.world().resource::<PartyModels>().origin(), HOME);
+    app.world_mut()
+        .write_message(Rendered(RenderEvent::AssetFailed {
+            path: "lavadungeon.wmo".to_owned(),
+        }));
+    settle(&mut app);
+    assert_eq!(app.world().resource::<PartyModels>().origin(), HOME);
+    assert!(standing(&app) > 0, "the line still stands");
+    app.world_mut()
+        .write_message(Rendered(RenderEvent::InteriorReady(handle)));
+    settle(&mut app);
+    assert_ne!(app.world().resource::<PartyModels>().origin(), HOME);
 }
