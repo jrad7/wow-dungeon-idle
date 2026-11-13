@@ -19,7 +19,9 @@ const ALLOWED_EDGES: &[(&str, &[&str])] = &[
     ("idle-sim", &["idle-content"]),
     ("idle-render", &[]),
     ("idle-render-stub", &["idle-render"]),
-    ("idle-render-wenilla", &["idle-render"]),
+    // The record example's arena check: path-author is a dev-dependency only (examples), so the
+    // library gains no edge; the owner approved it in place of an ADR (65640f4).
+    ("idle-render-wenilla", &["idle-render", "path-author"]),
     ("idle-headless", &["idle-content", "idle-sim"]),
     (
         "idle-app",
