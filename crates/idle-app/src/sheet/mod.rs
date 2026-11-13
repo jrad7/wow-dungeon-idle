@@ -22,6 +22,7 @@ use bevy::input_focus::InputFocus;
 use bevy::input_focus::tab_navigation::{TabGroup, TabIndex};
 use bevy::prelude::*;
 use idle_content::ContentDb;
+use idle_content::classes::ClassDef;
 use idle_content::id::{TalentId, kind};
 use idle_content::progression::Slot;
 use idle_sim::Command;
@@ -372,7 +373,7 @@ fn heading(fonts: &UiFonts, text: &str) -> impl Bundle {
 
 /// A column holding a window titled `title`, `share` of the width or else the rest, as the hall's
 /// columns. Returns the column and the window.
-fn column(
+pub(crate) fn column(
     commands: &mut Commands,
     parent: Entity,
     fonts: &UiFonts,
@@ -888,60 +889,18 @@ fn bank_grid(
     for item in &items {
         let upgrade = upgrade_mark(item, hero.id);
         let meaning = SheetButton::Equip(item.id);
-        let at = commands
-            .spawn((
-                ChildOf(grid),
-                bank_slot(
-                    item_icon(item).map(PortraitSource::Icon),
-                    item.quality,
-                    shelf.side,
-                    upgrade.is_some(),
-                ),
-                BankCell,
-                meaning.clone(),
-                Tooltip(item_tooltip(item, names)),
-            ))
-            .id();
-        tip_icon(commands, at, item);
-        if let Some(class) = class {
-            let delta = item
-                .upgrades
-                .iter()
-                .find(|u| u.hero == hero.id)
-                .map(|u| u.delta);
-            let panels: Vec<_> = fitting_slots(item, class)
-                .into_iter()
-                .enumerate()
-                .map(|(i, slot)| {
-                    let worn = hero.equipment.iter().find(|e| e.slot == slot);
-                    worn_tooltip(
-                        &hero.name,
-                        slot,
-                        worn.map(|e| &e.item),
-                        delta,
-                        i == 0,
-                        names,
-                    )
-                })
-                .collect();
-            if !panels.is_empty() {
-                commands.entity(at).insert(TipCompare(panels));
-            }
-        }
-        if item.count > 1 {
-            commands.spawn((
-                ChildOf(at),
-                Node {
-                    position_type: PositionType::Absolute,
-                    right: px(theme::SPACE_XS),
-                    bottom: px(0),
-                    ..default()
-                },
-                ZIndex(3),
-                Pickable::IGNORE,
-                small(fonts, item.count.to_string(), theme::TEXT),
-            ));
-        }
+        let wearer = class.map(|class| (hero, class));
+        let at = bank_cell(
+            commands,
+            grid,
+            fonts,
+            item,
+            names,
+            shelf.side,
+            upgrade.is_some(),
+            wearer,
+        );
+        commands.entity(at).insert((BankCell, meaning.clone()));
         built.push((meaning, at));
     }
     for _ in 0..bank_fill(items.len()) {
@@ -954,6 +913,76 @@ fn bank_grid(
             ))
             .remove::<TabIndex>();
     }
+}
+
+/// One bank cell holding `item` (issue #27 D4 (a), shared with the Guild bank tab, issue #29): its
+/// icon on the bag's socket `side` square, its quality edge, the upgrade arrow if `upgrade`, its stack
+/// count, and its tooltip (`[PRES-063]`); with a `wearer`, beside the tooltip what they wear in the
+/// slots it goes into (`[PRES-115]`). The screen adds the cell's meaning and its sizing marker.
+#[allow(clippy::too_many_arguments, reason = "what the cell shows, and where")]
+pub(crate) fn bank_cell(
+    commands: &mut Commands,
+    grid: Entity,
+    fonts: &UiFonts,
+    item: &ItemView,
+    names: &Roster,
+    side: f32,
+    upgrade: bool,
+    wearer: Option<(&HeroView, &ClassDef)>,
+) -> Entity {
+    let at = commands
+        .spawn((
+            ChildOf(grid),
+            bank_slot(
+                item_icon(item).map(PortraitSource::Icon),
+                item.quality,
+                side,
+                upgrade,
+            ),
+            Tooltip(item_tooltip(item, names)),
+        ))
+        .id();
+    tip_icon(commands, at, item);
+    if let Some((hero, class)) = wearer {
+        let delta = item
+            .upgrades
+            .iter()
+            .find(|u| u.hero == hero.id)
+            .map(|u| u.delta);
+        let panels: Vec<_> = fitting_slots(item, class)
+            .into_iter()
+            .enumerate()
+            .map(|(i, slot)| {
+                let worn = hero.equipment.iter().find(|e| e.slot == slot);
+                worn_tooltip(
+                    &hero.name,
+                    slot,
+                    worn.map(|e| &e.item),
+                    delta,
+                    i == 0,
+                    names,
+                )
+            })
+            .collect();
+        if !panels.is_empty() {
+            commands.entity(at).insert(TipCompare(panels));
+        }
+    }
+    if item.count > 1 {
+        commands.spawn((
+            ChildOf(at),
+            Node {
+                position_type: PositionType::Absolute,
+                right: px(theme::SPACE_XS),
+                bottom: px(0),
+                ..default()
+            },
+            ZIndex(3),
+            Pickable::IGNORE,
+            small(fonts, item.count.to_string(), theme::TEXT),
+        ));
+    }
+    at
 }
 
 /// The Talents page (D8 (a)): the tiers, a pick for each waiting one, then the spec's abilities, as

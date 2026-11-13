@@ -1,17 +1,22 @@
-//! The guild bank, a hub tab (spec 10 §3.7, spec 08 §3.6, §3.8): the gold, filters by slot and class,
-//! whose upgrades are marked, then a row per item with its quality colour and words, its upgrade
-//! marker, and Equip (for the picked hero), Sell and Destroy. Selling and destroying ask first, and so
-//! does *Sell all* by quality, which sends one `SellItem` per item, upgrades included, and its confirm
-//! counts them; the *Keep upgrades* box holds upgrades back, and the buttons then say how many. Over
-//! `bank_warn_count` it warns.
+//! The guild bank, a hub tab (spec 10 §3.7, spec 08 §3.6, §3.8, issue #29, `[PRES-126]`): the client's
+//! bank, in the Heroes tab's three opaque windows. "Heroes" is an "Everyone" row and the roster in the
+//! Guild Hall's rows, the picked one in the gold border: whose upgrades are arrowed and sorted first.
+//! "Guild bank" is a strip of filter icons (the paper doll's slot pictures the bank holds something
+//! for, then a class crest per class; a press narrows, a second clears), the crowded warning over
+//! `bank_warn_count`, the grid of item icons in bank sockets (as many columns as fit at the client's
+//! size, never fewer than seven, the last row and at least four rows filled with empty sockets), and
+//! the money in coins with the item count at the foot. A press on a cell picks the item (a second
+//! unpicks it); "Item" then shows it, Equip on each hero the sim says can wear it, Sell and Destroy.
+//! Selling and destroying ask first, and so does *Sell all* by quality at the Item window's foot,
+//! which sends one `SellItem` per item, upgrades included unless *Keep upgrades* holds them back.
 //!
-//! Built from the snapshot alone (`[PRES-050]`) and rebuilt when it is or a filter moves, as the hall is.
-//! A refusal is a toast (`[PRES-111]`).
+//! Built from the snapshot alone (`[PRES-050]`) and rebuilt when it is, a filter or pick moves, or the
+//! grid's column count does. A refusal is a toast (`[PRES-111]`).
 
 pub mod model;
 
 use bevy::input_focus::InputFocus;
-use bevy::input_focus::tab_navigation::TabGroup;
+use bevy::input_focus::tab_navigation::{TabGroup, TabIndex};
 use bevy::prelude::*;
 use idle_content::ContentDb;
 use idle_content::progression::Quality;
@@ -19,32 +24,42 @@ use idle_sim::Command;
 use idle_sim::snapshot::Snapshot;
 use idle_sim::state::{HeroId, ItemInstanceId};
 
+use crate::hall::hero_row;
 use crate::hub::{HubBody, HubTab};
-use crate::player::describe::money;
+use crate::player::describe::{money, money_coins};
 use crate::screens::Intent;
 use crate::session::{Content, Session};
-use crate::sheet::model::Roster;
+use crate::sheet::model::{Roster, class_of};
+use crate::sheet::{bank_cell, column};
 use crate::states::AppState;
 use crate::tooltips::{item_icon, item_tooltip};
 use crate::ui::{
-    Disabled, ModalSpec, TipIcon, Tooltip, UiButton, UiEvent, UiFonts, button, modal, panel,
-    scroll_body, theme, wrap_row,
+    Disabled, GoldEdge, IconLabel, ItemSlotSide, ModalSpec, Part, PortraitSource, TipIcon, TipLine,
+    TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame, bank_slot, button, coins, gold_edge,
+    item_slot, modal, scroll_body, selectable_row_frame, theme, wrap_row,
 };
 use model::{
-    Filters, SALE_QUALITIES, SlotGroup, bulk_kept, bulk_sale, bulk_upgrades, bulk_value, classes,
-    crowded, item_line, item_name, shown, slot_groups, upgrade_line, wearable_by,
+    Filters, SALE_QUALITIES, SlotGroup, bank_columns, best_gain, bulk_kept, bulk_sale,
+    bulk_upgrades, bulk_value, classes, crowded, item_line, item_name, shown, slot_groups,
+    upgrade_line, wearable_by,
 };
 
-/// What a button in the bank does.
+/// What a button in the bank does. A press on the picked filter, hero or item clears it.
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
 pub enum BankButton {
-    /// `None` is every slot.
+    /// A slot group's filter icon.
     Slot(Option<SlotGroup>),
-    /// A class's content id; `None` is every class.
+    /// A class's crest, by content id.
     Class(Option<String>),
-    /// Whose upgrades are marked; `None` is everyone's.
+    /// Whose upgrades are marked; `None` is the "Everyone" row.
     Hero(Option<HeroId>),
-    Equip(ItemInstanceId),
+    /// A cell of the grid: picks the item for the Item window (issue #29 D2 (a)).
+    Item(ItemInstanceId),
+    /// Equip the picked item on this hero; the sim picks the slot.
+    EquipOn {
+        hero: HeroId,
+        item: ItemInstanceId,
+    },
     Sell(ItemInstanceId),
     Destroy(ItemInstanceId),
     /// Every item of this quality, whatever the filters show; upgrades too unless *Keep upgrades*.
@@ -72,17 +87,43 @@ enum Ask {
 #[derive(Resource, Debug, Default)]
 struct BankState {
     asked: Option<(Entity, Ask)>,
-    built_from: Option<(u64, Filters)>,
+    built_from: Option<(u64, Filters, usize)>,
+}
+
+/// The grid's scrolling body, measured for its columns and cell side.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+struct BankGridArea;
+
+/// A cell of the grid, an item's or an empty socket, sized with the window.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BankGridCell;
+
+/// The grid's columns and cell side as last measured (issue #29 D5 (a)): a change of columns rebuilds,
+/// a change of side resizes the cells in place.
+#[derive(Resource, Clone, Copy, Debug, PartialEq)]
+struct BankGrid {
+    columns: usize,
+    side: f32,
+}
+
+impl Default for BankGrid {
+    fn default() -> Self {
+        Self {
+            columns: theme::BANK_COLUMNS,
+            side: theme::ITEM_SLOT,
+        }
+    }
 }
 
 pub(crate) fn plugin(app: &mut App) {
     app.init_resource::<BankFilters>()
         .init_resource::<BankState>()
+        .init_resource::<BankGrid>()
         .add_systems(OnEnter(AppState::HeroCreation), forget_filters)
         .add_systems(OnExit(AppState::Hub), forget_asked)
         .add_systems(
             Update,
-            (read_bank, build_bank)
+            (read_bank, build_bank, size_grid)
                 .chain()
                 .run_if(in_state(AppState::Hub)),
         );
@@ -94,6 +135,32 @@ fn forget_filters(mut filters: ResMut<BankFilters>) {
 
 fn forget_asked(mut state: ResMut<BankState>) {
     *state = BankState::default();
+}
+
+/// The grid takes as many columns as fit its window at the client's cell size, never fewer than
+/// seven (`[PRES-061]`, issue #29 D5 (a)): measured from the laid-out body, so it follows the window
+/// and the UI scale. The side is set on the cells in place; a new column count rebuilds the tab.
+fn size_grid(
+    areas: Query<&ComputedNode, With<BankGridArea>>,
+    mut grid: ResMut<BankGrid>,
+    mut cells: Query<&mut ItemSlotSide, With<BankGridCell>>,
+) {
+    let Some(area) = areas.iter().next() else {
+        return;
+    };
+    let scale = area.inverse_scale_factor;
+    let width = (area.size().x - area.scrollbar_size.x) * scale - 2.0 * theme::SPACE_M;
+    if width <= 0.0 {
+        return;
+    }
+    let (columns, side) = bank_columns(width);
+    let measured = BankGrid { columns, side };
+    if *grid != measured {
+        *grid = measured;
+    }
+    for mut cell in &mut cells {
+        cell.set_if_neq(ItemSlotSide(side));
+    }
 }
 
 /// Presses move the filters or ask first; a modal's yes sends what it asked.
@@ -115,16 +182,34 @@ fn read_bank(
                     continue;
                 };
                 match pressed {
-                    BankButton::Slot(slot) => filters.0.slot = *slot,
-                    BankButton::Class(class) => filters.0.class.clone_from(class),
-                    BankButton::Hero(hero) => filters.0.hero = *hero,
+                    BankButton::Slot(slot) => {
+                        filters.0.slot = if filters.0.slot == *slot { None } else { *slot };
+                    }
+                    BankButton::Class(class) => {
+                        filters.0.class = if filters.0.class == *class {
+                            None
+                        } else {
+                            class.clone()
+                        };
+                    }
+                    BankButton::Hero(hero) => {
+                        filters.0.hero = if filters.0.hero == *hero { None } else { *hero };
+                    }
+                    BankButton::Item(item) => {
+                        filters.0.picked = if filters.0.picked == Some(*item) {
+                            None
+                        } else {
+                            Some(*item)
+                        };
+                    }
                     BankButton::KeepUpgrades => {
                         filters.0.keep_upgrades = !filters.0.keep_upgrades;
                     }
-                    BankButton::Equip(item) => {
-                        if let Some(hero) = filters.0.hero {
-                            intents.write(Intent::Issue(Command::Equip { hero, item: *item }));
-                        }
+                    BankButton::EquipOn { hero, item } => {
+                        intents.write(Intent::Issue(Command::Equip {
+                            hero: *hero,
+                            item: *item,
+                        }));
                     }
                     BankButton::Sell(item) => {
                         let view = session.view();
@@ -260,6 +345,7 @@ fn build_bank(
     mut session: ResMut<Session>,
     tab: Res<HubTab>,
     mut filters: ResMut<BankFilters>,
+    grid: Res<BankGrid>,
     mut state: ResMut<BankState>,
     mut focus: ResMut<InputFocus>,
     roots: Query<Entity, With<BankRoot>>,
@@ -296,7 +382,7 @@ fn build_bank(
     {
         filters.0.picked = None;
     }
-    let key = (builds, filters.0.clone());
+    let key = (builds, filters.0.clone(), grid.columns);
     if state.built_from.as_ref() == Some(&key) {
         return;
     }
@@ -313,6 +399,7 @@ fn build_bank(
         &content.0,
         &snapshot,
         &filters.0,
+        *grid,
     );
     focus.0 = kept.and_then(|k| built.iter().find(|(b, _)| *b == k).map(|(_, e)| *e));
 }
@@ -353,30 +440,62 @@ fn bank_button(
     id
 }
 
-/// A labelled row of filter buttons.
-fn filter_row(commands: &mut Commands, parent: Entity, fonts: &UiFonts, label: &str) -> Entity {
-    let row = commands.spawn((ChildOf(parent), wrap_row())).id();
-    commands.entity(row).insert(Node {
-        flex_shrink: 0.0,
-        flex_wrap: FlexWrap::Wrap,
-        align_items: AlignItems::Center,
-        column_gap: px(theme::SPACE_S),
-        row_gap: px(theme::SPACE_S),
-        ..default()
-    });
-    commands.spawn((
-        ChildOf(row),
+/// A hidden label a script presses an icon by (as [`crate::ui::icon_button_sized`]'s).
+fn icon_label(fonts: &UiFonts, text: impl Into<String>) -> impl Bundle {
+    (
+        IconLabel,
+        theme::text(fonts, text, theme::FONT_BODY, theme::TEXT),
         Node {
-            width: px(theme::SHEET_LABEL_WIDTH),
-            flex_shrink: 0.0,
+            display: Display::None,
             ..default()
         },
-        children![body_text(fonts, label, theme::TEXT_DIM)],
-    ));
-    row
+        Visibility::Hidden,
+    )
 }
 
-#[allow(clippy::too_many_lines, reason = "one screen, top to bottom")]
+/// A filter icon (issue #29 D4 (a)): picked while it narrows the grid, named on hover and for scripts.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "an icon's picture, meaning, name and whether it is picked"
+)]
+fn filter_icon(
+    commands: &mut Commands,
+    strip: Entity,
+    fonts: &UiFonts,
+    source: Option<PortraitSource>,
+    empty: Option<Part>,
+    name: &str,
+    pressed: BankButton,
+    picked: bool,
+    built: &mut Built,
+) {
+    let tip = vec![
+        TipLine::new(name, TipTone::Title(theme::TEXT)),
+        TipLine::new(
+            if picked {
+                "Showing only these; press again for all"
+            } else {
+                "Show only these"
+            },
+            TipTone::Dim,
+        ),
+    ];
+    let at = commands
+        .spawn((
+            ChildOf(strip),
+            item_slot(source, empty, None, theme::BANK_FILTER, false),
+            pressed.clone(),
+            Tooltip(tip),
+        ))
+        .id();
+    commands.spawn((ChildOf(at), icon_label(fonts, name)));
+    if picked {
+        commands.entity(at).insert(UiButton::picked());
+    }
+    built.push((pressed, at));
+}
+
+/// The tab: the Heroes window, the Guild bank window and the Item window (`[PRES-126]`).
 fn spawn_bank(
     commands: &mut Commands,
     body: Entity,
@@ -384,9 +503,9 @@ fn spawn_bank(
     db: &ContentDb,
     snapshot: &Snapshot,
     filters: &Filters,
+    grid: BankGrid,
 ) -> Built {
     let mut built = Built::new();
-    let inventory = &snapshot.inventory;
     let root = commands
         .spawn((
             BankRoot,
@@ -396,42 +515,99 @@ fn spawn_bank(
             Node {
                 flex_grow: 1.0,
                 min_height: px(0),
-                flex_direction: FlexDirection::Column,
-                row_gap: px(theme::SPACE_M),
+                column_gap: px(theme::SPACE_L),
                 ..default()
             },
         ))
         .id();
-    let gold = snapshot.guild.as_ref().map_or(0, |g| g.gold_copper);
-    commands.spawn((
-        ChildOf(root),
-        body_text(
-            fonts,
-            format!(
-                "{} in the guild's purse · {} items in the bank",
-                money(gold),
-                inventory.items.len()
-            ),
-            theme::TEXT,
-        ),
-    ));
-    if let Some(warning) = crowded(db, inventory) {
-        commands.spawn((ChildOf(root), body_text(fonts, warning, theme::DOWNSIDE)));
-    }
-
-    let slots = filter_row(commands, root, fonts, "Slot");
-    bank_button(
-        commands,
-        slots,
-        fonts,
-        "All slots",
-        BankButton::Slot(None),
-        filters.slot.is_none(),
-        true,
-        &mut built,
+    let names = Roster {
+        heroes: &snapshot.roster,
+    };
+    heroes_window(commands, root, fonts, db, snapshot, filters, &mut built);
+    bank_window(
+        commands, root, fonts, db, snapshot, filters, grid, &names, &mut built,
     );
+    item_window(commands, root, fonts, snapshot, filters, &names, &mut built);
+    built
+}
+
+/// "Heroes" (issue #29 D1 (a)): "Everyone", then the roster in the Guild Hall's rows, the picked one in
+/// the gold border.
+fn heroes_window(
+    commands: &mut Commands,
+    root: Entity,
+    fonts: &UiFonts,
+    db: &ContentDb,
+    snapshot: &Snapshot,
+    filters: &Filters,
+    built: &mut Built,
+) {
+    let (_, frame) = column(
+        commands,
+        root,
+        fonts,
+        "Heroes",
+        Some(theme::BANK_HEROES_SHARE),
+    );
+    let rows = commands.spawn((ChildOf(frame), scroll_body())).id();
+    let everyone = BankButton::Hero(None);
+    let row = commands
+        .spawn((
+            ChildOf(rows),
+            selectable_row_frame(theme::ROSTER_ROW),
+            everyone.clone(),
+            Tooltip(vec![
+                TipLine::new("Everyone", TipTone::Title(theme::TEXT)),
+                TipLine::new("Mark and sort first any hero's upgrades", TipTone::Dim),
+            ]),
+        ))
+        .id();
+    commands.spawn((ChildOf(row), body_text(fonts, "Everyone", theme::TEXT)));
+    commands
+        .spawn((ChildOf(row), gold_edge()))
+        .insert(GoldEdge(filters.hero.is_none()));
+    built.push((everyone, row));
+    for hero in &snapshot.roster {
+        let (row, _) = hero_row(commands, rows, fonts, db, hero);
+        let meaning = BankButton::Hero(Some(hero.id));
+        commands.entity(row).insert(meaning.clone());
+        commands
+            .spawn((ChildOf(row), gold_edge()))
+            .insert(GoldEdge(filters.hero == Some(hero.id)));
+        built.push((meaning, row));
+    }
+}
+
+/// "Guild bank" (issue #29 D1, D4, D5 (a)): the filter strip, the crowded warning, the socket grid and
+/// the money at the foot.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "what the window is built from, and where"
+)]
+fn bank_window(
+    commands: &mut Commands,
+    root: Entity,
+    fonts: &UiFonts,
+    db: &ContentDb,
+    snapshot: &Snapshot,
+    filters: &Filters,
+    grid: BankGrid,
+    names: &Roster,
+    built: &mut Built,
+) {
+    let inventory = &snapshot.inventory;
+    let (_, frame) = column(commands, root, fonts, "Guild bank", None);
+    let strip = commands.spawn((ChildOf(frame), wrap_row())).id();
+    commands.entity(strip).insert(Node {
+        flex_shrink: 0.0,
+        flex_wrap: FlexWrap::Wrap,
+        align_items: AlignItems::Center,
+        column_gap: px(theme::SPACE_XS),
+        row_gap: px(theme::SPACE_XS),
+        ..default()
+    });
     let mut groups = slot_groups(inventory);
-    // A picked group the bank no longer holds stays, so it can be put back.
+    // A picked group the bank no longer holds stays, so it can be cleared.
     if let Some(picked) = filters.slot
         && !groups.contains(&picked)
     {
@@ -439,65 +615,226 @@ fn spawn_bank(
         groups.sort();
     }
     for group in groups {
-        bank_button(
+        filter_icon(
             commands,
-            slots,
+            strip,
             fonts,
+            None,
+            Some(group.picture()),
             group.label(),
             BankButton::Slot(Some(group)),
             filters.slot == Some(group),
-            true,
-            &mut built,
+            built,
         );
     }
-    let class_row = filter_row(commands, root, fonts, "Class");
-    bank_button(
-        commands,
-        class_row,
-        fonts,
-        "All classes",
-        BankButton::Class(None),
-        filters.class.is_none(),
-        true,
-        &mut built,
-    );
     for (id, name) in classes(db) {
         let picked = filters.class.as_deref() == Some(id.as_str());
-        bank_button(
+        // A bare crest: the renderers draw a class's crest whatever the race.
+        let crest = PortraitSource::Class {
+            class: id.clone(),
+            race: String::new(),
+        };
+        filter_icon(
             commands,
-            class_row,
+            strip,
             fonts,
-            name,
+            Some(crest),
+            None,
+            &name,
             BankButton::Class(Some(id)),
             picked,
-            true,
-            &mut built,
+            built,
         );
     }
-    let heroes = filter_row(commands, root, fonts, "Upgrades for");
-    bank_button(
-        commands,
-        heroes,
-        fonts,
-        "Everyone",
-        BankButton::Hero(None),
-        filters.hero.is_none(),
-        true,
-        &mut built,
-    );
-    for hero in &snapshot.roster {
-        bank_button(
-            commands,
-            heroes,
+    if let Some(warning) = crowded(db, inventory) {
+        commands.spawn((ChildOf(frame), small(fonts, warning, theme::DOWNSIDE)));
+    }
+    let items = shown(db, inventory, filters);
+    if items.is_empty() {
+        let empty = if inventory.items.is_empty() {
+            "The bank is empty. Loot from runs lands here."
+        } else {
+            "Nothing in the bank fits these filters."
+        };
+        commands.spawn((ChildOf(frame), small(fonts, empty, theme::TEXT_DIM)));
+    }
+    let area = commands
+        .spawn((ChildOf(frame), BankGridArea, scroll_body()))
+        .id();
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "a column count that fits a window"
+    )]
+    let cells = commands
+        .spawn((ChildOf(area), bank_frame(grid.columns as u16)))
+        .id();
+    // With a hero picked, each icon's tooltip has what they wear beside it (`[PRES-115]`).
+    let wearer = filters
+        .hero
+        .and_then(|id| snapshot.roster.iter().find(|h| h.id == id))
+        .and_then(|hero| class_of(db, hero).map(|class| (hero, class)));
+    for item in &items {
+        let meaning = BankButton::Item(item.id);
+        let upgrade = best_gain(item, filters.hero).is_some();
+        let at = bank_cell(
+            commands, cells, fonts, item, names, grid.side, upgrade, wearer,
+        );
+        commands.entity(at).insert((BankGridCell, meaning.clone()));
+        commands.spawn((ChildOf(at), icon_label(fonts, item_name(item))));
+        if filters.picked == Some(item.id) {
+            commands.entity(at).insert(UiButton::picked());
+        }
+        built.push((meaning, at));
+    }
+    for _ in 0..model::bank_fill(items.len(), grid.columns) {
+        commands
+            .spawn((
+                ChildOf(cells),
+                bank_slot(None, None, grid.side, false),
+                BankGridCell,
+                Disabled,
+            ))
+            .remove::<TabIndex>();
+    }
+    // The foot: the guild's money in the client's coins, and how much the bank holds.
+    let foot = commands
+        .spawn((
+            ChildOf(frame),
+            Node {
+                flex_shrink: 0.0,
+                justify_content: JustifyContent::SpaceBetween,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+        ))
+        .id();
+    let count = inventory.items.len();
+    commands.spawn((
+        ChildOf(foot),
+        small(
             fonts,
-            hero.name.clone(),
-            BankButton::Hero(Some(hero.id)),
-            filters.hero == Some(hero.id),
-            true,
-            &mut built,
-        );
+            format!("{count} {}", if count == 1 { "item" } else { "items" }),
+            theme::TEXT_DIM,
+        ),
+    ));
+    let gold = snapshot.guild.as_ref().map_or(0, |g| g.gold_copper);
+    commands.spawn((
+        ChildOf(foot),
+        coins(fonts, &money_coins(gold), theme::FONT_BODY),
+        Tooltip(vec![TipLine::new(
+            format!("{} in the guild's purse", money(gold)),
+            TipTone::Body,
+        )]),
+    ));
+}
+
+/// "Item" (issue #29 D2 (a)): the picked item and what can be done with it, *Sell all* at the foot.
+fn item_window(
+    commands: &mut Commands,
+    root: Entity,
+    fonts: &UiFonts,
+    snapshot: &Snapshot,
+    filters: &Filters,
+    names: &Roster,
+    built: &mut Built,
+) {
+    let inventory = &snapshot.inventory;
+    let (_, frame) = column(commands, root, fonts, "Item", Some(theme::BANK_ITEM_SHARE));
+    let top = commands.spawn((ChildOf(frame), scroll_body())).id();
+    let picked = filters
+        .picked
+        .and_then(|id| inventory.items.iter().find(|i| i.id == id));
+    match picked {
+        None => {
+            commands.spawn((
+                ChildOf(top),
+                small(fonts, "Pick an item in the bank", theme::TEXT_DIM),
+            ));
+        }
+        Some(item) => {
+            let icon = commands
+                .spawn((
+                    ChildOf(top),
+                    item_slot(
+                        item_icon(item).map(PortraitSource::Icon),
+                        None,
+                        item.quality,
+                        theme::BANK_PICKED_ITEM,
+                        false,
+                    ),
+                    Tooltip(item_tooltip(item, names)),
+                ))
+                .remove::<TabIndex>()
+                .id();
+            if let Some(picture) = item_icon(item) {
+                commands.entity(icon).insert(TipIcon(picture));
+            }
+            let colour = if item.quarantined {
+                theme::quality_colour(Quality::Poor)
+            } else {
+                theme::quality_colour(item.quality.unwrap_or(Quality::Common))
+            };
+            commands.spawn((ChildOf(top), body_text(fonts, item_name(item), colour)));
+            commands.spawn((ChildOf(top), small(fonts, item_line(item), theme::TEXT_DIM)));
+            if let Some(mark) = upgrade_line(item, &snapshot.roster, filters.hero) {
+                commands.spawn((ChildOf(top), small(fonts, mark, theme::UPSIDE)));
+            }
+            let actions = commands.spawn((ChildOf(top), wrap_row())).id();
+            for hero in &snapshot.roster {
+                if !wearable_by(item, hero.id) {
+                    continue;
+                }
+                bank_button(
+                    commands,
+                    actions,
+                    fonts,
+                    format!("Equip on {}", hero.name),
+                    BankButton::EquipOn {
+                        hero: hero.id,
+                        item: item.id,
+                    },
+                    false,
+                    true,
+                    built,
+                );
+            }
+            bank_button(
+                commands,
+                actions,
+                fonts,
+                "Sell",
+                BankButton::Sell(item.id),
+                false,
+                true,
+                built,
+            );
+            bank_button(
+                commands,
+                actions,
+                fonts,
+                "Destroy",
+                BankButton::Destroy(item.id),
+                false,
+                true,
+                built,
+            );
+        }
     }
-    let actions = filter_row(commands, root, fonts, "Sell all");
+
+    // *Sell all*, by quality, at the window's foot (icons in I29.4).
+    let foot = commands
+        .spawn((
+            ChildOf(frame),
+            Node {
+                flex_shrink: 0.0,
+                flex_direction: FlexDirection::Column,
+                row_gap: px(theme::SPACE_S),
+                ..default()
+            },
+        ))
+        .id();
+    commands.spawn((ChildOf(foot), body_text(fonts, "Sell all", theme::TEXT_DIM)));
+    let actions = commands.spawn((ChildOf(foot), wrap_row())).id();
     let keep = filters.keep_upgrades;
     for quality in SALE_QUALITIES {
         let sale = bulk_sale(inventory, quality, keep);
@@ -519,7 +856,7 @@ fn spawn_bank(
             BankButton::SellAll(quality),
             false,
             !sale.is_empty(),
-            &mut built,
+            built,
         );
     }
     // A checkbox: the box ticks and the button is picked while it is on.
@@ -535,107 +872,6 @@ fn spawn_bank(
         BankButton::KeepUpgrades,
         keep,
         true,
-        &mut built,
+        built,
     );
-
-    let holder = commands
-        .spawn((
-            ChildOf(root),
-            Node {
-                flex_grow: 1.0,
-                min_height: px(0),
-                flex_direction: FlexDirection::Column,
-                ..default()
-            },
-        ))
-        .id();
-    let frame = commands
-        .spawn((ChildOf(holder), panel(fonts, "Guild bank", false)))
-        .id();
-    let list = commands.spawn((ChildOf(frame), scroll_body())).id();
-    let items = shown(db, inventory, filters);
-    if items.is_empty() {
-        let empty = if inventory.items.is_empty() {
-            "The bank is empty. Loot from runs lands here."
-        } else {
-            "Nothing in the bank fits these filters."
-        };
-        commands.spawn((ChildOf(list), small(fonts, empty, theme::TEXT_DIM)));
-    }
-    let names = Roster {
-        heroes: &snapshot.roster,
-    };
-    for item in items {
-        let row = commands
-            .spawn((
-                ChildOf(list),
-                Tooltip(item_tooltip(item, &names)),
-                Node {
-                    column_gap: px(theme::SPACE_M),
-                    align_items: AlignItems::Center,
-                    min_height: px(theme::LIST_ROW),
-                    ..default()
-                },
-            ))
-            .id();
-        if let Some(icon) = item_icon(item) {
-            commands.entity(row).insert(TipIcon(icon));
-        }
-        let words = commands
-            .spawn((
-                ChildOf(row),
-                Node {
-                    flex_grow: 1.0,
-                    flex_direction: FlexDirection::Column,
-                    ..default()
-                },
-            ))
-            .id();
-        let colour = if item.quarantined {
-            theme::quality_colour(Quality::Poor)
-        } else {
-            theme::quality_colour(item.quality.unwrap_or(Quality::Common))
-        };
-        commands.spawn((ChildOf(words), body_text(fonts, item_name(item), colour)));
-        commands.spawn((
-            ChildOf(words),
-            small(fonts, item_line(item), theme::TEXT_DIM),
-        ));
-        if let Some(mark) = upgrade_line(item, &snapshot.roster, filters.hero) {
-            commands.spawn((ChildOf(words), small(fonts, mark, theme::UPSIDE)));
-        }
-        if let Some(hero) = filters.hero {
-            bank_button(
-                commands,
-                row,
-                fonts,
-                "Equip",
-                BankButton::Equip(item.id),
-                false,
-                wearable_by(item, hero),
-                &mut built,
-            );
-        }
-        bank_button(
-            commands,
-            row,
-            fonts,
-            "Sell",
-            BankButton::Sell(item.id),
-            false,
-            true,
-            &mut built,
-        );
-        bank_button(
-            commands,
-            row,
-            fonts,
-            "Destroy",
-            BankButton::Destroy(item.id),
-            false,
-            true,
-            &mut built,
-        );
-    }
-    built
 }

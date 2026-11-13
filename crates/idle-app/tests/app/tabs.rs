@@ -1,12 +1,12 @@
 //! The guild bank, Candidates and History tabs on the stub, pressed as a player would (spec 10 §3.7,
 //! spec 08 §3.6, §3.8, spec 07 §3.7, §3.9, ADR-0024).
 //!
-//! The bank's filters narrow the list, Equip puts an item on the picked hero, Sell and Destroy ask
-//! first and send nothing on a No, *Sell all* sells one quality but its upgrades, and an item content no longer has reads "Unknown item" (spec 11
+//! The bank's filter icons narrow the grid, a cell picks an item for the Item window, Equip on puts it
+//! on a hero who can wear it, Sell and Destroy ask first and send nothing on a No, *Sell all* sells one quality but its upgrades, and an item content no longer has reads "Unknown item" (spec 11
 //! §3.6). Candidates answers the queue oldest first by the cards' own buttons, and a `ChoiceWithdrawn`
 //! drops them. History lists the run.
 //!
-//! Tags: PRES-050, PRES-051, PRES-111, GUILD-020, GUILD-023, SIM-042, SAVE-050.
+//! Tags: PRES-050, PRES-051, PRES-126, PRES-111, GUILD-020, GUILD-023, SIM-042, SAVE-050.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -16,13 +16,13 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use idle_app::bank::BankButton;
 use idle_app::bank::model::SlotGroup;
+use idle_app::bank::{BankButton, BankFilters, BankGridCell};
 use idle_app::choice_ui::ChoiceAnswer;
 use idle_app::hall::HallButton;
 use idle_app::hub::{HubTab, HubTabs};
 use idle_app::screens::{CommandFailures, Intent};
-use idle_app::ui::{Disabled, ModalAnswer};
+use idle_app::ui::{Disabled, ModalAnswer, UiButton};
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
 use idle_content::progression::Quality;
@@ -275,14 +275,43 @@ fn refused(app: &App) -> Vec<String> {
     app.world().resource::<CommandFailures>().0.clone()
 }
 
-// [PRES-050] [PRES-111] spec 08 §3.6, §3.8, spec 10 §3.7: the bank's slot filter narrows the rows; with a
-// hero picked, Equip puts the item on them; Sell and Destroy ask, send nothing on a No, and on a Yes the
-// item goes, the sale paid and the destruction not.
+/// The grid's item cells, in the order they stand.
+fn grid_order(app: &mut App) -> Vec<ItemInstanceId> {
+    let cells = bank_buttons(app, |b| matches!(b, BankButton::Item(_)));
+    let Some((first, _, _)) = cells.first() else {
+        return Vec::new();
+    };
+    let world = app.world_mut();
+    let grid = world.get::<ChildOf>(*first).expect("in the grid").parent();
+    let children: Vec<Entity> = world
+        .get::<Children>(grid)
+        .map(|c| c.iter().collect())
+        .unwrap_or_default();
+    children
+        .into_iter()
+        .filter_map(|c| match world.get::<BankButton>(c) {
+            Some(BankButton::Item(id)) => Some(*id),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Presses the item's cell in the grid.
+fn pick_item(app: &mut App, item: ItemInstanceId) {
+    let cell = bank_buttons(app, |b| *b == BankButton::Item(item));
+    assert_eq!(cell.len(), 1, "a cell for {item:?}");
+    click(app, cell[0].0);
+}
+
+// [PRES-126] [PRES-050] [PRES-111] spec 08 §3.6, §3.8, spec 10 §3.7: the bank is a grid of item cells;
+// a slot filter icon narrows it and a second press clears it; a hero pick sorts their upgrades first;
+// a picked item is equipped on a hero the sim says can wear it; Sell and Destroy ask, send nothing on a
+// No, and on a Yes the item goes, the sale paid and the destruction not.
 #[test]
 fn bank_filters_equip_sell_and_destroy() {
     let mut game = after_a_clear();
     // Something the created hero can wear, in the bank, and a second worn item, so the bank keeps
-    // rows to sell and destroy even when the boss loot went to randoms (issue #7, [PROG-055]).
+    // items to sell and destroy even when the boss loot went to randoms (issue #7, [PROG-055]).
     let worn = game.snapshot().roster[0].equipment[0].clone();
     let spare = game.snapshot().roster[0].equipment[1].clone();
     for slot in [worn.slot, spare.slot] {
@@ -296,10 +325,10 @@ fn bank_filters_equip_sell_and_destroy() {
     open_tab(&mut app, HubTab::Bank);
     let held = snapshot(&app).inventory.items.len();
     assert!(held >= 3, "the run's loot and the two worn items: {held}");
-    let sells = |app: &mut App| bank_buttons(app, |b| matches!(b, BankButton::Sell(_))).len();
-    assert_eq!(sells(&mut app), held, "a row per item");
+    let cells = |app: &mut App| bank_buttons(app, |b| matches!(b, BankButton::Item(_))).len();
+    assert_eq!(cells(&mut app), held, "a cell per item");
 
-    // The slot filter: only the worn item's slot group.
+    // The slot filter: only the worn item's slot group, and a second press shows all again.
     let group = SlotGroup::of(worn.item.slot_kind.expect("a slot kind"));
     let same_kind = snapshot(&app)
         .inventory
@@ -309,26 +338,61 @@ fn bank_filters_equip_sell_and_destroy() {
         .count();
     let filter = bank_buttons(&mut app, |b| *b == BankButton::Slot(Some(group)));
     click(&mut app, filter[0].0);
-    assert_eq!(sells(&mut app), same_kind);
-    let all = bank_buttons(&mut app, |b| *b == BankButton::Slot(None));
-    click(&mut app, all[0].0);
-    assert_eq!(sells(&mut app), held);
+    assert_eq!(cells(&mut app), same_kind);
+    let filter = bank_buttons(&mut app, |b| *b == BankButton::Slot(Some(group)));
+    click(&mut app, filter[0].0);
+    assert_eq!(cells(&mut app), held);
 
-    // Equip, for the picked hero only.
-    assert!(bank_buttons(&mut app, |b| matches!(b, BankButton::Equip(_))).is_empty());
+    // The hero's pick puts their biggest upgrade first.
+    let everyone = bank_buttons(&mut app, |b| *b == BankButton::Hero(None));
+    assert_eq!(everyone.len(), 1, "the Everyone row");
     let pick = bank_buttons(&mut app, |b| *b == BankButton::Hero(Some(HeroId(1))));
     click(&mut app, pick[0].0);
-    let equip = bank_buttons(&mut app, |b| *b == BankButton::Equip(worn.item.id));
+    let gain = |app: &App, id: ItemInstanceId| {
+        snapshot(app)
+            .inventory
+            .items
+            .iter()
+            .find(|i| i.id == id)
+            .and_then(|i| {
+                i.upgrades
+                    .iter()
+                    .find(|u| u.hero == HeroId(1))
+                    .map(|u| u.delta)
+            })
+    };
+    let order = grid_order(&mut app);
+    let first = gain(&app, order[0]).expect("their upgrade first");
+    assert!(
+        order
+            .iter()
+            .all(|id| gain(&app, *id).is_none_or(|d| d <= first))
+    );
+
+    // Equip on, from the Item window, for a hero the sim says can wear it.
+    assert!(bank_buttons(&mut app, |b| matches!(b, BankButton::EquipOn { .. })).is_empty());
+    pick_item(&mut app, worn.item.id);
+    let equip = bank_buttons(&mut app, |b| {
+        *b == BankButton::EquipOn {
+            hero: HeroId(1),
+            item: worn.item.id,
+        }
+    });
     assert_eq!(equip.len(), 1);
-    assert!(!equip[0].2, "the hero can wear it again");
     click(&mut app, equip[0].0);
     assert!(refused(&app).is_empty(), "{:?}", refused(&app));
     let hero = snapshot(&app).roster[0].clone();
     assert!(hero.equipment.iter().any(|e| e.item.id == worn.item.id));
+    assert_eq!(
+        app.world().resource::<BankFilters>().0.picked,
+        None,
+        "the equipped item's pick is dropped"
+    );
 
     // Sell: No keeps it, Yes pays for it.
     let item = snapshot(&app).inventory.items[0].clone();
     let gold = snapshot(&app).guild.expect("a guild").gold_copper;
+    pick_item(&mut app, item.id);
     let sell = bank_buttons(&mut app, |b| *b == BankButton::Sell(item.id));
     click(&mut app, sell[0].0);
     let no = modal_answer(&mut app, false);
@@ -354,6 +418,7 @@ fn bank_filters_equip_sell_and_destroy() {
     // Destroy: gone, and nothing paid.
     let item = after.inventory.items[0].clone();
     let gold = after.guild.expect("a guild").gold_copper;
+    pick_item(&mut app, item.id);
     let destroy = bank_buttons(&mut app, |b| *b == BankButton::Destroy(item.id));
     click(&mut app, destroy[0].0);
     let yes = modal_answer(&mut app, true);
@@ -361,6 +426,73 @@ fn bank_filters_equip_sell_and_destroy() {
     let after = snapshot(&app);
     assert!(!after.inventory.items.iter().any(|i| i.id == item.id));
     assert_eq!(after.guild.expect("a guild").gold_copper, gold);
+    assert!(refused(&app).is_empty(), "{:?}", refused(&app));
+}
+
+// [PRES-126] spec 10 §3.7, issue #29 D2 (a): a press on a cell picks the item and the Item window shows
+// it; a second press unpicks it; a sold item's pick is dropped.
+#[test]
+fn bank_cells_pick_and_show_in_the_item_window() {
+    let mut app = hub(after_a_clear());
+    open_tab(&mut app, HubTab::Bank);
+    let item = snapshot(&app).inventory.items[0].clone();
+    let name = item.name.clone().expect("a known item");
+    let picked = |app: &mut App| app.world().resource::<BankFilters>().0.picked;
+    assert!(
+        texts(&mut app)
+            .iter()
+            .any(|t| t == "Pick an item in the bank")
+    );
+    assert!(bank_buttons(&mut app, |b| matches!(b, BankButton::Sell(_))).is_empty());
+
+    // The grid settles at the window's column count (D5 (a)): no rebuild frame after frame, and at
+    // least four full rows of seven or more sockets.
+    let cell = bank_buttons(&mut app, |b| *b == BankButton::Item(item.id))[0].0;
+    for _ in 0..5 {
+        app.update();
+    }
+    assert_eq!(
+        bank_buttons(&mut app, |b| *b == BankButton::Item(item.id))[0].0,
+        cell,
+        "the grid is not rebuilt while nothing moves"
+    );
+    let sockets = {
+        let world = app.world_mut();
+        let mut query = world.query_filtered::<(), With<BankGridCell>>();
+        query.iter(world).count()
+    };
+    assert!(sockets >= 4 * 7, "{sockets} sockets");
+
+    pick_item(&mut app, item.id);
+    assert_eq!(picked(&mut app), Some(item.id));
+    let cell = bank_buttons(&mut app, |b| *b == BankButton::Item(item.id))[0].0;
+    assert!(
+        app.world()
+            .get::<UiButton>(cell)
+            .is_some_and(|b| b.selected),
+        "the cell shows it is picked"
+    );
+    assert!(texts(&mut app).contains(&name));
+    assert_eq!(
+        bank_buttons(&mut app, |b| *b == BankButton::Sell(item.id)).len(),
+        1
+    );
+
+    pick_item(&mut app, item.id);
+    assert_eq!(picked(&mut app), None, "a second press unpicks");
+    assert!(bank_buttons(&mut app, |b| matches!(b, BankButton::Sell(_))).is_empty());
+
+    pick_item(&mut app, item.id);
+    let sell = bank_buttons(&mut app, |b| *b == BankButton::Sell(item.id));
+    click(&mut app, sell[0].0);
+    let yes = modal_answer(&mut app, true);
+    click(&mut app, yes);
+    assert_eq!(picked(&mut app), None, "the sold item's pick is dropped");
+    assert!(
+        texts(&mut app)
+            .iter()
+            .any(|t| t == "Pick an item in the bank")
+    );
     assert!(refused(&app).is_empty(), "{:?}", refused(&app));
 }
 
@@ -582,13 +714,16 @@ fn an_unknown_item_reads_unknown_in_the_bank() {
     let mut app = hub(loaded.game);
     open_tab(&mut app, HubTab::Bank);
     assert!(texts(&mut app).iter().any(|t| t == "Unknown item"));
-    let pick = bank_buttons(&mut app, |b| *b == BankButton::Hero(Some(HeroId(1))));
-    click(&mut app, pick[0].0);
-    let equip = bank_buttons(&mut app, |b| {
-        *b == BankButton::Equip(idle_sim::state::ItemInstanceId(9999))
-    });
-    assert_eq!(equip.len(), 1);
-    assert!(equip[0].2, "an unknown item cannot be equipped");
+    pick_item(&mut app, ItemInstanceId(9999));
+    assert!(
+        bank_buttons(&mut app, |b| matches!(b, BankButton::EquipOn { .. })).is_empty(),
+        "an unknown item cannot be equipped"
+    );
+    assert_eq!(
+        bank_buttons(&mut app, |b| *b == BankButton::Sell(ItemInstanceId(9999))).len(),
+        1,
+        "it can still be sold"
+    );
 }
 
 // [PRES-051] [GUILD-020] [GUILD-023] ADR-0024 (1), (2): the hall's line sends the player to Candidates,

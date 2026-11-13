@@ -369,6 +369,13 @@ pub const BANK_SOCKET_EDGE_WIDTH: f32 = 1.0;
 pub const BANK_FRAME_EDGE: f32 = 2.0;
 /// The Guild bank tab's grid (issue #29 D5 (a)) shows at least this many rows of sockets.
 pub const BANK_MIN_ROWS: usize = 4;
+/// The Guild bank tab's Heroes and Item windows, as shares of its width (issue #29 D1 (a), percent);
+/// the bank window takes the rest.
+pub const BANK_HEROES_SHARE: f32 = 22.0;
+pub const BANK_ITEM_SHARE: f32 = 26.0;
+/// The Guild bank tab's filter icons (issue #29 D4 (a)) and the picked item's icon in the Item window.
+pub const BANK_FILTER: f32 = 28.0;
+pub const BANK_PICKED_ITEM: f32 = 56.0;
 /// The stats column beside the paper doll, as a share of the hero window's width (percent).
 pub const SHEET_STATS_SHARE: f32 = 42.0;
 /// The Dungeons window's banner (`[PRES-121]`): the picked dungeon's loading screen, cropped to a wide
