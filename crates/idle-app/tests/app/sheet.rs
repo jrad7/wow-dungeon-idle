@@ -25,9 +25,9 @@ use idle_app::sheet::{
     SheetButton, SheetModelHole, SheetPage, SheetSlot, SheetTabs, SlotUpgradeDot,
 };
 use idle_app::ui::{
-    Disabled, GoldEdge, ItemSlot, ItemSlotPicture, ItemSlotQuality, OpaqueFill, Portrait,
-    PortraitSource, TabButton, Tabs, TipCompare, Tooltip, TooltipPanel, UiButton, UiWindow,
-    UpgradeArrow, WindowFill, theme,
+    BankSocket, Disabled, GoldEdge, ItemSlot, ItemSlotPicture, ItemSlotQuality, OpaqueFill,
+    Portrait, PortraitSource, TabButton, Tabs, TipCompare, Tooltip, TooltipPanel, UiButton,
+    UiWindow, UpgradeArrow, WindowFill, theme,
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
@@ -891,6 +891,66 @@ fn the_character_tab_fits_at_either_scale() {
         let room = (max - min) / scale;
         if room.x < widest || room.y < widest {
             failures.push(format!("{at}: the model's space is {room}"));
+        }
+    }
+    assert!(failures.is_empty(), "{failures:#?}");
+}
+
+// [PRES-125] [PRES-061] issue #27 D4 (a): the bank's cells touch, each standing on its socket, so the
+// grid is one frame: at 1280x720 at both ends of the UI scale, each cell's right edge is the next one's
+// left edge in its row, the rows meet the same way, and every cell is the same square.
+#[test]
+fn the_bank_cells_touch() {
+    let mut failures = Vec::new();
+    for scale in [theme::UI_SCALE_MIN, theme::UI_SCALE_MAX] {
+        let mut app = hub_sized(1280, 720, scale);
+        let at = format!("1280x720 at {scale}");
+        let cells: Vec<Entity> = {
+            let world = app.world_mut();
+            let mut slots = world.query_filtered::<(Entity, &Children), With<ItemSlot>>();
+            slots
+                .iter(world)
+                .filter(|(_, children)| {
+                    children
+                        .iter()
+                        .any(|child| world.get::<BankSocket>(child).is_some())
+                })
+                .map(|(slot, _)| slot)
+                .collect()
+        };
+        assert!(
+            cells.len() >= theme::BANK_COLUMNS,
+            "{at}: a full row of bank cells, {}",
+            cells.len()
+        );
+        let mut rects: Vec<(Vec2, Vec2)> = cells.iter().map(|c| rect_of(&mut app, *c)).collect();
+        rects.sort_by(|a, b| (a.0.y, a.0.x).partial_cmp(&(b.0.y, b.0.x)).expect("placed"));
+        let size = rects[0].1 - rects[0].0;
+        // Physical pixels, each edge rounded to a whole one.
+        let near = |a: f32, b: f32| (a - b).abs() <= 1.0;
+        for (min, max) in &rects {
+            let this = *max - *min;
+            if !near(this.x, size.x) || !near(this.y, size.y) || !near(size.x, size.y) {
+                failures.push(format!("{at}: a cell is {this}, the first {size}"));
+            }
+        }
+        for row in rects.chunks(theme::BANK_COLUMNS) {
+            for pair in row.windows(2) {
+                let (left, right) = (pair[0], pair[1]);
+                if !near(left.1.x, right.0.x) || !near(left.0.y, right.0.y) {
+                    failures.push(format!("{at}: {left:?} and {right:?} do not meet"));
+                }
+            }
+        }
+        for pair in rects
+            .chunks(theme::BANK_COLUMNS)
+            .collect::<Vec<_>>()
+            .windows(2)
+        {
+            let (above, below) = (pair[0][0], pair[1][0]);
+            if !near(above.1.y, below.0.y) || !near(above.0.x, below.0.x) {
+                failures.push(format!("{at}: rows {above:?} and {below:?} do not meet"));
+            }
         }
     }
     assert!(failures.is_empty(), "{failures:#?}");

@@ -47,8 +47,9 @@ pub use bar::{
 };
 pub use hud_frame::{hud_frame, hud_text};
 pub use item_slot::{
-    ItemSlot, ItemSlotEmpty, ItemSlotHover, ItemSlotPick, ItemSlotPicture, ItemSlotQuality,
-    ItemSlotSide, UpgradeArrow, UpgradeArrowImage, arrow_pixels, item_slot,
+    BankSocket, ItemSlot, ItemSlotEmpty, ItemSlotHover, ItemSlotPick, ItemSlotPicture,
+    ItemSlotQuality, ItemSlotSide, UpgradeArrow, UpgradeArrowImage, arrow_pixels, bank_frame,
+    bank_slot, item_slot,
 };
 // A script presses through it, as a click does, so a modal's buttons answer it.
 pub(crate) use button::Activated;

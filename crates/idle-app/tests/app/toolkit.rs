@@ -15,12 +15,12 @@ use bevy::window::{ExitCondition, PrimaryWindow, WindowResolution};
 use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
-    ArtImages, Bar, BarFill, ClientFont, Disabled, EditButton, EditLabel, ItemSlot, ItemSlotEmpty,
-    ItemSlotHover, ItemSlotPick, ItemSlotPicture, Modal, ModalAnswer, ModalSpec, ModalStack,
-    Outset, OwnFace, PanelClose, Part, Portrait, PortraitSource, PressFlash, ScrollArea, ShowToast,
-    Skin, TabButton, Tabs, TipCompare, TipIcon, Toast, Tooltip, TooltipColumn, TooltipPanel,
-    UiButton, UiEvent, UiFonts, UpgradeArrow, UpgradeArrowImage, WindowTitle, modal, portrait,
-    text_field, theme,
+    ArtImages, BankSocket, Bar, BarFill, ClientFont, Disabled, EditButton, EditLabel, ItemSlot,
+    ItemSlotEmpty, ItemSlotHover, ItemSlotPick, ItemSlotPicture, Modal, ModalAnswer, ModalSpec,
+    ModalStack, Outset, OwnFace, PanelClose, Part, Portrait, PortraitSource, PressFlash,
+    ScrollArea, ShowToast, Skin, TabButton, Tabs, TipCompare, TipIcon, Toast, Tooltip,
+    TooltipColumn, TooltipPanel, UiButton, UiEvent, UiFonts, UpgradeArrow, UpgradeArrowImage,
+    WindowTitle, modal, portrait, text_field, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -1316,10 +1316,16 @@ fn an_edit_button_is_pressed_by_its_hidden_label() {
 /// empty bank cell.
 fn item_slots(app: &mut App) -> Vec<Entity> {
     let world = app.world_mut();
+    // Not a bank cell (issue #27): those stand in the gallery's bank grid, not the row.
     let any = world
-        .query_filtered::<Entity, With<ItemSlot>>()
+        .query_filtered::<(Entity, &Children), With<ItemSlot>>()
         .iter(world)
-        .next()
+        .find(|(_, children)| {
+            children
+                .iter()
+                .all(|child| world.get::<BankSocket>(child).is_none())
+        })
+        .map(|(slot, _)| slot)
         .expect("an item slot");
     // In the order they stand in their row, which entity ids do not keep.
     let row = world.get::<ChildOf>(any).expect("a row").parent();

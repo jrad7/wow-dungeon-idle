@@ -12,6 +12,10 @@
 //! - An [`UpgradeArrow`] in its top-right corner, shown while the screen says so: an up arrow with a
 //!   soft glow, drawn by the app at startup ([`arrow_pixels`]), so it is the same on every renderer.
 //!
+//! - A bank cell ([`bank_slot`], issue #27 D4 (a)) stands on a [`BankSocket`] instead of the slot
+//!   frame: one socket of the client's `UI-Bag-4x4` grid, so cells laid side by side join into one
+//!   frame; an empty one is the socket alone.
+//!
 //! Flat, where the client is not read: a dark square with the frame's thin edge, a light wash under the
 //! pointer and a gold edge while picked. Either way the layout is the same.
 //!
@@ -48,6 +52,11 @@ pub struct ItemSlotEmpty;
 /// [`theme::quality_edged`] says wears one has it.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ItemSlotQuality(pub Quality);
+
+/// A bank cell's ground ([`bank_slot`], issue #27 D4 (a)): the bag's socket, or flat a dark plate
+/// with a thin socket edge.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct BankSocket;
 
 /// The layer over an [`ItemSlot`] under the pointer.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -93,6 +102,54 @@ pub fn item_slot(
     side: f32,
     upgrade: bool,
 ) -> impl Bundle {
+    slot(source, Ground::Frame(empty), quality, side, upgrade)
+}
+
+/// A bank cell `side` square (issue #27 D4 (a)): an [`item_slot`] that stands on a [`BankSocket`]
+/// instead of the slot frame, so cells that touch make one frame; with no `source`, the socket alone.
+pub fn bank_slot(
+    source: Option<PortraitSource>,
+    quality: Option<Quality>,
+    side: f32,
+    upgrade: bool,
+) -> impl Bundle {
+    slot(source, Ground::Socket, quality, side, upgrade)
+}
+
+/// The grid [`bank_slot`]s stand in, `columns` to a row (issue #27 D4 (a)): the cells touch, on one
+/// solid plate edged round, so with the sockets they read as one frame on either renderer.
+pub fn bank_frame(columns: u16) -> impl Bundle {
+    (
+        Node {
+            display: Display::Grid,
+            grid_template_columns: vec![RepeatedGridTrack::auto(columns)],
+            column_gap: px(theme::BANK_GAP),
+            row_gap: px(theme::BANK_GAP),
+            align_self: AlignSelf::Start,
+            border: UiRect::all(px(theme::BANK_FRAME_EDGE)),
+            ..default()
+        },
+        BackgroundColor(theme::BANK_PLATE),
+        BorderColor::all(theme::BANK_SOCKET_EDGE),
+    )
+}
+
+/// What an item slot's picture sits in.
+#[derive(Clone, Copy)]
+enum Ground {
+    /// The slot frame's rim over it, and with no item this empty picture (the bank's by default).
+    Frame(Option<Part>),
+    /// A bank socket under it, and with no item nothing.
+    Socket,
+}
+
+fn slot(
+    source: Option<PortraitSource>,
+    ground: Ground,
+    quality: Option<Quality>,
+    side: f32,
+    upgrade: bool,
+) -> impl Bundle {
     let (inner, arrow, edge) = inner_sizes(side);
     let quality = quality.filter(|q| theme::quality_edged(*q));
     (
@@ -112,11 +169,22 @@ pub fn item_slot(
         },
         Outline::new(px(0), px(0), theme::TRANSPARENT),
         Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
-            match source {
-                Some(source) => {
+            // Spawned first at the picture's z, so the picture draws over it.
+            if let Ground::Socket = ground {
+                parent.spawn((
+                    BankSocket,
+                    cover(0, theme::BANK_SOCKET_EDGE_WIDTH),
+                    BackgroundColor(theme::BANK_PLATE),
+                    BorderColor::all(theme::BANK_SOCKET_EDGE),
+                    Skin::Art(Part::BagSocket),
+                ));
+            }
+            match (source, ground) {
+                (Some(source), _) => {
                     parent.spawn((ItemSlotPicture, portrait(source, inner), Pickable::IGNORE));
                 }
-                None => {
+                (None, Ground::Socket) => {}
+                (None, Ground::Frame(empty)) => {
                     parent.spawn((
                         ItemSlotPicture,
                         ItemSlotEmpty,
@@ -132,12 +200,14 @@ pub fn item_slot(
                     ));
                 }
             }
-            parent.spawn((
-                SlotRim,
-                cover(1, theme::BORDER_WIDTH),
-                BorderColor::all(theme::BORDER),
-                Skin::Art(Part::SlotFrame),
-            ));
+            if let Ground::Frame(_) = ground {
+                parent.spawn((
+                    SlotRim,
+                    cover(1, theme::BORDER_WIDTH),
+                    BorderColor::all(theme::BORDER),
+                    Skin::Art(Part::SlotFrame),
+                ));
+            }
             // Spawned after the rim at the rim's z, so it draws over it; under the hover and pick.
             if let Some(quality) = quality {
                 parent.spawn((

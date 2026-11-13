@@ -8,7 +8,6 @@ use idle_content::progression::Quality;
 use idle_render::IconRef;
 
 use super::fonts::UiFonts;
-use super::item_slot;
 use super::theme;
 use super::{
     BarKind, CardSpec, Disabled, GoldEdge, ModalSpec, Part, PortraitSource, RollFace, ShowToast,
@@ -17,6 +16,10 @@ use super::{
     list, list_row, modal, panel, panel_body, portrait, roll_button, selectable_row, slot_frame,
     tabs, window, wrap_row,
 };
+use super::{bank_frame, bank_slot, item_slot};
+
+/// The gallery's bank grid's width in cells (issue #27): four, so it fits its window at 1.5x.
+const GALLERY_BANK_COLUMNS: usize = 4;
 
 const CLASSES: [&str; 9] = [
     "class:warrior",
@@ -302,6 +305,22 @@ fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWr
                             row.spawn(item_slot(sword(), None, Some(Quality::Epic), side, false));
                             row.spawn(item_slot(None, None, None, side, false));
                         });
+                        // Issue #27: a bank grid, its cells touching in one frame: an Uncommon
+                        // upgrade, a Rare, a Common, and an empty socket. Four across, so it fits
+                        // the gallery's window at 1.5x; the Heroes tab's is seven.
+                        body.spawn(bank_frame(GALLERY_BANK_COLUMNS as u16))
+                            .with_children(|grid| {
+                                let sword = || {
+                                    Some(PortraitSource::Icon(IconRef("INV_Sword_04".to_owned())))
+                                };
+                                let side = theme::ITEM_SLOT;
+                                grid.spawn(bank_slot(sword(), Some(Quality::Uncommon), side, true));
+                                grid.spawn(bank_slot(sword(), Some(Quality::Rare), side, false));
+                                grid.spawn(bank_slot(sword(), Some(Quality::Common), side, false));
+                                for _ in 3..GALLERY_BANK_COLUMNS {
+                                    grid.spawn(bank_slot(None, None, side, false));
+                                }
+                            });
                         // Issue #21: the client's divider between the row and the list.
                         body.spawn(divider());
                         body.spawn(list()).with_children(|list| {

@@ -100,7 +100,7 @@ pub fn doll_side(width: f32, height: f32) -> f32 {
 /// paper doll's least side and the item slot's own.
 pub fn bank_side(width: f32) -> f32 {
     let columns = theme::BANK_COLUMNS as f32;
-    ((width - (columns - 1.0) * theme::BANK_GAP) / columns)
+    ((width - 2.0 * theme::BANK_FRAME_EDGE - (columns - 1.0) * theme::BANK_GAP) / columns)
         .clamp(theme::PAPER_SLOT_MIN, theme::ITEM_SLOT)
         .floor()
 }
@@ -573,7 +573,7 @@ mod tests {
     #[test]
     fn the_bank_grid_fits_and_fills() {
         let side = bank_side(220.0);
-        assert!(7.0 * side + 6.0 * theme::BANK_GAP <= 220.0);
+        assert!(7.0 * side + 6.0 * theme::BANK_GAP + 2.0 * theme::BANK_FRAME_EDGE <= 220.0);
         assert_eq!(bank_side(4000.0), theme::ITEM_SLOT);
         assert_eq!(bank_side(10.0), theme::PAPER_SLOT_MIN);
         assert_eq!(bank_fill(0), 0);

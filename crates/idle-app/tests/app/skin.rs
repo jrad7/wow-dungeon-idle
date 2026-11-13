@@ -14,12 +14,13 @@ use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
-    BarFill, BigButton, BigGlow, BigHighlight, BottomTab, CancelBox, CancelLabel, CancelMark,
-    CheckBox, CheckMark, Coin, CoinIcon, Disabled, Divider, Dressed, EditButton, EditGlyph,
-    FlatGlow, FlatLook, FlatMark, GoldEdge, ItemSlot, ItemSlotEmpty, ItemSlotPick, ItemSlotPicture,
-    ItemSlotQuality, ListRow, Panel, Part, RollButton, RollFace, RollHighlight, RollPicture,
-    RowHighlight, Skin, SlotFrame, SlotPicture, SlotRim, TabButton, Tabs, Tooltip, TooltipPanel,
-    UiButton, UiFonts, UiSkin, UiWindow, WindowTitle, bottom_tabs, coins, gold_edge, theme,
+    BankSocket, BarFill, BigButton, BigGlow, BigHighlight, BottomTab, CancelBox, CancelLabel,
+    CancelMark, CheckBox, CheckMark, Coin, CoinIcon, Disabled, Divider, Dressed, EditButton,
+    EditGlyph, FlatGlow, FlatLook, FlatMark, GoldEdge, ItemSlot, ItemSlotEmpty, ItemSlotPick,
+    ItemSlotPicture, ItemSlotQuality, ListRow, Panel, Part, RollButton, RollFace, RollHighlight,
+    RollPicture, RowHighlight, Skin, SlotFrame, SlotPicture, SlotRim, TabButton, Tabs, Tooltip,
+    TooltipPanel, UiButton, UiFonts, UiSkin, UiWindow, WindowTitle, bottom_tabs, coins, gold_edge,
+    theme,
 };
 use idle_content::progression::Quality;
 use idle_render_stub::{StubRenderer, headless_plugins};
@@ -77,6 +78,7 @@ fn stand_in(part: Part) -> Image {
         Part::TooltipBorder => image(16 * 8, 16, [200, 200, 200, 255]),
         Part::GoldBorder => image(32 * 8, 32, [220, 180, 40, 255]),
         Part::StatusBar => image(64, 8, [144, 144, 144, 255]),
+        Part::BagSocket => image(256, 256, [60, 58, 54, 255]),
         _ => image(128, 32, [90, 10, 10, 255]),
     }
 }
@@ -532,6 +534,23 @@ fn all_with<C: Component>(app: &mut App) -> Vec<Entity> {
         .collect();
     found.sort();
     found
+}
+
+/// The gallery's framed item slots: every [`ItemSlot`] but its bank grid's cells, which stand on a
+/// [`BankSocket`] instead of the slot frame (issue #27).
+fn framed_slots(app: &mut App) -> Vec<Entity> {
+    all_with::<ItemSlot>(app)
+        .into_iter()
+        .filter(|slot| bank_socket(app, *slot).is_none())
+        .collect()
+}
+
+/// An item slot's [`BankSocket`], if it is a bank cell.
+fn bank_socket(app: &App, slot: Entity) -> Option<Entity> {
+    app.world()
+        .get::<Children>(slot)?
+        .iter()
+        .find(|child| app.world().get::<BankSocket>(*child).is_some())
 }
 
 fn shown(app: &App, entity: Entity) -> bool {
@@ -1065,7 +1084,7 @@ fn on_the_client_the_issue_21_pieces_wear_their_art() {
 #[test]
 fn without_a_client_the_item_slots_are_flat() {
     let mut app = gallery(1280, 720);
-    let slots = all_with::<ItemSlot>(&mut app);
+    let slots = framed_slots(&mut app);
     assert_eq!(slots.len(), 6, "the gallery's item slots");
     for slot in &slots {
         let rim = child_with::<SlotRim>(&app, *slot);
@@ -1108,7 +1127,7 @@ fn on_the_client_the_item_slots_wear_their_art() {
     app.insert_resource(skin);
     until_settled(&mut app);
 
-    let mut slots = all_with::<ItemSlot>(&mut app);
+    let mut slots = framed_slots(&mut app);
     // In the order they stand in their row, which entity ids do not keep.
     let row = app
         .world()
@@ -1182,7 +1201,7 @@ fn on_the_client_the_item_slots_wear_their_art() {
 /// The gallery's item slots in the order they stand in their row, and each one's quality edge: its
 /// quality, its colour and its width, if it has one.
 fn quality_edges(app: &mut App) -> Vec<Option<(Quality, Color, Val)>> {
-    let slots = all_with::<ItemSlot>(app);
+    let slots = framed_slots(app);
     let row = app
         .world()
         .get::<ChildOf>(slots[0])
@@ -1238,4 +1257,74 @@ fn item_slots_are_edged_in_their_quality_colour() {
     app.insert_resource(skin);
     until_settled(&mut app);
     assert_eq!(quality_edges(&mut app), want, "dressed");
+}
+
+/// The gallery's bank cells, each with its socket.
+fn bank_cells(app: &mut App) -> Vec<(Entity, Entity)> {
+    all_with::<ItemSlot>(app)
+        .into_iter()
+        .filter_map(|slot| Some((slot, bank_socket(app, slot)?)))
+        .collect()
+}
+
+// [PRES-060] [PRES-125] issue #27 D4 (a): with no client, a bank cell stands on the dark plate with its
+// thin socket edge and no slot frame, an empty one with no picture at all; on the client each socket
+// wears `UI-Bag-4x4`'s socket tile, its flat plate and edge cleared, so the tiles join into one frame.
+#[test]
+fn bank_cells_stand_on_the_bag_socket() {
+    let mut app = gallery(1280, 720);
+    let cells = bank_cells(&mut app);
+    // The gallery's bank row is four: three items and an empty socket.
+    assert_eq!(cells.len(), 4, "the gallery's bank row");
+    let mut empty = 0;
+    for (cell, socket) in &cells {
+        let children = app.world().get::<Children>(*cell).expect("children");
+        assert!(
+            children
+                .iter()
+                .all(|c| app.world().get::<SlotRim>(c).is_none()),
+            "no slot frame on a bank cell"
+        );
+        if children
+            .iter()
+            .all(|c| app.world().get::<ItemSlotPicture>(c).is_none())
+        {
+            empty += 1;
+        }
+        assert!(app.world().get::<Dressed>(*socket).is_none());
+        assert_eq!(
+            app.world().get::<BackgroundColor>(*socket).expect("flat").0,
+            theme::BANK_PLATE
+        );
+        assert_eq!(
+            app.world()
+                .get::<BorderColor>(*socket)
+                .expect("an edge")
+                .top,
+            theme::BANK_SOCKET_EDGE
+        );
+        assert!(app.world().get::<ImageNode>(*socket).is_none());
+    }
+    assert_eq!(empty, 1, "the empty socket");
+
+    let (skin, handles) = skin_and_handles(&mut app);
+    app.insert_resource(skin);
+    until_settled(&mut app);
+    for (_, socket) in bank_cells(&mut app) {
+        assert_eq!(
+            app.world().get::<ImageNode>(socket).expect("art").image,
+            handles[&Part::BagSocket]
+        );
+        assert_eq!(
+            app.world()
+                .get::<BackgroundColor>(socket)
+                .expect("cleared")
+                .0,
+            theme::TRANSPARENT
+        );
+        assert_eq!(
+            app.world().get::<BorderColor>(socket).expect("cleared").top,
+            theme::TRANSPARENT
+        );
+    }
 }

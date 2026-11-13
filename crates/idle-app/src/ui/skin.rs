@@ -196,10 +196,13 @@ pub enum Part {
     ItemHover,
     /// `CheckButtonHilight`: the picked item button (issue #26).
     ItemPicked,
+    /// One socket of `UI-Bag-4x4`'s grid, cut divider to divider: a bank cell's ground, so the cells
+    /// join into one frame (issue #27 D4 (a)).
+    BagSocket,
 }
 
 impl Part {
-    pub const ALL: [Part; 58] = [
+    pub const ALL: [Part; 59] = [
         Part::DialogBorder,
         Part::TooltipBorder,
         Part::TipBorder,
@@ -258,6 +261,7 @@ impl Part {
         Part::EmptySlot,
         Part::ItemHover,
         Part::ItemPicked,
+        Part::BagSocket,
     ];
 
     /// The client's file, as the asset list names it (`[PRES-091]`).
@@ -306,6 +310,7 @@ impl Part {
             Part::EmptySlot => "Interface/Buttons/UI-EmptySlot-Disabled.blp",
             Part::ItemHover => "Interface/Buttons/ButtonHilight-Square.blp",
             Part::ItemPicked => "Interface/Buttons/CheckButtonHilight.blp",
+            Part::BagSocket => "Interface/ContainerFrame/UI-Bag-4x4.blp",
             Part::TooltipBorder | Part::TipBorder | Part::RoundRim => {
                 "Interface/Tooltips/UI-Tooltip-Border.blp"
             }
@@ -446,6 +451,9 @@ impl Part {
             // The slot frame, measured (issue #21): (12,12)-(51,51) of its 64 by 64, a 4-pixel rim
             // round an open middle.
             Part::SlotFrame => Cut::Piece { rect: SLOT_ART },
+            // One socket of the bag's grid, measured (issue #27): from the middle of one divider to
+            // the next, so the tiles join edge to edge.
+            Part::BagSocket => Cut::Piece { rect: BAG_SOCKET_ART },
         }
     }
 
@@ -508,6 +516,14 @@ pub const SLOT_ART: Rect = Rect {
 pub const EMPTY_SLOT_ART: Rect = Rect {
     min: Vec2::new(12.0, 12.0),
     max: Vec2::new(52.0, 52.0),
+};
+
+/// One socket of `UI-Bag-4x4`'s 256 by 256 grid (issue #27): the dividers between its sockets are
+/// centred on columns 121, 163 and 205 and on rows 87, 128 and 169 (measured), so a socket's pitch is
+/// 42 across and 41 down, and a tile from one divider's middle to the next repeats without a seam.
+pub const BAG_SOCKET_ART: Rect = Rect {
+    min: Vec2::new(121.0, 87.0),
+    max: Vec2::new(163.0, 128.0),
 };
 
 /// The size of `UI-Quickslot2`.

@@ -4688,6 +4688,7 @@ interface/characterframe/temporaryportrait-male-scourge.blp
 interface/characterframe/temporaryportrait-male-tauren.blp
 interface/characterframe/temporaryportrait-male-troll.blp
 interface/characterframe/temporaryportrait.blp
+interface/containerframe/ui-bag-4x4.blp
 interface/dialogframe/ui-dialogbox-background.blp
 interface/dialogframe/ui-dialogbox-border.blp
 interface/dialogframe/ui-dialogbox-divider.blp

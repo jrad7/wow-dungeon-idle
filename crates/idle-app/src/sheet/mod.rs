@@ -39,8 +39,8 @@ use crate::tooltips::{
 };
 use crate::ui::{
     Disabled, GoldEdge, ItemSlotSide, PortraitSource, SeeThrough, Tabs, TipCompare, TipIcon,
-    TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bottom_tabs, button, gold_dot,
-    gold_edge, item_slot, opaque_window, scroll_body, theme, wrap_row,
+    TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame, bank_slot, bottom_tabs,
+    button, gold_dot, gold_edge, item_slot, opaque_window, scroll_body, theme, wrap_row,
 };
 use model::{
     BOTTOM, LEFT, RIGHT, Roster, TierRow, bank_fill, bank_side, class_of, doll_side, empty_part,
@@ -883,17 +883,7 @@ fn bank_grid(
         .spawn((ChildOf(frame), BankArea, scroll_body()))
         .id();
     let grid = commands
-        .spawn((
-            ChildOf(area),
-            Node {
-                display: Display::Grid,
-                grid_template_columns: vec![RepeatedGridTrack::auto(theme::BANK_COLUMNS as u16)],
-                column_gap: px(theme::BANK_GAP),
-                row_gap: px(theme::BANK_GAP),
-                align_self: AlignSelf::Start,
-                ..default()
-            },
-        ))
+        .spawn((ChildOf(area), bank_frame(theme::BANK_COLUMNS as u16)))
         .id();
     for item in &items {
         let upgrade = upgrade_mark(item, hero.id);
@@ -901,9 +891,8 @@ fn bank_grid(
         let at = commands
             .spawn((
                 ChildOf(grid),
-                item_slot(
+                bank_slot(
                     item_icon(item).map(PortraitSource::Icon),
-                    None,
                     item.quality,
                     shelf.side,
                     upgrade.is_some(),
@@ -959,7 +948,7 @@ fn bank_grid(
         commands
             .spawn((
                 ChildOf(grid),
-                item_slot(None, None, None, shelf.side, false),
+                bank_slot(None, None, shelf.side, false),
                 BankCell,
                 Disabled,
             ))

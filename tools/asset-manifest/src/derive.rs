@@ -193,6 +193,11 @@ const FRAME_FILES: &[&str] = &[
     "Interface\\Buttons\\UI-EmptySlot-Disabled.blp",
     "Interface\\Buttons\\ButtonHilight-Square.blp",
     "Interface\\Buttons\\CheckButtonHilight.blp",
+    // The bank as one solid frame (issue #27 D4 (a)): one socket of the 4x4 bag's grid, cut as a
+    // tile so the bank's cells join into one frame. Of the 1.12.1 candidates, `UI-Bag-1x4` to
+    // `-5x4` share the socket and the 4x4 has the most whole rows; `UI-BankFrame`'s sockets are
+    // flat black with no art to tile, and `UI-BackpackBackground` has none.
+    "Interface\\ContainerFrame\\UI-Bag-4x4.blp",
 ];
 
 /// `CreatureDisplayInfoExtra`'s worn columns that stand models (`benilla-units` `gear.rs`).

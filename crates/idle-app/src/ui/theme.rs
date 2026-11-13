@@ -358,8 +358,15 @@ pub const PAPER_SLOT_GAP: f32 = 4.0;
 pub const PAPER_MODEL_SLOTS: f32 = 1.5;
 /// The Heroes tab's bank grid (issue #26): seven cells to a row as the client's bank, this far apart,
 /// each as wide as the window allows up to the item slot's own side, never under the paper doll's least.
+/// The cells touch (issue #27 D4 (a)): each stands on the bag's socket, so they join into one frame.
 pub const BANK_COLUMNS: usize = 7;
-pub const BANK_GAP: f32 = 4.0;
+pub const BANK_GAP: f32 = 0.0;
+/// The flat bank (issue #27 D4 (a)), where the client's socket is not in: one solid dark plate under
+/// the grid, with an edge this wide round its outside, and each cell a thin socket edge of its own.
+pub const BANK_PLATE: Color = rgb8(0x0B, 0x0A, 0x09);
+pub const BANK_SOCKET_EDGE: Color = rgb8(0x4A, 0x46, 0x40);
+pub const BANK_SOCKET_EDGE_WIDTH: f32 = 1.0;
+pub const BANK_FRAME_EDGE: f32 = 2.0;
 /// The stats column beside the paper doll, as a share of the hero window's width (percent).
 pub const SHEET_STATS_SHARE: f32 = 42.0;
 /// The Dungeons window's banner (`[PRES-121]`): the picked dungeon's loading screen, cropped to a wide
