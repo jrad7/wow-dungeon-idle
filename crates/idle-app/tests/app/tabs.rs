@@ -17,7 +17,7 @@ use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::bank::model::SlotGroup;
-use idle_app::bank::{BankButton, BankFilters, BankGridCell};
+use idle_app::bank::{BankButton, BankFilters, BankGridCell, SaleCount};
 use idle_app::choice_ui::ChoiceAnswer;
 use idle_app::hall::HallButton;
 use idle_app::hub::{HubTab, HubTabs};
@@ -249,6 +249,39 @@ fn label(app: &mut App, button: Entity) -> String {
         .into_iter()
         .find_map(|c| world.get::<Text>(c).map(|t| t.0.clone()))
         .unwrap_or_default()
+}
+
+/// The count in a *Sell all* square's corner.
+fn sale_count(app: &mut App, square: Entity) -> usize {
+    let world = app.world_mut();
+    let children: Vec<Entity> = world
+        .get::<Children>(square)
+        .map(|c| c.iter().collect())
+        .unwrap_or_default();
+    children
+        .into_iter()
+        .find_map(|c| world.get::<SaleCount>(c).map(|n| n.0))
+        .expect("a sale count")
+}
+
+/// A button's tooltip, its lines joined.
+fn tip(app: &App, button: Entity) -> String {
+    app.world()
+        .get::<Tooltip>(button)
+        .map(|t| {
+            t.0.iter()
+                .map(|l| l.text.as_str())
+                .collect::<Vec<_>>()
+                .join(" / ")
+        })
+        .unwrap_or_default()
+}
+
+/// Whether a check box is ticked: its button is picked while it is.
+fn checked(app: &App, check: Entity) -> bool {
+    app.world()
+        .get::<UiButton>(check)
+        .is_some_and(|b| b.selected)
 }
 
 fn texts(app: &mut App) -> Vec<String> {
@@ -643,9 +676,14 @@ fn bank_sells_all_of_one_quality() {
             n == 0,
             "{quality:?} is off only when it sells nothing"
         );
+        assert_eq!(
+            sale_count(&mut app, *button),
+            n,
+            "{quality:?} counts {n} in its corner, upgrades included"
+        );
         assert!(
-            label(&mut app, *button).ends_with(&format!("({n})")),
-            "{quality:?} counts {n}, upgrades included"
+            tip(&app, *button).contains(&format!("Sell all {n} {quality:?} item")),
+            "{quality:?}'s tooltip names the sale"
         );
     }
     assert!(
@@ -654,11 +692,7 @@ fn bank_sells_all_of_one_quality() {
     );
     let keep_box = |app: &mut App| bank_buttons(app, |b| *b == BankButton::KeepUpgrades)[0].0;
     let boxed = keep_box(&mut app);
-    assert_eq!(
-        label(&mut app, boxed),
-        "[ ] Keep upgrades",
-        "off by default"
-    );
+    assert!(!checked(&app, boxed), "off by default");
 
     let in_bank = snapshot(&app)
         .inventory
@@ -695,14 +729,19 @@ fn bank_sells_all_of_one_quality() {
     let boxed = keep_box(&mut app);
     click(&mut app, boxed);
     let boxed = keep_box(&mut app);
-    assert_eq!(label(&mut app, boxed), "[x] Keep upgrades");
+    assert!(checked(&app, boxed), "the box ticks");
     let sold = of_quality(&app, quality, true);
     let kept_count = of_quality(&app, quality, false).len() - sold.len();
     assert!(kept_count >= 1);
     let sale = bank_buttons(&mut app, |b| *b == BankButton::SellAll(quality));
+    assert_eq!(
+        sale_count(&mut app, sale[0].0),
+        sold.len(),
+        "the square counts what it sells"
+    );
     assert!(
-        label(&mut app, sale[0].0).ends_with(&format!("({}, {kept_count} kept)", sold.len())),
-        "the button counts the kept upgrades"
+        tip(&app, sale[0].0).contains(&format!("{kept_count} upgrade")),
+        "the tooltip counts the kept upgrades"
     );
     if sold.is_empty() {
         assert!(sale[0].2, "only upgrades: nothing to sell");

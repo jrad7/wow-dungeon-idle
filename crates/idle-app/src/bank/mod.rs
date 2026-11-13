@@ -22,7 +22,7 @@ use bevy::prelude::*;
 use idle_content::ContentDb;
 use idle_content::progression::Quality;
 use idle_sim::Command;
-use idle_sim::snapshot::{ItemView, Snapshot};
+use idle_sim::snapshot::{InventoryView, ItemView, Snapshot};
 use idle_sim::state::{HeroId, ItemInstanceId};
 
 use crate::hall::hero_row;
@@ -37,9 +37,9 @@ use crate::states::AppState;
 use crate::tooltips::{item_icon, item_tooltip};
 use crate::ui::{
     Disabled, GoldEdge, IconLabel, ItemSlotSide, ModalSpec, Part, PortraitSource, RollFace,
-    TipIcon, TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame, bank_slot, button,
-    coins, gold_edge, item_slot, modal, roll_button_captioned, scroll_body, selectable_row_frame,
-    theme, tip_text, wrap_row,
+    TipIcon, TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame, bank_slot,
+    check_box, coins, gold_edge, item_slot, modal, roll_button_captioned, scroll_body,
+    selectable_row_frame, theme, tip_text, wrap_row,
 };
 use model::{
     Filters, SALE_QUALITIES, SlotGroup, bank_columns, best_gain, bulk_kept, bulk_sale,
@@ -414,32 +414,6 @@ fn small(fonts: &UiFonts, text: impl Into<String>, colour: Color) -> impl Bundle
 
 fn body_text(fonts: &UiFonts, text: impl Into<String>, colour: Color) -> impl Bundle {
     theme::text(fonts, text, theme::FONT_BODY, colour)
-}
-
-#[allow(
-    clippy::too_many_arguments,
-    reason = "a button's label, meaning, look and whether it can be pressed"
-)]
-fn bank_button(
-    commands: &mut Commands,
-    parent: Entity,
-    fonts: &UiFonts,
-    text: impl Into<String>,
-    pressed: BankButton,
-    picked: bool,
-    enabled: bool,
-    built: &mut Built,
-) -> Entity {
-    let mut entity = commands.spawn((ChildOf(parent), button(fonts, text), pressed.clone()));
-    if picked {
-        entity.insert(UiButton::picked());
-    }
-    if !enabled {
-        entity.insert(Disabled);
-    }
-    let id = entity.id();
-    built.push((pressed, id));
-    id
 }
 
 /// A hidden label a script presses an icon by (as [`crate::ui::icon_button_sized`]'s).
@@ -902,7 +876,7 @@ fn item_window(
         Some(item) => picked_item(commands, top, fonts, db, snapshot, item, names, built),
     }
 
-    // *Sell all*, by quality, at the window's foot (icons in I29.4).
+    // *Sell all* (D7 (a)): a quality-edged empty slot per quality, then the Keep upgrades box.
     let foot = commands
         .spawn((
             ChildOf(frame),
@@ -915,44 +889,130 @@ fn item_window(
         ))
         .id();
     commands.spawn((ChildOf(foot), body_text(fonts, "Sell all", theme::TEXT_DIM)));
-    let actions = commands.spawn((ChildOf(foot), wrap_row())).id();
+    let squares = commands.spawn((ChildOf(foot), wrap_row())).id();
     let keep = filters.keep_upgrades;
     for quality in SALE_QUALITIES {
-        let sale = bulk_sale(inventory, quality, keep);
-        let kept = if keep {
-            bulk_kept(inventory, quality)
-        } else {
-            0
-        };
-        let count = if kept == 0 {
-            format!("{}", sale.len())
-        } else {
-            format!("{}, {kept} kept", sale.len())
-        };
-        bank_button(
-            commands,
-            actions,
-            fonts,
-            format!("{} ({count})", theme::quality_label(quality)),
-            BankButton::SellAll(quality),
-            false,
-            !sale.is_empty(),
-            built,
-        );
+        sale_square(commands, squares, fonts, inventory, quality, keep, built);
     }
-    // A checkbox: the box ticks and the button is picked while it is on.
-    bank_button(
-        commands,
-        actions,
-        fonts,
-        if keep {
-            "[x] Keep upgrades"
-        } else {
-            "[ ] Keep upgrades"
-        },
-        BankButton::KeepUpgrades,
-        keep,
-        true,
-        built,
+    let boxed = commands
+        .spawn((
+            ChildOf(foot),
+            Node {
+                align_items: AlignItems::Center,
+                column_gap: px(theme::SPACE_S),
+                ..default()
+            },
+        ))
+        .id();
+    let tick = commands
+        .spawn((
+            ChildOf(boxed),
+            check_box(keep),
+            BankButton::KeepUpgrades,
+            Tooltip(vec![TipLine::new(
+                "Sell all leaves the items that are an upgrade for a hero",
+                TipTone::Body,
+            )]),
+        ))
+        .id();
+    commands.spawn((ChildOf(tick), icon_label(fonts, "Keep upgrades")));
+    built.push((BankButton::KeepUpgrades, tick));
+    commands.spawn((ChildOf(boxed), small(fonts, "Keep upgrades", theme::TEXT)));
+}
+
+/// The count in a *Sell all* square's corner: how many items it would sell.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SaleCount(pub usize);
+
+/// One *Sell all* square (issue #29 D7 (a)): an empty item slot edged in `quality`'s colour (Poor and
+/// Common too, which an item's slot leaves unedged), the count it would sell in its corner, off and
+/// dim when that is none, its tooltip the count, the upgrades it keeps or sells, and the value.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "a square's quality, what it sells, and where"
+)]
+fn sale_square(
+    commands: &mut Commands,
+    row: Entity,
+    fonts: &UiFonts,
+    inventory: &InventoryView,
+    quality: Quality,
+    keep: bool,
+    built: &mut Built,
+) {
+    let sale = bulk_sale(inventory, quality, keep);
+    let kept = if keep {
+        bulk_kept(inventory, quality)
+    } else {
+        0
+    };
+    let upgrades = bulk_upgrades(inventory, &sale);
+    let name = theme::quality_label(quality);
+    let n = sale.len();
+    let mut words = format!(
+        "Sell all {n} {name} {} for {}",
+        if n == 1 { "item" } else { "items" },
+        money(bulk_value(inventory, &sale))
     );
+    match (kept, upgrades) {
+        (0, 0) => {}
+        (0, 1) => words.push_str(", 1 is an upgrade"),
+        (0, k) => words.push_str(&format!(", {k} are upgrades")),
+        (k, _) => words.push_str(&format!(", {k} upgrades kept")),
+    }
+    let side = theme::ITEM_SLOT;
+    let (colour, count_colour) = if n == 0 {
+        (
+            theme::quality_colour(quality).with_alpha(theme::BANK_SALE_OFF_ALPHA),
+            theme::TEXT_DIM,
+        )
+    } else {
+        (theme::quality_colour(quality), theme::TEXT)
+    };
+    let meaning = BankButton::SellAll(quality);
+    let at = commands
+        .spawn((
+            ChildOf(row),
+            item_slot(None, None, None, side, false),
+            meaning.clone(),
+            Tooltip(vec![
+                TipLine::new(name, TipTone::Title(theme::quality_colour(quality))),
+                TipLine::new(words, TipTone::Body),
+                TipLine::new("Asks first", TipTone::Dim),
+            ]),
+        ))
+        .id();
+    commands.spawn((ChildOf(at), icon_label(fonts, name)));
+    if n == 0 {
+        commands.entity(at).insert(Disabled);
+    }
+    commands.spawn((
+        ChildOf(at),
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(0),
+            top: px(0),
+            right: px(0),
+            bottom: px(0),
+            border: UiRect::all(px((side * theme::ITEM_SLOT_QUALITY_EDGE).round().max(1.0))),
+            ..default()
+        },
+        BorderColor::all(colour),
+        ZIndex(1),
+        Pickable::IGNORE,
+    ));
+    commands.spawn((
+        ChildOf(at),
+        SaleCount(n),
+        Node {
+            position_type: PositionType::Absolute,
+            right: px(theme::SPACE_XS),
+            bottom: px(0),
+            ..default()
+        },
+        ZIndex(3),
+        Pickable::IGNORE,
+        small(fonts, n.to_string(), count_colour),
+    ));
+    built.push((meaning, at));
 }

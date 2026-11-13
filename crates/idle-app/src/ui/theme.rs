@@ -378,6 +378,8 @@ pub const BANK_FILTER: f32 = 28.0;
 pub const BANK_PICKED_ITEM: f32 = 56.0;
 /// A hero's portrait under *Equip on* in the Guild bank's Item window (issue #29 D3 (a)).
 pub const BANK_EQUIP_PORTRAIT: f32 = 36.0;
+/// A *Sell all* square's quality edge, as alpha, while it has nothing to sell (issue #29 D7 (a)).
+pub const BANK_SALE_OFF_ALPHA: f32 = 0.35;
 /// The stats column beside the paper doll, as a share of the hero window's width (percent).
 pub const SHEET_STATS_SHARE: f32 = 42.0;
 /// The Dungeons window's banner (`[PRES-121]`): the picked dungeon's loading screen, cropped to a wide
