@@ -26,10 +26,12 @@
 //! Arenas (`[PRES-043]`): `,` and `.` step through the file's arenas, putting the character on each
 //! one's origin facing its way; `V` locks the camera to the game's wide shot (`idle_render::arena`,
 //! pulled in at a wall as a fight's is, `[PRES-123]`) over the selected arena, or with none selected
-//! over an arena where the character stands, with stand-ins on the fight's eleven places; `R` moves
-//! the selected arena to where the character stands and faces, or with none selected adds one there
-//! to the nearest segment with fights; `X` deletes the selected one. `Shift` with `,` or `.` steps through the bosses only: to a boss's arena, or with none to the
-//! boss's spot, where `R` adds one to that boss's segment. `P` places the muster point, where the party
+//! over an arena where the character stands, with stand-ins on the fight's eleven places (the
+//! selected one only while the character stands on it: walked or turned off it, `V` tries the spot
+//! underfoot, for `R` to move the arena to); `R` moves the selected arena to where the character
+//! stands and faces, or with none selected adds one there to the nearest segment with fights; `X`
+//! deletes the selected one. `Shift` with `,` or `.` steps through the bosses only: to a boss's
+//! arena, or with none to the boss's spot, where `R` adds one to that boss's segment. `P` places the muster point, where the party
 //! stands to buff before the run (`[PRES-118]`, issue #17), at the character's position and facing, or
 //! moves it there: it is segment 0's arena (the entrance has no fights), kept whatever the entrance's
 //! waypoints do, and `,` `.` `V` `X` treat it as any arena. An arena placed or moved here is saved with
@@ -98,6 +100,10 @@ const WALKER_DISPLAY: u32 = 184;
 const ENEMY_DISPLAY: u32 = 2007;
 /// An arena's preview: the party's five places, then the enemy's six ([`arena_places`]).
 const PARTY_PLACES: usize = 5;
+/// Within this far of a selected arena's origin, and [`ON_ARENA_TURN_DEG`] of its facing, `V` shows
+/// that arena; farther, the spot the character stands on.
+const ON_ARENA_YARDS: f32 = 0.25;
+const ON_ARENA_TURN_DEG: f32 = 1.0;
 /// A stand-in on an arena with no baked floor is dropped onto the floor from this far above its place.
 const STAND_IN_DROP: f32 = 3.0;
 /// Labels within this many yards are drawn.
@@ -225,6 +231,15 @@ struct Recording {
 
 fn heading(from: [f32; 3], to: [f32; 3]) -> f32 {
     (to[1] - from[1]).atan2(to[0] - from[0])
+}
+
+/// Whether the character stands on `at` as `,` `.` put it there: on its origin (across the floor,
+/// any height) and facing its way. Walking or turning off it makes `V` try the spot underfoot.
+fn on_arena(at: &ArenaOverride, pos: [f32; 3], facing: f32) -> bool {
+    let across = ((at.origin[0] - pos[0]).powi(2) + (at.origin[1] - pos[1]).powi(2)).sqrt();
+    let turn = (at.facing - facing).rem_euclid(std::f32::consts::TAU);
+    let turn = turn.min(std::f32::consts::TAU - turn);
+    across <= ON_ARENA_YARDS && turn <= ON_ARENA_TURN_DEG.to_radians()
 }
 
 fn distance(a: [f32; 3], b: [f32; 3]) -> f32 {
@@ -1842,7 +1857,9 @@ fn place(mut recorder: ResMut<Recorder>, collision: WorldCollision, mut was_movi
     renderer.set_camera(follow_camera(pos, facing, back, pitch), 0.0);
 }
 
-/// With `V` on: the selected arena, or one where the character stands and faces, as a fight stands in it
+/// With `V` on: the selected arena while the character stands on it (as `,` `.` leave it), or else
+/// one where the character stands and faces, so a spot is tried before `R` moves the arena there; as
+/// a fight stands in it
 /// (the party's five Watchmen, the enemy's six Bazzalans) under the game's wide shot. A stand-in on an
 /// arena with no baked floor drops to the floor the walker would. False with `V` off, the stand-ins
 /// hidden.
@@ -1858,7 +1875,11 @@ fn preview(
         }
         return false;
     }
-    let arena = match r.arena.and_then(|i| r.recording.arenas.get(i)) {
+    let selected = r
+        .arena
+        .and_then(|i| r.recording.arenas.get(i))
+        .filter(|a| on_arena(&a.at, r.pos, r.facing));
+    let arena = match selected {
         Some(a) => a.at.clone(),
         None => ArenaOverride {
             segment: 0,
@@ -1967,9 +1988,18 @@ fn draw_hud(
             |s| format!("segment {s} ({})", r.segments[s].id),
         )
     };
+    let standing_on = |i: usize| {
+        r.arenas
+            .get(i)
+            .is_some_and(|a| on_arena(&a.at, recorder.pos, recorder.facing))
+    };
     let arena_line = match (recorder.view, recorder.arena) {
-        (true, Some(i)) => format!(
+        (true, Some(i)) if standing_on(i) => format!(
             "\nGAME CAMERA on {}: R moves it to you, X deletes, V walks",
+            r.arena_label(i)
+        ),
+        (true, Some(i)) => format!(
+            "\nGAME CAMERA trying this spot for {}: R moves it here, V walks",
             r.arena_label(i)
         ),
         (true, None) => format!(
@@ -2144,6 +2174,27 @@ fn finish(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // [PRES-043] V shows a selected arena while the character stands on it as `,` `.` leave it, at
+    // any height; a step or a turn off it tries the spot underfoot instead.
+    #[test]
+    fn standing_on_an_arena_is_its_spot_and_its_facing() {
+        let at = ArenaOverride {
+            segment: 1,
+            origin: [10.0, 20.0, -5.0],
+            facing: 0.1,
+            floor: None,
+            clear_left: None,
+        };
+        assert!(on_arena(&at, [10.0, 20.0, -4.0], 0.1));
+        assert!(on_arena(
+            &at,
+            [10.1, 20.1, -5.0],
+            0.1 + std::f32::consts::TAU
+        ));
+        assert!(!on_arena(&at, [11.0, 20.0, -5.0], 0.1));
+        assert!(!on_arena(&at, [10.0, 20.0, -5.0], 0.5));
+    }
 
     fn rfc() -> (&'static Dungeon, DungeonPath) {
         let d = Dungeon::named("rfc").unwrap();
