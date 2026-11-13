@@ -6,7 +6,8 @@
       "entrance": [0.80, -8.23, -15.53],
       "entrance_source": "vmangos areatrigger_teleport 2230, Ragefire Chasm - Entrance",
       "ends": {},
-      "bosses": {}
+      "bosses": {},
+      "recorded": true
     },
     {
       "dungeon": "wailing_caverns",
