@@ -635,11 +635,8 @@ pub fn hero_line(db: &idle_content::ContentDb, hero: &HeroView) -> String {
     )
 }
 
-/// A roster row (issue #21): the face, the class crest and the spec icon, one size, each in the
-/// action button's slot frame, then the name in its rarity's colour, the only text. A gold dot sits on
-/// the spec icon while a talent waits; the hero's line, traits and the waiting talent show on hover. A
-/// gold edge, hidden here, marks a hero in the party ([`sync_picks`] shows it). The row lies on solid
-/// black, as the party plates (issue #21 round 4).
+/// A hall roster row: [`hero_row`], then a gold edge, hidden here, that marks a hero in the party
+/// ([`sync_picks`] shows it), and the dismiss icon.
 fn roster_row(
     commands: &mut Commands,
     list: Entity,
@@ -648,6 +645,50 @@ fn roster_row(
     hero: &HeroView,
     built: &mut Built,
 ) {
+    let colour = theme::rarity_colour(hero.rarity);
+    let (row, tip) = hero_row(commands, list, fonts, db, hero);
+    let meaning = HallButton::Hero(hero.id);
+    commands.entity(row).insert((
+        meaning.clone(),
+        RosterTip {
+            hero: hero.id,
+            base: tip,
+        },
+    ));
+    built.push((meaning, row));
+    commands.spawn((ChildOf(row), gold_edge(), PartyEdge(hero.id)));
+    // Dismiss, as a small cancel icon at the row's far right (issue #23, `[PRES-120]`). The X is a
+    // button over the row, so a press on it stops there and never toggles the hero.
+    if hero.dismissable {
+        let meaning = HallButton::Dismiss(hero.id);
+        let cancel = commands
+            .spawn((
+                ChildOf(row),
+                cancel_box_sized(fonts, "Dismiss", theme::ROW_CANCEL),
+                meaning.clone(),
+                Tooltip(vec![
+                    TipLine::new(format!("Dismiss {}", hero.name), TipTone::Title(colour)),
+                    TipLine::new("They leave the guild for good", TipTone::Body),
+                ]),
+            ))
+            .id();
+        built.push((meaning, cancel));
+    }
+}
+
+/// A roster row's look (issue #21), shared by the Guild Hall and the Heroes tab (issue #26): a
+/// [`selectable_row_frame`] holding the face, the class crest and the spec icon, one size, each in the
+/// action button's slot frame, then the name in its rarity's colour, the only text. A gold dot sits on
+/// the spec icon while a talent waits; the hero's line, traits and the waiting talent show on hover.
+/// The row lies on solid black, as the party plates (issue #21 round 4). Returns the row and its
+/// tooltip; the screen adds the row's meaning and anything else it holds.
+pub(crate) fn hero_row(
+    commands: &mut Commands,
+    list: Entity,
+    fonts: &UiFonts,
+    db: &idle_content::ContentDb,
+    hero: &HeroView,
+) -> (Entity, Vec<TipLine>) {
     let colour = theme::rarity_colour(hero.rarity);
     let mut tip = vec![
         TipLine::new(hero.name.clone(), TipTone::Title(colour)),
@@ -662,21 +703,13 @@ fn roster_row(
     if pending {
         tip.push(TipLine::new("A talent to pick", TipTone::Money));
     }
-    let meaning = HallButton::Hero(hero.id);
     let row = commands
         .spawn((
             ChildOf(list),
             selectable_row_frame(theme::ROSTER_ROW),
-            meaning.clone(),
-            RosterTip {
-                hero: hero.id,
-                base: tip.clone(),
-            },
-            Tooltip(tip),
+            Tooltip(tip.clone()),
         ))
         .id();
-    built.push((meaning, row));
-    commands.spawn((ChildOf(row), gold_edge(), PartyEdge(hero.id)));
     // Under everything on the row, its highlight and gold edge included: solid black, as the party
     // plates (issue #21 round 4).
     commands.spawn((
@@ -765,23 +798,7 @@ fn roster_row(
         TextLayout::new_with_no_wrap(),
         Pickable::IGNORE,
     ));
-    // Dismiss, as a small cancel icon at the row's far right (issue #23, `[PRES-120]`). The X is a
-    // button over the row, so a press on it stops there and never toggles the hero.
-    if hero.dismissable {
-        let meaning = HallButton::Dismiss(hero.id);
-        let cancel = commands
-            .spawn((
-                ChildOf(row),
-                cancel_box_sized(fonts, "Dismiss", theme::ROW_CANCEL),
-                meaning.clone(),
-                Tooltip(vec![
-                    TipLine::new(format!("Dismiss {}", hero.name), TipTone::Title(colour)),
-                    TipLine::new("They leave the guild for good", TipTone::Body),
-                ]),
-            ))
-            .id();
-        built.push((meaning, cancel));
-    }
+    (row, tip)
 }
 
 /// A party place's container (issue #21, round 2): a rounded rim with an open middle (issue #23,

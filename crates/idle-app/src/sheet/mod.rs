@@ -1,7 +1,10 @@
-//! The hero sheet, the hub's Heroes tab (spec 10 §3.7, spec 08 §3.3, §3.4): a row to pick the hero,
-//! then the `StatBlock` table, traits and lifetime stats; the slot grid with Unequip; what the bank holds
-//! that the hero can wear, upgrades marked, with Equip; the talent tiers with a pick for each waiting
-//! one; the spec's abilities. Everything has a tooltip (`[PRES-063]`).
+//! The hero sheet, the hub's Heroes tab (spec 10 §3.7, spec 08 §3.3, §3.4, issue #26, `[PRES-125]`):
+//! three windows in a row. "Heroes" lists the roster in the Guild Hall's rows, the shown hero's picked;
+//! a press shows that hero. The hero's window, titled with their name, has the client's Character and
+//! Talents tabs hanging under it ([`SheetPage`], no hotkeys, so `1–6` stay the hub's). Character holds
+//! the slot list with Unequip and the `StatBlock` table, traits and lifetime stats; Talents the tiers
+//! with a pick for each waiting one, then the spec's abilities. "From the bank" lists what the bank
+//! holds that the hero can wear, upgrades marked, with Equip. Everything has a tooltip (`[PRES-063]`).
 //!
 //! Built from the snapshot alone (`[PRES-050]`), and rebuilt when it is or a pick moves, as the hall is.
 //! The commands are `Equip`, `Unequip` and `PickTalent`; a refusal is a toast (`[PRES-111]`).
@@ -15,19 +18,19 @@ use idle_content::ContentDb;
 use idle_content::id::{TalentId, kind};
 use idle_content::progression::Slot;
 use idle_sim::Command;
-use idle_sim::snapshot::{ItemView, Snapshot};
+use idle_sim::snapshot::{HeroView, ItemView, Snapshot};
 use idle_sim::state::{HeroId, ItemInstanceId};
 
 use crate::choice_ui::name_of;
-use crate::hall::hero_line;
+use crate::hall::{hero_line, hero_row};
 use crate::hub::{HubBody, HubTab, SheetHero};
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::tooltips::{ability_tooltip, item_icon, item_tooltip, talent_tooltip, trait_tooltip};
 use crate::ui::{
-    Disabled, TipIcon, TipLine, Tooltip, UiButton, UiEvent, UiFonts, button, panel, scroll_body,
-    theme, wrap_row,
+    Disabled, Tabs, TipIcon, TipLine, Tooltip, UiButton, UiEvent, UiFonts, bottom_tabs, button,
+    scroll_body, theme, window, wrap_row,
 };
 use model::{
     Roster, SLOTS, TierRow, lifetime_rows, options, slot_label, stat_rows, tier_rows, upgrade_mark,
@@ -43,31 +46,86 @@ pub enum SheetButton {
     Talent(String),
 }
 
+/// The hero window's page, picked by the tabs under it (issue #26, D3): kept when the shown hero
+/// changes, back to Character when the hub is left.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SheetPage {
+    #[default]
+    Character,
+    Talents,
+}
+
+impl SheetPage {
+    /// In the tab row's order.
+    pub const ALL: [Self; 2] = [Self::Character, Self::Talents];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Character => "Character",
+            Self::Talents => "Talents",
+        }
+    }
+
+    fn index(self) -> usize {
+        Self::ALL.iter().position(|p| *p == self).unwrap_or(0)
+    }
+}
+
+/// The Character / Talents tab row under the hero window.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SheetTabs;
+
 /// The sheet's root, rebuilt as a whole.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 struct SheetRoot;
 
 #[derive(Resource, Debug, Default)]
 struct SheetState {
-    built_from: Option<(u64, Option<HeroId>)>,
+    built_from: Option<(u64, Option<HeroId>, SheetPage)>,
 }
 
 pub(crate) fn plugin(app: &mut App) {
-    app.init_resource::<SheetState>().add_systems(
-        Update,
-        (read_sheet, build_sheet)
-            .chain()
-            .run_if(in_state(AppState::Hub)),
-    );
+    app.init_resource::<SheetState>()
+        .init_resource::<SheetPage>()
+        .add_systems(OnExit(AppState::Hub), forget_page)
+        .add_systems(
+            Update,
+            (read_sheet, build_sheet, follow_page)
+                .chain()
+                .run_if(in_state(AppState::Hub)),
+        );
+}
+
+fn forget_page(mut page: ResMut<SheetPage>) {
+    *page = SheetPage::default();
+}
+
+/// The tab row shows the page, once it is built (it is spawned on its first tab).
+fn follow_page(page: Res<SheetPage>, mut rows: Query<&mut Tabs, With<SheetTabs>>) {
+    for mut row in &mut rows {
+        if row.selected != page.index() {
+            row.selected = page.index();
+        }
+    }
 }
 
 fn read_sheet(
     mut events: MessageReader<UiEvent>,
     buttons: Query<&SheetButton, Without<Disabled>>,
+    rows: Query<(), With<SheetTabs>>,
     mut hero: ResMut<SheetHero>,
+    mut page: ResMut<SheetPage>,
     mut intents: MessageWriter<Intent>,
 ) {
     for event in events.read() {
+        if let UiEvent::TabChosen { tabs, index } = *event
+            && rows.contains(tabs)
+            && let Some(chosen) = SheetPage::ALL.get(index)
+            && *page != *chosen
+        {
+            *page = *chosen;
+            continue;
+        }
         let UiEvent::Pressed(entity) = *event else {
             continue;
         };
@@ -114,6 +172,7 @@ fn build_sheet(
     content: Res<Content>,
     mut session: ResMut<Session>,
     tab: Res<HubTab>,
+    page: Res<SheetPage>,
     mut hero: ResMut<SheetHero>,
     mut state: ResMut<SheetState>,
     mut focus: ResMut<InputFocus>,
@@ -138,16 +197,25 @@ fn build_sheet(
     if hero.0.is_none_or(|id| !roster.iter().any(|h| h.id == id)) {
         hero.0 = roster.first().map(|h| h.id);
     }
-    if state.built_from == Some((builds, hero.0)) {
+    let key = (builds, hero.0, *page);
+    if state.built_from == Some(key) {
         return;
     }
-    state.built_from = Some((builds, hero.0));
+    state.built_from = Some(key);
     let snapshot = session.view().clone();
     let kept = focus.0.and_then(|at| buttons.get(at).ok().cloned());
     for root in &roots {
         commands.entity(root).despawn();
     }
-    let built = spawn_sheet(&mut commands, body, &fonts, &content.0, &snapshot, hero.0);
+    let built = spawn_sheet(
+        &mut commands,
+        body,
+        &fonts,
+        &content.0,
+        &snapshot,
+        hero.0,
+        *page,
+    );
     focus.0 = kept.and_then(|k| built.iter().find(|(b, _)| *b == k).map(|(_, e)| *e));
 }
 
@@ -165,19 +233,23 @@ fn heading(fonts: &UiFonts, text: &str) -> impl Bundle {
     theme::text(fonts, text, theme::FONT_HEADING, theme::TEXT_DIM)
 }
 
-/// A column: a panel taking `share` of the width, its body scrolling.
+/// A column holding a window titled `title`, `share` of the width or else the rest, as the hall's
+/// columns. Returns the column and the window.
 fn column(
     commands: &mut Commands,
     parent: Entity,
     fonts: &UiFonts,
     title: &str,
-    share: f32,
-) -> Entity {
+    share: Option<f32>,
+) -> (Entity, Entity) {
     let holder = commands
         .spawn((
             ChildOf(parent),
             Node {
-                width: percent(share),
+                width: share.map_or(Val::Auto, percent),
+                flex_grow: if share.is_some() { 0.0 } else { 1.0 },
+                flex_shrink: if share.is_some() { 0.0 } else { 1.0 },
+                min_width: px(0),
                 min_height: px(0),
                 flex_direction: FlexDirection::Column,
                 ..default()
@@ -185,9 +257,14 @@ fn column(
         ))
         .id();
     let frame = commands
-        .spawn((ChildOf(holder), panel(fonts, title, false)))
+        .spawn((ChildOf(holder), window(fonts, title, None)))
         .id();
-    commands.spawn((ChildOf(frame), scroll_body())).id()
+    (holder, frame)
+}
+
+/// A scrolling body in `parent`, taking the room left.
+fn scrolling(commands: &mut Commands, parent: Entity) -> Entity {
+    commands.spawn((ChildOf(parent), scroll_body())).id()
 }
 
 /// A row of a table: a label a fixed width, then what follows it.
@@ -252,7 +329,8 @@ fn sheet_button(
     id
 }
 
-#[allow(clippy::too_many_lines, reason = "one screen, top to bottom")]
+/// The tab: the Heroes window, the hero's window with its tabs under it, and "From the bank"
+/// (`[PRES-125]`).
 fn spawn_sheet(
     commands: &mut Commands,
     body: Entity,
@@ -260,6 +338,7 @@ fn spawn_sheet(
     db: &ContentDb,
     snapshot: &Snapshot,
     shown: Option<HeroId>,
+    page: SheetPage,
 ) -> Built {
     let mut built = Built::new();
     let root = commands
@@ -271,57 +350,99 @@ fn spawn_sheet(
             Node {
                 flex_grow: 1.0,
                 min_height: px(0),
-                flex_direction: FlexDirection::Column,
-                row_gap: px(theme::SPACE_M),
-                ..default()
-            },
-        ))
-        .id();
-    let picker = commands.spawn((ChildOf(root), wrap_row())).id();
-    commands.entity(picker).insert(Node {
-        flex_shrink: 0.0,
-        flex_wrap: FlexWrap::Wrap,
-        column_gap: px(theme::SPACE_S),
-        row_gap: px(theme::SPACE_S),
-        ..default()
-    });
-    for hero in &snapshot.roster {
-        let badge = if hero.pending_talent_tiers.is_empty() {
-            String::new()
-        } else {
-            " (talent to pick)".to_owned()
-        };
-        sheet_button(
-            commands,
-            picker,
-            fonts,
-            format!("{}{badge}", hero.name),
-            SheetButton::Hero(hero.id),
-            Some(hero.id) == shown,
-            None,
-            &mut built,
-        );
-    }
-    let Some(hero) = shown.and_then(|id| snapshot.roster.iter().find(|h| h.id == id)) else {
-        return built;
-    };
-    let names = Roster {
-        heroes: &snapshot.roster,
-    };
-    let columns = commands
-        .spawn((
-            ChildOf(root),
-            Node {
-                flex_grow: 1.0,
-                min_height: px(0),
                 column_gap: px(theme::SPACE_L),
                 ..default()
             },
         ))
         .id();
 
+    // The roster, in the Guild Hall's rows (D1 (a)); the shown hero's row picked.
+    let (_, heroes) = column(
+        commands,
+        root,
+        fonts,
+        "Heroes",
+        Some(theme::SHEET_ROSTER_SHARE),
+    );
+    let rows = scrolling(commands, heroes);
+    for hero in &snapshot.roster {
+        let (row, _) = hero_row(commands, rows, fonts, db, hero);
+        let meaning = SheetButton::Hero(hero.id);
+        commands.entity(row).insert(meaning.clone());
+        if Some(hero.id) == shown {
+            commands.entity(row).insert(UiButton::picked());
+        }
+        built.push((meaning, row));
+    }
+
+    let hero = shown.and_then(|id| snapshot.roster.iter().find(|h| h.id == id));
+    let title = hero.map_or("Hero", |h| h.name.as_str());
+    let (holder, frame) = column(commands, root, fonts, title, Some(theme::SHEET_HERO_SHARE));
+    // The hero window's tabs, hanging under it as the client's character frame's (D3 (a)).
+    let labels = SheetPage::ALL.map(SheetPage::label);
+    commands.spawn((
+        ChildOf(holder),
+        SheetTabs,
+        bottom_tabs(fonts, &labels, false),
+    ));
+    let (_, bank) = column(commands, root, fonts, "From the bank", None);
+    let Some(hero) = hero else {
+        return built;
+    };
+    let names = Roster {
+        heroes: &snapshot.roster,
+    };
+    match page {
+        SheetPage::Character => {
+            character_page(commands, frame, fonts, db, hero, &names, &mut built);
+        }
+        SheetPage::Talents => talents_page(commands, frame, fonts, db, hero, &mut built),
+    }
+    bank_list(commands, bank, fonts, snapshot, hero, &names, &mut built);
+    built
+}
+
+/// The Character page, until the paper doll comes (I26.3): the slot list with Unequip beside who
+/// they are, their stats, traits and lifetime, each scrolling.
+fn character_page(
+    commands: &mut Commands,
+    frame: Entity,
+    fonts: &UiFonts,
+    db: &ContentDb,
+    hero: &HeroView,
+    names: &Roster,
+    built: &mut Built,
+) {
+    let split = commands
+        .spawn((
+            ChildOf(frame),
+            Node {
+                flex_grow: 1.0,
+                min_height: px(0),
+                column_gap: px(theme::SPACE_M),
+                ..default()
+            },
+        ))
+        .id();
+    let half = |commands: &mut Commands| {
+        let at = commands
+            .spawn((
+                ChildOf(split),
+                Node {
+                    width: percent(50),
+                    min_width: px(0),
+                    min_height: px(0),
+                    flex_direction: FlexDirection::Column,
+                    ..default()
+                },
+            ))
+            .id();
+        scrolling(commands, at)
+    };
+    let gear = half(commands);
+    let about = half(commands);
+
     // Who they are, their stats, traits and lifetime.
-    let about = column(commands, columns, fonts, &hero.name, 26.0);
     commands.spawn((
         ChildOf(about),
         theme::text(
@@ -364,11 +485,11 @@ fn spawn_sheet(
         commands.spawn((ChildOf(at), body_text(fonts, value, theme::TEXT)));
     }
 
-    // The slot grid.
-    let gear = column(commands, columns, fonts, "Equipment", 26.0);
+    // The slot list.
+    commands.spawn((ChildOf(gear), heading(fonts, "Equipment")));
     for slot in SLOTS {
         let worn = hero.equipment.iter().find(|e| e.slot == slot);
-        let at = row(commands, gear, worn.map(|e| item_tooltip(&e.item, &names)));
+        let at = row(commands, gear, worn.map(|e| item_tooltip(&e.item, names)));
         label(commands, at, fonts, slot_label(slot));
         match worn {
             Some(worn) => {
@@ -399,8 +520,8 @@ fn spawn_sheet(
                     "Unequip",
                     SheetButton::Unequip(slot),
                     false,
-                    Some(item_tooltip(&worn.item, &names)),
-                    &mut built,
+                    Some(item_tooltip(&worn.item, names)),
+                    built,
                 );
                 tip_icon(commands, off, &worn.item);
             }
@@ -409,9 +530,19 @@ fn spawn_sheet(
             }
         }
     }
+}
 
-    // What the bank holds that they can wear.
-    let bank = column(commands, columns, fonts, "From the bank", 24.0);
+/// What the bank holds that they can wear, upgrades first and marked, each with Equip.
+fn bank_list(
+    commands: &mut Commands,
+    frame: Entity,
+    fonts: &UiFonts,
+    snapshot: &Snapshot,
+    hero: &HeroView,
+    names: &Roster,
+    built: &mut Built,
+) {
+    let bank = scrolling(commands, frame);
     let items = wearable(&snapshot.inventory, hero.id);
     if items.is_empty() {
         commands.spawn((
@@ -420,7 +551,7 @@ fn spawn_sheet(
         ));
     }
     for item in items {
-        let tip = item_tooltip(item, &names);
+        let tip = item_tooltip(item, names);
         let at = row(commands, bank, Some(tip.clone()));
         tip_icon(commands, at, item);
         let quality = item
@@ -455,13 +586,24 @@ fn spawn_sheet(
             SheetButton::Equip(item.id),
             false,
             Some(tip),
-            &mut built,
+            built,
         );
         tip_icon(commands, on, item);
     }
+}
 
-    // Talents, then the spec's abilities.
-    let talents = column(commands, columns, fonts, "Talents", 24.0);
+/// The Talents page (D8 (a)): the tiers, a pick for each waiting one, then the spec's abilities, as
+/// the old Talents column had them (the talents redesign is a later issue).
+fn talents_page(
+    commands: &mut Commands,
+    frame: Entity,
+    fonts: &UiFonts,
+    db: &ContentDb,
+    hero: &HeroView,
+    built: &mut Built,
+) {
+    let talents = scrolling(commands, frame);
+    commands.spawn((ChildOf(talents), heading(fonts, "Talents")));
     for tier in tier_rows(db, hero) {
         match tier {
             TierRow::Picked { tier, talent } => {
@@ -494,7 +636,7 @@ fn spawn_sheet(
                         SheetButton::Talent(option.id.as_str().to_owned()),
                         false,
                         Some(talent_tooltip(db, option)),
-                        &mut built,
+                        built,
                     );
                 }
             }
@@ -537,5 +679,4 @@ fn spawn_sheet(
             ),
         ));
     }
-    built
 }

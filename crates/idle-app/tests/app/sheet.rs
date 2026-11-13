@@ -1,7 +1,8 @@
 //! The hero sheet on the stub, pressed as a player would (spec 10 §3.7, spec 08 §3.3, §3.4): the hub's
-//! Heroes tab, `Unequip`, `Equip` and `PickTalent` from its buttons, and a tooltip on what has the focus.
+//! Heroes tab, `Unequip`, `Equip` and `PickTalent` from its buttons, and a tooltip on what has the focus;
+//! its Heroes window and its Character / Talents tabs (issue #26).
 //!
-//! Tags: PRES-050, PRES-062, PRES-063, PRES-111, PROG-021, PROG-040.
+//! Tags: PRES-050, PRES-062, PRES-063, PRES-111, PRES-125, PROG-021, PROG-040.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -13,12 +14,16 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::hub::{HubTab, HubTabs, SheetHero};
 use idle_app::screens::{CommandFailures, Intent};
-use idle_app::sheet::SheetButton;
-use idle_app::ui::{Disabled, Portrait, PortraitSource, TabButton, Tooltip, TooltipPanel};
+use idle_app::sheet::{SheetButton, SheetPage, SheetTabs};
+use idle_app::ui::{
+    Disabled, Portrait, PortraitSource, TabButton, Tabs, Tooltip, TooltipPanel, UiButton,
+};
 use idle_app::{AppConfig, AppState, Session};
+use idle_content::common::ChoiceKind;
 use idle_render::IconRef;
 use idle_sim::snapshot::{HeroView, Snapshot};
-use idle_sim::{Command, Game};
+use idle_sim::state::{HeroId, Speed};
+use idle_sim::{Command, Game, Phase};
 
 const LIMIT: u32 = 20_000;
 
@@ -49,6 +54,46 @@ fn founded() -> Game {
     })
     .expect("a trait");
     game
+}
+
+/// The same guild after a cleared Ragefire Chasm, its invite's first card taken, back in the hub: two
+/// heroes.
+fn after_a_clear() -> Game {
+    let mut game = founded();
+    game.apply(Command::SetSpeed { speed: Speed::X4 })
+        .expect("speed");
+    game.apply(Command::SetAutoPick { enabled: true })
+        .expect("auto-pick");
+    game.apply(
+        serde_json::from_str(
+            r#"{ "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] } }"#,
+        )
+        .expect("the command parses"),
+    )
+    .expect("a run");
+    for _ in 0..100_000 {
+        game.tick();
+        if let Some(choice) = game
+            .pending_choice()
+            .filter(|c| c.kind == ChoiceKind::Invite)
+        {
+            let id = choice.id;
+            game.apply(Command::ResolveChoice {
+                choice: id,
+                option: 0,
+                payload: None,
+            })
+            .expect("the first card");
+        }
+        if game.phase() == Phase::Finished && game.pending_choice().is_none() {
+            game.apply(Command::AcknowledgeSummary).expect("ack");
+        }
+        if game.phase() == Phase::Hub {
+            assert_eq!(game.snapshot().roster.len(), 2, "a recruit joined");
+            return game;
+        }
+    }
+    panic!("the run never ended in the hub");
 }
 
 fn hub(game: Game) -> App {
@@ -147,6 +192,52 @@ fn heroes_tab(app: &mut App) -> Entity {
         .expect("the Heroes tab")
 }
 
+/// The sheet's Character / Talents tab at `index`.
+fn sheet_tab(app: &mut App, index: usize) -> Entity {
+    let world = app.world_mut();
+    let mut rows = world.query_filtered::<&Children, With<SheetTabs>>();
+    let children: Vec<Entity> = rows
+        .iter(world)
+        .next()
+        .expect("the sheet's tabs")
+        .iter()
+        .collect();
+    let mut tabs = world.query::<&TabButton>();
+    children
+        .into_iter()
+        .find(|c| tabs.get(world, *c).is_ok_and(|t| t.0 == index))
+        .expect("the sheet's tab")
+}
+
+/// The sheet's tab row.
+fn sheet_tabs(app: &mut App) -> Tabs {
+    let world = app.world_mut();
+    let mut rows = world.query_filtered::<&Tabs, With<SheetTabs>>();
+    *rows.iter(world).next().expect("the sheet's tabs")
+}
+
+/// Every `Text` on screen.
+fn all_texts(app: &mut App) -> Vec<String> {
+    let world = app.world_mut();
+    let mut texts = world.query::<&Text>();
+    texts.iter(world).map(|t| t.0.clone()).collect()
+}
+
+/// The Heroes window's rows: whose, and whether picked, by hero id.
+fn hero_rows(app: &mut App) -> Vec<(HeroId, bool)> {
+    let world = app.world_mut();
+    let mut query = world.query::<(&SheetButton, &UiButton)>();
+    let mut rows: Vec<(HeroId, bool)> = query
+        .iter(world)
+        .filter_map(|(b, ui)| match b {
+            SheetButton::Hero(id) => Some((*id, ui.selected)),
+            _ => None,
+        })
+        .collect();
+    rows.sort_by_key(|(id, _)| *id);
+    rows
+}
+
 /// The words of the tooltip on screen, and whose it is.
 fn tooltip_shown(app: &mut App) -> Option<(Entity, Vec<String>)> {
     let world = app.world_mut();
@@ -204,7 +295,9 @@ fn talent_unequip_and_equip_from_the_sheet() {
     assert!(shown.iter().any(|t| t == "Rage"));
     assert!(!shown.iter().any(|t| t == "1000"), "{shown:?}");
 
-    // The talent: the first of the spec's options at tier 10.
+    // The talent, on the Talents tab: the first of the spec's options at tier 10.
+    let talents = sheet_tab(&mut app, 1);
+    click(&mut app, talents);
     let first = idle_app::sheet::model::options(&db, &before.spec, 10)[0]
         .id
         .as_str()
@@ -216,7 +309,9 @@ fn talent_unequip_and_equip_from_the_sheet() {
     assert_eq!(after.talents.len(), 1);
     assert_eq!(after.talents[0].talent, first);
 
-    // Off and on again.
+    // Off and on again, from the Character tab.
+    let character = sheet_tab(&mut app, 0);
+    click(&mut app, character);
     let worn = after.equipment[0].clone();
     let off = sheet_button(&mut app, &SheetButton::Unequip(worn.slot));
     click(&mut app, off);
@@ -304,4 +399,106 @@ fn the_focused_item_shows_its_tooltip() {
     click(&mut app, tab);
     assert_eq!(*app.world().resource::<HubTab>(), HubTab::Hall);
     assert!(tooltip_shown(&mut app).is_none());
+}
+
+// [PRES-125] [PRES-050] issue #26, D1 (a): the Heroes window lists the roster, a row per hero in the
+// Guild Hall's look, the shown hero's row picked; pressing another row shows that hero, and the hero
+// window takes their name. No row of hero buttons is left.
+#[test]
+fn the_heroes_window_lists_the_roster_and_a_row_shows_that_hero() {
+    let mut app = hub(after_a_clear());
+    let tab = heroes_tab(&mut app);
+    click(&mut app, tab);
+    let roster = snapshot(&app).roster;
+    assert_eq!(roster.len(), 2);
+    assert_eq!(app.world().resource::<SheetHero>().0, Some(roster[0].id));
+    assert_eq!(
+        hero_rows(&mut app),
+        vec![(roster[0].id, true), (roster[1].id, false)],
+        "a row per hero, the shown one picked"
+    );
+    // The rows are the hall's: the slot-frame pictures, the name the only text, on the row's frame.
+    {
+        let world = app.world_mut();
+        let row = world
+            .query::<(Entity, &SheetButton)>()
+            .iter(world)
+            .find(|(_, b)| **b == SheetButton::Hero(roster[0].id))
+            .map(|(e, _)| e)
+            .expect("the row");
+        let mut words = Vec::new();
+        texts_under(world, row, &mut words);
+        assert_eq!(
+            words,
+            vec![roster[0].name.clone()],
+            "the name, the only text"
+        );
+        assert!(
+            world.get::<Tooltip>(row).is_some(),
+            "the hero's line on hover"
+        );
+        assert!(
+            world.get::<Button>(row).is_some(),
+            "a row, not a text button"
+        );
+    }
+    let texts = all_texts(&mut app);
+    for title in ["Heroes", roster[0].name.as_str(), "From the bank"] {
+        assert!(texts.iter().any(|t| t == title), "{title}: {texts:?}");
+    }
+
+    let other = sheet_button(&mut app, &SheetButton::Hero(roster[1].id));
+    click(&mut app, other);
+    assert_eq!(app.world().resource::<SheetHero>().0, Some(roster[1].id));
+    assert_eq!(
+        hero_rows(&mut app),
+        vec![(roster[0].id, false), (roster[1].id, true)]
+    );
+    let texts = all_texts(&mut app);
+    assert!(texts.iter().any(|t| *t == roster[1].name), "{texts:?}");
+}
+
+// [PRES-125] [PROG-040] issue #26, D3 (a), D8 (a): the talents and the spec's abilities are on the
+// hero window's Talents tab, not on Character; the page is kept when the hero changes and back to
+// Character when the hub is left, and the tabs take no hotkeys, so `1–6` stay the hub's.
+#[test]
+fn talents_are_on_their_own_tab() {
+    let mut app = hub(after_a_clear());
+    let tab = heroes_tab(&mut app);
+    click(&mut app, tab);
+    assert_eq!(*app.world().resource::<SheetPage>(), SheetPage::Character);
+    assert!(!sheet_tabs(&mut app).hotkeys, "the hub keeps 1-6");
+    // The tier rows say "Level 10" and so on, on Talents only.
+    let tiers = |texts: &[String]| texts.iter().any(|t| t.starts_with("Level 10"));
+    let texts = all_texts(&mut app);
+    assert!(!tiers(&texts), "no talents on Character: {texts:?}");
+    assert!(!texts.iter().any(|t| t == "Abilities"), "{texts:?}");
+    assert!(texts.iter().any(|t| t == "Equipment"), "{texts:?}");
+
+    let talents = sheet_tab(&mut app, 1);
+    click(&mut app, talents);
+    assert_eq!(*app.world().resource::<SheetPage>(), SheetPage::Talents);
+    assert_eq!(sheet_tabs(&mut app).selected, 1);
+    let texts = all_texts(&mut app);
+    assert!(tiers(&texts), "{texts:?}");
+    assert!(texts.iter().any(|t| t == "Abilities"), "{texts:?}");
+    assert!(!texts.iter().any(|t| t == "Equipment"), "{texts:?}");
+
+    // Another hero: still on Talents.
+    let second = snapshot(&app).roster[1].id;
+    let row = sheet_button(&mut app, &SheetButton::Hero(second));
+    click(&mut app, row);
+    assert_eq!(app.world().resource::<SheetHero>().0, Some(second));
+    assert_eq!(*app.world().resource::<SheetPage>(), SheetPage::Talents);
+    assert_eq!(sheet_tabs(&mut app).selected, 1);
+    assert!(all_texts(&mut app).iter().any(|t| t == "Abilities"));
+
+    // Leaving the hub forgets the page.
+    app.world_mut()
+        .resource_mut::<NextState<AppState>>()
+        .set(AppState::MainMenu);
+    until(&mut app, "the main menu", |app| {
+        state(app) == AppState::MainMenu
+    });
+    assert_eq!(*app.world().resource::<SheetPage>(), SheetPage::Character);
 }

@@ -333,6 +333,10 @@ pub const CREST_BADGE: f32 = 14.0;
 /// The roster's share of the Guild Hall's width, and the Dungeons window's (percent).
 pub const HALL_ROSTER_SHARE: f32 = 30.0;
 pub const HALL_DUNGEONS_SHARE: f32 = 30.0;
+/// The Heroes tab's Heroes window and hero window, as shares of its width (issue #26, percent); the
+/// bank window takes the rest.
+pub const SHEET_ROSTER_SHARE: f32 = 22.0;
+pub const SHEET_HERO_SHARE: f32 = 48.0;
 /// The Dungeons window's banner (`[PRES-121]`): the picked dungeon's loading screen, cropped to a wide
 /// band, its name and levels over it.
 pub const DUNGEON_BANNER: f32 = 64.0;

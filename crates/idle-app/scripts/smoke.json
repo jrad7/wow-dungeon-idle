@@ -15,6 +15,7 @@
     { "press": "Create" },
     { "await": "hub" },
     { "press": "Heroes" },
+    { "press": "Talents" },
     { "press": "Anticipation" },
     { "press": "Guild Hall" },
     { "press": "Log out" },
