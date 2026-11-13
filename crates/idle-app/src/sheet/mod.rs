@@ -162,7 +162,7 @@ pub(crate) fn plugin(app: &mut App) {
                 follow_page,
                 size_doll,
                 size_bank,
-                stage::stand_model,
+                stage::stand_model.after(crate::hall::stage::stand_party),
             )
                 .chain()
                 .run_if(in_state(AppState::Hub)),

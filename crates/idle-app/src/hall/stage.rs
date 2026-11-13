@@ -13,8 +13,13 @@
 //! and the main menu start with no hub models.
 //!
 //! With a dungeon picked that has a `hall_view`, its map is loaded around that view while the Guild Hall
-//! shows and let go when it is left, and the stage looks through the view's camera at the dungeon's
-//! portal from outside (issue #21 round 2). The camera is set before the load, so the engine streams
+//! or the Heroes tab shows and let go when both are left, and the stage looks through the view's camera
+//! at the dungeon's portal from outside (issue #21 round 2). The Heroes tab's paper doll stands its hero
+//! in front of the same view (issue #27 D1 (a), [`crate::sheet::stage`]), so moving between the two tabs
+//! keeps the map and loads nothing; with no dungeon picked yet (the Heroes tab opened first) it is the
+//! one the hall would pick ([`Picks::settle`](super::model::Picks::settle)). The camera is one record
+//! here for both tabs: [`stand_party`] sets it whenever either shows and it differs, and forgets it on
+//! any other tab, so the two never fight over it. The camera is set before the load, so the engine streams
 //! the tiles around the view and not around wherever the camera was. Until the map is ready, or if it
 //! fails (`[PRES-013]`), the stage shows the models alone in front of that camera; a dungeon with no view
 //! keeps the home camera.
@@ -27,6 +32,7 @@ use idle_render::{
     AnimationId, CameraPose, InteriorHandle, InteriorRef, ModelHandle, Pose, WmoRef,
 };
 use idle_sim::events::CharacterLook;
+use idle_sim::snapshot::Snapshot;
 use idle_sim::state::HeroId;
 
 use super::model::PARTY_SLOTS;
@@ -216,8 +222,8 @@ struct Loaded {
     camera: CameraPose,
 }
 
-/// The models on the stage, per slot, the camera the stage last set, and the picked dungeon's hall
-/// view's map.
+/// The models on the stage, per slot, the camera the stage last set (for the Guild Hall and the Heroes
+/// tab alike), and the picked dungeon's hall view's map.
 #[derive(Resource, Debug, Default)]
 pub struct PartyModels {
     pub slots: [Option<Stood>; PARTY_SLOTS],
@@ -231,7 +237,7 @@ impl PartyModels {
         self.slots.iter().flatten().count()
     }
 
-    /// The camera the stage last set, while the Guild Hall shows.
+    /// The camera the stage last set, while the Guild Hall or the Heroes tab shows.
     pub const fn camera(&self) -> Option<CameraPose> {
         self.camera
     }
@@ -266,7 +272,8 @@ pub(crate) fn plugin(app: &mut App) {
 
 /// `[PRES-122]` The models follow the party: on the Guild Hall tab, one per guild hero picked, in
 /// their place's frame; none on any other tab. The stage's camera is set whenever the tab shows, an
-/// empty party too, and looks through the picked dungeon's hall view (issue #21 round 2).
+/// empty party too, and looks through the picked dungeon's hall view (issue #21 round 2); on the Heroes
+/// tab too, where the paper doll's hero stands in front of it (issue #27).
 #[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(crate) fn stand_party(
     tab: Res<HubTab>,
@@ -278,7 +285,15 @@ pub(crate) fn stand_party(
     openings: Query<(&StarOpening, &ComputedNode, &UiGlobalTransform)>,
     screens: Query<&Window, With<PrimaryWindow>>,
 ) {
-    place_interior(&tab, &picks, &content, &mut renderer, &mut models);
+    let staged = stages_view(&tab);
+    place_interior(
+        staged,
+        &picks,
+        &content,
+        session.view(),
+        &mut renderer,
+        &mut models,
+    );
     let mut wanted: [Option<(HeroId, CharacterLook)>; PARTY_SLOTS] = Default::default();
     if *tab == HubTab::Hall {
         let view = session.view();
@@ -299,7 +314,7 @@ pub(crate) fn stand_party(
             renderer.0.despawn(stood.handle);
         }
     }
-    if *tab != HubTab::Hall {
+    if !staged {
         models.camera = None;
         return;
     }
@@ -307,6 +322,9 @@ pub(crate) fn stand_party(
     if models.camera != Some(camera) {
         renderer.0.set_camera(camera, 0.0);
         models.camera = Some(camera);
+    }
+    if *tab != HubTab::Hall {
+        return;
     }
     let screen = screens
         .iter()
@@ -411,17 +429,38 @@ pub(crate) fn place_star(
     }
 }
 
-/// The map the stage wants: the picked dungeon's hall view's on the Guild Hall tab, none elsewhere or
-/// for a dungeon with no view. A change lets the old one go and asks for the new, its camera set first
-/// so the engine streams the tiles around it.
+/// The tabs that look through the stage's camera and keep its view loaded: the Guild Hall, and the
+/// Heroes tab behind its paper doll (issue #27 D1 (a)).
+pub(crate) fn stages_view(tab: &HubTab) -> bool {
+    matches!(tab, HubTab::Hall | HubTab::Heroes)
+}
+
+/// The dungeon whose view the stage wants: the hall's pick, or with none yet the one the hall would
+/// pick for `snapshot` (the hall's own picks are left alone; it settles them when it builds).
+fn viewed_dungeon(picks: &HallPicks, content: &Content, snapshot: &Snapshot) -> Option<String> {
+    if let Some(id) = &picks.0.dungeon {
+        return Some(id.clone());
+    }
+    let mut settled = picks.0.clone();
+    settled.settle(&content.0, snapshot);
+    settled.dungeon
+}
+
+/// The map the stage wants: the picked dungeon's hall view's while a tab that `staged` it shows, none
+/// elsewhere or for a dungeon with no view. A change lets the old one go and asks for the new, its
+/// camera set first so the engine streams the tiles around it.
 fn place_interior(
-    tab: &HubTab,
+    staged: bool,
     picks: &HallPicks,
     content: &Content,
+    snapshot: &Snapshot,
     renderer: &mut ActiveRenderer,
     models: &mut PartyModels,
 ) {
-    let wanted = picks.0.dungeon.as_deref().filter(|_| *tab == HubTab::Hall);
+    let wanted = staged
+        .then(|| viewed_dungeon(picks, content, snapshot))
+        .flatten();
+    let wanted = wanted.as_deref();
     if models
         .interior
         .as_ref()

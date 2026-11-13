@@ -15,9 +15,10 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, WindowResolution};
-use idle_app::hall::stage::{PartyModels, home_camera};
+use idle_app::hall::HallPicks;
+use idle_app::hall::stage::{PartyModels, home_camera, view_camera};
 use idle_app::hub::{HubTab, HubTabs, SheetHero};
-use idle_app::render::ActiveRenderer;
+use idle_app::render::{ActiveRenderer, Rendered};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::sheet::model::{SLOTS, slot_label};
 use idle_app::sheet::stage::SheetModel;
@@ -33,7 +34,8 @@ use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
 use idle_content::progression::{Quality, Slot};
 use idle_render::{
-    AnimationId, CharacterVisual, IconRef, RecordingRenderer, RenderCall, RenderLog,
+    AnimationId, CameraPose, CharacterVisual, IconRef, RecordingRenderer, RenderCall, RenderEvent,
+    RenderLog,
 };
 use idle_sim::snapshot::{HeroView, Snapshot};
 use idle_sim::state::{HeroId, Speed};
@@ -1202,7 +1204,8 @@ fn settle(app: &mut App) {
 }
 
 // [PRES-125] [PRES-122] issue #26: on the Character page the shown hero stands in the paper doll, built
-// from their look, drawn over the world, playing their stand loop, in front of the home camera.
+// from their look, drawn over the world, playing their stand loop, in front of the stage's camera
+// (issue #27: the picked dungeon's hall view, already set by the Guild Hall, so not set again).
 #[test]
 fn the_shown_hero_stands_in_the_paper_doll() {
     let renderer = RecordingRenderer::new();
@@ -1245,13 +1248,13 @@ fn the_shown_hero_stands_in_the_paper_doll() {
     );
     assert_eq!(
         app.world().resource::<SheetModel>().camera(),
-        Some(home_camera())
+        Some(hall_view_camera(RFC))
     );
     assert!(
-        calls
+        !calls
             .iter()
-            .any(|c| matches!(c, RenderCall::SetCamera { pose, .. } if *pose == home_camera())),
-        "the home camera set"
+            .any(|c| matches!(c, RenderCall::SetCamera { .. })),
+        "the hall's camera kept"
     );
     // More frames spawn nothing more.
     let since = log.len();
@@ -1293,7 +1296,7 @@ fn the_model_follows_the_hero_and_goes_on_another_tab() {
     click(&mut app, character);
     assert_eq!(standing_for(&app), Some(roster[1].id), "back on Character");
 
-    // Guild Hall -> Heroes -> Guild Hall: the hall sets its camera again, and the sheet's model goes.
+    // Heroes -> Guild Hall: the sheet's model goes, the hall's camera (one record for both tabs) stays.
     let since = log.len();
     *app.world_mut().resource_mut::<HubTab>() = HubTab::Hall;
     settle(&mut app);
@@ -1301,19 +1304,13 @@ fn the_model_follows_the_hero_and_goes_on_another_tab() {
     assert_eq!(app.world().resource::<SheetModel>().camera(), None);
     assert_eq!(model_calls(&log, since).1, 1);
     let models = app.world().resource::<PartyModels>();
-    let hall_camera = models.camera();
-    assert_eq!(hall_camera, Some(models.stage_camera()));
-    assert!(
-        log.calls_since(since)
-            .iter()
-            .any(|c| matches!(c, RenderCall::SetCamera { pose, .. } if Some(*pose) == hall_camera)),
-        "the hall's view is back"
-    );
+    assert_eq!(models.camera(), Some(models.stage_camera()));
 
     *app.world_mut().resource_mut::<HubTab>() = HubTab::Heroes;
     settle(&mut app);
     assert_eq!(standing_for(&app), Some(roster[1].id));
-    assert_eq!(app.world().resource::<PartyModels>().camera(), None);
+    let models = app.world().resource::<PartyModels>();
+    assert_eq!(models.camera(), Some(models.stage_camera()));
     let since = log.len();
     *app.world_mut().resource_mut::<HubTab>() = HubTab::Bank;
     settle(&mut app);
@@ -1414,5 +1411,164 @@ fn the_paper_doll_and_bank_edge_items_by_quality() {
     assert!(
         seen.iter().any(|(_, e)| e.is_none()),
         "a plain item: {seen:?}"
+    );
+}
+
+/// Ragefire Chasm, the pick open to a new guild, and Kalimdor, where its portal and hall view are.
+const RFC: &str = "dungeon:ragefire_chasm";
+const KALIMDOR: u32 = 1;
+
+/// `dungeon`'s hall view in the base content, as the stage's camera.
+fn hall_view_camera(dungeon: &str) -> CameraPose {
+    let db = idle_content::load_dir(content()).expect("the base pack");
+    let id = idle_content::id::DungeonId::new(dungeon).expect("an id");
+    let def = db.by_id(&id).expect("the dungeon");
+    view_camera(def.hall_view.as_ref().expect("a hall view"))
+}
+
+/// The interiors loaded (by map id) and unloaded since `since`, in order.
+fn interior_calls(log: &RenderLog, since: usize) -> Vec<Option<u32>> {
+    log.calls_since(since)
+        .iter()
+        .filter_map(|c| match c {
+            RenderCall::LoadInterior(interior) => Some(Some(interior.map_id)),
+            RenderCall::UnloadInterior(_) => Some(None),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The cameras set since `since`.
+fn cameras_set(log: &RenderLog, since: usize) -> Vec<CameraPose> {
+    log.calls_since(since)
+        .iter()
+        .filter_map(|c| match c {
+            RenderCall::SetCamera { pose, .. } => Some(*pose),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The dungeon whose hall view's map the stage holds.
+fn loaded_view(app: &App) -> Option<String> {
+    app.world()
+        .resource::<PartyModels>()
+        .interior()
+        .map(|(id, _)| id.to_owned())
+}
+
+// [PRES-125] [PRES-122] issue #27 D1 (a): the Heroes tab keeps the picked dungeon's hall view loaded
+// behind the hero, and opened with nothing picked yet, loads the one the Guild Hall would pick (its
+// view camera set before the map) without picking it for the hall.
+#[test]
+fn the_heroes_tab_loads_the_picked_dungeons_view() {
+    let renderer = RecordingRenderer::new();
+    let log = renderer.log();
+    let mut app = hub_drawn_by(founded(), Some(renderer));
+    assert_eq!(loaded_view(&app).as_deref(), Some(RFC), "the hall's view");
+    let since = log.len();
+    open_heroes(&mut app);
+    settle(&mut app);
+    assert_eq!(loaded_view(&app).as_deref(), Some(RFC));
+    assert!(interior_calls(&log, since).is_empty(), "kept, not reloaded");
+
+    // Away to another tab, the pick forgotten: back on Heroes the hall's choice is loaded anew.
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Bank;
+    settle(&mut app);
+    assert_eq!(loaded_view(&app), None, "another tab lets it go");
+    app.world_mut().resource_mut::<HallPicks>().0.dungeon = None;
+    let since = log.len();
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Heroes;
+    settle(&mut app);
+    assert_eq!(loaded_view(&app).as_deref(), Some(RFC));
+    assert_eq!(interior_calls(&log, since), [Some(KALIMDOR)]);
+    let rfc_view = hall_view_camera(RFC);
+    let calls = log.calls_since(since);
+    let set = calls
+        .iter()
+        .position(|c| matches!(c, RenderCall::SetCamera { pose, .. } if *pose == rfc_view))
+        .expect("the view's camera set");
+    let load = calls
+        .iter()
+        .position(|c| matches!(c, RenderCall::LoadInterior(_)))
+        .expect("the map loaded");
+    assert!(set < load, "the camera before the map");
+    assert_eq!(
+        app.world().resource::<HallPicks>().0.dungeon,
+        None,
+        "the hall's own pick is left to the hall"
+    );
+}
+
+// [PRES-125] [PRES-122] issue #27: the hero stands in front of the view's camera, between it and what it
+// looks at; a view whose map fails leaves the hero standing there, asking for nothing more
+// ([PRES-013]).
+#[test]
+fn the_hero_stands_in_front_of_the_view_camera() {
+    let renderer = RecordingRenderer::holding_interiors();
+    let log = renderer.log();
+    let mut app = hub_drawn_by(founded(), Some(renderer));
+    open_heroes(&mut app);
+    settle(&mut app);
+    let rfc_view = hall_view_camera(RFC);
+    let in_front = |app: &App| {
+        let model = app.world().resource::<SheetModel>();
+        assert_eq!(model.camera(), Some(rfc_view));
+        let stood = model.stood.as_ref().expect("the hero stands");
+        let eye = Vec3::from(rfc_view.pos);
+        let ahead = (Vec3::from(rfc_view.look_at) - eye).normalize();
+        let along = (Vec3::from(stood.pose.pos) - eye).dot(ahead);
+        assert!(along > 1.0, "in front of the camera: {along}");
+    };
+    in_front(&app);
+    let since = log.len();
+    app.world_mut()
+        .write_message(Rendered(RenderEvent::AssetFailed {
+            path: "ogrimmar.wmo".to_owned(),
+        }));
+    settle(&mut app);
+    in_front(&app);
+    assert!(interior_calls(&log, since).is_empty(), "no reload");
+    assert_eq!(model_calls(&log, since), (Vec::new(), 0), "not respawned");
+}
+
+// [PRES-122] issue #27: Guild Hall -> Heroes -> Guild Hall -> Heroes keeps the one view loaded: no load,
+// no unload and no camera set across the round trip; another tab lets it go and the home camera is the
+// stage's again.
+#[test]
+fn the_view_stays_loaded_between_hall_and_heroes() {
+    let renderer = RecordingRenderer::new();
+    let log = renderer.log();
+    let mut app = hub_drawn_by(founded(), Some(renderer));
+    assert_eq!(interior_calls(&log, 0), [Some(KALIMDOR)], "loaded once");
+    let since = log.len();
+    open_heroes(&mut app);
+    settle(&mut app);
+    assert!(standing_for(&app).is_some());
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Hall;
+    settle(&mut app);
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Heroes;
+    settle(&mut app);
+    assert!(interior_calls(&log, since).is_empty(), "no load, no unload");
+    assert!(
+        cameras_set(&log, since).is_empty(),
+        "the camera never moved"
+    );
+    assert_eq!(
+        app.world().resource::<SheetModel>().camera(),
+        Some(hall_view_camera(RFC))
+    );
+
+    let since = log.len();
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Bank;
+    settle(&mut app);
+    assert_eq!(
+        interior_calls(&log, since),
+        [None],
+        "another tab unloads it"
+    );
+    assert_eq!(
+        app.world().resource::<PartyModels>().stage_camera(),
+        home_camera()
     );
 }
