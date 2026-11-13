@@ -39,13 +39,13 @@ use crate::tooltips::{
 };
 use crate::ui::{
     Disabled, GoldEdge, ItemSlotSide, PortraitSource, SeeThrough, Tabs, TipCompare, TipIcon,
-    TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bottom_tabs, button, gold_edge,
-    item_slot, opaque_window, scroll_body, theme, wrap_row,
+    TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bottom_tabs, button, gold_dot,
+    gold_edge, item_slot, opaque_window, scroll_body, theme, wrap_row,
 };
 use model::{
     BOTTOM, LEFT, RIGHT, Roster, TierRow, bank_fill, bank_side, class_of, doll_side, empty_part,
     fitting_slots, lifetime_rows, options, slot_label, stat_rows, tier_rows, upgrade_mark,
-    wearable,
+    upgrade_slots, wearable,
 };
 
 /// What a button on the sheet does.
@@ -93,6 +93,10 @@ pub struct SheetSlot(pub Option<Slot>);
 /// windows' fill ([`SeeThrough`]) so the world shows there.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SheetModelHole;
+
+/// The gold dot on a paper-doll slot the bank holds an upgrade for (issue #27, D5 (a)).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SlotUpgradeDot;
 
 /// The paper doll's area, the slots and the model's space, measured for the slots' side.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -534,9 +538,13 @@ fn spawn_sheet(
     };
     match page {
         SheetPage::Character => {
+            let upgrades = class_of(db, hero)
+                .map(|class| upgrade_slots(&snapshot.inventory, hero.id, class))
+                .unwrap_or_default();
             let doll = Doll {
                 picked,
                 side: sides.doll,
+                upgrades: &upgrades,
             };
             character_page(commands, frame, fonts, db, hero, &names, doll, &mut built);
         }
@@ -569,9 +577,11 @@ struct Shelf {
 
 /// The paper doll's picked slot and its slots' side.
 #[derive(Clone, Copy, Debug)]
-struct Doll {
+struct Doll<'a> {
     picked: Option<Slot>,
     side: f32,
+    /// The slots the bank holds an upgrade for.
+    upgrades: &'a [Slot],
 }
 
 /// A flex box laying its children out `direction`, `gap` apart.
@@ -767,6 +777,10 @@ fn doll_slot(
     if let Some(worn) = worn {
         tip_icon(commands, at, &worn.item);
     }
+    if doll.upgrades.contains(&slot) {
+        // Over the slot's own layers (rim, quality edge, hover, pick, arrow).
+        commands.spawn((ChildOf(at), SlotUpgradeDot, gold_dot(4)));
+    }
     if doll.picked == Some(slot) {
         commands.entity(at).insert(UiButton::picked());
     }
@@ -854,7 +868,7 @@ fn bank_grid(
 ) {
     let class = class_of(db, hero);
     let filter = shelf.picked.zip(class);
-    let items = wearable(&snapshot.inventory, hero.id, filter);
+    let items = wearable(&snapshot.inventory, hero.id, class, shelf.picked);
     if items.is_empty() {
         let words = match filter {
             Some((slot, _)) => {

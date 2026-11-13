@@ -21,7 +21,9 @@ use idle_app::render::ActiveRenderer;
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::sheet::model::{SLOTS, slot_label};
 use idle_app::sheet::stage::SheetModel;
-use idle_app::sheet::{SheetButton, SheetModelHole, SheetPage, SheetSlot, SheetTabs};
+use idle_app::sheet::{
+    SheetButton, SheetModelHole, SheetPage, SheetSlot, SheetTabs, SlotUpgradeDot,
+};
 use idle_app::ui::{
     Disabled, GoldEdge, ItemSlot, ItemSlotPicture, ItemSlotQuality, OpaqueFill, Portrait,
     PortraitSource, TabButton, Tabs, TipCompare, Tooltip, TooltipPanel, UiButton, UiWindow,
@@ -1026,6 +1028,57 @@ fn an_upgrade_shows_the_green_arrow() {
         .filter(|(b, c)| matches!(b, SheetButton::Equip(_)) && !c.0.is_empty())
         .count();
     assert!(compared > 0, "a bank icon compares with what is worn");
+}
+
+/// The paper-doll slots wearing the upgrade dot.
+fn dotted_slots(app: &mut App) -> Vec<Slot> {
+    let world = app.world_mut();
+    let mut dots = world.query_filtered::<&ChildOf, With<SlotUpgradeDot>>();
+    let parents: Vec<Entity> = dots.iter(world).map(ChildOf::parent).collect();
+    let mut slots: Vec<Slot> = parents
+        .into_iter()
+        .filter_map(|p| match world.get::<SheetButton>(p) {
+            Some(SheetButton::Slot(slot)) => Some(*slot),
+            _ => None,
+        })
+        .collect();
+    slots.sort();
+    slots
+}
+
+// [PRES-125] [PROG-021] issue #27 (D5 (a)): a paper-doll slot wears the gold dot exactly when the bank
+// holds an upgrade that goes there by the sim's rule; equipping that upgrade takes the dot away.
+#[test]
+fn a_slot_with_an_upgrade_in_the_bank_has_the_dot() {
+    let (game, [first, _]) = two_in_the_bank();
+    let mut app = hub(game);
+    open_heroes(&mut app);
+    let db = idle_content::load_dir(content()).expect("the base pack");
+    let me = hero(&app);
+    let class = idle_app::sheet::model::class_of(&db, &me).expect("the class");
+    let expected =
+        |app: &App| idle_app::sheet::model::upgrade_slots(&snapshot(app).inventory, me.id, class);
+    let before = expected(&app);
+    assert!(
+        before.contains(&first),
+        "an emptied slot's own item: {before:?}"
+    );
+    assert_eq!(dotted_slots(&mut app), before);
+
+    // Equip, from the bank, the upgrade that goes into `first`.
+    let at = doll_slot(&mut app, first);
+    click(&mut app, at);
+    let item = bank_cells(&mut app)
+        .into_iter()
+        .find(|(i, arrow)| i.is_some() && *arrow)
+        .and_then(|(i, _)| i)
+        .expect("the upgrade's icon");
+    let cell = sheet_button(&mut app, &SheetButton::Equip(item));
+    click(&mut app, cell);
+    assert!(app.world().resource::<CommandFailures>().0.is_empty());
+    let after = expected(&app);
+    assert_eq!(dotted_slots(&mut app), after);
+    assert!(!after.contains(&first), "the dot is gone: {after:?}");
 }
 
 // [PRES-125] [PRES-111] issue #26, D5 (a): a press on a bank icon equips it through `Equip`, where the

@@ -35,8 +35,8 @@ use crate::states::AppState;
 use crate::ui::{
     Disabled, GoldEdge, ModalSpec, Portrait, PortraitSource, PortraitTint, SeeThrough, TipLine,
     TipTone, Tooltip, UiButton, UiEvent, UiFonts, big_button, button, cancel_box, cancel_box_sized,
-    check_box, divider, empty_portrait, gold_edge, icon_button, modal, portrait, round_rim,
-    rounded_row_frame, scroll_body, selectable_row_frame, slot_frame, theme, window,
+    check_box, divider, empty_portrait, gold_dot, gold_edge, icon_button, modal, portrait,
+    round_rim, rounded_row_frame, scroll_body, selectable_row_frame, slot_frame, theme, window,
 };
 use model::{
     Difficulty, PARTY_SLOTS, PLACES, Picks, Tone, blocked_line, clear_line, difficulty,
@@ -763,22 +763,7 @@ pub(crate) fn hero_row(
         }
     };
     if pending {
-        commands.spawn((
-            ChildOf(spec),
-            TalentDot,
-            Node {
-                position_type: PositionType::Absolute,
-                right: px(0),
-                top: px(0),
-                width: px(theme::TALENT_DOT),
-                height: px(theme::TALENT_DOT),
-                border_radius: BorderRadius::MAX,
-                ..default()
-            },
-            BackgroundColor(theme::PARTY_GOLD),
-            ZIndex(2),
-            Pickable::IGNORE,
-        ));
+        commands.spawn((ChildOf(spec), TalentDot, gold_dot(2)));
     }
     let words = commands
         .spawn((

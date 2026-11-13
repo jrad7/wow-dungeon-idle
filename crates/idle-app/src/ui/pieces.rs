@@ -369,6 +369,26 @@ pub(crate) fn hide_flat_looks(
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct GoldEdge(pub bool);
 
+/// A round [`theme::PARTY_GOLD`] dot [`theme::TALENT_DOT`] across in its parent's top-right corner,
+/// over the parent's own layers at `z`, never in the pointer's way: the roster's talent waiting (issue
+/// #21, D5 (b)), the paper doll's upgrade in the bank (issue #27, D5 (a)).
+pub fn gold_dot(z: i32) -> impl Bundle {
+    (
+        Node {
+            position_type: PositionType::Absolute,
+            right: px(0),
+            top: px(0),
+            width: px(theme::TALENT_DOT),
+            height: px(theme::TALENT_DOT),
+            border_radius: BorderRadius::MAX,
+            ..default()
+        },
+        BackgroundColor(theme::PARTY_GOLD),
+        ZIndex(z),
+        Pickable::IGNORE,
+    )
+}
+
 /// A [`GoldEdge`] over the whole of its parent, hidden until a screen sets it. It wears the client's
 /// gold dialog border where the client is read, and is a [`theme::PARTY_GOLD`] line
 /// [`theme::GOLD_EDGE_WIDTH`] wide where it is not. It is never in the pointer's way.

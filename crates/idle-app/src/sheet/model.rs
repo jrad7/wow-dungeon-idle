@@ -245,34 +245,67 @@ pub fn fitting_slots(item: &ItemView, class: &ClassDef) -> Vec<Slot> {
     })
 }
 
-/// The bank items this hero can put on now, by the sim's word, the biggest upgrade first, then in bank
-/// order. With a `filter`, only those that go into that slot for that class (issue #26, D7: the picked
-/// paper-doll slot narrows the bank).
+/// The bank items this hero can put on now, by the sim's word, sorted (issue #27, D3 (a)): upgrades
+/// first, the biggest first; then by the first paper-doll slot the item goes into for the hero's
+/// `class` (`SLOTS` order, an item with no slot last); then quality, best first; item level, highest
+/// first; name; then bank order. With a `filter`, only those that go into that slot for that class
+/// (issue #26, D7: the picked paper-doll slot narrows the bank).
 pub fn wearable<'a>(
     inventory: &'a InventoryView,
     hero: HeroId,
-    filter: Option<(Slot, &ClassDef)>,
+    class: Option<&ClassDef>,
+    filter: Option<Slot>,
 ) -> Vec<&'a ItemView> {
     let mut items: Vec<&ItemView> = inventory
         .items
         .iter()
         .filter(|i| !i.quarantined && i.contributions.iter().any(|c| c.hero == hero))
         .filter(|i| {
-            filter.is_none_or(|(slot, class)| {
+            filter.zip(class).is_none_or(|(slot, class)| {
                 i.slot_kind
                     .is_some_and(|kind| idle_sim::slot_fits(kind, slot, class))
             })
         })
         .collect();
-    items.sort_by_key(|i| {
-        std::cmp::Reverse(
-            i.upgrades
-                .iter()
-                .find(|u| u.hero == hero)
-                .map_or(i64::MIN, |u| u.delta),
+    // Stable, so equal keys keep bank order.
+    items.sort_by_cached_key(|i| {
+        let delta = upgrade_delta(i, hero);
+        let first = class
+            .and_then(|class| fitting_slots(i, class).first().copied())
+            .and_then(|slot| SLOTS.iter().position(|s| *s == slot))
+            .unwrap_or(SLOTS.len());
+        (
+            delta.is_none(),
+            std::cmp::Reverse(delta.unwrap_or(0)),
+            first,
+            std::cmp::Reverse(i.quality),
+            std::cmp::Reverse(i.item_level),
+            i.name.clone(),
         )
     });
     items
+}
+
+/// The item's upgrade for this hero, if it is one (the sim's marker, spec 08 §3.6).
+fn upgrade_delta(item: &ItemView, hero: HeroId) -> Option<i64> {
+    item.upgrades
+        .iter()
+        .find(|u| u.hero == hero)
+        .map(|u| u.delta)
+}
+
+/// The paper-doll slots a bank upgrade for this hero goes into, by the sim's slot rule (issue #27,
+/// D5 (a)): every slot of each upgrade, both fingers for a ring; in `SLOTS` order, once each.
+pub fn upgrade_slots(inventory: &InventoryView, hero: HeroId, class: &ClassDef) -> Vec<Slot> {
+    let mut slots: Vec<Slot> = inventory
+        .items
+        .iter()
+        .filter(|i| !i.quarantined && upgrade_delta(i, hero).is_some())
+        .flat_map(|i| fitting_slots(i, class))
+        .collect();
+    slots.sort();
+    slots.dedup();
+    slots
 }
 
 /// The item's upgrade for this hero, as the marker says it: "+42".
@@ -396,18 +429,21 @@ mod tests {
             ],
         };
         let hero = HeroId(1);
-        assert_eq!(ids(&wearable(&bank, hero, None)), [3, 2, 1]);
+        assert_eq!(ids(&wearable(&bank, hero, Some(mage), None)), [3, 2, 1]);
         assert_eq!(
-            ids(&wearable(&bank, hero, Some((Slot::Finger1, mage)))),
+            ids(&wearable(&bank, hero, Some(mage), Some(Slot::Finger1))),
             [3, 2]
         );
         assert_eq!(
-            ids(&wearable(&bank, hero, Some((Slot::Finger2, mage)))),
+            ids(&wearable(&bank, hero, Some(mage), Some(Slot::Finger2))),
             [3, 2]
         );
-        assert_eq!(ids(&wearable(&bank, hero, Some((Slot::Head, mage)))), [1]);
-        assert!(wearable(&bank, hero, Some((Slot::Feet, mage))).is_empty());
-        assert!(wearable(&bank, HeroId(2), None).is_empty());
+        assert_eq!(
+            ids(&wearable(&bank, hero, Some(mage), Some(Slot::Head))),
+            [1]
+        );
+        assert!(wearable(&bank, hero, Some(mage), Some(Slot::Feet)).is_empty());
+        assert!(wearable(&bank, HeroId(2), Some(mage), None).is_empty());
         assert_eq!(
             fitting_slots(&bank.items[1], mage),
             [Slot::Finger1, Slot::Finger2]
@@ -428,12 +464,12 @@ mod tests {
         };
         let hero = HeroId(1);
         assert_eq!(
-            ids(&wearable(&bank, hero, Some((Slot::OffHand, warrior)))),
+            ids(&wearable(&bank, hero, Some(warrior), Some(Slot::OffHand))),
             [1]
         );
-        assert!(wearable(&bank, hero, Some((Slot::OffHand, mage))).is_empty());
+        assert!(wearable(&bank, hero, Some(mage), Some(Slot::OffHand)).is_empty());
         assert_eq!(
-            ids(&wearable(&bank, hero, Some((Slot::MainHand, mage)))),
+            ids(&wearable(&bank, hero, Some(mage), Some(Slot::MainHand))),
             [1]
         );
         assert_eq!(
@@ -441,6 +477,95 @@ mod tests {
             [Slot::MainHand, Slot::OffHand]
         );
         assert_eq!(fitting_slots(&bank.items[0], mage), [Slot::MainHand]);
+    }
+
+    // [PRES-125] [PROG-021] issue #27 (D3 (a)): upgrades first, the biggest first; then by the first
+    // paper-doll slot, quality (best first), item level (highest first), name; then bank order.
+    #[test]
+    fn bank_is_sorted_upgrades_then_slot_quality_level() {
+        use idle_content::progression::{Quality, SlotKind};
+        let db = base();
+        let mage = class(&db, "class:mage");
+        let with = |id, kind, delta, quality, level: u16, name: &str| {
+            let mut item = held(id, kind, delta);
+            item.quality = quality;
+            item.item_level = level;
+            item.name = Some(name.to_owned());
+            item
+        };
+        let bank = InventoryView {
+            items: vec![
+                with(1, SlotKind::Feet, None, Some(Quality::Common), 10, "Boots"),
+                with(2, SlotKind::Head, None, Some(Quality::Common), 10, "Cap"),
+                with(
+                    3,
+                    SlotKind::Feet,
+                    Some(4),
+                    Some(Quality::Common),
+                    5,
+                    "Shoes",
+                ),
+                with(4, SlotKind::Head, None, Some(Quality::Rare), 5, "Helm"),
+                with(5, SlotKind::Head, None, Some(Quality::Common), 12, "Hood"),
+                with(
+                    6,
+                    SlotKind::Finger,
+                    Some(9),
+                    Some(Quality::Common),
+                    5,
+                    "Ring",
+                ),
+                with(
+                    7,
+                    SlotKind::Head,
+                    None,
+                    Some(Quality::Common),
+                    10,
+                    "Bandana",
+                ),
+                with(8, SlotKind::Head, None, Some(Quality::Common), 10, "Cap"),
+            ],
+        };
+        // 6 and 3 are upgrades (+9, +4); then the heads: Rare 4, level 12 5, then level 10 by name
+        // (Bandana 7, Cap 2, Cap 8 in bank order); the feet last.
+        assert_eq!(
+            ids(&wearable(&bank, HeroId(1), Some(mage), None)),
+            [6, 3, 4, 5, 7, 2, 8, 1]
+        );
+    }
+
+    // [PRES-125] [PROG-021] issue #27 (D5 (a)): a ring upgrade marks both fingers; a non-upgrade marks
+    // nothing; a one-hander upgrade marks the off hand only for a class that dual-wields.
+    #[test]
+    fn upgrade_slots_follow_the_slot_rule() {
+        use idle_content::progression::SlotKind;
+        let db = base();
+        let warrior = class(&db, "class:warrior");
+        let mage = class(&db, "class:mage");
+        let hero = HeroId(1);
+        let ring = InventoryView {
+            items: vec![
+                held(1, SlotKind::Finger, Some(3)),
+                held(2, SlotKind::Finger, Some(7)),
+            ],
+        };
+        assert_eq!(
+            upgrade_slots(&ring, hero, mage),
+            [Slot::Finger1, Slot::Finger2]
+        );
+        assert!(upgrade_slots(&ring, HeroId(2), mage).is_empty());
+        let plain = InventoryView {
+            items: vec![held(1, SlotKind::Head, None)],
+        };
+        assert!(upgrade_slots(&plain, hero, mage).is_empty());
+        let sword = InventoryView {
+            items: vec![held(1, SlotKind::OneHand, Some(5))],
+        };
+        assert_eq!(
+            upgrade_slots(&sword, hero, warrior),
+            [Slot::MainHand, Slot::OffHand]
+        );
+        assert_eq!(upgrade_slots(&sword, hero, mage), [Slot::MainHand]);
     }
 
     // [PRES-125] [PRES-061] issue #26: the bank's seven cells fit the window, within their bounds; the
