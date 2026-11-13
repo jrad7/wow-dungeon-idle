@@ -42,7 +42,7 @@ use crate::ui::{
     selectable_row_frame, theme, tip_text, wrap_row,
 };
 use model::{
-    Filters, SALE_QUALITIES, SlotGroup, bank_columns, best_gain, bulk_kept, bulk_sale,
+    Filters, SALE_QUALITIES, SlotGroup, bank_columns, bank_rows, best_gain, bulk_kept, bulk_sale,
     bulk_upgrades, bulk_value, classes, crowded, equippers, item_name, shown, slot_groups,
 };
 
@@ -91,7 +91,7 @@ enum Ask {
 #[derive(Resource, Debug, Default)]
 struct BankState {
     asked: Option<(Entity, Ask)>,
-    built_from: Option<(u64, Filters, usize)>,
+    built_from: Option<(u64, Filters, usize, usize)>,
 }
 
 /// The grid's scrolling body, measured for its columns and cell side.
@@ -102,11 +102,12 @@ struct BankGridArea;
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BankGridCell;
 
-/// The grid's columns and cell side as last measured (issue #29 D5 (a)): a change of columns rebuilds,
-/// a change of side resizes the cells in place.
+/// The grid's columns, rows and cell side as last measured (issue #29 D5 (a), rev 2): a change of
+/// columns or rows rebuilds, a change of side resizes the cells in place.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 struct BankGrid {
     columns: usize,
+    rows: usize,
     side: f32,
 }
 
@@ -114,6 +115,7 @@ impl Default for BankGrid {
     fn default() -> Self {
         Self {
             columns: theme::BANK_COLUMNS,
+            rows: theme::BANK_MIN_ROWS,
             side: theme::ITEM_SLOT,
         }
     }
@@ -142,8 +144,10 @@ fn forget_asked(mut state: ResMut<BankState>) {
 }
 
 /// The grid takes as many columns as fit its window at the client's cell size, never fewer than
-/// seven (`[PRES-061]`, issue #29 D5 (a)): measured from the laid-out body, so it follows the window
-/// and the UI scale. The side is set on the cells in place; a new column count rebuilds the tab.
+/// seven, widened to the window's width, and as many whole rows as reach its foot (`[PRES-061]`,
+/// issue #29 D5 (a), rev 2): measured from the laid-out body, so it follows the window and the UI
+/// scale. The body grows with the window and not with the grid, so the rows cannot feed back. The side
+/// is set on the cells in place; a new column or row count rebuilds the tab.
 fn size_grid(
     areas: Query<&ComputedNode, With<BankGridArea>>,
     mut grid: ResMut<BankGrid>,
@@ -158,7 +162,13 @@ fn size_grid(
         return;
     }
     let (columns, side) = bank_columns(width);
-    let measured = BankGrid { columns, side };
+    let height = (area.size().y - area.scrollbar_size.y) * scale - 2.0 * theme::SPACE_M;
+    let rows = bank_rows(height, side);
+    let measured = BankGrid {
+        columns,
+        rows,
+        side,
+    };
     if *grid != measured {
         *grid = measured;
     }
@@ -387,7 +397,7 @@ fn build_bank(
     {
         filters.0.picked = None;
     }
-    let key = (builds, filters.0.clone(), grid.columns);
+    let key = (builds, filters.0.clone(), grid.columns, grid.rows);
     if state.built_from.as_ref() == Some(&key) {
         return;
     }
@@ -692,7 +702,7 @@ fn bank_window(
         }
         built.push((meaning, at));
     }
-    for _ in 0..model::bank_fill(items.len(), grid.columns) {
+    for _ in 0..model::bank_fill(items.len(), grid.columns, grid.rows) {
         commands
             .spawn((
                 ChildOf(cells),

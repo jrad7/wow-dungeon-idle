@@ -230,7 +230,8 @@ pub fn best_gain(item: &ItemView, hero: Option<HeroId>) -> Option<i64> {
 }
 
 /// The guild bank grid's columns and cell side for a window `width` logical pixels wide (issue #29 D5
-/// (a)): as many cells as fit at the client's item slot side, never fewer than seven; under seven the
+/// (a)): as many cells as fit at the client's item slot side, never fewer than seven, and then widened
+/// to share what is left over, so the cells take the whole width (issue #29 rev 2); under seven the
 /// cells shrink as the Heroes tab's do, never under the paper doll's least side.
 pub fn bank_columns(width: f32) -> (usize, f32) {
     let inner = width - 2.0 * theme::BANK_FRAME_EDGE;
@@ -243,17 +244,38 @@ pub fn bank_columns(width: f32) -> (usize, f32) {
             reason = "a whole count of at least seven"
         )]
         let columns = fit as usize;
-        (columns, theme::ITEM_SLOT)
+        (columns, (inner / fit).max(theme::ITEM_SLOT))
     } else {
         (theme::BANK_COLUMNS, bank_side(width))
     }
 }
 
+/// How many whole rows of cells `side` high fit in a window `height` logical pixels high, inside the
+/// grid's edges (issue #29 rev 2): the empty sockets reach the window's foot, never fewer than
+/// `theme::BANK_MIN_ROWS` rows.
+pub fn bank_rows(height: f32, side: f32) -> usize {
+    let inner = height - 2.0 * theme::BANK_FRAME_EDGE;
+    let fit = if side > 0.0 && inner > 0.0 {
+        (inner / side).floor()
+    } else {
+        0.0
+    };
+    // Whole, not negative, from finite sizes; a window's rows are far under `usize::MAX`.
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a whole count of rows that fit a window"
+    )]
+    let rows = fit as usize;
+    rows.max(theme::BANK_MIN_ROWS)
+}
+
 /// How many empty sockets follow `items` in a grid `columns` wide: the last row filled, and at least
-/// `theme::BANK_MIN_ROWS` rows, so a nearly empty bank still reads as a bank.
-pub fn bank_fill(items: usize, columns: usize) -> usize {
+/// `rows` rows (never under `theme::BANK_MIN_ROWS`), so the sockets reach the window's foot and a
+/// nearly empty bank still reads as a bank.
+pub fn bank_fill(items: usize, columns: usize, rows: usize) -> usize {
     let columns = columns.max(1);
-    let rows = items.div_ceil(columns).max(theme::BANK_MIN_ROWS);
+    let rows = items.div_ceil(columns).max(rows).max(theme::BANK_MIN_ROWS);
     rows * columns - items
 }
 
@@ -703,8 +725,9 @@ mod tests {
         }
     }
 
-    // [PRES-126] issue #29 D5 (a): as many columns as fit at the client's side, never fewer than seven;
-    // under seven the cells shrink, never under the paper doll's least side.
+    // [PRES-126] issue #29 D5 (a), rev 2: as many columns as fit at the client's side, never fewer
+    // than seven, widened to take the whole width; under seven the cells shrink, never under the paper
+    // doll's least side.
     #[test]
     fn the_grid_fits_columns_at_the_client_size_never_fewer_than_seven() {
         let edges = 2.0 * theme::BANK_FRAME_EDGE;
@@ -714,8 +737,13 @@ mod tests {
         );
         assert_eq!(
             bank_columns(edges + 10.0 * theme::ITEM_SLOT + 30.0),
-            (10, theme::ITEM_SLOT)
+            (10, theme::ITEM_SLOT + 3.0)
         );
+        // Widened to the whole width, never under the client's side.
+        let (columns, side) = bank_columns(edges + 8.0 * theme::ITEM_SLOT + 20.0);
+        assert_eq!(columns, 8);
+        assert!(side >= theme::ITEM_SLOT);
+        assert!((side * 8.0 - (8.0 * theme::ITEM_SLOT + 20.0)).abs() < 1e-3);
         assert_eq!(
             bank_columns(edges + 7.0 * theme::ITEM_SLOT),
             (7, theme::ITEM_SLOT)
@@ -726,16 +754,34 @@ mod tests {
         assert_eq!((columns, side), (7, theme::PAPER_SLOT_MIN));
     }
 
-    // [PRES-126] issue #29 D5 (a): empty sockets fill the last row, and four rows at the least.
+    // [PRES-126] issue #29 D5 (a), rev 2: empty sockets fill the last row, and the window's rows, four
+    // at the least.
     #[test]
     fn the_fill_pads_the_last_row_and_four_rows() {
-        assert_eq!(bank_fill(0, 10), 40);
-        assert_eq!(bank_fill(3, 10), 37);
-        assert_eq!(bank_fill(40, 10), 0);
-        assert_eq!(bank_fill(41, 10), 9);
-        assert_eq!(bank_fill(50, 10), 0);
-        assert_eq!(bank_fill(28, 7), 0);
-        assert_eq!(bank_fill(30, 7), 5);
+        assert_eq!(bank_fill(0, 10, 4), 40);
+        assert_eq!(bank_fill(3, 10, 4), 37);
+        assert_eq!(bank_fill(40, 10, 4), 0);
+        assert_eq!(bank_fill(41, 10, 4), 9);
+        assert_eq!(bank_fill(50, 10, 4), 0);
+        assert_eq!(bank_fill(28, 7, 4), 0);
+        assert_eq!(bank_fill(30, 7, 4), 5);
+        assert_eq!(bank_fill(3, 10, 12), 117);
+        assert_eq!(bank_fill(3, 10, 2), 37);
+        assert_eq!(bank_fill(130, 10, 12), 0);
+        assert_eq!(bank_fill(125, 10, 12), 5);
+    }
+
+    // [PRES-126] issue #29 rev 2: the sockets reach the window's foot in whole rows, never fewer
+    // than four.
+    #[test]
+    fn the_rows_fill_the_height_never_fewer_than_four() {
+        let edges = 2.0 * theme::BANK_FRAME_EDGE;
+        assert_eq!(bank_rows(edges + 12.0 * 40.0, 40.0), 12);
+        assert_eq!(bank_rows(edges + 12.0 * 40.0 + 39.0, 40.0), 12);
+        assert_eq!(bank_rows(edges + 12.0 * 40.0 - 1.0, 40.0), 11);
+        assert_eq!(bank_rows(edges + 2.0 * 40.0, 40.0), theme::BANK_MIN_ROWS);
+        assert_eq!(bank_rows(0.0, 40.0), theme::BANK_MIN_ROWS);
+        assert_eq!(bank_rows(500.0, 0.0), theme::BANK_MIN_ROWS);
     }
 
     // spec 08 §3.8: the bank warns above `bank_warn_count`, and has no cap.
