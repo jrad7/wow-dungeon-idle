@@ -55,9 +55,13 @@ pub const CONTAINER: f32 = 0.32;
 pub const PLATE_SHARE: f32 = 0.35;
 /// The height assumed for a model before the renderer says its own (or when it cannot), a tauren's
 /// with a little room, and the share of a frame's opening a model's height fills (issue #23: each
-/// model fills its box, its head just under the opening's top).
+/// model fills its box; issue #24: its head lands at `FEET_LIFT + MODEL_FILL`, 3 % under the top).
 pub const MODEL_HEIGHT: f32 = 2.6;
-const MODEL_FILL: f32 = 0.95;
+const MODEL_FILL: f32 = 0.93;
+/// The share of a frame's opening's height a model's feet stand above its bottom edge, so the boots in
+/// front of the model's origin (nearer the camera, so lower on the screen) stay inside the rim
+/// (issue #24).
+const FEET_LIFT: f32 = 0.04;
 /// How far a model's reported height may drift from the one it stands by before it is placed again.
 const HEIGHT_SLACK: f32 = 0.01;
 /// The vertical field of view, as hero creation's.
@@ -144,8 +148,8 @@ fn camera_frame(camera: &CameraPose) -> (Vec3, Vec3, Vec3) {
 /// `[PRES-122]` Where place `slot`'s model stands so it fills its frame's opening `rect` (`(centre,
 /// size)` in the screen's pixels, of a `screen` that size) seen from `camera`: at the distance where
 /// the model's `height` (yards) is [`MODEL_FILL`] of the opening's height (within `NEAR..FAR`), so a
-/// short model stands closer than a tall one and each fills its box (issue #23); its feet on the opening's
-/// bottom-middle, facing the camera. The depth sets the model's size in the frame only: the hall draws
+/// short model stands closer than a tall one and each fills its box (issue #23); its feet [`FEET_LIFT`]
+/// above the opening's bottom-middle (issue #24), facing the camera. The depth sets the model's size in the frame only: the hall draws
 /// its models over the map, so whatever the map has at that depth does not hide them. An unknown screen or opening takes the default screen and the
 /// place's [`star_layout`] over it.
 pub fn place_pose(
@@ -169,7 +173,7 @@ pub fn place_pose(
         MODEL_HEIGHT
     };
     let (right, up, forward) = camera_frame(camera);
-    let feet = Vec2::new(centre.x, centre.y + size.y / 2.0) - screen / 2.0;
+    let feet = Vec2::new(centre.x, centre.y + size.y / 2.0 - FEET_LIFT * size.y) - screen / 2.0;
     // The depth at which the head (`height` straight up from the feet) projects `MODEL_FILL` of the
     // opening above them: exact for a pitched camera too, where up on the screen is not the world's.
     // Feet at depth t lie on the ray `forward + right * x / f - up * y / f`; the head projects
@@ -491,8 +495,9 @@ mod tests {
         }
     }
 
-    // [PRES-122] issue #21 round 2: each model stands in its frame, its feet on the opening's bottom
-    // and its head inside its top (issue #23: in its top tenth, a short model and a tall one alike),
+    // [PRES-122] issue #21 round 2: each model stands in its frame (issue #24: its feet 2-6 % above the
+    // opening's bottom, so the boots stay inside the rim, and its head in the opening's top 6 %; issue
+    // #23: a short model and a tall one alike),
     // in front of the camera; for the home camera, a turned, pitched one
     // and a hall view's, on a wide stage, a tall one, and one off the screen's middle.
     #[test]
@@ -530,7 +535,7 @@ mod tests {
                 for (slot, (corner, container)) in star_layout(size).into_iter().enumerate() {
                     let opening = Vec2::splat(container.x);
                     let rect = (stage_corner + corner + opening / 2.0, opening);
-                    for height in [1.5, MODEL_HEIGHT] {
+                    for height in [1.1, 1.5, 2.0, MODEL_HEIGHT] {
                         let pose = place_pose(&camera, rect, screen, slot, height);
                         let feet = Vec3::from(pose.pos);
                         let (low, depth) = project(feet, &camera, screen);
@@ -538,15 +543,16 @@ mod tests {
                         let (top, bottom) =
                             (rect.0.y - opening.y / 2.0, rect.0.y + opening.y / 2.0);
                         assert!(depth > 0.0, "{size} slot {slot}: behind the camera");
+                        let lift = (bottom - low.y) / opening.y;
                         assert!(
-                            (low.y - bottom).abs() < 0.5 && (low.x - rect.0.x).abs() < 0.5,
-                            "{size} slot {slot} {height}: feet at {low}, the opening's foot at \
-                             ({}, {bottom})",
+                            (0.02..0.06).contains(&lift) && (low.x - rect.0.x).abs() < 0.5,
+                            "{size} slot {slot} {height}: feet at {low}, {lift} of the opening \
+                             above its foot at ({}, {bottom})",
                             rect.0.x
                         );
-                        // Filled (issue #23): the head in the opening's top tenth, not just inside.
+                        // Filled (issue #23): the head in the opening's top 6 %, not just inside.
                         assert!(
-                            high.y > top && high.y < top + 0.1 * opening.y,
+                            high.y > top && high.y < top + 0.06 * opening.y,
                             "{size} slot {slot} {height}: head at {}, the opening from {top} to \
                              {bottom}",
                             high.y
