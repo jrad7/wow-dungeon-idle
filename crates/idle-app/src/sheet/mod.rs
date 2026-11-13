@@ -3,7 +3,8 @@
 //! a press shows that hero. The hero's window, titled with their name, has the client's Character and
 //! Talents tabs hanging under it ([`SheetPage`], no hotkeys, so `1–6` stay the hub's). Character is the
 //! client's character frame: the paper doll's item slots round a space for the model
-//! ([`SheetModelHole`], the world showing through), sized from the room, and beside it the name, the
+//! ([`SheetModelHole`], the world showing through, where [`stage`] stands the hero's model in their
+//! gear), sized from the room, and beside it the name, the
 //! `StatBlock` table, traits and lifetime stats. A press on a slot picks it ([`SheetSlot`]); the bank
 //! window's header then names it and what is worn there, with Unequip. Talents holds the tiers with a
 //! pick for each waiting one, then the spec's abilities. "From the bank" is the client's bank: a grid of
@@ -15,6 +16,7 @@
 //! The commands are `Equip`, `Unequip` and `PickTalent`; a refusal is a toast (`[PRES-111]`).
 
 pub mod model;
+pub mod stage;
 
 use bevy::input_focus::InputFocus;
 use bevy::input_focus::tab_navigation::{TabGroup, TabIndex};
@@ -150,10 +152,18 @@ pub(crate) fn plugin(app: &mut App) {
         .add_systems(OnExit(AppState::Hub), forget_page)
         .add_systems(
             Update,
-            (read_sheet, build_sheet, follow_page, size_doll, size_bank)
+            (
+                read_sheet,
+                build_sheet,
+                follow_page,
+                size_doll,
+                size_bank,
+                stage::stand_model,
+            )
                 .chain()
                 .run_if(in_state(AppState::Hub)),
         );
+    stage::plugin(app);
 }
 
 fn forget_page(mut page: ResMut<SheetPage>, mut slot: ResMut<SheetSlot>) {

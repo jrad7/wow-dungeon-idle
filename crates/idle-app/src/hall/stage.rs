@@ -73,7 +73,7 @@ const FAR: f32 = 40.0;
 const CAMERA_BACK: f32 = 12.0;
 const EYE: f32 = 1.3;
 /// The screen [`place_pose`] assumes before the window is known.
-const DEFAULT_SCREEN: Vec2 = Vec2::new(1280.0, 720.0);
+pub const DEFAULT_SCREEN: Vec2 = Vec2::new(1280.0, 720.0);
 /// Where the home camera looks: with no dungeon picked, one with no `hall_view`, before its map is
 /// ready, or when that failed.
 pub const HOME: Pose = Pose {
@@ -137,6 +137,14 @@ pub fn star_layout(size: Vec2) -> [(Vec2, Vec2); PARTY_SLOTS] {
     })
 }
 
+/// Place `slot`'s frame opening on [`DEFAULT_SCREEN`], as [`place_pose`]'s fallback: its
+/// [`star_layout`] square, `(centre, size)`.
+pub fn star_fallback(slot: usize) -> (Vec2, Vec2) {
+    let (corner, container) = star_layout(DEFAULT_SCREEN)[slot % PARTY_SLOTS];
+    let opening = Vec2::splat(container.x);
+    (corner + opening / 2.0, opening)
+}
+
 /// The camera's right, up and forward, as unit vectors: +z is the world's up.
 fn camera_frame(camera: &CameraPose) -> (Vec3, Vec3, Vec3) {
     let forward = (Vec3::from(camera.look_at) - Vec3::from(camera.pos)).normalize_or(Vec3::NEG_X);
@@ -150,21 +158,21 @@ fn camera_frame(camera: &CameraPose) -> (Vec3, Vec3, Vec3) {
 /// the model's `height` (yards) is [`MODEL_FILL`] of the opening's height (within `NEAR..FAR`), so a
 /// short model stands closer than a tall one and each fills its box (issue #23); its feet [`FEET_LIFT`]
 /// above the opening's bottom-middle (issue #24), facing the camera. The depth sets the model's size in the frame only: the hall draws
-/// its models over the map, so whatever the map has at that depth does not hide them. An unknown screen or opening takes the default screen and the
-/// place's [`star_layout`] over it.
+/// its models over the map, so whatever the map has at that depth does not hide them. An unknown screen or opening takes
+/// [`DEFAULT_SCREEN`] and the `fallback` rectangle on it (`(centre, size)`): the hall passes its place's
+/// ([`star_fallback`]), the hero sheet its own (issue #26), so any screen can stand one model in any
+/// rectangle.
 pub fn place_pose(
     camera: &CameraPose,
     rect: (Vec2, Vec2),
     screen: Vec2,
-    slot: usize,
+    fallback: (Vec2, Vec2),
     height: f32,
 ) -> Pose {
     let (screen, (centre, size)) = if screen.min_element() > 1.0 && rect.1.min_element() > 1.0 {
         (screen, rect)
     } else {
-        let (corner, container) = star_layout(DEFAULT_SCREEN)[slot % PARTY_SLOTS];
-        let opening = Vec2::splat(container.x);
-        (DEFAULT_SCREEN, (corner + opening / 2.0, opening))
+        (DEFAULT_SCREEN, fallback)
     };
     let focal = screen.y / (2.0 * (camera.fov_deg / 2.0).to_radians().tan());
     let height = if height.is_finite() && height > 0.0 {
@@ -322,14 +330,26 @@ pub(crate) fn stand_party(
                 if (height - stood.height).abs() > HEIGHT_SLACK * stood.height {
                     stood.height = height;
                 }
-                let pose = place_pose(&camera, rects[slot], screen, slot, stood.height);
+                let pose = place_pose(
+                    &camera,
+                    rects[slot],
+                    screen,
+                    star_fallback(slot),
+                    stood.height,
+                );
                 if stood.pose != pose {
                     renderer.0.set_pose(stood.handle, pose, 0.0);
                     stood.pose = pose;
                 }
             }
             (None, Some((hero, look))) => {
-                let pose = place_pose(&camera, rects[slot], screen, slot, MODEL_HEIGHT);
+                let pose = place_pose(
+                    &camera,
+                    rects[slot],
+                    screen,
+                    star_fallback(slot),
+                    MODEL_HEIGHT,
+                );
                 let handle = renderer.0.spawn(&character_visual(&look), "", pose);
                 // Drawn over the view's map, so no ground, wall, fog or portal hides or dims it
                 // (issue #21 round 3). A run's models never ask for this.
@@ -536,7 +556,7 @@ mod tests {
                     let opening = Vec2::splat(container.x);
                     let rect = (stage_corner + corner + opening / 2.0, opening);
                     for height in [1.1, 1.5, 2.0, MODEL_HEIGHT] {
-                        let pose = place_pose(&camera, rect, screen, slot, height);
+                        let pose = place_pose(&camera, rect, screen, star_fallback(slot), height);
                         let feet = Vec3::from(pose.pos);
                         let (low, depth) = project(feet, &camera, screen);
                         let (high, _) = project(feet + Vec3::Z * height, &camera, screen);
@@ -571,7 +591,7 @@ mod tests {
         let camera = home_camera();
         let rect = (Vec2::new(500.0, 300.0), Vec2::splat(150.0));
         let head = |height: f32| {
-            let pose = place_pose(&camera, rect, screen, 0, height);
+            let pose = place_pose(&camera, rect, screen, star_fallback(0), height);
             let feet = Vec3::from(pose.pos);
             let (_, depth) = project(feet, &camera, screen);
             let (high, _) = project(feet + Vec3::Z * height, &camera, screen);
@@ -585,9 +605,15 @@ mod tests {
             "{short_head} vs {tall_head}"
         );
         // No height, or a nonsense one, is placed as the assumed one.
-        let assumed = place_pose(&camera, rect, screen, 0, MODEL_HEIGHT);
-        assert_eq!(place_pose(&camera, rect, screen, 0, 0.0), assumed);
-        assert_eq!(place_pose(&camera, rect, screen, 0, f32::NAN), assumed);
+        let assumed = place_pose(&camera, rect, screen, star_fallback(0), MODEL_HEIGHT);
+        assert_eq!(
+            place_pose(&camera, rect, screen, star_fallback(0), 0.0),
+            assumed
+        );
+        assert_eq!(
+            place_pose(&camera, rect, screen, star_fallback(0), f32::NAN),
+            assumed
+        );
     }
 
     // [PRES-122] With no layout yet (a headless screen), a place still gets a finite pose in front of
@@ -607,7 +633,7 @@ mod tests {
                 &camera,
                 (Vec2::ZERO, Vec2::ZERO),
                 Vec2::ZERO,
-                slot,
+                star_fallback(slot),
                 MODEL_HEIGHT,
             );
             assert!(pose.pos.iter().all(|v| v.is_finite()) && pose.yaw.is_finite());
@@ -630,7 +656,7 @@ mod tests {
             &camera,
             (Vec2::new(640.0, 360.0), Vec2::splat(120.0)),
             DEFAULT_SCREEN,
-            0,
+            star_fallback(0),
             MODEL_HEIGHT,
         );
         let to_camera = (Vec3::from(camera.pos) - Vec3::from(pose.pos))
@@ -668,7 +694,7 @@ mod tests {
             &camera,
             (Vec2::ZERO, Vec2::ZERO),
             Vec2::ZERO,
-            0,
+            star_fallback(0),
             MODEL_HEIGHT,
         );
         let along = (Vec3::from(pose.pos) - Vec3::from(camera.pos))

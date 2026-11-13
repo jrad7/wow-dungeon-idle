@@ -1,9 +1,9 @@
 //! The hero sheet on the stub, pressed as a player would (spec 10 §3.7, spec 08 §3.3, §3.4): the hub's
 //! Heroes tab, `Unequip`, `Equip` and `PickTalent` from its buttons, and a tooltip on what has the focus;
 //! its Heroes window and its Character / Talents tabs, the Character tab's paper doll and the bank grid
-//! (issue #26).
+//! (issue #26), and the shown hero's model standing in the paper doll.
 //!
-//! Tags: PRES-050, PRES-061, PRES-062, PRES-063, PRES-111, PRES-125, PROG-021, PROG-040.
+//! Tags: PRES-050, PRES-061, PRES-062, PRES-063, PRES-111, PRES-122, PRES-125, PROG-021, PROG-040.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -15,9 +15,12 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, WindowResolution};
+use idle_app::hall::stage::{PartyModels, home_camera};
 use idle_app::hub::{HubTab, HubTabs, SheetHero};
+use idle_app::render::ActiveRenderer;
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::sheet::model::{SLOTS, slot_label};
+use idle_app::sheet::stage::SheetModel;
 use idle_app::sheet::{SheetButton, SheetModelHole, SheetPage, SheetSlot, SheetTabs};
 use idle_app::ui::{
     Disabled, ItemSlot, ItemSlotPicture, Portrait, PortraitSource, TabButton, Tabs, TipCompare,
@@ -26,7 +29,9 @@ use idle_app::ui::{
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
 use idle_content::progression::Slot;
-use idle_render::IconRef;
+use idle_render::{
+    AnimationId, CharacterVisual, IconRef, RecordingRenderer, RenderCall, RenderLog,
+};
 use idle_sim::snapshot::{HeroView, Snapshot};
 use idle_sim::state::{HeroId, Speed};
 use idle_sim::{Command, Game, Phase};
@@ -103,11 +108,19 @@ fn after_a_clear() -> Game {
 }
 
 fn hub(game: Game) -> App {
+    hub_drawn_by(game, None)
+}
+
+/// The app in the hub over `game`, drawn by `renderer` when one is given.
+fn hub_drawn_by(game: Game, renderer: Option<RecordingRenderer>) -> App {
     let mut app = idle_app::build(AppConfig {
         headless: true,
         content: Some(content()),
         ..AppConfig::default()
     });
+    if let Some(renderer) = renderer {
+        app.insert_resource(ActiveRenderer(Box::new(renderer)));
+    }
     app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
         50,
     )));
@@ -945,4 +958,197 @@ fn clicking_a_bank_icon_equips_it() {
     assert!(!now.inventory.items.iter().any(|i| i.id == item));
     assert!(app.world().resource::<CommandFailures>().0.is_empty());
     assert_eq!(picked_slot(&app), Some(first), "still picked");
+}
+
+/// The visuals spawned and the despawns asked for since `since`.
+fn model_calls(log: &RenderLog, since: usize) -> (Vec<CharacterVisual>, usize) {
+    let calls = log.calls_since(since);
+    let spawned = calls
+        .iter()
+        .filter_map(|c| match c {
+            RenderCall::Spawn { visual, .. } => Some(visual.clone()),
+            _ => None,
+        })
+        .collect();
+    let despawned = calls
+        .iter()
+        .filter(|c| matches!(c, RenderCall::Despawn(_)))
+        .count();
+    (spawned, despawned)
+}
+
+/// The hero the paper doll's model stands for, if one stands.
+fn standing_for(app: &App) -> Option<HeroId> {
+    app.world()
+        .resource::<SheetModel>()
+        .stood
+        .as_ref()
+        .map(|s| s.hero)
+}
+
+fn settle(app: &mut App) {
+    for _ in 0..3 {
+        app.update();
+    }
+}
+
+// [PRES-125] [PRES-122] issue #26: on the Character page the shown hero stands in the paper doll, built
+// from their look, drawn over the world, playing their stand loop, in front of the home camera.
+#[test]
+fn the_shown_hero_stands_in_the_paper_doll() {
+    let renderer = RecordingRenderer::new();
+    let log = renderer.log();
+    let mut app = hub_drawn_by(founded(), Some(renderer));
+    assert_eq!(standing_for(&app), None, "nothing on the Guild Hall tab");
+    let since = log.len();
+    open_heroes(&mut app);
+    let shown = hero(&app);
+    assert_eq!(standing_for(&app), Some(shown.id));
+    let (spawned, despawned) = model_calls(&log, since);
+    assert_eq!(
+        spawned,
+        vec![idle_app::scene::character_visual(&shown.look)],
+        "one model, as the hero looks"
+    );
+    assert_eq!(despawned, 0);
+    let handle = app
+        .world()
+        .resource::<SheetModel>()
+        .stood
+        .as_ref()
+        .expect("stood")
+        .handle;
+    let calls = log.calls_since(since);
+    assert!(
+        calls.iter().any(|c| matches!(
+            c,
+            RenderCall::SetInFront { model, in_front: true } if *model == handle
+        )),
+        "drawn in front"
+    );
+    assert!(
+        calls.iter().any(|c| matches!(
+            c,
+            RenderCall::PlayAnimation { model, anim, looped: true }
+                if *model == handle && *anim == AnimationId::STAND
+        )),
+        "standing, looped"
+    );
+    assert_eq!(
+        app.world().resource::<SheetModel>().camera(),
+        Some(home_camera())
+    );
+    assert!(
+        calls
+            .iter()
+            .any(|c| matches!(c, RenderCall::SetCamera { pose, .. } if *pose == home_camera())),
+        "the home camera set"
+    );
+    // More frames spawn nothing more.
+    let since = log.len();
+    settle(&mut app);
+    assert_eq!(model_calls(&log, since), (Vec::new(), 0));
+}
+
+// [PRES-125] [PRES-122] issue #26: another hero's row swaps the model for theirs; the Talents page and
+// another tab take it away, and the Guild Hall's stage and camera come back without it; the main menu
+// has none.
+#[test]
+fn the_model_follows_the_hero_and_goes_on_another_tab() {
+    let renderer = RecordingRenderer::new();
+    let log = renderer.log();
+    let mut app = hub_drawn_by(after_a_clear(), Some(renderer));
+    open_heroes(&mut app);
+    let roster = snapshot(&app).roster;
+    assert_eq!(standing_for(&app), Some(roster[0].id));
+
+    let since = log.len();
+    let row = sheet_button(&mut app, &SheetButton::Hero(roster[1].id));
+    click(&mut app, row);
+    assert_eq!(standing_for(&app), Some(roster[1].id));
+    assert_eq!(
+        model_calls(&log, since),
+        (vec![idle_app::scene::character_visual(&roster[1].look)], 1),
+        "the old one out, the new one in"
+    );
+
+    let since = log.len();
+    let talents = sheet_tab(&mut app, 1);
+    click(&mut app, talents);
+    assert_eq!(*app.world().resource::<SheetPage>(), SheetPage::Talents);
+    assert_eq!(standing_for(&app), None, "no model on Talents");
+    assert_eq!(app.world().resource::<SheetModel>().camera(), None);
+    assert_eq!(model_calls(&log, since), (Vec::new(), 1));
+
+    let character = sheet_tab(&mut app, 0);
+    click(&mut app, character);
+    assert_eq!(standing_for(&app), Some(roster[1].id), "back on Character");
+
+    // Guild Hall -> Heroes -> Guild Hall: the hall sets its camera again, and the sheet's model goes.
+    let since = log.len();
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Hall;
+    settle(&mut app);
+    assert_eq!(standing_for(&app), None, "the hall has no paper doll");
+    assert_eq!(app.world().resource::<SheetModel>().camera(), None);
+    assert_eq!(model_calls(&log, since).1, 1);
+    let models = app.world().resource::<PartyModels>();
+    let hall_camera = models.camera();
+    assert_eq!(hall_camera, Some(models.stage_camera()));
+    assert!(
+        log.calls_since(since)
+            .iter()
+            .any(|c| matches!(c, RenderCall::SetCamera { pose, .. } if Some(*pose) == hall_camera)),
+        "the hall's view is back"
+    );
+
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Heroes;
+    settle(&mut app);
+    assert_eq!(standing_for(&app), Some(roster[1].id));
+    assert_eq!(app.world().resource::<PartyModels>().camera(), None);
+    let since = log.len();
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Bank;
+    settle(&mut app);
+    assert_eq!(standing_for(&app), None, "the bank tab has none");
+    assert_eq!(model_calls(&log, since).1, 1);
+
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Heroes;
+    settle(&mut app);
+    let since = log.len();
+    app.world_mut().write_message(Intent::QuitToMenu);
+    until(&mut app, "the main menu", |app| {
+        state(app) == AppState::MainMenu
+    });
+    assert_eq!(standing_for(&app), None, "the main menu has none");
+    assert_eq!(model_calls(&log, since).1, 1);
+}
+
+// [PRES-125] issue #26: equipping from the bank changes the hero's look, so the model is spawned again
+// as they now look, once.
+#[test]
+fn equipping_changes_the_model() {
+    let (game, [first, _]) = two_in_the_bank();
+    let renderer = RecordingRenderer::new();
+    let log = renderer.log();
+    let mut app = hub_drawn_by(game, Some(renderer));
+    open_heroes(&mut app);
+    let before = hero(&app).look;
+    let at = doll_slot(&mut app, first);
+    click(&mut app, at);
+    let item = bank_cells(&mut app)
+        .into_iter()
+        .find_map(|(i, _)| i)
+        .expect("an icon");
+    let since = log.len();
+    let cell = sheet_button(&mut app, &SheetButton::Equip(item));
+    click(&mut app, cell);
+    settle(&mut app);
+    let after = hero(&app).look;
+    assert_ne!(before, after, "the look follows the gear");
+    assert_eq!(
+        model_calls(&log, since),
+        (vec![idle_app::scene::character_visual(&after)], 1),
+        "respawned once, as they look now"
+    );
+    let stood = app.world().resource::<SheetModel>().stood.clone();
+    assert_eq!(stood.map(|s| s.look), Some(after));
 }
