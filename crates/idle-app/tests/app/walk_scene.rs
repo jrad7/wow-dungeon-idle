@@ -117,7 +117,8 @@ fn start_a_run(app: &mut App) {
     app.update();
     answer_first(app);
     until(app, "the hub", |app| app_state(app) == AppState::Hub);
-    // The hall's party stage (`[PRES-122]`) goes with another tab, so leaving the hub despawns nothing.
+    // The hall's party stage (`[PRES-122]`) goes with another tab, so leaving the hub despawns nothing;
+    // the hall's view stays loaded on every hub tab (issue #30) and goes as the hub is left (`outline`).
     *app.world_mut().resource_mut::<idle_app::hub::HubTab>() = idle_app::hub::HubTab::Bank;
     app.update();
     app.update();
@@ -155,6 +156,8 @@ fn loader_up(app: &mut App) -> bool {
 }
 
 /// Everything of a kind the walk calls, in order, by name, with what it says.
+/// The run's calls in order, from its first: the hub's view, unloaded as the hub is left (no hub tab lets
+/// it go, issue #30), is not the run's.
 fn outline(log: &RenderLog) -> Vec<String> {
     log.calls()
         .iter()
@@ -170,6 +173,7 @@ fn outline(log: &RenderLog) -> Vec<String> {
             RenderCall::Despawn(_) => Some("despawn".to_owned()),
             _ => None,
         })
+        .skip_while(|line| line == "unload")
         .collect()
 }
 
@@ -425,10 +429,16 @@ fn a_whole_run_makes_its_calls_in_order() {
         .map(|(i, _)| i)
         .collect();
     assert_eq!(despawns.len(), 5);
-    let unload = calls
+    // The run's interior, after its load (the hub's view went as the hub was left, issue #30).
+    let load = calls
         .iter()
-        .position(|call| matches!(call, RenderCall::UnloadInterior(_)))
-        .expect("the interior went");
+        .position(|call| matches!(call, RenderCall::LoadInterior(_)))
+        .expect("the interior came");
+    let unload = load
+        + calls[load..]
+            .iter()
+            .position(|call| matches!(call, RenderCall::UnloadInterior(_)))
+            .expect("the interior went");
     assert!(despawns.iter().all(|at| *at < unload));
     assert!(
         app.world().resource::<CurrentWalk>().0.is_none(),

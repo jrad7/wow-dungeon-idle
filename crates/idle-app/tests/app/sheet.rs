@@ -1468,8 +1468,8 @@ fn loaded_view(app: &App) -> Option<String> {
 }
 
 // [PRES-125] [PRES-122] issue #27 D1 (a): the Heroes tab keeps the picked dungeon's hall view loaded
-// behind the hero, and opened with nothing picked yet, loads the one the Guild Hall would pick (its
-// view camera set before the map) without picking it for the hall.
+// behind the hero, and opened with nothing picked, loads the one the Guild Hall would pick (its view
+// camera set before the map) without picking it for the hall. Every tab follows the pick (issue #30).
 #[test]
 fn the_heroes_tab_loads_the_picked_dungeons_view() {
     let renderer = RecordingRenderer::new();
@@ -1482,16 +1482,24 @@ fn the_heroes_tab_loads_the_picked_dungeons_view() {
     assert_eq!(loaded_view(&app).as_deref(), Some(RFC));
     assert!(interior_calls(&log, since).is_empty(), "kept, not reloaded");
 
-    // Away to another tab, the pick forgotten: back on Heroes the hall's choice is loaded anew.
+    // Away to another tab, which keeps the view and follows a new pick; the pick forgotten, back on
+    // Heroes the hall's choice is loaded anew.
     *app.world_mut().resource_mut::<HubTab>() = HubTab::Bank;
     settle(&mut app);
-    assert_eq!(loaded_view(&app), None, "another tab lets it go");
+    assert_eq!(loaded_view(&app).as_deref(), Some(RFC), "the bank keeps it");
+    app.world_mut().resource_mut::<HallPicks>().0.dungeon = Some(WC.to_owned());
+    settle(&mut app);
+    assert_eq!(
+        loaded_view(&app).as_deref(),
+        Some(WC),
+        "the bank follows the pick"
+    );
     app.world_mut().resource_mut::<HallPicks>().0.dungeon = None;
     let since = log.len();
     *app.world_mut().resource_mut::<HubTab>() = HubTab::Heroes;
     settle(&mut app);
     assert_eq!(loaded_view(&app).as_deref(), Some(RFC));
-    assert_eq!(interior_calls(&log, since), [Some(KALIMDOR)]);
+    assert_eq!(interior_calls(&log, since), [None, Some(KALIMDOR)]);
     let rfc_view = hall_view_camera(RFC);
     let calls = log.calls_since(since);
     let set = calls
@@ -1615,8 +1623,8 @@ fn the_heros_pose_is_the_same_whatever_view_is_behind() {
 }
 
 // [PRES-122] issue #27: Guild Hall -> Heroes -> Guild Hall -> Heroes keeps the one view loaded: no load,
-// no unload and no camera set across the round trip; another tab lets it go and the home camera is the
-// stage's again.
+// no unload and no camera set across the round trip; leaving the hub lets it go and the home camera is
+// the stage's again (no hub tab does, issue #30 D4 (b)).
 #[test]
 fn the_view_stays_loaded_between_hall_and_heroes() {
     let renderer = RecordingRenderer::new();
@@ -1642,15 +1650,67 @@ fn the_view_stays_loaded_between_hall_and_heroes() {
     );
 
     let since = log.len();
-    *app.world_mut().resource_mut::<HubTab>() = HubTab::Bank;
-    settle(&mut app);
+    app.world_mut().write_message(Intent::QuitToMenu);
+    until(&mut app, "the main menu", |app| {
+        state(app) == AppState::MainMenu
+    });
     assert_eq!(
         interior_calls(&log, since),
         [None],
-        "another tab unloads it"
+        "leaving the hub unloads it"
     );
     assert_eq!(
         app.world().resource::<PartyModels>().stage_camera(),
         home_camera()
+    );
+}
+
+// [PRES-122] [PRES-126] issue #30 D4 (b): the Guild bank, and every tab after it, keeps the Guild Hall's
+// view loaded and looked through, with no party or paper-doll model standing in it; leaving the hub lets
+// it go.
+#[test]
+fn the_bank_keeps_the_hall_view() {
+    let renderer = RecordingRenderer::new();
+    let log = renderer.log();
+    let mut app = hub_drawn_by(founded(), Some(renderer));
+    assert_eq!(loaded_view(&app).as_deref(), Some(RFC), "the hall's view");
+    let rfc_view = hall_view_camera(RFC);
+    assert_eq!(
+        app.world().resource::<PartyModels>().camera(),
+        Some(rfc_view)
+    );
+    let since = log.len();
+    for tab in [
+        HubTab::Bank,
+        HubTab::Candidates,
+        HubTab::History,
+        HubTab::Settings,
+        HubTab::Bank,
+    ] {
+        *app.world_mut().resource_mut::<HubTab>() = tab;
+        settle(&mut app);
+        assert_eq!(loaded_view(&app).as_deref(), Some(RFC), "{tab:?} keeps it");
+        let models = app.world().resource::<PartyModels>();
+        assert_eq!(models.camera(), Some(rfc_view), "{tab:?} looks through it");
+        assert_eq!(models.count(), 0, "no party stands on {tab:?}");
+        assert_eq!(standing_for(&app), None, "no paper-doll hero on {tab:?}");
+    }
+    assert!(interior_calls(&log, since).is_empty(), "no load, no unload");
+    assert!(
+        cameras_set(&log, since)
+            .iter()
+            .all(|pose| *pose == rfc_view),
+        "the camera stays the view's"
+    );
+
+    let since = log.len();
+    app.world_mut().write_message(Intent::QuitToMenu);
+    until(&mut app, "the main menu", |app| {
+        state(app) == AppState::MainMenu
+    });
+    assert_eq!(
+        interior_calls(&log, since),
+        [None],
+        "leaving the hub lets it go"
     );
 }

@@ -14,7 +14,7 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use idle_app::hall::stage::{PartyModels, home_camera, view_camera};
+use idle_app::hall::stage::{PartyModels, view_camera};
 use idle_app::hall::{
     CropToFill, DungeonText, DungeonTick, EmptyBacking, HallButton, HallPicks, PartyEdge,
     PartyStage, SlotPlate, StarOpening, StarPlace, TalentDot,
@@ -1389,8 +1389,9 @@ fn cameras_set(log: &RenderLog, since: usize) -> Vec<idle_render::CameraPose> {
 
 // [PRES-122] issue #21 round 2: the hall loads the picked dungeon's hall view's map, its camera set
 // first so the engine streams around it, and looks through it, the party floating in front; another
-// pick lets it go and loads the new one, moving the models and not respawning them; another tab lets
-// it go and the home camera comes back; a run started from the hall has its own interior, and only it.
+// pick lets it go and loads the new one, moving the models and not respawning them; every other tab
+// keeps it (issue #30 D4 (b)); a run started from the hall lets it go and has its own interior, and only
+// it.
 #[test]
 fn the_hall_looks_through_the_picked_dungeons_view() {
     let renderer = RecordingRenderer::new();
@@ -1447,14 +1448,17 @@ fn the_hall_looks_through_the_picked_dungeons_view() {
     assert_eq!(stage_calls(&log, since), (Vec::new(), 0));
 
     let since = log.len();
-    *app.world_mut().resource_mut::<HubTab>() = HubTab::Bank;
-    settle(&mut app);
-    assert_eq!(interior_calls(&log, since), [None]);
-    assert_eq!(interiors(&app), 0);
-    assert_eq!(
-        app.world().resource::<PartyModels>().stage_camera(),
-        home_camera()
-    );
+    for tab in HubTab::ALL {
+        *app.world_mut().resource_mut::<HubTab>() = tab;
+        settle(&mut app);
+        assert_eq!(interiors(&app), 1, "{tab:?} keeps the view");
+        assert_eq!(
+            app.world().resource::<PartyModels>().stage_camera(),
+            hall_view_camera(RFC),
+            "{tab:?} looks through it"
+        );
+    }
+    assert!(interior_calls(&log, since).is_empty(), "no load, no unload");
 
     *app.world_mut().resource_mut::<HubTab>() = HubTab::Hall;
     settle(&mut app);
