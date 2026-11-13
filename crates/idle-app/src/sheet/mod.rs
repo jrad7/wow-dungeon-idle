@@ -752,7 +752,13 @@ fn doll_slot(
     let at = commands
         .spawn((
             ChildOf(parent),
-            item_slot(icon, Some(empty_part(slot)), doll.side, false),
+            item_slot(
+                icon,
+                Some(empty_part(slot)),
+                worn.and_then(|e| e.item.quality),
+                doll.side,
+                false,
+            ),
             DollSlot,
             meaning.clone(),
             Tooltip(tip),
@@ -884,6 +890,7 @@ fn bank_grid(
                 item_slot(
                     item_icon(item).map(PortraitSource::Icon),
                     None,
+                    item.quality,
                     shelf.side,
                     upgrade.is_some(),
                 ),
@@ -938,7 +945,7 @@ fn bank_grid(
         commands
             .spawn((
                 ChildOf(grid),
-                item_slot(None, None, shelf.side, false),
+                item_slot(None, None, None, shelf.side, false),
                 BankCell,
                 Disabled,
             ))

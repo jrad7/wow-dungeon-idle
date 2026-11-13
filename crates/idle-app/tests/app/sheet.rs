@@ -23,12 +23,13 @@ use idle_app::sheet::model::{SLOTS, slot_label};
 use idle_app::sheet::stage::SheetModel;
 use idle_app::sheet::{SheetButton, SheetModelHole, SheetPage, SheetSlot, SheetTabs};
 use idle_app::ui::{
-    Disabled, GoldEdge, ItemSlot, ItemSlotPicture, OpaqueFill, Portrait, PortraitSource, TabButton,
-    Tabs, TipCompare, Tooltip, TooltipPanel, UiButton, UiWindow, UpgradeArrow, WindowFill, theme,
+    Disabled, GoldEdge, ItemSlot, ItemSlotPicture, ItemSlotQuality, OpaqueFill, Portrait,
+    PortraitSource, TabButton, Tabs, TipCompare, Tooltip, TooltipPanel, UiButton, UiWindow,
+    UpgradeArrow, WindowFill, theme,
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
-use idle_content::progression::Slot;
+use idle_content::progression::{Quality, Slot};
 use idle_render::{
     AnimationId, CharacterVisual, IconRef, RecordingRenderer, RenderCall, RenderLog,
 };
@@ -1246,4 +1247,59 @@ fn equipping_changes_the_model() {
     );
     let stood = app.world().resource::<SheetModel>().stood.clone();
     assert_eq!(stood.map(|s| s.look), Some(after));
+}
+
+/// An item slot's item quality, and the quality and colour its edge says, if it has one.
+type SlotQuality = (Option<Quality>, Option<(Quality, Color)>);
+
+/// Every item slot on the Character tab that shows an item (a worn slot or a bank cell).
+fn slot_qualities(app: &mut App) -> Vec<SlotQuality> {
+    let snap = snapshot(app);
+    let hero = hero(app);
+    let world = app.world_mut();
+    let mut slots = world.query_filtered::<(&SheetButton, &Children), With<ItemSlot>>();
+    let found: Vec<(SheetButton, Vec<Entity>)> = slots
+        .iter(world)
+        .map(|(b, c)| (b.clone(), c.iter().collect()))
+        .collect();
+    found
+        .into_iter()
+        .filter_map(|(button, children)| {
+            let quality = match button {
+                SheetButton::Slot(slot) => {
+                    hero.equipment.iter().find(|e| e.slot == slot)?.item.quality
+                }
+                SheetButton::Equip(id) => snap.inventory.items.iter().find(|i| i.id == id)?.quality,
+                _ => return None,
+            };
+            let edge = children.iter().find_map(|c| {
+                let q = world.get::<ItemSlotQuality>(*c)?;
+                Some((q.0, world.get::<BorderColor>(*c).expect("an edge").top))
+            });
+            Some((quality, edge))
+        })
+        .collect()
+}
+
+// [PRES-125] issue #27 D6 (a): on the paper doll and in the bank, an Uncommon, Rare or Epic item's
+// slot is edged in its quality's colour, and a Common or Poor one is not.
+#[test]
+fn the_paper_doll_and_bank_edge_items_by_quality() {
+    let mut app = hub(after_a_clear());
+    open_heroes(&mut app);
+    let seen = slot_qualities(&mut app);
+    for (quality, edge) in &seen {
+        let want = quality
+            .filter(|q| theme::quality_edged(*q))
+            .map(|q| (q, theme::quality_colour(q)));
+        assert_eq!(*edge, want, "{quality:?}");
+    }
+    assert!(
+        seen.iter().any(|(_, e)| e.is_some()),
+        "an edged item: {seen:?}"
+    );
+    assert!(
+        seen.iter().any(|(_, e)| e.is_none()),
+        "a plain item: {seen:?}"
+    );
 }

@@ -1311,8 +1311,9 @@ fn an_edit_button_is_pressed_by_its_hidden_label() {
     assert!(events(&app).contains(&UiEvent::Pressed(edit)));
 }
 
-/// The gallery's item slots (issue #26), in spawn order: an empty paper-doll slot, a worn one, the
-/// same picked, a bank icon with the upgrade arrow, an empty bank cell.
+/// The gallery's item slots (issues #26, #27), in spawn order: an empty paper-doll slot, a worn
+/// Common one, an Uncommon one picked, a Rare bank icon with the upgrade arrow, an Epic one, an
+/// empty bank cell.
 fn item_slots(app: &mut App) -> Vec<Entity> {
     let world = app.world_mut();
     let any = world
@@ -1328,7 +1329,7 @@ fn item_slots(app: &mut App) -> Vec<Entity> {
         .iter()
         .filter(|child| world.get::<ItemSlot>(*child).is_some())
         .collect();
-    assert_eq!(found.len(), 5, "the gallery's five item slots");
+    assert_eq!(found.len(), 6, "the gallery's six item slots");
     found
 }
 
@@ -1361,8 +1362,8 @@ fn item_slot_shows_its_icon_or_the_empty_picture() {
             .map(|_| *app.world().get::<Skin>(picture).expect("its art"))
     };
     assert_eq!(empty_art(pictures[0]), Some(Skin::Art(Part::DollSlotHead)));
-    assert_eq!(empty_art(pictures[4]), Some(Skin::Art(Part::EmptySlot)));
-    for picture in &pictures[1..4] {
+    assert_eq!(empty_art(pictures[5]), Some(Skin::Art(Part::EmptySlot)));
+    for picture in &pictures[1..5] {
         assert!(empty_art(*picture).is_none());
         let source = &app
             .world()
@@ -1400,7 +1401,7 @@ fn item_slot_shows_the_arrow_only_on_an_upgrade() {
         .map(|slot| child_of::<UpgradeArrow>(&app, *slot))
         .collect();
     let shown: Vec<bool> = arrows.iter().map(|arrow| is_shown(&app, *arrow)).collect();
-    assert_eq!(shown, [false, false, false, true, false]);
+    assert_eq!(shown, [false, false, false, true, false, false]);
 
     let drawn = app.world().resource::<UpgradeArrowImage>().0.clone();
     assert_eq!(
@@ -1445,7 +1446,7 @@ fn item_slot_picked_shows_its_highlight() {
         .map(|slot| child_of::<ItemSlotPick>(&app, *slot))
         .collect();
     let shown: Vec<bool> = picks.iter().map(|pick| is_shown(&app, *pick)).collect();
-    assert_eq!(shown, [false, false, true, false, false]);
+    assert_eq!(shown, [false, false, true, false, false, false]);
     assert_eq!(
         app.world()
             .get::<BorderColor>(picks[2])

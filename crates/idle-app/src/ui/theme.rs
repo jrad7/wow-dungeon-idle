@@ -155,6 +155,15 @@ pub const ITEM_SLOT_HOVER: Color = rgba8(0xFF, 0xFF, 0xFF, 0x30);
 /// The flat edge round the picked item slot, and its width.
 pub const ITEM_SLOT_PICKED: Color = rgb8(0xFF, 0xD1, 0x00);
 pub const ITEM_SLOT_PICKED_EDGE: f32 = 2.0;
+/// The edge in the item's quality colour round an item slot (issue #27 D6 (a)), as a share of the
+/// slot's side: about 2 px at [`ITEM_SLOT`], never under 1 px.
+pub const ITEM_SLOT_QUALITY_EDGE: f32 = 2.0 / ITEM_SLOT;
+
+/// Whether an item of `quality` wears the quality edge on its slot (issue #27 D6 (a)): Uncommon, Rare
+/// and Epic do; Poor and Common keep the plain frame, as the client's later item borders do.
+pub fn quality_edged(quality: Quality) -> bool {
+    matches!(quality, Quality::Uncommon | Quality::Rare | Quality::Epic)
+}
 /// The upgrade arrow over an item slot's top-right corner, as a share of the slot's side.
 pub const UPGRADE_ARROW_SHARE: f32 = 0.5;
 /// The upgrade arrow, drawn by the app at startup (owner's D4 (a): 1.12.1 has no upgrade arrow and

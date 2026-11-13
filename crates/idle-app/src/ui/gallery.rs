@@ -283,16 +283,24 @@ fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWr
                                 theme::ICON_SMALL + 2.0 * theme::SPACE_S,
                             ));
                             // Issue #26: item slots: an empty paper-doll slot, a worn one, the
-                            // same picked, a bank icon with the upgrade arrow, and an empty bank cell.
+                            // same picked, a bank icon with the upgrade arrow, and an empty bank
+                            // cell; issue #27: edged Common (none), Uncommon, Rare and Epic.
                             let sword =
                                 || Some(PortraitSource::Icon(IconRef("INV_Sword_04".to_owned())));
                             let side = theme::ITEM_SLOT;
-                            row.spawn(item_slot(None, Some(Part::DollSlotHead), side, false));
-                            row.spawn(item_slot(sword(), None, side, false));
-                            row.spawn(item_slot(sword(), None, side, false))
-                                .insert(UiButton::picked());
-                            row.spawn(item_slot(sword(), None, side, true));
-                            row.spawn(item_slot(None, None, side, false));
+                            row.spawn(item_slot(None, Some(Part::DollSlotHead), None, side, false));
+                            row.spawn(item_slot(sword(), None, Some(Quality::Common), side, false));
+                            row.spawn(item_slot(
+                                sword(),
+                                None,
+                                Some(Quality::Uncommon),
+                                side,
+                                false,
+                            ))
+                            .insert(UiButton::picked());
+                            row.spawn(item_slot(sword(), None, Some(Quality::Rare), side, true));
+                            row.spawn(item_slot(sword(), None, Some(Quality::Epic), side, false));
+                            row.spawn(item_slot(None, None, None, side, false));
                         });
                         // Issue #21: the client's divider between the row and the list.
                         body.spawn(divider());

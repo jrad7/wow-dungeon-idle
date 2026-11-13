@@ -17,10 +17,11 @@ use idle_app::ui::{
     BarFill, BigButton, BigGlow, BigHighlight, BottomTab, CancelBox, CancelLabel, CancelMark,
     CheckBox, CheckMark, Coin, CoinIcon, Disabled, Divider, Dressed, EditButton, EditGlyph,
     FlatGlow, FlatLook, FlatMark, GoldEdge, ItemSlot, ItemSlotEmpty, ItemSlotPick, ItemSlotPicture,
-    ListRow, Panel, Part, RollButton, RollFace, RollHighlight, RollPicture, RowHighlight, Skin,
-    SlotFrame, SlotPicture, SlotRim, TabButton, Tabs, Tooltip, TooltipPanel, UiButton, UiFonts,
-    UiSkin, UiWindow, WindowTitle, bottom_tabs, coins, gold_edge, theme,
+    ItemSlotQuality, ListRow, Panel, Part, RollButton, RollFace, RollHighlight, RollPicture,
+    RowHighlight, Skin, SlotFrame, SlotPicture, SlotRim, TabButton, Tabs, Tooltip, TooltipPanel,
+    UiButton, UiFonts, UiSkin, UiWindow, WindowTitle, bottom_tabs, coins, gold_edge, theme,
 };
+use idle_content::progression::Quality;
 use idle_render_stub::{StubRenderer, headless_plugins};
 
 const SETTLE_FRAMES: u32 = 8;
@@ -1065,7 +1066,7 @@ fn on_the_client_the_issue_21_pieces_wear_their_art() {
 fn without_a_client_the_item_slots_are_flat() {
     let mut app = gallery(1280, 720);
     let slots = all_with::<ItemSlot>(&mut app);
-    assert_eq!(slots.len(), 5, "the gallery's item slots");
+    assert_eq!(slots.len(), 6, "the gallery's item slots");
     for slot in &slots {
         let rim = child_with::<SlotRim>(&app, *slot);
         assert!(app.world().get::<Dressed>(rim).is_none());
@@ -1176,4 +1177,65 @@ fn on_the_client_the_item_slots_wear_their_art() {
         app.world().get::<BorderColor>(pick).expect("an edge").top,
         theme::TRANSPARENT
     );
+}
+
+/// The gallery's item slots in the order they stand in their row, and each one's quality edge: its
+/// quality, its colour and its width, if it has one.
+fn quality_edges(app: &mut App) -> Vec<Option<(Quality, Color, Val)>> {
+    let slots = all_with::<ItemSlot>(app);
+    let row = app
+        .world()
+        .get::<ChildOf>(slots[0])
+        .expect("a row")
+        .parent();
+    let order: Vec<Entity> = app.world().get::<Children>(row).expect("children").to_vec();
+    let mut slots = slots;
+    slots.sort_by_key(|slot| order.iter().position(|child| child == slot));
+    slots
+        .iter()
+        .map(|slot| {
+            let children = app.world().get::<Children>(*slot).expect("children");
+            let rim = children
+                .iter()
+                .position(|child| app.world().get::<SlotRim>(child).is_some())
+                .expect("a rim");
+            children.iter().enumerate().find_map(|(at, child)| {
+                let quality = app.world().get::<ItemSlotQuality>(child)?;
+                assert!(at > rim, "the edge draws over the rim");
+                assert_eq!(app.world().get::<ZIndex>(child), Some(&ZIndex(1)));
+                let colour = app.world().get::<BorderColor>(child).expect("an edge").top;
+                let width = app.world().get::<Node>(child).expect("a node").border.top;
+                Some((quality.0, colour, width))
+            })
+        })
+        .collect()
+}
+
+// [PRES-125] [PRES-061] issue #27 D6 (a): an Uncommon, Rare or Epic item's slot is edged in its
+// quality's colour, over the rim, on the stub and on the client alike; a Common item's slot and an
+// empty slot are not.
+#[test]
+fn item_slots_are_edged_in_their_quality_colour() {
+    let edge = |q| {
+        Some((
+            q,
+            theme::quality_colour(q),
+            px((theme::ITEM_SLOT * theme::ITEM_SLOT_QUALITY_EDGE).round()),
+        ))
+    };
+    let want = vec![
+        None,
+        None,
+        edge(Quality::Uncommon),
+        edge(Quality::Rare),
+        edge(Quality::Epic),
+        None,
+    ];
+    assert_eq!(px(2.0), want[3].unwrap().2, "about 2 px at 37 px");
+    let mut app = gallery(1280, 720);
+    assert_eq!(quality_edges(&mut app), want, "flat");
+    let skin = skin(&mut app);
+    app.insert_resource(skin);
+    until_settled(&mut app);
+    assert_eq!(quality_edges(&mut app), want, "dressed");
 }

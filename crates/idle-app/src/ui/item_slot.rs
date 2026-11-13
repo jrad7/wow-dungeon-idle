@@ -6,6 +6,9 @@
 //!   slot's `UI-PaperDoll-Slot-*`, or the bank's `UI-EmptySlot-Disabled`.
 //! - Under the pointer, the client's `ButtonHilight-Square`; while picked ([`UiButton::selected`]), its
 //!   `CheckButtonHilight`. The client adds both, so they arrive as additive parts (`skin.rs`).
+//! - An item of Uncommon quality or better wears an [`ItemSlotQuality`] edge in its quality's colour
+//!   over the frame's rim (issue #27 D6 (a)), the same on every renderer; the item's tooltip says the
+//!   quality in words (`[PRES-061]`).
 //! - An [`UpgradeArrow`] in its top-right corner, shown while the screen says so: an up arrow with a
 //!   soft glow, drawn by the app at startup ([`arrow_pixels`]), so it is the same on every renderer.
 //!
@@ -21,6 +24,7 @@ use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::ui::FocusPolicy;
+use idle_content::progression::Quality;
 
 use super::button::{Disabled, UiButton};
 use super::pieces::{OwnFace, SlotRim};
@@ -40,6 +44,11 @@ pub struct ItemSlotPicture;
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ItemSlotEmpty;
 
+/// The edge in the item's quality colour over an [`ItemSlot`]'s rim (issue #27 D6 (a)): only an item
+/// [`theme::quality_edged`] says wears one has it.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ItemSlotQuality(pub Quality);
+
 /// The layer over an [`ItemSlot`] under the pointer.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ItemSlotHover;
@@ -58,12 +67,13 @@ pub struct UpgradeArrow(pub bool);
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
 pub struct ItemSlotSide(pub f32);
 
-/// The picture's side and the arrow's side in an item slot `side` square.
-fn inner_sizes(side: f32) -> (f32, f32) {
+/// The picture's side, the arrow's side and the quality edge's width in an item slot `side` square.
+fn inner_sizes(side: f32) -> (f32, f32, f32) {
     let inset = (side * theme::SLOT_FRAME_PAD).round();
     (
         side - 2.0 * inset,
         (side * theme::UPGRADE_ARROW_SHARE).round(),
+        (side * theme::ITEM_SLOT_QUALITY_EDGE).round().max(1.0),
     )
 }
 
@@ -72,16 +82,19 @@ fn inner_sizes(side: f32) -> (f32, f32) {
 pub struct UpgradeArrowImage(pub Handle<Image>);
 
 /// An item slot `side` square: `source`'s icon, or with none the `empty` picture (the bank's empty
-/// slot when that is `None` too), with the upgrade arrow if `upgrade`. Press it through
+/// slot when that is `None` too), edged in `quality`'s colour where [`theme::quality_edged`] says so,
+/// with the upgrade arrow if `upgrade`. Press it through
 /// [`super::UiEvent::Pressed`]; insert [`UiButton::picked`] to pick it; its [`UpgradeArrow`] child can
 /// be set again in place.
 pub fn item_slot(
     source: Option<PortraitSource>,
     empty: Option<Part>,
+    quality: Option<Quality>,
     side: f32,
     upgrade: bool,
 ) -> impl Bundle {
-    let (inner, arrow) = inner_sizes(side);
+    let (inner, arrow, edge) = inner_sizes(side);
+    let quality = quality.filter(|q| theme::quality_edged(*q));
     (
         Button,
         UiButton::default(),
@@ -125,6 +138,14 @@ pub fn item_slot(
                 BorderColor::all(theme::BORDER),
                 Skin::Art(Part::SlotFrame),
             ));
+            // Spawned after the rim at the rim's z, so it draws over it; under the hover and pick.
+            if let Some(quality) = quality {
+                parent.spawn((
+                    ItemSlotQuality(quality),
+                    cover(1, edge),
+                    BorderColor::all(theme::quality_colour(quality)),
+                ));
+            }
             parent.spawn((
                 ItemSlotHover,
                 cover(2, 0.0),
@@ -177,7 +198,8 @@ fn cover(z: i32, edge: f32) -> impl Bundle {
     )
 }
 
-/// An item slot whose [`ItemSlotSide`] changed takes that size, its picture and arrow with it.
+/// An item slot whose [`ItemSlotSide`] changed takes that size, its picture, arrow and quality edge
+/// with it.
 #[allow(
     clippy::type_complexity,
     reason = "a system's queries, read where they are written"
@@ -187,23 +209,36 @@ pub(crate) fn size_item_slots(
     mut nodes: Query<&mut Node>,
     pictures: Query<(), With<ItemSlotPicture>>,
     arrows: Query<(), With<UpgradeArrow>>,
+    edges: Query<(), With<ItemSlotQuality>>,
 ) {
     for (slot, side, children) in &slots {
-        let (inner, arrow) = inner_sizes(side.0);
-        let mut resize = |entity: Entity, to: f32| {
-            if let Ok(mut node) = nodes.get_mut(entity)
-                && (node.width != px(to) || node.height != px(to))
-            {
-                node.width = px(to);
-                node.height = px(to);
+        let (inner, arrow, edge) = inner_sizes(side.0);
+        let mut resize = |entity: Entity, to: f32, border: Option<f32>| {
+            let Ok(mut node) = nodes.get_mut(entity) else {
+                return;
+            };
+            match border {
+                Some(width) => {
+                    if node.border != UiRect::all(px(width)) {
+                        node.border = UiRect::all(px(width));
+                    }
+                }
+                None => {
+                    if node.width != px(to) || node.height != px(to) {
+                        node.width = px(to);
+                        node.height = px(to);
+                    }
+                }
             }
         };
-        resize(slot, side.0);
+        resize(slot, side.0, None);
         for child in children {
             if pictures.contains(*child) {
-                resize(*child, inner);
+                resize(*child, inner, None);
             } else if arrows.contains(*child) {
-                resize(*child, arrow);
+                resize(*child, arrow, None);
+            } else if edges.contains(*child) {
+                resize(*child, 0.0, Some(edge));
             }
         }
     }
