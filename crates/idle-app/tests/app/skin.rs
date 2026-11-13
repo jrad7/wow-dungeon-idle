@@ -492,6 +492,27 @@ fn the_log_out_icon_is_on_the_asset_list() {
     );
 }
 
+// [PRES-091] The empty party places' role icons (issue #23) are on the derived asset list.
+#[test]
+fn role_icons_are_on_the_list() {
+    use idle_content::common::Role;
+    let list = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tools/asset-manifest/files.txt"
+    ))
+    .expect("the asset list");
+    for role in [Role::Tank, Role::Healer, Role::Dps] {
+        let name = format!(
+            "interface/icons/{}.blp",
+            idle_app::hall::model::role_icon(role).to_lowercase()
+        );
+        assert!(
+            list.lines().any(|l| l == name),
+            "{name} is not in files.txt"
+        );
+    }
+}
+
 /// Each child of `parent` that has `C`.
 fn child_with<C: Component>(app: &App, parent: Entity) -> Entity {
     app.world()

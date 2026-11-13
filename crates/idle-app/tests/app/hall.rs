@@ -16,8 +16,8 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::hall::stage::{PartyModels, home_camera, view_camera};
 use idle_app::hall::{
-    CropToFill, DungeonText, DungeonTick, HallButton, HallPicks, PartyEdge, PartyStage, SlotPlate,
-    StarOpening, StarPlace, TalentDot,
+    CropToFill, DungeonText, DungeonTick, EmptyBacking, HallButton, HallPicks, PartyEdge,
+    PartyStage, SlotPlate, StarOpening, StarPlace, TalentDot,
 };
 use idle_app::hub::{GuildNameField, HubButton, HubTab};
 use idle_app::render::{ActiveRenderer, Rendered};
@@ -1073,7 +1073,7 @@ fn a_model_is_placed_by_its_own_height() {
 
 // [PRES-122] [PRES-061] spec 10 §3.7 (issue #23, owner point 1): a filled place's plate shows the
 // spec's icon before the name, not the spec's name; the spec's line is in the plate's tooltip. An
-// empty place's plate hides the icon.
+// empty place's plate shows its role's icon (D4 (ii)).
 #[test]
 fn party_plate_shows_the_spec_icon_not_its_name() {
     let mut app = hall(founded());
@@ -1120,10 +1120,17 @@ fn party_plate_shows_the_spec_icon_not_its_name() {
             "Click to take them out of the party".to_owned()
         ]
     );
+    // Issue #23 round 2 (I23.8): an empty place's plate shows its role's icon instead.
     let (_, empty) = plates.iter().find(|(_, p)| p.slot == 1).expect("place 1");
-    assert_eq!(
+    assert_ne!(
         world.get::<Visibility>(empty.icon),
         Some(&Visibility::Hidden)
+    );
+    assert_eq!(
+        world.get::<Portrait>(empty.icon).expect("the icon").source,
+        PortraitSource::Icon(idle_render::IconRef(
+            idle_app::hall::model::role_icon(idle_content::common::Role::Healer).to_owned()
+        ))
     );
 }
 
@@ -1570,4 +1577,80 @@ fn a_run_from_the_hall_aims_at_its_walk_first() {
             .any(|c| matches!(c, RenderCall::SetCamera { pose, .. } if *pose == wc_view)),
         "the hall's view is not set again after the aim"
     );
+}
+
+/// Place `slot`'s empty backing: whether it shows, and its role icon's source.
+fn empty_backing(app: &mut App, slot: usize) -> (bool, Option<PortraitSource>) {
+    let world = app.world_mut();
+    let mut backings = world.query::<(Entity, &EmptyBacking, &Visibility)>();
+    let (backing, _, seen) = backings
+        .iter(world)
+        .find(|(_, b, _)| b.0 == slot)
+        .expect("each place has its backing");
+    let seen = *seen != Visibility::Hidden;
+    let icon = world
+        .get::<Children>(backing)
+        .into_iter()
+        .flatten()
+        .find_map(|&child| world.get::<Portrait>(child))
+        .map(|p| p.source.clone());
+    (seen, icon)
+}
+
+/// Place `slot`'s plate icon's source and whether it shows.
+fn plate_icon(app: &mut App, slot: usize) -> (bool, PortraitSource) {
+    let world = app.world_mut();
+    let mut plates = world.query::<&SlotPlate>();
+    let parts = *plates
+        .iter(world)
+        .find(|p| p.slot == slot)
+        .expect("each place has its plate");
+    let seen = world
+        .get::<Visibility>(parts.icon)
+        .is_some_and(|v| *v != Visibility::Hidden);
+    let source = world
+        .get::<Portrait>(parts.icon)
+        .expect("the plate's icon")
+        .source
+        .clone();
+    (seen, source)
+}
+
+// [PRES-122] spec 10 §3.7 (issue #23, D4 (ii)): an empty place shows its role as an icon on a
+// translucent backing, and its plate the same icon, with the role's word in the hover; once a hero
+// fills the place the backing hides, as it would cover the model.
+#[test]
+fn empty_place_shows_its_role_icon_on_a_backing() {
+    use idle_app::hall::model::role_icon;
+    use idle_content::common::Role;
+    let mut app = hall(after_a_clear());
+    let tank = PortraitSource::Icon(idle_render::IconRef(role_icon(Role::Tank).to_owned()));
+    let healer = PortraitSource::Icon(idle_render::IconRef(role_icon(Role::Healer).to_owned()));
+    assert_eq!(empty_backing(&mut app, 0), (true, Some(tank.clone())));
+    assert_eq!(empty_backing(&mut app, 1), (true, Some(healer)));
+    assert_eq!(plate_icon(&mut app, 0), (true, tank));
+    assert!(
+        tips(&mut app)
+            .iter()
+            .any(|t| t == "Tank: found when the run starts"),
+        "the role's word is in the hover"
+    );
+    assert!(
+        !texts(&mut app).iter().any(|t| t == "Tank"),
+        "no role word on the place"
+    );
+    let created = snapshot(&app).roster[0].id;
+    let row = enabled(&mut app, &HallButton::Hero(created));
+    click(&mut app, row);
+    assert_eq!(place_of(&app, created), Some(0), "the created hero tanks");
+    assert!(
+        !empty_backing(&mut app, 0).0,
+        "a filled place hides its backing"
+    );
+    assert!(
+        empty_backing(&mut app, 1).0,
+        "the healer's place is still empty"
+    );
+    click(&mut app, row);
+    assert!(empty_backing(&mut app, 0).0, "empty again");
 }

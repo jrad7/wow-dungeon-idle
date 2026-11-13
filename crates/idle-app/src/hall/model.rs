@@ -176,6 +176,16 @@ pub const fn role_word(role: Role) -> &'static str {
     }
 }
 
+/// A role as an icon, as an empty place shows it (issue #23, D4 (ii)): the client's shield wall,
+/// flash heal and sword. Three fixed display pictures, like [`RANDOM_PORTRAIT`], not tuning.
+pub const fn role_icon(role: Role) -> &'static str {
+    match role {
+        Role::Tank => "Ability_Defend",
+        Role::Healer => "Spell_Holy_FlashHeal",
+        Role::Dps => "INV_Sword_04",
+    }
+}
+
 /// The roster row's hover line for a hero whose role is full (D9 (a)).
 pub fn blocked_line(role: Role) -> String {
     let word = role_word(role);
@@ -236,8 +246,8 @@ pub struct Plate {
     pub name: String,
     /// The name's colour, in words beside it on the roster (`[PRES-061]`); `None` for a random.
     pub rarity: Option<Rarity>,
-    /// The spec's icon, before the name on the plate (issue #23); `None` for a random, or where
-    /// content gives none.
+    /// The spec's icon, before the name on the plate (issue #23); the place's [`role_icon`] for a
+    /// random; `None` where content gives none.
     pub icon: Option<IconRef>,
     /// The spec's line for a hero, in the plate's tooltip (issue #23); the role's word for a random.
     pub line: String,
@@ -264,16 +274,21 @@ pub fn plate(db: &ContentDb, snapshot: &Snapshot, picks: &Picks, slot: usize) ->
             line: spec_line(db, hero),
             hover: "Click to take them out of the party".to_owned(),
         },
-        None => Plate {
-            hero: None,
-            portrait: Some(RANDOM_PORTRAIT.to_owned()),
-            crest: None,
-            name: "Random".to_owned(),
-            rarity: None,
-            icon: None,
-            line: PLACES.get(slot).map_or("", |r| role_word(*r)).to_owned(),
-            hover: "Found when the run starts".to_owned(),
-        },
+        None => {
+            let role = PLACES.get(slot).copied();
+            let word = role.map_or("", role_word);
+            Plate {
+                hero: None,
+                portrait: Some(RANDOM_PORTRAIT.to_owned()),
+                crest: None,
+                name: "Random".to_owned(),
+                rarity: None,
+                icon: role.map(|r| IconRef(role_icon(r).to_owned())),
+                line: word.to_owned(),
+                // The role's word is in the hover, as the place shows its icon (issue #23).
+                hover: format!("{word}: found when the run starts"),
+            }
+        }
     }
 }
 
@@ -631,9 +646,15 @@ mod tests {
         assert_eq!(random.portrait.as_deref(), Some(RANDOM_PORTRAIT));
         assert_eq!(random.name, "Random");
         assert_eq!(random.line, role_word(PLACES[empty]));
-        assert_eq!(random.hover, "Found when the run starts");
+        assert_eq!(
+            random.hover,
+            format!("{}: found when the run starts", role_word(PLACES[empty]))
+        );
         assert_eq!(random.rarity, None);
-        assert_eq!(random.icon, None);
+        assert_eq!(
+            random.icon,
+            Some(IconRef(role_icon(PLACES[empty]).to_owned()))
+        );
         assert_eq!(trait_lines(&db, hero).len(), hero.traits.len());
     }
 

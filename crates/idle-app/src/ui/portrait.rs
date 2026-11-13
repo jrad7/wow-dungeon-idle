@@ -37,6 +37,11 @@ pub struct Portrait {
     shown: bool,
 }
 
+/// The tint a portrait's picture is drawn with once it comes, instead of none: a faded icon, such as
+/// an empty party place's role (issue #23).
+#[derive(Component, Clone, Copy, Debug, PartialEq)]
+pub struct PortraitTint(pub Color);
+
 /// A picture `size` logical pixels square.
 pub fn portrait(source: PortraitSource, size: f32) -> impl Bundle {
     (
@@ -132,14 +137,15 @@ pub fn crop_to_pixels(crop: Rect, size: Vec2) -> Rect {
 
 /// Asks once, then shows it when it is ready.
 pub(crate) fn drive_portraits(
-    mut portraits: Query<(&mut Portrait, &mut ImageNode)>,
+    mut portraits: Query<(&mut Portrait, &mut ImageNode, Option<&PortraitTint>)>,
     mut renderer: ResMut<ActiveRenderer>,
     registry: PortImages,
     images: Res<Assets<Image>>,
     mut art: Option<ResMut<ArtImages>>,
     server: Res<AssetServer>,
 ) {
-    for (mut portrait, mut node) in &mut portraits {
+    for (mut portrait, mut node, tint) in &mut portraits {
+        let tint = tint.map_or(theme::IMAGE_UNTINTED, |t| t.0);
         if portrait.shown {
             continue;
         }
@@ -151,7 +157,7 @@ pub(crate) fn drive_portraits(
             {
                 node.rect = None;
                 node.image = image;
-                node.color = theme::IMAGE_UNTINTED;
+                node.color = tint;
                 portrait.shown = true;
             }
             continue;
@@ -177,7 +183,7 @@ pub(crate) fn drive_portraits(
         };
         node.rect = seen.crop.map(|crop| crop_to_pixels(crop, image.size_f32()));
         node.image = seen.image;
-        node.color = theme::IMAGE_UNTINTED;
+        node.color = tint;
         portrait.shown = true;
     }
 }

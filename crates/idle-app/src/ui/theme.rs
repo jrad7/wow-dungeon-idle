@@ -331,6 +331,13 @@ pub const PLATE_FILL: Color = rgb8(0x00, 0x00, 0x00);
 /// The spec's icon on a party plate, before the name (issue #23): small enough for the plate of the
 /// smallest star at UI scale 1.5.
 pub const PLATE_ICON: f32 = 18.0;
+/// An empty party place's backing in its frame's open middle (issue #23, D4 (ii)): black, translucent
+/// so the view still shows through, faintly. A first guess for the owner.
+pub const EMPTY_PLACE_FILL: Color = rgba8(0x00, 0x00, 0x00, 0x99);
+/// The tint an empty place's role icon is drawn with: faded, at about 0.7.
+pub const EMPTY_ROLE_TINT: Color = Color::srgba(1.0, 1.0, 1.0, 0.7);
+/// The role icon's width, as a share of the empty place's opening.
+pub const EMPTY_ROLE_SHARE: f32 = 0.4;
 /// The glue big button: the client's 156 by 33 stone face (issue #20), a little larger.
 pub const BIG_BUTTON_WIDTH: f32 = 170.0;
 pub const BIG_BUTTON_HEIGHT: f32 = 36.0;

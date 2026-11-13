@@ -169,6 +169,10 @@ const FRAME_FILES: &[&str] = &[
     "Interface\\Buttons\\UI-GuildButton-PublicNote-Disabled.blp",
     // The hub's Log out, a Hearthstone-like rune in the window's corner (issue #23).
     "Interface\\Icons\\INV_Misc_Rune_01.blp",
+    // An empty party place's role (issue #23): `hall::model::role_icon`.
+    "Interface\\Icons\\Ability_Defend.blp",
+    "Interface\\Icons\\Spell_Holy_FlashHeal.blp",
+    "Interface\\Icons\\INV_Sword_04.blp",
 ];
 
 /// `CreatureDisplayInfoExtra`'s worn columns that stand models (`benilla-units` `gear.rs`).

@@ -33,15 +33,15 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    Disabled, GoldEdge, ModalSpec, Portrait, PortraitSource, SeeThrough, TipLine, TipTone, Tooltip,
-    UiButton, UiEvent, UiFonts, big_button, button, cancel_box, cancel_box_sized, check_box,
-    divider, empty_portrait, gold_edge, icon_button, modal, round_rim, rounded_row_frame,
-    scroll_body, selectable_row_frame, slot_frame, theme, window,
+    Disabled, GoldEdge, ModalSpec, Portrait, PortraitSource, PortraitTint, SeeThrough, TipLine,
+    TipTone, Tooltip, UiButton, UiEvent, UiFonts, big_button, button, cancel_box, cancel_box_sized,
+    check_box, divider, empty_portrait, gold_edge, icon_button, modal, portrait, round_rim,
+    rounded_row_frame, scroll_body, selectable_row_frame, slot_frame, theme, window,
 };
 use model::{
-    Difficulty, PARTY_SLOTS, Picks, Tone, blocked_line, clear_line, difficulty, dungeon_art,
-    level_range, lock_line, modifier_tip, party_level, plate, race_portrait, spec_icon,
-    start_problem, trait_lines,
+    Difficulty, PARTY_SLOTS, PLACES, Picks, Tone, blocked_line, clear_line, difficulty,
+    dungeon_art, level_range, lock_line, modifier_tip, party_level, plate, race_portrait,
+    role_icon, spec_icon, start_problem, trait_lines,
 };
 
 /// What a button in the hall does.
@@ -87,9 +87,15 @@ pub struct SlotPlate {
     pub name: Entity,
     /// The spec's icon before the name (issue #23), hidden for a random.
     pub icon: Entity,
-    /// The role's word over the frame's open middle, shown while the place is empty.
-    pub empty: Entity,
+    /// The place's [`EmptyBacking`], shown while the place is empty.
+    pub backing: Entity,
 }
+
+/// An empty party place's translucent backing in the frame's open middle, its role's icon on it
+/// (issue #23, D4 (ii)), so the rim does not frame nothing. Hidden while a hero stands there: the
+/// models draw under the UI, so it would cover them.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EmptyBacking(pub usize);
 
 /// A text of the Dungeons window that follows the picks (`[PRES-121]`).
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
@@ -404,6 +410,10 @@ fn sync_picks(
     mut ticks: Query<(&DungeonTick, &mut UiButton), Without<HallButton>>,
     mut edges: Query<(&PartyEdge, &mut GoldEdge)>,
     banners: Query<Entity, With<DungeonBanner>>,
+    mut backings: Query<
+        &mut Visibility,
+        (With<EmptyBacking>, Without<Portrait>, Without<StartProblem>),
+    >,
 ) {
     if state.synced && !picks.is_changed() {
         return;
@@ -452,15 +462,12 @@ fn sync_picks(
             continue;
         };
         let shown = plate(db, snapshot, picks, parts.slot);
-        if let Ok((mut text, _, _, _)) = texts.get_mut(parts.empty) {
-            let word = if shown.hero.is_none() {
-                shown.line.as_str()
+        if let Ok(mut visible) = backings.get_mut(parts.backing) {
+            visible.set_if_neq(if shown.hero.is_none() {
+                Visibility::Inherited
             } else {
-                ""
-            };
-            if text.0 != word {
-                text.0 = word.to_owned();
-            }
+                Visibility::Hidden
+            });
         }
         let colour = shown.rarity.map_or(theme::TEXT_DIM, theme::rarity_colour);
         if let Ok((mut text, mut tint, _, _)) = texts.get_mut(parts.name) {
@@ -778,7 +785,8 @@ fn roster_row(
 }
 
 /// A party place's container (issue #21, round 2): a rounded rim with an open middle (issue #23,
-/// D1 (a)), where the place's model stands and an empty place shows its role's word, over a rounded
+/// D1 (a)), where the place's model stands and an empty place shows its role's icon on a translucent
+/// [`EmptyBacking`], over a rounded
 /// name plate: the spec's icon and the name in its rarity's colour, on solid black (issue #21 round
 /// 3); the spec's line is in its tooltip (issue #23). `stage::place_star` sizes and places it on the
 /// star; [`sync_picks`] fills it.
@@ -826,16 +834,37 @@ fn star_place(
             Pickable::IGNORE,
         ))
         .id();
-    commands.spawn((ChildOf(opening), round_rim()));
-    let empty = commands
+    // Under the rim: the empty place's backing, its role's icon faded on it (issue #23).
+    let backing = commands
         .spawn((
             ChildOf(opening),
-            small(fonts, String::new(), theme::TEXT_DIM),
-            TextLayout::new_with_no_wrap(),
-            theme::text_shadow(),
+            EmptyBacking(slot),
+            Node {
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                border_radius: BorderRadius::all(px(theme::ROUND_RADIUS)),
+                ..fill()
+            },
+            BackgroundColor(theme::EMPTY_PLACE_FILL),
             Pickable::IGNORE,
         ))
         .id();
+    let role = PLACES.get(slot).map_or("", |r| role_icon(*r));
+    // The icon takes a share of the opening's width, not fixed pixels: the star sizes the places.
+    commands
+        .spawn((
+            ChildOf(backing),
+            portrait(PortraitSource::Icon(IconRef(role.to_owned())), 0.0),
+            PortraitTint(theme::EMPTY_ROLE_TINT),
+            Pickable::IGNORE,
+        ))
+        .insert(Node {
+            width: percent(theme::EMPTY_ROLE_SHARE * 100.0),
+            aspect_ratio: Some(1.0),
+            flex_shrink: 0.0,
+            ..default()
+        });
+    commands.spawn((ChildOf(opening), round_rim()));
 
     let meaning = HallButton::Slot(slot);
     let at = commands
@@ -909,7 +938,7 @@ fn star_place(
         slot,
         name,
         icon,
-        empty,
+        backing,
     });
 }
 

@@ -69,7 +69,8 @@ pub use pieces::{
     rounded_row_frame, see_through_hole, selectable_row, selectable_row_frame, slot_frame, window,
 };
 pub use portrait::{
-    PortImages, Portrait, PortraitSource, SeenImage, crop_to_pixels, empty_portrait, portrait,
+    PortImages, Portrait, PortraitSource, PortraitTint, SeenImage, crop_to_pixels, empty_portrait,
+    portrait,
 };
 pub use roll_button::{RollButton, RollHighlight, RollPicture, roll_button};
 pub use skin::{Coin, Composed, Dressed, Part, Pixels, RollFace, Skin, UiSkin, compose_backdrop};
