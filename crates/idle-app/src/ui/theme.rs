@@ -376,6 +376,8 @@ pub const BANK_ITEM_SHARE: f32 = 26.0;
 /// The Guild bank tab's filter icons (issue #29 D4 (a)) and the picked item's icon in the Item window.
 pub const BANK_FILTER: f32 = 28.0;
 pub const BANK_PICKED_ITEM: f32 = 56.0;
+/// A hero's portrait under *Equip on* in the Guild bank's Item window (issue #29 D3 (a)).
+pub const BANK_EQUIP_PORTRAIT: f32 = 36.0;
 /// The stats column beside the paper doll, as a share of the hero window's width (percent).
 pub const SHEET_STATS_SHARE: f32 = 42.0;
 /// The Dungeons window's banner (`[PRES-121]`): the picked dungeon's loading screen, cropped to a wide

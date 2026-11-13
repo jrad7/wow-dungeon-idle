@@ -295,6 +295,17 @@ pub fn wearable_by(item: &ItemView, hero: HeroId) -> bool {
     !item.quarantined && item.contributions.iter().any(|c| c.hero == hero)
 }
 
+/// Who the Item window offers to equip `item` on (issue #29 D3 (a)): every roster hero the sim says can
+/// wear it (`contributions`), in roster order, with the sim's upgrade gain for them, if any. A
+/// quarantined item goes on no one.
+pub fn equippers(item: &ItemView, roster: &[HeroView]) -> Vec<(HeroId, Option<i64>)> {
+    roster
+        .iter()
+        .filter(|hero| wearable_by(item, hero.id))
+        .map(|hero| (hero.id, best_gain(item, Some(hero.id))))
+        .collect()
+}
+
 /// The qualities the bank's *Sell all* row offers, in `Quality` order.
 pub const SALE_QUALITIES: [Quality; 5] = [
     Quality::Poor,
@@ -704,6 +715,38 @@ mod tests {
         assert_eq!(crowded(&db, &inventory), None);
         inventory.items.push(item(u64::from(warn)));
         assert!(crowded(&db, &inventory).is_some());
+    }
+
+    // [PRES-126] issue #29 D3 (a): Equip on lists the sim's contributions, in roster order, with the
+    // sim's gain; nothing for a quarantined item.
+    #[test]
+    fn equippers_follow_the_sims_contributions() {
+        use idle_sim::snapshot::ContributionView;
+        let db = db();
+        let roster = idle_app_roster(&db);
+        let (a, b) = (roster[0].id, roster[1].id);
+        let mut it = item(1);
+        assert!(
+            equippers(&it, &roster).is_empty(),
+            "no contribution, no one"
+        );
+        // Listed b first by the sim: the window still shows the roster's order.
+        it.contributions = vec![
+            ContributionView {
+                hero: b,
+                adds: Default::default(),
+            },
+            ContributionView {
+                hero: a,
+                adds: Default::default(),
+            },
+        ];
+        it.upgrades = vec![UpgradeView { hero: b, delta: 9 }];
+        assert_eq!(equippers(&it, &roster), vec![(a, None), (b, Some(9))]);
+        it.contributions.retain(|c| c.hero == b);
+        assert_eq!(equippers(&it, &roster), vec![(b, Some(9))]);
+        it.quarantined = true;
+        assert!(equippers(&it, &roster).is_empty(), "quarantined");
     }
 
     /// Two heroes with names, from a real game's created hero.

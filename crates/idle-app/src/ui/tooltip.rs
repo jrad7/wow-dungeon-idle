@@ -101,6 +101,13 @@ pub struct TooltipColumn {
     pub anchor: Entity,
 }
 
+/// A tooltip line as plain text, in its tone's colour and size: a screen that shows an item's lines
+/// inline, outside a tooltip (the Guild bank's Item window, issue #29).
+pub fn tip_text(fonts: &UiFonts, line: &TipLine) -> impl Bundle {
+    let (colour, size) = tone_look(line.tone);
+    theme::text(fonts, line.text.clone(), size, colour)
+}
+
 fn tone_look(tone: TipTone) -> (Color, f32) {
     match tone {
         TipTone::Title(colour) => (colour, theme::FONT_HEADING),

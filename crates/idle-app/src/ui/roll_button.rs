@@ -35,6 +35,12 @@ pub struct RollHighlight;
 /// spawn (the bundle already holds a `UiButton`), and add
 /// [`Disabled`] to one that cannot be chosen.
 pub fn roll_button(fonts: &UiFonts, face: RollFace) -> impl Bundle {
+    roll_button_captioned(fonts, face, face.caption())
+}
+
+/// A roll button's picture with another word under it: the Guild bank's Sell (the gold coin) and
+/// Destroy (the red cross), issue #29 D3 (a).
+pub fn roll_button_captioned(fonts: &UiFonts, face: RollFace, caption: &str) -> impl Bundle {
     let size = theme::LOOT_ROLL_BUTTON;
     let edge = theme::LOOT_ROLL_EDGE;
     (
@@ -81,7 +87,7 @@ pub fn roll_button(fonts: &UiFonts, face: RollFace) -> impl Bundle {
                     Visibility::Hidden,
                 )],
             ),
-            theme::text(fonts, face.caption(), theme::FONT_SMALL, theme::TEXT),
+            theme::text(fonts, caption.to_owned(), theme::FONT_SMALL, theme::TEXT),
         ],
     )
 }

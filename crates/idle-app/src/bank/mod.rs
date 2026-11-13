@@ -6,7 +6,8 @@
 //! `bank_warn_count`, the grid of item icons in bank sockets (as many columns as fit at the client's
 //! size, never fewer than seven, the last row and at least four rows filled with empty sockets), and
 //! the money in coins with the item count at the foot. A press on a cell picks the item (a second
-//! unpicks it); "Item" then shows it, Equip on each hero the sim says can wear it, Sell and Destroy.
+//! unpicks it); "Item" then shows it with its tooltip's lines, *Equip on* as the portrait of each hero
+//! the sim says can wear it, and Sell and Destroy as the loot window's gold coin and red cross.
 //! Selling and destroying ask first, and so does *Sell all* by quality at the Item window's foot,
 //! which sends one `SellItem` per item, upgrades included unless *Keep upgrades* holds them back.
 //!
@@ -21,10 +22,11 @@ use bevy::prelude::*;
 use idle_content::ContentDb;
 use idle_content::progression::Quality;
 use idle_sim::Command;
-use idle_sim::snapshot::Snapshot;
+use idle_sim::snapshot::{ItemView, Snapshot};
 use idle_sim::state::{HeroId, ItemInstanceId};
 
 use crate::hall::hero_row;
+use crate::hall::model::race_portrait;
 use crate::hub::{HubBody, HubTab};
 use crate::player::describe::{money, money_coins};
 use crate::screens::Intent;
@@ -34,14 +36,14 @@ use crate::sheet::{bank_cell, column};
 use crate::states::AppState;
 use crate::tooltips::{item_icon, item_tooltip};
 use crate::ui::{
-    Disabled, GoldEdge, IconLabel, ItemSlotSide, ModalSpec, Part, PortraitSource, TipIcon, TipLine,
-    TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame, bank_slot, button, coins, gold_edge,
-    item_slot, modal, scroll_body, selectable_row_frame, theme, wrap_row,
+    Disabled, GoldEdge, IconLabel, ItemSlotSide, ModalSpec, Part, PortraitSource, RollFace,
+    TipIcon, TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame, bank_slot, button,
+    coins, gold_edge, item_slot, modal, roll_button_captioned, scroll_body, selectable_row_frame,
+    theme, tip_text, wrap_row,
 };
 use model::{
     Filters, SALE_QUALITIES, SlotGroup, bank_columns, best_gain, bulk_kept, bulk_sale,
-    bulk_upgrades, bulk_value, classes, crowded, item_line, item_name, shown, slot_groups,
-    upgrade_line, wearable_by,
+    bulk_upgrades, bulk_value, classes, crowded, equippers, item_name, shown, slot_groups,
 };
 
 /// What a button in the bank does. A press on the picked filter, hero or item clears it.
@@ -527,7 +529,9 @@ fn spawn_bank(
     bank_window(
         commands, root, fonts, db, snapshot, filters, grid, &names, &mut built,
     );
-    item_window(commands, root, fonts, snapshot, filters, &names, &mut built);
+    item_window(
+        commands, root, fonts, db, snapshot, filters, &names, &mut built,
+    );
     built
 }
 
@@ -728,11 +732,155 @@ fn bank_window(
     ));
 }
 
+/// The picked item (issue #29 D3 (a)): its icon in its quality's edge beside its name, the rest of its
+/// tooltip's lines under them; then *Equip on*, a portrait for each hero the sim says can wear it
+/// (`contributions`), arrowed where it is an upgrade for them; then Sell and Destroy as the loot
+/// window's gold coin and red cross. Each asks first.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "what the block is built from, and where"
+)]
+fn picked_item(
+    commands: &mut Commands,
+    top: Entity,
+    fonts: &UiFonts,
+    db: &ContentDb,
+    snapshot: &Snapshot,
+    item: &ItemView,
+    names: &Roster,
+    built: &mut Built,
+) {
+    let tip = item_tooltip(item, names);
+    let head = commands
+        .spawn((
+            ChildOf(top),
+            Node {
+                flex_shrink: 0.0,
+                align_items: AlignItems::Center,
+                column_gap: px(theme::SPACE_M),
+                ..default()
+            },
+        ))
+        .id();
+    let icon = commands
+        .spawn((
+            ChildOf(head),
+            item_slot(
+                item_icon(item).map(PortraitSource::Icon),
+                None,
+                item.quality,
+                theme::BANK_PICKED_ITEM,
+                false,
+            ),
+            Tooltip(tip.clone()),
+        ))
+        .remove::<TabIndex>()
+        .id();
+    if let Some(picture) = item_icon(item) {
+        commands.entity(icon).insert(TipIcon(picture));
+    }
+    let mut lines = tip.iter();
+    if let Some(title) = lines.next() {
+        commands.spawn((ChildOf(head), tip_text(fonts, title)));
+    }
+    for line in lines {
+        commands.spawn((ChildOf(top), tip_text(fonts, line)));
+    }
+
+    // Equip on: the race portrait of each hero who can wear it, the crest where content has none.
+    commands.spawn((ChildOf(top), small(fonts, "Equip on", theme::TEXT_DIM)));
+    let wearers = equippers(item, &snapshot.roster);
+    if wearers.is_empty() {
+        commands.spawn((
+            ChildOf(top),
+            small(fonts, "No hero can wear it", theme::TEXT_DIM),
+        ));
+    }
+    let portraits = commands.spawn((ChildOf(top), wrap_row())).id();
+    for (id, gain) in wearers {
+        let Some(hero) = snapshot.roster.iter().find(|h| h.id == id) else {
+            continue;
+        };
+        let crest = PortraitSource::Class {
+            class: hero.class.clone(),
+            race: hero.race.clone(),
+        };
+        let face = race_portrait(db, hero).map_or(crest, PortraitSource::Art);
+        let words = match gain {
+            Some(delta) => format!("Equip on {} (+{delta})", hero.name),
+            None => format!("Equip on {}", hero.name),
+        };
+        let meaning = BankButton::EquipOn {
+            hero: hero.id,
+            item: item.id,
+        };
+        let mut tip = vec![TipLine::new(
+            words.clone(),
+            TipTone::Title(theme::rarity_colour(hero.rarity)),
+        )];
+        if gain.is_some() {
+            tip.push(TipLine::new("An upgrade for them", TipTone::Good));
+        }
+        let at = commands
+            .spawn((
+                ChildOf(portraits),
+                item_slot(
+                    Some(face),
+                    None,
+                    None,
+                    theme::BANK_EQUIP_PORTRAIT,
+                    gain.is_some_and(|d| d > 0),
+                ),
+                meaning.clone(),
+                Tooltip(tip),
+            ))
+            .id();
+        commands.spawn((ChildOf(at), icon_label(fonts, words)));
+        built.push((meaning, at));
+    }
+
+    // Sell and Destroy: the loot window's gold coin and red cross, captioned.
+    let rolls = commands.spawn((ChildOf(top), wrap_row())).id();
+    let price = u64::from(item.sell_price_copper) * u64::from(item.count);
+    let sells = if item.quarantined || price == 0 {
+        "Sell: nothing is paid for it".to_owned()
+    } else {
+        format!("Sell for {}", money(price))
+    };
+    for (face, caption, meaning, words) in [
+        (RollFace::Greed, "Sell", BankButton::Sell(item.id), sells),
+        (
+            RollFace::Pass,
+            "Destroy",
+            BankButton::Destroy(item.id),
+            "Destroy: nothing is paid".to_owned(),
+        ),
+    ] {
+        let at = commands
+            .spawn((
+                ChildOf(rolls),
+                roll_button_captioned(fonts, face, caption),
+                meaning.clone(),
+                Tooltip(vec![
+                    TipLine::new(words, TipTone::Body),
+                    TipLine::new("Asks first", TipTone::Dim),
+                ]),
+            ))
+            .id();
+        built.push((meaning, at));
+    }
+}
+
 /// "Item" (issue #29 D2 (a)): the picked item and what can be done with it, *Sell all* at the foot.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "what the window is built from, and where"
+)]
 fn item_window(
     commands: &mut Commands,
     root: Entity,
     fonts: &UiFonts,
+    db: &ContentDb,
     snapshot: &Snapshot,
     filters: &Filters,
     names: &Roster,
@@ -751,74 +899,7 @@ fn item_window(
                 small(fonts, "Pick an item in the bank", theme::TEXT_DIM),
             ));
         }
-        Some(item) => {
-            let icon = commands
-                .spawn((
-                    ChildOf(top),
-                    item_slot(
-                        item_icon(item).map(PortraitSource::Icon),
-                        None,
-                        item.quality,
-                        theme::BANK_PICKED_ITEM,
-                        false,
-                    ),
-                    Tooltip(item_tooltip(item, names)),
-                ))
-                .remove::<TabIndex>()
-                .id();
-            if let Some(picture) = item_icon(item) {
-                commands.entity(icon).insert(TipIcon(picture));
-            }
-            let colour = if item.quarantined {
-                theme::quality_colour(Quality::Poor)
-            } else {
-                theme::quality_colour(item.quality.unwrap_or(Quality::Common))
-            };
-            commands.spawn((ChildOf(top), body_text(fonts, item_name(item), colour)));
-            commands.spawn((ChildOf(top), small(fonts, item_line(item), theme::TEXT_DIM)));
-            if let Some(mark) = upgrade_line(item, &snapshot.roster, filters.hero) {
-                commands.spawn((ChildOf(top), small(fonts, mark, theme::UPSIDE)));
-            }
-            let actions = commands.spawn((ChildOf(top), wrap_row())).id();
-            for hero in &snapshot.roster {
-                if !wearable_by(item, hero.id) {
-                    continue;
-                }
-                bank_button(
-                    commands,
-                    actions,
-                    fonts,
-                    format!("Equip on {}", hero.name),
-                    BankButton::EquipOn {
-                        hero: hero.id,
-                        item: item.id,
-                    },
-                    false,
-                    true,
-                    built,
-                );
-            }
-            bank_button(
-                commands,
-                actions,
-                fonts,
-                "Sell",
-                BankButton::Sell(item.id),
-                false,
-                true,
-                built,
-            );
-            bank_button(
-                commands,
-                actions,
-                fonts,
-                "Destroy",
-                BankButton::Destroy(item.id),
-                false,
-                true,
-                built,
-            );
-        }
+        Some(item) => picked_item(commands, top, fonts, db, snapshot, item, names, built),
     }
 
     // *Sell all*, by quality, at the window's foot (icons in I29.4).

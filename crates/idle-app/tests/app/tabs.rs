@@ -22,7 +22,7 @@ use idle_app::choice_ui::ChoiceAnswer;
 use idle_app::hall::HallButton;
 use idle_app::hub::{HubTab, HubTabs};
 use idle_app::screens::{CommandFailures, Intent};
-use idle_app::ui::{Disabled, ModalAnswer, UiButton};
+use idle_app::ui::{Disabled, ModalAnswer, RollButton, RollFace, Tooltip, UiButton};
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
 use idle_content::progression::Quality;
@@ -427,6 +427,95 @@ fn bank_filters_equip_sell_and_destroy() {
     assert!(!after.inventory.items.iter().any(|i| i.id == item.id));
     assert_eq!(after.guild.expect("a guild").gold_copper, gold);
     assert!(refused(&app).is_empty(), "{:?}", refused(&app));
+}
+
+// [PRES-126] [PRES-060] [PRES-063] spec 10 §3.7, issue #29 D3 (a): the Item window offers Equip on as a
+// portrait per hero the sim says can wear the picked item (`contributions`), named for scripts and on
+// hover; a press equips it, no refusal. Sell and Destroy are the loot window's coin and cross, captioned.
+#[test]
+fn bank_item_window_equips_by_portrait() {
+    let mut game = after_a_clear();
+    let worn = game.snapshot().roster[0].equipment[0].clone();
+    game.apply(Command::Unequip {
+        hero: HeroId(1),
+        slot: worn.slot,
+    })
+    .expect("unequip");
+    let mut app = hub(game);
+    open_tab(&mut app, HubTab::Bank);
+    let item = snapshot(&app)
+        .inventory
+        .items
+        .iter()
+        .find(|i| i.id == worn.item.id)
+        .expect("in the bank")
+        .clone();
+    pick_item(&mut app, item.id);
+
+    let offered: Vec<HeroId> = bank_buttons(&mut app, |b| matches!(b, BankButton::EquipOn { .. }))
+        .into_iter()
+        .map(|(_, b, _)| match b {
+            BankButton::EquipOn { hero, item: on } => {
+                assert_eq!(on, item.id);
+                hero
+            }
+            _ => unreachable!(),
+        })
+        .collect();
+    let mut wearers: Vec<HeroId> = snapshot(&app)
+        .roster
+        .iter()
+        .map(|h| h.id)
+        .filter(|id| item.contributions.iter().any(|c| c.hero == *id))
+        .collect();
+    wearers.dedup();
+    assert!(!wearers.is_empty(), "the hero who wore it can wear it");
+    assert_eq!(
+        offered, wearers,
+        "one portrait per contribution, roster order"
+    );
+
+    // Sell and Destroy: the coin and the cross, captioned.
+    let roll = |app: &mut App, wanted: BankButton| {
+        let found = bank_buttons(app, |b| *b == wanted);
+        assert_eq!(found.len(), 1);
+        let at = found[0].0;
+        (
+            app.world().get::<RollButton>(at).map(|r| r.0),
+            label(app, at),
+        )
+    };
+    assert_eq!(
+        roll(&mut app, BankButton::Sell(item.id)),
+        (Some(RollFace::Greed), "Sell".to_owned())
+    );
+    assert_eq!(
+        roll(&mut app, BankButton::Destroy(item.id)),
+        (Some(RollFace::Pass), "Destroy".to_owned())
+    );
+
+    // The portrait's hidden name, and a press equips.
+    let name = snapshot(&app).roster[0].name.clone();
+    let equip = bank_buttons(&mut app, |b| {
+        *b == BankButton::EquipOn {
+            hero: HeroId(1),
+            item: item.id,
+        }
+    });
+    assert!(label(&mut app, equip[0].0).starts_with(&format!("Equip on {name}")));
+    assert!(
+        app.world()
+            .get::<Tooltip>(equip[0].0)
+            .is_some_and(|t| t.text()[0].starts_with("Equip on"))
+    );
+    click(&mut app, equip[0].0);
+    assert!(refused(&app).is_empty(), "{:?}", refused(&app));
+    assert!(
+        snapshot(&app).roster[0]
+            .equipment
+            .iter()
+            .any(|e| e.item.id == item.id)
+    );
 }
 
 // [PRES-126] spec 10 §3.7, issue #29 D2 (a): a press on a cell picks the item and the Item window shows
