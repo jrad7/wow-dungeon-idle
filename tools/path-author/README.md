@@ -147,6 +147,14 @@ floor for one that has none). A boss segment's last waypoint is the boss's spot.
 whose segments do not match `dungeon.json` (one span a segment, each starting where the last ended),
 naming the segment.
 
+An arena with no floor of its own (one `R` placed or moved) must have §3.6's rows on open floor: a
+strip 12 yards long along its facing (6 behind the spot, 6 ahead) and at least 3 wide (1.5 either
+side) of dry floor within a step of the spot's height, each place reached from the spot in a
+straight line, no wall or prop between. The bake checks every such arena and names all that fail
+in one error. The recorder asks the same test (`path_author::fit::ArenaFit`, over the grid the bake
+builds) when `R` places an arena, and refuses a spot that fails; while `V` previews, its HUD says
+whether the spot underfoot passes.
+
 ## Framing a hall view (`--hall-view`, issue #21 round 2)
 
 The Guild Hall shows the picked dungeon's portal from outside, through the camera in its

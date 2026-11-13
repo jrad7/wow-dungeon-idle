@@ -331,7 +331,7 @@ record *args:
 record-win *args:
     PATH="$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH" cargo xwin build --target x86_64-pc-windows-msvc --profile wenilla -p idle-render-wenilla --example record
     mkdir -p target/recorded
-    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" RECORD_DIR="$(realpath target/recorded)" WSLENV="IDLE_DATA/p:RECORD_DIR/p:${WSLENV:-}" target/x86_64-pc-windows-msvc/wenilla/examples/record.exe "$@"
+    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" RECORD_DIR="$(realpath target/recorded)" IDLE_CONTENT="$(realpath content/base)" WSLENV="IDLE_DATA/p:RECORD_DIR/p:IDLE_CONTENT/p:${WSLENV:-}" target/x86_64-pc-windows-msvc/wenilla/examples/record.exe "$@"
 
 # Write a hall view kept with `just record-win --view --dungeon D` (`K`) into D's dungeon.json as its
 # `hall_view` (issue #21 round 2): `just hall-view ragefire_chasm` reads

@@ -351,7 +351,13 @@ impl Grid {
                 for m in self.column_nodes(col) {
                     let b = self.nodes[m as usize];
                     let dz = (b.z - a.z).abs();
-                    if dz <= climb && a.ceil.min(b.ceil) - a.z.max(b.z) >= height && dz < best.0 {
+                    // `wrapping_sub`: an open-sky `ceil` (`i32::MAX`) over a floor below zero wraps negative, so
+                    // the two are not linked. Every baked `path.json` was made so; kept as is, and
+                    // explicit so a build with overflow checks (the recorder's) does not panic.
+                    if dz <= climb
+                        && a.ceil.min(b.ceil).wrapping_sub(a.z.max(b.z)) >= height
+                        && dz < best.0
+                    {
                         best = (dz, m);
                     }
                 }

@@ -168,13 +168,26 @@ mod tests {
             let out = apply(&text, &view).unwrap();
             let (old, new): (Vec<&str>, Vec<&str>) =
                 (text.lines().collect(), out.lines().collect());
-            // The item's last line takes a comma, the view's lines follow it, the rest is as it was.
-            let last = old.len() - 4;
-            let added = new.len() - old.len();
-            assert_eq!(new[..last], old[..last], "{d}");
-            assert_eq!(new[last], format!("{},", old[last]), "{d}");
-            assert_eq!(new[last + 1], "      \"hall_view\": {", "{d}");
-            assert_eq!(new[last + 1 + added..], old[last + 1..], "{d}");
+            // Every base dungeon has a view since I21.11, so the kept one replaces it where it
+            // stands: the lines before and after the view are as they were.
+            let at = old
+                .iter()
+                .position(|l| l.starts_with("      \"hall_view\": "))
+                .unwrap_or_else(|| panic!("{d} has a hall_view"));
+            let tail = old.len()
+                - old[at..]
+                    .iter()
+                    .position(|l| l.starts_with("      }"))
+                    .unwrap()
+                - at;
+            assert_eq!(new[..at], old[..at], "{d}");
+            assert_eq!(new[at], "      \"hall_view\": {", "{d}");
+            assert_eq!(new[new.len() - tail..], old[old.len() - tail..], "{d}");
+            let parsed: serde_json::Value = serde_json::from_str(&out).unwrap();
+            assert_eq!(
+                parsed["items"][0]["hall_view"]["camera"]["fov_deg"], 60,
+                "{d}"
+            );
         }
     }
 }

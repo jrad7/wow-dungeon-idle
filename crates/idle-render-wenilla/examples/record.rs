@@ -31,9 +31,12 @@
 //! underfoot, for `R` to move the arena to); `R` moves the selected arena to where the character
 //! stands and faces, or with none selected adds one there to the nearest segment with fights; `X`
 //! deletes the selected one. `Shift` with `,` or `.` steps through the bosses only: to a boss's
-//! arena, or with none to the boss's spot, where `R` adds one to that boss's segment. `P` places the muster point, where the party
-//! stands to buff before the run (`[PRES-118]`, issue #17), at the character's position and facing, or
-//! moves it there: it is segment 0's arena (the entrance has no fights), kept whatever the entrance's
+//! arena, or with none to the boss's spot, where `R` adds one to that boss's segment. `R` refuses a
+//! spot `path-author` would refuse at the bake (its own test, `path_author::fit::ArenaFit`, built on a
+//! thread at start from the client, `IDLE_CONTENT` or this checkout's `content/base`, and
+//! `dungeons.json`), and while `V` previews the HUD says whether the spot underfoot passes. `P`
+//! places the muster point, where the party stands to buff before the run (`[PRES-118]`, issue
+//! #17), at the character's position and facing, or moves it there: it is segment 0's arena (the entrance has no fights), kept whatever the entrance's
 //! waypoints do, and `,` `.` `V` `X` treat it as any arena. An arena placed or moved here is saved with
 //! no floor, for `path-author --from-recorded` to bake.
 //!
@@ -55,7 +58,7 @@
 use std::collections::{BTreeSet, VecDeque};
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use benilla_assets::coords::{bevy_to_wow, wow_to_bevy};
 use benilla_formats::{
@@ -76,6 +79,7 @@ use idle_render::{
     InteriorHandle, InteriorRef, ModelHandle, PathSegment, Pose, RenderEvent, Renderer, Waypoint,
     WmoRef,
 };
+use path_author::fit::ArenaFit;
 
 /// ADR-0047 D6's run speed, so a recording walks as the party will.
 const RUN_SPEED: f32 = 8.0;
@@ -802,6 +806,92 @@ struct Options {
     at: Option<[f32; 3]>,
 }
 
+/// `path-author`'s own test of an arena's rows ([`ArenaFit`], `[PRES-043]`): `R` refuses a spot it
+/// would refuse at the bake, and `V` says whether the spot previewed passes. Its grid takes a couple
+/// of seconds, so it is built on a thread while the interior loads; until then `R` places unchecked.
+enum Fit {
+    /// View mode, which places no arena.
+    Off,
+    Loading(Arc<Mutex<Option<Result<ArenaFit, String>>>>),
+    Ready(Box<ArenaFit>),
+    Failed(String),
+}
+
+impl Fit {
+    /// The grid the bake builds for `folder`, from the client (`--data`), the content pack
+    /// (`IDLE_CONTENT`, which `just record-win` sets, else this checkout's `content/base`) and
+    /// `dungeons.json` as built in, around the recording's waypoints and arenas.
+    fn start(data: Option<PathBuf>, folder: &str, recording: &Recording) -> Self {
+        let Some(data) = data else {
+            return Fit::Failed("no client data (--data or IDLE_DATA)".to_owned());
+        };
+        let config: path_author::Config =
+            match serde_json::from_str(include_str!("../../../tools/path-author/dungeons.json")) {
+                Ok(c) => c,
+                Err(e) => return Fit::Failed(format!("dungeons.json: {e}")),
+            };
+        let content = std::env::var_os("IDLE_CONTENT").map_or_else(
+            || PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/base")),
+            PathBuf::from,
+        );
+        let start = recording.points[0].pos;
+        let extra: Vec<[f32; 3]> = recording
+            .points
+            .iter()
+            .map(|p| p.pos)
+            .chain(recording.arenas.iter().map(|a| a.at.origin))
+            .collect();
+        let folder = folder.to_owned();
+        let slot = Arc::new(Mutex::new(None));
+        let out = Arc::clone(&slot);
+        std::thread::spawn(move || {
+            let fit = ArenaFit::load(&data, &content, &config, &folder, start, &extra)
+                .map_err(|e| format!("{e:#}"));
+            *out.lock().unwrap_or_else(PoisonError::into_inner) = Some(fit);
+        });
+        Fit::Loading(slot)
+    }
+
+    /// `Some(Some(yards))`: the rows stand, clear that far either side; `Some(None)`: the bake
+    /// would refuse an arena here facing `facing`; `None`: no test (yet).
+    fn clear(&self, at: [f32; 3], facing: f32) -> Option<Option<f32>> {
+        match self {
+            Fit::Ready(fit) => Some(fit.clear(at, facing)),
+            _ => None,
+        }
+    }
+}
+
+/// `R` refused: what the bake needs, said where the owner stands.
+fn no_room(facing: f32) -> String {
+    format!(
+        "no room for the fight here facing {:.0}°: its rows need 12 yards along your facing (6 behind, \
+         6 ahead) and 3 across of open, dry floor near your height, no wall between; turn along the \
+         open floor or move (V shows it)",
+        facing.to_degrees().rem_euclid(360.0)
+    )
+}
+
+/// Takes the arena test off its thread once it is built.
+fn poll_fit(mut recorder: ResMut<Recorder>) {
+    let Fit::Loading(slot) = &recorder.fit else {
+        return;
+    };
+    let Some(done) = slot.lock().unwrap_or_else(PoisonError::into_inner).take() else {
+        return;
+    };
+    recorder.fit = match done {
+        Ok(fit) => {
+            println!("record: the arena check is ready ({})", fit.id());
+            Fit::Ready(Box::new(fit))
+        }
+        Err(e) => {
+            println!("record: no arena check, R places unchecked: {e}");
+            Fit::Failed(e)
+        }
+    };
+}
+
 fn options() -> Result<Options, String> {
     parse_options(
         std::env::args().skip(1),
@@ -997,6 +1087,8 @@ fn view_json(map_id: u32, wmo: &str, camera: &CameraPose) -> String {
 /// The walker, the camera and the recording.
 #[derive(Resource)]
 struct Recorder {
+    /// The bake's arena test, built on a thread at start ([`Fit::start`]).
+    fit: Fit,
     renderer: Box<dyn Renderer>,
     interior: InteriorHandle,
     walker: Option<ModelHandle>,
@@ -1193,10 +1285,15 @@ fn main() -> AppExit {
         ),
     }
     let viewing = framing.is_some();
+    let fit = match dungeon {
+        Some(d) if !viewing => Fit::start(options.data.clone(), d.folder, &recording),
+        _ => Fit::Off,
+    };
     let exit = app
         .insert_resource(options)
         .insert_resource(progress)
         .insert_resource(Recorder {
+            fit,
             renderer,
             interior,
             walker: None,
@@ -1227,7 +1324,7 @@ fn main() -> AppExit {
         .add_systems(Startup, spawn_hud)
         .add_systems(
             Update,
-            (wait_for_interior, steer, walk, place, draw_hud, finish)
+            (wait_for_interior, poll_fit, steer, walk, place, draw_hud, finish)
                 .chain()
                 .before(WorldStage::Input),
         )
@@ -1667,11 +1764,18 @@ fn apply(
         Command::ArenaPlace => {
             let (facing, selected) = (recorder.facing, recorder.arena);
             let target = recorder.target;
+            let check = recorder.fit.clear(here, facing);
+            if check == Some(None) {
+                return Err(no_room(facing));
+            }
             let (i, m) = recorder
                 .recording
                 .place_arena(selected, target, here, facing)?;
             recorder.arena = Some(i);
-            m
+            match check {
+                Some(Some(clear)) => format!("{m}; rows clear {clear} yards either side"),
+                _ => format!("{m} (not checked yet: the bake will)"),
+            }
         }
         Command::Muster => {
             let facing = recorder.facing;
@@ -1922,10 +2026,12 @@ fn preview(
 
 /// The HUD's text, and a number over every waypoint near enough to see.
 #[allow(clippy::too_many_arguments)]
+#[allow(clippy::type_complexity)]
 fn draw_hud(
     mut commands: Commands,
     server: Res<AssetServer>,
     recorder: Res<Recorder>,
+    mut fit_seen: Local<Option<([i32; 4], Option<Option<f32>>)>>,
     mut hud: Query<&mut Text, (With<Hud>, Without<Label>)>,
     mut labels: Query<(Entity, &Label, &mut Node, &mut Text, &mut TextColor), Without<Hud>>,
     cameras: Query<(&Camera, &GlobalTransform), With<Camera3d>>,
@@ -2019,13 +2125,48 @@ fn draw_hud(
             r.arenas.len()
         ),
     };
+    let fit_line = if recorder.view {
+        let on_baked = recorder
+            .arena
+            .and_then(|i| r.arenas.get(i))
+            .filter(|a| on_arena(&a.at, recorder.pos, recorder.facing))
+            .is_some_and(|a| a.at.floor.is_some());
+        // The test is a lattice search, so it runs again only when the spot or facing changes.
+        let key = [
+            (recorder.pos[0] * 10.0).round() as i32,
+            (recorder.pos[1] * 10.0).round() as i32,
+            (recorder.pos[2] * 10.0).round() as i32,
+            (recorder.facing.to_degrees() * 2.0).round() as i32,
+        ];
+        let clear = match *fit_seen {
+            Some((k, c)) if k == key && c.is_some() => c,
+            _ => {
+                let c = recorder.fit.clear(recorder.pos, recorder.facing);
+                *fit_seen = Some((key, c));
+                c
+            }
+        };
+        match (on_baked, clear, &recorder.fit) {
+            (true, ..) => "\nfloor baked: the bake keeps this arena as it is".to_owned(),
+            (_, Some(Some(c)), _) => format!("\nrows fit here: clear {c} yards either side"),
+            (_, Some(None), _) => format!(
+                "\nrows DON'T fit here facing {:.0}°: R refuses; turn along the open floor or move",
+                recorder.facing.to_degrees().rem_euclid(360.0)
+            ),
+            (_, None, Fit::Failed(e)) => format!("\nno arena check: {e}"),
+            (_, None, Fit::Loading(_)) => "\narena check loading...".to_owned(),
+            (_, None, _) => String::new(),
+        }
+    } else {
+        String::new()
+    };
     let muster = if r.has_muster() {
         "muster: set"
     } else {
         "muster: none, P to place"
     };
     let mut text = format!(
-        "{}  {}  {muster}\n{segment}{arena_line}\nwaypoints {} (this segment from {}), at [{:.1}, {:.1}, {:.1}] facing {:.0}°{}{}\n{}",
+        "{}  {}  {muster}\n{segment}{arena_line}{fit_line}\nwaypoints {} (this segment from {}), at [{:.1}, {:.1}, {:.1}] facing {:.0}°{}{}\n{}",
         r.id,
         if recorder.dirty { "unsaved" } else { "saved" },
         r.points.len(),

@@ -108,6 +108,7 @@ pub fn rebake(grid: &Grid, plan: &Plan, recorded: &DungeonPath, tuning: Tuning) 
     }
 
     let mut arenas = Vec::new();
+    let mut refused = Vec::new();
     for (i, segment) in plan.segments.iter().enumerate() {
         let kept: Vec<&ArenaOverride> = recorded
             .arena_overrides
@@ -118,7 +119,10 @@ pub fn rebake(grid: &Grid, plan: &Plan, recorded: &DungeonPath, tuning: Tuning) 
             .then(|| grid.pos(*pieces[i].last().unwrap_or(&start)));
         if !kept.is_empty() {
             for a in kept {
-                arenas.push(keep_arena(grid, &reach, plan, i, a, boss_spot, tuning)?);
+                match keep_arena(grid, &reach, plan, i, a, boss_spot, tuning) {
+                    Ok(arena) => arenas.push(arena),
+                    Err(e) => refused.push(e.to_string()),
+                }
             }
             continue;
         }
@@ -135,6 +139,17 @@ pub fn rebake(grid: &Grid, plan: &Plan, recorded: &DungeonPath, tuning: Tuning) 
             _ => {}
         }
     }
+    if !refused.is_empty() {
+        bail!(
+            "{}: {} arena(s) will not stand: the fight's four rows need a strip 12 yards long (6 \
+             behind the spot, 6 ahead, along its facing) and at least 3 wide of open, dry floor \
+             within a step of the spot's height, with no wall between; move or turn each, or delete \
+             it to have one placed\n  {}",
+            plan.id,
+            refused.len(),
+            refused.join("\n  ")
+        );
+    }
     let mut drops = Vec::new();
     for (i, piece) in pieces.iter().enumerate() {
         for w in piece.windows(2) {
@@ -150,6 +165,28 @@ pub fn rebake(grid: &Grid, plan: &Plan, recorded: &DungeonPath, tuning: Tuning) 
         drops,
         yaws: Some(recorded.waypoints.iter().map(|w| w.yaw).collect()),
         off_floor,
+    })
+}
+
+/// The bake's test of an arena with no floor of its own, shared with the recorder
+/// ([`crate::fit::ArenaFit`]): the lattice at `origin` facing `facing`, near before narrow as for a
+/// boss, on floor reachable from the walk's start. `None` is the bake's refusal.
+pub(crate) fn fit_at(
+    grid: &Grid,
+    reach: &[bool],
+    origin: V3,
+    facing: f32,
+    t: Tuning,
+) -> Option<([[f32; SLOT_ACROSS]; 4], f32, f32, bool)> {
+    grid.snap(origin, 2.0, 3.0, Some(reach)).and_then(|node| {
+        AROUND.iter().find_map(|&(_, slot_reach, core)| {
+            let t = Tuning {
+                slot_reach,
+                core: if core { CORE_YARDS } else { WALK_CLEAR },
+                ..t
+            };
+            lattice(grid, reach, node, facing, t)
+        })
     })
 }
 
@@ -180,16 +217,7 @@ fn keep_arena(
     // The lattice where it stands, near before narrow as for a boss: its floor when the file has none
     // (or the old 9-wide one, which is re-baked), and how wide it is clear, for the file and the
     // report, either way.
-    let found = grid.snap(o, 2.0, 3.0, Some(reach)).and_then(|node| {
-        AROUND.iter().find_map(|&(_, slot_reach, core)| {
-            let t = Tuning {
-                slot_reach,
-                core: if core { CORE_YARDS } else { WALK_CLEAR },
-                ..t
-            };
-            lattice(grid, reach, node, a.facing, t)
-        })
-    });
+    let found = fit_at(grid, reach, o, a.facing, t);
     let clear_left = found.as_ref().map_or(CORE_YARDS, |f| f.2);
     let floor = if let Some(f) = lattice_shaped {
         let mut floor = [[0.0f32; SLOT_ACROSS]; 4];
@@ -200,8 +228,7 @@ fn keep_arena(
     } else {
         let Some((floor, ..)) = found else {
             bail!(
-                "{}: segment {}'s arena at {o:?} has no clear rows on open floor facing {:.1}°; move it, or delete it to have one placed",
-                plan.id,
+                "segment {}'s arena at {o:?} facing {:.1}°: no clear rows on open floor",
                 plan.segments[i].id,
                 a.facing.to_degrees()
             );
