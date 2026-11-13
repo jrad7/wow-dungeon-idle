@@ -14,7 +14,7 @@ use bevy::input_focus::InputFocus;
 use bevy::input_focus::tab_navigation::TabGroup;
 use bevy::prelude::*;
 use idle_content::ContentDb;
-use idle_content::progression::{Quality, SlotKind};
+use idle_content::progression::Quality;
 use idle_sim::Command;
 use idle_sim::snapshot::Snapshot;
 use idle_sim::state::{HeroId, ItemInstanceId};
@@ -25,21 +25,21 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::sheet::model::Roster;
 use crate::states::AppState;
-use crate::tooltips::{item_icon, item_tooltip, slot_kind_label};
+use crate::tooltips::{item_icon, item_tooltip};
 use crate::ui::{
     Disabled, ModalSpec, TipIcon, Tooltip, UiButton, UiEvent, UiFonts, button, modal, panel,
     scroll_body, theme, wrap_row,
 };
 use model::{
-    Filters, SALE_QUALITIES, bulk_kept, bulk_sale, bulk_upgrades, bulk_value, classes, crowded,
-    item_line, item_name, shown, slot_kinds, upgrade_line, wearable_by,
+    Filters, SALE_QUALITIES, SlotGroup, bulk_kept, bulk_sale, bulk_upgrades, bulk_value, classes,
+    crowded, item_line, item_name, shown, slot_groups, upgrade_line, wearable_by,
 };
 
 /// What a button in the bank does.
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
 pub enum BankButton {
     /// `None` is every slot.
-    Slot(Option<SlotKind>),
+    Slot(Option<SlotGroup>),
     /// A class's content id; `None` is every class.
     Class(Option<String>),
     /// Whose upgrades are marked; `None` is everyone's.
@@ -287,6 +287,15 @@ fn build_bank(
     {
         filters.0.hero = None;
     }
+    // So must the item picked be in the bank (sold, destroyed or equipped, it is gone).
+    let bank = &session.view().inventory;
+    if filters
+        .0
+        .picked
+        .is_some_and(|id| !bank.items.iter().any(|i| i.id == id))
+    {
+        filters.0.picked = None;
+    }
     let key = (builds, filters.0.clone());
     if state.built_from.as_ref() == Some(&key) {
         return;
@@ -421,22 +430,22 @@ fn spawn_bank(
         true,
         &mut built,
     );
-    let mut kinds = slot_kinds(inventory);
-    // A picked kind the bank no longer holds stays, so it can be put back.
+    let mut groups = slot_groups(inventory);
+    // A picked group the bank no longer holds stays, so it can be put back.
     if let Some(picked) = filters.slot
-        && !kinds.contains(&picked)
+        && !groups.contains(&picked)
     {
-        kinds.push(picked);
-        kinds.sort();
+        groups.push(picked);
+        groups.sort();
     }
-    for kind in kinds {
+    for group in groups {
         bank_button(
             commands,
             slots,
             fonts,
-            slot_kind_label(kind),
-            BankButton::Slot(Some(kind)),
-            filters.slot == Some(kind),
+            group.label(),
+            BankButton::Slot(Some(group)),
+            filters.slot == Some(group),
             true,
             &mut built,
         );

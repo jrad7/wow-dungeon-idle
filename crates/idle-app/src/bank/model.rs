@@ -8,22 +8,110 @@
 
 use idle_content::ContentDb;
 use idle_content::id::kind;
-use idle_content::progression::{ArmorType, Quality, SlotKind};
+use idle_content::progression::{ArmorType, Quality, Slot, SlotKind};
 use idle_sim::snapshot::{HeroView, InventoryView, ItemView};
 use idle_sim::state::{HeroId, ItemInstanceId};
 
 use crate::player::describe::money;
+use crate::sheet::model::{SLOTS, bank_side, empty_part};
 use crate::tooltips::slot_kind_label;
-use crate::ui::theme;
+use crate::ui::{Part, theme};
 
-/// What the bank shows: a slot kind, a class, and whose upgrades are marked. `None` is every one.
+/// A slot filter's picture (issue #29 D4 (a)): one per paper-doll slot picture, so the sim's weapon kinds
+/// fold under the hand they go in (one-hand, main-hand-only and two-hand under Main Hand). In the paper
+/// doll's order: its left column, its right, its weapon row.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SlotGroup {
+    Head,
+    Neck,
+    Shoulder,
+    Back,
+    Chest,
+    Wrist,
+    Hands,
+    Waist,
+    Legs,
+    Feet,
+    Finger,
+    Trinket,
+    MainHand,
+    OffHand,
+    Ranged,
+}
+
+impl SlotGroup {
+    /// The group a slot kind goes under.
+    pub fn of(kind: SlotKind) -> Self {
+        match kind {
+            SlotKind::Head => Self::Head,
+            SlotKind::Shoulder => Self::Shoulder,
+            SlotKind::Chest => Self::Chest,
+            SlotKind::Wrist => Self::Wrist,
+            SlotKind::Hands => Self::Hands,
+            SlotKind::Waist => Self::Waist,
+            SlotKind::Legs => Self::Legs,
+            SlotKind::Feet => Self::Feet,
+            SlotKind::Neck => Self::Neck,
+            SlotKind::Back => Self::Back,
+            SlotKind::Finger => Self::Finger,
+            SlotKind::Trinket => Self::Trinket,
+            SlotKind::OneHand | SlotKind::MainHandOnly | SlotKind::TwoHand => Self::MainHand,
+            SlotKind::OffHand => Self::OffHand,
+            SlotKind::Ranged => Self::Ranged,
+        }
+    }
+
+    /// The first paper-doll slot of the group.
+    pub fn slot(self) -> Slot {
+        match self {
+            Self::Head => Slot::Head,
+            Self::Neck => Slot::Neck,
+            Self::Shoulder => Slot::Shoulder,
+            Self::Back => Slot::Back,
+            Self::Chest => Slot::Chest,
+            Self::Wrist => Slot::Wrist,
+            Self::Hands => Slot::Hands,
+            Self::Waist => Slot::Waist,
+            Self::Legs => Slot::Legs,
+            Self::Feet => Slot::Feet,
+            Self::Finger => Slot::Finger1,
+            Self::Trinket => Slot::Trinket1,
+            Self::MainHand => Slot::MainHand,
+            Self::OffHand => Slot::OffHand,
+            Self::Ranged => Slot::Ranged,
+        }
+    }
+
+    /// The name a filter's tooltip and hidden label say.
+    pub fn label(self) -> &'static str {
+        crate::sheet::model::slot_label(self.slot())
+    }
+
+    /// The client's empty paper-doll slot picture for it.
+    pub fn picture(self) -> Part {
+        empty_part(self.slot())
+    }
+
+    /// Where the group's slot stands in `SLOTS`: the sort key the Heroes tab's bank uses (issue #27 D3).
+    fn rank(self) -> usize {
+        SLOTS
+            .iter()
+            .position(|s| *s == self.slot())
+            .unwrap_or(SLOTS.len())
+    }
+}
+
+/// What the bank shows: a slot group, a class, whose upgrades are marked, and the picked item. `None` is
+/// every one.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Filters {
-    pub slot: Option<SlotKind>,
+    pub slot: Option<SlotGroup>,
     /// A class's content id.
     pub class: Option<String>,
-    /// The hero the markers and Equip are for.
+    /// The hero the markers and Equip are for; `None` is everyone.
     pub hero: Option<HeroId>,
+    /// The item picked in the grid (issue #29 D2 (a)), shown in the Item window.
+    pub picked: Option<ItemInstanceId>,
     /// *Keep upgrades*: *Sell all* holds back items that are an upgrade for a hero. It filters the
     /// bulk sale only, never the list.
     pub keep_upgrades: bool,
@@ -37,12 +125,16 @@ pub fn item_name(item: &ItemView) -> String {
     item.name.clone().unwrap_or_else(|| item.item.clone())
 }
 
-/// The slot kinds the bank holds, in `SlotKind`'s order, for the filter row.
-pub fn slot_kinds(inventory: &InventoryView) -> Vec<SlotKind> {
-    let mut kinds: Vec<SlotKind> = inventory.items.iter().filter_map(|i| i.slot_kind).collect();
-    kinds.sort();
-    kinds.dedup();
-    kinds
+/// The slot groups the bank holds, in the paper doll's order, for the filter strip.
+pub fn slot_groups(inventory: &InventoryView) -> Vec<SlotGroup> {
+    let mut groups: Vec<SlotGroup> = inventory
+        .items
+        .iter()
+        .filter_map(|i| i.slot_kind.map(SlotGroup::of))
+        .collect();
+    groups.sort();
+    groups.dedup();
+    groups
 }
 
 /// Every class in content, in content order, as id and name, for the filter row.
@@ -72,23 +164,83 @@ pub fn fits_class(db: &ContentDb, item: &ItemView, class: &str) -> bool {
     armour && weapon
 }
 
-/// The bank's items the filters let through, in bank order.
+/// The bank's items the filters let through, sorted as the Heroes tab's bank (issue #29 D6 (a), the
+/// key of `sheet::model::wearable`): the picked hero's upgrades first (any hero's with everyone), the
+/// biggest gain first; then by the item's paper-doll slot (`SLOTS` order, no slot last); quality, best
+/// first; item level, highest first; name; then bank order.
 pub fn shown<'a>(
     db: &ContentDb,
     inventory: &'a InventoryView,
     filters: &Filters,
 ) -> Vec<&'a ItemView> {
-    inventory
+    let mut items: Vec<&ItemView> = inventory
         .items
         .iter()
-        .filter(|i| filters.slot.is_none_or(|slot| i.slot_kind == Some(slot)))
+        .filter(|i| {
+            filters
+                .slot
+                .is_none_or(|group| i.slot_kind.map(SlotGroup::of) == Some(group))
+        })
         .filter(|i| {
             filters
                 .class
                 .as_deref()
                 .is_none_or(|class| fits_class(db, i, class))
         })
-        .collect()
+        .collect();
+    // Stable, so equal keys keep bank order.
+    items.sort_by_cached_key(|i| {
+        let delta = best_gain(i, filters.hero);
+        let slot = i
+            .slot_kind
+            .map_or(SLOTS.len(), |kind| SlotGroup::of(kind).rank());
+        (
+            delta.is_none(),
+            std::cmp::Reverse(delta.unwrap_or(0)),
+            slot,
+            std::cmp::Reverse(i.quality),
+            std::cmp::Reverse(i.item_level),
+            item_name(i),
+        )
+    });
+    items
+}
+
+/// The item's biggest upgrade gain for `hero`, or for any hero with `None` (the sim's marker).
+pub fn best_gain(item: &ItemView, hero: Option<HeroId>) -> Option<i64> {
+    item.upgrades
+        .iter()
+        .filter(|u| hero.is_none_or(|h| h == u.hero))
+        .map(|u| u.delta)
+        .max()
+}
+
+/// The guild bank grid's columns and cell side for a window `width` logical pixels wide (issue #29 D5
+/// (a)): as many cells as fit at the client's item slot side, never fewer than seven; under seven the
+/// cells shrink as the Heroes tab's do, never under the paper doll's least side.
+pub fn bank_columns(width: f32) -> (usize, f32) {
+    let inner = width - 2.0 * theme::BANK_FRAME_EDGE;
+    let fit = ((inner + theme::BANK_GAP) / (theme::ITEM_SLOT + theme::BANK_GAP)).floor();
+    if fit >= theme::BANK_COLUMNS as f32 {
+        // At least seven, whole, from a finite width.
+        #[allow(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a whole count of at least seven"
+        )]
+        let columns = fit as usize;
+        (columns, theme::ITEM_SLOT)
+    } else {
+        (theme::BANK_COLUMNS, bank_side(width))
+    }
+}
+
+/// How many empty sockets follow `items` in a grid `columns` wide: the last row filled, and at least
+/// `theme::BANK_MIN_ROWS` rows, so a nearly empty bank still reads as a bank.
+pub fn bank_fill(items: usize, columns: usize) -> usize {
+    let columns = columns.max(1);
+    let rows = items.div_ceil(columns).max(theme::BANK_MIN_ROWS);
+    rows * columns - items
 }
 
 /// What a row says under the name: quality in words, slot, level, the stack, the sale price.
@@ -276,15 +428,16 @@ mod tests {
             items: vec![plate, sword, ring],
         };
         assert_eq!(
-            slot_kinds(&inventory),
-            [SlotKind::Chest, SlotKind::Finger, SlotKind::TwoHand]
+            slot_groups(&inventory),
+            [SlotGroup::Chest, SlotGroup::Finger, SlotGroup::MainHand]
         );
         let ids = |f: &Filters| -> Vec<u64> {
             shown(&db, &inventory, f).iter().map(|i| i.id.0).collect()
         };
-        assert_eq!(ids(&Filters::default()), [1, 2, 3]);
+        // Slot order: chest, finger, main hand.
+        assert_eq!(ids(&Filters::default()), [1, 3, 2]);
         let rings = Filters {
-            slot: Some(SlotKind::Finger),
+            slot: Some(SlotGroup::Finger),
             ..Filters::default()
         };
         assert_eq!(ids(&rings), [3]);
@@ -297,7 +450,7 @@ mod tests {
             class: Some("class:warrior".to_owned()),
             ..Filters::default()
         };
-        assert_eq!(ids(&warrior), [1, 2, 3]);
+        assert_eq!(ids(&warrior), [1, 3, 2]);
     }
 
     // spec 08 §3.6: the marker is the sim's delta, for the picked hero or for everyone.
@@ -391,6 +544,153 @@ mod tests {
             bulk_sale(&inventory, Quality::Poor, true),
             [ItemInstanceId(1)]
         );
+    }
+
+    // [PRES-126] issue #29 D4 (a): the sim's weapon kinds fold under the hand they go in, each group
+    // with the paper doll's empty-slot picture and name.
+    #[test]
+    fn slot_groups_fold_weapons_under_main_hand() {
+        for kind in [SlotKind::OneHand, SlotKind::MainHandOnly, SlotKind::TwoHand] {
+            assert_eq!(SlotGroup::of(kind), SlotGroup::MainHand);
+        }
+        assert_eq!(SlotGroup::of(SlotKind::OffHand), SlotGroup::OffHand);
+        assert_eq!(SlotGroup::of(SlotKind::Finger), SlotGroup::Finger);
+        assert_eq!(SlotGroup::MainHand.label(), "Main Hand");
+        assert_eq!(SlotGroup::MainHand.picture(), Part::DollSlotMainHand);
+        assert_eq!(SlotGroup::Back.picture(), Part::DollSlotChest);
+        let items = [
+            SlotKind::OneHand,
+            SlotKind::TwoHand,
+            SlotKind::Head,
+            SlotKind::MainHandOnly,
+        ]
+        .into_iter()
+        .zip(1..)
+        .map(|(kind, n)| ItemView {
+            slot_kind: Some(kind),
+            ..item(n)
+        })
+        .collect();
+        let inventory = InventoryView { items };
+        assert_eq!(
+            slot_groups(&inventory),
+            [SlotGroup::Head, SlotGroup::MainHand],
+            "three weapon kinds, one Main Hand picture"
+        );
+        let db = db();
+        let weapons = Filters {
+            slot: Some(SlotGroup::MainHand),
+            ..Filters::default()
+        };
+        assert_eq!(shown(&db, &inventory, &weapons).len(), 3);
+    }
+
+    // [PRES-126] issue #29 D6 (a): the picked hero's upgrades first, the biggest first (any hero's with
+    // everyone); then paper-doll slot, quality best first, item level highest first, name.
+    #[test]
+    fn shown_sorts_upgrades_then_slot_quality_level_name() {
+        let db = db();
+        let (a, b) = (HeroId(1), HeroId(2));
+        let feet = ItemView {
+            slot_kind: Some(SlotKind::Feet),
+            ..item(1)
+        };
+        let head_common = item_in(2, SlotKind::Head, Quality::Common, 10, "Zed");
+        let head_rare = item_in(3, SlotKind::Head, Quality::Rare, 5, "Cap");
+        let head_rare_high = item_in(4, SlotKind::Head, Quality::Rare, 20, "Helm");
+        let head_rare_high_a = item_in(5, SlotKind::Head, Quality::Rare, 20, "Basinet");
+        let ring = ItemView {
+            slot_kind: None,
+            ..item(6)
+        };
+        let small_for_a = ItemView {
+            upgrades: vec![UpgradeView { hero: a, delta: 3 }],
+            ..item(7)
+        };
+        let big_for_b = ItemView {
+            upgrades: vec![
+                UpgradeView { hero: a, delta: 1 },
+                UpgradeView { hero: b, delta: 50 },
+            ],
+            ..item(8)
+        };
+        let inventory = InventoryView {
+            items: vec![
+                ring,
+                feet,
+                head_common,
+                head_rare,
+                small_for_a,
+                head_rare_high,
+                big_for_b,
+                head_rare_high_a,
+            ],
+        };
+        let ids = |f: &Filters| -> Vec<u64> {
+            shown(&db, &inventory, f).iter().map(|i| i.id.0).collect()
+        };
+        // Everyone: any hero's biggest gain first; then head (rare 20 by name, rare 5, common), chest,
+        // feet, no slot.
+        assert_eq!(ids(&Filters::default()), [8, 7, 5, 4, 3, 2, 1, 6]);
+        let for_a = Filters {
+            hero: Some(a),
+            ..Filters::default()
+        };
+        assert_eq!(ids(&for_a), [7, 8, 5, 4, 3, 2, 1, 6]);
+        let for_b = Filters {
+            hero: Some(b),
+            ..Filters::default()
+        };
+        assert_eq!(
+            ids(&for_b),
+            [8, 5, 4, 3, 2, 7, 1, 6],
+            "7 is no upgrade for b: a chest"
+        );
+    }
+
+    fn item_in(id: u64, kind: SlotKind, quality: Quality, level: u16, name: &str) -> ItemView {
+        ItemView {
+            slot_kind: Some(kind),
+            quality: Some(quality),
+            item_level: level,
+            name: Some(name.to_owned()),
+            ..item(id)
+        }
+    }
+
+    // [PRES-126] issue #29 D5 (a): as many columns as fit at the client's side, never fewer than seven;
+    // under seven the cells shrink, never under the paper doll's least side.
+    #[test]
+    fn the_grid_fits_columns_at_the_client_size_never_fewer_than_seven() {
+        let edges = 2.0 * theme::BANK_FRAME_EDGE;
+        assert_eq!(
+            bank_columns(edges + 10.0 * theme::ITEM_SLOT),
+            (10, theme::ITEM_SLOT)
+        );
+        assert_eq!(
+            bank_columns(edges + 10.0 * theme::ITEM_SLOT + 30.0),
+            (10, theme::ITEM_SLOT)
+        );
+        assert_eq!(
+            bank_columns(edges + 7.0 * theme::ITEM_SLOT),
+            (7, theme::ITEM_SLOT)
+        );
+        let (columns, side) = bank_columns(edges + 7.0 * 30.0);
+        assert_eq!((columns, side), (7, 30.0));
+        let (columns, side) = bank_columns(40.0);
+        assert_eq!((columns, side), (7, theme::PAPER_SLOT_MIN));
+    }
+
+    // [PRES-126] issue #29 D5 (a): empty sockets fill the last row, and four rows at the least.
+    #[test]
+    fn the_fill_pads_the_last_row_and_four_rows() {
+        assert_eq!(bank_fill(0, 10), 40);
+        assert_eq!(bank_fill(3, 10), 37);
+        assert_eq!(bank_fill(40, 10), 0);
+        assert_eq!(bank_fill(41, 10), 9);
+        assert_eq!(bank_fill(50, 10), 0);
+        assert_eq!(bank_fill(28, 7), 0);
+        assert_eq!(bank_fill(30, 7), 5);
     }
 
     // spec 08 §3.8: the bank warns above `bank_warn_count`, and has no cap.

@@ -17,6 +17,7 @@ use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::bank::BankButton;
+use idle_app::bank::model::SlotGroup;
 use idle_app::choice_ui::ChoiceAnswer;
 use idle_app::hall::HallButton;
 use idle_app::hub::{HubTab, HubTabs};
@@ -298,15 +299,15 @@ fn bank_filters_equip_sell_and_destroy() {
     let sells = |app: &mut App| bank_buttons(app, |b| matches!(b, BankButton::Sell(_))).len();
     assert_eq!(sells(&mut app), held, "a row per item");
 
-    // The slot filter: only the worn item's kind.
-    let kind = worn.item.slot_kind.expect("a slot kind");
+    // The slot filter: only the worn item's slot group.
+    let group = SlotGroup::of(worn.item.slot_kind.expect("a slot kind"));
     let same_kind = snapshot(&app)
         .inventory
         .items
         .iter()
-        .filter(|i| i.slot_kind == Some(kind))
+        .filter(|i| i.slot_kind.map(SlotGroup::of) == Some(group))
         .count();
-    let filter = bank_buttons(&mut app, |b| *b == BankButton::Slot(Some(kind)));
+    let filter = bank_buttons(&mut app, |b| *b == BankButton::Slot(Some(group)));
     click(&mut app, filter[0].0);
     assert_eq!(sells(&mut app), same_kind);
     let all = bank_buttons(&mut app, |b| *b == BankButton::Slot(None));

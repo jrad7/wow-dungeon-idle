@@ -367,6 +367,8 @@ pub const BANK_PLATE: Color = rgb8(0x0B, 0x0A, 0x09);
 pub const BANK_SOCKET_EDGE: Color = rgb8(0x4A, 0x46, 0x40);
 pub const BANK_SOCKET_EDGE_WIDTH: f32 = 1.0;
 pub const BANK_FRAME_EDGE: f32 = 2.0;
+/// The Guild bank tab's grid (issue #29 D5 (a)) shows at least this many rows of sockets.
+pub const BANK_MIN_ROWS: usize = 4;
 /// The stats column beside the paper doll, as a share of the hero window's width (percent).
 pub const SHEET_STATS_SHARE: f32 = 42.0;
 /// The Dungeons window's banner (`[PRES-121]`): the picked dungeon's loading screen, cropped to a wide
