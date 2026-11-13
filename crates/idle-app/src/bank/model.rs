@@ -13,11 +13,11 @@ use idle_sim::snapshot::{HeroView, InventoryView, ItemView};
 use idle_sim::state::{HeroId, ItemInstanceId};
 
 use crate::player::describe::money;
-use crate::sheet::model::{SLOTS, bank_side, empty_part};
+use crate::sheet::model::{SLOTS, bank_side};
 use crate::tooltips::slot_kind_label;
-use crate::ui::{Part, theme};
+use crate::ui::theme;
 
-/// A slot filter's picture (issue #29 D4 (a)): one per paper-doll slot picture, so the sim's weapon kinds
+/// A slot filter (issue #29 D4 (a)): one per paper-doll slot picture, so the sim's weapon kinds
 /// fold under the hand they go in (one-hand, main-hand-only and two-hand under Main Hand). In the paper
 /// doll's order: its left column, its right, its weapon row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -87,9 +87,27 @@ impl SlotGroup {
         crate::sheet::model::slot_label(self.slot())
     }
 
-    /// The client's empty paper-doll slot picture for it.
-    pub fn picture(self) -> Part {
-        empty_part(self.slot())
+    /// The stock client item icon its filter shows (issue #30 D1 (a)): a fixed display picture, a
+    /// generic piece of gear for the group like `hall::model::role_icon`, not tuning. Each one is in
+    /// `tools/asset-manifest`'s fixed interface list.
+    pub const fn icon(self) -> &'static str {
+        match self {
+            Self::Head => "INV_Helmet_03",
+            Self::Neck => "INV_Jewelry_Necklace_04",
+            Self::Shoulder => "INV_Shoulder_05",
+            Self::Back => "INV_Misc_Cape_02",
+            Self::Chest => "INV_Chest_Chain",
+            Self::Wrist => "INV_Bracer_02",
+            Self::Hands => "INV_Gauntlets_04",
+            Self::Waist => "INV_Belt_03",
+            Self::Legs => "INV_Pants_02",
+            Self::Feet => "INV_Boots_01",
+            Self::Finger => "INV_Jewelry_Ring_04",
+            Self::Trinket => "INV_Misc_Orb_01",
+            Self::MainHand => "INV_Sword_04",
+            Self::OffHand => "INV_Shield_06",
+            Self::Ranged => "INV_Weapon_Bow_05",
+        }
     }
 
     /// Where the group's slot stands in `SLOTS`: the sort key the Heroes tab's bank uses (issue #27 D3).
@@ -613,8 +631,39 @@ mod tests {
         );
     }
 
+    // [PRES-126] issue #30 D1 (a): every slot group's filter shows its own stock gear icon.
+    #[test]
+    fn every_slot_group_has_a_gear_icon() {
+        let groups = [
+            SlotGroup::Head,
+            SlotGroup::Neck,
+            SlotGroup::Shoulder,
+            SlotGroup::Back,
+            SlotGroup::Chest,
+            SlotGroup::Wrist,
+            SlotGroup::Hands,
+            SlotGroup::Waist,
+            SlotGroup::Legs,
+            SlotGroup::Feet,
+            SlotGroup::Finger,
+            SlotGroup::Trinket,
+            SlotGroup::MainHand,
+            SlotGroup::OffHand,
+            SlotGroup::Ranged,
+        ];
+        let mut icons: Vec<&str> = groups.iter().map(|g| g.icon()).collect();
+        for icon in &icons {
+            assert!(icon.starts_with("INV_") && icon.len() > 4, "{icon}");
+        }
+        icons.sort_unstable();
+        icons.dedup();
+        assert_eq!(icons.len(), groups.len(), "the icons are distinct");
+        assert_eq!(SlotGroup::MainHand.icon(), "INV_Sword_04");
+        assert_eq!(SlotGroup::Head.icon(), "INV_Helmet_03");
+    }
+
     // [PRES-126] issue #29 D4 (a): the sim's weapon kinds fold under the hand they go in, each group
-    // with the paper doll's empty-slot picture and name.
+    // with the paper doll slot's name.
     #[test]
     fn slot_groups_fold_weapons_under_main_hand() {
         for kind in [SlotKind::OneHand, SlotKind::MainHandOnly, SlotKind::TwoHand] {
@@ -623,8 +672,6 @@ mod tests {
         assert_eq!(SlotGroup::of(SlotKind::OffHand), SlotGroup::OffHand);
         assert_eq!(SlotGroup::of(SlotKind::Finger), SlotGroup::Finger);
         assert_eq!(SlotGroup::MainHand.label(), "Main Hand");
-        assert_eq!(SlotGroup::MainHand.picture(), Part::DollSlotMainHand);
-        assert_eq!(SlotGroup::Back.picture(), Part::DollSlotChest);
         let items = [
             SlotKind::OneHand,
             SlotKind::TwoHand,

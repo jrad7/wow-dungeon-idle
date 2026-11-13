@@ -173,6 +173,22 @@ const FRAME_FILES: &[&str] = &[
     "Interface\\Icons\\Ability_Defend.blp",
     "Interface\\Icons\\Spell_Holy_FlashHeal.blp",
     "Interface\\Icons\\INV_Sword_04.blp",
+    // The Guild bank's slot filters and Sell all (issue #30): bank::model::SlotGroup::icon and
+    // bank::SALE_ICON (INV_Chest_Chain, listed with the filters; INV_Sword_04 is above).
+    "Interface\\Icons\\INV_Helmet_03.blp",
+    "Interface\\Icons\\INV_Jewelry_Necklace_04.blp",
+    "Interface\\Icons\\INV_Shoulder_05.blp",
+    "Interface\\Icons\\INV_Misc_Cape_02.blp",
+    "Interface\\Icons\\INV_Chest_Chain.blp",
+    "Interface\\Icons\\INV_Bracer_02.blp",
+    "Interface\\Icons\\INV_Gauntlets_04.blp",
+    "Interface\\Icons\\INV_Belt_03.blp",
+    "Interface\\Icons\\INV_Pants_02.blp",
+    "Interface\\Icons\\INV_Boots_01.blp",
+    "Interface\\Icons\\INV_Jewelry_Ring_04.blp",
+    "Interface\\Icons\\INV_Misc_Orb_01.blp",
+    "Interface\\Icons\\INV_Shield_06.blp",
+    "Interface\\Icons\\INV_Weapon_Bow_05.blp",
     // The Heroes tab as the client's character frame (issue #26): the paper doll's empty-slot
     // pictures (the client shows the chest one for the back too), the bank's empty slot, and an item
     // button's hover and picked highlights.

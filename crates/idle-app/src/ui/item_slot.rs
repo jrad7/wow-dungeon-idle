@@ -32,7 +32,7 @@ use idle_content::progression::Quality;
 
 use super::button::{Disabled, UiButton};
 use super::pieces::{OwnFace, SlotRim};
-use super::portrait::{PortraitSource, portrait};
+use super::portrait::{PortraitSource, PortraitTint, portrait};
 use super::skin::{Part, Skin, UiSkin};
 use super::theme;
 
@@ -102,7 +102,13 @@ pub fn item_slot(
     side: f32,
     upgrade: bool,
 ) -> impl Bundle {
-    slot(source, Ground::Frame(empty), quality, side, upgrade)
+    slot(source, Ground::Frame(empty), quality, side, upgrade, None)
+}
+
+/// An [`item_slot`] showing `source`'s icon drawn in `tint` (issue #30): a picture that stands for
+/// gear rather than an item held, such as the Guild bank's *Sell all* squares, faded while off.
+pub fn tinted_item_slot(source: PortraitSource, tint: Option<Color>, side: f32) -> impl Bundle {
+    slot(Some(source), Ground::Frame(None), None, side, false, tint)
 }
 
 /// A bank cell `side` square (issue #27 D4 (a)): an [`item_slot`] that stands on a [`BankSocket`]
@@ -113,7 +119,7 @@ pub fn bank_slot(
     side: f32,
     upgrade: bool,
 ) -> impl Bundle {
-    slot(source, Ground::Socket, quality, side, upgrade)
+    slot(source, Ground::Socket, quality, side, upgrade, None)
 }
 
 /// The grid [`bank_slot`]s stand in, `columns` to a row (issue #27 D4 (a)): the cells touch, on one
@@ -149,6 +155,7 @@ fn slot(
     quality: Option<Quality>,
     side: f32,
     upgrade: bool,
+    tint: Option<Color>,
 ) -> impl Bundle {
     let (inner, arrow, edge) = inner_sizes(side);
     let quality = quality.filter(|q| theme::quality_edged(*q));
@@ -181,7 +188,11 @@ fn slot(
             }
             match (source, ground) {
                 (Some(source), _) => {
-                    parent.spawn((ItemSlotPicture, portrait(source, inner), Pickable::IGNORE));
+                    let mut picture =
+                        parent.spawn((ItemSlotPicture, portrait(source, inner), Pickable::IGNORE));
+                    if let Some(tint) = tint {
+                        picture.insert(PortraitTint(tint));
+                    }
                 }
                 (None, Ground::Socket) => {}
                 (None, Ground::Frame(empty)) => {

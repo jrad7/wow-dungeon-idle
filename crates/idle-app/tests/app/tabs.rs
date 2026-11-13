@@ -17,17 +17,19 @@ use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::bank::model::SlotGroup;
-use idle_app::bank::{BankButton, BankFilters, BankGridCell, SaleCount};
+use idle_app::bank::{BankButton, BankFilters, BankGridCell, SALE_ICON, SaleCount};
 use idle_app::choice_ui::ChoiceAnswer;
 use idle_app::hall::HallButton;
 use idle_app::hub::{HubTab, HubTabs};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::ui::{
-    Disabled, ItemSlotPick, ModalAnswer, RollButton, RollFace, Tooltip, UiButton, theme,
+    Disabled, ItemSlotEmpty, ItemSlotPick, ItemSlotPicture, ModalAnswer, Portrait, PortraitSource,
+    PortraitTint, RollButton, RollFace, Tooltip, UiButton, theme,
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
 use idle_content::progression::Quality;
+use idle_render::IconRef;
 use idle_sim::state::{HeroId, ItemInstanceId, Speed};
 use idle_sim::{Command, Game, Phase};
 
@@ -621,6 +623,79 @@ fn bank_click_leaves_no_focus_ring() {
         vec![(focused, theme::FOCUS_WIDTH)],
         "the keyboard's focus wears the ring"
     );
+}
+
+/// An item slot's picture: the icon source it shows, whether it is the empty-slot art, and its tint.
+fn slot_picture(app: &mut App, slot: Entity) -> (Option<PortraitSource>, bool, Option<Color>) {
+    let world = app.world_mut();
+    let children: Vec<Entity> = world
+        .get::<Children>(slot)
+        .map(|c| c.iter().collect())
+        .unwrap_or_default();
+    let picture = children
+        .into_iter()
+        .find(|c| world.get::<ItemSlotPicture>(*c).is_some())
+        .expect("a picture");
+    (
+        world.get::<Portrait>(picture).map(|p| p.source.clone()),
+        world.get::<ItemSlotEmpty>(picture).is_some(),
+        world.get::<PortraitTint>(picture).map(|t| t.0),
+    )
+}
+
+// [PRES-126] [PRES-063] spec 10 §3.7, issue #30 D1 (a), D2 (a): the slot filters show their group's
+// stock gear icon and the Sell all squares a gear icon, not the empty-slot art; a square that sells
+// nothing has its icon greyed.
+#[test]
+fn bank_filters_and_sales_show_gear() {
+    let mut game = after_a_clear();
+    let worn = game.snapshot().roster[0].equipment[0].clone();
+    game.apply(Command::Unequip {
+        hero: HeroId(1),
+        slot: worn.slot,
+    })
+    .expect("unequip");
+    let mut app = hub(game);
+    open_tab(&mut app, HubTab::Bank);
+
+    let filters = bank_buttons(&mut app, |b| matches!(b, BankButton::Slot(Some(_))));
+    assert!(
+        !filters.is_empty(),
+        "the bank holds gear, so it has slot filters"
+    );
+    for (button, which, _) in &filters {
+        let BankButton::Slot(Some(group)) = which else {
+            unreachable!()
+        };
+        let (source, empty, _) = slot_picture(&mut app, *button);
+        assert!(!empty, "{group:?}: no empty-slot art");
+        assert_eq!(
+            source,
+            Some(PortraitSource::Icon(IconRef(group.icon().to_owned()))),
+            "{group:?}: its gear icon"
+        );
+    }
+
+    let squares = bank_buttons(&mut app, |b| matches!(b, BankButton::SellAll(_)));
+    assert_eq!(squares.len(), 5, "a square per quality");
+    assert!(
+        squares.iter().any(|(_, _, off)| *off),
+        "a quality the bank holds none of"
+    );
+    for (square, which, off) in &squares {
+        let (source, empty, tint) = slot_picture(&mut app, *square);
+        assert!(!empty, "{which:?}: no empty-slot art");
+        assert_eq!(
+            source,
+            Some(PortraitSource::Icon(IconRef(SALE_ICON.to_owned()))),
+            "{which:?}: the gear icon"
+        );
+        assert_eq!(
+            tint,
+            off.then_some(theme::BANK_SALE_OFF_TINT),
+            "{which:?}: greyed exactly while it sells nothing"
+        );
+    }
 }
 
 // [PRES-126] [PRES-060] [PRES-063] spec 10 §3.7, issue #29 D3 (a): the Item window offers Equip on as a

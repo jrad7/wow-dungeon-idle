@@ -380,6 +380,9 @@ pub const BANK_PICKED_ITEM: f32 = 56.0;
 pub const BANK_EQUIP_PORTRAIT: f32 = 36.0;
 /// A *Sell all* square's quality edge, as alpha, while it has nothing to sell (issue #29 D7 (a)).
 pub const BANK_SALE_OFF_ALPHA: f32 = 0.35;
+/// The tint a *Sell all* square's gear icon is drawn with while it has nothing to sell (issue #30 D2
+/// (a)): greyed and faded with its edge.
+pub const BANK_SALE_OFF_TINT: Color = Color::srgba(0.5, 0.5, 0.5, BANK_SALE_OFF_ALPHA);
 /// The stats column beside the paper doll, as a share of the hero window's width (percent).
 pub const SHEET_STATS_SHARE: f32 = 42.0;
 /// The Dungeons window's banner (`[PRES-121]`): the picked dungeon's loading screen, cropped to a wide

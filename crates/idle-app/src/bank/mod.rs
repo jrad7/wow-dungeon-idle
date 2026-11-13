@@ -1,8 +1,8 @@
 //! The guild bank, a hub tab (spec 10 §3.7, spec 08 §3.6, §3.8, issue #29, `[PRES-126]`): the client's
 //! bank, in the Heroes tab's three opaque windows. "Heroes" is an "Everyone" row and the roster in the
 //! Guild Hall's rows, the picked one in the gold border: whose upgrades are arrowed and sorted first.
-//! "Guild bank" is a strip of filter icons (the paper doll's slot pictures the bank holds something
-//! for, then a class crest per class; a press narrows, a second clears), the crowded warning over
+//! "Guild bank" is a strip of filter icons (a stock gear icon per slot group the bank holds something
+//! for, issue #30, then a class crest per class; a press narrows, a second clears), the crowded warning over
 //! `bank_warn_count`, the grid of item icons in bank sockets (as many columns as fit at the client's
 //! size, never fewer than seven, the last row and at least four rows filled with empty sockets), and
 //! the money in coins with the item count at the foot. A press on a cell picks the item (a second
@@ -21,6 +21,7 @@ use bevy::input_focus::tab_navigation::{TabGroup, TabIndex};
 use bevy::prelude::*;
 use idle_content::ContentDb;
 use idle_content::progression::Quality;
+use idle_render::IconRef;
 use idle_sim::Command;
 use idle_sim::snapshot::{InventoryView, ItemView, Snapshot};
 use idle_sim::state::{HeroId, ItemInstanceId};
@@ -36,10 +37,10 @@ use crate::sheet::{bank_cell, column};
 use crate::states::AppState;
 use crate::tooltips::{item_icon, item_tooltip};
 use crate::ui::{
-    Disabled, GoldEdge, IconLabel, ItemSlotSide, ModalSpec, Part, PortraitSource, RollFace,
-    TipIcon, TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame, bank_slot, button,
+    Disabled, GoldEdge, IconLabel, ItemSlotSide, ModalSpec, PortraitSource, RollFace, TipIcon,
+    TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame, bank_slot, button,
     check_box, coins, gold_edge, item_slot, modal, roll_button_captioned, scroll_body,
-    selectable_row_frame, theme, tip_text, wrap_row,
+    selectable_row_frame, theme, tinted_item_slot, tip_text, wrap_row,
 };
 use model::{
     Filters, SALE_QUALITIES, SlotGroup, bank_columns, bank_rows, best_gain, bulk_kept, bulk_sale,
@@ -451,8 +452,7 @@ fn filter_icon(
     commands: &mut Commands,
     strip: Entity,
     fonts: &UiFonts,
-    source: Option<PortraitSource>,
-    empty: Option<Part>,
+    source: PortraitSource,
     name: &str,
     pressed: BankButton,
     picked: bool,
@@ -472,7 +472,7 @@ fn filter_icon(
     let at = commands
         .spawn((
             ChildOf(strip),
-            item_slot(source, empty, None, theme::BANK_FILTER, false),
+            item_slot(Some(source), None, None, theme::BANK_FILTER, false),
             pressed.clone(),
             Tooltip(tip),
         ))
@@ -610,8 +610,7 @@ fn bank_window(
             commands,
             strip,
             fonts,
-            None,
-            Some(group.picture()),
+            PortraitSource::Icon(IconRef(group.icon().to_owned())),
             group.label(),
             BankButton::Slot(Some(group)),
             filters.slot == Some(group),
@@ -629,8 +628,7 @@ fn bank_window(
             commands,
             strip,
             fonts,
-            Some(crest),
-            None,
+            crest,
             &name,
             BankButton::Class(Some(id)),
             picked,
@@ -914,7 +912,7 @@ fn item_window(
         Some(item) => picked_item(commands, top, fonts, db, snapshot, item, names, built),
     }
 
-    // *Sell all* (D7 (a)): a quality-edged empty slot per quality, then the Keep upgrades box.
+    // *Sell all* (D7 (a)): a quality-edged gear icon per quality (issue #30), then the Keep upgrades box.
     let foot = commands
         .spawn((
             ChildOf(frame),
@@ -962,9 +960,14 @@ fn item_window(
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SaleCount(pub usize);
 
-/// One *Sell all* square (issue #29 D7 (a)): an empty item slot edged in `quality`'s colour (Poor and
-/// Common too, which an item's slot leaves unedged), the count it would sell in its corner, off and
-/// dim when that is none, its tooltip the count, the upgrades it keeps or sells, and the value.
+/// The stock gear icon in every *Sell all* square (issue #30 D2 (a)): a fixed display picture; the
+/// square's edge says the quality. In `tools/asset-manifest`'s fixed interface list.
+pub const SALE_ICON: &str = "INV_Chest_Chain";
+
+/// One *Sell all* square (issue #29 D7 (a)): [`SALE_ICON`] in an item slot edged in `quality`'s colour
+/// (Poor and Common too, which an item's slot leaves unedged), the count it would sell in its corner,
+/// off with the icon and edge dimmed when that is none (issue #30 D2 (a)), its tooltip the count, the
+/// upgrades it keeps or sells, and the value.
 #[allow(
     clippy::too_many_arguments,
     reason = "a square's quality, what it sells, and where"
@@ -1011,7 +1014,11 @@ fn sale_square(
     let at = commands
         .spawn((
             ChildOf(row),
-            item_slot(None, None, None, side, false),
+            tinted_item_slot(
+                PortraitSource::Icon(IconRef(SALE_ICON.to_owned())),
+                (n == 0).then_some(theme::BANK_SALE_OFF_TINT),
+                side,
+            ),
             meaning.clone(),
             Tooltip(vec![
                 TipLine::new(name, TipTone::Title(theme::quality_colour(quality))),
