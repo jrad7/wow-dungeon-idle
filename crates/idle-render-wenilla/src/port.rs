@@ -269,6 +269,15 @@ impl ModelRenderer for WenillaRenderer {
             .get(&h)
             .map_or([0.0; 3], |sockets| sockets.get(socket))
     }
+
+    /// The dressed body's box height times its scale, as of the last frame; `None` before the body
+    /// is dressed, for a capsule, or for a stale handle (`[PRES-122]`).
+    fn height(&self, h: ModelHandle) -> Option<f32> {
+        lock(&self.shared)
+            .models
+            .get(&h)
+            .and_then(|sockets| sockets.height)
+    }
 }
 
 impl FxRenderer for WenillaRenderer {

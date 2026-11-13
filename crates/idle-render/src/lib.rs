@@ -345,6 +345,14 @@ pub trait ModelRenderer {
     }
     fn despawn(&mut self, h: ModelHandle);
     fn anchor(&self, h: ModelHandle, socket: Socket) -> [f32; 3];
+    /// The model's standing height in yards, from its feet to the top of its authored box, scale
+    /// included, so the app can size each model by its own (`[PRES-122]`). `None` until the renderer
+    /// knows it, for a stale handle, or for a renderer that cannot say, as the default does. It is
+    /// the authored box, so it does not move with an animation.
+    fn height(&self, h: ModelHandle) -> Option<f32> {
+        let _ = h;
+        None
+    }
 }
 
 /// Spell and aura visuals.

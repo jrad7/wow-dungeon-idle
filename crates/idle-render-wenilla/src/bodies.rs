@@ -301,11 +301,8 @@ pub(crate) fn layer_front_models(
 fn body_sockets(facts: &BodyFacts, pose: Option<&RigPose>, root: &GlobalTransform) -> Sockets {
     let feet = root.translation();
     let scale = root.affine().matrix3.x_axis.length();
-    let height = if facts.height > 0.0 {
-        facts.height * scale
-    } else {
-        DEFAULT_HEIGHT
-    };
+    let known = (facts.height > 0.0).then_some(facts.height * scale);
+    let height = known.unwrap_or(DEFAULT_HEIGHT);
     let point =
         |id: u16, fallback: Vec3| attachment_point(facts, pose, root, id).unwrap_or(fallback);
     let chest = point(ATTACH_CHEST, feet + Vec3::Y * height / 2.0);
@@ -314,6 +311,7 @@ fn body_sockets(facts: &BodyFacts, pose: Option<&RigPose>, root: &GlobalTransfor
         chest: bevy_to_wow(chest),
         hand_r: bevy_to_wow(point(ATTACH_HAND_R, chest)),
         feet: bevy_to_wow(feet),
+        height: known,
     }
 }
 
@@ -895,5 +893,27 @@ mod tests {
             })
             .unwrap();
         assert!(world.get_entity(root).is_err());
+    }
+
+    // [PRES-122] A dressed body says its own height, the authored box times the root's scale, so the
+    // hall can size a short model as it does a tall one; the head falls back to the same top.
+    #[test]
+    fn a_dressed_body_reports_its_box_height_times_its_scale() {
+        let facts = BodyFacts {
+            height: 1.6,
+            ..BodyFacts::default()
+        };
+        let root = GlobalTransform::from(
+            Transform::from_translation(Vec3::new(1.0, 2.0, 3.0)).with_scale(Vec3::splat(1.5)),
+        );
+        let sockets = body_sockets(&facts, None, &root);
+        let height = sockets.height.unwrap();
+        assert!((height - 2.4).abs() < 1e-5, "{height}");
+        assert!((sockets.head[2] - sockets.feet[2] - 2.4).abs() < 1e-5);
+        // An unknown box (no height in the file) answers nothing, rather than the fallback.
+        assert_eq!(
+            body_sockets(&BodyFacts::default(), None, &root).height,
+            None
+        );
     }
 }

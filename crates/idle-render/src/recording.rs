@@ -631,6 +631,14 @@ mod tests {
         }));
     }
 
+    // [PRES-013] The recorder has no model to measure, so it keeps the port's default.
+    #[test]
+    fn height_is_unknown_by_default() {
+        let (mut r, _log) = boxed();
+        let h = r.spawn(&defias(), "Overseer", POSE);
+        assert_eq!(r.height(h), None);
+    }
+
     // [PRES-013] A stale handle degrades instead of panicking.
     #[test]
     fn a_despawned_model_is_ignored_and_anchors_at_the_origin() {

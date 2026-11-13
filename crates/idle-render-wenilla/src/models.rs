@@ -68,6 +68,9 @@ pub(crate) struct Sockets {
     pub chest: [f32; 3],
     pub hand_r: [f32; 3],
     pub feet: [f32; 3],
+    /// The dressed body's authored box height times its scale, which `ModelRenderer::height`
+    /// answers; `None` before the body is dressed, or for a capsule.
+    pub height: Option<f32>,
 }
 
 impl Sockets {
@@ -81,6 +84,7 @@ impl Sockets {
             chest: [x, y, z + height / 2.0],
             hand_r: [x + HAND_RIGHT * sin, y - HAND_RIGHT * cos, z + height / 2.0],
             feet: pose.pos,
+            height: None,
         }
     }
 
@@ -145,5 +149,11 @@ mod tests {
         assert_eq!(sockets.get(Socket::Head), [1.0, 0.0, 2.0]);
         // Facing +x, right is -y.
         assert_eq!(sockets.get(Socket::HandR), [1.0, -0.4, 1.0]);
+    }
+
+    // [PRES-013] The height a pose assumes is only a fallback, so it is not reported as the model's.
+    #[test]
+    fn a_pose_alone_has_no_height() {
+        assert_eq!(Sockets::of_pose(pose(1.0, 0.0), 2.0).height, None);
     }
 }
