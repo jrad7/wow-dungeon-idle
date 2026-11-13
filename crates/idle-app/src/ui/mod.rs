@@ -48,7 +48,8 @@ pub use hud_frame::{hud_frame, hud_text};
 // A script presses through it, as a click does, so a modal's buttons answer it.
 pub(crate) use button::Activated;
 pub use button::{
-    Disabled, FocusFromKeys, HoverHighlight, PressFlash, UiButton, button, icon_button,
+    Disabled, FocusFromKeys, HoverHighlight, IconLabel, PressFlash, UiButton, button, icon_button,
+    icon_button_sized,
 };
 pub use containers::{
     BottomTab, CardSpec, Divider, FlatTab, Panel, PanelClose, ScrollArea, TabButton, TabUnderline,

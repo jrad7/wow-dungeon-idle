@@ -288,6 +288,10 @@ pub const COIN: f32 = 13.0;
 pub const COIN_GAP: f32 = 1.0;
 /// The hub window's header row: its left edge clears the crest.
 pub const HUB_HEADER_INDENT: f32 = WINDOW_CREST - WINDOW_PAD + SPACE_S;
+/// The hub's Log out (issue #23, `[PRES-119]`): a square icon button in the window's top-right
+/// corner, [`LOG_OUT_INSET`] in from its edges, short enough to end above the window's body.
+pub const LOG_OUT: f32 = 28.0;
+pub const LOG_OUT_INSET: f32 = SPACE_S;
 /// The guild's level, a round badge on the hub's crest (issue #21, `[PRES-119]`), like the level
 /// circle on the client's unit frames.
 pub const LEVEL_BADGE: f32 = 18.0;

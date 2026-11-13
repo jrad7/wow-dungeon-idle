@@ -167,6 +167,8 @@ const FRAME_FILES: &[&str] = &[
     "Interface\\Buttons\\UI-Quickslot2.blp",
     "Interface\\Buttons\\UI-GuildButton-PublicNote-Up.blp",
     "Interface\\Buttons\\UI-GuildButton-PublicNote-Disabled.blp",
+    // The hub's Log out, a Hearthstone-like rune in the window's corner (issue #23).
+    "Interface\\Icons\\INV_Misc_Rune_01.blp",
 ];
 
 /// `CreatureDisplayInfoExtra`'s worn columns that stand models (`benilla-units` `gear.rs`).

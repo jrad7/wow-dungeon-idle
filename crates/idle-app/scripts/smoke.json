@@ -17,7 +17,7 @@
     { "press": "Heroes" },
     { "press": "Anticipation" },
     { "press": "Guild Hall" },
-    { "press": "Main menu" },
+    { "press": "Log out" },
     { "await": "main_menu" },
     { "press": "Settings" },
     { "press": "Highest cleared dungeon" },

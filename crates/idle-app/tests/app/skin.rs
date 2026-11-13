@@ -474,6 +474,24 @@ fn every_frame_texture_is_on_the_asset_list() {
     }
 }
 
+// [PRES-091] The hub's Log out icon (issue #23) is on the derived asset list, so a page may fetch it.
+#[test]
+fn the_log_out_icon_is_on_the_asset_list() {
+    let list = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tools/asset-manifest/files.txt"
+    ))
+    .expect("the asset list");
+    let name = format!(
+        "interface/icons/{}.blp",
+        idle_app::hub::LOG_OUT_ICON.to_lowercase()
+    );
+    assert!(
+        list.lines().any(|l| l == name),
+        "{name} is not in files.txt"
+    );
+}
+
 /// Each child of `parent` that has `C`.
 fn child_with<C: Component>(app: &App, parent: Entity) -> Entity {
     app.world()

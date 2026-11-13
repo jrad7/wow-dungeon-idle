@@ -151,6 +151,52 @@ pub fn icon_button(icon: IconRef) -> impl Bundle {
     )
 }
 
+/// An icon button's label: never shown, but a script presses the button by it (as a cancel box's).
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct IconLabel;
+
+/// An [`icon_button`] `side` pixels square, its edge included, labelled `label` for scripts: the
+/// hub's Log out in its window's corner (issue #23, [`theme::LOG_OUT`]). Give it a
+/// [`super::tooltip::Tooltip`] where it is built.
+pub fn icon_button_sized(
+    fonts: &UiFonts,
+    icon: IconRef,
+    label: impl Into<String>,
+    side: f32,
+) -> impl Bundle {
+    let inner = side - 2.0 * (theme::BORDER_WIDTH + theme::SPACE_XS);
+    (
+        Button,
+        UiButton::default(),
+        TabIndex(0),
+        BackgroundColor(theme::BUTTON),
+        BorderColor::all(theme::BORDER),
+        Outline::new(px(0), px(0), theme::TRANSPARENT),
+        Node {
+            width: px(side),
+            height: px(side),
+            flex_shrink: 0.0,
+            padding: UiRect::all(px(theme::SPACE_XS)),
+            border: UiRect::all(px(theme::BORDER_WIDTH)),
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            ..default()
+        },
+        children![
+            portrait(PortraitSource::Icon(icon), inner),
+            (
+                IconLabel,
+                theme::text(fonts, label, theme::FONT_BODY, theme::TEXT),
+                Node {
+                    display: Display::None,
+                    ..default()
+                },
+                Visibility::Hidden,
+            ),
+        ],
+    )
+}
+
 /// The face a button shows for how it stands now.
 pub(crate) fn button_colour(interaction: Interaction, disabled: bool, selected: bool) -> Color {
     match (disabled, interaction, selected) {

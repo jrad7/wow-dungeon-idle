@@ -4931,6 +4931,7 @@ interface/icons/inv_misc_orb_01.blp
 interface/icons/inv_misc_orb_02.blp
 interface/icons/inv_misc_orb_03.blp
 interface/icons/inv_misc_pelt_bear_03.blp
+interface/icons/inv_misc_rune_01.blp
 interface/icons/inv_pants_01.blp
 interface/icons/inv_pants_02.blp
 interface/icons/inv_pants_03.blp

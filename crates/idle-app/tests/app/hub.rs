@@ -21,8 +21,8 @@ use idle_app::hub::{
 };
 use idle_app::screens::Intent;
 use idle_app::ui::{
-    BottomTab, CoinIcon, EditButton, EditLabel, SlotFrame, Tooltip, UiWindow, WindowCrest,
-    WindowFill, WindowTitle, WindowTitleTail, theme,
+    BottomTab, CoinIcon, EditButton, EditLabel, IconLabel, SlotFrame, Tooltip, UiWindow,
+    WindowCrest, WindowFill, WindowTitle, WindowTitleTail, theme,
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_sim::{Command, Game};
@@ -204,8 +204,8 @@ fn key(app: &mut App, code: KeyCode) {
 }
 
 // [PRES-119] The hub is one window: the guild's name on its banner with an edit icon beside it, its
-// level on the crest, its gold at the tab row's end, the roster's size on the Roster window, Main menu
-// in the header, the tabs below the body (issue #21). `3` picks the guild bank (`[PRES-062]`).
+// level on the crest, its gold at the tab row's end, the roster's size on the Roster window, an empty
+// header (Log out is in the corner, issue #23), the tabs below the body (issue #21). `3` picks the guild bank (`[PRES-062]`).
 #[test]
 fn the_hub_is_one_window_with_its_tabs_below() {
     let mut app = hub(1280, 720, 1.0);
@@ -261,7 +261,7 @@ fn the_hub_is_one_window_with_its_tabs_below() {
         "the guild's name is the hub window's title, the roster's size the Roster window's"
     );
     let header = texts_under::<HubHeader>(&mut app);
-    assert_eq!(header, vec!["Main menu".to_owned()], "only Main menu");
+    assert!(header.is_empty(), "nothing in the header: {header:?}");
     // The edit icon in the banner, after the title, labelled "Rename" (its flat mark an "E").
     let tail = tail_texts(&mut app);
     assert!(tail.contains(&"Rename".to_owned()), "{tail:?}");
@@ -350,7 +350,8 @@ fn the_hub_is_one_window_with_its_tabs_below() {
         "no stage, the whole fill again"
     );
     // The header and the marks stay on every tab.
-    assert_eq!(texts_under::<HubHeader>(&mut app), vec!["Main menu"]);
+    assert!(texts_under::<HubHeader>(&mut app).is_empty());
+    assert_eq!(log_out(&mut app).len(), 1, "Log out stays");
     assert!(tail_texts(&mut app).contains(&"Rename".to_owned()));
 }
 
@@ -390,6 +391,84 @@ fn the_edit_icon_renames_from_the_keyboard() {
     );
 }
 
+/// The hub's Log out buttons.
+fn log_out(app: &mut App) -> Vec<Entity> {
+    let world = app.world_mut();
+    world
+        .query::<(Entity, &HubButton)>()
+        .iter(world)
+        .filter(|(_, b)| **b == HubButton::LogOut)
+        .map(|(e, _)| e)
+        .collect()
+}
+
+// [PRES-119] Log out is an icon in the hub window's top-right corner (issue #23), outside the header,
+// which is empty and takes no room; labelled "Log out" for scripts, with its tooltip; `Enter` on it
+// goes back to the main menu.
+#[test]
+fn log_out_is_in_the_corner_and_goes_to_the_menu() {
+    let mut app = hub(1280, 720, 1.0);
+    let found = log_out(&mut app);
+    assert_eq!(found.len(), 1, "one Log out");
+    let button = found[0];
+    {
+        let world = app.world_mut();
+        let header = world
+            .query_filtered::<Entity, With<HubHeader>>()
+            .single(world)
+            .expect("the header");
+        let mut up = Some(button);
+        while let Some(at) = up {
+            assert_ne!(at, header, "Log out is not in the header");
+            up = world.get::<ChildOf>(at).map(ChildOf::parent);
+        }
+        assert_eq!(
+            world.get::<Node>(header).map(|n| n.display),
+            Some(Display::None),
+            "an empty header takes no room"
+        );
+        let labels: Vec<String> = world
+            .query_filtered::<(&Text, &ChildOf), With<IconLabel>>()
+            .iter(world)
+            .filter(|(_, c)| c.parent() == button)
+            .map(|(t, _)| t.0.clone())
+            .collect();
+        assert_eq!(labels, vec!["Log out"], "pressed by its label");
+        let tip = world.get::<Tooltip>(button).expect("a tooltip").text();
+        assert_eq!(tip, vec!["Log out", "Back to the main menu"]);
+    }
+    assert!(
+        !texts_under::<HubHeader>(&mut app).contains(&"Main menu".to_owned()),
+        "no Main menu"
+    );
+    // In the window's top-right corner, above its body and clear of the banner.
+    let at = rect_of(&mut app, button);
+    let window = rect::<HubWindow>(&mut app);
+    let body = rect::<HubBody>(&mut app);
+    let edit = rect::<EditButton>(&mut app);
+    assert!(
+        at.max.x <= window.max.x + 0.5
+            && at.min.y >= window.min.y - 0.5
+            && window.max.x - at.max.x < theme::SPACE_XL
+            && at.min.y - window.min.y < theme::SPACE_XL,
+        "in the corner: {at:?} of {window:?}"
+    );
+    assert!(
+        at.max.y <= body.min.y + 0.5,
+        "above the body: {at:?} {body:?}"
+    );
+    assert!(
+        at.min.x >= edit.max.x,
+        "clear of the banner: {at:?} {edit:?}"
+    );
+
+    app.world_mut().resource_mut::<InputFocus>().0 = Some(button);
+    key(&mut app, KeyCode::Enter);
+    until(&mut app, "the main menu", |app| {
+        state(app) == AppState::MainMenu
+    });
+}
+
 // [PRES-061] The hub at both sizes, at both ends of the UI scale: nothing leaves the screen or its
 // parent, the window and its tabs included. With the longest name the rules allow, the edit icon is
 // still whole on the banner, after the title, and the gold clears the last tab (issue #21). The
@@ -413,6 +492,14 @@ fn the_hub_fits_at_either_size_or_scale() {
                 if edit.min.x < title.max.x - 0.5 || edit.max.x > window.max.x + 0.5 {
                     failures.push(format!(
                         "{at}: the edit icon {edit:?} is not after the title {title:?} in {window:?}"
+                    ));
+                }
+                // Log out in the corner, clear of the banner's edit icon (issue #23).
+                let out = log_out(&mut app);
+                let out = rect_of(&mut app, out[0]);
+                if out.min.x < edit.max.x - 0.5 || out.max.x > window.max.x + 0.5 {
+                    failures.push(format!(
+                        "{at}: Log out {out:?} is not right of the edit icon {edit:?} in {window:?}"
                     ));
                 }
                 // The roster rows scroll, so `overflows` skips them: their three pictures must
@@ -536,6 +623,14 @@ fn roster_frames(app: &mut App) -> Vec<(Rect, Rect)> {
             (on_screen(frame), on_screen(row))
         })
         .collect()
+}
+
+/// `entity`'s rectangle on screen.
+fn rect_of(app: &mut App, entity: Entity) -> Rect {
+    let world = app.world();
+    let node = world.get::<ComputedNode>(entity).expect("laid out");
+    let at = world.get::<UiGlobalTransform>(entity).expect("placed");
+    Rect::from_center_size(at.translation, node.size())
 }
 
 /// The one `T`'s rectangle on screen.

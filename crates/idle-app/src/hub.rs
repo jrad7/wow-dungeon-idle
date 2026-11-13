@@ -2,9 +2,9 @@
 //!
 //! - The window's banner holds the guild's name, with an edit icon beside it that renames; its corner
 //!   holds the guild's faction crest, with the guild's level as a round badge on it; its gold sits at
-//!   the right end of the tab row (issue #21, D2). The header row under the banner holds only Main
-//!   menu, at its right, and the rename field while renaming. The roster's size is on the Guild Hall's
-//!   Roster window. All of it is refreshed from the snapshot when [`Session::view_builds`] moves, not
+//!   the right end of the tab row (issue #21, D2). Log out is an icon in the window's top-right corner
+//!   (issue #23); the header row under the banner holds the rename field while renaming, and takes no
+//!   room otherwise. The roster's size is on the Guild Hall's Roster window. All of it is refreshed from the snapshot when [`Session::view_builds`] moves, not
 //!   with the body, and shows on every tab (`[PRES-119]`).
 //! - The body is the selected tab's screen: the Guild Hall (`hall/`), the hero sheet (`sheet/`), the
 //!   guild bank (`bank/`), Candidates (`candidates.rs`), History (`history.rs`) and Settings
@@ -17,6 +17,7 @@
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use idle_content::common::Faction;
+use idle_render::IconRef;
 use idle_sim::Command;
 use idle_sim::state::HeroId;
 
@@ -26,8 +27,8 @@ use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
     ModalSpec, Part, Tabs, TextValue, TipLine, TipTone, Tooltip, UiEvent, UiFonts, UiWindow,
-    WindowCrest, WindowTitle, WindowTitleTail, bottom_tabs, button, coins, edit_button, modal,
-    text_field, theme, window,
+    WindowCrest, WindowTitle, WindowTitleTail, bottom_tabs, button, coins, edit_button,
+    icon_button_sized, modal, text_field, theme, window,
 };
 
 /// The hub's tabs, in the row's order.
@@ -87,7 +88,7 @@ pub struct HubBody;
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct HubWindow;
 
-/// The window's header row: Main menu at its right, and the rename field at its left while renaming.
+/// The window's header row: the rename field while renaming, nothing (and no height) otherwise.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct HubHeader;
 
@@ -109,8 +110,13 @@ pub enum HubButton {
     Rename,
     SaveName,
     CancelName,
-    Menu,
+    /// Back to the main menu: the icon in the window's top-right corner (issue #23).
+    LogOut,
 }
+
+/// The Log out button's icon, a Hearthstone-like rune (issue #23, `[PRES-119]`); its file is on the
+/// derived asset list (`tools/asset-manifest/src/derive.rs`).
+pub const LOG_OUT_ICON: &str = "INV_Misc_Rune_01";
 
 /// The guild name's field, while renaming.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -185,14 +191,41 @@ fn open_hub(
     let frame = commands
         .spawn((ChildOf(root), HubWindow, window(&fonts, title, crest)))
         .id();
+    // Log out sits in the window's top-right corner, as the client's close button does, short enough
+    // to end above the body. Spawned once and never rebuilt.
+    commands
+        .spawn((
+            ChildOf(frame),
+            Node {
+                position_type: PositionType::Absolute,
+                top: px(theme::LOG_OUT_INSET),
+                right: px(theme::LOG_OUT_INSET),
+                ..default()
+            },
+            ZIndex(3),
+        ))
+        .with_child((
+            icon_button_sized(
+                &fonts,
+                IconRef(LOG_OUT_ICON.to_owned()),
+                "Log out",
+                theme::LOG_OUT,
+            ),
+            HubButton::LogOut,
+            Tooltip(vec![
+                TipLine::new("Log out", TipTone::Title(theme::WINDOW_TITLE)),
+                TipLine::new("Back to the main menu", TipTone::Body),
+            ]),
+        ));
     commands.spawn((
         ChildOf(frame),
         HubHeader,
         Node {
+            // No rename under way, no room: the body starts under the banner.
+            display: Display::None,
             flex_shrink: 0.0,
             flex_wrap: FlexWrap::Wrap,
             align_items: AlignItems::Center,
-            justify_content: JustifyContent::SpaceBetween,
             column_gap: px(theme::SPACE_L),
             row_gap: px(theme::SPACE_S),
             // Padding, not a margin: a margin wider than a headless (zero) screen goes negative.
@@ -253,7 +286,7 @@ fn follow_tab(tab: Res<HubTab>, mut rows: Query<&mut Tabs, With<HubTabs>>) {
     }
 }
 
-/// Rename and Main menu; a modal's yes renames.
+/// Rename and Log out; a modal's yes renames.
 #[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn read_header(
     mut commands: Commands,
@@ -295,7 +328,7 @@ fn read_header(
                             .id();
                         state.asked = Some((id, name));
                     }
-                    HubButton::Menu => {
+                    HubButton::LogOut => {
                         intents.write(Intent::QuitToMenu);
                     }
                 }
@@ -330,7 +363,7 @@ fn build_header(
     mut session: ResMut<Session>,
     mut state: ResMut<HeaderState>,
     mut focus: ResMut<InputFocus>,
-    headers: Query<(Entity, Option<&Children>), With<HubHeader>>,
+    mut headers: Query<(Entity, Option<&Children>, &mut Node), With<HubHeader>>,
     windows: Query<Entity, With<HubWindow>>,
     children: Query<&Children>,
     parents: Query<&ChildOf>,
@@ -339,7 +372,7 @@ fn build_header(
     buttons: Query<&HubButton>,
     names: Query<&TextValue, With<GuildNameField>>,
 ) {
-    let Some((header, old)) = headers.iter().next() else {
+    let Some((header, old, mut shown)) = headers.iter_mut().next() else {
         return;
     };
     session.view();
@@ -381,9 +414,16 @@ fn build_header(
         row_gap: px(theme::SPACE_XS),
         ..default()
     };
-    // The rename at the left, while it is under way; Main menu at the right, always.
+    // The rename, while it is under way; with none, the header takes no room.
+    let display = if state.renaming {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if shown.display != display {
+        shown.display = display;
+    }
     let renaming = commands.spawn((ChildOf(header), row())).id();
-    let controls = commands.spawn((ChildOf(header), row())).id();
     let mut built: Vec<(HubButton, Entity)> = Vec::new();
     let mut add = |commands: &mut Commands, at: Entity, label: &str, meaning: HubButton| {
         let id = commands
@@ -406,13 +446,12 @@ fn build_header(
         add(&mut commands, renaming, "Save name", HubButton::SaveName);
         add(&mut commands, renaming, "Cancel", HubButton::CancelName);
     }
-    add(&mut commands, controls, "Main menu", HubButton::Menu);
     // Rename puts the caret in the field; a button of the header keeps its focus on the new one. The
-    // edit icon is not rebuilt, so a focus on it stays where it is.
+    // edit icon and Log out are not rebuilt, so a focus on either stays where it is.
     if let (true, Some(field)) = (kept == Some(HubButton::Rename) || field_focused, field) {
         focus.0 = Some(field);
     } else if let Some(kept) = kept
-        && kept != HubButton::Rename
+        && matches!(kept, HubButton::SaveName | HubButton::CancelName)
     {
         focus.0 = built.iter().find(|(b, _)| *b == kept).map(|(_, e)| *e);
     }
