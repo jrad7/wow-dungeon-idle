@@ -139,7 +139,9 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
   which `bar::follow_backdrops` keeps in step when `tint_fill` recolours the fill.
 - **Portraits** ask the port for an `ImageHandle`, and `PortImages` is the seam from each renderer's
   registry to a Bevy image, which is the only code that knows both registries. `PortImage.crop` is applied there.
-- **Keyboard** (`[PRES-062]`): the arrows move the focus and `Enter` presses. `Tab` and `1–6` belong to
+- **Keyboard** (`[PRES-062]`): the arrows move the focus and `Enter` presses. The focused button wears
+  a gold ring only while the keyboard put the focus there (`FocusFromKeys`, as tooltips do): a click
+  focuses a button without one (issue #30). `Tab` and `1–6` belong to
   a `Tabs` row with `hotkeys`, except that inside a modal `Tab` moves the focus, which stays trapped, and a
   focused `TextField` takes them as text. `Esc`
   answers the top modal `false`. A screen's root needs a `TabGroup` for its buttons to be reachable.

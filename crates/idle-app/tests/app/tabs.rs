@@ -22,7 +22,9 @@ use idle_app::choice_ui::ChoiceAnswer;
 use idle_app::hall::HallButton;
 use idle_app::hub::{HubTab, HubTabs};
 use idle_app::screens::{CommandFailures, Intent};
-use idle_app::ui::{Disabled, ModalAnswer, RollButton, RollFace, Tooltip, UiButton};
+use idle_app::ui::{
+    Disabled, ItemSlotPick, ModalAnswer, RollButton, RollFace, Tooltip, UiButton, theme,
+};
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
 use idle_content::progression::Quality;
@@ -505,6 +507,120 @@ fn bank_reset_clears_the_filters() {
     assert_eq!((filters.slot, filters.class), (None, None));
     assert_eq!(filters.hero, Some(HeroId(1)), "the picked hero stays");
     assert!(reset(&mut app).1, "off again");
+}
+
+/// The `Interaction` a pointer would give a node this frame, for a harness with no window: Bevy's
+/// `ui_focus_system` finds no cursor and clears every `Interaction`, so this sets it just after.
+#[derive(Resource, Default)]
+struct Pointer(Option<(Entity, Interaction)>);
+
+fn point(pointer: Res<Pointer>, mut nodes: Query<&mut Interaction>) {
+    if let Some((entity, interaction)) = pointer.0
+        && let Ok(mut node) = nodes.get_mut(entity)
+    {
+        node.set_if_neq(interaction);
+    }
+}
+
+/// A pointer press and release over `entity`, as the toolkit reads one (`Interaction`).
+fn pointer_click(app: &mut App, entity: Entity) {
+    if !app.world().contains_resource::<Pointer>() {
+        app.init_resource::<Pointer>();
+        app.add_systems(PreUpdate, point.after(bevy::ui::UiSystems::Focus));
+    }
+    for step in [
+        Interaction::Pressed,
+        Interaction::Hovered,
+        Interaction::None,
+    ] {
+        app.world_mut().resource_mut::<Pointer>().0 = Some((entity, step));
+        app.update();
+    }
+    app.world_mut().resource_mut::<Pointer>().0 = None;
+    settle(app);
+}
+
+/// A key pressed and let go.
+fn key(app: &mut App, code: KeyCode) {
+    for state in [ButtonState::Pressed, ButtonState::Released] {
+        app.world_mut().write_message(KeyboardInput {
+            key_code: code,
+            logical_key: Key::Unidentified(bevy::input::keyboard::NativeKey::Unidentified),
+            state,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+    }
+    settle(app);
+}
+
+/// Every focus ring standing: the buttons with a non-zero `Outline`.
+fn rings(app: &mut App) -> Vec<(Entity, f32)> {
+    let world = app.world_mut();
+    let mut query = world.query_filtered::<(Entity, &Outline), With<UiButton>>();
+    query
+        .iter(world)
+        .filter_map(|(e, o)| match o.width {
+            Val::Px(w) if w > 0.0 => Some((e, w)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Whether the cell's picked layer shows.
+fn picked_shows(app: &mut App, cell: Entity) -> bool {
+    let world = app.world_mut();
+    let mut layers = world.query_filtered::<(&ChildOf, &Visibility), With<ItemSlotPick>>();
+    layers
+        .iter(world)
+        .any(|(parent, v)| parent.parent() == cell && *v != Visibility::Hidden)
+}
+
+/// The bank cell holding `item`.
+fn cell_of(app: &mut App, item: ItemInstanceId) -> Entity {
+    let cell = bank_buttons(app, |b| *b == BankButton::Item(item));
+    assert_eq!(cell.len(), 1, "a cell for {item:?}");
+    cell[0].0
+}
+
+// [PRES-062] [PRES-126] spec 10 §3.8, issue #30 D3 (a): a click picks a bank item (its glow) and takes
+// the focus, but leaves no focus ring; a second click unpicks it and nothing is ringed. The keyboard's
+// focus still wears the ring.
+#[test]
+fn bank_click_leaves_no_focus_ring() {
+    let mut app = hub(after_a_clear());
+    open_tab(&mut app, HubTab::Bank);
+    let item = grid_order(&mut app)[0];
+    let cell = cell_of(&mut app, item);
+    pointer_click(&mut app, cell);
+    assert_eq!(
+        app.world().resource::<BankFilters>().0.picked,
+        Some(item),
+        "the click picks the item"
+    );
+    let cell = cell_of(&mut app, item);
+    assert!(picked_shows(&mut app, cell), "the picked item glows");
+    assert!(
+        app.world().resource::<InputFocus>().0.is_some(),
+        "the click still takes the focus"
+    );
+    assert_eq!(rings(&mut app), Vec::new(), "no ring after a click");
+
+    pointer_click(&mut app, cell);
+    assert_eq!(app.world().resource::<BankFilters>().0.picked, None);
+    let cell = cell_of(&mut app, item);
+    assert!(!picked_shows(&mut app, cell), "the glow goes");
+    assert_eq!(rings(&mut app), Vec::new(), "and no ring is left behind");
+
+    key(&mut app, KeyCode::ArrowDown);
+    let focused = app.world().resource::<InputFocus>().0.expect("a focus");
+    assert_eq!(
+        rings(&mut app),
+        vec![(focused, theme::FOCUS_WIDTH)],
+        "the keyboard's focus wears the ring"
+    );
 }
 
 // [PRES-126] [PRES-060] [PRES-063] spec 10 §3.7, issue #29 D3 (a): the Item window offers Equip on as a

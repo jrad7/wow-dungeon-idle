@@ -485,16 +485,19 @@ pub(crate) fn show_highlights(
     }
 }
 
-/// The focused button wears a ring.
+/// `[PRES-062]` The focused button wears a ring while the keyboard moved the focus there
+/// (`FocusFromKeys`), the rule its tooltip follows (issue #20). A click still takes the focus, so the
+/// arrows go on from the clicked button, but leaves no ring behind (issue #30).
 pub(crate) fn show_focus(
     focus: Res<InputFocus>,
+    from_keys: Res<FocusFromKeys>,
     mut buttons: Query<(Entity, &mut Outline), With<UiButton>>,
 ) {
-    if !focus.is_changed() {
+    if !focus.is_changed() && !from_keys.is_changed() {
         return;
     }
     for (entity, mut outline) in &mut buttons {
-        *outline = if focus.0 == Some(entity) {
+        *outline = if from_keys.0 && focus.0 == Some(entity) {
             Outline::new(px(theme::FOCUS_WIDTH), px(0), theme::FOCUS)
         } else {
             Outline::new(px(0), px(0), theme::TRANSPARENT)
