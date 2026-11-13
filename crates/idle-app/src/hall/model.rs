@@ -236,8 +236,12 @@ pub struct Plate {
     pub name: String,
     /// The name's colour, in words beside it on the roster (`[PRES-061]`); `None` for a random.
     pub rarity: Option<Rarity>,
+    /// The spec's icon, before the name on the plate (issue #23); `None` for a random, or where
+    /// content gives none.
+    pub icon: Option<IconRef>,
+    /// The spec's line for a hero, in the plate's tooltip (issue #23); the role's word for a random.
     pub line: String,
-    /// The plate's hover line.
+    /// The plate's last hover line: what a click does.
     pub hover: String,
 }
 
@@ -256,6 +260,7 @@ pub fn plate(db: &ContentDb, snapshot: &Snapshot, picks: &Picks, slot: usize) ->
             crest: Some((hero.class.clone(), hero.race.clone())),
             name: hero.name.clone(),
             rarity: Some(hero.rarity),
+            icon: spec_icon(db, hero),
             line: spec_line(db, hero),
             hover: "Click to take them out of the party".to_owned(),
         },
@@ -265,6 +270,7 @@ pub fn plate(db: &ContentDb, snapshot: &Snapshot, picks: &Picks, slot: usize) ->
             crest: None,
             name: "Random".to_owned(),
             rarity: None,
+            icon: None,
             line: PLACES.get(slot).map_or("", |r| role_word(*r)).to_owned(),
             hover: "Found when the run starts".to_owned(),
         },
@@ -615,6 +621,8 @@ mod tests {
         };
         assert!(portrait.contains(sex), "{portrait}");
         assert!(!first.line.is_empty() && !first.line.starts_with("Slot"));
+        assert_eq!(first.icon, spec_icon(&db, hero));
+        assert!(first.icon.is_some(), "content names the spec's icon");
 
         // The healer's place, unless the hero took it; then the tank's.
         let empty = if place == 1 { 0 } else { 1 };
@@ -625,6 +633,7 @@ mod tests {
         assert_eq!(random.line, role_word(PLACES[empty]));
         assert_eq!(random.hover, "Found when the run starts");
         assert_eq!(random.rarity, None);
+        assert_eq!(random.icon, None);
         assert_eq!(trait_lines(&db, hero).len(), hero.traits.len());
     }
 

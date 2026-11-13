@@ -33,9 +33,9 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    Disabled, GoldEdge, ModalSpec, Part, Portrait, PortraitSource, SeeThrough, Skin, TipLine,
-    TipTone, Tooltip, UiButton, UiEvent, UiFonts, big_button, button, cancel_box, check_box,
-    divider, empty_portrait, gold_edge, icon_button, modal, scroll_body, selectable_row_frame,
+    Disabled, GoldEdge, ModalSpec, Portrait, PortraitSource, SeeThrough, TipLine, TipTone, Tooltip,
+    UiButton, UiEvent, UiFonts, big_button, button, cancel_box, check_box, divider, empty_portrait,
+    gold_edge, icon_button, modal, round_rim, rounded_row_frame, scroll_body, selectable_row_frame,
     slot_frame, theme, window,
 };
 use model::{
@@ -86,7 +86,8 @@ pub struct StarOpening(pub usize);
 pub struct SlotPlate {
     pub slot: usize,
     pub name: Entity,
-    pub line: Entity,
+    /// The spec's icon before the name (issue #23), hidden for a random.
+    pub icon: Entity,
     /// The role's word over the frame's open middle, shown while the place is empty.
     pub empty: Entity,
 }
@@ -529,15 +530,24 @@ fn sync_picks(
             }
             tint.set_if_neq(TextColor(colour));
         }
-        if let Ok((mut text, _, _, _)) = texts.get_mut(parts.line)
-            && text.0 != shown.line
-        {
-            text.0.clone_from(&shown.line);
+        if let Ok((mut picture, mut node, mut visible)) = portraits.get_mut(parts.icon) {
+            match &shown.icon {
+                Some(icon) => {
+                    show_portrait(&mut picture, &mut node, PortraitSource::Icon(icon.clone()));
+                    visible.set_if_neq(Visibility::Inherited);
+                }
+                None => {
+                    visible.set_if_neq(Visibility::Hidden);
+                }
+            }
         }
-        let want = Tooltip(vec![
-            TipLine::new(shown.name.clone(), TipTone::Title(colour)),
-            TipLine::new(shown.hover.clone(), TipTone::Dim),
-        ]);
+        // The spec's line is in the hover now, between the name and what a click does (issue #23).
+        let mut want = vec![TipLine::new(shown.name.clone(), TipTone::Title(colour))];
+        if shown.hero.is_some() {
+            want.push(TipLine::new(shown.line.clone(), TipTone::Body));
+        }
+        want.push(TipLine::new(shown.hover.clone(), TipTone::Dim));
+        let want = Tooltip(want);
         if *tip != want {
             *tip = want;
         }
@@ -811,9 +821,11 @@ fn roster_row(
     ));
 }
 
-/// A party place's container (issue #21, round 2): the action button's slot frame with an open
-/// middle, where the place's model stands and an empty place shows its role's word, over a name plate:
-/// the name in its rarity's colour and the spec's line, on solid black (issue #21 round 3). `stage::place_star` sizes and places it on the star; [`sync_picks`] fills it.
+/// A party place's container (issue #21, round 2): a rounded rim with an open middle (issue #23,
+/// D1 (a)), where the place's model stands and an empty place shows its role's word, over a rounded
+/// name plate: the spec's icon and the name in its rarity's colour, on solid black (issue #21 round
+/// 3); the spec's line is in its tooltip (issue #23). `stage::place_star` sizes and places it on the
+/// star; [`sync_picks`] fills it.
 fn star_place(
     commands: &mut Commands,
     stage: Entity,
@@ -842,7 +854,8 @@ fn star_place(
         ))
         .id();
     // The frame: its rim only, so the model behind shows through the middle (the stage is the
-    // window's hole).
+    // window's hole). The client's tooltip edge stays sharp at any size, as the slot art did not
+    // (issue #23).
     let opening = commands
         .spawn((
             ChildOf(container),
@@ -857,16 +870,7 @@ fn star_place(
             Pickable::IGNORE,
         ))
         .id();
-    commands.spawn((
-        ChildOf(opening),
-        Node {
-            border: UiRect::all(px(theme::BORDER_WIDTH)),
-            ..fill()
-        },
-        BorderColor::all(theme::BORDER),
-        Skin::Art(Part::SlotFrame),
-        Pickable::IGNORE,
-    ));
+    commands.spawn((ChildOf(opening), round_rim()));
     let empty = commands
         .spawn((
             ChildOf(opening),
@@ -881,13 +885,14 @@ fn star_place(
     let at = commands
         .spawn((
             ChildOf(container),
-            selectable_row_frame(theme::PLATE_MIN_HEIGHT),
+            rounded_row_frame(theme::PLATE_MIN_HEIGHT),
             meaning.clone(),
             Tooltip(Vec::new()),
         ))
         .id();
     built.push((meaning, at));
     // The plate takes the container's height under the frame, whatever its text.
+    let round = BorderRadius::all(px(theme::ROUND_RADIUS));
     commands.entity(at).insert(Node {
         flex_grow: 1.0,
         min_height: px(0),
@@ -896,26 +901,42 @@ fn star_place(
         align_items: AlignItems::Center,
         padding: UiRect::axes(px(theme::SPACE_XS), px(0)),
         overflow: Overflow::clip(),
+        border_radius: round,
         ..default()
     });
-    // Under everything on the plate, its highlight included: solid black (issue #21 round 3).
+    // Under everything on the plate, its highlight included: solid black (issue #21 round 3),
+    // rounded as the plate (issue #23).
     commands.spawn((
         ChildOf(at),
-        fill(),
+        Node {
+            border_radius: round,
+            ..fill()
+        },
         BackgroundColor(theme::PLATE_FILL),
         ZIndex(-1),
         Pickable::IGNORE,
     ));
+    commands.spawn((ChildOf(at), round_rim()));
+    // One row: the spec's icon, then the name (issue #23).
     let words = commands
         .spawn((
             ChildOf(at),
             Node {
-                flex_direction: FlexDirection::Column,
+                flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
+                column_gap: px(theme::SPACE_XS),
                 max_width: percent(100),
                 overflow: Overflow::clip(),
                 ..default()
             },
+            Pickable::IGNORE,
+        ))
+        .id();
+    let icon = commands
+        .spawn((
+            ChildOf(words),
+            empty_portrait(theme::PLATE_ICON),
+            Visibility::Hidden,
             Pickable::IGNORE,
         ))
         .id();
@@ -928,19 +949,10 @@ fn star_place(
             Pickable::IGNORE,
         ))
         .id();
-    let line = commands
-        .spawn((
-            ChildOf(words),
-            small(fonts, String::new(), theme::TEXT_DIM),
-            TextLayout::new_with_no_wrap(),
-            theme::text_shadow(),
-            Pickable::IGNORE,
-        ))
-        .id();
     commands.entity(at).insert(SlotPlate {
         slot,
         name,
-        line,
+        icon,
         empty,
     });
 }

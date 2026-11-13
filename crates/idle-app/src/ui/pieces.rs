@@ -788,6 +788,34 @@ pub fn selectable_row_frame(height: f32) -> impl Bundle {
     (row_face(height), children![(RowHighlight, layer())])
 }
 
+/// A [`selectable_row_frame`] with corners rounded at [`theme::ROUND_RADIUS`] (issue #23): the party
+/// plates under [`round_rim`]. Its highlight carries the radius itself, since Bevy rounds an image by
+/// its own node's radius and a parent's clip is square. The screen rounds the face when it sets the
+/// row's `Node`.
+pub fn rounded_row_frame(height: f32) -> impl Bundle {
+    (
+        row_face(height),
+        children![(
+            RowHighlight,
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                top: px(0),
+                right: px(0),
+                bottom: px(0),
+                border_radius: BorderRadius::all(px(theme::ROUND_RADIUS)),
+                ..default()
+            },
+            ImageNode {
+                image_mode: NodeImageMode::Stretch,
+                ..default()
+            },
+            Visibility::Hidden,
+            Pickable::IGNORE,
+        )],
+    )
+}
+
 fn row_face(height: f32) -> impl Bundle {
     (
         Button,

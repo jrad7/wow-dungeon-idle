@@ -275,8 +275,9 @@ pub(crate) fn stand_party(
     let mut rects = [(Vec2::ZERO, Vec2::ZERO); PARTY_SLOTS];
     for (opening, node, at) in &openings {
         if let Some(rect) = rects.get_mut(opening.0) {
-            // The model stands inside the frame's rim.
-            let inset = node.size() * crate::ui::theme::SLOT_FRAME_PAD;
+            // The model stands inside the frame's rim (issue #23): the rounded rim's drawn edge, in
+            // logical pixels, so in physical ones here.
+            let inset = Vec2::splat(crate::ui::theme::RIM_WIDTH / node.inverse_scale_factor());
             *rect = (at.translation, node.size() - 2.0 * inset);
         }
     }

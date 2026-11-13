@@ -17,14 +17,14 @@ use bevy::time::TimeUpdateStrategy;
 use idle_app::hall::stage::{PartyModels, home_camera, view_camera};
 use idle_app::hall::{
     CropToFill, DungeonText, DungeonTick, HallButton, HallPicks, PartyEdge, PartyStage,
-    SelectedHero, SlotPlate, StarPlace, TalentDot,
+    SelectedHero, SlotPlate, StarOpening, StarPlace, TalentDot,
 };
 use idle_app::hub::{GuildNameField, HubButton, HubTab};
 use idle_app::render::{ActiveRenderer, Rendered};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::ui::{
-    CancelBox, CancelLabel, Disabled, Divider, GoldEdge, ModalAnswer, Portrait, PortraitSource,
-    SlotFrame, SlotPicture, TextValue, Tooltip, UiButton, WindowTitle, theme,
+    CancelBox, CancelLabel, Disabled, Divider, GoldEdge, ModalAnswer, Part, Portrait,
+    PortraitSource, Skin, SlotFrame, SlotPicture, TextValue, Tooltip, UiButton, WindowTitle, theme,
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
@@ -953,6 +953,106 @@ fn the_party_stands_on_the_stage() {
     });
     assert_eq!(standing(&app), 0, "the main menu has none");
     assert_eq!(stage_calls(&log, since).1, 2);
+}
+
+// [PRES-122] [PRES-061] spec 10 §3.7 (issue #23, owner point 1): a filled place's plate shows the
+// spec's icon before the name, not the spec's name; the spec's line is in the plate's tooltip. An
+// empty place's plate hides the icon.
+#[test]
+fn party_plate_shows_the_spec_icon_not_its_name() {
+    let mut app = hall(founded());
+    let hero = snapshot(&app).roster[0].clone();
+    let db = idle_content::load_dir(content()).expect("the base pack");
+    let icon = idle_app::hall::model::spec_icon(&db, &hero).expect("the spec's icon");
+    let line = idle_app::hall::model::spec_line(&db, &hero);
+    let row = enabled(&mut app, &HallButton::Hero(hero.id));
+    click(&mut app, row);
+    assert_eq!(place_of(&app, hero.id), Some(0), "the tank's place");
+    let world = app.world_mut();
+    let mut plates = world.query::<(Entity, &SlotPlate)>();
+    let plates: Vec<(Entity, SlotPlate)> = plates.iter(world).map(|(e, p)| (e, *p)).collect();
+    let (at, plate) = plates.iter().find(|(_, p)| p.slot == 0).expect("place 0");
+    assert_eq!(
+        world.get::<Portrait>(plate.icon).expect("the icon").source,
+        PortraitSource::Icon(icon)
+    );
+    assert_ne!(
+        world.get::<Visibility>(plate.icon),
+        Some(&Visibility::Hidden)
+    );
+    let words: Vec<String> = under(world, *at)
+        .into_iter()
+        .filter_map(|e| world.get::<Text>(e).map(|t| t.0.clone()))
+        .collect();
+    assert!(words.contains(&hero.name), "{words:?}");
+    assert!(
+        !words.contains(&line),
+        "the spec's line is not on the plate"
+    );
+    let tip: Vec<String> = world
+        .get::<Tooltip>(*at)
+        .expect("the plate's tooltip")
+        .0
+        .iter()
+        .map(|l| l.text.clone())
+        .collect();
+    assert_eq!(
+        tip,
+        [
+            hero.name.clone(),
+            line,
+            "Click to take them out of the party".to_owned()
+        ]
+    );
+    let (_, empty) = plates.iter().find(|(_, p)| p.slot == 1).expect("place 1");
+    assert_eq!(
+        world.get::<Visibility>(empty.icon),
+        Some(&Visibility::Hidden)
+    );
+}
+
+// [PRES-060] spec 10 §3.7 (issue #23, D1 (a), owner point 6): each place's opening and plate wear the
+// client's tooltip edge, rounded and sharp at any size, not the stretched slot art; the plate and its
+// fill are rounded to match.
+#[test]
+fn star_frames_wear_the_round_rim() {
+    let mut app = hall(founded());
+    let world = app.world_mut();
+    let mut openings = world.query_filtered::<Entity, With<StarOpening>>();
+    let openings: Vec<Entity> = openings.iter(world).collect();
+    assert_eq!(openings.len(), 5);
+    for opening in openings {
+        let skins: Vec<&Skin> = under(world, opening)
+            .into_iter()
+            .filter_map(|e| world.get::<Skin>(e))
+            .collect();
+        assert!(!skins.contains(&&Skin::Art(Part::SlotFrame)), "{skins:?}");
+        assert!(skins.contains(&&Skin::Art(Part::RoundRim)), "{skins:?}");
+    }
+    let mut plates = world.query_filtered::<Entity, With<SlotPlate>>();
+    let plates: Vec<Entity> = plates.iter(world).collect();
+    let round = BorderRadius::all(Val::Px(theme::ROUND_RADIUS));
+    for plate in plates {
+        assert_eq!(
+            world.get::<Node>(plate).expect("a node").border_radius,
+            round
+        );
+        let parts = under(world, plate);
+        assert!(
+            parts
+                .iter()
+                .any(|e| world.get::<Skin>(*e) == Some(&Skin::Art(Part::RoundRim)))
+        );
+        for light in parts
+            .iter()
+            .filter(|e| world.get::<idle_app::ui::RowHighlight>(**e).is_some())
+        {
+            assert_eq!(
+                world.get::<Node>(*light).expect("a node").border_radius,
+                round
+            );
+        }
+    }
 }
 
 /// `root` and everything under it, depth first.

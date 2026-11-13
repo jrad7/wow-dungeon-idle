@@ -321,6 +321,9 @@ pub const PLATE_MIN_HEIGHT: f32 = 24.0;
 /// The solid black under a party plate's name and line (issue #21 round 3) and under a roster row
 /// (issue #21 round 4).
 pub const PLATE_FILL: Color = rgb8(0x00, 0x00, 0x00);
+/// The spec's icon on a party plate, before the name (issue #23): small enough for the plate of the
+/// smallest star at UI scale 1.5.
+pub const PLATE_ICON: f32 = 18.0;
 /// The glue big button: the client's 156 by 33 stone face (issue #20), a little larger.
 pub const BIG_BUTTON_WIDTH: f32 = 170.0;
 pub const BIG_BUTTON_HEIGHT: f32 = 36.0;
