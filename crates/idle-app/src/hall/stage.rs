@@ -108,6 +108,14 @@ pub fn home_camera() -> CameraPose {
     }
 }
 
+/// `[PRES-125]` The paper doll's studio camera (issue #28): fixed and level, whatever view the stage
+/// shows behind it. The hero is drawn through it alone (`ModelRenderer::set_studio`), so the place,
+/// angle and light they stand in never follow the Guild Hall's view. It is the home camera's pose:
+/// level, at eye height, [`FOV_DEG`].
+pub fn studio_camera() -> CameraPose {
+    home_camera()
+}
+
 /// `[PRES-122]` A dungeon's hall view as the stage's camera: content keeps it in WoW world
 /// milli-yards and whole degrees (it has no floats); the port takes WoW world yards, as `path.json`'s
 /// cameras.

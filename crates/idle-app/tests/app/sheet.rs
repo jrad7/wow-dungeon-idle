@@ -16,12 +16,14 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::hall::HallPicks;
-use idle_app::hall::stage::{PartyModels, home_camera, view_camera};
+use idle_app::hall::stage::{
+    MODEL_HEIGHT, PartyModels, home_camera, place_pose, studio_camera, view_camera,
+};
 use idle_app::hub::{HubTab, HubTabs, SheetHero};
 use idle_app::render::{ActiveRenderer, Rendered};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::sheet::model::{SLOTS, slot_label};
-use idle_app::sheet::stage::SheetModel;
+use idle_app::sheet::stage::{SheetModel, fallback};
 use idle_app::sheet::{
     SheetButton, SheetModelHole, SheetPage, SheetSlot, SheetTabs, SlotUpgradeDot,
 };
@@ -1204,8 +1206,8 @@ fn settle(app: &mut App) {
 }
 
 // [PRES-125] [PRES-122] issue #26: on the Character page the shown hero stands in the paper doll, built
-// from their look, drawn over the world, playing their stand loop, in front of the stage's camera
-// (issue #27: the picked dungeon's hall view, already set by the Guild Hall, so not set again).
+// from their look, playing their stand loop; issue #28: drawn in the renderer's studio through the fixed
+// studio camera, while the world camera keeps the Guild Hall's view (not set again).
 #[test]
 fn the_shown_hero_stands_in_the_paper_doll() {
     let renderer = RecordingRenderer::new();
@@ -1234,9 +1236,10 @@ fn the_shown_hero_stands_in_the_paper_doll() {
     assert!(
         calls.iter().any(|c| matches!(
             c,
-            RenderCall::SetInFront { model, in_front: true } if *model == handle
+            RenderCall::SetStudio { model, studio: Some(pose) }
+                if *model == handle && *pose == studio_camera()
         )),
-        "drawn in front"
+        "drawn in the studio"
     );
     assert!(
         calls.iter().any(|c| matches!(
@@ -1246,9 +1249,15 @@ fn the_shown_hero_stands_in_the_paper_doll() {
         )),
         "standing, looped"
     );
+    assert!(
+        !calls
+            .iter()
+            .any(|c| matches!(c, RenderCall::SetInFront { .. })),
+        "not on the world's front layer"
+    );
     assert_eq!(
         app.world().resource::<SheetModel>().camera(),
-        Some(hall_view_camera(RFC))
+        Some(studio_camera())
     );
     assert!(
         !calls
@@ -1416,6 +1425,7 @@ fn the_paper_doll_and_bank_edge_items_by_quality() {
 
 /// Ragefire Chasm, the pick open to a new guild, and Kalimdor, where its portal and hall view are.
 const RFC: &str = "dungeon:ragefire_chasm";
+const WC: &str = "dungeon:wailing_caverns";
 const KALIMDOR: u32 = 1;
 
 /// `dungeon`'s hall view in the base content, as the stage's camera.
@@ -1500,36 +1510,108 @@ fn the_heroes_tab_loads_the_picked_dungeons_view() {
     );
 }
 
-// [PRES-125] [PRES-122] issue #27: the hero stands in front of the view's camera, between it and what it
-// looks at; a view whose map fails leaves the hero standing there, asking for nothing more
-// ([PRES-013]).
+// [PRES-125] [PRES-122] issue #28: the hero stands in the studio, in front of the fixed studio camera
+// at the pose `place_pose` gives for it (a headless hub has no window, so the fallback hole), never
+// in front of the view's camera; a view whose map fails leaves them standing there, asking for nothing
+// more ([PRES-013]).
 #[test]
-fn the_hero_stands_in_front_of_the_view_camera() {
+fn the_hero_stands_in_the_studio() {
     let renderer = RecordingRenderer::holding_interiors();
     let log = renderer.log();
     let mut app = hub_drawn_by(founded(), Some(renderer));
     open_heroes(&mut app);
     settle(&mut app);
-    let rfc_view = hall_view_camera(RFC);
-    let in_front = |app: &App| {
+    let studio = studio_camera();
+    assert_ne!(studio, hall_view_camera(RFC), "not the view's camera");
+    let expected = place_pose(
+        &studio,
+        (Vec2::ZERO, Vec2::ZERO),
+        Vec2::ZERO,
+        fallback(),
+        MODEL_HEIGHT,
+    );
+    let in_the_studio = |app: &App| {
         let model = app.world().resource::<SheetModel>();
-        assert_eq!(model.camera(), Some(rfc_view));
+        assert_eq!(model.camera(), Some(studio));
         let stood = model.stood.as_ref().expect("the hero stands");
-        let eye = Vec3::from(rfc_view.pos);
-        let ahead = (Vec3::from(rfc_view.look_at) - eye).normalize();
+        assert_eq!(stood.pose, expected);
+        let eye = Vec3::from(studio.pos);
+        let ahead = (Vec3::from(studio.look_at) - eye).normalize();
         let along = (Vec3::from(stood.pose.pos) - eye).dot(ahead);
-        assert!(along > 1.0, "in front of the camera: {along}");
+        assert!(along > 1.0, "in front of the studio camera: {along}");
     };
-    in_front(&app);
+    in_the_studio(&app);
     let since = log.len();
     app.world_mut()
         .write_message(Rendered(RenderEvent::AssetFailed {
             path: "ogrimmar.wmo".to_owned(),
         }));
     settle(&mut app);
-    in_front(&app);
+    in_the_studio(&app);
     assert!(interior_calls(&log, since).is_empty(), "no reload");
     assert_eq!(model_calls(&log, since), (Vec::new(), 0), "not respawned");
+}
+
+/// The poses the paper doll's hero was given since `since`: spawned at (as the shown hero looks), then
+/// each `set_pose` on its handle.
+fn hero_poses(app: &App, log: &RenderLog, since: usize) -> Vec<idle_render::Pose> {
+    let visual = idle_app::scene::character_visual(&hero(app).look);
+    let handle = app
+        .world()
+        .resource::<SheetModel>()
+        .stood
+        .as_ref()
+        .expect("the hero stands")
+        .handle;
+    log.calls_since(since)
+        .into_iter()
+        .filter_map(|call| match call {
+            RenderCall::Spawn {
+                visual: v, pose, ..
+            } if v == visual => Some(pose),
+            RenderCall::SetPose { model, pose, .. } if model == handle => Some(pose),
+            _ => None,
+        })
+        .collect()
+}
+
+// [PRES-125] [PRES-122] issue #28: two different views behind the hero (Ragefire Chasm's and Wailing
+// Caverns', each with its own camera) give the same studio camera and the same spawned pose, and
+// neither sets the hero's pose again.
+#[test]
+fn the_heros_pose_is_the_same_whatever_view_is_behind() {
+    let stand_with = |dungeon: &str| {
+        let renderer = RecordingRenderer::new();
+        let log = renderer.log();
+        let mut app = hub_drawn_by(founded(), Some(renderer));
+        app.world_mut().resource_mut::<HallPicks>().0.dungeon = Some(dungeon.to_owned());
+        settle(&mut app);
+        let since = log.len();
+        open_heroes(&mut app);
+        settle(&mut app);
+        assert_eq!(
+            loaded_view(&app).as_deref(),
+            Some(dungeon),
+            "{dungeon}'s view behind"
+        );
+        assert_eq!(
+            app.world().resource::<PartyModels>().stage_camera(),
+            hall_view_camera(dungeon),
+            "the world looks through {dungeon}'s view"
+        );
+        let poses = hero_poses(&app, &log, since);
+        (app.world().resource::<SheetModel>().camera(), poses)
+    };
+    assert_ne!(
+        hall_view_camera(RFC),
+        hall_view_camera(WC),
+        "two different views"
+    );
+    let rfc = stand_with(RFC);
+    let wc = stand_with(WC);
+    assert_eq!(rfc.0, Some(studio_camera()));
+    assert_eq!(rfc, wc, "the same camera and pose whatever the view");
+    assert_eq!(rfc.1.len(), 1, "never moved after the spawn");
 }
 
 // [PRES-122] issue #27: Guild Hall -> Heroes -> Guild Hall -> Heroes keeps the one view loaded: no load,
@@ -1556,7 +1638,7 @@ fn the_view_stays_loaded_between_hall_and_heroes() {
     );
     assert_eq!(
         app.world().resource::<SheetModel>().camera(),
-        Some(hall_view_camera(RFC))
+        Some(studio_camera())
     );
 
     let since = log.len();

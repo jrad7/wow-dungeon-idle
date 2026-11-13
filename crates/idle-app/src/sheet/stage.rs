@@ -1,18 +1,17 @@
 //! The hero's model in the paper doll (issue #26, `[PRES-125]`, `[PRES-122]`): on the Heroes tab's
 //! Character page the shown hero stands in their gear in [`SheetModelHole`], the space between the slot
-//! columns where the world shows through, as the Guild Hall's party stands in its frames
-//! ([`crate::hall::stage`]). Behind it is the Guild Hall's own view (issue #27 D1 (a)): the hall's stage
-//! keeps the picked dungeon's `hall_view` map loaded on this tab too and looks through its camera
-//! ([`PartyModels::stage_camera`]: the view's while one is loaded, ready or failed, else the home
-//! camera, `[PRES-013]`). The model is posed in front of that camera at the distance where it fills the
-//! hole ([`place_pose`]), drawn over the world (`ModelRenderer::set_in_front`), so the view never hides
-//! or dims it, and plays its stand loop.
+//! columns where the world shows through. Behind it is the Guild Hall's own view (issue #27 D1 (a)): the
+//! hall's stage keeps the picked dungeon's `hall_view` map loaded on this tab too and the world camera
+//! looks through it (`[PRES-013]`). The hero is not part of that scene (issue #28): they are drawn alone
+//! through the renderer's studio (`ModelRenderer::set_studio`), a camera of their own at the fixed
+//! [`studio_camera`], over the world and under the UI, with a fixed studio light, and are posed in front
+//! of that camera at the distance where they fill the hole ([`place_pose`]). So whichever view is
+//! behind, or none, the hero stands at the same place, angle and light, and plays their stand loop.
 //!
 //! The model is respawned only when the shown hero or their look changes (an equip changes the look),
 //! and moved with `set_pose` when the hole moves or the renderer says the model's height. The Talents
-//! page, any other tab, and leaving the hub despawn it. The camera is the hall stage's to set, one record
-//! for both tabs ([`crate::hall::stage::stand_party`] runs first), so the two never fight over it and a
-//! Guild Hall → Heroes round trip sets it only when it changes.
+//! page, any other tab, and leaving the hub despawn it. The world camera stays the hall stage's to set
+//! ([`crate::hall::stage::stand_party`]); the sheet never touches it.
 
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
@@ -21,7 +20,7 @@ use idle_sim::events::CharacterLook;
 use idle_sim::state::HeroId;
 
 use super::{SheetModelHole, SheetPage};
-use crate::hall::stage::{DEFAULT_SCREEN, MODEL_HEIGHT, PartyModels, place_pose};
+use crate::hall::stage::{DEFAULT_SCREEN, MODEL_HEIGHT, place_pose, studio_camera};
 use crate::hub::{HubTab, SheetHero};
 use crate::render::ActiveRenderer;
 use crate::scene::character_visual;
@@ -53,7 +52,7 @@ pub struct SheetStood {
     pub height: f32,
 }
 
-/// The paper doll's model, and the camera it was last placed for.
+/// The paper doll's model, and the studio camera it stands in front of while it shows.
 #[derive(Resource, Debug, Default)]
 pub struct SheetModel {
     pub stood: Option<SheetStood>,
@@ -61,7 +60,8 @@ pub struct SheetModel {
 }
 
 impl SheetModel {
-    /// The camera the model stands in front of, while it shows: the hall stage's.
+    /// The camera the model stands in front of while the paper doll shows: always [`studio_camera`],
+    /// never the view's.
     pub const fn camera(&self) -> Option<CameraPose> {
         self.camera
     }
@@ -80,8 +80,8 @@ pub(crate) fn plugin(app: &mut App) {
 }
 
 /// `[PRES-125]` `[PRES-122]` The shown hero stands in the paper doll's hole on the Character page, in
-/// front of the stage's camera (the Guild Hall's view, issue #27), and is placed again when that camera
-/// changes; nothing stands anywhere else.
+/// the renderer's studio in front of the fixed [`studio_camera`] (issue #28), whatever view is behind;
+/// nothing stands anywhere else.
 #[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(crate) fn stand_model(
     tab: Res<HubTab>,
@@ -90,7 +90,6 @@ pub(crate) fn stand_model(
     mut session: ResMut<Session>,
     mut renderer: ResMut<ActiveRenderer>,
     mut model: ResMut<SheetModel>,
-    stage: Res<PartyModels>,
     holes: Query<(&ComputedNode, &UiGlobalTransform), With<SheetModelHole>>,
     screens: Query<&Window, With<PrimaryWindow>>,
 ) {
@@ -111,8 +110,8 @@ pub(crate) fn stand_model(
     {
         renderer.0.despawn(stood.handle);
     }
-    // The hall's stage set this camera this frame (it runs first); the model only follows it.
-    let camera = stage.stage_camera();
+    // The studio's camera, never the world's: the view behind cannot move, turn or relight the hero.
+    let camera = studio_camera();
     model.camera = Some(camera);
     let screen = screens
         .iter()
@@ -139,7 +138,7 @@ pub(crate) fn stand_model(
     }
     let pose = place_pose(&camera, rect, screen, fallback(), MODEL_HEIGHT);
     let handle = renderer.0.spawn(&character_visual(&look), "", pose);
-    renderer.0.set_in_front(handle, true);
+    renderer.0.set_studio(handle, Some(camera));
     renderer.0.play_animation(handle, AnimationId::STAND, true);
     model.stood = Some(SheetStood {
         hero: id,
