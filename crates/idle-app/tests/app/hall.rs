@@ -16,8 +16,8 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::hall::stage::{PartyModels, home_camera, view_camera};
 use idle_app::hall::{
-    CropToFill, DungeonText, DungeonTick, HallButton, HallPicks, PartyEdge, PartyStage,
-    SelectedHero, SlotPlate, StarOpening, StarPlace, TalentDot,
+    CropToFill, DungeonText, DungeonTick, HallButton, HallPicks, PartyEdge, PartyStage, SlotPlate,
+    StarOpening, StarPlace, TalentDot,
 };
 use idle_app::hub::{GuildNameField, HubButton, HubTab};
 use idle_app::render::{ActiveRenderer, Rendered};
@@ -444,12 +444,8 @@ fn dismiss_and_rename_ask_first() {
             .any(|t| t.starts_with("Cleared 1 time, best ")),
         "Ragefire's best result"
     );
-    // Hero sheet and Dismiss act on the selected row, the first hero until another is picked.
-    assert!(disabled(&mut app, &HallButton::Dismiss(created)));
-    let row = enabled(&mut app, &HallButton::Hero(recruit));
-    click(&mut app, row);
+    // Dismiss is the recruit's row's cancel icon; the created hero's row has none (issue #23).
     assert!(found(&mut app, &HallButton::Dismiss(created)).is_empty());
-
     let dismiss = enabled(&mut app, &HallButton::Dismiss(recruit));
     click(&mut app, dismiss);
     let keep = modal_answer(&mut app, false);
@@ -462,9 +458,9 @@ fn dismiss_and_rename_ask_first() {
     click(&mut app, yes);
     assert_eq!(snapshot(&app).roster.len(), 1, "Yes dismisses");
     assert!(found(&mut app, &HallButton::Dismiss(recruit)).is_empty());
-    // [PRES-120] A snapshot change does rebuild: a new root, and the selection back on the first hero.
+    // [PRES-120] A snapshot change does rebuild: a new root.
     assert_ne!(roots(&mut app), rows_before, "the hall was rebuilt");
-    assert!(disabled(&mut app, &HallButton::Dismiss(created)));
+    assert!(found(&mut app, &HallButton::Dismiss(created)).is_empty());
 
     let rename = |app: &mut App, name: &str| {
         let button = header(app, HubButton::Rename);
@@ -490,6 +486,101 @@ fn dismiss_and_rename_ask_first() {
 }
 
 /// The party place `hero` holds, if any (issue #21 round 2: one per role container).
+/// Whether any roster row shows as selected: none ever does (issue #23, D2 (a)).
+fn row_selected(app: &mut App) -> bool {
+    let world = app.world_mut();
+    let mut rows = world.query::<(&HallButton, &UiButton)>();
+    rows.iter(world)
+        .any(|(b, button)| matches!(b, HallButton::Hero(_)) && button.selected)
+}
+
+// [PRES-120] spec 10 §3.7 (issue #23): Dismiss is a small cancel icon at the far right of a
+// dismissable hero's roster row, the created hero's row has none, and no button under the list
+// opens the sheet (the Heroes tab does that job).
+#[test]
+fn dismiss_is_a_cancel_icon_on_the_row() {
+    let mut app = hall(after_a_clear());
+    let roster = snapshot(&app).roster;
+    let (created, recruit) = (roster[0].id, roster[1].id);
+    let rows: Vec<(HallButton, Entity)> = {
+        let world = app.world_mut();
+        let mut q = world.query::<(Entity, &HallButton)>();
+        q.iter(world)
+            .filter(|(_, b)| matches!(b, HallButton::Hero(_)))
+            .map(|(e, b)| (b.clone(), e))
+            .collect()
+    };
+    let row_of = |id| {
+        rows.iter()
+            .find(|(b, _)| *b == HallButton::Hero(id))
+            .map(|(_, e)| *e)
+            .expect("a row")
+    };
+    let world = app.world_mut();
+    let mut boxes =
+        world.query_filtered::<(Entity, &HallButton, &ChildOf, &Node), With<CancelBox>>();
+    let mut on = |row: Entity| -> Vec<(HallButton, f32)> {
+        boxes
+            .iter(world)
+            .filter(|(_, _, parent, _)| parent.parent() == row)
+            .map(|(_, b, _, node)| {
+                (
+                    b.clone(),
+                    match node.width {
+                        Val::Px(w) => w,
+                        other => panic!("a pixel side, not {other:?}"),
+                    },
+                )
+            })
+            .collect()
+    };
+    assert_eq!(
+        on(row_of(recruit)),
+        [(HallButton::Dismiss(recruit), theme::ROW_CANCEL)],
+        "the recruit's row ends with its X"
+    );
+    assert!(
+        on(row_of(created)).is_empty(),
+        "the created hero cannot be dismissed"
+    );
+    let recruit_row = row_of(recruit);
+    let last = world
+        .get::<Children>(recruit_row)
+        .and_then(|c| c.iter().last())
+        .expect("children");
+    assert!(
+        world.get::<CancelBox>(last).is_some(),
+        "the X is the row's last child, at its right"
+    );
+    assert!(
+        !texts(&mut app).contains(&["Hero", "sheet"].join(" ")),
+        "no sheet button under the list"
+    );
+}
+
+// [PRES-120] [PRES-062] issue #23: pressing a row's X asks first and leaves the party alone: the
+// press stops at the X and never reaches the row under it; Yes sends `DismissHero`.
+#[test]
+fn pressing_dismiss_asks_and_leaves_the_party_alone() {
+    let mut app = hall(after_a_clear());
+    let recruit = snapshot(&app).roster[1].id;
+    let before = app.world().resource::<HallPicks>().0.clone();
+    let dismiss = enabled(&mut app, &HallButton::Dismiss(recruit));
+    click(&mut app, dismiss);
+    assert_eq!(
+        app.world().resource::<HallPicks>().0,
+        before,
+        "the hero neither joined nor left"
+    );
+    let yes = modal_answer(&mut app, true);
+    click(&mut app, yes);
+    assert!(app.world().resource::<CommandFailures>().0.is_empty());
+    assert!(
+        !snapshot(&app).roster.iter().any(|h| h.id == recruit),
+        "DismissHero was sent"
+    );
+}
+
 fn place_of(app: &App, hero: idle_sim::state::HeroId) -> Option<usize> {
     app.world()
         .resource::<HallPicks>()
@@ -540,7 +631,7 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
     assert!(party_edges(&mut app).is_empty());
     let before = roots(&mut app);
     // D9 (a): with the Tank place held by someone else, the created hero (a tank) cannot join, and
-    // their row's hover says why; a click moves nothing but still selects them.
+    // their row's hover says why; a click moves nothing.
     let full = "The party's Tank place is taken: click the Tank to take them out first.";
     assert!(!tips(&mut app).iter().any(|t| t == full));
     let mut held = app.world().resource::<HallPicks>().0.clone();
@@ -557,7 +648,7 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
     let row = enabled(&mut app, &HallButton::Hero(created.id));
     click(&mut app, row);
     assert_eq!(app.world().resource::<HallPicks>().0, held, "nothing moved");
-    assert_eq!(app.world().resource::<SelectedHero>().0, Some(created.id));
+    assert!(!row_selected(&mut app), "a row is never selected (D2 (a))");
     app.world_mut()
         .resource_mut::<HallPicks>()
         .0
@@ -601,17 +692,13 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
         [created.id, recruit.id],
         "the mirror follows"
     );
-    assert_eq!(
-        app.world().resource::<SelectedHero>().0,
-        Some(recruit.id),
-        "the pressed hero is selected"
-    );
+    assert!(!row_selected(&mut app), "the pressed row is not selected");
     assert_eq!(roots(&mut app), before, "nothing respawned");
 
     click(&mut app, tick);
     assert_eq!(plate_name(&mut app, theirs), "Random", "out of the party");
     assert_eq!(party_edges(&mut app), [created.id]);
-    assert_eq!(app.world().resource::<SelectedHero>().0, Some(recruit.id));
+    assert!(!row_selected(&mut app));
     assert_eq!(roots(&mut app), before, "nothing respawned");
     click(&mut app, tick);
     assert_eq!(

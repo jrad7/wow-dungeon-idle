@@ -194,6 +194,18 @@ pub struct CancelHighlight;
 /// A cancel box labelled `label` ("No modifier"). Give it a [`super::tooltip::Tooltip`] where it is
 /// built; add [`Disabled`] to grey it out.
 pub fn cancel_box(fonts: &UiFonts, label: impl Into<String>) -> impl Bundle {
+    cancel_box_sized(fonts, label, theme::CANCEL_BOX)
+}
+
+/// A [`cancel_box`] `side` pixels square, its edge included: [`theme::ROW_CANCEL`] on a roster row
+/// (issue #23). The client's Pass picture fills any side; below [`theme::CANCEL_BOX`] the flat X
+/// is the small font, so it still centres.
+pub fn cancel_box_sized(fonts: &UiFonts, label: impl Into<String>, side: f32) -> impl Bundle {
+    let mark = if side < theme::CANCEL_BOX {
+        theme::FONT_SMALL
+    } else {
+        theme::FONT_BODY
+    };
     (
         Button,
         UiButton::default(),
@@ -201,8 +213,8 @@ pub fn cancel_box(fonts: &UiFonts, label: impl Into<String>) -> impl Bundle {
         CancelBox,
         OwnFace,
         Node {
-            width: px(theme::CANCEL_BOX),
-            height: px(theme::CANCEL_BOX),
+            width: px(side),
+            height: px(side),
             flex_shrink: 0.0,
             border: UiRect::all(px(theme::BORDER_WIDTH)),
             justify_content: JustifyContent::Center,
@@ -217,7 +229,7 @@ pub fn cancel_box(fonts: &UiFonts, label: impl Into<String>) -> impl Bundle {
             (CancelHighlight, layer()),
             (
                 CancelMark,
-                theme::text(fonts, "X", theme::FONT_BODY, theme::WINDOW_TITLE),
+                theme::text(fonts, "X", mark, theme::WINDOW_TITLE),
             ),
             (
                 CancelLabel,

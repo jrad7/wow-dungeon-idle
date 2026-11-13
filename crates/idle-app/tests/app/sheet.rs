@@ -11,7 +11,6 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use idle_app::hall::HallButton;
 use idle_app::hub::{HubTab, HubTabs, SheetHero};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::sheet::SheetButton;
@@ -241,20 +240,15 @@ fn talent_unequip_and_equip_from_the_sheet() {
 }
 
 // [PRES-063] [PRES-062] spec 10 §3.8: what has the keyboard's focus shows its tooltip, built from the
-// item's view; the hall's Hero sheet opens the tab on that hero.
+// item's view; the Heroes tab opens the sheet on the hero.
 #[test]
 fn the_focused_item_shows_its_tooltip() {
     let mut app = hub(founded());
     let id = hero(&app).id;
-    let world = app.world_mut();
-    let mut sheets = world.query::<(Entity, &HallButton)>();
-    let open = sheets
-        .iter(world)
-        .find(|(_, b)| **b == HallButton::Sheet(id))
-        .map(|(e, _)| e)
-        .expect("the card's Hero sheet");
+    let open = heroes_tab(&mut app);
     click(&mut app, open);
     assert_eq!(*app.world().resource::<HubTab>(), HubTab::Heroes);
+    assert_eq!(app.world().resource::<SheetHero>().0, Some(id));
 
     let worn = hero(&app).equipment[0].clone();
     let off = sheet_button(&mut app, &SheetButton::Unequip(worn.slot));

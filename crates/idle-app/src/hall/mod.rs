@@ -28,15 +28,15 @@ use idle_sim::snapshot::{ClearView, DungeonStatusView, HeroView, Snapshot};
 use idle_sim::state::HeroId;
 
 use crate::choice_ui::name_of;
-use crate::hub::{HubBody, HubTab, SheetHero};
+use crate::hub::{HubBody, HubTab};
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
     Disabled, GoldEdge, ModalSpec, Portrait, PortraitSource, SeeThrough, TipLine, TipTone, Tooltip,
-    UiButton, UiEvent, UiFonts, big_button, button, cancel_box, check_box, divider, empty_portrait,
-    gold_edge, icon_button, modal, round_rim, rounded_row_frame, scroll_body, selectable_row_frame,
-    slot_frame, theme, window,
+    UiButton, UiEvent, UiFonts, big_button, button, cancel_box, cancel_box_sized, check_box,
+    divider, empty_portrait, gold_edge, icon_button, modal, round_rim, rounded_row_frame,
+    scroll_body, selectable_row_frame, slot_frame, theme, window,
 };
 use model::{
     Difficulty, PARTY_SLOTS, Picks, Tone, blocked_line, clear_line, difficulty, dungeon_art,
@@ -50,14 +50,13 @@ pub enum HallButton {
     Dungeon(String),
     /// `None` is no modifier.
     Modifier(Option<String>),
-    /// A roster row: into the party or out of it, and the hero whose sheet and dismiss the buttons
-    /// under the list are. With the party full, a hero out of it is only selected.
+    /// A roster row: into the party or out of it. A row has no other state (issue #23, D2 (a)): a full
+    /// role takes no one more, and the click moves nothing.
     Hero(HeroId),
     /// A party slot plate: takes its hero out of the party.
     Slot(usize),
+    /// The cancel icon at the far right of a dismissable hero's roster row (issue #23).
     Dismiss(HeroId),
-    /// The hero's sheet, on the Heroes tab.
-    Sheet(HeroId),
     /// The Candidates tab, while recruits wait.
     Candidates,
     Start,
@@ -90,13 +89,6 @@ pub struct SlotPlate {
     pub icon: Entity,
     /// The role's word over the frame's open middle, shown while the place is empty.
     pub empty: Entity,
-}
-
-/// The buttons under the roster that act on the selected hero: their meaning follows the selection.
-#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-enum ForSelected {
-    Sheet,
-    Dismiss,
 }
 
 /// A text of the Dungeons window that follows the picks (`[PRES-121]`).
@@ -147,11 +139,6 @@ struct StartProblem;
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
 pub struct HallPicks(pub Picks);
 
-/// The roster row picked out, whose Hero sheet and Dismiss show under the list; the first hero when
-/// none is.
-#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct SelectedHero(pub Option<HeroId>);
-
 /// What a confirm modal asks.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Ask {
@@ -170,7 +157,6 @@ struct HallState {
 
 pub(crate) fn plugin(app: &mut App) {
     app.init_resource::<HallPicks>()
-        .init_resource::<SelectedHero>()
         .init_resource::<HallState>()
         .add_systems(OnEnter(AppState::Hub), open_hall)
         .add_systems(OnExit(AppState::Hub), close_hall)
@@ -192,9 +178,8 @@ pub(crate) fn plugin(app: &mut App) {
     stage::plugin(app);
 }
 
-fn forget_picks(mut picks: ResMut<HallPicks>, mut selected: ResMut<SelectedHero>) {
+fn forget_picks(mut picks: ResMut<HallPicks>) {
     picks.0 = Picks::default();
-    selected.0 = None;
 }
 
 fn open_hall(mut state: ResMut<HallState>) {
@@ -219,11 +204,9 @@ fn read_hall(
     buttons: Query<&HallButton, Without<Disabled>>,
     mut session: ResMut<Session>,
     mut picks: ResMut<HallPicks>,
-    mut selected: ResMut<SelectedHero>,
     mut state: ResMut<HallState>,
     mut intents: MessageWriter<Intent>,
     mut tab: ResMut<HubTab>,
-    mut sheet: ResMut<SheetHero>,
 ) {
     for event in events.read() {
         match *event {
@@ -234,12 +217,11 @@ fn read_hall(
                 match pressed {
                     HallButton::Dungeon(id) => picks.0.dungeon = Some(id.clone()),
                     HallButton::Modifier(id) => picks.0.modifier.clone_from(id),
-                    // In or out (a full role takes no one more, D9 (a)), and selected either way.
+                    // In or out (a full role takes no one more, D9 (a)).
                     HallButton::Hero(hero) => {
                         if let Some(view) = session.view().roster.iter().find(|h| h.id == *hero) {
                             picks.0.toggle(&content.0, view);
                         }
-                        selected.0 = Some(*hero);
                     }
                     HallButton::Slot(slot) => {
                         if let Some(hero) = picks.0.party.get(*slot).copied().flatten() {
@@ -266,10 +248,6 @@ fn read_hall(
                             },
                         );
                         state.asked = Some((id, Ask::Dismiss(*hero)));
-                    }
-                    HallButton::Sheet(hero) => {
-                        sheet.0 = Some(*hero);
-                        *tab = HubTab::Heroes;
                     }
                     HallButton::Candidates => *tab = HubTab::Candidates,
                     HallButton::Start => {
@@ -408,18 +386,8 @@ fn sync_picks(
     content: Res<Content>,
     mut session: ResMut<Session>,
     picks: Res<HallPicks>,
-    mut selected: ResMut<SelectedHero>,
     mut state: ResMut<HallState>,
-    mut buttons: Query<
-        (
-            Entity,
-            &mut HallButton,
-            &mut UiButton,
-            Has<Disabled>,
-            Option<&ForSelected>,
-        ),
-        Without<SlotPlate>,
-    >,
+    mut buttons: Query<(Entity, &HallButton, &mut UiButton, Has<Disabled>), Without<SlotPlate>>,
     mut tips: Query<
         (Option<&SlotPlate>, Option<&RosterTip>, &mut Tooltip),
         Or<(With<SlotPlate>, With<RosterTip>)>,
@@ -437,7 +405,7 @@ fn sync_picks(
     mut edges: Query<(&PartyEdge, &mut GoldEdge)>,
     banners: Query<Entity, With<DungeonBanner>>,
 ) {
-    if state.synced && !picks.is_changed() && !selected.is_changed() {
+    if state.synced && !picks.is_changed() {
         return;
     }
     if state.built_from.is_none() {
@@ -447,47 +415,18 @@ fn sync_picks(
     let db = &content.0;
     let snapshot = session.view();
     let picks = &picks.0;
-    // A selection gone from the roster falls back to the first hero.
-    let chosen = selected
-        .0
-        .filter(|id| snapshot.roster.iter().any(|h| h.id == *id))
-        .or_else(|| snapshot.roster.first().map(|h| h.id));
-    if selected.0 != chosen {
-        selected.0 = chosen;
-    }
-    let chosen_hero = chosen.and_then(|id| snapshot.roster.iter().find(|h| h.id == id));
     let problem = start_problem(snapshot, picks);
 
-    for (entity, mut meaning, mut button, disabled, for_selected) in &mut buttons {
-        match (for_selected, chosen_hero) {
-            (Some(which), Some(hero)) => {
-                let want = match which {
-                    ForSelected::Sheet => HallButton::Sheet(hero.id),
-                    ForSelected::Dismiss => HallButton::Dismiss(hero.id),
-                };
-                if *meaning != want {
-                    *meaning = want;
-                }
-                let enabled = matches!(which, ForSelected::Sheet) || hero.dismissable;
-                able(&mut commands, entity, disabled, enabled);
-                continue;
-            }
-            (Some(_), None) => {
-                able(&mut commands, entity, disabled, false);
-                continue;
-            }
-            (None, _) => {}
-        }
-        match &*meaning {
+    for (entity, meaning, mut button, disabled) in &mut buttons {
+        match meaning {
             HallButton::Dungeon(id) => {
                 select(&mut button, picks.dungeon.as_deref() == Some(id.as_str()));
             }
             HallButton::Modifier(id) => select(&mut button, picks.modifier == *id),
-            HallButton::Hero(hero) => select(&mut button, chosen == Some(*hero)),
             HallButton::Start => able(&mut commands, entity, disabled, problem.is_none()),
-            HallButton::Slot(_)
+            HallButton::Hero(_)
+            | HallButton::Slot(_)
             | HallButton::Dismiss(_)
-            | HallButton::Sheet(_)
             | HallButton::Candidates => {}
         }
     }
@@ -819,6 +758,23 @@ fn roster_row(
         TextLayout::new_with_no_wrap(),
         Pickable::IGNORE,
     ));
+    // Dismiss, as a small cancel icon at the row's far right (issue #23, `[PRES-120]`). The X is a
+    // button over the row, so a press on it stops there and never toggles the hero.
+    if hero.dismissable {
+        let meaning = HallButton::Dismiss(hero.id);
+        let cancel = commands
+            .spawn((
+                ChildOf(row),
+                cancel_box_sized(fonts, "Dismiss", theme::ROW_CANCEL),
+                meaning.clone(),
+                Tooltip(vec![
+                    TipLine::new(format!("Dismiss {}", hero.name), TipTone::Title(colour)),
+                    TipLine::new("They leave the guild for good", TipTone::Body),
+                ]),
+            ))
+            .id();
+        built.push((meaning, cancel));
+    }
 }
 
 /// A party place's container (issue #21, round 2): a rounded rim with an open middle (issue #23,
@@ -984,8 +940,8 @@ fn spawn_hall(
         ))
         .id();
 
-    // The roster: its size on the banner (`[PRES-119]`), a row per hero, then what acts on the
-    // selected one.
+    // The roster: its size on the banner (`[PRES-119]`), a row per hero, each dismissable one with
+    // its cancel icon (issue #23).
     let roster = column(
         commands,
         root,
@@ -996,37 +952,6 @@ fn spawn_hall(
     let rows = commands.spawn((ChildOf(roster), scroll_body())).id();
     for hero in &snapshot.roster {
         roster_row(commands, rows, fonts, db, hero, &mut built);
-    }
-    let actions = commands
-        .spawn((
-            ChildOf(roster),
-            Node {
-                flex_shrink: 0.0,
-                flex_wrap: FlexWrap::Wrap,
-                column_gap: px(theme::SPACE_S),
-                padding: UiRect::all(px(theme::SPACE_S)),
-                ..default()
-            },
-        ))
-        .id();
-    let first = snapshot.roster.first().map(|h| h.id);
-    for (label, which, meaning) in [
-        (
-            "Hero sheet",
-            ForSelected::Sheet,
-            first.map(HallButton::Sheet),
-        ),
-        (
-            "Dismiss",
-            ForSelected::Dismiss,
-            first.map(HallButton::Dismiss),
-        ),
-    ] {
-        let Some(meaning) = meaning else {
-            continue;
-        };
-        let at = hall_button(commands, actions, fonts, label, meaning, true, &mut built);
-        commands.entity(at).insert(which);
     }
 
     // The party: a stage filling the window, its five places in a star (issue #21, round 2), each

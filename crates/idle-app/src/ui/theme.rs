@@ -127,6 +127,9 @@ pub const CANCEL_RED_HOVER: Color = rgb8(0xB0, 0x1E, 0x18);
 pub const CANCEL_RED_PRESSED: Color = rgb8(0x5A, 0x0C, 0x0A);
 /// A cancel box's side: as tall as an [`ICON_SMALL`] icon button, its padding and edge included.
 pub const CANCEL_BOX: f32 = ICON_SMALL + 2.0 * SPACE_S + 2.0 * BORDER_WIDTH;
+/// The cancel icon at a roster row's far right, which dismisses its hero (issue #23): small beside
+/// the row's [`ROSTER_ICON`] pictures.
+pub const ROW_CANCEL: f32 = 18.0;
 
 // The client pieces of issue #21 (`[PRES-060]`).
 /// The divider's height: its client bar at 100 % (`UI-DialogBox-Divider`'s 16 rows). The flat line,
