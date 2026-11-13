@@ -20,6 +20,7 @@ use idle_render::{
 use crate::front::FRONT_LAYER;
 use crate::models::{DEFAULT_HEIGHT, PoseTween, Sockets};
 use crate::port::{Shared, lock};
+use crate::studio::STUDIO_LAYER;
 
 /// `M2` attachment ids for the port's sockets. Feet are the model's own root.
 const ATTACH_HAND_R: u16 = 1;
@@ -38,8 +39,24 @@ struct Slot {
     settled: bool,
     /// Drawn over the world (`set_in_front`, `[PRES-122]`).
     in_front: bool,
-    /// Its tree carries the front layer, which `layer_front_models` takes off once `in_front` clears.
+    /// Drawn through the studio camera (`set_studio`, `[PRES-125]`), which overrides `in_front`.
+    in_studio: bool,
+    /// Its tree carries the front or studio layer, which `layer_models` takes off once neither is
+    /// wanted.
     layered: bool,
+}
+
+impl Slot {
+    /// The layer the model's tree belongs on; `None` is the world's.
+    fn layer(&self) -> Option<usize> {
+        if self.in_studio {
+            Some(STUDIO_LAYER)
+        } else if self.in_front {
+            Some(FRONT_LAYER)
+        } else {
+            None
+        }
+    }
 }
 
 /// Every live model, by the port's handle.
@@ -194,6 +211,7 @@ impl Models {
                 tween: PoseTween::new(pose),
                 settled: false,
                 in_front: false,
+                in_studio: false,
                 layered: false,
             },
         );
@@ -250,16 +268,33 @@ impl Models {
         }
     }
 
-    /// Only a flag: [`layer_front_models`] puts the tree on the layer, parts that load later included.
+    /// Only a flag: [`layer_models`] puts the tree on the layer, parts that load later included.
     pub(crate) fn set_in_front(&mut self, handle: ModelHandle, in_front: bool) {
         if let Some(slot) = self.0.get_mut(&handle) {
             slot.in_front = in_front;
         }
     }
 
-    /// Whether any model is drawn over the world, which is when the front camera runs.
+    /// Whether any model is drawn over the world, which is when the front camera runs. A model in
+    /// the studio is out of the front layer.
     pub(crate) fn any_in_front(&self) -> bool {
-        self.0.values().any(|slot| slot.in_front)
+        self.0
+            .values()
+            .any(|slot| slot.layer() == Some(FRONT_LAYER))
+    }
+
+    /// Only a flag, as [`Self::set_in_front`]: the studio's pose is `studio::StudioPose`. Whether the
+    /// handle is live, so a stale one leaves the pose alone.
+    pub(crate) fn set_studio(&mut self, handle: ModelHandle, in_studio: bool) -> bool {
+        self.0
+            .get_mut(&handle)
+            .map(|slot| slot.in_studio = in_studio)
+            .is_some()
+    }
+
+    /// Whether any model is in the studio, which is when the studio camera runs.
+    pub(crate) fn any_in_studio(&self) -> bool {
+        self.0.values().any(|slot| slot.in_studio)
     }
 
     pub(crate) fn despawn(&mut self, commands: &mut Commands, handle: ModelHandle) {
@@ -269,31 +304,39 @@ impl Models {
     }
 }
 
-/// [PRES-122] Puts every entity under an in-front model's root on the front layer, each frame, so a
-/// part, item, emitter or aura that lands later goes there too, and takes it off when the model
-/// leaves the front. Before the visibility check, so a part built this frame draws on its layer at
-/// once.
-pub(crate) fn layer_front_models(
+/// [PRES-122] [PRES-125] Puts every entity under an in-front model's root on the front layer, and a
+/// studio model's on the studio layer, each frame, so a part, item, emitter or aura that lands later
+/// goes there too, and takes it off when the model leaves both. Before the visibility check, so a
+/// part built this frame draws on its layer at once.
+pub(crate) fn layer_models(
     mut commands: Commands,
     mut models: ResMut<Models>,
     children: Query<&Children>,
     layers: Query<Option<&RenderLayers>>,
 ) {
-    let front = RenderLayers::layer(FRONT_LAYER);
+    let ours = [
+        RenderLayers::layer(FRONT_LAYER),
+        RenderLayers::layer(STUDIO_LAYER),
+    ];
     for slot in models.0.values_mut() {
-        if !slot.in_front && !slot.layered {
+        let want = slot.layer().map(RenderLayers::layer);
+        if want.is_none() && !slot.layered {
             continue;
         }
         let tree = std::iter::once(slot.root).chain(children.iter_descendants(slot.root));
         for entity in tree {
-            let on = layers.get(entity).ok().flatten() == Some(&front);
-            if slot.in_front && !on {
-                commands.entity(entity).try_insert(front.clone());
-            } else if !slot.in_front && on {
-                commands.entity(entity).try_remove::<RenderLayers>();
+            let now = layers.get(entity).ok().flatten();
+            match &want {
+                Some(want) if now != Some(want) => {
+                    commands.entity(entity).try_insert(want.clone());
+                }
+                None if now.is_some_and(|now| ours.contains(now)) => {
+                    commands.entity(entity).try_remove::<RenderLayers>();
+                }
+                _ => {}
             }
         }
-        slot.layered = slot.in_front;
+        slot.layered = want.is_some();
     }
 }
 
@@ -832,15 +875,15 @@ mod tests {
         let on = |world: &World, entity| world.get::<RenderLayers>(entity) == Some(&front);
 
         world.resource_mut::<Models>().set_in_front(handle, true);
-        world.run_system_once(layer_front_models).unwrap();
+        world.run_system_once(layer_models).unwrap();
         assert!([root, part, bone].iter().all(|&e| on(&world, e)));
 
         let later = world.spawn(ChildOf(bone)).id();
-        world.run_system_once(layer_front_models).unwrap();
+        world.run_system_once(layer_models).unwrap();
         assert!(on(&world, later), "a part that lands later");
 
         world.resource_mut::<Models>().set_in_front(handle, false);
-        world.run_system_once(layer_front_models).unwrap();
+        world.run_system_once(layer_models).unwrap();
         assert!(
             [root, part, bone, later]
                 .iter()
@@ -848,7 +891,7 @@ mod tests {
         );
         // Off and taken off: the next frame walks nothing.
         let stray = world.spawn(ChildOf(root)).id();
-        world.run_system_once(layer_front_models).unwrap();
+        world.run_system_once(layer_models).unwrap();
         assert!(world.get::<RenderLayers>(stray).is_none());
     }
 
@@ -867,7 +910,7 @@ mod tests {
                 models.set_in_front(handle, true);
             })
             .unwrap();
-        world.run_system_once(layer_front_models).unwrap();
+        world.run_system_once(layer_models).unwrap();
         let root = world.resource::<Models>().0[&handle].root;
         assert_eq!(
             world.get::<RenderLayers>(root),

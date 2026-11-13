@@ -52,6 +52,10 @@ pub(crate) enum Request {
         handle: ModelHandle,
         in_front: bool,
     },
+    SetStudio {
+        handle: ModelHandle,
+        studio: Option<CameraPose>,
+    },
     DespawnModel(ModelHandle),
     /// An image from the client, or with no file a letter tile straight away.
     LoadImage {
@@ -251,6 +255,14 @@ impl ModelRenderer for WenillaRenderer {
                 handle: h,
                 in_front,
             });
+        }
+    }
+
+    /// The model's whole tree goes on the studio layer, which a camera of its own draws from `studio`
+    /// over the world and under the UI (`studio`), so the world camera never moves it (`[PRES-125]`).
+    fn set_studio(&mut self, h: ModelHandle, studio: Option<CameraPose>) {
+        if self.is_live(h) {
+            self.request(Request::SetStudio { handle: h, studio });
         }
     }
 
@@ -493,9 +505,34 @@ mod tests {
         renderer.play_animation(model, AnimationId::DEATH, false);
         renderer.set_visible(model, false);
         renderer.set_in_front(model, true);
+        renderer.set_studio(model, None);
         assert!(lock(&renderer.shared).requests.is_empty());
         assert_eq!(renderer.anchor(model, Socket::Feet), [0.0; 3]);
         assert_eq!(renderer.diagnostics().models, 0);
+    }
+
+    // [PRES-125] spec 10 §3.3 `set_studio` queues the model and its studio pose, and `None` too.
+    #[test]
+    fn set_studio_is_queued_for_a_live_model() {
+        let mut renderer = WenillaRenderer::default();
+        let model = renderer.spawn(&creature(), "Watchman", FEET);
+        lock(&renderer.shared).requests.clear();
+        let pose = CameraPose {
+            pos: [1.0, 2.0, 3.0],
+            look_at: [0.0; 3],
+            fov_deg: 40.0,
+            pull_in: false,
+        };
+        renderer.set_studio(model, Some(pose));
+        renderer.set_studio(model, None);
+        let requests = std::mem::take(&mut lock(&renderer.shared).requests);
+        assert!(matches!(
+            requests[..],
+            [
+                Request::SetStudio { handle: a, studio: Some(given) },
+                Request::SetStudio { handle: b, studio: None },
+            ] if a == model && b == model && given == pose
+        ));
     }
 
     #[test]

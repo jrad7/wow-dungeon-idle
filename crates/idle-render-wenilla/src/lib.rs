@@ -29,6 +29,7 @@ mod models;
 mod port;
 mod probe;
 mod stats;
+mod studio;
 
 pub use engine::install;
 pub use images::{PortImage, WenillaImages, client_font, client_image};

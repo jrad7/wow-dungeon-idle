@@ -32,12 +32,13 @@ use idle_render::{
     SpellVisualRef,
 };
 
-use crate::bodies::{Models, drive_models, layer_front_models, report_worn_failures};
+use crate::bodies::{Models, drive_models, layer_models, report_worn_failures};
 use crate::front;
 use crate::fx::{Fxs, Seated, drive_fx};
 use crate::images::{WenillaImages, drive_images};
 use crate::load::{self, Facts, FileState, Outcome};
 use crate::port::{Request, SharedHandle, WenillaRenderer, lock};
+use crate::studio::{self, StudioPose};
 
 /// The stub floor's side and how far under the camera it stays, in yards (`[PRES-013]`).
 const STUB_FLOOR_SIDE: f32 = 800.0;
@@ -80,6 +81,7 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
     app.insert_resource(Link(renderer.shared()))
         .init_resource::<Interior>()
         .init_resource::<EngineCamera>()
+        .init_resource::<StudioPose>()
         .init_resource::<Models>()
         .init_resource::<Fxs>()
         .init_resource::<WenillaImages>()
@@ -108,7 +110,8 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
             PostUpdate,
             (
                 front::sync_front.before(CameraUpdateSystems),
-                layer_front_models.before(VisibilitySystems::CheckVisibility),
+                studio::sync_studio.before(CameraUpdateSystems),
+                layer_models.before(VisibilitySystems::CheckVisibility),
             ),
         );
     renderer
@@ -202,10 +205,12 @@ fn spawn_camera(mut commands: Commands, msaa: Res<MsaaSetting>, mut images: ResM
         .id();
     // [PRES-122] The models `set_in_front` asks for, drawn over the world (`front`).
     front::spawn_front(&mut commands, &mut images, world_camera);
+    // [PRES-125] The models `set_studio` asks for, drawn through a camera of their own (`studio`).
+    studio::spawn_studio(&mut commands, &mut images);
 }
 
 /// The port's yards and axes in Bevy's. Conversion belongs to the adapter (`idle-render`'s docs).
-fn camera_transform(pose: &CameraPose) -> Transform {
+pub(crate) fn camera_transform(pose: &CameraPose) -> Transform {
     Transform::from_translation(wow_to_bevy(pose.pos))
         .looking_at(wow_to_bevy(pose.look_at), Vec3::Y)
 }
@@ -222,6 +227,7 @@ fn fov_zoom(fov_deg: f32, aspect: f32) -> f32 {
 struct ModelWork<'w, 's> {
     commands: Commands<'w, 's>,
     models: ResMut<'w, Models>,
+    studio: ResMut<'w, StudioPose>,
     fxs: ResMut<'w, Fxs>,
     images: ResMut<'w, WenillaImages>,
     tables: Option<Res<'w, UnitTables>>,
@@ -289,6 +295,13 @@ fn apply_requests(
                 work.models.set_visible(&mut work.commands, handle, visible);
             }
             Request::SetInFront { handle, in_front } => work.models.set_in_front(handle, in_front),
+            Request::SetStudio { handle, studio } => {
+                if work.models.set_studio(handle, studio.is_some())
+                    && let Some(studio) = studio
+                {
+                    work.studio.0 = Some(studio);
+                }
+            }
             Request::DespawnModel(handle) => work.models.despawn(&mut work.commands, handle),
             Request::LoadImage {
                 handle,

@@ -46,7 +46,7 @@ pub(crate) struct FrontView;
 
 /// A render target as the engine's model panes make one: un-encoded float, since the glow pass's
 /// decode writes linear values and 8 bits would band, with alpha kept for the world to show through.
-fn target_image(size: UVec2) -> Image {
+pub(crate) fn target_image(size: UVec2) -> Image {
     let mut image = Image::new_fill(
         Extent3d {
             width: size.x.max(1),
