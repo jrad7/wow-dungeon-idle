@@ -337,14 +337,14 @@
         "wmo": "world/wmo/dungeon/kl_wailing/wailingcaverns_teeth.wmo",
         "camera": {
           "pos_milli": [
-            -759361,
-            -2205593,
-            23872
+            -640967,
+            -2258522,
+            40819
           ],
           "look_at_milli": [
-            -750000,
-            -2209000,
-            23000
+            -651569,
+            -2253983,
+            37503
           ],
           "fov_deg": 60
         }

@@ -241,14 +241,14 @@
         "wmo": "world/wmo/kalimdor/ogrimmar/ogrimmar.wmo",
         "camera": {
           "pos_milli": [
-            1807595,
-            -4427260,
-            -3728
+            1800656,
+            -4393496,
+            -11793
           ],
           "look_at_milli": [
-            1818400,
-            -4427260,
-            -8948
+            1806063,
+            -4404208,
+            -11613
           ],
           "fov_deg": 60
         }
