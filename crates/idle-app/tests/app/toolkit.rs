@@ -1,7 +1,7 @@
 //! The toolkit gallery with no GPU: a window that nothing draws in still lays out, takes a cursor and
 //! takes keys, so this measures and clicks what `examples/toolkit_gallery.rs` shows.
 //!
-//! Tags: PRES-060, PRES-061, PRES-062.
+//! Tags: PRES-060, PRES-061, PRES-062, PRES-125.
 
 use bevy::input::ButtonState;
 use bevy::input::keyboard::{Key, KeyboardInput};
@@ -15,10 +15,12 @@ use bevy::window::{ExitCondition, PrimaryWindow, WindowResolution};
 use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
-    ArtImages, Bar, BarFill, ClientFont, Disabled, EditButton, EditLabel, Modal, ModalAnswer,
-    ModalSpec, ModalStack, Outset, OwnFace, PanelClose, Portrait, PortraitSource, PressFlash,
-    ScrollArea, ShowToast, TabButton, Tabs, TipCompare, TipIcon, Toast, Tooltip, TooltipColumn,
-    TooltipPanel, UiButton, UiEvent, UiFonts, WindowTitle, modal, portrait, text_field, theme,
+    ArtImages, Bar, BarFill, ClientFont, Disabled, EditButton, EditLabel, ItemSlot, ItemSlotEmpty,
+    ItemSlotHover, ItemSlotPick, ItemSlotPicture, Modal, ModalAnswer, ModalSpec, ModalStack,
+    Outset, OwnFace, PanelClose, Part, Portrait, PortraitSource, PressFlash, ScrollArea, ShowToast,
+    Skin, TabButton, Tabs, TipCompare, TipIcon, Toast, Tooltip, TooltipColumn, TooltipPanel,
+    UiButton, UiEvent, UiFonts, UpgradeArrow, UpgradeArrowImage, WindowTitle, modal, portrait,
+    text_field, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -1307,4 +1309,158 @@ fn an_edit_button_is_pressed_by_its_hidden_label() {
     assert!((size.x - theme::EDIT_BUTTON).abs() < 0.5, "{size}");
     click(&mut app, edit);
     assert!(events(&app).contains(&UiEvent::Pressed(edit)));
+}
+
+/// The gallery's item slots (issue #26), in spawn order: an empty paper-doll slot, a worn one, the
+/// same picked, a bank icon with the upgrade arrow, an empty bank cell.
+fn item_slots(app: &mut App) -> Vec<Entity> {
+    let world = app.world_mut();
+    let any = world
+        .query_filtered::<Entity, With<ItemSlot>>()
+        .iter(world)
+        .next()
+        .expect("an item slot");
+    // In the order they stand in their row, which entity ids do not keep.
+    let row = world.get::<ChildOf>(any).expect("a row").parent();
+    let found: Vec<Entity> = world
+        .get::<Children>(row)
+        .expect("the row's children")
+        .iter()
+        .filter(|child| world.get::<ItemSlot>(*child).is_some())
+        .collect();
+    assert_eq!(found.len(), 5, "the gallery's five item slots");
+    found
+}
+
+fn child_of<C: Component>(app: &App, parent: Entity) -> Entity {
+    app.world()
+        .get::<Children>(parent)
+        .expect("children")
+        .iter()
+        .find(|child| app.world().get::<C>(*child).is_some())
+        .expect("the child")
+}
+
+fn is_shown(app: &App, entity: Entity) -> bool {
+    app.world().get::<Visibility>(entity) != Some(&Visibility::Hidden)
+}
+
+// [PRES-125] [PRES-061] issue #26: an item slot shows the item's icon inside its frame, or with no
+// item the slot's empty picture (the paper doll's, else the bank's); either sits inside the slot.
+#[test]
+fn item_slot_shows_its_icon_or_the_empty_picture() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let slots = item_slots(&mut app);
+    let pictures: Vec<Entity> = slots
+        .iter()
+        .map(|slot| child_of::<ItemSlotPicture>(&app, *slot))
+        .collect();
+    let empty_art = |picture: Entity| {
+        app.world()
+            .get::<ItemSlotEmpty>(picture)
+            .map(|_| *app.world().get::<Skin>(picture).expect("its art"))
+    };
+    assert_eq!(empty_art(pictures[0]), Some(Skin::Art(Part::DollSlotHead)));
+    assert_eq!(empty_art(pictures[4]), Some(Skin::Art(Part::EmptySlot)));
+    for picture in &pictures[1..4] {
+        assert!(empty_art(*picture).is_none());
+        let source = &app
+            .world()
+            .get::<Portrait>(*picture)
+            .expect("an icon")
+            .source;
+        assert_eq!(
+            *source,
+            PortraitSource::Icon(idle_render::IconRef("INV_Sword_04".to_owned()))
+        );
+    }
+    for (slot, picture) in slots.iter().zip(&pictures) {
+        let outer = app
+            .world()
+            .get::<ComputedNode>(*slot)
+            .expect("a node")
+            .size();
+        let inner = app
+            .world()
+            .get::<ComputedNode>(*picture)
+            .expect("a node")
+            .size();
+        assert!(inner.x < outer.x && inner.x > 0.0, "{inner} in {outer}");
+    }
+}
+
+// [PRES-125] [PRES-061] issue #26 D4 (a): the upgrade arrow shows only where the screen set it, in
+// the slot's top-right corner, wearing the arrow the app drew; unset, it goes.
+#[test]
+fn item_slot_shows_the_arrow_only_on_an_upgrade() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let slots = item_slots(&mut app);
+    let arrows: Vec<Entity> = slots
+        .iter()
+        .map(|slot| child_of::<UpgradeArrow>(&app, *slot))
+        .collect();
+    let shown: Vec<bool> = arrows.iter().map(|arrow| is_shown(&app, *arrow)).collect();
+    assert_eq!(shown, [false, false, false, true, false]);
+
+    let drawn = app.world().resource::<UpgradeArrowImage>().0.clone();
+    assert_eq!(
+        app.world().get::<ImageNode>(arrows[3]).expect("art").image,
+        drawn
+    );
+    assert!(
+        app.world()
+            .resource::<Assets<Image>>()
+            .get(&drawn)
+            .is_some(),
+        "the arrow was drawn at startup"
+    );
+    let at = |entity: Entity| {
+        let world = app.world();
+        bounds(
+            world.get::<ComputedNode>(entity).expect("a node"),
+            world.get::<UiGlobalTransform>(entity).expect("a place"),
+        )
+    };
+    let (slot_min, slot_max) = at(slots[3]);
+    let (arrow_min, arrow_max) = at(arrows[3]);
+    assert!((arrow_max.x - slot_max.x).abs() <= EPSILON, "at the right");
+    assert!((arrow_min.y - slot_min.y).abs() <= EPSILON, "at the top");
+    assert!(arrow_min.x > slot_min.x, "in the corner, not across");
+
+    app.world_mut()
+        .entity_mut(arrows[3])
+        .insert(UpgradeArrow(false));
+    settle(&mut app);
+    assert!(!is_shown(&app, arrows[3]), "unset, it goes");
+}
+
+// [PRES-125] [PRES-062] issue #26: the picked slot shows its highlight (flat on the stub, a gold
+// edge) and no other does; a click on a slot says so, and the pointer over one lights it.
+#[test]
+fn item_slot_picked_shows_its_highlight() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let slots = item_slots(&mut app);
+    let picks: Vec<Entity> = slots
+        .iter()
+        .map(|slot| child_of::<ItemSlotPick>(&app, *slot))
+        .collect();
+    let shown: Vec<bool> = picks.iter().map(|pick| is_shown(&app, *pick)).collect();
+    assert_eq!(shown, [false, false, true, false, false]);
+    assert_eq!(
+        app.world()
+            .get::<BorderColor>(picks[2])
+            .expect("an edge")
+            .top,
+        theme::ITEM_SLOT_PICKED
+    );
+
+    click(&mut app, slots[1]);
+    assert!(events(&app).contains(&UiEvent::Pressed(slots[1])));
+    let hover = child_of::<ItemSlotHover>(&app, slots[1]);
+    assert!(is_shown(&app, hover), "under the pointer, it lights");
+    assert_eq!(
+        app.world().get::<BackgroundColor>(hover).expect("a wash").0,
+        theme::ITEM_SLOT_HOVER
+    );
+    assert!(!is_shown(&app, child_of::<ItemSlotHover>(&app, slots[0])));
 }

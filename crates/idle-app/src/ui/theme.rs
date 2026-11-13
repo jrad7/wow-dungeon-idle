@@ -147,6 +147,28 @@ pub const SLOT_FRAME_PAD: f32 = 4.0 / 39.0;
 /// An edit button's side: the client's note button is 16, drawn a little larger to be pressed.
 pub const EDIT_BUTTON: f32 = 20.0;
 
+// The item slot (issue #26, `ui::item_slot`, `[PRES-125]`).
+/// An item slot's side where a screen does not size it: the client's item button is 37.
+pub const ITEM_SLOT: f32 = 37.0;
+/// The flat wash over an item slot under the pointer, where the client's highlight is not in.
+pub const ITEM_SLOT_HOVER: Color = rgba8(0xFF, 0xFF, 0xFF, 0x30);
+/// The flat edge round the picked item slot, and its width.
+pub const ITEM_SLOT_PICKED: Color = rgb8(0xFF, 0xD1, 0x00);
+pub const ITEM_SLOT_PICKED_EDGE: f32 = 2.0;
+/// The upgrade arrow over an item slot's top-right corner, as a share of the slot's side.
+pub const UPGRADE_ARROW_SHARE: f32 = 0.5;
+/// The upgrade arrow, drawn by the app at startup (owner's D4 (a): 1.12.1 has no upgrade arrow and
+/// no free-standing gold one): the client's uncommon-item green, a dark edge so it reads over any
+/// icon, and a soft glow of the same green fading out round it.
+pub const UPGRADE_ARROW: Color = rgb8(0x1E, 0xFF, 0x00);
+pub const UPGRADE_ARROW_EDGE: Color = rgb8(0x06, 0x3A, 0x00);
+pub const UPGRADE_GLOW: Color = rgba8(0x1E, 0xFF, 0x00, 0xB0);
+/// The arrow image's side in texels, and how far its glow reaches past the arrow, in texels.
+pub const UPGRADE_ARROW_TEXELS: u32 = 32;
+pub const UPGRADE_GLOW_REACH: f32 = 5.0;
+/// The dark edge's width round the arrow, in texels.
+pub const UPGRADE_EDGE_TEXELS: f32 = 1.5;
+
 // The hub's WoW pieces (issue #19, `[PRES-060]`, `[PRES-120]`).
 /// A window's flat fill, under the client's `UI-DialogBox-Background` where it is in.
 pub const WINDOW: Color = rgb8(0x1C, 0x1A, 0x17);

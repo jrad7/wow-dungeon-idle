@@ -16,10 +16,10 @@ use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
     BarFill, BigButton, BigGlow, BigHighlight, BottomTab, CancelBox, CancelLabel, CancelMark,
     CheckBox, CheckMark, Coin, CoinIcon, Disabled, Divider, Dressed, EditButton, EditGlyph,
-    FlatGlow, FlatLook, FlatMark, GoldEdge, ListRow, Panel, Part, RollButton, RollFace,
-    RollHighlight, RollPicture, RowHighlight, Skin, SlotFrame, SlotPicture, SlotRim, TabButton,
-    Tabs, Tooltip, TooltipPanel, UiButton, UiFonts, UiSkin, UiWindow, WindowTitle, bottom_tabs,
-    coins, gold_edge, theme,
+    FlatGlow, FlatLook, FlatMark, GoldEdge, ItemSlot, ItemSlotEmpty, ItemSlotPick, ItemSlotPicture,
+    ListRow, Panel, Part, RollButton, RollFace, RollHighlight, RollPicture, RowHighlight, Skin,
+    SlotFrame, SlotPicture, SlotRim, TabButton, Tabs, Tooltip, TooltipPanel, UiButton, UiFonts,
+    UiSkin, UiWindow, WindowTitle, bottom_tabs, coins, gold_edge, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -1056,5 +1056,124 @@ fn on_the_client_the_issue_21_pieces_wear_their_art() {
     assert_eq!(
         app.world().get::<ImageNode>(edit).expect("a face").image,
         handles[&Part::EditDisabled]
+    );
+}
+
+// [PRES-060] issue #26: with no client, an item slot is flat: its empty picture a dark square, its rim
+// the thin edge, the picked one's highlight a gold edge; nothing is dressed.
+#[test]
+fn without_a_client_the_item_slots_are_flat() {
+    let mut app = gallery(1280, 720);
+    let slots = all_with::<ItemSlot>(&mut app);
+    assert_eq!(slots.len(), 5, "the gallery's item slots");
+    for slot in &slots {
+        let rim = child_with::<SlotRim>(&app, *slot);
+        assert!(app.world().get::<Dressed>(rim).is_none());
+        assert_eq!(
+            app.world().get::<BorderColor>(rim).expect("an edge").top,
+            theme::BORDER
+        );
+        let picture = child_with::<ItemSlotPicture>(&app, *slot);
+        if app.world().get::<ItemSlotEmpty>(picture).is_some() {
+            assert_eq!(
+                app.world().get::<BackgroundColor>(picture).expect("flat").0,
+                theme::SLOT
+            );
+        }
+    }
+    let picked = slots
+        .iter()
+        .find(|slot| {
+            app.world()
+                .get::<UiButton>(**slot)
+                .is_some_and(|b| b.selected)
+        })
+        .expect("the picked slot");
+    let pick = child_with::<ItemSlotPick>(&app, *picked);
+    assert!(shown(&app, pick));
+    assert_eq!(
+        app.world().get::<BorderColor>(pick).expect("an edge").top,
+        theme::ITEM_SLOT_PICKED
+    );
+}
+
+// [PRES-060] [PRES-091] issue #26: on the client an item slot wears `UI-Quickslot2`, an empty one the
+// paper doll's slot picture or the bank's empty slot, and the picked one `CheckButtonHilight` (added,
+// so composed) in place of the gold edge.
+#[test]
+fn on_the_client_the_item_slots_wear_their_art() {
+    let mut app = gallery(1280, 720);
+    let (skin, handles) = skin_and_handles(&mut app);
+    app.insert_resource(skin);
+    until_settled(&mut app);
+
+    let mut slots = all_with::<ItemSlot>(&mut app);
+    // In the order they stand in their row, which entity ids do not keep.
+    let row = app
+        .world()
+        .get::<ChildOf>(slots[0])
+        .expect("a row")
+        .parent();
+    let order: Vec<Entity> = app.world().get::<Children>(row).expect("children").to_vec();
+    slots.sort_by_key(|slot| order.iter().position(|child| child == slot));
+    for slot in &slots {
+        let rim = child_with::<SlotRim>(&app, *slot);
+        assert_eq!(
+            app.world().get::<ImageNode>(rim).expect("art").image,
+            handles[&Part::SlotFrame]
+        );
+    }
+    let empties: Vec<Handle<Image>> = slots
+        .iter()
+        .map(|slot| child_with::<ItemSlotPicture>(&app, *slot))
+        .filter(|picture| app.world().get::<ItemSlotEmpty>(*picture).is_some())
+        .map(|picture| {
+            assert_eq!(
+                app.world()
+                    .get::<BackgroundColor>(picture)
+                    .expect("cleared")
+                    .0,
+                theme::TRANSPARENT
+            );
+            app.world()
+                .get::<ImageNode>(picture)
+                .expect("art")
+                .image
+                .clone()
+        })
+        .collect();
+    assert_eq!(
+        empties,
+        [
+            handles[&Part::DollSlotHead].clone(),
+            handles[&Part::EmptySlot].clone()
+        ]
+    );
+    let picked = slots
+        .iter()
+        .find(|slot| {
+            app.world()
+                .get::<UiButton>(**slot)
+                .is_some_and(|b| b.selected)
+        })
+        .expect("the picked slot");
+    let pick = child_with::<ItemSlotPick>(&app, *picked);
+    assert!(shown(&app, pick));
+    let composed = app
+        .world()
+        .resource::<UiSkin>()
+        .ready()
+        .contains(&Part::ItemPicked);
+    assert!(composed, "the check highlight is in");
+    let image = &app.world().get::<ImageNode>(pick).expect("art").image;
+    assert_ne!(*image, Handle::default(), "it wears the highlight");
+    assert_ne!(
+        *image,
+        handles[&Part::ItemPicked],
+        "an added part is composed, not drawn as it came"
+    );
+    assert_eq!(
+        app.world().get::<BorderColor>(pick).expect("an edge").top,
+        theme::TRANSPARENT
     );
 }

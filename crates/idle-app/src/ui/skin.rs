@@ -173,10 +173,32 @@ pub enum Part {
     /// `UI-GuildButton-PublicNote-Up` / `-Disabled`: the edit button (issue #21).
     EditUp,
     EditDisabled,
+    /// `UI-PaperDoll-Slot-*`: the paper doll's empty-slot pictures (issue #26). The client shows the
+    /// chest's for the back, a finger's for both rings, a trinket's for both trinkets.
+    DollSlotHead,
+    DollSlotNeck,
+    DollSlotShoulder,
+    DollSlotChest,
+    DollSlotWrists,
+    DollSlotHands,
+    DollSlotWaist,
+    DollSlotLegs,
+    DollSlotFeet,
+    DollSlotFinger,
+    DollSlotTrinket,
+    DollSlotMainHand,
+    DollSlotSecondaryHand,
+    DollSlotRanged,
+    /// `UI-EmptySlot-Disabled`: an empty cell of the bank's grid (issue #26).
+    EmptySlot,
+    /// `ButtonHilight-Square`: an item button under the pointer (issue #26).
+    ItemHover,
+    /// `CheckButtonHilight`: the picked item button (issue #26).
+    ItemPicked,
 }
 
 impl Part {
-    pub const ALL: [Part; 41] = [
+    pub const ALL: [Part; 58] = [
         Part::DialogBorder,
         Part::TooltipBorder,
         Part::TipBorder,
@@ -218,6 +240,23 @@ impl Part {
         Part::RoundRim,
         Part::EditUp,
         Part::EditDisabled,
+        Part::DollSlotHead,
+        Part::DollSlotNeck,
+        Part::DollSlotShoulder,
+        Part::DollSlotChest,
+        Part::DollSlotWrists,
+        Part::DollSlotHands,
+        Part::DollSlotWaist,
+        Part::DollSlotLegs,
+        Part::DollSlotFeet,
+        Part::DollSlotFinger,
+        Part::DollSlotTrinket,
+        Part::DollSlotMainHand,
+        Part::DollSlotSecondaryHand,
+        Part::DollSlotRanged,
+        Part::EmptySlot,
+        Part::ItemHover,
+        Part::ItemPicked,
     ];
 
     /// The client's file, as the asset list names it (`[PRES-091]`).
@@ -247,6 +286,25 @@ impl Part {
             Part::SlotFrame => "Interface/Buttons/UI-Quickslot2.blp",
             Part::EditUp => "Interface/Buttons/UI-GuildButton-PublicNote-Up.blp",
             Part::EditDisabled => "Interface/Buttons/UI-GuildButton-PublicNote-Disabled.blp",
+            Part::DollSlotHead => "Interface/PaperDoll/UI-PaperDoll-Slot-Head.blp",
+            Part::DollSlotNeck => "Interface/PaperDoll/UI-PaperDoll-Slot-Neck.blp",
+            Part::DollSlotShoulder => "Interface/PaperDoll/UI-PaperDoll-Slot-Shoulder.blp",
+            Part::DollSlotChest => "Interface/PaperDoll/UI-PaperDoll-Slot-Chest.blp",
+            Part::DollSlotWrists => "Interface/PaperDoll/UI-PaperDoll-Slot-Wrists.blp",
+            Part::DollSlotHands => "Interface/PaperDoll/UI-PaperDoll-Slot-Hands.blp",
+            Part::DollSlotWaist => "Interface/PaperDoll/UI-PaperDoll-Slot-Waist.blp",
+            Part::DollSlotLegs => "Interface/PaperDoll/UI-PaperDoll-Slot-Legs.blp",
+            Part::DollSlotFeet => "Interface/PaperDoll/UI-PaperDoll-Slot-Feet.blp",
+            Part::DollSlotFinger => "Interface/PaperDoll/UI-PaperDoll-Slot-Finger.blp",
+            Part::DollSlotTrinket => "Interface/PaperDoll/UI-PaperDoll-Slot-Trinket.blp",
+            Part::DollSlotMainHand => "Interface/PaperDoll/UI-PaperDoll-Slot-MainHand.blp",
+            Part::DollSlotSecondaryHand => {
+                "Interface/PaperDoll/UI-PaperDoll-Slot-SecondaryHand.blp"
+            }
+            Part::DollSlotRanged => "Interface/PaperDoll/UI-PaperDoll-Slot-Ranged.blp",
+            Part::EmptySlot => "Interface/Buttons/UI-EmptySlot-Disabled.blp",
+            Part::ItemHover => "Interface/Buttons/ButtonHilight-Square.blp",
+            Part::ItemPicked => "Interface/Buttons/CheckButtonHilight.blp",
             Part::TooltipBorder | Part::TipBorder | Part::RoundRim => {
                 "Interface/Tooltips/UI-Tooltip-Border.blp"
             }
@@ -328,7 +386,28 @@ impl Part {
             // The glow and highlight are drawn whole, on a layer that reaches past the button so
             // the file's face lines up with it (`pieces::outset`).
             | Part::BigHighlight
-            | Part::BigGlow => Cut::Whole,
+            | Part::BigGlow
+            // An item button's pictures fill its icon's square, as the client sets them as the
+            // button's icon (issue #26); its two highlights cover the whole button.
+            | Part::DollSlotHead
+            | Part::DollSlotNeck
+            | Part::DollSlotShoulder
+            | Part::DollSlotChest
+            | Part::DollSlotWrists
+            | Part::DollSlotHands
+            | Part::DollSlotWaist
+            | Part::DollSlotLegs
+            | Part::DollSlotFeet
+            | Part::DollSlotFinger
+            | Part::DollSlotTrinket
+            | Part::DollSlotMainHand
+            | Part::DollSlotSecondaryHand
+            | Part::DollSlotRanged
+            | Part::ItemHover
+            | Part::ItemPicked => Cut::Whole,
+            // The bank's empty cell has its own frame round (10,10)-(54,54) of its 64 by 64
+            // (measured, issue #26); the inside of it is drawn, in the slot frame as an icon is.
+            Part::EmptySlot => Cut::Piece { rect: EMPTY_SLOT_ART },
             Part::DialogBorder => Cut::Backdrop {
                 edge: theme::SKIN_DIALOG_EDGE,
                 fill: theme::SKIN_DIALOG_FILL,
@@ -383,6 +462,8 @@ impl Part {
                 | Part::PassHighlight
                 | Part::BigHighlight
                 | Part::BigGlow
+                | Part::ItemHover
+                | Part::ItemPicked
         )
     }
 
@@ -422,6 +503,12 @@ pub const SLOT_ART: Rect = Rect {
     min: Vec2::new(12.0, 12.0),
     max: Vec2::new(51.0, 51.0),
 };
+/// The inside of `UI-EmptySlot-Disabled`'s own frame, in its 64 by 64 (issue #26).
+pub const EMPTY_SLOT_ART: Rect = Rect {
+    min: Vec2::new(12.0, 12.0),
+    max: Vec2::new(52.0, 52.0),
+};
+
 /// The size of `UI-Quickslot2`.
 #[cfg(test)]
 pub const SLOT_FILE: Vec2 = Vec2::new(64.0, 64.0);

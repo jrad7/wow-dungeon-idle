@@ -10,7 +10,7 @@
 //! Frames are flat theme colours, and wear the client's frame textures where a renderer reads the
 //! client: a frame says which with a [`Skin`] (`skin.rs`). The hub's WoW pieces, the window, check
 //! box, selectable row, big button, cancel box, gold edge, slot frame and edit button, are in
-//! `pieces.rs`; client art content names by path comes through [`ArtImages`] (`art.rs`). Every
+//! `pieces.rs`, and the item slot of the Heroes tab's paper doll and bank grid in `item_slot.rs`; client art content names by path comes through [`ArtImages`] (`art.rs`). Every
 //! button has the press feel (`button.rs`, `[PRES-120]`).
 //!
 //! Tags: PRES-060, PRES-061, PRES-062, PRES-063, PRES-120.
@@ -27,6 +27,7 @@ mod floating;
 mod fonts;
 pub mod gallery;
 mod hud_frame;
+mod item_slot;
 mod modal;
 mod pieces;
 mod portrait;
@@ -45,6 +46,10 @@ pub use bar::{
     Bar, BarFill, BarKind, SmoothBar, bar, sized_bar, smooth_bar, tint_fill, tinted_bar,
 };
 pub use hud_frame::{hud_frame, hud_text};
+pub use item_slot::{
+    ItemSlot, ItemSlotEmpty, ItemSlotHover, ItemSlotPick, ItemSlotPicture, UpgradeArrow,
+    UpgradeArrowImage, arrow_pixels, item_slot,
+};
 // A script presses through it, as a click does, so a modal's buttons answer it.
 pub(crate) use button::Activated;
 pub use button::{
@@ -165,7 +170,10 @@ pub fn plugin(app: &mut App) {
         .add_message::<UiEvent>()
         .add_message::<Activated>()
         .add_message::<ShowToast>()
-        .add_systems(Startup, toast::spawn_toast_stack)
+        .add_systems(
+            Startup,
+            (toast::spawn_toast_stack, item_slot::make_upgrade_arrow),
+        )
         .add_systems(
             Update,
             (
@@ -200,6 +208,8 @@ pub fn plugin(app: &mut App) {
                     pieces::show_gold_edges,
                     pieces::style_big_buttons,
                     pieces::style_list_rows,
+                    item_slot::style_item_slots,
+                    item_slot::show_upgrade_arrows,
                     pieces::hide_coin_letters,
                     pieces::hide_flat_looks,
                     pieces::cut_see_through,

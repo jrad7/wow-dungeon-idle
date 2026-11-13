@@ -8,6 +8,7 @@ use idle_content::progression::Quality;
 use idle_render::IconRef;
 
 use super::fonts::UiFonts;
+use super::item_slot;
 use super::theme;
 use super::{
     BarKind, CardSpec, Disabled, GoldEdge, ModalSpec, Part, PortraitSource, RollFace, ShowToast,
@@ -281,6 +282,17 @@ fn spawn_page(mut commands: Commands, fonts: Res<UiFonts>, mut toasts: MessageWr
                                 PortraitSource::Icon(IconRef("INV_Sword_04".to_owned())),
                                 theme::ICON_SMALL + 2.0 * theme::SPACE_S,
                             ));
+                            // Issue #26: item slots: an empty paper-doll slot, a worn one, the
+                            // same picked, a bank icon with the upgrade arrow, and an empty bank cell.
+                            let sword =
+                                || Some(PortraitSource::Icon(IconRef("INV_Sword_04".to_owned())));
+                            let side = theme::ITEM_SLOT;
+                            row.spawn(item_slot(None, Some(Part::DollSlotHead), side, false));
+                            row.spawn(item_slot(sword(), None, side, false));
+                            row.spawn(item_slot(sword(), None, side, false))
+                                .insert(UiButton::picked());
+                            row.spawn(item_slot(sword(), None, side, true));
+                            row.spawn(item_slot(None, None, side, false));
                         });
                         // Issue #21: the client's divider between the row and the list.
                         body.spawn(divider());

@@ -173,6 +173,26 @@ const FRAME_FILES: &[&str] = &[
     "Interface\\Icons\\Ability_Defend.blp",
     "Interface\\Icons\\Spell_Holy_FlashHeal.blp",
     "Interface\\Icons\\INV_Sword_04.blp",
+    // The Heroes tab as the client's character frame (issue #26): the paper doll's empty-slot
+    // pictures (the client shows the chest one for the back too), the bank's empty slot, and an item
+    // button's hover and picked highlights.
+    "Interface\\PaperDoll\\UI-PaperDoll-Slot-Head.blp",
+    "Interface\\PaperDoll\\UI-PaperDoll-Slot-Neck.blp",
+    "Interface\\PaperDoll\\UI-PaperDoll-Slot-Shoulder.blp",
+    "Interface\\PaperDoll\\UI-PaperDoll-Slot-Chest.blp",
+    "Interface\\PaperDoll\\UI-PaperDoll-Slot-Wrists.blp",
+    "Interface\\PaperDoll\\UI-PaperDoll-Slot-Hands.blp",
+    "Interface\\PaperDoll\\UI-PaperDoll-Slot-Waist.blp",
+    "Interface\\PaperDoll\\UI-PaperDoll-Slot-Legs.blp",
+    "Interface\\PaperDoll\\UI-PaperDoll-Slot-Feet.blp",
+    "Interface\\PaperDoll\\UI-PaperDoll-Slot-Finger.blp",
+    "Interface\\PaperDoll\\UI-PaperDoll-Slot-Trinket.blp",
+    "Interface\\PaperDoll\\UI-PaperDoll-Slot-MainHand.blp",
+    "Interface\\PaperDoll\\UI-PaperDoll-Slot-SecondaryHand.blp",
+    "Interface\\PaperDoll\\UI-PaperDoll-Slot-Ranged.blp",
+    "Interface\\Buttons\\UI-EmptySlot-Disabled.blp",
+    "Interface\\Buttons\\ButtonHilight-Square.blp",
+    "Interface\\Buttons\\CheckButtonHilight.blp",
 ];
 
 /// `CreatureDisplayInfoExtra`'s worn columns that stand models (`benilla-units` `gear.rs`).
