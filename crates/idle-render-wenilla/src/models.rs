@@ -68,8 +68,8 @@ pub(crate) struct Sockets {
     pub chest: [f32; 3],
     pub hand_r: [f32; 3],
     pub feet: [f32; 3],
-    /// The dressed body's authored box height times its scale, which `ModelRenderer::height`
-    /// answers; `None` before the body is dressed, or for a capsule.
+    /// The dressed body's Stand box height (how tall it stands; the header box spans every
+    /// animation) times its scale, which `ModelRenderer::height` answers; `None` before the body is dressed, or for a capsule.
     pub height: Option<f32>,
 }
 

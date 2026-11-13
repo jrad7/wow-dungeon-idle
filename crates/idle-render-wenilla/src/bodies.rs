@@ -301,7 +301,7 @@ pub(crate) fn layer_front_models(
 fn body_sockets(facts: &BodyFacts, pose: Option<&RigPose>, root: &GlobalTransform) -> Sockets {
     let feet = root.translation();
     let scale = root.affine().matrix3.x_axis.length();
-    let known = (facts.height > 0.0).then_some(facts.height * scale);
+    let known = (facts.stand_height > 0.0).then_some(facts.stand_height * scale);
     let height = known.unwrap_or(DEFAULT_HEIGHT);
     let point =
         |id: u16, fallback: Vec3| attachment_point(facts, pose, root, id).unwrap_or(fallback);
@@ -895,12 +895,14 @@ mod tests {
         assert!(world.get_entity(root).is_err());
     }
 
-    // [PRES-122] A dressed body says its own height, the authored box times the root's scale, so the
-    // hall can size a short model as it does a tall one; the head falls back to the same top.
+    // [PRES-122] A dressed body says its own height, its Stand box times the root's scale (not the
+    // header box, which spans every animation), so the hall can size a short model as it does a
+    // tall one; the head falls back to the same top.
     #[test]
-    fn a_dressed_body_reports_its_box_height_times_its_scale() {
+    fn a_dressed_body_reports_its_standing_height_times_its_scale() {
         let facts = BodyFacts {
-            height: 1.6,
+            height: 3.8,
+            stand_height: 1.6,
             ..BodyFacts::default()
         };
         let root = GlobalTransform::from(
@@ -910,7 +912,7 @@ mod tests {
         let height = sockets.height.unwrap();
         assert!((height - 2.4).abs() < 1e-5, "{height}");
         assert!((sockets.head[2] - sockets.feet[2] - 2.4).abs() < 1e-5);
-        // An unknown box (no height in the file) answers nothing, rather than the fallback.
+        // An unknown box (no bounds in the file) answers nothing, rather than the fallback.
         assert_eq!(
             body_sockets(&BodyFacts::default(), None, &root).height,
             None
