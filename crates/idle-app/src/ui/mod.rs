@@ -68,10 +68,11 @@ pub use modal::{Modal, ModalSpec, ModalStack, modal};
 pub use pieces::{
     BigButton, BigGlow, BigHighlight, CancelBox, CancelHighlight, CancelLabel, CancelMark,
     CheckBox, CheckHighlight, CheckMark, CoinIcon, EditButton, EditGlyph, EditLabel, FlatGlow,
-    FlatLook, FlatMark, GoldEdge, ListRow, Outset, OwnFace, RowHighlight, SeeThrough, SlotFrame,
-    SlotPicture, SlotRim, UiWindow, WindowCrest, WindowFill, WindowTitle, WindowTitleTail,
-    big_button, cancel_box, cancel_box_sized, check_box, coins, edit_button, gold_edge, round_rim,
-    rounded_row_frame, see_through_hole, selectable_row, selectable_row_frame, slot_frame, window,
+    FlatLook, FlatMark, GoldEdge, ListRow, OpaqueFill, Outset, OwnFace, RowHighlight, SeeThrough,
+    SlotFrame, SlotPicture, SlotRim, UiWindow, WindowCrest, WindowFill, WindowTitle,
+    WindowTitleTail, big_button, cancel_box, cancel_box_sized, check_box, coins, edit_button,
+    gold_edge, opaque_window, round_rim, rounded_row_frame, see_through_hole, selectable_row,
+    selectable_row_frame, slot_frame, window,
 };
 pub use portrait::{
     PortImages, Portrait, PortraitSource, PortraitTint, SeenImage, crop_to_pixels, empty_portrait,

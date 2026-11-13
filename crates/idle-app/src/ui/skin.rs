@@ -28,6 +28,7 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 use super::button::{Disabled, UiButton};
 use super::containers::{BottomTab, TabButton};
+use super::pieces::OpaqueFill;
 use super::theme;
 
 /// What a frame wears once the client's textures are in.
@@ -729,11 +730,12 @@ pub(crate) fn dress_frames(
             &Skin,
             Option<&mut BackgroundColor>,
             Option<&mut BorderColor>,
+            Has<OpaqueFill>,
         ),
         Without<Dressed>,
     >,
 ) {
-    for (entity, worn, background, border) in &mut frames {
+    for (entity, worn, background, border, opaque) in &mut frames {
         let part = match worn {
             Skin::Coin(coin) => {
                 if let Some(image) = skin.coin(*coin) {
@@ -764,7 +766,12 @@ pub(crate) fn dress_frames(
             if *worn == Skin::StatusBar {
                 image.color = background.0;
             }
-            background.0 = theme::TRANSPARENT;
+            // An opaque window's fill stands on a solid backing (issue #27); any other on nothing.
+            background.0 = if opaque {
+                theme::WINDOW_SOLID
+            } else {
+                theme::TRANSPARENT
+            };
         }
         if let Some(mut border) = border {
             *border = BorderColor::all(theme::TRANSPARENT);

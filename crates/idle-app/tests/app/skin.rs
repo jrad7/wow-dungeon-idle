@@ -81,7 +81,7 @@ fn stand_in(part: Part) -> Image {
 }
 
 /// A skin whose files are all the stand-ins.
-fn skin(app: &mut App) -> UiSkin {
+pub(super) fn skin(app: &mut App) -> UiSkin {
     skin_and_handles(app).0
 }
 
@@ -114,7 +114,7 @@ fn layout(app: &mut App) -> Vec<(Entity, Vec2, Vec2)> {
 }
 
 /// Runs frames until every part has arrived or failed (a failed load takes the asset thread a moment).
-fn until_settled(app: &mut App) {
+pub(super) fn until_settled(app: &mut App) {
     for _ in 0..200 {
         app.update();
         if app.world().resource::<UiSkin>().settled() {

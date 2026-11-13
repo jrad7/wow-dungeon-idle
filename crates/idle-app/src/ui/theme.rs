@@ -172,6 +172,9 @@ pub const UPGRADE_EDGE_TEXELS: f32 = 1.5;
 // The hub's WoW pieces (issue #19, `[PRES-060]`, `[PRES-120]`).
 /// A window's flat fill, under the client's `UI-DialogBox-Background` where it is in.
 pub const WINDOW: Color = rgb8(0x1C, 0x1A, 0x17);
+/// The solid backing under an opaque window's client fill (issue #27): the client's dialog fill is
+/// black at about 60 %, so over black it reads as the client's dialog, with nothing showing through.
+pub const WINDOW_SOLID: Color = rgb8(0x00, 0x00, 0x00);
 /// A window's title, on its header banner: the client's `GameFontNormal` gold.
 pub const WINDOW_TITLE: Color = rgb8(0xFF, 0xD1, 0x00);
 /// A flat coin's letter (issue #19), in the colour of its metal.

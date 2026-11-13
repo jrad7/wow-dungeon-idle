@@ -3,7 +3,7 @@
 //! its Heroes window and its Character / Talents tabs, the Character tab's paper doll and the bank grid
 //! (issue #26), and the shown hero's model standing in the paper doll.
 //!
-//! Tags: PRES-050, PRES-061, PRES-062, PRES-063, PRES-111, PRES-122, PRES-125, PROG-021, PROG-040.
+//! Tags: PRES-050, PRES-060, PRES-061, PRES-062, PRES-063, PRES-111, PRES-122, PRES-125, PROG-021, PROG-040.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -23,8 +23,8 @@ use idle_app::sheet::model::{SLOTS, slot_label};
 use idle_app::sheet::stage::SheetModel;
 use idle_app::sheet::{SheetButton, SheetModelHole, SheetPage, SheetSlot, SheetTabs};
 use idle_app::ui::{
-    Disabled, ItemSlot, ItemSlotPicture, Portrait, PortraitSource, TabButton, Tabs, TipCompare,
-    Tooltip, TooltipPanel, UiButton, UpgradeArrow, theme,
+    Disabled, GoldEdge, ItemSlot, ItemSlotPicture, OpaqueFill, Portrait, PortraitSource, TabButton,
+    Tabs, TipCompare, Tooltip, TooltipPanel, UiButton, UiWindow, UpgradeArrow, WindowFill, theme,
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
@@ -243,16 +243,32 @@ fn all_texts(app: &mut App) -> Vec<String> {
 }
 
 /// The Heroes window's rows: whose, and whether picked, by hero id.
+/// Each hero's row and whether its gold edge is shown (issue #27); no row is ever drawn picked.
 fn hero_rows(app: &mut App) -> Vec<(HeroId, bool)> {
     let world = app.world_mut();
-    let mut query = world.query::<(&SheetButton, &UiButton)>();
-    let mut rows: Vec<(HeroId, bool)> = query
+    let mut query = world.query::<(Entity, &SheetButton, &UiButton)>();
+    let found: Vec<(HeroId, Entity, bool)> = query
         .iter(world)
-        .filter_map(|(b, ui)| match b {
-            SheetButton::Hero(id) => Some((*id, ui.selected)),
+        .filter_map(|(e, b, ui)| match b {
+            SheetButton::Hero(id) => Some((*id, e, ui.selected)),
             _ => None,
         })
         .collect();
+    let mut rows = Vec::new();
+    for (id, row, selected) in found {
+        assert!(
+            !selected,
+            "the shown row is marked by its gold edge, not picked"
+        );
+        let edges: Vec<bool> = world
+            .get::<Children>(row)
+            .into_iter()
+            .flatten()
+            .filter_map(|c| world.get::<GoldEdge>(*c).map(|g| g.0))
+            .collect();
+        assert_eq!(edges.len(), 1, "one gold edge on each row");
+        rows.push((id, edges[0]));
+    }
     rows.sort_by_key(|(id, _)| *id);
     rows
 }
@@ -436,7 +452,7 @@ fn the_heroes_window_lists_the_roster_and_a_row_shows_that_hero() {
     assert_eq!(
         hero_rows(&mut app),
         vec![(roster[0].id, true), (roster[1].id, false)],
-        "a row per hero, the shown one picked"
+        "a row per hero, the shown one in gold"
     );
     // The rows are the hall's: the slot-frame pictures, the name the only text, on the row's frame.
     {
@@ -477,6 +493,85 @@ fn the_heroes_window_lists_the_roster_and_a_row_shows_that_hero() {
     );
     let texts = all_texts(&mut app);
     assert!(texts.iter().any(|t| *t == roster[1].name), "{texts:?}");
+}
+
+// [PRES-125] [PRES-060] issue #27, D2 (a): on the client's skin the Heroes tab's three windows stand
+// their dialog fill on a solid backing (around the model's hole too), so nothing shows through their
+// text; the hub's own window and the Guild Hall's keep the client's see-through fill.
+#[test]
+fn the_heroes_windows_are_opaque() {
+    let mut app = hub(after_a_clear());
+    let skin = super::skin::skin(&mut app);
+    app.insert_resource(skin);
+    let tab = heroes_tab(&mut app);
+    click(&mut app, tab);
+    super::skin::until_settled(&mut app);
+
+    let world = app.world_mut();
+    let windows: Vec<(Entity, Color, bool)> = world
+        .query::<(Entity, &BackgroundColor, Has<OpaqueFill>, &UiWindow)>()
+        .iter(world)
+        .map(|(e, colour, opaque, _)| (e, colour.0, opaque))
+        .collect();
+    let opaque: Vec<_> = windows.iter().filter(|w| w.2).collect();
+    assert_eq!(opaque.len(), 3, "the Heroes tab's three windows");
+    for (window, colour, _) in &opaque {
+        let pieces: Vec<(Color, bool)> = world
+            .get::<Children>(*window)
+            .into_iter()
+            .flatten()
+            .filter(|c| world.get::<WindowFill>(**c).is_some())
+            .map(|c| {
+                assert!(
+                    world.get::<OpaqueFill>(*c).is_some(),
+                    "an opaque window's fill"
+                );
+                let shown = world.get::<Node>(*c).expect("a node").display != Display::None;
+                (world.get::<BackgroundColor>(*c).expect("a fill").0, shown)
+            })
+            .collect();
+        assert_eq!(pieces.len(), 4);
+        for (piece, _) in &pieces {
+            assert_eq!(
+                piece.alpha(),
+                1.0,
+                "a fill piece stands on the solid backing"
+            );
+        }
+        if pieces.iter().any(|(_, shown)| *shown) {
+            // The hero window: its fill goes round the model's hole.
+            assert_eq!(colour.alpha(), 0.0, "the hole shows the world");
+        } else {
+            assert_eq!(
+                *colour,
+                theme::WINDOW_SOLID,
+                "the window's own fill is solid"
+            );
+        }
+    }
+    for (_, colour, _) in windows.iter().filter(|w| !w.2) {
+        assert_eq!(
+            colour.alpha(),
+            0.0,
+            "the hub's window keeps the client's see-through fill"
+        );
+    }
+
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Hall;
+    for _ in 0..10 {
+        app.update();
+    }
+    let world = app.world_mut();
+    let windows: Vec<(Color, bool)> = world
+        .query::<(&BackgroundColor, Has<OpaqueFill>, &UiWindow)>()
+        .iter(world)
+        .map(|(colour, opaque, _)| (colour.0, opaque))
+        .collect();
+    assert!(windows.len() > 1, "the hub's and the Guild Hall's windows");
+    for (colour, opaque) in windows {
+        assert!(!opaque, "the Guild Hall keeps its look");
+        assert_eq!(colour.alpha(), 0.0);
+    }
 }
 
 // [PRES-125] [PROG-040] issue #26, D3 (a), D8 (a): the talents and the spec's abilities are on the

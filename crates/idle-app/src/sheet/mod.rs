@@ -38,9 +38,9 @@ use crate::tooltips::{
     ability_tooltip, item_icon, item_tooltip, talent_tooltip, trait_tooltip, worn_tooltip,
 };
 use crate::ui::{
-    Disabled, ItemSlotSide, PortraitSource, SeeThrough, Tabs, TipCompare, TipIcon, TipLine,
-    TipTone, Tooltip, UiButton, UiEvent, UiFonts, bottom_tabs, button, item_slot, scroll_body,
-    theme, window, wrap_row,
+    Disabled, GoldEdge, ItemSlotSide, PortraitSource, SeeThrough, Tabs, TipCompare, TipIcon,
+    TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bottom_tabs, button, gold_edge,
+    item_slot, opaque_window, scroll_body, theme, wrap_row,
 };
 use model::{
     BOTTOM, LEFT, RIGHT, Roster, TierRow, bank_fill, bank_side, class_of, doll_side, empty_part,
@@ -390,7 +390,7 @@ fn column(
         ))
         .id();
     let frame = commands
-        .spawn((ChildOf(holder), window(fonts, title, None)))
+        .spawn((ChildOf(holder), opaque_window(fonts, title, None)))
         .id();
     (holder, frame)
 }
@@ -495,7 +495,8 @@ fn spawn_sheet(
         ))
         .id();
 
-    // The roster, in the Guild Hall's rows (D1 (a)); the shown hero's row picked.
+    // The roster, in the Guild Hall's rows (D1 (a)); the shown hero's row in the Guild Hall's gold
+    // border (issue #27), not the list's picked highlight.
     let (_, heroes) = column(
         commands,
         root,
@@ -508,9 +509,9 @@ fn spawn_sheet(
         let (row, _) = hero_row(commands, rows, fonts, db, hero);
         let meaning = SheetButton::Hero(hero.id);
         commands.entity(row).insert(meaning.clone());
-        if Some(hero.id) == shown {
-            commands.entity(row).insert(UiButton::picked());
-        }
+        commands
+            .spawn((ChildOf(row), gold_edge()))
+            .insert(GoldEdge(Some(hero.id) == shown));
         built.push((meaning, row));
     }
 

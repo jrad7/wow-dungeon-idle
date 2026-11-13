@@ -63,6 +63,12 @@ pub enum WindowFill {
     Right,
 }
 
+/// An opaque window, or one piece of its fill (issue #27, `[PRES-125]`): where the client's dialog
+/// fill is worn, it stands on [`theme::WINDOW_SOLID`] rather than on nothing, so the world never
+/// shows through the window's text. A [`SeeThrough`] node in it still shows the world.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct OpaqueFill;
+
 /// A window's title, on its banner: a screen may change its text.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct WindowTitle;
@@ -599,7 +605,20 @@ fn overlay(z: i32) -> impl Bundle {
 /// top-left corner. It takes the room its parent gives it; its children go under the banner, in a
 /// column.
 pub fn window(fonts: &UiFonts, title: impl Into<String>, crest: Option<Part>) -> impl Bundle {
-    let title = title.into();
+    window_with(fonts, title.into(), crest, false)
+}
+
+/// A [`window`] that is opaque where the client's dialog fill is worn ([`OpaqueFill`], issue #27):
+/// the Heroes tab's windows, whose stats must read cleanly.
+pub fn opaque_window(
+    fonts: &UiFonts,
+    title: impl Into<String>,
+    crest: Option<Part>,
+) -> impl Bundle {
+    (window_with(fonts, title.into(), crest, true), OpaqueFill)
+}
+
+fn window_with(fonts: &UiFonts, title: String, crest: Option<Part>, opaque: bool) -> impl Bundle {
     let fonts = fonts.clone();
     (
         UiWindow,
@@ -629,7 +648,7 @@ pub fn window(fonts: &UiFonts, title: impl Into<String>, crest: Option<Part>) ->
                 WindowFill::Left,
                 WindowFill::Right,
             ] {
-                parent.spawn((
+                let mut fill = parent.spawn((
                     piece,
                     Node {
                         position_type: PositionType::Absolute,
@@ -641,6 +660,9 @@ pub fn window(fonts: &UiFonts, title: impl Into<String>, crest: Option<Part>) ->
                     BackgroundColor(theme::WINDOW),
                     Skin::WindowBackground,
                 ));
+                if opaque {
+                    fill.insert(OpaqueFill);
+                }
             }
             // The edge over the fill: on a child, as a node's own picture is drawn under its children.
             parent.spawn((overlay(1), Skin::Window));
@@ -1255,6 +1277,7 @@ pub(crate) fn cut_see_through(
             &mut BackgroundColor,
             Option<&mut ImageNode>,
             Has<Dressed>,
+            Has<OpaqueFill>,
         ),
         (With<UiWindow>, Without<WindowFill>),
     >,
@@ -1262,16 +1285,16 @@ pub(crate) fn cut_see_through(
     mut pieces: Query<(&WindowFill, &mut Node)>,
     children: Query<&Children>,
 ) {
-    for (window, frame, frame_at, mut fill, image, dressed) in &mut windows {
+    for (window, frame, frame_at, mut fill, image, dressed, opaque) in &mut windows {
         let hole = children
             .iter_descendants(window)
             .filter_map(|at| holes.get(at).ok())
             .filter(|(_, _, seen)| seen.get())
             .find_map(|(node, at, _)| see_through_hole((frame, frame_at), (node, at)));
-        let own = if dressed {
-            theme::TRANSPARENT
-        } else {
-            theme::WINDOW
+        let own = match (dressed, opaque) {
+            (true, true) => theme::WINDOW_SOLID,
+            (true, false) => theme::TRANSPARENT,
+            (false, _) => theme::WINDOW,
         };
         let (want_fill, want_image) = match hole {
             Some(_) => (theme::TRANSPARENT, theme::TRANSPARENT),
