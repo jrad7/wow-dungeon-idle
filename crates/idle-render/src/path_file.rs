@@ -372,6 +372,7 @@ fn waypoint(raw: &RawWaypoint) -> Waypoint {
             pos: camera.pos,
             look_at: camera.look_at,
             fov_deg: camera.fov_deg,
+            pull_in: false,
         }),
     }
 }

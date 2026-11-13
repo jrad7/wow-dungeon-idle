@@ -91,6 +91,7 @@ const PREVIEW_CAMERA: CameraPose = CameraPose {
     pos: [4.5, 0.0, 1.4],
     look_at: [0.0, -1.3, 1.0],
     fov_deg: 40.0,
+    pull_in: false,
 };
 
 pub(crate) fn plugin(app: &mut App) {

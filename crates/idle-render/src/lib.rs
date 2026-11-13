@@ -60,6 +60,10 @@ pub struct CameraPose {
     pub look_at: [f32; 3],
     /// The vertical field of view, whatever the window's shape.
     pub fov_deg: f32,
+    /// [PRES-123] Where the world stands between `look_at` and `pos`, the eye stops at the first
+    /// wall or ceiling, as the client's camera does, closer and still looking at `look_at`. A
+    /// renderer with no world to hit (the stub) draws `pos` as it is.
+    pub pull_in: bool,
 }
 
 /// One point of a walk path (spec 10 §4). `camera` overrides the chase camera here.

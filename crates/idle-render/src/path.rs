@@ -74,6 +74,7 @@ pub fn camera_on_path(
         pos: lerp3(from.pos, to.pos, t),
         look_at: lerp3(from.look_at, to.look_at, t),
         fov_deg: from.fov_deg + (to.fov_deg - from.fov_deg) * t,
+        pull_in: from.pull_in || to.pull_in,
     })
 }
 
@@ -125,6 +126,9 @@ impl CameraBlend {
             pos: lerp3(self.from.pos, self.to.pos, t),
             look_at: lerp3(self.from.look_at, self.to.look_at, t),
             fov_deg: self.from.fov_deg + (self.to.fov_deg - self.from.fov_deg) * t,
+            // [PRES-123] Pulled in while either end is: a blend out of a pulled-in shot does not
+            // swing the eye back through the wall it stopped at.
+            pull_in: self.from.pull_in || self.to.pull_in,
         }
     }
 }
@@ -139,6 +143,7 @@ fn camera_at(point: &Waypoint, offset: CameraOffset) -> CameraPose {
         pos: [x - offset.back * cos, y - offset.back * sin, z + offset.up],
         look_at: [x, y, z + CHASE_LOOK_UP],
         fov_deg: offset.fov_deg,
+        pull_in: false,
     }
 }
 
@@ -235,6 +240,7 @@ mod tests {
             pos: [100.0, 0.0, 0.0],
             look_at: [100.0, 50.0, 0.0],
             fov_deg: 40.0,
+            pull_in: false,
         };
         let path = [
             Waypoint {
@@ -257,6 +263,7 @@ mod tests {
             pos: [x, 0.0, 0.0],
             look_at: [x, 1.0, 0.0],
             fov_deg,
+            pull_in: false,
         }
     }
 
@@ -282,6 +289,23 @@ mod tests {
         camera.tick(1.0);
         camera.set(pose(0.0, 40.0), 1.0);
         assert_eq!(camera.pose(), pose(5.0, 40.0));
+    }
+
+    // [PRES-123] A blend is pulled in while either end is, and settles on its target's word.
+    #[test]
+    fn a_blend_pulls_in_while_either_end_does() {
+        let pulled = CameraPose {
+            pull_in: true,
+            ..pose(10.0, 40.0)
+        };
+        let mut camera = CameraBlend::new(pulled);
+        camera.set(pose(0.0, 40.0), 2.0);
+        camera.tick(1.0);
+        assert!(camera.pose().pull_in);
+        camera.tick(1.0);
+        assert!(!camera.pose().pull_in);
+        camera.set(pulled, 2.0);
+        assert!(camera.pose().pull_in);
     }
 
     // [PRES-013] A bad frame time or blend length cannot put a NaN in the camera.

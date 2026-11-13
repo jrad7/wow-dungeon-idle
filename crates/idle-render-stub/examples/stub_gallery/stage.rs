@@ -99,6 +99,7 @@ pub fn stage(renderer: &mut dyn Renderer) -> Staged {
             pos: [MIDDLE[0] - 24.0, MIDDLE[1], MIDDLE[2] + 11.0],
             look_at: [MIDDLE[0], MIDDLE[1], MIDDLE[2] + 1.0],
             fov_deg: 44.1,
+            pull_in: false,
         },
         0.0,
     );

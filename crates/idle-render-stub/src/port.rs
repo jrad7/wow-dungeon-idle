@@ -779,6 +779,7 @@ mod tests {
                 pos: [-500.0, 0.0, 5.0],
                 look_at: [0.0; 3],
                 fov_deg: 60.0,
+                pull_in: false,
             },
             0.0,
         );

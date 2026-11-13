@@ -482,6 +482,7 @@ fn a_lone_nameplate_sits_over_its_model() {
                 pos: [0.0, 0.0, 2.0],
                 look_at: [10.0, 0.0, 2.0],
                 fov_deg: 60.0,
+                pull_in: false,
             },
             0.0,
         );
@@ -518,6 +519,7 @@ fn a_nameplate_goes_with_a_hidden_model() {
             pos: [0.0, 0.0, 2.0],
             look_at: [10.0, 0.0, 2.0],
             fov_deg: 60.0,
+            pull_in: false,
         },
         0.0,
     );
@@ -565,6 +567,7 @@ fn the_camera_goes_where_the_port_says() {
             pos: [10.0, 0.0, 5.0],
             look_at: [20.0, 0.0, 5.0],
             fov_deg: 40.0,
+            pull_in: false,
         },
         0.0,
     );

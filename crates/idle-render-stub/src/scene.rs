@@ -59,6 +59,7 @@ const OPENING_CAMERA: CameraPose = CameraPose {
     pos: [-14.0, 0.0, 6.0],
     look_at: [0.0, 0.0, 1.0],
     fov_deg: 55.0,
+    pull_in: false,
 };
 
 /// A class's colour on the stub, sRGB; grey for one it does not know (`[PRES-011]`).
