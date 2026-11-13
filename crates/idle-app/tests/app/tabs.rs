@@ -462,6 +462,51 @@ fn bank_filters_equip_sell_and_destroy() {
     assert!(refused(&app).is_empty(), "{:?}", refused(&app));
 }
 
+// [PRES-126] spec 10 §3.7, issue #29 rev 2: the strip's Reset button is off while no slot or class
+// filter is set; with both set it is on, and a press shows the whole bank again and keeps the picked
+// hero, and it is off again.
+#[test]
+fn bank_reset_clears_the_filters() {
+    let mut game = after_a_clear();
+    let worn = game.snapshot().roster[0].equipment[0].clone();
+    game.apply(Command::Unequip {
+        hero: HeroId(1),
+        slot: worn.slot,
+    })
+    .expect("unequip");
+    let mut app = hub(game);
+    open_tab(&mut app, HubTab::Bank);
+    let held = snapshot(&app).inventory.items.len();
+    let cells = |app: &mut App| bank_buttons(app, |b| matches!(b, BankButton::Item(_))).len();
+    let reset = |app: &mut App| {
+        let found = bank_buttons(app, |b| *b == BankButton::ResetFilters);
+        assert_eq!(found.len(), 1, "one Reset button");
+        (found[0].0, found[0].2)
+    };
+    assert!(reset(&mut app).1, "off with no filter set");
+
+    let pick = bank_buttons(&mut app, |b| *b == BankButton::Hero(Some(HeroId(1))));
+    click(&mut app, pick[0].0);
+    assert!(reset(&mut app).1, "a hero pick is not a filter");
+    let group = SlotGroup::of(worn.item.slot_kind.expect("a slot kind"));
+    let filter = bank_buttons(&mut app, |b| *b == BankButton::Slot(Some(group)));
+    click(&mut app, filter[0].0);
+    let class = bank_buttons(&mut app, |b| matches!(b, BankButton::Class(Some(_))));
+    click(&mut app, class[0].0);
+    let filters = app.world().resource::<BankFilters>().0.clone();
+    assert!(filters.slot.is_some() && filters.class.is_some());
+    assert!(cells(&mut app) < held, "the filters narrow the grid");
+    let (button, off) = reset(&mut app);
+    assert!(!off, "on while a filter is set");
+
+    click(&mut app, button);
+    assert_eq!(cells(&mut app), held, "the whole bank again");
+    let filters = app.world().resource::<BankFilters>().0.clone();
+    assert_eq!((filters.slot, filters.class), (None, None));
+    assert_eq!(filters.hero, Some(HeroId(1)), "the picked hero stays");
+    assert!(reset(&mut app).1, "off again");
+}
+
 // [PRES-126] [PRES-060] [PRES-063] spec 10 §3.7, issue #29 D3 (a): the Item window offers Equip on as a
 // portrait per hero the sim says can wear the picked item (`contributions`), named for scripts and on
 // hover; a press equips it, no refusal. Sell and Destroy are the loot window's coin and cross, captioned.

@@ -117,6 +117,20 @@ pub struct Filters {
     pub keep_upgrades: bool,
 }
 
+impl Filters {
+    /// Whether a slot or class filter narrows the grid: the Reset button is on only then.
+    pub fn narrows(&self) -> bool {
+        self.slot.is_some() || self.class.is_some()
+    }
+
+    /// The Reset button (issue #29 rev 2): clears the slot and class filters. The picked hero has its
+    /// own "Everyone" row, and the picked item stays, since clearing only widens the grid.
+    pub fn reset(&mut self) {
+        self.slot = None;
+        self.class = None;
+    }
+}
+
 /// The name a row shows: "Unknown item" for one the content no longer has (spec 11 §3.6).
 pub fn item_name(item: &ItemView) -> String {
     if item.quarantined {
@@ -374,6 +388,26 @@ mod tests {
     use idle_sim::snapshot::UpgradeView;
 
     use super::*;
+
+    // [PRES-126]
+    #[test]
+    fn reset_clears_slot_and_class_only() {
+        let mut filters = Filters {
+            slot: Some(SlotGroup::of(SlotKind::Head)),
+            class: Some("warrior".to_owned()),
+            hero: Some(HeroId(3)),
+            picked: Some(ItemInstanceId(7)),
+            keep_upgrades: true,
+        };
+        assert!(filters.narrows());
+        filters.reset();
+        assert!(!filters.narrows());
+        assert_eq!(filters.slot, None);
+        assert_eq!(filters.class, None);
+        assert_eq!(filters.hero, Some(HeroId(3)));
+        assert_eq!(filters.picked, Some(ItemInstanceId(7)));
+        assert!(filters.keep_upgrades);
+    }
 
     fn db() -> Arc<ContentDb> {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");

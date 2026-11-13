@@ -37,7 +37,7 @@ use crate::states::AppState;
 use crate::tooltips::{item_icon, item_tooltip};
 use crate::ui::{
     Disabled, GoldEdge, IconLabel, ItemSlotSide, ModalSpec, Part, PortraitSource, RollFace,
-    TipIcon, TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame, bank_slot,
+    TipIcon, TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame, bank_slot, button,
     check_box, coins, gold_edge, item_slot, modal, roll_button_captioned, scroll_body,
     selectable_row_frame, theme, tip_text, wrap_row,
 };
@@ -68,6 +68,8 @@ pub enum BankButton {
     SellAll(Quality),
     /// The *Keep upgrades* box: on, *Sell all* holds back upgrades for a hero.
     KeepUpgrades,
+    /// The strip's Reset button: clears the slot and class filters (issue #29 rev 2).
+    ResetFilters,
 }
 
 /// The filters, kept between visits to the tab and forgotten with the game.
@@ -207,6 +209,7 @@ fn read_bank(
                     BankButton::KeepUpgrades => {
                         filters.0.keep_upgrades = !filters.0.keep_upgrades;
                     }
+                    BankButton::ResetFilters => filters.0.reset(),
                     BankButton::EquipOn { hero, item } => {
                         intents.write(Intent::Issue(Command::Equip {
                             hero: *hero,
@@ -624,6 +627,31 @@ fn bank_window(
             built,
         );
     }
+    // Reset, at the strip's end: clears the slot and class filters; off while none is set.
+    let reset = commands
+        .spawn((
+            ChildOf(strip),
+            button(fonts, "Reset"),
+            BankButton::ResetFilters,
+            Tooltip(vec![
+                TipLine::new("Reset filters", TipTone::Title(theme::TEXT)),
+                TipLine::new("Show the whole bank", TipTone::Dim),
+            ]),
+        ))
+        .id();
+    // As tall as the filter icons beside it.
+    commands.entity(reset).insert(Node {
+        height: px(theme::BANK_FILTER),
+        padding: UiRect::horizontal(px(theme::SPACE_M)),
+        border: UiRect::all(px(theme::BORDER_WIDTH)),
+        justify_content: JustifyContent::Center,
+        align_items: AlignItems::Center,
+        ..default()
+    });
+    if !filters.narrows() {
+        commands.entity(reset).insert(Disabled);
+    }
+    built.push((BankButton::ResetFilters, reset));
     if let Some(warning) = crowded(db, inventory) {
         commands.spawn((ChildOf(frame), small(fonts, warning, theme::DOWNSIDE)));
     }
