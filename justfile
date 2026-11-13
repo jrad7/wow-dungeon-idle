@@ -340,8 +340,8 @@ hall-view dungeon file="":
     cargo run -q --release -p path-author -- --content content/base --dungeon {{dungeon}} --hall-view "{{ if file == "" { "target/recorded/" + dungeon + ".view.json" } else { file } }}"
 
 # Bake a recording (task 5.5.1): `just path-author-recorded ragefire_chasm` reads target/recorded/<d>.json
-# and writes the game's path.json and the report, as `just path-author` does for a generated walk; then
-# set `"recorded": true` for the dungeon in tools/path-author/dungeons.json so later runs keep it.
+# and writes the game's path.json and the report, as `just path-author` does for a generated walk, then
+# sets `"recorded": true` for the dungeon in tools/path-author/dungeons.json so later runs keep it.
 path-author-recorded dungeon file="" out="content/base/dungeons":
     cargo run -q --release -p path-author -- --data "${IDLE_DATA:-{{client_data}}}" --content content/base --out {{out}} --reports tools/path-author/reports --dungeon {{dungeon}} --from-recorded "{{ if file == "" { "target/recorded/" + dungeon + ".json" } else { file } }}"
 
