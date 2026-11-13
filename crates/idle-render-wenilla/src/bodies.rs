@@ -297,6 +297,14 @@ impl Models {
         self.0.values().any(|slot| slot.in_studio)
     }
 
+    /// The roots of the models in the studio, which `studio_light` lights with the studio's light.
+    pub(crate) fn studio_roots(&self) -> impl Iterator<Item = Entity> + '_ {
+        self.0
+            .values()
+            .filter(|slot| slot.in_studio)
+            .map(|slot| slot.root)
+    }
+
     pub(crate) fn despawn(&mut self, commands: &mut Commands, handle: ModelHandle) {
         if let Some(slot) = self.0.remove(&handle) {
             commands.entity(slot.root).despawn();

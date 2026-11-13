@@ -39,6 +39,7 @@ use crate::images::{WenillaImages, drive_images};
 use crate::load::{self, Facts, FileState, Outcome};
 use crate::port::{Request, SharedHandle, WenillaRenderer, lock};
 use crate::studio::{self, StudioPose};
+use crate::studio_light::{self, StudioLight};
 
 /// The stub floor's side and how far under the camera it stays, in yards (`[PRES-013]`).
 const STUB_FLOOR_SIDE: f32 = 800.0;
@@ -82,13 +83,18 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
         .init_resource::<Interior>()
         .init_resource::<EngineCamera>()
         .init_resource::<StudioPose>()
+        .init_resource::<StudioLight>()
         .init_resource::<Models>()
         .init_resource::<Fxs>()
         .init_resource::<WenillaImages>()
         .configure_sets(Update, UnitsSet.after(WorldStage::Input))
         .add_systems(
             Startup,
-            (spawn_camera.after(AssetSet::Open), report_adapter),
+            (
+                spawn_camera.after(AssetSet::Open),
+                report_adapter,
+                studio_light::spawn_studio_light,
+            ),
         )
         .add_systems(
             Update,
@@ -112,6 +118,13 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
                 front::sync_front.before(CameraUpdateSystems),
                 studio::sync_studio.before(CameraUpdateSystems),
                 layer_models.before(VisibilitySystems::CheckVisibility),
+                // [PRES-125] The studio's own light, on its models' materials.
+                (
+                    studio_light::reap_studio_twins,
+                    studio_light::aim_studio_light,
+                    studio_light::light_studio_models,
+                )
+                    .chain(),
             ),
         );
     renderer
