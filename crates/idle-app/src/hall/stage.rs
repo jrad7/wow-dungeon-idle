@@ -46,14 +46,20 @@ pub const STAR: [(f32, f32); PARTY_SLOTS] = [
     (0.85, 0.42),
     (0.68, 0.8),
 ];
-/// A container's width as a share of the stage's smaller side.
-pub const CONTAINER: f32 = 0.26;
+/// A container's width as a share of the stage's smaller side: issue #23 D6 (a), the largest up to 0.32
+/// for which the five places neither overlap nor leave the stage at the sizes `the_places_make_a_star`
+/// checks (0.32 itself, with the star's points unmoved).
+pub const CONTAINER: f32 = 0.32;
 /// The name plate under a container's frame, as a share of its width: the container is the frame's
 /// square and this, `1 + PLATE_SHARE` times as tall as it is wide.
 pub const PLATE_SHARE: f32 = 0.35;
-/// A model's height, a tauren's with a little room, and the share of a frame's opening it fills.
+/// The height assumed for a model before the renderer says its own (or when it cannot), a tauren's
+/// with a little room, and the share of a frame's opening a model's height fills (issue #23: each
+/// model fills its box, its head just under the opening's top).
 pub const MODEL_HEIGHT: f32 = 2.6;
-const MODEL_FILL: f32 = 0.9;
+const MODEL_FILL: f32 = 0.95;
+/// How far a model's reported height may drift from the one it stands by before it is placed again.
+const HEIGHT_SLACK: f32 = 0.01;
 /// The vertical field of view, as hero creation's.
 const FOV_DEG: f32 = 40.0;
 /// How far a model may stand from the camera, so a tiny or huge frame still places something sane.
@@ -135,11 +141,18 @@ fn camera_frame(camera: &CameraPose) -> (Vec3, Vec3, Vec3) {
 
 /// `[PRES-122]` Where place `slot`'s model stands so it fills its frame's opening `rect` (`(centre,
 /// size)` in the screen's pixels, of a `screen` that size) seen from `camera`: at the distance where
-/// [`MODEL_HEIGHT`] is 90 % of the opening's height (within `NEAR..FAR`), its feet on the opening's
+/// the model's `height` (yards) is [`MODEL_FILL`] of the opening's height (within `NEAR..FAR`), so a
+/// short model stands closer than a tall one and each fills its box (issue #23); its feet on the opening's
 /// bottom-middle, facing the camera. The depth sets the model's size in the frame only: the hall draws
 /// its models over the map, so whatever the map has at that depth does not hide them. An unknown screen or opening takes the default screen and the
 /// place's [`star_layout`] over it.
-pub fn place_pose(camera: &CameraPose, rect: (Vec2, Vec2), screen: Vec2, slot: usize) -> Pose {
+pub fn place_pose(
+    camera: &CameraPose,
+    rect: (Vec2, Vec2),
+    screen: Vec2,
+    slot: usize,
+    height: f32,
+) -> Pose {
     let (screen, (centre, size)) = if screen.min_element() > 1.0 && rect.1.min_element() > 1.0 {
         (screen, rect)
     } else {
@@ -148,9 +161,20 @@ pub fn place_pose(camera: &CameraPose, rect: (Vec2, Vec2), screen: Vec2, slot: u
         (DEFAULT_SCREEN, (corner + opening / 2.0, opening))
     };
     let focal = screen.y / (2.0 * (camera.fov_deg / 2.0).to_radians().tan());
-    let depth = (MODEL_HEIGHT * focal / (MODEL_FILL * size.y)).clamp(NEAR, FAR);
+    let height = if height.is_finite() && height > 0.0 {
+        height
+    } else {
+        MODEL_HEIGHT
+    };
     let (right, up, forward) = camera_frame(camera);
     let feet = Vec2::new(centre.x, centre.y + size.y / 2.0) - screen / 2.0;
+    // The depth at which the head (`height` straight up from the feet) projects `MODEL_FILL` of the
+    // opening above them: exact for a pitched camera too, where up on the screen is not the world's.
+    // Feet at depth t lie on the ray `forward + right * x / f - up * y / f`; the head projects
+    // `(t * y - f * h * up.z) / (t + h * forward.z)` from the screen's middle, solved for t.
+    let head = feet.y - MODEL_FILL * size.y;
+    let depth =
+        (height * (focal * up.z + head * forward.z) / (MODEL_FILL * size.y)).clamp(NEAR, FAR);
     let at = Vec3::from(camera.pos) + forward * depth + right * (feet.x * depth / focal)
         - up * (feet.y * depth / focal);
     Pose {
@@ -159,13 +183,15 @@ pub fn place_pose(camera: &CameraPose, rect: (Vec2, Vec2), screen: Vec2, slot: u
     }
 }
 
-/// One slot's model, what it was spawned for, and where it stands.
+/// One slot's model, what it was spawned for, where it stands, and the height (yards) it is placed
+/// by: the renderer's answer once it has one, [`MODEL_HEIGHT`] until then.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Stood {
     pub hero: HeroId,
     pub look: CharacterLook,
     pub handle: ModelHandle,
     pub pose: Pose,
+    pub height: f32,
 }
 
 /// The map a hall view loads, and the camera it looks through.
@@ -282,15 +308,22 @@ pub(crate) fn stand_party(
         }
     }
     for (slot, want) in wanted.into_iter().enumerate() {
-        let pose = place_pose(&camera, rects[slot], screen, slot);
         match (&mut models.slots[slot], want) {
             (Some(stood), _) => {
+                // Each model by its own height (issue #23), once the renderer knows it: the authored
+                // box, so it does not change with animation, and the model does not breathe.
+                let height = renderer.0.height(stood.handle).unwrap_or(MODEL_HEIGHT);
+                if (height - stood.height).abs() > HEIGHT_SLACK * stood.height {
+                    stood.height = height;
+                }
+                let pose = place_pose(&camera, rects[slot], screen, slot, stood.height);
                 if stood.pose != pose {
                     renderer.0.set_pose(stood.handle, pose, 0.0);
                     stood.pose = pose;
                 }
             }
             (None, Some((hero, look))) => {
+                let pose = place_pose(&camera, rects[slot], screen, slot, MODEL_HEIGHT);
                 let handle = renderer.0.spawn(&character_visual(&look), "", pose);
                 // Drawn over the view's map, so no ground, wall, fog or portal hides or dims it
                 // (issue #21 round 3). A run's models never ask for this.
@@ -301,6 +334,7 @@ pub(crate) fn stand_party(
                     look,
                     handle,
                     pose,
+                    height: MODEL_HEIGHT,
                 });
             }
             (None, None) => {}
@@ -327,8 +361,12 @@ pub(crate) fn place_star(
         let Some((corner, container)) = layout.get(place.0) else {
             continue;
         };
-        let (left, top) = (px(corner.x.round()), px(corner.y.round()));
-        let (width, height) = (px(container.x.round()), px(container.y.round()));
+        // Whole pixels that stay on the stage: a place flush with its edge (the star's points are
+        // clamped in) must not poke out by a rounding (issue #23's bigger places do).
+        let whole = container.floor();
+        let corner = corner.round().min((size - whole).floor()).max(Vec2::ZERO);
+        let (left, top) = (px(corner.x), px(corner.y));
+        let (width, height) = (px(whole.x), px(whole.y));
         if node.left != left || node.top != top || node.width != width || node.height != height {
             node.left = left;
             node.top = top;
@@ -340,7 +378,7 @@ pub(crate) fn place_star(
         let Some((_, container)) = layout.get(opening.0) else {
             continue;
         };
-        let side = px(container.x.round());
+        let side = px(container.x.floor());
         if node.height != side {
             node.height = side;
         }
@@ -452,7 +490,8 @@ mod tests {
     }
 
     // [PRES-122] issue #21 round 2: each model stands in its frame, its feet on the opening's bottom
-    // and its head inside its top, in front of the camera; for the home camera, a turned, pitched one
+    // and its head inside its top (issue #23: in its top tenth, a short model and a tall one alike),
+    // in front of the camera; for the home camera, a turned, pitched one
     // and a hall view's, on a wide stage, a tall one, and one off the screen's middle.
     #[test]
     fn each_model_stands_in_its_frame() {
@@ -487,25 +526,58 @@ mod tests {
                 for (slot, (corner, container)) in star_layout(size).into_iter().enumerate() {
                     let opening = Vec2::splat(container.x);
                     let rect = (stage_corner + corner + opening / 2.0, opening);
-                    let pose = place_pose(&camera, rect, screen, slot);
-                    let feet = Vec3::from(pose.pos);
-                    let (low, depth) = project(feet, &camera, screen);
-                    let (high, _) = project(feet + Vec3::Z * MODEL_HEIGHT, &camera, screen);
-                    let (top, bottom) = (rect.0.y - opening.y / 2.0, rect.0.y + opening.y / 2.0);
-                    assert!(depth > 0.0, "{size} slot {slot}: behind the camera");
-                    assert!(
-                        (low.y - bottom).abs() < 0.5 && (low.x - rect.0.x).abs() < 0.5,
-                        "{size} slot {slot}: feet at {low}, the opening's foot at ({}, {bottom})",
-                        rect.0.x
-                    );
-                    assert!(
-                        high.y > top && high.y < bottom,
-                        "{size} slot {slot}: head at {}, the opening from {top} to {bottom}",
-                        high.y
-                    );
+                    for height in [1.5, MODEL_HEIGHT] {
+                        let pose = place_pose(&camera, rect, screen, slot, height);
+                        let feet = Vec3::from(pose.pos);
+                        let (low, depth) = project(feet, &camera, screen);
+                        let (high, _) = project(feet + Vec3::Z * height, &camera, screen);
+                        let (top, bottom) =
+                            (rect.0.y - opening.y / 2.0, rect.0.y + opening.y / 2.0);
+                        assert!(depth > 0.0, "{size} slot {slot}: behind the camera");
+                        assert!(
+                            (low.y - bottom).abs() < 0.5 && (low.x - rect.0.x).abs() < 0.5,
+                            "{size} slot {slot} {height}: feet at {low}, the opening's foot at \
+                             ({}, {bottom})",
+                            rect.0.x
+                        );
+                        // Filled (issue #23): the head in the opening's top tenth, not just inside.
+                        assert!(
+                            high.y > top && high.y < top + 0.1 * opening.y,
+                            "{size} slot {slot} {height}: head at {}, the opening from {top} to \
+                             {bottom}",
+                            high.y
+                        );
+                    }
                 }
             }
         }
+    }
+
+    // [PRES-122] issue #23: in the same opening, a 1.5-yard model stands nearer the camera than a
+    // 2.6-yard one, and both heads land at the same screen height: each fills its box.
+    #[test]
+    fn a_short_model_stands_closer_to_fill_its_box() {
+        let screen = Vec2::new(1280.0, 720.0);
+        let camera = home_camera();
+        let rect = (Vec2::new(500.0, 300.0), Vec2::splat(150.0));
+        let head = |height: f32| {
+            let pose = place_pose(&camera, rect, screen, 0, height);
+            let feet = Vec3::from(pose.pos);
+            let (_, depth) = project(feet, &camera, screen);
+            let (high, _) = project(feet + Vec3::Z * height, &camera, screen);
+            (depth, high.y)
+        };
+        let (short_depth, short_head) = head(1.5);
+        let (tall_depth, tall_head) = head(2.6);
+        assert!(short_depth < tall_depth, "{short_depth} vs {tall_depth}");
+        assert!(
+            (short_head - tall_head).abs() < 1.0,
+            "{short_head} vs {tall_head}"
+        );
+        // No height, or a nonsense one, is placed as the assumed one.
+        let assumed = place_pose(&camera, rect, screen, 0, MODEL_HEIGHT);
+        assert_eq!(place_pose(&camera, rect, screen, 0, 0.0), assumed);
+        assert_eq!(place_pose(&camera, rect, screen, 0, f32::NAN), assumed);
     }
 
     // [PRES-122] With no layout yet (a headless screen), a place still gets a finite pose in front of
@@ -521,7 +593,13 @@ mod tests {
                 .all(|v| v.is_finite())
         );
         for slot in 0..PARTY_SLOTS {
-            let pose = place_pose(&camera, (Vec2::ZERO, Vec2::ZERO), Vec2::ZERO, slot);
+            let pose = place_pose(
+                &camera,
+                (Vec2::ZERO, Vec2::ZERO),
+                Vec2::ZERO,
+                slot,
+                MODEL_HEIGHT,
+            );
             assert!(pose.pos.iter().all(|v| v.is_finite()) && pose.yaw.is_finite());
             let (_, depth) = project(Vec3::from(pose.pos), &camera, DEFAULT_SCREEN);
             assert!((NEAR - 1e-3..=FAR + 1e-3).contains(&depth), "{depth}");
@@ -543,6 +621,7 @@ mod tests {
             (Vec2::new(640.0, 360.0), Vec2::splat(120.0)),
             DEFAULT_SCREEN,
             0,
+            MODEL_HEIGHT,
         );
         let to_camera = (Vec3::from(camera.pos) - Vec3::from(pose.pos))
             .truncate()
@@ -575,7 +654,13 @@ mod tests {
         );
         assert!((camera.fov_deg - 60.0).abs() < f32::EPSILON);
         // A model placed in front of it stands between the camera and what it looks at.
-        let pose = place_pose(&camera, (Vec2::ZERO, Vec2::ZERO), Vec2::ZERO, 0);
+        let pose = place_pose(
+            &camera,
+            (Vec2::ZERO, Vec2::ZERO),
+            Vec2::ZERO,
+            0,
+            MODEL_HEIGHT,
+        );
         let along = (Vec3::from(pose.pos) - Vec3::from(camera.pos))
             .dot((Vec3::from(camera.look_at) - Vec3::from(camera.pos)).normalize());
         assert!((NEAR..=FAR).contains(&along), "{along}");

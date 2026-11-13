@@ -1042,6 +1042,35 @@ fn the_party_stands_on_the_stage() {
     assert_eq!(stage_calls(&log, since).1, 2);
 }
 
+// [PRES-122] [PRES-013] spec 10 §3.7 (issue #23, owner point 8): each model stands by its own
+// height, not the assumed tauren's: once the renderer (the stub, its capsule) says a model's height,
+// the stood model is placed by that answer.
+#[test]
+fn a_model_is_placed_by_its_own_height() {
+    use idle_app::hall::stage::MODEL_HEIGHT;
+    let mut app = hall(after_two_clears());
+    join_all(&mut app);
+    settle(&mut app);
+    let stood: Vec<_> = app
+        .world()
+        .resource::<PartyModels>()
+        .slots
+        .iter()
+        .flatten()
+        .map(|stood| (stood.handle, stood.height))
+        .collect();
+    assert!(!stood.is_empty(), "a model stands in place 0");
+    let renderer = app.world().resource::<ActiveRenderer>();
+    for (handle, height) in stood {
+        let said = renderer.0.height(handle);
+        assert_eq!(Some(height), said, "placed by the renderer's answer");
+        assert!(
+            (height - MODEL_HEIGHT).abs() > 0.1,
+            "not the assumed {MODEL_HEIGHT}: {height}"
+        );
+    }
+}
+
 // [PRES-122] [PRES-061] spec 10 §3.7 (issue #23, owner point 1): a filled place's plate shows the
 // spec's icon before the name, not the spec's name; the spec's line is in the plate's tooltip. An
 // empty place's plate hides the icon.

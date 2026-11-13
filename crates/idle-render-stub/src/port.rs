@@ -285,6 +285,12 @@ impl ModelRenderer for StubRenderer {
             }
         }
     }
+
+    /// The capsule's height, which is where its head socket is: the capsule is `2 * 0.4 + 1.0`
+    /// yards from its feet to its crown. An unknown handle has none.
+    fn height(&self, h: ModelHandle) -> Option<f32> {
+        self.models.contains_key(&h).then_some(HEAD_UP)
+    }
 }
 
 /// A visual's colour: a `school:` reference's school, as content has no visual for it, or else one
@@ -494,6 +500,17 @@ mod tests {
         assert_eq!(renderer.anchor(model, Socket::Head), [0.0; 3]);
         assert_eq!(renderer.diagnostics().models, 0);
         assert_eq!(renderer.diagnostics().interiors, 0);
+    }
+
+    // [PRES-013] The stub says its capsule's height, the head socket's, for a model it holds, and
+    // nothing for a handle it does not know.
+    #[test]
+    fn a_capsule_says_its_height() {
+        let mut renderer = StubRenderer::new();
+        let model = renderer.spawn(&hero(), "Tank", AT);
+        assert_eq!(renderer.height(model), Some(HEAD_UP));
+        renderer.despawn(model);
+        assert_eq!(renderer.height(model), None);
     }
 
     // [PRES-010] Sockets sit on the capsule, and the right hand is on the model's right:
