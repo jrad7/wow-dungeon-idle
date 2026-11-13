@@ -16,7 +16,8 @@
       "ends": {},
       "bosses": { "dreamers_rock": [115.41, 240.02, -94.02] },
       "links": [[[-286.75, 1.80, -64.00], [-288.75, -5.20, -58.60]]],
-      "notes": "Mutanus is summoned at the end of Naralex's awakening, so the export has no spawn for him; dreamers_rock ends at Naralex's own spawn (vmangos creature 33973, entry 3679) on the rock. The one link joins the upper caves of Serpentis and Verdan to the rest, where their floor meets the main cave 5.4 yards lower than it across 7 yards of broken slope that no walker rule reads; without it the upper caves are entered by a drop and never left."
+      "notes": "Mutanus is summoned at the end of Naralex's awakening, so the export has no spawn for him; dreamers_rock ends at Naralex's own spawn (vmangos creature 33973, entry 3679) on the rock. The one link joins the upper caves of Serpentis and Verdan to the rest, where their floor meets the main cave 5.4 yards lower than it across 7 yards of broken slope that no walker rule reads; without it the upper caves are entered by a drop and never left.",
+      "recorded": true
     },
     {
       "dungeon": "deadmines",

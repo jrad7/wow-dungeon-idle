@@ -1,16 +1,16 @@
 # Wailing Caverns: path report
 
-Written by `just path-author` from the client's geometry (ADR-0047 D4). Do not edit: change the tool or
-`tools/path-author/dungeons.json` and run it again. A nudge to `path.json` by hand is fine, but the next run
-replaces it.
+Baked by `path-author --from-recorded` over a recorded walk (ADR-0048 D9): the waypoints are the
+recording's, arenas the file had are kept, the rest placed as for a generated walk. Do not edit:
+re-record, or edit `path.json` (by hand or with `just record-win --edit`), and run it again.
 
-Scene: 1 WMO placement(s), 45827 WMO faces, 3381 doodads (2332 with no collision hull), 25778 hull faces, 0 terrain faces over 0 tile(s), 4272 water faces swum 1.0 yards under the surface; 847111 nav nodes.
+Scene: 1 WMO placement(s), 45862 WMO faces, 3381 doodads (2332 with no collision hull), 25836 hull faces, 0 terrain faces over 0 tile(s), 4272 water faces swum 1.0 yards under the surface; 848022 nav nodes.
 
 `length_ticks` at 8.0 yards a second is what `dungeon.json` holds (ADR-0047 D6), so `yd/s now` reads about that; moving a shared stretch's cut moves its chords, so it drifts by a few ticks.
 
 | # | segment | zone | ends at | waypoints | yards | swum | length_ticks now | yd/s now | length_ticks at speed | arenas |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0 | entrance | entry | shared | 0–5 | 125.8 | 0.0 | 155 | 8.1 | 157 | 0 |
+| 0 | entrance | entry | shared | 0–5 | 125.8 | 0.0 | 155 | 8.1 | 157 | 1 |
 | 1 | winding_tunnels | caverns | shared | 5–12 | 101.0 | 0.0 | 128 | 7.9 | 126 | 3 |
 | 2 | anacondra_approach | caverns | boss Lady Anacondra | 12–16 | 61.8 | 0.0 | 77 | 8.0 | 77 | 1 |
 | 3 | deviate_pools | pools | shared | 16–24 | 164.2 | 0.0 | 204 | 8.1 | 205 | 4 |
@@ -31,18 +31,17 @@ Scene: 1 WMO placement(s), 45827 WMO faces, 3381 doodads (2332 with no collision
 | 18 | dreamers_rock_passage | nightmare | shared | 268–285 | 553.1 | 0.0 | 682 | 8.1 | 691 | 13 |
 | 19 | dreamers_rock | nightmare | boss Mutanus the Devourer | 285–290 | 72.6 | 0.0 | 90 | 8.1 | 91 | 1 |
 | 20 | exit | nightmare | exit leg | 290–292 | 8.2 | 0.0 | 10 | 8.2 | 10 | 0 |
-| | **total** | | | 293 | 6066.5 | 0.0 | 7582 | 8.0 | 7582 | 131 |
+| | **total** | | | 293 | 6066.5 | 0.0 | 7582 | 8.0 | 7582 | 132 |
 
 Every segment with fights has an arena.
 
 No encounter-free segment but the entrance is over 150 ticks at speed (`[V1-011]`).
 
+Every recorded waypoint stands within 1.5 yards of open floor.
+
 **Where the walk leaves the floor** (the party slides between the two points; drops are the only way the grid found, links are the config's):
 
-- serpentis_platform: drop from [-290.25, -4.20, -58.30] to [-284.75, 1.30, -63.90], 5.6 yards down
-- dreamers_rock_approach: link from [-286.75, 1.80, -64.00] to [-288.75, -5.20, -58.60], 5.4 yards up
-- dreamers_rock_approach: drop from [-115.75, -128.20, -66.90] to [-110.75, -123.20, -72.40], 5.5 yards down
-- dreamers_rock_approach: drop from [-115.25, -114.70, -74.40] to [-117.75, -112.20, -75.80], 1.4 yards down
+- dreamers_rock_approach: drop from [-116.25, -114.20, -74.50] to [-117.75, -112.70, -75.90], 1.4 yards down
 
 ## Arenas
 
@@ -50,6 +49,7 @@ Each arena's places are §3.6's four rows by thirteen across, 4.5 yards either s
 
 | segment | origin | facing° | floor spread (yd) | front row to boss spawn (yd) | clear | wide shot |
 |---|---|---|---|---|---|---|
+| entrance | [-141.04, 127.32, -77.55] | 15.4 | 2.50 | — | 1.5 | in |
 | winding_tunnels | [-75.75, 217.30, -93.80] | 335.0 | 0.60 | — | 3.0 | in |
 | winding_tunnels | [-68.75, 211.30, -93.40] | 295.0 | 0.60 | — | 3.0 | in |
 | winding_tunnels | [-43.75, 186.80, -96.30] | 290.0 | 0.10 | — | 4.5 | in |
@@ -113,7 +113,7 @@ Each arena's places are §3.6's four rows by thirteen across, 4.5 yards either s
 | pythas_passage | [-69.25, -144.20, -79.20] | 315.0 | 0.40 | — | 4.5 | in |
 | pythas_passage | [-31.25, -186.20, -74.00] | 0.0 | 0.70 | — | 4.5 | in |
 | pythas_passage | [-21.75, -196.20, -74.90] | 295.0 | 2.90 | — | 3.0 | in |
-| pythas_approach | [27.75, -232.20, -79.60] | 245.0 | 2.80 | 12.0 | 3.0 | outside |
+| pythas_approach | [21.75, -241.37, -77.93] | 2.6 | 3.80 | 12.1 | 1.5 | in |
 | skum_tunnel | [-7.75, -233.20, -72.10] | 135.0 | 2.40 | — | 4.5 | in |
 | skum_tunnel | [-54.75, -227.70, -68.00] | 135.0 | 1.70 | — | 3.0 | in |
 | skum_tunnel | [-90.75, -206.70, -69.00] | 115.0 | 1.30 | — | 4.5 | in |
