@@ -227,6 +227,17 @@ pub fn stage(renderer: &mut dyn Renderer) -> Staged {
     // In front of the world, as the Guild Hall's party is (`[PRES-122]`); the stub draws no world in
     // front of a capsule, so the shot is the same.
     renderer.set_in_front(tank, true);
+    // Into the studio and out again (`[PRES-125]`), so the shot is still the world camera's.
+    renderer.set_studio(
+        tank,
+        Some(CameraPose {
+            pos: [-5.0, 0.0, 1.0],
+            look_at: [0.0, 0.0, 1.0],
+            fov_deg: 40.0,
+            pull_in: false,
+        }),
+    );
+    renderer.set_studio(tank, None);
     let gone = renderer.spawn(&hero("warlock"), "Gone", place(0.0, 0, 1, 0.0));
     renderer.attach_aura_visual(gone, &SpellVisualRef(FROST.to_owned()));
     renderer.despawn(gone);

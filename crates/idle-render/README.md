@@ -14,6 +14,12 @@ renderer's stand-in for a missing icon (`[PRES-013]`).
 as the Guild Hall's party floats in front of its portal view (`[PRES-122]`, issue #21 round 3). Its
 default body does nothing, for a renderer with nothing in front of its models; the
 `RecordingRenderer` logs it as `RenderCall::SetInFront`.
+`ModelRenderer::set_studio` asks for a model drawn alone through a camera of its own (the studio,
+at the given `CameraPose`, never the world camera's), over the world and under the UI, with no fog
+and a fixed studio light, so the Heroes tab's hero looks the same whatever view is behind them
+(`[PRES-125]`, issue #28). Every studio model shares one studio camera at the last pose given;
+`None` puts the model back. Its default does nothing; the `RecordingRenderer` logs it as
+`RenderCall::SetStudio`.
 `ModelRenderer::height` answers a model's standing height in yards (its authored box, scale
 included), so the Guild Hall can size each model by its own (`[PRES-122]`, issue #23). Its default
 answers `None`, which the `RecordingRenderer` keeps: it has no model to measure.

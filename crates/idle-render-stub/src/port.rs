@@ -53,6 +53,10 @@ pub(crate) enum Request {
         model: ModelHandle,
         visible: bool,
     },
+    SetStudio {
+        model: ModelHandle,
+        studio: Option<CameraPose>,
+    },
     Despawn(ModelHandle),
     MakeTile {
         image: ImageHandle,
@@ -247,6 +251,12 @@ impl ModelRenderer for StubRenderer {
     fn set_visible(&mut self, h: ModelHandle, visible: bool) {
         if self.models.contains_key(&h) {
             self.request(Request::SetVisible { model: h, visible });
+        }
+    }
+
+    fn set_studio(&mut self, h: ModelHandle, studio: Option<CameraPose>) {
+        if self.models.contains_key(&h) {
+            self.request(Request::SetStudio { model: h, studio });
         }
     }
 

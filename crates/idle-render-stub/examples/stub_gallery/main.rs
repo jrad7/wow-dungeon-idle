@@ -67,7 +67,7 @@ fn aim_camera_at_image(
     mut commands: Commands,
     options: Res<Options>,
     mut images: ResMut<Assets<Image>>,
-    camera: Query<Entity, With<Camera3d>>,
+    camera: Query<Entity, (With<Camera3d>, Without<idle_render_stub::StudioCamera>)>,
 ) {
     let target = images.add(Image::new_target_texture(
         options.width,

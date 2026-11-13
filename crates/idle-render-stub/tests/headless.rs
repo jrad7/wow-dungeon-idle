@@ -9,6 +9,7 @@ mod stage_file;
 use std::collections::BTreeSet;
 use std::time::Duration;
 
+use bevy::camera::visibility::RenderLayers;
 use bevy::ecs::system::RunSystemOnce;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
@@ -20,10 +21,13 @@ use idle_render::{
     ModelRenderer, Pose, RecordingRenderer, RenderCall, Renderer, Socket, WmoRef, WorldRenderer,
 };
 use idle_render_stub::{
-    AuraRing, FloorMarker, Nameplate, SpellBolt, StubImages, StubModel, StubRenderer, TILE_SIZE,
-    WallMarker, headless_plugins,
+    AuraRing, FloorMarker, Nameplate, STUDIO_LAYER, SpellBolt, StubImages, StubModel, StubRenderer,
+    StudioCamera, StudioView, TILE_SIZE, WallMarker, headless_plugins,
 };
 use stage_file::{BOLT_SECS, stage};
+
+/// The world camera alone, not the studio's.
+type WorldCameraOnly = (With<Camera3d>, Without<StudioCamera>);
 
 /// The longest step Bevy's virtual clock takes (`Time<Virtual>`'s default `max_delta`).
 const LONG: Duration = Duration::from_millis(250);
@@ -226,6 +230,7 @@ fn call_name(call: &RenderCall) -> &'static str {
         RenderCall::PlayAnimation { .. } => "play_animation",
         RenderCall::SetVisible { .. } => "set_visible",
         RenderCall::SetInFront { .. } => "set_in_front",
+        RenderCall::SetStudio { .. } => "set_studio",
         RenderCall::Despawn(_) => "despawn",
         RenderCall::Anchor { .. } => "anchor",
         RenderCall::SpawnSpellVisual { .. } => "spawn_spell_visual",
@@ -259,6 +264,7 @@ fn the_stage_makes_every_call_on_the_port() {
         "play_animation",
         "set_visible",
         "set_in_front",
+        "set_studio",
         "despawn",
         "anchor",
         "spawn_spell_visual",
@@ -575,7 +581,7 @@ fn the_camera_goes_where_the_port_says() {
 
     app.world_mut()
         .run_system_once(
-            |camera: Query<(&Transform, &Projection), With<Camera3d>>| -> (Transform, f32) {
+            |camera: Query<(&Transform, &Projection), WorldCameraOnly>| -> (Transform, f32) {
                 let (transform, projection) = camera.single().unwrap();
                 let Projection::Perspective(perspective) = projection else {
                     panic!("a perspective camera");
@@ -590,4 +596,140 @@ fn the_camera_goes_where_the_port_says() {
             assert!((fov - 40.0_f32.to_radians()).abs() < 1e-5);
         })
         .unwrap();
+}
+
+/// Whether each entity of the model's tree is on the studio's layer alone (`Some(true)`), on the
+/// world's (`Some(false)`), or mixed (`None`).
+fn tree_in_studio(app: &mut App, model: ModelHandle) -> Option<bool> {
+    let root = app
+        .world_mut()
+        .query::<(Entity, &StubModel)>()
+        .iter(app.world())
+        .find(|(_, stub)| stub.0 == model)
+        .map(|(entity, _)| entity)
+        .expect("spawned");
+    let world = app.world();
+    let mut tree = vec![root];
+    tree.extend(
+        world
+            .get::<Children>(root)
+            .into_iter()
+            .flat_map(|children| children.iter()),
+    );
+    let on = |entity: Entity| {
+        world
+            .get::<RenderLayers>(entity)
+            .cloned()
+            .unwrap_or_default()
+    };
+    let studio = RenderLayers::layer(STUDIO_LAYER);
+    let all = |wanted: &RenderLayers| tree.iter().all(|entity| on(*entity) == *wanted);
+    if all(&studio) {
+        Some(true)
+    } else if all(&RenderLayers::default()) {
+        Some(false)
+    } else {
+        None
+    }
+}
+
+fn studio_camera(app: &mut App) -> (bool, Transform, f32, isize, bool) {
+    app.world_mut()
+        .run_system_once(
+            |camera: Query<
+                (&Camera, &Transform, &Projection, &RenderLayers),
+                With<StudioCamera>,
+            >| {
+                let (camera, transform, projection, layers) = camera.single().unwrap();
+                let Projection::Perspective(perspective) = projection else {
+                    panic!("a perspective camera");
+                };
+                (
+                    camera.is_active,
+                    *transform,
+                    perspective.fov,
+                    camera.order,
+                    *layers == RenderLayers::layer(STUDIO_LAYER),
+                )
+            },
+        )
+        .unwrap()
+}
+
+fn studio_view(app: &mut App) -> Visibility {
+    *app.world_mut()
+        .query_filtered::<&Visibility, With<StudioView>>()
+        .single(app.world())
+        .unwrap()
+}
+
+// [PRES-125] [ARCH-031] spec 10 §3.3 `set_studio`: a studio model's whole tree goes on the studio's
+// layer, drawn by the studio camera alone at the studio pose, before the world camera and under the
+// UI; `None` puts it back in the world and, with the studio empty, turns the camera off.
+#[test]
+fn a_studio_model_is_drawn_by_the_studio_camera_alone() {
+    let mut renderer = StubRenderer::new();
+    let mut app = app_with(&renderer, LONG);
+    let model = renderer.spawn(&hero(), "Hero", AT);
+    let other = renderer.spawn(&hero(), "Other", AT);
+    settle(&mut app);
+    let (active, ..) = studio_camera(&mut app);
+    assert!(!active, "off until a model is in the studio");
+    assert_eq!(studio_view(&mut app), Visibility::Hidden);
+    assert_eq!(tree_in_studio(&mut app, model), Some(false));
+
+    // The world camera is elsewhere: the studio does not follow it.
+    renderer.set_camera(
+        CameraPose {
+            pos: [100.0, 0.0, 50.0],
+            look_at: [120.0, 0.0, 0.0],
+            fov_deg: 70.0,
+            pull_in: false,
+        },
+        0.0,
+    );
+    let studio = CameraPose {
+        pos: [5.0, 20.0, 31.0],
+        look_at: [10.0, 20.0, 31.0],
+        fov_deg: 40.0,
+        pull_in: false,
+    };
+    renderer.set_studio(model, Some(studio));
+    settle(&mut app);
+    assert_eq!(tree_in_studio(&mut app, model), Some(true));
+    assert_eq!(
+        tree_in_studio(&mut app, other),
+        Some(false),
+        "only that one"
+    );
+    let (active, transform, fov, order, layer) = studio_camera(&mut app);
+    assert!(active);
+    assert!(layer, "draws the studio's layer alone");
+    assert!(order < 0, "before the world camera");
+    assert_eq!(transform.translation, bevy_axes(studio.pos));
+    // Looking along the port's +x, which is Bevy's +Z.
+    assert!(transform.forward().z > 0.999, "{transform:?}");
+    assert!((fov - 40.0_f32.to_radians()).abs() < 1e-5);
+    assert_eq!(studio_view(&mut app), Visibility::Inherited);
+    let z = *app
+        .world_mut()
+        .query_filtered::<&GlobalZIndex, With<StudioView>>()
+        .single(app.world())
+        .unwrap();
+    assert_eq!(z, GlobalZIndex(i32::MIN), "under all of the app's UI");
+
+    renderer.set_studio(model, None);
+    settle(&mut app);
+    assert_eq!(tree_in_studio(&mut app, model), Some(false));
+    let (active, ..) = studio_camera(&mut app);
+    assert!(!active, "off again with the studio empty");
+    assert_eq!(studio_view(&mut app), Visibility::Hidden);
+
+    // Leaving the world empties the studio too.
+    renderer.set_studio(other, Some(studio));
+    settle(&mut app);
+    assert!(studio_camera(&mut app).0);
+    renderer.despawn(other);
+    settle(&mut app);
+    assert!(!studio_camera(&mut app).0);
 }

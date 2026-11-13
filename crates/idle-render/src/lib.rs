@@ -347,6 +347,15 @@ pub trait ModelRenderer {
     fn set_in_front(&mut self, h: ModelHandle, in_front: bool) {
         let _ = (h, in_front);
     }
+    /// Draws the model alone through a camera of its own at `studio` (its place and optic, never the
+    /// world camera's), over the world and under the app's UI, with no fog, and lit by a fixed studio
+    /// light where the renderer has lights, so nothing the world camera looks at moves, turns or
+    /// relights it, as the Heroes tab's hero stands in their frame (`[PRES-125]`, issue #28). Every
+    /// model in the studio shares one studio camera, at the last pose given. `None` puts it back in the
+    /// world. A renderer that cannot may ignore this, as the default does.
+    fn set_studio(&mut self, h: ModelHandle, studio: Option<CameraPose>) {
+        let _ = (h, studio);
+    }
     fn despawn(&mut self, h: ModelHandle);
     fn anchor(&self, h: ModelHandle, socket: Socket) -> [f32; 3];
     /// The model's standing height in yards, from its feet to the top of its authored box, scale

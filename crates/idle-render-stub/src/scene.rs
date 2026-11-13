@@ -1,14 +1,16 @@
 //! The Bevy side: a plugin whose systems drain the port's queue and draw. This is the only
 //! file that converts the port's axes (+x north, +y west, +z up) to Bevy's (+y up).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::f32::consts::FRAC_PI_2;
 
 use bevy::app::PluginGroupBuilder;
 use bevy::asset::RenderAssetUsages;
+use bevy::camera::RenderTarget;
+use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
 use bevy::render::RenderPlugin;
-use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 use bevy::render::renderer::RenderAdapterInfo;
 use bevy::render::settings::{RenderCreation, WgpuSettings};
 use bevy::transform::TransformSystems;
@@ -53,6 +55,16 @@ const LIGHT_LUX: f32 = 2_500.0;
 
 /// How strongly a cast lights a capsule at its peak.
 const GLOW_STRENGTH: f32 = 4.0;
+
+/// The render layer of models in the studio (spec 10 §3.3 `set_studio`). The world is on the default
+/// layer (0); 6 is the wenilla adapter's studio layer too, next to its front layer (5).
+pub const STUDIO_LAYER: usize = 6;
+
+/// Before the world camera (order 0), whose UI pass composites the image the studio draws.
+const STUDIO_ORDER: isize = -1;
+
+/// The studio's image until the world camera has a window to measure.
+const STUDIO_START_SIZE: UVec2 = UVec2::new(8, 8);
 
 /// Where the camera starts, before anything has placed it.
 const OPENING_CAMERA: CameraPose = CameraPose {
@@ -128,6 +140,19 @@ pub struct WallMarker {
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SpellBolt(pub FxHandle);
 
+/// The camera that draws the studio's models (`set_studio`), [`STUDIO_LAYER`] alone, from the studio
+/// pose into its own transparent image; off while no model is in the studio.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StudioCamera;
+
+/// The window-sized UI image that shows what the [`StudioCamera`] drew, over the world and under all
+/// of the app's UI; hidden while no model is in the studio.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StudioView;
+
+/// The world camera alone, not the studio's.
+type TheWorldCamera = (With<Camera3d>, Without<StudioCamera>);
+
 /// An aura's ring on the ground.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AuraRing {
@@ -171,7 +196,7 @@ impl Plugin for StubPlugin {
             .insert_resource(ClearColor(rgb(CLEAR_RGB)))
             .init_resource::<StubImages>()
             .init_resource::<StubWorld>()
-            .add_systems(Startup, spawn_camera_and_light)
+            .add_systems(Startup, (spawn_camera_and_light, spawn_studio))
             .add_systems(
                 PostUpdate,
                 (
@@ -183,6 +208,8 @@ impl Plugin for StubPlugin {
                     place_lines,
                     place_floors,
                     place_camera,
+                    layer_studio_models,
+                    sync_studio,
                     place_nameplates,
                 )
                     .chain()
@@ -246,6 +273,9 @@ struct StubWorld {
     floors: BTreeMap<InteriorHandle, InteriorSlot>,
     floor: FloorArea,
     camera: CameraBlend,
+    /// The models in the studio, and the studio camera's pose, the last one given.
+    studio: BTreeSet<ModelHandle>,
+    studio_pose: Option<CameraPose>,
     bolts: BTreeMap<FxHandle, BoltSlot>,
     rings: BTreeMap<FxHandle, RingSlot>,
     lines: BTreeMap<FxHandle, LineSlot>,
@@ -285,6 +315,8 @@ impl Default for StubWorld {
             floors: BTreeMap::new(),
             floor: FloorArea::default(),
             camera: CameraBlend::new(OPENING_CAMERA),
+            studio: BTreeSet::new(),
+            studio_pose: None,
             bolts: BTreeMap::new(),
             rings: BTreeMap::new(),
             lines: BTreeMap::new(),
@@ -331,6 +363,62 @@ fn spawn_camera_and_light(mut commands: Commands, world: Res<StubWorld>) {
             ..default()
         },
         Transform::from_rotation(Quat::from_euler(EulerRot::XYZ, -1.0, 0.6, 0.0)),
+        // The world's light lights the studio too, so a capsule looks the same in either.
+        RenderLayers::from_layers(&[0, STUDIO_LAYER]),
+    ));
+}
+
+/// An image a camera can draw into and the UI can show, cleared to nothing.
+fn studio_image(size: UVec2) -> Image {
+    let mut image = Image::new_fill(
+        Extent3d {
+            width: size.x.max(1),
+            height: size.y.max(1),
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        &[0; 4],
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::default(),
+    );
+    image.texture_descriptor.usage =
+        TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST | TextureUsages::RENDER_ATTACHMENT;
+    image
+}
+
+/// The [`StudioCamera`] and the [`StudioView`] showing its image, both off, as the wenilla adapter's
+/// front layer draws its models: a camera of its own into an image the UI lays under everything else.
+fn spawn_studio(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+    let image = images.add(studio_image(STUDIO_START_SIZE));
+    commands.spawn((
+        StudioCamera,
+        Camera3d::default(),
+        Camera {
+            order: STUDIO_ORDER,
+            clear_color: ClearColorConfig::Custom(Color::NONE),
+            is_active: false,
+            ..default()
+        },
+        RenderTarget::Image(image.clone().into()),
+        Projection::default(),
+        RenderLayers::layer(STUDIO_LAYER),
+        camera_transform(OPENING_CAMERA),
+    ));
+    commands.spawn((
+        StudioView,
+        ImageNode::new(image),
+        Node {
+            position_type: PositionType::Absolute,
+            left: Val::Px(0.0),
+            top: Val::Px(0.0),
+            width: Val::Percent(100.0),
+            height: Val::Percent(100.0),
+            ..default()
+        },
+        // Under every node the app spawns, so its frames, plates and modals stay on top.
+        GlobalZIndex(i32::MIN),
+        Pickable::IGNORE,
+        Visibility::Hidden,
     ));
 }
 
@@ -469,7 +557,22 @@ fn apply_requests(
                     commands.entity(slot.root).insert(shown);
                 }
             }
+            Request::SetStudio { model, studio } => {
+                if !world.models.contains_key(&model) {
+                    continue;
+                }
+                match studio {
+                    Some(pose) => {
+                        world.studio.insert(model);
+                        world.studio_pose = Some(pose);
+                    }
+                    None => {
+                        world.studio.remove(&model);
+                    }
+                }
+            }
             Request::Despawn(model) => {
+                world.studio.remove(&model);
                 if let Some(slot) = world.models.remove(&model) {
                     commands.entity(slot.root).despawn();
                     commands.entity(slot.plate).despawn();
@@ -718,7 +821,7 @@ fn place_floors(
 fn place_camera(
     time: Res<Time>,
     mut world: ResMut<StubWorld>,
-    mut camera: Query<(&mut Transform, &mut Projection), With<Camera3d>>,
+    mut camera: Query<(&mut Transform, &mut Projection), TheWorldCamera>,
 ) {
     world.camera.tick(time.delta_secs());
     let pose = world.camera.pose();
@@ -727,6 +830,86 @@ fn place_camera(
         if let Projection::Perspective(perspective) = projection.as_mut() {
             perspective.fov = pose.fov_deg.to_radians();
         }
+    }
+}
+
+/// [PRES-125] Puts each studio model's whole tree, and its rings, on [`STUDIO_LAYER`], and everything
+/// else's back on the world's. A tree's children arrive a frame after its root, so this runs each frame.
+fn layer_studio_models(
+    mut commands: Commands,
+    world: Res<StubWorld>,
+    children: Query<&Children>,
+    layers: Query<Option<&RenderLayers>>,
+) {
+    let mut put = |entity: Entity, studio: bool| {
+        let Ok(now) = layers.get(entity) else {
+            return;
+        };
+        let wanted = if studio {
+            RenderLayers::layer(STUDIO_LAYER)
+        } else {
+            RenderLayers::default()
+        };
+        if now.cloned().unwrap_or_default() != wanted {
+            commands.entity(entity).insert(wanted);
+        }
+    };
+    for (handle, slot) in &world.models {
+        let studio = world.studio.contains(handle);
+        put(slot.root, studio);
+        for entity in children.iter_descendants(slot.root) {
+            put(entity, studio);
+        }
+    }
+    for ring in world.rings.values() {
+        put(ring.entity, world.studio.contains(&ring.model));
+    }
+}
+
+/// [PRES-125] Turns the studio on while any model is in it, at the studio pose, and keeps its image
+/// the window's size.
+fn sync_studio(
+    world: Res<StubWorld>,
+    world_camera: Query<&Camera, TheWorldCamera>,
+    mut studio: Query<
+        (&mut Camera, &mut Transform, &mut Projection, &RenderTarget),
+        With<StudioCamera>,
+    >,
+    mut view: Query<&mut Visibility, With<StudioView>>,
+    mut images: ResMut<Assets<Image>>,
+) {
+    let Ok((mut camera, mut transform, mut projection, target)) = studio.single_mut() else {
+        return;
+    };
+    let pose = world.studio_pose.filter(|_| !world.studio.is_empty());
+    let active = pose.is_some();
+    if camera.is_active != active {
+        camera.is_active = active;
+    }
+    for mut shown in &mut view {
+        shown.set_if_neq(if active {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
+    }
+    let Some(pose) = pose else {
+        return;
+    };
+    *transform = camera_transform(pose);
+    if let Projection::Perspective(perspective) = projection.as_mut() {
+        perspective.fov = pose.fov_deg.to_radians();
+    }
+    let size = world_camera
+        .iter()
+        .find_map(|camera| camera.physical_target_size());
+    if let (Some(size), RenderTarget::Image(target)) = (size, target)
+        && images
+            .get(&target.handle)
+            .is_some_and(|image| image.size() != size)
+        && let Some(image) = images.get_mut(&target.handle)
+    {
+        *image = studio_image(size);
     }
 }
 
@@ -743,12 +926,19 @@ type PlateParts = (
 fn place_nameplates(
     world: Res<StubWorld>,
     ui_scale: Res<UiScale>,
-    camera: Query<(&Camera, &GlobalTransform), With<Camera3d>>,
+    camera: Query<(&Camera, &GlobalTransform), TheWorldCamera>,
+    studio: Query<(&Camera, &GlobalTransform), With<StudioCamera>>,
     mut plates: Query<PlateParts, (With<Nameplate>, Without<StubModel>)>,
 ) {
-    let camera = camera.iter().next();
+    let (camera, studio) = (camera.iter().next(), studio.iter().next());
     let mut wanted: Vec<(Entity, PlateBox)> = Vec::with_capacity(world.models.len());
-    for slot in world.models.values() {
+    for (handle, slot) in &world.models {
+        // A studio model's name is over it where the studio camera sees it.
+        let camera = if world.studio.contains(handle) {
+            studio
+        } else {
+            camera
+        };
         let Ok((_, mut visibility, computed)) = plates.get_mut(slot.plate) else {
             continue;
         };

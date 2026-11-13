@@ -49,6 +49,10 @@ pub enum RenderCall {
         model: ModelHandle,
         in_front: bool,
     },
+    SetStudio {
+        model: ModelHandle,
+        studio: Option<CameraPose>,
+    },
     Despawn(ModelHandle),
     Anchor {
         model: ModelHandle,
@@ -284,6 +288,10 @@ impl ModelRenderer for RecordingRenderer {
 
     fn set_in_front(&mut self, h: ModelHandle, in_front: bool) {
         self.log.push(RenderCall::SetInFront { model: h, in_front });
+    }
+
+    fn set_studio(&mut self, h: ModelHandle, studio: Option<CameraPose>) {
+        self.log.push(RenderCall::SetStudio { model: h, studio });
     }
 
     fn despawn(&mut self, h: ModelHandle) {
@@ -603,6 +611,30 @@ mod tests {
         assert!(calls.contains(&RenderCall::SetInFront {
             model: h,
             in_front: false
+        }));
+    }
+
+    // [PRES-125] spec 10 §3.3 issue #28
+    #[test]
+    fn set_studio_records() {
+        let (mut r, log) = boxed();
+        let h = r.spawn(&defias(), "Overseer", POSE);
+        let studio = CameraPose {
+            pos: [-5.0, 0.0, 1.0],
+            look_at: [0.0, 0.0, 1.0],
+            fov_deg: 40.0,
+            pull_in: false,
+        };
+        r.set_studio(h, Some(studio));
+        r.set_studio(h, None);
+        let calls = log.calls();
+        assert!(calls.contains(&RenderCall::SetStudio {
+            model: h,
+            studio: Some(studio)
+        }));
+        assert!(calls.contains(&RenderCall::SetStudio {
+            model: h,
+            studio: None
         }));
     }
 

@@ -1,5 +1,6 @@
 //! The renderer port drawn with Bevy primitives and no client data: a floor and walls, capsules,
-//! tweens, coloured balls and rings, letter tiles and nameplates. The game must run end to end on this
+//! tweens, coloured balls and rings, letter tiles and nameplates, and a studio camera for models drawn
+//! apart from the world (spec 10 §3.3 `set_studio`). The game must run end to end on this
 //! (`[ARCH-031]`), and a second implementation keeps the port from taking wenilla's shape
 //! (ADR-0006, Phase 3 D2).
 //!
@@ -31,6 +32,6 @@ mod scene;
 pub use idle_render::tile::TILE_SIZE;
 pub use port::StubRenderer;
 pub use scene::{
-    AuraRing, FloorMarker, Nameplate, SpellBolt, StubImages, StubModel, StubPlugin, WallMarker,
-    class_colour, headless_plugins,
+    AuraRing, FloorMarker, Nameplate, STUDIO_LAYER, SpellBolt, StubImages, StubModel, StubPlugin,
+    StudioCamera, StudioView, WallMarker, class_colour, headless_plugins,
 };
