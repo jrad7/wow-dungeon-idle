@@ -13,6 +13,7 @@ use idle_sim::snapshot::{HeroView, InventoryView, ItemView};
 use idle_sim::state::HeroId;
 
 use crate::tooltips::{HeroNames, percent_bp, resource_amount, resource_label};
+use crate::ui::{Part, theme};
 
 /// Every slot, in `Slot`'s order (spec 08 §3.4).
 pub const SLOTS: [Slot; 17] = [
@@ -34,6 +35,65 @@ pub const SLOTS: [Slot; 17] = [
     Slot::OffHand,
     Slot::Ranged,
 ];
+
+/// The paper doll's left column, top to bottom, as the client's character frame (spec 10 §3.7; we have
+/// no shirt or tabard).
+pub const LEFT: [Slot; 6] = [
+    Slot::Head,
+    Slot::Neck,
+    Slot::Shoulder,
+    Slot::Back,
+    Slot::Chest,
+    Slot::Wrist,
+];
+
+/// The paper doll's right column, top to bottom.
+pub const RIGHT: [Slot; 8] = [
+    Slot::Hands,
+    Slot::Waist,
+    Slot::Legs,
+    Slot::Feet,
+    Slot::Finger1,
+    Slot::Finger2,
+    Slot::Trinket1,
+    Slot::Trinket2,
+];
+
+/// The paper doll's weapon row under the model, left to right.
+pub const BOTTOM: [Slot; 3] = [Slot::MainHand, Slot::OffHand, Slot::Ranged];
+
+/// A paper-doll slot's picture while nothing is worn there: the client's `UI-PaperDoll-Slot-*`. The
+/// client has none for the back, so the chest's, as it does; one for both fingers and both trinkets.
+pub fn empty_part(slot: Slot) -> Part {
+    match slot {
+        Slot::Head => Part::DollSlotHead,
+        Slot::Neck => Part::DollSlotNeck,
+        Slot::Shoulder => Part::DollSlotShoulder,
+        Slot::Back | Slot::Chest => Part::DollSlotChest,
+        Slot::Wrist => Part::DollSlotWrists,
+        Slot::Hands => Part::DollSlotHands,
+        Slot::Waist => Part::DollSlotWaist,
+        Slot::Legs => Part::DollSlotLegs,
+        Slot::Feet => Part::DollSlotFeet,
+        Slot::Finger1 | Slot::Finger2 => Part::DollSlotFinger,
+        Slot::Trinket1 | Slot::Trinket2 => Part::DollSlotTrinket,
+        Slot::MainHand => Part::DollSlotMainHand,
+        Slot::OffHand => Part::DollSlotSecondaryHand,
+        Slot::Ranged => Part::DollSlotRanged,
+    }
+}
+
+/// A paper-doll slot's side for a doll area `width` by `height` (logical pixels): the eight-slot
+/// column and the weapon row under it fill the height, and the two columns leave the model room
+/// across, between the theme's least and most.
+pub fn doll_side(width: f32, height: f32) -> f32 {
+    let gap = theme::PAPER_SLOT_GAP;
+    let tall = (height - 8.0 * gap) / 9.0;
+    let wide = (width - 2.0 * gap) / (2.0 + theme::PAPER_MODEL_SLOTS);
+    tall.min(wide)
+        .clamp(theme::PAPER_SLOT_MIN, theme::PAPER_SLOT_MAX)
+        .floor()
+}
 
 pub fn slot_label(slot: Slot) -> &'static str {
     match slot {
@@ -205,5 +265,41 @@ mod tests {
         let mut sorted = SLOTS;
         sorted.sort();
         assert_eq!(sorted, SLOTS);
+    }
+
+    // [PRES-125] issue #26: the paper doll's columns and weapon row hold every slot exactly once.
+    #[test]
+    fn the_doll_holds_every_slot_once() {
+        let mut doll: Vec<Slot> = LEFT.iter().chain(&RIGHT).chain(&BOTTOM).copied().collect();
+        doll.sort();
+        assert_eq!(doll, SLOTS);
+    }
+
+    // [PRES-125] issue #26: every slot has its own empty picture but the back, the fingers and the
+    // trinkets, which share as the client's do.
+    #[test]
+    fn empty_pictures_are_the_clients() {
+        assert_eq!(empty_part(Slot::Back), Part::DollSlotChest);
+        assert_eq!(empty_part(Slot::Finger2), empty_part(Slot::Finger1));
+        assert_eq!(empty_part(Slot::OffHand), Part::DollSlotSecondaryHand);
+        let mut parts: Vec<String> = SLOTS
+            .iter()
+            .map(|s| format!("{:?}", empty_part(*s)))
+            .collect();
+        parts.sort();
+        parts.dedup();
+        assert_eq!(parts.len(), 14);
+    }
+
+    // [PRES-125] [PRES-061] the slot side fits the room and stays in the theme's bounds.
+    #[test]
+    fn the_doll_side_fits_the_room() {
+        let side = doll_side(400.0, 300.0);
+        assert!(9.0 * side + 8.0 * theme::PAPER_SLOT_GAP <= 300.0);
+        assert_eq!(doll_side(4000.0, 4000.0), theme::PAPER_SLOT_MAX);
+        assert_eq!(doll_side(10.0, 10.0), theme::PAPER_SLOT_MIN);
+        // Narrow: the width decides.
+        let narrow = doll_side(120.0, 900.0);
+        assert!((2.0 + theme::PAPER_MODEL_SLOTS) * narrow + 2.0 * theme::PAPER_SLOT_GAP <= 120.0);
     }
 }

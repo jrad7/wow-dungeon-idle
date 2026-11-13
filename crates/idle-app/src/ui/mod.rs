@@ -47,8 +47,8 @@ pub use bar::{
 };
 pub use hud_frame::{hud_frame, hud_text};
 pub use item_slot::{
-    ItemSlot, ItemSlotEmpty, ItemSlotHover, ItemSlotPick, ItemSlotPicture, UpgradeArrow,
-    UpgradeArrowImage, arrow_pixels, item_slot,
+    ItemSlot, ItemSlotEmpty, ItemSlotHover, ItemSlotPick, ItemSlotPicture, ItemSlotSide,
+    UpgradeArrow, UpgradeArrowImage, arrow_pixels, item_slot,
 };
 // A script presses through it, as a click does, so a modal's buttons answer it.
 pub(crate) use button::Activated;
@@ -208,6 +208,7 @@ pub fn plugin(app: &mut App) {
                     pieces::show_gold_edges,
                     pieces::style_big_buttons,
                     pieces::style_list_rows,
+                    item_slot::size_item_slots,
                     item_slot::style_item_slots,
                     item_slot::show_upgrade_arrows,
                     pieces::hide_coin_letters,

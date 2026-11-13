@@ -52,6 +52,21 @@ pub struct ItemSlotPick;
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct UpgradeArrow(pub bool);
 
+/// An [`ItemSlot`]'s side, in logical pixels: set it again and [`size_item_slots`] resizes the slot,
+/// its picture and its arrow in place, as a screen that sizes its slots from the room does (the
+/// Heroes tab's paper doll, issue #26).
+#[derive(Component, Clone, Copy, Debug, PartialEq)]
+pub struct ItemSlotSide(pub f32);
+
+/// The picture's side and the arrow's side in an item slot `side` square.
+fn inner_sizes(side: f32) -> (f32, f32) {
+    let inset = (side * theme::SLOT_FRAME_PAD).round();
+    (
+        side - 2.0 * inset,
+        (side * theme::UPGRADE_ARROW_SHARE).round(),
+    )
+}
+
 /// The upgrade arrow's image, made at startup.
 #[derive(Resource, Clone, Debug)]
 pub struct UpgradeArrowImage(pub Handle<Image>);
@@ -66,14 +81,13 @@ pub fn item_slot(
     side: f32,
     upgrade: bool,
 ) -> impl Bundle {
-    let inset = (side * theme::SLOT_FRAME_PAD).round();
-    let inner = side - 2.0 * inset;
-    let arrow = (side * theme::UPGRADE_ARROW_SHARE).round();
+    let (inner, arrow) = inner_sizes(side);
     (
         Button,
         UiButton::default(),
         TabIndex(0),
         ItemSlot,
+        ItemSlotSide(side),
         OwnFace,
         Node {
             width: px(side),
@@ -161,6 +175,38 @@ fn cover(z: i32, edge: f32) -> impl Bundle {
         FocusPolicy::Pass,
         Pickable::IGNORE,
     )
+}
+
+/// An item slot whose [`ItemSlotSide`] changed takes that size, its picture and arrow with it.
+#[allow(
+    clippy::type_complexity,
+    reason = "a system's queries, read where they are written"
+)]
+pub(crate) fn size_item_slots(
+    slots: Query<(Entity, &ItemSlotSide, &Children), (With<ItemSlot>, Changed<ItemSlotSide>)>,
+    mut nodes: Query<&mut Node>,
+    pictures: Query<(), With<ItemSlotPicture>>,
+    arrows: Query<(), With<UpgradeArrow>>,
+) {
+    for (slot, side, children) in &slots {
+        let (inner, arrow) = inner_sizes(side.0);
+        let mut resize = |entity: Entity, to: f32| {
+            if let Ok(mut node) = nodes.get_mut(entity)
+                && (node.width != px(to) || node.height != px(to))
+            {
+                node.width = px(to);
+                node.height = px(to);
+            }
+        };
+        resize(slot, side.0);
+        for child in children {
+            if pictures.contains(*child) {
+                resize(*child, inner);
+            } else if arrows.contains(*child) {
+                resize(*child, arrow);
+            }
+        }
+    }
 }
 
 /// Item slots follow their state: the client's hover highlight under the pointer and its check

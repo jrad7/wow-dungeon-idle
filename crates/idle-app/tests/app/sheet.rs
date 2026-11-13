@@ -1,8 +1,8 @@
 //! The hero sheet on the stub, pressed as a player would (spec 10 §3.7, spec 08 §3.3, §3.4): the hub's
 //! Heroes tab, `Unequip`, `Equip` and `PickTalent` from its buttons, and a tooltip on what has the focus;
-//! its Heroes window and its Character / Talents tabs (issue #26).
+//! its Heroes window and its Character / Talents tabs, and the Character tab's paper doll (issue #26).
 //!
-//! Tags: PRES-050, PRES-062, PRES-063, PRES-111, PRES-125, PROG-021, PROG-040.
+//! Tags: PRES-050, PRES-061, PRES-062, PRES-063, PRES-111, PRES-125, PROG-021, PROG-040.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -12,14 +12,19 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
+use bevy::ui::UiGlobalTransform;
+use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::hub::{HubTab, HubTabs, SheetHero};
 use idle_app::screens::{CommandFailures, Intent};
-use idle_app::sheet::{SheetButton, SheetPage, SheetTabs};
+use idle_app::sheet::model::{SLOTS, slot_label};
+use idle_app::sheet::{SheetButton, SheetModelHole, SheetPage, SheetSlot, SheetTabs};
 use idle_app::ui::{
-    Disabled, Portrait, PortraitSource, TabButton, Tabs, Tooltip, TooltipPanel, UiButton,
+    Disabled, ItemSlot, ItemSlotPicture, Portrait, PortraitSource, TabButton, Tabs, Tooltip,
+    TooltipPanel, UiButton, theme,
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
+use idle_content::progression::Slot;
 use idle_render::IconRef;
 use idle_sim::snapshot::{HeroView, Snapshot};
 use idle_sim::state::{HeroId, Speed};
@@ -313,6 +318,8 @@ fn talent_unequip_and_equip_from_the_sheet() {
     let character = sheet_tab(&mut app, 0);
     click(&mut app, character);
     let worn = after.equipment[0].clone();
+    let slot = sheet_button(&mut app, &SheetButton::Slot(worn.slot));
+    click(&mut app, slot);
     let off = sheet_button(&mut app, &SheetButton::Unequip(worn.slot));
     click(&mut app, off);
     let now = snapshot(&app);
@@ -346,7 +353,7 @@ fn the_focused_item_shows_its_tooltip() {
     assert_eq!(app.world().resource::<SheetHero>().0, Some(id));
 
     let worn = hero(&app).equipment[0].clone();
-    let off = sheet_button(&mut app, &SheetButton::Unequip(worn.slot));
+    let off = sheet_button(&mut app, &SheetButton::Slot(worn.slot));
     app.world_mut().resource_mut::<InputFocus>().0 = Some(off);
     for _ in 0..3 {
         app.update();
@@ -358,7 +365,7 @@ fn the_focused_item_shows_its_tooltip() {
     let held = app
         .world()
         .get::<Tooltip>(off)
-        .expect("the button's tooltip")
+        .expect("the slot's tooltip")
         .text();
     assert_eq!(words, held);
     // [PRES-063] issue #9: the item's icon first in the panel, the lines beside it.
@@ -473,7 +480,7 @@ fn talents_are_on_their_own_tab() {
     let texts = all_texts(&mut app);
     assert!(!tiers(&texts), "no talents on Character: {texts:?}");
     assert!(!texts.iter().any(|t| t == "Abilities"), "{texts:?}");
-    assert!(texts.iter().any(|t| t == "Equipment"), "{texts:?}");
+    assert!(texts.iter().any(|t| t == "Stats"), "{texts:?}");
 
     let talents = sheet_tab(&mut app, 1);
     click(&mut app, talents);
@@ -482,7 +489,7 @@ fn talents_are_on_their_own_tab() {
     let texts = all_texts(&mut app);
     assert!(tiers(&texts), "{texts:?}");
     assert!(texts.iter().any(|t| t == "Abilities"), "{texts:?}");
-    assert!(!texts.iter().any(|t| t == "Equipment"), "{texts:?}");
+    assert!(!texts.iter().any(|t| t == "Stats"), "{texts:?}");
 
     // Another hero: still on Talents.
     let second = snapshot(&app).roster[1].id;
@@ -501,4 +508,273 @@ fn talents_are_on_their_own_tab() {
         state(app) == AppState::MainMenu
     });
     assert_eq!(*app.world().resource::<SheetPage>(), SheetPage::Character);
+}
+
+/// The paper doll's slots, by slot: the entity, and whether picked.
+fn doll_slots(app: &mut App) -> Vec<(Slot, Entity, bool)> {
+    let world = app.world_mut();
+    let mut query = world.query_filtered::<(Entity, &SheetButton, &UiButton), With<ItemSlot>>();
+    query
+        .iter(world)
+        .filter_map(|(e, b, ui)| match b {
+            SheetButton::Slot(slot) => Some((*slot, e, ui.selected)),
+            _ => None,
+        })
+        .collect()
+}
+
+fn doll_slot(app: &mut App, slot: Slot) -> Entity {
+    doll_slots(app)
+        .into_iter()
+        .find(|(s, ..)| *s == slot)
+        .map(|(_, e, _)| e)
+        .expect("the slot")
+}
+
+fn picked_slot(app: &App) -> Option<Slot> {
+    app.world().resource::<SheetSlot>().0
+}
+
+fn open_heroes(app: &mut App) {
+    let tab = heroes_tab(app);
+    click(app, tab);
+    assert_eq!(*app.world().resource::<HubTab>(), HubTab::Heroes);
+}
+
+// [PRES-125] issue #26, D2 (a): the Character tab is a paper doll, an item slot for every slot once,
+// round the model's space, with the stats beside it.
+#[test]
+fn the_paper_doll_has_every_slot_once() {
+    let mut app = hub(founded());
+    open_heroes(&mut app);
+    let mut slots: Vec<Slot> = doll_slots(&mut app).into_iter().map(|(s, ..)| s).collect();
+    slots.sort();
+    assert_eq!(slots, SLOTS);
+    let world = app.world_mut();
+    let holes = world
+        .query_filtered::<(), With<SheetModelHole>>()
+        .iter(world)
+        .count();
+    assert_eq!(holes, 1, "one space for the model");
+    let texts = all_texts(&mut app);
+    for heading in ["Stats", "Traits", "Lifetime"] {
+        assert!(texts.iter().any(|t| t == heading), "{heading}: {texts:?}");
+    }
+    assert!(
+        !texts.iter().any(|t| t == "Equipment"),
+        "the slot list went"
+    );
+}
+
+// [PRES-125] [PRES-063] issue #26: a worn slot shows the item's icon and its tooltip; an empty slot
+// its picture, and its name as the tooltip.
+#[test]
+fn a_worn_slot_shows_its_item_and_tooltip() {
+    let mut app = hub(founded());
+    open_heroes(&mut app);
+    let shown = hero(&app);
+    let worn = shown.equipment[0].clone();
+    let at = doll_slot(&mut app, worn.slot);
+    let icon = worn.item.icon.clone().expect("starting gear has an icon");
+    {
+        let world = app.world_mut();
+        let children: Vec<Entity> = world
+            .get::<Children>(at)
+            .expect("the slot's children")
+            .iter()
+            .collect();
+        let picture = children
+            .iter()
+            .find(|c| world.get::<ItemSlotPicture>(**c).is_some())
+            .expect("a picture");
+        let portrait = world.get::<Portrait>(*picture).expect("the item's icon");
+        assert_eq!(portrait.source, PortraitSource::Icon(IconRef(icon)));
+        let tip = world.get::<Tooltip>(at).expect("a tooltip").text();
+        assert_eq!(tip[0], worn.item.name.clone().expect("a name"));
+    }
+    let empty = SLOTS
+        .into_iter()
+        .find(|s| !shown.equipment.iter().any(|e| e.slot == *s))
+        .expect("a starting hero has an empty slot");
+    let at = doll_slot(&mut app, empty);
+    let world = app.world_mut();
+    let tip = world.get::<Tooltip>(at).expect("a tooltip").text();
+    assert_eq!(tip, vec![slot_label(empty).to_owned(), "Empty".to_owned()]);
+    let children: Vec<Entity> = world
+        .get::<Children>(at)
+        .expect("the slot's children")
+        .iter()
+        .collect();
+    assert!(
+        !children.iter().any(|c| world.get::<Portrait>(*c).is_some()),
+        "no icon in an empty slot"
+    );
+}
+
+// [PRES-125] [PRES-062] issue #26: a press on a slot picks it, a press on it again unpicks it; another
+// hero clears the pick.
+#[test]
+fn clicking_a_slot_picks_it_and_again_unpicks() {
+    let mut app = hub(after_a_clear());
+    open_heroes(&mut app);
+    assert_eq!(picked_slot(&app), None);
+    let head = doll_slot(&mut app, Slot::Head);
+    click(&mut app, head);
+    assert_eq!(picked_slot(&app), Some(Slot::Head));
+    let picked: Vec<Slot> = doll_slots(&mut app)
+        .into_iter()
+        .filter(|(.., on)| *on)
+        .map(|(s, ..)| s)
+        .collect();
+    assert_eq!(picked, vec![Slot::Head], "the picked slot shows it");
+    let legs = doll_slot(&mut app, Slot::Legs);
+    click(&mut app, legs);
+    assert_eq!(picked_slot(&app), Some(Slot::Legs));
+    let legs = doll_slot(&mut app, Slot::Legs);
+    click(&mut app, legs);
+    assert_eq!(picked_slot(&app), None);
+    assert!(doll_slots(&mut app).iter().all(|(.., on)| !on));
+
+    let feet = doll_slot(&mut app, Slot::Feet);
+    click(&mut app, feet);
+    assert_eq!(picked_slot(&app), Some(Slot::Feet));
+    let second = snapshot(&app).roster[1].id;
+    let row = sheet_button(&mut app, &SheetButton::Hero(second));
+    click(&mut app, row);
+    assert_eq!(picked_slot(&app), None, "another hero clears the pick");
+}
+
+// [PRES-125] [PRES-111] issue #26, D5 (a): with a worn slot picked, the bank window's header names the
+// slot and its item, and Unequip takes it off through `Unequip`; the slot stays picked, now empty.
+#[test]
+fn a_picked_worn_slot_offers_unequip() {
+    let mut app = hub(founded());
+    open_heroes(&mut app);
+    let worn = hero(&app).equipment[0].clone();
+    let name = worn.item.name.clone().expect("a name");
+    let header = format!("{}: {name}", slot_label(worn.slot));
+    assert!(!all_texts(&mut app).contains(&header));
+    let world = app.world_mut();
+    let unequips = world
+        .query::<&SheetButton>()
+        .iter(world)
+        .filter(|b| matches!(b, SheetButton::Unequip(_)))
+        .count();
+    assert_eq!(unequips, 0, "no Unequip until a slot is picked");
+
+    let at = doll_slot(&mut app, worn.slot);
+    click(&mut app, at);
+    assert!(all_texts(&mut app).contains(&header), "the header");
+    let off = sheet_button(&mut app, &SheetButton::Unequip(worn.slot));
+    click(&mut app, off);
+    let now = snapshot(&app);
+    assert!(!now.roster[0].equipment.iter().any(|e| e.slot == worn.slot));
+    assert!(now.inventory.items.iter().any(|i| i.id == worn.item.id));
+    assert!(app.world().resource::<CommandFailures>().0.is_empty());
+    assert_eq!(picked_slot(&app), Some(worn.slot), "still picked");
+    let texts = all_texts(&mut app);
+    assert!(
+        texts.contains(&format!("{}: Empty", slot_label(worn.slot))),
+        "{texts:?}"
+    );
+}
+
+/// The hub on the Heroes tab in a `width` by `height` window at UI scale `scale`.
+fn hub_sized(width: u32, height: u32, scale: f32) -> App {
+    let renderer = idle_render_stub::StubRenderer::new();
+    let plugin = renderer.plugin();
+    let mut app = App::new();
+    app.add_plugins(idle_render_stub::headless_plugins().set(WindowPlugin {
+        primary_window: Some(Window {
+            resolution: WindowResolution::new(width, height).with_scale_factor_override(1.0),
+            ..default()
+        }),
+        exit_condition: ExitCondition::DontExit,
+        ..default()
+    }));
+    app.add_plugins(plugin);
+    app.add_plugins(idle_app::GamePlugin {
+        config: AppConfig {
+            headless: true,
+            content: Some(content()),
+            ..AppConfig::default()
+        },
+        renderer: std::sync::Mutex::new(Some(Box::new(renderer))),
+        script: None,
+    });
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+        50,
+    )));
+    app.finish();
+    app.cleanup();
+    until(&mut app, "the main menu", |app| {
+        state(app) == AppState::MainMenu
+    });
+    let mut game = founded();
+    game.drain_events();
+    app.insert_resource(Session::resume(game));
+    app.insert_resource(UiScale(scale));
+    app.world_mut()
+        .write_message(Intent::Continue { away: false });
+    until(&mut app, "the hub", |app| state(app) == AppState::Hub);
+    open_heroes(&mut app);
+    // A slot picked, so the bank's header is laid out too.
+    let head = doll_slot(&mut app, Slot::Head);
+    click(&mut app, head);
+    for _ in 0..8 {
+        app.update();
+    }
+    app
+}
+
+/// A node's `(min, max)` in physical pixels.
+fn rect_of(app: &mut App, entity: Entity) -> (Vec2, Vec2) {
+    let world = app.world_mut();
+    let node = world.get::<ComputedNode>(entity).expect("laid out");
+    let at = world.get::<UiGlobalTransform>(entity).expect("placed");
+    let half = node.size() / 2.0;
+    (at.translation - half, at.translation + half)
+}
+
+// [PRES-061] issue #26: the Character tab at 1280x720, at both ends of the UI scale: nothing leaves
+// the screen or its parent, every slot is a square inside the theme's bounds, and the model has room
+// between the columns.
+#[test]
+fn the_character_tab_fits_at_either_scale() {
+    let mut failures = Vec::new();
+    for scale in [theme::UI_SCALE_MIN, theme::UI_SCALE_MAX] {
+        let mut app = hub_sized(1280, 720, scale);
+        let at = format!("1280x720 at {scale}");
+        for problem in crate::toolkit::overflows(&mut app, 1280, 720) {
+            failures.push(format!("{at}: {problem}"));
+        }
+        let slots = doll_slots(&mut app);
+        assert_eq!(slots.len(), SLOTS.len());
+        let mut widest = 0.0_f32;
+        for (slot, entity, _) in slots {
+            let (min, max) = rect_of(&mut app, entity);
+            // Physical pixels, each edge rounded to a whole one.
+            let size = max - min;
+            widest = widest.max(size.x / scale);
+            if (size.x - size.y).abs() > 1.5
+                || size.x < theme::PAPER_SLOT_MIN * scale - 1.5
+                || size.x > theme::PAPER_SLOT_MAX * scale + 1.5
+            {
+                failures.push(format!("{at}: {slot:?} is {size}"));
+            }
+        }
+        let hole = {
+            let world = app.world_mut();
+            world
+                .query_filtered::<Entity, With<SheetModelHole>>()
+                .single(world)
+                .expect("the hole")
+        };
+        let (min, max) = rect_of(&mut app, hole);
+        let room = (max - min) / scale;
+        if room.x < widest || room.y < widest {
+            failures.push(format!("{at}: the model's space is {room}"));
+        }
+    }
+    assert!(failures.is_empty(), "{failures:#?}");
 }

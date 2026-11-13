@@ -337,6 +337,15 @@ pub const HALL_DUNGEONS_SHARE: f32 = 30.0;
 /// bank window takes the rest.
 pub const SHEET_ROSTER_SHARE: f32 = 22.0;
 pub const SHEET_HERO_SHARE: f32 = 48.0;
+/// The paper doll's slots (issue #26, `[PRES-125]`): sized from the room, a column of eight and the
+/// weapon row under it, between these sides, this far apart.
+pub const PAPER_SLOT_MIN: f32 = 22.0;
+pub const PAPER_SLOT_MAX: f32 = 46.0;
+pub const PAPER_SLOT_GAP: f32 = 4.0;
+/// The model's space between the slot columns is at least this many slots wide.
+pub const PAPER_MODEL_SLOTS: f32 = 1.5;
+/// The stats column beside the paper doll, as a share of the hero window's width (percent).
+pub const SHEET_STATS_SHARE: f32 = 42.0;
 /// The Dungeons window's banner (`[PRES-121]`): the picked dungeon's loading screen, cropped to a wide
 /// band, its name and levels over it.
 pub const DUNGEON_BANNER: f32 = 64.0;

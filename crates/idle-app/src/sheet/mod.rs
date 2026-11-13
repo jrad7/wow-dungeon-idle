@@ -1,10 +1,13 @@
 //! The hero sheet, the hub's Heroes tab (spec 10 §3.7, spec 08 §3.3, §3.4, issue #26, `[PRES-125]`):
 //! three windows in a row. "Heroes" lists the roster in the Guild Hall's rows, the shown hero's picked;
 //! a press shows that hero. The hero's window, titled with their name, has the client's Character and
-//! Talents tabs hanging under it ([`SheetPage`], no hotkeys, so `1–6` stay the hub's). Character holds
-//! the slot list with Unequip and the `StatBlock` table, traits and lifetime stats; Talents the tiers
-//! with a pick for each waiting one, then the spec's abilities. "From the bank" lists what the bank
-//! holds that the hero can wear, upgrades marked, with Equip. Everything has a tooltip (`[PRES-063]`).
+//! Talents tabs hanging under it ([`SheetPage`], no hotkeys, so `1–6` stay the hub's). Character is the
+//! client's character frame: the paper doll's item slots round a space for the model
+//! ([`SheetModelHole`], the world showing through), sized from the room, and beside it the name, the
+//! `StatBlock` table, traits and lifetime stats. A press on a slot picks it ([`SheetSlot`]); the bank
+//! window's header then names it and what is worn there, with Unequip. Talents holds the tiers with a
+//! pick for each waiting one, then the spec's abilities. "From the bank" lists what the bank holds that
+//! the hero can wear, upgrades marked, with Equip. Everything has a tooltip (`[PRES-063]`).
 //!
 //! Built from the snapshot alone (`[PRES-050]`), and rebuilt when it is or a pick moves, as the hall is.
 //! The commands are `Equip`, `Unequip` and `PickTalent`; a refusal is a toast (`[PRES-111]`).
@@ -29,18 +32,21 @@ use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::tooltips::{ability_tooltip, item_icon, item_tooltip, talent_tooltip, trait_tooltip};
 use crate::ui::{
-    Disabled, Tabs, TipIcon, TipLine, Tooltip, UiButton, UiEvent, UiFonts, bottom_tabs, button,
-    scroll_body, theme, window, wrap_row,
+    Disabled, ItemSlotSide, PortraitSource, SeeThrough, Tabs, TipIcon, TipLine, TipTone, Tooltip,
+    UiButton, UiEvent, UiFonts, bottom_tabs, button, item_slot, scroll_body, theme, window,
+    wrap_row,
 };
 use model::{
-    Roster, SLOTS, TierRow, lifetime_rows, options, slot_label, stat_rows, tier_rows, upgrade_mark,
-    wearable,
+    BOTTOM, LEFT, RIGHT, Roster, TierRow, doll_side, empty_part, lifetime_rows, options,
+    slot_label, stat_rows, tier_rows, upgrade_mark, wearable,
 };
 
 /// What a button on the sheet does.
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
 pub enum SheetButton {
     Hero(HeroId),
+    /// A paper-doll slot: picks it, or unpicks it if it is the picked one.
+    Slot(Slot),
     Unequip(Slot),
     Equip(ItemInstanceId),
     Talent(String),
@@ -71,6 +77,34 @@ impl SheetPage {
     }
 }
 
+/// The paper-doll slot picked on the Character page (issue #26), which the bank window reads: cleared
+/// when the shown hero changes or the hub is left, kept through an unequip.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SheetSlot(pub Option<Slot>);
+
+/// The paper doll's space for the hero's model, between the slot columns: it cuts a hole in the
+/// windows' fill ([`SeeThrough`]) so the world shows there.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SheetModelHole;
+
+/// The paper doll's area, the slots and the model's space, measured for the slots' side.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+struct DollArea;
+
+/// A paper-doll item slot, sized with the room.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+struct DollSlot;
+
+/// The paper-doll slots' side last measured, so a rebuild starts at it.
+#[derive(Resource, Clone, Copy, Debug, PartialEq)]
+struct DollSide(f32);
+
+impl Default for DollSide {
+    fn default() -> Self {
+        Self(theme::ITEM_SLOT)
+    }
+}
+
 /// The Character / Talents tab row under the hero window.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SheetTabs;
@@ -81,23 +115,49 @@ struct SheetRoot;
 
 #[derive(Resource, Debug, Default)]
 struct SheetState {
-    built_from: Option<(u64, Option<HeroId>, SheetPage)>,
+    built_from: Option<(u64, Option<HeroId>, SheetPage, Option<Slot>)>,
 }
 
 pub(crate) fn plugin(app: &mut App) {
     app.init_resource::<SheetState>()
         .init_resource::<SheetPage>()
+        .init_resource::<SheetSlot>()
+        .init_resource::<DollSide>()
         .add_systems(OnExit(AppState::Hub), forget_page)
         .add_systems(
             Update,
-            (read_sheet, build_sheet, follow_page)
+            (read_sheet, build_sheet, follow_page, size_doll)
                 .chain()
                 .run_if(in_state(AppState::Hub)),
         );
 }
 
-fn forget_page(mut page: ResMut<SheetPage>) {
+fn forget_page(mut page: ResMut<SheetPage>, mut slot: ResMut<SheetSlot>) {
     *page = SheetPage::default();
+    *slot = SheetSlot::default();
+}
+
+/// The paper doll's slots take the side the room allows (`[PRES-061]`): measured from the laid-out
+/// area, so they follow the window and the UI scale, in place.
+fn size_doll(
+    areas: Query<&ComputedNode, With<DollArea>>,
+    mut side: ResMut<DollSide>,
+    mut slots: Query<&mut ItemSlotSide, With<DollSlot>>,
+) {
+    let Some(area) = areas.iter().next() else {
+        return;
+    };
+    let room = area.size() * area.inverse_scale_factor;
+    if room.x <= 0.0 || room.y <= 0.0 {
+        return;
+    }
+    let fits = doll_side(room.x, room.y);
+    if side.0 != fits {
+        side.0 = fits;
+    }
+    for mut slot in &mut slots {
+        slot.set_if_neq(ItemSlotSide(fits));
+    }
 }
 
 /// The tab row shows the page, once it is built (it is spawned on its first tab).
@@ -115,6 +175,7 @@ fn read_sheet(
     rows: Query<(), With<SheetTabs>>,
     mut hero: ResMut<SheetHero>,
     mut page: ResMut<SheetPage>,
+    mut slot: ResMut<SheetSlot>,
     mut intents: MessageWriter<Intent>,
 ) {
     for event in events.read() {
@@ -133,14 +194,21 @@ fn read_sheet(
             continue;
         };
         if let SheetButton::Hero(id) = pressed {
-            hero.0 = Some(*id);
+            if hero.0 != Some(*id) {
+                hero.0 = Some(*id);
+                slot.0 = None;
+            }
+            continue;
+        }
+        if let SheetButton::Slot(at) = pressed {
+            slot.0 = if slot.0 == Some(*at) { None } else { Some(*at) };
             continue;
         }
         let Some(shown) = hero.0 else {
             continue;
         };
         match pressed {
-            SheetButton::Hero(_) => {}
+            SheetButton::Hero(_) | SheetButton::Slot(_) => {}
             SheetButton::Unequip(slot) => {
                 intents.write(Intent::Issue(Command::Unequip {
                     hero: shown,
@@ -173,7 +241,9 @@ fn build_sheet(
     mut session: ResMut<Session>,
     tab: Res<HubTab>,
     page: Res<SheetPage>,
+    side: Res<DollSide>,
     mut hero: ResMut<SheetHero>,
+    mut slot: ResMut<SheetSlot>,
     mut state: ResMut<SheetState>,
     mut focus: ResMut<InputFocus>,
     roots: Query<Entity, With<SheetRoot>>,
@@ -196,8 +266,9 @@ fn build_sheet(
     let roster = &session.view().roster;
     if hero.0.is_none_or(|id| !roster.iter().any(|h| h.id == id)) {
         hero.0 = roster.first().map(|h| h.id);
+        slot.0 = None;
     }
-    let key = (builds, hero.0, *page);
+    let key = (builds, hero.0, *page, slot.0);
     if state.built_from == Some(key) {
         return;
     }
@@ -215,6 +286,8 @@ fn build_sheet(
         &snapshot,
         hero.0,
         *page,
+        slot.0,
+        side.0,
     );
     focus.0 = kept.and_then(|k| built.iter().find(|(b, _)| *b == k).map(|(_, e)| *e));
 }
@@ -331,6 +404,10 @@ fn sheet_button(
 
 /// The tab: the Heroes window, the hero's window with its tabs under it, and "From the bank"
 /// (`[PRES-125]`).
+#[allow(
+    clippy::too_many_arguments,
+    reason = "what the tab is built from, and where"
+)]
 fn spawn_sheet(
     commands: &mut Commands,
     body: Entity,
@@ -339,6 +416,8 @@ fn spawn_sheet(
     snapshot: &Snapshot,
     shown: Option<HeroId>,
     page: SheetPage,
+    picked: Option<Slot>,
+    side: f32,
 ) -> Built {
     let mut built = Built::new();
     let root = commands
@@ -394,16 +473,40 @@ fn spawn_sheet(
     };
     match page {
         SheetPage::Character => {
-            character_page(commands, frame, fonts, db, hero, &names, &mut built);
+            let doll = Doll { picked, side };
+            character_page(commands, frame, fonts, db, hero, &names, doll, &mut built);
         }
         SheetPage::Talents => talents_page(commands, frame, fonts, db, hero, &mut built),
     }
+    bank_header(commands, bank, fonts, hero, &names, picked, &mut built);
     bank_list(commands, bank, fonts, snapshot, hero, &names, &mut built);
     built
 }
 
-/// The Character page, until the paper doll comes (I26.3): the slot list with Unequip beside who
-/// they are, their stats, traits and lifetime, each scrolling.
+/// The paper doll's picked slot and its slots' side.
+#[derive(Clone, Copy, Debug)]
+struct Doll {
+    picked: Option<Slot>,
+    side: f32,
+}
+
+/// A flex box laying its children out `direction`, `gap` apart.
+fn flex(direction: FlexDirection, gap: f32) -> Node {
+    Node {
+        flex_direction: direction,
+        row_gap: px(gap),
+        column_gap: px(gap),
+        align_items: AlignItems::Center,
+        ..default()
+    }
+}
+
+/// The Character page (D2 (a)): the paper doll, its slot columns round the model's space over the
+/// weapon row, and the stats column beside it.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "what the page is built from, and where"
+)]
 fn character_page(
     commands: &mut Commands,
     frame: Entity,
@@ -411,9 +514,10 @@ fn character_page(
     db: &ContentDb,
     hero: &HeroView,
     names: &Roster,
+    doll: Doll,
     built: &mut Built,
 ) {
-    let split = commands
+    let page = commands
         .spawn((
             ChildOf(frame),
             Node {
@@ -424,25 +528,77 @@ fn character_page(
             },
         ))
         .id();
-    let half = |commands: &mut Commands| {
-        let at = commands
-            .spawn((
-                ChildOf(split),
-                Node {
-                    width: percent(50),
-                    min_width: px(0),
-                    min_height: px(0),
-                    flex_direction: FlexDirection::Column,
-                    ..default()
-                },
-            ))
-            .id();
-        scrolling(commands, at)
-    };
-    let gear = half(commands);
-    let about = half(commands);
+    let gap = theme::PAPER_SLOT_GAP;
+    let area = commands
+        .spawn((
+            ChildOf(page),
+            DollArea,
+            Node {
+                flex_grow: 1.0,
+                flex_basis: px(0),
+                min_width: px(0),
+                min_height: px(0),
+                ..flex(FlexDirection::Column, gap)
+            },
+        ))
+        .id();
+    let top = commands
+        .spawn((
+            ChildOf(area),
+            Node {
+                width: percent(100),
+                flex_grow: 1.0,
+                min_height: px(0),
+                align_items: AlignItems::Start,
+                ..flex(FlexDirection::Row, gap)
+            },
+        ))
+        .id();
+    let left = commands
+        .spawn((ChildOf(top), flex(FlexDirection::Column, gap)))
+        .id();
+    commands.spawn((
+        ChildOf(top),
+        SheetModelHole,
+        SeeThrough,
+        Node {
+            flex_grow: 1.0,
+            align_self: AlignSelf::Stretch,
+            min_width: px(0),
+            ..default()
+        },
+        Pickable::IGNORE,
+    ));
+    let right = commands
+        .spawn((ChildOf(top), flex(FlexDirection::Column, gap)))
+        .id();
+    let bottom = commands
+        .spawn((ChildOf(area), flex(FlexDirection::Row, gap)))
+        .id();
+    for (column, slots) in [
+        (left, &LEFT[..]),
+        (right, &RIGHT[..]),
+        (bottom, &BOTTOM[..]),
+    ] {
+        for slot in slots {
+            doll_slot(commands, column, hero, names, *slot, doll, built);
+        }
+    }
 
-    // Who they are, their stats, traits and lifetime.
+    // Who they are, their stats, traits and lifetime, beside the doll.
+    let holder = commands
+        .spawn((
+            ChildOf(page),
+            Node {
+                width: percent(theme::SHEET_STATS_SHARE),
+                flex_shrink: 0.0,
+                min_height: px(0),
+                flex_direction: FlexDirection::Column,
+                ..default()
+            },
+        ))
+        .id();
+    let about = scrolling(commands, holder);
     commands.spawn((
         ChildOf(about),
         theme::text(
@@ -484,51 +640,105 @@ fn character_page(
         label(commands, at, fonts, &name);
         commands.spawn((ChildOf(at), body_text(fonts, value, theme::TEXT)));
     }
+}
 
-    // The slot list.
-    commands.spawn((ChildOf(gear), heading(fonts, "Equipment")));
-    for slot in SLOTS {
-        let worn = hero.equipment.iter().find(|e| e.slot == slot);
-        let at = row(commands, gear, worn.map(|e| item_tooltip(&e.item, names)));
-        label(commands, at, fonts, slot_label(slot));
-        match worn {
-            Some(worn) => {
-                tip_icon(commands, at, &worn.item);
-                let quality = worn
-                    .item
+/// One paper-doll slot: the worn item's icon and tooltip, or the slot's empty picture and name; a
+/// press picks it (`[PRES-062]`).
+fn doll_slot(
+    commands: &mut Commands,
+    parent: Entity,
+    hero: &HeroView,
+    names: &Roster,
+    slot: Slot,
+    doll: Doll,
+    built: &mut Built,
+) {
+    let worn = hero.equipment.iter().find(|e| e.slot == slot);
+    let icon = worn
+        .and_then(|e| item_icon(&e.item))
+        .map(PortraitSource::Icon);
+    let meaning = SheetButton::Slot(slot);
+    let tip = match worn {
+        Some(worn) => item_tooltip(&worn.item, names),
+        None => vec![
+            TipLine::new(slot_label(slot), TipTone::Title(theme::TEXT)),
+            TipLine::new("Empty", TipTone::Dim),
+        ],
+    };
+    let at = commands
+        .spawn((
+            ChildOf(parent),
+            item_slot(icon, Some(empty_part(slot)), doll.side, false),
+            DollSlot,
+            meaning.clone(),
+            Tooltip(tip),
+        ))
+        .id();
+    if let Some(worn) = worn {
+        tip_icon(commands, at, &worn.item);
+    }
+    if doll.picked == Some(slot) {
+        commands.entity(at).insert(UiButton::picked());
+    }
+    built.push((meaning, at));
+}
+
+/// The bank window's header while a slot is picked: the slot and what is worn there in its quality's
+/// colour, with Unequip (`[PRES-111]`); an empty slot says so.
+fn bank_header(
+    commands: &mut Commands,
+    frame: Entity,
+    fonts: &UiFonts,
+    hero: &HeroView,
+    names: &Roster,
+    picked: Option<Slot>,
+    built: &mut Built,
+) {
+    let Some(slot) = picked else {
+        return;
+    };
+    let worn = hero.equipment.iter().find(|e| e.slot == slot);
+    let at = row(commands, frame, worn.map(|e| item_tooltip(&e.item, names)));
+    let (words, colour) = match worn {
+        Some(worn) => (
+            format!(
+                "{}: {}",
+                slot_label(slot),
+                worn.item
+                    .name
+                    .clone()
+                    .unwrap_or_else(|| "Unknown item".to_owned())
+            ),
+            theme::quality_colour(
+                worn.item
                     .quality
-                    .unwrap_or(idle_content::progression::Quality::Common);
-                commands.spawn((
-                    ChildOf(at),
-                    Node {
-                        flex_grow: 1.0,
-                        ..default()
-                    },
-                    children![body_text(
-                        fonts,
-                        worn.item
-                            .name
-                            .clone()
-                            .unwrap_or_else(|| "Unknown item".to_owned()),
-                        theme::quality_colour(quality),
-                    )],
-                ));
-                let off = sheet_button(
-                    commands,
-                    at,
-                    fonts,
-                    "Unequip",
-                    SheetButton::Unequip(slot),
-                    false,
-                    Some(item_tooltip(&worn.item, names)),
-                    built,
-                );
-                tip_icon(commands, off, &worn.item);
-            }
-            None => {
-                commands.spawn((ChildOf(at), body_text(fonts, "Empty", theme::TEXT_DISABLED)));
-            }
-        }
+                    .unwrap_or(idle_content::progression::Quality::Common),
+            ),
+        ),
+        None => (format!("{}: Empty", slot_label(slot)), theme::TEXT_DISABLED),
+    };
+    commands.spawn((
+        ChildOf(at),
+        Node {
+            flex_grow: 1.0,
+            min_width: px(0),
+            ..default()
+        },
+        children![body_text(fonts, words, colour)],
+    ));
+    if let Some(worn) = worn {
+        tip_icon(commands, at, &worn.item);
+        let off = sheet_button(
+            commands,
+            at,
+            fonts,
+            "Unequip",
+            SheetButton::Unequip(slot),
+            false,
+            Some(item_tooltip(&worn.item, names)),
+            built,
+        );
+        tip_icon(commands, off, &worn.item);
     }
 }
 
