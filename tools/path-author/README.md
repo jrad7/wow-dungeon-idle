@@ -133,13 +133,14 @@ game's format, through the same writer as this tool (`idle-render`'s `DungeonPat
 4. `Ctrl+S` saves to `target/recorded/<dungeon>.json` (`--out` elsewhere). Save often; a partial walk
    loads again with `--edit recorded`.
 5. `just path-author-recorded ragefire_chasm` bakes it into `content/base/dungeons/<d>/path.json` and
-   the report. Read the report: the segment table's `length_ticks at speed` column, `kept` arenas,
-   any segment with fights and no arena, and **recorded waypoints off the floor**.
-6. Set `"recorded": true` for that dungeon in `dungeons.json`, so `just path-author` and `just
-   path-author-check` keep your walk (they re-bake it rather than generate a new one), and copy the
-   report's `length_ticks at speed` into `dungeon.json` as for a generated walk (task 5.5.2 does the rest:
-   arenas, goldens, the balance reports). A dungeon whose game file has a muster point must be
-   `recorded: true`, or `just path-author` regenerates the walk without it.
+   the report, and locks it in: it sets `"recorded": true` for that dungeon in `dungeons.json` (added
+   last in the entry, no other line changed), so `just path-author` and `just path-author-check` keep
+   your walk (they re-bake it rather than generate a new one). A bake that fails changes nothing there.
+   Read the report: the segment table's `length_ticks at speed` column, `kept` arenas, any segment
+   with fights and no arena, and **recorded waypoints off the floor**.
+6. Copy the report's `length_ticks at speed` into `dungeon.json` as for a generated walk (task 5.5.2
+   does the rest: arenas, goldens, the balance reports). A dungeon whose game file has a muster point
+   must stay `recorded: true`, or `just path-author` regenerates the walk without it.
 
 `--from-recorded` keeps every waypoint and yaw as recorded and each arena the file has (baking a
 floor for one that has none). A boss segment's last waypoint is the boss's spot. It refuses a file

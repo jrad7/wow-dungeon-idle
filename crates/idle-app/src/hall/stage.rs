@@ -94,6 +94,7 @@ pub fn home_camera() -> CameraPose {
         pos: place(HOME, [CAMERA_BACK, 0.0, EYE]),
         look_at: place(HOME, [0.0, 0.0, EYE]),
         fov_deg: FOV_DEG,
+        pull_in: false,
     }
 }
 
@@ -115,6 +116,7 @@ pub fn view_camera(view: &HallView) -> CameraPose {
         pos: yards(view.camera.pos_milli),
         look_at: yards(view.camera.look_at_milli),
         fov_deg,
+        pull_in: false,
     }
 }
 
@@ -508,6 +510,7 @@ mod tests {
                 pos: pos.to_array(),
                 look_at: (pos + ahead * 5.0).to_array(),
                 fov_deg: FOV_DEG,
+                pull_in: false,
             }
         };
         // WC's hall view: far from the world's origin, with the route tool's wider field of view.
@@ -515,6 +518,7 @@ mod tests {
             pos: [-759.361, -2205.593, 23.872],
             look_at: [-750.0, -2209.0, 23.0],
             fov_deg: 60.0,
+            pull_in: false,
         };
         for camera in [home_camera(), turned, view] {
             for (centre, size) in [

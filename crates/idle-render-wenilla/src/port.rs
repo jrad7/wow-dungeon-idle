@@ -631,6 +631,7 @@ mod tests {
             pos: [1.0, 2.0, 3.0],
             look_at: [0.0; 3],
             fov_deg: 50.0,
+            pull_in: false,
         };
         let point = Waypoint {
             pos: [0.0; 3],

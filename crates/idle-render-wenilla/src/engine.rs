@@ -11,6 +11,7 @@ use std::path::PathBuf;
 use benilla_assets::coords::wow_to_bevy;
 use benilla_assets::{AssetSet, MapCatalogRes, WdtIndex, WmoModel, WorldAssets, wmo_url};
 use benilla_units::{UnitTables, UnitsSet};
+use benilla_world::collision::WorldCollision;
 use benilla_world::schedule::{WorldLive, WorldStage};
 use benilla_world::terrain_stream::WorldLoadProgress;
 use benilla_world::view::{
@@ -89,7 +90,7 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
         )
         .add_systems(
             Update,
-            (apply_requests, drive_load, drive_camera)
+            (apply_requests, drive_load, drive_camera, pull_in_camera)
                 .chain()
                 .in_set(WorldStage::Input),
         )
@@ -411,6 +412,44 @@ fn drive_camera(
     }
 }
 
+/// [PRES-123] A pose with `pull_in` keeps its eye on this side of the world: the client's camera
+/// probe swept from `look_at` out to where [`drive_camera`] put the eye (`cast_camera`, its sphere
+/// against the WMO camera faces, terrain, doodads and the waterline), and the eye stopped at the
+/// first hit. Each frame anew, so a blend or a room still streaming in is followed; a pose that
+/// clears is drawn where it was asked for.
+fn pull_in_camera(
+    wanted: Res<EngineCamera>,
+    collision: WorldCollision,
+    mut camera: Query<&mut Transform, With<WorldCamera>>,
+) {
+    let Some(pose) = wanted.0.as_ref().map(CameraBlend::pose) else {
+        return;
+    };
+    if !pose.pull_in {
+        return;
+    }
+    let Ok(mut transform) = camera.single_mut() else {
+        return;
+    };
+    let look_at = wow_to_bevy(pose.look_at);
+    let boom = transform.translation - look_at;
+    let hit = collision.cast_camera(look_at, boom, true);
+    transform.translation = pulled_eye(look_at, transform.translation, hit);
+}
+
+/// The eye `hit` yards out along the boom from `look_at`, or where it was with no hit. Never past
+/// the eye asked for, and it keeps the line, so the camera still looks at `look_at`.
+fn pulled_eye(look_at: Vec3, eye: Vec3, hit: Option<f32>) -> Vec3 {
+    let boom = eye - look_at;
+    let len = boom.length();
+    match hit {
+        Some(at) if len > f32::EPSILON && at.is_finite() => {
+            look_at + boom * (at / len).clamp(0.0, 1.0)
+        }
+        _ => eye,
+    }
+}
+
 fn file_state(state: LoadState) -> FileState {
     match state {
         LoadState::Loaded => FileState::Loaded,
@@ -578,6 +617,7 @@ mod tests {
             pos: [10.0, 20.0, 30.0],
             look_at: [0.0, 20.0, 30.0],
             fov_deg: 60.0,
+            pull_in: false,
         };
         let transform = camera_transform(&pose);
         assert_eq!(transform.translation, Vec3::new(-20.0, 30.0, -10.0));
@@ -602,6 +642,7 @@ mod tests {
             pos: [x, 0.0, 10.0],
             look_at: [x + 5.0, 0.0, 10.0],
             fov_deg,
+            pull_in: false,
         };
         let mut blend = CameraBlend::new(pose(0.0, 40.0));
         blend.set(pose(10.0, 60.0), 2.0);
@@ -621,6 +662,26 @@ mod tests {
         assert_eq!(world.get::<Transform>(camera), Some(&halfway));
         let zoom = world.resource::<FovZoom>().0;
         assert!((zoom - fov_zoom(50.0, OPENING_ASPECT)).abs() < 1e-6);
+    }
+
+    // [PRES-123] A hit on the boom brings the eye in along the same line; no hit, a zero boom or a
+    // bad distance leave it where it was asked for.
+    #[test]
+    fn a_blocked_eye_stops_at_the_hit_on_the_same_line() {
+        let (look_at, eye) = (Vec3::new(0.0, 1.0, 0.0), Vec3::new(0.0, 8.0, 16.0));
+        let pulled = pulled_eye(look_at, eye, Some(5.0));
+        assert!(((pulled - look_at).length() - 5.0).abs() < 1e-4);
+        assert!(
+            (pulled - look_at)
+                .normalize()
+                .dot((eye - look_at).normalize())
+                > 0.9999
+        );
+        assert_eq!(pulled_eye(look_at, eye, None), eye);
+        assert_eq!(pulled_eye(look_at, eye, Some(f32::NAN)), eye);
+        assert_eq!(pulled_eye(look_at, eye, Some(99.0)), eye);
+        assert_eq!(pulled_eye(look_at, eye, Some(-1.0)), look_at);
+        assert_eq!(pulled_eye(look_at, look_at, Some(1.0)), look_at);
     }
 
     // Until the port asks, the engine's own camera and optic stand.

@@ -24,11 +24,11 @@
 //! with no change is the same bytes.
 //!
 //! Arenas (`[PRES-043]`): `,` and `.` step through the file's arenas, putting the character on each
-//! one's origin facing its way; `V` locks the camera to the game's wide shot (`idle_render::arena`) over
-//! the selected arena, or with none selected over an arena where the character stands, with stand-ins
-//! on the fight's eleven places; `R` moves the selected arena to where the character stands and faces,
-//! or with none selected adds one there to the nearest segment with fights; `X` deletes the selected
-//! one. `Shift` with `,` or `.` steps through the bosses only: to a boss's arena, or with none to the
+//! one's origin facing its way; `V` locks the camera to the game's wide shot (`idle_render::arena`,
+//! pulled in at a wall as a fight's is, `[PRES-123]`) over the selected arena, or with none selected
+//! over an arena where the character stands, with stand-ins on the fight's eleven places; `R` moves
+//! the selected arena to where the character stands and faces, or with none selected adds one there
+//! to the nearest segment with fights; `X` deletes the selected one. `Shift` with `,` or `.` steps through the bosses only: to a boss's arena, or with none to the
 //! boss's spot, where `R` adds one to that boss's segment. `P` places the muster point, where the party
 //! stands to buff before the run (`[PRES-118]`, issue #17), at the character's position and facing, or
 //! moves it there: it is segment 0's arena (the entrance has no fights), kept whatever the entrance's
@@ -958,6 +958,7 @@ fn follow_camera(pos: [f32; 3], facing: f32, back: f32, pitch: f32) -> CameraPos
         ],
         look_at: [pos[0], pos[1], pos[2] + LOOK_UP],
         fov_deg: FOV_DEG,
+        pull_in: false,
     }
 }
 

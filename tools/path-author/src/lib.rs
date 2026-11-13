@@ -3,6 +3,7 @@
 
 pub mod author;
 pub mod hall_view;
+pub mod lock;
 pub mod math;
 pub mod nav;
 pub mod orders;

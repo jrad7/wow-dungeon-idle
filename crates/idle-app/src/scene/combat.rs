@@ -463,6 +463,7 @@ impl FightScene {
             pos: [x, y, z + SHOULDER_UP],
             look_at: [lx, ly, lz + SHOULDER_LOOK_UP],
             fov_deg: WIDE_FOV_DEG,
+            pull_in: true,
         };
         renderer.set_camera(pose, CUTIN_BLEND_IN);
         self.cutin_left = Some(CUTIN_CAST_SECS);
@@ -491,6 +492,7 @@ impl FightScene {
             pos: [lerp(0), lerp(1), lerp(2)],
             look_at: [target[0], target[1], target[2] + PUSH_LOOK_UP],
             fov_deg: WIDE_FOV_DEG,
+            pull_in: true,
         };
         renderer.set_camera(pose, CUTIN_BLEND_IN);
         self.cutin_left = Some(CUTIN_CRIT_SECS);

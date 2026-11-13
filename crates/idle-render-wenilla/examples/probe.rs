@@ -503,6 +503,7 @@ fn wait_for_interior(
             pos: [x, y, z + WIDE_UP],
             look_at: [ox, oy, oz + WIDE_LOOK_UP],
             fov_deg: WIDE_FOV_DEG,
+            pull_in: false,
         },
         0.0,
     );

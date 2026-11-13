@@ -157,12 +157,25 @@ pub fn across(i: usize, n: usize) -> f32 {
     ((n as f32 - 1.0) / 2.0 - i as f32) * ROW_SPACING
 }
 
-/// §3.6's wide shot over an arena at `origin` facing `yaw`: what the game shows a fight from.
+/// §3.6's wide shot over an arena at `origin` facing `yaw`: what the game shows a fight from. It
+/// pulls in where a wall or a ceiling stands between the arena and the eye (`[PRES-123]`).
 pub fn wide_shot(origin: [f32; 3], yaw: f32) -> CameraPose {
     let [x, y, z] = offset(origin, yaw, -WIDE_BACK, 0.0);
     CameraPose {
         pos: [x, y, z + WIDE_UP],
         look_at: [origin[0], origin[1], origin[2] + WIDE_LOOK_UP],
         fov_deg: WIDE_FOV_DEG,
+        pull_in: true,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // [PRES-123] The fight's wide shot steps in where a wall stands behind the party.
+    #[test]
+    fn the_wide_shot_pulls_in() {
+        assert!(wide_shot([0.0, 0.0, 0.0], 0.0).pull_in);
     }
 }

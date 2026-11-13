@@ -415,6 +415,7 @@ mod tests {
         pos: [4.0, 5.0, 6.0],
         look_at: [1.0, 2.0, 3.0],
         fov_deg: 55.0,
+        pull_in: false,
     };
     const OFFSET: CameraOffset = CameraOffset {
         back: 6.0,

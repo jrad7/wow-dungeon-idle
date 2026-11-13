@@ -8,7 +8,9 @@
 //!
 //! `--from-recorded FILE` (with `--dungeon`) re-bakes a recorded walk in `path.json`'s format instead of
 //! walking the grid ([`path_author::from_recorded`], ADR-0048 D9): its waypoints kept, arenas kept or
-//! placed, the report and `length_ticks` as for a generated walk. A dungeon `dungeons.json` marks
+//! placed, the report and `length_ticks` as for a generated walk. Once written (not under `--check`),
+//! the dungeon is locked in: `"recorded": true` set in the config ([`path_author::lock`]). A dungeon
+//! `dungeons.json` marks
 //! `recorded` is re-baked from its own `<out>/<dungeon>/path.json` on every run, so `--check` proves a
 //! recorded path as it proves a generated one.
 //!
@@ -96,6 +98,18 @@ fn put(path: &Path, text: &str, check: bool) -> Result<bool> {
         std::fs::create_dir_all(dir)?;
     }
     std::fs::write(path, text).with_context(|| format!("writing {}", path.display()))?;
+    Ok(true)
+}
+
+/// A bake from `--from-recorded` is always kept: `"recorded": true` set for the dungeon in the
+/// config ([`path_author::lock`]), when it is not already. True when the file changed.
+fn lock_recorded(config: &Path, dungeon: &str) -> Result<bool> {
+    let old =
+        std::fs::read_to_string(config).with_context(|| format!("reading {}", config.display()))?;
+    let Some(new) = path_author::lock::apply(&old, dungeon)? else {
+        return Ok(false);
+    };
+    put(config, &new, false)?;
     Ok(true)
 }
 
@@ -242,12 +256,17 @@ fn main() -> Result<()> {
                 stale.push(file.display().to_string());
             }
         }
+        let locked = if args.from_recorded.is_some() && !args.check {
+            lock_recorded(&args.config, &entry.dungeon)?
+        } else {
+            false
+        };
         println!(
             "{}: {}{}",
             entry.dungeon,
             if args.check { "checked" } else { "written" },
-            if args.from_recorded.is_some() && !entry.recorded {
-                "; set `\"recorded\": true` for it in dungeons.json so later runs keep these waypoints"
+            if locked {
+                "; locked in: `\"recorded\": true` set in dungeons.json, so later runs keep these waypoints"
             } else {
                 ""
             }
