@@ -7,6 +7,8 @@
 
 pub(crate) mod equip;
 pub(crate) mod gear;
+
+pub use gear::fits as slot_fits;
 #[cfg(test)]
 mod tests;
 

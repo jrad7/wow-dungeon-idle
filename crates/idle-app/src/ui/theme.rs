@@ -344,6 +344,10 @@ pub const PAPER_SLOT_MAX: f32 = 46.0;
 pub const PAPER_SLOT_GAP: f32 = 4.0;
 /// The model's space between the slot columns is at least this many slots wide.
 pub const PAPER_MODEL_SLOTS: f32 = 1.5;
+/// The Heroes tab's bank grid (issue #26): seven cells to a row as the client's bank, this far apart,
+/// each as wide as the window allows up to the item slot's own side, never under the paper doll's least.
+pub const BANK_COLUMNS: usize = 7;
+pub const BANK_GAP: f32 = 4.0;
 /// The stats column beside the paper doll, as a share of the hero window's width (percent).
 pub const SHEET_STATS_SHARE: f32 = 42.0;
 /// The Dungeons window's banner (`[PRES-121]`): the picked dungeon's loading screen, cropped to a wide

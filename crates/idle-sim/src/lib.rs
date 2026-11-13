@@ -45,6 +45,7 @@ use idle_content::ContentDb;
 pub use commands::{Command, CommandError, CommandKind, EquipRefusal};
 pub use events::{Event, EventBuffer, EventKind};
 pub use hash::Digest;
+pub use loot::slot_fits;
 pub use snapshot::Snapshot;
 pub use state::{Choice, ChoiceContext, GameState, Phase, Settings, Tick};
 

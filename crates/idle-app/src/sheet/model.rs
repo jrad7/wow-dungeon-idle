@@ -6,6 +6,7 @@
 //! content's display data for the hero's spec (ADR-0047); whether a pick is valid is `PickTalent`'s to say.
 
 use idle_content::ContentDb;
+use idle_content::classes::ClassDef;
 use idle_content::common::Resource;
 use idle_content::id::kind;
 use idle_content::progression::{Slot, TalentDef};
@@ -93,6 +94,20 @@ pub fn doll_side(width: f32, height: f32) -> f32 {
     tall.min(wide)
         .clamp(theme::PAPER_SLOT_MIN, theme::PAPER_SLOT_MAX)
         .floor()
+}
+
+/// The bank grid's cell side for a window `width` logical pixels wide: seven to a row, between the
+/// paper doll's least side and the item slot's own.
+pub fn bank_side(width: f32) -> f32 {
+    let columns = theme::BANK_COLUMNS as f32;
+    ((width - (columns - 1.0) * theme::BANK_GAP) / columns)
+        .clamp(theme::PAPER_SLOT_MIN, theme::ITEM_SLOT)
+        .floor()
+}
+
+/// How many empty cells fill the grid's last row of `items` to seven, so it reads as a bank.
+pub fn bank_fill(items: usize) -> usize {
+    (theme::BANK_COLUMNS - items % theme::BANK_COLUMNS) % theme::BANK_COLUMNS
 }
 
 pub fn slot_label(slot: Slot) -> &'static str {
@@ -215,13 +230,39 @@ pub fn tier_rows(db: &ContentDb, hero: &HeroView) -> Vec<TierRow> {
         .collect()
 }
 
+/// The hero's class, content's display data (the slot rule needs it, `idle_sim::slot_fits`).
+pub fn class_of<'a>(db: &'a ContentDb, hero: &HeroView) -> Option<&'a ClassDef> {
+    def::<kind::Class>(db, &hero.class)
+}
+
+/// The slots an item goes into for `class`, by the sim's rule (spec 08 §3.4), in `SLOTS` order.
+pub fn fitting_slots(item: &ItemView, class: &ClassDef) -> Vec<Slot> {
+    item.slot_kind.map_or_else(Vec::new, |kind| {
+        SLOTS
+            .into_iter()
+            .filter(|slot| idle_sim::slot_fits(kind, *slot, class))
+            .collect()
+    })
+}
+
 /// The bank items this hero can put on now, by the sim's word, the biggest upgrade first, then in bank
-/// order.
-pub fn wearable(inventory: &InventoryView, hero: HeroId) -> Vec<&ItemView> {
+/// order. With a `filter`, only those that go into that slot for that class (issue #26, D7: the picked
+/// paper-doll slot narrows the bank).
+pub fn wearable<'a>(
+    inventory: &'a InventoryView,
+    hero: HeroId,
+    filter: Option<(Slot, &ClassDef)>,
+) -> Vec<&'a ItemView> {
     let mut items: Vec<&ItemView> = inventory
         .items
         .iter()
         .filter(|i| !i.quarantined && i.contributions.iter().any(|c| c.hero == hero))
+        .filter(|i| {
+            filter.is_none_or(|(slot, class)| {
+                i.slot_kind
+                    .is_some_and(|kind| idle_sim::slot_fits(kind, slot, class))
+            })
+        })
         .collect();
     items.sort_by_key(|i| {
         std::cmp::Reverse(
@@ -289,6 +330,131 @@ mod tests {
         parts.sort();
         parts.dedup();
         assert_eq!(parts.len(), 14);
+    }
+
+    fn base() -> ContentDb {
+        idle_content::load_dir(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base"),
+        )
+        .expect("the base pack")
+    }
+
+    fn class<'a>(db: &'a ContentDb, id: &str) -> &'a ClassDef {
+        def::<kind::Class>(db, id).expect("the class")
+    }
+
+    /// A bank item of `kind` that hero 1 can wear, an upgrade of `delta` if any.
+    fn held(id: u64, kind: idle_content::progression::SlotKind, delta: Option<i64>) -> ItemView {
+        use idle_sim::snapshot::{ContributionView, UpgradeView};
+        ItemView {
+            id: idle_sim::state::ItemInstanceId(id),
+            item: format!("item:fixture_{id}"),
+            name: None,
+            icon: None,
+            quality: None,
+            slot_kind: Some(kind),
+            armor_type: None,
+            weapon_type: None,
+            raw: None,
+            required_level: 1,
+            item_level: 1,
+            count: 1,
+            sell_price_copper: 0,
+            bound_to: None,
+            quarantined: false,
+            upgrades: delta
+                .map(|delta| UpgradeView {
+                    hero: HeroId(1),
+                    delta,
+                })
+                .into_iter()
+                .collect(),
+            contributions: vec![ContributionView {
+                hero: HeroId(1),
+                adds: Default::default(),
+            }],
+            auras: Vec::new(),
+        }
+    }
+
+    fn ids(items: &[&ItemView]) -> Vec<u64> {
+        items.iter().map(|i| i.id.0).collect()
+    }
+
+    // [PRES-125] [PROG-021] issue #26 (D6, D7): a picked slot narrows the bank by the sim's slot rule;
+    // a ring goes into either finger.
+    #[test]
+    fn a_ring_fits_either_finger() {
+        use idle_content::progression::SlotKind;
+        let db = base();
+        let mage = class(&db, "class:mage");
+        let bank = InventoryView {
+            items: vec![
+                held(1, SlotKind::Head, None),
+                held(2, SlotKind::Finger, Some(5)),
+                held(3, SlotKind::Finger, Some(9)),
+            ],
+        };
+        let hero = HeroId(1);
+        assert_eq!(ids(&wearable(&bank, hero, None)), [3, 2, 1]);
+        assert_eq!(
+            ids(&wearable(&bank, hero, Some((Slot::Finger1, mage)))),
+            [3, 2]
+        );
+        assert_eq!(
+            ids(&wearable(&bank, hero, Some((Slot::Finger2, mage)))),
+            [3, 2]
+        );
+        assert_eq!(ids(&wearable(&bank, hero, Some((Slot::Head, mage)))), [1]);
+        assert!(wearable(&bank, hero, Some((Slot::Feet, mage))).is_empty());
+        assert!(wearable(&bank, HeroId(2), None).is_empty());
+        assert_eq!(
+            fitting_slots(&bank.items[1], mage),
+            [Slot::Finger1, Slot::Finger2]
+        );
+    }
+
+    // [PRES-125] [PROG-021] issue #26: a one-hander shows for the off hand only for a class that
+    // dual-wields.
+    #[test]
+    fn a_one_hander_fits_the_off_hand_of_a_dual_wielder() {
+        use idle_content::progression::SlotKind;
+        let db = base();
+        let warrior = class(&db, "class:warrior");
+        let mage = class(&db, "class:mage");
+        assert!(warrior.dual_wield && !mage.dual_wield);
+        let bank = InventoryView {
+            items: vec![held(1, SlotKind::OneHand, None)],
+        };
+        let hero = HeroId(1);
+        assert_eq!(
+            ids(&wearable(&bank, hero, Some((Slot::OffHand, warrior)))),
+            [1]
+        );
+        assert!(wearable(&bank, hero, Some((Slot::OffHand, mage))).is_empty());
+        assert_eq!(
+            ids(&wearable(&bank, hero, Some((Slot::MainHand, mage)))),
+            [1]
+        );
+        assert_eq!(
+            fitting_slots(&bank.items[0], warrior),
+            [Slot::MainHand, Slot::OffHand]
+        );
+        assert_eq!(fitting_slots(&bank.items[0], mage), [Slot::MainHand]);
+    }
+
+    // [PRES-125] [PRES-061] issue #26: the bank's seven cells fit the window, within their bounds; the
+    // last row is filled to seven.
+    #[test]
+    fn the_bank_grid_fits_and_fills() {
+        let side = bank_side(220.0);
+        assert!(7.0 * side + 6.0 * theme::BANK_GAP <= 220.0);
+        assert_eq!(bank_side(4000.0), theme::ITEM_SLOT);
+        assert_eq!(bank_side(10.0), theme::PAPER_SLOT_MIN);
+        assert_eq!(bank_fill(0), 0);
+        assert_eq!(bank_fill(3), 4);
+        assert_eq!(bank_fill(7), 0);
+        assert_eq!(bank_fill(8), 6);
     }
 
     // [PRES-125] [PRES-061] the slot side fits the room and stays in the theme's bounds.

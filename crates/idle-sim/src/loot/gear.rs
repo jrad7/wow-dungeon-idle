@@ -25,7 +25,9 @@ const RANDOM_GEAR_TAG: &str = "random_gear";
 
 /// Whether an item of `kind` goes into `slot` for `class` (spec 08 §3.4
 /// table): a one-hander also fits the off hand of a dual-wielding class.
-pub(crate) fn fits(kind: SlotKind, slot: Slot, class: &ClassDef) -> bool {
+/// Public as [`crate::slot_fits`], so a screen narrowing gear to a slot asks
+/// this rule rather than keeping a copy of it (issue #26).
+pub fn fits(kind: SlotKind, slot: Slot, class: &ClassDef) -> bool {
     use SlotKind as K;
     match kind {
         K::Head => slot == Slot::Head,

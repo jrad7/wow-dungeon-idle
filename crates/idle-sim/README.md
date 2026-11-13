@@ -513,6 +513,8 @@ run, guild, progression, loot, policy, offline, save).
   `tests/packs/loot` layer (weights within tolerance, counts, coin,
   multiplier cap, stream isolation), `src/progression/tests.rs` (formula
   grid, carry, cap).
+- `slot_fits(kind, slot, class)` (`lib.rs`, issue #26): `loot::gear::fits`, the spec 08 §3.4 slot
+  table, public so a screen narrowing gear to a slot asks the sim's rule (`[PROG-021]`).
 - `loot::gear` (task 1.6.1) — spec 08 §3.4, §3.6. `fits`/`can_equip`
   (slot, level, armor/weapon proficiency, class mask; no bank checks),
   `score` (converted stats, ADR-0041's ranged-slot rule included,

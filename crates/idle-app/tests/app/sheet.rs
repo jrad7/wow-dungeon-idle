@@ -1,6 +1,7 @@
 //! The hero sheet on the stub, pressed as a player would (spec 10 §3.7, spec 08 §3.3, §3.4): the hub's
 //! Heroes tab, `Unequip`, `Equip` and `PickTalent` from its buttons, and a tooltip on what has the focus;
-//! its Heroes window and its Character / Talents tabs, and the Character tab's paper doll (issue #26).
+//! its Heroes window and its Character / Talents tabs, the Character tab's paper doll and the bank grid
+//! (issue #26).
 //!
 //! Tags: PRES-050, PRES-061, PRES-062, PRES-063, PRES-111, PRES-125, PROG-021, PROG-040.
 
@@ -19,8 +20,8 @@ use idle_app::screens::{CommandFailures, Intent};
 use idle_app::sheet::model::{SLOTS, slot_label};
 use idle_app::sheet::{SheetButton, SheetModelHole, SheetPage, SheetSlot, SheetTabs};
 use idle_app::ui::{
-    Disabled, ItemSlot, ItemSlotPicture, Portrait, PortraitSource, TabButton, Tabs, Tooltip,
-    TooltipPanel, UiButton, theme,
+    Disabled, ItemSlot, ItemSlotPicture, Portrait, PortraitSource, TabButton, Tabs, TipCompare,
+    Tooltip, TooltipPanel, UiButton, UpgradeArrow, theme,
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
@@ -710,7 +711,8 @@ fn hub_sized(width: u32, height: u32, scale: f32) -> App {
     until(&mut app, "the main menu", |app| {
         state(app) == AppState::MainMenu
     });
-    let mut game = founded();
+    // Two items in the bank, so its grid is laid out too.
+    let (mut game, [emptied, _]) = two_in_the_bank();
     game.drain_events();
     app.insert_resource(Session::resume(game));
     app.insert_resource(UiScale(scale));
@@ -718,9 +720,9 @@ fn hub_sized(width: u32, height: u32, scale: f32) -> App {
         .write_message(Intent::Continue { away: false });
     until(&mut app, "the hub", |app| state(app) == AppState::Hub);
     open_heroes(&mut app);
-    // A slot picked, so the bank's header is laid out too.
-    let head = doll_slot(&mut app, Slot::Head);
-    click(&mut app, head);
+    // A slot picked, so the bank's header is laid out too, and one its grid still shows an item for.
+    let picked = doll_slot(&mut app, emptied);
+    click(&mut app, picked);
     for _ in 0..8 {
         app.update();
     }
@@ -736,8 +738,8 @@ fn rect_of(app: &mut App, entity: Entity) -> (Vec2, Vec2) {
     (at.translation - half, at.translation + half)
 }
 
-// [PRES-061] issue #26: the Character tab at 1280x720, at both ends of the UI scale: nothing leaves
-// the screen or its parent, every slot is a square inside the theme's bounds, and the model has room
+// [PRES-061] issue #26: the Character tab and the bank grid at 1280x720, at both ends of the UI scale:
+// nothing leaves the screen or its parent, every slot is a square inside the theme's bounds, and the model has room
 // between the columns.
 #[test]
 fn the_character_tab_fits_at_either_scale() {
@@ -748,6 +750,10 @@ fn the_character_tab_fits_at_either_scale() {
         for problem in crate::toolkit::overflows(&mut app, 1280, 720) {
             failures.push(format!("{at}: {problem}"));
         }
+        assert!(
+            !bank_cells(&mut app).is_empty(),
+            "{at}: the bank grid is laid out"
+        );
         let slots = doll_slots(&mut app);
         assert_eq!(slots.len(), SLOTS.len());
         let mut widest = 0.0_f32;
@@ -777,4 +783,166 @@ fn the_character_tab_fits_at_either_scale() {
         }
     }
     assert!(failures.is_empty(), "{failures:#?}");
+}
+
+/// [`founded`] with two of the hero's worn items back in the bank: the slots they came from.
+fn two_in_the_bank() -> (Game, [Slot; 2]) {
+    let mut game = founded();
+    let hero = game.snapshot().roster[0].clone();
+    let slots = [hero.equipment[0].slot, hero.equipment[1].slot];
+    for slot in slots {
+        game.apply(Command::Unequip {
+            hero: hero.id,
+            slot,
+        })
+        .expect("off");
+    }
+    (game, slots)
+}
+
+/// The bank grid's cells: the item each equips (`None` for a filler), and its upgrade arrow.
+fn bank_cells(app: &mut App) -> Vec<(Option<idle_sim::state::ItemInstanceId>, bool)> {
+    let world = app.world_mut();
+    let mut arrows = world.query::<&UpgradeArrow>();
+    let mut cells =
+        world.query_filtered::<(Entity, Option<&SheetButton>, &Children), With<ItemSlot>>();
+    let found: Vec<(Entity, Option<SheetButton>, Vec<Entity>)> = cells
+        .iter(world)
+        .map(|(e, b, c)| (e, b.cloned(), c.iter().collect()))
+        .collect();
+    found
+        .into_iter()
+        .filter_map(|(_, b, children)| {
+            let item = match b {
+                Some(SheetButton::Equip(id)) => Some(id),
+                None => None,
+                Some(_) => return None,
+            };
+            let arrow = children
+                .iter()
+                .find_map(|c| arrows.get(world, *c).ok())
+                .is_some_and(|a| a.0);
+            Some((Some(item).flatten(), arrow))
+        })
+        .collect()
+}
+
+// [PRES-125] [PROG-021] issue #26 (D6, D7): the bank is a grid filled to rows of seven with what the
+// hero can wear; a picked slot narrows it to what goes there by the sim's rule, and says so when
+// nothing does.
+#[test]
+fn the_bank_grid_narrows_to_the_picked_slot() {
+    let (game, [first, second]) = two_in_the_bank();
+    let mut app = hub(game);
+    open_heroes(&mut app);
+    let bank = snapshot(&app).inventory.items;
+    let item_of = |slot: Slot| {
+        let worn = founded().snapshot().roster[0]
+            .equipment
+            .iter()
+            .find(|e| e.slot == slot)
+            .expect("worn")
+            .item
+            .item
+            .clone();
+        bank.iter()
+            .find(|i| i.item == worn)
+            .expect("in the bank")
+            .id
+    };
+    let (a, b) = (item_of(first), item_of(second));
+
+    let cells = bank_cells(&mut app);
+    assert_eq!(
+        cells.len() % theme::BANK_COLUMNS,
+        0,
+        "whole rows: {cells:?}"
+    );
+    let items: Vec<_> = cells.iter().filter_map(|(i, _)| *i).collect();
+    assert!(items.contains(&a) && items.contains(&b), "{items:?}");
+
+    let at = doll_slot(&mut app, first);
+    click(&mut app, at);
+    let items: Vec<_> = bank_cells(&mut app)
+        .iter()
+        .filter_map(|(i, _)| *i)
+        .collect();
+    assert!(items.contains(&a), "{items:?}");
+    assert!(!items.contains(&b), "narrowed to {first:?}: {items:?}");
+
+    // A slot neither item goes into, by the sim's rule.
+    let db = idle_content::load_dir(content()).expect("the base pack");
+    let class = idle_app::sheet::model::class_of(&db, &hero(&app)).expect("the class");
+    let kinds: Vec<_> = bank.iter().filter_map(|i| i.slot_kind).collect();
+    let none = SLOTS
+        .into_iter()
+        .find(|s| !kinds.iter().any(|k| idle_sim::slot_fits(*k, *s, class)))
+        .expect("a slot nothing in the bank fits");
+    let at = doll_slot(&mut app, none);
+    click(&mut app, at);
+    assert!(bank_cells(&mut app).is_empty());
+    let words = format!("Nothing in the bank they can wear for {}", slot_label(none));
+    assert!(all_texts(&mut app).contains(&words));
+}
+
+// [PRES-125] [PRES-115] issue #26: a bank icon wears the upgrade arrow exactly when the sim marks the
+// item an upgrade for the shown hero, and its tooltip compares it with what they wear.
+#[test]
+fn an_upgrade_shows_the_green_arrow() {
+    let (game, _) = two_in_the_bank();
+    let mut app = hub(game);
+    open_heroes(&mut app);
+    let me = hero(&app).id;
+    let bank = snapshot(&app).inventory.items;
+    let cells = bank_cells(&mut app);
+    let mut arrows = 0;
+    for (item, arrow) in &cells {
+        let Some(item) = item else {
+            assert!(!arrow, "no arrow on a filler");
+            continue;
+        };
+        let view = bank.iter().find(|i| i.id == *item).expect("in the bank");
+        let upgrade = view.upgrades.iter().any(|u| u.hero == me);
+        assert_eq!(*arrow, upgrade, "{}", view.item);
+        arrows += usize::from(*arrow);
+    }
+    assert!(
+        arrows > 0,
+        "an empty slot's own item is an upgrade: {cells:?}"
+    );
+    let world = app.world_mut();
+    let compared = world
+        .query::<(&SheetButton, &TipCompare)>()
+        .iter(world)
+        .filter(|(b, c)| matches!(b, SheetButton::Equip(_)) && !c.0.is_empty())
+        .count();
+    assert!(compared > 0, "a bank icon compares with what is worn");
+}
+
+// [PRES-125] [PRES-111] issue #26, D5 (a): a press on a bank icon equips it through `Equip`, where the
+// sim puts it; nothing is refused and the slot stays picked.
+#[test]
+fn clicking_a_bank_icon_equips_it() {
+    let (game, [first, _]) = two_in_the_bank();
+    let mut app = hub(game);
+    open_heroes(&mut app);
+    let at = doll_slot(&mut app, first);
+    click(&mut app, at);
+    let item = bank_cells(&mut app)
+        .into_iter()
+        .find_map(|(i, _)| i)
+        .expect("an icon");
+    let cell = sheet_button(&mut app, &SheetButton::Equip(item));
+    click(&mut app, cell);
+    let now = snapshot(&app);
+    assert!(
+        now.roster[0]
+            .equipment
+            .iter()
+            .any(|e| e.slot == first && e.item.id == item),
+        "worn in {first:?}"
+    );
+    assert!(!now.inventory.items.iter().any(|i| i.id == item));
+    assert!(app.world().resource::<CommandFailures>().0.is_empty());
+    assert_eq!(picked_slot(&app), Some(first), "still picked");
 }

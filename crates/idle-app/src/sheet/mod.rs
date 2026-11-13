@@ -6,8 +6,10 @@
 //! ([`SheetModelHole`], the world showing through), sized from the room, and beside it the name, the
 //! `StatBlock` table, traits and lifetime stats. A press on a slot picks it ([`SheetSlot`]); the bank
 //! window's header then names it and what is worn there, with Unequip. Talents holds the tiers with a
-//! pick for each waiting one, then the spec's abilities. "From the bank" lists what the bank holds that
-//! the hero can wear, upgrades marked, with Equip. Everything has a tooltip (`[PRES-063]`).
+//! pick for each waiting one, then the spec's abilities. "From the bank" is the client's bank: a grid of
+//! item icons, seven to a row, of what the bank holds that the hero can wear, upgrades first with the
+//! upgrade arrow, narrowed to the picked slot by the sim's slot rule; a press on an icon equips it where
+//! the sim puts it. Everything has a tooltip (`[PRES-063]`), a bank icon's with what is worn beside it.
 //!
 //! Built from the snapshot alone (`[PRES-050]`), and rebuilt when it is or a pick moves, as the hall is.
 //! The commands are `Equip`, `Unequip` and `PickTalent`; a refusal is a toast (`[PRES-111]`).
@@ -15,7 +17,7 @@
 pub mod model;
 
 use bevy::input_focus::InputFocus;
-use bevy::input_focus::tab_navigation::TabGroup;
+use bevy::input_focus::tab_navigation::{TabGroup, TabIndex};
 use bevy::prelude::*;
 use idle_content::ContentDb;
 use idle_content::id::{TalentId, kind};
@@ -30,15 +32,18 @@ use crate::hub::{HubBody, HubTab, SheetHero};
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
-use crate::tooltips::{ability_tooltip, item_icon, item_tooltip, talent_tooltip, trait_tooltip};
+use crate::tooltips::{
+    ability_tooltip, item_icon, item_tooltip, talent_tooltip, trait_tooltip, worn_tooltip,
+};
 use crate::ui::{
-    Disabled, ItemSlotSide, PortraitSource, SeeThrough, Tabs, TipIcon, TipLine, TipTone, Tooltip,
-    UiButton, UiEvent, UiFonts, bottom_tabs, button, item_slot, scroll_body, theme, window,
-    wrap_row,
+    Disabled, ItemSlotSide, PortraitSource, SeeThrough, Tabs, TipCompare, TipIcon, TipLine,
+    TipTone, Tooltip, UiButton, UiEvent, UiFonts, bottom_tabs, button, item_slot, scroll_body,
+    theme, window, wrap_row,
 };
 use model::{
-    BOTTOM, LEFT, RIGHT, Roster, TierRow, doll_side, empty_part, lifetime_rows, options,
-    slot_label, stat_rows, tier_rows, upgrade_mark, wearable,
+    BOTTOM, LEFT, RIGHT, Roster, TierRow, bank_fill, bank_side, class_of, doll_side, empty_part,
+    fitting_slots, lifetime_rows, options, slot_label, stat_rows, tier_rows, upgrade_mark,
+    wearable,
 };
 
 /// What a button on the sheet does.
@@ -105,6 +110,24 @@ impl Default for DollSide {
     }
 }
 
+/// The bank window's scrolling body, measured for the grid's cell side.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+struct BankArea;
+
+/// A cell of the bank grid, sized with the window.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+struct BankCell;
+
+/// The bank grid's cell side last measured, so a rebuild starts at it.
+#[derive(Resource, Clone, Copy, Debug, PartialEq)]
+struct BankSide(f32);
+
+impl Default for BankSide {
+    fn default() -> Self {
+        Self(theme::ITEM_SLOT)
+    }
+}
+
 /// The Character / Talents tab row under the hero window.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SheetTabs;
@@ -123,10 +146,11 @@ pub(crate) fn plugin(app: &mut App) {
         .init_resource::<SheetPage>()
         .init_resource::<SheetSlot>()
         .init_resource::<DollSide>()
+        .init_resource::<BankSide>()
         .add_systems(OnExit(AppState::Hub), forget_page)
         .add_systems(
             Update,
-            (read_sheet, build_sheet, follow_page, size_doll)
+            (read_sheet, build_sheet, follow_page, size_doll, size_bank)
                 .chain()
                 .run_if(in_state(AppState::Hub)),
         );
@@ -157,6 +181,28 @@ fn size_doll(
     }
     for mut slot in &mut slots {
         slot.set_if_neq(ItemSlotSide(fits));
+    }
+}
+
+/// The bank grid's cells take the side its window allows, seven to a row (`[PRES-061]`), in place.
+fn size_bank(
+    areas: Query<&ComputedNode, With<BankArea>>,
+    mut side: ResMut<BankSide>,
+    mut cells: Query<&mut ItemSlotSide, With<BankCell>>,
+) {
+    let Some(area) = areas.iter().next() else {
+        return;
+    };
+    let width = area.size().x * area.inverse_scale_factor;
+    if width <= 0.0 {
+        return;
+    }
+    let fits = bank_side(width);
+    if side.0 != fits {
+        side.0 = fits;
+    }
+    for mut cell in &mut cells {
+        cell.set_if_neq(ItemSlotSide(fits));
     }
 }
 
@@ -242,6 +288,7 @@ fn build_sheet(
     tab: Res<HubTab>,
     page: Res<SheetPage>,
     side: Res<DollSide>,
+    bank_side: Res<BankSide>,
     mut hero: ResMut<SheetHero>,
     mut slot: ResMut<SheetSlot>,
     mut state: ResMut<SheetState>,
@@ -287,7 +334,10 @@ fn build_sheet(
         hero.0,
         *page,
         slot.0,
-        side.0,
+        Sides {
+            doll: side.0,
+            bank: bank_side.0,
+        },
     );
     focus.0 = kept.and_then(|k| built.iter().find(|(b, _)| *b == k).map(|(_, e)| *e));
 }
@@ -417,7 +467,7 @@ fn spawn_sheet(
     shown: Option<HeroId>,
     page: SheetPage,
     picked: Option<Slot>,
-    side: f32,
+    sides: Sides,
 ) -> Built {
     let mut built = Built::new();
     let root = commands
@@ -473,14 +523,37 @@ fn spawn_sheet(
     };
     match page {
         SheetPage::Character => {
-            let doll = Doll { picked, side };
+            let doll = Doll {
+                picked,
+                side: sides.doll,
+            };
             character_page(commands, frame, fonts, db, hero, &names, doll, &mut built);
         }
         SheetPage::Talents => talents_page(commands, frame, fonts, db, hero, &mut built),
     }
     bank_header(commands, bank, fonts, hero, &names, picked, &mut built);
-    bank_list(commands, bank, fonts, snapshot, hero, &names, &mut built);
+    let shelf = Shelf {
+        picked,
+        side: sides.bank,
+    };
+    bank_grid(
+        commands, bank, fonts, db, snapshot, hero, &names, shelf, &mut built,
+    );
     built
+}
+
+/// The paper doll's and the bank grid's cell sides, as last measured.
+#[derive(Clone, Copy, Debug)]
+struct Sides {
+    doll: f32,
+    bank: f32,
+}
+
+/// The bank grid's picked slot (which narrows it) and its cells' side.
+#[derive(Clone, Copy, Debug)]
+struct Shelf {
+    picked: Option<Slot>,
+    side: f32,
 }
 
 /// The paper doll's picked slot and its slots' side.
@@ -742,63 +815,123 @@ fn bank_header(
     }
 }
 
-/// What the bank holds that they can wear, upgrades first and marked, each with Equip.
-fn bank_list(
+/// "From the bank" as the client's bank (issue #26, `[PRES-125]`): a grid of item icons, seven to a
+/// row, of what the bank holds that they can wear, upgrades first and arrowed; narrowed to the picked
+/// slot by the sim's slot rule (D6, D7). Each icon has the item's tooltip and, beside it, what they wear
+/// in the slots it goes into (`[PRES-115]`); a press equips it where the sim puts it (D5). The last row
+/// is filled to seven with the bank's empty slot.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "what the grid is built from, and where"
+)]
+fn bank_grid(
     commands: &mut Commands,
     frame: Entity,
     fonts: &UiFonts,
+    db: &ContentDb,
     snapshot: &Snapshot,
     hero: &HeroView,
     names: &Roster,
+    shelf: Shelf,
     built: &mut Built,
 ) {
-    let bank = scrolling(commands, frame);
-    let items = wearable(&snapshot.inventory, hero.id);
+    let class = class_of(db, hero);
+    let filter = shelf.picked.zip(class);
+    let items = wearable(&snapshot.inventory, hero.id, filter);
     if items.is_empty() {
-        commands.spawn((
-            ChildOf(bank),
-            small(fonts, "Nothing in the bank they can wear", theme::TEXT_DIM),
-        ));
+        let words = match filter {
+            Some((slot, _)) => {
+                format!("Nothing in the bank they can wear for {}", slot_label(slot))
+            }
+            None => "Nothing in the bank they can wear".to_owned(),
+        };
+        commands.spawn((ChildOf(frame), small(fonts, words, theme::TEXT_DIM)));
+        return;
     }
-    for item in items {
-        let tip = item_tooltip(item, names);
-        let at = row(commands, bank, Some(tip.clone()));
-        tip_icon(commands, at, item);
-        let quality = item
-            .quality
-            .unwrap_or(idle_content::progression::Quality::Common);
-        let words = commands
+    let area = commands
+        .spawn((ChildOf(frame), BankArea, scroll_body()))
+        .id();
+    let grid = commands
+        .spawn((
+            ChildOf(area),
+            Node {
+                display: Display::Grid,
+                grid_template_columns: vec![RepeatedGridTrack::auto(theme::BANK_COLUMNS as u16)],
+                column_gap: px(theme::BANK_GAP),
+                row_gap: px(theme::BANK_GAP),
+                align_self: AlignSelf::Start,
+                ..default()
+            },
+        ))
+        .id();
+    for item in &items {
+        let upgrade = upgrade_mark(item, hero.id);
+        let meaning = SheetButton::Equip(item.id);
+        let at = commands
             .spawn((
-                ChildOf(at),
-                Node {
-                    flex_grow: 1.0,
-                    flex_direction: FlexDirection::Column,
-                    ..default()
-                },
+                ChildOf(grid),
+                item_slot(
+                    item_icon(item).map(PortraitSource::Icon),
+                    None,
+                    shelf.side,
+                    upgrade.is_some(),
+                ),
+                BankCell,
+                meaning.clone(),
+                Tooltip(item_tooltip(item, names)),
             ))
             .id();
-        commands.spawn((
-            ChildOf(words),
-            body_text(
-                fonts,
-                item.name.clone().unwrap_or_else(|| item.item.clone()),
-                theme::quality_colour(quality),
-            ),
-        ));
-        if let Some(mark) = upgrade_mark(item, hero.id) {
-            commands.spawn((ChildOf(words), small(fonts, mark, theme::UPSIDE)));
+        tip_icon(commands, at, item);
+        if let Some(class) = class {
+            let delta = item
+                .upgrades
+                .iter()
+                .find(|u| u.hero == hero.id)
+                .map(|u| u.delta);
+            let panels: Vec<_> = fitting_slots(item, class)
+                .into_iter()
+                .enumerate()
+                .map(|(i, slot)| {
+                    let worn = hero.equipment.iter().find(|e| e.slot == slot);
+                    worn_tooltip(
+                        &hero.name,
+                        slot,
+                        worn.map(|e| &e.item),
+                        delta,
+                        i == 0,
+                        names,
+                    )
+                })
+                .collect();
+            if !panels.is_empty() {
+                commands.entity(at).insert(TipCompare(panels));
+            }
         }
-        let on = sheet_button(
-            commands,
-            at,
-            fonts,
-            "Equip",
-            SheetButton::Equip(item.id),
-            false,
-            Some(tip),
-            built,
-        );
-        tip_icon(commands, on, item);
+        if item.count > 1 {
+            commands.spawn((
+                ChildOf(at),
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: px(theme::SPACE_XS),
+                    bottom: px(0),
+                    ..default()
+                },
+                ZIndex(3),
+                Pickable::IGNORE,
+                small(fonts, item.count.to_string(), theme::TEXT),
+            ));
+        }
+        built.push((meaning, at));
+    }
+    for _ in 0..bank_fill(items.len()) {
+        commands
+            .spawn((
+                ChildOf(grid),
+                item_slot(None, None, shelf.side, false),
+                BankCell,
+                Disabled,
+            ))
+            .remove::<TabIndex>();
     }
 }
 

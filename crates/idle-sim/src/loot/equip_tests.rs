@@ -834,3 +834,41 @@ fn replaced_slots_follow_the_slot_table() {
         vec![Slot::MainHand, Slot::OffHand]
     );
 }
+
+// [PROG-021] issue #26: the public `slot_fits` is the rule `Equip` checks: for every equipment item in
+// the pack, every slot and both a dual-wielding class and one that is not, it says yes exactly where
+// `check_equip` does not refuse with `WrongSlot`.
+#[test]
+fn slot_fits_is_the_equip_rule() {
+    let db = db();
+    let mut checked = 0;
+    for class in ["class:warrior", "class:mage"] {
+        let class = db.by_id(&ClassId::new(class).unwrap()).unwrap();
+        for (_, item) in db.table::<idle_content::id::kind::Item>().iter() {
+            if item.on_use_aura.is_some() {
+                continue;
+            }
+            for slot in SLOTS {
+                let refused = crate::loot::gear::check_equip(item, class, 255, slot)
+                    == Err(EquipRefusal::WrongSlot);
+                assert_eq!(
+                    crate::slot_fits(item.slot_kind, slot, class),
+                    !refused,
+                    "{} in {slot:?}",
+                    item.id
+                );
+                checked += 1;
+            }
+        }
+    }
+    assert!(checked > 0);
+    // A ring in either finger; a one-hander in the off hand only for a dual-wielder.
+    let warrior = db.by_id(&ClassId::new("class:warrior").unwrap()).unwrap();
+    let mage = db.by_id(&ClassId::new("class:mage").unwrap()).unwrap();
+    use idle_content::progression::SlotKind;
+    assert!(crate::slot_fits(SlotKind::Finger, Slot::Finger1, mage));
+    assert!(crate::slot_fits(SlotKind::Finger, Slot::Finger2, mage));
+    assert!(warrior.dual_wield && !mage.dual_wield);
+    assert!(crate::slot_fits(SlotKind::OneHand, Slot::OffHand, warrior));
+    assert!(!crate::slot_fits(SlotKind::OneHand, Slot::OffHand, mage));
+}
