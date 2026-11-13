@@ -125,6 +125,13 @@ impl Session {
         events
     }
 
+    /// Drops the events no one will play: the offline report's way to the hall ends a run the screen
+    /// never showed (`[PRES-124]`), so its `CombatEnded` and `RunFinished` must not play in the hub. A
+    /// `RunFinished` among them still asks for the save.
+    pub(crate) fn skip_events(&mut self) {
+        let _ = self.drain_events();
+    }
+
     pub fn pending_choice(&self) -> Option<&Choice> {
         self.game.pending_choice()
     }

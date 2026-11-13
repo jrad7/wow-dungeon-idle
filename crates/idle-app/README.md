@@ -635,10 +635,20 @@ is: the hub, or the run the budget ended inside, which loads its interior again.
 `dismiss_report` pressed early leaves once the report is in. The undrained events of the timeline it
 replaced are dropped, and the player starts again at the game's tick.
 
+When the budget ended inside a run, the report also offers **Go to the Guild Hall**, focused, above
+**Continue the run**, with a line naming the dungeon and what an abandon keeps (`[PRES-124]`, issue #25). It
+sends `AbandonRun` and `AcknowledgeSummary` through the session itself (`apply_commands` does not run in
+`OfflineReport`; a refusal is toasted and kept in `CommandFailures`), drops the run's end events so the hub
+does not replay them, and goes to the hub with no repeat countdown. A run-end choice still up (auto-pick off)
+goes to the run summary instead, its countdown halted (`repeat::HallBound`, `Halt::Hall`), and its Continue
+goes to the hall once the choice is answered. A script's `leave_to_hall` step pressed early waits for the
+report as `dismiss_report` does. Ended in the hub, the report keeps its single Continue.
+
 `tests/app/offline.rs`: a save last seen 8 h ago, mid-run, catches up over many frames and its report and tick
 equal `idle_sim::offline::simulate`'s for the same save and ticks, which is what `idle-headless offline`
 prints; a clock set back and a 30 s absence skip it; a 1 h cap truncates and says so; a page back from 2 h
-hidden catches up from the hub and from a run, and from the menu does not; an early dismiss waits. The
+hidden catches up from the hub and from a run, and from the menu does not; an early dismiss waits; Go to the
+Guild Hall abandons the run and stays in the hub, and shows only when the budget ended inside a run. The
 browser half, task 4.6.4's check: build `just web-stub-build`, open `?stub=1&script=save`, leave the page, set
 the stored autosave's `last_seen_unix` back 8 h, and open `?stub=1&script=offline` (Continue into the report,
 then Continue).

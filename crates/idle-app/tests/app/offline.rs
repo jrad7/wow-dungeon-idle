@@ -5,21 +5,24 @@
 //! truncates and says so; a page back from hidden goes through the same flow from the hub or a run, and
 //! not from the menu.
 //!
-//! Tags: SAVE-060, SAVE-061, SIM-060, SIM-061, SIM-062, PRES-001, PRES-004.
+//! Tags: SAVE-060, SAVE-061, SIM-060, SIM-061, SIM-062, PRES-001, PRES-004, PRES-124, RUN-015, RUN-019.
 
 use std::sync::Arc;
 use std::time::Duration;
 
+use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use idle_app::offline::{CatchUp, PageReturns, ReportBody};
+use idle_app::offline::{CatchUp, PageReturns, ReportBody, ReportToHall};
 use idle_app::saves::{MemorySaveStore, SaveSlot, SaveStore, Saves, now_unix};
+use idle_app::screens::CommandFailures;
 use idle_app::screens::Intent;
+use idle_app::ui::Disabled;
 use idle_app::{AppConfig, AppState, Session, Stage, StateTrace};
 use idle_content::ContentDb;
 use idle_sim::save::Style;
-use idle_sim::state::TICKS_PER_SEC;
-use idle_sim::{Command, Game};
+use idle_sim::state::{RunOutcome, TICKS_PER_SEC};
+use idle_sim::{Command, Game, Phase};
 
 const LIMIT: u32 = 50_000;
 const HOUR: i64 = 3600;
@@ -335,4 +338,102 @@ fn an_early_dismiss_waits_for_the_report() {
         "it left with the report in"
     );
     assert!(!app.world().resource::<Session>().catching_up());
+}
+
+/// Whether the report's Go to the Guild Hall is up, and if so whether it is enabled and focused.
+fn hall_button(app: &mut App) -> Option<(bool, bool)> {
+    let focused = app.world().resource::<InputFocus>().0;
+    let world = app.world_mut();
+    let mut halls = world.query_filtered::<(Entity, Has<Disabled>), With<ReportToHall>>();
+    let found = halls.iter(world).next();
+    found.map(|(entity, disabled)| (!disabled, focused == Some(entity)))
+}
+
+/// A save in Ragefire Chasm last seen 2 h ago, through the report, which ends inside a run.
+fn a_report_ending_in_a_run() -> App {
+    let content = content();
+    let save = idle_sim::save::encode(
+        &in_a_run(&content),
+        100,
+        now_unix() - 2 * HOUR,
+        Style::Compact,
+    );
+    let mut app = app_over(MemorySaveStore::with([(SaveSlot::Auto, save)]));
+    continue_away(&mut app);
+    until(&mut app, "the catch-up's end", |app| {
+        state(app) == AppState::OfflineReport && app.world().resource::<CatchUp>().report.is_some()
+    });
+    app.update();
+    let (entry, _) = app.world().resource::<Session>().entry();
+    assert_eq!(
+        entry,
+        AppState::Run,
+        "the premise: the budget ended inside a run"
+    );
+    app
+}
+
+// [PRES-124] [RUN-015] [RUN-019] Go to the Guild Hall abandons the run the catch-up ended inside, skips
+// its summary and lands in the hub, where repeat (on with auto-pick) starts nothing.
+#[test]
+fn going_to_the_hall_abandons_the_run_and_lands_in_the_hub() {
+    let mut app = a_report_ending_in_a_run();
+    let runs_before = app
+        .world_mut()
+        .resource_mut::<Session>()
+        .view()
+        .guild
+        .as_ref()
+        .map_or(0, |g| g.history.len());
+    app.world_mut().write_message(Intent::LeaveToHall);
+    until(&mut app, "the hub", |app| state(app) == AppState::Hub);
+    let session = app.world_mut().resource_mut::<Session>().into_inner();
+    assert!(
+        matches!(session.phase(), Phase::Hub | Phase::HubChoice),
+        "{:?}",
+        session.phase()
+    );
+    let history = &session.view().guild.as_ref().expect("a guild").history;
+    assert_eq!(history.len(), runs_before + 1, "one run more on record");
+    assert_eq!(
+        history.last().map(|run| run.record.outcome.clone()),
+        Some(RunOutcome::Abandoned)
+    );
+    assert!(
+        app.world().resource::<CommandFailures>().0.is_empty(),
+        "{:?}",
+        app.world().resource::<CommandFailures>().0
+    );
+    for _ in 0..120 {
+        app.update();
+        assert_eq!(state(&app), AppState::Hub, "no run starts on its own");
+        let phase = app.world().resource::<Session>().phase();
+        assert!(matches!(phase, Phase::Hub | Phase::HubChoice), "{phase:?}");
+    }
+}
+
+// [PRES-124] The report offers the hall only when the budget ended inside a run, focused (D2); in the
+// hub it keeps its single Continue.
+#[test]
+fn the_report_offers_the_hall_only_when_a_run_is_up() {
+    let mut app = a_report_ending_in_a_run();
+    assert_eq!(
+        hall_button(&mut app),
+        Some((true, true)),
+        "enabled and focused"
+    );
+
+    // A minute away from the hub is the plan's rest and no more: it ends where it began.
+    let content = content();
+    let save = idle_sim::save::encode(&founded(&content, 9), 100, now_unix(), Style::Compact);
+    let mut app = app_over(MemorySaveStore::with([(SaveSlot::Auto, save)]));
+    continue_away(&mut app);
+    until(&mut app, "the hub", |app| state(app) == AppState::Hub);
+    app.world_mut().write_message(Intent::Away { secs: 60 });
+    until(&mut app, "the catch-up's end", |app| {
+        state(app) == AppState::OfflineReport && app.world().resource::<CatchUp>().report.is_some()
+    });
+    app.update();
+    assert_eq!(app.world().resource::<Session>().entry().0, AppState::Hub);
+    assert_eq!(hall_button(&mut app), None, "no hall button in the hub");
 }

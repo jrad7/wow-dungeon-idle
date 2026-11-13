@@ -31,6 +31,8 @@ pub enum Halt {
     Sim(RepeatStop),
     /// A key pressed during the countdown.
     Key,
+    /// The offline report's Go to the Guild Hall, with a run-end choice still up (`[PRES-124]`).
+    Hall,
 }
 
 /// One summary's countdown. A new summary starts a new one.
@@ -89,6 +91,14 @@ impl Countdown {
         self.fired
     }
 
+    /// A countdown that will never start: the player chose the hall (`[PRES-124]`).
+    pub fn halted_for_hall() -> Self {
+        Self {
+            halted: Some(Halt::Hall),
+            ..Self::default()
+        }
+    }
+
     pub fn halted(&self) -> Option<Halt> {
         self.halted
     }
@@ -105,6 +115,9 @@ impl Countdown {
         match self.halted {
             Some(Halt::Key) => {
                 return "Repeat stopped by a key. Continue goes to the hall.".to_owned();
+            }
+            Some(Halt::Hall) => {
+                return "Repeat stopped: you chose the Guild Hall. Continue goes there.".to_owned();
             }
             Some(Halt::Sim(stop)) => return format!("Repeat stopped: {}.", stop_words(stop)),
             None => {}
@@ -180,9 +193,22 @@ pub(crate) fn spawn_repeat(commands: &mut Commands, parent: Entity, fonts: &UiFo
     ));
 }
 
-/// A new summary, a new countdown.
-pub(crate) fn reset(mut countdown: ResMut<Countdown>, mut queued: ResMut<RepeatQueued>) {
-    *countdown = Countdown::default();
+/// The offline report's Go to the Guild Hall left a run-end choice up, so the next summary is on the way
+/// to the hall and must not start a run (`[PRES-124]`). The summary's [`reset`] takes it.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct HallBound(pub bool);
+
+/// A new summary, a new countdown: halted for good if it is on the way to the hall.
+pub(crate) fn reset(
+    mut countdown: ResMut<Countdown>,
+    mut queued: ResMut<RepeatQueued>,
+    mut hall_bound: ResMut<HallBound>,
+) {
+    *countdown = if std::mem::take(&mut hall_bound.0) {
+        Countdown::halted_for_hall()
+    } else {
+        Countdown::default()
+    };
     queued.0 = false;
 }
 
@@ -386,6 +412,21 @@ mod tests {
             FRAME
         ));
         assert_eq!(c.halted(), Some(Halt::Sim(RepeatStop::TalentPick)));
+    }
+
+    // [PRES-124] [RUN-017] On the way to the hall it never fires, before the choice is answered or after.
+    #[test]
+    fn halted_for_the_hall_never_fires() {
+        let mut c = Countdown::halted_for_hall();
+        let v = view(true, None);
+        assert!(!c.step(
+            &view(true, Some(RepeatStop::TalentPick)),
+            true,
+            false,
+            FRAME
+        ));
+        assert_eq!(frames_to_fire(&mut c, &v, 200), None);
+        assert_eq!(c.halted(), Some(Halt::Hall));
     }
 
     // A stop that comes up mid-count halts it.

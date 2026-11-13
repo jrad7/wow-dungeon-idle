@@ -9,7 +9,8 @@
 //! ticks a slice of each frame (the sim's `simulate_chunk`), the progress bar moves, and when the
 //! budget is spent the report's cards come up, the autosave is asked for (spec 11 §3.7's "save Auto
 //! with `last_seen_unix` = now"), and Continue goes to wherever the game is: the hub, or the run the
-//! budget ended inside.
+//! budget ended inside. When it ended inside a run, Go to the Guild Hall (focused) abandons that run and
+//! goes to the hub instead (`[PRES-124]`), and Continue reads "Continue the run".
 //!
 //! Chunking changes nothing the sim does (`[SIM-060]`): the report equals `idle-headless offline`'s
 //! for the same save and ticks, which `tests/offline.rs` checks.
@@ -50,6 +51,8 @@ pub struct CatchUp {
     pub frames: u32,
     /// Continue was asked for before the end: leave as soon as it comes.
     leave_when_done: bool,
+    /// Go to the Guild Hall was asked for before the end (a script's step): go once it comes.
+    hall_when_done: bool,
 }
 
 /// How long the game was away, as ticks for the sim, for a save last seen at `last_seen_unix` and
@@ -222,6 +225,15 @@ pub struct ReportBody;
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ReportContinue;
 
+/// Go to the Guild Hall: abandon the run the budget ended inside and go to the hub (`[PRES-124]`). Gone
+/// once the report is in if the budget ended in the hub.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ReportToHall;
+
+/// The line above the buttons naming the run the budget ended inside and what leaving it keeps.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ReportRunNotice;
+
 fn spawn_report(mut commands: Commands, fonts: Res<UiFonts>) {
     let root = commands
         .spawn((
@@ -277,6 +289,17 @@ fn spawn_report(mut commands: Commands, fonts: Res<UiFonts>) {
     commands.spawn((ChildOf(dialog), list(), ReportBody));
     commands.spawn((
         ChildOf(dialog),
+        theme::text(&fonts, String::new(), theme::FONT_BODY, theme::TEXT_DIM),
+        ReportRunNotice,
+    ));
+    commands.spawn((
+        ChildOf(dialog),
+        button(&fonts, "Go to the Guild Hall"),
+        ReportToHall,
+        Disabled,
+    ));
+    commands.spawn((
+        ChildOf(dialog),
         button(&fonts, "Continue"),
         ReportContinue,
         Disabled,
@@ -286,6 +309,7 @@ fn spawn_report(mut commands: Commands, fonts: Res<UiFonts>) {
 /// Plays the catch-up a slice of this frame, and once it is done shows the report, asks for the
 /// autosave, and lets Continue go.
 #[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+#[allow(clippy::type_complexity, reason = "a system's queries")]
 pub(crate) fn run_catch_up(
     mut commands: Commands,
     fonts: Res<UiFonts>,
@@ -294,9 +318,16 @@ pub(crate) fn run_catch_up(
     mut catch_up: ResMut<CatchUp>,
     mut asked: ResMut<SaveAsked>,
     mut bars: Query<&mut crate::ui::Bar, With<ReportProgress>>,
-    mut status: Query<&mut Text, With<ReportStatus>>,
+    // The status line, the run notice, and any text (Continue's label).
+    mut texts: ParamSet<(
+        Query<&mut Text, With<ReportStatus>>,
+        Query<&mut Text, With<ReportRunNotice>>,
+        Query<&mut Text>,
+    )>,
     bodies: Query<Entity, With<ReportBody>>,
-    continues: Query<Entity, (With<ReportContinue>, With<Disabled>)>,
+    continues: Query<(Entity, &Children), (With<ReportContinue>, With<Disabled>)>,
+    halls: Query<Entity, With<ReportToHall>>,
+    notices: Query<Entity, With<ReportRunNotice>>,
     mut focus: ResMut<InputFocus>,
 ) {
     let Some(mut session) = session else {
@@ -319,7 +350,7 @@ pub(crate) fn run_catch_up(
             for mut bar in &mut bars {
                 bar.snap(fraction);
             }
-            for mut text in &mut status {
+            for mut text in &mut texts.p0() {
                 text.0 = format!("Catching up: {} of {}", clock(played), clock(budget));
             }
         }
@@ -343,36 +374,78 @@ pub(crate) fn run_catch_up(
     for mut bar in &mut bars {
         bar.snap(1.0);
     }
-    for mut text in &mut status {
+    for mut text in &mut texts.p0() {
         text.0 = format!("Away {}", clock(report.elapsed_ticks));
     }
     let lines = report_lines(&report, &content.0, session.view());
     for body in &bodies {
         crate::choice_ui::spawn_lines(&mut commands, body, &fonts, &lines);
     }
-    for button in &continues {
+    // [PRES-124] Ended inside a run: the hall (focused, D2) or the run. Ended in the hub: Continue alone.
+    let in_run = session.entry().0 == AppState::Run;
+    let dungeon = session
+        .view()
+        .run
+        .as_ref()
+        .map(|run| run.dungeon_name.clone());
+    for (button, children) in &continues {
         commands.entity(button).remove::<Disabled>();
         focus.0 = Some(button);
+        if in_run {
+            let mut labels = texts.p2();
+            for child in children.iter() {
+                if let Ok(mut text) = labels.get_mut(child) {
+                    "Continue the run".clone_into(&mut text.0);
+                }
+            }
+        }
+    }
+    if in_run {
+        for hall in &halls {
+            commands.entity(hall).remove::<Disabled>();
+            focus.0 = Some(hall);
+        }
+        let notice = match dungeon {
+            Some(name) => format!(
+                "Your guild is in {name}. Going to the Guild Hall abandons that run; its experience, loot and gold are kept."
+            ),
+            None => "Your guild is in a run. Going to the Guild Hall abandons it; its experience, loot and gold are kept.".to_owned(),
+        };
+        for mut text in &mut texts.p1() {
+            text.0.clone_from(&notice);
+        }
+    } else {
+        for entity in halls.iter().chain(&notices) {
+            commands.entity(entity).despawn();
+        }
     }
 }
 
-/// Continue's press, or a script's `dismiss_report`, which waits for the end if it comes early.
+/// Continue's press, or a script's `dismiss_report`, which waits for the end if it comes early; and Go
+/// to the Guild Hall's, which is disabled until the end (`[PRES-124]`).
 fn read_report_continue(
     mut events: MessageReader<UiEvent>,
     continues: Query<(), (With<ReportContinue>, Without<Disabled>)>,
+    halls: Query<(), (With<ReportToHall>, Without<Disabled>)>,
     mut catch_up: ResMut<CatchUp>,
     mut intents: MessageWriter<Intent>,
 ) {
     for event in events.read() {
-        if let UiEvent::Pressed(entity) = event
-            && continues.contains(*entity)
-        {
-            intents.write(Intent::DismissReport);
+        if let UiEvent::Pressed(entity) = event {
+            if continues.contains(*entity) {
+                intents.write(Intent::DismissReport);
+            } else if halls.contains(*entity) {
+                intents.write(Intent::LeaveToHall);
+            }
         }
     }
     if catch_up.leave_when_done && catch_up.report.is_some() {
         catch_up.leave_when_done = false;
         intents.write(Intent::DismissReport);
+    }
+    if catch_up.hall_when_done && catch_up.report.is_some() {
+        catch_up.hall_when_done = false;
+        intents.write(Intent::LeaveToHall);
     }
 }
 
@@ -380,6 +453,15 @@ fn read_report_continue(
 pub(crate) fn may_leave(catch_up: &mut CatchUp, session: Option<&Session>) -> bool {
     if session.is_some_and(Session::catching_up) {
         catch_up.leave_when_done = true;
+        return false;
+    }
+    true
+}
+
+/// Whether `LeaveToHall` may go now; if not, it is remembered for when the report is in.
+pub(crate) fn may_leave_to_hall(catch_up: &mut CatchUp, session: &Session) -> bool {
+    if session.catching_up() {
+        catch_up.hall_when_done = true;
         return false;
     }
     true

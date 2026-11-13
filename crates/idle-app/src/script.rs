@@ -97,6 +97,8 @@ pub enum Step {
     },
     /// Leave the offline report, once its catch-up is done.
     DismissReport,
+    /// The offline report's Go to the Guild Hall, once its catch-up is done (`[PRES-124]`).
+    LeaveToHall,
     /// What the skip button does.
     Skip,
     /// A sim command.
@@ -405,6 +407,7 @@ pub(crate) fn run_script(
             Step::QuitToMenu => Some(Intent::QuitToMenu),
             Step::Away { secs } => Some(Intent::Away { secs }),
             Step::DismissReport => Some(Intent::DismissReport),
+            Step::LeaveToHall => Some(Intent::LeaveToHall),
             Step::Skip => Some(Intent::Skip),
             Step::Command(command) => Some(Intent::Issue(command)),
             Step::ExpectRefused(command) => {

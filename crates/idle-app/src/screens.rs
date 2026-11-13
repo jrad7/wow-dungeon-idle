@@ -32,8 +32,10 @@ pub enum Intent {
     LeaveCreation,
     /// `Hub`: back to `MainMenu`.
     QuitToMenu,
-    /// `OfflineReport`: on to `Hub`.
+    /// `OfflineReport`: on to where the game is, the hub or the run the budget ended inside.
     DismissReport,
+    /// `OfflineReport`: abandon the run the catch-up ended inside and go to `Hub` (`[PRES-124]`).
+    LeaveToHall,
     /// The run: on to the fight's end (`[PRES-023]`).
     Skip,
     /// The run: stop or start the sim and the timeline (`[PRES-062]`).
@@ -213,25 +215,87 @@ pub(crate) fn hub(mut intents: MessageReader<Intent>, mut next: ResMut<NextState
 }
 
 /// On to where the game is: the hub, or the run the budget ended inside (spec 10 §3.2). Asked before
-/// the catch-up is done, it goes once it is.
+/// the catch-up is done, it goes once it is. `LeaveToHall` ends that run first and goes to the hub
+/// (`[PRES-124]`). Commands go through the session here: `apply_commands` does not run in this state.
+#[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(crate) fn offline_report(
     mut intents: MessageReader<Intent>,
-    session: Option<Res<Session>>,
+    mut session: Option<ResMut<Session>>,
     mut catch_up: ResMut<crate::offline::CatchUp>,
     mut moves: ResMut<Moves>,
     mut player: ResMut<Player>,
+    mut failures: ResMut<CommandFailures>,
+    mut toasts: MessageWriter<ShowToast>,
+    mut hall_bound: ResMut<crate::repeat::HallBound>,
     mut next: ResMut<NextState<AppState>>,
 ) {
     for intent in intents.read() {
-        if *intent == Intent::DismissReport
-            && crate::offline::may_leave(&mut catch_up, session.as_deref())
-        {
-            match &session {
-                Some(session) => enter(session, false, &mut moves, &mut player, &mut next),
-                None => next.set(AppState::MainMenu),
+        match intent {
+            Intent::DismissReport => {
+                if !crate::offline::may_leave(&mut catch_up, session.as_deref()) {
+                    continue;
+                }
+                match session.as_deref() {
+                    Some(session) => enter(session, false, &mut moves, &mut player, &mut next),
+                    None => next.set(AppState::MainMenu),
+                }
             }
+            Intent::LeaveToHall => {
+                let Some(session) = session.as_deref_mut() else {
+                    next.set(AppState::MainMenu);
+                    continue;
+                };
+                // The button is disabled until the report is in; a script's early step waits for it.
+                if !crate::offline::may_leave_to_hall(&mut catch_up, session) {
+                    continue;
+                }
+                let Some(to_summary) = leave_to_hall(session, &mut failures, &mut toasts) else {
+                    continue;
+                };
+                // A run-end choice is still up (auto-pick off): the summary answers it, and its
+                // countdown must not start the run the player just walked away from.
+                hall_bound.0 = to_summary;
+                enter(session, false, &mut moves, &mut player, &mut next);
+            }
+            _ => {}
         }
     }
+}
+
+/// Abandons the run the catch-up ended inside and leaves its summary (`[PRES-124]`, `[RUN-015]`,
+/// `[RUN-019]`). A refusal is shown (`[PRES-111]`) and gives `None`: the report stays up. `Some(true)`
+/// when a run-end choice keeps the summary up, so the player goes there rather than to the hub.
+fn leave_to_hall(
+    session: &mut Session,
+    failures: &mut CommandFailures,
+    toasts: &mut MessageWriter<ShowToast>,
+) -> Option<bool> {
+    let mut apply = |session: &mut Session, command: Command| {
+        let result = session.apply(command.clone());
+        if let Err(error) = &result {
+            failures.0.push(format!("{:?}: {error}", command.kind()));
+            toasts.write(ShowToast::warning(error.to_string()));
+        }
+        result.ok()
+    };
+    // A second press, or a budget that ended on a summary, has no run to abandon.
+    let running = matches!(
+        session.phase(),
+        Phase::Walking | Phase::InCombat | Phase::Rewarding | Phase::AwaitingChoice
+    );
+    if running {
+        apply(session, Command::AbandonRun)?;
+    }
+    if session.phase() == Phase::Finished {
+        apply(session, Command::AcknowledgeSummary)?;
+    }
+    if session.phase() == Phase::FinishedChoice {
+        // The summary plays the run's end as an online abandon does.
+        return Some(true);
+    }
+    // The run's end was never on screen: its events must not play in the hub.
+    session.skip_events();
+    Some(false)
 }
 
 /// `Run::Summary` ends when the sim has taken `AcknowledgeSummary` (spec 10 §3.2): the run is gone.

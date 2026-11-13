@@ -278,6 +278,7 @@ impl Plugin for GamePlugin {
             .init_resource::<summary::RunTally>()
             .init_resource::<repeat::Countdown>()
             .init_resource::<repeat::RepeatQueued>()
+            .init_resource::<repeat::HallBound>()
             .insert_resource(Clipboard::for_run(
                 self.config.headless || self.script.is_some(),
             ))
