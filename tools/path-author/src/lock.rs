@@ -105,12 +105,22 @@ mod tests {
         assert!(apply(FILE, "nope").is_err());
     }
 
+    // The real file's layout locks for every base dungeon. Some are locked in git already, so the
+    // test unlocks them first; an entry with the key keeps its line count, one without gains a line.
     #[test]
     fn every_base_dungeon_can_be_locked() {
-        let text = include_str!("../dungeons.json");
+        let text =
+            include_str!("../dungeons.json").replace("\"recorded\": true", "\"recorded\": false");
         for name in ["ragefire_chasm", "wailing_caverns", "deadmines"] {
-            let out = apply(text, name).unwrap().unwrap();
-            assert_eq!(out.lines().count(), text.lines().count() + 1, "{name}");
+            let had_key = serde_json::from_str::<serde_json::Value>(&text).unwrap()["dungeons"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|e| e["dungeon"] == name && e.get("recorded").is_some());
+            let out = apply(&text, name).unwrap().unwrap();
+            let grown = usize::from(!had_key);
+            assert_eq!(out.lines().count(), text.lines().count() + grown, "{name}");
+            assert_eq!(apply(&out, name).unwrap(), None, "{name} locked");
         }
     }
 }
