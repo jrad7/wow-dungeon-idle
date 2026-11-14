@@ -97,16 +97,24 @@ fn multi_level_gain_carries_and_queues_tiers() {
 #[test]
 fn cap_discards_xp_and_still_reports() {
     let t = tuning();
-    assert_eq!(t.level_cap, 25);
-    let mut m = member(24, u64::from(t.xp_to_next[23]) - 700);
+    let cap = t.level_cap;
+    let mut m = member(cap - 1, u64::from(t.xp_to_next[usize::from(cap) - 2]) - 700);
     let g = gain(&t, &mut m.hero, 5_000);
-    assert_eq!((m.hero.level, m.hero.xp), (25, 0));
-    assert_eq!(g.levels, vec![25]);
-    assert_eq!(m.hero.pending_talent_tiers, vec![25]);
+    assert_eq!((m.hero.level, m.hero.xp), (cap, 0));
+    assert_eq!(g.levels, vec![cap]);
+    // A tier at the cap is pending once the hero reaches it (none while a raised cap has no
+    // tier yet, issue #31).
+    let tiers: Vec<u8> = t
+        .talent_tiers
+        .iter()
+        .copied()
+        .filter(|&l| l == cap)
+        .collect();
+    assert_eq!(m.hero.pending_talent_tiers, tiers);
 
     let mut events = EventBuffer::default();
     award(&mut events, Tick(3), &t, 2, &mut m, 700);
-    assert_eq!((m.hero.level, m.hero.xp), (25, 0));
+    assert_eq!((m.hero.level, m.hero.xp), (cap, 0));
     let kinds: Vec<_> = events.drain().into_iter().map(|e| e.kind).collect();
     assert_eq!(
         kinds,
@@ -168,14 +176,15 @@ fn award_emits_one_event_per_level() {
 }
 
 // [PROG-002] Reaching the cap part-way through a gain reports only the XP
-// that counted: 24 at 700 short of 25 gains 1000, 700 of it reaches 25 and
-// the other 300 is discarded.
+// that counted: a hero 700 short of the cap gains 1000, 700 of it reaches the
+// cap and the other 300 is discarded.
 #[test]
 fn reaching_the_cap_reports_only_counted_xp() {
     let t = tuning();
-    let mut m = member(24, u64::from(t.xp_to_next[23]) - 700);
+    let cap = t.level_cap;
+    let mut m = member(cap - 1, u64::from(t.xp_to_next[usize::from(cap) - 2]) - 700);
     let g = gain(&t, &mut m.hero, 1_000);
-    assert_eq!((m.hero.level, m.hero.xp), (25, 0));
+    assert_eq!((m.hero.level, m.hero.xp), (cap, 0));
     assert_eq!(g.amount, 700);
 }
 

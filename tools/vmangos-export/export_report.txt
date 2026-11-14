@@ -13,7 +13,7 @@ Items exported:
   creatures/ragefire_chasm.json: 11
   creatures/wailing_caverns.json: 19
   items/deadmines.json: 78
-  items/ragefire_chasm.json: 354
+  items/ragefire_chasm.json: 385
   items/wailing_caverns.json: 173
   loot/deadmines.json: 31
   loot/ragefire_chasm.json: 21
@@ -32,12 +32,12 @@ Left out or not mapped:
   Creature pickpocket or skinning table skipped: 43
   Creature resistance or immunity dropped: 68
   Creature spells and scripts not imported: 77
-  Item carry limit dropped: 14
+  Item carry limit dropped: 16
   Item equip spell unmapped: 4
   Item set dropped: 10
   Item skipped: 416
-  Item spell not exported: 4
-  Item stat dropped: 45
+  Item spell not exported: 5
+  Item stat dropped: 50
   Loot chance raised to 1 bp: 3
   Loot group made explicit: 10
   Loot quest row skipped: 36
@@ -301,10 +301,11 @@ Creature spells and scripts not imported (77):
   creature:sneeds_shredder (642): spell_list_id 6420
   creature:taragaman (11520): spell_list_id 115200
   creature:verdan (5775): ai_name EventAI
-Item carry limit dropped (14):
+Item carry limit dropped (16):
   1156 Lavishly Jeweled Ring: 1
   12985 Ring of Defense: 1
   12996 Band of Purification: 1
+  2039 Plains Ring: 1
   20429 Legionnaire's Band: 1
   20439 Protector's Band: 1
   20442 Scout's Medallion: 1
@@ -313,6 +314,7 @@ Item carry limit dropped (14):
   2879 Antipodean Rod: 1
   4454 Talon of Vultros: 1
   5192 Thief's Blade: 1
+  6220 Meteor Shard: 1
   6321 Silverlaine's Family Seal: 1
   6332 Black Pearl Ring: 1
   6463 Deep Fathom Ring: 1
@@ -749,18 +751,20 @@ Item skipped (416):
   wailing_caverns: 9815 Fortified Leggings: random_property 585
   wailing_caverns: 9816 Fortified Shield: random_property 2016
   wailing_caverns: 9818 Fortified Chain: random_property 501
-Item spell not exported (4):
+Item spell not exported (5):
   12992 Searing Blade: spell 16413 on hit
   14145 Cursed Felblade: spell 18381 on hit
   2256 Skeletal Club: spell 13440 on hit
+  6220 Meteor Shard: spell 13442 on hit
   6472 Stinging Viper: spell 18197 on hit
-Item stat dropped (45):
+Item stat dropped (50):
   1200 Large Wooden Shield: block 1
   1202 Wall Shield: block 5
   12979 Firebane Cloak: fire_res 5
   12984 Skycaller: dmg_type1 6
   12997 Redbeard Crest: block 11
   13062 Thunderwood: dmg_type1 3
+  13079 Shield of Thorsen: block 14
   13245 Kresh's Back: block 9
   14729 War Paint Shield: block 7
   15893 Prospector's Buckler: block 7
@@ -785,6 +789,7 @@ Item stat dropped (45):
   3816 Reflective Heater: block 11
   3817 Reinforced Buckler: block 9
   4064 Emblazoned Buckler: block 11
+  4066 Insignia Buckler: block 14
   4820 Guardian Buckler: block 9
   5069 Fire Wand: dmg_type1 2
   5071 Shadow Wand: dmg_type1 5
@@ -793,6 +798,7 @@ Item stat dropped (45):
   5208 Smoldering Wand: dmg_type1 2
   5210 Burning Wand: dmg_type1 2
   5212 Blazing Wand: dmg_type1 2
+  5347 Pestilent Wand: dmg_type1 3
   5443 Gold-plated Buckler: block 9
   6320 Commander's Crest: block 13
   6380 Inscribed Buckler: block 6
@@ -800,6 +806,8 @@ Item stat dropped (45):
   6447 Worn Turtle Shell Shield: block 6
   6630 Seedcloud Buckler: block 11
   6631 Living Root: nature_res 5
+  8184 Firestarter: dmg_type1 2
+  9509 Petrolspill Leggings: fire_res -10
 Loot chance raised to 1 bp (3):
   creature 3636: item 14728
   creature 3637: item 14728

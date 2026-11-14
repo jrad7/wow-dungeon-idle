@@ -74,11 +74,25 @@
             "item:bracket_blue.l23.leather_head",
             "item:bracket_blue.l23.mail_head",
             "item:bracket_blue.l23.neck_str",
-            "item:bracket_blue.l23.neck_int"
+            "item:bracket_blue.l23.neck_int",
+            "item:humberts_helm",
+            "item:shining_silver_breastplate",
+            "item:green_iron_gauntlets",
+            "item:humberts_pants",
+            "item:petrolspill_leggings",
+            "item:harbinger_boots",
+            "item:plains_ring",
+            "item:slaghammer",
+            "item:meteor_shard",
+            "item:headsplitter",
+            "item:beazels_basher",
+            "item:hi_tech_supergun",
+            "item:firestarter",
+            "item:shield_of_thorsen"
           ]
         }
       },
-      "notes": "Spec 12 [TEST-043]: the gear sets balance presets name. `starter` is generation's own starter kit. `bracket_blue` is the starter kit plus placeholder Rare items (two rings of each stat, so both finger slots fill) (items/bracket_blue.json) at required level 17 (RFC's max 18 less level_jitter) and 23 (DM's max 24 less level_jitter; WC heroes at 24-25 wear the same tier), worn by the auto-equip rule for the geared_bracket_max and composition presets."
+      "notes": "Spec 12 [TEST-043]: the gear sets balance presets name. `starter` is generation's own starter kit. `bracket_blue` is the starter kit plus placeholder Rare items (two rings of each stat, so both finger slots fill) (items/bracket_blue.json) at required level 17 (RFC's max 18 less level_jitter) and 23 (DM's max 24 less level_jitter) and 25 (WC's max 25; added with the level-30 cap, issue #31, and also worn by Shadowfang Keep's heroes at 25-26), worn by the auto-equip rule for the geared_bracket_max and composition presets."
     }
   ]
 }

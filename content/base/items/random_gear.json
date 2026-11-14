@@ -263,7 +263,7 @@
         "random_gear"
       ],
       "source": {
-        "notes": "Stand-in (D3, task 2.3.6): No real staff has required level 25, and heroes stop at 25."
+        "notes": "Stand-in (D3, task 2.3.6): No real staff has required level 25."
       },
       "notes": "Looks like Magician Staff (item 2077, required level 24): an Uncommon staff one level off. Its speed too."
     },
@@ -313,7 +313,7 @@
         "random_gear"
       ],
       "source": {
-        "notes": "Stand-in (D3, task 2.3.6): No real bow, gun or crossbow has required level 25, and heroes stop at 25."
+        "notes": "Stand-in (D3, task 2.3.6): No real bow, gun or crossbow has required level 25."
       },
       "notes": "Looks like Long Battle Bow (item 15284, required level 24): an Uncommon bow one level off. Its speed too."
     },
@@ -337,9 +337,105 @@
         "random_gear"
       ],
       "source": {
-        "notes": "Stand-in (D3, task 2.3.6): No real wand has required level 25, and heroes stop at 25."
+        "notes": "Stand-in (D3, task 2.3.6): No real wand has required level 25."
       },
       "notes": "Looks like Firestarter (item 8184, required level 24): an Uncommon wand one level off. Its speed too."
+    },
+    {
+      "id": "item:random_gear.l30.g.cloth_chest",
+      "name": "Tailor's Formal Robe",
+      "icon": "INV_Chest_Cloth_17",
+      "display_id": 16607,
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 30,
+      "item_level": 35,
+      "raw": {
+        "armor": 46,
+        "intellect": 10,
+        "sta": 8
+      },
+      "sell_price_copper": 1000,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #31, I31.6): No real cloth chest without a class limit and below Rare has required level 30, where the level cap now stops."
+      },
+      "notes": "Looks like Elder's Robe (item 7369, required level 30): a random-property robe at the same level, which [PROG-030] does not export."
+    },
+    {
+      "id": "item:random_gear.l30.g.cloth_legs",
+      "name": "Tailor's Formal Trousers",
+      "icon": "INV_Pants_12",
+      "display_id": 16719,
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "cloth",
+      "required_level": 30,
+      "item_level": 35,
+      "raw": {
+        "armor": 41,
+        "intellect": 9,
+        "sta": 8
+      },
+      "sell_price_copper": 1000,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #31, I31.6): No real cloth legs without a class limit and below Rare has required level 30, where the level cap now stops."
+      },
+      "notes": "Looks like Thistlefur Pants (item 14203, required level 30): random-property cloth trousers at the same level, which [PROG-030] does not export."
+    },
+    {
+      "id": "item:random_gear.l30.g.leather_hands",
+      "name": "Tracker's Gloves",
+      "icon": "INV_Gauntlets_22",
+      "display_id": 18929,
+      "quality": "uncommon",
+      "slot_kind": "hands",
+      "armor_type": "leather",
+      "required_level": 30,
+      "item_level": 35,
+      "raw": {
+        "armor": 63,
+        "agi": 7,
+        "sta": 5
+      },
+      "sell_price_copper": 1000,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #31, I31.6): No real leather hands without a class limit and below Rare has required level 30, where the level cap now stops."
+      },
+      "notes": "Looks like Archer's Gloves (item 9861, required level 30): random-property leather gloves at the same level, which [PROG-030] does not export."
+    },
+    {
+      "id": "item:random_gear.l30.g.mail_legs",
+      "name": "Veteran's Scale Legguards",
+      "icon": "INV_Pants_04",
+      "display_id": 27020,
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "mail",
+      "required_level": 30,
+      "item_level": 35,
+      "raw": {
+        "armor": 187,
+        "agi": 8,
+        "sta": 9
+      },
+      "sell_price_copper": 1000,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #31, I31.6): No real mail legs without a class limit and below Rare has required level 30, where the level cap now stops."
+      },
+      "notes": "Looks like Thick Scale Legguards (item 15551, required level 30): random-property mail legs at the same level, which [PROG-030] does not export."
     }
   ]
 }

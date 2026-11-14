@@ -52,11 +52,14 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   white, and world-drop greens as the Rare/Epic upgrade tier. The real greens of
   ilvl 15-20 are also in RFC's chest reference table (spec 13 §4.4).
   `items/random_gear.json` holds only the stand-ins for floors vanilla leaves
-  empty, each with its reason in `source.notes`.
+  empty, each with its reason in `source.notes`. The `[30,34]` band came with
+  the level-30 cap (issue #31): only items of required level 30 are in it, as
+  no hero is above 30, and its whites at 31-32 wait for a higher cap.
 - **Balance gear** (task 2.3.6, D3): `tuning:gear_presets`'s `bracket_blue` set
   (spec 12 `[TEST-043]`) is the best real item per slot at required level 17 or
-  below and 23 or below, Rare where vanilla has one and Uncommon where it does
-  not. `items/bracket_blue.json` holds only the head and neck stand-ins, as
+  below, 23 or below and 25 or below (the last added for the level-30 cap,
+  issue #31), Rare where vanilla has one and Uncommon where it does not; an
+  item no spec wears over its other choices is left out. `items/bracket_blue.json` holds only the head and neck stand-ins, as
   vanilla has none in reach. Not `random_gear`, so no generated kit draws them.
 - `policy_defaults.json` covers all seven `ChoiceKind`s.
 - **Ragefire Chasm:** `dungeons/ragefire_chasm/` (13 segments, 4 bosses, 8
