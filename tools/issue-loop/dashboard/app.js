@@ -337,11 +337,9 @@ const Overview = {
       return el("section", { class: `card ${cls}` }, el("h3", { text: title }), body);
     };
     this.banner = el("div");
-    this.runLog = new LogPane("short");
-    this.runLog.max = 15;
-    this.runName = null;
-    this.runStream = null;
-    this.followLane = "code";
+    // One log per lane, each following its own run: two runs can go at once (code + plan),
+    // and their logs must not share a pane.
+    this.laneLogs = {};
     this.webTail = el("div", { class: "log short" });
     this.webTailAt = 0;
     main.append(
@@ -358,7 +356,7 @@ const Overview = {
     );
     this.refresh();
   },
-  unmount() { closeStream(this.runStream); },
+  unmount() { for (const lane of Object.keys(this.laneLogs)) this.dropLaneLog(lane); },
   async refresh() {
     const ov = await loadOverview();
     if (!ov) { this.banner.replaceChildren(errorBox("the dashboard server is not answering")); return; }
@@ -405,18 +403,15 @@ const Overview = {
     const runs = (p && p.runs) || (p && p.run ? { code: p.run } : {});
     const lanes = ["code", "plan"].filter((l) => runs[l]);
     if (!lanes.length) {
-      if (this.runName) { closeStream(this.runStream); this.runStream = null; this.runName = null; this.runLog.clear(); }
       this.cards.run.replaceChildren(!p && active
         ? el("div", { class: "empty" }, "Unknown without the poller's status file: ", link("#/sessions", "see Sessions"), " for a poller run.")
         : el("div", { class: "empty", text: active ? "No Claude run going: Quartermaster is idle." : "Quartermaster is not running." }));
     } else {
-      if (!runs[this.followLane]) this.followLane = lanes[0];
       const rows = lanes.map((lane) => {
         const run = runs[lane];
         const name = basename(run.log);
-        const following = lane === this.followLane;
-        const follow = el("button", { class: "btn", type: "button", text: following ? "Following" : "Follow", disabled: following });
-        follow.addEventListener("click", () => { this.followLane = lane; this.refresh(); });
+        const log = this.laneLog(lane);
+        if (name !== log.name) this.followRun(lane, name);
         return el("div", { class: "lane-run" },
           el("div", { class: "row" }, el("span", { class: "dot live" }),
             el("span", { class: "big" }, chip(`${lane} lane`), " ", link(`#/issues/${run.issue}`, `#${run.issue}`), ` ${run.kind || ""}`)),
@@ -427,18 +422,17 @@ const Overview = {
           ]),
           el("div", { class: "actions" },
             link(`#/runs/${encodeURIComponent(name)}`, "Open log"),
-            lanes.length > 1 ? follow : null,
             el("span", { class: "spacer" }),
             action("Stop this run", "/api/poller/stop-run", { cls: "danger", body: { lane },
               confirm: ["Stop this Claude run?", `Ends the ${lane} lane's run for #${run.issue} and its process tree. Quartermaster then posts its usual failed-run comment on the issue and moves on.`],
               ok: (r) => `Stopping run pid ${r.pid} (${r.processes} processes)` })),
+          log.pane.node,
         );
       });
-      this.cards.run.replaceChildren(...rows, this.runLog.node);
-      this.runLog.pin();
-      const name = basename(runs[this.followLane].log);
-      if (name !== this.runName) this.followRun(name);
+      this.cards.run.replaceChildren(...rows);
+      for (const lane of lanes) this.laneLogs[lane].pane.pin();
     }
+    for (const lane of Object.keys(this.laneLogs)) if (!runs[lane]) this.dropLaneLog(lane);
 
     // next poll
     const next = p && p.next_tick && p.phase === "sleeping" ? parseTime(p.next_tick) : null;
@@ -477,19 +471,35 @@ const Overview = {
     }
     this.cards.last.replaceChildren(pairs.length ? kv(pairs) : el("div", { class: "empty", text: "No runs yet." }));
   },
-  async followRun(name) {
-    closeStream(this.runStream);
-    this.runName = name;
-    this.runLog.clear();
+  laneLog(lane) {
+    if (!this.laneLogs[lane]) {
+      const pane = new LogPane("short");
+      pane.max = 15;
+      this.laneLogs[lane] = { pane, name: null, stream: null };
+    }
+    return this.laneLogs[lane];
+  },
+  dropLaneLog(lane) {
+    const log = this.laneLogs[lane];
+    if (!log) return;
+    closeStream(log.stream);
+    delete this.laneLogs[lane];
+  },
+  async followRun(lane, name) {
+    const log = this.laneLog(lane);
+    closeStream(log.stream);
+    log.stream = null;
+    log.name = name;
+    log.pane.clear();
     const url = `/api/runs/${encodeURIComponent(name)}`;
     let from = 0;
     try { from = Math.max(0, (await logSize(url)) - 65536); } catch { /* start at 0 */ }
-    if (this.runName !== name) return;
+    if (this.laneLogs[lane] !== log || log.name !== name) return;
     let first = from > 0;
-    this.runStream = openStream(`${url}/stream?from=${from}`, (d) => {
+    log.stream = openStream(`${url}/stream?from=${from}`, (d) => {
       let lines = d.lines || [];
       if (first) { lines = lines.slice(1); first = false; } // the cut-off first line
-      this.runLog.add(lines);
+      log.pane.add(lines);
     });
   },
   async refreshWeb() {

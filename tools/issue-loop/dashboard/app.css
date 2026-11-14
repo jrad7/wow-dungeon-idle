@@ -352,3 +352,4 @@ dialog.wide .dlg-body { padding: var(--s3) var(--s4); max-height: 75vh; overflow
 /* Quartermaster lanes: one block per run going (code lane, plan lane). */
 .lane-run + .lane-run { border-top: 1px solid var(--border); margin-top: var(--s3); padding-top: var(--s3); }
 .lane-run .actions { margin-top: var(--s2); }
+.lane-run .log { margin-top: var(--s2); }
