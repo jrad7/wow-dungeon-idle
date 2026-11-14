@@ -526,15 +526,16 @@ mod tests {
             .iter()
             .map(|d| d.dungeon.as_str())
             .collect();
-        assert_eq!(
-            order,
-            [
-                "dungeon:ragefire_chasm",
-                "dungeon:wailing_caverns",
-                "dungeon:deadmines"
-            ],
-            "by tier"
-        );
+        // Every dungeon in content, by tier (issue #31: the count is content's, not a hand list).
+        let mut by_tier: Vec<(u32, String)> = db()
+            .table::<kind::Dungeon>()
+            .iter()
+            .map(|(_, d)| (u32::from(d.tier), d.id.as_str().to_owned()))
+            .collect();
+        by_tier.sort();
+        let expected: Vec<&str> = by_tier.iter().map(|(_, id)| id.as_str()).collect();
+        assert_eq!(order, expected, "by tier");
+        assert_eq!(order[0], "dungeon:ragefire_chasm");
         let lines: Vec<Vec<String>> = snapshot
             .progress
             .dungeons

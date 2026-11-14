@@ -5,6 +5,8 @@
       "dungeon": "ragefire_chasm",
       "entrance": [0.80, -8.23, -15.53],
       "entrance_source": "vmangos areatrigger_teleport 2230, Ragefire Chasm - Entrance",
+      "entrance_trigger": 2230,
+      "aliases": ["rfc"],
       "ends": {},
       "bosses": {},
       "recorded": true
@@ -13,6 +15,8 @@
       "dungeon": "wailing_caverns",
       "entrance": [-158.44, 131.60, -74.26],
       "entrance_source": "vmangos areatrigger_teleport 228, Wailing Caverns - Entrance",
+      "entrance_trigger": 228,
+      "aliases": ["wc"],
       "ends": {},
       "bosses": { "dreamers_rock": [115.41, 240.02, -94.02] },
       "links": [[[-286.75, 1.80, -64.00], [-288.75, -5.20, -58.60]]],
@@ -23,6 +27,9 @@
       "dungeon": "deadmines",
       "entrance": [-14.57, -385.48, 62.46],
       "entrance_source": "vmangos areatrigger_teleport 78, Deadmines - Entrance",
+      "entrance_trigger": 78,
+      "aliases": ["dm"],
+      "probe_segment": 9,
       "ends": {},
       "bosses": {}
     }

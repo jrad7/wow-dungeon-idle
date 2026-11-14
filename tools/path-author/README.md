@@ -93,11 +93,19 @@ prints the plan's own order, its rank and the eight shortest. Results are quoted
 | `run_speed_yards_per_second` | ADR-0047 D6's one speed, 8 to start; the report's last `length_ticks` column |
 | `dungeon` | the folder under `dungeons/` |
 | `entrance`, `entrance_source` | where a party zones in, from vmangos `areatrigger_teleport` |
+| `entrance_trigger` | that `areatrigger_teleport` id: the client's `AreaTrigger.dbc` row the wenilla `record` and `probe` examples zone in by (a test checks it matches `entrance_source`) |
+| `aliases` | short names `--dungeon` also takes in those examples (`rfc`, `wc`, `dm`); optional |
+| `probe_segment` | the segment whose last arena `probe` stands at by default, if not the first boss's; optional |
 | `ends` | segment id → the point it ends at (any segment) |
 | `bosses` | boss segment id → a stand-in for a spawn the export has not got |
 | `links` | `[[from], [to]]` pairs walked both ways |
 | `notes` | where those came from |
 | `recorded` | `true` once the game's `path.json` is a recorded walk: a run re-bakes that file (`--from-recorded`) instead of walking the grid, so the owner's waypoints stay |
+
+Every dungeon folder in `content/base/dungeons/` needs an entry (a test checks). The wenilla `record`
+and `probe` examples build their dungeon table from these entries and each dungeon's `dungeon.json`
+(`interior`, `path`), read at start from `IDLE_CONTENT` or this checkout's `content/base`, so a new
+dungeon needs no change in their code.
 
 ## Recording a path (`--from-recorded`, task 5.5.1)
 
@@ -107,7 +115,7 @@ game's format, through the same writer as this tool (`idle-render`'s `DungeonPat
 `--from-recorded` bakes over it what a generated walk gets: arenas, their floors, the report and
 `length_ticks`. One format and one `--check` serve both routes.
 
-1. `just record-win --dungeon rfc` starts a new walk at the entrance (`wc`, `deadmines` likewise). To
+1. `just record-win --dungeon rfc` starts a new walk at the entrance (`wc`, `deadmines` or `dm`, any folder name, likewise). To
    start from the game's walk instead and change only some of it: `--edit game`; to carry on from your
    last save: `--edit recorded`.
 2. Walk with `WASD` (`Shift` runs, the right mouse button looks, the wheel zooms, `G` flies if the floor
@@ -162,7 +170,7 @@ The Guild Hall shows the picked dungeon's portal from outside, through the camer
 
 1. `just record-win --view --dungeon rfc` (`wc`, `deadmines`) loads the continent around the portal
    and stands the character at the outside end of the dungeon's `areatrigger_teleport` (its
-   `AreaTrigger.dbc` row: 2230, 228, 78, the ids `dungeons.json` names). `--view --map ID --at X,Y,Z`
+   `AreaTrigger.dbc` row: `dungeons.json`'s `entrance_trigger`, 2230, 228, 78). `--view --map ID --at X,Y,Z`
    stands it anywhere on any map instead ("load any zone"); with `--dungeon` too, the file is still
    that dungeon's.
 2. It starts flying: `WASD`, `Q`/`E`, `PageUp`/`PageDown`, `Shift`, the right mouse button and the

@@ -159,11 +159,15 @@ mod tests {
     #[test]
     fn every_base_dungeon_takes_a_view() {
         let view = read(KEPT).unwrap();
-        for d in ["ragefire_chasm", "wailing_caverns", "deadmines"] {
-            let path = format!(
-                "{}/../../content/base/dungeons/{d}/dungeon.json",
-                env!("CARGO_MANIFEST_DIR")
-            );
+        let dir = format!("{}/../../content/base/dungeons", env!("CARGO_MANIFEST_DIR"));
+        let mut folders: Vec<String> = std::fs::read_dir(&dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        folders.sort();
+        assert!(!folders.is_empty());
+        for d in &folders {
+            let path = format!("{dir}/{d}/dungeon.json");
             let text = std::fs::read_to_string(&path).unwrap();
             let out = apply(&text, &view).unwrap();
             let (old, new): (Vec<&str>, Vec<&str>) =

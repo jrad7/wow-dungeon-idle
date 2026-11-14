@@ -70,35 +70,40 @@ fn placed_wmos(chain: &mut Chain, dir: &str, wdt: &WdtFile) -> BTreeSet<String> 
     placed
 }
 
-// [V1-008] Spec 13 §4 to §6: each `dungeon.json`'s map id is the client's map for that dungeon, and
-// its `wmo` is the map's main building. A WMO-only map's WDT names it; a tiled map's ADTs place it
-// among others, so there the test can only say that it is one of them. Spec 13 §6 says why `_b`.
+// [V1-008] [DGN-001] Spec 13 §4 to §6: each `dungeon.json`'s map id is a map in the client's Map.dbc,
+// and its `wmo` is the map's main building. A WMO-only map's WDT names it; a tiled map's ADTs place it
+// among others, so there the test can only say that it is one of them. Spec 13 §6 says why `_b`. Every
+// dungeon folder in content is checked (issue #31), so a new dungeon is covered with no edit here.
 #[test]
 #[ignore = "owner: needs a 1.12.1 client's Data folder in IDLE_DATA"]
 fn every_dungeons_interior_is_in_the_client() {
-    const DUNGEONS: [(&str, &str); 3] = [
-        (
-            include_str!("../../../content/base/dungeons/ragefire_chasm/dungeon.json"),
-            "OrgrimmarInstance",
-        ),
-        (
-            include_str!("../../../content/base/dungeons/wailing_caverns/dungeon.json"),
-            "WailingCaverns",
-        ),
-        (
-            include_str!("../../../content/base/dungeons/deadmines/dungeon.json"),
-            "DeadminesInstance",
-        ),
-    ];
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/base/dungeons");
+    let mut folders: Vec<String> = std::fs::read_dir(dir)
+        .expect("content/base/dungeons")
+        .map(|e| {
+            e.expect("a folder")
+                .file_name()
+                .into_string()
+                .expect("utf-8")
+        })
+        .collect();
+    folders.sort();
+    assert!(!folders.is_empty());
     let mut chain = client();
     let maps = benilla_formats::load_map_catalog(&mut chain).expect("Map.dbc");
-    for (json, directory) in DUNGEONS {
-        let file: serde_json::Value = serde_json::from_str(json).expect("dungeon.json");
+    for folder in &folders {
+        let json =
+            std::fs::read_to_string(format!("{dir}/{folder}/dungeon.json")).expect("dungeon.json");
+        let file: serde_json::Value = serde_json::from_str(&json).expect("dungeon.json");
         let interior = &file["items"][0]["interior"];
         let map_id = u32::try_from(interior["map_id"].as_u64().expect("map_id")).expect("u32");
         let wmo = interior["wmo"].as_str().expect("wmo");
 
-        assert_eq!(maps.directory(map_id), Some(directory), "map {map_id}");
+        let directory = maps
+            .directory(map_id)
+            .unwrap_or_else(|| panic!("{folder}: Map.dbc has no map {map_id}"))
+            .to_owned();
+        let directory = directory.as_str();
         assert_eq!(wmo, normal(wmo), "content writes the MPQ's spelling");
         chain
             .read_file(wmo)

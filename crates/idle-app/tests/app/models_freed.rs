@@ -6,6 +6,8 @@
 //! One test per dungeon of the script, so the three play side by side: in a row, all in real time, they
 //! were `just check`'s longest test by minutes. A dungeon unlocks by clearing the one before it, so a
 //! test plays the script up to its dungeon, the runs before it fast-forwarded and its own on the clock.
+//! The tests are written out one per dungeon on purpose (issue #31), so a new dungeon in the `check`
+//! script adds its own `#[test]` below (`docs/ADDING-A-DUNGEON.md` lists it).
 //!
 //! Tags: PRES-024, PRES-110, PRES-122.
 

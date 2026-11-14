@@ -748,7 +748,12 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
 fn the_dungeons_window_picks_in_place() {
     let mut app = hall(after_a_clear());
     let rows = dungeon_rows(&mut app);
-    assert_eq!(rows.len(), 3, "every dungeon, open or not");
+    let in_content = idle_content::load_dir(content())
+        .expect("the base pack")
+        .table::<idle_content::id::kind::Dungeon>()
+        .iter()
+        .count();
+    assert_eq!(rows.len(), in_content, "every dungeon, open or not");
     assert!(disabled(
         &mut app,
         &HallButton::Dungeon("dungeon:deadmines".to_owned())

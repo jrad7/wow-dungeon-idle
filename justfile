@@ -314,7 +314,7 @@ probe *args:
 [positional-arguments]
 probe-win *args:
     PATH="$HOME/wow-dungeon-idle/xwin-bin:/usr/lib/llvm-14/bin:$PATH" cargo xwin build --target x86_64-pc-windows-msvc --profile wenilla -p idle-render-wenilla --example probe
-    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" WSLENV="IDLE_DATA/p:${WSLENV:-}" target/x86_64-pc-windows-msvc/wenilla/examples/probe.exe "$@"
+    IDLE_DATA="${IDLE_DATA:-{{client_data}}}" IDLE_CONTENT="$(realpath content/base)" WSLENV="IDLE_DATA/p:IDLE_CONTENT/p:${WSLENV:-}" target/x86_64-pc-windows-msvc/wenilla/examples/probe.exe "$@"
 
 # The walk-and-record tool (task 5.5.1, ADR-0048 D9): walk a character through one dungeon's interior
 # and save `path.json` in the game's format to target/recorded/<folder>.json, for `just path-author`'s

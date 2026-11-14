@@ -383,6 +383,29 @@ mod tests {
 
     const DEADMINES: &str = include_str!("../../../content/base/dungeons/deadmines/path.json");
 
+    /// Every dungeon in the base pack, read from disk (issue #31): its folder, its `path.json`, and
+    /// how many segments its `dungeon.json` has.
+    fn base_paths() -> Vec<(String, String, usize)> {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/base/dungeons");
+        let mut folders: Vec<String> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        folders.sort();
+        assert!(!folders.is_empty());
+        folders
+            .into_iter()
+            .map(|folder| {
+                let read =
+                    |name: &str| std::fs::read_to_string(format!("{dir}/{folder}/{name}")).unwrap();
+                let def: serde_json::Value = serde_json::from_str(&read("dungeon.json")).unwrap();
+                let segments = def["items"][0]["segments"].as_array().unwrap().len();
+                let path = read("path.json");
+                (folder, path, segments)
+            })
+            .collect()
+    }
+
     /// Spec 10 §4's example.
     const EXAMPLE: &str = r#"{
       "kind": "path",
@@ -450,24 +473,15 @@ mod tests {
         }
     }
 
-    // [PRES-030] [PRES-043] Task 4.7.2's generated walks: one span for each of `dungeon.json`'s
-    // segments (RFC 13, WC 21 since task 5.1.1's split), in order and touching, the last ending on the last waypoint, and
-    // every arena's floor baked.
+    // [PRES-030] [PRES-043] Every base dungeon's walk (task 4.7.2's generated ones and the recorded):
+    // one span for each of `dungeon.json`'s segments, in order and touching, the last ending on the last
+    // waypoint, and every arena's floor baked.
     #[test]
     fn the_generated_paths_read() {
-        for (json, id, segments) in [
-            (
-                include_str!("../../../content/base/dungeons/ragefire_chasm/path.json"),
-                "path:ragefire_chasm",
-                13u32,
-            ),
-            (
-                include_str!("../../../content/base/dungeons/wailing_caverns/path.json"),
-                "path:wailing_caverns",
-                21,
-            ),
-        ] {
-            let path = DungeonPath::parse(json).unwrap();
+        for (folder, json, segments) in base_paths() {
+            let id = format!("path:{folder}");
+            let segments = u32::try_from(segments).unwrap();
+            let path = DungeonPath::parse(&json).unwrap();
             assert_eq!(path.id, id);
             assert_eq!(path.segments.len(), segments as usize, "{id}");
             assert_eq!(path.segments[0].from, 0);
@@ -491,12 +505,8 @@ mod tests {
     // bytes, so a recorder or `path-author --from-recorded` changes only what was changed.
     #[test]
     fn every_game_path_writes_back_byte_for_byte() {
-        for json in [
-            DEADMINES,
-            include_str!("../../../content/base/dungeons/ragefire_chasm/path.json"),
-            include_str!("../../../content/base/dungeons/wailing_caverns/path.json"),
-        ] {
-            let path = DungeonPath::parse(json).unwrap();
+        for (_, json, _) in base_paths() {
+            let path = DungeonPath::parse(&json).unwrap();
             assert_eq!(path.to_json(), json, "{}", path.id);
         }
         // A camera and a hand-placed arena, which no game path has, read back as written.
