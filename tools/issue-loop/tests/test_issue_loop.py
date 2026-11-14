@@ -82,5 +82,48 @@ class DescribeEventTest(unittest.TestCase):
                          ["end     success after 12 turns, $1.23", "result  done"])
 
 
+class RunLogTest(unittest.TestCase):
+    def _append(self, log: Path, *events: dict) -> None:
+        with log.open("a") as fh:
+            for ev in events:
+                fh.write(json.dumps(ev) + "\n")
+
+    # issue-31: the I31.4 run was killed mid-`just check` after it resumed from a gate wait
+    def test_a_resumed_session_drops_its_old_result(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "run.jsonl"
+            log.touch()
+            run = issue_loop._RunLog(log)
+            self._append(log, {"type": "system", "subtype": "background_tasks_changed", "tasks": [{"id": "b1"}]},
+                         {"type": "result", "subtype": "success", "result": "Waiting for the notice."})
+            self.assertTrue(run.scan())
+            self.assertIsNotNone(run.result)
+            self.assertEqual(run.pending, 1)
+            # The task reports and the session starts a new turn.
+            self._append(log, {"type": "system", "subtype": "background_tasks_changed", "tasks": []},
+                         {"type": "system", "subtype": "init"},
+                         {"type": "assistant", "message": {"content": []}})
+            self.assertTrue(run.scan())
+            self.assertIsNone(run.result)  # not finished: no grace clock runs
+            self.assertEqual(run.pending, 0)
+            # A long foreground tool adds only progress lines: still not finished.
+            self._append(log, {"type": "tool_progress", "heartbeat": True})
+            self.assertFalse(run.scan())
+            self.assertIsNone(run.result)
+            self._append(log, {"type": "result", "subtype": "success", "result": "done"})
+            self.assertTrue(run.scan())
+            self.assertEqual(run.result["result"], "done")
+
+    # issue-31
+    def test_tool_output_quoting_an_assistant_event_is_not_a_resume(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "run.jsonl"
+            self._append(log, {"type": "result", "subtype": "success", "result": "x"},
+                         {"type": "user", "message": {"content": '{"type":"assistant"}'}})
+            run = issue_loop._RunLog(log)
+            run.scan()
+            self.assertIsNotNone(run.result)
+
+
 if __name__ == "__main__":
     unittest.main()

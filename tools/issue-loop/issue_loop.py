@@ -472,7 +472,9 @@ def _kill_tree(proc: subprocess.Popen) -> None:
 
 class _RunLog:
     """Follows a headless run's stream log: its latest `result` event and the background
-    tasks the session last reported as pending (`system`/`background_tasks_changed`)."""
+    tasks the session last reported as pending (`system`/`background_tasks_changed`).
+    An `assistant` event after a result means the session resumed (a background task
+    reported) and is working again, so that result no longer marks the run as finished."""
 
     def __init__(self, log: Path):
         self.log, self.pos = log, 0
@@ -490,13 +492,17 @@ class _RunLog:
                     return changed
                 self.pos = fh.tell()
                 compact = line.replace(" ", "")
-                if '"type":"result"' not in compact and '"background_tasks_changed"' not in compact:
+                resumed = self.result is not None and '"type":"assistant"' in compact
+                if not resumed and '"type":"result"' not in compact \
+                        and '"background_tasks_changed"' not in compact:
                     continue
                 try:
                     ev = json.loads(line)
                 except json.JSONDecodeError:
                     continue
-                if ev.get("type") == "result":
+                if ev.get("type") == "assistant":
+                    self.result, changed = None, True  # resumed: wait for its next result
+                elif ev.get("type") == "result":
                     self.result, changed = ev, True
                 elif ev.get("subtype") == "background_tasks_changed":
                     self.pending, changed = len(ev.get("tasks") or []), True
@@ -508,7 +514,9 @@ def wait_for_run(proc: subprocess.Popen, log: Path, what: str) -> int:
     left behind (such as a `pgrep -f` wait loop that matches itself), so end it and
     everything under it. A `result` written while background tasks are pending is a
     "waiting for the gate" turn: the session resumes when the task reports, so wait for it,
-    but no longer than WDI_BG_MAX seconds after that result."""
+    but no longer than WDI_BG_MAX seconds after that result. Once the session resumes, that
+    result is dropped, so a long foreground command in the resumed turn is not taken for a
+    stuck run (issue #31's I31.4 run was killed mid-`just check` that way)."""
     grace = env_int("WDI_EXIT_GRACE", 120)
     bg_max = env_int("WDI_BG_MAX", 5400)
     run = _RunLog(log)
