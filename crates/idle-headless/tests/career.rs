@@ -81,6 +81,17 @@ fn career_is_deterministic_regardless_of_jobs() {
     let at = &one["at_hours"]["1"];
     assert!(at["hero_level"]["p50"].as_f64().unwrap() >= 13.0, "{one:#}");
     assert!(at["roster"]["p50"].as_f64().unwrap() >= 1.0, "{one:#}");
+    // Issue #31 D8: one `levels` row per talent tier, in `level_cap`'s shape; an hour
+    // reaches level 10 in every seed, and 25 in none.
+    let levels = one["levels"].as_object().unwrap();
+    assert!(
+        levels.contains_key("10") && levels.contains_key("25"),
+        "{one:#}"
+    );
+    assert_eq!(one["levels"]["10"]["level"], 10);
+    assert_eq!(one["levels"]["10"]["reached_bp"], 10_000, "{one:#}");
+    assert!(one["levels"]["10"]["hours"]["p50"].as_f64().unwrap() <= 1.0);
+    assert_eq!(one["levels"]["25"]["reached_bp"], 0, "{one:#}");
     // A different seed base plays other careers.
     let o = cli(&["career", "--hours", "1", "--seeds", "3", "--seed-base", "2"]);
     assert!(o.status.success());
@@ -144,7 +155,8 @@ fn career_targets_read_the_career_report() {
       { "id": "target:career_dm", "dungeon": "dungeon:deadmines", "metric": "career_first_clear_hours.p50", "min": 3, "max": 5 },
       { "id": "target:career_any", "dungeon": "*", "metric": "career_reached_bp", "min": 5000 },
       { "id": "target:career_level", "metric": "career_at_hours.2.hero_level.p50", "min": 15, "max": 16 },
-      { "id": "target:career_cap", "metric": "career_level_cap.hours.p50", "min": 8, "max": 12 }
+      { "id": "target:career_cap", "metric": "career_level_cap.hours.p50", "min": 8, "max": 12 },
+      { "id": "target:career_l15", "metric": "career_levels.15.hours.p50", "max": 1 }
     ] }"#;
     let (text, ok) = check("targets-soft", targets, false);
     assert!(ok, "{text}");
@@ -156,13 +168,14 @@ fn career_targets_read_the_career_report() {
         "pass    target:career_any            dungeon:ragefire_chasm career_reached_bp = 10000 [5000, -]",
         "pass    target:career_level          career career_at_hours.2.hero_level.p50 = 15 [15, 16]",
         "missing target:career_cap            career career_level_cap.hours.p50: not in the career report (reached by 0 bp of seeds)",
+        "pass    target:career_l15            career career_levels.15.hours.p50 = 0.6 [-, 1]",
     ] {
         assert!(text.contains(line), "no `{line}` in\n{text}");
     }
     // Made with other content than the pack now: still read, and said.
     assert!(text.contains("content differs: fixture vs"), "{text}");
     assert!(
-        text.contains("balance-check: 3 pass, 2 warn, 2 missing, 0 skip"),
+        text.contains("balance-check: 4 pass, 2 warn, 2 missing, 0 skip"),
         "{text}"
     );
     let (text, ok) = check("targets-strict", targets, true);
@@ -233,10 +246,17 @@ fn targets_file_holds_the_career_band() {
     // guild-level gate reached 3–5 h and it would lengthen every RFC → WC → DM script.
     assert_eq!(dm["min"], Value::Null);
     assert_eq!(dm["max"], 1.5);
+    // Issue #31 D8: the owner's 8–12 h pace to 25 stays, and the cap (30) is 16–24 h.
+    let l25 = row("target:career_level_25");
+    assert_eq!(l25["metric"], "career_levels.25.hours.p50");
+    assert_eq!(
+        (l25["min"].clone(), l25["max"].clone()),
+        (8.into(), 12.into())
+    );
     let cap = row("target:career_level_cap");
     assert_eq!(cap["metric"], "career_level_cap.hours.p50");
     assert_eq!(
         (cap["min"].clone(), cap["max"].clone()),
-        (8.into(), 12.into())
+        (16.into(), 24.into())
     );
 }

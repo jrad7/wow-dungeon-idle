@@ -746,7 +746,7 @@ clear; it takes about 20 s.
 **`--script varied`** (`scripts/varied.json`) is `check` with an Alliance hero, a female gnome mage with
 no dial at 0, so its bodies, gear and randoms differ from `check`'s Horde party. With `check`, it is
 the browser run that proves the derived asset list (task 4.7.3, `tools/asset-manifest/README.md`).
-Seed 22 clears all four here (seed 1 wipes in Ragefire Chasm since task 5.2.5).
+Seed 3 clears all four here (issue #31 I31.11: seed 22 wipes in Shadowfang Keep since its tuning; seed 1 wipes in Ragefire Chasm since task 5.2.5).
 
 **Features:** `renderer-stub` is on by default and names what is always built, since the stub is also
 the fallback (`[ARCH-031]`, `[PRES-014]`). `renderer-wenilla` adds the engine, and `just check-wenilla`

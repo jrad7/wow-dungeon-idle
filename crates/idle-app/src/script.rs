@@ -41,7 +41,7 @@ pub const FATAL: &str = include_str!("../scripts/fatal.json");
 pub const CHECK: &str = include_str!("../scripts/check.json");
 /// `scripts/varied.json`: `check`'s four runs with an Alliance hero, a female gnome mage with no dial at
 /// 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the browser check that
-/// the derived asset list covers what a run draws (task 4.7.3). Seed 22 clears all four.
+/// the derived asset list covers what a run draws (task 4.7.3). Seed 3 clears all four (issue #31 I31.11).
 pub const VARIED: &str = include_str!("../scripts/varied.json");
 /// `scripts/perf.json`: Ragefire Chasm at 1x and again at 4x, in real time, for spec 10 §3.12's
 /// measurement (task 4.4.3). With `--check`, its phases read apart by speed.

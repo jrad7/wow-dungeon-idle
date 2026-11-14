@@ -434,6 +434,54 @@
         }
       ],
       "notes": "Spec 14 §4.3 (`[DGN-012]`): the worgs wake at 50 % health and Nandos enrages at 25 %. `Activate` wakes every inactive ally at once (spec 05 §3: no per-unit pick), so the three worgs cannot come at 75/50/25; this is the VanCleef pattern (spec 13 §8.1) the spec names."
+    },
+    {
+      "id": "aura:boss.silverlaine.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": -2500
+          }
+        }
+      ],
+      "notes": "Issue #31 I31.11 (spec 14 §4.5): Baron Silverlaine at 75 % of his exported attack power. At the dungeon's damage scale he was the third boss of the walk and took as many fresh wipes as Nandos, ending runs before Odo."
+    },
+    {
+      "id": "aura:boss.nandos.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": -6500
+          }
+        }
+      ],
+      "notes": "Issue #31 I31.11 (spec 14 §4.5): Wolf Master Nandos at 35 % of his exported attack power; his three worgs wake together at 50 % (the VanCleef pattern), so the fight's danger is the pack, not his own swings. At 100 % he took 70 % of fresh wipes, and geared parties with a feral tank and several warlocks wiped on him."
+    },
+    {
+      "id": "aura:boss.arugal.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": -1500
+          }
+        }
+      ],
+      "notes": "Issue #31 I31.11 (spec 14 §4.5): Archmage Arugal at 85 % of his exported spell power. Shadow Port's threat wipe sends him to the casters, and at 100 % geared parties (feral tank, two or three warlocks) wiped on him, which fails `target:wipe_spread` with v1's zero geared wipes."
     }
   ]
 }

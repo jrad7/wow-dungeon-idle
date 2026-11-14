@@ -29,7 +29,7 @@ Creature scale by dungeon, over tuning:stat_conversion:
   ragefire_chasm: health 22000 bp, damage 18500 bp, armor 10000 bp
   wailing_caverns: health 22000 bp, damage 22000 bp, armor 10000 bp
   deadmines: health 20000 bp, damage 17000 bp, armor 10000 bp
-  shadowfang_keep: health 20000 bp, damage 17000 bp, armor 10000 bp
+  shadowfang_keep: health 20000 bp, damage 27000 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 14
   Classification differs from vmangos rank: 34

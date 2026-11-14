@@ -387,7 +387,7 @@ fn target_row(targets: &Value, id: &str) -> (String, String, String, Value, Valu
     )
 }
 
-// [V1-009] [TEST-043] spec 13 §4.5/§5.5/§6.5's bands and spec 12 §3.6's table
+// [V1-009] [TEST-043] [DGN-013] spec 13 §4.5/§5.5/§6.5's bands (and spec 14 §4.5's) and spec 12 §3.6's table
 // (ADR-0048 D3, D5) are what `balance/targets.json` holds, and every preset a
 // row names exists in `balance/presets/`; the fresh composition presets are
 // the max-level three at `dungeon_min` with `starter` gear.
@@ -447,6 +447,28 @@ fn targets_file_holds_the_v1_bands() {
         (
             "target:dm_trash_fight",
             "dungeon:deadmines",
+            "fight_ticks.trash.p50",
+            150,
+            250,
+        ),
+        // [DGN-013] spec 14 §4.5, Shadowfang Keep (issue #31 I31.11).
+        (
+            "target:sfk_fresh_clear",
+            "dungeon:shadowfang_keep",
+            "clear_rate_bp",
+            3500,
+            5000,
+        ),
+        (
+            "target:sfk_run_duration",
+            "dungeon:shadowfang_keep",
+            "run_ticks.p50",
+            4200,
+            6000,
+        ),
+        (
+            "target:sfk_trash_fight",
+            "dungeon:shadowfang_keep",
             "fight_ticks.trash.p50",
             150,
             250,

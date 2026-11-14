@@ -25,7 +25,7 @@
       "slug": "shadowfang_keep",
       "map_id": 33,
       "health_scale_bp": 20000,
-      "damage_scale_bp": 17000,
+      "damage_scale_bp": 27000,
       "armor_scale_bp": 10000
     }
   ]

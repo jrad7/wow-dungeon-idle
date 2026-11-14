@@ -231,6 +231,9 @@
         {
           "creature": "creature:haunted_servitor"
         }
+      ],
+      "opening_auras": [
+        "aura:boss.silverlaine.tuning"
       ]
     },
     {
@@ -293,7 +296,8 @@
         }
       ],
       "opening_auras": [
-        "aura:boss.nandos.call_the_pack"
+        "aura:boss.nandos.call_the_pack",
+        "aura:boss.nandos.tuning"
       ],
       "notes": "Spec 14 §4.3: the three worgs wait inactive until Nandos calls them at 50 % health, and he enrages at 25 %. `Activate` wakes every inactive ally at once (spec 05 §3), so the worgs come together, as VanCleef's Blackguards do; `optional` so a Nandos killed from above 50 % ends the fight (ADR-0017)."
     },
@@ -304,6 +308,9 @@
         {
           "creature": "creature:archmage_arugal"
         }
+      ],
+      "opening_auras": [
+        "aura:boss.arugal.tuning"
       ]
     }
   ]
