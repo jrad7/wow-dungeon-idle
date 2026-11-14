@@ -311,12 +311,12 @@ fn bracket_blue_dresses_every_spec_at_each_dungeons_max() {
     ];
     let db = db();
     let mut worn_ids = BTreeSet::new();
-    for dungeon in [
-        "dungeon:ragefire_chasm",
-        "dungeon:wailing_caverns",
-        "dungeon:deadmines",
-    ] {
-        let dungeon = DungeonId::new(dungeon).unwrap();
+    let dungeons: Vec<DungeonId> = db
+        .table::<idle_content::id::kind::Dungeon>()
+        .ids()
+        .map(|d| DungeonId::new(d).unwrap())
+        .collect();
+    for dungeon in dungeons {
         let max = db.by_id(&dungeon).unwrap().level_range[1];
         for s in SPECS {
             let mut game = Game::new(db.clone(), 11);

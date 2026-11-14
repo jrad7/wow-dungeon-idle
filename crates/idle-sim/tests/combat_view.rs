@@ -25,11 +25,25 @@ use idle_sim::state::UnitId;
 use idle_sim::{Command, Event, EventKind, Game, Tick};
 use proptest::prelude::*;
 
-const DUNGEONS: [&str; 3] = [
-    "dungeon:ragefire_chasm",
-    "dungeon:wailing_caverns",
-    "dungeon:deadmines",
-];
+const RFC: &str = "dungeon:ragefire_chasm";
+
+/// Every dungeon in content, in ladder (`tier`) order.
+fn dungeons() -> Vec<&'static str> {
+    static IDS: OnceLock<Vec<&'static str>> = OnceLock::new();
+    IDS.get_or_init(|| {
+        let db = content();
+        let mut ds: Vec<_> = db
+            .table::<kind::Dungeon>()
+            .iter()
+            .map(|(_, d)| (d.tier, d.id.as_str().to_owned()))
+            .collect();
+        ds.sort();
+        ds.into_iter()
+            .map(|(_, id)| &*Box::leak(id.into_boxed_str()))
+            .collect()
+    })
+    .clone()
+}
 
 fn content() -> Arc<ContentDb> {
     static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
@@ -345,12 +359,12 @@ fn check_run(
 }
 
 // [PRES-040] [PRES-023] [SIM-050] every frame value the log gives equals the
-// view at every tick of a run of each of the 3 dungeons, and the runs between
+// view at every tick of a run of each dungeon in content, and the runs between
 // them use every kind of change the fold reads.
 #[test]
 fn the_view_equals_the_folded_events_in_every_dungeon() {
     let mut total = Tally::default();
-    for dungeon in DUNGEONS {
+    for dungeon in dungeons() {
         let t = check_run(1, dungeon, 20, None, 53);
         assert!(t.fights > 0, "{dungeon}: {t:?}");
         total.fights += t.fights;
@@ -373,7 +387,7 @@ proptest! {
     #[test]
     fn the_view_equals_the_folded_events_for_any_run(
         seed in any::<u64>(),
-        dungeon in prop::sample::select(&DUNGEONS[..]),
+        dungeon in prop::sample::select(dungeons()),
         level in 10u8..=25,
         modifier in prop::sample::select(&[
             None,
@@ -402,7 +416,7 @@ fn a_mid_fight_snapshot_changes_nothing() {
         specs: Vec::new(),
         gear: "starter".into(),
     };
-    let rfc = DungeonId::new(DUNGEONS[0]).unwrap();
+    let rfc = DungeonId::new(RFC).unwrap();
     start_run(&mut game, &rfc, &party, None).unwrap();
     // A pack fight, not the run's preparation (spec 06 §3.11).
     while game.snapshot().combat.is_none_or(|c| c.pack.is_none()) {
@@ -429,7 +443,7 @@ fn party_units_carry_their_xp() {
         specs: Vec::new(),
         gear: "starter".into(),
     };
-    let rfc = DungeonId::new(DUNGEONS[0]).unwrap();
+    let rfc = DungeonId::new(RFC).unwrap();
     start_run(&mut game, &rfc, &party, None).unwrap();
     let mut fights = 0;
     let mut in_fight = false;

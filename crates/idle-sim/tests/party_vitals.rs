@@ -105,10 +105,20 @@ fn check_run(seed: u64, dungeon: &str, level: u8, modifier: Option<&str>, tally:
 #[test]
 fn the_walks_vitals_are_what_the_next_fight_starts_with() {
     let mut tally = Tally::default();
+    // Every dungeon in content, at the middle of its level range.
+    let db = content();
+    let dungeons: Vec<(String, u8)> = db
+        .table::<idle_content::id::kind::Dungeon>()
+        .iter()
+        .map(|(_, d)| {
+            let [lo, hi] = d.level_range;
+            (d.id.as_str().to_owned(), lo + (hi - lo) / 2)
+        })
+        .collect();
     for seed in 1..=4 {
-        check_run(seed, "dungeon:ragefire_chasm", 15, None, &mut tally);
-        check_run(seed, "dungeon:wailing_caverns", 19, None, &mut tally);
-        check_run(seed, "dungeon:deadmines", 20, None, &mut tally);
+        for (dungeon, level) in &dungeons {
+            check_run(seed, dungeon, *level, None, &mut tally);
+        }
     }
     check_run(
         5,

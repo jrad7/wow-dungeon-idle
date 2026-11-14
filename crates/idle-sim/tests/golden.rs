@@ -63,24 +63,27 @@ const GOLDENS: &[(&str, &str)] = &[
 ];
 
 /// The expected outcome of each `[TEST-032]` golden, so a re-record that
-/// turns a clear into a wipe is caught. Issue #17's entrance events (I17.2)
+/// turns a clear into a wipe is caught, and the dungeon its last run is in. Issue #17's entrance events (I17.2)
 /// moved the outcomes again, so the pairs are now the first seeds that keep
 /// each promise: RFC's wipe `rfc_seed3`, WC's clear `wc_seed2` and wipe
 /// `wc_seed1`, DM's clear `dm_seed4` and wipe `dm_seed2` (lost offline runs,
 /// rejected commands: `every_golden_exercises_its_promise`).
-const OUTCOMES: &[(&str, &str)] = &[
-    ("rfc_seed1", "cleared"),
-    ("rfc_seed6", "cleared"),
-    ("rfc_seed3", "wiped"),
-    ("wc_seed2", "cleared"),
-    ("wc_seed1", "wiped"),
-    ("dm_seed4", "cleared"),
-    ("dm_seed2", "wiped"),
-    ("rfc_offline_seed6", "cleared"),
-    ("rfc_invite_seed1", "cleared"),
-    ("rfc_pause_seed1", "none"),
-    ("hub_seed1", "none"),
+const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
+    ("rfc_seed1", "cleared", Some(RFC)),
+    ("rfc_seed6", "cleared", Some(RFC)),
+    ("rfc_seed3", "wiped", Some(RFC)),
+    ("wc_seed2", "cleared", Some(WC)),
+    ("wc_seed1", "wiped", Some(WC)),
+    ("dm_seed4", "cleared", Some(DM)),
+    ("dm_seed2", "wiped", Some(DM)),
+    ("rfc_offline_seed6", "cleared", Some(RFC)),
+    ("rfc_invite_seed1", "cleared", Some(RFC)),
+    ("rfc_pause_seed1", "none", Some(RFC)),
+    ("hub_seed1", "none", None),
 ];
+const RFC: &str = "dungeon:ragefire_chasm";
+const WC: &str = "dungeon:wailing_caverns";
+const DM: &str = "dungeon:deadmines";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]
@@ -233,13 +236,25 @@ fn a_golden_that_exercises_nothing_is_caught() {
     );
 }
 
-// [TEST-032] the v1 golden set covers what spec 12 §3.4 lists: each
-// golden's recorded outcome is the one its row promises, and the WC/DM
-// goldens end in the dungeon they are named for.
+// [TEST-032] [DGN-005] the golden set covers what spec 12 §3.4 lists: each
+// golden's recorded outcome is the one its row promises, each ends in the
+// dungeon its row names, and every dungeon in content has a clear and a wipe.
 #[test]
 fn golden_set_covers_test_032() {
     assert_eq!(GOLDENS.len(), OUTCOMES.len());
-    for ((name, text), (oname, outcome)) in GOLDENS.iter().zip(OUTCOMES) {
+    let db = content();
+    for (_, d) in db.table::<idle_content::id::kind::Dungeon>().iter() {
+        for want in ["cleared", "wiped"] {
+            assert!(
+                OUTCOMES
+                    .iter()
+                    .any(|(_, o, g)| *o == want && *g == Some(d.id.as_str())),
+                "{}: no {want} golden",
+                d.id
+            );
+        }
+    }
+    for ((name, text), (oname, outcome, dungeon)) in GOLDENS.iter().zip(OUTCOMES) {
         assert_eq!(name, oname, "OUTCOMES follows GOLDENS");
         let script: Script = serde_json::from_str(text).unwrap();
         let expect = script.expect.as_ref().expect("a golden has expect");
@@ -248,13 +263,7 @@ fn golden_set_covers_test_032() {
             idle_sim::Command::StartRun { dungeon, .. } => Some(dungeon.as_str()),
             _ => None,
         });
-        let dungeon = match &name[..3] {
-            "wc_" => Some("dungeon:wailing_caverns"),
-            "dm_" => Some("dungeon:deadmines"),
-            "hub" => None,
-            _ => Some("dungeon:ragefire_chasm"),
-        };
-        assert_eq!(last_run, dungeon, "{name}");
+        assert_eq!(last_run, *dungeon, "{name}");
     }
     let script = |name: &str| -> Script {
         let text = GOLDENS.iter().find(|(n, _)| *n == name).unwrap().1;
