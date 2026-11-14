@@ -366,6 +366,27 @@ fn body_sockets(facts: &BodyFacts, pose: Option<&RigPose>, root: &GlobalTransfor
     }
 }
 
+/// [PRES-127] The sockets the port answers for a model this frame: a dressed body's from its root
+/// `Transform` as this frame's tween left it, anything else (loading, failed, a capsule) from the
+/// tween's pose.
+///
+/// A root has no parent (`Models::spawn` spawns it top-level), so its `Transform` is the global
+/// transform propagation will make of it. Read after the tween is applied, it is this frame's root,
+/// where the `GlobalTransform` is still last frame's: so a head read from here sits over the model
+/// as it is drawn this frame, not where it was a frame ago (issue #34 rev 3). The bones are the
+/// rig's last pose (the rig is evaluated in `PostUpdate`).
+fn sockets_now(
+    state: Option<&BodyState>,
+    rig: Option<&RigPose>,
+    root: &Transform,
+    pose: Pose,
+) -> Sockets {
+    match state {
+        Some(BodyState::Ready(facts)) => body_sockets(facts, rig, &GlobalTransform::from(*root)),
+        _ => Sockets::of_pose(pose, DEFAULT_HEIGHT),
+    }
+}
+
 /// Says what became of a body, once, and stands a capsule in if it failed.
 fn settle(
     commands: &mut Commands,
@@ -440,12 +461,7 @@ pub(crate) fn drive_models(
     time: Res<Time<Real>>,
     link: Res<crate::engine::Link>,
     mut models: ResMut<Models>,
-    mut roots: Query<(
-        &mut Transform,
-        &GlobalTransform,
-        Option<&UnitBody>,
-        Option<&RigPose>,
-    )>,
+    mut roots: Query<(&mut Transform, Option<&UnitBody>, Option<&RigPose>)>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
@@ -453,7 +469,7 @@ pub(crate) fn drive_models(
     for (handle, slot) in &mut models.0 {
         slot.tween.tick(time.delta_secs());
         let pose = slot.tween.current();
-        let Ok((mut transform, global, body, rig)) = roots.get_mut(slot.root) else {
+        let Ok((mut transform, body, rig)) = roots.get_mut(slot.root) else {
             continue;
         };
         transform.translation = pose_translation(pose);
@@ -470,10 +486,7 @@ pub(crate) fn drive_models(
                 &mut materials,
             );
         }
-        let sockets = match state {
-            Some(BodyState::Ready(facts)) => body_sockets(facts, rig, global),
-            _ => Sockets::of_pose(pose, DEFAULT_HEIGHT),
-        };
+        let sockets = sockets_now(state, rig, &transform, pose);
         // Only a handle the port still holds: one despawned this frame, whose request has not reached
         // `apply_requests` yet, must not come back, or it would count for ever (task 4.4.1).
         if let Some(entry) = shared.models.get_mut(handle) {
@@ -968,5 +981,29 @@ mod tests {
             body_sockets(&BodyFacts::default(), None, &root).height,
             None
         );
+    }
+
+    // [PRES-127] A dressed body's sockets come from the root this frame's tween wrote, not the
+    // propagated `GlobalTransform` (last frame's). `drive_models` calls nothing but `sockets_now` for
+    // its sockets; a `drive_models` test with a dressed body would need `benilla-units` to dress one,
+    // which this crate's tests cannot do headless, so this helper test is the proof.
+    #[test]
+    fn a_dressed_bodys_sockets_follow_this_frames_root() {
+        let facts = BodyFacts {
+            stand_height: 1.6,
+            ..BodyFacts::default()
+        };
+        let at = Vec3::new(4.0, 5.0, 6.0);
+        let root = Transform::from_translation(at).with_scale(Vec3::splat(1.5));
+        let ready = BodyState::Ready(facts);
+        let sockets = sockets_now(Some(&ready), None, &root, pose());
+        assert_eq!(sockets.feet, bevy_to_wow(at));
+        assert!(
+            (sockets.head[2] - sockets.feet[2] - 2.4).abs() < 1e-5,
+            "{sockets:?}"
+        );
+        // Anything not dressed answers the tween's pose.
+        let loading = sockets_now(Some(&BodyState::Loading), None, &root, pose());
+        assert_eq!(loading.feet, Sockets::of_pose(pose(), DEFAULT_HEIGHT).feet);
     }
 }

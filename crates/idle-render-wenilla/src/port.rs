@@ -273,8 +273,10 @@ impl ModelRenderer for WenillaRenderer {
         }
     }
 
-    /// Where the socket was at the last frame, bones and any tween included. A stale handle answers
-    /// the origin (the port's rule).
+    /// Where the socket is, as `drive_models` last copied it: the root and its tween as of that
+    /// frame's `Update` (a dressed body's from the root `Transform` it has just written, not last
+    /// frame's propagated `GlobalTransform`), the bones as of the rig's last pose. A stale handle
+    /// answers the origin (the port's rule).
     fn anchor(&self, h: ModelHandle, socket: Socket) -> [f32; 3] {
         lock(&self.shared)
             .models
