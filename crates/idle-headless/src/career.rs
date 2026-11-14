@@ -101,6 +101,8 @@ pub(crate) struct CareerResult {
     pub per_dungeon: BTreeMap<String, [u64; 3]>,
     /// The tick the created hero reached the level cap.
     pub level_cap_at: Option<u64>,
+    /// Per `talent_tiers` level: the tick the created hero reached it.
+    pub levels_at: BTreeMap<u8, u64>,
     /// One per checkpoint hour reached, in order.
     pub checkpoints: Vec<(u32, Checkpoint)>,
     /// A choice the policy could not answer stopped the career early.
@@ -229,6 +231,7 @@ pub(crate) fn one_career(setup: &CareerSetup, i: u64) -> Result<CareerResult> {
         .map(|h| h.id)
         .context("career: CreateHero founded no guild")?;
     let cap = db.tuning().progression.level_cap;
+    let tiers = db.tuning().progression.talent_tiers.clone();
     let end = u64::from(setup.hours) * HOUR_TICKS;
     let mut marks = checkpoint_hours(setup.hours).into_iter().peekable();
     let mut r = CareerResult {
@@ -287,8 +290,13 @@ pub(crate) fn one_career(setup: &CareerSetup, i: u64) -> Result<CareerResult> {
                     hero: Some(h),
                     level_up: Some(level),
                     ..
-                } if h == hero && level >= cap && r.level_cap_at.is_none() => {
-                    r.level_cap_at = Some(ticks);
+                } if h == hero => {
+                    if level >= cap && r.level_cap_at.is_none() {
+                        r.level_cap_at = Some(ticks);
+                    }
+                    for &t in tiers.iter().filter(|&&t| level >= t) {
+                        r.levels_at.entry(t).or_insert(ticks);
+                    }
                 }
                 EventKind::RunFinished { outcome, .. } => {
                     let dungeon = current.take().unwrap_or_default();
@@ -429,6 +437,10 @@ pub(crate) struct CareerReport {
     /// Every dungeon in content, by id.
     pub dungeons: BTreeMap<String, DungeonCareer>,
     pub level_cap: LevelCap,
+    /// Per `talent_tiers` level (spec 12 §3.5, issue #31 D8): read by
+    /// `career_levels.<n>`, e.g. `career_levels.25.hours.p50`.
+    #[serde(default)]
+    pub levels: BTreeMap<u8, LevelCap>,
     /// At each checkpoint hour.
     pub at_hours: BTreeMap<u32, AtHours>,
     /// Careers a choice the policy could not answer stopped early.
@@ -562,6 +574,24 @@ pub(crate) fn aggregate(setup: &CareerSetup, results: &[CareerResult]) -> Career
         reached_bp: bp(u64::try_from(caps.iter().flatten().count()).unwrap_or(0), n),
         hours: reached(&caps, hours),
     };
+    let levels = db
+        .tuning()
+        .progression
+        .talent_tiers
+        .iter()
+        .map(|&t| {
+            let at: Vec<Option<u64>> = results
+                .iter()
+                .map(|r| r.levels_at.get(&t).copied())
+                .collect();
+            let row = LevelCap {
+                level: t,
+                reached_bp: bp(u64::try_from(at.iter().flatten().count()).unwrap_or(0), n),
+                hours: reached(&at, hours),
+            };
+            (t, row)
+        })
+        .collect();
     let mut at_hours = BTreeMap::new();
     for h in checkpoint_hours(setup.hours) {
         let cps: Vec<&Checkpoint> = results
@@ -623,6 +653,7 @@ pub(crate) fn aggregate(setup: &CareerSetup, results: &[CareerResult]) -> Career
         rest_ticks: setup.rest_ticks,
         dungeons,
         level_cap,
+        levels,
         at_hours,
         stalled: u64::try_from(results.iter().filter(|r| r.stalled).count()).unwrap_or(0),
         elapsed_wall_ms: 0,
@@ -678,6 +709,17 @@ pub(crate) fn render_table(r: &CareerReport) -> String {
         opt(l.hours.p50),
         opt(l.hours.p90)
     );
+    for l in r.levels.values().filter(|l| l.level < r.level_cap.level) {
+        let _ = writeln!(
+            s,
+            "level {}: reached {:.1} %, hours p10/p50/p90 {}/{}/{}",
+            l.level,
+            as_f64(l.reached_bp) / 100.0,
+            opt(l.hours.p10),
+            opt(l.hours.p50),
+            opt(l.hours.p90)
+        );
+    }
     let _ = writeln!(
         s,
         "{:>5} {:>11} {:>9} {:>11} {:>9} {:>8} {:>11} {:>6} {:>6} {:>6}",

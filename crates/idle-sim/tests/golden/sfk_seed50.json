@@ -1,0 +1,100 @@
+{
+  "name": "sfk_seed50",
+  "content_hash": "blake3:be3fe94586b809d96faca2bd605c458a3932cc2f7416d482d8de456a7e774520",
+  "seed": 50,
+  "commands": [
+    [
+      0,
+      {
+        "CreateHero": {
+          "name": "Hero",
+          "race": "race:orc",
+          "class": "class:warrior",
+          "spec": "spec:warrior.protection",
+          "appearance": {
+            "gender": 0,
+            "skin": 0,
+            "face": 0,
+            "hair_style": 0,
+            "hair_color": 0,
+            "facial_feature": 0
+          }
+        }
+      }
+    ],
+    [
+      0,
+      {
+        "SetAutoPick": {
+          "enabled": true
+        }
+      }
+    ],
+    [
+      1,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      6656,
+      "AcknowledgeSummary"
+    ],
+    [
+      6656,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:wailing_caverns",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      20148,
+      "AcknowledgeSummary"
+    ],
+    [
+      20148,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      26122,
+      "AcknowledgeSummary"
+    ],
+    [
+      26122,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:shadowfang_keep",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ]
+  ],
+  "ticks": 31366,
+  "expect": {
+    "event_hash": "blake3:4a5c57adb9559efd1ff3c00c3bb98b7685e4d07532c1cc08d9df37df533fbbae",
+    "state_hash": "blake3:720de5f677d4343d551b78a4eb572ca2458b1fbb39cfb9589a112d7e60658916",
+    "outcome": "wiped"
+  }
+}

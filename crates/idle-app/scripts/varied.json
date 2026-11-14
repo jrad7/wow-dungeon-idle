@@ -1,5 +1,5 @@
 {
-  "seed": 22,
+  "seed": 3,
   "answer_choices": true,
   "frame_limit": 400000,
   "steps": [
@@ -40,6 +40,15 @@
     {
       "command": {
         "StartRun": { "dungeon": "dungeon:deadmines", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:shadowfang_keep", "guild_members": [1], "modifiers": [] }
       }
     },
     { "await": "run_walk" },

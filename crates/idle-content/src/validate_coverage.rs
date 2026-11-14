@@ -610,10 +610,11 @@ const CASES: &[Case] = &[
         want: &["class:warrior: specs: a class needs at least one spec"],
     },
     Case {
+        // The valid pack's `level_cap` is 3: the bound is the tuning cap.
         name: "kit ability unlocks too late",
-        edit: |f| set(f, WARRIOR_ABILITIES, 1, &["unlock_level"], json!(26)),
+        edit: |f| set(f, WARRIOR_ABILITIES, 1, &["unlock_level"], json!(4)),
         want: &[
-            "spec:warrior.protection: kit[0]: `ability:warrior.heroic_strike` unlocks at level 26; kit abilities unlock by 25",
+            "spec:warrior.protection: kit[0]: `ability:warrior.heroic_strike` unlocks at level 4; kit abilities unlock by the level cap 3",
         ],
     },
     Case {

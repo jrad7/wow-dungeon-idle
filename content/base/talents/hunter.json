@@ -88,6 +88,30 @@
       "grant": {
         "aura": "aura:talent.hunter.barrage"
       }
+    },
+    {
+      "id": "talent:hunter.marksmanship.improved_arcane_shot",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 30,
+      "name": "Improved Arcane Shot",
+      "icon": "Ability_ImpalingBolt",
+      "description": "Abilities cooldowns reduced by 10%.",
+      "grant": {
+        "aura": "aura:talent.hunter.improved_arcane_shot"
+      },
+      "notes": "Vanilla Improved Arcane Shot (Marksmanship), a shorter Arcane Shot cooldown, as shorter cooldowns."
+    },
+    {
+      "id": "talent:hunter.marksmanship.scatter_shot",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 30,
+      "name": "Scatter Shot",
+      "icon": "Ability_GolemStormBolt",
+      "description": "Ranged critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.hunter.scatter_shot"
+      },
+      "notes": "Vanilla Scatter Shot (Marksmanship), a short disorient, as ranged critical strike chance."
     }
   ]
 }

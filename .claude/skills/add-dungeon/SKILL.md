@@ -1,0 +1,103 @@
+---
+name: add-dungeon
+description: Gather the facts for adding a vanilla dungeon to wow-dungeon-idle (map spawns, creature levels and ranks, entrance and exit triggers, boss loot) from the pinned vmangos dump, then draft its spec-14 section and an issue-plan task list in issue #31's shape, for /triage-issue to post. Never changes code or content and never skips the owner's /approve. Use when an issue asks to "add dungeon X", or when asked to /add-dungeon <name> <map id>.
+argument-hint: "<dungeon name> <map id> [issue-number]"
+---
+
+# Draft a new dungeon from the dump
+
+The procedure a dungeon follows is `repo/docs/ADDING-A-DUNGEON.md`; the design rules
+are spec 14 §3 (`planning/specs/14-dungeons.md`), and Shadowfang Keep (spec 14 §4,
+`planning/issues/completed/issue-31.md`) is the worked example. Read all three first.
+
+This skill **writes no code and no content**. Its output is two drafts: a spec-14 section
+and an issue-plan task list. `/triage-issue` puts them into `planning/issues/issue-N.md`
+and posts them, and the owner approves them with `/approve`. When an issue
+plan is being triaged, this skill runs inside `/triage-issue` Step 2. Run on its own, it
+writes the drafts to `planning/issues/drafts/<slug>.md` (not in git) and stops.
+
+Paths: `REPO=~/wow-dungeon-idle/repo`, `PLAN=~/wow-dungeon-idle/planning`. The dump is
+`$REPO/data/vmangos/mysql-dump/mangos.sql` in the **main checkout**, not in a worktree.
+`$REPO/tools/vmangos-export/SOURCE.md` says how to rebuild it from the kept zip. The client
+is at `/mnt/h/WOW-IDLE/Data`.
+
+## Step 1: Facts from the dump
+
+```bash
+python3 -I ~/wow-dungeon-idle/repo/.claude/skills/add-dungeon/dump_facts.py \
+  --dump ~/wow-dungeon-idle/repo/data/vmangos/mysql-dump/mangos.sql \
+  --map <map id> --name "<a word of the dungeon's name>"
+```
+
+It reads only (about 6 s) and prints Markdown:
+
+- **Spawned creatures**, highest level first: entry, name, levels, rank, spawn count,
+  loot id. Vanilla dungeon bosses are mostly rank `elite`, not `boss`. Pick the bosses by
+  name (the dungeon's named NPCs, one spawn each) and check them against a vanilla source
+  you trust. Leave out rares (`rare elite`, the Deathsworn Captain case: spec 14 D4),
+  critters, quest NPCs and event-only spawns, and list them in the section as left out.
+- **`areatrigger_teleport`**: the row whose `target_map` is the map is the
+  **entrance**. Its id is `entrance_trigger`, its target position is `entrance`, and
+  its name goes in `entrance_source` as "vmangos areatrigger_teleport <id>, <name>". The
+  "- Exit" row's target is the outside, near where the hall view's camera goes.
+
+Then run it again with `--loot <boss entry>,<boss entry>,...` for the bosses' drops (reference tables
+followed). Notable loot in the section comes from this output only, never from memory.
+
+The map's directory, interior WMO and loading screen are in the client, not the dump.
+Take the WMO from the map's directory (wenilla's portal audit,
+`benilla-world/src/wmo_portal/audit/mod.rs`, lists the interiors it knows). Mark the
+loading-screen name **unconfirmed**: `just asset-derive` checks it in the plan's assets
+task (SFK's guess `LoadScreenShadowfang.blp` was wrong; the file is
+`LoadScreenShadowfangKeep.blp`).
+
+## Step 2: Fit it to the game
+
+- **Levels.** `level_range` runs from the trash floor to the final boss (spec 14 §3.2),
+  not vanilla's LFG band. Read the current cap:
+  `grep level_cap $REPO/content/base/tuning/progression.json`. If the range's top is above it,
+  the plan raises the cap first (doc step 0). Run `just levels <top>` in the repo
+  and quote its report.
+- **Ladder.** `tier` is one more than the current top tier, and `unlock_requires` is the
+  dungeon at that tier (`grep -h '"tier"\|"id"' $REPO/content/base/dungeons/*/dungeon.json`).
+- **Bosses.** Bosses go in vanilla walk order, with the final boss at `clear_at_node`. Give each
+  two mechanics, written in spec 05 terms (abilities, auras, triggers, `Inactive`/`Activate`
+  adds). Name a vanilla mechanic that has no primitive and simplify it. Never plan a new
+  primitive; that needs an ADR, and an owner decision says so.
+- **Trash.** Group the spawns into 3–4 zones and packs of 2–5 (spec 13 §3.2), weighted by
+  spawn count.
+- **Modifier and prelude.** Propose one run modifier (D5's pattern) and one prelude event
+  of the dungeon's own, as owner decisions with a recommendation each.
+
+## Step 3: The drafts
+
+1. **Spec-14 section**, in §4's shape: interior, levels and unlock, segments and zones,
+   trash packs, bosses, notable loot, run modifier, prelude event, tuning targets. Use new
+   `[DGN-NNN]` tags after the last one in spec 14 (`grep -o 'DGN-[0-9]*' $PLAN/specs/14-dungeons.md | sort -u | tail -1`).
+2. **Owner decisions**, as issue #31's D1–D9 where they apply: the cap (if it must rise),
+   the ladder place, which bosses, the modifier, the walk (generated now, recorded later),
+   and the progression pace if the cap rises.
+3. **Task list** in issue #31's order. Each task block has Why / Spec / Files / Steps /
+   Tests / Done / Prereqs, and the files and commands come from the doc's step:
+   - (cap raise only) base stats + cap + gear band (I31.6), talent tier (I31.7);
+   - spec 14 section and spec edits (I31.1);
+   - creatures, kits, abilities, auras, gambits, exported (I31.8; doc steps 2–3);
+   - dungeon, packs, chest, prelude, modifier, walk, hall view, first goldens (I31.9; doc
+     steps 4–6);
+   - assets and the app's per-dungeon places (I31.10; doc steps 7–8);
+   - balance, goldens, career (I31.11; doc step 9);
+   - the last task updates `docs/ADDING-A-DUNGEON.md` with anything the dungeon taught,
+     and ends its commit with `Closes #N`.
+
+   Leave out issue #31's tooling tasks (I31.2–I31.5, I31.12's doc and skill). That work is done.
+4. **Hand-off** from the doc's step 10.
+
+## Rules
+
+- Never change files under `$REPO` (code, content, tools, docs). The drafts go in the plan or
+  in `planning/issues/drafts/`.
+- Never post to GitHub yourself, outside `/triage-issue`'s own steps. Never push.
+- Never treat a plan as approved. Only `just issues approval N` decides that
+  (`docs/ISSUE-WORKFLOW.md`).
+- Facts from the dump or client are quoted with where they came from. Anything you guessed
+  (a WMO path, a loading screen, a hall-view camera) is marked as a guess.

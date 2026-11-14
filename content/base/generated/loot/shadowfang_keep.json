@@ -1,0 +1,2343 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:archmage_arugal",
+      "entries": [
+        {
+          "item": "item:reinforced_chain_gloves",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:rock_maul",
+          "chance_bp": 31
+        },
+        {
+          "reference": "loot:ref.30140",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        118,
+        425
+      ],
+      "source": {
+        "vmangos_entry": 4275,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:baron_silverlaine",
+      "entries": [
+        {
+          "item": "item:cedar_walking_stick",
+          "chance_bp": 31
+        },
+        {
+          "reference": "loot:ref.30131",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        94,
+        279
+      ],
+      "source": {
+        "vmangos_entry": 3887,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:bleak_worg",
+      "entries": [
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 3861,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:blood_seeker",
+      "entries": [
+        {
+          "item": "item:night_reaver",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:gloomshroud_armor",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:assassins_blade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:duskbringer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:guillotine_axe",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:shimmering_amice",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:defender_spaulders",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 9
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 6
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        }
+      ],
+      "source": {
+        "vmangos_entry": 3868,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:commander_springvale",
+      "entries": [
+        {
+          "item": "item:box_shield",
+          "chance_bp": 20
+        },
+        {
+          "reference": "loot:ref.30141",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        115,
+        271
+      ],
+      "source": {
+        "vmangos_entry": 4278,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:fel_steed",
+      "entries": [
+        {
+          "item": "item:night_reaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 26
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 22
+        },
+        {
+          "item": "item:eerie_stable_lantern",
+          "chance_bp": 824
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 24
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 6
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30042",
+          "chance_bp": 100,
+          "group": 7
+        }
+      ],
+      "source": {
+        "vmangos_entry": 3864,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:fenrus_the_devourer",
+      "entries": [
+        {
+          "reference": "loot:ref.30139",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4274,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:haunted_servitor",
+      "entries": [
+        {
+          "item": "item:night_reaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shadowfang",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:assassins_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:guillotine_axe",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 22
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 11
+        },
+        {
+          "item": "item:shimmering_amice",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:defender_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 12
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        33,
+        215
+      ],
+      "source": {
+        "vmangos_entry": 3875,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:lupine_horror",
+      "entries": [
+        {
+          "item": "item:night_reaver",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:shadowfang",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:gloomshroud_armor",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:assassins_blade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:duskbringer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:necrology_robes",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:guillotine_axe",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shimmering_amice",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:defender_spaulders",
+          "chance_bp": 9
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 9
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        }
+      ],
+      "source": {
+        "vmangos_entry": 3863,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:odo_the_blindwatcher",
+      "entries": [
+        {
+          "item": "item:mishandled_recurve_bow",
+          "chance_bp": 32
+        },
+        {
+          "reference": "loot:ref.30142",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        65,
+        316
+      ],
+      "source": {
+        "vmangos_entry": 4279,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorclaw_the_butcher",
+      "entries": [
+        {
+          "reference": "loot:ref.30130",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        120,
+        233
+      ],
+      "source": {
+        "vmangos_entry": 3886,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30013",
+      "entries": [
+        {
+          "item": "item:lambent_scale_boots",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:lambent_scale_gloves",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:lambent_scale_legguards",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:lambent_scale_breastplate",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:forest_leather_chestpiece",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:forest_leather_pants",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:bright_pants",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:bright_robe",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:lambent_scale_bracers",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:lambent_scale_shield",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:silver_thread_cuffs",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:bright_mantle",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:lambent_scale_pauldrons",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:lambent_scale_girdle",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:silver_thread_cloak",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:silver_thread_sash",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:emblazoned_cloak",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:azoras_will",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:heart_ring",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:silver_thread_boots",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:bright_armor",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:precision_bow",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:dire_wand",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:sanguine_handwraps",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:sanguine_mantle",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:bristlebark_amice",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:bristlebark_britches",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:dokebi_bracers",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:hulking_spaulders",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:slayers_cape",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:hulking_shield",
+          "chance_bp": 125,
+          "group": 1
+        },
+        {
+          "item": "item:bright_sphere",
+          "chance_bp": 125,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30013,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30015",
+      "entries": [
+        {
+          "item": "item:emblazoned_bracers",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:glimmering_cloak",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:glimmering_mail_girdle",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:glimmering_mail_bracers",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:silver_thread_gloves",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:silver_thread_amice",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:emblazoned_gloves",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:emblazoned_belt",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:firestarter",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:sanguine_armor",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:sanguine_trousers",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:sanguine_robe",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:resilient_cape",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:resilient_bands",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:bristlebark_blouse",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:dokebi_cord",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:dokebi_cape",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:hulking_chestguard",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:slayers_cuffs",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:slayers_gloves",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:slayers_sash",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:slayers_slippers",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:long_battle_bow",
+          "chance_bp": 128,
+          "group": 1
+        },
+        {
+          "item": "item:sanguine_star",
+          "chance_bp": 128,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30015,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30130",
+      "entries": [
+        {
+          "item": "item:butchers_cleaver",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloody_apron",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:butchers_slicer",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30130,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30131",
+      "entries": [
+        {
+          "item": "item:silverlaines_family_seal",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:barons_scepter",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30131,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30132",
+      "entries": [
+        {
+          "item": "item:feline_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wolfmaster_cape",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30132,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30139",
+      "entries": [
+        {
+          "item": "item:black_wolf_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fenrus_hide",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30139,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30140",
+      "entries": [
+        {
+          "item": "item:meteor_shard",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:robes_of_arugal",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:belt_of_arugal",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30140,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30141",
+      "entries": [
+        {
+          "item": "item:arced_war_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:commanders_crest",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30141,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30142",
+      "entries": [
+        {
+          "item": "item:odos_ley_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:girdle_of_the_blindwatcher",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30142,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:rethilgore",
+      "entries": [
+        {
+          "item": "item:ornamental_mace",
+          "chance_bp": 74
+        },
+        {
+          "item": "item:rugged_spaulders",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        51,
+        206
+      ],
+      "source": {
+        "vmangos_entry": 3914,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:shadow_charger",
+      "entries": [
+        {
+          "item": "item:night_reaver",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:shadowfang",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:assassins_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:guillotine_axe",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 49
+        },
+        {
+          "item": "item:shimmering_amice",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 12
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30042",
+          "chance_bp": 100,
+          "group": 7
+        }
+      ],
+      "coin_copper": [
+        15,
+        75
+      ],
+      "source": {
+        "vmangos_entry": 3865,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:shadowfang_darksoul",
+      "entries": [
+        {
+          "item": "item:night_reaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shadowfang",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:assassins_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:guillotine_axe",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 16
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 11
+        },
+        {
+          "item": "item:shimmering_amice",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:defender_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 8
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        40,
+        209
+      ],
+      "source": {
+        "vmangos_entry": 3855,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:shadowfang_glutton",
+      "entries": [
+        {
+          "item": "item:night_reaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shadowfang",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:gloomshroud_armor",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:assassins_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:duskbringer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:guillotine_axe",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 24
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:shimmering_amice",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:defender_spaulders",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 9
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 18
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 18
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        41,
+        202
+      ],
+      "source": {
+        "vmangos_entry": 3857,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:shadowfang_moonwalker",
+      "entries": [
+        {
+          "item": "item:night_reaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:guillotine_axe",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 8
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        32,
+        192
+      ],
+      "source": {
+        "vmangos_entry": 3853,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:shadowfang_ragetooth",
+      "entries": [
+        {
+          "item": "item:night_reaver",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:shadowfang",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:gloomshroud_armor",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:assassins_blade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:duskbringer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:necrology_robes",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:guillotine_axe",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:shimmering_amice",
+          "chance_bp": 15
+        },
+        {
+          "item": "item:defender_spaulders",
+          "chance_bp": 11
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 11
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 10
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        74,
+        303
+      ],
+      "source": {
+        "vmangos_entry": 3859,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:shadowfang_whitescalp",
+      "entries": [
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        30,
+        178
+      ],
+      "source": {
+        "vmangos_entry": 3851,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:shadowfang_wolfguard",
+      "entries": [
+        {
+          "item": "item:night_reaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:assassins_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:guillotine_axe",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 13
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 23
+        },
+        {
+          "item": "item:shimmering_amice",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 9
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        16,
+        164
+      ],
+      "source": {
+        "vmangos_entry": 3854,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:slavering_worg",
+      "entries": [
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30042",
+          "chance_bp": 100,
+          "group": 7
+        }
+      ],
+      "source": {
+        "vmangos_entry": 3862,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:son_of_arugal",
+      "entries": [
+        {
+          "item": "item:night_reaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shadowfang",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:gloomshroud_armor",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:assassins_blade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:duskbringer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:necrology_robes",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:guillotine_axe",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shimmering_amice",
+          "chance_bp": 13
+        },
+        {
+          "item": "item:defender_spaulders",
+          "chance_bp": 13
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        63,
+        328
+      ],
+      "source": {
+        "vmangos_entry": 2529,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:tormented_officer",
+      "entries": [
+        {
+          "item": "item:night_reaver",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:shadowfang",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:gloomshroud_armor",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:assassins_blade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:duskbringer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:necrology_robes",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:guillotine_axe",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shimmering_amice",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:defender_spaulders",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 8
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30042",
+          "chance_bp": 100,
+          "group": 7
+        }
+      ],
+      "coin_copper": [
+        48,
+        290
+      ],
+      "source": {
+        "vmangos_entry": 3873,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:vile_bat",
+      "entries": [
+        {
+          "item": "item:night_reaver",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:gloomshroud_armor",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:assassins_blade",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:duskbringer",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:necrology_robes",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:guillotine_axe",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 13
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 9
+        },
+        {
+          "item": "item:shimmering_amice",
+          "chance_bp": 13
+        },
+        {
+          "item": "item:defender_spaulders",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 22
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 40
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 3866,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:wailing_guardsman",
+      "entries": [
+        {
+          "item": "item:night_reaver",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:shadowfang",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:face_smasher",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:witching_stave",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:gloomshroud_armor",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:assassins_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindthrust_bracers",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:duskbringer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:necrology_robes",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:guillotine_axe",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:black_malice",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 24
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:shimmering_amice",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:defender_spaulders",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 9
+        },
+        {
+          "item": "item:raiders_shoulderpads",
+          "chance_bp": 18
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 18
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        68,
+        259
+      ],
+      "source": {
+        "vmangos_entry": 3877,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:wolf_master_nandos",
+      "entries": [
+        {
+          "reference": "loot:ref.30132",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        114,
+        338
+      ],
+      "source": {
+        "vmangos_entry": 3927,
+        "vmangos_table": "creature_loot_template"
+      }
+    }
+  ]
+}

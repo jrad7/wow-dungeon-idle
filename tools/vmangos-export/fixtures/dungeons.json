@@ -1,0 +1,7 @@
+{
+  "dungeons": [
+    { "slug": "ragefire_chasm", "map_id": 389 },
+    { "slug": "wailing_caverns", "map_id": 43 },
+    { "slug": "deadmines", "map_id": 36 }
+  ]
+}

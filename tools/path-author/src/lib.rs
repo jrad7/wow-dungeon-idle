@@ -72,6 +72,16 @@ pub struct DungeonConfig {
     /// Where a party zones in.
     pub entrance: V3,
     pub entrance_source: String,
+    /// The vmangos `areatrigger_teleport` id `entrance_source` names: the client's
+    /// `AreaTrigger.dbc` row the wenilla examples zone in by.
+    pub entrance_trigger: u32,
+    /// Short names the wenilla examples also accept for this dungeon (`rfc`, `wc`).
+    #[serde(default)]
+    pub aliases: Vec<String>,
+    /// The segment whose last arena the wenilla `probe` example stands at by default, when not the
+    /// first segment that ends at a boss.
+    #[serde(default)]
+    pub probe_segment: Option<u32>,
     /// A segment id to the point it ends at, for a segment with no boss; the rest share their stretch.
     #[serde(default)]
     pub ends: BTreeMap<String, V3>,

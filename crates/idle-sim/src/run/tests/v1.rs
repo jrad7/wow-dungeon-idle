@@ -13,11 +13,11 @@ const RFC: &str = "dungeon:ragefire_chasm";
 const WC: &str = "dungeon:wailing_caverns";
 const DM: &str = "dungeon:deadmines";
 
-fn aura(db: &ContentDb, id: &str) -> idle_content::key::AuraKey {
+pub(super) fn aura(db: &ContentDb, id: &str) -> idle_content::key::AuraKey {
     db.key(&AuraId::new(id).unwrap()).unwrap()
 }
 
-fn stacks(u: &Unit, aura: idle_content::key::AuraKey) -> u32 {
+pub(super) fn stacks(u: &Unit, aura: idle_content::key::AuraKey) -> u32 {
     u.auras
         .iter()
         .filter(|a| a.def == aura)
@@ -25,12 +25,12 @@ fn stacks(u: &Unit, aura: idle_content::key::AuraKey) -> u32 {
         .sum()
 }
 
-fn below(u: &Unit, bp: u64) -> bool {
+pub(super) fn below(u: &Unit, bp: u64) -> bool {
     u64::from(u.hp) * 10_000 < u64::from(u.hp_max()) * bp
 }
 
 /// The segment index whose boss node fights `pack` first.
-fn boss_segment(db: &ContentDb, dungeon: &str, pack: &str) -> usize {
+pub(super) fn boss_segment(db: &ContentDb, dungeon: &str, pack: &str) -> usize {
     db.by_id(&DungeonId::new(dungeon).unwrap())
         .unwrap()
         .segments
@@ -45,7 +45,7 @@ fn boss_segment(db: &ContentDb, dungeon: &str, pack: &str) -> usize {
 
 /// A run of `dungeon` at `level`, standing on the boss node of `pack` and
 /// already fighting it.
-fn at_boss(seed: u64, level: u8, dungeon: &str, pack: &str) -> Game {
+pub(super) fn at_boss(seed: u64, level: u8, dungeon: &str, pack: &str) -> Game {
     let db = full_db();
     let mut game = Game::new(db.clone(), seed);
     start_dungeon(&mut game, level, dungeon);
@@ -59,7 +59,7 @@ fn at_boss(seed: u64, level: u8, dungeon: &str, pack: &str) -> Game {
 
 /// Takes the non-boss enemies of the fight in progress to 0 HP; the next
 /// tick's death resolution removes them.
-fn drop_adds(game: &mut Game) {
+pub(super) fn drop_adds(game: &mut Game) {
     let db = game.content.clone();
     let combat = game.state.run.as_mut().unwrap().combat.as_mut().unwrap();
     for u in combat.units.iter_mut() {
@@ -72,7 +72,10 @@ fn drop_adds(game: &mut Game) {
 /// Ticks the fight in progress, handing each tick's living boss (the first
 /// boss-classified enemy) and its fight to `check`, until the fight ends
 /// or the boss dies.
-fn play_boss(game: &mut Game, mut check: impl FnMut(&Unit, &crate::combat::unit::Combat)) {
+pub(super) fn play_boss(
+    game: &mut Game,
+    mut check: impl FnMut(&Unit, &crate::combat::unit::Combat),
+) {
     let db = game.content.clone();
     let mut ticks = 0;
     while phase(game) == RunPhase::InCombat {

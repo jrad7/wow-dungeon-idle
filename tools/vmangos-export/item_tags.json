@@ -163,7 +163,7 @@
       ]
     },
     "914": {
-      "notes": "Large Ogre Chain Armor: band 25-29, real green, as vanilla has no white at required level 25 and heroes stop at 25",
+      "notes": "Large Ogre Chain Armor: band 25-29, real green, as vanilla has no white at required level 25",
       "tags": [
         "random_gear"
       ]
@@ -325,7 +325,7 @@
       ]
     },
     "2084": {
-      "notes": "Darksteel Bastard Sword: band 25-29, real green, as vanilla has no white at required level 25 and heroes stop at 25",
+      "notes": "Darksteel Bastard Sword: band 25-29, real green, as vanilla has no white at required level 25",
       "tags": [
         "random_gear"
       ]
@@ -445,7 +445,7 @@
       ]
     },
     "2234": {
-      "notes": "Nightwalker Armor: band 25-29, real green, as vanilla has no white at required level 25 and heroes stop at 25",
+      "notes": "Nightwalker Armor: band 25-29, real green, as vanilla has no white at required level 25",
       "tags": [
         "random_gear"
       ]
@@ -500,6 +500,24 @@
     },
     "2507": {
       "notes": "Laminated Recurve Bow: band 10-14, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2522": {
+      "notes": "Crescent Axe: band 30-34, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2523": {
+      "notes": "Bullova: band 30-34, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2525": {
+      "notes": "War Hammer: band 30-34, vendor white at the band floor",
       "tags": [
         "random_gear"
       ]
@@ -600,20 +618,44 @@
         "random_gear"
       ]
     },
+    "3850": {
+      "notes": "Jade Serpentblade: band 30-34, real green at the band floor, where no white one-hand sword has required level 30",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "4037": {
-      "notes": "Silver-thread Pants: band 25-29, real green, as vanilla has no white at required level 25 and heroes stop at 25",
+      "notes": "Silver-thread Pants: band 25-29, real green, as vanilla has no white at required level 25",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4054": {
+      "notes": "Insignia Leggings: band 30-34, real green at the band floor, where no white has required level 30",
       "tags": [
         "random_gear"
       ]
     },
     "4064": {
-      "notes": "Emblazoned Buckler: band 25-29, real green, as vanilla has no white at required level 25 and heroes stop at 25",
+      "notes": "Emblazoned Buckler: band 25-29, real green, as vanilla has no white at required level 25",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4066": {
+      "notes": "Insignia Buckler: band 30-34, real green at the band floor, where no white shield has required level 30",
       "tags": [
         "random_gear"
       ]
     },
     "4072": {
-      "notes": "Glimmering Mail Gauntlets: band 25-29, real green, as vanilla has no white at required level 25 and heroes stop at 25",
+      "notes": "Glimmering Mail Gauntlets: band 25-29, real green, as vanilla has no white at required level 25",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4256": {
+      "notes": "Guardian Armor: band 30-34, real green at the band floor, where no white has required level 30",
       "tags": [
         "random_gear"
       ]
@@ -672,6 +714,24 @@
         "random_gear"
       ]
     },
+    "5256": {
+      "notes": "Kovork's Rattle: band 30-34, real green at the band floor, where no white one-hand mace has required level 30",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "5347": {
+      "notes": "Pestilent Wand: band 30-34, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "5755": {
+      "notes": "Onyx Shredder Plate: band 30-34, real green at the band floor, where no white has required level 30",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "6195": {
       "notes": "Wax-polished Armor: band 10-14, real green at the band floor, where no white has required level 10",
       "tags": [
@@ -691,7 +751,25 @@
       ]
     },
     "6386": {
-      "notes": "Glimmering Mail Legguards: band 25-29, real green, as vanilla has no white at required level 25 and heroes stop at 25",
+      "notes": "Glimmering Mail Legguards: band 25-29, real green, as vanilla has no white at required level 25",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "7374": {
+      "notes": "Dusky Leather Armor: band 30-34, real green at the band floor, where no white has required level 30",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "11305": {
+      "notes": "Dense Shortbow: band 30-34, real green at the band floor, where no white bow has required level 30",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "14411": {
+      "notes": "Stonecloth Gloves: band 30-34, real green at the band floor, where no white has required level 30",
       "tags": [
         "random_gear"
       ]
@@ -708,8 +786,20 @@
         "random_gear"
       ]
     },
+    "14764": {
+      "notes": "Enduring Gauntlets: band 30-34, real green at the band floor, where no white has required level 30",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "15810": {
       "notes": "Short Spear: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "15811": {
+      "notes": "Heavy Spear: band 30-34, vendor white at the band floor",
       "tags": [
         "random_gear"
       ]
@@ -720,8 +810,20 @@
         "random_gear"
       ]
     },
+    "15904": {
+      "notes": "Right-Handed Blades: band 30-34, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "15907": {
       "notes": "Left-Handed Claw: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "15909": {
+      "notes": "Left-Handed Blades: band 30-34, vendor white at the band floor",
       "tags": [
         "random_gear"
       ]

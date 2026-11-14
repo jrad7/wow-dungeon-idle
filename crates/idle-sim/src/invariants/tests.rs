@@ -14,7 +14,18 @@ use crate::tests::{content, game, put_in};
 use crate::{Game, events::EventKind};
 
 const RFC: &str = "dungeon:ragefire_chasm";
-const DUNGEONS: [&str; 3] = [RFC, "dungeon:wailing_caverns", "dungeon:deadmines"];
+
+/// Every dungeon in content, in ladder (`tier`) order.
+fn dungeons() -> Vec<String> {
+    let db = content();
+    let mut ds: Vec<_> = db
+        .table::<idle_content::id::kind::Dungeon>()
+        .iter()
+        .map(|(_, d)| (d.tier, d.id.as_str().to_owned()))
+        .collect();
+    ds.sort();
+    ds.into_iter().map(|(_, id)| id).collect()
+}
 
 fn rows(v: Vec<Violation>) -> Vec<&'static str> {
     v.into_iter().map(|v| v.invariant).collect()
@@ -37,9 +48,9 @@ fn hub(seed: u64) -> Game {
     for _ in 0..10 {
         g.tick();
     }
-    for d in DUNGEONS {
+    for d in dungeons() {
         g.state.progress.cleared.insert(
-            DungeonId::new(d).unwrap(),
+            DungeonId::new(&d).unwrap(),
             ClearRecord {
                 count: 1,
                 best_ticks: 1,
@@ -109,7 +120,8 @@ fn broken(f: impl FnOnce(&mut Game)) -> Vec<&'static str> {
 // `max_run_ticks`; every state and step on the way holds every row.
 #[test]
 fn whole_runs_hold_every_invariant() {
-    for dungeon in DUNGEONS {
+    for dungeon in dungeons() {
+        let dungeon = dungeon.as_str();
         for seed in 0..3 {
             let mut g = hub(seed);
             let s = g.step_start();

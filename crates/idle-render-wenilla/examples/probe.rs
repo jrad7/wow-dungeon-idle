@@ -5,8 +5,10 @@
 //!
 //! The client's `Data` folder comes from `--data` or `IDLE_DATA`. Native only: the browser runs the app.
 //!
-//! Flags: `--dungeon deadmines|rfc|wc`, Deadmines by default; `--arena N` stands at the `path.json`'s
-//! Nth arena (from 0), by default the last on the walk to the dungeon's first boss in Phase 3's scene
+//! Flags: `--dungeon D` (a folder under `content/base/dungeons/` or an alias from
+//! `tools/path-author/dungeons.json`, such as `rfc`), Deadmines by default; `--arena N` stands at the `path.json`'s
+//! Nth arena (from 0), by default the last on the segment `dungeons.json`'s `probe_segment` names, else on
+//! the walk to the dungeon's first boss; as in Phase 3's scene
 //! (Mr. Smite's deck, Oggleflint, Lady Anacondra); `--win WxH`; `--frames N` exits after N frames;
 //! `--shot PATH --shot-at SECS` saves one screenshot that many seconds after the interior is up, then
 //! exits a moment later; `--check SECS` runs that long, lists every engine system that wanted a
@@ -46,6 +48,10 @@ use idle_render::{
     InteriorRef, ModelHandle, Pose, RenderEvent, Renderer, Socket, SpellVisualRef, WmoRef,
 };
 use idle_render_wenilla::{FrameSample, FrameStatsPlugin, FrameWindow, WenillaImages, gpu_spans};
+
+#[path = "shared/dungeons.rs"]
+mod dungeons;
+use dungeons::Dungeon;
 
 /// Seconds between asking for the screenshot and exiting, so it reaches the disk.
 const SECS_TO_SAVE: f32 = 2.0;
@@ -175,62 +181,26 @@ const GEAR_CREATURES: [GearCreature; 7] = [
     (4211, Some(7430), Some(21462), None, None),
 ];
 
-/// One dungeon: its interior, its `path.json`, built in, and the segment whose last arena is the
-/// default.
-struct Dungeon {
-    map_id: u32,
-    wmo: &'static str,
-    path: &'static str,
-    segment: u32,
-}
-
-const DEADMINES: Dungeon = Dungeon {
-    map_id: 36,
-    wmo: "world/wmo/dungeon/az_deadmines/az_deadmines_b.wmo",
-    path: include_str!("../../../content/base/dungeons/deadmines/path.json"),
-    segment: 9,
-};
-const RFC: Dungeon = Dungeon {
-    map_id: 389,
-    wmo: "world/wmo/dungeon/kl_orgrimmarlavadungeon/lavadungeon.wmo",
-    path: include_str!("../../../content/base/dungeons/ragefire_chasm/path.json"),
-    segment: 3,
-};
-const WC: Dungeon = Dungeon {
-    map_id: 43,
-    wmo: "world/wmo/dungeon/kl_wailing/wailingcaverns_instance.wmo",
-    path: include_str!("../../../content/base/dungeons/wailing_caverns/path.json"),
-    segment: 2,
-};
-
+/// The probe's view of a [`Dungeon`] row (`shared/dungeons.rs`, read from content and
+/// `tools/path-author/dungeons.json`): its interior, and where the rows stand.
 impl Dungeon {
-    /// By a short name: `deadmines`, `rfc` or `wc`.
-    fn named(name: &str) -> Option<&'static Dungeon> {
-        match name {
-            "deadmines" => Some(&DEADMINES),
-            "rfc" => Some(&RFC),
-            "wc" => Some(&WC),
-            _ => None,
-        }
-    }
-
     fn interior(&self) -> InteriorRef {
         InteriorRef {
             map_id: self.map_id,
-            wmo: WmoRef(self.wmo.to_owned()),
+            wmo: WmoRef(self.wmo.clone()),
         }
     }
 
     /// Where the rows stand and which way the party faces: arena `index`, or by default the last arena
     /// on `segment`, or failing both the waypoint that segment ends on.
     fn origin(&self, index: Option<usize>) -> Pose {
-        let path = DungeonPath::parse(self.path).expect("path.json is built in and tested");
+        let path = DungeonPath::parse(&self.path).expect("path.json is in content and tested");
         let arena = match index {
             Some(i) => path.arena_overrides.get(i),
             None => path
                 .arena_overrides
                 .iter()
-                .rfind(|arena| arena.segment == self.segment),
+                .rfind(|arena| arena.segment == self.probe_segment),
         };
         if let Some(arena) = arena {
             return Pose {
@@ -238,7 +208,7 @@ impl Dungeon {
                 yaw: arena.facing,
             };
         }
-        let end = path.segment_end(self.segment).unwrap_or(0);
+        let end = path.segment_end(self.probe_segment).unwrap_or(0);
         path.waypoints.get(end).map_or(
             Pose {
                 pos: [0.0; 3],
@@ -391,14 +361,14 @@ fn options() -> Options {
 
 impl Options {
     /// The dungeon asked for; a name it does not know falls back to Deadmines, and says so.
-    fn dungeon(&self) -> &'static Dungeon {
-        let Some(name) = &self.dungeon else {
-            return &DEADMINES;
-        };
-        Dungeon::named(name).unwrap_or_else(|| {
-            println!("probe: no dungeon {name}, so Deadmines");
-            &DEADMINES
-        })
+    fn dungeon(&self) -> Result<&'static Dungeon, String> {
+        dungeons::table()?;
+        let name = self.dungeon.as_deref().unwrap_or("deadmines");
+        if let Some(d) = Dungeon::named(name) {
+            return Ok(d);
+        }
+        println!("probe: no dungeon {name}, so Deadmines");
+        Dungeon::named("deadmines").ok_or_else(|| "no deadmines in dungeons.json".to_owned())
     }
 }
 
@@ -427,7 +397,13 @@ fn main() -> AppExit {
     let renderer = idle_render_wenilla::install(&mut app, options.data.clone(), window);
     app.add_plugins(FrameStatsPlugin);
     let mut boxed: Box<dyn Renderer> = Box::new(renderer);
-    let dungeon = options.dungeon();
+    let dungeon = match options.dungeon() {
+        Ok(d) => d,
+        Err(e) => {
+            println!("probe: {e}");
+            return AppExit::error();
+        }
+    };
     let interior = boxed.load_interior(&dungeon.interior());
     let origin = dungeon.origin(options.arena);
 
@@ -966,17 +942,18 @@ fn finish(
 mod tests {
     use super::*;
 
-    // Each dungeon's built-in path parses, and the default stands at an arena of the right segment.
+    // [PRES-030] Each dungeon's path parses (every row of the shared table), and the default stands at an arena of the right segment.
     #[test]
     fn every_dungeon_has_a_default_arena() {
-        for name in ["deadmines", "rfc", "wc"] {
-            let dungeon = Dungeon::named(name).unwrap();
-            let path = DungeonPath::parse(dungeon.path).unwrap();
+        for dungeon in dungeons::table().unwrap() {
+            let name = &dungeon.folder;
+            let path = DungeonPath::parse(&dungeon.path).unwrap();
             let origin = dungeon.origin(None);
             assert!(
                 path.arena_overrides
                     .iter()
-                    .any(|arena| arena.segment == dungeon.segment && arena.origin == origin.pos),
+                    .any(|arena| arena.segment == dungeon.probe_segment
+                        && arena.origin == origin.pos),
                 "{name}"
             );
             assert_eq!(dungeon.origin(Some(0)).pos, path.arena_overrides[0].origin);

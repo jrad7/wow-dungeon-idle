@@ -111,7 +111,9 @@ mod tests {
     fn every_base_dungeon_can_be_locked() {
         let text =
             include_str!("../dungeons.json").replace("\"recorded\": true", "\"recorded\": false");
-        for name in ["ragefire_chasm", "wailing_caverns", "deadmines"] {
+        let config: crate::Config = serde_json::from_str(include_str!("../dungeons.json")).unwrap();
+        assert!(!config.dungeons.is_empty());
+        for name in config.dungeons.iter().map(|d| d.dungeon.as_str()) {
             let had_key = serde_json::from_str::<serde_json::Value>(&text).unwrap()["dungeons"]
                 .as_array()
                 .unwrap()
@@ -121,6 +123,37 @@ mod tests {
             let grown = usize::from(!had_key);
             assert_eq!(out.lines().count(), text.lines().count() + grown, "{name}");
             assert_eq!(apply(&out, name).unwrap(), None, "{name} locked");
+        }
+    }
+
+    // [PRES-030] Issue #31: every dungeon folder in content has an entry, and each entry's
+    // `entrance_trigger` is the `areatrigger_teleport` id its `entrance_source` names, so the wenilla
+    // examples' table (read from this file) zones in where the bake starts.
+    #[test]
+    fn every_content_dungeon_has_an_entry_and_its_trigger() {
+        let config: crate::Config = serde_json::from_str(include_str!("../dungeons.json")).unwrap();
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/base/dungeons");
+        let mut folders: Vec<String> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        folders.sort();
+        let mut entries: Vec<String> = config.dungeons.iter().map(|d| d.dungeon.clone()).collect();
+        entries.sort();
+        assert_eq!(entries, folders);
+        let mut aliases = std::collections::BTreeSet::new();
+        for d in &config.dungeons {
+            assert!(
+                d.entrance_source
+                    .contains(&format!("areatrigger_teleport {},", d.entrance_trigger)),
+                "{}: {}",
+                d.dungeon,
+                d.entrance_source
+            );
+            for alias in &d.aliases {
+                assert!(aliases.insert(alias.clone()), "alias {alias} used twice");
+                assert!(!folders.contains(alias), "alias {alias} is a folder");
+            }
         }
     }
 }

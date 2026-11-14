@@ -223,10 +223,16 @@ mod tests {
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base")
     }
 
-    // [PRES-043] Every arena of every dungeon makes a tour stop, each named by its segment.
+    // [PRES-043] Every arena of every dungeon in content makes a tour stop, each named by its segment.
     #[test]
     fn a_tour_has_a_stop_per_arena() {
-        for dungeon in ["ragefire_chasm", "wailing_caverns", "deadmines"] {
+        let mut dungeons: Vec<String> = std::fs::read_dir(content().join("dungeons"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        dungeons.sort();
+        assert!(!dungeons.is_empty());
+        for dungeon in &dungeons {
             let tour = Tour::new(&content(), dungeon, PathBuf::from("unused")).expect("a tour");
             assert!(tour.arenas.len() > 10, "{dungeon}: {}", tour.arenas.len());
             assert!(tour.arenas.iter().all(|(_, name)| !name.is_empty()));

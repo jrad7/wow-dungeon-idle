@@ -22,7 +22,7 @@ use crate::inputs::{EquipSpells, Inputs, ItemTags};
 use crate::item_stats::{item_stats, raw_json};
 use crate::json::Json;
 use crate::loot::LootTables;
-use crate::output::{Dungeon, Plan, Section};
+use crate::output::{Plan, Section};
 use crate::report::Report;
 
 /// Report list: items a loot table reaches that a skip rule removes ([PROG-030]).
@@ -90,9 +90,9 @@ pub fn add_to_plan(
     let mut placed = BTreeSet::new();
     // Across dungeons too: `Plan` only sees repeats within one file.
     let mut entry_of_id: BTreeMap<ItemId, i64> = BTreeMap::new();
-    for dungeon in Dungeon::ALL {
+    for dungeon in inputs.dungeons.iter().map(|dungeon| &dungeon.slug) {
         let mut reached = BTreeSet::new();
-        for kit in inputs.kits.iter().filter(|kit| kit.dungeon == dungeon) {
+        for kit in inputs.kits.iter().filter(|kit| kit.dungeon == *dungeon) {
             let loot_id = loot_ids.get(&kit.entry).ok_or_else(|| {
                 anyhow!("creature_kits.json: entry {} has no template", kit.entry)
             })?;
@@ -101,7 +101,7 @@ pub fn add_to_plan(
         let listed: BTreeSet<i64> = inputs
             .extra_items
             .iter()
-            .filter(|extra| extra.dungeon == dungeon)
+            .filter(|extra| extra.dungeon == *dungeon)
             .map(|extra| extra.entry)
             .collect();
         reached.extend(&listed);
@@ -115,10 +115,7 @@ pub fn add_to_plan(
             let name = row.text("name")?.unwrap_or_default();
             if let Some(reason) = skip_reason(*row)? {
                 placed.insert(entry);
-                report.add(
-                    SKIPPED,
-                    format!("{}: {entry} {name}: {reason}", dungeon.slug()),
-                );
+                report.add(SKIPPED, format!("{dungeon}: {entry} {name}: {reason}"));
                 continue;
             }
             // [CONTENT-033] a reference the loot stage dropped reaches an item without

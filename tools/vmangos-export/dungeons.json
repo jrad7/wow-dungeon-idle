@@ -1,0 +1,32 @@
+{
+  "dungeons": [
+    {
+      "slug": "ragefire_chasm",
+      "map_id": 389,
+      "health_scale_bp": 22000,
+      "damage_scale_bp": 18500,
+      "armor_scale_bp": 10000
+    },
+    {
+      "slug": "wailing_caverns",
+      "map_id": 43,
+      "health_scale_bp": 22000,
+      "damage_scale_bp": 22000,
+      "armor_scale_bp": 10000
+    },
+    {
+      "slug": "deadmines",
+      "map_id": 36,
+      "health_scale_bp": 20000,
+      "damage_scale_bp": 17000,
+      "armor_scale_bp": 10000
+    },
+    {
+      "slug": "shadowfang_keep",
+      "map_id": 33,
+      "health_scale_bp": 20000,
+      "damage_scale_bp": 27000,
+      "armor_scale_bp": 10000
+    }
+  ]
+}

@@ -184,20 +184,27 @@ fn faction_class_split() {
 }
 
 // [SIM-041] every ChoiceKind ships a default policy; spec 13: RFC is the root
-// dungeon; spec 07 §5.1: both faction rosters can be generated.
+// dungeon; spec 07 §5.1: both faction rosters can be generated. [DGN-006]
+// Every `dungeons/<d>/` folder holds `dungeon:<d>` and every dungeon has a
+// folder, so a new dungeon needs no edit here.
 #[test]
 fn base_pack_covers_policies_dungeon_and_races() {
     let db = base();
     assert_eq!(db.table::<kind::Policy>().len(), 8);
-    let dungeons: Vec<&str> = db.table::<kind::Dungeon>().ids().collect();
-    assert_eq!(
-        dungeons,
-        [
-            "dungeon:deadmines",
-            "dungeon:ragefire_chasm",
-            "dungeon:wailing_caverns"
-        ]
-    );
+    let dungeons: BTreeSet<String> = db
+        .table::<kind::Dungeon>()
+        .ids()
+        .map(str::to_owned)
+        .collect();
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base/dungeons");
+    let folders: BTreeSet<String> = std::fs::read_dir(&dir)
+        .expect("content/base/dungeons")
+        .map(|e| e.expect("dir entry"))
+        .filter(|e| e.path().is_dir())
+        .map(|e| format!("dungeon:{}", e.file_name().to_string_lossy()))
+        .collect();
+    assert_eq!(dungeons, folders, "dungeon ids vs dungeons/<slug>/ folders");
+    assert!(dungeons.contains("dungeon:ragefire_chasm"));
     let rfc = db
         .by_id(&DungeonId::new("dungeon:ragefire_chasm").unwrap())
         .unwrap();
@@ -206,7 +213,8 @@ fn base_pack_covers_policies_dungeon_and_races() {
         "RFC must be the root dungeon"
     );
     assert_eq!(db.table::<kind::Race>().len(), 8);
-    assert_eq!(db.tuning().progression.level_cap, 25);
+    // Issue #31 (D1) raised the cap from 25.
+    assert_eq!(db.tuning().progression.level_cap, 30);
 }
 
 // [ABIL-024] [V1-004] An aura that triggers an enemy-side ability aims it at
@@ -403,10 +411,10 @@ fn base_pack_has_the_v1_events() {
     assert_eq!(labels, ["Kneel and pray", "Move on"]);
 }
 
-// [RUN-026] [RUN-027] Spec 06 §3.11 (issue #17, I17.2, D4): every v1
+// [RUN-026] [RUN-027] [DGN-003] Spec 06 §3.11 (issue #17, I17.2, D4): every
 // dungeon has an entrance table of the five shared events at weight 10 and
-// its own at 15; each listed event exists, has a free option, and starts no
-// fight and costs no gold.
+// its own at 15, listed by no other dungeon; each listed event exists, has a
+// free option, and starts no fight and costs no gold.
 #[test]
 fn every_dungeon_has_prelude_events() {
     let db = base();
@@ -417,23 +425,26 @@ fn every_dungeon_has_prelude_events() {
         "event:prelude.refreshment_table",
         "event:prelude.entrance_quest",
     ];
-    for (dungeon, own) in [
-        ("dungeon:ragefire_chasm", "event:prelude.neeru_fireblade"),
-        (
-            "dungeon:wailing_caverns",
-            "event:prelude.disciple_of_naralex",
-        ),
-        ("dungeon:deadmines", "event:prelude.red_bandana"),
-    ] {
-        let def = db.by_id(&DungeonId::new(dungeon).unwrap()).unwrap();
+    let mut owners: BTreeMap<&str, &str> = BTreeMap::new();
+    for (_, def) in db.table::<kind::Dungeon>().iter() {
+        let dungeon = def.id.as_str();
         let table: Vec<(&str, u32)> = def
             .prelude_events
             .iter()
             .map(|e| (e.event.as_str(), e.weight))
             .collect();
+        let own: Vec<&str> = table
+            .iter()
+            .map(|&(e, _)| e)
+            .filter(|e| !shared.contains(e))
+            .collect();
+        assert_eq!(own.len(), 1, "{dungeon}: one prelude event of its own");
         let mut want: Vec<(&str, u32)> = shared.iter().map(|&e| (e, 10)).collect();
-        want.push((own, 15));
+        want.push((own[0], 15));
         assert_eq!(table, want, "{dungeon}");
+        if let Some(other) = owners.insert(own[0], dungeon) {
+            panic!("{} is listed by {other} and {dungeon}", own[0]);
+        }
         for e in &def.prelude_events {
             let ev = db.by_id(&e.event).expect("listed prelude event exists");
             assert!(
@@ -519,30 +530,27 @@ fn base_pack_has_the_v1_traits() {
 }
 
 // [V1-001] [V1-002] [V1-004] [V1-005] [V1-006] [V1-007] Spec 13 §3, §7.3
-// and §9 (task 1.10.3): the three v1 dungeons, map ids 389/43/36, both
-// factions, the unlock chain RFC → WC → DM; every boss segment is an
-// encounter-free approach; every trash zone has 3–6 packs whose weights
-// sum to 100; every boss has two non-basic abilities or a scripted
-// opening aura.
+// and §9 (task 1.10.3), carried to every dungeon by spec 14 §3: the v1
+// dungeons keep map ids 389/43/36; every dungeon is both factions; every
+// boss segment is an encounter-free approach; every trash zone has 3–6
+// packs whose weights sum to 100; every boss has two non-basic abilities or
+// a scripted opening aura. The unlock chain is `dungeons_form_one_unlock_chain`.
 #[test]
 fn v1_dungeons_follow_spec_13() {
     use idle_content::run::{BossNode, Classification, Node};
     let db = base();
-    let chain = [
-        ("dungeon:ragefire_chasm", 389, None),
-        (
-            "dungeon:wailing_caverns",
-            43,
-            Some("dungeon:ragefire_chasm"),
-        ),
-        ("dungeon:deadmines", 36, Some("dungeon:wailing_caverns")),
+    let v1_maps = [
+        ("dungeon:ragefire_chasm", 389),
+        ("dungeon:wailing_caverns", 43),
+        ("dungeon:deadmines", 36),
     ];
-    for (id, map_id, requires) in chain {
+    for (id, map_id) in v1_maps {
         let d = db.by_id(&DungeonId::new(id).unwrap()).unwrap();
         assert_eq!(d.interior.map_id, map_id, "{id}");
+    }
+    for (_, d) in db.table::<kind::Dungeon>().iter() {
+        let id = d.id.as_str();
         assert_eq!(d.factions.len(), 2, "{id}: faction both");
-        let req: Vec<&str> = d.unlock_requires.iter().map(|r| r.as_str()).collect();
-        assert_eq!(req, requires.into_iter().collect::<Vec<_>>(), "{id}");
         let mut weights: BTreeMap<&str, (u32, usize)> = BTreeMap::new();
         for e in &d.pack_table {
             for z in &e.zones {
@@ -578,6 +586,146 @@ fn v1_dungeons_follow_spec_13() {
                 }
             }
         }
+    }
+}
+
+// [DGN-001] [DGN-012] Spec 14 §3.1/§4.3: Shadowfang Keep's eight bosses are
+// exported as `Boss` at their vmangos levels, every other creature spec 14
+// §4.2 names as `Elite`, and Archmage Arugal's kit holds the threat wipe.
+#[test]
+fn sfk_creatures_follow_spec_14() {
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let bosses = [
+        ("rethilgore", 20),
+        ("razorclaw_the_butcher", 22),
+        ("baron_silverlaine", 24),
+        ("commander_springvale", 24),
+        ("odo_the_blindwatcher", 24),
+        ("fenrus_the_devourer", 25),
+        ("wolf_master_nandos", 25),
+        ("archmage_arugal", 26),
+    ];
+    for (slug, level) in bosses {
+        let c = db
+            .by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap();
+        assert_eq!(c.classification, Classification::Boss, "{slug}");
+        assert_eq!(c.level, [level, level], "{slug}");
+    }
+    let trash = [
+        "shadowfang_whitescalp",
+        "bleak_worg",
+        "slavering_worg",
+        "shadowfang_moonwalker",
+        "haunted_servitor",
+        "shadowfang_darksoul",
+        "shadowfang_glutton",
+        "fel_steed",
+        "shadow_charger",
+        "shadowfang_wolfguard",
+        "wolfguard_worg",
+        "wailing_guardsman",
+        "tormented_officer",
+        "vile_bat",
+        "blood_seeker",
+        "son_of_arugal",
+        "lupine_horror",
+        "shadowfang_ragetooth",
+    ];
+    for slug in trash {
+        let c = db
+            .by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap();
+        assert_eq!(c.classification, Classification::Elite, "{slug}");
+        assert!((18..=25).contains(&c.level[0]), "{slug}: {:?}", c.level);
+    }
+    let arugal = db
+        .by_id(&CreatureId::new("creature:archmage_arugal").unwrap())
+        .unwrap();
+    let wipes_threat = arugal.abilities.iter().any(|a| {
+        let ability = db.by_id(a).unwrap();
+        matches!(
+            ability.targeting,
+            Targeting::Side {
+                side: Side::Enemies,
+                ..
+            }
+        ) && ability.effects.iter().any(|e| {
+            matches!(
+                e,
+                Effect::ModifyThreat {
+                    op: idle_content::abilities::ThreatOp::Set(0),
+                    ..
+                }
+            )
+        })
+    });
+    assert!(wipes_threat, "Arugal has no party-wide threat wipe");
+}
+
+// [DGN-002] Spec 14 §3.4 (generalises spec 13 §7.3's RFC → WC → DM): the
+// `unlock_requires` graph of every dungeon in content is one chain rooted at
+// RFC, each dungeon's tier one more than the tier of the one it requires.
+#[test]
+fn dungeons_form_one_unlock_chain() {
+    let db = base();
+    let mut dungeons: Vec<_> = db.table::<kind::Dungeon>().iter().map(|(_, d)| d).collect();
+    dungeons.sort_by_key(|d| d.tier);
+    let root = dungeons[0];
+    assert_eq!(root.id.as_str(), "dungeon:ragefire_chasm");
+    assert!(
+        root.unlock_requires.is_empty(),
+        "RFC must be the root dungeon"
+    );
+    assert_eq!(root.tier, 1);
+    for pair in dungeons.windows(2) {
+        let (prev, next) = (pair[0], pair[1]);
+        let req: Vec<&str> = next.unlock_requires.iter().map(|r| r.as_str()).collect();
+        assert_eq!(req, [prev.id.as_str()], "{} requires", next.id);
+        assert_eq!(next.tier, prev.tier + 1, "{} tier", next.id);
+    }
+}
+
+// [DGN-003] [V1-007] Spec 14 §3.4: every dungeon's clear chest is
+// `loot:chest.<slug>`, its first roll is guaranteed and draws only Uncommon or
+// better, and the first clear unlocks at least one modifier.
+#[test]
+fn every_dungeon_has_its_clear_chest_and_a_modifier() {
+    let db = base();
+    for (_, d) in db.table::<kind::Dungeon>().iter() {
+        let id = d.id.as_str();
+        let slug = id.strip_prefix("dungeon:").unwrap();
+        assert_eq!(d.clear_loot.as_str(), format!("loot:chest.{slug}"), "{id}");
+        let chest = db.by_id(&d.clear_loot).expect("chest resolves");
+        let first = chest.entries.first().expect("chest has a roll");
+        assert_eq!(first.chance_bp, 10000, "{id}: first roll is guaranteed");
+        let mut stack = vec![first.clone()];
+        let mut items = 0;
+        while let Some(e) = stack.pop() {
+            if let Some(i) = &e.item {
+                items += 1;
+                let def = db.by_id(i).expect("item resolves");
+                assert!(def.quality >= Quality::Uncommon, "{id}: {i} below Uncommon");
+            }
+            if let Some(r) = &e.reference {
+                stack.extend(db.by_id(r).expect("reference resolves").entries.clone());
+            }
+        }
+        assert!(items > 0, "{id}: the guaranteed roll holds no item");
+        assert!(!d.unlocks_modifiers.is_empty(), "{id}: unlocks no modifier");
+    }
+}
+
+// [DGN-004] Spec 14 §3.4: no dungeon's level range tops the level cap.
+#[test]
+fn every_dungeon_fits_the_level_cap() {
+    let db = base();
+    let cap = db.tuning().progression.level_cap;
+    for (_, d) in db.table::<kind::Dungeon>().iter() {
+        let [lo, hi] = d.level_range;
+        assert!(lo <= hi && hi <= cap, "{}: {lo}-{hi} vs cap {cap}", d.id);
     }
 }
 
@@ -948,7 +1096,12 @@ fn every_gear_pool_item_is_real_or_a_stand_in_with_a_reason() {
         }
         stand_ins += 1;
         let reason = source.and_then(|s| s.notes.as_deref());
-        if !reason.is_some_and(|n| n.starts_with("Stand-in (D3, task 2.3.6): ")) {
+        // D3's stand-ins, and the level-30 band's (issue #31), each say why.
+        let prefixes = [
+            "Stand-in (D3, task 2.3.6): ",
+            "Stand-in (issue #31, I31.6): ",
+        ];
+        if !reason.is_some_and(|n| prefixes.iter().any(|p| n.starts_with(p))) {
             wrong.push(i.id.as_str());
         }
     }
@@ -989,8 +1142,9 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
         }
     }
     assert_eq!(wrong, Vec::<&str>::new());
-    // Spec 13's 53 kits: `tools/vmangos-export/creature_kits.json`.
-    assert_eq!(checked, 53);
+    // Spec 13's 53 kits and spec 14's 26 for Shadowfang Keep (issue #31, I31.8):
+    // `tools/vmangos-export/creature_kits.json`.
+    assert_eq!(checked, 53 + 26);
 }
 
 // [V1-003] Spec 09 §6: everything that can be worn says what it looks like: the export's
@@ -1021,7 +1175,10 @@ fn every_wearable_item_has_a_display_id() {
     }
     assert_eq!(wrong, Vec::<&str>::new());
     assert_eq!(consumables, 4);
-    assert_eq!(worn, 605 + 25, "the export's items and the stand-ins");
+    // Issue #31, I31.6: the export's 31 items of the [30,34] band and bracket_blue's level-25
+    // tier, and the band's 4 stand-ins.
+    // I31.8: Shadowfang Keep's 79 exported items.
+    assert_eq!(worn, 636 + 29 + 79, "the export's items and the stand-ins");
 }
 
 // [PRES-063] The tooltip's speed line: an item that deals damage says how fast, the
@@ -1044,7 +1201,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 }
 
 // [V1-003] Spec 09 §6: `creature_equip_template` reaches every creature that has a row
-// (34 of the 53 kits; the exporter stops on one that does not resolve). The hands are the
+// (34 of spec 13's 53 kits, and 6 of Shadowfang Keep's 26; the exporter stops on one that does
+// not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
 fn kit_creatures_hold_their_weapons() {
@@ -1063,7 +1221,7 @@ fn kit_creatures_hold_their_weapons() {
         .iter()
         .filter(|(_, c)| !c.display.held.is_empty())
         .count();
-    assert_eq!(armed, 34);
+    assert_eq!(armed, 34 + 6);
     // Scimitar and falchion: two weapons.
     assert_eq!(
         held("creature:edwin_vancleef"),
@@ -1226,13 +1384,29 @@ fn creature_abilities_live_in_their_directory_under_their_prefix() {
     for id in ids_in(&root) {
         assert!(!id.starts_with("ability:creature."), "{id}");
     }
-    // Each file is a dungeon's, or the shared `common` and `events`.
+    // Each file is a dungeon's, or the shared `common` and `events`. A dungeon's creatures are
+    // exported before its def exists (spec 14 §3.3), so a slug in the exporter's dungeon set
+    // counts too.
+    let exported: serde_json::Value = serde_json::from_slice(
+        &std::fs::read(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools/vmangos-export/dungeons.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let exported: Vec<&str> = exported["dungeons"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| d["slug"].as_str().unwrap())
+        .collect();
     for entry in std::fs::read_dir(root.join("creatures")).unwrap() {
         let path = entry.unwrap().path();
         let stem = path.file_stem().unwrap().to_str().unwrap().to_owned();
         let dungeon = format!("dungeon:{stem}");
         assert!(
             ["common", "events"].contains(&stem.as_str())
+                || exported.contains(&stem.as_str())
                 || db.table::<kind::Dungeon>().contains(&dungeon),
             "{path:?}"
         );

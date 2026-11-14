@@ -281,6 +281,56 @@
             "armor": 800,
             "crit_bp": 500
           }
+        },
+        {
+          "level": 26,
+          "stats": {
+            "health": 612,
+            "resource_max": 1000,
+            "attack_power": 124,
+            "armor": 830,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 27,
+          "stats": {
+            "health": 634,
+            "resource_max": 1000,
+            "attack_power": 128,
+            "armor": 860,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 28,
+          "stats": {
+            "health": 656,
+            "resource_max": 1000,
+            "attack_power": 132,
+            "armor": 890,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 29,
+          "stats": {
+            "health": 678,
+            "resource_max": 1000,
+            "attack_power": 136,
+            "armor": 920,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 30,
+          "stats": {
+            "health": 700,
+            "resource_max": 1000,
+            "attack_power": 140,
+            "armor": 950,
+            "crit_bp": 500
+          }
         }
       ],
       "specs": [
@@ -316,7 +366,8 @@
             "talent:warrior.protection.toughness",
             "talent:warrior.protection.defiance",
             "talent:warrior.protection.improved_taunt",
-            "talent:warrior.protection.vitality"
+            "talent:warrior.protection.vitality",
+            "talent:warrior.protection.last_stand"
           ]
         },
         {
@@ -350,7 +401,8 @@
             "talent:warrior.fury.cruelty",
             "talent:warrior.fury.enrage",
             "talent:warrior.fury.flurry",
-            "talent:warrior.fury.bloodthirst"
+            "talent:warrior.fury.bloodthirst",
+            "talent:warrior.fury.improved_battle_shout"
           ]
         }
       ],

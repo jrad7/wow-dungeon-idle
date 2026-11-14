@@ -88,6 +88,30 @@
       "grant": {
         "aura": "aura:talent.rogue.relentless_strikes"
       }
+    },
+    {
+      "id": "talent:rogue.combat.adrenaline_rush",
+      "spec": "spec:rogue.combat",
+      "tier": 30,
+      "name": "Adrenaline Rush",
+      "icon": "Spell_Shadow_ShadowWordDominate",
+      "description": "Action speed increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.rogue.adrenaline_rush"
+      },
+      "notes": "Vanilla Adrenaline Rush (Combat), faster energy on a cooldown, as action speed."
+    },
+    {
+      "id": "talent:rogue.combat.blade_flurry",
+      "spec": "spec:rogue.combat",
+      "tier": 30,
+      "name": "Blade Flurry",
+      "icon": "Ability_Warrior_PunishingBlow",
+      "description": "Physical damage done increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.rogue.blade_flurry"
+      },
+      "notes": "Vanilla Blade Flurry (Combat), strikes on a second target, as physical damage done."
     }
   ]
 }

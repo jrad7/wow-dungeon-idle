@@ -8,7 +8,7 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 
 - **Tuning:** all nine `tuning:*` tables. Combat, run, loot, guild, save values
   are the spec starting values; `tuning:gear_presets` (task 1.1.7) has
-  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 25, talent tiers 10/15/20/25, XP
+  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 30, talent tiers 10/15/20/25/30 (issue #31), XP
   curve to level 60 (spec 08 §3.2).
 - **Classes:** all nine v1 classes and sixteen specs of spec 05 §6 (task
   1.10.1): Warrior (Protection, Fury), Paladin (Protection, Holy,
@@ -16,8 +16,10 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Druid (Feral, Restoration, Balance), Priest (Holy, Shadow), Mage (Fire),
   Rogue (Combat), Hunter (Marksmanship), Warlock (Affliction). Each spec has
   its kit, a default gambit list that uses every kit ability, and 2 talents
-  per tier (talent auras in `auras/talents.json`). Base stats for levels
-  1–25 are placeholder linear curves (first balance pass is task 1.10.4).
+  per tier (talent auras in `auras/talents.json`; tier 30's carry a `notes`
+  line naming the vanilla talent each stands for). Base stats for levels
+  1–25 are placeholder linear curves (first balance pass is task 1.10.4),
+  26–30 extended by `just levels 30 --write` (issue #31).
   Where a kit differs from the spec 05 tables (an unlock level moved for
   `[ABIL-040]`, a part not expressible yet), the ability or aura says so in
   its `notes`. Holy Priest's Dispel Magic (task 1.1.15) dispels the tank and
@@ -52,11 +54,14 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   white, and world-drop greens as the Rare/Epic upgrade tier. The real greens of
   ilvl 15-20 are also in RFC's chest reference table (spec 13 §4.4).
   `items/random_gear.json` holds only the stand-ins for floors vanilla leaves
-  empty, each with its reason in `source.notes`.
+  empty, each with its reason in `source.notes`. The `[30,34]` band came with
+  the level-30 cap (issue #31): only items of required level 30 are in it, as
+  no hero is above 30, and its whites at 31-32 wait for a higher cap.
 - **Balance gear** (task 2.3.6, D3): `tuning:gear_presets`'s `bracket_blue` set
   (spec 12 `[TEST-043]`) is the best real item per slot at required level 17 or
-  below and 23 or below, Rare where vanilla has one and Uncommon where it does
-  not. `items/bracket_blue.json` holds only the head and neck stand-ins, as
+  below, 23 or below and 25 or below (the last added for the level-30 cap,
+  issue #31), Rare where vanilla has one and Uncommon where it does not; an
+  item no spec wears over its other choices is left out. `items/bracket_blue.json` holds only the head and neck stand-ins, as
   vanilla has none in reach. Not `random_gear`, so no generated kit draws them.
 - `policy_defaults.json` covers all seven `ChoiceKind`s.
 - **Ragefire Chasm:** `dungeons/ragefire_chasm/` (13 segments, 4 bosses, 8
@@ -80,18 +85,33 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   promises an Uncommon (WC's includes the quest-reward stand-ins, and those no
   table reaches are exported through `tools/vmangos-export/extra_items.txt`).
   Clearing WC unlocks Venomous, DM Enraged.
+- **Shadowfang Keep** (spec 14 §4, issue #31): its 26 creatures (8 bosses,
+  18 trash) are exported into `generated/*/shadowfang_keep.json` from the
+  kits in `tools/vmangos-export/creature_kits.json` (I31.8); their abilities,
+  auras and gambit lists are in `{abilities/creatures,auras,gambits}/shadowfang_keep.json`.
+  The Ragetooth's low-health rage, Springvale's Devotion Aura and Holy Light
+  and Arugal's threat wipe (Shadow Port) are gambits. `dungeons/shadowfang_keep/`
+  (I31.9) has 17 segments in five zones, the eight bosses in the vanilla walk
+  order with Archmage Arugal as the clear node, 14 trash packs, and a walk
+  `just path-author` generated (two `links` in `tools/path-author/dungeons.json`
+  join the upper keep). The boss packs' `opening_auras` in
+  `auras/shadowfang_keep.json` carry Odo's Howling Rage at 75/45/25 % and
+  Nandos's three inactive worgs (`activate` at 50 %, enrage at 25 %, as
+  VanCleef). `loot/shadowfang_keep.json` holds the chest and its table of the
+  boss drops. Its own prelude is `event:prelude.dalaran_ward`; clearing it
+  unlocks Cursed (enemies +30 % shadow damage).
 
 ## What is real and what is authored
 
-Since Phase 2 the three dungeons' creatures, items and loot come from the pinned vmangos
+Since Phase 2 the dungeons' creatures, items and loot come from the pinned vmangos
 snapshot (`tools/vmangos-export/SOURCE.md`) through `just export`. `generated/` is never
 edited by hand: `just export-check` proves it matches the dump byte for byte, and the
 export report, `tools/vmangos-export/export_report.txt`, lists everything skipped or
 unmapped.
 
-- **Exporter inputs:** creature kits (`creature_kits.json`), item tags (`item_tags.json`),
-  extra items (`extra_items.txt`) and each dungeon's creature scale (`dungeon_scales.json`,
-  ADR-0048 D4) in `tools/vmangos-export/` are hand-authored and merged at export time
+- **Exporter inputs:** the dungeon list with each map id and creature scale
+  (`dungeons.json`, ADR-0048 D4), creature kits (`creature_kits.json`), item tags
+  (`item_tags.json`) and extra items (`extra_items.txt`) in `tools/vmangos-export/` are hand-authored and merged at export time
   (ADR-0045). A creature's stats are tuned per dungeon there, never in `generated/`. A creature def must match its kit:
   `tools/vmangos-export/tests/kits.rs`. Only a whole-definition replacement goes in
   `overrides/`.

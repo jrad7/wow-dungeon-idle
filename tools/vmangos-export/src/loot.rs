@@ -29,10 +29,10 @@ use anyhow::{Context, Result, anyhow, bail, ensure};
 use idle_content::id::{CreatureId, ItemId};
 
 use crate::dump::{Dump, Row};
-use crate::inputs::Inputs;
+use crate::inputs::{Dungeons, Inputs};
 use crate::items::skip_reason;
 use crate::json::Json;
-use crate::output::{Dungeon, Plan, Section};
+use crate::output::{DungeonSlug, Plan, Section};
 use crate::report::Report;
 
 /// Report list: a quest row, which is not a drop (spec 08 §3.7).
@@ -72,7 +72,7 @@ struct Entry {
 
 #[derive(Debug)]
 struct CreatureTable {
-    dungeon: Dungeon,
+    dungeon: DungeonSlug,
     loot_id: i64,
     entries: Vec<Entry>,
     coin: Option<[i64; 2]>,
@@ -84,9 +84,9 @@ pub struct LootTables<'a> {
     creatures: BTreeMap<i64, CreatureTable>,
     references: BTreeMap<i64, Vec<Entry>>,
     /// Where each surviving reference table goes: the first dungeon that reaches it.
-    placed: BTreeMap<i64, Dungeon>,
+    placed: BTreeMap<i64, DungeonSlug>,
     /// The first dungeon whose written tables name each item.
-    kept_items: BTreeMap<i64, Dungeon>,
+    kept_items: BTreeMap<i64, DungeonSlug>,
 }
 
 impl<'a> LootTables<'a> {
@@ -141,7 +141,7 @@ impl<'a> LootTables<'a> {
             creatures.insert(
                 kit.entry,
                 CreatureTable {
-                    dungeon: kit.dungeon,
+                    dungeon: kit.dungeon.clone(),
                     loot_id,
                     entries,
                     coin: coin_of(*template).with_context(|| label.clone())?,
@@ -150,7 +150,7 @@ impl<'a> LootTables<'a> {
         }
 
         prune(&mut creatures, &mut references, report);
-        let (placed, kept_items) = place(&creatures, &references);
+        let (placed, kept_items) = place(&inputs.dungeons, &creatures, &references);
         Ok(Self {
             rows,
             creatures,
@@ -166,8 +166,8 @@ impl<'a> LootTables<'a> {
     }
 
     /// The first dungeon whose surviving tables name this item, if any ([CONTENT-033]).
-    pub fn kept_in(&self, item: i64) -> Option<Dungeon> {
-        self.kept_items.get(&item).copied()
+    pub fn kept_in(&self, item: i64) -> Option<&DungeonSlug> {
+        self.kept_items.get(&item)
     }
 
     /// Adds every item row the kit's source table reaches through its references, skipped
@@ -224,7 +224,7 @@ impl<'a> LootTables<'a> {
                     source_json(table.loot_id, "creature_loot_template"),
                 ));
             }
-            plan.add(Section::Loot, table.dungeon, object(fields))?;
+            plan.add(Section::Loot, &table.dungeon, object(fields))?;
         }
         for (id, dungeon) in &self.placed {
             let entries = self
@@ -236,7 +236,7 @@ impl<'a> LootTables<'a> {
                 ("entries", entries_json(entries, item_ids)?),
                 ("source", source_json(*id, "reference_loot_template")),
             ];
-            plan.add(Section::Loot, *dungeon, object(fields))?;
+            plan.add(Section::Loot, dungeon, object(fields))?;
         }
         Ok(())
     }
@@ -494,25 +494,26 @@ fn prune(
     });
 }
 
-/// Puts each reference table in the first of RFC, WC, DM that reaches it, and each item the
-/// surviving tables name in the first that names it.
+/// Puts each reference table in the first dungeon, in `dungeons.json` order, that reaches it,
+/// and each item the surviving tables name in the first that names it.
 fn place(
+    dungeons: &Dungeons,
     creatures: &BTreeMap<i64, CreatureTable>,
     references: &BTreeMap<i64, Vec<Entry>>,
-) -> (BTreeMap<i64, Dungeon>, BTreeMap<i64, Dungeon>) {
+) -> (BTreeMap<i64, DungeonSlug>, BTreeMap<i64, DungeonSlug>) {
     let mut placed = BTreeMap::new();
     let mut items = BTreeMap::new();
-    for dungeon in Dungeon::ALL {
-        for table in creatures.values().filter(|table| table.dungeon == dungeon) {
+    for dungeon in dungeons.iter().map(|dungeon| &dungeon.slug) {
+        for table in creatures.values().filter(|table| table.dungeon == *dungeon) {
             let mut pending: Vec<&Entry> = table.entries.iter().collect();
             while let Some(entry) = pending.pop() {
                 match entry.target {
                     Target::Item(item) => {
-                        items.entry(item).or_insert(dungeon);
+                        items.entry(item).or_insert_with(|| dungeon.clone());
                     }
                     Target::Reference(id) => {
                         if let MapEntry::Vacant(slot) = placed.entry(id) {
-                            slot.insert(dungeon);
+                            slot.insert(dungeon.clone());
                             pending.extend(references.get(&id).into_iter().flatten());
                         }
                     }

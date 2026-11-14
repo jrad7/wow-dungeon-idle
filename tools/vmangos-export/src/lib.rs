@@ -52,7 +52,8 @@ pub struct Export {
 pub fn build_plan(dump: &Dump, inputs: &Inputs) -> Result<Export> {
     let mut plan = Plan::default();
     let mut report = Report::default();
-    spawns::add_to_plan(dump, &mut plan)?;
+    inputs.check_kit_dungeons()?;
+    spawns::add_to_plan(dump, &inputs.dungeons, &mut plan)?;
     // Before the stages that need it: a creature names its table only if one survives,
     // and an item goes only if a surviving table names it.
     let loot = loot::LootTables::read(dump, inputs, &mut report)?;

@@ -118,6 +118,8 @@ issue, and `/continue-dev issue N` runs this loop for each of its tasks.
   dungeon folder, or the exporter's input files (ADR-0045).
 - `just content-validate` must pass with zero warnings.
 - Add `notes` when a value is a deliberate balance choice.
+- A new dungeon follows `docs/ADDING-A-DUNGEON.md` (spec 14 §3), step by step;
+  the `/add-dungeon` skill drafts its spec section and issue plan from the dump.
 
 ### 3.4 General
 

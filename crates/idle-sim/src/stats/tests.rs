@@ -291,10 +291,12 @@ fn class_base_reads_the_level_row() {
         t.get(t.key_str("class:warrior").unwrap())
     };
     assert_eq!(class_base(warrior, 1), warrior.base_stats[0].stats);
-    assert_eq!(class_base(warrior, 25), warrior.base_stats[24].stats);
+    let last = warrior.base_stats.len();
+    let top = u8::try_from(last).unwrap();
+    assert_eq!(class_base(warrior, top), warrior.base_stats[last - 1].stats);
     assert_eq!(
         class_base(warrior, 60),
-        warrior.base_stats[24].stats,
+        warrior.base_stats[last - 1].stats,
         "past the table: last row"
     );
     let creature: &CreatureDef = db.table::<kind::Creature>().iter().next().unwrap().1;

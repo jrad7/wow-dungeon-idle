@@ -81,6 +81,10 @@ use idle_render::{
 };
 use path_author::fit::ArenaFit;
 
+#[path = "shared/dungeons.rs"]
+mod dungeons;
+use dungeons::{Dungeon, content_dir, path_author_config};
+
 /// ADR-0047 D6's run speed, so a recording walks as the party will.
 const RUN_SPEED: f32 = 8.0;
 const FAST: f32 = 3.0;
@@ -121,58 +125,11 @@ const STUCK_SECS: f32 = 3.0;
 const SETTLE_SECS: f32 = 2.0;
 const SECS_TO_SAVE: f32 = 2.0;
 
-/// One dungeon: its interior, built-in `path.json` and `dungeon.json`, and the `AreaTrigger.dbc` row
-/// of its portal outside (vmangos `areatrigger_teleport`, `tools/path-author/dungeons.json`).
-struct Dungeon {
-    folder: &'static str,
-    entrance_trigger: u32,
-    map_id: u32,
-    wmo: &'static str,
-    path: &'static str,
-    def: &'static str,
-}
-
-const DUNGEONS: [Dungeon; 3] = [
-    Dungeon {
-        folder: "ragefire_chasm",
-        entrance_trigger: 2230,
-        map_id: 389,
-        wmo: "world/wmo/dungeon/kl_orgrimmarlavadungeon/lavadungeon.wmo",
-        path: include_str!("../../../content/base/dungeons/ragefire_chasm/path.json"),
-        def: include_str!("../../../content/base/dungeons/ragefire_chasm/dungeon.json"),
-    },
-    Dungeon {
-        folder: "wailing_caverns",
-        entrance_trigger: 228,
-        map_id: 43,
-        wmo: "world/wmo/dungeon/kl_wailing/wailingcaverns_instance.wmo",
-        path: include_str!("../../../content/base/dungeons/wailing_caverns/path.json"),
-        def: include_str!("../../../content/base/dungeons/wailing_caverns/dungeon.json"),
-    },
-    Dungeon {
-        folder: "deadmines",
-        entrance_trigger: 78,
-        map_id: 36,
-        wmo: "world/wmo/dungeon/az_deadmines/az_deadmines_b.wmo",
-        path: include_str!("../../../content/base/dungeons/deadmines/path.json"),
-        def: include_str!("../../../content/base/dungeons/deadmines/dungeon.json"),
-    },
-];
-
 impl Dungeon {
-    fn named(name: &str) -> Option<&'static Dungeon> {
-        let folder = match name {
-            "rfc" => "ragefire_chasm",
-            "wc" => "wailing_caverns",
-            other => other,
-        };
-        DUNGEONS.iter().find(|d| d.folder == folder)
-    }
-
     /// Each segment's id and whether it ends at a boss, from `dungeon.json`.
     fn segments(&self) -> Vec<SegmentInfo> {
         let json: serde_json::Value =
-            serde_json::from_str(self.def).expect("dungeon.json is built in and validated");
+            serde_json::from_str(&self.def).expect("dungeon.json is built in and validated");
         let item = json.get("items").and_then(|i| i.get(0)).unwrap_or(&json);
         item["segments"]
             .as_array()
@@ -825,15 +782,11 @@ impl Fit {
         let Some(data) = data else {
             return Fit::Failed("no client data (--data or IDLE_DATA)".to_owned());
         };
-        let config: path_author::Config =
-            match serde_json::from_str(include_str!("../../../tools/path-author/dungeons.json")) {
-                Ok(c) => c,
-                Err(e) => return Fit::Failed(format!("dungeons.json: {e}")),
-            };
-        let content = std::env::var_os("IDLE_CONTENT").map_or_else(
-            || PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/base")),
-            PathBuf::from,
-        );
+        let config = match path_author_config() {
+            Ok(c) => c,
+            Err(e) => return Fit::Failed(e),
+        };
+        let content = content_dir();
         let start = recording.points[0].pos;
         let extra: Vec<[f32; 3]> = recording
             .points
@@ -1150,7 +1103,8 @@ fn path_mode(options: &Options, dungeon: &Dungeon) -> Result<(Recording, PathBuf
             |dir| PathBuf::from(dir).join(format!("{}.json", dungeon.folder)),
         )
     });
-    let game = DungeonPath::parse(dungeon.path).expect("path.json is built in and tested");
+    let game = DungeonPath::parse(&dungeon.path)
+        .map_err(|e| format!("{}/path.json: {e}", dungeon.folder))?;
     let recording = match options.edit.as_deref() {
         None => Recording::new(id, game.waypoints[0].pos, segments),
         Some(which) => {
@@ -1176,13 +1130,21 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
+    let table = match dungeons::table() {
+        Ok(table) => table,
+        Err(e) => {
+            println!("record: {e}");
+            return AppExit::error();
+        }
+    };
     let name = options.dungeon.clone().unwrap_or_else(|| "rfc".to_owned());
     let dungeon = match (&options.dungeon, options.view) {
         (None, true) => None,
         _ => match Dungeon::named(&name) {
             Some(d) => Some(d),
             None => {
-                println!("record: no dungeon {name}; rfc, wc or deadmines");
+                let known: Vec<&str> = table.iter().map(|d| d.folder.as_str()).collect();
+                println!("record: no dungeon {name}; one of {}", known.join(", "));
                 return AppExit::error();
             }
         },
@@ -1286,7 +1248,7 @@ fn main() -> AppExit {
     }
     let viewing = framing.is_some();
     let fit = match dungeon {
-        Some(d) if !viewing => Fit::start(options.data.clone(), d.folder, &recording),
+        Some(d) if !viewing => Fit::start(options.data.clone(), &d.folder, &recording),
         _ => Fit::Off,
     };
     let exit = app
@@ -2339,15 +2301,23 @@ mod tests {
 
     fn rfc() -> (&'static Dungeon, DungeonPath) {
         let d = Dungeon::named("rfc").unwrap();
-        (d, DungeonPath::parse(d.path).unwrap())
+        (d, DungeonPath::parse(&d.path).unwrap())
+    }
+
+    /// RFC's path with no muster point (segment 0's arena): the tests that place or count one start
+    /// from none, whatever the hand-placed content holds (RFC has had one since cde6c2e).
+    fn rfc_no_muster() -> (&'static Dungeon, DungeonPath) {
+        let (d, mut path) = rfc();
+        path.arena_overrides.retain(|a| a.segment != 0);
+        (d, path)
     }
 
     // [PRES-030] Spec 09 §7 (task 5.5.1): `--edit` on a generated path, saved with no change, is the same
     // file, for each dungeon; the segments come from `dungeon.json`, bosses named.
     #[test]
     fn an_edit_saved_with_no_change_is_the_same_file() {
-        for d in &DUNGEONS {
-            let path = DungeonPath::parse(d.path).unwrap();
+        for d in dungeons::table().unwrap() {
+            let path = DungeonPath::parse(&d.path).unwrap();
             let segments = d.segments();
             assert_eq!(segments.len(), path.segments.len(), "{}", d.folder);
             assert!(segments.iter().any(|s| s.boss.is_some()), "{}", d.folder);
@@ -2357,6 +2327,36 @@ mod tests {
         }
         assert_eq!(Dungeon::named("wc").unwrap().folder, "wailing_caverns");
         assert!(Dungeon::named("stormwind").is_none());
+    }
+
+    // [PRES-030] The table is data (issue #31): one row per dungeon folder in content, each with
+    // `dungeon.json`'s interior, and every alias the tool took before still names its dungeon.
+    #[test]
+    fn record_table_reads_every_dungeon() {
+        let mut folders: Vec<String> = std::fs::read_dir(content_dir().join("dungeons"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        folders.sort();
+        let mut table: Vec<String> = dungeons::table()
+            .unwrap()
+            .iter()
+            .map(|d| d.folder.clone())
+            .collect();
+        table.sort();
+        assert_eq!(table, folders);
+        for d in dungeons::table().unwrap() {
+            assert!(d.map_id > 0 && d.wmo.ends_with(".wmo"), "{}", d.folder);
+            assert!(d.entrance_trigger > 0, "{}", d.folder);
+        }
+        for (alias, folder) in [
+            ("rfc", "ragefire_chasm"),
+            ("wc", "wailing_caverns"),
+            ("dm", "deadmines"),
+            ("deadmines", "deadmines"),
+        ] {
+            assert_eq!(Dungeon::named(alias).unwrap().folder, folder, "{alias}");
+        }
     }
 
     // [PRES-030] A new recording: drop, end, a boss's spot, undo; the file's spans touch, each waypoint
@@ -2396,7 +2396,7 @@ mod tests {
     // later spans; deleting a segment's only step is refused.
     #[test]
     fn an_edit_changes_only_the_segments_it_touches() {
-        let (d, game) = rfc();
+        let (d, game) = rfc_no_muster();
         let mut r = Recording::load(&game, d.segments()).unwrap();
         // Waypoint 1 is inside segment 0 (the entrance).
         assert!(game.segments[0].to > 1);
@@ -2439,7 +2439,7 @@ mod tests {
     // second press, kept through edits to the entrance, saved and read back, deleted like any arena.
     #[test]
     fn the_muster_point_is_placed_moved_and_kept() {
-        let (d, game) = rfc();
+        let (d, game) = rfc_no_muster();
         let mut r = Recording::load(&game, d.segments()).unwrap();
         let n = game.arena_overrides.len();
         assert!(!r.has_muster());
@@ -2501,7 +2501,7 @@ mod tests {
     // app's reader takes the file.
     #[test]
     fn arenas_move_add_and_delete() {
-        let (d, game) = rfc();
+        let (d, game) = rfc_no_muster();
         let mut r = Recording::load(&game, d.segments()).unwrap();
         let n = game.arena_overrides.len();
         assert!(n > 2);
@@ -2651,16 +2651,14 @@ mod tests {
             parse_script("wait 8\nkeep\nshot x.png\nquit\n").unwrap()[1],
             Command::Keep
         );
-        let config: serde_json::Value =
-            serde_json::from_str(include_str!("../../../tools/path-author/dungeons.json")).unwrap();
-        for d in &DUNGEONS {
-            let entry = config["dungeons"]
-                .as_array()
-                .unwrap()
+        let config = path_author_config().unwrap();
+        for d in dungeons::table().unwrap() {
+            let entry = config
+                .dungeons
                 .iter()
-                .find(|e| e["dungeon"] == d.folder)
+                .find(|e| e.dungeon == d.folder)
                 .unwrap();
-            let source = entry["entrance_source"].as_str().unwrap();
+            let source = &entry.entrance_source;
             assert!(
                 source.contains(&format!("areatrigger_teleport {},", d.entrance_trigger)),
                 "{}: {source}",

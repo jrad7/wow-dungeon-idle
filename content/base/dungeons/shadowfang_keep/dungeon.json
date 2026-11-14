@@ -1,0 +1,344 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:shadowfang_keep",
+      "name": "Shadowfang Keep",
+      "tier": 4,
+      "level_range": [
+        20,
+        26
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/ld_shadowfang/ld_shadowfanginterior.wmo",
+        "map_id": 33
+      },
+      "zones": [
+        "entry",
+        "courtyard",
+        "keep",
+        "ramparts",
+        "tower"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 90,
+        "max_steps_between_fights": 200
+      },
+      "pack_table": [
+        {
+          "pack": "pack:sfk.whitescalps",
+          "weight": 35,
+          "zones": [
+            "courtyard"
+          ]
+        },
+        {
+          "pack": "pack:sfk.worgs",
+          "weight": 30,
+          "zones": [
+            "courtyard"
+          ]
+        },
+        {
+          "pack": "pack:sfk.moonwalkers",
+          "weight": 35,
+          "zones": [
+            "courtyard"
+          ]
+        },
+        {
+          "pack": "pack:sfk.servitors",
+          "weight": 30,
+          "zones": [
+            "keep"
+          ]
+        },
+        {
+          "pack": "pack:sfk.steeds",
+          "weight": 20,
+          "zones": [
+            "keep"
+          ]
+        },
+        {
+          "pack": "pack:sfk.gluttons",
+          "weight": 25,
+          "zones": [
+            "keep"
+          ]
+        },
+        {
+          "pack": "pack:sfk.wolfguard",
+          "weight": 25,
+          "zones": [
+            "keep"
+          ]
+        },
+        {
+          "pack": "pack:sfk.guardsmen",
+          "weight": 30,
+          "zones": [
+            "ramparts"
+          ]
+        },
+        {
+          "pack": "pack:sfk.officers",
+          "weight": 30,
+          "zones": [
+            "ramparts"
+          ]
+        },
+        {
+          "pack": "pack:sfk.darksouls",
+          "weight": 25,
+          "zones": [
+            "ramparts"
+          ]
+        },
+        {
+          "pack": "pack:sfk.bats",
+          "weight": 15,
+          "zones": [
+            "ramparts"
+          ]
+        },
+        {
+          "pack": "pack:sfk.ragetooths",
+          "weight": 30,
+          "zones": [
+            "tower"
+          ]
+        },
+        {
+          "pack": "pack:sfk.lupine",
+          "weight": 30,
+          "zones": [
+            "tower"
+          ]
+        },
+        {
+          "pack": "pack:sfk.sons",
+          "weight": 40,
+          "zones": [
+            "tower"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.dalaran_ward",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "courtyard_gate",
+          "zone": "entry",
+          "length_ticks": 125,
+          "encounters": false
+        },
+        {
+          "id": "rethilgore_cells",
+          "zone": "courtyard",
+          "length_ticks": 88,
+          "encounters": false,
+          "node": {
+            "boss": "pack:sfk.rethilgore"
+          }
+        },
+        {
+          "id": "courtyard",
+          "zone": "courtyard",
+          "length_ticks": 114
+        },
+        {
+          "id": "stables",
+          "zone": "keep",
+          "length_ticks": 96,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "razorclaw_approach",
+          "zone": "keep",
+          "length_ticks": 39,
+          "encounters": false,
+          "node": {
+            "boss": "pack:sfk.razorclaw"
+          }
+        },
+        {
+          "id": "dining_hall",
+          "zone": "keep",
+          "length_ticks": 80
+        },
+        {
+          "id": "silverlaine_approach",
+          "zone": "keep",
+          "length_ticks": 30,
+          "encounters": false,
+          "node": {
+            "boss": "pack:sfk.silverlaine"
+          }
+        },
+        {
+          "id": "inner_courtyard",
+          "zone": "ramparts",
+          "length_ticks": 157
+        },
+        {
+          "id": "springvale_approach",
+          "zone": "ramparts",
+          "length_ticks": 54,
+          "encounters": false,
+          "node": {
+            "boss": "pack:sfk.springvale"
+          }
+        },
+        {
+          "id": "rampart_walk",
+          "zone": "ramparts",
+          "length_ticks": 191
+        },
+        {
+          "id": "odo_approach",
+          "zone": "ramparts",
+          "length_ticks": 70,
+          "encounters": false,
+          "node": {
+            "boss": "pack:sfk.odo"
+          }
+        },
+        {
+          "id": "tower_stairs",
+          "zone": "tower",
+          "length_ticks": 420
+        },
+        {
+          "id": "fenrus_approach",
+          "zone": "tower",
+          "length_ticks": 122,
+          "encounters": false,
+          "node": {
+            "boss": "pack:sfk.fenrus"
+          }
+        },
+        {
+          "id": "nandos_passage",
+          "zone": "tower",
+          "length_ticks": 285
+        },
+        {
+          "id": "nandos_approach",
+          "zone": "tower",
+          "length_ticks": 89,
+          "encounters": false,
+          "node": {
+            "boss": "pack:sfk.nandos"
+          }
+        },
+        {
+          "id": "arugals_study",
+          "zone": "tower",
+          "length_ticks": 122,
+          "encounters": false,
+          "node": {
+            "boss": "pack:sfk.arugal"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "tower",
+          "length_ticks": 10,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.shadowfang_keep",
+      "clear_xp": 1000,
+      "clear_guild_xp": 250,
+      "wipe_guild_xp": 60,
+      "clear_at_node": 15,
+      "recommended_item_level": 27,
+      "unlock_requires": [
+        "dungeon:deadmines"
+      ],
+      "unlocks_modifiers": [
+        "modifier:cursed"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenShadowfangKeep.blp",
+      "source": {
+        "notes": "Spec 14 §4. The hall view is a first guess from the Silverpine exit point (-233.0, 1567.5, 76.9) looking north at the gate, for the owner to frame with `just hall-view shadowfang_keep`."
+      },
+      "hall_view": {
+        "map_id": 0,
+        "wmo": "world/wmo/dungeon/ld_shadowfang/ld_shadowfang.wmo",
+        "camera": {
+          "pos_milli": [
+            -229500,
+            1576400,
+            78900
+          ],
+          "look_at_milli": [
+            -229500,
+            1600000,
+            85000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

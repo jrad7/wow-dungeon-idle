@@ -629,8 +629,18 @@ fn snapshot_shows_what_start_run_refuses() {
     use crate::snapshot::DungeonLock;
     let check = |game: &Game| {
         let progress = game.snapshot().progress;
-        assert_eq!(progress.dungeons.len(), 3);
-        assert_eq!(progress.modifier_list.len(), 7);
+        assert_eq!(
+            progress.dungeons.len(),
+            game.content()
+                .table::<idle_content::id::kind::Dungeon>()
+                .len()
+        );
+        assert_eq!(
+            progress.modifier_list.len(),
+            game.content()
+                .table::<idle_content::id::kind::Modifier>()
+                .len()
+        );
         for d in &progress.dungeons {
             let mut trial = copy(game);
             let got = trial.apply(Command::StartRun {

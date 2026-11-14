@@ -1,0 +1,832 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.wavering_will",
+      "name": "Wavering Will",
+      "icon": "Spell_Shadow_CurseOfTounges",
+      "school": "shadow",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.wavering_will"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 599
+      },
+      "notes": "Spec 14 §4.2: the Bleak Worg's howl slows one target's bar by 20 % for 60 ticks."
+    },
+    {
+      "id": "ability:creature.anti_magic_shield",
+      "name": "Anti-Magic Shield",
+      "icon": "Spell_Shadow_AntiShadow",
+      "school": "shadow",
+      "cooldown_ticks": 400,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.anti_magic_shield"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 127
+      },
+      "notes": "Spec 14 §4.2: the Moonwalker's shield halves spell damage taken for 80 ticks; long cooldown."
+    },
+    {
+      "id": "ability:creature.dark_restore",
+      "name": "Dark Restore",
+      "icon": "Spell_Shadow_LifeDrain",
+      "school": "shadow",
+      "cast_ticks": 25,
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 40,
+            "coef_bp": 8000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 579
+      },
+      "notes": "Spec 14 §4.2: the Wolfguard heals an ally."
+    },
+    {
+      "id": "ability:creature.shadow_word_pain",
+      "name": "Shadow Word: Pain",
+      "icon": "Spell_Shadow_ShadowWordPain",
+      "school": "shadow",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.shadow_word_pain"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 71
+      }
+    },
+    {
+      "id": "ability:creature.befuddlement",
+      "name": "Befuddlement",
+      "icon": "Spell_Shadow_ShadowWordDominate",
+      "school": "shadow",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.befuddlement"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 279
+      },
+      "notes": "Spec 14 §4.2: the Darksoul saps a caster's damage by 20 %."
+    },
+    {
+      "id": "ability:creature.blood_tap",
+      "name": "Blood Tap",
+      "icon": "Spell_Shadow_UnholyStrength",
+      "school": "shadow",
+      "cooldown_ticks": 60,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.blood_tap"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 596
+      },
+      "notes": "Spec 14 §4.2: the Glutton's self attack power +10 % a stack, up to 3."
+    },
+    {
+      "id": "ability:creature.wild_rage",
+      "name": "Wild Rage",
+      "icon": "Ability_Druid_Enrage",
+      "school": "physical",
+      "cooldown_ticks": 600,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.wild_rage"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 568
+      },
+      "notes": "Spec 14 §4.2: the Ragetooth's +30 % attack power below 30 % health. A gambit (`self_hp_below_bp` 3000, aura missing) casts it once, as the pack's opening auras reach only its first unit and a Ragetooth pack holds two."
+    },
+    {
+      "id": "ability:creature.summon_lupine_delusions",
+      "name": "Summon Lupine Delusions",
+      "icon": "Spell_Shadow_GatherShadows",
+      "school": "shadow",
+      "cast_ticks": 20,
+      "cooldown_ticks": 200,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 608
+      },
+      "notes": "Spec 14 §4.2: the delusions are summons in vanilla; simplified to a shadow hit on the whole party (no `Summon` in content, as in v1)."
+    },
+    {
+      "id": "ability:creature.fel_stomp",
+      "name": "Fel Stomp",
+      "icon": "Ability_WarStomp",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 4000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.fel_stomp"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 602
+      },
+      "notes": "Spec 14 §4.2: physical damage to the whole party and their bars 20 % slower for 60 ticks."
+    },
+    {
+      "id": "ability:creature.diving_sweep",
+      "name": "Diving Sweep",
+      "icon": "Ability_Hunter_SwiftStrike",
+      "school": "physical",
+      "cooldown_ticks": 90,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 13000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 219
+      }
+    },
+    {
+      "id": "ability:creature.expose_weakness",
+      "name": "Expose Weakness",
+      "icon": "Ability_Warrior_Sunder",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.expose_weakness"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 603
+      },
+      "notes": "Spec 14 §4.2: the Blood Seeker strips 30 % of a target's armor."
+    },
+    {
+      "id": "ability:creature.haunting_spirits",
+      "name": "Haunting Spirits",
+      "icon": "Spell_Shadow_Requiem",
+      "school": "shadow",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.haunting_spirits"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 306
+      },
+      "notes": "Spec 14 §4.2: a shadow DoT for 150 ticks."
+    },
+    {
+      "id": "ability:creature.screams_of_the_past",
+      "name": "Screams of the Past",
+      "icon": "Spell_Shadow_Charm",
+      "school": "shadow",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.terrify",
+            "duration_override_ticks": 20
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 569
+      },
+      "notes": "Spec 14 §4.2: the Wailing Guardsman fears one target for 20 ticks (the shared Terrify aura, shortened)."
+    },
+    {
+      "id": "ability:creature.arugals_gift",
+      "name": "Arugal's Gift",
+      "icon": "Spell_Shadow_UnholyFrenzy",
+      "school": "shadow",
+      "cast_ticks": 20,
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 12000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 597
+      }
+    },
+    {
+      "id": "ability:creature.soul_drain",
+      "name": "Soul Drain",
+      "icon": "Spell_Shadow_LifeDrain02",
+      "school": "shadow",
+      "cast_ticks": 25,
+      "cooldown_ticks": 90,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 12000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "trigger_ability": {
+            "ability": "ability:creature.soul_drain_heal",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_channel_directed",
+        "spell_visual": 680
+      },
+      "notes": "Spec 14 §4.3: Rethilgore's drain. The channel is a 25-tick cast (no channel primitive); the heal is `ability:creature.soul_drain_heal` on himself, the Drain Life approximation."
+    },
+    {
+      "id": "ability:creature.soul_drain_heal",
+      "name": "Soul Drain",
+      "icon": "Spell_Shadow_LifeDrain02",
+      "school": "shadow",
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "coef_bp": 6000,
+            "scaling": "spell_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Triggered by Soul Drain on its caster: the healing half."
+    },
+    {
+      "id": "ability:creature.butcher_drain",
+      "name": "Butcher Drain",
+      "icon": "Spell_Shadow_LifeDrain",
+      "school": "shadow",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 25,
+            "coef_bp": 12000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "trigger_ability": {
+            "ability": "ability:creature.butcher_drain_heal",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 755
+      },
+      "notes": "Spec 14 §4.3: Razorclaw's drain; the heal is `ability:creature.butcher_drain_heal` on himself."
+    },
+    {
+      "id": "ability:creature.butcher_drain_heal",
+      "name": "Butcher Drain",
+      "icon": "Spell_Shadow_LifeDrain",
+      "school": "shadow",
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "coef_bp": 8000,
+            "scaling": "spell_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Triggered by Butcher Drain on its caster: the healing half."
+    },
+    {
+      "id": "ability:creature.veil_of_shadow",
+      "name": "Veil of Shadow",
+      "icon": "Spell_Shadow_GatherShadows",
+      "school": "shadow",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.veil_of_shadow"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 561
+      },
+      "notes": "Spec 14 §4.3: Silverlaine's curse, healing taken −75 % for 150 ticks; dispellable, to test the healer."
+    },
+    {
+      "id": "ability:creature.hammer_of_justice",
+      "name": "Hammer of Justice",
+      "icon": "Spell_Holy_SealOfMight",
+      "school": "holy",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.hammer_of_justice"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 322
+      }
+    },
+    {
+      "id": "ability:creature.holy_light",
+      "name": "Holy Light",
+      "icon": "Spell_Holy_HolyBolt",
+      "school": "holy",
+      "cast_ticks": 25,
+      "cooldown_ticks": 150,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "heal": {
+            "flat": 100,
+            "coef_bp": 15000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 2936
+      },
+      "notes": "Spec 14 §4.3: Springvale heals himself, below 50 % health (his gambit)."
+    },
+    {
+      "id": "ability:creature.devotion_aura",
+      "name": "Devotion Aura",
+      "icon": "Spell_Holy_DevotionAura",
+      "school": "holy",
+      "cooldown_ticks": 600,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.devotion_aura"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 160
+      },
+      "notes": "Spec 14 §4.3: Springvale's innate armor +30 %, cast once at the start of the fight (his gambit)."
+    },
+    {
+      "id": "ability:creature.howling_rage",
+      "name": "Howling Rage",
+      "icon": "Ability_Racial_BloodRage",
+      "school": "physical",
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.howling_rage",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 754
+      },
+      "notes": "Spec 14 §4.3: Odo's stacking rage, +15 % attack power and +10 % bar rate a stack. His health triggers (7500, 4500, 2500) fire it from the pack's opening aura (task I31.9); no gambit casts it."
+    },
+    {
+      "id": "ability:creature.toxic_saliva",
+      "name": "Toxic Saliva",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "school": "nature",
+      "cooldown_ticks": 40,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.toxic_saliva"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 598
+      },
+      "notes": "Spec 14 §4.3: Fenrus's nature DoT on his target, 120 ticks, stacks to 3."
+    },
+    {
+      "id": "ability:creature.void_bolt",
+      "name": "Void Bolt",
+      "icon": "Spell_Shadow_ShadowBolt",
+      "school": "shadow",
+      "cast_ticks": 30,
+      "cooldown_ticks": 50,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 30,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "cutin"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 758
+      }
+    },
+    {
+      "id": "ability:creature.thundershock",
+      "name": "Thundershock",
+      "icon": "Spell_Nature_ThunderClap",
+      "school": "nature",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 3500,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 145
+      }
+    },
+    {
+      "id": "ability:creature.arugals_curse",
+      "name": "Arugal's Curse",
+      "icon": "Spell_Shadow_CurseOfAchimonde",
+      "school": "shadow",
+      "cooldown_ticks": 180,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.arugals_curse_stun"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.arugals_curse"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 760
+      },
+      "notes": "Spec 14 §4.3: vanilla turns the target into a worgen; here they are stunned 30 ticks and take 20 % more damage for 100 ticks."
+    },
+    {
+      "id": "ability:creature.shadow_port",
+      "name": "Shadow Port",
+      "icon": "Spell_Shadow_Teleport",
+      "school": "shadow",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "modify_threat": {
+            "on": "target",
+            "op": {
+              "set": 0
+            }
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 3303
+      },
+      "notes": "Spec 14 §4.3 / `[DGN-012]`: Arugal blinks to another ledge and every hero's threat on him is wiped (`ModifyThreat Set(0)`), every 200 ticks after the first 150."
+    }
+  ]
+}

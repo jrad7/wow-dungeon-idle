@@ -464,21 +464,22 @@ mod tests {
         assert_eq!(Slot::Ranged as usize, N_SLOTS - 1, "the port's size");
     }
 
-    // [PRES-030] All three files read from the pack, and a missing or wrong one is reported rather than
-    // fatal ([PRES-013]).
+    // [PRES-030] Every dungeon's file read from the pack, and a missing or wrong one is reported
+    // rather than fatal ([PRES-013]); the count is content's (`[DGN-006]`).
     #[test]
     fn the_paths_are_read_and_a_bad_one_is_reported() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
         let content = db();
+        let dungeons = content.table::<kind::Dungeon>().iter().count();
         let mut failures = AssetFailures::default();
         let paths = read_paths(&root, &content, &mut failures);
-        assert_eq!(paths.0.len(), 3);
+        assert_eq!(paths.0.len(), dungeons);
         assert!(paths.0.contains_key("dungeon:deadmines"));
         assert!(failures.recent.is_empty());
 
         let paths = read_paths(Path::new("no/such/pack"), &content, &mut failures);
         assert!(paths.0.is_empty());
-        assert_eq!(failures.recent.len(), 3, "{:?}", failures.recent);
+        assert_eq!(failures.recent.len(), dungeons, "{:?}", failures.recent);
     }
 
     // Spec 10 §3.5: the banner names the boss, a sequence by its first, and every boss in the pack has one.

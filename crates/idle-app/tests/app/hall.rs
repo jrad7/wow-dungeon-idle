@@ -360,7 +360,7 @@ fn modifier(id: &str) -> HallButton {
     HallButton::Modifier(Some(id.to_owned()))
 }
 
-// [PROG-060] [PROG-061] [PRES-050] spec 10 §3.7, spec 08 §3.9: a fresh guild sees all three dungeons
+// [PROG-060] [PROG-061] [PRES-050] spec 10 §3.7, spec 08 §3.9: a fresh guild sees every dungeon
 // and every modifier. The shut ones have a disabled button and the sim's reason under it, and a press on
 // one moves nothing; Start then sends `StartRun` for the picks, and the run begins (`[RUN-001]`).
 #[test]
@@ -372,10 +372,15 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         &mut app,
         &HallButton::Dungeon("dungeon:deadmines".to_owned())
     ));
+    assert!(disabled(
+        &mut app,
+        &HallButton::Dungeon("dungeon:shadowfang_keep".to_owned())
+    ));
     let shown = texts(&mut app);
     for line in [
         "Locked: clear Ragefire Chasm first",
         "Locked: clear Wailing Caverns first",
+        "Locked: clear Deadmines first",
         "Not cleared yet",
     ] {
         assert!(shown.iter().any(|t| t == line), "{line:?} in {shown:#?}");
@@ -385,6 +390,7 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
     for line in [
         "Unlocked by clearing Wailing Caverns",
         "Unlocked by clearing Deadmines",
+        "Unlocked by clearing Shadowfang Keep",
     ] {
         assert!(tips.iter().any(|t| t == line), "{line:?} in {tips:#?}");
     }
@@ -396,6 +402,7 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         ("modifier:bolstering", true),
         ("modifier:venomous", true),
         ("modifier:enraged_final_boss", true),
+        ("modifier:cursed", true),
     ] {
         assert_eq!(disabled(&mut app, &modifier(id)), shut, "{id}");
     }
@@ -748,7 +755,12 @@ fn a_pick_shows_at_once_and_respawns_nothing() {
 fn the_dungeons_window_picks_in_place() {
     let mut app = hall(after_a_clear());
     let rows = dungeon_rows(&mut app);
-    assert_eq!(rows.len(), 3, "every dungeon, open or not");
+    let in_content = idle_content::load_dir(content())
+        .expect("the base pack")
+        .table::<idle_content::id::kind::Dungeon>()
+        .iter()
+        .count();
+    assert_eq!(rows.len(), in_content, "every dungeon, open or not");
     assert!(disabled(
         &mut app,
         &HallButton::Dungeon("dungeon:deadmines".to_owned())

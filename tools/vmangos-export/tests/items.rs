@@ -14,9 +14,25 @@ use vmangos_export::items::{
     EQUIP_SPELL_UNMAPPED, RACE_DROPPED, SKIPPED, SPELL_NOT_EXPORTED, STACK_DROPPED, STAT_DROPPED,
     check_authored_items,
 };
-use vmangos_export::output::{Dungeon, Section, relative_path};
+use vmangos_export::output::{DungeonSlug, Section, relative_path};
 use vmangos_export::source::TABLES;
 use vmangos_export::{Export, build_plan};
+
+fn slug(text: &str) -> DungeonSlug {
+    DungeonSlug::new(text).unwrap()
+}
+
+fn rfc() -> DungeonSlug {
+    slug("ragefire_chasm")
+}
+
+fn wc() -> DungeonSlug {
+    slug("wailing_caverns")
+}
+
+fn dm() -> DungeonSlug {
+    slug("deadmines")
+}
 
 const CONVERSION: CreatureConversion = CreatureConversion {
     dps_to_ap: 300,
@@ -43,8 +59,8 @@ fn export_of(sql: &str, inputs: &Inputs) -> anyhow::Result<Export> {
 }
 
 /// The defs in one dungeon's file, parsed by the types the loader uses.
-fn items(export: &Export, dungeon: Dungeon) -> Vec<ItemDef> {
-    let path = relative_path(Section::Items, dungeon);
+fn items(export: &Export, dungeon: DungeonSlug) -> Vec<ItemDef> {
+    let path = relative_path(Section::Items, &dungeon);
     let rendered = export.plan.render();
     let Some(text) = rendered.get(&path) else {
         return Vec::new();
@@ -53,11 +69,11 @@ fn items(export: &Export, dungeon: Dungeon) -> Vec<ItemDef> {
     file.items
 }
 
-fn item(export: &Export, dungeon: Dungeon, id: &str) -> ItemDef {
-    items(export, dungeon)
+fn item(export: &Export, dungeon: DungeonSlug, id: &str) -> ItemDef {
+    items(export, dungeon.clone())
         .into_iter()
         .find(|def| def.id.as_str() == id)
-        .unwrap_or_else(|| panic!("{id} is not in {}", dungeon.slug()))
+        .unwrap_or_else(|| panic!("{id} is not in {}", dungeon))
 }
 
 /// An enum's JSON name.
@@ -113,11 +129,7 @@ fn every_mapping_row_has_a_fixture() {
         ("idol", "ranged", "none", Some("misc")),
         ("totem", "ranged", "none", Some("misc")),
     ] {
-        let def = item(
-            &export,
-            Dungeon::RagefireChasm,
-            &format!("item:fixture_{id}"),
-        );
+        let def = item(&export, rfc(), &format!("item:fixture_{id}"));
         assert_eq!(json_name(def.slot_kind), slot, "{id} slot");
         assert_eq!(json_name(def.armor_type), armor, "{id} armor");
         assert_eq!(
@@ -132,7 +144,7 @@ fn every_mapping_row_has_a_fixture() {
 #[test]
 fn the_plain_fields_come_from_the_patch_10_row() {
     let export = export_of(&sql(), &inputs()).unwrap();
-    let def = item(&export, Dungeon::RagefireChasm, "item:cursed_felblade");
+    let def = item(&export, rfc(), "item:cursed_felblade");
     assert_eq!(def.name, "Cursed Felblade");
     assert_eq!(json_name(def.quality), "uncommon");
     assert_eq!((def.required_level, def.item_level), (13, 18));
@@ -153,11 +165,7 @@ fn qualities_map_by_number() {
         ("pendant", "rare"),
         ("gauntlets", "epic"),
     ] {
-        let def = item(
-            &export,
-            Dungeon::RagefireChasm,
-            &format!("item:fixture_{id}"),
-        );
+        let def = item(&export, rfc(), &format!("item:fixture_{id}"));
         assert_eq!(json_name(def.quality), quality);
     }
 }
@@ -167,18 +175,14 @@ fn qualities_map_by_number() {
 fn class_masks_become_class_ids() {
     let export = export_of(&sql(), &inputs()).unwrap();
     let mask = |id: &str| {
-        item(
-            &export,
-            Dungeon::RagefireChasm,
-            &format!("item:fixture_{id}"),
-        )
-        .class_mask
-        .map(|classes| {
-            classes
-                .iter()
-                .map(|c| c.as_str().to_owned())
-                .collect::<Vec<_>>()
-        })
+        item(&export, rfc(), &format!("item:fixture_{id}"))
+            .class_mask
+            .map(|classes| {
+                classes
+                    .iter()
+                    .map(|c| c.as_str().to_owned())
+                    .collect::<Vec<_>>()
+            })
     };
     assert_eq!(mask("dagger").unwrap(), ["class:rogue"]);
     assert_eq!(mask("gun").unwrap(), ["class:hunter", "class:warlock"]);
@@ -206,7 +210,7 @@ fn every_skip_rule_has_a_fixture() {
             "ragefire_chasm: 40056 Fixture Gloves of the Monkey: random_property 587",
         ]
     );
-    let ids: Vec<_> = items(&export, Dungeon::RagefireChasm)
+    let ids: Vec<_> = items(&export, rfc())
         .into_iter()
         .map(|def| def.id.as_str().to_owned())
         .collect();
@@ -235,11 +239,7 @@ fn a_stack_size_and_a_race_limit_are_reported() {
         ["40035 Fixture Throwing Knife"]
     );
     assert_eq!(export.report.lines(RACE_DROPPED), ["40036 Fixture Libram"]);
-    let knife = item(
-        &export,
-        Dungeon::RagefireChasm,
-        "item:fixture_throwing_knife",
-    );
+    let knife = item(&export, rfc(), "item:fixture_throwing_knife");
     assert_eq!(knife.max_stack, 1);
 }
 
@@ -247,7 +247,7 @@ fn a_stack_size_and_a_race_limit_are_reported() {
 #[test]
 fn raw_stats_come_from_the_patch_10_row() {
     let export = export_of(&sql(), &inputs()).unwrap();
-    let raw = item(&export, Dungeon::RagefireChasm, "item:cursed_felblade").raw;
+    let raw = item(&export, rfc(), "item:cursed_felblade").raw;
     assert_eq!(
         raw,
         RawWowStats {
@@ -263,12 +263,7 @@ fn raw_stats_come_from_the_patch_10_row() {
 #[test]
 fn every_stat_type_maps_to_its_field() {
     let export = export_of(&sql(), &inputs()).unwrap();
-    let raw = item(
-        &export,
-        Dungeon::RagefireChasm,
-        "item:fixture_every_stat_ring",
-    )
-    .raw;
+    let raw = item(&export, rfc(), "item:fixture_every_stat_ring").raw;
     assert_eq!(
         raw,
         RawWowStats {
@@ -287,12 +282,7 @@ fn every_stat_type_maps_to_its_field() {
 #[test]
 fn dps_sums_the_damage_pairs_and_rounds_once() {
     let export = export_of(&sql(), &inputs()).unwrap();
-    let raw = item(
-        &export,
-        Dungeon::RagefireChasm,
-        "item:fixture_two_school_wand",
-    )
-    .raw;
+    let raw = item(&export, rfc(), "item:fixture_two_school_wand").raw;
     assert_eq!(raw.dps_x100, 1167);
     // 1 damage a 20 s swing is 2.5 × 100, which rounds up; over 22 s it is 2.27.
     for (delay, expected) in [(20000, 3), (22000, 2)] {
@@ -302,7 +292,7 @@ fn dps_sums_the_damage_pairs_and_rounds_once() {
         );
         let raw = item(
             &export_of(&sql, &inputs()).unwrap(),
-            Dungeon::RagefireChasm,
+            rfc(),
             "item:fixture_two_school_wand",
         )
         .raw;
@@ -343,7 +333,7 @@ fn every_stat_slot_is_read() {
         let sql = sql().replace(filled, &format!(",1,0,{},", slots.join(",")));
         let raw = item(
             &export_of(&sql, &inputs()).unwrap(),
-            Dungeon::RagefireChasm,
+            rfc(),
             "item:fixture_every_stat_ring",
         )
         .raw;
@@ -363,12 +353,7 @@ fn every_damage_pair_is_read() {
             .collect();
         let sql = sql().replace(filled, &format!(",1500,{},", pairs.join(",")));
         let export = export_of(&sql, &inputs()).unwrap();
-        let raw = item(
-            &export,
-            Dungeon::RagefireChasm,
-            "item:fixture_two_school_wand",
-        )
-        .raw;
+        let raw = item(&export, rfc(), "item:fixture_two_school_wand").raw;
         assert_eq!(raw.dps_x100, 1000, "pair {n}");
         let line = format!("40060 Fixture Two School Wand: dmg_type{n} 3");
         assert!(
@@ -395,7 +380,7 @@ fn an_empty_pair_and_an_empty_item_add_nothing() {
             .any(|line| line.contains("Wand")),
     );
     let rendered = export.plan.render();
-    let text = &rendered[&relative_path(Section::Items, Dungeon::RagefireChasm)];
+    let text = &rendered[&relative_path(Section::Items, &rfc())];
     let file: serde_json::Value = serde_json::from_str(text).unwrap();
     let hat = file["items"]
         .as_array()
@@ -441,7 +426,7 @@ const CLOAK_SPELLS: &str = ",90001,1,90002,1,90003,1,18764,1,9395,1,0,0)";
 fn each_equip_spell_field_reaches_raw() {
     let export = export_of(&sql(), &inputs()).unwrap();
     assert!(sql().contains(CLOAK_SPELLS));
-    let cloak = item(&export, Dungeon::RagefireChasm, "item:fixture_equip_cloak").raw;
+    let cloak = item(&export, rfc(), "item:fixture_equip_cloak").raw;
     assert_eq!(
         cloak,
         RawWowStats {
@@ -453,7 +438,7 @@ fn each_equip_spell_field_reaches_raw() {
             ..RawWowStats::default()
         }
     );
-    let mantle = item(&export, Dungeon::RagefireChasm, "item:magicians_mantle").raw;
+    let mantle = item(&export, rfc(), "item:magicians_mantle").raw;
     assert_eq!(
         mantle,
         RawWowStats {
@@ -475,7 +460,7 @@ fn every_spell_slot_is_read() {
         let sql = sql().replace(CLOAK_SPELLS, &format!(",{},0,0)", slots.join(",")));
         let raw = item(
             &export_of(&sql, &inputs()).unwrap(),
-            Dungeon::RagefireChasm,
+            rfc(),
             "item:fixture_equip_cloak",
         )
         .raw;
@@ -494,9 +479,9 @@ fn every_spell_slot_is_read() {
 #[test]
 fn equip_spells_add_up() {
     let export = export_of(&sql(), &inputs()).unwrap();
-    let rod = item(&export, Dungeon::RagefireChasm, "item:antipodean_rod").raw;
+    let rod = item(&export, rfc(), "item:antipodean_rod").raw;
     assert_eq!(rod.spell_power, 6, "fire 3 and frost 3");
-    let mix = item(&export, Dungeon::RagefireChasm, "item:fixture_spell_mix").raw;
+    let mix = item(&export, rfc(), "item:fixture_spell_mix").raw;
     assert_eq!(mix.spell_power, 10, "the on-use copy adds nothing");
 }
 
@@ -517,7 +502,7 @@ fn unmapped_and_unused_spells_are_listed() {
             "40063 Fixture Spell Mix: spell 9395 on use",
         ]
     );
-    let felblade = item(&export, Dungeon::RagefireChasm, "item:cursed_felblade").raw;
+    let felblade = item(&export, rfc(), "item:cursed_felblade").raw;
     assert_eq!(felblade.spell_power, 0);
 }
 
@@ -527,7 +512,7 @@ fn a_trigger_with_no_spell_means_nothing() {
     let sql = sql().replace(CLOAK_SPELLS, ",0,7,0,7,0,7,0,7,0,7,0,0)");
     let export = export_of(&sql, &inputs()).unwrap();
     assert!(
-        item(&export, Dungeon::RagefireChasm, "item:fixture_equip_cloak")
+        item(&export, rfc(), "item:fixture_equip_cloak")
             .raw
             .eq(&RawWowStats::default())
     );
@@ -549,9 +534,9 @@ fn an_unknown_spell_trigger_stops_the_export() {
 #[test]
 fn only_items_a_kits_loot_reaches_are_exported() {
     let export = export_of(&sql(), &inputs()).unwrap();
-    let all: Vec<_> = Dungeon::ALL
-        .iter()
-        .flat_map(|dungeon| items(&export, *dungeon))
+    let all: Vec<_> = [rfc(), wc(), dm()]
+        .into_iter()
+        .flat_map(|dungeon| items(&export, dungeon))
         .map(|def| def.id.as_str().to_owned())
         .collect();
     assert!(all.contains(&"item:fixture_nested_band".to_owned()));
@@ -564,7 +549,7 @@ fn only_items_a_kits_loot_reaches_are_exported() {
     }
 }
 
-fn with_extra(entry: i64, dungeon: Dungeon) -> Inputs {
+fn with_extra(entry: i64, dungeon: DungeonSlug) -> Inputs {
     let mut inputs = inputs();
     inputs.extra_items = vec![ExtraItem { entry, dungeon }];
     inputs.item_tags.by_item.clear();
@@ -576,7 +561,7 @@ fn with_extra(entry: i64, dungeon: Dungeon) -> Inputs {
 #[test]
 fn a_listed_item_is_exported_in_its_dungeon() {
     let export = export_of(&sql(), &inputs()).unwrap();
-    let def = item(&export, Dungeon::WailingCaverns, "item:fixture_extra_band");
+    let def = item(&export, wc(), "item:fixture_extra_band");
     assert_eq!(def.name, "Fixture Extra Band");
     assert_eq!(json_name(def.slot_kind), "finger");
     assert_eq!(def.icon, "INV_Misc_QuestionMark");
@@ -587,7 +572,7 @@ fn a_listed_item_is_exported_in_its_dungeon() {
     unlisted.extra_items.clear();
     unlisted.item_tags.by_item.clear();
     let export = export_of(&sql(), &unlisted).unwrap();
-    assert_eq!(items(&export, Dungeon::WailingCaverns), []);
+    assert_eq!(items(&export, wc()), []);
 }
 
 // ADR-0045: `item_tags.json` adds its tags to the exported item, which then loads; an
@@ -595,12 +580,10 @@ fn a_listed_item_is_exported_in_its_dungeon() {
 #[test]
 fn item_tags_reach_the_exported_item() {
     let export = export_of(&sql(), &inputs()).unwrap();
-    let tagged = item(&export, Dungeon::WailingCaverns, "item:fixture_extra_band");
+    let tagged = item(&export, wc(), "item:fixture_extra_band");
     assert_eq!(tagged.tags, ["random_gear"]);
     let rendered = export.plan.render();
-    let text = rendered
-        .get(&relative_path(Section::Items, Dungeon::WailingCaverns))
-        .unwrap();
+    let text = rendered.get(&relative_path(Section::Items, &wc())).unwrap();
     assert!(text.contains("\"tags\""), "the row reaches the file");
     assert_eq!(text.matches("\"tags\"").count(), 1, "and only its item");
 }
@@ -630,28 +613,24 @@ fn a_tag_on_an_item_not_exported_stops_the_export() {
 fn a_listed_item_a_table_reaches_is_exported_once() {
     // The fixture's list has 40100 under Deadmines; Ragefire Chasm's table reaches it.
     let export = export_of(&sql(), &inputs()).unwrap();
-    item(&export, Dungeon::RagefireChasm, "item:fixture_shared_band");
+    item(&export, rfc(), "item:fixture_shared_band");
     assert!(
-        !items(&export, Dungeon::Deadmines)
+        !items(&export, dm())
             .iter()
             .any(|def| def.id.as_str() == "item:fixture_shared_band")
     );
 
     // 40101 drops only in Deadmines; a line under Ragefire Chasm moves it there.
-    let export = export_of(&sql(), &with_extra(40101, Dungeon::RagefireChasm)).unwrap();
-    item(
-        &export,
-        Dungeon::RagefireChasm,
-        "item:fixture_shredder_gear",
-    );
-    assert_eq!(items(&export, Dungeon::Deadmines), []);
+    let export = export_of(&sql(), &with_extra(40101, rfc())).unwrap();
+    item(&export, rfc(), "item:fixture_shredder_gear");
+    assert_eq!(items(&export, dm()), []);
 }
 
 // [CONTENT-033] backlog 2.2.5: an unknown entry is an error, and so is one that has a
 // row only after patch 10.
 #[test]
 fn an_unknown_extra_item_stops_the_export() {
-    let inputs = with_extra(49999, Dungeon::Deadmines);
+    let inputs = with_extra(49999, dm());
     let error = export_of(&sql(), &inputs).unwrap_err();
     assert!(
         format!("{error:#}").contains("extra_items.txt: item 49999"),
@@ -659,7 +638,7 @@ fn an_unknown_extra_item_stops_the_export() {
     );
 
     let later = sql().replace("(40103,0,", "(40103,11,");
-    let inputs = with_extra(40103, Dungeon::Deadmines);
+    let inputs = with_extra(40103, dm());
     export_of(&sql(), &inputs).unwrap();
     let error = export_of(&later, &inputs).unwrap_err();
     assert!(
@@ -677,7 +656,7 @@ fn a_listed_item_a_rule_skips_stops_the_export() {
         (40055, "quality 5"),
         (40056, "random_property 587"),
     ] {
-        let inputs = with_extra(entry, Dungeon::Deadmines);
+        let inputs = with_extra(entry, dm());
         let error = export_of(&sql(), &inputs).unwrap_err();
         let text = format!("{error:#}");
         assert!(text.contains(&format!("item {entry} is skipped")), "{text}");
@@ -700,8 +679,8 @@ fn a_listed_item_needs_an_icon() {
 #[test]
 fn a_shared_item_goes_in_the_first_dungeon() {
     let export = export_of(&sql(), &inputs()).unwrap();
-    item(&export, Dungeon::RagefireChasm, "item:fixture_shared_band");
-    let deadmines: Vec<_> = items(&export, Dungeon::Deadmines)
+    item(&export, rfc(), "item:fixture_shared_band");
+    let deadmines: Vec<_> = items(&export, dm())
         .into_iter()
         .map(|def| def.id.as_str().to_owned())
         .collect();
@@ -713,11 +692,11 @@ fn a_shared_item_goes_in_the_first_dungeon() {
     let mut bazzalan = moved.kits[0].clone();
     bazzalan.entry = 11519;
     bazzalan.id = None;
-    bazzalan.dungeon = Dungeon::Deadmines;
+    bazzalan.dungeon = dm();
     moved.kits.insert(0, bazzalan);
     for kit in &mut moved.kits {
         if kit.entry == 642 {
-            kit.dungeon = Dungeon::WailingCaverns;
+            kit.dungeon = wc();
         }
     }
     let sql = sql().replace(
@@ -725,17 +704,9 @@ fn a_shared_item_goes_in_the_first_dungeon() {
         "(642,40101,5,0,1,3,0,0,10),(642,40102,5,0,1,1,0,0,10)",
     );
     let export = export_of(&sql, &moved).unwrap();
-    item(
-        &export,
-        Dungeon::WailingCaverns,
-        "item:fixture_shredder_gear",
-    );
-    item(
-        &export,
-        Dungeon::WailingCaverns,
-        "item:fixture_reached_by_no_kit",
-    );
-    assert!(items(&export, Dungeon::Deadmines).is_empty());
+    item(&export, wc(), "item:fixture_shredder_gear");
+    item(&export, wc(), "item:fixture_reached_by_no_kit");
+    assert!(items(&export, dm()).is_empty());
 }
 
 // [CONTENT-033] a reference cycle ends the walk; the validator rejects it later.
@@ -746,7 +717,7 @@ fn a_reference_cycle_does_not_hang_the_walk() {
         "(40200,40105,5,0,1,1,0,0,10),(40200,40000,5,0,-40000,1,0,0,10)",
     );
     let export = export_of(&sql, &inputs()).unwrap();
-    item(&export, Dungeon::RagefireChasm, "item:fixture_nested_band");
+    item(&export, rfc(), "item:fixture_nested_band");
 }
 
 // Spec 09 §6: each item's display id picks its own icon.
@@ -759,7 +730,7 @@ fn an_item_takes_the_icon_of_its_display_id() {
         ("item:worn_turtle_shell_shield", "INV_Shield_21"),
         ("item:fixture_hat", "INV_Misc_QuestionMark"),
     ] {
-        assert_eq!(item(&export, Dungeon::RagefireChasm, id).icon, icon, "{id}");
+        assert_eq!(item(&export, rfc(), id).icon, icon, "{id}");
     }
 }
 
@@ -769,7 +740,7 @@ fn an_item_takes_the_icon_of_its_display_id() {
 fn the_icon_follows_the_patch_10_row() {
     let export = export_of(&sql(), &inputs()).unwrap();
     assert_eq!(
-        item(&export, Dungeon::RagefireChasm, "item:cursed_felblade").icon,
+        item(&export, rfc(), "item:cursed_felblade").icon,
         "INV_Boots_01"
     );
 }
@@ -783,7 +754,7 @@ fn an_item_keeps_the_display_id_of_its_patch_10_row() {
         ("item:smites_mighty_hammer", 19610),
         ("item:fixture_hat", 1),
     ] {
-        let def = item(&export, Dungeon::RagefireChasm, id);
+        let def = item(&export, rfc(), id);
         assert_eq!(def.display_id, display_id, "{id}");
     }
 }

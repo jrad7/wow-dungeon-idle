@@ -105,6 +105,9 @@ Work out, with evidence, what the issue really needs:
   tags that apply or must be added, the crates and modules it lands in (spec 03
   §11 module map), and the framework it should extend (CLAUDE.md: content is
   data, extend the framework, no special cases).
+- **"Add dungeon X"**: run the `/add-dungeon` skill (`.claude/skills/add-dungeon/`)
+  for the dump facts, the spec-14 section draft and the task list, then plan by
+  its task template (`docs/ADDING-A-DUNGEON.md` is the procedure).
 - **Constraints**: anything on CLAUDE.md's "requires an ADR or the owner" list,
   a settled decision it touches, save-format or determinism impact (goldens),
   wasm/sim-purity impact, owner-only verification (real client, GPU, balance).

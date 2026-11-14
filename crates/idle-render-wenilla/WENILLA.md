@@ -191,11 +191,13 @@ Both recipes now pass flags through as given.
 ```bash
 just dev-win                                  # the game (crates/idle-app/README.md has its flags)
 just probe-win --check 45                     # the adapter alone: an interior and a wide camera
-just probe-win --dungeon rfc --gear 20        # or wc; Deadmines by default
+just probe-win --dungeon rfc --gear 20        # any dungeon folder or alias; Deadmines by default
 just probe-win --grid 10 --probe 25 --shot 'C:\Users\me\AppData\Local\Temp\probe.png' --shot-at 30
 ```
 
-`examples/probe.rs` has every flag. Until task 4.9.1 these ran inside Phase 3's scene, a walk and then a
+`examples/probe.rs` has every flag. `--dungeon` takes any folder under `content/base/dungeons/` or an
+`aliases` entry of `tools/path-author/dungeons.json` (`rfc`, `wc`, `dm`): `record` and `probe` read their
+dungeon table from content (`examples/shared/dungeons.rs`), so a new dungeon needs no change here. Until task 4.9.1 these ran inside Phase 3's scene, a walk and then a
 5 v 3 on a loop, as `just spike-win`; the records below that name it, its `spike:` log lines or
 `target/web-spike` describe what was run then. The game's `--check` and the probe's log the same
 `stats.rs` numbers.

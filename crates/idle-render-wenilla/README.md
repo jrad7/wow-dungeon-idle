@@ -29,6 +29,10 @@ walk-and-record tool (task 5.5.1, ADR-0048 D9): a character walked over the engi
 a boss's spot, end segments and edit by number, saved in `path.json`'s format through
 `DungeonPath::to_json` for `path-author --from-recorded`; `--script` plays the same commands for a
 check run. The owner's steps are in `tools/path-author/README.md`, "Recording a path".
+Both examples share one dungeon table (`examples/shared/dungeons.rs`), built at start from
+`tools/path-author/dungeons.json` and each dungeon's `dungeon.json` and `path.json` in the content
+pack (`IDLE_CONTENT`, which the `-win` recipes set, else this checkout's `content/base`), so a new
+dungeon needs no change in either example.
 
 The `webgpu` feature is the browser's backend, which `idle-app`'s own `webgpu` feature turns on
 (`just web-build`, `just web`). On wasm `install` ignores `data`, since the engine fetches

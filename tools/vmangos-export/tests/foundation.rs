@@ -15,9 +15,25 @@ use vmangos_export::creature_stats::{
 use vmangos_export::dump::Dump;
 use vmangos_export::inputs::{DungeonScale, Inputs};
 use vmangos_export::json::Json;
-use vmangos_export::output::{Difference, Dungeon, GeneratedDir, Plan, Section, relative_path};
+use vmangos_export::output::{Difference, DungeonSlug, GeneratedDir, Plan, Section, relative_path};
 use vmangos_export::source::TABLES;
 use vmangos_export::{Export, build_plan};
+
+fn slug(text: &str) -> DungeonSlug {
+    DungeonSlug::new(text).unwrap()
+}
+
+fn rfc() -> DungeonSlug {
+    slug("ragefire_chasm")
+}
+
+fn wc() -> DungeonSlug {
+    slug("wailing_caverns")
+}
+
+fn dm() -> DungeonSlug {
+    slug("deadmines")
+}
 
 fn fixture() -> Dump {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/foundation.sql");
@@ -80,8 +96,7 @@ fn fixture_plan(dump: &Dump) -> Plan {
                 Json::Int(row.scaled("health_multiplier", 4).unwrap()),
             ),
         ]);
-        plan.add(Section::Creatures, Dungeon::RagefireChasm, item)
-            .unwrap();
+        plan.add(Section::Creatures, &rfc(), item).unwrap();
     }
     for row in dump.table("creature").unwrap().rows() {
         let item = Json::object([
@@ -94,8 +109,7 @@ fn fixture_plan(dump: &Dump) -> Plan {
                 Json::decimal_text(row.number_text("position_x").unwrap()).unwrap(),
             ),
         ]);
-        plan.add(Section::Spawns, Dungeon::RagefireChasm, item)
-            .unwrap();
+        plan.add(Section::Spawns, &rfc(), item).unwrap();
     }
     plan
 }
@@ -163,7 +177,7 @@ fn items_are_sorted_by_id_whatever_order_they_are_added() {
         let mut plan = Plan::default();
         for id in ids {
             let item = Json::object([("id", Json::str(*id))]);
-            plan.add(Section::Items, Dungeon::Deadmines, item).unwrap();
+            plan.add(Section::Items, &dm(), item).unwrap();
         }
         plan.render()
     };
@@ -177,11 +191,10 @@ fn items_are_sorted_by_id_whatever_order_they_are_added() {
 fn a_duplicate_or_missing_id_is_an_error() {
     let mut plan = Plan::default();
     let item = Json::object([("id", Json::str("item:a"))]);
-    plan.add(Section::Items, Dungeon::Deadmines, item.clone())
-        .unwrap();
-    assert!(plan.add(Section::Items, Dungeon::Deadmines, item).is_err());
+    plan.add(Section::Items, &dm(), item.clone()).unwrap();
+    assert!(plan.add(Section::Items, &dm(), item).is_err());
     let no_id = Json::object([("name", Json::str("x"))]);
-    assert!(plan.add(Section::Items, Dungeon::Deadmines, no_id).is_err());
+    assert!(plan.add(Section::Items, &dm(), no_id).is_err());
 }
 
 // [CONTENT-030] the patch filter, in one place, on every versioned table.
@@ -236,12 +249,16 @@ fn rows_are_filtered_to_patch_10() {
     assert_eq!(dump.table("item_display_info").unwrap().len(), 10);
 }
 
-// [CONTENT-031] the path comes only from two enums.
+// [CONTENT-031] the path comes only from an enum and a slug, and a slug that could
+// leave its folder is refused.
 #[test]
 fn every_possible_output_path_is_a_plain_file_under_generated() {
+    for bad in ["", "..", "a/b", "a\\b", "Deadmines", "dead mines", "x.json"] {
+        assert!(DungeonSlug::new(bad).is_err(), "{bad:?}");
+    }
     for section in Section::ALL {
-        for dungeon in Dungeon::ALL {
-            let path = relative_path(section, dungeon);
+        for dungeon in [rfc(), wc(), dm(), slug("shadowfang_keep")] {
+            let path = relative_path(section, &dungeon);
             let parts: Vec<_> = path.components().collect();
             assert_eq!(parts.len(), 2, "{}", path.display());
             assert!(
@@ -262,7 +279,7 @@ fn hostile_ids_stay_inside_their_file() {
     let generated = GeneratedDir::new(&pack).unwrap();
     let mut plan = Plan::default();
     let item = Json::object([("id", Json::str("../../../escaped"))]);
-    plan.add(Section::Items, Dungeon::Deadmines, item).unwrap();
+    plan.add(Section::Items, &dm(), item).unwrap();
     generated.commit(&plan).unwrap();
 
     let files: Vec<_> = tree(&pack).into_keys().collect();
@@ -300,7 +317,7 @@ fn a_symlink_out_of_generated_is_refused() {
     let generated = GeneratedDir::new(&pack).unwrap();
     let mut plan = Plan::default();
     let item = Json::object([("id", Json::str("item:a"))]);
-    plan.add(Section::Items, Dungeon::Deadmines, item).unwrap();
+    plan.add(Section::Items, &dm(), item).unwrap();
     assert!(generated.commit(&plan).is_err());
     assert_eq!(
         tree(&outside).into_keys().collect::<Vec<_>>(),

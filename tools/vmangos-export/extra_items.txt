@@ -102,13 +102,13 @@
 5210 ragefire_chasm  # Burning Wand: random_gear 20-24: vendor white
 2034 ragefire_chasm  # Scholarly Robes: random_gear 20-24: real green at the band floor, where no white has required level 20
 4820 ragefire_chasm  # Guardian Buckler: random_gear 20-24: real green at the band floor, where no white has required level 20
-2234 ragefire_chasm  # Nightwalker Armor: random_gear 25-29: real green, as vanilla has no white at required level 25 and heroes stop at 25
-914 ragefire_chasm  # Large Ogre Chain Armor: random_gear 25-29: real green, as vanilla has no white at required level 25 and heroes stop at 25
-4037 ragefire_chasm  # Silver-thread Pants: random_gear 25-29: real green, as vanilla has no white at required level 25 and heroes stop at 25
-6386 ragefire_chasm  # Glimmering Mail Legguards: random_gear 25-29: real green, as vanilla has no white at required level 25 and heroes stop at 25
-4072 ragefire_chasm  # Glimmering Mail Gauntlets: random_gear 25-29: real green, as vanilla has no white at required level 25 and heroes stop at 25
-2084 ragefire_chasm  # Darksteel Bastard Sword: random_gear 25-29: real green, as vanilla has no white at required level 25 and heroes stop at 25
-4064 ragefire_chasm  # Emblazoned Buckler: random_gear 25-29: real green, as vanilla has no white at required level 25 and heroes stop at 25
+2234 ragefire_chasm  # Nightwalker Armor: random_gear 25-29: real green, as vanilla has no white at required level 25
+914 ragefire_chasm  # Large Ogre Chain Armor: random_gear 25-29: real green, as vanilla has no white at required level 25
+4037 ragefire_chasm  # Silver-thread Pants: random_gear 25-29: real green, as vanilla has no white at required level 25
+6386 ragefire_chasm  # Glimmering Mail Legguards: random_gear 25-29: real green, as vanilla has no white at required level 25
+4072 ragefire_chasm  # Glimmering Mail Gauntlets: random_gear 25-29: real green, as vanilla has no white at required level 25
+2084 ragefire_chasm  # Darksteel Bastard Sword: random_gear 25-29: real green, as vanilla has no white at required level 25
+4064 ragefire_chasm  # Emblazoned Buckler: random_gear 25-29: real green, as vanilla has no white at required level 25
 2041 ragefire_chasm  # Tunic of Westfall: bracket_blue l17
 1314 ragefire_chasm  # Ghoul Fingers: bracket_blue l17
 2230 ragefire_chasm  # Gloves of Brawn: bracket_blue l17
@@ -140,3 +140,38 @@
 23171 ragefire_chasm  # The Axe of Severing: bracket_blue l23
 13062 ragefire_chasm  # Thunderwood: bracket_blue l23
 6320 ragefire_chasm  # Commander's Crest: bracket_blue l23
+
+# Band 30-34, for the level-30 cap (issue #31, I31.6).
+2523 ragefire_chasm  # Bullova: random_gear 30-34: vendor white at the band floor
+2525 ragefire_chasm  # War Hammer: random_gear 30-34: vendor white at the band floor
+15811 ragefire_chasm  # Heavy Spear: random_gear 30-34: vendor white at the band floor
+2522 ragefire_chasm  # Crescent Axe: random_gear 30-34: vendor white at the band floor
+15904 ragefire_chasm  # Right-Handed Blades: random_gear 30-34: vendor white at the band floor
+15909 ragefire_chasm  # Left-Handed Blades: random_gear 30-34: vendor white at the band floor
+5347 ragefire_chasm  # Pestilent Wand: random_gear 30-34: vendor white at the band floor
+5256 ragefire_chasm  # Kovork's Rattle: random_gear 30-34: real green at the band floor, where no white one-hand mace has required level 30
+3850 ragefire_chasm  # Jade Serpentblade: random_gear 30-34: real green at the band floor, where no white one-hand sword has required level 30
+11305 ragefire_chasm  # Dense Shortbow: random_gear 30-34: real green at the band floor, where no white bow has required level 30
+4066 ragefire_chasm  # Insignia Buckler: random_gear 30-34: real green at the band floor, where no white shield has required level 30
+14411 ragefire_chasm  # Stonecloth Gloves: random_gear 30-34: real green at the band floor, where no white has required level 30
+7374 ragefire_chasm  # Dusky Leather Armor: random_gear 30-34: real green at the band floor, where no white has required level 30
+4256 ragefire_chasm  # Guardian Armor: random_gear 30-34: real green at the band floor, where no white has required level 30
+4054 ragefire_chasm  # Insignia Leggings: random_gear 30-34: real green at the band floor, where no white has required level 30
+5755 ragefire_chasm  # Onyx Shredder Plate: random_gear 30-34: real green at the band floor, where no white has required level 30
+14764 ragefire_chasm  # Enduring Gauntlets: random_gear 30-34: real green at the band floor, where no white has required level 30
+
+# bracket_blue tier at required level 25 (issue #31, I31.6).
+4724 ragefire_chasm  # Humbert's Helm: bracket_blue l25
+2870 ragefire_chasm  # Shining Silver Breastplate: bracket_blue l25
+3485 ragefire_chasm  # Green Iron Gauntlets: bracket_blue l25
+4723 ragefire_chasm  # Humbert's Pants: bracket_blue l25
+9509 ragefire_chasm  # Petrolspill Leggings: bracket_blue l25
+7754 ragefire_chasm  # Harbinger Boots: bracket_blue l25
+2039 ragefire_chasm  # Plains Ring: bracket_blue l25
+1976 ragefire_chasm  # Slaghammer: bracket_blue l25
+6220 ragefire_chasm  # Meteor Shard: bracket_blue l25
+7786 ragefire_chasm  # Headsplitter: bracket_blue l25
+13024 ragefire_chasm  # Beazel's Basher: bracket_blue l25
+9487 ragefire_chasm  # Hi-tech Supergun: bracket_blue l25
+8184 ragefire_chasm  # Firestarter: bracket_blue l25
+13079 ragefire_chasm  # Shield of Thorsen: bracket_blue l25

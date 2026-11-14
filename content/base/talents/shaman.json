@@ -90,6 +90,30 @@
       }
     },
     {
+      "id": "talent:shaman.restoration.healing_way",
+      "spec": "spec:shaman.restoration",
+      "tier": 30,
+      "name": "Healing Way",
+      "icon": "Spell_Nature_HealingWay",
+      "description": "Healing done increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.shaman.healing_way"
+      },
+      "notes": "Vanilla Healing Way (Restoration), stacking Healing Wave bonus, as healing done."
+    },
+    {
+      "id": "talent:shaman.restoration.mana_tide_totem",
+      "spec": "spec:shaman.restoration",
+      "tier": 30,
+      "name": "Mana Tide Totem",
+      "icon": "Spell_Frost_SummonWaterElemental",
+      "description": "Regenerates 1 mana per tick in combat.",
+      "grant": {
+        "aura": "aura:talent.shaman.mana_tide_totem"
+      },
+      "notes": "Vanilla Mana Tide Totem (Restoration), party mana on a cooldown, as the shaman's own mana regeneration."
+    },
+    {
       "id": "talent:shaman.enhancement.thundering_strikes",
       "spec": "spec:shaman.enhancement",
       "tier": 10,
@@ -176,6 +200,30 @@
       "grant": {
         "aura": "aura:talent.shaman.elemental_devastation"
       }
+    },
+    {
+      "id": "talent:shaman.enhancement.stormstrike",
+      "spec": "spec:shaman.enhancement",
+      "tier": 30,
+      "name": "Stormstrike",
+      "icon": "Spell_Holy_SealOfMight",
+      "description": "Nature damage done increased by 5%; Physical damage done increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.shaman.stormstrike"
+      },
+      "notes": "Vanilla Stormstrike (Enhancement), a strike that raises nature damage taken, as both damage bonuses."
+    },
+    {
+      "id": "talent:shaman.enhancement.parry",
+      "spec": "spec:shaman.enhancement",
+      "tier": 30,
+      "name": "Parry",
+      "icon": "Ability_Parry",
+      "description": "Physical damage taken reduced by 4%.",
+      "grant": {
+        "aura": "aura:talent.shaman.parry"
+      },
+      "notes": "Vanilla Parry (Enhancement), parry chance, as less physical damage taken."
     }
   ]
 }

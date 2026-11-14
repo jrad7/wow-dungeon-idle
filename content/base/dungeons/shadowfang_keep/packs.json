@@ -1,0 +1,317 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:sfk.whitescalps",
+      "name": "Shadowfang Whitescalps",
+      "units": [
+        {
+          "creature": "creature:shadowfang_whitescalp"
+        },
+        {
+          "creature": "creature:shadowfang_whitescalp"
+        },
+        {
+          "creature": "creature:bleak_worg"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.worgs",
+      "name": "Worgs",
+      "units": [
+        {
+          "creature": "creature:bleak_worg"
+        },
+        {
+          "creature": "creature:bleak_worg"
+        },
+        {
+          "creature": "creature:slavering_worg"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.moonwalkers",
+      "name": "Shadowfang Moonwalkers",
+      "units": [
+        {
+          "creature": "creature:shadowfang_moonwalker"
+        },
+        {
+          "creature": "creature:shadowfang_moonwalker"
+        },
+        {
+          "creature": "creature:slavering_worg"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.servitors",
+      "name": "Haunted Servitors and a Darksoul",
+      "units": [
+        {
+          "creature": "creature:haunted_servitor"
+        },
+        {
+          "creature": "creature:haunted_servitor"
+        },
+        {
+          "creature": "creature:shadowfang_darksoul",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.steeds",
+      "name": "Fel Steed and Shadow Charger",
+      "units": [
+        {
+          "creature": "creature:fel_steed"
+        },
+        {
+          "creature": "creature:shadow_charger"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.gluttons",
+      "name": "Glutton and Moonwalkers",
+      "units": [
+        {
+          "creature": "creature:shadowfang_glutton"
+        },
+        {
+          "creature": "creature:shadowfang_moonwalker"
+        },
+        {
+          "creature": "creature:shadowfang_moonwalker"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.wolfguard",
+      "name": "Wolfguard patrol",
+      "units": [
+        {
+          "creature": "creature:shadowfang_wolfguard"
+        },
+        {
+          "creature": "creature:wolfguard_worg"
+        },
+        {
+          "creature": "creature:shadowfang_darksoul",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.guardsmen",
+      "name": "Wailing Guardsmen",
+      "units": [
+        {
+          "creature": "creature:wailing_guardsman"
+        },
+        {
+          "creature": "creature:wailing_guardsman"
+        },
+        {
+          "creature": "creature:haunted_servitor"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.officers",
+      "name": "Tormented Officer and Guardsmen",
+      "units": [
+        {
+          "creature": "creature:tormented_officer"
+        },
+        {
+          "creature": "creature:wailing_guardsman"
+        },
+        {
+          "creature": "creature:wailing_guardsman"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.darksouls",
+      "name": "Darksouls and an Officer",
+      "units": [
+        {
+          "creature": "creature:tormented_officer"
+        },
+        {
+          "creature": "creature:shadowfang_darksoul",
+          "row": "back"
+        },
+        {
+          "creature": "creature:shadowfang_darksoul",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.bats",
+      "name": "Vile Bat and Blood Seeker",
+      "units": [
+        {
+          "creature": "creature:vile_bat"
+        },
+        {
+          "creature": "creature:blood_seeker"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.ragetooths",
+      "name": "Shadowfang Ragetooths",
+      "units": [
+        {
+          "creature": "creature:shadowfang_ragetooth"
+        },
+        {
+          "creature": "creature:shadowfang_ragetooth"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.lupine",
+      "name": "Lupine Horror and Worgs",
+      "units": [
+        {
+          "creature": "creature:lupine_horror"
+        },
+        {
+          "creature": "creature:slavering_worg"
+        },
+        {
+          "creature": "creature:slavering_worg"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.sons",
+      "name": "Son of Arugal and a Ragetooth",
+      "units": [
+        {
+          "creature": "creature:son_of_arugal"
+        },
+        {
+          "creature": "creature:shadowfang_ragetooth"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.rethilgore",
+      "name": "Rethilgore",
+      "units": [
+        {
+          "creature": "creature:rethilgore"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.razorclaw",
+      "name": "Razorclaw the Butcher",
+      "units": [
+        {
+          "creature": "creature:razorclaw_the_butcher"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.silverlaine",
+      "name": "Baron Silverlaine",
+      "units": [
+        {
+          "creature": "creature:baron_silverlaine"
+        },
+        {
+          "creature": "creature:haunted_servitor"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.silverlaine.tuning"
+      ]
+    },
+    {
+      "id": "pack:sfk.springvale",
+      "name": "Commander Springvale",
+      "units": [
+        {
+          "creature": "creature:commander_springvale"
+        },
+        {
+          "creature": "creature:tormented_officer"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.odo",
+      "name": "Odo the Blindwatcher",
+      "units": [
+        {
+          "creature": "creature:odo_the_blindwatcher"
+        },
+        {
+          "creature": "creature:vile_bat"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.odo.howling_rage"
+      ]
+    },
+    {
+      "id": "pack:sfk.fenrus",
+      "name": "Fenrus the Devourer",
+      "units": [
+        {
+          "creature": "creature:fenrus_the_devourer"
+        }
+      ]
+    },
+    {
+      "id": "pack:sfk.nandos",
+      "name": "Wolf Master Nandos",
+      "units": [
+        {
+          "creature": "creature:wolf_master_nandos"
+        },
+        {
+          "creature": "creature:bleak_worg",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:slavering_worg",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:lupine_horror",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.nandos.call_the_pack",
+        "aura:boss.nandos.tuning"
+      ],
+      "notes": "Spec 14 §4.3: the three worgs wait inactive until Nandos calls them at 50 % health, and he enrages at 25 %. `Activate` wakes every inactive ally at once (spec 05 §3), so the worgs come together, as VanCleef's Blackguards do; `optional` so a Nandos killed from above 50 % ends the fight (ADR-0017)."
+    },
+    {
+      "id": "pack:sfk.arugal",
+      "name": "Archmage Arugal",
+      "units": [
+        {
+          "creature": "creature:archmage_arugal"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.arugal.tuning"
+      ]
+    }
+  ]
+}
