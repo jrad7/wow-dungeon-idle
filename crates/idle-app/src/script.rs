@@ -42,9 +42,10 @@ pub const FATAL: &str = include_str!("../scripts/fatal.json");
 pub const CHECK: &str = include_str!("../scripts/check.json");
 /// `scripts/varied.json`: `check`'s five runs with an Alliance hero, a female gnome mage with no dial at
 /// 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the browser check that
-/// the derived asset list covers what a run draws (task 4.7.3). Seed 3 cleared all four (issue #31
-/// I31.11); since issue #32 no seed in 1-240 clears all five (seed 3 wipes in the Deadmines), so issue #32's
-/// balance task (I32.6) re-picks it once Blackfathom Deeps is tuned.
+/// the derived asset list covers what a run draws (task 4.7.3). Seed 482 (issue #32 I32.6) clears
+/// Ragefire Chasm to Shadowfang Keep and plays Blackfathom Deeps to a wipe at the Twilight Reavers; no
+/// seed in 1-640 clears all five, and 482 alone runs the script to its end (seed 3, issue #31's, now
+/// wipes in the Deadmines).
 pub const VARIED: &str = include_str!("../scripts/varied.json");
 /// `scripts/perf.json`: Ragefire Chasm at 1x and again at 4x, in real time, for spec 10 §3.12's
 /// measurement (task 4.4.3). With `--check`, its phases read apart by speed.

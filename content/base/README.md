@@ -59,8 +59,8 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   no hero is above 30, and its whites at 31-32 wait for a higher cap.
 - **Balance gear** (task 2.3.6, D3): `tuning:gear_presets`'s `bracket_blue` set
   (spec 12 `[TEST-043]`) is the best real item per slot at required level 17 or
-  below, 23 or below and 25 or below (the last added for the level-30 cap,
-  issue #31), Rare where vanilla has one and Uncommon where it does not; an
+  below, 23 or below, 25 or below (added for the level-30 cap, issue #31) and
+  26-27 (for Blackfathom Deeps, issue #32), Rare where vanilla has one and Uncommon where it does not; an
   item no spec wears over its other choices is left out. `items/bracket_blue.json` holds only the head and neck stand-ins, as
   vanilla has none in reach. Not `random_gear`, so no generated kit draws them.
 - `policy_defaults.json` covers all seven `ChoiceKind`s.

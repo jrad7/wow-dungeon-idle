@@ -746,9 +746,7 @@ clear; it takes about 20 s.
 **`--script varied`** (`scripts/varied.json`) is `check` with an Alliance hero, a female gnome mage with
 no dial at 0, so its bodies, gear and randoms differ from `check`'s Horde party. With `check`, it is
 the browser run that proves the derived asset list (task 4.7.3, `tools/asset-manifest/README.md`).
-Since issue #32 added Blackfathom Deeps, no seed in 1-240 clears all five here (seed 3 wipes in the
-Deadmines; seed 219 alone reaches Blackfathom Deeps), so the issue's balance task (I32.6) re-picks it once
-BFD is tuned. Seed 3 cleared all four (issue #31 I31.11: seed 22 wipes in Shadowfang Keep since its tuning; seed 1 wipes in Ragefire Chasm since task 5.2.5).
+Seed 482 (issue #32 I32.6) clears Ragefire Chasm to Shadowfang Keep and plays Blackfathom Deeps to a wipe at the Twilight Reavers (11 fights), which still draws most of the dungeon; no seed in 1-640 clears all five, and 482 is the only one in that range that runs the script to its end. Seed 3 cleared all four (issue #31 I31.11) and now wipes in the Deadmines; seed 22 wipes in Shadowfang Keep, seed 1 in Ragefire Chasm.
 
 **Features:** `renderer-stub` is on by default and names what is always built, since the stub is also
 the fallback (`[ARCH-031]`, `[PRES-014]`). `renderer-wenilla` adds the engine, and `just check-wenilla`
