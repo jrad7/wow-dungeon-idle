@@ -187,7 +187,7 @@ fn refused(app: &App) -> Vec<String> {
     app.world().resource::<CommandFailures>().0.clone()
 }
 
-// spec 10 §3.7 Settings: auto-pick, speed, skip combat, auto-equip, the offline cap and plan, each by
+// spec 10 §3.7 Settings: auto-pick, speed, skip combat, the offline cap and plan, each by
 // its button, each read back from the snapshot.
 #[test]
 fn each_row_sends_its_command() {
@@ -200,8 +200,6 @@ fn each_row_sends_its_command() {
     assert_eq!(settings(&app).speed, Speed::X4);
     press(&mut app, &SettingsButton::SkipCombat);
     assert_eq!(settings(&app).skip_combat, !before.skip_combat);
-    press(&mut app, &SettingsButton::AutoEquip);
-    assert_eq!(settings(&app).auto_equip, !before.auto_equip);
 
     press(&mut app, &SettingsButton::OfflineCap(24));
     assert_eq!(settings(&app).offline_cap_hours, 24);
@@ -309,6 +307,24 @@ fn the_policy_editor_round_trips() {
     let (_, off) = find(&mut app, &SettingsButton::Edit(Edit::Reset)).expect("Reset");
     assert!(off, "nothing to reset");
     assert_eq!(refused(&app), Vec::<String>::new());
+}
+
+// [PRES-125] issue #33: Settings has no auto-equip row; the setting stays in the save, off.
+#[test]
+fn settings_has_no_auto_equip_row() {
+    let mut app = hub(founded());
+    assert!(
+        find(&mut app, &SettingsButton::AutoPick).is_some(),
+        "Settings is built"
+    );
+    assert!(!settings(&app).auto_equip, "off by default");
+    let words = texts(&mut app);
+    assert!(
+        !words
+            .iter()
+            .any(|t| t.to_lowercase().contains("auto-equip")),
+        "{words:?}"
+    );
 }
 
 // [PRES-061] [PRES-062] The UI scale moves by its steps and stays in range; the diagnostics row opens

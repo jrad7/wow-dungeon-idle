@@ -229,31 +229,9 @@ fn read_bank(
                     }
                     BankButton::Sell(item) => {
                         let view = session.view();
-                        let (name, price) =
-                            view.inventory.items.iter().find(|i| i.id == *item).map_or(
-                                ("this item".to_owned(), 0),
-                                |i| {
-                                    (
-                                        item_name(i),
-                                        u64::from(i.sell_price_copper) * u64::from(i.count),
-                                    )
-                                },
-                            );
-                        let body = if price == 0 {
-                            "It sells for nothing.".to_owned()
-                        } else {
-                            format!("The guild gets {}.", money(price))
-                        };
-                        let id = ask(
-                            &mut commands,
-                            &fonts,
-                            ModalSpec {
-                                title: format!("Sell {name}?"),
-                                body,
-                                confirm: "Sell it".to_owned(),
-                                cancel: Some("Keep".to_owned()),
-                            },
-                        );
+                        let spec =
+                            sell_one_ask(view.inventory.items.iter().find(|i| i.id == *item));
+                        let id = ask(&mut commands, &fonts, spec);
                         state.asked = Some((id, Ask::Sell(*item)));
                     }
                     BankButton::Destroy(item) => {
@@ -280,37 +258,19 @@ fn read_bank(
                         let view = session.view();
                         let keep = filters.0.keep_upgrades;
                         let items = bulk_sale(&view.inventory, *quality, keep);
-                        let value = bulk_value(&view.inventory, &items);
-                        let upgrades = match bulk_upgrades(&view.inventory, &items) {
-                            0 => String::new(),
-                            1 => " 1 of them is an upgrade for a hero.".to_owned(),
-                            k => format!(" {k} of them are upgrades for a hero."),
+                        let kept = if keep {
+                            bulk_kept(&view.inventory, *quality)
+                        } else {
+                            0
                         };
-                        let kept = match bulk_kept(&view.inventory, *quality) {
-                            0 => String::new(),
-                            _ if !keep => String::new(),
-                            1 => " 1 upgrade is kept.".to_owned(),
-                            k => format!(" {k} upgrades are kept."),
-                        };
-                        let id = ask(
-                            &mut commands,
-                            &fonts,
-                            ModalSpec {
-                                title: format!(
-                                    "Sell {} {} {}?",
-                                    items.len(),
-                                    theme::quality_label(*quality),
-                                    if items.len() == 1 { "item" } else { "items" }
-                                ),
-                                body: format!(
-                                    "The guild gets {}.{upgrades}{kept} It sells from the whole bank, \
-                                     whatever the filters show.",
-                                    money(value)
-                                ),
-                                confirm: "Sell them".to_owned(),
-                                cancel: Some("Keep".to_owned()),
-                            },
+                        let spec = sell_all_ask(
+                            &view.inventory,
+                            &items,
+                            theme::quality_label(*quality),
+                            kept,
+                            " It sells from the whole bank, whatever the filters show.",
                         );
+                        let id = ask(&mut commands, &fonts, spec);
                         state.asked = Some((id, Ask::SellAll(items)));
                     }
                 }
@@ -343,6 +303,66 @@ fn read_bank(
             }
             UiEvent::TabChosen { .. } | UiEvent::Closed(_) | UiEvent::Edited(_) => {}
         }
+    }
+}
+
+/// The confirm before one item is sold (spec 08 §3.8; the Heroes tab's right-click too, issue #33
+/// D5 (a)): its name and what it brings in, nothing for a quarantined item.
+pub(crate) fn sell_one_ask(item: Option<&ItemView>) -> ModalSpec {
+    let (name, price) = item.map_or(("this item".to_owned(), 0), |i| {
+        (
+            item_name(i),
+            u64::from(i.sell_price_copper) * u64::from(i.count),
+        )
+    });
+    let body = if price == 0 {
+        "It sells for nothing.".to_owned()
+    } else {
+        format!("The guild gets {}.", money(price))
+    };
+    ModalSpec {
+        title: format!("Sell {name}?"),
+        body,
+        confirm: "Sell it".to_owned(),
+        cancel: Some("Keep".to_owned()),
+    }
+}
+
+/// The confirm before a *Sell all* (issue #29 D7 (a); the Heroes tab's too, issue #33): the count of
+/// `items` and their `what` (a quality's name, or nothing), the value, how many are upgrades, how many
+/// upgrades *Keep upgrades* holds back (`kept`), then `whence` says where they are sold from.
+pub(crate) fn sell_all_ask(
+    inventory: &InventoryView,
+    items: &[ItemInstanceId],
+    what: &str,
+    kept: usize,
+    whence: &str,
+) -> ModalSpec {
+    let value = bulk_value(inventory, items);
+    let upgrades = match bulk_upgrades(inventory, items) {
+        0 => String::new(),
+        1 => " 1 of them is an upgrade for a hero.".to_owned(),
+        k => format!(" {k} of them are upgrades for a hero."),
+    };
+    let kept = match kept {
+        0 => String::new(),
+        1 => " 1 upgrade is kept.".to_owned(),
+        k => format!(" {k} upgrades are kept."),
+    };
+    let what = if what.is_empty() {
+        String::new()
+    } else {
+        format!(" {what}")
+    };
+    ModalSpec {
+        title: format!(
+            "Sell {}{what} {}?",
+            items.len(),
+            if items.len() == 1 { "item" } else { "items" }
+        ),
+        body: format!("The guild gets {}.{upgrades}{kept}{whence}", money(value)),
+        confirm: "Sell them".to_owned(),
+        cancel: Some("Keep".to_owned()),
     }
 }
 
@@ -691,7 +711,7 @@ fn bank_window(
         let meaning = BankButton::Item(item.id);
         let upgrade = best_gain(item, filters.hero).is_some();
         let at = bank_cell(
-            commands, cells, fonts, item, names, grid.side, upgrade, wearer,
+            commands, cells, fonts, item, names, grid.side, upgrade, wearer, None,
         );
         commands.entity(at).insert((BankGridCell, meaning.clone()));
         commands.spawn((ChildOf(at), icon_label(fonts, item_name(item))));
@@ -928,7 +948,16 @@ fn item_window(
     let squares = commands.spawn((ChildOf(foot), wrap_row())).id();
     let keep = filters.keep_upgrades;
     for quality in SALE_QUALITIES {
-        sale_square(commands, squares, fonts, inventory, quality, keep, built);
+        sale_square(
+            commands,
+            squares,
+            fonts,
+            inventory,
+            quality,
+            keep,
+            BankButton::SellAll(quality),
+            built,
+        );
     }
     let boxed = commands
         .spawn((
@@ -972,14 +1001,15 @@ pub const SALE_ICON: &str = "INV_Chest_Chain";
     clippy::too_many_arguments,
     reason = "a square's quality, what it sells, and where"
 )]
-fn sale_square(
+pub(crate) fn sale_square<M: Component + Clone>(
     commands: &mut Commands,
     row: Entity,
     fonts: &UiFonts,
     inventory: &InventoryView,
     quality: Quality,
     keep: bool,
-    built: &mut Built,
+    meaning: M,
+    built: &mut Vec<(M, Entity)>,
 ) {
     let sale = bulk_sale(inventory, quality, keep);
     let kept = if keep {
@@ -1010,7 +1040,6 @@ fn sale_square(
     } else {
         (theme::quality_colour(quality), theme::TEXT)
     };
-    let meaning = BankButton::SellAll(quality);
     let at = commands
         .spawn((
             ChildOf(row),

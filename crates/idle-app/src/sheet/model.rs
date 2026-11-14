@@ -1,5 +1,5 @@
 //! What the hero sheet says, with no Bevy (spec 10 §3.7, spec 08 §3.3, §3.4): the stat table, the slot
-//! grid, the talent tiers, what the bank holds that the hero can wear, the lifetime stats.
+//! grid, the talent tiers, what the hero holds (issue #33), the lifetime stats.
 //!
 //! Who can wear what is the sim's answer (`ItemView.contributions`: every roster hero who could equip
 //! the item now), never worked out here (`[PRES-050]`, `[ARCH-040]`). A talent tier's options are
@@ -11,7 +11,7 @@ use idle_content::common::Resource;
 use idle_content::id::kind;
 use idle_content::progression::{Slot, TalentDef};
 use idle_sim::snapshot::{HeroView, InventoryView, ItemView};
-use idle_sim::state::HeroId;
+use idle_sim::state::{HeroId, ItemInstanceId};
 
 use crate::tooltips::{HeroNames, percent_bp, resource_amount, resource_label};
 use crate::ui::{Part, theme};
@@ -245,12 +245,18 @@ pub fn fitting_slots(item: &ItemView, class: &ClassDef) -> Vec<Slot> {
     })
 }
 
-/// The bank items this hero can put on now, by the sim's word, sorted (issue #27, D3 (a)): upgrades
-/// first, the biggest first; then by the first paper-doll slot the item goes into for the hero's
-/// `class` (`SLOTS` order, an item with no slot last); then quality, best first; item level, highest
-/// first; name; then bank order. With a `filter`, only those that go into that slot for that class
-/// (issue #26, D7: the picked paper-doll slot narrows the bank).
-pub fn wearable<'a>(
+/// Whether the hero can put the item on now, by the sim's word (`ItemView.contributions`).
+pub fn wearable_now(item: &ItemView, hero: HeroId) -> bool {
+    !item.quarantined && item.contributions.iter().any(|c| c.hero == hero)
+}
+
+/// Every item this hero holds (`ItemView.holder`, issue #33 `[PROG-058]`), sorted: what they can put on
+/// now first, then what they cannot yet, each part sorted alike (issue #27, D3 (a)): upgrades first,
+/// the biggest first; then by the first paper-doll slot the item goes into for the hero's `class`
+/// (`SLOTS` order, an item with no slot last); then quality, best first; item level, highest first;
+/// name; then inventory order. With a `filter`, only those that go into that slot for that class
+/// (issue #26, D7: the picked paper-doll slot narrows the inventory).
+pub fn held<'a>(
     inventory: &'a InventoryView,
     hero: HeroId,
     class: Option<&ClassDef>,
@@ -259,7 +265,7 @@ pub fn wearable<'a>(
     let mut items: Vec<&ItemView> = inventory
         .items
         .iter()
-        .filter(|i| !i.quarantined && i.contributions.iter().any(|c| c.hero == hero))
+        .filter(|i| i.holder == Some(hero))
         .filter(|i| {
             filter.zip(class).is_none_or(|(slot, class)| {
                 i.slot_kind
@@ -267,7 +273,7 @@ pub fn wearable<'a>(
             })
         })
         .collect();
-    // Stable, so equal keys keep bank order.
+    // Stable, so equal keys keep inventory order.
     items.sort_by_cached_key(|i| {
         let delta = upgrade_delta(i, hero);
         let first = class
@@ -275,6 +281,7 @@ pub fn wearable<'a>(
             .and_then(|slot| SLOTS.iter().position(|s| *s == slot))
             .unwrap_or(SLOTS.len());
         (
+            !wearable_now(i, hero),
             delta.is_none(),
             std::cmp::Reverse(delta.unwrap_or(0)),
             first,
@@ -286,6 +293,42 @@ pub fn wearable<'a>(
     items
 }
 
+/// The items `hero` holds, as an inventory of their own: what the *Sell all* squares count and sell
+/// (issue #33).
+pub fn held_by(inventory: &InventoryView, hero: HeroId) -> InventoryView {
+    InventoryView {
+        items: inventory
+            .items
+            .iter()
+            .filter(|i| i.holder == Some(hero))
+            .cloned()
+            .collect(),
+    }
+}
+
+/// Every item any hero holds, the legacy bank left out: what *Sell all on all heroes* sells (issue #33
+/// D4 (a)).
+pub fn held_by_anyone(inventory: &InventoryView) -> InventoryView {
+    InventoryView {
+        items: inventory
+            .items
+            .iter()
+            .filter(|i| i.holder.is_some())
+            .cloned()
+            .collect(),
+    }
+}
+
+/// What *Sell all on all heroes* sells (issue #33 D4 (a)): every quality *Sell all* offers, on every
+/// hero's inventory, upgrades for their holder kept if `keep_upgrades`; one `SellItem` each.
+pub fn sale_on_all_heroes(inventory: &InventoryView, keep_upgrades: bool) -> Vec<ItemInstanceId> {
+    let everyone = held_by_anyone(inventory);
+    crate::bank::model::SALE_QUALITIES
+        .into_iter()
+        .flat_map(|q| crate::bank::model::bulk_sale(&everyone, q, keep_upgrades))
+        .collect()
+}
+
 /// The item's upgrade for this hero, if it is one (the sim's marker, spec 08 §3.6).
 fn upgrade_delta(item: &ItemView, hero: HeroId) -> Option<i64> {
     item.upgrades
@@ -294,13 +337,14 @@ fn upgrade_delta(item: &ItemView, hero: HeroId) -> Option<i64> {
         .map(|u| u.delta)
 }
 
-/// The paper-doll slots a bank upgrade for this hero goes into, by the sim's slot rule (issue #27,
-/// D5 (a)): every slot of each upgrade, both fingers for a ring; in `SLOTS` order, once each.
+/// The paper-doll slots an upgrade this hero holds goes into, by the sim's slot rule (issue #27,
+/// D5 (a); issue #33: only their own inventory, never another hero's or the legacy bank's): every slot
+/// of each upgrade, both fingers for a ring; in `SLOTS` order, once each.
 pub fn upgrade_slots(inventory: &InventoryView, hero: HeroId, class: &ClassDef) -> Vec<Slot> {
     let mut slots: Vec<Slot> = inventory
         .items
         .iter()
-        .filter(|i| !i.quarantined && upgrade_delta(i, hero).is_some())
+        .filter(|i| i.holder == Some(hero) && !i.quarantined && upgrade_delta(i, hero).is_some())
         .flat_map(|i| fitting_slots(i, class))
         .collect();
     slots.sort();
@@ -377,7 +421,7 @@ mod tests {
     }
 
     /// A bank item of `kind` that hero 1 can wear, an upgrade of `delta` if any.
-    fn held(id: u64, kind: idle_content::progression::SlotKind, delta: Option<i64>) -> ItemView {
+    fn fixture(id: u64, kind: idle_content::progression::SlotKind, delta: Option<i64>) -> ItemView {
         use idle_sim::snapshot::{ContributionView, UpgradeView};
         ItemView {
             id: idle_sim::state::ItemInstanceId(id),
@@ -394,7 +438,7 @@ mod tests {
             count: 1,
             sell_price_copper: 0,
             bound_to: None,
-            holder: None,
+            holder: Some(HeroId(1)),
             quarantined: false,
             upgrades: delta
                 .map(|delta| UpgradeView {
@@ -424,31 +468,73 @@ mod tests {
         let mage = class(&db, "class:mage");
         let bank = InventoryView {
             items: vec![
-                held(1, SlotKind::Head, None),
-                held(2, SlotKind::Finger, Some(5)),
-                held(3, SlotKind::Finger, Some(9)),
+                fixture(1, SlotKind::Head, None),
+                fixture(2, SlotKind::Finger, Some(5)),
+                fixture(3, SlotKind::Finger, Some(9)),
             ],
         };
         let hero = HeroId(1);
-        assert_eq!(ids(&wearable(&bank, hero, Some(mage), None)), [3, 2, 1]);
+        assert_eq!(ids(&held(&bank, hero, Some(mage), None)), [3, 2, 1]);
         assert_eq!(
-            ids(&wearable(&bank, hero, Some(mage), Some(Slot::Finger1))),
+            ids(&held(&bank, hero, Some(mage), Some(Slot::Finger1))),
             [3, 2]
         );
         assert_eq!(
-            ids(&wearable(&bank, hero, Some(mage), Some(Slot::Finger2))),
+            ids(&held(&bank, hero, Some(mage), Some(Slot::Finger2))),
             [3, 2]
         );
-        assert_eq!(
-            ids(&wearable(&bank, hero, Some(mage), Some(Slot::Head))),
-            [1]
-        );
-        assert!(wearable(&bank, hero, Some(mage), Some(Slot::Feet)).is_empty());
-        assert!(wearable(&bank, HeroId(2), Some(mage), None).is_empty());
+        assert_eq!(ids(&held(&bank, hero, Some(mage), Some(Slot::Head))), [1]);
+        assert!(held(&bank, hero, Some(mage), Some(Slot::Feet)).is_empty());
+        assert!(held(&bank, HeroId(2), Some(mage), None).is_empty());
         assert_eq!(
             fitting_slots(&bank.items[1], mage),
             [Slot::Finger1, Slot::Finger2]
         );
+    }
+
+    // [PRES-125] [PROG-058] issue #33: the inventory is every item the hero holds, another hero's
+    // never; what they cannot wear yet follows what they can; the upgrade dot counts only their own.
+    #[test]
+    fn held_is_the_heros_own_items_unwearable_last() {
+        use idle_content::progression::{Quality, SlotKind};
+        let db = base();
+        let mage = class(&db, "class:mage");
+        let mut too_high = fixture(1, SlotKind::Head, None);
+        too_high.contributions.clear();
+        let mut someone_elses = fixture(2, SlotKind::Feet, Some(9));
+        someone_elses.holder = Some(HeroId(2));
+        let mut legacy = fixture(3, SlotKind::Hands, Some(4));
+        legacy.holder = None;
+        let mut grey = fixture(5, SlotKind::Feet, None);
+        grey.quality = Some(Quality::Poor);
+        let mut bank = InventoryView {
+            items: vec![
+                too_high,
+                someone_elses,
+                legacy,
+                fixture(4, SlotKind::Head, None),
+                grey,
+            ],
+        };
+        for item in &mut bank.items {
+            item.quality.get_or_insert(Quality::Common);
+        }
+        let hero = HeroId(1);
+        assert_eq!(ids(&held(&bank, hero, Some(mage), None)), [4, 5, 1]);
+        assert_eq!(ids(&held(&bank, HeroId(2), Some(mage), None)), [2]);
+        assert!(
+            upgrade_slots(&bank, hero, mage).is_empty(),
+            "only their own"
+        );
+        assert_eq!(held_by(&bank, hero).items.len(), 3);
+        assert_eq!(held_by_anyone(&bank).items.len(), 4);
+        // Every hero, the legacy bank left out; upgrades for their holder kept on request.
+        let mut all = sale_on_all_heroes(&bank, false);
+        all.sort();
+        assert_eq!(all.iter().map(|i| i.0).collect::<Vec<_>>(), [1, 2, 4, 5]);
+        let mut kept = sale_on_all_heroes(&bank, true);
+        kept.sort();
+        assert_eq!(kept.iter().map(|i| i.0).collect::<Vec<_>>(), [1, 4, 5]);
     }
 
     // [PRES-125] [PROG-021] issue #26: a one-hander shows for the off hand only for a class that
@@ -461,16 +547,16 @@ mod tests {
         let mage = class(&db, "class:mage");
         assert!(warrior.dual_wield && !mage.dual_wield);
         let bank = InventoryView {
-            items: vec![held(1, SlotKind::OneHand, None)],
+            items: vec![fixture(1, SlotKind::OneHand, None)],
         };
         let hero = HeroId(1);
         assert_eq!(
-            ids(&wearable(&bank, hero, Some(warrior), Some(Slot::OffHand))),
+            ids(&held(&bank, hero, Some(warrior), Some(Slot::OffHand))),
             [1]
         );
-        assert!(wearable(&bank, hero, Some(mage), Some(Slot::OffHand)).is_empty());
+        assert!(held(&bank, hero, Some(mage), Some(Slot::OffHand)).is_empty());
         assert_eq!(
-            ids(&wearable(&bank, hero, Some(mage), Some(Slot::MainHand))),
+            ids(&held(&bank, hero, Some(mage), Some(Slot::MainHand))),
             [1]
         );
         assert_eq!(
@@ -488,7 +574,7 @@ mod tests {
         let db = base();
         let mage = class(&db, "class:mage");
         let with = |id, kind, delta, quality, level: u16, name: &str| {
-            let mut item = held(id, kind, delta);
+            let mut item = fixture(id, kind, delta);
             item.quality = quality;
             item.item_level = level;
             item.name = Some(name.to_owned());
@@ -530,7 +616,7 @@ mod tests {
         // 6 and 3 are upgrades (+9, +4); then the heads: Rare 4, level 12 5, then level 10 by name
         // (Bandana 7, Cap 2, Cap 8 in bank order); the feet last.
         assert_eq!(
-            ids(&wearable(&bank, HeroId(1), Some(mage), None)),
+            ids(&held(&bank, HeroId(1), Some(mage), None)),
             [6, 3, 4, 5, 7, 2, 8, 1]
         );
     }
@@ -546,8 +632,8 @@ mod tests {
         let hero = HeroId(1);
         let ring = InventoryView {
             items: vec![
-                held(1, SlotKind::Finger, Some(3)),
-                held(2, SlotKind::Finger, Some(7)),
+                fixture(1, SlotKind::Finger, Some(3)),
+                fixture(2, SlotKind::Finger, Some(7)),
             ],
         };
         assert_eq!(
@@ -556,11 +642,11 @@ mod tests {
         );
         assert!(upgrade_slots(&ring, HeroId(2), mage).is_empty());
         let plain = InventoryView {
-            items: vec![held(1, SlotKind::Head, None)],
+            items: vec![fixture(1, SlotKind::Head, None)],
         };
         assert!(upgrade_slots(&plain, hero, mage).is_empty());
         let sword = InventoryView {
-            items: vec![held(1, SlotKind::OneHand, Some(5))],
+            items: vec![fixture(1, SlotKind::OneHand, Some(5))],
         };
         assert_eq!(
             upgrade_slots(&sword, hero, warrior),

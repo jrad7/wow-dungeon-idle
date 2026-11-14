@@ -239,6 +239,53 @@ pub(crate) fn read_clicks(
     }
 }
 
+/// A right-click on a button that is not greyed out (issue #33 D5 (a)): the right button pressed and
+/// let go over the same button. The screen says what it means (the hero sheet sells an item with it);
+/// most screens read none. Mouse only: `Enter` stays the press.
+#[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SecondaryPressed(pub Entity);
+
+/// What a right-button press and release over the buttons makes of a right-click, given the button
+/// under the pointer: the press arms the button under it, the release over that same button fires it.
+pub(crate) fn secondary_click(
+    armed: &mut Option<Entity>,
+    pressed: bool,
+    released: bool,
+    under: Option<Entity>,
+) -> Option<Entity> {
+    if pressed {
+        *armed = under;
+    }
+    if released {
+        return armed.take().filter(|a| under == Some(*a));
+    }
+    None
+}
+
+/// Right-clicks on buttons, as [`SecondaryPressed`]: the hovered button is the one under the pointer.
+pub(crate) fn read_secondary_clicks(
+    mouse: Option<Res<ButtonInput<MouseButton>>>,
+    buttons: Query<(Entity, &Interaction), (With<UiButton>, Without<Disabled>)>,
+    mut armed: Local<Option<Entity>>,
+    mut out: MessageWriter<SecondaryPressed>,
+) {
+    let Some(mouse) = mouse else {
+        return;
+    };
+    let pressed = mouse.just_pressed(MouseButton::Right);
+    let released = mouse.just_released(MouseButton::Right);
+    if !pressed && !released {
+        return;
+    }
+    let under = buttons
+        .iter()
+        .find(|(_, i)| **i == Interaction::Hovered)
+        .map(|(e, _)| e);
+    if let Some(hit) = secondary_click(&mut armed, pressed, released, under) {
+        out.write(SecondaryPressed(hit));
+    }
+}
+
 fn nav_action(keys: &ButtonInput<KeyCode>, tab_moves_focus: bool) -> Option<NavAction> {
     let shift = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
     if keys.any_just_pressed([KeyCode::ArrowDown, KeyCode::ArrowRight])
@@ -518,5 +565,30 @@ mod tests {
         assert_eq!(button_colour(Idle, false, true), theme::TAB_SELECTED);
         // Disabled beats everything.
         assert_eq!(button_colour(Pressed, true, true), theme::BUTTON_DISABLED);
+    }
+
+    // [PRES-125] issue #33 D5 (a): a right-click is the right button pressed and let go over the same
+    // button; let go elsewhere, or with nothing pressed first, it is nothing.
+    #[test]
+    fn a_right_click_is_a_press_and_release_on_one_button() {
+        let (a, b) = (
+            Entity::from_raw_u32(1).unwrap(),
+            Entity::from_raw_u32(2).unwrap(),
+        );
+        let mut armed = None;
+        assert_eq!(secondary_click(&mut armed, true, false, Some(a)), None);
+        assert_eq!(secondary_click(&mut armed, false, true, Some(a)), Some(a));
+        assert_eq!(
+            secondary_click(&mut armed, false, true, Some(a)),
+            None,
+            "fired once"
+        );
+        secondary_click(&mut armed, true, false, Some(a));
+        assert_eq!(
+            secondary_click(&mut armed, false, true, Some(b)),
+            None,
+            "let go elsewhere"
+        );
+        assert_eq!(secondary_click(&mut armed, true, true, None), None);
     }
 }

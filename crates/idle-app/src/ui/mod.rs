@@ -49,13 +49,13 @@ pub use hud_frame::{hud_frame, hud_text};
 pub use item_slot::{
     BankSocket, ItemSlot, ItemSlotEmpty, ItemSlotHover, ItemSlotPick, ItemSlotPicture,
     ItemSlotQuality, ItemSlotSide, UpgradeArrow, UpgradeArrowImage, arrow_pixels, bank_frame,
-    bank_slot, item_slot, tinted_item_slot,
+    bank_slot, item_slot, tinted_bank_slot, tinted_item_slot,
 };
 // A script presses through it, as a click does, so a modal's buttons answer it.
 pub(crate) use button::Activated;
 pub use button::{
-    Disabled, FocusFromKeys, HoverHighlight, IconLabel, PressFlash, UiButton, button, icon_button,
-    icon_button_sized,
+    Disabled, FocusFromKeys, HoverHighlight, IconLabel, PressFlash, SecondaryPressed, UiButton,
+    button, icon_button, icon_button_sized,
 };
 pub use containers::{
     BottomTab, CardSpec, Divider, FlatTab, Panel, PanelClose, ScrollArea, TabButton, TabUnderline,
@@ -170,6 +170,7 @@ pub fn plugin(app: &mut App) {
         .init_resource::<button::FocusFromKeys>()
         .init_resource::<ModalStack>()
         .add_message::<UiEvent>()
+        .add_message::<SecondaryPressed>()
         .add_message::<Activated>()
         .add_message::<ShowToast>()
         .add_systems(
@@ -188,6 +189,7 @@ pub fn plugin(app: &mut App) {
                     button::read_focus_keys,
                     button::hold_with_enter,
                     button::flash_on_activation,
+                    button::read_secondary_clicks,
                 )
                     .chain(),
                 text_field::type_into_fields,

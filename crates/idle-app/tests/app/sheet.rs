@@ -1,9 +1,10 @@
 //! The hero sheet on the stub, pressed as a player would (spec 10 §3.7, spec 08 §3.3, §3.4): the hub's
 //! Heroes tab, `Unequip`, `Equip` and `PickTalent` from its buttons, and a tooltip on what has the focus;
-//! its Heroes window and its Character / Talents tabs, the Character tab's paper doll and the bank grid
+//! its Heroes window and its Character / Talents tabs, the Character tab's paper doll and the Inventory grid
 //! (issue #26), and the shown hero's model standing in the paper doll.
 //!
-//! Tags: PRES-050, PRES-060, PRES-061, PRES-062, PRES-063, PRES-111, PRES-122, PRES-125, PROG-021, PROG-040.
+//! Tags: PRES-050, PRES-060, PRES-061, PRES-062, PRES-063, PRES-111, PRES-122, PRES-125, PROG-021, PROG-040,
+//! PROG-058.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -25,12 +26,12 @@ use idle_app::screens::{CommandFailures, Intent};
 use idle_app::sheet::model::{SLOTS, slot_label};
 use idle_app::sheet::stage::{SheetModel, fallback};
 use idle_app::sheet::{
-    SheetButton, SheetModelHole, SheetPage, SheetSlot, SheetTabs, SlotUpgradeDot,
+    CannotWearYet, SheetButton, SheetModelHole, SheetPage, SheetSlot, SheetTabs, SlotUpgradeDot,
 };
 use idle_app::ui::{
-    BankSocket, Disabled, GoldEdge, ItemSlot, ItemSlotPicture, ItemSlotQuality, OpaqueFill,
-    Portrait, PortraitSource, TabButton, Tabs, TipCompare, Tooltip, TooltipPanel, UiButton,
-    UiWindow, UpgradeArrow, WindowFill, theme,
+    BankSocket, Disabled, GoldEdge, ItemSlot, ItemSlotPicture, ItemSlotQuality, ModalAnswer,
+    OpaqueFill, Portrait, PortraitSource, SecondaryPressed, TabButton, Tabs, TipCompare, Tooltip,
+    TooltipPanel, UiButton, UiWindow, UpgradeArrow, WindowFill, theme,
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
@@ -363,7 +364,7 @@ fn talent_unequip_and_equip_from_the_sheet() {
     assert!(!now.roster[0].equipment.iter().any(|e| e.slot == worn.slot));
     assert!(
         now.inventory.items.iter().any(|i| i.id == worn.item.id),
-        "in the bank"
+        "in their bags"
     );
     let on = sheet_button(&mut app, &SheetButton::Equip(worn.item.id));
     click(&mut app, on);
@@ -487,7 +488,7 @@ fn the_heroes_window_lists_the_roster_and_a_row_shows_that_hero() {
         );
     }
     let texts = all_texts(&mut app);
-    for title in ["Heroes", roster[0].name.as_str(), "From the bank"] {
+    for title in ["Heroes", roster[0].name.as_str(), "Inventory"] {
         assert!(texts.iter().any(|t| t == title), "{title}: {texts:?}");
     }
 
@@ -827,7 +828,7 @@ fn hub_sized(width: u32, height: u32, scale: f32) -> App {
         state(app) == AppState::MainMenu
     });
     // Two items in the bank, so its grid is laid out too.
-    let (mut game, [emptied, _]) = two_in_the_bank();
+    let (mut game, [emptied, _]) = two_in_the_bags();
     game.drain_events();
     app.insert_resource(Session::resume(game));
     app.insert_resource(UiScale(scale));
@@ -960,8 +961,8 @@ fn the_bank_cells_touch() {
     assert!(failures.is_empty(), "{failures:#?}");
 }
 
-/// [`founded`] with two of the hero's worn items back in the bank: the slots they came from.
-fn two_in_the_bank() -> (Game, [Slot; 2]) {
+/// [`founded`] with two of the hero's worn items back in their bags: the slots they came from.
+fn two_in_the_bags() -> (Game, [Slot; 2]) {
     let mut game = founded();
     let hero = game.snapshot().roster[0].clone();
     let slots = [hero.equipment[0].slot, hero.equipment[1].slot];
@@ -1006,8 +1007,8 @@ fn bank_cells(app: &mut App) -> Vec<(Option<idle_sim::state::ItemInstanceId>, bo
 // hero can wear; a picked slot narrows it to what goes there by the sim's rule, and says so when
 // nothing does.
 #[test]
-fn the_bank_grid_narrows_to_the_picked_slot() {
-    let (game, [first, second]) = two_in_the_bank();
+fn the_inventory_grid_narrows_to_the_picked_slot() {
+    let (game, [first, second]) = two_in_the_bags();
     let mut app = hub(game);
     open_heroes(&mut app);
     let bank = snapshot(&app).inventory.items;
@@ -1056,7 +1057,7 @@ fn the_bank_grid_narrows_to_the_picked_slot() {
     let at = doll_slot(&mut app, none);
     click(&mut app, at);
     assert!(bank_cells(&mut app).is_empty());
-    let words = format!("Nothing in the bank they can wear for {}", slot_label(none));
+    let words = format!("Nothing in their bags for {}", slot_label(none));
     assert!(all_texts(&mut app).contains(&words));
 }
 
@@ -1064,7 +1065,7 @@ fn the_bank_grid_narrows_to_the_picked_slot() {
 // item an upgrade for the shown hero, and its tooltip compares it with what they wear.
 #[test]
 fn an_upgrade_shows_the_green_arrow() {
-    let (game, _) = two_in_the_bank();
+    let (game, _) = two_in_the_bags();
     let mut app = hub(game);
     open_heroes(&mut app);
     let me = hero(&app).id;
@@ -1113,8 +1114,8 @@ fn dotted_slots(app: &mut App) -> Vec<Slot> {
 // [PRES-125] [PROG-021] issue #27 (D5 (a)): a paper-doll slot wears the gold dot exactly when the bank
 // holds an upgrade that goes there by the sim's rule; equipping that upgrade takes the dot away.
 #[test]
-fn a_slot_with_an_upgrade_in_the_bank_has_the_dot() {
-    let (game, [first, _]) = two_in_the_bank();
+fn a_slot_with_an_upgrade_in_the_inventory_has_the_dot() {
+    let (game, [first, _]) = two_in_the_bags();
     let mut app = hub(game);
     open_heroes(&mut app);
     let db = idle_content::load_dir(content()).expect("the base pack");
@@ -1148,8 +1149,8 @@ fn a_slot_with_an_upgrade_in_the_bank_has_the_dot() {
 // [PRES-125] [PRES-111] issue #26, D5 (a): a press on a bank icon equips it through `Equip`, where the
 // sim puts it; nothing is refused and the slot stays picked.
 #[test]
-fn clicking_a_bank_icon_equips_it() {
-    let (game, [first, _]) = two_in_the_bank();
+fn clicking_an_inventory_icon_equips_it() {
+    let (game, [first, _]) = two_in_the_bags();
     let mut app = hub(game);
     open_heroes(&mut app);
     let at = doll_slot(&mut app, first);
@@ -1341,7 +1342,7 @@ fn the_model_follows_the_hero_and_goes_on_another_tab() {
 // as they now look, once.
 #[test]
 fn equipping_changes_the_model() {
-    let (game, [first, _]) = two_in_the_bank();
+    let (game, [first, _]) = two_in_the_bags();
     let renderer = RecordingRenderer::new();
     let log = renderer.log();
     let mut app = hub_drawn_by(game, Some(renderer));
@@ -1713,4 +1714,294 @@ fn the_bank_keeps_the_hall_view() {
         [None],
         "leaving the hub lets it go"
     );
+}
+
+/// The inventory cells: each item and whether a press equips it.
+fn inventory_items(app: &mut App) -> Vec<(idle_sim::state::ItemInstanceId, bool)> {
+    let world = app.world_mut();
+    let mut cells = world.query_filtered::<&SheetButton, With<ItemSlot>>();
+    cells
+        .iter(world)
+        .filter_map(|b| match b {
+            SheetButton::Equip(id) => Some((*id, true)),
+            SheetButton::Held(id) => Some((*id, false)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The items `hero` holds, by the snapshot.
+fn holds(app: &App, hero: HeroId) -> Vec<idle_sim::state::ItemInstanceId> {
+    let mut items: Vec<_> = snapshot(app)
+        .inventory
+        .items
+        .iter()
+        .filter(|i| i.holder == Some(hero))
+        .map(|i| i.id)
+        .collect();
+    items.sort();
+    items
+}
+
+fn sorted(mut items: Vec<idle_sim::state::ItemInstanceId>) -> Vec<idle_sim::state::ItemInstanceId> {
+    items.sort();
+    items
+}
+
+/// Presses the modal's yes, or its no.
+fn answer(app: &mut App, confirmed: bool) {
+    let world = app.world_mut();
+    let found = world
+        .query::<(Entity, &ModalAnswer)>()
+        .iter(world)
+        .find(|(_, a)| a.0 == confirmed)
+        .map(|(e, _)| e)
+        .expect("the modal's button");
+    click(app, found);
+}
+
+/// The open modal's texts.
+fn modal_open(app: &mut App) -> bool {
+    let world = app.world_mut();
+    world.query::<&ModalAnswer>().iter(world).next().is_some()
+}
+
+/// [`after_a_clear`] with one worn item of each hero back in their bags.
+fn both_hold_something() -> Game {
+    let mut game = after_a_clear();
+    for hero in game.snapshot().roster {
+        game.apply(Command::Unequip {
+            hero: hero.id,
+            slot: hero.equipment[0].slot,
+        })
+        .expect("off");
+    }
+    game
+}
+
+/// [`two_in_the_bags`] with the first of the two items turned into a ring the level 13 hero cannot
+/// wear yet (required level 26), through the save.
+fn one_too_high() -> (Game, idle_sim::state::ItemInstanceId) {
+    too_high(two_in_the_bags().0, 0)
+}
+
+/// `game` with the first item in the bags of its `nth` hero turned into a ring of required level 26,
+/// which they cannot wear yet and which is no upgrade for them, through the save.
+fn too_high(game: Game, nth: usize) -> (Game, idle_sim::state::ItemInstanceId) {
+    let bytes = idle_sim::save::encode(&game, 0, 0, idle_sim::save::Style::Compact);
+    let mut save: serde_json::Value = serde_json::from_slice(&bytes).expect("json");
+    let heroes = save.pointer_mut("/game/guild/heroes").expect("the heroes");
+    let hero = heroes
+        .as_object_mut()
+        .and_then(|map| map.values_mut().nth(nth))
+        .expect("the hero");
+    let item = hero
+        .pointer_mut("/inventory/0")
+        .expect("an item in the bags");
+    item["def"] = serde_json::json!("item:band_of_thorns");
+    let id = serde_json::from_value(item["id"].clone()).expect("the id");
+    let db = Arc::new(idle_content::load_dir(content()).expect("the base pack"));
+    let bytes = serde_json::to_vec(&save).expect("bytes");
+    let game = idle_sim::save::decode(db, &bytes).expect("loads").game;
+    (game, id)
+}
+
+// [PRES-125] [PROG-058] issue #33: the Inventory window holds exactly the shown hero's items, every one
+// of them; showing the other hero shows theirs.
+#[test]
+fn the_inventory_shows_only_the_shown_heros_items() {
+    let mut app = hub(both_hold_something());
+    open_heroes(&mut app);
+    let roster = snapshot(&app).roster;
+    for hero in [&roster[0], &roster[1]] {
+        let row = sheet_button(&mut app, &SheetButton::Hero(hero.id));
+        click(&mut app, row);
+        let mine = holds(&app, hero.id);
+        assert!(!mine.is_empty(), "{} holds something", hero.name);
+        let shown = sorted(
+            inventory_items(&mut app)
+                .into_iter()
+                .map(|(i, _)| i)
+                .collect(),
+        );
+        assert_eq!(shown, mine, "{}'s own items", hero.name);
+    }
+    assert!(all_texts(&mut app).iter().any(|t| t == "Inventory"));
+}
+
+// [PRES-125] issue #33: an item the hero cannot wear yet is in their inventory, drawn dimmed after what
+// they can wear, and a press on it equips nothing.
+#[test]
+fn an_item_the_hero_cannot_wear_yet_is_shown_dimmed_and_does_not_equip() {
+    let (game, ring) = one_too_high();
+    let mut app = hub(game);
+    open_heroes(&mut app);
+    let cells = inventory_items(&mut app);
+    assert!(
+        cells.contains(&(ring, false)),
+        "shown, not equippable: {cells:?}"
+    );
+    assert!(cells.iter().any(|(_, can)| *can), "the other is wearable");
+    let world = app.world_mut();
+    let dimmed: Vec<Entity> = world
+        .query_filtered::<Entity, With<CannotWearYet>>()
+        .iter(world)
+        .collect();
+    assert_eq!(dimmed.len(), 1);
+    let picture_tinted = {
+        let children: Vec<Entity> = world
+            .get::<Children>(dimmed[0])
+            .map(|c| c.iter().collect())
+            .unwrap_or_default();
+        children
+            .iter()
+            .any(|c| world.get::<idle_app::ui::PortraitTint>(*c).is_some())
+    };
+    assert!(picture_tinted, "drawn dimmed");
+    let cell = sheet_button(&mut app, &SheetButton::Held(ring));
+    let before = hero(&app).equipment.clone();
+    click(&mut app, cell);
+    assert_eq!(hero(&app).equipment, before, "nothing put on");
+    assert!(app.world().resource::<CommandFailures>().0.is_empty());
+}
+
+// [PRES-125] issue #33 D5 (a): a right-click on an inventory item asks "Sell ITEM?"; no keeps it, yes
+// sells that one item for its price.
+#[test]
+fn right_click_sells_one_item_after_asking() {
+    let (game, _) = two_in_the_bags();
+    let mut app = hub(game);
+    open_heroes(&mut app);
+    let me = hero(&app).id;
+    let (item, _) = inventory_items(&mut app)[0];
+    let view = snapshot(&app)
+        .inventory
+        .items
+        .into_iter()
+        .find(|i| i.id == item)
+        .expect("held");
+    let gold = |app: &App| snapshot(app).guild.expect("a guild").gold_copper;
+    let before = gold(&app);
+    let cell = sheet_button(&mut app, &SheetButton::Equip(item));
+    let right_click = |app: &mut App| {
+        app.world_mut().write_message(SecondaryPressed(cell));
+        for _ in 0..3 {
+            app.update();
+        }
+    };
+    right_click(&mut app);
+    assert!(modal_open(&mut app), "it asks first");
+    let name = view.name.clone().expect("a name");
+    assert!(
+        all_texts(&mut app).contains(&format!("Sell {name}?")),
+        "names the item"
+    );
+    answer(&mut app, false);
+    assert!(holds(&app, me).contains(&item), "kept");
+
+    let cell = sheet_button(&mut app, &SheetButton::Equip(item));
+    app.world_mut().write_message(SecondaryPressed(cell));
+    for _ in 0..3 {
+        app.update();
+    }
+    answer(&mut app, true);
+    assert!(!holds(&app, me).contains(&item), "sold");
+    assert_eq!(
+        gold(&app),
+        before + u64::from(view.sell_price_copper) * u64::from(view.count)
+    );
+    assert!(app.world().resource::<CommandFailures>().0.is_empty());
+}
+
+// [PRES-125] issue #33: a *Sell all* square on the Heroes tab sells one quality of the shown hero's
+// items only, after asking; the other hero's stay.
+#[test]
+fn sell_all_sells_one_quality_of_the_shown_hero() {
+    let mut app = hub(both_hold_something());
+    open_heroes(&mut app);
+    let roster = snapshot(&app).roster;
+    let (me, other) = (roster[0].id, roster[1].id);
+    let theirs = holds(&app, other);
+    let quality = snapshot(&app)
+        .inventory
+        .items
+        .iter()
+        .find(|i| i.holder == Some(me) && !i.quarantined)
+        .and_then(|i| i.quality)
+        .expect("an item of mine with a quality");
+    let of_quality = |app: &App, hero| {
+        snapshot(app)
+            .inventory
+            .items
+            .iter()
+            .filter(|i| i.holder == Some(hero) && i.quality == Some(quality))
+            .count()
+    };
+    let others_before = of_quality(&app, other);
+    let square = sheet_button(&mut app, &SheetButton::SellAll(quality));
+    click(&mut app, square);
+    assert!(modal_open(&mut app), "it asks first");
+    answer(&mut app, true);
+    assert_eq!(of_quality(&app, me), 0, "all {quality:?} of mine sold");
+    assert_eq!(of_quality(&app, other), others_before);
+    assert_eq!(holds(&app, other), theirs, "the other hero's stay");
+    assert!(app.world().resource::<CommandFailures>().0.is_empty());
+}
+
+// [PRES-125] issue #33 D4 (a): *Sell all on all heroes* sells every hero's items, every quality, after
+// asking; with *Keep upgrades* it keeps those the sim marks an upgrade for their holder.
+#[test]
+fn sell_all_on_all_heroes_sells_every_heros_items_keeping_upgrades() {
+    // The second hero's item is no upgrade for them, so Keep upgrades still sells something.
+    let (game, ring) = too_high(both_hold_something(), 1);
+    let mut app = hub(game);
+    open_heroes(&mut app);
+    let upgrades = |app: &App| {
+        sorted(
+            snapshot(app)
+                .inventory
+                .items
+                .iter()
+                .filter(|i| i.holder.is_some() && !i.upgrades.is_empty())
+                .map(|i| i.id)
+                .collect(),
+        )
+    };
+    let kept = upgrades(&app);
+    assert!(!kept.is_empty(), "an emptied slot's own item is an upgrade");
+    assert!(!kept.contains(&ring), "the ring is no upgrade");
+    let tick = sheet_button(&mut app, &SheetButton::KeepUpgrades);
+    click(&mut app, tick);
+    let all = sheet_button(&mut app, &SheetButton::SellAllHeroes);
+    click(&mut app, all);
+    assert!(modal_open(&mut app), "it asks first");
+    answer(&mut app, true);
+    let left = sorted(
+        snapshot(&app)
+            .inventory
+            .items
+            .iter()
+            .filter(|i| i.holder.is_some() && !i.quarantined && i.quality.is_some())
+            .map(|i| i.id)
+            .collect(),
+    );
+    assert_eq!(left, kept, "only the upgrades are left");
+    assert!(app.world().resource::<CommandFailures>().0.is_empty());
+
+    // Without Keep upgrades, everything goes, and the button is then off.
+    let tick = sheet_button(&mut app, &SheetButton::KeepUpgrades);
+    click(&mut app, tick);
+    let all = sheet_button(&mut app, &SheetButton::SellAllHeroes);
+    click(&mut app, all);
+    answer(&mut app, true);
+    let roster = snapshot(&app).roster;
+    for hero in &roster {
+        assert!(holds(&app, hero.id).is_empty(), "{} sold out", hero.name);
+    }
+    let world = app.world_mut();
+    let off = world
+        .query::<(&SheetButton, Has<Disabled>)>()
+        .iter(world)
+        .any(|(b, off)| *b == SheetButton::SellAllHeroes && off);
+    assert!(off, "nothing left to sell");
 }

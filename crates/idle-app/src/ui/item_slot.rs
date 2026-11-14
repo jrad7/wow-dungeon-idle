@@ -122,6 +122,18 @@ pub fn bank_slot(
     slot(source, Ground::Socket, quality, side, upgrade, None)
 }
 
+/// A [`bank_slot`] whose icon is drawn in `tint`: the hero's inventory dims an item they cannot wear
+/// yet (issue #33).
+pub fn tinted_bank_slot(
+    source: Option<PortraitSource>,
+    quality: Option<Quality>,
+    side: f32,
+    upgrade: bool,
+    tint: Option<Color>,
+) -> impl Bundle {
+    slot(source, Ground::Socket, quality, side, upgrade, tint)
+}
+
 /// The grid [`bank_slot`]s stand in, `columns` to a row (issue #27 D4 (a)): the cells touch, on one
 /// solid plate edged round, so with the sockets they read as one frame on either renderer.
 pub fn bank_frame(columns: u16) -> impl Bundle {

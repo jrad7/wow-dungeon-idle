@@ -383,6 +383,8 @@ pub const BANK_SALE_OFF_ALPHA: f32 = 0.35;
 /// The tint a *Sell all* square's gear icon is drawn with while it has nothing to sell (issue #30 D2
 /// (a)): greyed and faded with its edge.
 pub const BANK_SALE_OFF_TINT: Color = Color::srgba(0.5, 0.5, 0.5, BANK_SALE_OFF_ALPHA);
+/// The tint an inventory item the hero cannot wear yet is drawn with (issue #33): greyed and faded.
+pub const HELD_UNWEARABLE_TINT: Color = Color::srgba(0.5, 0.5, 0.5, 0.5);
 /// The stats column beside the paper doll, as a share of the hero window's width (percent).
 pub const SHEET_STATS_SHARE: f32 = 42.0;
 /// The Dungeons window's banner (`[PRES-121]`): the picked dungeon's loading screen, cropped to a wide

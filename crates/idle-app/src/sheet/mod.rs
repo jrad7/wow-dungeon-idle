@@ -5,15 +5,19 @@
 //! client's character frame: the paper doll's item slots round a space for the model
 //! ([`SheetModelHole`], the world showing through, where [`stage`] stands the hero's model in their
 //! gear), sized from the room, and beside it the name, the
-//! `StatBlock` table, traits and lifetime stats. A press on a slot picks it ([`SheetSlot`]); the bank
-//! window's header then names it and what is worn there, with Unequip. Talents holds the tiers with a
-//! pick for each waiting one, then the spec's abilities. "From the bank" is the client's bank: a grid of
-//! item icons, seven to a row, of what the bank holds that the hero can wear, upgrades first with the
-//! upgrade arrow, narrowed to the picked slot by the sim's slot rule; a press on an icon equips it where
-//! the sim puts it. Everything has a tooltip (`[PRES-063]`), a bank icon's with what is worn beside it.
+//! `StatBlock` table, traits and lifetime stats. A press on a slot picks it ([`SheetSlot`]); the
+//! Inventory window's header then names it and what is worn there, with Unequip. Talents holds the
+//! tiers with a pick for each waiting one, then the spec's abilities. "Inventory" (issue #33, was "From
+//! the bank") is the client's bank: a grid of item icons, seven to a row, of every item the hero holds,
+//! what they can wear first, upgrades first with the upgrade arrow, what they cannot wear yet dimmed
+//! after, narrowed to the picked slot by the sim's slot rule; a press on an icon equips it where the sim
+//! puts it, a right-click sells it after asking. At its foot the purse, the count, *Sell all* per
+//! quality for the hero, *Keep upgrades* and *Sell all on all heroes*. Everything has a tooltip
+//! (`[PRES-063]`), an inventory icon's with what is worn beside it.
 //!
 //! Built from the snapshot alone (`[PRES-050]`), and rebuilt when it is or a pick moves, as the hall is.
-//! The commands are `Equip`, `Unequip` and `PickTalent`; a refusal is a toast (`[PRES-111]`).
+//! The commands are `Equip`, `Unequip`, `SellItem` and `PickTalent`; a refusal is a toast
+//! (`[PRES-111]`).
 
 pub mod model;
 pub mod stage;
@@ -24,14 +28,17 @@ use bevy::prelude::*;
 use idle_content::ContentDb;
 use idle_content::classes::ClassDef;
 use idle_content::id::{TalentId, kind};
-use idle_content::progression::Slot;
+use idle_content::progression::{Quality, Slot};
 use idle_sim::Command;
-use idle_sim::snapshot::{HeroView, ItemView, Snapshot};
+use idle_sim::snapshot::{HeroView, InventoryView, ItemView, Snapshot};
 use idle_sim::state::{HeroId, ItemInstanceId};
 
+use crate::bank::model::{SALE_QUALITIES, bulk_kept, bulk_sale, bulk_value};
+use crate::bank::{sale_square, sell_all_ask, sell_one_ask};
 use crate::choice_ui::name_of;
 use crate::hall::{hero_line, hero_row};
 use crate::hub::{HubBody, HubTab, SheetHero};
+use crate::player::describe::{money, money_coins};
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
@@ -39,14 +46,15 @@ use crate::tooltips::{
     ability_tooltip, item_icon, item_tooltip, talent_tooltip, trait_tooltip, worn_tooltip,
 };
 use crate::ui::{
-    Disabled, GoldEdge, ItemSlotSide, PortraitSource, SeeThrough, Tabs, TipCompare, TipIcon,
-    TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame, bank_slot, bottom_tabs,
-    button, gold_dot, gold_edge, item_slot, opaque_window, scroll_body, theme, wrap_row,
+    Disabled, GoldEdge, ItemSlotSide, ModalSpec, PortraitSource, SecondaryPressed, SeeThrough,
+    Tabs, TipCompare, TipIcon, TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame,
+    bank_slot, bottom_tabs, button, check_box, coins, gold_dot, gold_edge, item_slot, modal,
+    opaque_window, scroll_body, theme, tinted_bank_slot, wrap_row,
 };
 use model::{
     BOTTOM, LEFT, RIGHT, Roster, TierRow, bank_fill, bank_side, class_of, doll_side, empty_part,
-    fitting_slots, lifetime_rows, options, slot_label, stat_rows, tier_rows, upgrade_mark,
-    upgrade_slots, wearable,
+    fitting_slots, held, held_by, held_by_anyone, lifetime_rows, options, sale_on_all_heroes,
+    slot_label, stat_rows, tier_rows, upgrade_mark, upgrade_slots, wearable_now,
 };
 
 /// What a button on the sheet does.
@@ -56,9 +64,24 @@ pub enum SheetButton {
     /// A paper-doll slot: picks it, or unpicks it if it is the picked one.
     Slot(Slot),
     Unequip(Slot),
+    /// An inventory item the hero can wear now: a press equips it, a right-click sells it.
     Equip(ItemInstanceId),
+    /// An inventory item the hero cannot wear yet (issue #33): a press does nothing, a right-click
+    /// sells it.
+    Held(ItemInstanceId),
+    /// *Sell all* of one quality on the shown hero's inventory (issue #33).
+    SellAll(Quality),
+    /// *Sell all on all heroes* (issue #33 D4 (a)): every quality, every hero.
+    SellAllHeroes,
+    /// The *Keep upgrades* box: on, the sales hold back upgrades for their holder.
+    KeepUpgrades,
     Talent(String),
 }
+
+/// The Inventory window's *Keep upgrades* box (issue #33): kept between visits and heroes, forgotten
+/// when the hub is left.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SheetKeepUpgrades(pub bool);
 
 /// The hero window's page, picked by the tabs under it (issue #26, D3): kept when the shown hero
 /// changes, back to Character when the hub is left.
@@ -95,9 +118,15 @@ pub struct SheetSlot(pub Option<Slot>);
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SheetModelHole;
 
-/// The gold dot on a paper-doll slot the bank holds an upgrade for (issue #27, D5 (a)).
+/// The gold dot on a paper-doll slot the hero's inventory holds an upgrade for (issue #27, D5 (a);
+/// issue #33).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SlotUpgradeDot;
+
+/// An inventory cell whose item the hero cannot wear yet (issue #33): drawn dimmed, and a press does
+/// not equip it.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CannotWearYet;
 
 /// The paper doll's area, the slots and the model's space, measured for the slots' side.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -143,15 +172,22 @@ pub struct SheetTabs;
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 struct SheetRoot;
 
+/// What the sheet was last built from: the snapshot's build, the shown hero, the page, the picked slot
+/// and *Keep upgrades*.
+type BuiltFrom = (u64, Option<HeroId>, SheetPage, Option<Slot>, bool);
+
 #[derive(Resource, Debug, Default)]
 struct SheetState {
-    built_from: Option<(u64, Option<HeroId>, SheetPage, Option<Slot>)>,
+    built_from: Option<BuiltFrom>,
+    /// The confirm on screen and what its yes sells, one `SellItem` each.
+    asked: Option<(Entity, Vec<ItemInstanceId>)>,
 }
 
 pub(crate) fn plugin(app: &mut App) {
     app.init_resource::<SheetState>()
         .init_resource::<SheetPage>()
         .init_resource::<SheetSlot>()
+        .init_resource::<SheetKeepUpgrades>()
         .init_resource::<DollSide>()
         .init_resource::<BankSide>()
         .add_systems(OnExit(AppState::Hub), forget_page)
@@ -171,9 +207,16 @@ pub(crate) fn plugin(app: &mut App) {
     stage::plugin(app);
 }
 
-fn forget_page(mut page: ResMut<SheetPage>, mut slot: ResMut<SheetSlot>) {
+fn forget_page(
+    mut page: ResMut<SheetPage>,
+    mut slot: ResMut<SheetSlot>,
+    mut keep: ResMut<SheetKeepUpgrades>,
+    mut state: ResMut<SheetState>,
+) {
     *page = SheetPage::default();
     *slot = SheetSlot::default();
+    *keep = SheetKeepUpgrades::default();
+    state.asked = None;
 }
 
 /// The paper doll's slots take the side the room allows (`[PRES-061]`): measured from the laid-out
@@ -230,16 +273,49 @@ fn follow_page(page: Res<SheetPage>, mut rows: Query<&mut Tabs, With<SheetTabs>>
     }
 }
 
+#[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn read_sheet(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
     mut events: MessageReader<UiEvent>,
+    mut secondary: MessageReader<SecondaryPressed>,
     buttons: Query<&SheetButton, Without<Disabled>>,
     rows: Query<(), With<SheetTabs>>,
+    mut session: ResMut<Session>,
     mut hero: ResMut<SheetHero>,
     mut page: ResMut<SheetPage>,
     mut slot: ResMut<SheetSlot>,
+    mut keep: ResMut<SheetKeepUpgrades>,
+    mut state: ResMut<SheetState>,
     mut intents: MessageWriter<Intent>,
 ) {
+    // A right-click on an inventory item sells that one item, after asking (issue #33 D5 (a)).
+    for SecondaryPressed(entity) in secondary.read().copied() {
+        let Ok(SheetButton::Equip(item) | SheetButton::Held(item)) = buttons.get(entity) else {
+            continue;
+        };
+        let view = session.view();
+        let spec = sell_one_ask(view.inventory.items.iter().find(|i| i.id == *item));
+        let id = ask(&mut commands, &fonts, spec);
+        state.asked = Some((id, vec![*item]));
+    }
     for event in events.read() {
+        if let UiEvent::Answered { modal, confirmed } = *event {
+            let Some((asked, items)) = state.asked.take() else {
+                continue;
+            };
+            if asked != modal {
+                state.asked = Some((asked, items));
+                continue;
+            }
+            if confirmed {
+                // spec 08 §3.8: one `SellItem` per item.
+                for item in items {
+                    intents.write(Intent::Issue(Command::SellItem { item }));
+                }
+            }
+            continue;
+        }
         if let UiEvent::TabChosen { tabs, index } = *event
             && rows.contains(tabs)
             && let Some(chosen) = SheetPage::ALL.get(index)
@@ -265,11 +341,66 @@ fn read_sheet(
             slot.0 = if slot.0 == Some(*at) { None } else { Some(*at) };
             continue;
         }
+        if *pressed == SheetButton::KeepUpgrades {
+            keep.0 = !keep.0;
+            continue;
+        }
+        if *pressed == SheetButton::SellAllHeroes {
+            let view = session.view();
+            let items = sale_on_all_heroes(&view.inventory, keep.0);
+            let everyone = held_by_anyone(&view.inventory);
+            let kept = if keep.0 {
+                SALE_QUALITIES
+                    .into_iter()
+                    .map(|q| bulk_kept(&everyone, q))
+                    .sum()
+            } else {
+                0
+            };
+            let spec = sell_all_ask(
+                &everyone,
+                &items,
+                "",
+                kept,
+                " It sells from every hero's bags.",
+            );
+            let id = ask(&mut commands, &fonts, spec);
+            state.asked = Some((id, items));
+            continue;
+        }
         let Some(shown) = hero.0 else {
             continue;
         };
         match pressed {
-            SheetButton::Hero(_) | SheetButton::Slot(_) => {}
+            SheetButton::Hero(_)
+            | SheetButton::Slot(_)
+            | SheetButton::Held(_)
+            | SheetButton::KeepUpgrades
+            | SheetButton::SellAllHeroes => {}
+            SheetButton::SellAll(quality) => {
+                let view = session.view();
+                let mine = held_by(&view.inventory, shown);
+                let items = bulk_sale(&mine, *quality, keep.0);
+                let kept = if keep.0 {
+                    bulk_kept(&mine, *quality)
+                } else {
+                    0
+                };
+                let name = view
+                    .roster
+                    .iter()
+                    .find(|h| h.id == shown)
+                    .map_or_else(|| "the hero".to_owned(), |h| h.name.clone());
+                let spec = sell_all_ask(
+                    &mine,
+                    &items,
+                    theme::quality_label(*quality),
+                    kept,
+                    &format!(" It sells from {name}'s bags only."),
+                );
+                let id = ask(&mut commands, &fonts, spec);
+                state.asked = Some((id, items));
+            }
             SheetButton::Unequip(slot) => {
                 intents.write(Intent::Issue(Command::Unequip {
                     hero: shown,
@@ -294,6 +425,12 @@ fn read_sheet(
     }
 }
 
+fn ask(commands: &mut Commands, fonts: &UiFonts, spec: ModalSpec) -> Entity {
+    commands
+        .spawn((DespawnOnExit(AppState::Hub), modal(fonts, spec)))
+        .id()
+}
+
 #[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn build_sheet(
     mut commands: Commands,
@@ -302,6 +439,7 @@ fn build_sheet(
     mut session: ResMut<Session>,
     tab: Res<HubTab>,
     page: Res<SheetPage>,
+    keep: Res<SheetKeepUpgrades>,
     side: Res<DollSide>,
     bank_side: Res<BankSide>,
     mut hero: ResMut<SheetHero>,
@@ -330,7 +468,7 @@ fn build_sheet(
         hero.0 = roster.first().map(|h| h.id);
         slot.0 = None;
     }
-    let key = (builds, hero.0, *page, slot.0);
+    let key = (builds, hero.0, *page, slot.0, keep.0);
     if state.built_from == Some(key) {
         return;
     }
@@ -353,6 +491,7 @@ fn build_sheet(
             doll: side.0,
             bank: bank_side.0,
         },
+        keep.0,
     );
     focus.0 = kept.and_then(|k| built.iter().find(|(b, _)| *b == k).map(|(_, e)| *e));
 }
@@ -467,8 +606,8 @@ fn sheet_button(
     id
 }
 
-/// The tab: the Heroes window, the hero's window with its tabs under it, and "From the bank"
-/// (`[PRES-125]`).
+/// The tab: the Heroes window, the hero's window with its tabs under it, and "Inventory"
+/// (`[PRES-125]`, issue #33).
 #[allow(
     clippy::too_many_arguments,
     reason = "what the tab is built from, and where"
@@ -483,6 +622,7 @@ fn spawn_sheet(
     page: SheetPage,
     picked: Option<Slot>,
     sides: Sides,
+    keep: bool,
 ) -> Built {
     let mut built = Built::new();
     let root = commands
@@ -530,7 +670,7 @@ fn spawn_sheet(
         SheetTabs,
         bottom_tabs(fonts, &labels, false),
     ));
-    let (_, bank) = column(commands, root, fonts, "From the bank", None);
+    let (_, bank) = column(commands, root, fonts, "Inventory", None);
     let Some(hero) = hero else {
         return built;
     };
@@ -559,6 +699,7 @@ fn spawn_sheet(
     bank_grid(
         commands, bank, fonts, db, snapshot, hero, &names, shelf, &mut built,
     );
+    inventory_foot(commands, bank, fonts, snapshot, hero, keep, &mut built);
     built
 }
 
@@ -581,7 +722,7 @@ struct Shelf {
 struct Doll<'a> {
     picked: Option<Slot>,
     side: f32,
-    /// The slots the bank holds an upgrade for.
+    /// The slots the hero's inventory holds an upgrade for.
     upgrades: &'a [Slot],
 }
 
@@ -847,11 +988,12 @@ fn bank_header(
     }
 }
 
-/// "From the bank" as the client's bank (issue #26, `[PRES-125]`): a grid of item icons, seven to a
-/// row, of what the bank holds that they can wear, upgrades first and arrowed; narrowed to the picked
-/// slot by the sim's slot rule (D6, D7). Each icon has the item's tooltip and, beside it, what they wear
-/// in the slots it goes into (`[PRES-115]`); a press equips it where the sim puts it (D5). The last row
-/// is filled to seven with the bank's empty slot.
+/// "Inventory" as the client's bank (issue #26, `[PRES-125]`; issue #33): a grid of item icons, seven to
+/// a row, of every item the hero holds, what they can wear first, upgrades first and arrowed, what they
+/// cannot wear yet dimmed after; narrowed to the picked slot by the sim's slot rule (D6, D7). Each icon
+/// has the item's tooltip and, beside it, what they wear in the slots it goes into (`[PRES-115]`); a
+/// press equips one they can wear where the sim puts it (D5), a right-click sells it after asking
+/// (issue #33 D5 (a)). The last row is filled to seven with the bank's empty slot.
 #[allow(
     clippy::too_many_arguments,
     reason = "what the grid is built from, and where"
@@ -869,13 +1011,11 @@ fn bank_grid(
 ) {
     let class = class_of(db, hero);
     let filter = shelf.picked.zip(class);
-    let items = wearable(&snapshot.inventory, hero.id, class, shelf.picked);
+    let items = held(&snapshot.inventory, hero.id, class, shelf.picked);
     if items.is_empty() {
         let words = match filter {
-            Some((slot, _)) => {
-                format!("Nothing in the bank they can wear for {}", slot_label(slot))
-            }
-            None => "Nothing in the bank they can wear".to_owned(),
+            Some((slot, _)) => format!("Nothing in their bags for {}", slot_label(slot)),
+            None => "Nothing in their bags".to_owned(),
         };
         commands.spawn((ChildOf(frame), small(fonts, words, theme::TEXT_DIM)));
         return;
@@ -888,7 +1028,12 @@ fn bank_grid(
         .id();
     for item in &items {
         let upgrade = upgrade_mark(item, hero.id);
-        let meaning = SheetButton::Equip(item.id);
+        let can = wearable_now(item, hero.id);
+        let meaning = if can {
+            SheetButton::Equip(item.id)
+        } else {
+            SheetButton::Held(item.id)
+        };
         let wearer = class.map(|class| (hero, class));
         let at = bank_cell(
             commands,
@@ -899,8 +1044,12 @@ fn bank_grid(
             shelf.side,
             upgrade.is_some(),
             wearer,
+            (!can).then_some(theme::HELD_UNWEARABLE_TINT),
         );
         commands.entity(at).insert((BankCell, meaning.clone()));
+        if !can {
+            commands.entity(at).insert(CannotWearYet);
+        }
         built.push((meaning, at));
     }
     for _ in 0..bank_fill(items.len()) {
@@ -916,7 +1065,7 @@ fn bank_grid(
 }
 
 /// One bank cell holding `item` (issue #27 D4 (a), shared with the Guild bank tab, issue #29): its
-/// icon on the bag's socket `side` square, its quality edge, the upgrade arrow if `upgrade`, its stack
+/// icon on the bag's socket `side` square, drawn in `tint` if any (issue #33: dimmed), its quality edge, the upgrade arrow if `upgrade`, its stack
 /// count, and its tooltip (`[PRES-063]`); with a `wearer`, beside the tooltip what they wear in the
 /// slots it goes into (`[PRES-115]`). The screen adds the cell's meaning and its sizing marker.
 #[allow(clippy::too_many_arguments, reason = "what the cell shows, and where")]
@@ -929,17 +1078,23 @@ pub(crate) fn bank_cell(
     side: f32,
     upgrade: bool,
     wearer: Option<(&HeroView, &ClassDef)>,
+    tint: Option<Color>,
 ) -> Entity {
+    let mut tip = item_tooltip(item, names);
+    if tint.is_some() {
+        tip.push(TipLine::new("They cannot wear it yet", TipTone::Dim));
+    }
     let at = commands
         .spawn((
             ChildOf(grid),
-            bank_slot(
+            tinted_bank_slot(
                 item_icon(item).map(PortraitSource::Icon),
                 item.quality,
                 side,
                 upgrade,
+                tint,
             ),
-            Tooltip(item_tooltip(item, names)),
+            Tooltip(tip),
         ))
         .id();
     tip_icon(commands, at, item);
@@ -983,6 +1138,126 @@ pub(crate) fn bank_cell(
         ));
     }
     at
+}
+
+/// The Inventory window's foot (issue #33, `[PRES-125]`): the guild's purse in the client's coins and
+/// the hero's item count; *Sell all*, one square per quality counting only the shown hero's items;
+/// *Keep upgrades*; and *Sell all on all heroes*, off when it would sell nothing. Each sale asks first.
+fn inventory_foot(
+    commands: &mut Commands,
+    frame: Entity,
+    fonts: &UiFonts,
+    snapshot: &Snapshot,
+    hero: &HeroView,
+    keep: bool,
+    built: &mut Built,
+) {
+    let mine: InventoryView = held_by(&snapshot.inventory, hero.id);
+    let foot = commands
+        .spawn((
+            ChildOf(frame),
+            Node {
+                flex_shrink: 0.0,
+                flex_direction: FlexDirection::Column,
+                row_gap: px(theme::SPACE_S),
+                ..default()
+            },
+        ))
+        .id();
+    let purse = commands
+        .spawn((
+            ChildOf(foot),
+            Node {
+                justify_content: JustifyContent::SpaceBetween,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+        ))
+        .id();
+    let count = mine.items.len();
+    commands.spawn((
+        ChildOf(purse),
+        small(
+            fonts,
+            format!("{count} {}", if count == 1 { "item" } else { "items" }),
+            theme::TEXT_DIM,
+        ),
+    ));
+    let gold = snapshot.guild.as_ref().map_or(0, |g| g.gold_copper);
+    commands.spawn((
+        ChildOf(purse),
+        coins(fonts, &money_coins(gold), theme::FONT_BODY),
+        Tooltip(vec![TipLine::new(
+            format!("{} in the guild's purse, shared by every hero", money(gold)),
+            TipTone::Body,
+        )]),
+    ));
+    commands.spawn((ChildOf(foot), body_text(fonts, "Sell all", theme::TEXT_DIM)));
+    let squares = commands.spawn((ChildOf(foot), wrap_row())).id();
+    for quality in SALE_QUALITIES {
+        sale_square(
+            commands,
+            squares,
+            fonts,
+            &mine,
+            quality,
+            keep,
+            SheetButton::SellAll(quality),
+            built,
+        );
+    }
+    let boxed = commands
+        .spawn((
+            ChildOf(foot),
+            Node {
+                align_items: AlignItems::Center,
+                column_gap: px(theme::SPACE_S),
+                ..default()
+            },
+        ))
+        .id();
+    let tick = commands
+        .spawn((
+            ChildOf(boxed),
+            check_box(keep),
+            SheetButton::KeepUpgrades,
+            Tooltip(vec![TipLine::new(
+                "Sell all leaves the items that are an upgrade for the hero holding them",
+                TipTone::Body,
+            )]),
+        ))
+        .id();
+    built.push((SheetButton::KeepUpgrades, tick));
+    commands.spawn((ChildOf(boxed), small(fonts, "Keep upgrades", theme::TEXT)));
+    let everyone = held_by_anyone(&snapshot.inventory);
+    let all = sale_on_all_heroes(&snapshot.inventory, keep);
+    let n = all.len();
+    let tip = vec![
+        TipLine::new("Sell all on all heroes", TipTone::Title(theme::TEXT_TITLE)),
+        TipLine::new(
+            format!(
+                "Sells {n} {} from every hero's bags, every quality, for {}{}",
+                if n == 1 { "item" } else { "items" },
+                money(bulk_value(&everyone, &all)),
+                if keep { ", upgrades kept" } else { "" }
+            ),
+            TipTone::Body,
+        ),
+        TipLine::new("Asks first", TipTone::Dim),
+    ];
+    let at = sheet_button(
+        commands,
+        foot,
+        fonts,
+        "Sell all on all heroes",
+        SheetButton::SellAllHeroes,
+        false,
+        Some(tip),
+        built,
+    );
+    if n == 0 {
+        commands.entity(at).insert(Disabled);
+    }
 }
 
 /// The Talents page (D8 (a)): the tiers, a pick for each waiting one, then the spec's abilities, as

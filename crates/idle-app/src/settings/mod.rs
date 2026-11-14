@@ -1,7 +1,8 @@
 //! Settings (spec 10 §3.7): a hub tab, and a panel over the main menu. The game's own settings (auto-pick
-//! and its policy editor, speed, skip combat, auto-equip, the offline cap and plan) are the sim's
-//! `Settings`, read from the snapshot and changed by command (`SetAutoPick`, `SetPolicy`, `SetSpeed`,
-//! `SetSkipCombat`, `SetAutoEquip`, `SetRepeatRuns`, `SetOfflineCap`, `SetOfflinePlan`); the main menu shows them only for
+//! and its policy editor, speed, skip combat, the offline cap and plan) are the sim's `Settings`, read
+//! from the snapshot and changed by command (`SetAutoPick`, `SetPolicy`, `SetSpeed`, `SetSkipCombat`,
+//! `SetRepeatRuns`, `SetOfflineCap`, `SetOfflinePlan`); auto-equip has no row since issue #33 (the
+//! setting stays in the save, off; headless `autoequip` still sets it). The main menu shows them only for
 //! a game in memory. The display's (UI scale, the renderer for the next start, the diagnostics panel)
 //! are the app's.
 //!
@@ -48,8 +49,6 @@ pub enum SettingsButton {
     AutoPick,
     /// Flips `Settings.skip_combat`.
     SkipCombat,
-    /// Flips `Settings.auto_equip`.
-    AutoEquip,
     /// Flips "Repeat the last run" (`Settings::repeats`, ADR-0048 D7).
     RepeatRuns,
     Speed(Speed),
@@ -289,12 +288,6 @@ fn read_settings(
                     SettingsButton::SkipCombat => issue(
                         Command::SetSkipCombat {
                             enabled: !settings.skip_combat,
-                        },
-                        &mut intents,
-                    ),
-                    SettingsButton::AutoEquip => issue(
-                        Command::SetAutoEquip {
-                            enabled: !settings.auto_equip,
                         },
                         &mut intents,
                     ),
@@ -680,18 +673,6 @@ impl Screen<'_, '_, '_> {
             SettingsButton::SkipCombat,
             settings.skip_combat,
             true,
-        );
-        let row = self.row("Gear");
-        self.button(
-            row,
-            format!("Auto-equip: {}", on(settings.auto_equip)),
-            SettingsButton::AutoEquip,
-            settings.auto_equip,
-            true,
-        );
-        self.line(
-            "Auto-equip puts upgrades from the bank on at each run's end.",
-            theme::TEXT_DIM,
         );
 
         self.heading("Offline");
